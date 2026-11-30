@@ -41,6 +41,14 @@ work this week is allowed but is not the focus. The owner remembered the name fo
 "production ready"; the recommended name is `final-state` item 1's (*evaluation release*, *bench-verified*), not yet
 answered.
 
+Later the same day, the owner: **this session only plans** (not "low usage": planning is the scope); the heavy
+lifting runs in independent sessions on another claude.ai account, so everything they need is on `origin`, routine
+prompts included as text. **The cache matters for any real-size study** ("without it we will be resending in
+practice"; minimizing what reaches the client is one of the main goals), so parking it after the release was
+questioned; with amendment 28's "we will need a persistent or disk cache either way". **The branch's cleaning,
+simplification and optimization is not yet done** and must be, before `main`. On contradiction 2, a leaning, not a
+decision: a screen-fitting resolution level is "the ideal preview" for the HTJ2K-only arm.
+
 **Next, in order.**
 
 1. Get the owner's answer to the brief's §1 (one word or per-row exceptions); record it verbatim as the next queue's
