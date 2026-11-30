@@ -911,7 +911,10 @@ the view (a rule the read contradicts would be read two ways). Nothing else chan
 * `round_headless.sh --round2` at `a71f79e4` (the read's last change), `ingest/tools.sh`'s coders built here and
   `ingest/requirements.txt` in a scratch environment: **every claim holds**, 17 loads; `round_read.py` reads the rows
   to a verdict ("not decided" at 2 pairs, as it must) and prints cell S's lines.
-* GATE
+* The gate, full, at `f5e94226`: **every step passes but the decoders' rebuild**, which needs a Docker daemon this
+  container lacks (as at Review 3); the three absence checks after it, run by hand, OK. Skipped, as it names it: the
+  nested workers under the Firefox driver (no `FIREFOX_PATH`). Before it here: the README's prerequisites (the WASM
+  target, `wasm-pack` 0.15.0, the decoder fetches, the transport WASM built) and `ingest/tools.sh`'s coders.
 
 **Not run**: any line on the laptop; the holder against a running logind or a GNOME session; the GPU check against a
 GPU; the code check against a real step 4 pull.
