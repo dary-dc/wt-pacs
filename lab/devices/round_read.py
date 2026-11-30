@@ -145,11 +145,11 @@ def read(run: Path, cells: tuple[str, ...], prefix: str = "") -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--phone", type=Path, required=True)
+    ap.add_argument("--phone", type=Path)
     ap.add_argument("--desktop", type=Path)
     ap.add_argument("--prefix", default="", help="round 1's files: plan-cell3.json, beacon-cell3.jsonl, … (--prefix -cell3)")
     a = ap.parse_args()
-    phone = read(a.phone, ("3", "W"), a.prefix)
+    phone = read(a.phone, ("3", "W"), a.prefix) if a.phone else None
     desktop = read(a.desktop, ("D",)) if a.desktop else None
     for name, r in (("phone", phone), ("desktop", desktop)):
         if not r:
@@ -162,7 +162,8 @@ def main() -> None:
                 else:
                     print(f"  {m}: n {v['n']}: {v['class']}")
         print(f"{name}: {r['verdict']}")
-    print(f"the view: {view(phone['verdict'], desktop and desktop['verdict'])}")
+    if phone:
+        print(f"the view: {view(phone['verdict'], desktop and desktop['verdict'])}")
 
 
 if __name__ == "__main__":

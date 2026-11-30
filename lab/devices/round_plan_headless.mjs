@@ -101,6 +101,9 @@ if (round2) {
   check(loads.every((l, k) => of(k, "drain").some((d) => d.path === "post")), "every load's last batch posted");
   check(loads.every((l, k) => of(k, "firstPicture").length === 1 && of(k, "firstPicture")[0].ms > 0), "each load records one first picture, ms from its navigation");
   check(loads.every((l) => (["3", "D", "W"].includes(l.cell) && l.view === "worker") === l.url.includes("&opts=")), "the worker loads of cells 3, D and W, and only they, carry the start's fix");
+  const read = execFileSync("python3", ["lab/devices/round_read.py", mode === "desktop" ? "--desktop" : "--phone", run], { cwd: ROOT }).toString();
+  const want = mode === "desktop" ? ["desktop, cell D: 2 pairs"] : ["phone, cell 3: 2 pairs", "phone, cell W: 1 pairs"];
+  check(want.every((w) => read.includes(w)) && /^(phone|desktop): (worker|page|tie|not decided)$/m.test(read), `round_read.py reads the rows to a verdict:\n${read}`);
 } else check(loads.every((l, k) => l.cell !== "3" || (of(k, "frameChange")[0]?.steps.length === 6 && of(k, "cine").length === 2)), "each cell 3 load runs its steps and cine, idle and busy");
 console.log(failed ? `round plan headless: ${failed} FAILED` : "round plan headless: every claim holds");
 process.exit(failed ? 1 : 0);
