@@ -39,7 +39,7 @@ const loads = plan.blocks[0].loads;
 
 const fresh = round2 ? ["--fresh-chrome", "--beacon", `${run}/beacon.jsonl`] : [];
 const chromium = createRequire(import.meta.url)("playwright").chromium;
-const desktop = { ADB: `${ROOT}lab/devices/desktop_adb.sh`, CHROME: chromium.executablePath(), CHROME_FLAGS: "--headless=new", DESKTOP_PROFILE: `${run}/profile` };
+const desktop = { ADB: `${ROOT}lab/devices/desktop_adb.sh`, CHROME: chromium.executablePath(), CHROME_FLAGS: `--headless=new${process.getuid() === 0 ? " --no-sandbox" : ""}`, DESKTOP_PROFILE: `${run}/profile` };
 const env = { ...process.env, PATH: `${run}/bin:${process.env.PATH}`, ...(mode === "desktop" && desktop) };
 const host = spawn("python3", ["lab/devices/round.py", `${run}/plan.json`, `${run}/out`, "--bind", "127.0.0.1", "--port", "8780", ...fresh],
   { cwd: ROOT, env, stdio: ["ignore", "pipe", "inherit"] });
