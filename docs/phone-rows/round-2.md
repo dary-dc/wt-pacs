@@ -137,7 +137,7 @@ metadata and round 1's raw rows. Logs: `claude/work-ledger:docs/queue/PHONE-ROUN
 * **`round_headless.sh --desktop`** at `dd54a5a7`: **every claim holds**, cell D's 4 loads in 116 s, a fresh headless
   Chromium before each through `desktop_adb.sh` (each relaunch finds the new process), every claim of cell 3's shape
   and the read's. As root the cloud adds `--no-sandbox`; the laptop runs as its user and needs none.
-* **A mutant**, the paint log silenced in `round-view.js`: MUTANT-RESULT
+* **A mutant**, the paint log silenced in `round-view.js`: **killed by three claims** ("cell W: 0 of 2 loads ok; 4 page: drag: move 0 not painted in 2000 ms; 5 worker: …"; "each cine phase keeps each paint's time"; the read's), *measured* at `9be64c57`.
 * **Unit tests** at the tip: `round.test.mjs` 11/11 (mutants killed: cell M's steps from the budget, the group
   dropped from `heldFrames`, cell D unlabelled, W not whole, `thread` on every plan, W not ABBA); `round_test.py` 24
   OK (`--from K` killed when ignored); `round_read_test.py` 6 OK (killed: a guard ignored, the tie too wide, a

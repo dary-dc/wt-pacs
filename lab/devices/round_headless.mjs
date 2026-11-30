@@ -4,6 +4,8 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { createRequire } from "node:module";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
+/** Frames one decoder holds at once: an AV1 frame read back while the next decodes (docs/decode/README.md §The read-back's share). */
+const AT_ONCE = { av1: 2, htj2k: 1 };
 const dir = process.argv[2];
 const children = [];
 process.on("exit", () => children.forEach((c) => c.kill("SIGTERM")));
@@ -132,8 +134,9 @@ for (const [k, codec, exact] of [[12, "htj2k", true], [13, "av1", "unchecked"]])
 for (const k of [12, 13]) {
   const b = of(k, "bench")[0];
   const byDecoder = Object.values(Object.groupBy(b?.frames ?? [], (f) => f.decoder)).map((fs) => fs.sort((x, y) => x.start - y.start));
-  check(b?.t0 > 0 && b.frames.every((f) => f.ms === f.end - f.start && f.start >= b.t0) && byDecoder.every((fs) => fs.every((f, j) => !j || f.start >= fs[j - 1].end))
-    && b.spanMs === Math.max(...b.frames.map((f) => f.end)) - b.t0, `cell 1's bench, ${b?.codec}: each frame's time its decoder's own start to end, one at a time on each decoder, the span from the first hand-over`);
+  const depth = AT_ONCE[b?.codec];
+  check(b?.t0 > 0 && b.frames.every((f) => f.ms === f.end - f.start && f.start >= b.t0) && byDecoder.every((fs) => fs.every((f, j) => j < depth || f.start >= fs[j - depth].end))
+    && b.spanMs === Math.max(...b.frames.map((f) => f.end)) - b.t0, `cell 1's bench, ${b?.codec}: each frame's time its decoder's own start to end, at most ${depth} at once on each decoder, the span from the first hand-over`);
 }
 check(verdicts[16]?.ok === false && !verdicts[16].void && verdicts[16].why === "frame 3 decoded not exact" && of(16, "bench")[0]?.failure === "frame 3 decoded not exact",
   `cell 1's bench fails a load whose frame is not exact, by name (${verdicts[16]?.why})`);
@@ -143,8 +146,8 @@ const c2 = of(14, "exactFill")[0];
 check(verdicts[14]?.ok && c2?.frames.length === 20 && c2.frames.every((f) => f.exact === true && f.decodeMs > 0) && c2.issuedAt >= filled[14]?.fillTo && c2.spanMs > 0,
   `arm C2: after the view's fill, the whole exact series, every frame checked (${c2 ? `${c2.frames.length} frames in ${Math.round(c2.spanMs)} ms` : "none"})`);
 const spans = (filled[15]?.frames ?? []).map((f) => [f.decodedAt - f.decodeMs, f.decodedAt]).sort((a, b) => a[0] - b[0]);
-check(verdicts[15]?.ok && filled[15].decoders === 1 && filled[15].cores > 0 && spans.length === 20 && spans.every(([s], j) => !j || s >= spans[j - 1][1] - 0.01),
-  "decoders=1: the load records its count, and no two of its frames decoded at once");
+check(verdicts[15]?.ok && filled[15].decoders === 1 && filled[15].cores > 0 && spans.length === 20 && spans.every(([s], j) => j < AT_ONCE.av1 || s >= spans[j - AT_ONCE.av1][1] - 0.01),
+  `decoders=1: the load records its count, and no more than ${AT_ONCE.av1} of its AV1 frames decoded at once`);
 check(filled[4]?.decoders === null, "a load without the lever records no count");
 const drains = loads.map((_, k) => of(k, "drain"));
 check(drains.every((d) => d.length === 1 && d[0].path === "post"),
