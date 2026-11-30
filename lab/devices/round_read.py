@@ -4,7 +4,7 @@ then the view by the rule written before the run. docs/phone-rows/round-2.md §T
 
   python3 lab/devices/round_read.py --phone target/round2 [--desktop target/round2d]
 
-A run directory holds `plan.json` and `beacon.jsonl`, and after a restart `plan-rest.json` and `beacon-rest.jsonl`.
+A run directory holds `plan.json` and `beacon.jsonl` (every restart appends to it: `round.py --from K`).
 """
 
 import argparse
@@ -22,19 +22,16 @@ COVERAGE = 0.95
 
 
 def records(run: Path, prefix: str = "") -> dict[int, list[dict]]:
-    """Each plan step's records; after a restart at K, steps from K are the rest's alone (SATURDAY.md §3's restart)."""
+    """Each plan step's records from its latest attempt (a `round.py --from K` restart runs K again); round 1's rest
+    plan (`plan-rest.json`, `beacon-rest.jsonl`) moved past the first plan's steps."""
     count = lambda part: len(json.loads((run / f"plan{prefix}{part}.json").read_text())["blocks"][0]["loads"])
     rest = run / f"beacon{prefix}-rest.jsonl"
-    k = count("") - count("-rest") if rest.exists() else None
-    by: dict[int, list[dict]] = {}
-    for beacon, offset in ((run / f"beacon{prefix}.jsonl", 0), (rest, k)):
+    attempts: dict[int, dict[str, list[dict]]] = {}
+    for beacon, offset in ((run / f"beacon{prefix}.jsonl", 0), (rest, count("") - count("-rest") if rest.exists() else 0)):
         for line in beacon.read_text().splitlines() if beacon.exists() else []:
             r = json.loads(line)
-            step = r["step"] + offset
-            if offset == 0 and k is not None and step >= k:
-                continue
-            by.setdefault(step, []).append(r)
-    return by
+            attempts.setdefault(r["step"] + offset, {}).setdefault(r.get("load"), []).append(r)
+    return {k: max(a.values(), key=lambda rs: min(r["at"] for r in rs)) for k, a in attempts.items()}
 
 
 def reduce(rs: list[dict]) -> dict:

@@ -47,20 +47,17 @@ class RoundRead(unittest.TestCase):
         self.assertEqual(view("page", "worker"), "the page view, for both")
         self.assertTrue(view("not decided", "worker").startswith("no decision"))
 
-    def test_a_restart_reads_the_rest_alone_from_k(self):
-        """After a stop at load K, a record the first run left for K is not mixed with the rest's run of it."""
+    def test_a_restart_reads_each_load_from_its_latest_attempt(self):
+        """A load a stop cut short and `--from K` ran again: only its latest attempt's records are read, never a mix."""
         load = lambda view: {"cell": "3", "view": view, "pair": 0}
-        rec = lambda step, ok, ms: [{"step": step, "kind": "verdict", "at": 1, "ok": ok}, {"step": step, "kind": "firstPicture", "at": 2, "ms": ms}]
+        rec = lambda step, uuid, at, ok, ms: [{"step": step, "load": uuid, "kind": "firstPicture", "at": at, "ms": ms},
+                                              {"step": step, "load": uuid, "kind": "verdict", "at": at + 1, "ok": ok}]
         with tempfile.TemporaryDirectory() as d:
             run = Path(d)
-            plan = lambda loads: json.dumps({"blocks": [{"loads": loads}]})
-            (run / "plan.json").write_text(plan([load("page"), load("worker")]))
-            (run / "plan-rest.json").write_text(plan([load("worker")]))
-            lines = lambda rs: "".join(json.dumps(r) + "\n" for r in rs)
-            (run / "beacon.jsonl").write_text(lines(rec(0, True, 100) + rec(1, False, 999)))
-            (run / "beacon-rest.jsonl").write_text(lines(rec(0, True, 150)))
+            (run / "plan.json").write_text(json.dumps({"blocks": [{"loads": [load("page"), load("worker")]}]}))
+            rows = rec(0, "a", 1, True, 100) + rec(1, "b", 2, True, 999)[:1] + rec(1, "c", 9, True, 150)
+            (run / "beacon.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
             self.assertEqual([(p["first picture"], w["first picture"]) for p, w in pairs(run, "3")], [(100, 150)])
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -167,6 +167,13 @@ class RoundHost(unittest.TestCase):
                          {"view": "page", "beacon": "cubic-restart", "round": f"http://127.0.0.1:{self.rig.port}", "fillS": "30", "counted": "1",
                           "cell": "2", "arm": "A", "press": "lossless"})
 
+    def test_from_k_starts_the_same_plan_at_load_k(self):
+        """A restart after a stop: `--from K` hands out the plan's loads from K on, each with its own index, so one plan and one beacon serve every restart."""
+        self.rig = Rig(self.d, head())
+        self.rig.start("--from", "1")
+        urls = self.walk()
+        self.assertEqual([int(parse_qs(urlsplit(u).query)["at"][0]) for u in urls], [1, 2, 3])
+
     def test_adb_reads_between_loads_never_during_one(self):
         """Every adb call falls outside a load's open-to-end span; each load has its Chrome processes' stat before and after, and logcat after."""
         self.rig = Rig(self.d, head())

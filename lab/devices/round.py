@@ -117,9 +117,9 @@ def has_verdict(beacon: Path, k: int) -> bool:
 
 
 class Round:
-    def __init__(self, plan: dict, out: Path, host: str, resources: bool, beacon: Path | None):
-        """`beacon`, the dev server's beacon file, turns on a fresh Chrome before every load after the first."""
-        self.plan, self.out, self.host = plan, out, host
+    def __init__(self, plan: dict, out: Path, host: str, resources: bool, beacon: Path | None, first: int = 0):
+        """`beacon`, the dev server's beacon file, turns on a fresh Chrome before every load after the first; `first`, the load Start opens."""
+        self.plan, self.out, self.host, self.first = plan, out, host, first
         self.resources, self.beacon = resources, beacon
         self.lock = threading.Lock()
         self.answers: dict[int | None, str | None] = {}
@@ -262,7 +262,7 @@ class Round:
                 cell = str(loads[after]["cell"])
                 self.spent[cell] = self.spent.get(cell, 0) + time.monotonic() - self.opened[after]
             self.reads(after, "after")
-        k = 0 if after is None else after + 1
+        k = self.first if after is None else after + 1
         while k < len(loads):
             load = loads[k]
             budget = self.plan.get("budgetsS", {}).get(str(load["cell"]))
@@ -374,6 +374,7 @@ def main():
     p.add_argument("--no-resources", action="store_true", help="no snapshot of the phone's memory and thermal in the gaps")
     p.add_argument("--fresh-chrome", action="store_true", help="Chrome force-stopped and relaunched before every load after the first")
     p.add_argument("--beacon", type=Path, help="the dev servers' --beacon file, whose verdict gates --fresh-chrome")
+    p.add_argument("--from", dest="first", type=int, default=0, metavar="K", help="Start opens load K: a restart after a stop, the same plan and beacon")
     args = p.parse_args()
     if args.fresh_chrome and not args.beacon:
         p.error("--fresh-chrome needs --beacon")
@@ -382,7 +383,7 @@ def main():
         print("refused: not the round's commit:\n  " + "\n  ".join(wrong), file=sys.stderr)
         sys.exit(1)
     round_ = Round(plan, args.out, args.host or f"http://{args.bind}:{args.port}", resources=not args.no_resources,
-                   beacon=args.beacon.resolve() if args.fresh_chrome else None)
+                   beacon=args.beacon.resolve() if args.fresh_chrome else None, first=args.first)
     round_.prepare()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     server = ThreadingHTTPServer((args.bind, args.port), handler(round_))
