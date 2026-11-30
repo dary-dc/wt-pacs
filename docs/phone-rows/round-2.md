@@ -18,6 +18,7 @@ holds; §Review to §Re-review 2 are the preparation's history.
 | **3** | the phone | 32 ABBA pairs, 64 loads, a fresh Chrome before each | the views on the phone: next-round.md §4 cell 3's sequence (fill; 20 frame changes idle, 20 busy; 10 s cine idle, 10 s busy; one exact frame idle, one busy) |
 | **W** | the phone | 16 ABBA pairs, 32 loads, a fresh Chrome before each | window and level dragged during the fill: a move every 50 ms from frame 0's paint to the fill's end (20 moves at least), each move's time to the first paint after it; the read takes the moves made while the fill ran |
 | **M** | the phone | 8 loads on one renderer, last | the phone's memory after worker loads (`view-target` item 3's check) and the window at *w* and 2*w*, as §2 |
+| **S** | the phone | 6 rounds of 3 arms, 18 loads, a fresh Chrome before each, after M | the phone's OPFS writes during a fill, coded against decoded frames (§Cell S; the queue's item 6, added by PHONE-ROUND-2-READY-REVIEW) |
 | **D** | the serving laptop's own Chrome, its GPU | 32 ABBA pairs, 64 loads, a fresh Chrome before each | cell 3, the same plan and series, on a desktop |
 
 Every load of these cells holds the whole series (cell M: its window) on `dbts_b1-q8-g8`, `cubic-restart`; the
@@ -38,6 +39,37 @@ The GPU's own time is not on the view's thread. A GPU timer needs `EXT_disjoint_
 Chromium does not offer (*measured*); each load records `timerQuery` (offered or not) and `renderer` (`gpu` or
 `software`, not the name) beside `maxTextureSize`, so cell D shows it painted on the GPU. Nothing reads a GPU timer
 this round.
+
+### Cell S: the phone's OPFS writes during a fill
+
+Added 2026-11-30 by PHONE-ROUND-2-READY-REVIEW for item 6 of the queue's §What tomorrow's phone round must answer
+(`claude/work-ledger:docs/queue-2026-11-30.md`); its reviewer wrote it, so its review is the owner's read. It decides
+nothing about the view. It checks the cache's premise (`claude/cache-design-1130` `docs/client/evidence/cache-plan.md`
+§11, R8): a fill writes ~10 MB/s of coded frames against ~358 MB/s of decoded ones (*derived*), and a phone's flash
+promises 5 to 150 MB/s of sequential writes (*source*, as R8 quotes it).
+
+18 loads, after cell M, a fresh Chrome before each: 6 rounds of the arms `none`, `coded` and `decoded` in Williams order
+(each arm twice in each position). Each load is a page-view fill of `dbts_b1-q8-g8`, whole. In `coded` and `decoded`,
+`lab/devices/store-writes.js`, a worker of its own (the design keeps the cache in the downloader, a worker), writes
+each frame as the page sees it arrive, as a file of its own by `createWritable` (the design's store, §11.5), one write
+at a time: a coded frame as the series file's bytes over its frames (23.2 MB / 50 = 464 kB on this series), a decoded
+frame as its samples (2560 × 3328 × 2 B = 17.0 MB, 852 MB a fill). The bytes are random, so no layer below can store
+them smaller. After the fill the load waits at most 30 s for the writes behind it, then removes the files; a frame
+not written by then is recorded unwritten. **The phone needs about 1 GB free.**
+
+Each load records `store`: per write `[i, arrived, start, ms]`. `round_read.py --phone` prints per arm the fill (ms)
+and its median difference from `none`'s in the same round, the write rate (MB/s, first start to last end), the frames
+behind at the fill's end, the drain past it (ms) and the frames never written. **The prediction** (*derived*, written
+before the run): `coded` keeps up (nothing behind at the fill's end); `decoded` needs ~387 MB/s to keep up with a
+2.2 s fill (852 MB), so it falls behind unless the phone's OPFS writes faster than the flash's promised class-V floor.
+If `decoded` ends with nothing behind and its fill within 220 ms of `none`'s (the fill's guard, §Sizes), the
+premise's "decoded writes cannot keep up on a phone" is false on this phone.
+
+Limits: the bytes are a frame's size, not its samples (the store's cost taken to depend on size alone, *assumption*);
+frames are handed over at the page's progress, not by the downloader; one store (not the store worker's sync handle,
+which CACHE-WRITE-CELLS times beside it in the cloud); one phone; six rounds are not sized from a spread (none
+exists): a first number, not a verdict. Untried on a phone: `createWritable` in Chrome for Android, and the time a
+decoded load's 852 MB takes to remove.
 
 ### What the merge changed (item 1)
 
@@ -200,12 +232,13 @@ if sudo -n firewall-cmd --state >/dev/null 2>&1; then
 fi
 for p in 8765 8766 8767 8768 8780; do adb reverse tcp:$p tcp:$p; done      # pages over USB, the dial over Wi-Fi
 mkdir -p target/round2 && adb shell dumpsys wifi | grep -m1 mWifiInfo > target/round2/wifi-before.txt
+adb shell df -h /data | tail -1     # "Avail" 1 GB at least, for cell S's decoded writes; else free space first
 ```
 
-**3 · The phone's cells 3, W and M** (1 h 15 min, nothing touched).
+**3 · The phone's cells 3, W, M and S** (1 h 25 min, nothing touched).
 
 ```bash
-NODE lab/devices/round_plan.mjs demo-series target/round2 --dial "$LAPTOP_IP" --cells 3,W,M    # "104 loads at <HEAD>"
+NODE lab/devices/round_plan.mjs demo-series target/round2 --dial "$LAPTOP_IP" --cells 3,W,M,S    # "122 loads at <HEAD>"
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 NODE lab/devices/devtools.mjs . --port 9222 > target/round2/devtools.jsonl &
 python3 lab/devices/round.py target/round2/plan.json target/round2/out --bind 127.0.0.1 --host http://127.0.0.1:8780 \
@@ -216,7 +249,7 @@ adb shell am start -a android.intent.action.VIEW -d http://127.0.0.1:8780/ \
   -e com.android.browser.application_id wtpacs.round com.android.chrome
 ```
 
-The phone: **Start**, once. Then wait (progress: `grep -c '"load ended"' target/round2/out*/round.jsonl`, 104 at the end):
+The phone: **Start**, once. Then wait (progress: `grep -c '"load ended"' target/round2/out*/round.jsonl`, 122 at the end):
 
 ```bash
 until grep -qs '"round ended"' target/round2/out*/round.jsonl; do sleep 30; done
@@ -248,7 +281,7 @@ budget passed (cell 3 or D: 90 min of loads; W: 30 min) skips the loads not star
 ```bash
 D=docs/phone-rows/raw/2026-12-01
 python3 lab/devices/raw_rows.py $D target/round2 --strip "$PWD=WORKTREE" --strip "$LAPTOP_IP=LAPTOP" --strip "$(adb get-serialno)=PHONE"
-git add $D && git commit -m "phone round 2026-12-01: cells 3, W and M, raw rows" && git pull --rebase origin claude/phone-run-2 && git push origin claude/phone-run-2
+git add $D && git commit -m "phone round 2026-12-01: cells 3, W, M and S, raw rows" && git pull --rebase origin claude/phone-run-2 && git push origin claude/phone-run-2
 ```
 
 `raw_rows.py` refuses, copying nothing, if a MAC or an SSID is left; the whole files stay in `target/`. A refused
@@ -291,9 +324,9 @@ git add $D && git commit -m "phone round 2026-12-01: cell D raw rows, and the re
 **The time** (*derived*): round 1's cell 3 load ran 33 s from open to end and 49 s open to open with the relaunch and
 the 15 s gap (`raw/2026-11-22-cell3d/round3d/out-cell3-rest/round.jsonl`, median of 32), so cell 3's 64 loads are
 **52 min**; a cell W load is its fill (2.2 s) with about 4 s around it and the 2 s wait for the last move's paint
-plus the same 16 s between loads, **12 min** for 32; cell M 8 × 70 s, **9 min**. The phone: **1 h 15 min**. Cell D:
+plus the same 16 s between loads, **12 min** for 32; cell M 8 × 70 s, **9 min**; cell S 18 loads of a fill (2.2 s) with about 4 s around it, the same 16 s between loads and, in its six `decoded` loads, a drain of at most 30 s, **7 to 10 min**. The phone: **1 h 25 min**. Cell D:
 cell 3's sequence on a laptop (its 20 s of cine and 40 steps fixed) and a desktop Chrome's start, about 50 s a load,
-**55 min**. With the checkout, the builds, the link and the rows, **about 2 h 30 min**, 20 min more if `demo-series`
+**55 min**. With the checkout, the builds, the link and the rows, **about 2 h 40 min**, 20 min more if `demo-series`
 is built.
 
 ## 0 · On one screen
