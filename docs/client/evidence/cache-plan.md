@@ -935,3 +935,265 @@ Firefox, and sits at it on Chromium). They get no line here.
 * **Not decided here:** a store. The cache stays off; turning it on is the owner's. The phone's P1–P3
   (`claude/phone-protocol:docs/phone-rows/next-round.md` §4, cell 5) and WebKit's B remain owed, and §10.4 is owed
   before any arm is recommended.
+
+## 11 · The cache for the evaluation release (CACHE-DESIGN-1130, 2026-11-30)
+
+Written 2026-11-30 by row CACHE-DESIGN-1130 (`claude/work-ledger:docs/queue-2026-11-30.md`), marked Fable and run by
+an Opus session, which wrote none of §1–§10. **Theory and design only: nothing built or timed.** Labels: **source**
+(quoted from the file named), **theory**, **derived** (arithmetic on the numbers named), **measured** (the file named,
+with its fixtures). Code read at `claude/eval-release` `1fdb51eb`; decisions at `claude/reviews-2026-11-28` `aabe77bf`
+(`docs/decisions/cache.md`, `view-target.md`, `docs/proposals/simplify-fable.md` §P7, `docs/reviews-2026-11-27.md`
+§5); `claude/docs-client` `6120da78` (`cache-options.md` §3, `design.md`); `docs/adr/exactness-in-production.md`
+§*A client cache* and `docs/native/README.md` §8.4 at `claude/eval-release`.
+
+**The owner's requirement** (2026-11-30, the brief): once a frame is held, it is never fetched again; the cache
+replaces the refetch paths, it does not sit beside them. Goals in order: latency, then the lowest server and network
+cost per reading session (`README.md` §Purpose).
+
+### 11.1 · What fetches a frame twice today
+
+Every path at `claude/eval-release` by which bytes that already reached the tab are asked of the wire again:
+
+| # | path | where | what is lost |
+| ---: | --- | --- | --- |
+| 1 | a frame let go by the memory window, then wanted again (the two-frame rock: 10 of 96 starts at W = 15, **measured**, WINDOW-WHOLE-GROUPS-MEASURE) | `store.js` `#farthest` lets it go; with no cache `controller.js` `want()` stops at the window and `FrameStore.want` sends the miss | the decoded frame, and no copy of its bytes anywhere |
+| 2 | a group's keyframe asked again when the want moves into a group already begun | `downloader.js` `setWant` widens every want to `wholeGroups`; an acknowledged frame's record is deleted (`ack`), so `serveWant` counts the keyframe unsent | the keyframe's bytes, gone with its decode |
+| 3 | a late frame of an ended run, dropped on arrival and asked again | `downloader.js` `arrived`: `rec?.state !== "wire"` returns | bytes that arrived and were never decoded |
+| 4 | a frame lost with its decoder | `downloader.js` `again()`: "Its coded bytes went with the decoder, so the frame is asked of the wire again" | the only copy, transferred to the decoder |
+| 5 | every reopen of a series | the cache is off unless the lab's `?writer=` names one | everything |
+| 6 | the exact frame on each press | `controller.js` `showExact` asks `exactClient.requestFrame`; `design.md` §Rules: "never cached" | the exact frame's bytes |
+
+The four backward waits at 31, 23, 15, 7 are not a refetch; they and path 3 are WINDOW-REFETCH-DIAGNOSIS's.
+
+### 11.2 · The reasons for a cache, tested
+
+Numbers for `dbts_b1`'s view (`dbts_b1-q8-g8`, 50 frames of 2560 × 3328, 16-bit samples) unless named: coded
+23 208 296 bytes the series, ~0.46 MB a frame; decoded 17.0 MB a frame, 852 MB the series; on the one phone a decode of
+133–135 ms a frame on one decoder, ~21 frames a second over three, the fill decode-bound (decode floor 0.89–0.91 of
+the fill) (all **measured**, `cache-options.md` §3, one phone, one evening). The view is 0.07–0.22 of the exact
+series' bytes (**measured**, three volumes, `delivery-per-link.md` §3).
+
+| reason | the mechanism | the numbers | coded kept | decoded kept |
+| --- | --- | --- | --- | --- |
+| **R1 server reads** (the owner's) | a frame sent once is read from the server's store once a session | the rock: 10 of 96 starts refetched (**measured**); a read down `dbts_b1` and back at W = 15 asks up to 35 of 50 frames twice, ×1.7 the series' bytes (**derived**, window arithmetic); a reopen asks the whole series again, 23.2 MB (**derived**) | survives | survives |
+| **R2 network** (the owner's) | the same bytes, off the link | as R1 | survives | survives |
+| **R3 radio time and battery** (the owner's) | a phone's radio is on while bytes move; fewer bytes, less radio time | 23.2 MB at LTE's 50 Mbit/s is ~3.7 s of radio at line rate, before any tail (**derived**); the energy is not measured here (**theory**) | survives | survives |
+| **R4 decode work** (the owner's) | a held frame not decoded again | coded: a revisit of a let-go 8-frame group costs up to 8 × 133–135 ms of one decoder (**derived**); decoded: one read and XXH3 of 17 MB, unmeasured on a phone; 22.3 ms for 27.3 MB warm in the cloud (**measured**, frame-path) | **does not survive**: it re-decodes | survives, if the phone reads and hashes 17 MB faster than it decodes (P1, unmeasured) |
+| **R5 a simpler client** (the owner's) | one owner of "are these bytes here?" | coded, in the downloader: one rule ("a frame whose bytes are kept is dispatched from them") closes paths 1, 2, 4, 5 and 6 in both views, and removes the view's three writers and its read-back path (§11.6: ~1 000 lines out, ~250 in, **derived**); decoded: a writer, a re-check, a lock and a hold-until-written rule in the view, the page view without one | survives | **does not survive** |
+| **R6 latency of a revisit** (added) | a held frame skips the wire | an exact frame on CR (400 ms RTT) took 6.2–7.1 s, on LTE 459–689 ms (**measured**, `delivery-per-link.md` §3); a coded revisit pays the decode alone (**derived**) | survives where the wire binds; nothing gained where the decode binds | survives everywhere P1 holds |
+| **R7 the link dropping** (added) | held frames stay readable with no link | a lift, a dead zone: the held series is still read (**theory**) | survives | survives |
+| **R8 the fill's speed** (added, a cost) | the cache's writes must not slow the fill | a fill writes the decode rate: decoded ~358 MB/s, coded ~10 MB/s (**derived**); a phone promises "at least 5 MB/s" and class V "at least 150 MB/s" sequential write (**source**, Android CDD [8.2/H-0-1], [8.2/H-1-1], as quoted in `cache.md` §4) | a write behind holds at most the series' 23 MB in memory, so nothing waits (**derived**) | a frame leaves the window only once written (`cache-options.md` §3, **source**), so under ~358 MB/s the fill slows to the flash's rate, ×2.4 at the class-V floor (**derived**); or writes are dropped and the frame is fetched again |
+| **R9 flash and quota** (added, a cost) | bytes written per series first opened | 852 MB against 23.2 MB, 37 times more; ~90 series against ~3 300 at 60 % of a 128 GB phone (**derived**, `cache-options.md` §3) | 1× the wire | 37× the wire |
+
+**What survives.** R1, R2, R3, R6 and R7 survive for any cache that keeps what arrived. R4 survives only for decoded
+frames and only where P1 comes out under a decode. R5 survives only for coded bytes kept where the wire is decided.
+R8 is decisive: decoded frames cannot be the guarantee of "never fetched again" on a phone whose flash writes under
+~358 MB/s, because they either slow the fill (a slowdown the standing rules block) or drop writes (the requirement
+broken). Coded bytes can, at any write rate a phone promises.
+
+### 11.3 · The criteria, written before the choice
+
+§8.3's bars measured stores at three frame sizes. The product needs fewer, and some differently:
+
+| # | criterion | from | why the product needs it |
+| ---: | --- | --- | --- |
+| N1 | **Once.** A frame whose decode checked `true` is never asked of the wire again while the tab lives, nor across tabs and visits while the store holds it; one exception, a kept copy that fails its check, asked once. Counted as asks per index | the owner's requirement | the requirement itself |
+| N2 | **No slowdown.** First picture, fill and jump no slower than the parent's, interleaved; nothing the cache does is waited on by the fill or the paint | standing rule; replaces L and W | §8.3's L and W asked whether writes keep up without touching the paint; a cache nothing waits on answers both by construction, and the timed cells check it |
+| N3 | **A revisit no later than today's refetch** | replaces R and O | R and O's "≤ a decode" bars encoded the no-re-decoding rule; the product needs a revisit never slower than what it replaces |
+| N4 | **Exact or refused.** Every frame painted as exact passed the check a first arrival passes; a damaged or torn copy is found before use, dropped and asked once | T, K | the clinical invariant (`exactness-in-production.md`) |
+| N5 | **No memory per frame.** The cache's memory does not grow with the frames it keeps; its constant is reported, not barred, for Friday | replaces L's PSS bar | the 64 MiB slack was set by the rig's 512² frame, not by a product need; the constant (~90 MiB on Chromium, **measured**, `cache.md` §2) goes to the phone's cell M |
+| N6 | **Every engine runs the product.** A store refused (private window, no OPFS, quota) falls back; the view never fails for it | P, Q | readers' browsers |
+| N7 | **Never evict a series open in a tab** | E | a tab's revisits |
+| N8 | **Simpler.** Fewer lines, one place decides wire or local | the owner (R5) | the release is to be simplified before `main` |
+| N9 | **Both views.** It works whatever VIEW-DECISION picks | the week's order | the view is decided 12-01, after this design |
+
+**Among passers**, rank by revisit latency, then reopen latency (latency first), then bytes written. Dropped from
+§8.3: W's 125 MB/s (the wrong question for coded bytes), R's and O's decode-relative bars (N3 replaces them), B as a
+gate (kept as a cell on WebKit after Friday, §11.7).
+
+### 11.4 · The options
+
+**What a design can change**, beyond the store: what is kept (coded, decoded, both); where it is kept (the
+downloader, which holds a frame's bytes and decides the wire, or the view's frame store, which holds decoded frames);
+the in-tab tier (the 256 MiB decoded window only, or also coded bytes); the persistent tier (one of the four stores,
+which are the whole field of stores, §2, or none); the window's size.
+
+| design | N1 once | N2 no slowdown | N3 revisit | N4 | N5 | N6 | N8 simpler | N9 both views |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D0 today: no cache | **fails** (paths 1–6) | — | — | holds | holds | holds | — | holds |
+| D1 decoded, OPFS-SYNC store worker, as built (`?writer=store` on) | **fails** under ~358 MB/s flash unless the fill waits (R8) | **fails** where the fill waits (**derived**) | read 17 MB, faster than a decode if P1 holds | holds (**measured**: T, K) | ~90 MiB constant (**measured**) | Firefox private: no store | adds to the view | **fails**: worker only |
+| D2 decoded, OPFS-ASYNC | as D1 | as D1 | as D1 | holds | as D1 | as D1 | as D1 | as D1 |
+| D3 coded, in tab only (memory) | holds in the tab; **fails** across visits | holds (**theory**) | a decode, ≤ refetch | the decode's check | grows with the series (up to its coded bytes) | holds | simpler | holds |
+| **D4 coded, in tab and OPFS-ASYNC, in the downloader; memory where refused** | **holds** | holds (**theory**: a 0.46 MB copy a frame, an async write nothing waits on) | a decode, ≤ refetch (**derived**) | the decode's check, after the bytes' own XXH3 | a write in flight only | memory where refused | **simpler** (§11.6) | **holds** |
+| D5 D4 plus decoded frames on flash, written when the flash keeps up | holds (D4's) | holds if writes are dropped, never waited on | the fastest, if P1 holds | holds | adds D1's constant | as D4 | adds back a writer | as D4 |
+| D6 a larger memory window | **fails** past it | — | — | holds | **fails**: more memory | holds | simplest | holds |
+
+**The store for coded bytes** (frames of ~0.46 MB, the size of §8.3's S1 at 512² × 16 bits):
+
+| store | for coded frames |
+| --- | --- |
+| **OPFS-ASYNC**, a file a frame by `createWritable` | async, so the downloader's thread never waits; reopen at S1 0.53 ms a frame cold and 0.57 warm on Chromium (**measured**, `cache.md` §2), 4.6 ms on Firefox (**measured**, §9); passes S2 on Chromium; a file appears whole at close on Chromium ("swap at close", `cache-options.md` §4); the owner's leaning |
+| OPFS-SYNC | its calls block the calling thread: in the downloader, each write waits the dispatch and the wire behind it, and a handle per file cost ~17 ms on Firefox (§7.2's advocate); a packed file needs an index for frames of varying size |
+| IndexedDB | keeps a private window's frames on both engines (P, **measured**); its Firefox read floor (66.3 ms at S2, **measured**) is unmeasured at S1; schema, versions and transactions to build |
+| Cache Storage | Firefox K errored 2 of 4 and T timed out 4 of 4, cause open (**measured**) |
+
+**OPFS-ASYNC**, with memory where OPFS refuses. A private window keeping nothing on disk is what a private window
+promises (**theory**), so IndexedDB's one advantage is not one here.
+
+### 11.5 · The choice, and its proof chain
+
+**D4: the downloader keeps every frame's coded bytes once its decode checks `true`, in OPFS by `createWritable`, a
+file a frame, or in memory where OPFS refuses; a frame whose bytes are kept is dispatched from them, never asked of
+the wire. The decoded memory window stays as it is.**
+
+1. The requirement is N1. Every refetch path (§11.1) starts where bytes that arrived are dropped: by the window (1), by
+   the ack (2), by the transfer to a decoder (4), by the tab's end (5), by the exact frame's rule (6).
+2. The downloader is where the bytes arrive and where the wire is decided, in both views (`downloader.js`: one worker
+   owns the session, every frame's record and the queue). One rule there closes paths 1, 2, 4, 5 and 6.
+3. Coded bytes are written at the wire's rate (~10 MB/s at the phone's fill, **derived**); a write behind holds at
+   most the series' coded bytes in memory, so nothing waits on flash (N2, **derived**). Decoded frames ask ~358 MB/s
+   and either slow the fill or break N1 (R8, **derived**), so they cannot be the guarantee.
+4. A revisit decodes the kept bytes: today's refetch minus the wire, so never later (N3, **derived**).
+5. The check is the decode's own, the one every first arrival passes (N4); the bytes' own XXH3, written beside them,
+   finds a damaged copy before any decode (`exactness-in-production.md`, *A client cache*: "With a coded-bytes digest,
+   the cache case is found before any second decode", **source**).
+6. OPFS-ASYNC is measured at the coded frame's size and never blocks the downloader; memory covers every refusal (N6).
+7. The native client already keeps coded bytes, a file a frame, re-checked by the decode (`native/README.md` §8.4,
+   built 2026-10-28), so one design serves both clients.
+8. **It costs**: R4 (a revisit and a reopen decode again: no decode work saved), and the 2026-10-10 rule "no
+   re-decoding" for the persistent tier: the owner's question, §11.11.
+
+### 11.6 · The minimal design for Friday, and its build brief
+
+**Premise changed.** The brief puts the cache in the view worker (`view-target.md` §3, "the cache's home"). The
+coded bytes and the wire decision are the downloader's, in both views, so the cache moves there and the view worker
+holds decoded frames only. Nothing of the view decision rides on it (§11.8).
+
+**The mechanism.** At `start`, the downloader opens the series' cache in parallel with the dial and lets the first
+want go to the wire until the listing is in (the listing takes milliseconds, the dial hundreds, **theory**). At each
+dispatch of a frame the cache lacks, it copies the frame's bytes (one 0.46 MB copy, **derived** ~0.1 ms) before
+handing them to the decoder; when the decoder's `done` says `exact: true`, the copy is written; any other answer drops
+it. `serveWant` takes every wanted frame with no record that the cache holds, reads it, and queues it for a decoder as
+if it had arrived, the want's head first; a read that fails its XXH3 deletes the entry and goes to the wire. `again()`
+reads a kept frame instead of asking. The view's frame store, the controller and the window are unchanged but for what
+the old cache leaves behind.
+
+**Files** (lines **derived** from the code at `1fdb51eb`, ±30 %):
+
+| file | change |
+| --- | --- |
+| `client/transport/cache.js` (new, ~70) | `openCache(url, digests)` → `{ has(i), read(i), write(i, bytes) }`. OPFS directory `coded/<encodeURIComponent(url)>/`, a `manifest` with the digest list's XXH3 and the last open (a different list drops the series, as `store-worker.js` does today); a file per frame, the coded bytes then their XXH3-64 (8 bytes); `read` re-hashes; a write in flight is served from its pending copy; `QuotaExceededError` (Gecko's `NS_ERROR_FILE_NO_DEVICE_SPACE` too) evicts the least recently opened series no tab holds (a shared Web Lock per series for the tab's life, eviction asking an exclusive one `ifAvailable`) and retries once; OPFS refused at open, or a write refused twice, moves the series to a memory `Map` bounded at 256 MiB of coded bytes. Written only with digests: a series without them is not kept |
+| `client/transport/downloader.js` (+~30) | the open, the copy at dispatch, the write on `done`, `serveWant`'s read, `again()`'s read; a buffer from the cache is not released to the wire ring (check `frame-session.ts` `releaseWireBuffer` accepts only its own) |
+| `client/decode/decoder.js` (−~13) | `done` carries `exact`; `cache`, `write`, `seriesDir` and the kept map go |
+| `client/transport/consumer.js` (−~10) | `#writes`, `#written`, `writable`, `frame.write` go |
+| `client/view/store.js` (−~45) | `cache`, `painted`, `reasked`, `#read`, `#reading`, `#readCache`, `#write` go; a miss is a frame not held |
+| `client/view/controller.js` (−~8) | `want()` always the window; `#have`, `#fillSize`, `take()` and the constructor lose their cache branches |
+| `client/view/view-worker.js` (−~6) | `openCache`, `writer` and the `cache:` option go |
+| removed (−669) | `client/view/cache.js`, `cache.test.mjs`, `store-worker.js`, `store-worker.test.mjs`, `frame-file.js` |
+| lab and gate | `writer` out of `client/viewer/viewer.js`, `head.js`, `lab/viewer/levers.js` (and its refusals and tests); `check-view.js`'s `cache` and `watchWrites` read the downloader's asks per index; `check.mjs --tabs` reworked (below) and `--writer` gone; `run_check.sh`'s writer loop becomes one `--tabs` row per view; `scripts/gate.sh` 104, 118, 119; `deploy/web-files.sh` |
+| docs | `glossary.md` *cache*, *client cache*, *route*; `design.md` §Rules (the cache lines, "the exact frame … never cached") and §Decided 2026-10-10 superseded, dated; `adr/frame-path.md` §3 *Built*; this section's outcome in `docs/decisions/cache.md` |
+
+**Tests**, each mutated before it is believed (the mutant named; the test must fail on it):
+
+1. A frame decoded `true`, acknowledged and wanted again is dispatched from the cache, with no ask on the wire
+   (`downloader.test.mjs`, a stand-in transport counting asks). *Mutant*: `serveWant` ignores the cache.
+2. A want that moves into a group whose keyframe is kept takes the keyframe from the cache and asks the wire for the
+   rest only (path 2). *Mutant*: the same.
+3. A decoder lost holding a kept frame re-dispatches it from the cache (path 4). *Mutant*: `again()` always asks.
+4. A frame decoded `false` or `unchecked` is not written. *Mutant*: write on any `done`.
+5. `cache.js` with a stand-in directory handle (node): a flipped byte reads as a miss and the entry is gone.
+   *Mutant*: `read` skips the hash.
+6. A quota refusal evicts the least recently opened series that no tab holds, never a held one, then falls back to
+   memory. *Mutant*: evict the newest; ignore the lock.
+7. OPFS refused at open serves from memory, which refuses past 256 MiB. *Mutant*: no bound.
+8. A frame wanted while its write is in flight is read from the pending copy. *Mutant*: no pending copy.
+9. The browser check (`run_check.sh --tabs`, both views, Chromium): a fill, a reopen that asks the wire nothing, one
+   entry damaged and asked exactly once, a second tab reading the same series, every frame exact. *Mutant*: writes
+   dropped, so the reopen asks every frame.
+
+`controller.test.mjs`'s eight "cache: …" tests go; tests 1–3 and 9 carry their claims.
+
+**Timed cells** (the standing rule: interleaved against the parent, `claude/eval-release`'s tip, ABBA with an A/A
+pair, Chromium 1×, the saturation rule; the rig is the builder's to name, one that interleaves two builds):
+
+* **Must not move** (a slowdown blocks): first picture and the window's fill, `dbts_a1`, `dbts_b1`, `dbts_c1` views,
+  CLEAN and LTE, first open with an empty store; a jump past the window on CLEAN. Predicted: no difference shown
+  (**theory**: one copy a frame, an async write, a listing that races the dial).
+* **The gain, reported** (no bar): a two-frame rock and a read down and back at W = 15 on LTE: asks per index (1
+  against today's 2) and the revisit's latency; a reopen on CLEAN and LTE: bytes on the wire (0 against the series),
+  first picture and fill against the parent.
+* Firefox 159 the same where the host runs it; where it does not, the result says so.
+
+**Size of the day** (**derived**): ~1 000 lines out, ~250 in (code and tests); one builder session, then its review.
+
+### 11.7 · After Friday, and what decides each open part
+
+| open part | what decides it |
+| --- | --- |
+| **Decoded frames on flash as an accelerator** (D5): revisits and reopens without a decode (R4) | P1, the phone's cold read and XXH3 of a 17 MB frame against a decode (133–135 ms on one decoder; up to G × that for a mid-group revisit), and P2, the writes dropped whenever behind, the fill timed beside none (`§6`) |
+| **Bytes ahead of the window**: the wire fills the series' coded bytes past the decoded window, the decoders only the window | LTE and LOSS cells: a read through the series' latency against the bytes of series not read through |
+| **G**, which sets a revisit's re-decode (8 frames by no measurement, `docs/defaults.md`) | the G decision; at G = 1 a revisit costs one decode |
+| A smaller decoded window on phones, now that a revisit is local | cell M's memory after loads, against revisit latency |
+| `navigator.storage.persist()`; each engine's quota and eviction | a quota cell per engine; the browser's own eviction removing a series mid-read is a miss, asked once |
+| What the cache leaves on a device | **assumed** removed by us or another process (the week's standing rule); `what-the-cache-leaves-on-a-device.md` option F stays the frame |
+| WebKit and Safari: `createWritable` from Safari 26 (**source**, §2); every call through the page's main thread (**theory**, §8.3) | a busy-page cell on Safari; memory until then where the store refuses |
+| The Firefox cells (`docs/queue/CACHE-CELLS.md`'s commands) | re-pointed at S1, the coded frame's size |
+| Path 3 (late frames of an ended run) and the backward waits | WINDOW-REFETCH-DIAGNOSIS |
+
+### 11.8 · If VIEW-DECISION picks the page view
+
+Nothing moves. The cache is in the downloader, which both views use, so the page view gains the cache it never had
+(`view-target.md` §3: "none: the page view's store has no cache"), and option D's "the decided OPFS cache moves: it
+undoes a decision" (§3, **source** P5) no longer holds. If the view worker is picked, the same. What leaves the view
+worker (the old cache's code) leaves both views' frame store alike.
+
+### 11.9 · What the choice assumes on Firefox
+
+Its cells are unrun on this account. **Measured** on Firefox 159 (§9): OPFS-ASYNC writes at 704 / 813 MB/s at S2 /
+S3, against the ~10 MB/s a coded fill writes; its reopen 4.6 ms a frame at S1, the coded frame's size, against a
+133–135 ms decode; no store in a private window (`SecurityError`), so memory there. **Assumed**: Gecko's
+`createWritable` close leaves a whole file or none (not traced; the XXH3 beside the bytes catches either way); Web
+Locks in a dedicated worker; Gecko's quota refusal by one of the two names `store-worker.js` already handles; Firefox's
+memory cost of the store, unmeasured.
+
+### 11.10 · For the owner, in plain words
+
+Today the viewer keeps decoded frames in memory, 256 MiB of them (15 frames of a `dbts_b1` slice stack). Anything
+outside that window is thrown away and, when the reader comes back to it, asked of the server again: a reader
+scrolling down and back up a 50-slice stack can pull up to 35 slices twice (derived). Reopening a series fetches it
+all again.
+
+The fix is to keep what arrived. The question was what to keep. A decoded slice is 17.0 MB; the same slice as it
+arrives (coded) is about 0.46 MB, 37 times smaller (measured sizes). Keeping decoded slices on the phone's storage
+means writing about 358 MB a second during a fill (derived), and phones only promise 5 to 150 MB a second (source);
+when storage falls behind, either the fill slows down or the slice is dropped and fetched again, and both break a
+rule. Keeping coded slices means writing what the network delivers, about 10 MB a second at the phone's measured
+speed (derived), which nothing has to wait for.
+
+So: the downloader, which receives the bytes and decides what to ask the server, keeps each slice's coded bytes once
+its decode has checked exact, in the browser's private file area (OPFS), or in memory where the browser refuses (a
+private window). When a slice is wanted again, it decodes the kept bytes instead of asking the server. The server
+sends each slice once; the network, the radio and the server's disk see it once; a revisit is never slower than
+today and, on a slow or distant link, much faster (an exact slice took 0.5–7 s to arrive on LTE-like links, measured).
+The price: a revisit and a reopen decode again (about 135 ms a slice on the phone, measured), which the 2026-10-10
+rule ("no re-decoding") forbade. Decoded slices on storage can come back later as a speed-up, if the phone run shows
+they are read faster than decoded and can be written without slowing the fill.
+
+The change removes more than it adds: about 1 000 lines out (the three cache writers, the view's read-back path) and
+about 250 in, and it works the same whichever view is chosen tomorrow.
+
+### 11.11 · The owner's yes or no
+
+| # | the question | recommended | a yes changes | a no leaves |
+| ---: | --- | --- | --- | --- |
+| 1 | **Lift "no re-decoding" (2026-10-10) for the cache**: it keeps coded bytes, decoded again on use; decoded frames on flash return only as D5's accelerator, if P1 and P2 show it | **yes** | §11.6 built as CACHE-BUILD-MINIMAL's brief; `design.md` §Decided superseded, dated | D1, the decoded cache as built, turned on: on a phone under ~358 MB/s flash it slows the fill or fetches again (§11.2 R8), the page view without a cache, paths 2–4 and 6 open |
+| 2 | **The exact frame is kept too** (`design.md` §Rules: "never cached"), checked by its decode on each use | **yes** | a second press of the same frame asks nothing | path 6 open |
+
+### 11.12 · Where it holds
+
+Fixtures and limits: no row was run for this section. Phone numbers are one Android phone, Chrome 157, one series
+(`dbts_b1-q8-g8`), one evening, software AV1 decode (`cache-options.md` §3). Store numbers are §9's and CACHE-CELLS'
+(one 4-vCPU cloud container, no GPU, synthetic 16-bit frames fed, not decoded; Chromium 153 and 158, Firefox 159; no
+WebKit, no Safari). The phones' write rates are the CDD's promises, not measurements; their read rates are unknown.
+Session and link numbers are the delivery run's (three DBT volumes, one cloud host, a userspace relay, none a radio).
+Every **derived** figure is arithmetic on these; every **theory** line is untested until §11.6's cells run.
