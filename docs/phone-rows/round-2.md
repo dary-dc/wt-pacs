@@ -908,7 +908,9 @@ the view (a rule the read contradicts would be read two ways). Nothing else chan
 * m1 on a beacon holding an earlier attempt's `"software"` row and a `"gpu"` row after the count: prints
   `"renderer":"gpu"`; the dev server writes compact JSON (`separators=(",", ":")`), which the pattern matches.
 * `round_read_test.py` 9 OK; round 1 read again: phone *worker*, the view worker for both (unchanged).
-* DRYRUN
+* `round_headless.sh --round2` at `a71f79e4` (the read's last change), `ingest/tools.sh`'s coders built here and
+  `ingest/requirements.txt` in a scratch environment: **every claim holds**, 17 loads; `round_read.py` reads the rows
+  to a verdict ("not decided" at 2 pairs, as it must) and prints cell S's lines.
 * GATE
 
 **Not run**: any line on the laptop; the holder against a running logind or a GNOME session; the GPU check against a
