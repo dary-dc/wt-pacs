@@ -1,0 +1,8 @@
+#!/bin/bash
+# stand-in: --list shows each live holder's --who (logind's table); else holds while the command runs
+if [ "$1" = --list ]; then
+  ps -eo pid=,args= | awk '/systemd-inhibit --what/ && !/awk/ {for (i = 1; i <= NF; i++) if ($i ~ /^--who=/) {sub(/^--who=/, "", $i); print $i, 1000, "owner", $1, "systemd-inhibit sleep:idle:handle-lid-switch", "x", "block"}}'
+  exit 0
+fi
+while [[ $1 == --* ]]; do shift; done
+"$@" & c=$!; trap 'kill $c' TERM; wait $c

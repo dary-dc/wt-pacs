@@ -1,0 +1,22 @@
+== the holder, this container's systemd-inhibit (systemd 255 (255.4-1ubuntu8.18)), gnome-session-inhibit: absent
+Failed to connect to bus: No such file or directory
+check:
+Failed to connect to bus: No such file or directory
+awake.log: Failed to connect to bus: No such file or directory
+holders: 0
+== the holder, stand-ins on PATH (SCRATCH/stubs)
+after three runs, sleep 5h processes: 1
+unknown: phone round 2 (suspend, idle)
+after step 6's stop, processes left: 0
+§If it stops, gone then taken again: sleep 5h processes: 1
+== m1: a beacon with an earlier attempt's software row
+"renderer":"gpu"
+== m2: a scratch clone of claude/phone-run-2
+the phone's plan at a71f79e4
+-- a docs commit came:
+RUN_CODE a71f79e4aae79fb9ec96f08a600919b852fa1914
+on: claude/phone-run-2 708ee2db
+-- a code commit came:
+RUN_CODE a71f79e4aae79fb9ec96f08a600919b852fa1914
+on: HEAD a71f79e4
+-- step 6's first line: on claude/phone-run-2

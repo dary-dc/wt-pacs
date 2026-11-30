@@ -1,0 +1,4 @@
+#!/bin/bash
+if [ "$1" = --list ]; then pgrep -f 'gnome-session-inhibit --inhibit' >/dev/null && echo "unknown: phone round 2 (suspend, idle)" || echo "No inhibitors"; exit 0; fi
+while [[ $1 == --* ]]; do shift 2; done
+"$@" & c=$!; wait $c
