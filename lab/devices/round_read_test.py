@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from round_read import device, judged, measure, pairs, read, reduce, stores, view  # noqa: E402
+from round_read import costs, device, judged, measure, memory, pairs, read, reduce, resolved, stores, view  # noqa: E402
 
 ROUND1 = Path(__file__).resolve().parents[2] / "docs/phone-rows/raw/2026-11-22-cell3d/round3d"
 
@@ -42,8 +42,9 @@ class RoundRead(unittest.TestCase):
         self.assertEqual(device({"cine busy": c("tie"), "frame change busy": c("tie"), "fill": c("tie"), "first picture": c("tie")}), "tie")
         self.assertEqual(device({"cine busy": c("tie"), "fill": c("not decided")}), "not decided")
         self.assertEqual(view("worker", "page"), "the view worker (the phone is the target); the desktop's loss to the owner")
-        self.assertEqual(view("tie", "tie"), "the page view, the product's default")
-        self.assertEqual(view("tie", "not decided"), "the page view, the product's default")
+        self.assertTrue(view("tie", "tie").startswith("the view worker"))
+        self.assertTrue(view("tie", "not decided").startswith("the view worker"))
+        self.assertEqual(view("tie", "page"), "the page view")
         self.assertEqual(view("page", "worker"), "the page view, for both")
         self.assertTrue(view("not decided", "worker").startswith("no decision"))
 
@@ -91,6 +92,39 @@ class RoundRead(unittest.TestCase):
         self.assertEqual(s["none"], {"n": 2, "fill": 1002})
         self.assertEqual(s["coded"], {"n": 2, "fill": 1020, "mbps": 100, "behind": 0, "drain": 0, "unwritten": 0, "fill − none": 18})
         self.assertEqual(s["decoded"], {"n": 1, "fill": 1100, "mbps": 2.5, "behind": 3, "drain": 300, "unwritten": 2, "fill − none": 100})
+
+    def test_a_tie_is_the_workers_unless_round_2_shows_a_worker_cost(self):
+        """A tie reads as the worker's; an idle frame change the page wins, or every cell M pair holding more than one
+        memory window more in the worker, makes it the page's, on the phone (both views) or the desktop (the phone's tie)."""
+        c = lambda cls: {"class": cls}
+        tie = {"cine busy": c("tie"), "frame change busy": c("tie"), "fill": c("tie"), "first picture": c("tie")}
+        self.assertEqual(costs({**tie, "frame change idle": c("tie")}, [300, 100]), [])
+        self.assertEqual(costs({**tie, "frame change idle": c("page better")}, []), ["frame change idle"])
+        self.assertEqual(costs({**tie, "frame change idle": c("not decided")}, [300, 257]), ["memory after loads, +257 MiB at least in 2 pairs"])
+        phone = {"verdict": "tie", "costs": []}
+        costly = {"verdict": "tie", "costs": ["frame change idle"]}
+        self.assertTrue(view(resolved(phone), resolved(phone)).startswith("the view worker"))
+        self.assertEqual(view(resolved(costly), "worker"), "the page view, for both")
+        self.assertEqual(view(resolved(phone), resolved(costly)), "the page view")
+        self.assertEqual(view("worker", resolved(costly)), "the view worker (the phone is the target); the desktop's loss to the owner")
+        self.assertEqual(resolved({"verdict": "worker", "costs": ["frame change idle"]}), "worker")
+
+    def test_cell_m_pairs_each_worker_load_with_the_page_load_of_its_budget_and_repetition(self):
+        """Cell M's memory: Chrome's RSS and swap after each load, from a restart's latest snapshot, worker − page at
+        one budget in one repetition of four; a load not ok leaves its pair out."""
+        loads = [{"cell": "3", "view": "page", "pair": 0}] + [
+            {"cell": "M", "view": v, "budget": b} for v, b in [("worker", 15), ("worker", 30), ("page", 30), ("page", 15)] * 2]
+        held = {1: 900, 2: 1500, 3: 1000, 4: 600, 5: 800, 6: 1400, 7: 1300, 8: 700}
+        snap = lambda k, at, mib: {"label": f"after-{k}", "at": at, "chrome": [{"rssMiB": mib - mib // 4, "swapMiB": mib // 4}, {"rssMiB": 0, "swapMiB": 0}]}
+        with tempfile.TemporaryDirectory() as d:
+            run = Path(d)
+            (run / "plan.json").write_text(json.dumps({"blocks": [{"loads": loads}]}))
+            (run / "beacon.jsonl").write_text("".join(json.dumps({"step": k, "kind": "verdict", "at": 1, "ok": k != 7}) + "\n" for k in range(9)))
+            (run / "out").mkdir()
+            (run / "out-from-5").mkdir()
+            (run / "out" / "resources.jsonl").write_text("".join(json.dumps(snap(k, k, 9999 if k == 5 else mib)) + "\n" for k, mib in held.items()))
+            (run / "out-from-5" / "resources.jsonl").write_text(json.dumps(snap(5, 50, 800)) + "\n" + json.dumps({"label": "start", "at": 49, "chrome": []}) + "\n")
+            self.assertEqual(sorted(memory(run)), [100, 300, 500])
 
 
 if __name__ == "__main__":

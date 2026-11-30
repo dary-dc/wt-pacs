@@ -19,6 +19,7 @@ SDM = {"frame change busy": 16.7, "cine busy": 1, "drag": 16.7, "fill": 220, "fi
 DECIDING = ("frame change busy", "cine busy", "drag")
 GUARDS = ("fill", "first picture")
 COVERAGE = 0.95
+MEMORY_SDM_MIB = 256  # one default memory window: client/view/controller.js VIEW_MEMORY
 
 
 def records(run: Path, prefix: str = "") -> dict[int, list[dict]]:
@@ -143,10 +144,37 @@ def device(measures: dict) -> str:
     return "tie" if all(c == "tie" for c in deciding + guards) else "not decided"
 
 
+def memory(run: Path, prefix: str = "") -> list[float]:
+    """Cell M's pairs, worker − page at one budget and repetition: Chrome's RSS and swap (MiB) after each load, from
+    `round.py`'s snapshots (a restart's latest); a load not ok, or without a snapshot, leaves its pair out."""
+    loads = json.loads((run / f"plan{prefix}.json").read_text())["blocks"][0]["loads"]
+    by = records(run, prefix)
+    snaps = sorted((json.loads(line) for f in run.glob("out*/resources*.jsonl") for line in f.read_text().splitlines()), key=lambda r: r["at"])
+    held = {int(r["label"][6:]): sum(p["rssMiB"] + p["swapMiB"] for p in r["chrome"]) for r in snaps if r["label"].startswith("after-")}
+    pair: dict[tuple, dict] = {}
+    for j, k in enumerate(k for k, load in enumerate(loads) if load["cell"] == "M"):
+        if k in held and any(r.get("ok") for r in by.get(k, []) if r["kind"] == "verdict"):
+            pair.setdefault((j // 4, loads[k]["budget"]), {})[loads[k]["view"]] = held[k]
+    return [p["worker"] - p["page"] for p in pair.values() if len(p) == 2]
+
+
+def costs(measures: dict, memory_pairs: list[float]) -> list[str]:
+    """What round 2 shows the worker costing past its SDM, beyond the class's own measures (§The decision rule's tie)."""
+    out = ["frame change idle"] if measures.get("frame change idle", {}).get("class") == "page better" else []
+    if memory_pairs and min(memory_pairs) > MEMORY_SDM_MIB:
+        out.append(f"memory after loads, +{min(memory_pairs):.0f} MiB at least in {len(memory_pairs)} pairs")
+    return out
+
+
+def resolved(r: dict) -> str:
+    """A tie reads as the worker's (round 1's busy page) unless it shows a worker cost: then as the page's."""
+    return "page" if r["verdict"] == "tie" and r["costs"] else r["verdict"]
+
+
 VIEW = {("worker", "worker"): "the view worker, for both", ("worker", "tie"): "the view worker, for both",
         ("worker", "page"): "the view worker (the phone is the target); the desktop's loss to the owner",
         ("tie", "worker"): "the view worker (better on one, worse on none)",
-        ("tie", "tie"): "the page view, the product's default", ("tie", "page"): "the page view"}
+        ("tie", "tie"): "the view worker, by round 1's busy page (round 2 shows no worker cost)", ("tie", "page"): "the page view"}
 
 
 def view(phone: str, desktop: str | None) -> str:
@@ -174,7 +202,8 @@ def read(run: Path, cells: tuple[str, ...], prefix: str = "") -> dict:
         names = [m for m in SDM if any(m in p and m in w for p, w in ps)]
         out[cell] = {"pairs": len(ps), "measures": {m: measure(ps, m) for m in names}}
         out[cell]["third shape"] = third_shape(ps, out[cell]["measures"]) if ps else False
-    return {"cells": out, "verdict": device(judged(out))}
+    measures = judged(out)
+    return {"cells": out, "verdict": device(measures), "costs": costs(measures, memory(run, prefix))}
 
 
 def judged(cells: dict) -> dict:
@@ -200,9 +229,9 @@ def main() -> None:
                     print(f"  {m}: n {v['n']}, page {v['page']:.1f}, w − p {v['diff']:.1f} [{v['interval'][0]:.1f}, {v['interval'][1]:.1f}], SDM {v['sdm']}: {v['class']}")
                 else:
                     print(f"  {m}: n {v['n']}: {v['class']}")
-        print(f"{name}: {r['verdict']}")
+        print(f"{name}: {r['verdict']}" + (f"; the worker costs more ({'; '.join(r['costs'])}): read as page" if resolved(r) != r["verdict"] else ""))
     if phone:
-        print(f"the view: {view(phone['verdict'], desktop and desktop['verdict'])}")
+        print(f"the view: {view(resolved(phone), desktop and resolved(desktop))}")
     for arm, v in (stores(a.phone, a.prefix) if a.phone else {}).items():
         print(f"phone, cell S, {arm}: " + ", ".join(f"{x} {round(v[x], 1):g}" for x in v))
 
