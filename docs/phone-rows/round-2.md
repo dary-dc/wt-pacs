@@ -9,7 +9,8 @@ by the owner's local phone session once PHONE-ROUND-2-PREP-REVIEW is done with n
 
 Written 2026-11-30 by PHONE-ROUND-2-READY (`claude/work-ledger:docs/queue-2026-11-30.md`), in the cloud, no phone.
 It decides the view (row VIEW-DECISION, the owner's, 2026-12-01). Where it differs from §0–§4 below, this section
-holds; §Review to §Re-review 2 are the preparation's history.
+holds; §Review to §Re-review 2 are the preparation's history. **§Review 3 (2026-11-30) opens one blocker, B1: the
+laptop suspends after 15 idle minutes by GNOME's default; read its fix before step 2.**
 
 ### What runs
 
@@ -694,3 +695,98 @@ PHONE-ROUND-2 with it in the merged case. It binds only if a sync row merges PR 
 pair only (64 × 48, 20 frames, Q 8 G 8), loaded; `dbts_b1-q8-g8`'s steps and fills derived from the plan's and PR 446's
 code on its metadata, not loaded; PR 446 merged on a scratch tree only; the decoders' WASM not rebuilt (Docker Hub
 answered 429), the committed builds served; a fake `adb`, headless Chromium in one container, no phone, no radio.
+
+## Review 3 (PHONE-ROUND-2-READY-REVIEW, 2026-11-30)
+
+By a session that wrote none of PHONE-ROUND-2-READY (`by:` `c6f30dc5`; that row's is `RymxwMDY`), from 20:05 UTC
+(`date -u` in the container). It first wrote cell S (§Cell S, `57f59e27`), so cell S is not reviewed here: its review
+is the owner's read. Read: this file's §Round 2 on 2026-12-01; `git diff 1fdb51eb 1718fdf9 -- client server scripts`
+(the round's code beyond the release); `round_plan.mjs`, `round.mjs`, `round-page.js`, `round-view.js`,
+`round_read.py`, `round_size.py`, `desktop_adb.sh`, `raw_rows.py`, `round.py`'s plan, relaunch and budget paths. Run in
+one 4-core cloud container, headless Chromium, no GPU, a fake `adb`, no phone, no radio: the unit tests; round 1's
+read and sizes again from `raw/2026-11-22-cell3d/round3d`; `round_headless.sh --round2` (with cell S) and
+`--desktop`; the owner's step 0 on a fresh clone; step 1 and the plans of steps 3 and 5 on the real `demo-series` (§Review 3's
+runs, below); the gate.
+
+**Runs** (logs: `claude/work-ledger:docs/queue/PHONE-ROUND-2-READY-REVIEW/`).
+
+* `round_headless.sh --round2` at `ab8f4964` (cell S at one round): **every claim holds**, 17 loads; cell M fills each
+  load to its window (16 at budgets 6 and 19 of 20), the relaunches fall before each load not on the same renderer,
+  each cell S load of `coded` and `decoded` writes all 20 frames, `none` none, and the read prints cell S's lines
+  (*measured*; the pair's 64 × 48 frames make its rates meaningless).
+* `round_headless.sh --desktop`: at `ab8f4964` one claim failed, cell S's own, which ran where no cell S does (this
+  row's slip, fixed at `ed09c918`); then **every claim holds**, 4 loads, each relaunch finding the new Chrome.
+* Unit tests at `ed09c918`: `round.test.mjs` 12/12 (cell S's test killed four mutants: decoded at one byte a sample,
+  one arm order every round, cell S before M, a coded frame the whole file); `round_read_test.py` 7 OK (cell S's
+  read killed four: a load not ok kept, the backlog without the fill's end, the rate from time zero, the fill against
+  a constant); `round_test.py` 24 OK; `beacon.test.mjs`, `plan.test.mjs` pass. Cell S's tests were written with its
+  code, then mutated, not before it.
+* Every `bash` block of §The owner's commands passes `bash -n`.
+
+**The queue's seven questions.** 1 (which view, phone and desktop, idle and busy): cells 3 and D, 32 pairs each.
+2 (the view's own thread per frame): **in part**: every load times each paint and its upload's issue on the thread
+that paints, and the view thread's long gaps, per phase; the GPU's own time is not measured (`timerQuery` recorded,
+never read), so "texture upload on the GPU" is the call's cost on the thread, not the GPU's. Enough for item 7, which
+reads only the thread. 3 (drags during a fill): cell W, 16 pairs. 4 (memory after worker loads): cell M. 5 (the first
+picture with the start's fix): every load's `firstPicture`; the worker loads of 3, D and W carry the fix (a dry-run
+claim). 6: cell S, added by this row. 7 (the third shape): §The decision rule's last paragraph, printed by
+`round_read.py`.
+
+**Verified, no finding.**
+
+* *The merge.* `claude/eval-release` is still at `1fdb51eb`, an ancestor of the branch. Beyond it the round runs what
+  §What the merge changed lists: PR 378's re-ask (`controller.js`, `consumer.js`, `downloader.js`), `budget` passed
+  through `viewer.js`, `view.js` and `view-worker.js`, `head.js`'s lab names, `watchWrites?.()`; and, unlisted but lab
+  only, the ledger's `about(info)` fields and `gate.sh`'s device-round steps.
+* *R-B1.* `heldFrames` is the fill's own want (`wantFrom(0, n, true, true, budget, g)`), cell M's steps and the page's
+  expected fill both come from it; on `dbts_b1-q8-g8` *w* = 15 holds 16 (7 steps) and 30 holds 24 (11 steps), and
+  the dry run's cell M fills every load to its window (below).
+* *The rule cannot be read two ways.* `round_read.py` is the text: the four classes of an interval are disjoint, the
+  device clauses test page first, the table covers every pair (desktop *not decided* read as *tie*). Round 1 read
+  under it again: busy cine *worker better* ([−11, −5] frames), every other measure *tie*, phone *worker*
+  (*measured*, reproduced). The sizes again: at 32 pairs the deciding measures settle in 100 % of 20 000 draws, the
+  guards and the exact frame in 96–97 % (*derived*, reproduced). Coverage at *k* = 10 of 32 is 98.0 %, at 4 of 16
+  97.9 %.
+* *Cell D.* `desktop_adb.sh` answers exactly the calls `round.py` makes (`am start`, `am force-stop`, `pidof`, the
+  resource script); a fresh profile per load, killed by its own `--user-data-dir`, so a Chrome the owner has open is
+  never touched.
+* *Step 0* on a fresh clone: clone, checkout, `pull --ff-only`, `RUN_CODE` printed, `NODE` defined (*measured*).
+
+**Findings.**
+
+* **B1 (blocker). The laptop suspends during step 3.** GNOME's default is to suspend after 900 s without input on
+  mains (`org.gnome.settings-daemon.plugins.power` `sleep-inactive-ac-type` `'suspend'`, `sleep-inactive-ac-timeout`
+  900: *source*, the schema's defaults). Step 3 is 85 minutes "nothing touched", and nothing in steps 0–3 keeps the
+  laptop up (step 5's `idle-delay` keeps the screen on, not the machine). Unless the owner changed that setting, the
+  round stops about 15 minutes in and at each restart's 15 minutes, which §If it stops recovers but the owner, away
+  from it, does not see. Fix: in step 2, `systemd-inhibit --what=sleep:idle:handle-lid-switch --who=round2
+  --why="phone round 2" sleep 5h & INHIBIT=$!`, and `kill $INHIBIT` after step 6; the lid open. Not run here (no
+  GNOME, no logind session in the cloud).
+* **m1. Cell D's GPU is not checked before its 55 minutes.** If the laptop's Chrome paints in software (a GPU on
+  Chrome's block list), cell D measures a software desktop and nothing says so until the read. Fix: after cell D's
+  first load, `grep -m1 '"renderer"' target/round2d/beacon.jsonl` shows `"gpu"`; else stop and look at
+  `chrome://gpu`.
+* **m2. Pushes to the branch during the round.** Step 4's `git pull --rebase` brings whatever reached
+  `claude/phone-run-2` since step 0, code included, so cell D could run other code than the phone's cells (the plan
+  records its commit, so this is visible, not silent). Ask that nothing but the owner's rows is pushed to the branch
+  until step 6, or compare `RUN_CODE` before step 5.
+* **m3. The rule, edges the owner's yes should cover.** (i) Cine drops are integers, so with an SDM of 1 frame a cine
+  measure is a *tie* only when its interval is [0, 0]; an interval touching ±1 is *not decided*, by the SDM's own
+  definition. (ii) A guard *not decided* does not stop a worker win: the worker view can be picked with a fill interval
+  reaching past 220 ms slower. Both follow from the text; neither is a contradiction.
+* **m4. The third shape's trigger is one gap.** Given an idle cost, any single gap of 50 ms in any idle phase of any
+  of the 32 worker loads calls for it (`any(t["gaps"] …)`); one collection pause would do. A share (gaps in at least
+  half the worker loads' idle phases) would say "contending", which one gap does not. It only calls for a study.
+* **m5. Smaller command gaps.** `sudo -n` skips the firewall line without a word when sudo asks a password (harmless
+  on Fedora Workstation's default zone, which opens 1025–65535: *source*, recalled, not checked on the laptop); the
+  `podman` fallback runs `-i` in a background job (`devtools.mjs … &`), which a terminal can stop on its first read
+  (*theory*; only without Node).
+* **n1. The previous row's heartbeat** reads 2026-12-01 00:45 UTC for a last commit at 2026-11-30 19:36 UTC; the
+  procedure reads `heartbeat` to tell running from stalled, so a time not from `date -u` can hide a stall.
+
+**Verdict.** One blocker, B1, with its fix written above; the fix loop starts (PHONE-ROUND-2-READY-FIX and its
+-FIX-REVIEW, appended to the queue, latest 12-01 10:00 UTC), and m1 and m2 are cheap enough to take with it. Everything
+else the brief asks holds: the merge, R-B1, cell D, a rule that reads one way, commands that run to the phone. The
+owner can apply B1's two lines by hand and run before the loop closes. Fixtures and limits: the synthetic 10-bit pair
+(64 × 48, 20 frames, Q 8 G 8) loaded in headless Chromium; `demo-series` built here, its plans made, not loaded;
+round 1's raw rows; one 4-core container, no GPU, no phone, no radio, no GNOME.
