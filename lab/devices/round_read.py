@@ -59,7 +59,9 @@ def reduce(rs: list[dict]) -> dict:
         if "ms" in r:
             m[f"exact {'busy' if r['busy'] else 'idle'}"] = r["ms"]
     for r in of("drag"):
-        m["drag"] = st.median(x["ms"] for x in r["moves"])
+        during = [x["ms"] for x in r["moves"] if x["filling"]]
+        if during:
+            m["drag"] = st.median(during)
     m["thread"] = of("thread")
     return m
 

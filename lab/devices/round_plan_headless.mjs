@@ -96,7 +96,8 @@ if (round2) {
   check(viewLoads.every((l) => cinePaints(l.k).every((p) => p.length > 0 && p.every(([drawn, ms]) => drawn > 0 && ms >= 0))), "each cine phase keeps each paint's time on the painting thread");
   check(viewLoads.every((l) => of(l.k, "thread").every((t) => Array.isArray(t.gaps) && t.spanMs > 0)), "each phase keeps the view thread's long gaps and its span");
   const drags = loads.map((l, k) => ({ ...l, k })).filter((l) => l.cell === "W");
-  check(drags.every((l) => of(l.k, "drag")[0]?.moves.length > 0 && of(l.k, "drag")[0].moves.every((m) => m.ms >= 0)), `each cell W load drags during its fill, every move painted: ${drags.map((l) => of(l.k, "drag")[0]?.moves.length)}`);
+  check(drags.every((l) => of(l.k, "drag")[0]?.moves.length >= 20 && of(l.k, "drag")[0].moves.every((m) => m.ms >= 0 && typeof m.filling === "boolean")),
+    `each cell W load drags 20 moves at least, each painted and marked in or after the fill: ${drags.map((l) => of(l.k, "drag")[0]?.moves.length)}`);
   check(loads.every((l, k) => of(k, "drain").some((d) => d.path === "post")), "every load's last batch posted");
   check(loads.every((l, k) => of(k, "firstPicture").length === 1 && of(k, "firstPicture")[0].ms > 0), "each load records one first picture, ms from its navigation");
   check(loads.every((l) => (["3", "D", "W"].includes(l.cell) && l.view === "worker") === l.url.includes("&opts=")), "the worker loads of cells 3, D and W, and only they, carry the start's fix");

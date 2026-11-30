@@ -8,9 +8,10 @@ import { TICK_MS, fillFailure, heldFrames, largestGap, losslessFailure, verdict 
 
 const epochMs = () => performance.timeOrigin + performance.now();
 const VIEW_MODULE = new URL("./round-view.js", import.meta.url).href;
-/** ms between two moves of cell W's drag, and how long a move may wait for its paint. */
+/** ms between two moves of cell W's drag, how long a move may wait for its paint, and the fewest moves a load makes. */
 const DRAG_EVERY_MS = 50;
 const DRAG_PAINT_MS = 2000;
+const DRAG_MOVES = 20;
 
 export function roundHooks(q) {
   const k = Number(q.get("at"));
@@ -261,8 +262,9 @@ function glFacts() {
 }
 
 /**
- * Cell W: from frame 0's paint until the fill ends, window and level dragged on the canvas (a primary drag, the
- * viewer's), a move every DRAG_EVERY_MS; each move's `at`, read against the paints round-view.js kept.
+ * Cell W: from frame 0's paint until the fill ends, and for DRAG_MOVES moves at least, window and level dragged on the
+ * canvas (a primary drag, the viewer's), a move every DRAG_EVERY_MS; each move's `at` and whether the fill was still
+ * running, read against the paints round-view.js kept.
  */
 async function dragDuringFill({ shown, progress }) {
   if (!(await until(() => shown()?.i === 0, 30000))) return { failure: "drag: frame 0 not painted in 30 s" };
@@ -271,9 +273,9 @@ async function dragDuringFill({ shown, progress }) {
   const at = (x) => ({ pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: 1, bubbles: true, clientX: box.left + x, clientY: box.top + box.height / 2 });
   canvas.dispatchEvent(new PointerEvent("pointerdown", at(box.width / 4)));
   const moves = [];
-  for (let k = 1; progress().have < progress().total; k += 1) {
+  for (let k = 1; k <= DRAG_MOVES || progress().have < progress().total; k += 1) {
     await new Promise((r) => setTimeout(r, DRAG_EVERY_MS));
-    moves.push(epochMs());
+    moves.push({ at: epochMs(), filling: progress().have < progress().total });
     canvas.dispatchEvent(new PointerEvent("pointermove", at(box.width / 4 + k)));
   }
   canvas.dispatchEvent(new PointerEvent("pointerup", at(box.width / 4 + moves.length)));
@@ -283,9 +285,8 @@ async function dragDuringFill({ shown, progress }) {
 /** Each move's latency to the first paint after it, recorded; a move with no paint in DRAG_PAINT_MS fails the load. */
 function dragFailure(r, { failure, moves }, paints) {
   if (failure) return failure;
-  const ms = moves.map((m) => (paints.find(([drawn]) => drawn >= m)?.[0] ?? Infinity) - m);
-  r.record("drag", { moves: moves.map((m, k) => ({ at: m, ms: Number.isFinite(ms[k]) ? ms[k] : null })) });
-  if (!moves.length) return "drag: no move before the fill ended";
+  const ms = moves.map((m) => (paints.find(([drawn]) => drawn >= m.at)?.[0] ?? Infinity) - m.at);
+  r.record("drag", { moves: moves.map((m, k) => ({ ...m, ms: Number.isFinite(ms[k]) ? ms[k] : null })) });
   const lost = ms.findIndex((x) => !(x <= DRAG_PAINT_MS));
   return lost < 0 ? null : `drag: move ${lost} not painted in ${DRAG_PAINT_MS} ms`;
 }

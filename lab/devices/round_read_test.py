@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from round_read import device, measure, pairs, read, view  # noqa: E402
+from round_read import device, measure, pairs, read, reduce, view  # noqa: E402
 
 ROUND1 = Path(__file__).resolve().parents[2] / "docs/phone-rows/raw/2026-11-22-cell3d/round3d"
 
@@ -58,6 +58,12 @@ class RoundRead(unittest.TestCase):
             rows = rec(0, "a", 1, True, 100) + rec(1, "b", 2, True, 999)[:1] + rec(1, "c", 9, True, 150)
             (run / "beacon.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
             self.assertEqual([(p["first picture"], w["first picture"]) for p, w in pairs(run, "3")], [(100, 150)])
+    def test_a_drag_is_read_from_its_moves_during_the_fill(self):
+        """Cell W's drag measure is the median of the moves made while the fill ran; the moves after it are kept, not read."""
+        moves = [{"ms": 10, "filling": True}, {"ms": 99, "filling": False}, {"ms": 20, "filling": True}]
+        self.assertEqual(reduce([{"kind": "verdict", "ok": True}, {"kind": "drag", "moves": moves}])["drag"], 15)
+        self.assertNotIn("drag", reduce([{"kind": "verdict", "ok": True}, {"kind": "drag", "moves": moves[1:2]}]))
+
 
 if __name__ == "__main__":
     unittest.main()
