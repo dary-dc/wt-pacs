@@ -1,0 +1,28 @@
+round_headless.sh --round2 at dd54a5a7 (claude/phone-run-2), one 4-core cloud container, headless Chromium, fake adb, the synthetic 10-bit pair
+ok: one press runs the round's 14 loads to the end
+ok: cell 3: 4 of 4 loads ok
+ok: cell W: 2 of 2 loads ok
+ok: cell M: 8 of 8 loads ok
+ok: each cell 1 arm benches its codec on its decoder count
+ok: arm B fills the exact series alone
+ok: arms A, C1 and C2 fill the view
+ok: each C2 load fills the whole exact series, every frame exact
+ok: each C1 press reaches the exact frame
+ok: a relaunch after loads 0,1,2,3,4,5 (each before a load not on the same renderer), got 0,1,2,3,4,5
+ok: each load records its window (the frames its fill holds), budget, MAX_TEXTURE_SIZE, renderer and timer query: 3 20:20,3 20:20,3 20:20,3 20:20,W 20:20,W 20:20,M 19:16,M 6:16,M 6:16,M 19:16,M 19:16,M 6:16,M 6:16,M 19:16
+ok: each load fills to its window: page:20,worker:20,worker:20,page:20,page:20,worker:20,worker 19:16,worker 6:16,page 6:16,page 19:16,worker 19:16,worker 6:16,page 6:16,page 19:16
+ok: each view load runs its steps and cine, idle and busy, at its size
+ok: each view load times the view's thread per phase: 5,5,5,5,5,5,5,5,5,5,5,5
+ok: each cine phase keeps each paint's time on the painting thread
+ok: each phase keeps the view thread's long gaps and its span
+ok: each cell W load drags 20 moves at least, each painted and marked in or after the fill: 20,20
+ok: every load's last batch posted
+ok: each load records one first picture, ms from its navigation
+ok: the worker loads of cells 3, D and W, and only they, carry the start's fix
+ok: round_read.py reads the rows to a verdict:
+phone, cell 3: 2 pairs
+phone, cell W: 1 pairs
+phone: not decided
+the view: no decision: the numbers to the owner, nothing removed
+round plan headless: every claim holds
+EXIT 0 407 s

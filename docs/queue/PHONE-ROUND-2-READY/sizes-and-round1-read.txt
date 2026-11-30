@@ -1,0 +1,20 @@
+frame change busy, SDM 16.7 | 12: tie 97 % | 16: tie 99 % | 20: tie 100 % | 24: tie 100 % | 32: tie 100 %
+cine busy, SDM 1 | 12: worker 99 % | 16: worker 100 % | 20: worker 100 % | 24: worker 100 % | 32: worker 100 %
+fill, SDM 220 | 12: tie 67 % | 16: tie 73 % | 20: tie 90 % | 24: tie 91 % | 32: tie 97 %
+first picture, SDM 41 | 12: tie 67 % | 16: tie 72 % | 20: tie 90 % | 24: tie 91 % | 32: tie 97 %
+frame change idle, SDM 16.7 | 12: tie 100 % | 16: tie 100 % | 20: tie 100 % | 24: tie 100 % | 32: tie 100 %
+cine idle, SDM 1 | 12: tie 100 % | 16: tie 100 % | 20: tie 100 % | 24: tie 100 % | 32: tie 100 %
+exact idle, SDM 16.7 | 12: tie 53 % | 16: tie 63 % | 20: tie 87 % | 24: tie 88 % | 32: tie 97 %
+exact busy, SDM 16.7 | 12: tie 54 % | 16: tie 62 % | 20: tie 87 % | 24: tie 89 % | 32: tie 96 %
+phone, cell 3: 24 pairs
+  frame change busy: n 24, page 11.4, w − p 0.4 [-1.0, 3.7], SDM 16.7: tie
+  cine busy: n 24, page 7.0, w − p -7.0 [-11.0, -5.0], SDM 1: worker better
+  fill: n 24, page 2206.3, w − p -27.5 [-121.3, 44.7], SDM 220: tie
+  first picture: n 24, page 413.1, w − p 8.6 [-4.2, 27.1], SDM 41: tie
+  frame change idle: n 24, page 10.5, w − p 0.1 [-0.1, 0.3], SDM 16.7: tie
+  cine idle: n 24, page 0.0, w − p 0.0 [0.0, 0.0], SDM 1: tie
+  exact idle: n 24, page 201.3, w − p -2.0 [-12.3, 10.6], SDM 16.7: tie
+  exact busy: n 24, page 120.1, w − p 0.1 [-5.1, 10.1], SDM 16.7: tie
+phone, cell W: 0 pairs
+phone: worker
+the view: the view worker, for both
