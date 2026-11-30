@@ -1,5 +1,5 @@
 // round.py's plan for next-round.md's cells 1–3: roundOrder()'s loads, each on its page and the servers behind it.
-//   node lab/devices/round_plan.mjs DIR RUN --dial ADDR [--views V1,V2] [--quick] [--rounds N] [--pairs N] [--bench-reps N] [--cells 3,M]
+//   node lab/devices/round_plan.mjs DIR RUN --dial ADDR [--views V1,V2] [--quick] [--rounds N] [--pairs N] [--bench-reps N] [--drag-pairs N] [--cells 3,W,M | D]
 // DIR as scripts/demo-series.sh wrote it; RUN gets plan.json, the transport files and the beacon. lab/devices/README.md §The round
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,9 +13,11 @@ const QUIC = [[4433, 4434], [4435, 4436]];
 const PAGE = [[8765, 8767], [8766, 8768]];
 export const PAGE_PORTS = PAGE.flat();
 /** s: next-round.md §6's budgets of loads' own time; the gap between loads, §6. */
-const BUDGETS = { 1: 600, 2: 2100, 3: 3600 };
+const BUDGETS = { 1: 600, 2: 2100, 3: 5400, D: 5400, W: 1800 };
 const QUICK = { rounds: 2, pairs: 2, benchReps: 1, steps: 3, cineS: 2, gapS: 1 };
-const COUNT_FLAGS = { "--rounds": "rounds", "--pairs": "pairs", "--bench-reps": "benchReps" };
+const COUNT_FLAGS = { "--rounds": "rounds", "--pairs": "pairs", "--bench-reps": "benchReps", "--drag-pairs": "dragPairs" };
+/** Round 2's pairs, sized from round 1's spread: docs/phone-rows/round-2.md §Sizes */
+const ROUND2 = { pairs: 32, dragPairs: 16 };
 /** The view worker's one start order, run_check.sh's "the start's fix": docs/decisions/view-target.md item 2. */
 const START_FIX = encodeURIComponent(JSON.stringify({ pageDials: true, viewWorkerFirst: true, glAfterDial: true, shortRuns: true }));
 
@@ -52,12 +54,27 @@ export function memoryCell(series, meta) {
   ));
 }
 
-/** The loads `cells` names (all without it), cell M on `view`; cell 3 holds its whole series, its worker with the start's fix. */
-export function shapeLoads(loads, cells, metaOf, view) {
+/** Cell W: window and level dragged during the fill, `pairs` ABBA pairs of the two views on `series`: docs/phone-rows/round-2.md */
+export function dragCell(series, pairs) {
+  return Array.from({ length: pairs }, (_, p) => (p % 2 ? ["worker", "page"] : ["page", "worker"]))
+    .flatMap((views, p) => views.map((view) => ({ cell: "W", arm: view, view, series, pair: p, seq: "drag", counted: true })));
+}
+
+/** Cell 3's loads as cell D, the same protocol on the serving laptop's own Chrome. */
+const asDesktop = (loads) => loads.filter((l) => l.cell === "3").map((l) => ({ ...l, cell: "D" }));
+
+/**
+ * The loads `cells` names (all without it), cells W and M on `view`. Cells 3, D and W hold the whole series and their
+ * worker loads carry the start's fix; every load of a named cell runs `round-view.js` on the view's thread.
+ */
+export function shapeLoads(loads, cells, metaOf, view, dragPairs = 0) {
   const memory = cells?.includes("M") ? memoryCell(view, metaOf(view)).map((l) => ({ ...l, url: pageOf(l) })) : [];
-  const shaped = [...loads.filter((l) => !cells || cells.includes(l.cell)), ...memory]
-    .map((l) => (l.cell === "3" ? { ...l, budget: metaOf(view).frameCount } : l))
-    .map((l) => ({ ...l, url: `${l.url}${l.budget ? `&budget=${l.budget}` : ""}${l.cell === "3" && l.view === "worker" ? `&opts=${START_FIX}` : ""}` }));
+  const drag = cells?.includes("W") ? dragCell(view, dragPairs).map((l) => ({ ...l, url: pageOf(l) })) : [];
+  const desktop = cells?.includes("D") ? asDesktop(loads) : [];
+  const whole = (l) => ["3", "D", "W"].includes(l.cell);
+  const shaped = [...loads.filter((l) => !cells || cells.includes(l.cell)), ...desktop, ...drag, ...memory]
+    .map((l) => (whole(l) ? { ...l, budget: metaOf(view).frameCount } : l))
+    .map((l) => ({ ...l, url: `${l.url}${l.budget ? `&budget=${l.budget}` : ""}${whole(l) && l.view === "worker" ? `&opts=${START_FIX}` : ""}${cells ? "&thread=1" : ""}` }));
   if (!shaped.length) throw new Error(`--cells ${cells} names no cell of the round`);
   return shaped;
 }
@@ -85,7 +102,8 @@ export async function roundPlan({ dir, run, dial, views = SERIES, quick = false,
     quic(QUIC[s][0], view), quic(QUIC[s][1], exact),
     host(PAGE[s][0], view, QUIC[s][0], { id: exact, port: QUIC[s][1] }), host(PAGE[s][1], exact, QUIC[s][1]),
   ]);
-  const loads = shapeLoads(await roundLoads({ quick, counts }), cells, (v) => JSON.parse(readFileSync(`${dir}/${v}.metadata.json`)), views[0]);
+  const sized = cells ? { ...ROUND2, ...counts } : counts;
+  const loads = shapeLoads(await roundLoads({ quick, counts: sized }), cells, (v) => JSON.parse(readFileSync(`${dir}/${v}.metadata.json`)), views[0], sized.dragPairs);
   return { commit, gapS: quick ? QUICK.gapS : 15, fillS: 120, budgetsS: { ...BUDGETS, M: 900 }, blocks: [{ name: "wifi", servers, loads }] };
 }
 

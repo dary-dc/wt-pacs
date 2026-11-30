@@ -57,7 +57,7 @@ function start({ canvas, meta, fillMode, size, paintAfterPair = false, lab = {} 
   controller = new Controller({ meta, fillMode, paint, emit, size, budget: lab.budget, paintAfter: paintAfterPair ? paired.promise : null });
   settle = lab.settle;
   checks = lab.check && import(lab.check);
-  checks?.then((m) => m.watchWrites());
+  checks?.then((m) => m.watchWrites?.());
   if (lab.glAfterDial) gl.canvas = canvas;
   else startPainter(canvas);
 }

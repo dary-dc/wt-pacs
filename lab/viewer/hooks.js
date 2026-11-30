@@ -20,7 +20,7 @@ export function pageHooks(q, lab) {
   }
 
   return {
-    check: checking ? CHECK_VIEW : undefined,
+    check: checking ? CHECK_VIEW : lab.viewModule,
     watch: seen && ((data, from) => {
       seen.messages += 1;
       if (carriesPixels(data)) seen.pixels += 1;
@@ -61,6 +61,7 @@ export function pageHooks(q, lab) {
         await until(() => shown()?.i === stepped.at(-1)?.i || errors.length);
       })();
       if (!checking && !lab.finished) return;
+      lab.dialled?.({ worker, controller, view, shown, progress });
 
       const giveUp = checking ? performance.now() + 60000 : Infinity;
       // The check judges a fill that stops short rather than waiting on it.

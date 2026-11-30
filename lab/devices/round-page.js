@@ -2,10 +2,15 @@
 import { Cine, now } from "../../client/view/clock.js";
 import { memoryWindow } from "../../client/view/controller.js";
 import { beaconHooks } from "./beacon.js";
+import * as roundView from "./round-view.js";
 import { bench, exactFill } from "./bench.js";
 import { TICK_MS, fillFailure, heldFrames, largestGap, losslessFailure, verdict } from "./round.mjs";
 
 const epochMs = () => performance.timeOrigin + performance.now();
+const VIEW_MODULE = new URL("./round-view.js", import.meta.url).href;
+/** ms between two moves of cell W's drag, and how long a move may wait for its paint. */
+const DRAG_EVERY_MS = 50;
+const DRAG_PAINT_MS = 2000;
 
 export function roundHooks(q) {
   const k = Number(q.get("at"));
@@ -26,7 +31,18 @@ export function roundHooks(q) {
     location.assign(new URL(`/next?after=${k}`, q.get("round")));
   };
   const late = setTimeout(() => leave(`no ${q.has("bench") ? "bench end" : "fill"} in ${fillS} s`), fillS * 1000);
+  let thread = null;
+  let dragged = null;
   return {
+    viewModule: VIEW_MODULE,
+    // `?thread=1`: the view's thread timed from the dial, its record kept per phase (round-view.js).
+    dialled(page) {
+      if (q.get("thread") !== "1") return;
+      thread = page.worker ? { watch: () => page.worker.check("watch"), read: () => page.worker.check("read") }
+        : { watch: async () => roundView.watch(page), read: async () => roundView.read() };
+      thread.watch();
+      if (q.get("seq") === "drag") dragged = dragDuringFill(page);
+    },
     // Cell 1 before the viewer dials, which it then never does: the load is the bench's alone.
     ...(q.has("bench") && { started: async () => {
       let failure;
@@ -53,15 +69,25 @@ export function roundHooks(q) {
         const lossless = document.getElementById("lossless");
         const meta = await globalThis.viewerMetadata;
         const held = heldFrames(meta, q.has("budget") ? Number(q.get("budget")) : memoryWindow(meta));
-        recorder.record("memory", { budget: q.has("budget") ? Number(q.get("budget")) : null, window: held, received: ledger.frames?.length ?? 0, deviceMemory: navigator.deviceMemory ?? null, maxTextureSize: maxTextureSize() });
+        recorder.record("memory", { budget: q.has("budget") ? Number(q.get("budget")) : null, window: held, received: ledger.frames?.length ?? 0, deviceMemory: navigator.deviceMemory ?? null, ...glFacts() });
         failure = fillFailure(ledger, held);
+        const phase = async (name) => {
+          const t = await thread?.read();
+          if (t) recorder.record("thread", { phase: name, ...t });
+          return t;
+        };
+        // A drag's last move gets its paint's time before the fill's record is read.
+        const drags = await dragged;
+        if (drags) await new Promise((r) => setTimeout(r, DRAG_PAINT_MS));
+        const fill = await phase("fill");
+        if (!failure && drags) failure = dragFailure(recorder, drags, fill?.paints ?? []);
         if (!failure && q.get("exactFill") === "1") {
           const r = await exactFill(await globalThis.viewerMetadata, await globalThis.viewerTransport, decoders);
           recorder.record("exactFill", r);
           failure = r.failure;
         }
         if (!failure && q.get("press") === "lossless") failure = await losslessFailure(quality, lossless);
-        if (!failure && q.get("seq") === "view") failure = await viewSequence(q, recorder, { ...page, n: ledger.frames.length }, quality, lossless);
+        if (!failure && q.get("seq") === "view") failure = await viewSequence(q, recorder, { ...page, n: ledger.frames.length }, quality, lossless, phase);
       } catch (e) {
         failure = `after the fill: ${e?.message ?? e}`;
       }
@@ -75,7 +101,7 @@ export function roundHooks(q) {
  * Cell 3's load after its fill, next-round.md §4: frame changes, cine, then exact frames, each with the page's thread
  * idle and then busy. Every frame stepped to is one never painted, so its ledger's `painted` is this step's paint.
  */
-async function viewSequence(q, r, page, quality, lossless) {
+async function viewSequence(q, r, page, quality, lossless, phase = async () => {}) {
   const steps = Number(q.get("steps") ?? 20);
   const cineMs = Number(q.get("cineS") ?? 10) * 1000;
   if (page.n < 2 * steps + 1) return `${page.n} frames: cell 3's ${steps} steps idle and busy need ${2 * steps + 1}`;
@@ -97,12 +123,14 @@ async function viewSequence(q, r, page, quality, lossless) {
       return null;
     });
     if (why) return why;
+    await phase(`steps ${busy ? "busy" : "idle"}`);
   }
   const painted = new Map((await page.ledger()).frames.map((f) => [f.i, f.painted]));
   r.record("frameChange", { steps: asked.map((a) => ({ ...a, ms: painted.get(a.i) - a.due })) });
   for (const busy of [false, true]) {
     const { draws, period } = await busyWhile(busy, () => cineRun(page, cineMs));
     r.record("cine", { busy, due: Math.floor(cineMs / period), painted: draws.length, draws });
+    await phase(`cine ${busy ? "busy" : "idle"}`);
   }
   for (const busy of [false, true]) {
     const why = await step(page, [], false);
@@ -213,10 +241,45 @@ function stall(ms) {
   while (performance.now() - t0 < ms);
 }
 
-/** The largest texture side WebGL2 offers here, or null without WebGL2: phone-decode-route's MAX_TEXTURE_SIZE ask. */
-function maxTextureSize() {
+/** WebGL2's largest texture side (phone-decode-route's MAX_TEXTURE_SIZE ask), its renderer, and whether GPU time could be read; nulls without WebGL2. */
+function glFacts() {
   const gl = document.createElement("canvas").getContext("webgl2");
-  const size = gl?.getParameter(gl.MAX_TEXTURE_SIZE) ?? null;
+  const debug = gl?.getExtension("WEBGL_debug_renderer_info");
+  const facts = {
+    maxTextureSize: gl?.getParameter(gl.MAX_TEXTURE_SIZE) ?? null,
+    renderer: gl ? gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : null,
+    timerQuery: gl ? Boolean(gl.getExtension("EXT_disjoint_timer_query_webgl2")) : null,
+  };
   gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  return size;
+  return facts;
+}
+
+/**
+ * Cell W: from frame 0's paint until the fill ends, window and level dragged on the canvas (a primary drag, the
+ * viewer's), a move every DRAG_EVERY_MS; each move's `at`, read against the paints round-view.js kept.
+ */
+async function dragDuringFill({ shown, progress }) {
+  if (!(await until(() => shown()?.i === 0, 30000))) return { failure: "drag: frame 0 not painted in 30 s" };
+  const canvas = document.querySelector("canvas");
+  const box = canvas.getBoundingClientRect();
+  const at = (x) => ({ pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: 1, bubbles: true, clientX: box.left + x, clientY: box.top + box.height / 2 });
+  canvas.dispatchEvent(new PointerEvent("pointerdown", at(box.width / 4)));
+  const moves = [];
+  for (let k = 1; progress().have < progress().total; k += 1) {
+    await new Promise((r) => setTimeout(r, DRAG_EVERY_MS));
+    moves.push(epochMs());
+    canvas.dispatchEvent(new PointerEvent("pointermove", at(box.width / 4 + k)));
+  }
+  canvas.dispatchEvent(new PointerEvent("pointerup", at(box.width / 4 + moves.length)));
+  return { moves };
+}
+
+/** Each move's latency to the first paint after it, recorded; a move with no paint in DRAG_PAINT_MS fails the load. */
+function dragFailure(r, { failure, moves }, paints) {
+  if (failure) return failure;
+  const ms = moves.map((m) => (paints.find(([drawn]) => drawn >= m)?.[0] ?? Infinity) - m);
+  r.record("drag", { moves: moves.map((m, k) => ({ at: m, ms: Number.isFinite(ms[k]) ? ms[k] : null })) });
+  if (!moves.length) return "drag: no move before the fill ended";
+  const lost = ms.findIndex((x) => !(x <= DRAG_PAINT_MS));
+  return lost < 0 ? null : `drag: move ${lost} not painted in ${DRAG_PAINT_MS} ms`;
 }

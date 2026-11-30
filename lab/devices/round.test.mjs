@@ -125,7 +125,7 @@ test("round 2's loads: the cells named, cell 3 whole with the start's fix, cell 
   assert.equal(cell3.length, 48);
   assert.equal(loads.length, 48 + 8);
   assert.ok(cell3.every((l) => l.budget === 64 && l.url.includes("&budget=64")));
-  const fix = (l) => decodeURIComponent(l.url.split("&opts=")[1] ?? "");
+  const fix = (l) => decodeURIComponent(l.url.split("&opts=")[1]?.split("&")[0] ?? "");
   assert.ok(cell3.filter((l) => l.view === "worker").every((l) => JSON.parse(fix(l)).pageDials && JSON.parse(fix(l)).viewWorkerFirst && JSON.parse(fix(l)).glAfterDial && JSON.parse(fix(l)).shortRuns));
   assert.ok(cell3.filter((l) => l.view === "page").every((l) => !l.url.includes("&opts=")));
   const m = loads.filter((l) => l.cell === "M");
@@ -149,6 +149,24 @@ test("cell M on a grouped series: steps from the whole groups held, not the budg
   const m = shapeLoads([], ["M"], () => meta, SERIES[0]);
   assert.deepEqual(m.map((l) => [l.view, l.budget, l.steps]).slice(0, 4), [["worker", 15, 7], ["worker", 30, 11], ["page", 30, 11], ["page", 15, 7]]);
   assert.ok(m.every((l) => 2 * l.steps + 1 <= heldFrames(meta, l.budget)));
+});
+
+/**
+ * Round 2 on 2026-12-01 (round-2.md §Round 2 on 2026-12-01): cell D is cell 3's loads as they are, on another device;
+ * cell W is ABBA pairs of drag loads holding the whole series, its worker loads with the start's fix; every load of a
+ * named cell times the view's thread (`thread=1`), and a plan without --cells (the 11-22 round) does not.
+ */
+test("round 2's cells D and W, and the view's thread timed in every named cell", async () => {
+  const meta = { frameCount: 50, width: 2560, height: 3328, bitsStored: 10, lossy: { g: 8 } };
+  const loads = await roundLoads({ counts: { pairs: 4 } });
+  const d = shapeLoads(loads, ["D"], () => meta, SERIES[0]);
+  const three = shapeLoads(loads, ["3"], () => meta, SERIES[0]);
+  assert.deepEqual(d.map((l) => [l.cell, l.view, l.url]), three.map((l) => ["D", l.view, l.url]));
+  const w = shapeLoads([], ["W"], () => meta, SERIES[0], 3);
+  assert.deepEqual(w.map((l) => l.view), ["page", "worker", "worker", "page", "page", "worker"]);
+  assert.ok(w.every((l) => l.cell === "W" && l.seq === "drag" && l.url.includes("&budget=50") && l.url.includes("&opts=") === (l.view === "worker")));
+  assert.ok([...d, ...w, ...shapeLoads([], ["M"], () => meta, SERIES[0])].every((l) => l.url.endsWith("&thread=1")));
+  assert.ok(shapeLoads(loads, undefined, () => meta, SERIES[0]).every((l) => !l.url.includes("thread=")));
 });
 
 let failed = 0;
