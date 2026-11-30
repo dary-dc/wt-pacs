@@ -1,5 +1,5 @@
 // round_headless.sh --plan's browser half: round_plan.mjs's whole round in quick mode on DIR's synthetic pair; with
-// `round2`, round 2's phone cells (3, W, M; M at budgets 6 and 19 of 20, so its groups bind); with `desktop`, cell D
+// `round2`, round 2's phone cells (3, W, M, S; M at budgets 6 and 19 of 20, so its groups bind); with `desktop`, cell D
 // through desktop_adb.sh, a fresh headless Chromium before every load. docs/phone-rows/round-2.md §The dry run
 import { execFileSync, spawn } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,9 +18,9 @@ const commit = execFileSync("git", ["-C", ROOT, "rev-parse", "HEAD"]).toString()
 const mode = process.argv[3];
 const round2 = mode === "round2" || mode === "desktop";
 const views = ["synth-q8-g8", "synth-q8-g8"];
-const named = { round2: ["3", "W", "M"], desktop: ["D"] }[mode];
+const named = { round2: ["3", "W", "M", "S"], desktop: ["D"] }[mode];
 const plan = round2
-  ? await roundPlan({ dir, run, dial: "127.0.0.1", views, counts: { pairs: 2, dragPairs: 1 }, cells: named, commit })
+  ? await roundPlan({ dir, run, dial: "127.0.0.1", views, counts: { pairs: 2, dragPairs: 1, storeRounds: 1 }, cells: named, commit })
   : await roundPlan({ dir, run, dial: "127.0.0.1", views, quick: true, commit });
 // round-2.md's dry run: the round's 10 s cine, and the most steps 20 frames allow; a short gap.
 const meta = JSON.parse(readFileSync(`${dir}/${views[0]}.metadata.json`));
@@ -98,11 +98,14 @@ if (round2) {
   const drags = loads.map((l, k) => ({ ...l, k })).filter((l) => l.cell === "W");
   check(drags.every((l) => of(l.k, "drag")[0]?.moves.length >= 20 && of(l.k, "drag")[0].moves.every((m) => m.ms >= 0 && typeof m.filling === "boolean")),
     `each cell W load drags 20 moves at least, each painted and marked in or after the fill: ${drags.map((l) => of(l.k, "drag")[0]?.moves.length)}`);
+  const stored = loads.map((l, k) => ({ ...l, s: of(k, "store")[0] })).filter((l) => l.cell === "S");
+  check(stored.length === 3 && stored.every(({ arm, s }) => s?.arm === arm && !s.error && (arm === "none" || (s.writes.length === s.frames && s.frames === meta.frameCount && s.fillEnd > 0))),
+    `each cell S load writes every frame of its fill by its arm, none by arm none: ${stored.map(({ arm, s }) => `${arm} ${s?.writes?.length ?? "-"}/${s?.frames ?? "-"}${s?.error ? ` ${s.error}` : ""}`)}`);
   check(loads.every((l, k) => of(k, "drain").some((d) => d.path === "post")), "every load's last batch posted");
   check(loads.every((l, k) => of(k, "firstPicture").length === 1 && of(k, "firstPicture")[0].ms > 0), "each load records one first picture, ms from its navigation");
   check(loads.every((l) => (["3", "D", "W"].includes(l.cell) && l.view === "worker") === l.url.includes("&opts=")), "the worker loads of cells 3, D and W, and only they, carry the start's fix");
   const read = execFileSync("python3", ["lab/devices/round_read.py", mode === "desktop" ? "--desktop" : "--phone", run], { cwd: ROOT }).toString();
-  const want = mode === "desktop" ? ["desktop, cell D: 2 pairs"] : ["phone, cell 3: 2 pairs", "phone, cell W: 1 pairs"];
+  const want = mode === "desktop" ? ["desktop, cell D: 2 pairs"] : ["phone, cell 3: 2 pairs", "phone, cell W: 1 pairs", "phone, cell S, decoded: n 1"];
   check(want.every((w) => read.includes(w)) && /^(phone|desktop): (worker|page|tie|not decided)$/m.test(read), `round_read.py reads the rows to a verdict:\n${read}`);
 } else check(loads.every((l, k) => l.cell !== "3" || (of(k, "frameChange")[0]?.steps.length === 6 && of(k, "cine").length === 2)), "each cell 3 load runs its steps and cine, idle and busy");
 console.log(failed ? `round plan headless: ${failed} FAILED` : "round plan headless: every claim holds");

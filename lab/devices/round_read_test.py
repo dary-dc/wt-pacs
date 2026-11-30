@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from round_read import device, judged, measure, pairs, read, reduce, view  # noqa: E402
+from round_read import device, judged, measure, pairs, read, reduce, stores, view  # noqa: E402
 
 ROUND1 = Path(__file__).resolve().parents[2] / "docs/phone-rows/raw/2026-11-22-cell3d/round3d"
 
@@ -70,6 +70,27 @@ class RoundRead(unittest.TestCase):
         cells = {"3": {"measures": {"cine busy": c("worker better"), "fill": c("tie")}},
                  "W": {"measures": {"drag": c("tie"), "fill": c("page better"), "first picture": c("page better")}}}
         self.assertEqual(judged(cells), {"cine busy": c("worker better"), "fill": c("tie"), "drag": c("tie")})
+
+    def test_cell_s_reads_the_rate_the_backlog_and_the_fill_against_none(self):
+        """Cell S: a write's rate is its arm's bytes over first start to last end; frames behind at the fill's end, the
+        drain past it and the frames never written come from the raw writes; each arm's fill is read against `none`'s
+        in the same round; a load not ok is left out."""
+        loads = [{"cell": "S", "arm": a, "round": r} for r in (0, 1) for a in ("none", "coded", "decoded")]
+        rows = []
+        for k, (fill, writes, frames, ok) in enumerate([
+                (1000, None, 0, True), (1010, [[0, 0, 100, 10], [1, 0, 110, 10]], 2, True), (1100, [[0, 0, 100, 400]], 3, True),
+                (1004, None, 0, True), (1030, [[0, 0, 100, 10], [1, 0, 110, 10]], 2, True), (9999, [], 3, False)]):
+            store = {"arm": loads[k]["arm"], **({"frameBytes": 1_000_000, "frames": frames, "fillEnd": 200, "writes": writes} if writes is not None else {})}
+            rows += [{"step": k, "kind": "load", "at": 1, "fillMs": fill}, {"step": k, "kind": "store", "at": 2, **store},
+                     {"step": k, "kind": "verdict", "at": 3, "ok": ok}]
+        with tempfile.TemporaryDirectory() as d:
+            run = Path(d)
+            (run / "plan.json").write_text(json.dumps({"blocks": [{"loads": loads}]}))
+            (run / "beacon.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+            s = stores(run)
+        self.assertEqual(s["none"], {"n": 2, "fill": 1002})
+        self.assertEqual(s["coded"], {"n": 2, "fill": 1020, "mbps": 100, "behind": 0, "drain": 0, "unwritten": 0, "fill − none": 18})
+        self.assertEqual(s["decoded"], {"n": 1, "fill": 1100, "mbps": 2.5, "behind": 3, "drain": 300, "unwritten": 2, "fill − none": 100})
 
 
 if __name__ == "__main__":

@@ -77,6 +77,41 @@ def pairs(run: Path, cell: str, prefix: str = "") -> list[tuple[dict, dict]]:
     return [(p["page"], p["worker"]) for _, p in sorted(pair.items()) if p.get("page") and p.get("worker")]
 
 
+def store_load(rs: list[dict]) -> dict:
+    """One cell S load: its fill, and from its raw writes the rate, the frames behind at the fill's end, the drain and
+    the frames never written; a load not ok, none."""
+    of = lambda kind: [r for r in rs if r["kind"] == kind]
+    if not any(r.get("ok") for r in of("verdict")) or not of("store"):
+        return {}
+    s, m = of("store")[0], {"fill": of("load")[0]["fillMs"]}
+    ends = [start + ms for _, _, start, ms in s.get("writes", [])]
+    if s["arm"] != "none" and ends:
+        first = min(start for _, _, start, _ in s["writes"])
+        m.update(mbps=len(ends) * s["frameBytes"] / (max(ends) - first) / 1000, unwritten=s["frames"] - len(ends),
+                 behind=s["frames"] - sum(e <= s["fillEnd"] for e in ends), drain=max(0, max(ends) - s["fillEnd"]))
+    return m
+
+
+def stores(run: Path, prefix: str = "") -> dict:
+    """Cell S per arm: the medians of its loads, and the fill against arm `none` in the same round (docs/phone-rows/round-2.md §Cell S)."""
+    loads = json.loads((run / f"plan{prefix}.json").read_text())["blocks"][0]["loads"]
+    by = records(run, prefix)
+    rounds: dict[int, dict] = {}
+    for k, load in enumerate(loads):
+        if load["cell"] == "S":
+            rounds.setdefault(load["round"], {})[load["arm"]] = store_load(by.get(k, []))
+    out = {}
+    for arm in ("none", "coded", "decoded"):
+        ms = [r[arm] for r in rounds.values() if r.get(arm)]
+        if not ms:
+            continue
+        out[arm] = {"n": len(ms), **{x: st.median(m[x] for m in ms) for x in ("fill", "mbps", "behind", "drain", "unwritten") if all(x in m for m in ms)}}
+        slower = [r[arm]["fill"] - r["none"]["fill"] for r in rounds.values() if r.get(arm) and r.get("none")]
+        if arm != "none" and slower:
+            out[arm]["fill − none"] = st.median(slower)
+    return out
+
+
 def k_of(n: int) -> int:
     """The largest k whose order statistics k and n + 1 − k cover the median with at least COVERAGE; 0 if none does."""
     k = 0
@@ -168,6 +203,8 @@ def main() -> None:
         print(f"{name}: {r['verdict']}")
     if phone:
         print(f"the view: {view(phone['verdict'], desktop and desktop['verdict'])}")
+    for arm, v in (stores(a.phone, a.prefix) if a.phone else {}).items():
+        print(f"phone, cell S, {arm}: " + ", ".join(f"{x} {round(v[x], 1):g}" for x in v))
 
 
 if __name__ == "__main__":

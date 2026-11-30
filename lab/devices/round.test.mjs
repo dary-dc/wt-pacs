@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { balanced } from "../order.mjs";
 import { ARMS, BENCH, SERIES, STOPPED_GAP_MS, TICK_MS, fillFailure, heldFrames, largestGap, roundOrder, verdict } from "./round.mjs";
-import { countsOf, roundLoads, roundPlan, shapeLoads } from "./round_plan.mjs";
+import { countsOf, frameBytes, roundLoads, roundPlan, shapeLoads } from "./round_plan.mjs";
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
@@ -167,6 +167,29 @@ test("round 2's cells D and W, and the view's thread timed in every named cell",
   assert.ok(w.every((l) => l.cell === "W" && l.seq === "drag" && l.url.includes("&budget=50") && l.url.includes("&opts=") === (l.view === "worker")));
   assert.ok([...d, ...w, ...shapeLoads([], ["M"], () => meta, SERIES[0])].every((l) => l.url.endsWith("&thread=1")));
   assert.ok(shapeLoads(loads, undefined, () => meta, SERIES[0]).every((l) => !l.url.includes("thread=")));
+});
+
+/**
+ * Cell S (round-2.md §Cell S): rounds of the three arms in Williams order, so over six rounds each arm runs twice in
+ * each position; every load a page-view fill of the whole series; a coded frame is the series file's bytes over its
+ * frames, a decoded one its samples at two bytes over 8 bits; arm `none` writes nothing; the cell comes last, after M.
+ */
+test("cell S: three arms balanced over six rounds, each frame's bytes by its arm", async () => {
+  const meta = { frameCount: 50, width: 2560, height: 3328, bitsStored: 10, lossy: { g: 8 } };
+  assert.deepEqual(frameBytes(meta, 23_000_000), { coded: 460_000, decoded: 2560 * 3328 * 2 });
+  assert.equal(frameBytes({ ...meta, bitsStored: 8, channels: 3 }, 0).decoded, 2560 * 3328 * 3);
+  const loads = shapeLoads([], ["M", "S"], () => meta, SERIES[0], 0, 6, 23_000_000);
+  const s = loads.filter((l) => l.cell === "S");
+  assert.equal(s.length, 18);
+  assert.ok(loads.slice(-18).every((l) => l.cell === "S"));
+  for (const arm of ["none", "coded", "decoded"]) {
+    const at = s.filter((l) => l.arm === arm).map((l) => s.indexOf(l) % 3).sort();
+    assert.deepEqual(at, [0, 0, 1, 1, 2, 2], arm);
+  }
+  assert.ok(s.every((l) => l.view === "page" && l.budget === 50 && !l.sameRenderer && l.url.endsWith("&thread=1")));
+  const bytesOf = (l) => new URL(l.url).searchParams.get("storeBytes");
+  assert.ok(s.every((l) => new URL(l.url).searchParams.get("store") === l.arm));
+  assert.deepEqual([...new Set(s.map((l) => `${l.arm} ${bytesOf(l)}`))].sort(), ["coded 460000", "decoded 17039360", "none 0"]);
 });
 
 let failed = 0;

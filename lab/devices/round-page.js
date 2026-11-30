@@ -12,6 +12,8 @@ const VIEW_MODULE = new URL("./round-view.js", import.meta.url).href;
 const DRAG_EVERY_MS = 50;
 const DRAG_PAINT_MS = 2000;
 const DRAG_MOVES = 20;
+/** ms after the fill's end that cell S waits for writes behind it; a frame not written by then is recorded unwritten. */
+const STORE_DRAIN_MS = 30000;
 
 export function roundHooks(q) {
   const k = Number(q.get("at"));
@@ -34,6 +36,7 @@ export function roundHooks(q) {
   const late = setTimeout(() => leave(`no ${q.has("bench") ? "bench end" : "fill"} in ${fillS} s`), fillS * 1000);
   let thread = null;
   let dragged = null;
+  let stored = null;
   return {
     ...(q.get("thread") === "1" && { viewModule: VIEW_MODULE }),
     // `?thread=1`: the view's thread timed from the dial, its record kept per phase (round-view.js).
@@ -43,6 +46,7 @@ export function roundHooks(q) {
         : { watch: async () => roundView.watch(page), read: async () => roundView.read() };
       thread.watch();
       if (q.get("seq") === "drag") dragged = dragDuringFill(page);
+      if (q.has("store")) stored = storeDuringFill(page, q.get("store"), Number(q.get("storeBytes")));
     },
     // Cell 1 before the viewer dials, which it then never does: the load is the bench's alone.
     ...(q.has("bench") && { started: async () => {
@@ -82,6 +86,11 @@ export function roundHooks(q) {
         if (drags) await new Promise((r) => setTimeout(r, DRAG_PAINT_MS));
         const fill = await phase("fill");
         if (!failure && drags) failure = dragFailure(recorder, drags, fill?.paints ?? []);
+        if (stored) {
+          const s = await stored.end();
+          recorder.record("store", s);
+          if (!failure && s.error) failure = `store: ${s.error}`;
+        }
         if (!failure && q.get("exactFill") === "1") {
           const r = await exactFill(await globalThis.viewerMetadata, await globalThis.viewerTransport, decoders);
           recorder.record("exactFill", r);
@@ -289,4 +298,35 @@ function dragFailure(r, { failure, moves }, paints) {
   r.record("drag", { moves: moves.map((m, k) => ({ ...m, ms: Number.isFinite(ms[k]) ? ms[k] : null })) });
   const lost = ms.findIndex((x) => !(x <= DRAG_PAINT_MS));
   return lost < 0 ? null : `drag: move ${lost} not painted in ${DRAG_PAINT_MS} ms`;
+}
+
+/**
+ * Cell S: arm `none` writes nothing; `coded` and `decoded` hand each frame the fill receives to store-writes.js, a
+ * worker of its own, at `frameBytes` a frame. Kept raw, as `[i, arrived, start, ms]` per write; round_read.py reduces.
+ */
+function storeDuringFill({ progress }, arm, frameBytes) {
+  if (arm === "none") return { end: async () => ({ arm }) };
+  const worker = new Worker(new URL("./store-writes.js", import.meta.url), { type: "module" });
+  const replies = new Map();
+  let id = 0;
+  const call = (kind, m = {}) => new Promise((resolve) => (replies.set(++id, resolve), worker.postMessage({ kind, id, ...m })));
+  worker.onmessage = ({ data }) => (replies.get(data.id)?.(data), replies.delete(data.id));
+  const opened = call("open", { frameBytes });
+  let sent = 0;
+  let fillEnd = null;
+  const feed = () => {
+    const { have, total } = progress();
+    for (; sent < have; sent += 1) worker.postMessage({ kind: "frame", i: sent, arrived: epochMs() });
+    if (have >= total && fillEnd === null) (fillEnd = epochMs(), clearInterval(poll));
+  };
+  const poll = setInterval(feed, 5);
+  return {
+    async end() {
+      feed();
+      const open = await opened;
+      const { writes = [], error } = open.error ? {} : await call("end", { untilMs: fillEnd + STORE_DRAIN_MS });
+      worker.terminate();
+      return { arm, frameBytes, frames: sent, fillEnd, writes, error: open.error ?? error };
+    },
+  };
 }
