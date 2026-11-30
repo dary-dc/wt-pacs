@@ -58,6 +58,13 @@ rock; a group restarting at its keyframe) "seem more like bugs". A comparison wo
 against the AV1 view at the target screen, on the same metrics ("classic preview vs preview"). The level picture's
 label: **"screen-fitting resolution"** (the owner's correction of "exact at that size").
 
+Last, the owner: **the view is decided tomorrow (12-01) by the phone run**, and nothing is removed before; desktops
+use the product too, so whether the view worker is right for desktops is investigated, and if the two show no
+difference one view may serve both, likely the one better on phones. PSNR (and other standard metrics) should at
+least be present in view comparisons. This account may run rows: CACHE-DESIGN-1130 started 17:02 UTC
+(`docs/queue-2026-11-30.md`), then about one session every two hours through the night and tomorrow. A persistent
+store's residue is **assumed** removed by us or another process.
+
 **Next, in order.**
 
 1. Get the owner's answer to the brief's §1 (one word or per-row exceptions); record it verbatim as the next queue's
