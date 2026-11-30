@@ -144,7 +144,12 @@ metadata and round 1's raw rows. Logs: `claude/work-ledger:docs/queue/PHONE-ROUN
   OK (`--from K` killed when ignored); `round_read_test.py` 6 OK (killed: a guard ignored, the tie too wide, a
   desktop not decided blocking, a restart's attempts mixed, the drag read after the fill, cell W's fill judged);
   `controller.test.mjs` 55/55; the downloader's, consumer's, view's, store's, levers', beacon's and plan's tests pass.
-* **The gate** at the tip: GATE-RESULT
+* **The gate** at the tip: `scripts/gate.sh`, full, at `82541be1`: **every step passes in 809 s but the decoders' rebuild, which Docker Hub
+  refused** ("429 Too Many Requests" on the pinned Debian image; the committed builds checked against their manifests
+  as the gate does first); the three absence checks after it, run by hand, OK. Skipped, as it names them: the viewer's
+  cross-codec arm and Firefox, the stacks end to end, the native painter and window, the web host's nginx check. At
+  `c4f0d84d` it had failed in `round_headless.sh`'s cell 1 claims, one AV1 frame a decoder at a time, which PR 447
+  (with the merge) makes two by design; the claims allow two since `82541be1`, HTJ2K's one. Later commits are docs.
 * **Not tried**: a phone, `adb` itself, the phone's Chrome taking a synthetic drag, a desktop Chrome with a GPU,
   GNOME's idle setting, Node in `podman`, a restart end to end (`--from` is tested in `round_test.py` alone), a GPU
   timer.
