@@ -30,6 +30,9 @@ phone ── https://PUBLIC_NAME:8443/?t=TOKEN ── the runner page, D0 → D1
 | `raw_rows.py` | the round's raw files for the public repository: only what a cell reads, the laptop and the phone stripped, refused if a MAC or an SSID is left (`docs/devices.md` §4) |
 | `devtools.mjs` | before load 1, over Chrome's DevTools port: the browser cache cleared, the round's tabs closed, the first round page's scripts checked against the tree (below) |
 | `resources.sh` | one phone snapshot over `adb` at the start and after each load (memory, PSI, swap and fault counters, thermal, each Chrome process's RSS and swap, the top 8 by RSS), beside `round.py`: `resources.sh OUT/round.jsonl OUT/resources.jsonl` |
+| `round-view.js` | the view's own thread timed on that thread, either view: each paint's `ms` and the gaps of 50 ms or more between a 16 ms timer's ticks, read per phase (`?thread=1`) |
+| `desktop_adb.sh` | `adb` for cell D: `round.py`'s start, stop and pid calls served by the laptop's own Chrome, a fresh profile at each start (`ADB=lab/devices/desktop_adb.sh`) |
+| `round_size.py` | round 2's pairs from round 1's spread, by resampling its raw rows (`docs/phone-rows/round-2.md` §Sizes) |
 | `round.py`, `round.mjs`, `round-page.js`, `beacon.js` | the phone round of `claude/phone-protocol:docs/phone-rows/next-round.md` (below): one press, the laptop's plan behind `GET /next`, each load recorded by the viewer's lab gate |
 
 **Quick and full.** Quick is 3 rounds of D1 on `dbt10_ea1141` alone (the largest frames, all three decoders) and
@@ -180,6 +183,13 @@ round.py (laptop) ── GET / ─▶ Start ─▶ GET /next ─302─▶ viewer
   `com.android.browser.application_id`, so Chrome keeps one tab. A `relaunch` line records the verdict's and the
   quiet's delays and the new pid; with no verdict, or a FILE still growing, no relaunch, a `relaunch skipped` line
   with why. The relaunch counts in the gap: the gap's sleep is what is left of `gapS` after it.
+* **Round 2's cells** (`docs/phone-rows/round-2.md` §Round 2 on 2026-12-01): `round_plan.mjs --cells 3,W,M` for the
+  phone, `--cells D` for the laptop's Chrome (cell 3's loads on another device, `round.py` with
+  `ADB=lab/devices/desktop_adb.sh`); 32 pairs and 16 drag pairs unless `--pairs` and `--drag-pairs` say otherwise. Each
+  load of a named cell records `thread` per phase (`round-view.js`, imported by the page in the page view and as the
+  view worker's `lab.check` in the worker view); a cell W load (`seq=drag`) records `drag`, each move's `at` and its
+  time to the first paint after it, and fails if a move has none in 2 s. `memory` carries `renderer` (`gpu` or
+  `software`) and `timerQuery`. `round_headless.sh --round2` and `--desktop` are their dry runs.
 * **`devtools.mjs TREE [--port 9222] [--wait-s 600]`**, started before the press with the phone's DevTools forwarded
   (`adb forward tcp:9222 localabstract:chrome_devtools_remote`): clears Chrome's HTTP cache (every site's, as
   `Network.clearBrowserCache` does), closes the round's own tabs (any on `http://127.0.0.1:`; a restored tab at

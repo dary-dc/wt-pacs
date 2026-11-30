@@ -5,9 +5,128 @@ by the owner's local phone session once PHONE-ROUND-2-PREP-REVIEW is done with n
 [`next-round.md`](next-round.md)'s unless this file says otherwise; its read is [`next-round-results.md`](next-round-results.md)'s
 §Cell 3 *Reductions*. Times are UTC.
 
+## Round 2 on 2026-12-01 (PHONE-ROUND-2-READY; read this first)
+
+Written 2026-11-30 by PHONE-ROUND-2-READY (`claude/work-ledger:docs/queue-2026-11-30.md`), in the cloud, no phone.
+It decides the view (row VIEW-DECISION, the owner's, 2026-12-01). Where it differs from §0–§4 below, this section
+holds; §Review to §Re-review 2 are the preparation's history.
+
+### What runs
+
+| cell | where | loads | what it answers |
+| --- | --- | --- | --- |
+| **3** | the phone | 32 ABBA pairs, 64 loads, a fresh Chrome before each | the views on the phone: next-round.md §4 cell 3's sequence (fill; 20 frame changes idle, 20 busy; 10 s cine idle, 10 s busy; one exact frame idle, one busy) |
+| **W** | the phone | 16 ABBA pairs, 32 loads, a fresh Chrome before each | window and level dragged during the fill: a move every 50 ms from frame 0's paint to the fill's end, each move's time to its paint |
+| **M** | the phone | 8 loads on one renderer, last | the phone's memory after worker loads (`view-target` item 3's check) and the window at *w* and 2*w*, as §2 |
+| **D** | the serving laptop's own Chrome, its GPU | 32 ABBA pairs, 64 loads, a fresh Chrome before each | cell 3, the same plan and series, on a desktop |
+
+Every load of these cells holds the whole series (cell M: its window) on `dbts_b1-q8-g8`, `cubic-restart`; the
+worker loads of cells 3, D and W carry the start's fix (§2). **Every load also times the view's own thread**
+(`lab/devices/round-view.js`, `?thread=1`), on the thread that holds the controller (the page's in the page view, the
+view worker's in the worker view), per phase (the fill; steps idle, busy; cine idle, busy), one `thread` record each:
+
+* `paints`: each paint as `[drawn, ms, uploaded]`, `ms` the paint call on the thread that paints (the paint worker
+  in the page view, the view worker in the worker view), the texture upload's issue included when `uploaded`;
+* `gaps`: each stretch of 50 ms or more between two ticks of a 16 ms timer on the view's thread (the Long Tasks API's
+  50 ms), as `[from, ms]`, and the phase's `spanMs`; in the page view the busy lever's 100 ms tasks are among them, by
+  design (that thread is the view's).
+
+The GPU's own time is not on the view's thread. A GPU timer needs `EXT_disjoint_timer_query_webgl2`, which headless
+Chromium does not offer (*measured*); each load records `timerQuery` (offered or not) and `renderer` (`gpu` or
+`software`, not the name) beside `maxTextureSize`, so cell D shows it painted on the GPU. Nothing reads a GPU timer
+this round.
+
+### What the merge changed (item 1)
+
+`claude/eval-release` `1fdb51eb` merged `--no-ff` (`66abb939`). Since the round's last base (`b059388b6`) it brings
+into both views: PR 446, the window in whole groups (the store's budget max(*W*, 2*G*), the want whole groups);
+PR 447, the next AV1 unit decoded while the last is read back; PR 448, the session dialled while the pair is
+fetched and checked, and **nothing painted before the pair's check** (`paintAfter`); PRs 418, 419, 439 (on demand
+and a cut frame's name; no path of this round's). Conflicts in `controller.js`, its test, `view.js`, `view-worker.js`
+and `viewer.js`, each kept both sides. **What the round runs that the release does not**: PR 378's one re-ask of a
+lost exact ask (`controller.js`, `consumer.js`, `downloader.js`; next-round.md §1's rule, the same in both views) and
+the lab's seams (`?budget`, the beacon's dev-server route, `head.js`'s lab parameters, `watchWrites?.()` in
+`view-worker.js`). `docs/lines/devices.md` followed the release's fold into `client.md` §Devices.
+
+### R-B1 closed (item 2)
+
+PR 446 is merged, so §1's merged case holds. `round.mjs` `heldFrames(meta, budget)` is what a fill from frame 0
+holds (`wantFrom(0, n, true, true, budget, g).length`: whole groups for a window under the series, else the window),
+and both the plan's cell M steps (`memoryCell`, min(20, ⌊(held − 1)/2⌋)) and the page's expected fill come from it.
+On `dbts_b1-q8-g8` (*derived*, the test's numbers): *w* = 15 holds 16 and takes 7 steps; 2*w* = 30 holds 24 and takes
+11 (it took 14, needing 29). The 2*w* arms stay. `round.test.mjs` "cell M on a grouped series" fails with the steps
+from the budget, and with the group dropped from `heldFrames` (two mutants, killed).
+
+### Sizes: the smallest difference that matters (item 6)
+
+Each measure is read as the interval of the median paired difference, worker − page, from order statistics *k* and
+*n* + 1 − *k* (*k* the largest with coverage ≥ 95 %: *k* = 10 at 32 pairs, 98.0 %; *k* = 4 at 16, 97.9 %). The smallest difference that
+matters (**SDM**):
+
+| measure | role | SDM | why |
+| --- | --- | --- | --- |
+| frame change, busy; drag (cell W) | decides | 16.7 ms | one refresh at 60 Hz: a smaller difference changes no frame on the screen (*theory*) |
+| cine drops, busy | decides | 1 frame of 100 due | a drop at 10 fps holds a frame 200 ms (*theory*) |
+| frame change and cine, idle; exact frame | recorded | 16.7 ms; 1 frame | as above |
+| fill; first picture | guards | 220 ms; 41 ms | a tenth of round 1's page median (2206 ms; 413 ms): *assumption*, a wait's difference under a tenth taken as not felt; the owner may change it before the run |
+| memory (cell M), the thread records | recorded | — | decide nothing |
+
+Round 1's 24 pairs, resampled (*derived*, `lab/devices/round_size.py` over `raw/2026-11-22-cell3d/round3d`, 20 000
+draws; the resample cannot show a tail round 1 did not have): at 24 pairs the deciding measures settle in 100 % of
+draws (busy cine *worker*, busy frame change *tie*), the guards and the exact frame in 89–91 %; at **32 pairs**, 96–97 %.
+So cells 3 and D take 32 pairs. Cell W has no round 1; its drag is a repaint without upload, nearest round 1's idle
+frame change (100 % at 12 pairs), so 16 pairs, the old rule's minimum. Cell D's spread is assumed no wider than the
+phone's (*assumption*).
+
+### The decision rule, written before the run (item 4; **for the owner's yes**)
+
+Per measure, from its interval [*L*, *U*] of worker − page: **worker better** if *U* < −SDM; **page better** if
+*L* > SDM; **tie** if −SDM < *L* and *U* < SDM; otherwise **not decided**. A difference inside ±SDM is a tie however
+sure: it does not matter. This replaces next-round.md §4's sign rule for this round; round 1 read under it gives
+busy cine *worker better*, everything else *tie*.
+
+Per device (the phone: cells 3 and W; the desktop: cell D):
+
+* **worker** if busy cine, busy frame change or (phone) the drag is *worker better*, none is *page better*, and
+  neither guard is *page better*;
+* **page** if any deciding measure is *page better*, or a guard is (the worker slower to the first picture or the
+  fill by more than its SDM; with a worker win elsewhere this is a trade-off: the rule picks the page view and the
+  owner sees both numbers);
+* **tie** if every deciding measure and both guards are *tie*;
+* **not decided** otherwise.
+
+| phone | desktop | the view |
+| --- | --- | --- |
+| worker | worker or tie | the view worker, for both |
+| worker | page | the view worker (the phone is the target); the desktop's loss goes to the owner, with whether a desktop keeps the page view |
+| tie | worker | the view worker (better on one, worse on none) |
+| tie | tie | the page view, the product's default (`client/README.md` §The viewer): no change without a gain |
+| tie | page | the page view |
+| page | any | the page view, for both |
+| not decided | any | no decision: the numbers to the owner, nothing removed; round 1's busy-cine result stands as the only one decided |
+
+It cannot be read both ways: each measure lands in exactly one class (the four conditions on [*L*, *U*] are
+disjoint), each device in exactly one row's class (worker and page exclude each other by "none is page better"), and
+the table covers every pair. A desktop *not decided* reads as *tie* with the phone deciding, the desktop's numbers
+reported.
+
+**The third shape** (a view worker with a separate paint worker), not built, is called for if on either device the
+worker view is not *worker better* on a deciding measure where its own thread is the cause: its idle cine drops
+frames (median above 0) or its idle frame change is slower than the page view's by more than 16.7 ms, **and** its
+`thread` records show the view worker's gaps of 50 ms or more in those phases, or its uploaded paints' median `ms`
+over one cine period (100 ms). That is paint and control contending on one thread, which a paint worker would split.
+
+### The dry run (item 5)
+
+DRY-RUN-RESULTS
+
+### The owner's commands (item 7)
+
+COMMANDS
+
 ## 0 · On one screen
 
-* **What runs:** cell 3 again, all 48 loads under one condition, then cell M (eight loads on one renderer). One press,
+* **What runs** (*superseded 2026-11-30 by §Round 2 on 2026-12-01*: cells 3, W, M on the phone, D on the laptop): cell 3 again, all 48 loads under one condition, then cell M (eight loads on one renderer). One press,
   then nothing until "round done". Length about **1 h 21 min** (*derived*: PHONE-ROUND-3D ran cell 3's 48 loads with a
   fresh Chrome before each in 72 min of wall clock, a restart included; cell M adds 8 loads of about 70 s, 9 min 20 s;
   corrected 2026-11-25 from "1 h 15 min", §Review m2).
