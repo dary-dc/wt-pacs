@@ -65,6 +65,7 @@ The rules below have each already produced a wrong answer here when broken.
 
 Every agent working here, supervised or not:
 
+* **A session coordinating wt-pacs starts at `docs/lines/coordination.md` §Resume on `claude/work-ledger`.**
 * **Read `docs/lines/<line>.md` before working on a line, and update it before ending**
   ([`docs/lines/`](docs/lines/README.md) holds one file per line).
 * Author and committer `dary-dc <crespoydelgado@gmail.com>`.

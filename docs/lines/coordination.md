@@ -1,81 +1,117 @@
 # Coordination
 
-Last verified 2026-11-23 02:10 UTC (§Resume 2026-11-23; earlier: 2026-11-09, branches and PRs read from `origin`); §Open 6 added 2026-11-15, stage A2 and its review the same day.
+Last verified 2026-11-30 (§Resume 2026-11-30, read from `origin`). The sections from §Goal down are older
+(2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
-## Resume 2026-11-23 (read this first; everything below it is older)
+## Resume 2026-11-30 (read this first)
 
-A session that coordinates wt-pacs starts here. Everything lives on `origin`; nothing is held only on a machine.
+A session that coordinates wt-pacs starts here, in the cloud or on a machine: **everything it needs is on `origin`**.
+From 2026-11-30 coordination runs in a remote (cloud) session. Nothing is held only on a machine; a cloud session has
+no memory between sessions, so **every new owner word or preference goes into this file** (§How the coordinator
+works) **or a queue's amendment, before the session ends**.
 
-**The plan.** `docs/queue-2026-11-14.md` on this branch: its **Amendment 27** (the rest of the program by 2026-11-23
-23:59; six rows at once; Fable one at a time; scope breast US and DBT, stacks first, no row dropped; FINAL-STATE;
-VALUE-STATEMENT) and **Amendment 28** (the owner's yes of 2026-11-22: reviewed PRs merge into `claude/unified`
-without a word, gate green, never `main`; recommended measurements run; **phase 2, 2026-11-24 to 11-27, toward the
-evaluation release**, written by PHASE2-PLAN on 11-23 into `docs/queue-2026-11-24.md`; and every owner word of the
-evening, quoted: transport stays a main investment, the HTJ2K fit control arm, the cache as which store, budgets as
-ranges, limitations with how found, improvement rounds, the view's memory bound, the device kit kept, hardware-decoded
-view frames shown unchecked with the mark describing the view).
-2026-11-24: the phase 2 file reviewed (three blockers) and fixed in place by PHASE2-PLAN-FIX: staging merges
-into `claude/phone-run` for the next phone round, DEFAULTS-TABLE and US-END-TO-END into `claude/unified`, S5 held;
-its re-review is PHASE2-PLAN-FIX-REVIEW.
-2026-11-24: PHASE2-PLAN-FIX-REVIEW: B2, B3, m1–m4 closed; B1 open in part (PR 436's base is `claude/phone-run`,
-so the staging merge would mark it merged): PHASE2-PLAN-FIX-2 moves the round's code to `claude/phone-run-2`.
-2026-11-24: PHASE2-PLAN-FIX-2: R-B1 closed in place: the next round's code and rows on `claude/phone-run-2` (from
-`origin/claude/phone-run`), PR 436 untouched; n1 closed; its re-review is PHASE2-PLAN-FIX-2-REVIEW.
-2026-11-24: PHASE2-PLAN-FIX-2-REVIEW: R-B1 and n1 closed, no blocker open (§Re-review 2); the staging merges conflict in
-`lab/devices/README.md`, `client/view/controller.js`, its test and `server/dev-server.py` (r2-m1); PHONE-ROUND-2-PREP may run.
-2026-11-24: IMPROVE-1: `docs/queue/IMPROVE-1/candidates.md`, nine candidates ranked; three build rows and their measuring
-rows appended (WINDOW-WHOLE-GROUPS, DECODE-OVERLAP, DIAL-BEFORE-PAIR). A model finds the 15-frame window re-fetching
-8-frame groups on every step of `dbts_b1` (398 frames for 50); not run in the product. Its review is IMPROVE-1-REVIEW.
-2026-11-25: WINDOW-WHOLE-GROUPS-MEASURE: PR 446's passes measured (frames, stand-in wire: 268 → 34 forward on `dbts_b1`'s
-shape); B1, the want's neighbour group flips mid-group, so rocking 19|20 still fetches a group a step (48 frames, the
-tip's); the timed cells wait. WINDOW-WHOLE-GROUPS-FIX, -FIX-REVIEW, -MEASURE-2 appended; findings in
-`docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md` (PR 446's body edit refused).
-2026-11-25: WINDOW-WHOLE-GROUPS-FIX-REVIEW: B1 and m1 closed, no blocker open (`findings.md` §Re-review): the rocking
-test fails on `e8a52cfe4` and four mutants; r-m1, the cost is backward only (one frame), r-m2, a two-frame rock still
-refetches (18 of 192 starts); WINDOW-WHOLE-GROUPS-MEASURE-2 may run.
-2026-11-25: IMPROVE-1-REVIEW: `candidates.md` §Review: the model and the round's rows reproduced, every quote checks; B1, candidate
-1's size is the model's (÷ 8, 185 MB) where the product measured ÷ 1.3 to ÷ 3.3 (49.4 MB a tip pass on CLEAN): corrected
-in place by IMPROVE-1-FIX; m1 candidate 2's "at most 3.3 of 8" is a partial sum; no queued row's premise refuted.
-2026-11-25: DECODE-OVERLAP-MEASURE: PR 447 a non-regressor (decode bench, three decoders, 6 interleaved rounds with an A/A
-arm): the fill -10 to -19 % on three DBT volumes at 1x and 4x, a request at offset 7 -21 to -26 % at 4x and unchanged at
-1x; offset 0 at 4x not decided; the 4-core host near saturation at 1x. Findings in
-`docs/queue/DECODE-OVERLAP-MEASURE/findings.md` (PR 447's body edit refused).
-2026-11-25: IMPROVE-1-FIX: `candidates.md` B1 closed in place: candidate 1's measured sizes (49.4 MB a tip pass, ÷ 1.3 to
-÷ 3.3 after the build) beside the model's 185 MB and ÷ 8, its backward wait and 260 MiB; m1–m4 and the nits; its
-re-review is IMPROVE-1-FIX-REVIEW.
-2026-11-25: IMPROVE-1-FIX-REVIEW: `candidates.md` §Re-review: B1, m1–m4 and the nits closed, each number checked at its
-source; no blocker open, the loop closes. New minors r-m1 ("÷ 1.3 to ÷ 3.3" is the first fix's measure; the PR as it
-stands ÷ 1.4 to ÷ 3.2), r-m2 (LTE 1× forward still waits 1–2 steps) and three nits, for BRIEF-WEEKEND's IMPROVE-1 line.
+**Where things stand.**
 
-**The routines** (claude.ai routines; their prompts switch from the program to phase 2 on 11-24 00:00 and close
-after 11-27 23:59): queue workers (Opus) A `trig_01Y6vNmyv6K54Uqcs8RXV1Gu` at :45, B `trig_014L1Sgp7h8TW8qnzWMZ1HEQ`
-at :05, C `trig_01Ax5o7S1Su75LUsYrg99mgu` at :25; Fable worker `trig_01YLsjSbhwbThdUxmqydUve2` at :20; CACHE-DESIGN
-(Fable with subagents) `trig_01J8qVddPdmn495MrJuiJXXo`, once on 2026-11-24 00:30 (disable it after). One-offs that
-ran: PHONE-TONIGHT, RESULTS-BRIEF, PHONE-READ-3D (`trig_01Hm8kXPmbo3K4Nj7pi7dou1`, started 01:52). A routine fires at
-most hourly; a one-off has an empty cron and is started with `run`.
+* **The program and phase 2 are closed** (`docs/queue-2026-11-14.md`, amendments 27 and 28; `docs/queue-2026-11-24.md`,
+  closed after 2026-11-27 23:59). Every phase 2 row is `done` but the blocked and held ones listed in the brief's §3 B
+  and §4.
+* **The owner's brief**: `claude/reviews-2026-11-28:docs/reviews-2026-11-27.md` (BRIEF-WEEKEND). §1 is one table of
+  every yes or no the decision pages (`claude/reviews-2026-11-28:docs/decisions/`) ask; one word, "as recommended",
+  answers it. **Not yet answered** (as of 2026-11-30). §3 is what needs the owner beyond the table; §5 is what did not
+  fit and seeds the next queue.
+* **The release**: PR 450, draft, `claude/eval-release` → `main`, nothing merged. Of `final-state` §5's seven
+  conditions, 4 (PRs 411, 412, 424 and 449 wait on `unified-to-main` 1 and 4) and 5 (CI red on an unlisted skip) are not met.
+* **Integration**: `claude/unified` (UNIFIED-SYNC-1124 to -1127 merged 33 PRs, gate green on each). PR 438 not merged
+  (code conflict), PR 420 waits on its VL-READS review.
+* **Blocked for the owner**: PHONE-ROUND-2 (code and plan on `claude/phone-run-2`, a local device session runs it);
+  CACHE-CELLS' Firefox cells (the cloud's tool permission check refused the browser fetch; commands in
+  `docs/queue/CACHE-CELLS.md`); CACHE-DESIGN-1124 never ran, so its review waits.
+* **Owner actions** (brief §3 C): send the PCS note; the device-cloud trial; the dataset hub's token; delete 21 PR
+  bodies' old revisions; merge PR 449 and PR 450 when chosen.
+* Counts on 2026-11-27: 104 open PRs, 399 remote branches, 39 tags.
 
-**The phone, 2026-11-22** (Samsung-class Android phone, Chrome; local session; records on this branch
-`docs/queue/PHONE-ROUND.md`, `PHONE-ROUND-3C.md`, `PHONE-ROUND-3D.md`; raw rows on `claude/phone-run` under
-`docs/phone-rows/raw/2026-11-22*/`): cells 1, 2 and 4 complete (cell 2 biased by the memory carry-over); cell 3 complete
-in 3D (48 loads, a fresh Chrome per load, the lab-only beacon fix `f5252051`, follow-up `86a8a350`). Read: PHONE-READ
-(main round) done; PHONE-READ-CODE-CHECK and PHONE-READ-3D (cell 3: **which view won, page or worker**) owed.
-Found and queued as bugs, each with test and review: MEMORY-LEAK-TRACE (a renderer kept each same-origin load's
-memory; test the SharedArrayBuffer accounting first), VIEW-MEMORY-BOUND (256 MiB a tab, our number), BEACON-LOSS
-(the end batch over the beacon quota; the product's report paths too), STALE-CODE (Chrome ran cached older code),
-DEVICEKIT-TOOLS (the session tools into `lab/devices`). PHONE-ROUND-2 (cell 3 needs no rerun now; what the pages ask
-of a phone, with the fixes) on the owner's next evening; its preparation is PHASE2-PLAN's. The built worktree for it:
-`~/Desktop/projects/wt-pacs-phone-962` on `claude/phone-run` (clean; node and openssl through containers, its
-`PHONE-TONIGHT` and `TONIGHT.md` say how).
+**Next, in order.**
 
-**Results.** `claude/reviews-2026-11-28:docs/reviews/results-2026-11-22.md` (RESULTS-BRIEF, every result with how
-found and limits, §9 refuted, §10 unknown). Bugs it named, queued: FAILED-FRAME-WITHHELD (§8.1, a failed frame
-leaves the previous slice on screen), READMIN-RESTORE (§4.2, a fix lost in a merge). Decision pages:
-`claude/reviews-2026-11-28:docs/decisions/` (FINAL-STATE: *bench-verified* the state, *evaluation release* the name).
+1. Get the owner's answer to the brief's §1 (one word or per-row exceptions); record it verbatim as the next queue's
+   first amendment.
+2. Write the next queue, `docs/queue-<first day>.md` on this branch, from the answers and the brief's §5, in the form
+   of `docs/queue-2026-11-24.md` (procedure, no work lost, standing rules, rows), with its review row first. The
+   owner sets the work days and the closing date (to be agreed on 2026-11-30).
+3. Re-point the routines at it (below) and enable them for those days only.
 
-**Owed to the owner** (weekend 2026-11-28/29, ~21-01 UTC): the brief with one table of every yes/no; the merge words for
-`claude/eval-release` into `main`; the second phone round. **Open, no owner word needed:** UNIFIED-SYNC-1122 blocked
-on a personal path in PR 410's log (ENGINES-PATH-FIX appended); the delivery rig's relay should get its own CPU core so
-decode cannot void the loads (RESULTS-BRIEF §1.12; for DELIVERY-PAGE, not mid-run).
+**The routines** (claude.ai routines, all **disabled** since phase 2 closed; their prompts still name phase 2, so update
+the prompt before enabling): queue workers (Opus) A `trig_01Y6vNmyv6K54Uqcs8RXV1Gu` at :45, B
+`trig_014L1Sgp7h8TW8qnzWMZ1HEQ` at :05, C `trig_01Ax5o7S1Su75LUsYrg99mgu` at :25; Fable worker
+`trig_01YLsjSbhwbThdUxmqydUve2` at :20. CACHE-DESIGN `trig_01J8qVddPdmn495MrJuiJXXo` never ran and is still enabled
+for 2027-11-24 (disable it, or re-point it when the cache's store is next on the queue). A routine fires at most
+hourly; a one-off has an empty cron and is started with `run`. Read a routine's prompt with `get` before editing it.
+
+**What only a machine can do**: phone and GPU runs (the device kit is `lab/devices` on `claude/phone-run-2`), anything
+needing sudo, and the commit hook's term scan (below). The cloud session writes the protocol and the commands; the
+owner runs them.
+
+## How the coordinator works
+
+The owner's standing words for the coordinating session, gathered 2026-11-30 from the earlier sessions. The rules every
+agent follows are `CLAUDE.md` and, once PR 404 lands, `docs/agents/` (today on `claude/agents-docs`); they are cited,
+not repeated here.
+
+**The role.**
+
+* Orchestrate; do not do the work. Research, measurement, builds, edits and checks go to routines or subagents; the
+  coordinator writes briefs, verifies results, keeps the queue and the merges the owner names.
+* Cloud whenever the cloud can do it; never ask the owner where to run. A step the cloud cannot do is recorded with
+  its exact error and the complete commands for a local run.
+* Fable creates options and questions premises; Opus works out one known option each, in parallel; synthesis and
+  review are separate sessions (`docs/agents/queue.md` §Which model). A review's blockers start the fix loop
+  itself (`docs/agents/reviews.md`).
+* One question per row. Never re-list or re-ask what the owner already answered; search the queues, amendments,
+  decision pages and this file before interpreting an ambiguous owner term.
+* Pace usage: the weekly allowance resets on Tuesday; spread a window's work across it rather than burning it in a
+  few hours, and compress queued work before the reset.
+
+**Decisions.**
+
+* Adopt when no regression: a measured winner with no trade-off becomes the default without asking. Bring the owner
+  only trade-offs and changes outside the rig. What the owner proposed is approved; the numbers for its test are ours.
+* A floated idea ("what if…") gets a comparison, not an implementation. A leaning is not a decision; never write
+  "agreed" for the owner's choice.
+* Evaluate, don't assert: survey the options first, then a sourced theory and a pre-registered protocol, the
+  empirical part in a separate session. Every verdict carries its scope: the cells tested, the fixtures and their
+  limits (few fixtures: three DBT volumes timed, no breast cine), and what lies outside.
+* Direction, not destination: no fixed targets; a design shows what decides each choice across a band and stays
+  switchable.
+* Product direction, settled: scope is breast ultrasound and DBT, stacks first; the final image is bit-exact
+  (lossless), and comparison content and encoding are not levers; the target is a phone on a lossy wireless link,
+  and both a faster fill and lower latency count; a low-resolution preview is never re-proposed (the preview is a
+  tiny full-size frame); comparisons use client telemetry only; the device kit is kept and reusable.
+
+**Merges and the repository.**
+
+* A merge needs the owner's word naming it ("merge #N"), except where a queue's amendment gives a standing yes (phase
+  2's was reviewed PRs into `claude/unified`, gate green, never `main`). Merges are `--no-ff` merges of the branch
+  itself; nothing reaches `main` uncleaned or unreviewed. The work ledger never merges.
+* Push any branch but `main` without asking. Branches and worktrees already merged may be removed without asking;
+  anything else is named, file by file, and gets a yes first. No deletion by reading a general rule widely.
+* PRs from the cloud only through `mcp__github__create_pull_request` (`gh` is refused there); a routine's prompt
+  forbids the merge tool and the "Generated by" footer.
+* Routine prompts in plain ASCII; a prompt containing a `file:line`-style reference has been rejected by the API
+  (bisect with `update` if a body is refused).
+* The repository is public. No private product or vendor names, nothing about any deployment host, no person's
+  schedule or details beyond the commit author. On the owner's machine a commit hook scans for the forbidden terms;
+  a cloud session has no such hook and no term list (it is never committed), so it writes in this project's own
+  words and, when unsure, asks. Work for the private projects is not coordinated from here.
+
+**Talking to the owner.**
+
+* Explain in prose before asking: the background, the mechanism, the numbers, the cost, and what each option changes,
+  in simple words; the owner learning is a goal. Never cram that into a question form. Lead with the theory, label
+  each number source, theory, derived or measured, and show the comparison.
+* Give commands, not conditions: a sequence handed over is complete from any state, fallbacks included. Anything
+  needing sudo goes to the owner as a command. Tool plumbing is not asked about.
+* Documents: essential, diagram-first, a claim with its proof chain on one screen, official sources quoted verbatim;
+  extend the file that owns a subject. Decks: plain monospace text, lists and pipe tables, about five slides,
+  candidates first, expected then measured, clickable permalinks, methods as commands.
 
 ## Goal
 
