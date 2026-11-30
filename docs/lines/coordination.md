@@ -49,6 +49,15 @@ questioned; with amendment 28's "we will need a persistent or disk cache either 
 simplification and optimization is not yet done** and must be, before `main`. On contradiction 2, a leaning, not a
 decision: a screen-fitting resolution level is "the ideal preview" for the HTJ2K-only arm.
 
+Later still, the owner: **the simplification and the cache both land for Friday's demo** ("it has to be in").
+The cache's case is not "minimize transfer": the goals are the README's (latency first; lowest server and network
+cost), and sending a frame once is a resource saving on both sides and, client side, possibly a simplification,
+which may justify a cache even if a local re-read is slower than the transport; these reasons, once validated, may
+justify more runs, better candidates, or a store below the pre-registered bars. The in-tab refetches (a two-frame
+rock; a group restarting at its keyframe) "seem more like bugs". A comparison worth having: the screen-fitting level
+against the AV1 view at the target screen, on the same metrics ("classic preview vs preview"). The level picture's
+label: **"screen-fitting resolution"** (the owner's correction of "exact at that size").
+
 **Next, in order.**
 
 1. Get the owner's answer to the brief's §1 (one word or per-row exceptions); record it verbatim as the next queue's
