@@ -166,9 +166,11 @@ def costs(measures: dict, memory_pairs: list[float]) -> list[str]:
     return out
 
 
-def resolved(r: dict) -> str:
-    """A tie reads as the worker's (round 1's busy page) unless it shows a worker cost: then as the page's."""
-    return "page" if r["verdict"] == "tie" and r["costs"] else r["verdict"]
+def resolved(r: dict, undecided: str = "not decided") -> str:
+    """A tie reads as the worker's (round 1's busy page) unless it shows a worker cost: then as the page's. The
+    desktop's `not decided` reads as a tie (`undecided`)."""
+    verdict = undecided if r["verdict"] == "not decided" else r["verdict"]
+    return "page" if verdict == "tie" and r["costs"] else verdict
 
 
 VIEW = {("worker", "worker"): "the view worker, for both", ("worker", "tie"): "the view worker, for both",
@@ -183,6 +185,11 @@ def view(phone: str, desktop: str | None) -> str:
     if phone == "not decided":
         return "no decision: the numbers to the owner, nothing removed"
     return VIEW[(phone, "tie" if desktop in (None, "not decided") else desktop)]
+
+
+def chosen(phone: dict, desktop: dict | None) -> str:
+    """The view from each device's read, its ties resolved."""
+    return view(resolved(phone), desktop and resolved(desktop, "tie"))
 
 
 def third_shape(ps: list[tuple[dict, dict]], measures: dict) -> bool:
@@ -233,7 +240,7 @@ def main() -> None:
         if r["costs"]:
             print(f"{name}, the worker costs more: {'; '.join(r['costs'])}" + (" (the tie read as page)" if resolved(r) != r["verdict"] else ""))
     if phone:
-        print(f"the view: {view(resolved(phone), desktop and resolved(desktop))}")
+        print(f"the view: {chosen(phone, desktop)}")
     for arm, v in (stores(a.phone, a.prefix) if a.phone else {}).items():
         print(f"phone, cell S, {arm}: " + ", ".join(f"{x} {round(v[x], 1):g}" for x in v))
 

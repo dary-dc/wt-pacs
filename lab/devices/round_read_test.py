@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from round_read import costs, device, judged, measure, memory, pairs, read, reduce, resolved, stores, view  # noqa: E402
+from round_read import chosen, costs, device, judged, measure, memory, pairs, read, reduce, resolved, stores, view  # noqa: E402
 
 ROUND1 = Path(__file__).resolve().parents[2] / "docs/phone-rows/raw/2026-11-22-cell3d/round3d"
 
@@ -95,7 +95,8 @@ class RoundRead(unittest.TestCase):
 
     def test_a_tie_is_the_workers_unless_round_2_shows_a_worker_cost(self):
         """A tie reads as the worker's; an idle frame change the page wins, or every cell M pair holding more than one
-        memory window more in the worker, makes it the page's, on the phone (both views) or the desktop (the phone's tie)."""
+        memory window more in the worker, makes it the page's, on the phone (both views) or the desktop (the phone's tie);
+        the desktop's not decided reads as a tie, its costs counted; the phone's stays not decided."""
         c = lambda cls: {"class": cls}
         tie = {"cine busy": c("tie"), "frame change busy": c("tie"), "fill": c("tie"), "first picture": c("tie")}
         self.assertEqual(costs({**tie, "frame change idle": c("tie")}, [300, 100]), [])
@@ -108,6 +109,11 @@ class RoundRead(unittest.TestCase):
         self.assertEqual(view(resolved(phone), resolved(costly)), "the page view")
         self.assertEqual(view("worker", resolved(costly)), "the view worker (the phone is the target); the desktop's loss to the owner")
         self.assertEqual(resolved({"verdict": "worker", "costs": ["frame change idle"]}), "worker")
+        self.assertEqual(resolved({"verdict": "not decided", "costs": ["frame change idle"]}), "not decided")
+        self.assertEqual(resolved({"verdict": "not decided", "costs": ["frame change idle"]}, "tie"), "page")
+        self.assertEqual(resolved({"verdict": "not decided", "costs": []}, "tie"), "tie")
+        self.assertEqual(chosen(phone, {"verdict": "not decided", "costs": ["frame change idle"]}), "the page view")
+        self.assertTrue(chosen(phone, None).startswith("the view worker"))
 
     def test_cell_m_pairs_each_worker_load_with_the_page_load_of_its_budget_and_repetition(self):
         """Cell M's memory: Chrome's RSS and swap after each load, from a restart's latest snapshot, worker − page at

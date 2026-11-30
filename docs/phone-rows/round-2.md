@@ -147,7 +147,7 @@ the drags run through them; the desktop: cell D):
 It cannot be read both ways: each measure lands in exactly one class (the four conditions on [*L*, *U*] are
 disjoint), each device in exactly one row's class (worker and page exclude each other by "none is page better"), and
 the table covers every pair. A desktop *not decided* reads as *tie* with the phone deciding, the desktop's numbers
-reported.
+reported (and, as a tie, its costs below counted). A tie reads one way too: as page with a cost shown, else as worker.
 
 **What a tie picks** (the owner, 2026-11-30 21:00 UTC: "not what I want, but what evidence points at"). The evidence
 is round 1's busy page: the view worker dropped no cine frame where the page view dropped a median of 7 in 100, in 24
@@ -165,8 +165,8 @@ device; then it reads as **page**, and the table above is read with it. The cost
   run). Cell M runs worker before page in each repetition on one renderer, so a renderer that grows loads the page's
   loads more: this clause can miss a worker cost, not invent one (*theory*); its four pairs carry no interval.
 
-`round_read.py` prints each device's costs and the view by this rule (`costs`, `resolved`, `memory`; its test killed
-ten mutants).
+`round_read.py` prints each device's costs and the view by this rule (`costs`, `resolved`, `chosen`, `memory`; its
+tests killed twelve mutants).
 
 **The busy page is synthetic**: a 100 ms long task every 250 ms on the page's thread (`lab/devices/round-page.js`
 `BUSY_MS`, `BUSY_EVERY_MS`; next-round.md §4), 40 % of that thread. It stands for (*theory*, not measured): the
@@ -887,11 +887,12 @@ the view (a rule the read contradicts would be read two ways). Nothing else chan
   (`git diff … -- . ':!docs'`) of the phone's plan commit with `HEAD` and, where code came, check out the phone's
   commit detached (`round.py` then finds the plan's commit); step 6's first line returns to the branch.
 * **The tie rule** (the queue's brief, the owner's answer of 21:00 UTC): §The decision rule's *What a tie picks* and
-  *The busy page is synthetic*, and the table's tie-tie row. `round_read.py`: `costs`, `resolved`, `memory`; two
-  tests added, one changed; ten mutants killed (the tie-tie row back to the page, the costs ignored, the memory clause
-  on any pair, at 0 MiB, an idle *not decided* taken as a cost, a restart's first snapshot read, swap dropped, a load
-  not ok kept, the repetitions merged, the cost inverted); swap dropped survived the first test (swap equal on both
-  sides), so the test changed. The memory clause's 256 MiB is this row's *assumption*, for the owner's yes with the
+  *The busy page is synthetic*, and the table's tie-tie row. `round_read.py`: `costs`, `resolved`, `chosen`,
+  `memory`; two tests added, one changed; twelve mutants killed (the tie-tie row back to the page, the costs ignored,
+  the memory clause on any pair, at 0 MiB, an idle *not decided* taken as a cost, a restart's first snapshot read,
+  swap dropped, a load not ok kept, the repetitions merged, the cost inverted, the desktop's *not decided* not read as
+  a tie, its costs dropped at the call); two survived first (swap equal on both sides of the test; the call untested),
+  so the test changed and the call moved into `chosen`. The memory clause's 256 MiB is this row's *assumption*, for the owner's yes with the
   rule.
 
 **Runs**, in one 4-core cloud container (systemd 255, no system bus, no GNOME, no GPU, no phone; logs:
