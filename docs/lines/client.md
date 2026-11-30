@@ -352,7 +352,11 @@ decision rule written before the run, `round_read.py` applying it (round 1's tab
 2026-12-01, the owner's (VIEW-DECISION). **2026-11-30, reviewed** (PHONE-ROUND-2-READY-REVIEW, round-2.md §Review 3):
 cell S added (the phone's OPFS writes during a fill, coded against decoded frames, 18 loads after M; the queue's
 item 6, its review the owner's read); the merge, R-B1, cell D and the rule hold; one blocker, B1 (GNOME suspends the
-laptop after 15 idle minutes in step 3), to PHONE-ROUND-2-READY-FIX by 12-01 10:00.
+laptop after 15 idle minutes in step 3), to PHONE-ROUND-2-READY-FIX by 12-01 10:00. **2026-12-01, fixed**
+(PHONE-ROUND-2-READY-FIX, round-2.md §Fix 3): B1, the laptop held awake from step 2 to step 6 (GNOME's session lock
+around logind's: GNOME asks its session, not logind, before it suspends); m1, cell D's renderer checked on its first
+load; m2, cell D run at the phone's code; the owner's tie rule, a tie picks the view worker unless round 2 shows a
+worker cost (idle frame change, cell M's memory), in the rule and `round_read.py`. Re-review: -FIX-REVIEW.
 
 The next round's path, in order:
 

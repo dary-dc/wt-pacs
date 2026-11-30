@@ -860,3 +860,55 @@ else the brief asks holds: the merge, R-B1, cell D, a rule that reads one way, c
 owner can apply B1's two lines by hand and run before the loop closes. Fixtures and limits: the synthetic 10-bit pair
 (64 × 48, 20 frames, Q 8 G 8) loaded in headless Chromium; `demo-series` built here, its plans made, not loaded;
 round 1's raw rows; one 4-core container, no GPU, no phone, no radio, no GNOME.
+
+## Fix 3 (PHONE-ROUND-2-READY-FIX, 2026-12-01)
+
+By a session that wrote neither the round nor Review 3 (`by:` `B2wCLav5`), from 2026-11-30 23:05 UTC. Review 3's B1,
+m1 and m2 in §The owner's commands; the owner's tie rule in §The decision rule and in `round_read.py`, which prints
+the view (a rule the read contradicts would be read two ways). Nothing else changed: `git diff ff423b77 -- docs lab`.
+
+* **B1.** Review 3's `systemd-inhibit` alone does not keep every GNOME laptop up. GNOME's power plugin arms its
+  idle-suspend timer unless gnome-session reports suspend inhibited, then calls logind's `Suspend`
+  (`gsd-power-manager.c` `idle_configure`, `is_action_inhibited`, `action_suspend`: *source*); logind up to v256 skips
+  a block lock its caller's own user holds, from v257 only a `block-weak` one (`src/login/logind-inhibit.c`
+  `manager_is_inhibited` at v256 and v257: *source*). The owner's lock and GNOME's call are one user, so on systemd
+  256 or older the laptop would still sleep. Step 2 therefore runs logind's lock inside `gnome-session-inhibit
+  --inhibit suspend:idle` where it exists (gnome-session's tool, held while its command runs:
+  `tools/gnome-session-inhibit.c`, *source*), detached by `setsid -f` so a closed terminal keeps it; step 1 stops a
+  stale one, §If it stops takes it again when `systemd-inhibit --list` no longer shows it, step 6 stops it. Polkit
+  allows an active session all three logind locks (`org.freedesktop.login1.policy` `inhibit-block-sleep`,
+  `-block-idle`, `-handle-lid-switch`: `allow_active yes`, *source*, the cloud's copy). **The lid stays open**: GNOME
+  holds logind's lid-switch lock and suspends on a closed lid itself unless an external monitor is on
+  (`gsd-power-manager.c` `inhibit_lid_switch`, `suspend_on_lid_close`: *source*).
+* **m1.** Step 5 counts the beacon's lines before Start, waits for the first `"renderer"` after them (an earlier
+  attempt's rows are not read) and prints it; `"software"` says how to stop, what `chrome://gpu` should show, and to
+  run step 5 again with the old directory moved aside.
+* **m2.** Step 4 asks that nothing but the rows reach the branch until step 6; step 5's first lines compare the code
+  (`git diff … -- . ':!docs'`) of the phone's plan commit with `HEAD` and, where code came, check out the phone's
+  commit detached (`round.py` then finds the plan's commit); step 6's first line returns to the branch.
+* **The tie rule** (the queue's brief, the owner's answer of 21:00 UTC): §The decision rule's *What a tie picks* and
+  *The busy page is synthetic*, and the table's tie-tie row. `round_read.py`: `costs`, `resolved`, `memory`; two
+  tests added, one changed; ten mutants killed (the tie-tie row back to the page, the costs ignored, the memory clause
+  on any pair, at 0 MiB, an idle *not decided* taken as a cost, a restart's first snapshot read, swap dropped, a load
+  not ok kept, the repetitions merged, the cost inverted); swap dropped survived the first test (swap equal on both
+  sides), so the test changed. The memory clause's 256 MiB is this row's *assumption*, for the owner's yes with the
+  rule.
+
+**Runs**, in one 4-core cloud container (systemd 255, no system bus, no GNOME, no GPU, no phone; logs:
+`claude/work-ledger:docs/queue/PHONE-ROUND-2-READY-FIX/`):
+
+* Every `bash` block of §The owner's commands passes `bash -n`.
+* The holder's lines against the container's `systemd-inhibit`: logind does not answer ("Failed to connect to bus"),
+  so they start nothing, write that error to `awake.log`, and the check prints nothing (the doc's failure path).
+  Against stand-ins for `systemd-inhibit` and `gnome-session-inhibit` (a script each; the shell's mechanics only):
+  three runs start one holder, the stop leaves no process, a run after it starts one again.
+* m2 in a scratch clone: a docs commit after the plan stays on the branch; a code commit detaches at the plan's
+  commit, `RUN_CODE` unchanged; step 6's first line returns to the branch.
+* m1 on a beacon holding an earlier attempt's `"software"` row and a `"gpu"` row after the count: prints
+  `"renderer":"gpu"`; the dev server writes compact JSON (`separators=(",", ":")`), which the pattern matches.
+* `round_read_test.py` 9 OK; round 1 read again: phone *worker*, the view worker for both (unchanged).
+* DRYRUN
+* GATE
+
+**Not run**: any line on the laptop; the holder against a running logind or a GNOME session; the GPU check against a
+GPU; the code check against a real step 4 pull.
