@@ -31,6 +31,9 @@ view worker's in the worker view), per phase (the fill; steps idle, busy; cine i
   50 ms), as `[from, ms]`, and the phase's `spanMs`; in the page view the busy lever's 100 ms tasks are among them, by
   design (that thread is the view's).
 
+The ticker is a cost round 1's loads did not carry (one 16 ms timer on the view's thread, alike in both views); not
+measured, and the reason round 2's numbers are read on their own, not pooled with round 1's.
+
 The GPU's own time is not on the view's thread. A GPU timer needs `EXT_disjoint_timer_query_webgl2`, which headless
 Chromium does not offer (*measured*); each load records `timerQuery` (offered or not) and `renderer` (`gpu` or
 `software`, not the name) beside `maxTextureSize`, so cell D shows it painted on the GPU. Nothing reads a GPU timer
@@ -46,7 +49,7 @@ and a cut frame's name; no path of this round's). Conflicts in `controller.js`, 
 and `viewer.js`, each kept both sides. **What the round runs that the release does not**: PR 378's one re-ask of a
 lost exact ask (`controller.js`, `consumer.js`, `downloader.js`; next-round.md §1's rule, the same in both views) and
 the lab's seams (`?budget`, the beacon's dev-server route, `head.js`'s lab parameters, `watchWrites?.()` in
-`view-worker.js`). `docs/lines/devices.md` followed the release's fold into `client.md` §Devices.
+`view-worker.js`). The line doc `docs/lines/devices.md`, removed by the release's fold, is `docs/lines/client.md` §Devices here too.
 
 ### R-B1 closed (item 2)
 
@@ -206,7 +209,7 @@ adb shell am start -a android.intent.action.VIEW -d http://127.0.0.1:8780/ \
   -e com.android.browser.application_id wtpacs.round com.android.chrome      # the phone: Start; then wait as above
 ```
 
-A load that fails (its verdict not `ok`) is recorded and the round goes on; the read leaves its pair out. A cell
+A load that fails (its verdict not `ok`) is recorded and the round goes on; the read leaves its pair out (`grep '"kind":"verdict"' target/round2/beacon.jsonl | grep -v '"ok":true'` lists them with why). Cell W failing every load on "move 0 not painted" means the phone's Chrome refused the synthetic drag (its `setPointerCapture`; Chromium headless takes it, *measured*): the read then decides the phone on cell 3 alone, and says so. A cell
 budget passed (cell 3 or D: 90 min of loads; W: 30 min) skips the loads not started, recorded `not started`.
 
 **4 · The phone's rows** (2 min).
