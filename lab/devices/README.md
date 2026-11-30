@@ -32,7 +32,7 @@ phone ── https://PUBLIC_NAME:8443/?t=TOKEN ── the runner page, D0 → D1
 | `resources.sh` | one phone snapshot over `adb` at the start and after each load (memory, PSI, swap and fault counters, thermal, each Chrome process's RSS and swap, the top 8 by RSS), beside `round.py`: `resources.sh OUT/round.jsonl OUT/resources.jsonl` |
 | `round-view.js` | the view's own thread timed on that thread, either view: each paint's `ms` and the gaps of 50 ms or more between a 16 ms timer's ticks, read per phase (`?thread=1`) |
 | `desktop_adb.sh` | `adb` for cell D: `round.py`'s start, stop and pid calls served by the laptop's own Chrome, a fresh profile at each start (`ADB=lab/devices/desktop_adb.sh`) |
-| `round_size.py` | round 2's pairs from round 1's spread, by resampling its raw rows (`docs/phone-rows/round-2.md` §Sizes) |
+| `round_read.py`, `round_size.py` | round 2's read, each measure's interval against its smallest difference that matters and the view by the rule written before the run; its pairs sized from round 1's spread (`docs/phone-rows/round-2.md`) |
 | `round.py`, `round.mjs`, `round-page.js`, `beacon.js` | the phone round of `claude/phone-protocol:docs/phone-rows/next-round.md` (below): one press, the laptop's plan behind `GET /next`, each load recorded by the viewer's lab gate |
 
 **Quick and full.** Quick is 3 rounds of D1 on `dbt10_ea1141` alone (the largest frames, all three decoders) and

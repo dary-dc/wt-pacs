@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Round 2's read: each cell's measures as worker − page intervals, each against its smallest difference that matters,
+then the view by the rule written before the run. docs/phone-rows/round-2.md §The decision rule
+
+  python3 lab/devices/round_read.py --phone target/round2 [--desktop target/round2d]
+
+A run directory holds `plan.json` and `beacon.jsonl`, and after a restart `plan-rest.json` and `beacon-rest.jsonl`.
+"""
+
+import argparse
+import json
+import statistics as st
+from math import comb
+from pathlib import Path
+
+# The smallest difference that matters, worker − page: ms, but cine in frames of 100 due.
+SDM = {"frame change busy": 16.7, "cine busy": 1, "drag": 16.7, "fill": 220, "first picture": 41,
+       "frame change idle": 16.7, "cine idle": 1, "exact idle": 16.7, "exact busy": 16.7}
+DECIDING = ("frame change busy", "cine busy", "drag")
+GUARDS = ("fill", "first picture")
+COVERAGE = 0.95
+
+
+def records(run: Path, prefix: str = "") -> dict[int, list[dict]]:
+    """Each plan step's records; after a restart at K, steps from K are the rest's alone (SATURDAY.md §3's restart)."""
+    count = lambda part: len(json.loads((run / f"plan{prefix}{part}.json").read_text())["blocks"][0]["loads"])
+    rest = run / f"beacon{prefix}-rest.jsonl"
+    k = count("") - count("-rest") if rest.exists() else None
+    by: dict[int, list[dict]] = {}
+    for beacon, offset in ((run / f"beacon{prefix}.jsonl", 0), (rest, k)):
+        for line in beacon.read_text().splitlines() if beacon.exists() else []:
+            r = json.loads(line)
+            step = r["step"] + offset
+            if offset == 0 and k is not None and step >= k:
+                continue
+            by.setdefault(step, []).append(r)
+    return by
+
+
+def reduce(rs: list[dict]) -> dict:
+    """One load's measures, as next-round-results.md §Cell 3 *Reductions*; a load whose verdict is not ok, none."""
+    of = lambda kind: [r for r in rs if r["kind"] == kind]
+    if not any(r.get("ok") for r in of("verdict")):
+        return {}
+    m = {}
+    for r in of("load"):
+        m["fill"] = r["fillMs"]
+    pictures = of("firstPicture")
+    labels = [r["at"] for r in of("label")]
+    if pictures:
+        m["first picture"] = pictures[0]["ms"]
+    elif labels:  # round 1's rows have no firstPicture: its first label after the load's first record, as it was read
+        m["first picture"] = min(labels) - min(r["at"] for r in rs)
+    for r in of("frameChange"):
+        for busy in (False, True):
+            steps = [s["ms"] for s in r["steps"] if s["busy"] == busy]
+            if steps:
+                m[f"frame change {'busy' if busy else 'idle'}"] = st.median(steps)
+    for r in of("cine"):
+        m[f"cine {'busy' if r['busy'] else 'idle'}"] = max(0, r["due"] - r["painted"])
+    for r in of("exactFrame"):
+        if "ms" in r:
+            m[f"exact {'busy' if r['busy'] else 'idle'}"] = r["ms"]
+    for r in of("drag"):
+        m["drag"] = st.median(x["ms"] for x in r["moves"])
+    m["thread"] = of("thread")
+    return m
+
+
+def pairs(run: Path, cell: str, prefix: str = "") -> list[tuple[dict, dict]]:
+    """The cell's ABBA pairs as (page, worker), each load reduced; a pair with a load not ok is left out."""
+    loads = json.loads((run / f"plan{prefix}.json").read_text())["blocks"][0]["loads"]
+    by = records(run, prefix)
+    pair: dict[int, dict] = {}
+    for k, load in enumerate(loads):
+        if str(load["cell"]) == cell:
+            pair.setdefault(load["pair"], {})[load["view"]] = reduce(by.get(k, []))
+    return [(p["page"], p["worker"]) for _, p in sorted(pair.items()) if p.get("page") and p.get("worker")]
+
+
+def k_of(n: int) -> int:
+    """The largest k whose order statistics k and n + 1 − k cover the median with at least COVERAGE; 0 if none does."""
+    k = 0
+    while 1 - 2 * sum(comb(n, j) for j in range(k + 1)) / 2**n >= COVERAGE:
+        k += 1
+    return k
+
+
+def measure(ps: list[tuple[dict, dict]], name: str) -> dict:
+    """The interval of the median paired difference, worker − page, and its class against the measure's SDM."""
+    d = sorted(w[name] - p[name] for p, w in ps if name in p and name in w)
+    n, k, sdm = len(d), k_of(len(d)), SDM[name]
+    if not k:
+        return {"n": n, "class": "not decided"}
+    lo, hi = d[k - 1], d[n - k]
+    cls = "worker better" if hi < -sdm else "page better" if lo > sdm else "tie" if -sdm < lo and hi < sdm else "not decided"
+    page = st.median(p[name] for p, w in ps if name in p and name in w)
+    return {"n": n, "page": page, "diff": st.median(d), "interval": [lo, hi], "sdm": sdm, "class": cls}
+
+
+def device(measures: dict) -> str:
+    """worker, page, tie or not decided, by §The decision rule's per-device clauses."""
+    deciding = [measures[m]["class"] for m in DECIDING if m in measures]
+    guards = [measures[m]["class"] for m in GUARDS if m in measures]
+    if "page better" in deciding or "page better" in guards:
+        return "page"
+    if "worker better" in deciding:
+        return "worker"
+    return "tie" if all(c == "tie" for c in deciding + guards) else "not decided"
+
+
+VIEW = {("worker", "worker"): "the view worker, for both", ("worker", "tie"): "the view worker, for both",
+        ("worker", "page"): "the view worker (the phone is the target); the desktop's loss to the owner",
+        ("tie", "worker"): "the view worker (better on one, worse on none)",
+        ("tie", "tie"): "the page view, the product's default", ("tie", "page"): "the page view"}
+
+
+def view(phone: str, desktop: str | None) -> str:
+    if phone == "page":
+        return "the page view, for both"
+    if phone == "not decided":
+        return "no decision: the numbers to the owner, nothing removed"
+    return VIEW[(phone, "tie" if desktop in (None, "not decided") else desktop)]
+
+
+def third_shape(ps: list[tuple[dict, dict]], measures: dict) -> bool:
+    """§The third shape: the worker view loses ground on its own thread, idle, with that thread's gaps or slow uploads."""
+    workers = [w for _, w in ps]
+    idle_cost = (st.median(w.get("cine idle", 0) for w in workers) > 0
+                 or measures.get("frame change idle", {}).get("interval", [0])[0] > SDM["frame change idle"])
+    phases = [t for w in workers for t in w["thread"] if t["phase"] in ("cine idle", "steps idle")]
+    uploads = [ms for t in phases for _, ms, up in t["paints"] if up]
+    return idle_cost and (any(t["gaps"] for t in phases) or (bool(uploads) and st.median(uploads) > 100))
+
+
+def read(run: Path, cells: tuple[str, ...], prefix: str = "") -> dict:
+    out = {}
+    for cell in cells:
+        ps = pairs(run, cell, prefix)
+        names = [m for m in SDM if any(m in p and m in w for p, w in ps)]
+        out[cell] = {"pairs": len(ps), "measures": {m: measure(ps, m) for m in names}}
+        out[cell]["third shape"] = third_shape(ps, out[cell]["measures"]) if ps else False
+    merged = {m: v for c in out.values() for m, v in c["measures"].items()}
+    return {"cells": out, "verdict": device(merged)}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--phone", type=Path, required=True)
+    ap.add_argument("--desktop", type=Path)
+    ap.add_argument("--prefix", default="", help="round 1's files: plan-cell3.json, beacon-cell3.jsonl, … (--prefix -cell3)")
+    a = ap.parse_args()
+    phone = read(a.phone, ("3", "W"), a.prefix)
+    desktop = read(a.desktop, ("D",)) if a.desktop else None
+    for name, r in (("phone", phone), ("desktop", desktop)):
+        if not r:
+            continue
+        for cell, c in r["cells"].items():
+            print(f"{name}, cell {cell}: {c['pairs']} pairs" + ("; the third shape is called for" if c["third shape"] else ""))
+            for m, v in c["measures"].items():
+                if "interval" in v:
+                    print(f"  {m}: n {v['n']}, page {v['page']:.1f}, w − p {v['diff']:.1f} [{v['interval'][0]:.1f}, {v['interval'][1]:.1f}], SDM {v['sdm']}: {v['class']}")
+                else:
+                    print(f"  {m}: n {v['n']}: {v['class']}")
+        print(f"{name}: {r['verdict']}")
+    print(f"the view: {view(phone['verdict'], desktop and desktop['verdict'])}")
+
+
+if __name__ == "__main__":
+    main()
