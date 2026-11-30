@@ -35,7 +35,7 @@ export function roundHooks(q) {
   let thread = null;
   let dragged = null;
   return {
-    viewModule: VIEW_MODULE,
+    ...(q.get("thread") === "1" && { viewModule: VIEW_MODULE }),
     // `?thread=1`: the view's thread timed from the dial, its record kept per phase (round-view.js).
     dialled(page) {
       if (q.get("thread") !== "1") return;

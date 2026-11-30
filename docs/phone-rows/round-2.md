@@ -16,7 +16,7 @@ holds; §Review to §Re-review 2 are the preparation's history.
 | cell | where | loads | what it answers |
 | --- | --- | --- | --- |
 | **3** | the phone | 32 ABBA pairs, 64 loads, a fresh Chrome before each | the views on the phone: next-round.md §4 cell 3's sequence (fill; 20 frame changes idle, 20 busy; 10 s cine idle, 10 s busy; one exact frame idle, one busy) |
-| **W** | the phone | 16 ABBA pairs, 32 loads, a fresh Chrome before each | window and level dragged during the fill: a move every 50 ms from frame 0's paint to the fill's end, each move's time to its paint |
+| **W** | the phone | 16 ABBA pairs, 32 loads, a fresh Chrome before each | window and level dragged during the fill: a move every 50 ms from frame 0's paint to the fill's end (20 moves at least), each move's time to the first paint after it; the read takes the moves made while the fill ran |
 | **M** | the phone | 8 loads on one renderer, last | the phone's memory after worker loads (`view-target` item 3's check) and the window at *w* and 2*w*, as §2 |
 | **D** | the serving laptop's own Chrome, its GPU | 32 ABBA pairs, 64 loads, a fresh Chrome before each | cell 3, the same plan and series, on a desktop |
 
