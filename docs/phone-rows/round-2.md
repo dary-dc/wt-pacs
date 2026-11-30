@@ -43,7 +43,8 @@ this round.
 
 `claude/eval-release` `1fdb51eb` merged `--no-ff` (`66abb939`). Since the round's last base (`b059388b6`) it brings
 into both views: PR 446, the window in whole groups (the store's budget max(*W*, 2*G*), the want whole groups);
-PR 447, the next AV1 unit decoded while the last is read back; PR 448, the session dialled while the pair is
+PR 447, the next AV1 unit decoded while the last is read back (so one decoder holds two AV1 frames at once: the kit's
+headless claims for cell 1 and `decoders=1` assumed one, and now allow two; cell 1 is not in this round); PR 448, the session dialled while the pair is
 fetched and checked, and **nothing painted before the pair's check** (`paintAfter`); PRs 418, 419, 439 (on demand
 and a cut frame's name; no path of this round's). Conflicts in `controller.js`, its test, `view.js`, `view-worker.js`
 and `viewer.js`, each kept both sides. **What the round runs that the release does not**: PR 378's one re-ask of a
