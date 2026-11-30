@@ -1,7 +1,7 @@
 /** node lab/devices/round.test.mjs — the round's rules: a load's failure, the timer gap, the verdict. */
 import assert from "node:assert/strict";
 import { balanced } from "../order.mjs";
-import { ARMS, BENCH, SERIES, STOPPED_GAP_MS, TICK_MS, fillFailure, largestGap, roundOrder, verdict } from "./round.mjs";
+import { ARMS, BENCH, SERIES, STOPPED_GAP_MS, TICK_MS, fillFailure, heldFrames, largestGap, roundOrder, verdict } from "./round.mjs";
 import { countsOf, roundLoads, roundPlan, shapeLoads } from "./round_plan.mjs";
 
 const tests = [];
@@ -134,6 +134,21 @@ test("round 2's loads: the cells named, cell 3 whole with the start's fix, cell 
   assert.ok(m.every((l) => l.url.includes(`&budget=${l.budget}`) && l.steps === Math.min(20, Math.floor((Math.min(64, l.budget) - 1) / 2))));
   assert.equal(shapeLoads(await roundLoads(), undefined, () => meta, SERIES[0]).length, 144);
   assert.throws(() => shapeLoads([], ["9"], () => meta, SERIES[0]), /names no cell/);
+});
+
+/**
+ * R-B1 (round-2.md §Re-review 2): on a series in groups over its window the fill holds whole groups, so cell M's steps
+ * and the page's expected fill come from those held frames, not from the budget. On dbts_b1-q8-g8's shape (50 frames of
+ * 2560 × 3328, 10 bits, G 8) the window is 15, its fill 16; twice it, 30, fills 24; each load steps within what it holds.
+ */
+test("cell M on a grouped series: steps from the whole groups held, not the budget", async () => {
+  const meta = { frameCount: 50, width: 2560, height: 3328, bitsStored: 10, lossy: { g: 8 } };
+  assert.deepEqual([15, 30, 50, 6, 19].map((b) => heldFrames(meta, b)), [16, 24, 50, 16, 16]);
+  assert.equal(heldFrames({ frameCount: 20 }, 30), 20);
+  assert.equal(heldFrames({ frameCount: 20 }, 6), 6);
+  const m = shapeLoads([], ["M"], () => meta, SERIES[0]);
+  assert.deepEqual(m.map((l) => [l.view, l.budget, l.steps]).slice(0, 4), [["worker", 15, 7], ["worker", 30, 11], ["page", 30, 11], ["page", 15, 7]]);
+  assert.ok(m.every((l) => 2 * l.steps + 1 <= heldFrames(meta, l.budget)));
 });
 
 let failed = 0;

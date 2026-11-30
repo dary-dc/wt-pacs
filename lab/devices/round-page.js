@@ -3,7 +3,7 @@ import { Cine, now } from "../../client/view/clock.js";
 import { memoryWindow } from "../../client/view/controller.js";
 import { beaconHooks } from "./beacon.js";
 import { bench, exactFill } from "./bench.js";
-import { TICK_MS, fillFailure, largestGap, losslessFailure, verdict } from "./round.mjs";
+import { TICK_MS, fillFailure, heldFrames, largestGap, losslessFailure, verdict } from "./round.mjs";
 
 const epochMs = () => performance.timeOrigin + performance.now();
 
@@ -52,7 +52,7 @@ export function roundHooks(q) {
         const quality = document.getElementById("quality");
         const lossless = document.getElementById("lossless");
         const meta = await globalThis.viewerMetadata;
-        const held = Math.min(meta.frameCount, q.has("budget") ? Number(q.get("budget")) : memoryWindow(meta));
+        const held = heldFrames(meta, q.has("budget") ? Number(q.get("budget")) : memoryWindow(meta));
         recorder.record("memory", { budget: q.has("budget") ? Number(q.get("budget")) : null, window: held, received: ledger.frames?.length ?? 0, deviceMemory: navigator.deviceMemory ?? null, maxTextureSize: maxTextureSize() });
         failure = fillFailure(ledger, held);
         if (!failure && q.get("exactFill") === "1") {

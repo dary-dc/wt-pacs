@@ -1,4 +1,5 @@
 /** The round's rules, shared by the viewer's hook and its tests: lab/devices/README.md §The round */
+import { wantFrom } from "../../client/view/controller.js";
 
 /** ms: the runner's timer period, and the gap between two ticks that marks a load stopped (next-round.md §3). */
 export const TICK_MS = 250;
@@ -11,6 +12,9 @@ export function fillFailure({ error, frames = [], errors = [] }, held) {
   if (frames.length > held) return `received ${frames.length}, past the window of ${held}`;
   return errors[0] ?? null;
 }
+
+/** The frames a fill from frame 0 holds under `budget`: whole groups on a series in groups over it (round-2.md §1). */
+export const heldFrames = (meta, budget) => wantFrom(0, meta.frameCount, true, true, budget, meta.lossy?.g > 1 ? meta.lossy.g : 1).length;
 
 /** The largest gap between consecutive ticks, ms. */
 export const largestGap = (ticks) => ticks.reduce((g, t, k) => (k ? Math.max(g, t - ticks[k - 1]) : g), 0);

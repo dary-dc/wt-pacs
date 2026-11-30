@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { memoryWindow } from "../../client/view/controller.js";
-import { BENCH, SERIES, roundOrder } from "./round.mjs";
+import { BENCH, SERIES, heldFrames, roundOrder } from "./round.mjs";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 /** QUIC ports: each view, then its exact series; page ports: each view's pair, then its exact series alone. */
@@ -43,18 +43,18 @@ export async function roundLoads({ quick = false, counts = {} } = {}) {
   }));
 }
 
-/** Cell M, eight loads on one renderer, each view at the default window `w` and twice it: docs/phone-rows/round-2.md */
-export function memoryCell(series, w, n) {
+/** Cell M, eight loads on one renderer, each view at the default window and twice it, stepping within what it holds: docs/phone-rows/round-2.md */
+export function memoryCell(series, meta) {
+  const w = memoryWindow(meta);
   const arms = [["worker", w], ["worker", 2 * w], ["page", 2 * w], ["page", w]];
-  return [...arms, ...arms].map(([view, budget], k) => {
-    const held = Math.min(n, budget);
-    return { cell: "M", arm: `${view} ${budget}`, view, series, budget, seq: "view", steps: Math.min(20, Math.floor((held - 1) / 2)), counted: true, ...(k && { sameRenderer: true }) };
-  });
+  return [...arms, ...arms].map(([view, budget], k) => (
+    { cell: "M", arm: `${view} ${budget}`, view, series, budget, seq: "view", steps: Math.min(20, Math.floor((heldFrames(meta, budget) - 1) / 2)), counted: true, ...(k && { sameRenderer: true }) }
+  ));
 }
 
 /** The loads `cells` names (all without it), cell M on `view`; cell 3 holds its whole series, its worker with the start's fix. */
 export function shapeLoads(loads, cells, metaOf, view) {
-  const memory = cells?.includes("M") ? memoryCell(view, memoryWindow(metaOf(view)), metaOf(view).frameCount).map((l) => ({ ...l, url: pageOf(l) })) : [];
+  const memory = cells?.includes("M") ? memoryCell(view, metaOf(view)).map((l) => ({ ...l, url: pageOf(l) })) : [];
   const shaped = [...loads.filter((l) => !cells || cells.includes(l.cell)), ...memory]
     .map((l) => (l.cell === "3" ? { ...l, budget: metaOf(view).frameCount } : l))
     .map((l) => ({ ...l, url: `${l.url}${l.budget ? `&budget=${l.budget}` : ""}${l.cell === "3" && l.view === "worker" ? `&opts=${START_FIX}` : ""}` }));
