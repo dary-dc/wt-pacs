@@ -250,7 +250,7 @@ if it cannot run.
 
 **2 · The phone and the link** (5 min). The phone on the home Wi-Fi, USB tethering off and never toggled, on its
 charger and on USB, power saving off, every other app closed; the laptop wired to the same router, on mains, **its
-lid open**. The first four lines keep the laptop from sleeping until step 6 stops them (B1): GNOME suspends after
+lid open**. The lines down to the `sleep 2` check keep the laptop from sleeping until step 6 stops them (B1): GNOME suspends after
 15 idle minutes and asks its own session, not logind, whether it may (§Fix 3), so the logind lock runs inside a GNOME
 one where GNOME is there.
 
