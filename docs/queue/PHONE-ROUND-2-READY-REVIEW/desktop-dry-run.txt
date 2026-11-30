@@ -1,0 +1,32 @@
+ok: one press runs the round's 4 loads to the end
+ok: cell D: 4 of 4 loads ok
+ok: each cell 1 arm benches its codec on its decoder count
+ok: arm B fills the exact series alone
+ok: arms A, C1 and C2 fill the view
+ok: each C2 load fills the whole exact series, every frame exact
+ok: each C1 press reaches the exact frame
+ok: a relaunch after loads 0,1,2 (each before a load not on the same renderer), got 0,1,2
+ok: each relaunch finds the new Chrome's process
+ok: each load records its window (the frames its fill holds), budget, MAX_TEXTURE_SIZE, renderer and timer query: D 20:20,D 20:20,D 20:20,D 20:20
+ok: each load fills to its window: page:20,worker:20,worker:20,page:20
+ok: each view load runs its steps and cine, idle and busy, at its size
+ok: each view load times the view's thread per phase: 5,5,5,5
+ok: each cine phase keeps each paint's time on the painting thread
+ok: each phase keeps the view thread's long gaps and its span
+ok: each cell W load drags 20 moves at least, each painted and marked in or after the fill: 
+ok: every load's last batch posted
+ok: each load records one first picture, ms from its navigation
+ok: the worker loads of cells 3, D and W, and only they, carry the start's fix
+ok: round_read.py reads the rows to a verdict:
+desktop, cell D: 2 pairs
+  frame change busy: n 2: not decided
+  cine busy: n 2: not decided
+  fill: n 2: not decided
+  first picture: n 2: not decided
+  frame change idle: n 2: not decided
+  cine idle: n 2: not decided
+  exact idle: n 2: not decided
+  exact busy: n 2: not decided
+desktop: not decided
+round plan headless: every claim holds
+exit 0
