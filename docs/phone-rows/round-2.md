@@ -874,7 +874,7 @@ the view (a rule the read contradicts would be read two ways). Nothing else chan
   `manager_is_inhibited` at v256 and v257: *source*). The owner's lock and GNOME's call are one user, so on systemd
   256 or older the laptop would still sleep. Step 2 therefore runs logind's lock inside `gnome-session-inhibit
   --inhibit suspend:idle` where it exists (gnome-session's tool, held while its command runs:
-  `tools/gnome-session-inhibit.c`, *source*), detached by `setsid -f` so a closed terminal keeps it; step 1 stops a
+  gnome-session's `gnome-session-inhibit.c`, *source*), detached by `setsid -f` so a closed terminal keeps it; step 1 stops a
   stale one, §If it stops takes it again when `systemd-inhibit --list` no longer shows it, step 6 stops it. Polkit
   allows an active session all three logind locks (`org.freedesktop.login1.policy` `inhibit-block-sleep`,
   `-block-idle`, `-handle-lid-switch`: `allow_active yes`, *source*, the cloud's copy). **The lid stays open**: GNOME
