@@ -1,6 +1,6 @@
 # Coordination
 
-Last verified 2026-11-30 (§Resume 2026-11-30, read from `origin`). The sections from §Goal down are older
+Last verified 2026-11-30 (§Resume 2026-11-30, read from `origin`; the handing-over session's answers and the owner's direction added the same day). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
 ## Resume 2026-11-30 (read this first)
@@ -30,6 +30,17 @@ works) **or a queue's amendment, before the session ends**.
   bodies' old revisions; merge PR 449 and PR 450 when chosen.
 * Counts on 2026-11-27: 104 open PRs, 399 remote branches, 39 tags.
 
+**The owner, 2026-11-30 (the week's direction, in their words' substance).** A demo on Friday 2026-12-04, and the
+release merged into `main` before it, cleaned, simplified and optimized: nothing unnecessary or suboptimal reaches
+`main`. This week stays at analysis and planning, with little usage: close every design decision theory can close,
+or pick its top candidates, each backed by our investigation and, where it exists, measured data; each is worth
+discussing with the team. Where theory cannot pick one, the release carries several, switchable. The target links
+(mainly wireless, varying in loss, round trip, congestion and bandwidth) are not yet characterized; that is next
+week's work, with phone runs and an internet-reachable deployment, once the client is in its best shape. Empirical
+work this week is allowed but is not the focus. The owner remembered the name for what reaches `main` as
+"production ready"; the recommended name is `final-state` item 1's (*evaluation release*, *bench-verified*), not yet
+answered.
+
 **Next, in order.**
 
 1. Get the owner's answer to the brief's §1 (one word or per-row exceptions); record it verbatim as the next queue's
@@ -42,9 +53,14 @@ works) **or a queue's amendment, before the session ends**.
 **The routines** (claude.ai routines, all **disabled** since phase 2 closed; their prompts still name phase 2, so update
 the prompt before enabling): queue workers (Opus) A `trig_01Y6vNmyv6K54Uqcs8RXV1Gu` at :45, B
 `trig_014L1Sgp7h8TW8qnzWMZ1HEQ` at :05, C `trig_01Ax5o7S1Su75LUsYrg99mgu` at :25; Fable worker
-`trig_01YLsjSbhwbThdUxmqydUve2` at :20. CACHE-DESIGN `trig_01J8qVddPdmn495MrJuiJXXo` never ran and is still enabled
-for 2027-11-24 (disable it, or re-point it when the cache's store is next on the queue). A routine fires at most
-hourly; a one-off has an empty cron and is started with `run`. Read a routine's prompt with `get` before editing it.
+`trig_01YLsjSbhwbThdUxmqydUve2` at :20. CACHE-DESIGN `trig_01J8qVddPdmn495MrJuiJXXo` fired on 2026-11-24 00:39
+and was refused at once by the usage limit (seven-day; it reset 04:00 UTC), so it did no work; its cron has no year,
+so it is still enabled and next matches 2027-11-24 (disable it, or re-point it when the cache's store is next on
+the queue). A routine fires at most hourly; a one-off has an empty cron and is started with `run`. Read a routine's
+prompt with `get` before editing it. **These routines belong to the claude.ai account the owner's local CLI uses; a
+cloud session sees none of them** (2026-11-30: `list_triggers` empty, `get_trigger` not found), so from the cloud
+they are recreated under the cloud's account or managed from the machine. 15 older wt-pacs routines there are
+one-offs or disabled.
 
 **What only a machine can do**: phone and GPU runs (the device kit is `lab/devices` on `claude/phone-run-2`), anything
 needing sudo, and the commit hook's term scan (below). The cloud session writes the protocol and the commands; the
