@@ -349,7 +349,10 @@ times, R-B1's step half left open. **2026-11-30, made ready** (PHONE-ROUND-2-REA
 steps from the frames a fill holds); cells 3 (32 pairs), W (window and level dragged during the fill, 16 pairs) and M
 on the phone, cell D (cell 3 on the laptop's own Chrome, 32 pairs); every load times the view's own thread; the
 decision rule written before the run, `round_read.py` applying it (round 1's table reproduced). The round runs on
-2026-12-01, the owner's (VIEW-DECISION), after PHONE-ROUND-2-READY-REVIEW.
+2026-12-01, the owner's (VIEW-DECISION). **2026-11-30, reviewed** (PHONE-ROUND-2-READY-REVIEW, round-2.md §Review 3):
+cell S added (the phone's OPFS writes during a fill, coded against decoded frames, 18 loads after M; the queue's
+item 6, its review the owner's read); the merge, R-B1, cell D and the rule hold; one blocker, B1 (GNOME suspends the
+laptop after 15 idle minutes in step 3), to PHONE-ROUND-2-READY-FIX by 12-01 10:00.
 
 The next round's path, in order:
 
