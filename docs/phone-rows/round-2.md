@@ -727,6 +727,10 @@ runs, below); the gate.
   `round_plan.mjs … --cells 3,W,M,S` prints **122 loads** (3: 64, W: 32, M: 8, S: 18; cell S's frames 464 166 B coded,
   17 039 360 B decoded; budgets S 900 s) and `--cells D` **64** (*measured*). Step 2's `ip` is absent in the
   container, so `--dial` was given by hand; `adb`, the firewall and everything after are the phone's.
+* The gate, full, at `360b5d32`: **every step passes but the decoders' rebuild**, which needs a Docker daemon this
+  container lacks ("failed to connect to the docker API"); the two absence checks after it not reached. Skipped, as
+  it names them: the viewer's cross-codec arm and Firefox, the stacks end to end, the native painter and window, the
+  web host's nginx check. Its device steps (`round_headless.sh`, `round.test.mjs` 12/12, `round_read_test.py`) pass.
 
 **The queue's seven questions.** 1 (which view, phone and desktop, idle and busy): cells 3 and D, 32 pairs each.
 2 (the view's own thread per frame): **in part**: every load times each paint and its upload's issue on the thread
