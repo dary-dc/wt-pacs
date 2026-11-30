@@ -88,7 +88,8 @@ Per measure, from its interval [*L*, *U*] of worker − page: **worker better** 
 sure: it does not matter. This replaces next-round.md §4's sign rule for this round; round 1 read under it gives
 busy cine *worker better*, everything else *tie*.
 
-Per device (the phone: cells 3 and W; the desktop: cell D):
+Per device (the phone: cell 3, and cell W's drag alone, its own fill and first picture recorded but not guards, since
+the drags run through them; the desktop: cell D):
 
 * **worker** if busy cine, busy frame change or (phone) the drag is *worker better*, none is *page better*, and
   neither guard is *page better*;

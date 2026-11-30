@@ -139,8 +139,12 @@ def read(run: Path, cells: tuple[str, ...], prefix: str = "") -> dict:
         names = [m for m in SDM if any(m in p and m in w for p, w in ps)]
         out[cell] = {"pairs": len(ps), "measures": {m: measure(ps, m) for m in names}}
         out[cell]["third shape"] = third_shape(ps, out[cell]["measures"]) if ps else False
-    merged = {m: v for c in out.values() for m, v in c["measures"].items()}
-    return {"cells": out, "verdict": device(merged)}
+    return {"cells": out, "verdict": device(judged(out))}
+
+
+def judged(cells: dict) -> dict:
+    """The measures a device is judged on: cell 3's or D's, and cell W's drag alone (its fill runs under the drags)."""
+    return {m: v for cell, c in cells.items() for m, v in c["measures"].items() if cell != "W" or m == "drag"}
 
 
 def main() -> None:

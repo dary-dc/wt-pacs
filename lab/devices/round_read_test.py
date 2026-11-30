@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from round_read import device, measure, pairs, read, reduce, view  # noqa: E402
+from round_read import device, judged, measure, pairs, read, reduce, view  # noqa: E402
 
 ROUND1 = Path(__file__).resolve().parents[2] / "docs/phone-rows/raw/2026-11-22-cell3d/round3d"
 
@@ -63,6 +63,13 @@ class RoundRead(unittest.TestCase):
         moves = [{"ms": 10, "filling": True}, {"ms": 99, "filling": False}, {"ms": 20, "filling": True}]
         self.assertEqual(reduce([{"kind": "verdict", "ok": True}, {"kind": "drag", "moves": moves}])["drag"], 15)
         self.assertNotIn("drag", reduce([{"kind": "verdict", "ok": True}, {"kind": "drag", "moves": moves[1:2]}]))
+
+    def test_cell_w_gives_the_device_its_drag_alone(self):
+        """The guards are cell 3's (or D's): cell W's own fill and first picture, slowed by its drags, are recorded, never judged."""
+        c = lambda cls: {"class": cls}
+        cells = {"3": {"measures": {"cine busy": c("worker better"), "fill": c("tie")}},
+                 "W": {"measures": {"drag": c("tie"), "fill": c("page better"), "first picture": c("page better")}}}
+        self.assertEqual(judged(cells), {"cine busy": c("worker better"), "fill": c("tie"), "drag": c("tie")})
 
 
 if __name__ == "__main__":
