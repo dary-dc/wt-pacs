@@ -116,10 +116,10 @@ the table covers every pair. A desktop *not decided* reads as *tie* with the pho
 reported.
 
 **The third shape** (a view worker with a separate paint worker), not built, is called for if on either device the
-worker view is not *worker better* on a deciding measure where its own thread is the cause: its idle cine drops
-frames (median above 0) or its idle frame change is slower than the page view's by more than 16.7 ms, **and** its
-`thread` records show the view worker's gaps of 50 ms or more in those phases, or its uploaded paints' median `ms`
-over one cine period (100 ms). That is paint and control contending on one thread, which a paint worker would split.
+worker view loses ground on its own thread, with the page's thread idle: its idle cine drops frames (median above 0)
+or its idle frame change is *page better*, **and** its `thread` records show the view worker's gaps of 50 ms or more
+in those idle phases, or its uploaded paints' median `ms` over one cine period (100 ms). That is paint and control
+contending on one thread, which a paint worker would split. `round_read.py` prints it per cell.
 
 ### The dry run (item 5)
 
