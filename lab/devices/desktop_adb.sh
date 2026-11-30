@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # `adb` for cell D: round.py's phone calls served by the laptop's own Chrome, a fresh profile at each start.
-#   ADB=lab/devices/desktop_adb.sh python3 lab/devices/round.py … --fresh-chrome …   docs/phone-rows/round-2.md §Cell D
+#   ADB=lab/devices/desktop_adb.sh python3 lab/devices/round.py … --fresh-chrome …   docs/phone-rows/round-2.md §Round 2 on 2026-12-01
 # CHROME: the browser to run (default google-chrome); CHROME_FLAGS: more flags (the cloud's dry run: --headless=new).
 # --password-store=basic: a fresh profile asks no keyring, whose prompt would hold the load.
 set -uo pipefail
