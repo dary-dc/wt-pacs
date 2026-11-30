@@ -122,7 +122,31 @@ over one cine period (100 ms). That is paint and control contending on one threa
 
 ### The dry run (item 5)
 
-DRY-RUN-RESULTS
+In one 4-core cloud container, headless Chromium (software paint: `renderer` `software`, `timerQuery` false), no GPU,
+no phone, no radio; fixtures: the synthetic 10-bit pair (64 × 48, 20 frames, Q 8 G 8) and unit tests on synthetic
+metadata and round 1's raw rows. Logs: `claude/work-ledger:docs/queue/PHONE-ROUND-2-READY/`.
+
+* **`round_headless.sh --round2`** at `dd54a5a7`: **every claim holds**, 14 loads in 407 s: cell 3 at 2 pairs, cell W
+  at 1 pair, cell M with its budgets set to 19 and 6 of the pair's 20 frames, so its groups bind (§Re-review's variant,
+  now in the script). Each cell M load holds 16 and records `window` 16 and `received` 16, at 7 steps: **R-B1's
+  failure ("received 16 of 19", "need 19") is gone** (*measured*). Each view load records its five `thread` phases,
+  each cine phase its paints; each cell W load 20 moves, each painted; the read reaches a verdict on the rows ("not
+  decided" at 2 pairs, as it must). On the way: at `a66a4d03` cell W failed one load, "no move before the fill
+  ended" (the pair fills in about 160 ms), hence the 20 moves at least (`eeda342d`); at `46955b77` (the merge and
+  R-B1's fix, before the new cells) every claim held, 12 loads.
+* **`round_headless.sh --desktop`** at `dd54a5a7`: **every claim holds**, cell D's 4 loads in 116 s, a fresh headless
+  Chromium before each through `desktop_adb.sh` (each relaunch finds the new process), every claim of cell 3's shape
+  and the read's. As root the cloud adds `--no-sandbox`; the laptop runs as its user and needs none.
+* **A mutant**, the paint log silenced in `round-view.js`: MUTANT-RESULT
+* **Unit tests** at the tip: `round.test.mjs` 11/11 (mutants killed: cell M's steps from the budget, the group
+  dropped from `heldFrames`, cell D unlabelled, W not whole, `thread` on every plan, W not ABBA); `round_test.py` 24
+  OK (`--from K` killed when ignored); `round_read_test.py` 6 OK (killed: a guard ignored, the tie too wide, a
+  desktop not decided blocking, a restart's attempts mixed, the drag read after the fill, cell W's fill judged);
+  `controller.test.mjs` 55/55; the downloader's, consumer's, view's, store's, levers', beacon's and plan's tests pass.
+* **The gate** at the tip: GATE-RESULT
+* **Not tried**: a phone, `adb` itself, the phone's Chrome taking a synthetic drag, a desktop Chrome with a GPU,
+  GNOME's idle setting, Node in `podman`, a restart end to end (`--from` is tested in `round_test.py` alone), a GPU
+  timer.
 
 ### The owner's commands (item 7)
 
