@@ -70,7 +70,9 @@ cannot push (the git proxy's 403, 17:26), so routine `trig_01JYhN5bYQMnsyGokiar8
 scheduled task `trig_014u6nQFeab2Uv5axrgFoTh8` wakes this coordinating session every 2 h (at :04 on even hours UTC),
 which starts the next due row as a session with the repository attached (Opus, effort high: the owner, "we do not even
 need Fable"; Fable needs usage credits on this account), at most three running. CACHE-DESIGN-1130 ran on Opus 17:26
-to 17:37 (unreviewed); PHONE-ROUND-2-READY started 18:04.
+to 17:37 (unreviewed); PHONE-ROUND-2-READY started 18:04. **Paused 20:36 for the usage window**: the tick is disabled and a one-off
+reminder (`trig_01Lit4kBtD7jSdgVWTV5Cvxs`, 23:04 UTC) re-enables it (cron `4 1-23/2 * * *`) and resumes
+PHONE-ROUND-2-READY-REVIEW first, which was asked to stop at a safe point with its Resume written.
 
 The owner, 18:00: **away Wednesday 12-02**, so every question is asked by Tuesday evening and Wednesday builds,
 reviews and merges what Monday and Tuesday found; Thursday continues and deploys. **The week's merge rule: phase 2's**
