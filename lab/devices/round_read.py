@@ -229,7 +229,9 @@ def main() -> None:
                     print(f"  {m}: n {v['n']}, page {v['page']:.1f}, w − p {v['diff']:.1f} [{v['interval'][0]:.1f}, {v['interval'][1]:.1f}], SDM {v['sdm']}: {v['class']}")
                 else:
                     print(f"  {m}: n {v['n']}: {v['class']}")
-        print(f"{name}: {r['verdict']}" + (f"; the worker costs more ({'; '.join(r['costs'])}): read as page" if resolved(r) != r["verdict"] else ""))
+        print(f"{name}: {r['verdict']}")
+        if r["costs"]:
+            print(f"{name}, the worker costs more: {'; '.join(r['costs'])}" + (" (the tie read as page)" if resolved(r) != r["verdict"] else ""))
     if phone:
         print(f"the view: {view(resolved(phone), desktop and resolved(desktop))}")
     for arm, v in (stores(a.phone, a.prefix) if a.phone else {}).items():

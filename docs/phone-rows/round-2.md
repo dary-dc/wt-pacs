@@ -9,8 +9,9 @@ by the owner's local phone session once PHONE-ROUND-2-PREP-REVIEW is done with n
 
 Written 2026-11-30 by PHONE-ROUND-2-READY (`claude/work-ledger:docs/queue-2026-11-30.md`), in the cloud, no phone.
 It decides the view (row VIEW-DECISION, the owner's, 2026-12-01). Where it differs from §0–§4 below, this section
-holds; §Review to §Re-review 2 are the preparation's history. **§Review 3 (2026-11-30) opens one blocker, B1: the
-laptop suspends after 15 idle minutes by GNOME's default; read its fix before step 2.**
+holds; §Review to §Re-review 2 are the preparation's history. §Review 3 (2026-11-30) opened one blocker, B1 (the
+laptop suspends after 15 idle minutes by GNOME's default), now fixed in §The owner's commands with m1 and m2, and
+the owner answered what a tie picks (§The decision rule); §Fix 3 says what changed.
 
 ### What runs
 
@@ -138,7 +139,7 @@ the drags run through them; the desktop: cell D):
 | worker | worker or tie | the view worker, for both |
 | worker | page | the view worker (the phone is the target); the desktop's loss goes to the owner, with whether a desktop keeps the page view |
 | tie | worker | the view worker (better on one, worse on none) |
-| tie | tie | the page view, the product's default (`client/README.md` §The viewer): no change without a gain |
+| tie | tie | the view worker, by round 1's busy page (below) |
 | tie | page | the page view |
 | page | any | the page view, for both |
 | not decided | any | no decision: the numbers to the owner, nothing removed; round 1's busy-cine result stands as the only one decided |
@@ -147,6 +148,32 @@ It cannot be read both ways: each measure lands in exactly one class (the four c
 disjoint), each device in exactly one row's class (worker and page exclude each other by "none is page better"), and
 the table covers every pair. A desktop *not decided* reads as *tie* with the phone deciding, the desktop's numbers
 reported.
+
+**What a tie picks** (the owner, 2026-11-30 21:00 UTC: "not what I want, but what evidence points at"). The evidence
+is round 1's busy page: the view worker dropped no cine frame where the page view dropped a median of 7 in 100, in 24
+of 24 pairs (*measured*, [`next-round-results.md`](next-round-results.md) §Cell 3), as the cloud found it (20–21.5 %
+of the page view's cine frames late against 0 %, *measured*,
+[`view-worker-under-a-busy-page.md`](../client/evidence/view-worker-under-a-busy-page.md)). So a device's **tie reads
+as worker**, phone and desktop alike, unless round 2 shows the worker costing more than a measure's SDM on that
+device; then it reads as **page**, and the table above is read with it. The costs:
+
+* the first picture and the busy frame change: inside a tie already (both *tie*, so within 41 ms and 16.7 ms);
+* the idle frame change *page better* (a recorded measure; *not decided* is not a cost shown);
+* (the phone) memory after loads: in cell M, Chrome's RSS and swap after each worker load above the page load of the
+  same budget and repetition by more than **256 MiB** in every pair (one default memory window, `VIEW_MEMORY`:
+  *assumption*, a difference the store's own budget spends is not taken as a cost; the owner may change it before the
+  run). Cell M runs worker before page in each repetition on one renderer, so a renderer that grows loads the page's
+  loads more: this clause can miss a worker cost, not invent one (*theory*); its four pairs carry no interval.
+
+`round_read.py` prints each device's costs and the view by this rule (`costs`, `resolved`, `memory`; its test killed
+ten mutants).
+
+**The busy page is synthetic**: a 100 ms long task every 250 ms on the page's thread (`lab/devices/round-page.js`
+`BUSY_MS`, `BUSY_EVERY_MS`; next-round.md §4), 40 % of that thread. It stands for (*theory*, not measured): the
+viewer's own UI on that thread (layout, overlays, lists, tools), a host application around the viewer (its framework's
+renders, its network callbacks, its collections), and a slower phone running the same work in longer tasks. Where a
+page is that busy, the page view drops cine frames and the view worker does not; how busy a real page is, nobody here
+has measured.
 
 **The third shape** (a view worker with a separate paint worker), not built, is called for if on either device the
 worker view loses ground on its own thread, with the page's thread idle: its idle cine drops frames (median above 0)
@@ -185,7 +212,8 @@ metadata and round 1's raw rows. Logs: `claude/work-ledger:docs/queue/PHONE-ROUN
   (with the merge) makes two by design; the claims allow two since `82541be1`, HTJ2K's one. Later commits are docs.
 * **Not tried**: a phone, `adb` itself, the phone's Chrome taking a synthetic drag, a desktop Chrome with a GPU,
   GNOME's idle setting, Node in `podman`, a restart end to end (`--from` is tested in `round_test.py` alone), a GPU
-  timer.
+  timer; and §Fix 3's holder against a running logind or a GNOME session (the cloud has neither), its GPU check
+  against a GPU, its code check against a real step 4 pull.
 
 ### The owner's commands (item 7)
 
@@ -213,7 +241,7 @@ command -v node >/dev/null && NODE() { node "$@"; } || NODE() {   # Node in a co
 cargo build --release -p series-server
 ./server/scripts/gen_dev_cert.sh --if-needed
 ls demo-series/{dbts_b1-q8-g8,dbts_b1,dbts_a1-q8-g8-cut,dbts_a1}.sbnd || scripts/demo-series.sh   # builds ingest/tools.sh's coders if needed
-pkill -f 'release/series-server'; pkill -f 'server/dev-server.py'; pkill -f 'lab/devices/round.py'; pkill -f 'lab/devices/devtools.mjs'; true
+pkill -f 'release/series-server'; pkill -f 'server/dev-server.py'; pkill -f 'lab/devices/round.py'; pkill -f 'lab/devices/devtools.mjs'; pkill -f -- '--who=wt-pacs-round2'; true
 ```
 
 The decoders' WASM and the transport bundle are committed and served as they are; `client/decode/wasm/build/build.sh`
@@ -221,9 +249,17 @@ re-derives the WASM where a container runtime and its network are up (it refuses
 if it cannot run.
 
 **2 · The phone and the link** (5 min). The phone on the home Wi-Fi, USB tethering off and never toggled, on its
-charger and on USB, power saving off, every other app closed; the laptop wired to the same router, on mains.
+charger and on USB, power saving off, every other app closed; the laptop wired to the same router, on mains, **its
+lid open**. The first four lines keep the laptop from sleeping until step 6 stops them (B1): GNOME suspends after
+15 idle minutes and asks its own session, not logind, whether it may (§Fix 3), so the logind lock runs inside a GNOME
+one where GNOME is there.
 
 ```bash
+mkdir -p target/round2
+GSI=(); command -v gnome-session-inhibit >/dev/null && GSI=(gnome-session-inhibit --inhibit suspend:idle --reason "phone round 2")
+systemd-inhibit --list --no-pager | grep -q wt-pacs-round2 || setsid -f "${GSI[@]}" systemd-inhibit --what=sleep:idle:handle-lid-switch \
+  --who=wt-pacs-round2 --why="phone round 2" sleep 5h < /dev/null > target/round2/awake.log 2>&1
+sleep 2; systemd-inhibit --list --no-pager | grep wt-pacs-round2; gnome-session-inhibit --list 2>/dev/null | grep 'phone round 2'
 read -r IF LAPTOP_IP < <(ip -4 route get 192.0.2.1 | awk '{for (i = 1; i < NF; i++) {if ($i == "dev") d = $(i + 1); if ($i == "src") s = $(i + 1)}} END {print d, s}')
 test -n "$LAPTOP_IP" && echo "$LAPTOP_IP"
 adb devices                     # "device"; "unauthorized": allow on the phone, run again; nothing listed: replug, `adb kill-server`
@@ -232,9 +268,14 @@ if sudo -n firewall-cmd --state >/dev/null 2>&1; then
   sudo firewall-cmd --zone="$ZONE" --add-port=4433-4436/udp --timeout=12h
 fi
 for p in 8765 8766 8767 8768 8780; do adb reverse tcp:$p tcp:$p; done      # pages over USB, the dial over Wi-Fi
-mkdir -p target/round2 && adb shell dumpsys wifi | grep -m1 mWifiInfo > target/round2/wifi-before.txt
+adb shell dumpsys wifi | grep -m1 mWifiInfo > target/round2/wifi-before.txt
 adb shell df -h /data | tail -1     # "Avail" 1 GB at least, for cell S's decoded writes; else free space first
 ```
+
+The holder's check prints logind's lock (`wt-pacs-round2 … sleep:idle:handle-lid-switch … block`) and, on GNOME,
+`…: phone round 2 (suspend, idle)` (a gnome-session without `--list` prints nothing there). No logind line: read
+`target/round2/awake.log`, and until it is fixed turn **Settings → Power → Automatic Suspend** off by hand for the
+round. The lock lasts 5 h; §If it stops takes it again when it is gone.
 
 **3 · The phone's cells 3, W, M and S** (1 h 25 min, nothing touched).
 
@@ -264,6 +305,9 @@ and beacon, as often as needed:
 
 ```bash
 pkill -f 'lab/devices/round.py'; adb kill-server; adb start-server; adb devices     # "device" again
+GSI=(); command -v gnome-session-inhibit >/dev/null && GSI=(gnome-session-inhibit --inhibit suspend:idle --reason "phone round 2")
+systemd-inhibit --list --no-pager | grep -q wt-pacs-round2 || setsid -f "${GSI[@]}" systemd-inhibit --what=sleep:idle:handle-lid-switch \
+  --who=wt-pacs-round2 --why="phone round 2" sleep 5h < /dev/null > target/round2/awake.log 2>&1      # the laptop kept up again
 for p in 8765 8766 8767 8768 8780; do adb reverse tcp:$p tcp:$p; done
 K=$(cat target/round2/out*/round.jsonl | python3 -c 'import json, sys; print(1 + max([-1] + [e["load"] for e in map(json.loads, sys.stdin) if e["event"] in ("load ended", "load failed", "not started")]))')
 python3 lab/devices/round.py target/round2/plan.json target/round2/out-from-$K --from $K --bind 127.0.0.1 \
@@ -288,9 +332,16 @@ git add $D && git commit -m "phone round 2026-12-01: cells 3, W, M and S, raw ro
 `raw_rows.py` refuses, copying nothing, if a MAC or an SSID is left; the whole files stay in `target/`. A refused
 push (no network): commit stands, push later; nothing else waits on it.
 
+**Until step 6 is pushed, nothing but the owner's rows goes to `claude/phone-run-2`** (m2): step 4's pull would
+bring it, and cell D would run other code than the phone's cells. Step 5's first lines check it: where code (not
+docs) came, cell D runs at the phone's commit, detached, and step 6 returns to the branch.
+
 **5 · Cell D on the laptop's own Chrome** (55 min, keyboard and mouse untouched; the screen kept on).
 
 ```bash
+PHONE_CODE=$(python3 -c 'import json; print(json.load(open("target/round2/plan.json"))["commit"])')
+git diff --quiet "$PHONE_CODE" HEAD -- . ':!docs' || git checkout --detach "$PHONE_CODE"     # code came in step 4: the phone's code
+git log -1 --format='RUN_CODE %H' -- . ':!docs'                                             # step 0's line, the same commit
 CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium-browser || command -v chromium); echo "$CHROME"
 IDLE=$(gsettings get org.gnome.desktop.session idle-delay 2>/dev/null); gsettings set org.gnome.desktop.session idle-delay 0 2>/dev/null
 mkdir -p target/round2d
@@ -299,13 +350,21 @@ export ADB=$PWD/lab/devices/desktop_adb.sh CHROME
 python3 lab/devices/round.py target/round2d/plan.json target/round2d/out --bind 127.0.0.1 --host http://127.0.0.1:8780 \
   --fresh-chrome --beacon target/round2d/beacon.jsonl --no-resources > target/round2d/round.log 2>&1 &
 until curl -sf http://127.0.0.1:8780/ >/dev/null; do sleep 1; done
+N=$(cat target/round2d/beacon.jsonl 2>/dev/null | wc -l)
 $ADB shell am start -d http://127.0.0.1:8780/next             # opening /next is Start
+until tail -n +$((N + 1)) target/round2d/beacon.jsonl 2>/dev/null | grep -q '"renderer"'; do sleep 5; done
+tail -n +$((N + 1)) target/round2d/beacon.jsonl | grep -m1 -o '"renderer":"[a-z]*"'      # "gpu"; "software": stop (below)
 until grep -qs '"round ended"' target/round2d/out*/round.jsonl; do sleep 30; done
 $ADB shell am force-stop chrome; pkill -f 'lab/devices/round.py'; unset ADB
 [ -n "$IDLE" ] && gsettings set org.gnome.desktop.session idle-delay "$IDLE"
 ```
 
-Chrome opens maximized with a fresh profile before every load (`desktop_adb.sh`; it runs no other `adb` call). A stop:
+Chrome opens maximized with a fresh profile before every load (`desktop_adb.sh`; it runs no other `adb` call).
+**`"renderer":"software"`** (m1): Chrome paints without the GPU, and cell D would measure a software desktop. Stop it
+(`$ADB shell am force-stop chrome; pkill -f 'lab/devices/round.py'`), open `chrome://gpu` in the laptop's Chrome
+(*Graphics Feature Status*: WebGL and WebGL2 "Hardware accelerated"; else Settings → System → *Use graphics
+acceleration when available*, on, and relaunch), then `mv target/round2d target/round2d-software` and run step 5 again
+from its first line. A stop:
 as in step 3, with `target/round2d`, `ADB` exported again, `--no-resources`, and `$ADB shell am start -d
 http://127.0.0.1:8780/next` in place of the phone's two lines. Chrome not found: install it, or set `CHROME` to the
 browser's path.
@@ -313,10 +372,12 @@ browser's path.
 **6 · Its rows and the read** (2 min).
 
 ```bash
+git checkout -q claude/phone-run-2                     # back from step 5's detached commit, if it was taken
 D=docs/phone-rows/raw/2026-12-01
 python3 lab/devices/raw_rows.py $D target/round2d --strip "$PWD=WORKTREE"
 python3 lab/devices/round_read.py --phone $D/round2 --desktop $D/round2d | tee $D/read.txt
 git add $D && git commit -m "phone round 2026-12-01: cell D raw rows, and the read by round-2.md's rule" && git pull --rebase origin claude/phone-run-2 && git push origin claude/phone-run-2
+pkill -f -- '--who=wt-pacs-round2'; systemd-inhibit --list --no-pager | grep -c wt-pacs-round2      # 0: the laptop may sleep again
 ```
 
 `read.txt` ends with the view by §The decision rule; VIEW-DECISION reads it with the rows. Then the line doc
@@ -328,7 +389,7 @@ the 15 s gap (`raw/2026-11-22-cell3d/round3d/out-cell3-rest/round.jsonl`, median
 plus the same 16 s between loads, **12 min** for 32; cell M 8 × 70 s, **9 min**; cell S 18 loads of a fill (2.2 s) with about 4 s around it, the same 16 s between loads and, in its six `decoded` loads, a drain of at most 30 s, **7 to 10 min**. The phone: **1 h 25 min**. Cell D:
 cell 3's sequence on a laptop (its 20 s of cine and 40 steps fixed) and a desktop Chrome's start, about 50 s a load,
 **55 min**. With the checkout, the builds, the link and the rows, **about 2 h 40 min**, 20 min more if `demo-series`
-is built.
+is built. The holder, the GPU check and the code check add under a minute; none has run on the laptop (§Fix 3).
 
 ## 0 · On one screen
 
