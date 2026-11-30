@@ -1,34 +1,71 @@
 # Coordination
 
-Last verified 2026-11-30 (§Resume 2026-11-30, read from `origin`; the handing-over session's answers and the owner's direction added the same day). The sections from §Goal down are older
+Last verified 2026-11-30 22:45 UTC (§Resume 2026-11-30, evening). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
-## Resume 2026-11-30 (read this first)
+## Resume 2026-11-30, evening (read this first)
 
 A session that coordinates wt-pacs starts here, in the cloud or on a machine: **everything it needs is on `origin`**.
-From 2026-11-30 coordination runs in a remote (cloud) session. Nothing is held only on a machine; a cloud session has
-no memory between sessions, so **every new owner word or preference goes into this file** (§How the coordinator
-works) **or a queue's amendment, before the session ends**.
+Coordination runs in a remote (cloud) session with no memory between sessions, so **every new owner word or
+preference goes into this file or the week's queue's amendment, before the session ends**. Written 2026-11-30 22:45
+UTC by the coordinating cloud session (`session_01SC7zGUYeaCJ3j8xUWLpW6z`) at the owner's request.
 
-**Where things stand.**
+**The week's plan is `docs/queue-2026-11-30.md`** (this branch): its standing rules, **Amendment 1** (every owner
+answer of 11-30, quoted), the rows and their briefs, and §What tomorrow's phone round must answer. Read it whole.
 
-* **The program and phase 2 are closed** (`docs/queue-2026-11-14.md`, amendments 27 and 28; `docs/queue-2026-11-24.md`,
-  closed after 2026-11-27 23:59). Every phase 2 row is `done` but the blocked and held ones listed in the brief's §3 B
-  and §4.
-* **The owner's brief**: `claude/reviews-2026-11-28:docs/reviews-2026-11-27.md` (BRIEF-WEEKEND). §1 is one table of
-  every yes or no the decision pages (`claude/reviews-2026-11-28:docs/decisions/`) ask; one word, "as recommended",
-  answers it. **Not yet answered** (as of 2026-11-30). §3 is what needs the owner beyond the table; §5 is what did not
-  fit and seeds the next queue.
-* **The release**: PR 450, draft, `claude/eval-release` → `main`, nothing merged. Of `final-state` §5's seven
-  conditions, 4 (PRs 411, 412, 424 and 449 wait on `unified-to-main` 1 and 4) and 5 (CI red on an unlisted skip) are not met.
-* **Integration**: `claude/unified` (UNIFIED-SYNC-1124 to -1127 merged 33 PRs, gate green on each). PR 438 not merged
-  (code conflict), PR 420 waits on its VL-READS review.
-* **Blocked for the owner**: PHONE-ROUND-2 (code and plan on `claude/phone-run-2`, a local device session runs it);
-  CACHE-CELLS' Firefox cells (the cloud's tool permission check refused the browser fetch; commands in
-  `docs/queue/CACHE-CELLS.md`); CACHE-DESIGN-1124 never ran, so its review waits.
-* **Owner actions** (brief §3 C): send the PCS note; the device-cloud trial; the dataset hub's token; delete 21 PR
-  bodies' old revisions; merge PR 449 and PR 450 when chosen.
-* Counts on 2026-11-27: 104 open PRs, 399 remote branches, 39 tags.
+**The goal.** Friday 2026-12-04: a demo of breast DBT stacks and breast ultrasound clips, on phones and desktops in
+the browser, mainly over home Wi-Fi, served from the owner's internet-reachable box; before it, the evaluation release
+(PR 450, `claude/eval-release`) merged into `main`, cleaned and simplified, **with the cache in**. Transport tuning and
+link characterization are next week's. **The owner is away Wednesday 12-02**: every question for the owner is asked by
+Tuesday 12-01 evening; Wednesday's rows build, review and merge under the queue's merge rule; Thursday continues,
+deploys and rehearses.
+
+**Where things stand, 22:45 UTC.**
+
+* Done: CACHE-DESIGN-1130 (Opus, `claude/cache-design-1130` `f753deef`, `cache-plan.md` §11: coded bytes kept by the
+  downloader in OPFS, a file a frame; unreviewed); PHONE-ROUND-2-READY and its review (`claude/phone-run-2`
+  `ff423b77b`: cells 3, D, W, M and S, the rule, the owner's commands; one blocker B1, the laptop's idle suspend).
+* Next by the queue's order: PHONE-ROUND-2-READY-FIX (latest 12-01 07:00; it also writes the tie rule the owner
+  answered: a tie picks the view worker unless round 2 shows it costing more), its -FIX-REVIEW (latest 10:00), then
+  SYSTEM-FLOW, SIMPLIFY-AUDIT, CACHE-DESIGN-1130-REVIEW, and the rest as the table orders them.
+* The owner's 12-01: run the phone round locally (`round-2.md` §Round 2 on 2026-12-01, about 2 h 30 min); read
+  SIMPLIFY-AUDIT's list and answer the cache review's questions by the evening.
+* **Open owner questions** (asked 11-30, unanswered; recommended answers given): (1) the delivery default for Friday,
+  the AV1 view first and the exact frame on request on every link, FIT a product switch next week; (2) PR 378 (a lost
+  exact ask asked once more) ported into the release; (3) the deploy keeps the transport defaults (WebSocket built
+  and off, ports published, initial window 12 000 B, `bbr` an option). Also open, not urgent: the general archive
+  policy (Amendment 1); the ~100 remaining rows of `docs/reviews-2026-11-27.md` §1 on `claude/reviews-2026-11-28`,
+  for after Friday, page by page.
+* Not this session's: the box's domain and certificate (WebTransport needs a secure page; the dev certificate is
+  pinned by hash and lasts 10 days).
+
+**How the work runs (this account).**
+
+* Workers are sessions started with `create_session` with the repository attached (`source_url`, `source_revision
+  claude/work-ledger`, `outcome_branch` the row's output), Opus at effort high, one named row each; the prompt tells
+  them to read `CLAUDE.md`, this section, the week's queue and `docs/queue-2026-11-24.md`'s procedure, gives push
+  permission to `claude/work-ledger` and the output branch, author `dary-dc <crespoydelgado@gmail.com>`, no trailers.
+* **A claude.ai routine cannot do this**: its fresh session has no repository attached, and the git proxy refused its
+  push (403, 11-30 17:26). Routine `trig_01JYhN5bYQMnsyGokiar8W71` is disabled for that reason.
+* **Fable needs usage credits on this account**; Fable rows run on Opus, which questions the premises itself (the
+  owner: "we do not even need Fable").
+* The cadence: the scheduled task `trig_014u6nQFeab2Uv5axrgFoTh8` (cron `4 1-23/2 * * *`) wakes **the coordinating
+  session `session_01SC7zGUYeaCJ3j8xUWLpW6z`**, which starts the next due row, at most three running. It is
+  **disabled** for the usage window; the one-off `trig_01Lit4kBtD7jSdgVWTV5Cvxs` at 23:04 UTC re-enables it and starts
+  PHONE-ROUND-2-READY-FIX. **A new coordinating session takes over by disabling both and creating its own**, else
+  they keep waking the old session; on another account it starts its own and the two must not run the same row
+  (the ledger's claim by status file prevents it).
+* Workers' `heartbeat` times have been written wrong (in the future); trust the commit times.
+
+**Before 11-30** (kept for reference): the program and phase 2 are closed (`docs/queue-2026-11-14.md`, amendments 27
+and 28; `docs/queue-2026-11-24.md`); the brief `claude/reviews-2026-11-28:docs/reviews-2026-11-27.md` (§3: owner
+actions such as the PCS note, the dataset hub's token, 21 PR bodies' old revisions; §5: what did not fit); integration
+`claude/unified`; 104 open PRs, 399 remote branches, 39 tags on 11-27.
+
+**The owner's words, 2026-11-30**, in order, kept as said; a later answer supersedes an earlier line (`final-state` 1
+is answered yes; the scope moved from planning only to rows run on this account). The evening's answers (the scroll
+window, no eviction, live metrics, the tie rule by evidence, the label, the cache's two answers) are quoted in the
+queue's Amendment 1.
 
 **The owner, 2026-11-30 (the week's direction, in their words' substance).** A demo on Friday 2026-12-04, and the
 release merged into `main` before it, cleaned, simplified and optimized: nothing unnecessary or suboptimal reaches
@@ -65,15 +102,6 @@ least be present in view comparisons. This account may run rows: CACHE-DESIGN-11
 (`docs/queue-2026-11-30.md`), then about one session every two hours through the night and tomorrow. A persistent
 store's residue is **assumed** removed by us or another process.
 
-**This account's runs** (2026-11-30, the cloud coordinator). A routine's fresh session has no repository attached and
-cannot push (the git proxy's 403, 17:26), so routine `trig_01JYhN5bYQMnsyGokiar8W71` is **disabled**. Instead the
-scheduled task `trig_014u6nQFeab2Uv5axrgFoTh8` wakes this coordinating session every 2 h (at :04 on even hours UTC),
-which starts the next due row as a session with the repository attached (Opus, effort high: the owner, "we do not even
-need Fable"; Fable needs usage credits on this account), at most three running. CACHE-DESIGN-1130 ran on Opus 17:26
-to 17:37 (unreviewed); PHONE-ROUND-2-READY started 18:04. **Paused 20:36 for the usage window**: the tick is disabled and a one-off
-reminder (`trig_01Lit4kBtD7jSdgVWTV5Cvxs`, 23:04 UTC) re-enables it (cron `4 1-23/2 * * *`) and resumes
-PHONE-ROUND-2-READY-REVIEW first, which was asked to stop at a safe point with its Resume written.
-
 The owner, 18:00: **away Wednesday 12-02**, so every question is asked by Tuesday evening and Wednesday builds,
 reviews and merges what Monday and Tuesday found; Thursday continues and deploys. **The week's merge rule: phase 2's**
 (reviewed, gate green, `--no-ff` into `claude/eval-release`, never `main`). **Both accounts work from one ledger**:
@@ -81,26 +109,11 @@ reviews and merges what Monday and Tuesday found; Thursday continues and deploys
 (row SYSTEM-FLOW), and the paint's place weighed with future CPU work (window/level and other operations), not only
 today's costs.
 
-**Next, in order.**
-
-1. Get the owner's answer to the brief's §1 (one word or per-row exceptions); record it verbatim as the next queue's
-   first amendment.
-2. Write the next queue, `docs/queue-<first day>.md` on this branch, from the answers and the brief's §5, in the form
-   of `docs/queue-2026-11-24.md` (procedure, no work lost, standing rules, rows), with its review row first. The
-   owner sets the work days and the closing date (to be agreed on 2026-11-30).
-3. Re-point the routines at it (below) and enable them for those days only.
-
-**The routines** (claude.ai routines, all **disabled** since phase 2 closed; their prompts still name phase 2, so update
-the prompt before enabling): queue workers (Opus) A `trig_01Y6vNmyv6K54Uqcs8RXV1Gu` at :45, B
-`trig_014L1Sgp7h8TW8qnzWMZ1HEQ` at :05, C `trig_01Ax5o7S1Su75LUsYrg99mgu` at :25; Fable worker
-`trig_01YLsjSbhwbThdUxmqydUve2` at :20. CACHE-DESIGN `trig_01J8qVddPdmn495MrJuiJXXo` fired on 2026-11-24 00:39
-and was refused at once by the usage limit (seven-day; it reset 04:00 UTC), so it did no work; its cron has no year,
-so it is still enabled and next matches 2027-11-24 (disable it, or re-point it when the cache's store is next on
-the queue). A routine fires at most hourly; a one-off has an empty cron and is started with `run`. Read a routine's
-prompt with `get` before editing it. **These routines belong to the claude.ai account the owner's local CLI uses; a
-cloud session sees none of them** (2026-11-30: `list_triggers` empty, `get_trigger` not found), so from the cloud
-they are recreated under the cloud's account or managed from the machine. 15 older wt-pacs routines there are
-one-offs or disabled.
+**The local CLI's routines** (another claude.ai account; a cloud session sees none of them): queue workers A
+`trig_01Y6vNmyv6K54Uqcs8RXV1Gu`, B `trig_014L1Sgp7h8TW8qnzWMZ1HEQ`, C `trig_01Ax5o7S1Su75LUsYrg99mgu`, Fable
+`trig_01YLsjSbhwbThdUxmqydUve2`, all disabled, prompts naming phase 2; CACHE-DESIGN `trig_01J8qVddPdmn495MrJuiJXXo`,
+refused by the usage limit on 11-24 and still enabled for 2027-11-24 (its cron has no year; disable it from the
+machine). 15 older wt-pacs routines there are one-offs or disabled.
 
 **What only a machine can do**: phone and GPU runs (the device kit is `lab/devices` on `claude/phone-run-2`), anything
 needing sudo, and the commit hook's term scan (below). The cloud session writes the protocol and the commands; the
@@ -127,6 +140,12 @@ not repeated here.
   few hours, and compress queued work before the reset.
 
 **Decisions.**
+
+* Decide by the evidence, not by the owner's wish: asked which tie rule they wanted, the owner answered "not what I
+  want, but what evidence points at" (2026-11-30). Bring each decision with its context: what it is, the mechanism,
+  the numbers with their labels, what each answer changes, and a recommendation; the owner learning the design is a
+  goal of every exchange.
+* A choice that is cheap to undo is decided on today's evidence and revisited only when a measurement shows a cost.
 
 * Adopt when no regression: a measured winner with no trade-off becomes the default without asking. Bring the owner
   only trade-offs and changes outside the rig. What the owner proposed is approved; the numbers for its test are ours.
