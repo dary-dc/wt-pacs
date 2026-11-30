@@ -241,13 +241,19 @@ function stall(ms) {
   while (performance.now() - t0 < ms);
 }
 
-/** WebGL2's largest texture side (phone-decode-route's MAX_TEXTURE_SIZE ask), its renderer, and whether GPU time could be read; nulls without WebGL2. */
+/** A renderer string of a software rasterizer; anything else is the device's GPU. */
+const SOFTWARE = /SwiftShader|llvmpipe|softpipe|Software/i;
+
+/**
+ * WebGL2's largest texture side (phone-decode-route's MAX_TEXTURE_SIZE ask), whether it paints on a GPU or in software
+ * (the renderer's name itself not kept: a public repository), and whether GPU time could be read; nulls without WebGL2.
+ */
 function glFacts() {
   const gl = document.createElement("canvas").getContext("webgl2");
   const debug = gl?.getExtension("WEBGL_debug_renderer_info");
   const facts = {
     maxTextureSize: gl?.getParameter(gl.MAX_TEXTURE_SIZE) ?? null,
-    renderer: gl ? gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : null,
+    renderer: gl ? (SOFTWARE.test(gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) ? "software" : "gpu") : null,
     timerQuery: gl ? Boolean(gl.getExtension("EXT_disjoint_timer_query_webgl2")) : null,
   };
   gl?.getExtension("WEBGL_lose_context")?.loseContext();
