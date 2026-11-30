@@ -122,7 +122,145 @@ DRY-RUN-RESULTS
 
 ### The owner's commands (item 7)
 
-COMMANDS
+One sequence on the laptop (Fedora, no root needed but for the firewall line), from any state to pushed rows and the
+read. Every block can be run again from its first line. Times are *derived* (below).
+
+**0 · The checkout** (2 min; a fresh machine clones first).
+
+```bash
+[ -d ~/wt-pacs ] || git clone https://github.com/dary-dc/wt-pacs.git ~/wt-pacs
+cd ~/wt-pacs
+[ -z "$(git status --porcelain)" ] || git stash push -u -m "before round 2 on 2026-12-01"     # kept, not lost
+git fetch origin claude/phone-run-2
+git checkout claude/phone-run-2 2>/dev/null || git checkout -b claude/phone-run-2 origin/claude/phone-run-2
+git pull --ff-only origin claude/phone-run-2       # refused: a local commit not on origin; push it or move it aside first
+git log -1 --format='RUN_CODE %H' -- . ':!docs'    # the code the round runs; docs commits after it change nothing
+command -v node >/dev/null && NODE() { node "$@"; } || NODE() {   # Node in a container where the laptop has none
+  podman run --rm -i --network host --security-opt label=disable -v "$PWD:$PWD" \
+    -v "$(readlink -f demo-series):$(readlink -f demo-series)" -w "$PWD" docker.io/library/node:22 node "$@"; }
+```
+
+**1 · Builds and servers down** (3 min; 20 min more if `demo-series` is missing).
+
+```bash
+cargo build --release -p series-server
+./server/scripts/gen_dev_cert.sh --if-needed
+ls demo-series/{dbts_b1-q8-g8,dbts_b1,dbts_a1-q8-g8-cut,dbts_a1}.sbnd || scripts/demo-series.sh   # builds ingest/tools.sh's coders if needed
+pkill -f 'release/series-server'; pkill -f 'server/dev-server.py'; pkill -f 'lab/devices/round.py'; pkill -f 'lab/devices/devtools.mjs'; true
+```
+
+The decoders' WASM and the transport bundle are committed and served as they are; `client/decode/wasm/build/build.sh`
+re-derives the WASM where a container runtime and its network are up (it refuses a differing hash) and blocks nothing
+if it cannot run.
+
+**2 · The phone and the link** (5 min). The phone on the home Wi-Fi, USB tethering off and never toggled, on its
+charger and on USB, power saving off, every other app closed; the laptop wired to the same router, on mains.
+
+```bash
+read -r IF LAPTOP_IP < <(ip -4 route get 192.0.2.1 | awk '{for (i = 1; i < NF; i++) {if ($i == "dev") d = $(i + 1); if ($i == "src") s = $(i + 1)}} END {print d, s}')
+test -n "$LAPTOP_IP" && echo "$LAPTOP_IP"
+adb devices                     # "device"; "unauthorized": allow on the phone, run again; nothing listed: replug, `adb kill-server`
+if sudo -n firewall-cmd --state >/dev/null 2>&1; then
+  ZONE=$(sudo firewall-cmd --get-zone-of-interface="$IF" 2>/dev/null | grep -vx 'no zone') || ZONE=$(sudo firewall-cmd --get-default-zone)
+  sudo firewall-cmd --zone="$ZONE" --add-port=4433-4436/udp --timeout=12h
+fi
+for p in 8765 8766 8767 8768 8780; do adb reverse tcp:$p tcp:$p; done      # pages over USB, the dial over Wi-Fi
+mkdir -p target/round2 && adb shell dumpsys wifi | grep -m1 mWifiInfo > target/round2/wifi-before.txt
+```
+
+**3 · The phone's cells 3, W and M** (1 h 15 min, nothing touched).
+
+```bash
+NODE lab/devices/round_plan.mjs demo-series target/round2 --dial "$LAPTOP_IP" --cells 3,W,M    # "104 loads at <HEAD>"
+adb forward tcp:9222 localabstract:chrome_devtools_remote
+NODE lab/devices/devtools.mjs . --port 9222 > target/round2/devtools.jsonl &
+python3 lab/devices/round.py target/round2/plan.json target/round2/out --bind 127.0.0.1 --host http://127.0.0.1:8780 \
+  --fresh-chrome --beacon target/round2/beacon.jsonl > target/round2/round.log 2>&1 &
+until curl -sf http://127.0.0.1:8780/ >/dev/null; do sleep 1; done
+adb shell am force-stop com.android.chrome      # load 0 starts in a fresh renderer too
+adb shell am start -a android.intent.action.VIEW -d http://127.0.0.1:8780/ \
+  -e com.android.browser.application_id wtpacs.round com.android.chrome
+```
+
+The phone: **Start**, once. Then wait (progress: `grep -c '"load ended"' target/round2/out*/round.jsonl`, 104 at the end):
+
+```bash
+until grep -qs '"round ended"' target/round2/out*/round.jsonl; do sleep 30; done
+adb shell dumpsys wifi | grep -m1 mWifiInfo > target/round2/wifi-after.txt
+pkill -f 'lab/devices/round.py'; pkill -f 'lab/devices/devtools.mjs'; true
+```
+
+**If it stops** (`round.py` gone, `adb` dropped, the laptop slept, the phone's page stuck for 5 min): commit nothing
+(a commit moves `HEAD`, and `round.py` refuses the plan), then restart at the first load not finished, the same plan
+and beacon, as often as needed:
+
+```bash
+pkill -f 'lab/devices/round.py'; adb kill-server; adb start-server; adb devices     # "device" again
+for p in 8765 8766 8767 8768 8780; do adb reverse tcp:$p tcp:$p; done
+K=$(cat target/round2/out*/round.jsonl | python3 -c 'import json, sys; print(1 + max([-1] + [e["load"] for e in map(json.loads, sys.stdin) if e["event"] in ("load ended", "load failed", "not started")]))')
+python3 lab/devices/round.py target/round2/plan.json target/round2/out-from-$K --from $K --bind 127.0.0.1 \
+  --host http://127.0.0.1:8780 --fresh-chrome --beacon target/round2/beacon.jsonl > target/round2/round-from-$K.log 2>&1 &
+until curl -sf http://127.0.0.1:8780/ >/dev/null; do sleep 1; done
+adb shell am force-stop com.android.chrome
+adb shell am start -a android.intent.action.VIEW -d http://127.0.0.1:8780/ \
+  -e com.android.browser.application_id wtpacs.round com.android.chrome      # the phone: Start; then wait as above
+```
+
+A load that fails (its verdict not `ok`) is recorded and the round goes on; the read leaves its pair out. A cell
+budget passed (cell 3 or D: 90 min of loads; W: 30 min) skips the loads not started, recorded `not started`.
+
+**4 · The phone's rows** (2 min).
+
+```bash
+D=docs/phone-rows/raw/2026-12-01
+python3 lab/devices/raw_rows.py $D target/round2 --strip "$PWD=WORKTREE" --strip "$LAPTOP_IP=LAPTOP" --strip "$(adb get-serialno)=PHONE"
+git add $D && git commit -m "phone round 2026-12-01: cells 3, W and M, raw rows" && git pull --rebase origin claude/phone-run-2 && git push origin claude/phone-run-2
+```
+
+`raw_rows.py` refuses, copying nothing, if a MAC or an SSID is left; the whole files stay in `target/`. A refused
+push (no network): commit stands, push later; nothing else waits on it.
+
+**5 · Cell D on the laptop's own Chrome** (55 min, keyboard and mouse untouched; the screen kept on).
+
+```bash
+CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium-browser || command -v chromium); echo "$CHROME"
+IDLE=$(gsettings get org.gnome.desktop.session idle-delay 2>/dev/null); gsettings set org.gnome.desktop.session idle-delay 0 2>/dev/null
+mkdir -p target/round2d
+NODE lab/devices/round_plan.mjs demo-series target/round2d --dial 127.0.0.1 --cells D       # "64 loads at <HEAD>"
+export ADB=$PWD/lab/devices/desktop_adb.sh CHROME
+python3 lab/devices/round.py target/round2d/plan.json target/round2d/out --bind 127.0.0.1 --host http://127.0.0.1:8780 \
+  --fresh-chrome --beacon target/round2d/beacon.jsonl --no-resources > target/round2d/round.log 2>&1 &
+until curl -sf http://127.0.0.1:8780/ >/dev/null; do sleep 1; done
+$ADB shell am start -d http://127.0.0.1:8780/next             # opening /next is Start
+until grep -qs '"round ended"' target/round2d/out*/round.jsonl; do sleep 30; done
+$ADB shell am force-stop chrome; pkill -f 'lab/devices/round.py'; unset ADB
+[ -n "$IDLE" ] && gsettings set org.gnome.desktop.session idle-delay "$IDLE"
+```
+
+Chrome opens maximized with a fresh profile before every load (`desktop_adb.sh`; it runs no other `adb` call). A stop:
+as in step 3, with `target/round2d`, `ADB` exported again, `--no-resources`, and `$ADB shell am start -d
+http://127.0.0.1:8780/next` in place of the phone's two lines. Chrome not found: install it, or set `CHROME` to the
+browser's path.
+
+**6 · Its rows and the read** (2 min).
+
+```bash
+D=docs/phone-rows/raw/2026-12-01
+python3 lab/devices/raw_rows.py $D target/round2d --strip "$PWD=WORKTREE"
+python3 lab/devices/round_read.py --phone $D/round2 --desktop $D/round2d | tee $D/read.txt
+git add $D && git commit -m "phone round 2026-12-01: cell D raw rows, and the read by round-2.md's rule" && git pull --rebase origin claude/phone-run-2 && git push origin claude/phone-run-2
+```
+
+`read.txt` ends with the view by §The decision rule; VIEW-DECISION reads it with the rows. Then the line doc
+`docs/lines/client.md` §Devices gets the round's date and outcome.
+
+**The time** (*derived*): round 1's cell 3 load ran 33 s from open to end and 49 s open to open with the relaunch and
+the 15 s gap (`raw/2026-11-22-cell3d/round3d/out-cell3-rest/round.jsonl`, median of 32), so cell 3's 64 loads are
+**52 min**; a cell W load is its fill (2.2 s) with about 4 s around it and the 2 s wait for the last move's paint
+plus the same 16 s between loads, **12 min** for 32; cell M 8 × 70 s, **9 min**. The phone: **1 h 15 min**. Cell D:
+cell 3's sequence on a laptop (its 20 s of cine and 40 steps fixed) and a desktop Chrome's start, about 50 s a load,
+**55 min**. With the checkout, the builds, the link and the rows, **about 2 h 30 min**, 20 min more if `demo-series`
+is built.
 
 ## 0 · On one screen
 

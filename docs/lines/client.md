@@ -344,8 +344,12 @@ from the owner and no hands after, so every run is comparable and no valid load 
 before 2026-11-30 is in git as `docs/lines/devices.md` on that branch, the round's reviews in round-2.md itself). The
 2026-11-22 round's read: [`../phone-rows/next-round-results.md`](../phone-rows/next-round-results.md) (cell 3: the worker
 view faster on busy cine, 24 of 24 pairs; everything else no difference). 2026-11-24 to 11-25: prepared, reviewed three
-times, R-B1's step half left open. 2026-11-30 (PHONE-ROUND-2-READY): `claude/eval-release` merged in; the round
-decides the view (VIEW-DECISION, the owner's, 2026-12-01).
+times, R-B1's step half left open. **2026-11-30, made ready** (PHONE-ROUND-2-READY, round-2.md §Round 2 on 2026-12-01):
+`claude/eval-release` merged in (PR 378's re-ask and the lab's seams the only product differences); R-B1 closed (cell M's
+steps from the frames a fill holds); cells 3 (32 pairs), W (window and level dragged during the fill, 16 pairs) and M
+on the phone, cell D (cell 3 on the laptop's own Chrome, 32 pairs); every load times the view's own thread; the
+decision rule written before the run, `round_read.py` applying it (round 1's table reproduced). The round runs on
+2026-12-01, the owner's (VIEW-DECISION), after PHONE-ROUND-2-READY-REVIEW.
 
 The next round's path, in order:
 
