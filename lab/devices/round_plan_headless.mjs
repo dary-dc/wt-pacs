@@ -99,7 +99,7 @@ if (round2) {
   check(drags.every((l) => of(l.k, "drag")[0]?.moves.length >= 20 && of(l.k, "drag")[0].moves.every((m) => m.ms >= 0 && typeof m.filling === "boolean")),
     `each cell W load drags 20 moves at least, each painted and marked in or after the fill: ${drags.map((l) => of(l.k, "drag")[0]?.moves.length)}`);
   const stored = loads.map((l, k) => ({ ...l, s: of(k, "store")[0] })).filter((l) => l.cell === "S");
-  check(stored.length === 3 && stored.every(({ arm, s }) => s?.arm === arm && !s.error && (arm === "none" || (s.writes.length === s.frames && s.frames === meta.frameCount && s.fillEnd > 0))),
+  if (named.includes("S")) check(stored.length === 3 && stored.every(({ arm, s }) => s?.arm === arm && !s.error && (arm === "none" || (s.writes.length === s.frames && s.frames === meta.frameCount && s.fillEnd > 0))),
     `each cell S load writes every frame of its fill by its arm, none by arm none: ${stored.map(({ arm, s }) => `${arm} ${s?.writes?.length ?? "-"}/${s?.frames ?? "-"}${s?.error ? ` ${s.error}` : ""}`)}`);
   check(loads.every((l, k) => of(k, "drain").some((d) => d.path === "post")), "every load's last batch posted");
   check(loads.every((l, k) => of(k, "firstPicture").length === 1 && of(k, "firstPicture")[0].ms > 0), "each load records one first picture, ms from its navigation");
