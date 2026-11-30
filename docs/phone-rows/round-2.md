@@ -722,6 +722,11 @@ runs, below); the gate.
   a constant); `round_test.py` 24 OK; `beacon.test.mjs`, `plan.test.mjs` pass. Cell S's tests were written with its
   code, then mutated, not before it.
 * Every `bash` block of §The owner's commands passes `bash -n`.
+* Steps 1 and 3/5's plans on the real series: `scripts/demo-series.sh` built `demo-series` here (the volumes fetched
+  from their public bucket; dbts_b1-q8-g8 in 49 s, 23 208 296 B); `gen_dev_cert.sh --if-needed` and step 1's `ls` pass;
+  `round_plan.mjs … --cells 3,W,M,S` prints **122 loads** (3: 64, W: 32, M: 8, S: 18; cell S's frames 464 166 B coded,
+  17 039 360 B decoded; budgets S 900 s) and `--cells D` **64** (*measured*). Step 2's `ip` is absent in the
+  container, so `--dial` was given by hand; `adb`, the firewall and everything after are the phone's.
 
 **The queue's seven questions.** 1 (which view, phone and desktop, idle and busy): cells 3 and D, 32 pairs each.
 2 (the view's own thread per frame): **in part**: every load times each paint and its upload's issue on the thread
