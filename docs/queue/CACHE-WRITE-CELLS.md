@@ -1,8 +1,8 @@
 state: started
-started: 2026-12-01 14:21 UTC
+started: 2026-12-01 14:13 UTC
 heartbeat: 2026-12-01 14:17 UTC
 by: xR4w86ti
-outputs: claude/cache-arms (pending)
+outputs: claude/cache-arms ce0e6706 (the fill keys); rows landing in lab/cache-arms/rows/chromium-1201
 ## Protocol (written 2026-12-01 14:17 UTC, before any counted run)
 Rig: claude/cache-arms lab/cache-arms (cache-plan.md §8 rig), cell L, Chromium 158 headless, this 4-vCPU cloud
 container, throttle 1, pilot-chromium.json (OPFS-ASYNC group=8MiB&inflight=3&read=sync; OPFS-SYNC default).
@@ -24,6 +24,7 @@ modelled (no decode CPU, no wire); first picture is not on the rig's path (the w
 fill starts), so it is not measured here (CACHE-BUILD-MINIMAL's N2 cells time it in the product); one cloud host
 whose OPFS-ASYNC ceiling was ~490 MB/s (cache-plan.md §9): nothing here speaks for a phone.
 ## Resume
-Protocol written. Next: the fill keys in lab/cache-arms/cells.mjs (+ test), commit to claude/cache-arms, then
-  bash lab/cache-arms/rows/fills-1201.sh   (runs the six keys, commits rows per key)
+Fill keys built and tested (ce0e6706, cells.test.mjs, its mutant killed). Counted runs started 14:17 UTC:
+  bash lab/cache-arms/rows/fills-1201.sh   (skips a key whose rows are pushed; commits rows per key)
+Next: read the rows by the rule above, the README's §Fills section, docs/lines/client.md, the result.
 ## Result
