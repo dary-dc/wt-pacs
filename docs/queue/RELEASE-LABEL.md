@@ -1,11 +1,23 @@
-state: started
+state: done
 started: 2026-12-01 19:26 UTC
-heartbeat: 2026-12-01 19:49 UTC
+heartbeat: 2026-12-01 19:52 UTC
 by: kj4jW5JG
-outputs: (pending) `claude/release-label`, a draft PR into `claude/eval-release`
+outputs: `claude/release-label` `d2b7e933f`, draft PR 457 into `claude/eval-release`
 ## Resume
-Pushed to `claude/release-label`: test `6c68a41e2` (failed on the parent `709c30963`), fix `c23449392`, docs
-`0495e867a`, line doc `f6a298e14`; six mutants of `screen.js` all caught (measured). Gate's first try stopped at prerequisites (no transport WASM in a fresh container); installed per `README.md` §Prerequisites; gate run 2 passed every step up to the decoders' rebuild, which Docker Hub refused (429, base image pull); retrying that step and the three absence checks alone. Next: `scripts/gate.sh` on the branch (log to
-`docs/queue/RELEASE-LABEL/gate.txt`), line doc `docs/lines/client.md`, draft PR into `claude/eval-release`.
-Commands: `git checkout claude/release-label && scripts/gate.sh 2>&1 | tee gate.txt`.
+Done. Test `6c68a41e2`, fix `c23449392`, docs `0495e867a`, line doc `d2b7e933f`; mutants (`RELEASE-LABEL/mutants.txt`);
+gate (`RELEASE-LABEL/gate.txt`, `gate-tail.txt`); draft PR 457. Next: RELEASE-FIXES-REVIEW reviews PR 457, and may
+re-run the decoders' rebuild once Docker Hub answers.
 ## Result
+* The view's label is neutral (`visually-lossless` 2, the owner's answer, Amendment 1): *AV1 view*, *AV1 view ·
+  fetching lossless…*, *Lossless check failed · AV1 view shown*; the button's way back reads *AV1 view*
+  (`buttonOf`, now tested). *✓ Lossless* unchanged; state names and the concept *optimal quality* unchanged.
+* Test first, failing on `709c30963` (measured); six mutants of `screen.js` caught (measured).
+* Gate: every step passed but the decoders' rebuild, which Docker Hub refused (429 on the pinned base image,
+  three tries); the diff touches no decoder source, the committed builds matched their manifests. Not timed: a
+  constant string, no timed cell can move (theory). `demo-check.mjs` not run (needs ingested series).
+* Fixtures and limits: Node 22 unit tests; headless Chromium on SwiftShader, one cloud container; no phone, no GPU,
+  no real series on screen.
+* Left: the ratio (*about N : 1*) of item 2, not in the owner's answer; the README's "meant to be visually lossless"
+  wording is DOCS-SYNC-RELEASE's.
+* For the owner: the green label over the AV1 picture now says *AV1 view* rather than *Optimal quality*: no quality
+  claim, no "lossy". Only *✓ Lossless*, shown after the exact frame's checksum matched, claims quality. No decision.

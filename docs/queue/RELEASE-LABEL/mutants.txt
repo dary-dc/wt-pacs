@@ -1,0 +1,6 @@
+caught: old word back
+caught: lossy in the label
+caught: failed state keeps old words
+caught: button drops asking
+caught: button old word
+caught: lossless state renamed
