@@ -14,7 +14,7 @@ exact frame bit for bit, and only checked claims on screen.
 ## In flight
 
 * **The in-tab refetches** (WINDOW-REFETCH-DIAGNOSIS, 2026-12-01, `claude/window-refetch-1130`, a draft into
-  `claude/eval-release`): of the three findings of `docs/reviews-2026-11-27.md` §5 item 5, the group in flight that
+  `claude/eval-release`): of the three findings of `claude/reviews-2026-11-28:docs/reviews-2026-11-27.md` §5 item 5, the group in flight that
   restarted at its keyframe is fixed in the downloader ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The downloader, *A
   want*), test first and mutated; the two-frame rock is the memory window's one-frame margin, handed to the cache
   (`cache-plan.md` §11.1 path 1); the four backward waits are the link's, not the client's asking (theory and
