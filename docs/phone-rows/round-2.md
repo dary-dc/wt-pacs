@@ -1032,3 +1032,59 @@ Docs, and one printed line of `round_read.py`; nothing the round's loads run.
 
 **Open for the owner**: the reading above (yes, or the other); and 256 MiB as cell M's memory cost (`VIEW_MEMORY`,
 one default memory window), yes or another number.
+
+## Re-review 4 (PHONE-ROUND-2-READY-FIX-2-REVIEW, 2026-12-01)
+
+By a session that wrote none of the round, its reviews or fixes (`by:` `4us2Jgt5`), from 05:06 UTC. Read: §Re-review
+3, §Fix 4, `git diff 4bcebec4 f9d911d6 -- docs lab` (this file, `round_read.py`, `round_read_test.py`,
+`docs/lines/client.md`) and Fix 4's ledger commits (its status file and logs only). Run in one cloud container (no
+laptop, GNOME, GPU or phone); logs `claude/work-ledger:docs/queue/PHONE-ROUND-2-READY-FIX-2-REVIEW/`.
+
+**Verified, no finding.**
+
+* *B1 closed: the rule reads one way.* The text encoded afresh, not with Fix 4's script: a tie with a cost reads as
+  page, without one it stays a tie; a desktop *not decided* reads as a tie, its costs counted; a missing desktop reads
+  as a tie (step 5); then the table. Against `chosen` on every phone-desktop pair, each device worker, page, tie or
+  *not decided*, with and without a cost, the desktop also absent: **72 pairs, 0 disagree**; `device` against the
+  per-device bullets on every class of the three deciding measures and two guards: 1024 sets, 0 disagree; the printed
+  "(the tie read as page)" against `chosen`'s reading: 128 device reads, 0 disagree (*measured*: the script and
+  its log are in the logs named above). A worker or page verdict keeps its class whatever its costs, in the text and the code alike.
+* *The coordinator's reading is marked*: the sentence in §The decision rule is set apart as "*the coordinator's reading
+  of the owner's rule, for the owner's confirmation*" and names the other reading as the owner's to pick; §Fix 4 says
+  `chosen` changes then, tests first. No owner answer is on the ledger after 03:05 (`coordination.md` question 4
+  still open), so taking the recommended reading followed the brief.
+* *n4's test* kills five mutants of the printed line: the old call, `"tie"` for both devices, no mark, the devices
+  swapped, `resolved` ignoring its `undecided`. `round_read_test.py` 10 OK.
+* *m1, closed as Re-review 3 states it*: (a) the renderer wait ends on `"round ended"` (`round.py` `note`), and still
+  waits without it (*measured*, stand-in files: a 12 s timeout without, at once with); (b) `CHROME_FLAGS` reaches
+  Chrome (`desktop_adb.sh` `EXTRA`), and a second `"software"` skips cell D, step 6 reading the phone alone, which
+  `chosen` reads as a tie desktop (in the 72); (c) Ctrl-C first. *m2*: step 2 says on GNOME, no `phone round 2` line,
+  Automatic Suspend off by hand. *n1–n3* as §Fix 4 states, n3 in place in §Fix 3.
+* *Nothing else changed*: the rule's paragraph, step 2's text, step 5's block and text, step 6's `sleep 2`, §Fix 3's
+  lid sentence, §Fix 4, the printed line and its test, `client.md`. No line the round's loads run: `round_read.py`
+  moves `RUN_CODE` (it is under `lab/`), and step 5's check runs cell D at the phone's commit if it came mid-round.
+* Every `bash` block of §The owner's commands passes `bash -n` (9); every commit is the owner's identity, no trailer.
+
+**Findings** (no blocker).
+
+* **m1. A guard the worker wins makes the device *not decided*.** A device whose deciding measures all tie and whose
+  first picture or fill is *worker better* (by more than 41 ms or 220 ms) is neither *worker* (no deciding win) nor
+  *tie* (a guard not *tie*): *not decided*, so on the phone "no decision", though its one difference favours the
+  worker. Text and code agree (`device`, the bullets); it predates Fix 4. Round 2 measures the first picture with the
+  start's fix, so the case is possible (*theory*). Recommended: a guard only blocks, so its *worker better* counts as
+  *tie*; with the owner's yes `device` changes, tests first. No row depends on it: the read can be taken again.
+* **n1.** `"renderer":null` (no WebGL2 at the fill's end, `round-page.js` `glFacts`) ends the wait and prints nothing,
+  which the text reads as "no load reached its fill's end". `grep -m1 -o '"renderer":[a-z"]*'` prints it; null takes
+  the software path.
+* **n2.** On the skip path (`"software"` twice), Ctrl-C stops step 5's block before its last line, so the owner's
+  `idle-delay` stays 0 (`target/round2/idle-delay` holds it; that line, run by hand, restores it). A cell D run with
+  `--ignore-gpu-blocklist` says so nowhere in its rows: step 6's commit message should.
+* **n3.** The costs' first bullet ("inside a tie already") does not hold for a desktop *not decided* read as a tie: its
+  first picture or busy frame change may be *not decided*, a possible worker cost the rule does not count. Text and
+  code agree; it predates Fix 4.
+
+**Verdict.** Re-review 3's B1, m1 and m2 are closed as it states them; text, table and `chosen` agree on every pair;
+nothing outside the brief changed. No blocker: the fix loop ends here. **The round is ready to run from step 0** (a
+round already started goes on where it is); the read is final once the owner confirms the reading (or picks the
+other: `chosen` changes, tests first), says yes or no to m1, and to 256 MiB. Fixtures and limits: stand-in files,
+synthetic verdicts; no laptop, GNOME, GPU or phone.

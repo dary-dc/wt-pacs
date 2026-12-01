@@ -362,6 +362,9 @@ the tie rule's text against `round_read.py` (a phone tie with a desktop page), t
 **2026-12-01, fixed again** (PHONE-ROUND-2-READY-FIX-2, round-2.md §Fix 4): the rule's text reads as `round_read.py`
 (a phone tie beside a desktop page picks the page view: the coordinator's reading, for the owner's confirmation);
 cell D's renderer wait ends with the round, its software exit written; the GNOME line; n1-n4. To its review by 12:00.
+**2026-12-01, re-reviewed** (PHONE-ROUND-2-READY-FIX-2-REVIEW, round-2.md §Re-review 4): no blocker; text, table and
+`chosen` agree on all 72 phone-desktop pairs; the round is ready to run from step 0. For the owner: the reading, m1
+(a guard the worker wins reads *not decided*), 256 MiB.
 
 The next round's path, in order:
 
