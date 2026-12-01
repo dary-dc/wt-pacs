@@ -1075,62 +1075,132 @@ from them, never asked of the wire. The decoded memory window stays as it is.** 
 coded bytes and the wire decision are the downloader's, in both views, so the cache moves there and the view worker
 holds decoded frames only. Nothing of the view decision rides on it (§11.8).
 
-**The mechanism.** At `start`, the downloader opens the series' cache in parallel with the dial and lets the first
-want go to the wire until the listing is in (the listing takes milliseconds, the dial hundreds, **theory**). At each
-dispatch of a frame the cache lacks, it copies the frame's bytes (one 0.46 MB copy, **derived** ~0.1 ms) before
-handing them to the decoder; when the decoder's `done` says `exact: true`, the copy is written; any other answer drops
-it. `serveWant` takes every wanted frame with no record that the cache holds, reads it, and queues it for a decoder as
-if it had arrived, the want's head first; a read that fails its XXH3 deletes the entry and goes to the wire. `again()`
-reads a kept frame instead of asking. The view's frame store, the controller and the window are unchanged but for what
-the old cache leaves behind.
+**The mechanism** (*rewritten 2026-12-01 by CACHE-DESIGN-1130-FIX for §11.13's B1, B2 and B3; it read "the downloader
+opens the series' cache in parallel with the dial and lets the first want go to the wire until the listing is in",
+routed only `serveWant` and `again()` through the cache, wrote only on `exact: true`, and evicted*). One rule in the
+downloader: **a frame the cache holds that has no record gets a `reading` record and is read, never asked.**
+
+1. **Every way to the wire checks the cache.** A frame reaches the wire only by a record made in three places, and
+   `again()` sends a fourth (code at `1fdb51eb`):
+   * `serveWant`, for the want's run and its asks: first, before it takes the head, each frame of `order` with no
+     record that the cache holds gets a `reading` record, so neither the head, the run nor the asks carry it;
+   * `addToFill`, for the `fill` command and the page view's `cfg.fill` at `start`: a held frame gets a `reading`
+     record instead of a `wire` one and stays out of `wanted`;
+   * `askFor`, for the `ask` command, which carries **the exact frame** (`controller.js` `showExact` →
+     `exactClient.requestFrame`, the exact series' own downloader) and **the page view's misses outside fill mode**
+     (`show` → `client.requestFrame`): a held frame with no record gets a `reading` record at `ask` priority, and a
+     `reading` record asked again moves to `ask` priority;
+   * `again()`, a frame lost with its decoder: item 4.
+2. **The `reading` record**, a fourth state beside `wire`, `queued` and `decoding`. `serveWant` drops it from `order`
+   (its first line takes every state but `wire` as in hand), `unsent` skips it (it has a record), `runEnd` ends a run
+   at it, `arrived` drops a wire copy of it (`rec?.state !== "wire"`), and `orphaned` sees it as a predecessor. So a
+   want repeated during a read asks nothing. When the read resolves and the record is still the same one in the same
+   generation (a `cancel` clears the records), its bytes are queued as `arrived` queues them. A read refused (its XXH3
+   wrong, the file gone, any error) deletes the entry, and the frame goes to the wire once, as `again()` sends one
+   today (`wire`, priority `ask`, `ask(index, await live())`).
+3. **The opening run, by a rule stated before it is timed.** `start` runs `addToFill(cfg.fill)` and `setWant(cfg.want)`,
+   and `dial` builds the opening run from `wanted` (`connect` → `nextRun`), which rides the session URL. Both await the
+   cache's open (its directory, its `manifest`, and the listing of kept frames) first: `start` before `addToFill` and
+   `setWant`, `dial` before `firstDial`. So the opening run is built after the listing, and a reopen asks nothing. The
+   view worker's decoded cache orders it the same way today (`view-worker.js` `connect`: "The cache opens first, so
+   the first want asks the downloader for what it lacks alone"). The open's time, added before the dial, is **not
+   measured**. **Rule**: the first-open cells (an empty store, below) time it against the parent; if the first
+   picture is later beyond the noise rule, the build takes the fallback: the dial does not wait, the opening run rides
+   it as today, and on a reopen its frames are asked of the wire (N1's exception, counted). The builder applies the
+   rule; it does not choose.
+4. **The copy at dispatch, and path 4.** At `dispatch` of a frame the cache lacks, the downloader copies its bytes
+   onto the record (`rec.copy`: 0.46 MB a `dbts_b1` view frame, its time assumed under a millisecond, **theory**)
+   before transferring them to the decoder. `done`, which now carries `exact`, writes the copy on `true` or
+   `unchecked` (**provisional: the owner's answer pending**, §11.11 question 3) and drops it on `false`; a decoder's
+   `failed` fails the frame as today, the copy with its record. `again()` re-queues `rec.copy` (`queued`) instead of
+   asking the wire; a frame already kept has no copy and is read as in item 2. **Limit at G > 1**: a fresh decoder
+   takes a mid-group frame only after its predecessor (`decoderFor`: `d.next === index`), so a mid-group frame whose
+   predecessor was already acknowledged has nothing before it and fails by name (`orphaned`), as it does today. Path 4
+   closes at G = 1, and at G > 1 for the frames a decoder held from their group's keyframe on; the others fail by
+   name, as today, and none is asked twice.
+5. **The store.** A series is kept whether or not it carries frame digests. Its identity, in its `manifest`, is the
+   XXH3 of the series' metadata as the page read it (frame count, `digests` or `lossy` and `sourceFingerprint`); a
+   different identity drops the series' files, as `store-worker.js` does today on a different digest list. **Limit**:
+   a view re-ingested with the same metadata and different coded bytes is not told apart (the view carries no digest
+   of its payloads); the week's standing assumption (a store's residue is removed by us) covers the demo, and §11.7
+   names the fix. **No eviction** (**provisional: the owner's answer pending**, §11.11 question 5): a quota refusal
+   sends that series' later writes to memory and deletes nothing; the frames already on disk stay readable. OPFS
+   refused at open (a private window) keeps the series in memory. Memory is bounded at 256 MiB of coded bytes, ~580
+   `dbts_b1` view frames (**derived**, 256 MiB ÷ 0.464 MB), so one series fits; past the bound a frame is not kept
+   (N1's exception).
+6. The view's frame store, the controller and the window are unchanged but for what the old cache leaves behind. The
+   decoded writers leave after CACHE-WRITE-CELLS has run on them (B3's rule, §11.7).
 
 **Files** (lines **derived** from the code at `1fdb51eb`, ±30 %):
 
 | file | change |
 | --- | --- |
-| `client/transport/cache.js` (new, ~70) | `openCache(url, digests)` → `{ has(i), read(i), write(i, bytes) }`. OPFS directory `coded/<encodeURIComponent(url)>/`, a `manifest` with the digest list's XXH3 and the last open (a different list drops the series, as `store-worker.js` does today); a file per frame, the coded bytes then their XXH3-64 (8 bytes); `read` re-hashes; a write in flight is served from its pending copy; `QuotaExceededError` (Gecko's `NS_ERROR_FILE_NO_DEVICE_SPACE` too) evicts the least recently opened series no tab holds (a shared Web Lock per series for the tab's life, eviction asking an exclusive one `ifAvailable`) and retries once; OPFS refused at open, or a write refused twice, moves the series to a memory `Map` bounded at 256 MiB of coded bytes. Written only with digests: a series without them is not kept |
-| `client/transport/downloader.js` (+~30) | the open, the copy at dispatch, the write on `done`, `serveWant`'s read, `again()`'s read; a buffer from the cache is not released to the wire ring (check `frame-session.ts` `releaseWireBuffer` accepts only its own) |
+| `client/transport/cache.js` (new, ~60) | `openCache({ key, identity })` → `{ has(i), read(i), write(i, bytes) }`. OPFS directory `coded/<encodeURIComponent(key)>/`; a `manifest` holding the identity; the listing at open kept as a set, so `has` answers at once; a file per frame, the coded bytes then their XXH3-64 (8 bytes); `read` re-hashes, a mismatch deletes and refuses; a write in flight is served from its pending copy; `QuotaExceededError` (Gecko's `NS_ERROR_FILE_NO_DEVICE_SPACE` too) sends later writes to memory; OPFS refused at open, memory; memory a `Map` bounded at 256 MiB. No eviction, no Web Locks |
+| `client/transport/downloader.js` (+~45) | the open awaited by `start` and `dial`; the `reading` state; the cache checked in `serveWant`, `addToFill` and `askFor`; the copy at `dispatch`, written on `done`, re-queued by `again()`; a refused read to the wire; a buffer from the cache is not released to the wire ring (check `frame-session.ts` `releaseWireBuffer` accepts only its own) |
 | `client/decode/decoder.js` (−~13) | `done` carries `exact`; `cache`, `write`, `seriesDir` and the kept map go |
+| `client/viewer/viewer.js` (+~3) | `cache: { key, identity }` in the downloader's options, for the series shown and for the exact series |
 | `client/transport/consumer.js` (−~10) | `#writes`, `#written`, `writable`, `frame.write` go |
 | `client/view/store.js` (−~45) | `cache`, `painted`, `reasked`, `#read`, `#reading`, `#readCache`, `#write` go; a miss is a frame not held |
 | `client/view/controller.js` (−~8) | `want()` always the window; `#have`, `#fillSize`, `take()` and the constructor lose their cache branches |
-| `client/view/view-worker.js` (−~6) | `openCache`, `writer` and the `cache:` option go |
-| removed (−669) | `client/view/cache.js`, `cache.test.mjs`, `store-worker.js`, `store-worker.test.mjs`, `frame-file.js` |
+| `client/view/view-worker.js` (−~6) | `openCache`, `writer` and its own `cache:` option go; the page's `cache` passes through |
+| removed (−669), after CACHE-WRITE-CELLS has run | `client/view/cache.js`, `cache.test.mjs`, `store-worker.js`, `store-worker.test.mjs`, `frame-file.js` |
 | lab and gate | `writer` out of `client/viewer/viewer.js`, `head.js`, `lab/viewer/levers.js` (and its refusals and tests); `check-view.js`'s `cache` and `watchWrites` read the downloader's asks per index; `check.mjs --tabs` reworked (below) and `--writer` gone; `run_check.sh`'s writer loop becomes one `--tabs` row per view; `scripts/gate.sh` 104, 118, 119; `deploy/web-files.sh` |
-| docs | `glossary.md` *cache*, *client cache*, *route*; `design.md` §Rules (the cache lines, "the exact frame … never cached") and §Decided 2026-10-10 superseded, dated; `adr/frame-path.md` §3 *Built*; this section's outcome in `docs/decisions/cache.md` |
+| docs | `glossary.md` *cache*, *client cache*, *route*; `ARCHITECTURE.md` §The downloader, the record's `reading` state; `design.md` §Rules (the cache lines, "the exact frame … never cached") and §Decided 2026-10-10 superseded, dated, by Amendment 1; `adr/frame-path.md` §3 *Built*; this section's outcome in `docs/decisions/cache.md` |
 
-**Tests**, each mutated before it is believed (the mutant named; the test must fail on it):
+**Tests**, each mutated before it is believed (the mutant named; the test must fail on it). `downloader.test.mjs`
+with a stand-in transport counting asks per index, unless named:
 
-1. A frame decoded `true`, acknowledged and wanted again is dispatched from the cache, with no ask on the wire
-   (`downloader.test.mjs`, a stand-in transport counting asks). *Mutant*: `serveWant` ignores the cache.
-2. A want that moves into a group whose keyframe is kept takes the keyframe from the cache and asks the wire for the
-   rest only (path 2). *Mutant*: the same.
-3. A decoder lost holding a kept frame re-dispatches it from the cache (path 4). *Mutant*: `again()` always asks.
-4. A frame decoded `false` or `unchecked` is not written. *Mutant*: write on any `done`.
+1. A frame kept, acknowledged and wanted again is dispatched from the cache, with no ask. *Mutant*: `serveWant`
+   ignores the cache.
+2. A want that moves into a group whose keyframe is kept takes the keyframe from the cache and the rest from the wire
+   (path 2). *Mutant*: `addToFill` ignores the cache.
+3. A decoder lost holding a frame re-dispatches its dispatch copy, with no ask; at G > 1 a mid-group frame whose
+   predecessor was acknowledged fails by name and is not asked (path 4). *Mutant*: `again()` always asks.
+4. *(Rewritten, B1.)* `done` with `exact` `true` or `unchecked` is written; `false` and a failed decode are not; an
+   `unchecked` frame whose stored byte is flipped reads as a miss and is asked once. *Mutants*: write on any `done`;
+   write on `true` only.
 5. `cache.js` with a stand-in directory handle (node): a flipped byte reads as a miss and the entry is gone.
    *Mutant*: `read` skips the hash.
-6. A quota refusal evicts the least recently opened series that no tab holds, never a held one, then falls back to
-   memory. *Mutant*: evict the newest; ignore the lock.
+6. *(Rewritten, B3; provisional, §11.11 question 5.)* A quota refusal sends later writes to memory, deletes nothing,
+   and the frames on disk still read. *Mutant*: delete the oldest series on the refusal.
 7. OPFS refused at open serves from memory, which refuses past 256 MiB. *Mutant*: no bound.
 8. A frame wanted while its write is in flight is read from the pending copy. *Mutant*: no pending copy.
-9. The browser check (`run_check.sh --tabs`, both views, Chromium): a fill, a reopen that asks the wire nothing, one
-   entry damaged and asked exactly once, a second tab reading the same series, every frame exact. *Mutant*: writes
-   dropped, so the reopen asks every frame.
+9. *(New, B2.)* The exact frame pressed twice: the second `ask` of a kept exact frame asks nothing. *Mutant*:
+   `askFor` ignores the cache.
+10. *(New, B2.)* A page-view miss: an `ask` of a kept, acknowledged view frame (`unchecked`) asks nothing. *Mutants*:
+    `askFor` ignores the cache; write on `true` only.
+11. *(New, B2.)* A want repeated while a read is in flight asks nothing, and a read that resolves after a `cancel`
+    queues nothing. *Mutant*: no `reading` state (the record made when the read resolves).
+12. *(New, B2.)* A reopen whose wanted frames are all kept dials with no opening run. *Mutant*: `dial` does not await
+    the cache's open.
+13. The browser check (`run_check.sh --tabs`, both views, Chromium): a fill, a reopen that asks the wire nothing, one
+    entry damaged and asked exactly once, a second tab reading the same series, every exact frame exact and every
+    view frame painted from kept bytes. *Mutant*: writes dropped, so the reopen asks every frame.
 
-`controller.test.mjs`'s eight "cache: …" tests go; tests 1–3 and 9 carry their claims.
+`controller.test.mjs`'s eight "cache: …" tests go; tests 1–3 and 9–13 carry their claims. *(The eviction test, old
+6, is gone with the eviction.)*
 
 **Timed cells** (the standing rule: interleaved against the parent, `claude/eval-release`'s tip, ABBA with an A/A
-pair, Chromium 1×, the saturation rule; the rig is the builder's to name, one that interleaves two builds):
+pair, Chromium 1×, the saturation rule). **The rig** (M3): the two builds as arms, a Williams order per round by
+`lab/order.mjs`, as `docs/reviews/page-runs.md` §For every section runs them on `claude/page-runs`; a builder who
+cannot use it says why in the PR before timing on another.
 
 * **Must not move** (a slowdown blocks): first picture and the window's fill, `dbts_a1`, `dbts_b1`, `dbts_c1` views,
-  CLEAN and LTE, first open with an empty store; a jump past the window on CLEAN. Predicted: no difference shown
-  (**theory**: one copy a frame, an async write, a listing that races the dial).
+  CLEAN and LTE, first open with an empty store (these cells also decide item 3's rule); a jump past the window on
+  CLEAN. Predicted: no difference shown (**theory**: one copy a frame, an async write, an open of an empty directory
+  before the dial).
 * **The gain, reported** (no bar): a two-frame rock and a read down and back at W = 15 on LTE: asks per index (1
   against today's 2) and the revisit's latency; a reopen on CLEAN and LTE: bytes on the wire (0 against the series),
-  first picture and fill against the parent.
+  first picture and fill against the parent; the exact frame pressed twice: asks (1 against 2).
 * Firefox 159 the same where the host runs it; where it does not, the result says so.
 
-**Size of the day** (**derived**): ~1 000 lines out, ~250 in (code and tests); one builder session, then its review.
+**Size of the day** (**derived**, re-sized 2026-12-01 for B2 and B3; it read "~1 000 lines out, ~250 in"): ~1 000
+lines out (669 in the five files, the rest in the view's branches, the lab and the gate), ~110 in of code and ~300 of
+tests (thirteen, about 20–25 lines each). In hours (**theory**): `cache.js` and tests 5–8, 2; the downloader and tests
+1–4 and 9–12, 3; the removal and the lab's rework, 2; the browser check and the timed cells, 2–3 of the host's time.
+One Opus session's day **without** the eviction and the Web Locks (B3, question 5); with them it would not fit (M3).
+If CACHE-WRITE-CELLS is not done when the build reaches the removal, the build ships the cache with the decoded
+writers still there behind the lab's `?writer=` (off by default), and the removal is a second PR after the cells.
 
 ### 11.7 · After Friday, and what decides each open part
 
