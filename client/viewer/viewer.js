@@ -91,6 +91,13 @@ const on = {
     follow(view?.current ?? s.i);
     status();
   },
+  withheld: ({ i }) => {
+    shown = null;
+    markEl.className = markEl.textContent = "";
+    showQuality({ quality: null });
+    follow(view?.current ?? i);
+    status();
+  },
   failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i}: ${reason}` : `${scope}: ${reason}`),
 };
 const emit = (type, event) => on[type](event);
@@ -101,7 +108,7 @@ let worker = null;
 if (where === "page") {
   const painter = new Painter(canvas, { onLost: (why) => fail(`painter: ${why}`), lab: { settle: lab.settle } });
   painter.renderer.then((r) => ((boot.gl = now()), emit("renderer", { renderer: r })), (e) => emit("renderer", { error: e.message }));
-  controller = new Controller({ meta, fillMode, emit, size: size(), paintAfter, paint: (f, d, o) => painter.paint(asPainted(f.info), d, o) });
+  controller = new Controller({ meta, fillMode, emit, size: size(), paintAfter, paint: (f, d, o) => painter.paint(f && asPainted(f.info), d, o) });
 } else {
   boot.viewWorker = now();
   worker = new ViewWorker(canvas, { meta, fillMode, size: size(), emit, paintAfterPair: true,
@@ -116,7 +123,7 @@ function showQuality({ quality, about }) {
   qualityEl.className = label.className;
   qualityEl.textContent = label.text;
   losslessEl.textContent = buttonOf(quality);
-  if (!overlayEl.hidden) overlayEl.textContent = overlayText(about, quality, meta.lossy);
+  if (!overlayEl.hidden) overlayEl.textContent = about ? overlayText(about, quality, meta.lossy) : "";
 }
 overlayEl.hidden = q.get("overlay") !== "1";
 
@@ -165,7 +172,7 @@ try {
     const client = await DownloaderClient.connect(transport.wt_url, transport.cert_sha256, {
       ...connectOpts,
       onFrame: (f) => controller.take(f),
-      onError: ({ frameIndex, reason }) => controller.refused(frameIndex, reason),
+      onError: ({ frameIndex, reason, lost }) => controller.refused(frameIndex, reason, lost),
     });
     controller.link(client, connectOpts.fill ?? []);
   }

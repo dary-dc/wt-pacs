@@ -89,8 +89,10 @@ export class Controller {
   #cutShift;
   /** Nothing is painted, so nothing labelled, before it settles: under an optimal-quality series, the pair's check. */
   #paintAfter;
+  /** Frames lost once and asked once more: lost again, they are withheld. */
+  #lostOnce = new Set();
 
-  /** `paint(frame, display, { read })` draws a held frame; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
+  /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
   constructor({ meta, fillMode, paint, emit, size, budget = memoryWindow(meta), paintAfter = null }) {
     this.#paintAfter = paintAfter;
     this.#window = budget;
@@ -157,8 +159,14 @@ export class Controller {
         this.#dirty = false;
         const i = this.current;
         const f = this.#shownFrame(i);
-        if (!f) continue;
+        const withheld = this.store.withheld.get(i);
+        if (!f && withheld === undefined) continue;
         try {
+          if (!f) {
+            this.lastPaint = await this.paint(null);
+            this.#emit("withheld", { i, reason: withheld });
+            continue;
+          }
           const d = this.display(i, f.info);
           this.lastPaint = await this.paint(f, d);
           const drawn = this.lastPaint?.drawn ?? now();
@@ -185,9 +193,9 @@ export class Controller {
     this.store.near = this.current;
     if (this.store.downloader) {
       this.store.want(this.want());
-      return this.store.has(this.current) ? this.repaint() : this.store.arrival(this.current);
+      return this.#paintable(this.current) ? this.repaint() : this.store.arrival(this.current);
     }
-    if (this.store.has(this.current)) return this.repaint();
+    if (this.#paintable(this.current)) return this.repaint();
     // A frame not here is asked of the downloader; the OPFS store would be asked first: docs/adr/frame-path.md §3.
     const want = this.current;
     if (this.#asks.has(want)) return;
@@ -201,7 +209,7 @@ export class Controller {
     try {
       this.take(await this.client.requestFrame(want));
     } catch (e) {
-      if (this.#asks.get(want) === step) this.#emit("failed", { scope: "frame", i: want, reason: e.message });
+      if (this.#asks.get(want) === step) this.refused(want, e.message, e.lost);
     } finally {
       if (this.#asks.get(want) === step) this.#asks.delete(want);
     }
@@ -229,6 +237,11 @@ export class Controller {
 
   #fillSize() {
     return this.store.cache ? this.#n : wantFrom(this.current, this.#n, true, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward).length;
+  }
+
+  /** Held, or withheld and so painted as nothing. */
+  #paintable(i) {
+    return this.store.has(i) || this.store.withheld.has(i);
   }
 
   /** The frame painted at `i`: its exact frame once that is here and checked, else the store's. */
@@ -274,11 +287,26 @@ export class Controller {
     return this.repaint();
   }
 
-  /** A frame the downloader could not deliver; index -1 is the series. */
-  refused(i, reason) {
+  /** A frame the downloader could not deliver, withheld for the session, but a `lost` one first asked once more; index -1 is the series. */
+  refused(i, reason, lost = false) {
     if (i < 0) return this.#emit("failed", { scope: "series", reason });
-    this.store.failed(i);
+    if (lost && !this.#lostOnce.has(i)) {
+      this.#lostOnce.add(i);
+      this.#emit("failed", { scope: "frame", i, reason });
+      return this.#askAgain(i);
+    }
+    this.store.withhold(i, reason);
     this.#emit("failed", { scope: "frame", i, reason });
+    if (i === this.current) this.repaint();
+  }
+
+  /** The worker view's want sent again with `i` owed; the page view's step asks it again if it is still the current frame. */
+  #askAgain(i) {
+    if (this.store.downloader) {
+      this.store.lost(i);
+      return void this.store.want(this.want());
+    }
+    queueMicrotask(() => i === this.current && this.show(i));
   }
 
   /** Any of `window` (null: the metadata's), `invert`, `pose`; the current frame painted again. */

@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-01 (a frame over the texture limit refused, RELEASE-TEXTURE; a group probed once, at its keyframe, RELEASE-FIX-LAYOUT), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
+Last verified 2026-12-01 (PR 438 carried into the evaluation release, RELEASE-FIX-438; a frame over the texture limit refused, RELEASE-TEXTURE; a group probed once, at its keyframe, RELEASE-FIX-LAYOUT), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
 `claude/direction`'s line doc of 2026-11-12; the owner's decisions of 2026-11-14 to 16 folded 2026-11-17 from
 `claude/work-ledger:docs/queue-client-2026-11-14.md`.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design, its rules, decisions and open
@@ -28,6 +28,26 @@ exact frame bit for bit, and only checked claims on screen.
   *AV1 view · fetching lossless…*, *Lossless check failed · AV1 view shown*, and the lossless button's way back
   reads *AV1 view*; *✓ Lossless* stays the one quality claim. Test first (failed on `709c30963`), six mutants caught.
   The ratio item 2 proposed (*about N : 1*) is not shown: the owner's answer named the label only.
+* **A refused frame is withheld** (2026-11-23, `claude/failed-frame-withheld`, a draft into `claude/unified`; queue row
+  FAILED-FRAME-WITHHELD, from RESULTS-BRIEF §8.1): it stays out of every later want, a step onto it asks nothing, and
+  the canvas is cleared in its place, never the previous slice's picture; tests in `view/controller.test.mjs`, seven
+  mutants killed. Not changed: an exact-only series' frame that fails its check twice is still painted under
+  *NOT EXACT* (the decision of 2026-11-14 to block it is not built), and the words on screen for a withheld frame
+  are the `frame-integrity` page's. PR 438; gate green but the decoders' rebuild (Docker Hub 429).
+  2026-11-24, FAILED-FRAME-WITHHELD-FIX: a lost ask (re-dials run out, `failed` marked `lost`) is asked once more,
+  then withheld (the review's B1; `downloader`, `consumer` and `controller` tests, eight mutants killed); the
+  browser side of a withheld frame is still untested (m1). FAILED-FRAME-WITHHELD-FIX-REVIEW next.
+  2026-11-24, FAILED-FRAME-WITHHELD-FIX-REVIEW: B1 open in part: a command's own re-dial (`live()`) that fails still
+  fails its frames as not lost, so they are withheld at once (PR 438 §Re-review); FAILED-FRAME-WITHHELD-FIX-2 next.
+  2026-11-24, FAILED-FRAME-WITHHELD-FIX-2: a command's own failed re-dial (`live()`, for `ask`, `fill`, `want`) now
+  fails its frames as lost, so they are asked once more (downloader and controller tests, mutated; R1 and R6 killed);
+  `again()`'s failed re-dial after a decoder loss named, not changed. FAILED-FRAME-WITHHELD-FIX-2-REVIEW next.
+  2026-11-24, FAILED-FRAME-WITHHELD-FIX-2-REVIEW: no blocker open (PR 438 §Re-review 2); R-B1, m1, m2 closed,
+  gate `--quick` green at `eed7ebe0f`. Before a sync row can merge it, the branch conflicts with `claude/unified`
+  (`b059388b6`) in `client/view/controller.js`, `client/viewer/viewer.js` and this file.
+  2026-12-01, RELEASE-FIX-438: carried into the evaluation release on `claude/failed-frame-withheld-release`
+  (`claude/eval-release` merged in, the same three files resolved: the release's side, with PR 438's lost-once set and
+  null paint); unit tests pass, five mutants killed on the merged tree; a draft PR into `claude/eval-release`.
 * **The next AV1 unit while the last is read back** (DECODE-OVERLAP, 2026-11-24, `claude/decode-overlap`, PR 447, a draft
   into `claude/unified`): the read-back is 39–46 % of a WebCodecs frame on `dbts_b1-q8-g8` in the cloud, measured; the
   overlap built, tests mutated; on the 4-core host the bench's span is +3.5 % at 1× and −21.5 % at a 4× throttle
