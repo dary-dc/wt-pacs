@@ -108,7 +108,7 @@ matched the encoder's reconstruction; no such digest exists).
 
 * **The label** (top right, always shown on an optimal-quality series) says what is painted, decided in one place,
   `Controller.quality`, and written by `viewer/screen.js` `labelOf`, its colour beside its words: *AV1 view*
-  in green, neutral, claiming no quality (*corrected 2026-12-01*, RELEASE-LABEL: it read *Optimal quality*; the owner's
+  in green, neutral, claiming no quality (*corrected 2026-12-01*: it read *Optimal quality*; the owner's
   answer to `visually-lossless` 2, queue 2026-11-30 Amendment 1); *AV1 view · fetching lossless…* while asked; *✓ Lossless* in blue only on the `shown` that
   follows the exact frame's paint, and only when that frame's `exact` is `true`; *Lossless check failed · AV1 view shown* in red, the
   optimal-quality frame kept and the reason on the status line, when it is `false`, `unchecked` or the ask failed; the button then asks again.

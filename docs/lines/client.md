@@ -13,7 +13,7 @@ exact frame bit for bit, and only checked claims on screen.
 
 ## In flight
 
-* **The view's label is neutral** (RELEASE-LABEL, 2026-12-01, `claude/release-label`, PR 457, a draft into
+* **The view's label is neutral** (2026-12-01, `claude/release-label`, PR 457, a draft into
   `claude/eval-release`; `visually-lossless` 2 answered by the owner, queue 2026-11-30 Amendment 1): *AV1 view*,
   *AV1 view · fetching lossless…*, *Lossless check failed · AV1 view shown*, and the lossless button's way back
   reads *AV1 view*; *✓ Lossless* stays the one quality claim. Test first (failed on `709c30963`), six mutants caught.
