@@ -3,13 +3,14 @@
  * Data takes the shortest path — pixels go decoder → consumer over a port handed out here —
  * and control has one owner. docs/ARCHITECTURE.md
  */
+import { now } from "../view/clock.js";
+
 /** The transport is a seam: a third implementation plugs in here. docs/CLIENTS.md §The seam */
 const DEFAULT_TRANSPORT = "/client/transport/ts/dist/session.js";
 let TransportSession = null;
 
-const abs = () => performance.timeOrigin + performance.now();
 /** Epoch ms of this worker's start, for the lab's ledger; the first frame dispatched carries them: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
-const boot = { downloaderEvaluated: abs() };
+const boot = { downloaderEvaluated: now() };
 let bootCarried = false;
 /** The page, or the view worker over the port the page links it to: docs/adr/frame-path.md §3, *Built*. */
 let consumer = null;
@@ -164,7 +165,7 @@ function grow() {
 function dispatch(d, index, rec) {
   rec.state = "decoding";
   rec.decoder = d;
-  rec.stamps.dispatched = abs();
+  rec.stamps.dispatched = now();
   rec.stamps.decoder = d.id;
   if (!bootCarried) rec.stamps.boot = { ...boot };
   bootCarried = true;
@@ -212,7 +213,7 @@ function record(index, priority, askMs) {
 
 /** A frame's bytes are here: straight to the consumer, or into the queue for a decoder. */
 function arrived(index, frame) {
-  boot.firstIn ??= abs();
+  boot.firstIn ??= now();
   redials = 0;
   wanted.delete(index);
   watch();
@@ -224,7 +225,7 @@ function arrived(index, frame) {
   if (rec?.state !== "wire") return;
   order.delete(index);
   if (rec.priority === "ask") forgetEnded();
-  rec.stamps.lastByte = abs();
+  rec.stamps.lastByte = now();
   rec.stamps.mediaReads = session?.stats().mediaReads;
   if (!cfg.decode) {
     records.delete(index);
@@ -266,12 +267,12 @@ function serveWant() {
   // Lab setting `shortRuns`: before the session opens, a want the run covers whole rides the dial however short: docs/adr/frame-path.md §3
   const whole = cfg.shortRuns && !session && inRun === unsent.length;
   if (owed === 0 && ended.size === 0 && unsent[0] === head && (inRun >= cfg.askDepth || whole)) {
-    addToFill(unsent.slice(0, inRun), abs());
+    addToFill(unsent.slice(0, inRun), now());
     return void issueFill();
   }
   if (!session || session.stats().closed) return;
   for (const i of unsent.slice(0, Math.max(0, cfg.askDepth - owed))) {
-    record(i, "ask", abs());
+    record(i, "ask", now());
     ask(i, session);
   }
 }
@@ -335,7 +336,7 @@ function askFor(s, index) {
   if (rec && rec.state !== "wire") return void promote(index);
   wanted.delete(index);
   if (rec) rec.priority = "ask";
-  else record(index, "ask", abs());
+  else record(index, "ask", now());
   ask(index, s);
 }
 
@@ -530,7 +531,7 @@ function spawn() {
 }
 
 async function start(m) {
-  boot.downloaderStart = abs();
+  boot.downloaderStart = now();
   // A config field the consumer left out must not clobber the default with `undefined`.
   for (const [k, v] of Object.entries(m.config ?? {})) if (v !== undefined) cfg[k] = v;
   const count = !cfg.decode ? 0 : cfg.startOnNeed ? Math.min(1, cfg.decoders) : cfg.decoders;
@@ -540,10 +541,10 @@ async function start(m) {
   quietMs = deadlines.stallMs;
   // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates
   // dispatch alone — docs/ARCHITECTURE.md §The downloader.
-  if (cfg.fill) addToFill(cfg.fill, abs());
+  if (cfg.fill) addToFill(cfg.fill, now());
   if (cfg.want) setWant(cfg.want);
   if (cfg.decode) await Promise.all(ready);
-  boot.decodersReady = abs();
+  boot.decodersReady = now();
   decodersUp = true;
   pump();
 }
@@ -569,9 +570,9 @@ async function openSession(opening) {
   if (cfg.survival) options.dialMs = deadlines.dialMs;
   if (cfg.readMin) options.readMin = cfg.readMin;
   if (opening) options.fill = opening;
-  boot.dial ??= abs();
+  boot.dial ??= now();
   const next = await TransportSession.connect(dial.url, dial.certHash, options);
-  boot.sessionOpen ??= abs();
+  boot.sessionOpen ??= now();
   if (closed) {
     next.close();
     throw new Error("closed by the consumer");
@@ -649,7 +650,7 @@ async function command(e) {
   try {
     if (m.kind === "start") return void (await start(m));
     if (m.kind === "dial") {
-      boot.dialReceived = abs();
+      boot.dialReceived = now();
       dial = { url: m.url, certHash: m.certHash };
       await firstDial();
       serveWant();
@@ -664,7 +665,7 @@ async function command(e) {
     if (m.kind === "fill") {
       await live();
       if (gen !== generation) return;
-      addToFill(m.indices, abs());
+      addToFill(m.indices, now());
       return void issueFill();
     }
     if (m.kind === "want") {

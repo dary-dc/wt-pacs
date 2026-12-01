@@ -5,6 +5,7 @@
 import { transferOf, transferFrames } from "./frame-buffer.js";
 import { hasher } from "./xxh3.js";
 import { seriesDir, writeEntry } from "../view/frame-file.js";
+import { now } from "../view/clock.js";
 
 let codec = null;
 let toConsumer = null;
@@ -15,7 +16,6 @@ let xxh3 = null;
 /** Under the cache writer `decoders`: the series' directory, and each exact frame kept until the view asks its write. */
 let cache = null;
 
-const abs = () => performance.timeOrigin + performance.now();
 
 /** Both codec modules: `init(config)`, then `decodeFrame(bytes, unit, preview, avoid, out)` → `{ info, sab, byteCount, range, route, refusal }`, `avoid` a route not to take, `out()` the next frame may start. */
 async function init(m) {
@@ -74,11 +74,11 @@ onmessage = async (e) => {
 };
 
 async function decode(m, next) {
-  const stamps = { ...m.stamps, decodeStart: abs() };
-  const preview = (r) => toConsumer.postMessage({ ...picture(m, r, { ...stamps, decodeEnd: abs() }), preview: true }, transferOf(r.sab));
+  const stamps = { ...m.stamps, decodeStart: now() };
+  const preview = (r) => toConsumer.postMessage({ ...picture(m, r, { ...stamps, decodeEnd: now() }), preview: true }, transferOf(r.sab));
   try {
     const r = await checked(m, await codec.decodeFrame(m.bytes, m, preview, undefined, next));
-    stamps.decodeEnd = abs();
+    stamps.decodeEnd = now();
     const p = picture(m, r, stamps);
     if (cache && p.exact === true) cache.kept.set(m.index, Object.assign(p, { writable: true }));
     toConsumer.postMessage(p, transferOf(r.sab));
