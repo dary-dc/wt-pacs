@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-11-11 23:10 UTC (branches and PRs read from `origin`); Open 8 added 2026-11-15, its reviews and PR triage 2026-11-16, AUDIT-MECHANICAL and its review 2026-11-17, DOCS-SYNC-1119 2026-11-19, DOCS-SYNC-1120 2026-11-20, UNIFIED-NAMES 2026-11-22; VALUE-STATEMENT 2026-11-23 (the value statement in `README.md` §Purpose, its one home; `docs/lines/README.md` points to it), SELINUX-BUILD-RESTORE and its review 2026-11-23, UNIFIED-SYNC-1124 2026-11-24, GATE-CI 2026-11-24, DEFAULTS-TABLE 2026-11-24 (`docs/defaults.md`: every default with what chose it; `final-state` condition 3's table), DEFAULTS-TABLE-FIX 2026-11-24 (each unmeasured default says why it stands), DEFAULTS-TABLE-FIX-2 2026-11-24 (the six `none` rows left without a why get one; the untested join the owner's list), US-END-TO-END 2026-11-24; LINES-FOLD 2026-11-24 (this file renamed from `coordination.md`, the line from *coordination* to *release*; `optimal-quality.md` folded into `codecs.md` §Optimal quality, `devices.md` into `client.md` §Devices; history in git); Open 6 built 2026-11-21, merged 2026-12-01; RELEASE-REMOVALS 2026-12-01.
+Last verified 2026-11-11 23:10 UTC (branches and PRs read from `origin`); Open 8 added 2026-11-15, its reviews and PR triage 2026-11-16, AUDIT-MECHANICAL and its review 2026-11-17, DOCS-SYNC-1119 2026-11-19, DOCS-SYNC-1120 2026-11-20, UNIFIED-NAMES 2026-11-22; VALUE-STATEMENT 2026-11-23 (the value statement in `README.md` §Purpose, its one home; `docs/lines/README.md` points to it), SELINUX-BUILD-RESTORE and its review 2026-11-23, UNIFIED-SYNC-1124 2026-11-24, GATE-CI 2026-11-24, DEFAULTS-TABLE 2026-11-24 (`docs/defaults.md`: every default with what chose it; `final-state` condition 3's table), DEFAULTS-TABLE-FIX 2026-11-24 (each unmeasured default says why it stands), DEFAULTS-TABLE-FIX-2 2026-11-24 (the six `none` rows left without a why get one; the untested join the owner's list), US-END-TO-END 2026-11-24; LINES-FOLD 2026-11-24 (this file renamed from `coordination.md`, the line from *coordination* to *release*; `optimal-quality.md` folded into `codecs.md` §Optimal quality, `devices.md` into `client.md` §Devices; history in git); Open 6 built 2026-11-21, merged 2026-12-01; RELEASE-REMOVALS 2026-12-01; RELEASE-FIXES-REVIEW 2026-12-01.
 
 ## Goal
 
@@ -195,6 +195,12 @@ small enough that every open item has an owner and a next step.
    product gap and not a runner limit; the SKIPPED line is removed, the mark kept (it still fails the test once a
    writer lands). `ingest-optimal-quality` 1 (yes) makes the Rust ingest the pair's writer, so T3 against `ingest.py`
    may never run: whether T3 moves to the Rust writer is open.
+   RELEASE-FIXES-REVIEW (2026-12-01): PRs 455, 454, 456, 457 and 452 reviewed blind (findings in each PR's body, no
+   blocker) and merged `--no-ff` into `claude/eval-release` from `709c30963` in that order; `scripts/gate.sh` full on
+   the merged tree, OK in 874 s (one 4-core cloud container; skipped: the native painter and window, the stacks end to
+   end, the cross-codec arm and Firefox, nginx). For the owner: PR 452's one re-ask withholds every wanted frame for
+   the page's life after a link drop longer than the re-dial budget (about 6-30 s, derived); whether one re-ask is
+   enough stays open (`docs/client/design.md` §Open).
 
 ## Unification (the owner, 2026-11-09)
 
