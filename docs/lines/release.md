@@ -190,6 +190,11 @@ small enough that every open item has an owner and a next step.
    `--no-ff` into `claude/eval-release` from `1fdb51eb7`, with 411's and 449's review minors fixed in two docs
    commits; `scripts/gate.sh` full on the merged tree, OK in 723 s (one 4-core cloud container; skipped: the pair's
    invariants, the native painter and window, the stacks end to end, the cross-codec arm and Firefox, nginx).
+   RELEASE-FIX-CI (2026-12-01, `claude/release-fix-ci`, draft PR into `claude/eval-release`): that skip was
+   `pair_contract_test.py` printing SKIPPED beside its own KNOWN GAP mark for the missing pair writer in `ingest.py`, a
+   product gap and not a runner limit; the SKIPPED line is removed, the mark kept (it still fails the test once a
+   writer lands). `ingest-optimal-quality` 1 (yes) makes the Rust ingest the pair's writer, so T3 against `ingest.py`
+   may never run: whether T3 moves to the Rust writer is open.
 
 ## Unification (the owner, 2026-11-09)
 

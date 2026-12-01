@@ -168,7 +168,6 @@ def pair_invariants():
     write = getattr(ingest, "pair_metadata", None)
     check(write is not None, "ingest.pair_metadata(s, display, (q, g), exact_series) writes the pair's two metadata files", WRITER)
     if write is None:
-        print("SKIPPED the pair's invariants: no writer to hold them against")
         return
     exact, optimal = write(s, display, (8, 4), "exact-1")
     other_exact, _ = write(other, display, (8, 4), "exact-2")
