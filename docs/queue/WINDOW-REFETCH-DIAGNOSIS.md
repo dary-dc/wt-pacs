@@ -1,12 +1,14 @@
 state: started
 started: 2026-12-01 15:26 UTC
-heartbeat: 2026-12-01 16:07 UTC
+heartbeat: 2026-12-01 16:14 UTC
 by: cu8XMTYt
 outputs: claude/window-refetch-1130 (e59380fd1 the failing test, then the fix); probes in docs/queue/WINDOW-REFETCH-DIAGNOSIS/
 ## Resume
-Done: the fix and its test pushed (`claude/window-refetch-1130`), mutated; docs (ARCHITECTURE.md §The downloader,
-docs/lines/client.md); the interleaved stand-in cells (`cells.jsonl` here, `run.sh`, `cell.mjs`, `timed.mjs`).
-Running: `scripts/gate.sh` on the branch. Next: the draft PR into claude/eval-release, the Result, state done.
+Done: the fix, its test, docs, pushed. The gate's browser dispatch rig failed the first rule (`orphaned`: an ask for
+13 mid-fill asked 13..15, not 8..15, since 12's wire record counted though the ask ends its run); fixed in `0b`-next
+commit (`takenOn`: a decoder due the frame, or its predecessor queued or decoding), rig 793/793. Running: the window
+test and mutants M1-M4 again; then the stand-in cells again on the new code (`cells.jsonl` of the first rule kept as
+`cells-orphaned.jsonl`), then the full gate, the PR.
 
 ## Findings (written before the PR)
 
