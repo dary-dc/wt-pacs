@@ -53,7 +53,7 @@ function settingsTheViewCannotHonourAreRefused() {
   for (const [query, said] of [
     [{ writer: "store" }, "refused: writer under view page — the view worker's; name view=worker"],
     [{ view: "worker", opts: JSON.stringify({ waitAhead: 4 }) }, "refused: waitAhead — removed from the product; its last commit is 014822c5e"],
-    [{ opts: JSON.stringify({ refuseWebCodecs: true }) }, "refused: refuseWebCodecs — removed from the product; its last commit is 014822c5e"],
+    [{ opts: JSON.stringify({ refill: "ask" }) }, "refused: refill — removed from the product; its last commit is 014822c5e"],
     [{ opts: JSON.stringify({ pixels: "transfer" }) }, "refused: pixels under view page — the view worker's; name view=worker"],
     [{ opts: JSON.stringify({ pageDials: true }) }, "refused: pageDials under view page — the view worker's; name view=worker"],
     [{ opts: JSON.stringify({ viewWorkerFirst: true }) }, "refused: viewWorkerFirst under view page — the view worker's; name view=worker"],

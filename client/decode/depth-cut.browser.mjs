@@ -1,7 +1,7 @@
 /**
  * A depth cut's frames decode through WebCodecs in headless Chromium: every frame of the fixture, a group of four
  * from its keyframe on, comes back on the av1-webcodecs path as 10-bit codes equal to native dav1d's; and a 12-bit
- * stored-form lossy frame goes to dav1d alone.
+ * stored-form lossy frame goes to dav1d alone, its depth named.
  * client/contract/av1/payloads/depth-cut, made by ingest/coded-frames/make_golden.py --depth-cut; plain/g12, 64×48.
  *
  *   NODE_PATH=$(npm root -g) node client/decode/depth-cut.browser.mjs
@@ -70,9 +70,9 @@ try {
     return out;
   }, "/client/contract/av1/payloads/plain/g12.av1");
   for (const [i, r] of stored.entries()) {
-    const ok = r.route === "av1-dav1d" && r.refusal === undefined && r.calls === "dav1d";
+    const ok = r.route === "av1-dav1d" && /12 bits/.test(r.refusal ?? "") && r.calls === "dav1d";
     if (!ok) failed++;
-    console.log(`${ok ? "ok  " : "FAIL"} 12-bit stored form, frame ${i}: ${r.route}, ${r.refusal ?? "WebCodecs not tried"}`);
+    console.log(`${ok ? "ok  " : "FAIL"} 12-bit stored form, frame ${i}: ${r.route}, WebCodecs not tried: ${r.refusal}`);
   }
 } finally {
   await browser.close();

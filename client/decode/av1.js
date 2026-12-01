@@ -10,7 +10,7 @@ let cfg = null;
 let importer = (path) => import(path);
 const loaded = {};
 
-/** `d`: dav1d's `glue`, `wasm` and `dir`, `groupLength`: docs/decode/README.md §JS passes protocol. */
+/** `d`: dav1d's `glue`, `wasm` and `dir`, `groupLength`; the demo check's `refuseWebCodecs`: docs/decode/README.md §JS passes protocol. */
 export async function init(d, load) {
   cfg = d;
   if (load) importer = load;
@@ -33,6 +33,7 @@ function module(path) {
 
 /** `{ wc }`, the WebCodecs module once every layout's probe passed, or `{ refusal }`, why not. */
 async function webcodecs(streams) {
+  if (cfg.refuseWebCodecs) return { refusal: "refused by the lab's refuseWebCodecs" };
   if (typeof VideoDecoder !== "function") return { refusal: "no VideoDecoder" };
   const wc = await module("./av1-webcodecs.js").catch(() => null);
   if (!wc) return { refusal: "av1-webcodecs.js did not load" };
@@ -45,8 +46,8 @@ let group = null;
 
 function route(payload, top, unit, avoid) {
   if (unit.key || !group) group = layouts(payload, top);
-  if (avoid === "av1-webcodecs" || payload.depth > 10) return {};
-  return webcodecs(group);
+  if (avoid === "av1-webcodecs") return {};
+  return payload.depth > 10 ? { refusal: `${payload.depth} bits, over WebCodecs' 10` } : webcodecs(group);
 }
 
 export async function decodeFrame(bytes, unit = { key: true }, avoid, out) {

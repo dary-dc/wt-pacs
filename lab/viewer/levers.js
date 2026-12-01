@@ -8,7 +8,7 @@ import { sawtooth, STEP_MS, waits } from "./trace.js";
 const WORKER_ONLY = ["writer", "pixels", "pageDials", "viewWorkerFirst", "glAfterDial", "shortRuns"];
 
 /** Settings SIMPLIFY-BUILD-SETTINGS removed: a lab arm naming one would time the default. docs/client/design.md §Settings */
-const REMOVED = ["waitAhead", "span", "holdEveryOther", "refill", "openingAsk", "wireBuffers", "mixed", "refuseWebCodecs"];
+const REMOVED = ["waitAhead", "span", "holdEveryOther", "refill", "openingAsk", "wireBuffers", "mixed"];
 
 export function levers(q) {
   if (q.get("trace") && q.get("trace") !== "sawtooth") throw new Error(`refused: trace ${JSON.stringify(q.get("trace"))} — sawtooth`);

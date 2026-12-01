@@ -145,7 +145,7 @@ function status() {
 
 const options = lab.opts;
 const decoder = options.decoder ?? (meta.codec === "av1"
-  ? { codec: "av1", ...(await builds.dav1d) }
+  ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
   : await builds.openjph);
 const digests = meta.digests?.algorithm === "xxh3-64" ? meta.digests.frames : undefined;
 const groups = meta.lossy?.g > 1 ? { groupLength: meta.lossy.g, frameCount: n } : {};
