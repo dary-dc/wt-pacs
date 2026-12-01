@@ -175,9 +175,12 @@ So the wire binds on every class up to the mobile median, and on entry phones th
   Android": `maxImageDimension2D` **4096**; Android 16's mandated minimums: **8192** (S12; Vulkan, not GL: the GL
   limit of the same GPU is not stated by any source read). WebGPU: `maxTextureDimension2D` default **8192**,
   compatibility-mode default **4096**; "Adapters are always guaranteed to support the defaults or better" (S13).
-* **What the client does** (read, not run): `texture()` calls `gl.texStorage2D(…, w, h)` at the frame's size
-  with no test against `MAX_TEXTURE_SIZE` (`client/paint/paint-worker.js`, `texture` and `upload`; no file under
-  `client/` names the limit). Over the limit the call fails and nothing is painted or said. The native painter
+* **What the client does.** *Corrected 2026-12-01 (RELEASE-TEXTURE):* this read "`texture()` calls
+  `gl.texStorage2D(…, w, h)` at the frame's size with no test against `MAX_TEXTURE_SIZE` … Over the limit the call
+  fails and nothing is painted or said", true of the code until then and measured so on SwiftShader (an 8193 × 1
+  frame painted black, no error). The painter now refuses a frame over the smaller of `MAX_TEXTURE_SIZE` and
+  `MAX_VIEWPORT_DIMS` by name and clears the canvas ([`../../../client/paint/README.md`](../../../client/paint/README.md)
+  §The contract). The native painter
   already "refuses a frame over them by name" ([`../../native/README.md`](../../native/README.md)).
 * **Which frames.** At 4096: every matrix to 3328 × 4096 fits, the 50 µm matrix (5928) and `mg16_cbis` (6871) do
   not. At 2048 no mammography matrix fits, nor a `dbts_b1` slice (2560 × 3328). How many phones in use report 2048

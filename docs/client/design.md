@@ -254,5 +254,6 @@ under (the synthesized 2D picture of each DBT view, a 2D mammogram) is half the 
 exact frame alone, whole, and no AV1 view; an exact level picture first is measured at level 2 (`ffdm_d`), and level 1,
 the level a phone's device pixels need, is the one cell worth a cloud run. Ultrasound
 stills are a stack of exact frames once the ingest admits a real series (mixed sizes, a clip among stills, a lossy
-source: refused today). Over 12 bits waits with tiles (2026-10-10). Read in the code, not run: a frame larger than the
-device's largest texture paints nothing and says nothing. *Decides:* the `non-cine-series` page, then the owner.
+source: refused today). Over 12 bits waits with tiles (2026-10-10). A frame larger than the device's largest texture
+is refused by name, the canvas cleared (*corrected 2026-12-01*: it painted nothing and said nothing;
+[`../../client/paint/README.md`](../../client/paint/README.md) §The contract). *Decides:* the `non-cine-series` page, then the owner.
