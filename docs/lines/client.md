@@ -359,6 +359,9 @@ load; m2, cell D run at the phone's code; the owner's tie rule, a tie picks the 
 worker cost (idle frame change, cell M's memory), in the rule and `round_read.py`. **2026-12-01, re-reviewed**
 (PHONE-ROUND-2-READY-FIX-REVIEW, round-2.md §Re-review 3): B1, m1, m2 closed; the round runs as written; one blocker,
 the tie rule's text against `round_read.py` (a phone tie with a desktop page), to PHONE-ROUND-2-READY-FIX-2 by 12-01 12:00.
+**2026-12-01, fixed again** (PHONE-ROUND-2-READY-FIX-2, round-2.md §Fix 4): the rule's text reads as `round_read.py`
+(a phone tie beside a desktop page picks the page view: the coordinator's reading, for the owner's confirmation);
+cell D's renderer wait ends with the round, its software exit written; the GNOME line; n1-n4. To its review by 12:00.
 
 The next round's path, in order:
 

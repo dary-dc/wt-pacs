@@ -999,3 +999,33 @@ starts (PHONE-ROUND-2-READY-FIX-2 and its -REVIEW, latest 12-01 12:00 UTC), and 
 reading. **The round is ready to run** from step 0: the rows do not depend on the sentence, only the read does.
 Fixtures and limits: stand-ins for the holders, a scratch clone, synthetic records; no logind, GNOME, GPU, phone or
 laptop here.
+
+## Fix 4 (PHONE-ROUND-2-READY-FIX-2, 2026-12-01)
+
+By a session that wrote none of the round, its reviews or Fix 3 (`by:` `venP4L8T`), from 03:05 UTC, on §Re-review 3.
+Docs, and one printed line of `round_read.py`; nothing the round's loads run.
+
+* **B1, the text made to read as the code.** No owner answer had come; the coordinator's reading, which is the code's
+  and Re-review 3's recommendation: the owner's "unless round 2 shows the worker costing more than its margin" covers a
+  desktop result favouring the page view beyond its SDM. §The decision rule now says: a device's tie with a worker
+  cost reads as page; without one it stays a tie, whose tie-tie row is the view worker; a desktop *not decided* reads
+  as a tie, its costs counted; so a phone tie beside a desktop *page* picks the page view. That sentence is marked
+  *the coordinator's reading of the owner's rule, for the owner's confirmation*. **The owner may still pick the
+  other reading** (the phone's tie as worker, the view worker for both and the desktop's loss to the owner): then
+  `chosen` changes, tests first. `chosen` is unchanged; text, table and code agree on all 72 pairs (each device
+  worker, page, tie or *not decided*, with and without a cost, the desktop also absent: a script, `chosen` against
+  the text's reading, *measured*; log `claude/work-ledger:docs/queue/PHONE-ROUND-2-READY-FIX-2/pairs.txt`).
+* **m1.** Step 5's renderer wait also ends on `"round ended"`, and "nothing printed" says to read `round.log`
+  (*measured*, stand-in files: it ends on the round's end, still waits without it). On `"software"`: Ctrl-C first, then
+  `CHROME_FLAGS=--ignore-gpu-blocklist` (`desktop_adb.sh` passes it) and step 5 again; `"software"` again, cell D is
+  skipped and step 6 reads the phone alone.
+* **m2.** Step 2: on GNOME, no `phone round 2` line, Automatic Suspend off by hand.
+* **n1.** Step 5 saves `idle-delay` once to `target/round2/idle-delay` and restores it from there, so a second run
+  keeps the owner's value (*measured*, a stand-in `gsettings`: 900 kept through two runs, restored). **n2.** Step 6
+  waits 2 s before counting the locks. **n3.** §Fix 3's lid sentence corrected in place. **n4.** `round_read.py`
+  marks a desktop *not decided* with a cost as read as page, as `chosen` reads it (test first, three mutants killed).
+* Checks: `bash -n` on every block of §The owner's commands; `round_read_test.py` 10 OK; the comment budget.
+  Not run here: anything on the laptop, a GNOME session, a GPU, a phone.
+
+**Open for the owner**: the reading above (yes, or the other); and 256 MiB as cell M's memory cost (`VIEW_MEMORY`,
+one default memory window), yes or another number.
