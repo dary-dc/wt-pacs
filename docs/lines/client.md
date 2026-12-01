@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-01 for the cache (CACHE-DESIGN-1130-REVIEW); otherwise 2026-11-14 against `claude/unified-client` `e5b20cba` and `claude/direction`'s line doc of 2026-11-12.
+Last verified 2026-12-01 for the cache (CACHE-DESIGN-1130-FIX); otherwise 2026-11-14 against `claude/unified-client` `e5b20cba` and `claude/direction`'s line doc of 2026-11-12.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design, its rules, decisions and open
 questions: [`../client/design.md`](../client/design.md); the findings: [`../client/evidence/`](../client/evidence/).
 
@@ -31,12 +31,16 @@ exact frame bit for bit, and only checked claims on screen.
   WebKit's SHA-1 on every frame both ways; a slot freed once a writer holds its copy, proposed for all four. The protocol, pre-registered 2026-11-15 (§8): the shared proposals that enter (a second tab reads, a slot freed once copied, a miss served from what the writer holds, a bounded wait after eviction), eleven cells with bars and predictions, OPFS-SYNC′ the A/A arm, a floor probe beside every run, six mutants; WebKitGTK installable on the host, not yet run. Next, CACHE-BUILD-HARNESS. The run, 2026-11-18/19 (§9, *measured*, one 4-vCPU container, feeders not decoders): no arm passes on Chromium 153 or Firefox 159, every arm failing L's PSS bar at 512² on both; OPFS-SYNC and OPFS-ASYNC pass R, W and O where IDB and Cache Storage miss R and O on Firefox; Chromium's OPFS-SYNC second tab ended with 3 frames not exact over 4 rounds, unreported by its re-check; WebKitGTK 2.52.6 not run (no `SharedArrayBuffer`, no OPFS). The verdict review, 2026-11-19 (§10): §9 recomputes cell for cell (one correction: Firefox saturated at S2 and S3 4×); no passer on either engine, by rule 3. IDB's and Cache Storage's read losses are their APIs' (the floor at or over the bar); the PSS failures at 512² sit within the A/A pair's own PSS spread; Chromium IDB's ~1.2 GiB is theory, a `Blob` held per frame; T's three are failed re-reads or mismatches, which the rows cannot separate, not shown to be wrong frames painted. Owed: §10.4's run (PSS by process, IDB `value=buffer` on Chromium, T's record, OPFS-ASYNC one handle a group). The cache stays off.
 * **The cache for the evaluation release** (CACHE-DESIGN-1130, 2026-11-30, theory and design only,
   [`../client/evidence/cache-plan.md`](../client/evidence/cache-plan.md) §11): the downloader keeps each frame's coded
-  bytes once its decode checks `true`, in OPFS by `createWritable` a file a frame, memory where OPFS refuses; a kept
+  bytes once its decode did not fail (*corrected 2026-12-01, B1: "checks `true`"*), in OPFS by `createWritable` a file a frame, memory where OPFS refuses; a kept
   frame is dispatched from them, never asked of the wire; the decoded window unchanged; the view's decoded cache and
-  its three writers removed. Owner's yes owed: lifting "no re-decoding" (2026-10-10) and keeping the exact frame.
+  its three writers removed. Lifting "no re-decoding" and keeping the exact frame: answered yes (Amendment 1).
   Reviewed 2026-12-01 (§11.13): three blockers (the AV1 view has no frame digests, so it is never kept; `ask` and
-  the opening run go to the wire uncovered; Amendment 1's answers and R8 against §9's measured 493 MB/s). Next:
-  CACHE-DESIGN-1130-FIX and its review (latest 12-01 20:00), then CACHE-BUILD-MINIMAL from §11.6 as fixed.
+  the opening run go to the wire uncovered; Amendment 1's answers and R8 against §9's measured 493 MB/s). Fixed in
+  place 2026-12-01 (CACHE-DESIGN-1130-FIX, §11.13 *How each closed*): view frames kept on a decode that did not fail,
+  checked by their stored bytes' XXH3; the four ways to the wire and a `reading` record; the opening run after the
+  cache's open, by a pre-stated rule; decoded frames an arm for CACHE-WRITE-CELLS; no eviction. Three owner answers
+  pending (§11.11 questions 3-5), each place marked provisional. Next: CACHE-DESIGN-1130-FIX-REVIEW (latest 12-01
+  20:00), then CACHE-BUILD-MINIMAL from §11.6.
 * **Two failures from the phone run**, each owed theory, a simulated reproduction, a failing test and its fix as a
   draft PR, then a review: a failed Lossless not retried after a lossy fill; a hidden page losing its AV1 decoder
   mid-group.

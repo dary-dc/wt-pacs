@@ -946,6 +946,9 @@ with its fixtures). Code read at `claude/eval-release` `1fdb51eb`; decisions at 
 §5); `claude/docs-client` `6120da78` (`cache-options.md` §3, `design.md`); `docs/adr/exactness-in-production.md`
 §*A client cache* and `docs/native/README.md` §8.4 at `claude/eval-release`.
 
+**Fixed in place 2026-12-01** by row CACHE-DESIGN-1130-FIX for §11.13's blockers: how each closed is at §11.13's end.
+Three places rest on owner answers still pending, each marked *provisional* (§11.11).
+
 **The owner's requirement** (2026-11-30, the brief): once a frame is held, it is never fetched again; the cache
 replaces the refetch paths, it does not sit beside them. Goals in order: latency, then the lowest server and network
 cost per reading session (`README.md` §Purpose).
@@ -1433,3 +1436,32 @@ arithmetic checks: 17.04 MB a frame, 852 MB the series, 37×, ~358 and ~10 MB/s,
 3. **"No eviction" for the device's store too.** *Recommended*: yes for Friday. A full store keeps a new series in
    memory for that tab, and nothing already kept is evicted. A store that fills is cleared by us, or by the browser's
    own eviction, which the standing rule already assumes.
+
+**How each closed** (row CACHE-DESIGN-1130-FIX, 2026-12-01, by a session that wrote none of §11.1–§11.13; docs only,
+nothing built or run; code read at `claude/eval-release` `1fdb51eb`, still its tip). Each corrected claim says so in
+place. Written on the review's recommended answers, each place resting on one marked **provisional: the owner's
+answer pending** and listed in §11.11, so a no changes those places only.
+
+* **B1**: closed. A frame is kept when its decode did not fail, `true` or `unchecked`, guarded by its stored bytes'
+  XXH3 (N1, N4, §11.5, §11.6 item 4; question 3, provisional). A series is kept with or without digests; its identity
+  is its metadata's XXH3, and a view re-ingested with the same metadata is a stated limit (§11.6 item 5, §11.7).
+  Test 4 rewritten with both mutants; D1's row corrected.
+* **B2**: closed. §11.6 item 1 names the four ways to the wire (`serveWant`, `addToFill` for the `fill` command and
+  `cfg.fill`, `askFor` for the exact frame and the page view's misses, `again()`), item 2 the `reading` record, item 3
+  the opening run's rule (the open awaited by `start` and `dial`; the first-open cells decide; the fallback is N1's
+  counted exception), item 4 the dispatch copy and the G > 1 limit. Tests 9–12 added, each with its mutant; §11.8
+  says N9 now holds in both modes.
+* **B3**: closed. §11.11 records questions 1 and 2 as answered, quoted. R8 is restated per device with §9's 493 / 480
+  MB/s, §8.3's 125 MB/s and the CDD figures as floors; "decisive" withdrawn in place. §11.7 holds the rule for
+  CACHE-WRITE-CELLS' result (D4 the base; D5 on Friday only on question 4; the decoded writers removed only after the
+  cells). No eviction and no Web Locks for Friday; test 6 rewritten (question 5, provisional).
+* **M1**: not edited here. This row's push permission on `claude/work-ledger` covers its own status file only. By its
+  commits, `docs/queue/CACHE-DESIGN-1130.md` should read `heartbeat: 2026-11-30 17:37 UTC` (commit `6708710ed`,
+  17:36:59), not 18:25; the 17:32:36 commit (`5954a562d`) wrote 17:58. Its claim (`d9761899e`) was at 17:26:42, not
+  the 17:02 in `coordination.md` §Resume. Left for the coordinator.
+* **M2**: closed. §11.5 step 4 counts the read and labels "never later" as theory; D4's N3 cell follows.
+* **M3**: closed. The rig is named (§11.6 *Timed cells*); the day re-sized to ~110 lines of code and ~300 of tests
+  in, ~1 000 out, in about 9–10 hours, with the removal split to a second PR if CACHE-WRITE-CELLS is not done.
+* **Minors**: the copy's time is **theory** (§11.6 item 4); the memory bound is N1's exception; the bound holds ~580
+  `dbts_b1` view frames (256 MiB ÷ 0.464 MB, **derived**; the review's ~550 is low); §11.3 says the criteria came first in
+  the text's order only, and where N8 and N9 come from.
