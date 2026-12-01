@@ -44,7 +44,7 @@ nothing for a phone or Firefox.
 For the owner: we pretended to be the decoder and handed the browser's disk store each volume's slices exactly as
 fast as a real fill on this server produces them, once as the big decoded pictures and once as the small compressed
 ones. On this desktop-class machine the disk kept up every time: the fill took the same time with or without the
-cache, no slice waited, and every slice came back bit for bit. Decoded slices write 40 times more bytes and cost
+cache, no slice waited, and every slice came back bit for bit. Decoded slices write 37 to 56 times more bytes (derived) and cost
 about 80-90 MB more memory on the biggest volume, and the store could take about twice what the fastest fill sends.
 So on a desktop keeping decoded slices is possible; whether a phone's flash can do the same is still unknown, which
 is why Friday keeps the compressed bytes, as you decided.
