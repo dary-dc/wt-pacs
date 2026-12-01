@@ -1,10 +1,11 @@
 state: started
 started: 2026-12-01 16:46 UTC
-heartbeat: 2026-12-01 16:48 UTC
+heartbeat: 2026-12-01 16:49 UTC
 by: XvvSbqY6
-outputs: `claude/release-fix-layout` `820e9b3e2`
+outputs: `claude/release-fix-layout` `1bf49c180`
 ## Resume
-Done: test (fails on parent 1fdb51eb7, both directions), fix in `client/decode/av1.js` (`group`), three mutants each
-fail; pushed `820e9b3e2` on `claude/release-fix-layout`. Next: time interleaved (route cost per frame, parent vs fix),
-gate, draft PR into `claude/eval-release`, `docs/lines/` update. Commands: `node client/decode/av1.test.mjs`.
+Done: test, fix, three mutants (`820e9b3e2`); docs (`1bf49c180`: payload-format.md §Decoder choice, lines/client.md);
+routing cost timed interleaved, a tie (`RELEASE-FIX-LAYOUT/route-bench.*`, run from a scratch dir holding the parent's
+and the fix's `client/decode/*.js` in `parent/` and `fix/`). Next: the gate (prerequisites building: README.md
+§Prerequisites, cloud lines), then the draft PR into `claude/eval-release`, then done.
 ## Result
