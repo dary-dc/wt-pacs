@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Optimal quality, written by ingest_coded.py --lossy from a synthetic set and read back as the client would:
 the metadata's `lossy`, `exactSeries` and the exact series' `sourceFingerprint`, every frame decoded from its keyframe's unit on, close to its source
-and not exact, at G 1, 8 and 16; the depth cut of a 12-bit set, and none of a 10-bit or signed one —
+and not exact, at G 1, 8 and 16; a 12-bit set always as its depth cut, a signed 12-bit one refused —
 docs/av1/payload-format.md §Optimal quality.
 
 usage: python3 ingest/coded-frames/lossy_test.py BUILD   — BUILD as ingest/tools.sh makes it
@@ -123,14 +123,14 @@ def series_claims(build, frames, meta, payloads, q, g, depth, lossy=None, source
 
 
 def depth_cut_claims(build, tmp):
-    """A 12-bit set cut to 10-bit codes rounded half up and clamped at 1023, coded and decoded at 10 bits; a 10-bit one is never cut."""
+    """A 12-bit set, unasked, as its 10-bit codes rounded half up and clamped at 1023, coded and decoded at 10 bits; signed, refused."""
     v = np.array([0, 1, 2, 5, 6, 4093, 4094, 4095])
     check(ingest.depth_cut(v, 12).tolist() == [0, 0, 1, 1, 2, 1023, 1023, 1023], f"the cut rounds half up and clamps: {ingest.depth_cut(v, 12).tolist()}")
     check(ingest.depth_cut(np.array([31, 32, 65535]), 16).tolist() == [0, 1, 1023], "at D 16 the cut is by 64")
     frames = [ingest.depth_cut(f.astype(np.int32), 12) for f in source(12)]
     exact = fingerprint(source(12), 12)
     for g in (1, 8):
-        meta, payloads = ingested(build, tmp / "s12", tmp / f"s12-cut-g{g}", 8, g, 2, "--depth-cut")
+        meta, payloads = ingested(build, tmp / "s12", tmp / f"s12-cut-g{g}", 8, g)
         worst = series_claims(build, frames, meta, payloads, 8, g, 10, dict(q=8, g=g, depth=10, bitsStored=12), exact)
         check(worst <= 1023 / 100, f"12-bit cut G {g}: every frame within 1 % of the codes' range, RMS (worst {worst:.2f})")
         print(f"12-bit depth cut G {g}: worst RMS error {worst:.2f} of 1023 against the cut codes")
@@ -138,18 +138,14 @@ def depth_cut_claims(build, tmp):
         if g == 1:
             bias = max(abs(np.mean(shown(build, [unit(p)[0]]).astype(float) - f)) for p, f in zip(payloads, frames))
             check(bias < 0.25, f"12-bit cut: rounded, not truncated — mean coding error under 1/4 code (worst {bias:.3f})")
-    r = subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, tmp / "s10", tmp / "bad10",
-                        "--lossy", "8", "1", "--exact-series", "paired", "--depth-cut"], capture_output=True, text=True)
-    check(r.returncode != 0 and "only unsigned D over 10 is cut" in r.stderr and not (tmp / "bad10").exists(),
-          "a 10-bit set is never cut: refused by name, nothing written")
     signed = tmp / "s12-signed"
     shutil.copytree(tmp / "s12", signed)
     meta = json.loads((signed / "metadata.json").read_text())
     (signed / "metadata.json").write_text(json.dumps({**meta, "signed": True}))
     r = subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, signed, tmp / "bad-signed",
-                        "--lossy", "8", "1", "--exact-series", "paired", "--depth-cut"], capture_output=True, text=True)
-    check(r.returncode != 0 and "a depth cut of signed 12-bit" in r.stderr and not (tmp / "bad-signed").exists(),
-          f"a signed 12-bit set is never cut: refused by name, nothing written ({r.stderr.strip()[-120:]})")
+                        "--lossy", "8", "1", "--exact-series", "paired"], capture_output=True, text=True)
+    check(r.returncode != 0 and "signed samples of 12 bits" in r.stderr and not (tmp / "bad-signed").exists(),
+          f"a signed 12-bit set has no optimal-quality form: refused by name, nothing written ({r.stderr.strip()[-120:]})")
 
 
 def main():
@@ -157,7 +153,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         sources = set()
-        for bits, depth in ((8, 8), (10, 10), (12, 12)):
+        for bits in (8, 10, 12):
             frames = source(bits)
             write_set(tmp / f"s{bits}", frames, bits)
             exact = exact_series(build, tmp / f"s{bits}", tmp / f"s{bits}-exact")
@@ -165,11 +161,13 @@ def main():
                   f"{bits}-bit exact series: sourceFingerprint {exact.get('sourceFingerprint')} is XXH3-64 over its frames' XXH3-64 digests")
             check("framesSha256" not in exact, f"{bits}-bit exact series: the set's framesSha256 is not carried into the series")
             sources.add(exact.get("sourceFingerprint"))
+            if bits > ingest.CUT_DEPTH:
+                continue
             worst = {}
             for q, g in ((8, 1), (8, 8), (8, 16), (24, 8)):
                 out = tmp / f"s{bits}-q{q}-g{g}"
                 meta, payloads = ingested(build, tmp / f"s{bits}", out, q, g)
-                worst[q, g] = series_claims(build, frames, meta, payloads, q, g, depth, source=exact.get("sourceFingerprint"))
+                worst[q, g] = series_claims(build, frames, meta, payloads, q, g, bits, source=exact.get("sourceFingerprint"))
                 if (q, g) == (8, 8):
                     _, again = ingested(build, tmp / f"s{bits}", tmp / f"s{bits}-jobs", q, g, jobs=3)
                     check(again == payloads, f"{bits}-bit G 8: the same bytes at --jobs 2 and 3")

@@ -125,7 +125,7 @@ def depth_cut(build, work):
     meta = dict(frameCount=8, width=W, height=H, channels=1, bitsStored=12, signed=False, min=0, max=4095)
     (src / "metadata.json").write_text(json.dumps(meta) + "\n")
     subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, src, out, "--lossy", "8", "4",
-                    "--exact-series", "cut", "--depth-cut", "--jobs", "1"], check=True)
+                    "--exact-series", "cut", "--jobs", "1"], check=True)
     dst.mkdir(parents=True, exist_ok=True)
     units = []
     for i in range(8):

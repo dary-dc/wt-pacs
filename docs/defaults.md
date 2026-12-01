@@ -213,5 +213,5 @@ the zoom and drag steps, `redialMs` and `tries`, the close deadline, `MAX_FRAME_
 count on a phone (`phone-decode-route` item 5), `waitAhead` (`asking-policy`, the owner's), the idle timeout and
 keep-alive (`transport-idle-sessions`, proposed). The rest have no owner: the client's deadlines but `stallMs`,
 `dialMs` and `decodeMs`, `perDecoder`'s 2, the server's `ASKS_AHEAD`, `POOL_CAP` and per-frame grace, the receiver's
-caps, the deploy's published address and healthchecks. The two ingests differ on the view above 10 bits (`ingest.py` codes 12 bits at profile 2; the product's
-`optimal.rs` cuts or refuses), as [`lines/codecs.md`](lines/codecs.md) §Optimal quality already says.
+caps, the deploy's published address and healthchecks. The two ingests agree on the view above 10 bits since SIMPLIFY-BUILD-ONE: unsigned D > 10 the depth cut, signed over
+10 bits refused ([`av1/payload-format.md`](av1/payload-format.md) §Depth cut).
