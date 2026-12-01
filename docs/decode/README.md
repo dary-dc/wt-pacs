@@ -707,7 +707,7 @@ passed and the glue's own `WebAssembly.instantiateStreaming` ran. **The default 
 the option, a tie with no caller, was removed 2026-10-03; code:
 `git show archive/arms-2026-10-03:client/downloader/decoder.js`. The lab variant below keeps its own copy.
 
-`lab/decode-first-frame/variants.mjs`, 5 rounds interleaved, a fresh persistent profile per variant, three
+`lab/decode-first-frame/variants.mjs` (removed; at `e0dd6d4fb`), 5 rounds interleaved, a fresh persistent profile per variant, three
 visits each: **a tie.** Streaming's wins on frame 0 are 2/5, 2/5, 1/5 on `g512` and 4/5, 4/5, 2/5 on
 `cine512` across the three visits, and no cell holds its sign. **The WASM cache never engages**:
 across 60 visits and five configurations — the host as is; `Cache-Control: public, max-age=31536000,

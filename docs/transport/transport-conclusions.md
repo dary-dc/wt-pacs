@@ -1711,7 +1711,7 @@ Arms alternate within every round (`lab/scripts/order.py`), and both readings ar
 #### Measured: IRTTMEASURE, 2026-10-11
 
 *Queue row 139*, run from the protocol and rule above only: [`lab/irtt`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/irtt/README.md), raw rows in
-`lab/irtt/raw/`. One `series-server` binary (sha256 `5c29b21a…`), `cubic-restart` in both arms, the arms differing only
+`lab/irtt/raw/` (removed; at `e0dd6d4fb`). One `series-server` binary (sha256 `5c29b21a…`), `cubic-restart` in both arms, the arms differing only
 in `initial_rtt_ms=100`; quinn 0.11.11, quinn-proto 0.11.18, wtransport 0.7.2. The dev certificate (one P-256 leaf)
 and an ECDSA chain (leaf and intermediate, 2 091 B). Chromium 141.0.7390.37 headless, Firefox 157.0.1 headless,
 `cold_open`. A visit is its own relay (`--self-timing`) and tap; (client, arm) units Williams-ordered every round.
@@ -1863,7 +1863,7 @@ owner declines the 100 ms default (an open owner call: row 139 left it to a revi
 #### Measured: INITIALMEASURE, 2026-10-14
 
 *Queue row 189*, run from the protocol and rule above only: [`lab/irtt`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/irtt/README.md) `--row reply`, raw rows
-in `lab/irtt/raw/reply-{a,b,c}.jsonl.gz`. The build is `5b5d68c3`: `patches/quinn-proto-0.11.18-reply-repeated-initial.patch`
+in `lab/irtt/raw/reply-{a,b,c}.jsonl.gz` (removed; at `e0dd6d4fb`). The build is `5b5d68c3`: `patches/quinn-proto-0.11.18-reply-repeated-initial.patch`
 behind `--reply-repeated-initial`, off by default, and two tests in `server/src/transport/server.rs` that fail with the
 flag off, with the once-a-connection guard removed and with every CRYPTO frame counted as new. One `series-server`
 binary (sha256 `336cb2c8…`) for all four arms, today (T), today again (A′), the reply (R) and `--initial-rtt-ms 100`

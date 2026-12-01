@@ -40,7 +40,7 @@ navigation. A round is the ten units (5 variants × quiet, busy) in `lab/order.m
 Marionette), its version recorded from the user agent; 1× only, no CPU pinning: this probe asks whether a call waits
 for another thread, not how fast it is. Rows: `lab/paint-read/rows/<engine>.jsonl`, every call's start and time (kept at `claude/paint-read@2993d8d0`, not in this tree).
 
-**Scored** by `lab/paint-read/measure.js`, written and tested before data:
+**Scored** by `lab/paint-read/measure.js` (removed; at `e0dd6d4fb`), written and tested before data:
 
 * A call is **in a task** when it starts inside one of the page's long tasks; what is **left** is that task's end less
   the call's start. A visit's call **waits** when the median in-task call lasts ≥ 0.5 × the median left.
@@ -66,7 +66,7 @@ that woke early let the loop call twice in one 20 ms slot (800 calls in a 500-sl
 slots; those 8 rows are discarded, not read for the hypothesis, and the run restarted from round 0.
 
 **Measured 2026-10-30** (rows [`lab/paint-read/rows/`](https://github.com/dary-dc/wt-pacs/tree/2993d8d062a0db8d6ea155ccdefce60cba8b601b/lab/paint-read/rows), at `claude/paint-read@2993d8d0`, not in this tree; read there by
-`node lab/paint-read/run.mjs --summary lab/paint-read/rows/<engine>.jsonl`). Firefox 155.0 (Playwright's build 1543,
+`node lab/paint-read/run.mjs --summary lab/paint-read/rows/<engine>.jsonl` (removed; at `e0dd6d4fb`)). Firefox 155.0 (Playwright's build 1543,
 llvmpipe) and Chromium 153 (SwiftShader); 12 rounds a cell, every visit kept, no cell VOID (A/A 0.0–2.0 ms) and none
 saturated (`none`'s p99 0.14–0.17 ms). Medians over rounds, ms:
 

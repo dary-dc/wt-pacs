@@ -19,7 +19,7 @@ behind the ask (`refill: "ask"`). W + B is the window with the head re-ask.
 ## The first run (2026-10-14)
 
 **Rig and fixtures.** Run by a session given only the protocol, the rule and the head trigger's needs. The downloader's
-lab flag `refill` (`head`, `ask`), off by default, two tests, 8/8 mutations caught. `lab/ask-ahead/`, Chromium
+lab flag `refill` (`head`, `ask`), off by default, two tests, 8/8 mutations caught. `lab/ask-ahead/` (removed; at `e0dd6d4fb`), Chromium
 141.0.7390.37, the product's downloader, decoding off, `dbt10_ea1141` HTJ2K (24 frames, 13 637 860 B), `cubic-restart`,
 quinn's defaults, shared stream, one server build (`9240bc85`), relay under `chrt -f 50`. **Deviation from the
 protocol:** the ask is for the last frame (23, 560 018 B), not the largest (14, 571 632 B): every frame is 0.56–0.57 MB,

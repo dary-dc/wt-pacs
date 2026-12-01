@@ -424,7 +424,7 @@ mutation each). **Branch:** `claude/wip-242-CLIENTDEDUP`, then a draft PR.
 
 *Review.* What round 1 found and no row took, client and gate side: S2 (the painter's unused `workerUrl`, and the
 `export` on `placement`, `FUNCTIONS` and `PHOTOMETRIC`), S3 (`client/dev-transport.json.example` removed), S4
-(`lab/telemetry-cost/cost.mjs` built by the lab, not by `client/transport/ts/build.sh`;
+(`lab/telemetry-cost/cost.mjs` (removed; at `e0dd6d4fb`) built by the lab, not by `client/transport/ts/build.sh`;
 `lab/telemetry-cost/README.md`'s run lines say how), S5 (`build.sh`'s ten `npx esbuild` lines through one function,
 the `--product` early exit kept) and S6 (`scripts/gate.sh:194` requires the decoder builds alone for
 `check_equivalence.sh --local`; say in the pull request which hosts now run the step). No capability is lost: each
