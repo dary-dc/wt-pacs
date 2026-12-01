@@ -16,8 +16,7 @@ no record state during a cache read, so a want can ask a frame being read; path 
 B3: Amendment 1 not reflected: the two questions are answered; decoded frames dropped by theory although §9 measured
 OPFS-ASYNC at 493/480 MB/s against the cloud's 125 MB/s decoded fill (fits ~4x there); phone figures are CDD floors;
 LRU eviction designed against "no eviction". M1: heartbeats 17:58 and 18:25 written at 17:32 and 17:37.
-Holds: the refetch paths, the 669 lines removed, the move to the downloader, §11.2's arithmetic.
-Fixtures: none run; the numbers reviewed are §9's (one cloud container, synthetic frames) and one phone's evening.
+Holds: refetch paths, 669 lines out, the move to the downloader. Fixtures: none run; §9's cloud rows and one phone.
 Owner (tonight): (1) keep AV1 view frames on a decode that did not fail, guarded by their bytes' XXH3: yes;
 (2) decoded frames on Friday if the desktop cells fit: no, coded only, decoded next week; (3) no eviction from the
 device's store either, a full store keeps the series in memory: yes.
