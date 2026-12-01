@@ -173,6 +173,9 @@ small enough that every open item has an owner and a next step.
    owner's review"; `final-state.md` §5: conditions 1, 2 (a function check) and 6 (phase 2's merges) met, 3 met only
    reworded, 4 and 5 not met, 7 not checked. CI on `be9f4eca8`: GATE OK in 882 s, the job failed on the unlisted skip
    "the pair's invariants" (also on `claude/unified`). Owed: the owner's word on PR 450, condition 5's skip.
+   LAB-REMOVAL (2026-11-25, `claude/lab-removal` into `claude/eval-release`, draft): the 36 directories of
+   `lab-list.md` §Re-read removed, recovered from `e0dd6d4fb` (no archive tag); the docs name that commit; gate OK.
+   Its merge is the owner's yes to `unified-to-main` item 4. LAB-REMOVAL-REVIEW (2026-11-25): no blocker.
 
 ## Unification (the owner, 2026-11-09)
 
