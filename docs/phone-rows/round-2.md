@@ -11,7 +11,8 @@ Written 2026-11-30 by PHONE-ROUND-2-READY (`claude/work-ledger:docs/queue-2026-1
 It decides the view (row VIEW-DECISION, the owner's, 2026-12-01). Where it differs from §0–§4 below, this section
 holds; §Review to §Re-review 2 are the preparation's history. §Review 3 (2026-11-30) opened one blocker, B1 (the
 laptop suspends after 15 idle minutes by GNOME's default), now fixed in §The owner's commands with m1 and m2, and
-the owner answered what a tie picks (§The decision rule); §Fix 3 says what changed.
+the owner answered what a tie picks (§The decision rule); §Fix 3 says what changed. §Re-review 3 (2026-12-01): the round runs as written; one
+paragraph of the tie rule disagrees with `round_read.py` in one corner (its B1), to settle before step 6's read.
 
 ### What runs
 
@@ -918,3 +919,74 @@ the view (a rule the read contradicts would be read two ways). Nothing else chan
 
 **Not run**: any line on the laptop; the holder against a running logind or a GNOME session; the GPU check against a
 GPU; the code check against a real step 4 pull.
+
+## Re-review 3 (PHONE-ROUND-2-READY-FIX-REVIEW, 2026-12-01)
+
+By a session that wrote none of the round, Review 3 or Fix 3 (`by:` `tRmdwb7B`), from 01:05 UTC. Read: this
+file's §Review 3 and §Fix 3; `git diff ff423b77 40709d3a -- docs lab` (`docs/lines/client.md`, this file,
+`round_read.py`, `round_read_test.py`: nothing outside the brief); systemd's `logind-inhibit.c` at v256 and v257 and
+`logind-dbus.c` at v256, gnome-settings-daemon's `gsd-power-manager.c` and gnome-session's `gnome-session-inhibit.c`
+on their main branches (*source*, fetched today). Run in one 4-core cloud container (no system bus, no GNOME, no GPU,
+no phone): the steps below; logs `claude/work-ledger:docs/queue/PHONE-ROUND-2-READY-FIX-REVIEW/`.
+
+**Verified, no finding.**
+
+* *B1, closed as Review 3 states it, and more.* Fix 3's two sources hold: logind up to v256 skips a block lock of the
+  caller's own user (`if (ignore_uid && i->uid == uid)`), v257 only a `block-weak` one; GNOME's idle-suspend timer is
+  set to 0 while gnome-session reports suspend inhibited (`timeout_sleep = 0; if (!is_action_inhibited (…))`); and
+  `gnome-session-inhibit` forks its command and holds while it runs. Step 1 stops a stale holder, step 2 takes it,
+  §If it stops retakes it, step 6 stops it. Against this container's `systemd-inhibit` the lines start nothing and say
+  why ("Failed to connect to bus"), the doc's failure path; against stand-ins, three runs hold one lock and step 6's
+  stop leaves none (*measured*).
+* *m1, as Review 3 states it*: step 5 prints the first load's `renderer` (the `memory` record, `round-page.js`
+  `glFacts`) and says to stop on `"software"` and read `chrome://gpu`.
+* *m2*: the ask, and step 5's check; in a scratch clone a docs commit keeps the branch, a code commit detaches at the
+  plan's commit, step 6 returns (*measured*).
+* *The tie rule's substance* is the owner's answer: a tie picks the view worker unless round 2 shows a worker cost;
+  the busy page is named synthetic (100 ms every 250 ms, `BUSY_MS`, `BUSY_EVERY_MS`, checked) with what it stands
+  for, *theory*; round 1's numbers match `next-round-results.md` and the evidence page; 256 MiB is `VIEW_MEMORY`.
+* Every `bash` block passes `bash -n`; `round_read_test.py` 9 OK; the comment budget holds; every commit is the
+  owner's identity, no trailer.
+
+**Findings.**
+
+* **B1 (blocker for the read, not the run). The tie rule's text and `round_read.py` pick different views.** The text
+  says "a device's **tie reads as worker** … unless round 2 shows the worker costing more …; then it reads as
+  **page**, and the table above is read with it", and "A tie reads one way too: as page with a cost shown, else as
+  worker". Read so, a phone tie with no cost and a desktop *page* (a page win, or a tie or *not decided* with a worker
+  cost) is the table's worker-page row: **the view worker**, the desktop's loss to the owner. The code keeps the
+  phone's tie a tie and reads the tie-page row: **the page view** (`chosen({"verdict": "tie", "costs": []},
+  {"verdict": "tie", "costs": ["frame change idle"]})`, *measured*; the fix's own test asserts it). "A desktop *not
+  decided* reads as *tie* with the phone deciding" is then false too: the desktop decides. A desktop whose idle frame
+  change is *page better* is enough, so the case is not remote. Which reading is the owner's is the owner's;
+  recommended: **the code's** (the tie-page row mirrors tie-worker, better on one and worse on none, and a cost the
+  desktop shows is "round 2 showing the worker costing more"), so the fix is the text: a device's tie stays a tie in
+  the table, whose tie-tie row is now the view worker, and a tie with a worker cost reads as page. Docs only, one
+  paragraph; the round's rows do not depend on it, so the round runs now and the fix lands before step 6's read is
+  taken as VIEW-DECISION.
+* **m1. Cell D's "software" path has no exit.** (a) The renderer wait has no way out if no load reaches its fill's
+  end (the `renderer` comes with the `memory` record): it waits forever, silent (*measured*: a beacon without it,
+  still waiting). `|| grep -qs '"round ended"' target/round2d/out*/round.jsonl` in the `until` ends it. (b) The remedy
+  turns on *Use graphics acceleration* in the owner's Chrome, a setting kept in that profile's own data directory,
+  which cell D's fresh `--user-data-dir` profiles never read (*source*, recalled; not checked on the laptop): a fresh
+  profile in software is the GPU block list or the driver, and step 5 run again prints `"software"` again, with no
+  next step written. The exit: `export CHROME_FLAGS=--ignore-gpu-blocklist` (`desktop_adb.sh` passes it) and step 5
+  again; still software, skip cell D and read the phone alone (step 6 without `--desktop`; the table reads it as a
+  tie). (c) "Stop it" needs Ctrl-C first: the block's next line waits for the round's end.
+* **m2. The GNOME lock's absence is excused.** The check's text lets "no GNOME line" pass ("a gnome-session without
+  `--list` prints nothing"); `gnome-session-inhibit` has `--list` (*source*, main; the laptop's version not checked),
+  and on GNOME with systemd 256 or older a logind line alone does not keep the laptop up (Fix 3's own source). Say:
+  on GNOME, no `phone round 2` line, turn Automatic Suspend off by hand.
+* **n1.** Re-running step 5 from its first line after a stop records `idle-delay` as the 0 the first run set, and
+  restores 0: the owner's screen-blank setting is lost. **n2.** Step 6's count right after `pkill` can print 1 while
+  logind drops the lock (*theory*). **n3.** "GNOME … suspends on a closed lid itself": with gnome-session's suspend
+  inhibited, gsd-power locks the screen on a closed lid and does not suspend ("Suspend is inhibited but lid is
+  closed, locking the screen", *source*); the lid stays open for cell D's screen anyway. **n4.** A desktop *not
+  decided* with a cost prints no "(the tie read as page)", though `chosen` reads it so.
+
+**Verdict.** B1, m1 and m2 of Review 3 are closed as it states them, and nothing outside the brief changed. One
+blocker, this review's B1: the tie rule's text and its code disagree in one corner of the table; the fix loop
+starts (PHONE-ROUND-2-READY-FIX-2 and its -REVIEW, latest 12-01 12:00 UTC), and it is the owner's to pick the
+reading. **The round is ready to run** from step 0: the rows do not depend on the sentence, only the read does.
+Fixtures and limits: stand-ins for the holders, a scratch clone, synthetic records; no logind, GNOME, GPU, phone or
+laptop here.

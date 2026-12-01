@@ -356,7 +356,9 @@ laptop after 15 idle minutes in step 3), to PHONE-ROUND-2-READY-FIX by 12-01 10:
 (PHONE-ROUND-2-READY-FIX, round-2.md §Fix 3): B1, the laptop held awake from step 2 to step 6 (GNOME's session lock
 around logind's: GNOME asks its session, not logind, before it suspends); m1, cell D's renderer checked on its first
 load; m2, cell D run at the phone's code; the owner's tie rule, a tie picks the view worker unless round 2 shows a
-worker cost (idle frame change, cell M's memory), in the rule and `round_read.py`. Re-review: -FIX-REVIEW.
+worker cost (idle frame change, cell M's memory), in the rule and `round_read.py`. **2026-12-01, re-reviewed**
+(PHONE-ROUND-2-READY-FIX-REVIEW, round-2.md §Re-review 3): B1, m1, m2 closed; the round runs as written; one blocker,
+the tie rule's text against `round_read.py` (a phone tie with a desktop page), to PHONE-ROUND-2-READY-FIX-2 by 12-01 12:00.
 
 The next round's path, in order:
 
