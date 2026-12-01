@@ -144,14 +144,12 @@ test("the memory window without the frame's size is the whole series", () => {
   assert.deepEqual(c.want(), [0, 1, 2, 3, 4]);
 });
 
-/** Page view, a series over its window and no cache: the fill asks the window alone, nearest first, and in ascending order the frames ahead first. */
+/** Page view, a series over its window and no cache: the fill asks the window alone, nearest first. */
 test("page view: the fill of a series over the window asks the window alone", () => {
   const { c } = rig({ frames: 10, budget: 4 });
   assert.deepEqual(c.want(), [0, 1, 2, 3]);
   c.current = 5;
   assert.deepEqual(c.want(), [5, 6, 4, 7]);
-  c.ascending = true;
-  assert.deepEqual(c.want(), [5, 6, 7, 4]);
   assert.deepEqual(rig({ frames: 4, budget: 4 }).c.want(), [0, 1, 2, 3]);
 });
 
@@ -221,14 +219,14 @@ test("the fill of a series over the window ends with the window", () => {
 
 /** In groups past the window, the want is whole groups, at least two: the frame's own and the neighbour on the side it is nearer, nearest first; keyframe-only series keep the frame window. */
 test("in groups, the window is the frame's group and its nearer neighbour", () => {
-  const groups = (c) => [...new Set(wantFrom(c, 50, true, false, 15, 8).map((i) => i >> 3))].sort((a, b) => a - b).join();
+  const groups = (c) => [...new Set(wantFrom(c, 50, true, 15, 8).map((i) => i >> 3))].sort((a, b) => a - b).join();
   assert.deepEqual([3, 4, 0, 49].map(groups), ["0,1", "0,1", "0,1", "5,6"]);
   assert.deepEqual([19, 20].map(groups), ["1,2", "2,3"]);
-  const odd = [...new Set(wantFrom(4, 12, true, false, 3, 3).map((i) => Math.floor(i / 3)))].sort().join();
+  const odd = [...new Set(wantFrom(4, 12, true, 3, 3).map((i) => Math.floor(i / 3)))].sort().join();
   assert.equal(odd, "1,2", "at equal distance, the later group");
-  assert.deepEqual(wantFrom(20, 50, true, false, 15, 8).slice(0, 3), [20, 21, 19]);
-  assert.equal(wantFrom(20, 50, true, false, 40, 8).length, 40);
-  assert.deepEqual(wantFrom(20, 50, true, false, 4, 1), [20, 21, 19, 22]);
+  assert.deepEqual(wantFrom(20, 50, true, 15, 8).slice(0, 3), [20, 21, 19]);
+  assert.equal(wantFrom(20, 50, true, 40, 8).length, 40);
+  assert.deepEqual(wantFrom(20, 50, true, 4, 1), [20, 21, 19, 22]);
 });
 
 /** With a cache the whole series is still wanted past the window: a frame let go is on disk, not asked again. */
@@ -285,16 +283,6 @@ test("worker view: the misses go to the downloader in the want's order, once", a
   c.show(1);
   c.show(1);
   assert.deepEqual(wants, ["5,6,4,7,3,1", "1,3,4,5,6,7"]);
-  assert.deepEqual(calls, []);
-});
-
-/** Under the lab's `waitAhead` the misses go in ascending order from the current frame, wrapping past the last. */
-test("worker view, waitAhead: the want ascends from the current frame and wraps", async () => {
-  const wants = [];
-  const { c, calls } = rig({ frames: 8, held: [0, 2], wants });
-  c.ascending = true;
-  c.show(5);
-  assert.deepEqual(wants, ["5,6,7,1,3,4"]);
   assert.deepEqual(calls, []);
 });
 

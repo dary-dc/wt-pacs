@@ -18,9 +18,9 @@ const toConsumer = (m, transfer = []) => (consumer ?? globalThis).postMessage(m,
 let session = null;
 /**
  * A third decoder helps on four cores, not on two: docs/ARCHITECTURE.md §Resources. `askDepth`, a want's D_min:
- * docs/adr/client-window-depth.md. `span`, the held frames a run may cross: docs/adr/frame-path.md §Experiment 1
+ * docs/adr/client-window-depth.md
  */
-let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, survival: true, refill: "head", askDepth: 4, span: 0 };
+let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, survival: true, askDepth: 4 };
 /** ms, and how many re-dials. `cfg.survival` as an object overrides them; `false` turns all but `decodeMs` off. */
 // A decode deadline firing `frozenMs` late found this thread stopped (a hidden page): docs/reviews/hidden-page-decode.md
 const deadlines = { stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
@@ -252,8 +252,8 @@ function serveWant() {
   const owed = owedAsks().length;
   if (owed === 0) forgetEnded();
   if (wanted.size) {
-    // The run's next frame is waited for; under the lab's `waitAhead`, any of its next k: docs/adr/frame-path.md §3, *Experiment 2*.
-    if (wanted.has(head) && head - Math.min(...wanted) < (cfg.waitAhead || 1)) return;
+    // The run's next frame is waited for: docs/adr/frame-path.md §3, *Experiment 2*.
+    if (head === Math.min(...wanted)) return;
     // The run no longer serves the head: the next ask ends it on the server.
     for (const i of wanted) ended.add(i);
     wanted.clear();
@@ -281,27 +281,22 @@ function forgetEnded() {
   ended.clear();
 }
 
-/**
- * The server ends a running fill for an ask, so the remainder is re-issued on the asked frame's envelope head
- * (`refill: "head"`), right behind the ask (`"ask"`) or once it settles (any other). docs/WIRE.md §An ask during a
- * fill, docs/transport/link-conditions.md §Re-measured, *ASKTHENFILL*
- */
+/** The server ends a running fill for an ask, so the remainder is re-issued on the asked frame's envelope head. docs/WIRE.md §An ask during a fill */
 async function ask(index, s) {
   const gen = generation;
   const ep = epoch;
   // Released once: a second `stream_frames` for the same remainder ends the first and re-sends what it wrote.
-  let holding = cfg.refill !== "ask";
+  let holding = true;
   const release = () => {
     if (!holding || gen !== generation || ep !== epoch) return;
     holding = false;
     asksInFlight -= 1;
     issueFill();
   };
-  if (holding) asksInFlight += 1;
+  asksInFlight += 1;
   issuedAt = performance.now();
   watch();
-  const promise = requestOnce(s, index, cfg.refill === "head" ? release : undefined);
-  if (!holding) issueFill();
+  const promise = requestOnce(s, index, release);
   try {
     const frame = await promise;
     if (gen === generation && ep === epoch) arrived(index, frame);
@@ -346,13 +341,10 @@ function nextRun() {
   return { from, to: runEnd(from, (i) => wanted.has(i)) };
 }
 
-/** The run from `from` over the frames `next` admits, crossing up to `cfg.span` the consumer holds; those arrive with no record and are dropped. */
+/** The contiguous run from `from` over the frames `next` admits. */
 function runEnd(from, next) {
   let to = from;
-  for (let i = from + 1; i - to <= cfg.span + 1; i++) {
-    if (next(i)) to = i;
-    else if (records.has(i) || order.has(i)) break;
-  }
+  while (next(to + 1)) to++;
   return to;
 }
 
@@ -565,7 +557,7 @@ async function openSession(opening) {
   dialled = true;
   TransportSession ??= (await import(cfg.transport ?? DEFAULT_TRANSPORT)).TransportSession;
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
-  const options = { wireBuffers: cfg.wireBuffers ?? cfg.decoders * cfg.perDecoder + 2 };
+  const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = deadlines.dialMs;
   if (cfg.readMin) options.readMin = cfg.readMin;
   if (opening) options.fill = opening;
@@ -591,7 +583,7 @@ async function connect() {
     const gen = generation;
     // The range is known here, so it rides the session URL and is served behind the accept
     // rather than a round trip later. docs/ARCHITECTURE.md
-    const run = cfg.openingAsk !== false ? nextRun() : null;
+    const run = nextRun();
     const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
     adopt(await openSession(opening));
     // A cancel during the dial cannot take back the run its URL carries.
