@@ -167,7 +167,7 @@ runs are a later row.
 **Run, Chromium (2026-11-03): no verdict — this container saturates in every cell.** Chromium 153 on SwiftShader,
 headless, 4 cores; the paint settled by the fence; the eight 512² cells as amended above, interleaved by
 `lab/order.mjs`, 280 runs in `claude/core-clock:lab/frame-clock/rows/chromium.jsonl`
-(`node lab/frame-clock/run.mjs --summary` on it, the driver at `24b80bcd`, removed since). Every busy run's shortest long task was ≥ 200 ms, so no run was void.
+(`node lab/frame-clock/run.mjs --summary` on it, the driver at `f36a747b`, removed since). Every busy run's shortest long task was ≥ 200 ms, so no run was void.
 `page-raf`'s draw p99, median over rounds, against the guard's T/2:
 
 | cell | rounds | `page-raf` draw p99 | T/2 | A/A late, gap p99 | |
