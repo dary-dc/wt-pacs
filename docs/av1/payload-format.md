@@ -84,6 +84,10 @@ the frame.
 * **WebCodecs** (`hardwareAcceleration: 'prefer-software'`, `optimizeForLatency: true`, `copyTo`) when every
   stream of the payload is ≤ 10 bits, `VideoDecoder` exists, and a per-worker, per-layout probe (one tiny bundled unit,
   checksum checked) passes.
+* **A group probes once, at its keyframe**: a frame inside a group (G > 1) has no sequence header, so it takes its
+  keyframe's layouts and its route. *Corrected 2026-12-01 (RELEASE-FIX-LAYOUT):* before, such a frame was probed as
+  `g8` whatever its keyframe's layout; on Firefox, which refuses `g8` and passes `c8`, every inter frame of an 8-bit
+  colour group left its keyframe's decoder and failed by name (`claude/page-runs:docs/reviews/page-runs.md` §3a).
 * **The codec string is the stream's own** (queue row 67 CODECSTR): each keyframe's sequence header gives the AV1 codecs
   parameter string (AV1-ISOBMFF §5) with every optional field — `av01.P.LLT.DD.M.CCC.cp.tc.mc.F`, the level and tier
   of operating point 0 as coded, 31 included — and the decoder is reconfigured only when the string changes. Chromium

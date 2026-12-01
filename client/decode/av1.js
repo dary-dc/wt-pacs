@@ -44,9 +44,13 @@ async function webcodecs(streams) {
   return { wc };
 }
 
-function route(payload, top, avoid) {
+/** The last keyframe's layouts: a frame of its group has no sequence header and decodes where its keyframe did. */
+let group = null;
+
+function route(payload, top, unit, avoid) {
+  if (unit.key || !group) group = layouts(payload, top);
   if (avoid === "av1-webcodecs") return {};
-  if (payload.depth <= 10) return webcodecs(layouts(payload, top));
+  if (payload.depth <= 10) return webcodecs(group);
   if (!cfg.optimal) return {};
   return refusedDeep ? { refusal: refusedDeep } : webcodecs([]);
 }
@@ -55,7 +59,7 @@ export async function decodeFrame(bytes, unit = { key: true }, preview, avoid, o
   if (avoid && !unit.key) throw new Error("a frame inside a group decodes on its group's decoder alone");
   const payload = parsePayload(bytes);
   const [top, low] = units(payload.frames[0], payload.split);
-  let { wc, refusal } = await route(payload, top, avoid);
+  let { wc, refusal } = await route(payload, top, unit, avoid);
   if (wc) {
     try {
       const [t, l] = await Promise.all([wc.picture(top, unit, "top", low ? undefined : out), low && wc.picture(low, { key: true }, "low")]);
