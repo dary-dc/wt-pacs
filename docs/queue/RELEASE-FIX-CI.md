@@ -1,12 +1,11 @@
 state: started
 started: 2026-12-01 17:26 UTC
-heartbeat: 2026-12-01 17:27 UTC
+heartbeat: 2026-12-01 17:32 UTC
 by: nkZXSJF7
-outputs: claude/release-fix-ci e83ad8022
+outputs: claude/release-fix-ci 6b9f97296, draft PR 455 into claude/eval-release
 ## Resume
-Found: CI run 45963539616 (eval-release 1fdb51eb7) GATE OK, job red on "SKIPPED the pair's invariants: no writer
-to hold them against", printed by ingest/coded-frames/pair_contract_test.py beside its own KNOWN GAP mark (no product
-pair writer; not a runner limit). Pushed e83ad8022 on claude/release-fix-ci: the SKIPPED print removed.
-Next: check the test and CI's filter locally (venv with numpy), the gate --quick, draft PR into claude/eval-release,
-CI green on it.
+Done: e83ad8022 (the SKIPPED print removed), 6b9f97296 (docs/lines/release.md); local checks (gap kept, mutant
+fails, CI filter replayed) in PR 455's body. Running: scripts/gate.sh --quick in a cloud worktree (client builds
+made; PYTHON a venv with numpy, xxhash). Next: CI green on PR 455 (gh api repos/dary-dc/wt-pacs/commits/6b9f97296/check-runs),
+the gate's result into PR 455's body, then state done.
 ## Result
