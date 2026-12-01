@@ -1,0 +1,3 @@
+512² new frame             parent 0.48 ms  fix 0.47 ms  fix÷parent median 0.987 [IQR 0.859–1.140], 32 rounds
+4096×3072 new frame        parent 94.98 ms  fix 65.27 ms  fix÷parent median 0.646 [IQR 0.255–3.893], 32 rounds
+4096×3072 window change    parent 0.44 ms  fix 0.45 ms  fix÷parent median 1.000 [IQR 0.899–1.076], 32 rounds
