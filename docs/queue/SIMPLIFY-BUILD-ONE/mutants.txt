@@ -1,0 +1,5 @@
+M1 cut from 12, not 10: pair_contract FAIL lines 2, lossy_test FAIL lines 0
+M2 signed over 10 bits not refused: pair_contract FAIL lines 1, lossy_test FAIL lines 1
+M3 no ceiling at 16: pair_contract FAIL lines 1, lossy_test FAIL lines 0
+M4 the cut ignores the sign: pair_contract FAIL lines 0, lossy_test FAIL lines 1
+MUT-DONE
