@@ -71,6 +71,9 @@ The fix writes on these answers, marked provisional. Also open, not urgent: the 
 * **12-01 13:05 UTC: the owner closed this coordinating session** (no more activity in it). The tick
   `trig_014u6nQFeab2Uv5axrgFoTh8` is disabled; nothing wakes `session_01SC7zGUYeaCJ3j8xUWLpW6z` any more. The last
   worker it started, CACHE-DESIGN-1130-FIX-REVIEW (13:05), runs on its own. The next coordinator starts its own runs.
+* **12-01 14:00 UTC: coordination continues in a local session on the owner's machine.** The owner's answers to
+  questions (1)-(8) are the week's queue's Amendment 2. Rows run through the local account's queue-worker routines
+  (A, B, C), re-pointed at `docs/queue-2026-11-30.md`; the phone round runs in its own local session.
 * Workers' `heartbeat` times have been written wrong (in the future); trust the commit times.
 
 **Before 11-30** (kept for reference): the program and phase 2 are closed (`docs/queue-2026-11-14.md`, amendments 27
