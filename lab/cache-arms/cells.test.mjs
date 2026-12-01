@@ -24,6 +24,11 @@ check(!checks("L", { error: "x" }).ran, "a row that did not run says so");
 check(moduleOf("OPFS-SYNC-aa") === "opfs-sync" && moduleOf("none") === "none", "an A/A twin loads its arm's module");
 check(params("L", "2560", "none").n === 4 + 74 && params("L", "2560", "none").floor === 0, "L at S2: 10 s at 125 MB/s of 17.0 MB frames, no floor for none");
 check(params("W", "512", "stub").n === 4 + 1908 && params("W", "512", "stub").credits === 3, "W at S1: 1 000 MB on credit");
+// A fill key feeds the whole volume, warm frames first, in its loopback fill time: dbts_b1's 50 decoded frames of
+// 17.04 MB in 4.6 s are 185 MB/s, and its coded ones 5.0 MB/s.
+const b1 = params("L", "b1-decoded", "none");
+check(b1.n === 4 + 50 && Math.abs(b1.rate - 185.2) < 0.1 && b1.w * b1.h === 2560 * 3328, "L at b1-decoded: 50 frames at 185 MB/s");
+check(Math.abs(params("L", "b1-coded", "none").rate - 5.04) < 0.01, "L at b1-coded: 5.0 MB/s");
 check(params("O", "3328", "stub").n === 32 && params("O", "512", "stub").n === 256, "O: 32 × S3, 256 × S1");
 check(sameSet(E_STEPS.at(-1).expect, ["D", "A"]) && E_STEPS.length === 5, "E's sequence ends {A, D}");
 

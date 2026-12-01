@@ -9,7 +9,7 @@ import path from "node:path";
 import { chromiumAt, chromiumPath, firefoxAt, parent, processPss, staticHost, tree } from "../opfs-cache/browser.mjs";
 import { order, williams } from "../order.mjs";
 import { throttleTree } from "../scripts/cpu_throttle.mjs";
-import { checks, E_STEPS, keptOnReopen, lBars, pageQuery, params, pilotOf, pssGrowth, sameSet, SIZES } from "./cells.mjs";
+import { checks, E_STEPS, keptOnReopen, lBars, pageQuery, params, pilotOf, pssGrowth, sameSet, shapeOf } from "./cells.mjs";
 
 const HERE = new URL(".", import.meta.url).pathname;
 const WORK = path.join(HERE, "work");
@@ -160,7 +160,7 @@ const version = () => execFileSync(ENGINE === "firefox" ? process.env.FIREFOX_PA
 const host = () => ({ browser: version(), cpus: readFileSync("/proc/cpuinfo", "utf8").match(/^processor/gm).length,
   memMiB: Math.round(Number(/MemTotal:\s+(\d+)/.exec(readFileSync("/proc/meminfo", "utf8"))[1]) / 1024) });
 
-if (!SIZES[SIZE] || !params(CELL, SIZE, "none")) throw new Error(`no cell ${CELL} at ${SIZE}`);
+if (!shapeOf(SIZE) || !params(CELL, SIZE, "none")) throw new Error(`no cell ${CELL} at ${SIZE}`);
 const origin = await staticHost();
 const ROUNDS = Number(arg("--rounds", williams(ARMS.length).length));
 write({ settings: true, cell: CELL, engine: ENGINE, size: SIZE, throttle: THROTTLE, mutant: MUTANT || null, pilot: PILOT, at: new Date().toISOString(), host: host(),
@@ -177,5 +177,5 @@ for (let round = 0; round < ROUNDS; round++) {
     prev = unit;
   }
 }
-if (CELL === "L" && ARMS.includes("none")) write({ summary: true, cell: CELL, bars: lBars(rows, { frameBytes: SIZES[SIZE][0] * SIZES[SIZE][1] * 2, pilot: PILOT }) });
+if (CELL === "L" && ARMS.includes("none")) write({ summary: true, cell: CELL, bars: lBars(rows, { frameBytes: shapeOf(SIZE)[0] * shapeOf(SIZE)[1] * 2, pilot: PILOT }) });
 process.exit(0);

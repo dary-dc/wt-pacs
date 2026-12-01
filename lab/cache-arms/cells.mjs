@@ -2,6 +2,16 @@
 import { balanced } from "../order.mjs";
 
 export const SIZES = { 512: [512, 512], 2560: [2560, 3328], 3328: [3328, 4096] };
+/** L as one timed DBT volume's fill at its loopback fill time, decoded or at the view's mean coded frame: README §Fills. */
+export const FILLS = {
+  "a1-decoded": { wh: [1142, 1785], frames: 56, fillMs: 1700 },
+  "a1-coded": { wh: [512, 80], frames: 56, fillMs: 1700 },
+  "b1-decoded": { wh: [2560, 3328], frames: 50, fillMs: 4600 },
+  "b1-coded": { wh: [512, 453], frames: 50, fillMs: 4600 },
+  "c1-decoded": { wh: [976, 2513], frames: 69, fillMs: 2000 },
+  "c1-coded": { wh: [512, 86], frames: 69, fillMs: 2000 },
+};
+export const shapeOf = (size) => SIZES[size] ?? FILLS[size]?.wh;
 export const HELD = 4;
 const RATE_MBPS = 125;
 const SECONDS = 10;
@@ -14,10 +24,12 @@ export const moduleOf = (arm) => arm.replace(/-aa$/, "").toLowerCase();
 
 /** The page's query for one arm in one cell at one size. */
 export function params(cell, size, arm, extra = {}) {
-  const [w, h] = SIZES[size];
+  const [w, h] = shapeOf(size);
   const mb = (w * h * 2) / 1e6;
+  const fill = FILLS[size];
   const base = { arm: moduleOf(arm), w, h, held: HELD, cineEvery: size === "512" ? 1 : 6, series: `${cell}-${size}`, floor: arm === "none" ? 0 : FLOOR };
-  const late = { ...base, n: HELD + Math.ceil((RATE_MBPS * SECONDS) / mb), rate: RATE_MBPS };
+  const late = fill ? { ...base, n: HELD + fill.frames, rate: (fill.frames * mb * 1e3) / fill.fillMs }
+    : { ...base, n: HELD + Math.ceil((RATE_MBPS * SECONDS) / mb), rate: RATE_MBPS };
   const by = {
     L: late,
     W: { ...base, n: HELD + Math.ceil(W_MB / mb), credits: 3 },
