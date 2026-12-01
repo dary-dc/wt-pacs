@@ -18,3 +18,5 @@ exit 0, 11 named skips (`RELEASE-FIX-LAYOUT/gate.txt`); draft PR 454. Next: RELE
 * For the owner: only keyframes say what format a group is; the frames after a colour keyframe were taken for grey,
   and Firefox, refusing grey, sent them to a decoder that never saw their keyframe. Now they follow their keyframe.
   No cost, the grey DBT view unchanged. No owner decision.
+* CI on PR 454: `deploy` green; `gate` red only on the workflow's skip list (`SKIPPED the pair's invariants: no writer
+  to hold them against`), the same line that fails the base `1fdb51eb7` (job 140386786991): RELEASE-FIX-CI's, not this PR's.
