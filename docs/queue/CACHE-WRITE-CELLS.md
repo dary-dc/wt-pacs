@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-01 14:13 UTC
-heartbeat: 2026-12-01 14:19 UTC
+heartbeat: 2026-12-01 14:20 UTC
 by: xR4w86ti
 outputs: claude/cache-arms ce0e6706 (the fill keys); rows landing in lab/cache-arms/rows/chromium-1201
 ## Protocol (written 2026-12-01 14:17 UTC, before any counted run)
@@ -29,5 +29,7 @@ on Chromium 158 beside §9's 493 / 480 MB/s on Chromium 153. The decoded feeds a
 ## Resume
 Fill keys built and tested (ce0e6706, cells.test.mjs, its mutant killed). Counted runs started 14:17 UTC:
   bash lab/cache-arms/rows/fills-1201.sh   (skips a key whose rows are pushed; commits rows per key)
+a1-decoded pushed (dfee341a); the others land per key. Then W (amendment 1):
+  node lab/cache-arms/run.mjs --cell W --size 2560 --arms opfs-async,opfs-sync --rounds 2 --pilot lab/cache-arms/pilot-chromium.json --out lab/cache-arms/rows/chromium-1201/W-2560.jsonl
 Next: read the rows by the rule above, the README's §Fills section, docs/lines/client.md, the result.
 ## Result
