@@ -1,6 +1,6 @@
 state: done
 started: 2026-12-01 16:07 UTC
-heartbeat: 2026-12-01 16:25 UTC
+heartbeat: 2026-12-01 17:12 UTC
 by: q7TBce9P
 outputs: claude/failed-frame-withheld-release 48bbd2faa (merge 554011c80), draft PR 452 into claude/eval-release; comment on PR 438
 ## Resume
@@ -14,6 +14,7 @@ Timing (measured, node step bench, ABBA against the parent, docs/queue/RELEASE-F
 (0.96-1.02, A/A 0.97); page-view step +0.04 us (median ratio 1.08 of ~0.5 us, A/A 0.95-1.02), one Map lookup;
 derived: under 0.01 % of a 1 ms paint. No browser cell timed or run of a withheld frame (named untested).
 Gate --quick green (733 s), skips named in PR 452; three absence checks by hand OK. Draft PR 452; PR 438 told.
+CI: gate OK, the job red on the base's unlisted skip (the pair's invariants), RELEASE-FIX-CI's; said on PR 452.
 Fixtures: node rigs with fake client/transport, no-op paint; 4-core cloud container.
 For the owner: a frame that cannot be delivered now shows as blank instead of the previous slice under the new
 number, and is not asked again on every step; a frame lost to a dropped connection is asked once more first.
