@@ -13,6 +13,11 @@ exact frame bit for bit, and only checked claims on screen.
 
 ## In flight
 
+* **The view's label is neutral** (RELEASE-LABEL, 2026-12-01, `claude/release-label`, a draft into
+  `claude/eval-release`; `visually-lossless` 2 answered by the owner, queue 2026-11-30 Amendment 1): *AV1 view*,
+  *AV1 view · fetching lossless…*, *Lossless check failed · AV1 view shown*, and the lossless button's way back
+  reads *AV1 view*; *✓ Lossless* stays the one quality claim. Test first (failed on `709c30963`), six mutants caught.
+  The ratio item 2 proposed (*about N : 1*) is not shown: the owner's answer named the label only.
 * **The next AV1 unit while the last is read back** (DECODE-OVERLAP, 2026-11-24, `claude/decode-overlap`, PR 447, a draft
   into `claude/unified`): the read-back is 39–46 % of a WebCodecs frame on `dbts_b1-q8-g8` in the cloud, measured; the
   overlap built, tests mutated; on the 4-core host the bench's span is +3.5 % at 1× and −21.5 % at a 4× throttle
