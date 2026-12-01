@@ -99,6 +99,8 @@ small enough that every open item has an owner and a next step.
   (yes, recommended), C not rerun; §6's rule names no carrier if only (b) holds (the page's reading).
   The weekend brief 2026-11-27 (BRIEF-WEEKEND): [`reviews-2026-11-27.md`](../reviews-2026-11-27.md), every page's yes or
   no in one table with its edge of the order, the rows since BRIEF-MON, what did not fit; CACHE-DESIGN-1124 never ran.
+  The release audited 2026-12-01 (SIMPLIFY-AUDIT): [`simplify-fable.md`](../proposals/simplify-fable.md) §6, at
+  `claude/eval-release` `1fdb51eb`: P1–P11 on the tip, 22 items, six PRs by gain over risk, twelve yes-or-no lines.
 
 ## Open (ordered)
 
