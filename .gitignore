@@ -5,6 +5,7 @@
 /target/
 lab/other-clients/h3/target/
 lab/metadata-store/update-link/target/
+lab/target/
 
 # Generated Quinn modules (crates.io 0.11.11 + patches/quinn-0.11.11-mtu-gso.patch).
 /patched/quinn/src/**
