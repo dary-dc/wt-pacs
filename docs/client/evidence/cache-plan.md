@@ -982,18 +982,23 @@ series' bytes (**measured**, three volumes, `delivery-per-link.md` §3).
 | **R5 a simpler client** (the owner's) | one owner of "are these bytes here?" | coded, in the downloader: one rule ("a frame whose bytes are kept is dispatched from them") closes paths 1, 2, 4, 5 and 6 in both views, and removes the view's three writers and its read-back path (§11.6: ~1 000 lines out, ~250 in, **derived**); decoded: a writer, a re-check, a lock and a hold-until-written rule in the view, the page view without one | survives | **does not survive** |
 | **R6 latency of a revisit** (added) | a held frame skips the wire | an exact frame on CR (400 ms RTT) took 6.2–7.1 s, on LTE 459–689 ms (**measured**, `delivery-per-link.md` §3); a coded revisit pays the decode alone (**derived**) | survives where the wire binds; nothing gained where the decode binds | survives everywhere P1 holds |
 | **R7 the link dropping** (added) | held frames stay readable with no link | a lift, a dead zone: the held series is still read (**theory**) | survives | survives |
-| **R8 the fill's speed** (added, a cost) | the cache's writes must not slow the fill | a fill writes the decode rate: decoded ~358 MB/s, coded ~10 MB/s (**derived**); a phone promises "at least 5 MB/s" and class V "at least 150 MB/s" sequential write (**source**, Android CDD [8.2/H-0-1], [8.2/H-1-1], as quoted in `cache.md` §4) | a write behind holds at most the series' 23 MB in memory, so nothing waits (**derived**) | a frame leaves the window only once written (`cache-options.md` §3, **source**), so under ~358 MB/s the fill slows to the flash's rate, ×2.4 at the class-V floor (**derived**); or writes are dropped and the frame is fetched again |
+| **R8 the fill's speed** (added, a cost) | the cache's writes must not slow the fill | a fill writes at its decode rate. **Phone** (`dbts_b1`, ~21 frames a second): decoded ~358 MB/s, coded ~10 MB/s (**derived**), against write rates the CDD promises as floors, "at least 5 MB/s" and class V "at least 150 MB/s" sequential (**source**, Android CDD [8.2/H-0-1], [8.2/H-1-1], as quoted in `cache.md` §4); the owner's phones' sustained write is **unknown**. **Desktop** (the cloud host): a decoded fill writes 125 MB/s (§8.3 W, cache-io-thread), and OPFS-ASYNC wrote 493 / 480 MB/s at S2 / S3 on Chromium (**measured**, §9, one 4-vCPU container, synthetic frames), so decoded frames keep up there ~4× (**derived**) | a write behind holds at most the series' 23 MB in memory, so nothing waits, on any device (**derived**) | the window's fill is not slowed: "frames wait in memory until written" (`cache-options.md` §3, **source**). A frame leaves the window only once written, so where the flash writes under the decode rate the fill past the window (the series written through) slows to the flash's rate, ×2.4 at the class-V floor on a phone (**derived**); on the desktop host, not at all (**derived**). Open on a phone until measured *(corrected 2026-12-01, B3: it read "under ~358 MB/s the fill slows to the flash's rate", without saying which fill, and set the phone against floors as if measured)* |
 | **R9 flash and quota** (added, a cost) | bytes written per series first opened | 852 MB against 23.2 MB, 37 times more; ~90 series against ~3 300 at 60 % of a 128 GB phone (**derived**, `cache-options.md` §3) | 1× the wire | 37× the wire |
 
 **What survives.** R1, R2, R3, R6 and R7 survive for any cache that keeps what arrived. R4 survives only for decoded
 frames and only where P1 comes out under a decode. R5 survives only for coded bytes kept where the wire is decided.
-R8 is decisive: decoded frames cannot be the guarantee of "never fetched again" on a phone whose flash writes under
-~358 MB/s, because they either slow the fill (a slowdown the standing rules block) or drop writes (the requirement
-broken). Coded bytes can, at any write rate a phone promises.
+R8 decides nothing by theory alone: on the desktop host decoded frames keep up ~4× (**derived** from **measured**
+rates); on a phone they keep up only if its flash sustains ~358 MB/s, which no phone here was measured at. Coded bytes
+keep up on every device at any rate a phone promises, so they are the **base**; decoded frames are an arm that
+CACHE-WRITE-CELLS measures (Amendment 1: "measured as an arm, not dropped by theory"), with §11.7's rule for its
+result written before it runs. *(Corrected 2026-12-01, B3: it read "R8 is decisive: decoded frames cannot be the
+guarantee … on a phone whose flash writes under ~358 MB/s", which this file's §9 rates contradict on the desktop.)*
 
 ### 11.3 · The criteria, written before the choice
 
-§8.3's bars measured stores at three frame sizes. The product needs fewer, and some differently:
+§8.3's bars measured stores at three frame sizes. The product needs fewer, and some differently. (§11.3 and §11.5 landed
+in one commit, `35e39006`: the criteria came before the choice in the text's order, not provably in time. N8 is the
+owner's, N9 the week's order; neither is derived from D4.)
 
 | # | criterion | from | why the product needs it |
 | ---: | --- | --- | --- |
@@ -1003,7 +1008,7 @@ broken). Coded bytes can, at any write rate a phone promises.
 | N4 | **Exact or refused; the view as it arrived.** Every frame painted as exact passed the check a first arrival passes; a kept view frame is the bytes that arrived, by their stored XXH3, and is never labelled exact; a damaged or torn copy is found before use, dropped and asked once | T, K | the clinical invariant (`exactness-in-production.md`) |
 | N5 | **No memory per frame.** The cache's memory does not grow with the frames it keeps; its constant is reported, not barred, for Friday | replaces L's PSS bar | the 64 MiB slack was set by the rig's 512² frame, not by a product need; the constant (~90 MiB on Chromium, **measured**, `cache.md` §2) goes to the phone's cell M |
 | N6 | **Every engine runs the product.** A store refused (private window, no OPFS, quota) falls back; the view never fails for it | P, Q | readers' browsers |
-| N7 | **Never evict a series open in a tab** | E | a tab's revisits |
+| N7 | **Nothing evicted** for Friday: a full store keeps that series' new frames in memory (**provisional: the owner's answer pending**, §11.11 question 5); after Friday, at the least never a series open in a tab | E; Amendment 1, 20:35: "no eviction from the cache" | a tab's revisits, and the owner's word *(corrected 2026-12-01, B3: it read "Never evict a series open in a tab", and §11.6 evicted the others)* |
 | N8 | **Simpler.** Fewer lines, one place decides wire or local | the owner (R5) | the release is to be simplified before `main` |
 | N9 | **Both views.** It works whatever VIEW-DECISION picks | the week's order | the view is decided 12-01, after this design |
 
@@ -1025,7 +1030,7 @@ which are the whole field of stores, §2, or none); the window's size.
 | D2 decoded, OPFS-ASYNC | as D1 | as D1 | as D1 | holds | as D1 | as D1 | as D1 | as D1 |
 | D3 coded, in tab only (memory) | holds in the tab; **fails** across visits | holds (**theory**) | a decode, ≤ refetch | the decode's check | grows with the series (up to its coded bytes) | holds | simpler | holds |
 | **D4 coded, in tab and OPFS-ASYNC, in the downloader; memory where refused** | **holds** | holds (**theory**: a 0.46 MB copy a frame, an async write nothing waits on) | a decode, ≤ refetch where the wire's round trip exceeds the read (**theory**, M2) | the stored bytes' XXH3, then, for an exact frame, the decode's check | writes in flight only (at most the series' coded bytes); **not met where OPFS refuses**: memory up to 256 MiB of coded bytes | memory where refused | **simpler** (§11.6) | **holds** |
-| D5 D4 plus decoded frames on flash, written when the flash keeps up | holds (D4's) | holds if writes are dropped, never waited on | the fastest, if P1 holds | holds | adds D1's constant | as D4 | adds back a writer | as D4 |
+| D5 D4 plus decoded frames on flash, written when the flash keeps up (an arm CACHE-WRITE-CELLS measures; not on Friday, **provisional: the owner's answer pending**, §11.11 question 4) | holds (D4's) | holds if writes are dropped, never waited on | the fastest, if P1 holds | holds | adds D1's constant | as D4 | adds back a writer | as D4 |
 | D6 a larger memory window | **fails** past it | — | — | holds | **fails**: more memory | holds | simplest | holds |
 
 **The store for coded bytes** (frames of ~0.46 MB, the size of §8.3's S1 at 512² × 16 bits):
@@ -1055,9 +1060,17 @@ from them, never asked of the wire. The decoded memory window stays as it is.** 
 2. The downloader is where the bytes arrive and where the wire is decided, in both views (`downloader.js`: one worker
    owns the session, every frame's record and the queue). One rule there closes paths 1, 2, 4, 5 and 6.
 3. Coded bytes are written at the wire's rate (~10 MB/s at the phone's fill, **derived**); a write behind holds at
-   most the series' coded bytes in memory, so nothing waits on flash (N2, **derived**). Decoded frames ask ~358 MB/s
-   and either slow the fill or break N1 (R8, **derived**), so they cannot be the guarantee.
-4. A revisit decodes the kept bytes: today's refetch minus the wire, so never later (N3, **derived**).
+   most the series' coded bytes in memory, so nothing waits on flash, on any device (N2, **derived**). Decoded
+   frames ask ~358 MB/s on the phone, where flash rates are unmeasured, and 125 MB/s on the desktop host, where
+   OPFS-ASYNC was measured at ~490 MB/s (R8): they may fit on a desktop and are open on a phone, so they are an arm
+   added to D4 (D5), not the guarantee. *(Corrected 2026-12-01, B3: it read "either slow the fill or break N1 (R8,
+   **derived**), so they cannot be the guarantee".)*
+4. A revisit reads and decodes the kept bytes; today's refetch decodes the same bytes after the wire. A mid-group
+   revisit re-decodes from the keyframe in both. So a revisit is never later wherever the wire's round trip exceeds
+   the read: 0.53 ms a frame at S1 on Chromium, 4.6 ms on Firefox (**measured**, synthetic frames, `cache.md` §2 and
+   §9), against round trips of tens to hundreds of milliseconds on every link of the delivery run (N3, **theory**).
+   *(Corrected 2026-12-01, M2: it read "today's refetch minus the wire, so never later (N3, **derived**)", leaving
+   out the read.)*
 5. The bytes' own XXH3, written beside them, finds a damaged copy before any decode (`exactness-in-production.md`,
    *A client cache*: "With a coded-bytes digest, the cache case is found before any second decode", **source**). For
    an exact frame the decode's own check follows, the one every first arrival passes (N4). A view frame has no
@@ -1067,7 +1080,8 @@ from them, never asked of the wire. The decoded memory window stays as it is.** 
 7. The native client already keeps coded bytes, a file a frame, re-checked by the decode (`native/README.md` §8.4,
    built 2026-10-28), so one design serves both clients.
 8. **It costs**: R4 (a revisit and a reopen decode again: no decode work saved), and the 2026-10-10 rule "no
-   re-decoding" for the persistent tier: the owner's question, §11.11.
+   re-decoding" for the persistent tier, which the owner set aside for the cache on 11-30 (Amendment 1: "re-decoding
+   from local coded bytes is allowed"; §11.11 question 1, answered).
 
 ### 11.6 · The minimal design for Friday, and its build brief
 
@@ -1127,7 +1141,9 @@ downloader: **a frame the cache holds that has no record gets a `reading` record
    sends that series' later writes to memory and deletes nothing; the frames already on disk stay readable. OPFS
    refused at open (a private window) keeps the series in memory. Memory is bounded at 256 MiB of coded bytes, ~580
    `dbts_b1` view frames (**derived**, 256 MiB ÷ 0.464 MB), so one series fits; past the bound a frame is not kept
-   (N1's exception).
+   (N1's exception). With no eviction there is no Web Lock: two tabs on one series each write whole files
+   (`createWritable` swaps at close on Chromium, `cache-options.md` §4), the later close wins, and both copies are
+   the same bytes.
 6. The view's frame store, the controller and the window are unchanged but for what the old cache leaves behind. The
    decoded writers leave after CACHE-WRITE-CELLS has run on them (B3's rule, §11.7).
 
@@ -1207,6 +1223,11 @@ writers still there behind the lab's `?writer=` (off by default), and the remova
 | open part | what decides it |
 | --- | --- |
 | **Decoded frames on flash as an accelerator** (D5): revisits and reopens without a decode (R4) | P1, the phone's cold read and XXH3 of a 17 MB frame against a decode (133–135 ms on one decoder; up to G × that for a mid-group revisit), and P2, the writes dropped whenever behind, the fill timed beside none (`§6`) |
+| **CACHE-WRITE-CELLS' result, read by a rule written before it runs** (B3) | D4 is the base under any outcome: D5 adds to it and removes nothing. If decoded writes keep up on the cloud's Chromium (fill and first picture no slower than coded-only beyond noise, no write behind at the fill's end), D5 is a candidate for desktops, and enters Friday's build only on the owner's yes to §11.11 question 4 (**provisional: the owner's answer pending**; recommended: next week); else next week, with the phone's measured write rate. If they fall behind or slow the fill, D5 waits for P1 and P2 on a phone. Either way the decoded writers are removed only after the cells have run on them (§11.6). The cells are one cloud host: they say nothing of a phone |
+| **Eviction** (none on Friday, **provisional: the owner's answer pending**, §11.11 question 5) | a quota cell per engine; if a store fills in use, the least recently opened series no tab holds, with a Web Lock per series (the design §11.6 carried before 12-01) |
+| **The view's identity and check** | the ingest writes its payloads' digest into the metadata (`ingest_coded.py` computes one and prints it), so a re-ingested view is told apart; digests of the view's decoded frames, written at ingest, give it a check of its own (§11.11 question 3's alternative) |
+| **Path 4 at G > 1** | a lost decoder's mid-group frame re-read with its group from the keyframe, from the cache, instead of failing by name (§11.6 item 4) |
+| **The opening run**, if §11.6 item 3 took the fallback | the open's time, measured on a phone; a listing kept in memory across the tab's series |
 | **Bytes ahead of the window**: the wire fills the series' coded bytes past the decoded window, the decoders only the window | LTE and LOSS cells: a read through the series' latency against the bytes of series not read through |
 | **G**, which sets a revisit's re-decode (8 frames by no measurement, `docs/defaults.md`) | the G decision; at G = 1 a revisit costs one decode |
 | A smaller decoded window on phones, now that a revisit is local | cell M's memory after loads, against revisit latency |
@@ -1229,7 +1250,7 @@ Its cells are unrun on this account. **Measured** on Firefox 159 (§9): OPFS-ASY
 S3, against the ~10 MB/s a coded fill writes; its reopen 4.6 ms a frame at S1, the coded frame's size, against a
 133–135 ms decode; no store in a private window (`SecurityError`), so memory there. **Assumed**: Gecko's
 `createWritable` close leaves a whole file or none (not traced; the XXH3 beside the bytes catches either way); Web
-Locks in a dedicated worker; Gecko's quota refusal by one of the two names `store-worker.js` already handles; Firefox's
+Gecko's quota refusal by one of the two names `store-worker.js` already handles; Firefox's
 memory cost of the store, unmeasured.
 
 ### 11.10 · For the owner, in plain words
