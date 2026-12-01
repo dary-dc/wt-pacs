@@ -1,0 +1,75 @@
+ok  phone worker | desktop worker -> the view worker, for both
+ok  phone worker | desktop worker+cost -> the view worker, for both
+ok  phone worker | desktop page -> the view worker (the phone is the target); the desktop's loss to the owner
+ok  phone worker | desktop page+cost -> the view worker (the phone is the target); the desktop's loss to the owner
+ok  phone worker | desktop tie -> the view worker, for both
+ok  phone worker | desktop tie+cost -> the view worker (the phone is the target); the desktop's loss to the owner
+ok  phone worker | desktop not decided -> the view worker, for both
+ok  phone worker | desktop not decided+cost -> the view worker (the phone is the target); the desktop's loss to the owner
+ok  phone worker | desktop absent -> the view worker, for both
+ok  phone worker+cost | desktop worker -> the view worker, for both
+ok  phone worker+cost | desktop worker+cost -> the view worker, for both
+ok  phone worker+cost | desktop page -> the view worker (the phone is the target); the desktop's loss to the owner
+ok  phone worker+cost | desktop page+cost -> the view worker (the phone is the target); the desktop's loss to the owner
+ok  phone worker+cost | desktop tie -> the view worker, for both
+ok  phone worker+cost | desktop tie+cost -> the view worker (the phone is the target); the desktop's loss to the owner
+ok  phone worker+cost | desktop not decided -> the view worker, for both
+ok  phone worker+cost | desktop not decided+cost -> the view worker (the phone is the target); the desktop's loss to the owner
+ok  phone worker+cost | desktop absent -> the view worker, for both
+ok  phone page | desktop worker -> the page view, for both
+ok  phone page | desktop worker+cost -> the page view, for both
+ok  phone page | desktop page -> the page view, for both
+ok  phone page | desktop page+cost -> the page view, for both
+ok  phone page | desktop tie -> the page view, for both
+ok  phone page | desktop tie+cost -> the page view, for both
+ok  phone page | desktop not decided -> the page view, for both
+ok  phone page | desktop not decided+cost -> the page view, for both
+ok  phone page | desktop absent -> the page view, for both
+ok  phone page+cost | desktop worker -> the page view, for both
+ok  phone page+cost | desktop worker+cost -> the page view, for both
+ok  phone page+cost | desktop page -> the page view, for both
+ok  phone page+cost | desktop page+cost -> the page view, for both
+ok  phone page+cost | desktop tie -> the page view, for both
+ok  phone page+cost | desktop tie+cost -> the page view, for both
+ok  phone page+cost | desktop not decided -> the page view, for both
+ok  phone page+cost | desktop not decided+cost -> the page view, for both
+ok  phone page+cost | desktop absent -> the page view, for both
+ok  phone tie | desktop worker -> the view worker (better on one, worse on none)
+ok  phone tie | desktop worker+cost -> the view worker (better on one, worse on none)
+ok  phone tie | desktop page -> the page view
+ok  phone tie | desktop page+cost -> the page view
+ok  phone tie | desktop tie -> the view worker, by round 1's busy page (round 2 shows no worker cost)
+ok  phone tie | desktop tie+cost -> the page view
+ok  phone tie | desktop not decided -> the view worker, by round 1's busy page (round 2 shows no worker cost)
+ok  phone tie | desktop not decided+cost -> the page view
+ok  phone tie | desktop absent -> the view worker, by round 1's busy page (round 2 shows no worker cost)
+ok  phone tie+cost | desktop worker -> the page view, for both
+ok  phone tie+cost | desktop worker+cost -> the page view, for both
+ok  phone tie+cost | desktop page -> the page view, for both
+ok  phone tie+cost | desktop page+cost -> the page view, for both
+ok  phone tie+cost | desktop tie -> the page view, for both
+ok  phone tie+cost | desktop tie+cost -> the page view, for both
+ok  phone tie+cost | desktop not decided -> the page view, for both
+ok  phone tie+cost | desktop not decided+cost -> the page view, for both
+ok  phone tie+cost | desktop absent -> the page view, for both
+ok  phone not decided | desktop worker -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided | desktop worker+cost -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided | desktop page -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided | desktop page+cost -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided | desktop tie -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided | desktop tie+cost -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided | desktop not decided -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided | desktop not decided+cost -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided | desktop absent -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided+cost | desktop worker -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided+cost | desktop worker+cost -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided+cost | desktop page -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided+cost | desktop page+cost -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided+cost | desktop tie -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided+cost | desktop tie+cost -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided+cost | desktop not decided -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided+cost | desktop not decided+cost -> no decision: the numbers to the owner, nothing removed
+ok  phone not decided+cost | desktop absent -> no decision: the numbers to the owner, nothing removed
+chosen against the text: 72 pairs, 0 disagree
+device against the bullets: 1024 class sets, 0 disagree
+printed mark: 128 device reads, 0 disagree
