@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-01 for the cache (CACHE-DESIGN-1130-FIX-REVIEW); otherwise 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
+Last verified 2026-12-01 for the cache (CACHE-BUILD-MINIMAL, built; CACHE-DESIGN-1130-FIX-REVIEW); otherwise 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
 `claude/direction`'s line doc of 2026-11-12; the owner's decisions of 2026-11-14 to 16 folded 2026-11-17 from
 `claude/work-ledger:docs/queue-client-2026-11-14.md`.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design, its rules, decisions and open
@@ -135,7 +135,13 @@ exact frame bit for bit, and only checked claims on screen.
   cache's open, by a pre-stated rule; decoded frames an arm for CACHE-WRITE-CELLS; no eviction. Three owner answers
   pending (§11.11 questions 3-5), each place marked provisional. Re-reviewed 2026-12-01 (CACHE-DESIGN-1130-FIX-REVIEW,
   §11.14): no blocker; four corrections the build takes with §11.6 (two tests' mutants, a kept head's priority, one
-  PR removing the decoded writers, the provisional marks); M1 open for the coordinator. Next: CACHE-BUILD-MINIMAL.
+  PR removing the decoded writers, the provisional marks); M1 open for the coordinator. **Built 2026-12-01**
+  (CACHE-BUILD-MINIMAL, §11.15, `claude/cache-design-1130`): `client/transport/cache.js` and the downloader's
+  `reading` state, on by default in both views; the view's decoded cache and its three writers removed (C3); 17 node
+  tests and the `--tabs` browser check (both views), each mutated; disk writes wait until nothing is owed (the first
+  build slowed a first open's fill ×1.46 on the page view, **measured**); as built, no difference from the parent beyond
+  an A/A pair on a synthetic 200-frame loopback series. Owed: the cells on the three DBT volumes at CLEAN and LTE, the
+  gain cells, Firefox, a phone. Next: its review.
 * **Two failures from the phone run**, each owed theory, a simulated reproduction, a failing test and its fix as a
   draft PR, then a review: a failed Lossless not retried after a lossy fill; a hidden page losing its AV1 decoder
   mid-group.
@@ -243,7 +249,7 @@ exact frame bit for bit, and only checked claims on screen.
 
 | PR | what | state |
 | --- | --- | --- |
-| #426 | UNIFIED-SIMPLIFY, 2026-11-22: P9's moves (the depth cut in `decode/`, one clock helper, the store worker as `client/view/store-worker.js`); P11, S6 found landed; S7 and P3's residue wait on their pages | draft into `claude/unified`; review owed (UNIFIED-SIMPLIFY-REVIEW) |
+| #426 | UNIFIED-SIMPLIFY, 2026-11-22: P9's moves (the depth cut in `decode/`, one clock helper, the store worker as `client/view/store-worker.js` (removed 2026-12-01, last at `709c3096`)); P11, S6 found landed; S7 and P3's residue wait on their pages | draft into `claude/unified`; review owed (UNIFIED-SIMPLIFY-REVIEW) |
 | #367, #250 | the demo tip into `claude/core`, then `claude/core` into `main` | open; the owner's word |
 | #382 | the unified branch's review record | open |
 | #401 | stage A of the merge queue: the client line's 62 branches into `claude/merge-a-client` (2026-11-15), the gate and `demo-check.mjs` green; reviewed 2026-11-15, no blocker (`direction`'s line-doc sections owed to the plan's §6 item 5) | draft |

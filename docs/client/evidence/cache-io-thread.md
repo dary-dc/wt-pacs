@@ -23,7 +23,7 @@ against today's path. Paint first: it is the latency-critical path; the cache wr
 **The question:** which arm keeps the shown frame on time while a fill writes, sustains the fill's write rate, and
 reads a memory miss fastest, per engine. **A** a sync access handle in the view worker; **B** the async API in the view
 worker (`createWritable` to write; `getFile()`, then `slice().arrayBuffer()` to read); **C** a store worker with a sync
-handle, `client/view/store-worker.js` as built. A and B each in two orders: **write on arrival**, and **paint first**, the
+handle, `client/view/store-worker.js` (removed 2026-12-01, last at `709c3096`) as built. A and B each in two orders: **write on arrival**, and **paint first**, the
 write drained after the paint. Frames: **S1** 512² (0.52 MB), **S2** 2560×3328 (17.0 MB), **S3** 3328×4096 (27.3 MB),
 16-bit. §4 already holds the sync handle's facts (dedicated workers only, the exclusive lock,
 `AllowSharedBufferSource`, the write path per engine); they are not repeated.
@@ -381,7 +381,7 @@ change the decision.
 | v | the sync handle's write on the writing thread | **varies 15× by cell, cause not isolated**: S3 1 MiB pieces 4.5 ms (0.23 GB/s) in L, S2's 0.32 ms (3.3 GB/s); a whole frame 69 ms at S2, 128 at S3 in L (0.21–0.25 GB/s), 8.0 ms at S3 in R's fill (3.4 GB/s) | — | indirectly, `blockMsP50` of A |
 | b | A paint first's budget | 8 ms a tick, counted from the paint's end; a piece starts while < b has passed, so a tick may run one piece over | rig (`view.js` `drain`) | — |
 | q, t_q | A's piece, its time q / v | 1 MiB; t_q at S3 1×: 4.5 ms median, 14.6 ms the median round's worst | rig | yes, `blockMsP50`, `blockMsMax` |
-| c | the copy out of a `SharedArrayBuffer` (`slice()`) | ~1.9 GB/s: 9.1 ms at S2, 14.4 at S3, 1× | rig and product (`view.js:102`, `client/view/cache.js:53`) | yes, C's `blockMsP50` |
+| c | the copy out of a `SharedArrayBuffer` (`slice()`) | ~1.9 GB/s: 9.1 ms at S2, 14.4 at S3, 1× | rig and product (`view.js:102`, `client/view/cache.js:53`, removed 2026-12-01, last at `709c3096`) | yes, C's `blockMsP50` |
 | N, d | decoders, a frame's decode | 3; d = 3.1 / 14.6 ms at S1, 47 / 210 at S2 (1× / 4×), **S3 not measured** | `client/README.md`; exactness §3 | no: the feeders do not decode |
 | h, w | D's handle calls, its write and close, on a decoder | h 2.1–2.8 ms; w 1.0–1.5 at S1, 49–80 at S2, 20–127 at S3 (1×), varying by cell as v does | — | yes, `decoderHandleMsP50`, `decoderWriteMsP50` |
 | H | the memory window | 256 MiB a tab in the product (choice 2); the rig holds every queued frame | product | — |
@@ -454,7 +454,7 @@ so the shared bytes need no lock. Script copies a frame: 2, as A paint first. It
 * keeps up iff `v_s ≥ R` on the store worker's thread, sharing the CPU with the decoders and the paint;
 * **memory**: a frame posted to the store worker stays resident until that worker's isolate collects it, which M2
   measured not within 30 s ([who owns a frame's memory](frame-memory-ownership.md): 2.4 GB resident after a 2 GiB fill). That, not the API, is why
-  the copy is there (`client/view/cache.js:52`). "Written once" does not answer it. Its fixes are a fixed ring of slots
+  the copy is there (`client/view/cache.js:52`, removed 2026-12-01, last at `709c3096`). "Written once" does not answer it. Its fixes are a fixed ring of slots
   the decoders write into (`docs/ARCHITECTURE.md` §Open, *one preallocated shared store per fill*), which is structural,
   or a measurement that the store worker does collect when it drops each buffer after the write.
 
@@ -545,7 +545,7 @@ arm here too. Chromium only (the owner, 2026-10-31). Nothing below is measured.
 
 * **C-shared.** The view worker posts the frame's `SharedArrayBuffer` itself, no transfer list, to the store worker on
   the port the page hands both (a `MessageChannel`, worker to worker); the store writes it with its sync handle from
-  shared memory (`client/view/store-worker.js` unchanged: `write` takes `AllowSharedBufferSource`, §4). C as built stays,
+  shared memory (`client/view/store-worker.js` (removed 2026-12-01, last at `709c3096`) unchanged: `write` takes `AllowSharedBufferSource`, §4). C as built stays,
   C′ its A/A. Copies in script a frame: 2, as A paint first.
 * **A-left.** A paint first, with the fixed 8 ms replaced by what is left of the tick: after the paint, a 1 MiB piece
   starts only if *now + the last piece's time* is before *the tick's start + T − g*, with T the period the cell
