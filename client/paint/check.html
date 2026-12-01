@@ -81,6 +81,45 @@ globalThis.time = async (set, spec, display, css, newFrame) => {
   const { ms, uploaded } = await p;
   return { page, worker: ms, roundTrip: performance.now() - t0, uploaded };
 };
+/**
+ * The claim: a frame wider or taller than the renderer can upload and window whole is refused by name, the canvas
+ * cleared so the frame before it does not stand in for it; a frame at the limit paints.
+ */
+globalThis.limits = async () => {
+  const { start, paint } = await import("./paint-worker.js");
+  const canvas = new OffscreenCanvas(4, 4);
+  start(canvas, () => {});
+  const gl = canvas.getContext("webgl2");
+  const largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
+  const display = { photometric: "MONOCHROME2", voi: { center: 128, width: 256, function: "LINEAR" }, view: { fit: true } };
+  const white = (width, height) => {
+    const pixels = new SharedArrayBuffer(width * height);
+    new Uint8Array(pixels).fill(255);
+    return { pixels, width, height, bits: 8, components: 1, signed: false };
+  };
+  const centre = () => {
+    const p = new Uint8Array(4);
+    gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+    return p[0];
+  };
+  const outcome = async (frame, same = false) => {
+    try {
+      await paint({ frame, same, display, width: 4, height: 4, dpr: 1 });
+      return { painted: true, centre: centre() };
+    } catch (e) {
+      return { painted: false, reason: e.message, centre: centre() };
+    }
+  };
+  const wide = white(largest + 1, 1);
+  return {
+    largest,
+    before: await outcome(white(4, 4)),
+    wide: await outcome(wide),
+    wideAgain: await outcome(wide, true),
+    tall: await outcome(white(1, largest + 1)),
+    edge: await outcome(white(largest, 1)),
+  };
+};
 globalThis.ready = true;
 </script>
 </body>

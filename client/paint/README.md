@@ -58,6 +58,13 @@ image the canvas is opaque black.
 `CLAMP_TO_EDGE`. WebGL2 cannot filter integer textures, so bilinear filtering needs the 8-bit picture. A
 window change repeats pass 1 without an upload; a view change repeats only pass 2.
 
+**A frame larger than the GPU paints.** Pass 1 uploads the frame and windows it whole, so neither side may exceed
+`MAX_TEXTURE_SIZE` nor `MAX_VIEWPORT_DIMS` (WebGL2 promises a texture of 2048, and "If width, height, or depth exceed the
+corresponding maximum size, an INVALID_VALUE error is generated": [`non-cine-series.md`](../../docs/client/evidence/non-cine-series.md) §4.3).
+Such a frame is refused by name ("a 8193 × 1 frame is over this GPU's largest texture, 8192 pixels a side"): the
+paint rejects, the canvas is cleared to black so the frame before does not stand in for it, and the viewer's status
+line shows the reason. Before 2026-12-01 the upload failed silently and the canvas showed nothing, unexplained.
+
 **No WebGL2, or a lost context.** The painter reports `lost` with the reason (`onLost`, a rejected
 `renderer`) and draws nothing. There is no fallback renderer.
 
@@ -87,6 +94,9 @@ bilinear, and its own call for the table.
   on .5, LINEAR_EXACT, SIGMOID, MONOCHROME1, invert, rescaled), each quarter turn, each flip, a turn
   with a flip, and a whole-pixel pan. All at 1:1, at DPR 1 and 2.
 * **Fractional cells.** A fractional pan, fit, and zooms 2, 0.5 and 1.37.
+* **The limit.** After the cells, one frame a pixel over the renderer's limit each way is refused by name and the
+  canvas cleared; the same frame sent again as the same object is refused again; a frame at the limit paints. On
+  SwiftShader the limit is 8192 (measured: `MAX_TEXTURE_SIZE` and `MAX_VIEWPORT_DIMS` alike).
 
 On **SwiftShader** (Chromium 141's ANGLE over Vulkan; the cloud has no GPU), 2026-10-08:
 
@@ -105,6 +115,8 @@ On **SwiftShader** (Chromium 141's ANGLE over Vulkan; the cloud has no GPU), 202
 | `NEAREST` in place of `LINEAR` | no exact cell (1:1 samples texel centres); 20 fractional cells move, the fractional pan's \|Δ\| 1 → 26 |
 | the window after the filter | no exact cell; 10 fractional cells move, \|Δ\| 1 → 8 |
 | the quad moved by 1/512 px | nothing on SwiftShader: it needs a fractional cell judged against a GPU's reference |
+| no size limit; the height unbounded; a frame at the limit refused; the canvas not cleared on a refusal | the limit probe (`limits()` in `check.html`, run by `check.mjs` after the cells) |
+| the viewport's bound dropped | nothing on SwiftShader, whose `MAX_VIEWPORT_DIMS` equals its `MAX_TEXTURE_SIZE` (8192) |
 
 **The GPU proof is a later local step.** On a machine with a GPU, `check.mjs --renderer gl` prints the
 renderer string first (headless defaults to software). Every exact cell must still equal the
