@@ -263,8 +263,10 @@ async function read(index, rec) {
   rec.state = "reading";
   const bytes = await cache.read(index);
   if (gen !== generation || records.get(index) !== rec) return;
-  rec.stamps.cacheRead = abs();
-  if (bytes) return inHand(index, rec, bytes);
+  if (bytes) {
+    rec.stamps.cacheRead = abs();
+    return inHand(index, rec, bytes);
+  }
   rec.state = "wire";
   toWire(index, rec, `frame ${index}'s kept copy was refused`);
 }

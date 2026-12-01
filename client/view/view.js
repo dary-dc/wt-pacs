@@ -137,7 +137,7 @@ export class ViewWorker {
     downloader.postMessage({ kind: "link", port: port1 }, [port1]);
     const dialled = Boolean(config.pageDials);
     if (dialled) {
-      const { writer, holdEveryOther, ...own } = config;
+      const { holdEveryOther, ...own } = config;
       refuseUnstartable(own);
       startAndDial(downloader, url, certHash, { ...own, fill: undefined, want: firstWant });
     }

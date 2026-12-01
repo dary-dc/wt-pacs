@@ -61,7 +61,7 @@ export class Controller {
   lastPaint = null;
   #meta;
   #n;
-  /** The frames the store keeps; with no cache, the fill asks no more. */
+  /** The frames the store keeps, and the most the fill asks: a frame let go is read from the downloader's cache. */
   #window;
   /** Frames per group: a series in groups is held and let go a whole group at a time. */
   #group;
@@ -96,7 +96,6 @@ export class Controller {
     this.#window = budget;
     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
     this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget });
-    this.store.painted = () => this.#painting;
     this.#meta = meta;
     this.#n = meta.frameCount;
     this.#cutShift = cutShift(meta);
@@ -106,14 +105,14 @@ export class Controller {
     this.size = size;
   }
 
-  /** `f.ack`, when the consumer leaves the ack to the store; `f.write`, when its decoder writes the cache. */
+  /** `f.ack`, when the consumer leaves the ack to the store. */
   take(f) {
     if (this.#cutShift && f.info.bits !== CUT_DEPTH) {
       f.ack?.();
       return this.refused(f.frameIndex, `a depth cut's frame decoded at ${f.info.bits} bits, not ${CUT_DEPTH}`);
     }
     const info = this.#cutShift ? { ...f.info, cutShift: this.#cutShift } : f.info;
-    this.store.put(f.frameIndex, { info, arrived: now(), write: f.write }, f.ack);
+    this.store.put(f.frameIndex, { info, arrived: now() }, f.ack);
   }
 
   #arrived(i, { info }) {
@@ -207,14 +206,14 @@ export class Controller {
     }
   }
 
-  /** A frame let go with no cache would be asked again, so the want stops at the window; with one, the whole series fills. */
+  /** The want stops at the window: a frame let go is asked again, and the downloader reads it from its cache. */
   want() {
-    const want = wantFrom(this.current, this.#n, this.#fillMode, this.ascending, this.store.cache ? this.#n : this.#window, this.#group, this.#wantedGroups, this.#toward);
+    const want = wantFrom(this.current, this.#n, this.#fillMode, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward);
     this.#wantedGroups = new Set(want.map((i) => Math.floor(i / this.#group)));
     return want;
   }
 
-  /** The page view's downloader; past the window with no cache, each step's misses go through the store, as under the worker view. */
+  /** The page view's downloader; past the window, each step's misses go through the store, as under the worker view. */
   link(client, sent) {
     this.client = client;
     if (!this.#fillMode || this.#fillSize() === this.#n) return;
@@ -222,13 +221,13 @@ export class Controller {
     this.store.link(client, sent);
   }
 
-  /** The fill's frames here: with no cache the window's held, else every arrival. */
+  /** The fill's frames here: the window's held. */
   #have() {
-    return this.#fillMode && !this.store.cache ? this.want().filter((i) => this.store.has(i)).length : this.received;
+    return this.#fillMode ? this.want().filter((i) => this.store.has(i)).length : this.received;
   }
 
   #fillSize() {
-    return this.store.cache ? this.#n : wantFrom(this.current, this.#n, true, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward).length;
+    return wantFrom(this.current, this.#n, true, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward).length;
   }
 
   /** The frame painted at `i`: its exact frame once that is here and checked, else the store's. */
@@ -317,11 +316,11 @@ export class Controller {
     const frames = [];
     let boot;
     for (const i of this.store.keys()) {
-      const { info, arrived, painted, writeAsked, written } = this.store.get(i);
+      const { info, arrived, painted } = this.store.get(i);
       boot ??= info.stamps?.boot;
       const samples = new Uint8Array(info.pixels).slice();
       if (flip) samples[samples.length >> 1] ^= 1;
-      frames.push({ i, page: arrived, lastByte: info.stamps?.lastByte, decoded: info.stamps?.decodeEnd, mediaReads: info.stamps?.mediaReads, exact: info.exact, route: info.route, painted, writeAsked, written, sha: await sha256Hex(samples) });
+      frames.push({ i, page: arrived, lastByte: info.stamps?.lastByte, decoded: info.stamps?.decodeEnd, mediaReads: info.stamps?.mediaReads, exact: info.exact, route: info.route, painted, sha: await sha256Hex(samples) });
     }
     return { frames, firstShownMs: this.firstShownMs, fillMs: this.fillMs, stats: this.client.stats(), boot };
   }
