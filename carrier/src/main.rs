@@ -1,4 +1,4 @@
-//! The carrier's process: the listeners its configuration names, around one handler.
+//! The carrier's process: one TCP listener around one handler.
 //! carrier/README.md runs it.
 use anyhow::{Context, Result};
 use carrier::handoff::Root;
@@ -17,10 +17,6 @@ struct Config {
     root: PathBuf,
     #[arg(long, default_value = "[::]:443")]
     tcp: SocketAddr,
-    /// A second listener, HTTP/3 on this UDP address; experimental.
-    #[cfg(feature = "quic")]
-    #[arg(long)]
-    quic: Option<SocketAddr>,
     #[arg(long)]
     cert: PathBuf,
     #[arg(long)]
@@ -54,16 +50,6 @@ async fn main() -> Result<()> {
         .await
         .with_context(|| format!("TCP {}", config.tcp))?;
     tracing::info!(addr = %config.tcp, "listening, HTTP/1.1 over TLS on TCP");
-    #[cfg(feature = "quic")]
-    if let Some(addr) = config.quic {
-        let endpoint = carrier::quic::bind(addr, tls.clone())?;
-        tracing::warn!(%addr, "listening, HTTP/3 on QUIC: experimental (h3 0.0.8)");
-        tokio::spawn(carrier::quic::serve(
-            endpoint,
-            allow.clone(),
-            carrier.clone(),
-        ));
-    }
     carrier::tcp::serve(listener, tls, allow, carrier).await;
     Ok(())
 }
