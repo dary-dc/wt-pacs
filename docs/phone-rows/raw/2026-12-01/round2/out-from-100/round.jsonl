@@ -1,0 +1,69 @@
+{"kind": "host", "event": "adb", "at": 1796139479114.9546, "args": ["start-server"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139479206.32, "args": ["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139479299.6216, "args": ["shell", "settings", "put", "global", "stay_on_while_plugged_in", "7"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139479380.283, "args": ["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "code": 0, "kept": null}
+{"kind": "host", "event": "stay-on", "at": 1796139479380.4268, "was": "0", "now": "7", "holds": true}
+{"kind": "host", "event": "adb", "at": 1796139479637.9297, "args": ["logcat", "-d"], "code": 0, "kept": "before-round.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796139480052.0288, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "block", "at": 1796139669606.957, "block": 0, "name": "wifi"}
+{"kind": "host", "event": "adb", "at": 1796139669706.87, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139669750.1582, "args": ["shell", "cat", "/proc/24198/stat"], "code": 0, "kept": "100-before-24198.stat"}
+{"kind": "host", "event": "adb", "at": 1796139669801.3281, "args": ["shell", "cat", "/proc/24303/stat"], "code": 0, "kept": "100-before-24303.stat"}
+{"kind": "host", "event": "adb", "at": 1796139669829.664, "args": ["shell", "cat", "/proc/24335/stat"], "code": 0, "kept": "100-before-24335.stat"}
+{"kind": "host", "event": "adb", "at": 1796139669878.4116, "args": ["shell", "cat", "/proc/24372/stat"], "code": 0, "kept": "100-before-24372.stat"}
+{"kind": "host", "event": "adb", "at": 1796139669937.1353, "args": ["shell", "cat", "/proc/24375/stat"], "code": 0, "kept": "100-before-24375.stat"}
+{"kind": "host", "event": "load opened", "at": 1796139669937.2517, "load": 100}
+{"kind": "host", "event": "load ended", "at": 1796139698235.5413, "load": 100}
+{"kind": "host", "event": "adb", "at": 1796139698323.113, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139698356.5442, "args": ["shell", "cat", "/proc/24198/stat"], "code": 0, "kept": "100-after-24198.stat"}
+{"kind": "host", "event": "adb", "at": 1796139698392.566, "args": ["shell", "cat", "/proc/24303/stat"], "code": 0, "kept": "100-after-24303.stat"}
+{"kind": "host", "event": "adb", "at": 1796139698425.0576, "args": ["shell", "cat", "/proc/24335/stat"], "code": 0, "kept": "100-after-24335.stat"}
+{"kind": "host", "event": "adb", "at": 1796139698477.288, "args": ["shell", "cat", "/proc/24375/stat"], "code": 0, "kept": "100-after-24375.stat"}
+{"kind": "host", "event": "adb", "at": 1796139698511.001, "args": ["shell", "cat", "/proc/25934/stat"], "code": 0, "kept": "100-after-25934.stat"}
+{"kind": "host", "event": "adb", "at": 1796139698562.061, "args": ["shell", "cat", "/proc/26620/stat"], "code": 0, "kept": "100-after-26620.stat"}
+{"kind": "host", "event": "adb", "at": 1796139699025.1172, "args": ["logcat", "-d"], "code": 0, "kept": "100-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796139699191.358, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139699723.4695, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139713306.2283, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139713348.5427, "args": ["shell", "cat", "/proc/24198/stat"], "code": 0, "kept": "101-before-24198.stat"}
+{"kind": "host", "event": "adb", "at": 1796139713399.9397, "args": ["shell", "cat", "/proc/24303/stat"], "code": 0, "kept": "101-before-24303.stat"}
+{"kind": "host", "event": "adb", "at": 1796139713431.9353, "args": ["shell", "cat", "/proc/24335/stat"], "code": 0, "kept": "101-before-24335.stat"}
+{"kind": "host", "event": "adb", "at": 1796139713477.972, "args": ["shell", "cat", "/proc/24375/stat"], "code": 0, "kept": "101-before-24375.stat"}
+{"kind": "host", "event": "adb", "at": 1796139713538.4211, "args": ["shell", "cat", "/proc/25934/stat"], "code": 0, "kept": "101-before-25934.stat"}
+{"kind": "host", "event": "adb", "at": 1796139713574.338, "args": ["shell", "cat", "/proc/26620/stat"], "code": 0, "kept": "101-before-26620.stat"}
+{"kind": "host", "event": "load opened", "at": 1796139713574.4434, "load": 101}
+{"kind": "host", "event": "load ended", "at": 1796139742547.5183, "load": 101}
+{"kind": "host", "event": "adb", "at": 1796139742659.237, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139742707.1516, "args": ["shell", "cat", "/proc/24198/stat"], "code": 0, "kept": "101-after-24198.stat"}
+{"kind": "host", "event": "adb", "at": 1796139742753.8376, "args": ["shell", "cat", "/proc/24335/stat"], "code": 0, "kept": "101-after-24335.stat"}
+{"kind": "host", "event": "adb", "at": 1796139742799.2144, "args": ["shell", "cat", "/proc/24375/stat"], "code": 0, "kept": "101-after-24375.stat"}
+{"kind": "host", "event": "adb", "at": 1796139742841.4304, "args": ["shell", "cat", "/proc/25934/stat"], "code": 0, "kept": "101-after-25934.stat"}
+{"kind": "host", "event": "adb", "at": 1796139742872.57, "args": ["shell", "cat", "/proc/27879/stat"], "code": 0, "kept": "101-after-27879.stat"}
+{"kind": "host", "event": "adb", "at": 1796139742957.674, "args": ["logcat", "-d"], "code": 0, "kept": "101-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796139743085.9424, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139743534.9424, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139757626.6006, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139757669.9258, "args": ["shell", "cat", "/proc/24198/stat"], "code": 0, "kept": "102-before-24198.stat"}
+{"kind": "host", "event": "adb", "at": 1796139757704.2012, "args": ["shell", "cat", "/proc/24335/stat"], "code": 0, "kept": "102-before-24335.stat"}
+{"kind": "host", "event": "adb", "at": 1796139757736.756, "args": ["shell", "cat", "/proc/24375/stat"], "code": 0, "kept": "102-before-24375.stat"}
+{"kind": "host", "event": "adb", "at": 1796139757767.8828, "args": ["shell", "cat", "/proc/25934/stat"], "code": 0, "kept": "102-before-25934.stat"}
+{"kind": "host", "event": "adb", "at": 1796139757827.469, "args": ["shell", "cat", "/proc/27879/stat"], "code": 0, "kept": "102-before-27879.stat"}
+{"kind": "host", "event": "load opened", "at": 1796139757827.557, "load": 102}
+{"kind": "host", "event": "load ended", "at": 1796139788803.6653, "load": 102}
+{"kind": "host", "event": "adb", "at": 1796139789042.2942, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139789110.3167, "args": ["shell", "cat", "/proc/24198/stat"], "code": 0, "kept": "102-after-24198.stat"}
+{"kind": "host", "event": "adb", "at": 1796139789161.3274, "args": ["shell", "cat", "/proc/24335/stat"], "code": 0, "kept": "102-after-24335.stat"}
+{"kind": "host", "event": "adb", "at": 1796139789197.4082, "args": ["shell", "cat", "/proc/24375/stat"], "code": 0, "kept": "102-after-24375.stat"}
+{"kind": "host", "event": "adb", "at": 1796139789249.599, "args": ["shell", "cat", "/proc/25934/stat"], "code": 0, "kept": "102-after-25934.stat"}
+{"kind": "host", "event": "adb", "at": 1796139789332.268, "args": ["shell", "cat", "/proc/31356/stat"], "code": 0, "kept": "102-after-31356.stat"}
+{"kind": "host", "event": "adb", "at": 1796139790927.588, "args": ["logcat", "-d"], "code": 0, "kept": "102-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796139791100.911, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139791704.2036, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139803935.242, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796139803979.55, "args": ["shell", "cat", "/proc/24198/stat"], "code": 0, "kept": "103-before-24198.stat"}
+{"kind": "host", "event": "adb", "at": 1796139804021.2358, "args": ["shell", "cat", "/proc/24335/stat"], "code": 0, "kept": "103-before-24335.stat"}
+{"kind": "host", "event": "adb", "at": 1796139804045.5679, "args": ["shell", "cat", "/proc/24375/stat"], "code": 0, "kept": "103-before-24375.stat"}
+{"kind": "host", "event": "adb", "at": 1796139804087.0771, "args": ["shell", "cat", "/proc/25934/stat"], "code": 0, "kept": "103-before-25934.stat"}
+{"kind": "host", "event": "load opened", "at": 1796139804087.147, "load": 103}
+{"kind": "host", "event": "adb", "at": 1796140074220.8901, "args": ["shell", "settings", "put", "global", "stay_on_while_plugged_in", "0"], "code": 0, "kept": null}
+{"kind": "host", "event": "stay-on restored", "at": 1796140074220.9844, "to": "0"}
