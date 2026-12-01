@@ -147,16 +147,20 @@ the drags run through them; the desktop: cell D):
 
 It cannot be read both ways: each measure lands in exactly one class (the four conditions on [*L*, *U*] are
 disjoint), each device in exactly one row's class (worker and page exclude each other by "none is page better"), and
-the table covers every pair. A desktop *not decided* reads as *tie* with the phone deciding, the desktop's numbers
-reported (and, as a tie, its costs below counted). A tie reads one way too: as page with a cost shown, else as worker.
+the table covers every pair. A desktop *not decided* reads as *tie*, its numbers reported and its costs below
+counted. A tie reads one way too: as page with a cost shown, else it stays a tie in the table.
 
 **What a tie picks** (the owner, 2026-11-30 21:00 UTC: "not what I want, but what evidence points at"). The evidence
 is round 1's busy page: the view worker dropped no cine frame where the page view dropped a median of 7 in 100, in 24
 of 24 pairs (*measured*, [`next-round-results.md`](next-round-results.md) §Cell 3), as the cloud found it (20–21.5 %
 of the page view's cine frames late against 0 %, *measured*,
-[`view-worker-under-a-busy-page.md`](../client/evidence/view-worker-under-a-busy-page.md)). So a device's **tie reads
-as worker**, phone and desktop alike, unless round 2 shows the worker costing more than a measure's SDM on that
-device; then it reads as **page**, and the table above is read with it. The costs:
+[`view-worker-under-a-busy-page.md`](../client/evidence/view-worker-under-a-busy-page.md)). So a tie on both devices
+picks **the view worker** (the table's tie-tie row), phone and desktop alike, unless round 2 shows the worker costing
+more than a measure's SDM on a device; that device's tie then reads as **page**, and the table above is read with it.
+A tie with no cost stays a tie, so a phone tie beside a desktop *page* (a page win, or a tie or *not decided* with a
+cost) picks the page view: *the coordinator's reading of the owner's rule, for the owner's confirmation*, a desktop
+result favouring the page view beyond its SDM is round 2 showing the worker costing more than its margin. The other
+reading (the phone's tie as worker, the desktop's loss to the owner) is still the owner's to pick (§Fix 4). The costs:
 
 * the first picture and the busy frame change: inside a tie already (both *tie*, so within 41 ms and 16.7 ms);
 * the idle frame change *page better* (a recorded measure; *not decided* is not a cost shown);
@@ -274,9 +278,9 @@ adb shell df -h /data | tail -1     # "Avail" 1 GB at least, for cell S's decode
 ```
 
 The holder's check prints logind's lock (`wt-pacs-round2 … sleep:idle:handle-lid-switch … block`) and, on GNOME,
-`…: phone round 2 (suspend, idle)` (a gnome-session without `--list` prints nothing there). No logind line: read
-`target/round2/awake.log`, and until it is fixed turn **Settings → Power → Automatic Suspend** off by hand for the
-round. The lock lasts 5 h; §If it stops takes it again when it is gone.
+`…: phone round 2 (suspend, idle)`. No logind line: read `target/round2/awake.log`, and until it is fixed turn
+**Settings → Power → Automatic Suspend** off by hand for the round; on GNOME, no `phone round 2` line: the same, by
+hand (with systemd 256 or older, logind's lock alone does not keep GNOME up, §Fix 3). The lock lasts 5 h; §If it stops takes it again when it is gone.
 
 **3 · The phone's cells 3, W, M and S** (1 h 25 min, nothing touched).
 
@@ -344,7 +348,8 @@ PHONE_CODE=$(python3 -c 'import json; print(json.load(open("target/round2/plan.j
 git diff --quiet "$PHONE_CODE" HEAD -- . ':!docs' || git checkout --detach "$PHONE_CODE"     # code came in step 4: the phone's code
 git log -1 --format='RUN_CODE %H' -- . ':!docs'                                             # step 0's line, the same commit
 CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium-browser || command -v chromium); echo "$CHROME"
-IDLE=$(gsettings get org.gnome.desktop.session idle-delay 2>/dev/null); gsettings set org.gnome.desktop.session idle-delay 0 2>/dev/null
+[ -s target/round2/idle-delay ] || gsettings get org.gnome.desktop.session idle-delay > target/round2/idle-delay 2>/dev/null
+gsettings set org.gnome.desktop.session idle-delay 0 2>/dev/null
 mkdir -p target/round2d
 NODE lab/devices/round_plan.mjs demo-series target/round2d --dial 127.0.0.1 --cells D       # "64 loads at <HEAD>"
 export ADB=$PWD/lab/devices/desktop_adb.sh CHROME
@@ -353,19 +358,21 @@ python3 lab/devices/round.py target/round2d/plan.json target/round2d/out --bind 
 until curl -sf http://127.0.0.1:8780/ >/dev/null; do sleep 1; done
 N=$(cat target/round2d/beacon.jsonl 2>/dev/null | wc -l)
 $ADB shell am start -d http://127.0.0.1:8780/next             # opening /next is Start
-until tail -n +$((N + 1)) target/round2d/beacon.jsonl 2>/dev/null | grep -q '"renderer"'; do sleep 5; done
-tail -n +$((N + 1)) target/round2d/beacon.jsonl | grep -m1 -o '"renderer":"[a-z]*"'      # "gpu"; "software": stop (below)
+until tail -n +$((N + 1)) target/round2d/beacon.jsonl 2>/dev/null | grep -q '"renderer"' || grep -qs '"round ended"' target/round2d/out*/round.jsonl; do sleep 5; done
+tail -n +$((N + 1)) target/round2d/beacon.jsonl | grep -m1 -o '"renderer":"[a-z]*"'      # "gpu"; "software": Ctrl-C, then below
 until grep -qs '"round ended"' target/round2d/out*/round.jsonl; do sleep 30; done
 $ADB shell am force-stop chrome; pkill -f 'lab/devices/round.py'; unset ADB
-[ -n "$IDLE" ] && gsettings set org.gnome.desktop.session idle-delay "$IDLE"
+[ -s target/round2/idle-delay ] && gsettings set org.gnome.desktop.session idle-delay "$(cat target/round2/idle-delay)" && rm target/round2/idle-delay
 ```
 
 Chrome opens maximized with a fresh profile before every load (`desktop_adb.sh`; it runs no other `adb` call).
 **`"renderer":"software"`** (m1): Chrome paints without the GPU, and cell D would measure a software desktop. Stop it
-(`$ADB shell am force-stop chrome; pkill -f 'lab/devices/round.py'`), open `chrome://gpu` in the laptop's Chrome
-(*Graphics Feature Status*: WebGL and WebGL2 "Hardware accelerated"; else Settings → System → *Use graphics
-acceleration when available*, on, and relaunch), then `mv target/round2d target/round2d-software` and run step 5 again
-from its first line. A stop:
+(Ctrl-C, then `$ADB shell am force-stop chrome; pkill -f 'lab/devices/round.py'`), then `export
+CHROME_FLAGS=--ignore-gpu-blocklist` (`desktop_adb.sh` passes it to Chrome; a fresh profile never reads the owner's
+*Use graphics acceleration* setting), `mv target/round2d target/round2d-software`, and run step 5 again from its first
+line. `"software"` again: skip cell D, and step 6 reads the phone alone (its `round_read.py` line without `--desktop`;
+the table reads a missing desktop as a tie). Nothing printed: no load reached its fill's end; read
+`target/round2d/round.log`. A stop:
 as in step 3, with `target/round2d`, `ADB` exported again, `--no-resources`, and `$ADB shell am start -d
 http://127.0.0.1:8780/next` in place of the phone's two lines. Chrome not found: install it, or set `CHROME` to the
 browser's path.
@@ -378,7 +385,7 @@ D=docs/phone-rows/raw/2026-12-01
 python3 lab/devices/raw_rows.py $D target/round2d --strip "$PWD=WORKTREE"
 python3 lab/devices/round_read.py --phone $D/round2 --desktop $D/round2d | tee $D/read.txt
 git add $D && git commit -m "phone round 2026-12-01: cell D raw rows, and the read by round-2.md's rule" && git pull --rebase origin claude/phone-run-2 && git push origin claude/phone-run-2
-pkill -f -- '--who=wt-pacs-round2'; systemd-inhibit --list --no-pager | grep -c wt-pacs-round2      # 0: the laptop may sleep again
+pkill -f -- '--who=wt-pacs-round2'; sleep 2; systemd-inhibit --list --no-pager | grep -c wt-pacs-round2      # 0: the laptop may sleep again
 ```
 
 `read.txt` ends with the view by §The decision rule; VIEW-DECISION reads it with the rows. Then the line doc
@@ -879,8 +886,10 @@ the view (a rule the read contradicts would be read two ways). Nothing else chan
   stale one, §If it stops takes it again when `systemd-inhibit --list` no longer shows it, step 6 stops it. Polkit
   allows an active session all three logind locks (`org.freedesktop.login1.policy` `inhibit-block-sleep`,
   `-block-idle`, `-handle-lid-switch`: `allow_active yes`, *source*, the cloud's copy). **The lid stays open**: GNOME
-  holds logind's lid-switch lock and suspends on a closed lid itself unless an external monitor is on
-  (`gsd-power-manager.c` `inhibit_lid_switch`, `suspend_on_lid_close`: *source*).
+  holds logind's lid-switch lock and handles a closed lid itself unless an external monitor is on
+  (`gsd-power-manager.c` `inhibit_lid_switch`, `suspend_on_lid_close`: *source*); with gnome-session's suspend
+  inhibited it locks the screen there and does not suspend (corrected by §Re-review 3 n3, *source*), and cell D needs
+  the screen.
 * **m1.** Step 5 counts the beacon's lines before Start, waits for the first `"renderer"` after them (an earlier
   attempt's rows are not read) and prints it; `"software"` says how to stop, what `chrome://gpu` should show, and to
   run step 5 again with the old directory moved aside.

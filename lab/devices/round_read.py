@@ -238,7 +238,7 @@ def main() -> None:
                     print(f"  {m}: n {v['n']}: {v['class']}")
         print(f"{name}: {r['verdict']}")
         if r["costs"]:
-            print(f"{name}, the worker costs more: {'; '.join(r['costs'])}" + (" (the tie read as page)" if resolved(r) != r["verdict"] else ""))
+            print(f"{name}, the worker costs more: {'; '.join(r['costs'])}" + (" (the tie read as page)" if resolved(r, "tie" if name == "desktop" else "not decided") != r["verdict"] else ""))
     if phone:
         print(f"the view: {chosen(phone, desktop)}")
     for arm, v in (stores(a.phone, a.prefix) if a.phone else {}).items():

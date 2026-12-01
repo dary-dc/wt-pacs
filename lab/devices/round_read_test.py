@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
+import io
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
+import round_read  # noqa: E402
 from round_read import chosen, costs, device, judged, measure, memory, pairs, read, reduce, resolved, stores, view  # noqa: E402
 
 ROUND1 = Path(__file__).resolve().parents[2] / "docs/phone-rows/raw/2026-11-22-cell3d/round3d"
@@ -114,6 +117,16 @@ class RoundRead(unittest.TestCase):
         self.assertEqual(resolved({"verdict": "not decided", "costs": []}, "tie"), "tie")
         self.assertEqual(chosen(phone, {"verdict": "not decided", "costs": ["frame change idle"]}), "the page view")
         self.assertTrue(chosen(phone, None).startswith("the view worker"))
+
+    def test_the_read_says_when_a_desktop_not_decided_with_a_cost_reads_as_page(self):
+        """The printed read marks a desktop not decided with a worker cost as read as page, as `chosen` reads it."""
+        r = lambda: {"cells": {}, "verdict": "not decided", "costs": ["frame change idle"]}
+        with mock.patch.object(round_read, "read", side_effect=[r(), r()]), mock.patch.object(round_read, "stores", return_value={}), \
+                mock.patch.object(sys, "argv", ["round_read.py", "--phone", "p", "--desktop", "d"]), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            round_read.main()
+        self.assertIn("desktop, the worker costs more: frame change idle (the tie read as page)", out.getvalue())
+        self.assertNotIn("phone, the worker costs more: frame change idle (", out.getvalue())
 
     def test_cell_m_pairs_each_worker_load_with_the_page_load_of_its_budget_and_repetition(self):
         """Cell M's memory: Chrome's RSS and swap after each load, from a restart's latest snapshot, worker − page at
