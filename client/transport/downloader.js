@@ -3,12 +3,12 @@
  * Data takes the shortest path — pixels go decoder → consumer over a port handed out here —
  * and control has one owner. docs/ARCHITECTURE.md
  */
-import { now } from "../view/clock.js";
-
 /** The transport is a seam: a third implementation plugs in here. docs/CLIENTS.md §The seam */
 const DEFAULT_TRANSPORT = "/client/transport/ts/dist/session.js";
 let TransportSession = null;
 
+/** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
+const now = () => performance.timeOrigin + performance.now();
 /** Epoch ms of this worker's start, for the lab's ledger; the first frame dispatched carries them: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
 const boot = { downloaderEvaluated: now() };
 let bootCarried = false;
