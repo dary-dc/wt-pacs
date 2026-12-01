@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-01 14:13 UTC
-heartbeat: 2026-12-01 14:17 UTC
+heartbeat: 2026-12-01 14:19 UTC
 by: xR4w86ti
 outputs: claude/cache-arms ce0e6706 (the fill keys); rows landing in lab/cache-arms/rows/chromium-1201
 ## Protocol (written 2026-12-01 14:17 UTC, before any counted run)
@@ -23,6 +23,9 @@ Limits stated now: synthetic frames (the rig's fields, not the volumes' pixels);
 modelled (no decode CPU, no wire); first picture is not on the rig's path (the warm frames are written before the
 fill starts), so it is not measured here (CACHE-BUILD-MINIMAL's N2 cells time it in the product); one cloud host
 whose OPFS-ASYNC ceiling was ~490 MB/s (cache-plan.md §9): nothing here speaks for a phone.
+Amendment 1 (2026-12-01 14:19 UTC, before it runs): where the host saturates. Cell W (1 000 MB on credit) at S2
+(2560x3328), arms opfs-async and opfs-sync, Williams order, 2 rounds, after the six keys: this host's write ceiling
+on Chromium 158 beside §9's 493 / 480 MB/s on Chromium 153. The decoded feeds are read as a share of it.
 ## Resume
 Fill keys built and tested (ce0e6706, cells.test.mjs, its mutant killed). Counted runs started 14:17 UTC:
   bash lab/cache-arms/rows/fills-1201.sh   (skips a key whose rows are pushed; commits rows per key)
