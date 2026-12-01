@@ -164,7 +164,14 @@ port on `addEventListener` lost 100 of 100, either worker's `onmessage` set 50 m
   replaces the last one and changes nothing else: no generation steps, and what is owed stays owed. Its head goes out
   as one run where it ascends `askDepth` (4) frames or more with nothing else owed, otherwise as up to `askDepth`
   asks, topped up as each lands. A want whose head a running run does not serve next ends the run with the head's
-  ask; the run's frames not yet here are asked again once an ask lands behind it.
+  ask; the run's frames not yet here are asked again once an ask lands behind it. In groups of G > 1 a want is widened
+  to whole groups, each **from its keyframe unless a decoder takes the group on from its first wanted frame** (that
+  frame is not `orphaned`): before 2026-12-01 a want that moved into a group still on the wire widened it back to its
+  keyframe, whose acknowledged frames counted as unsent, so the run ended and the group crossed again from its
+  keyframe, and the re-sent keyframe could take the decoder the group's next frame needed, which then failed by name
+  ("frame N of its group did not decode"). A run's end issues the next run once: arriving at its last frame may
+  already have issued it, and a second identical `stream_frames` would end the first and send its head twice
+  (WINDOW-REFETCH-DIAGNOSIS, `window.test.mjs` *a group in flight when the want moves*).
 * **What to want** — fill a series whole or hold a window around the reader, chosen by the series' decoded size
   against the device's memory — is proposed, theory only, in [`adr/asking-policy.md`](adr/asking-policy.md).
 * **Closure**: a session that dies is resumed (§Session survival); a command after a closure re-dials.
