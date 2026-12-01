@@ -151,6 +151,17 @@ let placeOffset = 0;
     console.log(`${name}: ${exactCaught.length ? `caught by ${exactCaught.length} exact cells, e.g. ${exactCaught[0]}` : "no exact cell catches it"}` +
       `${fracMoved.length ? `; moves ${fracMoved.length} fractional cells, e.g. ${fracMoved[0]}` : ""}`);
   }
+  const LIMIT_MUTANTS = {
+    "no limit": [["if (frame.width > largest || frame.height > largest) {", "if (false) {"]],
+    "the height not bounded": [["if (frame.width > largest || frame.height > largest) {", "if (frame.width > largest) {"]],
+    "a frame at the limit refused": [["if (frame.width > largest || frame.height > largest) {", "if (frame.width >= largest || frame.height >= largest) {"]],
+    "the canvas not cleared": [["    gl.clear(gl.COLOR_BUFFER_BIT);\n    throw", "    throw"]],
+    "the viewport's bound dropped": [["Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS))", "gl.getParameter(gl.MAX_TEXTURE_SIZE)"]],
+  };
+  for (const [name, edits] of Object.entries(LIMIT_MUTANTS)) {
+    const wrong = overLimit(await run(1, [], { "paint-worker.js": edits }, "limits"));
+    console.log(`${name}: ${wrong.length ? `caught, ${wrong[0]}` : "not caught"}`);
+  }
   process.exit(0);
 }
 
