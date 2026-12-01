@@ -33,7 +33,10 @@ deploys and rehearses.
 * **Open owner questions** (asked 11-30, unanswered; recommended answers given): (1) the delivery default for Friday,
   the AV1 view first and the exact frame on request on every link, FIT a product switch next week; (2) PR 378 (a lost
   exact ask asked once more) ported into the release; (3) the deploy keeps the transport defaults (WebSocket built
-  and off, ports published, initial window 12 000 B, `bbr` an option). Also open, not urgent: the general archive
+  and off, ports published, initial window 12 000 B, `bbr` an option). Added 12-01 03:05 by PHONE-ROUND-2-READY-FIX-REVIEW: (4)
+confirm the coordinator's reading of the tie rule (phone tie, laptop favouring the page view beyond its margin: that
+is the worker costing more, so the script's answer stands; FIX-2 writes it so marked); (5) yes or no to the 256 MiB
+memory window a tab (`cache` item 4) that the round's memory cell uses. Also open, not urgent: the general archive
   policy (Amendment 1); the ~100 remaining rows of `docs/reviews-2026-11-27.md` §1 on `claude/reviews-2026-11-28`,
   for after Friday, page by page.
 * Not this session's: the box's domain and certificate (WebTransport needs a secure page; the dev certificate is
