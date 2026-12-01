@@ -1197,3 +1197,117 @@ Fixtures and limits: no row was run for this section. Phone numbers are one Andr
 WebKit, no Safari). The phones' write rates are the CDD's promises, not measurements; their read rates are unknown.
 Session and link numbers are the delivery run's (three DBT volumes, one cloud host, a userspace relay, none a radio).
 Every **derived** figure is arithmetic on these; every **theory** line is untested until §11.6's cells run.
+
+### 11.13 · Review (CACHE-DESIGN-1130-REVIEW, 2026-12-01)
+
+A blind review by a session that wrote none of §11 (row CACHE-DESIGN-1130-REVIEW,
+`claude/work-ledger:docs/queue-2026-11-30.md`), against the row's brief, the week's standing rules and Amendment 1
+(the owner's answers of 11-30, given after §11 was pushed at 17:36). Code read at `claude/eval-release` `1fdb51eb`, the
+commit §11 names. Nothing built or run; every finding below is read from code or from this file.
+
+**Verdict: three blockers.** The direction holds: coded bytes kept where the wire is decided, in both views, replacing
+the view's decoded cache rather than sitting beside it. But as written the cache keeps nothing of the AV1 view, misses
+two of the downloader's three ways to the wire, and drops decoded frames by a theory this file's own measurements
+contradict, against the owner's answer.
+
+**B1. The AV1 view is never kept.** An optimal-quality series carries `lossy` and `exactSeries` *instead of* frame
+digests (`docs/FIXTURES.md` §Frame digests; `lab/av1/tools/ingest_coded.py` writes `digests` only when not `--lossy`),
+so `decoder.js` `checked` answers `exact: "unchecked"` for every view frame. §11.6 writes only on `exact: true`, keeps
+"only with digests", and test 4 bars `unchecked`: the cache would hold the exact frames alone, while every number that
+justifies it (§11.2) is the view's (`dbts_b1-q8-g8`). Today's decoded cache has the same gap (`view-worker.js` opens it
+only with `opts.digests`), so D1's row in §11.4 overstates it too. **Fix**: a keep rule for an unchecked series. The
+simplest is to keep a view frame whose decode did not fail, its coded bytes' own XXH3 written beside them and checked
+on every read, so a kept view frame is as trusted as its first arrival (the view is never labelled exact; the
+*Lossless* mark stays the exact frame's, checked by its digest). Digests for the view's decoded frames, written at
+ingest, are the alternative; that is an ingest and fixture change, not Friday's (owner question 1). Test 4 becomes:
+`false` and a failed decode are not kept; `unchecked` is kept, and a flipped stored byte is a miss.
+
+**B2. Two ways to the wire are not covered, and the reopen's first window goes to the wire.** The downloader takes a
+frame to the wire in three places: `serveWant` (the want), `askFor` (the `ask` command) and `addToFill`, whose run
+rides the dial's URL (`connect`, `nextRun`). §11.5 and §11.6 route only `serveWant` and `again()` through the cache.
+* `ask` carries **the exact frame** (`controller.js` `showExact` → `exactClient.requestFrame`, its own downloader with
+  the exact series' digests) and **the page view's misses outside fill mode** (`controller.js` `show`,
+  `client.requestFrame`). So path 6 stays open, and N9 (both views) holds in fill mode only. No test covers either.
+* The opening run: §11.6 "lets the first want go to the wire until the listing is in", while test 9 and N1 say a
+  reopen asks the wire nothing. Both cannot hold. The rule should be pre-stated and timed: the opening run is built
+  after the cache's manifest is read (one small file; its cost is **not measured**), and N2's first-open cells decide
+  it. If it costs the first picture beyond noise, the opening window rides the dial, and N1 says so as its second
+  exception.
+* A cache read is asynchronous. Until its bytes are queued, the frame needs a record that is not `wire`-unsent, or the
+  next `serveWant` (which asks every frame of `order` with no record) asks it of the wire too. That would double the
+  frame, not replace the fetch. And `orphaned` fails an inter frame whose predecessor has no record. §11.6 names no
+  such state.
+* Path 4: a frame is written only on `done`, so one lost with its decoder is not yet kept. `again()` must re-dispatch
+  the copy made at dispatch, not "a kept frame". For G > 1 a fresh decoder still cannot take a mid-group frame (no
+  `d.next`; `orphaned`), as today, so path 4 closes at G = 1 or from the group's keyframe only. Say so.
+
+**Fix**: name all four entries (`serveWant`, `askFor`, the opening run, `again()` with the dispatch copy) and the
+record state during a read. Add tests: a second press of the same exact frame asks nothing; a page-view miss
+(`requestFrame`) of a kept frame asks nothing; a want repeated while a read is in flight asks nothing (*mutant*: no
+read state); the reopen's opening run asks nothing (*mutant*: the run built before the manifest).
+
+**B3. Amendment 1 is not reflected, and R8 is contradicted by this file's own measurements.**
+* §11.11's two questions are answered: re-decoding from local coded bytes is allowed for the cache, and the exact
+  frame is cached too (Amendment 1, quoted there). Record them, so CACHE-BUILD-MINIMAL does not wait on them.
+* "Decoded frames are measured as an arm, not dropped by theory" (Amendment 1; row CACHE-WRITE-CELLS). §11.2 calls R8
+  "decisive", and §11.10 says storage "falls behind". The numbers against that:
+  * OPFS-ASYNC measured **493 / 480 MB/s** at S2 / S3 on Chromium (§9's W row; one 4-vCPU cloud container, synthetic
+    frames) and 704 / 813 on Firefox (§11.9). That host's decoded fill writes **125 MB/s** (§8.3 W, cache-io-thread),
+    so decoded frames keep up there about 4× (**derived**).
+  * The phone's ~358 MB/s is set against CDD *floors* ("at least"), not a rate any phone was measured at; the
+    owner's phones are "decent" (PHONE-ROUND-2-READY's brief), and their sustained write is **unknown**.
+  * The source §11.2 cites says "the fill is not slowed … frames wait in memory until written" (`cache-options.md`
+    §3). §11.2's "×2.4" applies to the series written through to flash, not to the window's fill, which stays
+    decode-bound; say which fill.
+  So on a desktop the decoded arm may fit; on a phone it is open. **Fix**: R8 restated per device with these labels.
+  Then, before CACHE-WRITE-CELLS runs, a rule for its result: coded (D4) is the base under any outcome, since D5 adds
+  to it and removes nothing. D5 enters Friday's build only if the owner says so (question 2), because it is a
+  trade-off: a second writer, the ~90 MiB constant, 37× the flash, against no re-decode on revisit. And
+  CACHE-BUILD-MINIMAL removes the decoded writers only after CACHE-WRITE-CELLS has run on them.
+* "No eviction from the cache" (Amendment 1, 20:35), with a persistent store's residue **assumed** removed (standing
+  rules). §11.6 evicts the least recently opened series no tab holds, with a Web Lock per series and test 6. **Fix**:
+  for Friday, a quota refusal moves that series to memory, nothing is evicted, and the Web Locks and test 6 go
+  (owner question 3). That also makes §11.6's day shorter.
+
+**Majors** (fixed in the same loop, no new row):
+
+* **M1. The status file's heartbeats are not real.** `docs/queue/CACHE-DESIGN-1130.md` on `claude/work-ledger`: the
+  commit at 17:32:36 wrote `heartbeat: 17:58`, and the one at 17:36:59 wrote `18:25` with `state: done`: 26 and 48
+  minutes ahead of the commits that carry them. `started: 17:27` matches its claim (17:26:42). `by:` changed between
+  the claim (`f9e01c30`) and the heartbeat (`BMukuXH5`). The §Resume of `coordination.md` says 17:02 for the same
+  start. The fix corrects the file in place (heartbeat 17:37 by the commit, the wrong value named).
+* **M2. N3 "never later" is derived without the read.** A revisit adds an OPFS read, 0.53 ms a frame at S1 on
+  Chromium and 4.6 ms on Firefox (**measured**, synthetic). A mid-group revisit re-decodes from the keyframe, as
+  today's refetch does. "Never later" holds wherever the wire's round trip exceeds the read, which is every link in
+  the delivery run (**theory**); label it so.
+* **M3. The day's size** (§11.6) is ~1 000 lines out and ~250 in, plus lab and gate rework, nine mutated tests and
+  timed cells on three volumes × two links. That fits one day only without the eviction (B3) and with a named rig.
+  Name one that interleaves two builds: `docs/reviews/page-runs.md`'s arms, Williams-ordered by
+  `lab/order.mjs`, on `claude/page-runs`, where CACHE-CELLS timed its four builds. Or say why not, so the Wednesday
+  builder does not choose alone.
+
+**Minors.** The "~0.1 ms" copy is **theory** (a memory-copy rate assumed), not derived. In memory, a frame past the
+256 MiB bound is not kept and is fetched again: say it in N1's exceptions. That bound holds ~550 `dbts_b1` view
+frames (**derived**), so one series fits. §11.3 and §11.5 landed in one commit (`35e39006`), so "criteria before the
+choice" is shown by the text's order, not by history. N8 and N9 come from the owner and the week's order, not from D4.
+
+**What holds.** Every refetch path in §11.1 is real at `1fdb51eb` (`ack` deletes the record; the decoder hands the
+wire buffer back to the ring on `done`; `want()` stops at the window without a view cache). The removal count
+(77 + 80 + 142 + 332 + 38 = 669 lines) matches the files. The premise change, from the view worker to the downloader,
+is argued and sound: the downloader alone holds the coded bytes and decides the wire, in both views. §11.2's
+arithmetic checks: 17.04 MB a frame, 852 MB the series, 37×, ~358 and ~10 MB/s, 35 of 50 frames twice, 3.7 s at
+50 Mbit/s. The labels are present on every number but the copy (above). The view decision moves nothing (§11.8).
+
+**The owner's questions** (this evening; each with its context):
+
+1. **What counts as a good kept view frame.** The AV1 view has no per-frame check today, so nothing can confirm a
+   kept view frame except that its stored bytes are unchanged. *Recommended*: keep view frames on a decode that did
+   not fail, guarded by an XXH3 of their stored bytes. A kept frame is then exactly as trusted as when it first
+   arrived, and *Lossless* stays the exact frame's alone. Ingesting decoded digests for the view comes after Friday.
+2. **Decoded frames on Friday, if CACHE-WRITE-CELLS shows them keeping up on a desktop.** Coded bytes work on every
+   device. Decoded frames would save a re-decode on revisit (about 135 ms a slice on the phone, **measured**), at
+   the cost of a second writer, ~90 MiB of browser memory (**measured**, cloud) and 37× the flash written. Phones are
+   unmeasured. *Recommended*: coded only for Friday; decoded frames next week, on the phone's measured write rate.
+3. **"No eviction" for the device's store too.** *Recommended*: yes for Friday. A full store keeps a new series in
+   memory for that tab, and nothing already kept is evicted. A store that fills is cleared by us, or by the browser's
+   own eviction, which the standing rule already assumes.
