@@ -1,8 +1,9 @@
-state: started
+state: done
 started: 2026-12-01 14:13 UTC
-heartbeat: 2026-12-01 14:20 UTC
+heartbeat: 2026-12-01 14:37 UTC
 by: xR4w86ti
-outputs: claude/cache-arms ce0e6706 (the fill keys); rows landing in lab/cache-arms/rows/chromium-1201
+outputs: claude/cache-arms bef0b652 (fill keys ce0e6706; rows lab/cache-arms/rows/chromium-1201/, 6 keys + W;
+  README §Fills; docs/lines/client.md); no PR (the brief asks none)
 ## Protocol (written 2026-12-01 14:17 UTC, before any counted run)
 Rig: claude/cache-arms lab/cache-arms (cache-plan.md §8 rig), cell L, Chromium 158 headless, this 4-vCPU cloud
 container, throttle 1, pilot-chromium.json (OPFS-ASYNC group=8MiB&inflight=3&read=sync; OPFS-SYNC default).
@@ -27,9 +28,23 @@ Amendment 1 (2026-12-01 14:19 UTC, before it runs): where the host saturates. Ce
 (2560x3328), arms opfs-async and opfs-sync, Williams order, 2 rounds, after the six keys: this host's write ceiling
 on Chromium 158 beside §9's 493 / 480 MB/s on Chromium 153. The decoded feeds are read as a share of it.
 ## Resume
-Fill keys built and tested (ce0e6706, cells.test.mjs, its mutant killed). Counted runs started 14:17 UTC:
-  bash lab/cache-arms/rows/fills-1201.sh   (skips a key whose rows are pushed; commits rows per key)
-a1-decoded pushed (dfee341a); the others land per key. Then W (amendment 1):
-  node lab/cache-arms/run.mjs --cell W --size 2560 --arms opfs-async,opfs-sync --rounds 2 --pilot lab/cache-arms/pilot-chromium.json --out lab/cache-arms/rows/chromium-1201/W-2560.jsonl
-Next: read the rows by the rule above, the README's §Fills section, docs/lines/client.md, the result.
+Done. Nothing left to run.
 ## Result
+Every fill kept up, decoded and coded, by the rule written first: 108 runs (3 volumes x decoded|coded x none,
+OPFS-ASYNC, OPFS-SYNC x 6 Williams rounds), fill time within 1.003x of no cache (paired max), no feeder stall,
+nothing unwritten at +5 s, every frame read back exact (measured). Decoded feeds 136 / 189 / 172 MB/s (dbts_a1/b1/c1),
+coded 2.7 / 5.1 / 3.1 MB/s, written at the feed. Cost of decoded frames: PSS growth 32-93 MiB above no cache
+(b1: +77 async, +93 sync), coded 6-32 MiB. Host ceiling (W, S2, 2 rounds): OPFS-ASYNC 380-402 MB/s, OPFS-SYNC
+2 266-3 360 MB/s, so the largest feed ran at ~0.5 of saturation (derived). By cache-plan.md §11.7: D5 is a desktop
+candidate, on the owner's yes to §11.11 question 4 (Amendment 2 answered it: coded only on Friday, decoded next
+week); D4 stays the base. Fixtures and limits: synthetic 16-bit frames at the three timed volumes' shapes and mean
+coded sizes, fed at their loopback fill rates (derived from source); Chromium 158 headless, one 4-vCPU cloud
+container, throttle 1; no decode CPU or wire beside the writes; first picture not on the rig's path (not measured);
+nothing for a phone or Firefox.
+For the owner: we pretended to be the decoder and handed the browser's disk store each volume's slices exactly as
+fast as a real fill on this server produces them, once as the big decoded pictures and once as the small compressed
+ones. On this desktop-class machine the disk kept up every time: the fill took the same time with or without the
+cache, no slice waited, and every slice came back bit for bit. Decoded slices write 40 times more bytes and cost
+about 80-90 MB more memory on the biggest volume, and the store could take about twice what the fastest fill sends.
+So on a desktop keeping decoded slices is possible; whether a phone's flash can do the same is still unknown, which
+is why Friday keeps the compressed bytes, as you decided.
