@@ -1,12 +1,21 @@
-state: started
+state: done
 started: 2026-12-01 20:46 UTC
-heartbeat: 2026-12-01 21:02 UTC
+heartbeat: 2026-12-01 21:10 UTC
 by: dRBZoEns
-outputs: claude/simplify-build-raw f45e91d9a (PR pending)
+outputs: claude/simplify-build-raw f45e91d9a, draft PR 459 into claude/eval-release; SIMPLIFY-BUILD-RAW-REVIEW appended
 ## Resume
-Done: f45e91d9a on claude/simplify-build-raw (from eval-release 709c30963): docs/phone-rows/raw removed; README
-Reproduce extracts it from 4e492c92 (verified, all four scripts run); hidden-page-decode.md cites 4e492c92; lab/phone
-usage lines say RAW_DIR; release.md line updated. check_links OK. Next: scripts/gate.sh on the branch, then a draft
-PR into claude/eval-release, then done. First gate run failed only at the decoder rebuild (no docker daemon);
-dockerd started, gate re-running (log in the session scratchpad).
+Done. Nothing left; the review row SIMPLIFY-BUILD-RAW-REVIEW merges PR 459 by the rule.
 ## Result
+* R3 built: `docs/phone-rows/raw/` (19 files, 54 005 lines, 7.8 MB, measured) removed from claude/eval-release in
+  f45e91d9a; byte-identical at 4e492c92, an ancestor of the release, so history keeps them.
+* `docs/phone-rows/README.md` Reproduce now extracts them with `git archive 4e492c92`; run as written, all four
+  `lab/phone` scripts print their tables (exit 0). `hidden-page-decode.md` cites `4e492c92:`; six other documents
+  already cited a ref and are unchanged; `lab/phone` usage lines say RAW_DIR.
+* check_links: 0 unresolved; mutated (the old `raw/` link back) it fails. Limit found here: a bare removed path on a
+  line holding any hex id (a load id) passes the checker's history rule unguarded.
+* Gate: full, OK in 463 s on one 4-core cloud container, docker started; 12 steps skipped by name in PR 459's body
+  (ingest build, numpy, lavapipe, stacks fixtures, Firefox, nginx); none reads `docs/phone-rows/`. Nothing timed:
+  no product file changed. Fixtures: none read.
+* In plain words: the first phone run's raw logs sat in `docs/`; nothing in the product or tests reads them. Git
+  keeps them at the commit that added them, so they leave the tree and the instructions fetch them from that commit;
+  re-deriving the README's numbers that way gives the same tables. The release is 7.8 MB lighter, nothing lost.
