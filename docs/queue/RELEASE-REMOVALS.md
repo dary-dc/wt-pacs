@@ -1,8 +1,12 @@
 state: started
 started: 2026-12-01 18:06 UTC
-heartbeat: 2026-12-01 18:06 UTC
+heartbeat: 2026-12-01 18:10 UTC
 by: u2gH1Q1G
-outputs: (pending) merges into claude/eval-release
+outputs: claude/release-removals 0519a4afd (the merged tree, not yet on claude/eval-release)
 ## Resume
-Claimed. Next: read PRs 411, 412, 449, 424 and their reviews; carry 411 and 412 into claude/eval-release, then 449,
-then 424 or its close, each --no-ff with the gate green on the merged tree.
+Merged locally onto claude/eval-release 1fdb51eb7, pushed as claude/release-removals 0519a4afd: PR 411 --no-ff, its
+review's m1/m2 docs fix; PR 412 --no-ff; PR 449 --no-ff (no tag), its review's m1/n1 markers; PR 424 --no-ff (all
+five crates survive 449; metadata-store out of root, noise-ingest stays a root member and joins lab/ exclude).
+Lab cargo tests 39 passed. Next: scripts/gate.sh full on 0519a4afd; if green,
+git push origin claude/release-removals:claude/eval-release (fast-forward), then comment and close nothing but mark
+PRs 411/412/449/424 merged by the push, write the result.
