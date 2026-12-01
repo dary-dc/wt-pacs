@@ -176,7 +176,7 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
     say(`${name}, reopened`, reopen.r.cache?.wire.length === 0 && reopen.r.cache?.read.length === reopen.r.cache?.held, `not every frame from the cache: ${from(reopen.r)}`);
     await reopen.tab.close();
     const k = n >> 1;
-    await corrupt(context, url, key, k);
+    await corrupt(context, url, key, k).catch((e) => fail(`${name}: frame ${k} has no kept bytes to flip: ${e.message}`));
     const fixed = await tabOf(context, url);
     judge(`${name}, reopened with frame ${k} corrupted`, fixed.r, null, codec, decoder);
     say(`${name}, reopened with frame ${k} corrupted`, String(fixed.r.cache?.wire) === String(k), `not frame ${k} alone off the wire: ${from(fixed.r)}`);
