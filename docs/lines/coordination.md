@@ -68,6 +68,9 @@ The fix writes on these answers, marked provisional. Also open, not urgent: the 
   PHONE-ROUND-2-READY-FIX. **A new coordinating session takes over by disabling both and creating its own**, else
   they keep waking the old session; on another account it starts its own and the two must not run the same row
   (the ledger's claim by status file prevents it).
+* **12-01 13:05 UTC: the owner closed this coordinating session** (no more activity in it). The tick
+  `trig_014u6nQFeab2Uv5axrgFoTh8` is disabled; nothing wakes `session_01SC7zGUYeaCJ3j8xUWLpW6z` any more. The last
+  worker it started, CACHE-DESIGN-1130-FIX-REVIEW (13:05), runs on its own. The next coordinator starts its own runs.
 * Workers' `heartbeat` times have been written wrong (in the future); trust the commit times.
 
 **Before 11-30** (kept for reference): the program and phase 2 are closed (`docs/queue-2026-11-14.md`, amendments 27
