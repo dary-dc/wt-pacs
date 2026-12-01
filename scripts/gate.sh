@@ -61,8 +61,9 @@ fi
 step "repo: comment budget"
 run 1 scripts/comment_budget.sh
 
-step "repo: every doc link, anchor, backticked path and cited archive tag resolves"
+step "repo: every doc link, anchor, backticked path and cited archive tag resolves, the docs/ pages' links included"
 run 1 python3 scripts/check_links.py
+run 1 python3 scripts/check_links_test.py
 
 step "repo: no personal path in a tracked file"
 run 1 scripts/check_personal_paths.sh
@@ -75,6 +76,9 @@ run 1 bash -c 'for p in lab/disk-access-bench/arms/*.patch; do git apply --check
 
 step "deploy: the server's seccomp profile is Docker's pinned default plus io_uring, nothing else"
 run 1 bash deploy/seccomp-uring.sh --check
+
+step "deploy: the server's THIRD_PARTY_NOTICES, written again from Cargo.lock, is the one committed"
+run 1 "$PYTHON" deploy/server_notices.py --check
 
 step "deploy: every module the web image's files name is in it"
 run 1 sh deploy/web-files_test.sh
@@ -97,12 +101,13 @@ run 1 node client/decode/wasm-glue.test.mjs
 run 1 node client/decode/xxh3.test.mjs
 run 1 node client/transport/downloader.test.mjs
 run 1 node client/transport/consumer.test.mjs
-run 1 node client/viewer/store.test.mjs
+run 1 node client/view/store-worker.test.mjs
 run 2 node client/decode/av1.test.mjs
 run 1 python3 server/dev-server.test.py
 run 1 bash server/scripts/gen_dev_cert_test.sh
 run 1 node client/paint/voi.test.mjs
 run 1 node client/view/controller.test.mjs
+run 1 node client/view/window.test.mjs
 run 1 node client/viewer/pair.test.mjs
 run 1 node client/viewer/pair-source.test.mjs
 run 1 node client/viewer/screen.test.mjs
@@ -111,9 +116,8 @@ run 1 node client/view/depth-cut.test.mjs
 run 1 node client/view/view.test.mjs
 run 1 node client/view/view-worker.test.mjs
 run 1 node client/view/cache.test.mjs
-run 1 node client/viewer/store.test.mjs
+run 1 node client/view/store-worker.test.mjs
 run 1 node client/view/clock.test.mjs
-run 1 node lab/frame-clock/arms.test.mjs
 run 1 node lab/frame-clock/measure.test.mjs
 run 1 node lab/viewer/start-summary.test.mjs
 
@@ -131,8 +135,6 @@ if [[ $browser -eq 1 ]]; then
   run 12 bash client/contract/run_browser.sh
   step "client: the viewer's page check — a complete, exact, drawn page, and the view worker's cache across tabs (headless Chromium)"
   run 20 bash client/viewer/run_check.sh
-  step "lab: the frame clock's seven arms wired end to end in the view worker, a second each (headless Chromium, nothing timed)"
-  run 1 node lab/frame-clock/check.mjs
   step "client: a depth cut's 10-bit codes decode through WebCodecs, a group from its keyframe on, as dav1d's; a 12-bit stored form tried there first (headless Chromium)"
   run 1 node client/decode/depth-cut.browser.mjs
   step "client: a crafted link to the viewer refused where lab/ is not served (headless Chromium)"
@@ -184,10 +186,20 @@ else
   skip "DICOM to .sbnd needs ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt"
 fi
 
-step "ingest: optimal quality — its metadata and pairing, every frame from its keyframe, close and not exact, at G 1, 8 and 16"
+step "ingest to page: a breast ultrasound clip, its colour form and a DBT volume through the DICOM ingest, served, every frame exact in the page and the view worker (headless Chromium)"
+data="${DATA:-$ROOT/lab/av1/data}"
+if [[ $browser -eq 1 && -f "$INGEST_BUILD/payload/libdecode.so" && -d "$INGEST_BUILD/openjph" ]] \
+  && [[ -d "$data/usb_cine" && -d "$data/usb_cine_rgb" && -d "$data/dbts_a1" ]] && "$PYTHON" -c "import numpy, pydicom, xxhash" 2>/dev/null; then
+  run 1 env DATA="$data" PYTHON="$PYTHON" bash scripts/stacks_end_to_end.sh
+else
+  skip "the stacks end to end need the fetched usb_cine, usb_cine_rgb and dbts_a1 (OUT=\$DATA lab/av1/fetch_data.sh, docs/FIXTURES.md §Stacks end to end), ingest/tools.sh's build and the browser"
+fi
+
+step "ingest: optimal quality — its metadata and pairing, every frame from its keyframe, close and not exact, at G 1, 8 and 16; the product's value matrix and pair, known gaps named"
 if [[ -f "$INGEST_BUILD/payload/libdecode.so" && -x "$INGEST_BUILD/aom-3.15.1/bin/aomenc" ]] \
   && "$PYTHON" -c "import numpy, xxhash" 2>/dev/null; then
   run 1 "$PYTHON" ingest/coded-frames/lossy_test.py "$INGEST_BUILD"
+  run 1 "$PYTHON" ingest/coded-frames/pair_contract_test.py "$INGEST_BUILD"
 else
   skip "optimal quality's test needs ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt"
 fi
@@ -207,6 +219,10 @@ run 1 node scripts/perf_campaign.test.mjs
 
 step "lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows"
 run 1 node lab/viewer/levers.test.mjs
+run 1 node lab/phone/beacon.test.mjs
+run 1 sh lab/phone/read-path_test.sh
+run 1 "$PYTHON" lab/phone/link_test.py
+run 1 "$PYTHON" lab/phone/fill_test.py
 run 1 node lab/viewer/trace.test.mjs
 
 step "lab: the device kit's plan, bundle reader, collector and server start; the prebuilt recipe's server stage is the Containerfile's"
@@ -214,13 +230,14 @@ run 1 node lab/devices/plan.test.mjs
 run 1 python3 lab/devices/collector_test.py
 run 1 sh deploy/server_start_test.sh
 
-step "lab: M5's rule on made-up rows: each in-hand path barred on its own, the busy cell's A/A"
-
 step "lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it"
 run 1 env NODE_PATH="$(npm root -g)" node lab/opfs-cache/browser.test.mjs
 
 step "lab: the AV1 fetch refuses a lossy source its set does not mark"
 run 1 python3 lab/av1/provenance_test.py
+
+step "lab: row 258's verdict rule"
+run 1 python3 lab/scripts/exec_gap_summary_test.py
 
 step "server: tests, default features"
 run 1 cargo test -p series-server --quiet -- --nocapture
@@ -246,13 +263,22 @@ step "server: compiles without io_uring (the pool path alone)"
 run 1 cargo check -p series-server --no-default-features --all-targets --quiet
 step "server: compiles with cert-compression"
 run 1 cargo check -p series-server --features cert-compression --all-targets --quiet
-step "common, ingest and tools: wire, envelope, series bundle, pack-series and check-fastpath"
-run 1 cargo test -p fod -p frame-envelope -p series-bundle -p pack-series -p check-fastpath --quiet
+step "carrier: the resumable upload, mutual TLS, refusals, and the PCS's script through a proxy that cuts and stalls"
+run 1 cargo test -p carrier --quiet
+step "sender: the package build from an exam tree, and the sender through the carrier and the PCS's script"
+run 1 cargo test -p sender --quiet
+step "carrier: the same upload over the experimental HTTP/3 listener"
+run 1 cargo test -p carrier --features quic --quiet
+step "common, ingest and tools: wire, envelope, reads from disk, series bundle, study DB, pack-series, check-fastpath and pacs-verify"
+run 1 cargo test -p fod -p frame-envelope -p from-disk -p series-bundle -p study-db -p pack-series -p check-fastpath -p pacs-verify --quiet
+step "ingest: the PACS receiver — every step, refusal and crash point (docs/adr/pacs-receiver.md)"
+run 1 cargo test -p pacs-receiver --quiet -- --nocapture
 step "tools: pack-series packs the smoke bundle again to the same bytes"
 run 1 bash -c 'd="$(mktemp -d)" && trap "rm -rf $d" EXIT && cargo run --quiet -p pack-series -- --metadata fixtures/us_cine_smoke/metadata.json \
   --frames fixtures/us_cine_smoke/frames --output "$d/x.sbnd" >/dev/null && cmp "$d/x.sbnd" fixtures/us_cine_smoke/us_cine_smoke.sbnd && echo "same bytes"'
-step "lab: the six lab crates' tests (their variants are part of the API)"
-run 1 cargo test -p window-harness -p disk-access-bench -p telemetry-bench -p container-bench -p cc-classify -p server-telemetry --quiet
+step "lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)"
+run 1 cargo test -p cc-classify -p server-telemetry --quiet
+run 1 bash -c 'cd lab && cargo test --locked -p window-harness -p disk-access-bench -p telemetry-bench -p container-bench -p metadata-store --quiet'
 step "lab: the Go and h3 clients compile"
 if command -v go >/dev/null; then
   run 1 bash -c "(cd lab/other-clients/go && go build -o /dev/null .) && (cd lab/page-open/h3-host && go build -o /dev/null .)"
@@ -260,10 +286,10 @@ else
   skip "the lab's Go clients (lab/other-clients/go, lab/page-open/h3-host) — no go"
 fi
 run 1 cargo check --locked --quiet --manifest-path lab/other-clients/h3/Cargo.toml
-step "lab: the server's lab features — the frame cache compiles, cubic-classify's and the lab levers' wiring holds"
+step "lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass"
 run 1 cargo check -p series-server --features lab-frame-cache --all-targets --quiet
 run 1 cargo test -p series-server --features lab-classify --quiet -- classify
-run 1 cargo test -p series-server --features lab-levers --quiet -- held stalled lab_lever
+run 1 cargo test -p series-server --features lab-levers --quiet
 
 step "perf: counts, not clocks — the client's asks, the server's disk reads and the bytes, against scripts/perf_counts.baseline"
 if command -v strace >/dev/null; then

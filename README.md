@@ -2,10 +2,18 @@
 
 WebTransport PACS — web-native medical imaging transport (MIT).
 
+## Purpose
+
+wt-pacs lets a radiologist open a breast DBT or ultrasound study in a web browser — on a phone over unreliable
+wireless as well as on a workstation — and start reading sooner than today's web viewers allow: a fast first
+picture, a fast full fill, and low latency on every jump. Every frame the reader asks to see exactly is the
+original, bit for bit, and checked. It does this at the lowest server and network cost per reading session, as
+one small MIT-licensed server. Its input is what the PCS delivers; the PCS itself is out of scope.
+
 ## Prerequisites
 
 Linux on x86-64 (the server's read path uses io_uring; the pinned `wasm-opt` is x86-64), Rust 1.88 or newer
-with `rustup`, Node 22 (`.nvmrc`), Python 3.11 to 3.13, and on PATH: git, curl, tar, sha256sum,
+with `rustup`, Node 22 (`.nvmrc`), Python 3.11 to 3.13 with pip, and on PATH: git, curl, tar, sha256sum,
 openssl, jq, binutils' `nm` and `strings`, and docker, in which the full gate rebuilds the decoders (`--quick` skips it, and so does its absence, by name).
 The first builds fetch from crates.io, npm and GitHub.
 
@@ -230,8 +238,9 @@ line only. To change series, Ctrl-C and start it again with another `ID`. **A re
 stopped: `NODE_PATH=$(npm root -g) node client/viewer/demo-check.mjs demo-series $ID` runs the same starter, opens the page in headless
 Chromium as below, and fails by name a frame not painted, a decode route other than WebCodecs (`--refuse-webcodecs`:
 the lab's lever refuses WebCodecs on a 10-bit series, so dav1d must take every frame with that refusal named, the
-fallback's check; `--route av1-dav1d` for a stored form), a console error, a label out of order, an on-demand jump that asked other than whole groups, or
-*Lossless* shown for an exact frame whose digest was made wrong. `--view worker` runs the same passes with the frames held in the view worker (`?view=worker`);
+fallback's check; `--route av1-dav1d` for a stored form), a console error, a label out of order, an on-demand jump that asked other than whole groups, a frame arriving on demand from a group no step has reached yet, or
+*Lossless* shown for an exact frame whose digest was made wrong; with the exact series' metadata held until a frame is
+here, a session that waited for it or a frame painted before its check, and a refused pair that paints anything. `--view worker` runs the same passes with the frames held in the view worker (`?view=worker`);
 the default is `page`.
 
 **Before the demo, from any state** — another branch checked out, stale builds, servers left running, an old
@@ -365,7 +374,7 @@ browser honors it. Not checked: the phone, its Chrome's flags page, the tether, 
   (the encoder's quantizer: higher, more error), G (frames per keyframe) and depth (*depth cut of 12*: 10-bit codes of a
   12-bit series).
 * **The status line**: the frame shown of the series; the transport client (`ts`); where frames are held (`page`);
-  frames received, of which exact, not exact and unchecked (an optimal-quality frame is unchecked; the exact frame does
+  frames received, of which exact, not exact and *no digest* (every optimal-quality frame; the exact frame does
   not count here); frames per decode route; the codec; the GPU renderer, *(software)* when it is not a GPU; the fill's
   time from the connect to the last frame received, or *on demand* under `?fill=0`; the last error. On a phone the line is cut at
   the screen's width: a tap on the label or the status line shows it whole, wrapped, and another tap folds it.
@@ -562,11 +571,13 @@ Each subject has one owner; a claim lives there, corrected in place when it is w
 | [`docs/CLIENTS.md`](docs/CLIENTS.md) | the client contract: the transport seam, its implementations, the contract suite |
 | [`docs/FIXTURES.md`](docs/FIXTURES.md) | the fixtures and how each is made |
 | [`server/README.md`](server/README.md) | the server's map: how a session's data flows, which object does what, what runs where |
+| [`carrier/README.md`](carrier/README.md) | the carrier: how the PCS's packages arrive by resumable upload, and how to run it and the PCS's script |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | the client above the transport: downloader, decoders, consumer; the session's open, survival and fallback |
 | [`docs/transport/transport-conclusions.md`](docs/transport/transport-conclusions.md) | what the transport measured and chose, why, and what is open |
 | [`docs/decode/README.md`](docs/decode/README.md) | the decoder: builds, dispatch, warm-up, the range, the decode tail |
 | [`docs/adr/disk-access.md`](docs/adr/disk-access.md) | how the server reads frame bytes, and its deployment |
 | [`docs/rig-limits.md`](docs/rig-limits.md) | what the measurement hosts can and cannot claim |
+| [`docs/defaults.md`](docs/defaults.md) | every default the product ships, each with the measurement that chose it or "chosen by no measurement" |
 | [`docs/levers.md`](docs/levers.md) | every lever outside the codecs: tried, closed or open, and the rows proposed next |
 | [`lab/README.md`](lab/README.md) | which lab directory reproduces which claim; each lab README runs its cells — [`lab/page-open/README.md`](lab/page-open/README.md) the page open |
 | [`docs/adr/`](docs/adr/README.md) | the decisions, one per record, indexed with their status: stream shape, the session loop, ask window, stride, resolution fitting, what the server refuses to do, the read path, idle sessions, receive windows, telemetry |

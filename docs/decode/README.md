@@ -6,6 +6,9 @@ samples live. How to run each bench is in its own directory, `lab/decode-bench/R
 this file holds the numbers and the reasons. Every millisecond here is container-measured unless it
 says otherwise — §What these numbers are not.
 
+What the browser itself offers a decoder (the routes, WebCodecs, each engine's support), from official sources
+only: [`browser.md`](browser.md).
+
 ## The decoder
 
 OpenJPH, through the `@cornerstonejs/codec-openjph` WASM build (wrapper MIT, OpenJPH BSD-2-Clause).
@@ -254,10 +257,12 @@ costs is this section.
 ### The build, as delivered
 
 **The product builds its own decoders** (queue row DECODERBUILD): [`client/decode/wasm/build`](../../client/decode/wasm/build/README.md)
-builds OpenJPH 0.31.0 through this wrapper and dav1d 1.5.4's `simd` arm in a Debian container pinned by digest,
+builds OpenJPH through this wrapper (0.33.0 since 2026-11-21; 0.31.0 for every measurement in this section) and
+dav1d 1.5.4's `simd` arm in a Debian container pinned by digest,
 with no network, every input checked by commit or sha256, every embedded path mapped. The page and the gate load
 only what [`manifest.sha256`](../../client/decode/wasm/build/manifest.sha256) pins. The OpenJPH build, `-O3
--msimd128 -fexceptions`, `INITIAL_MEMORY=4MB`, one thread, with the range in the pack:
+-msimd128 -fexceptions`, `INITIAL_MEMORY=4MB`, one thread, with the range in the pack (these two lines are the
+0.31.0 build's; the manifest holds today's):
 
 ```
 f6f5dce5a61e3db0d4b0e2e13357a73a21224fff9f77422195200300735315a4  openjph.js    55,158 B
@@ -347,7 +352,7 @@ sizes are a seeded shuffle.
 ## An ask behind the decoders
 
 *Queue row ASKBEHIND (183), 2026-10-13. Theory: nothing built or timed but a model of the dispatch,
-[`lab/ask-behind/sim.py`](../../lab/ask-behind/sim.py) (`--test` checks its claims, each mutated to fail). The protocol
+[`lab/ask-behind/sim.py`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/ask-behind/sim.py) (`--test` checks its claims, each mutated to fail). The protocol
 below is for a separate session given it and its rule only.*
 
 **The question.** At the measured rates, what does an ask wait behind in a decoder's queue, and does ask-aware
@@ -421,14 +426,17 @@ help the wire's part, which at 103 Mbit/s is the larger (0.49 s, row 167).
   (`lab/scripts/aa_rule.py`, three arms in `lab/scripts/order.py`'s order, n = 12, up to 24 for a cell not
   conclusive). Each arm prints its settings: build sha256s, controller and initial window, transport options, decoder
   path, `perDecoder` and the ring's size, which differs by one under B and nowhere else.
-* **Rig:** `lab/ask-ahead` (`cells.py`, `page.js`, `visit.mjs`) with decoding on, and Chromium's CPU throttle at 1×
+* **Rig:** `lab/ask-ahead` (removed; at `e0dd6d4fb`) (`cells.py`, `page.js`, `visit.mjs`) with decoding on, and Chromium's CPU throttle at 1×
   and 4× as `lab/av1/delivery/fill` sets it. The page fills the whole series and, once half has landed, asks for the last
-  frame. Per run it records the ask's decoder wait (`decodeEnd − lastByte` of the asked frame), its total, the
-  fill's issue to its last frame on the page, and how long the transport waited for a free wire buffer.
+  frame. Per run it records the ask's decoder wait (`decodeEnd − lastByte` of the asked frame; *corrected by the run,
+  2026-10-22:* from the later of `lastByte` and the ask, since at AV1 4× every asked frame was already in hand and
+  promoted at the ask), its total, the fill's issue to its last frame on the page, and how long the transport waited
+  for a free wire buffer (*not measurable, found by the run:* the ring never waits, a miss allocates, `WireBuffers.take`).
 * **Cells:** `r100000` and `r300000`, 23 ms one way and a FIFO of `--queue-ms 650` (§Net protocols), 1× and 4×.
   Series: `dbt12_ea1141` as HTJ2K and as the product's AV1 (`ingest/coded-frames`, `--representation optimized`),
   both `sound`. Check the relay's ceiling at 300 Mbit/s first: it has never been run there. A link whose shaped visits
-  are over 20 % `VOID` is dropped and said, and both readings are reported where `VOID`s occur.
+  are over 20 % `VOID` is dropped and said, and both readings are reported where `VOID`s occur. (*The run,
+  2026-10-22:* every 300 Mbit/s visit was `VOID` and a fill averaged 144–148 Mbit/s, so no 300 cell ran.)
 * **Truth:** every frame against the encoder's input; `--mutate sample` and `truth` fail every frame.
 * **Predictions:** the ask's decoder wait, B/A, is a tie in every 1× cell and at 4× on 100 Mbit/s for HTJ2K. At 4×
   it is under 1 in the cells the table marks: HTJ2K at 300 ×0.88 median and ×0.64 p90; AV1 at 300 ×0.57 or under.
@@ -441,6 +449,11 @@ help the wire's part, which at 103 Mbit/s is the larger (0.49 s, row 167).
 
   If no 4× cell is decode-bound on the host (the decoder wait a tie at 4× on AV1), the row says so and is not
   conclusive on this host. Otherwise the flag stays off, and the row names the cell.
+
+**Run 2026-10-22: not resolved on this host, the flag stays off** (its code on `claude/askjump-measure`, PR 138, not in the product). Round-paired, AV1 at 4× the ask's decoder wait
+×0.76 (690 → 491 ms median) with the fill a tie, AV1 at 1× ×0.75, HTJ2K wire-bound and a tie; but 65 of 144 AV1 and 74
+of 144 HTJ2K visits were `VOID`, over the 20 % that drops a link. Results, fixtures and saturation:
+[`../client/evidence/ask-behind-a-decoder-queue.md`](../client/evidence/ask-behind-a-decoder-queue.md).
 
 ## Retained-frame residency
 
@@ -499,7 +512,7 @@ quoted.
 
 A dedicated worker is a thread in the page's renderer, so its cost is a **slope in the worker
 count**: the same page decodes the same series at `decoders=1` and `decoders=3`, and the answer is
-`(RSS₃ − RSS₁) / 2`. `lab/decoder-memory/`, 87 × 512×512 × 16-bit, the wrapper as delivered,
+`(RSS₃ − RSS₁) / 2`. `lab/decoder-memory/` (removed; at `e0dd6d4fb`), 87 × 512×512 × 16-bit, the wrapper as delivered,
 interleaved with variant and count order rotated, a fresh context per run, every frame checked. Chrome
 148, peak from `VmHWM`, settled after `measureUserAgentSpecificMemory()` with the workers alive.
 
@@ -544,7 +557,7 @@ list is under `N`; one smaller than the frame being read is dropped rather than 
 `decode: false` frame goes to the page and never returns. **The reader is never paused when the list
 is empty**; a fresh buffer is allocated, so no consumer that keeps a buffer can deadlock it.
 
-`lab/decoder-memory/` with `path=downloader&hold=1 --wire 0,8`, D=3, the size rotated every round;
+`lab/decoder-memory/` (removed; at `e0dd6d4fb`) with `path=downloader&hold=1 --wire 0,8`, D=3, the size rotated every round;
 peak is `VmHWM`, paired inside each round, MB, median [range]:
 
 | series | peak, one buffer per frame | peak, a ring of 8 | paired | lower in | fill + decode wall | n |
@@ -642,7 +655,7 @@ The row's view: queue it only if FASTCLOCK finds a target series with Q over ~20
 * **Arms:** A (today), A′ (today under another name), B (`high` = the ring's frames' bytes, `low` = 0), by §Net
   protocols' common rule (`lab/scripts/aa_rule.py`, three arms, `lab/scripts/order.py`, n = 12, up to 24). Each arm
   prints its full settings.
-* **Rig:** `lab/ask-ahead` with decoding on, and Chromium's CPU throttle at 4× as `lab/av1/delivery/fill` sets it.
+* **Rig:** `lab/ask-ahead` (removed; at `e0dd6d4fb`) with decoding on, and Chromium's CPU throttle at 4× as `lab/av1/delivery/fill` sets it.
   Per run it records:
   * the page's renderer peak (`VmHWM`) and the network service's, summed;
   * the downloader's largest queued coded bytes;
@@ -669,7 +682,7 @@ The row's view: queue it only if FASTCLOCK finds a target series with Q over ~20
 ## The first frame
 
 A decoder just created is slower than the same decoder a few frames later.
-`lab/decode-first-frame/`, headless Chromium on a persistent profile, a fresh decoder per visit, 3
+`lab/decode-first-frame/` (removed; at `e0dd6d4fb`), headless Chromium on a persistent profile, a fresh decoder per visit, 3
 rounds, medians. **The first frame costs about four times the steady state**: on `g512` frame 0 is
 11.8 ms, frames 1–5 ~4.5, steady 3.0 (**3.92×**); on `cine512` 13.7, 4.3 and 3.8 (**3.57×**) — ~9 ms
 on a 512×512 frame, exactly where a user is waiting. **The engine's code cache does nothing to it**:
@@ -694,7 +707,7 @@ passed and the glue's own `WebAssembly.instantiateStreaming` ran. **The default 
 the option, a tie with no caller, was removed 2026-10-03; code:
 `git show archive/arms-2026-10-03:client/downloader/decoder.js`. The lab variant below keeps its own copy.
 
-`lab/decode-first-frame/variants.mjs`, 5 rounds interleaved, a fresh persistent profile per variant, three
+`lab/decode-first-frame/variants.mjs` (removed; at `e0dd6d4fb`), 5 rounds interleaved, a fresh persistent profile per variant, three
 visits each: **a tie.** Streaming's wins on frame 0 are 2/5, 2/5, 1/5 on `g512` and 4/5, 4/5, 2/5 on
 `cine512` across the three visits, and no cell holds its sign. **The WASM cache never engages**:
 across 60 visits and five configurations — the host as is; `Cache-Control: public, max-age=31536000,
@@ -935,7 +948,7 @@ Mutants, each caught: the colour range from its first component (87/87 differ), 
 gate, `dispatch-rig.ts` holds `decoder.js` to both halves with the package and a stand-in glue that
 answers `getRange()` (`client/contract/range-glue.js`); always-pass and never-pass each fail one.
 
-**What it buys.** [`../../lab/decode-tail/run.mjs`](../../lab/decode-tail/run.mjs), the wrapper
+**What it buys.** [`../../lab/decode-tail/run.mjs`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/decode-tail/run.mjs), the wrapper
 before (`today`) against `built`, both from source at a 16 MB heap through `decoder-split.js`; every
 browser thread slowed; c512 and g512 with three asks after the fill; 7 rounds interleaved. Medians,
 and rounds `built` was sooner:
@@ -997,7 +1010,7 @@ variant; medians, ms/frame):
 
 The workstation's rig saw a colour fill's last byte ~325 ms after the ask and its last frame decoded
 ~685 ms after it. **The pool is busy the whole fill; the tail is throughput, not scheduling.**
-[`../../lab/decode-tail/run.mjs`](../../lab/decode-tail/run.mjs) runs a fill through the downloader
+[`../../lab/decode-tail/run.mjs`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/decode-tail/run.mjs) runs a fill through the downloader
 with three real decoders against the server on loopback, driverless Chromium, and splits it from each
 frame's stamps (last byte, dispatched, decode start and end, decoder index), charging any idle
 decoder with work in reach to where that work sat. §Content's two sets, 87 frames, 7 rounds
@@ -1022,7 +1035,7 @@ content only**: on the rig a 237-frame 16-bit fill ended 15 ms after its last by
 * **The order frames reach decoders** cannot shorten a throughput-bound finish; at most the ragged
   end, one frame's decode (~18 ms).
 * **Starting a frame before its last byte** adds no capacity to a pool busy while bytes arrive.
-* **Reusing the pixel buffer** (`lab/decode-tail/decoder-reuse.js`) tied: allocation is not in the
+* **Reusing the pixel buffer** (`lab/decode-tail/decoder-reuse.js` (removed; at `e0dd6d4fb`)) tied: allocation is not in the
   tail.
 
 **Where the host saturates.** Three decoders, the page, the downloader and the server on four cores:
@@ -1060,7 +1073,7 @@ workstation (Chrome 148, 2026-10-02): 267 / 1 097 ms page thread, 268 / 1 206 ms
 ### The package, throttled
 
 `run.mjs --throttles 1,4,6 --asks 20,43,66`: a fill of each set, then three frames asked one at a
-time on the warm session, through [`decoder-split.js`](../../lab/decode-tail/decoder-split.js) (the
+time on the warm session, through [`decoder-split.js`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/decode-tail/decoder-split.js) (the
 product's worker with stamps inside `decodeFrame`). Two sets × three builds × three throttles,
 rotated, 7 rounds. The package, medians:
 
@@ -1107,7 +1120,7 @@ largest frames only — §Faster HTJ2K in the browser.
 header and pixels out stay under 1 ms at every throttle. **But the range pass is the largest
 per-frame cost after the decode** — 21–31 % of a frame in its decoder at every throttle. Keeping its
 min and max as integers rather than doubles from ±Infinity
-([`range.mjs`](../../lab/decode-tail/range.mjs), a browser worker, 7 rounds): colour 3.36 → 2.58 ms
+([`range.mjs`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/decode-tail/range.mjs), a browser worker, 7 rounds): colour 3.36 → 2.58 ms
 (6/7), 16-bit 1.52 → 1.26 (5/7), signed 12-bit 2.45 → 2.20 (5/7) — not changed. Not walking the
 pixels at all was built: §The range in the pack.
 
@@ -1585,6 +1598,369 @@ against ≤ 0.60, ×0.60 on the synthesized 2D; it is faster than today's pool o
 outside the columns, or precincts in the stored layout, would change (a); neither is measured, and the layout is the
 owner's. Container-measured; what a phone's cores do with three busy workers is not.
 
+## HTJ2K progressive, resolution and quality
+
+*The owner, 2026-11-02:* consider, beside the AV1 line, progressive decoding in HTJ2K as OpenJPH's browser demo
+shows it — one codec, the one every browser already decodes exactly through the client's OpenJPH build, ending
+exact with no second representation. The AV1 candidates it is compared with are the scalable preview
+(`claude/av1-svc-preview`, measured on DBT, [`../av1/README.md`](../av1/README.md) §Preview) and lossy AV1 plus a
+residual (`claude/av1-quality-profiles`, pre-registered). Theory, a prediction and a protocol, **nothing run for
+it**. Sources are [H1]–[H5] at the end; *derived* marks our arithmetic, *unverified* what no source here checks.
+
+**1 · What the demo does: resolution only, from one whole download.** The page fetches the codestream once,
+whole — `request.open("GET", "test.j2c", true)`, `request.responseType = "arraybuffer"` — and only then decodes it
+thirteen times from that buffer, its heading "downloaded once, decoded many ways" [H4]. No range request, no
+partial fetch. Every decode is one OpenJPH call, `restrict_input_resolution(j2c, skip_res_for_data,
+skip_res_for_recon)`, whose two arguments OpenJPH documents as "for how many fine resolutions decoding is skipped,
+i.e., reading and decoding is not performed for this number of fine resolutions" and "for how many fine resolutions
+reconstruction is skipped; the resulting image is smaller than the original" [H3]. Its first row passes (i, i): an
+image 2^−i the size. Its second row, "Image quality improves as more data arrives", passes (i, 0): the same coarse
+resolutions reconstructed at full size, the finer subbands absent (*derived* from the call: no quality layer is
+involved). So the demo's "quality" progression is its resolution progression painted full size. Each call creates a
+decoder, decodes from scratch and releases it (`create_j2c_data` … `release_j2c_data`): nothing is incremental.
+Its codestream (sha256 `fb06942e…`, the same file as OpenJPH's `subprojects/js/html/test.j2c`) is 512² RGB,
+irreversible 9/7 — lossy, 37.13 dB at its end by the page — RPCL, one layer, five levels, 64² blocks, precincts 128²
+at the lowest resolution and 256² above (read from its COD segment here). The byte counts (826 … 32 553) and PSNRs
+under each picture are fixed text in the HTML, not computed by the page; how they were obtained is *unverified*.
+This is §A prefix draws a smaller image, plus the full-size reconstruction, which the package's
+`decodeSubResolution` does not offer and the client's build (`client/decode/wasm/openjph/htj2k_decoder.cpp`)
+binds in neither form.
+
+**2 · What HTJ2K can do.**
+
+* **Resolution scalability is whole.** "Aside from the block-coding algorithm itself and the parsing of packet
+  headers, the HT block-coding algorithm preserves the syntax and semantics of other parts of the codestream" [H1,
+  Summary]. RPCL "might be useful in providing low resolution level versions of all image components at a particular
+  spatial location"; RLCP "in providing low resolution level versions of all image components"; LRCP "when low
+  sample accuracy is most desirable" [H2, B.12.1]. Precincts: "Packets provide another method for extracting a
+  spatial region independently from the codestream" [H2, 5.3]. A prefix is legal: "any number of whole packets (in
+  order) may be dropped and the final packet appearing in the tile may be partially truncated" [H2, B.11]. The
+  paper's use is ours: "storing images in resolution major order and reading from them only the number of bytes
+  available" [H5, §5.2].
+* **Quality scalability is mostly gone.** "This is achieved at the expense of some loss in coding efficiency and
+  substantial elimination of quality scalability" [H1, Summary]; "quality scalability is the only JPEG 2000 feature
+  that is sacrificed by HTJ2K, but it is readily retrievable by reversibly transcoding some or all code-blocks back
+  to the highly embedded J2K1 representation" [H5, §2.1]; "the HT block-coder does not provide an effective
+  mechanism for progressive coding" [H1, 8.6 NOTE 2]. Three mechanisms remain:
+  * **One HT set, split across layers.** A set is a cleanup pass, then optionally SigProp and MagRef [H1, B.1], and
+    "The refinement passes in each HT Set refine selected samples to the next finer bit-plane" [H5, §3]. The packet
+    with a block's first cleanup "shall include only one HT cleanup coding pass" [H1, B.3], so the refinement
+    passes may come a layer later: **two truncation points one bit-plane apart, no more.** SigProp reaches only
+    samples next to significant ones (`if (σn == 0) for each m ∈ Nn mbr = mbr | σm` … `if (mbr != 0) set zn = 1`,
+    [H1, 7.4]), so a coefficient of magnitude 1 with no significant neighbour can be coded only by a cleanup at
+    plane 0; such a block ends exact only with no second layer (*derived*).
+  * **Several HT sets (MULTIHT).** "an encoder can choose to generate and include multiple HT sets for any given
+    code-block … this mechanism can be used to provide representations of a code-block at multiple precisions,
+    which can be selectively extracted from quality layers" [H1, F.1]. But each set's cleanup starts over: "the HT
+    Cleanup pass for each bit-plane redundantly re-encodes the information found in all preceding coding passes"
+    [H5, §2.1]; "The use of multiple non-empty HT sets in a code-block results in redundancy" and "a decoder is not
+    required to decode more than one HT set" [H1, 8.3]. **Every earlier set is extra bytes; the exact frame decodes
+    only the last.**
+  * **MIXED.** "zero or more of the code-blocks within the corresponding tile-component shall be HT code-blocks …
+    and the remaining code-blocks shall conform to Rec. ITU-T T.800 | ISO/IEC 15444-1" [H1, A.4]: Part 1 blocks
+    with EBCOT's quality layers, whose decode measured 6–12× OpenJPH's ([`../codecs/jpeg2000.md`](../codecs/jpeg2000.md)
+    §Decode speed).
+* **What OpenJPH implements** (0.31.0, the version the product built when this was read; the same lines at 0.33.0 [H3], which it builds since
+  2026-11-21): **resolution
+  progression, encode and decode; quality progression, neither.** The encoder writes any of "LRCP, RLCP, RPCL,
+  PCRL, CPRL" and `-precincts` (`ojph_compress`), but one cleanup pass a block — `assert(num_passes == 1);` in
+  `ojph_encode_codeblock32` — and "There is currently no implementation for rate-control-based encoding"
+  (its status page, [H3]). The decoder refuses layers — "The current implementation supports 1 quality layer only.
+  This codestream has %d quality layers" — and MIXED, since it requires `(SPcod.block_style & 0xB7) == 0x00`, bit 7
+  included. It decodes one HT set's three passes ("1 if CUP only, 2 for CUP+SPP, and 3 for CUP+SPP+MRP"; "We do
+  not support more than 3 coding passes") and folds placeholder passes into the missing MSBs. Another open encoder
+  that writes HT sets or HT quality layers: *unverified*.
+
+**3 · The shapes for the product's content.** Today's profile is reversible 5/3, five levels, 64² blocks, RPCL, one
+layer, no precincts (§The decoder). DBT slices are 10–12-bit grey at ~2:1; the breast ultrasound cine at hand is
+8-bit and lossy-sourced (`usb_cine`, `usb_cine_rgb`), and no ABUS volume is open ([`../FIXTURES.md`](../FIXTURES.md)
+§AV1 data); both are pending the owner's dataset.
+
+| shape | codestream | a prefix is | bytes against today's | decode, a prefix · prefix then exact | in OpenJPH |
+| --- | --- | --- | --- | --- | --- |
+| **ladder** | today's, unchanged | level r: exact at 2^−r size (clamped, §A frame at the level the screen needs), or full size with the finer subbands absent | **1.000**; level 1 25.8–29.0 % (measured, nine series), level 2 7.0–7.5 % (measured, the 3328×4096 mammograms); levels 3–5 ~1–2, 0.3–0.4, 0.2 % (synthetic ~2:1); on cine at 18:1 48, 17, 5.9 % | level 1 ×0.27–0.31, level 2 ×0.08 of the exact frame (measured); from scratch, a ladder 2 → 1 → 0 is ×1.35–1.39 (*derived*); incremental, keeping the unclamped low band, ×1.0–1.05 (*derived*; no decoder here keeps it) | yes, both reconstructions; the client's build binds neither |
+| **one set, two layers** | LRCP; layer 1 each block's cleanup at plane 1 where its plane-0 samples allow it (§2), layer 2 SigProp and MagRef | layer 1: the whole frame, at most one bit-plane short | 1.00–1.03 (*derived*: the same coefficients, raw refinement bits, a second layer of packet headers); layer 1 **0.80–0.93** of it (*derived*: about one bit of 4–8 a coefficient at ~2:1) | layer 1 ×0.85–0.95; from scratch ×1.8–1.95 | no encoder; the decoder refuses two layers |
+| **two sets** | LRCP; layer 1 each block's set at plane p, layer 2 its lossless set | layer 1: the whole frame at plane p | **1 + the first set's share**: 0.4–0.9 % at 37–43 dB and 7–15 % at 44–59 dB with Part 1's coder (measured, [`../codecs/jpeg2000.md`](../codecs/jpeg2000.md)), ×1.04–1.07 in HT (*derived* from Part 1's 4–7 % lead); at a visually lossless proxy on DBT, **25–70 %** (*derived*: a step of 4 under a 650–850-wide window is about one display code, two bit-planes of ~6) | layer 1 ×0.35–0.55 (*derived*: the block decoder is 55–70 % of a frame and scales with its bytes); exact ×1.0 alone, ×1.35–1.55 after layer 1 | no encoder; the decoder refuses layers and second sets |
+| **MIXED** | Part 1 blocks with layers | a quality layer | 0.93–0.96 (Part 1's measured) | exact 6–12× (measured) | refused; **excluded** on decode |
+
+Precincts add a spatial prefix (0.05–0.07 % at 128², measured) that §Region decode, measured found not worth a
+design; they are not a shape here. **A prefix is useful** where the reader's screen needs no more: the ladder's
+level fit is exact at its own scale, which is all a ≤ 1 000-pixel viewport shows of a large slice; full size at 1:1
+needs the last layer or a set near it.
+
+**4 · Prediction** (*derived*; DBT volumes on the total-time rig, 5 and 20 Mbit/s, 1× and 4×; the AV1 numbers are
+the scalable preview's measured section 6, three volumes, n = 1–3 a cell, and §Preview's residual rows).
+
+| metric | HTJ2K ladder | HTJ2K two sets | AV1 scalable preview (measured) | lossy AV1 + residual | refuted by |
+| --- | --- | --- | --- | --- | --- |
+| first picture | level 3: **0.09–0.35 s** | as the ladder (its level 3 is in layer 1) | 69–256 ms | not measured | ladder over 1.8× or under 0.7× AV1's in a cell |
+| every slice pictured, quarter size | level 2: **7.6–13 s** at 5, 1.9–3.2 s at 20 Mbit/s — **7–46×** AV1's at 5, 2–11× at 20 | — | 0.28–1.10 s (bases 0.009–0.17 % of HTJ2K's bytes) | — | ladder under 4× AV1's at 5 Mbit/s |
+| every slice at display scale, exact at its level | level fit at a 1 000-pixel long side: **0.26–0.29** of the exact series on `dbts_b1` and `dbts_c1` (level 1), 0.07 on a 3328×4096 slice (level 2), none on `dbts_a1`, whose 1 785 pixels are the fit already (§A frame at the level the screen needs measured 0.06–0.50 for every frame on screen) | — | bases 35–46 dB, not exact | — | over 0.35 on `dbts_b1` or `dbts_c1` |
+| every slice visually lossless at full size | at exact | **0.25–0.7** of the exact series, 1.5–3× later than lossy AV1 at the same proxy | not reached before exact | lossy stream at about half Part 1's bytes for the same PSNR (fluoroscopy 44 dB: 0.78 % against 1.7 %, measured) | two sets under 0.2 or over 0.8 |
+| exact series, time · bytes | **×0.99–1.04 · 1.000** (a prefix and its rest are the same bytes) | ×1.25–1.70 at the proxy, ×1.004–1.16 at 37–59 dB | 0.989–1.022 of the shipped AV1 payload's | bytes 0.947–1.002 of HTJ2K's (measured) | ladder over 1.04 in any cell |
+| decode a prefix · prefix then exact, 1× / 4× | level 2 ×0.08 (8.2 / 37 ms on 3328×4096, measured), 0.7–3× AV1's base (*derived*, scaled by pixels); ×1.08–1.39 | ×0.35–0.55; ×1.35–1.55 | base 1.7–4.8 / 7.7–22 ms; exact 0.73–1.03× the shipped payload's | 1.31–1.89× HTJ2K (WebCodecs, measured) | ladder level 2 over ×0.12 |
+
+**What HTJ2K is predicted to be:** today's codestream already is a progressive one, by resolution: a first picture
+as soon as AV1's, and every slice of a volume over 2 000 pixels long **exact at the display's scale** at under a
+third of the exact series' time, at 1.000 of the bytes and with no new code but a binding and an order. It
+**cannot** give a cheap full-size lossy picture: its quality progression spans one bit-plane (one set) or pays for every earlier set (two sets), and neither
+OpenJPH nor any open encoder known here writes it. Against AV1's scalable preview it loses ×7–46 on "every slice
+pictured" at equal size on 5 Mbit/s; against lossy AV1 it loses on full-size visually lossless bytes by ×1.5–3.
+
+### HTJ2K progressive protocol, pre-registered
+
+*For a separate session; nothing here has run. Results go under "HTJ2K progressive, measured" below this
+section, the predictions above left as written.*
+
+**Stage 0 · Tools, each check mutated first** (CLAUDE.md §Measurement: break the code, watch the check fail).
+
+* **The ladder** needs no encoder: the served profile as `ingest.py` writes it (OpenJPH 0.31.0), the codestreams'
+  sha256 equal to the ingest's.
+* **One set, two layers and two sets** need a lab writer, a new directory `htj2k-progressive` under `lab/`: the 5/3 lifting of
+  [H2] Annex F; each cleanup at plane p as OpenJPH 0.31.0's `ojph_encode_codeblock32` on magnitudes ≫ p with the
+  missing MSBs raised by p (*derived* equivalence, checked: at p = 0 the writer's block bytes equal `ojph_compress`'s
+  on every block of the fixtures); SigProp and MagRef encoders from [H1] Annex B and §7; packet headers and tag
+  trees from [H2] B.10. If the session cannot build it, the two shapes are answered by §3's derivation and marked
+  so; the ladder runs regardless.
+* **A lab decoder**: the client's wrapper rebuilt as `lab/decode-bench/wasm` builds it, binding
+  `restrict_input_resolution` as (r, r) and (r, 0), and for the layered shapes OpenJPH 0.31.0 patched to accept L
+  layers, carry a block's refinement segment across packets, and keep only its last HT set, its S_blk raised by
+  S_skip ([H1] B.3). `parity.mjs` on the full decode against the delivered build first. An independent witness for
+  every layered codestream: OpenJPEG 2.5.4 if it decodes HT layers and sets (*unverified*; checked first), else the
+  shape's exactness rests on the source digests alone and is reported as single-decoder.
+* **Mutants:** a byte flipped in layer 2 fails the exact check; S_skip dropped changes the layer-1 picture; a ladder
+  prefix one byte short fails the prefix's witness (as `prefix_levels.mjs`).
+
+**Stage 1 · Bytes and quality per prefix, offline, every frame.**
+
+* **Content.** The 15 DBT volumes `dbts_a1`…`dbts_c5`, fetched and checked as `lab/av1/fetch_data.py` does
+  (`lab/av1/fetch_data.sh`); every cine-like set in [`../FIXTURES.md`](../FIXTURES.md): `dbt12_ea1141`,
+  `dbt10_ea1141`, `dbt12_c`, `dbt10_d`, `rf_fluoro`, `mr_ispy1`, `mr9_ispy2` (sound), and `usb_cine`,
+  `usb_cine_rgb`, `us_liver` (**lossy-sourced: a table of their own, in no verdict**); `cine512` as the synthetic
+  control. `dbts_a_max`, `dbts_b_max`, `dbts_c_max`, `ustrus_1`, `ustrus_2` if their pins have reached this base;
+  breast ultrasound cine and ABUS when the owner's dataset is in `data.json` with its class.
+* **Shapes.** The ladder at levels 1–5, each at reduced size and at full size; one set, two layers; two sets with
+  the first at p = 1 … 7, one plane for every subband, and the two operating points named before stage 3 — the
+  smallest p at ≥ 40 dB and the largest p meeting the proxy below.
+* **Per prefix:** its bytes, the smallest prefix whose decode is byte-identical to the whole codestream's at that
+  level or layer (binary search, as `prefix_levels.mjs`), and its share of the frame. Quality against the source at
+  its depth b: PSNR over the series (peak 2^b − 1) and the worst frame; max |Δ|; SSIM, scikit-image's
+  `structural_similarity` with "gaussian_weights to True, sigma to 1.5, use_sample_covariance to False" and
+  `data_range` 2^b − 1, as `lab/av1/profiles` sets it (`1354e428`); PSNR and SSIM over in-window
+  samples; the windowed display error — through every header window as `client/paint/voi.js` paints it, the share of
+  in-window 8-bit codes that differ, that differ by > 1, and max |Δcode|. Each at full size and **at display scale**:
+  the prefix's picture and the exact frame each area-resampled to a 1 000-pixel long side. The half-size prefix's
+  bytes and PSNR on `rf_fluoro` and `us_liver` are §Preview's and are not reported as new.
+* **The visually lossless proxy**, not the owner's threshold: every header window's in-window codes within ±1 of
+  the exact frame's on ≥ 99 % of in-window samples; on the ultrasound, which carries no window, the samples as
+  stored. No prefix is called visually lossless.
+
+**Stage 2 · Decode per prefix and in total, in a browser.** Headless Chromium (version printed), the lab decoder,
+1× and 4× through `lab/scripts/cpu_throttle.mjs`, the first 16 frames of every set. Arms: today's whole frame (A),
+again under another name (A′), and each prefix of each shape alone, each ladder or layer sequence from scratch, and
+the exact frame after it. Every picture checked: a ladder level against the clamped independent level (OpenJPEG
+2.5.4 `-r`, as §A frame at the level the screen needs), every whole frame against its source digest.
+
+**Stage 3 · Delivery.** The total-time rig ([`../../lab/av1/delivery/total-time`](../../lab/av1/delivery/total-time/README.md)),
+level-major or layer-major as bases-first lays it out: entry i a frame's prefix, entry F + i **its rest only** —
+the two concatenate to today's codestream, so nothing is sent twice — through a lab decoder worker on the
+downloader's `decoderWorker` seam; server and store unchanged.
+
+* **Series:** `dbts_a1`, `dbts_b1`, `dbts_c1` (the scalable preview's three) and every cine-like set of stage 1.
+* **Arms:** today's fill (A), A′, the ladder split at the level fit, the ladder split at level 2 (the AV1 base's
+  size), and two sets at both operating points if stage 1 kept them; and in the same rounds the scalable preview's
+  quarter base at q 40, predicted, from `claude/av1-svc-preview` at `301c5e24`. Lossy AV1 + residual joins only if
+  its decode harness exists by then; otherwise no measured comparison with it is claimed.
+* **Cells:** plain, no link limit; 5, 20 and 50 Mbit/s fixed; 1× and 4×. Unshaped, this host reaches 58 Mbit for a
+  5 MB fill ([`../rig-limits.md`](../rig-limits.md)): the plain cell is host-bound, and nothing is claimed above
+  what the A arm reaches there.
+* **Metrics, per frame and per series:** the first picture; every frame pictured; every frame at the proxy, full
+  size and display scale; every frame exact; wire bytes; decode per prefix and in total; scrolling at 15 slices/s
+  from the issue, the share of slices reached that showed exact, a prefix or nothing. Every exact frame against its
+  frame digest, every prefix against its stage-0 witness, no prefix drawn after its exact frame.
+* **Rounds by power:** §Net protocols' common rule — Williams order (`lab/order.mjs`), a fresh browser a cell,
+  n = 12, up to 24 for a cell it calls not conclusive, its MDL printed per cell.
+
+**Rule.**
+
+* **The ladder is a candidate beside AV1** if, on at least two of the three volumes in every cell run, beyond the
+  A/A spread: every frame exact; the first picture ≤ 1.5× the scalable preview's; every slice at display scale
+  ≤ 0.3× today's exact series at 5 and 20 Mbit/s; the exact series ≤ 1.02× today's time, at today's bytes. It then
+  goes to the owner beside the AV1 candidates with every metric above; the order and the binding are proposed
+  separately, as structural.
+* **A quality shape is interesting** if one reaches the proxy at full size with the whole ≤ 1.10× today's bytes and
+  exact series time; otherwise it is closed with its numbers.
+* **Predicted:** the ladder a candidate; one set, two layers closed (layer 1 ≥ 0.8 of the bytes); two sets closed at
+  the proxy, its 37–45 dB previews within 1.02× of the bytes but not visually lossless.
+
+**Sources** (fetched 2026-11-02):
+
+* [H1] Rec. ITU-T T.814 (06/2019) | ISO/IEC 15444-15:2019, *High-throughput JPEG 2000*, itu.int, PDF sha256
+  `3480bb5f636d9a0b…`.
+* [H2] Rec. ITU-T T.800 (06/2019) | ISO/IEC 15444-1:2019, itu.int, PDF sha256 `9932e967462cd56a…`.
+* [H3] OpenJPH, github.com/aous72/OpenJPH, tag 0.31.0 (`c68064d0e4ca`), the lines quoted re-read at 0.33.0
+  (`345a8bcd1c7a`): `src/core/codestream/ojph_codestream_local.cpp`, `ojph_params.cpp`, `ojph_precinct.cpp`,
+  `src/core/coding/ojph_block_decoder32.cpp`, `ojph_block_encoder.cpp`, `src/core/openjph/ojph_codestream.h`,
+  `src/apps/ojph_compress/ojph_compress.cpp`, `docs/status.md`.
+* [H4] openjph.org/javascript/demo.html, sha256 `1d6d30e9ad414801…`; identical to [H3]'s
+  `subprojects/js/html/index.html` but for a Firefox-version check.
+* [H5] D. Taubman, A. Naman, M. Smith, P.-A. Lemieux, H. Saadat, O. Watanabe, R. Mathew, "High Throughput JPEG 2000
+  for Video Content Production and Delivery Over IP Networks", *Frontiers in Signal Processing* 2 (2022),
+  doi:10.3389/frsip.2022.885644 (peer-reviewed).
+
+### HTJ2K progressive, measured
+
+*2026-11-02/03, a separate session given the protocol above and nothing else; the predictions above are left as
+written. Harness, commands and every check: [`lab/htj2k-progressive`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/htj2k-progressive/README.md); every
+table in full, and the rows, in its [`rows/`](https://github.com/dary-dc/wt-pacs/tree/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/htj2k-progressive/rows).*
+
+**What ran: the ladder, all three stages. One set, two layers and two sets were not built.** The lab writer (5/3
+lifting, an HT cleanup at plane p, SigProp and MagRef encoders, layered packet headers and tag trees) and the patched
+layered decoder were more than this session could build and check, so as the protocol provides, both shapes are
+answered by §3's derivation alone: their rows in §3–4 stay *derived*, and nothing below measures them. MIXED stays
+excluded.
+
+**The host.** 4 vCPU (KVM, Intel Xeon @ 2.80 GHz), 15 GB, a container; headless Chromium 153.0.8010.12 (Playwright's).
+The rig as its README sets it: the relay alone on core 3 at `chrt -f 50`, browser and server on cores 0–2. **Where it
+saturates:** the unshaped `plain` cell `VOID`ed in all 112 visits (the relay's p99 2.5–16.8 ms late, as
+[`../rig-limits.md`](../rig-limits.md) says an unshaped flight does), so it is dropped and nothing is claimed above
+50 Mbit/s. The relay also `VOID`ed 32–41 % of the visits at 5 and 20 Mbit/s (0 % at 50), over the 20 % at which
+§Net protocols drops a link of its own cells; both readings are given (`VOID`s dropped, and kept), and the verdict
+is the same in both. Up to 50 Mbit/s today's arm and the ladder are link-bound at 4× (exact series within 1.3 % of 1×); the AV1
+preview's exact series is decode-bound at 4× and 50 Mbit/s (×1.10–1.39 of today's), so its 4× 50 Mbit cells measure
+three slowed cores, not the link.
+
+**Stage 0, checked.** The ladder's codestreams are the ingest's: equal sha256, every frame, to a second OpenJPH 0.31.0
+build's. Every frame of every set (1 558 frames, 26 sets), every level 1–5: the whole frame exact and identical to the
+delivered build's (bytes, range, header); the smallest prefix's (r, r) and (r, 0) pictures equal to two independent
+witnesses, a T.800 5/3 written from the standard and OpenJPEG 2.5.4 decoding the prefix itself; the prefix one byte
+short fails both. `parity.mjs`: the lab decoder and the delivered build each `PARITY OK`. The delivered build was
+rebuilt outside its container (the image could not be pulled, Docker Hub 429) and matched its manifest byte for byte.
+Mutants, each caught: every cut one byte short, every truth flipped, OpenJPEG fed the short prefixes, one bit of every
+stage-2 and stage-3 picture. **Two lab-decoder bugs were caught by these checks before any number was kept**, both one
+OpenJPH behaviour: `codestream::restart()` resets `skipped_res_for_read = skipped_res_for_recon = 0;` but not the SIZ's
+`skipped_resolutions`, which `restrict_input_resolution` sets (`siz.set_skipped_resolutions(skipped_res_for_recon);`)
+and only `param_siz::init()` clears (`skipped_resolutions = 0;`; OpenJPH 0.31.0, `ojph_codestream_local.cpp`,
+`ojph_params_local.h`). A reused decoder after a level, or after a prefix that threw, read the next frame at the last
+reduced size. A product binding needs the same reset.
+
+**Stage 1, bytes** (every frame; the smallest exact prefix's share of its frame, and of the series):
+
+| content | level 1 | level 2 | level 3 | level 4 | level 5 |
+| --- | --- | --- | --- | --- | --- |
+| the 15 DBT volumes, 994 frames | 26.2–28.5 % · 26.5–28.4 % | 6.65–7.66 · 6.74–7.58 % | 1.78–2.40 · 1.82–2.33 % | 0.53–0.95 · 0.55–0.94 % | 0.19–0.56 · 0.21–0.54 % |
+| the cine-like sets, sound (series) | 26.0–30.5 % | 6.7–8.6 % | 1.8–2.9 % | 0.6–1.3 % | 0.2–0.8 % |
+| `cine512`, synthetic (series) | 49.2 % | 17.9 % | 6.3 % | 2.5 % | 1.2 % |
+| lossy-sourced: `usb_cine`, `usb_cine_rgb`, `us_liver` (series) | 31.9–34.2 % | 9.2–10.8 % | 2.6–3.5 % | 0.8–1.2 % | 0.3–0.5 % |
+
+The cine-like sound sets are `dbt12_ea1141`, `dbt10_ea1141`, `dbt12_c`, `dbt10_d`, `rf_fluoro`, `mr_ispy1`, `mr9_ispy2`.
+The level fit at a 1 000-pixel long side is level 1 on 14 of the 15 volumes, `dbt12_c` and `dbt10_d`, and level 0
+(no split) on `dbts_a1` (1 785 pixels) and every other cine-like set.
+
+**Stage 1, quality** (`rows/stage1-levels.md`, every frame of every set). **No prefix of any level met the visually
+lossless proxy on any frame of any set, at full size or at display scale.** On the 15 volumes the (r, 0) picture
+(finer subbands absent) is 43.3–49.6 dB at level 1 and 40.2–45.9 dB at level 2, SSIM 0.975–0.991 and 0.953–0.982, but
+81–93 % of in-window codes differ under the worst window and 49–80 % by more than one. At display scale the level-fit
+picture is the 5/3 low band, not an area average: against the area-resampled exact frame (PIL's box filter; that it is
+an area average is *unverified*) 41.4–46.9 dB, 81–94 % of codes differing, 51–81 % by more than one. "Exact at its
+level" is exact against the codestream's own reduced resolution, not against what a viewer's resampling of the exact
+frame paints.
+
+**Stage 2, decode** (4 rounds, Chromium, the lab decoder in a worker, each set's first 16 frames; × the whole frame,
+median of round-paired ratios, the range over sets; 83 200/83 200 pictures exact):
+
+| arm | the 15 volumes, 1× | 4× | cine-like and ultrasound, 1× | 4× |
+| --- | --- | --- | --- | --- |
+| A′ | ×0.98–1.04 | ×0.93–1.07 | ×0.99–1.02 | ×0.98–1.11 |
+| level 1 · 2 · 3 alone, (r, r) | ×0.28–0.32 · 0.08–0.13 · 0.03–0.07 | ×0.25–0.34 · 0.06–0.16 · 0.01–0.02 | ×0.30–0.47 · 0.10–0.26 · 0.05–0.20 | ×0.11–0.42 · 0.03–0.24 · 0.01–0.19 |
+| level 1 · 2 alone, (r, 0) full size | ×0.46–0.59 · 0.31–0.46 | ×0.44–0.55 · 0.30–0.44 | ×0.45–0.76 · 0.30–0.60 | ×0.36–0.76 · 0.10–0.62 |
+| 1 → 0 · 2 → 0 · 2 → 1 → 0 · 5 → … → 0, from scratch | ×1.29–1.33 · 1.10–1.14 · 1.37–1.45 · 1.41–1.54 | ×1.28–1.40 · 1.07–1.19 · 1.35–1.51 · 1.41–1.61 | ×1.29–1.48 · 1.11–1.26 · 1.40–1.66 · 1.45–2.08 | ×1.11–3.98 · 1.07–1.50 · 1.34–4.11 · 1.28–6.51 |
+
+Today's whole frame on the volumes: 9.9–41.8 ms at 1×, 46–212 ms at 4×. The small frames' 4× ranges (1–7 ms a frame at
+1×) are the throttle's quantum, not decode.
+
+**Stage 3, delivery** (`rows/stage3-volumes.md`; seconds from the fill's issue, medians of kept visits; ratios the
+median of round-paired ratios; four rounds, n = 1–4 kept a cell, 4 with the `VOID`s kept; 448 visits on the
+volumes and 512 on the cine-like sets, every frame exact and every preview equal to its witness or native dav1d's in
+every one, none failed):
+
+| volume, link, CPU | n | today exact s | ladder at fit: first s · display-scale s (÷ today) · exact ÷ today | level 2: first s · every slice s | AV1 preview: first s · every slice s · exact ÷ today | first, fit ÷ AV1 | A/A p90 |
+| --- | --: | --: | --- | --- | --- | --: | --: |
+| `dbts_a1` 5 Mbit 1× | 1 | 110.52 | no split (fit level 0) | 0.24 · 7.95 | 0.09 · 0.37 · ×0.943 | — | 0.000 |
+| `dbts_a1` 5 Mbit 4× | 3 | 110.60 | no split (fit level 0) | 0.30 · 7.96 | 0.19 · 0.78 · ×0.945 | — | 0.000 |
+| `dbts_a1` 20 Mbit 1× | 1 | 27.76 | no split (fit level 0) | — · — | 0.12 · 0.42 · ×0.946 | — | 0.000 |
+| `dbts_a1` 20 Mbit 4× | 2 | 27.84 | no split (fit level 0) | 0.23 · 2.12 | 0.17 · 0.68 · ×0.954 | — | 0.001 |
+| `dbts_a1` 50 Mbit 1× | 4 | 11.28 | no split (fit level 0) | 0.19 · 0.99 | 0.12 · 0.37 · ×0.949 | — | 0.008 |
+| `dbts_a1` 50 Mbit 4× | 4 | 11.32 | no split (fit level 0) | 0.24 · 1.01 | 0.18 · 0.74 · ×1.194 | — | 0.004 |
+| `dbts_b1` 5 Mbit 1× | 3 | 175.03 | 1.06 · 47.53 (×0.272) · ×1.000 | 0.36 · 13.28 | 0.14 · 0.67 · ×0.947 | 7.75 | 0.000 |
+| `dbts_b1` 5 Mbit 4× | 3 | 175.24 | 1.17 · 47.58 (×0.272) · ×1.002 | 0.43 · 13.30 | 0.29 · 1.30 · ×0.951 | 4.06 | 0.001 |
+| `dbts_b1` 20 Mbit 1× | 3 | 43.94 | 0.44 · 12.02 (×0.274) · ×1.002 | 0.24 · 3.45 | 0.13 · 0.69 · ×0.951 | 3.30 | 0.001 |
+| `dbts_b1` 20 Mbit 4× | 3 | 44.08 | 0.58 · 12.08 (×0.274) · ×1.002 | 0.29 · 3.46 | 0.26 · 1.18 · ×1.016 | 2.33 | 0.001 |
+| `dbts_b1` 50 Mbit 1× | 4 | 17.76 | 0.36 · 4.98 (×0.280) · ×1.000 | 0.23 · 1.53 | 0.13 · 0.77 · ×0.977 | 2.77 | 0.013 |
+| `dbts_b1` 50 Mbit 4× | 4 | 17.94 | 0.52 · 5.04 (×0.281) · ×1.000 | 0.29 · 1.55 | 0.23 · 1.25 · ×1.622 | 2.17 | 0.031 |
+| `dbts_c1` 5 Mbit 1× | 3 | 115.16 | 0.60 · 31.51 (×0.274) · ×1.000 | 0.24 · 8.58 | 0.11 · 0.46 · ×0.941 | 5.25 | 0.000 |
+| `dbts_c1` 5 Mbit 4× | 3 | 115.21 | 0.67 · 31.53 (×0.274) · ×1.000 | 0.27 · 8.58 | 0.18 · 0.83 · ×0.942 | 3.61 | 0.000 |
+| `dbts_c1` 20 Mbit 1× | 3 | 28.93 | 0.30 · 8.01 (×0.277) · ×1.000 | 0.18 · 2.27 | 0.11 · 0.45 · ×0.943 | 2.55 | 0.002 |
+| `dbts_c1` 20 Mbit 4× | 4 | 28.99 | 0.37 · 8.03 (×0.277) · ×1.000 | 0.23 · 2.28 | 0.19 · 0.80 · ×0.952 | 1.98 | 0.001 |
+| `dbts_c1` 50 Mbit 1× | 4 | 11.73 | 0.28 · 3.36 (×0.286) · ×1.001 | 0.18 · 1.06 | 0.13 · 0.58 · ×0.955 | 2.08 | 0.012 |
+| `dbts_c1` 50 Mbit 4× | 4 | 11.81 | 0.37 · 3.39 (×0.287) · ×1.001 | 0.24 · 1.07 | 0.19 · 0.89 · ×1.190 | 1.93 | 0.010 |
+
+**The rule, applied** (lab README §The rule as applied, written before stage 3 ran). On `dbts_b1` and `dbts_c1` in every
+cell run: every frame exact — holds; every slice at display scale ≤ 0.3× today's exact series at 5 and 20 Mbit/s —
+holds (×0.272–0.277; ×0.280–0.287 at 50 Mbit/s); the exact series ≤ 1.02× today's at today's bytes — holds
+(×1.000–1.002, 1.000 of the bytes); **the first picture ≤ 1.5× the scalable preview's — fails in every cell**
+(×1.93–7.75; ×1.93–8.07 with the `VOID`s kept), strict and with the A/A spread (p90 0–3.1 %). `dbts_a1` has no split at its fit level. **Verdict: the ladder is not a candidate beside AV1** by the rule
+as written. **One set, two layers and two sets: not built, so the second clause is not applied**; §3's derivation is all
+there is for them.
+
+**Against the predictions.** Bytes: level 1 26.2–28.5 % (predicted 25.8–29.0) and level 2 6.7–7.7 % (7.0–7.5) held;
+levels 3–5 1.8–2.4, 0.5–0.9, 0.2–0.6 % against ~1–2, 0.3–0.4, 0.2 — the synthetic estimate was low. Decode: level 2
+alone ×0.08–0.13 at 1× held against "over ×0.12" on 14 of 15 volumes, not on `dbts_c4` (×0.13), and at 4× ×0.06–0.16;
+2 → 1 → 0 ×1.37–1.45 (predicted 1.35–1.39). First picture: level 2 0.17–0.40 s and the fit level 0.28–1.18 s against
+AV1's 0.09–0.29 s — **refuted** ("ladder over 1.8× or under 0.7× AV1's in a cell": the fit level is 1.9–7.8×, level 2
+1.2–2.7×; the predicted level 3 was not an arm); "as soon as AV1's" was wrong because the fit prefix is 27 % of a
+frame, the preview's base 0.02–0.04 %. Every slice pictured at level 2 at 5 Mbit/s: 7.95–13.3 s, 10–22× the
+preview's 0.37–1.30 s (predicted 7–46×, refuted under 4×). Display scale: 0.272–0.287 of the exact series on
+`dbts_b1` and `dbts_c1` (predicted 0.26–0.29; refuted over 0.35) held. Exact series ×1.000–1.002 held (refuted over
+1.04).
+
+**The cine-like sets** (`rows/stage3-cine.md`, two rounds, in no verdict): on `dbt12_c` and `dbt10_d`, the two whose fit
+is level 1, every slice at display scale came at ×0.277–0.310 of today's exact series and the exact series at
+×0.999–1.003; level 2's every slice pictured, 0.19–7.95 s against today's 0.45–106 s. The exact series of the
+ladder at level 2 was within ±0.7 % of today’s on every set at 5 and 20 Mbit/s, and up to ×1.07 on `mr9_ispy2`
+(1.4 MB, 0.45 s) at 50 Mbit/s, a fill too short to read.
+
+**Left for the owner.** The protocol's n = 12 was not reached: four rounds of the volumes (n = 1–4 a cell kept after the `VOID`s), two of the cine-like sets. The verdict rests on a clause every cell
+failed by ×1.9 or more against a bound of 1.5, so more rounds would move the ratios, not the verdict. Also open: the
+two quality shapes, not built; the 20 Mbit/s `dbts_a1` level-2 cell at 1×, every visit `VOID`; and a product binding of
+`restrict_input_resolution`, which would need the SIZ reset above and is structural, so proposed separately.
+
+### HTJ2K quality layers, built
+
+*2026-11-04, a later session; not timed. Everything, with sources and commands, in
+[`lab/htj2k-progressive`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/htj2k-progressive/README.md) §Quality layers, built.* Both quality shapes are now
+built by a lab writer (its one-layer output equal to `ojph_compress`'s byte for byte) and checked on `mr9_ispy2`,
+`rf_fluoro`, `mr_ispy1`, `dbt12_ea1141` and `dbts_b1` (149 frames): every layer-1 picture and every whole frame
+decoded as expected by the client's OpenJPH build, through a one-layer rewrite, since that build refuses two layers.
+**One set, two layers:** layer 1 80–99 % of today's bytes, the whole ×0.985–1.000 (§3 derived 0.80–0.93 and
+1.00–1.03). **Two sets:** layer 1 from 55–84 % (plane 1) to 0.4–1.3 % (plane 7), the whole that plus 99.7–100.6 % of
+today's. No open encoder writes HTJ2K with more than one layer (OpenJPH, Grok, OpenJPEG, FFmpeg read at their tags), so
+§2's "Another open encoder that writes HT sets or HT quality layers: *unverified*" is now: none found; and no decoder
+here reads the layered bytes whole (OpenJPEG 2.5.4 refuses or misreads layer 2).
+
+
+### HTJ2K quality layers, measured
+
+*2026-11-04/05, a separate session given the protocol; everything in
+[`lab/htj2k-progressive`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/htj2k-progressive/README.md) §Quality layers, measured.* The protocol's stages ran
+for both quality shapes through OpenJPH 0.31.0 patched to read layers, on every frame of the 23 grey sets (12-bit and
+10-bit DBT, fluoroscopy, MR, `usb_cine`): every exact frame equal to its source digest (single-decoder), every layer 1
+also OpenJPEG 2.5.4's. **By the rule as written, one set, two layers is interesting**: on `rf_fluoro` its layer 1 is at
+the proxy at full size, the whole ×0.988 of today's bytes and the exact series ×0.988–1.037 in every kept cell; on
+`dbts_c1` and `dbt12_c` the same except at 50 Mbit/s 4×, where its whole's ×1.3–1.5 decode puts it at ×1.12–1.15.
+Layer 1 is 77–99 % of the bytes, so the proxy comes 14–16 % before the exact series and the first picture no sooner.
+**Two sets are closed**: wherever layer 1 reaches the proxy the whole is ×1.45–1.85. Two to three rounds of the protocol's 12.
+
 ## The BYOB read path
 
 Retired; code in history at `6e9c126`. The WASM client's BYOB reader (`byob`, `byob-min`) read each
@@ -1796,6 +2172,40 @@ only at G = 1; and it regressed `dbts_b1` at 4× in Chromium 156. It rests on `d
 fluoroscopy and ultrasound units only. Restore from tag `archive/av1-keyparse`; its record is
 `git show archive/av1-keyparse:lab/av1/decode/key-parse/README.md`.
 
+### The read-back's share
+
+Queue row DECODE-OVERLAP (2026-11-24; `claude/work-ledger:docs/queue/IMPROVE-1/candidates.md` §4 item 2), headless
+Chromium as Playwright ships it, on the 4-core cloud host, `dbts_b1-q8-g8` (50 frames, 2560 × 3328, 10-bit grey, G = 8;
+coded here by `scripts/demo-series.sh`'s steps for that one set), one stream, no split
+([`lab/decode-bench/read-share`](../../lab/decode-bench/read-share/run.mjs), rows beside it). Each frame through
+`av1.js` on WebCodecs, stamped at the unit's `decode()`, its `VideoDecoder` output callback, `decodeFrame`'s return
+and the XXH3 after it; frame 0 and each group's last (its flush) left out. A view series carries no digests, so a view
+frame takes no hash (`decoder.js`'s `checked`); the share is of `decode()` to return.
+
+**Measured, 4 rounds, interleaved:** of a frame's time on one decoder, the share after its frame is out (the
+`copyTo`, the chroma check and the pack) is **39.1–45.6 %** at 1× (a frame 124–147 ms: 76–85 ms to the output, 47–58 ms
+after it) and **74.3–76.3 %** at 4×. The 4× cells throttle the page's thread only: the output arrives at 80–84 ms at
+both rates, so the browser's decode threads run at the host's speed and 4× overstates the share a slow CPU would show.
+IMPROVE-1 put it at 18–32 % (*theory*); it is larger, so the build went ahead (the row's bar was 10 %).
+
+**Built** (`client/decode/av1-webcodecs.js`): inside a group the next unit is sent once the frame before it is out
+and the one before that is read — one frame read back while one decodes; a keyframe waits for the unit before it to
+be read, so nothing crosses a group; the flush, the 2 s stall guard and a failed unit's name are as before, and a
+unit whose read fails after the next was sent fails every later unit of its group with `continues()`' own name.
+`decoder.js` starts its next frame when the codec says (`out()`), else when the frame ends. The read waits one task
+after `out()`: without it the next unit's send was queued behind the read and left at the read's end (+39 ms after
+its start, against +0.2 ms with it, the bench's send stamps).
+
+**Function check, not the view's fill** (the same bench, 4 rounds, serial and overlapped interleaved): every frame's
+samples the same in both (XXH3 of each). The bench's span over the 50 frames, median of 4: **6733 ms serial, 6968
+overlapped at 1× (+3.5 %)**; 17822 and 13983 ms at 4× (−21.5 %). At 1× a frame's decode, sent to output, grew from
+76–85 ms to 131–144 ms and its read from 47–52 to 118–129 ms while they ran together, and the host's busy cores rose
+from 1.14 to 1.98 of 4 (one run each, `/proc/stat` at 0.5 s): the overlap spends a core and gains nothing here. What
+binds is not known (*theory*: memory bandwidth, the read-back's three passes over 17 MB beside the decoder's; or the
+copy and the decode sharing one browser thread). The 4× gain is the throttle's: it idles the thread rather than
+using a core, so the overlap fills time no phone would have free (*derived*). The prediction was −14 to −27 % on a
+fill the decode binds. Whether a phone with free cores gains is DECODE-OVERLAP-MEASURE's and the phone's.
+
 ### A split payload through two decoders
 
 Behind decoder config `mixed` (queue row MIXDEC, [`lab/av1/decode/mixed`](../../lab/av1/decode/mixed/README.md)), a split payload
@@ -1927,6 +2337,10 @@ the stride fix.
 
 ### Decode time against HTJ2K
 
+*Added 2026-11-11 (decode audit, §The HTJ2K frame is not one unit):* the HTJ2K unit here is the package through the
+decoder worker (decode, range pass, XXH3, messaging) on Chromium 141.0.7390.37. It cannot be set beside a ratio from
+another study, which uses one of three other units.
+
 Queue row SPEED ([`lab/av1/decode/per-frame`](../../lab/av1/decode/per-frame/README.md)), 2026-10-03. The first 18 frames of three
 real series (the public series set, queue row DATA), each as the served HTJ2K and as lossless AV1 intra (libaom 3.15.1 `cpu-used`
 0, G = 1 as the lossless-bytes measurement recommends, queue row SIZE). Every variant is the product's decoder worker — `decoder.js` with the
@@ -2014,7 +2428,9 @@ work over more cores helps an ask on an idle phone, never a fill.
 1. **No flush at G = 1** (WebCodecs). A shown keyframe refreshes every reference (`( frame_type == KEY_FRAME &&
    show_frame ) ) { refresh_frame_flags = allFrames`, §Uncompressed header syntax). A parsed `frame_type` +
    `show_frame` check can therefore replace the flush's guard against a mislabelled key. Removing the flush measured
-   −7 to −20 % at 1× and −3 to −28 % at 4×, exact (row WCLAT, other content). *Phone: holds*, because it removes a
+   −7 to −20 % at 1× and −3 to −28 % at 4× (row WCLAT, other content). *Corrected 2026-11-11 (decode audit 20):*
+   those arms also differed in `optimizeForLatency`; the flush alone waits 1.3–2.0 ms a frame at 1× (§keyParse,
+   measured and not adopted). *Phone: holds*, because it removes a
    wait and adds no work.
 2. **The JS passes cut** (WebCodecs). Skip `neutral()` when the sequence header says `mono_chrome` ("does not contain
    U and V color planes", §Color config semantics). Fuse the two `place()` passes. Predicted −3 to −8 % *d*.
@@ -2347,7 +2763,8 @@ shape (2.80 → 2.10 GHz). Each ratio is paired within one browser, and each hal
 
 The A/A missed in 1 cell of 8 (`dbts_b1` at 1×), which the protocol allows. **By the rule as written, R does not
 become the default.** It meets its line in all six DBT cells, but on `mr_ispy1` at 4× its upper end is 1.024 > 1.02.
-**S is not proposed for building.** Its ratio to W2 lies below 0.90 in five DBT cells, but at 4× on `dbts_a1` the
+**S is not proposed for building.** *Added 2026-11-11 (decode audit 18):* against R, which shares S's buffer reuse,
+S is 0.82–0.92; "not proposed" stands with a smaller margin. Its ratio to W2 lies below 0.90 in five DBT cells, but at 4× on `dbts_a1` the
 interval reaches 0.908. S and G go to the owner with these numbers, and G has none. The host did not saturate: no
 second reached 95 % of the 4 CPUs, and the busiest reached 49 %. Nothing is claimed for fills, concurrency or phones.
 
@@ -2358,6 +2775,10 @@ AV1: Chromium's hardware front end refuses 4:0:0, and WebCodecs cannot read back
 no `VideoPixelFormat`). Native APIs return the decoder's planes exactly by construction, limited by what each decoder
 takes: AV1 Main 4:2:0 everywhere, 4:0:0 shown only on NVDEC. Whether hardware lossless is exact waits on a device run
 (§Open).
+
+Every route for a checked 10-bit hardware frame, browser and native, ranked (row HW10-ROUTES, theory):
+[`hardware-10bit.md`](hardware-10bit.md). None in a browser today; native MediaCodec, Vulkan and the other APIs return
+the `P010` planes.
 
 ## JPEG XL
 
@@ -2883,7 +3304,8 @@ that a memory protocol must pin (a forced GC before the read, or the mode report
 * **Decode verdicts were ranked where decode is the fill's clock** — the colour cine loop, one ask,
   and the fast end of the target link. On a long 16-bit fill decode hides inside the receive (§The
   decode tail).
-* **The fixtures are synthetic.** Decoded size, which the memory tables are indexed on, is exact
+* *Corrected 2026-11-11 (decode audit 20):* no longer true of the AV1 timings, which use three EA1141 DBT volumes;
+  true of the rows this list indexes. **The fixtures are synthetic.** Decoded size, which the memory tables are indexed on, is exact
   regardless; decode time depends on content (§Content). *Corrected:* this list once put the
   greyscale `field` sets near 0.8:1; their ratio is 1.28:1 (§Content).
 

@@ -80,6 +80,17 @@ mod tests {
         assert_eq!(parse(&["--congestion", "cubic-classify"]).tuning.congestion, Congestion::CubicClassify);
     }
 
+    /// A server serves `--series` or `--root`, never both and never neither; `--root` takes no
+    /// flag that sizes itself to one series.
+    #[test]
+    fn root_and_series_are_exclusive_and_one_is_required() {
+        let args = |flags: &[&str]| Args::try_parse_from([&["series-server"], flags].concat());
+        assert_eq!(args(&["--root", "r"]).expect("parses").serve.root.as_deref(), Some(std::path::Path::new("r")));
+        assert!(args(&["--series", "s.sbnd", "--root", "r"]).is_err(), "both parsed");
+        assert!(args(&[]).is_err(), "neither parsed");
+        assert!(args(&["--root", "r", "--send-window-follows-cwnd"]).is_err(), "a per-series flag parsed under --root");
+    }
+
     /// The opening ask is on unless turned off, and the bare flag the lab scripts pass still parses.
     #[test]
     fn the_opening_ask_is_on_by_default_with_a_way_off() {
@@ -126,6 +137,7 @@ mod tests {
         let flags = [
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--stall-after-bytes", "1"], &["--segmentation-offload", "false"],
             &["--send-window-follows-cwnd"], &["--reply-repeated-initial"], &["--stream-mode", "per-frame-asks-first"],
+            &["--advise-tile-names"], &["--fill-resumes-after-asks"], &["--ask-stream-priority", "1"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
@@ -141,6 +153,7 @@ mod tests {
         let flags = [
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
             "--send-window-follows-cwnd", "--reply-repeated-initial", "--stream-mode", "per-frame-asks-first",
+            "--advise-tile-names", "--fill-resumes-after-asks", "--ask-stream-priority", "-3",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -149,6 +162,9 @@ mod tests {
             segmentation_offload: false,
             send_window_follows_cwnd: true,
             reply_repeated_initial: true,
+            advise_tile_names: true,
+            fill_resumes_after_asks: true,
+            ask_stream_priority: Some(-3),
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);

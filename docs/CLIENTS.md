@@ -104,6 +104,16 @@ page, by name on the status line, before the WASM client's code is fetched or an
 by the HTML, is fetched, and nothing dials); a client that fails to load fails the start, with no
 fallback to the other. The status line names the client, and the page check runs on each (`--client`).
 
+*Decided since, not on this branch (noted 2026-11-14):* the owner judged on 2026-10-19 that which code the page runs
+is a fact about the page, decided when it is rendered, not by the transport server at runtime. So the page's HTML
+names its client (`data-client` on `viewer/head.js`'s script tag, `"ts"` or `"wasm"`, rendered by `viewer/page.sh`
+with that client's preloads) and its transport (`data-wt-port`, or `data-transport-file`); the transport file carries
+no `client`, `gen_dev_cert.sh` keeps none, `CLIENT` moves from the server's environment to web's, and a deployment
+whose certificate the browser trusts reads no transport file and dials its own host. Built on
+`claude/page-without-transport-file` (`cf75ba64`, tip `84c2b297`) and merged into `claude/line-hygiene` (`ccaa75e8`),
+neither of which this branch carries: the paragraph above describes this branch's code, and the decision is not built
+here. The open without the transport file is not measured (that branch, `lab/page-open`: both runs saturated).
+
 *Not measured:* the WASM preload, which starts once the transport file has arrived, not as the page is parsed (row
 279 measured the WASM client preloaded from the HTML, and with nothing preloaded, not this point between them); and
 the viewer reads the file before it starts the downloader (the head start that saves measured −0.06 round trips, inside the noise:
@@ -203,7 +213,7 @@ frame 2's two met the count before frame 3's came.
 The fake says `listening` on its channel once it is up, and the page posts nothing before it hears
 that. Chromium can drop a message posted to a channel a worker has already constructed: on Chrome
 148, 10 of 5 000 pings posted at once were lost without the wait and 0 with it (five rounds each,
-interleaved); on Chromium 141 in this container 103 of 5 000 (`lab/early-messages/run.mjs`). No
+interleaved); on Chromium 141 in this container 103 of 5 000 (`lab/early-messages/run.mjs` (removed; at `e0dd6d4fb`)). No
 product code uses a `BroadcastChannel`.
 
 **Against the real server** (`run_wire.sh`). It builds a debug `series-server` and `pack-series`,
@@ -342,7 +352,10 @@ for large frames. On the target link none of this binds.
 `readMin` bytes or the frame's rest; unset, the default reader and its copy. WebTransport only. A
 stream that is not a byte stream is read the default way (`readMinWithoutByobFallsBack`). A cut
 stream's last read resolves done with the bytes it holds, so the frame is still named truncated with
-its count (`aCutFrameIsNamedWithItsBytes`).
+its count (`aCutFrameIsNamedWithItsBytes`). A cut whose end is already queued when a read is made errors that
+read instead (a pull-into the queue cannot fill to `min` once the close is queued), and the read keeps its buffer:
+the frame is named truncated all the same, its count only what earlier reads held (dispatch rig,
+`aTruncatedFrameIsAFailureUnderReadMin`).
 
 **Bound on K.** Each read moves `lastByteAt`, which the downloader's stall watch reads, so a read
 must resolve inside `stallMs` (3 s) at the slowest rate a session should survive, and across an
@@ -375,8 +388,10 @@ The container's +12 ms (4/11) does not reproduce. **What holds it back is livene
 two dispatch clauses fail. A session whose bytes come slower than 16 KB per `stallMs` (< 44 kbit/s)
 is re-dialled, since a read with `min` resolves only at `min` bytes (the bound above, made a default) — the
 owner's trade against −97 ms and −38 MB a fill. And a cut whose end is already queued when the read is
-made errors the stream (a pull-into it cannot fill), which is taken for a stream end, so the frame is
-not named — **a defect of the `readMin` path, to fix before any default**. The BYOB read's ~12 ms frame 0 (cloud
+made errored the stream (a pull-into it cannot fill), which was taken for a stream end, so the frame was
+not named — a defect of the `readMin` path. *Corrected 2026-11-23:* the fix (`4019518a`, 2026-10-22: the errored read
+is the cut, and the frame is named) was merged at `82db21c4` (PR 136) and lost at `dd681539` (stage B2, which took the
+tip's `frame-session.ts` and `dispatch-rig.ts`); restored on `claude/readmin-restore` with its clause. The default stays off. The BYOB read's ~12 ms frame 0 (cloud
 queue row 5) is the WASM client's retired path ([`decode/README.md`](decode/README.md) §The BYOB read path).
 
 ## ACK frequency, by browser
@@ -475,8 +490,8 @@ new place.
 * The contract suite's WASM adapter (`adapters.ts`): `WTPACS_WASM_PKG=<pkg> node client/contract/run.mjs` runs every
   clause on the moved client, as it runs a feature build today. Without the variable, `run.mjs` runs the TypeScript
   sessions and the race and says the WASM client was not run. `refusals.html?client=wasm` stays for a lab wire run.
-* Every lab harness that dials it (`lab/page-open`, `lab/dial-deadline`, `lab/scripts/downloader_both_clients.sh`,
-  `lab/scripts/verify_e2e.py`, `lab/telemetry-cost`) and every dav1d-WASM run, their paths rewritten; the recorder's
+* Every lab harness that dials it (`lab/page-open`, `lab/dial-deadline` (removed; at `e0dd6d4fb`), `lab/scripts/downloader_both_clients.sh`,
+  `lab/scripts/verify_e2e.py`, `lab/telemetry-cost` (removed; at `e0dd6d4fb`)) and every dav1d-WASM run, their paths rewritten; the recorder's
   `transport-wasm` label; `lab/av1/delivery/scalable/two-layer/dav1d_wrap_op.c` including the wrapper where it is.
 
 **What it costs, for the owner to weigh.** It reverses the 2026-09-18 decision in §The contract suite ("The WASM
@@ -553,7 +568,8 @@ page is WebTransport only. A race whose QUIC arm is the WASM session is structur
 ([`ARCHITECTURE.md`](ARCHITECTURE.md) §Open). CI already builds the WASM client (`.github/workflows/gate.yml:78-126`)
 and gains only the steps below.
 
-**The shape.** TS the default; WASM chosen by the transport file's `client`; the same surface, the same checks, built
+**The shape.** TS the default; WASM chosen by the transport file's `client` (by the page's HTML since the owner's
+2026-10-19 decision, not built here: §Choosing the client); the same surface, the same checks, built
 into the image. No capability test, no fallback, no WASM race.
 
 **The rows, in order.**
@@ -619,7 +635,7 @@ Rows 1 and 2 add no product path and can land before the owner rules on 3 and 4.
 both clients; if it is ruled first, W4 is not built.
 
 **Measured, and not.** Measured: the bytes (W10, today); R2's tie, and the page open on both clients (W11, row 279); the fill's tie; N6, stale; both clients
-pending past 180 s on a held dial ([`../lab/dial-deadline/`](../lab/dial-deadline/README.md)); the telemetry's cost;
+pending past 180 s on a held dial ([`../lab/dial-deadline/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/dial-deadline/README.md)); the telemetry's cost;
 W6 through the downloader and the gate's added time (row 274, above). Not measured: the WASM client on the product page
 with #98's preload, or from the image; W4's cost on WASM, inferred from row 229's arms; the WASM client in Firefox or WebKit; the image's
 build time with a wasm32 stage.
@@ -643,8 +659,8 @@ self-check in `client/`, which would have split one route across two trees. `doc
 
 Each item below is the owner's to decide, and is tracked here.
 
-* **`readMin` at 16 KB by default** — frame 0 ties; the cost is re-dials below 44 kbit/s, and the `readMin` path's
-  defect is fixed first (§Reading a frame whole).
+* **`readMin` at 16 KB by default** — frame 0 ties; the cost is re-dials below 44 kbit/s. The `readMin` path's
+  cut-stream defect is fixed (§Reading a frame whole; restored 2026-11-23).
 * **The WASM client as a product client** — the shape (selected by configuration, no fallback) and rows 3–4 of
   §Proposed: the WASM client as a second product client; and whether row 228's dav1d half moves.
 * **Known defects** — each found by reading the code (2026-10-16 review); *corrected 2026-10-18:*

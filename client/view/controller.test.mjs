@@ -1,6 +1,6 @@
 // node client/view/controller.test.mjs — the controller and the frame store, with a recording paint and a fake downloader client.
 import assert from "node:assert/strict";
-import { asPainted, Controller } from "./controller.js";
+import { asPainted, Controller, wantFrom } from "./controller.js";
 import { windowTable } from "../paint/voi.js";
 
 const tests = [];
@@ -13,17 +13,18 @@ const frame = (i, bits = 16) => ({
 });
 
 /** A controller on a series of `frames`, its paints and the client's calls recorded; `held` frames already here; `wants`, the worker view's store. */
-function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, lossy, bitsStored, bits, window = { center: [3], width: [6] } } = {}) {
+function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, paintAfter, lossy, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] } } = {}) {
   const painted = [];
   const calls = [];
   const events = [];
   const c = new Controller({
-    meta: { frameCount: frames, bitsStored, ...(window && { window }), ...(lossy && { codec: "av1", lossy, exactSeries: "s" }) },
+    meta: { frameCount: frames, width, height, bitsStored, channels, ...(window && { window }), ...(lossy && { codec: "av1", lossy, exactSeries: "s" }) },
     fillMode,
     size: { width: 2, height: 3, dpr: 1 },
     emit: (type, e) => events.push([type, e]),
     paint: paint ?? ((f, display) => (painted.push({ f, display }), { uploaded: painted.at(-2)?.f !== f })),
     budget,
+    paintAfter,
   });
   c.client = {
     requestFrame: (i) => (calls.push(`ask ${i}`), Promise.resolve(frame(i))),
@@ -120,6 +121,123 @@ test("the memory window lets the farthest frame go", async () => {
   assert.deepEqual([...c.store.keys()].sort(), [1, 3]);
 });
 
+/** Given no budget, the view holds the whole frames of the series that fit in 256 MiB: 8 of 4096² at 12 bits, 16 at 8 bits, 14 of 3000² at 12 bits. */
+test("the memory window defaults to 256 MiB of the series' frames", () => {
+  for (const [side, bitsStored, held] of [[4096, 12, 8], [4096, 8, 16], [3000, 12, 14]]) {
+    const { c } = rig({ frames: 20, width: side, height: side, bitsStored });
+    for (let i = 0; i < 20; i++) c.take(frame(i));
+    assert.deepEqual([...c.store.keys()].sort((a, b) => a - b), Array.from({ length: held }, (_, i) => i), `${side}² at ${bitsStored} bits`);
+  }
+});
+
+/** A colour series counts three one-byte samples a pixel, as it is decoded at any depth: 291 frames of 640×480×3 in 256 MiB, where a grey one at 12 bits holds 436. */
+test("the memory window counts a colour frame's three samples", () => {
+  for (const [channels, bitsStored, held] of [[3, 8, 291], [3, 16, 291], [1, 12, 436]]) {
+    const { c } = rig({ frames: 500, width: 640, height: 480, bitsStored, channels });
+    assert.equal(c.want().length, held, `${channels} channels at ${bitsStored} bits`);
+  }
+});
+
+/** Metadata without the frame's size bounds nothing: the whole series is wanted and held. */
+test("the memory window without the frame's size is the whole series", () => {
+  const c = new Controller({ meta: { frameCount: 5 }, fillMode: true, size: { width: 2, height: 3, dpr: 1 }, emit: () => {}, paint: () => ({}) });
+  assert.deepEqual(c.want(), [0, 1, 2, 3, 4]);
+});
+
+/** Page view, a series over its window and no cache: the fill asks the window alone, nearest first, and in ascending order the frames ahead first. */
+test("page view: the fill of a series over the window asks the window alone", () => {
+  const { c } = rig({ frames: 10, budget: 4 });
+  assert.deepEqual(c.want(), [0, 1, 2, 3]);
+  c.current = 5;
+  assert.deepEqual(c.want(), [5, 6, 4, 7]);
+  c.ascending = true;
+  assert.deepEqual(c.want(), [5, 6, 7, 4]);
+  assert.deepEqual(rig({ frames: 4, budget: 4 }).c.want(), [0, 1, 2, 3]);
+});
+
+/** Worker view, a series over its window and no cache: each step asks only the frame entering the window, and every frame asked is kept on arrival. */
+test("worker view: a step past the window asks only what the window keeps", async () => {
+  const wants = [];
+  const { c } = rig({ frames: 10, budget: 4, wants });
+  const deliver = () => wants.at(-1).split(",").map(Number).forEach((i) => (c.take(frame(i)), assert.ok(c.store.has(i), `frame ${i} kept`)));
+  c.show(0);
+  deliver();
+  for (const s of [1, 2, 3, 4, 5]) {
+    const sent = wants.length;
+    c.show(s);
+    if (wants.length > sent) deliver();
+  }
+  assert.deepEqual(wants, ["0,1,2,3", "4", "5", "6", "7"]);
+});
+
+/** Page view, a series over its window and no cache: once linked, each step asks the frame entering the window before the step reaches it, and nothing outside it. */
+test("page view: a step past the window asks the frames entering it ahead", async () => {
+  const wants = [];
+  const { c, calls } = rig({ frames: 10, budget: 4 });
+  const sent = c.want();
+  c.link({ ...c.client, want: (misses) => wants.push(misses.join()) }, sent);
+  for (const i of sent) c.take(frame(i));
+  const askedAt = {};
+  for (const s of [1, 2, 3, 4, 5]) {
+    const before = wants.length;
+    await c.show(s);
+    for (const w of wants.slice(before)) for (const i of w.split(",").map(Number)) {
+      askedAt[i] = s;
+      assert.ok(c.want().includes(i), `frame ${i} is in the window at step ${s}`);
+      c.take(frame(i));
+    }
+  }
+  assert.deepEqual(wants, ["4", "5", "6", "7"]);
+  assert.ok(Object.entries(askedAt).every(([i, s]) => s < i), JSON.stringify(askedAt));
+  assert.deepEqual(calls, []);
+  const fits = rig({ frames: 4 }).c;
+  fits.link(fits.client, fits.want());
+  assert.equal(fits.store.downloader, null);
+  const demand = rig({ frames: 10, budget: 4, fillMode: false });
+  demand.c.link(demand.c.client, []);
+  assert.equal(demand.c.store.downloader, null);
+  await demand.c.show(6);
+  assert.deepEqual(demand.calls, ["ask 6"]);
+});
+
+/** A frame asked outside the window does not count toward the fill: its time waits for the window's frames, and progress counts those held. */
+test("the fill's progress counts the window's frames, not arrivals", async () => {
+  const { c, events } = rig({ frames: 10, budget: 4 });
+  for (const i of [0, 1, 2]) c.take(frame(i));
+  await c.show(8);
+  assert.equal(c.fillMs, null);
+  assert.equal(events.filter(([t]) => t === "progress").at(-1)[1].have, 1);
+});
+
+/** Over the window with no cache, the fill is the window's: its time is taken, and progress reports it whole, once the window's frames are here. */
+test("the fill of a series over the window ends with the window", () => {
+  const { c, events } = rig({ frames: 10, budget: 4 });
+  for (const i of [0, 1, 2]) c.take(frame(i));
+  assert.equal(c.fillMs, null);
+  c.take(frame(3));
+  assert.notEqual(c.fillMs, null);
+  assert.deepEqual(events.filter(([t]) => t === "progress").at(-1)[1].total, 4);
+});
+
+/** In groups past the window, the want is whole groups, at least two: the frame's own and the neighbour on the side it is nearer, nearest first; keyframe-only series keep the frame window. */
+test("in groups, the window is the frame's group and its nearer neighbour", () => {
+  const groups = (c) => [...new Set(wantFrom(c, 50, true, false, 15, 8).map((i) => i >> 3))].sort((a, b) => a - b).join();
+  assert.deepEqual([3, 4, 0, 49].map(groups), ["0,1", "0,1", "0,1", "5,6"]);
+  assert.deepEqual([19, 20].map(groups), ["1,2", "2,3"]);
+  const odd = [...new Set(wantFrom(4, 12, true, false, 3, 3).map((i) => Math.floor(i / 3)))].sort().join();
+  assert.equal(odd, "1,2", "at equal distance, the later group");
+  assert.deepEqual(wantFrom(20, 50, true, false, 15, 8).slice(0, 3), [20, 21, 19]);
+  assert.equal(wantFrom(20, 50, true, false, 40, 8).length, 40);
+  assert.deepEqual(wantFrom(20, 50, true, false, 4, 1), [20, 21, 19, 22]);
+});
+
+/** With a cache the whole series is still wanted past the window: a frame let go is on disk, not asked again. */
+test("cache: the want stays the whole series past the window", () => {
+  const { c } = rig({ frames: 6, budget: 2 });
+  c.store.cache = cacheOf([], []);
+  assert.deepEqual(c.want(), [0, 1, 2, 3, 4, 5]);
+});
+
 /** At equal distance from the current frame the earlier one goes, as the want ranks it last; the frame the want ranks first stays. */
 test("the memory window lets go what the want ranks last", () => {
   const { c } = rig({ frames: 4, budget: 2 });
@@ -136,7 +254,7 @@ test("worker view: a frame let go past the budget is asked again", async () => {
   for (const i of [0, 1, 2]) c.take(frame(i));
   assert.deepEqual([...c.store.keys()].sort(), [0, 1]);
   c.show(2);
-  assert.deepEqual(wants, ["0,1,2", "2"]);
+  assert.deepEqual(wants, ["0,1", "2"]);
   const sent = [];
   const all = rig({ frames: 3, wants: sent }).c;
   all.show(0);
@@ -358,7 +476,7 @@ const exactFrame = (i, exact = true) => ({ frameIndex: i, info: { ...frame(i).in
 function optimalRig(answer = (i) => Promise.resolve(exactFrame(i)), opts = {}) {
   const r = rig({ held: [0, 1, 2, 3], lossy: { q: 30, g: 1, depth: 10 }, ...opts });
   r.exactAsks = [];
-  r.c.exactSource = { requestFrame: (i) => (r.exactAsks.push(i), answer(i)) };
+  r.c.exactClient = { requestFrame: (i) => (r.exactAsks.push(i), answer(i)) };
   r.labels = () => r.events.filter(([t]) => t === "shown").map(([, e]) => e.quality);
   return r;
 }
@@ -370,7 +488,7 @@ function optimalRig(answer = (i) => Promise.resolve(exactFrame(i)), opts = {}) {
 test("the exact request paints the exact series' frame in place, and nothing else", async () => {
   const { c, painted, calls, exactAsks, labels } = optimalRig();
   const before = [...c.store.keys()].map((i) => c.store.get(i));
-  await c.show(1);
+  c.show(1);
   await c.showExact();
   await c.repaint();
   assert.deepEqual(exactAsks, [1]);
@@ -381,7 +499,7 @@ test("the exact request paints the exact series' frame in place, and nothing els
   assert.equal(c.received, 4);
   await c.show(2);
   assert.equal(painted.at(-1).f, c.store.get(2));
-  await c.show(1);
+  c.show(1);
   assert.equal(painted.at(-1).f, c.store.get(1));
   assert.equal(labels().at(-1), "optimal");
   await c.showExact();
@@ -492,6 +610,34 @@ test("a series that is not optimal quality carries no quality label", async () =
   assert.equal(events.find(([t]) => t === "shown")[1].quality, null);
 });
 
+/** Frames that arrive while the pair is fetched are held, not painted or labelled; the check's pass paints the current one. */
+test("no frame is painted or labelled before the pair's check passes", async () => {
+  const check = Promise.withResolvers();
+  const { c, painted, events } = rig({ lossy: { q: 8, g: 1, depth: 16 }, paintAfter: check.promise });
+  c.take(frame(0));
+  c.take(frame(1));
+  c.show(1);
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(painted.length, 0);
+  assert.equal(events.filter(([t]) => t === "shown").length, 0);
+  check.resolve();
+  await c.repaint();
+  assert.deepEqual(painted.map((p) => p.f), [c.store.get(1)]);
+  assert.deepEqual(events.filter(([t]) => t === "shown").map(([, e]) => [e.i, e.quality]), [[1, "optimal"]]);
+});
+
+/** A pair whose check fails holds the paint for good: every frame arrives, none is painted or labelled. */
+test("a pair that fails its check paints nothing", async () => {
+  const { c, painted, events } = rig({ lossy: { q: 8, g: 1, depth: 16 }, paintAfter: new Promise(() => {}) });
+  for (const i of [0, 1, 2, 3]) c.take(frame(i));
+  c.show(2);
+  c.setDisplay({ invert: true });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(c.received, 4);
+  assert.equal(painted.length, 0);
+  assert.equal(events.filter(([t]) => t === "shown").length, 0);
+});
+
 /** A jump mid-group then a scroll on through it: the group's frames arrived with the jump, so the scroll asks nothing. */
 test("a scroll through a group after a jump into it asks nothing", async () => {
   for (const g of [1, 8, 16]) {
@@ -542,7 +688,7 @@ test("an unchecked exact frame is labelled failed with its reason", async () => 
 /** `l` before the exact series is connected asks nothing and leaves the label at optimal quality. */
 test("lossless before the exact series is connected asks nothing", async () => {
   const r = optimalRig();
-  r.c.exactSource = null;
+  r.c.exactClient = null;
   await r.c.repaint();
   await r.c.showExact();
   await r.c.repaint();
