@@ -189,3 +189,53 @@ NODE_PATH=$(npm root -g) node lab/cache-arms/run.mjs --cell L --size 2560 [--eng
 Needs the decoder builds (`client/decode/wasm/built`, for XXH3), Playwright's Chromium, and for Firefox an Xvfb display
 and `FIREFOX_PATH` (`lab/opfs-cache/browser.mjs`). `--rounds` defaults to one Williams period of the arms; `-aa` names
 an A/A twin. Rows go to `work/`, not tracked; a run takes a fresh profile, removed after, unless the cell keeps one.
+
+## Fills of the timed volumes (CACHE-WRITE-CELLS, 2026-12-01)
+
+The question (`docs/queue-2026-11-30.md` row CACHE-WRITE-CELLS; `cache-plan.md` §11.7's rule on
+`claude/cache-design-1130`): does writing a fill's decoded frames, rather than its coded ones, fall behind or slow the
+fill on Chromium? Protocol and rule written first, in `claude/work-ledger:docs/queue/CACHE-WRITE-CELLS.md`.
+
+**The cell.** L, with `--size` a fill key (`FILLS` in `cells.mjs`): the 4 warm frames, then one volume's frames fed at
+its loopback fill time, so the feed is the rate at which a decode-bound fill hands frames over. Each key's numbers:
+
+| key | frames | frame | fill time (source) | feed (derived) |
+| --- | ---: | --- | ---: | ---: |
+| `a1-decoded` · `a1-coded` | 56 | 1142 × 1785 × 16 bit, 4.08 MB · 81 920 B (4.6 MB / 56) | 1.7 s | 134 · 2.7 MB/s |
+| `b1-decoded` · `b1-coded` | 50 | 2560 × 3328 × 16 bit, 17.04 MB · 463 872 B (23 208 296 B / 50) | 4.6 s | 185 · 5.0 MB/s |
+| `c1-decoded` · `c1-coded` | 69 | 976 × 2513 × 16 bit, 4.91 MB · 88 064 B (6 085 KB / 69) | 2.0 s | 169 · 3.0 MB/s |
+
+Sources: the loopback fills of `dbts_a1-q8-g8-cut`, `dbts_b1-q8-g8` and `dbts_c1-q8-g16-cut` (`docs/lines/proposals.md`,
+MEASURE-1's saturation line); the shapes, `docs/FIXTURES.md`; the coded bytes, `docs/devices.md`, `cache-options.md` §3
+and the R1 jump rows. A coded frame is the series' mean, not each frame's own size.
+
+**Measured** (Chromium 158 headless, one 4-vCPU cloud container, throttle 1, `pilot-chromium.json`; arms `none`,
+`opfs-async`, `opfs-sync` in Williams order, 6 rounds a key, 108 runs; rows `rows/chromium-1201/`). Fill time is the
+first fill frame's post to the last's; the ratio is the arm's over `none`'s in the same round (median, max):
+
+| key | arm | fill ms | ratio | stall | unwritten at +5 s | write MB/s | PSS growth MiB | exact |
+| --- | --- | ---: | --- | --- | --- | ---: | ---: | --- |
+| `a1-decoded` | none · async · sync | 1672 · 1674 · 1674 | 1.001, 1.003 · 1.000, 1.003 | 0 in 6/6 | 0 in 6/6 | 136 · 136 | 8 · 44 · 54 | 6/6 |
+| `b1-decoded` | none · async · sync | 4505 · 4503 · 4504 | 1.000, 1.001 · 0.999, 1.001 | 0 in 6/6 | 0 in 6/6 | 189 · 189 | 22 · 99 · 115 | 6/6 |
+| `c1-decoded` | none · async · sync | 1973 · 1971 · 1971 | 0.999, 1.002 · 0.999, 1.002 | 0 in 6/6 | 0 in 6/6 | 171 · 172 | 9 · 40 · 42 | 6/6 |
+| `a1-coded` | none · async · sync | 1673 · 1670 · 1673 | 0.999, 1.002 · 1.000, 1.002 | 0 in 6/6 | 0 in 6/6 | 2.7 · 2.7 | 4 · 16 · 10 | 6/6 |
+| `b1-coded` | none · async · sync | 4511 · 4512 · 4511 | 1.000, 1.001 · 1.000, 1.001 | 0 in 6/6 | 0 in 6/6 | 5.1 · 5.1 | 11 · 43 · 36 | 6/6 |
+| `c1-coded` | none · async · sync | 1975 · 1975 · 1975 | 1.000, 1.000 · 1.000, 1.000 | 0 in 6/6 | 0 in 6/6 | 3.1 · 3.1 | 4 · 19 · 12 | 6/6 |
+
+Missed paint ticks stayed at 0–0.35 % of ticks in every arm, paint delay p99 1.6–3.8 ms (medians over rounds).
+
+**By the rule, every key keeps up on this host**, decoded and coded, in both OPFS arms: the write rate equals the
+feed, no feeder waited on the ring, nothing was left unwritten 5 s after the last frame, every frame read back exact.
+What decoded frames cost here is memory, not time: the tree's PSS grew by 77–93 MiB more than `none`'s on `dbts_b1`
+(the ~90 MiB constant of `cache.md` §2), 32–45 MiB on the smaller two; coded frames 6–32 MiB.
+
+**Where the host saturates** (amendment 1, cell W at S2, 1 000 MB on credit, 2 rounds, same host): OPFS-ASYNC wrote
+402 and 380 MB/s, OPFS-SYNC 2 266 and 3 360 MB/s, every frame exact (`rows/chromium-1201/W-2560.jsonl`; §9 had 493 and
+2 422 on Chromium 153). The largest decoded feed, `dbts_b1`'s 189 MB/s, is 0.47–0.50 of OPFS-ASYNC's ceiling here
+(*derived*): the fills ran below saturation, and nothing is claimed above it.
+
+**Limits.** Synthetic frames (the rig's four fields), so the write is the only work modelled: no decode CPU beside
+it, no wire; the feed is a fill's average rate, not its bursts. First picture is not on the rig's path (the warm
+frames are handed over before the fill starts) and is not measured here; CACHE-BUILD-MINIMAL's N2 cells time it in
+the product. One cloud host whose OPFS-ASYNC ceiling is about twice the largest feed: **nothing here speaks for a phone**, whose
+sustained write is unmeasured (P1, P2).

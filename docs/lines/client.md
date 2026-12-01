@@ -1,6 +1,7 @@
 # Client
 
-Last verified 2026-11-14 against `claude/unified-client` `e5b20cba` and `claude/direction`'s line doc of 2026-11-12.
+Last verified 2026-11-14 against `claude/unified-client` `e5b20cba` and `claude/direction`'s line doc of 2026-11-12;
+the cache rig's entry 2026-12-01.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design, its rules, decisions and open
 questions: [`../client/design.md`](../client/design.md); the findings: [`../client/evidence/`](../client/evidence/).
 
@@ -43,6 +44,11 @@ exact frame bit for bit, and only checked claims on screen.
   whose `none` errored named unjudged (test failing first, five mutants killed; §Fixes, third round). Re-reviewed
   2026-11-17 (§Re-review, third round): N1 closed, no new blocker; CACHE-RUN may start, reporting L's `unjudged`
   rounds beside each verdict.
+  **Decoded against coded writes, 2026-12-01** (CACHE-WRITE-CELLS, the rig's README §Fills): each timed DBT volume's
+  fill at its loopback rate, decoded (134–189 MB/s) or coded (2.7–5.0 MB/s), into OPFS-ASYNC and OPFS-SYNC on
+  Chromium 158, one cloud host: every fill kept up (time within 1.003× of no cache, no stall, nothing unwritten,
+  all exact); decoded frames cost 32–93 MiB more PSS than no cache; OPFS-ASYNC's ceiling there 380–402 MB/s.
+  Nothing measured on a phone.
 * **Two failures from the phone run**, each owed theory, a simulated reproduction, a failing test and its fix as a
   draft PR, then a review: a failed Lossless not retried after a lossy fill; a hidden page losing its AV1 decoder
   mid-group.
