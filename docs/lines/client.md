@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-01 for the cache (CACHE-DESIGN-1130-FIX); otherwise 2026-11-14 against `claude/unified-client` `e5b20cba` and `claude/direction`'s line doc of 2026-11-12.
+Last verified 2026-12-01 for the cache (CACHE-DESIGN-1130-FIX-REVIEW); otherwise 2026-11-14 against `claude/unified-client` `e5b20cba` and `claude/direction`'s line doc of 2026-11-12.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design, its rules, decisions and open
 questions: [`../client/design.md`](../client/design.md); the findings: [`../client/evidence/`](../client/evidence/).
 
@@ -39,8 +39,9 @@ exact frame bit for bit, and only checked claims on screen.
   place 2026-12-01 (CACHE-DESIGN-1130-FIX, §11.13 *How each closed*): view frames kept on a decode that did not fail,
   checked by their stored bytes' XXH3; the four ways to the wire and a `reading` record; the opening run after the
   cache's open, by a pre-stated rule; decoded frames an arm for CACHE-WRITE-CELLS; no eviction. Three owner answers
-  pending (§11.11 questions 3-5), each place marked provisional. Next: CACHE-DESIGN-1130-FIX-REVIEW (latest 12-01
-  20:00), then CACHE-BUILD-MINIMAL from §11.6.
+  pending (§11.11 questions 3-5), each place marked provisional. Re-reviewed 2026-12-01 (CACHE-DESIGN-1130-FIX-REVIEW,
+  §11.14): no blocker; four corrections the build takes with §11.6 (two tests' mutants, a kept head's priority, one
+  PR removing the decoded writers, the provisional marks); M1 open for the coordinator. Next: CACHE-BUILD-MINIMAL.
 * **Two failures from the phone run**, each owed theory, a simulated reproduction, a failing test and its fix as a
   draft PR, then a review: a failed Lossless not retried after a lossy fill; a hidden page losing its AV1 decoder
   mid-group.

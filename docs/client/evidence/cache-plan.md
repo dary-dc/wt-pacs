@@ -947,7 +947,8 @@ with its fixtures). Code read at `claude/eval-release` `1fdb51eb`; decisions at 
 §*A client cache* and `docs/native/README.md` §8.4 at `claude/eval-release`.
 
 **Fixed in place 2026-12-01** by row CACHE-DESIGN-1130-FIX for §11.13's blockers: how each closed is at §11.13's end.
-Three places rest on owner answers still pending, each marked *provisional* (§11.11).
+Three places rest on owner answers still pending, each marked *provisional* (§11.11). Re-reviewed the same day (§11.14): no
+blocker; four corrections the build takes as part of §11.6.
 
 **The owner's requirement** (2026-11-30, the brief): once a frame is held, it is never fetched again; the cache
 replaces the refetch paths, it does not sit beside them. Goals in order: latency, then the lowest server and network
@@ -1465,3 +1466,76 @@ answer pending** and listed in §11.11, so a no changes those places only.
 * **Minors**: the copy's time is **theory** (§11.6 item 4); the memory bound is N1's exception; the bound holds ~580
   `dbts_b1` view frames (256 MiB ÷ 0.464 MB, **derived**; the review's ~550 is low); §11.3 says the criteria came first in
   the text's order only, and where N8 and N9 come from.
+
+### 11.14 · Re-review (CACHE-DESIGN-1130-FIX-REVIEW, 2026-12-01)
+
+A blind review of the fix (`9f3f3cb4..124b7128`) by a session that wrote none of §11 nor of §11.13, against §11.13
+as it states each finding, the owner's answers (none to questions 3–5 by 13:11 UTC) and the code at
+`claude/eval-release` `1fdb51eb`, still its tip. Nothing built or run; every finding is read from code or this file.
+The fix's diff stays inside §11 and `docs/lines/client.md`; its six commits carry no trailer.
+
+**Verdict: no blocker.** B1 and B3 are closed; B2 is closed in the mechanism, and two of its tests name mutants
+they cannot kill. M2 and M3 are closed; M1 is still open, by permission, not by the design. Four majors below are
+each a clause or a test of §11.6, none a change of the design's shape: **CACHE-BUILD-MINIMAL takes them as part of
+§11.6's brief.**
+
+| finding | closed? | read against |
+| --- | --- | --- |
+| B1 the AV1 view never kept | **yes**: kept on `true` or `unchecked`, its stored bytes' XXH3 checked on read (provisional, question 3); test 4 has both mutants; D1's row corrected | `decoder.js` `checked` (no digest: `unchecked`); `done` already carries `index` and `gen`, `exact` is one field more |
+| B2 the ways to the wire | **yes in the mechanism**: every `wire` record is made by `record()` in `addToFill`, `serveWant`, `askFor`, or set by `again()`, and §11.6 item 1 covers all four; item 2's claims about `serveWant`, `unsent`, `runEnd`, `arrived` and `orphaned` each hold; item 4's G > 1 limit holds (`decoderFor`, `orphaned`). **Not in its tests**: C1 | `downloader.js` 199–339, 484–496 |
+| B3 Amendment 1, R8, eviction | **yes**: §11.11 records questions 1–2; R8 per device with its labels; §11.7's rule written before CACHE-WRITE-CELLS (no status file yet); no eviction, no Web Locks, test 6 rewritten | §9, §8.3 |
+| M1 the status file's heartbeat | **no**: `docs/queue/CACHE-DESIGN-1130.md` still reads `heartbeat: 2026-11-30 18:25 UTC`; neither the fix nor this row may push it. The values are in §11.13 *How each closed*; the next coordinator writes them | `claude/work-ledger` `058bb6a9` |
+| M2, M3, minors | **yes** (one stale figure, m3) | |
+
+**Majors** (each with the correction the build takes):
+
+* **C1. Two tests name mutants they cannot kill.** *Test 12*: with `start` awaiting the open before `addToFill` and
+  `setWant`, `wanted` is empty when an unawaiting `dial` runs `nextRun`, so the dial carries no opening run and test
+  12 passes on its mutant. The mutant that breaks "a reopen asks nothing" is §11.13's own: *`start` fills the want
+  before the open*. `dial`'s await serves the first open's latency instead (its opening run is built only if `start`
+  has filled `wanted`), so it needs a test of its own: *an empty store's first dial carries the want's opening run;
+  mutant: `dial` does not await the open*. *Test 2*: path 2 runs through `setWant` → `serveWant`, which marks the
+  kept keyframe `reading` before `addToFill` sees it, so *`addToFill` ignores the cache* survives. Its mutant is
+  *`serveWant` ignores the cache* (test 1's); the `fill` command and `cfg.fill` (the page view's fill mode, N9) need a
+  test of their own: *a `fill` of a kept frame asks nothing; mutant: `addToFill` ignores the cache*. Fifteen tests.
+* **C2. A kept head waits behind the fill.** §11.6 item 1 gives `askFor`'s reads `ask` priority and says nothing of
+  `serveWant`'s. Today the frames `serveWant` asks (the head and up to `askDepth`) go to `queue.ask`, which `pump`
+  serves first. A read at `fill` priority queues behind every frame already waiting for a decoder; in a decode-bound
+  fill (the phone's is, decode floor 0.89–0.91 of the fill, **measured**, §11.2) frames wait there throughout, so a
+  revisit would be later than today's refetch, against N3, and no cell bars it (the revisit is reported, not
+  barred). **Correction**: a read `serveWant` makes takes the priority the wire would
+  have given it (`ask` for the frames it would have asked, else `fill`); test 1 checks the kept head dispatches ahead
+  of queued fill frames (*mutant*: every read at `fill`).
+* **C3. The two-PR fallback collides on the name `cache`.** The new option `cache: { key, identity }` reaches
+  `cfg.cache`, which `spawn` forwards to every decoder (`downloader.js` 507), where `init` opens the old *decoders*
+  writer for any series with digests (`decoder.js`: `m.cache && digests`) and keeps each exact decoded frame in
+  `kept` until a `write` nobody sends. `view-worker.js` 100 sets its own `cache:` too. The Files table removes those
+  lines in the first PR while the fallback keeps "the decoded writers … behind `?writer=`", so the builder would
+  choose alone. **Correction**: the first PR removes all three writers whatever CACHE-WRITE-CELLS' state. Nothing is
+  lost: the cells measure decoded writes on their own rig (`claude/cache-arms`, or `1fdb51eb`, where every writer
+  still is), and a removed file stays in history (Amendment 1). This is simpler than the fallback, and nothing sits
+  beside the new cache. (If the owner keeps the fallback, the new option takes another name.)
+* **C4. Provisional marks are missing where the design rests on questions 3 and 5.** Marked in place: N1, N7, §11.5,
+  §11.6 items 4 and 5 (eviction), test 6, D5, §11.7. Not marked: tests 4 and 10, item 5's "kept whether or not it
+  carries frame digests" and test 13's "every view frame painted from kept bytes" (question 3); the Files row of
+  `cache.js` "No eviction, no Web Locks" and §11.10's "Nothing is evicted" (question 5). §11.11's table, from which a
+  no would be applied, lists tests 4, 10 and 6 and `cache.js`, but not item 5's first sentence, test 13 or §11.10.
+  **Correction**: a no to question 3 also changes those three places; a no to question 5, §11.10's sentence.
+
+**Minors.** m1: R7 ("held frames stay readable with no link") does not hold on Friday's design: `want`, `ask` and
+`fill` each await `live()` before the cache is consulted, and a failed dial fails the frames (`command`); label R7
+*not on Friday*, or check the cache before `live()`. m2: the copy rides the record, which `ack` deletes; `ack` (decoder
+→ page → downloader) and `done` (decoder → downloader) travel different channels with no order between them
+(**theory**), so the copy is safer in its own map by index, cleared on `cancel`. m3: R5's cell still reads "~250
+in"; §11.6 now says ~110 of code and ~300 of tests. m4: §11.9 keeps a stray "Web" from the Web Locks it dropped.
+m5: N1's "across tabs" holds for visits, not for two tabs open together: a listing read at open does not see the
+other tab's later writes, so they are asked once more (an exception to count). m6: `releaseWireBuffer` takes any
+buffer under its cap (`WireBuffers.release`), so a cache buffer may go back to the ring: no check to add. m7: name
+test 13's fixture: today's `--tabs` runs `grey.sbnd` (HTJ2K, digests), which never keeps an `unchecked` frame; the
+view's half needs an optimal-quality series and its pair (`demo-check.mjs`'s). m8: §11.13 numbers the owner's
+questions 1–3, §11.11 3–5, `coordination.md` (8)(a)–(c): the same three questions.
+
+**Buildable in a day by one Opus session**: yes, tightly, with C3's one PR (it removes the fallback's branch). The
+risk is the lab's `--tabs` rework, sized inside "2 h" with the removal. **Replaces rather than doubles**: yes; paths
+1, 2, 4, 5 and 6 close in the one rule, path 3 stays WINDOW-REFETCH-DIAGNOSIS's (no status file yet), and with C3
+no second cache remains.
