@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-11-30 for the cache (CACHE-DESIGN-1130); otherwise 2026-11-14 against `claude/unified-client` `e5b20cba` and `claude/direction`'s line doc of 2026-11-12.
+Last verified 2026-12-01 for the cache (CACHE-DESIGN-1130-REVIEW); otherwise 2026-11-14 against `claude/unified-client` `e5b20cba` and `claude/direction`'s line doc of 2026-11-12.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design, its rules, decisions and open
 questions: [`../client/design.md`](../client/design.md); the findings: [`../client/evidence/`](../client/evidence/).
 
@@ -34,7 +34,9 @@ exact frame bit for bit, and only checked claims on screen.
   bytes once its decode checks `true`, in OPFS by `createWritable` a file a frame, memory where OPFS refuses; a kept
   frame is dispatched from them, never asked of the wire; the decoded window unchanged; the view's decoded cache and
   its three writers removed. Owner's yes owed: lifting "no re-decoding" (2026-10-10) and keeping the exact frame.
-  Next: CACHE-DESIGN-1130-REVIEW, then CACHE-BUILD-MINIMAL from §11.6.
+  Reviewed 2026-12-01 (§11.13): three blockers (the AV1 view has no frame digests, so it is never kept; `ask` and
+  the opening run go to the wire uncovered; Amendment 1's answers and R8 against §9's measured 493 MB/s). Next:
+  CACHE-DESIGN-1130-FIX and its review (latest 12-01 20:00), then CACHE-BUILD-MINIMAL from §11.6 as fixed.
 * **Two failures from the phone run**, each owed theory, a simulated reproduction, a failing test and its fix as a
   draft PR, then a review: a failed Lossless not retried after a lossy fill; a hidden page losing its AV1 decoder
   mid-group.
