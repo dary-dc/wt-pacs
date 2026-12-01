@@ -1,0 +1,4 @@
+#!/bin/bash
+if [ "$1" = --list ]; then pgrep -af -- '--who=wt-pacs-round2' | grep -v pgrep | grep -q stubs/systemd-inhibit && echo "wt-pacs-round2 1000 user 123 sleep sleep:idle:handle-lid-switch phone round 2 block"; exit 0; fi
+while [[ $1 == --* ]]; do shift; done
+"$@" & c=$!; trap 'kill $c; exit 143' TERM; wait $c

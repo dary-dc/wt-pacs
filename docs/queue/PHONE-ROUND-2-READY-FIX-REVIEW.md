@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-01 01:05 UTC
-heartbeat: 2026-12-01 01:05 UTC
-by: 4513be2f
-outputs: (none yet) findings to land in round-2.md §Re-review 3 on claude/phone-run-2
+heartbeat: 2026-12-01 01:12 UTC
+by: tRmdwb7B
+outputs: claude/phone-run-2 at 4bcebec4 (round-2.md §Re-review 3; docs/lines/client.md §Devices); queue rows
+  PHONE-ROUND-2-READY-FIX-2, -FIX-2-REVIEW; logs in docs/queue/PHONE-ROUND-2-READY-FIX-REVIEW/
 ## Resume
-Claimed. Next: read round-2.md §Review 3 and §Fix 3 at origin/claude/phone-run-2 (40709d3a), then
-`git diff ff423b77 40709d3a -- docs lab`; check B1, m1, m2, the tie rule; run each changed block; write §Re-review 3.
+Re-review 3 pushed (4bcebec4); FIX-2 rows appended. Left: the gate (`scripts/gate.sh --quick` after
+client/transport/wasm/build.sh, running in this container), then state done.
 ## Result

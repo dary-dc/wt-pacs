@@ -1,0 +1,24 @@
+# PHONE-ROUND-2-READY-FIX-REVIEW checks, 2026-12-01 01:12 UTC, at claude/phone-run-2 40709d3a
+## bash -n on each block of §The owner's commands
+block 0 ok: [ -d ~/wt-pacs ] || git clone https://github.com/dary-dc/wt-
+block 1 ok: cargo build --release -p series-server
+block 2 ok: mkdir -p target/round2
+block 3 ok: NODE lab/devices/round_plan.mjs demo-series target/round2 --
+block 4 ok: until grep -qs '"round ended"' target/round2/out*/round.json
+block 5 ok: pkill -f 'lab/devices/round.py'; adb kill-server; adb start-
+block 6 ok: D=docs/phone-rows/raw/2026-12-01
+block 7 ok: PHONE_CODE=$(python3 -c 'import json; print(json.load(open("
+block 8 ok: git checkout -q claude/phone-run-2                     # bac
+## round_read_test.py
+
+OK
+## B1: the code's view against the text's
+phone tie no cost, desktop {'verdict': 'page', 'costs': []} -> code: the page view
+phone tie no cost, desktop {'verdict': 'tie', 'costs': ['frame change idle']} -> code: the page view
+phone tie no cost, desktop {'verdict': 'not decided', 'costs': ['frame change idle']} -> code: the page view
+the text (phone tie reads worker; desktop page): the view worker (the phone is the target); the desktop's loss to the owner
+## sources
+v256 logind-inhibit.c:430:                if (ignore_uid && i->uid == uid)
+v257 logind-inhibit.c:431:                if (i->mode == INHIBIT_BLOCK_WEAK && ignore_uid && i->uid == uid)
+gsd-power-manager.c (main):1682:                        g_debug ("Suspend is inhibited but lid is closed, locking the screen");
+gnome-session-inhibit.c (main):365:    { "list", 'l', 0, G_OPTION_ARG_NONE, &show_list, N_("List the existing inhibitions, and exit"), NULL },
