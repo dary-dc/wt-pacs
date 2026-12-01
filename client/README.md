@@ -94,7 +94,10 @@ own server. `viewer/pair.js` reads its metadata at `/series/<id>/metadata` and i
 exact series that is not HTJ2K, is not of the same source (another frame count, width, height, `bitsStored` or
 `signed`, or a `sourceFingerprint` missing from either or not the same, [`docs/av1/payload-format.md`](../docs/av1/payload-format.md) §Source fingerprint), is read otherwise (another `photometric`,
 `rescale` or `perFrame`), or has no XXH3-64 digest for each frame, since a frame without one could
-then not be called lossless: a digest proves a frame is its own series', not that the series is this one's source. A
+then not be called lossless: a digest proves a frame is its own series', not that the series is this one's source.
+The pair is fetched and checked while the optimal-quality series dials: its frames may arrive first, but none is painted
+or labelled before the check passes (`Controller`'s `paintAfter`, in either view); a refused pair is said by name, the
+session closed, and nothing painted (*corrected 2026-11-24*: the refusal came before anything dialled). A
 second downloader, one decoder and no fill, dials it once the optimal-quality series is connected, in either view. The
 **lossless** button, or `l`, asks the controller for the current frame exact: frame *i* of the exact series is asked, held beside the frame store (never in it, never cached, nothing else asked or evicted), and
 painted in place of the optimal-quality frame once its digest matched; it stays until the reader steps off the frame or
@@ -198,7 +201,7 @@ series of a pair, under the default view (`?view=page`, no URL flags):
                               ── /series/<exactSeries>/metadata  /wt/<exactSeries>/dev-transport.json  (its exact series)
         │
  viewer/head.js            fetches the metadata and transport file, preloads the codec's code
- viewer/viewer.js          pair.js: pairOf + checkPair, or refused by name before anything dials
+ viewer/viewer.js          pair.js: pairOf + checkPair while the first dials; nothing painted before it passes
         │                                            │
         ▼ optimal-quality series (AV1)               ▼ exact series (HTJ2K), dialled once the first is connected
  transport/consumer.js     DownloaderClient          DownloaderClient: no fill, one decoder
@@ -259,11 +262,11 @@ series of a pair, under the default view (`?view=page`, no URL flags):
    digest never reads *Lossless*).
 8. **No mark beside an optimal-quality frame; the label is green.** Its metadata carries no digests, since there is no
    source to check an optimal-quality frame against; the label says what it is, so only *NOT EXACT* is marked beside it
-   (`viewer/screen.test.mjs`). The status line's *unchecked* count is the same fact.
+   (`viewer/screen.test.mjs`). The status line's *no digest* count is the same fact.
 
 One level down, where a point needs it: a frame whose digest does not match is decoded once more on another path
 before it is called not exact (`decoder.js` `checked`; [`docs/adr/exactness-in-production.md`](../docs/adr/exactness-in-production.md)
-§2); a WebCodecs failure inside a group is not recovered by dav1d ([`docs/lines/optimal-quality.md`](../docs/lines/optimal-quality.md)
+§2); a WebCodecs failure inside a group is not recovered by dav1d ([`docs/lines/codecs.md`](../docs/lines/codecs.md#optimal-quality)
 §State now).
 
 **What could not be explained simply**, candidates for simplification (OPT-SIMPLIFY) and naming (NAMES-FIND):
@@ -508,13 +511,17 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   has digests. The page preloads the TS client, `"ts"`, which a
   `/wt/dev-transport.json` without `client` means; the script reads that file, also preloaded, and preloads the WASM
   client's files when it names `"wasm"`, any other name refused by name ([`docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client). The module dials at once, with the whole series as the opening fill, while the
-  painter starts in parallel.
+  painter starts in parallel. The decoder manifest (`decode/wasm-glue.js`, one fetch a page) is fetched beside the
+  metadata, since the downloader's `start`, which the dial follows, carries the decoder; an optimal-quality series'
+  pair is fetched and checked while the session dials (*built 2026-11-24*, DIAL-BEFORE-PAIR; before it the dial waited
+  for the pair's two fetches and then the manifest, one round trip each).
 * **Frames.** Frames are kept in memory by index. There is no cache by default. *Corrected 2026-11-14:* this bullet
-  said each frame checked `true` is also written to OPFS by a store worker (`viewer/store.js`); no product module
+  said each frame checked `true` is also written to OPFS by a store worker (`view/store-worker.js`); no product module
   loads that worker (`viewer/viewer.js`: `writer = lab.writer`), so it is written only under the lab's `?writer=`
   (*Where the frames are*, below). With a writer, a reopened series fills only what is not there, a frame on disk is
-  read back re-checked and asked again if it fails, and past 256 MiB the frames on disk farthest from the current one
-  leave memory ([`docs/client/evidence/cache-in-opfs.md`](../docs/client/evidence/cache-in-opfs.md) §Proposed: the client cache in OPFS). A step to a frame not yet here asks it ahead of the fill, once while its ask is pending. With `?fill=0`
+  read back re-checked and asked again if it fails. Writer or not, past 256 MiB of decoded frames (counted in the
+  series' frames, `view/controller.js`) the frame farthest from the current one leaves memory and is asked again on
+  return; with no writer the fill asks only that window, nearest first, and a step asks only the frames entering it (*built 2026-11-23*; [`docs/client/evidence/what-a-view-asks-for.md`](../docs/client/evidence/what-a-view-asks-for.md) *M, the budget*). *Corrected 2026-11-22*, before that build: this said "past 256 MiB the frames on disk farthest from the current one leave memory" while `view/store.js`'s `FrameStore` took a `budget` no caller gave, so no frame left memory then. A step to a frame not yet here asks it ahead of the fill, once while its ask is pending. With `?fill=0`
   there is no fill, and each step asks its frame, the newest ask alone kept: a step superseded while it waits on
   its cancel asks nothing.
 * **Where the frames are.** `?view=page` (the default) or `?view=worker`. Either way `view/controller.js` holds the
@@ -524,7 +531,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   decoders post to it, and the page (`view/view.js`) sends intents and hears `shown`, `progress` and `failed`, never a
   frame ([`docs/client/evidence/frame-store-owner.md`](../docs/client/evidence/frame-store-owner.md) §3, *Built*). The status line names the view. Under
   `worker` the store looks in an OPFS cache before it asks (`view/cache.js`): when the lab's `?writer=` names who writes it — the
-  store worker (`viewer/store.js`), the decoders or the view worker — a series with digests is written there after each
+  store worker (`view/store-worker.js`), the decoders or the view worker — a series with digests is written there after each
   frame's paint, and read back checked on a later open. With no writer, the default, there is no cache, as on main
   ([`docs/client/evidence/speed-of-the-assembled-design.md`](../docs/client/evidence/speed-of-the-assembled-design.md) §The core, assembled).
 * **Exactness.** A frame whose `exact` is not `true` is marked on screen and counted, never shown as exact. A
@@ -536,7 +543,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   the slices, the touch gesture taking nothing the canvas uses (one finger stays window/level; the choice and its
   sources: `claude/slice-touch:docs/reviews/slice-touch.md`). Moving it pauses cine; every slice shown otherwise moves
   it; a focused slider answers the stepping keys itself, so the page skips them. Both views alike.
-* **The status line.** It shows the frame, the client, frames received, exact, not exact and unchecked, the frames per route, the
+* **The status line.** It shows the frame, the client, frames received, exact, not exact and *no digest*, the frames per route, the
   codec, the renderer (marked software when it is), the fill's time, and the last error by name. A tap
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
   (`viewer/screen.js` `unfoldOnTap`).

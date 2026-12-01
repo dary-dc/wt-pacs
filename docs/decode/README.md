@@ -257,10 +257,12 @@ costs is this section.
 ### The build, as delivered
 
 **The product builds its own decoders** (queue row DECODERBUILD): [`client/decode/wasm/build`](../../client/decode/wasm/build/README.md)
-builds OpenJPH 0.31.0 through this wrapper and dav1d 1.5.4's `simd` arm in a Debian container pinned by digest,
+builds OpenJPH through this wrapper (0.33.0 since 2026-11-21; 0.31.0 for every measurement in this section) and
+dav1d 1.5.4's `simd` arm in a Debian container pinned by digest,
 with no network, every input checked by commit or sha256, every embedded path mapped. The page and the gate load
 only what [`manifest.sha256`](../../client/decode/wasm/build/manifest.sha256) pins. The OpenJPH build, `-O3
--msimd128 -fexceptions`, `INITIAL_MEMORY=4MB`, one thread, with the range in the pack:
+-msimd128 -fexceptions`, `INITIAL_MEMORY=4MB`, one thread, with the range in the pack (these two lines are the
+0.31.0 build's; the manifest holds today's):
 
 ```
 f6f5dce5a61e3db0d4b0e2e13357a73a21224fff9f77422195200300735315a4  openjph.js    55,158 B
@@ -1658,7 +1660,8 @@ binds in neither form.
     and the remaining code-blocks shall conform to Rec. ITU-T T.800 | ISO/IEC 15444-1" [H1, A.4]: Part 1 blocks
     with EBCOT's quality layers, whose decode measured 6–12× OpenJPH's ([`../codecs/jpeg2000.md`](../codecs/jpeg2000.md)
     §Decode speed).
-* **What OpenJPH implements** (0.31.0, the version the product builds; the same lines at 0.33.0 [H3]): **resolution
+* **What OpenJPH implements** (0.31.0, the version the product built when this was read; the same lines at 0.33.0 [H3], which it builds since
+  2026-11-21): **resolution
   progression, encode and decode; quality progression, neither.** The encoder writes any of "LRCP, RLCP, RPCL,
   PCRL, CPRL" and `-precincts` (`ojph_compress`), but one cleanup pass a block — `assert(num_passes == 1);` in
   `ojph_encode_codeblock32` — and "There is currently no implementation for rate-control-based encoding"
@@ -2169,6 +2172,40 @@ only at G = 1; and it regressed `dbts_b1` at 4× in Chromium 156. It rests on `d
 fluoroscopy and ultrasound units only. Restore from tag `archive/av1-keyparse`; its record is
 `git show archive/av1-keyparse:lab/av1/decode/key-parse/README.md`.
 
+### The read-back's share
+
+Queue row DECODE-OVERLAP (2026-11-24; `claude/work-ledger:docs/queue/IMPROVE-1/candidates.md` §4 item 2), headless
+Chromium as Playwright ships it, on the 4-core cloud host, `dbts_b1-q8-g8` (50 frames, 2560 × 3328, 10-bit grey, G = 8;
+coded here by `scripts/demo-series.sh`'s steps for that one set), one stream, no split
+([`lab/decode-bench/read-share`](../../lab/decode-bench/read-share/run.mjs), rows beside it). Each frame through
+`av1.js` on WebCodecs, stamped at the unit's `decode()`, its `VideoDecoder` output callback, `decodeFrame`'s return
+and the XXH3 after it; frame 0 and each group's last (its flush) left out. A view series carries no digests, so a view
+frame takes no hash (`decoder.js`'s `checked`); the share is of `decode()` to return.
+
+**Measured, 4 rounds, interleaved:** of a frame's time on one decoder, the share after its frame is out (the
+`copyTo`, the chroma check and the pack) is **39.1–45.6 %** at 1× (a frame 124–147 ms: 76–85 ms to the output, 47–58 ms
+after it) and **74.3–76.3 %** at 4×. The 4× cells throttle the page's thread only: the output arrives at 80–84 ms at
+both rates, so the browser's decode threads run at the host's speed and 4× overstates the share a slow CPU would show.
+IMPROVE-1 put it at 18–32 % (*theory*); it is larger, so the build went ahead (the row's bar was 10 %).
+
+**Built** (`client/decode/av1-webcodecs.js`): inside a group the next unit is sent once the frame before it is out
+and the one before that is read — one frame read back while one decodes; a keyframe waits for the unit before it to
+be read, so nothing crosses a group; the flush, the 2 s stall guard and a failed unit's name are as before, and a
+unit whose read fails after the next was sent fails every later unit of its group with `continues()`' own name.
+`decoder.js` starts its next frame when the codec says (`out()`), else when the frame ends. The read waits one task
+after `out()`: without it the next unit's send was queued behind the read and left at the read's end (+39 ms after
+its start, against +0.2 ms with it, the bench's send stamps).
+
+**Function check, not the view's fill** (the same bench, 4 rounds, serial and overlapped interleaved): every frame's
+samples the same in both (XXH3 of each). The bench's span over the 50 frames, median of 4: **6733 ms serial, 6968
+overlapped at 1× (+3.5 %)**; 17822 and 13983 ms at 4× (−21.5 %). At 1× a frame's decode, sent to output, grew from
+76–85 ms to 131–144 ms and its read from 47–52 to 118–129 ms while they ran together, and the host's busy cores rose
+from 1.14 to 1.98 of 4 (one run each, `/proc/stat` at 0.5 s): the overlap spends a core and gains nothing here. What
+binds is not known (*theory*: memory bandwidth, the read-back's three passes over 17 MB beside the decoder's; or the
+copy and the decode sharing one browser thread). The 4× gain is the throttle's: it idles the thread rather than
+using a core, so the overlap fills time no phone would have free (*derived*). The prediction was −14 to −27 % on a
+fill the decode binds. Whether a phone with free cores gains is DECODE-OVERLAP-MEASURE's and the phone's.
+
 ### A split payload through two decoders
 
 Behind decoder config `mixed` (queue row MIXDEC, [`lab/av1/decode/mixed`](../../lab/av1/decode/mixed/README.md)), a split payload
@@ -2300,6 +2337,10 @@ the stride fix.
 
 ### Decode time against HTJ2K
 
+*Added 2026-11-11 (decode audit, §The HTJ2K frame is not one unit):* the HTJ2K unit here is the package through the
+decoder worker (decode, range pass, XXH3, messaging) on Chromium 141.0.7390.37. It cannot be set beside a ratio from
+another study, which uses one of three other units.
+
 Queue row SPEED ([`lab/av1/decode/per-frame`](../../lab/av1/decode/per-frame/README.md)), 2026-10-03. The first 18 frames of three
 real series (the public series set, queue row DATA), each as the served HTJ2K and as lossless AV1 intra (libaom 3.15.1 `cpu-used`
 0, G = 1 as the lossless-bytes measurement recommends, queue row SIZE). Every variant is the product's decoder worker — `decoder.js` with the
@@ -2387,7 +2428,9 @@ work over more cores helps an ask on an idle phone, never a fill.
 1. **No flush at G = 1** (WebCodecs). A shown keyframe refreshes every reference (`( frame_type == KEY_FRAME &&
    show_frame ) ) { refresh_frame_flags = allFrames`, §Uncompressed header syntax). A parsed `frame_type` +
    `show_frame` check can therefore replace the flush's guard against a mislabelled key. Removing the flush measured
-   −7 to −20 % at 1× and −3 to −28 % at 4×, exact (row WCLAT, other content). *Phone: holds*, because it removes a
+   −7 to −20 % at 1× and −3 to −28 % at 4× (row WCLAT, other content). *Corrected 2026-11-11 (decode audit 20):*
+   those arms also differed in `optimizeForLatency`; the flush alone waits 1.3–2.0 ms a frame at 1× (§keyParse,
+   measured and not adopted). *Phone: holds*, because it removes a
    wait and adds no work.
 2. **The JS passes cut** (WebCodecs). Skip `neutral()` when the sequence header says `mono_chrome` ("does not contain
    U and V color planes", §Color config semantics). Fuse the two `place()` passes. Predicted −3 to −8 % *d*.
@@ -2720,7 +2763,8 @@ shape (2.80 → 2.10 GHz). Each ratio is paired within one browser, and each hal
 
 The A/A missed in 1 cell of 8 (`dbts_b1` at 1×), which the protocol allows. **By the rule as written, R does not
 become the default.** It meets its line in all six DBT cells, but on `mr_ispy1` at 4× its upper end is 1.024 > 1.02.
-**S is not proposed for building.** Its ratio to W2 lies below 0.90 in five DBT cells, but at 4× on `dbts_a1` the
+**S is not proposed for building.** *Added 2026-11-11 (decode audit 18):* against R, which shares S's buffer reuse,
+S is 0.82–0.92; "not proposed" stands with a smaller margin. Its ratio to W2 lies below 0.90 in five DBT cells, but at 4× on `dbts_a1` the
 interval reaches 0.908. S and G go to the owner with these numbers, and G has none. The host did not saturate: no
 second reached 95 % of the 4 CPUs, and the busiest reached 49 %. Nothing is claimed for fills, concurrency or phones.
 
@@ -3260,7 +3304,8 @@ that a memory protocol must pin (a forced GC before the read, or the mode report
 * **Decode verdicts were ranked where decode is the fill's clock** — the colour cine loop, one ask,
   and the fast end of the target link. On a long 16-bit fill decode hides inside the receive (§The
   decode tail).
-* **The fixtures are synthetic.** Decoded size, which the memory tables are indexed on, is exact
+* *Corrected 2026-11-11 (decode audit 20):* no longer true of the AV1 timings, which use three EA1141 DBT volumes;
+  true of the rows this list indexes. **The fixtures are synthetic.** Decoded size, which the memory tables are indexed on, is exact
   regardless; decode time depends on content (§Content). *Corrected:* this list once put the
   greyscale `field` sets near 0.8:1; their ratio is 1.28:1 (§Content).
 

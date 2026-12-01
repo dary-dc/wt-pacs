@@ -5,13 +5,13 @@
 import { DownloaderClient } from "../transport/consumer.js";
 import * as painter from "../paint/paint-worker.js";
 import { openCache } from "./cache.js";
+import { now } from "./clock.js";
 import { asPainted, Controller } from "./controller.js";
 
 /** ms: progress reaches the page at most this often, and at once when the last frame arrives. */
 const PROGRESS_MS = 100;
-const at = () => performance.timeOrigin + performance.now();
 /** Epoch ms of this worker's start, for the lab's ledger: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
-const boot = { viewEvaluated: at() };
+const boot = { viewEvaluated: now() };
 
 let controller = null;
 let downloader = null;
@@ -24,6 +24,8 @@ let checks;
 let cine = null;
 /** Resolves once the paint module holds its WebGL2 context: at `start`, or under the lab's `glAfterDial` once the dial has gone. */
 const gl = Promise.withResolvers();
+/** Resolved by the page once the pair's check has passed: the controller paints nothing before it. */
+const paired = Promise.withResolvers();
 /** Steps on each play and pause, so a play whose clock is still loading starts no cine once overtaken. */
 let cues = 0;
 
@@ -50,9 +52,9 @@ function paint(frame, display, { read = false } = {}) {
 }
 
 /** Under the viewer check, `lab.check` its module, every cache write on this thread is counted from the start. */
-function start({ canvas, meta, fillMode, size, lab = {} }) {
-  boot.viewStart = at();
-  controller = new Controller({ meta, fillMode, paint, emit, size });
+function start({ canvas, meta, fillMode, size, paintAfterPair = false, lab = {} }) {
+  boot.viewStart = now();
+  controller = new Controller({ meta, fillMode, paint, emit, size, paintAfter: paintAfterPair ? paired.promise : null });
   settle = lab.settle;
   checks = lab.check && import(lab.check);
   checks?.then((m) => m.watchWrites());
@@ -67,7 +69,7 @@ function startPainter(canvas) {
     emit("renderer", { error: e.message });
     emit("failed", { scope: "worker", reason: `painter: ${e.message}` });
   }
-  boot.viewGl = at();
+  boot.viewGl = now();
   gl.ready = true;
   gl.resolve();
 }
@@ -79,7 +81,7 @@ function startPainter(canvas) {
  * `writer`: client/view/cache.js
  */
 async function connect({ port, url, certHash, opts: { writer, holdEveryOther, ...opts }, issuedAt, dialled = false, sent }) {
-  boot.viewConnect = at();
+  boot.viewConnect = now();
   downloader = port;
   controller.issuedAt = issuedAt;
   controller.ascending = Boolean(opts.waitAhead);
@@ -108,13 +110,13 @@ async function connect({ port, url, certHash, opts: { writer, holdEveryOther, ..
 
 /** An optimal-quality series' exact series, on a downloader of its own: no fill, each frame asked when the reader asks it. */
 async function connectExact({ port, url, certHash, opts }) {
-  controller.exactSource = await DownloaderClient.connect(url, certHash, { ...opts, port });
+  controller.exactClient = await DownloaderClient.connect(url, certHash, { ...opts, port });
 }
 
 /** The lab's half-held store: once the held frames are here, the rest are wanted and the fill is timed from that want. docs/adr/frame-path.md §Experiment 1 */
 async function fillAround(held) {
   await Promise.all(held.map((i) => controller.store.arrival(i)));
-  controller.issuedAt = performance.timeOrigin + performance.now();
+  controller.issuedAt = now();
   controller.store.want(controller.want());
 }
 
@@ -135,12 +137,13 @@ const INTENTS = {
   play,
   tick: ({ t, vsync }) => cine?.tick(t, vsync),
   pause,
+  paired: () => paired.resolve(),
   show: ({ i }) => controller.show(i),
   exact: () => controller.showExact(),
   optimal: () => controller.showOptimal(),
   display: ({ display }) => controller.setDisplay(display),
   size: ({ size }) => controller.resize(size),
-  trigger: () => [controller.client, controller.exactSource].forEach((c) => c?.check()),
+  trigger: () => [controller.client, controller.exactClient].forEach((c) => c?.check()),
 };
 
 const CALLS = {
@@ -154,7 +157,7 @@ const CALLS = {
   },
   cine: () => cine?.log ?? [],
   check: async ({ phase, args }) => (await checks)[phase]({ controller, port: downloader, ...args }),
-  close: () => (controller.exactSource?.close(), controller.client.close()),
+  close: () => (controller.exactClient?.close(), controller.client.close()),
 };
 
 // Set after the paint module's own handler, which its import installed.
