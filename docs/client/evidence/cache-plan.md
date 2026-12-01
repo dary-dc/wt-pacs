@@ -997,10 +997,10 @@ broken). Coded bytes can, at any write rate a phone promises.
 
 | # | criterion | from | why the product needs it |
 | ---: | --- | --- | --- |
-| N1 | **Once.** A frame whose decode checked `true` is never asked of the wire again while the tab lives, nor across tabs and visits while the store holds it; one exception, a kept copy that fails its check, asked once. Counted as asks per index | the owner's requirement | the requirement itself |
+| N1 | **Once.** A frame whose decode did not fail (`exact` `true`, or `unchecked` for a series without frame digests, the AV1 view; **provisional: the owner's answer pending**, §11.11 question 3) is never asked of the wire again while the tab lives, nor across tabs and visits while the store holds it. Exceptions, each counted: a kept copy that fails its check, asked once; a frame not kept because the memory store is full (§11.6, where OPFS refuses); the opening run, only if §11.6's pre-stated rule falls back. Counted as asks per index | the owner's requirement | the requirement itself |
 | N2 | **No slowdown.** First picture, fill and jump no slower than the parent's, interleaved; nothing the cache does is waited on by the fill or the paint | standing rule; replaces L and W | §8.3's L and W asked whether writes keep up without touching the paint; a cache nothing waits on answers both by construction, and the timed cells check it |
 | N3 | **A revisit no later than today's refetch** | replaces R and O | R and O's "≤ a decode" bars encoded the no-re-decoding rule; the product needs a revisit never slower than what it replaces |
-| N4 | **Exact or refused.** Every frame painted as exact passed the check a first arrival passes; a damaged or torn copy is found before use, dropped and asked once | T, K | the clinical invariant (`exactness-in-production.md`) |
+| N4 | **Exact or refused; the view as it arrived.** Every frame painted as exact passed the check a first arrival passes; a kept view frame is the bytes that arrived, by their stored XXH3, and is never labelled exact; a damaged or torn copy is found before use, dropped and asked once | T, K | the clinical invariant (`exactness-in-production.md`) |
 | N5 | **No memory per frame.** The cache's memory does not grow with the frames it keeps; its constant is reported, not barred, for Friday | replaces L's PSS bar | the 64 MiB slack was set by the rig's 512² frame, not by a product need; the constant (~90 MiB on Chromium, **measured**, `cache.md` §2) goes to the phone's cell M |
 | N6 | **Every engine runs the product.** A store refused (private window, no OPFS, quota) falls back; the view never fails for it | P, Q | readers' browsers |
 | N7 | **Never evict a series open in a tab** | E | a tab's revisits |
@@ -1021,10 +1021,10 @@ which are the whole field of stores, §2, or none); the window's size.
 | design | N1 once | N2 no slowdown | N3 revisit | N4 | N5 | N6 | N8 simpler | N9 both views |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D0 today: no cache | **fails** (paths 1–6) | — | — | holds | holds | holds | — | holds |
-| D1 decoded, OPFS-SYNC store worker, as built (`?writer=store` on) | **fails** under ~358 MB/s flash unless the fill waits (R8) | **fails** where the fill waits (**derived**) | read 17 MB, faster than a decode if P1 holds | holds (**measured**: T, K) | ~90 MiB constant (**measured**) | Firefox private: no store | adds to the view | **fails**: worker only |
+| D1 decoded, OPFS-SYNC store worker, as built (`?writer=store` on) | **fails**: it opens only with frame digests (`view-worker.js` `connect`), so it keeps no AV1 view frame (*corrected 2026-12-01, B1; was "fails under ~358 MB/s flash unless the fill waits", which holds for the exact series alone*) | **fails** where the fill waits (**derived**) | read 17 MB, faster than a decode if P1 holds | holds (**measured**: T, K) | ~90 MiB constant (**measured**) | Firefox private: no store | adds to the view | **fails**: worker only |
 | D2 decoded, OPFS-ASYNC | as D1 | as D1 | as D1 | holds | as D1 | as D1 | as D1 | as D1 |
 | D3 coded, in tab only (memory) | holds in the tab; **fails** across visits | holds (**theory**) | a decode, ≤ refetch | the decode's check | grows with the series (up to its coded bytes) | holds | simpler | holds |
-| **D4 coded, in tab and OPFS-ASYNC, in the downloader; memory where refused** | **holds** | holds (**theory**: a 0.46 MB copy a frame, an async write nothing waits on) | a decode, ≤ refetch (**derived**) | the decode's check, after the bytes' own XXH3 | writes in flight only (at most the series' coded bytes); **not met where OPFS refuses**: memory up to 256 MiB of coded bytes | memory where refused | **simpler** (§11.6) | **holds** |
+| **D4 coded, in tab and OPFS-ASYNC, in the downloader; memory where refused** | **holds** | holds (**theory**: a 0.46 MB copy a frame, an async write nothing waits on) | a decode, ≤ refetch where the wire's round trip exceeds the read (**theory**, M2) | the stored bytes' XXH3, then, for an exact frame, the decode's check | writes in flight only (at most the series' coded bytes); **not met where OPFS refuses**: memory up to 256 MiB of coded bytes | memory where refused | **simpler** (§11.6) | **holds** |
 | D5 D4 plus decoded frames on flash, written when the flash keeps up | holds (D4's) | holds if writes are dropped, never waited on | the fastest, if P1 holds | holds | adds D1's constant | as D4 | adds back a writer | as D4 |
 | D6 a larger memory window | **fails** past it | — | — | holds | **fails**: more memory | holds | simplest | holds |
 
@@ -1042,9 +1042,13 @@ promises (**theory**), so IndexedDB's one advantage is not one here.
 
 ### 11.5 · The choice, and its proof chain
 
-**D4: the downloader keeps every frame's coded bytes once its decode checks `true`, in OPFS by `createWritable`, a
-file a frame, or in memory where OPFS refuses; a frame whose bytes are kept is dispatched from them, never asked of
-the wire. The decoded memory window stays as it is.**
+**D4: the downloader keeps every frame's coded bytes once its decode did not fail (`exact` `true`, or `unchecked`
+for the AV1 view, which carries no frame digests; **provisional: the owner's answer pending**, §11.11 question 3), in
+OPFS by `createWritable`, a file a frame, or in memory where OPFS refuses; a frame whose bytes are kept is dispatched
+from them, never asked of the wire. The decoded memory window stays as it is.** *(Corrected 2026-12-01, B1: was
+"once its decode checks `true`", which keeps no view frame: an optimal-quality series carries `lossy` and
+`exactSeries` instead of `digests`, `docs/FIXTURES.md` §Frame digests, so `decoder.js` `checked` answers
+`unchecked` for each.)*
 
 1. The requirement is N1. Every refetch path (§11.1) starts where bytes that arrived are dropped: by the window (1), by
    the ack (2), by the transfer to a decoder (4), by the tab's end (5), by the exact frame's rule (6).
@@ -1054,9 +1058,11 @@ the wire. The decoded memory window stays as it is.**
    most the series' coded bytes in memory, so nothing waits on flash (N2, **derived**). Decoded frames ask ~358 MB/s
    and either slow the fill or break N1 (R8, **derived**), so they cannot be the guarantee.
 4. A revisit decodes the kept bytes: today's refetch minus the wire, so never later (N3, **derived**).
-5. The check is the decode's own, the one every first arrival passes (N4); the bytes' own XXH3, written beside them,
-   finds a damaged copy before any decode (`exactness-in-production.md`, *A client cache*: "With a coded-bytes digest,
-   the cache case is found before any second decode", **source**).
+5. The bytes' own XXH3, written beside them, finds a damaged copy before any decode (`exactness-in-production.md`,
+   *A client cache*: "With a coded-bytes digest, the cache case is found before any second decode", **source**). For
+   an exact frame the decode's own check follows, the one every first arrival passes (N4). A view frame has no
+   check beyond that: a kept one is exactly as trusted as its first arrival, which had none either, and the
+   *Lossless* mark stays the exact frame's (`RELEASE-LABEL`).
 6. OPFS-ASYNC is measured at the coded frame's size and never blocks the downloader; memory covers every refusal (N6).
 7. The native client already keeps coded bytes, a file a frame, re-checked by the decode (`native/README.md` §8.4,
    built 2026-10-28), so one design serves both clients.
