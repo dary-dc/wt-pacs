@@ -378,7 +378,7 @@ the decision pages on `claude/reviews-2026-11-28`.
 | P5 | waits on VIEW-DECISION (today's phone round) | C1 |
 | P6 | applies: 34 lines over six files; round 2 runs the view worker with all four on, "the start's fix" (`claude/phone-run-2:lab/devices/round_plan.mjs:23`) | folds into C1 |
 | P7 | CACHE-DESIGN-1130's: its build brief deletes `cache.js`, `store-worker.js`, `frame-file.js` and their tests, −669 lines (`claude/cache-design-1130:docs/client/evidence/cache-plan.md` §11) | C2 |
-| P8 | applies: `clock.js` `Cine` and the view worker's `play`, `tick`, `pause`; the product's cine is `View.play`, a page timer; round 2 times the lab's cine (`?cine=`, `lab/viewer/levers.js` `cineOf`) on the worker | folds into C1 |
+| P8 | applies: `clock.js` `Cine` and the view worker's `play`, `tick`, `pause`; the product's cine is `View.play`, a page `setInterval` in both views (`view.js:47–51`), while round 2 times the lab's cine, `Cine` on the worker's own timer (`lab/viewer/levers.js` `cine`: `worker.play(fps, t0, "timeout")`) | folds into C1 |
 | P9 | landed in part (PR 426): the depth cut in `decode/depth-cut.js`, the OPFS worker named `store-worker.js`, `now` exported by `clock.js` | `abs` still defined at `decoder.js:18` and `downloader.js:10` (C8); `decoder.js:7` imports `view/frame-file.js` (goes with C2) |
 | P10 | applies: `refusedDeep` (`av1.js:35`), `cfg.mixed` and `av1-mixed` (`:73`, `:82`), `refuseWebCodecs` (`:39`); `onPreview` and the decoder's layer preview (`consumer.js:16–111`, `decoder.js:78`) | C5 |
 | P11 | landed: the server's lab flags behind `lab-levers`, refused by the default build (`server/src/main.rs:134`) | — |
@@ -404,7 +404,7 @@ file sets.
 
 | # | what | evidence | timed path | action |
 | --- | --- | --- | --- | --- |
-| C1 | one view (P5), with P4, P6 and P8 | if the **view worker** wins: `paint/painter.js` (62), the paint worker's own handler, `View` (`view.js:5–65`), the page branch of `show` (P4), `heldAcks` and `port` as options, the page arm of `run_check.sh`; P6's four become the code with no switch, as round 2 ran them. If the **page** wins: `view-worker.js` (173), `ViewWorker` (`view.js:66–232`), P6's four, `Cine`; P4 still owed (a measured behaviour change, §3). Either way one cine: `View.play` stays the product's until a measurement names the worker clock's source, and `Cine` leaves `client/` with the loser or for `lab/` | **yes**, all three | fold into one, timed interleaved against the parent |
+| C1 | one view (P5), with P4, P6 and P8 | if the **view worker** wins: `paint/painter.js` (62), the paint worker's own handler, the page branch of `show` (P4), `heldAcks` and `port` as options, the page arm of `run_check.sh`; `View` (`view.js:5–65`) folds into `ViewWorker`; P6's four become the code with no switch, as round 2 ran them; and the cine becomes the one round 2 timed, `Cine` on the worker's timer, `View.play`'s page timer going (a page timer waits behind the page's work in either view, so the product today does not run the cine the round measures). If the **page** wins: `view-worker.js` (173), `ViewWorker` (`view.js:66–232`), P6's four and `Cine` go; `View.play` stays; P4 still owed (a measured behaviour change, §3) | **yes**, all three | fold into one, timed interleaved against the parent |
 | C2 | the cache's three writers (P7) | replaced, not kept beside, by CACHE-BUILD-MINIMAL (about 1 000 lines out, `cache-plan.md` §11) | yes | the cache row's, not a SIMPLIFY-BUILD row |
 | C3 | the three ask-order settings awaiting the owner: `waitAhead`, `span`, `holdEveryOther` (`docs/client/design.md` *Settings awaiting the owner*) | 13 product lines; users `lab/viewer` (Experiment 1), `lab/av1` (1); ASK-MODEL: `waitAhead` "stays off for DBT", `span` and `holdEveryOther` "have no state to act on"; Amendment 1's scroll window (nearest first in the scroll's direction, no eviction) is the order they were candidates for | yes, off by default | remove |
 | C4 | downloader settings a measurement closed: `refill` `"ask"` and the third mode (row 229 adopted `"head"`, `docs/WIRE.md` §An ask during a fill), `openingAsk: false` (on since 2026-10-02, measured), `wireBuffers` (a derived default; no lab user) | 8 product lines; their arms in `downloader.test.mjs` and the contract | yes, never taken by default | remove |
@@ -488,7 +488,7 @@ After Friday: R2 with I1 and S1 (the lab branch), I4, R6. C2 is CACHE-BUILD-MINI
 5. C5: the AV1 paths nothing reaches (the deep route, the mixed route, `refuseWebCodecs`, the layer preview) leave.
 6. C3: `waitAhead`, `span` and `holdEveryOther`, which wait on you, leave; the scroll window replaces them.
 7. C8 and I2: one clock helper; both optimal-quality writers follow your ≤ 10-bit rule.
-8. C1: after today's round, one view: the other view's code, the page's ask-by-ask path, the four start switches and the second cine leave.
+8. C1: after today's round, one view: the other view's code, the page's ask-by-ask path, the four start switches and the second cine leave (if the worker wins, its timer becomes the product's cine, as measured).
 9. R2: `lab/` stays on `main` for Friday and moves to one lab branch next week, by commit pointers, no new archive tags.
 10. C7: the WebSocket fallback stays built and off, said to be unreachable from the page until a page can choose it.
 11. S1: the server's lab levers stay behind their features until `lab/` moves.
@@ -507,7 +507,9 @@ removal is still timed against its parent. Third, one job done twice: a time hel
 ingest scripts that give different answers above 10 bits, which your rule already settles (7). The largest saving is
 the view (8): today two complete views live side by side, and after today's phone round one of them, with its
 start-up switches and its second cine, can go; it is the riskiest change, because it is on every path that is timed,
-so it gets its own build, timing and review on Wednesday. Lines 10–12 keep things on purpose: the WebSocket fallback
+so it gets its own build, timing and review on Wednesday. One thing it fixes on the way: the cine the round times
+runs on the view worker's own timer, but the product's cine button drives a timer on the page, which a busy page
+delays in either view; if the worker wins, its timer becomes the button's, so the product plays what was measured. Lines 10–12 keep things on purpose: the WebSocket fallback
 is finished work for networks that block UDP (note that today no page can pick it), the server's lab switches are
 compiled only into lab builds, and the dated records are where the numbers in `docs/` come from.
 
