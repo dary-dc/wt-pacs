@@ -6,7 +6,7 @@ import { now } from "/client/view/clock.js";
 import { asPainted, Controller, FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View, ViewWorker } from "/client/view/view.js";
 import { checkPair, pairOf } from "/client/viewer/pair.js";
-import { labelOf, lastError, markOf, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
+import { buttonOf, labelOf, lastError, markOf, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 
 const q = new URLSearchParams(location.search);
@@ -115,7 +115,7 @@ function showQuality({ quality, about }) {
   const label = labelOf(quality);
   qualityEl.className = label.className;
   qualityEl.textContent = label.text;
-  losslessEl.textContent = quality === "lossless" || quality === "asking" ? "optimal quality" : "lossless";
+  losslessEl.textContent = buttonOf(quality);
   if (!overlayEl.hidden) overlayEl.textContent = overlayText(about, quality, meta.lossy);
 }
 overlayEl.hidden = q.get("overlay") !== "1";

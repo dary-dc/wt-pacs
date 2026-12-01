@@ -20,14 +20,18 @@ export function overlayText(about, quality, lossy) {
 export const lastError = (errors, shown) =>
   errors.findLast((e) => !(shown?.quality === "lossless" && e.startsWith(`frame ${shown.i}: lossless: `)));
 
+const VIEW = "AV1 view";
 const LABELS = {
-  optimal: "Optimal quality",
-  asking: "Optimal quality · fetching lossless…",
+  optimal: VIEW,
+  asking: `${VIEW} · fetching lossless…`,
   lossless: "✓ Lossless",
-  failed: "Lossless check failed · optimal quality shown",
+  failed: `Lossless check failed · ${VIEW} shown`,
 };
 /** The quality label of what is painted, `{ className, text }`: the class gives its colour, the text says the same. */
 export const labelOf = (quality) => ({ className: quality ?? "", text: LABELS[quality] ?? "" });
+
+/** The lossless button's word: what a press shows next, the view while the exact frame is asked or shown. */
+export const buttonOf = (quality) => (quality === "lossless" || quality === "asking" ? VIEW : "lossless");
 
 /** A tap on the label or the status line unfolds the status bar to its whole line, wrapped; the next folds it. */
 export const unfoldOnTap = (bar, e) => e.pointerType === "touch" && bar.classList.toggle("unfolded");

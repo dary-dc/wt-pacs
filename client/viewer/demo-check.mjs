@@ -200,8 +200,8 @@ async function heldPair(browser, refused) {
   return r;
 }
 
-const LABELS = ["Optimal quality", "Optimal quality · fetching lossless…", "✓ Lossless", "Optimal quality"];
-const FAILED = "Lossless check failed · optimal quality shown";
+const LABELS = ["AV1 view", "AV1 view · fetching lossless…", "✓ Lossless", "AV1 view"];
+const FAILED = "Lossless check failed · AV1 view shown";
 const routeOf = (overlay) => overlay.match(/^(\S+)( after WebCodecs refused: (.*?))? · ([\d.]+) KB · decode ([\d.]+) ms/);
 
 function judge(r) {
