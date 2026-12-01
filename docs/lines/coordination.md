@@ -167,7 +167,9 @@ not repeated here.
 * A choice that is cheap to undo is decided on today's evidence and revisited only when a measurement shows a cost.
 
 * Adopt when no regression: a measured winner with no trade-off becomes the default without asking. Bring the owner
-  only trade-offs and changes outside the rig. What the owner proposed is approved; the numbers for its test are ours.
+  only trade-offs and changes outside the rig. What the owner proposes needs no permission to be queued and tested, and
+  the numbers for its test are ours; but it is evaluated like any other idea, and where theory or evidence points
+  against it, say so plainly ("I can make mistakes and my points many times are not the best ones", 2026-12-01).
 * A floated idea ("what if…") gets a comparison, not an implementation. A leaning is not a decision; never write
   "agreed" for the owner's choice.
 * Evaluate, don't assert: survey the options first, then a sourced theory and a pre-registered protocol, the
