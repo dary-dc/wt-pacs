@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-01 20:06 UTC
-heartbeat: 2026-12-01 20:24 UTC
+heartbeat: 2026-12-01 20:33 UTC
 by: rLZfHVDA
 outputs: claude/cache-design-1130 (building), draft PR into claude/eval-release to come
 ## Resume
@@ -14,7 +14,8 @@ consumer/decoder branches, the ?writer= lever; check.mjs --tabs reworked to both
 fc5dec46 docs; test 13 (check.mjs --tabs, both views) passes, its mutant (writes dropped) caught.
 Measured (rows/chromium-1201.tsv, 200 synthetic grey-16 frames, loopback, 6 rounds): first-open fill slower with the
 cache, page x1.46, worker x1.15; first picture and reopen unchanged. Serial writes against concurrent, interleaved:
-page x0.83, worker x0.92 (rows/serial-vs-concurrent-1201.tsv), committed. Running now: first-open.sh /home/user/parent
-200 8 > /tmp/claude-0/p2.tsv (serial against the parent). If still slower: defer writes until the downloader is idle.
-Next: §11.15 in cache-plan.md, docs/lines/client.md, gate, draft PR.
+page x0.83, worker x0.92 (rows/serial-vs-concurrent-1201.tsv), committed. Then: writes wait until nothing is owed (ddca4522, a test, mutated); against the parent page x1.06, worker x0.98, inside
+the A/A pair's spread (rows/quiet-vs-parent-1201.tsv, rows/aa-parent-1201.tsv). 6a036d29: cache-plan §11.15 Built,
+docs/lines/client.md, removed paths pointed to 709c3096 (check_links clean). Running: scripts/gate.sh --quick
+(log /tmp/claude-0/gate.log). Next: draft PR into claude/eval-release, state done.
 ## Result
