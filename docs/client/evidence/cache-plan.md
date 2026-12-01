@@ -1242,7 +1242,9 @@ writers still there behind the lab's `?writer=` (off by default), and the remova
 Nothing moves. The cache is in the downloader, which both views use, so the page view gains the cache it never had
 (`view-target.md` §3: "none: the page view's store has no cache"), and option D's "the decided OPFS cache moves: it
 undoes a decision" (§3, **source** P5) no longer holds. If the view worker is picked, the same. What leaves the view
-worker (the old cache's code) leaves both views' frame store alike.
+worker (the old cache's code) leaves both views' frame store alike. The page view's misses outside fill mode reach
+the downloader as `ask`, which §11.6 item 1 routes through the cache, so N9 holds in both modes. *(Added 2026-12-01,
+B2: as first written, `askFor` was not covered and N9 held in fill mode only.)*
 
 ### 11.9 · What the choice assumes on Firefox
 
@@ -1315,7 +1317,8 @@ Fixtures and limits: no row was run for this section. Phone numbers are one Andr
 (one 4-vCPU cloud container, no GPU, synthetic 16-bit frames fed, not decoded; Chromium 153 and 158, Firefox 159; no
 WebKit, no Safari). The phones' write rates are the CDD's promises, not measurements; their read rates are unknown.
 Session and link numbers are the delivery run's (three DBT volumes, one cloud host, a userspace relay, none a radio).
-Every **derived** figure is arithmetic on these; every **theory** line is untested until §11.6's cells run.
+Every **derived** figure is arithmetic on these; every **theory** line is untested until §11.6's cells run. Not
+measured anywhere: the cache's open before the dial (§11.6 item 3), the copy at dispatch, and any phone's OPFS rate.
 
 ### 11.13 · Review (CACHE-DESIGN-1130-REVIEW, 2026-12-01)
 
