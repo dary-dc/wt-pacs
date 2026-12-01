@@ -36,7 +36,8 @@ deploys and rehearses.
   and off, ports published, initial window 12 000 B, `bbr` an option). Added 12-01 03:05 by PHONE-ROUND-2-READY-FIX-REVIEW: (4)
 confirm the coordinator's reading of the tie rule (phone tie, laptop favouring the page view beyond its margin: that
 is the worker costing more, so the script's answer stands; FIX-2 writes it so marked); (5) yes or no to the 256 MiB
-memory window a tab (`cache` item 4) that the round's memory cell uses. Also open, not urgent: the general archive
+memory window a tab (`cache` item 4) that the round's memory cell uses. (6), from FIX-2-REVIEW (05:31): a worker win on first picture alone
+counts as a tie, so it does not stall the read (recommended yes). The round is ready to run from step 0. Also open, not urgent: the general archive
   policy (Amendment 1); the ~100 remaining rows of `docs/reviews-2026-11-27.md` §1 on `claude/reviews-2026-11-28`,
   for after Friday, page by page.
 * Not this session's: the box's domain and certificate (WebTransport needs a secure page; the dev certificate is
