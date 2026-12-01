@@ -19,3 +19,5 @@ Done. Nothing left; the review row SIMPLIFY-BUILD-RAW-REVIEW merges PR 459 by th
 * In plain words: the first phone run's raw logs sat in `docs/`; nothing in the product or tests reads them. Git
   keeps them at the commit that added them, so they leave the tree and the instructions fetch them from that commit;
   re-deriving the README's numbers that way gives the same tables. The release is 7.8 MB lighter, nothing lost.
+* CI on PR 459: `deploy` green; `gate` red only at the allow-list step (GATE OK in 1130 s, then the unlisted skip
+  "the pair's invariants: no writer"), red the same on the base at 709c30963; PR 455 fixes it there. Not this PR's.
