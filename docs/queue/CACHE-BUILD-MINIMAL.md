@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-01 20:06 UTC
-heartbeat: 2026-12-01 20:20 UTC
+heartbeat: 2026-12-01 20:24 UTC
 by: rLZfHVDA
 outputs: claude/cache-design-1130 (building), draft PR into claude/eval-release to come
 ## Resume
@@ -12,7 +12,9 @@ two (11 mutants killed, list in the PR body to come).
 2512615d removal (C3): view/cache.js, store-worker.js, frame-file.js and their tests, store/controller/view-worker/
 consumer/decoder branches, the ?writer= lever; check.mjs --tabs reworked to both views (test 13); gate, deploy.
 fc5dec46 docs; test 13 (check.mjs --tabs, both views) passes, its mutant (writes dropped) caught.
-Running now: lab/cache-build/first-open.sh /home/user/parent 200 6 > lab/cache-build/rows/chromium-1201.tsv (parent =
-a worktree of claude/eval-release 709c3096; synthetic 200 x grey-16 series, loopback; no DBT volume in this container).
-Next: commit the rows, cache-plan.md §11.15 Built, docs/lines/client.md, scripts/gate.sh, draft PR.
+Measured (rows/chromium-1201.tsv, 200 synthetic grey-16 frames, loopback, 6 rounds): first-open fill slower with the
+cache, page x1.46, worker x1.15; first picture and reopen unchanged. Serial writes against concurrent, interleaved:
+page x0.83, worker x0.92 (rows/serial-vs-concurrent-1201.tsv), committed. Running now: first-open.sh /home/user/parent
+200 8 > /tmp/claude-0/p2.tsv (serial against the parent). If still slower: defer writes until the downloader is idle.
+Next: §11.15 in cache-plan.md, docs/lines/client.md, gate, draft PR.
 ## Result
