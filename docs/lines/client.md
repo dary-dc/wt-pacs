@@ -13,7 +13,7 @@ exact frame bit for bit, and only checked claims on screen.
 
 ## In flight
 
-* **A frame over the GPU's largest texture refused by name** (RELEASE-TEXTURE, 2026-12-01, `claude/release-texture`,
+* **A frame over the GPU's largest texture refused by name** (RELEASE-TEXTURE, 2026-12-01, `claude/release-texture`, PR 456,
   a draft into `claude/eval-release`; `non-cine-series` item 4, yes): the painter reads `MAX_TEXTURE_SIZE` and
   `MAX_VIEWPORT_DIMS` at start and rejects a wider or taller frame, the canvas cleared, the reason on the status line.
   Test first (failed on `709c30963`: an 8193 × 1 frame painted black, no error, SwiftShader's limit 8192); four
