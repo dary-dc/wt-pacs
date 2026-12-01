@@ -774,5 +774,225 @@ async function aFrameAskedDuringAFillIsDecodedOnce() {
 }
 await aFrameAskedDuringAFillIsDecodedOnce();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once: ok");
+// The cache of coded frames, on a stand-in OPFS: docs/client/evidence/cache-plan.md §11.6.
+const XXH3 = new URL("../decode/wasm/built/xxh3/xxh3.wasm", import.meta.url);
+const { existsSync, readFileSync } = await import("node:fs");
+const { standInRoot, frameFile } = await import("./opfs-stand-in.mjs");
+const { openCache } = await import("./cache.js");
+globalThis.fetch = async (url) => new Response(readFileSync(String(url).replace(/^file:\/\//, "")));
+const built = existsSync(XXH3);
+if (!built) console.log(`SKIPPED: the cache's tests — no ${XXH3.pathname} (client/decode/wasm/build/build.sh)`);
+const series = { key: "https://x.invalid/s", identity: "the series' metadata" };
+const tick = async (n = 5) => { for (let k = 0; k < n; k++) await settle(); };
+
+/** A store holding `indices` already, as a reopen finds it. */
+async function storeHolding(indices, root = standInRoot()) {
+  const c = await openCache(series, async () => root);
+  for (const i of indices) await c.write(i, frame(i).bytes);
+  return root;
+}
+
+/** Decoder stand-ins that finish a frame with the check's verdict the test names, or fail it. */
+function keepingDecoders() {
+  const made = [];
+  globalThis.Worker = class {
+    constructor() {
+      this.decoding = [];
+      made.push(this);
+    }
+    postMessage(m) {
+      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
+      if (m.kind === "decode") this.decoding.push(m);
+    }
+    finish(exact = true) {
+      const m = this.decoding.shift();
+      this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen, exact } });
+      return m;
+    }
+    fail() {
+      const m = this.decoding.shift();
+      this.onmessage({ data: { kind: "failed", index: m.index, gen: m.gen, reason: "the stand-in's decode failed" } });
+    }
+    crash() {
+      this.onerror({ message: "the stand-in crashed", preventDefault() {} });
+    }
+    terminate() {}
+  };
+  return made;
+}
+
+/** A downloader with the cache on `root`; `start` is not awaited before the dial, as the page sends them. */
+async function cacheWorld(name, root, config = {}) {
+  Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 4, storage: { getDirectory: async () => root } }, configurable: true });
+  globalThis.postMessage = (m) => posted.push(m);
+  const w = servedInOrder();
+  w.opening = null;
+  const connect = globalThis.fakeTransport.connect;
+  globalThis.fakeTransport.connect = async (url, hash, options) => ((w.opening = options.fill ? [options.fill.from, options.fill.to] : null), connect(url, hash, options));
+  const made = keepingDecoders();
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // cache ${name}`;
+  await import(`./downloader.js?cache-${name}`);
+  const started = onmessage({ data: { kind: "start", config: { transport, survival: false, decoders: 1, perDecoder: 1, decoderWorker: "x", cache: series, ...config } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await started;
+  posted.length = 0;
+  const dispatched = () => made.flatMap((d) => d.decoding.map((m) => m.index));
+  const ack = (m) => onmessage({ data: { kind: "ack", index: m.index, gen: m.gen } });
+  return { w, made, dispatched, ack, failed: () => posted.filter((m) => m.kind === "failed") };
+}
+
+/**
+ * Test 1: a frame kept, acknowledged and wanted again is dispatched from the cache with no ask, and as a head it is
+ * read at ask priority, ahead of fill frames already waiting for the decoder. Mutants: `serveWant` ignores the cache;
+ * every read at `fill`.
+ */
+async function aKeptFrameWantedAgainIsNotAsked() {
+  const { w, made, ack } = await cacheWorld("again", await storeHolding([0]));
+  await onmessage({ data: { kind: "want", indices: [10, 11, 12, 13, 14, 15] } });
+  for (const i of [10, 11, 12]) w.onFill(frame(i));
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [0, 10, 11, 12, 13, 14, 15] } });
+  await tick();
+  await ack(made[0].finish());
+  await tick();
+  check(made[0].decoding[0]?.index === 0, `the kept head is dispatched before the queued fill frames 11, 12 (${made[0].decoding.map((m) => m.index)})`);
+  check(!w.asks.includes(0) && !w.fills.some(([a, b]) => a <= 0 && 0 <= b), `frame 0 is not asked (asks ${w.asks}, runs ${JSON.stringify(w.fills)})`);
+}
+if (built) await aKeptFrameWantedAgainIsNotAsked();
+
+/**
+ * Test 2: a want that moves into a group whose keyframe is kept reads the keyframe and asks the wire for the rest, and
+ * the keyframe reaches the decoder first. Mutant: `serveWant` ignores the cache.
+ */
+async function aKeptKeyframeIsNotAskedAgain() {
+  const { w, dispatched } = await cacheWorld("keyframe", await storeHolding([8]), { groupLength: 8, frameCount: 16, perDecoder: 8 });
+  await onmessage({ data: { kind: "want", indices: [9] } });
+  await tick();
+  const wire = [...w.asks, ...w.fills.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, k) => a + k))].sort((a, b) => a - b);
+  check(wire.join() === "9,10,11,12,13,14,15", `the wire carries 9-15 alone (${wire})`);
+  check(dispatched()[0] === 8, `the kept keyframe is dispatched first (${dispatched()})`);
+}
+if (built) await aKeptKeyframeIsNotAskedAgain();
+
+/** A `fill` of kept frames, the page view's fill mode, asks nothing and dispatches each. Mutant: `addToFill` ignores the cache. */
+async function aFillOfKeptFramesAsksNothing() {
+  const { w, made, dispatched, ack } = await cacheWorld("fill", await storeHolding([0, 1, 2, 3]));
+  await onmessage({ data: { kind: "fill", indices: [0, 1, 2, 3] } });
+  const seen = [];
+  for (let k = 0; k < 4; k++) {
+    await tick();
+    seen.push(...dispatched());
+    if (made[0].decoding.length) await ack(made[0].finish());
+  }
+  check(w.fills.length === 0 && w.asks.length === 0, `nothing asked (runs ${JSON.stringify(w.fills)}, asks ${w.asks})`);
+  check(seen.join() === "0,1,2,3", `each kept frame dispatched (${seen})`);
+}
+if (built) await aFillOfKeptFramesAsksNothing();
+
+/**
+ * Test 3: a decoder lost holding a frame re-dispatches its copy with no ask; at G = 8, a mid-group frame whose
+ * predecessor was acknowledged fails by name and is not asked. Mutant: `again()` always asks.
+ */
+async function aLostDecoderRedispatchesItsCopy() {
+  const one = await cacheWorld("lost", standInRoot(), { perDecoder: 2 });
+  await onmessage({ data: { kind: "fill", indices: [0, 1] } });
+  one.w.onFill(frame(0));
+  one.w.onFill(frame(1));
+  await tick();
+  one.made[0].crash();
+  await tick();
+  check(one.w.asks.length === 0 && one.made[1]?.decoding.map((m) => m.index).join() === "0,1", `both frames re-dispatched from their copies (asks ${one.w.asks}, ${one.made[1]?.decoding.map((m) => m.index)})`);
+  const g = await cacheWorld("lost-mid", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8 });
+  await onmessage({ data: { kind: "fill", indices: [0] } });
+  g.w.onFill(frame(0));
+  g.w.onFill(frame(1));
+  await tick();
+  await g.ack(g.made[0].finish());
+  g.made[0].crash();
+  await tick();
+  check(g.failed().some((m) => m.index === 1 && /frame 0 of its group/.test(m.reason)) && g.w.asks.length === 0, `G = 8: frame 1 fails by name, not asked (asks ${g.w.asks}, ${g.failed().map((m) => `${m.index}: ${m.reason}`)})`);
+}
+if (built) await aLostDecoderRedispatchesItsCopy();
+
+/**
+ * Test 4: a decode `true` or `unchecked` is kept; `false` and a failed decode are not; an `unchecked` frame whose stored
+ * byte is flipped reads as a miss and is asked once. Mutants: keep on any `done`; keep on `true` only.
+ * (Keeping `unchecked`: provisional, cache-plan.md §11.11 question 3.)
+ */
+async function whatIsKept() {
+  const root = standInRoot();
+  const { w, made, ack } = await cacheWorld("kept", root, { perDecoder: 4 });
+  await onmessage({ data: { kind: "fill", indices: [0, 1, 2, 3] } });
+  for (const i of [0, 1, 2, 3]) w.onFill(frame(i));
+  await tick();
+  await ack(made[0].finish(true));
+  await ack(made[0].finish("unchecked"));
+  await ack(made[0].finish(false));
+  made[0].fail();
+  await tick();
+  const kept = await openCache(series, async () => root);
+  const held = [0, 1, 2, 3].filter((i) => kept.has(i));
+  check(held.join() === "0,1", `frames 0 (true) and 1 (unchecked) kept, 2 (false) and 3 (failed) not (${held})`);
+  const file = await frameFile(root, series.key, 1).catch(() => null);
+  if (file) file.bytes[0] ^= 1;
+  const again = await cacheWorld("kept-flipped", root);
+  await onmessage({ data: { kind: "want", indices: [1] } });
+  await tick();
+  check(w !== again.w && again.w.asks.join() === "1", `a flipped kept frame is asked once (${again.w.asks})`);
+}
+if (built) await whatIsKept();
+
+/**
+ * Tests 9 and 10: an `ask` of a kept, acknowledged frame asks nothing: the exact frame pressed twice (`true`), and a
+ * page-view miss of an AV1 view frame (`unchecked`). Mutants: `askFor` ignores the cache; keep on `true` only.
+ */
+async function aSecondAskOfAKeptFrameAsksNothing() {
+  for (const exact of [true, "unchecked"]) {
+    const { w, made, ack } = await cacheWorld(`ask-${exact}`, standInRoot());
+    await onmessage({ data: { kind: "ask", index: 5 } });
+    await w.serveOne();
+    await ack(made[0].finish(exact));
+    await tick();
+    await onmessage({ data: { kind: "ask", index: 5 } });
+    await tick();
+    check(w.asks.join() === "5" && made[0].decoding[0]?.index === 5, `exact ${exact}: the second ask reads frame 5 (asks ${w.asks}, decoding ${made[0].decoding.map((m) => m.index)})`);
+  }
+}
+if (built) await aSecondAskOfAKeptFrameAsksNothing();
+
+/**
+ * Test 11: a want repeated while a read is in flight asks nothing, and a read that resolves after a `cancel` queues
+ * nothing. Mutant: no `reading` state (the record made when the read resolves).
+ */
+async function aReadInFlightIsOwned() {
+  const root = await storeHolding([0]);
+  const file = await frameFile(root, series.key, 0);
+  const gate = Promise.withResolvers();
+  const getFile = file.getFile.bind(file);
+  file.getFile = async () => (await gate.promise, getFile());
+  const { w, dispatched } = await cacheWorld("in-flight", root);
+  await onmessage({ data: { kind: "want", indices: [0] } });
+  await onmessage({ data: { kind: "want", indices: [0] } });
+  await tick();
+  check(w.asks.length === 0 && w.fills.length === 0, `frame 0, being read, is not asked (asks ${w.asks}, runs ${JSON.stringify(w.fills)})`);
+  await onmessage({ data: { kind: "cancel" } });
+  gate.resolve();
+  await tick();
+  check(dispatched().length === 0, `the read resolved after the cancel queues nothing (${dispatched()})`);
+}
+if (built) await aReadInFlightIsOwned();
+
+/**
+ * Test 12 and C1: a reopen whose wanted frames are all kept dials with no opening run, and an empty store's first dial
+ * carries the want's. Mutants: `start` sets the want before the open; `dial` does not await the open.
+ */
+async function theOpeningRunAsksNothingKept() {
+  const reopen = await cacheWorld("reopen", await storeHolding([0, 1, 2, 3]), { want: [0, 1, 2, 3] });
+  check(reopen.w.opening === null && reopen.w.asks.length === 0, `a reopen dials with no run (${reopen.w.opening}, asks ${reopen.w.asks})`);
+  const empty = await cacheWorld("first", standInRoot(), { want: [0, 1, 2, 3] });
+  check(empty.w.opening?.join() === "0,3", `an empty store's first dial carries the run 0-3 (${empty.w.opening})`);
+}
+if (built) await theOpeningRunAsksNothingKept();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, a second ask, a read in flight, the opening run: ok");
 process.exit(failed ? 1 : 0);
