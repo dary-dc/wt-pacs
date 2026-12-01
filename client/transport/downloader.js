@@ -91,14 +91,17 @@ function promote(index) {
 const groupLength = () => cfg.groupLength ?? 1;
 const isKey = (index) => index % groupLength() === 0;
 
-/** Every frame of every group `indices` touch, in the order they touch them: from the keyframe, or from the group's first index a decoder takes on from where it is. */
+/** A frame a decoder takes on from where it is: one is due it next, or its predecessor is in hand. A predecessor on the wire is not, an ask ending its run. */
+const takenOn = (index) => decoders.some((d) => d.next === index) || (records.has(index - 1) && records.get(index - 1).state !== "wire");
+
+/** Every frame of every group `indices` touch, in the order they touch them: from the keyframe, or from the group's first index a decoder takes on. */
 function wholeGroups(indices) {
   const g = groupLength();
   if (g === 1) return indices;
   const first = new Map();
   for (const i of indices) first.set(i - (i % g), Math.min(i, first.get(i - (i % g)) ?? i));
   const out = [];
-  for (const [key, i] of first) for (let j = orphaned(i) ? key : i; j < Math.min(key + g, cfg.frameCount); j++) out.push(j);
+  for (const [key, i] of first) for (let j = takenOn(i) ? i : key; j < Math.min(key + g, cfg.frameCount); j++) out.push(j);
   return out;
 }
 
