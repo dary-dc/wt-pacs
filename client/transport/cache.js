@@ -47,12 +47,18 @@ export async function openCache({ key, identity }, root = () => navigator.storag
     return null;
   }
 
-  /** Keeps `bytes`, which stay the caller's to forget: never waited on by the fill. */
-  async function write(i, bytes) {
-    if (has(i)) return;
+  /** Keeps `bytes`, which stay the caller's to forget: never waited on by the fill; one write at a time. */
+  let writing = Promise.resolve();
+  function write(i, bytes) {
+    if (has(i)) return writing;
     if (!onDisk) return remember(i, bytes);
     pending.set(i, bytes);
+    return (writing = writing.then(() => store(i, bytes)));
+  }
+
+  async function store(i, bytes) {
     try {
+      if (!onDisk) throw new DOMException("the store is full", "QuotaExceededError");
       const file = new Uint8Array(bytes.length + DIGEST);
       file.set(bytes);
       new DataView(file.buffer).setBigUint64(bytes.length, digest(bytes));

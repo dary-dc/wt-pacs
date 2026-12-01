@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The downloader's cache against its parent, interleaved, on a synthetic series over loopback (headless Chromium):
 # A = the parent checkout, a first open; B = this checkout, a first open with an empty store; R = this checkout's
-# reopen of a filled store (`check.mjs --tabs`, its third tab). Rows: arm round view fill_ms first_ms.
+# reopen of a filled store (`check.mjs --tabs`, its third tab). Rows: arm round view fill_ms first_ms; a run that
+# reports no times, VOID.
 #   lab/cache-build/first-open.sh PARENT_CHECKOUT FRAMES ROUNDS > rows.tsv
 # docs/client/evidence/cache-plan.md §11.15
 set -euo pipefail
@@ -30,14 +31,14 @@ JSON
 "$CARGO_TARGET_DIR/release/pack-series" --metadata "$T/metadata.json" --frames "$T/frames" --output "$T/s.sbnd" >/dev/null
 
 # One summary line's fill and first picture, in ms.
-times() { sed -n 's/.*fill \([0-9]*\) ms, first exact on screen \([0-9]*\) ms.*/\1\t\2/p'; }
+times() { sed -n 's/.*fill \([0-9]*\) ms, first exact on screen \([0-9]*\) ms.*/\1\t\2/p' | grep . || printf 'VOID\tVOID\n'; }
 run() {
   local arm=$1 round=$2 view=$3
-  case $arm in
+  { case $arm in
     A) (cd "$PARENT" && node client/viewer/check.mjs --series "$T/s.sbnd" --decoder htj2k --view "$view") | grep -m1 "^series" | times ;;
     B) node client/viewer/check.mjs --series "$T/s.sbnd" --decoder htj2k --view "$view" | grep -m1 "^series" | times ;;
     R) node client/viewer/check.mjs --series "$T/s.sbnd" --decoder htj2k --view "$view" --tabs | grep -m1 "reopened," | times ;;
-  esac | sed "s/^/$arm\t$round\t$view\t/"
+  esac || true; } | sed "s/^/$arm\t$round\t$view\t/"
 }
 for round in $(seq 1 "$ROUNDS"); do
   for view in page worker; do
