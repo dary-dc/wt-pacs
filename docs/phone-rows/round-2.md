@@ -280,7 +280,8 @@ adb shell df -h /data | tail -1     # "Avail" 1 GB at least, for cell S's decode
 The holder's check prints logind's lock (`wt-pacs-round2 … sleep:idle:handle-lid-switch … block`) and, on GNOME,
 `…: phone round 2 (suspend, idle)`. No logind line: read `target/round2/awake.log`, and until it is fixed turn
 **Settings → Power → Automatic Suspend** off by hand for the round; on GNOME, no `phone round 2` line: the same, by
-hand (with systemd 256 or older, logind's lock alone does not keep GNOME up, §Fix 3). The lock lasts 5 h; §If it stops takes it again when it is gone.
+hand (with systemd 256 or older, logind's lock alone does not keep GNOME up, §Fix 3). The lock lasts 5 h; §If it
+stops takes it again when it is gone.
 
 **3 · The phone's cells 3, W, M and S** (1 h 25 min, nothing touched).
 
@@ -370,8 +371,8 @@ Chrome opens maximized with a fresh profile before every load (`desktop_adb.sh`;
 (Ctrl-C, then `$ADB shell am force-stop chrome; pkill -f 'lab/devices/round.py'`), then `export
 CHROME_FLAGS=--ignore-gpu-blocklist` (`desktop_adb.sh` passes it to Chrome; a fresh profile never reads the owner's
 *Use graphics acceleration* setting), `mv target/round2d target/round2d-software`, and run step 5 again from its first
-line. `"software"` again: skip cell D, and step 6 reads the phone alone (its `round_read.py` line without `--desktop`;
-the table reads a missing desktop as a tie). Nothing printed: no load reached its fill's end; read
+line. `"software"` again: skip cell D, and step 6 reads the phone alone (without its `raw_rows.py` line, and its
+`round_read.py` line without `--desktop`; the table reads a missing desktop as a tie). Nothing printed: no load reached its fill's end; read
 `target/round2d/round.log`. A stop:
 as in step 3, with `target/round2d`, `ADB` exported again, `--no-resources`, and `$ADB shell am start -d
 http://127.0.0.1:8780/next` in place of the phone's two lines. Chrome not found: install it, or set `CHROME` to the
@@ -1018,7 +1019,7 @@ Docs, and one printed line of `round_read.py`; nothing the round's loads run.
 * **m1.** Step 5's renderer wait also ends on `"round ended"`, and "nothing printed" says to read `round.log`
   (*measured*, stand-in files: it ends on the round's end, still waits without it). On `"software"`: Ctrl-C first, then
   `CHROME_FLAGS=--ignore-gpu-blocklist` (`desktop_adb.sh` passes it) and step 5 again; `"software"` again, cell D is
-  skipped and step 6 reads the phone alone.
+  skipped and step 6 reads the phone alone (its cell D lines left out).
 * **m2.** Step 2: on GNOME, no `phone round 2` line, Automatic Suspend off by hand.
 * **n1.** Step 5 saves `idle-delay` once to `target/round2/idle-delay` and restores it from there, so a second run
   keeps the owner's value (*measured*, a stand-in `gsettings`: 900 kept through two runs, restored). **n2.** Step 6
