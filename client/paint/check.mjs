@@ -39,7 +39,7 @@ const browser = await chromium.launch({
 });
 const ISOLATED = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin" };
 
-async function run(dpr, all, patches = {}) {
+async function run(dpr, all, patches = {}, probe = "check") {
   const context = await browser.newContext({ deviceScaleFactor: dpr, viewport: { width: 400, height: 300 } });
   for (const [file, edits] of Object.entries(patches)) {
     const original = fs.readFileSync(path.join(HERE, file), "utf8");
@@ -55,7 +55,7 @@ async function run(dpr, all, patches = {}) {
   page.on("console", (m) => m.type() === "error" && console.error("page:", m.text()));
   await page.goto(`http://127.0.0.1:${port}/client/paint/check.html`);
   await page.waitForFunction(() => globalThis.ready);
-  const r = await page.evaluate(([c, css]) => globalThis.check(c, css), [all, CSS]);
+  const r = probe === "limits" ? await page.evaluate(() => globalThis.limits()) : await page.evaluate(([c, css]) => globalThis.check(c, css), [all, CSS]);
   await context.close();
   return r;
 }
@@ -63,6 +63,19 @@ async function run(dpr, all, patches = {}) {
 const stats = Object.fromEntries(Object.entries(SETS).filter(([, s]) => mode === "bench" || !s.timing).map(([n, s]) => [n, make(n, s)]));
 const ALL = Object.entries(SETS).filter(([, s]) => !s.timing).flatMap(([n, s]) => cells(n, s, stats[n]));
 const zoom1 = argv.includes("--zoom1");
+
+/** What `limits()` in check.html got wrong, one line each; none when the painter refuses past its limit by name. */
+function overLimit(l) {
+  const n = l.largest;
+  const wrong = [];
+  if (!l.before.painted || l.before.centre !== 255) wrong.push(`a 4 × 4 white frame did not paint white (${JSON.stringify(l.before)})`);
+  if (l.wide.painted || !l.wide.reason.includes(`${n + 1} × 1`) || !l.wide.reason.includes(String(n))) wrong.push(`${n + 1} × 1 not refused by name: ${JSON.stringify(l.wide)}`);
+  if (l.wide.centre !== 0) wrong.push(`the frame before the refused one still shown (centre ${l.wide.centre})`);
+  if (l.wideAgain.painted) wrong.push(`${n + 1} × 1 painted when sent again as the same frame`);
+  if (l.tall.painted) wrong.push(`1 × ${n + 1} not refused`);
+  if (!l.edge.painted) wrong.push(`${n} × 1, at the limit, refused: ${l.edge.reason}`);
+  return wrong;
+}
 
 if (mode === "check") {
   const want = ALL.filter((c) => !zoom1 || c.exact);
@@ -78,7 +91,11 @@ if (mode === "check") {
     }
   }
   console.log(bad ? `NOT EQUAL: ${bad} cells` : "every 1:1 whole-pixel cell equals the reference to the code");
-  process.exit(bad ? 1 : 0);
+  const limit = await run(1, [], {}, "limits");
+  const wrong = overLimit(limit);
+  for (const w of wrong) console.log(`  FAIL ${w}`);
+  console.log(wrong.length ? "the painter's limit: NOT HELD" : `a frame over ${limit.largest} pixels a side is refused by name; one at it paints`);
+  process.exit(bad || wrong.length ? 1 : 0);
 }
 
 if (mode === "mutants") {
