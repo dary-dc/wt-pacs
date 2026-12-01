@@ -787,7 +787,7 @@ const tick = async (n = 5) => { for (let k = 0; k < n; k++) await settle(); };
 
 /** A store holding `indices` already, as a reopen finds it. */
 async function storeHolding(indices, root = standInRoot()) {
-  const c = await openCache(series, async () => root);
+  const c = await openCache(series, { root: async () => root });
   for (const i of indices) await c.write(i, frame(i).bytes);
   return root;
 }
@@ -930,7 +930,7 @@ async function whatIsKept() {
   await ack(made[0].finish(false));
   made[0].fail();
   await tick();
-  const kept = await openCache(series, async () => root);
+  const kept = await openCache(series, { root: async () => root });
   const held = [0, 1, 2, 3].filter((i) => kept.has(i));
   check(held.join() === "0,1", `frames 0 (true) and 1 (unchecked) kept, 2 (false) and 3 (failed) not (${held})`);
   const file = await frameFile(root, series.key, 1).catch(() => null);
@@ -941,6 +941,36 @@ async function whatIsKept() {
   check(w !== again.w && again.w.asks.join() === "1", `a flipped kept frame is asked once (${again.w.asks})`);
 }
 if (built) await whatIsKept();
+
+/**
+ * A kept copy reaches the disk only once nothing is owed, queued or decoding, so no write shares the fill's time; until
+ * then a want of it reads the pending copy and asks nothing. Mutant: the cache's writes do not wait.
+ */
+async function writesWaitForTheFill() {
+  const root = standInRoot();
+  const { w, made, ack } = await cacheWorld("quiet", root);
+  await onmessage({ data: { kind: "fill", indices: [0, 1, 2, 3] } });
+  w.onFill(frame(0));
+  w.onFill(frame(1));
+  await tick();
+  await ack(made[0].finish());
+  await tick();
+  const during = await openCache(series, { root: async () => root });
+  check(!during.has(0), "frame 0 is not on disk while 1 decodes and 2, 3 are owed");
+  await onmessage({ data: { kind: "want", indices: [0] } });
+  await tick();
+  check(!w.asks.includes(0), `a want of frame 0 meanwhile asks nothing (${w.asks})`);
+  w.onFill(frame(2));
+  w.onFill(frame(3));
+  for (let k = 0; k < 6; k++) {
+    await tick();
+    if (made[0].decoding.length) await ack(made[0].finish());
+  }
+  await tick();
+  const after = await openCache(series, { root: async () => root });
+  check([0, 1, 2, 3].every((i) => after.has(i)), `once the fill ends, every frame is on disk (${[0, 1, 2, 3].filter((i) => after.has(i))})`);
+}
+if (built) await writesWaitForTheFill();
 
 /**
  * Tests 9 and 10: an `ask` of a kept, acknowledged frame asks nothing: the exact frame pressed twice (`true`), and a
@@ -994,5 +1024,5 @@ async function theOpeningRunAsksNothingKept() {
 }
 if (built) await theOpeningRunAsksNothingKept();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, a second ask, a read in flight, the opening run: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run: ok");
 process.exit(failed ? 1 : 0);

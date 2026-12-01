@@ -71,6 +71,8 @@ let cache = null;
 let opened = null;
 /** index → { gen, bytes }: a copy of what went to a decoder, kept once the decode did not fail. */
 const copies = new Map();
+/** Resolved when nothing is owed, queued or decoding: the cache writes to disk then, never during a fill. */
+let quietNow = null;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -494,6 +496,13 @@ function onDone(d) {
   d.outstanding -= 1;
   arm(d);
   pump();
+  if (quietNow && isQuiet()) quietNow = void quietNow.resolve();
+}
+
+const isQuiet = () => wanted.size === 0 && queue.ask.length + queue.fill.length === 0 && owedAsks().length === 0 && decoders.every((d) => d.outstanding === 0);
+
+async function quiet() {
+  while (!isQuiet()) await (quietNow ??= Promise.withResolvers()).promise;
 }
 
 /** A decoder that owes a frame and answers nothing for `decodeMs` of running time is replaced: the clock restarts at each answer. */
@@ -591,7 +600,7 @@ async function start(m) {
   // A config field the consumer left out must not clobber the default with `undefined`.
   for (const [k, v] of Object.entries(m.config ?? {})) if (v !== undefined) cfg[k] = v;
   // Awaited before the first want and the dial, so a reopen's opening run asks nothing kept. cache-plan.md §11.6 item 3
-  opened = cfg.cache ? openCache(cfg.cache).catch(() => null) : null;
+  opened = cfg.cache ? openCache(cfg.cache, { quiet }).catch(() => null) : null;
   const count = !cfg.decode ? 0 : cfg.startOnNeed ? Math.min(1, cfg.decoders) : cfg.decoders;
   for (let i = 0; i < count; i++) decoders.push(spawn());
   const ready = decoders.map((d) => d.up);

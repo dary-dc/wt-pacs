@@ -10,9 +10,10 @@ const full = (e) => e?.name === "QuotaExceededError" || e?.name === "NS_ERROR_FI
 
 /**
  * `key` names the series' directory; `identity`, a string, its contents: a different identity drops what is kept.
- * Nothing is evicted; a full store keeps later frames in memory. `root` is a test's stand-in for OPFS.
+ * Nothing is evicted; a full store keeps later frames in memory. Each write to disk waits for `quiet()`; `root` is a
+ * test's stand-in for OPFS.
  */
-export async function openCache({ key, identity }, root = () => navigator.storage.getDirectory()) {
+export async function openCache({ key, identity }, { quiet = async () => {}, root = () => navigator.storage.getDirectory() } = {}) {
   const xxh3 = await hasher();
   const digest = (bytes) => BigInt(`0x${xxh3.init().update(bytes).digest("hex")}`);
   const listed = new Set();
@@ -53,7 +54,7 @@ export async function openCache({ key, identity }, root = () => navigator.storag
     if (has(i)) return writing;
     if (!onDisk) return remember(i, bytes);
     pending.set(i, bytes);
-    return (writing = writing.then(() => store(i, bytes)));
+    return (writing = writing.then(quiet).then(() => store(i, bytes)));
   }
 
   async function store(i, bytes) {

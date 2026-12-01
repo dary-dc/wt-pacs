@@ -21,7 +21,7 @@ const check = (ok, what) => {
 const series = { key: "https://x.invalid/s", identity: "50 frames, lossy q8 g8, source 0123456789abcdef" };
 const bytesOf = (i, n = 64) => Uint8Array.from({ length: n }, (_, k) => (i * 7 + k) & 255);
 const same = (a, b) => a !== null && a.length === b.length && a.every((x, k) => x === b[k]);
-const opened = (root, s = series) => openCache(s, async () => root);
+const opened = (root, s = series) => openCache(s, { root: async () => root });
 
 /** A frame written is listed by the next open of the series and reads back as its bytes; another identity keeps none. */
 async function aReopenListsWhatWasWritten() {
@@ -68,7 +68,7 @@ await aFullStoreKeepsLaterFramesInMemory();
 
 /** Test 7: OPFS refused at open serves from memory, which keeps no frame past MEMORY_BYTES. Mutant: no bound. */
 async function noStoreKeepsOneSeriesInMemory() {
-  const cache = await openCache(series, async () => Promise.reject(new DOMException("no OPFS here", "SecurityError")));
+  const cache = await openCache(series, { root: async () => Promise.reject(new DOMException("no OPFS here", "SecurityError")) });
   check(!cache.onDisk(), "OPFS refused, the cache is memory");
   await cache.write(0, bytesOf(0));
   check(same(await cache.read(0), bytesOf(0)), "a frame kept in memory reads back");
