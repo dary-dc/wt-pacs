@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-01 16:46 UTC
-heartbeat: 2026-12-01 16:49 UTC
+heartbeat: 2026-12-01 17:05 UTC
 by: XvvSbqY6
 outputs: `claude/release-fix-layout` `1bf49c180`
 ## Resume
