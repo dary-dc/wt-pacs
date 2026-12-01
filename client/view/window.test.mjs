@@ -8,17 +8,32 @@ Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 4
 
 const settle = async () => { for (let k = 0; k < 20; k++) await new Promise((r) => setTimeout(r, 0)); };
 
-/** A controller over the real downloader on a series of `n` frames in groups of `g`, its window `budget` frames; `wire` counts each frame the transport delivers. */
-async function world(tag, { n, g, budget }) {
+/**
+ * A controller over the real downloader on a series of `n` frames in groups of `g`, its window `budget` frames; `wire` counts each frame the
+ * transport delivers. A fill pauses before frame `pauseAt` until `resume()`, and any later message ends it, as the server's does (docs/WIRE.md
+ * §An ask during a fill).
+ */
+async function world(tag, { n, g, budget, pauseAt = -1 }) {
   const wire = [];
+  const failed = [];
+  let paused = null;
+  let fills = 0;
   const send = (index, cb) => (wire.push(index), cb({ frameIndex: index, bytes: new Uint8Array(4), timing: {} }));
-  const fillFrames = async (from, to, onFrame) => { for (let i = from; i <= to; i++) { await null; send(i, onFrame); } };
+  const fillFrames = async (from, to, onFrame) => {
+    const fill = ++fills;
+    for (let i = from; i <= to && fill === fills; i++) {
+      if (i === pauseAt) await new Promise((r) => (paused = r));
+      if (fill !== fills) return;
+      await null;
+      send(i, onFrame);
+    }
+  };
   globalThis.fakeTransport = {
     connect: async (url, certHash, { fill }) => {
       // The opening run rides the session URL and is served behind the accept.
       if (fill) setTimeout(() => fillFrames(fill.from, fill.to, fill.onFrame));
       return {
-        requestFrame: async (i) => (wire.push(i), { frameIndex: i, bytes: new Uint8Array(4), timing: {} }),
+        requestFrame: async (i) => (fills++, wire.push(i), { frameIndex: i, bytes: new Uint8Array(4), timing: {} }),
         fillFrames,
         stats: () => ({ closed: null, lastByteAt: performance.now() }),
         endStream: async () => {},
@@ -41,7 +56,7 @@ async function world(tag, { n, g, budget }) {
     }
     terminate() {}
   };
-  globalThis.postMessage = (m) => m.kind === "failed" && console.error("downloader:", m);
+  globalThis.postMessage = (m) => m.kind === "failed" && failed.push(m);
   await import(`../transport/downloader.js?${tag}`);
   c = new Controller({ meta: { frameCount: n, width: 1, height: 1, lossy: { g } }, fillMode: true, size: { width: 1, height: 1, dpr: 1 }, emit() {}, paint: async () => ({}), budget });
   const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${tag}`;
@@ -50,7 +65,7 @@ async function world(tag, { n, g, budget }) {
   await downloader({ kind: "dial", url: "https://x.invalid/", certHash: "ab" });
   c.link({ want: (indices) => downloader({ kind: "want", indices }), requestFrame() {}, cancel() {} }, sent);
   await settle();
-  return { c, wire };
+  return { c, wire, failed, resume: () => paused?.() };
 }
 
 /** Steps `path` one frame at a time, each step's frame here before the next: the frames the wire delivered meanwhile, in order. */
@@ -113,6 +128,16 @@ test("a backward pass wants the group behind G − 1 steps ahead of its last fra
     const lead = path.indexOf(last) - stepOf.get(last);
     assert.ok(lead >= g - 1, `frame ${last}, its group's last, on the wire ${lead} steps before it is reached`);
   }
+});
+
+/** A group still on the wire when the reader enters it, the want moving on: the frames of it already here are not asked again, and none fails. */
+test("a group in flight when the want moves is not asked again from its keyframe", async () => {
+  const w = await world("in-flight", { n: 50, g: 8, budget: 15, pauseAt: 20 });
+  await walk(w, Array.from({ length: 19 }, (_, i) => i + 1));
+  w.resume();
+  await walk(w, [20, 21, 22, 23]);
+  assert.ok(once(w.wire), `frames on the wire: ${w.wire}`);
+  assert.deepEqual(w.failed.map((m) => m.reason), []);
 });
 
 for (const [name, fn] of tests) {
