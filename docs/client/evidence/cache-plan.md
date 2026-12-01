@@ -1255,36 +1255,58 @@ memory cost of the store, unmeasured.
 
 ### 11.10 · For the owner, in plain words
 
+*(Rewritten 2026-12-01 by CACHE-DESIGN-1130-FIX for §11.13's blockers; the earlier text said decoded slices on a
+phone "fall behind" as if measured, and that only slices checked exact are kept.)*
+
 Today the viewer keeps decoded frames in memory, 256 MiB of them (15 frames of a `dbts_b1` slice stack). Anything
 outside that window is thrown away and, when the reader comes back to it, asked of the server again: a reader
 scrolling down and back up a 50-slice stack can pull up to 35 slices twice (derived). Reopening a series fetches it
-all again.
+all again, and so does each press of the exact frame.
 
-The fix is to keep what arrived. The question was what to keep. A decoded slice is 17.0 MB; the same slice as it
-arrives (coded) is about 0.46 MB, 37 times smaller (measured sizes). Keeping decoded slices on the phone's storage
-means writing about 358 MB a second during a fill (derived), and phones only promise 5 to 150 MB a second (source);
-when storage falls behind, either the fill slows down or the slice is dropped and fetched again, and both break a
-rule. Keeping coded slices means writing what the network delivers, about 10 MB a second at the phone's measured
-speed (derived), which nothing has to wait for.
+The fix is to keep what arrived. A decoded slice is 17.0 MB; the same slice as it arrives (coded) is about 0.46 MB,
+37 times smaller (measured sizes). Keeping coded slices means writing what the network delivers, about 10 MB a second
+at the phone's measured speed (derived), which every device keeps up with and nothing has to wait for. Keeping
+decoded slices means writing about 358 MB a second on the phone during a fill (derived). On the cloud desktop the
+browser's file store was measured at about 490 MB a second against a decoded fill of 125, so decoded slices fit there
+four times over; on a phone nobody has measured it, and the phone makers' rules promise only 5 to 150 MB a second as
+a minimum. So coded slices are the base, and decoded slices are measured this week as an extra (CACHE-WRITE-CELLS)
+rather than ruled out on paper.
 
 So: the downloader, which receives the bytes and decides what to ask the server, keeps each slice's coded bytes once
-its decode has checked exact, in the browser's private file area (OPFS), or in memory where the browser refuses (a
-private window). When a slice is wanted again, it decodes the kept bytes instead of asking the server. The server
-sends each slice once; the network, the radio and the server's disk see it once; a revisit is never slower than
-today and, on a slow or distant link, much faster (an exact slice took 0.5–7 s to arrive on LTE-like links, measured).
-The price: a revisit and a reopen decode again (about 135 ms a slice on the phone, measured), which the 2026-10-10
-rule ("no re-decoding") forbade. Decoded slices on storage can come back later as a speed-up, if the phone run shows
-they are read faster than decoded and can be written without slowing the fill.
+its decode has not failed, in the browser's private file area (OPFS), or in memory where the browser refuses (a
+private window). The AV1 view carries no fingerprint per slice, so a kept view slice is guarded by a fingerprint of
+its own stored bytes: it is exactly as trusted as when it first arrived, and the *Lossless* mark stays the exact
+frame's. Every road a request can take to the server passes the same check first: the scroll, the exact frame's
+button, the page view's misses, the first request that rides the connection, and a decoder that crashes. The server
+sends each slice once; a revisit is never slower than today wherever the network's round trip exceeds a local read
+(under 5 ms, measured) and, on a slow or distant link, much faster (an exact slice took 0.5–7 s to arrive on
+LTE-like links, measured). The price: a revisit and a reopen decode again, about 135 ms a slice on the phone
+(measured), which you allowed on 11-30. Nothing is evicted: a full store keeps a new series in memory for that tab.
 
-The change removes more than it adds: about 1 000 lines out (the three cache writers, the view's read-back path) and
-about 250 in, and it works the same whichever view is chosen tomorrow.
+The change removes more than it adds: about 1 000 lines out and about 400 in, tests included, and it works the same
+whichever view was chosen today. Three answers you are asked for this evening (§11.11, questions 3 to 5) each change
+only the places marked *provisional*.
 
-### 11.11 · The owner's yes or no
+### 11.11 · The owner's answers, and the three still open
 
-| # | the question | recommended | a yes changes | a no leaves |
+*(Rewritten 2026-12-01 by CACHE-DESIGN-1130-FIX, B3: questions 1 and 2 were answered on 11-30, after §11 was pushed;
+questions 3 to 5 are §11.13's, asked for this evening.)*
+
+**Answered** (Amendment 1, `claude/work-ledger:docs/queue-2026-11-30.md`), so CACHE-BUILD-MINIMAL does not wait on them:
+
+| # | the question | the owner's answer, quoted | what it settles |
+| ---: | --- | --- | --- |
+| 1 | Lift "no re-decoding" (2026-10-10) for the cache | "Yeah. At this point, we don't know which one is going to win" | re-decoding from local coded bytes is allowed for the cache; `design.md` §Decided superseded, dated |
+| 2 | The exact frame is kept too (`design.md` §Rules: "never cached") | "I don't see a reason why not to cache the lossless frame too" | path 6 closes through `askFor` (§11.6 item 1) |
+
+**Open** (recommended answers; the design is written on them, and each place resting on one is marked
+**provisional: the owner's answer pending**, so a no changes only those places):
+
+| # | the question | recommended | the places marked | a no changes |
 | ---: | --- | --- | --- | --- |
-| 1 | **Lift "no re-decoding" (2026-10-10) for the cache**: it keeps coded bytes, decoded again on use; decoded frames on flash return only as D5's accelerator, if P1 and P2 show it | **yes** | §11.6 built as CACHE-BUILD-MINIMAL's brief; `design.md` §Decided superseded, dated | D1, the decoded cache as built, turned on: on a phone under ~358 MB/s flash it slows the fill or fetches again (§11.2 R8), the page view without a cache, paths 2–4 and 6 open |
-| 2 | **The exact frame is kept too** (`design.md` §Rules: "never cached"), checked by its decode on each use | **yes** | a second press of the same frame asks nothing | path 6 open |
+| 3 | **What counts as a good kept view frame**: the AV1 view has no per-frame check, so a kept one can be checked only for its stored bytes being unchanged | keep a view frame whose decode did not fail, guarded by an XXH3 of its stored bytes | N1 (§11.3); the choice (§11.5); §11.6 item 4; tests 4 and 10 | only exact frames are kept on Friday, so the view (every number in §11.2) is refetched as today; digests of the view's decoded frames at ingest come first (§11.7), an ingest and fixture change |
+| 4 | **Decoded frames on Friday**, if CACHE-WRITE-CELLS shows them keeping up on a desktop | no: coded only for Friday; decoded frames next week, on the phone's measured write rate | D5 (§11.4); CACHE-WRITE-CELLS' rule (§11.7) | D5 joins Friday's build on desktops: the decoded writer stays and is turned on there, with its ~90 MiB constant and 37× the flash; a second builder session or Thursday |
+| 5 | **No eviction from the device's store either** | yes: a full store keeps a new series in memory for that tab; nothing kept is evicted | N7 (§11.3); §11.6 item 5 and `cache.js`; test 6; the day's size; §11.7 *Eviction* | the least recently opened series no tab holds is evicted on a quota refusal, under a Web Lock per series; test 6 becomes "evict the oldest, never a held one" (*mutants*: the newest; the lock ignored); ~+30 lines, and the day no longer fits one session (M3) |
 
 ### 11.12 · Where it holds
 
