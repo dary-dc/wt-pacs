@@ -1,12 +1,10 @@
-state: started
+state: done
 started: 2026-12-01 15:26 UTC
-heartbeat: 2026-12-01 16:37 UTC
+heartbeat: 2026-12-01 16:49 UTC
 by: cu8XMTYt
-outputs: claude/window-refetch-1130 (e59380fd1 the failing test, then the fix); probes in docs/queue/WINDOW-REFETCH-DIAGNOSIS/
+outputs: claude/window-refetch-1130 3311fa791, draft PR 453 into claude/eval-release; probes and rows in docs/queue/WINDOW-REFETCH-DIAGNOSIS/
 ## Resume
-Done: the fix (`takenOn`), its test, mutants M1-M4 caught, the stand-in cells on the final rule (`cells.jsonl`),
-docs, all pushed to `claude/window-refetch-1130`. The gate ran green up to the decoders' docker rebuild (no daemon);
-dockerd started, the gate re-running (`scripts/gate.sh`). Next: the draft PR (body drafted), the Result, state done.
+Done. PR 453 waits for its review (RELEASE-FIXES-REVIEW's kind, or a row of its own) and a merge by the queue's rule.
 
 ## Findings (written before the PR)
 
@@ -27,8 +25,10 @@ forward, frames 24-28, 32-36, 40-45 twice a pass). Two causes in `client/transpo
   and `fillHandlers`' `onFrame` then issued it again; the second `stream_frames` ends the first on the server and its
   head crosses twice (24 here). Reached whenever the want moves while its head is still the run's next frame.
 **Fixed** (small, in the downloader, not one of the paths the cache replaces; it removes the re-ask the cache would
-otherwise serve from disk and re-decode): a group is widened to its keyframe only when its first wanted frame is
-`orphaned` (no decoder takes it on); a run's end issues the next run only if arriving at its last frame did not.
+otherwise serve from disk and re-decode): a group is widened to its keyframe unless a decoder takes it on from its
+first wanted frame (`takenOn`: a decoder due it next, or its predecessor queued or decoding; a predecessor on the wire
+does not count, an ask ending its run: the first rule, `orphaned`, failed the gate's browser dispatch rig on exactly
+that); a run's end issues the next run only if arriving at its last frame did not.
 
 **2. A two-frame rock refetches** (10 of 96 starts at W = 15, FIX-REVIEW r-m2). Cause: `controller.js`
 `nearestGroups` keeps a wanted group by a one-frame rank margin, and a two-frame step moves two groups' distances
@@ -53,3 +53,19 @@ Not run in a browser here; the congestion controller is not identified (quinn's 
 theory only.
 
 ## Result
+**Done.** Of the three in-tab findings, one is fixed, two handed on with their causes (§Findings above).
+1. **A group in flight restarted at its keyframe**: `downloader.js` widened every want back to its keyframe and the
+   re-sent keyframe could steal the decoder mid-group (a frame then failed by name); and a run's end issued the next
+   run twice. Fixed in **draft PR 453** into `claude/eval-release` (+16 −8), test first (fails at `1fdb51eb`), four
+   mutants caught. **Measured**, interleaved ABBA on a timed stand-in (node, 50 frames, G = 8, W = 15, 74 ms a frame):
+   reader at 300 or 100 ms a step, identical; at 50 ms (outrunning the wire) forward 57-58 → 34 frames, 11.4 → 0.7 s
+   waited, 4 → 0 frames failed. No slowdown. Gate `--quick` OK at `3311fa791`; the full gate's Docker rebuild blocked
+   by Docker Hub's 429 (no decoder touched). Not timed in a browser (no coded series here).
+2. **The two-frame rock**: `nearestGroups`' one-frame margin; `cache-plan.md` §11.1 path 1, CACHE-BUILD-MINIMAL's.
+3. **The backward waits at 31, 23, 15, 7**: the link's rate under 0.1 % loss (derived from MEASURE-3's rows, theory by
+   Mathis), not the client's asking; `backward.mjs` reproduces them by rate alone. Cure: bytes ahead of the window.
+Fixtures: synthetic 1×1 frames, the stand-in wire and decoders; no DBT volume, no clip, no browser timing.
+*For the owner:* scrolling into a group whose bytes were still arriving made the client start that group over from
+its first frame, and sometimes a frame then failed with an error. Now it asks only for what it lacks: on a fast link
+nothing changes; when you scroll faster than the link, ~40 % fewer frames and no error (simulated link). The other two
+slow spots are the cache's to fix (the rock) and the link's (backward on a lossy LTE link). No decision needed.
