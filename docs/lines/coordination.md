@@ -41,7 +41,12 @@ counts as a tie, so it does not stall the read (recommended yes). The round is r
 (done 07:18): twelve yes-or-no lines, all recommended yes, in `docs/proposals/simplify-fable.md` §6.5 on
 `claude/simplify-audit-1130` `03f9cf32`; the owner reads them this evening, before Wednesday's builds. Its findings
 beyond the brief: the WebSocket fallback is unreachable from any page; the product's cine is a page timer while round
-2 times the worker's own timer; the two optimal-quality writers disagree above 10 bits. Also open, not urgent: the general archive
+2 times the worker's own timer; the two optimal-quality writers disagree above 10 bits. (8) CACHE-DESIGN-1130-REVIEW (done 09:11, three
+blockers, fix running from 11:05, latest 16:00): (a) keep AV1 view frames whose decode did not fail, guarded by an
+XXH3 of their stored bytes (the view carries no frame digests, so the design as written cached only exact frames):
+recommended yes; (b) decoded frames on Friday if the desktop cells show they fit: recommended no, coded only, decoded
+next week; (c) no eviction from the device's store either (a full store keeps the series in memory): recommended yes.
+The fix writes on these answers, marked provisional. Also open, not urgent: the general archive
   policy (Amendment 1); the ~100 remaining rows of `docs/reviews-2026-11-27.md` §1 on `claude/reviews-2026-11-28`,
   for after Friday, page by page.
 * Not this session's: the box's domain and certificate (WebTransport needs a secure page; the dev certificate is
