@@ -86,6 +86,9 @@ small enough that every open item has an owner and a next step.
    since this item was written, two of them `series-server`'s), with its own lock pruned from the root's (no version
    moved) and the root's patches and release profile; `cc-classify` and `server-telemetry` stay root members, so the
    image still copies those two. `lab/.cargo/config.toml` keeps the binaries in the root's `target/`.
+   **Merged 2026-12-01** into `claude/eval-release` (RELEASE-REMOVALS, `0519a4afd`): `metadata-store` leaves the
+   root, `noise-ingest` stays a root member and joins `lab/Cargo.toml`'s `exclude`. Open: the two locks can drift
+   (PR 424's review m1); no gate step compares them.
 7. **Item 11, the frame clock** (the owner's yes): `dd2c3902` on `claude/clean-product` removes its arms, page and
    driver (a protocol built and smoke-run on 2026-10-30, never run, run by no line); `24b80bcd` restores them.
    On a yes, `git revert 24b80bcd`. `dd2c3902`'s message reads as a revert by mistake; it is the removal.
@@ -94,6 +97,7 @@ small enough that every open item has an owner and a next step.
    (UNIFIED-REMOVALS), a draft PR; it keeps the rows, the score, the busy page and the phase.
    UNIFIED-REMOVALS-REVIEW (2026-11-21, PR 411's body): no blocker; gate OK on the merge with `claude/unified`; m1 the evidence
    file's driver commit lacks the screen (`fa235641` reproduces the verdict), m2 the run predates both commits.
+   **Merged 2026-12-01** into `claude/eval-release` (RELEASE-REMOVALS, `6dea48491`), m1 and m2 fixed.
 
 8. **Stage B of the unification** (row MERGE-B, 2026-11-15): `claude/unified` holds `claude/merge-a-client` with
    `merge-a-codecs`, `merge-a-server`, `unified-pacs` and `line-hygiene` merged `--no-ff`, each message naming every
@@ -116,7 +120,7 @@ small enough that every open item has an owner and a next step.
    269 open PRs, 241 carried (237 to close, the 4 staging PRs with M8's swap), 5 owed a later pass (docs), 4 needing
    a fix first, 12 proposals waiting on M3, M5 or M6, 7 superseded; closing is the owner's.
    AUDIT-MECHANICAL (2026-11-17, `2b0064cb`): the owner's name out of `handoff/` as well (the owner's yes), the last
-   of audit item 2's three files; items 3 and 4 found done by UNIFIED-CLEAN. `handoff/`'s removal still waits; proposed 2026-11-19 as `claude/remove-handoff` (UNIFIED-REMOVALS), a draft PR.
+   of audit item 2's three files; items 3 and 4 found done by UNIFIED-CLEAN. `handoff/`'s removal still waits; proposed 2026-11-19 as `claude/remove-handoff` (UNIFIED-REMOVALS), a draft PR; merged into `claude/eval-release` 2026-12-01 (RELEASE-REMOVALS).
    UNIFIED-REMOVALS-REVIEW (2026-11-21, PR 412's body): no blocker, no minor; nothing reads `handoff/`; gate `--quick` OK.
    AUDIT-MECHANICAL-REVIEW (2026-11-17, PR 402's body): no blocker; one minor, a product use of *lossy stream*.
    DOCS-SYNC-1119 (2026-11-19, amendment 26): LATER-PASS's merges redone (PRs 384, 392, 359, 396; 397 has `lab/`
@@ -182,6 +186,10 @@ small enough that every open item has an owner and a next step.
    LAB-REMOVAL (2026-11-25, `claude/lab-removal` into `claude/eval-release`, draft): the 36 directories of
    `lab-list.md` §Re-read removed, recovered from `e0dd6d4fb` (no archive tag); the docs name that commit; gate OK.
    Its merge is the owner's yes to `unified-to-main` item 4. LAB-REMOVAL-REVIEW (2026-11-25): no blocker.
+   RELEASE-REMOVALS (2026-12-01, the week's queue, Amendment 1): PRs 411, 412, 449 (no archive tag) and 424 merged
+   `--no-ff` into `claude/eval-release` from `1fdb51eb7`, with 411's and 449's review minors fixed in two docs
+   commits; `scripts/gate.sh` full on the merged tree, OK in 723 s (one 4-core cloud container; skipped: the pair's
+   invariants, the native painter and window, the stacks end to end, the cross-codec arm and Firefox, nginx).
 
 ## Unification (the owner, 2026-11-09)
 
