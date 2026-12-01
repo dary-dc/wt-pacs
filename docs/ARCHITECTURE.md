@@ -637,9 +637,10 @@ routes on it; which AV1 decoder takes a payload is `av1.js`'s alone. **Kept, and
 * *A truncated envelope (transport) and an undecodable frame (decoder)* are different failures, not
   one check twice.
 * *Built and not adopted:* groups (`wholeGroups`, `orphaned`, `decoderFor`'s group rule, ~25 lines of
-  `downloader.js`, each decoder's continuity), the preview port (`onPreview`, ~10 lines), `mixed` in
-  `av1.js` (lab/av1/decode/mixed, 4 lines), `recycleAtBytes` (WebKit's 16 MB stall), `openingAsk: false`, and
-  `decode: false` (lab and tests). Each is reached by a clause; none costs a frame that does not use it.
+  `downloader.js`, each decoder's continuity), `recycleAtBytes` (WebKit's 16 MB stall), and
+  `decode: false` (lab and tests). Each is reached by a clause; none costs a frame that does not use it. *Corrected
+  2026-12-01:* the preview port (`onPreview`), `mixed` in `av1.js` and `openingAsk: false`, listed here until then,
+  were removed (last at `014822c5e`; [`client/design.md`](client/design.md), *Settings removed 2026-12-01*).
 
 *The fill's time is unchanged*: the HTJ2K frames through `client/downloader/` as it was before the
 row (`downloader_variant.sh bbdf08b`, decoders included) against the tree, the client state-machine review's harness and cells,
@@ -658,14 +659,14 @@ behind it — is proposed in [`docs/client/design.md`](client/design.md); the pa
 variant, `?view=worker`, not timed and not the default (its §3, *Built*). There the consumer runs in the view worker,
 given the `port` the page linked to the downloader, and the page forwards its triggers to it.
 
-`DownloaderClient.connect(url, certHash, { onFrame, onError, fill, openingAsk, survival, … })` →
+`DownloaderClient.connect(url, certHash, { onFrame, onError, fill, survival, … })` →
 `requestFrame(index)`, `fill(indices)`, `want(indices)`, `cancel()`, `stats()`, `close()`. Every delivered frame
 carries its `generation`; `cancel()` resolves once the downloader has ended the stream and dropped
 that request's work. A refused **fill** frame has no waiter, so it reaches the consumer through
 `onError({ frameIndex, reason, generation })`; a refused *asked* frame rejects its own promise. The
 consumer keeps no timer: the downloader settles every ask. A downloader whose script does not load (a 404, a policy
 refusal, a syntax error) fires only its worker's `error`, which fails `connect` by name rather than leaving it waiting. `url` and `certHash` may be promises;
-the opening fill rides the session URL unless `openingAsk` is `false` (§The opening ask). The page forwards the triggers a
+the opening fill rides the session URL (§The opening ask). The page forwards the triggers a
 worker cannot see — `visibilitychange`, `pageshow`, `freeze`, `resume` — as one message.
 
 ### Closing a client
@@ -1068,8 +1069,9 @@ refuse on and dropped it (`an_opening_ask_is_served_behind_the_accept`).
 rounds a variant at 40, 80 and 160 ms, interleaved, against a ±0.2 spread on milestones it does not touch:
 41 ms at 40, 178 at 160. Re-run 2026-10-02 (PUSH), 14 rounds Williams-ordered: −1.06 at 1×, **−1.52 at
 4×**, and −1.9 / −1.8 with the URL inlined ([`../lab/page-open/README.md`](../lab/page-open/README.md) §The push in a browser, at 4×). **On by default** since 2026-10-02 (a measured win with no cell against it):
-`--opening-ask false` on the server and `openingAsk: false` on the client turn it off, together — a client
-that sends it to a server that ignores it gets no frame. The URL carries one contiguous run, and no
+`--opening-ask false` on the server turns it off; the client always sends it (its `openingAsk: false` was removed
+2026-12-01), so a client gets no opening fill from a server run with the flag off. A dial that carries a fill
+arms the silence watch as it opens (fixed 2026-12-01: a re-dial carrying the remainder was never judged silent). The URL carries one contiguous run, and no
 host but this box's relay has served it. Both clients carry it, the WASM one since row 265
 (2026-10-16; until then its downloader adapter asked the opening fill on the control stream). Two clauses hold it (honoured and optional; a
 malformed ask leaves the session serving). A re-dial puts the fill's remainder in the new URL too.

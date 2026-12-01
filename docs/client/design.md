@@ -34,7 +34,7 @@ cache writes: off the view worker's thread (a store worker or the decoders), beh
 
 Built on `claude/unified-client`: both views, the pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal,
 the label and the exact frame on request. Behind a lab setting only: the cache and its writers, the ring of slots,
-transferred buffers, `waitAhead`, `span`, the frame clocks; each one's status:
+transferred buffers, the frame clocks; each one's status:
 [`evidence/speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md). Native has the same modules
 on threads ([`../native/README.md`](../native/README.md) §Built). The page's code: [`../../client/README.md`](../../client/README.md).
 
@@ -206,7 +206,7 @@ from the current frame; several series under a client arbiter ([`what-a-view-ask
 its §5 decides; [`how-viewers-and-readers-ask.md`](evidence/how-viewers-and-readers-ask.md)). *2026-11-22, theory:*
 a model of the reader gives one key, a frame's need time, for the want, the store and what the transport commits;
 with no slice skipped its hold lets go behind first while the reader moves and stays centred while the reader
-dwells (the window behind first derived was struck by its fix), and it takes `waitAhead`'s k as the frames committed
+dwells (the window behind first derived was struck by its fix), and it takes `waitAhead`'s k (removed 2026-12-01, below) as the frames committed
 ([`ask-model.md`](evidence/ask-model.md); its §7 lists what a cloud run could refute, its §9 the owner's calls). Beside it, each the
 owner's: an ask during a fill ([`ask-during-a-fill.md`](evidence/ask-during-a-fill.md)), a scroll ahead
 ([`what-a-scroll-ahead-asks.md`](evidence/what-a-scroll-ahead-asks.md)), an ask behind the decoders
@@ -219,9 +219,17 @@ owner's: an ask during a fill ([`ask-during-a-fill.md`](evidence/ask-during-a-fi
 `viewWorkerAfterDownloader`.
 
 **Settings awaiting the owner** ([`speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md),
-*Waiting on the owner*): `waitAhead` ([`ask-order-during-fill.md`](evidence/ask-order-during-fill.md)), `span` and
-`holdEveryOther` ([`spanning-small-gaps-in-the-misses.md`](evidence/spanning-small-gaps-in-the-misses.md)),
-`pixels: "transfer"` ([`transferred-buffer-per-frame.md`](evidence/transferred-buffer-per-frame.md)).
+*Waiting on the owner*): `pixels: "transfer"` ([`transferred-buffer-per-frame.md`](evidence/transferred-buffer-per-frame.md)).
+
+**Settings removed 2026-12-01** (the owner's yes to `simplify-fable.md` §6.5 lines 4–6, Amendment 2 of the week's
+queue; the last commit holding each is `014822c5e`, and the lab's levers refuse their names): the ask-order settings
+`waitAhead` ([`ask-order-during-fill.md`](evidence/ask-order-during-fill.md)), `span` and `holdEveryOther`
+([`spanning-small-gaps-in-the-misses.md`](evidence/spanning-small-gaps-in-the-misses.md)), which the scroll window
+replaces; the downloader's `refill` modes other than the head re-ask, `openingAsk: false` and `wireBuffers`, each a
+closed measurement; and the AV1 decode's paths nothing reaches: the WebCodecs try of an optimal-quality frame over
+10 bits (an optimal-quality series is ≤ 10 bits by the owner's rule), the mixed decode (`mixed`, `av1-mixed`) and a
+scalable unit's base as a preview (`onPreview`). A frame over 10 bits goes to dav1d alone, its depth named as the
+refusal. Kept against the audit: `refuseWebCodecs`, the demo check's lever for the dav1d fallback (`README.md` §Demo).
 
 **Contradictions for the owner**, none settled by a later decision; listed, not resolved:
 

@@ -6,6 +6,10 @@
 **(D)**, arithmetic on quoted numbers; **estimate**, arithmetic on an assumed input; **prediction**; or **assumed**.
 Written for the owner's review before anything is built or measured.*
 
+*Corrected 2026-12-01:* `waitAhead` and `span`, which the table below and step 1 name as built, were removed from the
+client (last at `014822c5e`); the scroll window (the week's queue of 2026-11-30, Amendment 1) is the order they were
+candidates for. Their lines below are left as written.
+
 **The question.** The owner, 2026-11-02: *"We haven't formally designed for the asking pattern that a real app will
 have. Possibly fill for relatively small series, possibly latency for heavier modalities."* The downloader can fill
 (the server pushes a run in index order, for throughput) and ask (one frame served next, for latency), and an ask
