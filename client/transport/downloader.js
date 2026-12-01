@@ -575,6 +575,8 @@ function adopt(next) {
   session = next;
   sessionBytes = 0;
   issuedAt = performance.now();
+  // A fill riding the dial goes on the wire with it, so its silence is watched from here.
+  watch();
 }
 
 /** One dial at a time: a fill riding with the dial and a command behind it share the handshake. */
