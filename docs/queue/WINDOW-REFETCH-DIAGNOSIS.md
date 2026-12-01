@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-01 15:26 UTC
-heartbeat: 2026-12-01 16:00 UTC
+heartbeat: 2026-12-01 16:07 UTC
 by: cu8XMTYt
 outputs: claude/window-refetch-1130 (e59380fd1 the failing test, then the fix); probes in docs/queue/WINDOW-REFETCH-DIAGNOSIS/
 ## Resume
@@ -48,7 +48,7 @@ where 50 Mbit/s would take 0.6 s. **Theory** (Mathis et al. 1997, the loss-limit
 loss and a 38 ms round trip, ~10 Mbit/s for a loss-based controller, which matches; CLEAN (no loss) does not wait.
 At 4× the steps are slower and the lead covers it. So the link binds: the cure is bytes ahead of the decoded window
 (`cache-plan.md` §11.7, *Bytes ahead of the window*) or next week's link work, not a client fix. The failing check:
-`backward.mjs` here (a group's wire longer than the lead: per frame 500 ms waits at 31, 23, 15, 7; 74 ms does not).
+`backward.mjs` here (a group's wire longer than the lead: **measured** on the stand-in at 1fdb51eb, 300 ms a frame waits at 31, 23, 15, 7, 0.40 s each, 40 frames, no refetch; 74 ms does not wait; at 400 ms the parent hangs forward on a frame failed by name, cause 1(b)).
 Not run in a browser here; the congestion controller is not identified (quinn's default), so the Mathis fit is
 theory only.
 
