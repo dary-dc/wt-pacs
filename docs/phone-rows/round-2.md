@@ -1025,8 +1025,10 @@ Docs, and one printed line of `round_read.py`; nothing the round's loads run.
   keeps the owner's value (*measured*, a stand-in `gsettings`: 900 kept through two runs, restored). **n2.** Step 6
   waits 2 s before counting the locks. **n3.** §Fix 3's lid sentence corrected in place. **n4.** `round_read.py`
   marks a desktop *not decided* with a cost as read as page, as `chosen` reads it (test first, three mutants killed).
-* Checks: `bash -n` on every block of §The owner's commands; `round_read_test.py` 10 OK; the comment budget.
-  Not run here: anything on the laptop, a GNOME session, a GPU, a phone.
+* Checks: `bash -n` on every block of §The owner's commands; `round_read_test.py` 10 OK; the comment budget;
+  `scripts/gate.sh --quick` OK at `37ac2af2` in 601 s, each skip named in its log
+  (`claude/work-ledger:docs/queue/PHONE-ROUND-2-READY-FIX-2/gate.txt`: the ingest's build, lavapipe, nginx, Firefox,
+  the decoders' rebuild and the absence checks). Not run here: anything on the laptop, a GNOME session, a GPU, a phone.
 
 **Open for the owner**: the reading above (yes, or the other); and 256 MiB as cell M's memory cost (`VIEW_MEMORY`,
 one default memory window), yes or another number.
