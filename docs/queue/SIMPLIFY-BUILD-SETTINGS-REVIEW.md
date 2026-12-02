@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-02 11:06 UTC
-heartbeat: 2026-12-02 11:23 UTC
+heartbeat: 2026-12-02 11:34 UTC
 by: FTocJ9fh
 outputs: merged tree on claude/simplify-build-settings-merged 40ee301cc (merge c9c89c5f4 + review minors), not yet on claude/eval-release
 ## Resume

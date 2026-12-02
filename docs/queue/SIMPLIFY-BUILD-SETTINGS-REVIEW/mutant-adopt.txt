@@ -1,0 +1,10 @@
+  FAIL: survival: the second silence is judged against twice stallMs (third dial NaN ms after the second, stallMs 200)
+  FAIL: survival: sessions that never deliver end in the owed frames named (0 named, 2 dials)
+  FAIL: survival: after 3 re-dials since the last frame (2 dials)
+dispatch over ts: 780/783 checks passed through the downloader
+contract over ts: 58/58 checks passed through the downloader
+contract over wasm: 58/58 checks passed through the downloader
+  FAIL: survival: the second silence is judged against twice stallMs (third dial NaN ms after the second, stallMs 200)
+  FAIL: survival: sessions that never deliver end in the owed frames named (0 named, 2 dials)
+  FAIL: survival: after 3 re-dials since the last frame (2 dials)
+dispatch over wasm: 98/101 checks passed through the downloader
