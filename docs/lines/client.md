@@ -45,7 +45,11 @@ on lossy wireless; bit-exact; fill and latency both count.
 4. The owner's calls: a series without digests (store `unchecked`, or decode again); exactness after a mismatch
    (block, mark or reveal); the cache's retention policy.
 5. The WebGL painter proved on a real GPU.
-6. From the PCS contract: `sf.jxl` needs a JPEG XL decoder unless the PACS transcodes; G > 1 for AV1 cine is asked
+6. The carrier on fast stable links (2026-12-02, row QUIC-TCP-SOURCES, theory from sources): a WebSocket may match
+   WebTransport there and beat it only where the browser's QUIC receive binds (~500-600 Mbit/s on desktops, unknown on
+   a phone); a fill over `?client=ws` against WebTransport with one controller on both is proposed, not queued
+   (`docs/queue/QUIC-TCP-SOURCES/notes.md` on `claude/work-ledger`).
+7. From the PCS contract: `sf.jxl` needs a JPEG XL decoder unless the PACS transcodes; G > 1 for AV1 cine is asked
    of the PCS team ([`codecs.md`](codecs.md)).
 
 ## Decisions (the owner's)

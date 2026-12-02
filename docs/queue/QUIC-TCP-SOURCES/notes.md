@@ -18,7 +18,166 @@ MB measured), `docs/rig-limits.md` §1 (Chromium's receive cost, measured), `doc
 WebSocket fallback against QUIC under loss, measured). This file quotes the primary sources afresh and reads the
 hypothesis against those results.
 
-*Parts 1, 4 and 5 follow below parts 2, 3 and 6 as they land.*
+## The answer on one screen
+
+| part | the claim it tests | verdict | why, in one line |
+| --- | --- | --- | --- |
+| 1 CPU and throughput | user-space QUIC costs more CPU; TCP has kernel and card offloads | **partly** | CPU ~2× TCP's per byte (source, and measured here); throughput ties below ~500-600 Mbit/s, QUIC up to 45 % slower at 1 Gbit/s (source) |
+| 2 Head-of-line blocking | — (QUIC's usual advantage) | **supported** (no QUIC edge for us) | our frames share one stream, so a loss blocks them on QUIC as on TCP; measured here as a tie at 1 % loss |
+| 3 Setup round trips | — (QUIC's usual advantage) | **not supported** | WebTransport is ready in ~2.1 round trips (measured), a WebSocket in 3 (derived); 0-RTT is unavailable to both |
+| 4 WebTransport in browsers | browsers cannot fully use QUIC | **partly** | all three ship it on real QUIC; the page gets no 0-RTT, migration or pooling, and the controller hint is off by default in Chrome |
+| 5 Migration | — (QUIC's usual advantage on phones) | **supported** (no QUIC edge for us) | Chrome's WebTransport has no migration code (source); a handover ends the session on either carrier |
+| 6 WebSocket's costs, UDP | — | **partly** | masking and framing cost our frames nothing; UDP is blocked on 3-5 % of networks (2016 studies): a fallback reason, not a speed one |
+
+**Overall: plausible, unmeasured, and only on fast links.** On a stable, low-loss link QUIC's two usual advantages (no
+head-of-line blocking across streams, migration) are ones our page does not use, its handshake advantage is one round
+trip a session, and its CPU cost is real. So a WebSocket could match WebTransport on such a link, and beat it only
+where the browser's QUIC receive path binds: above ~500 Mbit/s on desktops in the published tests, at an unknown rate
+on a phone (ours received at least ~490 Mbit/s over QUIC). Under loss the two carriers tied in our one measurement
+with the same controller. **The comparison that would decide it** (proposed, not queued, the predictions first): one
+series filled over `?client=ws` and over WebTransport, interleaved, the same congestion controller on both (Cubic;
+then BBR), on a clean link at 100, 300 and 600 Mbit/s and on the phone over the home Wi-Fi; measured fill time, first
+picture, and the client's and server's CPU per MB. Predicted: a tie at 100 and 300 Mbit/s, WebTransport faster to the
+first picture by one round trip, the WebSocket ahead at 600 Mbit/s only where the browser's network thread is at a
+full core.
+
+---
+
+## Part 1. CPU and throughput: QUIC in user space against TCP in the kernel
+
+**In plain words.** Sending or receiving a byte costs the processor work: copying, encrypting, building and reading
+packets, acknowledging them. For TCP that work has had decades of kernel tuning, and much of it is handed to the
+network card: the sender gives the card one large chunk and the card cuts it into packets (TSO), the receiver's kernel
+glues arriving packets back into large chunks (GRO), the card checks checksums, and TLS encryption can run in the
+kernel or even on the card (kTLS). QUIC runs inside the application, over UDP, and encrypts each packet itself;
+UDP had none of those batching tricks until 2018, and they are still optional. So QUIC costs more processor per byte:
+about twice TCP's at Google after much work, and on a fast link a browser's QUIC receiver can run out of processor
+before the link runs out of bandwidth. **Below a few hundred megabits a second the published throughputs tie**; the
+gap opens above ~500 Mbit/s.
+
+**The sources.** The kernel's offloads (docs.kernel.org):
+
+> "TCP segmentation allows a device to segment a single frame into multiple frames with a data payload size specified
+> in skb_shinfo() ->gso_size."
+
+> "Generic receive offload is the complement to GSO."
+
+— https://docs.kernel.org/networking/segmentation-offloads.html, accessed 2026-12-02
+
+> "Software crypto mode ( TLS_SW ) - CPU handles the cryptography."
+
+> "Packet-based NIC offload mode ( TLS_HW ) - the NIC handles crypto on a packet by packet basis, provided the packets
+> arrive in order."
+
+— https://docs.kernel.org/networking/tls-offload.html, accessed 2026-12-02
+
+UDP's batching, added in 2018 (the patch cover letters, as LWN and the netdev archive carry them):
+
+> "A process can concatenate and submit multiple datagrams to the same destination in one send call by setting socket
+> option SOL_UDP/UDP_SEGMENT with the segment size"
+
+> "udp 876 MB/s 14873 msg/s 624666 calls/s 11,205,777,429 cycles udp gso 2139 MB/s 36282 msg/s 36282 calls/s
+> 11,204,374,561 cycles"
+
+— https://lwn.net/Articles/752184/, accessed 2026-12-02
+
+> "Initial benchmark numbers: Before: udp rx: 1079 MB/s 769065 calls/s After: udp rx: 1466 MB/s 24877 calls/s"
+
+— https://lists.openwall.net/netdev/2018/11/07/90, accessed 2026-12-02
+
+> "But while a lot of work has gone into optimizing TCP implementations as much as possible over the years, including
+> building offloading capabilities in both software (like in operating systems) and hardware (like in network
+> interfaces), UDP hasn't received quite as much attention as TCP"
+
+— https://blog.cloudflare.com/accelerating-udp-packet-transmission-for-quic/, accessed 2026-12-02
+
+Google's deployment, Langley et al., SIGCOMM 2017, §6.7 (the authors' copy):
+
+> "we found that QUIC’s server CPU-utilization was about 3.5 times higher than TLS/TCP. The three major sources of
+> QUIC’s CPU cost were: cryptography, sending and receiving of UDP packets, and maintaining internal QUIC state."
+
+> "With these optimizations, we decreased the CPU cost of serving web traffic over QUIC to approximately twice that of
+> TLS/TCP"
+
+> "benefits are greater in networks and regions that have higher average RTT and higher network loss."
+
+— https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/46403.pdf, accessed 2026-12-02
+
+Zhang et al., "QUIC is not Quick Enough over Fast Internet", WWW 2024 (two hosts on 1 Gbit/s Ethernet, two hops):
+
+> "We find that over fast Internet, the UDP+QUIC+HTTP/3 stack suffers a data rate reduction of up to 45.2% compared to
+> the TCP+TLS+HTTP/2 counterpart. Moreover, the performance gap between QUIC and HTTP/2 grows as the underlying
+> bandwidth increases. We observe this issue on lightweight data transfer clients and major web browsers (Chrome, Edge,
+> Firefox, Opera)"
+
+> "we identify the root cause to be high receiver-side processing overhead, in particular, excessive data packets and
+> QUIC's user-space ACKs."
+
+— https://arxiv.org/abs/2310.09423, accessed 2026-12-02
+
+> "When the bandwidth reaches 1 Gbps, QUIC becomes 45.2% slower than HTTP/2."
+
+> "This is because none of the QUIC implementations we examine uses UDP generic receive offload (GRO)"
+
+— https://arxiv.org/html/2310.09423, accessed 2026-12-02
+
+> "The results show that QUIC and HTTP/2 exhibit similar performance when the network bandwidth is relatively low
+> (below"
+
+[~600 Mbps, for their lightweight clients], and in the browser test:
+
+> "on Chrome, QUIC begins to fall behind when the bandwidth exceeds"
+
+[~500 Mbps] — https://arxiv.org/html/2310.09423, accessed 2026-12-02 (the bracketed numbers are the page's own, whose
+HTML renders the tilde as `∼ \sim`, so they are given outside the quotes).
+
+QUIC in the kernel, not yet in Linux. The series' v11 cover letter (24 March 2026), iperf on a 100G card, QUIC then
+kTLS, at MTU 1500 and 65 536 B writes:
+
+> "mtu:1500 2.27 | 3.26 3.02 | 6.97 3.36 | 9.74 3.48 | 10.8"
+
+> "This implementation is organized into five parts and submitted across two patchsets for review. This patchset
+> includes Parts 1–2, while Parts 3–5 will be submitted in a subsequent patchset."
+
+— https://lwn.net/Articles/1064665/, accessed 2026-12-02 (no `quic` entry in `net/Makefile` of mainline at 7.4-rc5,
+https://raw.githubusercontent.com/torvalds/linux/master/net/Makefile, accessed 2026-12-02; lore.kernel.org refused the
+fetch, so the v12 posting and net-next were not read)
+
+> "The kernel mode version, msquic.sys, ships in Windows (Server 2022 and Windows 11)."
+
+— https://github.com/microsoft/msquic/blob/main/docs/FAQ.md, accessed 2026-12-02
+
+**What we measured.** *Measured here*, on the cloud rig (desktop-class CPU, loopback or the relay; no phone):
+
+* The browser's receive side is the cost: Chromium's network-service IO thread spends **~9.8 ms of CPU per MB**
+  received, "one datagram per system call, no GRO", which "caps a fill near 100 MB/s on this box whatever the server
+  does" (`docs/rig-limits.md` §1, 2026-09-11; 6.6 ms per MB on another CPU).
+* Client CPU per MB on loopback (`docs/native/quic.md` §6 N1, row 135): quinn with GRO **2.05-2.16**, without
+  **3.07-3.14**, Chromium 141 **6.4-12.4** whole, **4.0-4.3** for its network service alone. The server spent
+  **2.3-2.6 ms per MB** sending to Chromium against 1.3-1.5 to quinn with GRO.
+* Our server already batches: quinn sends with UDP GSO, capped at 24 segments in the default build (row 192), which cut
+  server CPU per MB to ×0.791-0.864 (`docs/transport/transport-conclusions.md` §4, row FASTCLOCK).
+* Never measured here: kernel TCP's receive cost in the same browser, and a fill over our WebSocket at a fast clean
+  rate against QUIC.
+
+**Derived, for the owner's links.** At the round's ~600 Mbit/s home Wi-Fi (75 MB/s), Chromium at the rig's 9.8 ms per
+MB would spend ~0.74 of a core on receive alone; a phone's core is slower, so its ceiling is lower (no phone
+receive cost is measured). The phone's exact fill of `dbts_b1` (107 MB in 1.74 s, `phone-decode-route.md` §3 on
+`claude/reviews-2026-11-28`) moved ≥ ~61 MB/s (~490 Mbit/s) through Chrome's QUIC on that phone, so its receive path
+reaches at least that. On 5G and LTE at the 27-103 Mbit/s our link docs carry (`docs/transport/link-conditions.md`),
+receive costs ~3-13 % of a desktop core at the rig's 9.8 ms per MB: CPU does not bind there.
+
+**What it means for the hypothesis.** The CPU half is right: QUIC costs more processor per byte than kernel TCP, on
+both ends, by about 2× at best at Google's scale and 2-3× in today's kernel QUIC. Whether that makes a WebSocket
+*faster* depends on which side binds. On the server, it means fewer sessions per core, not a slower session at our
+rates (2.6-4.0 % of a core a fill at 103 Mbit/s, `link-conditions.md`). On the client, it binds only where the link is
+faster than the browser's QUIC receive path: the published crossover is ~500-600 Mbit/s on desktops (Zhang et al.), our
+own phone moved ~490 Mbit/s, so a fast Wi-Fi link to a phone is the one place the hypothesis could hold, and 5G
+mmWave the other. Battery is the same CPU, on the phone: unmeasured.
+
+**Verdict, part 1: partly supported.** CPU per byte: supported (sources, and our measurements). Throughput: supported
+only above ~500 Mbit/s on desktops; on a phone the crossover is unknown and could be lower. Not measured anywhere:
+WebSocket against WebTransport in one browser on one link.
 
 ---
 
@@ -224,3 +383,185 @@ release already builds (RELEASE-WS-SWITCH, PR 464), not for making it the defaul
 **Verdict, part 6: partly supported.** The WebSocket's own costs are negligible for our direction of traffic
 (supported); UDP blocking and throttling are real but measured in old, general studies, and they make TCP a fallback
 for reachability, not a faster carrier (not a speed argument).
+
+---
+
+## Part 4. WebTransport in the browsers today, and what a page can control
+
+**In plain words.** All three browser engines now ship WebTransport over HTTP/3, so "cannot use QUIC" is no longer
+true: every session is real QUIC. What is true is that a page sees only a thin slice of it. It cannot choose the
+congestion controller (only a three-way hint, which the browser may ignore), cannot turn on 0-RTT, cannot ask for
+migration, cannot pool, and in two of three browsers cannot read connection statistics. The server side, which is
+ours, controls everything that matters for the fill: the controller, pacing, GSO, windows.
+
+**The sources.** Shipping:
+
+Chrome: chromestatus feature 4854144902889472 lists Chrome's status as `Enabled by default` at milestone `97` (fields of
+its JSON, not a sentence; https://chromestatus.com/api/v0/features/4854144902889472, accessed 2026-12-02).
+
+> "The [WebTransport API](/en-US/docs/Web/API/WebTransport_API) is now supported"
+
+— https://raw.githubusercontent.com/mdn/content/main/files/en-us/mozilla/firefox/releases/114/index.md (Firefox 114), accessed 2026-12-02
+
+> "Safari 26.4 adds support for WebTransport , a modern API for low-latency, bidirectional communication between
+> clients and servers."
+
+> "When the underlying network environment doesn’t support QUIC, WebTransport can run over HTTP/2 and TCP as a
+> fallback with the same API."
+
+— https://webkit.org/blog/17862/webkit-features-for-safari-26-4/, accessed 2026-12-02
+
+> "W3C Candidate Recommendation Snapshot, 30 July 2026"
+
+— https://www.w3.org/TR/webtransport/, accessed 2026-12-02
+
+The congestion controller, a hint only (W3C Editor's Draft, 2 December 2026):
+
+> "enum WebTransportCongestionControl { "default", "throughput", "low-latency", };"
+
+> "If congestionControl is not "default", and the user agent does not support any congestion control algorithms that
+> optimize for congestionControl, as allowed by [RFC9002] Section 7, then set congestionControl to "default"."
+
+— https://w3c.github.io/webtransport/, accessed 2026-12-02
+
+In Chromium's source (`main`, not pinned) the hint is behind a feature that is off by default, and both non-default
+values pick BBRv2:
+
+> "BASE_FEATURE(kWebTransportCongestionControl, base::FEATURE_DISABLED_BY_DEFAULT);"
+
+— https://raw.githubusercontent.com/chromium/chromium/main/net/quic/dedicated_web_transport_http3_client.cc, accessed 2026-12-02
+
+MDN's compatibility data marks the constructor options `congestionControl`, `allowPooling` and `requireUnreliable`
+`"version_added": false` for Chrome (Firefox 114, Safari 26.4 for each), and `getStats()` as `"preview"` in Chrome and,
+for Firefox:
+
+> "Method is defined but throws a not-implemented error."
+
+— https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/WebTransport.json, accessed 2026-12-02
+
+The pinned certificate (`serverCertificateHashes`, our development path):
+
+> "the total length of the validity period MUST NOT exceed two weeks"
+
+— https://w3c.github.io/webtransport/, accessed 2026-12-02
+
+Chromium has no HTTP/2 path for WebTransport; Firefox's is off:
+
+> "return std::make_unique<DedicatedWebTransportHttp3Client>("
+
+— https://raw.githubusercontent.com/chromium/chromium/main/net/quic/web_transport_client.cc, accessed 2026-12-02
+
+> "# WebTransport over HTTP/2. Not fully implemented yet, so a WebTransport session # is only accepted over HTTP/3
+> unless this is enabled."
+
+— https://raw.githubusercontent.com/mozilla-firefox/firefox/main/modules/libpref/init/StaticPrefList.yaml, accessed 2026-12-02
+
+**0-RTT (the rest of part 3).** The W3C draft and TR contain neither "0-RTT" nor "early data" (searched, 0 matches).
+The IETF draft forbids opening a session in 0-RTT:
+
+> "Clients cannot initiate WebTransport sessions in 0-RTT packets, as the CONNECT method is not considered safe (see
+> Section 10.9 of [HTTP3])."
+
+— https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http3 (draft 17), accessed 2026-12-02
+
+Chromium's WebTransport client builds its TLS configuration with no session cache (read from source; it agrees with
+our measurement of 0 PSKs in 216 dials, `docs/ARCHITECTURE.md` §Resumption and 0-RTT):
+
+> "/* session_cache */ nullptr) {"
+
+— https://raw.githubusercontent.com/chromium/chromium/main/net/quic/dedicated_web_transport_http3_client.cc, accessed 2026-12-02
+
+So the CONNECT itself can never ride 0-RTT (the draft), and Chrome does not even resume (its source, our dials).
+
+**What it means for the hypothesis.** The phrase "cannot yet fully use QUIC" is right about the *page's* reach and
+wrong about the wire. Our fill is sent by our server, whose controller (`cubic-restart`, BBR opt-in), GSO cap and
+windows are ours whatever the browser; the browser decides only its receive path (part 1), its ACKs and flow-control
+windows, and the three things above that it does not expose: 0-RTT, migration (part 5), statistics. A WebSocket page
+has even less: no hint, no statistics, no streams; its controller is the server host kernel's.
+
+**Verdict, part 4: partly supported.** Every major browser runs WebTransport on real QUIC (Chrome 97, Firefox 114,
+Safari 26.4, source); the page cannot use 0-RTT, migration, pooling or (in Chrome by default) the controller hint, and
+statistics are missing in two browsers. None of those gaps makes TCP faster on a stable link; they remove QUIC
+advantages that would otherwise count on handover (part 5) and reconnect (part 3).
+
+---
+
+## Part 5. Connection migration on a phone
+
+**In plain words.** A QUIC connection is named by an ID, not by the phone's address, so in principle it can survive a
+phone moving from Wi-Fi to cellular, where a TCP connection always dies. In the protocol only the client moves, and the
+server must allow it (ours does). But in Chrome the code that moves connections belongs to its ordinary HTTP/3
+sessions, runs by default only on Android, and is not in the WebTransport client at all. So for our page a handover
+most likely ends the session on either carrier, and our downloader reconnects: TCP's main disadvantage on a phone is
+not one we would lose by moving to it.
+
+**The sources.** RFC 9000 §5.1 and §9:
+
+> "The use of a connection ID allows connections to survive changes to endpoint addresses (IP address and port), such
+> as those caused by an endpoint migrating to a new network."
+
+> "Only clients are able to migrate in this version of QUIC."
+
+> "An endpoint MUST NOT initiate connection migration before the handshake is confirmed"
+
+— https://www.rfc-editor.org/rfc/rfc9000.txt, accessed 2026-12-02
+
+Our server's stack allows it (quinn's `ServerConfig::migration`, quinn 0.11.12 docs; the server runs 0.11.11):
+
+> "Whether to allow clients to migrate to new addresses Improves behavior for clients that move between different
+> internet connections or suffer NAT rebinding. Enabled by default."
+
+— https://docs.rs/quinn/latest/quinn/struct.ServerConfig.html, accessed 2026-12-02
+
+Chromium, by platform and by session class:
+
+> "// Network-change migration requires NetworkHandle support, which are currently // only supported on Android"
+
+— https://raw.githubusercontent.com/chromium/chromium/main/net/base/features.cc, accessed 2026-12-02
+
+> "// (which currently has a lot of code specific to QuicChromiumClientSession)."
+
+— https://raw.githubusercontent.com/chromium/chromium/main/net/quic/dedicated_web_transport_http3_client.cc, accessed
+2026-12-02 (the WebTransport client's session derives from `quic::QuicSpdyClientSession`; the file has no migration code,
+`grep -i migrat` 0 hits)
+
+**What we had.** `docs/ARCHITECTURE.md` §Session survival read the same from source earlier ("Absence of a code path,
+not a device result: **no phone has been tried**") and measured our server's single endpoint surviving a port-only
+rebind 16 of 16; the downloader resumes a dead session on the records it keeps.
+
+**Verdict, part 5: supported, inferred from source.** Chrome's WebTransport does not migrate on a network change; a
+phone's handover ends the session on QUIC as on TCP, and our reconnect is cold either way (part 3). No device test;
+Safari's and Firefox's behaviour not read (**unknown**).
+
+---
+
+## Sources not reached, and gaps
+
+lore.kernel.org refused automated fetches (the in-kernel QUIC v12 posting and net-next not read; LWN's copies to v11
+used). Cloudflare's GSO figures exist only as charts. No primary source measures NIC TLS offload's CPU saving. Not read:
+Firefox's and Safari's WebTransport 0-RTT, controller hint and migration; which `getStats()` fields each browser fills;
+the WebTransport-over-HTTP/2 draft (its URL returned 404). No study found compares a WebSocket with WebTransport
+directly; every published comparison is HTTP/2 against HTTP/3 or a bulk transfer. No UDP-blocking rate for hospital,
+enterprise or 5G networks was found.
+
+**Fixtures and limits.** This is a reading of sources, not a measurement. The repository's numbers quoted here come
+from the cloud rig (desktop-class CPU, loopback or the packet relay, headless Chromium 141), one phone fill of
+`dbts_b1` (107 MB exact, our largest fixture), and one loss campaign at 80 ms with 256 000 B asks; no phone CPU, no
+real 5G or Wi-Fi link, and no WebSocket fill at a fast clean rate.
+
+## For the owner, in plain words
+
+Your intuition is right about the processor and about the browser, and it lands on the fast end of the links.
+QUIC runs inside the program and encrypts every packet itself, so each megabyte costs about twice the processor that
+TCP costs, whose work the kernel and the network card share; Google measured that, and our own rig shows the browser's
+network thread is where the cost lands (about 10 ms of processor per megabyte received). That only slows a download
+when the link is faster than the processor can keep up with: published tests put the turning point around 500-600
+megabits a second on a desktop, and below it both carriers deliver the same. Your second point is right too, in a
+specific way: browsers do run real QUIC now (Chrome, Firefox and Safari), but a web page cannot use the parts that
+would give QUIC its edge for us. It cannot resume a connection without a round trip, cannot keep a connection alive
+across a Wi-Fi-to-cellular switch, and our frames ride one ordered stream, so a lost packet holds them back exactly as
+on TCP. What QUIC still wins is about one round trip at the start of each session (roughly 2 against 3), and it is
+reachable through networks that let UDP through, which TCP always is. So on a stable home Wi-Fi or 5G link the
+WebSocket switch we built this week (`?client=ws`) is a fair candidate to measure against WebTransport, with the same
+congestion controller on both; we expect a tie at ordinary rates and a possible WebSocket win only on very fast links,
+especially on a phone. Nothing here changes Friday's default.
