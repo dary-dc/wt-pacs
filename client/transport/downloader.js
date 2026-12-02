@@ -64,6 +64,8 @@ const queue = { ask: [], fill: [] };
 const wanted = new Set();
 /** The consumer's want, in its order, each frame until its bytes are here. docs/adr/frame-path.md §3, *Built* */
 let order = new Set();
+/** Fills put on the wire. */
+let runs = 0;
 /** A run the want's head left, owed until an ask lands behind it: what the run wrote is here by then. docs/WIRE.md §An ask during a fill */
 const ended = new Set();
 /** The series' kept coded frames (client/transport/cache.js), once `start` has opened them; null with no `cfg.cache`. */
@@ -99,15 +101,18 @@ function promote(index) {
 const groupLength = () => cfg.groupLength ?? 1;
 const isKey = (index) => index % groupLength() === 0;
 
-/** Every frame of every group `indices` touch: a group is asked whole, from its keyframe. */
+/** A frame a decoder takes on from where it is: one is due it next, or its predecessor is in hand. A predecessor on the wire is not, an ask ending its run. */
+const takenOn = (index) => decoders.some((d) => d.next === index) || (records.has(index - 1) && records.get(index - 1).state !== "wire");
+
+/** Every frame of every group `indices` touch, in the order they touch them: from the keyframe, or from the group's first index a decoder takes on. */
 function wholeGroups(indices) {
   const g = groupLength();
   if (g === 1) return indices;
-  const out = new Set();
-  for (const i of indices) {
-    for (let j = i - (i % g); j < Math.min(i - (i % g) + g, cfg.frameCount); j++) out.add(j);
-  }
-  return [...out].sort((a, b) => a - b);
+  const first = new Map();
+  for (const i of indices) first.set(i - (i % g), Math.min(i, first.get(i - (i % g)) ?? i));
+  const out = [];
+  for (const [key, i] of first) for (let j = takenOn(i) ? i : key; j < Math.min(key + g, cfg.frameCount); j++) out.push(j);
+  return out;
 }
 
 /** A decoder still owed the next frame of its group takes no other keyframe. */
@@ -276,7 +281,7 @@ async function read(index, rec) {
 
 /** A want replaces the order and nothing else: what is owed stays owed, and no generation steps. */
 function setWant(indices) {
-  order = new Set(indices.flatMap((i) => wholeGroups([i])));
+  order = new Set(wholeGroups(indices));
   serveWant();
 }
 
@@ -402,8 +407,10 @@ function fillHandlers(from, to) {
   return {
     onFrame: (frame) => {
       if (gen !== generation || ep !== epoch) return;
+      const issued = runs;
       arrived(frame.frameIndex, frame);
-      if (frame.frameIndex === to) issueFill();
+      // A second fill of the same run would end the first on the server and send its head again.
+      if (frame.frameIndex === to && runs === issued) issueFill();
     },
     // A refused range is one frame_error at `from`, so the run fails whole.
     onError: (_index, reason) => {
@@ -420,6 +427,7 @@ function issueFill() {
   if (!run) return;
   const { onFrame, onError } = fillHandlers(run.from, run.to);
   session.fillFrames(run.from, run.to, onFrame, onError);
+  runs += 1;
   issuedAt = performance.now();
   watch();
 }
