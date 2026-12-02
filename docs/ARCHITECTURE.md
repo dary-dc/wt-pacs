@@ -39,7 +39,7 @@ flowchart LR
     files["/ , /client/ , /series/metadata , /wt/dev-transport.json"]
   end
   subgraph srv["series-server :4433, the AV1 view (tokio, multi-thread)"]
-    conn["a task a QUIC connection; ALPN h3 or wt-pacs/1"] --> asks["ask reader task (control stream)"]
+    conn["a task a QUIC connection, ALPN h3 or wt-pacs/1"] --> asks["ask reader task (control stream)"]
     asks --> plan["planner: up to 8 asks in hand;<br/>any message ends a running fill"]
     plan --> read["read path: preadv2(RWF_NOWAIT), misses to spawn_blocking;<br/>tiles: an io_uring ring of depth 4 on first miss"]
     read --> pool["frame pool (64 spare buffers kept for reuse)"] --> link["link: head, then body, on one shared uni stream"]
@@ -65,7 +65,7 @@ flowchart LR
     viewobj["View<br/>show(i), cine timer (setInterval)"]
     pagectl["Controller + FrameStore<br/>(?view=page, the default)"]
   end
-  subgraph vw["view worker (?view=worker; Friday's, VIEW-DECISION)"]
+  subgraph vw["view worker (?view=worker, Friday's, VIEW-DECISION)"]
     wctl["Controller + FrameStore"]
     wpaint["paint module (WebGL2)"]
   end
@@ -75,7 +75,7 @@ flowchart LR
     cache["cache: coded bytes + their XXH3-64<br/>OPFS, a file a frame (memory where refused)"]
     sess["TransportSession (TS or WASM)<br/>control bidi + media uni"]
   end
-  dec["decoder workers, nested, up to 3<br/>HTJ2K: OpenJPH WASM; AV1: WebCodecs, dav1d WASM after a refusal<br/>XXH3-64 check against the frame digest"]
+  dec["decoder workers, nested, up to 3<br/>HTJ2K: OpenJPH WASM, AV1: WebCodecs, dav1d WASM after a refusal<br/>XXH3-64 check against the frame digest"]
   dlx["exact series' downloader<br/>no fill, 1 decoder, its own cache"]
   viewer --> viewobj --> pagectl
   viewobj -. "postMessage intents" .-> wctl
@@ -83,7 +83,7 @@ flowchart LR
   wctl --> wpaint
   pagectl -- "want, or ask i (store not linked)" --> rec
   wctl -- "want (MessagePort)" --> rec
-  rec <-- "read before the wire; write once decoded, when quiet" --> cache
+  rec <-- "read before the wire, write once decoded, when quiet" --> cache
   rec --> sess
   rec -- "decode {coded bytes, transferred}" --> dec
   dec -- "frame {SharedArrayBuffer, exact} on the pixel port" --> pagectl
@@ -128,11 +128,11 @@ sequenceDiagram
   S-->>P: metadata {frameCount, codec, digests | lossy + exactSeries}, {wt_url, cert_sha256}
   P->>S: GET the exact series' metadata and transport file (pairing, beside the dial)
   P->>C: new Controller (page) or ViewWorker start {OffscreenCanvas}
-  P->>D: new Worker, start {config: decoder, digests, groupLength, cache; page view: fill = want(0)}
+  P->>D: new Worker, start {config: decoder, digests, groupLength, cache, page view: fill = want(0)}
   D->>D: open the series' cache (OPFS), awaited before the first want and the dial
   D->>K: spawn up to 3, init {decoder, digests} , each answers ready
   P->>D: dial {url, certHash}
-  D->>V: CONNECT url?ask=fill:A-B (the opening ask rides the URL; a frame kept in the cache is read, not asked)
+  D->>V: CONNECT url?ask=fill:A-B (the opening ask rides the URL, a frame kept in the cache is read, not asked)
   V-->>D: session accepted, SETTINGS early
   D->>V: open the control stream (bidi)
   V-->>D: media uni: [len][index][codestream] for A, A+1, ...
@@ -140,7 +140,7 @@ sequenceDiagram
   K-->>C: frame {pixels SAB, exact true | false | unchecked} on the pixel port
   C->>C: store.put, paint waits for the pair's check
   P->>C: paired (checkPair passed)
-  C->>C: paint frame 0 (gl: upload; pass 1 windows it through the table into a texture; pass 2 places it)
+  C->>C: paint frame 0 (gl: upload, pass 1 windows it through the table into a texture, pass 2 places it)
   C-->>P: shown {i, quality}, the label
 ```
 
@@ -155,9 +155,11 @@ texture upload (**measured**, §Paint, an integrated laptop GPU). Under `?view=w
 for good.
 
 On the server, per session (`server/src/transport/server.rs`): the ALPN routes the connection; under `--root` the
-URL's `/<Study>/<Series>` (and `?digest=`) picks the bundle, or the session closes with code 1–5; `?ask=fill:A-B`
+URL's `/<Study>/<Series>` picks the bundle, or the session closes with code 1–5 (every bundle today is v1 and carries
+no digest, so any `?digest=` is refused, code 3, `series_tree.rs` `pairs`); `?ask=fill:A-B`
 is served at once, behind the accept; then the client's control stream feeds the planner. On SIGTERM the server
-closes every session (`STOPPING`) and waits 250 ms; it keeps no session state, so a restarted server is followed by
+closes its QUIC endpoint (`STOPPING`, every WebTransport session; WebSocket sessions are not closed by it) and
+waits up to 250 ms; it keeps no session state, so a restarted server is followed by
 the client: the downloader re-reads `/wt/dev-transport.json` for the new certificate and re-asks exactly what its
 records still owe (§An open page follows a server restart, §Re-dial and re-issue).
 
@@ -207,11 +209,11 @@ sequenceDiagram
   participant V as series-server
   P->>C: show(i) (key, wheel, slider)
   alt frame i held, or withheld
-    C->>C: repaint (a withheld frame paints the cleared canvas; at most one paint in flight and one waiting)
+    C->>C: repaint (a withheld frame paints the cleared canvas, at most one paint in flight and one waiting)
   else (a) page view, store not linked: ?fill=0, or the series within the memory window
     Note over C: ?fill=0: the earlier ask is cancelled first, the newest ask alone
     C->>D: ask i (client.requestFrame)
-    D->>D: askFor each frame of i's group: kept, read from the cache; in hand, moved up the queue; else asked
+    D->>D: askFor each frame of i's group: kept, read from the cache, in hand, moved up the queue, else asked
     D->>V: request_frame i (and the rest of its group)
     Note over V: any message ends a running fill between two frames (WIRE §An ask during a fill)
     V-->>D: frame i
@@ -219,7 +221,7 @@ sequenceDiagram
     D-->>C: frame i decoded (pixel port) → take → paint
   else (b) the want: the worker view, or the page view past the window
     C->>D: want [i first, then nearest, in whole groups]
-    D->>D: kept frames read from the cache; the running run's frames marked ended
+    D->>D: kept frames read from the cache, the running run's frames marked ended
     D->>V: request_frame i, and the want's next, up to askDepth (4) − owed asks
     Note over V: any message ends a running fill between two frames
     V-->>D: frame i
@@ -273,7 +275,7 @@ sequenceDiagram
   P->>P: pointermove: width += dx·k, center += dy·k (k = width / 256)
   P->>C: setDisplay {window, invert, pose}
   C->>G: paint the same frame, same = true
-  G->>G: no texture upload; the window table (256 wide) re-uploaded, pass 1 re-windows the frame into its texture, pass 2 places it
+  G->>G: no texture upload, the window table (256 wide) re-uploaded, pass 1 re-windows the frame into its texture, pass 2 places it
 ```
 
 No frame crosses for a window change: the samples stay on the GPU and only the lookup table moves. A new window costs
@@ -307,7 +309,7 @@ sequenceDiagram
     C->>C: paint it in the view frame's place
     C-->>P: shown {quality "lossless"}: ✓ Lossless
   else the ask failed lost (the session went, its re-dials failed)
-    C->>C: wait 1 s; still on frame i: ask once more (PR 463)
+    C->>C: wait 1 s, still on frame i: ask once more (PR 463)
   else false, no digest, a refusal, or lost again
     C-->>P: failed {frame i, "lossless: …"}, the view frame stays, label: Lossless check failed · AV1 view shown
   end
@@ -342,7 +344,7 @@ sequenceDiagram
   end
   C-->>P: failed {scope frame, i, reason} → status line "error: frame i: …"
   Note over V,D: a series refused at open (bad name, not found, changed, unreadable, busy) closes the session with a code
-  Note over D: a decoder crash or 10 s silence: a new decoder, the frame dispatched again from its copy, the cache or the wire; failed by name, not lost, on the 2nd loss
+  Note over D: a decoder crash or 10 s silence: a new decoder, the frame dispatched again from its copy, the cache or the wire, failed by name, not lost, on the 2nd loss
   Note over D: a decode that fails, or a frame whose predecessor in its group never decoded: failed by name
 ```
 
@@ -363,41 +365,39 @@ series), but over WebTransport the page sees only "Connection lost." (**measured
 
 ```mermaid
 flowchart LR
-  subgraph today["today, at 1fdb51eb (lab only, ?view=worker&writer=…)"]
-    s1["view worker FrameStore"] -- "memory, then OPFS, then the wire" --> c1["decoded frames, exact true only<br/>store worker (packed file) | decoders (a file a frame) | view"]
-    s1 -- "want: misses not in memory nor on disk" --> d1["downloader"]
-  end
-  subgraph friday["CACHE-DESIGN-1130's D4 (designed, reviewed, not built)"]
-    s2["controller + store (either view)"] -- "want" --> d2["downloader"]
-    d2 -- "a frame held with no record: a 'reading' record, read, never asked" --> c2["OPFS, a file a frame:<br/>coded bytes + their XXH3"]
-    d2 -- "decode done (exact true, or unchecked for the view)" --> c2
-    d2 -- "only what the cache lacks" --> w2["the wire"]
-  end
+  s2["controller + store (either view)"] -- "want, or ask i" --> d2["downloader"]
+  d2 -- "a frame kept and no record: a 'reading' record, read, never asked" --> c2["cache: OPFS, a file a frame<br/>coded bytes + their XXH3-64<br/>(memory, up to 256 MiB, where OPFS refuses)"]
+  d2 -- "decode did not fail (exact true, or unchecked as a view frame): written once nothing is owed" --> c2
+  d2 -- "only what the cache lacks, or a kept copy refused on read" --> w2["the wire"]
+  x2["exact series' downloader"] -- "the same, its own series" --> c3["its cache"]
 ```
 
-Today the cache is the view worker's, decoded frames checked `true` only, behind the lab's `?writer=` (none by
-default, `viewer.js`); the page view has none. CACHE-DESIGN-1130 (`claude/cache-design-1130:docs/client/evidence/cache-plan.md`
-§11.5–§11.6, fixed and re-reviewed, built by row CACHE-BUILD-MINIMAL) moves it **into the downloader, in both
-views**: every way to the wire (`serveWant`, `addToFill`, `askFor`, `again()`) asks the cache first; the downloader
-keeps each frame's coded bytes once its decode did not fail, the exact frame's too, with their XXH3 checked on read;
-no eviction. A revisit then reads and decodes local bytes instead of the wire: 0.53 ms a read on Chromium against
-round trips of tens to hundreds of ms (**measured** read, synthetic frames, `cache.md` §2; the comparison **theory**).
-The decoded memory window (256 MiB) still lets frames go; one wanted again comes from the cache's coded bytes.
+**Built and merged** (PR 458, `claude/eval-release` `f4d17359f`; `client/transport/cache.js`,
+[`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11.5–§11.6): the cache is the downloader's, in both views and for both series of a pair, on by default
+(`viewer.js` `cacheOf`, keyed by the session URL and the series' identity, so a re-ingested series keeps nothing).
+Every way to the wire (`serveWant`, `addToFill`, `askFor`, `again()`) asks the cache first; a read whose XXH3 is wrong,
+or a file gone, is a miss and goes to the wire once. Writes wait until nothing is owed, queued or decoding, so they
+never compete with a fill. **No eviction** from the device's store (the owner's answer, Amendment 2 (c) of the week's
+queue); keeping view frames whose decode did not fail is provisional (`cache-plan.md` §11.11 question 3). A revisit
+reads and decodes local bytes instead of the wire: 0.53 ms a read on Chromium against round trips of tens to hundreds
+of ms (**measured** read, synthetic frames, as quoted in `cache-plan.md` §11.5; the comparison **theory**). The decoded memory window
+(256 MiB) still lets frames go; one wanted again comes from the cache's coded bytes. The view worker's decoded cache
+and its lab writers (`?writer=`) are gone, in history at `709c3096`.
 
 ### Where the docs and the code disagree
 
-At `1fdb51eb`; each is a pointer for the doc's owner, not fixed here.
+At `1fdb51eb`, checked again at `9be698166`; each is a pointer for the doc's owner, not fixed here.
 
 | # | the docs say | the code does |
 | --- | --- | --- |
 | 1 | `docs/client/design.md` §What it is: "controller — what to want, in what order; **cine clock**" in the view worker | the product's cine is the page's `setInterval` under both views (`view.js` `play`); the worker's clock is lab only (also SIMPLIFY-AUDIT's finding) |
-| 2 | `design.md` §Rules: "a mismatched exact frame is … blocked, never painted" (marked not built) | on a series with digests, `controller.js` `take` stores and paints a frame checked `false`; under a pair the exact frame that fails is not painted (`showExact`). PR 438 carries the rest |
-| 3 | `design.md` §Rules: "the cache stores only frames checked `true`"; glossary *client cache*: "one file per series kept by a store worker" | three writers behind `?writer=` (`store` packed file, `decoders` and `view` a file a frame, `cache.js`); D4 replaces all three with coded bytes in the downloader, view frames included |
+| 2 | `design.md` §Rules: "a mismatched exact frame is … blocked, never painted" (marked not built) | on a series with digests, `controller.js` `take` stores and paints a frame checked `false`, marked *NOT EXACT*; under a pair the exact frame that fails is not painted (`showExact`). PR 452 withholds *refused* frames, not these: blocking them is still unbuilt |
+| 3 | *(closed by PR 458)* `design.md` §Rules: "the cache stores only frames checked `true`"; glossary *client cache* | `design.md` §Rules and the glossary's *cache* now describe the downloader's cache of coded bytes, view frames included |
 | 4 | `design.md` §Rules: "at most K frames dispatched and unacked (credits)" | no credit count in the code: two outstanding a decoder (`perDecoder`) and the ack under `heldAcks` bound it |
 | 5 | `server.rs` line 1: "No server-side ask queue" | the planner keeps up to `ASKS_AHEAD` = 8 asks in hand (`planner.rs`); the line means no reordering queue (`reject-server-ordering.md`) and should say so |
 | 6 | WIRE §FoD messages lists `end_session` as a client message | WIRE's own text says no client sends it; the server still handles it |
 | 7 | §The product: "a frame comes whole from its exact HTJ2K series" reads as one service | two processes and two sessions; the pair exists only in the metadata and the page's check |
-| 8 | §The viewer: "frames stay in memory on the page by default" | and the fill stops at the 256 MiB window without a cache (`controller.js` `want`), so a larger series is never whole in the tab |
+| 8 | §The viewer: "frames stay in memory on the page by default" | and the want stops at the 256 MiB window (`controller.js` `want`), so a larger series is never whole in the tab's memory; since PR 458 a frame let go is read from the cache |
 
 ## The product
 
