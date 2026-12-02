@@ -5,7 +5,7 @@ phone on a fast link waits for its decoder, not the network** (§2), and **what 
 view may claim** (§3). Written 2026-12-02 by row DESIGN-PAGES-DELIVERY from pushed results only; nothing was run for
 it. Every number keeps its label: **measured** (a row timed it), **derived** (computed from measured inputs),
 **theory** (from a model or a source, untested here), **source** (quoted). Fixtures and limits close the page (§4).
-Words are the [glossary](../glossary.md)'s; the map of all decisions is [`README.md`](README.md).
+Words are the [glossary](../glossary.md)'s; the map of all decisions is [`README.md`](https://github.com/dary-dc/wt-pacs/blob/c7f1caf8a0d4090da7f9583707c78cefb60d74bb/docs/design/README.md) (PR 465).
 
 ## 1 · Which delivery comes first
 
