@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-02 16:26 UTC
-heartbeat: 2026-12-02 16:28 UTC
+heartbeat: 2026-12-02 16:38 UTC
 by: XdygGod7
-outputs: claude/release-asks-first (from claude/eval-release 5d0d454cc), nothing pushed yet
+outputs: claude/release-asks-first (from claude/eval-release 5d0d454cc): server change and tests pushed; timing next
 ## Resume
 Brief read: #39 is `--stream-mode per-frame-asks-first` (page-runs §Transport results: WT-AF AD x0.780/x0.535, CR x0.676
 vs WT-TS, the shared default). Plan: (1) server: per-frame streams with asks ranked first become the only QUIC media
