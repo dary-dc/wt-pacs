@@ -834,10 +834,10 @@ such fixture on the cloud host); WINDOW-V0-TIMED runs it on the DBT volumes.*
 fill frame passed by the reader while on the wire is still decoded, not kept (§12.1's "if it is on the wire it is
 kept" applies to keep-part frames only); the page view refuses `?window=v0` by name, as does `?fill=0`.
 
-**Found on the way, in the default path**: where a run's last frame's own arrival issues the next run, the run's end
-issued it a second time (`fillHandlers`' `onFrame` and `onError`), and a second `stream_frames` ends the first and
-sends it again; the second issue is now skipped (K1 and K5 kill its mutant). Seen in keep-ahead's tests; in the
-default path it needs a want that moved during the run's last frame, so it is read, not observed there.
+**The run's end issued twice**: where a run's last frame's own arrival issues the next run, the run's end issued it a
+second time, and a second `stream_frames` ends the first and sends it again. PR 453 (merged while this was built)
+fixed it for `onFrame`; this build adds the same guard to `onError`, where a refused keep-part run's own failure starts
+the next (K5 kills its mutant).
 
 **Timed, the default path against its parent** (measured, `lab/window-v0/default-vs-parent-1202.tsv`, from
 `lab/cache-build/first-open.sh`: 12 rounds, a Williams order of the parent `1d341e10f` (A), this branch's first open

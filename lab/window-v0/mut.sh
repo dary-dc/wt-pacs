@@ -25,8 +25,9 @@ mutate "downloader: a failed kept decode final at once" $D 'if (!cfg.keepAhead |
 mutate "downloader: a failed kept decode asked forever" $D '  refetched.add(index);' '' $DT
 mutate "downloader: a refused keep frame fails as any" $D '  if (records.get(index)?.priority === "keep") return void unkeep(index);' '' $DT
 mutate "downloader: a refused keep frame asked again" $D '  unkept.add(index);' '' $DT
-mutate "downloader: a run issued twice at its end" $D 'if (frame.frameIndex === to && issued === runs) issueFill();' 'if (frame.frameIndex === to) issueFill();' $DT
-mutate "downloader: want's decode count ignored" $D 'order = new Set(indices.slice(0, decodeFirst).flatMap((i) => wholeGroups([i])));' 'order = new Set(indices.flatMap((i) => wholeGroups([i])));' $DT
+mutate "downloader: a run issued twice at its end" $D 'if (frame.frameIndex === to && runs === issued) issueFill();' 'if (frame.frameIndex === to) issueFill();' $DT
+mutate "downloader: a refused run issued twice" $D '      if (runs === issued) issueFill();' '      issueFill();' $DT
+mutate "downloader: want's decode count ignored" $D 'order = new Set(wholeGroups(indices.slice(0, decodeFirst)));' 'order = new Set(wholeGroups(indices));' $DT
 mutate "cache: a waiting write lands after its drop" $K '    if (pending.get(i) !== bytes) return;' '' $KT
 mutate "cache: room unbounded" $K 'const room = () => (onDisk ? Infinity : MEMORY_BYTES - inMemory);' 'const room = () => Infinity;' $KT
 mutate "cache: drop leaves the file" $K '    if (listed.delete(i)) await dir.removeEntry(String(i)).catch(() => {});' '    listed.delete(i);' $KT
