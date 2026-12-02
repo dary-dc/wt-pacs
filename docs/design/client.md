@@ -4,10 +4,10 @@ Four decisions about the browser side, one screen each: **the app's one entry, `
 (§2), **the window ahead of the reader** (§3) and **the cache of coded frames** (§4). Written 2026-12-02 by row
 DESIGN-PAGES-CLIENT from pushed results and the code at `claude/eval-release` `d15ef333c`; nothing was run for it.
 Every number keeps its label: **measured** (a row timed it), **derived** (computed from measured inputs), **theory**
-(a model or a source, untested here), **source** (quoted). Fixtures and limits close the page (§5). Words are the
-[glossary](../glossary.md)'s; the map of all decisions is [`README.md`](https://github.com/dary-dc/wt-pacs/blob/c7f1caf8a0d4090da7f9583707c78cefb60d74bb/docs/design/README.md)
-(PR 465); every part and thread is drawn in [`ARCHITECTURE.md` §The system](https://github.com/dary-dc/wt-pacs/blob/9552805b733bc86a4faefad808cd91e6dc56419d/docs/ARCHITECTURE.md)
-(PR 451).
+(a model or a source, untested here), **source** (quoted), **assumed** (a value chosen where no source or
+measurement gives one). Fixtures and limits close the page (§5). Words are the [glossary](../glossary.md)'s; the map
+of all decisions is [`README.md`](README.md); every part and thread is drawn in [`ARCHITECTURE.md` §The
+system](../ARCHITECTURE.md). Corrected 2026-12-02 by DESIGN-PAGES-FIX against the state of 15:30 UTC.
 
 ## 1 · One entry for the app: `View`
 
@@ -42,8 +42,9 @@ over with `transferControlToOffscreen`); the page sends it intents and never tou
 *page view*, ran the controller on the page's thread with a separate paint worker. **Decided 12-02 for phones and
 desktops** by the coordinator under the owner's rule of Amendment 2 ("one view is picked for Friday"), from phone
 round 2 ([VIEW-DECISION](https://github.com/dary-dc/wt-pacs/blob/b659abd1aa939424644d31967270d87144d0553d/docs/queue/VIEW-DECISION.md)).
-The release at `d15ef333c` still defaults to `?view=page`; PR 466 removes the page view, its last commit to be tagged
-`view/page-last`, **under review**.
+The release still defaults to `?view=page` (`viewer.js`, 12-02 15:30); PR 466 removes the page view, its last commit
+to be tagged `view/page-last`: its review found no blocker in what it does, but it conflicts with six PRs merged since,
+so a fix row rebuilds and re-times it before it can merge.
 
 **The mechanism.** A cine frame is due every period; on the page view its paint waits behind whatever else the page's
 thread is doing. In the worker nothing of the page's stands between the decoded slice and the paint.
@@ -70,7 +71,7 @@ median and its interval, [`read.txt`](https://github.com/dary-dc/wt-pacs/blob/a7
 | fill, ms | page 2 406, +16.2 [−61.7, 101.3] | page 1 273, +39.6 [5.7, 61.2] | tie (margin 220 ms) |
 | frame change, page busy, ms | page 15.1, −1.9 [−5.5, −0.7] | page 15.4, −3.2 [−4.5, −1.3] | tie |
 | the exact slice, idle, ms | page 214.0, +1.4 [−9.8, 8.1] | page 74.7, +1.4 [−2.5, 2.9] | tie |
-| first picture | not decided: timed from the navigation, so a relaunch's wait is in it; timed as round 1 did, a tie, +0.8 [−12.7, 18.9] ms | page 1 838 ms, +2.6 [−12.6, 16.6] | tie |
+| first picture | not decided: timed from the navigation, so a relaunch's wait is in it; timed as round 1 did, a tie, +0.8 [−12.7, 18.9] ms ([VIEW-DECISION](https://github.com/dary-dc/wt-pacs/blob/b659abd1aa939424644d31967270d87144d0553d/docs/queue/VIEW-DECISION.md)'s re-read, not `read.txt`'s) | page 1 838 ms, +2.6 [−12.6, 16.6] | tie |
 
 Memory after worker loads (cell M, the phone): every pair the worker lower by 2.1 to 3.9 GB, but worker loads ran
 first on each renderer, so this can hide a worker cost, and the phone ran 9.3 GB into swap with two renderer kills
@@ -89,20 +90,22 @@ owner's. Round 2's devices showed no such fill cost.
 
 **The question the team will ask: "If everything else tied, why the worker?"** Because a real page is never idle:
 the viewer's interface, the host application and a slower phone all put work on the page's thread, and under that
-work the page view dropped six cine frames in a hundred on both devices while the worker dropped none.
+work the page view dropped about six cine frames in a hundred more than the worker (6.0 on the phone, 5.5 on the
+laptop, **measured**).
 
 ## 3 · A window ahead of the reader
 
 **What it is.** The client cannot hold every decoded slice: `dbts_b1`'s view is 50 slices of 17.0 MB decoded, 852 MB
 (**derived**, `cache-plan.md` §11.2). So it holds a *memory window*: the whole decoded slices that fit in **256 MiB**
 (`controller.js` `memoryWindow`), as whole groups of the view (a keyframe and its seven followers), at least two, the
-nearest to the reader first: 16 of `dbts_b1`'s 50 (**derived**). Today a series that fits is fetched whole (the fill);
-one that does not is fetched only as far as the window, the rest when the reader scrolls there. Movement is by scroll,
+nearest to the reader first: 16 of `dbts_b1`'s 50 (**derived**: 15 × 17.04 MB fit in 256 MiB, and the two-group floor
+makes 16). Today a series whose decoded frames fit is fetched whole (the fill); one that does not, `dbts_b1`'s view
+among them, is fetched only as far as the window, the rest when the reader scrolls there. Movement is by scroll,
 not random jumps (the owner, Amendment 1).
 
-**Window v0, designed, not yet the default.** One mechanism for both cases
+**Window v0: built behind `?window=v0`, timed, not Friday's default.** One mechanism for both cases
 ([`ask-model.md` §12](https://github.com/dary-dc/wt-pacs/blob/3e46568e3eb9aa1761f88d46ed658e136a52a99b/docs/client/evidence/ask-model.md),
-reviewed twice, no blocker open):
+designed and reviewed twice, no blocker open; built in PR 468, its review's one blocker fixed, the fix under review):
 
 ```mermaid
 flowchart LR
@@ -113,37 +116,48 @@ flowchart LR
   K -- "a kept slice entering the first W" --> DEC
 ```
 
-The nearest slices are decoded; the next ones, as many bytes as the measured goodput *G* carries in *T* = 10 s (an
-**assumption**, no source gives how long a reader stays), are downloaded and kept compressed, not decoded. When the
-whole series fits in *G*·*T*, that is the old fill: one rule, no second mode, `?fill=0` removed. Asks are whole groups.
+The nearest slices are decoded; the next ones, as many bytes as the measured goodput *G* carries in *T* = 10 s
+(**assumed**, no source gives how long a reader stays), are downloaded and kept compressed, not decoded. When the
+whole series fits in *G*·*T*, that is the old fill: one rule, no second mode (`?fill=0` would go only if v0 became
+the default). Asks are whole groups.
 
 **The numbers** (**derived** in §12 from measured sizes and the relay's lines, unless marked):
 
-* Today, scrolling back on emulated LTE: four waits of about 0.4 s at slices 31, 23, 15, 7 (**measured**, the
-  stand-in, WINDOW-REFETCH-DIAGNOSIS), caused by the link. v0 predicts none once the series is held.
-* `dbts_b1`'s view held in about 2.1 s on CLEAN (90 Mbit/s), 8.4 s on LTE at 22 Mbit/s; the exact `dbts_b1` (107 MB)
-  never whole below about 86 Mbit/s.
+* Today, scrolling back on emulated LTE: waits at slices 31, 23, 15, 7 (**measured**, MEASURE-3's browser rows); the
+  stand-in reproduces them at about 0.40 s each with 300 ms a frame (**measured**, node, at `1fdb51eb`). Their cause
+  is the link's rate under loss, ~6–11 Mbit/s (**derived** from MEASURE-3's group crossings), fitted by Mathis
+  (**theory**; the congestion controller unidentified) ([WINDOW-REFETCH-DIAGNOSIS](https://github.com/dary-dc/wt-pacs/blob/2bc18d9f0c9f16d9487082d3f311a6a65f350713/docs/queue/WINDOW-REFETCH-DIAGNOSIS.md)).
+  v0 predicted none once the series is held.
+* Under v0 the three *views* fill whole on home Wi-Fi (**derived**, §12.3); `dbts_b1`'s view in about 2.1 s on CLEAN
+  (90 Mbit/s), 8.4 s on LTE at 22 Mbit/s. The exact `dbts_b1` (107 MB) is not fetched whole on open below about
+  86 Mbit/s; a reader scrolling through still gets every frame.
 * Fetching whole groups wastes at most seven slices at each end of the reader's path, about 3.2 MB each, 14 % of
   the series, an upper bound; nothing is fetched twice (the cache, §4).
-* **The cost**: a jump far ahead while the keep part is on the wire waits behind up to one group: **+0.33 s on CLEAN,
-  up to +4.9 s at 6 Mbit/s**. The swap rule, written before any run, counts that as a regression, so **its predicted
-  verdict is a refusal**: v0 stays behind `?window=v0` for next week unless WINDOW-V0-TIMED's cells say otherwise.
+* **The cost, predicted**: a jump far ahead while the keep part is on the wire waits behind up to one group: +0.33 s
+  on CLEAN, up to +4.9 s at 6 Mbit/s (**derived**). The swap rule, written before any run, counts that as a regression.
+* **Timed, 12-02** (**measured**, `dbts_b1-q8-g8` and `dbts_c1`, interleaved, the cloud stand-in on a userspace relay,
+  [WINDOW-V0-TIMED](https://github.com/dary-dc/wt-pacs/blob/e1f56458408749b092ebdc3298a5e54042adfd4c/docs/queue/WINDOW-V0-TIMED.md)): **refused, as
+  predicted**. A jump far ahead during the keep part: LTE 584 → 2 048 ms (×3.51), LOSS 1 521 → 6 981 ms (×4.59);
+  a jump inside the keep part ×0.73 and ×0.57; a jump after the series is held did not gain (LTE ×1.06, LOSS ×1.41),
+  and the view's later frames proved as large as its keyframes, against §12.4's premise. v0 stays behind
+  `?window=v0`; Friday keeps today's window.
 * Already in the release, PR 453 (a group in flight not asked again from its keyframe): a fast forward scroll put 34
-  slices on the wire against 58 and waited about 0.7 s against 11.4 s (**measured**, 6 ABBA rounds on the stand-in,
-  [cells](https://github.com/dary-dc/wt-pacs/blob/b659abd1aa939424644d31967270d87144d0553d/docs/queue/WINDOW-REFETCH-DIAGNOSIS-REVIEW/cells.jsonl)).
+  slices on the wire against 58 and waited about 0.7 s against 11.4 s (**measured**, the 50 ms-a-step scroll of 6 ABBA
+  rounds on the node stand-in, synthetic 1×1 frames,
+  [cells](https://github.com/dary-dc/wt-pacs/blob/2bc18d9f0c9f16d9487082d3f311a6a65f350713/docs/queue/WINDOW-REFETCH-DIAGNOSIS-REVIEW/cells.jsonl)).
 
 **Alternatives.** Fetch every series whole: a multi-gigabyte series is not fetched on open (the owner: large series
 are a main use case, Amendment 3). Ask slice by slice: whole groups cost at most a group's tail at each turn and keep
 the decoder's chain simple. The fix for the jump's cost is the transport's, the jump's ask on a stream ranked above the
 keep part's (**theory**), next week's first v0 cell.
 
-**Open.** WINDOW-V0-BUILD is building it now; WINDOW-V0-TIMED and -SWAP follow. One provisional rule waits for the
-owner (§12.12 R4, recommended yes): *keep a slice downloaded ahead in the cache before its first decode, checked at
-that decode, so nothing ahead is fetched twice?* A group still decoding when the want moves is still asked from its
-keyframe (row WINDOW-REFETCH-DECODING).
+**Open.** The jump's cost is next week's first v0 cell (above). One provisional rule waits for the owner (§12.12
+R4, recommended yes, moot for Friday): *keep a slice downloaded ahead in the cache before its first decode, checked
+at that decode, so nothing ahead is fetched twice?* A group still decoding when the want moves is still asked from its
+keyframe (row WINDOW-REFETCH-DECODING, being fixed).
 
-**The question the team will ask: "Why not just download the whole series?"** For our three volumes on home Wi-Fi
-that is what happens. But the decoded series does not fit in memory, and a series of gigabytes must not cost the
+**The question the team will ask: "Why not just download the whole series?"** For the three views on home Wi-Fi
+v0 would (**derived**); today `dbts_b1`'s view is windowed, since its decoded frames do not fit. And the decoded series does not fit in memory, and a series of gigabytes must not cost the
 server and the link its whole size each time someone opens it and leaves; the window is the rule that covers both.
 
 ## 4 · The cache keeps the coded bytes, and never evicts
@@ -168,28 +182,33 @@ flowchart TD
 
 **The numbers.**
 
-* A coded slice of `dbts_b1`'s view is about 0.46 MB, a decoded one 17.0 MB, **37×** (**measured** sizes).
+* A coded slice of `dbts_b1`'s view is about 0.46 MB, a decoded one 17.0 MB, **37×** (**derived**: 852 ÷ 23.2, from
+  **measured** sizes).
 * On the round's phone during a fill (cell S, 6 loads each, **measured**): writing coded slices kept up, 9.9 MB/s, one
   slice behind at the end, the fill +41 ms against no cache; writing decoded slices did not, 127 MB/s, 40 behind,
   4.2 s to drain, the fill +186 ms. So coded slices on Friday; decoded ones per device next week.
 * In the cloud, 24 rounds against the parent beside a 16-round A/A: **no cell differs from the A/A** on first picture
-  or fill (**measured**, 200 small HTJ2K slices, loopback, CPU-bound). The store opens in 34 ms cold, 5–12 ms warm
-  (**measured**), before the dial.
+  or fill (**measured**, 200 × one 160 × 160 HTJ2K frame, loopback, CPU-bound). The store opens in 34 ms cold, 5–12 ms
+  warm (**measured**), before the dial (CACHE-BUILD-MINIMAL-REVIEW,
+  [rows](https://github.com/dary-dc/wt-pacs/tree/1d341e10f6d7f49d107982ec243ad6a436ab9580/lab/cache-build/rows)).
 * The code: +257 −998 lines in the client and its lab, tests included (**measured**, `git diff --shortstat`).
 
 **Alternatives.** Keep decoded slices and skip the re-decode: 37× the writes, and the phone fell behind (above).
 Evict old series: the owner chose none (Amendment 1); a full store keeps a new series in memory for that tab. A
-digest of each view slice from the ingest instead of the stored bytes' own: next week (Amendment 2 (a)).
+digest of each view slice from the ingest instead of the stored bytes' own. Each of the three is a row this week in
+theory and cloud checks (CACHE-INV-DECODED, -DIGEST, -QUOTA, by Thursday 04:00); only their phone cells wait for the
+rehearsal or next week.
 
 **Open.** Not yet timed on the three DBT volumes, on a link, on a phone's revisit, or in Firefox (owed to Thursday's
 rehearsal). A tab closed before the downloader goes quiet keeps nothing (**theory**). The cache is keyed by the
-server's address, so slices kept from one address do not carry to another. The browser's quota on a phone and a
-full store are next week's (row CACHE-INV-QUOTA).
+server's address, so slices kept from one address do not carry to another. The browser's quota and a full store:
+CACHE-INV-QUOTA this week (theory, headless Chromium), a phone next week.
 
 **The question the team will ask: "A revisit still decodes. What did we gain?"** The server and the link send each
 slice once per device, whatever the reader does: scrolling back, a second *Lossless* press and a reopen read locally
-(a read under 5 ms, **measured** on synthetic slices, against round trips of tens to hundreds of milliseconds), and
-the client and its lab lost about 740 lines.
+(a read under 5 ms, **measured** on synthetic slices, against round trips of tens to hundreds of milliseconds,
+**source**: [link profiles §1](https://github.com/dary-dc/wt-pacs/blob/1d237ba9513e444f75a8d687a82b6e789f40b44a/docs/transport/link-profiles.md)),
+and the client and its lab lost about 740 lines (**derived**, 998 − 257).
 
 ## 5 · Fixtures and limits
 
@@ -197,5 +216,5 @@ Three timed DBT volumes of one dataset (`dbts_a1`, `dbts_b1`, `dbts_c1`); the la
 slices, its view `dbts_b1-q8-g8`, the series every device number above ran on. One premium phone and one laptop's
 Chrome on one home Wi-Fi link (round 2); a 4-core cloud container without a GPU (SwiftShader) for the cache's and
 PR 466's timings, on 200 small HTJ2K slices over loopback; the window's waits on the stand-in over an emulated LTE
-relay. Window v0 is theory only. No Safari, no Firefox timing, no radio link, no large series, no breast ultrasound
+relay. Window v0 is built and timed in the cloud only (two volumes, a userspace relay, SwiftShader). No Safari, no Firefox timing, no radio link, no large series, no breast ultrasound
 clip in any cell here.
