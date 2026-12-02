@@ -1,0 +1,104 @@
+{"renderer": "ANGLE (AMD, AMD Radeon 780M Graphics (radeonsi phoenix ACO), OpenGL ES 3.2)", "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"}
+{"kind": "y on centre", "name": "y on centre r0", "dpr": 1, "big": 128, "small": 1478, "worstSmall": 1, "rows": [{"y": 16, "n": 64, "ref": 224, "got": 0}, {"y": 64, "n": 64, "ref": 0, "got": 235}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r0", "dpr": 1, "big": 0, "small": 1514, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r0", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r0", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r0", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r0", "dpr": 1, "big": 31, "small": 0, "worstSmall": 0, "rows": [{"y": 51, "n": 31, "ref": 0, "got": 225}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r0V", "dpr": 1, "big": 128, "small": 1478, "worstSmall": 1, "rows": [{"y": 16, "n": 64, "ref": 235, "got": 0}, {"y": 64, "n": 64, "ref": 0, "got": 224}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r0V", "dpr": 1, "big": 0, "small": 1514, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r0V", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r0V", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r0V", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r0V", "dpr": 1, "big": 31, "small": 0, "worstSmall": 0, "rows": [{"y": 51, "n": 31, "ref": 0, "got": 227}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r0H", "dpr": 1, "big": 128, "small": 1478, "worstSmall": 1, "rows": [{"y": 16, "n": 64, "ref": 217, "got": 0}, {"y": 64, "n": 64, "ref": 0, "got": 228}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r0H", "dpr": 1, "big": 0, "small": 1514, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r0H", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r0H", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r0H", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r0H", "dpr": 1, "big": 31, "small": 0, "worstSmall": 0, "rows": [{"y": 51, "n": 31, "ref": 0, "got": 204}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r0HV", "dpr": 1, "big": 128, "small": 1478, "worstSmall": 1, "rows": [{"y": 16, "n": 64, "ref": 228, "got": 0}, {"y": 64, "n": 64, "ref": 0, "got": 217}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r0HV", "dpr": 1, "big": 0, "small": 1514, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r0HV", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r0HV", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r0HV", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r0HV", "dpr": 1, "big": 31, "small": 0, "worstSmall": 0, "rows": [{"y": 51, "n": 31, "ref": 0, "got": 206}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r90", "dpr": 1, "big": 96, "small": 1514, "worstSmall": 1, "rows": [{"y": 8, "n": 48, "ref": 179, "got": 0}, {"y": 72, "n": 48, "ref": 0, "got": 140}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r90", "dpr": 1, "big": 0, "small": 1478, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r90", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r90", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r90", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r90", "dpr": 1, "big": 23, "small": 0, "worstSmall": 0, "rows": [{"y": 55, "n": 23, "ref": 0, "got": 173}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r90V", "dpr": 1, "big": 96, "small": 1514, "worstSmall": 1, "rows": [{"y": 8, "n": 48, "ref": 140, "got": 0}, {"y": 72, "n": 48, "ref": 0, "got": 179}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r90V", "dpr": 1, "big": 0, "small": 1478, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r90V", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r90V", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r90V", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r90V", "dpr": 1, "big": 23, "small": 0, "worstSmall": 0, "rows": [{"y": 55, "n": 23, "ref": 0, "got": 159}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r90H", "dpr": 1, "big": 96, "small": 1514, "worstSmall": 1, "rows": [{"y": 8, "n": 48, "ref": 192, "got": 0}, {"y": 72, "n": 48, "ref": 0, "got": 153}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r90H", "dpr": 1, "big": 0, "small": 1478, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r90H", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r90H", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r90H", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r90H", "dpr": 1, "big": 23, "small": 0, "worstSmall": 0, "rows": [{"y": 55, "n": 23, "ref": 0, "got": 153}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r90HV", "dpr": 1, "big": 96, "small": 1514, "worstSmall": 1, "rows": [{"y": 8, "n": 48, "ref": 153, "got": 0}, {"y": 72, "n": 48, "ref": 0, "got": 192}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r90HV", "dpr": 1, "big": 0, "small": 1478, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r90HV", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r90HV", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r90HV", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r90HV", "dpr": 1, "big": 23, "small": 0, "worstSmall": 0, "rows": [{"y": 55, "n": 23, "ref": 0, "got": 198}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r180", "dpr": 1, "big": 128, "small": 1478, "worstSmall": 1, "rows": [{"y": 16, "n": 64, "ref": 228, "got": 0}, {"y": 64, "n": 64, "ref": 0, "got": 217}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r180", "dpr": 1, "big": 0, "small": 1514, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r180", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r180", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r180", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r180", "dpr": 1, "big": 31, "small": 0, "worstSmall": 0, "rows": [{"y": 51, "n": 31, "ref": 0, "got": 206}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r180V", "dpr": 1, "big": 128, "small": 1478, "worstSmall": 1, "rows": [{"y": 16, "n": 64, "ref": 217, "got": 0}, {"y": 64, "n": 64, "ref": 0, "got": 228}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r180V", "dpr": 1, "big": 0, "small": 1514, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r180V", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r180V", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r180V", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r180V", "dpr": 1, "big": 31, "small": 0, "worstSmall": 0, "rows": [{"y": 51, "n": 31, "ref": 0, "got": 204}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r180H", "dpr": 1, "big": 128, "small": 1478, "worstSmall": 1, "rows": [{"y": 16, "n": 64, "ref": 235, "got": 0}, {"y": 64, "n": 64, "ref": 0, "got": 224}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r180H", "dpr": 1, "big": 0, "small": 1514, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r180H", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r180H", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r180H", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r180H", "dpr": 1, "big": 31, "small": 0, "worstSmall": 0, "rows": [{"y": 51, "n": 31, "ref": 0, "got": 227}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r180HV", "dpr": 1, "big": 128, "small": 1478, "worstSmall": 1, "rows": [{"y": 16, "n": 64, "ref": 224, "got": 0}, {"y": 64, "n": 64, "ref": 0, "got": 235}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r180HV", "dpr": 1, "big": 0, "small": 1514, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r180HV", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r180HV", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r180HV", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r180HV", "dpr": 1, "big": 31, "small": 0, "worstSmall": 0, "rows": [{"y": 51, "n": 31, "ref": 0, "got": 225}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r270", "dpr": 1, "big": 96, "small": 1514, "worstSmall": 1, "rows": [{"y": 8, "n": 48, "ref": 153, "got": 0}, {"y": 72, "n": 48, "ref": 0, "got": 192}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r270", "dpr": 1, "big": 0, "small": 1478, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r270", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r270", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r270", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r270", "dpr": 1, "big": 23, "small": 0, "worstSmall": 0, "rows": [{"y": 55, "n": 23, "ref": 0, "got": 198}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r270V", "dpr": 1, "big": 96, "small": 1514, "worstSmall": 1, "rows": [{"y": 8, "n": 48, "ref": 192, "got": 0}, {"y": 72, "n": 48, "ref": 0, "got": 153}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r270V", "dpr": 1, "big": 0, "small": 1478, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r270V", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r270V", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r270V", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r270V", "dpr": 1, "big": 23, "small": 0, "worstSmall": 0, "rows": [{"y": 55, "n": 23, "ref": 0, "got": 153}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r270H", "dpr": 1, "big": 96, "small": 1514, "worstSmall": 1, "rows": [{"y": 8, "n": 48, "ref": 140, "got": 0}, {"y": 72, "n": 48, "ref": 0, "got": 179}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r270H", "dpr": 1, "big": 0, "small": 1478, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r270H", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r270H", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r270H", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r270H", "dpr": 1, "big": 23, "small": 0, "worstSmall": 0, "rows": [{"y": 55, "n": 23, "ref": 0, "got": 159}], "cols": []}
+{"kind": "y on centre", "name": "y on centre r270HV", "dpr": 1, "big": 96, "small": 1514, "worstSmall": 1, "rows": [{"y": 8, "n": 48, "ref": 179, "got": 0}, {"y": 72, "n": 48, "ref": 0, "got": 140}], "cols": []}
+{"kind": "x on centre", "name": "x on centre r270HV", "dpr": 1, "big": 0, "small": 1478, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "y off centre", "name": "y off centre r270HV", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "x off centre", "name": "x off centre r270HV", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "whole pixels", "name": "whole pixels r270HV", "dpr": 1, "big": 0, "small": 0, "worstSmall": 0, "rows": [], "cols": []}
+{"kind": "zoom 0.5, odd sides", "name": "zoom 0.5, odd sides r270HV", "dpr": 1, "big": 23, "small": 0, "worstSmall": 0, "rows": [{"y": 55, "n": 23, "ref": 0, "got": 173}], "cols": []}
+{"kind": "fit 4:3, height 268.5", "name": "fit 640x480 in 358x700", "dpr": 1, "big": 358, "small": 4530, "worstSmall": 1, "rows": [{"y": 483, "n": 358, "ref": 0, "got": 190}], "cols": []}
+{"kind": "fit 4:3, height 270", "name": "fit 640x480 in 360x700", "dpr": 1, "big": 0, "small": 2800, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "fit 4:3, height 271.5", "name": "fit 640x480 in 362x700", "dpr": 1, "big": 0, "small": 4309, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "fit 4:3, height 292.5", "name": "fit 640x480 in 390x700", "dpr": 1, "big": 390, "small": 4325, "worstSmall": 1, "rows": [{"y": 495, "n": 390, "ref": 0, "got": 189}], "cols": []}
+{"kind": "fit 4:3, height 295.5", "name": "fit 640x480 in 394x700", "dpr": 1, "big": 394, "small": 5329, "worstSmall": 1, "rows": [{"y": 497, "n": 394, "ref": 0, "got": 189}], "cols": []}
+{"kind": "fit 4:3, height 309", "name": "fit 640x480 in 412x700", "dpr": 1, "big": 0, "small": 5069, "worstSmall": 1, "rows": [], "cols": []}
+{"kind": "fit 4:3, height 310.5", "name": "fit 640x480 in 414x700", "dpr": 1, "big": 414, "small": 5522, "worstSmall": 1, "rows": [{"y": 504, "n": 414, "ref": 0, "got": 189}], "cols": []}
