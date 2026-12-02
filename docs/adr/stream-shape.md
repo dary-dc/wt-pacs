@@ -52,6 +52,32 @@ better on LTE and LOSS, the ask no longer behind the fill already queued; a tie 
 binds; F, first picture and X a tie (one stream or many, the same bytes in the same order). One uncounted pilot
 round (LTE, LOSS) read F ×1.09 and ×1.05: the counted rows decide it.
 
+**Results** (*measured*, 2026-12-02, 324 visits, 318 kept, 6 `VOID` by the relay's guard, no error; rows
+`lab/asks-first/rows-1202.jsonl`, `summary-1202.txt`). Medians, A ÷ P with a bootstrap 95 % interval; nothing worse
+on any cell, so the rule passes.
+
+| link | J1 jump | J3 jump | J1, J3 fill | F fill | first picture | X exact frame |
+| --- | --- | --- | --- | --- | --- | --- |
+| CLEAN | 798 → 780 ms, ×0.98 tie | 1 740 → 1 567 ms, ×0.90 better | ×0.95, ×1.00 tie | ×0.97 tie | ×0.95–1.02 tie | 307 → 320 ms, ×1.04 tie |
+| LTE | 1 599 → 914 ms, **×0.57** | 2 374 → 1 169 ms, **×0.49** | ×0.51, ×0.54 better | ×1.03 tie | ×0.98–1.01 tie | 654 → 661 ms, ×1.01 tie |
+| LOSS | 9 972 → 1 463 ms, **×0.15** | 12 419 → 3 213 ms, **×0.26** | ×0.48, ×0.60 better | ×0.97 tie | ×1.00–1.03 tie | 2 707 → 2 538 ms, ×0.94 (interval 0.77–2.53) |
+
+The jump during a fill is where the change acts, as predicted: on LTE and LOSS the asked frame no longer waits
+behind the fill already written. On CLEAN this host's decode binds, so the link's order shows only on J3. The fill
+alone, the first picture and the exact frame tie, as predicted; the pilot's F ×1.09 did not repeat (×1.03, ×0.97).
+The server sent fewer packets on the jump cells (LTE ×0.79–0.82, LOSS ×0.49–0.61; *measured*, not explained: the
+rows do not say which bytes the parent sent that this change did not). LOSS's exact frame spreads 0.36–2.66 even
+between P and AA, so its ×0.94 is read as a tie.
+
+**Fixtures and limits.** `dbts_b1-q8-g8` and `dbts_b1` only (one DBT volume, 50 frames 2560 × 3328, 10-bit; no
+ultrasound clip); one 4-vCPU cloud container, headless Chromium, software decode, decode-bound on CLEAN; the rig's
+userspace relay, its three link models *assumed*, not a radio; 9 rounds a cell. No phone, Firefox, Safari or real
+link; the WebSocket path is not touched and not timed.
+
+**Tests.** `link.rs`: every ask ranks above every fill frame. `server.rs`
+`an_ask_finishes_ahead_of_the_fill_queued_before_it`: with the fill written and the server's datagrams dropped while
+the ask comes, the asked frame finishes in the first half; asks at the fill's rank, or the ranks swapped, fail it.
+
 ## Context
 
 The textbook argument is that one stream holds every later frame behind one lost packet, and one
@@ -274,13 +300,15 @@ What the corrections above cost to learn, and what the cell drivers enforced (re
 
 ## Consequences
 
-* **The server.** `server/src/transport/link.rs`: `Shared` opens one uni at session start;
-  `PerFrame` opens a uni per frame at `ask_priority`, finishes it off the loop and reaps finished
-  acks as it sends (before 2026-09-06 they were held to session end: RSS 30.8 MB after 35 k frames,
+* **The server.** `server/src/transport/link.rs`: `Media` opens a uni per frame, an ask's above every
+  fill's, finishes it off the loop and reaps finished acks as it sends. *Corrected 2026-12-02:* this
+  named `Shared`, one uni opened at session start, and `PerFrame` beside it, until §Asks first made
+  one shape. The acks were held to session end before 2026-09-06 (RSS 30.8 MB after 35 k frames,
   12.5 MB flat after). **Corrected 2026-10-04:** this said `Pool` stays so the recorded cells
   reproduce; it was retired with `pool:k` (§Decision).
 * **Priority under `shared`** cannot raise a new ask above frames already committed to the stream.
-  The planner does it instead: an ask ends a fill and is served next ([`WIRE.md`](../WIRE.md)).
+  The planner does it instead: an ask ends a fill and is served next ([`WIRE.md`](../WIRE.md)). Since
+  §Asks first the ask's stream also outranks the fill frames already written.
 * **A truncated frame is reported the same in both modes**; the client cannot tell them apart, and
   narrowing per-frame's report would need a wire field for a mode the default does not use
   ([`CLIENTS.md`](../CLIENTS.md)).
