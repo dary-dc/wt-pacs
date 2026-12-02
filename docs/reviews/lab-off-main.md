@@ -6,7 +6,7 @@ never imports `lab/`, no lab code sits inside product modules, nothing from `lab
 default build, and `scripts/check_lab_absent.sh` enforces it in the gate. Structural, so nothing here is built.
 
 Read on the demo tip `claude/demo-fixes-2` `18d2d1ff` (it holds `main` `017a3ca6`), which is what `main` holds after
-this week's merges. Every count is `git ls-files` or `git grep` on that tree; nothing is measured. A removal from
+the pending merges. Every count is `git ls-files` or `git grep` on that tree; nothing is measured. A removal from
 `main` does not shrink a clone: git history keeps every byte, so the gain is in the tree a reader and the gate see,
 not in storage.
 

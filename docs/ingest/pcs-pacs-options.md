@@ -5,11 +5,11 @@ by a row of its own. Theory only; nothing here is built or timed for it. **Decid
 as the design state records them (#168, §7 below). A quoted claim is **source**; **inference** is this document's own
 reasoning, read nowhere.*
 
-**Why it exists.** The team meeting of 2026-10-28 proposed rsync for the PCS → PACS path, where we had chosen one
-package per transfer (*corrected 2026-10-29:* this said a meeting of 2026-10-24 had agreed the package; the team never
-did: it was our own search for good options, approved by the owner). Meetings change such choices, so the path is laid out as parts, each
+**Why it exists.** The team proposed rsync for the PCS → PACS path on 2026-10-28, where we had chosen one
+package per transfer (*corrected 2026-10-29:* this said the package had been agreed on 2026-10-24; the team never
+did: it was our own search for good options, approved by the owner). Such choices change, so the path is laid out as parts, each
 with a few options, how each works, what it costs and a favoured default. Every option offered combines into a complete
-configuration (§4), so a meeting can move between options and still leave with one that works. *Corrected 2026-10-28:*
+configuration (§4), so a decision can move between options and still leave one that works. *Corrected 2026-10-28:*
 not yet: the rsync profile is incomplete until the hash bridge (§1) is chosen.
 
 ## 0 · On one screen
@@ -388,7 +388,7 @@ mirror and the study DB are backed up and restored together. Comparing the mirro
 * **The PCS's tree under our checks** (*corrected 2026-10-28*): rsync delivers BLAKE3-named groups, while our sender and
   receiver check XXH3 names; the rsync profile does not combine until the hash bridge (§1) is chosen.
 
-## 6 · Open with the team
+## 6 · Open questions
 
 1. **Delivery:** the package (our choice, approved by the owner on 10-24; *corrected 2026-10-29:* this said "agreed")
    or rsync of the tree (the team's proposal, 10-28)? §4.3 keeps both sides' built code.

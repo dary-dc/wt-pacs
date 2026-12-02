@@ -65,7 +65,7 @@ flowchart LR
     viewobj["View<br/>show(i), cine timer (setInterval)"]
     pagectl["Controller + FrameStore<br/>(?view=page, the default)"]
   end
-  subgraph vw["view worker (?view=worker, Friday's, VIEW-DECISION)"]
+  subgraph vw["view worker (?view=worker, this release's, VIEW-DECISION)"]
     wctl["Controller + FrameStore"]
     wpaint["paint module (WebGL2)"]
   end
@@ -406,7 +406,7 @@ At `1fdb51eb`, checked again at `9be698166`; each is a pointer for the doc's own
 
 For cine-like series (one consecutive dimension; breast first), every reader sees the series' optimal-quality AV1
 view, and a frame comes whole from its exact HTJ2K series, bit for bit, when the reader asks for Lossless. This is
-the official approach agreed with the team as the main candidate; it is not yet a final product decision. HTJ2K
+the official approach agreed as the main candidate; it is not yet a final product decision. HTJ2K
 alone is served in any case (it is the exact series) and is also a measurement arm; the optimal-quality view alone
 is a measurement arm only. What series that are not cine-like get is not stated yet.
 

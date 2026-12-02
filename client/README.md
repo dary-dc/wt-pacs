@@ -193,8 +193,8 @@ matched the encoder's reconstruction; no such digest exists).
 
   Not run: a GPU, hardware decode, a phone, a real link, Chrome itself rather than Chromium.
 
-**Optimal quality, for a presenter** (*proposed*, 2026-11-11, on `claude/demo-fixes-0`). What someone who shows the
-demo must be able to explain, essentials first. One frame's path, from the page's request to the label, for both
+**Optimal quality, for a newcomer** (*proposed*, 2026-11-11, on `claude/demo-fixes-0`). What a reader of the demo
+path must be able to explain, essentials first. One frame's path, from the page's request to the label, for both
 series of a pair, with no URL flags (*corrected 2026-12-02*: written for the page view, `?view=page`, then the default;
 the frames are now held and painted in the view worker, and the path below is otherwise the same):
 

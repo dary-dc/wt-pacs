@@ -1,6 +1,6 @@
 # rsync delivery: which options, which trigger, what rsync verifies
 
-*2026-10-29. **Proposed**, for the owner and the team; theory and sources only, nothing here is built or timed. A
+*2026-10-29. **Proposed**, for review; theory and sources only, nothing here is built or timed. A
 quoted claim is **source**; **inference** and **reasoning** are this document's own. It fills the rsync row of the PCS →
 PACS path ([`pcs-pacs-options.md`](pcs-pacs-options.md), #230) and does not repeat what that file, the design state
 (#168, §2, §3, §20) or carriers-explained §2 (#181) settle.*

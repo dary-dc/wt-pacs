@@ -366,7 +366,7 @@ I1's reconstruction digest would supply it. (3) *The fixture is not the demo's f
 with tiles. (4) *The margin.* `dbts_b1`'s jump is 0.84× against a bar of 0.85×, on 5 runs a side, so it rests on one
 series. *Checked and clean:* the arms were interleaved and rotated; the one-tile arm was byte-equal to the demo's
 bundles; the 2-core rows decide nothing, as registered. *Verdict:* survives as the leading decode lever. It is not
-"adopt": the owner put tiles after the demo (13:30), and the quality cell above is owed before any adoption.
+"adopt": the owner put tiles after the 11-13 build (13:30), and the quality cell above is owed before any adoption.
 
 ### P3. A wake on `pointerdown`, before `l` asks
 
@@ -912,7 +912,7 @@ Each official source read on 2026-11-11; the SHA-256 prefix is of the copy read.
 
 Findings only, written 2026-11-11 against the demo tip `claude/demo-fixes-0` at `618e13c8`; nothing is removed here.
 The owner decides what goes in, and when. Each item: what it removes, the evidence that no capability is lost, what it
-saves a presenter who must explain the demo, and the risk of doing it before 11-13. Ranked by that saving.
+saves a newcomer who must understand the demo path, and the risk of doing it before 11-13. Ranked by that saving.
 
 **The demo path**, as README §Demo runs it: `index.html` → `head.js` (metadata, transport file, preloads; `lab/viewer/
 levers.js` only when a lab parameter is named) → `viewer.js` with `view=page` (the default) and the `ts` client (the
@@ -928,7 +928,7 @@ named below, not run here: `client/viewer/run_check.sh` (HTJ2K `grey.sbnd`, page
 only; DEMO-E2E-2 passed all 20 on 2026-11-10). Fixtures behind them: `dbts_a1`, `dbts_b1`, `dbts_c1`, three
 tomosynthesis volumes of one dataset; no ultrasound cine; 4-core cloud hosts without a GPU, headless Chromium.
 
-| # | what | saving to a presenter | risk before 11-13 | needs the owner |
+| # | what | saving to a newcomer | risk before 11-13 | needs the owner |
 | --- | --- | --- | --- | --- |
 | S1 | the lab harness out of `viewer.js` | high | medium–high | when |
 | S2 | one view on the demo path | high | high (if the default flips) | yes: which view |
@@ -948,9 +948,9 @@ modules with hooks), and `check-page.js`, `view/check.js` and `paint/reference.j
 (`deploy/web-files.sh` copies them today). *No capability lost*: `run_check.sh` and `lab/viewer/levers.test.mjs` must
 pass unchanged through the new entry; `demo-check.mjs` opens the page as a reader (`?overlay=1`, no `?check`) and must
 still pass on the 20 series; the lab rigs that read `lab.finished` (`lab/av1/delivery/total-time/run.mjs`) must still
-record. *Saves*: the page a presenter reads becomes metadata → pair → connect → label, about 240 lines with no branch
-the demo never takes. *Risk*: the gate's browser checks hang on `?check`; a slip blinds the rehearsal checks two days
-before the demo. Overlaps CLEAN-FIND (`claude/demo-understand`), which owns where each item belongs; this item is only
+record. *Saves*: the page a newcomer reads becomes metadata → pair → connect → label, about 240 lines with no branch
+the demo never takes. *Risk*: the gate's browser checks hang on `?check`; a slip blinds the demo checks two days
+before the 11-13 build. Overlaps CLEAN-FIND (`claude/demo-understand`), which owns where each item belongs; this item is only
 its saving. Recommended after 11-13.
 
 **S2. One view on the demo path.** `?view=page` (default, every demo check so far) and `?view=worker` (the client
@@ -961,7 +961,7 @@ worker half adds `view-worker.js` (168), `clock.js` (85), `cache.js` (77), `fram
 62, the page branches of `viewer.js`, half of `run_check.sh`'s matrix) once the worker meets the page's bar. *No
 capability lost*: VIEW-WORKER-CHECK (`claude/demo-view-worker`, running) is the deciding check: `demo-check.mjs --view
 worker` on all 20 series, interleaved with `--view page`; plus `run_check.sh`'s worker rows, which already pass. *Saves*:
-"where are the frames held" has one answer instead of a flag; for 11-13 the presenter can say "on the page; the view
+"where are the frames held" has one answer instead of a flag; for 11-13 the answer is "on the page; the view
 worker is the target, off by default" without removing anything. *Risk*: flipping the default before 11-13 puts an
 arm no demo check has passed on an OQ pair, and no phone run of either, in front of readers. Which view the demo shows
 is the owner's (VIEW-WORKER-CHECK's brief). Recommended: decide after VIEW-WORKER-CHECK; retire the page view after
@@ -974,7 +974,7 @@ three-terminal block from README §Demo, replaced by one command that keeps thos
 `demo-check.mjs`, or a short `scripts/demo-pair.sh ID` that `demo-check.mjs` calls). This adds no capability and
 removes a duplicate: the README's commands and the check's copy of them can drift today. *No capability lost*:
 `demo-check.mjs` on the 20 series, now through the same starter; the phone block through PHONE-PAIR's network-namespace
-harness. *Saves*: the presenter's setup is one line, and "why port 4434" is answered in one file. *Risk*: low; it changes
+harness. *Saves*: the setup is one line, and "why port 4434" is answered in one file. *Risk*: low; it changes
 how servers start, not what they serve. Coordinate with PHONE-NO-INSTALL, which also edits the phone block.
 
 **S4. The `unchecked` mark under the quality label.** On every optimal-quality frame the page shows two signals for
@@ -982,22 +982,22 @@ one fact: the grey *unchecked* mark top left and *Optimal quality* top right (`v
 *Removes* the mark when the series is paired (the label then says what is painted); the mark stays for a series with
 neither digests nor a pair, where it is the only signal. *No capability lost*: *NOT EXACT* (a failed digest) keeps its
 red mark; *Lossless check failed* keeps its red label. No test pins the mark today (`demo-check.mjs` reads the label,
-overlay and status line, not `#mark`), so the change needs a failing test first. *Saves*: the presenter no longer
-explains why an optimal-quality frame is "unchecked" while the label calls it optimal. *Risk*: low in code, but it is
+overlay and status line, not `#mark`), so the change needs a failing test first. *Saves*: explaining why an optimal-quality
+frame is "unchecked" while the label calls it optimal. *Risk*: low in code, but it is
 what the reader sees: the owner's.
 
 **S5. The status line names only what the demo varies.** It shows `client ts` and `view page` on every demo frame
 (`viewer.js` 142–143), choices no demo step varies and a reader cannot act on. *Removes* those two fields from the
 reader's line (they move to `?overlay=1`). *No capability lost*: `check.mjs` 229–230 asserts both on the status line
 and would read them from the overlay instead; `demo-check.mjs` parses only `frame N` from the status line. *Saves*: two
-terms (client, view) the presenter would otherwise define. *Risk*: low; `check.mjs`'s two asserts move with them.
+terms (client, view) a newcomer would otherwise need defined. *Risk*: low; `check.mjs`'s two asserts move with them.
 
 **S6. The WebSocket and race sessions out of the product build.** `ts/build.sh --product` (run by
 `deploy/Containerfile` line 80) bundles `ws-session.js` and `race-session.js` into the image, but no product page can
 load them: `head.js`'s `CLIENTS` names only `ts` (`session.js`) and `wasm`. Their users are `client/contract/
 adapters.ts`, `lab/harness/shell.js` and `scripts/perf_counts.mjs`, all outside the image. *Removes* two bundles from
 `--product` (the full build keeps them for the contract and the lab), and with them the question "is there a TCP path"
-for the demo: there is none, as decided ("no TCP for the fill unless proven"). *No capability lost*: the contract's
+on the demo path: there is none, as decided ("no TCP for the fill unless proven"). *No capability lost*: the contract's
 `transport-ws` and `transport-race` adapters (`client/contract/adapters.ts`) load the full build's bundles;
 `check_telemetry_absent.sh` and `check_worker_safe.sh` list the three bundles and would list one for the image;
 `deploy/check_equivalence.sh` in CI. *Saves*: little on screen, one honest answer in the image. *Risk*: low (build only).
@@ -1010,12 +1010,12 @@ the product modules carry lab settings through to the wire: `waitAhead` (control
 any more, each named by the line that measured it; the ones still deciding something stay. *No capability lost*:
 `run_check.sh`'s `--opts` rows name the levers in use (`fix`, lines 35–39); a lever no check or rig names is the
 candidate. *Saves*: a reader of `downloader.js` (696 lines) and `view-worker.js` stops meeting experiment arms beside
-the product's. *Risk*: medium; it touches the downloader two days before the demo. Recommended after 11-13, per lever,
+the product's. *Risk*: medium; it touches the downloader two days before the 11-13 build. Recommended after 11-13, per lever,
 with CLEAN-FIND's list.
 
 **S8. The `wasm` client on the demo path.** Reached only by a transport file naming `"client": "wasm"`; the demo's
-files never do. Two product clients are the owner's decision (2026-10-16), so nothing is proposed for removal; for the
-demo it costs only S5's status field. Listed so a presenter asked "which client" has the answer: `ts`, the default.
+files never do. Two product clients are the owner's decision (2026-10-16), so nothing is proposed for removal; on the
+demo path it costs only S5's status field. Listed so the question "which client" has an answer: `ts`, the default.
 
 **Kept, not candidates** (decided approaches): dav1d-WASM after a WebCodecs refusal and the `…-stored` series that
 shows it; the depth cut; the exact frame on a second downloader from its own server (no server or wire change); the
@@ -1035,7 +1035,7 @@ at `14605f41`. Nothing was measured here: every verdict reads MEASURE-1's rows (
 | # | verdict | for FIX-2 | the reason, in one line |
 | --- | --- | --- | --- |
 | P1 BBR | survives for its cells, corrected | no (owner, 13:30) | the gain is the 1 % iid cell's; `dbts_a1`'s `l` 0.29× is 0.37–0.55× against P4's identical arm; jump during the fill untimed |
-| P2 tiles | survives, corrected | no (after the demo) | same Q, not same quality: the coding error per arm is owed; `dbts_c1` timed at G 8, the demo's is G 16 |
+| P2 tiles | survives, corrected | no (after 11-13) | same Q, not same quality: the coding error per arm is owed; `dbts_c1` timed at G 8, the demo's is G 16 |
 | P3 wake | open, corrected | no | the lab arm calls `cancel()`, not `end_stream` alone; the phone row's 15 s dwell sits on the browser's 15 s ping |
 | P4 initial window | withdrawn (its rule) | no | a tie under loss, a real miss clean on `dbts_b1`; P1 + P4 untested |
 | P5 late dial | withdrawn (its rule) | no | inert; serves as an A/A floor of ±30 ms on the first picture |
@@ -1119,8 +1119,8 @@ converged, not a bound, and B's δ is what may set the rule on it.
 Theory and pre-registered protocols only; nothing built or measured. MEASURE-2 runs them, with an amendment before
 any run where the host forces one.* Read against MEASURE-1's rows at `4ab3ee0d` and the red team at `8527047e`; the
 demo tip is now `claude/demo-fixes-2` at `4ba95e1b`. Every decided approach is kept: `cubic-restart` stays the
-default and tiles wait until after the demo (the owner, 13:30), so every protocol here informs a decision after the
-demo or the phone runs, and none is for FIX-2. Labels as §Optimize: (S), (R), (D); every band is **an assumption**.
+default and tiles wait until after the 11-13 build (the owner, 13:30), so every protocol here informs a decision after
+11-13 or the phone runs, and none is for FIX-2. Labels as §Optimize: (S), (R), (D); every band is **an assumption**.
 
 | # | from | serves | expected effect (assumption) | runs (D) | order |
 | --- | --- | --- | --- | --- | --- |
@@ -1160,10 +1160,10 @@ has not been timed with tiles (R, red team P2 (3)).
 same Q, from the bytes having moved less than 1 % (D, a weak inference, which is why this is measured). The jump
 mid-group at G 16 is 0.70–0.85× of one tile's. At G 8 it was 0.73–0.84× (R). At G 16 there are about twice the
 sequential decodes per jump, so decode is a larger share and the ratio moves toward the per-frame 0.64–0.72× (D).
-**Cost.** None to the demo. Fourteen encodes: P2's six series and `dbts_c1-q8-g16-cut`, in both arms
+**Cost.** None to the demo path. Fourteen encodes: P2's six series and `dbts_c1-q8-g16-cut`, in both arms
 (`p2_encodes.sh`, ~15 min for P2's 18, R; P2's encodes were not kept). I2's metric at ≤ 0.27 CPU s a megapixel (R).
 
-**Protocol (pre-registered).** *Rule first:* 2 × 2 is ready for adoption after the demo if (1) on each of the seven
+**Protocol (pre-registered).** *Rule first:* 2 × 2 is ready for adoption after 11-13 if (1) on each of the seven
 series, its e and e_N ÷ σ are each ≤ 1.02× the one-tile series' (frame median and frame maximum both), and its max
 |Δ| does not rise by more than one source unit at the median frame; (2) every frame of both arms passes I1's digest
 through the product's WebCodecs route; (3) the jump on `dbts_c1-q8-g16-cut` (`End` under `&fill=0`) is ≤ 0.85×
@@ -1251,7 +1251,7 @@ cores), so the page ran two decoders, not three, under the pin. The 4-core one-t
 which of the decoder count or the tile threads makes it slow is not separated here.
 *(4)* Bytes 1.0001–1.0065×, under 1.03×; P2's other measured conditions stand as MEASURE-1 measured them.
 *Verdict:* not ready by the rule, on (1)'s max |Δ| on one series of seven; the jump's gain is about 2.7× larger than
-predicted on 4 cores and nil under the 2-core pin. Tiles wait until after the demo regardless (the owner, 13:30).
+predicted on 4 cores and nil under the 2-core pin. Tiles wait until after the 11-13 build regardless (the owner, 13:30).
 *Fixtures and limits:* three DBT volumes of one dataset; Q 8; one 4-core x86-64 cloud host without a GPU, headless
 Chromium's software decode, SwiftShader; the 2-core cell is `taskset`, not a phone.
 

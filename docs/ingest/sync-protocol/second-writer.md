@@ -3,8 +3,8 @@
 **Status: theory, 2026-10-28. Nothing decided, built or timed.** It answers one question for the owner and the
 product owner: if client applications may change metadata at the PACS (through the update API proposed in #148 and
 #176) while the PCS keeps sending its own corrections for the same study, what happens, and which conflict policies
-exist. Whether client-application updates exist at all, and through which path, is **open** with the team and the
-product owner (design state §5); this file does not settle it and recommends nothing beyond §6's deciding questions.
+exist. Whether client-application updates exist at all, and through which path, is **open**
+(design state §5); this file does not settle it and recommends nothing beyond §6's deciding questions.
 
 Read with, all unmerged drafts, cited by branch and commit: the design state `docs/ingest/pacs-receive-design.md`
 §2, §3, §5, §14 D3/D12/D13 (`claude/pacs-design-state`, #168, `f8b0bb2`); `docs/adr/metadata-updates.md` §5, §6, §8,
