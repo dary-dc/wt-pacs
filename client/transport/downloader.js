@@ -62,6 +62,9 @@ const queue = { ask: [], fill: [] };
 const wanted = new Set();
 /** The consumer's want, in its order, each frame until its bytes are here. docs/adr/frame-path.md §3, *Built* */
 let order = new Set();
+/** A level series' prefixes, kept for the session so a rest asked again still finds its own; rests landed before it. docs/client/design.md §Resolution preview */
+const prefixes = new Map();
+const parked = new Map();
 /** A run the want's head left, owed until an ask lands behind it: what the run wrote is here by then. docs/WIRE.md §An ask during a fill */
 const ended = new Set();
 
@@ -218,6 +221,30 @@ function arrived(index, frame) {
   watch();
   sessionBytes += frame.bytes.length + 8;
   if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) recycling ??= recycle().finally(() => { recycling = null; });
+  if (!cfg.levels) return landed(index, frame);
+  const F = cfg.levels.frames;
+  if (index < F) {
+    prefixes.set(index, frame.bytes.slice());
+    landed(index, frame);
+    const rest = parked.get(index);
+    parked.delete(index);
+    return void (rest && landed(index + F, joined(index, rest)));
+  }
+  if (!prefixes.has(index - F)) return void parked.set(index - F, frame);
+  landed(index, joined(index - F, frame));
+}
+
+/** Frame `i`'s prefix and its rest as one codestream, the rest's wire buffer back to the ring. */
+function joined(i, rest) {
+  const head = prefixes.get(i);
+  const bytes = new Uint8Array(head.length + rest.bytes.length);
+  bytes.set(head);
+  bytes.set(rest.bytes, head.length);
+  session?.releaseWireBuffer(rest.bytes.buffer);
+  return { ...rest, bytes };
+}
+
+function landed(index, frame) {
   const rec = records.get(index);
   // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/adr/frame-path.md §Experiment 2, *Run*;
   // so is a second copy of a frame in hand, a head that crossed on the run and on its ask.

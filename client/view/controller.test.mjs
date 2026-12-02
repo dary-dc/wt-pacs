@@ -13,12 +13,12 @@ const frame = (i, bits = 16) => ({
 });
 
 /** A controller on a series of `frames`, its paints and the client's calls recorded; `held` frames already here; `wants`, the worker view's store. */
-function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, paintAfter, lossy, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] } } = {}) {
+function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, paintAfter, lossy, level, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] } } = {}) {
   const painted = [];
   const calls = [];
   const events = [];
   const c = new Controller({
-    meta: { frameCount: frames, width, height, bitsStored, channels, ...(window && { window }), ...(lossy && { codec: "av1", lossy, exactSeries: "s" }) },
+    meta: { frameCount: frames, width, height, bitsStored, channels, ...(window && { window }), ...(lossy && { codec: "av1", lossy, exactSeries: "s" }), ...(level && { resolutionPreview: { level } }) },
     fillMode,
     size: { width: 2, height: 3, dpr: 1 },
     emit: (type, e) => events.push([type, e]),
@@ -826,6 +826,47 @@ test("a shown frame's route and WebCodecs refusal reach the overlay", async () =
   const { about } = events.filter(([t]) => t === "shown").at(-1)[1];
   assert.equal(about.route, "av1-dav1d");
   assert.equal(about.refusal, "undecodable: not a key frame");
+});
+
+/** A level picture: entry `i` of a level series, frame i at level 1, unchecked. docs/client/design.md §Resolution preview */
+const levelPicture = (i) => ({ ...frame(i), info: { ...frame(i).info, width: 2, height: 1, exact: "unchecked", route: "htj2k-level" } });
+
+/** A level series wants its frames' level pictures first, then their wholes; a frame whose whole is here wants no level picture. */
+test("a level series wants the level pictures first, then the wholes", () => {
+  const { c } = rig({ frames: 4, level: 1 });
+  assert.deepEqual(c.want(), [0, 1, 2, 3, 4, 5, 6, 7]);
+  c.take(frame(5));
+  assert.deepEqual(c.want(), [0, 2, 3, 4, 5, 6, 7]);
+});
+
+/** The level picture is painted first and marked; its whole, once here, is painted in its place and the picture let go. */
+test("a whole frame replaces its level picture", async () => {
+  const { c, painted, events } = rig({ frames: 2, level: 1 });
+  c.issuedAt = 0;
+  c.take(levelPicture(0));
+  await c.repaint();
+  assert.equal(painted.at(-1).f.info.route, "htj2k-level");
+  assert.equal(events.findLast(([t]) => t === "shown")[1].level, 1);
+  assert.notEqual(c.firstShownMs, null, "a level picture is the first picture");
+  assert.equal(c.fillMs, null);
+  c.take(frame(2));
+  await c.repaint();
+  assert.equal(painted.at(-1).f.info.exact, true);
+  assert.equal(events.findLast(([t]) => t === "shown")[1].level, undefined);
+  assert.equal(c.store.has(0), false, "the level picture is let go");
+  c.take(levelPicture(1));
+  assert.equal(c.fillMs, null, "a level picture does not end the fill");
+  c.take(frame(3));
+  assert.notEqual(c.fillMs, null, "the fill ends when every whole frame is here");
+});
+
+/** Past the budget, a whole frame is ranked by its frame's distance from the reader, not by its key's. */
+test("a level series' wholes are kept by their frame's distance", () => {
+  const { c } = rig({ frames: 10, level: 1, budget: 1 });
+  c.store.near = 0;
+  c.take(frame(10));
+  c.take(levelPicture(5));
+  assert.deepEqual([...c.store.keys()], [10]);
 });
 
 for (const [name, fn] of tests) {

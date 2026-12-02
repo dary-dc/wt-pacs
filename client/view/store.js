@@ -5,6 +5,7 @@ const same = (a, b) => a.length === b.length && a.every((i, k) => i === b[k]);
 
 export class FrameStore {
   #frames = new Map();
+  #n;
   #arrived;
   #budget;
   #waiting = new Map();
@@ -30,10 +31,11 @@ export class FrameStore {
   /** Frames read back from the cache that failed their check, each asked again. */
   reasked = 0;
 
-  /** `arrived(i, frame)` hears of each frame new here; `budget` is in frames. */
-  constructor({ arrived, budget = Infinity }) {
+  /** `arrived(i, frame)` hears of each frame new here; `budget` is in frames; key k is frame k mod `frames`. */
+  constructor({ arrived, budget = Infinity, frames = Infinity }) {
     this.#arrived = arrived;
     this.#budget = budget;
+    this.#n = frames;
   }
 
   has(i) {
@@ -59,6 +61,11 @@ export class FrameStore {
     const written = this.#write(i, frame);
     if (this.#frames.has(i)) ack();
     else written.then(ack);
+  }
+
+  /** A level picture its whole frame replaces. */
+  drop(i) {
+    this.#frames.delete(i);
   }
 
   /** The controller's want, in its order: its misses replace the last ones sent, unless they are the same. Returns them. */
@@ -135,7 +142,7 @@ export class FrameStore {
 
   /** The frame the want ranks last: one outside it first, then the farthest, and at equal distance the earlier. */
   #farthest() {
-    const rank = (i) => 2 * Math.abs(i - this.near) + (i < this.near);
+    const rank = (k) => 2 * Math.abs((k % this.#n) - this.near) + (k % this.#n < this.near);
     const last = (keys) => keys.reduce((far, i) => (far === null || rank(i) > rank(far) ? i : far), null);
     const held = [...this.#frames.keys()];
     return last(held.filter((i) => !this.#wanted.has(i))) ?? last(held);

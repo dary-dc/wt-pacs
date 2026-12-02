@@ -70,6 +70,10 @@ export class Controller {
   /** The last step's sign, and wantFrom's `toward`: that sign once two steps in a row agree, else 0, so a rock sets no direction. */
   #lastStep = 0;
   #toward = 0;
+  /** Under a level series, its level: entry `i` is frame i's level picture, entry n + i its whole. docs/client/design.md §Resolution preview */
+  #level;
+  /** Whole frames received: under a level series, its level pictures not counted. */
+  #wholes = 0;
   #fillMode;
   #emit;
   #voi = null;
@@ -97,10 +101,11 @@ export class Controller {
     this.#paintAfter = paintAfter;
     this.#window = budget;
     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
-    this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget });
+    this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget, frames: meta.frameCount });
     this.store.painted = () => this.#painting;
     this.#meta = meta;
     this.#n = meta.frameCount;
+    this.#level = meta.resolutionPreview?.level ?? 0;
     this.#cutShift = cutShift(meta);
     this.#fillMode = fillMode;
     this.paint = paint;
@@ -118,8 +123,11 @@ export class Controller {
     this.store.put(f.frameIndex, { info, arrived: now(), write: f.write }, f.ack);
   }
 
-  #arrived(i, { info }) {
+  #arrived(k, { info }) {
+    const i = k % this.#n;
+    if (k !== i) this.store.drop(i);
     this.received += 1;
+    if (k === this.#whole(i)) this.#wholes += 1;
     const e = info.exact;
     this.seen[e === true ? "exact" : e === false ? "inexact" : "unchecked"]++;
     if (info.route) this.seen.routes[info.route] = (this.seen.routes[info.route] ?? 0) + 1;
@@ -172,8 +180,9 @@ export class Controller {
           const drawn = this.lastPaint?.drawn ?? now();
           f.painted ??= drawn;
           this.paints += 1;
-          if (this.firstShownMs === null && f.info.exact === true) this.firstShownMs = drawn - this.issuedAt;
-          this.#emit("shown", { i, exact: f.info.exact, reason: f.info.reason, window: d.voi, firstShownMs: this.firstShownMs, quality: this.quality(i, f), about: about(f.info) });
+          const level = f.info.route === "htj2k-level" ? this.#level : undefined;
+          if (this.firstShownMs === null && (f.info.exact === true || level)) this.firstShownMs = drawn - this.issuedAt;
+          this.#emit("shown", { i, exact: f.info.exact, reason: f.info.reason, level, window: d.voi, firstShownMs: this.firstShownMs, quality: this.quality(i, f), about: about(f.info) });
         } catch (e) {
           this.#emit("failed", { scope: "worker", reason: `paint: ${e.message}` });
         }
@@ -219,7 +228,13 @@ export class Controller {
   want() {
     const want = wantFrom(this.current, this.#n, this.#fillMode, this.ascending, this.store.cache ? this.#n : this.#window, this.#group, this.#wantedGroups, this.#toward);
     this.#wantedGroups = new Set(want.map((i) => Math.floor(i / this.#group)));
-    return want;
+    if (!this.#level) return want;
+    return [...want.filter((i) => !this.store.has(this.#whole(i))), ...want.map((i) => this.#whole(i))];
+  }
+
+  /** The store's key for frame `i`'s whole frame. */
+  #whole(i) {
+    return this.#level ? this.#n + i : i;
   }
 
   /** The page view's downloader; past the window with no cache, each step's misses go through the store, as under the worker view. */
@@ -232,7 +247,9 @@ export class Controller {
 
   /** The fill's frames here: with no cache the window's held, else every arrival. */
   #have() {
-    return this.#fillMode && !this.store.cache ? this.want().filter((i) => this.store.has(i)).length : this.received;
+    if (!this.#fillMode || this.store.cache) return this.#wholes;
+    const frames = wantFrom(this.current, this.#n, true, this.ascending, this.store.cache ? this.#n : this.#window, this.#group, this.#wantedGroups, this.#toward);
+    return frames.filter((i) => this.store.has(this.#whole(i))).length;
   }
 
   #fillSize() {
@@ -241,12 +258,12 @@ export class Controller {
 
   /** Held, or withheld and so painted as nothing. */
   #paintable(i) {
-    return this.store.has(i) || this.store.withheld.has(i);
+    return this.store.has(i) || this.store.has(this.#whole(i)) || this.store.withheld.has(i);
   }
 
   /** The frame painted at `i`: its exact frame once that is here and checked, else the store's. */
   #shownFrame(i) {
-    return (this.#exact?.i === i && this.#exact.frame) || this.store.get(i);
+    return (this.#exact?.i === i && this.#exact.frame) || this.store.get(this.#whole(i)) || this.store.get(i);
   }
 
   /**
@@ -296,8 +313,8 @@ export class Controller {
       return this.#askAgain(i);
     }
     this.store.withhold(i, reason);
-    this.#emit("failed", { scope: "frame", i, reason });
-    if (i === this.current) this.repaint();
+    this.#emit("failed", { scope: "frame", i: i % this.#n, reason });
+    if (i % this.#n === this.current) this.repaint();
   }
 
   /** The worker view's want sent again with `i` owed; the page view's step asks it again if it is still the current frame. */

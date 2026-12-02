@@ -860,5 +860,42 @@ async function aFrameAskedDuringAFillIsDecodedOnce() {
 }
 await aFrameAskedDuringAFillIsDecodedOnce();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once: ok");
+/**
+ * A level series (docs/client/design.md §Resolution preview): a rest reaches its decoder joined to its prefix, prefix
+ * bytes first, whichever landed first; a prefix goes alone; a rest asked again finds the prefix still kept.
+ */
+async function aRestIsJoinedToItsPrefix() {
+  const decoded = new Map();
+  let gen;
+  globalThis.Worker = class {
+    postMessage(sent, transfer) {
+      // As a worker's port does: the bytes move, the sender's copy detached.
+      const m = sent.kind === "decode" ? structuredClone(sent, { transfer }) : sent;
+      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
+      if (m.kind === "decode") {
+        decoded.set(m.index, [...m.bytes].join());
+        gen = m.gen;
+        queueMicrotask(() => this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } }));
+      }
+    }
+    terminate() {}
+  };
+  const w = await wantWorld("levels", { decoders: 1, perDecoder: 8, decoderWorker: "x", levels: { frames: 3, level: 1 } });
+  await onmessage({ data: { kind: "fill", indices: [...Array(6).keys()] } });
+  const piece = (i, ...bytes) => ({ frameIndex: i, bytes: Uint8Array.from(bytes), timing: {} });
+  // Frame 1's rest lands before its prefix, as a re-ask after a loss can make it.
+  for (const f of [piece(0, 10, 11), piece(2, 30), piece(3, 12, 13), piece(4, 22), piece(1, 20, 21), piece(5, 31, 32)]) w.onFill(f);
+  for (let k = 0; k < 4; k++) await settle();
+  const got = [0, 1, 2, 3, 4, 5].map((i) => decoded.get(i)).join(" | ");
+  check(got === "10,11 | 20,21 | 30 | 10,11,12,13 | 20,21,22 | 30,31,32", `prefixes alone, each rest after its prefix (${got})`);
+  decoded.clear();
+  await onmessage({ data: { kind: "ack", index: 4, gen } });
+  await onmessage({ data: { kind: "ask", index: 4 } });
+  w.owed.shift()?.();
+  for (let k = 0; k < 4; k++) await settle();
+  check(decoded.get(4) === "20,21,0,0,0,0", `a rest asked again is joined to the kept prefix (${decoded.get(4)})`);
+}
+await aRestIsJoinedToItsPrefix();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, a rest joined to its prefix: ok");
 process.exit(failed ? 1 : 0);
