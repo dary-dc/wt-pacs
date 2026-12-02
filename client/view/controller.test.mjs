@@ -753,6 +753,16 @@ test("a whole frame replaces its level picture", async () => {
   assert.notEqual(c.fillMs, null, "the fill ends when every whole frame is here");
 });
 
+/** A level picture decoded after its whole, as decoders running side by side can deliver it, is let go and never painted. */
+test("a level picture after its whole is let go", async () => {
+  const { c, painted } = rig({ frames: 2, level: 1 });
+  c.take(frame(2));
+  c.take(levelPicture(0));
+  await c.repaint();
+  assert.equal(c.store.has(0), false);
+  assert.equal(painted.at(-1).f.info.route, undefined, "the whole is painted");
+});
+
 /** Past the budget, a whole frame is ranked by its frame's distance from the reader, not by its key's. */
 test("a level series' wholes are kept by their frame's distance", () => {
   const { c } = rig({ frames: 10, level: 1, budget: 1 });

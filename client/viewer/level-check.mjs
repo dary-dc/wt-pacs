@@ -17,7 +17,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../.
 const T = mkdtempSync(path.join(tmpdir(), "level-check-"));
 const children = [];
 process.on("exit", () => { for (const c of children) c.kill("SIGKILL"); rmSync(T, { recursive: true, force: true }); });
-const N = 3;
+const N = 24;
 
 const started = (child, re) => new Promise((resolve, reject) => {
   let out = "";
@@ -39,7 +39,7 @@ async function serve(sbnd, name) {
     "-days", "2", "-nodes", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"], { stdio: "ignore" });
   const hash = execFileSync("openssl", ["dgst", "-sha256", "-r"], { input: execFileSync("openssl", ["x509", "-in", cert, "-outform", "DER"]) }).toString().split(" ")[0];
   const port = await freeUdpPort();
-  const server = spawn(path.join(ROOT, process.env.CARGO_TARGET_DIR || "target", "release/series-server"),
+  const server = spawn(path.resolve(ROOT, process.env.CARGO_TARGET_DIR || "target", "release/series-server"),
     ["--port", String(port), "--bind", "127.0.0.1", "--series", sbnd, "--cert-pem", cert, "--key-pem", key], { stdio: ["ignore", "pipe", "inherit"] });
   children.push(server);
   await started(server, /transport=/);
@@ -53,7 +53,7 @@ const exact = { frameCount: N, codec: "htj2k", width: 160, height: 160, bitsStor
 mkdirSync(`${T}/frames`);
 for (let i = 0; i < N; i++) copyFileSync(path.join(ROOT, "client/contract/frames/grey-16.j2c"), `${T}/frames/${String(i).padStart(3, "0")}.htj2k`);
 writeFileSync(`${T}/grey.json`, JSON.stringify(exact));
-const pack = path.join(ROOT, process.env.CARGO_TARGET_DIR || "target", "release/pack-series");
+const pack = path.resolve(ROOT, process.env.CARGO_TARGET_DIR || "target", "release/pack-series");
 execFileSync(pack, ["--metadata", `${T}/grey.json`, "--frames", `${T}/frames`, "--output", `${T}/grey.sbnd`], { stdio: "ignore" });
 execFileSync("node", [path.join(ROOT, "scripts/level-series.mjs"), `${T}/frames`, `${T}/grey.json`, `${T}/grey-level`, "--pack", pack], { stdio: "ignore" });
 // The view is never dialled under these deliveries: its metadata alone names the pair.
@@ -84,10 +84,11 @@ async function load(context, parts) {
   await tab.waitForFunction(() => /fill \d+ ms|error/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
   // Every part on disk before the tab closes: the cache writes once the fill is quiet.
   await tab.waitForFunction(async (want) => {
-    const count = async (dir) => { let k = 0; for await (const h of dir.values()) k += h.kind === "file" ? 1 : await count(h); return k; };
+    const count = async (dir) => { let k = 0; for await (const [name, h] of dir.entries()) k += h.kind === "file" ? /^\d+$/.test(name) : await count(h); return k; };
     return (await count(await navigator.storage.getDirectory())) >= want;
   }, parts, { timeout: 10_000, polling: 100 }).catch(() => {});
-  await tab.waitForFunction(() => /read from the cache/.test(document.getElementById("metrics").textContent), null, { timeout: 5_000 }).catch(() => {});
+  // The metrics panel polls once a second: one poll after the fill.
+  await tab.waitForTimeout(1100);
   const r = { status: await tab.textContent("#status"), marks: await tab.evaluate(() => [...__marks]), metrics: await tab.textContent("#metrics") };
   await tab.close();
   return r;

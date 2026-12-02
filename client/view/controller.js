@@ -148,7 +148,9 @@ export class Controller {
 
   #arrived(k, { info }) {
     const i = k % this.#n;
-    if (k !== i) this.store.drop(i);
+    const whole = this.#whole(i);
+    if (k === whole && k !== i) this.store.drop(i);
+    if (k !== whole && this.store.has(whole)) this.store.drop(k);
     this.received += 1;
     if (k === this.#whole(i)) this.#wholes += 1;
     const e = info.exact;
