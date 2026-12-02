@@ -1,0 +1,9 @@
+void runs: 0
+worker fill: medians A 286, A2 280, B 288, M 287 ms (16 rounds)
+  A2 - A: median -21 ms [-42, +2]
+  B - A: median -3 ms [-27, +9]
+  M - A: median -2 ms [-30, +11]
+worker first picture: medians A 171, A2 163, B 166, M 174 ms (16 rounds)
+  A2 - A: median -10 ms [-42, +12]
+  B - A: median -2 ms [-15, +3]
+  M - A: median -6 ms [-24, +4]
