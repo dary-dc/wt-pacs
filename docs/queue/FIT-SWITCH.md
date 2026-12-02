@@ -1,22 +1,34 @@
-state: started
+state: blocked
 started: 2026-12-02 02:06 UTC
-heartbeat: 2026-12-02 02:49 UTC
+heartbeat: 2026-12-02 03:01 UTC
 by: THBMPNWc
-outputs: claude/fit-switch 9bb738d3a (decoder build e80b4248a, htj2k.js 3e4b54a03, downloader and view e7a7fed70, page and dev host b9f8b3a24); a draft PR into claude/eval-release to come
+outputs: claude/fit-switch 8a95e52c1 (11 commits on claude/eval-release 014822c5e); no PR yet: it could not be opened from this session; body FIT-SWITCH/pr-body.md
+## Result
+
+1. `?delivery=view|exact|level`; view the default, unchanged. level: a level series (`<exact>-level`, entry i < F
+   frame i's smallest prefix holding level L, F + i its rest) shows each frame's resolution preview, then the whole
+   frame checked by its digest; used where the frame shrinks onto the canvas by 2^L or more, else exact, said so.
+2. Decoder build: decodeLevel(level), OpenJPH info off; rebuilt, manifest updated. Maker: scripts/level-series.mjs.
+3. Tests: level.test.mjs (5/3 witness), downloader join, 4 controller/store, pair, screen, level-check.mjs (Chromium,
+   page and worker, fallback; in run_check.sh); 17 mutants killed (mutants.log).
+4. Timed (measured, time-rows.jsonl; ABBA 6 rounds, 1080 x 2100, link_impair.py): dbts_b1 first picture x0.59
+   CLEAN, x0.92 LTE against the view; its fill (exact wholes) x1.58 / x5.18. a1, c1 fall back to exact there.
+   Default path's decode x0.990 [0.954-1.003], a tie. Quality (b1, phone): 46.1 dB, SSIM 0.990, e_N/sigma 2.67.
+5. Gate --quick OK in 563 s on 8a95e52c1, skips named in pr-body.md.
+6. Fixtures and limits: three DBT volumes, one 4-core container, SwiftShader, Python relay, no phone, no real link;
+   LTE goodput ~12 of 50 Mbit/s not explained; one level a series; the deploy image serves no level series.
+
+For the owner: with ?delivery=level each slice arrives in two parts. The first, about a quarter of its bytes, is
+already the slice at half its width and height, exactly as its own file holds it, and is shown at once, marked as a
+preview; the rest follows and the full slice, checked bit for bit, replaces it. It applies only where the screen is at
+most half the slice's size, so nothing is enlarged. On the largest volume the first picture came in 0.59x the view's
+time; ending on lossless slices costs more than the view's lossy fill. View stays the default.
+
+Owner action (the one blocker): open the draft PR, head claude/fit-switch, base claude/eval-release, title
+"FIT-SWITCH: ?delivery=view|exact|level, the resolution preview from a level series", body FIT-SWITCH/pr-body.md.
+This session's PR creation was refused by its permission policy and no create-PR tool is attached. Then append
+FIT-SWITCH-REVIEW (a blind review of that PR, merged by the week's rule).
+
 ## Resume
 
-Pushed (claude/fit-switch, through 1fd90e633): the build's decodeLevel and quiet info stream; htj2k.js; the downloader's
-join; controller and store by entry; `?delivery=` in pair.js and viewer.js; dev-server.py --level-*;
-scripts/level-series.mjs (demo-series.sh runs it); client/viewer/level-check.mjs (in run_check.sh); client/README.md
-§Deliveries; glossary; lab/resolution-preview/{quality.py,time.mjs,decode-bench.mjs}. Every new test mutated, each
-mutant killed (log: docs/queue/FIT-SWITCH/mutants.log, to push).
-
-Measured so far (this 4-core container): default path's whole-frame decode, branch / parent 0.990 [IQR 0.954-1.003],
-dbts_b1 10 frames x 12, node (a tie). Quality on the canvases where L1 is used: dbts_b1 phone 1080x2100 PSNR median
-46.1 dB, SSIM 0.990, e_N/sigma 2.67; desktop 1920x1080 b1 46.1 dB / 0.991 / 2.35, c1 46.4 dB / 0.994 / 1.68; a1
-never at L1 on either; a1 and c1 fall back to exact on the phone.
-
-Done: the timing run, 72 loads, no errors (time-rows.jsonl); README §Deliveries has the table. Now: gate --quick, then the PR.
-(CLEAN and LTE, three volumes; series made by ingest_coded.py --codec htj2k and --lossy 8 8 [--depth-cut],
-level-series.mjs; ingest/tools.sh built with meson from a venv; dockerd and iproute2 by hand). If this session dies:
-re-make the series as above (about 15 min) and run it again; nothing else is owed but the PR and the line doc.
+Everything is pushed. Left: the PR above and its review row; then state: done.
