@@ -1,13 +1,15 @@
 state: started
 started: 2026-12-02 08:26 UTC
-heartbeat: 2026-12-02 08:29 UTC
+heartbeat: 2026-12-02 08:32 UTC
 by: 4gb1n1uw
-outputs: (pending) claude/window-v0-build, lab/window-v0/
+outputs: claude/window-v0-timed (from claude/window-v0-build dd17e31d8): lab/window-v0/jump.mjs 6f809f3cc, rows jump-1202.jsonl
 ## Resume
-Rig being built (nothing measured yet). Worktrees: v0 = claude/window-v0-build dd17e31d8, parent = claude/eval-release
-d15ef333c (PR 468's base). Fixtures: dbts_b1 and dbts_c1, exact + q8-g8 only, by a trimmed copy of
-scripts/demo-series.sh (SETS b1 c1, Q 8, G 8) into demo-series/; server `cargo build --release -p series-server`,
-`server/scripts/gen_dev_cert.sh`. Harness next: lab/window-v0/jump.mjs (steps.mjs's relay rig, worker view, the
-view worker's shown/progress events read off Worker messages), cells J1 J2 J3 x CLEAN LTE LOSS (ask-model.md §12.6),
-J1 first. Rows to lab/window-v0/jump-1202.jsonl on claude/window-v0-build, pushed as they land.
+Campaign running since 08:34 UTC (/tmp/claude-0/s/campaign.sh, lost with the container): cells J1, J3, J2 in that order,
+each LTE (21 runs, arms P V F), LOSS (21, P AA V F), CLEAN (9, P V F); P = parent d15ef333c default, AA = P again,
+V = dd17e31d8 ?window=v0, F = parent ?fill=0; dbts_b1-q8-g8 + dbts_b1 exact. Rows to lab/window-v0/jump-1202.jsonl on
+claude/window-v0-timed, committed as they land. A resume: rebuild the rig (worktrees /home/user/v0 =
+claude/window-v0-timed, /home/user/parent = d15ef333c; `cargo build --release -p series-server`,
+`server/scripts/gen_dev_cert.sh`; fixtures by scripts/demo-series.sh with SETS=(dbts_b1 dbts_c1) QS=(8) GS=(8)), then
+rerun jump.mjs with FIRST= the next round for the cells missing in the pushed rows (each visit ~5-10 s).
+Next: summarise per cell (median, ratio V/P against tolerance max(30 ms, 5 %, |AA/P - 1|)), verdict by §12.6, §12.14.
 ## Result
