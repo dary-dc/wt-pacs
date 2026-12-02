@@ -307,9 +307,8 @@ steps 3 and 4.
   as forbidden topics and strings. The work queue's rows run in parallel while the usage window is free.
 * 2026-11-11 (carried from `e5b20cba:docs/lines/optimal-quality.md` §Decisions): the unification is done while building
   the demo, limited to what the demo touches (one path into `main`, one name per concept, one implementation per job
-  on the demo path); the rest follows after 2026-11-13. "I cannot show to the team something that I don't know what
-  it's doing, or I cannot explain": understanding is a requirement of the demo, so the team can keep contributing and
-  steering; simplification, cleaning, names, defaults and an essentials-first explanation are investigated first,
+  on the demo path); the rest follows after 2026-11-13. Nothing goes in that the owner cannot explain: understanding is a
+  requirement of the demo, so contributors can keep steering; simplification, cleaning, names, defaults and an essentials-first explanation are investigated first,
   findings only, and the owner decides what goes in and when. The reading pass starts from the essential points and
   goes deeper only if time allows. Two separate sessions, simplification and design improvement once the stack is
   unified, proposals only. The phone run's laptop takes no installs: the minimum is found from what is present, and
