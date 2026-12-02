@@ -1,0 +1,17 @@
+visits 81, kept 70, void 11, failed 0
+
+## CLEAN
+first picture from navigation, ms  T    666.6  T2    666.6  W    650.7  W/T 0.979  T2/T 1.013  n 11  mdl 0.084  not conclusive
+first picture from connect, ms     T    552.4  T2    544.2  W    539.2  W/T 1.010  T2/T 1.044  n 11  mdl 0.077  not conclusive
+view fill from connect, ms         T   2381.9  T2   2417.1  W   2491.8  W/T 1.046  T2/T 1.010  n 11  mdl 0.035  tie
+scroll step, median ms             T     30.0  T2     30.0  W     30.0  W/T 1.000  T2/T 1.000  n 11  mdl 0.001  tie
+scroll step, p90 ms                T     43.0  T2     42.5  W     43.0  W/T 1.000  T2/T 1.000  n 11  mdl 0.044  tie
+scroll steps over 100 ms           T        1  T2        0  W        0  (totals over the kept visits)
+
+## LOSS
+first picture from navigation, ms  T    946.4  T2    943.0  W    894.3  W/T 0.970  T2/T 0.975  n 11  mdl 0.069  not conclusive
+first picture from connect, ms     T    829.7  T2    828.1  W    777.0  W/T 0.977  T2/T 0.971  n 11  mdl 0.026  tie
+view fill from connect, ms         T   8227.4  T2   9604.1  W   9182.4  W/T 1.196  T2/T 1.112  n 11  mdl 0.175  not conclusive
+scroll step, median ms             T     33.0  T2     34.0  W     32.5  W/T 0.969  T2/T 1.000  n 11  mdl 0.055  not conclusive
+scroll step, p90 ms                T    466.0  T2    527.0  W    434.5  W/T 0.914  T2/T 1.063  n 11  mdl 0.355  not conclusive
+scroll steps over 100 ms           T      260  T2      291  W      254  (totals over the kept visits)

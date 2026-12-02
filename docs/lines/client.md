@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-02 (§Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -47,8 +47,10 @@ on lossy wireless; bit-exact; fill and latency both count.
 5. The WebGL painter proved on a real GPU.
 6. The carrier on fast stable links (2026-12-02, row QUIC-TCP-SOURCES, theory from sources): a WebSocket may match
    WebTransport there and beat it only where the browser's QUIC receive binds (~500-600 Mbit/s on desktops, unknown on
-   a phone); a fill over `?client=ws` against WebTransport with one controller on both is proposed, not queued
-   (`docs/queue/QUIC-TCP-SOURCES/notes.md` on `claude/work-ledger`).
+   a phone). **Measured 2026-12-02, row WS-VS-WT-CELLS** (`docs/queue/WS-VS-WT-CELLS.md` on `claude/work-ledger`):
+   on the packet-layer relay, Cubic on both, `dbts_b1-q8-g8`, the WebSocket ties WebTransport on CLEAN (90 Mbit/s:
+   fill, scroll) and to the first picture on LOSS (20 Mbit/s, 1 %); the rest is not conclusive at n = 11. A cloud host
+   and a userspace relay, no phone, nothing above 90 Mbit/s: next week's real-link runs decide, not this.
 7. From the PCS contract: `sf.jxl` needs a JPEG XL decoder unless the PACS transcodes; G > 1 for AV1 cine is asked
    of the PCS team ([`codecs.md`](codecs.md)).
 
