@@ -257,10 +257,11 @@ series of a pair, under the default view (`?view=page`, no URL flags):
    frame in place, and nothing else*).
 7. **The label is decided in one place.** `Controller.quality(i, f)`: *Lossless* only for the exact series' frame,
    checked `true`, on the `shown` that follows its paint; *fetching lossless…* while asked; *Lossless check failed*
-   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest or a failed ask, and
-   `l` asks again. Held by `view/controller.test.mjs` (*the label never says lossless before the checksum passes*; *a
-   failed exact request can be asked again on the same frame*) and, in Chromium, `viewer/demo-check.mjs` (a wrong
-   digest never reads *Lossless*).
+   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest, a refusal, or a
+   lost ask (`lost`, as below) lost again after its one re-ask 1 s later, *fetching lossless…* meanwhile while the
+   reader stays; `l` asks again. Held by `view/controller.test.mjs` (*the label never says lossless before the checksum
+   passes*; *a failed exact request can be asked again on the same frame*; the five *exact ask* tests of #378) and, in
+   Chromium, `viewer/demo-check.mjs` (a wrong digest never reads *Lossless*).
 8. **No mark beside an optimal-quality frame; the label is green.** Its metadata carries no digests, since there is no
    source to check an optimal-quality frame against; the label says what it is, so only *NOT EXACT* is marked beside it
    (`viewer/screen.test.mjs`). The status line's *no digest* count is the same fact.
