@@ -141,7 +141,8 @@ test("a step wraps and is the view worker's show", () => {
 
 /**
  * The product's cine runs on the view worker's own timer, the next frame one period after the current one; while it
- * plays, the page's current frame is the one the view worker painted, and after the pause a step moves from there.
+ * plays, the page's current frame is the one the view worker painted or withheld, and after the pause a step moves from
+ * there.
  */
 test("the cine is the view worker's, and the page follows what it paints", () => {
   const { view, worker, events } = rig();
@@ -156,6 +157,9 @@ test("the cine is the view worker's, and the page follows what it paints", () =>
   worker.onmessage({ data: { kind: "event", type: "shown", i: 2 } });
   assert.equal(view.current, 2);
   assert.deepEqual(events.at(-1), ["shown", { kind: "event", type: "shown", i: 2 }]);
+  worker.onmessage({ data: { kind: "event", type: "withheld", i: 0, reason: "refused" } });
+  assert.equal(view.current, 0);
+  worker.onmessage({ data: { kind: "event", type: "shown", i: 2 } });
   view.pause();
   assert.equal(view.playing, false);
   worker.onmessage({ data: { kind: "event", type: "shown", i: 0 } });

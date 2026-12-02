@@ -17,11 +17,12 @@ Since 2026-12-02 (SIMPLIFY-BUILD-VIEW, `claude/simplify-build-view`, PR 466, a d
 worker is the one view, on phones and desktops, as round 2 picked it (row VIEW-DECISION). Removed: `?view=page` (refused
 by name), the page view's path in `viewer.js`, the controller's ask-by-ask path, the four start settings (now the code:
 the page dials, the worker boots before the metadata, WebGL after the dial, a short want rides the dial) and the
-page's cine timer (`play` runs on the view worker's own). **The page view's last commit is `014822c5e`**
-(`claude/eval-release` before the removal); the tag the queue asked for, `view/page-last`, is not pushed: the cloud's git
-proxy refused it (HTTP 403). From a machine that can: `git tag view/page-last 014822c5e && git push origin view/page-last`.
-Reviewed 2026-12-02 (SIMPLIFY-BUILD-VIEW-REVIEW, PR 466 §Review): not merged, 16 files conflict with the release;
-SIMPLIFY-BUILD-VIEW-FIX rebuilds it there and times it again, and the page view's last commit moves with it.
+page's cine timer (`play` runs on the view worker's own). Reviewed (SIMPLIFY-BUILD-VIEW-REVIEW, PR 466 §Review): 16 files
+conflicted with the release; SIMPLIFY-BUILD-VIEW-FIX merged `claude/eval-release` `86f19817d` in and redid the removal
+over the cache, the re-ask, `?client=ws` and window v0 (PR 466 §Fix). **The page view's last commit is
+`86f19817d`** (`claude/eval-release` as merged in, with the downloader's cache); the tag `view/page-last` is not pushed:
+the cloud's git proxy refused it (HTTP 403, SIMPLIFY-BUILD-VIEW). From a machine that can:
+`git tag view/page-last 86f19817d9da2bcbf05b5ff2dac6d57076e2dac9 && git push origin view/page-last`.
 
 ## In flight
 
