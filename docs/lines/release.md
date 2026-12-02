@@ -267,6 +267,11 @@ small enough that every open item has an owner and a next step.
    at its commit, the window and cache called unbuilt), about 70 numbers true to their sources; findings in each PR's
    body; rows DESIGN-PAGES-FIX and -FIX-REVIEW appended. Nothing measured.
 
+
+**DOCS-GENERIC (2026-12-03).** The documents now describe only the project. Meetings, presenters, weekdays and a
+demonstration's date are reworded, and every decision, date, number and source is kept. The before and after search,
+with each remaining hit's reason: `claude/work-ledger:docs/queue/DOCS-GENERIC/` (draft PR 475, gate green).
+
 ## Unification (the owner, 2026-11-09)
 
 Every build adds code paths, tests and terms; before the owner steps back from steering, the repository is unified so
