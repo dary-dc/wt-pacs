@@ -772,6 +772,47 @@ test("a level series' wholes are kept by their frame's distance", () => {
   assert.deepEqual([...c.store.keys()], [10]);
 });
 
+/** A level picture landing after its whole, into a full store, is not put: it evicts no other frame's whole. */
+test("a late level picture into a full store evicts no whole", () => {
+  const { c } = rig({ frames: 10, level: 1, budget: 2 });
+  c.take(frame(10));
+  c.take(frame(11));
+  c.take(levelPicture(0));
+  assert.deepEqual([...c.store.keys()].sort(), [10, 11]);
+});
+
+/** With the budget the window, a late level picture landing last leaves the window's wholes held and the fill complete. */
+test("a late level picture landing last keeps the window whole", () => {
+  const { c } = rig({ frames: 10, level: 1, budget: 2 });
+  c.issuedAt = 0;
+  c.take(levelPicture(1));
+  c.take(frame(10));
+  c.take(frame(11));
+  c.take(levelPicture(0));
+  assert.deepEqual([...c.store.keys()].sort(), [10, 11]);
+  assert.notEqual(c.fillMs, null);
+});
+
+/** A whole lets its own level picture go before it is put, so a full store evicts no other frame's level picture. */
+test("the first whole past a full budget evicts only its own level picture", () => {
+  const { c } = rig({ frames: 10, level: 1, budget: 2 });
+  c.take(levelPicture(0));
+  c.take(levelPicture(1));
+  c.take(frame(10));
+  assert.deepEqual([...c.store.keys()].sort(), [1, 10]);
+});
+
+/** A step to a frame not held resolves when its whole arrives first: the late level picture is never put. */
+test("a step settles on the whole when it beats its level picture", async () => {
+  const { c } = rig({ frames: 4, level: 1 });
+  let settled = false;
+  c.show(2).then(() => (settled = true));
+  c.take(frame(6));
+  c.take(levelPicture(2));
+  await new Promise((r) => setTimeout(r));
+  assert.equal(settled, true);
+});
+
 /** `?metrics=1`: the window held, the frames decoded ahead in the reading direction, the means of wire, decode and paint times, the frames read from the cache, and the downloader's answer. */
 test("the metrics count what arrived and what is held ahead", async () => {
   const { c } = rig({ frames: 8, paint: () => ({ ms: 4 }) });

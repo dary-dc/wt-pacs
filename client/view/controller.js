@@ -142,15 +142,18 @@ export class Controller {
       f.ack?.();
       return this.refused(f.frameIndex, `a depth cut's frame decoded at ${f.info.bits} bits, not ${CUT_DEPTH}`);
     }
+    const k = f.frameIndex;
+    const i = k % this.#n;
+    const whole = this.#whole(i);
+    // Decided before the put, which trims the store to its budget: a late level picture would evict a whole.
+    if (k !== whole && this.store.has(whole)) return void f.ack?.();
+    if (k === whole && k !== i) this.store.drop(i);
     const info = this.#cutShift ? { ...f.info, cutShift: this.#cutShift } : f.info;
-    this.store.put(f.frameIndex, { info, arrived: now() }, f.ack);
+    this.store.put(k, { info, arrived: now() }, f.ack);
   }
 
   #arrived(k, { info }) {
     const i = k % this.#n;
-    const whole = this.#whole(i);
-    if (k === whole && k !== i) this.store.drop(i);
-    if (k !== whole && this.store.has(whole)) this.store.drop(k);
     this.received += 1;
     if (k === this.#whole(i)) this.#wholes += 1;
     const e = info.exact;
@@ -231,7 +234,9 @@ export class Controller {
     if (this.#exact?.i !== this.current) this.#exact = null;
     this.store.near = this.current;
     this.store.want(this.want(), this.decodeFirst);
-    return this.#paintable(this.current) ? this.repaint() : this.store.arrival(this.current);
+    if (this.#paintable(this.current)) return this.repaint();
+    const c = this.current;
+    return this.#level ? Promise.race([this.store.arrival(c), this.store.arrival(this.#whole(c))]) : this.store.arrival(c);
   }
 
   /** The want stops at the window: a frame let go is asked again, and the downloader reads it from its cache. */
