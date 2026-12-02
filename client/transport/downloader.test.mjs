@@ -861,7 +861,7 @@ async function aFrameAskedDuringAFillIsDecodedOnce() {
 await aFrameAskedDuringAFillIsDecodedOnce();
 
 /**
- * A level series (docs/client/design.md §Resolution preview): a rest reaches its decoder joined to its prefix, prefix
+ * A level series (client/README.md §Deliveries): a rest reaches its decoder joined to its prefix, prefix
  * bytes first, whichever landed first; a prefix goes alone; a rest asked again finds the prefix still kept.
  */
 async function aRestIsJoinedToItsPrefix() {

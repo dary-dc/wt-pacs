@@ -4,7 +4,7 @@ import { instantiate } from "./wasm-glue.js";
 
 let M = null;
 let dec = null;
-/** A level series' `{ frames, level }`: an entry below `frames` is a prefix, decoded at `level`. docs/client/design.md §Resolution preview */
+/** A level series' `{ frames, level }`: an entry below `frames` is a prefix, decoded at `level` by decodeLevel, which the prebuilt package lacks. client/README.md §Deliveries */
 let levels = null;
 
 /** Sign-extend narrow samples (JS shifts are 32-bit) and take the range in one pass — docs/decode/README.md §The range pass. */
@@ -56,7 +56,6 @@ function decodeWith(dec, bytes, level) {
   // Already a Uint8Array over the transferred buffer; wrapping it again is a copy. docs/decode/README.md §The range pass
   dec.getEncodedBuffer(bytes.length).set(bytes);
   dec.readHeader();
-  // decode() for a whole frame: the prebuilt package that can stand in for this build has no decodeLevel.
   if (level) dec.decodeLevel(level);
   else dec.decode();
   const info = dec.getFrameInfo();

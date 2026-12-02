@@ -62,7 +62,7 @@ const queue = { ask: [], fill: [] };
 const wanted = new Set();
 /** The consumer's want, in its order, each frame until its bytes are here. docs/adr/frame-path.md §3, *Built* */
 let order = new Set();
-/** A level series' prefixes, kept for the session so a rest asked again still finds its own; rests landed before it. docs/client/design.md §Resolution preview */
+/** A level series' prefixes, kept for the session so a rest asked again still finds its own; rests landed before it. client/README.md §Deliveries */
 const prefixes = new Map();
 const parked = new Map();
 /** A run the want's head left, owed until an ask lands behind it: what the run wrote is here by then. docs/WIRE.md §An ask during a fill */

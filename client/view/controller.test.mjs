@@ -828,7 +828,7 @@ test("a shown frame's route and WebCodecs refusal reach the overlay", async () =
   assert.equal(about.refusal, "undecodable: not a key frame");
 });
 
-/** A level picture: entry `i` of a level series, frame i at level 1, unchecked. docs/client/design.md §Resolution preview */
+/** A level picture: entry `i` of a level series, frame i at level 1, unchecked. client/README.md §Deliveries */
 const levelPicture = (i) => ({ ...frame(i), info: { ...frame(i).info, width: 2, height: 1, exact: "unchecked", route: "htj2k-level" } });
 
 /** A level series wants its frames' level pictures first, then their wholes; a frame whose whole is here wants no level picture. */

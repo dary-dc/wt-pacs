@@ -70,7 +70,7 @@ export class Controller {
   /** The last step's sign, and wantFrom's `toward`: that sign once two steps in a row agree, else 0, so a rock sets no direction. */
   #lastStep = 0;
   #toward = 0;
-  /** Under a level series, its level: entry `i` is frame i's level picture, entry n + i its whole. docs/client/design.md §Resolution preview */
+  /** Under a level series, its level: entry `i` is frame i's level picture, entry n + i its whole. client/README.md §Deliveries */
   #level;
   /** Whole frames received: under a level series, its level pictures not counted. */
   #wholes = 0;
