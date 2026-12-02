@@ -1,8 +1,9 @@
 /**
  * A crafted link to the product's page is refused: each lab parameter, opened on a host that does not serve lab/
  * as the web image does not, stops the page before it fetches, imports or dials what the link names. On a host that
- * serves lab/ the same parameters are honoured, which shows the test would see them. A transport file naming a client
- * the page does not know is refused by name, before the WASM client's code is fetched or anything dialled.
+ * serves lab/ the same parameters are honoured, which shows the test would see them. A transport file or a `?client=`
+ * naming a client the page does not know is refused by name, before the WASM client's code is fetched or anything
+ * dialled; `?client=ws` dials the transport file's URL over a WebSocket, and no QUIC.
  * client/README.md §The viewer
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/crafted.mjs
@@ -64,28 +65,35 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const failures = [];
 
-/** The page opened on `query`: its status line, what it fetched under /crafted/, and which ports it dialled. */
+/** The page opened on `query`: its status line, what it fetched under /crafted/, which ports it dialled and the WebSockets it opened. */
 async function open(query) {
   requests.length = 0;
   honest.dialled = crafted.dialled = false;
   const tab = await browser.newPage();
+  const sockets = [];
+  tab.on("websocket", (ws) => sockets.push(ws.url()));
   tab.on("pageerror", () => {});
   await tab.goto(`${base}?${new URLSearchParams(query)}`);
   const t0 = Date.now();
-  while (Date.now() - t0 < 5000 && !honest.dialled && !crafted.dialled && !requests.some((r) => r.startsWith("/crafted/"))) {
+  while (Date.now() - t0 < 5000 && !honest.dialled && !crafted.dialled && !sockets.length && !requests.some((r) => r.startsWith("/crafted/"))) {
     if (/refused/.test(await tab.textContent("#status"))) break;
     await new Promise((r) => setTimeout(r, 50));
   }
   // A dial, once the page has passed the point where it would refuse, follows within a few ms; a second is ample.
   await new Promise((r) => setTimeout(r, 1000));
   const seen = { status: await tab.textContent("#status"), fetched: requests.filter((r) => r.startsWith("/crafted/")), honest: honest.dialled, crafted: crafted.dialled,
-    wasm: requests.filter((r) => r.startsWith("/client/transport/wasm/")) };
+    wasm: requests.filter((r) => r.startsWith("/client/transport/wasm/")), sockets, wsBundle: requests.includes("/client/transport/ts/dist/ws-session.js") };
   await tab.close();
   return seen;
 }
 
 const plain = await open({});
-if (!plain.honest || plain.crafted) failures.push(`a plain link did not dial the transport file's URL alone: ${JSON.stringify(plain)}`);
+if (!plain.honest || plain.crafted || plain.sockets.length || plain.wsBundle) failures.push(`a plain link did not dial the transport file's URL alone: ${JSON.stringify(plain)}`);
+
+const ws = await open({ client: "ws" });
+const overTcp = ws.sockets.length === 1 && ws.sockets[0].startsWith(`wss://127.0.0.1:${honest.address().port}/`) && !ws.honest && !ws.crafted && ws.status.includes("client ws");
+console.log(`${overTcp ? "ok  " : "FAIL"} ?client=ws dials the transport file's URL over a WebSocket alone: ${JSON.stringify(ws)}`);
+if (!overTcp) failures.push(`?client=ws did not reach the WebSocket client`);
 
 for (const [name, query] of Object.entries(LINKS)) {
   const r = await open(query);
@@ -102,6 +110,12 @@ for (const name of ["rust", "toString"]) {
   if (!ok) failures.push(`client "${name}" was not refused by name with nothing loaded`);
 }
 client = undefined;
+{
+  const r = await open({ client: "rust" });
+  const ok = r.status.includes(`refused: client "rust"`) && !r.wasm.length && !r.honest && !r.crafted && !r.sockets.length;
+  console.log(`${ok ? "ok  " : "FAIL"} ?client=rust: ${JSON.stringify(r)}`);
+  if (!ok) failures.push(`?client=rust was not refused by name with nothing loaded`);
+}
 
 serveLab = true;
 for (const name of ["wt", "metadata"]) {
@@ -116,5 +130,5 @@ host.close();
 honest.close();
 crafted.close();
 for (const f of failures) console.log(`FAIL: ${f}`);
-console.log(failures.length ? `crafted links: ${failures.length} failing` : `crafted links: ${Object.keys(LINKS).length} refused on the product's host, honoured where lab/ is served; 2 unknown clients refused`);
+console.log(failures.length ? `crafted links: ${failures.length} failing` : `crafted links: ${Object.keys(LINKS).length} refused on the product's host, honoured where lab/ is served; 3 unknown clients refused; ?client=ws over a WebSocket`);
 process.exit(failures.length ? 1 : 0);
