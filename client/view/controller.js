@@ -38,6 +38,22 @@ function nearestGroups(c, n, w, g, wanted, toward) {
   return [...Array(Math.ceil(n / g)).keys()].sort((a, b) => rank(a) - rank(b) || b - a).slice(0, Math.max(2, Math.floor(w / g)));
 }
 
+/**
+ * Keep-ahead's want: every frame of `n` in whole groups of `g`, the reader moving `toward` ±1 its own group first, then
+ * the groups ahead, then behind, each by distance; still, nearest first, a `wanted` group a frame nearer. `decode`, the
+ * first frames of the order the store holds: as many groups as `w` frames hold, at least two. ask-model.md §12.1
+ */
+export function windowOrder(c, n, w, g, wanted = new Set(), toward = 0) {
+  const own = Math.floor(c / g);
+  const distance = (j) => Math.max(j * g - c, c - (j * g + g - 1), 0);
+  const side = (j) => (j === own ? 0 : Math.sign(j - own) === toward ? 1 : 2);
+  const rank = toward ? (j) => side(j) * n + distance(j) : (j) => distance(j) - wanted.has(j);
+  const groups = [...Array(Math.ceil(n / g)).keys()].sort((a, b) => rank(a) - rank(b) || b - a);
+  const order = groups.flatMap((j) => Array.from({ length: Math.min(g, n - j * g) }, (_, k) => j * g + k));
+  const held = groups.slice(0, g > 1 ? Math.max(2, Math.floor(w / g)) : w);
+  return { order, decode: held.reduce((sum, j) => sum + Math.min(g, n - j * g), 0) };
+}
+
 /** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB; a sample is one byte at 8 bits or in colour, else two. */
 export function memoryWindow({ width, height, channels = 1, bitsStored }) {
   const sample = channels === 3 || bitsStored <= 8 ? 1 : 2;
@@ -71,6 +87,9 @@ export class Controller {
   #lastStep = 0;
   #toward = 0;
   #fillMode;
+  /** `?window=v0`, where the memory window holds less than the series: the want is the whole series, its first `decodeFirst` frames decoded. */
+  #keepAhead;
+  decodeFirst = Infinity;
   #emit;
   #voi = null;
   #invert = false;
@@ -93,7 +112,7 @@ export class Controller {
   #lostOnce = new Set();
 
   /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
-  constructor({ meta, fillMode, paint, emit, size, budget = memoryWindow(meta), paintAfter = null }) {
+  constructor({ meta, fillMode, keepAhead = false, paint, emit, size, budget = memoryWindow(meta), paintAfter = null }) {
     this.#paintAfter = paintAfter;
     this.#window = budget;
     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
@@ -102,6 +121,7 @@ export class Controller {
     this.#n = meta.frameCount;
     this.#cutShift = cutShift(meta);
     this.#fillMode = fillMode;
+    this.#keepAhead = keepAhead && fillMode && budget < this.#n;
     this.paint = paint;
     this.#emit = emit;
     this.size = size;
@@ -191,7 +211,7 @@ export class Controller {
     if (this.#exact?.i !== this.current) this.#exact = null;
     this.store.near = this.current;
     if (this.store.downloader) {
-      this.store.want(this.want());
+      this.store.want(this.want(), this.decodeFirst);
       return this.#paintable(this.current) ? this.repaint() : this.store.arrival(this.current);
     }
     if (this.#paintable(this.current)) return this.repaint();
@@ -216,9 +236,16 @@ export class Controller {
 
   /** The want stops at the window: a frame let go is asked again, and the downloader reads it from its cache. */
   want() {
-    const want = wantFrom(this.current, this.#n, this.#fillMode, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward);
-    this.#wantedGroups = new Set(want.map((i) => Math.floor(i / this.#group)));
-    return want;
+    const { order, decode } = this.#parts();
+    this.decodeFirst = decode;
+    this.#wantedGroups = new Set(order.slice(0, decode).map((i) => Math.floor(i / this.#group)));
+    return order;
+  }
+
+  #parts() {
+    if (this.#keepAhead) return windowOrder(this.current, this.#n, this.#window, this.#group, this.#wantedGroups, this.#toward);
+    const order = wantFrom(this.current, this.#n, this.#fillMode, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward);
+    return { order, decode: order.length };
   }
 
   /** The page view's downloader; past the window, each step's misses go through the store, as under the worker view. */
@@ -231,10 +258,11 @@ export class Controller {
 
   /** The fill's frames here: the window's held. */
   #have() {
-    return this.#fillMode ? this.want().filter((i) => this.store.has(i)).length : this.received;
+    return this.#fillMode ? this.want().slice(0, this.decodeFirst).filter((i) => this.store.has(i)).length : this.received;
   }
 
   #fillSize() {
+    if (this.#keepAhead) return this.#parts().decode;
     return wantFrom(this.current, this.#n, true, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward).length;
   }
 
@@ -303,7 +331,7 @@ export class Controller {
   #askAgain(i) {
     if (this.store.downloader) {
       this.store.lost(i);
-      return void this.store.want(this.want());
+      return void this.store.want(this.want(), this.decodeFirst);
     }
     queueMicrotask(() => i === this.current && this.show(i));
   }
