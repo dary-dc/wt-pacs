@@ -7,6 +7,7 @@ import { asPainted, Controller, FIT, memoryWindow, wantFrom } from "/client/view
 import { View, ViewWorker } from "/client/view/view.js";
 import { checkPair, pairOf } from "/client/viewer/pair.js";
 import { buttonOf, labelOf, lastError, markOf, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
+import { metricsText } from "/client/viewer/metrics.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 
 const q = new URLSearchParams(location.search);
@@ -192,6 +193,18 @@ const pair = await pairing.catch((e) => {
 view = new View(n, controller ?? worker);
 sliceEl.hidden = false;
 if (pair) connectExact();
+
+/** `?metrics=1`: the live panel, polled once a second, the poll after the last one's answer. */
+async function pollMetrics(before = null) {
+  const m = await view.metrics();
+  metricsEl.textContent = metricsText(m, before);
+  setTimeout(() => pollMetrics(m), 1000);
+}
+const metricsEl = document.getElementById("metrics");
+if (q.get("metrics") === "1") {
+  metricsEl.hidden = false;
+  pollMetrics();
+}
 
 /** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
 async function connectExact() {

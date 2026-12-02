@@ -88,5 +88,18 @@ async function aWriteInFlightIsRead() {
 }
 await aWriteInFlightIsRead();
 
-console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, a flipped byte, a full store, no store, a write in flight: ok");
+/** `?metrics=1`'s count: each frame kept once, on disk, in flight or in memory, and a rewrite adds none. Mutants: no frame in flight counted; none in memory. */
+async function theCountIsTheFramesKept() {
+  const cache = await opened(standInRoot(300));
+  await cache.write(0, bytesOf(0, 100));
+  const writing = cache.write(1, bytesOf(1, 100));
+  check(cache.count() === 2, `a frame on disk and one in flight count 2 (${cache.count()})`);
+  await writing;
+  await cache.write(1, bytesOf(1, 100));
+  await cache.write(2, bytesOf(2, 100));
+  check(!cache.onDisk() && cache.count() === 3, `a rewrite adds none, and a frame past the quota, in memory, counts (${cache.count()})`);
+}
+await theCountIsTheFramesKept();
+
+console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, a flipped byte, a full store, no store, a write in flight, the count: ok");
 process.exit(failed ? 1 : 0);

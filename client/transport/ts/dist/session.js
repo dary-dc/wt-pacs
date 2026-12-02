@@ -371,6 +371,11 @@ var TransportSession = class _TransportSession extends FrameSession {
     } catch {
     }
   }
+  /** The connection's own counters where the browser keeps them (WebTransport `getStats`); times in ms. */
+  async link() {
+    const s = await this.transport.getStats?.().catch(() => null);
+    return s ? { rttMs: s.smoothedRtt, bytesReceived: s.bytesReceived, packetsSent: s.packetsSent, packetsLost: s.packetsLost } : null;
+  }
   async sendFod(msg) {
     await this.controlWriter.write(encodeFodMsg(msg));
   }

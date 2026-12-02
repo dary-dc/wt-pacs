@@ -44,6 +44,10 @@ export class View {
     return this.#to.valueAt(x, y);
   }
 
+  metrics() {
+    return this.#to.metrics();
+  }
+
   /** Paced from the page for now; the clock moves into the view worker in a later row. */
   play(fps) {
     this.pause();
@@ -199,6 +203,10 @@ export class ViewWorker {
 
   ledger(lab) {
     return this.#call("ledger", lab);
+  }
+
+  metrics() {
+    return this.#call("metrics");
   }
 
   /** Cine on the view worker's own `source`, or on the page's `tick`s with `posted`, frame 0 due at `t0`: lab/frame-clock. */

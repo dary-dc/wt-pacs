@@ -88,6 +88,12 @@ export class TransportSession extends FrameSession {
     }
   }
 
+  /** The connection's own counters where the browser keeps them (WebTransport `getStats`); times in ms. */
+  async link(): Promise<{ rttMs: number; bytesReceived: number; packetsSent: number; packetsLost: number } | null> {
+    const s = await (this.transport as WebTransport & { getStats?: () => Promise<Record<string, number>> }).getStats?.().catch(() => null);
+    return s ? { rttMs: s.smoothedRtt, bytesReceived: s.bytesReceived, packetsSent: s.packetsSent, packetsLost: s.packetsLost } : null;
+  }
+
   protected async sendFod(msg: FodMsg) {
     await this.controlWriter.write(encodeFodMsg(msg));
   }

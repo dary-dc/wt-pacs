@@ -75,7 +75,7 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
     }
   }
 
-  return { has, read, write, onDisk: () => onDisk };
+  return { has, read, write, onDisk: () => onDisk, count: () => listed.size + pending.size + memory.size };
 }
 
 /** The series' directory, emptied when its manifest names another identity; `listed` gets the frames it holds. */

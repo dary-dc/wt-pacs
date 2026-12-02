@@ -22,6 +22,7 @@ export class DownloaderClient {
   /** The page's copy of the downloader's generation: both step on `cancel`, and messages are ordered. */
   #gen = 0;
   #cancels = [];
+  #metrics = [];
   #resumedAt = [];
   #recycledAt = [];
   #triggers = new AbortController();
@@ -83,6 +84,7 @@ export class DownloaderClient {
     }
     if (m.kind === "frame") return void this.#deliver(m);
     if (m.kind === "cancelled") return void this.#cancels.shift()?.();
+    if (m.kind === "metrics") return void this.#metrics.shift()?.(m);
     if (m.kind === "resumed") return void this.#resumedAt.push(performance.timeOrigin + performance.now());
     if (m.kind === "recycled") return void this.#recycledAt.push(performance.timeOrigin + performance.now());
     if (m.kind === "failed") {
@@ -181,6 +183,13 @@ export class DownloaderClient {
     return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], exact: structuredClone(this.#exact) };
   }
 
+  /** The session's link counters, null where the browser keeps none, and the frames the cache holds: `?metrics=1`. */
+  metrics() {
+    const answer = new Promise((r) => this.#metrics.push(r));
+    this.#worker.postMessage({ kind: "metrics" });
+    return answer;
+  }
+
   close() {
     this.#closedReason ??= "closed by the consumer";
     this.#triggers.abort();
@@ -194,6 +203,7 @@ export class DownloaderClient {
     (this.#worker.terminate ?? this.#worker.close).call(this.#worker);
     this.#failAll(reason);
     for (const done of this.#cancels.splice(0)) done();
+    for (const answer of this.#metrics.splice(0)) answer({ link: null, cached: 0 });
   }
 
   check() {

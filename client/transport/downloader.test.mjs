@@ -1110,5 +1110,32 @@ async function theOpeningRunAsksNothingKept() {
 }
 if (built) await theOpeningRunAsksNothingKept();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run: ok");
+/**
+ * `?metrics=1`: two frames asked together, each served 40 ms after the last, take about 40 ms of wire each, the second
+ * timed from the first's last byte, not its own ask; `metrics` answers the session's counters and the frames kept.
+ * Mutants: the wire time from the ask alone; `metrics` without the session's counters.
+ */
+async function theLinkIsAnswered() {
+  const w = servedInOrder();
+  const connect = globalThis.fakeTransport.connect;
+  globalThis.fakeTransport.connect = async () => ({ ...(await connect()), link: async () => ({ rttMs: 12 }) });
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // link`;
+  await import("./downloader.js?link");
+  await onmessage({ data: { kind: "start", config: { transport, survival: false, decode: false, decoders: 0 } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  posted.length = 0;
+  await onmessage({ data: { kind: "want", indices: [0, 1] } });
+  for (let k = 0; k < 2; k++) {
+    await new Promise((r) => setTimeout(r, 40));
+    await w.serveOne();
+  }
+  const wire = posted.filter((m) => m.kind === "frame").map((m) => m.stamps.wireMs);
+  check(wire.length === 2 && wire.every((ms) => ms >= 35 && ms < 70), `each frame's wire time is about 40 ms (${wire.map(Math.round)})`);
+  await onmessage({ data: { kind: "metrics" } });
+  const link = posted.find((m) => m.kind === "metrics");
+  check(link?.link?.rttMs === 12 && link.cached === 0, `metrics answers the session's counters and no frame kept (${JSON.stringify(link)})`);
+}
+await theLinkIsAnswered();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, the link and the wire time: ok");
 process.exit(failed ? 1 : 0);
