@@ -230,6 +230,12 @@ small enough that every open item has an owner and a next step.
    fixed after the merge) and merged `--no-ff`; `Cargo.lock` loses only what the `quic` feature pulled (`cargo tree
    -i` at `014822c5e`); `scripts/gate.sh` full on the merged tree OK in 976 s, the decoders' rebuild included (skips by
    name: lavapipe, Xvfb, the stacks end to end, a GL display, nginx).
+   RELEASE-WS-SWITCH-REVIEW (2026-12-02): PR 464 (`?client=ws`, the WebSocket client chosen from the page's URL)
+   reviewed blind (findings in its body, no blocker, one doc minor fixed after the merge) and merged `--no-ff` on the
+   tip holding PR 463; `scripts/gate.sh --quick` OK on the merged tree, and `deploy/check_equivalence.sh --local` OK
+   (nginx 1.24.0), the step the PR could not run. Six of six mutants caught. Over a real server started with
+   `--websocket`, `?client=ws` loads the grey-16 series 3/3 exact in both views, cine and on demand (loopback,
+   headless Chromium trusting the certificate by flag; rows `claude/work-ledger:docs/queue/RELEASE-WS-SWITCH-REVIEW/`).
 
 ## Unification (the owner, 2026-11-09)
 
