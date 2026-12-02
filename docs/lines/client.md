@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-02 (§Open 4, CACHE-INV-DIGEST and CACHE-INV-DECODED; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-02 (§Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -49,6 +49,9 @@ on lossy wireless; bit-exact; fill and latency both count.
    2026-12-02 (CACHE-INV-DECODED, `docs/queue/CACHE-INV-DECODED.md`): decoded frames pay only where the store writes
    faster than the decoders make them and reads faster than a re-decode. The phone writes 127 MB/s against ~358 needed
    (**measured**, cell S), 40 of 50 behind; the cloud host keeps up. Coded only stays; decoded waits for a cold read.
+   2026-12-02 (CACHE-INV-QUOTA, `docs/queue/CACHE-INV-QUOTA.md`): no eviction and no `persist()`; at the quota a series
+   goes to memory and reads back exact (**measured**, Chromium, forced quota); the store is bounded today by one series
+   an address. Keyed by series, it fills in days: then least-recently-opened eviction and the owner's `persist()` call.
 5. The WebGL painter proved on a real GPU.
 6. The carrier on fast stable links (2026-12-02, row QUIC-TCP-SOURCES, theory from sources): a WebSocket may match
    WebTransport there and beat it only where the browser's QUIC receive binds (~500-600 Mbit/s on desktops, unknown on
