@@ -4,9 +4,9 @@
 
 use crate::transport::link::Link;
 use crate::transport::server::{forward, log_series_refusal, parse_opening_ask, Sessions};
-use fod::MAX_FOD_LEN;
 use anyhow::{bail, Context, Result};
 use bytes::Bytes;
+use fod::MAX_FOD_LEN;
 use fod::{decode_fod_body, FodMsg};
 use futures_util::stream::{SplitSink, SplitStream};
 use futures_util::{SinkExt, StreamExt};
@@ -51,10 +51,14 @@ pub(crate) struct WsWriter(SplitSink<Socket, Message>);
 impl WsWriter {
     pub(crate) async fn send_frame(&mut self, head: Bytes, body: Bytes) -> Result<()> {
         let sink = &mut self.0;
-        sink.feed(Message::Binary(head)).await.context("write frame")?;
+        sink.feed(Message::Binary(head))
+            .await
+            .context("write frame")?;
         for at in (0..body.len()).step_by(CHUNK) {
             let chunk = body.slice(at..body.len().min(at + CHUNK));
-            sink.feed(Message::Binary(chunk)).await.context("write frame")?;
+            sink.feed(Message::Binary(chunk))
+                .await
+                .context("write frame")?;
         }
         sink.flush().await.context("write frame")
     }
@@ -151,12 +155,18 @@ pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions
         Ok(store) => store,
         Err(refusal) => {
             log_series_refusal(refusal, &url);
-            let close = CloseFrame { code: (SERIES_REFUSAL_BASE + refusal.code() as u16).into(), reason: refusal.reason().into() };
+            let close = CloseFrame {
+                code: (SERIES_REFUSAL_BASE + refusal.code() as u16).into(),
+                reason: refusal.reason().into(),
+            };
             let _ = sink.send(Message::Close(Some(close))).await;
             return Ok(());
         }
     };
-    let opening = sessions.opening_ask.then(|| parse_opening_ask(&url, store.frame_count())).flatten();
+    let opening = sessions
+        .opening_ask
+        .then(|| parse_opening_ask(&url, store.frame_count()))
+        .flatten();
     let product = sessions.pipeline(store, Link::WebSocket(WsWriter(sink)));
     let closed = Arc::new(AtomicBool::new(false));
     let saw_close = Arc::clone(&closed);
@@ -181,7 +191,8 @@ pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions
 
 /// A client's Close can only explain a failure on the socket, never a read from disk.
 fn on_the_socket(err: &anyhow::Error) -> bool {
-    err.chain().any(|e| e.downcast_ref::<tungstenite::Error>().is_some())
+    err.chain()
+        .any(|e| e.downcast_ref::<tungstenite::Error>().is_some())
 }
 
 /// `None` once the client has closed the socket.
@@ -208,20 +219,37 @@ mod tests {
     fn only_a_failure_on_the_socket_is_the_clients_close() {
         let write = anyhow::Error::new(tungstenite::Error::ConnectionClosed).context("write frame");
         let read = anyhow::anyhow!("io_uring read hit EOF").context("read frame 1");
-        assert!(on_the_socket(&write), "a write to a closed socket was not the client's close");
-        assert!(!on_the_socket(&read), "a failed read from disk was taken for the client's close");
+        assert!(
+            on_the_socket(&write),
+            "a write to a closed socket was not the client's close"
+        );
+        assert!(
+            !on_the_socket(&read),
+            "a failed read from disk was taken for the client's close"
+        );
     }
 
     /// Every accepted socket probes a silent peer on `KEEPALIVE`'s schedule, with Nagle off.
     #[tokio::test]
     async fn an_accepted_socket_probes_a_silent_peer() {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
-        let _client = TcpStream::connect(listener.local_addr().expect("addr")).await.expect("connect");
+        let _client = TcpStream::connect(listener.local_addr().expect("addr"))
+            .await
+            .expect("connect");
         let tcp = accept(&listener).await.expect("accept");
         let socket = SockRef::from(&tcp);
-        assert!(socket.keepalive().expect("SO_KEEPALIVE"), "keep-alive is off");
-        assert_eq!(socket.tcp_keepalive_time().expect("TCP_KEEPIDLE"), Duration::from_secs(20));
-        assert_eq!(socket.tcp_keepalive_interval().expect("TCP_KEEPINTVL"), Duration::from_secs(5));
+        assert!(
+            socket.keepalive().expect("SO_KEEPALIVE"),
+            "keep-alive is off"
+        );
+        assert_eq!(
+            socket.tcp_keepalive_time().expect("TCP_KEEPIDLE"),
+            Duration::from_secs(20)
+        );
+        assert_eq!(
+            socket.tcp_keepalive_interval().expect("TCP_KEEPINTVL"),
+            Duration::from_secs(5)
+        );
         assert_eq!(socket.tcp_keepalive_retries().expect("TCP_KEEPCNT"), 4);
         assert!(tcp.nodelay().expect("TCP_NODELAY"), "Nagle is on");
     }

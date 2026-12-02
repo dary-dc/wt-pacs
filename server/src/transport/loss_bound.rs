@@ -53,7 +53,14 @@ impl LossBound {
     }
 
     /// `RttEstimator` cannot be built outside quinn, so this is the seam the rounds are exercised through.
-    fn note_ack(&mut self, now: Instant, sent: Instant, bytes: u64, app_limited: bool, min_rtt: Duration) {
+    fn note_ack(
+        &mut self,
+        now: Instant,
+        sent: Instant,
+        bytes: u64,
+        app_limited: bool,
+        min_rtt: Duration,
+    ) {
         self.min_rtt = min_rtt;
         self.round_delivered += bytes;
         self.round_app_limited |= app_limited;
@@ -103,19 +110,39 @@ impl Controller for LossBound {
         self.inner.on_sent(now, bytes, last_packet_number);
     }
 
-    fn on_ack(&mut self, now: Instant, sent: Instant, bytes: u64, app_limited: bool, rtt: &RttEstimator) {
+    fn on_ack(
+        &mut self,
+        now: Instant,
+        sent: Instant,
+        bytes: u64,
+        app_limited: bool,
+        rtt: &RttEstimator,
+    ) {
         self.note_ack(now, sent, bytes, app_limited, rtt.min());
         self.inner.on_ack(now, sent, bytes, app_limited, rtt);
     }
 
-    fn on_end_acks(&mut self, now: Instant, in_flight: u64, app_limited: bool, largest: Option<u64>) {
+    fn on_end_acks(
+        &mut self,
+        now: Instant,
+        in_flight: u64,
+        app_limited: bool,
+        largest: Option<u64>,
+    ) {
         self.in_flight = in_flight;
         self.inner.on_end_acks(now, in_flight, app_limited, largest);
     }
 
-    fn on_congestion_event(&mut self, now: Instant, sent: Instant, persistent: bool, lost_bytes: u64) {
+    fn on_congestion_event(
+        &mut self,
+        now: Instant,
+        sent: Instant,
+        persistent: bool,
+        lost_bytes: u64,
+    ) {
         self.round_lost += lost_bytes;
-        self.inner.on_congestion_event(now, sent, persistent, lost_bytes);
+        self.inner
+            .on_congestion_event(now, sent, persistent, lost_bytes);
     }
 
     fn on_mtu_update(&mut self, new_mtu: u16) {
@@ -190,7 +217,13 @@ mod tests {
     /// One round trip from `start`: `delivered` packets acknowledged in ten pieces, `lost` declared
     /// lost, `in_flight` left at its end. The first piece acknowledges a packet sent before the
     /// round, the last one sent at its start, which closes it.
-    fn round(b: &mut LossBound, start: Instant, delivered: u64, lost: u64, in_flight: u64) -> Instant {
+    fn round(
+        b: &mut LossBound,
+        start: Instant,
+        delivered: u64,
+        lost: u64,
+        in_flight: u64,
+    ) -> Instant {
         b.round_start.get_or_insert(start);
         b.in_flight = in_flight * PKT;
         b.on_congestion_event(start, start, false, lost * PKT);
@@ -225,7 +258,10 @@ mod tests {
         assert_eq!(b.inflight_hi, Some(80 * PKT));
         let cap = (0.85 * (80 * PKT) as f64) as u64;
         assert_eq!(b.cap(), Some(cap));
-        assert!(b.inner.window() > cap, "BBR's own window does not exceed the cap here");
+        assert!(
+            b.inner.window() > cap,
+            "BBR's own window does not exceed the cap here"
+        );
         assert_eq!(b.window(), cap, "the window is not held to the cap");
     }
 
@@ -237,7 +273,10 @@ mod tests {
         let now = round(&mut b, Instant::now(), 100, 0, 100);
         round(&mut b, now, 90, 10, 20);
         let hi = b.inflight_hi.expect("a lossy round set no cap") as f64;
-        assert!((hi / (0.7 * (100 * PKT) as f64) - 1.0).abs() < 0.02, "inflight_hi {hi} is not 0.7 × BDP");
+        assert!(
+            (hi / (0.7 * (100 * PKT) as f64) - 1.0).abs() < 0.02,
+            "inflight_hi {hi} is not 0.7 × BDP"
+        );
     }
 
     /// Each clean round after the cap adds 1, 2, 4… packets to `inflight_hi`, and the next lossy
@@ -256,6 +295,10 @@ mod tests {
         now = round(&mut b, now, 90, 10, 50);
         let hi = b.inflight_hi.unwrap();
         round(&mut b, now, 100, 0, 50);
-        assert_eq!(b.inflight_hi.unwrap() - hi, PKT, "a lossy round did not restart the growth");
+        assert_eq!(
+            b.inflight_hi.unwrap() - hi,
+            PKT,
+            "a lossy round did not restart the growth"
+        );
     }
 }

@@ -22,7 +22,8 @@ pub(crate) trait FramePipeline: Send {
     /// `frame` and `next` come from the planner, which has already refused anything out of range.
     async fn serve(&mut self, frame: u32, next: &Next) -> Result<()> {
         let body = self.read(frame, next).await?;
-        self.write(frame, body, matches!(next, Next::Tiles(_))).await
+        self.write(frame, body, matches!(next, Next::Tiles(_)))
+            .await
     }
 
     /// The frame's bytes, by the reader `next` names, with `next`'s reads started underneath.
@@ -53,7 +54,12 @@ pub(crate) struct ProductPipeline {
 }
 
 impl ProductPipeline {
-    pub(crate) fn new(store: Arc<FrameStore>, link: Link, mode: ReadMode, advise_past_slots: bool) -> Self {
+    pub(crate) fn new(
+        store: Arc<FrameStore>,
+        link: Link,
+        mode: ReadMode,
+        advise_past_slots: bool,
+    ) -> Self {
         Self {
             store,
             link,
@@ -119,7 +125,15 @@ impl FramePipeline for ProductPipeline {
 
 impl ProductPipeline {
     async fn read_store(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
-        let Self { store, fill, tile, mode: read_mode, advise_past_slots, fills, .. } = self;
+        let Self {
+            store,
+            fill,
+            tile,
+            mode: read_mode,
+            advise_past_slots,
+            fills,
+            ..
+        } = self;
         let span = store.frame_span(frame);
         let ahead = ahead(store, next);
         match next {
@@ -132,7 +146,11 @@ impl ProductPipeline {
             Next::Tiles(_) => {
                 tile.get_or_insert_with(|| {
                     let reader = TileReader::new(*read_mode, Arc::clone(store), TILE_SLOTS);
-                    if *advise_past_slots { reader.advising_past_slots() } else { reader }
+                    if *advise_past_slots {
+                        reader.advising_past_slots()
+                    } else {
+                        reader
+                    }
                 })
                 .read(span, &ahead)
                 .await
@@ -145,14 +163,23 @@ impl Drop for ProductPipeline {
     /// In `Drop` because a session ends several ways, and a miss rate only some of them
     /// report is worse than none. `docs/adr/disk-access.md` §Reporting.
     fn drop(&mut self) {
-        let fill = self.fill.as_ref().map(FillReader::stats).unwrap_or_default();
+        let fill = self
+            .fill
+            .as_ref()
+            .map(FillReader::stats)
+            .unwrap_or_default();
         let tile = self
             .tile
             .as_ref()
             .map(TileReader::stats)
             .unwrap_or_default();
         let (hits, misses) = (fill.hits + tile.hits, fill.misses + tile.misses);
-        let Some(miss_rate) = ReadStats { hits, misses, ..Default::default() }.miss_rate() else {
+        let Some(miss_rate) = ReadStats {
+            hits,
+            misses,
+            ..Default::default()
+        }
+        .miss_rate() else {
             return;
         };
         info!(
@@ -272,7 +299,13 @@ mod tests {
         let path = std::env::temp_dir().join(format!("wtpacs-{tag}-{}.sbnd", std::process::id()));
         series(&path, frames);
         let store = Arc::new(FrameStore::open(&path).expect("open store"));
-        (path, StubPipeline { store, write_delay: std::time::Duration::ZERO })
+        (
+            path,
+            StubPipeline {
+                store,
+                write_delay: std::time::Duration::ZERO,
+            },
+        )
     }
 
     /// **The seam.** The planner's frame indexes become the spans the read path starts on, a
@@ -283,10 +316,30 @@ mod tests {
         let (path, rec) = recorder("seam", 4);
         let store = &rec.store;
         let want: Vec<FrameSpan> = [1u32, 2, 3].iter().map(|&f| store.frame_span(f)).collect();
-        assert_eq!(ahead(store, &Next::Tiles(vec![1, 2, 3])), want, "the planner's names did not reach the read path");
-        let fill = Next::Fill { after: Some(3), first: true };
-        assert_eq!(ahead(store, &fill), vec![store.frame_span(3)], "a fill's next frame was lost");
-        assert_eq!(ahead(store, &Next::Fill { after: None, first: false }), vec![]);
+        assert_eq!(
+            ahead(store, &Next::Tiles(vec![1, 2, 3])),
+            want,
+            "the planner's names did not reach the read path"
+        );
+        let fill = Next::Fill {
+            after: Some(3),
+            first: true,
+        };
+        assert_eq!(
+            ahead(store, &fill),
+            vec![store.frame_span(3)],
+            "a fill's next frame was lost"
+        );
+        assert_eq!(
+            ahead(
+                store,
+                &Next::Fill {
+                    after: None,
+                    first: false
+                }
+            ),
+            vec![]
+        );
         let _ = std::fs::remove_file(&path);
     }
 
@@ -300,8 +353,12 @@ mod tests {
         rec.write_delay = std::time::Duration::from_millis(20);
         let (tx, rows) = std::sync::mpsc::sync_channel(64);
         let mut recorded = RecordedPipeline::new(rec, Tap::new(1, Some(tx), &Live::default()));
-        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("rt");
-        rt.block_on(recorded.serve(0, &Next::Tiles(vec![]))).expect("serve");
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("rt");
+        rt.block_on(recorded.serve(0, &Next::Tiles(vec![])))
+            .expect("serve");
         drop(recorded);
         let row = rows
             .try_iter()
@@ -312,7 +369,10 @@ mod tests {
             })
             .expect("a frame row");
         let (read, write) = (row.read_us.expect("read"), row.write_us.expect("write"));
-        assert!(write >= 20_000, "the slow write is missing from write_us: {row:?}");
+        assert!(
+            write >= 20_000,
+            "the slow write is missing from write_us: {row:?}"
+        );
         assert!(read < 20_000, "the slow write landed in read_us: {row:?}");
         let _ = std::fs::remove_file(&path);
     }
@@ -330,11 +390,23 @@ mod tests {
         let mut recorded = RecordedPipeline::new(rec, Tap::new(1, Some(tx), &Live::default()));
         let (asks_tx, mut asks) = tokio::sync::mpsc::channel(ASKS_AHEAD);
         asks_tx.try_send(Command::Frame(1)).expect("queue ask");
-        asks_tx.try_send(Command::Fill { from: Some(6), to: Some(9) }).expect("queue fill");
+        asks_tx
+            .try_send(Command::Fill {
+                from: Some(6),
+                to: Some(9),
+            })
+            .expect("queue fill");
         asks_tx.try_send(Command::Frame(99)).expect("queue ask");
         drop(asks_tx);
-        let rt = tokio::runtime::Builder::new_current_thread().build().expect("rt");
-        rt.block_on(crate::transport::server::drive(&mut recorded, &mut asks, false)).expect("drive");
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .expect("rt");
+        rt.block_on(crate::transport::server::drive(
+            &mut recorded,
+            &mut asks,
+            false,
+        ))
+        .expect("drive");
         drop(recorded);
 
         let records: Vec<Record> = rows.try_iter().flatten().collect();
@@ -345,8 +417,14 @@ mod tests {
                 Record::Session(_) => None,
             })
             .collect();
-        assert_eq!(frames, vec![(1, 0), (6, 2), (99, 2)], "a refusal's row is not its own");
-        let Some(Record::Session(session)) = records.last() else { panic!("no session row") };
+        assert_eq!(
+            frames,
+            vec![(1, 0), (6, 2), (99, 2)],
+            "a refusal's row is not its own"
+        );
+        let Some(Record::Session(session)) = records.last() else {
+            panic!("no session row")
+        };
         assert_eq!(
             (session.rows_opened, session.rows_closed),
             (3, 3),
@@ -359,17 +437,23 @@ mod tests {
     /// advised with the flag and not without it. Row 259.
     #[test]
     fn the_tile_advice_flag_reaches_the_tile_reader() {
-        let path = std::env::temp_dir().join(format!("wtpacs-advise-names-{}.sbnd", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("wtpacs-advise-names-{}.sbnd", std::process::id()));
         series(&path, 8);
         let store = Arc::new(FrameStore::open(&path).expect("open store"));
-        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("rt");
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("rt");
         let past: Vec<(u64, u64)> = (TILE_SLOTS as u32..8)
             .map(|f| store.frame_span(f))
             .map(|s| (s.offset, u64::from(s.len)))
             .collect();
         for (flag, want) in [(false, vec![]), (true, past)] {
-            let mut pipeline = ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, flag);
-            rt.block_on(pipeline.read(0, &Next::Tiles((1..8).collect()))).expect("read");
+            let mut pipeline =
+                ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, flag);
+            rt.block_on(pipeline.read(0, &Next::Tiles((1..8).collect())))
+                .expect("read");
             assert_eq!(store.take_advice(), want, "advise_tile_names={flag}");
         }
         let _ = std::fs::remove_file(&path);
@@ -386,7 +470,9 @@ mod tests {
 
         let sessions = 8;
         let pipelines: Vec<ProductPipeline> = (0..sessions)
-            .map(|_| ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, false))
+            .map(|_| {
+                ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, false)
+            })
             .collect();
 
         for (n, pipeline) in pipelines.iter().enumerate() {

@@ -56,7 +56,10 @@ impl LabLevers {
     /// The levers every session is served with; warns for `--send-window-follows-cwnd`, as `apply` for the rest.
     pub(super) fn onto(&self, mut sessions: Sessions) -> Sessions {
         if let (true, Series::One(store)) = (self.send_window_follows_cwnd, &sessions.series) {
-            let largest = (0..store.frame_count()).map(|i| store.frame_span(i).len).max().unwrap_or(0);
+            let largest = (0..store.frame_count())
+                .map(|i| store.frame_span(i).len)
+                .max()
+                .unwrap_or(0);
             let bytes = 2 * u64::from(largest);
             warn!(bytes, "--send-window-follows-cwnd: the send window is cwnd + this; a lab flag, not a deployment one");
             sessions.cwnd_ahead = Some(bytes);
@@ -85,7 +88,10 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
         warn!("--hold-sessions: no session is answered; this is a lab flag, not a deployment one");
     }
     if let Some(bytes) = lab.stall_after_bytes {
-        warn!(bytes, "--stall-after-bytes: every session stalls; this is a lab flag, not a deployment one");
+        warn!(
+            bytes,
+            "--stall-after-bytes: every session stalls; this is a lab flag, not a deployment one"
+        );
     }
     if lab.reply_repeated_initial {
         warn!("--reply-repeated-initial: a repeated Initial is answered; this is a lab flag, not a deployment one");

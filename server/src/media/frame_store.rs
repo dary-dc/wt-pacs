@@ -1,11 +1,11 @@
 //! Server-side SBND reader. Why `pread` and not a memory mapping: `docs/adr/disk-access.md`.
 
 use anyhow::{Context, Result};
+use series_bundle::read_layout;
 use std::fs::File;
 use std::os::unix::fs::FileExt;
 use std::os::unix::io::AsRawFd;
 use std::path::Path;
-use series_bundle::read_layout;
 
 #[cfg(test)]
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -45,7 +45,11 @@ impl FrameStore {
             .with_context(|| format!("open series bundle {}", series_path.display()))?;
         let layout = read_layout(&file)
             .with_context(|| format!("read layout of {}", series_path.display()))?;
-        Ok(Self::with_index(file, layout.index, layout.data_base as u64))
+        Ok(Self::with_index(
+            file,
+            layout.index,
+            layout.data_base as u64,
+        ))
     }
 
     /// A series whose table another container's parser read: `lab/container-bench`.
@@ -140,8 +144,15 @@ impl FrameStore {
         #[cfg(test)]
         {
             let fail = |n: usize| n.checked_sub(1);
-            if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
-                anyhow::bail!("read {} bytes at {offset}: failed by the test lever", buf.len());
+            if self
+                .failing_reads
+                .fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail)
+                .is_ok()
+            {
+                anyhow::bail!(
+                    "read {} bytes at {offset}: failed by the test lever",
+                    buf.len()
+                );
             }
         }
         self.file
@@ -204,7 +215,13 @@ fn preadv2_nowait(file: &File, buf: &mut [u8], offset: u64) -> std::io::Result<u
     };
     // SAFETY: `iov` describes `buf`, live and exclusively borrowed for the call.
     let n = unsafe {
-        libc::preadv2(file.as_raw_fd(), &iov, 1, offset as libc::off_t, libc::RWF_NOWAIT)
+        libc::preadv2(
+            file.as_raw_fd(),
+            &iov,
+            1,
+            offset as libc::off_t,
+            libc::RWF_NOWAIT,
+        )
     };
     if n < 0 {
         return Err(std::io::Error::last_os_error());
@@ -238,8 +255,8 @@ pub fn nowait_supported_at(path: &Path) -> Result<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::{SystemTime, UNIX_EPOCH};
     use series_bundle::write_bundle;
+    use std::time::{SystemTime, UNIX_EPOCH};
 
     fn scratch(name: &str) -> std::path::PathBuf {
         let stamp = SystemTime::now()
@@ -288,11 +305,17 @@ mod tests {
         bytes.extend_from_slice(&too_big.to_le_bytes());
         let path = scratch("frame-store-oversized");
         std::fs::write(&path, &bytes)?;
-        File::options().write(true).open(&path)?.set_len(data_base + u64::from(too_big))?;
+        File::options()
+            .write(true)
+            .open(&path)?
+            .set_len(data_base + u64::from(too_big))?;
         let opened = FrameStore::open(&path);
         let _ = std::fs::remove_file(&path);
         let err = format!("{:#}", opened.err().expect("the oversized series opened"));
-        assert!(err.contains("frame 0 "), "the refusal does not name the frame: {err}");
+        assert!(
+            err.contains("frame 0 "),
+            "the refusal does not name the frame: {err}"
+        );
         Ok(())
     }
 

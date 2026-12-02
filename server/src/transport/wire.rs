@@ -44,7 +44,10 @@ pub async fn read_fod_msg(recv: &mut impl QuicStream<quinn::RecvStream>) -> Resu
     decode_fod_body(&body).map(Some)
 }
 
-pub async fn write_fod_msg(send: &mut impl QuicStream<quinn::SendStream>, msg: &FodMsg) -> Result<()> {
+pub async fn write_fod_msg(
+    send: &mut impl QuicStream<quinn::SendStream>,
+    msg: &FodMsg,
+) -> Result<()> {
     let bytes = encode_fod_msg(msg)?;
     send.quic().write_all(&bytes).await.context("write FoD")?;
     Ok(())
@@ -70,7 +73,10 @@ mod tests {
     /// The longest message a client sends, a fill with both ends at `u32::MAX`, fits under the cap.
     #[test]
     fn the_longest_client_message_fits() {
-        let longest = FodMsg::StreamFrames { from: Some(u32::MAX), to: Some(u32::MAX) };
+        let longest = FodMsg::StreamFrames {
+            from: Some(u32::MAX),
+            to: Some(u32::MAX),
+        };
         let bytes = encode_fod_msg(&longest).unwrap();
         check_fod_len(bytes.len() - 4).unwrap();
         assert_eq!(decode_fod_body(&bytes[4..]).unwrap(), longest);

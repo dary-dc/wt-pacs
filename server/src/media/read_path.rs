@@ -5,8 +5,8 @@ use crate::media::frame_pool;
 use crate::media::frame_store::{FrameSpan, FrameStore};
 use anyhow::{Context, Result};
 use bytes::Bytes;
-use std::{iter, mem};
 use std::sync::Arc;
+use std::{iter, mem};
 use tokio::task::JoinHandle;
 
 #[cfg(feature = "uring")]
@@ -189,11 +189,14 @@ impl FillReader {
             }
         };
         self.stats.peak_named = self.stats.peak_named.max(1 + u16::from(next.is_some()));
-        self.stats.peak_in_flight = self
-            .stats
-            .peak_in_flight
-            .max(u16::from(matches!(self.ahead, Ahead::Named(_, Fetch::Pooled(_)))));
-        Ok(frame_pool::hand_off(mem::take(&mut self.cur), span.len as usize))
+        self.stats.peak_in_flight = self.stats.peak_in_flight.max(u16::from(matches!(
+            self.ahead,
+            Ahead::Named(_, Fetch::Pooled(_))
+        )));
+        Ok(frame_pool::hand_off(
+            mem::take(&mut self.cur),
+            span.len as usize,
+        ))
     }
 
     /// Awaits whatever the last call started, so its buffer can be reused whether or not
@@ -221,7 +224,8 @@ impl FillReader {
             if want - self.advised_to < window / 4 {
                 return;
             }
-            self.store.advise_ahead(self.advised_to, want - self.advised_to);
+            self.store
+                .advise_ahead(self.advised_to, want - self.advised_to);
         } else {
             self.store.advise_ahead(end, window);
         }
@@ -346,7 +350,9 @@ impl TileReader {
             store,
             #[cfg(feature = "uring")]
             ring: if wants_ring { Ring::Wanted } else { Ring::Off },
-            slots: iter::repeat_with(Slot::default).take(slots.max(1)).collect(),
+            slots: iter::repeat_with(Slot::default)
+                .take(slots.max(1))
+                .collect(),
             last: 0,
             stats: ReadStats::default(),
             advised: None,
@@ -375,17 +381,24 @@ impl TileReader {
         let started = self.slots.iter().filter(|s| s.read.is_some()).count() as u16;
         self.stats.peak_in_flight = self.stats.peak_in_flight.max(started);
         // Missing only when its ring read failed in a batch reaped by another slot's wait.
-        let w = self.holding(span).with_context(|| format!("ring read of {span:?} failed"))?;
+        let w = self
+            .holding(span)
+            .with_context(|| format!("ring read of {span:?} failed"))?;
         self.wait(w).await?;
         self.last = w;
         let slot = &mut self.slots[w];
         self.stats.count(slot.miss);
         slot.key = None;
-        Ok(frame_pool::hand_off(mem::take(&mut slot.buf), span.len as usize))
+        Ok(frame_pool::hand_off(
+            mem::take(&mut slot.buf),
+            span.len as usize,
+        ))
     }
 
     fn advise_past_slots(&mut self, past: &[FrameSpan]) {
-        let Some(advised) = &mut self.advised else { return };
+        let Some(advised) = &mut self.advised else {
+            return;
+        };
         advised.retain(|a| past.contains(a));
         for &name in past {
             if !advised.contains(&name) {
@@ -419,7 +432,9 @@ impl TileReader {
         let slot = &mut self.slots[w];
         slot.key = None;
         fit(&mut slot.buf, len);
-        let hit = self.store.read_at_nowait(&mut slot.buf[..len], span.offset)?;
+        let hit = self
+            .store
+            .read_at_nowait(&mut slot.buf[..len], span.offset)?;
         slot.key = Some(span);
         slot.filled = hit;
         slot.miss = hit != len;
@@ -437,7 +452,12 @@ impl TileReader {
         }
         let slot = &mut self.slots[w];
         let buf = mem::take(&mut slot.buf);
-        slot.read = Some(InFlight::Pool(read_rest_on_pool(&self.store, span, buf, slot.filled)));
+        slot.read = Some(InFlight::Pool(read_rest_on_pool(
+            &self.store,
+            span,
+            buf,
+            slot.filled,
+        )));
         Ok(())
     }
 
@@ -555,8 +575,12 @@ mod tests {
         let bodies: Vec<Vec<u8>> = (0..frames).map(|i| frame_pattern(i, len)).collect();
         let refs: Vec<&[u8]> = bodies.iter().map(Vec::as_slice).collect();
         let path = dir.join("test.sbnd");
-        series_bundle::write_bundle(&path, format!("{{\"frameCount\":{frames}}}").as_bytes(), &refs)
-            .expect("write bundle");
+        series_bundle::write_bundle(
+            &path,
+            format!("{{\"frameCount\":{frames}}}").as_bytes(),
+            &refs,
+        )
+        .expect("write bundle");
         path
     }
 
@@ -581,9 +605,7 @@ mod tests {
     }
 
     fn spans(store: &Arc<FrameStore>, idx: &[u32]) -> Vec<FrameSpan> {
-        idx.iter()
-            .map(|&i| store.frame_span(i))
-            .collect()
+        idx.iter().map(|&i| store.frame_span(i)).collect()
     }
 
     /// Six chunks long, so a frame read whole can be told from one read a chunk at a time.
@@ -607,19 +629,13 @@ mod tests {
             ("fill", {
                 store.reset_pool_starts();
                 let mut fill = FillReader::new(Arc::clone(&store));
-                let out = rt
-                    .block_on(fill.read(span, None))
-                    .expect("read")
-                    .to_vec();
+                let out = rt.block_on(fill.read(span, None)).expect("read").to_vec();
                 (out, store.pool_starts())
             }),
             ("tile", {
                 store.reset_pool_starts();
                 let mut tile = TileReader::new(ReadMode::Pool, Arc::clone(&store), TILE_SLOTS);
-                let out = rt
-                    .block_on(tile.read(span, &[]))
-                    .expect("read")
-                    .to_vec();
+                let out = rt.block_on(tile.read(span, &[])).expect("read").to_vec();
                 (out, store.pool_starts())
             }),
         ] {
@@ -647,9 +663,17 @@ mod tests {
                 let span = store.frame_span(idx);
                 let next = (idx + 1 < 4).then(|| store.frame_span(idx + 1));
                 let got = rt.block_on(fill.read(span, next)).expect("fill");
-                assert_eq!(&got[..], &frame_pattern(idx, LEN)[..], "fill {idx}, pooled={pooled}");
+                assert_eq!(
+                    &got[..],
+                    &frame_pattern(idx, LEN)[..],
+                    "fill {idx}, pooled={pooled}"
+                );
                 let one = rt.block_on(tile.read(span, &[])).expect("tile");
-                assert_eq!(&one[..], &frame_pattern(idx, LEN)[..], "tile {idx}, pooled={pooled}");
+                assert_eq!(
+                    &one[..],
+                    &frame_pattern(idx, LEN)[..],
+                    "tile {idx}, pooled={pooled}"
+                );
             }
         }
         std::fs::remove_dir_all(&dir).ok();
@@ -670,8 +694,7 @@ mod tests {
         };
 
         let mut fill = FillReader::new(Arc::clone(&store));
-        rt.block_on(fill.read(first, Some(second)))
-            .expect("first");
+        rt.block_on(fill.read(first, Some(second))).expect("first");
         store.reset_pool_starts();
         let out = rt.block_on(fill.read(second, None)).expect("second");
         assert_eq!(
@@ -739,7 +762,10 @@ mod tests {
             walked += u64::from(all[i as usize + 1].len);
             let advice = store.take_advice();
             if walked < FILL_WINDOW / 4 {
-                assert!(advice.is_empty(), "frame {i}: advised again inside a quarter window");
+                assert!(
+                    advice.is_empty(),
+                    "frame {i}: advised again inside a quarter window"
+                );
             } else {
                 assert_eq!(
                     advice,
@@ -749,8 +775,12 @@ mod tests {
                 break;
             }
         }
-        assert!(walked >= FILL_WINDOW / 4, "the walk never extended the window");
-        rt.block_on(fill.read(all[20], Some(all[21]))).expect("read");
+        assert!(
+            walked >= FILL_WINDOW / 4,
+            "the walk never extended the window"
+        );
+        rt.block_on(fill.read(all[20], Some(all[21])))
+            .expect("read");
         assert_eq!(
             store.take_advice(),
             vec![(end(all[21]), FILL_WINDOW)],
@@ -766,14 +796,25 @@ mod tests {
     }
 
     /// What a fill advised at each frame of `walk`, each named the next, every frame checked.
-    fn fill_advice(store: &Arc<FrameStore>, mut seq: FillReader, walk: &[u32], len: u32) -> Vec<Vec<(u64, u64)>> {
+    fn fill_advice(
+        store: &Arc<FrameStore>,
+        mut seq: FillReader,
+        walk: &[u32],
+        len: u32,
+    ) -> Vec<Vec<(u64, u64)>> {
         let rt = rt();
         store.take_advice();
         let mut advice = Vec::new();
         for (i, &frame) in walk.iter().enumerate() {
             let next = walk.get(i + 1).map(|&f| store.frame_span(f));
-            let out = rt.block_on(seq.read(store.frame_span(frame), next)).expect("read");
-            assert_eq!(&out[..], &frame_pattern(frame, len)[..], "frame {frame} came back wrong");
+            let out = rt
+                .block_on(seq.read(store.frame_span(frame), next))
+                .expect("read");
+            assert_eq!(
+                &out[..],
+                &frame_pattern(frame, len)[..],
+                "frame {frame} came back wrong"
+            );
             advice.push(store.take_advice());
         }
         advice
@@ -788,8 +829,16 @@ mod tests {
         let store = Arc::new(FrameStore::open(&write_bundle(&dir, 48, KB164)).expect("open store"));
         let walk: Vec<u32> = (0..40).chain(3..12).chain(44..48).collect();
         let w0 = fill_advice(&store, FillReader::new(Arc::clone(&store)), &walk, KB164);
-        let wf = fill_advice(&store, FillReader::new(Arc::clone(&store)).windowing_two_frames(), &walk, KB164);
-        assert!(w0.iter().filter(|a| !a.is_empty()).count() > 3, "the walk exercised no extension: {w0:?}");
+        let wf = fill_advice(
+            &store,
+            FillReader::new(Arc::clone(&store)).windowing_two_frames(),
+            &walk,
+            KB164,
+        );
+        assert!(
+            w0.iter().filter(|a| !a.is_empty()).count() > 3,
+            "the walk exercised no extension: {w0:?}"
+        );
         assert_eq!(wf, w0, "Wf advised differently from W0 at 164 kB");
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -806,15 +855,29 @@ mod tests {
         let end = |s: FrameSpan| s.offset + u64::from(s.len);
         let walk: Vec<u32> = (0..5).collect();
         let w0 = fill_advice(&store, FillReader::new(Arc::clone(&store)), &walk, FRAME);
-        let wf = fill_advice(&store, FillReader::new(Arc::clone(&store)).windowing_two_frames(), &walk, FRAME);
+        let wf = fill_advice(
+            &store,
+            FillReader::new(Arc::clone(&store)).windowing_two_frames(),
+            &walk,
+            FRAME,
+        );
         let two = 2 * u64::from(FRAME);
-        let want_w0: Vec<_> = (1..5).map(|i| vec![(end(all[i]), FILL_WINDOW)]).chain([vec![]]).collect();
+        let want_w0: Vec<_> = (1..5)
+            .map(|i| vec![(end(all[i]), FILL_WINDOW)])
+            .chain([vec![]])
+            .collect();
         let want_wf: Vec<_> = std::iter::once(vec![(end(all[1]), two)])
             .chain((2..5).map(|i| vec![(end(all[i - 1]) + two, end(all[i]) - end(all[i - 1]))]))
             .chain([vec![]])
             .collect();
-        assert_eq!(w0, want_w0, "W0 is not a 4 MiB window restarted every frame");
-        assert_eq!(wf, want_wf, "Wf's window is not two named frames, extended a frame at a time");
+        assert_eq!(
+            w0, want_w0,
+            "W0 is not a 4 MiB window restarted every frame"
+        );
+        assert_eq!(
+            wf, want_wf,
+            "Wf's window is not two named frames, extended a frame at a time"
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -833,8 +896,7 @@ mod tests {
         };
 
         let mut fill = FillReader::new(Arc::clone(&store));
-        rt.block_on(fill.read(first, Some(second)))
-            .expect("first");
+        rt.block_on(fill.read(first, Some(second))).expect("first");
         // Frame 1 was named and is in flight; the session asks for 2 instead.
         let out = rt.block_on(fill.read(third, None)).expect("third");
         assert_eq!(
@@ -864,11 +926,23 @@ mod tests {
 
         let mut fill = FillReader::new(Arc::clone(&store));
         let got = rt.block_on(fill.read(span, None)).expect("fill");
-        assert_eq!(&got[..], &frame_pattern(1, LEN)[..], "the fill's tail landed out of place");
+        assert_eq!(
+            &got[..],
+            &frame_pattern(1, LEN)[..],
+            "the fill's tail landed out of place"
+        );
         let mut tile = TileReader::new(ReadMode::Pool, Arc::clone(&store), TILE_SLOTS);
         let got = rt.block_on(tile.read(span, &[])).expect("tile");
-        assert_eq!(&got[..], &frame_pattern(1, LEN)[..], "the tile's tail landed out of place");
-        assert_eq!(store.pool_starts(), 2, "precondition: both readers went to the pool");
+        assert_eq!(
+            &got[..],
+            &frame_pattern(1, LEN)[..],
+            "the tile's tail landed out of place"
+        );
+        assert_eq!(
+            store.pool_starts(),
+            2,
+            "precondition: both readers went to the pool"
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -887,9 +961,7 @@ mod tests {
         let (span, upcoming) = all.split_first().expect("one frame at least");
 
         let mut tile = TileReader::new(ReadMode::Pool, Arc::clone(&store), TILE_SLOTS);
-        let out = rt
-            .block_on(tile.read(*span, upcoming))
-            .expect("read");
+        let out = rt.block_on(tile.read(*span, upcoming)).expect("read");
         assert_eq!(
             &out[..],
             &frame_pattern(0, LEN)[..],
@@ -959,10 +1031,17 @@ mod tests {
 
         let mut tile = TileReader::new(ReadMode::Pool, Arc::clone(&store), TILE_SLOTS);
         let polled_once = rt.block_on(async { tile.read(span, &[]).now_or_never() });
-        assert!(polled_once.is_none(), "precondition: the pooled read landed on a held pool");
+        assert!(
+            polled_once.is_none(),
+            "precondition: the pooled read landed on a held pool"
+        );
         release.send(()).expect("release the pool");
         let out = rt.block_on(tile.read(span, &[])).expect("read again");
-        assert_eq!(&out[..], &frame_pattern(0, LEN)[..], "the frame came back wrong");
+        assert_eq!(
+            &out[..],
+            &frame_pattern(0, LEN)[..],
+            "the frame came back wrong"
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -980,9 +1059,16 @@ mod tests {
 
         let mut tile = TileReader::new(ReadMode::Pool, Arc::clone(&store), TILE_SLOTS);
         store.fail_blocking_reads(1);
-        assert!(rt.block_on(tile.read(span, &[])).is_err(), "precondition: the read did not fail");
+        assert!(
+            rt.block_on(tile.read(span, &[])).is_err(),
+            "precondition: the read did not fail"
+        );
         let out = rt.block_on(tile.read(span, &[])).expect("read again");
-        assert_eq!(&out[..], &frame_pattern(0, LEN)[..], "the frame came back wrong");
+        assert_eq!(
+            &out[..],
+            &frame_pattern(0, LEN)[..],
+            "the frame came back wrong"
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -1008,14 +1094,30 @@ mod tests {
         let rt = rt();
         let mut tile = TileReader::new(ReadMode::Pool, Arc::new(store), 2);
         rt.block_on(tile.read(next, &[held])).expect("read");
-        let w = tile.holding(held).expect("precondition: the named frame is held");
-        rt.block_on(tile.wait(w)).expect("precondition: the named frame landed");
+        let w = tile
+            .holding(held)
+            .expect("precondition: the named frame is held");
+        rt.block_on(tile.wait(w))
+            .expect("precondition: the named frame landed");
 
-        let write_only = std::fs::OpenOptions::new().write(true).open(&path).expect("open");
+        let write_only = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&path)
+            .expect("open");
         // SAFETY: `fd` is the store's own, open for its whole life; `dup2` swaps what it names.
-        assert_eq!(unsafe { libc::dup2(write_only.as_raw_fd(), fd) }, fd, "dup2");
-        assert!(tile.begin(w, next).is_err(), "precondition: a probe on a write-only fd succeeded");
-        assert!(!tile.holds(held), "the slot still claims its frame after a failed probe");
+        assert_eq!(
+            unsafe { libc::dup2(write_only.as_raw_fd(), fd) },
+            fd,
+            "dup2"
+        );
+        assert!(
+            tile.begin(w, next).is_err(),
+            "precondition: a probe on a write-only fd succeeded"
+        );
+        assert!(
+            !tile.holds(held),
+            "the slot still claims its frame after a failed probe"
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -1058,14 +1160,16 @@ mod tests {
             let mut tile = TileReader::new(ReadMode::Pool, Arc::clone(&store), slots);
             let all = spans(&store, &(0..9u32).collect::<Vec<_>>());
             let (span, upcoming) = all.split_first().expect("frames");
-            rt.block_on(tile.read(*span, upcoming))
-                .expect("read");
+            rt.block_on(tile.read(*span, upcoming)).expect("read");
             assert_eq!(
                 tile.stats().peak_named as usize,
                 slots,
                 "a {slots}-slot reader named a different number of frames"
             );
-            assert!(!tile.holds(all[0]), "the served frame stayed in its slot after hand-off");
+            assert!(
+                !tile.holds(all[0]),
+                "the served frame stayed in its slot after hand-off"
+            );
             for held in all.iter().take(slots).skip(1) {
                 assert!(tile.holds(*held), "a named frame is not held");
             }
@@ -1085,17 +1189,31 @@ mod tests {
     }
 
     /// `plan` served as a client keeping `depth` asks out names it, every frame checked.
-    fn serve_at_depth(store: &Arc<FrameStore>, mut tile: TileReader, plan: &[u32], depth: usize) -> Served {
+    fn serve_at_depth(
+        store: &Arc<FrameStore>,
+        mut tile: TileReader,
+        plan: &[u32],
+        depth: usize,
+    ) -> Served {
         let rt = rt();
         store.take_advice();
         let mut advice = Vec::new();
         for (i, &frame) in plan.iter().enumerate() {
             let upcoming = spans(store, &plan[i + 1..plan.len().min(i + depth)]);
-            let out = rt.block_on(tile.read(store.frame_span(frame), &upcoming)).expect("read");
-            assert_eq!(&out[..], &frame_pattern(frame, LEN)[..], "frame {frame} came back wrong");
+            let out = rt
+                .block_on(tile.read(store.frame_span(frame), &upcoming))
+                .expect("read");
+            assert_eq!(
+                &out[..],
+                &frame_pattern(frame, LEN)[..],
+                "frame {frame} came back wrong"
+            );
             advice.push(store.take_advice());
         }
-        Served { stats: tile.stats(), advice }
+        Served {
+            stats: tile.stats(),
+            advice,
+        }
     }
 
     fn forced_misses(tag: &str, frames: u32) -> (std::path::PathBuf, Arc<FrameStore>) {
@@ -1114,7 +1232,11 @@ mod tests {
         let tile = || TileReader::new(ReadMode::Pool, Arc::clone(&store), TILE_SLOTS);
         let t0 = serve_at_depth(&store, tile(), &plan, TILE_SLOTS);
         let t1 = serve_at_depth(&store, tile().advising_past_slots(), &plan, TILE_SLOTS);
-        assert!(t1.advice.iter().all(Vec::is_empty), "T1 advised at depth 4: {:?}", t1.advice);
+        assert!(
+            t1.advice.iter().all(Vec::is_empty),
+            "T1 advised at depth 4: {:?}",
+            t1.advice
+        );
         assert_eq!(t1, t0, "T1 served depth 4 differently from T0");
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -1128,7 +1250,11 @@ mod tests {
         let plan: Vec<u32> = (0..16).map(|i| i * 5 % 16).collect();
         let tile = || TileReader::new(ReadMode::Pool, Arc::clone(&store), TILE_SLOTS);
         let t0 = serve_at_depth(&store, tile(), &plan, DEPTH);
-        assert!(t0.advice.iter().all(Vec::is_empty), "T0 advised a tile: {:?}", t0.advice);
+        assert!(
+            t0.advice.iter().all(Vec::is_empty),
+            "T0 advised a tile: {:?}",
+            t0.advice
+        );
         let t1 = serve_at_depth(&store, tile().advising_past_slots(), &plan, DEPTH);
         let whole = |k: usize| {
             let s = store.frame_span(plan[k]);
@@ -1141,14 +1267,21 @@ mod tests {
                 _ => vec![],
             })
             .collect();
-        assert_eq!(t1.advice, want, "T1 did not advise each name past the slots exactly once");
+        assert_eq!(
+            t1.advice, want,
+            "T1 did not advise each name past the slots exactly once"
+        );
         assert_eq!(t1.stats, t0.stats, "the advice changed what T1 read");
         std::fs::remove_dir_all(&dir).ok();
     }
 
     /// Puts spare buffers in the process pool, so a reader that took one for no frame is seen holding it.
     fn stock_the_pool() {
-        drop((0..64).map(|_| frame_pool::hand_off(vec![0; 1], 1)).collect::<Vec<_>>());
+        drop(
+            (0..64)
+                .map(|_| frame_pool::hand_off(vec![0; 1], 1))
+                .collect::<Vec<_>>(),
+        );
     }
 
     /// **An idle tile session holds no frame buffer**: once every frame it named is served, each
@@ -1176,10 +1309,17 @@ mod tests {
             stock_the_pool();
             for (i, span) in all.iter().enumerate() {
                 let out = rt.block_on(tile.read(*span, &all[i + 1..])).expect("read");
-                assert_eq!(&out[..], &frame_pattern(i as u32, LEN)[..], "{path_taken}: frame {i}");
+                assert_eq!(
+                    &out[..],
+                    &frame_pattern(i as u32, LEN)[..],
+                    "{path_taken}: frame {i}"
+                );
             }
             let held = tile.slots.iter().filter(|s| s.buf.capacity() > 0).count();
-            assert_eq!(held, 0, "{path_taken}: {held} slots kept a buffer with no frame in it");
+            assert_eq!(
+                held, 0,
+                "{path_taken}: {held} slots kept a buffer with no frame in it"
+            );
         }
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -1205,10 +1345,21 @@ mod tests {
             // Frame 2 is named, then abandoned for 3, which names nothing.
             for (idx, span, next) in [(0, f0, Some(f1)), (1, f1, Some(f2)), (3, f3, None)] {
                 let out = rt.block_on(seq.read(span, next)).expect("read");
-                assert_eq!(&out[..], &frame_pattern(idx, LEN)[..], "frame {idx}, pooled={pooled}");
+                assert_eq!(
+                    &out[..],
+                    &frame_pattern(idx, LEN)[..],
+                    "frame {idx}, pooled={pooled}"
+                );
             }
-            assert_eq!(seq.cur.capacity(), 0, "the served frame's buffer was refilled, pooled={pooled}");
-            assert!(matches!(seq.ahead, Ahead::Idle), "a fill naming nothing kept a buffer, pooled={pooled}");
+            assert_eq!(
+                seq.cur.capacity(),
+                0,
+                "the served frame's buffer was refilled, pooled={pooled}"
+            );
+            assert!(
+                matches!(seq.ahead, Ahead::Idle),
+                "a fill naming nothing kept a buffer, pooled={pooled}"
+            );
         }
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -1224,8 +1375,14 @@ mod tests {
         ] {
             assert_eq!(ReadMode::parse(value), want, "WTPACS_READ_PATH={value:?}");
         }
-        assert!(ReadMode::parse(Some("nonsense")).is_err(), "an unknown value was taken");
-        assert!(ReadMode::parse(Some("uring")).is_err(), "a value that is not a mode was taken");
+        assert!(
+            ReadMode::parse(Some("nonsense")).is_err(),
+            "an unknown value was taken"
+        );
+        assert!(
+            ReadMode::parse(Some("uring")).is_err(),
+            "a value that is not a mode was taken"
+        );
     }
 
     #[test]
@@ -1309,7 +1466,11 @@ mod tests {
         for idx in 0..3u32 {
             let span = store.frame_span(idx);
             let out = rt.block_on(tile.read(span, &[])).expect("read");
-            assert_eq!(&out[..], &frame_pattern(idx, LEN)[..], "the pooled path still serves");
+            assert_eq!(
+                &out[..],
+                &frame_pattern(idx, LEN)[..],
+                "the pooled path still serves"
+            );
         }
         assert!(
             !tile.ring_built(),
@@ -1342,7 +1503,11 @@ mod tests {
         for idx in 0..3u32 {
             let span = store.frame_span(idx);
             let out = rt.block_on(tile.read(span, &[])).expect("read");
-            assert_eq!(&out[..], &frame_pattern(idx, LEN)[..], "frame {idx} did not compose");
+            assert_eq!(
+                &out[..],
+                &frame_pattern(idx, LEN)[..],
+                "frame {idx} did not compose"
+            );
         }
         if ring_available {
             assert!(tile.ring_built(), "the miss path never reached the ring");
@@ -1369,8 +1534,7 @@ mod tests {
         let rt = rt();
         let mut tile = TileReader::new(ReadMode::Auto, Arc::clone(&store), TILE_SLOTS);
         let read = rt.block_on(async {
-            tokio::time::timeout(std::time::Duration::from_secs(5), tile.read(span, &[]))
-                .await
+            tokio::time::timeout(std::time::Duration::from_secs(5), tile.read(span, &[])).await
         });
         if !tile.ring_built() {
             eprintln!("SKIPPED: io_uring or RWF_NOWAIT is unavailable on this host");
@@ -1389,7 +1553,10 @@ mod tests {
         let dir = scratch("ringbatch");
         let path = write_bundle(&dir, 1, LEN);
         let span = FrameStore::open(&path).expect("open store").frame_span(0);
-        let cut = FrameSpan { offset: span.offset + u64::from(LEN), len: LEN };
+        let cut = FrameSpan {
+            offset: span.offset + u64::from(LEN),
+            len: LEN,
+        };
         let file = std::fs::File::open(&path).expect("open file");
         let index = vec![(span.offset, LEN), (cut.offset, LEN)];
         let mut store = FrameStore::with_index(file, index, span.offset);
@@ -1404,7 +1571,9 @@ mod tests {
         let mut tile = TileReader::new(ReadMode::Auto, Arc::clone(&store), TILE_SLOTS);
         let bounded = |tile: &mut TileReader, span, upcoming: &[FrameSpan]| {
             let read = tile.read(span, upcoming);
-            rt.block_on(async { tokio::time::timeout(std::time::Duration::from_secs(5), read).await })
+            rt.block_on(async {
+                tokio::time::timeout(std::time::Duration::from_secs(5), read).await
+            })
             .expect("a wait parked for ever on a completion already taken")
         };
 
@@ -1412,12 +1581,27 @@ mod tests {
         if !tile.ring_built() {
             eprintln!("SKIPPED: io_uring is unavailable on this host");
         } else {
-            assert_eq!(&out[..], &frame_pattern(0, LEN)[..], "the frame came back wrong");
-            assert_eq!(tile.pending_slots(), 0, "the failed read's slot still waits on the ring");
+            assert_eq!(
+                &out[..],
+                &frame_pattern(0, LEN)[..],
+                "the frame came back wrong"
+            );
+            assert_eq!(
+                tile.pending_slots(),
+                0,
+                "the failed read's slot still waits on the ring"
+            );
             let past_the_end = bounded(&mut tile, cut, &[]);
-            assert!(past_the_end.is_err(), "a frame past the end of the file was served");
+            assert!(
+                past_the_end.is_err(),
+                "a frame past the end of the file was served"
+            );
             let out = bounded(&mut tile, span, &[]).expect("read again");
-            assert_eq!(&out[..], &frame_pattern(0, LEN)[..], "the frame came back wrong again");
+            assert_eq!(
+                &out[..],
+                &frame_pattern(0, LEN)[..],
+                "the frame came back wrong again"
+            );
         }
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -1431,8 +1615,14 @@ mod tests {
         let dir = scratch("ringcurrent");
         let path = write_bundle(&dir, 1, LEN);
         let whole = FrameStore::open(&path).expect("open store").frame_span(0);
-        let head = FrameSpan { len: SHORT as u32, ..whole };
-        let cut = FrameSpan { offset: whole.offset + u64::from(LEN), len: LEN };
+        let head = FrameSpan {
+            len: SHORT as u32,
+            ..whole
+        };
+        let cut = FrameSpan {
+            offset: whole.offset + u64::from(LEN),
+            len: LEN,
+        };
         let file = std::fs::File::open(&path).expect("open file");
         let mut store = FrameStore::with_index(file, vec![(whole.offset, LEN)], whole.offset);
         if !store.nowait_supported() {
@@ -1446,20 +1636,41 @@ mod tests {
 
         // `head` is a hit; `whole` goes to the ring and is left unreaped in the other slot.
         let out = rt.block_on(tile.read(head, &[whole])).expect("head");
-        assert_eq!(&out[..], &frame_pattern(0, LEN)[..SHORT], "the head came back wrong");
+        assert_eq!(
+            &out[..],
+            &frame_pattern(0, LEN)[..SHORT],
+            "the head came back wrong"
+        );
         if !tile.ring_built() {
             eprintln!("SKIPPED: io_uring is unavailable on this host");
             std::fs::remove_dir_all(&dir).ok();
             return;
         }
-        assert_eq!(tile.pending_slots(), 1, "precondition: the abandoned ring read was reaped");
+        assert_eq!(
+            tile.pending_slots(),
+            1,
+            "precondition: the abandoned ring read was reaped"
+        );
         let read = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             rt.block_on(tile.read(cut, &[head]))
         }));
-        assert!(matches!(read, Ok(Err(_))), "a frame past the end of the file did not fail cleanly");
-        assert_eq!(tile.pending_slots(), 0, "a completion of the batch did not land");
-        let out = rt.block_on(tile.read(whole, &[])).expect("read the whole frame");
-        assert_eq!(&out[..], &frame_pattern(0, LEN)[..], "the whole frame came back wrong");
+        assert!(
+            matches!(read, Ok(Err(_))),
+            "a frame past the end of the file did not fail cleanly"
+        );
+        assert_eq!(
+            tile.pending_slots(),
+            0,
+            "a completion of the batch did not land"
+        );
+        let out = rt
+            .block_on(tile.read(whole, &[]))
+            .expect("read the whole frame");
+        assert_eq!(
+            &out[..],
+            &frame_pattern(0, LEN)[..],
+            "the whole frame came back wrong"
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -1491,11 +1702,16 @@ mod tests {
             std::fs::remove_dir_all(&dir).ok();
             return;
         }
-        assert!(failed.is_err(), "precondition: the failed submit was not an error");
+        assert!(
+            failed.is_err(),
+            "precondition: the failed submit was not an error"
+        );
         let again = rt.block_on(async {
             tokio::time::timeout(std::time::Duration::from_secs(5), tile.read(span, &[])).await
         });
-        let out = again.expect("the read parked on an entry never sent").expect("read again");
+        let out = again
+            .expect("the read parked on an entry never sent")
+            .expect("read again");
         let whole = out[..] == frame_pattern(0, LEN)[..];
         // Before `out`: where the slot was served, the drain lands the queued entry in its buffer.
         drop(tile);
@@ -1519,8 +1735,12 @@ mod tests {
         // SAFETY: `pipe` fills two fds or fails.
         assert_eq!(unsafe { libc::pipe(fds.as_mut_ptr()) }, 0, "pipe");
         // SAFETY: fresh fds, owned here and nowhere else.
-        let (rd, wr) =
-            unsafe { (std::fs::File::from_raw_fd(fds[0]), std::fs::File::from_raw_fd(fds[1])) };
+        let (rd, wr) = unsafe {
+            (
+                std::fs::File::from_raw_fd(fds[0]),
+                std::fs::File::from_raw_fd(fds[1]),
+            )
+        };
         let Ok(ring) = UringReader::new(&rd, TILE_SLOTS as u32) else {
             eprintln!("SKIPPED: io_uring is unavailable on this host");
             std::fs::remove_dir_all(&dir).ok();
@@ -1528,7 +1748,12 @@ mod tests {
         };
         let mut tile = TileReader::new(ReadMode::Pool, store, TILE_SLOTS);
         tile.ring = Ring::Built(Box::new(ring));
-        let TileReader { ring: Ring::Built(ring), slots, .. } = &mut tile else {
+        let TileReader {
+            ring: Ring::Built(ring),
+            slots,
+            ..
+        } = &mut tile
+        else {
             unreachable!("built above")
         };
         slots[0].buf = vec![0u8; 64];
@@ -1540,7 +1765,11 @@ mod tests {
         FAILED_WAITS.with(|f| f.borrow_mut().extend([libc::EBADF, libc::EBADF]));
         let before = LEAKED_ON_DROP.get();
         drop(tile);
-        assert_eq!(LEAKED_ON_DROP.get(), before + 1, "the slots were freed under a live read");
+        assert_eq!(
+            LEAKED_ON_DROP.get(),
+            before + 1,
+            "the slots were freed under a live read"
+        );
         drop(wr);
         std::fs::remove_dir_all(&dir).ok();
     }
