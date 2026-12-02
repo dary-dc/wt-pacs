@@ -5,11 +5,16 @@ import { pageHooks } from "./hooks.js";
 import { sawtooth, STEP_MS, waits } from "./trace.js";
 
 /** Settings the page view would ignore, or under `pixels` copy each paint: docs/adr/frame-path.md §The core, assembled. */
-const WORKER_ONLY = ["waitAhead", "holdEveryOther", "pixels", "pageDials", "viewWorkerFirst", "glAfterDial", "shortRuns"];
+const WORKER_ONLY = ["pixels", "pageDials", "viewWorkerFirst", "glAfterDial", "shortRuns"];
+
+/** Settings SIMPLIFY-BUILD-SETTINGS removed: a lab arm naming one would time the default. docs/client/design.md §Settings */
+const REMOVED = ["waitAhead", "span", "holdEveryOther", "refill", "openingAsk", "wireBuffers", "mixed"];
 
 export function levers(q) {
   if (q.get("trace") && q.get("trace") !== "sawtooth") throw new Error(`refused: trace ${JSON.stringify(q.get("trace"))} — sawtooth`);
   const opts = q.get("opts") ? JSON.parse(q.get("opts")) : {};
+  const removed = REMOVED.find((k) => k in opts);
+  if (removed) throw new Error(`refused: ${removed} — removed from the product; its last commit is 014822c5e`);
   if ("digests" in opts && !(Array.isArray(opts.digests) && opts.digests.length)) throw new Error("refused: opts.digests — a list of the frames' digests; the frame check cannot be turned off");
   const set = { ...opts, pixels: opts.pixels === "transfer" };
   const ignored = (q.get("view") ?? "page") === "page" && WORKER_ONLY.find((k) => set[k]);
@@ -54,8 +59,7 @@ function totalTime(post, origin, settle, opts, after, traced, tasks, spans) {
       const byIndex = new Map(frames.map((f) => [f.i, f]));
       const asked = traced ? [] : stepped;
       send("result", { issuedAt: origin === "navigation" ? performance.timeOrigin : issuedAt, firstShown: issuedAt + firstShownMs, fillMs,
-        // A half-held store's fill counts from its last held frame: docs/adr/frame-path.md §Experiment 1.
-        mediaReads, fillReads: mediaReads - (opts.holdEveryOther ? reads(frames.filter((f) => f.i % 2 === 0)) : 0),
+        mediaReads, fillReads: mediaReads,
         frames: asked.length ? [] : frames.map(({ i, page, lastByte, exact }) => ({ i, page, lastByte, exact })),
         failures: errors.map((reason) => ({ reason })), sha, previews: [], previewSha: {},
         after: asked.map(({ i, at }) => ({ i, ms: arrived.get(i) - at, screen: byIndex.get(i).painted - byIndex.get(i).decoded, handoff: byIndex.get(i).decoded })),

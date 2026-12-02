@@ -143,7 +143,7 @@ function status() {
 
 const options = lab.opts;
 const decoder = options.decoder ?? (meta.codec === "av1"
-  ? { codec: "av1", optimal: meta.lossy !== undefined, refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
+  ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
   : await builds.openjph);
 const digests = meta.digests?.algorithm === "xxh3-64" ? meta.digests.frames : undefined;
 const groups = meta.lossy?.g > 1 ? { groupLength: meta.lossy.g, frameCount: n } : {};
@@ -165,8 +165,8 @@ const connectOpts = {
   decoder,
 };
 try {
-  // What the page dials with, under the lab's `pageDials`: the view worker's first want, unless a half-held store shapes it.
-  const firstWant = options.pageDials && !options.holdEveryOther ? wantFrom(0, n, fillMode, Boolean(options.waitAhead), memoryWindow(meta), meta.lossy?.g) : undefined;
+  // What the page dials with, under the lab's `pageDials`: the view worker's first want.
+  const firstWant = options.pageDials ? wantFrom(0, n, fillMode, memoryWindow(meta), meta.lossy?.g) : undefined;
   if (worker) await worker.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, firstWant }, issuedAt);
   else {
     controller.issuedAt = issuedAt;
