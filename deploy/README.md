@@ -20,7 +20,9 @@ there), so the headers and the paths are tested in the thing that ships.
 **nginx is not in the transport's path and cannot be.** The server speaks WebTransport over QUIC on UDP 4433
 and nginx has no QUIC upstream, so the browser dials it directly, as in development. No data-path number can
 move because of anything here. TCP 4433 is published for the WebSocket fallback, but `server-start.sh` passes no
-`--websocket`, so nothing answers there unless the `server` service is given `command: ["--websocket"]`.
+`--websocket`, so nothing answers there unless the `server` service is given `command: ["--websocket"]`. A page
+chooses it with `?client=ws` (an optimal-quality series' exact frames too, so `exact` needs the flag as well), and only on a certificate the browser trusts: a WebSocket cannot pin the dev
+certificate's hash ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client).
 
 **The network mode is open.** `ports:` puts rootless podman's pasta, a userspace hop, between the path and the
 server; host networking for `server` and `exact` is proposed, unmeasured, in
@@ -223,7 +225,8 @@ connect-src 'self' ${WT_ORIGINS}; object-src 'none'; base-uri 'none'; frame-ance
 ```
 
 `WT_ORIGINS` is `WT_URL`'s scheme, host and port, which the page dials over WebTransport, and `EXACT_WT_URL`'s when
-`EXACT_SERIES` is set.
+`EXACT_SERIES` is set; each also as `wss:`, which `?client=ws` dials: Chromium (Playwright's 1.63 build, 2026-12-02)
+refused `wss://h:p/` under `connect-src https://h:p` and allowed it with `wss://h:p` listed (measured).
 `'unsafe-eval'` is the decoders' glue, evaluated through `new Function` (`client/decode/wasm-glue.js`), and lets
 WebAssembly compile; the inline `<style>` is the page's. `dev-server.py` sends the same policy on the viewer's page
 alone, connecting anywhere on loopback, where the lab's relays and collectors listen; the lab's pages, which share
