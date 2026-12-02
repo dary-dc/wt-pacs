@@ -8,6 +8,28 @@ M-Lab's NDT are reused here, not recomputed.*
 **The question.** What links does a reader on a phone actually have, and where on them does a fill bind: on the wire,
 on the decode, or on the round trip?
 
+*Extended 2026-12-02, queue row LINK-PROFILES-MAP (`claude/work-ledger:docs/queue-2026-11-30.md`, Amendment 3):
+theory only, nothing run. §1 gains a wired hospital LAN and two 5G sub-6 sources; §5 predicts, per profile, device and
+series size, which of Amendment 3's three deliveries makes the whole series viewable first; §6 says where a WebSocket
+should match WebTransport; §7 pre-registers what next week's runs test. §2's arms (A, B, C1, C2) are the 11-14
+comparison's; §5 uses the three deliveries the release switches between (`?delivery=view|exact|level`).*
+
+**In plain words, first (2026-12-02).** A link is mostly one number for us: how many megabits a second one session
+gets. Below about 100 Mbit/s the phone waits for the wire, so the delivery that sends the fewest bytes wins: the AV1
+view, about a fifth of the exact series' bytes on `dbts_b1` and a fifteenth on `dbts_a1`. Above that the phone waits
+for its own decoder, and what wins is what is cheapest to decode. Where the slice is at least twice the screen's
+size, the resolution preview is both small on the wire (about a quarter of the exact bytes) and, by theory, cheap
+to decode, so from ~100 Mbit/s up it is predicted to give the whole series on screen first, and it ends on the exact
+slices with nothing sent twice. Where the slice is not that large (`dbts_a1`, `dbts_c1`, every ultrasound clip we
+have), there is no resolution preview, and the exact series overtakes the view only on fast links (~370 Mbit/s on the
+cloud stand-in for a desktop, ~790 on the phone, both derived). The size of the series does not move these lines; it
+decides whether the whole series can arrive in the time a reader gives it at all: a 4 GB series takes ~40 s even as
+resolution previews on a 218 Mbit/s link, so large series need the window whatever the link. Typical home Wi-Fi, 5G
+and a hospital's wired network sit above the lines; LTE, public Wi-Fi, a busy hospital Wi-Fi and every link's bad
+tenth sit below. A WebSocket is expected to tie WebTransport on every profile here but to take one round trip more to
+start; neither survives a phone's move from Wi-Fi to cellular. None of this is measured on a real 5G link yet: §7
+lists the predictions next week's runs check.
+
 **The answer, short.**
 
 * **The optimal-quality view (arm A, C1's fill) is decode-bound on the phone above ~83 Mbit/s of goodput and
@@ -58,6 +80,17 @@ the same router, a hop no cloud PACS has.
 
 The profile is **assumed** in full. Its one sourced trait is a long-tailed hop latency on a managed, shared network.
 
+### Wired hospital LAN (added 2026-12-02)
+
+| quantity | value | source · method · region · date |
+| --- | --- | --- |
+| goodput to the desk | **no measurement found**; gigabit Ethernet to a reading workstation is **assumed** (~940 Mbit/s of TCP goodput on 1 Gbit/s, derived from framing, not read) | — |
+| the site's uplink, a cloud PACS | as Hospital Wi-Fi's row: recommended ≥ 100 Mbit/s, no measurement | FCC OBI Technical Paper No. 5, as read 2026-10-13 |
+| RTT, loss | not published; a switched LAN is **assumed** sub-millisecond and loss-free inside the site | — |
+
+**Assumed** in full, a range of 100 Mbit/s (a shared uplink to a cloud server) to ~940 (a server on site). Its one
+trait no other profile has: a desktop on it, not a phone, so it is where the desktop's decode decides (§5).
+
 ### Public Wi-Fi
 
 | quantity | value | source · method · region · date |
@@ -88,6 +121,9 @@ The profile is **assumed** in full. Its one sourced trait is a long-tailed hop l
 | **target**, latency | "4 ms for eMBB" user plane, defined as "the one-way time … in unloaded conditions" | the same §4.7.1 |
 | **target**, handover | "The minimum requirement for mobility interruption time is 0 ms." | the same §4.12 |
 | loss, loaded RTT | not read for sub-6 | — |
+| goodput, mid-band, driving (added 2026-12-02) | "The highest median throughput of 218 Mbps is attained by TMO-n41 with a combination of two NR channels of 40 and 100 MHz bandwidth." | Rochman et al., arXiv 2312.00957v2 §IV (16 Mar 2024), <https://arxiv.org/pdf/2312.00957> · drive tests, three US operators, phones with a radio logger · Chicago Dec 2022, Minneapolis Apr–Nov 2023 · read 2026-12-02 · the best channel's median, not a population's |
+| PHY rate, mid-band, Europe (added 2026-12-02) | "Vodafone Italy (V_It) with an 80 MHz channel outperforms all others, obtaining an average throughput of ≈ 819 Mbps and a maximum throughput close to 1 Gbps. Orange Spain (O_Sp) with a 100 MHz channel has in fact the worst average throughput performance (557.4 Mbps)." | Fezeu et al., arXiv 2310.11000v1 §3.1, <https://arxiv.org/pdf/2310.11000> · PHY logs · Spain, France, Italy, Germany · read 2026-12-02 · the PHY, not one session's goodput |
+| RTT to a server (added 2026-12-02) | "the RTT performance from the UE to a cloud server can vary significantly from 5G operator to 5G operator, cloud provider to cloud provider, and country to country." | the same, §6.3 · its downloads ran to servers chosen so that "the (measured) round-trip-times (RTTs) are consistently less than ≈50 ms" (its download experiments, the section before §6.3) |
 
 The national regulators' 5G medians (Ofcom's *Mobile Matters*) were 403 to a scripted fetch, as in October, and are
 not used; the ITU numbers are what a system must meet in a test environment, not what a phone sees.
