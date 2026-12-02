@@ -770,3 +770,43 @@ leaves unstated rather than in its mechanism. The fix loop starts: WINDOW-V0-DES
   **N2**: §12.3's cap is W frames plus G·T. **N3**: G is a run's bytes over its first to last byte (rule 3; the build
   tests it). **N4**: row 25 cited as the lossless crops, the bound stated as an upper bound. N5 was the review's own.
 * The review's pointer to the queue file names its branch (`check_links.py` found it unresolved).
+
+### 12.12 · Re-review (WINDOW-V0-DESIGN-FIX-REVIEW, 2026-12-02)
+
+*By a session that wrote none of §12, §12.10 nor §12.11. Read: §12 at `claude/window-v0` `090ee3f76` and its diff from
+`2386f6fe8`; PR 458's `client/transport/cache.js` and `downloader.js` (`write`, `store`, `remember`, `isQuiet`,
+`quiet`, `keep`) at `claude/cache-design-1130` `6a036d29f`. Nothing built or run; no fixture opened.*
+
+**Scope held.** The diff touches only rule 4 (§12.1), §12.2's *Added*, the legend's G, §12.3's cap and W, §12.4's row 25
+paragraph, §12.5's jump, refetch and memory rows, §12.6's jump cells and verdict, §12.9's 16 and the review's pointer:
+B1, B2, N1 to N4, nothing else.
+
+| blocker | closed? | how, checked |
+| --- | --- | --- |
+| **B1**, the keep part's way into 458's cache | **Yes** | Rule 4 names the admission (on arrival, under the stored bytes' XXH3, as 458's `store` writes every frame), the check (the first decode, in any session: a frame never decoded stays in the store and is checked when it is), the failure path (dropped, asked once, N1's exception widened) and the fallback if the owner refuses (decode and drop, ~4.6 s of one phone decoder). It is marked **provisional**. What is painted passes today's checks: the exact frame's digest, the view's decode that did not fail. Writes during the keep part: `quiet()` counting the decode part only, which equals 458's `isQuiet` when there is no keep part (checked). The memory row is added. |
+| **B2**, the deciding jump cell | **Yes** | J1 to J3 fix target, group and k, the delay after the decode part's fill, runs a cell (21 under LTE and LOSS, 9 on CLEAN), ABBA with an A/A arm, the measure, and a predicted verdict (a refusal, by J1) before any run. Arithmetic reproduced (D): the series held 3.71 s after open at 50 Mbit/s, the decode part by 1.19 s; J1 +0.30 to +2.47 s on LTE; J2 −0.083 s on CLEAN, −0.375 s at 22 Mbit/s with a 38 ms RTT; J3 frames 16–20 = 2.32 MB, 9.3 Mbit/s to keep them in 2 s, −0.206 s on CLEAN, −0.88 s at 22 Mbit/s. |
+
+**Not blocking** (for WINDOW-V0-BUILD and WINDOW-V0-TIMED; none changes the verdict):
+
+* R1. **§12.5's memory row understates its "at most".** A write waits for no decoder busy, and rule 3 starts the keep
+  part when the opening run has *delivered*, not decoded. Wherever decoders stay busy while the keep part arrives (a
+  decode-bound fill on a phone, 133–135 ms a view frame; a steady scroll decoding each group it enters), writes wait
+  whatever the flash's speed, and `pending` grows toward W's bytes plus the whole keep part: up to the series' coded
+  bytes, 23.2 MB view and 107 MB exact for `dbts_b1` (D), the row's own last clause. The "W's + one group" figure
+  holds only where decoders go idle while the keep part arrives. The build exposes `pending`'s peak beside the
+  256 MiB line (Amendment 2, Q5) and TIMED reads it; a multi-gigabyte series under a long scroll is unbounded by this
+  rule (next week's, with Amendment 3's large series).
+* R2. **"Room under `MEMORY_BYTES`" is not visible to the downloader.** 458's `remember` drops a frame silently past
+  the cap, so a keep part run where OPFS refuses would fetch frames it does not keep, a refetch §12.5's refetch row
+  counts as zero. The build has `write` say whether it kept the frame (or `cache.js` expose its room) and stops the
+  keep part on a no; a few lines inside §12.2's ~50. Not reached by any fixture (107 MB < 256 MiB).
+* R3. J2's and J3's CLEAN figures leave the RTT out ("and the RTT") while the 22 Mbit/s ones include 38 ms: say one
+  way when TIMED reads them.
+* R4. Rule 4 is provisional and the owner is away on 12-02: since v0 is built off by default (`?window=v0`), the
+  owner's answer gates only a swap, not the build. The question for the owner, recommended yes: *keep a slice
+  downloaded ahead in the cache before its first decode, checked at that decode, so nothing ahead is fetched twice?*
+* For the queue: a refusal is predicted, so RELEASE-ASKS-FIRST is likely due after WINDOW-V0-SWAP; WINDOW-V0-BUILD
+  still needs PR 458 merged.
+
+**Verdict: both blockers closed, no new blocker.** WINDOW-V0-BUILD may start once PR 458 has merged, behind
+`?window=v0`, off, with R1 and R2 in its brief.
