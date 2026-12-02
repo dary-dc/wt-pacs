@@ -838,3 +838,12 @@ kept" applies to keep-part frames only); the page view refuses `?window=v0` by n
 issued it a second time (`fillHandlers`' `onFrame` and `onError`), and a second `stream_frames` ends the first and
 sends it again; the second issue is now skipped (K1 and K5 kill its mutant). Seen in keep-ahead's tests; in the
 default path it needs a want that moved during the run's last frame, so it is read, not observed there.
+
+**Timed, the default path against its parent** (measured, `lab/window-v0/default-vs-parent-1202.tsv`, from
+`lab/cache-build/first-open.sh`: 12 rounds, a Williams order of the parent `1d341e10f` (A), this branch's first open
+(B) and its reopen (R), both views; 200 × the contract's 160 × 160 16-bit HTJ2K frame, loopback, headless Chromium,
+SwiftShader, one 4-vCPU container, CPU-bound): medians B ÷ A, fill page 0.980 (246 against 251 ms), worker 1.014 (295
+against 291), first picture page 0.970, worker 1.006, none past the noise rule's 30 ms or 5 %; no void run. **A tie.**
+Keep-ahead itself is not timed here: this fixture fits its memory window, so `?window=v0` runs today's path (checked:
+`check.mjs --view worker --window v0`, 50 of 50 exact; `--view page --window v0` refused by name). Gate `--quick` green
+at `79babbb74` (nginx's check and the decoders' rebuild skipped).

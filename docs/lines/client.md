@@ -13,6 +13,12 @@ exact frame bit for bit, and only checked claims on screen.
 
 ## In flight
 
+* **Window v0, built behind `?window=v0`** (WINDOW-V0-BUILD, 2026-12-02, `claude/window-v0-build`, a draft into
+  `claude/eval-release`; named *keep-ahead*): the whole series ranked around the reader, its decode part held as today,
+  the keep part fetched a group a run up to G × 10 s and kept coded in the cache; node tests K1-K6 and the controller's,
+  21 mutants killed; the default path timed against its parent, a tie (measured, SwiftShader, 200 small frames).
+  Not run in a browser on a series larger than its window: WINDOW-V0-TIMED's
+  ([`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §12.13). WINDOW-V0-BUILD-REVIEW next.
 * **Window v0, designed** (WINDOW-V0-DESIGN, 2026-12-02, `claude/window-v0`, docs only): one order of the series'
   groups around the reader, direction first when moving; its first W frames decoded (the 256 MiB window), the next
   ones, up to the link's goodput × 10 s, fetched and kept as coded bytes in PR 458's cache; the fill is the case where
