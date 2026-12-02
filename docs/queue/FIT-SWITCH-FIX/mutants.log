@@ -1,0 +1,56 @@
+== M1 no level (node client/decode/level.test.mjs): exit 1 -> KILLED
+   FAIL level 1 of 160×160 is 160×160, route htj2k
+   FAIL level 1's samples equal the 5/3 LL band of the whole frame
+   FAIL a prefix of 38331 of 38331 bytes holds level 1, 38330 does not
+== M2 every entry at the level (node client/decode/level.test.mjs): exit 1 -> KILLED
+   FAIL level 1 of 80×80 is 80×80, route htj2k-level
+   FAIL level 1's samples equal the 5/3 LL band of the whole frame
+   FAIL a prefix of 38331 of 38331 bytes holds level 1, 38330 does not
+== M3 witness rounding (node client/decode/level.test.mjs): exit 1 -> KILLED
+   FAIL level 1's samples equal the 5/3 LL band of the whole frame
+   FAIL a prefix of 38331 of 38331 bytes holds level 1, 38330 does not
+== D1 no join (node client/transport/downloader.test.mjs): exit 1 -> KILLED
+   FAIL prefixes alone, each rest after its prefix (10,11 | 20,21 | 30 | 12,13 | 20,21,22 | 31,32)
+   FAIL a rest asked again is joined to the kept prefix (0,0,0,0)
+   FAIL rest after: the cached prefix, then the rest joined to it (0:10,11 1:12,13; asks )
+== D2 no parking (node client/transport/downloader.test.mjs): exit 1 -> KILLED
+   TypeError: Cannot read properties of undefined (reading 'length')
+== D3 prefix not copied (node client/transport/downloader.test.mjs): exit 1 -> KILLED
+   TypeError: Cannot perform %TypedArray%.prototype.set on a detached ArrayBuffer
+== D4 prefix dropped after its join (node client/transport/downloader.test.mjs): exit 1 -> KILLED
+   FAIL a rest asked again is joined to the kept prefix (undefined)
+== D5 a prefix read from the cache not kept (node client/transport/downloader.test.mjs): exit 1 -> KILLED
+   FAIL rest first: the cached prefix, then the rest joined to it (0:10,11; asks )
+   FAIL rest after: the cached prefix, then the rest joined to it (0:10,11; asks )
+== C1 interleaved want (node client/view/controller.test.mjs): exit 1 -> KILLED
+   FAIL a level series wants the level pictures first, then the wholes: Expected values to be strictly deep-equal:
+== C2 the level picture kept and shown first (node client/view/controller.test.mjs): exit 0 -> SURVIVED
+== C3 a level picture counts toward the fill (node client/view/controller.test.mjs): exit 1 -> KILLED
+   FAIL a whole frame replaces its level picture: a level picture does not end the fill
+== C4 rank by key (node client/view/controller.test.mjs): exit 1 -> KILLED
+   FAIL a level series' wholes are kept by their frame's distance: Expected values to be strictly deep-equal:
+== C5 a level picture is no first picture (node client/view/controller.test.mjs): exit 1 -> KILLED
+   FAIL a whole frame replaces its level picture: a level picture is the first picture
+== C6 a level picture after its whole kept (node client/view/controller.test.mjs): exit 1 -> KILLED
+   FAIL a level picture after its whole is let go: Expected values to be strictly equal:
+== C7 a whole keeps its level picture (node client/view/controller.test.mjs): exit 1 -> KILLED
+   FAIL a whole frame replaces its level picture: the level picture is let go
+== P1 the smaller shrink (node client/viewer/pair.test.mjs): exit 1 -> KILLED
+   AssertionError [ERR_ASSERTION]: a phone upright: shrink 2.37
+== P2 strict (node client/viewer/pair.test.mjs): exit 1 -> KILLED
+   AssertionError [ERR_ASSERTION]: shrink 4 exactly
+== P3 one id (node client/viewer/pair.test.mjs): exit 1 -> KILLED
+   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+== S1 no level mark (node client/viewer/screen.test.mjs): exit 1 -> KILLED
+   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+== E1 the downloader not told (node client/viewer/level-check.mjs): exit 1 -> KILLED
+   level check: first load: not 24 exact wholes after 24 level pictures: frame 1 of 24 · client ts · delivery level · received 0, exact 0, not exact 0, no digest 24 · routes: htj2k-level 24 · codec htj2k · renderer ANGLE (G
+== E2 never the level (node client/viewer/level-check.mjs): exit 1 -> KILLED
+   level check: first load: the small canvas did not deliver the level series: frame 1 of 24 · client ts · delivery exact (resolution preview not used: the frame shrinks by under 2^1 onto 70×371) · received 24, exact 24, no
+== E3 the decoder not told (node client/viewer/level-check.mjs): exit 1 -> KILLED
+   level check: first load: not 24 exact wholes after 24 level pictures: frame 1 of 24 · client ts · delivery level · received 24, exact 24, not exact 0, no digest 0 · routes: htj2k 24 · codec htj2k · renderer ANGLE (Google
+== E4 the cache not read (node client/viewer/level-check.mjs): exit 1 -> KILLED
+   level check: second load: not every part read from the cache: window 24 of 24, 23 decoded ahead
+== E5 window v0 not refused under level (node client/viewer/level-check.mjs): exit 1 -> KILLED
+   level check: window v0 under a level series was not refused by name: frame 1 of 24 · client ts · delivery level · received 24, exact 24, not exact 0, no digest 24 · routes: htj2k-level 24, htj2k 24 · codec htj2k · render
+C2 survives as an equivalent mutant: with a whole's arrival dropping its level picture (C7) and a late level picture dropped (C6), the store never holds both, so the order of #shownFrame's two reads cannot matter.
