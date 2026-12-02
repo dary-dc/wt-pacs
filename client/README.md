@@ -213,7 +213,7 @@ decodes to there, entry F + *i* the rest; its metadata is the exact series' with
 the prefixes first, then the rests; the downloader joins a rest to its prefix (kept for the session) before the
 decode; the decoder decodes an entry below F at *L* (`decodeLevel`, the product's OpenJPH build) and the rest whole,
 checked by the frame digest; the controller keys its store by entry and paints a frame's whole over its level
-picture, which it then lets go (a level picture its decoder delivers after its whole is let go at once). A level picture is exact against the codestream at *L* (the 5/3 low band, which
+picture, which it lets go before the whole is stored (a level picture its decoder delivers after its whole is acked and never stored, so it evicts nothing: FIT-SWITCH-FIX-2). A level picture is exact against the codestream at *L* (the 5/3 low band, which
 `decode/level.test.mjs` checks against a witness sharing no code with OpenJPH), not the frame resampled, and no digest
 checks it in the page: its mark says *resolution preview · level L*. Window and level act on its samples at full depth.
 
@@ -243,7 +243,8 @@ ABBA a (volume, link), each load a fresh context on a 1080 × 2100 canvas at DPR
 with CLEAN (1 ms one way, 90 Mbit/s) and LTE (19 ms, 50 Mbit/s, 0.1 % loss, no blackouts); both from navigation,
 medians, the paired ratio level ÷ view with its range. On `dbts_a1` and `dbts_c1` the frame shrinks by under 2 onto that
 canvas, so `level` delivered the exact series, as designed. Fill is the memory window's frames (256 MiB: `dbts_b1` 15 or
-16 of 50), each delivery's own: view frames for `view`, exact wholes for the others.
+16 of 50), each delivery's own: view frames for `view`, exact wholes for the others, so a fill ratio compares two fills, not
+frame for frame (on `dbts_b1`, 16 view frames against 15 wholes).
 
 | link | volume | delivered | first picture, view → level | fill, view → level |
 | --- | --- | --- | --- | --- |
@@ -284,6 +285,7 @@ bilinear draw at ×2.4–3.1 reduction, no mipmaps, skips samples; *theory*, not
 The deploy image serves no level series yet (`dev-server.py --level-metadata --level-transport` does). In on-demand
 mode (`fill=0`) a step asks the frame's level picture, then its whole (corrected 2026-12-02, FIT-SWITCH-FIX: this
 said the level picture only, true of the page view's ask path, now removed). A level picture's coordinates under the cursor are the level's.
+The level is decided once, at boot, from the canvas's size: a phone turned after the page opened keeps that choice.
 
 **Optimal quality, for a presenter** (*proposed*, 2026-11-11, on `claude/demo-fixes-0`). What someone who shows the
 demo must be able to explain, essentials first. One frame's path, from the page's request to the label, for both
