@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>wt-pacs round: empty the store</title>
+<p>Emptying this site's storage.</p>
+<script type="module">
+  // Empty three times in a row: a write the closed viewer left can still land. docs/phone-rows/round-3-release.md
+  const root = await navigator.storage.getDirectory();
+  let empty = 0;
+  let why = null;
+  for (let tries = 0; empty < 3 && tries < 40; tries += 1) {
+    const names = [];
+    for await (const name of root.keys()) names.push(name);
+    empty = names.length ? 0 : empty + 1;
+    for (const name of names) await root.removeEntry(name, { recursive: true }).catch((e) => (why = `${e.name}: ${e.message}`));
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  await fetch(`/round/wiped${location.search}`, { method: "POST", body: JSON.stringify({ ok: empty >= 3, why: empty >= 3 ? null : why }) });
+</script>
