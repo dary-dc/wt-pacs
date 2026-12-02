@@ -305,4 +305,4 @@ rename(2), fsync(2).
   §A late instance above, decided: the full rewrite. What a late frame costs each container, measured:
   [`containers.md`](containers.md) §Measured: what a late frame costs.
 * **Where `<Study>/` sits under the root** (flat, a date folder, a hashed level): the options and a recommendation
-  in [`../adr/pacs-disk-layout.md`](../adr/pacs-disk-layout.md), for the meeting with the PCS team.
+  in [`../adr/pacs-disk-layout.md`](../adr/pacs-disk-layout.md), open with the PCS team.

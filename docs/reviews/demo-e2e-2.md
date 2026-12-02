@@ -16,7 +16,7 @@ breast ultrasound cine.
 * **Once block**: every command ran as written; `demo-series.sh` wrote the 23 series in 658 s; every byte count
   equal to the record's fractions (Q 8: 0.0685–0.0687 `dbts_a1` cut, 0.2159–0.2186 `dbts_b1`, 0.0882–0.0898
   `dbts_c1` cut; stored forms 0.0742 and 0.0947).
-* **Before the demo, from any state**: the loop as written (with the `NODE_PATH` above); all 20 optimal-quality
+* **Before running the demo, from any state**: the loop as written (with the `NODE_PATH` above); all 20 optimal-quality
   series printed `demo check: ID passed`. Each took 16–78 s, not "~1 min a series" in general: 17 s when the check
   did not stall, about 30 s more when it did (finding 2).
 * **The record's claims, re-run**: every series routed as recorded (`av1-webcodecs`, the two stored forms
@@ -52,14 +52,14 @@ named series; "old" is the check as merged, "new" with the two fixes below.
    first, then the overlay (`client/viewer/viewer.js`, `showQuality`).
 2. **`Home`'s paint was awaited from a clock read after the key** (fixed, `8c410843`). When the paint landed before
    the read, `shown()` waited its whole 30 s and the pass went on without checking it: 9 of the 14 `dbts_a1` and
-   `dbts_c1` rehearsal runs took about 30 s more (46–50 s against 16–21 s; 78 s, two stalls), and a broken `Home` passed. Now the clock is read before the key and the paint is
+   `dbts_c1` check runs took about 30 s more (46–50 s against 16–21 s; 78 s, two stalls), and a broken `Home` passed. Now the clock is read before the key and the paint is
    a `must`.
-3. **The rehearsal loop prints only `tail -1`** (README §Demo, *Before the demo*). A failure reads `demo check: N
+3. **The check loop prints only `tail -1`** (README §Demo, *Before the demo*). A failure reads `demo check: N
    failed` with the claim that failed cut off. Smallest fix: `| grep -E '^(FAIL|demo check)'`. Not applied: README
-   wording is the owner's demo script.
+   wording is the owner's.
 4. **The loop's guard is the last file's existence** (`[ -f demo-series/dbts_c1-q8-g16-stored.sbnd ]`). A
    `demo-series.sh` stopped while packing that last series leaves the file partial and the guard satisfied; the
-   rehearsal then fails on that series rather than saying why. Smallest fix: guard on its `.metadata.json`, which is
+   check loop then fails on that series rather than saying why. Smallest fix: guard on its `.metadata.json`, which is
    moved in only after the bundle is written. Not applied, as 3.
 5. **"~1 min a series"** is an upper bound: with the two fixes, the loop again passed all 20, in 16–19 s a series
    for `dbts_a1` and `dbts_c1` (22 s for `dbts_c1-q8-g16-stored`) and 26–32 s for `dbts_b1`; no run stalled. One run

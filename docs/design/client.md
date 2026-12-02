@@ -40,7 +40,7 @@ design: the app calls `View` and hears events; which wire, which decoder and wha
 **What it is.** The *view worker* holds the controller, the decoded frames and the painter (WebGL2 on a canvas handed
 over with `transferControlToOffscreen`); the page sends it intents and never touches a pixel. The alternative, the
 *page view*, ran the controller on the page's thread with a separate paint worker. **Decided 12-02 for phones and
-desktops** by the coordinator under the owner's rule of Amendment 2 ("one view is picked for Friday"), from phone
+desktops** by the coordinator under the owner's rule of Amendment 2 (one view is picked for this release), from phone
 round 2 ([VIEW-DECISION](https://github.com/dary-dc/wt-pacs/blob/b659abd1aa939424644d31967270d87144d0553d/docs/queue/VIEW-DECISION.md)).
 The release still defaults to `?view=page` (`viewer.js`, 12-02 15:10); PR 466 removes the page view, its last commit
 to be tagged `view/page-last`: its review found no blocker in what it does, but it conflicts with six PRs merged since,

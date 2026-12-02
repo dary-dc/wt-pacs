@@ -241,14 +241,14 @@ The owner shared an earlier local analysis as context, not as fact. Each of its 
 
 ## For the next phase
 
-If the team wants numbers, the local analysis's measurement holds with two changes. Its arms: `.sbnd`, MP4
+If numbers are wanted, the local analysis's measurement holds with two changes. Its arms: `.sbnd`, MP4
 (faststart, one sample per chunk), Matroska (Cues in front) and DICOM with an Extended Offset Table, the same frames,
 our read path, interleaved; its metrics: time to open, bytes on disk, per-frame read latency, server CPU per GB, ingest
 time. The changes: **open time is where the prediction says they differ**, so it needs series of real size (thousands
 of frames, enhanced DICOM headers with per-frame groups), and the decision rule should be agreed before the run. The
 hardware questions are a separate measurement on real GPUs and a phone ([`hardware-decode.md`](hardware-decode.md) §8).
 
-Decisions this map puts to the team:
+Decisions this map leaves open:
 
 1. Is DICOM export of HTJ2K series (and of AV1 series as HTJ2K) wanted? It is the clearest interoperability gain.
 2. Is ffprobe access to an AV1 series worth an MP4 view of it, without changing the store?
