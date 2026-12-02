@@ -157,6 +157,7 @@ The receiver has no port or AE title: it takes two directories (`ingest/receiver
 | default | value | set at | chosen by | kind |
 | --- | --- | --- | --- | --- |
 | `?view` | `page` (`worker` allowed; anything else refused) | `client/viewer/viewer.js:26–27` | `docs/client/evidence/page-out-of-pixel-path.md` §7: "**The rule's verdict: A stays** — `?view=page` remains the core's default" | measured |
+| `?client` | the transport file's `client`, else `ts` (`wasm` and `ws` allowed; anything else refused) | `client/viewer/head.js:22–23` | the owner, 2026-12-01 (queue of 11-30, Amendment 2): the WebSocket "selectable from the URL for comparison, off by default" | owner |
 | `?fill` | on; only `0` turns it off | `viewer.js:57` | DEFAULTS-FIND item 8: "an asking pattern of the product", not a lever; no measurement | none |
 | `?overlay` | off; only `1` turns it on | `viewer.js:118` | the owner, 2026-11-09 (`docs/client/design.md` §Decided): "a developer overlay behind a toggle" | owner |
 | lab parameters | refused where `lab/` is not served | `client/viewer/head.js:5–8` | a rule (`client/README.md` §The viewer), not a value | — |
