@@ -5,6 +5,8 @@ import { CUT_DEPTH, cutShift } from "../decode/depth-cut.js";
 
 /** Decoded frames a tab holds by default, in bytes. docs/client/evidence/what-a-view-asks-for.md, *M, the budget* */
 const VIEW_MEMORY = 256 * 2 ** 20;
+/** ms before the one re-ask of a lost exact ask; a refusal or a failed check is never asked again. docs/client/design.md §Decided */
+const EXACT_RETRY_MS = 1000;
 export const FIT = { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false };
 
 export const asPainted = (info) => ({ pixels: info.pixels, width: info.width, height: info.height, bits: info.bits, components: info.components, signed: info.signed, cutShift: info.cutShift });
@@ -86,6 +88,7 @@ export class Controller {
   exactClient = null;
   #exact = null;
   #exactAsks = new Map();
+  #exactRetryMs;
   #cutShift;
   /** Nothing is painted, so nothing labelled, before it settles: under an optimal-quality series, the pair's check. */
   #paintAfter;
@@ -93,8 +96,9 @@ export class Controller {
   #lostOnce = new Set();
 
   /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
-  constructor({ meta, fillMode, paint, emit, size, budget = memoryWindow(meta), paintAfter = null }) {
+  constructor({ meta, fillMode, paint, emit, size, budget = memoryWindow(meta), paintAfter = null, exactRetryMs = EXACT_RETRY_MS }) {
     this.#paintAfter = paintAfter;
+    this.#exactRetryMs = exactRetryMs;
     this.#window = budget;
     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
     this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget });
@@ -266,17 +270,29 @@ export class Controller {
     if (!this.exactClient || (this.#exact?.i === i && !this.#exact.failed)) return;
     const e = (this.#exact = { i });
     this.repaint();
-    if (!this.#exactAsks.has(i)) this.#exactAsks.set(i, this.exactClient.requestFrame(i).finally(() => this.#exactAsks.delete(i)));
-    try {
-      const { info } = await this.#exactAsks.get(i);
-      if (info.exact === true) e.frame = { info, arrived: now() };
-      else e.failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
-    } catch (err) {
-      e.failed = err.message;
+    for (let again = true; ; again = false) {
+      try {
+        const { info } = await this.#askExact(i);
+        if (info.exact === true) e.frame = { info, arrived: now() };
+        else e.failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
+        break;
+      } catch (err) {
+        if (!again || err.lost !== true) {
+          e.failed = err.message;
+          break;
+        }
+        await new Promise((r) => setTimeout(r, this.#exactRetryMs));
+        if (this.#exact !== e) return;
+      }
     }
     if (this.#exact !== e) return;
     if (e.failed) this.#emit("failed", { scope: "frame", i, reason: `lossless: ${e.failed}` });
     return this.repaint();
+  }
+
+  #askExact(i) {
+    if (!this.#exactAsks.has(i)) this.#exactAsks.set(i, this.exactClient.requestFrame(i).finally(() => this.#exactAsks.delete(i)));
+    return this.#exactAsks.get(i);
   }
 
   /** Back to the optimal-quality frame. */

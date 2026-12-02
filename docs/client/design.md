@@ -178,7 +178,8 @@ amended by a session that will not run it ([`../devices.md`](../devices.md) §7)
 [`lossless-after-a-failed-ask.md`](evidence/lossless-after-a-failed-ask.md)); a hidden page loses its AV1 decoder
 mid-group (#376, #377, [`hidden-page-decode.md`](evidence/hidden-page-decode.md)). *Decides:* each review, then the
 next phone round. *So far:* #378 asks again only a lost ask (decided 2026-11-16, above), reviewed with no
-blocker (`claude/lossless-under-loss:docs/reviews/lossless-under-loss.md`); whether one re-ask is enough, the owner's.
+blocker (`claude/lossless-under-loss:docs/reviews/lossless-under-loss.md`), built in the release on 2026-12-02 for the
+exact ask (`Controller.showExact`; the view's frames since PR 452); whether one re-ask is enough, the owner's.
 
 **Exactness after a mismatch.** The 2026-11-14 decision is not built: the tip marks and paints, and the load report
 sends nothing at rate 0 ([`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md)). For the owner: a

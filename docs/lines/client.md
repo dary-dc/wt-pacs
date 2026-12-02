@@ -13,6 +13,10 @@ exact frame bit for bit, and only checked claims on screen.
 
 ## In flight
 
+* **A lost exact ask is asked once more** (RELEASE-PORT-378, 2026-12-02, `claude/release-port-378`, PR 463, a draft into
+  `claude/eval-release`; `frame-integrity` 7, yes): PR 378's re-ask, once, 1 s later, while the reader stays on the
+  frame, in `Controller.showExact`, keyed on the downloader's `lost` mark that PR 452 already carried; a refusal or a
+  failed check is not asked again. Five tests (two failed on `014822c5e`), seven mutants caught. Not run in a browser.
 * **A group probed once, at its keyframe** (RELEASE-FIX-LAYOUT, 2026-12-01, `claude/release-fix-layout`, a draft into
   `claude/eval-release`): an inter frame takes its keyframe's layouts in `av1.js`, so an 8-bit colour group stays on one
   decoder on Firefox; tested in node with stub decoders, mutated; routing cost a tie, measured
