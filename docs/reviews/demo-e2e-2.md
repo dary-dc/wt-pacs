@@ -54,7 +54,7 @@ named series; "old" is the check as merged, "new" with the two fixes below.
    the read, `shown()` waited its whole 30 s and the pass went on without checking it: 9 of the 14 `dbts_a1` and
    `dbts_c1` check runs took about 30 s more (46–50 s against 16–21 s; 78 s, two stalls), and a broken `Home` passed. Now the clock is read before the key and the paint is
    a `must`.
-3. **The check loop prints only `tail -1`** (README §Demo, *Before the demo*). A failure reads `demo check: N
+3. **The check loop prints only `tail -1`** (README §Demo, *Before running the demo*). A failure reads `demo check: N
    failed` with the claim that failed cut off. Smallest fix: `| grep -E '^(FAIL|demo check)'`. Not applied: README
    wording is the owner's.
 4. **The loop's guard is the last file's existence** (`[ -f demo-series/dbts_c1-q8-g16-stored.sbnd ]`). A
