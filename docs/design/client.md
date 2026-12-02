@@ -1,0 +1,201 @@
+# The client: what the app calls, where the view runs, what it asks, what it keeps
+
+Four decisions about the browser side, one screen each: **the app's one entry, `View`** (§1), **the view worker**
+(§2), **the window ahead of the reader** (§3) and **the cache of coded frames** (§4). Written 2026-12-02 by row
+DESIGN-PAGES-CLIENT from pushed results and the code at `claude/eval-release` `d15ef333c`; nothing was run for it.
+Every number keeps its label: **measured** (a row timed it), **derived** (computed from measured inputs), **theory**
+(a model or a source, untested here), **source** (quoted). Fixtures and limits close the page (§5). Words are the
+[glossary](../glossary.md)'s; the map of all decisions is [`README.md`](https://github.com/dary-dc/wt-pacs/blob/c7f1caf8a0d4090da7f9583707c78cefb60d74bb/docs/design/README.md)
+(PR 465); every part and thread is drawn in [`ARCHITECTURE.md` §The system](https://github.com/dary-dc/wt-pacs/blob/9552805b733bc86a4faefad808cd91e6dc56419d/docs/ARCHITECTURE.md)
+(PR 451).
+
+## 1 · One entry for the app: `View`
+
+**What it is.** A host application drives the viewer through one small object,
+[`client/view/view.js`](../../client/view/view.js) `View`: `show(i)` (the scroll: show slice *i*), `exact()` and
+`optimal()` (the exact slice on request, and back), `setDisplay(d)` (window and level, zoom, pan), `resize`,
+`repaint`, `valueAt(x, y)` (a pixel's stored value), `play(fps)` and `pause()` (cine). Nothing else of the client is
+the app's: not the transport, the decoders, the window or the cache.
+
+**The mechanism.** `View` keeps only the index last asked for and passes each intent on, to the controller on the
+page or to the view worker (§2). Everything below it may change without the app noticing, which is why §2–§4 could
+be built this week without touching it.
+
+```mermaid
+flowchart LR
+  app["host app<br/>keys, wheel, slider"] -- "show(i), exact(), setDisplay(d), play(fps)" --> V["View"]
+  V -- "intents (postMessage)" --> W["view worker:<br/>controller, decoded store, paint"]
+  W -- "events: shown, progress, withheld, failed" --> app
+```
+
+**Open.** `play(fps)` still paces cine with a timer on the page (the code's own comment: "the clock moves into the
+view worker in a later row"); PR 466 (§2) moves it to the worker's timer, the one round 2 measured. Several series
+side by side under one arbiter are not designed (one viewport on Friday).
+
+**The question the team will ask: "Can our application embed this without knowing about QUIC or AV1?"** Yes, by
+design: the app calls `View` and hears events; which wire, which decoder and what is cached are below that line.
+
+## 2 · The view runs in a worker, off the page's thread
+
+**What it is.** The *view worker* holds the controller, the decoded slices and the painter (WebGL2 on a canvas handed
+over with `transferControlToOffscreen`); the page sends it intents and never touches a pixel. The alternative, the
+*page view*, ran the controller on the page's thread with a separate paint worker. **Decided 12-02 for phones and
+desktops** by the coordinator under the owner's rule of Amendment 2 ("one view is picked for Friday"), from phone
+round 2 ([VIEW-DECISION](https://github.com/dary-dc/wt-pacs/blob/b659abd1aa939424644d31967270d87144d0553d/docs/queue/VIEW-DECISION.md)).
+The release at `d15ef333c` still defaults to `?view=page`; PR 466 removes the page view, its last commit to be tagged
+`view/page-last`, **under review**.
+
+**The mechanism.** A cine frame is due every period; on the page view its paint waits behind whatever else the page's
+thread is doing. In the worker nothing of the page's stands between the decoded slice and the paint.
+
+```mermaid
+flowchart LR
+  subgraph page["page thread"]
+    UI["the app's own work<br/>(a 100 ms task every 250 ms in the round)"]
+    V2["View"]
+  end
+  subgraph vw["view worker"]
+    C["controller + decoded store"] --> P["paint (WebGL2)"]
+  end
+  DL["downloader worker"] -- "frames, via decoder workers (up to 3)" --> C
+  V2 -. "show(i)" .-> C
+```
+
+**The numbers** (**measured**, round 2, 12-01, `dbts_b1-q8-g8` held whole, ABBA pairs, the worker minus the page,
+median and its interval, [`read.txt`](https://github.com/dary-dc/wt-pacs/blob/a733fb7012f89b3b817d1edcfda0fabe0a063e9e/docs/phone-rows/raw/2026-12-01/read.txt)):
+
+| measure | the phone (32 pairs) | the laptop's Chrome on its GPU (32 pairs) | read |
+| --- | --- | --- | --- |
+| cine frames dropped of 100, page busy | page 6.0, −6.0 [−9.0, −6.0] | page 5.5, −5.5 [−6.0, −4.0] | **worker better** on both |
+| fill, ms | page 2 406, +16.2 [−61.7, 101.3] | page 1 273, +39.6 [5.7, 61.2] | tie (margin 220 ms) |
+| frame change, page busy, ms | page 15.1, −1.9 [−5.5, −0.7] | page 15.4, −3.2 [−4.5, −1.3] | tie |
+| the exact slice, idle, ms | page 214.0, +1.4 [−9.8, 8.1] | page 74.7, +1.4 [−2.5, 2.9] | tie |
+| first picture | not decided: timed from the navigation, so a relaunch's wait is in it; timed as round 1 did, a tie, +0.8 [−12.7, 18.9] ms | page 1 838 ms, +2.6 [−12.6, 16.6] | tie |
+
+Memory after worker loads (cell M, the phone): every pair the worker lower by 2.1 to 3.9 GB, but worker loads ran
+first on each renderer, so this can hide a worker cost, and the phone ran 9.3 GB into swap with two renderer kills
+(**measured**; read, not explained, row ROUND2-MEMORY-READ).
+
+**Alternatives, and why not.** The page view: it tied everything but lost cine under a busy page. A third shape, the
+view worker with a separate paint worker: not built; round 2 gave no paint-time result that calls for it. Both views
+kept: twice the code for one choice (the audit's P5).
+
+**Open.** The busy page is synthetic: it stands for the viewer's own interface, a host application around it, a
+slower phone's longer tasks (**theory**). On the cloud's software GPU, PR 466's tree fills a small test series ×1.26
+[1.17–1.33] slower than the parent's *page* view and ties the parent's *worker* view (**measured**, 12 rounds, 200
+slices of 160 × 160, [its status file](https://github.com/dary-dc/wt-pacs/blob/b659abd1aa939424644d31967270d87144d0553d/docs/queue/SIMPLIFY-BUILD-VIEW.md)):
+the cost of the choice on that host, not of the change; whether it blocks is SIMPLIFY-BUILD-VIEW-REVIEW's call or the
+owner's. Round 2's devices showed no such fill cost.
+
+**The question the team will ask: "If everything else tied, why the worker?"** Because a real page is never idle:
+the viewer's interface, the host application and a slower phone all put work on the page's thread, and under that
+work the page view dropped six cine frames in a hundred on both devices while the worker dropped none.
+
+## 3 · A window ahead of the reader
+
+**What it is.** The client cannot hold every decoded slice: `dbts_b1`'s view is 50 slices of 17.0 MB decoded, 852 MB
+(**derived**, `cache-plan.md` §11.2). So it holds a *memory window*: the whole decoded slices that fit in **256 MiB**
+(`controller.js` `memoryWindow`), as whole groups of the view (a keyframe and its seven followers), at least two, the
+nearest to the reader first: 16 of `dbts_b1`'s 50 (**derived**). Today a series that fits is fetched whole (the fill);
+one that does not is fetched only as far as the window, the rest when the reader scrolls there. Movement is by scroll,
+not random jumps (the owner, Amendment 1).
+
+**Window v0, designed, not yet the default.** One mechanism for both cases
+([`ask-model.md` §12](https://github.com/dary-dc/wt-pacs/blob/3e46568e3eb9aa1761f88d46ed658e136a52a99b/docs/client/evidence/ask-model.md),
+reviewed twice, no blocker open):
+
+```mermaid
+flowchart LR
+  R["reader: show(i)"] --> C["controller: rank the groups,<br/>ahead first when moving"]
+  C -- "order + W" --> D["downloader"]
+  D -- "first W slices" --> DEC["decoders"] --> S["decoded store, 256 MiB"] --> P["paint"]
+  D -- "next slices, up to G·T bytes" --> K["cache of coded bytes (§4)"]
+  K -- "a kept slice entering the first W" --> DEC
+```
+
+The nearest slices are decoded; the next ones, as many bytes as the measured goodput *G* carries in *T* = 10 s (an
+**assumption**, no source gives how long a reader stays), are downloaded and kept compressed, not decoded. When the
+whole series fits in *G*·*T*, that is the old fill: one rule, no second mode, `?fill=0` removed. Asks are whole groups.
+
+**The numbers** (**derived** in §12 from measured sizes and the relay's lines, unless marked):
+
+* Today, scrolling back on emulated LTE: four waits of about 0.4 s at slices 31, 23, 15, 7 (**measured**, the
+  stand-in, WINDOW-REFETCH-DIAGNOSIS), caused by the link. v0 predicts none once the series is held.
+* `dbts_b1`'s view held in about 2.1 s on CLEAN (90 Mbit/s), 8.4 s on LTE at 22 Mbit/s; the exact `dbts_b1` (107 MB)
+  never whole below about 86 Mbit/s.
+* Fetching whole groups wastes at most seven slices at each end of the reader's path, about 3.2 MB each, 14 % of
+  the series, an upper bound; nothing is fetched twice (the cache, §4).
+* **The cost**: a jump far ahead while the keep part is on the wire waits behind up to one group: **+0.33 s on CLEAN,
+  up to +4.9 s at 6 Mbit/s**. The swap rule, written before any run, counts that as a regression, so **its predicted
+  verdict is a refusal**: v0 stays behind `?window=v0` for next week unless WINDOW-V0-TIMED's cells say otherwise.
+* Already in the release, PR 453 (a group in flight not asked again from its keyframe): a fast forward scroll put 34
+  slices on the wire against 58 and waited about 0.7 s against 11.4 s (**measured**, 6 ABBA rounds on the stand-in,
+  [cells](https://github.com/dary-dc/wt-pacs/blob/b659abd1aa939424644d31967270d87144d0553d/docs/queue/WINDOW-REFETCH-DIAGNOSIS-REVIEW/cells.jsonl)).
+
+**Alternatives.** Fetch every series whole: a multi-gigabyte series is not fetched on open (the owner: large series
+are a main use case, Amendment 3). Ask slice by slice: whole groups cost at most a group's tail at each turn and keep
+the decoder's chain simple. The fix for the jump's cost is the transport's, the jump's ask on a stream ranked above the
+keep part's (**theory**), next week's first v0 cell.
+
+**Open.** WINDOW-V0-BUILD is building it now; WINDOW-V0-TIMED and -SWAP follow. One provisional rule waits for the
+owner (§12.12 R4, recommended yes): *keep a slice downloaded ahead in the cache before its first decode, checked at
+that decode, so nothing ahead is fetched twice?* A group still decoding when the want moves is still asked from its
+keyframe (row WINDOW-REFETCH-DECODING).
+
+**The question the team will ask: "Why not just download the whole series?"** For our three volumes on home Wi-Fi
+that is what happens. But the decoded series does not fit in memory, and a series of gigabytes must not cost the
+server and the link its whole size each time someone opens it and leaves; the window is the rule that covers both.
+
+## 4 · The cache keeps the coded bytes, and never evicts
+
+**What it is.** The downloader keeps every slice's **coded** bytes once its decode did not fail, in the browser's
+private file area (OPFS), a file a slice with its XXH3-64 after the bytes, in memory where OPFS refuses (a private
+window); a kept slice is read and decoded again, never asked of the wire again, and nothing is evicted
+([`client/transport/cache.js`](../../client/transport/cache.js), [`cache-plan.md` §11](../client/evidence/cache-plan.md)).
+**Merged** into the release 12-02 (PR 458). It replaced the view's decoded cache and its three writers.
+
+**The mechanism.** Every way to the wire asks the cache first: the scroll's want, an ask, the opening run, and a
+decoder's crash.
+
+```mermaid
+flowchart TD
+  N["a slice is needed"] --> H{"kept?"}
+  H -- yes --> RD["read it, check its XXH3"] --> DEC["decode"]
+  H -- no --> WIRE["ask the server"] --> DEC
+  DEC --> OK{"decode did not fail?<br/>(exact: digest matched)"}
+  OK -- yes --> KEEP["keep the coded bytes,<br/>written once the downloader is quiet"]
+```
+
+**The numbers.**
+
+* A coded slice of `dbts_b1`'s view is about 0.46 MB, a decoded one 17.0 MB, **37×** (**measured** sizes).
+* On the round's phone during a fill (cell S, 6 loads each, **measured**): writing coded slices kept up, 9.9 MB/s, one
+  slice behind at the end, the fill +41 ms against no cache; writing decoded slices did not, 127 MB/s, 40 behind,
+  4.2 s to drain, the fill +186 ms. So coded slices on Friday; decoded ones per device next week.
+* In the cloud, 24 rounds against the parent beside a 16-round A/A: **no cell differs from the A/A** on first picture
+  or fill (**measured**, 200 small HTJ2K slices, loopback, CPU-bound). The store opens in 34 ms cold, 5–12 ms warm
+  (**measured**), before the dial.
+* The code: +257 −998 lines in the client and its lab, tests included (**measured**, `git diff --shortstat`).
+
+**Alternatives.** Keep decoded slices and skip the re-decode: 37× the writes, and the phone fell behind (above).
+Evict old series: the owner chose none (Amendment 1); a full store keeps a new series in memory for that tab. A
+digest of each view slice from the ingest instead of the stored bytes' own: next week (Amendment 2 (a)).
+
+**Open.** Not yet timed on the three DBT volumes, on a link, on a phone's revisit, or in Firefox (owed to Thursday's
+rehearsal). A tab closed before the downloader goes quiet keeps nothing (**theory**). The cache is keyed by the
+server's address, so slices kept from one address do not carry to another. The browser's quota on a phone and a
+full store are next week's (row CACHE-INV-QUOTA).
+
+**The question the team will ask: "A revisit still decodes. What did we gain?"** The server and the link send each
+slice once per device, whatever the reader does: scrolling back, a second *Lossless* press and a reopen read locally
+(a read under 5 ms, **measured** on synthetic slices, against round trips of tens to hundreds of milliseconds), and
+the client and its lab lost about 740 lines.
+
+## 5 · Fixtures and limits
+
+Three timed DBT volumes of one dataset (`dbts_a1`, `dbts_b1`, `dbts_c1`); the largest, `dbts_b1`, 107 MB exact, 50
+slices, its view `dbts_b1-q8-g8`, the series every device number above ran on. One premium phone and one laptop's
+Chrome on one home Wi-Fi link (round 2); a 4-core cloud container without a GPU (SwiftShader) for the cache's and
+PR 466's timings, on 200 small HTJ2K slices over loopback; the window's waits on the stand-in over an emulated LTE
+relay. Window v0 is theory only. No Safari, no Firefox timing, no radio link, no large series, no breast ultrasound
+clip in any cell here.
