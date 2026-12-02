@@ -28,6 +28,9 @@ const lab = await Promise.all([globalThis.viewerLab, globalThis.viewerTransport]
 // Where the frames are held and painted: on the page, or in the view worker. docs/adr/frame-path.md §3, *Built*
 const where = q.get("view") ?? "page";
 if (!lab.refused && !["page", "worker"].includes(where)) lab.refused = `refused: view ${JSON.stringify(where)} — page or worker`;
+/** `?window=v0`: frames past the memory window fetched ahead and kept coded, not decoded. docs/client/evidence/ask-model.md §12 */
+const keepAhead = q.get("window") === "v0";
+if (!lab.refused && keepAhead && (where !== "worker" || q.get("fill") === "0")) lab.refused = "refused: window v0 needs view worker and the fill";
 /** The viewer check's and a lab harness's: none in the product. lab/viewer/hooks.js */
 const hooks = lab.hooks;
 if (lab.refused) {
@@ -109,7 +112,7 @@ if (where === "page") {
   controller = new Controller({ meta, fillMode, emit, size: size(), paintAfter, paint: (f, d, o) => painter.paint(f && asPainted(f.info), d, o) });
 } else {
   boot.viewWorker = now();
-  worker = new ViewWorker(canvas, { meta, fillMode, size: size(), emit, paintAfterPair: true,
+  worker = new ViewWorker(canvas, { meta, fillMode, keepAhead, size: size(), emit, paintAfterPair: true,
     lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check, booted, glAfterDial: Boolean(lab.opts.glAfterDial) } });
   paintAfter.then(() => worker.paired());
 }
@@ -161,6 +164,7 @@ const connectOpts = {
   digests,
   ...groups,
   cache: cacheOf(transport.wt_url, meta),
+  keepAhead,
   ...options,
   decoder,
 };

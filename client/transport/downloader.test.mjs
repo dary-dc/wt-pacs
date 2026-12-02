@@ -534,7 +534,7 @@ function servedInOrder() {
     connect: async () => ({
       requestFrame: (i) => new Promise((resolve) => (w.asks.push(i), w.owed.push(() => resolve(frame(i))))),
       stats: () => ({ closed: null, lastByteAt: performance.now() }),
-      fillFrames: (from, to, onFrame) => (w.fills.push([from, to]), (w.onFill = onFrame)),
+      fillFrames: (from, to, onFrame, onError) => (w.fills.push([from, to]), (w.onFill = onFrame), (w.onFillError = onError)),
       endStream: async () => {},
       releaseWireBuffer() {},
       close() {},
@@ -1110,5 +1110,186 @@ async function theOpeningRunAsksNothingKept() {
 }
 if (built) await theOpeningRunAsksNothingKept();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run: ok");
+// Keep-ahead, `?window=v0`: docs/client/evidence/ask-model.md §12.1. The clock is the test's, so a run's goodput is known.
+const realNow = performance.now.bind(performance);
+let clock = 0;
+const ranges = (fills) => fills.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join();
+const cachedAhead = () => posted.filter((m) => m.kind === "cached" && m.ahead).map((m) => m.index);
+
+/** A series of 40 single frames wanted from 0, its first 10 decoded, the opening run's 10 frames 2 s apart: G·T is five frames. */
+async function keepAheadWorld(name, root = standInRoot(), { decodeFirst = 10, ...config } = {}) {
+  const world = await cacheWorld(name, root, { keepAhead: true, perDecoder: 10, ...config });
+  performance.now = () => clock;
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 40 }, (_, i) => i), decodeFirst } });
+  for (let i = 0; i < decodeFirst; i++) {
+    clock = 1000 + 2000 * i;
+    world.w.onFill(frame(i));
+  }
+  await tick();
+  return world;
+}
+
+/**
+ * Test K1: the keep part starts once the decode part has arrived, asks one frame a run, the next at the last one's end,
+ * and stops at G·T: 36 bytes over 18 s, 10 s of it 20 bytes, five 4-byte frames. Its frames are kept, never dispatched.
+ * Mutants: kept frames decoded; no wait for the run on the wire; no G·T bound.
+ */
+async function theKeepPartIsKeptAGroupARun() {
+  const { w, dispatched } = await keepAheadWorld("keep-runs");
+  check(ranges(w.fills) === "0-9,10", `the opening run, then one run of frame 10 (${ranges(w.fills)})`);
+  for (let i = 10; i < 15; i++) {
+    clock += 100;
+    w.onFill(frame(i));
+    await tick();
+  }
+  check(ranges(w.fills) === "0-9,10,11,12,13,14", `one frame a run, up to G·T (${ranges(w.fills)})`);
+  check(dispatched().every((i) => i < 10), `no kept frame dispatched (${dispatched()})`);
+  check(cachedAhead().join() === "10,11,12,13,14", `frames 10-14 kept (${cachedAhead()})`);
+  performance.now = realNow;
+}
+if (built) await theKeepPartIsKeptAGroupARun();
+
+/** Test K6: in groups of 4, the keep part asks a whole group a run, the next only once its last frame is here. Mutant: no wait for the run on the wire. */
+async function theKeepPartAsksAWholeGroupARun() {
+  const { w } = await keepAheadWorld("keep-groups", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
+  for (let i = 8; i < 12; i++) {
+    clock += 100;
+    w.onFill(frame(i));
+    await tick();
+  }
+  check(ranges(w.fills) === "0-7,8-11,12-15", `one group a run (${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await theKeepPartAsksAWholeGroupARun();
+
+/**
+ * Test K2: a keep-part frame the decode part wants by its arrival is decoded, not kept; one kept earlier is read and
+ * dispatched, never asked. Mutants: every keep-part frame kept; kept frames not read for the decode part.
+ */
+async function aKeptFrameTheReaderReachesIsReadNotAsked() {
+  const { w, made, dispatched } = await keepAheadWorld("keep-reached");
+  while (made[0].decoding.length) made[0].finish();
+  w.onFill(frame(10));
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [10, 11, 12, 13], decodeFirst: 4 } });
+  w.onFill(frame(11));
+  await tick();
+  check(dispatched().includes(10) && dispatched().includes(11), `10 read from the cache and 11 decoded on arrival (${dispatched()})`);
+  check(cachedAhead().join() === "10", `only frame 10 kept ahead (${cachedAhead()})`);
+  check(!w.asks.includes(10) && w.fills.filter(([a, b]) => a <= 10 && 10 <= b).length === 1, `frame 10 not asked again (asks ${w.asks}, runs ${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await aKeptFrameTheReaderReachesIsReadNotAsked();
+
+/**
+ * Test K3: a kept frame is written to disk while the keep part's next run is on the wire, once the decode part owes
+ * nothing and no decoder is busy. Mutant: quiet waits for the keep part too.
+ */
+async function aKeptFrameIsWrittenDuringTheKeepPart() {
+  const root = standInRoot();
+  const { w, made, ack } = await keepAheadWorld("keep-quiet", root);
+  while (made[0].decoding.length) await ack(made[0].finish());
+  w.onFill(frame(10));
+  await tick(10);
+  const seen = await openCache(series, { root: async () => root });
+  check(ranges(w.fills).endsWith("10,11") && seen.has(10), `frame 10 on disk while frame 11 is on the wire (runs ${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await aKeptFrameIsWrittenDuringTheKeepPart();
+
+/**
+ * Test K4: a kept frame whose decode fails leaves the cache and is asked of the wire once; failing again, it fails by
+ * name. Mutant: the failure is final at once.
+ */
+async function aKeptFrameThatFailsItsDecodeIsAskedOnce() {
+  const { w, made, failed } = await keepAheadWorld("keep-fails");
+  while (made[0].decoding.length) made[0].finish();
+  w.onFill(frame(10));
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [10], decodeFirst: 1 } });
+  await tick();
+  made[0].fail();
+  await tick();
+  check(w.asks.join() === "10" && failed().length === 0, `asked once, not failed (asks ${w.asks}, failed ${failed().map((m) => m.index)})`);
+  await w.serveOne();
+  made[0].fail();
+  await tick();
+  check(w.asks.join() === "10" && failed().some((m) => m.index === 10), `the second failure is final (asks ${w.asks}, failed ${failed().map((m) => m.index)})`);
+  performance.now = realNow;
+}
+if (built) await aKeptFrameThatFailsItsDecodeIsAskedOnce();
+
+/** Test K5: a keep-part run the wire refuses fails nothing the view sees, and is not asked by the keep part again. Mutant: a keep frame fails as any frame. */
+async function aRefusedKeepRunIsDropped() {
+  const { w, failed } = await keepAheadWorld("keep-refused");
+  w.onFillError(10, "refused");
+  await tick();
+  check(failed().length === 0, `nothing failed to the view (${failed().map((m) => m.index)})`);
+  check(ranges(w.fills) === "0-9,10,11", `frame 10 not asked again, 11 next (${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await aRefusedKeepRunIsDropped();
+
+/**
+ * Test K7: where the cache keeps in memory, a kept frame larger than the room left stops the keep part: it is asked
+ * once and nothing after it. 20 MiB frames, frame 21 40 MiB with 36 MiB of room. Mutant: the keep part goes on.
+ */
+async function aFrameTheCacheCannotKeepStopsTheKeepPart() {
+  const MiB = 2 ** 20;
+  const sized = (i) => ({ frameIndex: i, bytes: new Uint8Array(i === 21 ? 40 * MiB : 20 * MiB), timing: {} });
+  const refused = { getDirectoryHandle: async () => { throw new DOMException("refused", "SecurityError"); } };
+  const { w } = await cacheWorld("keep-full", refused, { keepAhead: true, perDecoder: 10 });
+  performance.now = () => clock;
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 40 }, (_, i) => i), decodeFirst: 10 } });
+  for (let i = 0; i < 22; i++) {
+    clock += 100;
+    w.onFill(sized(i));
+    await tick();
+  }
+  check(ranges(w.fills) === "0-9,10,11,12,13,14,15,16,17,18,19,20,21", `frame 21 asked once, nothing after it (${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await aFrameTheCacheCannotKeepStopsTheKeepPart();
+
+/**
+ * Test K9: a kept frame whose write to disk fails without filling the store is not asked again by the keep part.
+ * Mutant: the keep part asks a frame it asked once.
+ */
+async function aFrameWhoseWriteFailsIsAskedOnce() {
+  const root = standInRoot();
+  const { w, made, ack } = await keepAheadWorld("keep-write-fails", root);
+  const dir = await (await root.getDirectoryHandle("coded")).getDirectoryHandle(encodeURIComponent(series.key));
+  dir.getFileHandle = async () => ({ createWritable: async () => { throw new DOMException("locked", "NoModificationAllowedError"); } });
+  while (made[0].decoding.length) await ack(made[0].finish());
+  for (let i = 10; i < 15; i++) {
+    clock += 100;
+    w.onFill(frame(i));
+    await tick(10);
+  }
+  check(ranges(w.fills) === "0-9,10,11,12,13,14", `each frame asked once (${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await aFrameWhoseWriteFailsIsAskedOnce();
+
+/**
+ * Test K8: in groups of 4, a kept frame past its group's keyframe whose decode fails fails at once with its decode's
+ * reason: a copy asked again could not reach the decoder past it. Mutant: it is asked of the wire.
+ */
+async function aKeptFrameInAGroupThatFailsItsDecodeFails() {
+  const { w, made, failed } = await keepAheadWorld("keep-group-fails", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
+  while (made[0].decoding.length) made[0].finish();
+  for (let i = 8; i < 12; i++) w.onFill(frame(i));
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [8, 9, 10, 11], decodeFirst: 4 } });
+  await tick();
+  made[0].finish();
+  made[0].fail();
+  await tick();
+  const nine = failed().find((m) => m.index === 9);
+  check(!w.asks.includes(9) && nine?.reason === "the stand-in's decode failed", `9 not asked, failed by its decode (asks ${w.asks}, ${nine?.reason})`);
+  performance.now = realNow;
+}
+if (built) await aKeptFrameInAGroupThatFailsItsDecodeFails();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group: ok");
 process.exit(failed ? 1 : 0);
