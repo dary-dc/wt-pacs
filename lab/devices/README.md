@@ -201,13 +201,26 @@ round.py (laptop) ── GET / ─▶ Start ─▶ GET /next ─302─▶ viewer
   served.
 * **Node in a container**, where the laptop has none on its PATH: the worktree mounted at its own path (the plan
   holds absolute paths, `round_plan.mjs` runs `git`) and the data folder too, since `demo-series` is a symlink out
-  of the worktree; the host's network for `devtools.mjs`. A form of it, not the exact line of 2026-11-22, which was
-  not recorded:
+  of the worktree; in a `git worktree`, its common directory as well (`git rev-parse --path-format=absolute
+  --git-common-dir`, read-only), or `round_plan.mjs`'s `git` finds no repository; the host's network for
+  `devtools.mjs`. The form that ran on 2026-12-01:
 
   ```bash
-  NODE() { podman run --rm -i --network host --security-opt label=disable -v "$PWD:$PWD" -v "$DATA:$DATA" -w "$PWD" \
-             docker.io/library/node:22 node "$@"; }
+  GIT=$(git rev-parse --path-format=absolute --git-common-dir); DATA=$(readlink -f demo-series)
+  NODE() { podman run --rm -i --network host --security-opt label=disable -v "$PWD:$PWD" -v "$GIT:$GIT:ro" \
+             -v "$DATA:$DATA" -w "$PWD" docker.io/library/node:22 node "$@"; }
   ```
+* **A laptop without the round's tools** (Fedora, 2026-12-01; round-2.md's commands ran unchanged around these):
+  `adb` from Google's platform-tools, put on `PATH`; `openssl` from the same image, `OPENSSL="podman run --rm -i
+  --network none -v $PWD/server/dev-cert:$PWD/server/dev-cert:z docker.io/library/node:22 openssl"` for
+  `gen_dev_cert.sh`; Chrome as the Flatpak `com.google.Chrome`: `CHROME` a script outside the tree holding `exec
+  flatpak run com.google.Chrome "$@"`, and `DESKTOP_PROFILE` under `~/Downloads` (the sandbox sees the download
+  folder, and its `/tmp` is its own); `desktop_adb.sh`'s start, `pidof` and force-stop worked through it, the GPU
+  painting (`renderer` `gpu`, `timerQuery` true). The firewall line's `sudo -n` skips without a word where sudo wants
+  a password: run its `firewall-cmd` by hand. `devtools.mjs` needs the phone's Chrome open (else `fetch failed`)
+  and closes the Start page with the round's tabs: start it, then open the Start page after its `waiting` line. A
+  `pkill -f PATTERN` from a non-interactive shell whose own command holds PATTERN kills that shell: an agent
+  restarts from a script file.
 * **The stopping rule** (next-round.md §3): `budgetsS` maps a cell to its budget in seconds of its counted loads'
   own time, each load timed from `load opened` to its page's `/next?after=k`; once a cell's sum passes its budget,
   each of its loads not yet started is recorded `not started` (`why: budget`). A started load always runs to its

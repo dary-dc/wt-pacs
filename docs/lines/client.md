@@ -364,7 +364,22 @@ the tie rule's text against `round_read.py` (a phone tie with a desktop page), t
 cell D's renderer wait ends with the round, its software exit written; the GNOME line; n1-n4. To its review by 12:00.
 **2026-12-01, re-reviewed** (PHONE-ROUND-2-READY-FIX-2-REVIEW, round-2.md §Re-review 4): no blocker; text, table and
 `chosen` agree on all 72 phone-desktop pairs; the round is ready to run from step 0. For the owner: the reading, m1
-(a guard the worker wins reads *not decided*), 256 MiB.
+(a guard the worker wins reads *not decided*), 256 MiB. The owner, 2026-12-01: the reading yes; m1 a tie; 256 MiB kept,
+cell M's memory reported in full.
+**2026-12-01, run** (VIEW-DECISION, the owner's; rows [`../phone-rows/raw/2026-12-01/`](../phone-rows/raw/2026-12-01/),
+`daa20567d` and `a733fb701`; the laptop wired as written, its tool differences in
+`lab/devices/README.md` §The round): the phone's 122 loads and cell D's 64 each `ok`, cell D on the GPU. Android
+killed cell M's renderer twice (after loads 99 and 102, the phone 9.3 and 7.7 GB into swap); each restarted with
+`--from`, no load lost, loads 100–103 on fresh renderers. **The read** (`read.txt`, the rule as written): busy cine
+*worker better* on the phone (−6 frames of 100 [−9, −6]) and the desktop (−5.5 [−6, −4]), every other judged measure a
+tie but two guards *not decided* (the phone's first picture, cell W's fill, recorded only); both devices *worker*,
+**the view worker, for both**. Under the owner's m1 (`read-guard-tie.txt`, `44b7a8de3`, test first, mutated): the same,
+with cell M's memory per load and process (every pair worker − page −2.1 to −3.9 GB, worker loads first on each
+renderer). Cell S: `coded` kept up (9.9 MB/s, 1 frame behind at the fill's end), `decoded` did not (127 MB/s, 40
+behind, 4.2 s drain, fill +186 ms on `none`), as predicted. *Found, not fixed*: `firstPicture` counts from the
+navigation, which after a relaunch includes `round.py` holding `/next` for the gap (`round.py` before `load opened`),
+so the phone's page median reads 10.5 s; timed as round 1 did (first label after the load's first record) it is 638 ms,
+worker − page +0.8 [−12.7, 18.9], a tie (*derived* from the rows, not in `round_read.py`). The decision is the owner's.
 
 The next round's path, in order:
 
