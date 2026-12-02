@@ -24,7 +24,7 @@ worker paints them, keeping the compressed bytes so nothing is sent twice.
 
 ## The decisions, most impact first
 
-The starting ranking is the inventory of 12-01 (`claude/work-ledger` `docs/queue/DESIGN-PAGES/inventory.md` §C);
+The starting ranking is [the inventory of 12-01](https://github.com/dary-dc/wt-pacs/blob/1591da7f4e3df19483ea497e6aedd36f80c931b7/docs/queue/DESIGN-PAGES/inventory.md) §C;
 the owner's amendments since overrule it. Each decision gets a page of its own: the delivery, client and wire pages
 come beside this file from `claude/design-pages` (rows DESIGN-PAGES-DELIVERY, -CLIENT, -WIRE); the link in each
 line is today's evidence.
