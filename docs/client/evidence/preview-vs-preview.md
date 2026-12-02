@@ -371,6 +371,58 @@ named, derived or theory as marked. Finding by finding:*
 Unchanged: the arms, the fixtures, the placements, Q1–Q5, T1, T2, T5, T6 but for the pinned set, verdict rules 1, 2 and
 4, and §6 but for one cell. PREVIEW-RUN stays held on FIT-SWITCH's PR and on this fix's review.
 
+## 11 · Re-review
+
+*2026-12-02, PREVIEW-PROTOCOL-FIX-REVIEW (`claude/work-ledger:docs/queue/PREVIEW-PROTOCOL-FIX-REVIEW.md`), a session
+that wrote neither the protocol nor its fix. Read against the fix's brief and the sources it cites, not the fix's
+notes: `link-profiles.md` §5 (`claude/link-profiles-map`), `client/README.md` §Deliveries and `client/view/controller.js`
+`memoryWindow` (`claude/fit-switch`), `delivery-comparison.md` §A3 (`claude/delivery`), `docs/server/session-cost.md`
+§3 T1. Nothing run; every number below is derived from those, marked.*
+
+**No blocker.** PREVIEW-RUN's protocol need is met; it stays held on FIT-SWITCH's PR, which is still unopened (no PR
+with head `claude/fit-switch`, 2026-12-02 17:55 UTC).
+
+* **B1, closed.** Re-derived from §5 as written: *G*_V = 8 · 0.2161 · 2.148 MB ÷ 103.6 ms = 35.8 and *G*_R =
+  8 · 0.271 · 2.148 MB ÷ 103.6 ms = 45.0 Mbit/s; T4 CLEAN, R 0.78–0.83 s on the wire against V's 15 · *d*_V = 1.55 s,
+  R ÷ V 0.50–0.63 for *C* 0–0.4 s; LTE and LOSS with one *G* of 12–21, R ÷ V 1.17–1.19; T3's margins 97 and 195 KB at
+  5 and 10 Mbit/s, the slow start's 5.52 against 5.63 rounds. All as written. Against FIT-SWITCH's measured rows: V's
+  CLEAN fill of 1.95 s is the model's decode bound (1.55–1.66 s) plus a *C* of 0.3–0.4 s; the exact fills' goodput is
+  12.5 (`dbts_a1`, 542 Mbit in 43.3 s) to ~17 (`dbts_b1`'s level fill) Mbit/s and the view's ≥ 21 (59.4 Mbit in 2.83 s),
+  as the fix says; T1 ×0.59 is 279 ÷ 469. The *k*_V fit reproduces: 0.544 MB from the CLEAN gap of 190 ms.
+* **B2, closed.** `memoryWindow` is ⌊256 MiB ÷ (width · height · channels · bytes a sample)⌋, two bytes above 8 bits:
+  15, 54 and 65 → 56 (the series) on the volumes, all 64 on `usb_cine`, as §3 prints; the set is the exact series' on
+  every arm, and a V load ends at *viewable*. The depth-cut view's own window on `dbts_c1` (one byte a sample) holds
+  all 69, so the 28 % stands.
+* **N1–N4, applied.** 16 cells (6 CLEAN, 6 LTE, 4 LOSS); the LOSS exact fills re-derived: `dbts_b1` 15 × 2.148 MB at
+  ~5 Mbit/s ≈ 52 s, `dbts_c1` desktop 54 × 1.024 MB ≈ 88 s, at the cap, as the fix says. Branches named; Q2's bound
+  stated; `upload` cited.
+
+**Notes for PREVIEW-RUN** (not blocking: §5's model and its sources already carry each; the text states them for
+`dbts_b1` only). `predict.mjs` applies them, or a §10 amendment before any counted row says why not.
+
+* **R1 · Every R cell on its own lines.** §5 and verdict rule 3 state *G*_V 36 and *G*_R 45, which are `dbts_b1`'s.
+  The `dbts_c1` desktop cell has its own: K2 measured its decodes (`delivery-comparison.md` §A3: the view's 57.4 ms,
+  HTJ2K's 15.4 ms a frame on one decoder, so *d*_V 28.7 and *d*_E 7.7 ms), its exact series is 70.66 MB and its
+  depth-cut view 6.24 MB (`session-cost.md` §3 T1: *b* 1.024 MB, *v* 0.088). With *ℓ* 0.271 (`dbts_b1`'s, *assumed*
+  until calibrated): *G*_V ≈ 25 and *G*_R ≈ 77 Mbit/s (*derived*). So CLEAN (84–90) sits only 10–15 % above its
+  *G*_R: R ÷ V **viewable** ≈ 0.83–0.91, a near call that may read a tie; on LTE and LOSS R ÷ V ≈ 2.5–3.7, V far faster
+  (its view is 9 % of the bytes against R's 27 %), not the 1.17–1.19 of `dbts_b1`. Rule 3's "T4 holds" reads each
+  cell against its own lines, taken from K2 per fixture and the calibrated *v*, *ℓ*, *b*.
+* **R2 · V's viewable decode term.** Two decoders each decode one group of 8 in order, so the pinned set on `dbts_b1`
+  is painted when the slower group's 8th frame is: 8 · *D*_V = 16 · *d*_V (1.66 s), not 15 · *d*_V (1.55 s). With 16
+  decodes beside 16 frames' bytes, *G*_V stays 36 and *G*_R becomes 42; with 15 decodes, *G*_V becomes 38 and *G*_R
+  stays 45. Neither moves a planned cell across a line (CLEAN 84–90; LTE and LOSS ≤ 21); CLEAN's R ÷ V reads 0.47–0.60
+  with 16. `predict.mjs` uses ⌈*w* ÷ 8⌉ · 8 decodes for V, the count it already uses for V's bytes.
+* **R3 · T3 is written with one *G*; the model gives V its own *G*′.** With FIT-SWITCH's LTE goodputs (*G*′ ≈ 21, E's
+  ≈ 17 on `dbts_b1`) the model's LTE first-picture gap is ~93 ms, V slow-start-bound at 210 ms on the wire (*derived*),
+  against 111 ms measured: the model as written fits. On LOSS the side is open: with *G* 5 and *G*′ in LTE's ratio
+  (×1.75, 8.75 Mbit/s), V's first is 0.70 s against R's 0.98 s, V faster; with *G*′ = *G*, R faster by ~155 ms (T3's
+  printed case). The calibrated *G*′ decides, as §5 says `predict.mjs` writes; T3's printed margins assume *G*′ = *G*.
+
+What holds: one model per arm, each term sourced and labelled; every cell placed by its calibrated goodput, not its
+form; the pinned frame set; a check against measured rows. The fix's own additions (the lone-frame decode *D* = 2*d*,
+the slow start, the 16-frame groups) each reproduce from their sources.
+
 ## Fixtures and limits
 
 Three DBT volumes of one dataset and one lossy-sourced breast ultrasound clip of 512 × 512; only `dbts_b1` has frames
