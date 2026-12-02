@@ -37,4 +37,6 @@ fix='{"pageDials":true,"viewWorkerFirst":true,"glAfterDial":true,"shortRuns":tru
 node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --view worker --cine --opts "$fix"
 node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --view worker --fill 0 --opts "$fix"
 node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --view worker --cine --writer store --tabs --opts "$fix"
+# The resolution preview, a level series beside the exact one: client/README.md §Deliveries.
+node client/viewer/level-check.mjs
 echo "SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)"
