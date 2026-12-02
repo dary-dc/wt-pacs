@@ -508,6 +508,10 @@ from the owner and no hands after, so every run is comparable and no valid load 
 
 ### Devices: in flight
 
+**The release round** (2026-12-02, `claude/device-round-3`): the cache, the view's groups, the WebSocket and the exact
+series on one phone and one laptop, pre-registered in [`../phone-rows/round-3-release.md`](../phone-rows/round-3-release.md);
+dry-run headless, no row yet. It needs only the owner's run.
+
 The next round's path, in order:
 
 ```text

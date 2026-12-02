@@ -48,6 +48,7 @@ class Intervals(unittest.TestCase):
         self.assertEqual(read.verdict((-30, -20), 16.7), "lower")
         self.assertEqual(read.verdict((20, 30), 16.7), "higher")
         self.assertEqual(read.verdict((-5, 16), 16.7), "tie")
+        self.assertEqual(read.verdict((-15, -10), 16.7), "tie")
         self.assertEqual(read.verdict((-5, 20), 16.7), "not decided")
         self.assertEqual(read.verdict(None, 16.7), "not decided")
 
@@ -55,7 +56,8 @@ class Intervals(unittest.TestCase):
 class Rows(unittest.TestCase):
     def test_a_pair_is_its_last_whole_attempt(self):
         rows = [row("T", 0, "webtransport", first=1), row("T", 0, "websocket", ok=False),
-                row("T", 0, "webtransport", first=2, attempt=1), row("T", 0, "websocket", first=3, attempt=1), row("T", 1, "webtransport")]
+                row("T", 0, "webtransport", first=2, attempt=1), row("T", 0, "websocket", first=3, attempt=1),
+                row("T", 1, "webtransport"), row("T", 2, "webtransport"), row("T", 2, "websocket", ok=False)]
         pairs = read.pairs(rows, "T")
         self.assertEqual([(a["firstPictureMs"], b["firstPictureMs"]) for a, b in pairs], [(2, 3)])
 
