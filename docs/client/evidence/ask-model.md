@@ -843,7 +843,11 @@ the next (K5 kills its mutant).
 `lab/cache-build/first-open.sh`: 12 rounds, a Williams order of the parent `1d341e10f` (A), this branch's first open
 (B) and its reopen (R), both views; 200 × the contract's 160 × 160 16-bit HTJ2K frame, loopback, headless Chromium,
 SwiftShader, one 4-vCPU container, CPU-bound): medians B ÷ A, fill page 0.980 (246 against 251 ms), worker 1.014 (295
-against 291), first picture page 0.970, worker 1.006, none past the noise rule's 30 ms or 5 %; no void run. **A tie.**
+against 291), first picture page 0.970, worker 1.006, none past the noise rule's 30 ms or 5 %; no void run. Again on
+the merged tree (`fbc38d872`) against the new parent `d15ef333c` (PR 453 in), `default-vs-parent-453-1202.tsv`, 12
+rounds: fill page 0.940, worker 0.997; first picture page 0.928, worker 1.041. No cell slower past the tolerance;
+the page view's 6-7 % gain is read as the rig's spread (no A/A arm run here; CACHE-BUILD-MINIMAL's A/A on this rig
+reached x0.95 and x1.09), not as a gain: the default path's change is a few counters. **A tie.**
 Keep-ahead itself is not timed here: this fixture fits its memory window, so `?window=v0` runs today's path (checked:
 `check.mjs --view worker --window v0`, 50 of 50 exact; `--view page --window v0` refused by name). Gate `--quick` green
-at `79babbb74` (nginx's check and the decoders' rebuild skipped).
+at `79babbb74` and on the merged tree `fbc38d872` (nginx's check and the decoders' rebuild skipped).
