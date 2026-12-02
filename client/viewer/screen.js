@@ -2,7 +2,8 @@
 
 /** The mark beside a frame `s` as the controller's `shown` event gives it, `{ className, text }`; a labelled frame unchecked has none. */
 export const markOf = (s) =>
-  s.exact === true || (s.quality && s.exact !== false) ? { className: "", text: "" }
+  s.level ? { className: "level", text: `resolution preview · level ${s.level}` }
+  : s.exact === true || (s.quality && s.exact !== false) ? { className: "", text: "" }
   : s.exact === false ? { className: "inexact", text: `NOT EXACT — ${s.reason ?? ""}` }
   : { className: "unchecked", text: "no digest" };
 

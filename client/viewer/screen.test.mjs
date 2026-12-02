@@ -55,4 +55,8 @@ assert.ok(bar.classList.has("unfolded"));
 unfoldOnTap(bar, { pointerType: "touch" });
 assert.ok(!bar.classList.has("unfolded"));
 
+// A level picture says so, whatever its digest state: it is a resolution preview, not the frame (client/README.md §Deliveries).
+assert.deepEqual(markOf({ exact: "unchecked", level: 1 }), { className: "level", text: "resolution preview · level 1" });
+assert.deepEqual(markOf({ exact: true }), { className: "", text: "" });
+
 console.log("screen: ok");
