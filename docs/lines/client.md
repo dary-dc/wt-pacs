@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-02 (§Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-02 (§Open 4, CACHE-INV-DIGEST; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -44,6 +44,8 @@ on lossy wireless; bit-exact; fill and latency both count.
    context; AV1 groups and previews in the store; a read-back that throws; phones' decoder count.
 4. The owner's calls: a series without digests (store `unchecked`, or decode again); exactness after a mismatch
    (block, mark or reveal); the cache's retention policy.
+   2026-12-02 (CACHE-INV-DIGEST, `docs/queue/CACHE-INV-DIGEST.md`, theory): a kept view frame is guarded only at rest on
+   the device; the ingest's coded-bytes digest would guard it from the ingest on, at no extra client hash. Next week.
 5. The WebGL painter proved on a real GPU.
 6. The carrier on fast stable links (2026-12-02, row QUIC-TCP-SOURCES, theory from sources): a WebSocket may match
    WebTransport there and beat it only where the browser's QUIC receive binds (~500-600 Mbit/s on desktops, unknown on
