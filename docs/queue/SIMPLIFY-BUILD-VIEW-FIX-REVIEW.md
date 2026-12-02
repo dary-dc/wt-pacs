@@ -1,9 +1,11 @@
 state: started
 started: 2026-12-02 19:07 UTC
-heartbeat: 2026-12-02 19:07 UTC
+heartbeat: 2026-12-02 19:09 UTC
 by: 71S1tsCe
 outputs: PR 466 §Re-review (pending)
 ## Resume
-Claimed. Next: read PR 466 body §Review/§Fix, merge claude/eval-release into a local copy of claude/simplify-build-view,
-check B1 and m1-m4, re-run mutants (docs/queue/SIMPLIFY-BUILD-VIEW/mut.sh), scripts/gate.sh --quick on the merged tree.
+Done: diff of 4cae2577f against claude/eval-release 86f19817d (still its tip) read; unit tests ok; 10 own mutants
+(docs/queue/SIMPLIFY-BUILD-VIEW-FIX-REVIEW/mutants.txt): 7 killed, 3 survived (controller.show's paintable branch,
+pre-existing; the view worker's startPainter timing, browser-only). Next: wasm-pack build + fetch_openjph.sh in
+/home/user/pr466, then scripts/gate.sh --quick; if eval-release moved, merge it first; then PR 466 body §Re-review, merge.
 ## Result
