@@ -14,7 +14,7 @@ exact frame bit for bit, and only checked claims on screen.
 ## In flight
 
 * **Window v0, timed** (WINDOW-V0-TIMED, 2026-12-02, `claude/window-v0-timed`): §12.6's cells through the relay,
-  1 052 visits kept. A jump while the keep part runs is later by ×3.5 (LTE) and ×4.6 (LOSS), as predicted; a jump
+  632 visits kept. A jump while the keep part runs is later by ×3.5 (LTE) and ×4.6 (LOSS), as predicted; a jump
   inside it earlier by ×0.73 and ×0.57; a frame read back from the cache no faster than one asked of the link. **Refused
   by the rule**: v0 stays behind `?window=v0`, RELEASE-ASKS-FIRST due
   ([`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §12.14).

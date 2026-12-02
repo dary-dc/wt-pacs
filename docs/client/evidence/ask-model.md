@@ -854,7 +854,7 @@ at `79babbb74` and on the merged tree `fbc38d872` (nginx's check and the decoder
 
 ### 12.14 · Timed (WINDOW-V0-TIMED, 2026-12-02)
 
-*By a session that wrote none of §12. Measured: rows `lab/window-v0/jump-1202.jsonl` (1 074 visits, 1 052 kept, 22
+*By a session that wrote none of §12. Measured: rows `lab/window-v0/jump-1202.jsonl` (650 visits, 632 kept, 18
 voided by the relay's self-timing, no error), by `lab/window-v0/jump.mjs`; summary `jump-1202-summary.txt` by
 `jump-summary.mjs` (median per arm, ratio to P with a bootstrap 95 % interval, the tolerance the larger of 30 ms, 5 %
 and the A/A arm's |ratio − 1|). On `claude/window-v0-timed`, from `claude/window-v0-build` `dd17e31d8`.*
@@ -876,13 +876,13 @@ server-to-client packets on the series' port, a proxy, not bytes.
 
 | cell | CLEAN | LTE | LOSS (A/A ×0.93–1.00) | §12.6's prediction |
 | --- | --- | --- | --- | --- |
-| J1, 49 at 0.5 s | 475→436 ×0.92 [·] | 584→2 048 **×3.51** [3.07–5.43] | 1 521→6 981 **×4.59** [4.41–4.76] | later by up to a group ÷ G: LTE +0.3 to +2.4 s (met, +1.46 s), LOSS more (met, +5.5 s) |
+| J1, 49 at 0.5 s | 481→428 ×0.89 [0.81–1.01] | 584→2 048 **×3.51** [3.07–5.43] | 1 521→6 981 **×4.59** [4.41–4.76] | later by up to a group ÷ G: LTE +0.3 to +2.4 s (met, +1.46 s), LOSS more (met, +5.5 s); CLEAN a tie or earlier (met: the decode bounds it) |
 | J2, 49 at 15 s | 479→441 ×0.92 [0.81–1.02] | 551→585 ×1.06 [1.00–1.09] | 847→1 196 ×1.41 [1.18–2.12] | earlier where held (LTE: **missed**, a tie or later); a tie on LOSS (**missed**, later) |
 | J3, 20 at 2 s | 1 153→1 260 ×1.09 [1.00–1.25] | 1 060→772 **×0.73** [0.59–0.77] | 3 558→2 043 **×0.57** [0.51–0.61] | earlier: met on LTE (−0.29 s) and LOSS (−1.5 s); on CLEAN missed |
 
-J1 CLEAN's interval was not kept (the summary at 08:55 held LTE and LOSS; the CLEAN rows are in the file). The first
+The first
 picture and the decode part's fill tie on LTE and LOSS in every cell (×0.98–1.05); on CLEAN the decode part's fill is
-**slower** with V, ×1.08 (J3), ×1.09 (J2), ×1.16 (S), the host decode-bound and V's keep part, its writes and its
+**slower** with V, ×1.13 (J1), ×1.08 (J3), ×1.09 (J2), ×1.16 (S), the host decode-bound and V's keep part, its writes and its
 cache reads on the same three cores (derived: the cells where the wire is not the bound are the ones that slow).
 Packets a visit: V ×1.30 (J1 LTE) to ×1.94 (J2, the series held), the keep part's bytes, as designed.
 
