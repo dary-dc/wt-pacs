@@ -109,7 +109,7 @@ sequenceDiagram
   the relay at 103 Mbit/s and 46 ms: 537 ms against the formula's 0.54 s (**measured**, `link-conditions.md`). That
   drain is the asks-first rule's one real cost on a slow link.
 * A group already on the wire is no longer asked again from its keyframe when the want moves (PR 453, merged):
-  34 against 58 slices sent, 0.7 against 11.4 s waited (**measured**, stand-in, [`client.md`](client.md) §3).
+  34 against 58 frames sent, 0.7 against 11.4 s waited (**measured**, stand-in, [`client.md`](client.md) §3).
 
 **Alternatives.** One server queue in which an ask moves its frame to the front, with a send window that follows the
 congestion window: an ask in **×0.32–0.90** of today's time, better in 25 of 28 cells, the fill worse in two: **+45
@@ -183,7 +183,7 @@ flowchart TD
 * A cached frame: **60.9 µs** against 152.3 µs on the path it replaced (2.5×).
 * A miss through the ring against the thread pool, **host-dependent**: on the sandbox **−56 / −70 / −75 %** CPU at
   depth 1 / 4 / 16; on the workstation a tie at depth 1, the pool the cheaper (311 against 326 µs CPU an ask); in the
-  agent container the pool **+106 to +138 %** CPU. "Three hosts, three answers" (`disk-access.md` §2); the production
+  agent container the pool **+106 to +138 %** CPU. "Three hosts, three answers" (`disk-access.md` §5); the production
   target is untested.
 * A cold fill telling the kernel its next 4 MiB: misses from **59–66 %** to **0.7–1.1 %** of frames.
 * Per session that misses: one file descriptor and 8.7 KiB; the ring takes 15.6 µs to build.
