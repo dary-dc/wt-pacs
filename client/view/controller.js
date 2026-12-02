@@ -79,9 +79,6 @@ export class Controller {
   /** Set before the paint loop starts, cleared as it ends: the loop can end before its promise is stored. */
   #looping = false;
   #dirty = false;
-  /** Each pending ask's frame and the step that made it; a cancel empties it. */
-  #asks = new Map();
-  #steps = 0;
   /** Under an optimal-quality series, the client of its exact series; `#exact`, the one frame asked exact, `{ i, frame?, failed? }`. */
   exactClient = null;
   #exact = null;
@@ -183,36 +180,16 @@ export class Controller {
     return this.#painting;
   }
 
-  /** A step: its frame painted from here, or asked — ahead of the fill, and in on-demand mode the newest ask alone. */
-  async show(i) {
+  /** A step: its frame painted from here, or wanted first, ahead of the fill. */
+  show(i) {
     const n = this.#n;
     const sign = Math.sign((i + n) % n - this.current);
     if (sign) [this.#toward, this.#lastStep] = [sign === this.#lastStep ? sign : 0, sign];
     this.current = (i + n) % n;
     if (this.#exact?.i !== this.current) this.#exact = null;
     this.store.near = this.current;
-    if (this.store.downloader) {
-      this.store.want(this.want());
-      return this.#paintable(this.current) ? this.repaint() : this.store.arrival(this.current);
-    }
-    if (this.#paintable(this.current)) return this.repaint();
-    // A frame not here is asked of the downloader; the OPFS store would be asked first: docs/adr/frame-path.md §3.
-    const want = this.current;
-    if (this.#asks.has(want)) return;
-    const step = ++this.#steps;
-    if (!this.#fillMode && this.#asks.size) {
-      this.#asks.clear();
-      await this.client.cancel();
-      if (step !== this.#steps) return;
-    }
-    this.#asks.set(want, step);
-    try {
-      this.take(await this.client.requestFrame(want));
-    } catch (e) {
-      if (this.#asks.get(want) === step) this.refused(want, e.message, e.lost);
-    } finally {
-      if (this.#asks.get(want) === step) this.#asks.delete(want);
-    }
+    this.store.want(this.want());
+    return this.#paintable(this.current) ? this.repaint() : this.store.arrival(this.current);
   }
 
   /** A frame let go with no cache would be asked again, so the want stops at the window; with one, the whole series fills. */
@@ -220,14 +197,6 @@ export class Controller {
     const want = wantFrom(this.current, this.#n, this.#fillMode, this.ascending, this.store.cache ? this.#n : this.#window, this.#group, this.#wantedGroups, this.#toward);
     this.#wantedGroups = new Set(want.map((i) => Math.floor(i / this.#group)));
     return want;
-  }
-
-  /** The page view's downloader; past the window with no cache, each step's misses go through the store, as under the worker view. */
-  link(client, sent) {
-    this.client = client;
-    if (!this.#fillMode || this.#fillSize() === this.#n) return;
-    this.store.want(sent);
-    this.store.link(client, sent);
   }
 
   /** The fill's frames here: with no cache the window's held, else every arrival. */
@@ -300,13 +269,10 @@ export class Controller {
     if (i === this.current) this.repaint();
   }
 
-  /** The worker view's want sent again with `i` owed; the page view's step asks it again if it is still the current frame. */
+  /** The want sent again with `i` owed. */
   #askAgain(i) {
-    if (this.store.downloader) {
-      this.store.lost(i);
-      return void this.store.want(this.want());
-    }
-    queueMicrotask(() => i === this.current && this.show(i));
+    this.store.lost(i);
+    this.store.want(this.want());
   }
 
   /** Any of `window` (null: the metadata's), `invert`, `pose`; the current frame painted again. */

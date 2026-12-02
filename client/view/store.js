@@ -21,9 +21,9 @@ export class FrameStore {
   withheld = new Map();
   /** The index the memory window is centred on; past the budget, the frame farthest from it goes first. */
   near = 0;
-  /** Under the worker view, the downloader's client the misses go to; under the page view, none, and the controller asks. */
+  /** The downloader's client the misses go to, once linked. */
   downloader = null;
-  /** Under the worker view, the OPFS cache (client/view/cache.js), or null. */
+  /** The OPFS cache (client/view/cache.js), or null. */
   cache = null;
   /** Resolves once the paint in flight has drawn, so a write waits behind it. */
   painted = () => null;

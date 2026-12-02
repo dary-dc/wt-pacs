@@ -48,7 +48,8 @@ async function world(tag, { n, g, budget }) {
   const sent = c.want();
   await downloader({ kind: "start", config: { transport, decoderWorker: "x", survival: false, groupLength: g, frameCount: n, want: sent } });
   await downloader({ kind: "dial", url: "https://x.invalid/", certHash: "ab" });
-  c.link({ want: (indices) => downloader({ kind: "want", indices }), requestFrame() {}, cancel() {} }, sent);
+  c.store.want(sent);
+  c.store.link({ want: (indices) => downloader({ kind: "want", indices }) }, sent);
   await settle();
   return { c, wire };
 }
