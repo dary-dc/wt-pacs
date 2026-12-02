@@ -1,6 +1,6 @@
 state: done
 started: 2026-12-01T13:15Z
-heartbeat: 2026-12-02T02:34Z
+heartbeat: 2026-12-02T02:40Z
 by: e505cb1a
 outputs: claude/phone-run-2 daa20567d (the phone's rows), a733fb701 (cell D's rows and read.txt), 44b7a8de3 (round_read.py under the owner's m1, read-guard-tie.txt), 4b7f4566d (lab/devices/README.md, docs/lines/client.md §Devices)
 ## Resume
