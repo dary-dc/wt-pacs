@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-11-11 23:10 UTC (branches and PRs read from `origin`); Open 8 added 2026-11-15, its reviews and PR triage 2026-11-16, AUDIT-MECHANICAL and its review 2026-11-17, DOCS-SYNC-1119 2026-11-19, DOCS-SYNC-1120 2026-11-20, UNIFIED-NAMES 2026-11-22; VALUE-STATEMENT 2026-11-23 (the value statement in `README.md` §Purpose, its one home; `docs/lines/README.md` points to it), SELINUX-BUILD-RESTORE and its review 2026-11-23, UNIFIED-SYNC-1124 2026-11-24, GATE-CI 2026-11-24, DEFAULTS-TABLE 2026-11-24 (`docs/defaults.md`: every default with what chose it; `final-state` condition 3's table), DEFAULTS-TABLE-FIX 2026-11-24 (each unmeasured default says why it stands), DEFAULTS-TABLE-FIX-2 2026-11-24 (the six `none` rows left without a why get one; the untested join the owner's list), US-END-TO-END 2026-11-24; LINES-FOLD 2026-11-24 (this file renamed from `coordination.md`, the line from *coordination* to *release*; `optimal-quality.md` folded into `codecs.md` §Optimal quality, `devices.md` into `client.md` §Devices; history in git); Open 6 built 2026-11-21, merged 2026-12-01; RELEASE-REMOVALS 2026-12-01; RELEASE-FIXES-REVIEW 2026-12-01.
+Last verified 2026-11-11 23:10 UTC (branches and PRs read from `origin`); Open 8 added 2026-11-15, its reviews and PR triage 2026-11-16, AUDIT-MECHANICAL and its review 2026-11-17, DOCS-SYNC-1119 2026-11-19, DOCS-SYNC-1120 2026-11-20, UNIFIED-NAMES 2026-11-22; VALUE-STATEMENT 2026-11-23 (the value statement in `README.md` §Purpose, its one home; `docs/lines/README.md` points to it), SELINUX-BUILD-RESTORE and its review 2026-11-23, UNIFIED-SYNC-1124 2026-11-24, GATE-CI 2026-11-24, DEFAULTS-TABLE 2026-11-24 (`docs/defaults.md`: every default with what chose it; `final-state` condition 3's table), DEFAULTS-TABLE-FIX 2026-11-24 (each unmeasured default says why it stands), DEFAULTS-TABLE-FIX-2 2026-11-24 (the six `none` rows left without a why get one; the untested join the owner's list), US-END-TO-END 2026-11-24; LINES-FOLD 2026-11-24 (this file renamed from `coordination.md`, the line from *coordination* to *release*; `optimal-quality.md` folded into `codecs.md` §Optimal quality, `devices.md` into `client.md` §Devices; history in git); Open 6 built 2026-11-21, merged 2026-12-01; RELEASE-REMOVALS 2026-12-01; RELEASE-FIXES-REVIEW 2026-12-01; DOCS-SYNC-RELEASE 2026-12-02.
 
 ## Goal
 
@@ -201,6 +201,14 @@ small enough that every open item has an owner and a next step.
    end, the cross-codec arm and Firefox, nginx). For the owner: PR 452's one re-ask withholds every wanted frame for
    the page's life after a link drop longer than the re-dial budget (about 6-30 s, derived); whether one re-ask is
    enough stays open (`docs/client/design.md` §Open).
+   DOCS-SYNC-RELEASE (2026-12-02, the week's queue): the release's docs agree with the owner's answers of 11-30 to
+   12-02 (Amendments 1 to 5), corrected in place: `docs/client/design.md` §Decided (the release's name, the neutral
+   label, the scroll window, live metrics, PSNR and SSIM, one view, three deliveries, the resolution preview, fill or
+   window, the WebSocket from the URL, the memory line, window v0) and §Open (where each delivery wins, the resolution
+   preview's rule, what round 2 left open, the cache's residue assumed); `docs/glossary.md` (*evaluation release*,
+   *bench-verified*, *delivery*, *resolution preview*, *scroll window*, the quality label's words); `docs/defaults.md`;
+   `README.md`'s status line; the cache's "off" lines PR 458 leaves. Built state is said by the PR that builds it
+   (458, 461, 463, 464, 466, `claude/fit-switch`). Draft PR into `claude/eval-release`; its review appended.
 
 ## Unification (the owner, 2026-11-09)
 
