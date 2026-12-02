@@ -101,8 +101,11 @@ function promote(index) {
 const groupLength = () => cfg.groupLength ?? 1;
 const isKey = (index) => index % groupLength() === 0;
 
-/** A frame a decoder takes on from where it is: one is due it next, or its predecessor is in hand. A predecessor on the wire is not, an ask ending its run. */
-const takenOn = (index) => decoders.some((d) => d.next === index) || (records.has(index - 1) && records.get(index - 1).state !== "wire");
+/** In hand: read, queued or decoding. A frame on the wire is not, an ask ending its run. */
+const held = (index) => records.has(index) && records.get(index).state !== "wire";
+
+/** A frame a decoder takes on from where it is: one is due it next, or it or its predecessor is in hand. */
+const takenOn = (index) => decoders.some((d) => d.next === index) || held(index) || held(index - 1);
 
 /** Every frame of every group `indices` touch, in the order they touch them: from the keyframe, or from the group's first index a decoder takes on. */
 function wholeGroups(indices) {
@@ -290,7 +293,7 @@ function serveWant() {
   // A kept frame the wire would have asked is read at ask priority, so it does not wait behind the fill.
   let place = 0;
   for (const i of order) fromCache(i, place++ < cfg.askDepth ? "ask" : "fill");
-  for (const i of order) if (records.has(i) && records.get(i).state !== "wire") order.delete(i);
+  for (const i of order) if (held(i)) order.delete(i);
   const [head] = order;
   if (head === undefined) return;
   const owed = owedAsks().length;
