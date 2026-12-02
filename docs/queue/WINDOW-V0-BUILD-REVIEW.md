@@ -2,7 +2,7 @@ state: done
 started: 2026-12-02 10:06 UTC
 heartbeat: 2026-12-02 10:25 UTC
 by: d3Ypu4ZC
-outputs: findings in PR 468's body (§Review); claude/window-v0-build (docs/lines/client.md); rows WINDOW-V0-BUILD-FIX
+outputs: findings in PR 468's body (§Review); claude/window-v0-build 99dab58b1 (docs/lines/client.md); rows WINDOW-V0-BUILD-FIX
   and -FIX-REVIEW appended; not merged
 ## Resume
 Done. Next: WINDOW-V0-BUILD-FIX, then WINDOW-V0-BUILD-FIX-REVIEW by a session that wrote neither the build (j2nngHjf)
