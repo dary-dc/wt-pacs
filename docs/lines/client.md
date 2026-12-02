@@ -15,11 +15,13 @@ exact frame bit for bit, and only checked claims on screen.
 
 * **One clock helper** (SIMPLIFY-BUILD-ONE, 2026-12-02, `claude/simplify-build-one`, a draft into `claude/eval-release`;
   `simplify-fable.md` §6.2 C8, the owner's yes): the decoder, the consumer, the paint worker and the rig's stand-in take
-  `clock.js`'s `now`; the downloader keeps its own copy under the same name, because importing it put one more module
-  fetch before the worker starts: page-view fill timed +4.5 % [1.007, 1.088] against the parent over 50 interleaved
-  rounds (an A/A 0.993 [0.935, 1.060]), and 1.014 [0.970, 1.048] once the downloader's copy was back (40 rounds); the
-  worker view and on demand ties. One 200-frame 160 × 160 HTJ2K series, loopback, headless Chromium on SwiftShader, one
-  4-vCPU container: no link, phone or AV1 timed, so the fetch's cost over a real round trip is not measured.
+  `clock.js`'s `now`; the downloader keeps its own copy under the same name, since it imports nothing and an import
+  would put one more fetch before the worker starts (*derived*; one round trip on a link where the module is
+  revalidated, not measured). Timed against the parent, interleaved (*measured*): page-view fill 1.024 [0.988, 1.055]
+  over 60 rounds, first picture 1.007, on demand 0.995, the worker view 1.039 [0.968, 1.153] over 20; the import in the
+  downloader read the same (1.026 [1.000, 1.053], 90 rounds), so loopback cannot tell the two apart. An A/A: 0.993
+  [0.935, 1.060]. No slowdown shown; a lean of about 2 % on page fill not excluded. One 200-frame 160 × 160 HTJ2K
+  series, loopback, headless Chromium on SwiftShader, one 4-vCPU container: no link, phone or AV1 timed.
 * **A group probed once, at its keyframe** (RELEASE-FIX-LAYOUT, 2026-12-01, `claude/release-fix-layout`, a draft into
   `claude/eval-release`): an inter frame takes its keyframe's layouts in `av1.js`, so an 8-bit colour group stays on one
   decoder on Firefox; tested in node with stub decoders, mutated; routing cost a tie, measured
