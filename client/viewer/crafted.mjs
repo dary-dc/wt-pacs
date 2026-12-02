@@ -3,13 +3,15 @@
  * as the web image does not, stops the page before it fetches, imports or dials what the link names. On a host that
  * serves lab/ the same parameters are honoured, which shows the test would see them. A transport file or a `?client=`
  * naming a client the page does not know is refused by name, before the WASM client's code is fetched or anything
- * dialled; `?client=ws` dials the transport file's URL over a WebSocket, and no QUIC.
+ * dialled; `?client=ws` dials the transport file's URL over a WebSocket, and no QUIC, under the deploy's policy.
  * client/README.md §The viewer
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/crafted.mjs
  */
+import { execFileSync } from "node:child_process";
 import { createSocket } from "node:dgram";
 import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -28,14 +30,24 @@ async function listener() {
 const honest = await listener();
 const crafted = await listener();
 
-/** The image's shape: the page, client/, the metadata and the transport file; lab/ only when `serveLab`. */
+/** The web image's Content-Security-Policy for the transport file's URL, its origins written by the entrypoint's own `origin`. */
+function deployPolicy() {
+  const origin = readFileSync(path.join(ROOT, "deploy/nginx/entrypoint.sh"), "utf8").match(/^origin\(\) \{.*\}$/m)[0];
+  const origins = execFileSync("sh", ["-c", `${origin}; origin "$1"`, "sh", `https://127.0.0.1:${honest.address().port}/`], { encoding: "utf8" });
+  const template = readFileSync(path.join(ROOT, "deploy/nginx/wt-pacs.conf.template"), "utf8");
+  return template.match(/Content-Security-Policy "([^"]*)"/)[1].replace("${WT_ORIGINS}", origins);
+}
+
+/** The image's shape: the page, client/, the metadata and the transport file; lab/ only when `serveLab`, the deploy's policy when `policy`. */
 const requests = [];
 let serveLab = false;
 let client;
+let policy;
 const host = createServer(async (req, res) => {
   const url = new URL(req.url, "http://x").pathname;
   requests.push(url);
-  const headers = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin" };
+  const headers = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin",
+    ...(policy && { "Content-Security-Policy": policy }) };
   let body = null;
   if (url === "/series/metadata") body = JSON.stringify({ frameCount: 2, codec: "htj2k" });
   else if (url === "/wt/dev-transport.json") body = JSON.stringify({ wt_url: `https://127.0.0.1:${honest.address().port}/`, cert_sha256: "0".repeat(64), client });
@@ -87,6 +99,7 @@ async function open(query) {
   return seen;
 }
 
+policy = deployPolicy();
 const plain = await open({});
 if (!plain.honest || plain.crafted || plain.sockets.length || plain.wsBundle) failures.push(`a plain link did not dial the transport file's URL alone: ${JSON.stringify(plain)}`);
 
@@ -94,6 +107,7 @@ const ws = await open({ client: "ws" });
 const overTcp = ws.sockets.length === 1 && ws.sockets[0].startsWith(`wss://127.0.0.1:${honest.address().port}/`) && !ws.honest && !ws.crafted && ws.status.includes("client ws");
 console.log(`${overTcp ? "ok  " : "FAIL"} ?client=ws dials the transport file's URL over a WebSocket alone: ${JSON.stringify(ws)}`);
 if (!overTcp) failures.push(`?client=ws did not reach the WebSocket client`);
+policy = undefined;
 
 for (const [name, query] of Object.entries(LINKS)) {
   const r = await open(query);
