@@ -1,0 +1,526 @@
+# after: git grep at claude/docs-generic; path:line: reason | text
+# pattern 1
+Cargo.lock:1897: data file (measured rows, lock): not prose | name = "objc2-link-presentation"
+Cargo.lock:1983: data file (measured rows, lock): not prose | "objc2-link-presentation",
+carrier/src/tls.rs:1: technical verb (a certificate or frame presented) | //! Mutual TLS: each PCS presents its own certificate, enrolled for one site by its SHA-256 in
+client/README.md:389: technical or spatial sense of away | **A session that dies is resumed.** A path that goes away takes no byte with it that the records do
+client/contract/clauses.ts:213: technical or spatial sense of away | /** A fake that never answers must fail one check by name, not throw the clause's rest away. */
+client/contract/clauses.ts:215: technical or spatial sense of away | const sent = rig.fake().serverClose(7, "server went away", endStreams);
+client/contract/dispatch-rig.ts:1634: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:1689: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:1710: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:1737: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:1856: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:1877: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:1904: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:1930: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:1966: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:2071: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:2118: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:2133: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:2143: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:2148: technical or spatial sense of away | await fake.serverClose(0, "the server went away again");
+client/contract/dispatch-rig.ts:2157: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:2177: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/dispatch-rig.ts:2195: technical or spatial sense of away | await fake.serverClose(0, "the server went away");
+client/contract/fake-transport.ts:94: technical or spatial sense of away | /** The server goes away. `endStreams: false` settles `closed` and leaves the media stream open,
+client/contract/webcodecs-spy.js:2: technical or spatial sense of away | * decoder.js as it is, with WebCodecs watched, broken or taken away. Every mode but `none` posts each
+client/paint/README.md:190: DICOM term | After the painter: 8 bits a sample after the window, an sRGB-tagged buffer, no presentation LUT, no ICC handling,
+client/transport/downloader.test.mjs:149: technical or spatial sense of away | closed.at = { reason: "the peer went away" };
+client/view/controller.test.mjs:375: technical or spatial sense of away | * keeps every optimal-quality frame, the downloader is asked nothing, a step away and back paints the optimal-quality frame again.
+deploy/README.md:339: technical or spatial sense of away | `RWF_NOWAIT` serves a page-cache hit inline, and io_uring serves a tile's miss. A container can take either away
+docs/ARCHITECTURE.md:16: attribution of a component, design, source or decision owner | From the hospital to the disk (the PCS is another team's; this repository starts at the carrier):
+docs/ARCHITECTURE.md:20: attribution of a component, design, source or decision owner | pcs["PCS (another team's)<br/>receives DICOM, encodes"] --> sender["sender (carrier/sender)<br/>tar: package, metadata, series.sbnd<br/>named by its XXH3"]
+docs/ARCHITECTURE.md:1376: technical or spatial sense of away | * WebCodecs taken away: "decoded by av1-dav1d, not av1-webcodecs";
+docs/ARCHITECTURE.md:1454: technical or spatial sense of away | §The static plane). Every host behind a stub resolver one round trip away, the downloader page cold,
+docs/ARCHITECTURE.md:1727: technical or spatial sense of away | 40–80 and ~1.2 s at 160: the frame in progress thrown away, the old session's standing queue, an
+docs/ARCHITECTURE.md:1735: technical or spatial sense of away | discards the frame in progress, so the link's time during the dial is spent on bytes thrown away;
+docs/FIXTURES.md:187: attribution of a component, design, source or decision owner | ingest. The team's languages are the owner's to state.
+docs/FIXTURES.md:390: DICOM term | | `ffdm_a` | full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO | 4 × 2560×3328 | 12 of 16 bits, unsigned | 0..4093 | EA1141, CC BY 4.0 | 
+docs/FIXTURES.md:391: DICOM term | | `ffdm_b` | full-field digital mammogram, for presentation, R CC, L CC (second vendor) | 2 × 1914×2294 | 12 of 16 bits, unsigned | 407..4095 | EA1141, CC BY 4.
+docs/FIXTURES.md:402: DICOM term | | `ffdm_c` | full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO (a third detector) | 4 × 1914×2294 | 12 of 16 bits, unsigned | 0..3756 | E
+docs/FIXTURES.md:403: DICOM term | | `ffdm_d` | full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO (an earlier detector) | 4 × 3328×4096 | 12 of 16 bits, unsigned | 0..4095 
+docs/FIXTURES.md:428: DICOM term | | `ffdms_a1`…`ffdms_a5` | FFDM, for presentation, R CC, L CC, R MLO, L MLO, system A, five exams | 4 × 1914×2294 each | 12 of 16 bits, unsigned | 0..3334 … 0..4
+docs/FIXTURES.md:429: DICOM term | | `ffdms_b1`…`ffdms_b5` | FFDM, for presentation, the four views, system B, five exams | 4 × 3328×4096 (b1, b4, b5), 4 × 2560×3328 (b2, b3) | 12 of 16 bits, uns
+docs/FIXTURES.md:430: DICOM term | | `ffdms_c1`…`ffdms_c5` | FFDM, for presentation, the four views, system C, five exams | 4 × 1914×2294 (c1, c5), 4 × 2394×3062 (c2–c4) | 12 of 16 bits, unsigned
+docs/FIXTURES.md:462: DICOM term | | set | transfer syntax | Lossy Image Compression | Image Type | Presentation Intent | the lab's change | class |
+docs/FIXTURES.md:473: DICOM term | | `ffdm_a` | implicit LE | 00 | `DERIVED\PRIMARY` | FOR PRESENTATION | — | sound |
+docs/FIXTURES.md:474: DICOM term | | `ffdm_b` | implicit LE | 00 | `DERIVED\PRIMARY` | FOR PRESENTATION | — | sound |
+docs/FIXTURES.md:475: DICOM term | | `syn2d_a` | implicit LE | 00 | `DERIVED\PRIMARY\TOMO_PROJ\GENERATED_2D` | FOR PRESENTATION | — | sound |
+docs/FIXTURES.md:485: DICOM term | | `ffdm_c` | implicit LE | 00 | `ORIGINAL\PRIMARY\` | FOR PRESENTATION | — | sound |
+docs/FIXTURES.md:486: DICOM term | | `ffdm_d` | explicit LE | 00 | `DERIVED\SECONDARY` | FOR PRESENTATION | — | sound |
+docs/FIXTURES.md:487: DICOM term | | `syn2d_c` | explicit LE | 00 | `DERIVED\SECONDARY\OTHER` | FOR PRESENTATION | — | sound |
+docs/FIXTURES.md:490: DICOM term | | `ffdms_*` | implicit or explicit LE | 00 | system A, B `DERIVED\PRIMARY`; C `ORIGINAL\PRIMARY\` | FOR PRESENTATION | — | sound |
+docs/FIXTURES.md:493: DICOM term | | `syn2ds_b4` | implicit LE | 00 | `DERIVED\PRIMARY` | FOR PRESENTATION | — | sound |
+docs/FIXTURES.md:503: DICOM term | on the other sets is the system's own reconstruction or processing (volumes, presentation images,
+docs/FIXTURES.md:564: DICOM term | | `ffdm_a`, `ffdm_b`, `ffdm_c`, `ffdm_d` | FFDM, for presentation | 12, 12, 12, 12 | no | 4, 2, 4, 4 | 2560×3328, 1914×2294, 1914×2294, 3328×4096 |
+docs/WIRE.md:37: technical or spatial sense of away | 2026-10-04:* a client walking away mid-fill still did, in 8 of 30 sessions — those where its
+docs/adr/README.md:27: project name DECK or its file deck.db | | [`metadata-updates.md`](metadata-updates.md) | metadata updates: one path through the receiver for every sender, differences by DECK key against a base hash, 
+docs/adr/README.md:28: attribution of a component, design, source or decision owner | | [`pcs-transfer.md`](pcs-transfer.md) | how the PCS's output reaches the PACS: one submission package per series, a resumable HTTPS upload ([`../ingest/link.md
+docs/adr/disk-access.md:78: technical or spatial sense of away | that away.
+docs/adr/display-metadata.md:5: attribution of a component, design, source or decision owner | hospital-side component) is another team's (the owner, 2026-10-24). *(M)* a number measured in this repository, with
+docs/adr/exactness-in-production.md:467: technical or spatial sense of away | | fault | HTJ2K (both engines) | AV1, dav1d-WASM (Chromium with WebCodecs taken away; all of Firefox) | AV1, WebCodecs (Chromium) |
+docs/adr/exactness-in-production.md:747: technical or spatial sense of away | hash-wasm's stayed one init flag away (`hasher: "hash-wasm"`), but the downloader never passed the flag to its
+docs/adr/metadata-updates.md:5: attribution of a component, design, source or decision owner | coordinated with it is **open**, the team's and the product owner's to decide
+docs/adr/metadata-updates.md:7: attribution of a component, design, source or decision owner | Scope is the PACS side; the PCS is another team's. *(S)* a primary source in §12, *(M)* a number measured in this
+docs/adr/metadata-updates.md:21: project name DECK or its file deck.db | metadata **group** (exam = patient + study, series, instance, private), each the group's key-value records under DECK
+docs/adr/metadata-updates.md:36: project name DECK or its file deck.db | * **The update's format.** This record recommends differences by DECK key (§1, row 2); [`pcs-transfer.md`](pcs-transfer.md)
+docs/adr/metadata-updates.md:49: project name DECK or its file deck.db | | **2 Format** | **differences**: `set` / `remove` by DECK key, **a sequence replaced whole**; a whole group accepted and turned into differences on arrival. UI
+docs/adr/metadata-updates.md:176: project name DECK or its file deck.db | **Addressing by DECK key.** At the top level a key is the tag, the VR and the parser's charset index, 8 bytes
+docs/adr/metadata-updates.md:426: attribution of a component, design, source or decision owner | **Status: Proposed, not decided; open with the PCS team, the team and the owner.** Theory only:
+docs/adr/pacs-disk-layout.md:98: project name DECK or its file deck.db | characters (contract.md §The layout), and the DECK README calls it "study date aammdd". Three consequences, each
+docs/adr/pacs-disk-layout.md:227: attribution of a component, design, source or decision owner | 10. **The PCS's own `<D>/` tree** at the site is the PCS team's and unchanged. The PACS does not mirror it. Default:
+docs/adr/pacs-receiver.md:39: attribution of a component, design, source or decision owner | The PCS (the hospital-side component, another team's) packs a complete series into one file and sends it; a carrier
+docs/adr/pacs-receiver.md:169: project name DECK or its file deck.db | **Not built:** #148's attribute-level differences (`set`/`remove` by DECK key) and per-group base hashes (`If-Match`):
+docs/adr/pacs-receiver.md:450: technical or spatial sense of away | | isolation | two users, the network away from the store | none: one address space | as (a) |
+docs/adr/pacs-receiver.md:456: technical or spatial sense of away | **Verdicts.** (a) fits: the files were going to stay the record anyway, and it keeps the network away from the store
+docs/adr/pcs-transfer.md:4: attribution of a component, design, source or decision owner | those that touch the PCS are the PCS team's too (§12). The record is the shared basis with the PCS team, so
+docs/adr/pcs-transfer.md:15: project name DECK or its file deck.db | files; [`metadata-updates.md`](metadata-updates.md) (#148) recommends differences by DECK key; the owner's decision
+docs/adr/pcs-transfer.md:74: attribution of a component, design, source or decision owner | reply. XXH3 is wt-pacs's choice; the PCS keeps BLAKE3 by its team's, a known difference by design (full record:
+docs/adr/pcs-transfer.md:77: attribution of a component, design, source or decision owner | **The PCS team's document** (`pcs.pdf`, updated 2026-10-23, not in this repository) is quoted verbatim where this record
+docs/adr/pcs-transfer.md:324: attribution of a component, design, source or decision owner | | a group file's XXH3 (its name) | one group file | the parser | the PACS, after unpacking | the group is what the parser wrote — once the parser hashes the byt
+docs/adr/pcs-transfer.md:450: attribution of a component, design, source or decision owner | | names with a 64-hex BLAKE3 | XXH3 (§1); width §12; *corrected 2026-10-28:* not a change asked of the PCS, which keeps BLAKE3 by its team's choice; XXH3 is wt-
+docs/adr/pcs-transfer.md:477: attribution of a component, design, source or decision owner | **M2 — compression on the clinic's CPU.** Hardware: the PCS's reference host (the team names it). Inputs: ≥ 20 real
+docs/adr/pcs-transfer.md:534: attribution of a component, design, source or decision owner | 8. The reference host for M2, and logs for M4. *Default: the smallest host the team ships.*
+docs/adr/pcs-transfer.md:597: attribution of a component, design, source or decision owner | deliveries open with the team (the design state, `pacs-receive-design.md`, #168).
+docs/adr/pcs-transfer.md:626: attribution of a component, design, source or decision owner | 4 gave up for now (call again later); 5 the tree cannot be packed (§15.3's refusals, an operator's or the PCS team's);
+docs/adr/pcs-transfer.md:661: attribution of a component, design, source or decision owner | *Corrected 2026-10-28:* the PCS names groups by BLAKE3 by its team's choice, a known difference by design; its parser at `e105214`
+docs/adr/pcs-transfer.md:664: attribution of a component, design, source or decision owner | **Where the addition's bundle comes from** is the PCS team's: process (2) must write a bundle of the added instances'
+docs/adr/resolution-fitting-for-large-frames.md:187: DICOM term | | FFDM For Presentation, synthesized 2D, DBT slices, processed projections, US | 8–12 | — | **filled**, whole frames as today | up to 3328×4096 |
+docs/adr/serving-by-uid.md:6: attribution of a component, design, source or decision owner | the PACS side: the server and the files it reads; the PCS (the hospital side) is another team's (the owner, 2026-10-24).
+docs/adr/serving-by-uid.md:160: attribution of a component, design, source or decision owner | the frames are too. The tool is the receiver team's packer reused, not the server's.
+docs/adr/study-index-sources.txt:28: project name DECK or its file deck.db | 3ffe3ad53e134749328f041289431be0d26af5ae75d2301873daac645a0d6452  DECK_WebTransport (the PCS repository, public) a65abe282b6d:doc/PACS/db/deck.db
+docs/adr/study-index.md:32: project name DECK or its file deck.db | * **The PCS team's sample schema** (`doc/PACS/db/deck.db` at DECK_WebTransport `a65abe2`, read with Python's
+docs/adr/study-index.md:67: attribution of a component, design, source or decision owner | * **"Master index"** (the PCS team's phrase, as quoted): in IHE, a master patient index is a patient-identity
+docs/adr/study-index.md:88: project name DECK or its file deck.db | | field | QIDO-RS match / return | Orthanc main tag | dcm4chee column | `deck.db` `E` | why here |
+docs/adr/study-index.md:109: project name DECK or its file deck.db | | field | QIDO-RS | Orthanc | dcm4chee | `deck.db` `S` | why here |
+docs/adr/study-index.md:157: attribution of a component, design, source or decision owner | | who runs it already | the owner's and the PCS team's choice, as briefed | — | the study DBs |
+docs/adr/study-index.md:468: project name DECK or its file deck.db | | display metadata, thumbnails, icons in the index | §4's boundary; `deck.db` keeps icons per series (`sicon`) in the study DB, where they can stay | a list scr
+docs/adr/study-index.md:493: attribution of a component, design, source or decision owner | 9. **The PCS team's "master index" and "consolidated database":** is either a second index the PACS must feed, or
+docs/adr/study-index.md:579: project name DECK or its file deck.db | | the PCS's schema and statements | DECK_WebTransport (the PCS repository, public) `a65abe2`: `doc/PACS/db/deck.db`, `DICMele2deck/pcs.pdf`, `doc/dcmtk-storescp
+docs/adr/telemetry-in-production.md:116: technical or spatial sense of away | at once per reporting origin, sent by the browser when the document goes away. Shipped in Chromium only, to this
+docs/adr/telemetry-server-pipeline.md:290: technical or spatial sense of away | exact (rows are streamed, never sampled away; a summary may be approximate when it says so and
+docs/adr/viewer-metadata.md:237: DICOM term | * **Presentation states, key images, structured reports**: separate instances with their own pixels or none; not
+docs/av1/README.md:196: technical or spatial sense of away | frames exact, the gain goes away at 4×. Here 4× is three slowed cores for the whole browser, as a
+docs/av1/README.md:682: DICOM term | exams per system of FFDM for presentation and of its 14-bit raw (FOR PROCESSING) companion on all three systems, and
+docs/av1/README.md:684: DICOM term | images, every one exact in every variant. *Bytes, `allintra` 7:* for presentation AV1's best variant is 0.945–0.992 of HTJ2K
+docs/av1/README.md:1212: DICOM term | it. *Also at scale (the mammography-at-scale measurement, queue row FFDMSCALE):* 30 FFDM exams of three systems, 12 bits for presentation and 14 raw. On a third
+docs/av1/audit-protocols.md:83: technical or spatial sense of away | 1. Model a decoded frame in the band as y = s + (1 − k) n + q. Here s is the signal (about 0 in the finest band away
+docs/av1/audit-protocols.md:237: technical or spatial sense of away | `cores: 1`, W ÷ Hp is within ±0.15 of its 1× value or above it: one slowed core takes away WebCodecs' threads. At
+docs/av1/crossover-protocol.md:17: DICOM term | | `ffdms_c1`, FFDM for presentation 12-bit | all four | k = 2 |
+docs/av1/encoder-settings.md:10: technical or spatial sense of away | the alt-ref frames it feeds, and the temporal dependency model (TPL). `--min-q = --max-q = Q` also takes away
+docs/av1/encoder-settings.md:107: technical or spatial sense of away | | `--min-q=Q --max-q=Q` | Holds every frame at step Δ(Q). That is the noise rule's premise, one step for a whole series, and it makes G the only difference betw
+docs/av1/frame-groups.md:548: cited source (slides) or a verb | most of it already with a 10-slice slab [S10], from slides that were not peer-reviewed. In the lab, the tomosynthesis and breast-family
+docs/av1/frame-groups.md:649: cited source (slides) or a verb | * [S10] D. Clunie, RSNA 2012, *Mammo tomosynthesis compression* (slides, pp. 11-15), `dclunie.com/papers/RSNA_2012_LL-INS_WE6B_Clunie_MammoTomoCompression.pdf`.
+docs/av1/groups.md:67: technical or spatial sense of away | nearly all quantized away already, yet Q 8 still costs 3.2× Q 12's bytes. What Q 8 keeps and Q 12 drops lies in
+docs/av1/lossless-literature.md:13: cited source (slides) or a verb | through JPEG 2000 Part 1 (×1.05, the slides in §1) is an **inference** and is marked as one.
+docs/av1/lossless-literature.md:25: cited source (slides) or a verb | * **HTJ2K costs about 5 % over JPEG 2000 Part 1** in bytes ("~5 %", WG-04's Sup 235 slides, Wallace and Hafey). That is
+docs/av1/lossless-literature.md:57: cited source (slides) or a verb | 25 DBT objects, slides read). That predates the window, and it agrees with what the lab measured on four DBT volumes
+docs/av1/noise-ratio.md:116: technical or spatial sense of away | an octave or more away (*derived* from that tuning). Two consequences:
+docs/av1/noise-ratio.md:181: technical sense: the two presentations (forms) of a view | view share one noise realization. What changes between the two presentations is e itself, and nothing else. The
+docs/av1/queue.md:160: cited source (slides) or a verb | | 61 | **TRANSFER** — how other systems deliver medical images, and what they do better than us: research, rows proposed | done `1c03ba0` — **others deliver a f
+docs/av1/queue.md:182: attribution of a component, design, source or decision owner | | 83 | **TEAMAUDIT** — the repository against the team-readiness principles below: every gap, partitioned for rows 84–86 | done `4c44819` — **about 170 gaps at 
+docs/av1/queue.md:189: technical or spatial sense of away | | 90 | **VIEWER** — the product's page on its own downloader: metadata → fill → exactness → paint; step, cine, window/level, a status line; a page check that fa
+docs/av1/queue.md:193: DICOM term | | 94 | **DATAGUARD** — every set's pixel provenance recorded and enforced: a provenance column, the fetch refusing lossy or video sources unless marked, the ult
+docs/av1/queue.md:195: DICOM term | | 96 | **FFDMSCALE** — full-field and synthesized 2D mammography at scale on sound data, FOR PRESENTATION and the 14-bit FOR PROCESSING raw images | done `c2957
+docs/av1/queue.md:268: DICOM term | | 169 | **DISPLAY** — what reaches the radiologist's screen: bits per sample after the window, the grayscale standard display function, colour management for RG
+docs/av1/queue.md:313: DICOM term | | 214 | **DISPLAYTAGS** — row 169's net gaps built: the ingest keeps the ICC Profile, VOI LUT Sequence and Presentation LUT Shape, and the painter applies them 
+docs/av1/queue.md:1579: attribution of a component, design, source or decision owner | ## The team-readiness rows (83–86), 2026-10-07
+docs/av1/queue.md:2243: DICOM term | with ratio and method, Image Type (ORIGINAL/DERIVED; FOR PRESENTATION/PROCESSING for mammography), cropping or
+docs/av1/queue.md:2266: DICOM term | **Question.** The same for full-field mammography and synthesized 2D, FOR PRESENTATION as a viewer receives them, and
+docs/av1/queue.md:2475: DICOM term | series (DBT 10 and 12 bits, mammography for presentation, synthesized 2D) and engine (Chromium, Firefox), the link speed
+docs/av1/queue.md:2823: attribution of a component, design, source or decision owner | (quinn, the server's QUIC, against a C++ stack), the team's languages; the owner leans neither way yet.
+docs/av1/queue.md:2846: attribution of a component, design, source or decision owner | * *Costs:* app stores and updates, the team's skills, medical-device rules where an app differs from a page.
+docs/av1/queue.md:3427: attribution of a component, design, source or decision owner | **The owner, 2026-10-12:** the team proposed standard video containers (Matroska, MP4 and others, with ffmpeg) as
+docs/av1/queue.md:3450: attribution of a component, design, source or decision owner | and the team.
+docs/av1/queue.md:3468: attribution of a component, design, source or decision owner | * **Verdict** by row 159's rule, stated as proposed until the owner and the team accept it.
+docs/av1/queue.md:3474: attribution of a component, design, source or decision owner | **The owner, 2026-10-12:** hardware playback is a strength the team sees in video containers; it belongs to the
+docs/av1/queue.md:3663: DICOM term | (PS3.14 grayscale standard display function, PS3.3 presentation LUT); what diagnostic displays offer (10- and 12-bit
+docs/av1/queue.md:4029: DICOM term | Row 169 (`docs/display.md` §The gaps): the ingest drops ICC Profile, VOI LUT Sequence and Presentation LUT Shape;
+docs/av1/queue.md:4032: DICOM term | Presentation LUT Shape per PS3.3 (and an ICC profile's colour space where the canvas allows), with the reference painter
+docs/av1/queue.md:4087: technical or spatial sense of away | docs call it "one init flag away" and the web image refuses to build without the vendor file it never loads. Remove the
+docs/av1/queue.md:4389: technical or spatial sense of away | * *Resolved in part, 2026-10-11 (the owner): choice (4), the catalog's engine, is deferred — a far-away decision, no
+docs/av1/queue.md:4478: verb or a cited URL | session, `WIRE.md` and four ADRs, three lab files, `Cargo.lock`), mostly this branch's renames meeting PR #34's
+docs/av1/series.md:31: DICOM term | | FFDM, For Presentation and For Processing | Digital Mammography X-Ray Image Storage, For Presentation `1.2.840.10008.5.1.4.1.1.1.2` / For Processing `…1.1.2.1
+docs/av1/series.md:32: DICOM term | | Synthesized 2D | No class of its own. Stored as DM For Presentation, or as a one-frame Breast Tomosynthesis Image (vendor choice, §1b) | single | as the class
+docs/av1/series.md:34: DICOM term | | DBT projections | Breast Projection X-Ray Image Storage, For Presentation `…13.1.4` / For Processing `…13.1.5`; IOD A.74 (Sup 165) | **multi-frame** | 8 or 16
+docs/av1/series.md:53: DICOM term | | | FFDM For Presentation ("Derived") | DM For Presentation | **12** (16) | MONOCHROME2 | as above | 1 | as above |
+docs/av1/series.md:54: DICOM term | | | Synthesized 2D (C-View / Intelligent 2D) | DM For Presentation, **or** one-frame BTO | **10** (16) | MONOCHROME2 | "based on synthesized 2D image processing
+docs/av1/series.md:57: DICOM term | | | Projections, processed | Breast Projection For Presentation (or SC) | **10** (16) | MONOCHROME2 | as above | 15 | as above |
+docs/av1/series.md:58: DICOM term | | Siemens MAMMOMAT Revelation VC20G [S2] | FFDM, Insight 2D, tomo projections | DM (For Presentation / For Processing). **Projections are stored as DM, not Brea
+docs/av1/series.md:60: DICOM term | | Fujifilm AWS V9.3 [S3]. Hosted as the AMULET Innovality CS, but it never names the product (UNCONFIRMED that it covers it) | FFDM; DBT; S-View | DM For Presen
+docs/av1/series.md:64: DICOM term | | Philips EPIQ / Affiniti 9.0.x [S6] | US still, cine | US Image, US Multi-frame. 3D goes as US Multi-frame plus a private 3D presentation state | **8** (8) | U
+docs/av1/series.md:74: DICOM term | | FFDM For Presentation | 1 | 17.0 MB (3328 × 2560 × 2 B) or 27.3 MB (4096 × 3328) | Hologic [S1]. The lab's `ffdm_a` file is 17 043 822 B ([`data.json`](../../
+docs/av1/series.md:91: DICOM term | | FFDM For Presentation | Hologic 12. Siemens 12 or 14 | 12 (`ffdm_a`, `ffdm_b`: two vendors) | b = 12: k = 2 gives a 10-bit top, through WebCodecs. If a Siemen
+docs/av1/series.md:116: DICOM term | - Every For Presentation series (FFDM, synthesized 2D, slices, processed projections) is 10 or 12 bits in every CS and every lab series.
+docs/av1/series.md:252: attribution of a component, design, source or decision owner | **Adopted by the owner, 2026-10-30** (the owner's decision, not the team's): cine-like means frames ordered along one
+docs/av1/snr-preview.md:285: technical or spatial sense of away | tested, not assumed away. **Of the pairs the rule reads**, the spread's median · 90th percentile per stage: first
+docs/av1/vl-metrics.md:53: graphics or codec term (presentation order, timestamp, to the screen) | * *Alternation without a blank* is the most sensitive presentation measured: of alternation without a blank,
+docs/av1/vl-metrics.md:57: DICOM term | toggled between two images, the original and a compressed version", and says "presentation of images using the
+docs/av1/vl-metrics.md:167: cited source (slides) or a verb | | visual discrimination model (JND), PSNR, SSIM | breast-biopsy virtual slides, JPEG 2000 | VLT by observers | at the VLT, JND metrics "nearly constant … and we
+docs/av1/window-q.md:154: technical or spatial sense of away | falls away from the centre, so the centre slope gives an upper bound, as the check below confirms.
+docs/client/design.html:378: a review role cited as a source | <p>The view worker's events to the page; one <code>failed {scope, reason}</code> (the red team's revision, 2026-10-29,
+docs/client/design.md:74: a review role cited as a source | | The red team's revision: an ordered want, versioned frames, credits, writes off thread, one `failed {scope, reason}`, eviction only over budget | 2026-10-29 |
+docs/client/evidence/ask-model.md:667: technical or spatial sense of away | or lossy link, scrolling into frames already downloaded waits only for their decode. What it costs: a jump far away
+docs/client/evidence/ask-model.md:685: technical or spatial sense of away | worse, a jump far away while the download runs, by up to one group of eight slices of the link's time (a third of a
+docs/client/evidence/cache-io-thread.md:156: a review role cited as a source | worker's thread (the red team's finding 4) and leaves who writes open between **C**, **D** and **A paint-first**. **D**
+docs/client/evidence/cache-io-thread.md:238: a review role cited as a source | * **G, a window drag during a mammogram fill** (the red team's cell): S2 at 125 MB/s for 10 s, the shown frame still;
+docs/client/evidence/cache-io-thread.md:241: graphics or codec term (presentation order, timestamp, to the screen) | painted (the draw issued; presentation is not read) p50 / p99, and the inputs superseded before a draw. Arms `none`,
+docs/client/evidence/cache-plan.md:1268: technical or spatial sense of away | outside that window is thrown away and, when the reader comes back to it, asked of the server again: a reader
+docs/client/evidence/frame-clock-in-a-worker.md:38: DICOM term | | hidden tab | page hidden → `AnimationState::kSuspended` (`html_canvas_element.cc` 1825–1838), posted to the worker; it stops the dispatcher's frames (`canvas_
+docs/client/evidence/frame-clock-in-a-worker.md:43: graphics or codec term (presentation order, timestamp, to the screen) | No engine gives a worker a presentation timestamp or callback; MDN's "will generally match the display refresh rate"
+docs/client/evidence/frame-clock-in-a-worker.md:85: graphics or codec term (presentation order, timestamp, to the screen) | [due, due + T) and is not superseded before the display shows it. Chromium: presentation read from a CDP trace of
+docs/client/evidence/frame-clock-in-a-worker.md:88: graphics or codec term (presentation order, timestamp, to the screen) | presentation**, and say so. *Independent review (2026-10-29): only `worker-raf` logs a vsync time there; for the other
+docs/client/evidence/frame-clock-in-a-worker.md:110: graphics or codec term (presentation order, timestamp, to the screen) | * **Presentation is scored from the draw log against that worker's vsync log in Chromium and Firefox alike,** not from a
+docs/client/evidence/frame-clock-in-a-worker.md:113: graphics or codec term (presentation order, timestamp, to the screen) | vsync after its own. **The claims are from draws, not presentation, in every engine,** and say so. In WebKit the
+docs/client/evidence/frame-memory-ownership.md:84: verb or a cited URL | above, on the decoders' output and in the store. **What would turn it over:** (a′) meeting the same rule on
+docs/client/evidence/frame-memory-ownership.md:148: a review role cited as a source | **M5 amended, 2026-10-29, before any data.** Two reviews on PR #235 bear on M5: the red team's finding 3 (no
+docs/client/evidence/navigation-memory.md:13: technical or spatial sense of away | `SharedArrayBuffer`. After the page navigates away, those buffers stay resident in the renderer until something else
+docs/client/evidence/non-cine-series.md:21: DICOM term | | **over 12 bits** | For Processing images, raw projections; digitized film | 1 to 26, up to 30 Mpx | "fit plus tiles", decided 2026-10-10, not built | **yes**:
+docs/client/evidence/non-cine-series.md:62: DICOM term | * **Projection images**: two options of the profile, For Presentation and For Processing (S1 §4.8.4.1.2.7.2); only
+docs/client/evidence/non-cine-series.md:63: DICOM term | the For Presentation one is in the display's toggle (S1 §4.16.4.2.2.1.3). Ordered by angle, so a stack.
+docs/client/evidence/non-cine-series.md:84: DICOM term | **Outside both, and not pictures of a series:** dose and CAD structured reports, presentation states. Named here so
+docs/client/evidence/non-cine-series.md:102: DICOM term | 'For Presentation' images are displayed … with no further processing or interpolation other than application of
+docs/client/evidence/non-cine-series.md:132: DICOM term | Bits stored: 12 for a For Presentation 2D image, 10 for the generated 2D, 14 for the For Processing one (S10, one
+docs/client/evidence/non-cine-series.md:242: attribution of a component, design, source or decision owner | smaller than the frame is not known here (the PCS team's; no source quoted, T). Not needed for the scope's frames
+docs/client/evidence/non-cine-series.md:257: attribution of a component, design, source or decision owner | the metadata (structural: the owner's and the PCS team's).
+docs/client/evidence/non-cine-series.md:269: DICOM term | "only For Processing images" and raw projections. A reading display shows For Presentation images ("All mammography
+docs/client/evidence/non-cine-series.md:270: DICOM term | Image Displays shall support the Retrieve Images transaction for 'For Presentation' images", S1), so for the scope
+docs/client/evidence/non-cine-series.md:324: DICOM term | Nothing here was run. The measured numbers are earlier rows': `ffdm_d` (four For Presentation views of one earlier
+docs/client/evidence/non-cine-series.md:348: DICOM term | tomosynthesis slices, tomosynthesis projection images (if the For Presentation Breast Projection X-Ray Images
+docs/client/evidence/optimal-quality-reconstruction-digest.md:11: a review role cited as a source | (`claude/oq-integrity-build:docs/reviews/oq-integrity.md`, `dc989114`); and the red team's cost correction
+docs/client/evidence/page-out-of-pixel-path.md:58: technical verb (a certificate or frame presented) | * **Presenting needs no page thread** in any engine, by source: Chromium submits the worker's frames to viz over the
+docs/client/evidence/page-out-of-pixel-path.md:64: graphics or codec term (presentation order, timestamp, to the screen) | late as the page's. The Gecko reading above is of presentation; what holds the draw is not traced.*
+docs/client/evidence/page-out-of-pixel-path.md:113: graphics or codec term (presentation order, timestamp, to the screen) | against a second worker's vsync log (`lab/frame-clock/measure.js`); claims are from draws, not presentation.
+docs/client/evidence/page-out-of-pixel-path.md:177: graphics or codec term (presentation order, timestamp, to the screen) | paint worker shows the same in some rounds (draw p99 57–300 ms). Whether presentation without that read also waits
+docs/client/evidence/page-out-of-pixel-path.md:334: graphics or codec term (presentation order, timestamp, to the screen) | | Chromium presentation | `…/graphics/canvas_resource_dispatcher.cc` 60–67, 90–92; `…/offscreencanvas/offscreen_canvas.cc` 716–726, 815–820 |
+docs/client/evidence/page-out-of-pixel-path.md:336: graphics or codec term (presentation order, timestamp, to the screen) | | WebKit write path and presentation | `WebCore/Modules/filesystem/FileSystemSyncAccessHandle.cpp` 162–192; `NetworkProcess/storage/FileSystemStorageHandle.cpp`
+docs/client/evidence/page-out-of-pixel-path.md:338: graphics or codec term (presentation order, timestamp, to the screen) | | Gecko write path and presentation | `dom/fs/api/FileSystemSyncAccessHandle.cpp` 551–627; `dom/quota/FileStreams.cpp` 84–97; `dom/quota/PRemoteQuotaObject.ipdl
+docs/client/evidence/phone-run-method.md:43: technical or spatial sense of away | * **The Wi-Fi arm** is one radio hop to a server one switch away. **Servers** run as the test-only image with the
+docs/client/evidence/pixel-read-under-busy-page.md:18: technical verb (a certificate or frame presented) | worker blocks in a sync loop until the page's main thread has run it (`dom/workers/WorkerRunnable.cpp`). Presenting
+docs/client/evidence/pixel-read-under-busy-page.md:23: graphics or codec term (presentation order, timestamp, to the screen) | Gecko's presentation.
+docs/client/evidence/receive-loop-beside-paint.md:85: verb or a cited URL | ≥ 9 of 12 rounds, the A/A meeting the same bound; (3) *paint*, the same on the cine's step lateness p99, so merged
+docs/client/evidence/report-plan.md:223: technical or spatial sense of away | when navigating away from a document, so also include code to check for the `pagehide` event (which does fire for
+docs/client/evidence/report-plan.md:758: technical or spatial sense of away | the app is switched, Chrome is swiped away, Wi-Fi drops; it is there that Beacon §1's "only event that is guaranteed to
+docs/client/evidence/report-plan.md:858: technical or spatial sense of away | | D7 | bfcache: navigated away, back (restored from bfcache), one more frame change, then navigated | history back (§7.6) |
+docs/client/evidence/report-plan.md:1098: technical or spatial sense of away | ### D7 · bfcache: away, back, one more frame change, away (18 rounds, 162 loads, 2026-11-17 08:21–11:30 UTC)
+docs/client/evidence/spanning-small-gaps-in-the-misses.md:42: graphics or codec term (presentation order, timestamp, to the screen) | | 6 | one WebGL2 context for every viewport (red 7) | a fifth canvas no longer loses a context; paint time unknown | a scissored canvas or a presentation per ca
+docs/client/evidence/view-worker-design.md:13: a review role cited as a source | **Status:** the owner's next target design for the client, 2026-10-28, revised 2026-10-29 with the red team's
+docs/client/evidence/view-worker-design.md:200: technical verb (a certificate or frame presented) | on one canvas, or one context presenting to each canvas). Each viewport has its own want; the wants are merged by
+docs/client/evidence/view-worker-design.md:258: graphics or codec term (presentation order, timestamp, to the screen) | * Taking the page out of the pixel path: presentation needs no page thread in any engine (§2, by source).
+docs/client/evidence/view-worker-design.md:415: technical verb (a certificate or frame presented) | nothing else. Presenting needs no page thread in any engine (§2, by source), so a frame lands on screen while the page
+docs/client/evidence/view-worker-design.md:694: graphics or codec term (presentation order, timestamp, to the screen) | that the page's long tasks do not reach a worker's clock, as draws, for one engine; presentation is not read.
+docs/client/evidence/view-worker-under-a-busy-page.md:54: graphics or codec term (presentation order, timestamp, to the screen) | * **Presentation, and a resize: on the worker.** `QueueCommitToCompositor` runs on the current thread
+docs/client/evidence/what-the-cache-leaves-on-a-device.md:119: verb or a cited URL | encryption as meeting "encrypt all … at rest"; B3 meets it without that argument.
+docs/client/evidence/which-links-a-phone-meets.md:74: technical or spatial sense of away | One measured profile, labelled *measured*: home Wi-Fi with the server one switch away, from one phone, one access
+docs/cloud-queue.md:47: technical or spatial sense of away | | 122 | **SRV-STOP** — a client that stops the media stream mid-fill is a goodbye, not a WARN (§Row 122) | **done** on `claude/server-design`: `483223f` (the lo
+docs/cloud-queue.md:240: technical or spatial sense of away | with no code, whether it walks away or cannot decode an envelope, so since row 122 a server framing
+docs/codecs/README.md:58: DICOM term | | FFDM for presentation | 12 | [`series.md`](../av1/series.md) §1d (two vendors); 30 exams of three systems, the mammography-at-scale measurement (queue row FFD
+docs/codecs/htj2k.md:146: DICOM term | Nobody has counted the breast family's processed images: mammograms for presentation (`ffdm_*`, `ffdms_*`) and
+docs/codecs/jpeg-xl.md:117: DICOM term | mammograms for presentation, ultrasound). CT (13), projections (14), raw mammograms (14) and PET (15) keep 32-bit
+docs/codecs/jpeg2000.md:20: cited source (slides) or a verb | layer. WG-04's slides put the gap at about 5 % ([`../av1/lossless-literature.md`](../av1/lossless-literature.md) §1).
+docs/decode/README.md:1744: verb or a cited URL | smallest p at ≥ 40 dB and the largest p meeting the proxy below.
+docs/decode/README.md:2105: technical or spatial sense of away | Taking groups away from WebCodecs, dropping the stall guard, and dropping the flush before a held
+docs/decode/browser.md:119: DICOM term | | `decode(chunk)` | `InvalidStateError` unless `"configured"`; if key chunk required and `chunk.type` is not `key`, `DataError`; increments `decodeQueueSize`. |
+docs/decode/browser.md:322: graphics or codec term (presentation order, timestamp, to the screen) | | `timestamp` | presentation timestamp in microseconds (`long long`) | S | [F28] |
+docs/decode/browser.md:1283: graphics or codec term (presentation order, timestamp, to the screen) | | Presentation follows the clock, not the decode: frames may be dropped and rVFC may skip frames, so there is no guarantee to see every decoded frame. | S | [F1
+docs/decode/browser.md:1503: graphics or codec term (presentation order, timestamp, to the screen) | | V11 | https://www.w3.org/TR/webcodecs/#dom-videodecoder-decode | 2026-11-10 | "VideoDecoder requires that frames are output in the order they expect to be pre
+docs/decode/mobile/device-model.md:39: a file name on another branch | Only cells 1–4 run (`claude/phone-run:docs/phone-rows/SATURDAY.md`: cell 5, the report cells and M1–M22 do not). A
+docs/design/delivery.md:74: technical or spatial sense of away | don't want for now" (the owner, 12-01). So this release keeps V by default and the other two a URL away.
+docs/design/delivery.md:174: technical or spatial sense of away | is for scrolling and finding; the exact frame is one press away and its mark is earned by a check, not by a setting.
+docs/design/wire.md:196: technical or spatial sense of away | **measured**). Every read through the ring: **+164.8 %** CPU on a hit (**measured**). Direct I/O: throws away the page
+docs/devices.md:604: technical or spatial sense of away | path and no laptop radio sharing the channel. What it limits: the Wi-Fi arm is one hop to a server one switch away; a
+docs/disk-layout/containers.md:303: attribution of a component, design, source or decision owner | byte-exact, but no standard tool can decode it, which is the benefit the team proposed containers for (D).
+docs/disk-layout/target.md:27: attribution of a component, design, source or decision owner | | group files named by the parser's BLAKE3-256 | named by the **XXH3** of their bytes, by the PCS (decided 2026-10-24/25; *corrected 2026-10-28:* in wt-pacs's c
+docs/disk-layout/target.md:239: graphics or codec term (presentation order, timestamp, to the screen) | Movie fragments (§8.8) append in presentation order, and the Movie Fragment Random Access Offset box (`mfro`) is a
+docs/display.md:25: DICOM term | **No presentation LUT in software.** DICOM's display model sends P-values to a display that maps them to luminance
+docs/display.md:31: DICOM term | VOI LUT Sequence (0028,3010) nor Presentation LUT Shape (2050,0020); a series that windows by an explicit LUT is shown
+docs/display.md:33: DICOM term | carries a VOI LUT also carries the window pair it tabulates, and its Presentation LUT Shape only restates its photometric
+docs/display.md:84: DICOM term | | G6 · VOI LUT Sequence and Presentation LUT Shape dropped | ingest records them; the table is already per stored code, so an explicit LUT fills it directly | s
+docs/display.md:107: DICOM term | other than sRGB? *VOILUT* — do any of our series carry a VOI LUT Sequence or a Presentation LUT Shape the ingest
+docs/display.md:120: DICOM term | | Modality LUT Sequence (0028,3000), Presentation LUT Sequence (2050,0010) | 0 | 0 | |
+docs/display.md:121: DICOM term | | Presentation LUT Shape (2050,0020) | 70 | 222 | every mammography and tomosynthesis set, and `rf_fluoro`: `IDENTITY` on all 52 MONOCHROME2 sets, `INVERSE` on 
+docs/display.md:124: DICOM term | **The Presentation LUT Shape adds nothing to paint.** In the DX Image Module, which the digital mammography images
+docs/display.md:154: DICOM term | dicom.nema.org, read 2026-10-13; PS3.3 2026d C.11.2.1 (VOI LUT Module), C.11.6.1 (Softcopy Presentation LUT) and
+docs/glossary.md:43: attribution of a component, design, source or decision owner | | PCS | the hospital-side component, another team's: receives DICOM, parses it, encodes it and sends submission packages; this repository's scope starts at the 
+docs/glossary.md:110: attribution of a component, design, source or decision owner | | PCS | the hospital-side component, another team's: it receives DICOM, parses, encodes and sends packages to the PACS |
+docs/ingest/README.md:9: attribution of a component, design, source or decision owner | side** — the hospital-side component, another team's — kept here as the input the PACS expects, not as work this
+docs/ingest/README.md:23: attribution of a component, design, source or decision owner | decided 2026-10-24/25; *corrected 2026-10-28:* XXH3 in wt-pacs's contract, the PCS keeps BLAKE3 by its team's choice), and one raw file per frame. That director
+docs/ingest/README.md:55: attribution of a component, design, source or decision owner | | XXH3 (*corrected 2026-10-26*: this row said BLAKE3-256) | a metadata group | the parser | the PACS, after decompressing | parser → PACS for metadata, once the
+docs/ingest/README.md:92: attribution of a component, design, source or decision owner | | The PCS sends one file a series (the `.sbnd` in it), not a tree; hashes are XXH3; the PACS confirms storage before the PCS deletes; a second refusal goes to a
+docs/ingest/carriers-explained.md:99: cited source (slides) or a verb | 4. The sender slides a window over A, byte by byte, looking for blocks with the same two checksums — cheap because the
+docs/ingest/contract.md:6: attribution of a component, design, source or decision owner | ingest run on the **PCS's side** (the PCS is another team's); this repository's scope starts at the PACS (decided 2026-10-24), which
+docs/ingest/contract.md:32: attribution of a component, design, source or decision owner | wt-pacs's, the PCS keeps BLAKE3 by its team's choice, a known difference by design (`pacs-receive-design.md`). The levels: the exam group `<D>/<E>/--.<h>`, the 
+docs/ingest/contract.md:165: project name DECK or its file deck.db | (0002,0002) on, as the records of §Group files, in ascending key order, with no group split and no DECK prefix — the
+docs/ingest/contract.md:181: project name DECK or its file deck.db | * **It is the raw material of a key-ordered store**: prefixing each record's key with the instance's DECK prefix and
+docs/ingest/contract.md:192: project name DECK or its file deck.db | * **`doc/PACS/db/deck.db`**: tables `E`, `S`, `I`, `F`, `G`, `M`, chained by foreign keys; each level has columns taken
+docs/ingest/contract.md:198: project name DECK or its file deck.db | `doc/DECK/databases/README.md` proposes the key-value form for all three ends (the converter's SQLite, the server's
+docs/ingest/contract.md:201: project name DECK or its file deck.db | ### DECK's key, by its design document
+docs/ingest/contract.md:203: project name DECK or its file deck.db | `doc/DECK/ordered contextual-keys format.md`: a key is 8-byte groups. A prefix `sSSiIIFF` (series index, series
+docs/ingest/design.md:9: attribution of a component, design, source or decision owner | are the **PCS's side** (the hospital-side component, another team's); this file's "site" is relabelled the PCS. What
+docs/ingest/design.md:14: attribution of a component, design, source or decision owner | * *Corrected 2026-10-28:* XXH3 is wt-pacs's choice and the parser keeps BLAKE3 by its team's, so "XXH3 since 2026-10-24/25" below
+docs/ingest/link.md:8: attribution of a component, design, source or decision owner | hospital-side component, another team's), and what it sends is a **submission package**, one file per series; this
+docs/ingest/link.md:114: cited source (slides) or a verb | | Swett, IETF 96 slides, Jul 2016 | Google properties | QUIC works 93 %; UDP blocked for the user 4.5 %; for the AS 0.2 %; rate-limited 0.3 %; Chrome loses the 
+docs/ingest/link.md:298: cited source (slides) or a verb | * **Talks and posts:** Swett, IETF 96 QUIC BoF slides (`d9398083d0b5`); Trammell and Kühlewind, RIPE 72
+docs/ingest/link.md:303: cited source (slides) or a verb | Google, IETF 97 ICCRG BBR slides (`e14a7c45700c`); Microsoft, IETF 100 TCPM "Updates on Windows TCP"
+docs/ingest/link.md:554: project name DECK or its file deck.db | else changes in DECK.
+docs/ingest/link.md:1454: technical or spatial sense of away | nghttpx in front) falls away: the sender is ours at every site. §13.6 is narrowed by §14.5.
+docs/ingest/metadata-draft.md:29: technical or spatial sense of away | as one JSON file. Two decisions already taken make that file go away:
+docs/ingest/metadata-draft.md:348: project name DECK or its file deck.db | **One example through every option:** the CT instance in the parser's `doc/PACS/db/deck.db`, whose instance group
+docs/ingest/metadata-draft.md:350: project name DECK or its file deck.db | intercept `-1024 `. In that database the keys carry DECK's 8-byte prefix; here is the intercept's record as stored:
+docs/ingest/metadata-draft.md:371: project name DECK or its file deck.db | **B. Groups whole in SQLite, plus columns copied out of them.** The parser's `deck.db` shape, trimmed. It is the
+docs/ingest/metadata-draft.md:372: project name DECK or its file deck.db | PCS team's own second design: their sample database of 2026-04-28 (`ba1b31a`, `doc/subprojects/PACS/db/deck.db`)
+docs/ingest/metadata-draft.md:384: technical or spatial sense of away | derived, like a book's index: the blob stays the source, and the columns can be thrown away and rebuilt from it. A new
+docs/ingest/metadata-draft.md:387: project name DECK or its file deck.db | **C. One row per attribute.** DECK's key-value table (`doc/DECK/databases/README.md`), the PCS team's first design:
+docs/ingest/metadata-draft.md:419: project name DECK or its file deck.db | | the parser's own shape | its directory output | `deck.db` | `memorysqlite`, the databases README | none |
+docs/ingest/metadata-draft.md:536: project name DECK or its file deck.db | | what it is | B without its copied columns: the parser's bytes as received, its BLAKE3, keyed by series, instance and kind | C: DECK's key, `WITHOUT ROWID`; th
+docs/ingest/metadata-draft.md:546: project name DECK or its file deck.db | * **T2's key order is a lever.** DECK's order (series, instance, tag) keeps a group's records together, which is what
+docs/ingest/metadata-draft.md:554: project name DECK or its file deck.db | only deterministic functions in the same row: reading DECK's records directly would need our own function,
+docs/ingest/metadata-draft.md:614: project name DECK or its file deck.db | | **DECK** (the PCS team's first design; their 2026-04-28 sample, `ba1b31a`, stores whole groups) | one key-value row per attribute, keys ordered by series, ins
+docs/ingest/metadata-draft.md:654: project name DECK or its file deck.db | **Runner-up: T2 groups (DECK's row per attribute) with the same V1 display metadata, in the same file.** Every
+docs/ingest/metadata-draft.md:656: attribution of a component, design, source or decision owner | team's first design; their sample database of 2026-04-28 (`ba1b31a`) changed it to group blobs with copied columns,
+docs/ingest/metadata-draft.md:976: project name DECK or its file deck.db | * **DECK** at `0b1169e98d09` (2026-10-20's `main`, after the `f36230b` read in [`contract.md`](contract.md)):
+docs/ingest/metadata-draft.md:977: project name DECK or its file deck.db | `doc/DECK/databases/README.md` (`23f367835d3b`), `doc/DECK/ordered contextual-keys format.md` (`b20e46ac4a7b`), the
+docs/ingest/metadata-draft.md:978: project name DECK or its file deck.db | top README (`42b5443f7f1a`). `doc/DECK/README.md` does not exist at that commit.
+docs/ingest/pacs-receive-design.md:8: attribution of a component, design, source or decision owner | or weaken it, never make it Decided. **Open** = not decided (by the owner, the team, the product owner or the PCS
+docs/ingest/pacs-receive-design.md:14: project name DECK or its file deck.db | Terms. *PCS*: the hospital-side component (another team's; its repository, DECK_WebTransport, is public), which receives,
+docs/ingest/pacs-receive-design.md:26: attribution of a component, design, source or decision owner | * **Rule 10-25:** every claim about what pcs.pdf (the PCS team's document, updated 2026-10-23, not in this repo) or the
+docs/ingest/pacs-receive-design.md:48: attribution of a component, design, source or decision owner | with XXH3 … These go to the PCS team (§15)". The PCS names them with BLAKE3-256, its own team's choice, which may never
+docs/ingest/pacs-receive-design.md:133: attribution of a component, design, source or decision owner | with the team (§20).
+docs/ingest/pacs-receive-design.md:138: attribution of a component, design, source or decision owner | `--remove-source-files`. The decision stands for rsync *alone*. Delivering the trigger, proposed, open with the team: a
+docs/ingest/pacs-receive-design.md:199: technical or spatial sense of away | It narrows #171: b1's framing is HTTP/1.1 itself, and d2 (stock curl over HTTP/3) falls away since the sender is
+docs/ingest/pacs-receive-design.md:358: project name DECK or its file deck.db | walk 0.65 ms but we would own it; files (A) 30 ms. T2 was the PCS team's first design (DECK's ordered keys); their
+docs/ingest/pacs-receive-design.md:399: project name DECK or its file deck.db | sent it. Differences (`set`/`remove` by DECK key; a sequence replaced whole, as PS3.4 §CC.2.6.2 does for N-SET);
+docs/ingest/pacs-receive-design.md:461: attribution of a component, design, source or decision owner | * **Open (owner 10-25), the team's and the product owner's to decide:** whether client-application updates go through the
+docs/ingest/pacs-receive-design.md:548: attribution of a component, design, source or decision owner | lookup per session. **Owner 10-25:** not decided; partly ours; to be decided together with the team, the product owner
+docs/ingest/pacs-receive-design.md:610: attribution of a component, design, source or decision owner | | #120 `docs/ingest/metadata-draft.md` §2 | no truth/generation/history; T2 as the team's first design | done in #159 |
+docs/ingest/pacs-receive-design.md:738: attribution of a component, design, source or decision owner | | 13 | #167 | `.gitignore`; the disk-layout ADR status | `.gitignore`: keep both; status: #158's corrected terms + #167's "protocols were run" sentence, "the te
+docs/ingest/pacs-receive-design.md:846: technical or spatial sense of away | by #171 (TCP with stock curl; b1 or d2 if QUIC, not h3). #182 (proposed): the sender is ours, so d2 falls away; if
+docs/ingest/pacs-receive-design.md:937: attribution of a component, design, source or decision owner | **Disk layout** (to decide with the team, the product owner and the DICOM-experienced members; §8). Options A flat, B the PCS's
+docs/ingest/pacs-receive-design.md:944: attribution of a component, design, source or decision owner | **Client-app update path** (to decide with the team and the product owner; §5). Options: through the receiver's queue (one path,
+docs/ingest/pacs-receive-design.md:954: attribution of a component, design, source or decision owner | **The PCS → PACS path** (to decide with the team; §2, §20). Rsync was reopened on 10-28; the parts, their options and three
+docs/ingest/pcs-pacs-options.md:8: attribution of a component, design, source or decision owner | **Why it exists.** The team proposed rsync for the PCS → PACS path on 2026-10-28, where we had chosen one
+docs/ingest/pcs-pacs-options.md:9: attribution of a component, design, source or decision owner | package per transfer (*corrected 2026-10-29:* this said the package had been agreed on 2026-10-24; the team never
+docs/ingest/pcs-pacs-options.md:37: attribution of a component, design, source or decision owner | | part | default: the *package* profile, as built | default if the team keeps rsync: the *pcs.pdf* profile |
+docs/ingest/pcs-pacs-options.md:48: attribution of a component, design, source or decision owner | Why the package profile is the default until the team says otherwise (*inference*): it is built and tested on
+docs/ingest/pcs-pacs-options.md:106: attribution of a component, design, source or decision owner | | **tar package** (default; built, #177) | our sender packs the unit into one pax tar (header, `metadata`, bundle) named by its XXH3; the receiver checks it and
+docs/ingest/pcs-pacs-options.md:107: attribution of a component, design, source or decision owner | | **rsync of the tree** (default if rsync) | rsync copies the unit's files from the exam directory into `incoming/<E>/`; a marker sent last completes it | stock
+docs/ingest/pcs-pacs-options.md:129: attribution of a component, design, source or decision owner | | **rsync over ssh** (default if rsync) | rsync starts its peer through ssh with the PCS's key; one TCP connection | the remote shell "authenticates the peer an
+docs/ingest/pcs-pacs-options.md:206: attribution of a component, design, source or decision owner | PCS's tree is the copy; whether the PCS clears it after "stored" is the PCS team's.
+docs/ingest/pcs-pacs-options.md:239: attribution of a component, design, source or decision owner | | **the PACS, from the PCS's frame files** | rsync copies the frame files; the receiver assembles the `.sbnd` | nothing of ours builds at the PCS | layout A (th
+docs/ingest/pcs-pacs-options.md:394: attribution of a component, design, source or decision owner | or rsync of the tree (the team's proposal, 10-28)? §4.3 keeps both sides' built code.
+docs/ingest/rsync-delivery.md:149: technical or spatial sense of away | are relative to the source directory, whose ".." components "are resolved away so an entry cannot rise above the source
+docs/ingest/rsync-delivery.md:183: attribution of a component, design, source or decision owner | (rsync(1)): received, not stored. **No**, for #230 §2.6's reasons; also, the PCS's tree is the PCS team's, not ours to
+docs/ingest/rsync-delivery.md:264: attribution of a component, design, source or decision owner | `SSH_ORIGINAL_COMMAND` and refuses all else, so it needs tests and mutations. If the team wants nothing of ours at
+docs/ingest/sync-protocol/prior-art.md:240: verb or a cited URL | The zombie is E4 meeting E10: a backup taken before a withdrawal holds the withdrawn instance; restored, it serves it
+docs/ingest/sync-protocol/second-writer.md:194: project name DECK or its file deck.db | **Cost:** attribute addressing by DECK key, whose nested keys are not yet defined (#176 Q4, design state §15).
+docs/levers.md:184: DICOM term | | What reaches the screen after the window | row 169 (theory): 8 bits after the window, no presentation LUT or ICC handling; gaps G1–G6 | never (its protocol pr
+docs/lines/metadata.md:53: attribution of a component, design, source or decision owner | 1. Evaluate under rsync, in order: cleared `incoming/` or kept mirror (turns on the PCS team's answers); the hash
+docs/lines/plan.md:169: technical or spatial sense of away | | "Optimal quality" read as "proven visually lossless" | state it: Q 8 is the noise rule's candidate on DBT, and readers have not confirmed it; Lossless is one 
+docs/lines/proposals.md:448: technical or spatial sense of away | already in flight (a second tap, or a tap during a slow `l`), `cancel` throws away that ask's bookkeeping. Whether
+docs/lines/proposals.md:1012: verb or a cited URL | candidate. *Saves*: a reader of `downloader.js` (696 lines) and `view-worker.js` stops meeting experiment arms beside
+docs/lines/proposals.md:1127: a review role cited as a source | | R0 | the red team's P4, P5 and P6 notes | every rule | — | +1 A/A arm each | with each |
+docs/lines/proposals.md:1339: a review role cited as a source | **Mechanism, corrected.** As P3, with the red team's two corrections built in. The wake sends `end_stream` on the
+docs/lines/release.md:296: attribution of a component, design, source or decision owner | * 2026-10-28: wt-pacs's choices are the owner's; the PCS's are its team's, so the two may differ by design (XXH3
+docs/lines/release.md:316: attribution of a component, design, source or decision owner | * 2026-11-11 afternoon (the same source): the demo runs from `main`, the approaches chosen with the team being
+docs/merge-readiness.md:76: technical or spatial sense of away | | B2 | **`hasher: "hash-wasm"` never reaches the decoder.** The init message has no `hasher`, yet the docs say it is "one init flag away", and the web image ref
+docs/merge-readiness.md:714: technical or spatial sense of away | | O1 | `--congestion cubic-classify`, `LossClassify` | `server/src/transport/classify.rs` at `a9fd5bd6` (174 lines, 70 of them tests); `tuning.rs:3,22-23,45,55,
+docs/merge-readiness.md:957: technical or spatial sense of away | | V9 | **WASM reads `WebTransportCloseInfo` by `Reflect`** with fresh key strings (`session.rs:672-684`), the cost `:107-108` says the file avoids, while `Cargo
+docs/native/README.md:212: attribution of a component, design, source or decision owner | * **The team's skills** are the owner's to state ([`../FIXTURES.md`](../FIXTURES.md) §A compiled ingest at the site); the shapes above differ in
+docs/native/README.md:422: attribution of a component, design, source or decision owner | licence); Qt; Flutter. What decides it: the team's languages and how much accessibility the mobile UI needs.
+docs/native/README.md:716: a review role cited as a source | `claude/view-worker-target-rev` (draft PR #235), its red team's review and the independent design after it, and from
+docs/native/README.md:765: technical verb (a certificate or frame presented) | | WebGL2 on a transferred canvas | wgpu's `Surface` and `Device`, both `Send + Sync`, owned by the view thread; winit creates the window on the UI thread | carr
+docs/native/README.md:814: technical verb (a certificate or frame presented) | core presents with `Mailbox` or `Immediate`, never blocking, and the receive-loop cell below decides whether it holds.
+docs/native/README.md:920: technical verb (a certificate or frame presented) | against its timer, which is what metrics 4 and 5 report); fsync on real flash and `F_FULLFSYNC`; presenting off the
+docs/native/quic.md:592: technical or spatial sense of away | `pipeline.rs`) are written against wtransport's API. The quinn GSO patch (`patches/`, checked by the gate) goes away
+docs/native/quic.md:657: cited source (slides) or a verb | (`6ced142a3754`), and his MIR³ 2025 slides (`22a5081c8d61`).
+docs/proposals/design-fable.md:34: technical or spatial sense of away | * a step away clears it: `if (this.#exact?.i !== this.current) this.#exact = null` (line 144);
+docs/proposals/design-fable.md:35: technical or spatial sense of away | * a frame that lands after the reader left is thrown away: `if (this.#exact !== e) return` (line 205);
+docs/proposals/design-fable.md:44: technical or spatial sense of away | finding across neighbouring slices, stepping away and back, pays that each time. A wait of seconds also invites the
+docs/proposals/design-fable.md:135: a review role cited as a source | **The mechanism.** I1's, and its sources are its own (AV1 §7.2 and WebCodecs §7.9, by its red team's reading;
+docs/proposals/simplify-fable.md:93: technical or spatial sense of away | it, and each has its reason one pointer away.
+docs/reviews-2026-11-11.md:12: a review role cited as a source | * **The demo tip was built and frozen.** FIX-1 (#363) made the red team's tests pass and fixed or answered the
+docs/reviews-2026-11-13.md:162: a review role cited as a source | #363. The red team's tests pass. The blind review's C1–C3 and C5 were fixed, every mutant killed, and the full gate
+docs/reviews/ingest-oq.md:57: attribution of a component, design, source or decision owner | * **P2. A per-series parameter file in the PCS's tree.** This changes the PCS's layout, which is the PCS team's to
+docs/reviews/lines-ready.md:34: technical or spatial sense of away | Of the 132 files it changes, 48 the tip changed too, 1 is identical, 1 the tip moved away
+docs/reviews/phone-blind-read.md:148: technical or spatial sense of away | the Wi-Fi arm is one radio hop to a server one switch away.
+docs/rig-limits.md:75: technical or spatial sense of away | bound is in the network service, one process away from anything a page or a Worker runs. What the
+docs/rig-limits.md:250: technical or spatial sense of away | | blackout, `--blackout-mode drop` (N1, N2) | a path that throws the outage away, both directions | 600 ms: 59 of a 200-packet, 2 s stream gone | **which a radi
+docs/transport/delivery-prior-art.md:37: cited source (slides) or a verb | provider URL), not Range. The committee's slides (2023-11-16, informative, not peer-reviewed,
+docs/transport/delivery-prior-art.md:38: cited source (slides) or a verb | <https://www.dicomstandard.org/news-dir/progress/docs/sups/sup235-slides.pdf>): a 140 KB lossless CT frame gives 128²
+docs/transport/transport-conclusions.md:651: cited source (slides) or a verb | * draft-ietf-ccwg-bbr-06 (`ba4f90e93d83`), with the IETF 117 and 120 CCWG BBRv3 slides (`cd4cfb79433a`,
+docs/transport/transport-conclusions.md:652: cited source (slides) or a verb | `3043a9812fe0`) and the IETF 121 ICCRG "Promises and potential of BBRv3" slides (`3a1b8811a391`).
+docs/transport/transport-conclusions.md:722: cited source (slides) or a verb | * Startup cwnd gain 2.0 (IETF 117 slide 8).
+docs/transport/transport-conclusions.md:730: cited source (slides) or a verb | slides 10–11) — with no loss regime, no network type and no number against CUBIC. The ICCRG study (100 Mbit, 1 and
+docs/video-containers/README.md:7: attribution of a component, design, source or decision owner | The team asked whether standard video containers (MKV, MP4, and with them ffmpeg) could replace or complement our
+docs/video-containers/README.md:203: attribution of a component, design, source or decision owner | * **Tooling (ffprobe, inspection) is the team's best argument**, and it can be had without changing the store: ffprobe
+docs/video-containers/dicom.md:94: cited source (slides) or a verb | * **Whole-slide imaging is the precedent for us.** A `TILED_FULL` pyramid level is a multi-frame object whose frame
+docs/video-containers/guide.md:170: technical or spatial sense of away | position and the block's position inside it: frame i's start is one table lookup away. **Its length is not in the
+docs/video-containers/hardware-decode.md:45: attribution of a component, design, source or decision owner | So the team's intuition holds: "hardware playback" is not something MKV or MP4 gives; it is something the client
+docs/video-containers/others.md:61: cited source (slides) or a verb | past 4 GB). Pages are a chain of directories. **Whole-slide imaging lives on this** (Aperio SVS is a tiled pyramidal
+docs/viewer/architecture.md:44: DICOM term | | view | the controller (current frame, the want's order, the cine clock), the paint module (WebGL2, the VOI table: rescale, LINEAR and SIGMOID, invert; propose
+docs/viewer/architecture.md:62: cited source (slides) or a verb | | 2 · delivery and view ours, tools Cornerstone3D | ours | ours, wrapped as a Cornerstone3D viewport class (`registerViewportType`, `useCustomRenderingPipeline`
+docs/viewer/integration.md:204: DICOM term | (R3), Pixel Padding Value held black through any window (R3), PALETTE COLOR (R9), and a presentation LUT for the GSDF
+docs/viewer/integration.md:251: cited source (slides) or a verb | | Cornerstone3D v5.13.2 | its rendering engine and its `Viewport` interface, not to vtk.js | tools find their viewport with `getEnabledElement`, a lookup in Cor
+lab/av1/bytes/lcevc/README.md:133: verb or a cited URL | [white paper](https://www.lcevc.org/wp-content/uploads/Whitepaper-on-Low-Complexity-Enhancement-Video-Coding-LCEVC-MPEG-meeting-137-January-2022.pdf)
+lab/av1/bytes/lcevc/README.md:308: verb or a cited URL | The [white paper](https://www.lcevc.org/wp-content/uploads/Whitepaper-on-Low-Complexity-Enhancement-Video-Coding-LCEVC-MPEG-meeting-137-January-2022.pdf):
+lab/av1/bytes/mammography-at-scale/README.md:4: graphics or codec term (presentation order, timestamp, to the screen) | presentation, their 14-bit FOR PROCESSING raw companions, and synthesized 2D, five four-view exams per system
+lab/av1/bytes/mammography-at-scale/README.md:72: DICOM term | * **For presentation, AV1 gains little and on one system nothing.** System C 0.945–0.992 (k = 2), A 0.961–1.017
+lab/av1/bytes/mammography-at-scale/README.md:144: DICOM term | (the 10-bit synthesized exam 0.95, the 12-bit one 0.98, raw 0.98–0.99, for presentation 1.00–1.01). At 20 Mbit/s
+lab/av1/bytes/mammography-at-scale/README.md:154: DICOM term | * **The codec for these images is HTJ2K.** For presentation AV1 is 0.945–1.017 of HTJ2K's bytes on two systems and
+lab/av1/data.json:1306: data file (measured rows, lock): not prose | "what": "full-field digital mammography, for presentation, R CC, L CC, R MLO, L MLO",
+lab/av1/data.json:1343: data file (measured rows, lock): not prose | "what": "full-field digital mammography, for presentation, 2 views of one breast",
+lab/av1/data.json:4355: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO (a third detector)",
+lab/av1/data.json:4387: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO (an earlier detector)",
+lab/av1/data.json:4948: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system A",
+lab/av1/data.json:4978: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system A",
+lab/av1/data.json:5008: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system A",
+lab/av1/data.json:5038: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system A",
+lab/av1/data.json:5068: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system A",
+lab/av1/data.json:5098: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system B",
+lab/av1/data.json:5131: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system B",
+lab/av1/data.json:5164: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system B",
+lab/av1/data.json:5197: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system B",
+lab/av1/data.json:5230: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system B",
+lab/av1/data.json:5263: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system C",
+lab/av1/data.json:5293: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system C",
+lab/av1/data.json:5323: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system C",
+lab/av1/data.json:5353: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system C",
+lab/av1/data.json:5383: data file (measured rows, lock): not prose | "what": "full-field digital mammogram, for presentation, R CC, L CC, R MLO, L MLO, system C",
+lab/av1/exact/checked/README.md:22: technical or spatial sense of away | WebCodecs taken away; `av1mchk`, the `mixed` split) one round on r50000 at 1× in Chromium and in Firefox 157.0.1
+lab/av1/exact/checked/make_frames.py:7: technical or spatial sense of away | av1dchk           the same, through dav1d-WASM alone (WebCodecs taken away)
+lab/av1/profiles/README.md:98: technical or spatial sense of away | | **P6** | **The bend sits at the noise.** On log bytes against PSNR, the steepest change of slope (§5, *Derived per series*) falls within one rung of the cross
+lab/disk-access-bench/src/bin/read_campaign.rs:1053: technical or spatial sense of away | // away a campaign, and a silent warm cell labelled cold
+lab/faultbench/README.md:17: technical or spatial sense of away | `webcodecs=off` takes `VideoDecoder` away before the AV1 module looks for it, as `client/contract/webcodecs-spy.js`
+lab/metadata-store/README.md:5: project name DECK or its file deck.db | group whole in SQLite plus a column per page value, **C** one SQLite row per attribute under DECK's ordered key, **D** a
+lab/metadata-store/README.md:13: project name DECK or its file deck.db | **The series.** One real instance group and its series group, from the parser's `doc/PACS/db/deck.db` at `f36230b`
+lab/metadata-store/README.md:14: project name DECK or its file deck.db | (a public CT sample, 45 attributes), in [`fixtures/`](fixtures) with DECK's prefix taken off as the directory output
+lab/metadata-store/README.md:168: project name DECK or its file deck.db | level (its sequence's tag and item number, DECK's design). **Approximations:** the charset index is written 0 and no
+lab/metadata-store/README.md:289: attribution of a component, design, source or decision owner | [`parser-output/`](parser-output) asks the question of §Repetition again with the PCS team's parser itself, not an
+lab/metadata-store/README.md:335: project name DECK or its file deck.db | first value at the top and every source's value per frame. Keys are DECK's: 8 bytes more per enclosing sequence, so a
+lab/metadata-store/README.md:475: project name DECK or its file deck.db | because DECK's macro keys are 24 bytes and every frame names its source. A zstd-3 blob per series is 1.4–2.9 % of the
+lab/metadata-store/README.md:515: project name DECK or its file deck.db | `README.md` now says the PCS "parses DICM SOP files into DECK file system" where it said "converts DICM to DECK sqlite".
+lab/metadata-store/README.md:571: project name DECK or its file deck.db | *correction* is one of #149 §8's kinds or its #148 form as differences (`set` and `remove` by DECK key, one operations
+lab/metadata-store/parser-output/measure_parser.py:88: project name DECK or its file deck.db | """DECK's key for `key` inside the sequences of `path`, each (tag, item number)."""
+lab/metadata-store/src/pair.rs:33: project name DECK or its file deck.db | /// DECK's `sSSiIIFF` prefix, as in stores.rs, then the record's key, then the revision.
+lab/metadata-store/src/stores.rs:12: project name DECK or its file deck.db | /// DECK's 8-byte prefix `sSSiIIFF` (docs/ingest/contract.md §DECK's key); instance 0 is the series level.
+lab/metadata-store/src/stores.rs:171: project name DECK or its file deck.db | // C. One row per attribute, keyed by DECK's ordered key.
+lab/metadata-store/src/study_db/shared.rs:64: project name DECK or its file deck.db | /// An item's level in DECK's key: the sequence's tag and the item number, big-endian.
+lab/page-open/README.md:175: technical or spatial sense of away | | `bundle` | worker + transport 33 130 (9 300) in one file | a build step; away from `decoder.js` the page names `decoderWorker` |
+lab/page-open/run.mjs:105: technical or spatial sense of away | // dns is h3-host on 443, HTTP/2 and HTTP/3, behind stub_dns.py one round trip away.
+lab/paint-floor/README.md:93: technical or spatial sense of away | throws away 96.5 % of its samples in either route. Fitting wants a resolution rung
+lab/session-survival/README.md:3: technical or spatial sense of away | How long a page sits frozen when the path its session is on goes away, and how long it sits with
+scripts/comment_budget.sh:6: technical or spatial sense of away | # Exempt: `SAFETY:` / `# Safety` blocks, contracts no budget should argue away; shellcheck directives;
+server/src/main.rs:27: technical or spatial sense of away | // Lab builds: write the telemetry report before the process goes away. The harvest
+server/src/transport/server.rs:780: technical or spatial sense of away | /// the client walking away from a fill, not a failure. `docs/WIRE.md` §FoD messages.
+tools/pacs-verify/README.md:78: a cron schedule | A weekly scrub, Sunday 03:17, at idle I/O priority; cron mails the text when the exit code is non-zero
+# pattern 2
+README.md:211: project term (demo path, tip, commit, check) | What the demo shows is the product's approach, [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §The product; the page's
+docs/adr/README.md:27: project name DECK or its file deck.db | | [`metadata-updates.md`](metadata-updates.md) | metadata updates: one path through the receiver for every sender, differences by DECK key against a base hash, 
+docs/adr/metadata-updates.md:21: project name DECK or its file deck.db | metadata **group** (exam = patient + study, series, instance, private), each the group's key-value records under DECK
+docs/adr/metadata-updates.md:36: project name DECK or its file deck.db | * **The update's format.** This record recommends differences by DECK key (§1, row 2); [`pcs-transfer.md`](pcs-transfer.md)
+docs/adr/metadata-updates.md:49: project name DECK or its file deck.db | | **2 Format** | **differences**: `set` / `remove` by DECK key, **a sequence replaced whole**; a whole group accepted and turned into differences on arrival. UI
+docs/adr/metadata-updates.md:176: project name DECK or its file deck.db | **Addressing by DECK key.** At the top level a key is the tag, the VR and the parser's charset index, 8 bytes
+docs/adr/pacs-disk-layout.md:98: project name DECK or its file deck.db | characters (contract.md §The layout), and the DECK README calls it "study date aammdd". Three consequences, each
+docs/adr/pacs-receiver.md:169: project name DECK or its file deck.db | **Not built:** #148's attribute-level differences (`set`/`remove` by DECK key) and per-group base hashes (`If-Match`):
+docs/adr/pcs-transfer.md:15: project name DECK or its file deck.db | files; [`metadata-updates.md`](metadata-updates.md) (#148) recommends differences by DECK key; the owner's decision
+docs/adr/study-index-sources.txt:28: project name DECK or its file deck.db | 3ffe3ad53e134749328f041289431be0d26af5ae75d2301873daac645a0d6452  DECK_WebTransport (the PCS repository, public) a65abe282b6d:doc/PACS/db/deck.db
+docs/adr/study-index.md:32: project name DECK or its file deck.db | * **The PCS team's sample schema** (`doc/PACS/db/deck.db` at DECK_WebTransport `a65abe2`, read with Python's
+docs/adr/study-index.md:88: project name DECK or its file deck.db | | field | QIDO-RS match / return | Orthanc main tag | dcm4chee column | `deck.db` `E` | why here |
+docs/adr/study-index.md:109: project name DECK or its file deck.db | | field | QIDO-RS | Orthanc | dcm4chee | `deck.db` `S` | why here |
+docs/adr/study-index.md:468: project name DECK or its file deck.db | | display metadata, thumbnails, icons in the index | §4's boundary; `deck.db` keeps icons per series (`sicon`) in the study DB, where they can stay | a list scr
+docs/adr/study-index.md:579: project name DECK or its file deck.db | | the PCS's schema and statements | DECK_WebTransport (the PCS repository, public) `a65abe2`: `doc/PACS/db/deck.db`, `DICMele2deck/pcs.pdf`, `doc/dcmtk-storescp
+docs/av1/README.md:2383: project term (demo path, tip, commit, check) | 2. *Keep Q 8 hard-coded for the demo, labelled a candidate not confirmed by readers?* Yes: the demo stands.
+docs/av1/frame-groups.md:548: cited source (slides) or a verb | most of it already with a 10-slice slab [S10], from slides that were not peer-reviewed. In the lab, the tomosynthesis and breast-family
+docs/av1/frame-groups.md:649: cited source (slides) or a verb | * [S10] D. Clunie, RSNA 2012, *Mammo tomosynthesis compression* (slides, pp. 11-15), `dclunie.com/papers/RSNA_2012_LL-INS_WE6B_Clunie_MammoTomoCompression.pdf`.
+docs/av1/lossless-literature.md:13: cited source (slides) or a verb | through JPEG 2000 Part 1 (×1.05, the slides in §1) is an **inference** and is marked as one.
+docs/av1/lossless-literature.md:25: cited source (slides) or a verb | * **HTJ2K costs about 5 % over JPEG 2000 Part 1** in bytes ("~5 %", WG-04's Sup 235 slides, Wallace and Hafey). That is
+docs/av1/lossless-literature.md:57: cited source (slides) or a verb | 25 DBT objects, slides read). That predates the window, and it agrees with what the lab measured on four DBT volumes
+docs/av1/queue.md:160: cited source (slides) or a verb | | 61 | **TRANSFER** — how other systems deliver medical images, and what they do better than us: research, rows proposed | done `1c03ba0` — **others deliver a f
+docs/av1/vl-metrics.md:167: cited source (slides) or a verb | | visual discrimination model (JND), PSNR, SSIM | breast-biopsy virtual slides, JPEG 2000 | VLT by observers | at the VLT, JND metrics "nearly constant … and we
+docs/client/evidence/optimal-quality-bytes.md:40: project term (demo path, tip, commit, check) | Three DBT volumes of one dataset, one host. At the demo's Q 8 the client fetches 0.07–0.22 of the exact series'
+docs/client/evidence/touch-slice-stepping.md:92: project term (demo path, tip, commit, check) | finding for the demo's tests, not a request to fix it here.
+docs/codecs/jpeg2000.md:20: cited source (slides) or a verb | layer. WG-04's slides put the gap at about 5 % ([`../av1/lossless-literature.md`](../av1/lossless-literature.md) §1).
+docs/decode/README.md:1610: project term (demo path, tip, commit, check) | **1 · What the demo does: resolution only, from one whole download.** The page fetches the codestream once,
+docs/ingest/carriers-explained.md:99: cited source (slides) or a verb | 4. The sender slides a window over A, byte by byte, looking for blocks with the same two checksums — cheap because the
+docs/ingest/contract.md:165: project name DECK or its file deck.db | (0002,0002) on, as the records of §Group files, in ascending key order, with no group split and no DECK prefix — the
+docs/ingest/contract.md:181: project name DECK or its file deck.db | * **It is the raw material of a key-ordered store**: prefixing each record's key with the instance's DECK prefix and
+docs/ingest/contract.md:192: project name DECK or its file deck.db | * **`doc/PACS/db/deck.db`**: tables `E`, `S`, `I`, `F`, `G`, `M`, chained by foreign keys; each level has columns taken
+docs/ingest/contract.md:198: project name DECK or its file deck.db | `doc/DECK/databases/README.md` proposes the key-value form for all three ends (the converter's SQLite, the server's
+docs/ingest/contract.md:201: project name DECK or its file deck.db | ### DECK's key, by its design document
+docs/ingest/contract.md:203: project name DECK or its file deck.db | `doc/DECK/ordered contextual-keys format.md`: a key is 8-byte groups. A prefix `sSSiIIFF` (series index, series
+docs/ingest/link.md:114: cited source (slides) or a verb | | Swett, IETF 96 slides, Jul 2016 | Google properties | QUIC works 93 %; UDP blocked for the user 4.5 %; for the AS 0.2 %; rate-limited 0.3 %; Chrome loses the 
+docs/ingest/link.md:298: cited source (slides) or a verb | * **Talks and posts:** Swett, IETF 96 QUIC BoF slides (`d9398083d0b5`); Trammell and Kühlewind, RIPE 72
+docs/ingest/link.md:303: cited source (slides) or a verb | Google, IETF 97 ICCRG BBR slides (`e14a7c45700c`); Microsoft, IETF 100 TCPM "Updates on Windows TCP"
+docs/ingest/link.md:554: project name DECK or its file deck.db | else changes in DECK.
+docs/ingest/metadata-draft.md:348: project name DECK or its file deck.db | **One example through every option:** the CT instance in the parser's `doc/PACS/db/deck.db`, whose instance group
+docs/ingest/metadata-draft.md:350: project name DECK or its file deck.db | intercept `-1024 `. In that database the keys carry DECK's 8-byte prefix; here is the intercept's record as stored:
+docs/ingest/metadata-draft.md:371: project name DECK or its file deck.db | **B. Groups whole in SQLite, plus columns copied out of them.** The parser's `deck.db` shape, trimmed. It is the
+docs/ingest/metadata-draft.md:372: project name DECK or its file deck.db | PCS team's own second design: their sample database of 2026-04-28 (`ba1b31a`, `doc/subprojects/PACS/db/deck.db`)
+docs/ingest/metadata-draft.md:387: project name DECK or its file deck.db | **C. One row per attribute.** DECK's key-value table (`doc/DECK/databases/README.md`), the PCS team's first design:
+docs/ingest/metadata-draft.md:419: project name DECK or its file deck.db | | the parser's own shape | its directory output | `deck.db` | `memorysqlite`, the databases README | none |
+docs/ingest/metadata-draft.md:536: project name DECK or its file deck.db | | what it is | B without its copied columns: the parser's bytes as received, its BLAKE3, keyed by series, instance and kind | C: DECK's key, `WITHOUT ROWID`; th
+docs/ingest/metadata-draft.md:546: project name DECK or its file deck.db | * **T2's key order is a lever.** DECK's order (series, instance, tag) keeps a group's records together, which is what
+docs/ingest/metadata-draft.md:554: project name DECK or its file deck.db | only deterministic functions in the same row: reading DECK's records directly would need our own function,
+docs/ingest/metadata-draft.md:614: project name DECK or its file deck.db | | **DECK** (the PCS team's first design; their 2026-04-28 sample, `ba1b31a`, stores whole groups) | one key-value row per attribute, keys ordered by series, ins
+docs/ingest/metadata-draft.md:654: project name DECK or its file deck.db | **Runner-up: T2 groups (DECK's row per attribute) with the same V1 display metadata, in the same file.** Every
+docs/ingest/metadata-draft.md:976: project name DECK or its file deck.db | * **DECK** at `0b1169e98d09` (2026-10-20's `main`, after the `f36230b` read in [`contract.md`](contract.md)):
+docs/ingest/metadata-draft.md:977: project name DECK or its file deck.db | `doc/DECK/databases/README.md` (`23f367835d3b`), `doc/DECK/ordered contextual-keys format.md` (`b20e46ac4a7b`), the
+docs/ingest/metadata-draft.md:978: project name DECK or its file deck.db | top README (`42b5443f7f1a`). `doc/DECK/README.md` does not exist at that commit.
+docs/ingest/pacs-receive-design.md:358: project name DECK or its file deck.db | walk 0.65 ms but we would own it; files (A) 30 ms. T2 was the PCS team's first design (DECK's ordered keys); their
+docs/ingest/pacs-receive-design.md:399: project name DECK or its file deck.db | sent it. Differences (`set`/`remove` by DECK key; a sequence replaced whole, as PS3.4 §CC.2.6.2 does for N-SET);
+docs/ingest/sync-protocol/second-writer.md:194: project name DECK or its file deck.db | **Cost:** attribute addressing by DECK key, whose nested keys are not yet defined (#176 Q4, design state §15).
+docs/lines/codecs.md:104: project term (demo path, tip, commit, check) | 1.03; Q 8 hard-coded for the demo; quoting bytes at the rule's Q; a temporally denoised view; groups shard 2; the
+docs/lines/codecs.md:217: cites a heading on another branch by its name | `framesSha256`): `e5b20cba:docs/lines/optimal-quality.md` §Known before the demo, fixed after it; the names' part is
+docs/lines/plan.md:28: project term (demo path, tip, commit, check) | | DICOM ingest | `ingest/from-dicom/` | unchanged on every branch | — | the OQ view is coded only by the lab tool (Open 6, not needed for the demo path) |
+docs/lines/proposals.md:183: project term (demo path, tip, commit, check) | **Verdict: adopt for the demo pair** by the pre-registered rule: in the 1 % cell BBR's fill is 0.11–0.12× and its `l`
+docs/lines/proposals.md:937: project term (demo path, tip, commit, check) | | S5 | the status line names only what the demo varies | low–medium | low | yes |
+docs/lines/proposals.md:989: project term (demo path, tip, commit, check) | **S5. The status line names only what the demo varies.** It shows `client ts` and `view page` on every demo frame
+docs/lines/proposals.md:1371: project term (demo path, tip, commit, check) | `off` again (A/A, R0), rotated one place a round, 7 rounds, 42 runs. *Driver:* `link_cells.mjs` now waits for the demo
+docs/lines/release.md:309: project term (demo path, tip, commit, check) | the demo, limited to what the demo touches (one path into `main`, one name per concept, one implementation per job
+docs/native/quic.md:657: cited source (slides) or a verb | (`6ced142a3754`), and his MIR³ 2025 slides (`22a5081c8d61`).
+docs/proposals/design-fable.md:99: project term (demo path, tip, commit, check) | on an exact series (the manifest alone): 60–120 ms at the demo link's 30 ms each way (D), against a first picture
+docs/proposals/simplify-fable.md:18: project term (demo path, tip, commit, check) | ## 1. Essentials: what the demo does, in one path
+docs/proposals/simplify-fable.md:131: project term (demo path, tip, commit, check) | A reader repeats what the docs say. These three are not what the demo tip does:
+docs/proposals/simplify-fable.md:351: project term (demo path, tip, commit, check) | and none of it is needed for the demo path. For the demo path itself, §1's five boxes are the explanation; the table
+docs/reviews-2026-11-10.md:19: project term (demo path, tip, commit, check) | | 5 | #250 `core` → `main` | the demo on `main` | **none yet** (queue's MAIN-REVIEW, 11-12) | — | the 11-13 build; the last checked commit if it slips |
+docs/reviews-2026-11-10.md:37: project term (demo path, tip, commit, check) | | H2 | **Keep Q 8 hard-coded for the demo, said to be a candidate readers have not confirmed?** | the demo stands as built; No: per-series Q, bytes 0.10–0.28 | 
+docs/reviews-2026-11-10.md:55: project term (demo path, tip, commit, check) | From any state, on the laptop (README §Demo on `demo-e2e-2`; on `core` once #351, #353, #354 merge):
+docs/reviews-2026-11-10.md:92: a review role cited as a source | | REDTEAM-DEMO | Break the demo on the stack tip: stale certificate, wrong pair, tampered digest, mid-group jumps, netem in a namespace.<br>Failing tests first,
+docs/reviews/dataset-hub.md:1: project term (demo path, tip, commit, check) | # One place for the demo series and the fixtures
+docs/reviews/merge-plan.md:72: project term (demo path, tip, commit, check) | 3. README §Demo word for word from a fresh clone of `main`, as for the demo commit; the dev certificate still valid.
+docs/reviews/merge-plan.md:181: project term (demo path, tip, commit, check) | * **On the demo tip, not for the demo** (#368, #369, #370): proposals and phone tooling into `claude/demo-fixes-2`;
+docs/reviews/merge-plan.md:186: project term (demo path, tip, commit, check) | runs and proposals from before the demo commit; after word 1 their diffs against `claude/core` include the demo work.
+docs/reviews/merge-plan.md:193: project term (demo path, tip, commit, check) | | #370 | `claude/telemetry-client` | `claude/demo-fixes-2` | 31 | a proposal or tool on the demo tip, not for the demo |
+docs/reviews/merge-plan.md:194: project term (demo path, tip, commit, check) | | #369 | `claude/phone-tools` | `claude/demo-fixes-2` | 16 | a proposal or tool on the demo tip, not for the demo |
+docs/reviews/merge-plan.md:195: project term (demo path, tip, commit, check) | | #368 | `claude/oq-integrity-build` | `claude/demo-fixes-2` | 42 | a proposal or tool on the demo tip, not for the demo |
+docs/reviews/review-2.md:109: project term (demo path, tip, commit, check) | * **Byte for byte.** Each removed folder's git tree hash at the demo tip `daee0d1d` was compared with the commit
+docs/reviews/slice-touch.md:4: project term (demo path, tip, commit, check) | slices on a phone without a wheel or keys, a far jump included, and the smallest pattern for the demo tip
+docs/reviews/understand/clean.md:125: project term (demo path, tip, commit, check) | * **Where it belongs.** The gating is sound and the demo build has none of it; nothing must move for the demo path. For
+docs/reviews/understand/defaults.md:1: project term (demo path, tip, commit, check) | # What the demo's page and servers read, and what runs with none set
+docs/reviews/understand/defaults.md:64: project term (demo path, tip, commit, check) | the lab (a rig that sets `opts.decoder`, as the contract rigs may, must still work); none for the demo.
+docs/transport/delivery-prior-art.md:37: cited source (slides) or a verb | provider URL), not Range. The committee's slides (2023-11-16, informative, not peer-reviewed,
+docs/transport/delivery-prior-art.md:38: cited source (slides) or a verb | <https://www.dicomstandard.org/news-dir/progress/docs/sups/sup235-slides.pdf>): a 140 KB lossless CT frame gives 128²
+docs/transport/transport-conclusions.md:651: cited source (slides) or a verb | * draft-ietf-ccwg-bbr-06 (`ba4f90e93d83`), with the IETF 117 and 120 CCWG BBRv3 slides (`cd4cfb79433a`,
+docs/transport/transport-conclusions.md:652: cited source (slides) or a verb | `3043a9812fe0`) and the IETF 121 ICCRG "Promises and potential of BBRv3" slides (`3a1b8811a391`).
+docs/transport/transport-conclusions.md:722: cited source (slides) or a verb | * Startup cwnd gain 2.0 (IETF 117 slide 8).
+docs/transport/transport-conclusions.md:730: cited source (slides) or a verb | slides 10–11) — with no loss regime, no network type and no number against CUBIC. The ICCRG study (100 Mbit, 1 and
+docs/video-containers/dicom.md:94: cited source (slides) or a verb | * **Whole-slide imaging is the precedent for us.** A `TILED_FULL` pyramid level is a multi-frame object whose frame
+docs/video-containers/others.md:61: cited source (slides) or a verb | past 4 GB). Pages are a chain of directories. **Whole-slide imaging lives on this** (Aperio SVS is a tiled pyramidal
+docs/viewer/architecture.md:62: cited source (slides) or a verb | | 2 · delivery and view ours, tools Cornerstone3D | ours | ours, wrapped as a Cornerstone3D viewport class (`registerViewportType`, `useCustomRenderingPipeline`
+docs/viewer/integration.md:251: cited source (slides) or a verb | | Cornerstone3D v5.13.2 | its rendering engine and its `Viewport` interface, not to vtk.js | tools find their viewport with `getEnabledElement`, a lookup in Cor
+lab/htj2k-tiles/improve/stage3/run.mjs:43: project term (demo path, tip, commit, check) | /** The rig's links, as lab/av1/delivery/total-time/run.mjs at the demo commit defines them. */
+lab/metadata-store/README.md:5: project name DECK or its file deck.db | group whole in SQLite plus a column per page value, **C** one SQLite row per attribute under DECK's ordered key, **D** a
+lab/metadata-store/README.md:13: project name DECK or its file deck.db | **The series.** One real instance group and its series group, from the parser's `doc/PACS/db/deck.db` at `f36230b`
+lab/metadata-store/README.md:14: project name DECK or its file deck.db | (a public CT sample, 45 attributes), in [`fixtures/`](fixtures) with DECK's prefix taken off as the directory output
+lab/metadata-store/README.md:168: project name DECK or its file deck.db | level (its sequence's tag and item number, DECK's design). **Approximations:** the charset index is written 0 and no
+lab/metadata-store/README.md:335: project name DECK or its file deck.db | first value at the top and every source's value per frame. Keys are DECK's: 8 bytes more per enclosing sequence, so a
+lab/metadata-store/README.md:475: project name DECK or its file deck.db | because DECK's macro keys are 24 bytes and every frame names its source. A zstd-3 blob per series is 1.4–2.9 % of the
+lab/metadata-store/README.md:515: project name DECK or its file deck.db | `README.md` now says the PCS "parses DICM SOP files into DECK file system" where it said "converts DICM to DECK sqlite".
+lab/metadata-store/README.md:571: project name DECK or its file deck.db | *correction* is one of #149 §8's kinds or its #148 form as differences (`set` and `remove` by DECK key, one operations
+lab/metadata-store/parser-output/measure_parser.py:88: project name DECK or its file deck.db | """DECK's key for `key` inside the sequences of `path`, each (tag, item number)."""
+lab/metadata-store/src/pair.rs:33: project name DECK or its file deck.db | /// DECK's `sSSiIIFF` prefix, as in stores.rs, then the record's key, then the revision.
+lab/metadata-store/src/stores.rs:12: project name DECK or its file deck.db | /// DECK's 8-byte prefix `sSSiIIFF` (docs/ingest/contract.md §DECK's key); instance 0 is the series level.
+lab/metadata-store/src/stores.rs:171: project name DECK or its file deck.db | // C. One row per attribute, keyed by DECK's ordered key.
+lab/metadata-store/src/study_db/shared.rs:64: project name DECK or its file deck.db | /// An item's level in DECK's key: the sequence's tag and the item number, big-endian.
+lab/proposals/r1_summary.py:59: a printed string in code (the brief: no code changed) | print("\nconditions:", ok, "→", "2×2 ready for adoption after the demo" if all(ok.values()) else "not ready")
