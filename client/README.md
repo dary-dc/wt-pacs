@@ -193,7 +193,7 @@ matched the encoder's reconstruction; no such digest exists).
 
   Not run: a GPU, hardware decode, a phone, a real link, Chrome itself rather than Chromium.
 
-**Deliveries** (2026-12-02, FIT-SWITCH; the owner's three candidates, `docs/queue-2026-11-30.md` Amendment 3). One URL
+**Deliveries** (2026-12-02, FIT-SWITCH; the owner's three candidates, `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 3). One URL
 setting, `?delivery=`, picks what a page served an AV1 view shows first; every one ends on the same exact frames,
 each checked by its digest:
 
@@ -206,7 +206,7 @@ each checked by its digest:
 *The resolution preview.* An HTJ2K codestream holds its frame at every level of its wavelet transform: level *L* is the
 frame with each side halved *L* times, rounded up, and today's codestreams (resolution first) carry it in a prefix
 (27.3 % of the contract's grey frame at level 1, *measured* by `decode/level.test.mjs`; 26.9–27.3 % of a `dbts_b1`
-frame, *measured* on `claude/delivery`, `lab/delivery/README.md`). A **level series** beside the exact series carries
+frame, *measured*, `claude/delivery:lab/delivery/README.md`). A **level series** beside the exact series carries
 each frame twice over: entry *i* < F is frame *i*'s smallest prefix that decodes at *L* to what its whole codestream
 decodes to there, entry F + *i* the rest; its metadata is the exact series' with `resolutionPreview: { level }`
 (`scripts/level-series.mjs`, which `scripts/demo-series.sh` runs with *L* = 1 beside each exact series). The page asks
