@@ -29,3 +29,13 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: eleven fix and review rows unstarted (WINDOW-REFETCH-DECODING and its review, DESIGN-PAGES-FIX and its review, DEMO-METRICS-REVIEW, the window, preview, ONE and VIEW fix pairs); open PRs 461, 462, 465-470 unmerged.
 * Every open PR into `claude/eval-release` has a reviewing row; every review naming a blocker has its fix rows.
 * Changed: WINDOW-V0-BUILD-FIX and -FIX-REVIEW moved up to just below WINDOW-V0-BUILD-REVIEW (WINDOW-V0-SWAP, then RELEASE-ASKS-FIRST, need them). Nothing held, nothing marked stalled.
+
+## 2026-12-02 17:51 UTC
+* Done since 13:55: SYSTEM-FLOW-FIX-REVIEW, DOCS-SYNC-RELEASE-REVIEW (PR 467 merged), WS-VS-WT-CELLS, WINDOW-V0-BUILD-FIX and -FIX-REVIEW (PR 468 merged, behind `?window=v0`), WINDOW-REFETCH-DECODING and -REVIEW (PR 471 merged), DESIGN-PAGES-FIX and -FIX-REVIEW (PRs 465, 469 merged), DEMO-METRICS-REVIEW (fix rows), WINDOW-V0-SWAP (refused by its rule; PR 472), PREVIEW-PROTOCOL-FIX.
+* Running: RELEASE-ASKS-FIRST (gate, heartbeat 17:43), SIMPLIFY-BUILD-ONE-FIX (17:45), PREVIEW-PROTOCOL-FIX-REVIEW (17:47). No `started` row is 3 h without a commit.
+* At risk: SIMPLIFY-BUILD-VIEW-FIX (latest 23:00) unclaimed and the largest left (merge the tip, redo C1, 12 timed rounds), then its review by 03:00; PR 466 is the release's one-view removal.
+* At risk: DEMO-METRICS-FIX (01:00) and -FIX-REVIEW (04:00) unclaimed; without them PR 470 misses the release and the demo has no live panel.
+* At risk: SIMPLIFY-BUILD-SETTINGS-REVIEW still `blocked` since 11:41 (no blocker found; only its merge, refused once, is left; its Resume says how to redo it on the moved tip). PR 461 stays out unless a session finishes it before 04:00.
+* At risk: FIT-SWITCH still `blocked` on opening its PR; WINDOW-V0-SWAP opened PR 472 with `gh api` REST, so the same route may serve. PREVIEW-RUN stays held.
+* Open PRs into `claude/eval-release` (461, 462, 466, 470, 472) each have a reviewing or fix row; every review naming a blocker has its fix rows. RELEASE-ASKS-FIRST appends its own review.
+* Changed: nothing (the due rows already sit in deadline order); nothing held, nothing marked stalled.
