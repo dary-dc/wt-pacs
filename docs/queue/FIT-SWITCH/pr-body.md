@@ -1,5 +1,7 @@
 FIT-SWITCH (`claude/work-ledger:docs/queue-2026-11-30.md`, Amendment 3): one URL setting chooses among the three deliveries. The default is unchanged.
 
+Built on `claude/eval-release` `014822c5e`; FIT-SWITCH-FIX merged the tip `8233112a7` in (the one view, the cache, window v0, the refetch fixes) and resolved 11 conflicting files in the tip's shape: the page view's half of the switch went with the page view.
+
 | `?delivery=` | first | then |
 | --- | --- | --- |
 | `view` (default) | the AV1 view | the exact frame on request, as before |
@@ -10,21 +12,31 @@ FIT-SWITCH (`claude/work-ledger:docs/queue-2026-11-30.md`, Amendment 3): one URL
 
 * **Decoder build**: `htj2k_decoder.cpp` gains `decodeLevel(level)` (OpenJPH `restrict_input_resolution`, clamped like a whole frame) and turns OpenJPH's info stream off. Rebuilt with `UPDATE=1 build.sh`; only `openjph.wasm` and the manifest changed.
 * **Level series**: `scripts/level-series.mjs` writes `<exact>-level`. Entry i < F is frame i's smallest prefix that decodes at L to the same picture as the whole codestream; entry F + i is the rest. Each whole frame is checked against its digest, and a prefix that still works one byte shorter is refused. `demo-series.sh` runs it with L = 1.
-* **Client**: the downloader keeps each prefix for the session and joins each rest to it before decoding. `htj2k.js` decodes entries below F at L. Controller and store key frames by entry; each whole replaces its level picture; the fill ends on the wholes. The mark reads *resolution preview · level L*.
+* **Client**: the downloader keeps each prefix for the session, from the wire or its cache, and joins each rest to it before decoding. `htj2k.js` decodes entries below F at L. Controller and store key frames by entry; each whole replaces its level picture, and a level picture decoded after its whole is let go; the fill ends on the wholes. The mark reads *resolution preview · level L*.
+* **Cache**: a level series has its own directory (its transport URL); entry i keeps the prefix, entry F + i the joined whole, so a revisit reads both and asks nothing. Each prefix is on disk twice, about 27 % more than the exact series' bytes (derived).
+* **`?window=v0`** under a level series is refused by name; where the level does not apply, the exact series runs under it as any series does.
 * **Page**: the level is used only where the frame shrinks onto the canvas by 2^L or more. Elsewhere the page shows the exact series and the status line says why. The status line also gains the first picture's time.
 * **Dev host**: `dev-server.py --level-metadata --level-transport`.
 
-## Tests, each mutated (17 mutants, all killed)
+## Tests, each mutated (24 mutants on the merged tree: 23 killed, 1 equivalent)
 
-Log: `claude/work-ledger:docs/queue/FIT-SWITCH/mutants.log`.
+Log and runner: `claude/work-ledger:docs/queue/FIT-SWITCH-FIX/mutants.log`, `mutants.py` (the first 17: `docs/queue/FIT-SWITCH/mutants.log`). The equivalent one, C2, swaps the order in which a frame's whole and level picture are read for the paint; the store never holds both now, so the order cannot matter.
 
 * `client/decode/level.test.mjs`: level 1 against an independent 5/3 low-band witness, the minimal prefix, and a whole frame after a level picture.
 * `downloader.test.mjs`: the join.
 * Four controller and store tests.
 * `pair.test.mjs` and `screen.test.mjs`.
-* `client/viewer/level-check.mjs`: headless Chromium, page view and view worker, plus the fallback. It runs inside `run_check.sh`.
+* `client/viewer/level-check.mjs`: headless Chromium on the one view, 24 frames: level pictures first, then every whole exact; a second load in the same profile read wholly from the cache; `?window=v0` refused; the fallback. It runs inside `run_check.sh`.
+* `downloader.test.mjs`: a prefix read from the cache joins its rest, the rest landing before the read or after. `controller.test.mjs`: a level picture after its whole is let go.
 
 ## Measured
+
+**On the merged tree** (FIT-SWITCH-FIX; rows, harness and summary `claude/work-ledger:docs/queue/FIT-SWITCH-FIX/`):
+
+* **Default delivery**, `view` on `dbts_b1` Q 8 G 8, the parent's page (A, A2) against this branch's (B), 24 rounds interleaved, loopback, 1080 × 2100: fill from navigation B ÷ A ×0.931 [IQR 0.851–1.018] against A/A ×0.961 [0.904–1.073]; first view frame ×0.968 against ×0.974. A tie: no slowdown.
+* **`level` on `dbts_b1`**, 6 rounds ABBA a link: first picture ×0.55 on CLEAN (571 → 305 ms), ×0.86 on LTE (1476 → 1265 ms); fill ×1.38 on CLEAN, ×2.54 [1.99–6.16] on LTE.
+
+**Before the merge** (FIT-SWITCH, on `014822c5e`):
 
 Rows: `claude/work-ledger:docs/queue/FIT-SWITCH/time-rows.jsonl`. Interleaved ABBA, 6 rounds, fresh context per load, 1080 × 2100 canvas, `link_impair.py` CLEAN and LTE (no blackouts). Medians from navigation, as level ÷ view.
 
