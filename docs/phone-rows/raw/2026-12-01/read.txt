@@ -1,0 +1,28 @@
+phone, cell 3: 32 pairs
+  frame change busy: n 32, page 15.1, w − p -1.9 [-5.5, -0.7], SDM 16.7: tie
+  cine busy: n 32, page 6.0, w − p -6.0 [-9.0, -6.0], SDM 1: worker better
+  fill: n 32, page 2406.3, w − p 16.2 [-61.7, 101.3], SDM 220: tie
+  first picture: n 32, page 10473.4, w − p 17.3 [-42.9, 83.0], SDM 41: not decided
+  frame change idle: n 32, page 11.5, w − p -1.0 [-1.7, -0.4], SDM 16.7: tie
+  cine idle: n 32, page 0.0, w − p 0.0 [0.0, 0.0], SDM 1: tie
+  exact idle: n 32, page 214.0, w − p 1.4 [-9.8, 8.1], SDM 16.7: tie
+  exact busy: n 32, page 127.8, w − p 1.1 [-5.8, 7.7], SDM 16.7: tie
+phone, cell W: 16 pairs
+  drag: n 16, page 1.3, w − p -0.2 [-0.2, -0.1], SDM 16.7: tie
+  fill: n 16, page 2754.1, w − p 25.5 [-105.5, 255.2], SDM 220: not decided
+  first picture: n 16, page 10533.6, w − p 4.6 [-39.8, 71.0], SDM 41: not decided
+phone: worker
+desktop, cell D: 32 pairs
+  frame change busy: n 32, page 15.4, w − p -3.2 [-4.5, -1.3], SDM 16.7: tie
+  cine busy: n 32, page 5.5, w − p -5.5 [-6.0, -4.0], SDM 1: worker better
+  fill: n 32, page 1273.3, w − p 39.6 [5.7, 61.2], SDM 220: tie
+  first picture: n 32, page 1838.4, w − p 2.6 [-12.6, 16.6], SDM 41: tie
+  frame change idle: n 32, page 11.8, w − p -1.4 [-1.9, -0.7], SDM 16.7: tie
+  cine idle: n 32, page 0.0, w − p 0.0 [0.0, 0.0], SDM 1: tie
+  exact idle: n 32, page 74.7, w − p 1.4 [-2.5, 2.9], SDM 16.7: tie
+  exact busy: n 32, page 49.3, w − p -2.0 [-2.7, 0.2], SDM 16.7: tie
+desktop: worker
+the view: the view worker, for both
+phone, cell S, none: n 6, fill 2646.8
+phone, cell S, coded: n 6, fill 2731.8, mbps 9.9, behind 1, drain 13, unwritten 0, fill − none 41.3
+phone, cell S, decoded: n 6, fill 2792.6, mbps 127.2, behind 40, drain 4244.4, unwritten 0, fill − none 186

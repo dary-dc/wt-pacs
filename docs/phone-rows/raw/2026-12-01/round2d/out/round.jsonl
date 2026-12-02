@@ -1,0 +1,707 @@
+{"kind": "host", "event": "adb", "at": 1796174059330.9487, "args": ["start-server"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174059333.9985, "args": ["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174059335.3074, "args": ["shell", "settings", "put", "global", "stay_on_while_plugged_in", "7"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174059337.1133, "args": ["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "code": 0, "kept": null}
+{"kind": "host", "event": "stay-on", "at": 1796174059337.173, "was": null, "now": "", "holds": false}
+{"kind": "host", "event": "adb", "at": 1796174059339.2998, "args": ["logcat", "-d"], "code": 0, "kept": "before-round.logcat.txt"}
+{"kind": "host", "event": "block", "at": 1796174063671.3267, "block": 0, "name": "wifi"}
+{"kind": "host", "event": "adb", "at": 1796174063673.0398, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174063673.0862, "load": 0}
+{"kind": "host", "event": "load ended", "at": 1796174095494.6326, "load": 0}
+{"kind": "host", "event": "adb", "at": 1796174095496.4236, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174095497.976, "args": ["logcat", "-d"], "code": 0, "kept": "000-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174095499.3235, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174097503.6177, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174105303.4246, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174105877.9773, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=0", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174105898.0667, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174105898.1545, "after": 0, "verdictMs": 5, "quietMs": 2006, "pid": "549475"}
+{"kind": "host", "event": "adb", "at": 1796174110498.4126, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174110498.569, "load": 1}
+{"kind": "host", "event": "load ended", "at": 1796174142396.9915, "load": 1}
+{"kind": "host", "event": "adb", "at": 1796174142398.7112, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174142400.169, "args": ["logcat", "-d"], "code": 0, "kept": "001-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174142401.9944, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174144405.6091, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174152228.6023, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174152807.314, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=1", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174152827.436, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174152827.492, "after": 1, "verdictMs": 6, "quietMs": 2006, "pid": "551246"}
+{"kind": "host", "event": "adb", "at": 1796174157400.7422, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174157400.8894, "load": 2}
+{"kind": "host", "event": "load ended", "at": 1796174188860.2957, "load": 2}
+{"kind": "host", "event": "adb", "at": 1796174188861.9417, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174188863.286, "args": ["logcat", "-d"], "code": 0, "kept": "002-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174188864.9355, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174190869.6257, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174198697.7427, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174199272.924, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=2", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174199292.5435, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174199292.6328, "after": 2, "verdictMs": 6, "quietMs": 2006, "pid": "552914"}
+{"kind": "host", "event": "adb", "at": 1796174203864.1748, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174203864.308, "load": 3}
+{"kind": "host", "event": "load ended", "at": 1796174236009.2754, "load": 3}
+{"kind": "host", "event": "adb", "at": 1796174236011.0022, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174236012.4067, "args": ["logcat", "-d"], "code": 0, "kept": "003-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174236014.213, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174238018.0637, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174245855.1724, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174246435.9172, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=3", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174246459.092, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174246459.156, "after": 3, "verdictMs": 6, "quietMs": 2006, "pid": "554585"}
+{"kind": "host", "event": "adb", "at": 1796174251013.165, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174251013.2983, "load": 4}
+{"kind": "host", "event": "load ended", "at": 1796174282613.848, "load": 4}
+{"kind": "host", "event": "adb", "at": 1796174282615.4644, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174282616.7822, "args": ["logcat", "-d"], "code": 0, "kept": "004-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174282618.6128, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174284624.9712, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174292466.8828, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174293042.227, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=4", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174293064.4128, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174293064.4634, "after": 4, "verdictMs": 6, "quietMs": 2007, "pid": "556244"}
+{"kind": "host", "event": "adb", "at": 1796174297617.893, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174297618.0286, "load": 5}
+{"kind": "host", "event": "load ended", "at": 1796174330266.8328, "load": 5}
+{"kind": "host", "event": "adb", "at": 1796174330268.5342, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174330269.9807, "args": ["logcat", "-d"], "code": 0, "kept": "005-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174330271.8958, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174332276.5002, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174340119.3347, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174340693.3245, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=5", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174340716.353, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174340716.4407, "after": 5, "verdictMs": 6, "quietMs": 2007, "pid": "557939"}
+{"kind": "host", "event": "adb", "at": 1796174345271.1218, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174345271.2695, "load": 6}
+{"kind": "host", "event": "load ended", "at": 1796174376909.76, "load": 6}
+{"kind": "host", "event": "adb", "at": 1796174376911.3887, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174376912.7922, "args": ["logcat", "-d"], "code": 0, "kept": "006-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174376914.0088, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174378918.7368, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174386759.251, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174387333.969, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=6", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174387354.6177, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174387354.671, "after": 6, "verdictMs": 6, "quietMs": 2006, "pid": "559627"}
+{"kind": "host", "event": "adb", "at": 1796174391912.7708, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174391912.857, "load": 7}
+{"kind": "host", "event": "load ended", "at": 1796174424153.7498, "load": 7}
+{"kind": "host", "event": "adb", "at": 1796174424156.0327, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174424157.5361, "args": ["logcat", "-d"], "code": 0, "kept": "007-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174424158.7217, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174426164.3708, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174434006.9956, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174434587.1523, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=7", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174434611.7021, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174434611.7576, "after": 7, "verdictMs": 7, "quietMs": 2007, "pid": "561296"}
+{"kind": "host", "event": "adb", "at": 1796174439157.7021, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174439157.7954, "load": 8}
+{"kind": "host", "event": "load ended", "at": 1796174471512.2559, "load": 8}
+{"kind": "host", "event": "adb", "at": 1796174471513.9417, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174471515.357, "args": ["logcat", "-d"], "code": 0, "kept": "008-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174471516.5637, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174473521.3328, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174481385.2832, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174481955.9158, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=8", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174481979.0386, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174481979.0903, "after": 8, "verdictMs": 6, "quietMs": 2006, "pid": "562981"}
+{"kind": "host", "event": "adb", "at": 1796174486515.8025, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174486515.9373, "load": 9}
+{"kind": "host", "event": "load ended", "at": 1796174518546.7437, "load": 9}
+{"kind": "host", "event": "adb", "at": 1796174518548.3735, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174518549.7964, "args": ["logcat", "-d"], "code": 0, "kept": "009-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174518551.4922, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174520559.485, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174528391.4812, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174528970.45, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=9", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174528992.5686, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174528992.6252, "after": 9, "verdictMs": 8, "quietMs": 2008, "pid": "564851"}
+{"kind": "host", "event": "adb", "at": 1796174533550.6514, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174533550.8022, "load": 10}
+{"kind": "host", "event": "load ended", "at": 1796174566010.7395, "load": 10}
+{"kind": "host", "event": "adb", "at": 1796174566012.409, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174566014.1208, "args": ["logcat", "-d"], "code": 0, "kept": "010-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174566015.8892, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174568021.776, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174575869.0032, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174576443.7358, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=10", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174576464.6392, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174576464.7288, "after": 10, "verdictMs": 7, "quietMs": 2008, "pid": "566632"}
+{"kind": "host", "event": "adb", "at": 1796174581014.7866, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174581014.9402, "load": 11}
+{"kind": "host", "event": "load ended", "at": 1796174613044.6228, "load": 11}
+{"kind": "host", "event": "adb", "at": 1796174613046.4448, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174613048.1545, "args": ["logcat", "-d"], "code": 0, "kept": "011-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174613050.0054, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174615058.8994, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174622907.3105, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174623486.732, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=11", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174623507.7056, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174623507.7598, "after": 11, "verdictMs": 9, "quietMs": 2009, "pid": "568465"}
+{"kind": "host", "event": "adb", "at": 1796174628047.6494, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174628047.7341, "load": 12}
+{"kind": "host", "event": "load ended", "at": 1796174660640.3325, "load": 12}
+{"kind": "host", "event": "adb", "at": 1796174660642.1895, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174660643.7927, "args": ["logcat", "-d"], "code": 0, "kept": "012-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174660645.0537, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174662652.1733, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174670494.9878, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174671070.0178, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=12", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174671090.7527, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174671090.8398, "after": 12, "verdictMs": 7, "quietMs": 2008, "pid": "570138"}
+{"kind": "host", "event": "adb", "at": 1796174675643.712, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174675643.8457, "load": 13}
+{"kind": "host", "event": "load ended", "at": 1796174707447.3242, "load": 13}
+{"kind": "host", "event": "adb", "at": 1796174707449.0295, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174707450.4026, "args": ["logcat", "-d"], "code": 0, "kept": "013-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174707451.6528, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174709459.4575, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174717311.1284, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174717889.1045, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=13", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174717909.2327, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174717909.284, "after": 13, "verdictMs": 8, "quietMs": 2009, "pid": "571823"}
+{"kind": "host", "event": "adb", "at": 1796174722451.0732, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174722451.2068, "load": 14}
+{"kind": "host", "event": "load ended", "at": 1796174754594.3147, "load": 14}
+{"kind": "host", "event": "adb", "at": 1796174754595.9531, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174754597.9673, "args": ["logcat", "-d"], "code": 0, "kept": "014-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174754599.3975, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174756607.6077, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174764459.0256, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174765032.2236, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=14", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174765053.49, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174765053.5571, "after": 14, "verdictMs": 9, "quietMs": 2009, "pid": "573502"}
+{"kind": "host", "event": "adb", "at": 1796174769597.7798, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174769597.9163, "load": 15}
+{"kind": "host", "event": "load ended", "at": 1796174802386.9158, "load": 15}
+{"kind": "host", "event": "adb", "at": 1796174802388.542, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174802389.9448, "args": ["logcat", "-d"], "code": 0, "kept": "015-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174802391.6033, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174804400.2585, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174812226.405, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174812805.0664, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=15", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174812826.429, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174812826.4817, "after": 15, "verdictMs": 9, "quietMs": 2010, "pid": "575193"}
+{"kind": "host", "event": "adb", "at": 1796174817391.364, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174817391.4976, "load": 16}
+{"kind": "host", "event": "load ended", "at": 1796174849190.786, "load": 16}
+{"kind": "host", "event": "adb", "at": 1796174849192.4602, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174849193.844, "args": ["logcat", "-d"], "code": 0, "kept": "016-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174849195.025, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174851202.9634, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174859078.3542, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174859666.7249, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=16", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174859690.3406, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174859690.448, "after": 16, "verdictMs": 8, "quietMs": 2009, "pid": "576909"}
+{"kind": "host", "event": "adb", "at": 1796174864194.136, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174864194.271, "load": 17}
+{"kind": "host", "event": "load ended", "at": 1796174897007.9216, "load": 17}
+{"kind": "host", "event": "adb", "at": 1796174897009.6348, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174897010.9885, "args": ["logcat", "-d"], "code": 0, "kept": "017-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174897012.1848, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174899019.9475, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174906878.875, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174907454.2544, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=17", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174907474.486, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174907474.5435, "after": 17, "verdictMs": 8, "quietMs": 2008, "pid": "578590"}
+{"kind": "host", "event": "adb", "at": 1796174912010.696, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174912010.8281, "load": 18}
+{"kind": "host", "event": "load ended", "at": 1796174943427.447, "load": 18}
+{"kind": "host", "event": "adb", "at": 1796174943429.129, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174943430.5342, "args": ["logcat", "-d"], "code": 0, "kept": "018-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174943432.3984, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174945440.2957, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174953289.596, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174953858.7903, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=18", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174953879.0386, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796174953879.0898, "after": 18, "verdictMs": 10, "quietMs": 2010, "pid": "580307"}
+{"kind": "host", "event": "adb", "at": 1796174958430.555, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796174958430.6887, "load": 19}
+{"kind": "host", "event": "load ended", "at": 1796174990193.2034, "load": 19}
+{"kind": "host", "event": "adb", "at": 1796174990194.903, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174990196.4497, "args": ["logcat", "-d"], "code": 0, "kept": "019-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796174990197.8015, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796174992206.003, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175000050.1606, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175000625.1592, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=19", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175000647.162, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175000647.263, "after": 19, "verdictMs": 9, "quietMs": 2009, "pid": "582052"}
+{"kind": "host", "event": "adb", "at": 1796175005196.7432, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175005196.8835, "load": 20}
+{"kind": "host", "event": "load ended", "at": 1796175036899.0342, "load": 20}
+{"kind": "host", "event": "adb", "at": 1796175036901.3503, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175036902.8774, "args": ["logcat", "-d"], "code": 0, "kept": "020-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175036904.2659, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175038912.9463, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175046757.0364, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175047332.6243, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=20", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175047353.3235, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175047353.391, "after": 20, "verdictMs": 10, "quietMs": 2010, "pid": "583716"}
+{"kind": "host", "event": "adb", "at": 1796175051903.0142, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175051903.2322, "load": 21}
+{"kind": "host", "event": "load ended", "at": 1796175083702.1877, "load": 21}
+{"kind": "host", "event": "adb", "at": 1796175083703.8328, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175083705.273, "args": ["logcat", "-d"], "code": 0, "kept": "021-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175083706.57, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175085715.8887, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175093569.6472, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175094144.1814, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=21", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175094164.5015, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175094164.5635, "after": 21, "verdictMs": 9, "quietMs": 2009, "pid": "585398"}
+{"kind": "host", "event": "adb", "at": 1796175098706.3965, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175098706.5488, "load": 22}
+{"kind": "host", "event": "load ended", "at": 1796175131202.995, "load": 22}
+{"kind": "host", "event": "adb", "at": 1796175131205.2546, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175131206.5723, "args": ["logcat", "-d"], "code": 0, "kept": "022-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175131207.766, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175133217.685, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175141066.3716, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175141645.533, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=22", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175141666.697, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175141666.813, "after": 22, "verdictMs": 10, "quietMs": 2011, "pid": "587096"}
+{"kind": "host", "event": "adb", "at": 1796175146207.0547, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175146207.1401, "load": 23}
+{"kind": "host", "event": "load ended", "at": 1796175178012.2917, "load": 23}
+{"kind": "host", "event": "adb", "at": 1796175178013.9424, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175178015.607, "args": ["logcat", "-d"], "code": 0, "kept": "023-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175178017.147, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175180028.4766, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175187865.8113, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175188442.149, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=23", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175188464.4348, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175188464.4888, "after": 23, "verdictMs": 12, "quietMs": 2012, "pid": "588747"}
+{"kind": "host", "event": "adb", "at": 1796175193015.5703, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175193015.7441, "load": 24}
+{"kind": "host", "event": "load ended", "at": 1796175225267.506, "load": 24}
+{"kind": "host", "event": "adb", "at": 1796175225269.221, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175225270.632, "args": ["logcat", "-d"], "code": 0, "kept": "024-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175225271.8, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175227281.4487, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175235115.2712, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175235691.6785, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=24", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175235712.18, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175235712.234, "after": 24, "verdictMs": 9, "quietMs": 2010, "pid": "590410"}
+{"kind": "host", "event": "adb", "at": 1796175240272.1482, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175240272.2375, "load": 25}
+{"kind": "host", "event": "load ended", "at": 1796175273214.2388, "load": 25}
+{"kind": "host", "event": "adb", "at": 1796175273215.9495, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175273217.2808, "args": ["logcat", "-d"], "code": 0, "kept": "025-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175273218.469, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175275227.3643, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175283061.4124, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175283637.1548, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=25", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175283658.3901, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175283658.4758, "after": 25, "verdictMs": 10, "quietMs": 2010, "pid": "592112"}
+{"kind": "host", "event": "adb", "at": 1796175288216.491, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175288216.5588, "load": 26}
+{"kind": "host", "event": "load ended", "at": 1796175320362.907, "load": 26}
+{"kind": "host", "event": "adb", "at": 1796175320364.585, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175320365.9604, "args": ["logcat", "-d"], "code": 0, "kept": "026-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175320367.2095, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175322376.8655, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175330212.1907, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175330788.886, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=26", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175330810.7415, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175330810.8271, "after": 26, "verdictMs": 10, "quietMs": 2010, "pid": "593792"}
+{"kind": "host", "event": "adb", "at": 1796175335366.1526, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175335366.2207, "load": 27}
+{"kind": "host", "event": "load ended", "at": 1796175368521.4724, "load": 27}
+{"kind": "host", "event": "adb", "at": 1796175368523.1406, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175368524.5518, "args": ["logcat", "-d"], "code": 0, "kept": "027-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175368525.7476, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175370534.4602, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175378391.8567, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175378967.7747, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=27", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175378989.3325, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175378989.422, "after": 27, "verdictMs": 11, "quietMs": 2011, "pid": "595532"}
+{"kind": "host", "event": "adb", "at": 1796175383525.668, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175383525.804, "load": 28}
+{"kind": "host", "event": "load ended", "at": 1796175415731.825, "load": 28}
+{"kind": "host", "event": "adb", "at": 1796175415733.419, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175415734.8381, "args": ["logcat", "-d"], "code": 0, "kept": "028-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175415736.5212, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175417747.3975, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175425578.396, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175426153.2134, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=28", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175426174.8923, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175426174.9785, "after": 28, "verdictMs": 11, "quietMs": 2011, "pid": "597228"}
+{"kind": "host", "event": "adb", "at": 1796175430734.7732, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175430734.8591, "load": 29}
+{"kind": "host", "event": "load ended", "at": 1796175462434.9465, "load": 29}
+{"kind": "host", "event": "adb", "at": 1796175462437.2214, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175462438.6145, "args": ["logcat", "-d"], "code": 0, "kept": "029-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175462439.9731, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175464450.9575, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175472274.313, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175472852.0527, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=29", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175472873.21, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175472873.3186, "after": 29, "verdictMs": 12, "quietMs": 2012, "pid": "598915"}
+{"kind": "host", "event": "adb", "at": 1796175477439.2256, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175477439.3594, "load": 30}
+{"kind": "host", "event": "load ended", "at": 1796175509854.059, "load": 30}
+{"kind": "host", "event": "adb", "at": 1796175509855.6765, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175509857.0542, "args": ["logcat", "-d"], "code": 0, "kept": "030-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175509858.2742, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175511869.2268, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175519704.0432, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175520282.8953, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=30", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175520304.2627, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175520304.3586, "after": 30, "verdictMs": 12, "quietMs": 2012, "pid": "600592"}
+{"kind": "host", "event": "adb", "at": 1796175524857.083, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175524857.2175, "load": 31}
+{"kind": "host", "event": "load ended", "at": 1796175557069.6174, "load": 31}
+{"kind": "host", "event": "adb", "at": 1796175557071.3787, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175557072.8013, "args": ["logcat", "-d"], "code": 0, "kept": "031-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175557074.0808, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175559085.991, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175566916.9773, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175567492.841, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=31", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175567515.106, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175567515.1575, "after": 31, "verdictMs": 13, "quietMs": 2013, "pid": "602265"}
+{"kind": "host", "event": "adb", "at": 1796175572074.1836, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175572074.3154, "load": 32}
+{"kind": "host", "event": "load ended", "at": 1796175604539.149, "load": 32}
+{"kind": "host", "event": "adb", "at": 1796175604540.8123, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175604542.222, "args": ["logcat", "-d"], "code": 0, "kept": "032-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175604544.0725, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175606555.7256, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175614400.9807, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175614974.896, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=32", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175614996.5752, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175614996.6348, "after": 32, "verdictMs": 13, "quietMs": 2013, "pid": "603932"}
+{"kind": "host", "event": "adb", "at": 1796175619542.2622, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175619542.3975, "load": 33}
+{"kind": "host", "event": "load ended", "at": 1796175652068.5024, "load": 33}
+{"kind": "host", "event": "adb", "at": 1796175652070.206, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175652071.6575, "args": ["logcat", "-d"], "code": 0, "kept": "033-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175652072.8645, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175654085.7295, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175661929.6724, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175662509.7524, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=33", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175662531.5515, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175662531.6445, "after": 33, "verdictMs": 13, "quietMs": 2014, "pid": "605613"}
+{"kind": "host", "event": "adb", "at": 1796175667072.7341, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175667072.8708, "load": 34}
+{"kind": "host", "event": "load ended", "at": 1796175699184.493, "load": 34}
+{"kind": "host", "event": "adb", "at": 1796175699186.168, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175699187.5657, "args": ["logcat", "-d"], "code": 0, "kept": "034-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175699189.1765, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175701201.1138, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175709033.4001, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175709608.6262, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=34", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175709629.7007, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175709629.7883, "after": 34, "verdictMs": 12, "quietMs": 2013, "pid": "607311"}
+{"kind": "host", "event": "adb", "at": 1796175714188.903, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175714189.0396, "load": 35}
+{"kind": "host", "event": "load ended", "at": 1796175746890.7114, "load": 35}
+{"kind": "host", "event": "adb", "at": 1796175746892.3086, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175746893.7556, "args": ["logcat", "-d"], "code": 0, "kept": "035-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175746895.1084, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175748907.3274, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175756751.5132, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175757327.8657, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=35", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175757348.6877, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175757348.7397, "after": 35, "verdictMs": 12, "quietMs": 2013, "pid": "608968"}
+{"kind": "host", "event": "adb", "at": 1796175761894.821, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175761894.9556, "load": 36}
+{"kind": "host", "event": "load ended", "at": 1796175793514.1648, "load": 36}
+{"kind": "host", "event": "adb", "at": 1796175793515.8118, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175793517.3086, "args": ["logcat", "-d"], "code": 0, "kept": "036-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175793519.173, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175795531.9011, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175803373.8577, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175803950.5913, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=36", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175803971.6453, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175803971.7478, "after": 36, "verdictMs": 14, "quietMs": 2014, "pid": "610629"}
+{"kind": "host", "event": "adb", "at": 1796175808518.2288, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175808518.3657, "load": 37}
+{"kind": "host", "event": "load ended", "at": 1796175840438.2246, "load": 37}
+{"kind": "host", "event": "adb", "at": 1796175840440.0222, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175840441.3818, "args": ["logcat", "-d"], "code": 0, "kept": "037-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175840442.6243, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175842455.7463, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175850280.891, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175850854.4683, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=37", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175850876.9202, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175850876.9773, "after": 37, "verdictMs": 13, "quietMs": 2014, "pid": "612315"}
+{"kind": "host", "event": "adb", "at": 1796175855442.3486, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175855442.4827, "load": 38}
+{"kind": "host", "event": "load ended", "at": 1796175886913.5479, "load": 38}
+{"kind": "host", "event": "adb", "at": 1796175886915.7388, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175886917.8237, "args": ["logcat", "-d"], "code": 0, "kept": "038-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175886920.1106, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175888933.149, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175896774.6045, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175897352.3867, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=38", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175897374.398, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175897374.4663, "after": 38, "verdictMs": 16, "quietMs": 2016, "pid": "614005"}
+{"kind": "host", "event": "adb", "at": 1796175901917.117, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175901917.252, "load": 39}
+{"kind": "host", "event": "load ended", "at": 1796175933424.973, "load": 39}
+{"kind": "host", "event": "adb", "at": 1796175933426.6948, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175933428.0845, "args": ["logcat", "-d"], "code": 0, "kept": "039-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175933430.0762, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175935443.433, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175943296.778, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175943875.4075, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=39", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175943896.4749, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175943896.5725, "after": 39, "verdictMs": 15, "quietMs": 2015, "pid": "615676"}
+{"kind": "host", "event": "adb", "at": 1796175948428.667, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175948428.775, "load": 40}
+{"kind": "host", "event": "load ended", "at": 1796175981374.1838, "load": 40}
+{"kind": "host", "event": "adb", "at": 1796175981376.3738, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175981377.9397, "args": ["logcat", "-d"], "code": 0, "kept": "040-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796175981379.293, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175983393.0095, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175991238.8267, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175991817.6755, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=40", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796175991837.9321, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796175991837.984, "after": 40, "verdictMs": 15, "quietMs": 2015, "pid": "617350"}
+{"kind": "host", "event": "adb", "at": 1796175996378.6418, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796175996378.7769, "load": 41}
+{"kind": "host", "event": "load ended", "at": 1796176028550.721, "load": 41}
+{"kind": "host", "event": "adb", "at": 1796176028552.2737, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176028553.9768, "args": ["logcat", "-d"], "code": 0, "kept": "041-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176028555.286, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176030567.7024, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176038431.5056, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176039006.6055, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=41", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176039028.411, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176039028.4624, "after": 41, "verdictMs": 14, "quietMs": 2014, "pid": "619038"}
+{"kind": "host", "event": "adb", "at": 1796176043554.2405, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176043554.3772, "load": 42}
+{"kind": "host", "event": "load ended", "at": 1796176075480.8137, "load": 42}
+{"kind": "host", "event": "adb", "at": 1796176075482.4785, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176075484.2852, "args": ["logcat", "-d"], "code": 0, "kept": "042-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176075486.1895, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176077501.2842, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176085343.557, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176085919.606, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=42", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176085941.3892, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176085941.47, "after": 42, "verdictMs": 16, "quietMs": 2016, "pid": "620717"}
+{"kind": "host", "event": "adb", "at": 1796176090485.181, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176090485.3145, "load": 43}
+{"kind": "host", "event": "load ended", "at": 1796176122500.0615, "load": 43}
+{"kind": "host", "event": "adb", "at": 1796176122501.8792, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176122503.3247, "args": ["logcat", "-d"], "code": 0, "kept": "043-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176122504.6677, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176124519.6204, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176132374.3855, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176132948.703, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=43", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176132969.7976, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176132969.8643, "after": 43, "verdictMs": 16, "quietMs": 2016, "pid": "622386"}
+{"kind": "host", "event": "adb", "at": 1796176137504.369, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176137504.5032, "load": 44}
+{"kind": "host", "event": "load ended", "at": 1796176169634.6428, "load": 44}
+{"kind": "host", "event": "adb", "at": 1796176169636.3984, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176169637.8264, "args": ["logcat", "-d"], "code": 0, "kept": "044-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176169639.1785, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176171653.3254, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176179492.0913, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176180063.804, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=44", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176180084.4834, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176180084.586, "after": 44, "verdictMs": 15, "quietMs": 2015, "pid": "624054"}
+{"kind": "host", "event": "adb", "at": 1796176184637.958, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176184638.1035, "load": 45}
+{"kind": "host", "event": "load ended", "at": 1796176217465.9758, "load": 45}
+{"kind": "host", "event": "adb", "at": 1796176217467.686, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176217469.1313, "args": ["logcat", "-d"], "code": 0, "kept": "045-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176217471.5928, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176219485.5837, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176227332.0527, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176227908.844, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=45", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176227929.6355, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176227929.7273, "after": 45, "verdictMs": 16, "quietMs": 2016, "pid": "625735"}
+{"kind": "host", "event": "adb", "at": 1796176232469.4321, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176232469.551, "load": 46}
+{"kind": "host", "event": "load ended", "at": 1796176264466.9597, "load": 46}
+{"kind": "host", "event": "adb", "at": 1796176264468.583, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176264469.9724, "args": ["logcat", "-d"], "code": 0, "kept": "046-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176264472.0862, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176266487.46, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176274329.514, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176274905.4182, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=46", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176274927.0505, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176274927.1401, "after": 46, "verdictMs": 17, "quietMs": 2017, "pid": "627418"}
+{"kind": "host", "event": "adb", "at": 1796176279470.377, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176279470.5308, "load": 47}
+{"kind": "host", "event": "load ended", "at": 1796176311110.3286, "load": 47}
+{"kind": "host", "event": "adb", "at": 1796176311112.6724, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176311114.1292, "args": ["logcat", "-d"], "code": 0, "kept": "047-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176311115.4297, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176313129.9602, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176320971.0442, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176321547.6448, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=47", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176321568.7239, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176321568.7905, "after": 47, "verdictMs": 16, "quietMs": 2016, "pid": "629093"}
+{"kind": "host", "event": "adb", "at": 1796176326113.3782, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176326113.5466, "load": 48}
+{"kind": "host", "event": "load ended", "at": 1796176358181.0774, "load": 48}
+{"kind": "host", "event": "adb", "at": 1796176358182.8098, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176358184.2568, "args": ["logcat", "-d"], "code": 0, "kept": "048-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176358186.2642, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176360201.087, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176368040.7249, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176368616.163, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=48", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176368636.9373, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176368636.989, "after": 48, "verdictMs": 17, "quietMs": 2017, "pid": "630772"}
+{"kind": "host", "event": "adb", "at": 1796176373183.8691, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176373183.9355, "load": 49}
+{"kind": "host", "event": "load ended", "at": 1796176405147.5679, "load": 49}
+{"kind": "host", "event": "adb", "at": 1796176405149.1875, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176405150.691, "args": ["logcat", "-d"], "code": 0, "kept": "049-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176405152.0437, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176407167.353, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176414995.6199, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176415572.0286, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=49", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176415593.123, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176415593.2244, "after": 49, "verdictMs": 16, "quietMs": 2016, "pid": "632435"}
+{"kind": "host", "event": "adb", "at": 1796176420151.297, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176420151.433, "load": 50}
+{"kind": "host", "event": "load ended", "at": 1796176452766.404, "load": 50}
+{"kind": "host", "event": "adb", "at": 1796176452768.0615, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176452769.476, "args": ["logcat", "-d"], "code": 0, "kept": "050-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176452771.042, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176454786.6482, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176462612.782, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176463190.4746, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=50", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176463210.5122, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176463210.5757, "after": 50, "verdictMs": 17, "quietMs": 2017, "pid": "634124"}
+{"kind": "host", "event": "adb", "at": 1796176467770.061, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176467770.1973, "load": 51}
+{"kind": "host", "event": "load ended", "at": 1796176499050.403, "load": 51}
+{"kind": "host", "event": "adb", "at": 1796176499052.6855, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176499054.244, "args": ["logcat", "-d"], "code": 0, "kept": "051-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176499055.6064, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176501071.9473, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176508897.7683, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176509477.224, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=51", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176509498.4834, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176509498.5752, "after": 51, "verdictMs": 17, "quietMs": 2018, "pid": "635774"}
+{"kind": "host", "event": "adb", "at": 1796176514053.3787, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176514053.4585, "load": 52}
+{"kind": "host", "event": "load ended", "at": 1796176545880.5574, "load": 52}
+{"kind": "host", "event": "adb", "at": 1796176545882.2378, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176545883.691, "args": ["logcat", "-d"], "code": 0, "kept": "052-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176545885.1445, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176547903.2473, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176555746.7122, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176556318.77, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=52", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176556340.1404, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176556340.206, "after": 52, "verdictMs": 19, "quietMs": 2019, "pid": "637438"}
+{"kind": "host", "event": "adb", "at": 1796176560883.914, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176560883.98, "load": 53}
+{"kind": "host", "event": "load ended", "at": 1796176592854.909, "load": 53}
+{"kind": "host", "event": "adb", "at": 1796176592856.5664, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176592858.2607, "args": ["logcat", "-d"], "code": 0, "kept": "053-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176592859.5752, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176594876.8247, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176602713.7761, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176603288.5852, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=53", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176603310.3364, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176603310.388, "after": 53, "verdictMs": 17, "quietMs": 2017, "pid": "639125"}
+{"kind": "host", "event": "adb", "at": 1796176607858.0664, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176607858.1348, "load": 54}
+{"kind": "host", "event": "load ended", "at": 1796176639870.1807, "load": 54}
+{"kind": "host", "event": "adb", "at": 1796176639872.4868, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176639873.839, "args": ["logcat", "-d"], "code": 0, "kept": "054-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176639875.5793, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176641892.366, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176649727.6572, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176650303.4814, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=54", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176650324.905, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176650324.9922, "after": 54, "verdictMs": 19, "quietMs": 2019, "pid": "640795"}
+{"kind": "host", "event": "adb", "at": 1796176654873.9229, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176654874.053, "load": 55}
+{"kind": "host", "event": "load ended", "at": 1796176686960.8184, "load": 55}
+{"kind": "host", "event": "adb", "at": 1796176686963.2021, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176686964.6572, "args": ["logcat", "-d"], "code": 0, "kept": "055-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176686966.427, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176688984.191, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176696827.9504, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176697406.7847, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=55", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176697427.7517, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176697427.8096, "after": 55, "verdictMs": 20, "quietMs": 2020, "pid": "642468"}
+{"kind": "host", "event": "adb", "at": 1796176701964.7844, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176701964.9224, "load": 56}
+{"kind": "host", "event": "load ended", "at": 1796176734090.6753, "load": 56}
+{"kind": "host", "event": "adb", "at": 1796176734092.4966, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176734094.0508, "args": ["logcat", "-d"], "code": 0, "kept": "056-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176734095.5127, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176736114.8877, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176743943.9377, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176744520.412, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=56", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176744542.3042, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176744542.3567, "after": 56, "verdictMs": 19, "quietMs": 2020, "pid": "644119"}
+{"kind": "host", "event": "adb", "at": 1796176749094.8787, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176749094.9448, "load": 57}
+{"kind": "host", "event": "load ended", "at": 1796176781251.3108, "load": 57}
+{"kind": "host", "event": "adb", "at": 1796176781252.9983, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176781254.495, "args": ["logcat", "-d"], "code": 0, "kept": "057-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176781256.4546, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176783274.487, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176791109.7607, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176791684.7715, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=57", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176791705.3384, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176791705.4253, "after": 57, "verdictMs": 19, "quietMs": 2019, "pid": "645810"}
+{"kind": "host", "event": "adb", "at": 1796176796254.7122, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176796254.781, "load": 58}
+{"kind": "host", "event": "load ended", "at": 1796176828338.6394, "load": 58}
+{"kind": "host", "event": "adb", "at": 1796176828340.446, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176828342.4937, "args": ["logcat", "-d"], "code": 0, "kept": "058-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176828344.2473, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176830363.012, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176838194.0122, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176838771.762, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=58", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176838795.3774, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176838795.446, "after": 58, "verdictMs": 20, "quietMs": 2021, "pid": "647581"}
+{"kind": "host", "event": "adb", "at": 1796176843343.6384, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176843343.778, "load": 59}
+{"kind": "host", "event": "load ended", "at": 1796176874795.8464, "load": 59}
+{"kind": "host", "event": "adb", "at": 1796176874797.4465, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176874798.8333, "args": ["logcat", "-d"], "code": 0, "kept": "059-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176874800.0466, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176876817.2935, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176884657.3132, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176885235.1152, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=59", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176885258.3296, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176885258.4177, "after": 59, "verdictMs": 18, "quietMs": 2019, "pid": "649264"}
+{"kind": "host", "event": "adb", "at": 1796176889799.8645, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176889799.9983, "load": 60}
+{"kind": "host", "event": "load ended", "at": 1796176922079.9358, "load": 60}
+{"kind": "host", "event": "adb", "at": 1796176922081.627, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176922083.0515, "args": ["logcat", "-d"], "code": 0, "kept": "060-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176922084.389, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176924102.7297, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176931936.0842, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176932511.3252, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=60", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176932533.5898, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176932533.65, "after": 60, "verdictMs": 19, "quietMs": 2019, "pid": "650969"}
+{"kind": "host", "event": "adb", "at": 1796176937083.7341, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176937083.8018, "load": 61}
+{"kind": "host", "event": "load ended", "at": 1796176968660.2559, "load": 61}
+{"kind": "host", "event": "adb", "at": 1796176968661.9246, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176968663.881, "args": ["logcat", "-d"], "code": 0, "kept": "061-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796176968665.3374, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176970683.42, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176978525.3699, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176979102.6511, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=61", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796176979123.827, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796176979123.895, "after": 61, "verdictMs": 20, "quietMs": 2020, "pid": "652634"}
+{"kind": "host", "event": "adb", "at": 1796176983663.6533, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796176983663.7585, "load": 62}
+{"kind": "host", "event": "load ended", "at": 1796177015841.4, "load": 62}
+{"kind": "host", "event": "adb", "at": 1796177015843.0186, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796177015844.365, "args": ["logcat", "-d"], "code": 0, "kept": "062-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796177015845.604, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796177017865.9614, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796177025711.7068, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796177026286.8967, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=62", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796177026308.5938, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796177026308.6538, "after": 62, "verdictMs": 20, "quietMs": 2021, "pid": "654313"}
+{"kind": "host", "event": "adb", "at": 1796177030845.5115, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796177030845.6692, "load": 63}
+{"kind": "host", "event": "load ended", "at": 1796177062947.9368, "load": 63}
+{"kind": "host", "event": "adb", "at": 1796177062950.144, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796177062951.4932, "args": ["logcat", "-d"], "code": 0, "kept": "063-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796177062952.6685, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "round ended", "at": 1796177062952.704}
