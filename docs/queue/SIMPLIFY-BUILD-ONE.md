@@ -4,7 +4,7 @@ heartbeat: 2026-12-02 00:01 UTC
 by: wpyy2YDg
 outputs: claude/simplify-build-one 72108fec4 (C8 546330a35 + fb690ab97, I2 a576d6b44, line docs a419f0da7 + 72108fec4; from claude/eval-release 014822c5e), draft PR 462 into claude/eval-release; SIMPLIFY-BUILD-ONE-REVIEW appended
 ## Resume
-Done. Nothing more is owed by this row; its review is SIMPLIFY-BUILD-ONE-REVIEW.
+Done. Nothing more is owed by this row; its review is SIMPLIFY-BUILD-ONE-REVIEW. PR 462 CI (gate, deploy) green on 72108fec4, mergeable.
 ## Result
 C8: one clock helper, clock.js's `now`, in the decoder, consumer, paint worker and rig stand-in; the downloader keeps its
 own `now` (it imports nothing; an import is one more fetch before it starts: derived). I2: ingest.py decides the depth
