@@ -223,6 +223,7 @@ series of a pair, under the default view (`?view=page`, no URL flags):
  paint/painter.js + paint-worker.js (WebGL), paint/voi.js: the window table; a depth cut's code c windowed at c · 2^(D−10)
         │
  viewer.js showQuality     the label top right; the mark top left; `?overlay=1`: route, KB, decode ms, Q, G, depth
+ viewer.js pollMetrics     `?metrics=1`: window, cache, mean wire, decode and paint ms, the link's counters
 ```
 
 1. **One view for every reader, the exact frame on request.** An optimal-quality series is a series of its own
@@ -548,6 +549,13 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   codec, the renderer (marked software when it is), the fill's time, and the last error by name. A tap
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
   (`viewer/screen.js` `unfoldOnTap`).
+* **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
+  wherever it runs). The window's frames held of those it wants and how many lie held ahead in the reading direction;
+  the frames the downloader's cache keeps and those it served; the mean wire, decode and paint times, a frame's wire
+  time from its ask or from the last frame's last byte, the later (stamped `wireMs` by the downloader); and from the
+  WebTransport session's own counters (`getStats`, where the browser has them), the bytes in over the last second, the
+  smoothed round trip, and the packets lost of those *the client* sent: the downlink's loss is the server's to count,
+  and no wire message asks it. Client telemetry only; nothing is sent.
 * **Lab parameters.** `?opts=`, `?wt=`/`?hash=`, `?metadata=`, `?post=`, and `?origin=` let a lab harness drive the
   same page; `?opts=` may hand it other frame digests, never none (the frame check stays on). They load from `lab/viewer/levers.js`, which only the dev host serves: on the web image a link carrying
   any of them is refused, by name on the status line, before the page fetches, imports or dials anything.
@@ -560,7 +568,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `?mutate=`) is a lab parameter too: the viewer check's modules, `lab/viewer/check-page.js` and `check-view.js`,
   load through `lab/viewer/hooks.js`, and the view worker imports the latter by the URL its `lab` setting names.
   `?check=cine` adds a 1.5 s cine to the check; `?cine=` is the lab's (N seconds after the fill, `lab/viewer/levers.js`).
-  `?fill=`, `?view=` and `?overlay=` are the page's own.
+  `?fill=`, `?view=`, `?overlay=` and `?metrics=` are the page's own.
 * **Its policy.** The page and every script it loads carry a Content-Security-Policy ([`deploy/README.md`](../deploy/README.md)
   §What must be preserved exactly): scripts from the page's origin alone, connections to it and the transport.
 

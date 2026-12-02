@@ -19,6 +19,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const ENGINE = arg("--engine", "chromium");
 const CLIENT = arg("--client", "ts");
 const VIEW = arg("--view", "page");
+const METRICS = process.argv.includes("--metrics");
 const CLIENTS = {
   ts: ["/client/transport/ts/dist/session.js"],
   wasm: ["/client/transport/wasm/session-adapter.js", "/client/transport/wasm/pkg/transport_wasm.js", "/client/transport/wasm/pkg/transport_wasm_bg.wasm"],
@@ -81,7 +82,7 @@ async function host(sbnd, name) {
 }
 
 const pageOf = (url) => `${url}?${new URLSearchParams({ check: process.argv.includes("--cine") ? "cine" : "1",
-  ...(arg("--fill") && { fill: arg("--fill") }), ...(VIEW !== "page" && { view: VIEW }), ...(arg("--opts") && { opts: arg("--opts") }) })}`;
+  ...(arg("--fill") && { fill: arg("--fill") }), ...(VIEW !== "page" && { view: VIEW }), ...(arg("--opts") && { opts: arg("--opts") }), ...(METRICS && { metrics: "1" }) })}`;
 const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error: "no result in 300 s" }), 300000).unref());
 
 /** Under `--url` the host serves no lab/, as the image does not: the check's modules come from this checkout instead. */
@@ -133,7 +134,11 @@ async function open(url) {
   }
   const { browser, context } = await chromium();
   try {
-    return (await tabOf(context, url)).r;
+    const { tab, r } = await tabOf(context, url);
+    // The panel's second poll is the first with a bandwidth.
+    if (METRICS) r.metrics = await tab.waitForFunction(() => /\d Mbit\/s/.test(document.getElementById("metrics").textContent) && document.getElementById("metrics").textContent,
+      null, { timeout: 5000 }).then((h) => h.jsonValue(), () => tab.locator("#metrics").textContent());
+    return r;
   } finally {
     await browser.close();
   }
@@ -229,6 +234,7 @@ function judge(name, r, requests, codec, decoder) {
   }
   for (const b of r.readbacks ?? []) say(!b.error && b.worst === 0, `frame ${b.i} at zoom 1 differs from the CPU reference: ${b.error ?? `worst |Δ| ${b.worst}`}`);
   if (process.argv.includes("--cine")) say(r.cine >= 3, `the cine showed ${r.cine} frames in 1.5 s`);
+  if (METRICS) say(r.metrics?.includes(`window ${r.n} of ${r.n}`) && /\d Mbit\/s · round trip \d+ ms · lost \d+ of \d+ sent/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);
 }
 
 const summary = (name, r) => `${name}, client ${CLIENT}, view ${VIEW}: ${r.received}/${r.n} received, ${r.exact} exact, routes ${JSON.stringify(r.routes)}, renderer ${r.renderer}, ` +
