@@ -51,6 +51,13 @@ three cases in `race.test.mjs` as tests, mutated.
 * The rows read again: `level-rows.jsonl` gives the summary's medians (CLEAN level fill 3131-3164 ms, six rounds).
 * The changed files' unit tests pass on 18b9189f2 (node 22).
 
+## Gate
+
+The full gate on 18b9189f2 (the merged tree: `claude/eval-release` 8233112a7 is its parent, unmoved), *measured*:
+green, EXIT 0, the decoders' rebuild from their pins included (docker); skipped by name: the native painter and
+window (no lavapipe, Xvfb), the stacks end to end (fixtures not fetched), the cross-codec arm and Firefox, the web
+host's check (no nginx). Log: `gate.log` here.
+
 ## Fixtures and limits
 
 `dbts_b1` only for the level rows (2560 x 3328, 50 frames, 107 MB exact, the largest fixture); one 4-core container,
