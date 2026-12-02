@@ -6,7 +6,7 @@ view may claim** (§3). Written 2026-12-02 by row DESIGN-PAGES-DELIVERY from pus
 it. Every number keeps its label: **measured** (a row timed it), **derived** (computed from measured inputs),
 **theory** (from a model or a source, untested here), **source** (quoted). Fixtures and limits close the page (§4).
 Words are the [glossary](../glossary.md)'s; the map of all decisions is [`README.md`](README.md). Corrected
-2026-12-02 by DESIGN-PAGES-FIX against the state of 15:30 UTC.
+2026-12-02 by DESIGN-PAGES-FIX against the state of 15:10 UTC.
 
 ## 1 · Which delivery comes first
 

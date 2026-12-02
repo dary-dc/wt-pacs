@@ -7,7 +7,7 @@ Every number keeps its label: **measured** (a row timed it), **derived** (comput
 (a model or a source, untested here), **source** (quoted), **assumed** (a value chosen where no source or
 measurement gives one). Fixtures and limits close the page (§5). Words are the [glossary](../glossary.md)'s; the map
 of all decisions is [`README.md`](README.md); every part and thread is drawn in [`ARCHITECTURE.md` §The
-system](../ARCHITECTURE.md). Corrected 2026-12-02 by DESIGN-PAGES-FIX against the state of 15:30 UTC.
+system](../ARCHITECTURE.md). Corrected 2026-12-02 by DESIGN-PAGES-FIX against the state of 15:10 UTC.
 
 ## 1 · One entry for the app: `View`
 
@@ -42,7 +42,7 @@ over with `transferControlToOffscreen`); the page sends it intents and never tou
 *page view*, ran the controller on the page's thread with a separate paint worker. **Decided 12-02 for phones and
 desktops** by the coordinator under the owner's rule of Amendment 2 ("one view is picked for Friday"), from phone
 round 2 ([VIEW-DECISION](https://github.com/dary-dc/wt-pacs/blob/b659abd1aa939424644d31967270d87144d0553d/docs/queue/VIEW-DECISION.md)).
-The release still defaults to `?view=page` (`viewer.js`, 12-02 15:30); PR 466 removes the page view, its last commit
+The release still defaults to `?view=page` (`viewer.js`, 12-02 15:10); PR 466 removes the page view, its last commit
 to be tagged `view/page-last`: its review found no blocker in what it does, but it conflicts with six PRs merged since,
 so a fix row rebuilds and re-times it before it can merge.
 

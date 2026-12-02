@@ -5,7 +5,7 @@ WebTransport is the one wire** (§1), **why the reader's asks go before the bulk
 (§3), and **how the server reads a frame** (§4). Written 2026-12-02 by row DESIGN-PAGES-WIRE from pushed results
 only; nothing was run for it. Every number keeps its label: **measured** (a row timed it), **derived** (computed from
 measured inputs), **theory** (from a model or a source, untested here), **source** (quoted). Fixtures and limits
-close the page (§5). Words are the [glossary](../glossary.md)'s; the map of all decisions is [`README.md`](README.md). Corrected 2026-12-02 by DESIGN-PAGES-FIX against the state of 15:30 UTC.
+close the page (§5). Words are the [glossary](../glossary.md)'s; the map of all decisions is [`README.md`](README.md). Corrected 2026-12-02 by DESIGN-PAGES-FIX against the state of 15:10 UTC.
 What is sent (the AV1 view, the exact series, the resolution preview) is [`delivery.md`](delivery.md); what the
 browser does with it, [`client.md`](client.md).
 
