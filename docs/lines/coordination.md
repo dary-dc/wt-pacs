@@ -74,7 +74,7 @@ The fix writes on these answers, marked provisional. Also open, not urgent: the 
 * **12-01 14:00 UTC: coordination continues in a local session on the owner's machine.** The owner's answers to
   questions (1)-(8) are the week's queue's Amendment 2. Rows run through the local account's queue-worker routines
   (A, B, C), re-pointed at `docs/queue-2026-11-30.md`; the phone round runs in its own local session.
-* **12-02 21:40 UTC: the owner is back; a local session coordinates.** The tag `view/page-last` is pushed (`23367a270`).
+* **12-02 21:40 UTC: a local session coordinates.** The tag `view/page-last` is pushed (`23367a270`).
   FIT-SWITCH and PR 461 had no row left to finish them: four rows appended, with RELEASE-REVIEW's brief, which was
   missing. Still owed: DEMO-DEPLOY's commands, kept outside this repository.
 * Workers' `heartbeat` times have been written wrong (in the future); trust the commit times.
@@ -197,7 +197,8 @@ not repeated here.
 * Routine prompts in plain ASCII; a prompt containing a `file:line`-style reference has been rejected by the API
   (bisect with `update` if a body is refused).
 * The repository is public. No private product or vendor names, nothing about any deployment host, no person's
-  schedule or details beyond the commit author. On the owner's machine a commit hook scans for the forbidden terms;
+  schedule or details beyond the commit author, and no team activity (meetings, presentations, what is shown to whom
+  and when): documents are about the project. Presentations are never pushed. On the owner's machine a commit hook scans for the forbidden terms;
   a cloud session has no such hook and no term list (it is never committed), so it writes in this project's own
   words and, when unsure, asks. Work for the private projects is not coordinated from here.
 
