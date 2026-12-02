@@ -1117,11 +1117,11 @@ const ranges = (fills) => fills.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)
 const cachedAhead = () => posted.filter((m) => m.kind === "cached" && m.ahead).map((m) => m.index);
 
 /** A series of 40 single frames wanted from 0, its first 10 decoded, the opening run's 10 frames 2 s apart: G·T is five frames. */
-async function keepAheadWorld(name, root = standInRoot()) {
-  const world = await cacheWorld(name, root, { keepAhead: true, perDecoder: 10 });
+async function keepAheadWorld(name, root = standInRoot(), { decodeFirst = 10, ...config } = {}) {
+  const world = await cacheWorld(name, root, { keepAhead: true, perDecoder: 10, ...config });
   performance.now = () => clock;
-  await onmessage({ data: { kind: "want", indices: Array.from({ length: 40 }, (_, i) => i), decodeFirst: 10 } });
-  for (let i = 0; i < 10; i++) {
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 40 }, (_, i) => i), decodeFirst } });
+  for (let i = 0; i < decodeFirst; i++) {
     clock = 1000 + 2000 * i;
     world.w.onFill(frame(i));
   }
@@ -1148,6 +1148,19 @@ async function theKeepPartIsKeptAGroupARun() {
   performance.now = realNow;
 }
 if (built) await theKeepPartIsKeptAGroupARun();
+
+/** Test K6: in groups of 4, the keep part asks a whole group a run, the next only once its last frame is here. Mutant: no wait for the run on the wire. */
+async function theKeepPartAsksAWholeGroupARun() {
+  const { w } = await keepAheadWorld("keep-groups", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
+  for (let i = 8; i < 12; i++) {
+    clock += 100;
+    w.onFill(frame(i));
+    await tick();
+  }
+  check(ranges(w.fills) === "0-7,8-11,12-15", `one group a run (${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await theKeepPartAsksAWholeGroupARun();
 
 /**
  * Test K2: a keep-part frame the decode part wants by its arrival is decoded, not kept; one kept earlier is read and
@@ -1217,5 +1230,5 @@ async function aRefusedKeepRunIsDropped() {
 }
 if (built) await aRefusedKeepRunIsDropped();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a kept frame reached, written during the keep part, a failed first decode, a refused run: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run: ok");
 process.exit(failed ? 1 : 0);
