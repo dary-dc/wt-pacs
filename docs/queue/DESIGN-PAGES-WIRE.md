@@ -36,4 +36,4 @@ trip at the start; that is why the WebSocket is a URL switch to measure next wee
 blocked. The browser alone decides the order: what the reader asks for jumps ahead of the background download, and
 the one price is that a jump waits for what is already in flight, about half a second at a typical cellular rate
 (derived). The server reads a cached frame in about 60 microseconds and uses io_uring only on a miss; serving
- exact cost about 1.5 s of server CPU a session (measured before the cache). Owner decisions: none.
+the largest volume exact cost about 1.5 s of server CPU a session (measured before the cache). Owner decisions: none.
