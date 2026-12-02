@@ -1,14 +1,12 @@
 state: started
 started: 2026-12-02 11:06 UTC
-heartbeat: 2026-12-02 11:34 UTC
+heartbeat: 2026-12-02 11:35 UTC
 by: FTocJ9fh
-outputs: merged tree on claude/simplify-build-settings-merged 40ee301cc (merge c9c89c5f4 + review minors), not yet on claude/eval-release
+outputs: final merged tree claude/simplify-build-settings-merged-2 e58d02492 (on claude/eval-release 771e18524), not yet pushed to claude/eval-release; rows docs/queue/SIMPLIFY-BUILD-SETTINGS-REVIEW/
 ## Resume
-Merged tree pushed: claude/simplify-build-settings-merged 40ee301cc = claude/eval-release 32a70edcf + PR 461 (merge c9c89c5f4,
-11 conflicts with PR 458/453 resolved by keeping both sides' removals) + review minors (gate.sh depth-cut label,
-design.html open settings, docs/lines). Node mutants (7) re-run on it: all killed. First gate run: all green up to the
-docker decoder rebuild (no daemon); dockerd started, full gate re-running (log /tmp only).
-Next: gate green -> interleaved timing merged vs 32a70edcf (optional) -> findings into PR 461 body -> fast-forward
-claude/eval-release to 40ee301cc (git push origin 40ee301cc:claude/eval-release after git fetch; it is a --no-ff merge
-commit on top of 32a70edcf) -> close PR 461 with a comment.
+claude/eval-release moved to 771e18524 (PR 460). Re-merged: claude/simplify-build-settings-merged-2 e58d02492 = 771e18524
++ PR 461 (merge 45c89097a, conflicts taken from c9c89c5f4, which PR 460 does not touch) + minors (e58d02492). Client
+code identical to 40ee301cc, where the 8 mutants were killed and the timing ran (no slowdown). Full gate running on
+e58d02492. Next: gate green -> PR 461 body findings -> git push origin e58d02492:claude/eval-release (fast-forward;
+fetch first) -> close PR 461 -> state done.
 ## Result
