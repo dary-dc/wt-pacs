@@ -1,0 +1,7 @@
+{"unmutated": {"crafted": 0, "product": 0, "dev": 0}}
+{"mutant": "M1 the URL ignored", "exit": 1, "killed": true, "last": ["crafted links: 2 failing"]}
+{"mutant": "M2 ws mapped to the WebTransport bundle", "exit": 1, "killed": true, "last": ["crafted links: 1 failing"]}
+{"mutant": "M3 --product without the ws bundle", "exit": 1, "killed": true, "last": ["\u26a1 Done in 4ms"]}
+{"mutant": "M4 ts mapped to the ws bundle", "exit": 1, "killed": true, "last": ["crafted links: 2 failing"]}
+{"mutant": "M5 entrypoint origin without wss:", "exit": 1, "killed": true, "last": ["crafted links: 1 failing"]}
+{"mutant": "M6 dev host policy without wss:", "exit": 1, "killed": true, "last": ["FAILED (failures=4)"]}
