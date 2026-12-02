@@ -65,7 +65,10 @@ allows.
 
 ## Checks
 
-* Gate: see `gate.txt` here (full, on a fresh worktree of `370d55caa`).
+* Gate: **full, green** on a fresh worktree of `370d55caa` (`GATE OK in 425 s`), `gate.txt` here. The decoders'
+  rebuild read the base from `mirror.gcr.io` at the same digest after Docker Hub's 429 (local, reverted): "rebuilt to
+  the committed bytes"; the three absence checks green. Skips are the gate's own: numpy, DICOM ingest, fetched
+  stacks, lavapipe, nginx, Firefox.
 * Fixtures and limits (the rows'): `dbts_b1-q8-g8` (23.2 MB) and `dbts_b1` (107.4 MB), one DBT volume, no
   ultrasound clip; F fills the view's window, about 7.5 MB, not the whole series; one 4-vCPU cloud container, headless
   Chromium, software decode; the userspace relay with its link models *assumed*, voiding 38 of 189 deep visits at
