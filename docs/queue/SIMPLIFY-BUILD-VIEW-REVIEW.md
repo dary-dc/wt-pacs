@@ -2,7 +2,7 @@ state: done
 started: 2026-12-02 13:10 UTC
 heartbeat: 2026-12-02 13:11 UTC
 by: zkzfSDMg
-outputs: findings in PR 466's body (§Review); SIMPLIFY-BUILD-VIEW-FIX and -FIX-REVIEW appended; docs/lines/client.md §One view on claude/simplify-build-view
+outputs: findings in PR 466's body (§Review); SIMPLIFY-BUILD-VIEW-FIX and -FIX-REVIEW appended; docs/lines/client.md §One view on claude/simplify-build-view 41cb39dd3
 ## Resume
 Done. Not merged: B1 open. Next: SIMPLIFY-BUILD-VIEW-FIX (another session), then -FIX-REVIEW, which merges PR 466.
 ## Result
