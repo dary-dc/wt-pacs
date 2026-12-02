@@ -2207,7 +2207,8 @@ mod tests {
     /// Does not pin the last frame delivered — QUIC may already hold one.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn end_stream_stops_a_fill_on_the_wire() {
-        let frames = 64u32;
+        // Past the client's 100 concurrent streams, so the fill cannot be all written before `EndStream`.
+        let frames = 160u32;
         wire_test(frames, |mut control, mut media| async move {
             control
                 .write_all(
