@@ -2241,6 +2241,70 @@ mod tests {
         .await;
     }
 
+    /// **An ask is not queued behind the fill.** With the whole fill written and the server's
+    /// datagrams lost while the ask comes, a fresh ask for the fill's last frame finishes before
+    /// most of the fill, that frame's own copy among them. `docs/adr/stream-shape.md` §Asks first.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_ask_finishes_ahead_of_the_fill_queued_before_it() {
+        let (frames, asked) = (64u32, 63u32);
+        let fx = Fixture::new(frames);
+        let tuning = TransportTuning { send_window: Some(64 << 20), ..TransportTuning::default() };
+        let server = tokio::spawn(run_server(ServeConfig { tuning, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+
+        // The server's datagrams are dropped while `dark`; the client's always pass.
+        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        let relay = front.local_addr().expect("relay addr");
+        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
+        back.connect(("127.0.0.1", fx.port)).await.expect("relay upstream");
+        let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let darkened = dark.clone();
+        let relaying = tokio::spawn(async move {
+            let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
+            let mut client = None;
+            loop {
+                tokio::select! {
+                    Ok((n, from)) = front.recv_from(&mut up) => {
+                        client = Some(from);
+                        back.send(&up[..n]).await.ok();
+                    }
+                    Ok(n) = back.recv(&mut down) => {
+                        if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
+                            front.send_to(&down[..n], to).await.ok();
+                        }
+                    }
+                }
+            }
+        });
+
+        let connection = client(pinned(fx.cert_hash)).connect(format!("https://{relay}/")).await.expect("session");
+        let (mut control, _recv) = open_control(&connection).await;
+        dark.store(true, std::sync::atomic::Ordering::Relaxed);
+        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: None, to: None }).await.expect("fill");
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        dark.store(false, std::sync::atomic::Ordering::Relaxed);
+
+        let (done, mut finished) = tokio::sync::mpsc::unbounded_channel();
+        let accepting = tokio::spawn(async move {
+            while let Ok(mut uni) = connection.accept_uni().await {
+                let done = done.clone();
+                tokio::spawn(async move { done.send(read_envelope(&mut uni).await.0).ok() });
+            }
+        });
+        let mut order = Vec::new();
+        while let Ok(Some(idx)) = tokio::time::timeout(Duration::from_secs(3), finished.recv()).await {
+            order.push(idx);
+        }
+        let at = order.iter().position(|&f| f == asked).expect("the ask was never served");
+        assert!(order.len() > frames as usize / 2, "the fill was not queued when the ask came: {order:?}");
+        assert!(at < order.len() / 2, "frame {asked} first finished {at}th of {}: {order:?}", order.len());
+        accepting.abort();
+        relaying.abort();
+        server.abort();
+    }
+
     /// A data request during a fill ends the fill and is then served.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn request_frame_during_fill_switches_to_on_demand() {
