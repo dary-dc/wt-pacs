@@ -99,7 +99,7 @@ The pair is fetched and checked while the optimal-quality series dials: its fram
 or labelled before the check passes (`Controller`'s `paintAfter`, in either view); a refused pair is said by name, the
 session closed, and nothing painted (*corrected 2026-11-24*: the refusal came before anything dialled). A
 second downloader, one decoder and no fill, dials it once the optimal-quality series is connected, in either view. The
-**lossless** button, or `l`, asks the controller for the current frame exact: frame *i* of the exact series is asked, held beside the frame store (never in it, never cached, nothing else asked or evicted), and
+**lossless** button, or `l`, asks the controller for the current frame exact: frame *i* of the exact series is asked, held beside the frame store (never in it, never cached on this tree: the coded cache decided 2026-12-01 keeps it too, built by PR 458; nothing else asked or evicted), and
 painted in place of the optimal-quality frame once its digest matched; it stays until the reader steps off the frame or
 presses the button again. An optimal-quality frame has no digest (the ingest writes none for it,
 `ingest/coded-frames/lossy_test.py`), so its `exact` is `"unchecked"`: nothing checks it against the encoder's
