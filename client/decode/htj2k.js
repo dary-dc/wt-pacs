@@ -56,7 +56,9 @@ function decodeWith(dec, bytes, level) {
   // Already a Uint8Array over the transferred buffer; wrapping it again is a copy. docs/decode/README.md §The range pass
   dec.getEncodedBuffer(bytes.length).set(bytes);
   dec.readHeader();
-  dec.decodeLevel(level);
+  // decode() for a whole frame: the prebuilt package that can stand in for this build has no decodeLevel.
+  if (level) dec.decodeLevel(level);
+  else dec.decode();
   const info = dec.getFrameInfo();
   const out = dec.getDecodedBuffer();
   const wide = info.bitsPerSample > 8;
