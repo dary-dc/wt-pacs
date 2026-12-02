@@ -104,7 +104,9 @@ lands, these go: the page's Controller and FrameStore, the paint worker as a wor
 inside the view worker), `?view=`, and the page view's direct asks (§A jump, path (a)); every step then goes through
 the want; and the cine moves onto the view worker's clock. At `9be698166` the cine timer is the page's `setInterval`
 in both (`client/view/view.js` `play`); the view worker's own clock (`clock.js` `Cine`) is reached only by a lab
-harness.
+harness. (*Corrected 2026-12-02*: PR 466 merged into `claude/eval-release` at `fa513fc8f`; what it said would go is gone,
+and the cine runs on the view worker's `timeout`. The flows below are drawn at `9be698166`: read their page-view paths
+as history, `docs/lines/client.md` §One view.)
 
 **What crosses each hop.** Coded bytes cross once, downloader → decoder, transferred (no copy); pixels are written
 once into a `SharedArrayBuffer` by the decoder and cross decoder → consumer on a port the downloader handed out, so
