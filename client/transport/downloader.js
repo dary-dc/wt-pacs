@@ -75,8 +75,6 @@ const copies = new Map();
 let quietNow = null;
 /** `cfg.keepAhead` (`?window=v0`): the want past its first `decodeFirst` frames, fetched a group a run and kept coded. docs/client/evidence/ask-model.md §12.1 */
 let keepOrder = [];
-/** Keyframes kept on arrival: the rest of each one's group is kept too. */
-const keptGroups = new Set();
 /** Frames the keep part asks no more: refused by the wire, or asked again once after a kept copy failed its decode. */
 const unkept = new Set();
 const refetched = new Set();
@@ -247,7 +245,7 @@ function arrived(index, frame) {
   // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/adr/frame-path.md §Experiment 2, *Run*;
   // so is a second copy of a frame in hand, a head that crossed on the run and on its ask.
   if (rec?.state !== "wire") return;
-  if (keptOnArrival(index, rec)) return void keepAhead(index, frame.bytes);
+  if (keptAhead(rec, index)) return void keepAhead(index, frame.bytes);
   order.delete(index);
   if (rec.priority === "ask") forgetEnded();
   rec.stamps.lastByte = abs();
@@ -299,7 +297,7 @@ function setWant(indices, decodeFirst = indices.length) {
 
 /** The keep part, once the decode part owes nothing and a run has been timed: one group a run, as far as G·T bytes. */
 function serveKeep() {
-  if (!keepOrder.length || !goodput || wanted.size || asksInFlight || owedAsks().length || !session || session.stats().closed) return;
+  if (!keepOrder.length || wanted.size || asksInFlight || owedAsks().length || !session || session.stats().closed) return;
   const frameBytes = arrivals.bytes / arrivals.frames;
   if (cache.room() < groupLength() * frameBytes) return;
   const askable = (i) => !cache.has(i) && !records.has(i) && !unkept.has(i);
@@ -312,14 +310,11 @@ function serveKeep() {
   issueFill();
 }
 
-/** A keep-part frame is kept, not decoded, unless its keyframe arrived inside the decode part: a group follows its keyframe. */
-function keptOnArrival(index, rec) {
+/** A keep-part frame is kept, not decoded, unless the decode part wants it by now; a kept frame it wants later is read from the cache, so a group's chain holds. */
+function keptAhead(rec, index) {
   if (rec.priority !== "keep") return false;
-  const key = index - (index % groupLength());
-  const kept = isKey(index) ? !order.has(index) : keptGroups.has(key) || !order.has(index);
-  if (isKey(index)) kept ? keptGroups.add(key) : keptGroups.delete(key);
-  if (!kept) rec.priority = "fill";
-  return kept;
+  if (order.has(index)) rec.priority = "fill";
+  return rec.priority === "keep";
 }
 
 function keepAhead(index, bytes) {
@@ -469,24 +464,30 @@ function fillHandlers(from, to) {
       if (first) bytes += frame.bytes.length;
       else first = t;
       if (frame.frameIndex === to && t > first) goodput = bytes / (t - first);
+      // A run the arrival started is on the wire already: a second issue would end it and send it again.
+      const runs = issued;
       arrived(frame.frameIndex, frame);
-      if (frame.frameIndex === to) issueFill();
+      if (frame.frameIndex === to && issued === runs) issueFill();
     },
     // A refused range is one frame_error at `from`, so the run fails whole.
     onError: (_index, reason) => {
       if (gen !== generation || ep !== epoch || lost()) return;
+      const runs = issued;
       for (let i = from; i <= to; i++) if (wanted.has(i)) fail(i, reason);
-      issueFill();
+      if (issued === runs) issueFill();
     },
   };
 }
 
+/** Runs issued this session, so a run's last frame can tell whether its arrival issued the next. */
+let issued = 0;
 function issueFill() {
   if (asksInFlight > 0 || !session || session.stats().closed) return;
   const run = nextRun();
   if (!run) return;
   const { onFrame, onError } = fillHandlers(run.from, run.to);
   session.fillFrames(run.from, run.to, onFrame, onError);
+  issued += 1;
   issuedAt = performance.now();
   watch();
 }
@@ -840,7 +841,6 @@ async function command(e) {
       ended.clear();
       copies.clear();
       keepOrder = [];
-      keptGroups.clear();
       for (const d of decoders) d.next = null;
       asksInFlight = 0;
       try {

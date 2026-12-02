@@ -1,6 +1,6 @@
 // node client/view/controller.test.mjs — the controller and the frame store, with a recording paint and a fake downloader client.
 import assert from "node:assert/strict";
-import { asPainted, Controller, wantFrom } from "./controller.js";
+import { asPainted, Controller, wantFrom, windowOrder } from "./controller.js";
 import { windowTable } from "../paint/voi.js";
 
 const tests = [];
@@ -632,6 +632,41 @@ test("a scroll through a group after a jump into it asks nothing", async () => {
     for (let i = 22; i < 21 - (21 % g) + g; i++) await c.show(i);
     assert.deepEqual(calls, ["ask 21"], `G = ${g}`);
   }
+});
+
+/**
+ * Keep-ahead's order: moving, the reader's group, then the groups ahead by distance, then behind; still, nearest first.
+ * Its decode part is the groups the window holds, at least two. Mutants: no side term; no floor of two groups.
+ */
+test("keep-ahead ranks the groups ahead of a moving reader first, and decodes the window's groups", () => {
+  const groupsOf = (order) => [...new Set(order.map((i) => i >> 3))].join();
+  const forward = windowOrder(20, 50, 16, 8, new Set(), 1);
+  assert.equal(groupsOf(forward.order), "2,3,4,5,6,1,0");
+  assert.equal(forward.decode, 16);
+  assert.equal(forward.order.length, 50);
+  assert.equal(groupsOf(windowOrder(20, 50, 16, 8, new Set(), -1).order), "2,1,0,3,4,5,6");
+  assert.equal(groupsOf(windowOrder(20, 50, 16, 8).order), "2,3,1,4,0,5,6");
+  assert.equal(windowOrder(20, 50, 4, 8).decode, 16);
+  assert.deepEqual(windowOrder(5, 12, 3, 1, new Set(), 1).order.slice(0, 5), [5, 6, 7, 8, 9]);
+  assert.equal(windowOrder(5, 12, 3, 1).decode, 3);
+});
+
+/**
+ * Under keep-ahead the store is sent the whole series, the frames to decode first and counted; a frame past the
+ * budget is let go from outside the decode part only. Mutant: the store's wanted set is the whole order.
+ */
+test("keep-ahead sends the series with its decode count, and the store holds the decode part", () => {
+  const sent = [];
+  const c = new Controller({ meta: { frameCount: 12, width: 3, height: 2 }, fillMode: true, keepAhead: true, budget: 3, size: { width: 2, height: 3, dpr: 1 }, emit: () => {}, paint: () => ({}) });
+  c.store.downloader = { want: (misses, decodeFirst) => sent.push([misses.length, decodeFirst]) };
+  c.show(5);
+  assert.deepEqual(sent.at(-1), [12, 3]);
+  c.show(6);
+  assert.deepEqual(sent.at(-1), [12, 3]);
+  for (const i of [5, 6, 7, 8]) c.take(frame(i));
+  assert.deepEqual([5, 6, 7, 8].filter((i) => c.store.has(i)), [6, 7, 8]);
+  c.show(7);
+  assert.deepEqual(sent.at(-1), [9, 1]);
 });
 
 let failed = 0;

@@ -76,6 +76,7 @@ async function noStoreKeepsOneSeriesInMemory() {
   await cache.write(1, new Uint8Array(half));
   await cache.write(2, new Uint8Array(half));
   check(cache.has(1) && !cache.has(2), `a frame past ${MEMORY_BYTES} bytes is not kept`);
+  check(cache.room() === MEMORY_BYTES - half - 64, `its room is what memory has left (${cache.room()})`);
 }
 await noStoreKeepsOneSeriesInMemory();
 
@@ -88,5 +89,25 @@ async function aWriteInFlightIsRead() {
 }
 await aWriteInFlightIsRead();
 
-console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, a flipped byte, a full store, no store, a write in flight: ok");
+/**
+ * Keep-ahead's rule 4: a frame dropped while its write waits is never written, and one on disk is removed. Mutant: a
+ * waiting write lands after its drop. ask-model.md §12.1
+ */
+async function aDroppedFrameIsGone() {
+  const root = standInRoot();
+  const open = Promise.withResolvers();
+  const cache = await openCache(series, { root: async () => root, quiet: () => open.promise });
+  const writing = cache.write(6, bytesOf(6));
+  check(cache.waitingPeak() === 64, `its bytes wait for the write (${cache.waitingPeak()})`);
+  await cache.drop(6);
+  open.resolve();
+  await writing;
+  check(!cache.has(6) && (await frameFile(root, series.key, 6).catch(() => null)) === null, "a frame dropped while its write waits is never written");
+  await cache.write(7, bytesOf(7));
+  await cache.drop(7);
+  check(!cache.has(7) && (await frameFile(root, series.key, 7).catch(() => null)) === null, "a frame on disk is removed");
+}
+await aDroppedFrameIsGone();
+
+console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, a flipped byte, a full store, no store, a write in flight, its room, a drop: ok");
 process.exit(failed ? 1 : 0);
