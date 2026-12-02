@@ -1,15 +1,15 @@
 state: done
-started: 
+started: 2026-12-02 15:07 UTC
 heartbeat: 2026-12-02 15:13 UTC
 by: 2UdvB3Dy
-outputs: claude/design-pages da2f9857f (PR 469), claude/design-pages-map c01435112 (PR 465); §Fix in both PR bodies
+outputs: claude/design-pages a0083616e (PR 469), claude/design-pages-map 0192fd8e0 (PR 465); §Fix in both PR bodies
 ## Resume
 Done. Every blocker corrected in place (W1-W4, D1-D4, C1-C6 on PR 469; R1-R3 on PR 465), nits taken where cheap,
 what changed written finding by finding under each body's §Review as §Fix. Next: DESIGN-PAGES-FIX-REVIEW (a session
 that wrote none of it) re-reads and merges 465 then 469 by the rule; the docs/lines/release.md first-line conflict
 keeps both sides.
 ## Result
-* Fixed against the state of 12-02 15:30 UTC: window v0 built and refused as default (WINDOW-V0-TIMED), PR 458 and
+* Fixed against the state of 12-02 15:10 UTC: window v0 built and refused as default (WINDOW-V0-TIMED), PR 458 and
   464 merged, PR 466 awaiting its rebuild, the carriers timed (WS-VS-WT-CELLS), CACHE-INV-* this week's rows.
 * Each number re-read at its source: Chromium's dial 2.1-2.5 RTT (native 2.12), AV1's 0.51-0.77, two fill cells, the
   ring's three hosts; the owner's level rule against the build's level 1; crossovers 77/97/357 as link profiles §5;
