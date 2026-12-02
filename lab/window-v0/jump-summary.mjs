@@ -17,11 +17,19 @@ function interval(a, b) {
   return [r[50], r[1949]];
 }
 const packets = (row) => Number(row.udp?.[0]?.match(/server->client sent (\d+)/)?.[1] ?? NaN);
-const MEASURES = { jumpMs: (r) => r.jumpMs, fillMs: (r) => r.fillMs, firstShown: (r) => r.firstShown, packets };
+const sum = (v) => v.reduce((a, b) => a + b, 0);
+// S: the pass's steps, forward then back; a step over 100 ms is one a reader sees wait.
+const half = (r, back) => r.steps && (back ? r.steps.slice(r.steps.length / 2) : r.steps.slice(0, r.steps.length / 2));
+const MEASURES = {
+  jumpMs: (r) => r.jumpMs, fillMs: (r) => r.fillMs, firstShown: (r) => r.firstShown, packets,
+  forwardMs: (r) => half(r, false) && sum(half(r, false)), backMs: (r) => half(r, true) && sum(half(r, true)),
+  forwardOver100: (r) => half(r, false)?.filter((s) => s > 100).length, backOver100: (r) => half(r, true)?.filter((s) => s > 100).length,
+};
+const keyOf = (r) => `${r.id ?? "dbts_b1-q8-g8"} ${r.form} ${r.cell}`;
 
-const keys = [...new Set(rows.map((r) => `${r.form} ${r.cell}`))];
+const keys = [...new Set(rows.map(keyOf))];
 for (const key of keys) {
-  const cell = rows.filter((r) => `${r.form} ${r.cell}` === key);
+  const cell = rows.filter((r) => keyOf(r) === key);
   const kept = cell.filter((r) => !r.void && !r.error);
   const by = (label) => kept.filter((r) => r.label === label);
   console.log(`\n${key}: ${cell.length} visits, ${kept.length} kept (${cell.filter((r) => r.void).length} void, ${cell.filter((r) => r.error).length} errors)`);
