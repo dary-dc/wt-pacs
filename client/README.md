@@ -193,6 +193,45 @@ matched the encoder's reconstruction; no such digest exists).
 
   Not run: a GPU, hardware decode, a phone, a real link, Chrome itself rather than Chromium.
 
+**Deliveries** (2026-12-02, FIT-SWITCH; the owner's three candidates, `docs/queue-2026-11-30.md` Amendment 3). One URL
+setting, `?delivery=`, picks what a page served an AV1 view shows first; every one ends on the same exact frames,
+each checked by its digest:
+
+| `delivery` | first | then | served from |
+| --- | --- | --- | --- |
+| `view` (default) | the AV1 view | the exact frame on request (above) | the served series |
+| `exact` | the exact series' frames, whole | — | `/series/<exactSeries>/metadata` |
+| `level` | each frame's **resolution preview** | each frame whole, painted in its place | `/series/<exactSeries>-level/metadata` |
+
+*The resolution preview.* An HTJ2K codestream holds its frame at every level of its wavelet transform: level *L* is the
+frame with each side halved *L* times, rounded up, and today's codestreams (resolution first) carry it in a prefix
+(27.3 % of the contract's grey frame at level 1, *measured* by `decode/level.test.mjs`; 26.9–27.3 % of a `dbts_b1`
+frame, *measured* on `claude/delivery`, `lab/delivery/README.md`). A **level series** beside the exact series carries
+each frame twice over: entry *i* < F is frame *i*'s smallest prefix that decodes at *L* to what its whole codestream
+decodes to there, entry F + *i* the rest; its metadata is the exact series' with `resolutionPreview: { level }`
+(`scripts/level-series.mjs`, which `scripts/demo-series.sh` runs with *L* = 1 beside each exact series). The page asks
+the prefixes first, then the rests; the downloader joins a rest to its prefix (kept for the session) before the
+decode; the decoder decodes an entry below F at *L* (`decodeLevel`, the product's OpenJPH build) and the rest whole,
+checked by the frame digest; the controller keys its store by entry and paints a frame's whole over its level
+picture, which it then lets go. A level picture is exact against the codestream at *L* (the 5/3 low band, which
+`decode/level.test.mjs` checks against a witness sharing no code with OpenJPH), not the frame resampled, and no digest
+checks it in the page: its mark says *resolution preview · level L*. Window and level act on its samples at full depth.
+
+*Where it applies.* The level is used where the frame shrinks onto the canvas, in device pixels, by 2^*L* or more,
+so the painter only scales down (`viewer/pair.js` `levelOn`; never stretched: Amendment 3). Elsewhere the page shows
+the exact series and says why on its status line. With *L* = 1, a `dbts_b1` frame (2560 × 3328) on a phone held
+upright (1080 × 2100) uses it (shrink 2.37, *derived*); `dbts_a1` (1142 × 1785) and `dbts_c1` (976 × 2513) on the same
+phone do not (1.06 and 1.20).
+
+*What it costs.* A rest is joined to its prefix by a copy in the downloader; the prefixes stay in its memory for the
+session (about 27 % of the series' coded bytes), so a rest asked again still finds its own. A frame whose whole frame
+was let go is asked again prefix first. `level` and `exact` fetch the delivered series' metadata after the view's, one
+more round trip before the dial. Its timing is §*Deliveries, timed* below.
+
+*Limits.* One level a series (*L* = 1 by default): a canvas that would take level 2 is shown level 1, scaled down.
+The deploy image serves no level series yet (`dev-server.py --level-metadata --level-transport` does). In on-demand
+mode (`fill=0`) a step asks only the level picture. A level picture's coordinates under the cursor are the level's.
+
 **Optimal quality, for a presenter** (*proposed*, 2026-11-11, on `claude/demo-fixes-0`). What someone who shows the
 demo must be able to explain, essentials first. One frame's path, from the page's request to the label, for both
 series of a pair, under the default view (`?view=page`, no URL flags):
