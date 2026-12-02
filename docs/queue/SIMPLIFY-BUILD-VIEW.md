@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-02 04:26 UTC
-heartbeat: 2026-12-02 04:36 UTC
+heartbeat: 2026-12-02 04:42 UTC
 by: ubTa7H23
-outputs: claude/simplify-build-view 0c2dd9df5 (client), the lab and checks commit after it; tag view/page-last NOT pushed (the git proxy refused the tag, HTTP 403; REST refused too)
+outputs: claude/simplify-build-view 1d7bc1d7e (client 0c2dd9df5, lab/checks 608c3f422, docs 1d7bc1d7e); tag view/page-last NOT pushed (the git proxy refused it, HTTP 403; the docs name 014822c5e and the command)
 ## Resume
 2026-12-02 04:28 UTC: inputs read (simplify-fable.md §6.2 C1, P4-P8; VIEW-DECISION: the view worker; round_plan.mjs START_FIX,
 the four on). Work on branch claude/simplify-build-view from claude/eval-release 014822c5e, worktree /home/user/view.
@@ -22,3 +22,10 @@ stacks_end_to_end.sh). Unit tests pass; 10 mutants killed (mutation script /tmp/
 container; it is 10 lines, re-creatable from the PR body). Now: the full gate (scripts/gate.sh, CARGO_TARGET_DIR
 /home/user/target) running in the background, log /tmp/claude-0/gate.log; then docs (client README, lines/client.md,
 frame-path.md), then the timed ABBA (SIMPLIFY-BUILD-SETTINGS/run.sh's harness, parent tree at 014822c5e).
+
+2026-12-02 04:42 UTC: step 4 (docs) pushed: client README, docs/lines/client.md §One view, design.md, defaults.md, glossary,
+frame-store-owner.md, paint README. Comment budget ok, links 0 unresolved. Gate --quick running (log
+/tmp/claude-0/gate.log). Next: the timed cells, /tmp/claude-0/timing/{make.sh,run.sh} (copied to
+docs/queue/SIMPLIFY-BUILD-VIEW/ when they run): arms A (parent 014822c5e default, the page view), W (parent, view
+worker + the four settings), B (branch); fill+cine and on demand; 12 rotated rounds. Parent tree /home/user/parent
+(vendor and wasm pkg copied from /home/user/view).
