@@ -148,7 +148,7 @@ async function scriptThatDoesNotLoad() {
 }
 await scriptThatDoesNotLoad();
 
-/** `metrics` is answered by the downloader's reply, in order; a client that ends answers what is still waiting, with no counters. */
+/** `metrics` is answered by the downloader's reply, in order; a client that ends answers what is still waiting, and every later ask at once, with no counters. */
 async function metricsAreAnswered() {
   let worker;
   globalThis.Worker = class {
@@ -170,6 +170,8 @@ async function metricsAreAnswered() {
   worker.onmessage({ data: { kind: "closed", reason: "gone" } });
   const after = await Promise.race([waiting, new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
   check(after?.link === null && after.cached === 0, `an ended client answers with no counters (${JSON.stringify(after)})`);
+  const late = await Promise.race([client.metrics(), new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
+  check(late?.link === null, `an ask after the end is answered at once (${JSON.stringify(late)})`);
 }
 await metricsAreAnswered();
 

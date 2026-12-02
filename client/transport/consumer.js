@@ -183,8 +183,9 @@ export class DownloaderClient {
     return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], exact: structuredClone(this.#exact) };
   }
 
-  /** The session's link counters, null where the browser keeps none, and the frames the cache holds: `?metrics=1`. */
+  /** For `?metrics=1`: the session's own counters (null where the browser keeps none), bytes in, frames cached. */
   metrics() {
+    if (this.#closedReason) return Promise.resolve({ link: null, cached: 0 });
     const answer = new Promise((r) => this.#metrics.push(r));
     this.#worker.postMessage({ kind: "metrics" });
     return answer;

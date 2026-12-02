@@ -52,6 +52,8 @@ let quietMs = 0;
 let sessionBytes = 0;
 /** When the last frame's bytes were all here: a frame's wire time starts at its ask or there, the later. */
 let lastByteAt = 0;
+/** Envelope bytes every session has delivered, for `?metrics=1`'s bandwidth. */
+let bytesIn = 0;
 let recycling = null;
 /** Set by `close`: a dial that opens after it is closed, not adopted. */
 let closed = false;
@@ -234,6 +236,7 @@ function arrived(index, frame) {
   wanted.delete(index);
   watch();
   sessionBytes += frame.bytes.length + 8;
+  bytesIn += frame.bytes.length + 8;
   if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) recycling ??= recycle().finally(() => { recycling = null; });
   const rec = records.get(index);
   // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/adr/frame-path.md §Experiment 2, *Run*;
@@ -756,7 +759,7 @@ async function command(e) {
       return void setWant(m.indices);
     }
     if (m.kind === "check") return void watch();
-    if (m.kind === "metrics") return void toConsumer({ kind: "metrics", link: (await session?.link?.()) ?? null, cached: cache?.count() ?? 0 });
+    if (m.kind === "metrics") return void toConsumer({ kind: "metrics", link: (await session?.link?.()) ?? null, bytesIn, cached: cache?.count() ?? 0 });
     // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void (m.gen === generation && records.delete(m.index));
     if (m.kind === "undelivered") {

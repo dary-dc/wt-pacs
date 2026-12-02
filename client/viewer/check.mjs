@@ -134,11 +134,7 @@ async function open(url) {
   }
   const { browser, context } = await chromium();
   try {
-    const { tab, r } = await tabOf(context, url);
-    // The panel's second poll is the first with a bandwidth.
-    if (METRICS) r.metrics = await tab.waitForFunction(() => /\d Mbit\/s/.test(document.getElementById("metrics").textContent) && document.getElementById("metrics").textContent,
-      null, { timeout: 5000 }).then((h) => h.jsonValue(), () => tab.locator("#metrics").textContent());
-    return r;
+    return (await tabOf(context, url)).r;
   } finally {
     await browser.close();
   }
@@ -234,7 +230,7 @@ function judge(name, r, requests, codec, decoder) {
   }
   for (const b of r.readbacks ?? []) say(!b.error && b.worst === 0, `frame ${b.i} at zoom 1 differs from the CPU reference: ${b.error ?? `worst |Δ| ${b.worst}`}`);
   if (process.argv.includes("--cine")) say(r.cine >= 3, `the cine showed ${r.cine} frames in 1.5 s`);
-  if (METRICS) say(r.metrics?.includes(`window ${r.n} of ${r.n}`) && /\d Mbit\/s · round trip \d+ ms · lost \d+ of \d+ sent/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);
+  if (METRICS) say(r.metrics?.includes(`window ${r.n} of ${r.n}`) && /\d Mbit\/s · round trip (\d+ ms · lost|not counted)/.test(r.metrics) && /mean download \d+ ms · decode \d+ ms · paint \d+ ms/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);
 }
 
 const summary = (name, r) => `${name}, client ${CLIENT}, view ${VIEW}: ${r.received}/${r.n} received, ${r.exact} exact, routes ${JSON.stringify(r.routes)}, renderer ${r.renderer}, ` +

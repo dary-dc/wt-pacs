@@ -1112,8 +1112,8 @@ if (built) await theOpeningRunAsksNothingKept();
 
 /**
  * `?metrics=1`: two frames asked together, each served 40 ms after the last, take about 40 ms of wire each, the second
- * timed from the first's last byte, not its own ask; `metrics` answers the session's counters and the frames kept.
- * Mutants: the wire time from the ask alone; `metrics` without the session's counters.
+ * timed from the first's last byte, not its own ask; `metrics` answers the session's counters, the bytes in and the frames kept.
+ * Mutants: the wire time from the ask alone; `metrics` without the session's counters; bytes in not counted.
  */
 async function theLinkIsAnswered() {
   const w = servedInOrder();
@@ -1133,7 +1133,8 @@ async function theLinkIsAnswered() {
   check(wire.length === 2 && wire.every((ms) => ms >= 35 && ms < 70), `each frame's wire time is about 40 ms (${wire.map(Math.round)})`);
   await onmessage({ data: { kind: "metrics" } });
   const link = posted.find((m) => m.kind === "metrics");
-  check(link?.link?.rttMs === 12 && link.cached === 0, `metrics answers the session's counters and no frame kept (${JSON.stringify(link)})`);
+  check(link?.link?.rttMs === 12 && link.cached === 0 && link.bytesIn === posted.filter((m) => m.kind === "frame").reduce((s, m) => s + m.wireBytes + 8, 0),
+    `metrics answers the session's counters, the envelope bytes in and no frame kept (${JSON.stringify(link)})`);
 }
 await theLinkIsAnswered();
 

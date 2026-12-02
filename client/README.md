@@ -552,10 +552,12 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
 * **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
   wherever it runs). The window's frames held of those it wants and how many lie held ahead in the reading direction;
   the frames the downloader's cache keeps and those it served; the mean wire, decode and paint times, a frame's wire
-  time from its ask or from the last frame's last byte, the later (stamped `wireMs` by the downloader); and from the
-  WebTransport session's own counters (`getStats`, where the browser has them), the bytes in over the last second, the
-  smoothed round trip, and the packets lost of those *the client* sent: the downlink's loss is the server's to count,
-  and no wire message asks it. Client telemetry only; nothing is sent.
+  time from its ask or from the last frame's last byte, the later (stamped `wireMs` by the downloader); the envelope
+  bytes in over the last second, as Mbit/s; and, where the browser keeps WebTransport counters (`getStats`: Firefox;
+  Chromium 158 has none, so the panel says *not counted*), the smoothed round trip and the packets lost of those *the
+  client* sent: the downlink's loss is the server's to count, and no wire message asks it. The Network Information
+  API's `rtt` is not shown: it read 100 ms on loopback, an estimate of no particular link. Client telemetry only;
+  nothing is sent.
 * **Lab parameters.** `?opts=`, `?wt=`/`?hash=`, `?metadata=`, `?post=`, and `?origin=` let a lab harness drive the
   same page; `?opts=` may hand it other frame digests, never none (the frame check stays on). They load from `lab/viewer/levers.js`, which only the dev host serves: on the web image a link carrying
   any of them is refused, by name on the status line, before the page fetches, imports or dials anything.

@@ -236,14 +236,14 @@ export class Controller {
 
   /** What `?metrics=1` shows: the window, the frames held ahead in the reading direction, the cache, mean times in ms, the link's counters. */
   async metrics() {
-    const { link, cached } = await this.client.metrics();
+    const { link, bytesIn, cached } = await this.client.metrics();
     const step = this.#lastStep || 1;
     let ahead = 0;
     while (this.store.has(this.current + step * (ahead + 1))) ahead += 1;
     const mean = ([ms, frames]) => (frames ? ms / frames : null);
     return {
       at: now(), have: this.#have(), total: this.#fillSize(), ahead, cached, fromCache: this.#fromCache,
-      wireMs: mean(this.#times.wire), decodeMs: mean(this.#times.decode), paintMs: mean(this.#times.paint), link,
+      wireMs: mean(this.#times.wire), decodeMs: mean(this.#times.decode), paintMs: mean(this.#times.paint), link, bytesIn,
     };
   }
 

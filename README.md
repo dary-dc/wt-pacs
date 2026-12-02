@@ -374,7 +374,7 @@ browser honors it. Not checked: the phone, its Chrome's flags page, the tether, 
   (the encoder's quantizer: higher, more error), G (frames per keyframe) and depth (*depth cut of 12*: 10-bit codes of a
   12-bit series).
 * **The metrics** (`?metrics=1`), for a demo: the window filled ahead of the reader, frames cached, the mean download,
-  decode and paint times, and the link's bandwidth, round trip and loss as the browser counts them
+  decode and paint times, the bandwidth in, and the round trip and loss where the browser counts them (Firefox, not Chrome)
   ([`client/README.md`](client/README.md) §The viewer, *`?metrics=1`*).
 * **The status line**: the frame shown of the series; the transport client (`ts`); where frames are held (`page`);
   frames received, of which exact, not exact and *no digest* (every optimal-quality frame; the exact frame does
