@@ -20,6 +20,8 @@ the page dials, the worker boots before the metadata, WebGL after the dial, a sh
 page's cine timer (`play` runs on the view worker's own). **The page view's last commit is `014822c5e`**
 (`claude/eval-release` before the removal); the tag the queue asked for, `view/page-last`, is not pushed: the cloud's git
 proxy refused it (HTTP 403). From a machine that can: `git tag view/page-last 014822c5e && git push origin view/page-last`.
+Reviewed 2026-12-02 (SIMPLIFY-BUILD-VIEW-REVIEW, PR 466 §Review): not merged, 16 files conflict with the release;
+SIMPLIFY-BUILD-VIEW-FIX rebuilds it there and times it again, and the page view's last commit moves with it.
 
 ## In flight
 
