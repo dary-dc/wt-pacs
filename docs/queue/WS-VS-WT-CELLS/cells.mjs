@@ -157,9 +157,13 @@ async function visit(unit, form, cell, round) {
 for (let round = FIRST; round < FIRST + RUNS; round++) {
   for (const form of FORMS_ASKED) for (const cell of CELLS_ASKED) {
     for (const unit of order(UNITS, round)) {
-      const row = await visit(unit, form, cell, round);
-      appendFileSync(OUT, JSON.stringify(row) + "\n");
-      console.log(JSON.stringify({ ...row, steps: row.steps && `${row.steps.length} steps` }));
+      // A VOID visit (the relay late, not the link) is run again in its place, up to three attempts, each recorded.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const row = { ...(await visit(unit, form, cell, round)), attempt };
+        appendFileSync(OUT, JSON.stringify(row) + "\n");
+        console.log(JSON.stringify({ ...row, steps: row.steps && `${row.steps.length} steps` }));
+        if (!row.void || row.error) break;
+      }
     }
   }
 }
