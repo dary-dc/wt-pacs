@@ -1,3 +1,4 @@
+# round_read.py at a733fb701: round-2.md §The decision rule as written before the run (a guard the worker wins reads not decided). The same rows under the owner's 2026-12-01 rule (that guard a tie), with cell M's memory in full: read-guard-tie.txt
 phone, cell 3: 32 pairs
   frame change busy: n 32, page 15.1, w − p -1.9 [-5.5, -0.7], SDM 16.7: tie
   cine busy: n 32, page 6.0, w − p -6.0 [-9.0, -6.0], SDM 1: worker better

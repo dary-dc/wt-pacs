@@ -9,7 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 import round_read  # noqa: E402
-from round_read import chosen, costs, device, judged, measure, memory, pairs, read, reduce, resolved, stores, view  # noqa: E402
+from round_read import chosen, costs, device, judged, measure, memory, memory_loads, pairs, read, reduce, resolved, stores, view  # noqa: E402
 
 ROUND1 = Path(__file__).resolve().parents[2] / "docs/phone-rows/raw/2026-11-22-cell3d/round3d"
 
@@ -50,6 +50,14 @@ class RoundRead(unittest.TestCase):
         self.assertEqual(view("tie", "page"), "the page view")
         self.assertEqual(view("page", "worker"), "the page view, for both")
         self.assertTrue(view("not decided", "worker").startswith("no decision"))
+
+    def test_a_guard_the_worker_wins_counts_as_a_tie(self):
+        """A guard the worker wins is a win, not a cost: with every other measure a tie the device is a tie, and beside a
+        deciding worker win it is the worker's (the owner, 2026-12-01)."""
+        c = lambda cls: {"class": cls}
+        ties = {"cine busy": c("tie"), "frame change busy": c("tie"), "first picture": c("tie")}
+        self.assertEqual(device({**ties, "fill": c("worker better")}), "tie")
+        self.assertEqual(device({**ties, "cine busy": c("worker better"), "fill": c("worker better")}), "worker")
 
     def test_a_restart_reads_each_load_from_its_latest_attempt(self):
         """A load a stop cut short and `--from K` ran again: only its latest attempt's records are read, never a mix."""
@@ -122,6 +130,7 @@ class RoundRead(unittest.TestCase):
         """The printed read marks a desktop not decided with a worker cost as read as page, as `chosen` reads it."""
         r = lambda: {"cells": {}, "verdict": "not decided", "costs": ["frame change idle"]}
         with mock.patch.object(round_read, "read", side_effect=[r(), r()]), mock.patch.object(round_read, "stores", return_value={}), \
+                mock.patch.object(round_read, "memory_loads", return_value=[]), \
                 mock.patch.object(sys, "argv", ["round_read.py", "--phone", "p", "--desktop", "d"]), \
                 mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             round_read.main()
@@ -144,6 +153,28 @@ class RoundRead(unittest.TestCase):
             (run / "out" / "resources.jsonl").write_text("".join(json.dumps(snap(k, k, 9999 if k == 5 else mib)) + "\n" for k, mib in held.items()))
             (run / "out-from-5" / "resources.jsonl").write_text(json.dumps(snap(5, 50, 800)) + "\n" + json.dumps({"label": "start", "at": 49, "chrome": []}) + "\n")
             self.assertEqual(sorted(memory(run)), [100, 300, 500])
+            rows = memory_loads(run)
+        self.assertEqual([r["load"] for r in rows], [1, 2, 3, 4, 5, 6, 8])
+        self.assertEqual(rows[4], {"load": 5, "repetition": 1, "view": "worker", "budget": 15, "chrome": [
+            {"rssMiB": 600, "swapMiB": 200}, {"rssMiB": 0, "swapMiB": 0}], "rssMiB": 600, "swapMiB": 200,
+            "memAvailableMiB": None, "swapUsedMiB": None})
+
+    def test_the_read_prints_each_cell_m_load_and_pair_in_full(self):
+        """The printed read gives every cell M load's Chrome processes, RSS and swap, and every pair's difference, not
+        only whether one passed the memory window."""
+        rows = [{"load": 96, "repetition": 0, "view": "worker", "budget": 15, "rssMiB": 900, "swapMiB": 100,
+                 "chrome": [{"name": ".android.chrome", "rssMiB": 900, "swapMiB": 100}], "memAvailableMiB": 800, "swapUsedMiB": 3000},
+                {"load": 99, "repetition": 0, "view": "page", "budget": 15, "rssMiB": 700, "swapMiB": 50,
+                 "chrome": [{"name": ".android.chrome", "rssMiB": 700, "swapMiB": 50}], "memAvailableMiB": 700, "swapUsedMiB": 4000}]
+        r = {"cells": {}, "verdict": "tie", "costs": []}
+        with mock.patch.object(round_read, "read", return_value=r), mock.patch.object(round_read, "stores", return_value={}), \
+                mock.patch.object(round_read, "memory_loads", return_value=rows), \
+                mock.patch.object(sys, "argv", ["round_read.py", "--phone", "p"]), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            round_read.main()
+        self.assertIn("phone, cell M, load 96 (repetition 0, worker 15): Chrome rss 900 + swap 100 = 1000 MiB "
+                      "(.android.chrome 900 + 100); the phone: available 800, swap used 3000", out.getvalue())
+        self.assertIn("phone, cell M, repetition 0, budget 15: worker − page +250 MiB", out.getvalue())
 
 
 if __name__ == "__main__":

@@ -136,7 +136,7 @@ def measure(ps: list[tuple[dict, dict]], name: str) -> dict:
 def device(measures: dict) -> str:
     """worker, page, tie or not decided, by §The decision rule's per-device clauses."""
     deciding = [measures[m]["class"] for m in DECIDING if m in measures]
-    guards = [measures[m]["class"] for m in GUARDS if m in measures]
+    guards = ["tie" if measures[m]["class"] == "worker better" else measures[m]["class"] for m in GUARDS if m in measures]
     if "page better" in deciding or "page better" in guards:
         return "page"
     if "worker better" in deciding:
@@ -144,18 +144,33 @@ def device(measures: dict) -> str:
     return "tie" if all(c == "tie" for c in deciding + guards) else "not decided"
 
 
-def memory(run: Path, prefix: str = "") -> list[float]:
-    """Cell M's pairs, worker − page at one budget and repetition: Chrome's RSS and swap (MiB) after each load, from
-    `round.py`'s snapshots (a restart's latest); a load not ok, or without a snapshot, leaves its pair out."""
+def memory_loads(run: Path, prefix: str = "") -> list[dict]:
+    """Each cell M load's snapshot after it (a restart's latest): its Chrome processes' RSS and swap (MiB), and the
+    phone's available memory and swap used; a load not ok, or without a snapshot, is left out."""
     loads = json.loads((run / f"plan{prefix}.json").read_text())["blocks"][0]["loads"]
     by = records(run, prefix)
     snaps = sorted((json.loads(line) for f in run.glob("out*/resources*.jsonl") for line in f.read_text().splitlines()), key=lambda r: r["at"])
-    held = {int(r["label"][6:]): sum(p["rssMiB"] + p["swapMiB"] for p in r["chrome"]) for r in snaps if r["label"].startswith("after-")}
-    pair: dict[tuple, dict] = {}
+    after = {int(r["label"][6:]): r for r in snaps if r["label"].startswith("after-")}
+    out = []
     for j, k in enumerate(k for k, load in enumerate(loads) if load["cell"] == "M"):
-        if k in held and any(r.get("ok") for r in by.get(k, []) if r["kind"] == "verdict"):
-            pair.setdefault((j // 4, loads[k]["budget"]), {})[loads[k]["view"]] = held[k]
-    return [p["worker"] - p["page"] for p in pair.values() if len(p) == 2]
+        if k in after and any(r.get("ok") for r in by.get(k, []) if r["kind"] == "verdict"):
+            s = after[k]
+            out.append({"load": k, "repetition": j // 4, "view": loads[k]["view"], "budget": loads[k]["budget"], "chrome": s["chrome"],
+                        "rssMiB": sum(p["rssMiB"] for p in s["chrome"]), "swapMiB": sum(p["swapMiB"] for p in s["chrome"]),
+                        "memAvailableMiB": s.get("memAvailableMiB"), "swapUsedMiB": s.get("swapUsedMiB")})
+    return out
+
+
+def memory_pairs(rows: list[dict]) -> dict[tuple, float]:
+    """Cell M's pairs, worker − page Chrome RSS and swap at one budget in one repetition, by (repetition, budget)."""
+    pair: dict[tuple, dict] = {}
+    for r in rows:
+        pair.setdefault((r["repetition"], r["budget"]), {})[r["view"]] = r["rssMiB"] + r["swapMiB"]
+    return {key: p["worker"] - p["page"] for key, p in pair.items() if len(p) == 2}
+
+
+def memory(run: Path, prefix: str = "") -> list[float]:
+    return list(memory_pairs(memory_loads(run, prefix)).values())
 
 
 def costs(measures: dict, memory_pairs: list[float]) -> list[str]:
@@ -241,6 +256,13 @@ def main() -> None:
             print(f"{name}, the worker costs more: {'; '.join(r['costs'])}" + (" (the tie read as page)" if resolved(r, "tie" if name == "desktop" else "not decided") != r["verdict"] else ""))
     if phone:
         print(f"the view: {chosen(phone, desktop)}")
+    rows = memory_loads(a.phone, a.prefix) if a.phone else []
+    for r in rows:
+        each = ", ".join(f"{p.get('name', '?')} {p['rssMiB']} + {p['swapMiB']}" for p in r["chrome"])
+        print(f"phone, cell M, load {r['load']} (repetition {r['repetition']}, {r['view']} {r['budget']}): Chrome rss {r['rssMiB']} + swap "
+              f"{r['swapMiB']} = {r['rssMiB'] + r['swapMiB']} MiB ({each}); the phone: available {r['memAvailableMiB']}, swap used {r['swapUsedMiB']}")
+    for (rep, budget), d in memory_pairs(rows).items():
+        print(f"phone, cell M, repetition {rep}, budget {budget}: worker − page {d:+.0f} MiB")
     for arm, v in (stores(a.phone, a.prefix) if a.phone else {}).items():
         print(f"phone, cell S, {arm}: " + ", ".join(f"{x} {round(v[x], 1):g}" for x in v))
 
