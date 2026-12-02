@@ -242,7 +242,8 @@ cache write.</p>
 <h3>The cache writer</h3>
 <p><b>Does:</b> writes held frames to OPFS off the view worker's thread (a store worker or the decoders), under the
 lab's <code>?writer=</code>. The cache stores only frames checked <code>true</code> and re-checks each on read; a
-failed read is a miss, asked again. The cache stays off.</p>
+failed read is a miss, asked again. The cache stays off. <i>Decided 2026-12-01:</i> replaced by the downloader's
+cache of coded frames, which removes this writer (PR 458).</p>
 <table><tr><th>cost</th><th>condition</th><th>source</th></tr>
 <tr><td>no writer arm passed, the copy-free and what-is-left arms included</td><td>cloud, Chromium and Firefox</td><td><a href="evidence/cache-io-thread.md">the cache's I/O thread</a></td></tr>
 <tr><td>~358 MB/s of flash to write decoded samples at the decode rate</td><td>theory, the phone's decode rate</td><td><a href="evidence/cache-options.md">cache options</a></td></tr>
@@ -268,7 +269,7 @@ on the asked frame's head (<code>refill: "head"</code>, <a href="evidence/re-ask
 <h3>The exact downloader</h3>
 <p><b>Does:</b> on an explicit Lossless request, fetches the frame from the exact series: a second downloader, one
 decoder, no fill. The exact frame is held beside the store, never in it and never cached; asking it changes nothing
-else.</p>
+else. <i>Decided 2026-11-30:</i> its coded bytes are cached too (PR 458).</p>
 <table><tr><th>cost</th><th>condition</th><th>source</th></tr>
 <tr><td>Lossless by three strips ×0.92 of today</td><td><code>dbts_b1</code>, 4×; the gain not attributed</td><td><a href="evidence/exact-frame-by-htj2k-layout.md">by HTJ2K layout</a></td></tr>
 <tr><td>an exact level picture first ×0.26–0.28 of today's wait</td><td>cloud</td><td><a href="evidence/exact-frame-by-htj2k-layout.md">by HTJ2K layout</a></td></tr>
