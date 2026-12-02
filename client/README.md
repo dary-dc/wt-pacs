@@ -213,7 +213,7 @@ decodes to there, entry F + *i* the rest; its metadata is the exact series' with
 the prefixes first, then the rests; the downloader joins a rest to its prefix (kept for the session) before the
 decode; the decoder decodes an entry below F at *L* (`decodeLevel`, the product's OpenJPH build) and the rest whole,
 checked by the frame digest; the controller keys its store by entry and paints a frame's whole over its level
-picture, which it then lets go. A level picture is exact against the codestream at *L* (the 5/3 low band, which
+picture, which it then lets go (a level picture its decoder delivers after its whole is let go at once). A level picture is exact against the codestream at *L* (the 5/3 low band, which
 `decode/level.test.mjs` checks against a witness sharing no code with OpenJPH), not the frame resampled, and no digest
 checks it in the page: its mark says *resolution preview · level L*. Window and level act on its samples at full depth.
 
@@ -227,6 +227,15 @@ phone do not (1.06 and 1.20).
 session (about 27 % of the series' coded bytes), so a rest asked again still finds its own. A frame whose whole frame
 was let go is asked again prefix first. `level` and `exact` fetch the delivered series' metadata after the view's, one
 more round trip before the dial.
+
+*With the cache* (2026-12-02, FIT-SWITCH-FIX). The downloader's cache keys a series by its transport URL, so a level
+series has a directory of its own, and it keeps entries as it keeps any frame, once its decode did not fail: entry *i*, the prefix (no digest checks it);
+entry F + *i*, the whole codestream after the join, its digest checked. A revisit reads both and asks nothing; a
+prefix read from the cache is kept for the session as one from the wire, so a rest the wire still owes joins it. Each
+prefix is on disk twice, alone and inside its whole: about 27 % more than the exact series' coded bytes (*derived*
+from the prefix share above). `?window=v0` under a level series is refused by name: its keep part, which stores
+frames ahead coded and undecoded, is not built for a series of two parts; where the level does not apply, the exact
+series runs under `?window=v0` as any series does.
 
 *Deliveries, timed* (2026-12-02, *measured*; rows `claude/work-ledger:docs/queue/FIT-SWITCH/time-rows.jsonl`, by
 `lab/resolution-preview/time.mjs`). `view` (Q 8 G 8, depth cut on `dbts_a1` and `dbts_c1`) against `level`, six rounds
