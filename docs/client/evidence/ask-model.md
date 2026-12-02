@@ -810,3 +810,31 @@ B1, B2, N1 to N4, nothing else.
 
 **Verdict: both blockers closed, no new blocker.** WINDOW-V0-BUILD may start once PR 458 has merged, behind
 `?window=v0`, off, with R1 and R2 in its brief.
+
+### 12.13 · Built (WINDOW-V0-BUILD, 2026-12-02)
+
+*Built on `claude/eval-release` `1d341e10f` (PR 458 merged; PR 453 not yet), branch `claude/window-v0-build`, behind
+`?window=v0`, off by default; named **keep-ahead** in code and in the [glossary](../../glossary.md). Tested in node
+only, on stand-ins (transport, decoders, OPFS); not run in a browser with a series larger than its memory window (no
+such fixture on the cloud host); WINDOW-V0-TIMED runs it on the DBT volumes.*
+
+| part | where | as §12 | tests (each mutated, `lab/window-v0/mut.sh`) |
+| --- | --- | --- | --- |
+| the order: moving, the reader's group, then ahead, then behind, by distance; still, nearest first with today's one-frame margin; the decode part the window's groups, at least two | `controller.js` `windowOrder`; the store's want takes the decode count, holds and lets go by the decode part alone | §12.1, as designed; active only where the memory window holds less than the series (`dbts_a1` and the clips run today's path) | ranking and decode count; the want sent and the store's let-go |
+| one list and one number to the downloader | `store.js`, `consumer.js` `want(indices, decodeFirst)` | §12.1 | the counts sent |
+| the keep part: once the decode part owes nothing and a run has been timed, one group a run, the next at the last one's end, as far as G·T bytes | `downloader.js` `serveKeep` | rules 2 and 3; G is a run's bytes after its first frame over its first frame to its last (frame arrivals, so it can read low where arrivals are paced by the decoders' ring) | K1 (one frame a run, stops at G·T), K6 (a whole group a run) |
+| a keep-part frame kept on arrival, unless the decode part wants it by then | `downloader.js` `keptAhead` | rule 1, **simplified**: a frame's own place decides, not its keyframe's; a kept frame the decode part reaches is read from the cache in order, so the chain rule holds without a per-group state | K1, K2 |
+| writes while the keep part runs | `isQuiet` counts the decode part only | rule 4 | K3 |
+| a kept frame whose decode fails: dropped from the cache, asked once; then failed by name | `downloader.js` `uncached`, `cache.js` `drop` | rule 4, for a failed decode; an **inexact** decode (`exact: false`) is painted as today's first arrival is and **stays cached** (not built: a re-ask would bring the same bytes) | K4; the cache's drop |
+| a keep-part run the wire refuses: nothing failed to the view, not asked again by the keep part | `fail` → `unkeep` | not in §12 (a keep frame is no view's frame) | K5 |
+| R1, the write queue's peak | `cache.js` `waitingPeak`; `DownloaderClient.stats().cached` (`ahead`, `decoded`, `waitingPeak`), read by the lab's ledger | R1; **not on screen** (the live panel is DEMO-METRICS') | the cache's waiting count |
+| R2, the cache's room | `cache.js` `room()`; the keep part asks nothing while it is under one group's bytes | R2 | the cache's room; the downloader's check itself is **not reached by a test** (it needs 256 MiB in memory) |
+
+**Not built**: fill mode and `?fill=0` stay (§12.2's removals are WINDOW-V0-SWAP's, if the rule passes); a decode-part
+fill frame passed by the reader while on the wire is still decoded, not kept (§12.1's "if it is on the wire it is
+kept" applies to keep-part frames only); the page view refuses `?window=v0` by name, as does `?fill=0`.
+
+**Found on the way, in the default path**: where a run's last frame's own arrival issues the next run, the run's end
+issued it a second time (`fillHandlers`' `onFrame` and `onError`), and a second `stream_frames` ends the first and
+sends it again; the second issue is now skipped (K1 and K5 kill its mutant). Seen in keep-ahead's tests; in the
+default path it needs a want that moved during the run's last frame, so it is read, not observed there.
