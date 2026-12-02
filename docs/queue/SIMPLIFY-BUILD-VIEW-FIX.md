@@ -1,11 +1,11 @@
 state: started
 started: 2026-12-02 18:07 UTC
-heartbeat: 2026-12-02 18:11 UTC
+heartbeat: 2026-12-02 18:14 UTC
 by: J7MAZ2aM
 outputs: claude/simplify-build-view (PR 466)
 ## Resume
-Done: claude/eval-release 86f19817d merged into claude/simplify-build-view, C1 redone over it, c01c60cab pushed; node unit
-tests pass; m4 (glossary cine) in the merge. Next: m1 (view-worker dialled/sent mutants killed by a test), m2 (withheld
-during cine test), m3 (lines/client.md: page view's last commit 86f19817d + tag command), mutants (mut.sh), gate --quick,
-demo-check, then the timed cells (docs/queue/SIMPLIFY-BUILD-VIEW/run.sh, 12 rounds, A=86f19817d default, W=86f19817d
-?view=worker + start settings, B=branch tip).
+Done: merge c01c60cab (eval-release 86f19817d in, C1 redone), m1-m4 142f89fe7 (view-worker.test join test; view.test
+withheld-in-cine; lines/client §One view names 86f19817d with the tag command; glossary cine). Mutants: 15 distinct
+killed (docs/queue/SIMPLIFY-BUILD-VIEW-FIX/mutants.txt). Next: gate --quick (prereqs installing: wasm-pack, vendors),
+demo-check, then timed cells with docs/queue/SIMPLIFY-BUILD-VIEW/run.sh (A=86f19817d, W=86f19817d ?view=worker+starts,
+B=tip), 12 rounds; then PR 466 §Fix, line doc, done.

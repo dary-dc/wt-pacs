@@ -1,0 +1,19 @@
+KILLED: client/view/view.js: if (this.#playing && (data.type === "shown" -> if (false && (data.type === "shown" (FAIL the cine is the view worker's, and the page follows what it paints: Expected values t)
+KILLED: client/view/view.js: data.type === "withheld" -> false (FAIL the cine is the view worker's, and the page follows what it paints: Expected values t)
+KILLED: client/view/view.js: t0 = now() - this.current * (1000 / fps) -> t0 = now() (FAIL the cine is the view worker's, and the page follows what it paints: frame 0 due a fra)
+KILLED: client/view/view.js:     this.#playing = false; ->     ; (FAIL the cine is the view worker's, and the page follows what it paints: Expected values t)
+KILLED: client/view/view.js:     this.#playing = true; ->     ; (FAIL the cine is the view worker's, and the page follows what it paints: Expected values t)
+KILLED: client/view/view.js: this.current = (i + this.#n) % this.#n; -> this.current = i; (FAIL a step wraps and is the view worker's show: Expected values to be strictly equal:)
+KILLED: client/view/view.js: source = "timeout" -> source = "raf" (FAIL the cine is the view worker's, and the page follows what it paints: Expected values t)
+KILLED: client/view/view.js: startAndDial(downloader, url, certHash, { ...own, fill: undefined, want: firstWant }); -> ; (FAIL the page starts and dials the downloader; the exact series' is the view worker's: Exp)
+KILLED: client/view/view.js: sent: firstWant ?? [] -> sent: [] (FAIL the page starts and dials the downloader; the exact series' is the view worker's: Exp)
+KILLED: client/view/view-worker.js:     dialled: true, ->     dialled: false, (FAIL the view worker joins the page's dial and sends nothing it already rode: Expected val)
+KILLED: client/view/view-worker.js: store.link(controller.client, sent) -> store.link(controller.client, []) (FAIL the view worker joins the page's dial and sends nothing it already rode: Expected val)
+KILLED: client/view/controller.js:     this.store.want(this.want(), this.decodeFirst);
+    return this.#paintable ->     return this.#paintable (FAIL a step past the window asks only what the window keeps: Cannot read properties of und)
+KILLED: client/view/controller.js:     this.store.lost(i);
+    this.store.want ->     this.store.want (FAIL a lost fill frame is wanted once more, then withheld: asked once more at once)
+SURVIVED: client/view/controller.js:     this.store.lost(i);
+    this.store.want ->     this.store.want ()
+KILLED: client/transport/downloader.js: const whole = !session && inRun === unsent.length; -> const whole = false; (FAIL one frame rides the dial (null, asks 0))
+KILLED: lab/viewer/levers.js: if (start) throw -> if (false) throw (FAIL: {"opts":"{\"pageDials\":true}"}: null)
