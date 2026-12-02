@@ -19,7 +19,7 @@ exact frame bit for bit, and only checked claims on screen.
   download (`wireMs`, from the ask or the last frame's last byte, the later), decode and paint times, Mbit/s in from the
   downloader's own bytes. **Chromium 158 has no WebTransport `getStats`**, so round trip and loss show only where it
   exists (Firefox; not run here); `navigator.connection.rtt` read 100 ms on loopback and is not shown. No wire message.
-  Unit tests, 12 mutants killed; `check.mjs --metrics` passes both views (headless Chromium, SwiftShader). Timed
+  Each new test mutated, 16 mutants caught; `check.mjs --metrics` passes both views (headless Chromium, SwiftShader). Timed
   interleaved against `d15ef333c` (`lab/demo-metrics/fill.sh`, rows `lab/demo-metrics/rows/fill-1202.tsv`; 16 rounds,
   a synthetic 200-frame HTJ2K series over loopback, a 4-core cloud host): fill medians page 280 / 274 off / 285 on ms,
   worker 328 / 329 / 322, every difference under the 30 ms floor: a tie. Limit: a ~0.3 s fill sees at most one poll.
