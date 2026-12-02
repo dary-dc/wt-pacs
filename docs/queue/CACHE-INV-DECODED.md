@@ -34,7 +34,7 @@ Nothing left.
 
 ### 1 · Fixtures and limits
 
-* **Phone**: cell S of round 2 (2026-12-01, `round-2.md` §Cell S), one phone, Chrome for Android, 8 cores, home
+* **Phone**: cell S of round 2 (2026-12-01, `round-2.md` §Cell S), one phone, Chrome for Android, 8 cores,
   Wi-Fi, page-view fills of `dbts_b1-q8-g8` (50 frames, 2560 x 3328, 16-bit samples; 23 208 296 B coded), 6 Williams
   rounds of none, coded, decoded, a fresh Chrome before each load. Writes by `createWritable`, one at a time, from a
   worker of its own, of random bytes at a frame's size (464 166 B coded, 17 039 360 B decoded), handed over at the
@@ -123,7 +123,7 @@ rule, for a phone that keeps ~10 of 50 frames.
 ## For the owner
 
 We asked whether it is worth keeping the big decoded pictures on the device, instead of only the small compressed
-ones, so that going back to a slice skips decoding it again. The phone answered on Monday: while it fills a series,
+ones, so that going back to a slice skips decoding it again. The phone answered on Tuesday: while it fills a series,
 its storage takes the big pictures at about 127 MB a second, but its decoders make them about three times as fast, so
 by the end of every fill 40 of the 50 slices were still waiting to be written (measured, one phone, six fills each).
 The compressed slices kept up easily. So on that phone the decoded store would hold only a fifth of the series unless
