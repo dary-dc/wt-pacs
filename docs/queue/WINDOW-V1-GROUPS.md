@@ -1,8 +1,13 @@
 state: started
 started: 2026-12-02 23:46 UTC
-heartbeat: 2026-12-02 23:46 UTC
+heartbeat: 2026-12-02 23:48 UTC
 by: cwhJ6MZc
 outputs: docs/queue/WINDOW-V1-GROUPS.md (this file)
 ## Resume
-Claimed. Next: read ask-model.md §12 and §12.14 on claude/eval-release, VIEW-FILL-PHONE-DIAGNOSIS, the encoder settings;
-then measure bundle sizes, groups of 1 against 8, on every view bundle the host can make.
+Read: ask-model.md §12-§12.15 (claude/eval-release 8233112a7), docs/av1/groups.md (the groups study: the product's
+own O arm on a Q 2-32 ladder, dbts_b1's 32 slices and three clips; in-order decode), VIEW-FILL-PHONE-DIAGNOSIS,
+controller.js wantFrom/nearestGroups/windowOrder, downloader.js wholeGroups/decoderFor. The product's lossy flags
+(ingest.py lossy_args) are the study's O arm exactly, so its rows are the view's bytes.
+Running: ingest/tools.sh (BUILD /home/user/rel/ingest/.build), fetch dbts_a1 b1 c1 usb_cine; then the sizes:
+lab/av1/tools/ingest_coded.py --lossy Q G for Q 8 10 12 16 24, G 1 and 8, each set; rows to
+docs/queue/WINDOW-V1-GROUPS/sizes.jsonl on this branch. If this session ends: rerun that loop, it is ~1 h on 4 cores.
