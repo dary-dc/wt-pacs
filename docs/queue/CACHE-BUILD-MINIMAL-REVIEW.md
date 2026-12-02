@@ -1,10 +1,12 @@
 state: started
 started: 2026-12-02 06:26 UTC
-heartbeat: 2026-12-02 06:27 UTC
+heartbeat: 2026-12-02 06:33 UTC
 by: 9a7kMBvr
 outputs: (pending) findings in PR 458's body
 ## Resume
-Read: cache-plan §11.6, §11.14, §11.15; the diff of cache.js, downloader.js, decoder.js, consumer.js (709c3096..6a036d29).
-Next: node tests and each named mutant re-run (worktree of claude/cache-design-1130), a Chromium check of seriesDir's
-remove-while-iterating, then the merge with claude/eval-release (36 commits ahead of 709c3096) and its gate.
+Done: code read; node tests pass; all 15 named node mutants re-run and killed (tools: a python runner, each mutant a
+one-string replacement); Chromium 158 OPFS remove-while-iterating leaves 0 of 10/200/600 files. Merge of PR 458 into
+claude/eval-release 014822c5 made locally (f4d17359, three conflicts: consumer.js, store.js, docs/lines/client.md),
+node tests green on it. Running: scripts/gate.sh on the merged tree (wasm-pack installed, openjph fetched).
+Next: gate result; findings into PR 458's body; if no blocker and gate green, push the merge to claude/eval-release.
 ## Result
