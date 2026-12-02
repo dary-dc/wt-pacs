@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Three breast tomosynthesis series, each as its exact HTJ2K series and six optimal-quality ones paired with it
-# (Q 8 and 24, G 1, 8 and 16), depth cuts on the two 12-bit sets (STORED_FORM=1 adds the lab's 12-bit stored form of each):
+# (Q 8 and 24, G 1, 8 and 16), the two 12-bit sets as their depth cuts:
 # every bundle's bytes, as a ratio of its exact series'; each bundle's metadata beside it, ID.metadata.json, for the static
 # host (README.md §Demo). docs/av1/payload-format.md §Optimal quality, §Depth cut.
 #
-#   [STORED_FORM=1] scripts/demo-series.sh [OUT]     default OUT demo-series; BUILD=... as ingest/tools.sh, default ingest/.build
+#   scripts/demo-series.sh [OUT]     default OUT demo-series; BUILD=... as ingest/tools.sh, default ingest/.build
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$(mkdir -p "${1:-demo-series}" && cd "${1:-demo-series}" && pwd)"
@@ -13,7 +13,6 @@ DATA="${DATA:-$ROOT/lab/av1/data}"
 SETS=(dbts_a1 dbts_b1 dbts_c1)
 QS=(8 24)
 GS=(1 8 16)
-CUT_SETS=(dbts_a1 dbts_c1)
 start=$SECONDS
 
 [[ -x "$BUILD/aom-3.15.1/bin/aomenc" && -f "$BUILD/payload/libdecode.so" ]] || BUILD="$BUILD" "$ROOT/ingest/tools.sh"
@@ -32,17 +31,18 @@ ingest() {  # SET ID [ingest_coded.py's options]
   echo "$id $((SECONDS - t))" >>"$OUT/seconds"
 }
 
-series() {  # SET: each optimal-quality series as "ID Q G [--depth-cut]"
-  local cut=$([[ " ${CUT_SETS[*]} " == *" $1 "* ]] && echo --depth-cut)
-  for q in "${QS[@]}"; do for g in "${GS[@]}"; do echo "$1-q$q-g$g${cut:+-cut} $q $g $cut"; done; done
-  [[ -z $cut || -z ${STORED_FORM:-} ]] || echo "$1-q8-g16-stored 8 16"
+series() {  # SET: each optimal-quality series as "ID Q G", ID ending -cut where the ingest cuts the set
+  local cut
+  cut=$(PYTHONPATH="$ROOT/ingest/coded-frames:$ROOT/lab/av1" "$PY" -c \
+    'import sys, pathlib, ingest, size; print("-cut" * ingest.cut(size.Set(pathlib.Path(sys.argv[1]))))' "$DATA/$1")
+  for q in "${QS[@]}"; do for g in "${GS[@]}"; do echo "$1-q$q-g$g$cut $q $g"; done; done
 }
 
 rm -f "$OUT/seconds"
 for set in "${SETS[@]}"; do
   ingest "$set" "$set" --codec htj2k
-  while read -r id q g cut; do
-    ingest "$set" "$id" --lossy "$q" "$g" --exact-series "$set" $cut
+  while read -r id q g; do
+    ingest "$set" "$id" --lossy "$q" "$g" --exact-series "$set"
   done < <(series "$set")
 done
 

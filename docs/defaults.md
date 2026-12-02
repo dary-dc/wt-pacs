@@ -156,7 +156,7 @@ The receiver has no port or AE title: it takes two directories (`ingest/receiver
 
 | default | value | set at | chosen by | kind |
 | --- | --- | --- | --- | --- |
-| `?view` | `page` (`worker` allowed; anything else refused) | `client/viewer/viewer.js:26–27` | `docs/client/evidence/page-out-of-pixel-path.md` §7: "**The rule's verdict: A stays** — `?view=page` remains the core's default" | measured |
+| `?view` | removed 2026-12-02: the view worker is the one view, `?view=page` refused by name | `client/viewer/viewer.js:26–27` | `docs/lines/client.md` §One view; round 2's read, row VIEW-DECISION | measured |
 | `?client` | the transport file's `client`, else `ts` (`wasm` and `ws` allowed; anything else refused) | `client/viewer/head.js:22–23` | the owner, 2026-12-01 (queue of 11-30, Amendment 2): the WebSocket "selectable from the URL for comparison, off by default" | owner |
 | `?fill` | on; only `0` turns it off | `viewer.js:57` | DEFAULTS-FIND item 8: "an asking pattern of the product", not a lever; no measurement | none |
 | `?overlay` | off; only `1` turns it on | `viewer.js:118` | the owner, 2026-11-09 (`docs/client/design.md` §Decided): "a developer overlay behind a toggle" | owner |
@@ -217,5 +217,5 @@ the zoom and drag steps, `redialMs` and `tries`, the close deadline, `MAX_FRAME_
 count on a phone (`phone-decode-route` item 5), `waitAhead` (`asking-policy`, the owner's), the idle timeout and
 keep-alive (`transport-idle-sessions`, proposed). The rest have no owner: the client's deadlines but `stallMs`,
 `dialMs` and `decodeMs`, `perDecoder`'s 2, the server's `ASKS_AHEAD`, `POOL_CAP` and per-frame grace, the receiver's
-caps, the deploy's published address and healthchecks. The two ingests differ on the view above 10 bits (`ingest.py` codes 12 bits at profile 2; the product's
-`optimal.rs` cuts or refuses), as [`lines/codecs.md`](lines/codecs.md) §Optimal quality already says.
+caps, the deploy's published address and healthchecks. The two ingests agree on the view above 10 bits since SIMPLIFY-BUILD-ONE: unsigned D > 10 the depth cut, signed over
+10 bits refused ([`av1/payload-format.md`](av1/payload-format.md) §Depth cut).

@@ -3,6 +3,8 @@
  * without a round trip, and takes asked frames at once and fill frames at background priority.
  * docs/ARCHITECTURE.md §The consumer
  */
+import { now } from "../view/clock.js";
+
 /** How long a closed client waits for the downloader's answer before ending it anyway. */
 export const CLOSE_DEADLINE_MS = 1_000;
 /** What `opts.decoder.codec` may name; absent is HTJ2K. docs/av1/adr-unit.md §1 */
@@ -86,8 +88,8 @@ export class DownloaderClient {
     if (m.kind === "frame") return void this.#deliver(m);
     if (m.kind === "cancelled") return void this.#cancels.shift()?.();
     if (m.kind === "cached") return void this.#cache(m);
-    if (m.kind === "resumed") return void this.#resumedAt.push(performance.timeOrigin + performance.now());
-    if (m.kind === "recycled") return void this.#recycledAt.push(performance.timeOrigin + performance.now());
+    if (m.kind === "resumed") return void this.#resumedAt.push(now());
+    if (m.kind === "recycled") return void this.#recycledAt.push(now());
     if (m.kind === "failed") {
       // A failure before `started` is the start itself failing: connect must reject, not hang.
       if (!this.#started) return void this.#rejectReady(new Error(`the downloader failed to start: ${m.reason}`));

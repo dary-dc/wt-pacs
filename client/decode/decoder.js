@@ -11,8 +11,8 @@ let queue = Promise.resolve();
 /** The series' XXH3-64 per frame, 16 hex digits, and the hasher; absent, every frame is unchecked. docs/FIXTURES.md §Frame digests */
 let digests = null;
 let xxh3 = null;
-
-const abs = () => performance.timeOrigin + performance.now();
+/** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
+const now = () => performance.timeOrigin + performance.now();
 
 /** Both codec modules: `init(config)`, then `decodeFrame(bytes, unit, preview, avoid, out)` → `{ info, sab, byteCount, range, route, refusal }`, `avoid` a route not to take, `out()` the next frame may start. */
 async function init(m) {
@@ -60,11 +60,11 @@ onmessage = async (e) => {
 };
 
 async function decode(m, next) {
-  const stamps = { ...m.stamps, decodeStart: abs() };
-  const preview = (r) => toConsumer.postMessage({ ...picture(m, r, { ...stamps, decodeEnd: abs() }), preview: true }, transferOf(r.sab));
+  const stamps = { ...m.stamps, decodeStart: now() };
+  const preview = (r) => toConsumer.postMessage({ ...picture(m, r, { ...stamps, decodeEnd: now() }), preview: true }, transferOf(r.sab));
   try {
     const r = await checked(m, await codec.decodeFrame(m.bytes, m, preview, undefined, next));
-    stamps.decodeEnd = abs();
+    stamps.decodeEnd = now();
     toConsumer.postMessage(picture(m, r, stamps), transferOf(r.sab));
     // The wire buffer goes back to the transport's ring, where the next frame is read into it.
     postMessage({ kind: "done", index: m.index, gen: m.gen, exact: r.exact, byteCount: r.byteCount, buffer: m.bytes.buffer }, [m.bytes.buffer]);

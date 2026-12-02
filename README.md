@@ -212,8 +212,7 @@ What the demo shows is the product's approach, [`docs/ARCHITECTURE.md`](docs/ARC
 side of it is [`client/README.md`](client/README.md) §Optimal quality, exact on request.
 The demo set is three breast tomosynthesis volumes, `dbts_a1` (56 frames, 12-bit), `dbts_b1` (50, 10-bit) and `dbts_c1`
 (69, 12-bit), each as its exact series and its optimal-quality series at Q 8 and Q 24, G 1, 8 and 16; the 12-bit two
-as depth cuts (`…-cut`, 10-bit codes WebCodecs decodes): on the demo a series over 10 bits is always the depth cut. The
-stored form (`…-q8-g16-stored`, coded at 12 bits) is a lab option, `STORED_FORM=1 scripts/demo-series.sh`, never shown.
+as depth cuts (`…-cut`, 10-bit codes WebCodecs decodes): a series over 10 bits is always the depth cut.
 
 **Once, from a fresh checkout on a laptop** — §Prerequisites (Linux x86-64; docker for the decoders; cmake, ninja,
 meson, nasm and a C++ compiler for the coders; `python3.11`, or `PYTHON=` another 3.11–3.13, for the data's venv):
@@ -248,8 +247,7 @@ Chromium as below, and fails by name a frame not painted, a decode route other t
 the lab's lever refuses WebCodecs on a 10-bit series, so dav1d must take every frame with that refusal named, the
 fallback's check; `--route av1-dav1d` for a stored form), a console error, a label out of order, an on-demand jump that asked other than whole groups, a frame arriving on demand from a group no step has reached yet, or
 *Lossless* shown for an exact frame whose digest was made wrong; with the exact series' metadata held until a frame is
-here, a session that waited for it or a frame painted before its check, and a refused pair that paints anything. `--view worker` runs the same passes with the frames held in the view worker (`?view=worker`);
-the default is `page`.
+here, a session that waited for it or a frame painted before its check, and a refused pair that paints anything.
 
 **Before the demo, from any state** — another branch checked out, stale builds, servers left running, an old
 certificate. On the laptop, at the repository's root, on the demo's branch:
@@ -262,7 +260,7 @@ bash client/transport/wasm/build.sh && bash client/transport/ts/build.sh
 cargo build --release -p series-server
 [ -f demo-series/dbts_c1-q24-g16-cut.sbnd ] || scripts/demo-series.sh     # the last series it writes
 ./server/scripts/gen_dev_cert.sh --if-needed
-for ID in $(ls demo-series | sed -n 's/\.metadata\.json$//p' | grep -- -q | grep -v -- -stored) \
+for ID in $(ls demo-series | sed -n 's/\.metadata\.json$//p' | grep -- -q) \
     "dbts_a1-q8-g16-cut --refuse-webcodecs" "dbts_c1-q8-g16-cut --refuse-webcodecs"; do
   NODE_PATH=$(npm root -g) node client/viewer/demo-check.mjs demo-series $ID | tail -1
 done                                             # 20 lines, each "demo check: ID passed"; ~1 min a series

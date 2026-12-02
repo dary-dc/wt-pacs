@@ -777,23 +777,21 @@ async function openingOf(name, config) {
 }
 
 /**
- * Under `shortRuns`, a want shorter than D_min that ascends whole rides the dial as its run, as the page's fill does;
- * one that does not ascend, one with a gap span 0 does not cross, and any want once the session is up, stay asks.
+ * A want shorter than D_min that ascends whole rides the dial as its run, as a fill does; one that does not ascend,
+ * one with a gap span 0 does not cross, and any want once the session is up, stay asks.
  */
 async function aShortWantRidesTheDial() {
-  const off = await openingOf("short-off", { want: [0] });
-  check(off.opening === null && off.asks.join() === "0", `by default one frame is asked after the dial (${off.opening}, asks ${off.asks})`);
-  const one = await openingOf("short-one", { want: [0], shortRuns: true });
+  const one = await openingOf("short-one", { want: [0] });
   check(one.opening?.join() === "0,0" && one.asks.length === 0, `one frame rides the dial (${one.opening}, asks ${one.asks})`);
-  const three = await openingOf("short-three", { want: [0, 1, 2], shortRuns: true });
+  const three = await openingOf("short-three", { want: [0, 1, 2] });
   check(three.opening?.join() === "0,2", `three ascending ride it (${three.opening})`);
-  const down = await openingOf("short-down", { want: [2, 1, 0], shortRuns: true });
+  const down = await openingOf("short-down", { want: [2, 1, 0] });
   check(down.opening === null && down.asks.join() === "2,1,0", `a descending want stays asks (${down.opening}, asks ${down.asks})`);
-  const gap = await openingOf("short-gap", { want: [1, 3], shortRuns: true });
+  const gap = await openingOf("short-gap", { want: [1, 3] });
   check(gap.opening === null && gap.asks.join() === "1,3", `a gap span 0 does not cross stays asks (${gap.opening}, asks ${gap.asks})`);
-  const spanned = await openingOf("short-span", { want: [1, 3], shortRuns: true, span: 1 });
+  const spanned = await openingOf("short-span", { want: [1, 3], span: 1 });
   check(spanned.opening?.join() === "1,3", `span 1 crosses it as it would a long run (${spanned.opening})`);
-  const after = await openingOf("short-after", { shortRuns: true });
+  const after = await openingOf("short-after", {});
   await onmessage({ data: { kind: "want", indices: [5] } });
   check(after.opening === null && after.asks.join() === "5", `once the session is up a short want is an ask (${after.asks})`);
 }
@@ -834,7 +832,7 @@ async function aJumpMidGroupDecodesFromItsKeyframe() {
 await aJumpMidGroupDecodesFromItsKeyframe();
 
 /**
- * The default page view's step to a frame the fill has on the wire asks it, and the run's copy and the ask's copy both
+ * A frame asked while the fill has it on the wire (the exact series asks so), and the run's copy and the ask's copy both
  * land: the frame is dispatched to a decoder once, not twice.
  */
 async function aFrameAskedDuringAFillIsDecodedOnce() {
@@ -960,7 +958,7 @@ async function aKeptKeyframeIsNotAskedAgain() {
 }
 if (built) await aKeptKeyframeIsNotAskedAgain();
 
-/** A `fill` of kept frames, the page view's fill mode, asks nothing and dispatches each. Mutant: `addToFill` ignores the cache. */
+/** A `fill` of kept frames asks nothing and dispatches each. Mutant: `addToFill` ignores the cache. */
 async function aFillOfKeptFramesAsksNothing() {
   const { w, made, dispatched, ack } = await cacheWorld("fill", await storeHolding([0, 1, 2, 3]));
   await onmessage({ data: { kind: "fill", indices: [0, 1, 2, 3] } });
