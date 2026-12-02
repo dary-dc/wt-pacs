@@ -5,7 +5,8 @@ and in Chromium 2026-09-25 (HOL1) · **Closes:** §6 of
 [`frame-framing-and-loop-shape.md`](frame-framing-and-loop-shape.md) · **Tags:** transport,
 wire · **Superseded 2026-12-02** by [§Asks first](#asks-first-2026-12-02): one stream a frame, every ask
 ranked above the fill, is the only shape; `--stream-mode` is removed (the shared stream's last commit:
-`5d0d454cc`)
+`5d0d454cc`). *Held out of the 2026-12-04 release by the deep-FIFO timing in §Asks first; until a later release
+adopts it, the shared stream above is what ships.*
 
 ## Decision (2026-09-26 to 2026-12-02)
 
@@ -24,6 +25,9 @@ All three shapes carry the same length-prefixed envelope ([`WIRE.md`](../WIRE.md
 how long a stream lives: one per session, `k` per session dealt round-robin, or one per frame.
 
 ## Asks first (2026-12-02)
+
+*Not adopted for the 2026-12-04 release: the deep-FIFO timing below found its fill after a jump slower, with and
+without a 6 MiB send window (RELEASE-ASKS-FIRST-FIX). The decision stands as this branch's, for next week's queue.*
 
 **Decision.** The server sends every frame on a uni stream of its own; an ask's stream ranks above every fill
 stream, earlier asks above later ones, and fill streams rank by fill order (`server/src/transport/link.rs`). There
@@ -90,6 +94,32 @@ asks first ships uncapped. Something worse: **A6**, A with `--send-window-bytes 
 against P on every cell of all five forms; nothing worse, and A6 is the change with that window as the default;
 anything worse, and asks first stays out of this release. §9.7's side rows measured that cap costing asks first's
 fill 31–42 % on shallow queues, so A6 is predicted to fail CLEAN or LOSS's F.
+
+**The deep-FIFO results** (*measured*, 2026-12-02 21:03–22:24 UTC; rows `lab/asks-first/rows-1202-deep.jsonl` and
+`rows-1202-a6.jsonl`, summaries beside them; medians of 9 rounds, ratio to P, bootstrap 95 % interval).
+
+| cell | A ÷ P | A6 ÷ P |
+| --- | --- | --- |
+| DEEP103 J1: jump · fill | ×1.00 tie · **×1.062** [0.98–1.11] worse | ×1.02 tie · ×1.03 tie |
+| DEEP103 J3: jump · fill | ×0.89 better · ×0.97 tie | **×1.066** [0.81–1.53] worse · ×0.97 tie |
+| DEEP103 F: fill | ×0.97 tie | **×1.100** [1.00–1.21] worse |
+| DEEP18 J1: jump · fill | ×0.645 better · **×1.071** [1.07–1.07] worse | ×0.628 better · **×1.120** [1.07–1.12] worse |
+| DEEP18 J3: jump · fill | ×0.98 tie · **×1.057** [1.05–1.06] worse | ×0.97 tie · **×1.064** [1.06–1.07] worse |
+| DEEP18 F: fill | ×1.00 tie | ×1.00 tie |
+| CLEAN J1, J3: jump | (first timing: ×0.98, ×0.90) | **×1.097** [0.93–1.24], **×1.067** [0.89–1.15] worse |
+| LTE X: fill | (first timing: tie) | **×1.080** [1.01–1.12] worse |
+
+Every other cell ties or is better for A6, as the first timing found for A (LTE and LOSS jumps ×0.18–0.58, their fills
+after a jump ×0.51–0.61). First picture ties everywhere. **By the rule, both fail: asks first stays out of the
+2026-12-04 release**; the shared stream stays the product's shape there, and this branch is kept for next week's
+queue. The firmest cost is DEEP18's fill after a jump, +6 to +12 % with intervals clear of 1 in both arms; the others
+are at the tolerance's edge with wide intervals, and are counted all the same, as pre-registered. At DEEP18 both arms
+send the same extra packets after a jump, 8 392 against P's 7 783 (J1) and 10 509 against 9 908 (J3), about 0.87 MB,
+near two of the view's frames: *measured*, not explained. One reading (*theory*, untested): fill frames already
+written to quinn are still sent after the ask, on their own streams, and then asked again by the client's re-ask;
+the send window does not change that count. DEEP103 voided 38 of 189 visits (the relay's 1 ms guard): this host's
+relay is at its edge at 103 Mbit/s, and nothing past it is claimed. The F cell fills the view's window, about 7.5 MB
+(5 190–5 230 packets), not the 23.2 MB series.
 
 **Tests.** `link.rs`: every ask ranks above every fill frame. `server.rs`
 `an_ask_finishes_ahead_of_the_fill_queued_before_it`: with the fill written and the server's datagrams dropped while
