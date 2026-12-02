@@ -4,7 +4,6 @@
  */
 import { transferOf, transferFrames } from "./frame-buffer.js";
 import { hasher } from "./xxh3.js";
-import { now } from "../view/clock.js";
 
 let codec = null;
 let toConsumer = null;
@@ -12,6 +11,8 @@ let queue = Promise.resolve();
 /** The series' XXH3-64 per frame, 16 hex digits, and the hasher; absent, every frame is unchecked. docs/FIXTURES.md §Frame digests */
 let digests = null;
 let xxh3 = null;
+/** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
+const now = () => performance.timeOrigin + performance.now();
 
 /** Both codec modules: `init(config)`, then `decodeFrame(bytes, unit, preview, avoid, out)` → `{ info, sab, byteCount, range, route, refusal }`, `avoid` a route not to take, `out()` the next frame may start. */
 async function init(m) {
