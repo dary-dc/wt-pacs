@@ -217,7 +217,10 @@ small enough that every open item has an owner and a next step.
    `claude/work-ledger:docs/queue/WINDOW-REFETCH-DIAGNOSIS-REVIEW/cells.jsonl`).
    SIMPLIFY-BUILD-RAW (2026-12-01, `simplify-fable.md` §6.2 R3): `docs/phone-rows/raw/` (19 files, 54 005 lines,
    7.8 MB) removed from `claude/eval-release`; unchanged since `4e492c92`, which the README's Reproduce now extracts
-   with `git archive` and the bare citations name. A draft PR; its review merges it.
+   with `git archive` and the bare citations name.
+   SIMPLIFY-BUILD-RAW-REVIEW (2026-12-02): PR 459 reviewed blind (findings in its body, no blocker, two minors fixed
+   here: the `lab/phone` usage lines say `RAW_DIR`, the README's line rewrapped) and merged `--no-ff`; the README's
+   Reproduce, run as written, prints output byte-identical to the parent's run over the in-tree rows.
 
 ## Unification (the owner, 2026-11-09)
 

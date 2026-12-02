@@ -3,9 +3,9 @@
 `docs/devices.md` §7 with its Amendment, Second amendment and the Note to it (`claude/phone-protocol` `ecd31836`),
 run once on run commit `962226e8`: one phone (Galaxy S23, Android 16, Chrome 157), one laptop (Fedora, no root), the
 laptop wired to a home router, the phone on that router's Wi-Fi and on USB tethering at once. Series `dbts_b1-q8-g8`
-(50 frames, 23,208,296 bytes) and its exact series. Raw rows in `docs/phone-rows/raw/` at commit `4e492c92`, removed from the tree since (Reproduce); the readings below come from
-[`../../lab/phone/rows.py`](../../lab/phone/rows.py) and [`../../lab/phone/losses.py`](../../lab/phone/losses.py)
-(Reproduce). *Not blind-read yet* (PHONE-BLIND-READ); the decisions are the owner's, after it.
+(50 frames, 23,208,296 bytes) and its exact series. Raw rows in `docs/phone-rows/raw/` at commit `4e492c92`,
+removed from the tree since; the readings below come from [`../../lab/phone/rows.py`](../../lab/phone/rows.py) and
+[`../../lab/phone/losses.py`](../../lab/phone/losses.py) (Reproduce). *Not blind-read yet* (PHONE-BLIND-READ); the decisions are the owner's, after it.
 
 ## The result, by the pre-registered rules
 

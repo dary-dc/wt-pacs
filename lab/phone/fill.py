@@ -3,7 +3,7 @@
 server's wire time (from the session's start), and the decode floor, the frames' decode time shared over the run's decoders, which the busiest
 decoder spent at least, and the rest of the fill; per link and controller their medians, over loads with a fill.
 
-  lab/phone/fill.py docs/phone-rows/raw SERIES [--exclude LOAD_ID ...] [--orphan 4443:10 ...]
+  lab/phone/fill.py RAW_DIR SERIES [--exclude LOAD_ID ...] [--orphan 4443:10 ...]
 """
 import argparse
 import glob
