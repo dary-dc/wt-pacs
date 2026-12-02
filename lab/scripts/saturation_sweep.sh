@@ -87,7 +87,6 @@ run_one() {
   kill "$spid" 2>/dev/null || true
   wait "$spid" 2>/dev/null || true
   "$SERVER" --port "$PORT" --series "$series_path" \
-    --stream-mode per-frame \
     --cert-pem "$CERT" --key-pem "$KEY" >/dev/null 2>&1 &
   spid=$!
   sleep 1.0

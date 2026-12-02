@@ -72,7 +72,6 @@ fi
 
 echo "=== E0 step 2: local netem/sim at RTT=${MEASURED_RTT_MS}ms bps=${MEASURED_READ_BPS} ===" >&2
 "$SERVER" --port "$LOCAL_PORT" --series "$SERIES" \
-  --stream-mode per-frame \
   --cert-pem "$CERT" --key-pem "$KEY" >/dev/null 2>&1 &
 spid=$!
 sleep 1.0

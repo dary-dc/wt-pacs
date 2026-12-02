@@ -3,9 +3,11 @@
 **Status:** accepted · **Date:** 2026-09-26 — default set 2026-09-11, confirmed natively 2026-09-15
 and in Chromium 2026-09-25 (HOL1) · **Closes:** §6 of
 [`frame-framing-and-loop-shape.md`](frame-framing-and-loop-shape.md) · **Tags:** transport,
-wire
+wire · **Superseded 2026-12-02** by [§Asks first](#asks-first-2026-12-02): one stream a frame, every ask
+ranked above the fill, is the only shape; `--stream-mode` is removed (the shared stream's last commit:
+`5d0d454cc`)
 
-## Decision
+## Decision (2026-09-26 to 2026-12-02)
 
 * **One shared uni stream per session is the default** (`--stream-mode shared`).
 * **`pool:k` is closed.** No cell on either rig recommends it, and it costs where the others tie.
@@ -20,6 +22,34 @@ wire
 
 All three shapes carry the same length-prefixed envelope ([`WIRE.md`](../WIRE.md)); they differ only in
 how long a stream lives: one per session, `k` per session dealt round-robin, or one per frame.
+
+## Asks first (2026-12-02)
+
+**Decision.** The server sends every frame on a uni stream of its own; an ask's stream ranks above every fill
+stream, earlier asks above later ones, and fill streams rank by fill order (`server/src/transport/link.rs`). There
+is no other shape and no setting. The WebSocket path is unchanged.
+
+**Why.** It was #39's lever, `--stream-mode per-frame-asks-first`, a `lab-levers` arm. Measured against the shared
+default on one 4-core container, headless Chromium, `dbts_b1` HTJ2K behind the rig's relay
+(`claude/page-runs:docs/reviews/page-runs.md` §Transport: results, 14 rounds): "WT-AF is ≤ ×0.8 on both AD forms
+(×0.780, ×0.535) with a CR fill of ×0.676 ≤ ×1.05: asks first under a 6 MiB send window is the owner's to adopt; it is
+a `lab-levers` flag, so a product build row follows". That row is RELEASE-ASKS-FIRST
+(`claude/work-ledger:docs/queue-2026-11-30.md`), which also times the product page against the parent.
+
+**The timing, pre-registered before the counted rows** (`lab/asks-first/run.mjs`, `summary.mjs`). Arms: **P** the
+parent's server (`5d0d454cc`), **AA** the parent again (the noise rule's A/A), **A** this change; the same static
+host, page and fixtures, the worker view; Williams-ordered by `lab/order.mjs`, 9 rounds. Links through
+`lab/scripts/link_impair.py`, both planes: CLEAN (1 ms, 90 Mbit/s), LTE (19 ms, 50 Mbit/s, 0.1 % loss), LOSS (20 ms,
+20 Mbit/s, Gilbert-Elliott 1 %), WINDOW-V0-TIMED's forms. Fixture `dbts_b1-q8-g8` (23.2 MB) with its exact series
+`dbts_b1` (107.4 MB). Cells: **J1** a jump to the last frame 300 ms after frame 0 is shown, during the view's fill;
+**J3** the same to frame 20; **F** the fill alone; **X** the exact frame on request (`l`) 500 ms after the view
+filled, to its paint. Measures: jump, fill, first picture, exact frame (ms). A measure is better or worse past the
+noise rule's tolerance, the larger of 30 ms, 5 % and |AA ÷ P − 1|
+([`../client/evidence/measurement-noise-floor.md`](../client/evidence/measurement-noise-floor.md)); **any measure worse
+on any cell blocks the change** (`docs/queue-2026-11-30.md` §Standing rules). Predictions (*theory*): J1 and J3
+better on LTE and LOSS, the ask no longer behind the fill already queued; a tie on CLEAN, where this host's decode
+binds; F, first picture and X a tie (one stream or many, the same bytes in the same order). One uncounted pilot
+round (LTE, LOSS) read F ×1.09 and ×1.05: the counted rows decide it.
 
 ## Context
 
