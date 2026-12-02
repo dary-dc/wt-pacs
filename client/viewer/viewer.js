@@ -6,8 +6,7 @@ import { now } from "/client/view/clock.js";
 import { asPainted, Controller, FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View, ViewWorker } from "/client/view/view.js";
 import { checkPair, pairOf } from "/client/viewer/pair.js";
-import { buttonOf, labelOf, lastError, markOf, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
-import { metricsText } from "/client/viewer/metrics.js";
+import { buttonOf, labelOf, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 
 const q = new URLSearchParams(location.search);

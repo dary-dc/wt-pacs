@@ -714,6 +714,25 @@ test("a shown frame's route and WebCodecs refusal reach the overlay", async () =
   assert.equal(about.refusal, "undecodable: not a key frame");
 });
 
+/** `?metrics=1`: the window held, the frames held ahead in the reading direction, the means of wire, decode and paint times, the frames read from the cache, and the downloader's answer. */
+test("the metrics count what arrived and what is held ahead", async () => {
+  const { c } = rig({ frames: 8, paint: () => ({ ms: 4 }) });
+  c.client.metrics = async () => ({ link: { rttMs: 7 }, cached: 2 });
+  const at = (i, stamps) => ({ ...frame(i), info: { ...frame(i).info, stamps } });
+  c.take(at(3, { wireMs: 10, decodeStart: 100, decodeEnd: 106 }));
+  c.take(at(4, { wireMs: 30, decodeStart: 200, decodeEnd: 202 }));
+  c.take(at(5, { cacheRead: 1, decodeStart: 300, decodeEnd: 304 }));
+  c.take(at(1, { wireMs: 20 }));
+  await c.show(3);
+  await c.show(4);
+  let m = await c.metrics();
+  assert.deepEqual([m.ahead, m.fromCache, m.wireMs, m.decodeMs, m.paintMs, m.cached, m.link.rttMs], [1, 1, 20, 4, 4, 2, 7]);
+  assert.deepEqual([m.have, m.total], [4, 8]);
+  await c.show(3);
+  m = await c.metrics();
+  assert.equal(m.ahead, 0, "stepping back, frame 2 is not held");
+});
+
 for (const [name, fn] of tests) {
   try {
     await fn();

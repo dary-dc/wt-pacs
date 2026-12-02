@@ -148,5 +148,30 @@ async function scriptThatDoesNotLoad() {
 }
 await scriptThatDoesNotLoad();
 
-console.log(failed ? `${failed} failed` : "consumer refusals, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, a worker that does not load: ok");
+/** `metrics` is answered by the downloader's reply, in order; a client that ends answers what is still waiting, with no counters. */
+async function metricsAreAnswered() {
+  let worker;
+  globalThis.Worker = class {
+    constructor() {
+      worker = this;
+    }
+    postMessage(m) {
+      if (m.kind === "dial") queueMicrotask(() => this.onmessage({ data: { kind: "started" } }));
+      if (m.kind === "metrics" && !this.mute) queueMicrotask(() => this.onmessage({ data: { kind: "metrics", link: { rttMs: 9 }, cached: 5 } }));
+    }
+    terminate() {}
+  };
+  globalThis.crossOriginIsolated = true;
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", {});
+  const m = await client.metrics();
+  check(m.link?.rttMs === 9 && m.cached === 5, `the downloader's answer (${JSON.stringify(m)})`);
+  worker.mute = true;
+  const waiting = client.metrics();
+  worker.onmessage({ data: { kind: "closed", reason: "gone" } });
+  const after = await Promise.race([waiting, new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
+  check(after?.link === null && after.cached === 0, `an ended client answers with no counters (${JSON.stringify(after)})`);
+}
+await metricsAreAnswered();
+
+console.log(failed ? `${failed} failed` : "consumer refusals, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, a worker that does not load, metrics answered: ok");
 process.exit(failed ? 1 : 0);
