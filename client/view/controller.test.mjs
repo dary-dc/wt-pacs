@@ -772,13 +772,14 @@ test("a level series' wholes are kept by their frame's distance", () => {
   assert.deepEqual([...c.store.keys()], [10]);
 });
 
-/** A level picture landing after its whole, into a full store, is not put: it evicts no other frame's whole. */
+/** A level picture landing after its whole, into a full store, is not put: it evicts no other frame's whole, and is still counted. */
 test("a late level picture into a full store evicts no whole", () => {
   const { c } = rig({ frames: 10, level: 1, budget: 2 });
   c.take(frame(10));
   c.take(frame(11));
   c.take(levelPicture(0));
   assert.deepEqual([...c.store.keys()].sort(), [10, 11]);
+  assert.equal(c.seen.unchecked, 1, "counted as delivered, though not stored");
 });
 
 /** With the budget the window, a late level picture landing last leaves the window's wholes held and the fill complete. */

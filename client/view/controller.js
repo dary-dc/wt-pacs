@@ -146,7 +146,7 @@ export class Controller {
     const i = k % this.#n;
     const whole = this.#whole(i);
     // Decided before the put, which trims the store to its budget: a late level picture would evict a whole.
-    if (k !== whole && this.store.has(whole)) return void f.ack?.();
+    if (k !== whole && this.store.has(whole)) return void (this.#count(f.info), f.ack?.());
     if (k === whole && k !== i) this.store.drop(i);
     const info = this.#cutShift ? { ...f.info, cutShift: this.#cutShift } : f.info;
     this.store.put(k, { info, arrived: now() }, f.ack);
@@ -154,8 +154,17 @@ export class Controller {
 
   #arrived(k, { info }) {
     const i = k % this.#n;
-    this.received += 1;
     if (k === this.#whole(i)) this.#wholes += 1;
+    this.#count(info);
+    const have = this.#have();
+    if (this.#fillMode && this.fillMs === null && have === this.#fillSize()) this.fillMs = now() - this.issuedAt;
+    if (i === this.current) this.repaint();
+    this.#emit("progress", { have, total: this.#fillSize(), seen: this.seen, fillMs: this.fillMs, at: now() });
+  }
+
+  /** A frame decoded and delivered, stored or not: the status line's and `?metrics=1`'s counts. */
+  #count(info) {
+    this.received += 1;
     const e = info.exact;
     this.seen[e === true ? "exact" : e === false ? "inexact" : "unchecked"]++;
     if (info.route) this.seen.routes[info.route] = (this.seen.routes[info.route] ?? 0) + 1;
@@ -163,10 +172,6 @@ export class Controller {
     if (s.cacheRead) this.#fromCache += 1;
     else if (s.wireMs !== undefined) this.#time("wire", s.wireMs);
     if (s.decodeEnd) this.#time("decode", s.decodeEnd - s.decodeStart);
-    const have = this.#have();
-    if (this.#fillMode && this.fillMs === null && have === this.#fillSize()) this.fillMs = now() - this.issuedAt;
-    if (i === this.current) this.repaint();
-    this.#emit("progress", { have, total: this.#fillSize(), seen: this.seen, fillMs: this.fillMs, at: now() });
   }
 
   /** The frame's display: its own rescale and window where the metadata varies them, the user's window over both. */
