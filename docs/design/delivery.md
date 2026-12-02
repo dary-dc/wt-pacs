@@ -29,11 +29,11 @@ So each crossover is a goodput, and none depends on the series' length:
 
 ```mermaid
 flowchart LR
-  S{slice at least<br/>2x the screen?} -- yes --> R1{G above G_R?}
-  S -- no --> E1{G above G*?}
-  R1 -- yes --> R[R first:<br/>decoders bind V,<br/>R has 0.27 of the bytes<br/>and a cheaper decode]
-  R1 -- no --> V[V first:<br/>the link binds,<br/>fewest bytes win]
-  E1 -- yes --> E[E: the exact decode<br/>is cheaper than the view's]
+  S{"slice at least<br/>2x the screen?"} -- yes --> R1{"G above G_R?"}
+  S -- no --> E1{"G above G*?"}
+  R1 -- yes --> R["R first:<br/>decoders bind V,<br/>R has 0.27 of the bytes<br/>and a cheaper decode"]
+  R1 -- no --> V["V first:<br/>the link binds,<br/>fewest bytes win"]
+  E1 -- yes --> E["E: the exact decode<br/>is cheaper than the view's"]
   E1 -- no --> V
 ```
 
@@ -84,7 +84,7 @@ the smaller download was the slower fill. (The diagnosis's medians of its counte
 flowchart LR
   W["wire: 22.66 MB of view<br/>at ≥ 568 Mbit/s<br/>≤ 0.32 s (derived)"] --> D["three AV1 decoders<br/>busy 83 % of the fill<br/>(measured)"]
   D --> C["read-back: 25.6 MB copied,<br/>17 MB packed a slice<br/>(measured)"]
-  C --> P[painter]
+  C --> P["painter"]
 ```
 
 A view slice, 8.5 megapixels at 10 bits, took 173 ms on its decoder against 79 ms for an exact slice (**measured**,
@@ -118,13 +118,13 @@ apart ([`client/viewer/screen.js`](../../client/viewer/screen.js)).
 
 ```mermaid
 flowchart TD
-  A[exact slice decoded] --> H{"XXH3-64 of its samples<br/>= the ingest's digest?"}
+  A["exact slice decoded"] --> H{"XXH3-64 of its samples<br/>= the ingest's digest?"}
   H -- yes --> L["painted, marked ✓ Lossless"]
-  H -- no --> R2[decoded once more<br/>on another route]
-  R2 --> H2{matches now?}
+  H -- no --> R2["decoded once more<br/>on another route"]
+  R2 --> H2{"matches now?"}
   H2 -- yes --> L
   H2 -- no --> F["'Lossless check failed · AV1 view shown'"]
-  N[no digest for the slice] --> U[never marked Lossless]
+  N["no digest for the slice"] --> U["never marked Lossless"]
 ```
 
 A slice the downloader could not deliver is asked once more, then withheld and painted as nothing, never as the
