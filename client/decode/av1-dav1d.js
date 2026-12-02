@@ -18,8 +18,8 @@ export async function init(d) {
   if (opened < 0) throw new Error(`dav1d_open: ${opened}`);
 }
 
-/** A view of the unit's top layer, valid until the next decode; layers under it go to `preview` (adr-unit.md §6). */
-export function picture(bytes, unit = { key: true }, preview) {
+/** A view of the unit's top layer, valid until the next decode; the layers under it are decoded and passed over (adr-unit.md §6). */
+export function picture(bytes, unit = { key: true }) {
   continues(last, unit);
   last = null;
   if (bytes.length > cap) {
@@ -33,7 +33,6 @@ export function picture(bytes, unit = { key: true }, preview) {
   const r = M._av1_decode(ptr, bytes.length);
   if (r < 0) throw new Error(`undecodable: dav1d ${r}`);
   for (let layer, top = M._av1_top_layer(); (layer = M._av1_layer()) < top; ) {
-    preview?.(held());
     const next = M._av1_next();
     if (next < 0) throw new Error(`undecodable: spatial layer ${layer} of ${top} is the unit's last (dav1d ${next})`);
   }

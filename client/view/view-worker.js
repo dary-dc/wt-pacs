@@ -76,15 +76,12 @@ function startPainter(canvas) {
  * downloader already, `sent` riding its start, and the store sends its want once linked if it differs. The store acks
  * each frame the consumer hands it.
  */
-async function connect({ port, url, certHash, opts: { holdEveryOther, ...opts }, issuedAt, dialled = false, sent }) {
+async function connect({ port, url, certHash, opts, issuedAt, dialled = false, sent }) {
   boot.viewConnect = now();
   downloader = port;
   controller.issuedAt = issuedAt;
-  controller.ascending = Boolean(opts.waitAhead);
   const { store } = controller;
-  // Descending, so the held frames are asked alike whatever the downloader's `span`.
-  const held = holdEveryOther && controller.want().filter((i) => i % 2 === 0).reverse();
-  const want = store.want(held || controller.want());
+  const want = store.want(controller.want());
   const connecting = DownloaderClient.connect(url, certHash, {
     ...opts,
     fill: undefined,
@@ -99,19 +96,11 @@ async function connect({ port, url, certHash, opts: { holdEveryOther, ...opts },
   if (gl.canvas) setTimeout(() => startPainter(gl.canvas));
   controller.client = await connecting;
   store.link(controller.client, dialled ? sent : want);
-  if (held) fillAround(held);
 }
 
 /** An optimal-quality series' exact series, on a downloader of its own: no fill, each frame asked when the reader asks it. */
 async function connectExact({ port, url, certHash, opts }) {
   controller.exactClient = await DownloaderClient.connect(url, certHash, { ...opts, port });
-}
-
-/** The lab's half-held store: once the held frames are here, the rest are wanted and the fill is timed from that want. docs/adr/frame-path.md §Experiment 1 */
-async function fillAround(held) {
-  await Promise.all(held.map((i) => controller.store.arrival(i)));
-  controller.issuedAt = now();
-  controller.store.want(controller.want());
 }
 
 /** A lab's cine on a clock it names; the product's cine is the page's: lab/frame-clock. */

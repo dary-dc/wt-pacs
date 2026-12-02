@@ -17,14 +17,12 @@ const finished = async (l, extra) => {
 };
 const frame = (i, page, mediaReads) => ({ i, page, lastByte: page - 1, mediaReads, exact: true, sha: `s${i}` });
 
-/** The result carries the controller's fill time and the session's reads at the last frame; a half-held fill's reads start at its last held frame. */
+/** The result carries the controller's fill time and the session's reads at the last frame. */
 async function aFillCarriesItsTimeAndReads() {
   const frames = [frame(0, 10, 4), frame(2, 20, 9), frame(1, 30, 15), frame(3, 40, 21)];
   const empty = await finished(lab({ opts: "{}" }), { fillMs: 123.4, frames });
   check(empty.fillMs === 123.4 && empty.mediaReads === 21 && empty.fillReads === 21, `an empty store: fill ${empty.fillMs} ms, reads ${empty.mediaReads}, the fill's ${empty.fillReads}`);
-  const half = await finished(lab({ view: "worker", opts: JSON.stringify({ holdEveryOther: true, span: 1 }) }), { fillMs: 50, frames });
-  check(half.mediaReads === 21 && half.fillReads === 12, `a half-held store: the fill's reads from the last held frame (${half.fillReads}, of ${half.mediaReads})`);
-  check(half.frames.length === 4 && half.after.length === 0, `a fill reports its frames, no steps (${half.frames.length}, ${half.after.length})`);
+  check(empty.frames.length === 4 && empty.after.length === 0, `a fill reports its frames, no steps (${empty.frames.length}, ${empty.after.length})`);
 }
 await aFillCarriesItsTimeAndReads();
 
@@ -53,15 +51,15 @@ function settingsTheViewCannotHonourAreRefused() {
     }
   };
   for (const [query, said] of [
-    [{ opts: JSON.stringify({ waitAhead: 4 }) }, "refused: waitAhead under view page — the view worker's; name view=worker"],
-    [{ view: "page", opts: JSON.stringify({ holdEveryOther: true }) }, "refused: holdEveryOther under view page — the view worker's; name view=worker"],
+    [{ view: "worker", opts: JSON.stringify({ waitAhead: 4 }) }, "refused: waitAhead — removed from the product; its last commit is 014822c5e"],
+    [{ opts: JSON.stringify({ refill: "ask" }) }, "refused: refill — removed from the product; its last commit is 014822c5e"],
     [{ opts: JSON.stringify({ pixels: "transfer" }) }, "refused: pixels under view page — the view worker's; name view=worker"],
     [{ opts: JSON.stringify({ pageDials: true }) }, "refused: pageDials under view page — the view worker's; name view=worker"],
     [{ opts: JSON.stringify({ viewWorkerFirst: true }) }, "refused: viewWorkerFirst under view page — the view worker's; name view=worker"],
     [{ opts: JSON.stringify({ glAfterDial: true }) }, "refused: glAfterDial under view page — the view worker's; name view=worker"],
     [{ opts: JSON.stringify({ shortRuns: true }) }, "refused: shortRuns under view page — the view worker's; name view=worker"],
   ]) check(refusal(query) === said, `${JSON.stringify(query)}: ${refusal(query)}`);
-  for (const query of [{ opts: JSON.stringify({ span: 2, waitAhead: 0, pixels: "shared" }) }, { view: "worker", opts: JSON.stringify({ waitAhead: 4, holdEveryOther: true, pixels: "transfer" }) }]) {
+  for (const query of [{ opts: JSON.stringify({ pixels: "shared" }) }, { view: "worker", opts: JSON.stringify({ pixels: "transfer" }) }]) {
     check(refusal(query) === null, `${JSON.stringify(query)} taken`);
   }
 }
