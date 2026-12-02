@@ -32,8 +32,6 @@ export class DownloaderClient {
   #delivered = new Set();
   /** Set under the view worker: a fill frame is acked by its receiver, through `frame.ack`. docs/adr/frame-path.md §3, *Built* */
   #heldAcks;
-  /** index → whether the decoder that kept the frame wrote it to the cache, once it answers: client/view/cache.js */
-  #writes = new Map();
 
   constructor(opts) {
     this.#onFrame = opts.onFrame ?? (() => {});
@@ -78,7 +76,7 @@ export class DownloaderClient {
     }
     if (m.kind === "pixel-port") {
       // `onmessage`, not `addEventListener`: only it starts the port and releases the frames queued on it.
-      m.port.onmessage = ({ data }) => (data.kind === "written" ? this.#written(data) : this.#deliver(data, m.port));
+      m.port.onmessage = ({ data }) => this.#deliver(data);
       // The event names no frame: the downloader asks again whatever that decoder holds unacknowledged.
       m.port.onmessageerror = () => this.#worker.postMessage({ kind: "undelivered", decoder: m.decoder });
       return;
@@ -96,7 +94,7 @@ export class DownloaderClient {
     if (m.kind === "closed") return void this.#end(m.reason);
   }
 
-  #deliver(m, port) {
+  #deliver(m) {
     // A frame of a cancelled request under the index a new one is using: wrong pixels, right key.
     if (m.gen !== this.#gen) return;
     const w = this.#waiters.get(m.index);
@@ -112,7 +110,6 @@ export class DownloaderClient {
     const ack = () => this.#worker.postMessage({ kind: "ack", index: m.index, gen: m.gen });
     if (w || !this.#heldAcks) ack();
     else frame.ack = ack;
-    if (m.writable) frame.write = () => new Promise((resolve) => (this.#writes.set(m.index, resolve), port.postMessage({ kind: "write", index: m.index })));
     this.#delivered.add(m.index);
     if (m.route) {
       const n = (this.#exact[m.route] ??= { true: 0, false: 0, unchecked: 0 });
@@ -125,11 +122,6 @@ export class DownloaderClient {
     }
     // A fill frame nobody is waiting on: background priority, so a paint never waits behind it.
     this.#onFrame(frame);
-  }
-
-  #written({ index, ok }) {
-    this.#writes.get(index)?.(ok);
-    this.#writes.delete(index);
   }
 
   #failOne(index, reason, lost) {

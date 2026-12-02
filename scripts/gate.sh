@@ -101,7 +101,7 @@ run 1 node client/decode/wasm-glue.test.mjs
 run 1 node client/decode/xxh3.test.mjs
 run 1 node client/transport/downloader.test.mjs
 run 1 node client/transport/consumer.test.mjs
-run 1 node client/view/store-worker.test.mjs
+run 1 node client/transport/cache.test.mjs
 run 2 node client/decode/av1.test.mjs
 run 1 python3 server/dev-server.test.py
 run 1 bash server/scripts/gen_dev_cert_test.sh
@@ -115,8 +115,6 @@ run 1 node client/viewer/slider.test.mjs
 run 1 node client/view/depth-cut.test.mjs
 run 1 node client/view/view.test.mjs
 run 1 node client/view/view-worker.test.mjs
-run 1 node client/view/cache.test.mjs
-run 1 node client/view/store-worker.test.mjs
 run 1 node client/view/clock.test.mjs
 run 1 node lab/frame-clock/measure.test.mjs
 run 1 node lab/viewer/start-summary.test.mjs
@@ -133,7 +131,7 @@ run 2 node client/contract/run.mjs
 if [[ $browser -eq 1 ]]; then
   step "client: the downloader in headless Chromium, over each client — the clauses through it, and its dispatch order and per-decoder bound"
   run 12 bash client/contract/run_browser.sh
-  step "client: the viewer's page check — a complete, exact, drawn page, and the view worker's cache across tabs (headless Chromium)"
+  step "client: the viewer's page check — a complete, exact, drawn page, and the downloader's cache across tabs, both views (headless Chromium)"
   run 20 bash client/viewer/run_check.sh
   step "client: a depth cut's 10-bit codes decode through WebCodecs, a group from its keyframe on, as dav1d's; a 12-bit stored form tried there first (headless Chromium)"
   run 1 node client/decode/depth-cut.browser.mjs

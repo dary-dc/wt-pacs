@@ -3,6 +3,8 @@
  * Data takes the shortest path — pixels go decoder → consumer over a port handed out here —
  * and control has one owner. docs/ARCHITECTURE.md
  */
+import { openCache } from "./cache.js";
+
 /** The transport is a seam: a third implementation plugs in here. docs/CLIENTS.md §The seam */
 const DEFAULT_TRANSPORT = "/client/transport/ts/dist/session.js";
 let TransportSession = null;
@@ -55,15 +57,24 @@ let closed = false;
 const decoders = [];
 /** Lab flag `startOnNeed`: the decoder coming up. */
 let growing = null;
-/** index → { state, priority, stamps, bytes, decoder, attempts }. State: wire | queued | decoding, the last until the page acknowledges it. */
+/** index → { state, priority, stamps, bytes, decoder, attempts }. State: wire | reading | queued | decoding, the last until the page acknowledges it. */
 const records = new Map();
 const queue = { ask: [], fill: [] };
 /** Fill frames the consumer wants and the wire has not delivered; never one an ask carries, which the ask settles. */
 const wanted = new Set();
 /** The consumer's want, in its order, each frame until its bytes are here. docs/adr/frame-path.md §3, *Built* */
 let order = new Set();
+/** Fills put on the wire. */
+let runs = 0;
 /** A run the want's head left, owed until an ask lands behind it: what the run wrote is here by then. docs/WIRE.md §An ask during a fill */
 const ended = new Set();
+/** The series' kept coded frames (client/transport/cache.js), once `start` has opened them; null with no `cfg.cache`. */
+let cache = null;
+let opened = null;
+/** index → { gen, bytes }: a copy of what went to a decoder, kept once the decode did not fail. */
+const copies = new Map();
+/** Resolved when nothing is owed, queued or decoding: the cache writes to disk then, never during a fill. */
+let quietNow = null;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -90,15 +101,18 @@ function promote(index) {
 const groupLength = () => cfg.groupLength ?? 1;
 const isKey = (index) => index % groupLength() === 0;
 
-/** Every frame of every group `indices` touch: a group is asked whole, from its keyframe. */
+/** A frame a decoder takes on from where it is: one is due it next, or its predecessor is in hand. A predecessor on the wire is not, an ask ending its run. */
+const takenOn = (index) => decoders.some((d) => d.next === index) || (records.has(index - 1) && records.get(index - 1).state !== "wire");
+
+/** Every frame of every group `indices` touch, in the order they touch them: from the keyframe, or from the group's first index a decoder takes on. */
 function wholeGroups(indices) {
   const g = groupLength();
   if (g === 1) return indices;
-  const out = new Set();
-  for (const i of indices) {
-    for (let j = i - (i % g); j < Math.min(i - (i % g) + g, cfg.frameCount); j++) out.add(j);
-  }
-  return [...out].sort((a, b) => a - b);
+  const first = new Map();
+  for (const i of indices) first.set(i - (i % g), Math.min(i, first.get(i - (i % g)) ?? i));
+  const out = [];
+  for (const [key, i] of first) for (let j = takenOn(i) ? i : key; j < Math.min(key + g, cfg.frameCount); j++) out.push(j);
+  return out;
 }
 
 /** A decoder still owed the next frame of its group takes no other keyframe. */
@@ -171,6 +185,7 @@ function dispatch(d, index, rec) {
   d.outstanding += 1;
   if (d.outstanding === 1) arm(d);
   d.next = index + 1;
+  if (cache && !cache.has(index)) copies.set(index, { gen: generation, bytes: rec.bytes.slice() });
   d.worker.postMessage(
     { kind: "decode", index, gen: generation, key: isKey(index), bytes: rec.bytes, stamps: rec.stamps },
     [rec.bytes.buffer],
@@ -199,7 +214,7 @@ function lose(d, reason) {
 
 function addToFill(indices, askMs) {
   for (const i of wholeGroups(indices)) {
-    if (records.has(i)) continue;
+    if (records.has(i) || fromCache(i, "fill")) continue;
     record(i, "fill", askMs);
     wanted.add(i);
   }
@@ -226,26 +241,55 @@ function arrived(index, frame) {
   if (rec.priority === "ask") forgetEnded();
   rec.stamps.lastByte = abs();
   rec.stamps.mediaReads = session?.stats().mediaReads;
+  inHand(index, rec, frame.bytes);
+}
+
+function inHand(index, rec, bytes) {
   if (!cfg.decode) {
     records.delete(index);
-    toConsumer({ kind: "frame", index, gen: generation, pixels: frame.bytes, wireBytes: frame.bytes.length, stamps: rec.stamps, decoded: false }, [frame.bytes.buffer]);
+    toConsumer({ kind: "frame", index, gen: generation, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps, decoded: false }, [bytes.buffer]);
     return void serveWant();
   }
-  rec.bytes = frame.bytes;
+  rec.bytes = bytes;
   rec.state = "queued";
   queue[rec.priority].push(index);
   pump();
   serveWant();
 }
 
+/** A frame the cache holds and no record covers is read, never asked: docs/client/evidence/cache-plan.md §11.6 */
+function fromCache(index, priority) {
+  if (!cache?.has(index) || records.has(index)) return false;
+  record(index, priority, abs());
+  read(index, records.get(index));
+  return true;
+}
+
+/** A read refused (gone, or its digest wrong) sends the frame to the wire once. */
+async function read(index, rec) {
+  const gen = generation;
+  rec.state = "reading";
+  const bytes = await cache.read(index);
+  if (gen !== generation || records.get(index) !== rec) return;
+  if (bytes) {
+    rec.stamps.cacheRead = abs();
+    return inHand(index, rec, bytes);
+  }
+  rec.state = "wire";
+  toWire(index, rec, `frame ${index}'s kept copy was refused`);
+}
+
 /** A want replaces the order and nothing else: what is owed stays owed, and no generation steps. */
 function setWant(indices) {
-  order = new Set(indices.flatMap((i) => wholeGroups([i])));
+  order = new Set(wholeGroups(indices));
   serveWant();
 }
 
 /** The want's head first: one run while it ascends D_min frames or more and nothing else is owed, else up to D_min asks. */
 function serveWant() {
+  // A kept frame the wire would have asked is read at ask priority, so it does not wait behind the fill.
+  let place = 0;
+  for (const i of order) fromCache(i, place++ < cfg.askDepth ? "ask" : "fill");
   for (const i of order) if (records.has(i) && records.get(i).state !== "wire") order.delete(i);
   const [head] = order;
   if (head === undefined) return;
@@ -330,7 +374,8 @@ function requestOnce(s, index, onHead) {
 
 function askFor(s, index) {
   const rec = records.get(index);
-  if (rec?.priority === "ask") return;
+  if (rec?.priority === "ask" || fromCache(index, "ask")) return;
+  if (rec?.state === "reading") return void (rec.priority = "ask");
   // In hand already: up the queue. Still owed by the fill: to the wire, where the server serves it next.
   if (rec && rec.state !== "wire") return void promote(index);
   wanted.delete(index);
@@ -362,8 +407,10 @@ function fillHandlers(from, to) {
   return {
     onFrame: (frame) => {
       if (gen !== generation || ep !== epoch) return;
+      const issued = runs;
       arrived(frame.frameIndex, frame);
-      if (frame.frameIndex === to) issueFill();
+      // A second fill of the same run would end the first on the server and send its head again.
+      if (frame.frameIndex === to && runs === issued) issueFill();
     },
     // A refused range is one frame_error at `from`, so the run fails whole.
     onError: (_index, reason) => {
@@ -380,6 +427,7 @@ function issueFill() {
   if (!run) return;
   const { onFrame, onError } = fillHandlers(run.from, run.to);
   session.fillFrames(run.from, run.to, onFrame, onError);
+  runs += 1;
   issuedAt = performance.now();
   watch();
 }
@@ -457,6 +505,13 @@ function onDone(d) {
   d.outstanding -= 1;
   arm(d);
   pump();
+  if (quietNow && isQuiet()) quietNow = void quietNow.resolve();
+}
+
+const isQuiet = () => wanted.size === 0 && queue.ask.length + queue.fill.length === 0 && owedAsks().length === 0 && decoders.every((d) => d.outstanding === 0);
+
+async function quiet() {
+  while (!isQuiet()) await (quietNow ??= Promise.withResolvers()).promise;
 }
 
 /** A decoder that owes a frame and answers nothing for `decodeMs` of running time is replaced: the clock restarts at each answer. */
@@ -482,18 +537,34 @@ function replace(d, reason) {
   for (const [index, rec] of records) if (rec.decoder === d) again(index, rec, reason);
 }
 
-/** Its coded bytes went with the decoder, so the frame is asked of the wire again. */
+/** Its coded bytes went with the decoder: dispatched again from their copy or the cache, else asked of the wire again. */
 async function again(index, rec, reason) {
   rec.attempts += 1;
   if (rec.attempts >= ATTEMPTS) return fail(index, `${reason} (lost ${rec.attempts} times)`);
+  rec.decoder = null;
+  rec.priority = "ask";
+  const copy = copies.get(index);
+  copies.delete(index);
+  if (copy?.gen === generation) return inHand(index, rec, copy.bytes);
+  if (cache?.has(index)) return read(index, rec);
+  rec.state = "wire";
+  toWire(index, rec, reason);
+}
+
+async function toWire(index, rec, reason) {
   const gen = generation;
   const s = await live().catch(() => null);
   if (gen !== generation || records.get(index) !== rec) return;
   if (!s) return fail(index, reason);
-  rec.state = "wire";
   rec.priority = "ask";
-  rec.decoder = null;
   ask(index, s);
+}
+
+/** A copy is kept once its decode did not fail: exact, or unchecked as every AV1 view frame is (provisional, cache-plan.md §11.11 question 3). */
+function keep({ index, gen, exact }) {
+  const copy = copies.get(index);
+  copies.delete(index);
+  if (copy?.gen === gen && (exact === true || exact === "unchecked")) cache.write(index, copy.bytes);
 }
 
 /** A decoder worker, up once `d.up` settles; `start` puts it in the pool at once, `grow` once it is up. */
@@ -505,7 +576,7 @@ function spawn() {
   const ch = new MessageChannel();
   // Firefox drops frames in flight once this object is collected: ARCHITECTURE.md §The downloader.
   d.port = ch.port1;
-  worker.postMessage({ kind: "init", toConsumer: ch.port1, decoder: cfg.decoder, groupLength: cfg.groupLength, digests: cfg.digests, pixels: cfg.pixels, cache: cfg.cache }, [ch.port1]);
+  worker.postMessage({ kind: "init", toConsumer: ch.port1, decoder: cfg.decoder, groupLength: cfg.groupLength, digests: cfg.digests, pixels: cfg.pixels }, [ch.port1]);
   worker.onerror = (e) => {
     e.preventDefault();
     replace(d, `decoder ${d.id} crashed: ${e.message}`);
@@ -513,7 +584,10 @@ function spawn() {
   worker.onmessageerror = () => replace(d, `a message from decoder ${d.id} could not be read`);
   worker.onmessage = (e) => {
     if (e.data.buffer) session?.releaseWireBuffer(e.data.buffer);
-    if (e.data.kind === "done") onDone(d);
+    if (e.data.kind === "done") {
+      keep(e.data);
+      onDone(d);
+    }
     else if (e.data.kind === "ready") {
       d.live = true;
       d.ready();
@@ -521,6 +595,7 @@ function spawn() {
     }
     else if (e.data.kind === "init-failed") lose(d, e.data.reason);
     else if (e.data.kind === "failed") {
+      copies.delete(e.data.index);
       if (e.data.gen === generation) fail(e.data.index, e.data.reason);
       onDone(d);
     }
@@ -533,11 +608,14 @@ async function start(m) {
   boot.downloaderStart = abs();
   // A config field the consumer left out must not clobber the default with `undefined`.
   for (const [k, v] of Object.entries(m.config ?? {})) if (v !== undefined) cfg[k] = v;
+  // Awaited before the first want and the dial, so a reopen's opening run asks nothing kept. cache-plan.md §11.6 item 3
+  opened = cfg.cache ? openCache(cfg.cache, { quiet }).catch(() => null) : null;
   const count = !cfg.decode ? 0 : cfg.startOnNeed ? Math.min(1, cfg.decoders) : cfg.decoders;
   for (let i = 0; i < count; i++) decoders.push(spawn());
   const ready = decoders.map((d) => d.up);
   if (cfg.survival && cfg.survival !== true) Object.assign(deadlines, cfg.survival);
   quietMs = deadlines.stallMs;
+  cache = await opened;
   // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates
   // dispatch alone — docs/ARCHITECTURE.md §The downloader.
   if (cfg.fill) addToFill(cfg.fill, abs());
@@ -651,6 +729,7 @@ async function command(e) {
     if (m.kind === "dial") {
       boot.dialReceived = abs();
       dial = { url: m.url, certHash: m.certHash };
+      await opened;
       await firstDial();
       serveWant();
       return void toConsumer({ kind: "started" });
@@ -688,6 +767,7 @@ async function command(e) {
       wanted.clear();
       order.clear();
       ended.clear();
+      copies.clear();
       for (const d of decoders) d.next = null;
       asksInFlight = 0;
       try {

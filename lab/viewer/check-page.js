@@ -3,7 +3,7 @@
 /** `check(phase, args)` runs a phase of client/view/check.js beside the controller; `seen`, the page's own messages, in the worker variant. */
 export async function run({ q, n, check, errors, report, rendererName, toggleCine, current, seen, close }) {
   // Before the protocol asks anything of the downloader.
-  const cache = seen ? await check("cache") : undefined;
+  const cache = await check("cache");
   const out = { n, cache, ...(await check("protocol", { n, onDemand: q.get("fill") === "0" })), errors: [...errors], renderer: rendererName,
     status: document.getElementById("status").textContent,
     preloaded: performance.getEntriesByType("resource").filter((e) => e.initiatorType === "link").map((e) => new URL(e.name).pathname) };

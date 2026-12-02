@@ -11,21 +11,20 @@ Rewritten in place when a result or a decision moves it, never appended to (`CLA
 page (UI only) ── show(i) · setDisplay · play · pause · valueAt ──►  view worker
                ◄── shown {i, exact, reason} · progress · failed {scope, reason} ──
                                                                  ├ controller    what to want, in what order; cine clock
-                                                                 ├ frame store   memory → OPFS cache → downloader
+                                                                 ├ frame store   memory → downloader
                                                                  └ paint module  WebGL2, the VOI table, display state
 downloader worker ◄── want {ordered misses} · ack ──────────────── frame store
-  session · a record per owed frame · the wire
+  session · a record per owed frame · the cache of coded frames (OPFS) · the wire
   └ decoders (nested workers) ── frame {SharedArrayBuffer, exact} ──► frame store
 exact series: a second downloader, one decoder, no fill ── the exact frame ──► held beside the store
-cache writes: off the view worker's thread (a store worker or the decoders), behind a lab setting
 ```
 
 | module | owns | `?view=page` (the default) | `?view=worker` |
 | --- | --- | --- | --- |
-| downloader | the session, a record per owed frame, survival, the wire; the want's misses sent as asks or runs | its worker | its worker |
+| downloader | the session, a record per owed frame, survival, the cache of coded frames, the wire; the want's misses read from the cache or sent as asks or runs | its worker | its worker |
 | decoders | decode; the XXH3-64 check against the ingest's digest; the samples written once | nested workers of the downloader | the same |
 | controller | the current frame, the want and its order, the cine clock, the quality label | the page | the view worker |
-| frame store | where a frame comes from: memory, then the cache, then the downloader; acks a frame once held | the page, no cache | the view worker; the cache under the lab's `?writer=` |
+| frame store | where a frame comes from: memory, then the downloader; acks a frame once held | the page | the view worker |
 | paint | WebGL2, the VOI table, window, invert, pose | the paint worker | a module of the view worker |
 | pairing | an optimal-quality series and its exact series, refused by name unless of the same source | the page (`viewer/pair.js`) | the same |
 | load report | *proposed, not built* (#370): a sampled record of a page load, rate 0 by default | the page | the same |
@@ -33,7 +32,7 @@ cache writes: off the view worker's thread (a store worker or the decoders), beh
 | checked as coded | *proposed, not built* (#368): the optimal-quality frame checked against its coded reconstruction | the decoders | the same |
 
 Built on `claude/unified-client`: both views, the pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal,
-the label and the exact frame on request. Behind a lab setting only: the cache and its writers, the ring of slots,
+the label and the exact frame on request. The cache of coded frames, in the downloader, on by default (2026-12-01). Behind a lab setting only: the ring of slots,
 transferred buffers, `waitAhead`, `span`, the frame clocks; each one's status:
 [`evidence/speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md). Native has the same modules
 on threads ([`../native/README.md`](../native/README.md) §Built). The page's code: [`../../client/README.md`](../../client/README.md).
@@ -46,14 +45,14 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 * The want stays ordered down to the wire; the server does not reorder ([`../adr/reject-server-ordering.md`](../adr/reject-server-ordering.md)).
 * A frame is (series, index, metadata version); the generation steps only when the series or its version changes.
 * At most `K` frames are dispatched and unacked (credits), so a full store reaches the wire as a pause.
-* A frame leaves memory only over the byte budget (256 MiB of decoded frames by default, [*M, the budget*](evidence/what-a-view-asks-for.md)), farthest from the current frame first; with a writer, its ack waits for its write, and with none the fill stops at the window, so nothing it asks is let go on arrival.
+* A frame leaves memory only over the byte budget (256 MiB of decoded frames by default, [*M, the budget*](evidence/what-a-view-asks-for.md)), farthest from the current frame first; the fill stops at the window, so nothing it asks is let go on arrival, and a frame let go is read from the downloader's cache when wanted again.
 * Under `worker` no frame, pixel or port reaches the page; VOI is part of paint.
-* Paint first: the frame on screen is painted before its cache write, and no write runs on the view worker's thread.
+* The cache is the downloader's: a frame it keeps is never asked of the wire again, on any of the four ways a record is made (a want, a fill, an ask, a decoder lost), and nothing waits on its writes.
 * An exact frame is checked against its ingest digest before it is handed on; a frame not checked `true` is never shown as exact.
 * A mismatched exact frame is decoded again, then blocked, never painted, and the reader is told in its view (*decided 2026-11-14, not built*: the tip marks it, `client/viewer/screen.js:6`).
-* The cache stores only frames checked `true` and re-checks each on read; a failed read is a miss, asked again.
+* The cache keeps a frame's coded bytes once its decode did not fail (`true`, or `unchecked` for the AV1 view: provisional, the owner's answer pending, [`cache-plan.md`](evidence/cache-plan.md) §11.11 question 3) and re-checks their XXH3 on read; an exact frame is checked again by its decode; a failed read is a miss, asked once.
 * An optimal-quality frame is `unchecked`; *✓ Lossless* is shown only on the paint of an exact frame checked `true`.
-* The exact frame is held beside the store, never in it and never cached; asking it changes nothing else.
+* The exact frame is held beside the store, never in it; its exact series' downloader keeps its coded bytes like any other (Amendment 1, 2026-11-30: "I don't see a reason why not to cache the lossless frame too"); asking it changes nothing else.
 * Every option still under investigation is a setting whose default is the tip's behaviour, until its rule decides it.
 * Lab settings never load in a product module, and the web image refuses them by name.
 
@@ -64,7 +63,8 @@ they start with `../`.
 
 | choice | date | evidence |
 | --- | --- | --- |
-| An OPFS cache for both web clients, no re-decoding | 2026-10-10 | [`cache-in-opfs.md`](evidence/cache-in-opfs.md) |
+| An OPFS cache for both web clients, no re-decoding (*superseded 2026-11-30*: re-decoding from local coded bytes is allowed for the cache, Amendment 1, "Yeah. At this point, we don't know which one is going to win") | 2026-10-10 | [`cache-in-opfs.md`](evidence/cache-in-opfs.md) |
+| The cache keeps coded bytes, in the downloader, OPFS by `createWritable` a file a frame, memory where refused, no eviction; decoded frames measured as an arm for next week | 2026-12-01 | [`cache-plan.md`](evidence/cache-plan.md) §11, built §11.15 |
 | The page stays in the pixel path unless a measured cost says otherwise; the checks stay on, the cache read's re-check included | 2026-10-11 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) §8 |
 | The downloader re-asks the rest of a fill on the asked frame's head (`refill: "head"`); *the rule* | 2026-10-15 | [`re-asking-the-fill-after-an-ask.md`](evidence/re-asking-the-fill-after-an-ask.md) |
 | Two product clients, TS and WASM | 2026-10-16 | [`../CLIENTS.md`](../CLIENTS.md) |
@@ -136,7 +136,9 @@ build waiting for review ([`frame-memory-ownership.md`](evidence/frame-memory-ow
 and Cache Storage (`claude/cache-plan:docs/client/evidence/cache-plan.md`): four lab arms built and reviewed through a
 third fix round (the owner's yes, 2026-11-16), run 2026-11-18/19 and judged (§9, §10 there): no arm passes on either
 engine; OPFS sync and async pass every read, reopen and write-rate cell (async not Firefox's reopen at 512²), held back
-by a PSS bar at 512² the rig cannot resolve; one more interleaved run owed (§10.4). The cache stays off.
+by a PSS bar at 512² the rig cannot resolve; one more interleaved run owed (§10.4). *Answered for Friday 2026-12-01*
+(the decided row above): coded bytes in OPFS, in the downloader; decoded frames stay open per device
+([`cache-plan.md`](evidence/cache-plan.md) §11.7).
 
 **What the cache leaves on a device.** Bare pixels, protected only by the device's disk encryption; a default per
 device kind, or a policy the deployment sets? ([`what-the-cache-leaves-on-a-device.md`](evidence/what-the-cache-leaves-on-a-device.md)). The owner's.

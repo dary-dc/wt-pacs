@@ -28,8 +28,6 @@ const lab = await Promise.all([globalThis.viewerLab, globalThis.viewerTransport]
 // Where the frames are held and painted: on the page, or in the view worker. docs/adr/frame-path.md §3, *Built*
 const where = q.get("view") ?? "page";
 if (!lab.refused && !["page", "worker"].includes(where)) lab.refused = `refused: view ${JSON.stringify(where)} — page or worker`;
-// Who writes the OPFS cache under `worker`, a lab lever refused where it cannot hold; none by default, as main: lab/viewer/levers.js
-const writer = lab.writer;
 /** The viewer check's and a lab harness's: none in the product. lab/viewer/hooks.js */
 const hooks = lab.hooks;
 if (lab.refused) {
@@ -149,6 +147,8 @@ const decoder = options.decoder ?? (meta.codec === "av1"
   : await builds.openjph);
 const digests = meta.digests?.algorithm === "xxh3-64" ? meta.digests.frames : undefined;
 const groups = meta.lossy?.g > 1 ? { groupLength: meta.lossy.g, frameCount: n } : {};
+/** The downloader's cache of the series at `url`; a series re-ingested under other metadata keeps nothing. client/transport/cache.js */
+const cacheOf = (url, m) => ({ key: url, identity: JSON.stringify([m.frameCount, m.digests ?? m.lossy, m.sourceFingerprint]) });
 // A lab harness slows the CPU from here: lab/viewer/levers.js.
 await lab.started?.();
 issuedAt = now();
@@ -160,13 +160,14 @@ const connectOpts = {
   transportFile: lab.pinned ? undefined : transportFile,
   digests,
   ...groups,
+  cache: cacheOf(transport.wt_url, meta),
   ...options,
   decoder,
 };
 try {
-  // What the page dials with, under the lab's `pageDials`: the view worker's first want, unless a cache or a half-held store shapes it.
-  const firstWant = options.pageDials && !writer && !options.holdEveryOther ? wantFrom(0, n, fillMode, Boolean(options.waitAhead), memoryWindow(meta), meta.lossy?.g) : undefined;
-  if (worker) await worker.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, writer, firstWant }, issuedAt);
+  // What the page dials with, under the lab's `pageDials`: the view worker's first want, unless a half-held store shapes it.
+  const firstWant = options.pageDials && !options.holdEveryOther ? wantFrom(0, n, fillMode, Boolean(options.waitAhead), memoryWindow(meta), meta.lossy?.g) : undefined;
+  if (worker) await worker.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, firstWant }, issuedAt);
   else {
     controller.issuedAt = issuedAt;
     const client = await DownloaderClient.connect(transport.wt_url, transport.cert_sha256, {
@@ -198,6 +199,7 @@ async function connectExact() {
     transport: transport.module,
     transportFile: new URL(`/wt/${pair.id}/dev-transport.json`, location).href,
     digests: pair.meta.digests.frames,
+    cache: cacheOf(pair.transport.wt_url, pair.meta),
     decoders: 1,
     decoder: await builds.openjph,
   };
