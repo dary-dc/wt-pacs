@@ -54,6 +54,9 @@ exact frame bit for bit, and only checked claims on screen.
   want*), test first and mutated; the two-frame rock is the memory window's one-frame margin, handed to the cache
   (`cache-plan.md` §11.1 path 1); the four backward waits are the link's, not the client's asking (theory and
   MEASURE-3's rows; `claude/work-ledger:docs/queue/WINDOW-REFETCH-DIAGNOSIS.md`).
+  2026-12-02, WINDOW-REFETCH-DIAGNOSIS-REVIEW: merged into `claude/eval-release`, no blocker (PR 453's body). A group
+  still decoding when the want moves is still asked from its keyframe (measured on a stand-in, the parent alike):
+  row WINDOW-REFETCH-DECODING.
 * **The next AV1 unit while the last is read back** (DECODE-OVERLAP, 2026-11-24, `claude/decode-overlap`, PR 447, a draft
   into `claude/unified`): the read-back is 39–46 % of a WebCodecs frame on `dbts_b1-q8-g8` in the cloud, measured; the
   overlap built, tests mutated; on the 4-core host the bench's span is +3.5 % at 1× and −21.5 % at a 4× throttle
