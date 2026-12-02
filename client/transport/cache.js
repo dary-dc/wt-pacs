@@ -64,7 +64,8 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
   }
 
   async function store(i, bytes) {
-    if (pending.get(i) !== bytes) return;
+    /** False once `drop(i)` has run: the frame stays forgotten. */
+    const current = () => pending.get(i) === bytes;
     try {
       if (!onDisk) throw new DOMException("the store is full", "QuotaExceededError");
       const file = new Uint8Array(bytes.length + DIGEST);
@@ -73,13 +74,16 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
       const out = await (await dir.getFileHandle(String(i), { create: true })).createWritable();
       await out.write(file);
       await out.close();
-      listed.add(i);
+      if (current()) listed.add(i);
+      else await dir.removeEntry(String(i)).catch(() => {});
     } catch (e) {
       onDisk &&= !full(e);
-      if (!onDisk) remember(i, bytes);
+      if (!onDisk && current()) remember(i, bytes);
     } finally {
-      pending.delete(i);
-      waiting -= bytes.length;
+      if (current()) {
+        pending.delete(i);
+        waiting -= bytes.length;
+      }
     }
   }
 
