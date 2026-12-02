@@ -1,8 +1,8 @@
 state: done
 started: 2026-12-02 00:46 UTC
-heartbeat: 2026-12-02 01:08 UTC
+heartbeat: 2026-12-02 01:40 UTC
 by: 1PZJbWrq
-outputs: claude/release-ws-switch 587380a33 (code 9698fd3b8, docs b30af7f93 and 587380a33, policy 8b543ab18); PR 464, a draft into claude/eval-release; timing and gate log in RELEASE-WS-SWITCH/
+outputs: claude/release-ws-switch e7ee656bc (CI fix: crafted.mjs counts the TCP connect; CI's Chromium emitted no websocket event) (code 9698fd3b8, docs b30af7f93 and 587380a33, policy 8b543ab18); PR 464, a draft into claude/eval-release; timing and gate log in RELEASE-WS-SWITCH/
 ## Result
 
 1. `?client=ws` on the page's URL loads the TS client over the WebSocket; `?client=` names the client before the
