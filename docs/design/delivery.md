@@ -5,22 +5,28 @@ phone on a fast link waits for its decoder, not the network** (§2), and **what 
 view may claim** (§3). Written 2026-12-02 by row DESIGN-PAGES-DELIVERY from pushed results only; nothing was run for
 it. Every number keeps its label: **measured** (a row timed it), **derived** (computed from measured inputs),
 **theory** (from a model or a source, untested here), **source** (quoted). Fixtures and limits close the page (§4).
-Words are the [glossary](../glossary.md)'s; the map of all decisions is [`README.md`](https://github.com/dary-dc/wt-pacs/blob/c7f1caf8a0d4090da7f9583707c78cefb60d74bb/docs/design/README.md) (PR 465).
+Words are the [glossary](../glossary.md)'s; the map of all decisions is [`README.md`](README.md). Corrected
+2026-12-02 by DESIGN-PAGES-FIX against the state of 15:30 UTC.
 
 ## 1 · Which delivery comes first
 
 **What it is.** Three ways to send a series, chosen from the page's URL (`?delivery=`), the owner's three candidates
 ([Amendment 3](https://github.com/dary-dc/wt-pacs/blob/91e6b81369947feba2d93e1ef333c2de4ea1ee7a/docs/queue-2026-11-30.md#amendment-3-the-owner-2026-12-01-about-1600-utc-on-the-decision-inventory)):
 
-| `?delivery=` | sent first | then | ends exact? | bytes, `dbts_b1` |
+| `?delivery=` | sent first | then | ends exact? | bytes, `dbts_b1` (**source**, `session-cost.md` §3) |
 | --- | --- | --- | --- | --- |
 | `view` (**Friday's default**) | **V**: the AV1 view of every slice, lossy | the exact slice on request | only the slices asked | 0.216 of the exact series |
 | `exact` | **E**: the exact series, whole slices | — | every slice | 1 |
-| `level` | **R**: the *resolution preview*, a smaller level of each exact slice's own HTJ2K codestream | the rest of the same codestream; nothing sent twice | every slice | 0.271 first, 1 in all |
+| `level` | **R**: the *resolution preview*, a smaller level of each exact slice's own HTJ2K codestream | the rest of the same codestream; nothing sent twice | every slice | 0.271 first (level 1), 1 in all |
 
-R is used only where the slice shrinks onto the screen by 2 or more, so the painter only scales down; elsewhere the
-page delivers E and says so. It is built on `claude/fit-switch` ([its PR body](https://github.com/dary-dc/wt-pacs/blob/91e6b81369947feba2d93e1ef333c2de4ea1ee7a/docs/queue/FIT-SWITCH/pr-body.md)),
-**its PR not yet open** (an owner action, the row's status file).
+**The owner's rule**, as Amendment 3 records it (12-01 16:40): R is shown "where the frame is about two times the screen or more,
+at the smallest level still at least the screen's size, so the painter only scales down"; elsewhere the exact frames
+come whole. **The build departs from it in one way**: it makes one level a series, level 1 (each side halved once,
+0.271 of the bytes), and uses it where the slice shrinks onto the screen by 2 or more; elsewhere the page delivers E
+and says so. A slice four or more times the screen still gets level 1, not the smaller level the rule names
+([its PR body](https://github.com/dary-dc/wt-pacs/blob/91e6b81369947feba2d93e1ef333c2de4ea1ee7a/docs/queue/FIT-SWITCH/pr-body.md):
+"One level per series"). It is built on `claude/fit-switch`, **its PR not yet open** (an owner action, the row's
+status file).
 
 **The mechanism.** Each delivery is bound by the slower of two things: its bytes over the link, or the client's
 decoders. `T = max(bytes ÷ G, N · d)`, with *G* the link's goodput, *N* slices, *d* one slice's decode spread over
@@ -47,15 +53,18 @@ flowchart LR
 
 * `dbts_a1` (no R on a phone-sized screen): E beats V from 791 Mbit/s on the phone, 368 on the stand-in (**derived**);
   the 11-22 phone round **measured** the opposite at ≥ 568 Mbit/s (E ÷ V 0.771), so that row is the least trusted.
-* FIT-SWITCH, interleaved ABBA, 6 rounds, 1080 × 2100 canvas (**measured**): on `dbts_b1` R's first picture ×0.59 of
-  V's on a clean relay, ×0.92 on emulated LTE; its fill of exact slices ×1.58 and ×5.18 of V's lossy fill.
+* FIT-SWITCH, interleaved ABBA, 6 rounds, 1080 × 2100 canvas (**measured**, medians counted from the navigation, which
+  round 2 found inflates a relaunch's first picture; next week's harness fix): on `dbts_b1` R's first picture ×0.59
+  of V's on a clean relay, ×0.92 on emulated LTE; its fill of exact slices ×1.58 and ×5.18 of V's lossy fill.
 * Quality of the first picture (**measured**): R on `dbts_b1` at the phone's canvas PSNR 46.1 dB, SSIM 0.990, e_N ÷ σ
   2.67 (above the noise rule's bar, partly the reference's own aliasing: **theory**); V at Q 8 on `dbts_b1` PSNR
   52.05 dB over all samples, 47.43 in the window ([`docs/av1/README.md`](../av1/README.md)); V's SSIM at Q 8 is not
-  in the repository's docs and was not measured for this page.
+  in the repository's docs and was not measured for this page. The two are **not comparable**: R's PSNR is taken at
+  the phone's canvas, V's at full size.
 * **Size moves no crossover; it decides whether a whole fill can arrive at all.** At 218 Mbit/s and 5 s given to a
   fill (an example, not a target): E fits 136 MB, R 503 MB, V 630 MB of exact series (**derived**, wire only). A 1 GB
-  series misses every one, so large series are the window's (the client page), on every link.
+  series misses every one, so a large series is read through the window ([the client page](client.md) §3), on every
+  link; window v0 is built behind `?window=v0` and its timing kept it off for Friday.
 
 **Alternatives, and why not for Friday.** A route picked per device class: no readable key orders phones by decode
 speed (**source**, [`phone-decode-route.md` §3](https://github.com/dary-dc/wt-pacs/blob/aabe77bf8793d94854e15a3ee40a4210ad88e427/docs/decisions/phone-decode-route.md#3--the-options)).
@@ -68,8 +77,8 @@ don't want for now" (the owner, 12-01). So Friday keeps V by default and the oth
 links (link profiles §7). The level's decode is unmeasured on any device. The deploy image serves no level series.
 
 **The question the team will ask: "If the end must be lossless, why not always send the exact series?"** Because on
-a slow link it is 4.6–14.6× the bytes of the view (**derived**, three volumes): at LTE's 27–85 Mbit/s the
-exact fill of `dbts_b1` takes 10–32 s against the view's 2.4–7.3 s (**derived**). On a fast link it is the better
+a slow link it is 4.6–14.6× the bytes of the view (**derived**, `dbts_b1` to `dbts_a1`): at LTE's 27–85 Mbit/s the
+exact fill of `dbts_b1` takes 10–32 s against the view's 2.4–6.9 s (**derived**, link profiles §5, the phone). On a fast link it is the better
 choice where the slice is small, and R is where the slice is large: that is why all three are kept switchable.
 
 ## 2 · On a fast link, the phone waits for its decoder
@@ -96,20 +105,26 @@ copies. The link finishes in a third of a second; the decoders take the rest. A 
 of one lever: the read-back 34.9 ms a slice, 20.7 ms with its buffer reused (−41 %, **measured**, x86, synthetic
 slice).
 
-**Alternatives.** The three cheap levers, each one timed phone cell, not yet queued for Friday: reuse one copy
-buffer; code the view in 2–4 tiles so one slice can use several cores (**theory**); single-slice groups instead of 8,
-which cost about 1 % more bytes (**derived** on an assumption) and would make the window and the cache simpler.
+**Alternatives.** Three cheap levers, each wanting one timed phone cell; none is a row yet, and none is for Friday
+([the diagnosis](https://github.com/dary-dc/wt-pacs/blob/a9424daca11e556b663e7a2f0c71fa0089238f0d/docs/decode/README.md#the-views-fill-on-a-phone-diagnosed)
+§The levers): reuse one copy buffer; code the view in 2–4 tiles so one slice can use several cores (**theory**);
+single-slice groups instead of 8, +1.1–1.2 % view bytes (**derived**, on the assumption that an all-intra frame is the
+size of today's keyframe), which would make the window and the cache simpler but lose PR 447's overlap, which stops at
+a keyframe.
 
 **Open.** Why a slice takes 173 ms inside the fill against 113 ms on the bench (×1.5) is not known. No per-thread
 CPU or wire time was recorded on the phone.
 
 **The question the team will ask: "So is the view wrong for phones?"** Not on the links we target. Below about
-77 Mbit/s the link binds and the view, the smallest download, wins (§1); only above it does the phone's decode
-decide, and there R or E takes over where they apply.
+77 Mbit/s (**derived** with round 2's decode, 48 ms a slice; ~83 with 11-22's) the link binds and the view, the
+smallest download, wins (§1). Above it the phone's decode binds the view, yet the view still wins until another
+delivery's bytes and decode beat it: R from about 97 Mbit/s where it applies, E only from about 357 (**derived**,
+`dbts_b1`, one phone, link profiles §5). Where R does not apply, V wins at every profile's middle goodput on the phone.
 
 ## 3 · The *Lossless* mark, and what the AV1 view may claim
 
-**What it is.** Every slice the reader asks to see exactly is the original, bit for bit, and checked. The AV1 view
+**What it is.** A slice the reader asks to see exactly is marked *Lossless* only when its check proves it the
+original, bit for bit. The AV1 view
 claims nothing: it is labelled *AV1 view*, a neutral name (the owner, 11-30: "we'll prefer 'av1 view' or
 something neutral ... it's terrible for marketing ... something with 'lossy'"), and the exact slice's *✓ Lossless* is what tells the two
 apart ([`client/viewer/screen.js`](../../client/viewer/screen.js)).
@@ -133,8 +148,11 @@ same way before it replaces its preview.
 
 **What the check proves, and where it stops.** It catches everything in front of it: the store, the server, the
 wire, the receive code, the decoder. It cannot see what is behind it: the held slice, the texture, the window and
-level parameters, the label, the glass (**theory**, the fault model). A view slice decoded in hardware is shown
-unchecked, because no browser hands such a slice back at full precision (**source**, the owner's word of 11-23).
+level parameters, the label (**theory**, the fault model; `frame-integrity` §5), nor the glass (§4). A view slice
+decoded in hardware is shown unchecked, because "A hardware decoder hands the browser an image, not samples"
+(**source**, `frame-integrity` §5); in the one browser measured, a 10-bit view came back from hardware as 8-bit
+`RGBA` (**measured**, the phone's cell 4, [the diagnosis](https://github.com/dary-dc/wt-pacs/blob/a9424daca11e556b663e7a2f0c71fa0089238f0d/docs/decode/README.md#the-views-fill-on-a-phone-diagnosed) §The levers). The owner's word of 11-23 decided that such a
+view goes unchecked; it is not the source of the fact.
 
 **Why the view claims nothing.** No reader study chose its quality, and the US mammography rule reads lossy images as
 not original. The 2023 MQSA final rule, 88 FR 15126, Response 100 (**source**, quoted in
@@ -148,7 +166,8 @@ view's reconstruction digest on software decodes (PR 368, not in the release: +1
 a digest of the view's coded bytes from the ingest (next week's, Amendment 2 (a)).
 
 **Open.** The metadata digest and the coded-bytes digest are designed, not built. Whether one re-ask is enough after
-a link drop longer than the re-dial budget (about 6–30 s, **derived**) stays open. The check's cost on a phone is
+a silence longer than an ask and its re-ask ride out (about 57 s, **derived**: 28 + 1 + 28, `frame-integrity`
+§3.6, which recommends once) stays open: no source gives an outage distribution in seconds on a real wireless link. The check's cost on a phone is
 1–10 % of a decode (**theory**).
 
 **The question the team will ask: "Can a radiologist read from the AV1 view?"** The product does not say so. The view
