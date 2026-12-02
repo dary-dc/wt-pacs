@@ -471,7 +471,7 @@ a session (the cache does not evict: Amendment 1, 20:35).
    the cache from its keyframe. This keeps `decoderFor`'s chain rule (a mid-group frame only to the decoder that took
    the frame before it) true without a new state.
 2. **The keep part is asked one group per run**, the next run at the last one's end. A jump during it then waits behind
-   at most one group's bytes, not Chromium's 6 MiB credit (§12.4, the price). The decode part keeps today's runs.
+   at most one group's bytes, not Chromium's 6 MiB credit (§12.4, the price). At g = 1 (the exact series) a run is one frame. The decode part keeps today's runs.
 3. **The keep part starts once G is measured**: after the opening run (the decode part) has delivered. So the first
    picture and the window's fill take today's path, byte for byte (§12.5's first two predictions).
 
