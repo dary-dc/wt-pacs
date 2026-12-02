@@ -77,17 +77,17 @@ they start with `../`.
 | `?view=page` stays the default: the view worker's first frame is later by ≥ 16.7 ms in five decided cells; *the rule* | 2026-10-30 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) §7; [`view-worker-start.md`](evidence/view-worker-start.md) |
 | Optimise for Chromium first; Firefox is a later goal | 2026-10-31 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) |
 | The cache writer without its copy out of shared memory, and paint-first writing in what is left of the tick, are arms too | 2026-11-03 | [`cache-io-thread.md`](evidence/cache-io-thread.md) |
-| Optimal quality plus the exact HTJ2K frame on explicit request; the residual dropped. The label says *Optimal quality* or *Lossless*, the latter only after the check passes; a developer overlay behind a toggle | 2026-11-09 | [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request |
+| Optimal quality plus the exact HTJ2K frame on explicit request; the residual dropped. The label says *Optimal quality* or *Lossless*, the latter only after the check passes; a developer overlay behind a toggle (*corrected 2026-11-30*: the label is the neutral *AV1 view*, row below) | 2026-11-09 | [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request |
 | D > 10: the depth cut to 10 bits; D ≤ 10 coded at its own depth; a split into top and low streams discarded | 2026-11-09 | [`../av1/payload-format.md`](../av1/payload-format.md) §Depth cut |
 | The phone: tethering for development and decode numbers, Wi-Fi for transport realism | 2026-11-09 | [`../devices.md`](../devices.md) §7 |
-| AV1 only for cine-like series; no low-resolution preview (a preview is tiny or full size); XXH3-64 the frame check | by 2026-11-10 | `claude/work-ledger:docs/queue-2026-11-10.md` §Decided approaches |
+| AV1 only for cine-like series; no low-resolution preview (a preview is tiny or full size); XXH3-64 the frame check (*qualified 2026-12-01*: the resolution preview, a level never smaller than the screen, is one of the three deliveries, rows below) | by 2026-11-10 | `claude/work-ledger:docs/queue-2026-11-10.md` §Decided approaches |
 | WebCodecs decodes the optimal-quality view; dav1d only after a refusal or a failed decode at ≤ 10 bits, the overlay naming the route and why | 2026-11-11 | [`../../client/README.md`](../../client/README.md) §Which decoder, per payload |
 | The page view stays; which view is the target is decided after the phone runs | 2026-11-11 | `claude/work-ledger:docs/queue-2026-11-10.md` |
 | The optimal-quality series is always ≤ 10 bits on the product path; the stored form a lab option, never shown | 2026-11-11 | the same |
 | The pairing's same-source check stays, in the ingest, with XXH3 (`sourceFingerprint`) | 2026-11-11 | [`../av1/payload-format.md`](../av1/payload-format.md) §Source fingerprint |
-| The quality mark: green beside *Optimal quality*, *Lossless* distinct, words always beside the colour; the status line opens by a tap | 2026-11-11 | [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request |
+| The quality mark: green beside *Optimal quality*, *Lossless* distinct, words always beside the colour; the status line opens by a tap (*corrected 2026-11-30*: the words are *AV1 view*) | 2026-11-11 | [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request |
 | The application loads while the series loads, as when a reader opens a study's URL directly; no listing view | 2026-11-11 | `e5b20cba:docs/lines/optimal-quality.md` §Decisions, afternoon |
-| AV1 tiles wait; HTJ2K with tiles and resolution levels matched to the screen, for DBT and other large matrices, is investigated and compared with this approach | 2026-11-11 | the same; [`exact-frame-by-htj2k-layout.md`](evidence/exact-frame-by-htj2k-layout.md) |
+| AV1 tiles wait; HTJ2K with tiles and resolution levels matched to the screen, for DBT and other large matrices, is investigated and compared with this approach (*decided 2026-12-01*: the resolution preview, rows below; tiles still wait) | 2026-11-11 | the same; [`exact-frame-by-htj2k-layout.md`](evidence/exact-frame-by-htj2k-layout.md) |
 | The integrity and coding-error check is a proposal (#368), the owner's to decide | 2026-11-11 | `claude/oq-integrity-build:docs/reviews/oq-integrity.md` |
 | `cubic-restart` the default congestion controller; `bbr` and `bbr-bound` stay options; real-world runs decide | 2026-11-11 | [`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1 |
 | Mobile on lossy wireless; no TCP for the fill unless proven; fill and on-demand latency optimized separately; resilience parked | 2026-11-11 | `claude/work-ledger:docs/queue-2026-11-10.md` |
@@ -99,22 +99,48 @@ they start with `../`.
 | The cache: survey the options before designing further; if OPFS comes out best its design continues, if not the cache gets research of its own | 2026-11-14 | [`cache-options.md`](evidence/cache-options.md); *Open*, below |
 | The delivery comparison is theory first, measured as calibration (*Open*, below); transport is another subject | 2026-11-14 | below |
 | 10 bits on hardware is the goal, 8 bits the fallback; resources on 10 bits are not cut | 2026-11-14 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 16; `claude/hw10-routes:docs/decode/hardware-10bit.md` (#392) |
-| Native is paused: it rides the merges as an experimental crate, off the served path, and no row builds or measures it | 2026-11-15 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 18; `claude/native-notes:docs/native/README.md` §Status (#396) |
+| Native is paused: it rides the merges as an experimental crate, off the served path, and no row builds or measures it (*reaffirmed 2026-12-01*: paused, not removed, Amendment 2 of `claude/work-ledger:docs/queue-2026-11-30.md`) | 2026-11-15 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 18; `claude/native-notes:docs/native/README.md` §Status (#396) |
 | The web stays the approach; its mobile options are explored before native | 2026-11-15 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 19; `claude/mobile-decode:docs/decode/mobile/README.md` (#397) |
 | Only a lost ask is asked again, once: the session or stream gone, its deadline passed with nothing received, or its own re-dial failed; never a refusal nor a failed check | 2026-11-16 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendments 22, 23; `claude/lossless-under-loss:docs/reviews/lossless-under-loss.md` (#378) |
 | No second picture for more than 8 bits (the split's fragility, its small decode gain) | 2026-11-16 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 23; `claude/mobile-decode:docs/decode/mobile/new-options.md` §4 |
 | The content crop is doubtful (it can cut part of the breast off screen): no build, kept as noted | 2026-11-16 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 23; `claude/mobile-decode:docs/decode/mobile/content-crop.md` |
 | Hardware painting first with the check following is acceptable, not ideal | 2026-11-16 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 23 |
+| The release is the *evaluation release*, its state *bench-verified* for a stated scope, and `README.md` carries the status line saying which of the seven conditions are not met yet | 2026-11-30 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 1; `claude/reviews-2026-11-28:docs/decisions/final-state.md` §2, §5 |
+| The view's label is the neutral *AV1 view*; the exact frame's *✓ Lossless* is the one quality claim | 2026-11-30 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 1; [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request |
+| Movement is by scroll, not random jumps: a window ahead of the reader, asked nearest first in the scroll's direction, asks already passed dropped, so it shrinks when the scroll outruns the link; no eviction from the cache; latency "the lower the better", 100 ms where a response stops feeling instant, not a target | 2026-11-30 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 1 |
+| Live metrics on screen for the demo: the window filled, frames cached, render and download time (mean), bandwidth, round trip, loss; not built | 2026-11-30 | the same |
+| Every comparison of a lossy picture reports PSNR and SSIM beside the noise rule | 2026-11-30 | `claude/work-ledger:docs/queue-2026-11-30.md` §Standing rules |
+| One view, the view worker, for phones and desktops: round 2's read (a busy page drops about 6 cine frames in 100 with the page view, none with the worker, on both devices; every other measure a tie); the page view removed by commit, its last commit kept in history | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendments 2, 4; `claude/phone-run-2:docs/phone-rows/round-2.md`, `raw/2026-12-01/read.txt` there |
+| Three deliveries, each selectable from the URL: the AV1 view first with the exact frame on request (the default), the exact series only, and the resolution preview; which one serves best depends on the link and on the series' size against it, and large series are a main use case | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendments 2, 3 |
+| The resolution preview: an HTJ2K resolution level of the exact frame, shown first where the frame is about two times the screen or more, at the smallest level still at least the screen's size, so paint only scales down; no upscaled level; the rule itself stays evaluated | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendments 3, 4 |
+| A small series fills whole, a large one uses the window; whether any use needs an ask during a fill is open | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 3 |
+| The WebSocket transport selectable from the URL, off by default; the deploy uses the host network; quinn's 12 000 B initial window stays and `bbr` an option, both next week's link work | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2 |
+| 256 MiB of decoded frames a tab stays the line above which a read counts a cost; every memory difference is reported in full beside it | 2026-12-01 | the same |
+| One window mechanism, the fill its case where the whole series fits the link's budget, whole groups asked; built behind a URL setting and made the default only if its pre-registered rule finds it better and stable | 2026-12-02 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 4; `claude/window-v0:docs/client/evidence/ask-model.md` §12 (design, not built) |
 
 ## Open
 
 Each item: the question, what decides it, the evidence so far. The scope of every result cited: cloud runs on three
 DBT volumes (`dbts_a1`, `dbts_b1`, `dbts_c1`) of one dataset, no breast ultrasound cine, 4-core hosts without a GPU,
 software decode, loopback, a relay or netem, not a radio; phone runs on one phone (Chrome 157), one home link, one
-evening ([`phone-run-method.md`](evidence/phone-run-method.md)). Transport itself (HTJ2K alone against TCP-based
+evening ([`phone-run-method.md`](evidence/phone-run-method.md)), and round 2 (2026-12-01: the same phone and one
+laptop, home Wi-Fi). The largest fixture is `dbts_b1`, 107 MB exact, while large series are a main use case: no
+verdict here reaches a multi-gigabyte series. Transport itself (HTJ2K alone against TCP-based
 stacks, WebSocket included) is another subject (the owner, 2026-11-14).
 
-**The delivery comparison.** Arm A the optimal-quality view only; B HTJ2K lossless only; C1 the approach (the
+**Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable
+from the URL, the AV1 view first the default. *Open:* where each wins. *Theory*, nothing run
+(`claude/link-profiles-map:docs/transport/link-profiles.md` §5–§7, 2026-12-02): on the round's phone with `dbts_b1`
+the view is decode-bound from about 77 Mbit/s, the resolution preview beats it from about 97 and the exact series
+from about 357 (all derived, one phone's decode); a series' size moves no crossover, it decides whether a whole fill
+fits the time; eight predictions pre-registered there. *Measured once* (`claude/fit-switch`, no PR yet; one 4-core
+host, software GPU, a relay, three DBT volumes): on `dbts_b1` the resolution preview's first picture took 0.59 of
+the view's on a clean link and 0.92 on an LTE profile, its fill, ending exact, 1.58 and 5.18 times the view's
+lossy fill; PSNR 46.1 dB, SSIM 0.990, e_N/σ 2.67 at the phone's screen. Why the view fills `dbts_b1` in 3.68 s on
+the phone against the exact series' 1.74 s: the decode, its three decoders busy 83 % of the fill (measured,
+`claude/view-fill-phone:docs/decode/README.md` §The view's fill on a phone, diagnosed). *Decides:* the
+resolution preview against the AV1 view at the target screen on the same metrics, then the profiles' predictions on
+real links. The earlier framing, kept for its arms: arm A the optimal-quality view only; B HTJ2K lossless only; C1 the approach (the
 optimal-quality fill, then an exact frame on request: an on-demand latency); C2 the fill, then the whole exact series,
 measured, not summed. *Theory:* fill ≈ max(bytes × 8 ÷ bandwidth, frames × decode per frame ÷ decoders) + rest; the
 view's bytes are a fraction of the exact series' ([`optimal-quality-bytes.md`](evidence/optimal-quality-bytes.md)),
@@ -140,6 +166,8 @@ by a PSS bar at 512² the rig cannot resolve; one more interleaved run owed (§1
 
 **What the cache leaves on a device.** Bare pixels, protected only by the device's disk encryption; a default per
 device kind, or a policy the deployment sets? ([`what-the-cache-leaves-on-a-device.md`](evidence/what-the-cache-leaves-on-a-device.md)). The owner's.
+*Assumed 2026-11-30*, not designed: what a persistent store leaves is removed by us or another process, no residue
+(the week's standing rules, `claude/work-ledger:docs/queue-2026-11-30.md`).
 
 **What bounds a fill on the phone.** *So far:* the decode, every one a software request (the product asks WebCodecs
 for `prefer-software`); the decoder count not varied, so the phone's saturation is not shown
@@ -158,19 +186,21 @@ checked 8-bit hardware view in studio range (16 to 235, 220 levels, against the 
 further (the owner, 2026-11-16; `claude/mobile-decode:docs/decode/mobile/hw-inverted.md`). *Decides:* the probe and
 the decode cells of the next round (`claude/phone-protocol:docs/phone-rows/next-round.md`).
 
-**An HTJ2K-only path for large matrices on phones**, its first picture a reduced-resolution level of the same
-codestream, the exact frame after: to be investigated (the owner, 2026-11-16), against *no low-resolution preview*
-(by 2026-11-10, above). *So far (2026-11-17):* the level picture failed the visually lossless proxy at display scale,
-so its ratios compare unequal quality (`claude/mobile-decode:docs/decode/mobile/htj2k-preview.md`, #397). *Decides:*
-its phone cells, then the owner.
+**The resolution preview's rule.** *Decided 2026-12-01* as a delivery (§Decided): a level no smaller than the
+screen, used from about two times the screen. *Open:* whether that threshold is the best one ("It might not be the
+best approach, even if we end up choosing it for this urgent demo", the owner, 2026-12-02); a multi-gigabyte series'
+preview of the whole, and a level stretched on a large screen, not built ("will add complexity that we don't want for
+now"). *Earlier (2026-11-17):* a level judged at display scale, not at the screen's size, failed the visually
+lossless proxy (`claude/mobile-decode:docs/decode/mobile/htj2k-preview.md`, #397). *Decides:* the comparison above,
+then the owner.
 
-**Which view is the target.** *So far:* on the phone's tether it depends on the controller; on its Wi-Fi it is
-inconclusive by its rule, not unmeasured ([`view-target.md`](evidence/view-target.md)); in the cloud the page view
-stays by its rule, the worker wins a busy page ([`view-worker-under-a-busy-page.md`](evidence/view-worker-under-a-busy-page.md))
-and its start ties ([`view-worker-start.md`](evidence/view-worker-start.md)). *Decides:* the next phone round,
-amended by a session that will not run it ([`../devices.md`](../devices.md) §7): written, reviewed and fixed 2026-11-15
-(`claude/phone-protocol:docs/phone-rows/next-round.md`, #359), its one-press runner's blockers closed in a third round
-(the owner's yes, 2026-11-16; #400); cell 3's guard form is the owner's before the round.
+**What round 2 left open.** *Decided 2026-12-01* (§Decided): the view worker, for both devices. Two findings
+stay open: the first picture was counted from the navigation, which after a relaunch includes the runner's wait (the
+phone's page median read 10.5 s; counted as round 1 did, a tie); and the memory cell ran worker loads first on each
+renderer, so its −2.1 to −3.9 GB for the worker can miss a worker cost, the phone 9.3 GB into swap
+(`claude/phone-run-2:docs/phone-rows/round-2.md`). Earlier evidence: [`view-target.md`](evidence/view-target.md),
+[`view-worker-under-a-busy-page.md`](evidence/view-worker-under-a-busy-page.md),
+[`view-worker-start.md`](evidence/view-worker-start.md).
 
 **Two failures from the phone run.** A failed Lossless is not asked again (#378,
 [`lossless-after-a-failed-ask.md`](evidence/lossless-after-a-failed-ask.md)); a hidden page loses its AV1 decoder
@@ -193,7 +223,7 @@ carrier, the safety report's carrier and the receiver undecided ([`evidence/repo
 taken. *Decides:* its six review findings fixed, a phone row, then the owner
 ([`optimal-quality-reconstruction-digest.md`](evidence/optimal-quality-reconstruction-digest.md)).
 
-**What the label may claim.** *Optimal quality* only, until a reader test; an automatic exact request at narrow
+**What the label may claim.** No quality word on the view: *AV1 view*, a neutral name (2026-11-30), until a reader test; an automatic exact request at narrow
 windows, and whether the interpreting role gets the exact frame without asking, are options
 ([`which-quality-is-visually-lossless.md`](evidence/which-quality-is-visually-lossless.md),
 [`rules-for-showing-lossy-pictures.md`](evidence/rules-for-showing-lossy-pictures.md)). So is the exact frame sooner:
