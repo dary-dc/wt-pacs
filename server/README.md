@@ -138,7 +138,7 @@ task ever waits on the disk; queue row 258 (EXECGAP) is drafted to time both.
 | `TransportTuning` | `server/src/transport/tuning.rs` | QUIC knobs | flags → quinn's transport config |
 
 `server/src/transport/wire.rs` reads and writes the length-prefixed FoD messages on QUIC streams, and
-`server/src/transport/stream_mode.rs` is the `shared` / `per-frame` choice.
+`server/src/transport/link.rs` puts each frame on a stream of its own, asks ranked above the fill.
 
 ## Lab only
 

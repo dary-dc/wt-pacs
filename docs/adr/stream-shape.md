@@ -47,7 +47,7 @@ host, page and fixtures, the worker view; Williams-ordered by `lab/order.mjs`, 9
 filled, to its paint. Measures: jump, fill, first picture, exact frame (ms). A measure is better or worse past the
 noise rule's tolerance, the larger of 30 ms, 5 % and |AA ÷ P − 1|
 ([`../client/evidence/measurement-noise-floor.md`](../client/evidence/measurement-noise-floor.md)); **any measure worse
-on any cell blocks the change** (`docs/queue-2026-11-30.md` §Standing rules). Predictions (*theory*): J1 and J3
+on any cell blocks the change** (`claude/work-ledger:docs/queue-2026-11-30.md` §Standing rules). Predictions (*theory*): J1 and J3
 better on LTE and LOSS, the ask no longer behind the fill already queued; a tie on CLEAN, where this host's decode
 binds; F, first picture and X a tie (one stream or many, the same bytes in the same order). One uncounted pilot
 round (LTE, LOSS) read F ×1.09 and ×1.05: the counted rows decide it.
