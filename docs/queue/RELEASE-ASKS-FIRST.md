@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-02 16:26 UTC
-heartbeat: 2026-12-02 17:43 UTC
+heartbeat: 2026-12-02 18:07 UTC
 by: XdygGod7
-outputs: claude/release-asks-first 8a19d2775+ (server, tests, lab callers, docs, rows); gate and PR next
+outputs: claude/release-asks-first 0db4c658f (merged with claude/eval-release 86f19817d); gate on it running; PR next
 ## Resume
 Timed (rows and summary pushed, nothing worse), docs and tests pushed on claude/release-asks-first. Running the full
 gate on the branch (/tmp/claude-0/gate.log; prerequisites built here: wasm-pack 0.15.0, the WASM client,
