@@ -22,7 +22,7 @@ async function aFillCarriesItsTimeAndReads() {
   const frames = [frame(0, 10, 4), frame(2, 20, 9), frame(1, 30, 15), frame(3, 40, 21)];
   const empty = await finished(lab({ opts: "{}" }), { fillMs: 123.4, frames });
   check(empty.fillMs === 123.4 && empty.mediaReads === 21 && empty.fillReads === 21, `an empty store: fill ${empty.fillMs} ms, reads ${empty.mediaReads}, the fill's ${empty.fillReads}`);
-  const half = await finished(lab({ view: "worker", opts: JSON.stringify({ holdEveryOther: true, span: 1 }) }), { fillMs: 50, frames });
+  const half = await finished(lab({ opts: JSON.stringify({ holdEveryOther: true, span: 1 }) }), { fillMs: 50, frames });
   check(half.mediaReads === 21 && half.fillReads === 12, `a half-held store: the fill's reads from the last held frame (${half.fillReads}, of ${half.mediaReads})`);
   check(half.frames.length === 4 && half.after.length === 0, `a fill reports its frames, no steps (${half.frames.length}, ${half.after.length})`);
 }
@@ -42,7 +42,7 @@ async function onDemandStepsAreTimed() {
 }
 await onDemandStepsAreTimed();
 
-/** A setting only the view worker honours is refused by name under the page view, as is a writer the cache lacks or a decoder writing a frame it transferred. */
+/** The start's four settings are refused by name, being the one start order now, as is a writer the cache lacks or the page's dial leaves out. */
 function settingsTheViewCannotHonourAreRefused() {
   const refusal = (query) => {
     try {
@@ -53,19 +53,14 @@ function settingsTheViewCannotHonourAreRefused() {
     }
   };
   for (const [query, said] of [
-    [{ writer: "store" }, "refused: writer under view page — the view worker's; name view=worker"],
-    [{ opts: JSON.stringify({ waitAhead: 4 }) }, "refused: waitAhead under view page — the view worker's; name view=worker"],
-    [{ view: "page", opts: JSON.stringify({ holdEveryOther: true }) }, "refused: holdEveryOther under view page — the view worker's; name view=worker"],
-    [{ opts: JSON.stringify({ pixels: "transfer" }) }, "refused: pixels under view page — the view worker's; name view=worker"],
-    [{ opts: JSON.stringify({ pageDials: true }) }, "refused: pageDials under view page — the view worker's; name view=worker"],
-    [{ opts: JSON.stringify({ viewWorkerFirst: true }) }, "refused: viewWorkerFirst under view page — the view worker's; name view=worker"],
-    [{ opts: JSON.stringify({ glAfterDial: true }) }, "refused: glAfterDial under view page — the view worker's; name view=worker"],
-    [{ opts: JSON.stringify({ shortRuns: true }) }, "refused: shortRuns under view page — the view worker's; name view=worker"],
-    [{ view: "worker", writer: "decoders", opts: JSON.stringify({ pageDials: true }) }, "refused: writer decoders with pageDials — the decoders are told to keep frames only once the cache is open"],
-    [{ view: "worker", writer: "disk" }, 'refused: writer "disk" — store, decoders or view'],
-    [{ view: "worker", writer: "decoders", opts: JSON.stringify({ pixels: "transfer" }) }, "refused: writer decoders with pixels transfer — the decoder would write a frame it has transferred"],
+    [{ opts: JSON.stringify({ pageDials: true }) }, "refused: pageDials — the one start order now, no setting"],
+    [{ opts: JSON.stringify({ viewWorkerFirst: false }) }, "refused: viewWorkerFirst — the one start order now, no setting"],
+    [{ opts: JSON.stringify({ glAfterDial: true }) }, "refused: glAfterDial — the one start order now, no setting"],
+    [{ opts: JSON.stringify({ shortRuns: true }) }, "refused: shortRuns — the one start order now, no setting"],
+    [{ writer: "decoders" }, 'refused: writer "decoders" — store or view'],
+    [{ writer: "disk" }, 'refused: writer "disk" — store or view'],
   ]) check(refusal(query) === said, `${JSON.stringify(query)}: ${refusal(query)}`);
-  for (const query of [{ opts: JSON.stringify({ span: 2, waitAhead: 0, pixels: "shared" }) }, { view: "worker", writer: "view", opts: JSON.stringify({ waitAhead: 4, holdEveryOther: true, pixels: "transfer" }) }]) {
+  for (const query of [{ opts: JSON.stringify({ span: 2, waitAhead: 0, pixels: "shared" }) }, { writer: "view", opts: JSON.stringify({ waitAhead: 4, holdEveryOther: true, pixels: "transfer" }) }]) {
     check(refusal(query) === null, `${JSON.stringify(query)} taken`);
   }
 }

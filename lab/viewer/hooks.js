@@ -10,8 +10,8 @@ const carriesPixels = (v) => v instanceof SharedArrayBuffer || v instanceof Arra
 /** `lab`, the levers' settings; `?check=` makes these the viewer check's (client/viewer/check.mjs). */
 export function pageHooks(q, lab) {
   const checking = Boolean(q.get("check"));
-  /** The worker variant's check counts what reaches the page, and any pixel or port among it. */
-  const seen = checking && q.get("view") === "worker" ? { messages: 0, pixels: 0, fromDownloader: 0 } : null;
+  /** The check counts what reaches the page, and any pixel or port among it. */
+  const seen = checking ? { messages: 0, pixels: 0, fromDownloader: 0 } : null;
 
   function report(result) {
     globalThis.__viewerResult = result;
@@ -43,7 +43,7 @@ export function pageHooks(q, lab) {
     },
 
     /** Once the page has dialled: the lab's trace and steps, then the check or the lab's ledger after the fill. */
-    async run({ n, fillMode, view, worker, controller, progress, errors, shown, show, toggleCine, cineFps, rendererName, boot, issuedAt }) {
+    async run({ n, fillMode, view, progress, errors, shown, show, toggleCine, cineFps, rendererName, boot, issuedAt }) {
       const stepped = [];
       const until = (done) => new Promise((resolve) => {
         const poll = setInterval(() => done() && (clearInterval(poll), resolve()), 5);
@@ -68,10 +68,8 @@ export function pageHooks(q, lab) {
       await lab.filled?.();
       await view.repaint();
       if (checking) {
-        const check = worker ? (phase, args) => worker.check(phase, args)
-          : async (phase, args) => (await import(CHECK_VIEW))[phase]({ controller, ...args });
-        return runCheck({ q, n, check, errors, report, rendererName: rendererName(), toggleCine, current: () => view.current, seen,
-          close: () => (worker ?? controller.client).close() });
+        return runCheck({ q, n, check: (phase, args) => view.check(phase, args), errors, report, rendererName: rendererName(), toggleCine,
+          current: () => view.current, seen, close: () => view.close() });
       }
       await traced;
       for (const i of lab.steps ?? []) {
@@ -79,8 +77,8 @@ export function pageHooks(q, lab) {
         show(i);
         await until(() => shown()?.i === i || errors.length);
       }
-      const cine = await lab.cine?.({ worker, controller, fps: cineFps });
-      const ledger = await (worker ?? controller).ledger({ flip: q.get("mutate") === "sample" });
+      const cine = await lab.cine?.({ view, fps: cineFps });
+      const ledger = await view.ledger({ flip: q.get("mutate") === "sample" });
       lab.finished({ ...ledger, boot: { ...boot, ...ledger.boot }, issuedAt, errors, stepped, cine });
     },
   };
