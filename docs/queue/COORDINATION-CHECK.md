@@ -39,3 +39,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: FIT-SWITCH still `blocked` on opening its PR; WINDOW-V0-SWAP opened PR 472 with `gh api` REST, so the same route may serve. PREVIEW-RUN stays held.
 * Open PRs into `claude/eval-release` (461, 462, 466, 470, 472) each have a reviewing or fix row; every review naming a blocker has its fix rows. RELEASE-ASKS-FIRST appends its own review.
 * Changed: nothing (the due rows already sit in deadline order); nothing held, nothing marked stalled.
+
+## 2026-12-02 21:51 UTC
+* Done since 17:51: SIMPLIFY-BUILD-ONE-FIX and -FIX-REVIEW (PR 462 merged), SIMPLIFY-BUILD-VIEW-FIX and -FIX-REVIEW (PR 466 merged), DEMO-METRICS-FIX, -FIX-REVIEW (B3), -FIX-2 and -FIX-2-REVIEW (PR 470 merged), WINDOW-V0-SWAP-REVIEW (PR 472 merged), PREVIEW-PROTOCOL-FIX-REVIEW, RELEASE-ASKS-FIRST-REVIEW (B1, B2; fix rows), CACHE-INV-DIGEST. The coordinator appended FIT-SWITCH-FIX and SIMPLIFY-BUILD-SETTINGS-FIX with their reviews (21:40).
+* Running: RELEASE-ASKS-FIRST-FIX (heartbeat 21:33; the A6 arm's rows run to about 22:40, then the gate). No `started` row is 3 h without a commit.
+* At risk: FIT-SWITCH-FIX unclaimed (latest 02:00; ten files to resolve, tests, timing, the gate, then the PR opened) and its review by 04:00; missed, `?delivery=` stays out of the release and PREVIEW-RUN stays held.
+* At risk: RELEASE-ASKS-FIRST-FIX then its review must merge PR 473 by 04:00; missed, asks first stays out, said so in PR 450 (its brief).
+* At risk: SIMPLIFY-BUILD-SETTINGS-FIX waits on FIT-SWITCH-FIX-REVIEW or 04:00 (latest 12:00), so PR 461 is likely outside RELEASE-REVIEW's set; its review stops if PR 450 has reached `main`.
+* Open PRs into `claude/eval-release` (461, 473) each have a fix and review row; every review naming a blocker has its fix rows.
+* Changed: nothing (the due rows already sit in deadline order above every Amendment 5 row); nothing held, nothing marked stalled.
