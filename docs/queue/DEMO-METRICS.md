@@ -1,13 +1,24 @@
-state: started
+state: done
 started: 2026-12-02 09:06 UTC
-heartbeat: 2026-12-02 09:31 UTC
+heartbeat: 2026-12-02 09:35 UTC
 by: MeAYhEXW
-outputs: claude/demo-metrics (from claude/eval-release d15ef333c)
+outputs: claude/demo-metrics (from claude/eval-release d15ef333c), PR 470 (draft into claude/eval-release); rows lab/demo-metrics/rows/fill-1202.tsv
 ## Resume
-Built, unit tests mutated (11 mutants killed), browser check `check.mjs --metrics` passes both views (Chromium 158,
-SwiftShader). Found: Chromium 158 has no WebTransport getStats, so bandwidth comes from the downloader's own bytes in;
-round trip and loss shown only where getStats exists (Firefox, not run here). Gate green but the decoders' docker
-rebuild (no daemon; decoders untouched), absence checks run by hand: ok.
-Next: lab/demo-metrics/fill.sh /home/user/parent 50 16 > lab/demo-metrics/rows/fill-1202.tsv (parent d15ef333c at
-/home/user/parent; arms A A2 B M), summarise, PR into claude/eval-release, append DEMO-METRICS-REVIEW row.
+Done. Review row DEMO-METRICS-REVIEW appended (12-02 10:30, latest 22:00).
 ## Result
+* `?metrics=1` (off by default), both views: window held / held ahead, frames cached / read from cache, mean download
+  (wireMs), decode, paint ms, Mbit/s in from the downloader's own bytes; round trip and loss only where WebTransport
+  `getStats` exists. No wire message. PR 470.
+* **Measured: Chromium 158 has no `WebTransport.getStats`**; there the panel says round trip and loss are not counted.
+  Firefox has it, not run here. `navigator.connection.rtt` read 100 ms on loopback: not shown.
+* Tests: unit tests, 16 mutants caught; `check.mjs --metrics` passes page and worker (headless Chromium 158, SwiftShader).
+  Gate green but the decoders' docker rebuild (no daemon; decoders untouched); absence checks run by hand, ok.
+* Timed (measured), interleaved vs `d15ef333c`, 16 rounds, synthetic 200-frame HTJ2K over loopback, 4-core host: fill
+  medians page 280 parent / 274 off / 285 on ms, worker 328 / 329 / 322 (noise floor A2 275, 330): a tie, all under 30 ms.
+  Limit: a ~0.3 s fill sees at most one poll; no phone, no real link.
+* For the owner, plain words: add `?metrics=1` to the page address and a box shows, every second, how much is loaded
+  around and ahead of you, what is saved on the device, how long frames take to download, decode and draw, and how fast
+  data comes in; it costs the loading nothing measurable. Chrome does not let a page see round trip or loss, so the box
+  says so there; Firefox does.
+* Owner decision: round trip and loss in Chrome need a client first-byte stamp or the server's counts (a wire message);
+  both next week's unless asked sooner.
