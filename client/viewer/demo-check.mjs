@@ -1,7 +1,7 @@
 // The demo's check: an optimal-quality series and its exact series from scripts/demo-series.sh, served by README §Demo's own
 // starter (scripts/demo-pair.sh), opened as a reader would, and every claim of the demo failed by name. README.md §Demo
 //
-//   node client/viewer/demo-check.mjs DIR LOSSY_ID [--route av1-webcodecs|av1-dav1d] [--refuse-webcodecs] [--view page|worker] [--link "OPTIONS"] [--json]
+//   node client/viewer/demo-check.mjs DIR LOSSY_ID [--route av1-webcodecs|av1-dav1d] [--refuse-webcodecs] [--link "OPTIONS"] [--json]
 //     DIR as demo-series.sh wrote it: ID.sbnd and ID.metadata.json for LOSSY_ID and its exactSeries
 //     --refuse-webcodecs: the lab's refuseWebCodecs lever, so every frame must reach dav1d with that refusal named
 //     --link: both series' sessions through one lab/scripts/link_impair.py with OPTIONS, a phone on lossy wireless
@@ -17,7 +17,6 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const REFUSE = process.argv.includes("--refuse-webcodecs");
 const ROUTE = REFUSE ? "av1-dav1d" : arg("--route", "av1-webcodecs");
 const LEVERS = REFUSE ? `&opts=${encodeURIComponent(JSON.stringify({ refuseWebCodecs: true }))}` : "";
-const VIEW = arg("--view", "page");
 const LINK = arg("--link");
 const T = mkdtempSync(path.join(tmpdir(), "demo-check-"));
 const children = [];
@@ -96,7 +95,7 @@ async function pass(browser, query) {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(watch);
-  await page.goto(`http://127.0.0.1:8765/?overlay=1&view=${VIEW}${LEVERS}${query}`);
+  await page.goto(`http://127.0.0.1:8765/?overlay=1${LEVERS}${query}`);
   const log = () => page.evaluate(() => globalThis.__log);
   const now = () => page.evaluate(() => performance.now());
   const until = async (pred, ms = 60000) => {
@@ -186,7 +185,7 @@ async function heldPair(browser, refused) {
     if (refused) meta.frameCount += 1;
     await route.fulfill({ contentType: "application/json", body: JSON.stringify(meta) });
   });
-  await page.goto(`http://127.0.0.1:8765/?overlay=1&view=${VIEW}${LEVERS}`);
+  await page.goto(`http://127.0.0.1:8765/?overlay=1${LEVERS}`);
   const painted = (l) => l.some((e) => ["overlay", "quality"].includes(e.id) && e.text);
   const settled = (l) => releasedAt !== null && (refused ? l.some((e) => e.id === "status" && /error: refused/.test(e.text)) : painted(l));
   for (const end = Date.now() + 60000; Date.now() < end && !settled(await log()); ) await page.waitForTimeout(20);
@@ -207,7 +206,6 @@ const routeOf = (overlay) => overlay.match(/^(\S+)( after WebCodecs refused: (.*
 function judge(r) {
   // The label and the overlay are written by one paint, the label first: the overlay after it names what was painted.
   check(r.paintedWithLossless?.startsWith("htj2k"), `${r.query}: Lossless written with ${r.paintedWithLossless ?? "no paint"}, not the exact frame's`);
-  check(r.status?.includes(` · view ${VIEW} · `), `${r.query}: the frames held in ${r.status?.match(/view (\w+)/)?.[1]}, not ${VIEW}`);
   check(r.ahead.length === 0, `${r.query}: on demand, frames arrived from a group no step had reached: ${r.ahead.join("; ")}`);
   check(r.errors.length === 0, `${r.query}: console errors ${JSON.stringify(r.errors)}`);
   for (const f of r.frames) {

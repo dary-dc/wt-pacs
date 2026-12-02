@@ -247,8 +247,7 @@ Chromium as below, and fails by name a frame not painted, a decode route other t
 the lab's lever refuses WebCodecs on a 10-bit series, so dav1d must take every frame with that refusal named, the
 fallback's check; `--route av1-dav1d` for a stored form), a console error, a label out of order, an on-demand jump that asked other than whole groups, a frame arriving on demand from a group no step has reached yet, or
 *Lossless* shown for an exact frame whose digest was made wrong; with the exact series' metadata held until a frame is
-here, a session that waited for it or a frame painted before its check, and a refused pair that paints anything. `--view worker` runs the same passes with the frames held in the view worker (`?view=worker`);
-the default is `page`.
+here, a session that waited for it or a frame painted before its check, and a refused pair that paints anything.
 
 **Before the demo, from any state** — another branch checked out, stale builds, servers left running, an old
 certificate. On the laptop, at the repository's root, on the demo's branch:

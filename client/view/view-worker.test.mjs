@@ -47,6 +47,30 @@ test("a second play leaves one cine running", async () => {
   assert.equal(steps(), paused);
 });
 
+/**
+ * The page started and dialled the downloader, the first want riding its start: the view worker joins it with no start
+ * or dial of its own, and sends no want while its own is the one that rode. The first join, told nothing rode, learns it.
+ */
+test("the view worker joins the page's dial and sends nothing it already rode", async () => {
+  globalThis.crossOriginIsolated = true;
+  const join = async (sent) => {
+    const { port1, port2 } = new MessageChannel();
+    const heard = [];
+    port2.onmessage = ({ data }) => heard.push(data);
+    const asked = ++id;
+    onmessage({ data: { kind: "connect", id: asked, port: port1, url: "https://x.invalid/", certHash: "ab", opts: {}, issuedAt: now(), sent } });
+    await settle(10);
+    port2.postMessage({ kind: "started" });
+    await settle(20);
+    assert.ok(posted.some((m) => m.kind === "reply" && m.id === asked && !m.error), "connect replied");
+    port2.close();
+    return heard.filter((m) => ["start", "dial", "want"].includes(m.kind));
+  };
+  const first = await join([]);
+  assert.deepEqual(first.map((m) => m.kind), ["want"]);
+  assert.deepEqual(await join(first[0].indices), []);
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try {
