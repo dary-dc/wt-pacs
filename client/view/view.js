@@ -151,6 +151,10 @@ export class View {
     return this.#call("ledger", lab);
   }
 
+  metrics() {
+    return this.#call("metrics");
+  }
+
   /**
    * Cine on the view worker's own timer, the next frame due one period from now; a lab names its frame 0's time `t0`
    * and another tick `source`, or `posted` for the page's `tick`s: client/view/clock.js.

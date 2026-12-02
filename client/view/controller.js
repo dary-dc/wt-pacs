@@ -110,6 +110,9 @@ export class Controller {
   #paintAfter;
   /** Frames lost once and asked once more: lost again, they are withheld. */
   #lostOnce = new Set();
+  /** `?metrics=1`'s sums: [ms, frames] each; frames the downloader read from its cache. */
+  #times = { wire: [0, 0], decode: [0, 0], paint: [0, 0] };
+  #fromCache = 0;
 
   /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
   constructor({ meta, fillMode, keepAhead = false, paint, emit, size, budget = memoryWindow(meta), paintAfter = null, exactRetryMs = EXACT_RETRY_MS }) {
@@ -143,6 +146,10 @@ export class Controller {
     const e = info.exact;
     this.seen[e === true ? "exact" : e === false ? "inexact" : "unchecked"]++;
     if (info.route) this.seen.routes[info.route] = (this.seen.routes[info.route] ?? 0) + 1;
+    const s = info.stamps ?? {};
+    if (s.cacheRead) this.#fromCache += 1;
+    else if (s.wireMs !== undefined) this.#time("wire", s.wireMs);
+    if (s.decodeEnd) this.#time("decode", s.decodeEnd - s.decodeStart);
     const have = this.#have();
     if (this.#fillMode && this.fillMs === null && have === this.#fillSize()) this.fillMs = now() - this.issuedAt;
     if (i === this.current) this.repaint();
@@ -192,6 +199,7 @@ export class Controller {
           const drawn = this.lastPaint?.drawn ?? now();
           f.painted ??= drawn;
           this.paints += 1;
+          if (this.lastPaint?.ms !== undefined) this.#time("paint", this.lastPaint.ms);
           if (this.firstShownMs === null && f.info.exact === true) this.firstShownMs = drawn - this.issuedAt;
           this.#emit("shown", { i, exact: f.info.exact, reason: f.info.reason, window: d.voi, firstShownMs: this.firstShownMs, quality: this.quality(i, f), about: about(f.info) });
         } catch (e) {
@@ -227,6 +235,24 @@ export class Controller {
     if (this.#keepAhead) return windowOrder(this.current, this.#n, this.#window, this.#group, this.#wantedGroups, this.#toward);
     const order = wantFrom(this.current, this.#n, this.#fillMode, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward);
     return { order, decode: order.length };
+  }
+
+  #time(kind, ms) {
+    this.#times[kind][0] += ms;
+    this.#times[kind][1] += 1;
+  }
+
+  /** What `?metrics=1` shows: the window, the frames decoded ahead in the reading direction, the cache, mean times in ms, the link's counters. */
+  async metrics() {
+    const { link, arrivals, cached } = await this.client.metrics();
+    const step = this.#lastStep || 1;
+    let decodedAhead = 0;
+    while (this.store.has(this.current + step * (decodedAhead + 1))) decodedAhead += 1;
+    const mean = ([ms, frames]) => (frames ? ms / frames : null);
+    return {
+      at: now(), have: this.#have(), total: this.#fillSize(), decodedAhead, cached, fromCache: this.#fromCache,
+      wireMs: mean(this.#times.wire), decodeMs: mean(this.#times.decode), paintMs: mean(this.#times.paint), link, arrivals,
+    };
   }
 
   /** The fill's frames here: the window's held. */

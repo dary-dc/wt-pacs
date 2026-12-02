@@ -4,7 +4,7 @@ import { now } from "/client/view/clock.js";
 import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View } from "/client/view/view.js";
 import { checkPair, pairOf } from "/client/viewer/pair.js";
-import { buttonOf, labelOf, lastError, markOf, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
+import { buttonOf, labelOf, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 
 const q = new URLSearchParams(location.search);
@@ -172,6 +172,23 @@ const pair = await pairing.catch((e) => {
 });
 sliceEl.hidden = false;
 if (pair) connectExact();
+
+/** `?metrics=1`: the live panel, polled once a second, the poll after the last one's answer; a failed poll is shown and the next one tried. */
+async function pollMetrics(before = null) {
+  let m = before;
+  try {
+    m = await view.metrics();
+    metricsEl.textContent = metricsText(m, before);
+  } catch (e) {
+    metricsEl.textContent = `metrics: ${e?.message ?? e}`;
+  }
+  setTimeout(() => pollMetrics(m), 1000);
+}
+const metricsEl = document.getElementById("metrics");
+if (q.get("metrics") === "1") {
+  metricsEl.hidden = false;
+  pollMetrics();
+}
 
 /** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
 async function connectExact() {

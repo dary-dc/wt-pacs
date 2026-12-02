@@ -24,6 +24,7 @@ export class DownloaderClient {
   /** The page's copy of the downloader's generation: both step on `cancel`, and messages are ordered. */
   #gen = 0;
   #cancels = [];
+  #metrics = [];
   #resumedAt = [];
   /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
   #cached = { ahead: 0, decoded: 0, waitingPeak: 0 };
@@ -88,6 +89,7 @@ export class DownloaderClient {
     if (m.kind === "frame") return void this.#deliver(m);
     if (m.kind === "cancelled") return void this.#cancels.shift()?.();
     if (m.kind === "cached") return void this.#cache(m);
+    if (m.kind === "metrics") return void this.#metrics.shift()?.({ ...m, cached: { ...this.#cached } });
     if (m.kind === "resumed") return void this.#resumedAt.push(now());
     if (m.kind === "recycled") return void this.#recycledAt.push(now());
     if (m.kind === "failed") {
@@ -191,6 +193,18 @@ export class DownloaderClient {
     return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], exact: structuredClone(this.#exact), cached: { ...this.#cached } };
   }
 
+  /** For `?metrics=1`: the session's own counters (null where the browser keeps none), `arrivals`, and `cached`. */
+  metrics() {
+    if (this.#closedReason) return Promise.resolve(this.#ended());
+    const answer = new Promise((r) => this.#metrics.push(r));
+    this.#worker.postMessage({ kind: "metrics" });
+    return answer;
+  }
+
+  #ended() {
+    return { link: null, arrivals: null, cached: { ...this.#cached } };
+  }
+
   close() {
     this.#closedReason ??= "closed by the consumer";
     this.#triggers.abort();
@@ -204,6 +218,7 @@ export class DownloaderClient {
     (this.#worker.terminate ?? this.#worker.close).call(this.#worker);
     this.#failAll(reason);
     for (const done of this.#cancels.splice(0)) done();
+    for (const answer of this.#metrics.splice(0)) answer(this.#ended());
   }
 
   check() {

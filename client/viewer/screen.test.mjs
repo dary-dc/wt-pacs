@@ -1,6 +1,6 @@
 // node client/viewer/screen.test.mjs — what the page writes of a shown frame says one thing of it.
 import assert from "node:assert/strict";
-import { buttonOf, labelOf, lastError, markOf, overlayText, unfoldOnTap } from "./screen.js";
+import { buttonOf, labelOf, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "./screen.js";
 
 const lossy = { q: 8, g: 16, depth: 10, bitsStored: 12 };
 const about = { route: "htj2k", wireBytes: 2048, decodeMs: 3 };
@@ -54,5 +54,21 @@ unfoldOnTap(bar, { pointerType: undefined });
 assert.ok(bar.classList.has("unfolded"));
 unfoldOnTap(bar, { pointerType: "touch" });
 assert.ok(!bar.classList.has("unfolded"));
+
+/**
+ * The metrics panel: 1.25 MB of coded frames in the second between two polls is 10.0 Mbit/s; the session's own round trip and loss where
+ * the browser counts them (Firefox's `getStats`), else both said uncounted (Chromium 158 has none); the first poll has no bandwidth.
+ */
+const poll = { at: 1000, have: 30, total: 50, decodedAhead: 12, cached: { ahead: 10, decoded: 30 }, fromCache: 3, wireMs: 21.4, decodeMs: 6.6, paintMs: null, arrivals: { bytes: 250_000, frames: 5 }, link: { rttMs: 18.2, packetsSent: 400, packetsLost: 2 } };
+const next = { ...poll, at: 2000, arrivals: { bytes: 1_500_000, frames: 30 } };
+assert.equal(metricsText(next, poll), [
+  "window 30 of 50, 12 decoded ahead",
+  "cached 40, 10 of them kept ahead; read from the cache 3",
+  "mean download 21 ms · decode 7 ms · paint –",
+  "in 10.0 Mbit/s · round trip 18 ms · lost 2 of 400 sent",
+].join("\n"));
+assert.match(metricsText(poll, null), /^in – Mbit\/s/m);
+assert.match(metricsText({ ...next, link: null }, poll), /in 10\.0 Mbit\/s · round trip not counted by this browser · nor loss$/);
+assert.match(metricsText({ ...next, link: null, arrivals: null }, poll), /^in – Mbit\/s/m);
 
 console.log("screen: ok");

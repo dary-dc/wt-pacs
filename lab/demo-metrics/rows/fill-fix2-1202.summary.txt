@@ -1,0 +1,10 @@
+# lab/demo-metrics/fill.sh ../tip 200 48, parent d5def12b7, branch feecb3cd4
+void runs: 0
+worker fill: medians A 264, A2 254, B 264, M 259 ms (48 rounds)
+  A2 - A: median -8 ms [-22, +8]
+  B - A: median +2 ms [-9, +17]
+  M - A: median -6 ms [-15, +2]
+worker first picture: medians A 152, A2 152, B 158, M 151 ms (48 rounds)
+  A2 - A: median -6 ms [-15, +0]
+  B - A: median -2 ms [-8, +15]
+  M - A: median -6 ms [-12, -2]

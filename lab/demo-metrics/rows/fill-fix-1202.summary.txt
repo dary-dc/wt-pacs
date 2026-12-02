@@ -1,0 +1,17 @@
+void runs: 0
+page fill: medians A 245, A2 244, B 243, M 242 ms (16 rounds)
+  A2 - A: median -4 ms [-19, +0]
+  B - A: median -1 ms [-20, +16]
+  M - A: median -5 ms [-25, +35]
+page first picture: medians A 148, A2 152, B 163, M 164 ms (16 rounds)
+  A2 - A: median +4 ms [-12, +21]
+  B - A: median +17 ms [-13, +29]
+  M - A: median +12 ms [-2, +33]
+worker fill: medians A 295, A2 301, B 292, M 278 ms (16 rounds)
+  A2 - A: median -7 ms [-28, +25]
+  B - A: median -3 ms [-46, +20]
+  M - A: median -14 ms [-36, +1]
+worker first picture: medians A 178, A2 172, B 172, M 172 ms (16 rounds)
+  A2 - A: median -6 ms [-27, +19]
+  B - A: median -2 ms [-30, +4]
+  M - A: median -10 ms [-16, -2]
