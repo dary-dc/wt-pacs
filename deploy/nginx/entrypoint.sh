@@ -2,7 +2,8 @@
 # Substitute only SERIES, EXACT_SERIES, TLS_LISTEN and WT_ORIGINS, so nginx's own $uri survives envsubst. TLS when /tls holds a certificate.
 set -eu
 : "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${EXACT_SERIES:=}" "${EXACT_WT_URL:=https://127.0.0.1:4434/}"
-origin() { printf '%s' "$1" | sed -E 's#^(https://[^/]+).*#\1#'; }
+# The WebSocket client (`?client=ws`) dials the same host and port as wss:, which Chromium's connect-src does not take from https:.
+origin() { printf '%s' "$1" | sed -E 's#^https://([^/]+).*#https://\1 wss://\1#'; }
 WT_ORIGINS=$(origin "$WT_URL")
 if [ -n "$EXACT_SERIES" ]; then
   printf '%s' "$EXACT_SERIES" | grep -Eqx '[A-Za-z0-9_.-]+' && [ "$EXACT_SERIES" != . ] && [ "$EXACT_SERIES" != .. ] \
