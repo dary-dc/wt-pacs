@@ -1,0 +1,18 @@
+KILLED wire time from the ask alone
+KILLED metrics without the link
+KILLED metrics without arrivals
+KILLED consumer: cached not attached
+KILLED consumer: ended answers nothing waiting
+KILLED controller: arrivals dropped
+KILLED screen: kept ahead not shown
+KILLED screen: no x8
+KILLED screen: ended poll's null arrivals read as 0
+SURVIVED cache reads timed as wire
+KILLED paint time not summed
+KILLED decode time not summed
+KILLED decoded ahead ignores direction
+KILLED lastByteAt not moved by kept-ahead frames
+PASS client/transport/downloader.test.mjs
+PASS client/transport/consumer.test.mjs
+PASS client/view/controller.test.mjs
+PASS client/viewer/screen.test.mjs
