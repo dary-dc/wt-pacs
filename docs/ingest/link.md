@@ -1303,7 +1303,7 @@ good listener. Labels as in §11: **source** (pinned in §14.7), **estimated** (
   the client's `http1.rs:150–152`), which `hyper_util`'s `TokioIo` makes of either.
 * **The handler is already transport-free.** `Carrier::handle(site, http::request::Parts, impl Content)`
   (`carrier/src/upload.rs` on #164) is called by both listeners; each listener is an adapter of ~90 lines
-  (`tcp.rs` 90, `quic.rs` 88, counted with `wc -l`).
+  (`tcp.rs` 90, `quic.rs` 88, counted with `wc -l`; *2026-12-01:* `quic.rs` removed, §12.4).
 * **What differs is under the stream, not in it:** who picks the congestion controller (the sender, RFC 9002 §7,
   §13.1), the windows (the receiver's, RFC 9000 §4), whether the connection survives an address change (QUIC: "The use
   of a connection ID allows connections to survive changes to endpoint addresses", RFC 9000 §9), and reachability
