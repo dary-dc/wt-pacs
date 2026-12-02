@@ -1,0 +1,7 @@
+default view navFirstMs: medians A 532 A2 503 B 503 ms; A2/A ×0.974 [0.914–1.032] n=24; B/A ×0.968 [0.903–1.019] n=24
+default view navFillMs: medians A 2007 A2 1946 B 1872 ms; A2/A ×0.961 [0.904–1.073] n=24; B/A ×0.931 [0.851–1.018] n=24
+default view fillMs: medians A 1924 A2 1874 B 1801 ms; A2/A ×0.961 [0.901–1.075] n=24; B/A ×0.926 [0.852–1.013] n=24
+CLEAN dbts_b1 navFirstMs: view 571 → level 305 ms, level/view ×0.550 [0.516–0.586] n=6
+CLEAN dbts_b1 navFillMs: view 2286 → level 3154 ms, level/view ×1.379 [1.354–1.488] n=6
+LTE dbts_b1 navFirstMs: view 1476 → level 1265 ms, level/view ×0.860 [0.843–0.868] n=6
+LTE dbts_b1 navFillMs: view 3381 → level 14595 ms, level/view ×2.540 [1.994–6.155] n=6
