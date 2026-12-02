@@ -31,7 +31,7 @@ frame 5, leaves it, and presses again. Paces: 200 ms is the 5 frames a second re
 and asked of displays ([sources](../client/evidence/how-viewers-and-readers-ask.md)). From frame 0, frame 45 is the
 sixth of its group and frame 20 the fifth, neither held nor kept; frame 49 is by then kept, not decoded.
 
-* **Order.** Cells in the table's order, 10 pairs each on the phone, 12 on the laptop. Pairs alternate ABBA, so each
+* **Order.** Cells in the table's order, 12 pairs each on either device. Pairs alternate ABBA, so each
   arm goes first as often, memory-heavy cell E too. K's order is fixed: a reopen needs its first open's store.
 * **Each open** is a new browser process; the site's storage is emptied after every open but K's first. Four warm-up
   opens, not counted, come first.
@@ -49,8 +49,8 @@ sixth of its group and frame 20 the fifth, neither held nor kept; frame 49 is by
 
 ## The rule that reads each cell
 
-Per measure, the interval of the median paired difference (second arm − first) from order statistics, 95 % or more (at 10
-pairs the 2nd and 9th of the sorted ten, 97.9 %; at 12 the 3rd and 10th, 96.1 %). **Higher** or **lower** when the
+Per measure, the interval of the median paired difference (second arm − first) from order statistics, 95 % or more (at 12
+pairs the 3rd and 10th of the sorted twelve, 96.1 %). **Higher** or **lower** when the
 interval lies past the smallest difference that matters, **tie** when it lies inside, else **not decided**. That
 difference is a tenth of the first arm's median for first picture, fill and Lossless (*assumption*), 16.7 ms for a
 wait (one refresh, *theory*), 1 for a count. The ratio and its interval print beside it.
@@ -80,14 +80,14 @@ A cell moves no default by itself: the decision is the owner's, with these limit
 Half the interval's width, from the last round's 32 loads of the same view resampled as pairs with no difference between
 them (*derived*, 4 000 draws; whole-series fills, timed from the dial):
 
-| | phone, 10 pairs | laptop, 12 pairs |
+| 12 pairs | phone | laptop |
 | --- | --- | --- |
-| first picture | ±73 ms of 564 (13 %) | ±4 ms of 182 (2 %) |
-| fill | ±346 ms of 2426 (14 %) | ±54 ms of 1299 (4 %) |
-| Lossless | ±17 ms of 214 (8 %) | ±3 ms of 75 (4 %) |
+| first picture | ±54 ms of 564 (10 %) | ±4 ms of 182 (2 %) |
+| fill | ±272 ms of 2426 (11 %) | ±54 ms of 1299 (4 %) |
+| Lossless | ±13 ms of 214 (6 %) | ±3 ms of 75 (4 %) |
 | a step to a held frame, an open's median | ±0.6 ms of 10.5 | ±0.6 ms of 10.5 |
 
-So on the phone a difference in first picture or fill under about a quarter will mostly read *not decided*, and a tie
+So on the phone a difference in first picture or fill under about a fifth will mostly read *not decided*, and a tie
 within a tenth cannot be shown; a jump's predicted difference can. The laptop shows a tenth. No A/A arm runs (time):
 [the floor](../client/evidence/measurement-noise-floor.md) is taken from that round, not from this one.
 
@@ -106,7 +106,7 @@ From the checkout, on mains power, the laptop left alone. Each can be stopped (C
 the pairs not yet whole. It finds the laptop's address itself and prints the one command that needs root.
 
 ```bash
-lab/devices/release_round.sh phone      # on USB and the same Wi-Fi, unlocked; Enter starts it
-lab/devices/release_round.sh desktop
+lab/devices/release_round.sh phone      # about 45 min; on USB and the same Wi-Fi, unlocked; Enter starts it
+lab/devices/release_round.sh desktop    # about 35 min
 lab/devices/release_round.sh read       # prints both, and copies the stripped rows to docs/phone-rows/raw/round-3-release/
 ```

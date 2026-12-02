@@ -31,7 +31,8 @@ prepare() {
   mkdir -p "$RUNS"
   exec 9>"$RUNS/lock"
   flock -n 9 || die "a round is already running here"
-  nice -n 19 cargo build --release -q -j2 -p series-server
+  echo "building the server (a minute or two the first time)"
+  nice -n 19 cargo build --release -j2 -p series-server &>"$RUNS/build.log" || { cat "$RUNS/build.log"; die "the server did not build"; }
   local ws=client/transport/ts/dist/ws-session.js
   [[ -f $ws && $ws -nt client/transport/ts/ws-session.ts && $ws -nt client/transport/ts/frame-session.ts ]] || with_node bash client/transport/ts/build.sh --product
   if ! command -v openssl >/dev/null; then
@@ -83,7 +84,7 @@ run() {  # OUT's name holds the code measured, so rows of two builds never mix
   [[ -z $dry ]] || options+=(--pairs 1)
   mkdir -p "$out"
   echo "rows: $out/rows.jsonl"
-  "${awake[@]}" python3 -u lab/devices/release_round.py "$device" "$out" "${options[@]}" "$@" 9>&- 2>&1 | tee -a "$out/round.log"
+  "${awake[@]}" python3 -u lab/devices/release_round.py "$device" "$out" "${options[@]}" "$@" 9>&- 2>&1 | tee -ia "$out/round.log"
 }
 
 rows_read() {

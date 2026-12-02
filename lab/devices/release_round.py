@@ -35,7 +35,7 @@ QUIC = {"g8": 4433, "exact": 4434, "g1": 4435}
 PAGE = {"g8": 8765, "exact": 8766, "g1": 8767}
 OPEN_S = 240
 # An even number of pairs balances the ABBA order.
-PAIRS = {"phone": 10, "desktop": 12}
+PAIRS = 12
 # Opens failed in a row after which the round stops: the link, the browser or a server is gone.
 FAILED_IN_A_ROW = 4
 
@@ -107,9 +107,18 @@ class Phone:
         self.serial = self.adb("get-serialno").strip()
         self.was = self.shell("settings", "get", "global", "stay_on_while_plugged_in").strip()
         self.reach()
+        for _ in range(60):
+            if "mDreamingLockscreen=true" not in self.shell("dumpsys", "window"):
+                break
+            print("the phone is locked: unlock it", flush=True)
+            time.sleep(5)
 
     def adb(self, *args):
-        run = subprocess.run([self.adb_path, *args], capture_output=True, text=True, timeout=60)
+        """A call's output; empty when it fails or hangs, which `reach` then waits out."""
+        try:
+            run = subprocess.run([self.adb_path, *args], capture_output=True, text=True, errors="replace", timeout=60)
+        except subprocess.TimeoutExpired:
+            return ""
         return run.stdout if run.returncode == 0 else ""
 
     def shell(self, *args):
@@ -128,9 +137,6 @@ class Phone:
         self.shell(*self.stay_on, "7")
         if "mWakefulness=Awake" not in self.shell("dumpsys", "power"):
             self.shell("input", "keyevent", "KEYCODE_WAKEUP")
-        while re.search(r"mDreamingLockscreen=true|isKeyguardShowing=true", self.shell("dumpsys", "window")):
-            print("the phone is locked: unlock it; the round goes on by itself", flush=True)
-            time.sleep(5)
 
     def open(self, url):
         self.reach()
@@ -406,16 +412,15 @@ def main():
     p.add_argument("out", type=Path)
     p.add_argument("--series", type=Path, required=True, help="scripts/demo-series.sh's output")
     p.add_argument("--dial", default="127.0.0.1", help="the address the browser dials the servers at")
-    p.add_argument("--pairs", type=int, help=f"of each cell; default {PAIRS}")
+    p.add_argument("--pairs", type=int, default=PAIRS, help="of each cell")
     p.add_argument("--minutes", type=float, default=50, help="no pair starts after these")
     p.add_argument("--cells", default=",".join(CELLS))
     p.add_argument("--code", default="", help="what names the code measured, kept in the rows")
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    args.pairs = args.pairs or PAIRS[args.device]
     todo = plan(args.cells.split(","), args.pairs)
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit("stopped"))
-    signal.signal(signal.SIGHUP, lambda *_: sys.exit("stopped"))
+    for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(s, lambda *_: sys.exit("stopped; the same command goes on from here"))
     series = {"dir": args.series.resolve(), "run": args.out}
     device = (Phone if args.device == "phone" else Desktop)(args.dial)
     servers = []

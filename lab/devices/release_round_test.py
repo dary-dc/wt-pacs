@@ -19,8 +19,7 @@ class Plan(unittest.TestCase):
     def test_the_arms_alternate_abba_and_each_goes_first_as_often(self):
         firsts = [p["opens"][0]["arm"] for p in rr.plan(["G-jump"], 4)]
         self.assertEqual(firsts, ["g8", "g1", "g8", "g1"])
-        for pairs in rr.PAIRS.values():
-            self.assertEqual(pairs % 2, 0)
+        self.assertEqual(rr.PAIRS % 2, 0)
 
     def test_a_reopen_always_follows_its_first_open_whose_store_is_kept(self):
         for p in rr.plan(["K"], 4):
