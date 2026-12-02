@@ -1,12 +1,27 @@
-state: started
-started: 2026-12-02 16:47 UTC
-heartbeat: 2026-12-02 16:51 UTC
+state: done
+started: 2026-12-02 16:51 UTC
+heartbeat: 2026-12-02 17:04 UTC
 by: 4Bs5g4La
-outputs: (pending) findings in PR 465's and PR 469's bodies; merges into claude/eval-release
+outputs: PR 465 merged into claude/eval-release as 6a55ed45b, PR 469 as 7506d6988, minors 86f19817d; findings in DESIGN-PAGES-FIX-REVIEW/findings.md (the PR-body update was refused here: owed)
 ## Resume
-Re-reads done: R1-R3, W1-W4, D1-D4, C1-C6 all closed; no blocker; minors: client L88 (the timed finding's call
-already made by SIMPLIFY-BUILD-VIEW-REVIEW), section pointers (wire L42, L108; delivery L151, L119), stale after
-15:10 (PR 468 merged 15:26, PR 471 16:16, swap refused PR 472). Trial merge in scratch worktree; gate --quick
-running there (needed wasm-pack via npm, fetch_openjph.sh, fetch_xxh3.sh). Next: gate OK -> merge 465 then 469
---no-ff onto origin/claude/eval-release (release.md conflicts: keep both), one minors commit, push, PR bodies, close.
+Done. Owed: copy findings.md's two sections into PR 465's and 469's bodies as §Re-review (this session's GitHub
+write was refused by its permission layer).
 ## Result
+* **No blocker; both merged** `--no-ff` (465 then 469). R1-R3, W1-W4, D1-D4 and C1-C6 are each closed, re-read
+  against the source text at its permalink. Every permalink resolves.
+* **Minors fixed after the merge** (`86f19817d`):
+  * a line still leaving the view removal's ×1.26 cloud fill to a review that had already judged it;
+  * statements stale after the pages' 15:10 state (PRs 468 and 471 merged, the swap refused);
+  * four section pointers.
+* **Gate**: `--quick` OK in 729 s on the merged tree. Prerequisites: wasm-pack, WASM build, decoder vendor, xxh3.
+  Skips named in findings.md.
+* **Fixtures and limits**: a reading review; nothing measured. The pages' own fixtures: three timed DBT volumes
+  (largest `dbts_b1` 107 MB); one phone, one home Wi-Fi link; the cloud stand-in; no Safari, no 5G.
+* **Owed**: the PR bodies' §Re-review (refused here).
+* No owner decision.
+
+*For the owner:* the four design pages for Friday are now in the release. Last time, seventeen statements said more
+than their sources did or had been overtaken by the day's work. Each correction now matches its source, word for
+word where it quotes. Two kinds of slip remained: lines written at 15:10 that events after it overtook, and
+"see §N" pointers to the wrong section. I fixed those directly instead of opening another round. The full check
+suite passes. Nothing was measured: the pages only quote numbers measured or derived elsewhere, each labelled.
