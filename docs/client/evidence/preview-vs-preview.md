@@ -225,6 +225,59 @@ Williams order and the **viewable** clock (from the page's paint events; mutated
 
 None.
 
+## 11 · Review
+
+*2026-12-02, PREVIEW-PROTOCOL-REVIEW (`claude/work-ledger:docs/queue/PREVIEW-PROTOCOL-REVIEW.md`), blind: read against
+the row's brief and the sources it cites, not the author's notes. Checked: §2's shrinks against `docs/FIXTURES.md` and
+`client/viewer/pair.js` `levelOn` (every cell as written); T1 and T2 against `client/README.md` §Deliveries' table;
+Q2's 52.05 dB against `docs/av1/README.md`; the link forms against `claude/delivery:lab/delivery/plan.mjs`; *v*, *ℓ*,
+*d*_V, *d*_E, *G*_V, *G*_R against `claude/link-profiles-map:docs/transport/link-profiles.md` §5. The brief's asks are
+all present: the rule weighed against whole exact frames and another threshold (§6), predictions before the run (§5),
+PSNR, SSIM and the noise rule (§4), the fixtures' limit of one volume about two times a phone screen (§2, end).*
+
+**Blockers** (the fix loop: PREVIEW-PROTOCOL-FIX, then its review; PREVIEW-RUN waits for both).
+
+* **B1 · T3 and T4 are not the model `predict.mjs` must freeze.** T4 says V and R are "both wire-bound below *G*_R =
+  45 Mbit/s", but V turns wire-bound only below *G*_V = *v*·*b* ÷ *d*_V = **36 Mbit/s** on this host (`link-profiles.md`
+  §5: "the desktop stand-in: 36, 45, 166", *derived*); between 36 and 45 V is decode-bound and R wire-bound, so R ÷ V
+  runs from 1.25 down to 1, not 1.25. LTE's form offers 50 Mbit/s, above both lines; it lands below them only through
+  FIT-SWITCH's measured ~12 Mbit/s of goodput (`client/README.md` §Deliveries), which the text does not say. T3's
+  "if and only if *ℓ*·2.148 MB < *k*_V" drops its own formula's terms: V's first decode (*d*_V 103.6 ms) against R's
+  (*d*_L ≈ 6 ms, *theory*) and the metadata round trip `level` pays (40 ms on LOSS) — together ~(*d*_V − *d*_L − RTT)·*G*
+  ÷ 8, about 70 KB at 10 Mbit/s (*derived*), which can flip a near call. Since the predictions are written once from
+  calibration and never changed (§3), write both as one model per arm, time = max(bytes·8 ÷ *G*, frames·*d*) + *C*
+  (+ RTT for `level` and `exact`), with *G*_V and *G*_R stated, and read verdict rule 3's "if T4 holds" on that.
+* **B2 · *viewable* compares different frame sets.** §3 defines it over "the memory window (256 MiB: `dbts_b1` 15–16 of
+  50)", and FIT-SWITCH's fill counted "each delivery's own" window. `memoryWindow` (`client/view/controller.js`) sizes it
+  from each delivered series' metadata, so one frame more on one arm moves a ratio by ~6–7 %, more than half of T5's band. Pin
+  the set: frames 0 … *w* − 1 with *w* from the exact series' metadata (15 on `dbts_b1`, *derived*: 256 MiB ÷ 2560 ×
+  3328 × 2 B), identical on every arm, printed per load; and say that a V load ends at *viewable* (it has no *exact*).
+
+**Not blocking** (the fix applies them or says why not).
+
+* **N1 · The budget and the LOSS cells.** The cited forms trim LOSS to an 8-frame prefix and LTE to 16
+  (`plan.mjs`: `LOSS: { …, prefix: 8 }`); this protocol fills whole windows on LOSS. `dbts_a1`'s window is the whole
+  series (56 frames, 65 fit) and its E fill took 43.3 s on LTE at ~12 Mbit/s (*measured*); at LOSS's lower goodput
+  (1 % bursty at 20 Mbit/s, *theory*) E and R loads on `dbts_a1` and `dbts_c1` likely reach the 90 s cap, so their
+  *exact* clock is unread there, and the run is nearer 3–4 h than 2 h (*derived*, rough). Recommended: on LOSS, run
+  the three R cells and `usb_cine` only (the `dbts_a1`/`dbts_c1` phone cells test only R = E, which CLEAN and LTE already
+  test), or adopt `plan.mjs`'s prefixes; decide now, not at calibration.
+* **N2 · Name the branch of every lab source.** `lab/delivery/plan.mjs` and `link-profiles.md` are not on
+  `claude/fit-switch`, which PREVIEW-RUN starts from; §3 and T4 should name `claude/delivery` and
+  `claude/link-profiles-map` (or carry the forms into `time.mjs`).
+* **N3 · Q2's margin is safe for the wrong reason if the error is not white.** The 4/9 variance factor holds for an
+  uncorrelated error at uniformly spread sample offsets; AV1's error is spatially correlated, so the gain is smaller.
+  The prediction still holds without it (52.05 − 46.1 ≈ 6 dB ≥ 4), but the two numbers come from different scripts
+  (`lab/av1/metrics/` and `quality.py`); the run reads both arms in `quality.py` only, as §4 says. State that the +3.5 dB
+  is an upper bound.
+* **N4 · Line 114.** `paint-worker.js` line 114 is right today; name the function (`upload`, the `picture` texture)
+  rather than the line, which the next edit moves.
+
+What holds: the classification of every (fixture, screen) cell, the A/A arm and Williams order, the two placements that
+separate the painter's aliasing from the preview's error (the protocol's best idea: without it the run would blame R
+for the painter), the rule's evaluation as geometry alone against geometry-and-link and size-and-link, and the plain
+statement that Friday's default stays V whatever the run reads.
+
 ## Fixtures and limits
 
 Three DBT volumes of one dataset and one lossy-sourced breast ultrasound clip of 512 × 512; only `dbts_b1` has frames
