@@ -74,6 +74,9 @@ The fix writes on these answers, marked provisional. Also open, not urgent: the 
 * **12-01 14:00 UTC: coordination continues in a local session on the owner's machine.** The owner's answers to
   questions (1)-(8) are the week's queue's Amendment 2. Rows run through the local account's queue-worker routines
   (A, B, C), re-pointed at `docs/queue-2026-11-30.md`; the phone round runs in its own local session.
+* **12-02 21:40 UTC: the owner is back; a local session coordinates.** The tag `view/page-last` is pushed (`23367a270`).
+  FIT-SWITCH and PR 461 had no row left to finish them: four rows appended, with RELEASE-REVIEW's brief, which was
+  missing. Still owed: DEMO-DEPLOY's commands, kept outside this repository.
 * Workers' `heartbeat` times have been written wrong (in the future); trust the commit times.
 
 **Before 11-30** (kept for reference): the program and phase 2 are closed (`docs/queue-2026-11-14.md`, amendments 27
