@@ -3,11 +3,13 @@
 ## The system, one screen per flow
 
 Drawn 2026-12-01 by row SYSTEM-FLOW (`claude/work-ledger:docs/queue-2026-11-30.md`) **from the code** at
-`claude/eval-release` `1fdb51eb`, not from the docs; where the two disagree it says so (§Where the docs and the code
-disagree). Costs on an arrow are labelled **measured** (the document named, with its fixtures), **derived** or
-**theory**; an arrow with no label has no number. Nothing here was run for this section. The fixtures behind every
-measured label are few: the three timed DBT volumes `dbts_a1`, `dbts_b1`, `dbts_c1` and the lab's sets, on one 4-core
-cloud host, headless Chromium with SwiftShader unless a label says GPU; no phone, no real link, no breast cine.
+`claude/eval-release` `1fdb51eb`, not from the docs; corrected 2026-12-02 by SYSTEM-FLOW-FIX against the code at
+`9be698166` (SYSTEM-FLOW-REVIEW's findings, PR 451; PRs 452–460 and 463 merged since). Where the docs and the code
+disagree it says so (§Where the docs and the code disagree). Costs on an arrow are labelled **measured** (the document
+named, with its fixtures), **derived** or **theory**; an arrow with no label has no number. Nothing here was run for
+this section. The fixtures behind every measured label are few: the three timed DBT volumes `dbts_a1`, `dbts_b1`,
+`dbts_c1` and the lab's sets, on one cloud host of 3 or 4 cores, headless Chromium with SwiftShader unless a label
+says GPU or phone; no real link, no breast cine.
 
 ### The parts, and the thread each runs on
 
@@ -16,7 +18,7 @@ From the hospital to the disk (the PCS is another team's; this repository starts
 ```mermaid
 flowchart LR
   pcs["PCS (another team's)<br/>receives DICOM, encodes"] --> sender["sender (carrier/sender)<br/>tar: package, metadata, series.sbnd<br/>named by its XXH3"]
-  sender -- "HTTPS upload (HTTP/3 optional, experimental)" --> carrier["carrier<br/>writes incoming/"]
+  sender -- "HTTPS upload" --> carrier["carrier<br/>writes incoming/"]
   carrier --> recv["pacs-receiver<br/>checks XXH3 of each group, the bundle, frame counts"]
   recv --> disk[("ROOT/&lt;study&gt;/&lt;series&gt;.sbnd<br/>+ study.db (SQLite)")]
   lab["lab and demo route: from-parser / from_dicom.py<br/>exact HTJ2K .sbnd with digests + sourceFingerprint;<br/>optional AV1 view .sbnd with lossy + exactSeries"] --> disk
@@ -26,7 +28,8 @@ The product route carries one `series.sbnd` a package; **nothing on it makes the
 `Downstream::derive` is not built), so today the view series and its exact series come from `from-parser
 --optimal-quality Q --group G` (`ingest/from-parser/src/main.rs`). A bundle is `SBND`, a 12-byte index entry a frame,
 the metadata JSON, then the coded frames (`common/series-bundle`). The frame digest is the XXH3-64 of the decoded
-samples, written by the ingest into the exact series' metadata and checked only by the client.
+samples, written by the ingest into the exact series' metadata. `from-parser` checks the source's samples against it
+before it codes the view (`from-parser/src/main.rs` `code_group`); a decoded frame is checked by the client alone.
 
 From the disk to the browser:
 
@@ -39,7 +42,7 @@ flowchart LR
     conn["a task a QUIC connection; ALPN h3 or wt-pacs/1"] --> asks["ask reader task (control stream)"]
     asks --> plan["planner: up to 8 asks in hand;<br/>any message ends a running fill"]
     plan --> read["read path: preadv2(RWF_NOWAIT), misses to spawn_blocking;<br/>tiles: an io_uring ring of depth 4 on first miss"]
-    read --> pool["frame pool (≤ 64 buffers)"] --> link["link: head, then body, on one shared uni stream"]
+    read --> pool["frame pool (64 spare buffers kept for reuse)"] --> link["link: head, then body, on one shared uni stream"]
   end
   srvx["series-server :4434, the exact HTJ2K series (a second process)"]
   disk[("ROOT/&lt;study&gt;/&lt;series&gt;.sbnd")] --> read
@@ -62,25 +65,25 @@ flowchart LR
     viewobj["View<br/>show(i), cine timer (setInterval)"]
     pagectl["Controller + FrameStore<br/>(?view=page, the default)"]
   end
-  subgraph vw["view worker (?view=worker)"]
+  subgraph vw["view worker (?view=worker; Friday's, VIEW-DECISION)"]
     wctl["Controller + FrameStore"]
     wpaint["paint module (WebGL2)"]
-    cache["OPFS cache<br/>(lab ?writer= only)"]
   end
   pw["paint worker (?view=page)<br/>WebGL2 on the transferred canvas"]
   subgraph dl["downloader worker (one per series)"]
     rec["records, queue, want, runs, asks, survival"]
+    cache["cache: coded bytes + their XXH3-64<br/>OPFS, a file a frame (memory where refused)"]
     sess["TransportSession (TS or WASM)<br/>control bidi + media uni"]
   end
   dec["decoder workers, nested, up to 3<br/>HTJ2K: OpenJPH WASM; AV1: WebCodecs, dav1d WASM after a refusal<br/>XXH3-64 check against the frame digest"]
-  dlx["exact series' downloader<br/>no fill, 1 decoder"]
+  dlx["exact series' downloader<br/>no fill, 1 decoder, its own cache"]
   viewer --> viewobj --> pagectl
   viewobj -. "postMessage intents" .-> wctl
   pagectl -- "paint {frame handle, display}" --> pw
   wctl --> wpaint
-  wctl <--> cache
-  pagectl -- "want / ask" --> rec
+  pagectl -- "want, or ask i (store not linked)" --> rec
   wctl -- "want (MessagePort)" --> rec
+  rec <-- "read before the wire; write once decoded, when quiet" --> cache
   rec --> sess
   rec -- "decode {coded bytes, transferred}" --> dec
   dec -- "frame {SharedArrayBuffer, exact} on the pixel port" --> pagectl
@@ -91,12 +94,17 @@ flowchart LR
   dlx == "a second session" ==> server2(("series-server of the exact series"))
 ```
 
-**Which view.** Two shapes are built and switch on `?view=`: **page** (the default: controller and store on the page's
-main thread, paint in a paint worker) and **worker** (controller, store and paint in one view worker; the page sends
-intents and hears events, never a frame). Round 2 on the phone decides which one stays (row VIEW-DECISION); every flow
-below runs in both, and a box named *controller* is on the page under `page` and in the view worker under `worker`.
-The cine timer is the page's `setInterval` in both (`client/view/view.js` `play`); the view worker's own clock
-(`clock.js` `Cine`) is reached only by a lab harness.
+**Which view.** Two shapes are built and switch on `?view=`: **page** (the default at `9be698166`: controller and
+store on the page's main thread, paint in a paint worker) and **worker** (controller, store and paint in one view
+worker; the page sends intents and hears events, never a frame). **Decided: the view worker, on the phone and the
+desktop** (`claude/work-ledger:docs/queue/VIEW-DECISION.md`, by round 2's reads, Amendment 4 of the week's queue);
+SIMPLIFY-BUILD-VIEW (PR 466, not merged at `9be698166`) removes the page view. Every flow below runs in both until
+then, and a box named *controller* is on the page under `page` and in the view worker under `worker`. When PR 466
+lands, these go: the page's Controller and FrameStore, the paint worker as a worker of its own (its module stays,
+inside the view worker), `?view=`, and the page view's direct asks (§A jump, path (a)); every step then goes through
+the want; and the cine moves onto the view worker's clock. At `9be698166` the cine timer is the page's `setInterval`
+in both (`client/view/view.js` `play`); the view worker's own clock (`clock.js` `Cine`) is reached only by a lab
+harness.
 
 **What crosses each hop.** Coded bytes cross once, downloader → decoder, transferred (no copy); pixels are written
 once into a `SharedArrayBuffer` by the decoder and cross decoder → consumer on a port the downloader handed out, so
@@ -120,10 +128,11 @@ sequenceDiagram
   S-->>P: metadata {frameCount, codec, digests | lossy + exactSeries}, {wt_url, cert_sha256}
   P->>S: GET the exact series' metadata and transport file (pairing, beside the dial)
   P->>C: new Controller (page) or ViewWorker start {OffscreenCanvas}
-  P->>D: new Worker, start {config: fill = want(0) whole series, decoder, digests, groupLength}
+  P->>D: new Worker, start {config: decoder, digests, groupLength, cache; page view: fill = want(0)}
+  D->>D: open the series' cache (OPFS), awaited before the first want and the dial
   D->>K: spawn up to 3, init {decoder, digests} , each answers ready
   P->>D: dial {url, certHash}
-  D->>V: CONNECT url?ask=fill:A-B (the opening ask rides the URL)
+  D->>V: CONNECT url?ask=fill:A-B (the opening ask rides the URL; a frame kept in the cache is read, not asked)
   V-->>D: session accepted, SETTINGS early
   D->>V: open the control stream (bidi)
   V-->>D: media uni: [len][index][codestream] for A, A+1, ...
@@ -131,18 +140,18 @@ sequenceDiagram
   K-->>C: frame {pixels SAB, exact true | false | unchecked} on the pixel port
   C->>C: store.put, paint waits for the pair's check
   P->>C: paired (checkPair passed)
-  C->>C: paint frame 0 (gl: upload + window table + one quad)
+  C->>C: paint frame 0 (gl: upload; pass 1 windows it through the table into a texture; pass 2 places it)
   C-->>P: shown {i, quality}, the label
 ```
 
 Costs. A cold open is ~2.1 round trips to the session and ~3.1 to the first byte with early SETTINGS (**measured**,
 native through the relay at 40–160 ms; in a browser 2.1–2.5 to the session, §The session open). The opening ask
 saves 1.06–1.52 round trips to the first frame (**measured**, §The session open's table). First picture from
-navigation, Q 8 G 8, one run each: 322–762 ms on the three DBT volumes (**measured**, `client/README.md`, DEMO-E2E and DEMO-E2E-2,
-loopback, SwiftShader, no real link). A paint on a GPU: 0.34 ms at 512², 5.73 ms at 4096×3072, almost all the
+navigation, Q 8 G 8, one run each: 322, 548 and 307 ms on the three DBT volumes, 473, 762 and 474 ms in the first run
+(**measured**, `client/README.md`, DEMO-E2E and DEMO-E2E-2, loopback, SwiftShader, no real link). A paint on a GPU: 0.34 ms at 512², 5.73 ms at 4096×3072, almost all the
 texture upload (**measured**, §Paint, an integrated laptop GPU). Under `?view=worker` the first frame was later by ≥
 16.7 ms in five decided cells, which kept `page` the default (**measured**, `docs/client/design.md` §Decided,
-2026-10-30). Nothing is painted before the pair's check (`viewer.js` `paintAfter`): a failed check holds every paint
+2026-10-30); round 2 read the phone's first picture a tie, timed as round 1 timed it (**measured**, VIEW-DECISION). Nothing is painted before the pair's check (`viewer.js` `paintAfter`): a failed check holds every paint
 for good.
 
 On the server, per session (`server/src/transport/server.rs`): the ALPN routes the connection; under `--root` the
@@ -162,7 +171,8 @@ sequenceDiagram
   participant V as series-server
   participant K as decoders
   C->>D: want [ordered misses] (replaces the last want, nothing owed is dropped)
-  D->>D: serveWant: head first, a run while the want ascends ≥ askDepth (4) and nothing is owed
+  D->>D: serveWant: a kept frame is read from the cache, never asked
+  D->>D: head first, a run while the want ascends ≥ askDepth (4) and nothing is owed
   D->>V: stream_frames {from, to}  (or up to 4 request_frame asks)
   loop each frame of the run, in order, on the one shared uni stream
     V-->>D: [len][index][codestream]
@@ -171,16 +181,18 @@ sequenceDiagram
     C->>C: store.put: held within 256 MiB, else the farthest let go
     C-->>D: ack {index, gen} (the record is forgotten)
     K-->>D: done {wire buffer back to the ring}
+    D->>D: its coded bytes kept in the cache (exact true, or unchecked as a view frame), written once nothing is owed
   end
   D->>V: the next run once the last frame of this one has arrived
 ```
 
 The downloader keeps a record per owed frame (`wire` → `queued` → `decoding` → acked), and the wire carries one
-contiguous run at a time (`downloader.js` `nextRun`). **Without a cache the want stops at the memory window**, the
-series' decoded frames that fit in 256 MiB (`controller.js` `memoryWindow`), so a series larger than the window is
-not filled whole: a frame let go is asked again when the reader comes back (`cache-plan.md` §11.1, path 1). The fill
-adds nothing measurable with the viewer painting: ×0.994–1.004 of the page without paint (**measured**, §The
-viewer, CT series, five links, headless Chromium 141). Every slice received by 1.7–5.1 s on the three DBT volumes
+contiguous run at a time (`downloader.js` `nextRun`). **The want stops at the memory window**, the series' decoded
+frames that fit in 256 MiB (`controller.js` `memoryWindow`), so a series larger than the window is not held whole: a
+frame let go is wanted again when the reader comes back, and the downloader reads it from its cache instead of the
+wire (`cache-plan.md` §11.1, path 1; since PR 458). The fill adds nothing measurable with the viewer painting:
+×0.994–1.004 of the page without paint on the fixed links and LTE; home Wi-Fi's own spread ran ×0.86–1.53 at n = 2–7
+(**measured**, §The viewer, CT series, headless Chromium 141 on 3 cores). Every slice received by 1.7–5.1 s on the three DBT volumes
 (**measured**, `client/README.md`, DEMO-E2E and DEMO-E2E-2, loopback, Q 8 G 8, one run each). With three decoders the downloader's loop hands
 a frame on in 0.04 ms (**measured**, §The downloader variant during a fill).
 
@@ -194,24 +206,38 @@ sequenceDiagram
   participant D as downloader
   participant V as series-server
   P->>C: show(i) (key, wheel, slider)
-  alt frame i held
-    C->>C: repaint (at most one paint in flight and one waiting)
-  else not held
-    C->>D: want [i first, then nearest, in whole groups]
-    D->>D: the run no longer serves the head: its frames marked ended
-    D->>V: request_frame i (and up to 3 more of the want)
+  alt frame i held, or withheld
+    C->>C: repaint (a withheld frame paints the cleared canvas; at most one paint in flight and one waiting)
+  else (a) page view, store not linked: ?fill=0, or the series within the memory window
+    Note over C: ?fill=0: the earlier ask is cancelled first, the newest ask alone
+    C->>D: ask i (client.requestFrame)
+    D->>D: askFor each frame of i's group: kept, read from the cache; in hand, moved up the queue; else asked
+    D->>V: request_frame i (and the rest of its group)
     Note over V: any message ends a running fill between two frames (WIRE §An ask during a fill)
-    V-->>D: frame i (its group from the keyframe when G > 1)
-    D->>V: stream_frames for the rest, on frame i's envelope head (refill "head")
-    D-->>C: frame i decoded (pixel port) → paint
+    V-->>D: frame i
+    D->>V: stream_frames for the fill's remainder, on frame i's envelope head (refill "head")
+    D-->>C: frame i decoded (pixel port) → take → paint
+  else (b) the want: the worker view, or the page view past the window
+    C->>D: want [i first, then nearest, in whole groups]
+    D->>D: kept frames read from the cache; the running run's frames marked ended
+    D->>V: request_frame i, and the want's next, up to askDepth (4) − owed asks
+    Note over V: any message ends a running fill between two frames
+    V-->>D: frame i
+    D->>V: the remainder as a new run (or asks), once no ask is owed (not on frame i's head)
+    D-->>C: frame i decoded (pixel port) → store.arrival(i) → paint
   end
 ```
 
-Under the page view outside fill mode (`?fill=0`) the controller asks directly: `client.requestFrame(i)`, the newest
-ask alone (`controller.js` `show`). A jump into a group asks the group whole from its keyframe (`wholeGroups`), so at
-G > 1 a mid-group frame costs up to G decodes: `End` mid-group painted in 170–305 ms at G 8 and 16, 35–44 ms at G 1
-(**measured**, `client/README.md`, on demand, SwiftShader, loopback). Known refetches on this path (a two-frame rock,
-a group in flight restarted at its keyframe, four backward waits) are row WINDOW-REFETCH-DIAGNOSIS's.
+Path (a) is `controller.js` `show` when the store has no downloader (`link` returns early when the fill covers the
+series or `?fill=0`); path (b) is `store.want` → `downloader.js` `serveWant`. **The server has no notion of groups**:
+it serves exactly the frame asked (`planner.rs`). The group is the client's: `wholeGroups` asks every frame of a
+group the jump touches, from its keyframe, or from the group's first frame a decoder already takes on (since PR 453),
+so at G > 1 a mid-group frame costs up to G decodes. `End` mid-group painted in 170–305 ms on `dbts_a1` and `dbts_c1`
+at G 8 and 16 (35–44 ms at G 1), and in 463 and 1096 ms on `dbts_b1` (2560 × 3328) (**measured**, `client/README.md`,
+on demand, SwiftShader, loopback, one run each). Of the refetches found on this path, the group in flight restarted at
+its keyframe is fixed (PR 453); the two-frame rock is the memory window's one-frame margin, now read from the cache;
+the four backward waits are the link's (**theory**, `docs/lines/client.md`); a group still decoding when the want
+moves is still asked from its keyframe (row WINDOW-REFETCH-DECODING).
 
 ### Cine
 
@@ -224,7 +250,7 @@ sequenceDiagram
   P->>P: setInterval(1000 / fps): fps from frameTimeMs, cineRate, else 10
   loop each tick
     P->>C: show(current + 1) (wraps at n)
-    C->>G: paint the frame if held, else it is wanted, and painted on arrival
+    C->>G: paint the frame if held, the cleared canvas if withheld, else it is wanted, and painted on arrival
     G-->>C: drawn
   end
 ```
@@ -232,7 +258,9 @@ sequenceDiagram
 Cine is a page timer stepping `show` (`view.js` `play`); the timer does not skip a late frame and does not wait for
 the paint, which coalesces to one in flight and one waiting (`controller.js` `repaint`). Under a busy page (100 ms of
 work every 250 ms, synthetic) round 1 measured the view worker dropping no cine frame where the page view dropped 7 in
-100, 24 of 24 pairs (**measured**, round 1 on the phone, as quoted in `claude/work-ledger:docs/queue-2026-11-30.md` §PHONE-ROUND-2-READY-FIX; round 2 re-measures it, cells 3 and D).
+100, 24 of 24 pairs; round 2, worker − page, −6 frames of 100 [−9, −6] on the phone and −5.5 [−6, −4] on the laptop's
+GPU (**measured**, cells 3 and D, `claude/phone-run-2` `read.txt`, as summarised in
+`claude/work-ledger:docs/queue/VIEW-DECISION.md`; one phone, one laptop, home Wi-Fi). That decided the view.
 
 ### Window and level
 
@@ -245,12 +273,13 @@ sequenceDiagram
   P->>P: pointermove: width += dx·k, center += dy·k (k = width / 256)
   P->>C: setDisplay {window, invert, pose}
   C->>G: paint the same frame, same = true
-  G->>G: no texture upload, the window table (256-wide) re-uploaded, one quad drawn
+  G->>G: no texture upload; the window table (256 wide) re-uploaded, pass 1 re-windows the frame into its texture, pass 2 places it
 ```
 
 No frame crosses for a window change: the samples stay on the GPU and only the lookup table moves. A new window costs
 the gl route under 0.1 ms at every size (**measured**, §Paint, integrated GPU). A drag starts only on the frame shown
-(`viewer.js`: `shown.i === view.current`). Window and level during a fill is round 2's cell W (16 pairs, not yet run).
+(`viewer.js`: `shown?.i` must be `view.current`; a withheld frame has none). Window and level during a fill was round 2's cell W on the phone: a tie on its judged measures, its fill recorded,
+not judged (**measured**, VIEW-DECISION).
 
 ### The exact frame on request, and its check
 
@@ -263,26 +292,34 @@ sequenceDiagram
   participant V2 as series-server (exact series)
   participant K as its decoder
   P->>C: Lossless pressed (or l): view.exact()
-  C-->>P: shown {quality "asking"}: Optimal quality · fetching lossless…
+  C-->>P: shown {quality "asking"}: AV1 view · fetching lossless…
   C->>X: requestFrame(i)
-  X->>V2: request_frame i
-  V2-->>X: [len][i][HTJ2K codestream]
+  alt kept in its cache
+    X->>X: read, the coded bytes' XXH3-64 checked
+  else
+    X->>V2: request_frame i
+    V2-->>X: [len][i][HTJ2K codestream]
+  end
   X->>K: decode
   K->>K: XXH3-64 of the samples against digests[i], on a mismatch one more decode on another route
   K-->>C: frame {exact true | false, reason}
   alt exact true
     C->>C: paint it in the view frame's place
     C-->>P: shown {quality "lossless"}: ✓ Lossless
-  else false or no digest
-    C-->>P: failed {frame i, "lossless: not exact …"}, the optimal frame stays, label "Lossless check failed"
+  else the ask failed lost (the session went, its re-dials failed)
+    C->>C: wait 1 s; still on frame i: ask once more (PR 463)
+  else false, no digest, a refusal, or lost again
+    C-->>P: failed {frame i, "lossless: …"}, the view frame stays, label: Lossless check failed · AV1 view shown
   end
 ```
 
-The exact series is a second session with its own downloader and one decoder, opened once the pair's check passes,
-and asked only on the reader's press (`viewer.js` `connectExact`). It is held beside the store, never in it, and
-dropped when the reader moves (`controller.js` `show`: `#exact = null`). Painted 54–239 ms after `l` on the three
-DBT volumes (**measured**, `client/README.md`, loopback, SwiftShader, one run each). The label says *Lossless* only
-for a frame whose digest matched (`controller.js` `quality`).
+The exact series is a second session with its own downloader, one decoder and its own cache, opened once the pair's
+check passes, and asked only on the reader's press (`viewer.js` `connectExact`). It is held beside the store, never in
+it, and dropped when the reader moves (`controller.js` `show`: `#exact = null`). A lost ask is asked once more, 1 s
+later, only while the reader stays on the frame; a refusal or a failed check is never asked again (`showExact`,
+`docs/client/design.md` §Decided). Painted 54, 164 and 65 ms after `l` on the three DBT volumes, 83, 239 and 113 ms in
+the first run (**measured**, `client/README.md`, loopback, SwiftShader, one run each, before the cache). The label
+says *Lossless* only for a frame whose digest matched (`controller.js` `quality`; the words, `screen.js` `LABELS`).
 
 ### A refused frame
 
@@ -295,19 +332,32 @@ sequenceDiagram
   participant P as page
   V-->>D: frame_error {frame_index, reason} on the control stream (out of range, a fill outside the series, an empty series)
   D->>D: fail(index): record, want and order dropped, serveWant goes on
-  D-->>C: failed {index, gen, reason}
-  C->>C: store.failed(i): no longer owed, so a later want asks it again
+  D-->>C: failed {index, gen, reason, lost}
+  alt lost (the session went and its re-dials failed), the first time for this frame
+    C->>C: asked once more: the want sent again with i owed (worker view), or show(i) again if still current (page view)
+  else a refusal, a decode failure, or lost a second time
+    C->>C: store.withhold(i): out of every later want, for the session
+    C->>C: frame i current: paint(null), the canvas cleared
+    C-->>P: withheld {i}: the mark and the quality label cleared
+  end
   C-->>P: failed {scope frame, i, reason} → status line "error: frame i: …"
   Note over V,D: a series refused at open (bad name, not found, changed, unreadable, busy) closes the session with a code
-  Note over D: a decoder crash or 10 s silence: a new decoder, the frame asked of the wire again, failed by name on the 2nd loss
+  Note over D: a decoder crash or 10 s silence: a new decoder, the frame dispatched again from its copy, the cache or the wire; failed by name, not lost, on the 2nd loss
   Note over D: a decode that fails, or a frame whose predecessor in its group never decoded: failed by name
 ```
 
-A refused frame is never painted from the refusal; the view keeps whatever it showed, the status line names the
-frame. **Not at this tip**: a frame whose check reads `exact: false` on a series with digests is still put in the
-store and painted (`controller.js` `take` puts every frame); withholding it and clearing the view is PR 438, carried
-by row RELEASE-FIX-438. A refused series closes with code and reason (WIRE §Refusing a series), but over WebTransport
-the page sees only "Connection lost." (**measured**, Chromium 153, WIRE).
+Since PR 452 (`controller.js` `refused`, `store.js` `withhold`) a frame the downloader could not deliver is
+**withheld for the session**: never asked again, and painted as the cleared canvas; the view does not keep what it
+showed. Only a `lost` frame is asked once more first (`#lostOnce`, `#askAgain`). A depth-cut series' frame decoded at
+the wrong depth is refused the same way (`take`). The jump and the cine treat a withheld frame as paintable
+(`#paintable`: held or withheld), so neither waits on it. A frame over the GPU's largest texture is refused by the
+painter by name, the canvas cleared, in either view (PR 456, `paint-worker.js` `paint`): the status line reads
+"error: worker: paint: a W × H frame is over this GPU's largest texture …".
+
+A frame whose check reads `exact: false` is **not** refused: on a series with digests it is stored and painted under
+*NOT EXACT* (`controller.js` `take` puts every frame; `screen.js` `markOf`). Blocking it is decided and not built
+(row 2 of §Where the docs and the code disagree). A refused series closes with code and reason (WIRE §Refusing a
+series), but over WebTransport the page sees only "Connection lost." (**measured**, Chromium 153, WIRE).
 
 ### Where the cache sits
 
