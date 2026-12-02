@@ -59,19 +59,8 @@ pub(crate) enum ControlStream {
 }
 
 impl Link {
-    pub(crate) fn quic(
-        connection: QuicSession,
-        control: ControlStream,
-        stall_left: Option<u64>,
-        cwnd_ahead: Option<u64>,
-    ) -> Self {
-        Self::Quic {
-            media: Media::default(),
-            control,
-            connection,
-            stall_left,
-            cwnd_ahead,
-        }
+    pub(crate) fn quic(connection: QuicSession, control: ControlStream, stall_left: Option<u64>, cwnd_ahead: Option<u64>) -> Self {
+        Self::Quic { media: Media::default(), control, connection, stall_left, cwnd_ahead }
     }
 
     /// `body` is the whole codestream in the reader's own buffer; quinn keeps it until the
@@ -79,21 +68,10 @@ impl Link {
     pub(crate) async fn send_frame(&mut self, idx: u32, body: Bytes, ask: bool) -> Result<()> {
         let head = Bytes::copy_from_slice(&frame_head(idx, body.len() as u32));
         match self {
-            Self::Quic {
-                media,
-                connection,
-                stall_left,
-                cwnd_ahead,
-                ..
-            } => {
+            Self::Quic { media, connection, stall_left, cwnd_ahead, .. } => {
                 if ask && tracing::enabled!(Level::DEBUG) {
                     let path = connection.quic().stats().path;
-                    debug!(
-                        frame = idx,
-                        cwnd = path.cwnd,
-                        rtt_us = path.rtt.as_micros() as u64,
-                        "ask written"
-                    );
+                    debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
                 }
                 if let Some(ahead) = cwnd_ahead {
                     let quic = connection.quic();
@@ -123,10 +101,7 @@ impl Link {
 
     pub(crate) async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
         warn!(frame, %reason, "frame refused");
-        let msg = FodMsg::FrameError {
-            frame_index: frame,
-            reason,
-        };
+        let msg = FodMsg::FrameError { frame_index: frame, reason };
         match self {
             Self::Quic { control, .. } => control.write(&msg).await,
             Self::WebSocket(ws) => ws.send_fod(&msg).await,
@@ -138,10 +113,7 @@ impl Link {
     /// However the session ended: the frames' streams get their grace, a WebSocket its close.
     pub(crate) async fn finish(&mut self) {
         match self {
-            Self::Quic {
-                media: Media { acks, .. },
-                ..
-            } => {
+            Self::Quic { media: Media { acks, .. }, .. } => {
                 let _ = tokio::time::timeout(Duration::from_secs(2), async {
                     while acks.join_next().await.is_some() {}
                 })
@@ -156,20 +128,9 @@ impl Link {
 
 impl Media {
     /// `whole` false is the lab stall's cut frame, whose stream must never finish.
-    async fn send(
-        &mut self,
-        connection: &QuicSession,
-        head: Bytes,
-        body: Bytes,
-        whole: bool,
-        ask: bool,
-    ) -> Result<()> {
+    async fn send(&mut self, connection: &QuicSession, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
         let mut uni = connection.open_uni().await?;
-        let priority = if ask {
-            take_ask_priority(&mut self.asks)
-        } else {
-            take_priority(&mut self.fills)
-        };
+        let priority = if ask { take_ask_priority(&mut self.asks) } else { take_priority(&mut self.fills) };
         let _ = uni.quic().set_priority(priority);
         write_frame(uni.quic(), head, body).await?;
         // A dropped stream is finished, so a cut one is held open instead.
@@ -196,17 +157,10 @@ impl QuicSession {
 
     async fn open_uni(&self) -> Result<QuicSend> {
         Ok(match self {
-            Self::WebTransport(connection) => QuicSend::WebTransport(
-                connection
-                    .open_uni()
-                    .await
-                    .context("open uni")?
-                    .await
-                    .context("uni ready")?,
-            ),
-            Self::Raw(connection) => {
-                QuicSend::Raw(connection.open_uni().await.context("open uni")?)
+            Self::WebTransport(connection) => {
+                QuicSend::WebTransport(connection.open_uni().await.context("open uni")?.await.context("uni ready")?)
             }
+            Self::Raw(connection) => QuicSend::Raw(connection.open_uni().await.context("open uni")?),
         })
     }
 }
@@ -277,24 +231,15 @@ mod tests {
         let (closed, coming) = oneshot::channel();
         let mut control = ControlStream::Coming(coming);
         drop(closed);
-        let rt = tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()
-            .expect("rt");
+        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("rt");
         rt.block_on(async {
-            let msg = FodMsg::FrameError {
-                frame_index: 9,
-                reason: "out of range".into(),
-            };
+            let msg = FodMsg::FrameError { frame_index: 9, reason: "out of range".into() };
             tokio::time::timeout(Duration::from_secs(2), control.write(&msg))
                 .await
                 .expect("the refusal waited on a control stream that can no longer come")
                 .expect("refuse");
         });
-        assert!(
-            matches!(control, ControlStream::Gone),
-            "a control stream that cannot come is still awaited"
-        );
+        assert!(matches!(control, ControlStream::Gone), "a control stream that cannot come is still awaited");
     }
 
     /// Fill order is stream priority: every later fill frame ranks strictly below every earlier
@@ -324,19 +269,10 @@ mod tests {
         let (mut seq, mut asks) = (0, 0);
         let fill: Vec<i32> = (0..3).map(|_| take_priority(&mut seq)).collect();
         let ask: Vec<i32> = (0..3).map(|_| take_ask_priority(&mut asks)).collect();
-        assert!(
-            ask.windows(2).all(|w| w[0] > w[1]),
-            "later asks not ranked below earlier ones: {ask:?}"
-        );
-        assert!(
-            ask.iter().all(|a| fill.iter().all(|f| a > f)),
-            "an ask ranks at or below a fill: {ask:?} {fill:?}"
-        );
+        assert!(ask.windows(2).all(|w| w[0] > w[1]), "later asks not ranked below earlier ones: {ask:?}");
+        assert!(ask.iter().all(|a| fill.iter().all(|f| a > f)), "an ask ranks at or below a fill: {ask:?} {fill:?}");
         let (mut seq, mut asks) = (0, u32::MAX);
-        assert!(
-            take_ask_priority(&mut asks) > take_priority(&mut seq),
-            "the last ask ranks at or below the first fill"
-        );
+        assert!(take_ask_priority(&mut asks) > take_priority(&mut seq), "the last ask ranks at or below the first fill");
     }
 
     /// A budget cuts the envelope where it ends, head first, and only a budget that covers the

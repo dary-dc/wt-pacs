@@ -2,7 +2,7 @@
 
 use crate::media::frame_store::FrameStore;
 use crate::media::read_path::ring_probe;
-use crate::transport::server::{Series, ServeConfig};
+use crate::transport::server::{ServeConfig, Series};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::Path;
 use tracing::{info, warn};
@@ -18,11 +18,7 @@ pub(super) fn print(config: &ServeConfig, series: &Series, bound: &str, cert_sha
     println!("cert_sha256={cert_sha256}");
     let serving = match series {
         Series::One(store) => {
-            let path = config
-                .series_path
-                .as_deref()
-                .unwrap_or(Path::new(""))
-                .display();
+            let path = config.series_path.as_deref().unwrap_or(Path::new("")).display();
             println!("series={path}");
             println!("frames={}", store.frame_count());
             println!("read_fast_path={}", read_fast_path(store));
@@ -49,9 +45,7 @@ pub(super) fn print(config: &ServeConfig, series: &Series, bound: &str, cert_sha
 
 /// What a client on this host dials: the `--bind` address when it names one, else loopback.
 fn url_host(bind: Option<IpAddr>, port: u16) -> SocketAddr {
-    let ip = bind
-        .filter(|ip| !ip.is_unspecified())
-        .unwrap_or(IpAddr::V4(Ipv4Addr::LOCALHOST));
+    let ip = bind.filter(|ip| !ip.is_unspecified()).unwrap_or(IpAddr::V4(Ipv4Addr::LOCALHOST));
     SocketAddr::new(ip, port)
 }
 
@@ -75,8 +69,7 @@ mod tests {
     /// IPv6, and loopback when `--bind` is absent or a wildcard.
     #[test]
     fn the_url_names_a_specific_bind_address_and_loopback_otherwise() {
-        let host =
-            |bind: Option<&str>| url_host(bind.map(|ip| ip.parse().unwrap()), 4433).to_string();
+        let host = |bind: Option<&str>| url_host(bind.map(|ip| ip.parse().unwrap()), 4433).to_string();
         assert_eq!(host(Some("10.77.0.2")), "10.77.0.2:4433");
         assert_eq!(host(Some("::1")), "[::1]:4433");
         assert_eq!(host(Some("127.0.0.1")), "127.0.0.1:4433");
