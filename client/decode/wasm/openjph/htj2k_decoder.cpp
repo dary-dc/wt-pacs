@@ -70,6 +70,9 @@ void pack(const ojph::si32* src, uint8_t* dst, uint32_t w, uint32_t comps, int32
 
 class HTJ2KDecoder {
  public:
+  // A level series' prefix ends early by design, which OpenJPH reports as info on every level picture.
+  HTJ2KDecoder() { ojph::set_info_stream(nullptr); }
+
   emscripten::val getEncodedBuffer(size_t n) {
     encoded_.resize(n);
     return emscripten::val(emscripten::typed_memory_view(n, encoded_.data()));
