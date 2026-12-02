@@ -262,6 +262,17 @@ claimed of LTE goodput. One host (4 cores, SwiftShader, no GPU), Chromium headle
 link. The default path's own cost (the whole-frame decode now `decodeLevel(0)`): branch ÷ parent ×0.990 [IQR
 0.954–1.003], `dbts_b1`, 10 frames × 12 decodes a side, node, interleaved (`lab/resolution-preview/decode-bench.mjs`), a tie.
 
+*Timed again on the merged tree* (2026-12-02, FIT-SWITCH-FIX, *measured*; rows, harness and summary
+`claude/work-ledger:docs/queue/FIT-SWITCH-FIX/`). After `claude/eval-release` `8233112a7` was merged in (the one view,
+the cache, window v0). The default delivery, `view` on `dbts_b1` Q 8 G 8, the parent's page (A, and A2 for the noise
+floor) against this branch's (B), 24 rounds in a rotating order, each load a fresh context on 1080 × 2100 over loopback,
+paired ratios to A, medians [IQR]: fill from navigation B ÷ A ×0.931 [0.851–1.018] against A2 ÷ A ×0.961
+[0.904–1.073]; first view frame ×0.968 [0.903–1.019] against ×0.974 [0.914–1.032]: a tie, no slowdown. `level` against
+`view` on `dbts_b1`, six rounds ABBA a link, as the table above: first picture ×0.55 [0.52–0.59] on CLEAN (571 → 305 ms)
+and ×0.86 [0.84–0.87] on LTE (1476 → 1265 ms); fill ×1.38 on CLEAN and ×2.54 [1.99–6.16] on LTE, whose spread is the
+relay's (the view's own LTE fills ran 3.2 to 8.2 s). The level pictures' quality is the table's above: the decoder build
+and the codestreams did not change. Same host and limits.
+
 *How it looks* (*measured*, `lab/resolution-preview/quality.py`: the level picture and the whole frame each placed by
 the painter's bilinear sampling, compared per frame, medians [min–max]): `dbts_b1` on 1080 × 2100, PSNR 46.1 dB
 [45.8–46.5], SSIM 0.990, MS-SSIM 0.999, the noise rule's e_N ÷ σ 2.67 [2.33–2.84]; on a 1920 × 1080 canvas `dbts_b1`
@@ -271,7 +282,8 @@ bilinear draw at ×2.4–3.1 reduction, no mipmaps, skips samples; *theory*, not
 
 *Limits.* One level a series (*L* = 1 by default): a canvas that would take level 2 is shown level 1, scaled down.
 The deploy image serves no level series yet (`dev-server.py --level-metadata --level-transport` does). In on-demand
-mode (`fill=0`) a step asks only the level picture. A level picture's coordinates under the cursor are the level's.
+mode (`fill=0`) a step asks the frame's level picture, then its whole (corrected 2026-12-02, FIT-SWITCH-FIX: this
+said the level picture only, true of the page view's ask path, now removed). A level picture's coordinates under the cursor are the level's.
 
 **Optimal quality, for a presenter** (*proposed*, 2026-11-11, on `claude/demo-fixes-0`). What someone who shows the
 demo must be able to explain, essentials first. One frame's path, from the page's request to the label, for both
