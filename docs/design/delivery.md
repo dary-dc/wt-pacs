@@ -116,7 +116,7 @@ a keyframe.
 CPU or wire time was recorded on the phone.
 
 **The question the team will ask: "So is the view wrong for phones?"** Not on the links we target. Below about
-77 Mbit/s (**derived** with round 2's decode, 48 ms a frame; ~83 with 11-22's) the link binds and the view, the
+77 Mbit/s (**derived** with round 2's decode, 48 ms a frame; ~83 in `phone-decode-route` §4) the link binds and the view, the
 smallest download, wins (§1). Above it the phone's decode binds the view, yet the view still wins until another
 delivery's bytes and decode beat it: R from about 97 Mbit/s where it applies, E only from about 357 (**derived**,
 `dbts_b1`, one phone, link profiles §5). Where R does not apply, V wins at every profile's middle goodput on the phone.
@@ -148,7 +148,7 @@ same way before it replaces its preview.
 
 **What the check proves, and where it stops.** It catches everything in front of it: the store, the server, the
 wire, the receive code, the decoder. It cannot see what is behind it: the held frame, the texture, the window and
-level parameters, the label (**theory**, the fault model; `frame-integrity` §5), nor the glass (§4). A view frame
+level parameters, the label (**theory**, the fault model; `frame-integrity` §5), nor the glass (`frame-integrity` §4). A view frame
 decoded in hardware is shown unchecked, because "A hardware decoder hands the browser an image, not samples"
 (**source**, `frame-integrity` §5); in the one browser measured, a 10-bit view came back from hardware as 8-bit
 `RGBA` (**measured**, the phone's cell 4, [the diagnosis](https://github.com/dary-dc/wt-pacs/blob/a9424daca11e556b663e7a2f0c71fa0089238f0d/docs/decode/README.md#the-views-fill-on-a-phone-diagnosed) §The levers). The owner's word of 11-23 decided that such a

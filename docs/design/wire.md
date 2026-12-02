@@ -39,7 +39,7 @@ flowchart LR
 
 | | WebTransport (QUIC) | WebSocket (TCP) | for us |
 | --- | --- | --- | --- |
-| ready to ask | in Chromium **2.1–2.5** round trips with early SETTINGS on, 3.0 without (**measured**, [`ARCHITECTURE.md`](../ARCHITECTURE.md) §Early SETTINGS); the native client 2.12 | 3: TCP, TLS 1.3, Upgrade (**derived**) | one round trip a session to QUIC, and on every re-dial |
+| ready to ask | in Chromium **2.1–2.5** round trips with early SETTINGS on, 3.0 without (**measured**, [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The session open); the native client 2.12 (§Other clients) | 3: TCP, TLS 1.3, Upgrade (**derived**) | one round trip a session to QUIC, and on every re-dial |
 | a lost packet | holds every later frame: they share one stream | holds every later byte | a **tie**: frame gap p99 1 368 ms on QUIC against 1 522 on TCP at 1 % loss, same controller (**measured**) |
 | CPU a byte | server CPU about 2× TLS/TCP's after Google's optimizations (**source**, Langley et al., SIGCOMM 2017) | kernel and card offloads | Chromium's receive ~9.8 ms CPU a MB (**measured**, cloud rig) |
 | throughput | ties below ~500–600 Mbit/s; up to 45.2 % slower at 1 Gbit/s on desktops (**source**, Zhang et al. 2024) | — | our phone's QUIC moved ≥ ~490 Mbit/s (**derived** from its 1.74 s exact fill) |
@@ -105,7 +105,7 @@ sequenceDiagram
   [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The opening ask).
 * **What an ask waits behind**: the fill already written to quinn, up to Chromium's 6 MiB stream credit, so
   W ≈ 6 MiB ÷ *G* + one round trip. The drain alone: **2.8 s at 18 Mbit/s, 0.49 at 103, 0.23 at 218, 0.08 at 600**
-  (**derived**, [`link-conditions.md`](../transport/link-conditions.md) item 9; 600 from link profiles §6). Checked on
+  (**derived**, [`link-conditions.md`](../transport/link-conditions.md) item 9; 600 from link profiles §2). Checked on
   the relay at 103 Mbit/s and 46 ms: 537 ms against the formula's 0.54 s (**measured**, `link-conditions.md`). That
   drain is the asks-first rule's one real cost on a slow link.
 * A group already on the wire is no longer asked again from its keyframe when the want moves (PR 453, merged):

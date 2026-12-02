@@ -85,8 +85,8 @@ kept: twice the code for one choice (the audit's P5).
 slower phone's longer tasks (**theory**). On the cloud's software GPU, PR 466's tree fills a small test series ×1.26
 [1.17–1.33] slower than the parent's *page* view and ties the parent's *worker* view (**measured**, 12 rounds, 200
 frames of 160 × 160, [its status file](https://github.com/dary-dc/wt-pacs/blob/b659abd1aa939424644d31967270d87144d0553d/docs/queue/SIMPLIFY-BUILD-VIEW.md)):
-the cost of the choice on that host, not of the change; whether it blocks is SIMPLIFY-BUILD-VIEW-REVIEW's call or the
-owner's. Round 2's devices showed no such fill cost.
+the cost of the choice on that host, not of the change; its review judged it no blocker by round 2's fill cells (a
+tie on both devices). Round 2's devices showed no such fill cost.
 
 **The question the team will ask: "If everything else tied, why the worker?"** Because a real page is never idle:
 the viewer's interface, the host application and a slower phone all put work on the page's thread, and under that
@@ -105,7 +105,7 @@ not random jumps (the owner, Amendment 1).
 
 **Window v0: built behind `?window=v0`, timed, not Friday's default.** One mechanism for both cases
 ([`ask-model.md` §12](https://github.com/dary-dc/wt-pacs/blob/3e46568e3eb9aa1761f88d46ed658e136a52a99b/docs/client/evidence/ask-model.md),
-designed and reviewed twice, no blocker open; built in PR 468, its review's one blocker fixed, the fix under review):
+designed and reviewed twice, no blocker open; built in PR 468, merged 12-02 behind the setting after its fix's review; the swap refused, PR 472):
 
 ```mermaid
 flowchart LR
@@ -154,7 +154,7 @@ keep part's (**theory**), next week's first v0 cell.
 **Open.** The jump's cost is next week's first v0 cell (above). One provisional rule waits for the owner (§12.12
 R4, recommended yes, moot for Friday): *keep a frame downloaded ahead in the cache before its first decode, checked
 at that decode, so nothing ahead is fetched twice?* A group still decoding when the want moves is still asked from its
-keyframe (row WINDOW-REFETCH-DECODING, being fixed).
+keyframe: fixed and merged 12-02 (PR 471).
 
 **The question the team will ask: "Why not just download the whole series?"** For the three views on home Wi-Fi
 v0 would (**derived**); today `dbts_b1`'s view is windowed, since its decoded frames do not fit. And the decoded series does not fit in memory, and a series of gigabytes must not cost the
