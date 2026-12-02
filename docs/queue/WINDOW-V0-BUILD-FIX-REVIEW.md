@@ -1,13 +1,14 @@
 state: started
 started: 2026-12-02 14:46 UTC
-heartbeat: 2026-12-02 14:53 UTC
+heartbeat: 2026-12-02 15:10 UTC
 by: PkNrW3ii
 outputs: (pending) findings in PR 468's body; merge into claude/eval-release if no blocker
 ## Resume
-Done (measured, not yet written to PR 468): the three test files pass; lab/window-v0/mut.sh 27 of 27 killed; the
-review's probe re-run from a scratch copy (30 runs, frame 21 asked once; with keepAhead's two new lines removed, 20
-times); default path read (all new lines gated by cfg.keepAhead or by drop, only called from uncached). Merge of
-0bf51ca0e into eval-release 8c72c59d5 is local (384de36eb, tree identical to the PR head). WASM and vendors built;
-WASM (client/transport/wasm/build.sh), scripts/gate.sh --quick on the merged tree; findings in PR 468's body; if
-green and no blocker, push the merge to claude/eval-release.
+Done (measured): tests pass; mut.sh 27/27 killed; the review's probe: frame 21 asked once in 30 runs (20 times with
+the fix's two keepAhead lines removed); default path read, inert. Gate --quick on the local merge 384de36eb
+(eval-release 8c72c59d5 + 0bf51ca0e) FAILED once at client/contract/run_browser.sh, rig dispatch: "1 workers outlived
+their closed clients" (downloader.js); 793/793 checks passed. Rerun alone 6/6 clean. Now: an interleaved A/B, 12 rounds
+of `run_browser.sh dispatch downloader`, the tip's client files against the PR's, in /tmp/claude-0/merged, to tell a
+flake from a regression. Then: gate again; findings in PR 468's body (draft at /tmp/claude-0/rereview.md is local);
+merge only if green and no blocker.
 ## Result
