@@ -163,7 +163,7 @@ it. A series of *N* frames scales both sides by *N*, so the crossover does not d
 | stream | bytes a frame | *d* on the phone | crossover |
 | --- | --- | --- | --- |
 | the view, `dbts_b1` Q 8 G 8 | 464 KB (23.2 MB ÷ 50; [`../av1/payload-format.md`](../av1/payload-format.md) §Bytes: 0.2161 × 107 410 134 B) | ~45 ms (133–135 ms over three decoders, WebCodecs, software; [`../client/design.md`](../client/design.md) §Open *What bounds a fill on the phone*) | **~83 Mbit/s** (D) |
-| the exact series, `dbts_b1` HTJ2K | 2.15 MB (107 410 134 B ÷ 50) | **unmeasured.** If the cloud's ratio holds (the view decodes in 1.24–1.74 HTJ2K frames, containers, 1×), 26–36 ms | **~470–660 Mbit/s** (D, on an unmeasured assumption) |
+| the exact series, `dbts_b1` HTJ2K | 2.15 MB (107 410 134 B ÷ 50) | *Corrected 2026-12-02: measured since, ≤ 34.8 ms effective (§5), so B's crossover on the phone is ≥ ~490 Mbit/s and B filled first at ≥ 568 (15 of 15). As written 11-14:* **unmeasured.** If the cloud's ratio holds (the view decodes in 1.24–1.74 HTJ2K frames, containers, 1×), 26–36 ms | **~470–660 Mbit/s** (D, on an unmeasured assumption) |
 
 ### Goodput is not nominal bandwidth
 
@@ -271,13 +271,195 @@ HTJ2K decode per frame: it places B on every profile.
 
 ---
 
+## 5 · The three deliveries per profile, device and size (2026-12-02, derived)
+
+The three deliveries are Amendment 3's, switchable by `?delivery=` since FIT-SWITCH (`claude/fit-switch`, its status
+file's result): **V** the AV1 view first, the exact frame on request; **E** the exact series only; **R** the resolution
+preview, an HTJ2K level of each exact frame first, used only where the frame shrinks onto the canvas by 2 or more, the
+rest of the frame following so that every frame ends exact, nothing sent twice. The measure is *T*, the time until
+**every frame of the series is viewable** (the first picture is §2's and the window's, not this section's).
+
+### The formulas
+
+With *N* frames, *B* the exact series' bytes, *b* = *B* ÷ *N*, *v* the view's share of *B*, *ℓ* the level prefix's
+share, *d*_V, *d*_E, *d*_L the effective decode a frame (one decoder's time ÷ the decoders), *G* one session's goodput:
+
+```
+T_V = max(v·B ÷ G,  N·d_V)          then exact frames on request only (§2 "An ask on demand")
+T_E = max(  B ÷ G,  N·d_E)          every frame exact at T_E
+T_R = max(ℓ·B ÷ G,  N·d_L)          every frame exact later, at max(B ÷ G, N·(d_L + d_E))
+```
+
+Each crossover is a goodput, and none depends on *N* (*theory*: both sides scale by *N*):
+
+* V turns decode-bound at *G*_V = *v*·*b* ÷ *d*_V; below it V wins every comparison by its bytes.
+* E beats V at *G*\* = *b* ÷ *d*_V (and *d*_E < *d*_V), `route-policy.md`'s threshold.
+* R beats V at *G*_R = *ℓ*·*b* ÷ *d*_V, when R's own decode is not the bind (*d*_L < *d*_V); R beats E wherever R
+  applies (*ℓ* < 1, *d*_L ≤ *d*_E).
+
+### The inputs, each labelled
+
+| input | value | label |
+| --- | --- | --- |
+| `dbts_b1` | *N* 50, *B* 107.41 MB, *v* 0.2161, 2560 × 3328, 10-bit | source: `docs/server/session-cost.md` §3, `docs/FIXTURES.md` |
+| `dbts_a1` | *N* 56, *B* 67.81 MB, *v* 0.0684, 1142 × 1785, 12-bit; R does not apply on a 1080 × 2100 canvas | the same; FIT-SWITCH |
+| *ℓ*, level 1 of `dbts_b1` | 0.271 | source: `session-cost.md` §3 (RESLEVEL) |
+| phone *d*_V, `dbts_b1` | 48 ms (2.41 s ÷ 50, round 2, 32 loads) | measured, VIEW-FILL-PHONE-DIAGNOSIS; 75 ms on 11-22 (3.75 s), across days |
+| phone *d*_E, `dbts_b1` | ≤ 34.8 ms (1.74 s ÷ 50, the exact fill, wire included) | measured, an upper bound; **corrects §2**, which had it unmeasured |
+| phone, `dbts_a1` | *d*_V and *d*_E scaled from `dbts_b1` by the cloud's ratios (52.6 ÷ 207.1, 16.1 ÷ 46.2) | derived on an assumption |
+| desktop stand-in | *d*_V 103.6, 26.3 ms and *d*_E 23.1, 8.1 ms (`dbts_b1`, `dbts_a1`): a 4-core container, two decoders, no GPU, headless Chromium | measured, K2 (`claude/delivery:docs/client/evidence/delivery-comparison.md` §A3); **not a desktop**: one with more cores decodes faster (unmeasured) |
+| *d*_L | *d*_E ÷ 4: level 1 holds a quarter of the samples | **theory**, unmeasured on any device |
+| *G* per profile | §1's p10 · p50 · p90 or ranges; hospital Wi-Fi and the wired LAN **assumed** | §1 |
+| larger series | 1 GB and 4 GB of `dbts_b1`'s frames (466, 1 862 frames), *v* and *ℓ* as `dbts_b1` | **assumed** shape: no such fixture (LARGE-SERIES-FIND) |
+
+### The crossovers, drawn
+
+`map.py` beside this file computes every number below. On the phone, `dbts_b1`: *G*_V 77, *G*_R 97, *G*\* 357 Mbit/s;
+the desktop stand-in: 36, 45, 166. `dbts_a1`, no R: *G*\* 791 on the phone, 368 on the stand-in (derived). One strip
+a profile family; `:` marks a crossover, `[ | ]` a profile's p10, p50 and p90 (or its range):
+
+```
+Wi-Fi (Mbit/s, log)
+                                       10          30           100        300          1000
+goodput of one session          -------+-----------+------------+----------+------------+-------
+phone, dbts_b1                  ...............V...............:......R......:....R; E > V......
+desktop stand-in, dbts_b1       ...........V...........:......R......:........R; E > V..........
+phone, dbts_a1 (no R)           ..........................V..........................:....E.....
+desktop stand-in, dbts_a1       ......................V......................:........E.........
+home, measured                                                                    |]
+home, world p10|p50|p90                               [=================|=======]
+hospital (assumed)                                      [=======|======]
+public (airports' mean)                                       [=|]
+
+Wired (Mbit/s, log)
+                                       10          30           100        300          1000
+goodput of one session          -------+-----------+------------+----------+------------+-------
+phone, dbts_b1                  ...............V...............:......R......:....R; E > V......
+desktop stand-in, dbts_b1       ...........V...........:......R......:........R; E > V..........
+phone, dbts_a1 (no R)           ..........................V..........................:....E.....
+desktop stand-in, dbts_a1       ......................V......................:........E.........
+hospital LAN (assumed)                                          [===============|======]
+
+Cellular (Mbit/s, log)
+                                       10          30           100        300          1000
+goodput of one session          -------+-----------+------------+----------+------------+-------
+phone, dbts_b1                  ...............V...............:......R......:....R; E > V......
+desktop stand-in, dbts_b1       ...........V...........:......R......:........R; E > V..........
+phone, dbts_a1 (no R)           ..........................V..........................:....E.....
+desktop stand-in, dbts_a1       ......................V......................:........E.........
+LTE, one far stream                 [=============|===========]
+5G sub-6, driving                                  [====================|=========]
+5G mmWave, 8 streams                           [=====================|======================]
+mmWave, Cubic at 0.01 %                      [=|======]
+```
+
+Round 2's faster view moved the phone's *G*\* on `dbts_b1` from ~230 Mbit/s (11-22's 75 ms) to ~357 (derived;
+the two rounds are on different days, not interleaved).
+
+### The winner at each profile's middle goodput
+
+*T* in seconds, the fastest in bold letters; R is "—" where it does not apply. Phone:
+
+| profile | G low · mid · high | dbts_a1 | dbts_b1 | 1 GB, b1's frames | 4 GB, b1's frames |
+| --- | --- | --- | --- | --- | --- |
+| home Wi-Fi, measured | 600 · 600 · 600 | V 0.7 · E 0.9 · R — → **V** | V 2.4 · E 1.7 · R 0.4 → **R** | V 22.5 · E 16.2 · R 4.1 → **R** | V 89.7 · E 64.8 · R 16.2 → **R** |
+| home Wi-Fi, world | 40 · 218 · 468 | V 0.7 · E 2.5 · R — → **V** | V 2.4 · E 3.9 · R 1.1 → **R** | V 22.5 · E 36.7 · R 9.9 → **R** | V 89.7 · E 146.8 · R 39.8 → **R** |
+| hospital Wi-Fi (assumed) | 50 · 100 · 200 | V 0.7 · E 5.4 · R — → **V** | V 2.4 · E 8.6 · R 2.3 → **R** | V 22.5 · E 80.0 · R 21.7 → **R** | V 89.7 · E 320.0 · R 86.7 → **R** |
+| wired hospital LAN (assumed) | 100 · 500 · 940 | V 0.7 · E 1.1 · R — → **V** | V 2.4 · E 1.7 · R 0.5 → **R** | V 22.5 · E 16.2 · R 4.3 → **R** | V 89.7 · E 64.8 · R 17.3 → **R** |
+| public Wi-Fi | 101 · 101 · 101 | V 0.7 · E 5.4 · R — → **V** | V 2.4 · E 8.5 · R 2.3 → **R** | V 22.5 · E 79.2 · R 21.5 → **R** | V 89.7 · E 316.8 · R 85.9 → **R** |
+| 4G/LTE, one far stream | 7 · 27 · 85 | V 1.4 · E 20.1 · R — → **V** | V 6.9 · E 31.8 · R 8.6 → **V** | V 64.0 · E 296.3 · R 80.3 → **V** | V 256.1 · E 1185.2 · R 321.2 → **V** |
+| 5G sub-6 | 31 · 218 · 557 | V 0.7 · E 2.5 · R — → **V** | V 2.4 · E 3.9 · R 1.1 → **R** | V 22.5 · E 36.7 · R 9.9 → **R** | V 89.7 · E 146.8 · R 39.8 → **R** |
+| 5G mmWave | 20 · 167 · 1467 | V 0.7 · E 3.2 · R — → **V** | V 2.4 · E 5.1 · R 1.4 → **R** | V 22.5 · E 47.9 · R 13.0 → **R** | V 89.7 · E 191.6 · R 51.9 → **R** |
+
+Desktop stand-in:
+
+| profile | G low · mid · high | dbts_a1 | dbts_b1 | 1 GB, b1's frames | 4 GB, b1's frames |
+| --- | --- | --- | --- | --- | --- |
+| home Wi-Fi, measured | 600 · 600 · 600 | V 1.5 · E 0.9 · R — → **E** | V 5.2 · E 1.4 · R 0.4 → **R** | V 48.3 · E 13.3 · R 3.6 → **R** | V 192.8 · E 53.3 · R 14.5 → **R** |
+| home Wi-Fi, world | 40 · 218 · 468 | V 1.5 · E 2.5 · R — → **V** | V 5.2 · E 3.9 · R 1.1 → **R** | V 48.3 · E 36.7 · R 9.9 → **R** | V 192.8 · E 146.8 · R 39.8 → **R** |
+| hospital Wi-Fi (assumed) | 50 · 100 · 200 | V 1.5 · E 5.4 · R — → **V** | V 5.2 · E 8.6 · R 2.3 → **R** | V 48.3 · E 80.0 · R 21.7 → **R** | V 192.8 · E 320.0 · R 86.7 → **R** |
+| wired hospital LAN (assumed) | 100 · 500 · 940 | V 1.5 · E 1.1 · R — → **E** | V 5.2 · E 1.7 · R 0.5 → **R** | V 48.3 · E 16.0 · R 4.3 → **R** | V 192.8 · E 64.0 · R 17.3 → **R** |
+| public Wi-Fi | 101 · 101 · 101 | V 1.5 · E 5.4 · R — → **V** | V 5.2 · E 8.5 · R 2.3 → **R** | V 48.3 · E 79.2 · R 21.5 → **R** | V 192.8 · E 316.8 · R 85.9 → **R** |
+| 4G/LTE, one far stream | 7 · 27 · 85 | V 1.5 · E 20.1 · R — → **V** | V 6.9 · E 31.8 · R 8.6 → **V** | V 64.0 · E 296.3 · R 80.3 → **V** | V 256.1 · E 1185.2 · R 321.2 → **V** |
+| 5G sub-6 | 31 · 218 · 557 | V 1.5 · E 2.5 · R — → **V** | V 5.2 · E 3.9 · R 1.1 → **R** | V 48.3 · E 36.7 · R 9.9 → **R** | V 192.8 · E 146.8 · R 39.8 → **R** |
+| 5G mmWave | 20 · 167 · 1467 | V 1.5 · E 3.2 · R — → **V** | V 5.2 · E 5.1 · R 1.4 → **R** | V 48.3 · E 47.9 · R 13.0 → **R** | V 192.8 · E 191.6 · R 51.9 → **R** |
+
+What the tables say (derived):
+
+* **Wherever R applies and *G* > ~100 Mbit/s (phone) or ~45 (stand-in), R makes the series viewable first**, by
+  ×0.2–0.5 of V's time on `dbts_b1`, and it is the only delivery that also ends exact without a second byte. Below
+  those lines, V wins by bytes (R at ×1.25 of V's bytes, 0.271 ÷ 0.2161). At every profile's p10 V wins.
+* **Where R does not apply, V wins on every profile's middle on the phone**; E wins only above *G*\* (on the stand-in
+  on the measured home Wi-Fi and the wired LAN). The 11-22 phone round measured the opposite on `dbts_a1` at ≥ 568
+  Mbit/s (E ÷ V 0.771, `phone-decode-route.md` §4): `dbts_a1`'s phone inputs are scaled, so that row is the least
+  trusted, and §7 P3 tests it.
+* **LTE**: V everywhere, by ×4–5 over E. **mmWave**: the 8-stream median puts it with home Wi-Fi, but one Cubic
+  session at its median loss (0.01 %) and ~56 ms is bounded near 20 Mbit/s (§2), which puts it with LTE: which of the
+  two a phone sees is §7 P6.
+* **Size does not move a crossover; it decides whether the whole series arrives in time at all.** With *T*_b the
+  time a reader gives a whole fill, a delivery fills whole when its *T* ≤ *T*_b, i.e. *B* ≤ *G*·*T*_b ÷ (8 × share)
+  on the wire. At 218 Mbit/s and *T*_b = 5 s (an example, not a target): E 136 MB, R 503 MB, V 630 MB of exact
+  series (derived, wire only). A 1 GB series misses every one, a 4 GB series by ×8 or more: large series are the
+  window's (WINDOW-V0), on every profile.
+
+## 6 · Where a TCP carrier (the WebSocket) should match QUIC (theory, from QUIC-TCP-SOURCES)
+
+From `claude/work-ledger:docs/queue/QUIC-TCP-SOURCES/notes.md` (its verdicts table; sources quoted there, not here):
+our session carries every frame on one ordered stream, so a lost packet holds the frames behind it on QUIC exactly
+as on TCP; Chrome's WebTransport neither migrates nor resumes; throughput ties below ~500–600 Mbit/s in the
+published tests, QUIC up to 45 % slower at 1 Gbit/s on desktops, at ~2× TCP's CPU a byte; the WebSocket is ready in
+3 round trips against WebTransport's ~2.1 (measured here); UDP is blocked on 3–5 % of networks (2016 studies).
+
+| profile | predicted | why |
+| --- | --- | --- |
+| home Wi-Fi, public Wi-Fi, hospital Wi-Fi, 5G sub-6, LTE | **a tie** on *T*; WebTransport first by one round trip at the start | below ~500 Mbit/s; one stream either way, so loss costs both alike with the same controller |
+| home Wi-Fi measured (≥ 600), wired LAN at ~940, mmWave's best | **the WebSocket ahead only where the browser's network thread is at a full core**; else a tie | above ~500 Mbit/s; but V and R are decode-bound there (§5), so the carrier binds neither, and E only on the stand-in's `dbts_b1` above 166 |
+| any profile under random loss | **a tie** with the same controller; the controller, not the carrier, decides | head-of-line blocking is the same on one stream (one measurement here, a tie at 1 %) |
+| a phone moving between Wi-Fi and cellular | **both end the session** | no migration in Chrome's WebTransport (source, in the notes) |
+| public or enterprise Wi-Fi that blocks UDP | **only the WebSocket works** | a fallback reason, not a speed one |
+
+So the carrier is predicted to decide no delivery's order on any profile in §1; its one sure cost is a round trip at
+the start (+38 ms on LTE's median, +~56 on mmWave's path, derived).
+
+## 7 · Predictions next week's runs test (pre-registered 2026-12-02)
+
+Each is written before any run; a run reports the cell, the fixture and the measured *G* (its first group's bytes ÷
+its first to last byte), and a prediction holds within ±15 % of its time or on the stated side of its crossover.
+
+* **P1.** Phone, `dbts_b1`, a link of 100–357 Mbit/s measured (5G sub-6, home Wi-Fi): R < V < E on *T*; R ÷ V
+  0.45–0.98 (×0.271 ÷ 0.2161 of bytes against V's decode).
+* **P2.** Phone, `dbts_b1`, below 77 Mbit/s (LTE, a weak 5G cell): V < R < E; R ÷ V 1.25 ± 0.15; E ÷ V 4.6 ± 0.7.
+* **P3.** Phone, `dbts_a1`, any link below 600 Mbit/s: V < E. A miss (E faster, as on 11-22) means the scaled phone
+  inputs are wrong; the next row measures `dbts_a1`'s *d*_V and *d*_E on the phone before any default changes.
+* **P4.** A crossover does not move with the series' length: `dbts_b1` against a ≥ 1 GB series of the same frames
+  (once LARGE-SERIES-FIND gives one) keeps the delivery order at the same *G*, and *T* scales with *N* ± 15 %.
+* **P5.** *d*_L ≤ *d*_E ÷ 3 on the phone (theory says ÷ 4). A miss raises *G*_R and, above *d*_L > 48 ms, R loses its
+  decode-bound edge over V.
+* **P6.** On 5G mmWave, one session's *G* sits nearer Cubic's loss bound (~20 Mbit/s at 0.01 % and 56 ms) than the
+  8-stream median (1 467); so V wins there. A *G* above 357 refutes it.
+* **P7.** WebSocket against WebTransport (`?client=ws`, the same controller), any §1 profile below 500 Mbit/s: *T*
+  within ±5 %, WebTransport's first picture earlier by one round trip ± 30 %.
+* **P8.** The exact frame on request after a silence, V delivered: 1 + ⌈log₂(min(*b*, BDP) ÷ 12 000)⌉ round trips
+  plus *b* ÷ *G* plus one HTJ2K decode; a floor, as 11-22's +0.10–0.12 s over prediction says.
+
 ## Fixtures and limits
 
 One series' bytes (`dbts_b1`, 50 frames, Q 8 G 8 for the view); one phone's decode (Chrome 157, WebCodecs software,
 three decoders, one evening); one fitted link (home Wi-Fi, server on the same router). HTJ2K's phone decode is
 unmeasured and assumed at the cloud's ratio; loss reaching the transport, jitter and loaded RTT per profile are not
-published for phones; hospital Wi-Fi has no measurement. The other two volumes (`dbts_a1`, `dbts_c1`) have views at
+published for phones; hospital Wi-Fi has no measurement. **Added 2026-12-02 for §5–§7**: the phone's decode is one premium phone's
+(round 2 and 11-22, on different days); `dbts_a1`'s phone decode is scaled from the cloud's ratios; the desktop is a
+4-core container without a GPU standing in for one; *d*_L is theory; the 1 GB and 4 GB series are `dbts_b1`'s frames
+repeated, not fixtures; no ultrasound clip enters §5 (`usb_cine` has no view coded, and its 512 × 512 frames never
+shrink by 2); hospital Wi-Fi and the wired LAN are assumed; no profile here is measured on 5G. The other two volumes (`dbts_a1`, `dbts_c1`) have views at
 0.07–0.10 of their exact bytes and smaller frames, so their crossovers sit lower; not derived here.
+
+## Sources read 2026-12-02
+
+* M. I. Rochman et al., "A Comprehensive Real-World Evaluation of 5G Improvements over 4G in Low- and Mid-Bands",
+  arXiv 2312.00957v2.
+* R. A. K. Fezeu et al., "Mid-Band 5G: A Measurement Study in Europe and US", arXiv 2310.11000v1.
+* Not read for a number: Ookla's 2025 US 5G medians reached only through press coverage, not the report; not used.
 
 ## Sources read 2026-11-14
 
