@@ -7,7 +7,8 @@ and a link bound, as one rule?
 `origin/claude/unified` `4a2b4277f`. Each number is labelled **(S)** a source quoted in §11, **(M)** measured in this
 repository and cited, **(D)** arithmetic on (S) or (M) numbers, **(T)** this file's model, or **(A)** assumed. The
 earlier proposal is [`what-a-view-asks-for.md`](what-a-view-asks-for.md) (2026-11-02); §8 says where this file keeps
-it and where it differs. The design it would change is [`../design.md`](../design.md) §Open, *What a view asks for*.*
+it and where it differs. The design it would change is [`../design.md`](../design.md) §Open, *What a view asks for*.
+§12 (2026-12-02) is the rule's first build design, window v0.*
 
 ## 1 · The answer, short
 
@@ -425,3 +426,223 @@ Fetched 2026-11-22; sha256 of the file as fetched.
   *Status of this document*, `9101a1a4c32a6e0d4261c8295521e870ecf2b90999661708d13c6f24235a46d3`.
 
 Not read: the ACR–AAPM–SIIM practice parameter and AAPM report 260 (quoted in the files linked above, not here).
+
+## 12 · Window v0: one mechanism for the scroll, the fill its case (WINDOW-V0-DESIGN, 2026-12-02)
+
+*Written 2026-12-02 by row WINDOW-V0-DESIGN (`claude/work-ledger:docs/queue-2026-11-30.md`, Amendment 4), which wrote
+none of §1–§11. **Design and theory only: nothing built, run or timed.** Labels as §1: (S) source, (M) measured here
+and cited, (D) derived, (T) this section's model, (A) assumed. Code read at `claude/eval-release` `014822c5e`, with the
+three open PRs it builds on read at their heads: 458 (the downloader's cache of coded frames, `claude/cache-design-1130`
+`6a036d29f`, [`cache-plan.md`](cache-plan.md) §11.15), 453 (a group in flight not asked again from its keyframe,
+`claude/window-refetch-1130` `7103a820e`) and 461 (`waitAhead`, `span`, `holdEveryOther`, the other `refill` modes
+removed). The view is the view worker's (VIEW-DECISION; Amendment 4), so the page view's paths are not designed for.*
+
+### 12.1 · The design on one screen
+
+```
+ the order: every group of the series, ranked once per step by the controller (one key, §1)
+   moving (two steps agree):  own group, then ahead by distance, then behind by distance
+   dwelling, rocking, a jump: nearest first both sides (today's rank, its one-frame margin kept)
+
+ frame:  0 ........................ c ===>.................................. n-1
+                         [ decode ][ decode ][ keep ][ keep ][ keep ] ...   ← the order, cut twice
+                          └── W frames, whole groups ──┘└─ up to G·T bytes ─┘
+   decode  the first W frames of the order (256 MiB, at least two groups): decoded, held, painted (today's store)
+   keep    the next frames of the order, as far as G·T bytes: fetched, their coded bytes kept by the
+           downloader's cache (PR 458), never decoded until they enter the decode part
+   fill    the case where the keep part reaches the series' end: the series' bytes cross in T or less
+   G       the session's goodput, measured: coded bytes arrived ÷ the time frames were owed
+   T       10 s (A, §12.3)
+```
+
+**What happens on each step.** `show(i)` is unchanged (the app's API, `client/view/view.js`). The controller ranks the
+groups (above) and sends the downloader one list and one number: the order, and how many of its first frames to
+decode. The downloader serves the order's head first, as today (one run while it ascends, else asks); a frame of the
+decode part arrives into a decoder, a frame of the keep part into the cache. A frame that enters the decode part and
+is kept is read from the cache (PR 458's `reading` rule), not asked. A frame passed by a reader who outruns the link
+leaves the order on the next step: if it is on the wire it is kept, not decoded (it is behind the reader); if it is
+not, it is not asked. So the window shrinks by itself when the scroll outruns the link, and nothing is asked twice in
+a session (the cache does not evict: Amendment 1, 20:35).
+
+**Three rules decide everything a build must get right:**
+
+1. **A group is kept or decoded whole.** The choice is the keyframe's, made when the keyframe arrives (in the decode
+   part: decoded; else kept); the group's later frames follow it. A kept group entering the decode part is read from
+   the cache from its keyframe. This keeps `decoderFor`'s chain rule (a mid-group frame only to the decoder that took
+   the frame before it) true without a new state.
+2. **The keep part is asked one group per run**, the next run at the last one's end. A jump during it then waits behind
+   at most one group's bytes, not Chromium's 6 MiB credit (§12.4, the price). The decode part keeps today's runs.
+3. **The keep part starts once G is measured**: after the opening run (the decode part) has delivered. So the first
+   picture and the window's fill take today's path, byte for byte (§12.5's first two predictions).
+
+### 12.2 · What it removes from today's code, and what it adds
+
+| removed | where | why it can go |
+| --- | --- | --- |
+| fill mode, the `fillMode` flag and `?fill=0` (*on demand*) | `viewer.js` (`fillMode`, the status line's *filling* / *on demand*), `Controller` (`#fillMode`, `wantFrom`'s `fillMode`), `ViewWorker`, `view-worker.js` | on demand is the window with nothing held: a jump's group is the order's head, asked first; there is no second mode |
+| `#have`/`#fillSize`'s two counts and `fillMs` as "the fill" | `controller.js` | progress becomes two counts, frames decoded of the decode part and frames held of the series; `fillMs` becomes the time the series is held, when it is (the fill case) |
+| the asks-during-fill path, what is left of it after 461 and the view's removal | the page view's ask-by-ask `show` (`#asks`, `#steps`, `client.cancel`, `requestFrame` from `show`), the `fill` command and `addToFill` (the page view's `cfg.fill`) | the worker view asks only by `want`; a moved want is the window moving. What stays: the exact frame's `ask` (`showExact`, its own downloader), and the run ended by an ask on the server with its remainder re-issued on the head (`refill: "head"`, [`../../WIRE.md`](../../WIRE.md) §An ask during a fill): the wire is unchanged |
+
+If SIMPLIFY-BUILD-VIEW has merged first, the second and third rows are already gone and v0 removes only fill mode.
+
+**Added**, all behind `?window=v0` until the swap rule passes (§12.6): in the controller, the direction-first rank (one
+term) and the decode count sent with the want (a few lines); in the store, the keep part passed through (its misses
+are the downloader's to find, since only the downloader knows the cache); in the downloader, G and the mean coded
+frame b̄ from arrivals, the keep part served after the decode part one group a run, and the keyframe's choice at
+arrival (~40 lines, estimated). No wire change, no server change.
+
+### 12.3 · The fill as a case, and T
+
+The fill is the keep part reaching the series' end: **series bytes ≤ G·T**. Before G is measured the client knows
+neither (the metadata carries no frame sizes), so the series' bytes are n·b̄ from the frames arrived (D; a group is
+whole, so b̄ is taken over whole groups).
+
+**What T is for.** Under nearest-first order, fetching ahead never delays a frame nearer the reader (it is asked
+first), so the keep part is not a latency lever but a **cost cap**: the bytes a reader who leaves at once has made the
+server read and the link carry are at most G·T (T). A reader who reads the series through, which DBT reading is (a
+"vigorous drilling strategy", S6), wastes none of it, so for DBT any T that fills is free (T). T matters for large
+series, which the owner names a main use case (Amendment 3): a multi-gigabyte series is not fetched whole on open.
+
+**T = 10 s (A).** No source or measurement here gives how long a reader stays on a series; 10 s is chosen so every
+Friday view fills on the measured and median home Wi-Fi and on LTE above ~19 Mbit/s, and the exact `dbts_b1` (107 MB,
+Amendment 3) does not fill below ~86 Mbit/s. Where it lands (D, n·b̄ ÷ G):
+
+| series (measured bytes) | CLEAN, 90 Mbit/s | LTE, 6–50 Mbit/s | LOSS, 3–20 Mbit/s | T for a fill on LTE's low end |
+| --- | --- | --- | --- | --- |
+| `dbts_b1-q8-g8` view, 23.2 MB, W 15 of 50 | fill, 2.1 s | fill above 18.6 Mbit/s; 16 frames kept ahead at 6 | fill at 20 Mbit/s; 8 frames kept ahead at 3 | 31 s |
+| `dbts_b1` exact, 107 MB, W 15 of 50 (g 1) | fill, 9.5 s (inside T by 5 %) | window; 3.5–29 frames ahead | window; 1.8–12 frames ahead | 143 s |
+| `dbts_a1` view, W 65 ≥ 56 | the decode part is the series: today's fill, unchanged | the same | the same | — |
+| `dbts_c1` view, W 54 of 69 | bytes not read here; TIMED reads them | | | |
+| breast ultrasound clips (`us_liver` as the stand-in, W 279 ≥ 70) | the decode part is the series: unchanged | | | |
+
+Rates: CLEAN is the lab's relay at 90 Mbit/s (`claude/reviews-2026-11-28:docs/decisions/delivery-per-link.md`
+§3); LTE's 50 and LOSS's 20 Mbit/s are the relay's lines, and their low ends are goodputs
+under loss: 6–11 Mbit/s **derived** from MEASURE-3's group crossings on LTE (`claude/work-ledger:docs/queue/WINDOW-REFETCH-DIAGNOSIS.md`
+§3) and ~3 Mbit/s at 1 % loss (D, [`ask-during-a-fill.md`](ask-during-a-fill.md) §What sets the wait). So on LTE and
+LOSS the case flips inside the profile; the TIMED row's relay decides which side Friday's cells fall on.
+
+### 12.4 · The overfetch, in theory
+
+With the cache keeping every frame for the session (no eviction), a frame crosses the wire at most once, so the only
+overfetch is **bytes fetched and never shown**. Three sources, each bounded (T unless marked):
+
+| source | bound | per group length g | per scroll speed | per series |
+| --- | --- | --- | --- | --- |
+| **a group asked whole**: entering at frame k needs the keyframe and frames 1 to k−1 to decode (an inter frame decodes from the one before it, `downloader.js` `decoderFor`), so those are not overfetch; the frames after k are, only if never shown | under a scroll with no skip, only the group at each **extreme** of the reader's path (where a leg ends and is not crossed again): at most g − 1 frames an extreme | grows with g: 7 frames at g 8, 0 at g 1 | none: speed changes the order frames arrive in, not which | at most two extremes for a read that turns once; DBT drilling turns more but over the same frames (S6) |
+| **the keep part past the reader's farthest point** | G·T bytes, once a series | — | — | zero for a series read through; ≤ G·T for one left early |
+| **frames passed by a fast scroll** | none for the session: passed frames on the wire are kept and read from the cache on the way back; a passed frame not on the wire is not asked | — | the faster, the more frames are kept undecoded (decode saved, not bytes lost) | — |
+
+**The brief's premise, questioned**: "a group's frames after its keyframe are small". Not measured for the view. The
+one related row here says the opposite for DBT: a keyframe every 8 costs ~1 % over one keyframe for the series on the
+lossless crops ([`../../av1/README.md`](../../av1/README.md), row 25: 1.010 and 1.012 against 1.002), which puts a DBT
+keyframe at about 1.1 times an inter frame (D, solving (r + 7) ÷ 8 = 1.01 · (r + 49) ÷ 50). Adjacent DBT slices differ
+enough that prediction saves little. So the bound above counts frames at b̄ each, not "small" frames: g − 1 = 7 frames
+of `dbts_b1`'s view is ~3.2 MB an extreme (D), 14 % of the series. The TIMED row reads the frame sizes from the bundle.
+
+**The price, a jump outside the keep part while it runs.** Today, once the decode part has filled, the wire idles and
+a jump waits RTT + the target group's bytes to k ÷ G. In v0 a run of the keep part may be on the wire: an ask ends it
+on the server, but what was handed to the transport goes first (the ask's wait is B, [`ask-during-a-fill.md`](ask-during-a-fill.md)
+§Verdict, M). Rule 2 bounds B by one group: up to 3.7 MB for `dbts_b1`'s view, **+0.33 s on CLEAN, +0.6 to +4.9 s on
+LTE's 50 to 6 Mbit/s** (D), half that on average over when the jump lands (T). A jump inside the keep part loses its
+wire term instead: −(RTT + (k + 1)·b̄ ÷ G), −0.2 s a frame on LTE at 22 Mbit/s (D; 22 a point inside the profile, A). Once the series is held (the fill
+case) no jump pays anything but its decode. The cost of rule 2: one RTT idle a group, 3 % of LTE's group time at
+22 Mbit/s (D, 38 ms ÷ 1.35 s).
+
+**On a phone the keep part saves decodes**: a frame kept is not decoded until it enters the decode part, where the simpler
+alternative, a want of the whole series through the decoders, would decode it and let it go. `dbts_b1`'s view past its decode part is 34 frames, ~4.6 s
+of one decoder at 133–135 ms a frame (D, [`cache-plan.md`](cache-plan.md) §11.2, M on one phone). A turn after a long
+forward leg pays a group's decode from the cache, up to g decodes in a chain on one decoder: ~1.1 s for `dbts_b1` on that
+phone (D), the case §5's simulation counts as the turn's wait; it shows letting go behind first is the best or tied arm
+(D, a simulation of the model, not a measurement).
+
+### 12.5 · Predictions, per cell, written before any run
+
+Cells: `dbts_b1-q8-g8`'s view in the worker view, `dbts_c1` and `dbts_a1` where named; the relay's CLEAN, LTE and LOSS;
+readers by the stand-in and the browser rig of WINDOW-WHOLE-GROUPS-MEASURE-3 (1× and 4×). Today = `claude/eval-release`
+with 458 and 453 merged (the parent v0 is built on).
+
+| cell | today | v0, predicted | label |
+| --- | --- | --- | --- |
+| first picture, every link | the opening run | the same run: **a tie**, inside the A/A floor | T (rule 3) |
+| the decode part filled (today's "fill") | W frames | the same: **a tie** | T |
+| the series held (bytes) | never past W while the reader dwells | `dbts_b1` view: CLEAN ~2.1 s after open; LTE ~8.4 s at 22 Mbit/s (A, a point inside the profile); LOSS: the keep part only | D |
+| scroll forward 1×, LTE | waits at group edges | **no wire wait once the keep part is ahead**; a decode-bound wait unchanged | T |
+| scroll back 1×, LTE (the waits at 31, 23, 15, 7, M) | 4 waits, 0.4 s each on the stand-in | **0 waits** when the pass starts after the series is held; fewer when it starts during | T, from WINDOW-REFETCH-DIAGNOSIS §3's cause (the link's rate) |
+| fast scroll (the reader outruns, 50 ms a step on the stand-in) | 34 frames on the wire, 0.7 s waited (with 453) | **frames on the wire ≤ 34; frames decoded fewer** (passed frames kept, not decoded) | T |
+| a two-frame rock | 0 refetched with 458 (the cache serves it) | **unchanged** (the dwell's rank is today's) | T |
+| a jump inside the keep part, LTE | RTT + the group's bytes ÷ G + decodes | **minus the wire term**: −0.2 s a frame at 22 Mbit/s | D |
+| a jump outside it while it runs | as above | **plus up to one group's bytes ÷ G**: +0.33 s CLEAN, up to +4.9 s at 6 Mbit/s | D, **the regression to watch** |
+| refetched bytes, any reader | 0 with 458 | 0 | T |
+| bytes a session, a read-through | the series' bytes | the same | T |
+| bytes a session, a reader who leaves after 1 s | W frames' bytes | up to + G·T | T |
+| CLEAN, decode-bound (the cloud host's two cores) | | a tie on every cell: the wire is not the bound | T |
+| `dbts_a1`, clips (W ≥ n) | | identical: the decode part is the series | T |
+
+### 12.6 · The swap rule, written before any run
+
+v0 becomes the default for Friday (WINDOW-V0-SWAP) only if **all** hold, read by
+[`measurement-noise-floor.md`](measurement-noise-floor.md)'s rule (an A/A arm interleaved in the widest cell; each
+tolerance the larger of 30 ms or 5 % and the A/A arm's |ratio − 1|; under loss, 21 runs a cell):
+
+1. **No cell regresses beyond its tolerance**: first picture, the decode part's fill, scroll waits forward and back,
+   the rock, on CLEAN, LTE and LOSS, `dbts_b1` and `dbts_c1`. A jump outside the keep part is the one cell §12.4
+   predicts worse; it **counts as a regression** if its median is later beyond tolerance (no exception is made for a
+   predicted cost).
+2. **At least one goal improves beyond its tolerance**: a scroll's waited time on LTE or LOSS, a jump inside the keep
+   part, or the time the series is held.
+3. **The gate passes and every claim in the PR is backed** by a row or a test, each new test mutated.
+
+Else v0 stays behind `?window=v0` until next week's link work (Amendment 4), and RELEASE-ASKS-FIRST becomes due. If
+only rule 1's jump fails, the knob is rule 2's run length; it is not tuned on Friday's cells (that would fit the rule
+to its data); the swap is refused and the run length is next week's first cell.
+
+### 12.7 · Where it holds, and what it does not cover
+
+**Fixtures: none opened.** Bytes and windows are read from [`../../FIXTURES.md`](../../FIXTURES.md) and
+[`cache-plan.md`](cache-plan.md) §11.2: `dbts_b1` (the largest fixture, 107 MB exact; a limit every verdict states,
+Amendment 3), `dbts_a1`, `dbts_c1`, `us_liver` as the clips' stand-in. Rates are the lab relay's lines and goodputs
+derived from earlier rows on one cloud host; no phone's goodput, no radio. **Not designed**: several series under one
+arbiter (§4.2; one viewport on Friday); cine's wrap (a loop's step from n − 1 to 0 reads as one backward step, so the
+direction resets for two steps: no worse than today); a multi-gigabyte series' preview of the whole (Amendment 3,
+next week); eviction (none, Amendment 1); a margin wider than one frame for wider rocks (WINDOW-REFETCH-DIAGNOSIS §2,
+after Friday). **Assumed**: T = 10 s; that a reader's input reaches `show` one step at a time (a wheel's burst arrives as
+several steps; a jump as one).
+
+### 12.8 · For the team (DESIGN-PAGES-CLIENT)
+
+```mermaid
+flowchart LR
+  R[reader: show i] --> C[controller: rank the groups<br/>direction first when moving]
+  C -->|order + W| D[downloader]
+  D -->|first W frames| DEC[decoders] --> S[decoded store, 256 MiB] --> P[paint]
+  D -->|next frames, up to G·T bytes| K[cache of coded bytes]
+  K -->|a kept frame entering the first W| DEC
+```
+
+The client keeps one ranking of the series' frames around the reader, ahead first when the reader is moving. The
+nearest frames, as many as 256 MiB of decoded pictures holds, are decoded; the next ones, as many as the link carries
+in ten seconds, are only downloaded and kept as compressed bytes; nothing is downloaded twice. When the whole series
+crosses in ten seconds or less, that is simply the old "fill": the same rule, no second mode. What it buys: on a slow
+or lossy link, scrolling into frames already downloaded waits only for their decode. What it costs: a jump far away
+while the download runs waits behind up to one group of frames; the rule for adopting it says that cost must not show.
+
+### 12.9 · In plain words, for the owner
+
+Today the viewer has two behaviours: a *fill* that downloads and decodes the series from the start, and an *on demand*
+mode; and when a series is too big to hold decoded (your `dbts_b1` view holds 15 of its 50 slices in the 256 MiB
+budget), it downloads only those 15 and waits for the rest until you scroll there. That waiting is the slow spot
+measured on the LTE link: four pauses of about 0.4 s scrolling back, caused by the link, not by the code.
+
+v0 makes it one behaviour. The viewer ranks every slice by how soon you can reach it, ahead of you first when you are
+scrolling. It decodes the nearest 15 (as today), and keeps downloading the next ones without decoding them, storing
+their compressed bytes in the cache that PR 458 adds (half a megabyte a slice instead of 17). It stops at ten seconds'
+worth of the link: on home Wi-Fi that is the whole `dbts_b1` view in about two seconds, which is the old fill; on a
+slow link it is a stretch ahead of you, which moves as you scroll. Nothing is ever downloaded twice.
+
+The numbers are theory (marked so): no new waits for the first picture or the first screenful, because the extra
+download starts only after them; the LTE pauses should disappear once the bytes are there; and one thing can get
+worse, a jump far away while the download runs, by up to one group of eight slices of the link's time (a third of a
+second on home Wi-Fi, more on a slow link). The rule for making it Friday's default is written above before any
+measurement: nothing slower beyond noise, that jump included, and something faster. Otherwise it stays a switch
+(`?window=v0`) for next week. The ten seconds is my assumption, not a measurement: it caps what a reader who opens a
+series and leaves at once costs the server; a radiologist reading through a stack wastes none of it.
