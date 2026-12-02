@@ -13,7 +13,7 @@ exact frame bit for bit, and only checked claims on screen.
 
 ## One view
 
-Since 2026-12-02 (SIMPLIFY-BUILD-VIEW, `claude/simplify-build-view`, a draft into `claude/eval-release`) the view
+Since 2026-12-02 (SIMPLIFY-BUILD-VIEW, `claude/simplify-build-view`, PR 466, a draft into `claude/eval-release`) the view
 worker is the one view, on phones and desktops, as round 2 picked it (row VIEW-DECISION). Removed: `?view=page` (refused
 by name), the page view's path in `viewer.js`, the controller's ask-by-ask path, the four start settings (now the code:
 the page dials, the worker boots before the metadata, WebGL after the dial, a short want rides the dial) and the
