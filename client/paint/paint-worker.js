@@ -5,6 +5,7 @@
  */
 import { settled } from "./settle.js";
 import { tableShape, windowTable } from "./voi.js";
+import { now } from "../view/clock.js";
 
 const VERT_FULL = `#version 300 es
 void main() {
@@ -224,7 +225,7 @@ export async function paint({ frame, same, display, width, height, dpr, read, se
     gl.viewport(0, 0, width, height);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    return { ms: performance.now() - t0, uploaded: false, pixels: read ? readback(width, height) : null, drawn: performance.timeOrigin + performance.now() };
+    return { ms: performance.now() - t0, uploaded: false, pixels: read ? readback(width, height) : null, drawn: now() };
   }
   if (frame.width > largest || frame.height > largest) {
     gl.clearColor(0, 0, 0, 1);
@@ -243,7 +244,7 @@ export async function paint({ frame, same, display, width, height, dpr, read, se
   if (!read && settle === "fence") await settled(gl);
   if (!read && settle === "read") gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   // `drawn`: ms since the epoch, so a thread that waits for the reply can still time the draw; unsettled, its issue.
-  return { ms: performance.now() - t0, uploaded: fresh, pixels, drawn: performance.timeOrigin + performance.now() };
+  return { ms: performance.now() - t0, uploaded: fresh, pixels, drawn: now() };
 }
 
 // As its own worker, the painter's; imported by the view worker, which replaces this handler with its own.

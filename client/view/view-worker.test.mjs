@@ -21,7 +21,7 @@ async function call(kind) {
 }
 
 send({ kind: "start", canvas: {}, meta: { frameCount: 4 }, fillMode: true, size: { width: 1, height: 1, dpr: 1 } });
-const now = () => performance.timeOrigin + performance.now();
+import { now } from "./clock.js";
 /** Each cine step to a frame no downloader can send is said as that frame's failure: the steps taken so far. */
 const steps = () => posted.filter((m) => m.type === "failed" && m.scope === "frame").length;
 

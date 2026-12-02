@@ -9,9 +9,10 @@ import { openCache } from "./cache.js";
 const DEFAULT_TRANSPORT = "/client/transport/ts/dist/session.js";
 let TransportSession = null;
 
-const abs = () => performance.timeOrigin + performance.now();
+/** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
+const now = () => performance.timeOrigin + performance.now();
 /** Epoch ms of this worker's start, for the lab's ledger; the first frame dispatched carries them: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
-const boot = { downloaderEvaluated: abs() };
+const boot = { downloaderEvaluated: now() };
 let bootCarried = false;
 /** The page, or the view worker over the port the page links it to: docs/adr/frame-path.md §3, *Built*. */
 let consumer = null;
@@ -196,7 +197,7 @@ function grow() {
 function dispatch(d, index, rec) {
   rec.state = "decoding";
   rec.decoder = d;
-  rec.stamps.dispatched = abs();
+  rec.stamps.dispatched = now();
   rec.stamps.decoder = d.id;
   if (!bootCarried) rec.stamps.boot = { ...boot };
   bootCarried = true;
@@ -245,7 +246,7 @@ function record(index, priority, askMs) {
 
 /** A frame's bytes are here: straight to the consumer, or into the queue for a decoder. */
 function arrived(index, frame) {
-  boot.firstIn ??= abs();
+  boot.firstIn ??= now();
   redials = 0;
   wanted.delete(index);
   watch();
@@ -253,7 +254,7 @@ function arrived(index, frame) {
   arrivals.bytes += frame.bytes.length;
   arrivals.frames += 1;
   const since = lastByteAt;
-  lastByteAt = abs();
+  lastByteAt = now();
   if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) recycling ??= recycle().finally(() => { recycling = null; });
   const rec = records.get(index);
   // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/adr/frame-path.md §Experiment 2, *Run*;
@@ -284,7 +285,7 @@ function inHand(index, rec, bytes) {
 /** A frame the cache holds and no record covers is read, never asked: docs/client/evidence/cache-plan.md §11.6 */
 function fromCache(index, priority) {
   if (!cache?.has(index) || records.has(index)) return false;
-  record(index, priority, abs());
+  record(index, priority, now());
   read(index, records.get(index));
   return true;
 }
@@ -296,7 +297,7 @@ async function read(index, rec) {
   const bytes = await cache.read(index);
   if (gen !== generation || records.get(index) !== rec) return;
   if (bytes) {
-    rec.stamps.cacheRead = abs();
+    rec.stamps.cacheRead = now();
     return inHand(index, rec, bytes);
   }
   rec.state = "wire";
@@ -319,7 +320,7 @@ function serveKeep() {
   const next = keepOrder.slice(0, Math.floor((goodput * KEEP_MS) / frameBytes)).find(askable);
   if (next === undefined) return;
   for (const i of wholeGroups([next]).filter(askable)) {
-    record(i, "keep", abs());
+    record(i, "keep", now());
     wanted.add(i);
   }
   issueFill();
@@ -378,12 +379,12 @@ function serveWant() {
   // Lab setting `shortRuns`: before the session opens, a want the run covers whole rides the dial however short: docs/adr/frame-path.md §3
   const whole = cfg.shortRuns && !session && inRun === unsent.length;
   if (owed === 0 && ended.size === 0 && unsent[0] === head && (inRun >= cfg.askDepth || whole)) {
-    addToFill(unsent.slice(0, inRun), abs());
+    addToFill(unsent.slice(0, inRun), now());
     return void issueFill();
   }
   if (!session || session.stats().closed) return;
   for (const i of unsent.slice(0, Math.max(0, cfg.askDepth - owed))) {
-    record(i, "ask", abs());
+    record(i, "ask", now());
     ask(i, session);
   }
 }
@@ -448,7 +449,7 @@ function askFor(s, index) {
   if (rec && rec.state !== "wire") return void promote(index);
   wanted.delete(index);
   if (rec) rec.priority = "ask";
-  else record(index, "ask", abs());
+  else record(index, "ask", now());
   ask(index, s);
 }
 
@@ -692,7 +693,7 @@ function spawn() {
 }
 
 async function start(m) {
-  boot.downloaderStart = abs();
+  boot.downloaderStart = now();
   // A config field the consumer left out must not clobber the default with `undefined`.
   for (const [k, v] of Object.entries(m.config ?? {})) if (v !== undefined) cfg[k] = v;
   // Awaited before the first want and the dial, so a reopen's opening run asks nothing kept. cache-plan.md §11.6 item 3
@@ -705,10 +706,10 @@ async function start(m) {
   cache = await opened;
   // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates
   // dispatch alone — docs/ARCHITECTURE.md §The downloader.
-  if (cfg.fill) addToFill(cfg.fill, abs());
+  if (cfg.fill) addToFill(cfg.fill, now());
   if (cfg.want) setWant(cfg.want, cfg.decodeFirst);
   if (cfg.decode) await Promise.all(ready);
-  boot.decodersReady = abs();
+  boot.decodersReady = now();
   decodersUp = true;
   pump();
 }
@@ -734,9 +735,9 @@ async function openSession(opening) {
   if (cfg.survival) options.dialMs = deadlines.dialMs;
   if (cfg.readMin) options.readMin = cfg.readMin;
   if (opening) options.fill = opening;
-  boot.dial ??= abs();
+  boot.dial ??= now();
   const next = await TransportSession.connect(dial.url, dial.certHash, options);
-  boot.sessionOpen ??= abs();
+  boot.sessionOpen ??= now();
   if (closed) {
     next.close();
     throw new Error("closed by the consumer");
@@ -814,7 +815,7 @@ async function command(e) {
   try {
     if (m.kind === "start") return void (await start(m));
     if (m.kind === "dial") {
-      boot.dialReceived = abs();
+      boot.dialReceived = now();
       dial = { url: m.url, certHash: m.certHash };
       await opened;
       await firstDial();
@@ -830,7 +831,7 @@ async function command(e) {
     if (m.kind === "fill") {
       await live();
       if (gen !== generation) return;
-      addToFill(m.indices, abs());
+      addToFill(m.indices, now());
       return void issueFill();
     }
     if (m.kind === "want") {
