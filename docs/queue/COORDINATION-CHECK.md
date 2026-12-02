@@ -10,3 +10,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: PREVIEW-PROTOCOL (latest 12:00) and DEMO-METRICS (18:00, plus its own review) unstarted.
 * Every open PR into `claude/eval-release` has a reviewing row (465 by DESIGN-PAGES-REVIEW). No row `started` without a commit for 3 h.
 * Changed: WINDOW-V0-DESIGN-FIX, -FIX-REVIEW, CACHE-BUILD-MINIMAL-REVIEW and WINDOW-REFETCH-DIAGNOSIS-REVIEW moved up to just below WINDOW-V0-DESIGN-REVIEW (WINDOW-V0-BUILD needs each). Nothing held.
+
+## 2026-12-02 09:55 UTC
+* Done since 05:51: WINDOW-V0-DESIGN-FIX and -FIX-REVIEW (no blocker), CACHE-BUILD-MINIMAL-REVIEW (PR 458 merged), WINDOW-REFETCH-DIAGNOSIS-REVIEW (PR 453 merged; WINDOW-REFETCH-DECODING appended), WINDOW-V0-BUILD (PR 468), DESIGN-PAGES-CLIENT, -WIRE (PR 469), DESIGN-PAGES-REVIEW (17 blockers; fix rows appended), DEMO-METRICS (PR 470), PREVIEW-PROTOCOL.
+* Running: WINDOW-V0-TIMED (heartbeat 09:36), SIMPLIFY-BUILD-RAW-REVIEW (09:48, merge of PR 459 staged). No `started` row is 3 h without a commit.
+* At risk: 13 PRs open into `claude/eval-release`, only 458 and 453 merged today; ten review rows unstarted (PAUSED-REVIEW due 12:00) and RELEASE-REVIEW at 04:00 takes only what merged. PR 466's 1.26x page-fill finding may need the owner, away today.
+* At risk: WINDOW-V0-SWAP (05:00) needs WINDOW-V0-BUILD-REVIEW, unstarted, and the TIMED verdict.
+* At risk: FIT-SWITCH still `blocked` on the owner opening its PR; so PREVIEW-RUN cannot run before Thursday 05:00.
+* Every open PR into `claude/eval-release` has a reviewing row; every review with blockers has its fix rows.
+* Changed: WINDOW-V0-BUILD-REVIEW moved up to just below WINDOW-V0-BUILD (WINDOW-V0-SWAP needs it). PREVIEW-RUN held (status file says what the release does without it: nothing changes, the view stays the default).
