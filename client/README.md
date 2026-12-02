@@ -195,7 +195,8 @@ matched the encoder's reconstruction; no such digest exists).
 
 **Optimal quality, for a presenter** (*proposed*, 2026-11-11, on `claude/demo-fixes-0`). What someone who shows the
 demo must be able to explain, essentials first. One frame's path, from the page's request to the label, for both
-series of a pair, under the default view (`?view=page`, no URL flags):
+series of a pair, with no URL flags (*corrected 2026-12-02*: written for the page view, `?view=page`, then the default;
+the frames are now held and painted in the view worker, and the path below is otherwise the same):
 
 ```text
  server/dev-server.py :8765  ── /  /series/metadata  /wt/dev-transport.json            (the optimal-quality series)
@@ -220,7 +221,7 @@ series of a pair, under the default view (`?view=page`, no URL flags):
                            repaint: the store's frame, or the exact frame once checked
                            quality(i, f): optimal | asking | lossless | failed
         │
- paint/painter.js + paint-worker.js (WebGL), paint/voi.js: the window table; a depth cut's code c windowed at c · 2^(D−10)
+ paint/paint-worker.js (WebGL, a module of the view worker), paint/voi.js: the window table; a depth cut's code c windowed at c · 2^(D−10)
         │
  viewer.js showQuality     the label top right; the mark top left; `?overlay=1`: route, KB, decode ms, Q, G, depth
 ```
@@ -433,9 +434,8 @@ issues it, and the page is told as `stats().recycledAt`. It is for WebKit's sess
 
 **A frame can be transferred instead of shared** — `pixels: "transfer"`, a lab setting, off by default.
 Each decoder then writes a frame into an `ArrayBuffer` and transfers it to the consumer, which holds
-the only reference; the page stays cross-origin isolated either way. It exists to be measured under
-`?view=worker` ([`docs/client/evidence/transferred-buffer-per-frame.md`](../docs/client/evidence/transferred-buffer-per-frame.md)); under
-`page` the page's paint then copies the frame to the paint worker at each paint.
+the only reference; the page stays cross-origin isolated either way. It exists to be measured
+([`docs/client/evidence/transferred-buffer-per-frame.md`](../docs/client/evidence/transferred-buffer-per-frame.md)).
 
 **Every decision is held by a test** (2026-10-07). A sweep of 76 mutants over
 `downloader.js` and `consumer.js` — each branch, guard and threshold broken in turn, the node tests
@@ -522,17 +522,18 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   (*Where the frames are*, below). With a writer, a reopened series fills only what is not there, a frame on disk is
   read back re-checked and asked again if it fails. Writer or not, past 256 MiB of decoded frames (counted in the
   series' frames, `view/controller.js`) the frame farthest from the current one leaves memory and is asked again on
-  return; with no writer the fill asks only that window, nearest first, and a step asks only the frames entering it (*built 2026-11-23*; [`docs/client/evidence/what-a-view-asks-for.md`](../docs/client/evidence/what-a-view-asks-for.md) *M, the budget*). *Corrected 2026-11-22*, before that build: this said "past 256 MiB the frames on disk farthest from the current one leave memory" while `view/store.js`'s `FrameStore` took a `budget` no caller gave, so no frame left memory then. A step to a frame not yet here asks it ahead of the fill, once while its ask is pending. With `?fill=0`
-  there is no fill, and each step asks its frame, the newest ask alone kept: a step superseded while it waits on
-  its cancel asks nothing.
-* **Where the frames are.** `?view=page` (the default) or `?view=worker`. Either way `view/controller.js` holds the
-  current frame and paints over `view/store.js`'s frames; on the page it asks what is missing, in the view worker it
-  tells the store its want and the store sends the downloader the misses. On the page it runs beside the painter;
-  under `worker` it runs in the view worker (`view/view-worker.js`) with the paint worker's code as a module, the
-  decoders post to it, and the page (`view/view.js`) sends intents and hears `shown`, `progress` and `failed`, never a
-  frame ([`docs/client/evidence/frame-store-owner.md`](../docs/client/evidence/frame-store-owner.md) §3, *Built*). The status line names the view. Under
-  `worker` the store looks in an OPFS cache before it asks (`view/cache.js`): when the lab's `?writer=` names who writes it — the
-  store worker (`view/store-worker.js`), the decoders or the view worker — a series with digests is written there after each
+  return; with no writer the fill asks only that window, nearest first, and a step asks only the frames entering it (*built 2026-11-23*; [`docs/client/evidence/what-a-view-asks-for.md`](../docs/client/evidence/what-a-view-asks-for.md) *M, the budget*). *Corrected 2026-11-22*, before that build: this said "past 256 MiB the frames on disk farthest from the current one leave memory" while `view/store.js`'s `FrameStore` took a `budget` no caller gave, so no frame left memory then. A step to a frame not yet here wants it ahead of the fill. With `?fill=0`
+  there is no fill, and each step wants its frame alone; a frame a replaced want had asked is kept when it comes
+  (*corrected 2026-12-02*: until the one view, the page view asked each step's frame, the newest ask alone kept).
+* **Where the frames are.** In the view worker (`view/view-worker.js`), the one view since 2026-12-02
+  ([`docs/lines/client.md`](../docs/lines/client.md) §One view; `?view=page` is refused by name). There
+  `view/controller.js` holds the current frame and paints over `view/store.js`'s frames with the paint worker's code as
+  a module; it tells the store its want and the store sends the downloader the misses. The decoders post to it, and
+  the page (`view/view.js`) sends intents and hears `shown`, `progress` and `failed`, never a frame
+  ([`docs/client/evidence/frame-store-owner.md`](../docs/client/evidence/frame-store-owner.md) §3, *Built*). The page
+  starts the downloader and dials while the view worker boots, which it does before the metadata arrives; the cine
+  runs on the view worker's own timer. The store looks in an OPFS cache before it asks (`view/cache.js`): when the
+  lab's `?writer=` names who writes it — the store worker (`view/store-worker.js`) or the view worker — a series with digests is written there after each
   frame's paint, and read back checked on a later open. With no writer, the default, there is no cache, as on main
   ([`docs/client/evidence/speed-of-the-assembled-design.md`](../docs/client/evidence/speed-of-the-assembled-design.md) §The core, assembled).
 * **Exactness.** A frame whose `exact` is not `true` is marked on screen and counted, never shown as exact. A
@@ -560,7 +561,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `?mutate=`) is a lab parameter too: the viewer check's modules, `lab/viewer/check-page.js` and `check-view.js`,
   load through `lab/viewer/hooks.js`, and the view worker imports the latter by the URL its `lab` setting names.
   `?check=cine` adds a 1.5 s cine to the check; `?cine=` is the lab's (N seconds after the fill, `lab/viewer/levers.js`).
-  `?fill=`, `?view=` and `?overlay=` are the page's own.
+  `?fill=` and `?overlay=` are the page's own.
 * **Its policy.** The page and every script it loads carry a Content-Security-Policy ([`deploy/README.md`](../deploy/README.md)
   §What must be preserved exactly): scripts from the page's origin alone, connections to it and the transport.
 
@@ -569,7 +570,7 @@ from the checkout, in Chromium alone, since no image serves `lab/`). It serves t
 the page with `?check=1` in headless Chromium, or in a stock Firefox (`--engine firefox`, `FIREFOX_PATH`), and the
 page itself runs the protocol after the fill: an ask of a delivered frame, a fill cancelled at once, then an ask
 after the cancel. With `--fill 0` it first steps the page itself: to the middle frame, the last and the middle again
-at once, then to the last twice. `--view worker` opens it with `?view=worker`, and `--writer` adds `?writer=`; with
+at once, then to the last twice. `--writer` adds `?writer=`; with
 `--tabs` (Chromium) it opens the page in one profile four times: a first tab, a second beside it, a reopen, and a
 reopen after a byte of the middle frame's cache entry is flipped. `--client wasm` names the WASM client in the transport file it serves; with `--url`, the one the host's file names.
 With `--url … --fill 0 --restart CMD` it instead opens `?fill=0`, runs CMD (which
@@ -579,9 +580,8 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
 
 * a fill that did not complete, or a frame lost or refused; on demand, a frame the page asked;
 * any frame not exact;
-* on demand, three quick steps that kept any ask but the newest, or two steps to one frame that sent more than its
-  one ask; under `--view worker`, where it steps to the middle frame twice and then the last, at once, steps that
-  did not keep both frames or sent other than one `want` for each;
+* on demand, where it steps to the middle frame twice and then the last, at once, steps that did not keep both frames
+  or sent other than one `want` for each;
 * a decoder other than `--decoder`;
 * a status line not naming `--client`, or that client's files not preloaded; from the static host's log, its files
   not fetched or, on a TS page, the WASM client's fetched (every page fetches TS's: the HTML preloads it);
@@ -591,7 +591,7 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
   last's again under another window, or that one uploading the frame again;
 * a step to a held frame that paints other than once or sends the downloader anything; a window change likewise, or
   one that uploads the frame;
-* under `--view worker`, any pixel, `SharedArrayBuffer` or port reaching the page, or any message from the downloader;
+* any pixel, `SharedArrayBuffer` or port reaching the page, or any message from the downloader;
   with `--writer`, a frame held and not on disk once the writes settle, a write asked before its frame's paint, or a cache write on the
   view worker's own thread unless the writer is `view`;
 * with `--tabs`, a second tab not told another holds the cache; a reopen that asks the downloader for a frame on disk

@@ -20,7 +20,7 @@ export class View {
   /** Why the view worker ended: after its error or an unreadable message, nothing more is sent to it. */
   #dead = null;
 
-  /** The worker, its script loading while the page fetches what `start` needs: docs/adr/frame-path.md §3, *The start's fix*. */
+  /** The worker, its script loading while the page fetches what `start` needs: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
   static boot() {
     const worker = new Worker(SCRIPT, { type: "module" });
     worker.onerror = (e) => (worker.unloaded = e.message || "its script did not load");

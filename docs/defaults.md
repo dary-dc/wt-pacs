@@ -156,7 +156,7 @@ The receiver has no port or AE title: it takes two directories (`ingest/receiver
 
 | default | value | set at | chosen by | kind |
 | --- | --- | --- | --- | --- |
-| `?view` | `page` (`worker` allowed; anything else refused) | `client/viewer/viewer.js:26–27` | `docs/client/evidence/page-out-of-pixel-path.md` §7: "**The rule's verdict: A stays** — `?view=page` remains the core's default" | measured |
+| `?view` | removed 2026-12-02: the view worker is the one view, `?view=page` refused by name | `client/viewer/viewer.js:26–27` | `docs/lines/client.md` §One view; round 2's read, row VIEW-DECISION | measured |
 | `?fill` | on; only `0` turns it off | `viewer.js:57` | DEFAULTS-FIND item 8: "an asking pattern of the product", not a lever; no measurement | none |
 | `?overlay` | off; only `1` turns it on | `viewer.js:118` | the owner, 2026-11-09 (`docs/client/design.md` §Decided): "a developer overlay behind a toggle" | owner |
 | lab parameters | refused where `lab/` is not served | `client/viewer/head.js:5–8` | a rule (`client/README.md` §The viewer), not a value | — |

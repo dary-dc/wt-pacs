@@ -20,16 +20,16 @@ exact series: a second downloader, one decoder, no fill ── the exact frame �
 cache writes: off the view worker's thread (a store worker or the decoders), behind a lab setting
 ```
 
-| module | owns | `?view=page` (the default) | `?view=worker` |
-| --- | --- | --- | --- |
-| downloader | the session, a record per owed frame, survival, the wire; the want's misses sent as asks or runs | its worker | its worker |
-| decoders | decode; the XXH3-64 check against the ingest's digest; the samples written once | nested workers of the downloader | the same |
-| controller | the current frame, the want and its order, the cine clock, the quality label | the page | the view worker |
-| frame store | where a frame comes from: memory, then the cache, then the downloader; acks a frame once held | the page, no cache | the view worker; the cache under the lab's `?writer=` |
-| paint | WebGL2, the VOI table, window, invert, pose | the paint worker | a module of the view worker |
-| pairing | an optimal-quality series and its exact series, refused by name unless of the same source | the page (`viewer/pair.js`) | the same |
-| load report | *proposed, not built* (#370): a sampled record of a page load, rate 0 by default | the page | the same |
-| safety report | *decided 2026-11-14, not built*: every exactness failure, never sampled | the page | the same |
+| module | owns | where it runs (one view since 2026-12-02, [`../lines/client.md`](../lines/client.md) §One view) |
+| --- | --- | --- |
+| downloader | the session, a record per owed frame, survival, the wire; the want's misses sent as asks or runs | its worker, started and dialled by the page |
+| decoders | decode; the XXH3-64 check against the ingest's digest; the samples written once | nested workers of the downloader |
+| controller | the current frame, the want and its order, the cine clock, the quality label | the view worker |
+| frame store | where a frame comes from: memory, then the cache, then the downloader; acks a frame once held | the view worker; the cache under the lab's `?writer=` |
+| paint | WebGL2, the VOI table, window, invert, pose | a module of the view worker |
+| pairing | an optimal-quality series and its exact series, refused by name unless of the same source | the page (`viewer/pair.js`) |
+| load report | *proposed, not built* (#370): a sampled record of a page load, rate 0 by default | the page |
+| safety report | *decided 2026-11-14, not built*: every exactness failure, never sampled | the page |
 | checked as coded | *proposed, not built* (#368): the optimal-quality frame checked against its coded reconstruction | the decoders | the same |
 
 Built on `claude/unified-client`: both views, the pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal,
@@ -74,7 +74,7 @@ they start with `../`.
 | The red team's revision: an ordered want, versioned frames, credits, writes off thread, one `failed {scope, reason}`, eviction only over budget | 2026-10-29 | [`view-worker-design.md`](evidence/view-worker-design.md) §Review: the red team |
 | The ring of slots is a merge candidate once its mechanism is understood | 2026-10-30 | [`frame-memory-ownership.md`](evidence/frame-memory-ownership.md) *How the ring works* |
 | Build the core architecture with the simple cine only, on one branch; every option a setting defaulting to today | 2026-10-30 | [`speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md) §The core, assembled |
-| `?view=page` stays the default: the view worker's first frame is later by ≥ 16.7 ms in five decided cells; *the rule* | 2026-10-30 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) §7; [`view-worker-start.md`](evidence/view-worker-start.md) |
+| `?view=page` stays the default: the view worker's first frame is later by ≥ 16.7 ms in five decided cells; *the rule* (*superseded 2026-12-02*: round 2 picked the view worker, the one view since, [`../lines/client.md`](../lines/client.md) §One view) | 2026-10-30 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) §7; [`view-worker-start.md`](evidence/view-worker-start.md) |
 | Optimise for Chromium first; Firefox is a later goal | 2026-10-31 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) |
 | The cache writer without its copy out of shared memory, and paint-first writing in what is left of the tick, are arms too | 2026-11-03 | [`cache-io-thread.md`](evidence/cache-io-thread.md) |
 | Optimal quality plus the exact HTJ2K frame on explicit request; the residual dropped. The label says *Optimal quality* or *Lossless*, the latter only after the check passes; a developer overlay behind a toggle | 2026-11-09 | [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request |

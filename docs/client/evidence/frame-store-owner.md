@@ -56,7 +56,8 @@ shape, beside today's path and chosen by one setting, the page's own `?view=page
   the window painted, which a drag starts from, and `progress` the exact counts the status line shows. After the view
   worker has started, its `error` or `messageerror` is fatal: the page says it as the worker's, ends the worker and
   the downloader it started, and fails every call still waiting. An intent that throws in the view worker is said as
-  the worker's. The cine is still paced from the page, behind `play`.
+  the worker's. The cine is still paced from the page, behind `play` (*corrected 2026-12-02*: since the one view below,
+`play` runs the cine on the view worker's own timer, and the page's current frame follows what it paints).
 * **The want (2026-10-29).** Under `worker` the controller decides what and the store decides from where. Each step,
   the controller tells the store its want, an ordered list: when filling, every frame nearest the current one first
   (the current frame, then +1, −1, +2, …); on demand, the current frame alone. The store drops what it holds and sends
@@ -193,6 +194,13 @@ expect both frames kept and one `want` a step. One controller serves both views,
 whether the store holds a downloader: two paths in one class while the page view stays. And the fill rode `start`
 so the opening run rides the session URL; to keep that, the store makes its first want before it has a client, and
 it rides `start` too.
+
+**One view (2026-12-02).** Round 2 on the phone and the desktop picked the view worker (row VIEW-DECISION;
+[`../../lines/client.md`](../../lines/client.md) §One view), so `?view=page` is gone: the page view, the controller's
+ask-by-ask path (`#asks`, `#steps`, a cancel a step, `link`) and `painter.js` as the product's painter left the product
+page, and the four settings below are the code with no switch, as round 2 ran them (`writer=decoders` leaves with
+`pageDials`, as said there). `View` in `view.js` is the view worker's page half; its `play(fps)` runs `Cine` on the view
+worker's timer (`source` `timeout`, the clock round 2 timed). The page view's last commit is `014822c5e`.
 
 **Proposed (2026-10-30): the page dials, beside the view worker's boot** (§7, *The view worker's start, timed*, found
 why B′'s first frame is later). It changes "the first want rides `start`", so it is proposed here first and built

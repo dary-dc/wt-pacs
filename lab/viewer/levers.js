@@ -4,7 +4,7 @@ import { busyPage } from "../frame-clock/busy.js";
 import { pageHooks } from "./hooks.js";
 import { sawtooth, STEP_MS, waits } from "./trace.js";
 
-/** The start's four settings, now the one start order: docs/adr/frame-path.md §3, *The start's fix*. */
+/** The start's four settings, now the one start order: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
 const STARTS = ["pageDials", "viewWorkerFirst", "glAfterDial", "shortRuns"];
 
 export function levers(q) {

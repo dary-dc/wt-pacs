@@ -22,7 +22,7 @@ let latest = null;
 let settle;
 let checks;
 let cine = null;
-/** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/adr/frame-path.md §3, *The start's fix*. */
+/** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
 const gl = Promise.withResolvers();
 /** Resolved by the page once the pair's check has passed: the controller paints nothing before it. */
 const paired = Promise.withResolvers();
