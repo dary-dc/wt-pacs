@@ -23,7 +23,14 @@ exact frame bit for bit, and only checked claims on screen.
   shown. No wire message. First timed interleaved against `d15ef333c` (rows `lab/demo-metrics/rows/fill-1202.tsv`): a
   tie. Reviewed (PR 470 §Review): two blockers, the merge onto the release and its counters beside the release's.
   Fixed (DEMO-METRICS-FIX): merged with the release, the panel reads the downloader's `arrivals` and the consumer's
-  `cached` (no counter of its own), the poll survives a failed call; timing against the new parent: FIXTIMING.
+  `cached` (no counter of its own), the poll survives a failed call; timed interleaved against the new parent `86f19817d`
+  (`lab/demo-metrics/fill.sh`, rows and `summary.py` output `lab/demo-metrics/rows/fill-fix-*1202*`; a synthetic
+  200-frame HTJ2K series over loopback, headless Chromium 158 on SwiftShader, a 4-core cloud host): the panel off, a
+  tie in both views (fill and first picture within the A/A floor); on, the worker view's fill −14 ms [−36, +1] and
+  first picture −10 ms [−16, −2], under `?window=v0` fill −22 ms [−30, −8]; the page view's first picture +12 ms
+  [−3, +28] over 32 rounds, not resolved and under the 30 ms floor. No slowdown. Limits: the series fits the
+  window, so `?window=v0`'s keep part never runs; a ~0.3 s fill sees at most one poll; the round trip and loss
+  lines are not run (no `getStats` in Chromium 158).
 * **Window v0, built behind `?window=v0`** (2026-12-02, `claude/window-v0-build`, a draft into
   `claude/eval-release`; named *keep-ahead*): the whole series ranked around the reader, its decode part held as today,
   the keep part fetched a group a run up to G × 10 s and kept coded in the cache; node tests K1-K6 and the controller's,
