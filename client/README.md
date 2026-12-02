@@ -224,6 +224,7 @@ the frames are now held and painted in the view worker, and the path below is ot
  paint/paint-worker.js (WebGL, a module of the view worker), paint/voi.js: the window table; a depth cut's code c windowed at c · 2^(D−10)
         │
  viewer.js showQuality     the label top right; the mark top left; `?overlay=1`: route, KB, decode ms, Q, G, depth
+ viewer.js pollMetrics     `?metrics=1`: window, cache, mean wire, decode and paint ms, the link's counters
 ```
 
 1. **One view for every reader, the exact frame on request.** An optimal-quality series is a series of its own
@@ -550,6 +551,17 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   codec, the renderer (marked software when it is), the fill's time, and the last error by name. A tap
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
   (`viewer/screen.js` `unfoldOnTap`).
+* **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
+  in the view worker). The window's frames held of those it wants and how many lie decoded ahead in the reading
+  direction (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the frames the
+  downloader's cache took this visit (the consumer's `cached`, of them those kept ahead) and those the controller got
+  from it; the mean wire, decode and paint times, a frame's wire time from its ask or from any frame's last byte,
+  the later (stamped `wireMs` by the downloader); the frames' coded bytes in over the last second (the downloader's
+  `arrivals`, no envelope), as Mbit/s; and, where the browser keeps WebTransport counters (`getStats`: Firefox;
+  Chromium 158 has none, so the panel says *not counted*), the smoothed round trip and the packets lost **of those
+  the client sent** (its asks and acknowledgements): the frames travel the other way, and their loss is the server's
+  to count, which no wire message asks. The Network Information API's `rtt` is not shown: it read 100 ms on
+  loopback, an estimate of no particular link. Client telemetry only; nothing is sent.
 * **Lab parameters.** `?opts=`, `?wt=`/`?hash=`, `?metadata=`, `?post=`, and `?origin=` let a lab harness drive the
   same page; `?opts=` may hand it other frame digests, never none (the frame check stays on). They load from `lab/viewer/levers.js`, which only the dev host serves: on the web image a link carrying
   any of them is refused, by name on the status line, before the page fetches, imports or dials anything.
@@ -562,7 +574,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `?mutate=`) is a lab parameter too: the viewer check's modules, `lab/viewer/check-page.js` and `check-view.js`,
   load through `lab/viewer/hooks.js`, and the view worker imports the latter by the URL its `lab` setting names.
   `?check=cine` adds a 1.5 s cine to the check; `?cine=` is the lab's (N seconds after the fill, `lab/viewer/levers.js`).
-  `?fill=`, `?overlay=` and `?client=` (`ts`, `wasm` or `ws`, the WebSocket; [`docs/CLIENTS.md`](../docs/CLIENTS.md)
+  `?fill=`, `?overlay=`, `?metrics=` and `?client=` (`ts`, `wasm` or `ws`, the WebSocket; [`docs/CLIENTS.md`](../docs/CLIENTS.md)
   §Choosing the client) are the page's own.
 * **Its policy.** The page and every script it loads carry a Content-Security-Policy ([`deploy/README.md`](../deploy/README.md)
   §What must be preserved exactly): scripts from the page's origin alone, connections to it and the transport.
