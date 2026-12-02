@@ -652,7 +652,7 @@ series and leaves at once costs the server; a radiologist reading through a stac
 *A blind review by a session that wrote none of §12, against the row's brief, `CLAUDE.md` and the measured window
 findings. Read: §12 at `claude/window-v0` `8b469b176`; `client/view/controller.js` at `claude/eval-release`
 `014822c5e`; PR 458's `client/transport/downloader.js` and `cache.js` at `claude/cache-design-1130` `6a036d29f`;
-[`cache-plan.md`](cache-plan.md) §11.2 and §11.10 on that branch; [`measurement-noise-floor.md`](measurement-noise-floor.md);
+[`cache-plan.md`](cache-plan.md) §11.2, §11.3, §11.5 and §11.15 on that branch; [`measurement-noise-floor.md`](measurement-noise-floor.md);
 [`../../av1/README.md`](../../av1/README.md) on row 25; `claude/work-ledger:docs/queue/WINDOW-REFETCH-DIAGNOSIS.md`.
 Nothing built or run; no fixture opened.*
 
@@ -675,7 +675,7 @@ and 133–135 ms; WINDOW-REFETCH-DIAGNOSIS's 0.40 s waits at 31, 23, 15, 7 and 3
 
 * **B1. The keep part has no way into PR 458's cache, and the way in that design names conflicts with an answered
   rule.** 458 keeps a frame only from a copy taken at dispatch to a decoder, written once that decode reports `exact`
-  `true` or `unchecked` (`downloader.js` `dispatch` and `keep`); [`cache-plan.md`](cache-plan.md) §11.10 N1 and D4, and
+  `true` or `unchecked` (`downloader.js` `dispatch` and `keep`); [`cache-plan.md`](cache-plan.md) §11.3 N1 and §11.5 D4, and
   the owner's answer (a) (Amendment 2: "view frames kept on a decode that did not fail"). §12's keep part is "never
   decoded until it enters the decode part", so as written it is never kept, and every claim built on it (no refetch,
   the scroll waits gone, decodes saved) fails. Second, 458's writes to disk wait for `quiet()` (nothing owed, queued or
