@@ -56,18 +56,19 @@ unfoldOnTap(bar, { pointerType: "touch" });
 assert.ok(!bar.classList.has("unfolded"));
 
 /**
- * The metrics panel: 1.25 MB in the second between two polls is 10.0 Mbit/s; the session's own round trip and loss where
+ * The metrics panel: 1.25 MB of coded frames in the second between two polls is 10.0 Mbit/s; the session's own round trip and loss where
  * the browser counts them (Firefox's `getStats`), else both said uncounted (Chromium 158 has none); the first poll has no bandwidth.
  */
-const poll = { at: 1000, have: 30, total: 50, ahead: 12, cached: 40, fromCache: 3, wireMs: 21.4, decodeMs: 6.6, paintMs: null, bytesIn: 250_000, link: { rttMs: 18.2, packetsSent: 400, packetsLost: 2 } };
-const next = { ...poll, at: 2000, bytesIn: 1_500_000 };
+const poll = { at: 1000, have: 30, total: 50, decodedAhead: 12, cached: { ahead: 10, decoded: 30 }, fromCache: 3, wireMs: 21.4, decodeMs: 6.6, paintMs: null, arrivals: { bytes: 250_000, frames: 5 }, link: { rttMs: 18.2, packetsSent: 400, packetsLost: 2 } };
+const next = { ...poll, at: 2000, arrivals: { bytes: 1_500_000, frames: 30 } };
 assert.equal(metricsText(next, poll), [
-  "window 30 of 50, 12 ahead",
-  "cached 40, read from the cache 3",
+  "window 30 of 50, 12 decoded ahead",
+  "cached 40, 10 of them kept ahead; read from the cache 3",
   "mean download 21 ms · decode 7 ms · paint –",
   "in 10.0 Mbit/s · round trip 18 ms · lost 2 of 400 sent",
 ].join("\n"));
 assert.match(metricsText(poll, null), /^in – Mbit\/s/m);
 assert.match(metricsText({ ...next, link: null }, poll), /in 10\.0 Mbit\/s · round trip not counted by this browser · nor loss$/);
+assert.match(metricsText({ ...next, link: null, arrivals: null }, poll), /^in – Mbit\/s/m);
 
 console.log("screen: ok");

@@ -123,17 +123,17 @@ class DevServer(unittest.TestCase):
             dev_server.Handler.revalidate = False
 
     def test_the_viewer_alone_carries_the_policy(self):
-        """The viewer's page runs no inline script and connects on loopback alone; a lab page is left without a policy."""
+        """The viewer's page runs no inline script and connects on loopback alone, WebSocket included; a lab page is left without a policy."""
         for path in ["/", "/client/viewer/index.html?wt=x"]:
             with self.subTest(path=path):
                 csp = self.get(path)[1].get("Content-Security-Policy", "")
                 self.assertIn("script-src 'self' 'unsafe-eval';", csp)
-                self.assertIn("connect-src 'self' http://127.0.0.1:* https://127.0.0.1:*;", csp)
+                self.assertIn("connect-src 'self' http://127.0.0.1:* https://127.0.0.1:* wss://127.0.0.1:*;", csp)
         self.assertIsNone(self.get("/lab/bench.html")[1].get("Content-Security-Policy"))
 
     def test_the_policy_connects_to_the_bound_address_too(self):
         """A page bound to a laptop's address may dial its servers there, and on loopback still."""
-        self.assertIn("connect-src 'self' http://127.0.0.1:* https://127.0.0.1:* http://10.9.0.1:* https://10.9.0.1:*;",
+        self.assertIn("connect-src 'self' http://127.0.0.1:* https://127.0.0.1:* wss://127.0.0.1:* http://10.9.0.1:* https://10.9.0.1:* wss://10.9.0.1:*;",
                       dev_server.policy("10.9.0.1"))
         self.assertEqual(dev_server.policy("127.0.0.1"), dev_server.Handler.csp)
 
@@ -171,7 +171,7 @@ class Binding(unittest.TestCase):
             self.assertTrue(url.startswith("http://127.0.0.2:"), url)
             status, csp = self.get(url)
             self.assertEqual(status, 200)
-            self.assertIn("https://127.0.0.2:*;", csp)
+            self.assertIn("https://127.0.0.2:* wss://127.0.0.2:*;", csp)
             with self.assertRaises(urllib.error.URLError):
                 self.get(url.replace("127.0.0.2", "127.0.0.1"))
 

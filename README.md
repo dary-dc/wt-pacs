@@ -10,6 +10,14 @@ picture, a fast full fill, and low latency on every jump. Every frame the reader
 original, bit for bit, and checked. It does this at the lowest server and network cost per reading session, as
 one small MIT-licensed server. Its input is what the PCS delivers; the PCS itself is out of scope.
 
+**Evaluation release**, toward bench-verified (the seven conditions of
+`claude/reviews-2026-11-28:docs/decisions/final-state.md` §5): DBT stacks timed on three volumes of one dataset;
+ultrasound clips run end to end by the gate only where the lossy-sourced `usb_cine` is fetched, and timed on none;
+every default traced or marked untested in [`docs/defaults.md`](docs/defaults.md); the full gate at the tip with no
+skip beyond CI's list not yet shown. For technical evaluation: not run in production and not validated in a clinic;
+not a medical device. Outside it: who may open a study, the PCS's real output, operations, failure beyond a frame,
+clinical validation, regulatory status, and devices, engines and links not measured.
+
 ## Prerequisites
 
 Linux on x86-64 (the server's read path uses io_uring; the pinned `wasm-opt` is x86-64), Rust 1.88 or newer
@@ -374,7 +382,8 @@ browser honors it. Not checked: the phone, its Chrome's flags page, the tether, 
   (the encoder's quantizer: higher, more error), G (frames per keyframe) and depth (*depth cut of 12*: 10-bit codes of a
   12-bit series).
 * **The metrics** (`?metrics=1`), for a demo: the window filled ahead of the reader, frames cached, the mean download,
-  decode and paint times, the bandwidth in, and the round trip and loss where the browser counts them (Firefox, not Chrome)
+  decode and paint times, the bandwidth in, and, where the browser counts them (Firefox, not Chrome), the round trip
+  and the loss of the client's sent packets (asks and acknowledgements, not the frames' direction)
   ([`client/README.md`](client/README.md) §The viewer, *`?metrics=1`*).
 * **The status line**: the frame shown of the series; the transport client (`ts`); where frames are held (`page`);
   frames received, of which exact, not exact and *no digest* (every optimal-quality frame; the exact frame does

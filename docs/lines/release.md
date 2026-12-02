@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-11-11 23:10 UTC (branches and PRs read from `origin`); Open 8 added 2026-11-15, its reviews and PR triage 2026-11-16, AUDIT-MECHANICAL and its review 2026-11-17, DOCS-SYNC-1119 2026-11-19, DOCS-SYNC-1120 2026-11-20, UNIFIED-NAMES 2026-11-22; VALUE-STATEMENT 2026-11-23 (the value statement in `README.md` §Purpose, its one home; `docs/lines/README.md` points to it), SELINUX-BUILD-RESTORE and its review 2026-11-23, UNIFIED-SYNC-1124 2026-11-24, GATE-CI 2026-11-24, DEFAULTS-TABLE 2026-11-24 (`docs/defaults.md`: every default with what chose it; `final-state` condition 3's table), DEFAULTS-TABLE-FIX 2026-11-24 (each unmeasured default says why it stands), DEFAULTS-TABLE-FIX-2 2026-11-24 (the six `none` rows left without a why get one; the untested join the owner's list), US-END-TO-END 2026-11-24; LINES-FOLD 2026-11-24 (this file renamed from `coordination.md`, the line from *coordination* to *release*; `optimal-quality.md` folded into `codecs.md` §Optimal quality, `devices.md` into `client.md` §Devices; history in git); Open 6 built 2026-11-21, merged 2026-12-01; RELEASE-REMOVALS 2026-12-01; RELEASE-FIXES-REVIEW 2026-12-01; CACHE-BUILD-MINIMAL-REVIEW 2026-12-02; WINDOW-REFETCH-DIAGNOSIS-REVIEW 2026-12-02.
+Last verified 2026-11-11 23:10 UTC (branches and PRs read from `origin`); Open 8 added 2026-11-15, its reviews and PR triage 2026-11-16, AUDIT-MECHANICAL and its review 2026-11-17, DOCS-SYNC-1119 2026-11-19, DOCS-SYNC-1120 2026-11-20, UNIFIED-NAMES 2026-11-22; VALUE-STATEMENT 2026-11-23 (the value statement in `README.md` §Purpose, its one home; `docs/lines/README.md` points to it), SELINUX-BUILD-RESTORE and its review 2026-11-23, UNIFIED-SYNC-1124 2026-11-24, GATE-CI 2026-11-24, DEFAULTS-TABLE 2026-11-24 (`docs/defaults.md`: every default with what chose it; `final-state` condition 3's table), DEFAULTS-TABLE-FIX 2026-11-24 (each unmeasured default says why it stands), DEFAULTS-TABLE-FIX-2 2026-11-24 (the six `none` rows left without a why get one; the untested join the owner's list), US-END-TO-END 2026-11-24; LINES-FOLD 2026-11-24 (this file renamed from `coordination.md`, the line from *coordination* to *release*; `optimal-quality.md` folded into `codecs.md` §Optimal quality, `devices.md` into `client.md` §Devices; history in git); Open 6 built 2026-11-21, merged 2026-12-01; RELEASE-REMOVALS 2026-12-01; RELEASE-FIXES-REVIEW 2026-12-01; CACHE-BUILD-MINIMAL-REVIEW 2026-12-02; WINDOW-REFETCH-DIAGNOSIS-REVIEW 2026-12-02; SIMPLIFY-BUILD-RAW 2026-12-01; SIMPLIFY-BUILD-RAW-REVIEW 2026-12-02; SIMPLIFY-BUILD-PAUSED 2026-12-01; SIMPLIFY-BUILD-PAUSED-REVIEW 2026-12-02; DOCS-SYNC-RELEASE 2026-12-02; DOCS-SYNC-RELEASE-REVIEW 2026-12-02; DESIGN-PAGES-MAP 2026-12-02 ([`docs/design/README.md`](../design/README.md), the entry page for Friday's discussion: the map, nine decisions ranked, the fixture limits, next week's questions; the delivery, client and wire pages follow from `claude/design-pages`); DESIGN-PAGES-DELIVERY 2026-12-02; DESIGN-PAGES-CLIENT 2026-12-02; DESIGN-PAGES-WIRE 2026-12-02; DESIGN-PAGES-REVIEW 2026-12-02; DESIGN-PAGES-FIX 2026-12-02 (W1-W4, D1-D4, C1-C6 here and R1-R3 on PR 465 corrected in place, §Fix in both bodies); DESIGN-PAGES-FIX-REVIEW 2026-12-02 (PRs 465 and 469 re-read finding by finding, no blocker, merged `--no-ff`; minors after the merge: section pointers, the timed finding's call already made, PR 468 and PR 471 merged).
 
 ## Goal
 
@@ -215,6 +215,57 @@ small enough that every open item has an owner and a next step.
    against the tip, 6 ABBA rounds on the stand-in: 300 and 100 ms dwell identical; 50 ms forward 34 against 58
    frames, about 0.7 against 11.4 s waited, 0 against 4 failed (measured; rows
    `claude/work-ledger:docs/queue/WINDOW-REFETCH-DIAGNOSIS-REVIEW/cells.jsonl`).
+   SIMPLIFY-BUILD-RAW (2026-12-01, `simplify-fable.md` §6.2 R3): `docs/phone-rows/raw/` (19 files, 54 005 lines,
+   7.8 MB) removed from `claude/eval-release`; unchanged since `4e492c92`, which the README's Reproduce now extracts
+   with `git archive` and the bare citations name.
+   SIMPLIFY-BUILD-RAW-REVIEW (2026-12-02): PR 459 reviewed blind (findings in its body, no blocker, two minors fixed
+   here: the `lab/phone` usage lines say `RAW_DIR`, the README's line rewrapped) and merged `--no-ff`; the README's
+   Reproduce, run as written, prints output byte-identical to the parent's run over the in-tree rows.
+   SIMPLIFY-BUILD-PAUSED (2026-12-01, `simplify-fable.md` §6.2 R5 only, Amendment 2: the native client and server
+   stay): the carrier's experimental HTTP/3 listener removed (`quic.rs`, its test, the `quic` feature, its gate step;
+   `h3`, `h3-quinn`, `fastrand` and `tokio-util` out of `Cargo.lock`); `docs/ingest/link.md` §12.4 and
+   `docs/adr/pcs-transfer.md` §15 name its last commit, `014822c5e`. TCP stays the link. Draft PR into
+   `claude/eval-release`; its review is SIMPLIFY-BUILD-PAUSED-REVIEW.
+   SIMPLIFY-BUILD-PAUSED-REVIEW (2026-12-02): PR 460 reviewed blind (findings in its body, no blocker, two doc minors
+   fixed after the merge) and merged `--no-ff`; `Cargo.lock` loses only what the `quic` feature pulled (`cargo tree
+   -i` at `014822c5e`); `scripts/gate.sh` full on the merged tree OK in 976 s, the decoders' rebuild included (skips by
+   name: lavapipe, Xvfb, the stacks end to end, a GL display, nginx).
+   RELEASE-WS-SWITCH-REVIEW (2026-12-02): PR 464 (`?client=ws`, the WebSocket client chosen from the page's URL)
+   reviewed blind (findings in its body, no blocker, one doc minor fixed after the merge) and merged `--no-ff` on the
+   tip holding PR 463; `scripts/gate.sh --quick` OK on the merged tree, and `deploy/check_equivalence.sh --local` OK
+   (nginx 1.24.0), the step the PR could not run. Six of six mutants caught. Over a real server started with
+   `--websocket`, `?client=ws` loads the grey-16 series 3/3 exact in both views, cine and on demand (loopback,
+   headless Chromium trusting the certificate by flag; rows `claude/work-ledger:docs/queue/RELEASE-WS-SWITCH-REVIEW/`).
+   DOCS-SYNC-RELEASE (2026-12-02, the week's queue): the release's docs agree with the owner's answers of 11-30 to
+   12-02 (Amendments 1 to 5), corrected in place: `docs/client/design.md` §Decided (the release's name, the neutral
+   label, the scroll window, live metrics, PSNR and SSIM, one view, three deliveries, the resolution preview, fill or
+   window, the WebSocket from the URL, the memory line, window v0) and §Open (where each delivery wins, the resolution
+   preview's rule, what round 2 left open, the cache's residue assumed); `docs/glossary.md` (*evaluation release*,
+   *bench-verified*, *delivery*, *resolution preview*, *scroll window*, the quality label's words); `docs/defaults.md`;
+   `README.md`'s status line; the cache's "off" lines PR 458 leaves. Built state is said by the PR that builds it
+   (458, 461, 463, 464, 466, `claude/fit-switch`). Draft PR into `claude/eval-release`; its review appended.
+   DOCS-SYNC-RELEASE-REVIEW (2026-12-02): PR 467 reviewed blind (findings in its body, no blocker) and merged `--no-ff`
+   on the tip holding PRs 458, 453, 459, 460, 463 and 464; every number it quotes found at its source. Fixed after the
+   merge, as the queue's row asks once PR 458 is in: the "on this tree" and "(PR 458)" clauses now say the cache is
+   built and on (`client/README.md`, `docs/CLIENTS.md`, `docs/client/design.html`, `docs/defaults.md`'s frame cache
+   row), and the two older view rows of `docs/client/design.md` §Decided marked superseded by the one view.
+   DESIGN-PAGES-DELIVERY (2026-12-02): `docs/design/delivery.md` on `claude/design-pages`, docs only: which delivery
+   comes first, the phone's decode-bound fill, the *Lossless* mark and what the AV1 view may claim, one screen each,
+   every number labelled and cited by permalink. The PR into `claude/eval-release` is opened by the last of the three
+   design-page rows to finish.
+   DESIGN-PAGES-CLIENT (2026-12-02): `docs/design/client.md` on `claude/design-pages` (the release's tip `d15ef333c`
+   merged in first, for PR 458's `cache.js`), docs only: the app's one entry `View`, the view worker and round 2's
+   reads, the memory window and window v0 (its predicted refusal), the cache of coded frames, one screen each. Its
+   Mermaid diagrams were not rendered here; `check_links` 0 unresolved. The PR waits on DESIGN-PAGES-WIRE.
+   DESIGN-PAGES-WIRE (2026-12-02): `docs/design/wire.md` on `claude/design-pages`, docs only: WebTransport as the one
+   wire (QUIC against TCP from QUIC-TCP-SOURCES), asks before the bulk and the drain an ask waits behind, the link
+   profiles (from `claude/link-profiles-map`, not yet in the release), the server's read path, one screen each. All
+   ten Mermaid diagrams of the three pages rendered with mermaid 11.4.1 in headless Chromium (one of wire.md's fixed
+   to parse); `check_links` 0 unresolved. The draft PR of the three pages into `claude/eval-release` opened.
+   DESIGN-PAGES-REVIEW (2026-12-02): PRs 465 and 469 reviewed blind, not merged: 17 blockers, all wording or
+   citation (a figure from the wrong client or host, a crossover stated past its source, a permalink to a file absent
+   at its commit, the window and cache called unbuilt), about 70 numbers true to their sources; findings in each PR's
+   body; rows DESIGN-PAGES-FIX and -FIX-REVIEW appended. Nothing measured.
 
 ## Unification (the owner, 2026-11-09)
 

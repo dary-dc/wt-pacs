@@ -76,6 +76,7 @@ async function noStoreKeepsOneSeriesInMemory() {
   await cache.write(1, new Uint8Array(half));
   await cache.write(2, new Uint8Array(half));
   check(cache.has(1) && !cache.has(2), `a frame past ${MEMORY_BYTES} bytes is not kept`);
+  check(cache.room() === MEMORY_BYTES - half - 64, `its room is what memory has left (${cache.room()})`);
 }
 await noStoreKeepsOneSeriesInMemory();
 
@@ -88,18 +89,58 @@ async function aWriteInFlightIsRead() {
 }
 await aWriteInFlightIsRead();
 
-/** `?metrics=1`'s count: each frame kept once, on disk, in flight or in memory, and a rewrite adds none. Mutants: no frame in flight counted; none in memory. */
-async function theCountIsTheFramesKept() {
-  const cache = await opened(standInRoot(300));
-  await cache.write(0, bytesOf(0, 100));
-  const writing = cache.write(1, bytesOf(1, 100));
-  check(cache.count() === 2, `a frame on disk and one in flight count 2 (${cache.count()})`);
+/**
+ * Keep-ahead's rule 4: a frame dropped while its write waits is not kept, and one on disk is removed. Mutants: a
+ * write lands after its drop; drop leaves the file. ask-model.md §12.1
+ */
+async function aDroppedFrameIsGone() {
+  const root = standInRoot();
+  const open = Promise.withResolvers();
+  const cache = await openCache(series, { root: async () => root, quiet: () => open.promise });
+  const writing = cache.write(6, bytesOf(6));
+  check(cache.waitingPeak() === 64, `its bytes wait for the write (${cache.waitingPeak()})`);
+  await cache.drop(6);
+  open.resolve();
   await writing;
-  await cache.write(1, bytesOf(1, 100));
-  await cache.write(2, bytesOf(2, 100));
-  check(!cache.onDisk() && cache.count() === 3, `a rewrite adds none, and a frame past the quota, in memory, counts (${cache.count()})`);
+  check(!cache.has(6) && (await frameFile(root, series.key, 6).catch(() => null)) === null, "a frame dropped while its write waits is not kept");
+  await cache.write(7, bytesOf(7));
+  await cache.drop(7);
+  check(!cache.has(7) && (await frameFile(root, series.key, 7).catch(() => null)) === null, "a frame on disk is removed");
 }
-await theCountIsTheFramesKept();
+await aDroppedFrameIsGone();
 
-console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, a flipped byte, a full store, no store, a write in flight, the count: ok");
+/** A cache on `root` whose write of frame 6 is dropped while it is on disk; `hold()` then holds later writes. */
+async function racedDrop(root) {
+  let held = Promise.resolve();
+  const gate = Promise.withResolvers();
+  const cache = await openCache(series, { root: async () => root, quiet: () => held });
+  const dir = await (await root.getDirectoryHandle("coded")).getDirectoryHandle(encodeURIComponent(series.key));
+  const get = dir.getFileHandle.bind(dir);
+  dir.getFileHandle = async (name, options) => (name === "6" && options?.create && (await gate.promise), get(name, options));
+  const writing = cache.write(6, bytesOf(6));
+  await new Promise((r) => setTimeout(r, 0));
+  await cache.drop(6);
+  gate.resolve();
+  await writing;
+  return Object.assign(cache, { hold: () => (held = new Promise(() => {})) });
+}
+
+/**
+ * A frame dropped while its write is on disk is not listed and its file is removed, and its bytes leave the waiting
+ * count once; one that fills the store is not kept in memory. Mutants: each `current()` check removed.
+ */
+async function aDropRacingAWriteWins() {
+  const root = standInRoot();
+  const cache = await racedDrop(root);
+  check(!cache.has(6) && (await frameFile(root, series.key, 6).catch(() => null)) === null, "a frame dropped while its write is on disk is not kept");
+  cache.hold();
+  cache.write(7, bytesOf(7));
+  cache.write(8, bytesOf(8));
+  check(cache.waitingPeak() === 128, `a dropped write leaves the waiting count once (${cache.waitingPeak()})`);
+  const full = await racedDrop(standInRoot(50));
+  check(!full.has(6) && full.onDisk() === false, "a frame dropped while its write fills the store is not kept in memory");
+}
+await aDropRacingAWriteWins();
+
+console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok");
 process.exit(failed ? 1 : 0);

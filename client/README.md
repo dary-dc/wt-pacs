@@ -99,7 +99,7 @@ The pair is fetched and checked while the optimal-quality series dials: its fram
 or labelled before the check passes (`Controller`'s `paintAfter`, in either view); a refused pair is said by name, the
 session closed, and nothing painted (*corrected 2026-11-24*: the refusal came before anything dialled). A
 second downloader, one decoder and no fill, dials it once the optimal-quality series is connected, in either view. The
-**lossless** button, or `l`, asks the controller for the current frame exact: frame *i* of the exact series is asked, held beside the frame store (never in it, never cached, nothing else asked or evicted), and
+**lossless** button, or `l`, asks the controller for the current frame exact: frame *i* of the exact series is asked, held beside the frame store (never in it; its coded bytes kept by the exact series' downloader's cache like any frame's, *corrected 2026-12-02*: this said "never cached" until the cache was built on 2026-12-01; nothing else asked or evicted), and
 painted in place of the optimal-quality frame once its digest matched; it stays until the reader steps off the frame or
 presses the button again. An optimal-quality frame has no digest (the ingest writes none for it,
 `ingest/coded-frames/lossy_test.py`), so its `exact` is `"unchecked"`: nothing checks it against the encoder's
@@ -216,7 +216,7 @@ series of a pair, under the default view (`?view=page`, no URL flags):
    decode/xxh3.js            no digests: `unchecked`   XXH3-64 against the exact series' digest: `exact` true or false
         │  pixels straight to the consumer's port, in a SharedArrayBuffer
         ▼                                            ▼
- view/controller.js        take → FrameStore (by index)   showExact: held beside the store, never in it, never cached
+ view/controller.js        take → FrameStore (by index)   showExact: held beside the store, never in it
                            repaint: the store's frame, or the exact frame once checked
                            quality(i, f): optimal | asking | lossless | failed
         │
@@ -258,10 +258,11 @@ series of a pair, under the default view (`?view=page`, no URL flags):
    frame in place, and nothing else*).
 7. **The label is decided in one place.** `Controller.quality(i, f)`: *Lossless* only for the exact series' frame,
    checked `true`, on the `shown` that follows its paint; *fetching lossless…* while asked; *Lossless check failed*
-   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest or a failed ask, and
-   `l` asks again. Held by `view/controller.test.mjs` (*the label never says lossless before the checksum passes*; *a
-   failed exact request can be asked again on the same frame*) and, in Chromium, `viewer/demo-check.mjs` (a wrong
-   digest never reads *Lossless*).
+   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest, a refusal, or a
+   lost ask (`lost`, as below) lost again after its one re-ask 1 s later, *fetching lossless…* meanwhile while the
+   reader stays; `l` asks again. Held by `view/controller.test.mjs` (*the label never says lossless before the checksum
+   passes*; *a failed exact request can be asked again on the same frame*; the five *exact ask* tests of #378) and, in
+   Chromium, `viewer/demo-check.mjs` (a wrong digest never reads *Lossless*).
 8. **No mark beside an optimal-quality frame; the label is green.** Its metadata carries no digests, since there is no
    source to check an optimal-quality frame against; the label says what it is, so only *NOT EXACT* is marked beside it
    (`viewer/screen.test.mjs`). The status line's *no digest* count is the same fact.
@@ -550,14 +551,16 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
   (`viewer/screen.js` `unfoldOnTap`).
 * **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
-  wherever it runs). The window's frames held of those it wants and how many lie held ahead in the reading direction;
-  the frames the downloader's cache keeps and those it served; the mean wire, decode and paint times, a frame's wire
-  time from its ask or from the last frame's last byte, the later (stamped `wireMs` by the downloader); the envelope
-  bytes in over the last second, as Mbit/s; and, where the browser keeps WebTransport counters (`getStats`: Firefox;
-  Chromium 158 has none, so the panel says *not counted*), the smoothed round trip and the packets lost of those *the
-  client* sent: the downlink's loss is the server's to count, and no wire message asks it. The Network Information
-  API's `rtt` is not shown: it read 100 ms on loopback, an estimate of no particular link. Client telemetry only;
-  nothing is sent.
+  wherever it runs). The window's frames held of those it wants and how many lie decoded ahead in the reading
+  direction (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the frames the
+  downloader's cache took this visit (the consumer's `cached`, of them those kept ahead) and those the controller got
+  from it; the mean wire, decode and paint times, a frame's wire time from its ask or from any frame's last byte,
+  the later (stamped `wireMs` by the downloader); the frames' coded bytes in over the last second (the downloader's
+  `arrivals`, no envelope), as Mbit/s; and, where the browser keeps WebTransport counters (`getStats`: Firefox;
+  Chromium 158 has none, so the panel says *not counted*), the smoothed round trip and the packets lost **of those
+  the client sent** (its asks and acknowledgements): the frames travel the other way, and their loss is the server's
+  to count, which no wire message asks. The Network Information API's `rtt` is not shown: it read 100 ms on
+  loopback, an estimate of no particular link. Client telemetry only; nothing is sent.
 * **Lab parameters.** `?opts=`, `?wt=`/`?hash=`, `?metadata=`, `?post=`, and `?origin=` let a lab harness drive the
   same page; `?opts=` may hand it other frame digests, never none (the frame check stays on). They load from `lab/viewer/levers.js`, which only the dev host serves: on the web image a link carrying
   any of them is refused, by name on the status line, before the page fetches, imports or dials anything.
@@ -570,7 +573,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `?mutate=`) is a lab parameter too: the viewer check's modules, `lab/viewer/check-page.js` and `check-view.js`,
   load through `lab/viewer/hooks.js`, and the view worker imports the latter by the URL its `lab` setting names.
   `?check=cine` adds a 1.5 s cine to the check; `?cine=` is the lab's (N seconds after the fill, `lab/viewer/levers.js`).
-  `?fill=`, `?view=`, `?overlay=` and `?metrics=` are the page's own.
+  `?fill=`, `?view=`, `?overlay=`, `?metrics=` and `?client=` (`ts`, `wasm` or `ws`, the WebSocket; [`docs/CLIENTS.md`](../docs/CLIENTS.md)
+  §Choosing the client) are the page's own.
 * **Its policy.** The page and every script it loads carry a Content-Security-Policy ([`deploy/README.md`](../deploy/README.md)
   §What must be preserved exactly): scripts from the page's origin alone, connections to it and the transport.
 

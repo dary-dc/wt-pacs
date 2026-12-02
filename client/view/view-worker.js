@@ -50,9 +50,9 @@ function paint(frame, display, { read = false } = {}) {
   return gl.ready ? draw() : gl.promise.then(draw);
 }
 
-function start({ canvas, meta, fillMode, size, paintAfterPair = false, lab = {} }) {
+function start({ canvas, meta, fillMode, keepAhead, size, paintAfterPair = false, lab = {} }) {
   boot.viewStart = now();
-  controller = new Controller({ meta, fillMode, paint, emit, size, paintAfter: paintAfterPair ? paired.promise : null });
+  controller = new Controller({ meta, fillMode, keepAhead, paint, emit, size, paintAfter: paintAfterPair ? paired.promise : null });
   settle = lab.settle;
   checks = lab.check && import(lab.check);
   if (lab.glAfterDial) gl.canvas = canvas;
@@ -84,11 +84,12 @@ async function connect({ port, url, certHash, opts: { holdEveryOther, ...opts },
   const { store } = controller;
   // Descending, so the held frames are asked alike whatever the downloader's `span`.
   const held = holdEveryOther && controller.want().filter((i) => i % 2 === 0).reverse();
-  const want = store.want(held || controller.want());
+  const want = held ? store.want(held) : store.want(controller.want(), controller.decodeFirst);
   const connecting = DownloaderClient.connect(url, certHash, {
     ...opts,
     fill: undefined,
     want,
+    decodeFirst: store.askedDecoded,
     port,
     heldAcks: true,
     dialled,
@@ -111,7 +112,7 @@ async function connectExact({ port, url, certHash, opts }) {
 async function fillAround(held) {
   await Promise.all(held.map((i) => controller.store.arrival(i)));
   controller.issuedAt = now();
-  controller.store.want(controller.want());
+  controller.store.want(controller.want(), controller.decodeFirst);
 }
 
 /** A lab's cine on a clock it names; the product's cine is the page's: lab/frame-clock. */

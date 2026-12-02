@@ -1,6 +1,6 @@
 // node client/view/controller.test.mjs — the controller and the frame store, with a recording paint and a fake downloader client.
 import assert from "node:assert/strict";
-import { asPainted, Controller, wantFrom } from "./controller.js";
+import { asPainted, Controller, wantFrom, windowOrder } from "./controller.js";
 import { windowTable } from "../paint/voi.js";
 
 const tests = [];
@@ -13,7 +13,7 @@ const frame = (i, bits = 16) => ({
 });
 
 /** A controller on a series of `frames`, its paints and the client's calls recorded; `held` frames already here; `wants`, the worker view's store. */
-function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, paintAfter, lossy, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] } } = {}) {
+function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, paintAfter, lossy, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] }, exactRetryMs } = {}) {
   const painted = [];
   const calls = [];
   const events = [];
@@ -25,6 +25,7 @@ function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, pai
     paint: paint ?? ((f, display) => (painted.push({ f, display }), { uploaded: painted.at(-2)?.f !== f })),
     budget,
     paintAfter,
+    exactRetryMs,
   });
   c.client = {
     requestFrame: (i) => (calls.push(`ask ${i}`), Promise.resolve(frame(i))),
@@ -551,6 +552,67 @@ test("a failed exact request can be asked again on the same frame", async () => 
   assert.equal(r.labels().at(-1), "lossless");
 });
 
+/** A rejected exact ask: lost (the downloader's `lost`: no frame came), or refused by the server. */
+const rejected = (message, lost) => {
+  const p = Promise.reject(Object.assign(new Error(message), lost && { lost }));
+  p.catch(() => {});
+  return p;
+};
+const lostAsk = () => rejected("frame 0 unavailable: the session was lost and could not be re-dialled", true);
+
+/** A lost exact ask is asked again once, and the label says asking, never failed, until the frame comes. docs/client/design.md §Decided */
+test("a lost exact ask is asked again once, the label asking until the frame comes", async () => {
+  const answers = [lostAsk(), Promise.resolve(exactFrame(1))];
+  const r = optimalRig(() => answers.shift(), { exactRetryMs: 20 });
+  await r.c.show(1);
+  const asked = r.c.showExact();
+  await new Promise((done) => setTimeout(done, 5));
+  await r.c.repaint();
+  await asked;
+  assert.deepEqual(r.exactAsks, [1, 1]);
+  const runs = r.labels().filter((q, k, a) => q !== a[k - 1]);
+  assert.deepEqual(runs, ["optimal", "asking", "lossless"]);
+  assert.ok(!r.events.some(([t]) => t === "failed"));
+});
+
+/** One re-ask only: lost again, the label is failed with the transport's reason. */
+test("an exact ask lost twice is failed after its one re-ask", async () => {
+  const r = optimalRig(lostAsk, { exactRetryMs: 0 });
+  await r.c.showExact();
+  assert.deepEqual(r.exactAsks, [0, 0]);
+  assert.equal(r.labels().at(-1), "failed");
+  assert.match(r.events.findLast(([t]) => t === "failed")[1].reason, /could not be re-dialled/);
+});
+
+/** A refusal by the server is its answer, which asking again repeats: it is not asked again. */
+test("an exact ask the server refused is not asked again", async () => {
+  const r = optimalRig(() => rejected("frame 0 unavailable: no such frame", false), { exactRetryMs: 0 });
+  await r.c.showExact();
+  assert.deepEqual(r.exactAsks, [0]);
+  assert.equal(r.labels().at(-1), "failed");
+});
+
+/** A frame that came and failed its check is a verdict, not a lost ask: it is not asked again. */
+test("an exact frame that failed its check is not asked again", async () => {
+  const r = optimalRig((i) => Promise.resolve(exactFrame(i, false)), { exactRetryMs: 0 });
+  await r.c.showExact();
+  assert.deepEqual(r.exactAsks, [0]);
+  assert.equal(r.labels().at(-1), "failed");
+});
+
+/** A reader who leaves the frame, or goes back to optimal quality, ends the re-ask. */
+test("leaving the frame ends the re-ask of a lost exact ask", async () => {
+  for (const leave of [(c) => c.showOptimal(), (c) => c.show(1)]) {
+    const r = optimalRig(lostAsk, { exactRetryMs: 20 });
+    const asked = r.c.showExact();
+    await new Promise((done) => setTimeout(done, 5));
+    await leave(r.c);
+    await asked;
+    assert.deepEqual(r.exactAsks, [0]);
+    assert.equal(r.labels().at(-1), "optimal");
+  }
+});
+
 /**
  * A depth cut's frames reach the painter with their shift, the exact frame painted in place without one; its window
  * from the decoded range and the sample under the cursor are at full depth.
@@ -634,6 +696,41 @@ test("a scroll through a group after a jump into it asks nothing", async () => {
   }
 });
 
+/**
+ * Keep-ahead's order: moving, the reader's group, then the groups ahead by distance, then behind; still, nearest first.
+ * Its decode part is the groups the window holds, at least two. Mutants: no side term; no floor of two groups.
+ */
+test("keep-ahead ranks the groups ahead of a moving reader first, and decodes the window's groups", () => {
+  const groupsOf = (order) => [...new Set(order.map((i) => i >> 3))].join();
+  const forward = windowOrder(20, 50, 16, 8, new Set(), 1);
+  assert.equal(groupsOf(forward.order), "2,3,4,5,6,1,0");
+  assert.equal(forward.decode, 16);
+  assert.equal(forward.order.length, 50);
+  assert.equal(groupsOf(windowOrder(20, 50, 16, 8, new Set(), -1).order), "2,1,0,3,4,5,6");
+  assert.equal(groupsOf(windowOrder(20, 50, 16, 8).order), "2,3,1,4,0,5,6");
+  assert.equal(windowOrder(20, 50, 4, 8).decode, 16);
+  assert.deepEqual(windowOrder(5, 12, 3, 1, new Set(), 1).order.slice(0, 5), [5, 6, 7, 8, 9]);
+  assert.equal(windowOrder(5, 12, 3, 1).decode, 3);
+});
+
+/**
+ * Under keep-ahead the store is sent the whole series, the frames to decode first and counted; a frame past the
+ * budget is let go from outside the decode part only. Mutant: the store's wanted set is the whole order.
+ */
+test("keep-ahead sends the series with its decode count, and the store holds the decode part", () => {
+  const sent = [];
+  const c = new Controller({ meta: { frameCount: 12, width: 3, height: 2 }, fillMode: true, keepAhead: true, budget: 3, size: { width: 2, height: 3, dpr: 1 }, emit: () => {}, paint: () => ({}) });
+  c.store.downloader = { want: (misses, decodeFirst) => sent.push([misses.length, decodeFirst]) };
+  c.show(5);
+  assert.deepEqual(sent.at(-1), [12, 3]);
+  c.show(6);
+  assert.deepEqual(sent.at(-1), [12, 3]);
+  for (const i of [5, 6, 7, 8]) c.take(frame(i));
+  assert.deepEqual([5, 6, 7, 8].filter((i) => c.store.has(i)), [6, 7, 8]);
+  c.show(7);
+  assert.deepEqual(sent.at(-1), [9, 1]);
+});
+
 let failed = 0;
 /**
  * One reader's `l` and its retry run the label through every state in order: optimal, asking, failed when the exact
@@ -714,10 +811,10 @@ test("a shown frame's route and WebCodecs refusal reach the overlay", async () =
   assert.equal(about.refusal, "undecodable: not a key frame");
 });
 
-/** `?metrics=1`: the window held, the frames held ahead in the reading direction, the means of wire, decode and paint times, the frames read from the cache, and the downloader's answer. */
+/** `?metrics=1`: the window held, the frames decoded ahead in the reading direction, the means of wire, decode and paint times, the frames read from the cache, and the downloader's answer. */
 test("the metrics count what arrived and what is held ahead", async () => {
   const { c } = rig({ frames: 8, paint: () => ({ ms: 4 }) });
-  c.client.metrics = async () => ({ link: { rttMs: 7 }, cached: 2 });
+  c.client.metrics = async () => ({ link: { rttMs: 7 }, arrivals: { bytes: 9, frames: 3 }, cached: { ahead: 2, decoded: 1 } });
   const at = (i, stamps) => ({ ...frame(i), info: { ...frame(i).info, stamps } });
   c.take(at(3, { wireMs: 10, decodeStart: 100, decodeEnd: 106 }));
   c.take(at(4, { wireMs: 30, decodeStart: 200, decodeEnd: 202 }));
@@ -726,11 +823,11 @@ test("the metrics count what arrived and what is held ahead", async () => {
   await c.show(3);
   await c.show(4);
   let m = await c.metrics();
-  assert.deepEqual([m.ahead, m.fromCache, m.wireMs, m.decodeMs, m.paintMs, m.cached, m.link.rttMs], [1, 1, 20, 4, 4, 2, 7]);
+  assert.deepEqual([m.decodedAhead, m.fromCache, m.wireMs, m.decodeMs, m.paintMs, m.cached.ahead, m.arrivals.bytes, m.link.rttMs], [1, 1, 20, 4, 4, 2, 9, 7]);
   assert.deepEqual([m.have, m.total], [4, 8]);
   await c.show(3);
   m = await c.metrics();
-  assert.equal(m.ahead, 0, "stepping back, frame 2 is not held");
+  assert.equal(m.decodedAhead, 0, "stepping back, frame 2 is not held");
 });
 
 for (const [name, fn] of tests) {

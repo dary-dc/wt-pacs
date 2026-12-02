@@ -11,8 +11,11 @@ export class FrameStore {
   #wanted = new Set();
   /** The misses last sent, in their order. */
   asked = [];
+  /** Of those, how many lead the rest as the frames to decode: keep-ahead's, the downloader keeps the rest coded. */
+  askedDecoded = 0;
   /** Of those, the ones not yet arrived or withheld: a want whose misses equal these is not sent again. */
   #owed = [];
+  #owedDecoded = 0;
   /** Frames not delivered or refused, by index, with why: never asked again (a lost ask is first asked once more). */
   withheld = new Map();
   /** The index the memory window is centred on; past the budget, the frame farthest from it goes first. */
@@ -41,28 +44,37 @@ export class FrameStore {
   put(i, frame, ack = () => {}) {
     if (this.#frames.has(i)) return void ack();
     this.#frames.set(i, frame);
-    this.#owed = this.#owed.filter((k) => k !== i);
+    this.#forget(i);
     while (this.#frames.size > this.#budget) this.#frames.delete(this.#farthest());
     this.#settle(i);
     this.#arrived(i, frame);
     ack();
   }
 
-  /** The controller's want, in its order: its misses replace the last ones sent, unless they are the same. Returns them. */
-  want(order) {
+  /** The controller's want, in its order, its first `decodeFirst` frames the ones held: its misses replace the last ones sent, unless they are the same. Returns them. */
+  want(order, decodeFirst = order.length) {
     this.#order = order;
-    this.#wanted = new Set(order);
+    this.#wanted = new Set(order.slice(0, decodeFirst));
     const misses = order.filter((i) => !this.#frames.has(i) && !this.withheld.has(i));
-    if (same(misses, this.#owed)) return misses;
+    const decoded = misses.filter((i) => this.#wanted.has(i)).length;
+    if (same(misses, this.#owed) && decoded === this.#owedDecoded) return misses;
     this.asked = this.#owed = misses;
-    this.downloader?.want(misses);
+    this.askedDecoded = this.#owedDecoded = decoded;
+    this.downloader?.want(misses, decoded);
     return misses;
   }
 
   /** The downloader from now on; `sent`, the want that rode its start, followed by any miss found since. */
   link(downloader, sent) {
     this.downloader = downloader;
-    if (!same(this.#owed, sent)) downloader.want(this.#owed);
+    if (!same(this.#owed, sent)) downloader.want(this.#owed, this.#owedDecoded);
+  }
+
+  #forget(i) {
+    const at = this.#owed.indexOf(i);
+    if (at < 0) return;
+    this.#owed = this.#owed.filter((k) => k !== i);
+    if (at < this.#owedDecoded) this.#owedDecoded -= 1;
   }
 
   /** Resolves once frame `i` is here or has failed. */
@@ -74,13 +86,13 @@ export class FrameStore {
 
   /** Frame `i` no longer owed by the downloader, so the next want sends it again. */
   lost(i) {
-    this.#owed = this.#owed.filter((k) => k !== i);
+    this.#forget(i);
   }
 
   withhold(i, reason) {
     this.withheld.set(i, reason);
     this.asked = this.asked.filter((k) => k !== i);
-    this.#owed = this.#owed.filter((k) => k !== i);
+    this.#forget(i);
     this.#settle(i);
   }
 
