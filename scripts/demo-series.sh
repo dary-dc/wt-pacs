@@ -13,7 +13,6 @@ DATA="${DATA:-$ROOT/lab/av1/data}"
 SETS=(dbts_a1 dbts_b1 dbts_c1)
 QS=(8 24)
 GS=(1 8 16)
-CUT_SETS=(dbts_a1 dbts_c1)
 start=$SECONDS
 
 [[ -x "$BUILD/aom-3.15.1/bin/aomenc" && -f "$BUILD/payload/libdecode.so" ]] || BUILD="$BUILD" "$ROOT/ingest/tools.sh"
@@ -32,8 +31,10 @@ ingest() {  # SET ID [ingest_coded.py's options]
   echo "$id $((SECONDS - t))" >>"$OUT/seconds"
 }
 
-series() {  # SET: each optimal-quality series as "ID Q G"
-  local cut=$([[ " ${CUT_SETS[*]} " == *" $1 "* ]] && echo -cut)
+series() {  # SET: each optimal-quality series as "ID Q G", ID ending -cut where the ingest cuts the set
+  local cut
+  cut=$(PYTHONPATH="$ROOT/ingest/coded-frames:$ROOT/lab/av1" "$PY" -c \
+    'import sys, pathlib, ingest, size; print("-cut" * ingest.cut(size.Set(pathlib.Path(sys.argv[1]))))' "$DATA/$1")
   for q in "${QS[@]}"; do for g in "${GS[@]}"; do echo "$1-q$q-g$g$cut $q $g"; done; done
 }
 
