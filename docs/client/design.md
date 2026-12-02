@@ -19,16 +19,16 @@ downloader worker ◄── want {ordered misses} · ack ───────�
 exact series: a second downloader, one decoder, no fill ── the exact frame ──► held beside the store
 ```
 
-| module | owns | `?view=page` (the default) | `?view=worker` |
-| --- | --- | --- | --- |
-| downloader | the session, a record per owed frame, survival, the cache of coded frames, the wire; the want's misses read from the cache or sent as asks or runs | its worker | its worker |
-| decoders | decode; the XXH3-64 check against the ingest's digest; the samples written once | nested workers of the downloader | the same |
-| controller | the current frame, the want and its order, the cine clock, the quality label | the page | the view worker |
-| frame store | where a frame comes from: memory, then the downloader; acks a frame once held | the page | the view worker |
-| paint | WebGL2, the VOI table, window, invert, pose | the paint worker | a module of the view worker |
-| pairing | an optimal-quality series and its exact series, refused by name unless of the same source | the page (`viewer/pair.js`) | the same |
-| load report | *proposed, not built* (#370): a sampled record of a page load, rate 0 by default | the page | the same |
-| safety report | *decided 2026-11-14, not built*: every exactness failure, never sampled | the page | the same |
+| module | owns | where it runs (one view since 2026-12-02, [`../lines/client.md`](../lines/client.md) §One view) |
+| --- | --- | --- |
+| downloader | the session, a record per owed frame, survival, the cache of coded frames, the wire; the want's misses read from the cache or sent as asks or runs | its worker, started and dialled by the page |
+| decoders | decode; the XXH3-64 check against the ingest's digest; the samples written once | nested workers of the downloader |
+| controller | the current frame, the want and its order, the cine clock, the quality label | the view worker |
+| frame store | where a frame comes from: memory, then the downloader; acks a frame once held | the view worker |
+| paint | WebGL2, the VOI table, window, invert, pose | a module of the view worker |
+| pairing | an optimal-quality series and its exact series, refused by name unless of the same source | the page (`viewer/pair.js`) |
+| load report | *proposed, not built* (#370): a sampled record of a page load, rate 0 by default | the page |
+| safety report | *decided 2026-11-14, not built*: every exactness failure, never sampled | the page |
 | checked as coded | *proposed, not built* (#368): the optimal-quality frame checked against its coded reconstruction | the decoders | the same |
 
 Built on `claude/unified-client`: both views, the pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal,
