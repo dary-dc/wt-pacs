@@ -109,9 +109,11 @@ picks no code (row RELEASE-WS-SWITCH, 2026-12-02). It adds the third name, **`"w
 (`dist/ws-session.js`), so one page can compare it with WebTransport on the same series; the default is unchanged
 and a plain link never fetches its bundle. It answers only where the server runs with `--websocket`
 ([`../deploy/README.md`](../deploy/README.md)), and a WebSocket cannot pin a certificate by hash: on the dev
-certificate the browser refuses it, so it needs a certificate the browser trusts. `crafted.mjs` holds it: `?client=ws`
-opens one WebSocket to the transport file's URL and dials no QUIC; `?client=rust` is refused by name; four mutants
-killed. The race (`race-session.js`) stays the contract's and the lab's.
+certificate the browser refuses it, so it needs a certificate the browser trusts. The page's policy names each
+transport origin as `wss:` too: Chromium refused `wss://h:p/` under `connect-src https://h:p` (measured, Playwright's
+1.63 build). `crafted.mjs` holds it: under the web image's own policy, `?client=ws` opens one WebSocket to the
+transport file's URL and dials no QUIC, and a plain link fetches no WebSocket bundle; `?client=rust` is refused by
+name; five mutants killed, and `dev-server.test.py` fails the dev host's policy without `wss:`. The race (`race-session.js`) stays the contract's and the lab's.
 
 *Decided since, not on this branch (noted 2026-11-14):* the owner judged on 2026-10-19 that which code the page runs
 is a fact about the page, decided when it is rendered, not by the transport server at runtime. So the page's HTML
