@@ -22,9 +22,12 @@ const FORMS = {
   CLEAN: ["--delay-ms", "1", "--rate-kbit", "90000", "--queue-pkts", "300"],
   LTE: ["--delay-ms", "19", "--rate-kbit", "50000", "--queue-pkts", "3300", "--loss", "0.1"],
   LOSS: ["--delay-ms", "20", "--rate-kbit", "20000", "--queue-pkts", "200", ...ge(1)],
+  // Loss-free deep FIFOs, 46 ms idle round trip: where row 211 measured uncapped asks first's fill above shared's.
+  DEEP103: ["--delay-ms", "23", "--rate-kbit", "103000", "--queue-ms", "360"],
+  DEEP18: ["--delay-ms", "23", "--rate-kbit", "18000", "--queue-ms", "800"],
 };
-// Units: [label, server]. AA is the parent again, the noise rule's A/A arm.
-const UNITS = (env.ARMS || "P,AA,A").split(",").map((u) => ({ P: ["P", "parent"], AA: ["AA", "parent"], A: ["A", "af"] })[u]);
+// Units: [label, server]. AA is the parent again, the noise rule's A/A arm; A6 is A under a 6 MiB send window.
+const UNITS = (env.ARMS || "P,AA,A").split(",").map((u) => ({ P: ["P", "parent"], AA: ["AA", "parent"], A: ["A", "af"], A6: ["A6", "af6"] })[u]);
 const { order } = await import(path.join(TREE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
@@ -59,10 +62,12 @@ for (const [name, port] of [["lossy", 5433], ["exact", 5434]]) {
 }
 const certArgs = ["--cert-pem", path.join(TREE, "server/dev-cert/cert.pem"), "--key-pem", path.join(TREE, "server/dev-cert/key.pem")];
 // Each arm's [lossy, exact] ports.
-const PORTS = { parent: [4433, 4434], af: [4443, 4444] };
-const BINS = { parent: env.PARENT_BIN, af: env.AF_BIN };
-const servers = Object.entries(PORTS).flatMap(([arm, [lossy, exact]]) => [[lossy, ID], [exact, EXACT]].map(([port, id]) =>
-  run("taskset", ["-c", "0-2", BINS[arm], "--port", String(port), "--series", path.join(DIR, `${id}.sbnd`), ...certArgs], TREE,
+const PORTS = { parent: [4433, 4434], af: [4443, 4444], af6: [4453, 4454] };
+const BINS = { parent: env.PARENT_BIN, af: env.AF_BIN, af6: env.AF_BIN };
+const ARGS = { parent: [], af: [], af6: ["--send-window-bytes", "6291456"] };
+const used = new Set(UNITS.map(([, arm]) => arm));
+const servers = Object.entries(PORTS).filter(([arm]) => used.has(arm)).flatMap(([arm, [lossy, exact]]) => [[lossy, ID], [exact, EXACT]].map(([port, id]) =>
+  run("taskset", ["-c", "0-2", BINS[arm], "--port", String(port), "--series", path.join(DIR, `${id}.sbnd`), ...ARGS[arm], ...certArgs], TREE,
     path.join(RUN, `${arm}-${port}.log`))));
 const hosts = [run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", "8765",
   "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),

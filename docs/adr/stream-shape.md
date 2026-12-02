@@ -74,6 +74,23 @@ ultrasound clip); one 4-vCPU cloud container, headless Chromium, software decode
 userspace relay, its three link models *assumed*, not a radio; 9 rounds a cell. No phone, Firefox, Safari or real
 link; the WebSocket path is not touched and not timed.
 
+**The deep-FIFO timing, pre-registered before its rows** (2026-12-02, RELEASE-ASKS-FIRST-FIX; the review's B1). The
+three forms above have no loss-free deep queue at 100 Mbit/s or more, the cell where the repository has measured the
+uncapped shape's fill above `shared`'s: row 211 (`../native/quic-compared.md` §9.7 *Measured*, another rig, Chromium
+141, `dbt10_ea1141`, decoding off) read fill 1 589 against 1 432 ms at 103 Mbit/s behind a 360 ms FIFO (+11 %) and
+6 493 against 6 386 ms at 18 Mbit/s behind 800 ms (+1.7 %), and row 180 (§9.5) the ask ×1.05 at 103/360. Two more
+forms, both planes, no random loss: **DEEP103** (23 ms one way, 103 Mbit/s, `--queue-ms 360`) and **DEEP18** (23 ms,
+18 Mbit/s, `--queue-ms 800`). Arms: **P** the release's server (`claude/eval-release` `d5def12b7`), **AA** P again,
+**A** this branch merged with it; the page, fixtures, cells J1, J3 and F, measures, 9 Williams rounds and the noise
+rule as above. Predictions (*theory*, §9.7: Cubic fills the FIFO in both arms, 4.6 MB at 103/360 and 1.8 MB at
+18/800, under Chromium's 6 MiB stream credit that bounds `shared`): F a tie on both forms, though row 211's +11 % at
+103/360 is the measured cost this timing looks for; J1 and J3 better or a tie (the ask waits behind the FIFO in both
+arms, behind the fill written but unsent only in P); first picture a tie. **Rule:** nothing worse on any cell, then
+asks first ships uncapped. Something worse: **A6**, A with `--send-window-bytes 6291456` (page-runs' WT-AF), is timed
+against P on every cell of all five forms; nothing worse, and A6 is the change with that window as the default;
+anything worse, and asks first stays out of this release. §9.7's side rows measured that cap costing asks first's
+fill 31–42 % on shallow queues, so A6 is predicted to fail CLEAN or LOSS's F.
+
 **Tests.** `link.rs`: every ask ranks above every fill frame. `server.rs`
 `an_ask_finishes_ahead_of_the_fill_queued_before_it`: with the fill written and the server's datagrams dropped while
 the ask comes, the asked frame finishes in the first half; asks at the fill's rank, or the ranks swapped, fail it.

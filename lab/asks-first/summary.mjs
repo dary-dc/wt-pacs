@@ -35,7 +35,7 @@ for (const key of keys) {
     const floor = aa.length ? Math.abs(median(aa) / median(p) - 1) : 0;
     const tol = Math.max(30 / median(p), 0.05, floor);
     const parts = [`  ${name.padEnd(10)} P ${median(p).toFixed(0)} (n ${p.length})`];
-    for (const label of ["AA", "A"]) {
+    for (const label of ["AA", "A", "A6"]) {
       const v = by(label).map(get).filter(Number.isFinite);
       if (!v.length) continue;
       const [lo, hi] = interval(v, p);
