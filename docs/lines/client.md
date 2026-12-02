@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-02 (§Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-02 (§Open 2, WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -40,6 +40,12 @@ on lossy wireless; bit-exact; fill and latency both count.
    ([`optimal-quality.md`](optimal-quality.md)).
 2. The cache arm in the view worker, with credits and eviction; the cine clock picking the frame by elapsed time;
    the remaining asking patterns (`docs/adr/frame-path.md` §Target; asking policy #298, proposed).
+   2026-12-02 (WINDOW-V1-COMMIT, `docs/queue/WINDOW-V1-COMMIT/answer.md`, theory on the repository's rows): an ask
+   waits behind the bytes written to quinn before it (the shared stream: up to 6 MiB; window v0's keep part: one group,
+   J1's +1.46 s LTE, +5.5 s LOSS) and the link's queue (~0 on LTE and LOSS, up to 0.8 s behind deep FIFOs). Ranked:
+   the ask's stream rank with a run an ask does not end (ask > decode part > keep part, a wire change), a send cap
+   following cwnd, a smaller keep run, a paced keep part, the ended run. Asks first's slower fill after a jump at
+   18 Mbit/s fits the client re-asking ~1.9 overtaken frames (0.88 MB, 0.39 s against +0.40 s measured; not shown).
 3. Not scheduled (§Target's open table): misses fragmented into one-frame runs; several viewports on one WebGL2
    context; AV1 groups and previews in the store; a read-back that throws; phones' decoder count.
 4. The owner's calls: a series without digests (store `unchecked`, or decode again); exactness after a mismatch
