@@ -11,13 +11,14 @@ const settle = async () => { for (let k = 0; k < 20; k++) await new Promise((r) 
 /**
  * A controller over the real downloader on a series of `n` frames in groups of `g`, its window `budget` frames; `wire` counts each frame the
  * transport delivers. A fill pauses before frame `pauseAt` until `resume()`, and any later message ends it, as the server's does (docs/WIRE.md
- * §An ask during a fill).
+ * §An ask during a fill). `decodeIn(ms)` makes each later decode take `ms`.
  */
 async function world(tag, { n, g, budget, pauseAt = -1 }) {
   const wire = [];
   const failed = [];
   let paused = null;
   let fills = 0;
+  let decodeMs = 0;
   const send = (index, cb) => (wire.push(index), cb({ frameIndex: index, bytes: new Uint8Array(4), timing: {} }));
   const fillFrames = async (from, to, onFrame) => {
     const fill = ++fills;
@@ -48,11 +49,13 @@ async function world(tag, { n, g, budget, pauseAt = -1 }) {
     postMessage(m) {
       if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
       if (m.kind !== "decode") return;
-      queueMicrotask(() => {
+      const decoded = () => {
         const info = { pixels: new Uint8Array(1).buffer, width: 1, height: 1, bits: 8, components: 1, signed: false, min: 0, max: 0, exact: null, stamps: {} };
         c.take({ frameIndex: m.index, info, ack: () => downloader({ kind: "ack", index: m.index, gen: m.gen }) });
         this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } });
-      });
+      };
+      if (decodeMs) setTimeout(decoded, decodeMs);
+      else queueMicrotask(decoded);
     }
     terminate() {}
   };
@@ -65,7 +68,7 @@ async function world(tag, { n, g, budget, pauseAt = -1 }) {
   await downloader({ kind: "dial", url: "https://x.invalid/", certHash: "ab" });
   c.link({ want: (indices) => downloader({ kind: "want", indices }), requestFrame() {}, cancel() {} }, sent);
   await settle();
-  return { c, wire, failed, resume: () => paused?.() };
+  return { c, wire, failed, resume: () => paused?.(), decodeIn: (ms) => (decodeMs = ms) };
 }
 
 /** Steps `path` one frame at a time, each step's frame here before the next: the frames the wire delivered meanwhile, in order. */
@@ -138,6 +141,22 @@ test("a group in flight when the want moves is not asked again from its keyframe
   await walk(w, [20, 21, 22, 23]);
   assert.ok(once(w.wire), `frames on the wire: ${w.wire}`);
   assert.deepEqual(w.failed.map((m) => m.reason), []);
+});
+
+/** A jump into a group whose frames are here but still decoding, at 40 ms a decode: none of the group crosses the wire again, the frames it already acknowledged included, and the want after it is served. */
+test("a group still decoding when the want moves is not asked again from its keyframe", async () => {
+  for (const after of [45, 60, 90]) {
+    const w = await world(`decoding-${after}`, { n: 50, g: 8, budget: 15, pauseAt: 16 });
+    await walk(w, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    w.decodeIn(40);
+    w.resume();
+    await new Promise((r) => setTimeout(r, after));
+    w.c.show(21);
+    await new Promise((r) => setTimeout(r, 1500));
+    assert.ok(once(w.wire), `jump at ${after} ms, frames on the wire: ${w.wire}`);
+    assert.deepEqual(w.failed.map((m) => m.reason), []);
+    for (let i = 21; i < 32; i++) assert.ok(w.c.store.has(i), `jump at ${after} ms, frame ${i} is here`);
+  }
 });
 
 for (const [name, fn] of tests) {
