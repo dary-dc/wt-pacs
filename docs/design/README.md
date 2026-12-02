@@ -3,7 +3,7 @@
 The entry for the owner and the team, 2026-12-04: what the system is, the decisions that shape it most, what we do
 not know, and what next week asks. Plain words first; every number keeps its label (**measured**, **derived**,
 **theory**, **source**) and the fixture it came from. A *frame* is one slice of a DBT stack or one picture of a clip.
-State as of 2026-12-02 15:30 UTC; a decision's own page is where it is kept current, not here.
+State as of 2026-12-02 15:10 UTC; a decision's own page is where it is kept current, not here.
 
 ## What it does
 
