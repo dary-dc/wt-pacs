@@ -5,7 +5,7 @@ WebTransport is the one wire** (§1), **why the reader's asks go before the bulk
 (§3), and **how the server reads a frame** (§4). Written 2026-12-02 by row DESIGN-PAGES-WIRE from pushed results
 only; nothing was run for it. Every number keeps its label: **measured** (a row timed it), **derived** (computed from
 measured inputs), **theory** (from a model or a source, untested here), **source** (quoted). Fixtures and limits
-close the page (§5). Words are the [glossary](../glossary.md)'s; the map of all decisions is [`README.md`](https://github.com/dary-dc/wt-pacs/blob/c7f1caf8a0d4090da7f9583707c78cefb60d74bb/docs/design/README.md) (PR 465).
+close the page (§5). Words are the [glossary](../glossary.md)'s; the map of all decisions is [`README.md`](README.md). Corrected 2026-12-02 by DESIGN-PAGES-FIX against the state of 15:30 UTC.
 What is sent (the AV1 view, the exact series, the resolution preview) is [`delivery.md`](delivery.md); what the
 browser does with it, [`client.md`](client.md).
 
@@ -15,7 +15,7 @@ browser does with it, [`client.md`](client.md).
 frame of the series travels on **one shared stream**, each as an envelope: its length, its index, its stored coded
 bytes unchanged ([`WIRE.md`](../WIRE.md)). The reader's asks go up a separate control stream. A WebSocket (TCP)
 carrying the same bytes is built and off; `?client=ws` on the page's URL picks it, to compare the two on one link
-(PR 464, under review).
+(PR 464, merged 12-02).
 
 **The mechanism** ([`transport/design.md`](../transport/design.md) §What it is):
 
@@ -25,7 +25,7 @@ flowchart LR
     D["downloader worker<br/>one record per owed frame"]
   end
   subgraph server["series server, one UDP port"]
-    E["quinn endpoint<br/>Cubic, GSO 24 a send"]
+    E["quinn endpoint<br/>cubic-restart, GSO 24 a send"]
     P["planner<br/>asks in hand, the fill between them"]
     R["read path"]
   end
@@ -39,9 +39,9 @@ flowchart LR
 
 | | WebTransport (QUIC) | WebSocket (TCP) | for us |
 | --- | --- | --- | --- |
-| ready to ask | **2.12** round trips (**measured**, early SETTINGS on) | 3: TCP, TLS 1.3, Upgrade (**derived**) | one round trip a session to QUIC, and on every re-dial |
+| ready to ask | in Chromium **2.1–2.5** round trips with early SETTINGS on, 3.0 without (**measured**, [`ARCHITECTURE.md`](../ARCHITECTURE.md) §Early SETTINGS); the native client 2.12 | 3: TCP, TLS 1.3, Upgrade (**derived**) | one round trip a session to QUIC, and on every re-dial |
 | a lost packet | holds every later frame: they share one stream | holds every later byte | a **tie**: frame gap p99 1 368 ms on QUIC against 1 522 on TCP at 1 % loss, same controller (**measured**) |
-| CPU a byte | about 2× TCP's (**source**, Google 2017) | kernel and card offloads | Chromium's receive ~9.8 ms CPU a MB (**measured**, cloud rig) |
+| CPU a byte | server CPU about 2× TLS/TCP's after Google's optimizations (**source**, Langley et al., SIGCOMM 2017) | kernel and card offloads | Chromium's receive ~9.8 ms CPU a MB (**measured**, cloud rig) |
 | throughput | ties below ~500–600 Mbit/s; up to 45.2 % slower at 1 Gbit/s on desktops (**source**, Zhang et al. 2024) | — | our phone's QUIC moved ≥ ~490 Mbit/s (**derived** from its 1.74 s exact fill) |
 | phone moves Wi-Fi → cellular | Chrome's WebTransport has no migration code (**source**, read) | the connection dies | **both end the session**; the downloader re-dials |
 | 0-RTT resume | never: 0 PSKs offered in 216 Chrome dials (**measured**) | not read for Chrome | neither |
@@ -53,11 +53,17 @@ HTTP/3 `fetch` a frame at a time: the same QUIC stack in Chromium, untested here
 more time at 250 KB on a real path, from quinn's retransmit order (**measured**, [`stream-shape.md`](../adr/stream-shape.md)).
 A race of both carriers: built (`race-session.ts`), opt-in, unmeasured on a field failure rate.
 
-**Open.** No WebSocket fill has been timed at a fast clean rate against QUIC; the comparison that would decide it is
-written (link profiles P7 below) and is next week's. Safari's WebTransport is unmeasured; by report iOS stalls a
-session after 16 MB.
+**Timed since, 12-02** (**measured**, `dbts_b1-q8-g8`, 11 rounds a profile against an A/A, the cloud stand-in on a
+userspace packet relay, [WS-VS-WT-CELLS](https://github.com/dary-dc/wt-pacs/blob/e1f56458408749b092ebdc3298a5e54042adfd4c/docs/queue/WS-VS-WT-CELLS.md)):
+at 90 Mbit/s and 2 ms the WebSocket's fill and scroll tie WebTransport's; at 20 Mbit/s, 40 ms and 1 % loss its first
+picture ties (777 against 830 ms), not the round trip later P7 predicts, and its fill is not conclusive.
 
-**The question the team will ask: "Isn't QUIC faster than TCP?"** Not for our traffic. QUIC's two usual wins, a lost
+**Open.** Nothing above 90 Mbit/s and nothing on a real link is timed for the carrier; that is P7 (link profiles,
+below), next week's. Safari's WebTransport is unmeasured; iOS stalls a session after 16 MB (**source**, WebKit bug
+319818, open), which the client's opt-in `recycleAtBytes` re-dials ahead of.
+
+**The question the team will ask: "Isn't QUIC faster than TCP?"** Not for our traffic (**theory**, from the sources
+above). QUIC's two usual wins, a lost
 packet holding only its own stream and a connection surviving a network change, are ones our page does not get: our
 frames share one stream, and Chrome's WebTransport does not migrate. What it does win is about one round trip at the
 start; what it costs is processor time on both ends. So we keep it, measure the WebSocket against it next week, and
@@ -91,22 +97,24 @@ sequenceDiagram
 
 **The numbers.**
 
-* The frames a reader needs first arrive in **0.30–0.68** of the time of a plain sequential fill, in every pair, for
-  **two round trips** on the whole fill (+72–113 ms over 40 ms on tomosynthesis) (**measured**, HTJ2K and AV1, 5–50
+* The frames a reader needs first arrive in **0.30–0.68** of the time of a plain sequential fill for HTJ2K, in every
+  pair, for **two round trips** on the whole fill (+72–113 ms over 40 ms on tomosynthesis); AV1's within 0.05 of it,
+  but "AV1's ratio is the larger at 4× on 50 Mbit (0.51–0.77)", where its decode is the clock (**measured**, 5–50
   Mbit/s emulated, [`av1/README.md`](../av1/README.md) §The order frames are asked in).
 * The ask in the URL: **−1.06 round trips** to a fill's first frame at 1×, −1.52 at 4× (**measured**, 40–160 ms,
   [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The opening ask).
 * **What an ask waits behind**: the fill already written to quinn, up to Chromium's 6 MiB stream credit, so
-  W ≈ 6 MiB ÷ *G* + one round trip: **2.8 s at 18 Mbit/s, 0.49 at 103, 0.23 at 218, 0.08 at 600** (**derived**,
-  [`link-conditions.md`](../transport/link-conditions.md) item 9). That drain is the asks-first rule's one real cost
-  on a slow link.
+  W ≈ 6 MiB ÷ *G* + one round trip. The drain alone: **2.8 s at 18 Mbit/s, 0.49 at 103, 0.23 at 218, 0.08 at 600**
+  (**derived**, [`link-conditions.md`](../transport/link-conditions.md) item 9; 600 from link profiles §6). Checked on
+  the relay at 103 Mbit/s and 46 ms: 537 ms against the formula's 0.54 s (**measured**, `link-conditions.md`). That
+  drain is the asks-first rule's one real cost on a slow link.
 * A group already on the wire is no longer asked again from its keyframe when the want moves (PR 453, merged):
   34 against 58 slices sent, 0.7 against 11.4 s waited (**measured**, stand-in, [`client.md`](client.md) §3).
 
 **Alternatives.** One server queue in which an ask moves its frame to the front, with a send window that follows the
-congestion window: an ask in **×0.32–0.90** of today's time, better in 25 of 28 cells, the fill **+45 ms** worse in
-one (**measured**, [`ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md)); a lab flag, off, the owner's
-call open. Paced asks with no fill (the drain bounded by a few frames, not 6 MiB): untested in a browser. The server
+congestion window: an ask in **×0.32–0.90** of today's time, better in 25 of 28 cells, the fill worse in two: **+45
+ms** (strict +54) and +14 ms (round-paired only) (**measured**, [`ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md));
+a lab flag, off, the owner's call open. Paced asks with no fill (the drain bounded by a few frames, not 6 MiB): untested in a browser. The server
 choosing the order: rejected, it cannot know where the reader is going.
 
 **Open.** Window v0 ([`client.md`](client.md) §3) changes *what* is asked (whole groups ahead of the scroll, nothing
@@ -119,7 +127,7 @@ second at a typical cellular rate (**derived**).
 
 ## 3 · What the links do to the wire
 
-**What it is.** The target links are characterized in theory only, from published measurements
+**What it is.** The target links are characterized in theory only (**theory**), from published measurements
 ([`link-profiles.md`](https://github.com/dary-dc/wt-pacs/blob/1d237ba9513e444f75a8d687a82b6e789f40b44a/docs/transport/link-profiles.md),
 on `claude/link-profiles-map`, not yet in the release). For the wire, a link is mostly one number, the goodput one
 session gets, plus its round trip; the loss a radio leaves surfaces mostly as delay, because the radio retransmits.
@@ -133,7 +141,7 @@ session gets, plus its round trip; the loss a radio leaves surfaces mostly as de
 | hospital Wi-Fi, wired LAN | no measurement found; LAN ~940 Mbit/s **assumed** | — | as home Wi-Fi; LAN as mmWave |
 | a network blocking UDP | — | — | only the WebSocket connects |
 
-**The mechanism.** Below ~500 Mbit/s the carrier binds nothing; the decoders or the link's bytes do, which is the
+**The mechanism** (**theory**). Below ~500 Mbit/s the carrier binds nothing; the decoders or the link's bytes do, which is the
 delivery page's matter ([`delivery.md`](delivery.md) §1). An exact frame asked after a silence is round trips more
 than bytes: slow start from quinn's 12 000 B initial window, 0.04–0.53 s across the profiles (**derived**).
 
@@ -147,7 +155,7 @@ week's link work (Amendment 2).
 before any run (link profiles §7); P7 is the carrier's: `?client=ws` against WebTransport with the same controller,
 below 500 Mbit/s, fill within ±5 %, WebTransport's first picture earlier by one round trip ± 30 %.
 
-**The question the team will ask: "Will it hold on 5G next week?"** The wire is predicted to: 5G's median sits above
+**The question the team will ask: "Will it hold on 5G next week?"** The wire is predicted to (**theory**): 5G's median sits above
 the line where the phone's decoder, not the link, sets the pace. What is not known is one session's goodput on a
 real cell (mmWave's published median is eight flows at once) and the delay a loaded cell adds; P6 predicts a single
 session on mmWave lands far below that median.
@@ -173,13 +181,16 @@ flowchart TD
 **The numbers** (**measured**, cloud hosts and a workstation, `disk-access.md` §2):
 
 * A cached frame: **60.9 µs** against 152.3 µs on the path it replaced (2.5×).
-* A miss through the ring against the thread pool: **−56 / −70 / −75 %** CPU at depth 1 / 4 / 16.
+* A miss through the ring against the thread pool, **host-dependent**: on the sandbox **−56 / −70 / −75 %** CPU at
+  depth 1 / 4 / 16; on the workstation a tie at depth 1, the pool the cheaper (311 against 326 µs CPU an ask); in the
+  agent container the pool **+106 to +138 %** CPU. "Three hosts, three answers" (`disk-access.md` §2); the production
+  target is untested.
 * A cold fill telling the kernel its next 4 MiB: misses from **59–66 %** to **0.7–1.1 %** of frames.
 * Per session that misses: one file descriptor and 8.7 KiB; the ring takes 15.6 µs to build.
 * A reading session, whole (**measured**, 2026-11-24, `dbts_b1`, clean relay, before PRs 453 and 458): the exact
   series **1.544 s** of server CPU, **291.87 MB** on the wire, peak memory +11.32 MB; the AV1 view 0.817 s and 149.68 MB,
   then still re-asking 6.1 times a frame ([`session-cost.md`](../server/session-cost.md) §Results). Wire ÷ payload
-  1.037–1.04.
+  1.037–1.04 (**derived** in `session-cost.md`).
 
 **Alternatives.** Memory-mapping the file: a page fault freezes every task on its thread (`gap_max` 1.5–4.2 ms cold,
 **measured**). Every read through the ring: **+164.8 %** CPU on a hit (**measured**). Direct I/O: throws away the page
@@ -203,4 +214,5 @@ userspace relay `lab/scripts/link_impair.py`, not a radio; the read path's also 
 on one home Wi-Fi link (≥ 568 Mbit/s, a lower bound) gives the ~490 Mbit/s QUIC figure. The link profiles are
 published measurements of other people's phones, none of a reader in a hospital; the QUIC and TCP comparison is a
 reading of sources plus one loss campaign at 80 ms with 256 000 B asks. The session cost predates the cache and PR
-453. No Safari, no 5G, no handover, no WebSocket fill timed at a fast clean rate, no server at scale.
+453. The carriers' cells ran on one 4-vCPU container through a userspace relay capped at 100 Mbit/s. No Safari, no
+5G, no handover, no carrier timed above 90 Mbit/s, no server at scale.
