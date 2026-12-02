@@ -69,16 +69,19 @@ headless Chromium (version printed), one 4-core container without a GPU (SwiftSh
 `link_impair_check.sh` before each cell. Printed per run: commits, server flags, the relay's arguments and seed,
 coded files' sizes and XXH3, the browser's switches.
 
-**Links** (`lab/delivery/plan.mjs`'s forms, *source*; none is a radio):
+**Links** (`claude/delivery:lab/delivery/plan.mjs`'s forms, *source*, which PREVIEW-RUN carries into `time.mjs`:
+`plan.mjs` is not on `claude/fit-switch`; none is a radio):
 
 | link | form | in this run |
 | --- | --- | --- |
 | CLEAN | 1 ms one way, 90 Mbit/s, 300 pkts | as FIT-SWITCH |
 | LTE | 19 ms, 50 Mbit/s, 3 300 pkts, iid 0.1 % | as FIT-SWITCH (no blackouts) |
-| LOSS | 20 ms, 20 Mbit/s, 200 pkts, Gilbert–Elliott 1 % | the lossy link |
+| LOSS | 20 ms, 20 Mbit/s, 200 pkts, Gilbert–Elliott 1 % | the lossy link, whole windows (not `plan.mjs`'s 8-frame prefix), on the three R cells and `usb_cine` only |
 
 **Cells.** Phone: the four fixtures; desktop: `dbts_b1` and `dbts_c1` only (on `dbts_a1` and `usb_cine` R is E on both
-screens and the screen changes only the paint, so the desktop adds no comparison there). Six (fixture, screen) pairs × three links = 18 cells. **Order**: a Williams
+screens and the screen changes only the paint, so the desktop adds no comparison there). The six (fixture, screen)
+pairs on CLEAN and LTE; on LOSS the three R cells and `usb_cine` only (§11 Fix, N1: the `dbts_a1` and `dbts_c1` phone
+cells test only R = E there, which CLEAN and LTE already test, and their exact fills would reach the cap): **16 cells**. **Order**: a Williams
 square over V, V′, E, R (`lab/order.mjs`, *n* = 4, a period of 4 rounds), **8 rounds** a cell, the cells' order
 rotated each round. Each row carries round, arm and predecessor. A load is capped at 90 s, kept with `capped: true`.
 
@@ -87,20 +90,30 @@ against them as a reader would pay it (round 2's finding that the page's own clo
 paired ratio on one clock; both clocks recorded, as FIT-SWITCH's rows do):
 
 * **first**: the first frame painted;
-* **viewable**: every frame of the memory window (256 MiB: `dbts_b1` 15–16 of 50) painted at least once, in any form
-  (view, level or whole) — *new*: R's FIT-SWITCH fill ended on the wholes, not on the previews;
-* **exact**: every frame of the window whole and digest-checked (E, R); V records none;
+* **viewable**: every frame of **one pinned set**, frames 0 … *w* − 1, painted at least once, in any form (view, level
+  or whole), with *w* = `memoryWindow` of the **exact** series' metadata (`client/view/controller.js`; 256 MiB ÷ (width
+  × height × bytes a sample), capped at the series), the same *w* on every arm of a fixture and printed per load:
+  `dbts_a1` 56 (all), `dbts_b1` 15, `dbts_c1` 54, `usb_cine` 64 (all) (*derived*). Each arm's own window differs (V's
+  depth-cut view on `dbts_c1` holds all 69, V's store keeps at least two groups), so FIT-SWITCH's fill, "each
+  delivery's own", is not this clock. *New*: R's FIT-SWITCH fill ended on the wholes, not on the previews. **A V load
+  ends at *viewable***: V has no exact clock;
+* **exact**: every frame of the pinned set whole and digest-checked (E, R); V records none;
 * **bytes**: received on each session, and dial → last byte.
 
 Per load also: decoder routes, errors, CPU per core at 1 s (the relay's core over 95 % for 3 s or more marks the load
 `saturated`, counted apart and reported, never dropped silently).
 
 **Before any counted row** (calibration, not counted, its output pushed first): each series' bytes and, for V, the
-bytes up to the end of frame 0's group's keyframe (*k*_V); for R, the level-1 prefixes' share *ℓ* on `dbts_b1` and
-`dbts_c1`; one E load a cell to read the relay's start cost *C* and goodput *G* (dial → last byte); `predict.mjs`
-writes the §5 predictions from them and is not changed after.
+bytes up to the end of frame 0's group's keyframe (*k*_V) and the view's bytes for the pinned set's groups; for R, the
+level-1 prefixes' share *ℓ* on `dbts_b1` and `dbts_c1`; one E load a cell to read the start cost *C* (navigation → the
+first frame asked, less E's metadata round trip, so that *C* is V's) and the goodput *G* (dial → last byte), and one V
+load a cell for the view's own goodput *G*′;
+`predict.mjs` writes the §5 predictions from §5's timing model with them and is not changed after.
 
-**Budget** (*derived* from FIT-SWITCH's medians): about 2 h of loads; LTE and LOSS E fills dominate.
+**Budget** (*derived*, rough: FIT-SWITCH's medians, 5 s a load for the context and the guard *assumed*, LOSS goodput
+~5 Mbit/s *theory*): CLEAN ~25 min, LTE ~1 h (the `dbts_a1` and `dbts_c1` exact fills, 37–43 s a load), LOSS ~1 h 10
+min (the `dbts_b1` exact fills, ~50 s; `dbts_c1` desktop's may cap): **about 2 h 30 min to 3 h**. All six LOSS pairs would
+add ~1 h of capped loads (§11 Fix, N1).
 
 ## 4 · Quality, offline
 
@@ -115,7 +128,7 @@ S (`dbts_b1` desktop only, lab only): level 2 (640 × 832) placed up to the scre
 **Two placements**, each applied alike to the arm and to W:
 
 * **P**, the painter as built: bilinear at pixel centres, `gl.LINEAR`, no mipmaps (`client/paint/paint-worker.js`
-  line 114; `quality.py`'s `placed`). The brief's reference: what the reader sees.
+  `upload`, its `picture` texture; `quality.py`'s `placed`). The brief's reference: what the reader sees.
 * **M**, an area-averaged placement: what a painter with mipmaps or an area filter would show. It separates the arm
   from the painter's own aliasing (FIT-SWITCH: e_N ÷ σ 2.67 "partly … the reference's own aliasing … not separated").
 
@@ -135,7 +148,9 @@ arm is full size (V), for §5 Q3.
   0.990, e_N ÷ σ 2.67 [2.33–2.84]; desktop `dbts_b1` 46.1, 0.991, 2.35; `dbts_c1` 46.4, 0.994, 1.68. Exactly, or the
   script changed.
 * **Q2** (theory): V against W under P is **higher** than R's by ≥ 4 dB on `dbts_b1`, both screens. Why: bilinear
-  placement weights four samples, which averages an uncorrelated coding error to about 4/9 of its variance (+3.5 dB),
+  placement weights four samples, which averages an uncorrelated coding error to about 4/9 of its variance (+3.5 dB,
+  an **upper bound**: AV1's error is spatially correlated, so the gain is smaller; the margin holds without it,
+  52.05 − 46.1 ≈ 6 dB, though from two scripts, so the run reads both arms in `quality.py` only),
   so V under P sits at or above the quality study's full-size Q 8 reading (52.05 dB all-sample), while R's difference from P is the noise and detail P keeps by
   aliasing and the low band removed. Refuted if V − R < 4 dB on either screen.
 * **Q3** (theory): V's e_N ÷ σ under P is within ±15 % of its own full-size value (placement scales a white error
@@ -146,20 +161,61 @@ arm is full size (V), for §5 Q3.
 * **Q5** (theory): on `usb_cine` (enlarged, never R) V against W is its full-size PSNR within 1 dB under either
   placement (enlargement interpolates, it averages little); E is W.
 
+**The timing model** (§11 Fix, B1; *theory*, the one `predict.mjs` freezes). Per arm, a clock is
+
+```
+time = C + RTT_meta + max(8 · bytes ÷ G,  frames · d)        RTT_meta = one round trip for level and exact, 0 for view
+```
+
+with *G* the cell's calibrated goodput (the V arm's from its own calibration load, E's for E and R: FIT-SWITCH's LTE
+rows give the view ≥ ~21 Mbit/s where the exact fills got 12–17, *derived*), *d* the effective decode a frame (one
+decoder's time ÷ two decoders: *d*_V 103.6 ms, *d*_E 23.1 ms on `dbts_b1`, *measured* K2; *d*_L = *d*_E ÷ 4 = 5.8 ms,
+*theory*). Per clock:
+
+* **first**, one frame on one decoder, so *D* = 2*d* (*D*_V 207 ms, *D*_L 11.6 ms; *theory*: no lone-frame latency is
+  measured on this host), and on a fresh session the wire term is at least the slow start's,
+  RTT · log2(1 + bytes ÷ 12 000 B) (quinn's initial window): V's bytes *k*_V, R's *ℓ*·*b*, E's *b*;
+* **viewable**, the pinned set's *w* frames: V's bytes are its groups' (⌈*w* ÷ 8⌉ · 8 view frames: 16 on `dbts_b1`),
+  R's the *w* prefixes, E's the *w* wholes; frames = *w*, *d* the arm's;
+* **exact**, R and E: bytes *w*·*b*; R's frames cost *d*_L + *d*_E, E's *d*_E.
+
+Hence the two lines on `dbts_b1` (*derived*, `link-profiles.md` §5 on `claude/link-profiles-map`, *b* 2.148 MB, *v*
+0.2161, *ℓ* 0.271): **V turns decode-bound above *G*_V = 8·*v*·*b* ÷ *d*_V = 36 Mbit/s; R beats V's decode above *G*_R
+= 8·*ℓ*·*b* ÷ *d*_V = 45 Mbit/s.** Below 36 both are wire-bound and R ÷ V ≈ *ℓ*·*w* ÷ (*v*·16) = 1.18; between 36
+and 45 V is decode-bound and R wire-bound, R ÷ V from 1.18 down to 1; above 45 R is the faster. The links' *forms* do
+not place a cell: LTE offers 50 Mbit/s, above both lines, but FIT-SWITCH's rows read 12–21 Mbit/s of goodput,
+below both (*derived*); each cell is placed by its calibrated *G*.
+
+*A check on FIT-SWITCH's medians* (*derived*, the model with one unknown): its CLEAN `dbts_b1` first-picture gap,
+V − R = 469 − 279 = 190 ms, fits *k*_V ≈ 0.54 MB; with it the LTE gap reads 130 ms (wire-bound at 12 Mbit/s) or
+150 ms (slow-start-bound), against 111 ms measured. The calibration measures *k*_V; this only shows the model's
+terms are the right size.
+
 **Timing**, as paired ratios (arm ÷ V, the round's pair), median and range over 8 rounds:
 
 * **T1** (derived from FIT-SWITCH *measured*, same harness and host class): `dbts_b1` phone **first**, R ÷ V
   ≤ 0.85 on CLEAN (measured ×0.59 [0.46–0.77]) and 0.80–1.00 on LTE (measured ×0.92 [0.86–0.96]).
 * **T2** (derived, same source): where R falls back (`dbts_a1`, `dbts_c1` phone), R ÷ E within V′ ÷ V's range; E ÷ V
   first ×0.9–1.25 on CLEAN, ×1.2–1.6 on LTE (measured ×1.04–1.10 and ×1.32–1.39).
-* **T3** (theory, the calibration's *k*_V, *ℓ*, *C*, *G*): on LOSS, **first** ≈ *C* + 8·bytes before the first
-  paint ÷ *G* + one decode; R ÷ V < 1 on `dbts_b1` if and only if *ℓ* · 2.148 MB (0.58 MB, *derived*) < *k*_V.
-* **T4** (derived from `link-profiles.md` §5 on `claude/link-profiles-map`: *v* 0.2161, *ℓ* 0.271, the cloud host's
-  *d*_V 103.6 ms, *d*_E 23.1 ms, *d*_L = *d*_E ÷ 4 *theory*): **viewable** on `dbts_b1`, R ÷ V ≈ 0.5 on CLEAN (V
-  decode-bound: 16 × 103.6 ms against R's level bytes at 90 Mbit/s) and ≈ *ℓ* ÷ *v* = **1.25, V faster**, on LTE and
-  LOSS (both wire-bound below *G*_R = 45 Mbit/s on this host). This is the rule's weak point (§6). It assumes the fill
-  asks the window's prefixes before their rests (the level series' order, entries below *F* first); if the run shows
-  them interleaved, R's viewable is E's and T4 is read so.
+* **T3** (theory, the model above with the calibration's *k*_V, *ℓ*, *C*, *G*; corrected by §11 Fix, B1): on LOSS,
+  R ÷ V **first** < 1 on `dbts_b1` if and only if RTT + wire(*ℓ*·*b*) + *D*_L < wire(*k*_V) + *D*_V. Where both wires
+  are *G*-bound that is *ℓ*·*b* < *k*_V + (*D*_V − *D*_L − RTT)·*G* ÷ 8: 0.58 MB < *k*_V + 97 KB at 5 Mbit/s, + 195 KB at
+  10 (RTT 40 ms, *derived*). Where both are slow-start-bound (*k*_V and *ℓ*·*b* within 10 % of each other: 5.5 against
+  5.6 rounds at 0.54 and 0.58 MB), R ÷ V < 1 by about *D*_V − *D*_L − RTT ≈ 155 ms. `predict.mjs` writes the side and the
+  ratio from the calibrated terms.
+* **T4** (the model above, `link-profiles.md` §5 on `claude/link-profiles-map`; corrected by §11 Fix, B1, from "≈ 0.5
+  on CLEAN and ≈ *ℓ* ÷ *v* = 1.25 on LTE and LOSS, both wire-bound below *G*_R"): **viewable** on `dbts_b1`, *w* = 15,
+  R ÷ V = (*C* + RTT + 8·*ℓ*·*b*·15 ÷ *G*) ÷ (*C* + max(8·*v*·*b*·16 ÷ *G*′, 15·*d*_V)):
+  * CLEAN (*G* 84–90 > *G*_R): V decode-bound at 1.55 s, R wire-bound at 0.78–0.83 s: **R ÷ V 0.50–0.63** for *C*
+    0–0.4 s, **R faster**;
+  * LTE and LOSS (*G* < *G*_V on FIT-SWITCH's rows and in theory): both wire-bound, **R ÷ V 1.17–1.19, V faster**
+    (*w* ÷ 16 of the 1.25 that *ℓ* ÷ *v* gives; higher if the view's goodput *G*′ exceeds *G*, as FIT-SWITCH's rows
+    suggest);
+  * a cell whose calibrated *G* falls between 36 and 45 Mbit/s: R ÷ V between 1 and 1.18, no prediction of side.
+
+  This is the rule's weak point (§6). It assumes the fill asks the set's prefixes before their rests (the level
+  series' order, entries below *F* first); if the run shows them interleaved, R's viewable is E's and T4 is read so.
+  The `dbts_c1` desktop cell is predicted the same way from its calibrated *v*, *ℓ* and *G* (*w* 54, V's groups 56).
 * **T5** (theory): **exact** on R cells, R ÷ E 1.00–1.10 on every link (the same bytes, nothing sent twice, plus one
   level decode a frame and a join copy); **bytes**, R ÷ E within 1 %; V ÷ E ≈ *v*.
 * **T6** (theory): `usb_cine`, **first** E ÷ V within V′ ÷ V's range on CLEAN (both one round trip and a 78 KB
@@ -176,7 +232,7 @@ usable exactly where shrink ≥ 2. The rule decides by **geometry alone**.
 
 | alternative | decides by | wins where (theory, `dbts_b1` on this host) | loses where |
 | --- | --- | --- | --- |
-| the rule (R by geometry) | shrink ≥ 2 | fast links: first and viewable (T1, T4 CLEAN); always ends exact | slow links: V shows the whole window sooner by *v* ÷ *ℓ* (T4) |
+| the rule (R by geometry) | shrink ≥ 2 | fast links: first and viewable (T1, T4 CLEAN); always ends exact | links below *G*_V: V shows the pinned set sooner, R ÷ V ≈ 1.18 (T4) |
 | V everywhere (today's default) | nothing | slow links (fewest bytes) | decode-bound links; never ends exact unasked; unchecked on hardware |
 | E everywhere | nothing | small series on fast links (`usb_cine`; `dbts_a1` above *G*\* 368 Mbit/s here) | every large series on a slow link |
 | R by geometry **and** link | shrink ≥ 2 and *G* ≥ *G*_R = *ℓ*·*b* ÷ *d*_V (45 Mbit/s here, 97 on the round's phone) | both sides of the crossover | needs *G* at load; a second rule to keep |
@@ -200,9 +256,11 @@ the run.
    premise is refuted on that cell.
 2. **Which looks closer** is read per placement: under P, the brief's reference; under M, the preview's own error. If
    Q4 holds, the page says R's gap under P is the painter's and names §8.
-3. **The rule** is kept as Friday's R setting if (1) holds; if T4 holds as predicted (V viewable sooner on LTE and
-   LOSS), the recommendation for next week is the geometry-and-link rule of §6, measured on a phone; if (1) fails, the
-   recommendation is V where R would apply, until a phone says otherwise.
+3. **The rule** is kept as Friday's R setting if (1) holds. **T4 holds** where, on every R cell, R ÷ V **viewable**
+   decides below 1 at a calibrated *G* above *G*_R and above 1 at a *G* below *G*_V (a cell between the two lines is not
+   read). If T4 holds with at least one cell below *G*_V, the recommendation for next week is the geometry-and-link rule
+   of §6 (R where shrink ≥ 2 and *G* ≥ *G*_R), its line measured on a phone; if R ties below *G*_V, geometry alone
+   stands; if (1) fails, the recommendation is V where R would apply, until a phone says otherwise.
 4. **Not decided** (ties on the three R cells): R stays a setting, V the default; nothing is claimed.
 
 The default for Friday is V (Amendment 2), whatever this run reads; it informs the team's discussion and next week.
@@ -278,6 +336,41 @@ separate the painter's aliasing from the preview's error (the protocol's best id
 for the painter), the rule's evaluation as geometry alone against geometry-and-link and size-and-link, and the plain
 statement that Friday's default stays V whatever the run reads.
 
+## 11 · Fix
+
+*2026-12-02, PREVIEW-PROTOCOL-FIX (`claude/work-ledger:docs/queue/PREVIEW-PROTOCOL-FIX.md`), a session that wrote
+neither the protocol nor its review. Protocol only: nothing built or run, every number source, measured by the row
+named, derived or theory as marked. Finding by finding:*
+
+* **B1, closed.** §5 now opens with one timing model per arm, time = *C* + RTT_meta + max(8·bytes ÷ *G*, frames·*d*),
+  RTT_meta for `level` and `exact` only, with *G*_V 36 and *G*_R 45 Mbit/s on this host (`link-profiles.md` §5) and
+  each cell placed by its calibrated *G*, not its form (LTE: 50 offered, 12–21 read by FIT-SWITCH). T3 keeps the
+  decodes and the round trip the review found dropped; T4 is re-derived per side of the two lines (CLEAN 0.50–0.63, LTE
+  and LOSS 1.17–1.19, no side between 36 and 45), corrected in place with the old figures quoted. Verdict rule 3 now
+  reads "T4 holds" on that model, cell by cell. Three terms beyond the review's ask, each because the model needs it
+  to be the right size: a lone first frame decodes on one decoder (*D* = 2*d*: 207 ms for V, not 103.6; *theory*); a
+  fresh session's first bytes are slow-start-bound at a 38–40 ms round trip (~5.5 rounds for ~0.55 MB, so on LOSS the
+  first-picture call turns on the decodes, ~155 ms R's way); V's view groups make it fetch 16 frames for a 15-frame set
+  (1.18, not 1.25). The view's goodput is calibrated apart (*G*′), since FIT-SWITCH's LTE rows read it above the exact
+  fills'. A check on FIT-SWITCH's medians places the model's first-picture gap within 20–40 ms of the measured one on
+  LTE (§5, *derived*).
+* **B2, closed.** *viewable* and *exact* are read over frames 0 … *w* − 1, *w* = `memoryWindow` of the exact series'
+  metadata, the same on every arm and printed per load: 56, 15, 54 and 64 (*derived*). The difference the review
+  priced at 6–7 % on `dbts_b1` is 28 % on `dbts_c1`, where the depth-cut view's own window holds all 69 frames against
+  the exact series' 54. A V load ends at *viewable*.
+* **N1, applied.** Decided now: on LOSS the three R cells and `usb_cine` only, whole pinned sets, not `plan.mjs`'s
+  8-frame prefix (a prefix would change *w*, and with it every viewable ratio). 16 cells, about 2 h 30 min to 3 h
+  (*derived*, rough); all six LOSS pairs would add ~1 h of capped loads. `dbts_c1` desktop's exact clock may still cap
+  on LOSS; its first and viewable clocks are read.
+* **N2, applied.** `plan.mjs` named on `claude/delivery` (carried into `time.mjs` by PREVIEW-RUN), `link-profiles.md` on
+  `claude/link-profiles-map`.
+* **N3, applied.** Q2's +3.5 dB is stated as an upper bound, the margin's two-script origin said, both arms read in
+  `quality.py`.
+* **N4, applied.** `paint-worker.js` cited by `upload` and its `picture` texture.
+
+Unchanged: the arms, the fixtures, the placements, Q1–Q5, T1, T2, T5, T6 but for the pinned set, verdict rules 1, 2 and
+4, and §6 but for one cell. PREVIEW-RUN stays held on FIT-SWITCH's PR and on this fix's review.
+
 ## Fixtures and limits
 
 Three DBT volumes of one dataset and one lossy-sourced breast ultrasound clip of 512 × 512; only `dbts_b1` has frames
@@ -285,4 +378,5 @@ about two times a phone screen, and R differs from E on three (fixture, screen) 
 4-core cloud container, SwiftShader, headless Chromium; no phone, no GPU, no Firefox or Safari; a userspace relay at
 ≤ 90 Mbit/s with forms scaled from profiles, none a radio. Screens assumed (1080 × 2100, 1920 × 1080, DPR 1). V
 decoded in software at full precision, not as a phone's hardware returns it. Quality by PSNR, SSIM and the noise rule
-(a proxy for visibility, *theory*); no reader.
+(a proxy for visibility, *theory*); no reader. LOSS runs on four cells only (§3); the timing model's lone-frame decode
+and *d*_L are theory, unmeasured on any device.
