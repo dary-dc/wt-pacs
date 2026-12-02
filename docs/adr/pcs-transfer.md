@@ -798,7 +798,7 @@ One file per deployment, read at start:
 
 | setting | values | default |
 | --- | --- | --- |
-| `transport` | `tcp`; `quic` only in a build with the carrier's `quic` feature (link.md §12.4), else refused at start | `tcp` |
+| `transport` | `tcp`; `quic` refused at start (*2026-12-01:* the carrier's HTTP/3 listener, which it once named, is removed: link.md §12.4) | `tcp` |
 | `metadata` | `zstd` (the limited-link profile) or `plain` | `zstd` until a site's link is shown not to gain (§5, design-state §2) |
 | `carrier`, `cert`, `key`, `cacert`, stall, attempts, backoff, poll and wait | as `send-package.sh` reads them (link.md §12.5) | as there |
 | `outbox` | where packages and their records are kept | — (required) |

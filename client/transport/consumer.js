@@ -25,6 +25,8 @@ export class DownloaderClient {
   #gen = 0;
   #cancels = [];
   #resumedAt = [];
+  /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
+  #cached = { ahead: 0, decoded: 0, waitingPeak: 0 };
   #recycledAt = [];
   #triggers = new AbortController();
   #ending = null;
@@ -34,8 +36,6 @@ export class DownloaderClient {
   #delivered = new Set();
   /** Set under the view worker: a fill frame is acked by its receiver, through `frame.ack`. docs/adr/frame-path.md §3, *Built* */
   #heldAcks;
-  /** index → whether the decoder that kept the frame wrote it to the cache, once it answers: client/view/cache.js */
-  #writes = new Map();
 
   constructor(opts) {
     this.#onFrame = opts.onFrame ?? (() => {});
@@ -80,13 +80,14 @@ export class DownloaderClient {
     }
     if (m.kind === "pixel-port") {
       // `onmessage`, not `addEventListener`: only it starts the port and releases the frames queued on it.
-      m.port.onmessage = ({ data }) => (data.kind === "written" ? this.#written(data) : this.#deliver(data, m.port));
+      m.port.onmessage = ({ data }) => this.#deliver(data);
       // The event names no frame: the downloader asks again whatever that decoder holds unacknowledged.
       m.port.onmessageerror = () => this.#worker.postMessage({ kind: "undelivered", decoder: m.decoder });
       return;
     }
     if (m.kind === "frame") return void this.#deliver(m);
     if (m.kind === "cancelled") return void this.#cancels.shift()?.();
+    if (m.kind === "cached") return void this.#cache(m);
     if (m.kind === "resumed") return void this.#resumedAt.push(now());
     if (m.kind === "recycled") return void this.#recycledAt.push(now());
     if (m.kind === "failed") {
@@ -98,7 +99,12 @@ export class DownloaderClient {
     if (m.kind === "closed") return void this.#end(m.reason);
   }
 
-  #deliver(m, port) {
+  #cache({ ahead, waitingPeak }) {
+    this.#cached[ahead ? "ahead" : "decoded"] += 1;
+    this.#cached.waitingPeak = waitingPeak;
+  }
+
+  #deliver(m) {
     // A frame of a cancelled request under the index a new one is using: wrong pixels, right key.
     if (m.gen !== this.#gen) return;
     const w = this.#waiters.get(m.index);
@@ -114,7 +120,6 @@ export class DownloaderClient {
     const ack = () => this.#worker.postMessage({ kind: "ack", index: m.index, gen: m.gen });
     if (w || !this.#heldAcks) ack();
     else frame.ack = ack;
-    if (m.writable) frame.write = () => new Promise((resolve) => (this.#writes.set(m.index, resolve), port.postMessage({ kind: "write", index: m.index })));
     this.#delivered.add(m.index);
     if (m.route) {
       const n = (this.#exact[m.route] ??= { true: 0, false: 0, unchecked: 0 });
@@ -127,11 +132,6 @@ export class DownloaderClient {
     }
     // A fill frame nobody is waiting on: background priority, so a paint never waits behind it.
     this.#onFrame(frame);
-  }
-
-  #written({ index, ok }) {
-    this.#writes.get(index)?.(ok);
-    this.#writes.delete(index);
   }
 
   #failOne(index, reason, lost) {
@@ -172,10 +172,10 @@ export class DownloaderClient {
     this.#worker.postMessage({ kind: "fill", indices });
   }
 
-  /** The frames wanted, in order, replacing the last want; what is owed stays owed. docs/adr/frame-path.md §3, *Built* */
-  want(indices) {
+  /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/adr/frame-path.md §3, *Built* */
+  want(indices, decodeFirst = indices.length) {
     for (const i of indices) this.#delivered.delete(i);
-    this.#worker.postMessage({ kind: "want", indices });
+    this.#worker.postMessage({ kind: "want", indices, decodeFirst });
   }
 
   /** Resolves once the downloader has ended the stream and dropped this request's work. */
@@ -188,7 +188,7 @@ export class DownloaderClient {
   }
 
   stats() {
-    return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], exact: structuredClone(this.#exact) };
+    return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], exact: structuredClone(this.#exact), cached: { ...this.#cached } };
   }
 
   close() {

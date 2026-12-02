@@ -5,6 +5,8 @@ import { CUT_DEPTH, cutShift } from "../decode/depth-cut.js";
 
 /** Decoded frames a tab holds by default, in bytes. docs/client/evidence/what-a-view-asks-for.md, *M, the budget* */
 const VIEW_MEMORY = 256 * 2 ** 20;
+/** ms before the one re-ask of a lost exact ask; a refusal or a failed check is never asked again. docs/client/design.md §Decided */
+const EXACT_RETRY_MS = 1000;
 export const FIT = { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false };
 
 export const asPainted = (info) => ({ pixels: info.pixels, width: info.width, height: info.height, bits: info.bits, components: info.components, signed: info.signed, cutShift: info.cutShift });
@@ -38,6 +40,22 @@ function nearestGroups(c, n, w, g, wanted, toward) {
   return [...Array(Math.ceil(n / g)).keys()].sort((a, b) => rank(a) - rank(b) || b - a).slice(0, Math.max(2, Math.floor(w / g)));
 }
 
+/**
+ * Keep-ahead's want: every frame of `n` in whole groups of `g`, the reader moving `toward` ±1 its own group first, then
+ * the groups ahead, then behind, each by distance; still, nearest first, a `wanted` group a frame nearer. `decode`, the
+ * first frames of the order the store holds: as many groups as `w` frames hold, at least two. ask-model.md §12.1
+ */
+export function windowOrder(c, n, w, g, wanted = new Set(), toward = 0) {
+  const own = Math.floor(c / g);
+  const distance = (j) => Math.max(j * g - c, c - (j * g + g - 1), 0);
+  const side = (j) => (j === own ? 0 : Math.sign(j - own) === toward ? 1 : 2);
+  const rank = toward ? (j) => side(j) * n + distance(j) : (j) => distance(j) - wanted.has(j);
+  const groups = [...Array(Math.ceil(n / g)).keys()].sort((a, b) => rank(a) - rank(b) || b - a);
+  const order = groups.flatMap((j) => Array.from({ length: Math.min(g, n - j * g) }, (_, k) => j * g + k));
+  const held = groups.slice(0, g > 1 ? Math.max(2, Math.floor(w / g)) : w);
+  return { order, decode: held.reduce((sum, j) => sum + Math.min(g, n - j * g), 0) };
+}
+
 /** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB; a sample is one byte at 8 bits or in colour, else two. */
 export function memoryWindow({ width, height, channels = 1, bitsStored }) {
   const sample = channels === 3 || bitsStored <= 8 ? 1 : 2;
@@ -61,7 +79,7 @@ export class Controller {
   lastPaint = null;
   #meta;
   #n;
-  /** The frames the store keeps; with no cache, the fill asks no more. */
+  /** The frames the store keeps, and the most the fill asks: a frame let go is read from the downloader's cache. */
   #window;
   /** Frames per group: a series in groups is held and let go a whole group at a time. */
   #group;
@@ -71,6 +89,9 @@ export class Controller {
   #lastStep = 0;
   #toward = 0;
   #fillMode;
+  /** `?window=v0`, where the memory window holds less than the series: the want is the whole series, its first `decodeFirst` frames decoded. */
+  #keepAhead;
+  decodeFirst = Infinity;
   #emit;
   #voi = null;
   #invert = false;
@@ -86,6 +107,7 @@ export class Controller {
   exactClient = null;
   #exact = null;
   #exactAsks = new Map();
+  #exactRetryMs;
   #cutShift;
   /** Nothing is painted, so nothing labelled, before it settles: under an optimal-quality series, the pair's check. */
   #paintAfter;
@@ -93,29 +115,30 @@ export class Controller {
   #lostOnce = new Set();
 
   /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
-  constructor({ meta, fillMode, paint, emit, size, budget = memoryWindow(meta), paintAfter = null }) {
+  constructor({ meta, fillMode, keepAhead = false, paint, emit, size, budget = memoryWindow(meta), paintAfter = null, exactRetryMs = EXACT_RETRY_MS }) {
     this.#paintAfter = paintAfter;
+    this.#exactRetryMs = exactRetryMs;
     this.#window = budget;
     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
     this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget });
-    this.store.painted = () => this.#painting;
     this.#meta = meta;
     this.#n = meta.frameCount;
     this.#cutShift = cutShift(meta);
     this.#fillMode = fillMode;
+    this.#keepAhead = keepAhead && fillMode && budget < this.#n;
     this.paint = paint;
     this.#emit = emit;
     this.size = size;
   }
 
-  /** `f.ack`, when the consumer leaves the ack to the store; `f.write`, when its decoder writes the cache. */
+  /** `f.ack`, when the consumer leaves the ack to the store. */
   take(f) {
     if (this.#cutShift && f.info.bits !== CUT_DEPTH) {
       f.ack?.();
       return this.refused(f.frameIndex, `a depth cut's frame decoded at ${f.info.bits} bits, not ${CUT_DEPTH}`);
     }
     const info = this.#cutShift ? { ...f.info, cutShift: this.#cutShift } : f.info;
-    this.store.put(f.frameIndex, { info, arrived: now(), write: f.write }, f.ack);
+    this.store.put(f.frameIndex, { info, arrived: now() }, f.ack);
   }
 
   #arrived(i, { info }) {
@@ -192,7 +215,7 @@ export class Controller {
     if (this.#exact?.i !== this.current) this.#exact = null;
     this.store.near = this.current;
     if (this.store.downloader) {
-      this.store.want(this.want());
+      this.store.want(this.want(), this.decodeFirst);
       return this.#paintable(this.current) ? this.repaint() : this.store.arrival(this.current);
     }
     if (this.#paintable(this.current)) return this.repaint();
@@ -215,14 +238,21 @@ export class Controller {
     }
   }
 
-  /** A frame let go with no cache would be asked again, so the want stops at the window; with one, the whole series fills. */
+  /** The want stops at the window: a frame let go is asked again, and the downloader reads it from its cache. */
   want() {
-    const want = wantFrom(this.current, this.#n, this.#fillMode, this.ascending, this.store.cache ? this.#n : this.#window, this.#group, this.#wantedGroups, this.#toward);
-    this.#wantedGroups = new Set(want.map((i) => Math.floor(i / this.#group)));
-    return want;
+    const { order, decode } = this.#parts();
+    this.decodeFirst = decode;
+    this.#wantedGroups = new Set(order.slice(0, decode).map((i) => Math.floor(i / this.#group)));
+    return order;
   }
 
-  /** The page view's downloader; past the window with no cache, each step's misses go through the store, as under the worker view. */
+  #parts() {
+    if (this.#keepAhead) return windowOrder(this.current, this.#n, this.#window, this.#group, this.#wantedGroups, this.#toward);
+    const order = wantFrom(this.current, this.#n, this.#fillMode, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward);
+    return { order, decode: order.length };
+  }
+
+  /** The page view's downloader; past the window, each step's misses go through the store, as under the worker view. */
   link(client, sent) {
     this.client = client;
     if (!this.#fillMode || this.#fillSize() === this.#n) return;
@@ -230,13 +260,14 @@ export class Controller {
     this.store.link(client, sent);
   }
 
-  /** The fill's frames here: with no cache the window's held, else every arrival. */
+  /** The fill's frames here: the window's held. */
   #have() {
-    return this.#fillMode && !this.store.cache ? this.want().filter((i) => this.store.has(i)).length : this.received;
+    return this.#fillMode ? this.want().slice(0, this.decodeFirst).filter((i) => this.store.has(i)).length : this.received;
   }
 
   #fillSize() {
-    return this.store.cache ? this.#n : wantFrom(this.current, this.#n, true, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward).length;
+    if (this.#keepAhead) return this.#parts().decode;
+    return wantFrom(this.current, this.#n, true, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward).length;
   }
 
   /** Held, or withheld and so painted as nothing. */
@@ -267,17 +298,29 @@ export class Controller {
     if (!this.exactClient || (this.#exact?.i === i && !this.#exact.failed)) return;
     const e = (this.#exact = { i });
     this.repaint();
-    if (!this.#exactAsks.has(i)) this.#exactAsks.set(i, this.exactClient.requestFrame(i).finally(() => this.#exactAsks.delete(i)));
-    try {
-      const { info } = await this.#exactAsks.get(i);
-      if (info.exact === true) e.frame = { info, arrived: now() };
-      else e.failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
-    } catch (err) {
-      e.failed = err.message;
+    for (let again = true; ; again = false) {
+      try {
+        const { info } = await this.#askExact(i);
+        if (info.exact === true) e.frame = { info, arrived: now() };
+        else e.failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
+        break;
+      } catch (err) {
+        if (!again || err.lost !== true) {
+          e.failed = err.message;
+          break;
+        }
+        await new Promise((r) => setTimeout(r, this.#exactRetryMs));
+        if (this.#exact !== e) return;
+      }
     }
     if (this.#exact !== e) return;
     if (e.failed) this.#emit("failed", { scope: "frame", i, reason: `lossless: ${e.failed}` });
     return this.repaint();
+  }
+
+  #askExact(i) {
+    if (!this.#exactAsks.has(i)) this.#exactAsks.set(i, this.exactClient.requestFrame(i).finally(() => this.#exactAsks.delete(i)));
+    return this.#exactAsks.get(i);
   }
 
   /** Back to the optimal-quality frame. */
@@ -304,7 +347,7 @@ export class Controller {
   #askAgain(i) {
     if (this.store.downloader) {
       this.store.lost(i);
-      return void this.store.want(this.want());
+      return void this.store.want(this.want(), this.decodeFirst);
     }
     queueMicrotask(() => i === this.current && this.show(i));
   }
@@ -345,11 +388,11 @@ export class Controller {
     const frames = [];
     let boot;
     for (const i of this.store.keys()) {
-      const { info, arrived, painted, writeAsked, written } = this.store.get(i);
+      const { info, arrived, painted } = this.store.get(i);
       boot ??= info.stamps?.boot;
       const samples = new Uint8Array(info.pixels).slice();
       if (flip) samples[samples.length >> 1] ^= 1;
-      frames.push({ i, page: arrived, lastByte: info.stamps?.lastByte, decoded: info.stamps?.decodeEnd, mediaReads: info.stamps?.mediaReads, exact: info.exact, route: info.route, painted, writeAsked, written, sha: await sha256Hex(samples) });
+      frames.push({ i, page: arrived, lastByte: info.stamps?.lastByte, decoded: info.stamps?.decodeEnd, mediaReads: info.stamps?.mediaReads, exact: info.exact, route: info.route, painted, sha: await sha256Hex(samples) });
     }
     return { frames, firstShownMs: this.firstShownMs, fillMs: this.fillMs, stats: this.client.stats(), boot };
   }
