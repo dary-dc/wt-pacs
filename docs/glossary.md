@@ -72,7 +72,7 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | D | a series' stored bit depth, DICOM *Bits Stored* (0028,0101) |
 | Q, G | an optimal-quality series' quantizer, libaom's (higher Q, more error), and its frames per keyframe |
 | coding error | an optimal-quality value minus its source sample |
-| stored form | an optimal-quality form of a D > 10 series coded at D itself, not cut: a comparison, decoded by dav1d-WASM only after WebCodecs refused it |
+| stored form | an optimal-quality form of a D > 10 series coded at D itself, not cut: a comparison, decoded by dav1d-WASM only after WebCodecs refused it; no writer makes one since 2026-12-02 ([`av1/payload-format.md`](av1/payload-format.md) §Depth cut) |
 | pairing | an optimal-quality series naming its exact series in `exactSeries`, by the name the exact series' bundle is known by; nothing else links the two |
 | demo pair | an optimal-quality series and its exact series served together, two `series-server`s (4433, 4434) and the static host (8765), as `scripts/demo-pair.sh` starts them (README §Demo) |
 | source fingerprint | `sourceFingerprint`, the XXH3-64 of a source's frame digests that every series of it carries; the pairing refuses two series whose fingerprints differ ([`av1/payload-format.md`](av1/payload-format.md) §Source fingerprint) |

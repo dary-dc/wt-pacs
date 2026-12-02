@@ -44,7 +44,6 @@ export class View {
     return this.#to.valueAt(x, y);
   }
 
-  /** Paced from the page for now; the clock moves into the view worker in a later row. */
   play(fps) {
     this.pause();
     this.#cine = setInterval(() => this.show(this.current + 1), 1000 / fps);

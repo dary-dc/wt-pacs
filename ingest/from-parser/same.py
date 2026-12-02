@@ -55,23 +55,16 @@ def python_bundle(build, s, meta, jobs, out):
     return None
 
 
-def cut(s):
-    """The product's form: unsigned D over 10 always its depth cut (docs/av1/payload-format.md §Depth cut)."""
-    return not s.signed and s.stored > ingest.CUT_DEPTH
-
-
 def optimal_path(exact, q, g, s):
-    return exact.with_name(f"{exact.stem}-q{q}-g{g}{'-cut' if cut(s) else ''}.sbnd")
+    return exact.with_name(f"{exact.stem}-q{q}-g{g}{'-cut' if ingest.cut(s) else ''}.sbnd")
 
 
 def python_optimal(build, s, meta, jobs, q, g, exact):
     try:
-        if s.signed and int(s.hi + s.offset).bit_length() > ingest.CUT_DEPTH:
-            raise ingest.Refused("signed over 10 bits after the offset: no product form")
-        coded = ingest.coded(build, s, s.n, "av1", jobs, lossy=(q, g, cut(s)))
+        coded = ingest.coded(build, s, s.n, "av1", jobs, lossy=(q, g))
     except ingest.Refused as e:
         return f"refused: {e}"
-    lossy = dict(q=q, g=g, depth=ingest.lossy_header(s, q, g, cut(s))["depth"], **({"bitsStored": s.stored} if cut(s) else {}))
+    lossy = dict(q=q, g=g, depth=ingest.lossy_header(s, q, g)["depth"], **({"bitsStored": s.stored} if ingest.cut(s) else {}))
     m = {"frameCount": s.n, **display(s, meta), "min": s.lo, "max": s.hi, "codec": "av1", "lossy": lossy,
          "exactSeries": exact.stem, "sourceFingerprint": ingest.source_fingerprint(s, s.n)}
     pack(coded, m, "av1", optimal_path(exact, q, g, s))

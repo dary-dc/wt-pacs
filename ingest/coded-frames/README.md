@@ -17,8 +17,7 @@ node ingest/coded-frames/check.mjs OUT                                  # every 
 $P ingest/coded-frames/make_golden.py ingest/.build                     # the client's golden payloads and probes
 $P ingest/coded-frames/make_golden.py ingest/.build --depth-cut         # the depth cut's WebCodecs fixture alone
 $P ingest/coded-frames/merge_test.py                                    # the split and its merge, every value: the gate's step
-$P lab/av1/tools/ingest_coded.py ingest/.build SET OUT --lossy 8 16 --exact-series NAME   # optimal quality, paired
-$P lab/av1/tools/ingest_coded.py ingest/.build SET OUT --lossy 8 16 --exact-series NAME --depth-cut   # its 10-bit depth cut, D > 10
+$P lab/av1/tools/ingest_coded.py ingest/.build SET OUT --lossy 8 16 --exact-series NAME   # optimal quality, paired; D > 10 its depth cut
 $P ingest/coded-frames/lossy_test.py ingest/.build                      # optimal quality's claims: the gate's step
 $P ingest/coded-frames/pair_contract_test.py ingest/.build              # the product ingest's half of the pair, its known gaps named: the gate's step
 scripts/demo-series.sh [OUT]                                            # three tomosynthesis series, exact and 18 optimal each, two 12-bit ones' cut at G 1 and 16
@@ -48,7 +47,7 @@ probes fail and every colour payload goes to dav1d-WASM.
 source's depth, every frame decoded in-process from its group's keyframe; `metadata.json` carries `lossy` and
 `exactSeries`, no `digests` ([`docs/av1/payload-format.md`](../../docs/av1/payload-format.md) §Optimal quality);
 every series carries its source's `sourceFingerprint` (§Source fingerprint);
-`--depth-cut` codes a D > 10 series' 10-bit codes instead (§Depth cut).
+an unsigned D > 10 series is always coded as its 10-bit codes (§Depth cut), a signed one over 10 bits refused.
 `decode.cpp`'s `av1_decode` shows the last picture of the units it is given, one unit or a group's first few.
 
 **`pack-series`** takes `NNN.av1` when the metadata says `"codec": "av1"` and `NNN.htj2k` otherwise.
