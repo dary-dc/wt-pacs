@@ -1,0 +1,18 @@
+# Mutants on claude/demo-metrics feecb3cd4 (the release f939a78bf and d5def12b7 merged in), Node 22.23.5, a worktree of its own
+## unmutated: downloader, consumer, controller, screen, view-worker, view tests: PASS
+## lab/demo-metrics/mut.sh
+KILLED wire time from the ask alone
+KILLED metrics without the link
+KILLED metrics without arrivals
+KILLED consumer: cached not attached
+KILLED consumer: ended answers nothing waiting
+KILLED controller: arrivals dropped
+KILLED screen: kept ahead not shown
+KILLED screen: no x8
+KILLED screen: ended poll's null arrivals read as 0
+## docs/queue/DEMO-METRICS-FIX-REVIEW/mut-review.sh (its cd pointed at this worktree)
+SURVIVED cache reads timed as wire   (equivalent, as the review found: a cache read never carries wireMs)
+KILLED paint time not summed
+KILLED decode time not summed
+KILLED decoded ahead ignores direction
+KILLED lastByteAt not moved by kept-ahead frames
