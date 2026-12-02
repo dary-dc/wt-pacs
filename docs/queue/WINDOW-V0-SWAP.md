@@ -1,8 +1,8 @@
 state: done
 started: 2026-12-02 15:47 UTC
-heartbeat: 2026-12-02 16:03 UTC
+heartbeat: 2026-12-02 16:33 UTC
 by: TtSQqQ4R
-outputs: claude/window-v0-swap d67b49310, draft PR 472 into claude/eval-release (the merge of claude/window-v0-timed; ask-model.md §12.15; lines/client); PR 450 body §Window v0; WINDOW-V0-SWAP-REVIEW appended
+outputs: claude/window-v0-swap aed10ccf6 (eval-release merged in after PR 471; CI green on d67b49310), draft PR 472 into claude/eval-release (the merge of claude/window-v0-timed; ask-model.md §12.15; lines/client); PR 450 body §Window v0; WINDOW-V0-SWAP-REVIEW appended
 
 ## Resume
 
