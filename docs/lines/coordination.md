@@ -77,6 +77,10 @@ The fix writes on these answers, marked provisional. Also open, not urgent: the 
 * **12-02 21:40 UTC: a local session coordinates.** The tag `view/page-last` is pushed (`23367a270`).
   FIT-SWITCH and PR 461 had no row left to finish them: four rows appended, with RELEASE-REVIEW's brief, which was
   missing. Still owed: DEMO-DEPLOY's commands, kept outside this repository.
+* **Owed by the coordinator, not the owner**: WT-STATUS and PAINT-EDGE-ROW to their end (the owner, 12-02: handled
+  without them, told only what they must know). Once PR 450 has merged and each review has no blocker: for
+  PAINT-EDGE-ROW, the GPU run of its brief on a local machine; then both merges into `claude/eval-release`; on
+  12-04, whatever is unfinished goes into the next queue.
 * Workers' `heartbeat` times have been written wrong (in the future); trust the commit times.
 
 **Before 11-30** (kept for reference): the program and phase 2 are closed (`docs/queue-2026-11-14.md`, amendments 27
