@@ -27,7 +27,8 @@ how long a stream lives: one per session, `k` per session dealt round-robin, or 
 
 **Decision.** The server sends every frame on a uni stream of its own; an ask's stream ranks above every fill
 stream, earlier asks above later ones, and fill streams rank by fill order (`server/src/transport/link.rs`). There
-is no other shape and no setting. The WebSocket path is unchanged.
+is no other shape and no setting. The WebSocket path is unchanged. The lab's `--ask-stream-priority` (asks on a second stream beside the shared one, the QS arm of
+[`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md)) went with the shared stream.
 
 **Why.** It was #39's lever, `--stream-mode per-frame-asks-first`, a `lab-levers` arm. Measured against the shared
 default on one 4-core container, headless Chromium, `dbts_b1` HTJ2K behind the rig's relay

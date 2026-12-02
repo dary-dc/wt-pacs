@@ -86,20 +86,16 @@ Rust clients and the harness; `wire.ts` holds the TypeScript copy), and a series
 fails to open ([`FIXTURES.md`](FIXTURES.md#sbnd-series-bundle)). Clients name a frame whose stream ends
 before `envelope_len` bytes ([`CLIENTS.md`](CLIENTS.md#a-truncated-frame-is-a-failure)).
 
-## Stream modes
+## Media streams
 
-`series-server --stream-mode`, process-wide, never told to the client — nothing in the handshake or
-the envelope says which is in force. Clients read every uni stream the server opens as a sequence
-of envelopes, so both are read by the same code.
+One uni stream a frame, finished after it; the session waits up to 2 s for outstanding finishes when it ends,
+however it ends. Every frame asked by name ranks above every frame a fill recites, each kind in ask order, so an
+ask during a fill is not queued behind the fill and a lost frame's retransmit goes before newer frames' data.
+Clients read every uni stream the server opens as a sequence of envelopes, so a client that reads one stream of
+many frames (the shapes before 2026-12-02) reads these too.
 
-| Mode | Media streams | Priority |
-| --- | --- | --- |
-| `shared` (default) | one uni, opened at session start, for the whole session; frames arrive strictly in ask order | none set |
-| `per-frame` | one uni per frame, finished after it; the session waits up to 2 s for outstanding finishes when it ends, however it ends | each stream ranks by ask order: an earlier ask outranks a later one, so a lost frame's retransmit goes before newer frames' data |
-| `per-frame-asks-first` (lab only) | as `per-frame` | every frame asked by name ranks above every frame a fill recites, each kind in ask order: [`native/quic-compared.md`](native/quic-compared.md) §9.5 |
-
-Why `shared` is the default, and what `per-frame` (and the retired `pool:k`, in history at `6e9c126`)
-cost under loss: [`adr/stream-shape.md`](adr/stream-shape.md).
+Why, and the shared stream it replaced (the default to 2026-12-02, `--stream-mode`, its last commit `5d0d454cc`):
+[`adr/stream-shape.md`](adr/stream-shape.md) §Asks first.
 
 ## The send path
 
@@ -296,9 +292,9 @@ frame path, the store and the planner are the QUIC path's; one process serves bo
 | TLS | QUIC's | rustls, the same certificate, ALPN `http/1.1`, `TCP_NODELAY` |
 | certificate | pinned by hash | the browser's trust store: a real certificate in deployment; a test certificate through Chromium's `--ignore-certificate-errors-spki-list` |
 | FoD, both ways | the control stream, `[4B LE len][JSON]` | one text message per FoD message, the JSON alone |
-| media | uni streams, one envelope per frame | binary messages whose bytes, joined, are the `shared` uni stream's: the 8-byte head, then the codestream split every 64 KiB — the grain at which a browser, which hands a message over only whole, sees a frame's bytes move |
+| media | uni streams, one envelope per frame | binary messages whose bytes, joined, are the frames' envelopes in send order: the 8-byte head, then the codestream split every 64 KiB — the grain at which a browser, which hands a message over only whole, sees a frame's bytes move |
 | refusals | the control stream | a text message, through the same writer as the frames |
-| stream mode | `--stream-mode` | always one ordered stream |
+| media streams | one uni a frame, asks ranked first | one ordered stream |
 | opening ask | `?ask=` with `--opening-ask` | the same `?ask=` on the upgrade's URL, with the same flag: served right behind the 101 |
 
 A binary message from the client, or any message or frame over 64 KiB (`MAX_FOD_LEN`), ends the
