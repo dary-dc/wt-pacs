@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-02 (the system's drawing reviewed, three blockers, SYSTEM-FLOW-REVIEW), 2026-12-01 (the whole system drawn from the code, one diagram a flow, SYSTEM-FLOW; PR 438 carried into the evaluation release, RELEASE-FIX-438; a frame over the texture limit refused, RELEASE-TEXTURE; a group probed once, at its keyframe, RELEASE-FIX-LAYOUT), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
+Last verified 2026-12-02 (the system's drawing reviewed, three blockers, SYSTEM-FLOW-REVIEW; the cache reviewed and merged, CACHE-BUILD-MINIMAL-REVIEW; a group in flight no longer asked again from its keyframe, reviewed and merged, WINDOW-REFETCH-DIAGNOSIS-REVIEW), 2026-12-01 (the whole system drawn from the code, one diagram a flow, SYSTEM-FLOW; a group in flight no longer asked again from its keyframe, WINDOW-REFETCH-DIAGNOSIS; the cache built, CACHE-BUILD-MINIMAL; PR 438 carried into the evaluation release, RELEASE-FIX-438; a frame over the texture limit refused, RELEASE-TEXTURE; a group probed once, at its keyframe, RELEASE-FIX-LAYOUT), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
 `claude/direction`'s line doc of 2026-11-12; the owner's decisions of 2026-11-14 to 16 folded 2026-11-17 from
 `claude/work-ledger:docs/queue-client-2026-11-14.md`.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design, its rules, decisions and open
@@ -20,6 +20,10 @@ exact frame bit for bit, and only checked claims on screen.
   2026-12-02, SYSTEM-FLOW-REVIEW (against `014822c5e`, merged in): three blockers (a jump's two paths drawn as one; the
   refused frame stale since PR 452; PR 438 credited with withholding a frame whose check failed), PR 451 §Review;
   SYSTEM-FLOW-FIX next.
+* **A lost exact ask is asked once more** (RELEASE-PORT-378, 2026-12-02, `claude/release-port-378`, PR 463, merged into
+  `claude/eval-release` at `ff9e732dc` by RELEASE-PORT-378-REVIEW, no blocker; `frame-integrity` 7, yes): PR 378's re-ask, once, 1 s later, while the reader stays on the
+  frame, in `Controller.showExact`, keyed on the downloader's `lost` mark that PR 452 already carried; a refusal or a
+  failed check is not asked again. Five tests (two failed on `014822c5e`), seven mutants caught. Not run in a browser.
 * **A group probed once, at its keyframe** (RELEASE-FIX-LAYOUT, 2026-12-01, `claude/release-fix-layout`, a draft into
   `claude/eval-release`): an inter frame takes its keyframe's layouts in `av1.js`, so an 8-bit colour group stays on one
   decoder on Firefox; tested in node with stub decoders, mutated; routing cost a tie, measured
@@ -55,6 +59,15 @@ exact frame bit for bit, and only checked claims on screen.
   2026-12-01, RELEASE-FIX-438: carried into the evaluation release on `claude/failed-frame-withheld-release`
   (`claude/eval-release` merged in, the same three files resolved: the release's side, with PR 438's lost-once set and
   null paint); unit tests pass, five mutants killed on the merged tree; a draft PR into `claude/eval-release`.
+* **The in-tab refetches** (WINDOW-REFETCH-DIAGNOSIS, 2026-12-01, `claude/window-refetch-1130`, PR 453, a draft into
+  `claude/eval-release`): of the three findings of `claude/reviews-2026-11-28:docs/reviews-2026-11-27.md` §5 item 5, the group in flight that
+  restarted at its keyframe is fixed in the downloader ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The downloader, *A
+  want*), test first and mutated; the two-frame rock is the memory window's one-frame margin, handed to the cache
+  (`cache-plan.md` §11.1 path 1); the four backward waits are the link's, not the client's asking (theory and
+  MEASURE-3's rows; `claude/work-ledger:docs/queue/WINDOW-REFETCH-DIAGNOSIS.md`).
+  2026-12-02, WINDOW-REFETCH-DIAGNOSIS-REVIEW: merged into `claude/eval-release`, no blocker (PR 453's body). A group
+  still decoding when the want moves is still asked from its keyframe (measured on a stand-in, the parent alike):
+  row WINDOW-REFETCH-DECODING.
 * **The next AV1 unit while the last is read back** (DECODE-OVERLAP, 2026-11-24, `claude/decode-overlap`, PR 447, a draft
   into `claude/unified`): the read-back is 39–46 % of a WebCodecs frame on `dbts_b1-q8-g8` in the cloud, measured; the
   overlap built, tests mutated; on the 4-core host the bench's span is +3.5 % at 1× and −21.5 % at a 4× throttle
@@ -165,6 +178,25 @@ exact frame bit for bit, and only checked claims on screen.
 * **`client/README.md` *Frames*, corrected 2026-11-22** (CLIENT-README-CACHE-FIX): no frame leaves memory, writer
   or not; `FrameStore`'s `budget` is in frames and no caller passes one. The 256 MiB window stays a proposal
   ([`../client/evidence/cache-in-opfs.md`](../client/evidence/cache-in-opfs.md)); the cache stays off.
+* **The cache for the evaluation release** (CACHE-DESIGN-1130, 2026-11-30, theory and design only,
+  [`../client/evidence/cache-plan.md`](../client/evidence/cache-plan.md) §11): the downloader keeps each frame's coded
+  bytes once its decode did not fail (*corrected 2026-12-01, B1: "checks `true`"*), in OPFS by `createWritable` a file a frame, memory where OPFS refuses; a kept
+  frame is dispatched from them, never asked of the wire; the decoded window unchanged; the view's decoded cache and
+  its three writers removed. Lifting "no re-decoding" and keeping the exact frame: answered yes (Amendment 1).
+  Reviewed 2026-12-01 (§11.13): three blockers (the AV1 view has no frame digests, so it is never kept; `ask` and
+  the opening run go to the wire uncovered; Amendment 1's answers and R8 against §9's measured 493 MB/s). Fixed in
+  place 2026-12-01 (CACHE-DESIGN-1130-FIX, §11.13 *How each closed*): view frames kept on a decode that did not fail,
+  checked by their stored bytes' XXH3; the four ways to the wire and a `reading` record; the opening run after the
+  cache's open, by a pre-stated rule; decoded frames an arm for CACHE-WRITE-CELLS; no eviction. Three owner answers
+  pending (§11.11 questions 3-5), each place marked provisional. Re-reviewed 2026-12-01 (CACHE-DESIGN-1130-FIX-REVIEW,
+  §11.14): no blocker; four corrections the build takes with §11.6 (two tests' mutants, a kept head's priority, one
+  PR removing the decoded writers, the provisional marks); M1 open for the coordinator. **Built 2026-12-01**
+  (CACHE-BUILD-MINIMAL, §11.15, `claude/cache-design-1130`): `client/transport/cache.js` and the downloader's
+  `reading` state, on by default in both views; the view's decoded cache and its three writers removed (C3); 17 node
+  tests and the `--tabs` browser check (both views), each mutated; disk writes wait until nothing is owed (the first
+  build slowed a first open's fill ×1.46 on the page view, **measured**); as built, no difference from the parent beyond
+  an A/A pair on a synthetic 200-frame loopback series. Owed: the cells on the three DBT volumes at CLEAN and LTE, the
+  gain cells, Firefox, a phone. Next: its review.
 * **Two failures from the phone run**, each owed theory, a simulated reproduction, a failing test and its fix as a
   draft PR, then a review: a failed Lossless not retried after a lossy fill; a hidden page losing its AV1 decoder
   mid-group.
@@ -272,7 +304,7 @@ exact frame bit for bit, and only checked claims on screen.
 
 | PR | what | state |
 | --- | --- | --- |
-| #426 | UNIFIED-SIMPLIFY, 2026-11-22: P9's moves (the depth cut in `decode/`, one clock helper, the store worker as `client/view/store-worker.js`); P11, S6 found landed; S7 and P3's residue wait on their pages | draft into `claude/unified`; review owed (UNIFIED-SIMPLIFY-REVIEW) |
+| #426 | UNIFIED-SIMPLIFY, 2026-11-22: P9's moves (the depth cut in `decode/`, one clock helper, the store worker as `client/view/store-worker.js` (removed 2026-12-01, last at `709c3096`)); P11, S6 found landed; S7 and P3's residue wait on their pages | draft into `claude/unified`; review owed (UNIFIED-SIMPLIFY-REVIEW) |
 | #367, #250 | the demo tip into `claude/core`, then `claude/core` into `main` | open; the owner's word |
 | #382 | the unified branch's review record | open |
 | #401 | stage A of the merge queue: the client line's 62 branches into `claude/merge-a-client` (2026-11-15), the gate and `demo-check.mjs` green; reviewed 2026-11-15, no blocker (`direction`'s line-doc sections owed to the plan's §6 item 5) | draft |

@@ -109,19 +109,19 @@ test("by default the view worker starts the downloader", () => {
 });
 
 /**
- * Under `pageDials` the page starts the downloader with the first want, no fill and no cache setting, and dials, beside
+ * Under `pageDials` the page starts the downloader with the first want, no fill and the series' cache, and dials, beside
  * the view worker's boot; the view worker is told it joins, and what rode the start.
  */
 test("under pageDials the page starts and dials the downloader", async () => {
   globalThis.crossOriginIsolated = true;
   const { view, worker } = rig();
-  view.connect("https://x.invalid/", "ab", { pageDials: true, firstWant: [0, 1, 2], writer: "store", fill: [0, 1, 2] }, 0);
+  view.connect("https://x.invalid/", "ab", { pageDials: true, firstWant: [0, 1, 2], cache: { key: "s", identity: "i" }, fill: [0, 1, 2] }, 0);
   await new Promise((r) => setTimeout(r));
   const sent = downloader().sent;
   assert.deepEqual(sent.map((m) => m.kind), ["link", "start", "dial"]);
   assert.deepEqual(sent[1].config.want, [0, 1, 2]);
   assert.equal(sent[1].config.fill, undefined);
-  assert.equal("writer" in sent[1].config, false);
+  assert.deepEqual(sent[1].config.cache, { key: "s", identity: "i" });
   assert.equal(sent[2].url, "https://x.invalid/");
   assert.equal(connectMessage(worker).dialled, true);
   assert.deepEqual(connectMessage(worker).sent, [0, 1, 2]);

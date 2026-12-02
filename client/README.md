@@ -257,10 +257,11 @@ series of a pair, under the default view (`?view=page`, no URL flags):
    frame in place, and nothing else*).
 7. **The label is decided in one place.** `Controller.quality(i, f)`: *Lossless* only for the exact series' frame,
    checked `true`, on the `shown` that follows its paint; *fetching lossless…* while asked; *Lossless check failed*
-   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest or a failed ask, and
-   `l` asks again. Held by `view/controller.test.mjs` (*the label never says lossless before the checksum passes*; *a
-   failed exact request can be asked again on the same frame*) and, in Chromium, `viewer/demo-check.mjs` (a wrong
-   digest never reads *Lossless*).
+   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest, a refusal, or a
+   lost ask (`lost`, as below) lost again after its one re-ask 1 s later, *fetching lossless…* meanwhile while the
+   reader stays; `l` asks again. Held by `view/controller.test.mjs` (*the label never says lossless before the checksum
+   passes*; *a failed exact request can be asked again on the same frame*; the five *exact ask* tests of #378) and, in
+   Chromium, `viewer/demo-check.mjs` (a wrong digest never reads *Lossless*).
 8. **No mark beside an optimal-quality frame; the label is green.** Its metadata carries no digests, since there is no
    source to check an optimal-quality frame against; the label says what it is, so only *NOT EXACT* is marked beside it
    (`viewer/screen.test.mjs`). The status line's *no digest* count is the same fact.
@@ -516,13 +517,15 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   metadata, since the downloader's `start`, which the dial follows, carries the decoder; an optimal-quality series'
   pair is fetched and checked while the session dials (*built 2026-11-24*, DIAL-BEFORE-PAIR; before it the dial waited
   for the pair's two fetches and then the manifest, one round trip each).
-* **Frames.** Frames are kept in memory by index. There is no cache by default. *Corrected 2026-11-14:* this bullet
-  said each frame checked `true` is also written to OPFS by a store worker (`view/store-worker.js`); no product module
-  loads that worker (`viewer/viewer.js`: `writer = lab.writer`), so it is written only under the lab's `?writer=`
-  (*Where the frames are*, below). With a writer, a reopened series fills only what is not there, a frame on disk is
-  read back re-checked and asked again if it fails. Writer or not, past 256 MiB of decoded frames (counted in the
-  series' frames, `view/controller.js`) the frame farthest from the current one leaves memory and is asked again on
-  return; with no writer the fill asks only that window, nearest first, and a step asks only the frames entering it (*built 2026-11-23*; [`docs/client/evidence/what-a-view-asks-for.md`](../docs/client/evidence/what-a-view-asks-for.md) *M, the budget*). *Corrected 2026-11-22*, before that build: this said "past 256 MiB the frames on disk farthest from the current one leave memory" while `view/store.js`'s `FrameStore` took a `budget` no caller gave, so no frame left memory then. A step to a frame not yet here asks it ahead of the fill, once while its ask is pending. With `?fill=0`
+* **Frames.** Decoded frames are kept in memory by index. Behind them the downloader keeps each frame's coded bytes
+  once its decode did not fail (`transport/cache.js`, *built 2026-12-01*,
+  [`docs/client/evidence/cache-plan.md`](../docs/client/evidence/cache-plan.md) §11): a file a frame in OPFS, their
+  XXH3-64 after them, memory where OPFS refuses; a frame it keeps is read and decoded again, never asked of the wire
+  again, in this tab or a later one, and a kept copy that fails its XXH3 is dropped and asked once. Its key is the
+  series' WebTransport URL, its identity the metadata's frame count, digests or `lossy`, and source fingerprint; a lab
+  turns it off with `?opts={"cache":false}`. Past 256 MiB of decoded frames (counted in the
+  series' frames, `view/controller.js`) the frame farthest from the current one leaves memory and is wanted again on
+  return, from the cache; the fill asks only that window, nearest first, and a step asks only the frames entering it (*built 2026-11-23*; [`docs/client/evidence/what-a-view-asks-for.md`](../docs/client/evidence/what-a-view-asks-for.md) *M, the budget*). *Corrected 2026-11-22*, before that build: this said "past 256 MiB the frames on disk farthest from the current one leave memory" while `view/store.js`'s `FrameStore` took a `budget` no caller gave, so no frame left memory then. A step to a frame not yet here asks it ahead of the fill, once while its ask is pending. With `?fill=0`
   there is no fill, and each step asks its frame, the newest ask alone kept: a step superseded while it waits on
   its cancel asks nothing.
 * **Where the frames are.** `?view=page` (the default) or `?view=worker`. Either way `view/controller.js` holds the
@@ -530,11 +533,9 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   tells the store its want and the store sends the downloader the misses. On the page it runs beside the painter;
   under `worker` it runs in the view worker (`view/view-worker.js`) with the paint worker's code as a module, the
   decoders post to it, and the page (`view/view.js`) sends intents and hears `shown`, `progress` and `failed`, never a
-  frame ([`docs/client/evidence/frame-store-owner.md`](../docs/client/evidence/frame-store-owner.md) §3, *Built*). The status line names the view. Under
-  `worker` the store looks in an OPFS cache before it asks (`view/cache.js`): when the lab's `?writer=` names who writes it — the
-  store worker (`view/store-worker.js`), the decoders or the view worker — a series with digests is written there after each
-  frame's paint, and read back checked on a later open. With no writer, the default, there is no cache, as on main
-  ([`docs/client/evidence/speed-of-the-assembled-design.md`](../docs/client/evidence/speed-of-the-assembled-design.md) §The core, assembled).
+  frame ([`docs/client/evidence/frame-store-owner.md`](../docs/client/evidence/frame-store-owner.md) §3, *Built*). The status line names the view. The view's
+  own decoded cache (`view/cache.js` and its three `?writer=`s) was removed 2026-12-01 for the downloader's; it is in
+  history at `claude/eval-release` `709c3096`.
 * **Exactness.** A frame whose `exact` is not `true` is marked on screen and counted, never shown as exact. A
   mismatched frame is still painted under its mark; the owner decided on 2026-11-14 that it is blocked instead, which
   is not built ([`docs/client/design.md`](../docs/client/design.md) §Decided). A lossy
@@ -548,7 +549,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   codec, the renderer (marked software when it is), the fill's time, and the last error by name. A tap
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
   (`viewer/screen.js` `unfoldOnTap`).
-* **Lab parameters.** `?opts=`, `?wt=`/`?hash=`, `?metadata=`, `?post=`, `?origin=` and `?writer=` let a lab harness drive the
+* **Lab parameters.** `?opts=`, `?wt=`/`?hash=`, `?metadata=`, `?post=`, and `?origin=` let a lab harness drive the
   same page; `?opts=` may hand it other frame digests, never none (the frame check stays on). They load from `lab/viewer/levers.js`, which only the dev host serves: on the web image a link carrying
   any of them is refused, by name on the status line, before the page fetches, imports or dials anything.
   `viewer/crafted.mjs`, run by the gate, opens each on a host shaped like the image and fails if one is fetched or
@@ -569,9 +570,9 @@ from the checkout, in Chromium alone, since no image serves `lab/`). It serves t
 the page with `?check=1` in headless Chromium, or in a stock Firefox (`--engine firefox`, `FIREFOX_PATH`), and the
 page itself runs the protocol after the fill: an ask of a delivered frame, a fill cancelled at once, then an ask
 after the cancel. With `--fill 0` it first steps the page itself: to the middle frame, the last and the middle again
-at once, then to the last twice. `--view worker` opens it with `?view=worker`, and `--writer` adds `?writer=`; with
+at once, then to the last twice. `--view worker` opens it with `?view=worker`; with
 `--tabs` (Chromium) it opens the page in one profile four times: a first tab, a second beside it, a reopen, and a
-reopen after a byte of the middle frame's cache entry is flipped. `--client wasm` names the WASM client in the transport file it serves; with `--url`, the one the host's file names.
+reopen after a byte of the middle frame's kept coded bytes is flipped. `--client wasm` names the WASM client in the transport file it serves; with `--url`, the one the host's file names.
 With `--url … --fill 0 --restart CMD` it instead opens `?fill=0`, runs CMD (which
 restarts the host's server and prints its `transport=` line) after frame 0 is exact, and fails unless the next step
 arrives exact with no error within 20 s (docs/ARCHITECTURE.md §An open page follows a server restart). It passes no lab parameter, so it runs the same against the web image: the result is
@@ -592,10 +593,9 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
 * a step to a held frame that paints other than once or sends the downloader anything; a window change likewise, or
   one that uploads the frame;
 * under `--view worker`, any pixel, `SharedArrayBuffer` or port reaching the page, or any message from the downloader;
-  with `--writer`, a frame held and not on disk once the writes settle, a write asked before its frame's paint, or a cache write on the
-  view worker's own thread unless the writer is `view`;
-* with `--tabs`, a second tab not told another holds the cache; a reopen that asks the downloader for a frame on disk
-  or reads any frame but from the cache; after the corruption, the frame not asked again alone, or any readback off;
+* with `--tabs`, a first tab that reads a frame from an empty cache; any tab not complete and exact; a reopen that
+  takes any frame off the wire or holds one not read from the cache; after the corruption, any frame but that one off
+  the wire, or any readback off;
 * with `--pair`, the same series in the other codec painting a different readback;
 * with `--cine`, a cine that did not move.
 

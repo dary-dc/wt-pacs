@@ -7,7 +7,7 @@ q = rtt_latest - min_rtt against q* = max(4 ms, min_rtt / 8).
 A server's k-th session is the k-th load at its page's port in the beacon's time order (the Amendment); a session no
 load opened is named with --orphan PORT:SESSION and left out.
 
-  lab/phone/losses.py docs/phone-rows/raw SERIES [--exclude LOAD_ID ...] [--orphan 4443:10 ...]
+  lab/phone/losses.py RAW_DIR SERIES [--exclude LOAD_ID ...] [--orphan 4443:10 ...]
 """
 import argparse
 import glob
