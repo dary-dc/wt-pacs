@@ -23,6 +23,9 @@ over the cache, the re-ask, `?client=ws` and window v0 (PR 466 §Fix). **The pag
 `86f19817d`** (`claude/eval-release` as merged in, with the downloader's cache); the tag `view/page-last` is not pushed:
 the cloud's git proxy refused it (HTTP 403, SIMPLIFY-BUILD-VIEW). From a machine that can:
 `git tag view/page-last 86f19817d9da2bcbf05b5ff2dac6d57076e2dac9 && git push origin view/page-last`.
+Fixed (PR 466 §Fix): the view worker's join of the page's dial and a withheld frame in the cine tested, 15 mutants killed;
+the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [0.876–1.110], measured, SwiftShader, 200
+160×160 frames); `gate.sh --quick` OK; `demo-check.mjs` passed on `dbts_b1-q8-g8`. Its re-review merges it.
 
 ## In flight
 
