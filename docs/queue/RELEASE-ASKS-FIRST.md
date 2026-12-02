@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-02 16:26 UTC
-heartbeat: 2026-12-02 17:14 UTC
+heartbeat: 2026-12-02 17:39 UTC
 by: XdygGod7
-outputs: claude/release-asks-first (from claude/eval-release 5d0d454cc): server change and tests pushed; timing next
+outputs: claude/release-asks-first 8a19d2775+ (server, tests, lab callers, docs, rows); gate and PR next
 ## Resume
 Done and pushed on claude/release-asks-first: server change and tests (151 default, 160 lab-levers+telemetry pass;
 native-client passes), lab callers without --stream-mode, the rig lab/asks-first/{run,summary}.mjs, the
