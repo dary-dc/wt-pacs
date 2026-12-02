@@ -1,0 +1,120 @@
+{"round":1,"arm":"A","view":"page","mode":"fill","fill":206,"first":139}
+{"round":1,"arm":"B","view":"page","mode":"fill","fill":232,"first":168}
+{"round":1,"arm":"A","view":"worker","mode":"fill","fill":314,"first":221}
+{"round":1,"arm":"B","view":"worker","mode":"fill","fill":286,"first":181}
+{"round":1,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":110}
+{"round":1,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":92}
+{"round":2,"arm":"B","view":"page","mode":"fill","fill":237,"first":164}
+{"round":2,"arm":"A","view":"page","mode":"fill","fill":203,"first":140}
+{"round":2,"arm":"B","view":"worker","mode":"fill","fill":281,"first":180}
+{"round":2,"arm":"A","view":"worker","mode":"fill","fill":261,"first":163}
+{"round":2,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":97}
+{"round":2,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":99}
+{"round":3,"arm":"A","view":"page","mode":"fill","fill":229,"first":145}
+{"round":3,"arm":"B","view":"page","mode":"fill","fill":214,"first":134}
+{"round":3,"arm":"A","view":"worker","mode":"fill","fill":238,"first":146}
+{"round":3,"arm":"B","view":"worker","mode":"fill","fill":279,"first":176}
+{"round":3,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":92}
+{"round":3,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":106}
+{"round":4,"arm":"B","view":"page","mode":"fill","fill":212,"first":153}
+{"round":4,"arm":"A","view":"page","mode":"fill","fill":213,"first":143}
+{"round":4,"arm":"B","view":"worker","mode":"fill","fill":273,"first":171}
+{"round":4,"arm":"A","view":"worker","mode":"fill","fill":268,"first":173}
+{"round":4,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":106}
+{"round":4,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":92}
+{"round":5,"arm":"A","view":"page","mode":"fill","fill":183,"first":113}
+{"round":5,"arm":"B","view":"page","mode":"fill","fill":203,"first":137}
+{"round":5,"arm":"A","view":"worker","mode":"fill","fill":234,"first":145}
+{"round":5,"arm":"B","view":"worker","mode":"fill","fill":242,"first":147}
+{"round":5,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":96}
+{"round":5,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":98}
+{"round":6,"arm":"B","view":"page","mode":"fill","fill":212,"first":141}
+{"round":6,"arm":"A","view":"page","mode":"fill","fill":214,"first":155}
+{"round":6,"arm":"B","view":"worker","mode":"fill","fill":266,"first":175}
+{"round":6,"arm":"A","view":"worker","mode":"fill","fill":269,"first":170}
+{"round":6,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":101}
+{"round":6,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":98}
+{"round":7,"arm":"A","view":"page","mode":"fill","fill":207,"first":123}
+{"round":7,"arm":"B","view":"page","mode":"fill","fill":222,"first":156}
+{"round":7,"arm":"A","view":"worker","mode":"fill","fill":274,"first":189}
+{"round":7,"arm":"B","view":"worker","mode":"fill","fill":284,"first":187}
+{"round":7,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":97}
+{"round":7,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":93}
+{"round":8,"arm":"B","view":"page","mode":"fill","fill":222,"first":161}
+{"round":8,"arm":"A","view":"page","mode":"fill","fill":216,"first":165}
+{"round":8,"arm":"B","view":"worker","mode":"fill","fill":266,"first":170}
+{"round":8,"arm":"A","view":"worker","mode":"fill","fill":256,"first":169}
+{"round":8,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":85}
+{"round":8,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":110}
+{"round":9,"arm":"A","view":"page","mode":"fill","fill":218,"first":145}
+{"round":9,"arm":"B","view":"page","mode":"fill","fill":204,"first":146}
+{"round":9,"arm":"A","view":"worker","mode":"fill","fill":231,"first":148}
+{"round":9,"arm":"B","view":"worker","mode":"fill","fill":240,"first":151}
+{"round":9,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":78}
+{"round":9,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":91}
+{"round":10,"arm":"B","view":"page","mode":"fill","fill":195,"first":135}
+{"round":10,"arm":"A","view":"page","mode":"fill","fill":202,"first":144}
+{"round":10,"arm":"B","view":"worker","mode":"fill","fill":275,"first":163}
+{"round":10,"arm":"A","view":"worker","mode":"fill","fill":217,"first":132}
+{"round":10,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":89}
+{"round":10,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":76}
+{"round":11,"arm":"A","view":"page","mode":"fill","fill":179,"first":122}
+{"round":11,"arm":"B","view":"page","mode":"fill","fill":175,"first":122}
+{"round":11,"arm":"A","view":"worker","mode":"fill","fill":269,"first":157}
+{"round":11,"arm":"B","view":"worker","mode":"fill","fill":271,"first":161}
+{"round":11,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":89}
+{"round":11,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":104}
+{"round":12,"arm":"B","view":"page","mode":"fill","fill":212,"first":164}
+{"round":12,"arm":"A","view":"page","mode":"fill","fill":208,"first":142}
+{"round":12,"arm":"B","view":"worker","mode":"fill","fill":259,"first":170}
+{"round":12,"arm":"A","view":"worker","mode":"fill","fill":225,"first":144}
+{"round":12,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":89}
+{"round":12,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":97}
+{"round":13,"arm":"A","view":"page","mode":"fill","fill":198,"first":123}
+{"round":13,"arm":"B","view":"page","mode":"fill","fill":195,"first":143}
+{"round":13,"arm":"A","view":"worker","mode":"fill","fill":268,"first":167}
+{"round":13,"arm":"B","view":"worker","mode":"fill","fill":275,"first":183}
+{"round":13,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":100}
+{"round":13,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":97}
+{"round":14,"arm":"B","view":"page","mode":"fill","fill":222,"first":155}
+{"round":14,"arm":"A","view":"page","mode":"fill","fill":189,"first":151}
+{"round":14,"arm":"B","view":"worker","mode":"fill","fill":232,"first":139}
+{"round":14,"arm":"A","view":"worker","mode":"fill","fill":266,"first":171}
+{"round":14,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":98}
+{"round":14,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":105}
+{"round":15,"arm":"A","view":"page","mode":"fill","fill":215,"first":168}
+{"round":15,"arm":"B","view":"page","mode":"fill","fill":208,"first":124}
+{"round":15,"arm":"A","view":"worker","mode":"fill","fill":298,"first":188}
+{"round":15,"arm":"B","view":"worker","mode":"fill","fill":286,"first":186}
+{"round":15,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":95}
+{"round":15,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":107}
+{"round":16,"arm":"B","view":"page","mode":"fill","fill":215,"first":171}
+{"round":16,"arm":"A","view":"page","mode":"fill","fill":198,"first":149}
+{"round":16,"arm":"B","view":"worker","mode":"fill","fill":260,"first":170}
+{"round":16,"arm":"A","view":"worker","mode":"fill","fill":269,"first":160}
+{"round":16,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":89}
+{"round":16,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":99}
+{"round":17,"arm":"A","view":"page","mode":"fill","fill":207,"first":135}
+{"round":17,"arm":"B","view":"page","mode":"fill","fill":222,"first":144}
+{"round":17,"arm":"A","view":"worker","mode":"fill","fill":235,"first":141}
+{"round":17,"arm":"B","view":"worker","mode":"fill","fill":220,"first":143}
+{"round":17,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":92}
+{"round":17,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":87}
+{"round":18,"arm":"B","view":"page","mode":"fill","fill":178,"first":124}
+{"round":18,"arm":"A","view":"page","mode":"fill","fill":203,"first":151}
+{"round":18,"arm":"B","view":"worker","mode":"fill","fill":251,"first":152}
+{"round":18,"arm":"A","view":"worker","mode":"fill","fill":223,"first":132}
+{"round":18,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":93}
+{"round":18,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":91}
+{"round":19,"arm":"A","view":"page","mode":"fill","fill":163,"first":130}
+{"round":19,"arm":"B","view":"page","mode":"fill","fill":178,"first":123}
+{"round":19,"arm":"A","view":"worker","mode":"fill","fill":221,"first":140}
+{"round":19,"arm":"B","view":"worker","mode":"fill","fill":222,"first":137}
+{"round":19,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":85}
+{"round":19,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":87}
+{"round":20,"arm":"B","view":"page","mode":"fill","fill":192,"first":118}
+{"round":20,"arm":"A","view":"page","mode":"fill","fill":200,"first":126}
+{"round":20,"arm":"B","view":"worker","mode":"fill","fill":271,"first":178}
+{"round":20,"arm":"A","view":"worker","mode":"fill","fill":253,"first":162}
+{"round":20,"arm":"B","view":"page","mode":"--fill 0","fill":null,"first":97}
+{"round":20,"arm":"A","view":"page","mode":"--fill 0","fill":null,"first":76}
