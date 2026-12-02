@@ -102,11 +102,10 @@ class HTJ2KDecoder {
   // At resolution level `level`, each side halved `level` times, rounded up: a resolution preview.
   void decodeLevel(uint32_t level) {
     if (!headerValid_) readHeader();
-    if (level) {
-      cs_.restrict_input_resolution(level, level);
-      frame_.width = cs_.access_siz().get_recon_width(0);
-      frame_.height = cs_.access_siz().get_recon_height(0);
-    }
+    // Every call, level 0 too: a reused codestream must not keep the last frame's level.
+    cs_.restrict_input_resolution(level, level);
+    frame_.width = cs_.access_siz().get_recon_width(0);
+    frame_.height = cs_.access_siz().get_recon_height(0);
     cs_.create();
 
     const uint32_t comps = frame_.componentCount, w = frame_.width, h = frame_.height;
