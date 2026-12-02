@@ -77,8 +77,8 @@ coded files' sizes and XXH3, the browser's switches.
 | LTE | 19 ms, 50 Mbit/s, 3 300 pkts, iid 0.1 % | as FIT-SWITCH (no blackouts) |
 | LOSS | 20 ms, 20 Mbit/s, 200 pkts, Gilbert–Elliott 1 % | the lossy link |
 
-**Cells.** Phone: the four fixtures; desktop: `dbts_b1` and `dbts_c1` (on `dbts_a1` and `usb_cine` the desktop runs
-the same arms as the phone, E for R). Six (fixture, screen) pairs × three links = 18 cells. **Order**: a Williams
+**Cells.** Phone: the four fixtures; desktop: `dbts_b1` and `dbts_c1` only (on `dbts_a1` and `usb_cine` R is E on both
+screens and the screen changes only the paint, so the desktop adds no comparison there). Six (fixture, screen) pairs × three links = 18 cells. **Order**: a Williams
 square over V, V′, E, R (`lab/order.mjs`, *n* = 4, a period of 4 rounds), **8 rounds** a cell, the cells' order
 rotated each round. Each row carries round, arm and predecessor. A load is capped at 90 s, kept with `capped: true`.
 
@@ -211,8 +211,8 @@ The default for Friday is V (Amendment 2), whatever this run reads; it informs t
 
 If Q4 holds, the painter's bilinear shrink without mipmaps aliases every exact frame shown at 2 × or more, which is
 what a reader sees of `dbts_b1` on a phone today in every arm. That is a finding for the painter's line
-([`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §The product), not this protocol's to fix: mipmaps need a
-power-of-two-free path in WebGL 2 and cost memory (a third more texture, *theory*).
+([`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §The product), not this protocol's to fix: mipmaps cost a third more texture memory and a
+`generateMipmap` a frame (*theory*), or the shrink is done once on upload.
 
 ## 9 · What PREVIEW-RUN builds first, each mutated
 
