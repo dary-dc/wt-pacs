@@ -2206,6 +2206,116 @@ copy and the decode sharing one browser thread). The 4× gain is the throttle's:
 using a core, so the overlap fills time no phone would have free (*derived*). The prediction was −14 to −27 % on a
 fill the decode binds. Whether a phone with free cores gains is DECODE-OVERLAP-MEASURE's and the phone's.
 
+### The view's fill on a phone, diagnosed
+
+Queue row VIEW-FILL-PHONE-DIAGNOSIS (2026-12-02; `claude/work-ledger:docs/queue-2026-11-30.md`). The question: on the
+round's phone over home Wi-Fi the view filled `dbts_b1` in 3.68 s against the exact series' 1.74 s
+(`claude/reviews-2026-11-28:docs/decisions/phone-decode-route.md` §3). What binds it? Read from the rows already
+recorded. The only thing run is a cloud check of the read-back's copies. Nothing in the product changed. The readers
+and the bench are in `claude/work-ledger:docs/queue/VIEW-FILL-PHONE-DIAGNOSIS/`: `conc.py` reads decoder occupancy from
+a load's `decodeMs` and `decodedAt`; `stat.py` reads each Chrome process's `/proc/<pid>/stat` before and after a load;
+`read-back-bench/` is the cloud check.
+
+**Fixtures and limits.** One premium phone (Android 16, Chrome 157, eight cores, five of them fast) on one home Wi-Fi
+link of ≥ 568–595 Mbit/s. Rows from 2026-11-22: cell 2, 8 counted view loads (arm A) and 8 exact loads (arm B) on
+`dbts_b1`, plus 8 + 8 + 8 on `dbts_a1` and the C arms (`claude/phone-run-2:docs/phone-rows/raw/2026-11-22/round/`, code
+`3dbe295a3`). Rows from 2026-12-01: round 2's cells 3 and D, 32 view loads on each side
+(`raw/2026-12-01/round2{,d}/`). The view is Q 8 G 8, 10-bit, `--monochrome`, one tile. The decode is software
+throughout. No wire time is recorded, and no per-thread CPU. No ultrasound clip. The cloud check is a 4-core x86 host
+running headless Chromium 158 with a synthetic frame, not a phone.
+
+**What the rows show** (*measured*, medians of the counted `dbts_b1` loads):
+
+| | 11-22, view (A) | 11-22, exact (B) | 12-01, view (cell 3) |
+| --- | --- | --- | --- |
+| fill | 3746 ms (3148–6231) | 1839 ms (1512–2538) | 2406 ms (2166–2919), 32 loads |
+| frames in flight at once, at most | 3 | 3 | 6 (PR 447: one read back while one decodes) |
+| time with every decoder busy | 3106 ms of the fill (83 %) | 871 ms (47 %) | — (in-flight frames overlap) |
+| time with no decode running, after the first start | 0 ms | 0 ms | 0 ms |
+| a frame's `decodeMs` (on its decoder, read-back included) | 173 ms | 79 ms | 171 ms (waits in its decoder included) |
+| renderer CPU for the whole load (`/proc` utime + stime), loads whose renderer was captured | 10.9–14.2 s (4 loads) for 5.0–6.5 s of wall time | 6.1–8.3 s (3 loads) for 3.3–5.2 s | — (cell 3's loads add a cine and asks) |
+| minor page faults in the renderer, a load | 1.12–1.13 M (~22.5 k a frame) | 0.71 M (~14.2 k a frame) | — |
+
+Two more rows. Inside a group, the next unit starts 0.17 ms (p90 0.33) after the frame before it returns. A view
+keyframe is 458.8 kB against 452.4 kB for an inter frame (`dbts_b1`, ×1.014; `dbts_a1`, 81.8 against 80.8 kB, ×1.013).
+Cell 1's bench, with coded bytes held in memory: 182, 69.7, 43.7 and 46.1 ms a frame effective at 1, 2, 3 and 4
+decoders.
+
+**The causes, each with the number that would confirm it.**
+
+1. *The decoders are saturated; the wire is not binding* (*measured*). All three decoders are busy for 83 % of the
+   fill, and no moment after the first start has nothing decoding. The bytes are always waiting: 22.66 MB at
+   568 Mbit/s is ≤ 0.32 s (*derived*). A fourth decoder does not help: 46.1 against 43.7 ms a frame in the bench.
+   The decode binds this link. The wire binds below ~83 Mbit/s (`phone-decode-route.md` §4).
+2. *Each frame's read-back is serial with its decode.* At `3dbe295a3`, each decoder had one unit in flight and read
+   its frame back before sending the next. The read-back is the `copyTo` into a fresh `ArrayBuffer`, then the pack into
+   a fresh `SharedArrayBuffer` with the range. Chromium hands a monochrome frame back as three planes, source
+   `davxd_video_decoder_base.cc`: "Single plane monochrome images will be converted to standard 3 plane ones since
+   Chromium doesn't support single Y plane images". So each frame copies 25.6 MB, of which 8.5 MB is chroma nobody
+   reads, and then packs 17 MB. The cloud measured this read-back at 39–46 % of a frame's time on one decoder
+   (§The read-back's share). PR 447 overlaps it with the next unit's decode. Round 2, with PR 447, filled in 2.41 s
+   against 3.75 s. That is −36 %, but across days and many other changes, so it is not a measurement of the overlap
+   (`CLAUDE.md` §Measurement). The confirming number is the read-share bench run on the phone: output stamp against
+   return stamp, the PR's two arms interleaved.
+3. *Fresh memory a frame* (*measured* fault counts; their cost *theory*). A view load takes ~22 k minor faults a frame
+   against ~14 k for an exact frame. At 4 KiB pages (A) that is ~88 MiB first touched per view frame. Our own two
+   fresh buffers, the 25.6 MB `ArrayBuffer` and the 17 MB frame buffer, account for ~10.4 k of those faults
+   (*derived*). The rest is not attributed: dav1d's pictures, the transport and the paint were not traced. The cloud
+   check below prices the `ArrayBuffer`'s share. The confirming number is the
+   faults a frame and the fill, with the `copyTo` buffer reused, interleaved on the phone.
+4. *One tile, and no frame threading* (*source*, *theory*). For a coded height ≥ 700, Chromium's dav1d asks
+   `frame_threads * (tile_threads + 1)` = 3 × 5 threads, clamped to the processors: 8 a decoder here. Under low delay
+   it sets `s.max_frame_delay = 1`, "We only want 1 frame thread in low delay mode"
+   (`media/filters/dav1d_video_decoder.cc`). Whether `optimizeForLatency` reaches it as low delay was not traced; with
+   one unit in flight it makes no difference. The view is coded without `--tile-columns` (`ingest.py`'s
+   `lossy_args`), so it is one tile (*theory*: libaom's default). A frame's entropy decode is then one chain, and the
+   other threads have only row-level work. Three decoders put up to 24 threads on 8 cores. Bench evidence:
+   one decoder runs at 175 ms a frame, three at 113 ms a frame each (×1.55 faster with more load), which fits
+   frequency or core placement more than threads (*theory*). The confirming number is the fill with the view coded at
+   two or four tile columns, interleaved, and a per-thread CPU trace of one fill.
+5. *G 8's order costs little* (*measured*). The chain never waits for bytes (0.17 ms). The time with fewer than three
+   decoders busy, 509 ms of the fill, is the start and the tail: 7 groups over 3 decoders leave one decoder with 18
+   frames against 16 (*derived*). A view keyframe is 1.4 % larger than an inter frame. So G 1 would cost the view +1.1–1.2 % in
+   bytes (*derived*, on (A): an all-intra frame is the size of today's keyframe). It would let any frame go to any
+   decoder and drop the group from the window's and the cache's rules. It would also lose PR 447's overlap, which
+   stops at a keyframe. The confirming number is G 1 against G 8, interleaved on the phone. This also bears on
+   WINDOW-V0-DESIGN's premise ("a group's frames after its keyframe are small"): on these two volumes they are not.
+6. *The 10-bit form* (*theory*). Every copy is 2 bytes a sample, and dav1d takes its high-bit-depth path. This is not
+   a lever, because the view keeps the stored depth. The confirming number is an 8-bit view's decode on the phone,
+   which needs M5's build (`phone-decode-route.md` §2 item 7).
+7. *The fill is slower than the bench* (*measured*, unexplained). At three decoders a frame takes 173 ms in the fill
+   against 113 ms in the bench (×1.5). The fill also receives 22.7 MB, paints the first frame and keeps 50 frames of
+   17 MB. Round 2's 48 ms a frame effective (2.41 s ÷ 50) sits near the bench's 43.7. Read that as: once the read-back
+   overlaps, the fill runs at about the decode rate of three decoders (*derived*, across days). The confirming number
+   is a Chrome trace of one fill, CPU by thread.
+
+**The cloud check: the read-back's copies** (*measured*). Headless Chromium 158 on the 4-core host, a synthetic
+2560 × 3328 `I420P10` `VideoFrame`, the pack as `place()` does it, 6 rounds of 20 frames, the variants rotated in
+each round. Times are ms a frame at 1× (4× by CDP's throttle):
+
+| variant | 1× | 4× |
+| --- | --- | --- |
+| today: a fresh `ArrayBuffer`, `copyTo`, pack into a fresh 17 MB `SharedArrayBuffer` | 34.9 (33.1–39.6) | 157.7 |
+| the `copyTo` buffer reused, one per decoder | 20.7 (18.0–22.2) | 101.2 |
+| `copyTo` straight into a fresh 25.6 MB `SharedArrayBuffer` (layout: luma first), then the range | 26.8 (23.3–41.7) | 115.6 |
+| the same without the range | 14.1 (12.5–16.9) | 72.0 |
+
+The fresh 25.6 MB allocation is ~40 % of today's read-back (*derived*: 34.9 − 20.7 = 14.2 ms). Copying straight into
+the frame buffer saves the pack but pays a fresh buffer 1.5× the size, and keeps the unused chroma resident. On the
+phone a read-back is slower and its share unmeasured. Under PR 447 the read-back overlaps the decode, so what the reuse
+saves is CPU and memory bandwidth beside the decode, not fill time directly (*theory*).
+
+**The levers, and what each costs.**
+
+| lever | expected | cost | status |
+| --- | --- | --- | --- |
+| reuse the `copyTo` buffer (`readFrame` in `av1-webcodecs.js`) | ~6.3 k fewer faults a frame; −14 ms of read-back a frame in the cloud | 25.6 MB held per decoder (~77 MB for three) while decoding | a few lines; timed interleaved on the phone first |
+| the view coded at 2–4 tile columns | up to ×2–4 on a frame's entropy decode, if one tile binds (*theory*) | bytes, unmeasured (*theory*: small); an ingest change, and encoding is not a comparison lever | needs cause 4's trace or the interleaved cell |
+| G 1 | the 509 ms of tail and start, partly; simpler window and cache | +1.1–1.2 % view bytes (*derived*); PR 447's overlap lost unless it crosses keyframes | for the window's design; not for Friday |
+| a fourth decoder | none (bench: 46.1 against 43.7 ms a frame) | a worker | dropped |
+| the exact series on fast links (`phone-decode-route.md` 4.5) | 1.74 s against 2.41 s here | 4.6× the bytes | the route switch's own row |
+| hardware decode | unknown | 10-bit came back as 8-bit `RGBA` (cell 4) | not this week |
+
 ### A split payload through two decoders
 
 Behind decoder config `mixed` (queue row MIXDEC, [`lab/av1/decode/mixed`](../../lab/av1/decode/mixed/README.md)), a split payload
