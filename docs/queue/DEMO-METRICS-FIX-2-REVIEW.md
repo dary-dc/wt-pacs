@@ -1,15 +1,17 @@
-state: started
+state: done
 started: 2026-12-02 21:13 UTC
-heartbeat: 2026-12-02 21:25 UTC
+heartbeat: 2026-12-02 21:32 UTC
 by: 2r7TuYF3
-outputs: (pending) PR 470 body §Re-review 2; docs/queue/DEMO-METRICS-FIX-2-REVIEW/
+outputs: claude/eval-release ef92cca4e (merge --no-ff of claude/demo-metrics 00e63bc7f, PR 470 merged), 8233112a7 (docs/lines/client.md); PR 470 body §Re-review 2; docs/queue/DEMO-METRICS-FIX-2-REVIEW/ (findings.md, mutants.txt, browser-mutant.txt, gate.log, gate-tail.log)
 ## Resume
-Claimed. Read so far: claude/demo-metrics 00e63bc7f against claude/eval-release d5def12b7 (already an ancestor, so the
-merged tree is the branch's tree). Per-file, the product diff equals the one DEMO-METRICS-FIX-REVIEW read at 914ebb386
-except view.js (page View's metrics gone), check.mjs (--view gone), client/README.md (?view= gone) and fill.sh (page
-arm gone): B3's ask and nothing else. Nit: docs/lines/client.md names `ViewWorker`; the class is `View`.
-Done: mutants (mutants.txt: 9 of 9, review set 4 of 5, the fifth equivalent; unmutated PASS). Next: browser mutants on the panel path, full scripts/gate.sh on the merged tree, then
-merge --no-ff into claude/eval-release by the rule, findings into PR 470's body.
-2026-12-02 21:17 UTC: prerequisites installed (README §Prerequisites: wasm-pack, playwright, openjph, xxh3, .venv, dockerd);
-full gate running: cd <merged worktree: claude/eval-release d5def12b7 + git merge --no-ff origin/claude/demo-metrics>
-&& PYTHON=.venv/bin/python scripts/gate.sh. If resumed: rerun it, then merge and push by the rule.
+Done. Nothing more is owed. m1 (the browser check passes a hidden panel) is a minor for a later row, not appended.
+## Result
+* No blocker; PR 470 merged --no-ff into claude/eval-release (ef92cca4e), off by default behind ?metrics=1.
+* B3 closed (read): against the release, 14 files change exactly as the last re-review read them; view.js, check.mjs, client/README.md and fill.sh differ only by the page view's removal.
+* Mutants (measured): mut.sh 9 of 9 killed; the last review's set 4 of 5 (the fifth equivalent); unmutated tests PASS. This review's browser mutant, the panel never unhidden, survives (m1: check-page.js reads the text shown or not).
+* Gate (measured): full gate on the merged tree green up to the decoders' rebuild; Docker Hub 429, so that step ran by hand from mirror.gcr.io at the same digest: rebuilt to the committed bytes; the three absence checks OK. Usual steps skipped by name.
+* Timing: not re-run; FIX-2's 48-round interleaved rows on this tree against d5def12b7 read: a tie, no slowdown.
+* Nit n1 fixed in the release's line doc: the class is View, not ViewWorker.
+* Fixtures and limits: one synthetic 200-frame HTJ2K grey-16 series over loopback; headless Chromium on SwiftShader; a 4-core cloud container; v0's keep part never runs; no getStats, phone, real link or Firefox.
+* For the owner: the live metrics panel is checked and merged into the evaluation release, off by default (?metrics=1). Since the last check it only moved onto the one remaining view. The gate passed, and it costs the fill nothing measurable. One small test gap remains: the browser test would not notice if the panel stayed invisible (the code does show it).
+* Owner decisions: none.

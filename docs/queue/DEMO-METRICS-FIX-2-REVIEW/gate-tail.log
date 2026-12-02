@@ -1,0 +1,34 @@
+== the decoders' rebuild, the same digest from mirror.gcr.io (pins.sh edited locally, reverted)
+rebuilt to the committed bytes
+rebuild exit 0
+Updated 1 path from the index
+== client/scripts/check_telemetry_absent.sh
+OK: default session.js does not patch WebTransport
+OK: default ws-session.js does not patch WebTransport
+OK: default race-session.js does not patch WebTransport
+OK: no telemetry surface in default client artifacts
+exit 0
+== server/scripts/check_telemetry_absent.sh
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `series-server` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.16s
+OK: no telemetry symbols, no lab controller and no lab lever in default build
+exit 0
+== scripts/check_lab_absent.sh
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+OK: no lab crate, source or module in the images or the default build; lab/ only through head.js's gate
+exit 0
