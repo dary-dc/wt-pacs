@@ -1,0 +1,18 @@
+== mutant fill-rank:  1 file changed, 1 insertion(+), 1 deletion(-)
+thread 'transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it' (23955) panicked at server/src/transport/server.rs:2303:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 151 filtered out; finished in 4.17s
+thread 'transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it' (23969) panicked at server/src/transport/server.rs:2303:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 151 filtered out; finished in 4.21s
+thread 'transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it' (23986) panicked at server/src/transport/server.rs:2303:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 151 filtered out; finished in 4.22s
+== mutant swapped:  1 file changed, 1 insertion(+), 1 deletion(-)
+thread 'transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it' (24287) panicked at server/src/transport/server.rs:2303:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 151 filtered out; finished in 4.16s
+thread 'transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it' (24301) panicked at server/src/transport/server.rs:2303:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 151 filtered out; finished in 4.30s
+thread 'transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it' (24315) panicked at server/src/transport/server.rs:2303:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 151 filtered out; finished in 4.23s
+== mutant none: 
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 151 filtered out; finished in 4.10s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 151 filtered out; finished in 4.07s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 151 filtered out; finished in 4.16s

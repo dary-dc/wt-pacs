@@ -78,10 +78,28 @@ fix's call by the rule, not the owner's. The ADR names row 211's and row 180's n
 
 ## Checks
 
-GATE_AND_MUTANTS
+* **Gate, full, on the PR merged with the tip** (`6fe34cf6b`: `0db4c658f` + `claude/eval-release` `f939a78bf`, a clean
+  merge): every step green; the decoders' rebuild was refused by Docker Hub (429) and passed with the same digest
+  read from `mirror.gcr.io` (a local, reverted `pins.sh` edit), then the three absence checks green. Skips are the
+  gate's own: the cross-codec viewer arm and Firefox, the two ingests compared, DICOM to `.sbnd`, the stacks end to
+  end, optimal quality, the native decode, painter and window (no ingest build, no lavapipe), nginx. `gate.txt`.
+* **Mutants** (`mut.sh`, `mutants.txt`), `an_ask_finishes_ahead_of_the_fill_queued_before_it` run three times each:
+  asks at the fill's rank fails 3 of 3; ranks swapped fails 3 of 3; unmutated passes 3 of 3.
 
 ## Fixtures and limits
 
 The PR's: `dbts_b1-q8-g8` (23.2 MB) and `dbts_b1` (107.4 MB exact), one DBT volume, no ultrasound clip; one 4-vCPU
 container, headless Chromium, software decode; the relay's link models assumed. Row 211's: `dbt10_ea1141` (24
 frames, 13.6 MB HTJ2K), Chromium 141, decoding off, another rig. This review timed nothing.
+
+## For the owner
+
+The change is the right idea and its code and tests are sound: each frame gets its own stream and a frame you jump to
+is sent first, and on the three simulated links it was timed on, a jump during the download came two to seven times
+faster with nothing slower. It is not merged yet for one reason. The evidence it cites for adopting asks first was
+measured with the server holding at most 6 MiB of unacknowledged data; the change ships without that limit. Without
+it, earlier runs in this repository found the download about 11 % slower on a fast link whose router keeps a deep
+queue (103 Mbit/s behind 360 ms of buffering), and the theory in `quic-compared.md` §9.7 predicts the same. Home
+Wi-Fi often has such a buffer, and none of the three links timed here has one. The fix row times that link too; if
+it is slower there, it tries the 6 MiB limit as the default, which the theory says can never be behind today's
+server. The other blocker is wording: five doc passages still describe the old one-stream server as today's.
