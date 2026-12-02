@@ -13,7 +13,7 @@ const frame = (i, bits = 16) => ({
 });
 
 /** A controller on a series of `frames`, its paints and the client's calls recorded; `held` frames already here; `wants`, the worker view's store. */
-function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, paintAfter, lossy, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] } } = {}) {
+function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, paintAfter, lossy, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] }, exactRetryMs } = {}) {
   const painted = [];
   const calls = [];
   const events = [];
@@ -25,6 +25,7 @@ function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, pai
     paint: paint ?? ((f, display) => (painted.push({ f, display }), { uploaded: painted.at(-2)?.f !== f })),
     budget,
     paintAfter,
+    exactRetryMs,
   });
   c.client = {
     requestFrame: (i) => (calls.push(`ask ${i}`), Promise.resolve(frame(i))),
@@ -663,6 +664,67 @@ test("a failed exact request can be asked again on the same frame", async () => 
   await r.c.showExact();
   assert.deepEqual(r.exactAsks, [0, 0]);
   assert.equal(r.labels().at(-1), "lossless");
+});
+
+/** A rejected exact ask: lost (the downloader's `lost`: no frame came), or refused by the server. */
+const rejected = (message, lost) => {
+  const p = Promise.reject(Object.assign(new Error(message), lost && { lost }));
+  p.catch(() => {});
+  return p;
+};
+const lostAsk = () => rejected("frame 0 unavailable: the session was lost and could not be re-dialled", true);
+
+/** A lost exact ask is asked again once, and the label says asking, never failed, until the frame comes. docs/client/design.md §Decided */
+test("a lost exact ask is asked again once, the label asking until the frame comes", async () => {
+  const answers = [lostAsk(), Promise.resolve(exactFrame(1))];
+  const r = optimalRig(() => answers.shift(), { exactRetryMs: 20 });
+  await r.c.show(1);
+  const asked = r.c.showExact();
+  await new Promise((done) => setTimeout(done, 5));
+  await r.c.repaint();
+  await asked;
+  assert.deepEqual(r.exactAsks, [1, 1]);
+  const runs = r.labels().filter((q, k, a) => q !== a[k - 1]);
+  assert.deepEqual(runs, ["optimal", "asking", "lossless"]);
+  assert.ok(!r.events.some(([t]) => t === "failed"));
+});
+
+/** One re-ask only: lost again, the label is failed with the transport's reason. */
+test("an exact ask lost twice is failed after its one re-ask", async () => {
+  const r = optimalRig(lostAsk, { exactRetryMs: 0 });
+  await r.c.showExact();
+  assert.deepEqual(r.exactAsks, [0, 0]);
+  assert.equal(r.labels().at(-1), "failed");
+  assert.match(r.events.findLast(([t]) => t === "failed")[1].reason, /could not be re-dialled/);
+});
+
+/** A refusal by the server is its answer, which asking again repeats: it is not asked again. */
+test("an exact ask the server refused is not asked again", async () => {
+  const r = optimalRig(() => rejected("frame 0 unavailable: no such frame", false), { exactRetryMs: 0 });
+  await r.c.showExact();
+  assert.deepEqual(r.exactAsks, [0]);
+  assert.equal(r.labels().at(-1), "failed");
+});
+
+/** A frame that came and failed its check is a verdict, not a lost ask: it is not asked again. */
+test("an exact frame that failed its check is not asked again", async () => {
+  const r = optimalRig((i) => Promise.resolve(exactFrame(i, false)), { exactRetryMs: 0 });
+  await r.c.showExact();
+  assert.deepEqual(r.exactAsks, [0]);
+  assert.equal(r.labels().at(-1), "failed");
+});
+
+/** A reader who leaves the frame, or goes back to optimal quality, ends the re-ask. */
+test("leaving the frame ends the re-ask of a lost exact ask", async () => {
+  for (const leave of [(c) => c.showOptimal(), (c) => c.show(1)]) {
+    const r = optimalRig(lostAsk, { exactRetryMs: 20 });
+    const asked = r.c.showExact();
+    await new Promise((done) => setTimeout(done, 5));
+    await leave(r.c);
+    await asked;
+    assert.deepEqual(r.exactAsks, [0]);
+    assert.equal(r.labels().at(-1), "optimal");
+  }
 });
 
 /**
