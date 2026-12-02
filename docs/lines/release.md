@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-11-11 23:10 UTC (branches and PRs read from `origin`); Open 8 added 2026-11-15, its reviews and PR triage 2026-11-16, AUDIT-MECHANICAL and its review 2026-11-17, DOCS-SYNC-1119 2026-11-19, DOCS-SYNC-1120 2026-11-20, UNIFIED-NAMES 2026-11-22; VALUE-STATEMENT 2026-11-23 (the value statement in `README.md` §Purpose, its one home; `docs/lines/README.md` points to it), SELINUX-BUILD-RESTORE and its review 2026-11-23, UNIFIED-SYNC-1124 2026-11-24, GATE-CI 2026-11-24, DEFAULTS-TABLE 2026-11-24 (`docs/defaults.md`: every default with what chose it; `final-state` condition 3's table), DEFAULTS-TABLE-FIX 2026-11-24 (each unmeasured default says why it stands), DEFAULTS-TABLE-FIX-2 2026-11-24 (the six `none` rows left without a why get one; the untested join the owner's list), US-END-TO-END 2026-11-24; LINES-FOLD 2026-11-24 (this file renamed from `coordination.md`, the line from *coordination* to *release*; `optimal-quality.md` folded into `codecs.md` §Optimal quality, `devices.md` into `client.md` §Devices; history in git); Open 6 built 2026-11-21, merged 2026-12-01; RELEASE-REMOVALS 2026-12-01; RELEASE-FIXES-REVIEW 2026-12-01; CACHE-BUILD-MINIMAL-REVIEW 2026-12-02; WINDOW-REFETCH-DIAGNOSIS-REVIEW 2026-12-02; SIMPLIFY-BUILD-RAW 2026-12-01; SIMPLIFY-BUILD-RAW-REVIEW 2026-12-02.
+Last verified 2026-11-11 23:10 UTC (branches and PRs read from `origin`); Open 8 added 2026-11-15, its reviews and PR triage 2026-11-16, AUDIT-MECHANICAL and its review 2026-11-17, DOCS-SYNC-1119 2026-11-19, DOCS-SYNC-1120 2026-11-20, UNIFIED-NAMES 2026-11-22; VALUE-STATEMENT 2026-11-23 (the value statement in `README.md` §Purpose, its one home; `docs/lines/README.md` points to it), SELINUX-BUILD-RESTORE and its review 2026-11-23, UNIFIED-SYNC-1124 2026-11-24, GATE-CI 2026-11-24, DEFAULTS-TABLE 2026-11-24 (`docs/defaults.md`: every default with what chose it; `final-state` condition 3's table), DEFAULTS-TABLE-FIX 2026-11-24 (each unmeasured default says why it stands), DEFAULTS-TABLE-FIX-2 2026-11-24 (the six `none` rows left without a why get one; the untested join the owner's list), US-END-TO-END 2026-11-24; LINES-FOLD 2026-11-24 (this file renamed from `coordination.md`, the line from *coordination* to *release*; `optimal-quality.md` folded into `codecs.md` §Optimal quality, `devices.md` into `client.md` §Devices; history in git); Open 6 built 2026-11-21, merged 2026-12-01; RELEASE-REMOVALS 2026-12-01; RELEASE-FIXES-REVIEW 2026-12-01; CACHE-BUILD-MINIMAL-REVIEW 2026-12-02; WINDOW-REFETCH-DIAGNOSIS-REVIEW 2026-12-02; SIMPLIFY-BUILD-RAW 2026-12-01; SIMPLIFY-BUILD-RAW-REVIEW 2026-12-02; SIMPLIFY-BUILD-PAUSED 2026-12-01; SIMPLIFY-BUILD-PAUSED-REVIEW 2026-12-02.
 
 ## Goal
 
@@ -221,6 +221,11 @@ small enough that every open item has an owner and a next step.
    SIMPLIFY-BUILD-RAW-REVIEW (2026-12-02): PR 459 reviewed blind (findings in its body, no blocker, two minors fixed
    here: the `lab/phone` usage lines say `RAW_DIR`, the README's line rewrapped) and merged `--no-ff`; the README's
    Reproduce, run as written, prints output byte-identical to the parent's run over the in-tree rows.
+   SIMPLIFY-BUILD-PAUSED (2026-12-01, `simplify-fable.md` §6.2 R5 only, Amendment 2: the native client and server
+   stay): the carrier's experimental HTTP/3 listener removed (`quic.rs`, its test, the `quic` feature, its gate step;
+   `h3`, `h3-quinn`, `fastrand` and `tokio-util` out of `Cargo.lock`); `docs/ingest/link.md` §12.4 and
+   `docs/adr/pcs-transfer.md` §15 name its last commit, `014822c5e`. TCP stays the link. Draft PR into
+   `claude/eval-release`; its review is SIMPLIFY-BUILD-PAUSED-REVIEW.
 
 ## Unification (the owner, 2026-11-09)
 
