@@ -461,7 +461,7 @@ across runs.
   each variant, and keep a control that is *expected* to fail, so a rig that cannot observe the failure
   is caught rather than believed.
 * **The clock floor.** `performance.now()` is 5 µs under cross-origin isolation (headless Chromium,
-  2026-08-30, `lab/clock-resolution/measure_clock_resolution.py`; the row is
+  2026-08-30, `lab/clock-resolution/measure_clock_resolution.py` (removed; at `e0dd6d4fb`); the row is
   `git show 5567355:docs/measurements/clock-resolution-local.json`), so a one-tick
   difference is not a finding; each context has its own `timeOrigin`, and only
   `timeOrigin + now()` compares across threads.

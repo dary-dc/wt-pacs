@@ -429,6 +429,7 @@ const { parsePayload } = await import("./av1-payload.js");
   await take(refused, "the next 10-bit frame WebCodecs decodes stays there: below 11 bits a failure is the frame's own", "g10", 10, "probe g10,webcodecs", "av1-webcodecs", /^$/);
   await take(refused, "a 12-bit frame after the refusal stays on dav1d, though WebCodecs would now decode it", "g12", 12, "dav1d", "av1-dav1d", /not a key frame/);
   depth = 10;
+  await refused.decodeFrame(golden("plain", "g10"));
   calls.length = 0;
   const inGroup = await refused.decodeFrame(golden("plain", "g10"), { key: false, gen: 0, index: 1 });
   check(calls.join() === "probe g10,webcodecs" && inGroup.route === "av1-webcodecs" && inGroup.refusal === undefined,
@@ -850,6 +851,49 @@ clearTimeout(watchdog);
   globalThis.VideoDecoder = class {};
   await av1.decodeFrame(golden("plain", "g10"), { key: true, gen: 0, index: 0 }, undefined, undefined, () => {});
   check(seen.join() === "top function", `out: the top unit's decoder is handed out() (${seen})`);
+  delete globalThis.VideoDecoder;
+}
+
+
+/**
+ * A frame inside a group carries no sequence header: it takes its keyframe's layouts, so it probes and routes as its
+ * keyframe did. An engine that passes the keyframe's `c8` and refuses `g8` keeps the whole group on WebCodecs; one that
+ * refuses `c8` and passes `g8` keeps it on dav1d.
+ */
+{
+  const calls = [];
+  let passes = "c8";
+  const pic = () => ({ width: 1, height: 1, bits: 8, planes: [{ heap: Uint8Array.of(7), offset: 0, stride: 1 }] });
+  const stubs = {
+    "./av1-webcodecs.js": {
+      init: async () => {},
+      probe: async (layout) => (calls.push(`probe ${layout}`), layout === passes),
+      picture: async () => (calls.push("webcodecs"), pic()),
+    },
+    "./av1-dav1d.js": { init: async () => {}, picture: () => (calls.push("dav1d"), pic()) },
+  };
+  const unit = (i) => {
+    const frame = new Uint8Array(readFileSync(`${ROOT}client/contract/av1/g8x20/${String(i).padStart(3, "0")}.av1`));
+    const out = new Uint8Array(20 + frame.length);
+    out.set([1, 8, 8]);
+    new DataView(out.buffer).setUint32(12, 1, true);
+    new DataView(out.buffer).setUint32(16, frame.length, true);
+    out.set(frame, 20);
+    return out;
+  };
+  globalThis.VideoDecoder = class {};
+  for (const [engine, route] of [["c8", "webcodecs"], ["g8", "dav1d"]]) {
+    passes = engine;
+    const av1 = await import(`./av1.js?group-${engine}`);
+    await av1.init({}, async (path) => stubs[path]);
+    const routes = [];
+    for (const i of [0, 1, 2, 8, 9]) {
+      calls.length = 0;
+      await av1.decodeFrame(unit(i), { key: i % 8 === 0, gen: 0, index: i });
+      routes.push(calls.at(-1));
+    }
+    check(routes.every((r) => r === route), `group: an engine passing ${engine} alone takes every frame of a c8 group to ${route} (${routes})`);
+  }
   delete globalThis.VideoDecoder;
 }
 

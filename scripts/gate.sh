@@ -118,7 +118,6 @@ run 1 node client/view/view-worker.test.mjs
 run 1 node client/view/cache.test.mjs
 run 1 node client/view/store-worker.test.mjs
 run 1 node client/view/clock.test.mjs
-run 1 node lab/frame-clock/arms.test.mjs
 run 1 node lab/frame-clock/measure.test.mjs
 run 1 node lab/viewer/start-summary.test.mjs
 
@@ -136,8 +135,6 @@ if [[ $browser -eq 1 ]]; then
   run 12 bash client/contract/run_browser.sh
   step "client: the viewer's page check — a complete, exact, drawn page, and the view worker's cache across tabs (headless Chromium)"
   run 20 bash client/viewer/run_check.sh
-  step "lab: the frame clock's seven arms wired end to end in the view worker, a second each (headless Chromium, nothing timed)"
-  run 1 node lab/frame-clock/check.mjs
   step "client: a depth cut's 10-bit codes decode through WebCodecs, a group from its keyframe on, as dav1d's; a 12-bit stored form tried there first (headless Chromium)"
   run 1 node client/decode/depth-cut.browser.mjs
   step "client: a crafted link to the viewer refused where lab/ is not served (headless Chromium)"
@@ -279,8 +276,9 @@ run 1 cargo test -p pacs-receiver --quiet -- --nocapture
 step "tools: pack-series packs the smoke bundle again to the same bytes"
 run 1 bash -c 'd="$(mktemp -d)" && trap "rm -rf $d" EXIT && cargo run --quiet -p pack-series -- --metadata fixtures/us_cine_smoke/metadata.json \
   --frames fixtures/us_cine_smoke/frames --output "$d/x.sbnd" >/dev/null && cmp "$d/x.sbnd" fixtures/us_cine_smoke/us_cine_smoke.sbnd && echo "same bytes"'
-step "lab: the seven lab crates' tests (their variants are part of the API)"
-run 1 cargo test -p window-harness -p disk-access-bench -p telemetry-bench -p container-bench -p cc-classify -p server-telemetry -p metadata-store --quiet
+step "lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)"
+run 1 cargo test -p cc-classify -p server-telemetry --quiet
+run 1 bash -c 'cd lab && cargo test --locked -p window-harness -p disk-access-bench -p telemetry-bench -p container-bench -p metadata-store --quiet'
 step "lab: the Go and h3 clients compile"
 if command -v go >/dev/null; then
   run 1 bash -c "(cd lab/other-clients/go && go build -o /dev/null .) && (cd lab/page-open/h3-host && go build -o /dev/null .)"

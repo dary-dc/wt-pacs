@@ -56,6 +56,7 @@ let source = null;
 let tableTex = null;
 let picture = null;
 let fbo = null;
+let largest = 0;
 const cached = { frame: null, table: null };
 
 /** The texture format a frame uploads as, from its depth, sign and components. */
@@ -202,12 +203,14 @@ export function start(offscreen, onLost) {
   }
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   fbo = gl.createFramebuffer();
+  // Pass 1 uploads the frame and windows it whole, so a side is bounded by the texture and the viewport alike.
+  largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
   const dbg = gl.getExtension("WEBGL_debug_renderer_info");
   return dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
 }
 
 /**
- * One paint: upload if the frame is new, window if the frame or the window changed, place always. A lab's `settle`
+ * One paint, a null `frame` the cleared canvas: upload if the frame is new, window if the frame or the window changed, place always. A lab's `settle`
  * returns once drawn: `fence`, or `read`, which waits on a busy page in Firefox. README §When a paint has executed
  */
 export async function paint({ frame, same, display, width, height, dpr, read, settle }) {
@@ -216,6 +219,17 @@ export async function paint({ frame, same, display, width, height, dpr, read, se
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
     canvas.height = height;
+  }
+  if (!frame) {
+    gl.viewport(0, 0, width, height);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    return { ms: performance.now() - t0, uploaded: false, pixels: read ? readback(width, height) : null, drawn: performance.timeOrigin + performance.now() };
+  }
+  if (frame.width > largest || frame.height > largest) {
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    throw new Error(`a ${frame.width} × ${frame.height} frame is over this GPU's largest texture, ${largest} pixels a side`);
   }
   const f = format(frame);
   const fresh = upload(frame, f, same);

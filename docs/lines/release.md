@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-11-11 23:10 UTC (branches and PRs read from `origin`); Open 8 added 2026-11-15, its reviews and PR triage 2026-11-16, AUDIT-MECHANICAL and its review 2026-11-17, DOCS-SYNC-1119 2026-11-19, DOCS-SYNC-1120 2026-11-20, UNIFIED-NAMES 2026-11-22; VALUE-STATEMENT 2026-11-23 (the value statement in `README.md` §Purpose, its one home; `docs/lines/README.md` points to it), SELINUX-BUILD-RESTORE and its review 2026-11-23, UNIFIED-SYNC-1124 2026-11-24, GATE-CI 2026-11-24, DEFAULTS-TABLE 2026-11-24 (`docs/defaults.md`: every default with what chose it; `final-state` condition 3's table), DEFAULTS-TABLE-FIX 2026-11-24 (each unmeasured default says why it stands), DEFAULTS-TABLE-FIX-2 2026-11-24 (the six `none` rows left without a why get one; the untested join the owner's list), US-END-TO-END 2026-11-24; LINES-FOLD 2026-11-24 (this file renamed from `coordination.md`, the line from *coordination* to *release*; `optimal-quality.md` folded into `codecs.md` §Optimal quality, `devices.md` into `client.md` §Devices; history in git).
+Last verified 2026-11-11 23:10 UTC (branches and PRs read from `origin`); Open 8 added 2026-11-15, its reviews and PR triage 2026-11-16, AUDIT-MECHANICAL and its review 2026-11-17, DOCS-SYNC-1119 2026-11-19, DOCS-SYNC-1120 2026-11-20, UNIFIED-NAMES 2026-11-22; VALUE-STATEMENT 2026-11-23 (the value statement in `README.md` §Purpose, its one home; `docs/lines/README.md` points to it), SELINUX-BUILD-RESTORE and its review 2026-11-23, UNIFIED-SYNC-1124 2026-11-24, GATE-CI 2026-11-24, DEFAULTS-TABLE 2026-11-24 (`docs/defaults.md`: every default with what chose it; `final-state` condition 3's table), DEFAULTS-TABLE-FIX 2026-11-24 (each unmeasured default says why it stands), DEFAULTS-TABLE-FIX-2 2026-11-24 (the six `none` rows left without a why get one; the untested join the owner's list), US-END-TO-END 2026-11-24; LINES-FOLD 2026-11-24 (this file renamed from `coordination.md`, the line from *coordination* to *release*; `optimal-quality.md` folded into `codecs.md` §Optimal quality, `devices.md` into `client.md` §Devices; history in git); Open 6 built 2026-11-21, merged 2026-12-01; RELEASE-REMOVALS 2026-12-01; RELEASE-FIXES-REVIEW 2026-12-01.
 
 ## Goal
 
@@ -80,9 +80,24 @@ small enough that every open item has an owner and a next step.
    the gate's `cargo test` steps for them run there; the two crates `series-server`'s lab features name stay
    members, or those features move behind a path the image does not copy. Decides: whether one lock file across
    product and lab is worth the copy. No deploy image carries a lab crate today (the absence check).
+   **Built 2026-11-21** (UNIFIED-LAB-WORKSPACE, `claude/lab-workspace`, a draft PR into `claude/unified`; the owner's
+   merge is the yes): `lab/Cargo.toml` holds the five crates no product feature names (`disk-access-bench`,
+   `container-bench`, `window-harness`, `telemetry-bench`, `metadata-store`; seven lab members on `claude/unified`
+   since this item was written, two of them `series-server`'s), with its own lock pruned from the root's (no version
+   moved) and the root's patches and release profile; `cc-classify` and `server-telemetry` stay root members, so the
+   image still copies those two. `lab/.cargo/config.toml` keeps the binaries in the root's `target/`.
+   **Merged 2026-12-01** into `claude/eval-release` (RELEASE-REMOVALS, `0519a4afd`): `metadata-store` leaves the
+   root, `noise-ingest` stays a root member and joins `lab/Cargo.toml`'s `exclude`. Open: the two locks can drift
+   (PR 424's review m1); no gate step compares them.
 7. **Item 11, the frame clock** (the owner's yes): `dd2c3902` on `claude/clean-product` removes its arms, page and
    driver (a protocol built and smoke-run on 2026-10-30, never run, run by no line); `24b80bcd` restores them.
    On a yes, `git revert 24b80bcd`. `dd2c3902`'s message reads as a revert by mistake; it is the removal.
+   *Corrected 2026-11-19:* it was run on `claude/core-clock` on 2026-11-03, before either commit: Chromium, 280 runs, no verdict (the host
+   saturates; `docs/client/evidence/frame-clock-in-a-worker.md`). The revert is proposed as `claude/remove-frame-clock`
+   (UNIFIED-REMOVALS), a draft PR; it keeps the rows, the score, the busy page and the phase.
+   UNIFIED-REMOVALS-REVIEW (2026-11-21, PR 411's body): no blocker; gate OK on the merge with `claude/unified`; m1 the evidence
+   file's driver commit lacks the screen (`fa235641` reproduces the verdict), m2 the run predates both commits.
+   **Merged 2026-12-01** into `claude/eval-release` (RELEASE-REMOVALS, `6dea48491`), m1 and m2 fixed.
 
 8. **Stage B of the unification** (row MERGE-B, 2026-11-15): `claude/unified` holds `claude/merge-a-client` with
    `merge-a-codecs`, `merge-a-server`, `unified-pacs` and `line-hygiene` merged `--no-ff`, each message naming every
@@ -105,7 +120,8 @@ small enough that every open item has an owner and a next step.
    269 open PRs, 241 carried (237 to close, the 4 staging PRs with M8's swap), 5 owed a later pass (docs), 4 needing
    a fix first, 12 proposals waiting on M3, M5 or M6, 7 superseded; closing is the owner's.
    AUDIT-MECHANICAL (2026-11-17, `2b0064cb`): the owner's name out of `handoff/` as well (the owner's yes), the last
-   of audit item 2's three files; items 3 and 4 found done by UNIFIED-CLEAN. `handoff/`'s removal still waits.
+   of audit item 2's three files; items 3 and 4 found done by UNIFIED-CLEAN. `handoff/`'s removal still waits; proposed 2026-11-19 as `claude/remove-handoff` (UNIFIED-REMOVALS), a draft PR; merged into `claude/eval-release` 2026-12-01 (RELEASE-REMOVALS).
+   UNIFIED-REMOVALS-REVIEW (2026-11-21, PR 412's body): no blocker, no minor; nothing reads `handoff/`; gate `--quick` OK.
    AUDIT-MECHANICAL-REVIEW (2026-11-17, PR 402's body): no blocker; one minor, a product use of *lossy stream*.
    DOCS-SYNC-1119 (2026-11-19, amendment 26): LATER-PASS's merges redone (PRs 384, 392, 359, 396; 397 has `lab/`
    paths and stays a draft), then the reviewed docs-only branches `report-plan`, `transport-design` and `cache-plan`,
@@ -167,6 +183,24 @@ small enough that every open item has an owner and a next step.
    owner's review"; `final-state.md` §5: conditions 1, 2 (a function check) and 6 (phase 2's merges) met, 3 met only
    reworded, 4 and 5 not met, 7 not checked. CI on `be9f4eca8`: GATE OK in 882 s, the job failed on the unlisted skip
    "the pair's invariants" (also on `claude/unified`). Owed: the owner's word on PR 450, condition 5's skip.
+   LAB-REMOVAL (2026-11-25, `claude/lab-removal` into `claude/eval-release`, draft): the 36 directories of
+   `lab-list.md` §Re-read removed, recovered from `e0dd6d4fb` (no archive tag); the docs name that commit; gate OK.
+   Its merge is the owner's yes to `unified-to-main` item 4. LAB-REMOVAL-REVIEW (2026-11-25): no blocker.
+   RELEASE-REMOVALS (2026-12-01, the week's queue, Amendment 1): PRs 411, 412, 449 (no archive tag) and 424 merged
+   `--no-ff` into `claude/eval-release` from `1fdb51eb7`, with 411's and 449's review minors fixed in two docs
+   commits; `scripts/gate.sh` full on the merged tree, OK in 723 s (one 4-core cloud container; skipped: the pair's
+   invariants, the native painter and window, the stacks end to end, the cross-codec arm and Firefox, nginx).
+   RELEASE-FIX-CI (2026-12-01, `claude/release-fix-ci`, draft PR into `claude/eval-release`): that skip was
+   `pair_contract_test.py` printing SKIPPED beside its own KNOWN GAP mark for the missing pair writer in `ingest.py`, a
+   product gap and not a runner limit; the SKIPPED line is removed, the mark kept (it still fails the test once a
+   writer lands). `ingest-optimal-quality` 1 (yes) makes the Rust ingest the pair's writer, so T3 against `ingest.py`
+   may never run: whether T3 moves to the Rust writer is open.
+   RELEASE-FIXES-REVIEW (2026-12-01): PRs 455, 454, 456, 457 and 452 reviewed blind (findings in each PR's body, no
+   blocker) and merged `--no-ff` into `claude/eval-release` from `709c30963` in that order; `scripts/gate.sh` full on
+   the merged tree, OK in 874 s (one 4-core cloud container; skipped: the native painter and window, the stacks end to
+   end, the cross-codec arm and Firefox, nginx). For the owner: PR 452's one re-ask withholds every wanted frame for
+   the page's life after a link drop longer than the re-dial budget (about 6-30 s, derived); whether one re-ask is
+   enough stays open (`docs/client/design.md` §Open).
 
 ## Unification (the owner, 2026-11-09)
 

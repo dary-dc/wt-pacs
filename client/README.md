@@ -107,9 +107,10 @@ reconstruction or the source (*corrected 2026-11-11, DEMO-UX, NAMES-FIND item 2*
 matched the encoder's reconstruction; no such digest exists).
 
 * **The label** (top right, always shown on an optimal-quality series) says what is painted, decided in one place,
-  `Controller.quality`, and written by `viewer/screen.js` `labelOf`, its colour beside its words: *Optimal quality*
-  in green; *fetching lossless…* while asked; *✓ Lossless* in blue only on the `shown` that
-  follows the exact frame's paint, and only when that frame's `exact` is `true`; *Lossless check failed* in red, the
+  `Controller.quality`, and written by `viewer/screen.js` `labelOf`, its colour beside its words: *AV1 view*
+  in green, neutral, claiming no quality (*corrected 2026-12-01*: it read *Optimal quality*; the owner's
+  answer to `visually-lossless` 2, queue 2026-11-30 Amendment 1); *AV1 view · fetching lossless…* while asked; *✓ Lossless* in blue only on the `shown` that
+  follows the exact frame's paint, and only when that frame's `exact` is `true`; *Lossless check failed · AV1 view shown* in red, the
   optimal-quality frame kept and the reason on the status line, when it is `false`, `unchecked` or the ask failed; the button then asks again.
 * **Routes**: WebCodecs first for every optimal-quality series, a depth cut and a 12-bit stored form alike; dav1d-WASM only
   after WebCodecs refused the frame or its probe failed, the route in each frame's `info.route` and the refusal in
@@ -295,7 +296,7 @@ before it is called not exact (`decoder.js` `checked`; [`docs/adr/exactness-in-p
   shows the same refusal on every frame after it.
 
 `DownloaderClient.connect(url, certHash, opts)` takes `opts.fill` — the first fill's indices, sent
-in `start` so it does not wait for a round trip through the page. `lab/fill-at-start/` prices it.
+in `start` so it does not wait for a round trip through the page. `lab/fill-at-start/` (removed; at `e0dd6d4fb`) prices it.
 
 **Only the dial needs the URL.** `url` and `certHash` may each be a promise: the worker, the
 decoders and the transport import start at once and the dial waits alone. The opening fill rides
@@ -369,6 +370,14 @@ A mismatch is decoded once more on another route (`info.route`: `htj2k` in a dec
 `av1-webcodecs` ⇄ `av1-dav1d`, `av1-mixed` → `av1-dav1d`; inside a group there is none) and is `true`
 only if that matches, with `info.mismatchOn` naming the route that missed; otherwise `false`, its
 `info.reason` naming both decodes. A frame is never asked again for it: the same bytes would come back.
+A frame the downloader could not deliver (a refusal, a decoder that threw, a decoder lost `ATTEMPTS` times) or the
+controller refused (a depth cut's frame at another depth) is **withheld** for the session: the store keeps it out of
+every later want, a step onto it asks nothing, and in its place the canvas is cleared, never the previous slice's
+picture (`view/controller.test.mjs`; RESULTS-BRIEF §8.1). A lost ask (the session gone and its re-dials failed, or a
+command's own re-dial after a closure failed; the downloader's `failed` message marked `lost`) is asked once more first: the worker view wants it again, the page view
+asks it again while it is the current frame; lost a second time, it is withheld. The browser side of a withheld frame
+(the painters' null frame, the page's `withheld` handler) has no browser test yet. The words for it on screen are
+the `frame-integrity` decision page's; until then the status line names the failure and the mark and label are blank.
 `stats().exact` counts frames per route as `{ true, false, unchecked }`. The hasher is xxHash's XXH3 with SIMD128
 (`decode/xxh3.js`, built by `decode/wasm/build`), held to hash-wasm's digests by `decode/xxh3.test.mjs`; a
 worker given digests that cannot load it fails its start. What it costs

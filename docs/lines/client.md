@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-01 (the whole system drawn from the code, one diagram a flow, SYSTEM-FLOW), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
+Last verified 2026-12-01 (the whole system drawn from the code, one diagram a flow, SYSTEM-FLOW; PR 438 carried into the evaluation release, RELEASE-FIX-438; a frame over the texture limit refused, RELEASE-TEXTURE; a group probed once, at its keyframe, RELEASE-FIX-LAYOUT), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
 `claude/direction`'s line doc of 2026-11-12; the owner's decisions of 2026-11-14 to 16 folded 2026-11-17 from
 `claude/work-ledger:docs/queue-client-2026-11-14.md`.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design, its rules, decisions and open
@@ -17,6 +17,41 @@ exact frame bit for bit, and only checked claims on screen.
   `claude/eval-release`): a component diagram with each part's thread and eight Mermaid flows, drawn from the code at
   `1fdb51eb`, at the top of [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The system, one screen per flow; eight places
   where the docs and the code disagree, listed there for their owners. Docs only; unreviewed.
+* **A group probed once, at its keyframe** (RELEASE-FIX-LAYOUT, 2026-12-01, `claude/release-fix-layout`, a draft into
+  `claude/eval-release`): an inter frame takes its keyframe's layouts in `av1.js`, so an 8-bit colour group stays on one
+  decoder on Firefox; tested in node with stub decoders, mutated; routing cost a tie, measured
+  ([`../av1/payload-format.md`](../av1/payload-format.md) §Decoder choice, per payload). Not run in a browser.
+* **A frame over the GPU's largest texture refused by name** (RELEASE-TEXTURE, 2026-12-01, `claude/release-texture`, PR 456,
+  a draft into `claude/eval-release`; `non-cine-series` item 4, yes): the painter reads `MAX_TEXTURE_SIZE` and
+  `MAX_VIEWPORT_DIMS` at start and rejects a wider or taller frame, the canvas cleared, the reason on the status line.
+  Test first (failed on `709c30963`: an 8193 × 1 frame painted black, no error, SwiftShader's limit 8192); four
+  mutants caught, the viewport's bound not tellable on SwiftShader. Paint time against the parent a tie (measured,
+  32 interleaved rounds, SwiftShader on 4 cores). Not run on a GPU or a phone.
+* **The view's label is neutral** (2026-12-01, `claude/release-label`, PR 457, a draft into
+  `claude/eval-release`; `visually-lossless` 2 answered by the owner, queue 2026-11-30 Amendment 1): *AV1 view*,
+  *AV1 view · fetching lossless…*, *Lossless check failed · AV1 view shown*, and the lossless button's way back
+  reads *AV1 view*; *✓ Lossless* stays the one quality claim. Test first (failed on `709c30963`), six mutants caught.
+  The ratio item 2 proposed (*about N : 1*) is not shown: the owner's answer named the label only.
+* **A refused frame is withheld** (2026-11-23, `claude/failed-frame-withheld`, a draft into `claude/unified`; queue row
+  FAILED-FRAME-WITHHELD, from RESULTS-BRIEF §8.1): it stays out of every later want, a step onto it asks nothing, and
+  the canvas is cleared in its place, never the previous slice's picture; tests in `view/controller.test.mjs`, seven
+  mutants killed. Not changed: an exact-only series' frame that fails its check twice is still painted under
+  *NOT EXACT* (the decision of 2026-11-14 to block it is not built), and the words on screen for a withheld frame
+  are the `frame-integrity` page's. PR 438; gate green but the decoders' rebuild (Docker Hub 429).
+  2026-11-24, FAILED-FRAME-WITHHELD-FIX: a lost ask (re-dials run out, `failed` marked `lost`) is asked once more,
+  then withheld (the review's B1; `downloader`, `consumer` and `controller` tests, eight mutants killed); the
+  browser side of a withheld frame is still untested (m1). FAILED-FRAME-WITHHELD-FIX-REVIEW next.
+  2026-11-24, FAILED-FRAME-WITHHELD-FIX-REVIEW: B1 open in part: a command's own re-dial (`live()`) that fails still
+  fails its frames as not lost, so they are withheld at once (PR 438 §Re-review); FAILED-FRAME-WITHHELD-FIX-2 next.
+  2026-11-24, FAILED-FRAME-WITHHELD-FIX-2: a command's own failed re-dial (`live()`, for `ask`, `fill`, `want`) now
+  fails its frames as lost, so they are asked once more (downloader and controller tests, mutated; R1 and R6 killed);
+  `again()`'s failed re-dial after a decoder loss named, not changed. FAILED-FRAME-WITHHELD-FIX-2-REVIEW next.
+  2026-11-24, FAILED-FRAME-WITHHELD-FIX-2-REVIEW: no blocker open (PR 438 §Re-review 2); R-B1, m1, m2 closed,
+  gate `--quick` green at `eed7ebe0f`. Before a sync row can merge it, the branch conflicts with `claude/unified`
+  (`b059388b6`) in `client/view/controller.js`, `client/viewer/viewer.js` and this file.
+  2026-12-01, RELEASE-FIX-438: carried into the evaluation release on `claude/failed-frame-withheld-release`
+  (`claude/eval-release` merged in, the same three files resolved: the release's side, with PR 438's lost-once set and
+  null paint); unit tests pass, five mutants killed on the merged tree; a draft PR into `claude/eval-release`.
 * **The next AV1 unit while the last is read back** (DECODE-OVERLAP, 2026-11-24, `claude/decode-overlap`, PR 447, a draft
   into `claude/unified`): the read-back is 39–46 % of a WebCodecs frame on `dbts_b1-q8-g8` in the cloud, measured; the
   overlap built, tests mutated; on the 4-core host the bench's span is +3.5 % at 1× and −21.5 % at a 4× throttle
@@ -154,7 +189,7 @@ exact frame bit for bit, and only checked claims on screen.
   single frames (half the pictures of a DBT exam) keep the exact frame alone, with an exact level picture first as
   the one arm worth a cloud run (its §7, predictions written); ultrasound stills are a stack of exact frames, held
   back by three ingest refusals; over 12 bits waits. Read, not run: the painter makes no test against
-  `MAX_TEXTURE_SIZE`. The owner's five calls are its §8.
+  `MAX_TEXTURE_SIZE` (*built 2026-12-01*, item 4, RELEASE-TEXTURE: below). The owner's five calls are its §8.
   *Reviewed 2026-11-22 (NON-CINE-REVIEW, PR 431):* arithmetic and repository claims hold; one blocker, the level
   picture of a 70 µm frame put at level 1 with a share measured on other series while `ffdm_d`'s measured level-2
   cells (7.0–7.5 %, decode ×0.08, first picture ×0.09–0.27) went unused; eleven minors. *Fixed 2026-11-22

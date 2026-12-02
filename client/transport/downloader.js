@@ -67,11 +67,12 @@ const ended = new Set();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function fail(index, reason) {
+/** `lost`: the session went and its re-dials failed, so the view may ask it once more (docs/client/design.md §Decided). */
+function fail(index, reason, lost = false) {
   records.delete(index);
   wanted.delete(index);
   order.delete(index);
-  toConsumer({ kind: "failed", index, gen: generation, reason });
+  toConsumer({ kind: "failed", index, gen: generation, reason, lost });
   serveWant();
 }
 
@@ -448,8 +449,8 @@ async function resume() {
   }
   redials = 0;
   const reason = "the session was lost and could not be re-dialled";
-  for (const i of [...wanted]) fail(i, reason);
-  for (const [i, rec] of [...records]) if (rec.state === "wire") fail(i, reason);
+  for (const i of [...wanted]) fail(i, reason, true);
+  for (const [i, rec] of [...records]) if (rec.state === "wire") fail(i, reason, true);
 }
 
 function onDone(d) {
@@ -618,12 +619,22 @@ async function firstDial() {
   }
 }
 
-/** A command after a closure re-dials: docs/ARCHITECTURE.md §The downloader. */
+/** A command after a closure re-dials, and a dial that fails is a lost ask: docs/ARCHITECTURE.md §The downloader. */
 async function live() {
   await resuming;
   if (session && !session.stats().closed) return session;
-  await connect();
+  try {
+    await connect();
+  } catch (e) {
+    throw new DialError(e);
+  }
   return session;
+}
+
+class DialError extends Error {
+  constructor(cause) {
+    super(String(cause?.message ?? cause), { cause });
+  }
 }
 
 // The page's own triggers — visibility, pageshow, freeze/resume — are forwarded by consumer.js.
@@ -697,6 +708,6 @@ async function command(e) {
     const reason = String(err?.message ?? err);
     // Index -1 is the start failing; an ask, a fill or a want names its own frames, in its own generation.
     if (!["ask", "fill", "want"].includes(m.kind)) return void toConsumer({ kind: "failed", index: -1, reason });
-    if (gen === generation) for (const index of m.indices ?? [m.index]) fail(index, reason);
+    if (gen === generation) for (const index of m.indices ?? [m.index]) fail(index, reason, err instanceof DialError);
   }
 }
