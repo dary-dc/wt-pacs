@@ -846,7 +846,7 @@ Each: the evidence in one line · the default if nothing else is said.
   by #171 (TCP with stock curl; b1 or d2 if QUIC, not h3). #182 (proposed): the sender is ours, so d2 falls away; if
   QUIC is kept, S1 (the same HTTP/1.1 on one quinn stream, chosen at build); TCP with BBR per socket first, quinn only
   if its pre-registered run puts it > 20 % ahead. The carrier choice after #181's table is open with the owner · TCP in
-  the default build, the `quic` feature off.
+  the default build, the `quic` feature off (*2026-12-01:* removed from the tree, `link.md` §12.4).
 * **D5 · study DB layout** (§4). #161: row per group wins while the parser's keys hold addresses · T1 now; revisit
   shared + per-frame when the PCS's keys are deterministic.
 * **D6 · viewer metadata** (§6). #166: reading the study DB at open ties derived files on every link, loses on host CPU

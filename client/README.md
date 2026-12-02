@@ -99,7 +99,7 @@ The pair is fetched and checked while the optimal-quality series dials: its fram
 or labelled before the check passes (`Controller`'s `paintAfter`, in either view); a refused pair is said by name, the
 session closed, and nothing painted (*corrected 2026-11-24*: the refusal came before anything dialled). A
 second downloader, one decoder and no fill, dials it once the optimal-quality series is connected, in either view. The
-**lossless** button, or `l`, asks the controller for the current frame exact: frame *i* of the exact series is asked, held beside the frame store (never in it, never cached, nothing else asked or evicted), and
+**lossless** button, or `l`, asks the controller for the current frame exact: frame *i* of the exact series is asked, held beside the frame store (never in it; its coded bytes kept by the exact series' downloader's cache like any frame's, *corrected 2026-12-02*: this said "never cached" until the cache was built on 2026-12-01; nothing else asked or evicted), and
 painted in place of the optimal-quality frame once its digest matched; it stays until the reader steps off the frame or
 presses the button again. An optimal-quality frame has no digest (the ingest writes none for it,
 `ingest/coded-frames/lossy_test.py`), so its `exact` is `"unchecked"`: nothing checks it against the encoder's
@@ -216,7 +216,7 @@ series of a pair, under the default view (`?view=page`, no URL flags):
    decode/xxh3.js            no digests: `unchecked`   XXH3-64 against the exact series' digest: `exact` true or false
         │  pixels straight to the consumer's port, in a SharedArrayBuffer
         ▼                                            ▼
- view/controller.js        take → FrameStore (by index)   showExact: held beside the store, never in it, never cached
+ view/controller.js        take → FrameStore (by index)   showExact: held beside the store, never in it
                            repaint: the store's frame, or the exact frame once checked
                            quality(i, f): optimal | asking | lossless | failed
         │
@@ -257,10 +257,11 @@ series of a pair, under the default view (`?view=page`, no URL flags):
    frame in place, and nothing else*).
 7. **The label is decided in one place.** `Controller.quality(i, f)`: *Lossless* only for the exact series' frame,
    checked `true`, on the `shown` that follows its paint; *fetching lossless…* while asked; *Lossless check failed*
-   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest or a failed ask, and
-   `l` asks again. Held by `view/controller.test.mjs` (*the label never says lossless before the checksum passes*; *a
-   failed exact request can be asked again on the same frame*) and, in Chromium, `viewer/demo-check.mjs` (a wrong
-   digest never reads *Lossless*).
+   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest, a refusal, or a
+   lost ask (`lost`, as below) lost again after its one re-ask 1 s later, *fetching lossless…* meanwhile while the
+   reader stays; `l` asks again. Held by `view/controller.test.mjs` (*the label never says lossless before the checksum
+   passes*; *a failed exact request can be asked again on the same frame*; the five *exact ask* tests of #378) and, in
+   Chromium, `viewer/demo-check.mjs` (a wrong digest never reads *Lossless*).
 8. **No mark beside an optimal-quality frame; the label is green.** Its metadata carries no digests, since there is no
    source to check an optimal-quality frame against; the label says what it is, so only *NOT EXACT* is marked beside it
    (`viewer/screen.test.mjs`). The status line's *no digest* count is the same fact.
@@ -560,7 +561,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `?mutate=`) is a lab parameter too: the viewer check's modules, `lab/viewer/check-page.js` and `check-view.js`,
   load through `lab/viewer/hooks.js`, and the view worker imports the latter by the URL its `lab` setting names.
   `?check=cine` adds a 1.5 s cine to the check; `?cine=` is the lab's (N seconds after the fill, `lab/viewer/levers.js`).
-  `?fill=`, `?view=` and `?overlay=` are the page's own.
+  `?fill=`, `?view=`, `?overlay=` and `?client=` (`ts`, `wasm` or `ws`, the WebSocket; [`docs/CLIENTS.md`](../docs/CLIENTS.md)
+  §Choosing the client) are the page's own.
 * **Its policy.** The page and every script it loads carry a Content-Security-Policy ([`deploy/README.md`](../deploy/README.md)
   §What must be preserved exactly): scripts from the page's origin alone, connections to it and the transport.
 

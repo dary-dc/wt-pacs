@@ -3,9 +3,9 @@
 `docs/devices.md` §7 with its Amendment, Second amendment and the Note to it (`claude/phone-protocol` `ecd31836`),
 run once on run commit `962226e8`: one phone (Galaxy S23, Android 16, Chrome 157), one laptop (Fedora, no root), the
 laptop wired to a home router, the phone on that router's Wi-Fi and on USB tethering at once. Series `dbts_b1-q8-g8`
-(50 frames, 23,208,296 bytes) and its exact series. Raw rows in [`raw/`](raw/); the readings below come from
-[`../../lab/phone/rows.py`](../../lab/phone/rows.py) and [`../../lab/phone/losses.py`](../../lab/phone/losses.py)
-(Reproduce). *Not blind-read yet* (PHONE-BLIND-READ); the decisions are the owner's, after it.
+(50 frames, 23,208,296 bytes) and its exact series. Raw rows in `docs/phone-rows/raw/` at commit `4e492c92`,
+removed from the tree since; the readings below come from [`../../lab/phone/rows.py`](../../lab/phone/rows.py) and
+[`../../lab/phone/losses.py`](../../lab/phone/losses.py) (Reproduce). *Not blind-read yet* (PHONE-BLIND-READ); the decisions are the owner's, after it.
 
 ## The result, by the pre-registered rules
 
@@ -99,7 +99,7 @@ the run commit `962226e8`, not the demo commit.
 ## The run's checks
 
 * **Each load on its own link.** Around each of the four warm-ups the other device's counter grew by under 0.01 % of
-  the series' bytes (`raw/counters.log`, every 0.5 s on the laptop).
+  the series' bytes (`counters.log` of the raw rows, every 0.5 s on the laptop).
 * **One build.** The image's revision label named the run commit; `lab/phone/read-path.sh` gave all four servers
   `read_fast_path=preadv2`, `read_ring=refused` (SELinux Enforcing), as README step 8 predicts.
 * **Eye check** at the run commit (runner, tether, `cubic-restart`, not counted): page and worker each 56 of 56 frames
@@ -111,7 +111,7 @@ the run commit `962226e8`, not the demo commit.
 * **Load 7 is missing**: the phone's USB re-enumerated when USB debugging was toggled (at this session's request), the
   tether came back on another address, and the plan's origins named the old one.
 * **Loads 6 and 8 ran a second time** (a reload of the failed page; a restart at load 8), and **load 9 has an
-  interrupted first attempt**: all three left out by load id (`raw/excluded-ids.txt`); the first, failed, load 6
+  interrupted first attempt**: all three left out by load id (`excluded-ids.txt` of the raw rows); the first, failed, load 6
   stands. The `bbr` server has one session no load opened (630 s, part of a fill, after load 13): left out
   (`--orphan 4443:10`).
 * **The gap was not always 15 s**: the page's timer stops while the screen sleeps; load 12 began about 20 minutes
@@ -131,14 +131,17 @@ the run commit `962226e8`, not the demo commit.
 
 ## Reproduce
 
+The raw rows left the tree with SIMPLIFY-BUILD-RAW; history keeps them unchanged at `4e492c92`:
+
 ```bash
-X=$(cat docs/phone-rows/raw/excluded-ids.txt)
-python3 lab/phone/rows.py docs/phone-rows/raw dbts_b1-q8-g8 --exclude $X
-python3 lab/phone/losses.py docs/phone-rows/raw dbts_b1-q8-g8 --exclude $X --orphan 4443:10
-python3 lab/phone/link.py docs/phone-rows/raw dbts_b1-q8-g8 --exclude $X --orphan 4443:10
-python3 lab/phone/fill.py docs/phone-rows/raw dbts_b1-q8-g8 --exclude $X --orphan 4443:10
+D=$(mktemp -d) && git archive 4e492c92 docs/phone-rows/raw | tar -x -C "$D" && R=$D/docs/phone-rows/raw
+X=$(cat $R/excluded-ids.txt)
+python3 lab/phone/rows.py $R dbts_b1-q8-g8 --exclude $X
+python3 lab/phone/losses.py $R dbts_b1-q8-g8 --exclude $X --orphan 4443:10
+python3 lab/phone/link.py $R dbts_b1-q8-g8 --exclude $X --orphan 4443:10
+python3 lab/phone/fill.py $R dbts_b1-q8-g8 --exclude $X --orphan 4443:10
 ```
 
-All four are read-only over `raw/`; `link.py` and `fill.py` have tests (`link_test.py`, `fill_test.py`), the other two none yet. [`run-env.sh`](run-env.sh) is the shell
+All four are read-only over the raw rows; `link.py` and `fill.py` have tests (`link_test.py`, `fill_test.py`), the other two none yet. [`run-env.sh`](run-env.sh) is the shell
 functions the run was served with (the Second amendment's, memlock 8 MiB per its Note, `--beacon`), sourced with
 `RUN=target/phone-run` in both terminals.
