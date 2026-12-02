@@ -67,7 +67,7 @@ impl Planner {
         }
     }
 
-    /// Lab only: an ask no longer ends a fill but goes before it. docs/WIRE.md §Proposed: an ask during a fill
+    /// Lab only: an ask no longer ends a fill but goes before it. docs/WIRE.md §Proposed: one queue, an ask moves its frame to the front
     pub fn fill_resumes(self, on: bool) -> Self {
         Self { fill_resumes: on, ..self }
     }
