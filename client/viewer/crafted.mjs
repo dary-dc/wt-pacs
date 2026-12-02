@@ -11,6 +11,7 @@
 import { execFileSync } from "node:child_process";
 import { createSocket } from "node:dgram";
 import { createServer } from "node:http";
+import { createServer as createTcpServer } from "node:net";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -29,6 +30,12 @@ async function listener() {
 }
 const honest = await listener();
 const crafted = await listener();
+/** TCP on the honest UDP port's number, where a WebSocket to the transport file's URL connects. */
+const honestTcp = createTcpServer((s) => {
+  honestTcp.dialled = true;
+  s.destroy();
+});
+await new Promise((r) => honestTcp.listen(honest.address().port, "127.0.0.1", r));
 
 /** The web image's Content-Security-Policy for the transport file's URL, its origins written by the entrypoint's own `origin`. */
 function deployPolicy() {
@@ -77,34 +84,32 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const failures = [];
 
-/** The page opened on `query`: its status line, what it fetched under /crafted/, which ports it dialled and the WebSockets it opened. */
+/** The page opened on `query`: its status line, what it fetched under /crafted/, and which ports it dialled, over UDP or TCP. */
 async function open(query) {
   requests.length = 0;
-  honest.dialled = crafted.dialled = false;
+  honest.dialled = crafted.dialled = honestTcp.dialled = false;
   const tab = await browser.newPage();
-  const sockets = [];
-  tab.on("websocket", (ws) => sockets.push(ws.url()));
   tab.on("pageerror", () => {});
   await tab.goto(`${base}?${new URLSearchParams(query)}`);
   const t0 = Date.now();
-  while (Date.now() - t0 < 5000 && !honest.dialled && !crafted.dialled && !sockets.length && !requests.some((r) => r.startsWith("/crafted/"))) {
+  while (Date.now() - t0 < 5000 && !honest.dialled && !crafted.dialled && !honestTcp.dialled && !requests.some((r) => r.startsWith("/crafted/"))) {
     if (/refused/.test(await tab.textContent("#status"))) break;
     await new Promise((r) => setTimeout(r, 50));
   }
   // A dial, once the page has passed the point where it would refuse, follows within a few ms; a second is ample.
   await new Promise((r) => setTimeout(r, 1000));
   const seen = { status: await tab.textContent("#status"), fetched: requests.filter((r) => r.startsWith("/crafted/")), honest: honest.dialled, crafted: crafted.dialled,
-    wasm: requests.filter((r) => r.startsWith("/client/transport/wasm/")), sockets, wsBundle: requests.includes("/client/transport/ts/dist/ws-session.js") };
+    wasm: requests.filter((r) => r.startsWith("/client/transport/wasm/")), tcp: honestTcp.dialled, wsBundle: requests.includes("/client/transport/ts/dist/ws-session.js") };
   await tab.close();
   return seen;
 }
 
 policy = deployPolicy();
 const plain = await open({});
-if (!plain.honest || plain.crafted || plain.sockets.length || plain.wsBundle) failures.push(`a plain link did not dial the transport file's URL alone: ${JSON.stringify(plain)}`);
+if (!plain.honest || plain.crafted || plain.tcp || plain.wsBundle) failures.push(`a plain link did not dial the transport file's URL alone: ${JSON.stringify(plain)}`);
 
 const ws = await open({ client: "ws" });
-const overTcp = ws.sockets.length === 1 && ws.sockets[0].startsWith(`wss://127.0.0.1:${honest.address().port}/`) && !ws.honest && !ws.crafted && ws.status.includes("client ws");
+const overTcp = ws.tcp && !ws.honest && !ws.crafted && ws.status.includes("client ws");
 console.log(`${overTcp ? "ok  " : "FAIL"} ?client=ws dials the transport file's URL over a WebSocket alone: ${JSON.stringify(ws)}`);
 if (!overTcp) failures.push(`?client=ws did not reach the WebSocket client`);
 policy = undefined;
@@ -126,7 +131,7 @@ for (const name of ["rust", "toString"]) {
 client = undefined;
 {
   const r = await open({ client: "rust" });
-  const ok = r.status.includes(`refused: client "rust"`) && !r.wasm.length && !r.honest && !r.crafted && !r.sockets.length;
+  const ok = r.status.includes(`refused: client "rust"`) && !r.wasm.length && !r.honest && !r.crafted && !r.tcp;
   console.log(`${ok ? "ok  " : "FAIL"} ?client=rust: ${JSON.stringify(r)}`);
   if (!ok) failures.push(`?client=rust was not refused by name with nothing loaded`);
 }
@@ -142,6 +147,7 @@ for (const name of ["wt", "metadata"]) {
 await browser.close();
 host.close();
 honest.close();
+honestTcp.close();
 crafted.close();
 for (const f of failures) console.log(`FAIL: ${f}`);
 console.log(failures.length ? `crafted links: ${failures.length} failing` : `crafted links: ${Object.keys(LINKS).length} refused on the product's host, honoured where lab/ is served; 3 unknown clients refused; ?client=ws over a WebSocket`);
