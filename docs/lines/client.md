@@ -13,8 +13,8 @@ exact frame bit for bit, and only checked claims on screen.
 
 ## In flight
 
-* **The closed settings removed** (SIMPLIFY-BUILD-SETTINGS, 2026-12-01, `claude/simplify-build-settings`, a draft into
-  `claude/eval-release`): `simplify-fable.md` §6.2 C3–C5 under the owner's yes (Amendment 2): `waitAhead`, `span`,
+* **The closed settings removed** (SIMPLIFY-BUILD-SETTINGS, 2026-12-01, `claude/simplify-build-settings`, PR 461,
+  reviewed and merged into `claude/eval-release` 2026-12-02, SIMPLIFY-BUILD-SETTINGS-REVIEW): `simplify-fable.md` §6.2 C3–C5 under the owner's yes (Amendment 2): `waitAhead`, `span`,
   `holdEveryOther`, `refill`'s other modes, `openingAsk: false`, `wireBuffers`, the WebCodecs try over 10 bits, `mixed`
   and the scalable preview; the product's code −95 +54 lines (`client/` without its tests). Kept against the audit:
   `refuseWebCodecs`, the demo check's lever (`README.md` §Demo). Found on the way and fixed: a re-dial whose URL
