@@ -143,7 +143,7 @@ test("a group in flight when the want moves is not asked again from its keyframe
   assert.deepEqual(w.failed.map((m) => m.reason), []);
 });
 
-/** A jump into a group whose frames are here but still decoding, at 40 ms a decode: none of the group crosses the wire again, the frames it already acknowledged included. */
+/** A jump into a group whose frames are here but still decoding, at 40 ms a decode: none of the group crosses the wire again, the frames it already acknowledged included, and the want after it is served. */
 test("a group still decoding when the want moves is not asked again from its keyframe", async () => {
   for (const after of [45, 60, 90]) {
     const w = await world(`decoding-${after}`, { n: 50, g: 8, budget: 15, pauseAt: 16 });
@@ -155,6 +155,7 @@ test("a group still decoding when the want moves is not asked again from its key
     await new Promise((r) => setTimeout(r, 1500));
     assert.ok(once(w.wire), `jump at ${after} ms, frames on the wire: ${w.wire}`);
     assert.deepEqual(w.failed.map((m) => m.reason), []);
+    for (let i = 21; i < 32; i++) assert.ok(w.c.store.has(i), `jump at ${after} ms, frame ${i} is here`);
   }
 });
 
