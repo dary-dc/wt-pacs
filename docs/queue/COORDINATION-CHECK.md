@@ -19,3 +19,13 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: FIT-SWITCH still `blocked` on the owner opening its PR; so PREVIEW-RUN cannot run before Thursday 05:00.
 * Every open PR into `claude/eval-release` has a reviewing row; every review with blockers has its fix rows.
 * Changed: WINDOW-V0-BUILD-REVIEW moved up to just below WINDOW-V0-BUILD (WINDOW-V0-SWAP needs it). PREVIEW-RUN held (status file says what the release does without it: nothing changes, the view stays the default).
+
+## 2026-12-02 13:55 UTC
+* Done since 09:55: WINDOW-V0-BUILD-REVIEW (B1; fix rows), WINDOW-V0-TIMED (swap refused), PREVIEW-PROTOCOL-REVIEW (fix rows), SIMPLIFY-BUILD-RAW-, -PAUSED-, RELEASE-PORT-378-, RELEASE-WS-SWITCH-REVIEW (PRs 459, 460, 463, 464 merged), SIMPLIFY-BUILD-ONE- and -VIEW-REVIEW (fix rows), SYSTEM-FLOW-FIX (PR 451 merged 13:50).
+* Running: WS-VS-WT-CELLS, SYSTEM-FLOW-FIX-REVIEW, DOCS-SYNC-RELEASE-REVIEW (all heartbeats 13:45-13:49). No `started` row is 3 h without a commit.
+* At risk: SIMPLIFY-BUILD-SETTINGS-REVIEW `blocked` since 11:41, review done with no blocker, only its push to `claude/eval-release` refused; the release has moved past 771e18524 since (459, 460, 463, 464, 451), so its merge needs redoing (Resume in its status file) before 04:00.
+* At risk: RELEASE-ASKS-FIRST (latest 06:00 passed) waits on WINDOW-V0-SWAP, which waits on WINDOW-V0-BUILD-FIX and -FIX-REVIEW, unstarted; then its own build and review, all before RELEASE-REVIEW at 04:00.
+* At risk: FIT-SWITCH still `blocked` on the owner opening its PR; PREVIEW-RUN stays held.
+* At risk: eleven fix and review rows unstarted (WINDOW-REFETCH-DECODING and its review, DESIGN-PAGES-FIX and its review, DEMO-METRICS-REVIEW, the window, preview, ONE and VIEW fix pairs); open PRs 461, 462, 465-470 unmerged.
+* Every open PR into `claude/eval-release` has a reviewing row; every review naming a blocker has its fix rows.
+* Changed: WINDOW-V0-BUILD-FIX and -FIX-REVIEW moved up to just below WINDOW-V0-BUILD-REVIEW (WINDOW-V0-SWAP, then RELEASE-ASKS-FIRST, need them). Nothing held, nothing marked stalled.
