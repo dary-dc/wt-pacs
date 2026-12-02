@@ -18,6 +18,7 @@ const T = mkdtempSync(path.join(tmpdir(), "level-check-"));
 const children = [];
 process.on("exit", () => { for (const c of children) c.kill("SIGKILL"); rmSync(T, { recursive: true, force: true }); });
 const N = 24;
+const METRICS_POLL_MS = 1000;
 
 const started = (child, re) => new Promise((resolve, reject) => {
   let out = "";
@@ -87,18 +88,14 @@ async function load(context, parts) {
     const count = async (dir) => { let k = 0; for await (const [name, h] of dir.entries()) k += h.kind === "file" ? /^\d+$/.test(name) : await count(h); return k; };
     return (await count(await navigator.storage.getDirectory())) >= want;
   }, parts, { timeout: 10_000, polling: 100 }).catch(() => {});
-  // The metrics panel polls once a second: one poll after the fill.
-  await tab.waitForTimeout(1100);
+  await tab.waitForTimeout(METRICS_POLL_MS + 100);
   const r = { status: await tab.textContent("#status"), marks: await tab.evaluate(() => [...__marks]), metrics: await tab.textContent("#metrics") };
   await tab.close();
   return r;
 }
 const say = (ok, why) => ok || failures.push(why);
 
-/**
- * 70 px wide: the 160-pixel frame shrinks by 2.29, so level 1, half each side, is still no smaller than the canvas. Loaded
- * twice in one browser profile: the second load reads both parts of every frame from the cache and still ends exact.
- */
+/** 70 px wide: the 160-pixel frame shrinks by 2.29, so level 1 is no smaller than the canvas; loaded twice, the second from the cache. */
 const small = await browser.newContext({ viewport: { width: 70, height: 400 }, deviceScaleFactor: 1 });
 for (const visit of ["first", "second"]) {
   const r = await load(small, 2 * N);
