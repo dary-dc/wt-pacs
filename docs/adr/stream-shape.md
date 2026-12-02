@@ -34,8 +34,8 @@ is no other shape and no setting. The WebSocket path is unchanged. The lab's `--
 default on one 4-core container, headless Chromium, `dbts_b1` HTJ2K behind the rig's relay
 (`claude/page-runs:docs/reviews/page-runs.md` §Transport: results, 14 rounds): "WT-AF is ≤ ×0.8 on both AD forms
 (×0.780, ×0.535) with a CR fill of ×0.676 ≤ ×1.05: asks first under a 6 MiB send window is the owner's to adopt; it is
-a `lab-levers` flag, so a product build row follows". That row is RELEASE-ASKS-FIRST
-(`claude/work-ledger:docs/queue-2026-11-30.md`), which also times the product page against the parent.
+a `lab-levers` flag, so a product build row follows". That row
+(`claude/work-ledger:docs/queue-2026-11-30.md`) also times the product page against the parent.
 
 **The timing, pre-registered before the counted rows** (`lab/asks-first/run.mjs`, `summary.mjs`). Arms: **P** the
 parent's server (`5d0d454cc`), **AA** the parent again (the noise rule's A/A), **A** this change; the same static
