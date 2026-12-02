@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><script type=module>
+import { openCache, MEMORY_BYTES } from "/client/transport/cache.js";
+const frame = (s, i, n) => { const b = new Uint8Array(n); let x = (s * 7919 + i * 104729 + 1) >>> 0;
+  for (let k = 0; k < n; k += 4) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; x >>>= 0; b[k] = x; b[k+1] = x >>> 8; b[k+2] = x >>> 16; b[k+3] = x >>> 24; } return b; };
+const same = (a, b) => a && a.length === b.length && a.every((v, k) => v === b[k]);
+async function listing() { const out = {}; const root = await navigator.storage.getDirectory();
+  try { const coded = await root.getDirectoryHandle("coded");
+    for await (const [name, h] of coded.entries()) { const files = []; for await (const [f, fh] of h.entries()) files.push([f, (await fh.getFile()).size]);
+      out[decodeURIComponent(name)] = { files: files.length, zero: files.filter(([, s]) => s === 0).length, swap: files.filter(([f]) => f.includes("crswap")).length, bytes: files.reduce((a, [, s]) => a + s, 0) }; } } catch (e) { out.err = e.name; }
+  return out; }
+window.estimate = async () => { const e = await navigator.storage.estimate(); return { usage: e.usage, quota: e.quota, persisted: await navigator.storage.persisted() }; };
+window.listing = listing;
+/** Opens series `key` as `identity`, writes n frames of `size` bytes (seed s), reports what is where. */
+window.fill = async (key, identity, s, n, size) => {
+  const t0 = performance.now(); const c = await openCache({ key, identity }); const opened = c.onDisk();
+  let firstMemory = null; const errs = [];
+  for (let i = 0; i < n; i++) { if (c.has(i)) continue; await c.write(i, frame(s, i, size)); if (!c.onDisk() && firstMemory === null) firstMemory = i; }
+  let readOk = 0, readNull = 0, readBad = 0;
+  for (let i = 0; i < n; i++) { const r = await c.read(i); if (r === null) readNull++; else if (same(r, frame(s, i, size))) readOk++; else readBad++; }
+  const room = c.room();
+  return { key, opened, onDisk: c.onDisk(), firstMemory, has: [...Array(n).keys()].filter(c.has).length, readOk, readNull, readBad, room: room === Infinity ? "Infinity" : room, ms: Math.round(performance.now() - t0) };
+};
+/** Opens and only reads: what a revisit finds. */
+window.revisit = async (key, identity, s, n, size) => { const c = await openCache({ key, identity }); let ok = 0, miss = 0, bad = 0;
+  for (let i = 0; i < n; i++) { const listed = c.has(i); const r = await c.read(i); if (r === null) miss++; else if (same(r, frame(s, i, size))) ok++; else bad++; }
+  return { key, onDisk: c.onDisk(), ok, miss, bad }; };
+window.MEMORY_BYTES = MEMORY_BYTES; window.ready = true;
+</script>
