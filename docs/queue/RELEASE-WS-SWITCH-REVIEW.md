@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-02 12:06 UTC
-heartbeat: 2026-12-02 12:14 UTC
+heartbeat: 2026-12-02 12:22 UTC
 by: WWBh5CEu
 outputs: claude/release-ws-switch-merged cfada6a7d (PR 464 merged onto claude/eval-release 771e18524; one conflict, docs/lines/client.md's dated line, both kept)
 ## Resume

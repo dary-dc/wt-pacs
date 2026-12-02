@@ -1,0 +1,41 @@
+diff --git a/client/viewer/check.mjs b/client/viewer/check.mjs
+index 617dba669..1a4933da7 100644
+--- a/client/viewer/check.mjs
++++ b/client/viewer/check.mjs
+@@ -21,6 +21,7 @@ const CLIENT = arg("--client", "ts");
+ const VIEW = arg("--view", "page");
+ const CLIENTS = {
+   ts: ["/client/transport/ts/dist/session.js"],
++  ws: ["/client/transport/ts/dist/ws-session.js"],
+   wasm: ["/client/transport/wasm/session-adapter.js", "/client/transport/wasm/pkg/transport_wasm.js", "/client/transport/wasm/pkg/transport_wasm_bg.wasm"],
+ };
+ const T = mkdtempSync(path.join(tmpdir(), "viewer-check-"));
+@@ -60,11 +61,11 @@ async function host(sbnd, name) {
+     .toString().split(" ")[0];
+   const port = await freeUdpPort();
+   const server = spawn(path.resolve(ROOT, process.env.CARGO_TARGET_DIR || "target", "release/series-server"), ["--port", String(port), "--bind", "127.0.0.1", "--series", sbnd,
+-    "--cert-pem", cert, "--key-pem", key], { stdio: ["ignore", "pipe", "inherit"] });
++    "--cert-pem", cert, "--key-pem", key, ...(CLIENT === "ws" ? ["--websocket"] : [])], { stdio: ["ignore", "pipe", "inherit"] });
+   children.push(server);
+   await started(server, /transport=/);
+   writeFileSync(`${T}/${name}.json`, JSON.stringify(metadataOf(sbnd)));
+-  writeFileSync(`${T}/${name}-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: CLIENT }));
++  writeFileSync(`${T}/${name}-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: CLIENT === "ws" ? "ts" : CLIENT }));
+   const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", `${T}/${name}.json`,
+     "--transport", `${T}/${name}-transport.json`, "--log-requests"], { stdio: ["ignore", "pipe", "inherit"] });
+   children.push(http);
+@@ -81,12 +82,12 @@ async function host(sbnd, name) {
+ }
+ 
+ const pageOf = (url) => `${url}?${new URLSearchParams({ check: process.argv.includes("--cine") ? "cine" : "1",
+-  ...(arg("--fill") && { fill: arg("--fill") }), ...(VIEW !== "page" && { view: VIEW }), ...(arg("--opts") && { opts: arg("--opts") }) })}`;
++  ...(arg("--fill") && { fill: arg("--fill") }), ...(VIEW !== "page" && { view: VIEW }), ...(CLIENT === "ws" && { client: "ws" }), ...(arg("--opts") && { opts: arg("--opts") }) })}`;
+ const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error: "no result in 300 s" }), 300000).unref());
+ 
+ /** Under `--url` the host serves no lab/, as the image does not: the check's modules come from this checkout instead. */
+ async function chromium() {
+-  const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
++  const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ["--ignore-certificate-errors"] });
+   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
+   if (arg("--url")) await context.route("**/lab/**", (route) => route.fulfill({ path: path.join(ROOT, new URL(route.request().url()).pathname) }));
+   return { browser, context };

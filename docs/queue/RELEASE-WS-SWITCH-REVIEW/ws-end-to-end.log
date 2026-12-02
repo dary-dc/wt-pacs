@@ -1,0 +1,20 @@
+### ws view=page --cine
+series (htj2k), client ws, view page: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 103 ms, first exact on screen 121 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, cache: 0 of 3 read
+FAIL: series (htj2k): the ws client's /client/transport/ts/dist/ws-session.js was not preloaded
+viewer check: 1 failing (chromium, ws, view page)
+### ws view=page --fill 0
+series (htj2k), client ws, view page: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 110 ms, readbacks 0:0 1:0 2:0 2:0, cache: 0 of 1 read
+FAIL: series (htj2k): the ws client's /client/transport/ts/dist/ws-session.js was not preloaded
+viewer check: 1 failing (chromium, ws, view page)
+### ws view=worker --cine
+series (htj2k), client ws, view worker: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 133 ms, first exact on screen 133 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 29 messages, 0 with pixels, cache: 0 of 3 read
+FAIL: series (htj2k): the ws client's /client/transport/ts/dist/ws-session.js was not preloaded
+viewer check: 1 failing (chromium, ws, view worker)
+### ws view=worker --fill 0
+series (htj2k), client ws, view worker: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 106 ms, readbacks 0:0 1:0 2:0 2:0, page heard 18 messages, 0 with pixels, cache: 0 of 1 read
+FAIL: series (htj2k): the ws client's /client/transport/ts/dist/ws-session.js was not preloaded
+viewer check: 1 failing (chromium, ws, view worker)
+### control: ws view=page --fill 0, server without --websocket
+FAIL: page error: the downloader failed to start: the WebSocket dial failed (code 1006)
+FAIL: series (htj2k): the downloader failed to start: the WebSocket dial failed (code 1006)
+viewer check: 2 failing (chromium, ws, view page)
