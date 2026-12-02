@@ -1,8 +1,8 @@
-state: blocked
+state: done
 started: 2026-12-02 02:06 UTC
-heartbeat: 2026-12-02 03:01 UTC
+heartbeat: 2026-12-02 22:25 UTC
 by: THBMPNWc
-outputs: claude/fit-switch 8a95e52c1 (11 commits on claude/eval-release 014822c5e); no PR yet: it could not be opened from this session; body FIT-SWITCH/pr-body.md
+outputs: claude/fit-switch, draft PR 474 into claude/eval-release (opened by FIT-SWITCH-FIX, after merging the tip in)
 ## Result
 
 1. `?delivery=view|exact|level`; view the default, unchanged. level: a level series (`<exact>-level`, entry i < F
@@ -31,4 +31,4 @@ FIT-SWITCH-REVIEW (a blind review of that PR, merged by the week's rule).
 
 ## Resume
 
-Everything is pushed. Left: the PR above and its review row; then state: done.
+Done: FIT-SWITCH-FIX merged the tip in and opened PR 474 (2026-12-02); its review is FIT-SWITCH-FIX-REVIEW.

@@ -51,16 +51,18 @@ Full table: `client/README.md` §Deliveries.
 
 ## Gate
 
-`scripts/gate.sh --quick` passed in 563 s. It names its skips: ingest-build steps, no nginx, Firefox, and the absence checks under `--quick`.
+On the merged tree (`18b9189f2`; its code as at `4f2a679af`, the later commits docs): the full `scripts/gate.sh` passed every step up to the decoders' rebuild, where Docker Hub answered 429 for the pinned base; that step ran by hand from `mirror.gcr.io` at the same digest and rebuilt the committed bytes, and the three absence checks then passed. Skipped by name: the native painter and window, the stacks end to end, the viewer's cross-codec arm and Firefox, the web host's nginx check. (Before the merge: `--quick` in 563 s on `8a95e52c1`.)
 
 ## Fixtures and limits
 
-* Three DBT volumes, one 4-core container, SwiftShader, a Python relay.
-* No phone, no real link.
-* LTE goodput reached about 12 of the 50 Mbit/s offered; the cause is not separated.
+* Three DBT volumes before the merge, `dbts_b1` alone after it (2560 × 3328, 50 frames, 107 MB exact: the largest fixture); one 4-core container, SwiftShader, headless Chromium, a Python relay for CLEAN and LTE, loopback for the default delivery's A/B.
+* No phone, no real link, no Firefox.
+* LTE goodput reached about 12 of the 50 Mbit/s offered; the cause is not separated, so LTE fills are not claimed.
 * One level per series.
 * The deploy image does not serve a level series yet.
 
 ## For the owner
 
 `?delivery=level` sends each slice in two parts. The first, about a quarter of its bytes, is already the slice at half its width and height, exactly as its own file holds it. It is shown at once and marked as a preview. The rest follows, and the full slice, checked bit for bit, replaces it. It is used only where the screen is at most half the slice's size, so the preview is never enlarged. `view` stays the default.
+
+On the release as it now stands, the cache keeps both parts of each slice, so a second visit reads everything from the device and asks nothing of the server. On the largest volume the first picture came in about half the view's time on a clean link (0.55×) and 0.86× on the simulated LTE link; finishing on lossless slices takes longer than the view's lossy fill (1.4× clean). Nothing in the default path got slower: against the release, the difference was smaller than the release against itself.
