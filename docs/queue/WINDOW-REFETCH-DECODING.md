@@ -1,11 +1,11 @@
 state: started
 started: 2026-12-02 14:26 UTC
-heartbeat: 2026-12-02 14:31 UTC
+heartbeat: 2026-12-02 15:01 UTC
 by: 4g5G6vao
 outputs: claude/window-refetch-decoding 3a9fce739 (test def7c1438 failing on the tip, fix 3a9fce739; from claude/eval-release 8c72c59d5)
 ## Resume
-Done: the probe is window.test.mjs's "a group still decoding ..." (fails on 8c72c59d5: 16, 17 twice); fix
-`held(i) || held(i - 1)` in downloader.js takenOn (3a9fce739). Next: mutants (unit tests + dispatch/downloader rigs),
-m2 (ARCHITECTURE.md word), m3 (24..31 at 90 ms), timed interleaved with docs/queue/WINDOW-REFETCH-DIAGNOSIS/run.sh,
-gate --quick, draft PR into claude/eval-release, append nothing (review row exists).
+Done: test def7c1438 (+ want-served assert), fix 3a9fce739, m2 9ad3b58ba. Mutants (unit tests): self-held, M4, M5, order-keeps-wire
+caught; M6 (predecessor clause) survives, also over 252 probe cells. m3 = the probe's (its stand-in pauses every fill at 16;
+the tip's refetch of 16 put a fill there). Next: timed interleaved (ARMS dir with parent/ branch/ + run.sh), gate --quick,
+browser rigs for M6, draft PR.
 ## Result
