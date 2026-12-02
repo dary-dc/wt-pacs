@@ -30,7 +30,6 @@ pub(super) fn print(config: &ServeConfig, series: &Series, bound: &str, cert_sha
             tree.root().display().to_string()
         }
     };
-    println!("stream_mode={}", config.mode);
     println!("bind={bound}");
     println!("transport={}", config.tuning.describe());
     #[cfg(feature = "telemetry")]
@@ -40,7 +39,6 @@ pub(super) fn print(config: &ServeConfig, series: &Series, bound: &str, cert_sha
     info!(
         %wt_url,
         series = %serving,
-        stream_mode = %config.mode,
         "series-server ready (Media-complete)"
     );
 }

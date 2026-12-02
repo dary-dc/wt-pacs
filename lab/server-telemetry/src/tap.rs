@@ -49,7 +49,6 @@ fn since_origin_us() -> u64 {
 /// checked against the client file it sits beside (stream mode, fixture) without a filename.
 #[derive(Clone, Debug, serde::Serialize)]
 pub struct RunMeta {
-    pub stream_mode: String,
     pub series: String,
     /// Frames in the series bundle (the summary's `frame_count` is rows recorded).
     pub series_frames: u32,

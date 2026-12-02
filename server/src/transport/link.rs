@@ -1,7 +1,6 @@
 //! Everything a session writes — frames and refusals — through one owner per transport; the
 //! codestream handed to quinn whole and uncopied. `docs/adr/disk-access.md`.
 
-use crate::transport::stream_mode::StreamMode;
 use crate::transport::websocket::WsWriter;
 use crate::transport::wire::{write_fod_msg, QuicStream};
 use anyhow::{anyhow, Context, Result};
@@ -44,12 +43,12 @@ pub(crate) enum QuicSend {
     Raw(quinn::SendStream),
 }
 
-pub(crate) enum Media {
-    Shared(QuicSend),
-    /// Lab only: `shared`, but asks go on a second uni of `priority`, opened on the first. `--ask-stream-priority`.
-    SharedAsksApart { fill: QuicSend, asks: Option<QuicSend>, priority: i32 },
-    /// `asks` counts the asks served when they rank above every fill (`per-frame-asks-first`).
-    PerFrame { acks: JoinSet<()>, seq: u32, asks: Option<u32> },
+/// A uni stream a frame, every ask's ranked above every fill's. `docs/adr/stream-shape.md`.
+#[derive(Default)]
+pub(crate) struct Media {
+    acks: JoinSet<()>,
+    fills: u32,
+    asks: u32,
 }
 
 /// The opening ask is served before the client opens control, so its stream may still be coming.
@@ -60,27 +59,8 @@ pub(crate) enum ControlStream {
 }
 
 impl Link {
-    pub(crate) async fn quic(
-        mode: StreamMode,
-        connection: QuicSession,
-        control: ControlStream,
-        stall_left: Option<u64>,
-        cwnd_ahead: Option<u64>,
-        ask_stream: Option<i32>,
-    ) -> Result<Self> {
-        let media = match mode {
-            StreamMode::Shared => {
-                let fill = connection.open_uni().await?;
-                match ask_stream {
-                    Some(priority) => Media::SharedAsksApart { fill, asks: None, priority },
-                    None => Media::Shared(fill),
-                }
-            }
-            StreamMode::PerFrame => Media::PerFrame { acks: JoinSet::new(), seq: 0, asks: None },
-            #[cfg(feature = "lab-levers")]
-            StreamMode::PerFrameAsksFirst => Media::PerFrame { acks: JoinSet::new(), seq: 0, asks: Some(0) },
-        };
-        Ok(Self::Quic { media, control, connection, stall_left, cwnd_ahead })
+    pub(crate) fn quic(connection: QuicSession, control: ControlStream, stall_left: Option<u64>, cwnd_ahead: Option<u64>) -> Self {
+        Self::Quic { media: Media::default(), control, connection, stall_left, cwnd_ahead }
     }
 
     /// `body` is the whole codestream in the reader's own buffer; quinn keeps it until the
@@ -130,17 +110,18 @@ impl Link {
         }
     }
 
-    /// However the session ended: per-frame streams get their grace, a WebSocket its close.
+    /// However the session ended: the frames' streams get their grace, a WebSocket its close.
     pub(crate) async fn finish(&mut self) {
         match self {
-            Self::Quic { media: Media::PerFrame { acks, .. }, .. } => {
+            Self::Quic { media: Media { acks, .. }, .. } => {
                 let _ = tokio::time::timeout(Duration::from_secs(2), async {
                     while acks.join_next().await.is_some() {}
                 })
                 .await;
             }
             Self::WebSocket(ws) => ws.close().await,
-            _ => {}
+            #[cfg(test)]
+            Self::Detached => {}
         }
     }
 }
@@ -148,41 +129,21 @@ impl Link {
 impl Media {
     /// `whole` false is the lab stall's cut frame, whose stream must never finish.
     async fn send(&mut self, connection: &QuicSession, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
-        match self {
-            Self::Shared(uni) => write_frame(uni.quic(), head, body).await,
-            Self::SharedAsksApart { fill, .. } if !ask => write_frame(fill.quic(), head, body).await,
-            Self::SharedAsksApart { asks, priority, .. } => {
-                let uni = match asks {
-                    Some(uni) => uni,
-                    None => {
-                        let uni = asks.insert(connection.open_uni().await?);
-                        let _ = uni.quic().set_priority(*priority);
-                        uni
-                    }
-                };
-                write_frame(uni.quic(), head, body).await
+        let mut uni = connection.open_uni().await?;
+        let priority = if ask { take_ask_priority(&mut self.asks) } else { take_priority(&mut self.fills) };
+        let _ = uni.quic().set_priority(priority);
+        write_frame(uni.quic(), head, body).await?;
+        // A dropped stream is finished, so a cut one is held open instead.
+        self.acks.spawn(async move {
+            if whole {
+                let _ = uni.quic().finish();
+                let _ = uni.quic().stopped().await;
+            } else {
+                std::future::pending::<()>().await;
             }
-            Self::PerFrame { acks, seq, asks } => {
-                let mut uni = connection.open_uni().await?;
-                let priority = match asks {
-                    Some(asks) if ask => take_ask_priority(asks),
-                    _ => take_priority(seq),
-                };
-                let _ = uni.quic().set_priority(priority);
-                write_frame(uni.quic(), head, body).await?;
-                // A dropped stream is finished, so a cut one is held open instead.
-                acks.spawn(async move {
-                    if whole {
-                        let _ = uni.quic().finish();
-                        let _ = uni.quic().stopped().await;
-                    } else {
-                        std::future::pending::<()>().await;
-                    }
-                });
-                while acks.try_join_next().is_some() {}
-                Ok(())
-            }
-        }
+        });
+        while self.acks.try_join_next().is_some() {}
+        Ok(())
     }
 }
 
@@ -233,15 +194,15 @@ fn within(head: Bytes, body: Bytes, budget: usize) -> (Bytes, Bytes, bool) {
     (head.slice(..budget.min(head.len())), body, whole)
 }
 
-/// Earlier asks outrank later ones, so quinn sends a lost frame's retransmit before newer
+/// Earlier fill frames outrank later ones, so quinn sends a lost frame's retransmit before newer
 /// frames' data instead of behind every stream already queued. `docs/adr/stream-shape.md`.
-fn ask_priority(seq: u32) -> i32 {
+fn fill_priority(seq: u32) -> i32 {
     i32::try_from(seq).map_or(i32::MIN, |s| -s)
 }
 
 /// The next stream's priority, one rank below the last.
 fn take_priority(seq: &mut u32) -> i32 {
-    let p = ask_priority(*seq);
+    let p = fill_priority(*seq);
     *seq = seq.saturating_add(1);
     p
 }
@@ -281,19 +242,19 @@ mod tests {
         assert!(matches!(control, ControlStream::Gone), "a control stream that cannot come is still awaited");
     }
 
-    /// Ask order is stream priority: every later frame ranks strictly below every earlier one,
-    /// and the sequence never wraps back above an earlier frame.
+    /// Fill order is stream priority: every later fill frame ranks strictly below every earlier
+    /// one, and the sequence never wraps back above an earlier frame.
     #[test]
-    fn later_asks_rank_strictly_below_earlier_ones() {
-        let mut last = ask_priority(0);
+    fn later_fill_frames_rank_strictly_below_earlier_ones() {
+        let mut last = fill_priority(0);
         for seq in [1u32, 2, 1000, i32::MAX as u32, u32::MAX] {
-            let p = ask_priority(seq);
+            let p = fill_priority(seq);
             assert!(p < last, "ask {seq} ranks at {p}, not below {last}");
             last = p;
         }
     }
 
-    /// Each per-frame stream takes a rank below the one before it, not the same one.
+    /// Each fill frame's stream takes a rank below the one before it, not the same one.
     #[test]
     fn each_stream_takes_the_next_rank_down() {
         let mut seq = 0;
@@ -301,10 +262,10 @@ mod tests {
         assert_eq!(ranks, [0, -1, -2]);
     }
 
-    /// With asks first, every ask ranks above every fill frame, however many of either came
+    /// Every ask ranks above every fill frame, however many of either came
     /// before, and earlier asks above later ones.
     #[test]
-    fn asks_first_rank_every_ask_above_every_fill() {
+    fn every_ask_ranks_above_every_fill_frame() {
         let (mut seq, mut asks) = (0, 0);
         let fill: Vec<i32> = (0..3).map(|_| take_priority(&mut seq)).collect();
         let ask: Vec<i32> = (0..3).map(|_| take_ask_priority(&mut asks)).collect();
