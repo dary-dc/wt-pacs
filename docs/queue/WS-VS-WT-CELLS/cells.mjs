@@ -2,7 +2,7 @@
 // relay so kernel TCP and QUIC meet one queue and one loss model; TCP's controller is Cubic, as quinn's. predictions.md
 //
 //   unshare -rn sh -c 'ip link set lo up; TREE=... DIR=demo-series FORMS=CLEAN,LOSS CELLS=F,S RUNS=8 OUT=rows.jsonl \
-//     NODE_PATH=$(npm root -g) node cells.mjs'
+//     NODE_PATH=$(npm root -g) taskset -c 0-2 node cells.mjs'
 import { execSync, spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -28,6 +28,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const meta = JSON.parse(readFileSync(path.join(DIR, `${ID}.metadata.json`)));
 const EXACT = meta.exactSeries, N = meta.frameCount;
+const RELAY_CPU = env.RELAY_CPU || "3";
 const DWELL_MS = Number(env.DWELL_MS || 300);
 const SERVER_IP = "10.77.0.2";
 const RUN = path.join(TREE, "target/ws-vs-wt");
@@ -83,7 +84,7 @@ function watch() {
 
 async function visit(unit, form, cell, round) {
   const [label, query] = unit;
-  const relay = run("python3", [path.join(TREE, "lab/scripts/link_impair.py"), "--tun", "--self-timing", "--seed", String(round), ...FORMS[form]],
+  const relay = run("taskset", ["-c", RELAY_CPU, "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--tun", "--self-timing", "--seed", String(round), ...FORMS[form]],
     path.join(RUN, "relay.log"));
   let tally = "";
   relay.stdout.on("data", (d) => (tally += d));
