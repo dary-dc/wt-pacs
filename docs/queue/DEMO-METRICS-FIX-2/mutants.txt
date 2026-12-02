@@ -16,3 +16,7 @@ KILLED paint time not summed
 KILLED decode time not summed
 KILLED decoded ahead ignores direction
 KILLED lastByteAt not moved by kept-ahead frames
+## The panel's one remaining path, in the browser: client/viewer/check.mjs --metrics on a 200-frame synthetic grey-16 series (panel.sh), headless Chromium, SwiftShader
+unmutated: PASS ("viewer check: every frame complete, exact and drawn")
+KILLED view-worker.js CALLS.metrics removed   (FAIL: the metrics panel: "metrics: CALLS[m.kind] is not a function")
+KILLED view.js ViewWorker.metrics() answers {} without the call   (FAIL: the metrics panel: "Cannot read properties of undefined (reading 'ahead')")
