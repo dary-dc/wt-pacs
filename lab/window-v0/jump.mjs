@@ -22,8 +22,6 @@ const FORMS = {
   LTE: ["--delay-ms", "19", "--rate-kbit", "50000", "--queue-pkts", "3300", "--loss", "0.1"],
   LOSS: ["--delay-ms", "20", "--rate-kbit", "20000", "--queue-pkts", "200", ...ge(1)],
 };
-// §12.6: the frame jumped to, and ms after the decode part's fill (on demand: after frame 0 is shown).
-const CELLS = { J1: { to: 49, afterMs: 500 }, J2: { to: 49, afterMs: 15000 }, J3: { to: 20, afterMs: 2000 } };
 // Units: [label, tree, query]. AA is the parent again, the noise rule's A/A arm.
 const UNITS = (env.ARMS || "P,V").split(",").map((u) => ({
   P: ["P", "parent", ""], AA: ["AA", "parent", ""], V: ["V", "v0", "&window=v0"], F: ["F", "parent", "&fill=0"],
@@ -32,7 +30,11 @@ const { order } = await import(path.join(V0, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const meta = JSON.parse(readFileSync(path.join(DIR, `${ID}.metadata.json`)));
-const EXACT = meta.exactSeries;
+const EXACT = meta.exactSeries, N = meta.frameCount;
+// §12.6: the frame jumped to, and ms after the decode part's fill (on demand: after frame 0 is shown); S, a pass to
+// the last frame and back, one step each `DWELL_MS` after its frame is shown (WINDOW-WHOLE-GROUPS-MEASURE's pace).
+const DWELL_MS = Number(env.DWELL_MS || 300);
+const CELLS = { J1: { to: N - 1, afterMs: 500 }, J2: { to: N - 1, afterMs: 15000 }, J3: { to: 20, afterMs: 2000 }, S: { afterMs: 500, scroll: true } };
 const RUN = path.join(V0, "target/window-v0-jump");
 mkdirSync(RUN, { recursive: true });
 const kids = [];
@@ -95,7 +97,7 @@ async function visit(unit, form, cell) {
   relay.stderr.on("data", (d) => (tally += d));
   await ready(relay, /READY/);
   const browser = await chromium.launch();
-  const row = { label, form, cell };
+  const row = { label, form, cell, id: ID };
   const { to, afterMs } = CELLS[cell];
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
@@ -114,22 +116,34 @@ async function visit(unit, form, cell) {
     row.firstShown = await page.evaluate(() => globalThis.__events.find((x) => x.type === "shown")?.t);
     row.fillMs = started.fillMs;
     row.decodePartAt = started.t;
-    const r = await page.evaluate(async ({ start, afterMs, to }) => {
+    const path = CELLS[cell].scroll ? [...Array(N).keys()].slice(1).concat([...Array(N - 1).keys()].reverse()) : [to];
+    const r = await page.evaluate(async ({ start, afterMs, path, dwell }) => {
       await new Promise((ok) => setTimeout(ok, start + afterMs - performance.now()));
       const el = document.getElementById("slice");
-      const t0 = performance.now();
-      el.value = String(to);
-      el.dispatchEvent(new Event("input"));
-      for (;;) {
-        await new Promise((ok) => setTimeout(ok, 2));
-        const e = globalThis.__events;
-        const bad = e.find((x) => x.type === "failed" && x.t >= t0);
-        if (bad) return { error: `${bad.scope}: ${bad.reason}` };
-        const s = e.find((x) => x.type === "shown" && x.i === to && x.t >= t0);
-        if (s) return { jumpMs: s.t - t0, issuedAt: t0, withheld: e.some((x) => x.type === "withheld" && x.i === to && x.t >= t0) };
-        if (performance.now() - t0 > 60000) return { error: "no paint in 60 s" };
+      const go = async (to) => {
+        const t0 = performance.now();
+        el.value = String(to);
+        el.dispatchEvent(new Event("input"));
+        for (;;) {
+          await new Promise((ok) => setTimeout(ok, 2));
+          const e = globalThis.__events;
+          const bad = e.find((x) => x.type === "failed" && x.t >= t0);
+          if (bad) return { error: `${bad.scope}: ${bad.reason}` };
+          const s = e.find((x) => x.type === "shown" && x.i === to && x.t >= t0);
+          if (s) return { jumpMs: s.t - t0, issuedAt: t0, withheld: e.some((x) => x.type === "withheld" && x.i === to && x.t >= t0) };
+          if (performance.now() - t0 > 60000) return { error: `${to}: no paint in 60 s` };
+        }
+      };
+      if (path.length === 1) return go(path[0]);
+      const steps = [];
+      for (const to of path) {
+        const s = await go(to);
+        if (s.error) return s;
+        steps.push(Math.round(s.jumpMs));
+        await new Promise((ok) => setTimeout(ok, dwell));
       }
-    }, { start: started.t, afterMs, to });
+      return { steps };
+    }, { start: started.t, afterMs, path, dwell: DWELL_MS });
     if (r.error) throw new Error(r.error);
     Object.assign(row, r);
     await page.waitForTimeout(1000);
