@@ -226,6 +226,10 @@ small enough that every open item has an owner and a next step.
    `h3`, `h3-quinn`, `fastrand` and `tokio-util` out of `Cargo.lock`); `docs/ingest/link.md` §12.4 and
    `docs/adr/pcs-transfer.md` §15 name its last commit, `014822c5e`. TCP stays the link. Draft PR into
    `claude/eval-release`; its review is SIMPLIFY-BUILD-PAUSED-REVIEW.
+   SIMPLIFY-BUILD-PAUSED-REVIEW (2026-12-02): PR 460 reviewed blind (findings in its body, no blocker, two doc minors
+   fixed after the merge) and merged `--no-ff`; `Cargo.lock` loses only what the `quic` feature pulled (`cargo tree
+   -i` at `014822c5e`); `scripts/gate.sh` full on the merged tree OK in 976 s, the decoders' rebuild included (skips by
+   name: lavapipe, Xvfb, the stacks end to end, a GL display, nginx).
 
 ## Unification (the owner, 2026-11-09)
 
