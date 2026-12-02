@@ -2,7 +2,7 @@
 // The metadata names the codec: only that codec's modules and WASM are fetched ahead (lab/page-open/codec.html).
 {
   const q = new URLSearchParams(location.search);
-  const asked = ["opts", "wt", "hash", "metadata", "post", "origin", "writer", "busy", "cine", "check", "deadline", "mutate", "trace", "settle", "after"].filter((k) => q.has(k));
+  const asked = ["opts", "wt", "hash", "metadata", "post", "origin", "busy", "cine", "check", "deadline", "mutate", "trace", "settle", "after"].filter((k) => q.has(k));
   globalThis.viewerLab = !asked.length ? Promise.resolve({ opts: {} }) : import("/lab/viewer/levers.js").then((m) => m.levers(q), () => {
     throw new Error(`refused: ?${asked.join(", ?")} — lab parameters, which this host does not honour`);
   });
@@ -12,14 +12,15 @@
     if (as) l.as = as;
     document.head.append(l);
   };
-  // The transport file names the client; its module is the first file, TS's preloaded by the HTML. docs/CLIENTS.md §Choosing the client
+  // `?client=`, else the transport file, names the client; its module is the first file, TS's preloaded by the HTML. docs/CLIENTS.md §Choosing the client
   const CLIENTS = {
     ts: ["/client/transport/ts/dist/session.js"],
+    ws: ["/client/transport/ts/dist/ws-session.js"],
     wasm: ["/client/transport/wasm/session-adapter.js", "/client/transport/wasm/pkg/transport_wasm.js", "/client/transport/wasm/pkg/transport_wasm_bg.wasm"],
   };
   globalThis.viewerTransport = globalThis.viewerLab.then((lab) => lab.transport ?? fetch("/wt/dev-transport.json").then((r) => r.json())).then((t) => {
-    const client = t.client ?? "ts";
-    if (!Object.hasOwn(CLIENTS, client)) throw new Error(`refused: client ${JSON.stringify(client)} — ts or wasm`);
+    const client = q.get("client") ?? t.client ?? "ts";
+    if (!Object.hasOwn(CLIENTS, client)) throw new Error(`refused: client ${JSON.stringify(client)} — ts, wasm or ws`);
     if (client === "wasm") for (const f of CLIENTS.wasm) link("preload", f, f.endsWith(".wasm") ? "fetch" : "script");
     return { ...t, client, module: CLIENTS[client][0] };
   });

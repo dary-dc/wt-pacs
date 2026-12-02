@@ -1,9 +1,16 @@
 /** The page check's in-page half: the protocol where the controller is, the cine, the readbacks, and what reached the page. client/viewer/check.mjs */
 
+/** The metrics panel once a poll after the fill has a bandwidth, or as it stands after 3 s. */
+async function metricsShown() {
+  const panel = document.getElementById("metrics");
+  for (let t0 = performance.now(); performance.now() - t0 < 3000 && !/\d Mbit/.test(panel.textContent);) await new Promise((r) => setTimeout(r, 50));
+  return panel.textContent;
+}
+
 /** `check(phase, args)` runs a phase of client/view/check.js beside the controller; `seen`, the page's own messages, in the worker variant. */
 export async function run({ q, n, check, errors, report, rendererName, toggleCine, current, seen, close }) {
   // Before the protocol asks anything of the downloader.
-  const cache = seen ? await check("cache") : undefined;
+  const cache = await check("cache");
   const out = { n, cache, ...(await check("protocol", { n, onDemand: q.get("fill") === "0" })), errors: [...errors], renderer: rendererName,
     status: document.getElementById("status").textContent,
     preloaded: performance.getEntriesByType("resource").filter((e) => e.initiatorType === "link").map((e) => new URL(e.name).pathname) };
@@ -22,6 +29,7 @@ export async function run({ q, n, check, errors, report, rendererName, toggleCin
 
   Object.assign(out, await check("readbacks", { n }));
   if (seen) out.page = seen;
+  if (q.get("metrics") === "1") out.metrics = await metricsShown();
   close();
   report(out);
 }

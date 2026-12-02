@@ -1,69 +1,14 @@
-/** The page's view: intents to the controller, here or in the view worker. docs/adr/frame-path.md §3, *Built* */
+/** The view: its page half, posting intents to the view worker that holds and paints the frames. docs/adr/frame-path.md §3, *Built* */
 import { CLOSE_DEADLINE_MS, refuseUnstartable, startAndDial, watchPage } from "../transport/consumer.js";
-
-/** One paint at a time is the controller's; the page keeps only the index it last asked for and the cine's clock. */
-export class View {
-  current = 0;
-  #n;
-  #to;
-  #cine = null;
-
-  /** `to`: the controller on the page, or a `ViewWorker`. */
-  constructor(n, to) {
-    this.#n = n;
-    this.#to = to;
-  }
-
-  show(i) {
-    this.current = (i + this.#n) % this.#n;
-    return this.#to.show(this.current);
-  }
-
-  /** The current frame from the optimal-quality series' exact series, until the reader leaves it or calls `optimal`. */
-  exact() {
-    return this.#to.showExact();
-  }
-
-  optimal() {
-    return this.#to.showOptimal();
-  }
-
-  setDisplay(d) {
-    return this.#to.setDisplay(d);
-  }
-
-  resize(size) {
-    return this.#to.resize(size);
-  }
-
-  repaint() {
-    return this.#to.repaint();
-  }
-
-  valueAt(x, y) {
-    return this.#to.valueAt(x, y);
-  }
-
-  /** Paced from the page for now; the clock moves into the view worker in a later row. */
-  play(fps) {
-    this.pause();
-    this.#cine = setInterval(() => this.show(this.current + 1), 1000 / fps);
-  }
-
-  pause() {
-    clearInterval(this.#cine);
-    this.#cine = null;
-  }
-
-  get playing() {
-    return this.#cine !== null;
-  }
-}
+import { now } from "./clock.js";
 
 const SCRIPT = new URL("./view-worker.js", import.meta.url);
 
-/** The view worker's page half: the canvas and one port to the downloader go to it, events come back. */
-export class ViewWorker {
+/** The canvas and one port to the downloader go to the view worker, events come back; `current` is the frame last asked for. */
+export class View {
+  current = 0;
+  #n;
+  #playing = false;
   #worker;
   #downloaders = [];
   #next = 0;
@@ -75,7 +20,7 @@ export class ViewWorker {
   /** Why the view worker ended: after its error or an unreadable message, nothing more is sent to it. */
   #dead = null;
 
-  /** The worker, its script loading before the page has what `start` needs: lab setting `viewWorkerFirst`, docs/adr/frame-path.md §3. */
+  /** The worker, its script loading while the page fetches what `start` needs: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
   static boot() {
     const worker = new Worker(SCRIPT, { type: "module" });
     worker.onerror = (e) => (worker.unloaded = e.message || "its script did not load");
@@ -86,39 +31,43 @@ export class ViewWorker {
    * `emit(type, event)` hears renderer, progress, shown, withheld `{i, reason}` and failed `{scope: frame | series | cache | worker, reason}`.
    * `lab`, none in the product: lab/viewer/levers.js names its fields.
    */
-  /** `paintAfterPair`: nothing is painted until `paired()`. */
-  constructor(canvas, { meta, fillMode, size, emit, paintAfterPair = false, lab = {} }) {
-    const { watch, settle, check, booted, glAfterDial = false } = lab;
-    this.#worker = booted ?? new Worker(SCRIPT, { type: "module" });
+  /** `booted`, from `View.boot()`; `paintAfterPair`: nothing is painted until `paired()`. */
+  constructor(booted, canvas, { meta, fillMode, keepAhead = false, size, emit, paintAfterPair = false, lab = {} }) {
+    const { watch, settle, check } = lab;
+    this.#n = meta.frameCount;
+    this.#worker = booted;
     this.#worker.onerror = (e) => this.#end(this.#started ? `the view worker failed: ${e.message}` : `the view worker did not start: ${e.message || "its script did not load"}`);
     this.#worker.onmessageerror = () => this.#end("a message from the view worker could not be read");
     this.#worker.onmessage = ({ data }) => {
       this.#started = true;
       watch?.(data, "view");
-      if (data.kind === "event") return void emit(data.type, data);
+      if (data.kind === "event") {
+        // The cine runs on the view worker's clock, so while it plays the page's current frame is the one it painted.
+        if (this.#playing && (data.type === "shown" || data.type === "withheld")) this.current = data.i;
+        return void emit(data.type, data);
+      }
       const r = this.#replies.get(data.id);
       this.#replies.delete(data.id);
       if (data.error) r.reject(new Error(data.error));
       else r.resolve(data.value);
     };
     const offscreen = canvas.transferControlToOffscreen();
-    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, fillMode, size, paintAfterPair, lab: { settle, check, glAfterDial } }, [offscreen]);
+    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, fillMode, keepAhead, size, paintAfterPair, lab: { settle, check } }, [offscreen]);
     this.#emit = emit;
     this.#watch = watch;
-    if (booted?.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);
+    if (booted.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);
   }
 
   /**
-   * The downloader is the page's worker, linked to the view worker by one channel. Under the lab's `pageDials` the page
-   * also starts it and dials, `firstWant` riding the start, and the view worker joins it; otherwise, and after this, the
-   * page never talks to it.
+   * The downloader is the page's worker, linked to the view worker by one channel. The page starts it and dials,
+   * `firstWant` riding the start, and the view worker joins it; after this the page never talks to it.
    */
   connect(url, certHash, opts, issuedAt) {
     watchPage(() => this.#worker.postMessage({ kind: "trigger" }), this.#triggers.signal);
     return this.#link("connect", url, certHash, opts, issuedAt);
   }
 
-  /** An optimal-quality series' exact series, on a second downloader linked the same way. */
+  /** An optimal-quality series' exact series, on a second downloader linked the same way, which the view worker dials. */
   connectExact(url, certHash, opts) {
     return this.#link("connectExact", url, certHash, opts);
   }
@@ -135,14 +84,13 @@ export class ViewWorker {
     if (this.#watch) downloader.onmessage = ({ data }) => this.#watch(data, "downloader");
     const { port1, port2 } = new MessageChannel();
     downloader.postMessage({ kind: "link", port: port1 }, [port1]);
-    const dialled = Boolean(config.pageDials);
-    if (dialled) {
-      const { writer, holdEveryOther, ...own } = config;
+    if (kind === "connect") {
+      const { holdEveryOther, ...own } = config;
       refuseUnstartable(own);
       startAndDial(downloader, url, certHash, { ...own, fill: undefined, want: firstWant });
     }
     // The view worker's consumer hears nothing from a downloader that never ran, so the page ends the wait.
-    return Promise.race([this.#call(kind, { port: port2, url, certHash, opts: config, issuedAt, dialled, sent: firstWant ?? [] }, [port2]), unstarted.promise]);
+    return Promise.race([this.#call(kind, { port: port2, url, certHash, opts: config, issuedAt, sent: firstWant ?? [] }, [port2]), unstarted.promise]);
   }
 
   /** Fatal: the view is gone, said once, and every call still waiting fails with it. */
@@ -170,14 +118,16 @@ export class ViewWorker {
   }
 
   show(i) {
-    this.#worker.postMessage({ kind: "show", i });
+    this.current = (i + this.#n) % this.#n;
+    this.#worker.postMessage({ kind: "show", i: this.current });
   }
 
-  showExact() {
+  /** The current frame from the optimal-quality series' exact series, until the reader leaves it or calls `optimal`. */
+  exact() {
     this.#worker.postMessage({ kind: "exact" });
   }
 
-  showOptimal() {
+  optimal() {
     this.#worker.postMessage({ kind: "optimal" });
   }
 
@@ -201,8 +151,16 @@ export class ViewWorker {
     return this.#call("ledger", lab);
   }
 
-  /** Cine on the view worker's own `source`, or on the page's `tick`s with `posted`, frame 0 due at `t0`: lab/frame-clock. */
-  play(fps, t0, source) {
+  metrics() {
+    return this.#call("metrics");
+  }
+
+  /**
+   * Cine on the view worker's own timer, the next frame due one period from now; a lab names its frame 0's time `t0`
+   * and another tick `source`, or `posted` for the page's `tick`s: client/view/clock.js.
+   */
+  play(fps, t0 = now() - this.current * (1000 / fps), source = "timeout") {
+    this.#playing = true;
     this.#worker.postMessage({ kind: "play", fps, t0, source });
   }
 
@@ -211,7 +169,12 @@ export class ViewWorker {
   }
 
   pause() {
+    this.#playing = false;
     this.#worker.postMessage({ kind: "pause" });
+  }
+
+  get playing() {
+    return this.#playing;
   }
 
   /** Each paint of the cine since `play`: client/view/clock.js. */

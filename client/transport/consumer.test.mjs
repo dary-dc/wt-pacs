@@ -148,5 +148,33 @@ async function scriptThatDoesNotLoad() {
 }
 await scriptThatDoesNotLoad();
 
-console.log(failed ? `${failed} failed` : "consumer refusals, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, a worker that does not load: ok");
+/** `metrics` is answered by the downloader's reply, in order, with the frames its cache took; a client that ends answers what is still waiting, and every later ask at once, with no link counters. */
+async function metricsAreAnswered() {
+  let worker;
+  globalThis.Worker = class {
+    constructor() {
+      worker = this;
+    }
+    postMessage(m) {
+      if (m.kind === "dial") queueMicrotask(() => this.onmessage({ data: { kind: "started" } }));
+      if (m.kind === "metrics" && !this.mute) queueMicrotask(() => this.onmessage({ data: { kind: "metrics", link: { rttMs: 9 }, arrivals: { bytes: 5, frames: 1 } } }));
+    }
+    terminate() {}
+  };
+  globalThis.crossOriginIsolated = true;
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", {});
+  worker.onmessage({ data: { kind: "cached", index: 3, ahead: true, waitingPeak: 0 } });
+  const m = await client.metrics();
+  check(m.link?.rttMs === 9 && m.arrivals?.bytes === 5 && m.cached.ahead === 1 && m.cached.decoded === 0, `the downloader's answer and the frames cached (${JSON.stringify(m)})`);
+  worker.mute = true;
+  const waiting = client.metrics();
+  worker.onmessage({ data: { kind: "closed", reason: "gone" } });
+  const after = await Promise.race([waiting, new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
+  check(after?.link === null && after.arrivals === null && after.cached?.ahead === 1, `an ended client answers with no link counters (${JSON.stringify(after)})`);
+  const late = await Promise.race([client.metrics(), new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
+  check(late?.link === null, `an ask after the end is answered at once (${JSON.stringify(late)})`);
+}
+await metricsAreAnswered();
+
+console.log(failed ? `${failed} failed` : "consumer refusals, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, a worker that does not load, metrics answered: ok");
 process.exit(failed ? 1 : 0);

@@ -69,9 +69,9 @@ const [, port] = await started(http, /port=(\d+)/);
 
 const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const failures = [];
-/** The page on a `viewport`: its status line once the fill has ended, and every mark it showed on the way. */
-async function load(viewport, where = "page") {
-  const tab = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+/** The page in `context`: its status line once the fill has ended and `parts` files are kept, and every mark it showed on the way. */
+async function load(context, parts) {
+  const tab = await context.newPage();
   tab.on("pageerror", (e) => failures.push(`page error: ${e.message}`));
   await tab.addInitScript(() => {
     globalThis.__marks = new Set();
@@ -80,27 +80,39 @@ async function load(viewport, where = "page") {
       if (mark) __marks.add(mark.textContent);
     }).observe(document, { childList: true, characterData: true, subtree: true });
   });
-  await tab.goto(`http://127.0.0.1:${port}/?delivery=level&view=${where}`);
+  await tab.goto(`http://127.0.0.1:${port}/?delivery=level&metrics=1`);
   await tab.waitForFunction(() => /fill \d+ ms|error/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
-  const r = { status: await tab.textContent("#status"), marks: await tab.evaluate(() => [...__marks]) };
+  // Every part on disk before the tab closes: the cache writes once the fill is quiet.
+  await tab.waitForFunction(async (want) => {
+    const count = async (dir) => { let k = 0; for await (const h of dir.values()) k += h.kind === "file" ? 1 : await count(h); return k; };
+    return (await count(await navigator.storage.getDirectory())) >= want;
+  }, parts, { timeout: 10_000, polling: 100 }).catch(() => {});
+  await tab.waitForFunction(() => /read from the cache/.test(document.getElementById("metrics").textContent), null, { timeout: 5_000 }).catch(() => {});
+  const r = { status: await tab.textContent("#status"), marks: await tab.evaluate(() => [...__marks]), metrics: await tab.textContent("#metrics") };
   await tab.close();
   return r;
 }
 const say = (ok, why) => ok || failures.push(why);
 
-/** 70 px wide: the 160-pixel frame shrinks by 2.29, so level 1, half each side, is still no smaller than the canvas. */
-for (const where of ["page", "worker"]) {
-  const small = await load({ width: 70, height: 400 }, where);
-  const say1 = (ok, why) => say(ok, `view ${where}: ${why}`);
-  say1(/delivery level ·/.test(small.status), `the small canvas did not deliver the level series: ${small.status}`);
-  say1(new RegExp(`received ${N}, exact ${N}, not exact 0, no digest ${N}`).test(small.status), `not ${N} exact wholes after ${N} level pictures: ${small.status}`);
-  say1(new RegExp(`htj2k-level ${N}, htj2k ${N}`).test(small.status), `routes: ${small.status}`);
-  say1(small.marks.some((m) => m === "resolution preview · level 1"), `no level picture was marked: ${JSON.stringify(small.marks)}`);
+/**
+ * 70 px wide: the 160-pixel frame shrinks by 2.29, so level 1, half each side, is still no smaller than the canvas. Loaded
+ * twice in one browser profile: the second load reads both parts of every frame from the cache and still ends exact.
+ */
+const small = await browser.newContext({ viewport: { width: 70, height: 400 }, deviceScaleFactor: 1 });
+for (const visit of ["first", "second"]) {
+  const r = await load(small, 2 * N);
+  const say1 = (ok, why) => say(ok, `${visit} load: ${why}`);
+  say1(/delivery level ·/.test(r.status), `the small canvas did not deliver the level series: ${r.status}`);
+  say1(new RegExp(`received ${N}, exact ${N}, not exact 0, no digest ${N}`).test(r.status), `not ${N} exact wholes after ${N} level pictures: ${r.status}`);
+  say1(new RegExp(`htj2k-level ${N}, htj2k ${N}`).test(r.status), `routes: ${r.status}`);
+  say1(r.marks.some((m) => m === "resolution preview · level 1"), `no level picture was marked: ${JSON.stringify(r.marks)}`);
+  if (visit === "second") say1(new RegExp(`read from the cache ${2 * N}\\b`).test(r.metrics), `not every part read from the cache: ${r.metrics}`);
 }
+await small.close();
 /** 1024 × 768: the frame does not shrink by 2, so the page shows the exact series and says why. */
-const large = await load({ width: 1024, height: 768 });
+const large = await load(await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 }), N);
 say(/delivery exact \(resolution preview not used: the frame shrinks by under 2\^1/.test(large.status), `the large canvas did not fall back by name: ${large.status}`);
 say(new RegExp(`received ${N}, exact ${N}`).test(large.status), `the exact series did not fill: ${large.status}`);
 await browser.close();
-console.log(failures.length ? `level check: ${failures.join("; ")}` : `level check: level pictures first, then ${N} exact wholes, on the page and in the view worker; a canvas that does not need them, the exact series by name`);
+console.log(failures.length ? `level check: ${failures.join("; ")}` : `level check: level pictures first, then ${N} exact wholes, and again from the cache; a canvas that does not need them, the exact series by name`);
 process.exit(failures.length ? 1 : 0);

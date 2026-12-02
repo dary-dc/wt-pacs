@@ -1,6 +1,6 @@
 // node client/view/controller.test.mjs — the controller and the frame store, with a recording paint and a fake downloader client.
 import assert from "node:assert/strict";
-import { asPainted, Controller, wantFrom } from "./controller.js";
+import { asPainted, Controller, wantFrom, windowOrder } from "./controller.js";
 import { windowTable } from "../paint/voi.js";
 
 const tests = [];
@@ -12,8 +12,8 @@ const frame = (i, bits = 16) => ({
   info: { pixels: new Uint16Array([0, 1, 2, 3, 4, 5]).buffer, width: 3, height: 2, bits, components: 1, signed: false, min: 0, max: 5, exact: true, stamps: {} },
 });
 
-/** A controller on a series of `frames`, its paints and the client's calls recorded; `held` frames already here; `wants`, the worker view's store. */
-function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, paintAfter, lossy, level, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] } } = {}) {
+/** A controller on a series of `frames`, its paints and the client's calls recorded; `held` frames already here; `wants`, the misses the store sends its downloader. */
+function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, paintAfter, lossy, level, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] }, exactRetryMs } = {}) {
   const painted = [];
   const calls = [];
   const events = [];
@@ -25,6 +25,7 @@ function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, pai
     paint: paint ?? ((f, display) => (painted.push({ f, display }), { uploaded: painted.at(-2)?.f !== f })),
     budget,
     paintAfter,
+    exactRetryMs,
   });
   c.client = {
     requestFrame: (i) => (calls.push(`ask ${i}`), Promise.resolve(frame(i))),
@@ -35,26 +36,6 @@ function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, pai
   if (wants) c.store.downloader = { want: (misses) => wants.push(misses.join()) };
   return { c, painted, calls, events };
 }
-
-/** A step to a held frame paints it and sends the downloader nothing. */
-test("a held frame is painted without a word to the downloader", async () => {
-  const { c, painted, calls } = rig({ held: [0, 2] });
-  await c.repaint();
-  const before = painted.length;
-  await c.show(2);
-  assert.equal(painted.length, before + 1);
-  assert.equal(painted.at(-1).f, c.store.get(2));
-  assert.deepEqual(calls, []);
-});
-
-/** A step to a frame not here asks the downloader for it, once, and paints it when it comes. */
-test("a miss is asked of the downloader, and painted on arrival", async () => {
-  const { c, painted, calls } = rig({ held: [0] });
-  await c.show(3);
-  await c.repaint();
-  assert.deepEqual(calls, ["ask 3"]);
-  assert.equal(painted.at(-1).f, c.store.get(3));
-});
 
 /** A window change paints the current frame again from the same frame object: nothing moves, nothing is asked. */
 test("a window change repaints the same frame with the new window", async () => {
@@ -111,13 +92,13 @@ test("valueAt maps a canvas point back through the pose", async () => {
   assert.equal(await c.valueAt(3, 0), null);
 });
 
-/** Past its budget the store lets go of the frame farthest from the current one, and a step back to it asks again. */
+/** Past its budget the store lets go of the frame farthest from the current one. */
 test("the memory window lets the farthest frame go", async () => {
-  const { c, calls } = rig({ budget: 2 });
+  const { c } = rig({ budget: 2 });
   for (const i of [0, 1, 3]) c.take(frame(i));
   assert.deepEqual([...c.store.keys()].sort(), [0, 1]);
-  await c.show(3);
-  assert.deepEqual(calls, ["ask 3"]);
+  c.show(3);
+  c.take(frame(3));
   assert.deepEqual([...c.store.keys()].sort(), [1, 3]);
 });
 
@@ -144,8 +125,8 @@ test("the memory window without the frame's size is the whole series", () => {
   assert.deepEqual(c.want(), [0, 1, 2, 3, 4]);
 });
 
-/** Page view, a series over its window and no cache: the fill asks the window alone, nearest first, and in ascending order the frames ahead first. */
-test("page view: the fill of a series over the window asks the window alone", () => {
+/** A series over its window: the fill wants the window alone, nearest first, and in ascending order the frames ahead first. */
+test("the fill of a series over the window wants the window alone", () => {
   const { c } = rig({ frames: 10, budget: 4 });
   assert.deepEqual(c.want(), [0, 1, 2, 3]);
   c.current = 5;
@@ -155,8 +136,8 @@ test("page view: the fill of a series over the window asks the window alone", ()
   assert.deepEqual(rig({ frames: 4, budget: 4 }).c.want(), [0, 1, 2, 3]);
 });
 
-/** Worker view, a series over its window and no cache: each step asks only the frame entering the window, and every frame asked is kept on arrival. */
-test("worker view: a step past the window asks only what the window keeps", async () => {
+/** A series over its window: each step asks only the frame entering the window, and every frame asked is kept on arrival. */
+test("a step past the window asks only what the window keeps", async () => {
   const wants = [];
   const { c } = rig({ frames: 10, budget: 4, wants });
   const deliver = () => wants.at(-1).split(",").map(Number).forEach((i) => (c.take(frame(i)), assert.ok(c.store.has(i), `frame ${i} kept`)));
@@ -170,46 +151,17 @@ test("worker view: a step past the window asks only what the window keeps", asyn
   assert.deepEqual(wants, ["0,1,2,3", "4", "5", "6", "7"]);
 });
 
-/** Page view, a series over its window and no cache: once linked, each step asks the frame entering the window before the step reaches it, and nothing outside it. */
-test("page view: a step past the window asks the frames entering it ahead", async () => {
-  const wants = [];
-  const { c, calls } = rig({ frames: 10, budget: 4 });
-  const sent = c.want();
-  c.link({ ...c.client, want: (misses) => wants.push(misses.join()) }, sent);
-  for (const i of sent) c.take(frame(i));
-  const askedAt = {};
-  for (const s of [1, 2, 3, 4, 5]) {
-    const before = wants.length;
-    await c.show(s);
-    for (const w of wants.slice(before)) for (const i of w.split(",").map(Number)) {
-      askedAt[i] = s;
-      assert.ok(c.want().includes(i), `frame ${i} is in the window at step ${s}`);
-      c.take(frame(i));
-    }
-  }
-  assert.deepEqual(wants, ["4", "5", "6", "7"]);
-  assert.ok(Object.entries(askedAt).every(([i, s]) => s < i), JSON.stringify(askedAt));
-  assert.deepEqual(calls, []);
-  const fits = rig({ frames: 4 }).c;
-  fits.link(fits.client, fits.want());
-  assert.equal(fits.store.downloader, null);
-  const demand = rig({ frames: 10, budget: 4, fillMode: false });
-  demand.c.link(demand.c.client, []);
-  assert.equal(demand.c.store.downloader, null);
-  await demand.c.show(6);
-  assert.deepEqual(demand.calls, ["ask 6"]);
-});
-
 /** A frame asked outside the window does not count toward the fill: its time waits for the window's frames, and progress counts those held. */
 test("the fill's progress counts the window's frames, not arrivals", async () => {
   const { c, events } = rig({ frames: 10, budget: 4 });
   for (const i of [0, 1, 2]) c.take(frame(i));
-  await c.show(8);
+  c.show(8);
+  c.take(frame(8));
   assert.equal(c.fillMs, null);
   assert.equal(events.filter(([t]) => t === "progress").at(-1)[1].have, 1);
 });
 
-/** Over the window with no cache, the fill is the window's: its time is taken, and progress reports it whole, once the window's frames are here. */
+/** Over the window, the fill is the window's: its time is taken, and progress reports it whole, once the window's frames are here. */
 test("the fill of a series over the window ends with the window", () => {
   const { c, events } = rig({ frames: 10, budget: 4 });
   for (const i of [0, 1, 2]) c.take(frame(i));
@@ -231,13 +183,6 @@ test("in groups, the window is the frame's group and its nearer neighbour", () =
   assert.deepEqual(wantFrom(20, 50, true, false, 4, 1), [20, 21, 19, 22]);
 });
 
-/** With a cache the whole series is still wanted past the window: a frame let go is on disk, not asked again. */
-test("cache: the want stays the whole series past the window", () => {
-  const { c } = rig({ frames: 6, budget: 2 });
-  c.store.cache = cacheOf([], []);
-  assert.deepEqual(c.want(), [0, 1, 2, 3, 4, 5]);
-});
-
 /** At equal distance from the current frame the earlier one goes, as the want ranks it last; the frame the want ranks first stays. */
 test("the memory window lets go what the want ranks last", () => {
   const { c } = rig({ frames: 4, budget: 2 });
@@ -246,8 +191,8 @@ test("the memory window lets go what the want ranks last", () => {
   assert.deepEqual([...c.store.keys()].sort(), [1, 2]);
 });
 
-/** Under the worker view a frame that arrived and was let go is no longer owed: a step to it asks the downloader again, and is owed no longer once here. */
-test("worker view: a frame let go past the budget is asked again", async () => {
+/** A frame that arrived and was let go is no longer owed: a step to it asks the downloader again, and is owed no longer once here. */
+test("a frame let go past the budget is asked again", async () => {
   const wants = [];
   const { c } = rig({ frames: 3, budget: 2, wants });
   c.show(0);
@@ -263,8 +208,8 @@ test("worker view: a frame let go past the budget is asked again", async () => {
   assert.deepEqual(sent, ["0,1,2"]);
 });
 
-/** Under the worker view a step to a held frame paints it and sends the downloader nothing, on demand and filling. */
-test("worker view: a held frame is painted with no downloader message", async () => {
+/** A step to a held frame paints it and sends the downloader nothing, on demand and filling. */
+test("a held frame is painted with no downloader message", async () => {
   for (const fillMode of [false, true]) {
     const wants = [];
     const { c, painted, calls } = rig({ held: [0, 1, 2, 3], fillMode, wants });
@@ -278,7 +223,7 @@ test("worker view: a held frame is painted with no downloader message", async ()
 });
 
 /** The store sends the misses alone, in the controller's order, nearest the current frame first; the same misses are not sent twice. */
-test("worker view: the misses go to the downloader in the want's order, once", async () => {
+test("the misses go to the downloader in the want's order, once", async () => {
   const wants = [];
   const { c, calls } = rig({ frames: 8, held: [0, 2], wants });
   c.show(5);
@@ -289,7 +234,7 @@ test("worker view: the misses go to the downloader in the want's order, once", a
 });
 
 /** Under the lab's `waitAhead` the misses go in ascending order from the current frame, wrapping past the last. */
-test("worker view, waitAhead: the want ascends from the current frame and wraps", async () => {
+test("waitAhead: the want ascends from the current frame and wraps", async () => {
   const wants = [];
   const { c, calls } = rig({ frames: 8, held: [0, 2], wants });
   c.ascending = true;
@@ -299,7 +244,7 @@ test("worker view, waitAhead: the want ascends from the current frame and wraps"
 });
 
 /** A frame of a replaced want that arrives is kept, and only the current frame is painted; on demand the want is that frame alone. */
-test("worker view: a frame of a replaced want is kept", async () => {
+test("a frame of a replaced want is kept", async () => {
   const wants = [];
   const { c, painted } = rig({ held: [0], fillMode: false, wants });
   await c.repaint();
@@ -333,7 +278,7 @@ test("each failure is said with its scope", async () => {
   ]);
 });
 
-/** A refused frame is withheld: no later want of the worker view's store names it again, and a step onto it waits for nothing. */
+/** A refused frame is withheld: no later want of the store names it again, and a step onto it waits for nothing. */
 test("a refused frame stays out of every later want", async () => {
   const wants = [];
   const { c } = rig({ held: [0], wants });
@@ -346,19 +291,8 @@ test("a refused frame stays out of every later want", async () => {
   assert.equal(step, "painted", "a step onto it waits for no arrival");
 });
 
-/** A step of the page view onto a refused frame asks nothing, and so does a step onto a frame whose ask failed. */
-test("the page view never asks a withheld frame again", async () => {
-  const { c, calls } = rig({ held: [0] });
-  c.refused(2, "refused by the server");
-  c.client.requestFrame = (i) => (calls.push(`ask ${i}`), Promise.reject(new Error(`frame ${i} unavailable: refused`)));
-  await c.show(3);
-  await c.show(2);
-  await c.show(3);
-  assert.deepEqual(calls, ["ask 3"]);
-});
-
 /** A lost ask whose re-dials ran out is asked once more, not withheld; lost a second time, it is withheld. docs/client/design.md §Decided */
-test("worker view: a lost fill frame is wanted once more, then withheld", async () => {
+test("a lost fill frame is wanted once more, then withheld", async () => {
   const wants = [];
   const { c, events } = rig({ held: [0], wants });
   c.show(0);
@@ -375,7 +309,7 @@ test("worker view: a lost fill frame is wanted once more, then withheld", async 
 });
 
 /** A want whose own re-dial failed fails its frames as lost: each is wanted again, none withheld, though none was asked before. */
-test("worker view: a want's frames failed by its re-dial are wanted again", async () => {
+test("a want's frames failed by its re-dial are wanted again", async () => {
   const wants = [];
   const { c } = rig({ held: [0], wants });
   c.show(0);
@@ -385,42 +319,10 @@ test("worker view: a want's frames failed by its re-dial are wanted again", asyn
   assert.ok(wants.at(-1).split(",").includes("1") && wants.at(-1).split(",").includes("3"), `wanted again (${wants})`);
 });
 
-/** A lost ask is asked once more only while it is the current frame; a reader who stepped away asks it on return. */
-test("page view: a lost ask is not asked again once the reader has stepped away, and is on return", async () => {
-  const { c, calls } = rig({ held: [0] });
-  let reject;
-  c.client.requestFrame = (i) => (calls.push(`ask ${i}`), i === 2 && !reject ? new Promise((_, r) => (reject = r)) : Promise.resolve(frame(i)));
-  const step = c.show(2);
-  await c.show(3);
-  reject(Object.assign(new Error("frame 2 unavailable: no route"), { lost: true }));
-  await step;
-  for (let n = 0; n < 5; n++) await Promise.resolve();
-  assert.deepEqual(calls, ["ask 2", "ask 3"], "not asked while the reader is on 3");
-  assert.equal(c.current, 3, "the view stays where the reader is");
-  assert.equal(c.store.withheld.has(2), false);
-  await c.show(2);
-  assert.deepEqual(calls, ["ask 2", "ask 3", "ask 2"], "asked on return");
-});
-
-/** In the page view a lost ask on the current frame is asked once more; lost again, the step asks nothing more. */
-test("page view: a lost ask is asked once more, then withheld", async () => {
-  const { c, calls } = rig({ held: [0] });
-  const lost = (i) => Promise.reject(Object.assign(new Error(`frame ${i} unavailable: the session was lost and could not be re-dialled`), { lost: true }));
-  c.client.requestFrame = (i) => (calls.push(`ask ${i}`), i === 2 ? lost(i) : Promise.resolve(frame(i)));
-  await c.show(2);
-  for (let n = 0; n < 5; n++) await Promise.resolve();
-  assert.deepEqual(calls, ["ask 2", "ask 2"]);
-  assert.equal(c.store.withheld.has(2), true);
-  await c.show(3);
-  await c.show(2);
-  assert.deepEqual(calls, ["ask 2", "ask 2", "ask 3"]);
-});
-
 /** The current frame withheld clears the view: the previous slice's picture is never left under the new slice. */
 test("a withheld current frame paints nothing in its place", async () => {
-  const { c, painted, events } = rig({ held: [0], fillMode: false });
+  const { c, painted, events } = rig({ held: [0], fillMode: false, wants: [] });
   await c.repaint();
-  c.client.requestFrame = () => new Promise(() => {});
   c.show(1);
   c.refused(1, "a depth cut's frame decoded at 16 bits");
   assert.equal(painted.at(-1).f, null);
@@ -443,113 +345,6 @@ test("the ledger carries the fill's time and each frame's media reads", async ()
   assert.ok(fillMs >= 40 && fillMs < 1000, `fill ${fillMs} ms`);
   assert.deepEqual(frames.map((f) => f.mediaReads), [7, 8]);
   assert.deepEqual(frames.map((f) => f.decoded), [50, 51]);
-});
-
-/** A cache holding `present`, whose reads answer `read(i)` (null: the check failed) and whose writes are logged in `log`. */
-function cacheOf(present, log, read = (i) => frame(i).info) {
-  return {
-    present: new Set(present),
-    read: async (i) => (log.push(`read ${i}`), read(i) && { ...read(i), route: "cache" }),
-    write: async (i) => (log.push(`write ${i}`), true),
-  };
-}
-const settled = () => new Promise(setImmediate);
-
-/** A frame on disk is read and painted when stepped to, and the downloader hears nothing: it is no miss. */
-test("cache: a frame on disk is painted with no downloader message", async () => {
-  const wants = [];
-  const log = [];
-  const { c, painted } = rig({ held: [0], fillMode: false, wants });
-  c.store.cache = cacheOf([2], log);
-  await c.show(2);
-  await c.repaint();
-  assert.deepEqual(wants, []);
-  assert.deepEqual(log, ["read 2"]);
-  assert.equal(painted.at(-1).f, c.store.get(2));
-  assert.equal(c.store.get(2).info.route, "cache");
-});
-
-/** A read-back that fails its check is asked of the downloader at its own place in the want, and painted when it comes. */
-test("cache: a corrupted entry is asked again at its want position", async () => {
-  const wants = [];
-  const { c, painted } = rig({ frames: 5, held: [0], wants });
-  c.store.cache = cacheOf([1, 3], [], (i) => i !== 1 && frame(i).info);
-  c.show(2);
-  await settled();
-  assert.deepEqual(wants, ["2,4", "2,1,4"]);
-  assert.equal(c.store.reasked, 1);
-  c.take(frame(1));
-  c.show(1);
-  await c.repaint();
-  assert.equal(painted.at(-1).f.info.route, undefined);
-  assert.equal(painted.at(-1).f, c.store.get(1));
-});
-
-/** The frame on screen is painted before its write is asked, and a frame read from the cache is not written again. */
-test("cache: the write lands after the paint", async () => {
-  const log = [];
-  const draw = Promise.withResolvers();
-  const { c } = rig({ held: [], paint: async (f) => (await draw.promise, log.push(`painted ${f.info.route ?? "wire"}`)), wants: [] });
-  c.store.cache = cacheOf([1], log);
-  c.store.want(c.want());
-  c.take(frame(0));
-  await settled();
-  draw.resolve();
-  await c.store.painted();
-  await settled();
-  assert.deepEqual(log, ["read 1", "painted wire", "write 0"]);
-});
-
-/** A reopen whose frames are all on disk sends the downloader no miss, at the start or after it, and reads them in the want's order. */
-test("cache: a reopen asks nothing for stored frames", async () => {
-  const wants = [];
-  const log = [];
-  const { c } = rig({ frames: 4, held: [], wants: null });
-  c.store.cache = cacheOf([0, 1, 2, 3], log);
-  c.current = 2;
-  const sent = c.store.want(c.want());
-  c.store.link({ want: (m) => wants.push(m.join()) }, sent);
-  await settled();
-  assert.deepEqual([sent, wants], [[], []]);
-  assert.deepEqual(log, ["read 2", "read 3", "read 1", "read 0"]);
-  assert.equal(c.received, 4);
-});
-
-/** Past the memory budget, a frame read from disk and let go is not read again under the same want. */
-test("cache: a frame on disk is read once a want", async () => {
-  const log = [];
-  const { c } = rig({ frames: 4, budget: 2, held: [], wants: [] });
-  c.store.cache = cacheOf([0, 1, 2, 3], log);
-  c.store.want(c.want());
-  await settled();
-  assert.deepEqual(log, ["read 0", "read 1", "read 2", "read 3"]);
-  assert.deepEqual([...c.store.keys()].sort(), [0, 1]);
-});
-
-/** A miss found while the downloader connects reaches it once linked, beside the want that rode its start. */
-test("cache: a miss found before the downloader is linked is sent on link", async () => {
-  const wants = [];
-  const { c } = rig({ frames: 3, held: [], wants: null });
-  c.store.cache = cacheOf([0, 1], [], (i) => i !== 0 && frame(i).info);
-  const sent = c.store.want(c.want());
-  await settled();
-  c.store.link({ want: (m) => wants.push(m.join()) }, sent);
-  assert.deepEqual([sent, wants], [[2], ["0,2"]]);
-});
-
-/** The store acks a frame it holds at once, and one past its budget only once the frame is written. */
-test("cache: a frame is acked once held within the budget or written", async () => {
-  const acks = [];
-  const write = Promise.withResolvers();
-  const { c } = rig({ frames: 4, budget: 1, held: [] });
-  c.store.cache = { present: new Set(), read: async () => null, write: () => write.promise };
-  c.take({ ...frame(0), ack: () => acks.push(0) });
-  c.take({ ...frame(3), ack: () => acks.push(3) });
-  await settled();
-  assert.deepEqual(acks, [0]);
-  write.resolve(true);
-  await settled();
-  assert.deepEqual(acks, [0, 3]);
 });
 
 /** A lab's `flip` changes one sample before the digest, so a check that compares digests must fail; the frame held is untouched. */
@@ -665,6 +460,67 @@ test("a failed exact request can be asked again on the same frame", async () => 
   assert.equal(r.labels().at(-1), "lossless");
 });
 
+/** A rejected exact ask: lost (the downloader's `lost`: no frame came), or refused by the server. */
+const rejected = (message, lost) => {
+  const p = Promise.reject(Object.assign(new Error(message), lost && { lost }));
+  p.catch(() => {});
+  return p;
+};
+const lostAsk = () => rejected("frame 0 unavailable: the session was lost and could not be re-dialled", true);
+
+/** A lost exact ask is asked again once, and the label says asking, never failed, until the frame comes. docs/client/design.md §Decided */
+test("a lost exact ask is asked again once, the label asking until the frame comes", async () => {
+  const answers = [lostAsk(), Promise.resolve(exactFrame(1))];
+  const r = optimalRig(() => answers.shift(), { exactRetryMs: 20 });
+  await r.c.show(1);
+  const asked = r.c.showExact();
+  await new Promise((done) => setTimeout(done, 5));
+  await r.c.repaint();
+  await asked;
+  assert.deepEqual(r.exactAsks, [1, 1]);
+  const runs = r.labels().filter((q, k, a) => q !== a[k - 1]);
+  assert.deepEqual(runs, ["optimal", "asking", "lossless"]);
+  assert.ok(!r.events.some(([t]) => t === "failed"));
+});
+
+/** One re-ask only: lost again, the label is failed with the transport's reason. */
+test("an exact ask lost twice is failed after its one re-ask", async () => {
+  const r = optimalRig(lostAsk, { exactRetryMs: 0 });
+  await r.c.showExact();
+  assert.deepEqual(r.exactAsks, [0, 0]);
+  assert.equal(r.labels().at(-1), "failed");
+  assert.match(r.events.findLast(([t]) => t === "failed")[1].reason, /could not be re-dialled/);
+});
+
+/** A refusal by the server is its answer, which asking again repeats: it is not asked again. */
+test("an exact ask the server refused is not asked again", async () => {
+  const r = optimalRig(() => rejected("frame 0 unavailable: no such frame", false), { exactRetryMs: 0 });
+  await r.c.showExact();
+  assert.deepEqual(r.exactAsks, [0]);
+  assert.equal(r.labels().at(-1), "failed");
+});
+
+/** A frame that came and failed its check is a verdict, not a lost ask: it is not asked again. */
+test("an exact frame that failed its check is not asked again", async () => {
+  const r = optimalRig((i) => Promise.resolve(exactFrame(i, false)), { exactRetryMs: 0 });
+  await r.c.showExact();
+  assert.deepEqual(r.exactAsks, [0]);
+  assert.equal(r.labels().at(-1), "failed");
+});
+
+/** A reader who leaves the frame, or goes back to optimal quality, ends the re-ask. */
+test("leaving the frame ends the re-ask of a lost exact ask", async () => {
+  for (const leave of [(c) => c.showOptimal(), (c) => c.show(1)]) {
+    const r = optimalRig(lostAsk, { exactRetryMs: 20 });
+    const asked = r.c.showExact();
+    await new Promise((done) => setTimeout(done, 5));
+    await leave(r.c);
+    await asked;
+    assert.deepEqual(r.exactAsks, [0]);
+    assert.equal(r.labels().at(-1), "optimal");
+  }
+});
+
 /**
  * A depth cut's frames reach the painter with their shift, the exact frame painted in place without one; its window
  * from the decoded range and the sample under the cursor are at full depth.
@@ -735,17 +591,54 @@ test("a pair that fails its check paints nothing", async () => {
 /** A jump mid-group then a scroll on through it: the group's frames arrived with the jump, so the scroll asks nothing. */
 test("a scroll through a group after a jump into it asks nothing", async () => {
   for (const g of [1, 8, 16]) {
-    const { c, calls } = rig({ frames: 40, fillMode: false });
-    // The downloader's answer to an ask mid-group: the asked frame, the rest of its group as frames nobody waits on.
-    c.client.requestFrame = (i) => {
-      calls.push(`ask ${i}`);
-      for (let k = i - (i % g); k < Math.min(i - (i % g) + g, 40); k++) if (k !== i) c.take(frame(k));
-      return Promise.resolve(frame(i));
+    const wants = [];
+    const { c } = rig({ frames: 40, fillMode: false });
+    // The downloader's answer to a want mid-group: the wanted frame and the rest of its group.
+    c.store.downloader = {
+      want: (misses) => {
+        wants.push(misses.join());
+        for (const i of misses) queueMicrotask(() => { for (let k = i - (i % g); k < Math.min(i - (i % g) + g, 40); k++) c.take(frame(k)); });
+      },
     };
     await c.show(21);
     for (let i = 22; i < 21 - (21 % g) + g; i++) await c.show(i);
-    assert.deepEqual(calls, ["ask 21"], `G = ${g}`);
+    assert.deepEqual(wants, ["21"], `G = ${g}`);
   }
+});
+
+/**
+ * Keep-ahead's order: moving, the reader's group, then the groups ahead by distance, then behind; still, nearest first.
+ * Its decode part is the groups the window holds, at least two. Mutants: no side term; no floor of two groups.
+ */
+test("keep-ahead ranks the groups ahead of a moving reader first, and decodes the window's groups", () => {
+  const groupsOf = (order) => [...new Set(order.map((i) => i >> 3))].join();
+  const forward = windowOrder(20, 50, 16, 8, new Set(), 1);
+  assert.equal(groupsOf(forward.order), "2,3,4,5,6,1,0");
+  assert.equal(forward.decode, 16);
+  assert.equal(forward.order.length, 50);
+  assert.equal(groupsOf(windowOrder(20, 50, 16, 8, new Set(), -1).order), "2,1,0,3,4,5,6");
+  assert.equal(groupsOf(windowOrder(20, 50, 16, 8).order), "2,3,1,4,0,5,6");
+  assert.equal(windowOrder(20, 50, 4, 8).decode, 16);
+  assert.deepEqual(windowOrder(5, 12, 3, 1, new Set(), 1).order.slice(0, 5), [5, 6, 7, 8, 9]);
+  assert.equal(windowOrder(5, 12, 3, 1).decode, 3);
+});
+
+/**
+ * Under keep-ahead the store is sent the whole series, the frames to decode first and counted; a frame past the
+ * budget is let go from outside the decode part only. Mutant: the store's wanted set is the whole order.
+ */
+test("keep-ahead sends the series with its decode count, and the store holds the decode part", () => {
+  const sent = [];
+  const c = new Controller({ meta: { frameCount: 12, width: 3, height: 2 }, fillMode: true, keepAhead: true, budget: 3, size: { width: 2, height: 3, dpr: 1 }, emit: () => {}, paint: () => ({}) });
+  c.store.downloader = { want: (misses, decodeFirst) => sent.push([misses.length, decodeFirst]) };
+  c.show(5);
+  assert.deepEqual(sent.at(-1), [12, 3]);
+  c.show(6);
+  assert.deepEqual(sent.at(-1), [12, 3]);
+  for (const i of [5, 6, 7, 8]) c.take(frame(i));
+  assert.deepEqual([5, 6, 7, 8].filter((i) => c.store.has(i)), [6, 7, 8]);
+  c.show(7);
+  assert.deepEqual(sent.at(-1), [9, 1]);
 });
 
 let failed = 0;
@@ -867,6 +760,25 @@ test("a level series' wholes are kept by their frame's distance", () => {
   c.take(frame(10));
   c.take(levelPicture(5));
   assert.deepEqual([...c.store.keys()], [10]);
+});
+
+/** `?metrics=1`: the window held, the frames decoded ahead in the reading direction, the means of wire, decode and paint times, the frames read from the cache, and the downloader's answer. */
+test("the metrics count what arrived and what is held ahead", async () => {
+  const { c } = rig({ frames: 8, paint: () => ({ ms: 4 }) });
+  c.client.metrics = async () => ({ link: { rttMs: 7 }, arrivals: { bytes: 9, frames: 3 }, cached: { ahead: 2, decoded: 1 } });
+  const at = (i, stamps) => ({ ...frame(i), info: { ...frame(i).info, stamps } });
+  c.take(at(3, { wireMs: 10, decodeStart: 100, decodeEnd: 106 }));
+  c.take(at(4, { wireMs: 30, decodeStart: 200, decodeEnd: 202 }));
+  c.take(at(5, { cacheRead: 1, decodeStart: 300, decodeEnd: 304 }));
+  c.take(at(1, { wireMs: 20 }));
+  await c.show(3);
+  await c.show(4);
+  let m = await c.metrics();
+  assert.deepEqual([m.decodedAhead, m.fromCache, m.wireMs, m.decodeMs, m.paintMs, m.cached.ahead, m.arrivals.bytes, m.link.rttMs], [1, 1, 20, 4, 4, 2, 9, 7]);
+  assert.deepEqual([m.have, m.total], [4, 8]);
+  await c.show(3);
+  m = await c.metrics();
+  assert.equal(m.decodedAhead, 0, "stepping back, frame 2 is not held");
 });
 
 for (const [name, fn] of tests) {

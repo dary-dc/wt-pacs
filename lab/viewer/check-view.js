@@ -1,45 +1,25 @@
-/** The viewer check's half that runs beside the controller, on the page or in the view worker. client/viewer/check.mjs */
+/** The viewer check's half that runs beside the controller, in the view worker. client/viewer/check.mjs */
 import { sha256Hex } from "../../client/decode/wasm-glue.js";
 import { paintReference } from "../../client/paint/reference.js";
 import { asPainted, samplesOf } from "../../client/view/controller.js";
 
 /** What goes to the downloader until `undo`: an ask as its index, a want as `want` and its indices, anything else by its kind. */
-function listen(controller, port) {
+function listen(port) {
   const sent = [];
-  if (port) {
-    const label = (m) => (m.kind === "ask" ? m.index : m.kind === "want" ? `want ${m.indices.join(" ")}` : m.kind);
-    port.postMessage = (m, t) => (sent.push(label(m)), MessagePort.prototype.postMessage.call(port, m, t));
-    return { sent, undo: () => delete port.postMessage };
-  }
-  // On the page the port is the downloader's worker, inside the consumer: its asks and cancels are heard instead.
-  const client = controller.client;
-  const own = (k, label) => (client[k] = (...a) => (sent.push(label(...a)), Object.getPrototypeOf(client)[k].apply(client, a)));
-  own("requestFrame", (i) => i);
-  own("cancel", () => "cancel");
-  own("fill", () => "fill");
-  return { sent, undo: () => ["requestFrame", "cancel", "fill"].forEach((k) => delete client[k]) };
+  const label = (m) => (m.kind === "ask" ? m.index : m.kind === "want" ? `want ${m.indices.join(" ")}` : m.kind);
+  port.postMessage = (m, t) => (sent.push(label(m)), MessagePort.prototype.postMessage.call(port, m, t));
+  return { sent, undo: () => delete port.postMessage };
 }
 
-/**
- * On demand, the controller's own steps. On the page three quick ones keep the newest ask alone, and a frame stepped to
- * twice is asked once; in the view worker a replaced want keeps the frame it had asked, and a want is sent once a step.
- */
+/** On demand, the controller's own steps: a replaced want keeps the frame it had asked, and a want is sent once a step. */
 async function stepsOnDemand(n, controller, port) {
   if (n < 3) return { raced: `a series of ${n} frames, under the 3 this needs` };
   const { store } = controller;
   const [a, b] = [n >> 1, n - 1];
-  if (store.downloader) {
-    const heard = listen(controller, port);
-    await Promise.all([controller.show(a), controller.show(a), controller.show(b)]);
-    heard.undo();
-    const raced = store.has(a) && store.has(b) ? "both kept" : `held ${[...store.keys()].join(", ")}`;
-    return { raced, twice: heard.sent.filter((k) => k !== "ack").join(", "), asked: new Set([0, a, b]).size };
-  }
-  await Promise.all([controller.show(a), controller.show(b), controller.show(a)]);
-  const raced = store.has(a) && !store.has(b) ? "newest alone" : `held ${[...store.keys()].join(", ")}`;
-  const heard = listen(controller, port);
-  await Promise.all([controller.show(b), controller.show(b)]);
+  const heard = listen(port);
+  await Promise.all([controller.show(a), controller.show(a), controller.show(b)]);
   heard.undo();
+  const raced = store.has(a) && store.has(b) ? "both kept" : `held ${[...store.keys()].join(", ")}`;
   return { raced, twice: heard.sent.filter((k) => k !== "ack").join(", "), asked: new Set([0, a, b]).size };
 }
 
@@ -50,7 +30,7 @@ async function heldStep(controller, port) {
   // A step's own paint may still be in flight on the page.
   await controller.repaint();
   const paints = controller.paints;
-  const heard = listen(controller, port);
+  const heard = listen(port);
   await controller.show(held);
   heard.undo();
   return `painted ${controller.paints - paints}, sent ${heard.sent.join(", ") || "nothing"}`;
@@ -62,7 +42,7 @@ async function windowStep(controller, port) {
   if (!f) return "no frame held";
   const { voi } = controller.display(controller.current, f.info);
   const paints = controller.paints;
-  const heard = listen(controller, port);
+  const heard = listen(port);
   await controller.setDisplay({ window: { ...voi, width: Math.max(1, voi.width / 2) } });
   heard.undo();
   const said = `painted ${controller.paints - paints}, uploaded ${controller.lastPaint?.uploaded}, sent ${heard.sent.join(", ") || "nothing"}`;
@@ -122,29 +102,8 @@ export async function readbacks({ controller, n }) {
   return { readbacks: out, stats: controller.client.stats().exact };
 }
 
-/** Counts every OPFS write made on this thread from now on: under the writers `store` and `decoders` there is none. */
-export function watchWrites() {
-  globalThis.writesHere = 0;
-  for (const [proto, k] of [[globalThis.FileSystemSyncAccessHandle?.prototype, "write"], [globalThis.FileSystemFileHandle?.prototype, "createWritable"]]) {
-    const own = proto?.[k];
-    if (own) proto[k] = function (...a) { globalThis.writesHere += 1; return own.apply(this, a); };
-  }
-}
-
-/** The cache once its writes have landed: what was asked and delivered, and any frame whose write was asked before its paint. */
-export async function cache({ controller }) {
-  const { store } = controller;
-  const frames = () => [...store.keys()].map((i) => [i, store.get(i)]);
-  const settled = () => frames().every(([, f]) => f.written || f.info.route === "cache" || f.info.exact !== true);
-  for (const t = performance.now(); store.cache && !settled() && performance.now() - t < 10_000; ) await new Promise((r) => setTimeout(r, 20));
-  return {
-    held: frames().length,
-    present: store.cache && [...store.cache.present].sort((a, b) => a - b),
-    asked: store.asked,
-    reasked: store.reasked,
-    delivered: controller.client.stats().exact,
-    paintedThenWritten: frames().filter(([, f]) => f.painted && f.writeAsked >= f.painted).length,
-    writtenBeforePaint: frames().filter(([, f]) => f.painted && f.writeAsked < f.painted).map(([i]) => i),
-    writesHere: globalThis.writesHere ?? null,
-  };
+/** Where each held frame came from: the downloader's cache, or the wire. client/transport/cache.js */
+export function cache({ controller }) {
+  const from = (k) => [...controller.store.keys()].filter((i) => controller.store.get(i).info.stamps?.[k]).sort((a, b) => a - b);
+  return { held: [...controller.store.keys()].length, read: from("cacheRead"), wire: from("lastByte") };
 }

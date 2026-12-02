@@ -4,7 +4,6 @@
  */
 import { DownloaderClient } from "../transport/consumer.js";
 import * as painter from "../paint/paint-worker.js";
-import { openCache } from "./cache.js";
 import { now } from "./clock.js";
 import { asPainted, Controller } from "./controller.js";
 
@@ -22,7 +21,7 @@ let latest = null;
 let settle;
 let checks;
 let cine = null;
-/** Resolves once the paint module holds its WebGL2 context: at `start`, or under the lab's `glAfterDial` once the dial has gone. */
+/** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
 const gl = Promise.withResolvers();
 /** Resolved by the page once the pair's check has passed: the controller paints nothing before it. */
 const paired = Promise.withResolvers();
@@ -51,15 +50,12 @@ function paint(frame, display, { read = false } = {}) {
   return gl.ready ? draw() : gl.promise.then(draw);
 }
 
-/** Under the viewer check, `lab.check` its module, every cache write on this thread is counted from the start. */
-function start({ canvas, meta, fillMode, size, paintAfterPair = false, lab = {} }) {
+function start({ canvas, meta, fillMode, keepAhead, size, paintAfterPair = false, lab = {} }) {
   boot.viewStart = now();
-  controller = new Controller({ meta, fillMode, paint, emit, size, paintAfter: paintAfterPair ? paired.promise : null });
+  controller = new Controller({ meta, fillMode, keepAhead, paint, emit, size, paintAfter: paintAfterPair ? paired.promise : null });
   settle = lab.settle;
   checks = lab.check && import(lab.check);
-  checks?.then((m) => m.watchWrites());
-  if (lab.glAfterDial) gl.canvas = canvas;
-  else startPainter(canvas);
+  gl.canvas = canvas;
 }
 
 function startPainter(canvas) {
@@ -75,36 +71,34 @@ function startPainter(canvas) {
 }
 
 /**
- * The cache opens first, so the first want asks the downloader for what it lacks alone; that want rides the start in
- * place of the fill. Under the lab's `pageDials` the page started and dialled the downloader already, `sent` riding its
- * start, and the store sends its want once linked if it differs. The store acks each frame the consumer hands it.
- * `writer`: client/view/cache.js
+ * The first want rides the start in place of the fill. The page started and dialled the downloader already, `sent`
+ * riding its start, and the store sends its want once linked if it differs. The store acks each frame the consumer
+ * hands it.
  */
-async function connect({ port, url, certHash, opts: { writer, holdEveryOther, ...opts }, issuedAt, dialled = false, sent }) {
+async function connect({ port, url, certHash, opts: { holdEveryOther, ...opts }, issuedAt, sent }) {
   boot.viewConnect = now();
   downloader = port;
   controller.issuedAt = issuedAt;
   controller.ascending = Boolean(opts.waitAhead);
   const { store } = controller;
-  if (writer && opts.digests) store.cache = await openCache({ writer, key: url, digests: opts.digests, emit });
   // Descending, so the held frames are asked alike whatever the downloader's `span`.
   const held = holdEveryOther && controller.want().filter((i) => i % 2 === 0).reverse();
-  const want = store.want(held || controller.want());
+  const want = held ? store.want(held) : store.want(controller.want(), controller.decodeFirst);
   const connecting = DownloaderClient.connect(url, certHash, {
     ...opts,
     fill: undefined,
     want,
+    decodeFirst: store.askedDecoded,
     port,
     heldAcks: true,
-    dialled,
-    cache: writer === "decoders" && store.cache ? { key: url } : undefined,
+    dialled: true,
     onFrame: (f) => controller.take(f),
     onError: ({ frameIndex, reason, lost }) => controller.refused(frameIndex, reason, lost),
   });
   // A task later, so the dial has been posted: connect posts it after a microtask.
-  if (gl.canvas) setTimeout(() => startPainter(gl.canvas));
+  setTimeout(() => startPainter(gl.canvas));
   controller.client = await connecting;
-  store.link(controller.client, dialled ? sent : want);
+  store.link(controller.client, sent);
   if (held) fillAround(held);
 }
 
@@ -117,10 +111,10 @@ async function connectExact({ port, url, certHash, opts }) {
 async function fillAround(held) {
   await Promise.all(held.map((i) => controller.store.arrival(i)));
   controller.issuedAt = now();
-  controller.store.want(controller.want());
+  controller.store.want(controller.want(), controller.decodeFirst);
 }
 
-/** A lab's cine on a clock it names; the product's cine is the page's: lab/frame-clock. */
+/** The cine, on the clock `source` names: the product's on this worker's timer, a lab's on another. */
 async function play({ fps, t0, source }) {
   const cue = pause();
   const { Cine } = await import("./clock.js");
@@ -156,6 +150,7 @@ const CALLS = {
     return { ...l, boot: { ...boot, ...l.boot } };
   },
   cine: () => cine?.log ?? [],
+  metrics: () => controller.metrics(),
   check: async ({ phase, args }) => (await checks)[phase]({ controller, port: downloader, ...args }),
   close: () => (controller.exactClient?.close(), controller.client.close()),
 };
