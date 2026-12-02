@@ -868,7 +868,7 @@ and the A/A arm's |ratio − 1|). On `claude/window-v0-timed`, from `claude/wind
 `claude/eval-release` `d15ef333c`, default; **AA** P again (LOSS only); **V** `dd17e31d8` with `?window=v0`;
 **F** the parent with `?fill=0` (the brief's reference, outside the rule). The worker view, `dbts_b1-q8-g8` and its exact
 series (§12.6's cells), and `dbts_c1-q8-g8-cut` (added: J1, J2, a scroll). Both planes through `link_impair.py` on its
-own core, CLEAN, LTE (without its blackout) and LOSS as `claude/delivery` `lab/delivery/plan.mjs`; servers, static
+own core, CLEAN, LTE (without its blackout) and LOSS as `lab/delivery/plan.mjs` (on `claude/delivery`, `22987dc86`); servers, static
 hosts and headless Chromium (SwiftShader, software decode) on the other three cores of one 4-vCPU container. The clock
 of §12.6: from the view worker's progress event that carries `fillMs` (the decode part filled) to the `shown` event
 of the frame jumped to, read off the view worker's messages on the page; the jump is one slider input. F's clock
