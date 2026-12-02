@@ -13,15 +13,18 @@ exact frame bit for bit, and only checked claims on screen.
 
 ## In flight
 
-* **One clock helper** (SIMPLIFY-BUILD-ONE, 2026-12-02, `claude/simplify-build-one`, a draft into `claude/eval-release`;
-  `simplify-fable.md` §6.2 C8, the owner's yes): the decoder, the consumer, the paint worker and the rig's stand-in take
-  `clock.js`'s `now`; the downloader keeps its own copy under the same name, since it imports nothing and an import
-  would put one more fetch before the worker starts (*derived*; one round trip on a link where the module is
-  revalidated, not measured). Timed against the parent, interleaved (*measured*): page-view fill 1.024 [0.988, 1.055]
-  over 60 rounds, first picture 1.007, on demand 0.995, the worker view 1.039 [0.968, 1.153] over 20; the import in the
-  downloader read the same (1.026 [1.000, 1.053], 90 rounds), so loopback cannot tell the two apart. An A/A: 0.993
-  [0.935, 1.060]. No slowdown shown; a lean of about 2 % on page fill not excluded. One 200-frame 160 × 160 HTJ2K
-  series, loopback, headless Chromium on SwiftShader, one 4-vCPU container: no link, phone or AV1 timed.
+* **One clock helper** (SIMPLIFY-BUILD-ONE, 2026-12-02, `claude/simplify-build-one`, PR 462, a draft into
+  `claude/eval-release`; `simplify-fable.md` §6.2 C8, the owner's yes): the consumer, the paint worker and the rig's
+  stand-in take `clock.js`'s `now`; the downloader and the decoder keep their own copy under the same name, since an
+  import is one more module fetched before the worker starts (*derived*, not measured on a link). Reviewed (PR 462's
+  §Review): two blockers, the branch predating the cache (two `abs()` left in its read) and a 2 % lean on fill.
+  Fixed (SIMPLIFY-BUILD-ONE-FIX, PR 462's §Fix): `claude/eval-release` `86f19817d` merged in, `abs` gone from `client/`,
+  the full gate green to the decoders' docker rebuild (the registry refused, 429). Timed against that tip, 120 ABBA
+  rounds a cell, an A/A beside (*measured*): with `clock.js` imported in the decoder, fill pooled 1.010 [0.993, 1.028]
+  but first picture pooled 1.026 [1.003, 1.049]; with the decoder's own copy, fill 1.013 [0.996, 1.031], first picture
+  1.017 [0.994, 1.042]: no slowdown shown. The page view's fill, whose code at run time is the tip's (*derived*), reads
+  1.017 [0.991, 1.043]: about 2 % is this rig's floor. A/A page fill 0.998 [0.972, 1.024]. One 200-frame 160 × 160
+  HTJ2K series, loopback, headless Chromium on SwiftShader, one 4-vCPU container: no link, phone or AV1 timed.
 * **Window v0, built behind `?window=v0`** (2026-12-02, `claude/window-v0-build`, a draft into
   `claude/eval-release`; named *keep-ahead*): the whole series ranked around the reader, its decode part held as today,
   the keep part fetched a group a run up to G × 10 s and kept coded in the cache; node tests K1-K6 and the controller's,
