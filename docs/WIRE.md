@@ -7,8 +7,8 @@ raw QUIC, for the native client, the same streams (§The raw QUIC mapping).
 
 **Media-complete:** a frame is complete when its envelope's last byte arrives; there is no
 acknowledgement message. The server's banner prints what a client dials: `wt_url=`,
-`cert_sha256=` (the hash a browser pins through `serverCertificateHashes`), `stream_mode=`, and
-`ws_url=` with `--websocket`.
+`cert_sha256=` (the hash a browser pins through `serverCertificateHashes`), and `ws_url=` with
+`--websocket`; `stream_mode=` went with the shared stream on 2026-12-02.
 
 The series on disk is SBND, [`FIXTURES.md`](FIXTURES.md). What each client does with these bytes is
 [`CLIENTS.md`](CLIENTS.md).
@@ -133,11 +133,12 @@ client                                   server: planner                   media
   │ stream_frames 46..199 ───────────────►  a new fill, if the client still wants the rest
 ```
 
-So a fill and an ask never share the connection, and there is nothing for a stream priority to
-order: the fill's stream has stopped being fed. What the ask waits behind is **what of the fill is
-already in flight** — written into the send window and not yet delivered. Ask-order priority
-(`per-frame`) does not shorten that: the fill frames already written were asked first,
-so they outrank the ask's frame.
+*The shared stream's, to 2026-12-02; since then the asked frame's stream outranks every fill stream (§Media
+streams), so it no longer waits behind the fill already written.* So a fill and an ask never share the connection,
+and there is nothing for a stream priority to order: the fill's stream has stopped being fed. What the ask waits
+behind is **what of the fill is already in flight** — written into the send window and not yet delivered. Ask-order
+priority (`per-frame`) does not shorten that: the fill frames already written were asked first, so they outrank the
+ask's frame.
 
 **What it costs.** `lab/window-harness/src/bin/ask_during_fill.rs`, browser-free, against
 `series-server` in `shared` mode over a synthetic 200-frame series of 250 KB frames, measured in
@@ -202,7 +203,8 @@ its own, does not apply.
   of `shared` in all nine cells, the fill within `shared`'s spread in each (§9.7). In row 180 its fill was +5.0 % at
   103 Mbit/s behind 20 ms (§9.5).
 
-**Candidate 2, asks ranked above fill at the transport** (`--stream-mode per-frame-asks-first`, lab only). Row 211:
+**Candidate 2, asks ranked above fill at the transport** (`--stream-mode per-frame-asks-first`, lab only; *the
+product's one shape since 2026-12-02*, §Media streams). Row 211:
 the ask ×0.10–0.92 of `shared` (row 180: ×1.05 at 103 Mbit/s behind 360 ms), but the fill above `shared`'s spread at
 103/360 (+11 %) and 18/800, and +2–44 % under a 6 MiB send window (§9.5, §9.7). It keeps the end of the fill on an ask, so the re-ask and its client
 code stay.
