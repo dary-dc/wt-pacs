@@ -1,8 +1,8 @@
 state: done
 started: 2026-12-02 14:26 UTC
-heartbeat: 2026-12-02 15:34 UTC
+heartbeat: 2026-12-02 15:37 UTC
 by: 4g5G6vao
-outputs: claude/window-refetch-decoding efd0ccb79 (test def7c1438 + 2394ce25b, fix 3a9fce739, ARCHITECTURE 9ad3b58ba, line doc 5a06e2bc1, efd0ccb79; from claude/eval-release 8c72c59d5), draft PR 471 into claude/eval-release; rows docs/queue/WINDOW-REFETCH-DECODING/ here
+outputs: claude/window-refetch-decoding 68826aa42 (claude/eval-release 5d0d454cc merged in, PR 468; test def7c1438 + 2394ce25b, fix 3a9fce739, ARCHITECTURE 9ad3b58ba, line doc 5a06e2bc1, efd0ccb79; from claude/eval-release 8c72c59d5), draft PR 471 into claude/eval-release; rows docs/queue/WINDOW-REFETCH-DECODING/ here
 ## Resume
 Done. Nothing owed by this row; WINDOW-REFETCH-DECODING-REVIEW (already in the table) reviews PR 471 and merges by the rule.
 ## Result
