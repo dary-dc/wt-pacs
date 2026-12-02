@@ -387,13 +387,13 @@ Desktop stand-in:
 What the tables say (derived):
 
 * **Wherever R applies and *G* > ~100 Mbit/s (phone) or ~45 (stand-in), R makes the series viewable first**, by
-  ×0.2–0.5 of V's time on `dbts_b1`, and it is the only delivery that also ends exact without a second byte. Below
+  ×0.17–0.96 of V's time on `dbts_b1`, and it is the only delivery that also ends exact without a second byte. Below
   those lines, V wins by bytes (R at ×1.25 of V's bytes, 0.271 ÷ 0.2161). At every profile's p10 V wins.
 * **Where R does not apply, V wins on every profile's middle on the phone**; E wins only above *G*\* (on the stand-in
   on the measured home Wi-Fi and the wired LAN). The 11-22 phone round measured the opposite on `dbts_a1` at ≥ 568
   Mbit/s (E ÷ V 0.771, `phone-decode-route.md` §4): `dbts_a1`'s phone inputs are scaled, so that row is the least
   trusted, and §7 P3 tests it.
-* **LTE**: V everywhere, by ×4–5 over E. **mmWave**: the 8-stream median puts it with home Wi-Fi, but one Cubic
+* **LTE**: V everywhere, E ×4.6 (`dbts_b1`) to ×14 (`dbts_a1`) slower. **mmWave**: the 8-stream median puts it with home Wi-Fi, but one Cubic
   session at its median loss (0.01 %) and ~56 ms is bounded near 20 Mbit/s (§2), which puts it with LTE: which of the
   two a phone sees is §7 P6.
 * **Size does not move a crossover; it decides whether the whole series arrives in time at all.** With *T*_b the
@@ -427,7 +427,7 @@ Each is written before any run; a run reports the cell, the fixture and the meas
 its first to last byte), and a prediction holds within ±15 % of its time or on the stated side of its crossover.
 
 * **P1.** Phone, `dbts_b1`, a link of 100–357 Mbit/s measured (5G sub-6, home Wi-Fi): R < V < E on *T*; R ÷ V
-  0.45–0.98 (×0.271 ÷ 0.2161 of bytes against V's decode).
+  0.27–0.97 (R's wire against V's decode, from 100 to 357 Mbit/s).
 * **P2.** Phone, `dbts_b1`, below 77 Mbit/s (LTE, a weak 5G cell): V < R < E; R ÷ V 1.25 ± 0.15; E ÷ V 4.6 ± 0.7.
 * **P3.** Phone, `dbts_a1`, any link below 600 Mbit/s: V < E. A miss (E faster, as on 11-22) means the scaled phone
   inputs are wrong; the next row measures `dbts_a1`'s *d*_V and *d*_E on the phone before any default changes.
