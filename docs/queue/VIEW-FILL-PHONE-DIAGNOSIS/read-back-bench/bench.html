@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+// Read-back variants for one 2560x3328 10-bit 4:2:0 frame, as av1-webcodecs.js + av1-frame.js do it at 3dbe295a3 and two alternatives.
+const W = 2560, H = 3328, Y = W * H * 2, C = (W / 2) * (H / 2) * 2;
+const src = new Uint16Array((Y + 2 * C) / 2);
+for (let i = 0; i < W * H; i++) src[i] = (i * 2654435761 >>> 22) & 1023;
+src.fill(512, W * H);
+const frame = new VideoFrame(src, { format: "I420P10", codedWidth: W, codedHeight: H, timestamp: 0 });
+const size = frame.allocationSize();
+function pack(heap, out) {           // place(): one pass, read, write, range
+  let min = Infinity, max = -Infinity;
+  for (let o = 0; o < W * H; o++) { const v = heap[o]; out[o] = v; if (v < min) min = v; if (v > max) max = v; }
+  return [min, max];
+}
+function range(heap) {
+  let min = Infinity, max = -Infinity;
+  for (let o = 0; o < W * H; o++) { const v = heap[o]; if (v < min) min = v; if (v > max) max = v; }
+  return [min, max];
+}
+let reused = new ArrayBuffer(size);
+const V = {
+  today: async () => { const ab = new ArrayBuffer(size); await frame.copyTo(ab); const out = new Uint16Array(new SharedArrayBuffer(W * H * 2)); return pack(new Uint16Array(ab), out); },
+  reused: async () => { await frame.copyTo(reused); const out = new Uint16Array(new SharedArrayBuffer(W * H * 2)); return pack(new Uint16Array(reused), out); },
+  direct: async () => { const sab = new SharedArrayBuffer(size); await frame.copyTo(sab, { layout: [{ offset: 0, stride: W * 2 }, { offset: Y, stride: W }, { offset: Y + C, stride: W }] }); return range(new Uint16Array(sab, 0, W * H)); },
+  directNoRange: async () => { const sab = new SharedArrayBuffer(size); await frame.copyTo(sab, { layout: [{ offset: 0, stride: W * 2 }, { offset: Y, stride: W }, { offset: Y + C, stride: W }] }); return [0, 1023]; },
+};
+window.run = async (order, frames) => {
+  const rows = [];
+  for (const name of order) {
+    const t0 = performance.now();
+    for (let i = 0; i < frames; i++) { const [mn, mx] = await V[name](); if (mx < mn) throw 0; }
+    rows.push({ variant: name, msPerFrame: (performance.now() - t0) / frames });
+  }
+  return rows;
+};
+window.ready = crossOriginIsolated;
+</script>
