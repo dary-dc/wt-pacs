@@ -148,11 +148,12 @@ Costs. A cold open is ~2.1 round trips to the session and ~3.1 to the first byte
 native through the relay at 40–160 ms; in a browser 2.1–2.5 to the session, §The session open). The opening ask
 saves 1.06–1.52 round trips to the first frame (**measured**, §The session open's table). First picture from
 navigation, Q 8 G 8, one run each: 322, 548 and 307 ms on the three DBT volumes, 473, 762 and 474 ms in the first run
-(**measured**, `client/README.md`, DEMO-E2E and DEMO-E2E-2, loopback, SwiftShader, no real link). A paint on a GPU: 0.34 ms at 512², 5.73 ms at 4096×3072, almost all the
-texture upload (**measured**, §Paint, an integrated laptop GPU). Under `?view=worker` the first frame was later by ≥
-16.7 ms in five decided cells, which kept `page` the default (**measured**, `docs/client/design.md` §Decided,
-2026-10-30); round 2 read the phone's first picture a tie, timed as round 1 timed it (**measured**, VIEW-DECISION). Nothing is painted before the pair's check (`viewer.js` `paintAfter`): a failed check holds every paint
-for good.
+(**measured**, `client/README.md`, DEMO-E2E and DEMO-E2E-2, loopback, SwiftShader, no real link). A paint on a
+GPU: 0.34 ms at 512², 5.73 ms at 4096×3072, almost all the texture upload (**measured**, §Paint, an integrated
+laptop GPU). Under `?view=worker` the first frame was later by ≥ 16.7 ms in five decided cells, which kept `page` the
+default (**measured**, `docs/client/design.md` §Decided, 2026-10-30); round 2's phone, timed as round 1 timed it,
+read a difference of +0.8 ms [−12.7, 18.9] between the views, a tie (**measured**, VIEW-DECISION). Nothing is painted before the pair's
+check (`viewer.js` `paintAfter`): a failed check holds every paint for good.
 
 On the server, per session (`server/src/transport/server.rs`): the ALPN routes the connection; under `--root` the
 URL's `/<Study>/<Series>` picks the bundle, or the session closes with code 1–5 (every bundle today is v1 and carries
