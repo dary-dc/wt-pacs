@@ -4,7 +4,6 @@
  */
 import { DownloaderClient } from "../transport/consumer.js";
 import * as painter from "../paint/paint-worker.js";
-import { openCache } from "./cache.js";
 import { now } from "./clock.js";
 import { asPainted, Controller } from "./controller.js";
 
@@ -51,13 +50,11 @@ function paint(frame, display, { read = false } = {}) {
   return gl.ready ? draw() : gl.promise.then(draw);
 }
 
-/** Under the viewer check, `lab.check` its module, every cache write on this thread is counted from the start. */
 function start({ canvas, meta, fillMode, size, paintAfterPair = false, lab = {} }) {
   boot.viewStart = now();
   controller = new Controller({ meta, fillMode, paint, emit, size, paintAfter: paintAfterPair ? paired.promise : null });
   settle = lab.settle;
   checks = lab.check && import(lab.check);
-  checks?.then((m) => m.watchWrites());
   if (lab.glAfterDial) gl.canvas = canvas;
   else startPainter(canvas);
 }
@@ -75,18 +72,16 @@ function startPainter(canvas) {
 }
 
 /**
- * The cache opens first, so the first want asks the downloader for what it lacks alone; that want rides the start in
- * place of the fill. Under the lab's `pageDials` the page started and dialled the downloader already, `sent` riding its
- * start, and the store sends its want once linked if it differs. The store acks each frame the consumer hands it.
- * `writer`: client/view/cache.js
+ * The first want rides the start in place of the fill. Under the lab's `pageDials` the page started and dialled the
+ * downloader already, `sent` riding its start, and the store sends its want once linked if it differs. The store acks
+ * each frame the consumer hands it.
  */
-async function connect({ port, url, certHash, opts: { writer, holdEveryOther, ...opts }, issuedAt, dialled = false, sent }) {
+async function connect({ port, url, certHash, opts: { holdEveryOther, ...opts }, issuedAt, dialled = false, sent }) {
   boot.viewConnect = now();
   downloader = port;
   controller.issuedAt = issuedAt;
   controller.ascending = Boolean(opts.waitAhead);
   const { store } = controller;
-  if (writer && opts.digests) store.cache = await openCache({ writer, key: url, digests: opts.digests, emit });
   // Descending, so the held frames are asked alike whatever the downloader's `span`.
   const held = holdEveryOther && controller.want().filter((i) => i % 2 === 0).reverse();
   const want = store.want(held || controller.want());
@@ -97,7 +92,6 @@ async function connect({ port, url, certHash, opts: { writer, holdEveryOther, ..
     port,
     heldAcks: true,
     dialled,
-    cache: writer === "decoders" && store.cache ? { key: url } : undefined,
     onFrame: (f) => controller.take(f),
     onError: ({ frameIndex, reason, lost }) => controller.refused(frameIndex, reason, lost),
   });
