@@ -60,6 +60,10 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
 4. Owed to a GPU machine or a phone: hardware decoders' exactness, reduced-depth paint timing, group arms.
 5. A note to the PCS team on G for AV1 cine; keep or remove the client's G > 1 path.
 6. Held server defaults awaiting a yes or no, listed in `line-server`'s index (#254).
+7. Larger fixtures (row LARGE-SERIES-FIND, 2026-12-02, metadata only): EA1141 in IDC holds a DBT volume of 1.44 GB
+   (53 × 4096×3328, 1.7× `dbts_b1`), one of 97 frames, and studies of 8.45 GB, all CC BY 4.0; the longest open breast
+   clips are BUVFM's full videos (1 109 frames, MJPEG, lossy). None fetched; `docs/queue/LARGE-SERIES-FIND/findings.md`
+   on `claude/work-ledger`.
 
 ## Decisions (the owner's)
 
