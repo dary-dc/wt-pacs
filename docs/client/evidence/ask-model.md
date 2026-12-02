@@ -811,12 +811,12 @@ B1, B2, N1 to N4, nothing else.
 **Verdict: both blockers closed, no new blocker.** WINDOW-V0-BUILD may start once PR 458 has merged, behind
 `?window=v0`, off, with R1 and R2 in its brief.
 
-### 12.13 · Built (WINDOW-V0-BUILD, 2026-12-02)
+### 12.13 · Built (2026-12-02)
 
 *Built on `claude/eval-release` `1d341e10f` (PR 458 merged; PR 453 not yet), branch `claude/window-v0-build`, behind
 `?window=v0`, off by default; named **keep-ahead** in code and in the [glossary](../../glossary.md). Tested in node
 only, on stand-ins (transport, decoders, OPFS); not run in a browser with a series larger than its memory window (no
-such fixture on the cloud host); WINDOW-V0-TIMED runs it on the DBT volumes.*
+such fixture on the cloud host); the timed cells of §12.6 run it on the DBT volumes.*
 
 | part | where | as §12 | tests (each mutated, `lab/window-v0/mut.sh`) |
 | --- | --- | --- | --- |
@@ -827,10 +827,10 @@ such fixture on the cloud host); WINDOW-V0-TIMED runs it on the DBT volumes.*
 | writes while the keep part runs | `isQuiet` counts the decode part only | rule 4 | K3 |
 | a kept frame whose decode fails: dropped from the cache, asked once; then failed by name | `downloader.js` `uncached`, `cache.js` `drop` | rule 4, for a failed decode; an **inexact** decode (`exact: false`) is painted as today's first arrival is and **stays cached** (not built: a re-ask would bring the same bytes) | K4; the cache's drop |
 | a keep-part run the wire refuses: nothing failed to the view, not asked again by the keep part | `fail` → `unkeep` | not in §12 (a keep frame is no view's frame) | K5 |
-| R1, the write queue's peak | `cache.js` `waitingPeak`; `DownloaderClient.stats().cached` (`ahead`, `decoded`, `waitingPeak`), read by the lab's ledger | R1; **not on screen** (the live panel is DEMO-METRICS') | the cache's waiting count |
+| R1, the write queue's peak | `cache.js` `waitingPeak`; `DownloaderClient.stats().cached` (`ahead`, `decoded`, `waitingPeak`), read by the lab's ledger | R1; **not on screen** (the live metrics panel is separate work) | the cache's waiting count |
 | R2, the cache's room | `cache.js` `room()`; the keep part asks nothing while it is under one group's bytes | R2 | the cache's room; the downloader's check itself is **not reached by a test** (it needs 256 MiB in memory) |
 
-**Not built**: fill mode and `?fill=0` stay (§12.2's removals are WINDOW-V0-SWAP's, if the rule passes); a decode-part
+**Not built**: fill mode and `?fill=0` stay (§12.2's removals come with the swap, if the rule passes); a decode-part
 fill frame passed by the reader while on the wire is still decoded, not kept (§12.1's "if it is on the wire it is
 kept" applies to keep-part frames only); the page view refuses `?window=v0` by name, as does `?fill=0`.
 
@@ -846,7 +846,7 @@ SwiftShader, one 4-vCPU container, CPU-bound): medians B ÷ A, fill page 0.980 (
 against 291), first picture page 0.970, worker 1.006, none past the noise rule's 30 ms or 5 %; no void run. Again on
 the merged tree (`fbc38d872`) against the new parent `d15ef333c` (PR 453 in), `default-vs-parent-453-1202.tsv`, 12
 rounds: fill page 0.940, worker 0.997; first picture page 0.928, worker 1.041. No cell slower past the tolerance;
-the page view's 6-7 % gain is read as the rig's spread (no A/A arm run here; CACHE-BUILD-MINIMAL's A/A on this rig
+the page view's 6-7 % gain is read as the rig's spread (no A/A arm run here; the cache build's A/A on this rig, `lab/cache-build/rows/`,
 reached x0.95 and x1.09), not as a gain: the default path's change is a few counters. **A tie.**
 Keep-ahead itself is not timed here: this fixture fits its memory window, so `?window=v0` runs today's path (checked:
 `check.mjs --view worker --window v0`, 50 of 50 exact; `--view page --window v0` refused by name). Gate `--quick` green
