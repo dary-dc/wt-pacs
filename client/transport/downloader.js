@@ -77,8 +77,10 @@ const copies = new Map();
 let quietNow = null;
 /** `cfg.keepAhead` (`?window=v0`): the want past its first `decodeFirst` frames, fetched a group a run and kept coded. docs/client/evidence/ask-model.md §12.1 */
 let keepOrder = [];
-/** Frames the keep part asks no more: refused by the wire, or asked again once after a kept copy failed its decode. */
+/** Frames the keep part asks no more: refused by the wire, or asked once already. */
 const unkept = new Set();
+/** Set once the cache did not keep a kept frame: the keep part asks nothing more. ask-model.md §12.12 R2 */
+let keepStopped = false;
 const refetched = new Set();
 /** The latest run's coded bytes over its first frame to its last, in bytes per ms; and every frame arrived. */
 let goodput = 0;
@@ -302,7 +304,7 @@ function setWant(indices, decodeFirst = indices.length) {
 
 /** The keep part, once the decode part owes nothing and a run has been timed: one group a run, as far as G·T bytes. */
 function serveKeep() {
-  if (!keepOrder.length || wanted.size || asksInFlight || owedAsks().length || !session || session.stats().closed) return;
+  if (keepStopped || !keepOrder.length || wanted.size || asksInFlight || owedAsks().length || !session || session.stats().closed) return;
   const frameBytes = arrivals.bytes / arrivals.frames;
   if (cache.room() < groupLength() * frameBytes) return;
   const askable = (i) => !cache.has(i) && !records.has(i) && !unkept.has(i);
@@ -325,6 +327,8 @@ function keptAhead(rec, index) {
 function keepAhead(index, bytes) {
   records.delete(index);
   toCache(index, bytes, true);
+  unkept.add(index);
+  keepStopped ||= !cache.has(index);
   serveWant();
 }
 
@@ -630,10 +634,10 @@ function keep({ index, gen, exact }) {
   if (copy?.gen === gen && (exact === true || exact === "unchecked")) toCache(index, copy.bytes, false);
 }
 
-/** Under keep-ahead, a kept frame whose decode failed leaves the cache and is asked of the wire once: ask-model.md §12.1 rule 4. */
+/** Under keep-ahead, a kept keyframe whose decode failed leaves the cache and is asked of the wire once: ask-model.md §12.1 rule 4. */
 function uncached(index) {
   const rec = records.get(index);
-  if (!cfg.keepAhead || !rec?.stamps.cacheRead || refetched.has(index)) return false;
+  if (!cfg.keepAhead || !rec?.stamps.cacheRead || !isKey(index) || refetched.has(index)) return false;
   refetched.add(index);
   cache.drop(index);
   rec.decoder = null;

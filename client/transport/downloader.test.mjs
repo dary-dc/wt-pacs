@@ -1230,5 +1230,66 @@ async function aRefusedKeepRunIsDropped() {
 }
 if (built) await aRefusedKeepRunIsDropped();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run: ok");
+/**
+ * Test K7: where the cache keeps in memory, a kept frame larger than the room left stops the keep part: it is asked
+ * once and nothing after it. 20 MiB frames, frame 21 40 MiB with 36 MiB of room. Mutant: the keep part goes on.
+ */
+async function aFrameTheCacheCannotKeepStopsTheKeepPart() {
+  const MiB = 2 ** 20;
+  const sized = (i) => ({ frameIndex: i, bytes: new Uint8Array(i === 21 ? 40 * MiB : 20 * MiB), timing: {} });
+  const refused = { getDirectoryHandle: async () => { throw new DOMException("refused", "SecurityError"); } };
+  const { w } = await cacheWorld("keep-full", refused, { keepAhead: true, perDecoder: 10 });
+  performance.now = () => clock;
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 40 }, (_, i) => i), decodeFirst: 10 } });
+  for (let i = 0; i < 22; i++) {
+    clock += 100;
+    w.onFill(sized(i));
+    await tick();
+  }
+  check(ranges(w.fills) === "0-9,10,11,12,13,14,15,16,17,18,19,20,21", `frame 21 asked once, nothing after it (${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await aFrameTheCacheCannotKeepStopsTheKeepPart();
+
+/**
+ * Test K9: a kept frame whose write to disk fails without filling the store is not asked again by the keep part.
+ * Mutant: the keep part asks a frame it asked once.
+ */
+async function aFrameWhoseWriteFailsIsAskedOnce() {
+  const root = standInRoot();
+  const { w, made, ack } = await keepAheadWorld("keep-write-fails", root);
+  const dir = await (await root.getDirectoryHandle("coded")).getDirectoryHandle(encodeURIComponent(series.key));
+  dir.getFileHandle = async () => ({ createWritable: async () => { throw new DOMException("locked", "NoModificationAllowedError"); } });
+  while (made[0].decoding.length) await ack(made[0].finish());
+  for (let i = 10; i < 15; i++) {
+    clock += 100;
+    w.onFill(frame(i));
+    await tick(10);
+  }
+  check(ranges(w.fills) === "0-9,10,11,12,13,14", `each frame asked once (${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await aFrameWhoseWriteFailsIsAskedOnce();
+
+/**
+ * Test K8: in groups of 4, a kept frame past its group's keyframe whose decode fails fails at once with its decode's
+ * reason: a copy asked again could not reach the decoder past it. Mutant: it is asked of the wire.
+ */
+async function aKeptFrameInAGroupThatFailsItsDecodeFails() {
+  const { w, made, failed } = await keepAheadWorld("keep-group-fails", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
+  while (made[0].decoding.length) made[0].finish();
+  for (let i = 8; i < 12; i++) w.onFill(frame(i));
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [8, 9, 10, 11], decodeFirst: 4 } });
+  await tick();
+  made[0].finish();
+  made[0].fail();
+  await tick();
+  const nine = failed().find((m) => m.index === 9);
+  check(!w.asks.includes(9) && nine?.reason === "the stand-in's decode failed", `9 not asked, failed by its decode (asks ${w.asks}, ${nine?.reason})`);
+  performance.now = realNow;
+}
+if (built) await aKeptFrameInAGroupThatFailsItsDecodeFails();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group: ok");
 process.exit(failed ? 1 : 0);
