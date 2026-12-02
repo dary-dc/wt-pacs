@@ -159,7 +159,7 @@ The receiver has no port or AE title: it takes two directories (`ingest/receiver
 | default | value | set at | chosen by | kind |
 | --- | --- | --- | --- | --- |
 | `?view` | `page` (`worker` allowed; anything else refused) | `client/viewer/viewer.js:26–27` | `docs/client/evidence/page-out-of-pixel-path.md` §7: "**The rule's verdict: A stays** — `?view=page` remains the core's default" | measured |
-| `?fill` | on; only `0` turns it off | `viewer.js:57` | DEFAULTS-FIND item 8: "an asking pattern of the product", not a lever; no measurement. The owner, 2026-12-01: a small series fills whole, a large one uses the scroll window; its v0 removes `?fill` if adopted (`claude/window-v0:docs/client/evidence/ask-model.md` §12, not built) | none |
+| `?fill` | on; only `0` turns it off | `viewer.js:57` | DEFAULTS-FIND item 8: "an asking pattern of the product", not a lever; no measurement | none |
 | `?overlay` | off; only `1` turns it on | `viewer.js:118` | the owner, 2026-11-09 (`docs/client/design.md` §Decided): "a developer overlay behind a toggle" | owner |
 | lab parameters | refused where `lab/` is not served | `client/viewer/head.js:5–8` | a rule (`client/README.md` §The viewer), not a value | — |
 | transport client | `ts` when the transport file names none | `head.js:21–22` | `docs/levers.md`: "both clients: fill 120 against 125 ms … held (TS the default)" | measured (a tie) |
@@ -200,7 +200,9 @@ Every client measurement cited is on cloud hosts in headless Chromium with softw
 phone. The decoder count's phone value waits on cell 1 on a second phone (`docs/decode/mobile/device-model.md`: "§4
 stays derived until a second phone runs cell 1"); the view was chosen on one phone and one laptop: round 2
 (2026-12-01) picked the view worker for both (`claude/phone-run-2:docs/phone-rows/round-2.md`), the one view by
-decision (built by PR 466).
+decision (built by PR 466). `?fill`: the owner, 2026-12-01, a small series fills whole and a large one uses the
+scroll window, whose v0 removes `?fill` if adopted (`claude/window-v0:docs/client/evidence/ask-model.md` §12, not
+built).
 
 ## What this table finds
 
