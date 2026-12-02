@@ -646,3 +646,69 @@ second on home Wi-Fi, more on a slow link). The rule for making it Friday's defa
 measurement: nothing slower beyond noise, that jump included, and something faster. Otherwise it stays a switch
 (`?window=v0`) for next week. The ten seconds is my assumption, not a measurement: it caps what a reader who opens a
 series and leaves at once costs the server; a radiologist reading through a stack wastes none of it.
+
+### 12.10 · Review (WINDOW-V0-DESIGN-REVIEW, 2026-12-02)
+
+*A blind review by a session that wrote none of §12, against the row's brief, `CLAUDE.md` and the measured window
+findings. Read: §12 at `claude/window-v0` `8b469b176`; `client/view/controller.js` at `claude/eval-release`
+`014822c5e`; PR 458's `client/transport/downloader.js` and `cache.js` at `claude/cache-design-1130` `6a036d29f`;
+[`cache-plan.md`](cache-plan.md) §11.2 and §11.10 on that branch; [`measurement-noise-floor.md`](measurement-noise-floor.md);
+[`../../av1/README.md`](../../av1/README.md) on row 25; `claude/work-ledger:docs/queue/WINDOW-REFETCH-DIAGNOSIS.md`.
+Nothing built or run; no fixture opened.*
+
+**The brief's four questions.**
+
+| question | answer |
+| --- | --- |
+| Is the fill truly a case of the window? | **Yes where W < n**: the keep part reaching the series' end is the old fill, one order, no second mode. **`?fill=0` is not a case**: on demand is W = 1, T = 0, so removing it drops a comparison arm (fine; say so rather than "the window with nothing held"). Where W ≥ n (`dbts_a1`, the clips) T plays no part and the decode part is the series, as today. |
+| Is the overfetch bounded? | **Yes**: g − 1 frames an extreme of the reader's path, plus G·T once a series. Counting frames at b̄ is an **upper bound** on the tail (if a keyframe is larger, its g − 1 followers are smaller), so the bound holds whatever the view's sizes are. |
+| Is the swap rule written before the runs? | Written, but **its deciding cell is not defined** (blocker B2). |
+| Is the build small enough for a day? | **Yes, once PR 458 has merged** and B1's write path is named: ~40 lines estimated plus a keep-part write path, and the tests. Without 458 there is nowhere to keep, so the build cannot start "on the tip" as WINDOW-V0-BUILD's brief allows. |
+
+**Arithmetic checked (D, all reproduced)**: 23.2 MB at 90 Mbit/s 2.06 s; the fill threshold 18.6 Mbit/s; 16 and 8
+frames kept ahead at 6 and 3 Mbit/s; 31 s and 143 s; 85.6 Mbit/s for the exact `dbts_b1`; one group 3.7 MB, +0.33 s,
++0.59 s and +4.9 s at 90, 50 and 6 Mbit/s; 8.4 s at 22 Mbit/s; rule 2's idle 38 ms of 1.35 s; the keyframe ratio
+r ≈ 1.095 from (r + 7) ÷ 8 = 1.01 · (r + 49) ÷ 50. The measured inputs match their sources (cache-plan §11.2's 23.2 MB
+and 133–135 ms; WINDOW-REFETCH-DIAGNOSIS's 0.40 s waits at 31, 23, 15, 7 and 34 frames, 0.7 s on a fast scroll).
+
+**Blockers.**
+
+* **B1. The keep part has no way into PR 458's cache, and the way in that design names conflicts with an answered
+  rule.** 458 keeps a frame only from a copy taken at dispatch to a decoder, written once that decode reports `exact`
+  `true` or `unchecked` (`downloader.js` `dispatch` and `keep`); [`cache-plan.md`](cache-plan.md) §11.10 N1 and D4, and
+  the owner's answer (a) (Amendment 2: "view frames kept on a decode that did not fail"). §12's keep part is "never
+  decoded until it enters the decode part", so as written it is never kept, and every claim built on it (no refetch,
+  the scroll waits gone, decodes saved) fails. Second, 458's writes to disk wait for `quiet()` (nothing owed, queued or
+  decoding; §11.15 *Writes wait for quiet*): the keep part keeps the wire owed for as long as it runs, so its bytes sit
+  in `cache.js`'s `pending` map, in memory and uncapped (`MEMORY_BYTES` bounds only the no-OPFS store), up to G·T
+  (~107 MB for the exact `dbts_b1` on CLEAN) and longer on a slow link where the window keeps moving; a tab closed
+  before quiet keeps none of them. **The fix states**: (1) the admission rule for an undecoded kept frame (e.g. kept on
+  arrival under its stored bytes' XXH3, its first decode on entering the decode part the check, a failed decode
+  dropping the copy and asking the wire once, N1's counted exception), marked as a departure from the letter of
+  answer (a) and **provisional** until the owner confirms; or (2) the keep part decoded and its picture dropped, with
+  §12.4's "saves decodes" withdrawn and the phone's decode load counted. And whether writes may run during the keep
+  part, with the pending bytes added to §12.5 as a memory row (Amendment 2, Q5: every memory difference reported).
+* **B2. The jump cell that decides the swap is not pre-registered.** §12.4 predicts a jump outside the keep part while
+  it runs to wait up to one group longer (+0.33 s on CLEAN, half that on average), far beyond rule 1's 30 ms or 5 %; a
+  jump after the series is held pays nothing. So rule 1 passes or fails by **when the jump lands**, and §12.5 leaves
+  that to the TIMED row, which would then choose the cell that decides its own verdict. **The fix states**, before any
+  run: the jump cells (the delay after the first picture or after the decode part's fill, the target frame and its
+  distance, runs a cell) for CLEAN, LTE and LOSS, and the predicted verdict of §12.6 on them; if that verdict is a
+  refusal, say so now, so WINDOW-V0-BUILD is scoped as a setting for next week rather than Friday's default.
+
+**Not blocking** (the fix takes them if cheap):
+
+* N1. The decode part of `dbts_b1`'s view is **16 frames, two whole groups**, not 15: the store's budget is
+  `max(15, 2·8)` and `nearestGroups` keeps at least two groups (`controller.js`). §12.4's "34 frames" past it is right
+  for 16; §12.3's table and §12.9 say 15.
+* N2. §12.3's cost cap "at most G·T" is W frames' bytes plus G·T (§12.5's last-but-two row has it right).
+* N3. G's "time frames were owed" is undefined when the wire idles or a decode-bound downloader paces arrivals: name
+  the span measured (e.g. the opening run's first byte to last byte) and test it.
+* N4. Row 25 is the lossless crops at half q 40, not the q8 view; "says the opposite for DBT" overreaches. "An upper
+  bound whatever the sizes" (above) is the claim it supports.
+* N5. **A queue gap**: §12 builds on PR 453, which has no review row; this review appends
+  WINDOW-REFETCH-DIAGNOSIS-REVIEW, and WINDOW-V0-BUILD's needs gain PR 458 merged.
+
+**Verdict**: the shape is right and small, and the fill is a case of it; **two blockers**, both in what the design
+leaves unstated rather than in its mechanism. The fix loop starts: WINDOW-V0-DESIGN-FIX and -FIX-REVIEW appended to
+`docs/queue-2026-11-30.md`; WINDOW-V0-BUILD waits on the re-review.
