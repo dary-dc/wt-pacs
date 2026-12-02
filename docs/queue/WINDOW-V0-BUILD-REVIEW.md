@@ -5,8 +5,8 @@ by: d3Ypu4ZC
 outputs: findings in PR 468's body (§Review); claude/window-v0-build (docs/lines/client.md); rows WINDOW-V0-BUILD-FIX
   and -FIX-REVIEW appended; not merged
 ## Resume
-Done. Next: WINDOW-V0-BUILD-FIX (any session), then WINDOW-V0-BUILD-FIX-REVIEW (a session that is neither j2nngHjf,
-d3Ypu4ZC's review is fine to be checked by anyone but the fix's author).
+Done. Next: WINDOW-V0-BUILD-FIX, then WINDOW-V0-BUILD-FIX-REVIEW by a session that wrote neither the build (j2nngHjf)
+nor the fix.
 ## Result
 * **One blocker, not merged.** B1 (measured, node stand-in): where the cache keeps in memory (OPFS refused or full),
   a keep-part frame larger than the room left is dropped silently and asked again on every run (frame 21 asked 19
