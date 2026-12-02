@@ -1,30 +1,22 @@
 state: started
 started: 2026-12-02 02:06 UTC
-heartbeat: 2026-12-02 02:21 UTC
+heartbeat: 2026-12-02 02:33 UTC
 by: THBMPNWc
-outputs: claude/fit-switch b9f8b3a24 (decoder build e80b4248a, htj2k.js 3e4b54a03, downloader and view e7a7fed70, page and dev host b9f8b3a24); a draft PR into claude/eval-release to come
+outputs: claude/fit-switch 1fd90e633 (decoder build e80b4248a, htj2k.js 3e4b54a03, downloader and view e7a7fed70, page and dev host b9f8b3a24); a draft PR into claude/eval-release to come
 ## Resume
 
-Done (pushed, claude/fit-switch): e80b4248a, the product's OpenJPH build gains decodeLevel(level)
-(restrict_input_resolution, clamped as a whole frame), built here with UPDATE=1 build.sh (dockerd started by hand:
-`nohup dockerd &`); only openjph.wasm and the manifest changed.
+Pushed (claude/fit-switch, through 1fd90e633): the build's decodeLevel and quiet info stream; htj2k.js; the downloader's
+join; controller and store by entry; `?delivery=` in pair.js and viewer.js; dev-server.py --level-*;
+scripts/level-series.mjs (demo-series.sh runs it); client/viewer/level-check.mjs (in run_check.sh); client/README.md
+§Deliveries; glossary; lab/resolution-preview/{quality.py,time.mjs,decode-bench.mjs}. Every new test mutated, each
+mutant killed (log: docs/queue/FIT-SWITCH/mutants.log, to push).
 
-The shape (theory; the simplest that meets the brief, the lab arm's layout):
-* A level series `<exact>-level` beside the exact one: entry i < F is frame i's smallest exact prefix at level L
-  (default 1), entry F + i its rest (lab/delivery/fit.mjs's layout, on claude/delivery). Page metadata: F frames,
-  `resolutionPreview: { level }`; the pack's, 2F. Made by a script from the exact series' frames, each prefix checked
-  against the decode of the whole at L, one byte short refused.
-* `?delivery=view|exact|level` on the page (view the default). exact: the pair's exact series as the series. level: the
-  level series; the page's level is the largest r with 2^r <= the frame's shrink onto the canvas; r = 0, or r below the
-  series' L: the exact series, said on the status line.
-* Downloader: a rest joined to its prefix before its decode (prefixes kept for the session); decoder: entries < F at
-  L (htj2k.js), digests by entry (none for a level picture); controller and store keyed by entry, a frame's whole
-  shown over its level picture, the want prefixes first then rests; the mark says resolution preview.
+Measured so far (this 4-core container): default path's whole-frame decode, branch / parent 0.990 [IQR 0.954-1.003],
+dbts_b1 10 frames x 12, node (a tie). Quality on the canvases where L1 is used: dbts_b1 phone 1080x2100 PSNR median
+46.1 dB, SSIM 0.990, e_N/sigma 2.67; desktop 1920x1080 b1 46.1 dB / 0.991 / 2.35, c1 46.4 dB / 0.994 / 1.68; a1
+never at L1 on either; a1 and c1 fall back to exact on the phone.
 
-Pushed since: htj2k.js's level decode and level.test.mjs (3e4b54a03); the downloader's join, the controller and store by
-entry (e7a7fed70); `?delivery=` in pair.js and viewer.js, the level mark, dev-server.py --level-* (b9f8b3a24). Every new
-test mutated (C1-C5, D1-D4, P1-P3, S1, level M1-M3), each killed; log to be copied into docs/queue/FIT-SWITCH/.
-
-Next: the series maker (scripts/level-series.mjs) and demo-series.sh, docs (client/README.md §Deliveries, glossary,
-design.md), the gate, the PR; then
-timing (CLEAN, LTE; three DBT volumes) and PSNR/SSIM of the level against the frame scaled, or hand them on.
+Running now: `NODE_PATH=$(npm root -g) node lab/resolution-preview/time.mjs /tmp/claude-0/series ROWS --rounds 6`
+(CLEAN and LTE, three volumes; series made by ingest_coded.py --codec htj2k and --lossy 8 8 [--depth-cut],
+level-series.mjs; ingest/tools.sh built with meson from a venv; dockerd and iproute2 by hand). If this session dies:
+re-make the series as above (about 15 min) and run it again; nothing else is owed but the PR and the line doc.
