@@ -76,10 +76,12 @@ exact frame bit for bit, and only checked claims on screen.
   2026-12-02, WINDOW-REFETCH-DIAGNOSIS-REVIEW: merged into `claude/eval-release`, no blocker (PR 453's body). A group
   still decoding when the want moves is still asked from its keyframe (measured on a stand-in, the parent alike):
   row WINDOW-REFETCH-DECODING.
-  2026-12-02, WINDOW-REFETCH-DECODING (`claude/window-refetch-decoding`, a draft PR into `claude/eval-release`): a wanted
+  2026-12-02, WINDOW-REFETCH-DECODING (`claude/window-refetch-decoding`, PR 471, a draft into `claude/eval-release`): a wanted
   frame itself in hand counts as taken on, so a group still decoding is no longer asked from its keyframe; test first
   (`window.test.mjs`, fails on `8c72c59d5`: 16, 17 twice), mutated (the predecessor clause still has no observer).
   The 1.5 s unserved want (24..31) was the probe's: its stand-in pauses every fill at 16, and the refetch put one there.
+  Timed against `8c72c59d5`: a tie at 60 ms decodes; at 150 ms, 10 frames and 0.28 s less a visit (backward +0.11 s,
+  traced to the tip's refetch interrupting a shared overfetch). Gate `--quick` OK. WINDOW-REFETCH-DECODING-REVIEW next.
 * **The next AV1 unit while the last is read back** (DECODE-OVERLAP, 2026-11-24, `claude/decode-overlap`, PR 447, a draft
   into `claude/unified`): the read-back is 39–46 % of a WebCodecs frame on `dbts_b1-q8-g8` in the cloud, measured; the
   overlap built, tests mutated; on the 4-core host the bench's span is +3.5 % at 1× and −21.5 % at a 4× throttle
