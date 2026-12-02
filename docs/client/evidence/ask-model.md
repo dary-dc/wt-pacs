@@ -851,3 +851,63 @@ reached x0.95 and x1.09), not as a gain: the default path's change is a few coun
 Keep-ahead itself is not timed here: this fixture fits its memory window, so `?window=v0` runs today's path (checked:
 `check.mjs --view worker --window v0`, 50 of 50 exact; `--view page --window v0` refused by name). Gate `--quick` green
 at `79babbb74` and on the merged tree `fbc38d872` (nginx's check and the decoders' rebuild skipped).
+
+### 12.14 · Timed (WINDOW-V0-TIMED, 2026-12-02)
+
+*By a session that wrote none of §12. Measured: rows `lab/window-v0/jump-1202.jsonl` (1 074 visits, 1 052 kept, 22
+voided by the relay's self-timing, no error), by `lab/window-v0/jump.mjs`; summary `jump-1202-summary.txt` by
+`jump-summary.mjs` (median per arm, ratio to P with a bootstrap 95 % interval, the tolerance the larger of 30 ms, 5 %
+and the A/A arm's |ratio − 1|). On `claude/window-v0-timed`, from `claude/window-v0-build` `dd17e31d8`.*
+
+**Rig.** Arms interleaved in `lab/order.mjs`'s Williams order, a fresh browser each visit: **P** the parent
+`claude/eval-release` `d15ef333c`, default; **AA** P again (LOSS only); **V** `dd17e31d8` with `?window=v0`;
+**F** the parent with `?fill=0` (the brief's reference, outside the rule). The worker view, `dbts_b1-q8-g8` and its exact
+series (§12.6's cells), and `dbts_c1-q8-g8-cut` (added: J1, J2, a scroll). Both planes through `link_impair.py` on its
+own core, CLEAN, LTE (without its blackout) and LOSS as `claude/delivery` `lab/delivery/plan.mjs`; servers, static
+hosts and headless Chromium (SwiftShader, software decode) on the other three cores of one 4-vCPU container. The clock
+of §12.6: from the view worker's progress event that carries `fillMs` (the decode part filled) to the `shown` event
+of the frame jumped to, read off the view worker's messages on the page; the jump is one slider input. F's clock
+starts at frame 0 shown. Runs a cell: 21 a side on LTE and LOSS, 9 on CLEAN, as pre-registered. The scroll cell
+**S** (not pre-registered, so fewer runs: 9, 9 and 5): from 0.5 s after the decode part's fill, one step a frame to
+the last and back, 300 ms after each frame is shown (WINDOW-WHOLE-GROUPS-MEASURE's pace). Bytes: the relay's
+server-to-client packets on the series' port, a proxy, not bytes.
+
+**`dbts_b1-q8-g8`, jump ms, median, V ÷ P [95 %]** (measured):
+
+| cell | CLEAN | LTE | LOSS (A/A ×0.93–1.00) | §12.6's prediction |
+| --- | --- | --- | --- | --- |
+| J1, 49 at 0.5 s | 475→436 ×0.92 [·] | 584→2 048 **×3.51** [3.07–5.43] | 1 521→6 981 **×4.59** [4.41–4.76] | later by up to a group ÷ G: LTE +0.3 to +2.4 s (met, +1.46 s), LOSS more (met, +5.5 s) |
+| J2, 49 at 15 s | 479→441 ×0.92 [0.81–1.02] | 551→585 ×1.06 [1.00–1.09] | 847→1 196 ×1.41 [1.18–2.12] | earlier where held (LTE: **missed**, a tie or later); a tie on LOSS (**missed**, later) |
+| J3, 20 at 2 s | 1 153→1 260 ×1.09 [1.00–1.25] | 1 060→772 **×0.73** [0.59–0.77] | 3 558→2 043 **×0.57** [0.51–0.61] | earlier: met on LTE (−0.29 s) and LOSS (−1.5 s); on CLEAN missed |
+
+J1 CLEAN's interval was not kept (the summary at 08:55 held LTE and LOSS; the CLEAN rows are in the file). The first
+picture and the decode part's fill tie on LTE and LOSS in every cell (×0.98–1.05); on CLEAN the decode part's fill is
+**slower** with V, ×1.08 (J3), ×1.09 (J2), ×1.16 (S), the host decode-bound and V's keep part, its writes and its
+cache reads on the same three cores (derived: the cells where the wire is not the bound are the ones that slow).
+Packets a visit: V ×1.30 (J1 LTE) to ×1.94 (J2, the series held), the keep part's bytes, as designed.
+
+**Scroll, S** (measured, sum of the 98 steps' ms, V ÷ P): no step over 100 ms on CLEAN or LTE in either arm; every
+step is slower with V by ~3–5 ms: LTE forward ×1.13 [0.88–1.23], back ×1.15 [1.11–1.23]; CLEAN ×1.13 and ×1.19.
+On LOSS forward V waits less, 13.4 against 14.5 s (×0.92 [0.81–1.03]), 23 steps over 100 ms against 27; back ×1.09.
+
+**`dbts_c1-q8-g8-cut`** (69 frames, 6.24 MB, held by both arms on these links): J1 ×1.57 LTE, ×2.14 LOSS; J2 ×1.89
+LTE, ×1.08 LOSS; S a tie. Here the frame jumped to is read from the cache by V and asked of the wire by P, and the
+cache's way is the slower by ~150–200 ms on LTE (measured, not diagnosed: OPFS read, the decode's start, or the order).
+
+**Frame sizes, read from the bundles** (measured; §12.4's premise "a group's frames after its keyframe are small"):
+`dbts_b1-q8-g8` keyframe 0.470 MB, inter frame 0.463 MB (1.01 : 1), largest group 3.79 MB; `dbts_c1-q8-g8-cut`
+0.092 and 0.090 MB (1.02 : 1). **The premise does not hold for the view**: its inter frames are as large as its
+keyframes, so §12.4's bound counted at b̄ a frame is the exact figure, not an upper bound.
+
+**Verdict by §12.6, as written: refused.** Rule 1 fails: J1 regresses beyond tolerance on LTE and LOSS (as predicted)
+and on `dbts_c1`; J2 on LTE and LOSS, the scroll on CLEAN and LTE, and CLEAN's decode-part fill do too (not
+predicted). Rule 2 holds (J3 on LTE and LOSS; the LOSS forward scroll). So keep-ahead stays behind `?window=v0` and
+RELEASE-ASKS-FIRST becomes due (WINDOW-V0-SWAP reads this). Beyond the prediction: where the series is already held,
+reading a frame back from the cache was no faster than asking the link for it, on both series, so the keep part's
+latency gain is confined to frames it holds that the link would have had to carry *while busy*.
+
+**Where it holds.** Two DBT volumes (`dbts_b1`, 107 MB exact, the largest fixture; `dbts_c1`), their q8 g8 views
+only; `dbts_a1` not run (its window holds the series, so V runs P's path, §12.13); no ultrasound. One cloud container,
+4 vCPU, no GPU, SwiftShader, software decode, headless Chromium; the host is decode-bound on CLEAN, so CLEAN's cells
+claim an order on this host only. A userspace relay, LTE without its blackout; one jump a visit at fixed times; one
+scroll pace. No phone, no Firefox, no real link. The scroll and `dbts_c1` cells were added here, with fewer runs.
