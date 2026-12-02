@@ -2,8 +2,8 @@
 // exact, drawn page failed by name. client/README.md §The viewer
 //
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
-//     [--engine chromium|firefox] [--cine] [--fill 0] [--client ts|wasm] [--opts JSON] [--writer store|decoders|view] [--tabs]
-//   --tabs: the cache across tabs, Chromium only: a second tab refused while the first holds it, a reopen, a corrupted entry
+//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs]
+//   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry
 //   ... --url http://host/ --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
 //     file names C; no request log, so no code check)
 //   ... --url http://host/ --fill 0 --restart CMD   (CMD restarts the host's server and prints its `transport=` line)
@@ -18,7 +18,6 @@ const ROOT = new URL("../..", import.meta.url).pathname;
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const ENGINE = arg("--engine", "chromium");
 const CLIENT = arg("--client", "ts");
-const WRITER = arg("--writer");
 const CLIENTS = {
   ts: ["/client/transport/ts/dist/session.js"],
   wasm: ["/client/transport/wasm/session-adapter.js", "/client/transport/wasm/pkg/transport_wasm.js", "/client/transport/wasm/pkg/transport_wasm_bg.wasm"],
@@ -81,7 +80,7 @@ async function host(sbnd, name) {
 }
 
 const pageOf = (url) => `${url}?${new URLSearchParams({ check: process.argv.includes("--cine") ? "cine" : "1",
-  ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--writer") && { writer: WRITER }), ...(arg("--opts") && { opts: arg("--opts") }) })}`;
+  ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--window") && { window: arg("--window") }), ...(arg("--opts") && { opts: arg("--opts") }) })}`;
 const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error: "no result in 300 s" }), 300000).unref());
 
 /** Under `--url` the host serves no lab/, as the image does not: the check's modules come from this checkout instead. */
@@ -139,54 +138,48 @@ async function open(url) {
   }
 }
 
-/** Flips a byte of frame `i`'s cache entry, from a tab of the origin while no viewer holds it. */
+/** Flips a byte of frame `i`'s kept coded bytes, from a tab of the origin. client/transport/cache.js */
 async function corrupt(context, url, key, i) {
   const tab = await context.newPage();
   await tab.goto(`${url}series/metadata`);
-  await tab.evaluate(async ({ name, writer, i }) => {
+  await tab.evaluate(async ({ name, i }) => {
     const root = await navigator.storage.getDirectory();
-    let file = null;
-    let at = 3;
-    if (writer === "store") {
-      const dir = await (await root.getDirectoryHandle("series")).getDirectoryHandle(name);
-      at += i * JSON.parse(await (await (await dir.getFileHandle("manifest")).getFile()).text()).frameBytes;
-      file = await dir.getFileHandle("frames");
-    } else file = await (await (await root.getDirectoryHandle("frames")).getDirectoryHandle(name)).getFileHandle(String(i));
-    const [b] = new Uint8Array(await (await file.getFile()).slice(at, at + 1).arrayBuffer());
+    const file = await (await (await root.getDirectoryHandle("coded")).getDirectoryHandle(name)).getFileHandle(String(i));
+    const [b] = new Uint8Array(await (await file.getFile()).slice(0, 1).arrayBuffer());
     const w = await file.createWritable({ keepExistingData: true });
-    await w.write({ type: "write", position: at, data: new Uint8Array([b ^ 1]) });
+    await w.write({ type: "write", position: 0, data: new Uint8Array([b ^ 1]) });
     await w.close();
-  }, { name: encodeURIComponent(key), writer: WRITER, i });
+  }, { name: encodeURIComponent(key), i });
   await tab.close();
 }
 
 /**
- * The cache across tabs of one profile: the first writes it; a second, opened while the first holds it, is told and
- * fills from the downloader; a reopen paints every frame from disk and asks the downloader nothing; a reopen after
- * frame k's entry is corrupted asks for k alone and paints it exact.
+ * The downloader's cache across tabs of one profile: the first fills from the wire and keeps every frame; a second
+ * beside it completes exact; a reopen reads every frame from the cache and takes none off the wire; a reopen after
+ * frame k's kept bytes are flipped takes k alone off the wire, exact.
  */
 async function acrossTabs(name, url, key, requests, codec, decoder) {
   const { browser, context } = await chromium();
   const runs = [];
+  const from = (r) => `${r.cache?.held} held, read [${r.cache?.read}], off the wire [${r.cache?.wire}]`;
   try {
     const first = await tabOf(context, url);
     judge(`${name}, first tab`, first.r, requests, codec, decoder);
+    say(`${name}, first tab`, first.r.cache?.read.length === 0, `an empty store read frames: ${from(first.r)}`);
     const second = await tabOf(context, url);
-    const told = (second.r.errors ?? []).filter((e) => e.startsWith("cache: "));
-    say(`${name}, second tab`, told.length === 1 && /another tab holds/.test(told[0]) && second.r.received === second.r.n && !second.r.cache?.present,
-      `a second tab beside the first: errors ${JSON.stringify(second.r.errors)}, ${second.r.received} of ${second.r.n} received, cache ${JSON.stringify(second.r.cache)}`);
+    judge(`${name}, second tab`, second.r, null, codec, decoder);
     await Promise.all([first.tab.close(), second.tab.close()]);
     const n = first.r.n;
     const reopen = await tabOf(context, url);
-    judge(`${name}, reopened`, reopen.r, null, codec, decoder, n);
+    judge(`${name}, reopened`, reopen.r, null, codec, decoder);
+    say(`${name}, reopened`, reopen.r.cache?.wire.length === 0 && reopen.r.cache?.read.length === reopen.r.cache?.held, `not every frame from the cache: ${from(reopen.r)}`);
     await reopen.tab.close();
     const k = n >> 1;
-    await corrupt(context, url, key, k);
+    await corrupt(context, url, key, k).catch((e) => fail(`${name}: frame ${k} has no kept bytes to flip: ${e.message}`));
     const fixed = await tabOf(context, url);
-    judge(`${name}, reopened with frame ${k} corrupted`, fixed.r, null, codec, decoder, n - 1);
-    say(`${name}, reopened with frame ${k} corrupted`, fixed.r.cache?.reasked === 1 && String(fixed.r.cache?.asked) === String(k),
-      `re-asked ${fixed.r.cache?.reasked}, asked the downloader for ${fixed.r.cache?.asked}, not frame ${k} alone`);
-    runs.push([`${name}, first tab`, first.r], [`${name}, reopened`, reopen.r], [`${name}, reopened with ${k} corrupted`, fixed.r]);
+    judge(`${name}, reopened with frame ${k} corrupted`, fixed.r, null, codec, decoder);
+    say(`${name}, reopened with frame ${k} corrupted`, String(fixed.r.cache?.wire) === String(k), `not frame ${k} alone off the wire: ${from(fixed.r)}`);
+    runs.push([`${name}, first tab`, first.r], [`${name}, second tab`, second.r], [`${name}, reopened`, reopen.r], [`${name}, reopened with ${k} corrupted`, fixed.r]);
   } finally {
     await browser.close();
   }
@@ -195,8 +188,8 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
 
 const say = (name, ok, why) => ok || fail(`${name}: ${why}`);
 
-/** Every way the page can fall short, each by name; `cached`, the frames a reopen reads from the cache. */
-function judge(name, r, requests, codec, decoder, cached = 0) {
+/** Every way the page can fall short, each by name. */
+function judge(name, r, requests, codec, decoder) {
   if (r.error) return fail(`${name}: ${r.error}`);
   const say = (ok, why) => ok || fail(`${name}: ${why}`);
   const onDemand = arg("--fill") === "0";
@@ -211,20 +204,8 @@ function judge(name, r, requests, codec, decoder, cached = 0) {
   say(r.askDelivered === true, `an ask of a delivered frame: ${JSON.stringify(r.askDelivered)}`);
   say(r.cancelledFill === "cancelled", `a fill cancelled at once: ${JSON.stringify(r.cancelledFill)}`);
   say(r.askAfterCancel === true, `an ask after the cancel: ${JSON.stringify(r.askAfterCancel)}`);
-  const routes = Object.keys(r.routes).filter((p) => p !== "cache");
-  if (decoder && cached < want) say(routes.length === 1 && routes[0] === decoder, `decoded by ${routes.join(", ") || "none"}, not ${decoder} alone`);
-  say((r.routes.cache ?? 0) === cached, `${r.routes.cache ?? 0} frames read from the cache, not ${cached}`);
-  // The cache: docs/adr/frame-path.md §3, *Built*. A frame on disk reaches the store with no message to the downloader.
-  if (WRITER) {
-    const c = r.cache;
-    const delivered = Object.values(c.delivered).reduce((a, k) => a + k.true + k.false + k.unchecked, 0);
-    say(c.present?.length === c.held, `${c.present?.length} frames on disk, not the ${c.held} held`);
-    say(c.writtenBeforePaint.length === 0 && (cached > 0 || c.paintedThenWritten > 0),
-      `frames ${c.writtenBeforePaint} written before their paint, ${c.paintedThenWritten} painted then written`);
-    say(WRITER === "view" && cached < want ? c.writesHere > 0 : c.writesHere === 0, `${c.writesHere} cache writes on the view worker's thread under writer ${WRITER}`);
-    if (cached) say(c.asked.length === want - cached && delivered === want - cached,
-      `a reopen asked the downloader for ${c.asked} and it delivered ${delivered}, not the ${want - cached} not on disk`);
-  }
+  const routes = Object.keys(r.routes);
+  if (decoder) say(routes.length === 1 && routes[0] === decoder, `decoded by ${routes.join(", ") || "none"}, not ${decoder} alone`);
   if (codec === "av1") say(routes.length > 0 && routes.every((p) => p.startsWith("av1-")), `an AV1 page whose frames were decoded by ${routes.join(", ")}`);
   say(r.status.includes(`client ${CLIENT}`), `the status line does not name client ${CLIENT}: ${r.status}`);
   say(r.heldStep === "painted 1, sent nothing", `a step to a held frame: ${r.heldStep}, not one paint and nothing sent`);
@@ -249,7 +230,7 @@ function judge(name, r, requests, codec, decoder, cached = 0) {
 const summary = (name, r) => `${name}, client ${CLIENT}: ${r.received}/${r.n} received, ${r.exact} exact, routes ${JSON.stringify(r.routes)}, renderer ${r.renderer}, ` +
   `${r.fillMs === null ? "on demand" : `fill ${Math.round(r.fillMs)} ms`}, first exact on screen ${Math.round(r.firstShownMs)} ms, readbacks ${(r.readbacks ?? []).map((b) => `${b.i}:${b.worst}`).join(" ")}` +
   `${r.cine !== undefined ? `, cine ${r.cine} frames` : ""}${r.page ? `, page heard ${r.page.messages} messages, ${r.page.pixels} with pixels` : ""}` +
-  `${r.cache ? `, cache: ${r.cache.present?.length} on disk, asked [${r.cache.asked}], ${r.cache.writesHere} writes on the view thread` : ""}`;
+  `${r.cache ? `, cache: ${r.cache.read.length} of ${r.cache.held} read` : ""}`;
 
 /** A page open on demand across a server restart: its step after the restart must arrive exact. docs/ARCHITECTURE.md §An open page follows a server restart */
 async function acrossARestart(url, cmd) {
@@ -282,13 +263,11 @@ async function acrossARestart(url, cmd) {
 }
 
 const runs = [];
-if (process.argv.includes("--tabs") && !WRITER) {
-  fail("--tabs needs --writer: with no writer there is no cache");
-} else if (process.argv.includes("--tabs")) {
+if (process.argv.includes("--tabs")) {
   const sbnd = path.resolve(arg("--series"));
   const codec = metadataOf(sbnd).codec ?? "htj2k";
   const { url, requests, key } = await host(sbnd, "series");
-  runs.push(...(await acrossTabs(`series (${codec}), writer ${WRITER}`, url, key, requests, codec, arg("--decoder"))));
+  runs.push(...(await acrossTabs(`series (${codec})`, url, key, requests, codec, arg("--decoder"))));
 } else if (arg("--restart")) {
   await acrossARestart(arg("--url"), arg("--restart"));
 } else if (arg("--url")) {
@@ -310,6 +289,6 @@ if (process.argv.includes("--tabs") && !WRITER) {
 }
 for (const [name, r] of runs) if (!r.error) console.log(summary(name, r));
 for (const f of failures) console.log(`FAIL: ${f}`);
-const said = `${ENGINE}, ${CLIENT}, writer ${WRITER ?? "none"}`;
+const said = `${ENGINE}, ${CLIENT}`;
 console.log(failures.length ? `viewer check: ${failures.length} failing (${said})` : `viewer check: every frame complete, exact and drawn (${said})`);
 process.exit(failures.length ? 1 : 0);

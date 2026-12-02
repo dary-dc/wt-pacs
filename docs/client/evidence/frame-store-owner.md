@@ -81,7 +81,7 @@ shape, beside today's path and chosen by one setting, the page's own `?view=page
   of the page view keeps it, as before. *Corrected 2026-10-30:* neither view's product paint waits for its draw now;
   a lab names a **settle**, the fence by default, the read only to reproduce §7 (§7, *The pixel read under a busy
   page*; [`../../client/paint/README.md`](../../../client/paint/README.md) §When a paint has executed).
-* **The cache (2026-10-29), under `worker` alone.** The store resolves each frame of a want from memory, then OPFS,
+* **The cache (2026-10-29), under `worker` alone.** *Removed 2026-12-01* for the downloader's cache of coded frames, which both views use ([`cache-plan.md`](cache-plan.md) §11; this one in history at `claude/eval-release` `709c3096`). The store resolved each frame of a want from memory, then OPFS,
   then sends the downloader the misses: a frame on disk is no miss. It reads the want's frames on disk one at a time
   in its order, each checked against its frame digest (§5) wherever it is read; a read that fails its check or throws
   drops the entry and the frame joins the misses at its own place in the want. The cache opens before the first want,
@@ -94,11 +94,11 @@ shape, beside today's path and chosen by one setting, the page's own `?view=page
   the same series is told *another tab holds this series' cache* and fills from the downloader alone. **The writer is
   one setting**, the lab's `?writer=` (`lab/viewer/levers.js`; the product's page always uses the default):
   * `store` (**the default**; *changed 2026-10-30:* no writer, so no cache, is the default until the owner turns the
-    cache on, §The core, assembled): `client/view/store-worker.js` from `claude/opfs-cache-fixes`, unchanged but for its
+    cache on, §The core, assembled): `client/view/store-worker.js` (removed 2026-12-01, last at `709c3096`) from `claude/opfs-cache-fixes`, unchanged but for its
     pointers: one packed file a series, its lock the tab's, evicting least recently opened series. The view worker
     starts it as a nested worker and hands it a copy of each frame, transferred (a `SharedArrayBuffer` sent to it is
     never collected there); it reads back through it.
-  * `decoders`: a file per frame (`client/view/frame-file.js`: the samples, then min, max and the shape), written by
+  * `decoders`: a file per frame (`client/view/frame-file.js` (removed 2026-12-01, last at `709c3096`): the samples, then min, max and the shape), written by
     the decoder that decoded it, from the shared buffer it already holds. The decoder keeps each exact frame until the
     view worker, after the paint, posts `write` on the frame's pixel port; it answers `written`. Read back in the view
     worker with a sync handle. A Web Lock per series stands for the packed file's lock.
@@ -113,7 +113,7 @@ shape, beside today's path and chosen by one setting, the page's own `?view=page
 
 **Held by** the viewer check, run by the gate under both views on both clients, filled with a cine and on demand, and
 under `worker` across tabs for each writer (`client/viewer/run_check.sh`), and by `client/view/controller.test.mjs`,
-`client/view/view.test.mjs`, `client/view/cache.test.mjs`, `client/view/store-worker.test.mjs` and
+`client/view/view.test.mjs`, `client/view/cache.test.mjs` (removed 2026-12-01, last at `709c3096`), `client/view/store-worker.test.mjs` and
 `client/transport/downloader.test.mjs`. Each check was mutated and its mutant failed:
 
 | claim | check | mutant |

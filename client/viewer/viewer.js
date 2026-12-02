@@ -25,8 +25,9 @@ const lab = await Promise.all([globalThis.viewerLab, globalThis.viewerTransport]
   .then(([levers, transport]) => ({ ...levers, pinned: Boolean(levers.transport), transport }), (e) => ({ refused: e.message }));
 // The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
 if (!lab.refused && q.has("view") && q.get("view") !== "worker") lab.refused = `refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`;
-// Who writes the OPFS cache, a lab lever refused where it cannot hold; none by default, as main: lab/viewer/levers.js
-const writer = lab.writer;
+/** `?window=v0`: frames past the memory window fetched ahead and kept coded, not decoded. docs/client/evidence/ask-model.md §12 */
+const keepAhead = q.get("window") === "v0";
+if (!lab.refused && keepAhead && q.get("fill") === "0") lab.refused = "refused: window v0 needs the fill";
 /** The viewer check's and a lab harness's: none in the product. lab/viewer/hooks.js */
 const hooks = lab.hooks;
 if (lab.refused) {
@@ -101,7 +102,7 @@ const emit = (type, event) => on[type](event);
 const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 });
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, fillMode, size: size(), emit, paintAfterPair: true, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
+view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, paintAfterPair: true, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
 paintAfter.then(() => view.paired());
 
 /** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
@@ -136,6 +137,8 @@ const decoder = options.decoder ?? (meta.codec === "av1"
   : await builds.openjph);
 const digests = meta.digests?.algorithm === "xxh3-64" ? meta.digests.frames : undefined;
 const groups = meta.lossy?.g > 1 ? { groupLength: meta.lossy.g, frameCount: n } : {};
+/** The downloader's cache of the series at `url`; a series re-ingested under other metadata keeps nothing. client/transport/cache.js */
+const cacheOf = (url, m) => ({ key: url, identity: JSON.stringify([m.frameCount, m.digests ?? m.lossy, m.sourceFingerprint]) });
 // A lab harness slows the CPU from here: lab/viewer/levers.js.
 await lab.started?.();
 issuedAt = now();
@@ -146,13 +149,15 @@ const connectOpts = {
   transportFile: lab.pinned ? undefined : transportFile,
   digests,
   ...groups,
+  cache: cacheOf(transport.wt_url, meta),
+  keepAhead,
   ...options,
   decoder,
 };
 try {
-  // What the page dials with: the view worker's first want, unless a cache or a half-held store shapes it.
-  const firstWant = !writer && !options.holdEveryOther ? wantFrom(0, n, fillMode, Boolean(options.waitAhead), memoryWindow(meta), meta.lossy?.g) : undefined;
-  await view.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, writer, firstWant }, issuedAt);
+  // What the page dials with: the view worker's first want, unless a half-held store or window v0 shapes it.
+  const firstWant = !options.holdEveryOther && !keepAhead ? wantFrom(0, n, fillMode, Boolean(options.waitAhead), memoryWindow(meta), meta.lossy?.g) : undefined;
+  await view.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, firstWant }, issuedAt);
 } catch (e) {
   fail(`connect: ${e.message}`);
   hooks?.failed(String(e.message));
@@ -174,6 +179,7 @@ async function connectExact() {
     transport: transport.module,
     transportFile: new URL(`/wt/${pair.id}/dev-transport.json`, location).href,
     digests: pair.meta.digests.frames,
+    cache: cacheOf(pair.transport.wt_url, pair.meta),
     decoders: 1,
     decoder: await builds.openjph,
   };

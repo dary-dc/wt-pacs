@@ -42,7 +42,7 @@ async function onDemandStepsAreTimed() {
 }
 await onDemandStepsAreTimed();
 
-/** The start's four settings are refused by name, being the one start order now, as is a writer the cache lacks or the page's dial leaves out. */
+/** The start's four settings are refused by name, being the one start order now. */
 function settingsTheViewCannotHonourAreRefused() {
   const refusal = (query) => {
     try {
@@ -57,10 +57,8 @@ function settingsTheViewCannotHonourAreRefused() {
     [{ opts: JSON.stringify({ viewWorkerFirst: false }) }, "refused: viewWorkerFirst — the one start order now, no setting"],
     [{ opts: JSON.stringify({ glAfterDial: true }) }, "refused: glAfterDial — the one start order now, no setting"],
     [{ opts: JSON.stringify({ shortRuns: true }) }, "refused: shortRuns — the one start order now, no setting"],
-    [{ writer: "decoders" }, 'refused: writer "decoders" — store or view'],
-    [{ writer: "disk" }, 'refused: writer "disk" — store or view'],
   ]) check(refusal(query) === said, `${JSON.stringify(query)}: ${refusal(query)}`);
-  for (const query of [{ opts: JSON.stringify({ span: 2, waitAhead: 0, pixels: "shared" }) }, { writer: "view", opts: JSON.stringify({ waitAhead: 4, holdEveryOther: true, pixels: "transfer" }) }]) {
+  for (const query of [{ opts: JSON.stringify({ span: 2, waitAhead: 0, pixels: "shared" }) }, { opts: JSON.stringify({ waitAhead: 4, holdEveryOther: true, pixels: "transfer" }) }]) {
     check(refusal(query) === null, `${JSON.stringify(query)} taken`);
   }
 }

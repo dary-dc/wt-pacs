@@ -1,0 +1,146 @@
+// node client/transport/cache.test.mjs — the downloader's cache of coded frames, on a stand-in OPFS; no browser.
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { frameFile, standInRoot } from "./opfs-stand-in.mjs";
+
+const WASM = fileURLToPath(new URL("../decode/wasm/built/xxh3/xxh3.wasm", import.meta.url));
+if (!existsSync(WASM)) {
+  console.log(`SKIPPED: the downloader's cache — no ${WASM} (client/decode/wasm/build/build.sh)`);
+  process.exit(0);
+}
+globalThis.fetch = async (url) => new Response(readFileSync(String(url).replace(/^file:\/\//, "")));
+const { MEMORY_BYTES, openCache } = await import("./cache.js");
+
+let failed = 0;
+const check = (ok, what) => {
+  if (!ok) {
+    failed++;
+    console.error(`FAIL ${what}`);
+  }
+};
+const series = { key: "https://x.invalid/s", identity: "50 frames, lossy q8 g8, source 0123456789abcdef" };
+const bytesOf = (i, n = 64) => Uint8Array.from({ length: n }, (_, k) => (i * 7 + k) & 255);
+const same = (a, b) => a !== null && a.length === b.length && a.every((x, k) => x === b[k]);
+const opened = (root, s = series) => openCache(s, { root: async () => root });
+
+/** A frame written is listed by the next open of the series and reads back as its bytes; another identity keeps none. */
+async function aReopenListsWhatWasWritten() {
+  const root = standInRoot();
+  const first = await opened(root);
+  await first.write(3, bytesOf(3));
+  const again = await opened(root);
+  check(again.has(3) && same(await again.read(3), bytesOf(3)), "a reopen lists frame 3 and reads its bytes");
+  const other = await opened(root, { ...series, identity: "re-ingested" });
+  check(!other.has(3) && (await other.read(3)) === null, "a series of another identity keeps none of the old frames");
+}
+await aReopenListsWhatWasWritten();
+
+/** Test 5: a kept frame with one byte flipped reads as a miss and its entry is gone. Mutant: `read` skips the hash. */
+async function aFlippedByteIsAMiss() {
+  const root = standInRoot();
+  await (await opened(root)).write(5, bytesOf(5));
+  const file = await frameFile(root, series.key, 5);
+  file.bytes[10] ^= 1;
+  const reopened = await opened(root);
+  check((await reopened.read(5)) === null, "a flipped byte reads as a miss");
+  check(!reopened.has(5) && (await frameFile(root, series.key, 5).catch(() => null)) === null, "and the entry is gone");
+}
+await aFlippedByteIsAMiss();
+
+/**
+ * Test 6: a quota refusal sends that write and the later ones to memory, deletes nothing, and the frames already on
+ * disk still read. Mutant: the refusal empties the series' directory. (No eviction: provisional, cache-plan.md §11.11 question 5.)
+ */
+async function aFullStoreKeepsLaterFramesInMemory() {
+  const root = standInRoot(200);
+  const other = await opened(root, { key: "https://x.invalid/other", identity: "another series" });
+  await other.write(0, bytesOf(0));
+  const cache = await opened(root);
+  await cache.write(1, bytesOf(1));
+  await cache.write(2, bytesOf(2));
+  check(!cache.onDisk(), "the refusal turns the store to memory");
+  await cache.write(3, bytesOf(3));
+  check([1, 2, 3].every((i) => cache.has(i)), "the refused frame and the next are kept");
+  check(same(await cache.read(1), bytesOf(1)) && same(await cache.read(2), bytesOf(2)) && same(await cache.read(3), bytesOf(3)), "each reads back");
+  check(same(await other.read(0), bytesOf(0)) && (await frameFile(root, series.key, 1).catch(() => null)) !== null, "nothing on disk is deleted");
+}
+await aFullStoreKeepsLaterFramesInMemory();
+
+/** Test 7: OPFS refused at open serves from memory, which keeps no frame past MEMORY_BYTES. Mutant: no bound. */
+async function noStoreKeepsOneSeriesInMemory() {
+  const cache = await openCache(series, { root: async () => Promise.reject(new DOMException("no OPFS here", "SecurityError")) });
+  check(!cache.onDisk(), "OPFS refused, the cache is memory");
+  await cache.write(0, bytesOf(0));
+  check(same(await cache.read(0), bytesOf(0)), "a frame kept in memory reads back");
+  const half = MEMORY_BYTES / 2;
+  await cache.write(1, new Uint8Array(half));
+  await cache.write(2, new Uint8Array(half));
+  check(cache.has(1) && !cache.has(2), `a frame past ${MEMORY_BYTES} bytes is not kept`);
+  check(cache.room() === MEMORY_BYTES - half - 64, `its room is what memory has left (${cache.room()})`);
+}
+await noStoreKeepsOneSeriesInMemory();
+
+/** Test 8: a frame read while its write is in flight is read from the pending copy. Mutant: no pending copy. */
+async function aWriteInFlightIsRead() {
+  const cache = await opened(standInRoot());
+  const writing = cache.write(4, bytesOf(4));
+  check(cache.has(4) && same(await cache.read(4), bytesOf(4)), "frame 4 reads while its write is in flight");
+  await writing;
+}
+await aWriteInFlightIsRead();
+
+/**
+ * Keep-ahead's rule 4: a frame dropped while its write waits is not kept, and one on disk is removed. Mutants: a
+ * write lands after its drop; drop leaves the file. ask-model.md §12.1
+ */
+async function aDroppedFrameIsGone() {
+  const root = standInRoot();
+  const open = Promise.withResolvers();
+  const cache = await openCache(series, { root: async () => root, quiet: () => open.promise });
+  const writing = cache.write(6, bytesOf(6));
+  check(cache.waitingPeak() === 64, `its bytes wait for the write (${cache.waitingPeak()})`);
+  await cache.drop(6);
+  open.resolve();
+  await writing;
+  check(!cache.has(6) && (await frameFile(root, series.key, 6).catch(() => null)) === null, "a frame dropped while its write waits is not kept");
+  await cache.write(7, bytesOf(7));
+  await cache.drop(7);
+  check(!cache.has(7) && (await frameFile(root, series.key, 7).catch(() => null)) === null, "a frame on disk is removed");
+}
+await aDroppedFrameIsGone();
+
+/** A cache on `root` whose write of frame 6 is dropped while it is on disk; `hold()` then holds later writes. */
+async function racedDrop(root) {
+  let held = Promise.resolve();
+  const gate = Promise.withResolvers();
+  const cache = await openCache(series, { root: async () => root, quiet: () => held });
+  const dir = await (await root.getDirectoryHandle("coded")).getDirectoryHandle(encodeURIComponent(series.key));
+  const get = dir.getFileHandle.bind(dir);
+  dir.getFileHandle = async (name, options) => (name === "6" && options?.create && (await gate.promise), get(name, options));
+  const writing = cache.write(6, bytesOf(6));
+  await new Promise((r) => setTimeout(r, 0));
+  await cache.drop(6);
+  gate.resolve();
+  await writing;
+  return Object.assign(cache, { hold: () => (held = new Promise(() => {})) });
+}
+
+/**
+ * A frame dropped while its write is on disk is not listed and its file is removed, and its bytes leave the waiting
+ * count once; one that fills the store is not kept in memory. Mutants: each `current()` check removed.
+ */
+async function aDropRacingAWriteWins() {
+  const root = standInRoot();
+  const cache = await racedDrop(root);
+  check(!cache.has(6) && (await frameFile(root, series.key, 6).catch(() => null)) === null, "a frame dropped while its write is on disk is not kept");
+  cache.hold();
+  cache.write(7, bytesOf(7));
+  cache.write(8, bytesOf(8));
+  check(cache.waitingPeak() === 128, `a dropped write leaves the waiting count once (${cache.waitingPeak()})`);
+  const full = await racedDrop(standInRoot(50));
+  check(!full.has(6) && full.onDisk() === false, "a frame dropped while its write fills the store is not kept in memory");
+}
+await aDropRacingAWriteWins();
+
+console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok");
+process.exit(failed ? 1 : 0);

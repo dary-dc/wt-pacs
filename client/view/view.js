@@ -32,7 +32,7 @@ export class View {
    * `lab`, none in the product: lab/viewer/levers.js names its fields.
    */
   /** `booted`, from `View.boot()`; `paintAfterPair`: nothing is painted until `paired()`. */
-  constructor(booted, canvas, { meta, fillMode, size, emit, paintAfterPair = false, lab = {} }) {
+  constructor(booted, canvas, { meta, fillMode, keepAhead = false, size, emit, paintAfterPair = false, lab = {} }) {
     const { watch, settle, check } = lab;
     this.#n = meta.frameCount;
     this.#worker = booted;
@@ -52,7 +52,7 @@ export class View {
       else r.resolve(data.value);
     };
     const offscreen = canvas.transferControlToOffscreen();
-    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, fillMode, size, paintAfterPair, lab: { settle, check } }, [offscreen]);
+    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, fillMode, keepAhead, size, paintAfterPair, lab: { settle, check } }, [offscreen]);
     this.#emit = emit;
     this.#watch = watch;
     if (booted.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);
@@ -85,7 +85,7 @@ export class View {
     const { port1, port2 } = new MessageChannel();
     downloader.postMessage({ kind: "link", port: port1 }, [port1]);
     if (kind === "connect") {
-      const { writer, holdEveryOther, ...own } = config;
+      const { holdEveryOther, ...own } = config;
       refuseUnstartable(own);
       startAndDial(downloader, url, certHash, { ...own, fill: undefined, want: firstWant });
     }

@@ -1,6 +1,8 @@
 # Defaults
 
 Every default the product ships, on `claude/unified` at `b059388b6` (2026-11-24): what runs when nobody sets anything.
+A row the owner's answers of 2026-11-30 to 12-02 move says so in place, with the change that builds it
+([`client/design.md`](client/design.md) §Decided holds the decisions).
 Each row names its value, where it is set, and the measurement that chose it, or says **chosen by no measurement**
 with why the value stands. A *why it stands* clause is labelled: **code** (the code's own reason, read at the line),
 **derived** (follows from other values or a rule), **harmless** (any nearby value serves, and why), or **untested**
@@ -30,12 +32,12 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 | `--stream-mode` | `shared` | `server.rs:49` | `docs/adr/stream-shape.md` §Decision: "**One shared uni stream per session is the default** (`--stream-mode shared`)." | measured |
 | `--opening-ask` | on | `server.rs:58` | `docs/ARCHITECTURE.md` §The opening ask: "**On by default** since 2026-10-02 (a measured win with no cell against it)" | measured |
 | `--websocket` | off | `server.rs:61` | `docs/WIRE.md` §The WebSocket mapping: "Off by default"; **harmless**: QUIC is the product's link and "one process serves both", so off only leaves the TCP port closed until a deploy asks for it; no measurement chose off | none |
-| `--congestion` | `cubic-restart` | `server/src/transport/tuning.rs:17–18` | `docs/transport/transport-conclusions.md` §3 *The restart sized*: "**The restart keeps its whole win under loss and costs nothing without a blink**" | measured |
+| `--congestion` | `cubic-restart` | `server/src/transport/tuning.rs:17–18` | `docs/transport/transport-conclusions.md` §3 *The restart sized*: "**The restart keeps its whole win under loss and costs nothing without a blink**"; `bbr` stays an option, real links next week (the owner, 2026-12-01, `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2) | measured |
 | `--send-window-bytes` | quinn's default | `tuning.rs:60–61` | `transport-conclusions.md` §3 *Flow-control windows*: "Windows stay at quinn's defaults." | measured |
 | stream receive windows | quinn's default (not set in `server/`) | — | `docs/adr/transport-quic-stream-receive-window-defaults.md`: "**Ship and measure with quinn / wtransport stack defaults for stream flow control.**" | measured |
 | `--max-idle-timeout-ms` | quinn's default (30 s by the ADR; quinn's source not read) | `tuning.rs:63–64` | `docs/adr/transport-idle-sessions.md` (proposed): "The current default is the library's 30 s, which is below the browser's own and leaves no margin." It proposes 60 s, not accepted | none |
 | `--keep-alive-interval-ms` | off | `tuning.rs:67–68` | the same ADR: "Keep-alive is built and **off by default**; nothing changes until this ADR is accepted." | none |
-| `--initial-window-bytes` | quinn's 12 000 | `tuning.rs:73–74` | `docs/transport/link-conditions.md`: "*proposed, opt-in* since row 191 (the owner, 2026-10-13): the default is quinn's 12 000." 38 400 measured better; the owner kept 12 000 | owner |
+| `--initial-window-bytes` | quinn's 12 000 | `tuning.rs:73–74` | `docs/transport/link-conditions.md`: "*proposed, opt-in* since row 191 (the owner, 2026-10-13): the default is quinn's 12 000." 38 400 measured better; the owner kept 12 000, again on 2026-12-01 for the demo, the link work next week's (Amendment 2) | owner |
 | `--initial-rtt-ms` | quinn's 333 ms | `tuning.rs:77–78` | `transport-conclusions.md` §3 *The first timeout, at 1 % loss*: "**Not changed**: the right number is the target's round trip, which this rig cannot stand in for" | none |
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
@@ -82,7 +84,7 @@ is 56 B"), `MAX_FRAME_LEN` 64 MiB (`common/frame-envelope/src/lib.rs:8–9`, "Th
 | `CLIENT` | `ts` | `compose.yml:18`, `:44` | `docs/levers.md`: "both clients: fill 120 against 125 ms … held (TS the default)" | measured (a tie) |
 | `SERIES`, `STUDIES` | `us_cine_smoke`, `../fixtures/us_cine_smoke` read-only | `compose.yml:15`, `:20` | the smoke fixture; **harmless**: the repository's own fixture, so `compose up` serves something with nothing set; a deployment names its own | none |
 | `WT_URL`, `EXACT_WT_URL`, `EXACT_SERIES` | `https://127.0.0.1:4433/`, `…:4434/`, empty | `compose.yml:16`, `:41–42` | **derived**: the loopback address of the two published ports (the server's 4433, the exact service's 4434), matching `PUBLISH_ADDR`; an empty `EXACT_SERIES` means no pair | none |
-| `PUBLISH_ADDR` | `127.0.0.1` | `compose.yml:23–24`, `:49–50`, `:66–67` | **derived**: nothing is published off the host unless the operator asks for it | none |
+| `PUBLISH_ADDR` | `127.0.0.1` | `compose.yml:23–24`, `:49–50`, `:66–67` | **derived**: nothing is published off the host unless the operator asks for it; the demo's deploy uses the host network instead (the owner, 2026-12-01, `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2), which `compose.yml` does not yet say | none |
 | `TLS_PORT`, `TLS_DIR` | 443, `./no-tls` (HTTP on 8765 only) | `compose.yml:67`, `:64` | **harmless**: the page is served over TLS only when the operator supplies a certificate, then on HTTPS's usual port | none |
 | `MEMLOCK` | 64 MiB | `compose.yml:12`, `:38` | `deploy/README.md`: "64 MiB: ~7 500 rings at 8.7 KiB, for this uid"; raising it "Not measured here" | theory |
 | `NOFILE` | 65535 | `compose.yml:13`, `:39` | `deploy/README.md`: "≥ sessions that miss + sockets" | theory |
@@ -157,11 +159,12 @@ The receiver has no port or AE title: it takes two directories (`ingest/receiver
 | default | value | set at | chosen by | kind |
 | --- | --- | --- | --- | --- |
 | `?view` | removed 2026-12-02: the view worker is the one view, `?view=page` refused by name | `client/viewer/viewer.js:26–27` | `docs/lines/client.md` §One view; round 2's read, row VIEW-DECISION | measured |
+| `?client` | the transport file's `client`, else `ts` (`wasm` and `ws` allowed; anything else refused) | `client/viewer/head.js:22–23` | the owner, 2026-12-01 (queue of 11-30, Amendment 2): the WebSocket "selectable from the URL for comparison, off by default" | owner |
 | `?fill` | on; only `0` turns it off | `viewer.js:57` | DEFAULTS-FIND item 8: "an asking pattern of the product", not a lever; no measurement | none |
 | `?overlay` | off; only `1` turns it on | `viewer.js:118` | the owner, 2026-11-09 (`docs/client/design.md` §Decided): "a developer overlay behind a toggle" | owner |
 | lab parameters | refused where `lab/` is not served | `client/viewer/head.js:5–8` | a rule (`client/README.md` §The viewer), not a value | — |
 | transport client | `ts` when the transport file names none | `head.js:21–22` | `docs/levers.md`: "both clients: fill 120 against 125 ms … held (TS the default)" | measured (a tie) |
-| frame cache | none | `viewer.js:29` | `client/README.md`: "There is no cache by default"; `design.md` §Open: "The cache stays off." (no arm passed its bar) | measured |
+| frame cache | on: the downloader keeps each frame's coded bytes once its decode did not fail, a file a frame in OPFS (memory where OPFS refuses), no eviction, the exact series' frames too; a lab's `?opts={"cache":false}` turns it off | `viewer.js:150–151`, `:163`, `:202` | the owner's answers, `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2, on [`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11; no store passed every pre-registered bar (*corrected 2026-12-02*: this row said "none" until the cache was built on 2026-12-01) | owner |
 | HTJ2K decoder build | OpenJPH, single-threaded | `viewer.js:137–139` | `docs/decode/README.md`: "**Adopted: the single-threaded build**, faster than the package in every cell" | measured |
 | the exact series' client | one decoder, no fill | `viewer.js:185–186` | stated in `client/README.md`; **derived**: an exact frame is asked only when the reader asks for it (`docs/client/design.md` §Decided), so a fill or more decoders would fetch and decode frames nobody asked for | none |
 | cine period | the series' frame time, else 100 ms | `viewer.js:206` | `docs/ingest/metadata-draft.md`: "100 ms a frame when both absent"; **harmless**: it applies only to a series that carries no timing, and sets playback speed, not what is fetched | none |
@@ -182,7 +185,7 @@ The receiver has no port or AE title: it takes two directories (`ingest/receiver
 | `startOnNeed`, `readMin`, `recycleAtBytes`, `shortRuns` | off | `downloader.js:151`, `:569`, `:219`, `:266` | `docs/levers.md` and `ARCHITECTURE.md`: each measured or proposed, none adopted | measured, not adopted |
 | `wireBuffers` | `decoders × perDecoder + 2` | `downloader.js:567` | `docs/decode/README.md` §The wire buffer ring: "**The size stays `decoders × perDecoder + 2`.** 2, 8 and 16 on both shapes, n = 5: **peak does not move with the size**"; desktop Chrome 148, loopback, an 87-frame series | measured |
 | close deadline | 1 000 ms | `client/transport/consumer.js:7` | `ARCHITECTURE.md` §Closing a client: "after 1 s if it never does (a downloader wedged in a long task)"; **code**: only a wedged downloader is waited for; **untested** | none |
-| `VIEW_MEMORY` | 256 MiB of decoded frames a tab | `client/view/controller.js:7` | `docs/client/evidence/what-a-view-asks-for.md`: "**M, the budget.** **Assumed**"; the owner left the number to the sessions; its size per device class is phase 2's measurement | none (assumed) |
+| `VIEW_MEMORY` | 256 MiB of decoded frames a tab | `client/view/controller.js:7` | `docs/client/evidence/what-a-view-asks-for.md`: "**M, the budget.** **Assumed**"; the owner left the number to the sessions; its size per device class is phase 2's measurement. The owner, 2026-12-01: it stays the line above which a read counts a cost, and every memory difference is reported in full beside it (Amendment 2) | none (assumed) |
 | the window | 256 MiB ÷ a frame's decoded bytes | `controller.js:31–36` | the same section | theory |
 | want order | nearest first, capped at the window with no cache | `controller.js:22–28` | `docs/levers.md`: "Asks first, centre-out \| rows 65, 120: 0.30–0.77" | measured (for asks) |
 | progress interval | 100 ms | `client/view/view-worker.js:12` | `frame-store-owner.md`: "at most every 100 ms"; **harmless**: progress is a display, and the last frame is reported at once (`view-worker.js:11`) | none |
@@ -196,8 +199,11 @@ The receiver has no port or AE title: it takes two directories (`ingest/receiver
 
 Every client measurement cited is on cloud hosts in headless Chromium with software rendering; none chose a value on a
 phone. The decoder count's phone value waits on cell 1 on a second phone (`docs/decode/mobile/device-model.md`: "§4
-stays derived until a second phone runs cell 1"); the view worker is not the default, and its guard is cell 3's 52 ms
-bound, an *assumption* (`docs/phone-rows/next-round.md`).
+stays derived until a second phone runs cell 1"); the view was chosen on one phone and one laptop: round 2
+(2026-12-01) picked the view worker for both (`claude/phone-run-2:docs/phone-rows/round-2.md`), the one view by
+decision (built by PR 466). `?fill`: the owner, 2026-12-01, a small series fills whole and a large one uses the
+scroll window, whose v0 removes `?fill` if adopted (`claude/window-v0:docs/client/evidence/ask-model.md` §12, not
+built).
 
 ## What this table finds
 

@@ -11,12 +11,9 @@ export function levers(q) {
   if (q.get("trace") && q.get("trace") !== "sawtooth") throw new Error(`refused: trace ${JSON.stringify(q.get("trace"))} — sawtooth`);
   const opts = q.get("opts") ? JSON.parse(q.get("opts")) : {};
   if ("digests" in opts && !(Array.isArray(opts.digests) && opts.digests.length)) throw new Error("refused: opts.digests — a list of the frames' digests; the frame check cannot be turned off");
-  const writer = q.get("writer") ?? undefined;
-  const set = { ...opts, writer, pixels: opts.pixels === "transfer" };
+  const set = { ...opts, pixels: opts.pixels === "transfer" };
   const start = STARTS.find((k) => k in opts);
   if (start) throw new Error(`refused: ${start} — the one start order now, no setting`);
-  // The page dials, so the decoders, told to keep frames only once the cache is open, cannot be the writer.
-  if (writer !== undefined && !["store", "view"].includes(writer)) throw new Error(`refused: writer ${JSON.stringify(writer)} — store or view`);
   for (const k of ["settle", "after"]) if (q.has(k) && !q.get("post")) throw new Error(`refused: ?${k} without ?post — the rig's`);
   const settle = q.get("settle") ?? "fence";
   if (!["fence", "read"].includes(settle)) throw new Error(`refused: settle ${JSON.stringify(settle)} — fence or read`);
@@ -28,7 +25,6 @@ export function levers(q) {
     opts,
     transport: q.get("wt") ? { wt_url: q.get("wt"), cert_sha256: q.get("hash") } : undefined,
     metadata: q.get("metadata") ?? undefined,
-    writer,
     ...(q.get("post") && totalTime(q.get("post"), q.get("origin"), settle, opts, q.get("fill") === "0" ? Number(q.get("after") ?? 0) : 0, Boolean(q.get("trace")), tasks, spans)),
     ...(seconds && { cine: cineOf(seconds * 1000) }),
     ...(q.get("trace") && { trace: { steps: sawtooth, everyMs: STEP_MS } }),
