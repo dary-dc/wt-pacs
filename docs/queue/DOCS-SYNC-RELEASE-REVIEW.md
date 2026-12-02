@@ -1,10 +1,10 @@
 state: started
 started: 2026-12-02 13:46 UTC
-heartbeat: 2026-12-02 13:52 UTC
+heartbeat: 2026-12-02 14:02 UTC
 by: nasNzVT1
 outputs: (pending) findings in PR 467's body; merged by the rule
 ## Resume
-Merged tree claude/docs-sync-release-merged a19c268fb (merge b0184d24f of 90cbc2d60 onto eval-release 13ddf0ffe,
-then one minors commit). Sources checked, check_links 0 unresolved. Running: scripts/gate.sh --quick on it.
-Next: if eval-release still 13ddf0ffe and gate OK, git push origin claude/docs-sync-release-merged:claude/eval-release;
-write findings into PR 467's body (gh api -X PATCH repos/dary-dc/wt-pacs/pulls/467 -f body=...), close nothing.
+Merged tree claude/docs-sync-release-merged 8c72c59d5: merge b0184d24f (PR 467 onto 13ddf0ffe), minors a19c268fb and
+one more, then eval-release d3a399998 (PR 451) merged in. gate --quick OK at the minors commit (613 s); re-running on
+8c72c59d5. Next: if eval-release still d3a399998 and gate OK, git push origin 8c72c59d5:refs/heads/claude/eval-release;
+PR 467's body gets the findings (draft in the session scratchpad, rewritable from this file's Result).
