@@ -19,7 +19,7 @@ that PR is still unopened (FIT-SWITCH is blocked on an owner action).
 5. Predictions: Q1 retrodicts FIT-SWITCH (46.1 dB, 2.67); Q2 V beats R under P by >= 4 dB (theory); Q4 most of
    R's gap is the painter's; T1 R first <= 0.85 x V on CLEAN; T4 V shows the whole window ~1.25x sooner on LTE and
    LOSS (derived: bytes shares 0.216 vs 0.271), the rule's weak point.
-6. The rule weighed against six alternatives; recommended for next week if T4 holds: R by geometry and link
+6. The rule weighed against six alternatives; recommended for later if T4 holds: R by geometry and link
    (G >= l*b/d_V: 45 Mbit/s on the cloud host, 97 on the round's phone, derived). Verdict rule written before the run.
 7. Fixtures and limits: three DBT volumes of one dataset, one lossy-sourced 512 x 512 clip; one level built; one
    4-core container, SwiftShader, headless Chromium; relay forms, no radio, no phone; screens assumed; no reader.

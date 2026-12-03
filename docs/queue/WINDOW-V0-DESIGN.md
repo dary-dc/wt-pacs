@@ -33,4 +33,4 @@ slice by how soon you can reach it, decodes the nearest 15 as today, and keeps d
 bytes into the cache (half a megabyte a slice, not 17), up to ten seconds of the link. On home Wi-Fi that is the whole
 view in about two seconds, the old fill under the same rule; on a slow link it is a stretch ahead of you that moves as
 you scroll. The first picture should not change; the scrolling pauses on LTE should go; a far jump during the download
-can wait up to one group longer. It becomes Friday's default only if nothing gets slower and something gets faster.
+can wait up to one group longer. It becomes the release's default only if nothing gets slower and something gets faster.

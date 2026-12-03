@@ -23,4 +23,4 @@ Done. Next: WINDOW-V0-SWAP (its needs are met: WINDOW-V0-TIMED done, the build's
 
 *For the owner:* the bug where "download ahead" re-downloaded one slice forever is fixed: I reproduced it (20 downloads
 in 30 rounds before, 1 after). With the switch off nothing changed. The switch is now in the release, off; whether it
-becomes Friday's default is WINDOW-V0-SWAP's call by the pre-written timing rule.
+becomes the release's default is WINDOW-V0-SWAP's call by the pre-written timing rule.

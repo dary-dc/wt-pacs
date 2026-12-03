@@ -4,9 +4,9 @@ heartbeat: 2026-12-02T02:40Z
 by: e505cb1a
 outputs: claude/phone-run-2 daa20567d (the phone's rows), a733fb701 (cell D's rows and read.txt), 44b7a8de3 (round_read.py under the owner's m1, read-guard-tie.txt), 4b7f4566d (lab/devices/README.md, docs/lines/client.md §Devices)
 ## Resume
-Decided 2026-12-02 02:40 UTC by the coordinator under Amendment 2 ("one view is picked for Friday", by the
+Decided 2026-12-02 02:40 UTC by the coordinator under Amendment 2 ("one view is picked for this release", by the
 evidence): **the view worker, phone and desktop**, as both reads give it. The page view is removed by
-SIMPLIFY-BUILD-VIEW, its last commit tagged `view/page-last`. The owner may overrule on Thursday.
+SIMPLIFY-BUILD-VIEW, its last commit tagged `view/page-last`. The owner may overrule by 12-03.
 Round 2 ran 2026-12-01/02 by round-2.md §The owner's commands, from a local worktree; the laptop's tool differences
 (adb, Node and openssl in podman, Chrome as a Flatpak, the firewall by hand) in lab/devices/README.md §The round.
 This session's part (the data: the run, its rows, the reads, the kit's note, client.md §Devices) is done and

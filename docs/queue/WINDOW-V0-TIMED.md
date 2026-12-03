@@ -21,7 +21,7 @@ Done. Nothing left. Next: WINDOW-V0-SWAP reads §12.14 (refused), then RELEASE-A
   construction); no ultrasound. One 4-vCPU container, SwiftShader, software decode, headless Chromium; decode-bound
   on CLEAN (claims an order there only); userspace relay, LTE without blackout; packets a byte proxy. 650 visits,
   632 kept, 18 void. No phone, Firefox or real link.
-* No owner decision (rule 4's question stays WINDOW-V0-BUILD's, now moot for Friday).
+* No owner decision (rule 4's question stays WINDOW-V0-BUILD's, now moot for the release).
 
 *For the owner:* the "download ahead" switch was timed against today's viewer on two DBT studies over three simulated
 links. When you jump far while it is still downloading ahead, you wait much longer (about 1.5 s more on the LTE-like
@@ -29,4 +29,4 @@ link, 5.5 s more on the lossy one), because the data already sent ahead has to a
 jump to something it already fetched, you wait less (0.3 to 1.5 s less). Once everything was downloaded, reading a
 frame back from the phone's storage was not faster than fetching it again here, so storing ahead did not pay off in
 latency on this machine. By the rule written before the runs, any slowdown blocks it, so it stays an off-by-default
-switch for next week's link work, and the simpler fallback row runs instead.
+switch for the later link work, and the simpler fallback row runs instead.

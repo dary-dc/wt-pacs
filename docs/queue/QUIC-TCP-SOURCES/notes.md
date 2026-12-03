@@ -562,6 +562,6 @@ would give QUIC its edge for us. It cannot resume a connection without a round t
 across a Wi-Fi-to-cellular switch, and our frames ride one ordered stream, so a lost packet holds them back exactly as
 on TCP. What QUIC still wins is about one round trip at the start of each session (roughly 2 against 3), and it is
 reachable through networks that let UDP through, which TCP always is. So on a stable home Wi-Fi or 5G link the
-WebSocket switch we built this week (`?client=ws`) is a fair candidate to measure against WebTransport, with the same
+WebSocket switch built in this release (`?client=ws`) is a fair candidate to measure against WebTransport, with the same
 congestion controller on both; we expect a tie at ordinary rates and a possible WebSocket win only on very fast links,
-especially on a phone. Nothing here changes Friday's default.
+especially on a phone. Nothing here changes the release's default.

@@ -7,7 +7,7 @@ outputs: claude/view-fill-phone a9424daca (docs only: docs/decode/README.md sect
 ## Resume
 
 Done. Nothing left in this row. The phone cells it names (the copyTo buffer reused; the view at 2-4 tile columns; G 1
-against G 8; a per-thread trace of one fill) are not queued: a coordinator or next week's queue decides.
+against G 8; a per-thread trace of one fill) are not queued: a coordinator or a later queue decides.
 
 ## Result
 

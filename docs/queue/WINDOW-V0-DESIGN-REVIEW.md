@@ -28,7 +28,7 @@ No gate run: docs only, no PR opened.
 *For the owner:* the window design is sound in shape: one rule that ranks slices around you, decodes the nearest and
 downloads more ahead as compressed bytes; the old fill is just the case where that reaches the end. But two things it
 leaves unsaid would break it. First, the cache PR 458 built only stores a slice after it has been decoded once (your
-answer last Tuesday, because the AV1 view has no per-slice checksum), while the design deliberately does not decode
+answer of 12-01, because the AV1 view has no per-slice checksum), while the design deliberately does not decode
 the slices it downloads ahead, so as written none of them would be stored. Second, its own numbers say a far jump while
 that download runs gets slower by up to a third of a second on Wi-Fi, which the adoption rule counts as a regression;
 whether the measured jump lands during or after the download decides the verdict, so that timing must be fixed before

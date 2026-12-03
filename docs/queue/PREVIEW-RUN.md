@@ -15,8 +15,8 @@ comment budget ok, the lab's two test files pass.
 4. Quality: V 8-10 dB closer to the whole frame under the painter (55.6 vs 46.1 dB on dbts_b1), more under an area
    filter; Q1, Q2, T1, T5, T6 hold; Q3, Q4, Q5, T3 refuted; T4 fails on dbts_b1 below G_V (R's prefixes got ~27 Mbit/s,
    the model used the exact fill's 11).
-5. Verdict (§7): rule 1 holds on 2 of 3 R cells, ties on the third: not met as written, refuted nowhere. Candidate for next
-   week: geometry and the two shares (theory). Friday's default stays view.
+5. Verdict (§7): rule 1 holds on 2 of 3 R cells, ties on the third: not met as written, refuted nowhere. Candidate for
+   later: geometry and the two shares (theory). The release's default stays view.
 6. Amendments before any counted row (§10): viewable read as held in any form via the worker's metrics; dbts_c1's set 48
    (the view holds 48, not 69); the guard once a run. The guard failed 3 checks on forms this run does not use.
 7. Fixtures and limits: three DBT volumes of one dataset, one lossy-sourced 512x512 clip; one volume about 2x a phone;
@@ -28,5 +28,5 @@ fast on a fast link and somewhat faster on a mobile-like one, and was never slow
 smaller volume whose view is unusually small (9 % of the exact bytes against the level's 27 %), the view filled two to
 three times faster on slow links. The view also looks closer to the final frame: about 9 dB, because half-size drops
 detail the screen can still show, and a better painter would not close that gap. So which preview wins depends on how
-the two sizes compare, not on screen geometry alone; that is the rule worth testing on a phone next week. The view
+the two sizes compare, not on screen geometry alone; that is the rule worth testing on a phone later. The view
 stays the default. Owner decisions: none.

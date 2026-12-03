@@ -24,9 +24,9 @@ Done. Nothing left. RELEASE-ASKS-FIRST-REVIEW did not wait for this.
   decode, a userspace relay, no phone, Firefox or real link; nothing re-timed by this review.
 * No owner decision.
 
-*For the owner:* I checked the decision not to make "download ahead" Friday's default, and it holds. The pass mark was
+*For the owner:* I checked the decision not to make "download ahead" the release's default, and it holds. The pass mark was
 written before the test. The test's numbers, recomputed from the raw rows, show that a far jump while frames are still
 being sent ahead is 3.5 to 4.6 times slower on the simulated mobile and lossy links. That breaks "nothing may get
 slower", however the noise allowance is read. The bug fix that landed after the timing only matters when the browser's
-storage refuses a frame, so it cannot change this. The switch stays in the release, off, for next week's link work.
+storage refuses a frame, so it cannot change this. The switch stays in the release, off, for the later link work.
 The timing notes are now in the release too.

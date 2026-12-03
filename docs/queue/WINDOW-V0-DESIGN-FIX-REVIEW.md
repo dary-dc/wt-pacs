@@ -25,7 +25,7 @@ PR 458 has merged (CACHE-BUILD-MINIMAL-REVIEW).
 they arrive and checked the first time they are decoded, before anything is shown, so what you see is checked
 exactly as today; this needs your yes, but only before v0 could become a default, since it is built switched off.
 The deciding jump test is now fixed in advance, and its arithmetic checks out: a far jump while the ahead-download
-runs waits behind up to one group, so the honest prediction remains that v0 stays a switch for next week. Two small
+runs waits behind up to one group, so the honest prediction remains that v0 stays a switch for later. Two small
 things go to the build: memory held for writes can grow to the whole series' compressed size (107 MB for the
 largest study) when the decoders stay busy, so it will be shown on screen; and the cache must tell the downloader
 when it could not keep a slice.

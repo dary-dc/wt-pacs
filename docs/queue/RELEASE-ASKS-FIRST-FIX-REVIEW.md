@@ -21,5 +21,5 @@ the body; lines/release.md updated on claude/release-asks-first (83d56fb8c, docs
   container, headless Chromium, software decode, the userspace relay's link models assumed; no phone or real link.
 * For the owner: the fix wrote down its two deep-queue links and its pass rule before running, and its documents match
   the raw rows exactly. Those rows show the rest of the download after a jump taking 6-12 % longer behind a deep
-  router queue, with or without the 6 MiB cap, and any slowdown blocks. So Friday ships the one-stream server, and
-  this PR waits for next week with one question: why about 8 % more packets go out after a jump on that link.
+  router queue, with or without the 6 MiB cap, and any slowdown blocks. So the release ships the one-stream server, and
+  this PR waits for later with one question: why about 8 % more packets go out after a jump on that link.

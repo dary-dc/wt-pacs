@@ -22,7 +22,7 @@ For the owner: QUIC costs about twice TCP's processor per byte, and the browser'
 that slows a download only on links faster than ~500 Mbit/s. Browsers run real QUIC, but a page cannot use what
 would give it the edge for us (resumption, migration), and our frames share one ordered stream, so a loss holds them
 as on TCP. QUIC keeps one round trip at session start. So the WebSocket switch is a fair candidate to measure on fast
-stable links; a tie is expected at ordinary rates. Nothing changes Friday's default.
+stable links; a tie is expected at ordinary rates. Nothing changes the release's default.
 
 ## Resume
 

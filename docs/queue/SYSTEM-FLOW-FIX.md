@@ -24,4 +24,4 @@ Done. Next: SYSTEM-FLOW-FIX-REVIEW (another session), which merges PR 451 by the
 For the owner, in plain words: the system drawing now matches the release branch. A jump's two code paths are drawn
 apart; a refused frame is withheld and the screen cleared, with one more try after a lost connection; the false credit
 to PR 438 is gone, and the page says a frame failing its lossless check is still painted, marked NOT EXACT. It also
-shows the cache now in the release and the view worker as Friday's view. Its review merges it. No owner decision.
+shows the cache now in the release and the view worker as the release's view. Its review merges it. No owner decision.

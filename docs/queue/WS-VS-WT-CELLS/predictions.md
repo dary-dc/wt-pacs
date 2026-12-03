@@ -4,7 +4,8 @@ Brief (`docs/queue-2026-11-30.md` §WS-VS-WT-CELLS, verbatim): "QUIC-TCP-SOURCES
 (`docs/queue/QUIC-TCP-SOURCES/notes.md` §The answer on one screen), with RELEASE-WS-SWITCH's URL setting: a fill and
 the scroll on the cloud relay, CLEAN and a lossy profile, WebSocket against WebTransport, interleaved, client
 telemetry only; its predictions written first. A cloud host is not a fast real link and its CPU is not a phone's: say
-so in the verdict, which informs next week's real-link runs, not Friday's default."
+so in the verdict, which informs later real-link runs, not
+this release's default."
 
 ## The rig (planned)
 

@@ -26,7 +26,7 @@ The memory bound is queued by the coordinator. Cell 3 ran the same night, comple
   in PHONE-ROUND-3D (corrected in place, 2026-11-22): a full-size end batch measured 88,438 bytes, over the keepalive
   quota; with the batch POSTed and awaited, 48 of 48 arrived.
 * Owed check on this round's own loads: Chrome's HTTP cache served older lab code than the served tree in
-  PHONE-ROUND-3D, and round.py's HEAD check does not reach the page; whether tonight's loads ran 3dbe295a3's
+  PHONE-ROUND-3D, and round.py's HEAD check does not reach the page; whether the 2026-11-22 loads ran 3dbe295a3's
   client and lab code is not established (PHONE-ROUND-3D.md, Result).
 * Before/after: thermal 0 -> 1, battery 63 -> 83 % (USB charging), MemAvailable 3.1 -> 3.5 GB; round-*-before.txt
   (the round), round-*-before-dry.txt (the dry run), round-*-after.txt, round-meminfo-*.txt. Wi-Fi 5 GHz, RSSI -29.
@@ -44,7 +44,7 @@ The memory bound is queued by the coordinator. Cell 3 ran the same night, comple
   one) and the OPFS cache is off, so the view holds every decoded frame: dbts_b1 2560x3328, 50 frames, ~17 MB a
   frame at 2 bytes, ~850 MB, against ~2.7 GB MemAvailable on the phone (7 GB) with Facebook, Instagram, WhatsApp
   resident. The bound is the coordinator's to queue (frame-memory-ownership.md's 256 MiB window); nothing changes
-  tonight.
+  in this round.
 * Corrections to SATURDAY.md section 2's expectations, for PHONE-READ: logcat DOES carry codec component names
   (c2.qti.av1.decoder among them; the c2.qti.hevc.decoder traffic is System UI's, pid 4524, not ours), and the
   per-load /proc/<pid>/stat files are NOT empty (420 files): cell 1's route and CPU per process are readable.

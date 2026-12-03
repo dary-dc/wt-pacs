@@ -28,5 +28,5 @@ Done. Nothing owed. No review row: the brief asks for rows and a verdict, no pro
 packets for both alike. On a clean fast link the two were the same: same fill time, same scrolling. On a lossy
 mid-speed link the first picture arrived equally fast on both (TCP was not the round trip slower the theory
 predicted), and the full download varied too much from run to run to name a winner. So on this machine the TCP
-carrier costs nothing, and it gains nothing either; whether TCP wins on a fast real link or a phone is next week's
+carrier costs nothing, and it gains nothing either; whether TCP wins on a fast real link or a phone is a later
 real-link question, not something this cloud box can answer.

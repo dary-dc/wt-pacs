@@ -26,6 +26,6 @@ timed rows stand). Fixtures: the gate's own; node rigs with fake transports and 
 Minors in the PR bodies; 452 m3: PR 458 (the cache) now conflicts with the merged 452 in store/controller/downloader.
 For the owner: five small fixes are now on the release branch: CI green, Firefox colour groups decoded on one
 decoder, an over-size frame refused by name, the neutral "AV1 view" label, and a frame that cannot be delivered
-shown blank instead of the previous slice. One risk to decide after Friday (452 M1, derived, not measured): a link
+shown blank instead of the previous slice. One risk to decide after the release (452 M1, derived, not measured): a link
 drop longer than about 6-30 s leaves the frames then wanted blank until a reload, because the decided rule asks a
 lost frame only once more. Owner question: keep one re-ask, or forget lost frames when the session resumes?

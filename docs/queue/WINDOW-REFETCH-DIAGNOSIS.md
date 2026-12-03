@@ -37,7 +37,7 @@ This is `cache-plan.md` §11.1 path 1, which CACHE-BUILD-MINIMAL replaces (a let
 coded bytes, not the wire): **handed over, not built.** The failing test: `window.test.mjs`'s rocking test with
 pairs `[i, i + 2]` (FIX-REVIEW's count, 18|20 at W = 15: 48 frames in six steps). A margin of M would hold rocks M
 wide at a backward-lead cost (FIX-2 derived that the margin moves the backward switch later); after the cache, a
-rock costs a read and a group's re-decode, not the wire, so a margin is a latency question for after Friday.
+rock costs a read and a group's re-decode, not the wire, so a margin is a latency question for after the release.
 
 **3. The four backward waits at 31, 23, 15, 7** (MEASURE-3 o1, LTE 1× only). Not the client's asking: MEASURE-3's
 rows show no extra bytes on those passes (18.7 MB, 40 frames, the stand-in's count) and 2 to 5 of the group's frames
@@ -47,7 +47,7 @@ decodes only after the whole group has crossed; the group behind is wanted 7 ste
 where 50 Mbit/s would take 0.6 s. **Theory** (Mathis et al. 1997, the loss-limited rate MSS/RTT × 1.22/√p): at 0.1 %
 loss and a 38 ms round trip, ~10 Mbit/s for a loss-based controller, which matches; CLEAN (no loss) does not wait.
 At 4× the steps are slower and the lead covers it. So the link binds: the cure is bytes ahead of the decoded window
-(`cache-plan.md` §11.7, *Bytes ahead of the window*) or next week's link work, not a client fix. The failing check:
+(`cache-plan.md` §11.7, *Bytes ahead of the window*) or the later link work, not a client fix. The failing check:
 `backward.mjs` here (a group's wire longer than the lead: **measured** on the stand-in at 1fdb51eb, 300 ms a frame waits at 31, 23, 15, 7, 0.40 s each, 40 frames, no refetch; 74 ms does not wait; at 400 ms the parent hangs forward on a frame failed by name, cause 1(b)).
 Not run in a browser here; the congestion controller is not identified (quinn's default), so the Mathis fit is
 theory only.

@@ -16,7 +16,7 @@ page 1.002 [0.934-1.069], worker 0.949 [0.887-1.032]; first picture 0.993 / 0.98
 slowdown, no A/A run. Fixtures and limits: 200 x one 160x160 16-bit HTJ2K frame, loopback, headless Chromium on
 SwiftShader, one 4-vCPU container; no DBT, AV1, link, Firefox or phone timed.
 In plain words: leftover experiment switches, all off or unreachable, are gone, so the downloader and AV1 decoder have
-one behaviour each; speed is unchanged on the test series. One switch stays because the demo rehearsal checks the
+one behaviour each; speed is unchanged on the test series. One switch stays because the check on a real link tests the
 fallback decoder with it. Removing the test rig's "opening ask off" default exposed a real bug: a reconnect carrying
 the rest of the fill was never watched for silence, so a dead reconnect would hang instead of retrying; fixed and tested.
 Owner decisions: none.

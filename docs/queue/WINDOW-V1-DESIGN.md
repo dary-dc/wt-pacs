@@ -25,7 +25,7 @@ Done. Nothing left. WINDOW-V1-DESIGN-REVIEW (blind, appended by the coordinator)
 * Fixtures and limits: rows on dbts_b1-q8-g8, dbts_c1-q8-g8-cut (one 4-vCPU container, the relay), one phone on
   home Wi-Fi; bytes on 15 DBT volumes and 5 ultrasound series; reading paces from published studies. Nothing run.
 * **Owner** (§13.7, each recommended): O1 last painted frame, labelled, current only; O2 DBT at G 1; O3 exact on
-  request for Friday; O4 the wire change (steps 7, 8) yes, next week; O5 keep before first decode yes.
+  request in this release; O4 the wire change (steps 7, 8) yes, later; O5 keep before first decode yes.
 
 *For the owner:* the window decides what is downloaded and decoded while you scroll. Last night's four studies each
 found one fault; this puts their fixes in one order: your request first on the wire and never stopping the download

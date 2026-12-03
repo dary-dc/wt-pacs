@@ -161,7 +161,7 @@ line rate, or at G ≈ 6 Mbit/s on LOSS), not a prediction of a jump.*
 
 Nothing on the list touches the RTT, the asked group's own bytes F (WINDOW-V1-GROUPS' question: groups of one make F a
 single frame) or the client's decode queue C (WINDOW-V1-KEPT-READ's). Q for the decode part's own fill is the congestion
-controller's, next week's link work.
+controller's, the later link work.
 
 ## 6 · Ranked, and what it changes in the design
 

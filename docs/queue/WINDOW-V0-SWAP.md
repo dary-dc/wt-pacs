@@ -29,5 +29,5 @@ RELEASE-ASKS-FIRST is due now (the swap refused).
 *For the owner:* the "download ahead" switch was judged by the pass mark written before it was timed: nothing may get
 slower, something must get faster. A jump to a frame it had already fetched got faster, but a far jump while it was
 still downloading got 1.5 to 5.5 s slower on the simulated mobile and lossy links, because frames already sent ahead
-arrive before the one you asked for. So it stays an off-by-default switch for next week, when the jump can be given a
-faster lane, and Friday's viewer keeps today's behaviour.
+arrive before the one you asked for. So it stays an off-by-default switch for the later link work, when the jump can be given a
+faster lane, and the release's viewer keeps today's behaviour.

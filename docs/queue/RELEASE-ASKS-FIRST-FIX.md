@@ -16,15 +16,15 @@ that asks first stays out.
 * *Measured*, A: fill after a jump worse, DEEP103 J1 x1.062, DEEP18 J1 x1.071, J3 x1.057; jumps tie or better.
 * *Measured*, A6 (6 MiB send window) on all five forms: worse in seven cells (fill DEEP18 J1 x1.120, J3 x1.064,
   DEEP103 F x1.100, LTE X x1.080; jump CLEAN J1 x1.097, J3 x1.067, DEEP103 J3 x1.066); LTE/LOSS jumps x0.18-0.58.
-* **Rule: both fail; asks first stays out of the 2026-12-04 release**; PR 473 stays a draft for next week.
+* **Rule: both fail; asks first stays out of the 2026-12-04 release**; PR 473 stays a draft for later.
 * At 18/800 A and A6 send ~7.8 % more packets after a jump (~0.87 MB): measured, not explained.
 * Gate full on bd0aee356 (tip 8233112a7 merged) green; the decoders' rebuild via mirror.gcr.io after Docker Hub's 429.
 * Fixtures/limits: dbts_b1-q8-g8 + dbts_b1 (one DBT volume); F fills the ~7.5 MB window; one 4-vCPU container,
   headless Chromium, software decode; relay voids 38/189 deep visits at 103 Mbit/s (host's edge); no phone/real link.
-* Owner: nothing to decide (the rule decided); next week's queue holds the extra-bytes question.
+* Owner: nothing to decide (the rule decided); a later queue holds the extra-bytes question.
 
 *For the owner:* one stream per frame makes a jump during a download two to five times faster on lossy and mobile
 links, but on links whose router keeps a deep queue (common on home Wi-Fi) the rest of the download after a jump came
 6-7 % slower, because the server sent about two frames' worth of extra data; capping the server at 6 MiB, as the old
-evidence did, did not help and slowed a few other cells. Any slowdown blocks a change, so Friday ships today's
-one-stream server and this change waits for next week.
+evidence did, did not help and slowed a few other cells. Any slowdown blocks a change, so the release ships today's
+one-stream server and this change waits for later.

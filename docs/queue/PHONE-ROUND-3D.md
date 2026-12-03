@@ -6,7 +6,7 @@ outputs: claude/phone-run f5252051 (the beacon fix), f96e38a9 (docs/phone-rows/r
 Cell 3 alone with the beacon fix, at the owner's ask. RUN_CODE moved for cell 3 only, by the lab-only commit
 f5252051 (lab/devices beacon.js, round-page.js, beacon.test.mjs, README.md): the load's last batch is POSTed and
 awaited (5 s timeout, then sendBeacon; a drain record names the path). The plan was regenerated at f5252051:
-target/round3d/plan.json equals tonight's target/round/plan.json in every load (all 144), gapS, fillS, afterS,
+target/round3d/plan.json equals the main round's target/round/plan.json in every load (all 144), gapS, fillS, afterS,
 budgetsS and servers (paths aside); only the commit differs. loads [92:140], a fresh Chrome per load gated on the
 verdict, smoke = the first 2 loads.
 Done. PHONE-READ reads round3d/: beacon-cell3.jsonl (steps 0-15 = round loads 92-107) and beacon-cell3-rest.jsonl
@@ -20,7 +20,7 @@ Done. PHONE-READ reads round3d/: beacon-cell3.jsonl (steps 0-15 = round loads 92
   (64 KiB, from memory); labels grow with the frames shown (240-250 a load). The dry run's --quick cell 3 (3 steps,
   2 s cine) made ~24 KB, under it.
 * Deviations and incidents: (1) RUN_CODE moved for cell 3 only, by the lab-only f5252051; the plan regenerated
-  there equals tonight's in every load, gapS, fillS, afterS, budgetsS and servers (paths aside). (2) Three aborted
+  there equals the main round's in every load, gapS, fillS, afterS, budgetsS and servers (paths aside). (2) Three aborted
   starts, kept in round3d/aborted-start*/: twice a restored tab at /next?after=1 hit the new runner ("load ended 1",
   host failed), fixed by closing the round's tabs over DevTools; once the page ran Chrome's CACHED old beacon.js (no
   drain; DevTools Runtime.evaluate showed it), fixed by Network.clearBrowserCache (cached copies only, all sites).
@@ -35,4 +35,4 @@ Done. PHONE-READ reads round3d/: beacon-cell3.jsonl (steps 0-15 = round loads 92
   clock (load opened to /next) only feeds the cell budget, the stopping rule; every counted figure is the page's own
   records (frameChange, cine, exactFrame), and the drain's POST time falls after the verdict.
 * For every round: Chrome's HTTP cache can serve older client/lab code than the served tree, and round.py's HEAD
-  check does not reach the page. Tonight's main round should be checked for it; a cache-buster or no-store is owed.
+  check does not reach the page. The 2026-11-22 main round should be checked for it; a cache-buster or no-store is owed.
