@@ -1,12 +1,15 @@
 state: started
 started: 2026-12-03 04:26 UTC
-heartbeat: 2026-12-03 04:27 UTC
+heartbeat: 2026-12-03 04:36 UTC
 by: BF8nV3bH
 outputs: claude/deploy-steps (from claude/eval-release)
 ## Resume
-Branch claude/deploy-steps from claude/eval-release 759e4a11a (nothing pushed yet). Doing: images building in this
-cloud container (dockerd started by hand; REGISTRY=mirror.gcr.io/library, build_ca = the sandbox proxy's CA, HTTPS
-proxy as build args, plain HTTP direct: the proxy answers 405 to apt's http). Next: deploy/README.md's first section
-(one screen), the checks from outside, what goes wrong; host-network override; supplied certificate for the server;
-run from nothing with a test CA; push; PR into claude/eval-release; append DEPLOY-STEPS-REVIEW is already a row.
+Pushed on claude/deploy-steps: 35b69fecf (compose.host.yml; TLS_DIR also at /supplied for server and exact; check.mjs
+keeps a host's ?series= and knows ?client=ws), then build.sh's binaryen per architecture. Run here (x86-64, docker 29.9.3
+started by hand, test CA in Chromium's NSS store, demo.test -> 192.0.2.2 in /etc/hosts, two grey HTJ2K series of 3 and 7):
+page, list, transport file, WS upgrade 101, check.mjs 7/7 and 3/3 over WebTransport (Chromium needs
+--webtransport-developer-mode for a test CA on QUIC: ERR_QUIC_CERT_ROOT_NOT_KNOWN), 7/7 over ?client=ws; renewal by
+restart server web (both ports new serial); mutants killed (no /supplied: ws 1006; old pageOf: no result).
+Running: ARM64 web image under qemu (log /tmp/claude-0/ds/arm-web.log, may be lost). Next: deploy/README.md's first
+section, checks, what goes wrong; the gate; the PR.
 ## Result
