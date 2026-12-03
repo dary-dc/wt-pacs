@@ -452,6 +452,110 @@ What holds: one model per arm, each term sourced and labelled; every cell placed
 form; the pinned frame set; a check against measured rows. The fix's own additions (the lone-frame decode *D* = 2*d*,
 the slow start, the 16-frame groups) each reproduce from their sources.
 
+## 12 · Result
+
+*2026-12-03, PREVIEW-RUN (`claude/work-ledger:docs/queue/PREVIEW-RUN.md`). Rows: `preview-run/rows.jsonl` (512 counted
+loads, 09:20–11:29 UTC, commit `c8f9b8a34`, headless Chromium 158, SwiftShader), `calibration.jsonl` and
+`predictions.json` (frozen before the first counted row), `summary.txt` (`lab/resolution-preview/summary.py`),
+`quality.jsonl`, `guard.log`, `mutants.log` (11 mutants, all killed). Every number below is **measured** here unless
+marked; ratios are paired (arm ÷ V in one round), median [min–max] over 8 rounds, read by §7's rule.*
+
+**Where the host saturates.** It did not: the relay's process peaked at 58 % of a core, no load `saturated`. Six loads
+capped at 90 s, all LOSS `dbts_c1` desktop E or R (its exact fill, as §3 forecast); no load errored. The relay's guard
+failed 3 of its checks at the run's start and again after it (`guard.log`): a Gilbert–Elliott pair other than this
+run's (whose burst check passed), a trace queue, and two neighbours on one relay not sharing its rate. This run uses
+none of those forms; the last means the idle exact session beside V had its own rate, not a shared one.
+
+**Timing** (`summary.txt`; V′ ÷ V, the A/A, tied on every cell and clock):
+
+| cell | first R ÷ V | viewable R ÷ V | predicted (first, viewable) | E ÷ V viewable | R ÷ E exact |
+| --- | --- | --- | --- | --- | --- |
+| `dbts_b1` phone CLEAN | **0.56** [0.45–0.74] | **0.46** [0.42–0.52] | 0.80, 0.63 | 1.47 | 0.99, tie |
+| `dbts_b1` desktop CLEAN | **0.52** [0.46–0.65] | **0.45** [0.41–0.50] | 0.80, 0.62 | 1.41 | 1.00, tie |
+| `dbts_c1` desktop CLEAN | 0.82 [0.64–1.00] tie | 0.94 [0.88–1.00] tie | 0.93, 0.95 | 3.09 | 1.00, tie |
+| `dbts_b1` phone LTE | **0.88** [0.83–0.92] | 0.99 [0.74–1.21] tie | 1.03, **2.51** | 6.66 | 1.09, tie |
+| `dbts_b1` desktop LTE | **0.86** [0.82–0.93] | 0.98 [0.78–1.34] tie | 1.02, **2.47** | 7.43 | 0.95, tie |
+| `dbts_c1` desktop LTE | 1.03 [0.48–1.15] tie | **1.87** [1.06–5.29] | 1.08, 2.10 | 14.8 | 1.02, tie |
+| `dbts_b1` phone LOSS | 1.02 [0.63–1.76] tie | 1.43 [1.09–2.65] tie | 1.12, 1.63 | 5.32 | 1.00, tie |
+| `dbts_b1` desktop LOSS | 1.08 [0.80–1.56] tie | 1.26 [0.69–2.60] tie | 1.17, 1.91 | 4.99 | 0.92, tie |
+| `dbts_c1` desktop LOSS | 1.05 [0.96–1.54] tie | **3.23** [2.07–4.12] | none (§10.7) | 11.5 | 1.02, tie |
+
+Bold decides. In milliseconds (medians), `dbts_b1` phone: CLEAN V 548 / 2 172, R 298 / 1 019, E 568 / 3 178 (first /
+viewable); LTE V 1 442 / 3 370, R 1 256 / 3 196, E 1 620 / 22 097. Where R falls back to E (`dbts_a1`, `dbts_c1` phone,
+`usb_cine`) R ÷ E ties on every clock, and E ÷ V on first is ×1.10–1.29 on CLEAN and ×1.12–1.23 on LTE (T2's bands ×0.9–1.25
+and ×1.2–1.6: the CLEAN fallbacks of `dbts_a1` and `dbts_c1`, ×1.29 and ×1.26, sit just above theirs).
+
+**Quality** (`quality.jsonl`, every frame; PSNR all-sample, SSIM, e_N ÷ σ):
+
+| picture against W | `dbts_b1` phone | `dbts_b1` desktop | `dbts_c1` desktop |
+| --- | --- | --- | --- |
+| R, painter (P) | 46.1 dB, 0.990, 2.67 | 46.1, 0.991, 2.35 | 46.4, 0.994, 1.68 |
+| V, painter (P) | 55.6, 0.998, 0.95 | 55.6, 0.998, 0.82 | 54.4, 0.997, 1.04 |
+| R, area (M) | 49.2, 0.996, 2.82 | 50.6, 0.997, 2.20 | 47.5, 0.997, 1.84 |
+| V, area (M) | 60.9, 0.999, 0.83 | 62.9, 1.000, 0.65 | 59.1, 0.999, 0.94 |
+| S, level 2 stretched (P) | — | 40.7, 0.975, 3.29 | — |
+
+In-window PSNR runs 3–4 dB under the all-sample figure on every row (`dbts_b1` phone: R 42.5, V 51.0 under P). V at
+full size: `dbts_b1` 52.05 dB (the quality study's 52.05, reproduced), e_N ÷ σ 1.74; `usb_cine` 50.3 dB, and 53.0 (P) and
+51.4 (M) enlarged.
+
+**The predictions, read.**
+
+* **Q1 holds** to the digit on all three R cells: the script and the low band are FIT-SWITCH's. **Q2 holds**: V − R
+  under P is 9.5 dB on `dbts_b1` (both screens), 8.0 on `dbts_c1` desktop. **Q3 is refuted**: V's e_N ÷ σ under P falls
+  45–55 % below its full-size value (1.74 → 0.95 and 0.82), not within ±15 %: the painter's shrink averages V's coding
+  error away faster than it averages the frame's noise. R's stays above 1.03 (Q3's second half holds). **Q4 is refuted**
+  in 3 of its 4 parts: R's PSNR rises 3.1 and 4.5 dB under M on `dbts_b1` but 1.1 on `dbts_c1`; R's e_N ÷ σ rises on
+  two cells; V gains more than R everywhere (+5.3 to +7.3 dB). So R's gap is the preview's own (the detail level 1
+  removes), not the painter's aliasing: §8 is not triggered by this run. **Q5 is refuted**: `usb_cine` enlarged reads
+  2.7 dB (P) and 1.2 dB (M) above its full-size PSNR, not within 1 dB.
+* **T1 holds** (×0.56 ≤ 0.85 on CLEAN; ×0.88 within 0.80–1.00 on LTE). **T2 holds** but for the two CLEAN fallbacks just
+  above its band. **T3 is refuted** in direction, not in decision: LOSS first ties on both `dbts_b1` cells where
+  ×1.12–1.17 (V faster) was predicted. **T5 holds**: R ÷ E on *exact* ties on every cell (medians 0.92–1.09), and the
+  bytes are equal (median 1.000, every load within 2 %); LOSS `dbts_c1` desktop's *exact* is read on 2 rounds, the rest capped. **T6 holds**: `usb_cine` first E ÷ V ties on CLEAN, *viewable* E ÷ V ×5.5 on LOSS (≥ 3).
+* **T4 does not hold.** It holds on `dbts_b1` CLEAN (above *G*_R: R ×0.46, faster than predicted) and on `dbts_c1`
+  desktop LTE (below *G*_V: V ×1.87). It fails on `dbts_b1` below *G*_V: LTE was predicted V faster ×2.5 and ties; LOSS
+  ×1.6–1.9 and ties. And `dbts_c1` desktop CLEAN, the near call, ties. **Why the model missed on `dbts_b1` LTE**
+  (derived from the rows): the model priced R's prefixes at E's goodput, *G* = 11 Mbit/s from a whole exact fill; R's
+  15 prefixes (8.7 MB) reached *viewable* at ~27 Mbit/s, the view's own rate. A whole fill of 2 MB frames over 0.1 % loss
+  gets less than half the goodput its first 9 MB do (FIT-SWITCH's "~12 of 50 Mbit/s not explained" is the same effect;
+  not explained here either). *G* is a property of the transfer's size and order, not of the link alone.
+
+**The verdict, by §7.**
+
+1. **R is the better first picture where it decides, and is never worse.** On `dbts_b1`, both screens, R ÷ V *first*
+   decides below 1 on CLEAN and on LTE; no R cell decides above 1 on *first*. On `dbts_c1` desktop it ties on all three
+   links. So rule 1 holds on two of the three R cells and ties on the third: as written ("on the three R cells") it is
+   **not met**; its premise is refuted nowhere.
+2. **Which looks closer: V, by 8–10 dB under the painter and 11–12 dB under an area filter.** R is exact at half size;
+   what it lacks is the detail the screen could still show (e_N ÷ σ 1.7–2.7 against V's 0.8–1.0). Q4's refutation says
+   the gap is the preview's, not the painter's.
+3. **The rule.** Since (1) is not met on every R cell, it is not kept on rule 3's first branch, and since R does not tie
+   on all three, rule 4 does not apply either: the reading is mixed, by fixture. On `dbts_b1` (the view 22 % of the bytes,
+   the level 27 %) R ties below *G*_V: **geometry alone stands** there. On `dbts_c1` desktop (the depth-cut view 9 %, the
+   level 27 %) V fills the pinned set ×1.9 to ×3.2 faster on LTE and LOSS: geometry alone is **not enough** there. What
+   separates them is the view's share against the level's, which §6's rows do not name: a rule by geometry **and the
+   two shares** (R where shrink ≥ 2 and the level's bytes are not far above the view's; *theory*, from two volumes) is
+   the candidate for next week, measured on a phone and a real link. The geometry-and-link rule of §6 is not supported:
+   the goodput it needs is not the link's (T4's miss).
+
+**Friday's default stays V** (Amendment 2), whatever this run reads; `?delivery=level` stays a setting.
+
+**What this run adds beyond its predictions.** (a) On every slow link the exact series alone is far behind both
+previews on *viewable* (E ÷ V ×5–15 on LTE and LOSS), and on CLEAN ×1.4–3.1: a preview of either kind pays wherever the
+series is large. (b) The S picture (level 2 stretched to the desktop) reads 40.7 dB and e_N ÷ σ 3.3, 5.4 dB under R:
+the "no stretching" rule costs nothing measurable in what was given up. (c) The protocol's premise that the depth-cut
+view holds all 69 frames of `dbts_c1` was wrong as built (§10.6).
+
+**Fixtures and limits.** Three DBT volumes of one dataset and one lossy-sourced 512 × 512 ultrasound clip; one volume
+(`dbts_b1`) has frames about two times a phone screen, and R differs from E on three (fixture, screen) cells, two of them
+one volume. One 4-core cloud container, SwiftShader, headless Chromium 158; no phone, no GPU decode, no Firefox or Safari.
+A userspace relay at ≤ 90 Mbit/s, forms scaled from profiles, seed 1, none a radio; its guard failed three checks on
+forms this run does not use. Screens assumed (1080 × 2100, 1920 × 1080, DPR 1). *viewable* is "held in any form",
+polled every 50 ms (§10.1), not painted. V decoded in software at full precision, not as a phone's hardware returns it.
+Quality by PSNR, SSIM, MS-SSIM and the noise rule (a proxy, *theory*); no reader. Decode times in the model are K2's on
+this host class, and *d*_L is theory.
+
 ## Fixtures and limits
 
 Three DBT volumes of one dataset and one lossy-sourced breast ultrasound clip of 512 × 512; only `dbts_b1` has frames

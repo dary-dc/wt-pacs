@@ -10,3 +10,4 @@ predict: s/Math.ceil(b.w \/ GROUP) \* GROUP/b.w/ -> # fail 1
 predict: s/C + rtt + Math.max(wire(b.prefixes, G), b.w \* dL)/C + Math.max(wire(b.prefixes, G), b.w * dL)/ -> # fail 1
 predict: s/b.w \* (dL + d.E)/b.w * d.E/ -> # fail 1
 predict: s/+ 2 \* dL/+ 2 * d.V/ -> # fail 1
+quality: R and W both under P, dbts_b1 frame 0 on the phone: 46.11 dB (Q1: 45.8-46.5); mutant, W under M: 48.78 dB -> killed

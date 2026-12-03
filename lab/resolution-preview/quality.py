@@ -126,7 +126,8 @@ def main():
     peak = (1 << s.stored) - 1
     table = window_table(s, peak)
     views, vmeta = view_frames(a.series, s.name)
-    shift = (vmeta.get("lossy") or {}).get("cutShift", 0)
+    lossy = vmeta.get("lossy") or {}
+    shift = lossy.get("bitsStored", s.stored) - lossy.get("depth", s.stored)  # a depth cut keeps the top bits: client/decode/depth-cut.js
     back = lambda i: np.clip(views[i].astype(np.float64) * (1 << shift), 0, peak)  # noqa: E731
     full = [scores(back(i), s.frame(i)[..., 0].astype(np.float64), peak, in_window(s.frame(i)[..., 0], table)) for i in range(s.n)]
     print(json.dumps({"set": s.name, "picture": "V", "placement": "full size", "frames": s.n, "cutShift": shift, **summary(full)}), flush=True)
