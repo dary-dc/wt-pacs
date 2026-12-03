@@ -358,6 +358,50 @@ New numbers are derived in `numbers.py`'s `FIX` line.*
   (15:00), later than the review, noted on the same line: O1 open again for a very fast scroll alone; jumps out of scope.
 * **N2**: the opening paragraph gives today's window at G 8 (W 16, two whole groups) beside G 1's 15.
 
+## Re-review (WINDOW-ONE-PAGE-FIX-REVIEW, 2026-12-03)
+
+*Blind: by a session that wrote neither the page, its §Review nor its fix. Read: §Review at `c998d9334`; the fix's commits alone,
+`f792ae706` (this page, one file) and `claude/work-ledger` `3c0b857a7` (`numbers.py`, the `FIX` line added, nothing above it changed);
+`numbers.py` run (its output matches the page); against `claude/work-ledger` `8b8163f41`: WINDOW-V0-TIMED, WINDOW-V1-KEPT-READ and its
+`answer.md` §1, WINDOW-V1-READER §3, Amendments 10 and 11; the relay's LTE in `docs/transport/link-profiles.md` (`delay 19ms rate 50mbit`).
+Nothing built, run or timed. The page has since grown the rules above §The numbers, as corrected; only the fix's lines are judged here.*
+
+**Verdict: no blocker. B1, B2, N1 and N2 are closed by the fix's commits alone.**
+
+* **B1, closed.** Both conditions stand in the read-through row and in *What no window changes*: ~3.9 s from the first picture, 1.2 s
+  with the opening window (2.8 s) held, the proposal's no-wait start ~4.2 s after the open, and today's none. Reproduced (D):
+  49 · (1/5.39 − 1/9.4) = 3.88 s; 0.36 + 3.88 = 4.24 s. The 0.1 s over the review's ~3.8 s is the stream counted from the first picture
+  (0.36 s, its RTT and one decode) rather than from the open: the fix's model is the stricter one.
+* **B2, closed.** Today and the proposal by one derivation at each rate: RTT + one frame's wire + j · max(wire, one decode) + one decode,
+  j from 0 to 7 (D): 0.36 / 1.01 / 1.66 s at 20 Mbit/s, 0.21 / 0.68 / 1.15 at 100, 0.19 / 0.66 / 1.12 at 300; the proposal 0.36 s
+  from the wire and ~0.14 s from the device, marked as needing §13.4 step 4. Under the table, checked against the sources: J1's
+  584 and 1 521 ms (WINDOW-V0-TIMED: "LTE 584 -> 2048 ms", "LOSS 1521 -> 6981 ms"), J2 quoted verbatim ("A frame read back from the
+  cache was no faster than one asked of the link"), LTE 50 Mbit/s with a 38 ms RTT, LOSS 20 Mbit/s, the host named (one 4-vCPU
+  container, software decode, the relay); `dbts_c1`'s 376 against 254 ms and lever H's 170 ms (KEPT-READ: "P 254 ms, V (cache) 376",
+  "H ... 170").
+* **N1, closed.** Amendment 10 quoted verbatim on the *Decided* line and on decision 1. The Amendment 11 note on the same line is
+  beyond the four findings; it is declared in §Fixed and agrees with the amendment ("at the paces readers read at, every slice is
+  shown"; jumps out of scope).
+* **N2, closed.** W 16, two whole groups at G 8 beside G 1's 15.
+
+Minors (not blockers; the next edit of this page corrects them in place):
+
+* **M1, "~30 frames short" misreads KEPT-READ.** The source: "the cache held frames 0–39 and nothing past them", and the kept part
+  stops at "about 30 frames" *past the decode part*. The jump was to frame 49, so it stopped about 10 frames short, not 30. The
+  conclusion stands (the frame was never read from the cache, 0 of 9 visits). The same words were in the page before the fix
+  (*Why it is built and off today*: "stopped about 30 frames short"); the fix copied them under the table. Both places.
+* **M2, one cause set under "measured".** The paragraph opens "KEPT-READ (measured, the same host)", but KEPT-READ labels LOSS's ×1.41
+  as the kept part still sending *derived* ("derived from §12.14's own rows, not re-run"); and `dbts_c1`'s 376 against 254 ms is LTE
+  only (J2 on LTE alone), which the sentence does not say.
+
+*Plain words.* The two numbers the review asked to correct are corrected, and the arithmetic behind them redoes to the tenth of a
+second. On a slow link a reader who starts at the first picture waits about 3.9 s over the first pass, today and with the proposal;
+the proposal only removes that wait for a reader who starts about four seconds after opening. A jump now compares like with like:
+today's release, which must decode up to eight frames of a group to reach one, against the proposal's single frame, both computed for
+the same phone, with the one measurement from another machine set apart beneath. Two small wordings are off: the download-ahead in that
+measurement stopped about ten slices short of the jump, not thirty, and one of the causes quoted is a calculation, not a measurement.
+Neither changes what you would decide from the page.
+
 ## Review (WINDOW-RULES-REVIEW, 2026-12-03)
 
 *Blind: by a session that wrote none of this page. Read: the rules at `claude/window-v1` `2e9578097` first, alone, for the ten
