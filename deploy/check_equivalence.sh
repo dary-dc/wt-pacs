@@ -63,21 +63,27 @@ printf '{"wt_url": "https://127.0.0.1:4434/", "cert_sha256": "%064d"}\n' 1 > "$E
 cp "$STUDIES/$SERIES.metadata.json" "$PAIR/"
 python3 -c 'import json, sys; m = json.load(open(sys.argv[1])); print(json.dumps({**m, "codec": "av1", "lossy": {"q": 8, "g": 1, "depth": 8}, "exactSeries": sys.argv[2]}))' \
   "$STUDIES/$SERIES.metadata.json" "$SERIES" > "$PAIR/$SERIES-oq.metadata.json"
+# Several series by id, as EVERY_SERIES writes them into the transport volume: deploy/README.md §Several series.
+SEVERAL="$(mktemp -d)"
+for id in several-a several_b; do cp "$STUDIES/$SERIES.metadata.json" "$SEVERAL/$id.metadata.json"; : >"$SEVERAL/$id.sbnd"; done
+sh "$ROOT/scripts/series-root.sh" "$SEVERAL" "$WT" https://127.0.0.1:4433/ "$(printf '%064d' 0)"
 chmod 0755 "$WT" "$EXACT_WT" "$PAIR"
 PATHS=(/ /client/viewer/index.html /client/viewer/viewer.js /client/transport/downloader.js /client/decode/decoder.js
        /client/transport/wasm/session-adapter.js
        /client/decode/wasm/built/openjph/openjph.wasm /client/decode/wasm/build/manifest.sha256
-       /wt/dev-transport.json /series/metadata "/series/$SERIES/metadata" "/wt/$SERIES/dev-transport.json" /nope-404)
+       /wt/dev-transport.json /series/metadata "/series/$SERIES/metadata" "/wt/$SERIES/dev-transport.json" /nope-404
+       /list /client/viewer/list.js /series/index.json /series/several-a/metadata /wt/several_b/dev-transport.json /series/nope/metadata-404)
 # What the image must not answer: the dev server's lab routes, the checkout, the studies themselves, a series not of the pair.
 HIDDEN=(/harness/ /lab/order.mjs /lab/viewer/levers.js /fixtures/us_cine_smoke/metadata.json /server/dev-cert/key.pem /deploy/compose.yml
         "/studies/$SERIES.sbnd" /wt/ "/series/$SERIES-oq/metadata" "/wt/$SERIES-oq/dev-transport.json" /client/contract/run.mjs /client/paint/check.html
         /client/viewer/check.mjs /lab/client-telemetry/tap.ts /client/transport/ts/session.ts /client/decode/av1.test.mjs
         /client/decode/wasm/build/build.sh /client/transport/wasm/src/session.rs /client/transport/wasm/Cargo.toml
-        /client/transport/wasm/build.sh /client/transport/wasm/pkg/package.json /client/README.md)
+        /client/transport/wasm/build.sh /client/transport/wasm/pkg/package.json /client/README.md
+        /series/several.a/metadata /wt/index.json /wt/several-a/metadata.json "/wt/root/id/$(printf several-a | od -An -tx1 | tr -d ' \n').sbnd")
 
 python3 "$ROOT/server/dev-server.py" --port "$PY_PORT" --metadata "$PAIR/$SERIES-oq.metadata.json" \
   --transport "$WT/dev-transport.json" --exact-metadata "$PAIR/$SERIES.metadata.json" \
-  --exact-transport "$EXACT_WT/dev-transport.json" >/dev/null 2>&1 &
+  --exact-transport "$EXACT_WT/dev-transport.json" --series-dir "$WT" >/dev/null 2>&1 &
 PY=$!
 if [ "$LOCAL" -eq 1 ]; then
   NG=$(mktemp -d)
@@ -96,13 +102,13 @@ if [ "$LOCAL" -eq 1 ]; then
   for d in client_body proxy fastcgi uwsgi scgi; do printf '  %s_temp_path %s/tmp;\n' "$d" "$NG"; done >> "$NG/nginx.conf"
   printf '  include %s/server.conf;\n}\n' "$NG" >> "$NG/nginx.conf"
   nginx -c "$NG/nginx.conf" || { kill $PY; exit 2; }
-  trap 'kill $PY 2>/dev/null; nginx -s stop -c "$NG/nginx.conf" 2>/dev/null; rm -rf "$NG" "$WT" "$EXACT_WT" "$PAIR"' EXIT
+  trap 'kill $PY 2>/dev/null; nginx -s stop -c "$NG/nginx.conf" 2>/dev/null; rm -rf "$NG" "$WT" "$EXACT_WT" "$PAIR" "$SEVERAL"' EXIT
 else
   "$RUNTIME" rm -f wtpacs-web-check >/dev/null 2>&1
   "$RUNTIME" run -d --rm --name wtpacs-web-check -e SERIES="$SERIES-oq" -e EXACT_SERIES="$SERIES" \
     -e EXACT_WT_URL=https://127.0.0.1:4434/ -p "127.0.0.1:$NG_PORT:8765" -v "$PAIR:/studies:ro,z" \
     -v "$WT:/srv/wt-pacs/wt:ro,z" -v "$EXACT_WT:/srv/wt-pacs/exact-wt:ro,z" "$IMAGE" >/dev/null || { kill $PY; exit 2; }
-  trap 'kill $PY 2>/dev/null; "$RUNTIME" rm -f wtpacs-web-check >/dev/null 2>&1; rm -rf "$WT" "$EXACT_WT" "$PAIR"' EXIT
+  trap 'kill $PY 2>/dev/null; "$RUNTIME" rm -f wtpacs-web-check >/dev/null 2>&1; rm -rf "$WT" "$EXACT_WT" "$PAIR" "$SEVERAL"' EXIT
 fi
 
 for port in "$PY_PORT" "$NG_PORT"; do
