@@ -59,10 +59,13 @@ list, WebKit, Firefox.
 
 The release's view on a phone over `adb` and on this laptop's Chrome, one command each
 ([`docs/phone-rows/round-3-release.md`](../../docs/phone-rows/round-3-release.md) has the cells and how they are read).
+`mobile HOST` is the same round with the phone on its mobile network and the sessions on a host on the internet
+([`docs/phone-rows/round-3-mobile.md`](../../docs/phone-rows/round-3-mobile.md)); `telephony_registry.txt` is the
+network report its tests and `fake_adb.sh` read, with a made-up operator.
 
 | file | what |
 | --- | --- |
-| `release_round.sh` | `phone`, `desktop`, `read`, and `dry phone` or `dry desktop`: one pair of each cell in headless Chromium, in a container |
+| `release_round.sh` | `phone`, `desktop`, `mobile HOST`, `read`, and `dry phone`, `dry desktop` or `dry mobile`: one pair (mobile: one block) of each cell in headless Chromium |
 | `release_round.py` | the order, the servers, the pages (`server/dev-server.py`'s host with two POSTs), the browser opened and closed around each open, `rows.jsonl` |
 | `release-page.js`, `release-view.js` | the hook the viewer's lab gate loads for `?round=` (`lab/viewer/levers.js`): its page half steps and posts, its view-worker half times paints |
 | `wipe.html` | empties the page's OPFS storage between opens |
