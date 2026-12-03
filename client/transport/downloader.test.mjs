@@ -1419,9 +1419,8 @@ async function theCacheIsReadAsTheDecodersFree() {
 if (built) await theCacheIsReadAsTheDecodersFree();
 
 /**
- * Test S4: at G = 8, a want that leaves a group mid-way lets its decoder finish what it queued, reads no more of it, and
- * nothing fails; a want back into the group decodes it from its keyframe. Mutants: a begun group's queued frames dropped;
- * no bound on the reads.
+ * Test S4: at G = 8, a want that leaves a group mid-way lets its decoder finish the group, nothing fails, and a want back
+ * into it decodes it from its keyframe. Mutant: a begun group's queued frames dropped.
  */
 async function aGroupLeftMidWayIsDecodedFromItsKeyframe() {
   const { made, ack, failed } = await cacheWorld("scroll-group", await storeHolding(range(0, 32)), { groupLength: 8, frameCount: 32, perDecoder: 2 });
@@ -1431,28 +1430,11 @@ async function aGroupLeftMidWayIsDecodedFromItsKeyframe() {
   const left = await drain(made, ack);
   await onmessage({ data: { kind: "want", indices: range(3, 8) } });
   const back = await drain(made, ack);
-  check(left.join() === `0,1,2,3,${range(16, 24)}`, `0 and 1 with the decoder, 2 and 3 queued, then the new group (${left})`);
+  check(left.join() === `${range(0, 8)},${range(16, 24)}`, `the begun group to its end, then the new group (${left})`);
   check(back.join() === range(0, 8).join(), `back into the group: from its keyframe (${back})`);
   check(failed().length === 0, `nothing failed (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
 }
 if (built) await aGroupLeftMidWayIsDecodedFromItsKeyframe();
-
-/**
- * Test S6: at G = 8, a decoder idle at frame 4 of its group, wanted again behind another group, takes 4 before any
- * other keyframe, so 4 does not fail for want of 3. Mutant: a frame a decoder awaits read only in its turn.
- */
-async function aDecoderAwaitingItsGroupIsServedFirst() {
-  const { made, ack, failed } = await cacheWorld("scroll-awaited", await storeHolding(range(0, 32)), { groupLength: 8, frameCount: 32, perDecoder: 2 });
-  await onmessage({ data: { kind: "want", indices: range(0, 8) } });
-  await tick();
-  await onmessage({ data: { kind: "want", indices: [] } });
-  const first = await drain(made, ack);
-  await onmessage({ data: { kind: "want", indices: [...range(16, 24), ...range(4, 8)] } });
-  const then = await drain(made, ack);
-  check(first.join() === "0,1,2,3" && then.slice().sort((a, b) => a - b).join() === `${range(4, 8)},${range(16, 24)}`, `0-3, then 4-7 and 16-23 (${first}; ${then})`);
-  check(failed().length === 0, `nothing failed (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
-}
-if (built) await aDecoderAwaitingItsGroupIsServedFirst();
 
 /**
  * Test S7: at G = 8, a queued keyframe the want no longer names, its group's next frame wanted, is kept for it: 17 does
@@ -1466,7 +1448,7 @@ async function aKeyframeAWantedFrameNeedsIsKept() {
   await tick();
   await onmessage({ data: { kind: "want", indices: range(17, 24) } });
   const seen = await drain(made, ack);
-  check(seen.join() === `0,1,${range(16, 24)}`, `0 and 1, its group begun, then 16-23 (${seen})`);
+  check(seen.join() === `${range(0, 8)},${range(16, 24)}`, `the begun group 0-7, then 16-23 (${seen})`);
   check(failed().length === 0, `nothing failed (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
 }
 if (built) await aKeyframeAWantedFrameNeedsIsKept();
@@ -1492,13 +1474,21 @@ async function aFrameStillWantedIsDecodedInItsTurn() {
 }
 if (built) await aFrameStillWantedIsDecodedInItsTurn();
 
-/** Test S9: a read that lands after the reader left its frame is not decoded. Mutant: a frame in hand is dispatched before the want is served. */
+/**
+ * Test S9: a read that lands after the reader left its frame is not decoded; one the want still holds further down is
+ * decoded in its turn. Mutants: a frame in hand dispatched before the want is served; a dropped frame no longer owed.
+ */
 async function aReadLandingAfterTheReaderLeftIsNotDecoded() {
   const { made, ack } = await cacheWorld("scroll-late-read", await storeHolding(range(0, 20)));
   await onmessage({ data: { kind: "want", indices: range(0, 10) } });
   await onmessage({ data: { kind: "want", indices: range(10, 20) } });
   const seen = await drain(made, ack);
   check(seen.join() === range(10, 20).join(), `10-19 alone (${seen})`);
+  const still = await cacheWorld("scroll-late-read-wanted", await storeHolding(range(0, 20)));
+  await onmessage({ data: { kind: "want", indices: range(0, 20) } });
+  await onmessage({ data: { kind: "want", indices: [...range(10, 20), ...range(0, 10)] } });
+  const then = await drain(still.made, still.ack);
+  check(then.join() === `${range(10, 20)},${range(0, 10)}`, `10-19, then 0-9 still wanted (${then})`);
 }
 if (built) await aReadLandingAfterTheReaderLeftIsNotDecoded();
 

@@ -391,16 +391,16 @@ function toCache(index, bytes, ahead) {
 }
 
 /**
- * The want's next frames, as many as the decoders take, read from the cache in its order, the first D_min at ask
- * priority. A frame read for an earlier want and not yet with a decoder leaves the queue once outside them, its bytes
+ * The want's next frames, at G = 1 as many as the decoders take, read from the cache in its order, the first D_min at
+ * ask priority. A frame read for an earlier want and not yet with a decoder leaves the queue once outside them, its bytes
  * still kept: docs/client/evidence/cache-plan.md §11.16
  */
 function serveKept() {
   if (!cache) return;
   const owed = (i) => order.has(i) || ["queued", "reading"].includes(records.get(i)?.state);
-  // A frame a decoder's group awaits is read whatever its place, so that decoder takes no other keyframe meanwhile.
-  const take = cfg.decode ? decoders.length * cfg.perDecoder : Infinity;
-  const next = decodeOrder.filter(owed).filter((i, at) => at < take || decoders.some((d) => d.next === i));
+  // In groups, a decoder's chain needs its group read whole: the bound slowed the fill, cache-plan.md §11.16.
+  const take = cfg.decode && groupLength() === 1 ? decoders.length * cfg.perDecoder : Infinity;
+  const next = decodeOrder.filter(owed).slice(0, take);
   const near = new Set(next);
   for (const i of [...queue.ask, ...queue.fill]) if (!near.has(i) && !groupNear(i, near) && !begun(i)) unqueue(i);
   next.forEach((i, at) => {
