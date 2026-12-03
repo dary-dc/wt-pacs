@@ -17,6 +17,9 @@ const losslessEl = document.getElementById("lossless");
 const overlayEl = document.getElementById("overlay");
 const barEl = document.getElementById("bar");
 const sliceEl = document.getElementById("slice");
+const askEl = document.getElementById("ask");
+const sendingEl = document.getElementById("sending");
+const sendEl = sendingEl.querySelector("input");
 statusEl.onclick = qualityEl.onclick = (e) => unfoldOnTap(barEl, e);
 // Only a host of several series opens one by `?series=`, and its `/` is their list.
 document.getElementById("list").hidden = !q.has("series");
@@ -329,9 +332,6 @@ function visitReport() {
   const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, rendererName === "starting" ? null : rendererName);
   return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, metrics: visit.metrics, device });
 }
-const askEl = document.getElementById("ask");
-const sendingEl = document.getElementById("sending");
-const sendEl = sendingEl.querySelector("input");
 function sending(on) {
   choose(on);
   visit.sending = on;
