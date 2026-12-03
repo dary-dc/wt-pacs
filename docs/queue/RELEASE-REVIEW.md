@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-03 09:27 UTC
-heartbeat: 2026-12-03 09:31 UTC
+heartbeat: 2026-12-03 09:32 UTC
 by: FnTva15f
 outputs: PR 450's body (findings); fixes, if any, as rows
 ## Resume
@@ -12,7 +12,7 @@ Done so far: (1) the 30 merges since 12-01 each map to a review row, by another 
 (table owed in PR 450's body); the 24 direct commits are reviewers' minors and line docs, one code line (a091d5244).
 (2) CI on bd36b2be1: run 47061585127 (push) and 47061599222 (PR) green, GATE OK in 619 s, the one allowed skip.
 (4) docs/design/ state lines corrected on claude/release-review (59fd11fb1, 7a350ffd4: the page view removed, the
-level delivery merged, the cache timed on a phone, PR 473 left out); docs/defaults.md being checked row by row.
+level delivery merged, the cache timed on a phone, PR 473 left out); docs/defaults.md re-read row by row (db03361ab: 45 pointers moved, six client rows added), README status line (gate shown by CI).
 Running: the full gate on claude/release-review 7a350ffd4 (= tip + docs), fixtures fetched first; log in the
 session's scratchpad. Next: defaults.md corrections, then merge claude/release-review --no-ff into
 claude/eval-release once the gate is green, then PR 450's body (gh api PATCH) and the README status line.
