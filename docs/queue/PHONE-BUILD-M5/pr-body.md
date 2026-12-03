@@ -39,7 +39,9 @@ Not built: M5's HEVC, VP9 and H.264 units and `dbts_c1`'s (the ingest builds no 
 * What this host read, deciding nothing about a phone: WebGL2 at most 191 levels from the 10-bit units (SwiftShader
   reads back 8 bits), WebGPU's `importExternalTexture` refused as for the 256² units; a software decode 241–265 ms
   a frame here (4 key decodes, not a timed cell).
-* `scripts/gate.sh`: GATE_RESULT
+* `scripts/gate.sh` (full, `PYTHON=.venv/bin/python`): every step green up to the decoders' rebuild, which this
+  container cannot run: Docker Hub answered the pinned `debian:bookworm-slim` with `429 Too Many Requests`. The three
+  absence checks after it, run alone: OK. This PR touches no decoder. The rebuild is the reviewer's to run.
 
 ## Fixtures and limits
 
