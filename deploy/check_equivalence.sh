@@ -72,14 +72,14 @@ PATHS=(/ /client/viewer/index.html /client/viewer/viewer.js /client/transport/do
        /client/transport/wasm/session-adapter.js
        /client/decode/wasm/built/openjph/openjph.wasm /client/decode/wasm/build/manifest.sha256
        /wt/dev-transport.json /series/metadata "/series/$SERIES/metadata" "/wt/$SERIES/dev-transport.json" /nope-404
-       /list /client/viewer/list.js /series/index.json /series/several-a/metadata /wt/several_b/dev-transport.json /series/nope/metadata-404)
+       "/?series=several-a" /client/viewer/list.js /series/index.json /series/several-a/metadata /wt/several_b/dev-transport.json /series/nope/metadata-404)
 # What the image must not answer: the dev server's lab routes, the checkout, the studies themselves, a series not of the pair.
 HIDDEN=(/harness/ /lab/order.mjs /lab/viewer/levers.js /fixtures/us_cine_smoke/metadata.json /server/dev-cert/key.pem /deploy/compose.yml
         "/studies/$SERIES.sbnd" /wt/ "/series/$SERIES-oq/metadata" "/wt/$SERIES-oq/dev-transport.json" /client/contract/run.mjs /client/paint/check.html
         /client/viewer/check.mjs /lab/client-telemetry/tap.ts /client/transport/ts/session.ts /client/decode/av1.test.mjs
         /client/decode/wasm/build/build.sh /client/transport/wasm/src/session.rs /client/transport/wasm/Cargo.toml
         /client/transport/wasm/build.sh /client/transport/wasm/pkg/package.json /client/README.md
-        /series/several.a/metadata /wt/index.json /wt/several-a/metadata.json "/wt/root/id/$(printf several-a | od -An -tx1 | tr -d ' \n').sbnd")
+        /list /series/several.a/metadata /wt/index.json /wt/several-a/metadata.json "/wt/root/id/$(printf several-a | od -An -tx1 | tr -d ' \n').sbnd")
 
 python3 "$ROOT/server/dev-server.py" --port "$PY_PORT" --metadata "$PAIR/$SERIES-oq.metadata.json" \
   --transport "$WT/dev-transport.json" --exact-metadata "$PAIR/$SERIES.metadata.json" \

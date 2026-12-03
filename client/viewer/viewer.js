@@ -17,6 +17,8 @@ const overlayEl = document.getElementById("overlay");
 const barEl = document.getElementById("bar");
 const sliceEl = document.getElementById("slice");
 statusEl.onclick = qualityEl.onclick = (e) => unfoldOnTap(barEl, e);
+// Only a host of several series opens one by `?series=`, and its `/` is their list.
+document.getElementById("list").hidden = !q.has("series");
 // Beside the metadata, not after it, since the downloader's start carries the decoder: client/README.md §The viewer, *Opening*.
 const builds = { dav1d: built("dav1d"), openjph: built("openjph") };
 for (const b of Object.values(builds)) b.catch(() => {});

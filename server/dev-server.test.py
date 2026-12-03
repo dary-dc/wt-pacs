@@ -29,6 +29,7 @@ class DevServer(unittest.TestCase):
             "README.md": "readme",
             "client/page.html": "<p>page",
             "client/viewer/index.html": "<p>viewer",
+            "client/viewer/list.html": "<p>list",
             "client/module.js": "export {};",
             "lab/bench.html": "<p>bench",
             "fixtures/us_cine_smoke/metadata.json": '{"frameCount": 1}',
@@ -103,6 +104,12 @@ class DevServer(unittest.TestCase):
             finally:
                 dev_server.Handler.exact = {}
 
+    def test_a_host_of_one_series_opens_it(self):
+        """Without --series-dir `/` is the viewer, whatever the query."""
+        for path in ["/", "/?metrics=1"]:
+            with self.subTest(path=path):
+                self.assertEqual(self.get(path)[2], b"<p>viewer")
+
     def test_several_series_by_id(self):
         """Under --series-dir each series scripts/series-root.sh wrote answers by its id, with the list of ids; an
         unknown id, a dotted one, the bundles and the server's tree do not."""
@@ -127,6 +134,9 @@ class DevServer(unittest.TestCase):
             (out / "é/metadata.json").write_text("{}")
             dev_server.Handler.series_dir = out.resolve()
             try:
+                self.assertEqual(self.get("/")[2], b"<p>list", "a host of several series opens on their list")
+                self.assertEqual(self.get("/?series=a1")[2], b"<p>viewer")
+                self.assertEqual(self.get("/list")[0], 404, "the list has one address")
                 self.assertEqual(self.get("/series/index.json")[2], b'["a1", "b-2"]\n')
                 self.assertEqual(self.get("/series/b-2/metadata")[2], b'{"frameCount": 5}')
                 self.assertEqual(self.get("/wt/a1/dev-transport.json")[2],

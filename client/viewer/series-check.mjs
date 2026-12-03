@@ -1,9 +1,9 @@
 /**
  * Several series of one host in headless Chromium: two series under one `series-server --root`, laid out by
  * scripts/series-root.sh and served by `dev-server.py --series-dir`. Each `?series=<id>` fills complete and exact with
- * its own frame count, and a reopen reads every frame from the cache; the page without `?series=` still opens the host's
- * one series, and a page open on demand follows its own series across a restart; an id with a dot, a slash or no series
- * is refused by name; `/list` links both. client/README.md §The viewer, *Several series*
+ * its own frame count, links back to `/`, and a reopen reads every frame from the cache; a page open on demand follows
+ * its own series across a restart; an id with a dot, a slash or no series is refused by name; `/` lists and links both.
+ * A host of one series opens it at `/`, with no way back. client/README.md §The viewer, *Several series*
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/series-check.mjs
  */
@@ -60,29 +60,33 @@ async function serve() {
   return server;
 }
 let server = await serve();
-// The page without `?series=`: the host's one series, as today, here grey3 through its own transport file.
-const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--series-dir", `${T}/out`,
-  "--metadata", `${T}/out/grey3/metadata.json`, "--transport", `${T}/out/grey3/dev-transport.json`], { stdio: ["ignore", "pipe", "inherit"] });
-children.push(http);
-const [, port] = await started(http, /port=(\d+)/);
-const base = `http://127.0.0.1:${port}/`;
+/** A dev host: of several series with `--series-dir`, else of grey3 alone, through its own transport file. */
+async function host(...args) {
+  const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", ...args], { stdio: ["ignore", "pipe", "inherit"] });
+  children.push(http);
+  const [, port] = await started(http, /port=(\d+)/);
+  return `http://127.0.0.1:${port}/`;
+}
+const base = await host("--series-dir", `${T}/out`);
+const oneBase = await host("--metadata", `${T}/out/grey3/metadata.json`, "--transport", `${T}/out/grey3/dev-transport.json`);
 
 const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const context = await browser.newContext();
 const failures = [];
 const say = (ok, why) => ok || failures.push(why);
-/** The page at `query`: its status line once filled or refused, and its metrics once every frame is kept. */
-async function load(query, kept = 0) {
+/** The page at `query`: its status line once filled or refused, its metrics once every frame is kept, its way back. */
+async function load(query, kept = 0, at = base) {
   const tab = await context.newPage();
   tab.on("pageerror", (e) => /^refused:/.test(e.message) || failures.push(`${query} page error: ${e.message}`));
-  await tab.goto(`${base}?metrics=1${query}`);
+  await tab.goto(`${at}?metrics=1${query}`);
   await tab.waitForFunction(() => /fill \d+ ms|error/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
   await tab.waitForFunction(async (want) => {
     const count = async (dir) => { let k = 0; for await (const [name, h] of dir.entries()) k += h.kind === "file" ? /^\d+$/.test(name) : await count(h); return k; };
     return (await count(await navigator.storage.getDirectory())) >= want;
   }, kept, { timeout: 10_000, polling: 100 }).catch(() => {});
   await tab.waitForTimeout(METRICS_POLL_MS + 100);
-  const r = { status: await tab.textContent("#status"), metrics: await tab.textContent("#metrics") };
+  const r = { status: await tab.textContent("#status"), metrics: await tab.textContent("#metrics"),
+    back: await tab.$eval("#list", (a) => (a.hidden ? null : a.getAttribute("href"))) };
   await tab.close();
   return r;
 }
@@ -93,11 +97,13 @@ for (const visit of ["first", "second"]) {
     if (visit === "first") kept += n;
     const r = await load(`&series=${id}`, kept);
     say(new RegExp(`frame 1 of ${n} .*received ${n}, exact ${n}, not exact 0`).test(r.status), `${visit} ?series=${id}: not ${n} exact frames: ${r.status}`);
+    say(r.back === "/", `${visit} ?series=${id}: no way back to the list: ${r.back}`);
     if (visit === "second") say(new RegExp(`read from the cache ${n}\\b`).test(r.metrics), `second ?series=${id}: not every frame read from the cache: ${r.metrics}`);
   }
 }
-const plain = await load("");
-say(/frame 1 of 3 .*received 3, exact 3/.test(plain.status), `the page without ?series= did not open the host's series: ${plain.status}`);
+const plain = await load("", 0, oneBase);
+say(/frame 1 of 3 .*received 3, exact 3/.test(plain.status), `a host of one series did not open it at /: ${plain.status}`);
+say(plain.back === null, `a host of one series shows a way back: ${plain.back}`);
 for (const [id, why] of [["a.b", /error: refused: series "a.b"/], ["..%2Fx", /error: refused: series "..\/x"/], ["x/y", /error: refused: series "x\/y"/],
   ["nope", /error: refused: .*\/wt\/nope\/dev-transport.json answered 404/]]) {
   const r = await load(`&series=${id}`);
@@ -115,11 +121,11 @@ for (const [id, why] of [["a.b", /error: refused: series "a.b"/], ["..%2Fx", /er
   say(await reads("frame 5 of 5 · client ts · delivery view · received 2, exact 2"), `?series=grey-5 after the restart: ${await tab.textContent("#status")}`);
 }
 const list = await context.newPage();
-await list.goto(`${base}list`);
+await list.goto(base);
 await list.waitForSelector("#series a", { timeout: 10_000 }).catch(() => {});
 const links = await list.$$eval("#series tr", (rows) => rows.map((r) => [r.querySelector("a")?.getAttribute("href"), r.textContent]));
-say(JSON.stringify(links.map(([h]) => h)) === JSON.stringify(Object.keys(SERIES).map((id) => `/?series=${id}`)), `/list links: ${JSON.stringify(links)}`);
-say(links.every(([, t], k) => t.includes(`${Object.values(SERIES)[k]} frames`)), `/list rows: ${JSON.stringify(links)}`);
+say(JSON.stringify(links.map(([h]) => h)) === JSON.stringify(Object.keys(SERIES).map((id) => `/?series=${id}`)), `/ links: ${JSON.stringify(links)}`);
+say(links.every(([, t], k) => t.includes(`${Object.values(SERIES)[k]} frames`)), `/ rows: ${JSON.stringify(links)}`);
 await browser.close();
-console.log(failures.length ? `series check: ${failures.join("; ")}` : `series check: two series of one --root server, each filled exact by ?series= and read again from the cache; the page without it unchanged; a restart followed; a dotted, slashed or unknown id refused by name; /list links both`);
+console.log(failures.length ? `series check: ${failures.join("; ")}` : `series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to /; a host of one series opened at / with no way back; a restart followed; a dotted, slashed or unknown id refused by name; / lists both`);
 process.exit(failures.length ? 1 : 0);

@@ -18,7 +18,7 @@ else
   hash=$(openssl x509 -in "$cert" -outform DER | openssl dgst -sha256 | awk '{print $2}')
 fi
 if [ -n "$EVERY_SERIES" ]; then
-  # Every series of /studies from one server, each page's by `?series=<id>`, SERIES the page's without it: deploy/README.md §Several series.
+  # Every series of /studies from one server, listed at `/`, each opened by `?series=<id>`: deploy/README.md §Several series.
   series-root.sh /studies /run/wt-pacs/ "$WT_URL" "$hash" "$CLIENT"
   cp "/run/wt-pacs/$SERIES/dev-transport.json" /run/wt-pacs/.dev-transport.json
   chmod 0644 /run/wt-pacs/.dev-transport.json

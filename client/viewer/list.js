@@ -1,4 +1,4 @@
-/** `/list`: each series this host serves, a link to the viewer on it. client/README.md §The viewer, *Several series* */
+/** `/` on a host of several series: each series it serves, a link to the viewer on it. client/README.md §The viewer, *Several series* */
 const body = document.getElementById("series");
 const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${u} answered ${r.status}`))));
 

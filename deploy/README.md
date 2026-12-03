@@ -63,16 +63,19 @@ STUDIES=... SERIES=dbts_a1-q8-g8-cut EXACT_SERIES=dbts_a1 docker compose -f depl
 Off this host, add `EXACT_WT_URL=https://203.0.113.7:4434/` beside `WT_URL`.
 
 **Several series.** With `EVERY_SERIES=1` one server serves every `<id>.sbnd` of `STUDIES` that has its
-`<id>.metadata.json`, and the page opens one by `?series=<id>`; `SERIES` stays the page's without it, and `/list`
-links them all ([`../client/README.md`](../client/README.md) §The viewer, *Several series*). At each start
-`server-start.sh` empties the `transport` volume, then `scripts/series-root.sh` writes into it the server's root
+`<id>.metadata.json`: `/` lists them all and the page opens one by `?series=<id>`, with a link back to the list
+([`../client/README.md`](../client/README.md) §The viewer, *Several series*). `SERIES` still names the series of
+`/series/metadata` and `/wt/dev-transport.json`, which the page preloads. At each start, with `EVERY_SERIES` or without,
+`server-start.sh` empties the `transport` volume, so an earlier start's series are neither listed nor served; then
+`scripts/series-root.sh` writes into it the server's root
 (`root/id/<the id's bytes in hex>.sbnd`, links into `/studies`, an id over 22 characters skipped by name), each id's
-`metadata.json` and `dev-transport.json`, and `index.json`; nginx answers `/series/<id>/metadata`,
-`/wt/<id>/dev-transport.json` and `/series/index.json` from there and nothing else of it. An AV1 view's exact and level
+`metadata.json` and `dev-transport.json`, and `index.json`, every file readable by the web container's user; nginx
+answers `/series/<id>/metadata`, `/wt/<id>/dev-transport.json` and `/series/index.json` from there and nothing else of
+it, and serves the list at `/` while `index.json` is there. An AV1 view's exact and level
 series are served by the same server, so neither `--profile pair` nor `EXACT_SERIES` is needed:
 
 ```bash
-STUDIES=... SERIES=dbts_b1-q8-g8 EVERY_SERIES=1 docker compose -f deploy/compose.yml up -d   # http://127.0.0.1:8765/list
+STUDIES=... SERIES=dbts_b1-q8-g8 EVERY_SERIES=1 docker compose -f deploy/compose.yml up -d   # http://127.0.0.1:8765/
 ```
 
 Not run here through a container (no runtime with a daemon in the session that built it): `deploy/server_start_test.sh`

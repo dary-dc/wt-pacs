@@ -9,7 +9,7 @@ import subprocess
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 # What the pages fetch; the rest of the checkout holds the dev key and .git. deploy/README.md
@@ -28,7 +28,7 @@ def policy(host: str) -> str:
     )
 
 
-VIEWER = {"/", "/client/viewer/index.html", "/list"}
+VIEWER = {"/", "/client/viewer/index.html"}
 # Under --series-dir, a series by its id: client/README.md §The viewer, *Several series*.
 BY_ID = re.compile(r"/series/([A-Za-z0-9_-]+)/metadata|/wt/([A-Za-z0-9_-]+)/dev-transport\.json")
 
@@ -48,13 +48,14 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def translate_path(self, path: str) -> str:
-        path = unquote(path.split("?", 1)[0])
+        path, _, query = path.partition("?")
+        path = unquote(path)
         if path == "/":
-            return super().translate_path("/client/viewer/index.html")
+            # A host of several series opens on their list: client/README.md §The viewer, *Several series*.
+            page = "list" if self.series_dir and not parse_qs(query).get("series") else "index"
+            return super().translate_path(f"/client/viewer/{page}.html")
         if path in self.exact:
             return str(self.exact[path])
-        if path == "/list":
-            return super().translate_path("/client/viewer/list.html")
         if self.series_dir and path == "/series/index.json":
             return str(self.series_dir / "index.json")
         if self.series_dir and (m := BY_ID.fullmatch(path)):
@@ -119,7 +120,7 @@ def main():
     parser.add_argument("--level-metadata", type=Path, help="and its level series' (client/README.md §Deliveries): its metadata")
     parser.add_argument("--level-transport", type=Path, help="and the transport file of the server that serves it")
     parser.add_argument("--series-dir", type=Path,
-                        help="serve each series scripts/series-root.sh wrote here by its id, ?series=<id>, and /list")
+                        help="serve each series scripts/series-root.sh wrote here by its id, ?series=<id>, and their list at /")
     parser.add_argument("--revalidate", action="store_true",
                         help="no-cache on every response, modules too: docs/client/evidence/stale-client-code.md")
     parser.add_argument("--log-requests", action="store_true", help="print each path asked for (client/viewer/check.mjs)")

@@ -43,7 +43,12 @@ server {
                     application/json application/wasm image/svg+xml;
 
     # What the page loads, and nothing else: the page, its code, the series' metadata and the transport file.
-    location = / { try_files /client/viewer/index.html =404; }
+    # A host of several series, whose index EVERY_SERIES wrote, opens on their list: deploy/README.md §Several series.
+    location = / {
+        if ($arg_series) { rewrite ^ /client/viewer/index.html last; }
+        if (-f /srv/wt-pacs/wt/index.json) { rewrite ^ /client/viewer/list.html last; }
+        rewrite ^ /client/viewer/index.html last;
+    }
     location /client/ { try_files $uri =404; }
     location = /series/metadata {
         alias /studies/${SERIES}.metadata.json;
@@ -75,6 +80,5 @@ server {
         alias /srv/wt-pacs/wt/index.json;
         default_type application/json;
     }
-    location = /list { try_files /client/viewer/list.html =404; }
     location / { return 404; }
 }

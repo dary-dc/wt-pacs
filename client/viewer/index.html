@@ -26,6 +26,7 @@
   #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2.2em; display: flex; gap: 0.8em; align-items: center;
     padding: 0 0.6em; background: #111; white-space: nowrap; overflow: hidden; }
   #bar button { font: inherit; }
+  #bar a { color: #8cf; }
   #status { overflow: hidden; text-overflow: ellipsis; }
   #bar.unfolded { height: auto; min-height: 2.2em; white-space: normal; flex-wrap: wrap; padding: 0.4em 0.6em; }
   #mark { position: absolute; top: 0.6em; left: 0.6em; padding: 0.2em 0.5em; border-radius: 3px; display: none; }
@@ -49,7 +50,7 @@
 <div id="overlay" hidden></div>
 <pre id="metrics" hidden></pre>
 <input id="slice" type="range" min="0" max="0" step="1" value="0" aria-label="Slice" hidden>
-<div id="bar"><button id="cine" type="button">▶ cine</button><button id="lossless" type="button" hidden>lossless</button><span id="status">loading…</span></div>
+<div id="bar"><a id="list" href="/" hidden>← series</a><button id="cine" type="button">▶ cine</button><button id="lossless" type="button" hidden>lossless</button><span id="status">loading…</span></div>
 <script type="module" src="/client/viewer/viewer.js"></script>
 </body>
 </html>

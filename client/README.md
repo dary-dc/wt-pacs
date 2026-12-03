@@ -619,10 +619,13 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   refused with the path that answered 404. A host serves several with one `series-server --root`:
   `scripts/series-root.sh` lays each `<id>.sbnd` under it and writes each id's metadata and transport file, the latter
   naming that series' own session URL, which also keys its cache, so two series of one host keep their frames apart.
-  An AV1 view's exact and level series are ids of the same host, so the pair needs no second server. `/list` links
-  each id with its modality, frames and size (`viewer/list.html`, `/series/index.json`). `server/dev-server.py
-  --series-dir` and the web image (`EVERY_SERIES`, [`deploy/README.md`](../deploy/README.md) §Several series) serve them
-  alike; `viewer/series-check.mjs`, run by the gate, opens two series of one host.
+  An AV1 view's exact and level series are ids of the same host, so the pair needs no second server. Such a host opens
+  on their list: its `/` without `?series=` links each id with its modality, frames and size (`viewer/list.html`,
+  `/series/index.json`), and the viewer under `?series=` shows a link back to it; a host of one series opens it at `/`
+  and shows none (Amendment 7 of `claude/work-ledger:docs/queue-2026-11-30.md`, *built 2026-12-03*,
+  SEVERAL-SERIES-FIX). `server/dev-server.py --series-dir` and the web image (`EVERY_SERIES`,
+  [`deploy/README.md`](../deploy/README.md) §Several series) serve them alike; `viewer/series-check.mjs`, run by the
+  gate, opens two series of one host and one of another.
 * **Frames.** Decoded frames are kept in memory by index. Behind them the downloader keeps each frame's coded bytes
   once its decode did not fail (`transport/cache.js`, *built 2026-12-01*,
   [`docs/client/evidence/cache-plan.md`](../docs/client/evidence/cache-plan.md) §11): a file a frame in OPFS, their
