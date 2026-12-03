@@ -138,7 +138,14 @@ can ignore. The viewer's CSP already allows it: `connect-src 'self'` covers both
 (`deploy/README.md` §Visit reports). Checked through the template's nginx (`lab/visit-report/check.mjs`): the `proxy_pass` does
 set `$request_body`; the location's own `access_log` keeps the address out of the image's log; a body over 16 KiB is 413 and
 not kept; addresses are held only in nginx's memory to limit their rate (6 a minute, a burst of 10, and 60 a minute for the
-host). Not built: rotation and retention, which are the operator's (one file, emptied with `: >`). **Corrected:** nginx's
+host). **Corrected 2026-12-03 (VISIT-REPORT-REVIEW's B1: anyone could fill the host's disk, about 8.3 GB a day):** a body over
+4 KiB is 413; a POST whose `Origin` is present and not the page's own host is 403; 2 a minute an address (a burst of 5) and 6
+a minute for the host (a burst of 30); a body is kept only if it starts `{"schema":1,` and holds no control byte, so
+`escape=json` at most doubles it. The worst case a day is about 71 MB (*derived* from the widest line measured, 8 228 bytes);
+`deploy/README.md` §Visit reports has it and the operator's cap. Not built: rotation and retention, which are the operator's
+(one file, emptied with `: >`, or capped by the README's cron line). **The address is still kept elsewhere** (N1): the image's own
+access log keeps every page request's address and time, and on a host with few visitors a report's `at` can join it to a visit;
+the report itself names no address. **Corrected:** nginx's
 error log can still name an address for a refused request; the location lowers it to `crit`, which a 413 or 429 does not reach.
 
 **Options.** (a) nginx on the web host, a `location = /telemetry` writing one log line per record; (b) a small
@@ -156,7 +163,8 @@ receiver process behind nginx; (c) the WebTransport session, a new FoD message t
   to verify in §5). Bodies over 4 KiB are refused (`client_max_body_size`). The log goes to a volume of its own.
 * (b) is the way out if records need validation, or a body larger than nginx will buffer.
 
-**Recommendation: (a)**, the file on a `telemetry` volume rotated by the deployment, retention its call (default
+**Recommendation: (a)**, the file on a volume of its own, retention the operator's (*corrected 2026-12-03*: no rotation is built; the
+README gives a cron line that keeps the newest 10 000 lines) (default
 asked below). **Switching later:** (a) → (b) is one `proxy_pass` target; the page does not change.
 
 ## 5 · What it costs: the measurement owed, pre-registered
@@ -224,7 +232,7 @@ the reverse would need a migration of every deployment.
 | --- | --- |
 | p for a deployment that turns it on | 0.01, set per deployment |
 | are failures sent from unsampled sessions | yes, when the rate field is present at all |
-| retention of `telemetry.log` | 30 days, rotated daily |
+| retention of `visits.log` | the operator's; no rotation built (*corrected 2026-12-03*: was "30 days, rotated daily") |
 | honour Global Privacy Control | yes, nothing sent |
 | a per-frame stamp sample (§1 (c)) | no |
 | the receiver: nginx log or a receiver process | nginx log |
@@ -253,7 +261,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 | `visit` | random UUID, per page load, in memory | which lines are one visit; two visits never link |
 | `sent` | count | which send of the visit this is (0 in a download) |
 | `openMs` | ms since the page's module ran | how long the visit had lasted |
-| `series.frames`, `.codec` | count, `htj2k`/`av1` | how big a series, which decoder; never its name or UID |
+| `series.frames`, `.codec` | count, `htj2k`/`av1` | how big a series, which decoder; never its name or UID, but on a host of several series these and `delivery` can tell which one a visit opened |
 | `series.delivery`, `.client`, `.fill`, `.window` | `view`/`exact`/`level`, `ts`/`wasm`/`ws`, boolean, `release`/`v0` | which path the visit took |
 | `firstPictureMs` | ms from the dial's issue | how fast the first exact picture came (the status line's) |
 | `fillMs` | ms from the dial's issue | how fast the series filled, null on demand or unfinished |
@@ -289,13 +297,16 @@ no throttle; a synthetic series of 256 copies of the contract's 16-bit grey fram
   (`fill-routed-1203.tsv`) showed +70 ms on K and S: the harness's (Playwright's request routing on every request), not the page's,
   and gone once the host offered for real (`fill-pre-1203.tsv`, a tie too, `dev-server.py` mutated during part of it).
 * **The send's own work**, the report built and serialized, 66 µs a report in node (`cost-1203.txt`, not in a page), done at a
-  hide, never on a frame's path. A report's line at the host: 914 bytes (`check-1203.txt`), inside the 16 KiB limit and the
+  hide, never on a frame's path. A report's line at the host: 914 bytes (`check-1203.txt`), inside the 4 KiB limit (16 KiB when measured) and the
   beacon's 64 KiB.
 * **The path, through the template's nginx** (`check-1203.txt`, nginx 1.24 here, the image's is 1.29): the question only after the
   first picture and only where offered; nothing sent unchosen or turned off; one line a hide when on, holding none of the address,
   the series' name, the certificate's hash, the transport URL, the user agent or the renderer's name; the download indented; a
   host without `VISIT_REPORTS` 404 and no question; 413 over 16 KiB; a forged body with newlines one escaped line; a burst of 40
-  from one address, 9 kept. Three mutants of the page and the receiver each fail it.
+  from one address, 9 kept. Three mutants of the page and the receiver each fail it. *Re-run with the corrected receiver*
+  (VISIT-REPORT-FIX, `check-1203-fix.txt`, same fixtures): 413 over 4 KiB; 403 for another site's or an opaque `Origin`; a body of
+  control bytes or not a report answered 204 and not kept; a report with quotes and backslashes one escaped line; the widest kept
+  line 8 228 bytes from a 4 096-byte body; a burst of 40 from one address, 1 kept; 120 from 60 addresses, 25 kept.
 
 Not measured: delivery by how a page ends (§5's table: tab closed, bfcache, a phone's screen lock) on each engine; a phone; the
 receiver's CPU at a burst (REPORT-VERDICT-2 measured NGINX at 1.31–1.45 % of a core at 100 a second, `claude/report-arms`,

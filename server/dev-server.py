@@ -77,12 +77,17 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         if not self.visit_reports or self.path != "/visit-report":
             return self.send_error(404)
+        origin = self.headers.get("Origin")
+        if origin and re.sub(r"^https?://", "", origin) != self.headers.get("Host"):
+            return self.send_error(403)
         size = int(self.headers.get("Content-Length") or 0)
-        if size > 16 * 1024:
+        if size > 4 * 1024:
             return self.send_error(413)
-        line = json.dumps({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "report": self.rfile.read(size).decode("utf-8", "replace")})
-        with self.visit_lock, self.visit_reports.open("a") as f:
-            f.write(line + "\n")
+        body = self.rfile.read(size).decode("utf-8", "replace")
+        if re.fullmatch(r'\{"schema":1,[^\x00-\x1f]*\}', body):
+            line = json.dumps({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "report": body})
+            with self.visit_lock, self.visit_reports.open("a") as f:
+                f.write(line + "\n")
         self.send_response(204)
         self.end_headers()
 
