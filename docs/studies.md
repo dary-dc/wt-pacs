@@ -2,7 +2,7 @@
 
 Every study the project is tested on, what it is, and a link to see it. All are public; nothing here comes from our own
 users or partners. **view** opens the images in the browser, in the US National Cancer Institute's public viewer (a big
-study takes a while to load; the series we use is the one selected). **DICOM** downloads the original file as the archive
+study takes a while to load; where several pictures show on its left, ours is the one with the number of frames given here). **DICOM** downloads the original file as the archive
 holds it. How we encode and measure them is in [`FIXTURES.md`](FIXTURES.md).
 
 A word on the names: **DBT**, digital breast tomosynthesis, is a stack of thin slices through the breast, rebuilt from a
