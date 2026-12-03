@@ -56,5 +56,11 @@ server_stage() {
 }
 check "$(server_stage "$ROOT/deploy/Containerfile.prebuilt")" "$(server_stage "$ROOT/deploy/Containerfile")" \
   "Containerfile.prebuilt's server stage is Containerfile's, its binary staged rather than compiled"
+# The compose files: one certificate for the page and every server's sessions; on the host's network the exact server takes 4434.
+service() { awk -v s="  $2:" '$0 == s { on = 1; next } on && /^ {0,2}[a-z]/ { exit } on' "$1"; }
+for s in server exact; do
+  check "$(service "$ROOT/deploy/compose.yml" $s | grep -c '"${TLS_DIR:-./no-tls}:/supplied:ro,z"')" "1" "compose: $s reads TLS_DIR at /supplied"
+done
+check "$(service "$ROOT/deploy/compose.host.yml" exact | grep -c '"--port", "4434"')" "1" "compose.host.yml: the exact server binds 4434 itself"
 [ "$failed" = 0 ] && echo "all tests passed"
 exit "$failed"

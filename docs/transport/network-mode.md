@@ -125,6 +125,10 @@ and backpressure kept (*derived*), at the cost of running the container rootful.
 one this theory argues against for the data path: host-side drops read as congestion, no ECN, a per-datagram userspace
 hop on one thread. Its measured cost is the open part.
 
+*Built 2026-12-03 (row DEPLOY-STEPS):* the owner chose the host's network for the deploy on 2026-12-01, so the override is
+`deploy/compose.host.yml`, as proposed here (and `--websocket` on both), and `deploy/README.md` §From an empty host uses it;
+`compose.yml` alone still publishes. Run once with rootful docker in a cloud container, not rootless; §6's check is still unrun.
+
 ## 6 · What the prod-like check would decide
 
 The check the run planned (`docs/devices.md` §7, *A prod-like check, not counted*: four loads, A B B A, rootless

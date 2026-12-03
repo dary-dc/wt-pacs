@@ -20,6 +20,7 @@ services:
     volumes:
       - "${STUDIES:-../fixtures/us_cine_smoke}:/studies:ro,z"
       - "transport:/run/wt-pacs:z"
+      - "${TLS_DIR:-./no-tls}:/supplied:ro,z"
     ports:
       - "${PUBLISH_ADDR:-127.0.0.1}:4433:4433/udp"
       - "${PUBLISH_ADDR:-127.0.0.1}:4433:4433/tcp"
@@ -46,6 +47,7 @@ services:
     volumes:
       - "${STUDIES:-../fixtures/us_cine_smoke}:/studies:ro,z"
       - "exact-transport:/run/wt-pacs:z"
+      - "${TLS_DIR:-./no-tls}:/supplied:ro,z"
     ports:
       - "${PUBLISH_ADDR:-127.0.0.1}:4434:4433/udp"
       - "${PUBLISH_ADDR:-127.0.0.1}:4434:4433/tcp"
