@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-03 22:27 UTC
-heartbeat: 2026-12-03 22:27 UTC
+heartbeat: 2026-12-03 22:31 UTC
 by: gt6fiQmf
-outputs: claude/noise-and-quality (from main), not yet pushed
+outputs: claude/noise-and-quality 0815be605 (from main cf8e0176a)
 ## Resume
-Claimed. Next: read the brief's inputs (WINDOW-V1-GROUPS/noise.jsonl, docs/av1/frame-groups.md T3, lab/av1/metrics), pick the owning document, write the section and the table.
+Pushed: docs/av1/visually-lossless.md section 4 and three glossary rows (0815be605). Next: gate (--quick --no-browser), the line doc, the result.
