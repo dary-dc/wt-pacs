@@ -1,12 +1,14 @@
 state: started
 started: 2026-12-03 22:46 UTC
-heartbeat: 2026-12-03 22:54 UTC
+heartbeat: 2026-12-03 23:08 UTC
 by: rCWjeWtQ
 outputs: findings here; reviewed claude/noise-and-quality d83dba00f; merge b9e27396a (--no-ff, into claude/release-next from c2176f34b) built locally, gate running on it, not yet pushed
 ## Resume
 Done: claim; every number re-derived; every source opened; verdict no blocker; merge b9e27396a built in a worktree
 (`git worktree add /home/user/rn origin/claude/release-next`, `git merge --no-ff origin/claude/noise-and-quality`, clean).
-Running: `PYTHON=.venv/bin/python scripts/gate.sh` whole on b9e27396a (README Prerequisites installed, `client/transport/wasm/build.sh` run, dockerd started, meson 1.9.1).
+Gate whole on b9e27396a (release-next c2176f34b + this merge): GATE OK in 875 s, 9 skips by name (ingest build, native, fixtures, nginx).
+**Created `claude/release-2026-12-03` from claude/release-next a53cbb433** (23:08 UTC; RELEASE-NEXT done at 23:00; Amendment 15: plain push of a new branch, nothing deleted or forced). From now on everything merges there.
+Running: the merge redone on a53cbb433, gate whole again on it; was (README Prerequisites installed, `client/transport/wasm/build.sh` run, dockerd started, meson 1.9.1).
 Next: gate green -> `git pull --rebase` onto origin/claude/release-next (re-merge if it moved, re-gate the docs checks) and push; state done.
 If resumed by another session: redo the merge from the current tip of the release branch (or claude/release-2026-12-03 once it exists,
 Amendment 15) and run the gate; the review below stands.
