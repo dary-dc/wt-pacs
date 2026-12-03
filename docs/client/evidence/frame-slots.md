@@ -196,3 +196,33 @@ growth is other garbage the slots do not touch; they also keep about 96 MB more 
 **Recommendation**: keep transferred frames as the release's fix (MEMORY-CHURN-CLOUD's, under review) and leave the slots on this branch,
 behind `pixels: "slots"`, unmerged; revisit only if a phone shows its collector reaching the transferred frames too late (round 2's cell
 M2). Owner decision: none needed now.
+
+## 7. Why the slots did not behave as expected (FRAME-RING-WHY, 2026-12-03)
+
+**Question** (the owner, through FRAME-RING-WHY): the slots won the November test (M5: Chromium growth 576 MiB against 881 for transferred
+frames) and not §5's. The cause, not a new verdict, in three parts: (1) what grows that is not decoded frames; (2) which difference of the
+November workload moves the gap; (3) the fill's 1.11.
+
+**Candidates for (1), from the code at `dcd217509`**, each with its memory kind in Chromium's dumps (*theory*):
+
+| candidate | where | per decode on `dbts_b1` (*derived*) | allocator | in both arms |
+| --- | --- | --- | --- | --- |
+| WebCodecs' copy buffer | `av1-webcodecs.js` `readFrame`: `new ArrayBuffer(frame.allocationSize())`, then `copyTo` | I420P10 2560×3328: 17.0 + 8.5 MB = 24.4 MiB | `partition_alloc/partitions/array_buffer` | yes |
+| the decoded frame | `frameBuffer`: a transferred `ArrayBuffer` (transfer), a slot (slots) | 16.25 MiB, transfer only | `array_buffer` | transfer only |
+| the decoder's own picture | the `VideoFrame` until `close()` | held by the media pool, reused | `malloc`, media | yes, bounded |
+| coded bytes | the wire record, the cache's copy (`downloader.js` `rec.bytes.slice()`) | the view's frame at Q 8, under 1 MiB | `array_buffer` | yes, small |
+| the cache's writes | OPFS, coded bytes only | small | browser process, not the renderer | yes |
+| textures | the paint's `texSubImage2D` | one frame's texture, reused | the GPU process (SwiftShader), not the renderer's PSS | yes |
+| small garbage | messages, stamps, promises | kilobytes | `v8` heaps | yes |
+
+**What would show it**: Chromium's memory dumps (`Tracing.requestMemoryDump`, category `disabled-by-default-memory-infra`) at the fill's
+end, every 3 s of the cine, after it and after a forced collection, by allocator, per process; and each candidate that can be switched off,
+switched off in turn: the copy buffer (`frame-slots-why-staging.patch`, a lab patch reusing four buffers a decoder), WebCodecs as a whole
+(`refuseWebCodecs`: dav1d's WASM writes its pictures into its own heap, no per-decode buffer), the cache (`cache: null`).
+
+**Predicted** (*theory*, before any row): the cine's growth over the fill's end lies in `array_buffer` in both arms; reusing the copy buffer,
+or dav1d's route, takes the slots' cine growth under the 64 MiB bar and leaves transfer's rising by its frames' garbage alone; the cache's
+switch moves nothing. For (2): November's decoder was HTJ2K in WASM, which allocates nothing per frame but the frame, so the frame was all
+the garbage there was and the slots removed it; on `dbts_b1`'s exact HTJ2K series the slots' cine is flat and transfer's grows, the
+November ordering back. For (3): the 1.11 is the spread of a fill of 2 s on a busy 4-core host (A/A 0.86–1.30 a round), and more rounds
+of the fill alone bring it within 0.95–1.05.
