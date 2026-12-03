@@ -33,7 +33,9 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   never merged): `lab/devices/tour.sh phone` makes the phone's Chrome walk `dbts_b1` at Q 24 G 16, at Q 8 G 1 with *Lossless* once,
   as the resolution preview, lossless only, and `uscine_crc1`'s cine, with a card between parts and one line of the open's own times
   ([`../../lab/devices/README.md`](../../lab/devices/README.md) §The tour). Dry run in headless Chromium at 412 CSS px green; not run
-  on a phone. `claude/lossless-stays` left out while its review is open.
+  on a phone. PHONE-TOUR-FIX: one plain name a part (*light view*, *fine view*, *preview first*, *lossless only*, *ultrasound clip*) on the
+  line, the card and the last table, the codec setting once and small on the card; *near the reader* where a delivery brings only the slices
+  near; `claude/release-next` merged, so part 2's slice stays *Lossless*; the clip's card names it a liver's, as it is.
 * **Which view feels fastest** (VIEW-FEEL, 2026-12-03, `claude/view-feel`, lab and docs only;
   [`../phone-rows/view-feel.md`](../phone-rows/view-feel.md)): `dbts_b1` as Q 8 G 1, Q 8 G 8 and Q 24 G 16, each also under
   `?window=v0`, read while the series arrives, on one container (decodes ~2× slower than the phone) unshaped and on an LTE relay,
