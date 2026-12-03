@@ -1,0 +1,72 @@
+
+D=136 ms, 7 held at the start, 7 wanted ahead: 25/s for 49 slices (the round's scroll back)
+| mode | painted share | hand's slices kept | stop -> hand's slice (s) | longest still (s) |
+| --- | --- | --- | --- | --- |
+| newest | 0.53 | 1.00 | 0.19 | 1.12 |
+| every-held | 1.00 | 0.90 | 0.01 | 0.08 |
+| every-trail | 1.00 | 1.00 | 0.22 | 0.08 |
+| close | 0.84 | 1.00 | 0.16 | 0.38 |
+| nearest | 0.96 | 1.00 | 0.19 | 0.07 |
+
+D=136 ms, 7 held at the start, 7 wanted ahead: a flick of 40 at 60/s
+| mode | painted share | hand's slices kept | stop -> hand's slice (s) | longest still (s) |
+| --- | --- | --- | --- | --- |
+| newest | 0.17 | 1.00 | 0.25 | 0.80 |
+| every-held | 1.00 | 0.50 | 0.10 | 0.12 |
+| every-trail | 1.00 | 1.00 | 1.03 | 0.12 |
+| close | 0.47 | 1.00 | 0.25 | 0.27 |
+| nearest | 0.57 | 1.00 | 0.25 | 0.12 |
+
+D=136 ms, 17 held at the start, 7 wanted ahead: 25/s for 49 slices (the round's scroll back)
+| mode | painted share | hand's slices kept | stop -> hand's slice (s) | longest still (s) |
+| --- | --- | --- | --- | --- |
+| newest | 0.73 | 1.00 | 0.17 | 0.70 |
+| every-held | 1.00 | 0.96 | 0.02 | 0.08 |
+| every-trail | 1.00 | 1.00 | 0.14 | 0.08 |
+| close | 1.00 | 1.00 | 0.14 | 0.08 |
+| nearest | 1.00 | 1.00 | 0.17 | 0.07 |
+
+D=136 ms, 17 held at the start, 7 wanted ahead: a flick of 40 at 60/s
+| mode | painted share | hand's slices kept | stop -> hand's slice (s) | longest still (s) |
+| --- | --- | --- | --- | --- |
+| newest | 0.40 | 1.00 | 0.15 | 0.53 |
+| every-held | 1.00 | 0.62 | 0.00 | 0.10 |
+| every-trail | 1.00 | 1.00 | 0.73 | 0.12 |
+| close | 0.60 | 1.00 | 0.15 | 0.30 |
+| nearest | 0.65 | 1.00 | 0.15 | 0.10 |
+
+D=162 ms, 7 held at the start, 7 wanted ahead: 25/s for 49 slices (the round's scroll back)
+| mode | painted share | hand's slices kept | stop -> hand's slice (s) | longest still (s) |
+| --- | --- | --- | --- | --- |
+| newest | 0.39 | 1.00 | 0.17 | 1.38 |
+| every-held | 1.00 | 0.84 | 0.06 | 0.10 |
+| every-trail | 1.00 | 1.00 | 0.46 | 0.10 |
+| close | 0.59 | 1.00 | 0.22 | 0.93 |
+| nearest | 0.88 | 1.00 | 0.17 | 0.08 |
+
+D=162 ms, 7 held at the start, 7 wanted ahead: a flick of 40 at 60/s
+| mode | painted share | hand's slices kept | stop -> hand's slice (s) | longest still (s) |
+| --- | --- | --- | --- | --- |
+| newest | 0.17 | 1.00 | 0.18 | 0.73 |
+| every-held | 1.00 | 0.42 | 0.02 | 0.13 |
+| every-trail | 1.00 | 1.00 | 1.22 | 0.13 |
+| close | 0.38 | 1.00 | 0.18 | 0.32 |
+| nearest | 0.50 | 1.00 | 0.18 | 0.13 |
+
+D=162 ms, 17 held at the start, 7 wanted ahead: 25/s for 49 slices (the round's scroll back)
+| mode | painted share | hand's slices kept | stop -> hand's slice (s) | longest still (s) |
+| --- | --- | --- | --- | --- |
+| newest | 0.59 | 1.00 | 0.19 | 1.00 |
+| every-held | 1.00 | 0.90 | 0.02 | 0.10 |
+| every-trail | 1.00 | 1.00 | 0.32 | 0.10 |
+| close | 0.80 | 1.00 | 0.19 | 0.50 |
+| nearest | 0.94 | 1.00 | 0.19 | 0.08 |
+
+D=162 ms, 17 held at the start, 7 wanted ahead: a flick of 40 at 60/s
+| mode | painted share | hand's slices kept | stop -> hand's slice (s) | longest still (s) |
+| --- | --- | --- | --- | --- |
+| newest | 0.40 | 1.00 | 0.18 | 0.57 |
+| every-held | 1.00 | 0.60 | 0.02 | 0.12 |
+| every-trail | 1.00 | 1.00 | 0.87 | 0.13 |
+| close | 0.53 | 1.00 | 0.18 | 0.47 |
+| nearest | 0.62 | 1.00 | 0.18 | 0.12 |
