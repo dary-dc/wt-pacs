@@ -121,6 +121,9 @@ failed; the rows and their read are [`raw/round-3-mobile/dry-stand-in.jsonl`](ra
 * J: the press on frame 0 took ~1 s whether the fill ran or had ended (988 and 993 ms): the predicted ×2 did not show on the
   relay. Either the exact frame's session does not wait behind the view's on this relay, or the press landed after most of the
   window's 7 MB: the phone's rows read it.
+  (*Corrected 2026-12-03, VIEW-FEEL*: until then the hook read the first picture as frame 0's latest paint, which J's press
+  during the fill replaces with the exact frame, so `filling`'s first picture read late; `lab/devices/release-page.js` now keeps
+  the first read. The press times above stand; no first picture of J's dry run is quoted.)
 * Every step of every pass was over 100 ms in all three arms: this container decodes about one frame per step, so the pass
   measures its decoder, not the link.
 
