@@ -28,6 +28,8 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
   const at = new Map();
   /** null, or what the fingers down are doing: `scroll`, `level`, `pinch`, or `spent` (a pinch's leftover finger). */
   let gesture = null;
+  /** The slice the hand has reached and the screen is stepping to, one a refresh; null once there or stopped. */
+  let target = null;
   let windowMode = false;
   let stepping = false;
 
@@ -43,9 +45,10 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
   };
   function step() {
     stepping = false;
-    if (gesture?.kind !== "scroll" || gesture.target === current()) return;
-    show(current() + Math.sign(gesture.target - current()));
-    if (gesture.target !== current()) (stepping = true), frame(step);
+    if (target === null) return;
+    if (target !== current()) show(current() + Math.sign(target - current()));
+    if (target === current()) target = null;
+    else (stepping = true), frame(step);
   }
 
   el.addEventListener("pointerdown", (e) => {
@@ -55,8 +58,9 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
     if (at.size === 1 && windowMode) gesture = { kind: "level", id: e.pointerId, drag: level.from(e.clientX, e.clientY) };
     else if (at.size === 1) {
       pause();
-      gesture = { kind: "scroll", id: e.pointerId, y: e.clientY, carry: 0, target: current() };
+      gesture = { kind: "scroll", id: e.pointerId, y: e.clientY, carry: 0 };
     } else if (at.size === 2) {
+      target = null;
       const ids = [...at.keys()];
       gesture = { kind: "pinch", ids, from: ids.map(fromCentre), pose: pose() };
     }
@@ -68,14 +72,15 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
     if (gesture?.id !== e.pointerId) return;
     if (gesture.kind === "level") return gesture.drag && level.to(gesture.drag, e.clientX, e.clientY);
     const { slices: by, carry } = slicesBy(gesture.carry, e.clientY - gesture.y);
-    const target = Math.min(slices - 1, Math.max(0, gesture.target + by));
+    target = Math.min(slices - 1, Math.max(0, (target ?? current()) + by));
     // At an end a push past it is dropped, so a move back turns at once.
     const past = (target === slices - 1 && carry > 0) || (target === 0 && carry < 0);
-    Object.assign(gesture, { y: e.clientY, carry: past ? 0 : carry, target });
-    if (!stepping && target !== current()) (stepping = true), frame(step);
+    Object.assign(gesture, { y: e.clientY, carry: past ? 0 : carry });
+    if (!stepping) (stepping = true), frame(step);
   });
   const lift = (e) => {
     if (!at.delete(e.pointerId)) return;
+    if (e.type === "pointercancel") target = null;
     if (at.size === 0) gesture = null;
     else if (gesture?.kind === "pinch" && gesture.ids.includes(e.pointerId)) gesture = { kind: "spent" };
   };

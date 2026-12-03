@@ -679,9 +679,11 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
     Cornerstone3D's `StackScrollTool`. It stops at the first and last slice and never wraps; moving back turns at
     once. A finger landing pauses cine.
   * **Every slice on the way is shown in turn**, at most one a screen refresh (`requestAnimationFrame`), so the gesture
-    itself never passes a slice. Lifting the finger ends it where it is: no step after the hand, no fling.
+    itself never passes a slice and the picture may trail the hand. Lifting the finger ends the gesture: the slices the
+    hand covered are still shown, then it stops, with no fling past them; a stroke begun before they are all shown adds
+    to where the hand reached. A cancelled touch stops where it stands.
   * **Two fingers pinch to zoom and drag to pan**, the picture's point under their midpoint staying under it. A second
-    finger landing ends the first one's scroll where it stands; after a pinch, the finger left does nothing until
+    finger landing stops the first one's scroll where it stands; after a pinch, the finger left does nothing until
     every finger is up. A third finger is ignored.
   * **The finger button** (`#finger`, in the bar, shown only where `navigator.maxTouchPoints` is above 0) turns one
     finger into window and level (across window, down level, as a mouse drag) and back; it names what one finger

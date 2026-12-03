@@ -23,8 +23,8 @@ function rig(n, { touchPoints = 5, start = 0, painted = true } = {}) {
   const ev = (pointerId, x, y, pointerType = "touch") => ({ pointerId, clientX: x, clientY: y, pointerType, button: 0 });
   r.down = (id, x, y, type) => on.pointerdown(ev(id, x, y, type));
   r.move = (id, x, y, type) => on.pointermove(ev(id, x, y, type));
-  r.up = (id, type) => on.pointerup(ev(id, 0, 0, type));
-  r.cancel = (id) => on.pointercancel(ev(id, 0, 0));
+  r.up = (id, type) => on.pointerup({ ...ev(id, 0, 0, type), type: "pointerup" });
+  r.cancel = (id) => on.pointercancel({ ...ev(id, 0, 0), type: "pointercancel" });
   /** Runs one screen refresh: the frame callbacks queued before it. */
   r.refresh = () => frames.splice(0).forEach((f) => f());
   r.settle = () => {
@@ -81,7 +81,7 @@ for (const n of [50, 280]) {
   assert.ok(r.shownAt.every((i, k) => Math.abs(i - (k ? r.shownAt[k - 1] : 45)) === 1), "each slice the next one over: no wrap, no leap");
 }
 
-/** One slice a refresh, each in turn: a quick move of 10 slices is 10 refreshes, no slice passed; lifting the finger ends it there. */
+/** One slice a refresh, each in turn: a quick move of 10 slices is 10 refreshes, no slice passed; lifted, it shows the rest the hand covered and stops. */
 {
   const r = rig(280, { start: 100 });
   r.down(1, 200, 100);
@@ -94,12 +94,32 @@ for (const n of [50, 280]) {
   assert.deepEqual(r.shownAt, [101, 102, 103]);
   r.up(1);
   r.settle();
-  assert.deepEqual(r.shownAt, [101, 102, 103], "no step after the hand");
+  assert.deepEqual(r.shownAt, [101, 102, 103, 104, 105, 106, 107, 108, 109, 110], "the hand's distance, and no step past it");
+  /** A finger landing again before the screen caught up adds to where the hand had reached: strokes add up. */
   const s = rig(280, { start: 100 });
   s.down(1, 200, 100);
   s.move(1, 200, 180);
+  s.refresh();
+  s.up(1);
+  s.down(2, 200, 100);
+  s.move(2, 200, 180);
   s.settle();
-  assert.deepEqual(s.shownAt, [101, 102, 103, 104, 105, 106, 107, 108, 109, 110]);
+  assert.equal(s.current, 120);
+  assert.ok(s.shownAt.every((i, k) => i === 101 + k), "every slice in turn");
+}
+
+/** A slice shown another way between two strokes (a key, the slider): the next stroke starts from it. */
+{
+  const r = rig(50, { start: 10 });
+  r.down(1, 200, 100);
+  r.move(1, 200, 116);
+  r.settle();
+  r.up(1);
+  r.current = 30;
+  r.down(1, 200, 100);
+  r.move(1, 200, 108);
+  r.settle();
+  assert.equal(r.current, 31);
 }
 
 /** A finger landing pauses cine. */
