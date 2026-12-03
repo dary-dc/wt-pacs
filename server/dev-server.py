@@ -30,7 +30,7 @@ def policy(host: str) -> str:
 
 VIEWER = {"/", "/client/viewer/index.html", "/list"}
 # Under --series-dir, a series by its id: client/README.md §The viewer, *Several series*.
-BY_ID = re.compile(r"/series/([\w-]+)/metadata|/wt/([\w-]+)/dev-transport\.json")
+BY_ID = re.compile(r"/series/([A-Za-z0-9_-]+)/metadata|/wt/([A-Za-z0-9_-]+)/dev-transport\.json")
 
 
 class Handler(SimpleHTTPRequestHandler):

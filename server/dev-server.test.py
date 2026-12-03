@@ -113,14 +113,25 @@ class DevServer(unittest.TestCase):
                 (studies / f"{sid}.sbnd").write_text("BUNDLE")
                 (studies / f"{sid}.metadata.json").write_text(f'{{"frameCount": {n}}}')
             (studies / "lone.sbnd").write_text("BUNDLE")
-            subprocess.run(["sh", str(Path(__file__).parents[1] / "scripts/series-root.sh"), studies, out, "https://h:4433/", "ab"], check=True)
+            for sid in ["a.1", "x" * 23]:
+                (studies / f"{sid}.sbnd").write_text("BUNDLE")
+                (studies / f"{sid}.metadata.json").write_text('{"frameCount": 1}')
+            root = subprocess.run(["sh", str(Path(__file__).parents[1] / "scripts/series-root.sh"), studies, out, "https://h:4433/", "ab"],
+                                  check=True, capture_output=True, text=True)
+            for sid in ["a.1", "x" * 23]:
+                with self.subTest(skipped=sid):
+                    self.assertIn(f"series-root: {sid} skipped", root.stderr)
+                    self.assertFalse((out / sid).exists())
+            # An id is ASCII wherever it is read: a non-ASCII name the script would never write is still not served.
+            (out / "é").mkdir(exist_ok=True)
+            (out / "é/metadata.json").write_text("{}")
             dev_server.Handler.series_dir = out.resolve()
             try:
                 self.assertEqual(self.get("/series/index.json")[2], b'["a1", "b-2"]\n')
                 self.assertEqual(self.get("/series/b-2/metadata")[2], b'{"frameCount": 5}')
                 self.assertEqual(self.get("/wt/a1/dev-transport.json")[2],
                                  b'{"wt_url": "https://h:4433/id/6131", "cert_sha256": "ab", "client": "ts"}\n')
-                for path in ["/series/lone/metadata", "/series/../metadata", "/series/a.1/metadata", "/wt/zz/dev-transport.json",
+                for path in ["/series/lone/metadata", "/series/../metadata", "/series/a.1/metadata", "/wt/zz/dev-transport.json", "/series/%C3%A9/metadata",
                              "/target/several/root/id/6131.sbnd"]:
                     with self.subTest(path=path):
                         self.assertEqual(self.get(path)[0], 404)
