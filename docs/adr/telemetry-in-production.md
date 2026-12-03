@@ -278,6 +278,25 @@ agent string, the renderer's name, an error's text, the address (the host's line
 **Where it is kept**: one line of `/reports/visits.log` (the `visit-reports` volume) a send, `{"at": ISO time, "report": the body as
 a JSON string}`. Read with `jq -r .report /reports/visits.log | jq .`; emptied with `: > /reports/visits.log`.
 
-**Measured** (`lab/visit-report/`, 2026-12-03, one cloud container, 4 cores, headless Chromium, SwiftShader, loopback; a synthetic
-series of 256 copies of the contract's 16-bit grey frame; no phone, no real link): see §8's numbers in `docs/lines/client.md`
-§Visit report, which hold the rows' pointers.
+**Measured** (`lab/visit-report/rows/`, 2026-12-03; one cloud container, 4 cores, headless Chromium 158, SwiftShader, loopback,
+no throttle; a synthetic series of 256 copies of the contract's 16-bit grey frame; no phone, no real link, no Firefox or WebKit):
+
+* **Off costs nothing and on ties** (`fill-1203.tsv`, 20 rounds, a Williams order of five arms): against the parent
+  (`claude/eval-release` `c5b811b9b`), the median per-round difference in fill was A2 (the parent again) +21 ms [−6, +45], B (no
+  host offer) +4 [−12, +16], K (offered, *Don't send*) +9 [−18, +20], S (*Send*, the 5 s poll running) +16 [−1, +42]; in first
+  picture +10 [−7, +36], +2 [−16, +28], +7 [−26, +24], +18 [−7, +30] (95 % bootstrap). Every interval holds 0 and sits inside the A/A
+  arm's spread: a tie at this host's resolution, about ±40 ms on fills of 334–356 ms; nothing finer is claimed. An earlier run
+  (`fill-routed-1203.tsv`) showed +70 ms on K and S: the harness's (Playwright's request routing on every request), not the page's,
+  and gone once the host offered for real (`fill-pre-1203.tsv`, a tie too, `dev-server.py` mutated during part of it).
+* **The send's own work**, the report built and serialized, 66 µs a report in node (`cost-1203.txt`, not in a page), done at a
+  hide, never on a frame's path. A report's line at the host: 914 bytes (`check-1203.txt`), inside the 16 KiB limit and the
+  beacon's 64 KiB.
+* **The path, through the template's nginx** (`check-1203.txt`, nginx 1.24 here, the image's is 1.29): the question only after the
+  first picture and only where offered; nothing sent unchosen or turned off; one line a hide when on, holding none of the address,
+  the series' name, the certificate's hash, the transport URL, the user agent or the renderer's name; the download indented; a
+  host without `VISIT_REPORTS` 404 and no question; 413 over 16 KiB; a forged body with newlines one escaped line; a burst of 40
+  from one address, 9 kept. Three mutants of the page and the receiver each fail it.
+
+Not measured: delivery by how a page ends (§5's table: tab closed, bfcache, a phone's screen lock) on each engine; a phone; the
+receiver's CPU at a burst (REPORT-VERDICT-2 measured NGINX at 1.31–1.45 % of a core at 100 a second, `claude/report-arms`,
+with its own fixtures).
