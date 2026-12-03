@@ -14,7 +14,8 @@ LATE_MS = 100
 REFRESH_MS = 1000 / 60
 # The arm compared against first. A difference under a tenth of its median is taken as not felt.
 ARMS = {"K": ("first", "reopen"), "G-jump": ("g8", "g1"), "G-scroll": ("g8", "g1"), "T": ("webtransport", "websocket"), "E": ("view", "exact"),
-        "D": ("view", "exact", "level"), "J": ("filled", "filling")}
+        "D": ("view", "exact", "level"), "J": ("filled", "filling"), "F": ("g8", "g1", "q24"),
+        "C": ("g8", "g8-again", "g1", "q24", "g8-v0", "g1-v0", "q24-v0")}
 # The phone's crossovers on dbts_b1, Mbit/s: the view turns decode-bound, the level series and then the exact series pass it.
 # claude/link-profiles-map:docs/transport/link-profiles.md §5, derived.
 BANDS = (77, 97, 357)
@@ -84,6 +85,8 @@ def measures(r):
     """An open's measures, `{name: (value, the difference that matters or None for a tenth)}`."""
     out = {"first picture, ms": (r["firstPictureMs"], None), "fill of the window, ms": (r["fillMs"], None)}
     for p in r["phases"]:
+        if p["step"] == "whole":
+            out["every frame arrived, ms"] = (p["wholeMs"] if p["wholeMs"] is not None else float("inf"), None)
         if p["step"][0] == "p":
             out[f"Lossless on frame {p['step'][1:]}, ms"] = (p["presses"][0]["ms"], None)
         if "steps" not in p:

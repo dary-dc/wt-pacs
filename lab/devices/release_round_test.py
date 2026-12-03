@@ -83,6 +83,21 @@ class Pair(unittest.TestCase):
         self.assertEqual(r.wait("new", "/round/result", 1), {"ok": True})
 
 
+class Feel(unittest.TestCase):
+    def test_each_view_goes_first_once_a_block_of_three_and_reads_while_the_series_arrives(self):
+        blocks = [[p["opens"][0]["arm"] for p in rr.plan(["F"], 6, table=rr.FEEL)[b:b + 3]] for b in (0, 3)]
+        self.assertEqual([sorted(b) for b in blocks], [["g1", "g8", "q24"]] * 2)
+        self.assertTrue(all(load["during"] == rr.READ and load["steps"] == "whole" for load in rr.FEEL["F"]))
+
+    def test_an_open_asks_for_its_window_and_the_rounds_lab_options(self):
+        device = mock.Mock(gap_s=0, **{"state.return_value": {}})
+        r = rr.Round(device, Path(self.enterContext(tempfile.TemporaryDirectory())), queue.Queue(), [], opts={"decodeAtLeastMs": 135})
+        r.wait = lambda token, path, seconds: {"ok": True, "failure": None, "firstPictureMs": 1, "fillMs": 1}
+        r.open(next(load for load in rr.CLOUD["C"] if load["arm"] == "g8-v0"))
+        query = rr.parse_qs(rr.urlsplit(device.open.call_args[0][0]).query)
+        self.assertEqual((query["window"], rr.json.loads(query["opts"][0])), (["v0"], {"decodeAtLeastMs": 135}))
+
+
 REGISTRY = (Path(__file__).parent / "telephony_registry.txt").read_text()
 
 

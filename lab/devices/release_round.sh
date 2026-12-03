@@ -2,13 +2,14 @@
 # The release round, from any state; the same command again goes on where it stopped. docs/phone-rows/round-3-release.md, round-3-mobile.md
 #   lab/devices/release_round.sh phone | desktop [release_round.py's options]   build, servers, round, rows
 #   lab/devices/release_round.sh mobile HOST [release_round.py's options]       the phone on its mobile network, HOST's series
+#   lab/devices/release_round.sh feel [release_round.py's options]             the three views on the phone over Wi-Fi, 25 minutes at most
 #   lab/devices/release_round.sh read                                           what the last round of each says
-#   lab/devices/release_round.sh dry phone | desktop | mobile                   one pair (mobile: one block) of each cell in headless Chromium
+#   lab/devices/release_round.sh dry phone | desktop | mobile | feel            one pair (mobile: one block) of each cell in headless Chromium
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 ROOT=$PWD
 RUNS=$ROOT/target/round-3
-usage() { sed -n '3,7s/^# *//p' "$0"; exit 2; }
+usage() { sed -n '3,8s/^# *//p' "$0"; exit 2; }
 die() { echo "refused: $*" >&2; exit 1; }
 
 dry=
@@ -26,8 +27,10 @@ with_node() {  # the host's Node, else the container's
 }
 
 prepare() {
-  for f in dbts_b1-q8-g8 dbts_b1-q8-g1 dbts_b1; do
-    [[ -f demo-series/$f.sbnd && -f demo-series/$f.metadata.json ]] || die "no demo-series/$f: link demo-series to scripts/demo-series.sh's output, or run that script"
+  local f views=(dbts_b1-q8-g8 dbts_b1-q8-g1 dbts_b1)
+  [[ $device != feel ]] || views+=(dbts_b1-q24-g16)
+  for f in "${views[@]}"; do
+    [[ -f demo-series/$f.sbnd && -f demo-series/$f.metadata.json ]] || die "no demo-series/$f: link demo-series to scripts/demo-series.sh's output, or run that script (feel: lab/devices/feel/series.sh)"
   done
   mkdir -p "$RUNS"
   exec 9>"$RUNS/lock"
@@ -43,7 +46,7 @@ prepare() {
   server/scripts/gen_dev_cert.sh --if-needed
   pkill -f "^$ROOT/target/release/series-server" && sleep 1
   local taken
-  taken=$(ss -Hltunp | grep -E ':(4433|4434|4435|8765|8766|8767) ' || true)
+  taken=$(ss -Hltunp | grep -E ':(4433|4434|4435|4436|8765|8766|8767|8768) ' || true)
   [[ -z $taken ]] || die "the round's ports are taken; stop what holds them:"$'\n'"$taken"
 }
 
@@ -70,9 +73,9 @@ phone_ready() {
   address=$(grep -oP 'src \K\S+' <<<"$route")
   cat <<TEXT
 
-The phone dials this laptop over Wi-Fi, so its firewall must let UDP and TCP 4433-4435 in. Run this once in another terminal (it lapses by itself in 4 hours):
+The phone dials this laptop over Wi-Fi, so its firewall must let UDP and TCP 4433-4436 in. Run this once in another terminal (it lapses by itself in 4 hours):
 
-  sudo sh -c 'z=\$(firewall-cmd --get-zone-of-interface=$interface) || z=\$(firewall-cmd --get-default-zone); firewall-cmd --zone="\$z" --add-port=4433-4435/udp --add-port=4433-4435/tcp --timeout=4h'
+  sudo sh -c 'z=\$(firewall-cmd --get-zone-of-interface=$interface) || z=\$(firewall-cmd --get-default-zone); firewall-cmd --zone="\$z" --add-port=4433-4436/udp --add-port=4433-4436/tcp --timeout=4h'
 
 The phone: on the same network by Wi-Fi, USB tethering and VPN off, power saving off, charging, unlocked. Its Chrome is closed and reopened many times; leave it alone until the end.
 TEXT
@@ -124,12 +127,12 @@ run() {  # OUT's name holds the code measured, so rows of two builds never mix
   commit=$(git rev-parse --short=10 HEAD)
   git diff --quiet HEAD -- "${MEASURED[@]}" || commit+=+
   options+=(--code "$commit")
-  [[ $device == phone ]] && options+=(--dial "$address")
+  [[ $device == phone || $device == feel ]] && options+=(--dial "$address")
   if [[ $device == mobile ]]; then
     options=(--dial "$host" --code "$commit")
     [[ -z $dry ]] || options+=(--source http://127.0.0.1:8780 --view dbts_b1-q8-g8 --gb 1)
   fi
-  [[ -z $dry ]] || options+=(--pairs "$([[ $device == mobile ]] && echo 3 || echo 1)")
+  [[ -z $dry ]] || options+=(--pairs "$(case $device in mobile | feel) echo 3 ;; *) echo 1 ;; esac)")
   mkdir -p "$out"
   echo "rows: $out/rows.jsonl"
   "${awake[@]}" python3 -u lab/devices/release_round.py "$device" "$out" "${options[@]}" "$@" 9>&- 2>&1 | tee -ia "$out/round.log"
@@ -137,8 +140,8 @@ run() {  # OUT's name holds the code measured, so rows of two builds never mix
 
 rows_read() {
   local d rows kept
-  for d in phone desktop mobile; do
-    kept=docs/phone-rows/raw/round-3-$([[ $d == mobile ]] && echo mobile || echo release)
+  for d in phone desktop mobile feel; do
+    kept=docs/phone-rows/raw/round-3-$(case $d in mobile) echo mobile ;; feel) echo feel ;; *) echo release ;; esac)
     [[ -z $dry ]] || kept=$RUNS/kept
     mkdir -p "$kept"
     rows=$(ls -t "$RUNS/$d"-*/rows.jsonl 2>/dev/null | head -1) || true
@@ -155,7 +158,7 @@ if [[ -n $dry ]]; then
   mkdir -p "$PROFILE"
 fi
 case $device in
-  phone) prepare; phone_ready; keep_awake; run "$@" ;;
+  phone | feel) prepare; phone_ready; keep_awake; run "$@" ;;
   mobile)
     if [[ -n $dry ]]; then host=127.0.0.1; stand_in; else host=${1:-}; shift || true; fi
     mobile_ready "$host"; keep_awake; run "$@" ;;

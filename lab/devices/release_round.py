@@ -3,6 +3,7 @@
 
 usage: release_round.py phone|desktop OUT --series DIR [--dial ADDR] [--pairs N] [--cells K,G,…]
        release_round.py mobile OUT --dial HOST [--gb GB] [--pairs N] [--cells D,T,J]
+       release_round.py feel OUT --series DIR --dial ADDR [--pairs N]     the three views on the phone over Wi-Fi
 Run again on the same OUT, it takes only the pairs not yet whole. docs/phone-rows/round-3-release.md, round-3-mobile.md
 """
 
@@ -32,9 +33,9 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-VIEWS = {"g8": "dbts_b1-q8-g8", "g1": "dbts_b1-q8-g1", "exact": "dbts_b1"}
-QUIC = {"g8": 4433, "exact": 4434, "g1": 4435}
-PAGE = {"g8": 8765, "exact": 8766, "g1": 8767}
+VIEWS = {"g8": "dbts_b1-q8-g8", "g1": "dbts_b1-q8-g1", "exact": "dbts_b1", "q24": "dbts_b1-q24-g16"}
+QUIC = {"g8": 4433, "exact": 4434, "g1": 4435, "q24": 4436}
+PAGE = {"g8": 8765, "exact": 8766, "g1": 8767, "q24": 8768}
 OPEN_S = 240
 # An even number of pairs balances the ABBA order.
 PAIRS = 12
@@ -60,6 +61,12 @@ MOBILE = {
     "T": [opened("webtransport", "g8", "f106", delivery="view"), opened("websocket", "g8", "f106", client="ws", delivery="view")],
     "J": [opened("filled", "g8", "p0", delivery="view"), opened("filling", "g8", "", during="p0", delivery="view")],
 }
+# Which view feels fastest: a reader's moves from the first picture on, while the series still arrives. docs/phone-rows/view-feel.md
+READ = "j45,j20,f106,b40"
+FEEL = {"F": [opened(v, v, "whole", during=READ) for v in ("g1", "g8", "q24")]}
+# The cloud's cell: the three views with today's window and with ?window=v0, and g8 twice for the spread.
+CLOUD = {"C": [*FEEL["F"], *(opened(f"{v}-v0", v, "whole", during=READ, window="v0") for v in ("g1", "g8", "q24")), opened("g8-again", "g8", "whole", during=READ)]}
+FEEL_PAIRS = 12
 FIXED = {"K"}
 # dbts_b1's bytes on the wire a fill, MB, from link-profiles.md §5's B, v and ℓ (claude/link-profiles-map): a level fill ends exact.
 FILL_MB = {"view": 23.2, "exact": 107.4, "level": 107.4}
@@ -428,7 +435,7 @@ def mobile_page(source, view, host, run, answers):
     serve(Handler, PAGE["g8"])
 
 
-def page_host(name, series, dial, answers):
+def page_host(name, series, dial, answers, through=0):
     """The viewer's page on `PAGE[name]` as server/dev-server.py serves it, plus the round's two POSTs."""
     dev = dev_server()
     run = series["run"]
@@ -437,7 +444,7 @@ def page_host(name, series, dial, answers):
 
     def transport(of):
         file = run / f"transport-{of}.json"
-        file.write_text(json.dumps({"wt_url": f"https://{dial}:{QUIC[of]}/", "cert_sha256": cert}))
+        file.write_text(json.dumps({"wt_url": f"https://{dial}:{QUIC[of] + through}/", "cert_sha256": cert}))
         return file
 
     Handler = answering(dev, answers)
@@ -467,8 +474,8 @@ def start_server(name, series):
 
 
 class Round:
-    def __init__(self, device, out, answers, secrets, series=None):
-        self.device, self.out, self.answers, self.secrets, self.series = device, out, answers, secrets, series
+    def __init__(self, device, out, answers, secrets, series=None, opts=None):
+        self.device, self.out, self.answers, self.secrets, self.series, self.opts = device, out, answers, secrets, series, opts
         self.file = out / "rows.jsonl"
         self.rows = [json.loads(line) for line in self.file.read_text().splitlines()] if self.file.exists() else []
         self.failed = 0
@@ -506,7 +513,9 @@ class Round:
         token = uuid.uuid4().hex
         before = self.device.state()
         query = {"opts": "{}", "round": token, "steps": load["steps"], "wipe": int(load["wipe"]), **({"client": load["client"]} if load["client"] != "ts" else {}),
-                 **({"series": self.series} if self.series else {}), **{k: load[k] for k in ("delivery", "during") if k in load}}
+                 **({"series": self.series} if self.series else {}), **{k: load[k] for k in ("delivery", "during", "window") if k in load}}
+        if self.opts:
+            query["opts"] = json.dumps(self.opts)
         t0 = time.monotonic()
         self.device.open(f"http://127.0.0.1:{PAGE[load['view']]}/?{urlencode(query)}")
         result = self.wait(token, "/round/result", OPEN_S) or {"ok": False, "failure": f"no result in {OPEN_S} s"}
@@ -560,7 +569,7 @@ class Round:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("device", choices=["phone", "desktop", "mobile"])
+    p.add_argument("device", choices=["phone", "desktop", "mobile", "feel", "cloud"])
     p.add_argument("out", type=Path)
     p.add_argument("--series", type=Path, help="scripts/demo-series.sh's output; mobile: none, the host serves them")
     p.add_argument("--dial", default="127.0.0.1", help="the address the browser dials the servers at; mobile: the host's name")
@@ -568,14 +577,17 @@ def main():
     p.add_argument("--view", default="dbts_b1-q8-g8", help="mobile: the host's view of the series, which names its exact series")
     p.add_argument("--gb", type=float, default=2, help="mobile: the data the round may spend, in GB")
     p.add_argument("--pairs", type=int, help=f"of each cell (default {PAIRS}; mobile {MOBILE_PAIRS})")
-    p.add_argument("--minutes", type=float, default=50, help="no pair starts after these")
+    p.add_argument("--minutes", type=float, help="no pair starts after these (default 50; feel 25)")
     p.add_argument("--cells", help="default every cell of the device's round, in priority order")
     p.add_argument("--code", default="", help="what names the code measured, kept in the rows")
+    p.add_argument("--through", type=int, default=0, help="the sessions dial each server's port plus this, where a relay listens")
+    p.add_argument("--opts", type=json.loads, help="the viewer's lab options for every open, JSON")
     args = p.parse_args()
     mobile = args.device == "mobile"
-    table = MOBILE if mobile else CELLS
+    table = {"mobile": MOBILE, "feel": FEEL, "cloud": CLOUD}.get(args.device, CELLS)
     cells = (args.cells or ",".join(table)).split(",")
-    pairs = args.pairs or (MOBILE_PAIRS if mobile else PAIRS)
+    pairs = args.pairs or {"mobile": MOBILE_PAIRS, "feel": FEEL_PAIRS}.get(args.device, PAIRS)
+    args.minutes = args.minutes or (25 if args.device == "feel" else 50)
     if not mobile and not args.series:
         p.error("--series is needed for a phone or a desktop on this host's servers")
     args.out.mkdir(parents=True, exist_ok=True)
@@ -592,7 +604,7 @@ def main():
     todo = plan(cells, pairs, seed, table)
     for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(s, lambda *_: sys.exit("stopped; the same command goes on from here"))
-    device = {"phone": Phone, "desktop": Desktop, "mobile": Mobile}[args.device](args.dial)
+    device = {"phone": Phone, "desktop": Desktop, "mobile": Mobile, "feel": Phone, "cloud": Desktop}[args.device](args.dial)
     servers = []
     try:
         answers = queue.Queue()
@@ -600,18 +612,18 @@ def main():
             mobile_page(args.source or f"https://{args.dial}", args.view, args.dial, args.out, answers)
         else:
             series = {"dir": args.series.resolve(), "run": args.out}
-            for name in QUIC:
+            for name in {"exact", *(load["view"] for c in cells for load in table[c])}:
                 servers.append(start_server(name, series))
-                page_host(name, series, args.dial, answers)
+                page_host(name, series, args.dial, answers, args.through)
         dialled = server_secrets(args.dial) if mobile else [(args.dial, "LAPTOP")] if args.dial != "127.0.0.1" else []
         secrets = [(v, n) for v, n in ((device.serial, "PHONE"), *dialled, (socket.gethostname(), "HOST"), (str(Path.home()), "HOME")) if v and v != "127.0.0.1"]
-        round_ = Round(device, args.out, answers, secrets, args.view if mobile else None)
+        round_ = Round(device, args.out, answers, secrets, args.view if mobile else None, args.opts)
         left = [p for p in todo if not whole(round_.rows, p["cell"], p["pair"], table)]
         print(f"{args.device}: {len(left)} of {len(todo)} pairs to run", flush=True)
         if not left:
             return
         round_.write({"kind": "start", "at": time.time(), "device": args.device, "code": args.code, "chrome": device.version(), "pairs": pairs, "seed": seed, "gb": args.gb if mobile else None})
-        websocket = round_.warm_up(MOBILE_WARM_UPS if mobile else WARM_UPS)
+        websocket = round_.warm_up(MOBILE_WARM_UPS if mobile else [opened(v, v, "j20") for v in VIEWS] if table is not CELLS else WARM_UPS)
         t0 = time.monotonic()
         for done, pair in enumerate(left):
             if pair["cell"] == "T" and not websocket:

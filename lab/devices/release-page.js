@@ -5,6 +5,7 @@ const VIEW_MODULE = new URL("./release-view.js", import.meta.url).href;
 const FILL_MS = 120000;
 const STEP_MS = 60000;
 const STORE_MS = 30000;
+const WHOLE_MS = 90000;
 /** A frame's file holds its digest after its coded bytes, so one still being written is shorter: client/transport/cache.js */
 const DIGEST_BYTES = 8;
 
@@ -93,10 +94,11 @@ export function roundHooks(q) {
   };
 }
 
-/** One step of an open: `store`, `jI` (a jump to I), `fMS` and `bMS` (a scroll to the last frame, to the first, a step every MS), `lI` (Lossless on I twice), `pI` (once). */
+/** One step of an open: `store`, `whole`, `jI` (a jump to I), `fMS` and `bMS` (a scroll to the last frame, to the first, a step every MS), `lI` (Lossless on I twice), `pI` (once). */
 async function phase(step, page) {
   const value = Number(step.slice(1));
   if (step === "store") return store(page);
+  if (step === "whole") return whole(page);
   if (step[0] === "j") return scroll(page, [value], 0);
   if (step[0] === "f") return scroll(page, Array.from({ length: page.n - 1 }, (_, k) => k + 1), value);
   if (step[0] === "b") return scroll(page, Array.from({ length: page.n - 1 }, (_, k) => page.n - 2 - k), value);
@@ -112,6 +114,21 @@ async function store(page) {
   let stored;
   await until(async () => total((stored = await storedFrames())) >= fromWire, STORE_MS, `${fromWire} frames in the store`);
   return { storedMs: now() - from, stored };
+}
+
+/** Every frame of the series arrived, from the wire or the cache: its time from the navigation, or null past WHOLE_MS. */
+async function whole({ view, n }) {
+  const arrived = async () => {
+    const m = await view.metrics();
+    return m.arrivals.frames + m.fromCache;
+  };
+  let frames = 0;
+  try {
+    await until(async () => (frames = await arrived()) >= n, WHOLE_MS, "every frame");
+  } catch {
+    return { wholeMs: null, frames };
+  }
+  return { wholeMs: now() - performance.timeOrigin, frames };
 }
 
 /** The window held around the current frame. */
