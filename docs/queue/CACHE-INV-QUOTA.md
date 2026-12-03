@@ -24,7 +24,7 @@ with the repository's own quota research first (`docs/client/evidence/cache-in-o
 4. **Bytes** (derived, `dbts_b1`, the largest fixture): a view kept view and exact ~130 MB; a four-view study ~0.52 GB,
    ~1.6 GB with two priors. Against a 128 GB phone: Firefox's best-effort 10 GiB is full after ~20 such studies;
    Chromium's and Safari's ~77 GB after ~148, before free disk, which binds first on a full phone.
-5. **Recommendation**: Friday as built: one series per address, a handful of addresses, far under any quota; nothing
+5. **Recommendation**: This release as built: one series per address, a handful of addresses, far under any quota; nothing
    to change. Before a server serves many series from one address: key by series, then the 2026-10-27 rule
    (`cache-in-opfs.md`, least recently opened series evicted only when a write is refused, never one open), and the
    owner's call on `persist()` (below). `estimate()` must decide nothing (measured: it reports usage + 10 GiB even
@@ -34,12 +34,12 @@ with the repository's own quota research first (`docs/client/evidence/cache-in-o
    `Storage.overrideQuotaForOrigin`, not a full disk; no Firefox, no Safari, no phone, no real series, no product page
    (the module driven directly); one run each.
 
-Owner decision (next week, not Friday): ask `persist()` at the first series opened, which spares the store from
+Owner decision (later, not this release): ask `persist()` at the first series opened, which spares the store from
 pressure clearing on Chromium and Safari (Safari grants it by heuristics such as a Home Screen web app) and lifts
 Firefox from 10 GiB to half the disk, at the cost of Firefox's permission prompt. Recommended: yes, once keys name
 series; today's address-keyed store does not need it.
 
-**For the owner, in plain words.** The cache never deletes anything itself. That is safe for Friday because the cache
+**For the owner, in plain words.** The cache never deletes anything itself. That is safe for this release because the cache
 files frames under the server's address, and a new series on the same address replaces the old one, so a device can
 only ever hold one series per address. When the browser's storage is full, the cache does not break: the frame that
 does not fit and the rest of that series are kept in memory for the tab, and the next visit fetches those frames
@@ -128,12 +128,12 @@ space"). **Today** none of this happens: one directory per address, each its las
 
 ### 5 · Recommendation, and what would change it
 
-* **Friday**: as built. The demo's addresses are few; the store holds at most their last series (~130 MB each at
+* **This release**: as built. Its addresses are few; the store holds at most their last series (~130 MB each at
   `dbts_b1`), under every quota above, and a full store degrades to memory with exact frames (measured).
-* **Next week, once one address serves many series**: key by the series (with the address); evict the least recently
+* **Later, once one address serves many series**: key by the series (with the address); evict the least recently
   opened series, only when a write is refused, never a series open in any tab (`cache-in-opfs.md`'s rule, reasoned
   there in full); retry the write once. Decide nothing by `estimate()` (§3: it reported 10.78 GB while 40 MB refused).
 * **`persist()`**: the owner's call above.
-* **A phone cell** (next week): Chrome on Android and Safari on iOS filling to a forced or real limit, the same
+* **A phone cell** (later): Chrome on Android and Safari on iOS filling to a forced or real limit, the same
   harness; what would change the rule is the origin cleared whole often (then `persist()` first) or the disk full
   before the quota (then a budget of our own).

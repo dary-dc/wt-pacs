@@ -12,7 +12,7 @@ PR 465 and, when both merge, turns delivery.md's permalink to the map (line 8) i
 
 ## Result
 
-1. docs/design/delivery.md, three decisions one screen each, a Mermaid diagram each, a team question each:
+1. docs/design/delivery.md, three decisions one screen each, a Mermaid diagram each, a reader's question each:
    (1) which delivery first: V, E, R (?delivery=), T = max(bytes/G, N d); dbts_b1 crossovers phone 77, 97, 357 Mbit/s,
    stand-in 36, 45, 166 (derived); FIT-SWITCH's R first picture x0.59 clean, x0.92 LTE (measured); size moves no
    crossover, decides whether a fill fits (E 136, R 503, V 630 MB at 218 Mbit/s, 5 s, derived).
@@ -29,7 +29,7 @@ PR 465 and, when both merge, turns delivery.md's permalink to the map (line 8) i
 5. Fixtures and limits (the page's §4): three timed DBT volumes, largest dbts_b1 107 MB; one premium phone, one home
    Wi-Fi link; a 4-core GPU-less container for desktops; relays, no radio, no 5G, no Safari, no lossless breast US.
 
-*For the owner:* the page answers three things the team will ask about what reaches the screen. Which form of a
+*For the owner:* the page answers three things a reader will ask about what reaches the screen. Which form of a
 series comes first depends on the link and the slice size: on a slow link the small AV1 view wins; on a fast link a
 phone waits for its own decoder, so the exact series, or for large slices the resolution preview, gets everything on
 screen sooner. Bigger series do not move those lines, they only decide whether the whole series can arrive in time,

@@ -21,4 +21,4 @@ Done. Review row DEMO-METRICS-REVIEW appended (12-02 10:30, latest 22:00).
   data comes in; it costs the loading nothing measurable. Chrome does not let a page see round trip or loss, so the box
   says so there; Firefox does.
 * Owner decision: round trip and loss in Chrome need a client first-byte stamp or the server's counts (a wire message);
-  both next week's unless asked sooner.
+  both later unless asked sooner.

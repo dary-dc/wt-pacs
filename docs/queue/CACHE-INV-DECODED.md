@@ -111,7 +111,7 @@ rule, for a phone that keeps ~10 of 50 frames.
 
 ### 5 · Recommendation
 
-* **Coded only (D4) stays the cache's shape on every device** next week as on Friday. Its revisit cost on the phone,
+* **Coded only (D4) stays the cache's shape on every device** later as in this release. Its revisit cost on the phone,
   up to a group's decode (~1.07 s), is the group length's to shorten (an ingest trade of bytes for jump latency), not
   a decoded store's: that store cannot be written fast enough on the measured phone.
 * **Decoded frames, desktop only, are not built** until (a) a cold-read cell on the cloud host (a new browser process

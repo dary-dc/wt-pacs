@@ -20,7 +20,7 @@ write was refused by its permission layer).
 * **Owed**: the PR bodies' §Re-review (refused here).
 * No owner decision.
 
-*For the owner:* the four design pages for Friday are now in the release. Last time, seventeen statements said more
+*For the owner:* the four design pages for this release are now in the release. Last time, seventeen statements said more
 than their sources did or had been overtaken by the day's work. Each correction now matches its source, word for
 word where it quotes. Two kinds of slip remained: lines written at 15:10 that events after it overtook, and
 "see §N" pointers to the wrong section. I fixed those directly instead of opening another round. The full check

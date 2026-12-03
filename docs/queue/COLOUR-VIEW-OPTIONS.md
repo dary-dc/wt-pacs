@@ -79,7 +79,7 @@ Labels: *source* (quoted from the repository or a standard it quotes), *measured
    it is what scanners' own lossy exports already do to colour ("YBR_FULL_422 for JPEG lossy", "YBR_PARTIAL_420 for
    MPEG-2, H.264 and HEVC", DICOM C.8.5.6.1.2 as `series.md` quotes it), and on mostly-grey frames its colour planes cost
    about nothing (+0.2 %, measured on grey). Its other side: half-resolution colour on thin marks, engines differing
-   slightly in colour, and a fourth payload kind in a client the release just simplified. Not for Friday.
+   slightly in colour, and a fourth payload kind in a client the release just simplified. Not for this release.
 
 7. **The measurement that decides.** (i) Pixels: over IDC's colour-labelled US clips (the 979) and stills, the share
    whose frames are achromatic within the lossy coding's spread (a tolerance, as they are JPEG), and the colour pixels'
@@ -102,4 +102,4 @@ can get today's grey preview; a clip with real colour can get a preview in the m
 half resolution, the form every decoder and every phone chip reads, and the form scanners already use when they compress).
 Thin coloured marks would look softer in the preview, never in the exact frame. Nothing is measured for colour previews
 yet; one measurement on our sound colour stills (and a pixel count over the archive) decides whether it pays.
-Owner decision: whether to queue that measurement for next week (recommended yes).
+Owner decision: whether to queue that measurement for later (recommended yes).

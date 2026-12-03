@@ -19,7 +19,7 @@ One cell run (hash speed, below). Nothing left.
    fault cell); under `?window=v0` (off) frames are kept before any decode.
 4. **Cost**: ingest one hash a frame; ~19 B of JSON a frame, ~1 KB for `dbts_b1` (**derived**); on the client no extra
    hash at keep, 0.042 ms a 0.46 MB frame if hashed before decode (**measured**, x86 Node, §3).
-5. **Recommendation**: Friday keeps today's rule (no format change three days out, rate unknown); next week the
+5. **Recommendation**: This release keeps today's rule (no format change three days out, rate unknown); later the
    ingest writes coded digests for every series, the client compares them where `cache.js` already hashes, the
    trailer goes, the identity takes the list. Hashing before decode and a re-ask stay the owner's call.
 
@@ -45,7 +45,7 @@ read. Each "yes" means a kept view frame with that fault is not used; **theory**
 
 Sources for the rates, quoted in `integrity-model.md` §3 and §10: row 4, "0.86 % of nearline and 0.065 % of
 enterprise disks developed a checksum mismatch in 41 months" (FAST'08); row 6, "a few mercurial cores per several
-thousand machines"; rows 8 and 8a, **unknown**, a defect of our own code, which this week's downloader changes
+thousand machines"; rows 8 and 8a, **unknown**, a defect of our own code, which this release's downloader changes
 (PRs 468, 471, 472, 473) touch. Faults cluster: "within the same disk are not independent events and they show high
 spatial and temporal locality" (FAST'08, abstract), so a store that damages one frame tends to damage more.
 
@@ -78,11 +78,11 @@ browser, no phone, no cold read from OPFS.
 
 ### 4 · Recommendation, and what would change it
 
-* **Friday**: today's rule stands (`cache-plan.md` §11.11 question 3, the owner's "use the recs for now"). The
+* **This release**: today's rule stands (`cache-plan.md` §11.11 question 3, the owner's "use the recs for now"). The
   ingest digest is a change to the stored format and to every fixture's `metadata.json` (structural, CLAUDE.md:
   propose first), and it guards a fault whose rate is unknown; three days before a demo on fixtures we wrote, that
   trade is not worth it.
-* **Next week** (the row this investigation was for): one design row, then one build. The ingest (and a one-off
+* **Later** (the row this investigation was for): one design row, then one build. The ingest (and a one-off
   script over existing bundles: the coded files are already on disk, no re-encode) writes `codedDigests` for
   every series, view and exact; the client compares at keep, where `cache.js` already hashes, and on read against
   the metadata, so the trailer goes; the identity takes the digest list. For an exact series it adds location only
@@ -110,5 +110,5 @@ re-downloads, that damaged frame would stay on that device for good. The fix is 
 already reads every compressed frame once, so it can write each frame's fingerprint into the series' description
 (about 19 bytes a frame, 1 KB for our largest test series); the phone compares against it with the hash it already
 computes, at no extra cost. It catches damage anywhere between our ingest and the phone's storage; it cannot catch a
-decoder drawing right bytes wrongly, which only a check of the decoded picture can. Recommendation: not for Friday,
-since it changes the stored format three days out for a rare fault; first thing next week, for every series.
+decoder drawing right bytes wrongly, which only a check of the decoded picture can. Recommendation: not for this release,
+since it changes the stored format three days out for a rare fault; first thing after it, for every series.

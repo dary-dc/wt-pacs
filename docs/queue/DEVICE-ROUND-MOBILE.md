@@ -32,4 +32,4 @@ and the full-quality frame's first picture about half a second longer at a typic
 that tests that on your phone over its own 4G or 5G against the demo host: it compares the three ways of sending the study,
 the two transports, and how fast the Lossless button answers while the study is still arriving; it records which network
 the phone was on and the speed each open actually got, and it will not spend more than 2 GB of data unless you say so. It
-was rehearsed end to end here against a stand-in server behind a simulated link; the real answer needs your phone's run.
+was run end to end here against a stand-in server behind a simulated link; the real answer needs your phone's run.

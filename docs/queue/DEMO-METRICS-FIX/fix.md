@@ -41,7 +41,7 @@ this branch with the panel off, M = on; medians of per-round differences against
 ms; 16 rounds each but the page's 32 (the first 16 read +17 ms for B's first picture, unresolved, so 16 more were
 run and pooled). **No slowdown**: no interval lies above zero. The page view's first picture with the panel on, +12
 ms, is unresolved and under the 30 ms floor the PR's first timing used; the panel is off by default, and the view
-worker is Friday's view. Fixtures and limits: one synthetic 200-frame HTJ2K `grey-16` series (tiny frames) over
+worker is the release's view. Fixtures and limits: one synthetic 200-frame HTJ2K `grey-16` series (tiny frames) over
 loopback, headless Chromium 158 on SwiftShader, a 4-core cloud host; the series fits the memory window, so
 `?window=v0`'s keep part never runs and its *kept ahead* count is 0 here; a ~0.3 s fill sees at most one poll; the
 round trip and loss lines are not exercised (Chromium 158 has no WebTransport `getStats`); both arms used one
@@ -54,5 +54,5 @@ the bytes that came in are the downloader's count of the frames' coded bytes, an
 cache already reports, split into those decoded ahead of you and those only kept on disk ahead of you (the window v0
 setting). The "loss" line is documented as the loss of the few small packets the browser sends, not of the image
 data coming down. A failed reading no longer freezes the panel. Timed again against today's release, the panel costs
-nothing measurable in the view Friday uses; on the page view, which is being removed, its effect on the first picture
+nothing measurable in the view the release uses; on the page view, which is being removed, its effect on the first picture
 is too small to tell apart from noise.

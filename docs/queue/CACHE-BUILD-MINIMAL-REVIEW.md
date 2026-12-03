@@ -18,12 +18,12 @@ Done. Nothing left. No fix row appended (no blocker).
 * Minors in PR 458's body: m1 writes wait for a done after a cancel; m2 pending copies up to the series' coded bytes
   in memory (107 MB dbts_b1 exact, derived); m3 stale provisional marks; m4 the cache keyed by the server's URL;
   m5 no Firefox.
-* **Owed to Thursday's rehearsal**: dbts_a1/b1/c1 at CLEAN and LTE, the gain cells, Firefox, a phone (no DBT volume
+* **Owed to the 12-03 check on a real link**: dbts_a1/b1/c1 at CLEAN and LTE, the gain cells, Firefox, a phone (no DBT volume
   or relay here). WINDOW-V0-BUILD's "PR 458 merged" need is now met.
 
 *For the owner:* the viewer now keeps every slice it downloads, compressed, in the browser's own file area, so a
-slice seen once is never asked of the server again. I checked it line by line against the design and your Tuesday
+slice seen once is never asked of the server again. I checked it line by line against the design and your 12-01
 answers, broke each test on purpose (all caught it), merged it with the release and ran the full check suite: it
 passes. The earlier hint of a 6 % slower fill turned out to be the test rig itself: timing the old viewer against
-itself shows the same 6 %. Still to see: the real DBT studies over a slow link and a phone, on Thursday. Note that
+itself shows the same 6 %. Still to see: the real DBT studies over a slow link and a phone, by 12-03. Note that
 slices kept under one server address do not carry over to another.

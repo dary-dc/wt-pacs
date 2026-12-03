@@ -13,7 +13,7 @@ PR 466 (one view) or window v0 lands, client.md §2's "still defaults to ?view=p
 
 ## Result
 
-1. docs/design/client.md, four decisions one screen each, a Mermaid diagram and a team question each:
+1. docs/design/client.md, four decisions one screen each, a Mermaid diagram and a reader's question each:
    (1) View, the app's one entry: show(i), exact(), setDisplay(d), play(fps); everything below may change unseen.
    (2) The view worker, decided 12-02 by round 2 (measured, dbts_b1-q8-g8, 32 ABBA pairs a device): busy-page cine
    worker - page -6.0 [-9.0,-6.0] frames of 100 on the phone, -5.5 [-6.0,-4.0] on the laptop; fill, frame change,

@@ -14,8 +14,8 @@ PR 465 by the week's rule (gate on the merged tree: this session's gate stopped 
 
 * `docs/design/README.md` (72 lines, docs only) on `claude/design-pages-map`, draft PR 465 into `claude/eval-release`:
   what the product does; the map as a link to PR 451's ARCHITECTURE §The system (permalink, PR 451 unmerged), not a
-  copy; nine decisions ranked, one line each with its Friday state and evidence by permalink; what we do not know;
-  next week's questions.
+  copy; nine decisions ranked, one line each with its release state and evidence by permalink; what we do not know;
+  the open questions.
 * The inventory's §C order was overruled where the amendments moved: view worker decided (VIEW-DECISION); the cache
   built as coded bytes (PR 458, in review); window v0 designed, two blockers in its fix loop; three deliveries
   switchable (FIT-SWITCH built, its PR not open: that row is blocked on PR creation); WebSocket switch (PR 464); the
@@ -26,7 +26,7 @@ PR 465 by the week's rule (gate on the merged tree: this session's gate stopped 
 * Fixtures and limits: nothing run; every number quoted with its label from a linked source: three timed DBT volumes
   (largest dbts_b1, 107 MB exact), one premium phone on one home link, a 4-core GPU-less cloud host, relay links.
 
-*For the owner:* this is the front door for Friday: what the product is for, a link to the drawn system, the nine
+*For the owner:* this is the front door for this release: what the product is for, a link to the drawn system, the nine
 choices that shape it most in a sentence each with where it stands for the demo, then what our evidence does not cover
-and next week's questions. It copies no detail kept elsewhere, so a decision that moves changes only its own page. No
+and the open questions. It copies no detail kept elsewhere, so a decision that moves changes only its own page. No
 owner decision needed.

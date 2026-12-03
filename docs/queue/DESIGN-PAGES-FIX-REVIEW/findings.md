@@ -15,8 +15,8 @@ its permission layer, so they are kept here.
 * **Rows 1 and 6**: row 6 matches WS-VS-WT-CELLS: "CLEAN (90 Mbit/s, 2 ms): fill W/T 1.046 tie". Row 1's
   FIT-SWITCH is still blocked, with no PR. Every permalink resolves.
 * **Minor, fixed after the merge (`86f19817d`)**: row 3's "the fix under review". PR 468 merged at 15:26.
-* **Minor, left**: "the cache's three open parts" stays under next week's questions; only their phone halves are next
-  week's.
+* **Minor, left**: "the cache's three open parts" stays under the open questions; only their phone halves are
+  later work.
 
 ## PR 469, `delivery.md`, `client.md`, `wire.md` (`686dd95d2..a0083616e`)
 

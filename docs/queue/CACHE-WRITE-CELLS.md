@@ -36,8 +36,8 @@ nothing unwritten at +5 s, every frame read back exact (measured). Decoded feeds
 coded 2.7 / 5.1 / 3.1 MB/s, written at the feed. Cost of decoded frames: PSS growth 32-93 MiB above no cache
 (b1: +77 async, +93 sync), coded 6-32 MiB. Host ceiling (W, S2, 2 rounds): OPFS-ASYNC 380-402 MB/s, OPFS-SYNC
 2 266-3 360 MB/s, so the largest feed ran at ~0.5 of saturation (derived). By cache-plan.md §11.7: D5 is a desktop
-candidate, on the owner's yes to §11.11 question 4 (Amendment 2 answered it: coded only on Friday, decoded next
-week); D4 stays the base. Fixtures and limits: synthetic 16-bit frames at the three timed volumes' shapes and mean
+candidate, on the owner's yes to §11.11 question 4 (Amendment 2 answered it: coded only in this release, decoded
+later); D4 stays the base. Fixtures and limits: synthetic 16-bit frames at the three timed volumes' shapes and mean
 coded sizes, fed at their loopback fill rates (derived from source); Chromium 158 headless, one 4-vCPU cloud
 container, throttle 1; no decode CPU or wire beside the writes; first picture not on the rig's path (not measured);
 nothing for a phone or Firefox.
@@ -47,4 +47,4 @@ ones. On this desktop-class machine the disk kept up every time: the fill took t
 cache, no slice waited, and every slice came back bit for bit. Decoded slices write 37 to 56 times more bytes (derived) and cost
 about 80-90 MB more memory on the biggest volume, and the store could take about twice what the fastest fill sends.
 So on a desktop keeping decoded slices is possible; whether a phone's flash can do the same is still unknown, which
-is why Friday keeps the compressed bytes, as you decided.
+is why the release keeps the compressed bytes, as you decided.

@@ -5,7 +5,7 @@ by: dnnVejfb
 outputs: claude/phone-run-2 f4612b1ed (docs/phone-rows/round-3.md), bafc3ac7f (docs/lines/client.md §Devices)
 ## Resume
 Done. Nothing owed by this row. The harness the plan needs is proposed as DEVICE-KIT-NEXT, not appended: the
-coordinator's to queue for next week with F's two builds (a reused read-back buffer; a tiled view from ingest).
+coordinator's to queue for later with F's two builds (a reused read-back buffer; a tiled view from ingest).
 ## Result
 * round-3.md plans what follows DEVICE-ROUND-RELEASE's cells, repeating none: seven cells ranked by the decision each
   settles, each with arms, pairs, minutes (derived from the phone's 20 s an open), rule and predictions written first,

@@ -18,8 +18,8 @@ opening run built after the cache's open with a pre-stated fallback, G > 1 limit
 B3: questions 1-2 recorded as answered; R8 per device (desktop fits ~4x, phone unmeasured); decoded frames an arm
 with a rule for CACHE-WRITE-CELLS written first; no eviction, no Web Locks. M1 not edited (permission), values given.
 Day re-sized: ~110 code + ~300 test lines in, ~1 000 out, 9-10 h; removal a second PR if CACHE-WRITE-CELLS is late.
-Owner (tonight; each place marked provisional, a no changes only those): (3) keep view frames on a decode that did
-not fail, guarded by their bytes' XXH3: yes; (4) decoded frames on Friday: no, next week; (5) no eviction: yes.
+Owner (11-30; each place marked provisional, a no changes only those): (3) keep view frames on a decode that did
+not fail, guarded by their bytes' XXH3: yes; (4) decoded frames in this release: no, later; (5) no eviction: yes.
 For the owner: the cache now keeps the AV1 view slices the demo shows, guarded by a fingerprint of their stored
 bytes, and every road to the server (scroll, exact button, page view, first request, crashed decoder) asks it
-first; decoded slices are measured this week rather than ruled out on paper.
+first; decoded slices are measured in this release rather than ruled out on paper.

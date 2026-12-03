@@ -6,7 +6,7 @@ outputs: claude/demo-network 4254c993, draft PR #372 into claude/demo-fixes-2
 Done. Commits: 8e84bcda (test first, failing), cc90ffea (scripts/demo-network.py + gate line), 445b29fd
 (docs/devices.md §8), 0eb91921 (README §Demo "On arrival"), 4254c993 (lines/optimal-quality.md). Nothing left.
 ## Result
-* README §Demo "On arrival": links in order — room Wi-Fi, phone hotspot (laptop on it), tether, rehearsal screen
+* README §Demo "On arrival": links in order — room Wi-Fi, phone hotspot (laptop on it), tether, a screen
   recording — each via the existing "Each time, from any state" block, then the check; a table of what the phone's
   page shows per failure (no page: TCP/isolation; `error: connect:`: UDP 4433; slow fill: throttled; no lossless
   button + `error: lossless:`: UDP 4434).
@@ -18,6 +18,6 @@ Done. Commits: 8e84bcda (test first, failing), cc90ffea (scripts/demo-network.py
 * The phone's UDP cannot be seen from the laptop without root; the page is the phone's half. Not run in a room or
   on a phone; client isolation is unsourced (a vendor setting).
 * Gate: --quick, green (decoder rebuild, absence checks, ingest/GL steps skipped by name).
-* Owner decision: renew the dev certificate at the rehearsal, 1–9 days before the demo, never on arrival (a
+* Owner decision: renew the dev certificate at a check on a real link, 1–9 days before use, never on arrival (a
   just-made certificate fails on a phone whose clock is behind: derived, not tried). PR #372 waits for the owner's
   word under the freeze.

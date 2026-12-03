@@ -11,7 +11,7 @@ and wire.md's permalinks to the map become the relative README.md (the PR body s
 
 ## Result
 
-1. docs/design/wire.md, four decisions one screen each, a Mermaid diagram and a team question each:
+1. docs/design/wire.md, four decisions one screen each, a Mermaid diagram and a reader's question each:
    (1) WebTransport the one wire: ready in 2.12 round trips (measured) against the WebSocket's 3 (derived); one shared
    stream, so a loss ties TCP (frame gap p99 1 368 ms QUIC, 1 522 TCP at 1 %, measured); ~2x TCP's CPU a byte and
    throughput ties below ~500-600 Mbit/s (source); no migration, no 0-RTT in Chrome (source; 0 PSKs in 216 dials,
@@ -32,7 +32,7 @@ and wire.md's permalinks to the map become the relative README.md (the PR body s
 *For the owner:* this page explains how the bytes travel. Every frame goes over one WebTransport connection on one
 shared stream; QUIC's usual advantages (a lost packet holding only its own stream, surviving a Wi-Fi to cellular
 switch) do not apply to us, so a plain TCP WebSocket is expected to tie it on ordinary links and lose only one round
-trip at the start; that is why the WebSocket is a URL switch to measure next week, and the fallback where UDP is
+trip at the start; that is why the WebSocket is a URL switch to measure later, and the fallback where UDP is
 blocked. The browser alone decides the order: what the reader asks for jumps ahead of the background download, and
 the one price is that a jump waits for what is already in flight, about half a second at a typical cellular rate
 (derived). The server reads a cached frame in about 60 microseconds and uses io_uring only on a miss; serving

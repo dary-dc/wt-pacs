@@ -67,10 +67,10 @@ exact frame on request: a second downloader, one decoder, checked bit for bit, l
    * One shared stream carries all of a session's frames (`stream-shape.md`).
    * Congestion control is `cubic-restart`, with `bbr` as an option.
    * The first ask rides in the session URL (the opening ask), and the server sends its SETTINGS early.
-   * This week adds "asks first" (#39) as a build row.
+   * This release adds "asks first" (#39) as a build row.
 6. **Client downloader.** One worker owns the session, a record per frame, and the queue (asks, then the fill). It
    also holds the credits: a cap on frames dispatched and unacknowledged.
-   * The **cache (D4)** is being built this week. The downloader keeps every arrived frame's coded bytes in OPFS (a
+   * The **cache (D4)** is being built for this release. The downloader keeps every arrived frame's coded bytes in OPFS (a
      file per frame) and serves a revisit from them, never from the wire.
    * This settles "send once", "re-decoding allowed" and "exact frame cached too" (Amendments 1 and 2).
 7. **Decoders.** Nested workers, dispatched to whichever is free first, `min(3, cores)` of them.
@@ -86,10 +86,10 @@ exact frame on request: a second downloader, one decoder, checked bit for bit, l
      on 12-01 by phone round 2 (Amendment 2); the other is removed by a commit.
 9. **What the reader sees.** The view first, labelled neutrally (for example "AV1 view · lossy · about N : 1",
    Amendment 1). The exact frame comes on request, labelled "✓ Lossless" only after its check passes.
-   * FIT, a screen-sized exact picture first and then the full frame, becomes a release setting this week, off by
+   * FIT, a screen-sized exact picture first and then the full frame, becomes a release setting, off by
      default.
 10. **Telemetry.** Off (rate 0). The safety report is decided "at once, over HTTP, to an nginx log" but not built.
-    Live demo metrics on screen are this week's `DEMO-METRICS` row.
+    Live demo metrics on screen are the `DEMO-METRICS` row.
 
 ---
 
@@ -111,7 +111,7 @@ exact frame on request: a second downloader, one decoder, checked bit for bit, l
 | F10 name | release | The release is the "evaluation release", in the state "bench-verified", with a line saying "for technical evaluation …; not a medical device". | answered 11-30 | "production ready"; "demo ready" | none | P:final-state #1; Q30 Am1 |
 | F11 hardware view | integrity | A view frame decoded in hardware is shown unchecked. The exact frame stays checked. | decided 11-23 ~02:00 | check every view frame (8-bit forms) | no browser returns hardware frames at full precision, S | RV §2; P:frame-integrity §1 |
 | F12 how we judge | method | Every product change is timed interleaved against its parent, and a slowdown blocks it. Every lossy comparison reports PSNR and SSIM beside the noise rule. A measured winner with no trade-off becomes default without asking. | answered 11-30 (standing rules) | sequential before/after (once measured +8.1 % on a tie) | none | Q30 SR; CO §How; CLAUDE.md §Measurement |
-| F13 residue | cache | Whatever a persistent store leaves on a device is assumed removed by us or another process: an assumption, not designed this week. | answered 11-30 | a deployment policy first (`cache` 5, option F) | none | Q30 SR |
+| F13 residue | cache | Whatever a persistent store leaves on a device is assumed removed by us or another process: an assumption, not designed in this release. | answered 11-30 | a deployment policy first (`cache` 5, option F) | none | Q30 SR |
 
 ### B.2 Input, ingest and the PCS contract
 
@@ -151,15 +151,15 @@ exact frame on request: a second downloader, one decoder, checked bit for bit, l
 | id | area | the decision | status | alternatives weighed | impact evidence | source |
 | --- | --- | --- | --- | --- | --- | --- |
 | sbnd | disk | One `.sbnd` per series: header, frame table, metadata JSON, coded frames back to back, no padding, no `fsync` in `pack-series`. Serving tree `<root>/<Study>/<Series>.sbnd`. | built; tree a placeholder (none); no-`fsync` untested | aligned frames; packed variants | writer buffer 8 KiB, a tie, M | ER:docs/glossary.md; ER:docs/defaults.md §Ingest: the receiver |
-| pacs-disk-layout | disk | One hashed level of 256 folders from the study UID; no date in the path. | **open** (proposed, for the team meeting) | dated paths | §5 protocols run 10-26 (numbers not read here) | ER:docs/adr/pacs-disk-layout.md |
+| pacs-disk-layout | disk | One hashed level of 256 folders from the study UID; no date in the path. | **open** (proposed, for review) | dated paths | §5 protocols run 10-26 (numbers not read here) | ER:docs/adr/pacs-disk-layout.md |
 | disk-access | server | A page-cache hit is read inline; a miss goes to an io_uring ring (a pool is the kill switch); 4 slots. | decided (ADR accepted) | a thread pool; every read through the ring | ring on a miss against the pool: −56/−70/−75 % CPU per miss at depth 1/4/16, M; slots 2 → 4: +37 %, M | ER:docs/adr/disk-access.md |
 | server order | server | The server serves asks in arrival order and takes no cancel; the client orders its want. | decided (2 ADRs accepted) | server-side ordering or cancel | not read here | ER:docs/adr/reject-server-ordering.md, reject-server-cancel.md |
 | stream shape | transport | One shared uni stream per session (`--stream-mode shared`). | decided (ADR accepted) | a stream per frame (P); Q | P trails S by 10–25 %, M; per-frame ×1.55/×1.70 worse on an ask during a fill, M (`dbts_b1`, page-runs) | ER:docs/adr/stream-shape.md; P:transport-stack (run) |
 | transport #1 | transport | WebTransport is the one wire; no GET path. | blanket yes (kept after the run) | HTTP/3 or HTTP/2 fetch with a GET path; WebSocket-first; a race | H3-fill on an ask during a fill ×0.548 PUB / ×0.525 LTE, and CR ×0.630 for H3-frame, M; but H3 server CPU ×1.07–1.11 and client CPU ×1.63–1.67 a GB, M | P:transport-stack #1, §3 |
-| transport #2 / #39 | transport | "Asks first" under a 6 MiB send window (#39), a WebTransport flag, gets the fetch arms' ask gain. Becomes a build row (RELEASE-ASKS-FIRST). | done (run); build row this week | one queue (TW); per-frame streams (PF) | an ask during a fill ×0.780 (AD-PUB), ×0.535 (AD-LTE); CR fill ×0.676, M, 14 rounds, `dbts_b1` HTJ2K | P:transport-stack #2, #6; Q30 rows |
-| transport #3 | transport | WebSocket built and off. This week it becomes selectable from the URL for comparison, off by default (RELEASE-WS-SWITCH). | answered 12-01 | WebSocket-first; a race | an ask after 5 s silence ×1.391/×1.635 slower; server CPU a GB ×0.145, M | P:transport-stack #3; Q30 Am2 |
+| transport #2 / #39 | transport | "Asks first" under a 6 MiB send window (#39), a WebTransport flag, gets the fetch arms' ask gain. Becomes a build row (RELEASE-ASKS-FIRST). | done (run); build row in this release | one queue (TW); per-frame streams (PF) | an ask during a fill ×0.780 (AD-PUB), ×0.535 (AD-LTE); CR fill ×0.676, M, 14 rounds, `dbts_b1` HTJ2K | P:transport-stack #2, #6; Q30 rows |
+| transport #3 | transport | WebSocket built and off. In this release it becomes selectable from the URL for comparison, off by default (RELEASE-WS-SWITCH). | answered 12-01 | WebSocket-first; a race | an ask after 5 s silence ×1.391/×1.635 slower; server CPU a GB ×0.145, M | P:transport-stack #3; Q30 Am2 |
 | transport #4 | deploy | Host networking: the page kept it a proposal; Amendment 2 says the deploy uses the host network. | answered 12-01 | publish ports (forwarded) | none (unmeasured in forwarded mode) | P:transport-stack #4; Q30 Am2 |
-| transport #5 | transport | The initial window stays quinn's 12 000 B; 32 packets (38 400 B) opt-in. Next week's link work. | answered 12-01 | 38 400 B default | 38 400: −28 to −33 % at one RTT, a BBR slowdown unexplained, M | P:transport-stack #5; Q30 Am2 |
+| transport #5 | transport | The initial window stays quinn's 12 000 B; 32 packets (38 400 B) opt-in. Later link work. | answered 12-01 | 38 400 B default | 38 400: −28 to −33 % at one RTT, a BBR slowdown unexplained, M | P:transport-stack #5; Q30 Am2 |
 | transport #7 / CC | transport | `cubic-restart` the default; `bbr` stays an option, not withdrawn by the phone's two failures. | decided 11-11; #7 blanket yes; Am2 keeps it | BBR default; `bbr-bound` | −4.6 to −6.6 s a fill after a dropped blink, a tie otherwise, M | P:transport-stack #7; ER:docs/transport/transport-conclusions.md |
 | transport #6 | transport | PR 254's held defaults as its appendix reads: #39 yes, #96 (the one queue) held. | as the table; #96 held | — | see #39 | P:transport-stack #6; P:asking #4 |
 | opening ask | transport | The first ask or fill rides in the session URL; on by default. | decided 10-02 | ask on the control stream | −1.13 RTT to the first frame; −1.52 at 4× CPU cap, M | ER:docs/ARCHITECTURE.md §The opening ask |
@@ -172,11 +172,11 @@ exact frame on request: a second downloader, one decoder, checked bit for bit, l
 
 | id | area | the decision | status | alternatives weighed | impact evidence | source |
 | --- | --- | --- | --- | --- | --- | --- |
-| delivery #1 | delivery | The view, then the exact frame on request (A + C1), on every link and phone class. This is Friday's default. | blanket yes; Am2 keeps it for Friday | B exact only; C2 view then the whole exact series; FIT | wire-bound links: B ÷ A ×2.7–2.8 CR, ×9.4–14.0 LTE, ×15.2–16.7 LOSS, M (`dbts_a1`/`c1`, cloud relay, 1 080 loads); session bytes: A lowest on `dbts_a1` 4.83 MB (×14.6 under B), M | P:delivery-per-link #1 and *Read against the second run*; Q30 Am2 |
+| delivery #1 | delivery | The view, then the exact frame on request (A + C1), on every link and phone class. This is the release's default. | blanket yes; Am2 keeps it for this release | B exact only; C2 view then the whole exact series; FIT | wire-bound links: B ÷ A ×2.7–2.8 CR, ×9.4–14.0 LTE, ×15.2–16.7 LOSS, M (`dbts_a1`/`c1`, cloud relay, 1 080 loads); session bytes: A lowest on `dbts_a1` 4.83 MB (×14.6 under B), M | P:delivery-per-link #1 and *Read against the second run*; Q30 Am2 |
 | delivery #2 | delivery | B (exact series alone) is not a default on fast clean links, for now. | blanket yes | B where goodput > G★ | on the one phone, B ÷ A 0.51–0.77, M; cloud switch picked the view every load, M | P:delivery-per-link #2 |
 | delivery #3 | delivery | C2 (the whole exact series after the view) is not offered; it stays a lab lever. | blanket yes | C2 | C2 ends no sooner than B (×0.995–1.002), at 1.07–1.22× B's bytes, M/D | P:delivery-per-link #3 |
 | delivery #4 / view needed | delivery | A second run with FIT as the HTJ2K-only control. Verdict: a view **is** needed on every lossy and long-RTT link. | done | "no view needed" (would have voided many pages) | see #1 | P:delivery-per-link #4; RV §1 row H |
-| FIT | delivery | FIT: an exact screen-sized level first, then the full frame. A release setting this week (FIT-SWITCH), not the default. Used by PREVIEW-PROTOCOL. | answered 12-01 | A; B | FIT ÷ A ×0.47 CLEAN, ×0.55 PUB, ×1.12 CR, ×2.35 LOSS on `dbts_b1`, at ×1.25 A's bytes, M; on level-0 volumes FIT is B; lowest session cost on `dbts_b1` (84.98 MB, ×3.4 under B), M | Q30 Am2; P:delivery-per-link *Read against the second run* |
+| FIT | delivery | FIT: an exact screen-sized level first, then the full frame. A release setting (FIT-SWITCH), not the default. Used by PREVIEW-PROTOCOL. | answered 12-01 | A; B | FIT ÷ A ×0.47 CLEAN, ×0.55 PUB, ×1.12 CR, ×2.35 LOSS on `dbts_b1`, at ×1.25 A's bytes, M; on level-0 volumes FIT is B; lowest session cost on `dbts_b1` (84.98 MB, ×3.4 under B), M | Q30 Am2; P:delivery-per-link *Read against the second run* |
 | C1 latency | delivery | The exact frame on request is the product's on-demand path. | decided (part of F4) | — | 0.19–0.46 s on short RTT; 6.2–7.1 s at 800 ms, M (cloud); 216.5 ms on the phone against 80–130 predicted, M | P:delivery-per-link §2–3; README §Contradictions 1 |
 | route #1 | phone | The view first on every phone; no table per device class, no probe before the fill. | blanket yes | 4.2 exact always; 4.3 class table; 4.4 probe; 4.5 a switch; 4.6 a split fill | round phone, ~600 Mbit/s Wi-Fi, `dbts_b1`: view fill **3.68 s** against exact **1.74 s**, M | P:phone-decode-route #1, §3 |
 | route #2, #3 | phone | The load record carries G and the rule's pick. The switch and split are run in the cloud first. | blanket yes; #3 done | — | the switch picked the view every load; the split ×1.15–1.25 of A on CR, gain not shown, M | P:phone-decode-route #2, #3 |
@@ -187,7 +187,7 @@ exact frame on request: a second downloader, one decoder, checked bit for bit, l
 | route #10 | phone | Held AV1 rows: release the decode audit's three checks; hold the rest. | blanket yes, as listed | — | none | P:phone-decode-route #10 |
 | exact-layout #1–4 | exact frame | Layout 1 (three strips, D+T3) proposed, not built. Phone cells P1, P2 decide the build. P3 waits for the cache. | blanket yes / no as listed | D+T3 now; D+L★ | the Lossless wait ×0.923 on one link-bound cell of one volume, M (`dbts_b1`, 5 Mbit/s, 4× CPU) | P:exact-frame-layout #1–4 |
 | exact-layout #5 / contradiction 2 | exact frame | Whether an exact level picture painted first (D+L★) counts as a forbidden "low-resolution preview". | **open, the owner's**; leaning: a screen-fitting level is "the ideal preview" for the HTJ2K-only arm | D only; D+L★ | first exact pixels ×0.264; but 46.9 dB from the original at screen size; applies to 1 of 19 DBT volumes upright on 1080 × 2400, M/D | P:exact-frame-layout #5; RV §1 row C; CO §Resume (leaning) |
-| preview vs preview | delivery | Compare the screen-fitting level picture against the AV1 view on the same metrics. | protocol row this week; run held | — | none yet | Q30 rows PREVIEW-PROTOCOL/RUN; CO §Resume |
+| preview vs preview | delivery | Compare the screen-fitting level picture against the AV1 view on the same metrics. | protocol row in this release; run held | — | none yet | Q30 rows PREVIEW-PROTOCOL/RUN; CO §Resume |
 
 ### B.5 What the view claims, and the integrity checks
 
@@ -198,7 +198,7 @@ exact frame on request: a second downloader, one decoder, checked bit for bit, l
 | VL #3 / dwell | delivery | The exact frame without a request, on a dwell (EXACT-UNASKED, PR 440 merged; row E: a draft PR). | yes to the direction; not built | an explicit request only | a dwell's exact frame 1.09–2.11 MB, 1.18–2.79 s on CLEAN/PUB/LTE, D | P:visually-lossless #3; RV §1 row E |
 | VL #4–10 | claim | No bar for the noise anchor. Q 8 kept and labelled (interim). Bytes quoted at Q 8. No temporal denoise. Drop "also for diagnosis". D not the Q. No model observer for now. | blanket yes / no as listed | — | denoise −5 to −6 % at equal PSNR, one volume, M | P:visually-lossless #4–10 |
 | FI #1 | label | Five label states. State 1 describes the view, not a check. "Lossless unavailable" is split from "Lossless check failed". | blanket yes | today's wording; a ✓ on the view | none | P:frame-integrity #1 |
-| FI #2 | integrity | A frame that fails its check clears the canvas and stays withheld, never revealed (PR 438, conflicted; RELEASE-FIX-438 this week). | blanket yes | paint under a red mark; fetch the exact frame unasked | none | P:frame-integrity #2 |
+| FI #2 | integrity | A frame that fails its check clears the canvas and stays withheld, never revealed (PR 438, conflicted; RELEASE-FIX-438 in this release). | blanket yes | paint under a red mark; fetch the exact frame unasked | none | P:frame-integrity #2 |
 | FI #3, #4 | integrity | No frame stored without a digest. A digest over `metadata.json`, checked when a series opens. | blanket yes | — | none | P:frame-integrity #3, #4 |
 | FI #5 = reports #6 | integrity | A coded-bytes digest, with the server re-checking a reported frame, built after the safety report's carrier is named. | provisional | before every decode; none | none | P:frame-integrity #5; P:reports #6 |
 | FI #6 | integrity | PR 368: the reconstruction digest on software-decoded view frames only; the label does not claim it. | blanket yes, after a fix row; port held | no view check at all | costs: fill +1.9–3.7 %, first picture +3.5–7.8 %, M (I1) | P:frame-integrity #6 |
@@ -220,17 +220,17 @@ exact frame on request: a second downloader, one decoder, checked bit for bit, l
 | whole groups | asking | The want widens to whole AV1 groups (IMPROVE-1, PR 446). | adopted by rule | — | forward refetch 268 → 34 frames, backward 280 → 40, M | RV §4 IMPROVE-1 |
 | decode overlap | client | Decode overlaps the wire (PR 447). | adopted by rule | — | fill −10 to −19 % against −14 to −27 % predicted; host at 2.9–3.6 of 4 cores, M | RV §4 IMPROVE-1 |
 | refill head | asking | After an ask, the rest of the fill is re-asked from the asked frame's head. | decided 10-15 (rule) | — | not read here | design.md §Decided |
-| in-tab refetches | asking | The two-frame rock and a group restarting at its keyframe are bugs, diagnosed by WINDOW-REFETCH-DIAGNOSIS. | open (this week's row) | — | rock: 10 of 96 starts refetched at W = 15, M | CO §Resume; CP §11.1 |
+| in-tab refetches | asking | The two-frame rock and a group restarting at its keyframe are bugs, diagnosed by WINDOW-REFETCH-DIAGNOSIS. | open (a row in this release) | — | rock: 10 of 96 starts refetched at W = 15, M | CO §Resume; CP §11.1 |
 
 ### B.7 Client architecture, view, decode and paint
 
 | id | area | the decision | status | alternatives weighed | impact evidence | source |
 | --- | --- | --- | --- | --- | --- | --- |
 | downloader | client | One downloader worker owns the session, the records and the queue. Decoders are nested workers fed first-free. Pixels are moved, never copied. | decided, built | two orchestrators (page and worker) | a cloned 8 MB frame costs the page 80× a transferred one; WASM heap 517 against 108 MB, M | ER:docs/ARCHITECTURE.md §Why a downloader, §The shape |
-| which view | view | One view ships Friday, picked by phone round 2 (cells 3, D, W, M). The other is removed by commit, with a tag at its last commit. A tie picks the worker unless it costs more; a worker win on first picture alone is a tie. | answered 12-01; pick pending today | page view; view worker | busy page: page view dropped 7 of 100 cine frames, worker 0 (24/24 pairs), M (one phone); first picture +8.6 ms [−4.2, +27.1], not binding; phone +1.45 GiB after worker loads, unexplained, M | Q30 Am2; P:view-target #1, #3, §3 |
+| which view | view | One view ships in this release, picked by phone round 2 (cells 3, D, W, M). The other is removed by commit, with a tag at its last commit. A tie picks the worker unless it costs more; a worker win on first picture alone is a tie. | answered 12-01; pick pending today | page view; view worker | busy page: page view dropped 7 of 100 cine frames, worker 0 (24/24 pairs), M (one phone); first picture +8.6 ms [−4.2, +27.1], not binding; phone +1.45 GiB after worker loads, unexplained, M | Q30 Am2; P:view-target #1, #3, §3 |
 | view-target #2 (P6) | view | The start's order is the code; four settings removed. | blanket yes | — | without the fix the worker is behind in 3 cloud cells, M | P:view-target #2 |
 | view-target #4, #5 | view | Cell 3 under one condition is in round 2. The worker's open table blocks nothing. | blanket yes | — | none | P:view-target #4, #5 |
-| simplification | release | SIMPLIFY-AUDIT: twelve lines, all yes except R4 (native kept, not removed). Raw logs, the H3 upload path and settled-experiment settings are removed. `lab/` stays off `main` this week. | answered 12-01 | keep | release ~29 000 product lines, ~96 000 lab, read; cache build −669 lines, D | QS:SIMPLIFY-AUDIT; Q30 Am2 |
+| simplification | release | SIMPLIFY-AUDIT: twelve lines, all yes except R4 (native kept, not removed). Raw logs, the H3 upload path and settled-experiment settings are removed. `lab/` stays off `main` in this release. | answered 12-01 | keep | release ~29 000 product lines, ~96 000 lab, read; cache build −669 lines, D | QS:SIMPLIFY-AUDIT; Q30 Am2 |
 | AV1 route | decode | WebCodecs first (`prefer-software`, `optimizeForLatency`); dav1d after a refusal or above 10 bits. | decided 11-11 | hardware decode | `optimizeForLatency` 7–28 % faster a frame, M; `prefer-software`: "no reason recorded" | design.md §Decided; ER:docs/defaults.md |
 | client-calls #3 | decode | dav1d fetched only on need, form (c). | provisional yes (after a re-read) | form (a): fetched three times | −0.24 to −0.64 MB a page, T; 128 ms off the first picture on the rig | P:client-calls #3 |
 | client-calls #1 | decode | `pixels: "transfer"` stays off; cell T queued. | blanket yes | on | none (never run) | P:client-calls #1 |
@@ -241,22 +241,22 @@ exact frame on request: a second downloader, one decoder, checked bit for bit, l
 | two clients | client | Two product clients, TS and WASM; TS is the default. | decided 10-16 | one client | fill 120 against 125 ms, a tie, M | design.md §Decided; ER:docs/defaults.md |
 | live metrics | demo | An on-screen panel: window filled, frames cached, render and download time, bandwidth, round trip, loss (DEMO-METRICS). | answered 11-30 | the final report only | none | Q30 Am1 |
 | cine timer | client | The product's cine is a page timer; round 2 times the worker's own timer. | open (a finding) | — | none | QS:SIMPLIFY-AUDIT |
-| engines #2 | client | The Firefox G = 8 failure is the client's: an inter frame must take its keyframe's layout (RELEASE-FIX-LAYOUT). | done (traced); fix this week | an engine condition | 0 inter frames reached a VideoDecoder in 6 runs; none came back wrong, M | P:engines #2, #3 |
+| engines #2 | client | The Firefox G = 8 failure is the client's: an inter frame must take its keyframe's layout (RELEASE-FIX-LAYOUT). | done (traced); fix in this release | an engine condition | 0 inter frames reached a VideoDecoder in 6 runs; none came back wrong, M | P:engines #2, #3 |
 | engines #4 / ring | memory | The ring of slots on Firefox: memory held, but it misses the fill bar, so it does not qualify there. Lever 2 is the owner's (row D). | **open, the owner's** | `today`; `disk` | fill ÷ today ×1.241 [1.130–1.430], M (Firefox 160.0.1, 12 rounds); 0.85 on 155.0 not reproduced | P:engines #4; RV §1 row D |
 | engines #5, #6 | client | Safari's first session order: the probe page, then one session, then the check page. Firefox for Android out of scope. | blanket yes | — | none (Safari unmeasured) | P:engines #5, #6 |
 | paused lines | client | Native and the viewer stay paused. Native is recorded as the 10-bit checked hardware route. Native's lab settings move out of `window.rs` and `count.rs`. Option B (inside Cornerstone3D) not carried. The viewer PRs stay out. The slider stays. | blanket yes | resume either | none | P:paused-lines #1–7 |
 
-### B.8 Cache (decided this week)
+### B.8 Cache (decided 11-30 to 12-01)
 
 | id | area | the decision | status | alternatives weighed | impact evidence | source |
 | --- | --- | --- | --- | --- | --- | --- |
-| cache in | cache | The cache lands for Friday ("it has to be in"). The page had said "off". | answered 11-30 | off until a store passes (`cache` 6) | refetch on scroll-back up to 35 of 50 frames twice (×1.7 the series); a reopen asks 23.2 MB again, D (`dbts_b1` view) | CO §Resume; P:cache #6 |
+| cache in | cache | The cache lands in this release ("it has to be in"). The page had said "off". | answered 11-30 | off until a store passes (`cache` 6) | refetch on scroll-back up to 35 of 50 frames twice (×1.7 the series); a reopen asks 23.2 MB again, D (`dbts_b1` view) | CO §Resume; P:cache #6 |
 | D4 | cache | The downloader keeps every arrived frame's coded bytes in OPFS (`createWritable`, a file a frame), or in memory where OPFS refuses. A kept frame is served from its bytes and never asked of the wire. | design done, reviewed, no blocker; CACHE-BUILD-MINIMAL due | D1/D2 decoded in the view; D3 coded in memory only; D5 D4 plus decoded; D6 a bigger window | ~1 000 lines out, ~400 in, D; fill within 1.003× of no cache, M (desktop Chromium 158, synthetic frames, 3 volume shapes) | CP §11.4–11.6; QS:CACHE-DESIGN-1130-FIX-REVIEW, QS:CACHE-WRITE-CELLS |
 | re-decode allowed | cache | Re-decoding from local coded bytes is allowed; the 10-10 "no re-decoding" rule is set aside for the cache. | answered 11-30 | decoded frames only | a revisit costs a decode, ~133–135 ms a frame on the phone, M | Q30 Am1; CP §11.11 q1 |
 | exact cached | cache | The exact frame is cached too. | answered 11-30 | "never cached" (`design.md` §Rules) | C1 on CR took 6.2–7.1 s, M, now paid once | Q30 Am1; CP §11.11 q2 |
 | view kept (a) | cache | A view frame is kept when its decode did not fail, guarded by an XXH3 of its stored bytes. | answered 12-01, provisional ("recs for now") | exact frames only | none (trust as on first arrival) | Q30 Am2; CP §11.11 q3 |
-| decoded (b) | cache | Coded bytes only on Friday; decoded frames are measured as an arm (D5), per device, next week. | answered 12-01 | decoded on desktops now | desktop kept up decoded feeds of 136/189/172 MB/s; OPFS-ASYNC ceiling 380–402 MB/s; memory +77/+93 MiB on `b1`, M; a phone would need ~358 MB/s, D, against floors of 5 and 150 MB/s, S (Android CDD) | QS:CACHE-WRITE-CELLS; CP §11.2 R8 |
-| no eviction (c) | cache | Nothing is evicted from the device's store. A full store keeps the series in memory for that tab. | answered 12-01 | evict the least recently opened series not held by a tab | none; quota on a phone is next week's row | Q30 Am2; CP §11.11 q5 |
+| decoded (b) | cache | Coded bytes only in this release; decoded frames are measured as an arm (D5), per device, later. | answered 12-01 | decoded on desktops now | desktop kept up decoded feeds of 136/189/172 MB/s; OPFS-ASYNC ceiling 380–402 MB/s; memory +77/+93 MiB on `b1`, M; a phone would need ~358 MB/s, D, against floors of 5 and 150 MB/s, S (Android CDD) | QS:CACHE-WRITE-CELLS; CP §11.2 R8 |
+| no eviction (c) | cache | Nothing is evicted from the device's store. A full store keeps the series in memory for that tab. | answered 12-01 | evict the least recently opened series not held by a tab | none; quota on a phone is a later row | Q30 Am2; CP §11.11 q5 |
 | store choice | cache | OPFS-ASYNC for coded frames, memory as the fallback. | design (owner's leaning) | OPFS-SYNC; IndexedDB; Cache Storage | reopen 0.53 ms cold, 0.57 warm a frame (Chromium); 4.6 ms (Firefox), M; passes every bar at S2 on Chromium, M; Firefox cells unrun | CP §11.4; P:cache §2 |
 | cache #1–5 (page) | cache | Narrowed run done (Chromium only). Items 2 and 5 dropped. VOID rule. 256 MiB a tab. Nothing kept until a deployment sets a policy (superseded by F13 *(inferred)*). | done / blanket yes / superseded | — | OPFS-SYNC constant +87–90 MiB in the renderer; 0 SHA-256 mismatches after a passing XXH3, M | P:cache #1–5 |
 
@@ -282,7 +282,7 @@ exact frame on request: a second downloader, one decoder, checked bit for bit, l
 | u2m #5 / PR 450 | release | The release waits on the four rows (all done). At 11-27, conditions 4 and 5 were unmet: CI was red on an unlisted skip (row B: stays red). | open | — | CI GATE OK in 882 s, M | RV §3 A; RV §1 row B |
 | u2m #6 | docs | A findings row lists `docs/`'s doubled pairs. | held | — | none | P:unified-to-main #6 |
 | repository #1–6 | repository | `docs/agents/` as one home (PR 404, option b). The tags are the archive index. Strip "Requested by" from 21 PR bodies ★. Dataset hub as release assets after a two-host digest check ★. The ledger never merges. PR-TIDY resumes. | blanket yes; ★ owner actions | — | demo series ~11 min of 4 cores each session, M | P:repository #1–6 |
-| lab off main | repository | `lab/` stays off `main` under the absence check, and moves next week by commit pointers, no new tags. | answered 12-01 (audit yes) | — | 96 047 lab lines, 11 of 59 gate steps, read | QS:SIMPLIFY-AUDIT |
+| lab off main | repository | `lab/` stays off `main` under the absence check, and moves later by commit pointers, no new tags. | answered 12-01 (audit yes) | — | 96 047 lab lines, 11 of 59 gate steps, read | QS:SIMPLIFY-AUDIT |
 
 ---
 
@@ -303,9 +303,9 @@ number is a page's.
 * **Still open or unmeasured.**
   * Premise 1 (the wire binds, not the decode) is not tested on phones. On the one phone over ~600 Mbit/s home Wi-Fi,
     the exact series filled faster: 1.74 s against 3.68 s on `dbts_b1`, 15 of 15 rounds, median 0.705 (M).
-  * Friday's demo runs "mainly over home Wi-Fi". The demo's own default may lose on the demo's own link
+  * The release is meant to run "mainly over home Wi-Fi". Its own default may lose on its own link
     *(inferred)*.
-  * Links are not characterized until next week.
+  * Links are not characterized yet.
 * **Likely question.** "If the full-quality series loads faster on the phone over Wi-Fi, why send a lossy view at
   all?"
 
@@ -335,7 +335,7 @@ number is a page's.
   * Quota with no eviction.
   * Firefox's store cells.
   * The trust model for kept view frames (provisional).
-  * Built this week, not timed on a phone.
+  * Built for this release, not timed on a phone.
 * **Likely question.** "Why keep compressed frames and decode again (~135 ms a slice on a phone) rather than keep
   the decoded pictures?"
 
@@ -376,7 +376,7 @@ number is a page's.
 * **What it shaped.** No GET path or CDN path; a Rust QUIC server; the WebSocket fallback only.
 * **Still open or unmeasured.**
   * Host networking is unmeasured in forwarded mode.
-  * Initial window and BBR are next week's.
+  * Initial window and BBR are later work.
   * No radio, only a relay.
   * Safari's WebTransport is unknown.
 * **Likely question.** "Why not plain HTTP/3 fetch, which every CDN and browser already serves?" The table's answer:
@@ -387,7 +387,7 @@ number is a page's.
 * **Why it ranks.**
   * FIT filled `dbts_b1` at ×0.47–0.55 of the view's time on clean links (M).
   * D+L★ showed first exact pixels at ×0.264 (M).
-* **What it shaped.** This week FIT becomes a switch, and a "preview against preview" protocol is written.
+* **What it shaped.** In this release FIT becomes a switch, and a "preview against preview" protocol is written.
 * **Still open or unmeasured.**
   * Only 1 of 19 DBT volumes has frames larger than a phone screen upright.
   * The level picture is 46.9 dB from the original at screen size.
@@ -449,7 +449,7 @@ number is a page's.
 * **One writer (the PCS).** Simplifies sync, but forbids metadata edits at the PACS.
 * **No eviction, and a 256 MiB window.** Memory and quota behaviour on phones rests on these.
 * **Chromium first.** Safari is unmeasured everywhere. iPhones are a large part of "a phone" *(inferred)*.
-* **The release name.** "Evaluation release, bench-verified … not a medical device" sets what the team may claim.
+* **The release name.** "Evaluation release, bench-verified … not a medical device" sets what may be claimed.
 * **The fixture limits.** Three timed DBT volumes, one phone, no Safari, no sound breast ultrasound clip. Every
   verdict above carries them.
 
@@ -556,7 +556,7 @@ Every **blanket yes** above therefore needs one word from the owner: are they an
 * **The cache on phones.** OPFS write rate and quota are unknown. Decoded frames are measured on a desktop container
   only, with synthetic frames. The phone's radio and battery saving is T.
 * **The phone's +1.45 GiB** after worker loads: unexplained.
-* **The demo aim, "no perceived latency on some wireless links".** The links are not characterized until next week.
+* **The demo aim, "no perceived latency on some wireless links".** The links are not characterized yet.
 * **Host networking and the deploy's certificate.** WebTransport needs a secure page; the dev certificate lasts 10
   days. The box's domain and certificate are outside this session.
 

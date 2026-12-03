@@ -89,7 +89,7 @@ no real link and no Firefox. The gate and the timing cover the tree as of `23367
 ### For the owner, in plain words
 
 The live panel is right: it uses the release's own counters, labels the browser's "loss" honestly, survives a failed
-reading, and costs nothing measurable. 48 interleaved rounds on Friday's view showed no difference larger than the
+reading, and costs nothing measurable. 48 interleaved rounds on the release's view showed no difference larger than the
 noise. It still cannot merge. While this review ran, the change that removes the old page view landed, and the panel
 had added a few lines to that page view. Someone has to move those lines onto the one view that remains, which is
 small but real authoring work, and then re-check and re-time it. That is the next row, DEMO-METRICS-FIX-2.
