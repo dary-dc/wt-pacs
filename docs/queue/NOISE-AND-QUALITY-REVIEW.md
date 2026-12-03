@@ -1,12 +1,12 @@
 state: started
 started: 2026-12-03 22:46 UTC
-heartbeat: 2026-12-03 22:51 UTC
+heartbeat: 2026-12-03 22:54 UTC
 by: rCWjeWtQ
 outputs: findings here; reviewed claude/noise-and-quality d83dba00f; merge b9e27396a (--no-ff, into claude/release-next from c2176f34b) built locally, gate running on it, not yet pushed
 ## Resume
 Done: claim; every number re-derived; every source opened; verdict no blocker; merge b9e27396a built in a worktree
 (`git worktree add /home/user/rn origin/claude/release-next`, `git merge --no-ff origin/claude/noise-and-quality`, clean).
-Running: `PYTHON=.venv/bin/python scripts/gate.sh` whole on b9e27396a (README Prerequisites installed, dockerd started, meson 1.9.1).
+Running: `PYTHON=.venv/bin/python scripts/gate.sh` whole on b9e27396a (README Prerequisites installed, `client/transport/wasm/build.sh` run, dockerd started, meson 1.9.1).
 Next: gate green -> `git pull --rebase` onto origin/claude/release-next (re-merge if it moved, re-gate the docs checks) and push; state done.
 If resumed by another session: redo the merge from the current tip of the release branch (or claude/release-2026-12-03 once it exists,
 Amendment 15) and run the gate; the review below stands.
