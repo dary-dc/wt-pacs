@@ -1,0 +1,155 @@
+# The window: what the reader gets, and what is sent for it
+
+One page to decide the window from. The full proposal, its sources and its reviews are
+[`ask-model.md` §13](../client/evidence/ask-model.md#13--window-v1-a-proposal-for-the-owners-discussion-window-v1-design-2026-12-03);
+nothing of it is repeated here but what a decision needs. Written 2026-12-03 by row WINDOW-ONE-PAGE from `claude/window-v1`
+`3c9b25302` (§13 to §13.17) and `claude/work-ledger` `0d8252b9f` (WINDOW-V1-TAIL, -READER, -COMMIT, -KEPT-READ, WINDOW-V0-TIMED,
+Amendment 9). **Nothing was built, run or timed for it.** Labels: **measured** (a row timed it), **derived** (arithmetic on
+measured inputs, [`numbers.py`](https://github.com/dary-dc/wt-pacs/blob/claude/work-ledger/docs/queue/WINDOW-ONE-PAGE/numbers.py)),
+**theory** (a model, untested), **assumed** (chosen where nothing gives a value). Fixtures and limits close the page.
+
+## The proposal on one screen
+
+```
+ the reader's frame c, moving right
+ frame: 0 ......... [tail 6][c][== ahead 8 ==][- - - - - kept on the device, coded, not decoded - - - - -] ... n-1
+                     └──── decoded: W = 15 (256 MiB) ───┘└──────────── up to 30 s of the link (G·T) ───────────────┘
+                              in memory                              in the browser's file store (the cache)
+
+ the wire, one ladder (top first):  0 the exact frame, on request (its own connection)
+                                    1 the frame under the reader, or a jump's
+                                    2 the decoded part, ahead first
+                                    3 the kept part
+ today on the wire:                 the exact frame on its own connection; one stream, the first 4 frames of a want
+                                    first, an ask ends the run and the client re-asks the rest
+```
+
+Today the release holds the 15 decoded frames around the reader (7 behind, 7 ahead), asks each new frame as the reader
+reaches the window's edge, and keeps every coded frame that arrived in the cache. When the window is full the network
+sits idle. The proposal adds what sits to the right of the window: the rest of the series, downloaded and kept coded
+on the device, never decoded until the reader comes near it.
+
+## The experiences, today and proposed
+
+`dbts_b1`, its AV1 view (50 slices, 0.464 MB a slice coded, 23.2 MB in all; 107 MB exact), a phone that decodes ~22
+view slices a second over three decoders and 134 ms for one (measured, one phone). The link's goodput is taken as its
+rate (assumed). Today's view is coded in groups of 8; the proposal's in groups of one (Amendment 9, provisional).
+
+| the reader wants | today in the release | the proposal | what delivers it | 20 Mbit/s | 100 Mbit/s | 300 Mbit/s |
+| --- | --- | --- | --- | --- | --- | --- |
+| **a fast first picture** | one frame asked first | the same | priority on the wire (rank 1) | 0.36 s both (derived) | 0.21 s both | 0.19 s both |
+| **a read-through at a reader's pace** (9.4 slices a second, the DBT mean, derived from sources) | the window asks each slice as the reader nears it | the same on a first pass; the kept part runs ahead of the reader at the link's rate | decoded ahead; kept on the device | **1.2 s of waits** on a first pass from the open, both (derived); proposal 0 if the reader starts ~9 s after the open | 0 both: the phone's decoders, not the link, set the pace | 0 both |
+| **turning back** over slices just seen | about half the window decoded behind (7 of 15 at groups of one); in groups of 8 a turn past them waits a group's chain, ~1.1 s (derived) | 6 decoded behind (WINDOW-V1-TAIL), each further one decodes alone, 0.13 s | decoded behind | 0 for the first 6 steps, then the decode rate, every link (theory); not the network: the cache holds what was passed | same | same |
+| **a quick burst** (8 slices at 25 a second, a 405 ms pause) | the window's 7 ahead, then each slice from the link | the 8 decoded ahead, refilled from the device during the pause | decoded ahead; kept on the device | today ~0.6–0.8 s a burst (derived); proposal ~0 once the view is held (theory) | ~0 both (decode-bound) | ~0 both |
+| **a jump** to a far slice | asked of the wire (a group of 8); the network was idle, so nothing stands in front | read from the device and decoded alone, if kept; else asked at rank 1 | kept on the device; priority on the wire | today 0.58 s on emulated LTE, 1.52 s on the lossy link (measured, groups of 8, cloud host); proposal ~0.14 s from the device, 0.36 s from the wire (derived) | ~0.14 s / 0.21 s | ~0.14 s / 0.19 s |
+| **a second pass without the network** | yes for every slice already passed (the cache, no eviction) | yes for every slice, passed or not, once the kept part has arrived | kept on the device | the whole view held ~9.3 s after the open (derived) | ~2.0 s | ~1.2 s |
+| **the exact frame on request** | its own connection, 2.15 MB and one HTJ2K decode | the same (Amendment 9: stays on request) | its own connection (rank 0) | 0.90 s on the wire (derived); up to about twice beside a sending kept part (theory) | 0.21 s | 0.10 s |
+
+What no window changes: a first pass at a reader's pace over a slow link waits for bytes that are not there yet. Only
+bytes fetched before the reader starts, or fewer bytes, shorten it (§13.4, *What no window can do*). So the proposal's
+gains are on turns, bursts, jumps, a second pass and slow decoders, not on a first pass over 20 Mbit/s.
+
+## How much is sent beyond what memory holds
+
+Memory holds the 15 decoded slices, 7.0 MB of the view's coded bytes (derived). Beyond them:
+
+| | 20 Mbit/s | 100 Mbit/s | 300 Mbit/s |
+| --- | --- | --- | --- |
+| **today** | nothing at the open; afterwards only the slices the reader passes. A read-through has fetched the whole 23.2 MB by its end; a reader who leaves after 30 s has fetched what they passed | the same | the same |
+| **the proposal, the view** | the remaining 16.2 MB (35 slices), right after the opening window, all held ~9.3 s after the open | the same 16.2 MB, held ~2.0 s after the open | the same, ~1.2 s |
+| **the proposal, the exact series** (if chosen from the URL) | 75 MB, ~30 s after its opening window | 75 MB, ~6 s | 75 MB, ~2 s |
+| **the cap** (30 s of the link, G·T) | 75 MB | 375 MB | 1.1 GB |
+
+All derived. For a DBT volume read through, the bytes are the same as today: only *when* they cross changes, and a
+reader passes every slice at least once (two passes on average, sources in READER §2). The cost is the reader who
+leaves early: up to the whole view, 16 MB more than today, on every link here. The cap only binds a series larger
+than 30 s of the link; it is a cap on what the device's store takes, not on memory, so no rule rests on a series
+fitting in memory (Amendment 9). On a 300 Mbit/s link a large series could put 1.1 GB on the device in 30 s; whether
+the browser grants that is CACHE-INV-QUOTA's question, unanswered on a phone.
+
+## Why it is built and off today
+
+The kept part is built behind `?window=v0` (PR 468, merged 12-02, off). It was timed against the release before it
+was allowed to become the default, and failed by the rule written before the run (WINDOW-V0-TIMED, measured, one cloud
+host, emulated links): **a far jump while the kept part downloads waited 0.58 → 2.05 s on emulated LTE (×3.51) and
+1.52 → 6.98 s on the lossy link (×4.59).** A near jump got faster (×0.73 and ×0.57), but a regression anywhere fails.
+
+The cause (WINDOW-V1-COMMIT, derived from the rows): the server writes the kept part to the stream before the jump's
+ask arrives, and bytes already written go first, up to one group (3.7 MB) in v0 and up to 6 MiB on today's stream.
+Two more faults showed in the run: v0 measured the link's speed on arrivals that the decoders paced, so it stopped
+about 30 frames short (11 Mbit/s read on a 50 Mbit/s link, derived), and it handed the whole window to the decoders
+at once, so a jump decoded at half speed (KEPT-READ, measured). Those two are client fixes (§13.4 steps 4 and 6).
+
+**The wire change that removes the jump's cost**: a stream a frame, ranked as the ladder above, so nothing of the
+kept part stands in front of an ask (§13.4 step 8), with a run that an ask does not end, so nothing is sent twice
+(step 7). Predicted to bring the jump back within tolerance on LTE and the lossy link (theory, a fit to the rows, not a
+run). It is a change to the wire and to the server, so it is yours to approve (O4 below).
+
+## The requests over time
+
+```
+ time ──►    open                    reading forward                   a jump to k                 a rest
+ rank 1   ▌frame c                   ▌(each slice not yet held)        ▌frame k  (today: ends the run,
+ rank 2    ▌▌▌▌▌▌ opening window      ▌ ▌ ▌ one a step, ahead first     ▌▌▌ window rebuilt   the client re-asks;
+ rank 3            ▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌ the kept part, to its end or the cap ......  proposal: resumes)
+ rank 0                                                                                          ▌exact frame, on request
+ today:   ▌frame c ▌▌▌▌▌ window ... idle ... ▌ one slice a step ...  ▌ group of k ...              ▌exact frame, on request
+```
+
+At the open the reader's frame goes first, then the decoded window ahead of it, then the kept part in the background.
+While reading, each slice entering the window is read from the device if kept, else asked. At a jump the jumped frame
+is asked above everything else, and the window is rebuilt around it; the slices skipped over are not fetched for the
+jump. At rest nothing new is asked unless the kept part is still arriving; the exact frame comes when the button asks.
+
+## The decisions left, most consequential first
+
+Decided and used here (Amendment 9): one scroll rule for every series, every slice shown (O1 (d)); no fixed cap on the
+scroll's speed; the exact frame on request (O3); DBT views in groups of one, provisional (O2).
+
+1. **O4, the wire change** (ranked streams, and an ask that does not end the run). Changes: the jump's cost goes, so
+   the kept part can become the default; the client's re-ask path goes. Costs: a server planner that resumes a run
+   behind an ask and tells a kept run from a decoded one; the one measured try of a stream a frame (PR 473) failed its
+   rule, and the account of why is a fit, not a run. **Recommended: yes, as the link work's first step**, the run
+   first, then the ranks, the jump retimed.
+2. **Send beyond memory by default** (the kept part on, 30 s of the link). Changes: a second pass, a jump and a burst
+   need no network once the series is held; a reader who leaves early has cost up to a view more. **Recommended: yes,
+   after O4**, only if the reader cells pass (READER's rule, written before the run); not before, since the jump's
+   cost is measured.
+3. **O5, a slice kept before its first decode** is stored and checked at that decode. Changes: refusing it decodes
+   every kept slice on arrival and drops the picture, ~4.6 s of one phone decoder for `dbts_b1` (derived). **Recommended:
+   yes.**
+4. **A thumb drag on the phone's slider: a scroll or a jump** (the one question Amendment 9 left). As a scroll every
+   slice is shown and the picture trails a fast drag, ~1.1 s behind on a 50-slice drag at 40 a second (derived); as
+   today, a drag faster than ~60 slices a second (the screen's events, assumed) moves as a jump. **Recommended: as
+   today**, with that cost.
+5. **The decoded tail behind the reader** (Amendment 9 asked whether it should follow the reader's speed). WINDOW-V1-TAIL:
+   a fixed 6 on `dbts_b1` (4 on a series whose window is 9), not by speed: by speed buys ~0.9 s more burst after a rest on a
+   slow link at the cost of a pace clock. §13's 30 % share (5 of 15) is superseded by that answer. **Recommended: 6,
+   fixed**, refuted by the turn cell READER names.
+
+## What is not known
+
+Every number for the proposal is derived or theory: nothing of v1 is built. One phone's decode rate; desktops only
+as a 4-core cloud host without a GPU. No real link: 20, 100 and 300 Mbit/s are rates assumed as goodput, and loss is
+in no number of the table above but the measured jump. No breast ultrasound clip stored without loss: clips here are
+held whole by their window, where the kept part is empty and none of this changes them. Whether a browser on a phone
+grants the store a large series needs is not measured.
+
+## Fixtures and limits
+
+`dbts_b1` (50 slices, its q 8 view at groups of 8 measured, groups of one by bytes only; 107 MB exact, the largest
+fixture), and `dbts_c1` behind the measured jump rows; one 4-vCPU cloud container, headless Chromium with software
+decode, a userspace relay emulating LTE and a lossy link; one premium phone on home Wi-Fi for the decode rates;
+reading paces from published studies (READER). No Firefox or Safari, no 5G, no multi-gigabyte series.
+
+## In plain words
+
+Today the viewer keeps the 15 slices around you ready to show, fetches each new one as you reach it, and lets the
+network rest when those 15 are in. The proposal keeps the same 15 ready, and in the background fetches the rest of the
+series onto the device, compressed, so that going back, jumping, or reading a second time needs nothing from the
+network. For one tomosynthesis view that is about 16 MB more, sent in the first 1 to 9 seconds depending on the link;
+a reader who reads the whole stack would fetch it anyway. It is already built, switched off, because when it was
+tested a jump made while it was still downloading waited three to five times longer: the background data already sent
+was in the way. Putting the jump on a faster lane than the background data is a change to how the server sends, and
+that change is the first decision for you. On a first read over a slow link nothing helps but fewer bytes or an
+earlier start; the gains are on everything after.
