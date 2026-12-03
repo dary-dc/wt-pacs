@@ -73,11 +73,11 @@ function join(topPayload, lowPayload) {
 function shifted(r) {
   const k = cfg.split - (cfg.mutate === "preview-shift1" ? 1 : 0);
   const or = cfg.mutate === "preview-or1" ? 1 : 0;
-  const src = r.info.bitsPerSample > 8 ? new Uint16Array(r.sab) : new Uint8Array(r.sab);
-  const sab = new SharedArrayBuffer(src.length * 2);
-  const out = new Uint16Array(sab);
+  const src = r.info.bitsPerSample > 8 ? new Uint16Array(r.pixels) : new Uint8Array(r.pixels);
+  const pixels = new SharedArrayBuffer(src.length * 2);
+  const out = new Uint16Array(pixels);
   for (let j = 0; j < src.length; j++) out[j] = (src[j] << k) | or;
-  return { ...r, sab, byteCount: sab.byteLength, info: { ...r.info, bitsPerSample: r.info.bitsPerSample + cfg.split },
+  return { ...r, pixels, byteCount: pixels.byteLength, info: { ...r.info, bitsPerSample: r.info.bitsPerSample + cfg.split },
     range: { min: r.range.min << k, max: r.range.max << k } };
 }
 
@@ -135,7 +135,7 @@ async function decode(m) {
     stamps.decodeEnd = abs();
     const marked = isPreview && cfg.mutate !== "preview-unmarked";
     const post = () => toConsumer.postMessage({
-      kind: "frame", index: m.index, gen: m.gen, pixels: r.sab, width: r.info.width, height: r.info.height,
+      kind: "frame", index: m.index, gen: m.gen, pixels: r.pixels, width: r.info.width, height: r.info.height,
       bits: r.info.bitsPerSample, components: r.info.componentCount, signed: r.info.isSigned, min: r.range.min, max: r.range.max,
       byteCount: r.byteCount, wireBytes, stamps, path: r.path, ...(marked && { preview: true }), ...(marked && { layer: "base" }),
     });

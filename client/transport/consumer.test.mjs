@@ -16,7 +16,7 @@ for (const g of [0, 2.5, -1]) check(/groupLength/.test(await refusal({ groupLeng
 // Above one, the series' frame count is needed to cut its last group.
 check(/frameCount/.test(await refusal({ groupLength: 4 })), "groupLength 4 without frameCount is refused");
 
-// Pixels go through a SharedArrayBuffer, so a page that is not cross-origin isolated is refused.
+// The cine's clock waits on a SharedArrayBuffer, so a page that is not cross-origin isolated is refused.
 globalThis.crossOriginIsolated = false;
 check(/cross-origin isolated/.test(await refusal({})), "a page not cross-origin isolated is refused");
 // Undecoded bytes need no shared memory: that start gets as far as making its worker.

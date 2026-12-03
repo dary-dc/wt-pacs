@@ -237,7 +237,7 @@ export function refuseUnstartable(opts) {
     throw new Error(`groupLength ${g} needs a whole number ≥ 1, and above 1 the series' frameCount`);
   }
   if (!globalThis.crossOriginIsolated && opts.decode !== false) {
-    throw new Error("the downloader writes pixels into a SharedArrayBuffer: serve the page cross-origin isolated");
+    throw new Error("the cine's clock waits on a SharedArrayBuffer: serve the page cross-origin isolated");
   }
 }
 

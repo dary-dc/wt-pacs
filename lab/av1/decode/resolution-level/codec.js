@@ -17,9 +17,9 @@ export const decodeWhole = product.decodeFrame;
 /** As the product's `decodeFrame` leaves a frame: in a SharedArrayBuffer, its range taken. */
 export function decodePreview(bytes, level) {
   const { info, out } = decodeLevel(dec, bytes, level);
-  const sab = new SharedArrayBuffer(out.length);
-  new Uint8Array(sab).set(out);
-  const range = product.finish(new Uint16Array(sab), info.bitsPerSample, false);
+  const pixels = new SharedArrayBuffer(out.length);
+  new Uint8Array(pixels).set(out);
+  const range = product.finish(new Uint16Array(pixels), info.bitsPerSample, false);
   const scale = 2 ** level;
-  return { info: { ...info, width: Math.ceil(info.width / scale), height: Math.ceil(info.height / scale) }, sab, byteCount: out.length, range };
+  return { info: { ...info, width: Math.ceil(info.width / scale), height: Math.ceil(info.height / scale) }, pixels, byteCount: out.length, range };
 }

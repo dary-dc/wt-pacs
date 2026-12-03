@@ -184,4 +184,104 @@ scripts/demo-pair.sh demo-series dbts_b1-q8-g16      # after scripts/demo-series
 NODE_PATH=$(npm root -g) node lab/viewer/navigation-memory.mjs 6 [--view worker] [--gc] [--bfcache off] [--json]
 NODE_PATH=$(npm root -g) node lab/viewer/navigation-memory.mjs 6 --view page,page,worker,worker,page,page --json   # §2.1, on dbts_b1-q8-g8
 NODE_PATH=$(npm root -g) node lab/viewer/navigation-memory-minimal.mjs sab main
+scripts/demo-series.sh /tmp/series dbts_b1 dbts_a1                                    # §7's fixtures
+NODE_PATH=$(npm root -g) node lab/viewer/memory-churn.mjs /tmp/series 3 >> rows.jsonl   # §7.1; §7.2 names its arms, e.g.
+NODE_PATH=$(npm root -g) node lab/viewer/memory-churn.mjs /tmp/series 8 s=dbts_b1-q8-g1:10:shared t=dbts_b1-q8-g1:10   # the branch: transferred is the default
 ```
+
+## 7. Within one load: a cine past the window (MEMORY-CHURN-CLOUD, 2026-12-03)
+
+**Question** (ROUND2-MEMORY-READ's hypothesis, `claude/work-ledger:docs/queue/ROUND2-MEMORY-READ.md` item 3): when the memory window
+holds less than the series, does a cine on the release's view worker pile up the frames it decodes again, and are the shared
+buffers the cause? §1–§3 are about memory left *across* loads; this is memory *within* one.
+
+**Rig** (`lab/viewer/memory-churn.mjs`): `claude/eval-release` `c5b811b9b`, a fresh headless Chromium a load, the series served by
+`scripts/demo-pair.sh`; the fill, then the cine (the page's own button) for the arm's seconds, then paused, 5 s, then a collection
+forced in the page and in every worker (`--js-flags=--expose-gc`). Every 2 s: the PSS of every renderer and the frames decoded so
+far (the status line's exact, not-exact and no-digest counts). Arms, each once a round, the order rotated and reversed by round:
+`dbts_b1-q8-g1` (window 15 of 50 frames, 17 MB a frame) with cine off (30 s idle), 10, 30 and 90 s; the same 90 s with
+`pixels: "transfer"`; `dbts_b1-q8-g8` 90 s; and the control, `dbts_a1-q8-g1-cut` 90 s (56 frames of 4 MB, 228 MB: the window holds it whole).
+
+**Predictions** (*theory*, written before any row):
+
+1. Cine off, and the control: flat after the fill, and no frame decoded after it in the control.
+2. Cine on `dbts_b1`: about one decode a step once the window slides (35 of 50 frames lie outside it), so up to 10 decodes a second
+   at the 10 frames a second the page plays a series without a frame time; PSS grows by about 17 MB a decode until a collection
+   fires, which nothing large on the V8 heap triggers: 10 s, +1 to 2 GB; 30 s and 90 s, more, until the 10 GiB stop.
+3. `pixels: "transfer"`: an `ArrayBuffer` counts as external memory, so collections fire and PSS stays near cine off.
+   **If it grows like the shared arm, the shared buffers' accounting is not the cause.**
+4. The forced collection brings every `dbts_b1` arm back near cine off: what piled up is unreferenced, not held.
+5. G 8 as G 1, per frame decoded.
+
+### 7.1 The rows (*measured*)
+
+`lab/viewer/rows/memory-churn.jsonl`, 3 rounds × 7 arms, at `c5b811b9b`; renderer PSS in MiB, the range over the 3 rounds; decodes
+counted after the fill, to the pause:
+
+| arm | decodes | peak | 5 s after the pause | after the forced collection |
+| --- | --- | --- | --- | --- |
+| cine off, 30 s idle | 0 | 566–590 | 521–570 | 445–448 |
+| cine 10 s | 93–100 | 2 124–2 268 | 2 124–2 268 | 450–453 |
+| cine 30 s | 254–300 | 4 670–5 497 | 893–5 497 | 448–454 |
+| cine 90 s | 703–908 | 5 036–9 141 | 948–7 969 | 441–444 |
+| cine 90 s, `pixels: "transfer"` | 884–901 | 848–1 002 | 630–682 | 444–445 |
+| cine 90 s, G 8 | 821–867 | 7 812–9 650 | 3 214–9 650 | 803–808 |
+| control, `dbts_a1` held whole, cine 90 s | 0 | 563–564 | 373–394 | 357–361 |
+
+* **The cause is shown, on this host.** With shared frames every decode past the window adds 16.5–16.8 MiB of PSS (G 1, the 30 s
+  and 90 s loads up to their first collection; a frame is 16.25 MiB; the 10 s loads give 17.0–19.6, their few decodes carrying the
+  cine's start), and it stays until a collection. In every shared load still in its cine 30 s after the navigation (cine 30 s
+  round 2, every 90 s load, G 1 and G 8) the first collection came between the samples at 30.3–34.5 s and 32.4–36.5 s, from
+  4 368–5 538 MiB; later ones from 1.5 to 8.7 GiB; round 1's 9 141 MiB was collected only after the pause; none within 10 s.
+  The common ~31 s points to a timer rather than a size (*theory*, not established); a phone decoding 8–10 frames a second would
+  pile about 31 × 8–10 × 17 MiB = 4.2–5.3 GiB before it (*derived*). (*Corrected 2026-12-03*, MEMORY-CHURN-CLOUD-FIX m1, m2: this
+  said "16.8 MiB a decode (cine 10 s, all three rounds)" and a collection "1 to 3 times in each 90 s load, at 2.4 to 9.1 GB".) Transferred frames decode as many (884–901) and stay at 0.85–1.0 GB; the forced collection brings every
+  arm back to the fill's level, so what piled up was garbage, not held. Predictions 1, 3, 4 and 5 held; 2 held but for "nothing
+  triggers": something does, late (which, not established).
+* G 8 holds about 250 MiB more than G 1 after the collection (803–808 against 441–454; its store keeps two whole groups); per decode it
+  grows as G 1.
+* **Where the host saturates**: the cine asks 10 frames a second and the decoders gave 7.8–9.9 (the timing rows: 8.2–8.4, the host
+  77 % busy over 4 cores). Every claim here is per decode; how smooth the cine is, is not claimed.
+
+### 7.2 The fix, timed (*measured*)
+
+The smallest fix, **transferred frames by default** (`client/decode/frame-buffer.js`, `decoder.js`: four lines; `pixels: "shared"` the
+lab's arm for the old frames), on `claude/memory-churn`, not merged. Timed on the branch's own tree, default against `pixels: "shared"`
+(the parent's frames), by `memory-churn.mjs` at the branch's tip after MEMORY-CHURN-CLOUD-FIX: `lab/viewer/rows/memory-churn-fix-timing.jsonl`,
+8 rounds, a fresh browser a load, 10 s of cine after the fill, a series' two arms together and each first in 4 of 8 rounds (rounds 1, 3, 5
+and 7 transferred first), the series' order alternating every second round. **First picture**: the view worker's first `shown` event
+reaching the page, on the page's clock from the navigation (the controller's `firstShownMs` counts an exact frame only, so it is never
+set for a view); a load without one stops the rig (mutant: the match broken, the rig stopped, "no first picture").
+
+| series | cell | shared (median, ms) | transferred | transferred ÷ shared: range, mean, 95 % (t, 8) | transferred faster |
+| --- | --- | --- | --- | --- | --- |
+| `dbts_b1-q8-g1` (15 frames filled) | fill | 1 610 | 1 494 | 0.74–1.10, 0.92, 0.80–1.03 | 6 of 8 |
+| | first picture | 524 | 516 | 0.80–1.14, 0.99, 0.90–1.07 | 5 of 8 |
+| | decodes a second in the cine | 8.4 | 8.4 | 1.00–1.01 | — |
+| `dbts_a1-q8-g1-cut` (56 filled) | fill | 1 256 | 1 263 | 0.91–1.13, 1.01, 0.96–1.07 | 3 of 8 |
+| | first picture | 291 | 270 | 0.81–1.12, 0.96, 0.86–1.05 | 4 of 8 |
+
+**No slowdown resolved, and no gain either**: every interval holds 1. A fill up to 7 % slower on `dbts_a1`, a series the window holds
+whole, and a first picture up to 7 % slower on `dbts_b1` are not excluded at n = 8. The arm run second was faster on average in every
+cell (by 3 to 13 %), which the balanced order cancels. Memory in the same loads, renderer PSS: `dbts_b1` 10 s of cine, 85 decodes in
+every load, peaks 2 266–2 367 MiB shared against 717–779 transferred; `dbts_a1` 548–551 against 566–570, no decode. The host 76 %
+busy during `dbts_b1`'s cine.
+
+*Corrected 2026-12-03 (MEMORY-CHURN-CLOUD-FIX B1, m3)*: this section said fill ×0.84 (0.79–0.91, faster in 8 of 8) on `dbts_b1` and a tie
+×1.03 on `dbts_a1`, from `memory-churn-timing.jsonl` (the parent `c5b811b9b`, its `pixels: "transfer"` lever, 8 rounds), whose order ran
+the shared arm first in 6 of 8 rounds on each series and whose first picture is null in every row (the status line shows none for a
+view). Those rows are kept as they are. On the fix's own tree (`memory-churn-fix.jsonl`, 2 rounds, 30 s of cine): its default peaked at
+868 and 968 MiB, its `pixels: "shared"` arm at 4 274 and 4 939. The viewer check passes on it (ts client: cine, on demand, the cache
+across tabs, and the shared arm; the wasm client, run by MEMORY-CHURN-CLOUD-REVIEW: 3 HTJ2K frames, no AV1 view).
+
+Not built, with its cost (*theory*): **reusing the dropped frames' buffers**, each decoder taking back a buffer the store let go, would
+bound the shared arm too, but it needs the store to hand buffers back across workers, a pool per frame size and the rule that a buffer
+is reused only once nothing paints from it: tens of lines and an invariant the types do not enforce, where the transfer is four lines.
+
+**Fixtures and limits**: `dbts_b1` (50 frames, 2560×3328, 10-bit; its AV1 views Q 8 at G 1 and G 8) and `dbts_a1` (56 frames,
+1142×1785, its cut view Q 8 G 1), built here by `scripts/demo-series.sh` (§7.2's again on another 4-core host, 256 s); one 4-core, 15 GiB container a run; headless Chromium of
+Playwright's build, software decode, SwiftShader; loopback; PSS, not RSS + swap. **What a cloud host cannot say of a phone**: when a
+phone's V8 collects (its heap limits differ, and Chrome 157 was not run), whether Android kills before it does, what the phone's
+hardware decoder's buffers do, and whether a transfer costs anything there; Firefox and WebKit not run. Experiment 3's rule
+([`transferred-buffer-per-frame.md`](transferred-buffer-per-frame.md)) still decides the default: its cell T on Firefox and at 4×,
+and round 2's proposed cell M2 on the phone, are not run.

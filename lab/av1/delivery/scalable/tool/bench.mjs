@@ -100,7 +100,7 @@ async function htj2kRun(list) {
   const t0 = performance.now();
   for (const u of list) out.push(htj2k.decodeFrame(u.bytes));
   const ms = (performance.now() - t0) / list.length;
-  return { ms, frames: out.map((f, i) => ({ pts: list[i].pts, width: f.info.width, height: f.info.height, planes: [new Uint16Array(f.sab).slice()] })) };
+  return { ms, frames: out.map((f, i) => ({ pts: list[i].pts, width: f.info.width, height: f.info.height, planes: [new Uint16Array(f.pixels).slice()] })) };
 }
 
 async function dav1dRun(factory, op, list) {

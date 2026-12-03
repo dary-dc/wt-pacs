@@ -53,11 +53,11 @@ async function open(m) {
     const htj2k = await import(`${tip}/client/decode/htj2k.js`);
     const vendor = `${tip}/client/decode/wasm/vendor/openjph`;
     await htj2k.init(m.arm === "Hk" ? { glue: `${vendor}/openjphjs.js`, wasm: `${vendor}/openjphjs.wasm`, dir: vendor } : await glue.built("openjph"));
-    if (m.arm === "Hk") return { decode: (i) => htj2k.decodeFrame(m.frames[i]), check: (i, r) => exact(i, new Uint8Array(r.sab)) };
+    if (m.arm === "Hk") return { decode: (i) => htj2k.decodeFrame(m.frames[i]), check: (i, r) => exact(i, new Uint8Array((r.pixels ?? r.sab))) };
     return {
       decode: (i) => {
         const r = htj2k.decodeFrame(m.frames[i]);
-        return { r, ok: hex(new Uint8Array(r.sab)) === m.digests[i] };
+        return { r, ok: hex(new Uint8Array((r.pixels ?? r.sab))) === m.digests[i] };
       },
       check: (i, { ok }) => ok,
     };

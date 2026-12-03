@@ -86,7 +86,7 @@ flowchart LR
   rec <-- "read before the wire, write once decoded, when quiet" --> cache
   rec --> sess
   rec -- "decode {coded bytes, transferred}" --> dec
-  dec -- "frame {SharedArrayBuffer, exact} on the pixel port" --> pagectl
+  dec -- "frame {ArrayBuffer, transferred; exact} on the pixel port" --> pagectl
   dec -- "frame on the pixel port" --> wctl
   pagectl -- "ask i (on Lossless)" --> dlx
   wctl -- "ask i (on Lossless)" --> dlx
@@ -109,8 +109,9 @@ and the cine runs on the view worker's `timeout`. The flows below are drawn at `
 as history, `docs/lines/client.md` §One view.)
 
 **What crosses each hop.** Coded bytes cross once, downloader → decoder, transferred (no copy); pixels are written
-once into a `SharedArrayBuffer` by the decoder and cross decoder → consumer on a port the downloader handed out, so
-the downloader never touches them (`decoder.js`, `consumer.js`). Measured cost of a relay through the downloader,
+once by the decoder into an `ArrayBuffer` it transfers, decoder → consumer, on a port the downloader handed out, so
+the downloader never touches them (*corrected 2026-12-03*: a `SharedArrayBuffer` until then, which piled up uncollected in a
+cine past the window, [`client/evidence/navigation-memory.md`](client/evidence/navigation-memory.md) §7) (`decoder.js`, `consumer.js`). Measured cost of a relay through the downloader,
 had pixels gone that way: ~0.1–0.2 ms quiet, unbounded under a busy worker (§What a thread hop costs, **measured**,
 workers standing in for decode, no transport).
 
@@ -449,7 +450,7 @@ start: new Worker(downloader) ───────► config, dial, hold the se
 consumer ── fill / ask / cancel ─────► per-frame state; fill pushed by session
                                         queue: asks, then fill ── compressed ─►  one decoder object each
                                                                ◄──── done ─────  sign extension, range
-         ◄─────────────── pixels (shared), info, range, stamps ────────────────  written once
+         ◄──────────── pixels (transferred), info, range, stamps ─────────────  written once
   asked frames: taken at once
   fill frames: taken at background priority
 ```
@@ -967,9 +968,11 @@ the dwell: a constant that matches the estimator ships, the rule [`adr/client-wi
   byte-identical on every fixture. A reused decoder hands back the *previous* frame's pixels when a
   parse fails, so `decodeFrame` refuses a frame whose output is shorter than its header declares
   ([`decode/README.md`](decode/README.md) §A frame that did not decode).
-* **Pixels written once, into a `SharedArrayBuffer`.** That needs cross-origin isolation, and
-  `connect` refuses without it rather than falling back to a copy, which would measure the wrong
-  thing.
+* **Pixels written once, into an `ArrayBuffer` the decoder transfers** to the consumer: one owner at a
+  time, counted by the collector (*corrected 2026-12-03*: a `SharedArrayBuffer` until then;
+  [`client/evidence/navigation-memory.md`](client/evidence/navigation-memory.md) §7). Cross-origin
+  isolation is still required, by the cine's `wait` clock (`client/view/clock.js`, `Atomics.wait` on a
+  shared cell), and `connect` refuses without it.
 * **Sign extension and the sample range in one pass**, or in the decoder's own pack where the build
   provides it ([`decode/README.md`](decode/README.md) §The range in the pack).
 * `frame` goes to the consumer; `done` goes to the downloader, carrying the wire buffer back to the

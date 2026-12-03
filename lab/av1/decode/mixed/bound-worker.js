@@ -30,7 +30,7 @@ onmessage = async ({ data: { kind, decoder, payloads, truth } }) => {
   for (let i = 0; i < payloads.length; i++) {
     const { out, ...ms } = timed(payloads[i]);
     for (const k of ["top", "low", "merge"]) rows[k].push(ms[k]);
-    if ((await sha256(out.sab)) === truth[i]) rows.exact++;
+    if ((await sha256(out.pixels)) === truth[i]) rows.exact++;
   }
   postMessage({ kind: "done", rows });
 };
