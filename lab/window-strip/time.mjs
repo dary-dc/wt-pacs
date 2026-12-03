@@ -2,7 +2,7 @@
 // loopback. Each run a fresh profile (no cache between runs), the lab's 25 slices/s sawtooth from frame 0 on screen
 // (lab/viewer/trace.js), the result posted by lab/viewer/levers.js. docs/lines/client.md, WINDOW-STRIP
 //
-//   PARENT=tree FRAMES=200 ROUNDS=16 MODES=fill,asks OUT=rows.tsv NODE_PATH=$(npm root -g) node lab/window-strip/time.mjs
+//   PARENT=tree FRAMES=200 ROUNDS=16 [FIRST=0] MODES=fill,asks OUT=rows.tsv NODE_PATH=$(npm root -g) node lab/window-strip/time.mjs
 //   Arms: A and A2 the parent (A2 the noise floor), B this tree with the strip off, S on. Rows: arm round mode first_ms
 //   fill_ms missing_ms painted_ms, where missing_ms is the trace's mean time a step's frame was not here and painted_ms
 //   the mean ms from a step up to its frame's first paint; a run with no result, VOID.
@@ -19,6 +19,7 @@ const env = process.env;
 const PARENT = path.resolve(env.PARENT);
 const FRAMES = Number(env.FRAMES ?? 200);
 const ROUNDS = Number(env.ROUNDS ?? 16);
+const FIRST = Number(env.FIRST ?? 0);
 const MODES = (env.MODES ?? "fill,asks").split(",");
 const OUT = env.OUT ?? "rows.tsv";
 const { order } = await import(path.join(ROOT, "lab/order.mjs"));
@@ -104,7 +105,7 @@ async function run(arm, round, mode) {
   }
 }
 
-for (let round = 0; round < ROUNDS; round++) {
+for (let round = FIRST; round < FIRST + ROUNDS; round++) {
   for (const mode of MODES) for (const arm of order(Object.keys(ARMS), round)) await run(arm, round, mode);
   console.log(`round ${round} done`);
 }
