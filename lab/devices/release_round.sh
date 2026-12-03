@@ -68,7 +68,7 @@ adb_ready() {
 phone_ready() {
   adb_ready
   local route
-  route=$(ip -4 route get 192.0.2.1)
+  if [[ -n $dry ]]; then route="dev lo src 127.0.0.1"; else route=$(ip -4 route get 192.0.2.1); fi
   interface=$(grep -oP 'dev \K\S+' <<<"$route")
   address=$(grep -oP 'src \K\S+' <<<"$route")
   cat <<TEXT

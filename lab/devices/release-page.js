@@ -65,13 +65,18 @@ export function roundHooks(q) {
       const result = { navigation: performance.timeOrigin, phases: [] };
       try {
         await page.view.check("watch");
+        page.whole = arrivedWhole(page);
         // Steps taken while the fill still runs, from the first picture: docs/phone-rows/round-3-mobile.md, cell J.
         const during = (q.get("during") ?? "").split(",").filter(Boolean);
-        if (during.length) await until(async () => (await page.view.check("read")).firstPainted !== null || page.errors.length, FILL_MS, "the first picture");
+        // Frame 0's paint is its latest, so a step back to it or its exact frame would move the first picture: the first read is kept.
+        let firstPainted = null;
+        if (during.length) await until(async () => (firstPainted = (await page.view.check("read")).firstPainted) !== null || page.errors.length, FILL_MS, "the first picture");
         for (const step of during) result.phases.push({ step, during: true, ...(await phase(step, page)) });
         await until(() => page.progress().fillMs !== null || page.errors.length, FILL_MS, "fill");
         if (page.errors.length) throw new Error(page.errors[0]);
-        const { firstPainted, held } = await page.view.check("read");
+        const read = await page.view.check("read");
+        firstPainted ??= read.firstPainted;
+        const { held } = read;
         const m = await page.view.metrics();
         Object.assign(result, {
           firstPictureMs: firstPainted - performance.timeOrigin,
@@ -98,7 +103,7 @@ export function roundHooks(q) {
 async function phase(step, page) {
   const value = Number(step.slice(1));
   if (step === "store") return store(page);
-  if (step === "whole") return whole(page);
+  if (step === "whole") return page.whole;
   if (step[0] === "j") return scroll(page, [value], 0);
   if (step[0] === "f") return scroll(page, Array.from({ length: page.n - 1 }, (_, k) => k + 1), value);
   if (step[0] === "b") return scroll(page, Array.from({ length: page.n - 1 }, (_, k) => page.n - 2 - k), value);
@@ -116,19 +121,15 @@ async function store(page) {
   return { storedMs: now() - from, stored };
 }
 
-/** Every frame of the series arrived, from the wire or the cache: its time from the navigation, or null past WHOLE_MS. */
-async function whole({ view, n }) {
-  const arrived = async () => {
-    const m = await view.metrics();
-    return m.arrivals.frames + m.fromCache;
-  };
+/** Watched from the open on: every frame of the series arrived, from the wire or the cache, ms from the navigation; null past WHOLE_MS. */
+async function arrivedWhole({ view, n }) {
   let frames = 0;
-  try {
-    await until(async () => (frames = await arrived()) >= n, WHOLE_MS, "every frame");
-  } catch {
-    return { wholeMs: null, frames };
+  for (const t0 = performance.now(); performance.now() - t0 < WHOLE_MS; await sleep(100)) {
+    const m = await view.metrics();
+    frames = m.arrivals.frames + m.fromCache;
+    if (frames >= n) return { wholeMs: now() - performance.timeOrigin, frames };
   }
-  return { wholeMs: now() - performance.timeOrigin, frames };
+  return { wholeMs: null, frames };
 }
 
 /** The window held around the current frame. */
