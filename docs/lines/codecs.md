@@ -16,6 +16,9 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
+  [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; review
+  then a merge into `claude/release-next`. Owed: the three liver clips' row (not measured here).
 * **One optimal-quality rule above 10 bits** (SIMPLIFY-BUILD-ONE, 2026-12-02, `claude/simplify-build-one`, a draft into
   `claude/eval-release`; `simplify-fable.md` §6.2 I2, the owner's yes): `ingest.py` decides the depth cut from the series
   as `optimal.rs` does (unsigned D over 10 always cut, signed over 10 bits after the offset and anything over 16
