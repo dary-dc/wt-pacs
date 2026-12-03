@@ -72,7 +72,10 @@ async function load(arm, round, k) {
     return row;
   };
   const first = await sample("filled");
-  const row = { round, load: k, arm: arm.name, series: arm.series, cine: arm.cine, transfer: arm.transfer, fill: first.decoded, error: (await status()).match(/error: (.*)/)?.[1] ?? null, samples };
+  const line = await status();
+  const ms = (what) => Number(line.match(new RegExp(`${what} (\\d+) ms`))?.[1] ?? NaN);
+  const row = { round, load: k, arm: arm.name, series: arm.series, cine: arm.cine, transfer: arm.transfer, fill: first.decoded,
+    fillMs: ms("fill"), firstMs: ms("first picture"), error: line.match(/error: (.*)/)?.[1] ?? null, samples };
   let capped = false;
   if (!row.error) {
     if (arm.cine) await page.evaluate(() => document.getElementById("cine").click());
