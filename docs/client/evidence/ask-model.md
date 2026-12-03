@@ -907,9 +907,14 @@ keyframes, so §12.4's bound counted at b̄ a frame is the exact figure, not an 
 **Verdict by §12.6, as written: refused.** Rule 1 fails: J1 regresses beyond tolerance on LTE and LOSS (as predicted)
 and on `dbts_c1`; J2 on LTE and LOSS, the scroll on CLEAN and LTE, and CLEAN's decode-part fill do too (not
 predicted). Rule 2 holds (J3 on LTE and LOSS; the LOSS forward scroll). So keep-ahead stays behind `?window=v0` and
-RELEASE-ASKS-FIRST becomes due (WINDOW-V0-SWAP reads this). Beyond the prediction: where the series is already held,
+RELEASE-ASKS-FIRST becomes due (WINDOW-V0-SWAP reads this). ~~Beyond the prediction: where the series is already held,
 reading a frame back from the cache was no faster than asking the link for it, on both series, so the keep part's
-latency gain is confined to frames it holds that the link would have had to carry *while busy*.
+latency gain is confined to frames it holds that the link would have had to carry *while busy*.~~ **Corrected
+2026-12-03** (WINDOW-V1-KEPT-READ, measured, `claude/work-ledger:docs/queue/WINDOW-V1-KEPT-READ/answer.md`): on
+`dbts_c1` the frame was read from the cache in 9 ms and the jump was slower because the whole window was handed to the
+three decoders at once (the jumped group decoded at 103 ms a frame against 51); on `dbts_b1` the keep part never held
+frame 49 (it stopped near frame 39, its G read off decoder-paced arrivals), so ×1.06 compared two wire paths and LOSS's
+×1.41 was J1's mechanism. The cache read is not the cost; the decode order is (§13).
 
 **Where it holds.** Two DBT volumes (`dbts_b1`, 107 MB exact, the largest fixture; `dbts_c1`), their q8 g8 views
 only; `dbts_a1` not run (its window holds the series, so V runs P's path, §12.13); no ultrasound. One cloud container,
@@ -943,3 +948,185 @@ get slower, something must get faster. Something got faster (a jump to a nearby 
 far jump while it is still downloading got much slower, because the frames already sent ahead must arrive before the
 one you asked for. So it fails the exam and stays an off-by-default switch (`?window=v0`) for later, when the jump
 can be put on a faster lane than the download-ahead traffic. This release's viewer keeps today's behaviour.
+
+## 13 · Window v1: a proposal for the owner's discussion (WINDOW-V1-DESIGN, 2026-12-03)
+
+*Written 2026-12-03 by row WINDOW-V1-DESIGN (`claude/work-ledger:docs/queue-2026-11-30.md`), a session that wrote none
+of §1–§12 nor the rows it reads. **Theory only: nothing built, run or timed; no fixture opened.** Labels as §1: (S)
+source, (M) measured here before and cited, (D) derived, (T) this section's model, (A) assumed. Code read at
+`claude/eval-release` `759e4a11a`. Inputs: §12; the four rows of 2026-12-03 on `claude/work-ledger`, `docs/queue/`
+WINDOW-V1-COMMIT, -GROUPS, -KEPT-READ and -READER (each `answer.md`); the phone's G-scroll cell as SCROLL-BACKLOG's
+brief reads it (`claude/device-round-3` `090cbdd90`, one phone, home Wi-Fi, `dbts_b1`, 12 pairs a cell);
+CACHE-INV-QUOTA's result; [`../../WIRE.md`](../../WIRE.md) §An ask during a fill. Each owner's choice is marked
+**owner** and is not assumed.*
+
+### 13.1 · The target on one screen
+
+```
+ the reader ──► show(i) ──► controller: one ladder, the reader's frame on top (rule 1)
+                                 │
+   rank 0  the exact frame asked (its own connection, today)          ── on request (rule 7)
+   rank 1  the frame under the reader, and the jump's                 ── an ask: never ends a run (rule 2)
+   rank 2  the decode part: W frames, ahead first when moving, a tail behind (rules 3, 4)
+   rank 3  the keep part: coded bytes only, to G·T, T ≈ 30 s           (rule 5)
+                                 │
+            the wire, a stream a frame, ranked 0 > 1 > 2 > 3 ──► downloader ──► cache (every coded frame, no eviction)
+                                                                    │
+            decoders: the reader's frame alone first, then the order; never more queued than they finish
+                      before the reader passes it (rule 4)  ──► store (256 MiB) ──► paint, under its own number (rule 6)
+
+ frame:  0 ............ [tail][c][==== ahead ====][ - - - - keep: coded, not decoded - - - - ] ......... n-1
+                         └──────── W decoded ────────┘└──────────── ≤ G·T bytes ──────────────┘
+```
+
+| rule | what it says | where it stands |
+| --- | --- | --- |
+| **1. One ladder** (earliest design, idea 8) | exact frame asked > the reader's frame and a jump's > the decode part > the keep part; on the wire as stream ranks, so nothing of a lower rank written to the transport stands in front of a higher one | in part: the exact frame has its own connection (`exactClient`); the shared stream knows two ranks, the want's first `askDepth` = 4 frames *ask*, the rest *fill* (`downloader.js` `serveWant`); a stream a frame with asks first is built and **out of the release** (PR 473, its rule failed); the third tier (decode part above keep part) **not built**: a wire change |
+| **2. An ask does not end a run** | the server serves the ask and resumes the run behind it, skipping frames already sent; the client re-asks nothing | **not built**: [`../../WIRE.md`](../../WIRE.md) §Proposed: one queue (row 249, the owner's idea); today an ask ends the run and the client re-asks the remainder (`refill: "head"`) |
+| **3. DBT views in groups of one; clips in groups** (Amendment 6) | a DBT view frame decodes alone; ultrasound clips keep groups of 8 | built: the client serves G 1 as it serves the exact series; the ingest makes both (`scripts/demo-series.sh`); **G 1 is not the demo's DBT view**: **owner** (O2) |
+| **4. Decoding follows the reader** (idea 6, KEPT-READ, SCROLL-BACKLOG) | the reader's frame (its group at G > 1) is decoded alone first; no frame is handed to the decoders that they cannot finish before the reader has passed it; a queued frame the want no longer holds leaves the queue, its coded bytes stay in the cache | the queue half **in review** (SCROLL-BACKLOG, `claude/scroll-backlog`, not merged); the reader's frame first is a lab lever (H, `?headfirst=1`, `stamps.patch`), **not built** |
+| **5. The keep part is bounded by bytes, T ≈ 30 s** | coded bytes only, up to G·T, G measured on the wire's bytes, not on arrivals the decoders pace; T a reader's time on a volume | **built and off** (`?window=v0`, keep-ahead): T is 10 s and G is read off arrivals, so it stops ~30 frames short on `dbts_b1` over LTE (KEPT-READ, M) |
+| **6. A missing frame is never shown under another's number** (idea 1) | while the reader's frame is not here, the last frame painted stays, and every label on screen names the frame painted | **not met today** (read in code, not seen in a browser): the canvas keeps the last painted frame and its mark, while the status line's `frame k of n` is the frame last asked (`viewer.js` `status()`, `view.current`); **owner** (O1) |
+| **7. Resting** (idea 4) | after a rest the reader's frame is already at the top (rule 1); the exact frame stays on request | built (the want is current-first; `showExact` on request); the exact frame fetched unasked on a rest is **owner** (O3) |
+
+### 13.2 · The states, and what each rule does in each
+
+A state is read from the steps alone, as today: *moving* when two steps agree (`controller.js` `#toward`), *resting*
+after no step for 200 ms (A, the earliest design's value), *outrun* when the reader's frame is not held at its step,
+*turning* the first two steps after a change of sign, a *jump* any step over more than one frame, *opening* until the
+decode part is held.
+
+| state | 1 ladder | 2 runs | 3 groups | 4 decode | 5 keep part | 6 what is shown |
+| --- | --- | --- | --- | --- | --- | --- |
+| **opening** | the first frame is the opening ask | the opening run is the decode part | first picture one frame at G 1 | the want's order | starts when the decode part has arrived (§12.1 rule 3) | nothing until the first frame |
+| **moving** | the reader's frame, then ahead, then the tail | each want's new frames join the run behind | one decode a step at G 1 | ahead first; nothing queued past the decoders' reach | runs ahead at rank 3 | the reader's frame |
+| **outrun** (the reader faster than link or decoders) | the frame under the reader asked at rank 1 above the runs | the run is not ended; frames passed on the wire land in the cache | — | frames passed leave the decode queue undecoded (bytes kept) | unchanged | the last painted frame, labelled as itself (O1); passed frames not painted late (O1) |
+| **turning** | the tail is now ahead | — | at G 8 a turn's frame needs its group's chain (~1.1 s on one phone, §12.4, D); at G 1 one decode | the tail is already decoded: the first steps cost no decode | the keep part's direction flips after two steps (today's rule) | the reader's frame |
+| **resting** | nearest first both sides, the reader's frame on top | — | — | — | runs | the reader's frame; the exact frame on request (O3) |
+| **jump** (a guard, READER) | the jump's frame at rank 1 above the decode and keep runs | the run resumes behind it, not re-asked | one frame's bytes and one decode at G 1 | the jumped frame decodes alone first | the window is rebuilt around the reader; the skipped path is not fetched (idea 5) | the last painted frame, labelled, until the jump's |
+
+Every cell follows from rules 1–6 and the state's definition; rule 7 adds only O3. Cine is *moving* at a fixed pace on
+the view worker's clock and needs nothing more.
+
+### 13.3 · The quantities and what fixes each
+
+| quantity | value | fixed by |
+| --- | --- | --- |
+| **W**, frames decoded | 256 MiB ÷ a decoded frame (`memoryWindow`): `dbts_b1` 15 at G 1 (16 at G 8, the two-group floor), `dbts_c1` 54 of 69; `dbts_a1` and clips hold the series | the device's memory, the owner's line (Amendment 2, Q5) |
+| **tail**, frames of W behind a moving reader | ⌈0.3·W⌉, at least one group: 5 of `dbts_b1`'s 15 | **A**, the earliest sketch's 70/30; enough for a turn's first steps to cost no decode (at 9.4 slices a second, 5 frames are 0.53 s, D, while the phone decodes ~21 view frames a second, SCROLL-BACKLOG's brief reading the phone's rows); judged by READER's R2 turn legs |
+| **T**, the keep part's horizon | ~30 s | a reader's time on a DBT volume, 24–44 s (S-T), ~33 s a view of a 66 s two-view case (S-C) (READER §5, D); for DBT any T that fills is free, since every slice is shown on a read-through |
+| **G**, goodput | a run's wire bytes over its first byte to its last, the latest run | the link; measured on bytes the transport delivers, not on arrivals that wait for a decoder slot (KEPT-READ §4.2) |
+| **the commit bound**, what stands before an ask | after rules 1 and 2: one RTT plus Q, the link's own queue: ~0 on LTE and LOSS, up to 0.36 s DEEP103 and 0.8 s DEEP18 (COMMIT §2, T); plus the asked frame's own bytes (one frame at G 1, 0.47 MB) | the transport (rank) and the link (Q); today on the shared stream: min(6 MiB, quinn's 10 MB, the run's remainder), seconds on LOSS (COMMIT §3, M fitted) |
+| **decode reach**, frames queued for the decoders | at most what they finish before the reader passes it: today `decoders` × `perDecoder` = 3 × 2 outstanding | the device's decode rate against the reader's pace |
+| **rest**, time still before *resting* | 200 ms | **A** (the earliest design); only O3 would use it |
+
+### 13.4 · The changes, smallest first, each able to ship alone
+
+| step | change | where | predicted, on READER's cells | removes |
+| --- | --- | --- | --- | --- |
+| 1 | the status line names the frame painted, beside the reader's position (rule 6) | client, the page | no time changes; a correctness fix | — |
+| 2 | DBT views coded at G 1 (rule 3) | ingest setting only (`--lossy 8 1`), no code | +1.2 % bytes on `dbts_b1` (M, GROUPS); J3 −4 chained decodes, a phone's turn ~1.1 → ~0.13 s, backward waits spread a frame at a time (D/T, GROUPS §4) | at G 1 nothing in code, while clips use groups |
+| 3 | the decode queue follows the want (rule 4, first half) | `downloader.js` | the phone's 25-a-second scroll: the last step's picture within about one decode, not 0.4–0.9 s after the stop (T; SCROLL-BACKLOG times it) | the backlog |
+| 4 | the reader's frame decoded alone first (rule 4, second half) | `downloader.js` `pump` | J2 from the cache ×0.67 of today on `dbts_c1` (M, lab lever H, one host); the window decoded ~66 ms later than without it (M) | — |
+| 5 | a tail of ⌈0.3·W⌉ behind a moving reader | `controller.js` | R2's turn legs: no decode on the first steps after a turn (T) | — |
+| 6 | keep-ahead's G on wire bytes, T 30 s (rule 5) | `downloader.js`, still behind `?window=v0` | the keep part reaches `dbts_b1`'s view end on links above ~6 Mbit/s, its exact series above ~29 (D, READER §5) | — |
+| 7 | an ask does not end a run (rule 2) | server planner, client | the re-ask gap gone; the fill after a jump no longer pays the duplicates COMMIT §4 fits (+0.4 s DEEP18, T) | `refill: "head"`, `asksInFlight`, the hold-and-release (WIRE.md §Proposed) |
+| 8 | a stream a frame ranked 0 > 1 > 2 > 3 (rule 1) | wire: the server must know a keep run from a decode run | J1 with keep-ahead on LTE and LOSS within tolerance of today (T, COMMIT §6: −1.46 s and −5.5 s of §12.14's cost); deep FIFOs keep Q | §12.1 rule 2's one group a run (the bound becomes Q) |
+| 9 | keep-ahead the default, if READER's rule passes | client | — | fill mode, `?fill=0`, `wantFrom`'s fill branch (§12.2) |
+
+Step 8 needs step 7: asks first alone (PR 473) re-asks what it overtakes (COMMIT §4). Steps 1–6 change no wire.
+**Steps 7 and 8 are structural** (`CLAUDE.md`: propose before implementing): **owner** (O4).
+
+**What no window can do** (D). A first pass of `dbts_b1`'s 23.2 MB view at 9.4 slices a second lasts 5.3 s, so it
+needs ~35 Mbit/s of goodput from an empty start, ~24 Mbit/s once the opening window's 16 frames are held. Below that
+the first pass waits whatever the order (READER §3: 0.4 s on LTE at 22 Mbit/s, 1.0 s on LOSS at 20, D). Only bytes
+carried before the pass (a rest at the open while rule 5 runs) or fewer bytes (FIT, a coarser view) shorten it.
+So v1's gains are on turns, bursts, jumps and decode-bound devices, not on a first pass over a slow link.
+
+### 13.5 · Judged by READER's cells and rule, as written
+
+The cells R1–R5 (goals, weights 3, 3, 2, 1, 1), the guards C (cine), O (the open), J (§12.6's J1) and B (bytes after
+30 s), and the rule (no guard regresses; the weighted wait ratio below 1 by more than the A/A spread; the gate) are
+WINDOW-V1-READER's (`answer.md` §4), taken unchanged. Two additions, as measures reported beside the waits, not in the
+rule (idea 7): **the painted share**, slices passed that were painted before the reader left them (rule 4 skips by
+design where the decoders cannot keep up, and IHE asks that "The Image Display shall not skip slices during manual or
+automatic scrolling", S1); and **bytes fetched and never shown**. Predictions for the whole of v1 against today (T,
+from the rows above):
+
+* on the cloud relay (decode-bound only on CLEAN): R1, R4 a tie (the link's deficit, §13.4); R2 a tie (today's later
+  legs already decode-bound, READER); R3 earlier where the dwell refills the decode part; R5 a tie; J much earlier with
+  keep-ahead on (step 8); O a tie; B up to G·T more for a reader who leaves (as designed). So rule 2 of READER's rule
+  may **not** pass on the relay alone: its goals are link-bound there.
+* on a phone (decode-bound, ~21 view frames a second): R5 and R3 from the cache earlier by the backlog (steps 3, 4); R2's
+  turns earlier at G 8 by the chain (step 2 or 5). The decode-bound cells are the ones v1 moves; a slowed decoder in
+  the headless rig (SCROLL-BACKLOG's lever) or the phone must be in the cells, or the rule judges the link alone.
+
+### 13.6 · The project's earlier ideas, each placed
+
+| idea | verdict | why, or what would decide |
+| --- | --- | --- |
+| 1. what is shown while a frame is not here | **adopted** as rule 6; the option is **owner** (O1) | today mislabels on the status line (§13.1) |
+| 2. a decoded tail behind the reader, 70/30 | **adopted**, ⌈0.3·W⌉ (step 5) | a turn costs a decode (or a chain at G 8) without it; the share is A, R2 decides it |
+| 3. drilling and scanning as two states | **refused** | no rule here reads the pace: rule 4 reads the decoders' reach, the ladder the distance; *moving* and *resting* already split the two. Reopened if a cell shows a rule that must differ by regime (R3 against R1) |
+| 4. after a rest the reader's frame rises above everything | **adopted**, already true (rule 1); the exact frame unasked is **owner** (O3) | its cost: 2.1 MB and one HTJ2K decode a rest for `dbts_b1` (M, FIXTURES.md), at 22 Mbit/s 0.78 s of the link (D) |
+| 5. after a jump the window refills around the reader, the skipped path not | **adopted**, as the jump state | gaps met later fill by the ordinary nearest-first order: from the cache at the decoders' pace if kept, else at the link's |
+| 6. back-pressure from the decoders | **adopted**, rule 4 | measured: the phone's freeze (SCROLL-BACKLOG's brief) and the cache's flood (KEPT-READ) |
+| 7. measures beside waits | **adopted**, §13.5 | the painted share guards rule 4's skips; the gesture-to-paint is READER's wait |
+| 8. one ladder of priorities | **adopted**, rule 1 | the exact neighbours of a frame being read (the fourth rank) **left open**: they exist only if O3 is yes |
+| 9. leaving a frame whose exact version is arriving: stop the rest | **refused for v1** | our exact frame is one codestream checked whole by its digest, so a kept part is worth nothing to the client; stopping saves only what the server has not yet written of 2.1 MB, once per abandoned request, rare while the exact frame is on request. Reopened with O3 = yes, where every rest would fetch one |
+| 10. what is kept for how long | **left open**, as today: no eviction (Amendment 1) | CACHE-INV-QUOTA: the store is keyed by the server's address and one series replaces another there; before a host serves many series from one address, key by series, evict the least recently opened on a refused write, and the owner's `persist()` (next week). Whether PR 476's several series share one address and so empty each other's cache is **not checked here** |
+
+### 13.7 · The owner's choices
+
+* **O1, a missing frame.** (a) keep the last painted frame, every label naming it, the slider showing the reader;
+  (b) the nearest held frame to the reader, labelled as itself; (c) nothing. And while the reader outruns: passed frames
+  not painted late (the current frame only, today's controller) or painted in order behind the reader. Decides: the
+  painted share against the gesture-to-paint on R3 and R5. **Recommended: (a), the current frame only**: the simplest,
+  always a frame the reader has seen, and step 1 alone fixes today's label; the IHE rule above is the owner's to weigh.
+* **O2, DBT views at G 1.** Decides: DEVICE-ROUND-RELEASE's jumps (Amendment 6), and its G-scroll cell timed again after
+  step 3, since its G 1 freeze was the backlog, not G 1 (SCROLL-BACKLOG's reading). **Recommended: G 1** (+1.2 % bytes,
+  M; system B's two volumes +6–7 %).
+* **O3, the exact frame on a rest.** On request (today), or fetched after a rest. Decides: bytes and decodes a session
+  against the time to lossless. **Recommended: on request for Friday**, the automatic one a switch to time
+  (coordination §Resume 2026-12-03's open question, unchanged).
+* **O4, the wire change** (steps 7 and 8). Decides: structural, so the owner's yes before any build. **Recommended:
+  yes, as the link work's first step**, 7 before 8, with keep-ahead's J1 retimed on READER's guard J.
+* **O5, keep a slice before its first decode** (§12.12 R4, still open): **recommended yes**.
+
+### 13.8 · What it removes, its cases, and what it does not design
+
+**Removed once all steps land**: fill mode and `?fill=0`; the client's re-ask path (`refill: "head"`, `asksInFlight`,
+the hold-and-release); §12.1 rule 2's one group a run. **Kept**: the group path (`wholeGroups`, `decoderFor`'s chain,
+`nearestGroups`' two-group floor) while clips use groups (GROUPS §4).
+
+**Ultrasound clips** (W ≥ n, groups of 8): the decode part is the series, the keep part empty, T unused; rules 1, 2
+and 4 act on the opening and on a jump; cine plays at the file's rate once held. **A series that fits in memory**
+(`dbts_a1`): the same, today's fill. **Not designed**: several series at once, a stride that grows with speed, a
+multi-gigabyte series' preview of the whole.
+
+**Where it holds.** Theory over rows taken on `dbts_b1-q8-g8` and `dbts_c1-q8-g8-cut` (two DBT volumes, the largest
+107 MB exact) on one 4-vCPU cloud container through the userspace relay, and one phone over home Wi-Fi (`dbts_b1`, 12
+pairs a cell); bytes on fifteen DBT volumes and five ultrasound series (GROUPS); reading paces from published
+studies, the DBT pace derived from two means (READER). No breast clip stored without loss, no real mobile link, no
+Firefox or Safari timed. Every prediction above is T or D until a row measures it.
+
+### 13.9 · In plain words, for the owner
+
+The window is the part of the viewer that decides which slices to download and decode while you scroll. The four
+studies of last night each found one thing wrong with it, and this proposal puts the fixes in one order.
+
+First, a jump waits behind data the server already handed to the network: today up to 6 MiB, seconds on a lossy link.
+The fix is one ladder of priorities (your exact slice, then the slice under you, then the slices around you, then the
+download-ahead) carried on the wire, so nothing lower stands in front of something higher, and a request that no
+longer stops the download, so nothing is sent twice. That is a change to the wire, so it is yours to approve first.
+
+Second, the phone could not decode 25 slices a second, and frames it had already passed kept queueing, so the picture
+froze and caught up late. The fix is to decode only what can be ready before you pass it, your slice first. Third, the
+tomosynthesis view in groups of one slice costs about 1 % more data and makes every jump and turn one decode instead
+of up to eight; clips keep their groups. Fourth, a small honest thing: when you scroll faster than slices arrive, the
+screen keeps the last slice, but the status line already names the slice you asked for. It should name the one shown.
+
+What no window can do: on a first pass at a reader's speed over a 20 Mbit/s link, the data simply is not there yet;
+only fewer bytes or bytes fetched before you start shorten that. So the gains are on turns, bursts, jumps and phones,
+and the test must include a slow decoder, or it will only measure the link. Nothing here is built; the steps are small
+and each can ship alone, smallest first.
