@@ -29,7 +29,7 @@ await sleep(HELLO_MS);
 
 const results = [];
 for (const part of plan.parts) results.push(await walk(part));
-card([el("h1", "The parts side by side"), table(results), el("p", "Each time is from that part's own open, by its page's clock.")]);
+card([el("h1", "The parts side by side"), table(results), el("p", "Each time is from that part's own open, by its page's clock.", "small")]);
 line("done");
 await shot("end");
 await post("end", { results });
@@ -45,16 +45,16 @@ function line(text, failed = false) {
   lineEl.className = failed ? "failed" : "";
 }
 
-function wholeText({ whole, received, bytes }) {
-  if (whole) return `${time(whole.ms)}, ${mb(whole.bytes)}`;
-  const count = `${mb(received?.bytes ?? 0)} of ${mb(bytes)}`;
-  return `: ${count}`;
+/** The whole series' time and bytes; for a delivery that brings only what is near the reader, the bytes brought so far. */
+function broughtText({ whole, received }) {
+  if (whole) return `whole series in ${time(whole.ms)}, ${mb(whole.bytes)}`;
+  return `near the reader: ${mb(received?.bytes ?? 0)}`;
 }
 
 function lineOf(result) {
   const { name, first, failure } = result;
   if (failure) return line(`${name} · failed: ${failure}`, true);
-  line(`${name} · first picture ${first === null ? "…" : time(first)} · whole series here${result.whole ? " " : ""}${wholeText(result)}`);
+  line(`${name} · first picture ${first === null ? "…" : time(first)} · ${broughtText(result)}`);
 }
 
 function bytesOf({ bytes, exactBytes }) {
@@ -69,8 +69,8 @@ function table(rows) {
     r.append(...cells.map((c) => el(tag, c)));
     t.append(r);
   };
-  row(["part", "first picture", "whole series here"], "th");
-  for (const r of rows) row([r.name, r.failure ? "failed" : time(r.first), r.failure ? "–" : r.whole ? wholeText(r) : `not yet${wholeText(r)}`], "td");
+  row(["part", "first picture", "brought"], "th");
+  for (const r of rows) row([r.name, r.failure ? "failed" : time(r.first), r.failure ? "–" : broughtText(r)], "td");
   return t;
 }
 
@@ -91,7 +91,7 @@ async function wipe() {
 async function walk(part) {
   const result = { k: part.k, name: part.name, bytes: part.bytes, first: null, whole: null, received: null, failure: null };
   partEl.src = "about:blank";
-  card([el("h1", part.title), el("p", part.words), el("p", bytesOf(part))]);
+  card([el("h1", part.name), el("p", part.words), el("p", bytesOf(part)), el("p", part.setting, "small")]);
   line(`next: ${part.name}`);
   const [emptied] = await Promise.all([wipe(), sleep(CARD_MS)]);
   await shot(`${part.k}-card`);

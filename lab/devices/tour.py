@@ -26,25 +26,27 @@ WALK_S = 360
 # A reader's pace: docs/phone-rows/view-feel.md. No scroll at 25 a second: a warm phone freezes there (§5).
 PACE = "@106"
 
+NEAR = "Only the slices near the reader are brought, not the whole stack: the rest would come as the reader moves on."
 PARTS = [
-    {"name": "Q 24 G 16", "series": "dbts_b1-q24-g16", "steps": f"end{PACE},0{PACE}",
-     "title": "A tomosynthesis stack, its lightest view",
-     "words": "{n} slices of one breast, each shown as a compact AV1 picture made at quantizer 24, in groups of 16 slices: smaller, "
-              "and further from the original pixels. Scrolled to the end and back at 9.4 slices a second."},
-    {"name": "Q 8 G 1", "series": "dbts_b1-q8-g1", "steps": f"end{PACE},mid{PACE},lossless,wait2000,+1,-1",
-     "title": "The same stack, a finer view",
-     "words": "Each of the {n} slices on its own, at quantizer 8: closer to the original. The same scroll, back to a middle slice, "
-              "and Lossless pressed there: that slice's original pixels, checked against their digest. Then a step away and back."},
-    {"name": "preview", "series": "dbts_b1-q8-g1", "delivery": "level", "steps": f"20{PACE}",
-     "title": "The resolution preview",
-     "words": "No compact view: the start of each slice's lossless bytes comes first, a half-size picture of it; then the rest, "
-              "which completes each slice to its original pixels. A short scroll."},
-    {"name": "lossless", "series": "dbts_b1-q8-g1", "delivery": "exact", "steps": f"20{PACE}",
-     "title": "Lossless only",
-     "words": "Only the original pixels of each of the {n} slices, nothing in between. A short scroll."},
-    {"name": "clip Q 8 G 8", "series": "uscine_crc1-q8-g8", "steps": "cine3",
-     "title": "A breast ultrasound clip",
-     "words": "{n} frames of one clip, each a compact AV1 picture at quantizer 8 in groups of 8 frames, played as cine three times round."},
+    {"name": "light view", "series": "dbts_b1-q24-g16", "steps": f"end{PACE},0{PACE}",
+     "words": "{n} slices of one breast tomosynthesis stack, each a small compressed picture: the lightest view, the furthest from "
+              "the original pixels. Scrolled to the end and back at 9.4 slices a second.",
+     "setting": "AV1 at quantizer 24, in groups of 16 slices"},
+    {"name": "fine view", "series": "dbts_b1-q8-g1", "steps": f"end{PACE},mid{PACE},lossless,wait2000,+1,-1",
+     "words": "The same {n} slices, each compressed on its own, closer to the original. The same scroll, back to a middle slice, and "
+              "Lossless pressed there: that slice's original pixels, checked against a fingerprint of them. Then a step away and back: "
+              "the slice stays lossless.",
+     "setting": "AV1 at quantizer 8, each slice alone"},
+    {"name": "preview first", "series": "dbts_b1-q8-g1", "delivery": "level", "steps": f"20{PACE}",
+     "words": "No compressed view: each slice's original comes in two pieces, a half-size picture of it first, then the rest, which "
+              "completes it to the original pixels. " + NEAR + " A short scroll.",
+     "setting": "HTJ2K, its half-size level first"},
+    {"name": "lossless only", "series": "dbts_b1-q8-g1", "delivery": "exact", "steps": f"20{PACE}",
+     "words": "Only the original pixels of each slice, nothing before them. " + NEAR + " A short scroll.",
+     "setting": "HTJ2K, lossless"},
+    {"name": "ultrasound clip", "series": "uscine_crc1-q8-g8", "steps": "cine3",
+     "words": "{n} frames of one ultrasound clip of a liver biopsy, each a small compressed picture, played as cine three times round.",
+     "setting": "AV1 at quantizer 8, in groups of 8 frames"},
 ]
 
 
@@ -65,7 +67,7 @@ def plan(series, parts=None):
             continue
         size = lambda id: (series / f"{id}.sbnd").stat().st_size
         query = {"series": p["series"], "steps": p["steps"], **({"delivery": p["delivery"]} if "delivery" in p else {})}
-        out.append({"k": k, "name": p["name"], "title": p["title"], "words": p["words"].format(n=m["frameCount"]),
+        out.append({"k": k, "name": p["name"], "setting": p["setting"], "words": p["words"].format(n=m["frameCount"]),
                     "bytes": size(shown), "exactBytes": size(exact), "query": query})
     if missing:
         raise SystemExit(f"refused: no {', '.join(dict.fromkeys(missing))} in {series}: scripts/demo-series.sh builds the Q 8 views, "
@@ -203,8 +205,8 @@ def walk(device, answers, token, devtools):
             results.append(body)
             got = body["received"] or {"bytes": 0}
             times = "FAILED: " + body["failure"] if body["failure"] else f"first picture {body['first']:.0f} ms" + (
-                f", whole series here {body['whole']['ms']:.0f} ms, {body['whole']['bytes'] / 1e6:.1f} MB" if body["whole"]
-                else f", not the whole series by the part's end: {got['bytes'] / 1e6:.1f} of {body['bytes'] / 1e6:.1f} MB")
+                f", whole series in {body['whole']['ms']:.0f} ms, {body['whole']['bytes'] / 1e6:.1f} MB" if body["whole"]
+                else f", only what is near the reader by the part's end: {got['bytes'] / 1e6:.1f} of {body['bytes'] / 1e6:.1f} MB")
             print(f"  {body['k']} {body['name']}: {times}", flush=True)
         elif path == "/tour/end":
             return results

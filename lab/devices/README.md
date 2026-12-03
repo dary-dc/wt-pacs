@@ -93,13 +93,15 @@ uscine_crc1`, and `dbts_b1-q24-g16`, from `lab/devices/feel/series.sh` (which al
 before anything starts. One `series-server --root` serves every series (`scripts/series-root.sh`), one page host the walk and the viewer
 on one origin. A host without podman gives the dry run its own browser: `CHROME=path/to/a-headless-chrome-wrapper`.
 
-| part | series | what the walk does |
-| --- | --- | --- |
-| 1 | `dbts_b1-q24-g16` | from the first picture, to the last slice and back at 9.4 a second |
-| 2 | `dbts_b1-q8-g1` | the same to the end, back to the middle slice, *Lossless* pressed, two seconds, a step away and back |
-| 3 | `dbts_b1-q8-g1`, `?delivery=level` | 20 slices at 9.4 a second |
-| 4 | `dbts_b1-q8-g1`, `?delivery=exact` | the same |
-| 5 | `uscine_crc1-q8-g8` | cine, three loops |
+| part | its name on the screen | series | what the walk does |
+| --- | --- | --- | --- |
+| 1 | light view | `dbts_b1-q24-g16` | from the first picture, to the last slice and back at 9.4 a second |
+| 2 | fine view | `dbts_b1-q8-g1` | the same to the end, back to the middle slice, *Lossless* pressed, two seconds, a step away and back: the slice stays *Lossless* |
+| 3 | preview first | `dbts_b1-q8-g1`, `?delivery=level` | 20 slices at 9.4 a second |
+| 4 | lossless only | `dbts_b1-q8-g1`, `?delivery=exact` | the same |
+| 5 | ultrasound clip | `uscine_crc1-q8-g8` | cine, three loops |
+
+The name is the same on the line, the card and the last table; the card's words name no codec setting, which stands once, small, under them.
 
 No scroll at 25 a second: a warm phone freezes there ([`../../docs/phone-rows/view-feel.md`](../../docs/phone-rows/view-feel.md) §5).
 
@@ -111,15 +113,15 @@ No scroll at 25 a second: a warm phone freezes there ([`../../docs/phone-rows/vi
 | `tour-page.js` | the hook the viewer's lab gate loads for `?tour=` (`lab/viewer/levers.js`): the part's moves, and what its open measured |
 
 **What the line says.** *First picture*: frame 0's paint as drawn, ms from that open's navigation (`release-view.js`, as the release
-round reads it). *Whole series here*: every entry of the delivered series received over the wire (a level series sends each frame as two),
+round reads it). *Whole series in*: every entry of the delivered series received over the wire (a level series sends each frame as two),
 polled every 50 ms, and the bytes received by then; the store is empty when a part starts. A part whose series is not whole by its end,
-3 s after its last move, shows what arrived: the exact and level deliveries fetch only the memory window's frames and the slices passed.
+3 s after its last move, shows *near the reader* and the bytes that arrived: by design the exact and level deliveries fetch only the memory
+window's frames and the slices passed (`client/README.md` §Deliveries), and their cards say so.
 The cards' sizes are the series' files.
 
 **Not the product's page as served.** The walk frames the viewer, which the product's policy forbids (`frame-ancestors 'none'`); the
 tour's host alone allows its own origin. Full screen is asked over Chrome's DevTools port as a tap would ask it; a phone that refuses
-leaves Chrome's bar on screen and the walk goes on (*not tried on a phone*). `claude/lossless-stays` is not in the tour's branch while
-its review is open; to add it, `git merge origin/claude/lossless-stays` before the command.
+leaves Chrome's bar on screen and the walk goes on (*not tried on a phone*). The tour's branch carries `claude/release-next`, so a slice asked lossless stays so.
 
 **What the dry run cannot see on a phone**: the recorder's own bar and countdown, the screen's sleep (the walk holds a wake lock and the kit
 sets *stay awake* while charging), a notification over the line (Do Not Disturb), and the phone's heat. No certificate warning: the sessions are WebTransport, pinned by the development certificate's hash.

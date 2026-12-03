@@ -26,6 +26,16 @@ class Plan(unittest.TestCase):
         self.assertEqual((exact["bytes"], exact["query"]["delivery"]), (4000, "exact"))
         self.assertIn("50 slices", view["words"])
 
+    def test_a_card_says_its_setting_once_apart_and_its_words_none_of_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            series(d, "dbts_b1", "dbts_b1-level", "dbts_b1-q8-g1", "dbts_b1-q24-g16", "uscine_crc1", "uscine_crc1-q8-g8")
+            parts = tour.plan(d)
+        self.assertEqual([p["name"] for p in parts], ["light view", "fine view", "preview first", "lossless only", "ultrasound clip"])
+        for p in parts:
+            self.assertTrue(p["setting"])
+            self.assertNotRegex(p["words"], r"\b[QG] ?\d|quantizer|group|digest|AV1|HTJ2K")
+
     def test_a_missing_series_is_refused_by_name(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
