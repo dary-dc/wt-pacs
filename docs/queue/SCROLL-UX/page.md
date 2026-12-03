@@ -13,8 +13,8 @@ is where these candidates are tried by hand.
   before the next slice is on screen is not taken; the label, the slider and the picture never part; when the hand stops, the
   picture is already there.
 * **Its other side**: on a flick faster than the device paints, the hand covers less ground than it asked: half of a 40-slice
-  flick at 60 a second on the phone (derived). Every field outside breast imaging, and two of the four open viewers read, follow
-  the hand instead and skip. If the owner's trial finds held flicks sticky, the candidate is `close` past a hand speed of about
+  flick at 60 a second on the phone (derived). Every field outside breast imaging, and Cornerstone3D (with OHIF on it), follow the
+  hand instead and skip. If the owner's trial finds held flicks sticky, the candidate is `close` past a hand speed of about
   30 a second (the fastest reading pace measured, S4), not `newest`.
 * **The four promises** below decide it; **when it matters at all**: on the phone reading from the device, never at a reader's
   pace and not in a burst (every candidate paints the same, derived); only a hand held past ~22 a second, or a first pass over a
@@ -65,7 +65,8 @@ Why this order: 1 is safety, a wrong label is a wrong reading; 2 is decided; 3 i
 
 **What they agree on**: outside medicine, the picture follows the hand with whatever is cheap, intermediate pictures are dropped,
 and the exact target lands at the stop (players and maps, source). **Where medicine differs**: IHE's DBT profile forbids the skip
-during a scroll (S1, "shall"); its basic review profile lets only an *accelerated* scroll skip (S8); the two open viewers that
+during a scroll (S1, "shall"); its basic review profile forbids it to an unaccelerated scroll, so only an accelerated one may skip (S8; read from the
+contrast, derived); the two open viewers that
 hold every slice (Weasis, dwv) do it by blocking or refusing the step, which is *held*; the one that skips (Cornerstone3D) does it
 to avoid fetching what passes by. The commercial helps split by input: the wheel and keys should not skip, drags may. And the
 reason DBT forbids it: readers find lesions by what changes between adjacent slices: nodules "'pop' in and out of visibility"
