@@ -1,11 +1,11 @@
-/** `?strip=1`: the window live, a cell a frame along the picture's foot, and its four counts. client/README.md §The viewer, *`?strip=1`* */
+/** `?strip=1`: the window live, a line of a cell a frame between the picture and the bar, its four counts in the bar. client/README.md §The viewer, *`?strip=1`* */
 
-/** By the controller's state, 0 not asked … 3 decoded: the word, the colour, and the cell's height, so the states differ without colour too. */
+/** By the controller's state, 0 not asked … 3 decoded: the words, the colour, and the cell's height, so the states differ without colour too. */
 export const STATES = [
-  { word: "not asked for", colour: "#5a5a5a", height: 0.2 },
-  { word: "on the way", colour: "#ffb000", height: 0.45 },
-  { word: "on this device", colour: "#3d8bff", height: 0.7 },
-  { word: "ready to show", colour: "#2fd35a", height: 1 },
+  { word: "not asked for", short: "not asked", colour: "#5a5a5a", height: 0.25 },
+  { word: "on the way", short: "coming", colour: "#ffb000", height: 0.5 },
+  { word: "on this device", short: "kept", colour: "#3d8bff", height: 0.75 },
+  { word: "ready to show", short: "ready", colour: "#2fd35a", height: 1 },
 ];
 
 /** The fewest device pixels a cell takes: past `width / MIN_CELL` frames, frames are grouped. */
@@ -29,6 +29,9 @@ export function countsOf(states) {
   return [3, 2, 1, 0].map((s) => ({ ...STATES[s], frames: count[s] }));
 }
 
+/** The counts in full words, as a pointer over the line or the counts shows them. */
+export const sentenceOf = (states) => [...countsOf(states).map(({ frames, word }) => `${frames} ${word}`), `of ${states.length}`].join(" · ");
+
 function draw(canvas, { states, current }) {
   const dpr = self.devicePixelRatio || 1;
   const width = Math.round(canvas.clientWidth * dpr);
@@ -40,7 +43,7 @@ function draw(canvas, { states, current }) {
   const w = width / cells.length;
   const gap = w >= 4 * dpr ? dpr : 0;
   cells.forEach((s, c) => {
-    const h = Math.max(dpr, Math.round(height * STATES[s].height));
+    const h = Math.max(1, Math.round(height * STATES[s].height));
     g.fillStyle = STATES[s].colour;
     g.fillRect(Math.round(c * w), height - h, Math.max(1, Math.round((c + 1) * w) - Math.round(c * w) - gap), h);
   });
@@ -51,37 +54,44 @@ function draw(canvas, { states, current }) {
   g.fillRect(x - dpr, 0, 2 * dpr, height);
 }
 
-function write(output, states) {
-  const spans = countsOf(states).map(({ word, colour, frames }) => {
+function write(counts, states, full) {
+  const spans = countsOf(states).map(({ word, short, colour, frames }) => {
     const span = document.createElement("span");
     span.style.setProperty("--swatch", colour);
-    span.textContent = `${frames} ${word}`;
+    span.textContent = `${frames} ${full ? word : short}`;
     return span;
   });
-  output.replaceChildren(...spans.flatMap((span) => [span, " · "]), `of ${states.length}`);
+  counts.replaceChildren(...spans.flatMap((span) => [span, " "]), `of ${states.length}`);
 }
 
 const same = (a, b) => a && a.current === b.current && a.states.length === b.states.length && a.states.every((s, i) => s === b.states[i]);
 
-/** Asks `view` for the strip once a displayed frame, the next ask after the last answer, and redraws only what changed. */
-export function runStrip(el, view) {
-  el.hidden = false;
-  const canvas = el.querySelector("canvas");
-  const output = el.querySelector("output");
+/** Asks `view` for the strip once a displayed frame, the next ask after the last answer, and redraws only what changed; a tap on the line or the counts unfolds `bar` and spells them out. */
+export function runStrip(line, counts, bar, view) {
+  line.hidden = counts.hidden = false;
   let last = null;
   let size = "";
+  const render = () => {
+    const sentence = sentenceOf(last.states);
+    line.title = counts.title = sentence;
+    write(counts, last.states, bar.classList.contains("unfolded"));
+  };
+  line.onclick = counts.onclick = () => {
+    bar.classList.toggle("unfolded");
+    if (last) render();
+  };
   const tick = async () => {
     try {
       const s = await view.strip();
-      const now = `${canvas.clientWidth}×${canvas.clientHeight}×${self.devicePixelRatio}`;
+      const now = `${line.clientWidth}×${line.clientHeight}×${self.devicePixelRatio}`;
       if (!same(last, s) || now !== size) {
-        draw(canvas, s);
-        write(output, s.states);
+        draw(line, s);
         [last, size] = [s, now];
+        render();
       }
       requestAnimationFrame(tick);
     } catch (e) {
-      output.textContent = `strip: ${e?.message ?? e}`;
+      counts.textContent = `strip: ${e?.message ?? e}`;
       setTimeout(() => requestAnimationFrame(tick), 1000);
     }
   };

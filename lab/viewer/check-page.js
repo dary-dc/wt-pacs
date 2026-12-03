@@ -7,14 +7,13 @@ async function metricsShown() {
   return panel.textContent;
 }
 
-/** The strip's counts once nothing is on the way, or as they stand after 3 s; and whether its canvas holds a drawn pixel. */
+/** The strip's counts in full words once nothing is on the way, or as they stand after 3 s; whether its line holds a drawn pixel; and whether it covers the picture. */
 async function stripShown() {
-  const strip = document.getElementById("strip");
-  const out = strip.querySelector("output");
-  for (let t0 = performance.now(); performance.now() - t0 < 3000 && !/· 0 on the way/.test(out.textContent);) await new Promise((r) => setTimeout(r, 50));
-  const c = strip.querySelector("canvas");
-  const drawn = c.width > 0 && c.getContext("2d").getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0);
-  return { text: out.textContent, hidden: strip.hidden, drawn };
+  const line = document.getElementById("strip");
+  for (let t0 = performance.now(); performance.now() - t0 < 3000 && !/· 0 on the way/.test(line.title);) await new Promise((r) => setTimeout(r, 50));
+  const drawn = line.width > 0 && line.getContext("2d").getImageData(0, 0, line.width, line.height).data.some((v, i) => i % 4 === 3 && v > 0);
+  const [l, v, b] = ["strip", "view", "bar"].map((id) => document.getElementById(id).getBoundingClientRect());
+  return { text: line.title, counts: document.getElementById("counts").textContent, hidden: line.hidden, drawn, height: l.height, clear: l.top >= v.bottom && l.bottom <= b.top };
 }
 
 /** `check(phase, args)` runs a phase of client/view/check.js beside the controller; `seen`, the page's own messages, in the worker variant. */

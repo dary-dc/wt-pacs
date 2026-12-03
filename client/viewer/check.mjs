@@ -196,8 +196,8 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
     for (const [q, v] of [["fill", "0"], ["strip", "1"]]) onDemand.searchParams.set(q, v);
     await strip.goto(onDemand.href);
     const expected = `1 ready to show · ${n - 1} on this device · 0 on the way · 0 not asked for · of ${n}`;
-    const text = await strip.waitForFunction((t) => document.querySelector("#strip output").textContent === t, expected, { timeout: 30000 })
-      .then(() => expected, () => strip.textContent("#strip output"));
+    const text = await strip.waitForFunction((t) => document.getElementById("strip").title === t, expected, { timeout: 30000 })
+      .then(() => expected, () => strip.getAttribute("#strip", "title"));
     say(`${name}, reopened on demand with ?strip=1`, text === expected, `the strip reads ${JSON.stringify(text)}, not ${JSON.stringify(expected)}`);
     await strip.close();
     runs.push([`${name}, first tab`, first.r], [`${name}, second tab`, second.r], [`${name}, reopened`, reopen.r], [`${name}, reopened with ${k} corrupted`, fixed.r]);
@@ -246,7 +246,9 @@ function judge(name, r, requests, codec, decoder) {
   }
   for (const b of r.readbacks ?? []) say(!b.error && b.worst === 0, `frame ${b.i} at zoom 1 differs from the CPU reference: ${b.error ?? `worst |Δ| ${b.worst}`}`);
   if (process.argv.includes("--cine")) say(r.cine >= 3, `the cine showed ${r.cine} frames in 1.5 s`);
-  if (STRIP) say(r.strip?.text === `${want} ready to show · 0 on this device · 0 on the way · ${r.n - want} not asked for · of ${r.n}` && !r.strip.hidden && r.strip.drawn, `the strip: ${JSON.stringify(r.strip)}`);
+  if (STRIP) say(r.strip?.text === `${want} ready to show · 0 on this device · 0 on the way · ${r.n - want} not asked for · of ${r.n}`
+    && r.strip.counts === `${want} ready 0 kept 0 coming ${r.n - want} not asked of ${r.n}` && !r.strip.hidden && r.strip.drawn && r.strip.height <= 8 && r.strip.clear,
+  `the strip: ${JSON.stringify(r.strip)}`);
   if (METRICS) say(r.metrics?.includes(`window ${r.n} of ${r.n}`) && /\d Mbit\/s · round trip (\d+ ms · lost|not counted)/.test(r.metrics) && /mean download \d+ ms · decode \d+ ms · paint \d+ ms/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);
 }
 
