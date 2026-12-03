@@ -18,6 +18,7 @@ import path from "node:path";
 import { order } from "../order.mjs";
 import { memoryWindow } from "../../client/view/controller.js";
 import { ge } from "./links.mjs";
+import { OBSERVER } from "./observer.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const argv = process.argv.slice(2);
@@ -111,44 +112,6 @@ function cpuWatch(pid) {
   }, 1000);
   return () => (clearInterval(t), { saturated, relayCpuPeak: Math.round(peak * 100) / 100 });
 }
-
-/**
- * The view worker's own metrics, asked every POLL_MS by the lab with ids the page never uses, their replies kept from
- * the page's handler: frames held ahead of frame 0 (any form) and the bytes that arrived on the series' session.
- */
-const OBSERVER = () => {
-  const W = globalThis.Worker;
-  const LAB = 1e9;
-  globalThis.__lab = { seen: {}, polls: 0 };
-  globalThis.Worker = class extends W {
-    constructor(url, opts) {
-      super(url, opts);
-      if (String(url).includes("view-worker")) globalThis.__lab.worker = this;
-    }
-    set onmessage(h) {
-      super.onmessage = h && ((e) => (e.data?.kind === "reply" && e.data.id >= LAB ? globalThis.__lab.reply(e.data.value) : h.call(this, e)));
-    }
-    get onmessage() { return super.onmessage; }
-  };
-  const lab = globalThis.__lab;
-  lab.reply = (m) => {
-    const t = performance.now();
-    lab.polls += 1;
-    const bytes = m.arrivals?.bytes ?? 0;
-    if (bytes && lab.firstByte === undefined) lab.firstByte = t;
-    if (bytes !== lab.bytes) lab.lastByte = t;
-    lab.bytes = bytes;
-    if (lab.w !== undefined && lab.seen.first !== undefined && m.decodedAhead >= lab.w - 1) lab.seen.viewable ??= t;
-    lab.ahead = m.decodedAhead;
-  };
-  let k = 0;
-  setInterval(() => lab.worker?.postMessage({ kind: "metrics", id: LAB + k++ }), 50);
-  new MutationObserver(() => {
-    const t = document.getElementById("status")?.textContent ?? "";
-    if (/first picture/.test(t) || document.getElementById("quality")?.hidden === false || /resolution preview/.test(document.getElementById("mark")?.textContent)) lab.seen.first ??= performance.now();
-    if (/fill \d+ ms/.test(t)) lab.seen.fill ??= performance.now();
-  }).observe(document, { childList: true, characterData: true, subtree: true });
-};
 
 /** One load: first, viewable and (exact, level) exact from navigation; a view load ends at viewable. */
 async function load(url, delivery, screen, w) {

@@ -1,0 +1,12 @@
+observer: NONE -> # fail 0
+observer: s/lab.w - 1/lab.w - 2/ -> # fail 1
+observer: s/id >= LAB ?/id > LAB * 2 ?/ -> # fail 1
+observer: s/lab.seen.first !== undefined \&\& // -> # fail 1
+observer: s/if (bytes !== lab.bytes) lab.lastByte = t;/lab.lastByte = t;/ -> # fail 1
+observer: s/if (bytes \&\& lab.firstByte === undefined)/if (bytes)/ -> # fail 1
+predict: NONE -> # fail 0
+predict: s/readUInt32LE(16 + i \* 12 + 8)/readUInt32LE(16 + i * 12 + 4)/ -> # fail 1
+predict: s/Math.ceil(b.w \/ GROUP) \* GROUP/b.w/ -> # fail 1
+predict: s/C + rtt + Math.max(wire(b.prefixes, G), b.w \* dL)/C + Math.max(wire(b.prefixes, G), b.w * dL)/ -> # fail 1
+predict: s/b.w \* (dL + d.E)/b.w * d.E/ -> # fail 1
+predict: s/+ 2 \* dL/+ 2 * d.V/ -> # fail 1
