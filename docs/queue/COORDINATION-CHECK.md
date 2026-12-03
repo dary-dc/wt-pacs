@@ -74,3 +74,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: FIXTURES-GLANCE-REVIEW still `blocked` since 02:54 on opening its PR only (review done, no blocker); unopened by 09:30, `docs/studies.md` stays out.
 * RELEASE-REVIEW not claimed; nothing merged into `claude/eval-release` since 03:55. Open PRs 477 and 473 each have a reviewing row (473 stays out by its rule); every review naming a blocker has its fix rows.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-03 07:51 UTC
+* Done since 05:51: DEPLOY-STEPS-REVIEW (PR 477 merged 05:59), SCROLL-BACKLOG-REVIEW (B1; fix rows), SCROLL-BACKLOG-FIX, WINDOW-V1-DESIGN-FIX and -FIX-REVIEW (no blocker), SEVERAL-SERIES-SETS-REVIEW (PR 479 merged 07:39, the release tip 5ef5da302).
+* Amendment 7 still holds on the tip: PRs 477 and 479 touch no route; nginx rewrites `/` to the list when several series are served, `/list` stays in the 404 checks.
+* Running: SCROLL-BACKLOG-FIX-REVIEW (no blocker; gate on the merged tree, heartbeat 07:47), DEVICE-ROUND-MOBILE (claimed 07:46), DEVICE-ROUND-RELEASE (local). No `started` row is 2 h without a commit.
+* At risk: FIXTURES-GLANCE-REVIEW `blocked` since 02:54 on opening its PR only; the tip has moved past ca3383225, so the opener re-checks the merge. Unopened by 09:30, `docs/studies.md` stays out.
+* At risk: PR 478 must merge before RELEASE-REVIEW claims (09:30 at the latest), else the scroll fix waits for PR 450.
+* RELEASE-REVIEW not claimed; merges since 05:51 (477, 479) came before any claim. Open PRs 478 and 473 each have a reviewing row (473 stays out by its rule); no review names an unfixed blocker.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
