@@ -1,0 +1,2 @@
+TLS + h2 template on nginx 1.24 (listen 8443 ssl http2), restarted fresh; 150 POSTs of a valid report, one a second, each from a new 127.0.x.y address:
+elapsed 144 s; statuses: 429=105 204=45 ; kept 45

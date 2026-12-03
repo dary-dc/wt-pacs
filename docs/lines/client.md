@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-03 (VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-03 (VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -29,6 +29,10 @@ on lossy wireless; bit-exact; fill and latency both count.
   nothing leaves unchosen, error codes and the device's kind only, no patient, study or person. One blocker at the receiver with `VISIT_REPORTS=1`:
   any origin can post any text, a control byte kept as six (16 000 B kept as 96 047, *measured*), about 8.3 GB a day at the host-wide cap (*derived*);
   VISIT-REPORT-FIX appended. Not merged.
+* 2026-12-03 (VISIT-REPORT-FIX-REVIEW, `docs/queue/VISIT-REPORT-FIX-REVIEW.md`): PR 483's receiver re-reviewed blind at `d67b257dc`: **B1 closed, no
+  blocker**. Over HTTP/1.1 and TLS with h2 (nginx 1.24): 413 over 4 KiB, 403 for a foreign or opaque `Origin`, control bytes not kept; 150 posts
+  from new addresses over 144 s, 45 kept (30 burst + 6 a minute, *measured*); about 71 MB a day stands. N5 to N9 (a trailing LF passes, a junk-shaped
+  body stops the README's `jq` read, the cron cap's peak, real reports starved by junk) are not blockers. Not merged.
 * 2026-12-03 (FRAME-RING-REVIEW, `docs/queue/FRAME-RING-REVIEW.md`): the slots on `claude/frame-ring` reviewed blind, two blockers,
   both in the page: from the sixth slot lost with a decoder the view stalls instead of shrinking its window (reproduced in node), and the
   decoders still allocate a staging buffer per frame. No paint after reuse, no double free found. Unmerged, as the row advised.
