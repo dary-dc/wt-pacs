@@ -184,6 +184,9 @@ scripts/demo-pair.sh demo-series dbts_b1-q8-g16      # after scripts/demo-series
 NODE_PATH=$(npm root -g) node lab/viewer/navigation-memory.mjs 6 [--view worker] [--gc] [--bfcache off] [--json]
 NODE_PATH=$(npm root -g) node lab/viewer/navigation-memory.mjs 6 --view page,page,worker,worker,page,page --json   # §2.1, on dbts_b1-q8-g8
 NODE_PATH=$(npm root -g) node lab/viewer/navigation-memory-minimal.mjs sab main
+scripts/demo-series.sh /tmp/series dbts_b1 dbts_a1                                    # §7's fixtures
+NODE_PATH=$(npm root -g) node lab/viewer/memory-churn.mjs /tmp/series 3 >> rows.jsonl   # §7.1; §7.2 names its arms, e.g.
+NODE_PATH=$(npm root -g) node lab/viewer/memory-churn.mjs /tmp/series 8 s=dbts_b1-q8-g1:10:shared t=dbts_b1-q8-g1:10:transfer
 ```
 
 ## 7. Within one load: a cine past the window (MEMORY-CHURN-CLOUD, 2026-12-03)

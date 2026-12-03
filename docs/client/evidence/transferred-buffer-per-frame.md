@@ -80,7 +80,7 @@ what a codec module used alone (`av1.test.mjs`) gets.
 
 *2026-12-03 (MEMORY-CHURN-CLOUD):* a cell like W, within one load on the release's view worker in Chromium only, is measured in
 [`navigation-memory.md`](navigation-memory.md) §7: a cine past the window piled shared frames to 5.0–9.7 GB in 90 s, transferred ones
-stayed at 0.85–1.0 GB, and the fill was not slower. T on Firefox and at 4× is still not run, so the rule below has not adopted it;
+stayed at 0.85–1.0 GB, and the fill was not slower. T on Firefox and at 4× is still not run, so the rule above has not adopted it;
 `claude/memory-churn` carries the default flipped, unmerged.
 
 **Smoke, 2026-10-29, one round per arm, no number reported.** The total-time rig on a three-frame set of the
