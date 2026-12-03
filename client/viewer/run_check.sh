@@ -28,4 +28,6 @@ for client in ts wasm; do
 done
 # The downloader's cache across tabs: docs/client/evidence/cache-plan.md §11.6, test 13.
 node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --cine --tabs
+# The resolution preview, a level series beside the exact one: client/README.md §Deliveries.
+node client/viewer/level-check.mjs
 echo "SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)"

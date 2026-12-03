@@ -67,6 +67,9 @@ const queue = { ask: [], fill: [] };
 const wanted = new Set();
 /** The consumer's want, in its order, each frame until its bytes are here. docs/adr/frame-path.md §3, *Built* */
 let order = new Set();
+/** A level series' prefixes, kept for the session so a rest asked again still finds its own; rests landed before it. client/README.md §Deliveries */
+const prefixes = new Map();
+const parked = new Map();
 /** Fills put on the wire. */
 let runs = 0;
 /** A run the want's head left, owed until an ask lands behind it: what the run wrote is here by then. docs/WIRE.md §An ask during a fill */
@@ -256,6 +259,33 @@ function arrived(index, frame) {
   const since = lastByteAt;
   lastByteAt = now();
   if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) recycling ??= recycle().finally(() => { recycling = null; });
+  if (!cfg.levels) return landed(index, frame, since);
+  const F = cfg.levels.frames;
+  if (index >= F) return prefixes.has(index - F) ? landed(index, joined(index - F, frame), since) : void parked.set(index - F, frame);
+  const prefix = frame.bytes.slice();
+  landed(index, frame, since);
+  prefixed(index, prefix, since);
+}
+
+/** Frame `i`'s prefix, from the wire or the cache, kept for the session; its rest landed if it came first. */
+function prefixed(i, bytes, since = lastByteAt) {
+  prefixes.set(i, bytes);
+  const rest = parked.get(i);
+  parked.delete(i);
+  if (rest) landed(i + cfg.levels.frames, joined(i, rest), since);
+}
+
+/** Frame `i`'s prefix and its rest as one codestream, the rest's wire buffer back to the ring. */
+function joined(i, rest) {
+  const head = prefixes.get(i);
+  const bytes = new Uint8Array(head.length + rest.bytes.length);
+  bytes.set(head);
+  bytes.set(rest.bytes, head.length);
+  session?.releaseWireBuffer(rest.bytes.buffer);
+  return { ...rest, bytes };
+}
+
+function landed(index, frame, since) {
   const rec = records.get(index);
   // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/adr/frame-path.md §Experiment 2, *Run*;
   // so is a second copy of a frame in hand, a head that crossed on the run and on its ask.
@@ -298,7 +328,9 @@ async function read(index, rec) {
   if (gen !== generation || records.get(index) !== rec) return;
   if (bytes) {
     rec.stamps.cacheRead = now();
-    return inHand(index, rec, bytes);
+    const prefix = cfg.levels && index < cfg.levels.frames ? bytes.slice() : null;
+    inHand(index, rec, bytes);
+    return void (prefix && prefixed(index, prefix));
   }
   rec.state = "wire";
   toWire(index, rec, `frame ${index}'s kept copy was refused`);

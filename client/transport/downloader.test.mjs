@@ -858,6 +858,43 @@ async function aFrameAskedDuringAFillIsDecodedOnce() {
 }
 await aFrameAskedDuringAFillIsDecodedOnce();
 
+/**
+ * A level series (client/README.md §Deliveries): a rest reaches its decoder joined to its prefix, prefix
+ * bytes first, whichever landed first; a prefix goes alone; a rest asked again finds the prefix still kept.
+ */
+async function aRestIsJoinedToItsPrefix() {
+  const decoded = new Map();
+  let gen;
+  globalThis.Worker = class {
+    postMessage(sent, transfer) {
+      // As a worker's port does: the bytes move, the sender's copy detached.
+      const m = sent.kind === "decode" ? structuredClone(sent, { transfer }) : sent;
+      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
+      if (m.kind === "decode") {
+        decoded.set(m.index, [...m.bytes].join());
+        gen = m.gen;
+        queueMicrotask(() => this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } }));
+      }
+    }
+    terminate() {}
+  };
+  const w = await wantWorld("levels", { decoders: 1, perDecoder: 8, decoderWorker: "x", levels: { frames: 3, level: 1 } });
+  await onmessage({ data: { kind: "fill", indices: [...Array(6).keys()] } });
+  const piece = (i, ...bytes) => ({ frameIndex: i, bytes: Uint8Array.from(bytes), timing: {} });
+  // Frame 1's rest lands before its prefix, as a re-ask after a loss can make it.
+  for (const f of [piece(0, 10, 11), piece(2, 30), piece(3, 12, 13), piece(4, 22), piece(1, 20, 21), piece(5, 31, 32)]) w.onFill(f);
+  for (let k = 0; k < 4; k++) await settle();
+  const got = [0, 1, 2, 3, 4, 5].map((i) => decoded.get(i)).join(" | ");
+  check(got === "10,11 | 20,21 | 30 | 10,11,12,13 | 20,21,22 | 30,31,32", `prefixes alone, each rest after its prefix (${got})`);
+  decoded.clear();
+  await onmessage({ data: { kind: "ack", index: 4, gen } });
+  await onmessage({ data: { kind: "ask", index: 4 } });
+  w.owed.shift()?.();
+  for (let k = 0; k < 4; k++) await settle();
+  check(decoded.get(4) === "20,21,0,0,0,0", `a rest asked again is joined to the kept prefix (${decoded.get(4)})`);
+}
+await aRestIsJoinedToItsPrefix();
+
 // The cache of coded frames, on a stand-in OPFS: docs/client/evidence/cache-plan.md §11.6.
 const XXH3 = new URL("../decode/wasm/built/xxh3/xxh3.wasm", import.meta.url);
 const { existsSync, readFileSync } = await import("node:fs");
@@ -1317,5 +1354,26 @@ async function theLinkIsAnswered() {
 }
 await theLinkIsAnswered();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time: ok");
+/**
+ * A level series' prefix read from the cache is kept for the session as one from the wire is: frame 0's rest, asked of the
+ * wire, reaches its decoder joined to it, whether it lands before the read or after. Mutant: `read` keeps no prefix.
+ */
+async function aPrefixFromTheCacheJoinsItsRest() {
+  for (const restFirst of [true, false]) {
+    const root = standInRoot();
+    await (await openCache(series, { root: async () => root })).write(0, Uint8Array.from([10, 11]));
+    const { w, made } = await cacheWorld(`level-${restFirst}`, root, { perDecoder: 4, levels: { frames: 1, level: 1 } });
+    await onmessage({ data: { kind: "fill", indices: [0, 1] } });
+    const rest = { frameIndex: 1, bytes: Uint8Array.from([12, 13]), timing: {} };
+    if (restFirst) w.onFill(rest);
+    await tick();
+    if (!restFirst) w.onFill(rest);
+    await tick();
+    const sent = made[0].decoding.map((m) => `${m.index}:${[...m.bytes]}`).join(" ");
+    check(sent === "0:10,11 1:10,11,12,13" && !w.asks.includes(0), `rest ${restFirst ? "first" : "after"}: the cached prefix, then the rest joined to it (${sent}; asks ${w.asks})`);
+  }
+}
+if (built) await aPrefixFromTheCacheJoinsItsRest();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache: ok");
 process.exit(failed ? 1 : 0);

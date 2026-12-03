@@ -36,3 +36,26 @@ export function checkPair(optimal, exact) {
     : null;
   if (why) throw new Error(`refused: exact series ${JSON.stringify(optimal.exactSeries)} ${why}`);
 }
+
+/** The three deliveries, `?delivery=`: the AV1 view first (the default), the exact series only, a resolution preview first. client/README.md §Deliveries */
+export const DELIVERIES = ["view", "exact", "level"];
+
+/** Where `delivery` of the served optimal-quality series `meta` is served, or null for the view itself; refused by name where it cannot be. */
+export function deliveryOf(meta, delivery) {
+  if (!DELIVERIES.includes(delivery)) throw new Error(`refused: delivery ${JSON.stringify(delivery)} — ${DELIVERIES.join(", ")}`);
+  if (delivery === "view") return null;
+  const p = pairOf(meta);
+  if (!p) throw new Error(`refused: delivery ${delivery} of a series that is not an AV1 view, whose exactSeries names it`);
+  const id = delivery === "exact" ? p.id : `${p.id}-level`;
+  return { id, metadata: `/series/${id}/metadata`, transport: `/wt/${id}/dev-transport.json` };
+}
+
+/**
+ * The level a level series of `level` is shown at on a canvas of `screen` device pixels: its own, where the frame
+ * shrinks onto the screen by 2^level or more, so the painter only scales down; else 0, the exact series. ADR resolution-fitting §8.2
+ */
+export function levelOn({ width, height }, screen, level) {
+  const shrink = Math.max(width / screen.width, height / screen.height);
+  return 2 ** level <= shrink ? level : 0;
+}
+

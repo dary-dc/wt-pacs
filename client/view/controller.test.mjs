@@ -13,12 +13,12 @@ const frame = (i, bits = 16) => ({
 });
 
 /** A controller on a series of `frames`, its paints and the client's calls recorded; `held` frames already here; `wants`, the misses the store sends its downloader. */
-function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, paintAfter, lossy, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] }, exactRetryMs } = {}) {
+function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, paintAfter, lossy, level, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] }, exactRetryMs } = {}) {
   const painted = [];
   const calls = [];
   const events = [];
   const c = new Controller({
-    meta: { frameCount: frames, width, height, bitsStored, channels, ...(window && { window }), ...(lossy && { codec: "av1", lossy, exactSeries: "s" }) },
+    meta: { frameCount: frames, width, height, bitsStored, channels, ...(window && { window }), ...(lossy && { codec: "av1", lossy, exactSeries: "s" }), ...(level && { resolutionPreview: { level } }) },
     fillMode,
     size: { width: 2, height: 3, dpr: 1 },
     emit: (type, e) => events.push([type, e]),
@@ -719,6 +719,99 @@ test("a shown frame's route and WebCodecs refusal reach the overlay", async () =
   const { about } = events.filter(([t]) => t === "shown").at(-1)[1];
   assert.equal(about.route, "av1-dav1d");
   assert.equal(about.refusal, "undecodable: not a key frame");
+});
+
+/** A level picture: entry `i` of a level series, frame i at level 1, unchecked. client/README.md §Deliveries */
+const levelPicture = (i) => ({ ...frame(i), info: { ...frame(i).info, width: 2, height: 1, exact: "unchecked", route: "htj2k-level" } });
+
+/** A level series wants its frames' level pictures first, then their wholes; a frame whose whole is here wants no level picture. */
+test("a level series wants the level pictures first, then the wholes", () => {
+  const { c } = rig({ frames: 4, level: 1 });
+  assert.deepEqual(c.want(), [0, 1, 2, 3, 4, 5, 6, 7]);
+  c.take(frame(5));
+  assert.deepEqual(c.want(), [0, 2, 3, 4, 5, 6, 7]);
+});
+
+/** The level picture is painted first and marked; its whole, once here, is painted in its place and the picture let go. */
+test("a whole frame replaces its level picture", async () => {
+  const { c, painted, events } = rig({ frames: 2, level: 1 });
+  c.issuedAt = 0;
+  c.take(levelPicture(0));
+  await c.repaint();
+  assert.equal(painted.at(-1).f.info.route, "htj2k-level");
+  assert.equal(events.findLast(([t]) => t === "shown")[1].level, 1);
+  assert.notEqual(c.firstShownMs, null, "a level picture is the first picture");
+  assert.equal(c.fillMs, null);
+  c.take(frame(2));
+  await c.repaint();
+  assert.equal(painted.at(-1).f.info.exact, true);
+  assert.equal(events.findLast(([t]) => t === "shown")[1].level, undefined);
+  assert.equal(c.store.has(0), false, "the level picture is let go");
+  c.take(levelPicture(1));
+  assert.equal(c.fillMs, null, "a level picture does not end the fill");
+  c.take(frame(3));
+  assert.notEqual(c.fillMs, null, "the fill ends when every whole frame is here");
+});
+
+/** A level picture decoded after its whole, as decoders running side by side can deliver it, is let go and never painted. */
+test("a level picture after its whole is let go", async () => {
+  const { c, painted } = rig({ frames: 2, level: 1 });
+  c.take(frame(2));
+  c.take(levelPicture(0));
+  await c.repaint();
+  assert.equal(c.store.has(0), false);
+  assert.equal(painted.at(-1).f.info.route, undefined, "the whole is painted");
+});
+
+/** Past the budget, a whole frame is ranked by its frame's distance from the reader, not by its key's. */
+test("a level series' wholes are kept by their frame's distance", () => {
+  const { c } = rig({ frames: 10, level: 1, budget: 1 });
+  c.store.near = 0;
+  c.take(frame(10));
+  c.take(levelPicture(5));
+  assert.deepEqual([...c.store.keys()], [10]);
+});
+
+/** A level picture landing after its whole, into a full store, is not put: it evicts no other frame's whole, and is still counted. */
+test("a late level picture into a full store evicts no whole", () => {
+  const { c } = rig({ frames: 10, level: 1, budget: 2 });
+  c.take(frame(10));
+  c.take(frame(11));
+  c.take(levelPicture(0));
+  assert.deepEqual([...c.store.keys()].sort(), [10, 11]);
+  assert.equal(c.seen.unchecked, 1, "counted as delivered, though not stored");
+});
+
+/** With the budget the window, a late level picture landing last leaves the window's wholes held and the fill complete. */
+test("a late level picture landing last keeps the window whole", () => {
+  const { c } = rig({ frames: 10, level: 1, budget: 2 });
+  c.issuedAt = 0;
+  c.take(levelPicture(1));
+  c.take(frame(10));
+  c.take(frame(11));
+  c.take(levelPicture(0));
+  assert.deepEqual([...c.store.keys()].sort(), [10, 11]);
+  assert.notEqual(c.fillMs, null);
+});
+
+/** A whole lets its own level picture go before it is put, so a full store evicts no other frame's level picture. */
+test("the first whole past a full budget evicts only its own level picture", () => {
+  const { c } = rig({ frames: 10, level: 1, budget: 2 });
+  c.take(levelPicture(0));
+  c.take(levelPicture(1));
+  c.take(frame(10));
+  assert.deepEqual([...c.store.keys()].sort(), [1, 10]);
+});
+
+/** A step to a frame not held resolves when its whole arrives first: the late level picture is never put. */
+test("a step settles on the whole when it beats its level picture", async () => {
+  const { c } = rig({ frames: 4, level: 1 });
+  let settled = false;
+  c.show(2).then(() => (settled = true));
+  c.take(frame(6));
+  c.take(levelPicture(2));
+  await new Promise((r) => setTimeout(r));
+  assert.equal(settled, true);
 });
 
 /** `?metrics=1`: the window held, the frames decoded ahead in the reading direction, the means of wire, decode and paint times, the frames read from the cache, and the downloader's answer. */
