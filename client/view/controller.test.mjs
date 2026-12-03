@@ -520,7 +520,8 @@ function walkRig({ frames = 24, budget = 4, g = 1 } = {}) {
   r.step = async (i) => {
     const shown = r.c.show(i);
     deliver();
-    await shown;
+    let late;
+    await Promise.race([shown, new Promise((_, fail) => (late = setTimeout(() => fail(new Error(`slice ${i} never shown`)), 500)))]).finally(() => clearTimeout(late));
     await r.c.repaint();
   };
   r.walk = async (from, to) => {
@@ -551,7 +552,44 @@ test("a slice asked exact never shows its view again, past the window and back, 
   }
 });
 
-/** Two exact slices side by side: each its own exact frame, asked again one at a time, nearest first, on the way back. */
+/** Back on a slice asked exact before its exact frame is here again, its group's view frame arriving first is not kept nor painted: the slice waits for its exact frame. */
+test("a group's view frame of an exact slice is not kept while its exact frame is on its way", async () => {
+  const r = walkRig({ g: 8, budget: 16 });
+  await r.step(1);
+  await r.c.showExact();
+  await r.walk(1, 20);
+  const later = Promise.withResolvers();
+  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), later.promise);
+  const back = r.walk(20, 1);
+  for (let k = 0; k < 200 && r.c.current !== 1; k++) await new Promise(setImmediate);
+  assert.equal(r.c.current, 1);
+  assert.ok(!r.c.store.has(1), "the view frame of the exact slice was kept");
+  later.resolve(exactFrame(1));
+  await back;
+  assert.deepEqual(r.shownAt(1).filter((q, k, a) => q !== a[k - 1]), ["optimal", "asking", "lossless"]);
+});
+
+/** An exact slice whose exact frame, asked again, fails its check while the reader waits on it: its view is wanted again and shown, labelled failed. */
+test("an exact slice failing its check on the way back shows its view, labelled failed", async () => {
+  const r = walkRig();
+  await r.step(1);
+  await r.c.showExact();
+  await r.walk(1, 12);
+  const later = Promise.withResolvers();
+  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), later.promise);
+  await r.walk(12, 2);
+  const back = r.c.show(1);
+  later.resolve(exactFrame(1, false));
+  for (let k = 0; k < 50 && !r.c.store.asked.includes(1); k++) await new Promise(setImmediate);
+  assert.ok(r.c.store.asked.includes(1), "the view was not wanted again");
+  r.c.take(frame(1));
+  await back;
+  await r.c.repaint();
+  assert.equal(new Uint16Array(r.painted.at(-1).f.info.pixels)[0], 0);
+  assert.equal(r.labels().at(-1), "failed");
+});
+
+/** Two exact slices side by side: each its own exact frame, asked again one at a time, nearest first, on coming back to them. */
 test("two exact slices side by side are each asked again, nearest first", async () => {
   const r = walkRig();
   await r.step(1);
@@ -559,7 +597,8 @@ test("two exact slices side by side are each asked again, nearest first", async 
   await r.step(2);
   await r.c.showExact();
   await r.walk(2, 12);
-  await r.walk(12, 0);
+  await r.step(2);
+  await r.walk(2, 0);
   assert.deepEqual(r.exactAsks, [1, 2, 2, 1]);
   for (const i of [1, 2]) assert.deepEqual(r.shownAt(i).filter((q, k, a) => q !== a[k - 1]), ["optimal", "asking", "lossless"]);
 });
