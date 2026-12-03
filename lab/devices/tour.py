@@ -27,22 +27,22 @@ WALK_S = 360
 PACE = "@106"
 
 PARTS = [
-    {"name": "Q 24, groups of 16", "series": "dbts_b1-q24-g16", "steps": f"end{PACE},0{PACE}",
+    {"name": "Q 24 G 16", "series": "dbts_b1-q24-g16", "steps": f"end{PACE},0{PACE}",
      "title": "A tomosynthesis stack, its lightest view",
      "words": "{n} slices of one breast, each shown as a compact AV1 picture made at quantizer 24, in groups of 16 slices: smaller, "
               "and further from the original pixels. Scrolled to the end and back at 9.4 slices a second."},
-    {"name": "Q 8, one by one", "series": "dbts_b1-q8-g1", "steps": f"end{PACE},mid{PACE},lossless,wait2000,+1,-1",
+    {"name": "Q 8 G 1", "series": "dbts_b1-q8-g1", "steps": f"end{PACE},mid{PACE},lossless,wait2000,+1,-1",
      "title": "The same stack, a finer view",
      "words": "Each of the {n} slices on its own, at quantizer 8: closer to the original. The same scroll, back to a middle slice, "
               "and Lossless pressed there: that slice's original pixels, checked against their digest. Then a step away and back."},
-    {"name": "resolution preview", "series": "dbts_b1-q8-g1", "delivery": "level", "steps": f"20{PACE}",
+    {"name": "preview", "series": "dbts_b1-q8-g1", "delivery": "level", "steps": f"20{PACE}",
      "title": "The resolution preview",
      "words": "No compact view: each slice's lossless bytes are sent in order, so a half-size picture of it is shown first and the "
               "rest completes it to the original pixels. A short scroll."},
-    {"name": "lossless only", "series": "dbts_b1-q8-g1", "delivery": "exact", "steps": f"20{PACE}",
+    {"name": "lossless", "series": "dbts_b1-q8-g1", "delivery": "exact", "steps": f"20{PACE}",
      "title": "Lossless only",
      "words": "Only the original pixels of each of the {n} slices, nothing in between. A short scroll."},
-    {"name": "clip, Q 8, groups of 8", "series": "uscine_crc1-q8-g8", "steps": "cine3",
+    {"name": "clip Q 8 G 8", "series": "uscine_crc1-q8-g8", "steps": "cine3",
      "title": "A breast ultrasound clip",
      "words": "{n} frames of one clip, each a compact AV1 picture at quantizer 8 in groups of 8 frames, played as cine three times round."},
 ]

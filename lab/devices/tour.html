@@ -7,10 +7,10 @@
 <title>wt-pacs tour</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
-  #line { position: absolute; top: 0; left: 0; right: 0; height: 1.9em; padding: 0 0.6em; display: flex; align-items: center;
+  #line { position: absolute; top: 0; left: 0; right: 0; height: 24px; padding: 0 6px; font-size: 11px; line-height: 24px;
     background: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #line.failed { background: #600; color: #fff; }
-  #part { position: absolute; top: 1.9em; left: 0; width: 100%; height: calc(100% - 1.9em); border: 0; display: block; }
+  #line.failed { background: #600; color: #fff; white-space: normal; height: auto; line-height: 1.4; padding: 4px 6px; z-index: 1; }
+  #part { position: absolute; top: 24px; left: 0; width: 100%; height: calc(100% - 24px); border: 0; display: block; }
   #card { position: absolute; inset: 0; background: #000; display: flex; flex-direction: column; justify-content: center;
     padding: 1.5em; box-sizing: border-box; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
   #card[hidden] { display: none; }

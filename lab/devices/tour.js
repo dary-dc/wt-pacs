@@ -12,6 +12,8 @@ const FIRST_MS = 30000;
 const PART_MS = 90000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** The dry walk's screenshot, and whether the line or the card runs off the screen. */
+const shot = (name) => post("shot", { name, overflow: { line: lineEl.scrollWidth > lineEl.clientWidth, card: cardEl.scrollHeight > cardEl.clientHeight || cardEl.scrollWidth > cardEl.clientWidth } });
 const post = (what, body) => fetch(`/tour/${what}?round=${token}`, { method: "POST", body: JSON.stringify(body ?? {}) }).catch(() => {});
 const time = (ms) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 const mb = (bytes) => `${(bytes / 1e6).toFixed(1)} MB`;
@@ -29,7 +31,7 @@ const results = [];
 for (const part of plan.parts) results.push(await walk(part));
 card([el("h1", "The parts side by side"), table(results), el("p", "Each time is from that part's own open, by its page's clock.")]);
 line("done");
-await post("shot", { name: "end" });
+await shot("end");
 await post("end", { results });
 lock?.release();
 
@@ -43,16 +45,16 @@ function line(text, failed = false) {
   lineEl.className = failed ? "failed" : "";
 }
 
-function wholeText({ whole, received, bytes }, ended) {
+function wholeText({ whole, received, bytes }) {
   if (whole) return `${time(whole.ms)}, ${mb(whole.bytes)}`;
   const count = `${mb(received?.bytes ?? 0)} of ${mb(bytes)}`;
-  return ended ? `not by the part's end: ${count}` : `… ${count}`;
+  return `: ${count}`;
 }
 
-function lineOf(result, ended = false) {
+function lineOf(result) {
   const { name, first, failure } = result;
   if (failure) return line(`${name} · failed: ${failure}`, true);
-  line(`${name} · first picture ${first === null ? "…" : time(first)} · whole series here ${wholeText(result, ended)}`);
+  line(`${name} · first picture ${first === null ? "…" : time(first)} · whole series here${result.whole ? " " : ""}${wholeText(result)}`);
 }
 
 function bytesOf({ bytes, exactBytes }) {
@@ -68,7 +70,7 @@ function table(rows) {
     t.append(r);
   };
   row(["part", "first picture", "whole series here"], "th");
-  for (const r of rows) row([r.name, r.failure ? "failed" : time(r.first), r.failure ? "–" : wholeText(r, true)], "td");
+  for (const r of rows) row([r.name, r.failure ? "failed" : time(r.first), r.failure ? "–" : r.whole ? wholeText(r) : `not yet${wholeText(r)}`], "td");
   return t;
 }
 
@@ -92,10 +94,10 @@ async function walk(part) {
   card([el("h1", part.title), el("p", part.words), el("p", bytesOf(part))]);
   line(`next: ${part.name}`);
   const [emptied] = await Promise.all([wipe(), sleep(CARD_MS)]);
-  await post("shot", { name: `${part.k}-card` });
+  await shot(`${part.k}-card`);
   if (!emptied) result.failure = "the store was not emptied before it";
   else await open(part, result);
-  await post("shot", { name: `${part.k}-end` });
+  await shot(`${part.k}-end`);
   if (result.failure) await sleep(FAILED_MS);
   await post("result", result);
   return result;
@@ -106,7 +108,7 @@ function open(part, result) {
   return new Promise((resolve) => {
     const end = (failure) => {
       if (failure && !result.failure) result.failure = failure;
-      lineOf(result, true);
+      lineOf(result);
       removeEventListener("message", heard);
       clearTimeout(noFirst);
       clearTimeout(noEnd);
