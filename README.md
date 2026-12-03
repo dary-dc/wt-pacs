@@ -226,8 +226,8 @@ npm i -g playwright@1.56.1 && npx playwright install chromium   # demo-check.mjs
 bash client/transport/wasm/build.sh && bash client/transport/ts/build.sh
 ./server/scripts/gen_dev_cert.sh                 # valid 10 days: make it again before it expires
 cargo build --release -p series-server
-scripts/demo-series.sh                           # ingest/tools.sh, the three volumes fetched, 23 series coded:
-                                                 #   ~20 min on 4 cores; demo-series/ID.sbnd and ID.metadata.json
+scripts/demo-series.sh                           # ingest/tools.sh, twelve sets fetched, each exact, its level series
+                                                 #   and its Q 8 views; demo-series/ID.sbnd and ID.metadata.json
 ```
 
 **One series**, one command — `scripts/demo-pair.sh` stops servers left running, renews the certificate when it ends
@@ -258,12 +258,12 @@ git status --short                               # nothing of yours uncommitted,
 git pull --rebase
 bash client/transport/wasm/build.sh && bash client/transport/ts/build.sh
 cargo build --release -p series-server
-[ -f demo-series/dbts_c1-q24-g16-cut.sbnd ] || scripts/demo-series.sh     # the last series it writes
+[ -f demo-series/usb_cine_long-q8-g8.sbnd ] || scripts/demo-series.sh     # the last series it writes
 ./server/scripts/gen_dev_cert.sh --if-needed
 for ID in $(ls demo-series | sed -n 's/\.metadata\.json$//p' | grep -- -q) \
-    "dbts_a1-q8-g16-cut --refuse-webcodecs" "dbts_c1-q8-g16-cut --refuse-webcodecs"; do
+    "dbts_a1-q8-g8-cut --refuse-webcodecs" "dbts_c1-q8-g8-cut --refuse-webcodecs"; do
   NODE_PATH=$(npm root -g) node client/viewer/demo-check.mjs demo-series $ID | tail -1
-done                                             # 20 lines, each "demo check: ID passed"; ~1 min a series
+done                                             # a line a view, each "demo check: ID passed"; ~1 min a series
 ```
 
 Then the one series above, `scripts/demo-pair.sh`, in Chrome on the laptop.
@@ -359,7 +359,7 @@ browser honors it. Not checked: the phone, its Chrome's flags page, the tether, 
 2. A narrow window (drag left on the image) on the same frame, `l` and back: where the coding error would show, if
    anywhere.
 3. `dbts_b1-q8-g8`: a 10-bit volume coded at its own depth, 2560 × 3328, the largest frame.
-4. `dbts_a1-q24-g8-cut` for contrast: a twentieth of Q 8's bytes; the same narrow window and `l` against it.
+4. `usb_cine_long-q8-g8`: the whole 515-frame breast ultrasound clip `usb_cine` is cut from, in cine.
 5. At `http://127.0.0.1:8765/?overlay=1&fill=0`, nothing is asked ahead: a jump decodes its group from the keyframe and lands it whole,
    and stepping through that group asks nothing more.
 6. The bytes: `scripts/demo-series.sh`'s last table, each series as a fraction of its exact series' bundle.

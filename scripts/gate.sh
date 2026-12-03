@@ -86,6 +86,13 @@ run 1 sh deploy/web-files_test.sh
 step "scripts: README §Demo's pair starter serves the pair whole and stops with it"
 run 1 bash scripts/demo-pair_test.sh
 
+step "scripts: the demo's series, planned: the row's sets, each exact, level and Q 8 views, refusals by name"
+if "$PYTHON" -c "import numpy, xxhash" 2>/dev/null; then
+  run 1 env PYTHON="$PYTHON" bash scripts/demo-series_test.sh
+else
+  skip "the demo's series plan reads its sets through the ingest (PYTHON=... with ingest/requirements.txt)"
+fi
+
 step "client: build bundles + unit tests"
 run 1 bash client/transport/ts/build.sh
 run 1 bash -c 'cd client/transport/ts && sha256sum -c --quiet manifest.sha256 && echo "session.js rebuilt to its pin" \
@@ -135,6 +142,8 @@ if [[ $browser -eq 1 ]]; then
   run 20 bash client/viewer/run_check.sh
   step "client: a depth cut's 10-bit codes decode through WebCodecs, a group from its keyframe on, as dav1d's; a 12-bit stored form to dav1d alone, its depth named (headless Chromium)"
   run 1 node client/decode/depth-cut.browser.mjs
+  step "scripts: a view over AV1 level 5 is checked through WebCodecs: the check passes a group, fails a short frame, a wrong size, dav1d's route (headless Chromium)"
+  run 1 bash scripts/av1-webcodecs-check_test.sh
   step "client: a crafted link to the viewer refused where lab/ is not served (headless Chromium)"
   run 1 node client/viewer/crafted.mjs
   step "client: the paint's fence settle waits for a heavy draw, the read as reference (SwiftShader)"
