@@ -11,6 +11,7 @@
 <link rel="modulepreload" href="/client/viewer/pair.js">
 <link rel="modulepreload" href="/client/viewer/screen.js">
 <link rel="modulepreload" href="/client/viewer/slider.js">
+<link rel="modulepreload" href="/client/viewer/touch.js">
 <link rel="modulepreload" href="/client/viewer/visit-report.js">
 <link rel="modulepreload" href="/client/transport/consumer.js">
 <link rel="modulepreload" href="/client/view/controller.js">
@@ -63,7 +64,7 @@
 <pre id="metrics" hidden></pre>
 <canvas id="strip" hidden></canvas>
 <input id="slice" type="range" min="0" max="0" step="1" value="0" aria-label="Slice" hidden>
-<div id="bar"><a id="list" href="/" hidden>← series</a><button id="cine" type="button">▶ cine</button><button id="lossless" type="button" hidden>lossless</button><output id="counts" hidden></output><span id="status">loading…</span><button id="report" type="button" title="Save this visit's report">report ⤓</button><label id="sending" hidden><input type="checkbox"> send</label></div>
+<div id="bar"><a id="list" href="/" hidden>← series</a><button id="cine" type="button">▶ cine</button><button id="lossless" type="button" hidden>lossless</button><button id="finger" type="button" hidden></button><output id="counts" hidden></output><span id="status">loading…</span><button id="report" type="button" title="Save this visit's report">report ⤓</button><label id="sending" hidden><input type="checkbox"> send</label></div>
 <div id="ask" hidden>Send this visit's report to this server when you leave the page? It holds times, counts and the browser's kind: no picture,
 patient, study, name or address.<br><button id="ask-send" type="button">Send</button><button id="ask-keep" type="button">Don't send</button></div>
 <script type="module" src="/client/viewer/viewer.js"></script>
