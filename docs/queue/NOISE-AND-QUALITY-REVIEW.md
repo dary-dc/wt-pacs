@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-03 22:46 UTC
-heartbeat: 2026-12-03 23:08 UTC
+heartbeat: 2026-12-03 23:16 UTC
 by: rCWjeWtQ
 outputs: findings here; reviewed claude/noise-and-quality d83dba00f; merge b9e27396a (--no-ff, into claude/release-next from c2176f34b) built locally, gate running on it, not yet pushed
 ## Resume
@@ -8,7 +8,8 @@ Done: claim; every number re-derived; every source opened; verdict no blocker; m
 (`git worktree add /home/user/rn origin/claude/release-next`, `git merge --no-ff origin/claude/noise-and-quality`, clean).
 Gate whole on b9e27396a (release-next c2176f34b + this merge): GATE OK in 875 s, 9 skips by name (ingest build, native, fixtures, nginx).
 **Created `claude/release-2026-12-03` from claude/release-next a53cbb433** (23:08 UTC; RELEASE-NEXT done at 23:00; Amendment 15: plain push of a new branch, nothing deleted or forced). From now on everything merges there.
-Running: the merge redone on a53cbb433, gate whole again on it; was (README Prerequisites installed, `client/transport/wasm/build.sh` run, dockerd started, meson 1.9.1).
+Gate whole on d59abeacf (a53cbb433 + this merge): GATE OK in 459 s; the dated branch then moved (FINGER-SCROLL-REVIEW's merge, ba40a884f).
+Running: the merge redone on ba40a884f as 0d614a8aa, gate whole on it, pushed to claude/release-2026-12-03 only if green and the tip unchanged. Earlier: (README Prerequisites installed, `client/transport/wasm/build.sh` run, dockerd started, meson 1.9.1).
 Next: gate green -> `git pull --rebase` onto origin/claude/release-next (re-merge if it moved, re-gate the docs checks) and push; state done.
 If resumed by another session: redo the merge from the current tip of the release branch (or claude/release-2026-12-03 once it exists,
 Amendment 15) and run the gate; the review below stands.
