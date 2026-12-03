@@ -4514,6 +4514,28 @@
    ]
   },
   {
+   "name": "usb_cine_long",
+   "what": "breast ultrasound cine, B-mode, 25 frames/s, the whole clip usb_cine is cut from, 515 frames, luma",
+   "collection": "BUVFM demo dataset",
+   "series": "videos_full/class_2/5ef7aad7b6994046ae8da4ce6c27dd2e.avi",
+   "licence": "CC BY 4.0",
+   "doi": "10.5281/zenodo.20901197",
+   "provenance": "lossy-sourced",
+   "frames_sha256": "311faef8c5d5416cb0db3ba9d7a6be3eccce6d082c3ff88ed9cdc9bd5e085fa8",
+   "archive": {
+    "url": "https://zenodo.org/records/20901197/files/BUVFM_DEMO_DATA.zip",
+    "sha256": "803edc08912146227c1ce765961609b29d37d56533fcf12102b5b0d5045d3638",
+    "bytes": 1485075259
+   },
+   "members": [
+    {
+     "name": "dataset/videos_full/class_2/5ef7aad7b6994046ae8da4ce6c27dd2e.avi",
+     "sha256": "756501bef6e079c3be975cd434d5aa28218104f8445ee55fa4bee51cd6a66a18"
+    }
+   ],
+   "decode": "luma"
+  },
+  {
    "name": "usb_cine_rgb",
    "what": "breast ultrasound cine, tinted B-mode with colour annotations, 30 frames/s, the first 64 frames, RGB",
    "collection": "BUVFM demo dataset",
