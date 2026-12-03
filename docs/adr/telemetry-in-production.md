@@ -1,6 +1,9 @@
-# ADR: client telemetry in production, sampled
+# ADR: client telemetry in production, the visit report
 
-**Status:** proposed 2026-10-24; theory only, nothing built or timed · **Tags:** telemetry, client, deploy, privacy  
+**Status:** proposed 2026-10-24; **built 2026-12-03 as the visit report** (§8), by the user's choice in place of sampling
+(the owner, 2026-12-03: "for a user who turned it on, a report of the visit goes to the server and is kept there; a small
+button lets the user download their report; nobody is shown it unasked"), on `claude/visit-report`, not merged ·
+**Tags:** telemetry, client, deploy, privacy  
 **Lab side, unchanged:** [`telemetry-instrument-clients-from-outside.md`](telemetry-instrument-clients-from-outside.md)
 (the Tap) and [`telemetry-server-pipeline.md`](telemetry-server-pipeline.md). **Reporting of exactness failures:**
 this record proposes the transport and the receiver that [`exactness-in-production.md`](exactness-in-production.md) §5
@@ -82,6 +85,10 @@ kept; (c) can be added under its own rate.
 
 ## 2 · The sampling rule
 
+*Corrected 2026-12-03: not built.* The owner's word replaced the draw by **the user's choice** (§8): nothing is sent until the
+user says *Send*, the choice is kept on the device, and no report is sent for a user who did not choose. Failures are not
+sent apart from the report. The options below stay for the record and for a later sampled cohort.
+
 **Options.** (a) per session, probability p; (b) per frame or per event; (c) per user or device (needs a stored id);
 (d) everything. **What decides it:** a rate needs a known denominator; per-frame sampling breaks the session's
 milestones apart; (c) needs storage §1 refuses.
@@ -127,6 +134,13 @@ can ignore. The viewer's CSP already allows it: `connect-src 'self'` covers both
 
 ## 4 · Who receives it, and where it is kept
 
+*Built 2026-12-03 as recommended, (a)*, in `deploy/nginx/visit-report.conf`, which the entrypoint adds under `VISIT_REPORTS=1`
+(`deploy/README.md` §Visit reports). Checked through the template's nginx (`lab/visit-report/check.mjs`): the `proxy_pass` does
+set `$request_body`; the location's own `access_log` keeps the address out of the image's log; a body over 16 KiB is 413 and
+not kept; addresses are held only in nginx's memory to limit their rate (6 a minute, a burst of 10, and 60 a minute for the
+host). Not built: rotation and retention, which are the operator's (one file, emptied with `: >`). **Corrected:** nginx's
+error log can still name an address for a refused request; the location lowers it to `crit`, which a 413 or 429 does not reach.
+
 **Options.** (a) nginx on the web host, a `location = /telemetry` writing one log line per record; (b) a small
 receiver process behind nginx; (c) the WebTransport session, a new FoD message the server logs; (d) a database.
 
@@ -165,6 +179,13 @@ No number is claimed. The protocol, fixed before any run (`CLAUDE.md` §Measurem
 * **Cells:** unthrottled and 4× CPU throttle; a phone when the rig has one (`docs/devices.md`), else said.
 
 ## 6 · How the build changes
+
+*Corrected 2026-12-03.* Built as (a): `client/viewer/visit-report.js`, imported by the viewer, inert until the user chooses. Two
+departures from the text below: the host's offer is **a `GET /visit-report` answered 204**, asked once after the first picture,
+not a field of the transport file (several scripts write that file, one per series; the offer is the web host's, so nginx
+answers it); and `check_telemetry_absent.sh` is **kept as it is**, not renamed: it guards the lab's Tap in the transport bundles
+and the WASM client, where the visit report is not (it is a page module reading values the page already holds), and it stays
+true on this branch.
 
 **Options.** (a) one build: the reporter ships, inert unless the transport file sets a rate and the draw hits; (b) a
 separate telemetry build served to a sampled share. **What decides it:** what a sampled session measures must be the
@@ -207,3 +228,56 @@ the reverse would need a migration of every deployment.
 | honour Global Privacy Control | yes, nothing sent |
 | a per-frame stamp sample (§1 (c)) | no |
 | the receiver: nginx log or a receiver process | nginx log |
+
+## 8 · The visit report, as built (2026-12-03)
+
+**The user turns it on.** A host that keeps reports (`VISIT_REPORTS=1`) answers `GET /visit-report` with 204; the page asks once,
+after the first picture, off the frame's path. Unchosen, a line at the foot asks *Send this visit's report to this server when you
+leave the page? It holds times, counts and the browser's kind: no picture, patient, study, name or address*, with *Send* and *Don't
+send*; the answer is kept in `localStorage` (`wt-pacs.visit-report`) and the bar keeps a *send* toggle. A host that answers anything
+else shows no question and no toggle. A browser that keeps no storage asks on each visit.
+
+**It is sent at each hide** (`visibilitychange` to hidden) while *send* is on: one `sendBeacon` of a JSON string (`text/plain`, no
+preflight), `sent` counting the sends of the visit, so the last line of a `visit` is its fullest. The view's counts come from a poll of
+the view worker every 5 s while *send* is on (a hide cannot wait on a worker), so they are at most 5 s old (`view.at` says when).
+
+**The button** (*report ⤓*, the bar's right corner) saves the report so far as indented JSON, `visit-report-<visit>.json`, whether
+or not sending is on; it opens nothing.
+
+**What is in it** (`reportOf`, `client/viewer/visit-report.js`; its test fails on a field added without a row here). Times are whole ms
+of the page's clock, `null` where not reached or not counted (never 0):
+
+| field | unit | the question it answers |
+| --- | --- | --- |
+| `schema` | integer | which table reads the line (1) |
+| `visit` | random UUID, per page load, in memory | which lines are one visit; two visits never link |
+| `sent` | count | which send of the visit this is (0 in a download) |
+| `openMs` | ms since the page's module ran | how long the visit had lasted |
+| `series.frames`, `.codec` | count, `htj2k`/`av1` | how big a series, which decoder; never its name or UID |
+| `series.delivery`, `.client`, `.fill`, `.window` | `view`/`exact`/`level`, `ts`/`wasm`/`ws`, boolean, `release`/`v0` | which path the visit took |
+| `firstPictureMs` | ms from the dial's issue | how fast the first exact picture came (the status line's) |
+| `fillMs` | ms from the dial's issue | how fast the series filled, null on demand or unfinished |
+| `frames.received`, `.exact`, `.inexact`, `.unchecked`, `.routes` | counts | did every frame arrive and pass its digest, by which decode route |
+| `losslessPresses` | count | how often the reader asked for the exact frame |
+| `errors` | counts by code | what failed: the words before an error's first colon (`frame`, `connect`, `lossless`), never its text |
+| `view.at` | ms since the page's module ran | how old the counts below are |
+| `view.held`, `.window`, `.decodedAhead` | frames | how much of the window was ready |
+| `view.cached`, `.cachedAhead`, `.fromCache` | frames | what the device's store kept and served |
+| `view.downloadMs`, `.decodeMs`, `.paintMs` | mean ms a frame | where a frame's time went |
+| `view.bytes` | bytes | the coded bytes received |
+| `view.rttMs`, `.packetsLost`, `.packetsSent` | ms, counts | the link, where the browser counts it (Chromium's WebTransport stats), else null |
+| `device.engine`, `.major` | `chromium`/`firefox`/`webkit`, integer | which browser, to its major version only |
+| `device.system`, `.mobile` | family, boolean | phone or desktop, which system family |
+| `device.cores`, `.memoryGB`, `.link` | counts, GB, `4g`… | what the device had; memory and link where the browser says |
+| `device.screen` | CSS px, ratio | the screen's size and density |
+| `device.renderer` | `hardware`/`software` | painted on a GPU or not; never the renderer's name |
+
+**Never in it**: pixels, any UID, the series' name or bundle, the page's or the transport's URL, the certificate's hash, the user
+agent string, the renderer's name, an error's text, the address (the host's line is `{"at", "report"}` and nothing else).
+
+**Where it is kept**: one line of `/reports/visits.log` (the `visit-reports` volume) a send, `{"at": ISO time, "report": the body as
+a JSON string}`. Read with `jq -r .report /reports/visits.log | jq .`; emptied with `: > /reports/visits.log`.
+
+**Measured** (`lab/visit-report/`, 2026-12-03, one cloud container, 4 cores, headless Chromium, SwiftShader, loopback; a synthetic
+series of 256 copies of the contract's 16-bit grey frame; no phone, no real link): see §8's numbers in `docs/lines/client.md`
+§Visit report, which hold the rows' pointers.

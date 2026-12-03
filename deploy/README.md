@@ -580,6 +580,21 @@ server's (with no `ulimits` set they are the daemon's). **Proposed, not built:**
 * compose's health check stays the transport file. A slow path is not an unhealthy one, and failing it would hold
   `web` from starting.
 
+## Visit reports
+
+Off unless `VISIT_REPORTS=1` is set for the `web` service. Then `GET /visit-report` answers 204, so the page asks each user once
+whether to send their visit's report, and each report a user chose to send is one line of `/reports/visits.log` on the
+`visit-reports` volume: `{"at": "<ISO time>", "report": "<the report, as a JSON string>"}`, no address, at most 16 KiB, at most 6 a
+minute from one address (a burst of 10) and 60 a minute in all. What a report holds:
+[`../docs/adr/telemetry-in-production.md`](../docs/adr/telemetry-in-production.md) §8.
+
+```bash
+docker compose exec web sh -c 'cat /reports/visits.log' | jq -r .report | jq .   # read
+docker compose exec web sh -c ': > /reports/visits.log'                         # empty
+```
+
+Rotation and retention are the operator's; nothing removes a line by itself.
+
 ## Open
 
 | what | why it matters | what would close it |
