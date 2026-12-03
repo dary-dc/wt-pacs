@@ -1,0 +1,184 @@
+diff --git a/client/transport/cache.js b/client/transport/cache.js
+index 56e5be286..a4df43afc 100644
+--- a/client/transport/cache.js
++++ b/client/transport/cache.js
+@@ -36,14 +36,19 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
+   const has = (i) => listed.has(i) || pending.has(i) || memory.has(i);
+ 
+   /** The frame's coded bytes, a copy of the caller's own; null when it is not here or fails its digest, which drops it. */
+-  async function read(i) {
++  async function read(i, stamp = () => {}) {
+     const held = pending.get(i) ?? memory.get(i);
+-    if (held) return held.slice();
++    if (held) return stamp(pending.has(i) ? "pending" : "memory"), held.slice();
+     if (!listed.has(i)) return null;
+     try {
+-      const file = new Uint8Array(await (await (await dir.getFileHandle(String(i))).getFile()).arrayBuffer());
++      const handle = await (await dir.getFileHandle(String(i))).getFile();
++      stamp("file");
++      const file = new Uint8Array(await handle.arrayBuffer());
++      stamp("bytes");
+       const bytes = file.subarray(0, file.length - DIGEST);
+-      if (file.length > DIGEST && new DataView(file.buffer).getBigUint64(bytes.length) === digest(bytes)) return bytes;
++      const ok = file.length > DIGEST && new DataView(file.buffer).getBigUint64(bytes.length) === digest(bytes);
++      stamp("digest");
++      if (ok) return bytes;
+     } catch {
+       /* gone or unreadable: a miss, as a wrong digest is */
+     }
+diff --git a/client/transport/downloader.js b/client/transport/downloader.js
+index a9cdf94cb..647375b33 100644
+--- a/client/transport/downloader.js
++++ b/client/transport/downloader.js
+@@ -91,6 +91,9 @@ const arrivals = { bytes: 0, frames: 0 };
+ /** ms of goodput the keep part holds ahead of the decode part: T, assumed (ask-model.md §12.3). */
+ const KEEP_MS = 10_000;
+ 
++/** Lab stamps (WINDOW-V1-KEPT-READ): [epoch ms, stage, frame, detail], drained by `metrics`. */
++const trace = [];
++const mark = (stage, i, x = null) => trace.push([now(), stage, i, x]);
+ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+ 
+ /** `lost`: the session went and its re-dials failed, so the view may ask it once more (docs/client/design.md §Decided). */
+@@ -195,6 +198,7 @@ function grow() {
+ }
+ 
+ function dispatch(d, index, rec) {
++  mark("dispatch", index, [d.id, d.outstanding, queue.ask.length + queue.fill.length]);
+   rec.state = "decoding";
+   rec.decoder = d;
+   rec.stamps.dispatched = now();
+@@ -262,6 +266,7 @@ function arrived(index, frame) {
+   if (rec?.state !== "wire") return;
+   if (keptAhead(rec, index)) return void keepAhead(index, frame.bytes);
+   order.delete(index);
++  mark("arrived", index, rec.priority);
+   if (rec.priority === "ask") forgetEnded();
+   rec.stamps.lastByte = lastByteAt;
+   rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
+@@ -275,6 +280,7 @@ function inHand(index, rec, bytes) {
+     toConsumer({ kind: "frame", index, gen: generation, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps, decoded: false }, [bytes.buffer]);
+     return void serveWant();
+   }
++  mark("queued", index, rec.priority);
+   rec.bytes = bytes;
+   rec.state = "queued";
+   queue[rec.priority].push(index);
+@@ -286,6 +292,7 @@ function inHand(index, rec, bytes) {
+ function fromCache(index, priority) {
+   if (!cache?.has(index) || records.has(index)) return false;
+   record(index, priority, now());
++  mark("read0", index, priority);
+   read(index, records.get(index));
+   return true;
+ }
+@@ -294,7 +301,8 @@ function fromCache(index, priority) {
+ async function read(index, rec) {
+   const gen = generation;
+   rec.state = "reading";
+-  const bytes = await cache.read(index);
++  const bytes = await cache.read(index, (stage) => mark(stage, index));
++  mark("read1", index, bytes ? bytes.length : 0);
+   if (gen !== generation || records.get(index) !== rec) return;
+   if (bytes) {
+     rec.stamps.cacheRead = now();
+@@ -307,6 +315,7 @@ async function read(index, rec) {
+ /** A want replaces the order and nothing else: what is owed stays owed, and no generation steps. */
+ function setWant(indices, decodeFirst = indices.length) {
+   order = new Set(wholeGroups(indices.slice(0, decodeFirst)));
++  mark("want", [...order][0] ?? -1, [order.size, [...order].slice(0, 12)]);
+   keepOrder = cfg.keepAhead && cache ? indices.slice(decodeFirst).filter((i) => !order.has(i)) : [];
+   serveWant();
+ }
+@@ -385,6 +394,7 @@ function serveWant() {
+   if (!session || session.stats().closed) return;
+   for (const i of unsent.slice(0, Math.max(0, cfg.askDepth - owed))) {
+     record(i, "ask", now());
++    mark("ask", i);
+     ask(i, session);
+   }
+ }
+@@ -673,6 +683,7 @@ function spawn() {
+   worker.onmessage = (e) => {
+     if (e.data.buffer) session?.releaseWireBuffer(e.data.buffer);
+     if (e.data.kind === "done") {
++      mark("done", e.data.index, d.id);
+       keep(e.data);
+       onDone(d);
+     }
+@@ -697,7 +708,7 @@ async function start(m) {
+   // A config field the consumer left out must not clobber the default with `undefined`.
+   for (const [k, v] of Object.entries(m.config ?? {})) if (v !== undefined) cfg[k] = v;
+   // Awaited before the first want and the dial, so a reopen's opening run asks nothing kept. cache-plan.md §11.6 item 3
+-  opened = cfg.cache ? openCache(cfg.cache, { quiet }).catch(() => null) : null;
++  opened = cfg.cache ? openCache(cfg.cache, { quiet, ...(cfg.cacheMemory && { root: () => Promise.reject(new Error("lab: the cache in memory")) }) }).catch(() => null) : null;
+   const count = !cfg.decode ? 0 : cfg.startOnNeed ? Math.min(1, cfg.decoders) : cfg.decoders;
+   for (let i = 0; i < count; i++) decoders.push(spawn());
+   const ready = decoders.map((d) => d.up);
+@@ -840,7 +851,7 @@ async function command(e) {
+       return void setWant(m.indices, m.decodeFirst);
+     }
+     if (m.kind === "check") return void watch();
+-    if (m.kind === "metrics") return void toConsumer({ kind: "metrics", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
++    if (m.kind === "metrics") return void toConsumer({ kind: "metrics", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, trace: trace.splice(0) });
+     // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader
+     if (m.kind === "ack") return void (m.gen === generation && records.delete(m.index));
+     if (m.kind === "undelivered") {
+diff --git a/client/view/controller.js b/client/view/controller.js
+index 0b9bc6e2c..84c34c138 100644
+--- a/client/view/controller.js
++++ b/client/view/controller.js
+@@ -91,6 +91,8 @@ export class Controller {
+   #fillMode;
+   /** `?window=v0`, where the memory window holds less than the series: the want is the whole series, its first `decodeFirst` frames decoded. */
+   #keepAhead;
++  /** Lab stamps (WINDOW-V1-KEPT-READ). */
++  labTrace = [];
+   decodeFirst = Infinity;
+   #emit;
+   #voi = null;
+@@ -147,6 +149,7 @@ export class Controller {
+     this.seen[e === true ? "exact" : e === false ? "inexact" : "unchecked"]++;
+     if (info.route) this.seen.routes[info.route] = (this.seen.routes[info.route] ?? 0) + 1;
+     const s = info.stamps ?? {};
++    this.labTrace.push([now(), "view", i, { ask: s.ask, lastByte: s.lastByte, cacheRead: s.cacheRead, dispatched: s.dispatched, decodeStart: s.decodeStart, decodeEnd: s.decodeEnd, decoder: s.decoder }]);
+     if (s.cacheRead) this.#fromCache += 1;
+     else if (s.wireMs !== undefined) this.#time("wire", s.wireMs);
+     if (s.decodeEnd) this.#time("decode", s.decodeEnd - s.decodeStart);
+@@ -244,7 +247,7 @@ export class Controller {
+ 
+   /** What `?metrics=1` shows: the window, the frames decoded ahead in the reading direction, the cache, mean times in ms, the link's counters. */
+   async metrics() {
+-    const { link, arrivals, cached } = await this.client.metrics();
++    const { link, arrivals, cached, trace } = await this.client.metrics();
+     const step = this.#lastStep || 1;
+     let decodedAhead = 0;
+     while (this.store.has(this.current + step * (decodedAhead + 1))) decodedAhead += 1;
+@@ -252,6 +255,7 @@ export class Controller {
+     return {
+       at: now(), have: this.#have(), total: this.#fillSize(), decodedAhead, cached, fromCache: this.#fromCache,
+       wireMs: mean(this.#times.wire), decodeMs: mean(this.#times.decode), paintMs: mean(this.#times.paint), link, arrivals,
++      trace, viewTrace: this.labTrace.splice(0),
+     };
+   }
+ 
+diff --git a/client/viewer/viewer.js b/client/viewer/viewer.js
+index ac4a9d743..2876f025a 100644
+--- a/client/viewer/viewer.js
++++ b/client/viewer/viewer.js
+@@ -103,6 +103,7 @@ const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, dp
+ 
+ boot.viewWorker = now();
+ view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, paintAfterPair: true, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
++globalThis.labView = view;
+ paintAfter.then(() => view.paired());
+ 
+ /** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
+@@ -151,6 +152,7 @@ const connectOpts = {
+   ...groups,
+   cache: cacheOf(transport.wt_url, meta),
+   keepAhead,
++  cacheMemory: q.get("cachemem") === "1",
+   ...options,
+   decoder,
+ };
