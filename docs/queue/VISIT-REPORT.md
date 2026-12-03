@@ -1,11 +1,13 @@
 state: started
 started: 2026-12-03 16:00 UTC
-heartbeat: 2026-12-03 16:02 UTC
+heartbeat: 2026-12-03 16:09 UTC
 by: idvZFR3v
 outputs: claude/visit-report (from claude/eval-release)
 ## Resume
-Branch claude/visit-report from claude/eval-release c5b811b9b (worktree /home/user/vr). Plan: client/viewer/visit-report.js (the report from
-the page's state and view.metrics(), the choice in localStorage, the beacon on hide, the download), its tests; viewer.js and index.html wiring;
-nginx: VISIT_REPORTS turns on /visit-report (GET 204 = offered, POST kept as one JSON line, no address, 16 KiB, rate-limited);
-lab/visit-report/: browser check through the template's nginx, timing off/off/on interleaved; ADR corrected in place.
+Pushed on claude/visit-report: client/viewer/visit-report.js and its test (14 mutants killed), viewer.js/index.html wiring, nginx
+deploy/nginx/visit-report.conf under VISIT_REPORTS=1, dev-server --visit-reports, lab/visit-report/{fill.sh,summary.py,check.mjs},
+the ADR corrected (§2, §4, §6, §8 new), deploy/README.md §Visit reports.
+First timing (rows/fill-routed-1203.tsv): +70 ms on K and S, traced to the harness (Playwright's context.route); re-running with the
+host offering for real (dev-server --visit-reports), five arms A A2 B K S, 256 frames, 20 rounds -> rows/fill-1203.tsv (running).
+Next: summary; lab/visit-report/check.mjs (nginx on PATH: apt-get install nginx-light); docs/lines/client.md; gate; pr-body.md.
 ## Result
