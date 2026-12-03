@@ -361,8 +361,13 @@ def proceed(devtools, url, seconds=15):
     return False
 
 
-def evaluate(ws_url, expression):
+def evaluate(ws_url, expression, **params):
     """One Runtime.evaluate over a DevTools WebSocket; its value."""
+    return devtools(ws_url, "Runtime.evaluate", {"expression": expression, "returnByValue": True, **params})["result"].get("value")
+
+
+def devtools(ws_url, method, params):
+    """One call over a DevTools WebSocket; its result."""
     at = urlsplit(ws_url)
     with socket.create_connection((at.hostname, at.port), timeout=5) as s:
         key = base64.b64encode(os.urandom(16)).decode()
@@ -370,12 +375,12 @@ def evaluate(ws_url, expression):
         stream = s.makefile("rb")
         while stream.readline() not in (b"\r\n", b""):
             pass
-        body = json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": expression, "returnByValue": True}}).encode()
+        body = json.dumps({"id": 1, "method": method, "params": params}).encode()
         mask = os.urandom(4)
         s.sendall(struct.pack("!BBH", 0x81, 0x80 | 126, len(body)) + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(body)))
         _, size = stream.read(2)
         size = {126: lambda: struct.unpack("!H", stream.read(2))[0], 127: lambda: struct.unpack("!Q", stream.read(8))[0]}.get(size, lambda: size)()
-        return json.loads(stream.read(size))["result"]["result"].get("value")
+        return json.loads(stream.read(size))["result"]
 
 
 def dev_server():
