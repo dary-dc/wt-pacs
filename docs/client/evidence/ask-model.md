@@ -1538,7 +1538,7 @@ viewer already treats a fast drag as a jump; keeping that is the recommendation.
 *Blind: by a session that wrote none of §13 to §13.15. Read: §13.7 O1 (e), the O1 clip half's M1 and M2 edits, §13.6 idea
 11, the step 3b row and §13.15 at `claude/window-v1` `bf97d8e55`; the IHE volume fetched again (the same sha256,
 `23b6e028…`; S1 lines 6176–6186, S8 lines 6790–6800, the basic review profile's sentence at line 5633–5636); S4's abstract
-fetched again (PubMed 26127046, the sentence verbatim); S-T and S-W as `docs/queue/WINDOW-V1-READER/answer.md` §2 quotes them;
+fetched again (PubMed 26127046, the sentence verbatim); S-T and S-W as `claude/work-ledger:docs/queue/WINDOW-V1-READER/answer.md` §2 quotes them;
 the stride ADR; the code at `claude/eval-release` `c5b811b9b`. Nothing run, no fixture opened; every code claim read, not
 seen in a browser.*
 
@@ -1587,6 +1587,8 @@ Minors, for the fix to take or leave:
 * **M2, the wheel.** The handler discards the wheel's delta (`Math.sign`), so a wheel's speed is its event rate; §13.7's
   "not even there if the browser merges wheel events to one a displayed frame (not checked, above)" is right to leave it
   unchecked, but "above" reads as "above V": "(not checked here)".
+* **M3, a link.** §13.7's "(S-T, `docs/queue/WINDOW-V1-READER/answer.md` §2)" names a file of the ledger branch, not of
+  this one: `scripts/check_links.py` reports it unresolved (the one unresolved link at `bf97d8e55`); name the branch.
 
 *Plain words.* The sources are quoted exactly and the DBT answer is right: past any speed, passing slices unshown is what
 the tomosynthesis standard forbids. Two things need correcting before you choose. First, the general review standard's
