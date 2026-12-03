@@ -2344,7 +2344,7 @@ question is now conclusive for each target type, and why or why not; corrected i
 
 ## The evening rows (102–107), 2026-10-08
 
-The owner, 2026-10-08: everything runs tonight, scheduled so that no session waits. Rows 104 and 106 must be taken by a
+The owner, 2026-10-08: everything runs in one unattended batch, scheduled so that no session waits. Rows 104 and 106 must be taken by a
 session that did not do their theory row (103, 105): a session that did leaves them and takes the next row. That keeps
 the measuring context apart, as §Protocol asks.
 
@@ -3126,8 +3126,8 @@ closest and why it falls short. **Branch:** `claude/av1-unified`.
 
 ### 150 MAINBASE
 
-*Amended 2026-10-11 (the owner): also after rows 152–154, so that tonight's theory rows land on the branch before
-the rebuild replays it; the owner takes the native transport decision tonight.*
+*Amended 2026-10-11 (the owner): also after rows 152–154, so that the same day's theory rows land on the branch before
+the rebuild replays it; the native transport decision is taken the same day.*
 
 **The goal: the final PR to `main` merges with no conflict, and the owner can see that PR #34's work survived.**
 `claude/av1-unified` was cut before `main` took PR #34 (the server refactor, 48 files); a trial merge stops on 24 of
@@ -3561,8 +3561,8 @@ diagram first, essential, for humans.
 
 ## The net-improvement round (rows 165–170), 2026-10-13
 
-**The owner, 2026-10-13:** every earlier investigation is finished; use the time and the unused usage windows while
-the owner is away. First find out whether what we have is all tried or analysed — HTJ2K and AV1 decoding
+**The owner, 2026-10-13:** every earlier investigation is finished; use the unused usage windows. First find out
+whether what we have is all tried or analysed — HTJ2K and AV1 decoding
 optimizations or enhancements, complementary approaches such as LCEVC and SVC, colours, and areas outside the codecs,
 from general improvements to settled ones such as disk reading. Focus on almost completely net improvements; for
 instance, a longer fill time is not interesting for now. Spread the work over several usage windows.

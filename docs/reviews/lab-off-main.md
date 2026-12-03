@@ -1,12 +1,12 @@
 # `lab/` off `main` entirely: a proposal
 
-A proposal for the owner (2026-11-11: "`lab/` off `main` entirely is a proposal for after the demo"), set against
+A proposal for the owner (2026-11-11: `lab/` off `main` entirely, a proposal for after 2026-11-13), set against
 today's rule, `docs/lines/release.md` §Decisions: `lab/` on `main` is the measurement harness only; product code
 never imports `lab/`, no lab code sits inside product modules, nothing from `lab/` enters the deploy image or the
 default build, and `scripts/check_lab_absent.sh` enforces it in the gate. Structural, so nothing here is built.
 
 Read on the demo tip `claude/demo-fixes-2` `18d2d1ff` (it holds `main` `017a3ca6`), which is what `main` holds after
-this week's merges. Every count is `git ls-files` or `git grep` on that tree; nothing is measured. A removal from
+the pending merges. Every count is `git ls-files` or `git grep` on that tree; nothing is measured. A removal from
 `main` does not shrink a clone: git history keeps every byte, so the gain is in the tree a reader and the gate see,
 not in storage.
 

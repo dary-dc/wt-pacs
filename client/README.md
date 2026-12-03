@@ -193,8 +193,102 @@ matched the encoder's reconstruction; no such digest exists).
 
   Not run: a GPU, hardware decode, a phone, a real link, Chrome itself rather than Chromium.
 
-**Optimal quality, for a presenter** (*proposed*, 2026-11-11, on `claude/demo-fixes-0`). What someone who shows the
-demo must be able to explain, essentials first. One frame's path, from the page's request to the label, for both
+**Deliveries** (2026-12-02, FIT-SWITCH; the owner's three candidates, `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 3). One URL
+setting, `?delivery=`, picks what a page served an AV1 view shows first; every one ends on the same exact frames,
+each checked by its digest:
+
+| `delivery` | first | then | served from |
+| --- | --- | --- | --- |
+| `view` (default) | the AV1 view | the exact frame on request (above) | the served series |
+| `exact` | the exact series' frames, whole | — | `/series/<exactSeries>/metadata` |
+| `level` | each frame's **resolution preview** | each frame whole, painted in its place | `/series/<exactSeries>-level/metadata` |
+
+*The resolution preview.* An HTJ2K codestream holds its frame at every level of its wavelet transform: level *L* is the
+frame with each side halved *L* times, rounded up, and today's codestreams (resolution first) carry it in a prefix
+(27.3 % of the contract's grey frame at level 1, *measured* by `decode/level.test.mjs`; 26.9–27.3 % of a `dbts_b1`
+frame, *measured*, `claude/delivery:lab/delivery/README.md`). A **level series** beside the exact series carries
+each frame twice over: entry *i* < F is frame *i*'s smallest prefix that decodes at *L* to what its whole codestream
+decodes to there, entry F + *i* the rest; its metadata is the exact series' with `resolutionPreview: { level }`
+(`scripts/level-series.mjs`, which `scripts/demo-series.sh` runs with *L* = 1 beside each exact series). The page asks
+the prefixes first, then the rests; the downloader joins a rest to its prefix (kept for the session) before the
+decode; the decoder decodes an entry below F at *L* (`decodeLevel`, the product's OpenJPH build) and the rest whole,
+checked by the frame digest; the controller keys its store by entry and paints a frame's whole over its level
+picture, which it lets go before the whole is stored (a level picture its decoder delivers after its whole is acked and never stored, so it evicts nothing: FIT-SWITCH-FIX-2). A level picture is exact against the codestream at *L* (the 5/3 low band, which
+`decode/level.test.mjs` checks against a witness sharing no code with OpenJPH), not the frame resampled, and no digest
+checks it in the page: its mark says *resolution preview · level L*. Window and level act on its samples at full depth.
+
+*Where it applies.* The level is used where the frame shrinks onto the canvas, in device pixels, by 2^*L* or more,
+so the painter only scales down (`viewer/pair.js` `levelOn`; never stretched: Amendment 3). Elsewhere the page shows
+the exact series and says why on its status line. With *L* = 1, a `dbts_b1` frame (2560 × 3328) on a phone held
+upright (1080 × 2100) uses it (shrink 2.37, *derived*); `dbts_a1` (1142 × 1785) and `dbts_c1` (976 × 2513) on the same
+phone do not (1.06 and 1.20).
+
+*What it costs.* A rest is joined to its prefix by a copy in the downloader; the prefixes stay in its memory for the
+session (about 27 % of the series' coded bytes), so a rest asked again still finds its own. A frame whose whole frame
+was let go is asked again prefix first. `level` and `exact` fetch the delivered series' metadata after the view's, one
+more round trip before the dial.
+
+*With the cache* (2026-12-02, FIT-SWITCH-FIX). The downloader's cache keys a series by its transport URL, so a level
+series has a directory of its own, and it keeps entries as it keeps any frame, once its decode did not fail: entry *i*, the prefix (no digest checks it);
+entry F + *i*, the whole codestream after the join, its digest checked. A revisit reads both and asks nothing; a
+prefix read from the cache is kept for the session as one from the wire, so a rest the wire still owes joins it. Each
+prefix is on disk twice, alone and inside its whole: about 27 % more than the exact series' coded bytes (*derived*
+from the prefix share above). `?window=v0` under a level series is refused by name: its keep part, which stores
+frames ahead coded and undecoded, is not built for a series of two parts; where the level does not apply, the exact
+series runs under `?window=v0` as any series does.
+
+*Deliveries, timed* (2026-12-02, *measured*; rows `claude/work-ledger:docs/queue/FIT-SWITCH/time-rows.jsonl`, by
+`lab/resolution-preview/time.mjs`). `view` (Q 8 G 8, depth cut on `dbts_a1` and `dbts_c1`) against `level`, six rounds
+ABBA a (volume, link), each load a fresh context on a 1080 × 2100 canvas at DPR 1, behind `lab/scripts/link_impair.py`
+with CLEAN (1 ms one way, 90 Mbit/s) and LTE (19 ms, 50 Mbit/s, 0.1 % loss, no blackouts); both from navigation,
+medians, the paired ratio level ÷ view with its range. On `dbts_a1` and `dbts_c1` the frame shrinks by under 2 onto that
+canvas, so `level` delivered the exact series, as designed. Fill is the memory window's frames (256 MiB: `dbts_b1` 15 or
+16 of 50), each delivery's own: view frames for `view`, exact wholes for the others, so a fill ratio compares two fills, not
+frame for frame (on `dbts_b1`, 16 view frames against 15 wholes).
+
+| link | volume | delivered | first picture, view → level | fill, view → level |
+| --- | --- | --- | --- | --- |
+| CLEAN | `dbts_a1` | exact | 341 → 377 ms, ×1.10 [0.93–1.25] | 1.48 → 6.30 s, ×4.26 |
+| CLEAN | `dbts_b1` | level 1 | 469 → 279 ms, ×0.59 [0.46–0.77] | 1.95 → 3.08 s, ×1.58 |
+| CLEAN | `dbts_c1` | exact | 349 → 339 ms, ×1.04 [0.89–1.19] | 1.39 → 5.32 s, ×3.84 |
+| LTE | `dbts_a1` | exact | 885 → 1232 ms, ×1.39 [1.32–1.58] | 2.28 → 43.3 s, ×18.3 |
+| LTE | `dbts_b1` | level 1 | 1185 → 1074 ms, ×0.92 [0.86–0.96] | 2.83 → 15.0 s, ×5.18 |
+| LTE | `dbts_c1` | exact | 892 → 1174 ms, ×1.32 [1.28–1.48] | 2.16 → 36.9 s, ×17.0 |
+
+Read plainly: where the level applies (`dbts_b1` on a phone) the resolution preview's first picture comes sooner than
+the view's (one level picture is ~0.58 MB against a G 8 view group), and its fill, which ends on exact frames, takes
+×1.6 (CLEAN) to ×5 (LTE) the view's, which ends on view frames. The exact series' LTE fills reach ~12 Mbit/s of the
+50 offered: loss and a 38 ms round trip on one QUIC stream, or the Python relay; not separated here, so nothing is
+claimed of LTE goodput. One host (4 cores, SwiftShader, no GPU), Chromium headless, three DBT volumes, no phone, no real
+link. The default path's own cost (the whole-frame decode now `decodeLevel(0)`): branch ÷ parent ×0.990 [IQR
+0.954–1.003], `dbts_b1`, 10 frames × 12 decodes a side, node, interleaved (`lab/resolution-preview/decode-bench.mjs`), a tie.
+
+*Timed again on the merged tree* (2026-12-02, FIT-SWITCH-FIX, *measured*; rows, harness and summary
+`claude/work-ledger:docs/queue/FIT-SWITCH-FIX/`). After `claude/eval-release` `8233112a7` was merged in (the one view,
+the cache, window v0). The default delivery, `view` on `dbts_b1` Q 8 G 8, the parent's page (A, and A2 for the noise
+floor) against this branch's (B), 24 rounds in a rotating order, each load a fresh context on 1080 × 2100 over loopback,
+paired ratios to A, medians [IQR]: fill from navigation B ÷ A ×0.931 [0.851–1.018] against A2 ÷ A ×0.961
+[0.904–1.073]; first view frame ×0.968 [0.903–1.019] against ×0.974 [0.914–1.032]: a tie, no slowdown. `level` against
+`view` on `dbts_b1`, six rounds ABBA a link, as the table above: first picture ×0.55 [0.52–0.59] on CLEAN (571 → 305 ms)
+and ×0.86 [0.84–0.87] on LTE (1476 → 1265 ms); fill ×1.38 on CLEAN and ×2.54 [1.99–6.16] on LTE, whose spread is the
+relay's (the view's own LTE fills ran 3.2 to 8.2 s). The level pictures' quality is the table's above: the decoder build
+and the codestreams did not change. Same host and limits.
+
+*How it looks* (*measured*, `lab/resolution-preview/quality.py`: the level picture and the whole frame each placed by
+the painter's bilinear sampling, compared per frame, medians [min–max]): `dbts_b1` on 1080 × 2100, PSNR 46.1 dB
+[45.8–46.5], SSIM 0.990, MS-SSIM 0.999, the noise rule's e_N ÷ σ 2.67 [2.33–2.84]; on a 1920 × 1080 canvas `dbts_b1`
+46.1 dB, 0.991, 2.35 and `dbts_c1` 46.4 dB, 0.994, 1.68. e_N ÷ σ is above the rule's bar of 1.00–1.03, so by the noise
+rule the level picture is not the frame as the painter shows it; part of that is the reference's own aliasing (a
+bilinear draw at ×2.4–3.1 reduction, no mipmaps, skips samples; *theory*, not separated). It is a preview, labelled so.
+
+*Limits.* One level a series (*L* = 1 by default): a canvas that would take level 2 is shown level 1, scaled down.
+The deploy image serves no level series yet (`dev-server.py --level-metadata --level-transport` does). In on-demand
+mode (`fill=0`) a step asks the frame's level picture, then its whole (corrected 2026-12-02, FIT-SWITCH-FIX: this
+said the level picture only, true of the page view's ask path, now removed). A level picture's coordinates under the cursor are the level's.
+The level is decided once, at boot, from the canvas's size: a phone turned after the page opened keeps that choice.
+
+**Optimal quality, for a newcomer** (*proposed*, 2026-11-11, on `claude/demo-fixes-0`). What a reader of the demo
+path must be able to explain, essentials first. One frame's path, from the page's request to the label, for both
 series of a pair, with no URL flags (*corrected 2026-12-02*: written for the page view, `?view=page`, then the default;
 the frames are now held and painted in the view worker, and the path below is otherwise the same):
 

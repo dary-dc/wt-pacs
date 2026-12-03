@@ -520,7 +520,7 @@ server read and the link carry are at most the decode part's W frames plus G·T 
 series, which the owner names a main use case (Amendment 3): a multi-gigabyte series is not fetched whole on open.
 
 **T = 10 s (A).** No source or measurement here gives how long a reader stays on a series; 10 s is chosen so every
-Friday view fills on the measured and median home Wi-Fi and on LTE above ~19 Mbit/s, and the exact `dbts_b1` (107 MB,
+view in this release fills on the measured and median home Wi-Fi and on LTE above ~19 Mbit/s, and the exact `dbts_b1` (107 MB,
 Amendment 3) does not fill below ~86 Mbit/s. Where it lands (D, n·b̄ ÷ G):
 
 | series (measured bytes) | CLEAN, 90 Mbit/s | LTE, 6–50 Mbit/s | LOSS, 3–20 Mbit/s | T for a fill on LTE's low end |
@@ -535,7 +535,7 @@ Rates: CLEAN is the lab's relay at 90 Mbit/s (`claude/reviews-2026-11-28:docs/de
 §3); LTE's 50 and LOSS's 20 Mbit/s are the relay's lines, and their low ends are goodputs
 under loss: 6–11 Mbit/s **derived** from MEASURE-3's group crossings on LTE (`claude/work-ledger:docs/queue/WINDOW-REFETCH-DIAGNOSIS.md`
 §3) and ~3 Mbit/s at 1 % loss (D, [`ask-during-a-fill.md`](ask-during-a-fill.md) §What sets the wait). So on LTE and
-LOSS the case flips inside the profile; the TIMED row's relay decides which side Friday's cells fall on.
+LOSS the case flips inside the profile; the TIMED row's relay decides which side this release's cells fall on.
 
 ### 12.4 · The overfetch, in theory
 
@@ -598,7 +598,7 @@ with 458 and 453 merged (the parent v0 is built on).
 
 ### 12.6 · The swap rule, written before any run
 
-v0 becomes the default for Friday (WINDOW-V0-SWAP) only if **all** hold, read by
+v0 becomes the default in this release (WINDOW-V0-SWAP) only if **all** hold, read by
 [`measurement-noise-floor.md`](measurement-noise-floor.md)'s rule (an A/A arm interleaved in the widest cell; each
 tolerance the larger of 30 ms or 5 % and the A/A arm's |ratio − 1|; under loss, 21 runs a cell):
 
@@ -610,9 +610,9 @@ tolerance the larger of 30 ms or 5 % and the A/A arm's |ratio − 1|; under loss
    part, or the time the series is held.
 3. **The gate passes and every claim in the PR is backed** by a row or a test, each new test mutated.
 
-Else v0 stays behind `?window=v0` until next week's link work (Amendment 4), and RELEASE-ASKS-FIRST becomes due. If
-only rule 1's jump fails, the knob is rule 2's run length; it is not tuned on Friday's cells (that would fit the rule
-to its data); the swap is refused and the run length is next week's first cell.
+Else v0 stays behind `?window=v0` until the later link work (Amendment 4), and RELEASE-ASKS-FIRST becomes due. If
+only rule 1's jump fails, the knob is rule 2's run length; it is not tuned on this release's cells (that would fit the rule
+to its data); the swap is refused and the run length is the link work's first cell.
 
 **The jump cells, fixed before any run.** `dbts_b1-q8-g8`'s view in the worker view, opened at frame 0; the relay's
 CLEAN, LTE and LOSS; the parent and v0 (`?window=v0`) interleaved ABBA, with the A/A arm in LOSS's cell; **21 runs a
@@ -630,11 +630,11 @@ decode part has filled (its 16th frame decoded, the status line's count reaching
 tolerance the rule allows (a median of tenths of a second against the larger of 30 ms, 5 % and the A/A arm), and on
 CLEAN unless decoding bounds the fill. The cost is structural, not a tuning: whatever was handed to the transport
 crosses before the jump's bytes, and a shorter run only shrinks it (one frame a run still costs ~0.17 s at 22 Mbit/s,
-D). So **WINDOW-V0-BUILD is scoped as a setting**, `?window=v0`, off, for next week's link work and for Friday's
-discussion; WINDOW-V0-TIMED still runs these cells, since a prediction can be wrong and the team gets the numbers;
+D). So **WINDOW-V0-BUILD is scoped as a setting**, `?window=v0`, off, for the later link work and as this release's open question;
+WINDOW-V0-TIMED still runs these cells, since a prediction can be wrong and the numbers decide;
 WINDOW-V0-SWAP reads the rule as written. The lever that would remove J1's cost is not rule 2 but the transport's:
 the jump's ask on a stream ranked above the keep part's (the lab's `--ask-stream-priority`, QS in
-[`ask-during-a-fill.md`](ask-during-a-fill.md)), which leaves only the bytes in flight ahead of it (T); next week's
+[`ask-during-a-fill.md`](ask-during-a-fill.md)), which leaves only the bytes in flight ahead of it (T); the link work's
 first v0 cell.
 
 ### 12.7 · Where it holds, and what it does not cover
@@ -643,13 +643,13 @@ first v0 cell.
 [`cache-plan.md`](cache-plan.md) §11.2: `dbts_b1` (the largest fixture, 107 MB exact; a limit every verdict states,
 Amendment 3), `dbts_a1`, `dbts_c1`, `us_liver` as the clips' stand-in. Rates are the lab relay's lines and goodputs
 derived from earlier rows on one cloud host; no phone's goodput, no radio. **Not designed**: several series under one
-arbiter (§4.2; one viewport on Friday); cine's wrap (a loop's step from n − 1 to 0 reads as one backward step, so the
+arbiter (§4.2; one viewport in this release); cine's wrap (a loop's step from n − 1 to 0 reads as one backward step, so the
 direction resets for two steps: no worse than today); a multi-gigabyte series' preview of the whole (Amendment 3,
-next week); eviction (none, Amendment 1); a margin wider than one frame for wider rocks (WINDOW-REFETCH-DIAGNOSIS §2,
-after Friday). **Assumed**: T = 10 s; that a reader's input reaches `show` one step at a time (a wheel's burst arrives as
+later); eviction (none, Amendment 1); a margin wider than one frame for wider rocks (WINDOW-REFETCH-DIAGNOSIS §2,
+after this release). **Assumed**: T = 10 s; that a reader's input reaches `show` one step at a time (a wheel's burst arrives as
 several steps; a jump as one).
 
-### 12.8 · For the team (DESIGN-PAGES-CLIENT)
+### 12.8 · The design in brief (DESIGN-PAGES-CLIENT)
 
 ```mermaid
 flowchart LR
@@ -683,9 +683,9 @@ slow link it is a stretch ahead of you, which moves as you scroll. Nothing is ev
 The numbers are theory (marked so): no new waits for the first picture or the first screenful, because the extra
 download starts only after them; the LTE pauses should disappear once the bytes are there; and one thing can get
 worse, a jump far away while the download runs, by up to one group of eight slices of the link's time (a third of a
-second on home Wi-Fi, more on a slow link). The rule for making it Friday's default is written above before any
+second on home Wi-Fi, more on a slow link). The rule for making it this release's default is written above before any
 measurement: nothing slower beyond noise, that jump included, and something faster. Otherwise it stays a switch
-(`?window=v0`) for next week. The ten seconds is my assumption, not a measurement: it caps what a reader who opens a
+(`?window=v0`) for later. The ten seconds is my assumption, not a measurement: it caps what a reader who opens a
 series and leaves at once costs the server; a radiologist reading through a stack wastes none of it.
 
 ### 12.10 · Review (WINDOW-V0-DESIGN-REVIEW, 2026-12-02)
@@ -735,7 +735,7 @@ and 133–135 ms; WINDOW-REFETCH-DIAGNOSIS's 0.40 s waits at 31, 23, 15, 7 and 3
   that to the TIMED row, which would then choose the cell that decides its own verdict. **The fix states**, before any
   run: the jump cells (the delay after the first picture or after the decode part's fill, the target frame and its
   distance, runs a cell) for CLEAN, LTE and LOSS, and the predicted verdict of §12.6 on them; if that verdict is a
-  refusal, say so now, so WINDOW-V0-BUILD is scoped as a setting for next week rather than Friday's default.
+  refusal, say so now, so WINDOW-V0-BUILD is scoped as a setting for later rather than this release's default.
 
 **Not blocking** (the fix takes them if cheap):
 
@@ -764,7 +764,7 @@ leaves unstated rather than in its mechanism. The fix loop starts: WINDOW-V0-DES
   the keep part stops when the cache cannot keep. §12.2's *Added* gains the write path and `cache.js` `drop(i)`;
   §12.5 gains the memory row of bytes waiting for a write, and the refetch row its counted exception.
 * **B2**: §12.6's jump cells J1 to J3 (target, distance, delay after the decode part's fill, runs a cell, the links)
-  and their predicted verdict: **a refusal**, by J1; WINDOW-V0-BUILD is scoped as a setting for next week. §12.5's
+  and their predicted verdict: **a refusal**, by J1; WINDOW-V0-BUILD is scoped as a setting for later. §12.5's
   jump row points to J1.
 * **N1**: the view's decode part is 16 frames, two groups (§12.3, §12.9); the exact series' stays 15 (g 1).
   **N2**: §12.3's cap is W frames plus G·T. **N3**: G is a run's bytes over its first to last byte (rule 3; the build
@@ -795,14 +795,14 @@ B1, B2, N1 to N4, nothing else.
   bytes, 23.2 MB view and 107 MB exact for `dbts_b1` (D), the row's own last clause. The "W's + one group" figure
   holds only where decoders go idle while the keep part arrives. The build exposes `pending`'s peak beside the
   256 MiB line (Amendment 2, Q5) and TIMED reads it; a multi-gigabyte series under a long scroll is unbounded by this
-  rule (next week's, with Amendment 3's large series).
+  rule (later, with Amendment 3's large series).
 * R2. **"Room under `MEMORY_BYTES`" is not visible to the downloader.** 458's `remember` drops a frame silently past
   the cap, so a keep part run where OPFS refuses would fetch frames it does not keep, a refetch §12.5's refetch row
   counts as zero. The build has `write` say whether it kept the frame (or `cache.js` expose its room) and stops the
   keep part on a no; a few lines inside §12.2's ~50. Not reached by any fixture (107 MB < 256 MiB).
 * R3. J2's and J3's CLEAN figures leave the RTT out ("and the RTT") while the 22 Mbit/s ones include 38 ms: say one
   way when TIMED reads them.
-* R4. Rule 4 is provisional and the owner is away on 12-02: since v0 is built off by default (`?window=v0`), the
+* R4. Rule 4 is provisional: since v0 is built off by default (`?window=v0`), the
   owner's answer gates only a swap, not the build. The question for the owner, recommended yes: *keep a slice
   downloaded ahead in the cache before its first decode, checked at that decode, so nothing ahead is fetched twice?*
 * For the queue: a refusal is predicted, so RELEASE-ASKS-FIRST is likely due after WINDOW-V0-SWAP; WINDOW-V0-BUILD
@@ -930,7 +930,7 @@ re-timed.*
 
 **Refused.** Keep-ahead stays merged behind `?window=v0`, off by default (PR 468, `claude/eval-release` `5d0d454cc`);
 nothing of §12.2's removals is made (fill mode, `?fill=0` and the asks-during-fill path stay); RELEASE-ASKS-FIRST is
-due. As §12.6 asks, the run length is not tuned on these cells; next week's first v0 cell is the jump's ask on a stream
+due. As §12.6 asks, the run length is not tuned on these cells; the link work's first v0 cell is the jump's ask on a stream
 ranked above the keep part's.
 
 **The fix after the timing does not move the verdict** (derived, not timed): §12.14 timed `dd17e31d8`; PR 468's fix
@@ -941,5 +941,5 @@ visits. J1's cost is the keep part's bytes already handed to the transport, whic
 **In plain words.** The "download ahead" switch was given its exam with the pass mark written in advance: nothing may
 get slower, something must get faster. Something got faster (a jump to a nearby frame it had already fetched), but a
 far jump while it is still downloading got much slower, because the frames already sent ahead must arrive before the
-one you asked for. So it fails the exam and stays an off-by-default switch (`?window=v0`) for next week, when the jump
-can be put on a faster lane than the download-ahead traffic. Friday's viewer keeps today's behaviour.
+one you asked for. So it fails the exam and stays an off-by-default switch (`?window=v0`) for later, when the jump
+can be put on a faster lane than the download-ahead traffic. This release's viewer keeps today's behaviour.

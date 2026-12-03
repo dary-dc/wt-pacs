@@ -87,7 +87,7 @@ e_N ÷ σ 0.997–1.002× one tile's; every frame of both arms as coded through 
 rejected (decode 0.84–0.94×). **Not ready by its rule** at equal quality: max |Δ| at the median frame rose by 5 source
 units on `dbts_a1-q8-g8-cut` (109 → 114) against a one-unit bar, while it moved −5 to +1 elsewhere; a cut series'
 code step is 4 source units, so the bar sits under one step. A bar in code steps would decide; none is proposed.
-Tiles wait until after the demo (the owner, 2026-11-13).
+Tiles wait until after the 11-13 build (the owner, 2026-11-13).
 
 ## Protocol C: decode on one HTJ2K unit, on a core-capped host
 

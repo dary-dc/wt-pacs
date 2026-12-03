@@ -5,7 +5,7 @@ so that a sampled share of real loads can be read on the page's own clock withou
 
 *Folded 2026-11-14 from `claude/telemetry-client:docs/adr/telemetry-in-production.md` (`b097f5b9`; proposed
 2026-10-24, §8 designed 2026-11-11), its client-side content carried here; the ADR itself, the module
-`client/viewer/load-report.js` and its test are on that branch only (PR 370, a proposal, not for the demo), as is an
+`client/viewer/load-report.js` and its test are on that branch only (PR 370, a proposal, not in a release), as is an
 earlier form without §8 on `claude/telemetry-production-design` (`deb236a3`). Also `claude/direction:docs/lines/client.md`
 §4 item 6. Marks as the ADR's: (S) a source, (R) read in this repository, (I) the ADR's inference. **Nothing here is
 timed.***

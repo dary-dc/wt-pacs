@@ -17,7 +17,7 @@ decision, and the date at the top. Something learned for another line goes into 
 | native | a native client on raw QUIC, without the browser's limits (paused) | [`native.md`](native.md) | 2026-11-15 |
 
 Two files here are not lines, and came with the merges of 2026-11-15: [`plan.md`](plan.md), the plan of 2026-11-10
-for the demo and the way into `main` (its unification part is now `claude/work-ledger:docs/queue-merge-2026-11-15.md`),
+for the 11-13 build and the way into `main` (its unification part is now `claude/work-ledger:docs/queue-merge-2026-11-15.md`),
 and [`proposals.md`](proposals.md), the demo path's proposals with their red team and second round: P1–P3, P5, P6, I1 (as §Integrity),
 §Simplify and Round 2's R2–R5 are folded into [`../client/evidence/`](../client/evidence/), each citing its section;
 P4, I2, I3 and R1 are cited from here only.

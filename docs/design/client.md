@@ -19,7 +19,7 @@ the app's: not the transport, the decoders, the window or the cache.
 
 **The mechanism.** `View` keeps only the index last asked for and passes each intent on, to the controller on the
 page or to the view worker (§2). Everything below it may change without the app noticing, which is why §2–§4 could
-be built this week without touching it.
+be built in this release without touching it.
 
 ```mermaid
 flowchart LR
@@ -30,9 +30,9 @@ flowchart LR
 
 **Open.** `play(fps)` still paces cine with a timer on the page (the code's own comment: "the clock moves into the
 view worker in a later row"); PR 466 (§2) moves it to the worker's timer, the one round 2 measured. Several series
-side by side under one arbiter are not designed (one viewport on Friday).
+side by side under one arbiter are not designed (one viewport in this release).
 
-**The question the team will ask: "Can our application embed this without knowing about QUIC or AV1?"** Yes, by
+**"Can our application embed this without knowing about QUIC or AV1?"** Yes, by
 design: the app calls `View` and hears events; which wire, which decoder and what is cached are below that line.
 
 ## 2 · The view runs in a worker, off the page's thread
@@ -40,7 +40,7 @@ design: the app calls `View` and hears events; which wire, which decoder and wha
 **What it is.** The *view worker* holds the controller, the decoded frames and the painter (WebGL2 on a canvas handed
 over with `transferControlToOffscreen`); the page sends it intents and never touches a pixel. The alternative, the
 *page view*, ran the controller on the page's thread with a separate paint worker. **Decided 12-02 for phones and
-desktops** by the coordinator under the owner's rule of Amendment 2 ("one view is picked for Friday"), from phone
+desktops** by the coordinator under the owner's rule of Amendment 2 (one view is picked for this release), from phone
 round 2 ([VIEW-DECISION](https://github.com/dary-dc/wt-pacs/blob/b659abd1aa939424644d31967270d87144d0553d/docs/queue/VIEW-DECISION.md)).
 The release still defaults to `?view=page` (`viewer.js`, 12-02 15:10); PR 466 removes the page view, its last commit
 to be tagged `view/page-last`: its review found no blocker in what it does, but it conflicts with six PRs merged since,
@@ -88,7 +88,7 @@ frames of 160 × 160, [its status file](https://github.com/dary-dc/wt-pacs/blob/
 the cost of the choice on that host, not of the change; its review judged it no blocker by round 2's fill cells (a
 tie on both devices). Round 2's devices showed no such fill cost.
 
-**The question the team will ask: "If everything else tied, why the worker?"** Because a real page is never idle:
+**"If everything else tied, why the worker?"** Because a real page is never idle:
 the viewer's interface, the host application and a slower phone all put work on the page's thread, and under that
 work the page view dropped about six cine frames in a hundred more than the worker (6.0 on the phone, 5.5 on the
 laptop, **measured**).
@@ -103,7 +103,7 @@ makes 16). Today a series whose decoded frames fit is fetched whole (the fill); 
 among them, is fetched only as far as the window, the rest when the reader scrolls there. Movement is by scroll,
 not random jumps (the owner, Amendment 1).
 
-**Window v0: built behind `?window=v0`, timed, not Friday's default.** One mechanism for both cases
+**Window v0: built behind `?window=v0`, timed, not this release's default.** One mechanism for both cases
 ([`ask-model.md` §12](https://github.com/dary-dc/wt-pacs/blob/3e46568e3eb9aa1761f88d46ed658e136a52a99b/docs/client/evidence/ask-model.md),
 designed and reviewed twice, no blocker open; built in PR 468, merged 12-02 behind the setting after its fix's review; the swap refused, PR 472):
 
@@ -140,7 +140,7 @@ the default). Asks are whole groups.
   predicted**. A jump far ahead during the keep part: LTE 584 → 2 048 ms (×3.51), LOSS 1 521 → 6 981 ms (×4.59);
   a jump inside the keep part ×0.73 and ×0.57; a jump after the series is held did not gain (LTE ×1.06, LOSS ×1.41),
   and the view's later frames proved as large as its keyframes, against §12.4's premise. v0 stays behind
-  `?window=v0`; Friday keeps today's window.
+  `?window=v0`; this release keeps today's window.
 * Already in the release, PR 453 (a group in flight not asked again from its keyframe): a fast forward scroll put 34
   frames on the wire against 58 and waited about 0.7 s against 11.4 s (**measured**, the 50 ms-a-step scroll of 6 ABBA
   rounds on the node stand-in, synthetic 1×1 frames,
@@ -149,14 +149,14 @@ the default). Asks are whole groups.
 **Alternatives.** Fetch every series whole: a multi-gigabyte series is not fetched on open (the owner: large series
 are a main use case, Amendment 3). Ask frame by frame: whole groups cost at most a group's tail at each turn and keep
 the decoder's chain simple. The fix for the jump's cost is the transport's, the jump's ask on a stream ranked above the
-keep part's (**theory**), next week's first v0 cell.
+keep part's (**theory**), the first v0 cell still to run.
 
-**Open.** The jump's cost is next week's first v0 cell (above). One provisional rule waits for the owner (§12.12
-R4, recommended yes, moot for Friday): *keep a frame downloaded ahead in the cache before its first decode, checked
+**Open.** The jump's cost is the first v0 cell still to run (above). One provisional rule waits for the owner (§12.12
+R4, recommended yes, moot for this release): *keep a frame downloaded ahead in the cache before its first decode, checked
 at that decode, so nothing ahead is fetched twice?* A group still decoding when the want moves is still asked from its
 keyframe: fixed and merged 12-02 (PR 471).
 
-**The question the team will ask: "Why not just download the whole series?"** For the three views on home Wi-Fi
+**"Why not just download the whole series?"** For the three views on home Wi-Fi
 v0 would (**derived**); today `dbts_b1`'s view is windowed, since its decoded frames do not fit. And the decoded series does not fit in memory, and a series of gigabytes must not cost the
 server and the link its whole size each time someone opens it and leaves; the window is the rule that covers both.
 
@@ -186,7 +186,7 @@ flowchart TD
   **measured** sizes).
 * On the round's phone during a fill (cell S, 6 loads each, **measured**): writing coded frames kept up, 9.9 MB/s, one
   frame behind at the end, the fill +41 ms against no cache; writing decoded frames did not, 127 MB/s, 40 behind,
-  4.2 s to drain, the fill +186 ms. So coded frames on Friday; decoded ones per device next week.
+  4.2 s to drain, the fill +186 ms. So coded frames in this release; decoded ones per device later.
 * In the cloud, 24 rounds against the parent beside a 16-round A/A: **no cell differs from the A/A** on first picture
   or fill (**measured**, 200 × one 160 × 160 HTJ2K frame, loopback, CPU-bound). The store opens in 34 ms cold, 5–12 ms
   warm (**measured**), before the dial (CACHE-BUILD-MINIMAL-REVIEW,
@@ -195,16 +195,16 @@ flowchart TD
 
 **Alternatives.** Keep decoded frames and skip the re-decode: 37× the writes, and the phone fell behind (above).
 Evict old series: the owner chose none (Amendment 1); a full store keeps a new series in memory for that tab. A
-digest of each view frame from the ingest instead of the stored bytes' own. Each of the three is a row this week in
-theory and cloud checks (CACHE-INV-DECODED, -DIGEST, -QUOTA, by Thursday 04:00); only their phone cells wait for the
-rehearsal or next week.
+digest of each view frame from the ingest instead of the stored bytes' own. Each of the three is a row in this release in
+theory and cloud checks (CACHE-INV-DECODED, -DIGEST, -QUOTA); only their phone cells wait for a later phone
+round.
 
-**Open.** Not yet timed on the three DBT volumes, on a link, on a phone's revisit, or in Firefox (owed to Thursday's
-rehearsal). A tab closed before the downloader goes quiet keeps nothing (**theory**). The cache is keyed by the
+**Open.** Not yet timed on the three DBT volumes, on a link, on a phone's revisit, or in Firefox (owed to a later
+phone round). A tab closed before the downloader goes quiet keeps nothing (**theory**). The cache is keyed by the
 server's address, so frames kept from one address do not carry to another. The browser's quota and a full store:
-CACHE-INV-QUOTA this week (theory, headless Chromium), a phone next week.
+CACHE-INV-QUOTA in this release (theory, headless Chromium), a phone later.
 
-**The question the team will ask: "A revisit still decodes. What did we gain?"** The server and the link send each
+**"A revisit still decodes. What did we gain?"** The server and the link send each
 frame once per device, whatever the reader does: scrolling back, a second *Lossless* press and a reopen read locally
 (a read under 5 ms, **measured** on synthetic frames, against round trips of tens to hundreds of milliseconds,
 **source**: [link profiles §1](https://github.com/dary-dc/wt-pacs/blob/1d237ba9513e444f75a8d687a82b6e789f40b44a/docs/transport/link-profiles.md)),
