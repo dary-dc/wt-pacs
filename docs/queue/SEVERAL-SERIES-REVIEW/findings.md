@@ -49,4 +49,15 @@ Checked and holding:
   (95 % CI −9 to 9), fill +7.5 ms (−7 to 24), a tie by the rule. *Measured* by SEVERAL-SERIES, re-derived here. The
   fixtures: the contract's grey 160×160 frame ×24, loopback, one 4-core container, SwiftShader. No real series, phone,
   link or GPU.
-* **The gate on the merged tree** (`claude/eval-release` `ca3383225` + `81317d41e`, `--no-ff`): see the status file.
+* **The full gate on the merged tree** (`claude/eval-release` `ca3383225` + `81317d41e`, `--no-ff`, local only, not
+  pushed): **GATE OK in 306 s**, with 12 steps skipped by name. They need the ingest build, numpy and pydicom, Mesa,
+  Xvfb, the fetched stacks or a GL display, or are the decoders' rebuild. A first run with Docker failed only at that
+  rebuild, when Docker Hub answered 429 Too Many Requests. Logs: `claude/work-ledger:docs/queue/SEVERAL-SERIES-REVIEW/`.
+  The gate does not catch B1; it is one more reason to add the test.
+
+**For the owner.** The several-series change does what it says, and the page without `?series=` is unchanged and
+timed a tie. One bug blocks it, in the image only. When the box serves every series, the start script copies the
+default series' small "where to dial" file and leaves it readable by its owner alone. The web server runs as a
+different user, so it is refused that file, and the plain page `/` fails to open. Links from `/list` still work,
+because those files are written readable. The fix is the one-line `chmod` the other start branch already has, plus a
+test. Rows SEVERAL-SERIES-FIX and -FIX-REVIEW are appended. Not merged.
