@@ -1,12 +1,12 @@
 state: started
 started: 2026-12-03 11:06 UTC
-heartbeat: 2026-12-03 11:09 UTC
+heartbeat: 2026-12-03 11:11 UTC
 by: EVKakv8N
-outputs: claude/phone-build-m5 (planned)
+outputs: claude/phone-build-m5 db55bef29
 ## Resume
-Branch claude/phone-build-m5 from claude/eval-release c5b811b9b (nothing pushed yet). M5 at a volume's size: round-2.md
-section 5 found make_hw_units.py stops at 2048 squared in ingest.decode (its 1 << 20 sample cap, -2). Plan: make_hw_units.py
-BUILD SET_DIR OUT writes OUT/SET-forms.sbnd (forms g10f, g8f, g10 from the set's middle frame, each unit and its luma
-as frames); hwdecode.js reads it with ?units=SET-forms (run hw-forms, button "M5 hardware forms"); the worker's source
-takes the bundle's luma; webgl2 read back in strips. Build: BUILD=/tmp/claude-0/build ingest/tools.sh; fixture:
-lab/av1/fetch_data.sh dbts_b1. Then hwdecode.test.mjs on both, mutants, gate, draft PR, append PHONE-BUILD-M5-REVIEW.
+claude/phone-build-m5 db55bef29: make_hw_units.py BUILD SET_DIR OUT (forms g10f, g8f, g10 of the set's middle frame,
+OUT/SET-forms.sbnd, decode cap raised to the frame's samples), hwdecode.js load(bundle), the worker's source from the
+bundle's luma, webgl2 read back in 64-row strips, runner run hw-forms (button "M5 hardware forms"), dry_run accepts it,
+hwdecode.test.mjs FORMS_DIR=OUT. Next: lab/av1/.venv/bin/python lab/devices/make_hw_units.py BUILD lab/av1/data/dbts_b1 OUT
+(BUILD from BUILD=... ingest/tools.sh), then BASE_ONLY=1 and full hwdecode.test.mjs both ways, mutants, README and
+next-round.md, gate, draft PR, append PHONE-BUILD-M5-REVIEW.
