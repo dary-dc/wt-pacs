@@ -35,7 +35,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   at 0.85–1.0 GB and the fill is not slower (measured, headless Chromium, one cloud host:
   [`../client/evidence/navigation-memory.md`](../client/evidence/navigation-memory.md) §7). The branch flips the default to
   transferred frames, `pixels: "shared"` the lab's old arm; adoption is Experiment 3's rule, its Firefox cell and the
-  phone's cell M2 not run. Its review row is not appended (the brief asks no merge); the owner's word or a row merges it.
+  phone's cell M2 not run. Reviewed by MEMORY-CHURN-CLOUD-REVIEW; no row merges it.
 * **The scroll's backlog** (SCROLL-BACKLOG, 2026-12-03, `claude/scroll-backlog`, a draft PR into `claude/eval-release`):
   `downloader.js`'s `serveKept`: at G = 1 the cache read no further ahead than the decoders take; a frame read for a want and
   not yet with a decoder leaves the queue once outside the want's next frames, its bytes kept; the queue in the want's order.
