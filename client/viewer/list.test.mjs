@@ -40,6 +40,7 @@ assert.deepEqual(rows({ b1: exact, "b1-q8-g8-level": level, "b1-q8-g8": view(8) 
 assert.deepEqual(rows({ lone: exact }), [{ name: "lone", href: "/?series=lone", about, ways: [] }]);
 assert.deepEqual(rows({ "x-q8-g8": view(8, 8, "x") }), [{ name: "x-q8-g8", href: "/?series=x-q8-g8", about, ways: [{ text: "AV1 view of x" }] }]);
 assert.deepEqual(rows({ v: view(8, 8, "w"), w: view(8, 8, "z") }).map((r) => r.href), ["/?series=v", "/?series=w"]);
+assert.deepEqual(rows({ "b1-level": level, v: view(8, 8, "b1-level") }).map((r) => r.href), ["/?series=v"]);
 assert.deepEqual(rows({ b1: exact, bad: { ...view(8), lossy: { q: 8, g: 0, depth: 10 } } }).map((r) => r.href), ["/?series=b1", "/?series=bad"]);
 
 /** A row without width, height or modality leaves those cells empty. */
