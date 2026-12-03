@@ -2,19 +2,19 @@
 // docs/client/evidence/navigation-memory.md §7
 //
 //   NODE_PATH=$(npm root -g) node lab/viewer/memory-churn.mjs DIR ROUNDS [ARM ...] >> rows.jsonl
-//     DIR as scripts/demo-series.sh wrote it; an ARM is name=SERIES:CINE_SECONDS[:transfer], default the §7 arms
+//     DIR as scripts/demo-series.sh wrote it; an ARM is name=SERIES:CINE_SECONDS[:PIXELS], PIXELS the lab's `pixels`, default the §7 arms
 import { readdirSync, readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 
 const [DIR, ROUNDS = "3", ...named] = process.argv.slice(2);
 const ARMS = (named.length ? named : [
-  "off=dbts_b1-q8-g1:0", "cine10=dbts_b1-q8-g1:10", "cine30=dbts_b1-q8-g1:30", "cine90=dbts_b1-q8-g1:90",
-  "transfer90=dbts_b1-q8-g1:90:transfer", "g8-cine90=dbts_b1-q8-g8:90", "whole-cine90=dbts_a1-q8-g1-cut:90",
+  "off=dbts_b1-q8-g1:0:shared", "cine10=dbts_b1-q8-g1:10:shared", "cine30=dbts_b1-q8-g1:30:shared", "cine90=dbts_b1-q8-g1:90:shared",
+  "transfer90=dbts_b1-q8-g1:90:transfer", "g8-cine90=dbts_b1-q8-g8:90:shared", "whole-cine90=dbts_a1-q8-g1-cut:90:shared",
 ]).map((a) => {
   const [name, rest] = a.split("=");
   const [series, cine, pixels] = rest.split(":");
-  return { name, series, cine: Number(cine), transfer: pixels === "transfer" };
+  return { name, series, cine: Number(cine), pixels: pixels ?? null };
 });
 /** The cine-off arm waits as long as the middle cine, so its rows span the same time. */
 const IDLE_S = 30;
@@ -66,7 +66,7 @@ async function load(arm, round, k) {
   await serve(arm.series);
   const browser = await chromium.launch({ args: ["--js-flags=--expose-gc"] });
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
-  const opts = arm.transfer ? `&opts=${encodeURIComponent(JSON.stringify({ pixels: "transfer" }))}` : "";
+  const opts = arm.pixels ? `&opts=${encodeURIComponent(JSON.stringify({ pixels: arm.pixels }))}` : "";
   const t0 = Date.now();
   await page.goto(`http://127.0.0.1:8765/?load=${k}${opts}`);
   await page.waitForFunction(() => /fill \d+ ms|error:/.test(document.getElementById("status")?.textContent ?? ""), null, { timeout: 180000 });
@@ -84,7 +84,7 @@ async function load(arm, round, k) {
   const first = await sample("filled");
   const line = await status();
   const ms = (what) => Number(line.match(new RegExp(`${what} (\\d+) ms`))?.[1] ?? NaN);
-  const row = { round, load: k, arm: arm.name, series: arm.series, cine: arm.cine, transfer: arm.transfer, fill: first.decoded,
+  const row = { round, load: k, arm: arm.name, series: arm.series, cine: arm.cine, pixels: arm.pixels, fill: first.decoded,
     fillMs: ms("fill"), firstMs: ms("first picture"), error: line.match(/error: (.*)/)?.[1] ?? null, samples };
   let capped = false;
   if (!row.error) {

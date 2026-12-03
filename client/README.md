@@ -19,7 +19,7 @@ Design and what it is for: [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 | file | |
 | - | - |
 | `decoder.js` | one decoder instance: loads the series' codec module and posts each frame it returns to the consumer |
-| `htj2k.js` | an HTJ2K codestream behind the codec modules' interface, one OpenJPH decoder object reused; pixels into a `SharedArrayBuffer`, sign extension and range in one pass |
+| `htj2k.js` | an HTJ2K codestream behind the codec modules' interface, one OpenJPH decoder object reused; pixels into the frame's buffer, sign extension and range in one pass |
 | `av1.js` | an AV1 payload behind the codec modules' interface, its decoder chosen per payload; loaded only for an AV1 series |
 | `av1-payload.js` | the payload's header read, and every malformed case refused by name |
 | `av1-dav1d.js`, `av1-webcodecs.js` | one stream unit through dav1d-WASM or through WebCodecs, as a picture |
@@ -27,7 +27,7 @@ Design and what it is for: [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 | `av1-probe.js` | a 16×16 unit per layout WebCodecs may take, and its checksum (made by `ingest/coded-frames/make_golden.py`) |
 | `wasm-glue.js` | an Emscripten module from its classic glue in a module worker, for OpenJPH and dav1d alike; a build under `wasm/built/` with its manifest digests |
 | `xxh3.js` | the frame check's XXH3-64, over the built xxHash |
-| `frame-buffer.js` | a decoded frame's memory: a `SharedArrayBuffer`, or under the lab's `pixels: "transfer"` an `ArrayBuffer` the decoder transfers |
+| `frame-buffer.js` | a decoded frame's memory: an `ArrayBuffer` the decoder transfers, or under the lab's `pixels: "shared"` a `SharedArrayBuffer` |
 | `htj2k.test.mjs`, `av1.test.mjs`, `wasm-glue.test.mjs`, `xxh3.test.mjs`, `decoder.test.mjs` | node: the range pass; the AV1 payload reader; a build refused unless the manifest pins it; the hash against a reference; a frame's buffer and transfer list under `pixels` |
 | `wasm/` | `build/` builds the three decoders the page loads (OpenJPH from `openjph/`, dav1d, xxHash from `xxh3/`) into `built/`, checked against `build/manifest.sha256`, with every licence in `built/THIRD_PARTY_NOTICES`; `dav1d/` the lab's dav1d-WASM tooling and its exactness check; `fetch_openjph.sh` fetches OpenJPH's npm build and `fetch_xxh3.sh` hash-wasm's XXH3, `xxh3.test.mjs`'s reference, into `vendor/` |
 

@@ -1,8 +1,8 @@
 /**
- * One decoder instance. Pixels are written once, into a SharedArrayBuffer, and go straight to the
- * consumer over the port the downloader handed out. docs/ARCHITECTURE.md §The decoders
+ * One decoder instance. Pixels are written once, into a buffer transferred straight to the consumer
+ * over the port the downloader handed out. docs/ARCHITECTURE.md §The decoders
  */
-import { transferOf, transferFrames } from "./frame-buffer.js";
+import { shareFrames, transferOf } from "./frame-buffer.js";
 import { hasher } from "./xxh3.js";
 
 let codec = null;
@@ -16,7 +16,7 @@ const now = () => performance.timeOrigin + performance.now();
 
 /** Both codec modules: `init(config)`, then `decodeFrame(bytes, unit, avoid, out)` → `{ info, sab, byteCount, range, route, refusal }`, `avoid` a route not to take, `out()` the next frame may start. */
 async function init(m) {
-  transferFrames(m.pixels === "transfer");
+  shareFrames(m.pixels === "shared");
   // Only an AV1 series loads AV1 code; which decoder takes a payload is chosen per payload. docs/av1/payload-format.md
   codec = await import(m.decoder?.codec === "av1" ? "./av1.js" : "./htj2k.js");
   await codec.init({ ...m.decoder, groupLength: m.groupLength });
