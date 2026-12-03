@@ -23,6 +23,8 @@ export class FrameStore {
   near = 0;
   /** The downloader's client the misses go to, once linked. */
   downloader = null;
+  /** Slices shown exact: held here like any frame, never asked of the downloader. */
+  exactSlices = new Set();
 
   /** `arrived(i, frame)` hears of each frame new here; `budget` is in frames; key k is frame k mod `frames`. */
   constructor({ arrived, budget = Infinity, frames = Infinity }) {
@@ -50,12 +52,17 @@ export class FrameStore {
 
   put(i, frame, ack = () => {}) {
     if (this.#frames.has(i)) return void ack();
+    this.hold(i, frame);
+    this.#arrived(i, frame);
+    ack();
+  }
+
+  /** Frame `i` held as `frame` from now on, in place of any held: a slice's exact frame over its view frame, unannounced. */
+  hold(i, frame) {
     this.#frames.set(i, frame);
     this.#forget(i);
     while (this.#frames.size > this.#budget) this.#frames.delete(this.#farthest());
     this.#settle(i);
-    this.#arrived(i, frame);
-    ack();
   }
 
   /** A level picture its whole frame replaces. */
@@ -67,7 +74,7 @@ export class FrameStore {
   want(order, decodeFirst = order.length) {
     this.#order = order;
     this.#wanted = new Set(order.slice(0, decodeFirst));
-    const misses = order.filter((i) => !this.#frames.has(i) && !this.withheld.has(i));
+    const misses = order.filter((i) => !this.#frames.has(i) && !this.withheld.has(i) && !this.exactSlices.has(i));
     const decoded = misses.filter((i) => this.#wanted.has(i)).length;
     if (same(misses, this.#owed) && decoded === this.#owedDecoded) return misses;
     this.asked = this.#owed = misses;

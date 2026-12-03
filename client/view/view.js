@@ -121,13 +121,9 @@ export class View {
     this.#worker.postMessage({ kind: "show", i: this.current });
   }
 
-  /** The current frame from the optimal-quality series' exact series, until the reader leaves it or calls `optimal`. */
+  /** The current slice from the optimal-quality series' exact series, from now on. */
   exact() {
     this.#worker.postMessage({ kind: "exact" });
-  }
-
-  optimal() {
-    this.#worker.postMessage({ kind: "optimal" });
   }
 
   setDisplay(display) {

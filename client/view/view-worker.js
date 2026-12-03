@@ -123,7 +123,6 @@ const INTENTS = {
   paired: () => paired.resolve(),
   show: ({ i }) => controller.show(i),
   exact: () => controller.showExact(),
-  optimal: () => controller.showOptimal(),
   display: ({ display }) => controller.setDisplay(display),
   size: ({ size }) => controller.resize(size),
   trigger: () => [controller.client, controller.exactClient].forEach((c) => c?.check()),

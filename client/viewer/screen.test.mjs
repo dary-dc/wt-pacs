@@ -1,6 +1,6 @@
 // node client/viewer/screen.test.mjs — what the page writes of a shown frame says one thing of it.
 import assert from "node:assert/strict";
-import { buttonOf, labelOf, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "./screen.js";
+import { labelOf, lastError, losslessAskable, markOf, metricsText, overlayText, unfoldOnTap } from "./screen.js";
 
 const lossy = { q: 8, g: 16, depth: 10, bitsStored: 12 };
 const about = { route: "htj2k", wireBytes: 2048, decodeMs: 3 };
@@ -37,10 +37,9 @@ assert.deepEqual(labelOf("failed"), { className: "failed", text: "Lossless check
 /** No label word claims a quality the view cannot back, nor calls it lossy (visually-lossless 1 and 2, Amendment 1): only the exact frame's says Lossless. */
 for (const q of ["optimal", "asking", "failed"]) assert.doesNotMatch(labelOf(q).text, /optimal|quality|lossy|visually|✓/i);
 
-/** The button names what a press shows: the view back while the exact frame is asked or shown, else lossless. */
-assert.equal(buttonOf("lossless"), "AV1 view");
-assert.equal(buttonOf("asking"), "AV1 view");
-for (const q of ["optimal", "failed", null]) assert.equal(buttonOf(q), "lossless");
+/** The button is there only where a press asks something: never while the exact frame is asked or shown, nor on a series without a pair. */
+for (const q of ["optimal", "failed"]) assert.equal(losslessAskable(q), true);
+for (const q of ["lossless", "asking", null]) assert.equal(losslessAskable(q), false);
 assert.deepEqual(labelOf(null), { className: "", text: "" });
 
 /** A tap unfolds the status bar and the next tap folds it; a mouse click leaves it as it is, so the desktop is unchanged. */

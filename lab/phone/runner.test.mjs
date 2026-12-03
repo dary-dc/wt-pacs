@@ -100,27 +100,27 @@ test("the fill's rule: every frame, WebCodecs only, no error", () => {
   assert.equal(fillFailure({ error: "connect: refused" }, 2), "connect: refused");
 });
 
-/** A label stand-in that takes the classes of `course` at the given ms after each press. */
-function fakeLabel(courses) {
-  const quality = { className: "optimal", textContent: "Optimal quality" };
+/** A label stand-in that takes the classes of `course` at the given ms after the press, the button hidden with the label where `hides`. */
+function fakeLabel(course, hides = true) {
+  const quality = { className: "optimal", textContent: "AV1 view" };
   const lossless = { hidden: false, click: () => {
-    for (const [ms, c] of courses.shift() ?? []) setTimeout(() => (quality.className = c), ms);
+    for (const [ms, c] of course) setTimeout(() => ((quality.className = c), hides && (lossless.hidden = !["optimal", "failed"].includes(c))), ms);
   } };
   return { quality, lossless };
 }
-const limits = { losslessMs: 300, optimalMs: 100 };
+const limits = { losslessMs: 300 };
 
-/** Lossless within its limit of the first press and Optimal within its limit of the second pass; a late label fails. */
-test("the presses' limits: Lossless within 30 s, Optimal within 10 s", async () => {
-  const ok = fakeLabel([[[10, "asking"], [200, "lossless"]], [[50, "optimal"]]]);
+/** Lossless within its limit of the press, the button then gone; a late label, a failed check or a button left fails. */
+test("the press's limit: Lossless within 30 s, and no button left on it", async () => {
+  const ok = fakeLabel([[10, "asking"], [200, "lossless"]]);
   assert.equal(await pressesFailure(ok.quality, ok.lossless, limits), null);
-  const slow = fakeLabel([[[10, "asking"], [400, "lossless"]]]);
+  const slow = fakeLabel([[10, "asking"], [400, "lossless"]]);
   assert.match(await pressesFailure(slow.quality, slow.lossless, limits), /no Lossless 0.3 s after the press/);
-  const back = fakeLabel([[[10, "asking"], [20, "lossless"]], [[150, "optimal"]]]);
-  assert.match(await pressesFailure(back.quality, back.lossless, limits), /not Optimal quality 0.1 s after the second press/);
-  const failed = fakeLabel([[[10, "asking"], [20, "failed"]]]);
+  const kept = fakeLabel([[10, "asking"], [20, "lossless"]], false);
+  assert.match(await pressesFailure(kept.quality, kept.lossless, limits), /button still shown/);
+  const failed = fakeLabel([[10, "asking"], [20, "failed"]]);
   assert.match(await pressesFailure(failed.quality, failed.lossless, limits), /lossless pressed: failed/);
-  assert.deepEqual([DEFAULTS.losslessMs, DEFAULTS.optimalMs], [30000, 10000]);
+  assert.equal(DEFAULTS.losslessMs, 30000);
 });
 
 /** The runner reads the fill's end, as the rig's `post` does: the two are refused together, and a run names its controller. */
