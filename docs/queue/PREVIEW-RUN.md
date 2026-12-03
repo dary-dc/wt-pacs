@@ -1,11 +1,32 @@
-state: started
+state: done
 started: 2026-12-03 08:46 UTC
-heartbeat: 2026-12-03 11:33 UTC
+heartbeat: 2026-12-03 11:50 UTC
 by: HuiCjsAP
-outputs: claude/preview-vs-preview (rows, verdict)
+outputs: claude/preview-vs-preview f5d9e74c6 (docs/client/evidence/preview-vs-preview.md §10 amendments, §12 result; preview-run/ rows, calibration, predictions, summary, quality, guard, mutants; lab/resolution-preview/); no PR (none asked)
 ## Resume
-Done (claude/preview-vs-preview 078b49e2d): the counted run, 512 loads 09:20-11:29, rows, summary.txt and the guard's
-re-run in docs/client/evidence/preview-run/; calibration and frozen predictions before it; §10 amendments 1-7.
-Running: quality.py on usb_cine, dbts_b1, dbts_c1, dbts_a1 into /home/user/runs/out/quality.jsonl (scipy installed into
-lab/av1/.venv by hand; requirements.txt lacks it).
-Next: quality's placement mutant, §12 Result in preview-vs-preview.md, docs/lines/client.md, the status Result.
+Done. Review row PREVIEW-RUN-REVIEW appended. Nothing merged; the gate not run (lab code and docs only, no PR):
+comment budget ok, the lab's two test files pass.
+## Result
+1. 512 counted loads (16 cells x 4 arms x 8 rounds, Williams order), predictions frozen from a calibration first; no
+   load saturated the relay (peak 58 % of a core), 6 capped (LOSS dbts_c1 desktop exact fills), none errored.
+2. dbts_b1 (phone and desktop): R ÷ V first 0.56 / 0.52 on CLEAN and 0.88 / 0.86 on LTE, decided; viewable 0.46 / 0.45
+   on CLEAN, decided; ties on LTE and LOSS where V was predicted x2.5 and x1.6-1.9 faster.
+3. dbts_c1 desktop: ties on CLEAN; V fills the pinned set x1.87 (LTE) and x3.23 (LOSS) faster. R ÷ E exact ties everywhere.
+4. Quality: V 8-10 dB closer to the whole frame under the painter (55.6 vs 46.1 dB on dbts_b1), more under an area
+   filter; Q1, Q2, T1, T5, T6 hold; Q3, Q4, Q5, T3 refuted; T4 fails on dbts_b1 below G_V (R's prefixes got ~27 Mbit/s,
+   the model used the exact fill's 11).
+5. Verdict (§7): rule 1 holds on 2 of 3 R cells, ties on the third: not met as written, refuted nowhere. Candidate for next
+   week: geometry and the two shares (theory). Friday's default stays view.
+6. Amendments before any counted row (§10): viewable read as held in any form via the worker's metrics; dbts_c1's set 48
+   (the view holds 48, not 69); the guard once a run. The guard failed 3 checks on forms this run does not use.
+7. Fixtures and limits: three DBT volumes of one dataset, one lossy-sourced 512x512 clip; one volume about 2x a phone;
+   one 4-core container, SwiftShader, headless Chromium 158, a userspace relay, no phone, no radio; screens assumed.
+
+For the owner: the resolution preview sends first a half-size but exact copy of each slice (about a quarter of its
+bytes), the AV1 view a full-size lossy copy. On the largest volume the half-size copy reached the screen about twice as
+fast on a fast link and somewhat faster on a mobile-like one, and was never slower; on a lossy link they tied. On a
+smaller volume whose view is unusually small (9 % of the exact bytes against the level's 27 %), the view filled two to
+three times faster on slow links. The view also looks closer to the final frame: about 9 dB, because half-size drops
+detail the screen can still show, and a better painter would not close that gap. So which preview wins depends on how
+the two sizes compare, not on screen geometry alone; that is the rule worth testing on a phone next week. The view
+stays the default. Owner decisions: none.
