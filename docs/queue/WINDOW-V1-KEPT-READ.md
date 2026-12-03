@@ -1,14 +1,13 @@
 state: started
 started: 2026-12-03 00:06 UTC
-heartbeat: 2026-12-03 00:11 UTC
+heartbeat: 2026-12-03 00:15 UTC
 by: Qhb6Aw6J
 outputs: (pending) docs/queue/WINDOW-V1-KEPT-READ.md and docs/queue/WINDOW-V1-KEPT-READ/ on claude/work-ledger
 ## Resume
-Done (pushed): the claim; `WINDOW-V1-KEPT-READ/stamps.patch` (lab-only stamps on `claude/eval-release` 8233112a7: downloader
-`mark()` per stage, cache.read's file/bytes/digest, controller's per-frame stamps, `metrics()` drains them,
-`?cachemem=1` refuses OPFS so the cache holds memory) and `kept-read.mjs` (jump.mjs with arms P, V, M, J2 only).
-Next: in a worktree of claude/eval-release at /home/user/er: `git apply stamps.patch`; `ingest/tools.sh`;
-`cargo build --release -p series-server -p pack-series`; `OUT=lab/av1/data lab/av1/fetch_data.sh dbts_c1`; the two
-client builds; `server/scripts/gen_dev_cert.sh`; ingest dbts_c1 (exact, --codec htj2k) and dbts_c1-q8-g8-cut
-(`--lossy 8 8 --exact-series dbts_c1`) as scripts/demo-series.sh's ingest(); then
-`PARENT=/home/user/er V0=/home/user/er DIR=<series> ID=dbts_c1-q8-g8-cut FORMS=LTE CELLS=J2 ARMS=P,V,M RUNS=9 OUT=rows-c1-lte.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node kept-read.mjs`.
+Done (pushed): claim; `stamps.patch` (lab-only, on claude/eval-release 8233112a7; adds `?cachemem=1` and `?headfirst=1`);
+`kept-read.mjs` (arms P, AA, V, M, H; J2); `stages.py`. Built in /home/user/er (tools, cargo, both clients, dev cert),
+fixtures in /home/user/series (dbts_c1 70.7 MB exact, -q8-g8-cut 6.24 MB; dbts_b1 107.4 MB, -q8-g8 23.2 MB).
+Smoke (1 round, c1 LTE): P 268, V 395, M 335 ms; the OPFS read ~9 ms; the jumped group's decodes 60 ms a frame in P,
+135 in V, with two other groups decoding beside it (all window frames ready at once).
+Running: /tmp/claude-0/kr/run.sh -> /home/user/rows-c1-lte.jsonl then rows-b1-lte.jsonl (9 rounds, 5 arms each).
+If lost: rerun that script after the setup above; then `python3 stages.py rows.jsonl`, write answer.md.

@@ -27,20 +27,33 @@ index 56e5be286..a4df43afc 100644
        /* gone or unreadable: a miss, as a wrong digest is */
      }
 diff --git a/client/transport/downloader.js b/client/transport/downloader.js
-index a9cdf94cb..647375b33 100644
+index a9cdf94cb..e3360f476 100644
 --- a/client/transport/downloader.js
 +++ b/client/transport/downloader.js
-@@ -91,6 +91,9 @@ const arrivals = { bytes: 0, frames: 0 };
+@@ -91,6 +91,11 @@ const arrivals = { bytes: 0, frames: 0 };
  /** ms of goodput the keep part holds ahead of the decode part: T, assumed (ask-model.md §12.3). */
  const KEEP_MS = 10_000;
  
 +/** Lab stamps (WINDOW-V1-KEPT-READ): [epoch ms, stage, frame, detail], drained by `metrics`. */
 +const trace = [];
++/** Lab `headFirst` (WINDOW-V1-KEPT-READ arm H): the want's first group, dispatched alone until it is decoded. */
++let headChain = new Set();
 +const mark = (stage, i, x = null) => trace.push([now(), stage, i, x]);
  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  
  /** `lost`: the session went and its re-dials failed, so the view may ask it once more (docs/client/design.md §Decided). */
-@@ -195,6 +198,7 @@ function grow() {
+@@ -168,6 +173,10 @@ function pump() {
+         fail(index, `frame ${index - 1} of its group did not decode`);
+         continue;
+       }
++      if (headChain.size && !headChain.has(index)) {
++        at += 1;
++        continue;
++      }
+       const d = decoderFor(index);
+       if (!d) {
+         at += 1;
+@@ -195,6 +204,7 @@ function grow() {
  }
  
  function dispatch(d, index, rec) {
@@ -48,7 +61,7 @@ index a9cdf94cb..647375b33 100644
    rec.state = "decoding";
    rec.decoder = d;
    rec.stamps.dispatched = now();
-@@ -262,6 +266,7 @@ function arrived(index, frame) {
+@@ -262,6 +272,7 @@ function arrived(index, frame) {
    if (rec?.state !== "wire") return;
    if (keptAhead(rec, index)) return void keepAhead(index, frame.bytes);
    order.delete(index);
@@ -56,7 +69,7 @@ index a9cdf94cb..647375b33 100644
    if (rec.priority === "ask") forgetEnded();
    rec.stamps.lastByte = lastByteAt;
    rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
-@@ -275,6 +280,7 @@ function inHand(index, rec, bytes) {
+@@ -275,6 +286,7 @@ function inHand(index, rec, bytes) {
      toConsumer({ kind: "frame", index, gen: generation, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps, decoded: false }, [bytes.buffer]);
      return void serveWant();
    }
@@ -64,7 +77,7 @@ index a9cdf94cb..647375b33 100644
    rec.bytes = bytes;
    rec.state = "queued";
    queue[rec.priority].push(index);
-@@ -286,6 +292,7 @@ function inHand(index, rec, bytes) {
+@@ -286,6 +298,7 @@ function inHand(index, rec, bytes) {
  function fromCache(index, priority) {
    if (!cache?.has(index) || records.has(index)) return false;
    record(index, priority, now());
@@ -72,7 +85,7 @@ index a9cdf94cb..647375b33 100644
    read(index, records.get(index));
    return true;
  }
-@@ -294,7 +301,8 @@ function fromCache(index, priority) {
+@@ -294,7 +307,8 @@ function fromCache(index, priority) {
  async function read(index, rec) {
    const gen = generation;
    rec.state = "reading";
@@ -82,15 +95,16 @@ index a9cdf94cb..647375b33 100644
    if (gen !== generation || records.get(index) !== rec) return;
    if (bytes) {
      rec.stamps.cacheRead = now();
-@@ -307,6 +315,7 @@ async function read(index, rec) {
+@@ -307,6 +321,8 @@ async function read(index, rec) {
  /** A want replaces the order and nothing else: what is owed stays owed, and no generation steps. */
  function setWant(indices, decodeFirst = indices.length) {
    order = new Set(wholeGroups(indices.slice(0, decodeFirst)));
++  if (cfg.headFirst) { const [h] = order; headChain = new Set([...order].filter((i) => Math.floor(i / groupLength()) === Math.floor(h / groupLength()))); }
 +  mark("want", [...order][0] ?? -1, [order.size, [...order].slice(0, 12)]);
    keepOrder = cfg.keepAhead && cache ? indices.slice(decodeFirst).filter((i) => !order.has(i)) : [];
    serveWant();
  }
-@@ -385,6 +394,7 @@ function serveWant() {
+@@ -385,6 +401,7 @@ function serveWant() {
    if (!session || session.stats().closed) return;
    for (const i of unsent.slice(0, Math.max(0, cfg.askDepth - owed))) {
      record(i, "ask", now());
@@ -98,15 +112,24 @@ index a9cdf94cb..647375b33 100644
      ask(i, session);
    }
  }
-@@ -673,6 +683,7 @@ function spawn() {
+@@ -673,6 +690,8 @@ function spawn() {
    worker.onmessage = (e) => {
      if (e.data.buffer) session?.releaseWireBuffer(e.data.buffer);
      if (e.data.kind === "done") {
 +      mark("done", e.data.index, d.id);
++      headChain.delete(e.data.index);
        keep(e.data);
        onDone(d);
      }
-@@ -697,7 +708,7 @@ async function start(m) {
+@@ -683,6 +702,7 @@ function spawn() {
+     }
+     else if (e.data.kind === "init-failed") lose(d, e.data.reason);
+     else if (e.data.kind === "failed") {
++      headChain.delete(e.data.index);
+       copies.delete(e.data.index);
+       if (e.data.gen === generation && !uncached(e.data.index)) fail(e.data.index, e.data.reason);
+       onDone(d);
+@@ -697,7 +717,7 @@ async function start(m) {
    // A config field the consumer left out must not clobber the default with `undefined`.
    for (const [k, v] of Object.entries(m.config ?? {})) if (v !== undefined) cfg[k] = v;
    // Awaited before the first want and the dial, so a reopen's opening run asks nothing kept. cache-plan.md §11.6 item 3
@@ -115,7 +138,7 @@ index a9cdf94cb..647375b33 100644
    const count = !cfg.decode ? 0 : cfg.startOnNeed ? Math.min(1, cfg.decoders) : cfg.decoders;
    for (let i = 0; i < count; i++) decoders.push(spawn());
    const ready = decoders.map((d) => d.up);
-@@ -840,7 +851,7 @@ async function command(e) {
+@@ -840,7 +860,7 @@ async function command(e) {
        return void setWant(m.indices, m.decodeFirst);
      }
      if (m.kind === "check") return void watch();
@@ -163,7 +186,7 @@ index 0b9bc6e2c..84c34c138 100644
    }
  
 diff --git a/client/viewer/viewer.js b/client/viewer/viewer.js
-index ac4a9d743..2876f025a 100644
+index ac4a9d743..19bdfead4 100644
 --- a/client/viewer/viewer.js
 +++ b/client/viewer/viewer.js
 @@ -103,6 +103,7 @@ const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, dp
@@ -174,11 +197,12 @@ index ac4a9d743..2876f025a 100644
  paintAfter.then(() => view.paired());
  
  /** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
-@@ -151,6 +152,7 @@ const connectOpts = {
+@@ -151,6 +152,8 @@ const connectOpts = {
    ...groups,
    cache: cacheOf(transport.wt_url, meta),
    keepAhead,
 +  cacheMemory: q.get("cachemem") === "1",
++  headFirst: q.get("headfirst") === "1",
    ...options,
    decoder,
  };

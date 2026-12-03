@@ -1,6 +1,7 @@
 // WINDOW-V1-KEPT-READ: §12.14's J2 (a jump to the last frame 15 s after the decode part's fill), each stage of the
 // jumped frame's path stamped by stamps.patch, three arms on one tree: P (the default: the frame asked of the link),
-// V (?window=v0: read from the OPFS cache), M (V with the cache refused OPFS, so held in memory: no file, same order).
+// V (?window=v0: read from the OPFS cache), M (V with the cache refused OPFS, so held in memory: no file, same order),
+// H (V with the jumped frame's group decoded alone before any other, `headFirst`), AA (P again, the noise arm).
 // From lab/window-v0/jump.mjs (claude/window-v0-timed a27cd9d08); PARENT and V0 both the patched tree.
 //
 //   PARENT=tree V0=tree DIR=demo-series ID=dbts_c1-q8-g8-cut FORMS=LTE CELLS=J2 ARMS=P,V,M RUNS=9 OUT=rows.jsonl \
@@ -26,7 +27,7 @@ const FORMS = {
 };
 // Units: [label, tree, query]. AA is the parent again, the noise rule's A/A arm.
 const UNITS = (env.ARMS || "P,V").split(",").map((u) => ({
-  P: ["P", "parent", ""], AA: ["AA", "parent", ""], V: ["V", "v0", "&window=v0"], M: ["M", "v0", "&window=v0&cachemem=1"], F: ["F", "parent", "&fill=0"],
+  P: ["P", "parent", ""], AA: ["AA", "parent", ""], V: ["V", "v0", "&window=v0"], M: ["M", "v0", "&window=v0&cachemem=1"], H: ["H", "v0", "&window=v0&headfirst=1"], F: ["F", "parent", "&fill=0"],
 })[u]);
 const { order } = await import(path.join(V0, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
