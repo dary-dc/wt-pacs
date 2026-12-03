@@ -38,4 +38,8 @@ volume per system plus `dbts_a2` and `dbts_b_max`. No page or timing run: the pa
 
 ## Gate
 
-GATE_LINE
+`PYTHON=<a venv with ingest/requirements.txt> scripts/gate.sh` on `ade2f4274` (the release tip `759e4a11a` plus this
+branch): every step green up to the decoders' rebuild, which failed only for want of a Docker daemon in the container
+(the branch touches no decoder; the committed builds matched their manifests); the three absence checks after it run
+by hand, each OK. The new steps: the plan's test (3 s) and the WebCodecs check's test (2 s). nginx's equivalence
+skipped by name (no nginx). Log: `claude/work-ledger:docs/queue/SEVERAL-SERIES-SETS/gate.log`.
