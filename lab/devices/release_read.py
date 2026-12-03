@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The release round's rows read: per cell, each measure's medians, paired difference and ratio with their intervals, and the rule's verdict.
 
-usage: release_read.py ROWS.jsonl...      docs/phone-rows/round-3-release.md
+usage: release_read.py ROWS.jsonl...      docs/phone-rows/round-3-release.md, round-3-mobile.md
 """
 import json
 import sys
@@ -13,7 +13,11 @@ from statistics import median
 LATE_MS = 100
 REFRESH_MS = 1000 / 60
 # The arm compared against first. A difference under a tenth of its median is taken as not felt.
-ARMS = {"K": ("first", "reopen"), "G-jump": ("g8", "g1"), "G-scroll": ("g8", "g1"), "T": ("webtransport", "websocket"), "E": ("view", "exact")}
+ARMS = {"K": ("first", "reopen"), "G-jump": ("g8", "g1"), "G-scroll": ("g8", "g1"), "T": ("webtransport", "websocket"), "E": ("view", "exact"),
+        "D": ("view", "exact", "level"), "J": ("filled", "filling")}
+# The phone's crossovers on dbts_b1, Mbit/s: the view turns decode-bound, the level series and then the exact series pass it.
+# claude/link-profiles-map:docs/transport/link-profiles.md §5, derived.
+BANDS = (77, 97, 357)
 TENTH = 0.1
 PHASES = {"f": "scroll to the end", "b": "scroll back", "j": "jump to frame "}
 
@@ -53,14 +57,22 @@ def verdict(of, matters):
 
 
 def pairs(rows, cell):
-    """Each pair's last attempt in which both arms passed."""
+    """Each pair's last attempt in which every arm passed, its opens in ARMS' order."""
     attempts = {}
     for r in rows:
         if r.get("kind") == "open" and r["cell"] == cell and r["ok"]:
             attempts.setdefault((r["pair"], r["attempt"]), {})[r["arm"]] = r
-    last = {pair: arms for (pair, _), arms in sorted(attempts.items()) if len(arms) == 2}
-    a, b = ARMS[cell]
-    return [(arms[a], arms[b]) for _, arms in sorted(last.items())]
+    last = {pair: arms for (pair, _), arms in sorted(attempts.items()) if len(arms) == len(ARMS[cell])}
+    return [tuple(arms[a] for a in ARMS[cell]) for _, arms in sorted(last.items())]
+
+
+def band(pair):
+    """The pair's goodput band, by its fastest open: the one the link, not the decoder, bound."""
+    fastest = max((r.get("goodputMbps") or 0 for r in pair), default=0)
+    edges = (0, *BANDS)
+    low = max(e for e in edges if fastest >= e)
+    high = next((e for e in BANDS if e > low), None)
+    return f"goodput under {high} Mbit/s" if low == 0 else f"goodput {low} Mbit/s and over" if high is None else f"goodput {low} to {high} Mbit/s"
 
 
 def phase_name(step):
@@ -72,6 +84,8 @@ def measures(r):
     """An open's measures, `{name: (value, the difference that matters or None for a tenth)}`."""
     out = {"first picture, ms": (r["firstPictureMs"], None), "fill of the window, ms": (r["fillMs"], None)}
     for p in r["phases"]:
+        if p["step"][0] == "p":
+            out[f"Lossless on frame {p['step'][1:]}, ms"] = (p["presses"][0]["ms"], None)
         if "steps" not in p:
             continue
         ms, name = waits(p["steps"], p["paints"]), phase_name(p["step"])
@@ -151,6 +165,17 @@ def cache_cell(both):
         print(compared(f"Lossless ({presses[0][0]['source']}), then Lossless again ({presses[0][1]['source']}), ms", [x["ms"] for x, _ in presses], [y["ms"] for _, y in presses], None))
 
 
+def compare(a, b):
+    first, second = [measures(x) for x in a], [measures(y) for y in b]
+    for name in [n for n in first[0] if n in second[0]]:
+        print(compared(name, [m[name][0] for m in first], [m[name][0] for m in second], first[0][name][1]))
+
+
+def network(opens):
+    seen = Counter(f"{(r.get('device') or {}).get('technology')} (NR {(r.get('device') or {}).get('nrState')})" for r in opens)
+    print("  network: " + ", ".join(f"{k} {n}" for k, n in seen.most_common()))
+
+
 def main(files):
     for file in files:
         rows = [json.loads(line) for line in Path(file).read_text().splitlines()]
@@ -159,14 +184,20 @@ def main(files):
         print(f"\n== {file}: {len(opens)} opens, {len(failed)} open{'s' * (len(failed) != 1)} failed")
         for r in failed:
             print(f"  {r['cell']} pair {r['pair'] + 1} {r['arm']}: {r.get('failure')}")
-        for cell, (a, b) in ARMS.items():
+        if any("technology" in (r.get("device") or {}) for r in opens):
+            network(opens)
+        for cell, arms in ARMS.items():
             both = pairs(rows, cell)
             if not both:
                 continue
-            print(f"\n{cell}: {a}, then {b}; {len(both)} pairs")
-            first, second = [measures(x) for x, _ in both], [measures(y) for _, y in both]
-            for name in [n for n in first[0] if n in second[0]]:
-                print(compared(name, [m[name][0] for m in first], [m[name][0] for m in second], first[0][name][1]))
+            mobile = any(r.get("goodputMbps") is not None for p in both for r in p)
+            for k in range(1, len(arms)):
+                print(f"\n{cell}: {arms[0]}, then {arms[k]}; {len(both)} pairs")
+                compare([p[0] for p in both], [p[k] for p in both])
+                for name in sorted({band(p) for p in both}) if mobile else ():
+                    within = [p for p in both if band(p) == name]
+                    print(f" {name}: {len(within)} pairs")
+                    compare([p[0] for p in within], [p[k] for p in within])
             for arm in zip(*both):
                 jumps(arm)
             if cell == "K":

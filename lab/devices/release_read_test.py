@@ -94,6 +94,33 @@ class Rows(unittest.TestCase):
         self.assertIn("g8, jump to frame 45: from the wire, held before it in 0 of 6", text)
         self.assertIn("g1, jump to frame 45: from the cache, held before it in 6 of 6", text)
 
+    def test_three_deliveries_compare_the_exact_series_and_the_level_series_each_against_the_view(self):
+        rows = [r for p in range(6) for r in (row("D", p, "view", fill=2400), row("D", p, "exact", fill=9000), row("D", p, "level", fill=2000))]
+        rows += [row("D", 6, "view"), row("D", 6, "exact")]
+        text = self.printed(rows)
+        self.assertIn("D: view, then exact; 6 pairs", text)
+        self.assertIn("D: view, then level; 6 pairs", text)
+        fills = [x for x in text.splitlines() if "fill of the window" in x]
+        self.assertIn("+6600", fills[0])
+        self.assertIn("-400", fills[1])
+
+    def test_the_pairs_are_read_again_by_the_goodput_the_link_gave_its_fastest_open(self):
+        rows = [r for p in range(6) for r in (row("D", p, "view", goodputMbps=20), row("D", p, "exact", goodputMbps=40 if p < 4 else 400),
+                                              row("D", p, "level", goodputMbps=30))]
+        text = self.printed(rows)
+        self.assertIn("goodput under 77 Mbit/s: 4 pairs", text)
+        self.assertIn("goodput 357 Mbit/s and over: 2 pairs", text)
+
+    def test_a_press_during_the_fill_is_compared_with_one_after_it(self):
+        press = lambda ms: [{"step": "p25", "presses": [{"ms": ms, "source": "wire"}]}]
+        rows = [r for p in range(6) for r in (row("J", p, "filled", phases=press(150)), row("J", p, "filling", phases=press(900)))]
+        line = next(x for x in self.printed(rows).splitlines() if "Lossless on frame 25" in x)
+        self.assertIn("+750", line)
+
+    def test_the_network_each_open_saw_is_counted(self):
+        rows = [row("T", p, arm, device={"technology": "LTE", "nrState": "CONNECTED"}) for p in range(2) for arm in ("webtransport", "websocket")]
+        self.assertIn("network: LTE (NR CONNECTED) 4", self.printed(rows))
+
     def test_failed_opens_are_said(self):
         self.assertIn("1 open failed", self.printed([row("T", 0, "websocket", ok=False, failure="no result")]))
 

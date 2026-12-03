@@ -103,6 +103,7 @@ class Mobile(unittest.TestCase):
     def test_the_network_is_its_technology_and_signal_and_nothing_that_names_or_places_it(self):
         self.assertEqual(rr.network(REGISTRY), {"technology": "LTE", "nrState": "CONNECTED", "lteRsrpDbm": -89, "nrSsRsrpDbm": -95})
         self.assertEqual(rr.network(""), {"technology": None, "nrState": None, "lteRsrpDbm": None, "nrSsRsrpDbm": None})
+        self.assertIsNone(rr.network(REGISTRY.replace("rsrp=-89", f"rsrp={rr.UNAVAILABLE}"))["lteRsrpDbm"])
 
     def test_a_phone_on_wifi_is_refused(self):
         with mock.patch.object(rr.Phone, "__init__", lambda self, dial: None):

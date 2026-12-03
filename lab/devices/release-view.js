@@ -20,9 +20,10 @@ export function watch({ controller }) {
   };
 }
 
-/** What was kept since the last `read`, and frame 0's first paint, epoch ms, while it is held. */
+/** What was kept since the last `read`, and the first picture's paint, epoch ms: frame 0's while it is held, else (a level picture its whole replaced) the controller's first shown. */
 export function read({ controller }) {
-  const kept = { shows, paints, firstPainted: controller.store.get(0)?.painted ?? null, held: [...controller.store.keys()].length };
+  const first = controller.store.get(0)?.painted ?? (controller.firstShownMs === null ? null : controller.issuedAt + controller.firstShownMs);
+  const kept = { shows, paints, firstPainted: first, held: [...controller.store.keys()].length };
   shows = [];
   paints = [];
   return kept;
