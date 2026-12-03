@@ -13,6 +13,9 @@ lab/target/
 .venv/
 node_modules/
 
+# A deploy host's own settings (deploy/README.md §From an empty host)
+deploy/.env
+
 # Dev TLS and transport endpoint (generate locally)
 server/dev-cert/*.pem
 client/dev-transport.json

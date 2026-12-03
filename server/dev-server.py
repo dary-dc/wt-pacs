@@ -4,11 +4,12 @@
 import argparse
 import ipaddress
 import json
+import re
 import subprocess
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 # What the pages fetch; the rest of the checkout holds the dev key and .git. deploy/README.md
@@ -28,6 +29,8 @@ def policy(host: str) -> str:
 
 
 VIEWER = {"/", "/client/viewer/index.html"}
+# Under --series-dir, a series by its id: client/README.md §The viewer, *Several series*.
+BY_ID = re.compile(r"/series/([A-Za-z0-9_-]+)/metadata|/wt/([A-Za-z0-9_-]+)/dev-transport\.json")
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -36,6 +39,7 @@ class Handler(SimpleHTTPRequestHandler):
     transport: Path | None = None
     # An optimal-quality series' exact series, by the id its metadata names: client/README.md §Optimal quality, exact on request
     exact: dict[str, Path] = {}
+    series_dir: Path | None = None
     log_requests = False
     revalidate = False
     csp = policy("127.0.0.1")
@@ -44,11 +48,18 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def translate_path(self, path: str) -> str:
-        path = unquote(path.split("?", 1)[0])
+        path, _, query = path.partition("?")
+        path = unquote(path)
         if path == "/":
-            return super().translate_path("/client/viewer/index.html")
+            # A host of several series opens on their list: client/README.md §The viewer, *Several series*.
+            page = "list" if self.series_dir and not parse_qs(query).get("series") else "index"
+            return super().translate_path(f"/client/viewer/{page}.html")
         if path in self.exact:
             return str(self.exact[path])
+        if self.series_dir and path == "/series/index.json":
+            return str(self.series_dir / "index.json")
+        if self.series_dir and (m := BY_ID.fullmatch(path)):
+            return str(self.series_dir / (m[1] or m[2]) / ("metadata.json" if m[1] else "dev-transport.json"))
         if path.startswith("/series/metadata"):
             return str(self.metadata or ROOT / "fixtures" / self.series_name / "metadata.json")
         if path.startswith("/wt/dev-transport.json"):
@@ -63,13 +74,19 @@ class Handler(SimpleHTTPRequestHandler):
             # One write per line: `print` writes the newline apart, and the threads' lines interleaved.
             print(f"GET {self.path}\n", end="", flush=True)
         path = Path(self.translate_path(self.path))
-        if path in (self.metadata, self.transport, *self.exact.values()):
+        if path in (self.metadata, self.transport, *self.exact.values()) or self.by_id(path):
             return super().send_head()
         top = path.relative_to(ROOT).parts[:1] if path.is_relative_to(ROOT) else ()
         if not top or top[0] not in SERVED:
             self.send_error(404)
             return None
         return super().send_head()
+
+    def by_id(self, path: Path) -> bool:
+        """One of the files a series is served by under --series-dir, and none of the bundles beside them."""
+        sd = self.series_dir
+        return sd is not None and ((path.parent == sd and path.name == "index.json")
+                                   or (path.parent.parent == sd and path.name in ("metadata.json", "dev-transport.json")))
 
     def send_header(self, keyword, value):
         super().send_header(keyword, value)
@@ -102,6 +119,8 @@ def main():
     parser.add_argument("--exact-transport", type=Path, help="and the transport file of the server that serves it")
     parser.add_argument("--level-metadata", type=Path, help="and its level series' (client/README.md §Deliveries): its metadata")
     parser.add_argument("--level-transport", type=Path, help="and the transport file of the server that serves it")
+    parser.add_argument("--series-dir", type=Path,
+                        help="serve each series scripts/series-root.sh wrote here by its id, ?series=<id>, and their list at /")
     parser.add_argument("--revalidate", action="store_true",
                         help="no-cache on every response, modules too: docs/client/evidence/stale-client-code.md")
     parser.add_argument("--log-requests", action="store_true", help="print each path asked for (client/viewer/check.mjs)")
@@ -116,6 +135,7 @@ def main():
     Handler.transport = args.transport and args.transport.resolve()
     Handler.log_requests = args.log_requests
     Handler.revalidate = args.revalidate
+    Handler.series_dir = args.series_dir and args.series_dir.resolve()
     Handler.csp = policy(str(args.bind))
     if args.exact_metadata or args.exact_transport:
         if not (args.metadata and args.exact_metadata and args.exact_transport):

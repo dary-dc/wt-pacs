@@ -611,6 +611,20 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   metadata, since the downloader's `start`, which the dial follows, carries the decoder; an optimal-quality series'
   pair is fetched and checked while the session dials (*built 2026-11-24*, DIAL-BEFORE-PAIR; before it the dial waited
   for the pair's two fetches and then the manifest, one round trip each).
+* **Several series.** `?series=<id>` opens one of the series a host serves by **series id**: the head fetches
+  `/series/<id>/metadata` and `/wt/<id>/dev-transport.json` in place of the host's one series, whose two paths the
+  page still preloads, so a page without `?series=` opens as before (*built 2026-12-03*, SEVERAL-SERIES). An id other
+  than letters, digits, `_` and `-` is refused by name before anything is fetched; an id the host does not serve is
+  refused with the path that answered 404. A host serves several with one `series-server --root`:
+  `scripts/series-root.sh` lays each `<id>.sbnd` under it and writes each id's metadata and transport file, the latter
+  naming that series' own session URL, which also keys its cache, so two series of one host keep their frames apart.
+  An AV1 view's exact and level series are ids of the same host, so the pair needs no second server. Such a host opens
+  on their list: its `/` without `?series=` links each id with its modality, frames and size (`viewer/list.html`,
+  `/series/index.json`), and the viewer under `?series=` shows a link back to it; a host of one series opens it at `/`
+  and shows none (Amendment 7 of `claude/work-ledger:docs/queue-2026-11-30.md`, *built 2026-12-03*,
+  SEVERAL-SERIES-FIX). `server/dev-server.py --series-dir` and the web image (`EVERY_SERIES`,
+  [`deploy/README.md`](../deploy/README.md) §Several series) serve them alike; `viewer/series-check.mjs`, run by the
+  gate, opens two series of one host and one of another.
 * **Frames.** Decoded frames are kept in memory by index. Behind them the downloader keeps each frame's coded bytes
   once its decode did not fail (`transport/cache.js`, *built 2026-12-01*,
   [`docs/client/evidence/cache-plan.md`](../docs/client/evidence/cache-plan.md) §11): a file a frame in OPFS, their
@@ -667,7 +681,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `?mutate=`) is a lab parameter too: the viewer check's modules, `lab/viewer/check-page.js` and `check-view.js`,
   load through `lab/viewer/hooks.js`, and the view worker imports the latter by the URL its `lab` setting names.
   `?check=cine` adds a 1.5 s cine to the check; `?cine=` is the lab's (N seconds after the fill, `lab/viewer/levers.js`).
-  `?fill=`, `?overlay=`, `?metrics=` and `?client=` (`ts`, `wasm` or `ws`, the WebSocket; [`docs/CLIENTS.md`](../docs/CLIENTS.md)
+  `?series=`, `?fill=`, `?overlay=`, `?metrics=` and `?client=` (`ts`, `wasm` or `ws`, the WebSocket; [`docs/CLIENTS.md`](../docs/CLIENTS.md)
   §Choosing the client) are the page's own.
 * **Its policy.** The page and every script it loads carry a Content-Security-Policy ([`deploy/README.md`](../deploy/README.md)
   §What must be preserved exactly): scripts from the page's origin alone, connections to it and the transport.

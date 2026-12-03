@@ -29,6 +29,7 @@ class DevServer(unittest.TestCase):
             "README.md": "readme",
             "client/page.html": "<p>page",
             "client/viewer/index.html": "<p>viewer",
+            "client/viewer/list.html": "<p>list",
             "client/module.js": "export {};",
             "lab/bench.html": "<p>bench",
             "fixtures/us_cine_smoke/metadata.json": '{"frameCount": 1}',
@@ -102,6 +103,51 @@ class DevServer(unittest.TestCase):
                 self.assertEqual(self.get("/wt/s2/dev-transport.json")[0], 404)
             finally:
                 dev_server.Handler.exact = {}
+
+    def test_a_host_of_one_series_opens_it(self):
+        """Without --series-dir `/` is the viewer, whatever the query."""
+        for path in ["/", "/?metrics=1"]:
+            with self.subTest(path=path):
+                self.assertEqual(self.get(path)[2], b"<p>viewer")
+
+    def test_several_series_by_id(self):
+        """Under --series-dir each series scripts/series-root.sh wrote answers by its id, with the list of ids; an
+        unknown id, a dotted one, the bundles and the server's tree do not."""
+        with tempfile.TemporaryDirectory() as other:
+            studies, out = Path(other) / "studies", dev_server.ROOT / "target/several"
+            studies.mkdir()
+            for sid, n in [("a1", 3), ("b-2", 5)]:
+                (studies / f"{sid}.sbnd").write_text("BUNDLE")
+                (studies / f"{sid}.metadata.json").write_text(f'{{"frameCount": {n}}}')
+            (studies / "lone.sbnd").write_text("BUNDLE")
+            for sid in ["a.1", "x" * 23]:
+                (studies / f"{sid}.sbnd").write_text("BUNDLE")
+                (studies / f"{sid}.metadata.json").write_text('{"frameCount": 1}')
+            root = subprocess.run(["sh", str(Path(__file__).parents[1] / "scripts/series-root.sh"), studies, out, "https://h:4433/", "ab"],
+                                  check=True, capture_output=True, text=True)
+            for sid in ["a.1", "x" * 23]:
+                with self.subTest(skipped=sid):
+                    self.assertIn(f"series-root: {sid} skipped", root.stderr)
+                    self.assertFalse((out / sid).exists())
+            # An id is ASCII wherever it is read: a non-ASCII name the script would never write is still not served.
+            (out / "é").mkdir(exist_ok=True)
+            (out / "é/metadata.json").write_text("{}")
+            dev_server.Handler.series_dir = out.resolve()
+            try:
+                self.assertEqual(self.get("/")[2], b"<p>list", "a host of several series opens on their list")
+                self.assertEqual(self.get("/?series=a1")[2], b"<p>viewer")
+                self.assertEqual(self.get("/list")[0], 404, "the list has one address")
+                self.assertEqual(self.get("/series/index.json")[2], b'["a1", "b-2"]\n')
+                self.assertEqual(self.get("/series/b-2/metadata")[2], b'{"frameCount": 5}')
+                self.assertEqual(self.get("/wt/a1/dev-transport.json")[2],
+                                 b'{"wt_url": "https://h:4433/id/6131", "cert_sha256": "ab", "client": "ts"}\n')
+                for path in ["/series/lone/metadata", "/series/../metadata", "/series/a.1/metadata", "/wt/zz/dev-transport.json", "/series/%C3%A9/metadata",
+                             "/target/several/root/id/6131.sbnd"]:
+                    with self.subTest(path=path):
+                        self.assertEqual(self.get(path)[0], 404)
+                self.assertTrue((out / "root/id/622d32.sbnd").resolve().samefile(studies / "b-2.sbnd"))
+            finally:
+                dev_server.Handler.series_dir = None
 
     def test_a_catalog_and_a_page_are_revalidated(self):
         """Metadata and pages carry `no-cache` beside their validator; a module keeps heuristic caching."""

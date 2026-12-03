@@ -30,4 +30,6 @@ done
 node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --cine --tabs
 # The resolution preview, a level series beside the exact one: client/README.md §Deliveries.
 node client/viewer/level-check.mjs
+# Several series of one host, ?series=<id>: client/README.md §The viewer, *Several series*.
+node client/viewer/series-check.mjs
 echo "SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)"

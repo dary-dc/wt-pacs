@@ -3,10 +3,19 @@
 {
   const q = new URLSearchParams(location.search);
   const asked = ["opts", "wt", "hash", "metadata", "post", "origin", "busy", "cine", "check", "deadline", "mutate", "trace", "settle", "after"].filter((k) => q.has(k));
-  globalThis.viewerLab = !asked.length ? Promise.resolve({ opts: {} }) : import("/lab/viewer/levers.js").then((m) => m.levers(q), () => {
-    throw new Error(`refused: ?${asked.join(", ?")} — lab parameters, which this host does not honour`);
+  // `?series=<id>`, one of several series on this host, else the one it serves: client/README.md §The viewer, *Several series*.
+  const id = q.get("series");
+  const named = id === null || /^[\w-]+$/.test(id);
+  globalThis.viewerSeries = id === null ? { metadata: "/series/metadata", transport: "/wt/dev-transport.json" }
+    : { metadata: `/series/${id}/metadata`, transport: `/wt/${id}/dev-transport.json` };
+  globalThis.viewerLab = !named ? Promise.reject(new Error(`refused: series ${JSON.stringify(id)} — one name of letters, digits, _ and -`))
+    : !asked.length ? Promise.resolve({ opts: {} }) : import("/lab/viewer/levers.js").then((m) => m.levers(q), () => {
+      throw new Error(`refused: ?${asked.join(", ?")} — lab parameters, which this host does not honour`);
+    });
+  globalThis.viewerMetadata = globalThis.viewerLab.then((lab) => fetch(lab.metadata ?? viewerSeries.metadata)).then((r) => {
+    if (!r.ok) throw new Error(`refused: ${r.url} answered ${r.status}`);
+    return r.json();
   });
-  globalThis.viewerMetadata = globalThis.viewerLab.then((lab) => fetch(lab.metadata ?? "/series/metadata")).then((r) => r.json());
   const link = (rel, href, as) => {
     const l = Object.assign(document.createElement("link"), { rel, href, crossOrigin: "anonymous" });
     if (as) l.as = as;
@@ -18,7 +27,10 @@
     ws: ["/client/transport/ts/dist/ws-session.js"],
     wasm: ["/client/transport/wasm/session-adapter.js", "/client/transport/wasm/pkg/transport_wasm.js", "/client/transport/wasm/pkg/transport_wasm_bg.wasm"],
   };
-  globalThis.viewerTransport = globalThis.viewerLab.then((lab) => lab.transport ?? fetch("/wt/dev-transport.json").then((r) => r.json())).then((t) => {
+  globalThis.viewerTransport = globalThis.viewerLab.then((lab) => lab.transport ?? fetch(viewerSeries.transport).then((r) => {
+    if (!r.ok) throw new Error(`refused: ${r.url} answered ${r.status}`);
+    return r.json();
+  })).then((t) => {
     const client = q.get("client") ?? t.client ?? "ts";
     if (!Object.hasOwn(CLIENTS, client)) throw new Error(`refused: client ${JSON.stringify(client)} — ts, wasm or ws`);
     if (client === "wasm") for (const f of CLIENTS.wasm) link("preload", f, f.endsWith(".wasm") ? "fetch" : "script");
