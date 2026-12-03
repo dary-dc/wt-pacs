@@ -1,0 +1,6 @@
+OK: no telemetry surface in default client artifacts
+client/scripts/check_telemetry_absent.sh exit 0
+OK: no telemetry symbols, no lab controller and no lab lever in default build
+server/scripts/check_telemetry_absent.sh exit 0
+OK: no lab crate, source or module in the images or the default build; lab/ only through head.js's gate
+scripts/check_lab_absent.sh exit 0
