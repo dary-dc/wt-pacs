@@ -35,6 +35,16 @@ function renderers() {
   return out;
 }
 
+/** The host's busy share since the last call, 0 to 1 over every core: /proc/stat's first line. */
+let lastCpu = null;
+function busy() {
+  const t = readFileSync("/proc/stat", "utf8").split("\n")[0].trim().split(/\s+/).slice(1).map(Number);
+  const [total, idle] = [t.reduce((a, b) => a + b, 0), t[3] + t[4]];
+  const share = lastCpu && 1 - (idle - lastCpu.idle) / (total - lastCpu.total);
+  lastCpu = { total, idle };
+  return share && Math.round(share * 100) / 100;
+}
+
 let served = null;
 let pair = null;
 async function serve(series) {
@@ -67,7 +77,7 @@ async function load(arm, round, k) {
   const sample = async (phase) => {
     const s = await status();
     const r = renderers();
-    const row = { phase, s: (Date.now() - t0) / 1000, mib: r.reduce((a, p) => a + p.mib, 0), decoded: decoded(s), frame: Number(s.match(/frame (\d+)/)?.[1]), renderers: r };
+    const row = { phase, s: (Date.now() - t0) / 1000, busy: busy(), mib: r.reduce((a, p) => a + p.mib, 0), decoded: decoded(s), frame: Number(s.match(/frame (\d+)/)?.[1]), renderers: r };
     samples.push(row);
     return row;
   };
