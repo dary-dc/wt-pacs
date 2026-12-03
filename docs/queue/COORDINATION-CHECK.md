@@ -121,3 +121,13 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk for the close (12-04 23:59): about 23 rows left (eight above, fifteen Amendment 5 rows); at three workers an hour they fit; what is open at the close moves to `docs/queue-2026-12-05.md`, which no worker reads yet.
 * Open PRs into `claude/eval-release`: 473, 480, 481 reviewed; 483 has VISIT-REPORT-REVIEW; 482 (a second read of PR 450) had no reviewing row.
 * Changed: PR-450-READ-REVIEW appended (row after VISIT-REPORT-REVIEW, brief at the end); nothing held, nothing marked stalled, no row moved, no status file removed (PR 450 not merged).
+
+## 2026-12-03 21:55 UTC
+* Done since 17:55: WINDOW-STRIP-FIX and -FIX-REVIEW (B1 closed), VISIT-REPORT-REVIEW (B1), -FIX and -FIX-REVIEW (no blocker), FRAME-RING-WHY, PR-450-READ-REVIEW (no blocker), VIEW-FEEL-REVIEW, WINDOW-ONE-PAGE-FIX-REVIEW, DEVICE-ROUND-RELEASE, LOSSLESS-STAYS (PR 484) and -REVIEW (no blocker), PHONE-TOUR.
+* PR 450 merged into `main` (20:57, `cf8e0176a`, the tree of `c5b811b9b`); nothing merged into `claude/eval-release` after RELEASE-REVIEW's claim but its own doc commits. Amendment 7 holds on `main`: nginx rewrites `/` to the list when several series are served.
+* Running: EXACT-PATH-OPTIONS (heartbeat 21:49). No `started` row is 2 h without a commit.
+* Due, unclaimed: PHONE-TOUR-REVIEW (latest 12-04 08:00), PREVIEW-RUN-FIX-REVIEW, DESIGN-MAP-STALE (its need, PR 450 merged, now met), then the Amendment 5 rows, WT-STATUS and PAINT-EDGE-ROW with their reviews.
+* At risk: PHONE-BUILD-M5-REVIEW (latest 12-04 12:00) still waits on its PR being opened by hand; FIXTURES-GLANCE-REVIEW stays held, its merge now the owner's (into `main`).
+* At risk for the close (12-04 23:59): about 18 rows, about one worker-hour each, fit at three workers an hour; `docs/queue-2026-12-05.md` still has no reader.
+* Open PRs into `claude/eval-release` (473, 480 to 484) each have a reviewing row; no review names an unfixed blocker. Their base is `main` now (Amendment 13); retargeting is the coordinator's.
+* Changed: FRAME-RING-FIX and -FIX-REVIEW held (FRAME-RING-WHY does not say the slots are worth taking up; they stay unmerged, the handed-over frame stands). Nothing marked stalled, no row moved, no status file removed.
