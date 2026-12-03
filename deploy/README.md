@@ -55,7 +55,8 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   (a 10-day self-signed one, pinned by hash, minted at each start when `TLS_DIR` holds none) is for a host without a name
   and its loopback: no WebSocket can use it.
 * **ARM64**: the four base images are pinned by multi-platform digests that carry `linux/arm64`, and the WASM client's
-  build fetches binaryen for the builder's architecture, so the same `build` runs there. A server compiled off the host:
+  build fetches binaryen for the builder's architecture, so the same `build` should run there (*derived*: an emulated ARM64
+  build of the web image passed the binaryen step's predecessors here and was not run to its end). A server compiled off the host:
   §A server compiled outside the image, and `build-arm64.sh`.
 
 ## The checks from outside
@@ -103,7 +104,7 @@ passed with `--webtransport-developer-mode`, which lifts that rule for WebTransp
 certificate needs no flag (*derived*, not run). Each fix was mutated: without the `/supplied` mount the WebSocket check
 fails (1006); with the check's old URL join, `?series=` is lost and no result comes.
 *Not run here*: a public name and a real authority's renewal; the host's firewall (no ufw in the container); the ARM64
-build to its end (below, *ARM64*); rootless podman with `compose.host.yml`.
+build to its end (above, *ARM64*); rootless podman with `compose.host.yml`.
 
 ## The shape
 
