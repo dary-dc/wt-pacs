@@ -6,6 +6,7 @@ import { View } from "/client/view/view.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
 import { labelOf, losslessAskable, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
+import { touchOn } from "/client/viewer/touch.js";
 import { choice, choose, deviceOf, download, offered, reportOf, send, softwareRenderer } from "/client/viewer/visit-report.js";
 
 const q = new URLSearchParams(location.search);
@@ -309,26 +310,31 @@ canvas.addEventListener("wheel", (e) => {
   else show(view.current + Math.sign(e.deltaY));
 }, { passive: false });
 
-/** A primary drag moves window and level, a secondary or shift drag pans: pointer events, so a touch drags too. */
+/** A mouse's or a pen's primary drag moves window and level, a secondary or shift drag pans; a finger is `touch.js`'s. */
 let drag = null;
-canvas.addEventListener("pointerdown", (e) => {
-  if (shown?.i !== view.current) return;
-  canvas.setPointerCapture(e.pointerId);
-  drag = { x: e.clientX, y: e.clientY, pan: e.button !== 0 || e.shiftKey, voi: shown.window, pose };
-});
-canvas.addEventListener("pointermove", (e) => {
-  if (!drag) return;
-  const dx = e.clientX - drag.x;
-  const dy = e.clientY - drag.y;
-  if (drag.pan) pose = { ...drag.pose, panX: drag.pose.panX + dx, panY: drag.pose.panY + dy };
+const dragFrom = (x, y, pan) => (shown?.i === view.current ? { x, y, pan, voi: shown.window, pose } : null);
+function dragTo(d, x, y) {
+  const dx = x - d.x;
+  const dy = y - d.y;
+  if (d.pan) pose = { ...d.pose, panX: d.pose.panX + dx, panY: d.pose.panY + dy };
   else {
-    const k = Math.max(drag.voi.width, 1) / 256;
-    userVoi = { ...drag.voi, width: Math.max(1, drag.voi.width + dx * k), center: drag.voi.center + dy * k };
+    const k = Math.max(d.voi.width, 1) / 256;
+    userVoi = { ...d.voi, width: Math.max(1, d.voi.width + dx * k), center: d.voi.center + dy * k };
   }
   display();
+}
+canvas.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "touch" || shown?.i !== view.current) return;
+  canvas.setPointerCapture(e.pointerId);
+  drag = dragFrom(e.clientX, e.clientY, e.button !== 0 || e.shiftKey);
 });
+canvas.addEventListener("pointermove", (e) => drag && dragTo(drag, e.clientX, e.clientY));
 canvas.addEventListener("pointerup", () => (drag = null));
 canvas.addEventListener("pointercancel", () => (drag = null));
+touchOn(canvas, document.getElementById("finger"), {
+  slices: n, current: () => view.current, show, pause: () => view.playing && toggleCine(),
+  level: { from: (x, y) => dragFrom(x, y, false), to: dragTo }, pose: () => pose, setPose: (p) => ((pose = p), display()),
+});
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("resize", () => view.resize(size()));
 

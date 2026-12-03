@@ -118,6 +118,7 @@ they start with `../`.
 | 256 MiB of decoded frames a tab stays the line above which a read counts a cost; every memory difference is reported in full beside it | 2026-12-01 | the same |
 | One scroll window mechanism, the fill its case where the whole series fits the link's budget, whole groups asked; built behind a URL setting and made the default only if its pre-registered rule finds it better and stable | 2026-12-02 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 4; `claude/window-v0:docs/client/evidence/ask-model.md` §12 (design, not built) |
 | A slice asked lossless once is shown lossless from then on, for the rest of the series' viewing: no second press, no button back to the view | 2026-12-03 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 13; [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request; [`a-slice-asked-exact.md`](evidence/a-slice-asked-exact.md) |
+| On a touch screen one finger on the picture scrolls the slices by the distance it moves (8 CSS px a slice, every series), every slice in turn; two fingers pinch and pan; a button turns one finger into window and level | 2026-12-03, the owner | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 14; [`finger-scroll.md`](evidence/finger-scroll.md) (built, not tried on a phone) |
 
 ## Open
 

@@ -29,6 +29,11 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **A finger scrolls the slices** (2026-12-03, `claude/finger-scroll` from `claude/release-next` `c2176f34b`; Amendment 14
+  of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
+  §The viewer, *Touch on the picture*; sources, the distance's reason, the browser check and what a hand must check on a
+  phone in [`../client/evidence/finger-scroll.md`](../client/evidence/finger-scroll.md). Its review merges it into
+  `claude/release-next`; not tried on a phone.
 * **The phone tour** (PHONE-TOUR, 2026-12-03, `claude/phone-tour` from `main` with `claude/view-feel` and `claude/memory-churn`; a tool,
   never merged): `lab/devices/tour.sh phone` makes the phone's Chrome walk `dbts_b1` at Q 24 G 16, at Q 8 G 1 with *Lossless* once,
   as the resolution preview, lossless only, and `uscine_crc1`'s cine, with a card between parts and one line of the open's own times
