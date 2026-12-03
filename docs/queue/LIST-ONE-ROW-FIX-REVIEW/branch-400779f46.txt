@@ -1,0 +1,18 @@
+ROW ["bad","OT","4 frames","160×160","AV1 view of lone"]
+  LINK "bad" /?series=bad -> frame 1 of 4 · client ts · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec av1 · renderer ANGLE (Google, Vulkan 1.3.0 (Swift
+ROW ["dbt","OT","4 frames","160×160","AV1 view, single frames · AV1 view, groups of 8 · exact series · resolution preview"]
+  LINK "AV1 view, single frames" /?series=dbt-q8-g1 -> frame 1 of 4 · client ts · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec av1 · renderer ANGLE (G
+  LINK "AV1 view, groups of 8" /?series=dbt-q8-g8 -> frame 1 of 4 · client ts · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec av1 · renderer ANGLE (Goo
+  LINK "exact series" /?series=dbt-q8-g1&delivery=exact -> frame 1 of 4 · client ts · delivery exact · received 4, exact 4, not exact 0, no digest 0 · routes: htj2k 4 · codec htj2k · renderer AN
+  LINK "resolution preview" /?series=dbt-q8-g1&delivery=level -> frame 1 of 4 · client ts · delivery level · received 4, exact 4, not exact 0, no digest 4 · routes: htj2k-level 4, htj2k 4 · codec
+ROW ["lone","OT","4 frames","160×160",""]
+  LINK "lone" /?series=lone -> frame 1 of 4 · client ts · delivery view · received 4, exact 4, not exact 0, no digest 0 · routes: htj2k 4 · codec htj2k · renderer ANGLE (Google, Vulkan 1.3.0 (Sw
+ROW ["orph-q8-g8","OT","4 frames","160×160","AV1 view of gone"]
+  LINK "orph-q8-g8" /?series=orph-q8-g8 -> frame 1 of 4 · client ts · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec av1 · renderer ANGLE (Google, Vulka
+ROW ["ref-q8-g8","OT","4 frames","160×160","AV1 view of ref"]
+  LINK "ref-q8-g8" /?series=ref-q8-g8 -> frame 1 of 4 · client ts · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec av1 · renderer ANGLE (Google, Vulkan 
+ROW ["ref","OT","4 frames","160×160",""]
+  LINK "ref" /?series=ref -> frame 1 of 4 · client ts · delivery view · received 4, exact 0, not exact 0, no digest 4 · routes: htj2k 4 · codec htj2k · renderer ANGLE (Google, Vulkan 1.3.0 (Swif
+ROW ["us","OT","4 frames","160×160","AV1 view · exact series"]
+  LINK "AV1 view" /?series=us-q8-g8 -> frame 1 of 4 · client ts · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec av1 · renderer ANGLE (Google, Vulkan 1.
+  LINK "exact series" /?series=us-q8-g8&delivery=exact -> frame 1 of 4 · client ts · delivery exact · received 4, exact 4, not exact 0, no digest 0 · routes: htj2k 4 · codec htj2k · renderer ANG
