@@ -37,8 +37,10 @@ are the smoother at a reading pace, skip nothing in a fast scroll while the phon
 
 **The slots** (`claude/frame-ring`) hold a fixed ceiling but measured no better than handed-over frames on the release; the owner wants to know why: FRAME-RING-WHY.
 
-**Still to run on the owner's laptop**: DEVICE-ROUND-RELEASE's desktop half (`claude/device-round-3`, `lab/devices/release_round.sh desktop`, 0 of 60 pairs, about 35 minutes with the laptop left alone, ports
-4433-4435 and 8765-8767 free), with a local session; its report goes into `docs/queue/DEVICE-ROUND-RELEASE.md`.
+**The laptop's half of DEVICE-ROUND-RELEASE ran** (12-03, 60 of 60 pairs, read in its status file). Scrolling back at 25 a second, the Q 8 view in single frames skips no slice on the laptop and groups
+of 8 skip 8; on the phone neither holds (*The phone's answer*, above). No round is owed.
+
+**Amendment 13** (12-03, 20:10): a slice asked lossless stays lossless, for the next release (LOSSLESS-STAYS, then its review, then the owner's word); the slider, Home and End stay as they are.
 
 **Running unattended**: three queue workers an hour (minutes 5, 25, 45) and the coordination check. To start one by hand, `run` its trigger, the next only after the last one's claim; a
 row waits 20 minutes after its inputs moved unless an amendment or its row lifts it.
