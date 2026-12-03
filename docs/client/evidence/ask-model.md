@@ -424,6 +424,10 @@ Fetched 2026-11-22; sha256 of the file as fetched.
 * **S7** W3C, *Device Memory API*, "W3C Discontinued Draft, 20 October 2026",
   `https://www.w3.org/TR/2026/DISC-device-memory-1-20261020/` (fetched as `https://www.w3.org/TR/device-memory/`),
   *Status of this document*, `9101a1a4c32a6e0d4261c8295521e870ecf2b90999661708d13c6f24235a46d3`.
+* **S8** The same volume as S1, §4.16.4.2.2.6.5 *Scrolling* (lines 6790–6817), under §4.16.4.2.2.6 *Display of Images
+  for Basic Image Review*, and Table 4.16.4.1.3.3.1.2-1 *SOP Classes for Basic Image Review Profile* (it lists "Ultrasound
+  Multi-frame Image Storage", 1.2.840.10008.5.1.4.1.1.3.1); fetched 2026-12-03 by WINDOW-V1-PATH, the same sha256 as S1.
+  A basic review profile, like S2.
 
 Not read: the ACR–AAPM–SIIM practice parameter and AAPM report 260 (quoted in the files linked above, not here).
 
@@ -974,7 +978,7 @@ CACHE-INV-QUOTA's result; [`../../WIRE.md`](../../WIRE.md) §An ask during a fil
                                                                     │
             decoders: the reader's frame alone first, then the order; never more queued than they finish
                       before it is needed (rule 4)  ──► store (256 MiB) ──► paint, under its own number (rule 6)
-            scrolling a DBT view: the reader held at the display's pace, no slice skipped (S1; O1 (d) recommended)
+            scrolling: the reader held at the display's pace, no slice skipped (S1, S8; O1 (d) recommended)
 
  frame:  0 ............ [tail][c][==== ahead ====][ - - - - keep: coded, not decoded - - - - ] ......... n-1
                          └──────── W decoded ────────┘└──────────── ≤ G·T bytes ──────────────┘
@@ -1000,7 +1004,7 @@ decode part is held.
 | --- | --- | --- | --- | --- | --- | --- |
 | **opening** | the first frame is the opening ask | the opening run is the decode part | first picture one frame at G 1 | the want's order | starts when the decode part has arrived (§12.1 rule 3) | nothing until the first frame |
 | **moving** | the reader's frame, then ahead, then the tail | each want's new frames join the run behind | one decode a step at G 1 | ahead first; nothing queued past the decoders' reach | runs ahead at rank 3 | the reader's frame |
-| **outrun** (the reader faster than link or decoders) | the frame under the reader asked at rank 1 above the runs | the run is not ended; frames passed on the wire land in the cache | — | scrolling DBT under O1 (d): nothing is passed, the reader's position goes no further than the slice after the one painted; under (a)–(c), frames passed leave the decode queue undecoded (bytes kept) | unchanged | (d): every slice in order, at the display's pace; (a): the last painted frame, labelled as itself, passed frames not painted late |
+| **outrun** (the reader faster than link or decoders) | the frame under the reader asked at rank 1 above the runs | the run is not ended; under (a)–(c), frames passed on the wire land in the cache (under (d) none is passed) | — | scrolling DBT under O1 (d): nothing is passed, the reader's position goes no further than the slice after the one painted; under (a)–(c), frames passed leave the decode queue undecoded (bytes kept) | unchanged | (d): every slice in order, at the display's pace; (a): the last painted frame, labelled as itself, passed frames not painted late |
 | **turning** | the tail is now ahead | — | at G 8 a turn's frame needs its group's chain (~1.1 s on one phone, §12.4, D); at G 1 one decode | the tail is already decoded: the first steps cost no decode | the keep part's direction flips after two steps (today's rule) | the reader's frame |
 | **resting** | nearest first both sides, the reader's frame on top | — | — | — | runs | the reader's frame; the exact frame on request (O3) |
 | **jump** (a guard, READER) | the jump's frame at rank 1 above the decode and keep runs | the run resumes behind it, not re-asked | one frame's bytes and one decode at G 1 | the jumped frame decodes alone first | the window is rebuilt around the reader; the skipped path is not fetched (idea 5) | the last painted frame, labelled, until the jump's |
@@ -1016,7 +1020,7 @@ the view worker's clock and needs nothing more.
 | quantity | value | fixed by |
 | --- | --- | --- |
 | **W**, frames decoded | 256 MiB ÷ a decoded frame (`memoryWindow`): `dbts_b1` 15 at G 1 (16 at G 8, the two-group floor), `dbts_c1` 54 of 69; `dbts_a1` and clips hold the series | the device's memory, the owner's line (Amendment 2, Q5) |
-| **tail**, frames of W behind a moving reader | ⌈0.3·W⌉, at least one group: 5 of `dbts_b1`'s 15 | **A**, the earliest sketch's 70/30. The reason for a tail at G 1 is latency, not rate: a turn's first frame, if not decoded, waits one decode, 133–135 ms on the one phone (READER §3's d, M), above the 100 ms line; held decoded it waits none. Today's default window already holds ~7 of W 15 behind (centred, below); judged by READER's R2 turn legs |
+| **tail**, frames of W behind a moving reader | ⌈0.3·W⌉, at least one group: 5 of `dbts_b1`'s 15 | **A**, the earliest sketch's 70/30. The reason for a tail at G 1 is latency, not rate: a turn's first frame, if not decoded, waits one decode, 133–135 ms on the one phone (READER §3's d, M), above the 100 ms line; held decoded it waits none. Today's default window holds exactly 7 of W 15 behind (centred, step 5; corrected in place by WINDOW-V1-PATH, §13.12 N1); judged by READER's R2 turn legs |
 | **T**, the keep part's horizon | ~30 s | a reader's time on a DBT volume, 24–44 s (S-T), ~33 s a view of a 66 s two-view case (S-C) (READER §5, D); for DBT any T that fills is free, since every slice is shown on a read-through |
 | **G**, goodput | a run's wire bytes over its first byte to its last, the latest run | the link; measured on bytes the transport delivers, not on arrivals that wait for a decoder slot (KEPT-READ §4.2) |
 | **the commit bound**, what stands before an ask | after rules 1 and 2: one RTT plus Q, the link's own queue: ~0 on LTE and LOSS, up to 0.36 s DEEP103 and 0.8 s DEEP18 (COMMIT §2, T); plus the asked frame's own bytes (one frame at G 1, 0.47 MB) | the transport (rank, ranks 1–3 only; the exact frame's own session is bounded by Q plus its share of the link, T) and the link (Q); today on the shared stream: min(6 MiB, quinn's 10 MB, the run's remainder), seconds on LOSS (COMMIT §3, M fitted) |
@@ -1030,9 +1034,9 @@ the view worker's clock and needs nothing more.
 | 1 | the status line names the frame painted, beside the reader's position (rule 6) | client, the page | no time changes; a correctness fix | — |
 | 2 | DBT views coded at G 1 (rule 3) | ingest setting only (`--lossy 8 1`), no code | +1.2 % bytes on `dbts_b1` (M, GROUPS); J3 −4 chained decodes, a phone's turn ~1.1 → ~0.13 s, backward waits spread a frame at a time (D/T, GROUPS §4) | at G 1 nothing in code, while clips use groups |
 | 3 | the decode queue follows the want (rule 4, first half) | `downloader.js` | the phone's 25-a-second scroll: the last step's picture within about one decode, not 0.4–0.9 s after the stop (T; SCROLL-BACKLOG times it); under O1 (d) it acts on jumps only, since a held reader drops nothing | the backlog |
-| 3b | scrolling a DBT view, the reader held at the display's pace (O1 (d), S1) | client, the page and `controller.js` | the painted share 1 by construction; the label and the picture never part; the gesture moves at most the display's pace: ~21 slices a second on the phone from the cache (D, its decode rate), and on a first pass from the wire as fast as the link brings frames (the phone's first pass painted 6 frames where the hand asked 25, M, G-scroll cell as SCROLL-BACKLOG's brief reads it) | the backlog, on a scroll |
+| 3b | scrolling, the reader held at the display's pace (O1 (d), S1; a clip too if O1's clip half is taken, S8) | client, the page and `controller.js` | the painted share 1 by construction; the label and the picture never part; the gesture moves at most the display's pace: ~21 slices a second on the phone from the cache (D, its decode rate), and on a first pass from the wire as fast as the link brings frames (the phone's first pass painted 6 frames where the hand asked 25, M, G-scroll cell as SCROLL-BACKLOG's brief reads it) | the backlog, on a scroll |
 | 4 | the reader's frame decoded alone first (rule 4, second half) | `downloader.js` `pump` | J2 on `dbts_c1`, H against today's two arms (M, lab lever H, one host): ×0.67 of P, today from the wire (170 ÷ 254 ms), ×0.45 of V, today from the cache (170 ÷ 376 ms, D); the window decoded ~66 ms later than without it (M) | — |
-| 5 | a tail of ⌈0.3·W⌉ behind a moving reader | `controller.js` | against today's default (centred: `nearestGroups` ranks by distance, the reader's next group one rank nearer, so ~7 of W 15 behind at G 1): a re-split, behind ~7 → 5, ahead ~7 → 10; R2's turn legs a tie (both keep the first steps after a turn decoded), R1 slightly earlier on a first pass (T). Against keep-ahead (v0, off: `windowOrder` puts the whole decode part ahead): a tail added, R2's first steps after a turn ~one decode earlier each, 133–135 ms on the phone (T) | — |
+| 5 | a tail of ⌈0.3·W⌉ behind a moving reader | `controller.js` | against today's default (centred: at G 1 `wantFrom` alternates c, c + 1, c − 1, … and ignores the direction, so ⌊(W − 1) ÷ 2⌋ = 7 of W 15 behind and 7 ahead exactly; `nearestGroups` is its G > 1 branch): a re-split, behind 7 → 5, ahead 7 → 9 beside the reader's frame (corrected in place, §13.12 N1); R2's turn legs a tie (both keep the first steps after a turn decoded), R1 slightly earlier on a first pass (T). Against keep-ahead (v0, off: `windowOrder` puts the whole decode part ahead): a tail added, R2's first steps after a turn ~one decode earlier each, 133–135 ms on the phone (T) | — |
 | 6 | keep-ahead's G on wire bytes, T 30 s (rule 5) | `downloader.js`, still behind `?window=v0` | the keep part reaches `dbts_b1`'s view end on links above ~6 Mbit/s, its exact series above ~29 (D, READER §5) | — |
 | 7 | an ask does not end a run (rule 2) | server planner, client | the re-ask gap gone; the fill after a jump no longer pays the duplicates COMMIT §4 fits (+0.4 s DEEP18, T) | `refill: "head"`, `asksInFlight`, the hold-and-release (WIRE.md §Proposed) |
 | 8 | a stream a frame ranked 1 > 2 > 3 (rule 1; rank 0 stays its own session) | wire: the server must know a keep run from a decode run | J1 with keep-ahead on LTE and LOSS within tolerance of today (T, COMMIT §6: −1.46 s and −5.5 s of §12.14's cost); deep FIFOs keep Q | §12.1 rule 2's one group a run (the bound becomes Q) |
@@ -1054,7 +1058,7 @@ The cells R1–R5 (goals, weights 3, 3, 2, 1, 1), the guards C (cine), O (the op
 WINDOW-V1-READER's (`answer.md` §4), taken unchanged. Two additions, as measures reported beside the waits, not in the
 rule (idea 7): **the painted share**, slices passed that were painted before the reader left them (1 by construction under O1 (d),
 which IHE's "The Image Display shall not skip slices during manual or automatic scrolling" asks for DBT, S1; below 1
-under (a)–(c) wherever the decoders or the link cannot keep up); and **bytes fetched and never shown**. Under (d) a
+under (a)–(c) wherever the decoders or the link cannot keep up); **bytes fetched and never shown**; and the **share of a scroll's time on a black or an old picture** (idea 15). Under (d) a
 scroll's wait moves into the gesture: the hand asks more slices than are shown, so the gesture-to-paint stays short and
 the distance covered falls; READER's waits then read as the display's pace against the hand's. Predictions for the whole of v1 against today (T,
 from the rows above):
@@ -1066,7 +1070,7 @@ from the rows above):
   to G·T more for a reader who leaves, as designed: **B's tolerance is written here as G·T bytes over today's** (READER:
   "the cost cap T stands for"); without it v1 fails READER's rule (1) by construction, whatever the goals show. So rule 2 of READER's rule
   may **not** pass on the relay alone: its goals are link-bound there.
-* on a phone (decode-bound, ~21 view frames a second): R5 and R3 from the cache earlier by the backlog (steps 3, 4); R2's
+* on a phone (decode-bound, ~21 view frames a second): R5 and R3 from the cache earlier by the backlog (steps 3b, 4; step 3 under O1 (a)–(c); corrected in place, §13.12 N2); R2's
   turns earlier at G 8 by the chain (step 2 or 5). The decode-bound cells are the ones v1 moves; a slowed decoder in
   the headless rig (SCROLL-BACKLOG's lever) or the phone must be in the cells, or the rule judges the link alone.
 
@@ -1075,7 +1079,7 @@ from the rows above):
 | idea | verdict | why, or what would decide |
 | --- | --- | --- |
 | 1. what is shown while a frame is not here | **adopted** as rule 6; the option is **owner** (O1) | today mislabels on the status line (§13.1) |
-| 2. a decoded tail behind the reader, 70/30 | **adopted**, ⌈0.3·W⌉ (step 5) | today's centred default already keeps ~7 of W 15 behind; only keep-ahead (v0) has none, and there a turn's first frame waits a decode (or a chain at G 8). The share is A, R2 decides it |
+| 2. a decoded tail behind the reader, 70/30 | **adopted**, ⌈0.3·W⌉ (step 5) | today's centred default already keeps exactly 7 of W 15 behind; only keep-ahead (v0) has none, and there a turn's first frame waits a decode (or a chain at G 8). The share is A, R2 decides it |
 | 3. drilling and scanning as two states | **refused** | no rule here reads the pace: rule 4 reads the decoders' reach, the ladder the distance; *moving* and *resting* already split the two. Reopened if a cell shows a rule that must differ by regime (R3 against R1) |
 | 4. after a rest the reader's frame rises above everything | **adopted**, already true (rule 1); the exact frame unasked is **owner** (O3) | its cost: 2.1 MB and one HTJ2K decode a rest for `dbts_b1` (M, FIXTURES.md), at 22 Mbit/s 0.78 s of the whole link (D); its own session shares the link with a sending keep run, so up to about twice that (T, equal shares) |
 | 5. after a jump the window refills around the reader, the skipped path not | **adopted**, as the jump state | gaps met later fill by the ordinary nearest-first order: from the cache at the decoders' pace if kept, else at the link's |
@@ -1084,6 +1088,11 @@ from the rows above):
 | 8. one ladder of priorities | **adopted**, rule 1 | the exact neighbours of a frame being read (the fourth rank) **left open**: they exist only if O3 is yes |
 | 9. leaving a frame whose exact version is arriving: stop the rest | **refused for v1** | our exact frame is one codestream checked whole by its digest, so a kept part is worth nothing to the client; stopping saves only what the server has not yet written of 2.1 MB, once per abandoned request, rare while the exact frame is on request. Reopened with O3 = yes, where every rest would fetch one |
 | 10. what is kept for how long | **left open**, as today: no eviction (Amendment 1) | CACHE-INV-QUOTA: the store is keyed by the server's address and one series replaces another there; before a host serves many series from one address, key by series, evict the least recently opened on a refused write, and the owner's `persist()` (next week). **Checked (read, not run)**: several series of one host do not share a cache directory: `scripts/series-root.sh` writes each id's `wt_url` as `$WT_URL/id/<the id in hex>`, and the cache's key is that URL (`viewer.js` `cacheOf`) |
+| 11. a sparser path when the hand is fast (every second or fourth frame, keyframes only), the gaps filled on slowing (the earlier notes, WINDOW-V1-PATH) | **refused** | on DBT it is a skip during a scroll, which S1 forbids (§3.4: the stride ADR's argument does not survive it); on a clip under O1 (d) likewise, and under (a) it saves nothing once the clip is held whole: its gain would be the opening's, about a tenth of a second on the liver cines (D). Reopened by a clip longer than the memory window or a link where its opening takes seconds |
+| 12. a second coding of the view made only for scrolling, every frame alone, beside the one in groups (the same) | **refused** | on DBT, O2's G 1 is that coding at +1.2 % bytes (M, GROUPS) with nothing beside it; on clips it would add ×1.96–2.10 of the clip at Q 8 (M, GROUPS: 0.3 MB becomes 0.9–1.1 MB on disk, D), a second series directory per view from the ingest (`scripts/demo-series.sh`), and buy nothing once the clip is held whole, since scrolling it then decodes nothing. Reopened by the same clip as idea 11, where a turn would wait a group's chain |
+| 13. work stopped only for frames behind what the device already keeps, never on a change of direction (the same) | **adopted**, as rule 4 and rule 2 | on the client it is in the release: a frame read from the cache leaves the decode queue once outside the decoders' take, its bytes kept (`downloader.js` `serveKept`, PR 478); a turn re-ranks, drops no byte. On the wire today a turn's frame not yet held becomes an ask that ends the run and the rest is re-asked (`refill: "head"`): rule 2, behind O4, is what removes that stop |
+| 14. a frame sent at most once a session, kept by the server (the same; read as the server remembering what it sent) | **adopted as rule 2's consequence; a session-wide record on the server refused** | the client never asks for a frame its cache holds (every coded frame, no eviction, Amendment 1), so the duplicates left are those of a run an ask ends and re-asks (COMMIT §4), which rule 2 removes by resuming behind the ask and skipping what was sent. A record across the whole session would add only frames the cache refused to keep: reopened if the browser's quota refuses writes (CACHE-INV-QUOTA) |
+| 15. one more measure: the share of a scroll spent on a black or an old picture (the same) | **adopted**, beside the painted share in §13.5, not in the rule | the painted share counts slices, so one long stall counts once; this counts time: from the steps' times beside the `shown` events (an old picture: the reader's frame not yet painted; black: before the first frame, or a withheld one). Under O1 (d) it is the share of the gesture spent waiting for the next slice; under (a)–(c) it also catches a picture left behind. Not built: the steps' times are not logged today |
 
 ### 13.7 · The owner's choices
 
@@ -1099,8 +1108,48 @@ from the rows above):
   asked. **(a)–(c) do not meet S1 for DBT**, and §3.4 and §4 stand: §3.4 rules the current frame only "not admissible
   for DBT" on S1's words, and nothing found here since contradicts it. A jump is not a scroll (§3.4: S1 binds "manual
   or automatic scrolling"), so after a jump (a) applies; whether dragging the slider's thumb is a scroll or a jump is
-  the owner's reading (§9). **Recommended: (d) for scrolling a DBT view (step 3b), (a) for a jump and for ultrasound
-  clips**, which S1 does not bind; step 1 fixes today's label under every option.
+  the owner's reading (§9). **Recommended: (d) for every scroll, DBT views and ultrasound clips alike (step 3b), (a) for a
+  jump**; step 1 fixes today's label under every option. *Changed in place by WINDOW-V1-PATH (2026-12-03): the clip half
+  was (a), "which S1 does not bind"; why, and the other side, below.*
+
+  **O1 on an ultrasound clip whose frames all fit in memory** (W ≥ n). The project's earlier design notes (July and
+  August 2026; the WINDOW-V1-PATH brief records their rule, the notes are not in this repository) make the path rule
+  every stored series', clips too. Theory, code read at `claude/eval-release` `c5b811b9b`; nothing run.
+
+  * *Where (a) and (d) differ at all*: only where a step comes before the last step's frame is on screen. A clip held
+    decoded paints a step from the store with no fetch and no decode, so that happens in two places. **(1) While it
+    opens**: under (a) the reader goes on and the frames passed are never painted; under (d) the reader stops one past
+    the frame painted. The three liver cines open on 0.3 MB at G 8 (M, GROUPS): about 0.12 s of a 20 Mbit/s link plus a
+    round trip (D); their decode on a phone is not measured, and no breast clip stored without loss exists to size.
+    **(2) A hand faster than the paints**: each wheel notch or key is one step (`viewer.js`), and `repaint` keeps one
+    paint in flight and one waiting, always of the latest step (`controller.js`), so under (a) steps faster than the
+    display's refresh, or than a busy painter, pass unpainted. Key repeat, about 30 a second (A), stays under a 60 Hz
+    display; a free-spinning wheel or a trackpad may not. **Not checked**: whether the browser merges wheel events to
+    one a displayed frame; if so, each merged event is still one step (the handler reads only the sign of `deltaY`), the
+    wheel cannot outrun the display and the two options coincide for it. **Nowhere else**: nothing is evicted (W ≥ n),
+    cine keeps its own clock (`clock.js`, a late tick skipping frames by design), and a jump is (a) under both.
+  * *What each costs there.* (d): the hand covers less distance than it asked; at 60 Hz (A) a 28-frame clip takes at
+    least 0.47 s end to end (D). Its visible case is the phone, whose only manual input is the slider: if a thumb drag is
+    a scroll (§9, the owner's reading), the picture trails the thumb by up to that. (a): the frames passed are never
+    shown; above the refresh each would have stood under 17 ms (D, 60 Hz), and during the opening the reader lands where
+    the hand stopped once it decodes, and can go back over a clip that is then held whole.
+  * *What the sources say, and do not.* S1 is the tomosynthesis profile's and says nothing of ultrasound. The same
+    volume's Basic Image Review profile lists "Ultrasound Multi-frame Image Storage" among its SOP classes and, for
+    scrolling "between frames when multiple frames are present in a single image", asks for "acceleration of the rate
+    of scrolling by a keyboard modifier or detection of the rate of mouse movement" and states "Unaccelerated scrolling
+    shall not skip frames." (S8). It is a basic review profile, not a diagnostic display's, and it does not say what a
+    display that cannot keep up does: S1's note is DBT's alone. This viewer has no acceleration, one frame a step, so
+    it scrolls unaccelerated: (d) meets S8 by construction, (a) only while the paints keep up. Nothing read here says
+    how readers move through an ultrasound clip by hand (READER; [`how-viewers-and-readers-ask.md`](how-viewers-and-readers-ask.md):
+    no non-cardiac rate).
+  * *Code and states.* One rule for both removes the test that would tell them apart: the controller reads no series
+    kind today, and the split would add one (the modality, or the clip's frame time) to step 3b, with its tests. It
+    removes no state: a jump keeps (a)'s path under both, and step 1's label fix is needed for the jump either way.
+  * *The other side.* (a) for clips keeps the hand's whole distance on the phone's slider and during the opening; S8
+    lets an accelerated scroll skip; and a clip's main review is cine (S2: "typically used as the primary means of
+    displaying FrameSets that were acquired with a dimension of time in the first place"), so the manual scroll is the
+    lesser path whichever rule it follows. Either way the difference lasts under half a second on these clips (D). A
+    clip longer than the memory window (W < n) is DBT's case, and (d) is the rule there on the same reasoning.
 * **O2, DBT views at G 1.** Decides: DEVICE-ROUND-RELEASE's jumps (Amendment 6), and its G-scroll cell timed again after
   step 3, since its G 1 freeze was the backlog, not G 1 (SCROLL-BACKLOG's reading). **Recommended: G 1** (+1.2 % bytes,
   M; system B's two volumes +6–7 %).
@@ -1153,7 +1202,11 @@ froze and caught up late. The fix is to queue no more than the decoders can fini
 happens to the slices you scroll past faster than they can be shown is your choice (O1): the breast-imaging display
 standard asks that none be skipped for tomosynthesis, and its own answer is that the scroll then goes only as fast as
 the display (about 21 slices a second on that phone, from the cache). That is the recommendation for scrolling a
-tomosynthesis view; after a jump, and for ultrasound clips, the viewer shows the slice you land on and skips the rest. Third, the
+tomosynthesis view, and now for scrolling an ultrasound clip too: on a clip already in memory the two behaviours differ only
+while it opens and when a hand moves faster than the screen refreshes, a fraction of a second either way, and one rule for
+both keeps the viewer simpler; the general review profile in the same standard asks that an unaccelerated scroll skip no
+frame of an ultrasound clip. The cost is on the phone's slider, where a fast drag would see the picture trail the thumb by
+up to half a second, if you count a drag as a scroll. After a jump the viewer shows the slice you land on and skips the rest. Third, the
 tomosynthesis view in groups of one slice costs about 1 % more data and makes every jump and turn one decode instead
 of up to eight; clips keep their groups. Fourth, a small honest thing: when you scroll faster than slices arrive, the
 screen keeps the last slice, but the status line already names the slice you asked for. It should name the one shown.
@@ -1324,3 +1377,16 @@ are untouched, as it says).
 *Plain words.* The two problems the review found are fixed in the text, and the fix claims nothing that our measurements
 or the code contradict. Two small wordings are imprecise and named above; neither changes a recommendation. The proposal
 is ready for the owner's choices O1 to O5.
+
+### 13.13 · The path rule for clips, and the earlier notes placed (WINDOW-V1-PATH, 2026-12-03)
+
+*By a session that wrote none of §13 to §13.12. Theory only, nothing built or run, no default moved; code read at
+`claude/eval-release` `c5b811b9b`; S1 fetched again (the same sha256) and S8 read in it.*
+
+* O1: the clip half of the recommendation changed in place from (a) to (d), with where the two differ on a clip held
+  whole, what each costs, S8 and what no source says, the code it removes and the other side; step 3b, §13.1's drawing
+  and §13.9 follow.
+* §13.6: ideas 11 to 15 placed (two refused, two adopted, one adopted in part); idea 15 added to §13.5's measures.
+* §13.12's N1 (step 5, §13.3, idea 2: 7 behind exactly, 7 → 9 ahead beside the reader's frame) and N2 (§13.5's phone
+  bullet, *outrun*'s column 2) corrected in place.
+
