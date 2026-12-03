@@ -1,0 +1,143 @@
+# Decoded frames in slots
+
+**Question** (FRAME-RING, `claude/work-ledger:docs/queue-2026-11-30.md`): [`frame-memory-ownership.md`](frame-memory-ownership.md)
+chose a ring of slots (one block carved once for the series, each slot reused) over transferred buffers, on Chromium and Firefox, in a
+lab stand-in (M5, 2026-11-03, *measured*). The release has neither; [`navigation-memory.md`](navigation-memory.md) §7 measured what that
+costs and fixed it with transferred buffers on `claude/memory-churn`. **What would the slots be on the release's view worker, and do
+they hold there?**
+
+The code calls them **slots** (`pixels: "slots"`), the glossary's word: `ring` is already io_uring's there, and the transport has a ring of
+wire buffers.
+
+## 1. The mechanism, in plain words
+
+Today each decoded frame gets a fresh block of memory, and when the viewer lets a frame go, the block is garbage that the browser frees
+*when it next cleans up*. With slots, the page carves **one** block once, cut into frame-sized slots: as many as the 256 MiB window
+holds, plus six for frames on their way. Decoders write each frame into a free slot; the view worker keeps the frame there while it is in
+the window; when the window lets it go, the slot is free again and the next frame is written into it. No frame memory is ever allocated
+again, so memory cannot grow however long a cine runs: the bound is the block, by construction, not a collector's habit.
+
+```mermaid
+sequenceDiagram
+  participant P as page
+  participant D as decoder (3 of them)
+  participant V as view worker (store and paint)
+  P->>V: the slots: one SharedArrayBuffer and a count per slot
+  P->>D: the same slots, with the downloader's start
+  D->>D: claim a free slot as the decode begins (compareExchange)
+  D->>D: decode into it, check its XXH3 there
+  D->>V: frame k is in slot s, take t (a number, no pixels copied)
+  V->>V: the store holds k; the paint uploads from slot s
+  V->>V: the window lets its farthest frame go: slot freed
+  Note over D,V: every slot held: D posts "dry" and waits; V answers at the next free, shedding its farthest frame if its store is full
+```
+
+**Who owns a slot, at each moment.** Each slot has one 32-bit count, `takes`: even while free, odd while held, and +1 at every claim and
+every free, so a count also names *which* take a frame came from.
+
+| moment | owner | what moves it on |
+| --- | --- | --- |
+| free (count even) | nobody | a decoder's `compareExchange(even → odd)`: two decoders cannot both win |
+| claimed (odd), decoding | that decoder | the decode ends: the frame is posted with `{ slot, take }`; or it fails, or outgrows the slot: the decoder posts `free` |
+| posted, in the port | in flight | the view worker reads it |
+| held by the store | the view worker | the window lets it go, a whole replaces its level picture, or it arrives twice: `free` (odd → even) |
+| freed | nobody | the next claim |
+
+**How a decoder gets one.** It claims as its decode *begins*, so a decoder holds at most the frames it has begun. **When none is free** it
+posts `dry` on its port and waits on a promise; it blocks no thread. The view worker, the only thread that frees, answers at once if a
+slot is free by then, else at the next free, and if its store is full it lets its farthest frame go to make one. A free always answers
+every waiting decoder, so no wake-up is lost.
+
+**What stops a slot being reused while it is painted.** Only the view worker frees, and it frees only a frame the store no longer holds.
+The paint takes its frame from the store and uploads it (`texSubImage2D`, a synchronous copy into the GPU) with nothing in between that
+yields; the controller now picks the frame only once the paint module is up, so no frame waits for the GPU after being picked. Before the
+upload, one `Atomics.load` checks the frame's slot is still held under its take, and refuses the paint otherwise. A frame painted again is
+drawn from the texture, not the slot.
+
+**What it guarantees that a collector cannot.** A ceiling fixed when the series opens: (budget + 6) × the frame's bytes, 21 × 16.25 MiB =
+341 MiB carved for `dbts_b1`. A collector's bound is a habit: V8 counts a shared buffer as zero bytes (M2, §7: 9 GB within 90 s), and
+even counted, a transferred buffer lives until the next collection (§7: 0.85–1.0 GB for the same cine, *measured*).
+
+**What it costs.** A table, a claim and a free per frame (atomics, *theory*: nanoseconds); six frames carved beyond the window; the page
+must be cross-origin isolated (it already is: the downloader refuses to start otherwise). A frame no longer travels as a transfer, so no
+allocation and no zero-fill per frame (*theory*: a 16 MiB `ArrayBuffer` is zeroed before the decoder's copy).
+
+**How it fails.** (1) A decoder killed while it holds a slot (a crash, the 10 s decode deadline) loses that slot until the series is
+closed; the six spare slots absorb that many, then each further claim sheds a window frame. Memory never grows; the window shrinks.
+(2) A view worker that stops for 10 s while decoders wait trips the downloader's decode deadline, which replaces them. (3) Two frame
+sizes on one view, or a second viewport, are not designed: a frame larger than a slot takes its own transferred buffer outside the
+slots (counted by the collector, as on `claude/memory-churn`). (4) A slot's frame is read in place: a reader that keeps a frame's
+samples across an `await` must look it up again after (`valueAt` now does).
+
+**Transferred buffers, the step before.** `claude/memory-churn` makes each frame an `ArrayBuffer` transferred from decoder to view worker:
+four lines, no new invariant, and the collector counts it, so memory stays near the window plus the collector's slack. The slots replace
+that slack by a fixed ceiling at the price of the rules above. This branch is built on that one: transferred frames are its default, and
+the slots run beside them under `pixels: "slots"`.
+
+## 2. The port (`claude/frame-ring`, from `claude/memory-churn` `0299a59c7`)
+
+| file | what it does |
+| --- | --- |
+| `client/decode/frame-buffer.js` | `carve`, `claim`, `held`, and `SlotLender`, the view worker's side: `free` (a double free throws), `heard` (`dry`, `free`) |
+| `client/view/view.js` | under `pixels: "slots"` the page carves the slots (`slotsFor(meta)`) before it starts the downloader, whose decoders take them as they start |
+| `client/decode/decoder.js` | claims a slot as a decode begins, waits while dry, hands back a slot its frame failed or outgrew; a frame decoded again after a mismatch stays in its one slot, and the frame sent is what the slot holds |
+| `client/decode/htj2k.js`, `av1-frame.js`, `av1.js` | write into `unit.slot` where the frame fits (`frameBuffer`), else into a buffer of their own; return the frame's `byteOffset` |
+| `client/transport/consumer.js` | routes a decoder's `dry` and `free` to the view worker with its port; frees the slot of a frame dropped for a stale generation |
+| `client/view/store.js` | `letGo(frame)` for each frame let go or turned away; `shed()` |
+| `client/view/controller.js` | lends the slots, frees on `letGo`, on a refused cut frame and a late level picture; `owns(info)`; samples read at their offset |
+| `client/view/view-worker.js` | the paint refuses a frame whose slot was let go; the controller picks a frame only once the paint module is up |
+
+**Where it departs from the 2026-11-03 proposal** ([`frame-memory-ownership.md`](frame-memory-ownership.md), *Proposed for the owner*):
+the page carves, not the store, because the page starts the downloader and its decoders before the view worker joins; six slots beyond
+the store's budget, because the store holds its whole window while frames are still in flight (the lab's view held none); the claim at
+the decode's start, not its end, so the slot reaches the codec as an argument and a failed decode frees it in one place; one take check
+before the upload, not two, because only the view worker frees and the upload does not yield; no check in the cache, which keeps coded
+bytes in the downloader and never reads a slot.
+
+## 3. The races, and a test for each
+
+`node client/decode/frame-buffer.test.mjs`, `decoder.test.mjs`, `client/view/controller.test.mjs`, `client/transport/consumer.test.mjs`.
+Each mutant below was applied alone and its test run: **14 of 14 caught**.
+
+| race | test | mutant, caught |
+| --- | --- | --- |
+| two decoders claim one slot | four threads claim 20 000 slots at once: each once | the claim's `compareExchange` a plain store (20 080 claims, 20 000 distinct) |
+| a slot freed twice: one frame shown under another's index | a free under an old take throws, the new holder keeps its slot | the free's check removed |
+| a lost wake-up | `dry` with a slot free answered at once; with none, at the next free, once | the immediate answer removed; the waiters kept after a free |
+| a full store, every slot held: a stall | the store sheds its farthest frame for a dry decoder | no shed |
+| a slot lost: the window lets go | evicted frames' slots free, held frames' not | the store's let-go without its free |
+| a slot lost: a frame turned away | a frame held already, a level picture after its whole: both free | each free removed |
+| a slot lost: a stale frame | a frame of an old generation frees its slot | the consumer's free removed |
+| a slot lost: a failed or outgrown decode | the decoder hands the slot back | each hand-back removed |
+| a decode without a slot | a dry decoder decodes nothing until `freed` | the wait removed (the test runs out of memory: caught) |
+| a frame decoded twice: pixels and description disagree | the frame sent is the second decode's, in the one slot | the first decode's description sent |
+| a frame read at another's offset | `valueAt` and the ledger's digest read the slot's own bytes | the offset dropped |
+
+**Not tested in node:** the paint's take check and the controller waiting for the paint module (no GPU in node); they are one line each,
+and the browser's viewer check runs the paint.
+
+## 4. Timed against the release and `claude/memory-churn`
+
+Pre-registered here before any row. Rig: `lab/viewer/frame-slots.mjs`, `navigation-memory.md` §7's (a fresh headless Chromium a load,
+renderer PSS every 2 s, a forced collection at the end), serving three trees in turn: `release` (`claude/eval-release` `c5b811b9b`,
+shared frames), `transfer` (`claude/memory-churn` `0299a59c7`), and `slots` and `slots′`, this branch under `pixels: "slots"` twice,
+the A/A. Cells, each arm once a round, the order rotated by round and reversed in odd rounds: `cine-past`, `dbts_b1-q8-g1` (window 15 of
+50) with a 30 s cine after the fill; `cine-whole`, `dbts_a1-q8-g1-cut` (held whole) with a 30 s cine; `scroll`, the lab's sawtooth at 25
+steps a second (`lab/viewer/trace.js`) from the first picture on `dbts_a1-q8-g1-cut`. Six rounds.
+
+**Predicted** (*theory*):
+
+* `cine-past`, peak PSS: `release` 4.7–5.5 GB as §7; `transfer` 0.85–1.0 GB; `slots` flat from the fill on: the fill's level plus the six
+  spare slots once written, about 450 + 100 MiB, and not growing with decodes.
+* `cine-whole`: all four within 64 MiB of each other (nothing decoded after the fill; the slots' carve is touched only where written).
+* Fill: `slots` ≤ `transfer` on `dbts_b1` (no allocation or zero-fill per frame), a tie on `dbts_a1`; first picture a tie; the scroll's
+  waits a tie.
+
+**VOID** if the median |`slots′` − `slots`| peak exceeds 64 MiB or the median `slots′`/`slots` fill lies outside 0.90–1.10. **The slots
+hold on this host** if, in every round not VOID, every frame is checked exact, `cine-past`'s peak during the cine is within 64 MiB of its
+peak at the fill's end, and `slots`'s medians are within 1.10 × `transfer`'s for the fill and the first picture and within its + 16.7
+ms for the scroll's forward wait.
+
+## 5. Results
+
+*Pending: the run.*
