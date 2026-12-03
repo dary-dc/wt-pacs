@@ -1,0 +1,45 @@
+series                          bytes  of exact      s
+dbts_b1                     107410091    1.0000     50
+dbts_b1-level               107410420    1.0000       
+dbts_b1-q8-g1                23479346    0.2186     56
+dbts_b1-q8-g8                23208296    0.2161     47
+dbts_c1                      70668071    1.0000     21
+dbts_c1-level                70668552    1.0000       
+dbts_c1-q8-g1-cut             6348708    0.0898     26
+dbts_c1-q8-g8-cut             6239698    0.0883     22
+dbts_a1                      67815143    1.0000     16
+dbts_a1-level                67815520    1.0000       
+dbts_a1-q8-g1-cut             4657899    0.0687     21
+dbts_a1-q8-g8-cut             4642293    0.0685     16
+dbts_a2                      97671355    1.0000     24
+dbts_a2-level                97671980    1.0000       
+dbts_a2-q8-g1-cut             8125753    0.0832     33
+dbts_a2-q8-g8-cut             8037984    0.0823     24
+dbts_b_max                  207861090    1.0000     89
+dbts_b_max-level            207861443    1.0000       
+dbts_b_max-q8-g1             31900027    0.1535    188
+dbts_b_max-q8-g8             32797631    0.1578    154
+usb_cine                      4995028    1.0000      2
+usb_cine-level                4995494    1.0001       
+usb_cine-q8-g8                 467851    0.0937      1
+usb_cine_rgb                 11824233    1.0000      5
+usb_cine_rgb-level           11824699    1.0000       
+uscine_crc1                   1485691    1.0000      0
+uscine_crc1-level             1485787    1.0001       
+uscine_crc1-q8-g8              289251    0.1947      1
+uscine_crc2                   1786083    1.0000      1
+uscine_crc2-level             1786211    1.0001       
+uscine_crc2-q8-g8              346412    0.1940      0
+uscine_crc3                   1979372    1.0000      0
+uscine_crc3-level             1979524    1.0001       
+uscine_crc3-q8-g8              406356    0.2053      1
+ustrus_1                     21211051    1.0000      5
+ustrus_1-level               21213219    1.0001       
+ustrus_1-q8-g8                5620117    0.2650      8
+usb_cine_long                38262876    1.0000     10
+usb_cine_long-level          38266950    1.0001       
+usb_cine_long-q8-g8           3961631    0.1035      9
+left out:
+usb_cine_rgb-q8-g8 refused: optimal quality is grey only
+884 s in all on 4 cores, x86_64, Intel(R) Xeon(R) Processor @ 2.10GHz
+exit 0
