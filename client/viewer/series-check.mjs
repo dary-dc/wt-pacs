@@ -3,7 +3,7 @@
  * scripts/series-root.sh and served by `dev-server.py --series-dir`. Each `?series=<id>` fills complete and exact with
  * its own frame count, and a reopen reads every frame from the cache; the page without `?series=` still opens the host's
  * one series, and a page open on demand follows its own series across a restart; an id with a dot, a slash or no series
- * is refused by name; `/list` links both. client/README.md §Several series
+ * is refused by name; `/list` links both. client/README.md §The viewer, *Several series*
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/series-check.mjs
  */

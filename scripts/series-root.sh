@@ -1,7 +1,7 @@
 #!/bin/sh
 # Every series of STUDIES under one `series-server --root OUT/root`, and the files a static host serves for each:
 # OUT/<id>/metadata.json, OUT/<id>/dev-transport.json naming the series' own URL, and OUT/index.json listing the ids.
-# client/README.md §Several series
+# client/README.md §The viewer, *Several series*
 #   scripts/series-root.sh STUDIES OUT WT_URL CERT_SHA256 [CLIENT]    STUDIES holds <id>.sbnd and <id>.metadata.json
 set -eu
 # A static host reads these as another user: deploy/README.md §Several series.

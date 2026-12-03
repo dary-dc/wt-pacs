@@ -36,7 +36,7 @@ async function aReopenListsWhatWasWritten() {
 await aReopenListsWhatWasWritten();
 
 /**
- * Two series of one host, each its own session URL (`?series=`, client/README.md §Several series), opened in turn: each
+ * Two series of one host, each its own session URL (`?series=`, client/README.md §The viewer, *Several series*), opened in turn: each
  * keeps its own frames, and a reopen of either reads them locally. Mutant: the directory named by the URL's origin alone.
  */
 async function twoSeriesOfOneHostKeepTheirOwnFrames() {
