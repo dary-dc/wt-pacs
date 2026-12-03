@@ -1,10 +1,11 @@
 state: started
 started: 2026-12-03 07:06 UTC
-heartbeat: 2026-12-03 07:09 UTC
+heartbeat: 2026-12-03 07:23 UTC
 by: ghbSqtte
 outputs: (pending) the draft PR from claude/several-series-sets into claude/eval-release, its §Review
 ## Resume
-Merged tree local only: claude/several-series-sets ade2f4274 + claude/eval-release dee246400, clean merge (09c86f46e, not
-pushed). Running: the full `scripts/demo-series.sh` on it (every set, into a scratch dir) to check each set made or refused
-by name and to serve the ids from one --root; then the gate on the merged tree; then the draft PR (gh api REST: the
-create-PR MCP tool is absent here) with §Review. Redo from scratch if stalled: nothing of this review is pushed yet.
+Merged tree local only (ade2f4274 + eval-release dee246400, clean, 09c86f46e). Done: the gate on it, green up to the decoders'
+rebuild (no Docker daemon; the branch touches no decoder), the three absence checks by hand OK (gate.log here); the plan's test
+mutated by hand, 4 of 4 killed. Running: `scripts/demo-series.sh` on every set (the BUVFM archive's first download was cut at
+1.24 GB, resumed with curl -C -, its SHA-256 the pin), then `open-every-id.mjs DIR` from the merged tree's root. Then the PR
+(gh api REST) with §Review; merge only if RELEASE-REVIEW has not claimed (Amendment 8).
