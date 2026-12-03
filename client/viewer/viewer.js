@@ -248,6 +248,8 @@ async function connectExact() {
   }
 }
 losslessEl.onclick = () => (/lossless|asking/.test(qualityEl.className) ? view.optimal() : view.exact());
+// The scroll's log, for SCROLL-FEEL's check and the console: `await __scrollLog()`.
+globalThis.__scrollLog = () => view.scrollLog();
 function show(i) {
   const step = view.show(i);
   follow(view.current);

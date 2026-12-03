@@ -259,7 +259,7 @@ export class Controller {
     this.scrollLog.push({ t: this.#handAt, hand: this.current });
     if (this.#scroll === "close") {
       clearTimeout(this.#stop);
-      this.#stop = setTimeout(() => this.#paintable(this.#target()) && this.repaint(), STOP_MS);
+      this.#stop = setTimeout(() => this.#target() !== this.#painted && this.#paintable(this.#target()) && this.repaint(), STOP_MS);
     }
     if (this.#paintable(this.#target())) return this.repaint();
     const c = this.current;
