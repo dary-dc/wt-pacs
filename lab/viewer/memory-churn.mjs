@@ -4,13 +4,13 @@
 //   NODE_PATH=$(npm root -g) node lab/viewer/memory-churn.mjs DIR ROUNDS [ARM ...] >> rows.jsonl
 //     DIR as scripts/demo-series.sh wrote it; an ARM is name=SERIES:CINE_SECONDS[:transfer], default the §7 arms
 import { readdirSync, readFileSync } from "node:fs";
-import { spawn, execSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 
 const [DIR, ROUNDS = "3", ...named] = process.argv.slice(2);
 const ARMS = (named.length ? named : [
   "off=dbts_b1-q8-g1:0", "cine10=dbts_b1-q8-g1:10", "cine30=dbts_b1-q8-g1:30", "cine90=dbts_b1-q8-g1:90",
-  "transfer90=dbts_b1-q8-g1:90:transfer", "g8-cine90=dbts_b1-q8-g8:90", "whole-cine90=dbts_a1-q8-g1:90",
+  "transfer90=dbts_b1-q8-g1:90:transfer", "g8-cine90=dbts_b1-q8-g8:90", "whole-cine90=dbts_a1-q8-g1-cut:90",
 ]).map((a) => {
   const [name, rest] = a.split("=");
   const [series, cine, pixels] = rest.split(":");
@@ -104,4 +104,3 @@ for (let round = 0; round < Number(ROUNDS); round++) {
   for (const arm of order) console.log(JSON.stringify(await load(arm, round, k++)));
 }
 pair?.kill("SIGTERM");
-execSync("pkill -f 'release/series-server --port 443[34] ' || true; pkill -f 'server/dev-server.py --port 8765 ' || true");

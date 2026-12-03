@@ -197,7 +197,7 @@ buffers the cause? §1–§3 are about memory left *across* loads; this is memor
 forced in the page and in every worker (`--js-flags=--expose-gc`). Every 2 s: the PSS of every renderer and the frames decoded so
 far (the status line's exact, not-exact and no-digest counts). Arms, each once a round, the order rotated and reversed by round:
 `dbts_b1-q8-g1` (window 15 of 50 frames, 17 MB a frame) with cine off (30 s idle), 10, 30 and 90 s; the same 90 s with
-`pixels: "transfer"`; `dbts_b1-q8-g8` 90 s; and the control, `dbts_a1-q8-g1` 90 s (56 frames of 4 MB, 228 MB: the window holds it whole).
+`pixels: "transfer"`; `dbts_b1-q8-g8` 90 s; and the control, `dbts_a1-q8-g1-cut` 90 s (56 frames of 4 MB, 228 MB: the window holds it whole).
 
 **Predictions** (*theory*, written before any row):
 
