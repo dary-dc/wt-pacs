@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-03 22:06 UTC
-heartbeat: 2026-12-03 22:16 UTC
+heartbeat: 2026-12-03 22:19 UTC
 by: RMbMCdA1
 outputs: claude/release-next c2176f34b (strip check M1 repaired on top of the eight merges), no PR yet
 ## Resume
@@ -11,6 +11,6 @@ entries kept; client/viewer/index.html, the strip's CSS and canvas with the visi
 Lossless press counted for the report and always `view.exact()` (Amendment 13: no way back to the view).
 Done also: the strip check M1 (WINDOW-STRIP-FIX-REVIEW) repaired: settles on the line above the bar (c2176f34b).
 Running: `PYTHON=.venv/bin/python scripts/gate.sh` whole on c2176f34b (the container needed README §Prerequisites and `git fetch --unshallow`:
-check_links reads history). Fetched dbts_b1 and usb_cine (lab/av1/fetch_data.sh); making their demo series into /home/user/studies
-(scripts/demo-series.sh). Next: the deploy image (EVERY_SERIES=1, VISIT_REPORTS=1 then unset) and `RELEASE-NEXT/together.mjs` against it;
+check_links reads history). Fetched dbts_b1 and usb_cine (lab/av1/fetch_data.sh); their demo series made (scripts/demo-series.sh, 153 s: dbts_b1, -level, -q8-g1, -q8-g8; usb_cine, -level, -q8-g8).
+A first gate run failed clock.test.mjs (a tick 7 ms late) while the encode ran beside it; alone, 3 of 3 pass; the gate is run again on a quiet host. Next: the deploy image (EVERY_SERIES=1, VISIT_REPORTS=1 then unset) and `RELEASE-NEXT/together.mjs` against it;
 memory-churn.mjs one cine arm on dbts_b1; then the draft PR into main; lines 481, 483, 484.
