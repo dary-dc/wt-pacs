@@ -165,10 +165,12 @@ Per-round fill ratios, median [range]: `cine-past` slots/transfer **1.11** [0.96
 * **Memory during the cine is not flat.** The slots' peak rose 206–311 MiB above the fill's end in every round (the bar: 64). The
   transferred arm rose 173–278 over the same cine. So what grows is not the frames' memory, which the slots fix: some other garbage per
   decode, the same in both arms (*not established* which; *theory*: the decoders' own per-frame transients, a WebCodecs frame's planes or
-  the copies before the frame's buffer). The slots remove the frames' share, which transferred buffers had already made collectable.
+  the copies before the frame's buffer). *Corrected 2026-12-03 (§7.1, measured)*: it is WebCodecs' copy buffer, 24.4 MiB a decode; and about 97 MiB of the
+  slots' rise is their six spare slots written for the first time, which this bar counted as growth. The slots remove the frames' share, which transferred buffers had already made collectable.
 * **The resting cost is the six spare slots**: 546 against 450 MiB after the collection (+96; six frames are 97.5 MiB), as predicted.
 * **The fill on `dbts_b1` is 1.11 × transfer's**, over the 1.10 bar, and a tie with the release (0.98). Why the slots fill slower than
-  transferred frames is not established; the A/A spread (0.86–1.30 a round) is wide on this cell. On `dbts_a1` a tie.
+  transferred frames is not established; the A/A spread (0.86–1.30 a round) is wide on this cell. *Corrected 2026-12-03 (§7.3, measured)*: 1.28 over
+  12 more rounds, slower in every one; the time is in writing the picture into the slot, not in waiting for one. On `dbts_a1` a tie.
 * **Exactness was not checked** in any arm: the AV1 views carry no frame digests (the status line's *no digest*), so that clause of the
   rule could not be met by any arm; the decoders' own tests check the slots' bytes (§3).
 * **The scroll says nothing**: on `dbts_a1` the sawtooth's frames were all held when stepped to, in every arm (wait 0, live share 0). The
@@ -226,3 +228,131 @@ switch moves nothing. For (2): November's decoder was HTJ2K in WASM, which alloc
 the garbage there was and the slots removed it; on `dbts_b1`'s exact HTJ2K series the slots' cine is flat and transfer's grows, the
 November ordering back. For (3): the 1.11 is the spread of a fill of 2 s on a busy 4-core host (A/A 0.86–1.30 a round), and more rounds
 of the fill alone bring it within 0.95–1.05.
+
+**Rig and rows** (*measured*, 2026-12-03): `lab/viewer/frame-slots-why.mjs`, §4's load (a fresh headless Chromium a load, the fill, a 30 s cine,
+5 s, a forced collection) with a memory dump of every process by allocator at each sample, every 3 s. All arms on this branch at `dcd217509`'s
+code (`transfer` its default, `slots` under `pixels: "slots"`), four rounds of nine arms, interleaved, 36 loads, no error:
+`lab/viewer/rows/frame-slots-why.jsonl`, `python3 lab/viewer/frame-slots-why-summary.py` on it prints every number below. Renderer, MiB,
+median over the four rounds; growth is the cine's peak minus the fill's end, per round.
+
+### 7.1 What grows that is not decoded frames: WebCodecs' copy buffer
+
+| arm (route) | PSS peak in the cine | `array_buffer` growth | `malloc` growth | `media` growth | PSS after the collection |
+| --- | --- | --- | --- | --- | --- |
+| `transfer` (WebCodecs) | 813 | 251 [190–352] | 24 | 50 | 448 |
+| `slots` (WebCodecs) | 846 | **168** [141–176] | 24 | 50 | 546 |
+| `slots`, cache off | 850 | 171 [132–209] | 26 | 50 | 540 |
+| `transfer`, copy buffer reused | 988 | 157 [143–166] | 114 | 50 | 740 |
+| `slots`, copy buffer reused | 1 000 | **26** [25–29] | 140 | 42 | 840 |
+| `transfer` (dav1d) | 696 | 288 [268–359] | 4 | 0 | 438 |
+| `slots` (dav1d) | **584** | **32** [32–34] | 4 | 0 | 531 |
+
+* **The slots' growth is the copy buffer.** On WebCodecs the slots' array buffers rise 168 MiB through the cine. Reuse the copy buffer, or
+  take dav1d's route (which writes its pictures into its own WASM heap), and the rise falls to 26–32 MiB. With no copy to make, the slots
+  hold, as designed. `readFrame` allocates 24.4 MiB a decode (I420P10 at 2560×3328, *derived*), 1.5 × the frame. At 10 decodes a second,
+  that is about 240 MiB/s of collectable garbage, in both arms. The slots remove only the frame's 16.25 MiB of each decode's ~41 MiB.
+* **The rest is not garbage.** The `media` pool rises 50 MiB on the first cine frames and holds (WebCodecs' own pictures, bounded).
+  `v8` stays flat, so small garbage is not it. The GPU process (SwiftShader, outside the renderer's PSS) rises 18–83 MiB in every arm.
+  **The cache moves nothing** (171 against 168).
+* **About 97 MiB of the slots' PSS rise is the carve being written for the first time** (*derived*). On dav1d the slots' PSS rises
+  134 MiB while their allocators account for about 37. The difference matches the six spare slots (97.5 MiB), which the fill does not
+  reach and the cine does. After the collection, the slots keep 93–98 MiB more than transfer in every route. §4's bar ("the cine's peak
+  within 64 MiB of the fill's end") therefore counted the ceiling being reached as growth. The fair reading is each arm's peak.
+* The lab patch that reuses the copy buffer keeps four buffers in each decoder (12 × 24.4 MiB), so its resting level is high. It also
+  moves some per-decode work into `malloc` (+114 to 140 MiB, cause not established). It shows *where* the growth is. It is not a fix.
+
+### 7.2 What of November's result was the workload: the decoder's route
+
+| arm | route | PSS peak in the cine | `array_buffer` growth | fill ms |
+| --- | --- | --- | --- | --- |
+| `transfer` | HTJ2K, `dbts_b1`'s exact series | 661 | 168 [129–189] | 560 |
+| `slots` | HTJ2K, the same | **636** | **39** [32–46] | 554 |
+| `transfer` | dav1d, the view | 696 | 288 | 1 978 |
+| `slots` | dav1d, the view | **584** | **32** | 1 838 |
+
+**M5's ordering comes back on every route whose decoder allocates nothing per frame but the frame.** That is HTJ2K in WASM, M5's own
+decoder, and dav1d in WASM. On both, the slots' array buffers stay flat, their peak is the lower (by 25 and 112 MiB), and their fill ties
+or is faster. M5 measured that case. §5 measured the release's view, whose default route is WebCodecs, and whose copy buffer is garbage
+the slots do not touch. The gap is smaller than M5's 305 MiB, for reasons not separated here: M5 had no spare slots (its view held
+nothing, so the window was the ring), against 97 MiB of spare slots here; and M5 timed an 80-frame fill of 27 MiB frames to disk,
+against a 30 s cine of 16 MiB frames. **Not varied here**: the frame's size, M5's writes of decoded frames to OPFS, and a view that holds
+nothing.
+
+### 7.3 The fill's 1.11: writing into the slot, not waiting for one
+
+`lab/viewer/rows/frame-slots-why-fill.jsonl`: the fill alone, 12 rounds × `transfer`, `slots`, `slots′`, `transfer′`, interleaved, 48
+loads, no error. Fill medians: 1 677 and 1 606 ms (transfer, its A/A), 2 133 and 1 983 ms (slots, its A/A). Per round, slots/transfer is
+**1.28** [1.12–1.42] pooled, and **slower in 12 of 12** rounds. The A/As are 0.98 (transfer′/transfer) and 0.88 (slots′/slots).
+**The prediction (spread) failed.**
+
+Where the time goes (`lab/viewer/frame-slots-why-log.patch`, which logs each decode; `frame-slots-why-decodes.jsonl`, 6 rounds; `-stages.jsonl`, 2):
+
+* **No decoder ever waited for a slot** (`slotWaitMs` 0 in every load). The 21 slots cover the 15-frame window plus the six in flight.
+* **Three or four decodes a load take 600–800 ms instead of about 300**, in every slots round. These are each decoder's third decode
+  (frames 7–9), often its fifth as well. Transfer has one such decode in six loads.
+* **WebCodecs' own work is unchanged in those decodes**: about 100 ms to decode and 20 ms to copy out. The extra ~400 ms is in
+  `place`, which writes the picture into the slot: 520–660 ms there, against 72–226 ms for every transferred frame.
+* **Not the shared memory itself.** A page writing a frame's samples into a `SharedArrayBuffer` and into a fresh `ArrayBuffer` took 38
+  and 37 ms, a median of 10 interleaved calls each. Carving the 341 MiB took under 1 ms.
+* **A lead, not a cause.** V8's traces (`WHY_JSFLAGS="--trace-opt --trace-deopt"`, one load an arm) show `place` compiled 40 times under
+  slots against 25 under transfer, in a cycle of on-stack replacements and deopts ("exit from OSR'd inner loop"). The slowed calls fall
+  where a hot function is typically optimised (each worker's third call). That points to V8's compiled code for the slot's typed array.
+  Not established.
+* On HTJ2K and dav1d (§7.2) the fill ties or is faster. Their pictures are written into the slot by other code.
+
+### 7.4 When a fixed ceiling is worth its machinery
+
+*Derived from §7.1–7.3.* A fixed ceiling bounds the decoded frames, and nothing else. It pays where the frame is most of what a decode
+allocates, and where a collector reaches transferred frames late.
+
+* **Worth it**: on the WASM routes (HTJ2K exact frames, dav1d), measured here; and on WebCodecs only once its copy goes into the slot or
+  into a bounded buffer (*theory*: `copyTo` with a `rect` per plane, or a buffer reused per decoder), so that the decode allocates
+  nothing per frame. On the release's WebCodecs route as written, no: the copy buffer is 1.5 × the frame, in both arms.
+* **Its cost, measured**: 97 MiB held at rest (the six spare slots); a slower fill on WebCodecs (1.28, the place step); B1 and B2 of
+  FRAME-RING-REVIEW still open.
+* **What a phone must show**: that the transferred arm's peak, copy buffer included, stands well above the slots' ceiling *on the phone*.
+  Its collector may run later than this host's, where transfer's slack stayed at 150–290 MiB.
+
+**The phone cell, designed** (not run: no phone here). `dbts_b1-q8-g1`, a 30 s cine; four arms (`transfer`, `slots`, and each with the
+copy buffer reused); four rounds, interleaved. The rig drives the phone's Chrome over CDP, so there is a tab per load, not a fresh
+browser, and no PSS: the private footprint and `array_buffer` come from the dumps. **Pre-registered**: the slots are worth taking up on
+phones if `slots`-copy-reused's peak footprint is at least 64 MiB under `transfer`'s, with its fill within 1.10 × in the median. If only
+the copy-reused arms separate, the copy is the first change, not the slots.
+
+```bash
+git worktree add --detach ../ring-staging claude/frame-ring && git -C ../ring-staging apply "$PWD/lab/viewer/frame-slots-why-staging.patch"
+scripts/demo-series.sh /tmp/series dbts_b1                       # after ingest/tools.sh and lab/av1/fetch_data.sh dbts_b1
+adb forward tcp:9222 localabstract:chrome_devtools_remote && adb reverse tcp:8765 tcp:8765   # Chrome open on the phone, USB debugging on
+CDP=http://127.0.0.1:9222 DIAL=<the laptop's Wi-Fi address> NODE_PATH=$(npm root -g) node lab/viewer/frame-slots-why.mjs /tmp/series 4 30 \
+  "transfer=$PWD" "slots=$PWD@{\"pixels\":\"slots\"}" "transfer-copy=$PWD/../ring-staging" "slots-copy=$PWD/../ring-staging@{\"pixels\":\"slots\"}" \
+  >> lab/viewer/rows/frame-slots-why-phone.jsonl
+python3 lab/viewer/frame-slots-why-summary.py lab/viewer/rows/frame-slots-why-phone.jsonl   # PSS columns read 0 on a phone: use footprint
+```
+
+**Fixtures and limits.** `dbts_b1`: 50 × 2560×3328, 10-bit. Its AV1 view is Q 8, G 1, with a window of 15 frames; its exact HTJ2K series
+was served alone for §7.2. All made here by `scripts/demo-series.sh`. One 4-core, 15 GiB container; Playwright's headless Chromium with
+SwiftShader and software decode; loopback. Four rounds for §7.1–7.2, twelve for the fill, six and two for the decode logs, one load an
+arm for the V8 traces. Allocator sizes are what each allocator reports, not resident pages. The copy-buffer patch reuses four buffers a
+decoder and is lab-only; views carry no frame digests, so its exactness was not checked. `dbts_a1`, Firefox, WebKit and phones were not
+run.
+
+## 8. In plain words (FRAME-RING-WHY)
+
+The slots promised that decoded pictures would never pile up, because their memory is set aside once and reused. They kept that promise
+here. They still did not beat handing each picture over, because the picture is not the biggest thing a decode throws away. On the
+release's default decoder, the browser's video decoder, every decode first copies its picture out into a fresh buffer one and a half
+times the picture's size. That copy is thrown away a moment later, whatever happens to the picture. So at ten pictures a second about
+240 MB a second of rubbish reaches the collector in both versions, and the slots remove only the smaller part of it. When that copy is
+reused, or the other decoders are used (the WASM ones, which write into memory they keep), the slots' memory stays flat through the cine,
+and their peak drops below the hand-over's. That is what the November test saw: it used the WASM decoder for exact frames, where the
+picture was the only thing thrown away.
+
+Part of the slots' apparent growth in the earlier test was not growth at all. Six spare slots are set aside but not written until the
+cine reaches them, so writing them looked like 97 MB of growth. At rest the slots do keep those 97 MB.
+
+The slower open (now about 1.28× over twelve rounds, every one slower) is not the slots running out: no decoder ever waited for one. It
+is the step that writes each decoded picture into its slot. On a few decodes per load that step takes 600 ms instead of 150. The traces
+point at the JavaScript engine recompiling that step over and over; that is not proven.
+
+So: the slots are worth their machinery only once the decoder stops making its throwaway copy, or on the WASM decoders, and only if a
+phone's collector proves slower than this host's. The phone cell above answers that, with its command ready.
