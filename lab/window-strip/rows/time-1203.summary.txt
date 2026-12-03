@@ -1,0 +1,36 @@
+void runs: 0
+asks first picture: medians A 182.6, A2 180.9, B 184.7, S 181.8 ms (24 rounds)
+  A2 - A: median +2.2 ms [-2.3, +10.4]
+  B - A: median +5.3 ms [-4.0, +10.8]
+  S - A: median -6.2 ms [-10.8, +11.8]
+  S - B: median -5.7 ms [-15.6, +10.4]
+asks missing: medians A 0.4, A2 0.4, B 0.4, S 0.4 ms (24 rounds)
+  A2 - A: median +0.0 ms [+0.0, +0.0]
+  B - A: median +0.0 ms [+0.0, +0.0]
+  S - A: median +0.0 ms [+0.0, +0.0]
+  S - B: median +0.0 ms [+0.0, +0.0]
+asks painted: medians A 5.0, A2 5.0, B 5.0, S 5.0 ms (24 rounds)
+  A2 - A: median +0.0 ms [-0.1, +0.1]
+  B - A: median +0.0 ms [-0.1, +0.2]
+  S - A: median +0.0 ms [-0.1, +0.1]
+  S - B: median -0.0 ms [-0.2, +0.1]
+fill first picture: medians A 270.0, A2 273.3, B 277.9, S 259.3 ms (24 rounds)
+  A2 - A: median +2.5 ms [-9.2, +20.0]
+  B - A: median -3.5 ms [-19.4, +28.6]
+  S - A: median +0.1 ms [-14.4, +12.1]
+  S - B: median -1.1 ms [-33.5, +12.8]
+fill fill: medians A 290.5, A2 290.8, B 296.6, S 285.2 ms (24 rounds)
+  A2 - A: median -0.5 ms [-9.3, +16.8]
+  B - A: median +13.7 ms [-18.2, +23.5]
+  S - A: median +0.1 ms [-19.2, +13.5]
+  S - B: median -7.6 ms [-31.4, +7.3]
+fill missing: medians A 0.0, A2 0.0, B 0.0, S 0.0 ms (24 rounds)
+  A2 - A: median +0.0 ms [+0.0, +0.0]
+  B - A: median +0.0 ms [+0.0, +0.0]
+  S - A: median +0.0 ms [+0.0, +0.0]
+  S - B: median +0.0 ms [+0.0, +0.0]
+fill painted: medians A 4.2, A2 4.2, B 4.2, S 4.2 ms (24 rounds)
+  A2 - A: median +0.0 ms [-0.1, +0.0]
+  B - A: median +0.0 ms [-0.1, +0.1]
+  S - A: median +0.0 ms [-0.1, +0.1]
+  S - B: median +0.0 ms [-0.1, +0.1]
