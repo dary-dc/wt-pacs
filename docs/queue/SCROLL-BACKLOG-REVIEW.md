@@ -1,12 +1,10 @@
 state: started
 started: 2026-12-03 05:46 UTC
-heartbeat: 2026-12-03 05:56 UTC
+heartbeat: 2026-12-03 06:10 UTC
 by: jnkQv9kf
-outputs: findings in the SCROLL-BACKLOG PR's body (claude/scroll-backlog into claude/eval-release)
+outputs: PR 478 (claude/scroll-backlog 7163378a0 into claude/eval-release, draft, opened by this row), its §Review; docs/queue/SCROLL-BACKLOG-REVIEW/ (scroll-half.mjs, rows)
 ## Resume
-No PR existed at claim (05:46): none from claude/scroll-backlog. Merged tree built locally: claude/eval-release 759e4a11a +
-claude/scroll-backlog 7163378a0, one conflict (docs/lines/client.md, both entries kept), merge commit fcb047c0b (not pushed).
-downloader.test.mjs passes on it. Next: the gate on it (wasm-pack being installed: cargo install wasm-pack --locked,
-then client/transport/wasm/build.sh, then scripts/gate.sh), the blind checks (no frame lost, none asked twice, mid-group
-drop), the stand-in rows read again, open the draft PR from docs/queue/SCROLL-BACKLOG/pr-body.md with the findings,
-merge before RELEASE-REVIEW's claim.
+Verdict written: one blocker B1 (a partly kept store at G = 1 fills 7-22 % slower on the stand-in), in PR 478's body
+(opened by this row, draft). SCROLL-BACKLOG-FIX and -FIX-REVIEW appended. Not merged. Left: the gate on the merged tree
+(local merge commit fcb047c0b, not pushed: eval-release 759e4a11a + 7163378a0, docs/lines/client.md resolved), its result
+into PR 478's body; then state done.
