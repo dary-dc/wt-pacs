@@ -678,12 +678,12 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   readier taller (2, 4, 6 and 8 px), so it reads without colour and in a screen shared at low quality; a white mark
   edged in black is the reader's place. The four counts, each frame counted once, of the series, sit in the bar in short
   words (*ready*, *kept*, *coming*, *not asked*); a pointer over the line or the counts shows them in full, and a tap on
-  either unfolds the bar and spells them out. The states are the client's own:
+  either unfolds the bar and spells them out, wrapped within the screen, the line moved above the unfolded bar. The states are the client's own:
   `controller.strip()` in the view worker reads the store, its owed misses (`store.owed`) and the consumer's `kept`,
   which the downloader tells at the open (what an earlier visit left), on each write (as the store took it) and on
   each drop. The page asks once a displayed frame (`requestAnimationFrame`), the next ask after the last answer, and
   redraws only on a change. Not counted as kept: a frame whose write to disk failed after the memory store too was
-  full (it never shows kept, but the strip cannot see it leave). The exact series of a pair is not on it. Works with
+  full (it never shows kept, but the strip cannot see it leave); a frame withheld after a failed decode shows *not asked for*. The exact series of a pair is not on it. Works with
   `?window=v0` and every `?delivery=` (a level series' level picture and whole are their frame's). Timed:
   `lab/window-strip/time.mjs` ([`docs/lines/client.md`](../docs/lines/client.md), *The window strip*).
 * **Lab parameters.** `?opts=`, `?wt=`/`?hash=`, `?metadata=`, `?post=`, and `?origin=` let a lab harness drive the
