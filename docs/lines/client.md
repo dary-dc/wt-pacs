@@ -108,7 +108,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   ([`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §12.13). PR 468. Reviewed (PR 468's body,
   §Review): the default path unchanged, 21 mutants killed again, the gate green on the PR merged with the tip; **one
   blocker**: where the cache keeps in memory (OPFS refused or full) a frame it did not keep is asked again on every run
-  (measured in node); not reached by Friday's fixtures. Fixed (PR 468's §Fix): a frame the cache did not keep stops
+  (measured in node); not reached by this release's fixtures. Fixed (PR 468's §Fix): a frame the cache did not keep stops
   the keep part, which asks a frame once; a kept frame past its keyframe whose decode fails fails at once with its
   decode's reason; a drop racing a write in flight wins; tests K7-K9 and the cache's, 27 mutants killed. Re-reviewed (PR 468's §Re-review): B1 closed, the review's
   probe asks frame 21 once in 30 runs (20 times with the fix's two lines removed, measured in node); 27 of 27 mutants
@@ -121,7 +121,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   part's way into PR 458's cache and the jump cell that decides the swap. Fixed (§12.11, WINDOW-V0-DESIGN-FIX): a
   keep-part frame cached on arrival and checked at its first decode (**provisional**, for the owner: a departure from
   answer (a)); jump cells J1 to J3 pre-registered, **predicted verdict a refusal** (a jump while the keep part runs
-  waits behind one group), so the build is a setting for next week. Re-reviewed (§12.12,
+  waits behind one group), so the build is a setting, for later. Re-reviewed (§12.12,
   WINDOW-V0-DESIGN-FIX-REVIEW): both blockers closed, none new; the build exposes the write queue's peak (it can reach
   the series' coded bytes while decoders stay busy) and stops the keep part when the cache cannot keep. Next: the
   build behind `?window=v0` once PR 458 has merged.

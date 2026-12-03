@@ -287,8 +287,8 @@ mode (`fill=0`) a step asks the frame's level picture, then its whole (corrected
 said the level picture only, true of the page view's ask path, now removed). A level picture's coordinates under the cursor are the level's.
 The level is decided once, at boot, from the canvas's size: a phone turned after the page opened keeps that choice.
 
-**Optimal quality, for a presenter** (*proposed*, 2026-11-11, on `claude/demo-fixes-0`). What someone who shows the
-demo must be able to explain, essentials first. One frame's path, from the page's request to the label, for both
+**Optimal quality, for a newcomer** (*proposed*, 2026-11-11, on `claude/demo-fixes-0`). What a reader of the demo
+path must be able to explain, essentials first. One frame's path, from the page's request to the label, for both
 series of a pair, with no URL flags (*corrected 2026-12-02*: written for the page view, `?view=page`, then the default;
 the frames are now held and painted in the view worker, and the path below is otherwise the same):
 

@@ -24,8 +24,8 @@ each container, and what can it do for us?** Row 160 measures it, by §9's proto
   band-major tiled layout, would be private extensions that the standard tools ignore. Study and Series UIDs are
   native only to DICOM.
 * **Prediction for row 160:** the `.sbnd` stays as the stored form; DICOM with an Extended Offset Table is the one
-  standard container that ties on the open and the reads, and is the candidate for an *export* (HTJ2K only). Proposed,
-  for the owner and the team (§9).
+  standard container that ties on the open and the reads, and is the candidate for an *export* (HTJ2K only). Proposed
+  (§9).
 
 **How a number is sourced.** As in [`../native/quic-compared.md`](../native/quic-compared.md): each number at its
 point of use is **(S)** sourced — a spec section or table, or `file:line` at a pinned tag (§10) — **(D)** derived, with
@@ -356,7 +356,7 @@ MP4 and in Matroska is not yet settled (§6).
 * **DICOM with an Extended Offset Table** is the closest standard: one lookup and one `pread` per frame, HTJ2K native,
   the UIDs native, 24 B a frame; it lacks AV1, per-frame hashes and a fixed-offset index.
 
-## 9 · Row 160's protocol (*proposed*, for the owner and the team)
+## 9 · Row 160's protocol (*proposed*)
 
 **Arms**, each written in display order, its index loaded at open into the server's (offset, length) table, then
 served by the shipped read path (`FrameStore`, `RWF_NOWAIT`, the pool, the ring): a fair arm, not a strawman.
@@ -537,7 +537,7 @@ from ingest's files, 8 interleaved rounds: ours (Rust) hashes every frame for th
 
 UIDs travel in a standard field only in DICOM; the two hashes in none; nothing the tools pack carries them.
 
-### Verdict (*proposed*, for the owner and the team): the `.sbnd` stays
+### Verdict (*proposed*): the `.sbnd` stays
 
 | arm | (a) read, fill, CPU | (b) cold open `pt15` ≤ 1 ms | (c) ≤ 1 % of `sbnd2` | (d) round trip, identity |
 | --- | --- | --- | --- | --- |

@@ -1,7 +1,7 @@
 # ADR: where a viewer's display metadata lives, and how it is served
 
 **Status:** proposed 2026-10-25, **theory only: nothing built or timed here; not accepted.** Where viewer metadata
-lives is **open**, to discuss next; every choice in §8 is the owner's. Scope starts at the PACS; the PCS (the
+lives is **open**; every choice in §8 is the owner's. Scope starts at the PACS; the PCS (the
 hospital-side component) is another team's (the owner, 2026-10-24). *(M)* a number measured in this repository, with
 where; *(E)* an estimate, its arithmetic shown; *(I)* this record's own inference; *(S)* a primary source in §9. Every
 option was judged on the same rows before one was picked; none was preferred going in.

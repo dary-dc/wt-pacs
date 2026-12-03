@@ -224,7 +224,7 @@ npm i -g playwright@1.56.1 && npx playwright install chromium   # demo-check.mjs
 # client/decode/wasm/build/build.sh              # optional: the page's decoders are committed; this rebuilds them in
                                                  #   docker from Docker Hub's image and checks their hashes (~5 min)
 bash client/transport/wasm/build.sh && bash client/transport/ts/build.sh
-./server/scripts/gen_dev_cert.sh                 # valid 10 days: make it again before the demo day
+./server/scripts/gen_dev_cert.sh                 # valid 10 days: make it again before it expires
 cargo build --release -p series-server
 scripts/demo-series.sh                           # ingest/tools.sh, the three volumes fetched, 23 series coded:
                                                  #   ~20 min on 4 cores; demo-series/ID.sbnd and ID.metadata.json
@@ -241,7 +241,7 @@ scripts/demo-pair.sh demo-series $ID
 ```
 
 Open `http://127.0.0.1:8765/?overlay=1` in Chrome; without `?overlay=1` the page is the reader's, label and status
-line only. To change series, Ctrl-C and start it again with another `ID`. **A rehearsal**, with the pair
+line only. To change series, Ctrl-C and start it again with another `ID`. **A dry run**, with the pair
 stopped: `NODE_PATH=$(npm root -g) node client/viewer/demo-check.mjs demo-series $ID` runs the same starter, opens the page in headless
 Chromium as below, and fails by name a frame not painted, a decode route other than WebCodecs (`--refuse-webcodecs`:
 the lab's lever refuses WebCodecs on a 10-bit series, so dav1d must take every frame with that refusal named, the
@@ -249,7 +249,7 @@ fallback's check; `--route av1-dav1d` for a stored form), a console error, a lab
 *Lossless* shown for an exact frame whose digest was made wrong; with the exact series' metadata held until a frame is
 here, a session that waited for it or a frame painted before its check, and a refused pair that paints anything.
 
-**Before the demo, from any state** — another branch checked out, stale builds, servers left running, an old
+**Before running the demo, from any state** — another branch checked out, stale builds, servers left running, an old
 certificate. On the laptop, at the repository's root, on the demo's branch:
 
 ```bash

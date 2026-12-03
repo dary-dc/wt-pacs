@@ -40,8 +40,8 @@ The PCS (the hospital-side component, another team's) packs a complete series in
 (an HTTPS resumable upload, #155, not built) writes it into `incoming/`; the receiver takes it from there to the serving
 tree the server reads, and leaves one line in `incoming/status/` for the carrier to answer with. The PCS keeps its copy
 until that line says `stored` (Storage Commitment's model, PS3.4 Annex J), and resends on `refused`.
-*Corrected 2026-10-28:* the team meeting of 2026-10-28 reopened rsync of the PCS's tree, a trigger after it marking the unit
-complete; one package per transfer is open with the team (the design state, `pacs-receive-design.md`, #168).
+*Corrected 2026-10-28:* rsync of the PCS's tree, a trigger after it marking the unit complete, was reopened on
+2026-10-28; one package per transfer is open (the design state, `pacs-receive-design.md`, #168).
 
 ```text
  carrier ──▶ incoming/<f>.partial ─rename─▶ incoming/<f> ──▶ receiver ──▶ <root>/<Study>/<Series>.sbnd
@@ -168,7 +168,7 @@ each replacing a row that exists, in one transaction with its audit row; a row t
 another series than the path says, refuses the package. Revision order per unit catches a lost or reordered update.
 **Not built:** #148's attribute-level differences (`set`/`remove` by DECK key) and per-group base hashes (`If-Match`):
 the design state calls the update "likely as differences" and #148 proposes them; that would be a third kind, after
-the owner's answer (§7, 4). The update API in front of client applications (#148, Open for the team) is not this
+the owner's answer (§7, 4). The update API in front of client applications (#148, open) is not this
 crate's: it would submit packages like any sender.
 
 ### Additions (Decided 10-26, built)
@@ -245,8 +245,7 @@ failure there must never undo what is stored.
    *Default: replaces.*
 7. **Who, in the audit:** the package names no sender; the carrier knows the client certificate. *Default: the
    carrier passes it to the receiver when it is built; the audit row gets a `sender` column then.*
-8. **The serving tree:** `<root>/<Study>/<Series>.sbnd` and `<root>/<Study>/study.db` until #152 is decided at the
-   team meeting? *Default: yes; one function builds the path.*
+8. **The serving tree:** `<root>/<Study>/<Series>.sbnd` and `<root>/<Study>/study.db` until #152 is decided? *Default: yes; one function builds the path.*
 9. **A refusal caused by the receiver's own fault** (a full disk) counts toward quarantine like any other. *Default:
    yes; the operator sees it.*
 10. **Status files** are the carrier's to delete after relaying. *Default: yes.*

@@ -5,7 +5,7 @@ decision, proposal, open question and result from the owner's sessions of 2026-1
 2026-10-26 (#142–#185) and of 2026-10-28 (#220–#223, #230), each folded into its section. It decides nothing by
 itself: each item says whose it is.
 **Decided** = the owner's, dated. **Proposed** = recommended by a record or run, not accepted; a result can strengthen
-or weaken it, never make it Decided. **Open** = to discuss (with the owner, the team, the product owner or the PCS
+or weaken it, never make it Decided. **Open** = not decided (by the owner, the team, the product owner or the PCS
 team), with its default. Each item names the PR that holds its evidence; every design PR is a draft, none merged (only
 the advisories' lock fix, #183 and #184, is, §19). How the PRs merge is §13; what waits for whom is §14–§16; where the
 records disagree is §17; the afternoon's rows §18, the night's §19; the PCS's layout, code against PDF, §1; the generic
@@ -36,7 +36,7 @@ generation is a request's identity).
   objects "until the report is authenticated": a study keeps growing.
 * pcs.pdf on dates: its tree starts at `[exam]/`; "[date], [exam], [series], and [instance] are placeholder for the
   corresponding UIDs." The PCS repo has one date folder: "eDA and eDAlength (study date aammdd compressed uib64)"
-  (`DICMele2deck/README.md`; `contract.md` `<D>/`). A year/month/day tree is in neither; it was a meeting suggestion,
+  (`DICMele2deck/README.md`; `contract.md` `<D>/`). A year/month/day tree is in neither; it was an outside suggestion,
   not agreed.
 * pcs.pdf on CT/MR/PT: the metadata "is replaced by a synthesis of the metadata of all the instances, as described in
   the DICOM standard of the 'converted enhanced' classes". **Not implemented** in the parser at `a65abe2` (#154).
@@ -44,7 +44,7 @@ generation is a request's identity).
   PDF); no MXF/MP4 reading in the server, the PACS does no repacking (*corrected 2026-10-26 evening:* the 10-24 "no
   repacking" did not consider late instances; an addition is merged at the PACS, §3); wt-pacs names group files with
   **XXH3** (the owner's, 10-24: no cryptographic need, faster); **one file per transfer**, our choice, approved by the owner (*corrected 2026-10-29:*
-  this said "as agreed in a meeting"; the team never agreed it) (the PDF does not say so yet; *reopened 2026-10-28*, §2). *Corrected 2026-10-28:* this said "so the PCS must name files
+  this said it had been agreed; it never was) (the PDF does not say so yet; *reopened 2026-10-28*, §2). *Corrected 2026-10-28:* this said "so the PCS must name files
   with XXH3 … These go to the PCS team (§15)". The PCS names them with BLAKE3-256, its own team's choice, which may never
   change: a known difference by design, not drift and not a request to the PCS team. Our input contract is the PCS's
   layout with XXH3 names; `contract.md` on the base still describes BLAKE3-256 names (the PCS's), to be reconciled when
@@ -79,7 +79,7 @@ PDF, which at this point should agree"; they do not, so:
 
 ## 2 · The package and the carrier
 
-* **Decided 10-25** (reopened by the team 2026-10-28; the package is now one profile, §20)**:** one package per series
+* **Decided 10-25** (reopened 2026-10-28; the package is now one profile, §20)**:** one package per series
   (and small packages for updates); its XXH3 in its **name**, no manifest until something needs one; the contents say
   series or update. Pixels are sent once.
 * **Decided 10-24/25:** an update carries **metadata only, down to the level that changed, no deeper** (a patient-name
@@ -88,7 +88,7 @@ PDF, which at this point should agree"; they do not, so:
   which series) and sends it: the equivalent of pcs.pdf's process (3) "forwarding to cloud". Its deployment profile
   picks the transport (TCP, or QUIC at build) and the compression; the zstd version is pinned. It keeps the built
   package until "stored" and resends those bytes.
-* **Decided 10-26 evening, the container** (reopened by the team 2026-10-28; the package is now one profile, §20)**:**
+* **Decided 10-26 evening, the container** (reopened 2026-10-28; the package is now one profile, §20)**:**
   pax tar, "for its simplicity" (overhead about 0.4 % of a CT package, estimated).
 * **Decided 10-26 evening, late instances:** an **addition** package from the start, merged at the PACS into the
   series' single `.sbnd` (§3). **Decided 10-26/27 night:** several bundle files per series are rejected (they complicate
@@ -122,9 +122,9 @@ PDF, which at this point should agree"; they do not, so:
   metadata goes as one stream; #163's per-member compression is a flaw.
 * **Why one file (corrected 10-25):** not the wire — rsync pipelines files ("pipelining of file transfers to minimize
   latency costs", rsync(1)) and QUIC streams do not block each other — but the two ends: the completeness signal, one
-  hash, one atomic placement, one thing to process and confirm. *Corrected 2026-10-28:* the team meeting of 10-28
-  proposed rsync for PCS → PACS (we had chosen one compressed file per transfer; *corrected 2026-10-29:* this said the
-  10-24 meeting had agreed it, which the team never did). Completeness is no
+  hash, one atomic placement, one thing to process and confirm. *Corrected 2026-10-28:* rsync for PCS → PACS
+  was proposed on 10-28 (we had chosen one compressed file per transfer; *corrected 2026-10-29:* this said it had
+  been agreed on 10-24; it never was). Completeness is no
   argument against rsync: the PCS decides it (Decided 10-26), and the trigger it sends after its rsync is the signal.
   With the item list (coded UID → hash; *corrected 2026-10-28:* this said XXH3; which hash is open, see the hash bridge
   below) in the trigger, the PACS checks every listed file before processing, and an
@@ -451,14 +451,14 @@ Proposed steps (async; one worker per study at a time, so one writer per study D
     on ADSL, one round trip; the synthetic 2 000-instance series at most 1.47 s; on a fan-out B ≈ E. The pre-registered
     rule's verdict: E. P3–P6 contradicted.
 * **Decided 10-26 evening, first version:** the sender compares the hash-named files with what it last sent (#176's
-  option c), "good enough"; to the team meeting (§16).
-* **Proposed (#176, metadata-updates §13, theory, for the team meeting):** every correction that reaches the PCS comes
+  option c), "good enough"; open (§16).
+* **Proposed (#176, metadata-updates §13, theory):** every correction that reaches the PCS comes
   back as a whole object (a re-sent instance, an IOCM KOS); HL7 ADT, MPPS and QC at the PACS do not reach it. So whole
   changed groups on the PCS's wire, differences after intake (update API, audit); the base hash from the sent list; an
   update whose new hash equals the current row is answered `stored`; a withdrawal's KOS travels as a document series.
   Read at `a65abe2`: the parser never deletes an old group file, so a correction adds a name and A → B → A leaves no
   trace (its Q-U1–Q-U7, §15).
-* **Open (owner 10-25), for the team and the product owner:** whether client-application updates go through the
+* **Open (owner 10-25), the team's and the product owner's to decide:** whether client-application updates go through the
   receiver's queue or a standard update endpoint coordinated with it. The single path is the best so far for
   consistency, simplicity and integrity; what is avoided is a second process writing study DBs directly. The honest
   guarantee is order and a bounded delay, not "instant". Default: the single path (§16).
@@ -540,13 +540,13 @@ run: frame-read interference, TLS to a remote index, several publishers (§14, D
 owner's direction is "may live on its own server" (10-24/25); #172 proposes not on day one. If separate from day one,
 SQLite is excluded (no network access) and MySQL or PostgreSQL remain. The owner did not decide on 10-28.
 
-## 8 · The disk layout (#152, #167) — for the team meeting
+## 8 · The disk layout (#152, #167)
 
 Options: flat; the PCS's coded `<D>/`; `yyyy/mm/dd`; one or two hashed levels; volume prefixes; hashed + a derived date
 view. Recommended by #152: **256 folders from a hash of the study UID, no date in the path or the URL** — the server
 builds the path from the link alone; a date in the path breaks issued links when a date is corrected, or needs a
-lookup per session. **Owner 10-25:** not decided; partly ours; present the trade-offs at the next meeting with the team,
-the product owner and the DICOM-experienced members, and decide together.
+lookup per session. **Owner 10-25:** not decided; partly ours; to be decided together with the team, the product owner
+and the DICOM-experienced members, on the trade-offs below.
 
 **Measured (#167, ext4 and XFS, 10⁴–10⁶ studies, warm only — no eviction lever here):** lookup within a few µs across
 options, flat no slower than hashed at 10⁶; scan and deletion by age about equal per study; publication flush-bound
@@ -616,7 +616,7 @@ report. The rest is not re-checked.
 | all docs | the terms above | done in #158; owed in #143 ("catalog"), #164's glossary ("site", "verdict"), #166 ("paint metadata") |
 | #158 display-metadata and metadata-updates ADRs | Proposed items (one study DB per study, one row per group, one writer, the receiver's steps) listed under "Decided by the owner" | owed |
 | #158 glossary | study DB defined as "one row per group" (T1, Proposed) | owed |
-| #158 `docs/ingest/link.md`; `target.md` | "the site" relabelled only by a note; the layout meeting "with the PCS team" (§8 says who) | owed |
+| #158 `docs/ingest/link.md`; `target.md` | "the site" relabelled only by a note; who decides the layout ("with the PCS team"; §8 says who) | owed |
 | #159 handoff/metadata-2026-10.md | the 10-19 decoder rule and the truth/page-view model as "Decided": needs a superseded note; names the owner by first name | done 2026-11-19: the hand-off removed, its two unrecorded decisions in `metadata-draft.md` §Decided, 2026-10-19 |
 | #163 ADR §0 | quarantine and durability called "Decided" (staging is, 10-26) | owed |
 | #167 ADR §5 | amendment 2 came after the first 10⁴/10⁵ rows; the re-run's 1.7× publish p50 | owed |
@@ -671,7 +671,7 @@ One line per PR: what it delivers · state · supersedes / superseded by. "Theor
 | #173 | lab/metadata-delivery: ready row gzipped at write, timed | draft, Proposed | 0.25–0.38 ms per open in process; over 2 ms at 100 viewers (D6) |
 | #174 | lab/study-index: PostgreSQL 18 and SQLite beside MySQL, timed | draft, Proposed | all three meet §11, most cells tie (D9); stacks on #165 |
 | #175 | `target.md`: a late instance without the rewrite (theory) | draft, Proposed | keep rewrite and rename, format unchanged (§3) |
-| #176 | metadata-updates §13: how a change travels (theory) | draft, Proposed | option (c), whole groups on the wire (§5, A8); for the team meeting |
+| #176 | metadata-updates §13: how a change travels (theory) | draft, Proposed | option (c), whole groups on the wire (§5, A8); open |
 | #177 | pcs-transfer §15 and `carrier/sender`: the sender's package build, built (`ecbea88`) | draft, Proposed | layout 2; reconciles A4–A6; waits for D3, D4, D11, the update model (§5); stacks on #164 |
 | #178 | lab/metadata-store: zstd on converted-enhanced, timed | draft, Proposed | compressed, CE is 1.17–1.32× larger than per-instance; level 1 (§4) |
 | #179 | lab/late-frame: a late frame in `.sbnd`, MXF, MP4, timed | draft, Proposed | `.sbnd` rewrites the series; moov-at-end and MXF append in ms (§3) |
@@ -899,7 +899,7 @@ Each: the evidence in one line · the default if nothing else is said.
 
 * We differ from pcs.pdf (§1): the PACS receives `.sbnd`, not MXF/MP4/JXL. Agreed? *Corrected 2026-10-28:* this also
   asked for XXH3 names and one file per transfer instead of per-file rsync; the hash is a difference by design, not an
-  ask (§1), and the 10-28 meeting reopened rsync (§2, §20).
+  ask (§1), and rsync was reopened on 10-28 (§2, §20).
 * Completeness: the PCS decides it per series (Decided 10-26 evening, as pcs.pdf proposes) and calls our sender. Which
   heuristic? A late instance goes as an addition package (Decided 10-26 evening): can the PCS call the sender again for
   that series?
@@ -932,16 +932,16 @@ Each: the evidence in one line · the default if nothing else is said.
   Will frame files carry their hash, and when (§2, the hash bridge)?
 * Not needed from you: a decoded-samples hash per frame (the PACS checks coded hashes; the client checks samples).
 
-## 16 · For the team meeting
+## 16 · Open questions
 
-**Disk layout** (with the team, the product owner and the DICOM-experienced members; §8). Options A flat, B the PCS's
+**Disk layout** (to decide with the team, the product owner and the DICOM-experienced members; §8). Options A flat, B the PCS's
 coded `<D>/`, C `yyyy/mm/dd`, D/D2 one or two hashed levels. Evidence (#167, warm): all options tie on lookup, scan,
 deletion and publication; a corrected date moves the study under B and C and breaks every issued link; ext4 without
 `large_dir` stops at 7.7 M entries in one directory, so flat needs XFS or `large_dir`. Recommended (#152): D, 256
 folders from a hash of the study UID, no date in the path or the URL. Default if no decision: D, provisional
 (`<Study>/<Series>.sbnd` under it, #162).
 
-**Client-app update path** (with the team and the product owner; §5). Options: through the receiver's queue (one path,
+**Client-app update path** (to decide with the team and the product owner; §5). Options: through the receiver's queue (one path,
 one writer per study DB) or a standard update endpoint coordinated with it. Evidence: one path gives order and a bounded
 delay (#165: a correction reaches the index in 57–208 ms), no second writer; the cost is no "instant". Default: one path,
 the update API submitting update packages.
@@ -951,7 +951,7 @@ files with what it last sent (#176's option c), whole changed groups on the wire
 sender must hold no state. The update model proposed 2026-10-27 (§5) adds a small manifest to updates anyway (removals
 and previous hashes) and needs the parser to replace or mark a corrected group (§15).
 
-**The PCS → PACS path** (with the team; §2, §20). The 10-28 meeting reopened rsync; the parts, their options and three
+**The PCS → PACS path** (to decide with the team; §2, §20). Rsync was reopened on 10-28; the parts, their options and three
 profiles are §20 (*corrected 2026-10-28:* this said two complete profiles).
 
 ## 17 · Where the records disagree
@@ -1009,9 +1009,9 @@ One line each; none is settled here (a reconciliation by a Proposed PR is a prop
 
 ## 20 · The generic design (proposed 2026-10-28)
 
-**The owner's direction:** team meetings change such choices (the 10-28 meeting reopened rsync, §2), so the PCS → PACS
+**The owner's direction:** such choices change (rsync was reopened on 10-28, §2), so the PCS → PACS
 path is designed as parts, each with a few good options, how each works, its high-level trade-offs and a favoured
-default, so the meeting can navigate them and still decide together, while one complete configuration always exists.
+default, so those deciding can navigate them and still decide together, while one complete configuration always exists.
 The structure is Proposed; the owner reviews it before anything is built.
 
 **The seam:** the receiver's input is *a completed unit in `incoming/`: the PCS's directory tree plus a completion

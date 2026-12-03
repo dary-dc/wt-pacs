@@ -47,7 +47,7 @@ flowchart LR
 | 0-RTT resume | never: 0 PSKs offered in 216 Chrome dials (**measured**) | not read for Chrome | neither |
 | networks that block UDP | does not connect: 3–5 % of networks, 2016 studies (**source**) | connects | the WebSocket's reason to exist: reach, not speed |
 
-**Alternatives, and why not for Friday.** The WebSocket by default: it is predicted to tie below ~500 Mbit/s and costs
+**Alternatives, and why not in this release.** The WebSocket by default: it is predicted to tie below ~500 Mbit/s and costs
 a round trip at the start (**theory**), and it needs a real certificate where the development one is pinned by hash.
 HTTP/3 `fetch` a frame at a time: the same QUIC stack in Chromium, untested here. One stream a frame: lost **5.76×**
 more time at 250 KB on a real path, from quinn's retransmit order (**measured**, [`stream-shape.md`](../adr/stream-shape.md)).
@@ -59,14 +59,14 @@ at 90 Mbit/s and 2 ms the WebSocket's fill and scroll tie WebTransport's; at 20 
 picture ties (777 against 830 ms), not the round trip later P7 predicts, and its fill is not conclusive.
 
 **Open.** Nothing above 90 Mbit/s and nothing on a real link is timed for the carrier; that is P7 (link profiles,
-below), next week's. Safari's WebTransport is unmeasured; iOS stalls a session after 16 MB (**source**, WebKit bug
+below), later. Safari's WebTransport is unmeasured; iOS stalls a session after 16 MB (**source**, WebKit bug
 319818, open), which the client's opt-in `recycleAtBytes` re-dials ahead of.
 
-**The question the team will ask: "Isn't QUIC faster than TCP?"** Not for our traffic (**theory**, from the sources
+**"Isn't QUIC faster than TCP?"** Not for our traffic (**theory**, from the sources
 above). QUIC's two usual wins, a lost
 packet holding only its own stream and a connection surviving a network change, are ones our page does not get: our
 frames share one stream, and Chrome's WebTransport does not migrate. What it does win is about one round trip at the
-start; what it costs is processor time on both ends. So we keep it, measure the WebSocket against it next week, and
+start; what it costs is processor time on both ends. So we keep it, measure the WebSocket against it later, and
 keep the WebSocket for networks that block UDP.
 
 ## 2 · The reader's asks go before the bulk
@@ -120,7 +120,7 @@ choosing the order: rejected, it cannot know where the reader is going.
 **Open.** Window v0 ([`client.md`](client.md) §3) changes *what* is asked (whole groups ahead of the scroll, nothing
 already passed), not this rule. The drain on a real phone link is derived, not measured.
 
-**The question the team will ask: "Why does the client decide the order, not the server?"** Because only the client
+**"Why does the client decide the order, not the server?"** Because only the client
 knows where the reader is looking and where they are scrolling. The server keeps one rule, serve in order, so it
 stays simple and cheap per session; the price is that a jump waits for what is already in flight, about half a
 second at a typical cellular rate (**derived**).
@@ -155,7 +155,7 @@ week's link work (Amendment 2).
 before any run (link profiles §7); P7 is the carrier's: `?client=ws` against WebTransport with the same controller,
 below 500 Mbit/s, fill within ±5 %, WebTransport's first picture earlier by one round trip ± 30 %.
 
-**The question the team will ask: "Will it hold on 5G next week?"** The wire is predicted to (**theory**): 5G's median sits above
+**"Will it hold on 5G?"** The wire is predicted to (**theory**): 5G's median sits above
 the line where the phone's decoder, not the link, sets the pace. What is not known is one session's goodput on a
 real cell (mmWave's published median is eight flows at once) and the delay a loaded cell adds; P6 predicts a single
 session on mmWave lands far below that median.
@@ -201,7 +201,7 @@ thousands of sessions and series larger than RAM are designed for, not measured.
 the owner's answer is the host network (Amendment 2), by [`network-mode.md`](../transport/network-mode.md)'s theory
 (**theory**: ~16 600 datagrams a fill through a 726 kB tap ring whose drops read as congestion).
 
-**The question the team will ask: "How many readers can one server take?"** Not measured at scale. What is measured is
+**"How many readers can one server take?"** Not measured at scale. What is measured is
 per session: about 1.5 s of CPU and 12 MB of memory to serve the largest volume exact, a few kilobytes and one file
 descriptor of reading state, and nothing held per series beyond the shared page cache. Since PR 458 a frame is sent to
 a reader once, so a session's cost should come close to its series' bytes once (**theory**, untimed on the three volumes).

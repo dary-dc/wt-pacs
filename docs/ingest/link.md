@@ -476,8 +476,8 @@ Received is rsync's exit status after its whole-file checksum. QUIC: none, ever.
 hospital, each key restricted to one directory (rsync's `rrsync`, not read), plus a watcher that ignores rsync's
 temporary names. The least code on both sides (*estimated*), and the wrong reachability: 22/TCP out is opened per
 site, if at all, and a proxy-only site cannot use it (ADR §3, *inference*).
-*Corrected 2026-10-28:* not ruled out: the team meeting of 2026-10-28 reopened rsync for PCS → PACS (the PCS's
-tree, a trigger after it, a status file pulled back); it is open with the team (the design state, `pacs-receive-design.md`, #168).
+*Corrected 2026-10-28:* not ruled out: rsync for PCS → PACS was reopened on 2026-10-28 (the PCS's
+tree, a trigger after it, a status file pulled back); it is open (the design state, `pacs-receive-design.md`, #168).
 
 **(e) An upload protocol on our WebTransport server.** QUIC is the viewer's transport, so the server is there; the
 upload is not: offsets, completion, the reply and limits are ours to specify. TCP needs the WebSocket mapping, as for
@@ -512,7 +512,7 @@ with less checking. DICOMweb's STOW-RS carries instances, not a package, and res
 * **Adds** what the PCS builds: a curl script, not a Rust or C HTTP stack, and an HTTP/3-capable curl only where QUIC
   is enabled; and a stall timeout, since detection, not reconnection, is most of a drop's cost.
 * **Adds** a bound for "resume is needed": T ≤ M / 10 (§11.2), and a fair reading of rsync: a reply over ssh is
-  possible; reachability and the absent QUIC path are what rule it out (*corrected 2026-10-28:* reopened by the team,
+  possible; reachability and the absent QUIC path are what rule it out (*corrected 2026-10-28:* reopened,
   §11.3d).
 * The ADR's §3 and M3 cite draft -14; this file's §7 read -13. -14's change log removed integrity digests; the
   package hash in the name covers it either way (ADR §6).
@@ -792,7 +792,7 @@ simpler mechanism; it is a cheaper way to read the same one. It is worth having 
 handshakes a day per pending package while the receiver is down, and one list per site per interval replaces them
 (*estimated*). It needs one more route on the carrier (*inference*), and the per-package `GET` stays as the
 contract, as §11.9 concluded for push. rsync as the carrier is ruled out by §11.3d on reachability, not by this
-section. *Corrected 2026-10-28:* rsync is open again with the team (§11.3d).
+section. *Corrected 2026-10-28:* rsync is open again (§11.3d).
 
 **At-least-once with idempotent storing** is what the built design already is. The PCS sends until it has a verdict;
 the receiver runs a repeat as a no-op and answers `stored` (pacs-receiver §3, Idempotent). The reply is what stops the

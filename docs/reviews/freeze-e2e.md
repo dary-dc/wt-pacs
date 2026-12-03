@@ -25,7 +25,7 @@ claim.
 2. `PYTHON=.venv/bin/python scripts/demo-series.sh`: `ingest/tools.sh` and 21 series in 542 s. Bytes as FIX-2 recorded:
    Q 8 at 0.0685–0.0687 of the exact series for `dbts_a1`'s cut, 0.2159–0.2186 for `dbts_b1`, 0.0882–0.0898 for
    `dbts_c1`'s cut; Q 24 at 0.0030–0.0246. Three `sourceFingerprint` values, seven series each.
-3. README §Demo's check loop ("Before the demo, from any state": 18 series and two `--refuse-webcodecs` runs), each
+3. README §Demo's check loop ("Before running the demo, from any state": 18 series and two `--refuse-webcodecs` runs), each
    run under `--view page` and `--view worker`, interleaved by series. Each `demo-check.mjs` run checks, filled and with
    `fill=0`: every frame painted, the overlay's route (`av1-webcodecs`; `av1-dav1d` with the refusal named under
    `--refuse-webcodecs`), the label's states in order (*Optimal quality* → *fetching lossless…* → *Lossless* → *Optimal
@@ -47,11 +47,11 @@ record's push replaces it with a run on the record's commit. CLEAN-PRODUCT left 
 
 No E2E-3 failure is open (E2E-3 recorded none; FIX-2 merged #362's stricter check, which this loop ran).
 
-## Rehearsal list for the owner, on `157b7109`
+## Manual checks, on `157b7109`
 
 Each step is complete from any state; the commands are README §Demo's on this commit.
 
-1. **The laptop.** README §Demo, "Before the demo, from any state": expect 20 lines "demo check: ID passed". Then "One
+1. **The laptop.** README §Demo, "Before running the demo, from any state": expect 20 lines "demo check: ID passed". Then "One
    series", three terminals, `ID=dbts_a1-q8-g8-cut`, Chrome at `http://127.0.0.1:8765/?overlay=1`, and "What to show,
    in order", 1 to 6. Read the overlay's route (`av1-webcodecs`) and the status line's renderer.
 2. **The phone, tethered.** With adb: README §Demo "On a phone" (after §The viewer on an Android phone, steps "Once", 1

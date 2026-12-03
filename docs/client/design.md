@@ -64,7 +64,7 @@ they start with `../`.
 | choice | date | evidence |
 | --- | --- | --- |
 | An OPFS cache for both web clients, no re-decoding (*superseded 2026-11-30*: re-decoding from local coded bytes is allowed for the cache, Amendment 1, "Yeah. At this point, we don't know which one is going to win") | 2026-10-10 | [`cache-in-opfs.md`](evidence/cache-in-opfs.md) |
-| The cache keeps coded bytes, in the downloader, OPFS by `createWritable` a file a frame, memory where refused, no eviction; decoded frames measured as an arm for next week | 2026-12-01 | [`cache-plan.md`](evidence/cache-plan.md) §11, built §11.15 |
+| The cache keeps coded bytes, in the downloader, OPFS by `createWritable` a file a frame, memory where refused, no eviction; decoded frames measured as an arm later | 2026-12-01 | [`cache-plan.md`](evidence/cache-plan.md) §11, built §11.15 |
 | The page stays in the pixel path unless a measured cost says otherwise; the checks stay on, the cache read's re-check included | 2026-10-11 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) §8 |
 | The downloader re-asks the rest of a fill on the asked frame's head (`refill: "head"`); *the rule* | 2026-10-15 | [`re-asking-the-fill-after-an-ask.md`](evidence/re-asking-the-fill-after-an-ask.md) |
 | Two product clients, TS and WASM | 2026-10-16 | [`../CLIENTS.md`](../CLIENTS.md) |
@@ -108,13 +108,13 @@ they start with `../`.
 | The release is the *evaluation release*, its state *bench-verified* for a stated scope, and `README.md` carries the status line saying which of the seven conditions are not met yet | 2026-11-30 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 1; `claude/reviews-2026-11-28:docs/decisions/final-state.md` §2, §5 |
 | The view's label is the neutral *AV1 view*; the exact frame's *✓ Lossless* is the one quality claim | 2026-11-30 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 1; [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request |
 | Movement is by scroll, not random jumps: a scroll window ahead of the reader, asked nearest first in the scroll's direction, asks already passed dropped, so it shrinks when the scroll outruns the link; no eviction from the cache; latency "the lower the better", 100 ms where a response stops feeling instant, not a target | 2026-11-30 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 1 |
-| Live metrics on screen for the demo: the window filled, frames cached, render and download time (mean), bandwidth, round trip, loss; not built | 2026-11-30 | the same |
+| Live metrics on screen for this release: the window filled, frames cached, render and download time (mean), bandwidth, round trip, loss; not built | 2026-11-30 | the same |
 | Every comparison of a lossy picture reports PSNR and SSIM beside the noise rule | 2026-11-30 | `claude/work-ledger:docs/queue-2026-11-30.md` §Standing rules |
 | One view, the view worker, for phones and desktops: round 2's read (a busy page drops about 6 cine frames in 100 with the page view, none with the worker, on both devices; every other measure a tie, but the phone's first picture and cell W's fill, not decided); the page view removed by commit, its last commit kept in history | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendments 2, 4; `claude/phone-run-2:docs/phone-rows/round-2.md`, `raw/2026-12-01/read.txt` there |
 | Three deliveries, each selectable from the URL: the AV1 view first with the exact frame on request (the default), the exact series only, and the resolution preview; which one serves best depends on the link and on the series' size against it, and large series are a main use case | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendments 2, 3 |
 | The resolution preview: an HTJ2K resolution level of the exact frame, shown first where the frame is about two times the screen or more, at the smallest level still at least the screen's size, so paint only scales down; no upscaled level; the rule itself stays evaluated | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendments 3, 4 |
 | A small series fills whole, a large one uses the scroll window; whether any use needs an ask during a fill is open | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 3 |
-| The WebSocket transport selectable from the URL, off by default; the deploy uses the host network; quinn's 12 000 B initial window stays and `bbr` an option, both next week's link work | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2 |
+| The WebSocket transport selectable from the URL, off by default; the deploy uses the host network; quinn's 12 000 B initial window stays and `bbr` an option, both later link work | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2 |
 | 256 MiB of decoded frames a tab stays the line above which a read counts a cost; every memory difference is reported in full beside it | 2026-12-01 | the same |
 | One scroll window mechanism, the fill its case where the whole series fits the link's budget, whole groups asked; built behind a URL setting and made the default only if its pre-registered rule finds it better and stable | 2026-12-02 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 4; `claude/window-v0:docs/client/evidence/ask-model.md` §12 (design, not built) |
 
@@ -162,7 +162,7 @@ build waiting for review ([`frame-memory-ownership.md`](evidence/frame-memory-ow
 and Cache Storage (`claude/cache-plan:docs/client/evidence/cache-plan.md`): four lab arms built and reviewed through a
 third fix round (the owner's yes, 2026-11-16), run 2026-11-18/19 and judged (§9, §10 there): no arm passes on either
 engine; OPFS sync and async pass every read, reopen and write-rate cell (async not Firefox's reopen at 512²), held back
-by a PSS bar at 512² the rig cannot resolve; one more interleaved run owed (§10.4). *Answered for Friday 2026-12-01*
+by a PSS bar at 512² the rig cannot resolve; one more interleaved run owed (§10.4). *Answered for this release, 2026-12-01*
 (the decided row above): coded bytes in OPFS, in the downloader; decoded frames stay open per device
 ([`cache-plan.md`](evidence/cache-plan.md) §11.7).
 
