@@ -1390,3 +1390,39 @@ is ready for the owner's choices O1 to O5.
 * §13.12's N1 (step 5, §13.3, idea 2: 7 behind exactly, 7 → 9 ahead beside the reader's frame) and N2 (§13.5's phone
   bullet, *outrun*'s column 2) corrected in place.
 
+
+### 13.14 · Re-review (WINDOW-V1-PATH-REVIEW, 2026-12-03)
+
+*Blind: by a session that wrote none of §13 to §13.13. Read: §13.7 O1's clip half, §13.6 ideas 11 to 15, §13.13 and the
+N1/N2 corrections at `claude/window-v1` `6816c3371`; S1 and S8 in the IHE volume fetched again (the same sha256,
+`23b6e028…`); WINDOW-V1-GROUPS' `answer.md`; the code at `claude/eval-release` `c5b811b9b`. Nothing run, no fixture opened;
+every code claim read, not seen in a browser.*
+
+**Verdict: no blocker.** The clip recommendation follows from what is cited, the other side is stated, no placed idea
+contradicts a row of ours, and N1 and N2 are right in the code and corrected where they stood.
+
+| question | answer | checked against |
+| --- | --- | --- |
+| the quotes | verbatim | S8, volume lines 6790–6800: "between frames when multiple frames are present in a single image", "acceleration of the rate of scrolling by a keyboard modifier or detection of the rate of mouse movement", "Unaccelerated scrolling shall not skip frames."; Table 4.16.4.1.3.3.1.2-1 lists "Ultrasound Multi-frame Image Storage", 1.2.840.10008.5.1.4.1.1.3.1; S1's note, lines 6184–6186, as §3.4 |
+| where (a) and (d) differ on a clip held whole | only the opening and a hand faster than the paints, as written | `repaint` (`controller.js`) paints `this.current` with one paint in flight and one waiting; the wheel handler steps by `Math.sign(e.deltaY)` (`viewer.js`); cine's `tick` skips late frames (`clock.js`); the controller reads no series kind |
+| the numbers | right (D) | 0.3 MB × 8 ÷ 20 Mbit/s = 0.12 s; 28 ÷ 60 Hz = 0.47 s; one refresh < 17 ms; idea 12's 0.9–1.1 MB = 0.3 + GROUPS' "0.3 → 0.6–0.8 MB" |
+| ideas 11–15 against our rows | none contradicted | 13: `serveKept` drops a cache-read frame outside the decoders' take, bytes kept (`downloader.js`, PR 478); 14: the wire asks only `!cache.has(i)`; 11, 12: GROUPS ×1.96–2.10 at Q 8; §13.13's tally (two refused, two adopted, one in part) matches the table |
+| N1 | right, corrected | at G 1 `wantFrom` alternates c, c + 1, c − 1, … and never reads `toward` (`nearestGroups` only for g > 1): ⌊(15 − 1) ÷ 2⌋ = 7 each side; step 5 reads 7 → 5 behind, 7 → 9 ahead; §13.3 and idea 2 "exactly" |
+| N2 | right, corrected | §13.5's phone bullet "steps 3b, 4; step 3 under O1 (a)–(c)"; *outrun*'s column 2 "under (a)–(c)"; step 3's row "acts on jumps only" under (d) |
+
+Two minors, neither changing the recommendation (both for WINDOW-V1-FAST, which takes up O1 next):
+
+* **M1, S8 held whole.** S8 is cited for (d) by its last sentence, but the same list says the support "shall include"
+  acceleration; this viewer has none, so it meets S8's no-skip sentence and not S8. And "S8 lets an accelerated scroll
+  skip" is a reading of the contrast, not S8's words: label it (D). Read whole, S8 is as much a case for a fast mode
+  beside the unaccelerated one as for (d) alone, which is WINDOW-V1-FAST's question.
+* **M2, the slider is not one step an event.** `sliceSlider`'s `oninput` calls `show(Number(el.value))`, so a fast thumb
+  drag moves several slices an event, which §13.2 defines as a *jump* ("any step over more than one frame"). Under (d)
+  as written the thumb therefore does not trail: it jumps. "The picture trails the thumb by up to 0.47 s" holds only if
+  step 3b also turns a drag's value change into single steps when the owner reads a drag as a scroll; step 3b should say so.
+
+*Plain words.* The change of recommendation for ultrasound clips is sound: on a clip already in memory the two behaviours
+differ only for a moment, the standard's quotes are exact, the numbers add up, and the code does what the text says. Two
+small things to carry into the next row: the general review profile that asks clips not to skip frames also asks for a
+faster, accelerated scroll this viewer does not have; and the phone's slider today moves several slices per event, so it
+behaves as a jump unless the build changes it, which is where your choice on the slider lands.
