@@ -21,6 +21,8 @@ const askEl = document.getElementById("ask");
 const sendingEl = document.getElementById("sending");
 const sendEl = sendingEl.querySelector("input");
 statusEl.onclick = qualityEl.onclick = (e) => unfoldOnTap(barEl, e);
+// The strip's line takes its room from the picture before the view is sized.
+document.body.classList.toggle("strip", q.get("strip") === "1");
 // Only a host of several series opens one by `?series=`, and its `/` is their list.
 document.getElementById("list").hidden = !q.has("series");
 // Beside the metadata, not after it, since the downloader's start carries the decoder: client/README.md §The viewer, *Opening*.
@@ -231,6 +233,9 @@ if (q.get("metrics") === "1") {
   metricsEl.hidden = false;
   pollMetrics();
 }
+
+// `?strip=1`: the window live; off, its module is not even loaded.
+if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), document.getElementById("counts"), barEl, view));
 
 /** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
 async function connectExact() {

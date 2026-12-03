@@ -821,6 +821,35 @@ test("the metrics count what arrived and what is held ahead", async () => {
   assert.equal(m.decodedAhead, 0, "stepping back, frame 2 is not held");
 });
 
+/**
+ * `?strip=1`: each frame in the readiest state the client holds it in, read where it is: held in the store (decoded), the
+ * consumer's `kept` (on the device), the store's owed misses (asked), else not asked; a level series' whole and level
+ * picture, held, kept or asked, are their frame's, and a frame let go from memory but kept shows kept.
+ */
+test("the strip reads each frame's state from the store, the want and the cache", async () => {
+  const { c } = rig({ frames: 6, budget: 2, held: [0, 1] });
+  c.client.kept = new Set([0, 1, 4]);
+  c.store.want([2, 3, 4]);
+  let s = c.strip();
+  assert.deepEqual([...s.states], [3, 3, 1, 1, 2, 0]);
+  assert.equal(s.current, 0);
+  c.take(frame(2));
+  c.show(2);
+  s = c.strip();
+  assert.equal(s.current, 2);
+  assert.deepEqual([...s.states].slice(0, 3).sort(), [2, 3, 3], "one of 0 and 1 let go, kept on the device; 2 held");
+  const gone = rig({ frames: 6, budget: 1 }).c;
+  gone.store.want([2, 3]);
+  gone.take(frame(2));
+  gone.take(frame(3));
+  assert.deepEqual([...gone.strip().states], [0, 0, 3, 0, 0, 0], "3 arrived and let go, never kept: no longer awaited");
+  const level = rig({ frames: 3, level: 1 }).c;
+  level.client.kept = new Set([4]);
+  level.take(frame(5));
+  level.store.want([3]);
+  assert.deepEqual([...level.strip().states], [1, 2, 3], "frame 0's whole asked: on the way");
+});
+
 for (const [name, fn] of tests) {
   try {
     await fn();

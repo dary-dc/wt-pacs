@@ -31,6 +31,11 @@ export class FrameStore {
     this.#n = frames;
   }
 
+  /** The misses asked and not yet here or withheld. */
+  get owed() {
+    return this.#owed;
+  }
+
   has(i) {
     return this.#frames.has(i);
   }

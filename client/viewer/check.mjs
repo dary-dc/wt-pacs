@@ -2,8 +2,9 @@
 // exact, drawn page failed by name. client/README.md §The viewer
 //
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
-//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs]
-//   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry
+//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs] [--metrics] [--strip]
+//   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry,
+//     and a reopen on demand whose `?strip=1` shows the frames not asked as kept
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
 //     file or `?client=` names C; no request log, so no code check)
 //   --visit-report keep|send: the host offers visit reports, the user's choice already made; none: neither (lab/visit-report/fill.sh)
@@ -20,6 +21,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const ENGINE = arg("--engine", "chromium");
 const CLIENT = arg("--client", "ts");
 const METRICS = process.argv.includes("--metrics");
+const STRIP = process.argv.includes("--strip");
 const CLIENTS = {
   ts: ["/client/transport/ts/dist/session.js"],
   ws: [],
@@ -86,7 +88,7 @@ async function host(sbnd, name) {
 const pageOf = (url) => {
   const page = new URL(url);
   for (const [k, v] of Object.entries({ check: process.argv.includes("--cine") ? "cine" : "1",
-    ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--window") && { window: arg("--window") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(METRICS && { metrics: "1" }) })) page.searchParams.set(k, v);
+    ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--window") && { window: arg("--window") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(METRICS && { metrics: "1" }), ...(STRIP && { strip: "1" }) })) page.searchParams.set(k, v);
   return page.href;
 };
 const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error: "no result in 300 s" }), 300000).unref());
@@ -148,6 +150,42 @@ async function open(url) {
   }
 }
 
+/**
+ * `?strip=1` at a phone's width: a tap on the line unfolds the bar, every count in full words lies within the screen,
+ * and the line stays above the bar; a second tap folds it, the line back on the bar.
+ */
+async function stripOnAPhone(name, url) {
+  const playwright = createRequire(import.meta.url)("playwright");
+  const browser = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const tab = await (await browser.newContext(playwright.devices["Pixel 7"])).newPage();
+    const page = new URL(pageOf(url));
+    page.searchParams.delete("check");
+    await tab.goto(page.href);
+    await tab.waitForFunction(() => / of \d+$/.test(document.getElementById("strip").title), null, { timeout: 30000 });
+    const boxes = () => tab.evaluate(() => {
+      const box = (e) => e.getBoundingClientRect();
+      const [line, bar] = ["strip", "bar"].map((id) => box(document.getElementById(id)));
+      const counts = document.getElementById("counts");
+      return { width: innerWidth, right: Math.max(...[...counts.children].map((e) => box(e).right), box(counts).right), text: counts.textContent,
+        above: line.bottom <= bar.top + 0.5 && line.top >= 0, line: Math.round(line.bottom), bar: Math.round(bar.top) };
+    });
+    // The line moves once the bar's resize is observed, a frame after the tap; a check that fails waits its 5 s.
+    const settled = (unfolded) => tab.waitForFunction((u) => document.getElementById("bar").classList.contains("unfolded") === u
+      && !!document.getElementById("strip").style.bottom === u && document.getElementById("counts").textContent.includes("on the way") === u, unfolded, { timeout: 5000 }).catch(() => {});
+    await tab.tap("#strip");
+    await settled(true);
+    const open = await boxes();
+    say(`${name}, ?strip=1 unfolded on a phone`, open.right <= open.width && open.above, `the counts end at ${open.right} of ${open.width} px, the line ends at ${open.line} and the bar starts at ${open.bar}: ${open.text}`);
+    // A line under the bar cannot be tapped: the check below names it.
+    await tab.tap("#strip", { timeout: 5000 }).catch(() => {});
+    await settled(false);
+    say(`${name}, ?strip=1 folded again on a phone`, (await boxes()).above, "folded, the line does not sit above the bar");
+  } finally {
+    await browser.close();
+  }
+}
+
 /** Flips a byte of frame `i`'s kept coded bytes, from a tab of the origin. client/transport/cache.js */
 async function corrupt(context, url, key, i) {
   const tab = await context.newPage();
@@ -166,7 +204,8 @@ async function corrupt(context, url, key, i) {
 /**
  * The downloader's cache across tabs of one profile: the first fills from the wire and keeps every frame; a second
  * beside it completes exact; a reopen reads every frame from the cache and takes none off the wire; a reopen after
- * frame k's kept bytes are flipped takes k alone off the wire, exact.
+ * frame k's kept bytes are flipped takes k alone off the wire, exact; a reopen on demand shows, under `?strip=1`, its
+ * one frame ready and every other kept.
  */
 async function acrossTabs(name, url, key, requests, codec, decoder) {
   const { browser, context } = await chromium();
@@ -189,6 +228,17 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
     const fixed = await tabOf(context, url);
     judge(`${name}, reopened with frame ${k} corrupted`, fixed.r, null, codec, decoder);
     say(`${name}, reopened with frame ${k} corrupted`, String(fixed.r.cache?.wire) === String(k), `not frame ${k} alone off the wire: ${from(fixed.r)}`);
+    await fixed.tab.close();
+    // On demand only frame 0 is asked: `?strip=1` shows it ready and the rest kept from the visits before.
+    const strip = await context.newPage();
+    const onDemand = new URL(url);
+    for (const [q, v] of [["fill", "0"], ["strip", "1"]]) onDemand.searchParams.set(q, v);
+    await strip.goto(onDemand.href);
+    const expected = `1 ready to show · ${n - 1} on this device · 0 on the way · 0 not asked for · of ${n}`;
+    const text = await strip.waitForFunction((t) => document.getElementById("strip").title === t, expected, { timeout: 30000 })
+      .then(() => expected, () => strip.getAttribute("#strip", "title"));
+    say(`${name}, reopened on demand with ?strip=1`, text === expected, `the strip reads ${JSON.stringify(text)}, not ${JSON.stringify(expected)}`);
+    await strip.close();
     runs.push([`${name}, first tab`, first.r], [`${name}, second tab`, second.r], [`${name}, reopened`, reopen.r], [`${name}, reopened with ${k} corrupted`, fixed.r]);
   } finally {
     await browser.close();
@@ -235,6 +285,9 @@ function judge(name, r, requests, codec, decoder) {
   }
   for (const b of r.readbacks ?? []) say(!b.error && b.worst === 0, `frame ${b.i} at zoom 1 differs from the CPU reference: ${b.error ?? `worst |Δ| ${b.worst}`}`);
   if (process.argv.includes("--cine")) say(r.cine >= 3, `the cine showed ${r.cine} frames in 1.5 s`);
+  if (STRIP) say(r.strip?.text === `${want} ready to show · 0 on this device · 0 on the way · ${r.n - want} not asked for · of ${r.n}`
+    && r.strip.counts === `${want} ready 0 kept 0 coming ${r.n - want} not asked of ${r.n}` && !r.strip.hidden && r.strip.drawn && r.strip.height <= 8 && r.strip.clear,
+  `the strip: ${JSON.stringify(r.strip)}`);
   if (METRICS) say(r.metrics?.includes(`window ${r.n} of ${r.n}`) && /\d Mbit\/s · round trip (\d+ ms · lost|not counted)/.test(r.metrics) && /mean download \d+ ms · decode \d+ ms · paint \d+ ms/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);
 }
 
@@ -292,6 +345,7 @@ if (process.argv.includes("--tabs")) {
     const r = await open(url);
     judge(`${name} (${codec})`, r, requests, codec, decoder);
     runs.push([`${name} (${codec})`, r]);
+    if (STRIP) await stripOnAPhone(`${name} (${codec})`, url);
   }
   if (runs.length === 2) {
     const [a, b] = runs.map(([, r]) => (r.readbacks ?? []).map((x) => x.sha256).join());

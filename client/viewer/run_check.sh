@@ -26,6 +26,8 @@ for client in ts wasm; do
   node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --cine
   node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --fill 0
 done
+# The window strip, `?strip=1`, under a fill, window v0 and on demand: client/README.md §The viewer.
+for arm in "" "--window v0" "--fill 0"; do node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --strip $arm; done
 # The downloader's cache across tabs: docs/client/evidence/cache-plan.md §11.6, test 13.
 node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --cine --tabs
 # The resolution preview, a level series beside the exact one: client/README.md §Deliveries.
