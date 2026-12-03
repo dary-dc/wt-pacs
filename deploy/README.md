@@ -10,7 +10,7 @@ A Linux host, x86-64 or ARM64, with a public address, a name (`DOMAIN`) pointing
 plugin (the distribution's packages or docker's own). Every step runs from the clone, as root or a user in `docker`.
 
 ```bash
-DOMAIN=viewer.example.org            # its A/AAAA record is this host's public address
+DOMAIN=viewer.example.org            # its A record is this host's public address; no AAAA (the server binds ADDR alone)
 ADDR=203.0.113.7                     # the address on this host's interface for it (`ip addr`); 0.0.0.0 for every one
 TLS=/etc/wt-pacs/tls                 # gets cert.pem (the chain, leaf first) and key.pem for DOMAIN
 STUDIES=/srv/wt-pacs/studies         # <id>.sbnd and <id>.metadata.json, one pair a series
@@ -25,7 +25,14 @@ chown 10001 "$TLS/key.pem" && chmod 0600 "$TLS/key.pem"           # the server's
 rsync -a <from>/ "$STUDIES"/ && chmod -R a+rX "$STUDIES"           # the series, coded elsewhere (§Several series)
 ufw allow 4433/udp && ufw allow 4433/tcp                         # WebTransport, and the WebSocket on the same port
 
-export PUBLISH_ADDR=$ADDR WT_URL=https://$DOMAIN:4433/ TLS_DIR=$TLS STUDIES SERIES=$FIRST EVERY_SERIES=1
+cat > deploy/.env <<EOF             # every later compose command reads it, from any shell: update and roll back keep it
+PUBLISH_ADDR=$ADDR
+WT_URL=https://$DOMAIN:4433/
+TLS_DIR=$TLS
+STUDIES=$STUDIES
+SERIES=$FIRST
+EVERY_SERIES=1
+EOF
 D="docker compose -f deploy/compose.yml -f deploy/compose.host.yml"
 $D up -d                             # start; `restart: unless-stopped` brings both back after a reboot
 $D logs -f server                    # the banner, each session; `web` for nginx
@@ -41,7 +48,7 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   `exact`) on it, binding `PUBLISH_ADDR` itself, with the WebSocket on (`--websocket`), so no userspace hop sits on the
   data path ([`../docs/transport/network-mode.md`](../docs/transport/network-mode.md)). Without the override the ports
   are published as before. `web` is published either way: 443 for the page, and 8765, plain HTTP, which a phone cannot
-  use (WebTransport needs a secure page) and which may stay closed.
+  use (WebTransport needs a secure page) and which, published like 443, the firewall does not close (below).
 * **Open UDP 4433 and TCP 4433; 443 opens itself.** A published port goes around ufw, docker's documentation says:
   "When you publish a container's ports using Docker, traffic to and from that container gets diverted before it goes
   through the ufw firewall settings" (docs.docker.com, *Packet filtering and firewalls*, 2026-12-03). The host-network
@@ -185,7 +192,7 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | --- | --- | --- |
 | `STUDIES` | `../fixtures/us_cine_smoke` | the host directory mounted read-only at `/studies` in both containers |
 | `SERIES` | `us_cine_smoke` | the series served: `$STUDIES/$SERIES.sbnd` and `$SERIES.metadata.json` |
-| `PUBLISH_ADDR` | `127.0.0.1` | the address 8765, 443, 4433 and 4434 (UDP and TCP) are published on |
+| `PUBLISH_ADDR` | `127.0.0.1` | the address 8765, 443, 4433 and 4434 (UDP and TCP) are published on; with `compose.host.yml`, the address the servers bind |
 | `WT_URL` | `https://127.0.0.1:4433/` | the address the transport file tells the browser to dial, and an origin besides the page's that web's policy lets it connect to |
 | `EVERY_SERIES` | none | `1`: every series of `STUDIES` from one server, by `?series=<id>` (§Several series) |
 | `EXACT_SERIES` | none | with `--profile pair`, the exact series of the optimal-quality `SERIES`, served by the `exact` service on 4434 |
