@@ -68,6 +68,34 @@ class DevServer(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(self.get(path)[0], 200)
 
+    def post(self, path, body):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(self.base + path, data=body, headers={"Content-Type": "text/plain"})) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    def test_visit_reports_offered_and_kept_only_when_asked(self):
+        """Without --visit-reports the endpoint is 404 both ways; with it a GET offers, each POST one more line `{at, report}`, over 16 KiB refused."""
+        self.assertEqual(self.get("/visit-report")[0], 404)
+        self.assertEqual(self.post("/visit-report", b"{}"), 404)
+        kept = Path(self.tmp.name) / "visits.log"
+        dev_server.Handler.visit_reports = kept
+        try:
+            self.assertEqual(self.get("/visit-report")[0], 204)
+            self.assertFalse(kept.exists())
+            self.assertEqual(self.post("/visit-report", b'{"a":"\n"}\n{"b":1}'), 204)
+            self.assertEqual(self.post("/visit-report", b"x" * (16 * 1024 + 1)), 413)
+            self.assertEqual(self.post("/elsewhere", b"{}"), 404)
+            self.assertEqual(self.post("/visit-report", b"{}"), 204)
+            lines = kept.read_text().splitlines()
+            self.assertEqual(len(lines), 2)
+            line = dev_server.json.loads(lines[0])
+            self.assertEqual(list(line), ["at", "report"])
+            self.assertEqual(line["report"], '{"a":"\n"}\n{"b":1}')
+        finally:
+            dev_server.Handler.visit_reports = None
+
     def test_the_viewer_is_the_root_page(self):
         """`/` is the viewer, isolated and revalidated like any page."""
         status, headers, body = self.get("/")
