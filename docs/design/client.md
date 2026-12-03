@@ -95,6 +95,8 @@ laptop, **measured**).
 
 ## 3 · A window ahead of the reader
 
+The window's next version, for the owner's decision on one page: [`window.md`](window.md) (2026-12-03).
+
 **What it is.** The client cannot hold every decoded frame: `dbts_b1`'s view is 50 frames of 17.0 MB decoded, 852 MB
 (**derived**, `cache-plan.md` §11.2). So it holds a *memory window*: the whole decoded frames that fit in **256 MiB**
 (`controller.js` `memoryWindow`), as whole groups of the view (a keyframe and its seven followers), at least two, the
