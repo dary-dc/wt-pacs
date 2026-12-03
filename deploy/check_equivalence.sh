@@ -137,6 +137,11 @@ for p in "${PATHS[@]}"; do
   if [ "$a" = "$b" ]; then printf '  ok   %-38s %s\n' "$p" "$a"
   else printf '  DIFF %-38s\n    dev-server %s\n    nginx      %s\n' "$p" "$a" "$b"; fail=1; fi
 done
+# A host of one series: with no index.json in the transport volume, nginx's `/` is the viewer.
+mv "$WT/index.json" "$WT/.index.json"
+if [ "$(probe "$NG_PORT" /)" = "$(probe "$NG_PORT" /client/viewer/index.html)" ]; then printf '  ok   %-38s %s\n' / "the viewer, with no index.json"
+else printf '  DIFF / with no index.json is not the viewer\n'; fail=1; fi
+mv "$WT/.index.json" "$WT/index.json"
 for p in "${HIDDEN[@]}"; do
   s=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$NG_PORT$p")
   if [ "$s" = 404 ]; then printf '  ok   %-38s 404, not served\n' "$p"
