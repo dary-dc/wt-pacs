@@ -1,7 +1,7 @@
 // node lab/devices/plan.test.mjs
 import { readFileSync } from "node:fs";
 import { balanced } from "../order.mjs";
-import { QUICK, reading, schedule } from "./plan.mjs";
+import { LOSSY_HTJ2K, QUICK, reading, schedule } from "./plan.mjs";
 import { readBundle } from "./sbnd.js";
 
 let failed = 0;
@@ -20,6 +20,9 @@ const check = (ok, what) => (console.log(`${ok ? "ok" : "FAIL"}: ${what}`), (fai
 
 /** Quick mode keeps today's server as the reference and stays short. */
 check(QUICK.d2Arms.includes("shared") && QUICK.rounds <= 3, "quick mode: today's arm, 3 rounds");
+
+/** Lossy HTJ2K's arms are both HTJ2K arms, which decode-worker.js gives an HTJ2K set, and its reference is the lossless one. */
+check(Object.keys(LOSSY_HTJ2K.bundles).every((a) => a.startsWith("htj2k")) && LOSSY_HTJ2K.bundles.htj2k === "htj2k", "lossy HTJ2K: two HTJ2K arms, lossless the reference");
 
 /** A reading pairs visits in a round, drops a pair either of whose visits is void, and gives the median ratio. */
 {

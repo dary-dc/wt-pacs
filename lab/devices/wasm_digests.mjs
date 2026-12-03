@@ -1,4 +1,4 @@
-// A lossy HTJ2K set's digests as the client's OpenJPH-WASM decodes it (make_m17.py says why), into DIR/metadata.json.
+// A lossy HTJ2K set's digests as the client's OpenJPH-WASM decodes it (make_lossy_bundles.py says why), into DIR/metadata.json.
 //
 //   node lab/devices/wasm_digests.mjs DIR
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";

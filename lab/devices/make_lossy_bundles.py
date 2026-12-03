@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Cell M17's bundles (docs/phone-rows/next-round.md §Decode-option cells): a set's middle frames as the served
-lossless HTJ2K, SET-m17.htj2k.sbnd, and as irreversible HTJ2K at base step DELTA, SET-m17.lossy.sbnd, the same
+lossless HTJ2K, SET-middle.htj2k.sbnd, and as irreversible HTJ2K at base step DELTA, SET-middle.lossy.sbnd, the same
 coding settings but the transform. Lossless digests come from the source; lossy ones from the client's
 OpenJPH-WASM in node, since native and WASM decodes of a lossy frame differ (docs/decode/mobile/htj2k-lossy.md §5).
 
-usage: make_m17.py BUILD SET_DIR OUT [--frames 16] [--delta 16] [--pack target/release/pack-series]
+usage: make_lossy_bundles.py BUILD SET_DIR OUT [--frames 16] [--delta 16] [--pack target/release/pack-series]
        BUILD holds ingest/tools.sh's openjph; SET_DIR is lab/av1/fetch_data.sh's (dbts_b1 for the cell).
 """
 import argparse
@@ -61,7 +61,7 @@ def main():
     a = ap.parse_args()
     s = size.Set(a.set_dir)
     if s.signed or s.ch != 1:
-        sys.exit(f"{s.name}: M17 takes unsigned grey sets only")
+        sys.exit(f"{s.name}: unsigned grey sets only")
     first = (s.n - a.frames) // 2
     picked = range(first, first + a.frames)
     qstep = ["-qstep", f"{a.delta / (1 << s.stored):.10f}"]
@@ -75,7 +75,7 @@ def main():
             lossy.append(code(a.build, s, i, ingest.HTJ2K_ARGS[:-2] + LOSSY + qstep, Path(t))[0])
     meta = json.loads((a.set_dir / "metadata.json").read_text())
     meta.pop("framesSha256", None)
-    meta.update(frameCount=a.frames, m17=dict(set=s.name, first=first, delta=a.delta))
+    meta.update(frameCount=a.frames, excerpt=dict(set=s.name, first=first, delta=a.delta))
     two = s.stored > 8
     sets = {"htj2k": (lossless, dict(meta, digests=dict(algorithm="xxh3-64", frames=[ingest.frame_digest(s.frame(i), two) for i in picked])))}
     sets["lossy"] = (lossy, dict(meta, digests=dict(algorithm="xxh3-64", frames=[], of="openjph-wasm")))
@@ -84,7 +84,7 @@ def main():
         write(work, frames, m)
         if kind == "lossy":
             subprocess.run(["node", ROOT / "lab/devices/wasm_digests.mjs", work], check=True)
-        bundle = a.out / f"{s.name}-m17.{kind}.sbnd"
+        bundle = a.out / f"{s.name}-middle.{kind}.sbnd"
         subprocess.run([a.pack, "--metadata", work / "metadata.json", "--frames", work, "--output", bundle], check=True)
         print(f"{bundle.name}: {a.frames} frames from {first}, {sum(map(len, frames))} B")
     shutil.rmtree(a.out / ".work")

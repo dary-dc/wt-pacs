@@ -1,6 +1,6 @@
 // The runner page through a deployed kit in headless Chromium, quick mode, before the phone is picked up.
 //   NODE_PATH=$(npm root -g) node lab/devices/dry_run.mjs 'https://NAME:8443/?t=TOKEN' [--mutate] [--run evening]
-// Exits 0 when every decode (D1, or M17's with --run M17) and D2 visit is exact and nothing stopped; --mutate expects
+// Exits 0 when every decode (D1, or lossy HTJ2K's with --run lossy-htj2k) and D2 visit is exact and nothing stopped; --mutate expects
 // every decode visit not exact.
 import { createRequire } from "node:module";
 
@@ -28,7 +28,7 @@ const rows = await page.evaluate(() => new Promise((resolve) => {
 }));
 const visits = (run) => rows.filter((r) => r.run === run);
 const exact = (run) => visits(run).filter((r) => r.exact === true).length;
-const decode = run === "M17" ? "M17" : "D1";
+const decode = run === "lossy-htj2k" ? run : "D1";
 console.log(`rows ${rows.length}, posted ${rows.filter((r) => r.posted).length}; ${decode} exact ${exact(decode)}/${visits(decode).length}, D2 exact ${exact("D2")}/${visits("D2").length}`);
 const d1 = visits(decode).length > 0 && exact(decode) === (mutate ? 0 : visits(decode).length);
 const d2 = mutate || visits("D2").every((r) => r.exact === true);

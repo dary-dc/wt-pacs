@@ -26,6 +26,16 @@ phone ── https://PUBLIC_NAME:8443/?t=TOKEN ── the runner page, D0 → D1
 | `deploy.sh` | `up`, `fetch DIR`, `down` on the Oracle machine, from the local machine |
 | `make_bundles.sh` | each set as `SET.htj2k.sbnd` and `SET.av1.sbnd` through `lab/av1/tools/ingest_coded.py` |
 | `dry_run.mjs` | the page through a deployed kit in headless Chromium, quick mode: exits 0 when every visit is exact |
+| `make_lossy_bundles.py`, `wasm_digests.mjs` | cell M17's two bundles (below) |
+
+**Lossy HTJ2K, cell M17** (`docs/phone-rows/next-round.md` §Decode-option cells): the button *M17 lossy HTJ2K* (run
+`lossy-htj2k`) times
+`dbts_b1`'s middle 16 frames as the served lossless HTJ2K against irreversible HTJ2K at Δ 16, the same coding settings
+but the transform, by D1's rules (fresh worker a visit, Williams order, 3 or 10 rounds, the reading lossy ÷ lossless).
+`lab/av1/fetch_data.sh dbts_b1`, then `lab/av1/.venv/bin/python lab/devices/make_lossy_bundles.py BUILD lab/av1/data/dbts_b1
+STUDIES` (BUILD: `ingest/tools.sh`'s; `pack-series` built) writes `dbts_b1-middle.htj2k.sbnd` and `dbts_b1-middle.lossy.sbnd`.
+A lossy frame is checked against the client's OpenJPH-WASM decode taken in node, not the source: native and WASM
+decodes of a lossy frame differ. `dry_run.mjs URL --run lossy-htj2k` checks it.
 
 **Quick and full.** Quick is 3 rounds of D1 on `dbt10_ea1141` alone (the largest frames, all three decoders) and
 D2's `shared`, `asksfirst` and `iw38400`; the reading prints on the phone as soon as each run ends, marked

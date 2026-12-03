@@ -2,7 +2,7 @@
 // lab/devices/README.md, docs/devices.md §3
 import { capabilities, roundLine } from "/lab/devices/caps.js";
 import { lines } from "/lab/devices/hwdecode.js";
-import { D1_ARMS, FULL, M17, QUICK, line, reading, schedule } from "/lab/devices/plan.mjs";
+import { D1_ARMS, FULL, LOSSY_HTJ2K, QUICK, line, reading, schedule } from "/lab/devices/plan.mjs";
 import { readBundle } from "/lab/devices/sbnd.js";
 import { visit } from "/lab/devices/visit.js";
 
@@ -119,11 +119,12 @@ async function D1(plan) {
   }
 }
 
-async function runM17(plan) {
-  say(`M17 ${M17.set}: fetching both codings (untimed)…`);
+async function lossyHtj2k(plan) {
+  const { set, bundles } = LOSSY_HTJ2K;
+  say(`lossy-htj2k ${set}: fetching both codings (untimed)…`);
   const b = {};
-  for (const [arm, kind] of Object.entries(M17.bundles)) b[arm] = await bundle(`${M17.set}.${kind}`);
-  await decodeRuns("M17", M17.set, plan, Object.keys(b), (arm) => b[arm], "htj2k");
+  for (const [arm, kind] of Object.entries(bundles)) b[arm] = await bundle(`${set}.${kind}`);
+  await decodeRuns("lossy-htj2k", set, plan, Object.keys(b), (arm) => b[arm], "htj2k");
 }
 
 async function D2(plan) {
@@ -179,7 +180,7 @@ async function run(which) {
     if (which === "evening" || which === "D0") await D0();
     if (which === "evening" || which === "D1") await D1(plan);
     if (which === "evening" || which === "D2") await D2(plan);
-    if (which === "M17") await runM17(plan);
+    if (which === "lossy-htj2k") await lossyHtj2k(plan);
     say(`Done in ${Math.round((performance.now() - t0) / 60000)} min (${mode}). Readings are provisional until the full n.`);
   } catch (e) {
     say(`Stopped: ${e.message}`);
