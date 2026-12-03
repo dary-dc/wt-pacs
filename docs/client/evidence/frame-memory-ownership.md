@@ -677,6 +677,9 @@ view's hold set the pace, not the host.
      interleaved, on both engines, with this section's memory bar, its amended fill bar, and exactness by both checks.
      M5 measured the lab's stand-in view, not the core.
 
+  *Built and timed 2026-12-03 (FRAME-RING): [`frame-slots.md`](frame-slots.md). On the release's view worker the slots bound the frames' memory
+  as designed but bought nothing over transferred frames on one host, and stay unmerged (§5 there).*
+
 ## Options, and what each costs
 
 | option | changes | costs | switch later |

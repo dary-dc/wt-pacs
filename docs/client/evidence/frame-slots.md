@@ -138,6 +138,61 @@ hold on this host** if, in every round not VOID, every frame is checked exact, `
 peak at the fill's end, and `slots`'s medians are within 1.10 × `transfer`'s for the fill and the first picture and within its + 16.7
 ms for the scroll's forward wait.
 
-## 5. Results
+## 5. Results (*measured*, 2026-12-03)
 
-*Pending: the run.*
+`lab/viewer/rows/frame-slots.jsonl`, 72 loads (6 rounds × 3 cells × 4 arms), no error; `python3 lab/viewer/frame-slots-summary.py
+lab/viewer/rows/frame-slots.jsonl` prints every number here. Renderer PSS in MiB, median [range] over the 6 rounds.
+
+| `cine-past` (`dbts_b1-q8-g1`, 30 s cine) | fill ms | at the fill's end | peak in the cine | after the forced collection | decodes in the cine |
+| --- | --- | --- | --- | --- | --- |
+| `release` (shared) | 1 872 [1 739–2 001] | 584 | 5 391 [5 025–5 408] | 450 | 300 |
+| `transfer` | 1 620 [1 485–1 797] | 580 | **798** [753–840] | 450 | 300 |
+| `slots` | 1 896 [1 551–1 954] | 572 | **844** [813–896] | 546 | 300 |
+| `slots′` (A/A) | 1 829 [1 639–2 023] | 583 | 858 [826–874] | 546 | 300 |
+
+| `cine-whole` (`dbts_a1-q8-g1-cut`, held whole) | fill ms | peak in the cine | after the collection |
+| --- | --- | --- | --- |
+| `release` | 1 434 | 565 | 362 |
+| `transfer` | 1 376 | 580 | 362 |
+| `slots`, `slots′` | 1 428, 1 532 | 564, 565 | 362, 362 |
+
+Per-round fill ratios, median [range]: `cine-past` slots/transfer **1.11** [0.96–1.32], faster in 1 of 6; slots/release 0.98
+[0.86–1.08]; transfer/release 0.87 [0.77–1.03] (§7.2 measured 0.84). `cine-whole` slots/transfer 1.04 [0.91–1.16]; scroll cell 0.98
+[0.88–1.08]. A/A: peaks 4–70 MiB apart, median 38; fill 0.96, 1.06, 0.97 by cell. **Not VOID.**
+
+**By the rule: the slots do not hold on this host.**
+
+* **Memory during the cine is not flat.** The slots' peak rose 206–311 MiB above the fill's end in every round (the bar: 64). The
+  transferred arm rose 173–278 over the same cine. So what grows is not the frames' memory, which the slots fix: some other garbage per
+  decode, the same in both arms (*not established* which; *theory*: the decoders' own per-frame transients, a WebCodecs frame's planes or
+  the copies before the frame's buffer). The slots remove the frames' share, which transferred buffers had already made collectable.
+* **The resting cost is the six spare slots**: 546 against 450 MiB after the collection (+96; six frames are 97.5 MiB), as predicted.
+* **The fill on `dbts_b1` is 1.11 × transfer's**, over the 1.10 bar, and a tie with the release (0.98). Why the slots fill slower than
+  transferred frames is not established; the A/A spread (0.86–1.30 a round) is wide on this cell. On `dbts_a1` a tie.
+* **Exactness was not checked** in any arm: the AV1 views carry no frame digests (the status line's *no digest*), so that clause of the
+  rule could not be met by any arm; the decoders' own tests check the slots' bytes (§3).
+* **The scroll says nothing**: on `dbts_a1` the sawtooth's frames were all held when stepped to, in every arm (wait 0, live share 0). The
+  first picture is not on the status line for an unchecked view frame, so it was not compared.
+* **Predictions**: the release and transfer arms as §7 (5.0–5.4 GB, 0.75–0.84 GB); `cine-whole` within 64 MiB (it was within 16); the
+  slots' flat cine **failed**, and their fill ≤ transfer's **failed**.
+
+**Where the host saturates**: the 4-vCPU container was 0.44–0.92 busy through the cines, decoding the cine's 10 frames a second (300 in
+30 s) in every arm. Nothing is claimed past it.
+
+**Fixtures and limits.** `dbts_b1` (50 × 2560×3328, 10-bit; its AV1 view at Q 8, G 1, window 15 frames) and `dbts_a1` (56 × 1142×1785,
+its cut view Q 8, G 1, held whole), made here by `scripts/demo-series.sh`; one 4-core, 15 GiB container; headless Chromium of
+Playwright's build with SwiftShader and software decode; loopback; PSS, not RSS + swap; Firefox, WebKit and phones not run. **What a cloud
+host cannot say of a phone**: whether a phone's collector reaches the transferred frames as soon (its heap limits differ), and so whether a
+fixed ceiling matters more there than it does here; what its hardware decoder's buffers add.
+
+## 6. In plain words
+
+Every decoded slice needs a block of memory. Today's release takes a fresh block per slice and Chrome does not count those blocks, so a
+cine on a large series piles up gigabytes. `claude/memory-churn` fixes that by handing each block over in a way Chrome counts, so it
+cleans up as it goes. The slots are the stricter idea: carve all the memory once and reuse it forever, so the ceiling is fixed whatever
+Chrome does. Built into the release's viewer, they work (every race tested, frames land in slots and are reused), but on this host they buy
+nothing over the hand-over fix: a 30-second cine peaks at 844 MB with slots against 798 MB with the hand-over, because the rest of the
+growth is other garbage the slots do not touch; they also keep about 96 MB more at rest and opened the largest volume about 11 % slower.
+**Recommendation**: keep transferred frames as the release's fix (MEMORY-CHURN-CLOUD's, under review) and leave the slots on this branch,
+behind `pixels: "slots"`, unmerged; revisit only if a phone shows its collector reaching the transferred frames too late (round 2's cell
+M2). Owner decision: none needed now.
