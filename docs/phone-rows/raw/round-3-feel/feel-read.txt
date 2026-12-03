@@ -1,0 +1,42 @@
+
+== docs/phone-rows/raw/round-3-feel/feel.jsonl: 40 opens, 0 opens failed
+
+F: g8, then g1; 12 pairs
+  first picture, ms: 974 and 1027; difference +75 [+16, +137]; ratio 1.08 [1.02, 1.13]; matters from 97: not decided
+  fill of the window, ms: 1857 and 2408; difference +616 [+351, +691]; ratio 1.33 [1.18, 1.38]; matters from 186: higher
+  jump to frame 45, ms: 698 and 651; difference -70 [-99, +30]; ratio 0.90 [0.86, 1.05]; matters from 17: not decided
+  jump to frame 20, ms: 415 and 169; difference -237 [-295, -202]; ratio 0.40 [0.35, 0.57]; matters from 17: lower
+  scroll to the end, 9 frames a second: median wait, ms: 21 and 23; difference +0.7 [-0.5, +1.6]; ratio 1.03 [0.98, 1.08]; matters from 17: tie
+  scroll to the end, 9 frames a second: longest wait, ms: 342 and 152; difference -190 [-205, -169]; ratio 0.44 [0.40, 0.49]; matters from 17: lower
+  scroll to the end, 9 frames a second: the last step's wait, ms: 24 and 26; difference +1.2 [-4.7, +6.7]; ratio 1.05 [0.82, 1.33]; matters from 17: tie
+  scroll to the end, 9 frames a second: steps over 100 ms: 3 and 1; difference -2 [-2, -2]; ratio 0.33 [0.33, 0.33]; matters from 1: lower
+  scroll to the end, 9 frames a second: frames passed by unpainted: 2 and 1; difference -1 [-1, -1]; ratio 0.50 [0.50, 0.50]; matters from 1: not decided
+  scroll back, 25 frames a second: median wait, ms: 21 and 22; difference +1.8 [-2.0, +439]; ratio 1.09 [0.91, 11.32]; matters from 17: not decided
+  scroll back, 25 frames a second: longest wait, ms: 180 and 106; difference -72 [-134, +1127]; ratio 0.60 [0.22, 4.71]; matters from 17: not decided
+  scroll back, 25 frames a second: the last step's wait, ms: 16 and 51; difference +36 [+1.9, +367]; ratio 3.37 [1.13, 16.22]; matters from 17: not decided
+  scroll back, 25 frames a second: steps over 100 ms: 8 and 2; difference -4.5 [-8, +9]; ratio 0.31 [0.00, 1.50]; matters from 1: not decided
+  scroll back, 25 frames a second: frames passed by unpainted: 16 and 6; difference -7.5 [-14, +3]; ratio 0.46 [0.00, 1.13]; matters from 1: not decided
+  every frame arrived, ms: 2930 and 3330; difference +502 [+271, +557]; ratio 1.18 [1.09, 1.19]; matters from 293: not decided
+
+F: g8, then q24; 12 pairs
+  first picture, ms: 974 and 1000; difference +18 [-15, +68]; ratio 1.02 [0.98, 1.07]; matters from 97: tie
+  fill of the window, ms: 1857 and 2220; difference +323 [+258, +534]; ratio 1.18 [1.13, 1.27]; matters from 186: higher
+  jump to frame 45, ms: 698 and 1122; difference +376 [+312, +568]; ratio 1.56 [1.45, 1.90]; matters from 17: higher
+  jump to frame 20, ms: 415 and 20; difference -394 [-455, -375]; ratio 0.05 [0.04, 0.05]; matters from 17: lower
+  scroll to the end, 9 frames a second: median wait, ms: 21 and 24; difference +2.5 [+1.5, +3.5]; ratio 1.12 [1.07, 1.17]; matters from 17: tie
+  scroll to the end, 9 frames a second: longest wait, ms: 342 and 35; difference -309 [-315, -289]; ratio 0.10 [0.09, 0.13]; matters from 17: lower
+  scroll to the end, 9 frames a second: the last step's wait, ms: 24 and 24; difference -1.2 [-1.8, +1.0]; ratio 0.95 [0.92, 1.04]; matters from 17: tie
+  scroll to the end, 9 frames a second: steps over 100 ms: 3 and 0; difference -3 [-3, -3]; ratio 0.00 [0.00, 0.00]; matters from 1: lower
+  scroll to the end, 9 frames a second: frames passed by unpainted: 2 and 0; difference -2 [-2, -2]; ratio 0.00 [0.00, 0.00]; matters from 1: lower
+  scroll back, 25 frames a second: median wait, ms: 21 and 19; difference -2.9 [-12, -1.1]; ratio 0.86 [0.61, 0.95]; matters from 17: tie
+  scroll back, 25 frames a second: longest wait, ms: 180 and 182; difference -42 [-79, +4.8]; ratio 0.80 [0.57, 1.02]; matters from 17: not decided
+  scroll back, 25 frames a second: the last step's wait, ms: 16 and 19; difference +2.6 [-9.5, +6.0]; ratio 1.18 [0.64, 1.36]; matters from 17: tie
+  scroll back, 25 frames a second: steps over 100 ms: 8 and 2; difference -8 [-12, -6]; ratio 0.19 [0.00, 0.33]; matters from 1: lower
+  scroll back, 25 frames a second: frames passed by unpainted: 16 and 4; difference -13 [-16, -11]; ratio 0.22 [0.14, 0.30]; matters from 1: lower
+  every frame arrived, ms: 2930 and 1100; difference -1817 [-2002, -1745]; ratio 0.38 [0.33, 0.39]; matters from 293: lower
+  g8, jump to frame 45: from the wire, held before it in 0 of 12
+  g8, jump to frame 20: from the wire, held before it in 0 of 12
+  g1, jump to frame 45: from the wire, held before it in 0 of 12
+  g1, jump to frame 20: from the wire, held before it in 0 of 12
+  q24, jump to frame 45: from the wire, held before it in 0 of 12
+  q24, jump to frame 20: from the wire, held before it in 12 of 12
