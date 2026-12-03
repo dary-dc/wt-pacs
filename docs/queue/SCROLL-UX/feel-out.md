@@ -34,3 +34,13 @@ far past it, a flick of 40 slices at 60 a second
 | every-trail | 1.00 | 1.00 | 1.03 | 0.12 | 0 |
 | close | 0.47 | 1.00 | 0.25 | 0.27 | 0 |
 | nearest | 0.57 | 1.00 | 0.25 | 0.12 | 0 |
+
+The slice on screen, a flick of 40 slices at 60 a second (derived)
+
+time (s)      0.0  0.1  0.2  0.3  0.4  0.5  0.6  0.7  0.8  0.9  1.0  1.1
+hand            0    6   12   18   24   30   36   40   40   40   40   40
+newest          0    5    6    6    6    6    6    6    6    6   40   40
+every-held      0    5    9   10   13   16   16   19   20   20   20   20
+every-trail     0    5   10   10   13   16   16   19   21   22   25   27
+close           0    5   10   10   13   21   21   21   39   39   40   40
+nearest         0    5   10   10   13   21   21   29   38   39   40   40

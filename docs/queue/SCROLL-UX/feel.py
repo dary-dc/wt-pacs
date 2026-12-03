@@ -80,6 +80,7 @@ def run(mode, rate, steps, pause_after=None):
     passed = set(range(1, hand + 1))
     painted = {s for _, s in shown} & passed
     gaps = [b[0] - a[0] for a, b in zip(shown, shown[1:])]
+    run.shown = shown
     return {
         "painted share": len(painted) / max(1, len(passed)),
         "hand's slices kept": hand / (hand + dropped) if hand + dropped else 1,
@@ -107,3 +108,21 @@ if __name__ == "__main__":
             print(f"| {m} | {o['painted share']:.2f} | {o[chr(104)+'and'+chr(39)+'s slices kept']:.2f} | "
                   f"{o['at the stop, the hand' + chr(39) + 's slice after (s)']:.2f} | "
                   f"{o['longest still picture while moving (s)']:.2f} | {o['backwards paints']} |")
+
+
+def timeline(rate=60, steps=40, every=0.1, until=1.2):
+    """The slice on screen every `every` seconds of a flick, per mode, beside the hand's slice."""
+    times = [round(k * every, 2) for k in range(int(until / every) + 1)]
+    print("\nThe slice on screen, a flick of %d slices at %d a second (derived)\n" % (steps, rate))
+    print("time (s)     " + " ".join(f"{x:>4.1f}" for x in times))
+    print("hand         " + " ".join(f"{min(steps, math.floor(x * rate)):>4}" for x in times))
+    for m in MODES:
+        run(m, rate, steps)
+        row = []
+        for x in times:
+            row.append(max([s for t, s in run.shown if t <= x] or [0]) if m != "nearest" else [s for t, s in run.shown if t <= x][-1])
+        print(f"{m:<12} " + " ".join(f"{v:>4}" for v in row))
+
+
+if __name__ == "__main__":
+    timeline()
