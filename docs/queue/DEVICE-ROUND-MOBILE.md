@@ -1,8 +1,10 @@
 state: started
 started: 2026-12-03 07:46 UTC
-heartbeat: 2026-12-03 07:46 UTC
+heartbeat: 2026-12-03 07:54 UTC
 by: T9WoChFN
-outputs: claude/device-round-mobile (from claude/device-round-3 090cbdd90)
+outputs: claude/device-round-mobile 6709b5092 (merge of the release 403f0d8c4, the mobile round's kit)
 ## Resume
-Claimed. Next: read lab/devices (release_round.sh/.py) on claude/device-round-3, link-profiles.md §5-6, round-3.md;
-build `release_round.sh mobile HOST` with tests first, predictions in docs/phone-rows/round-3-mobile.md, dry run.
+Done (pushed to claude/device-round-mobile): the release merged in (403f0d8c4); release_round.py/.sh mobile mode, its tests
+(6709b5092). Next: release_read.py for D (three arms) and J, by goodput band; docs/phone-rows/round-3-mobile.md
+(predictions and rules first); mutate the tests; dry run: `CHROME=<local chromium wrapper> lab/devices/release_round.sh dry mobile`
+with demo-series -> /tmp/claude-0/series (scripts/demo-series.sh /tmp/claude-0/series dbts_b1, 261 s here).
