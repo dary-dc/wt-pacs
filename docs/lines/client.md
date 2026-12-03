@@ -32,8 +32,9 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 * **A finger scrolls the slices** (2026-12-03, `claude/finger-scroll` from `claude/release-next` `c2176f34b`; Amendment 14
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
   §The viewer, *Touch on the picture*; sources, the distance's reason, the browser check and what a hand must check on a
-  phone in [`../client/evidence/finger-scroll.md`](../client/evidence/finger-scroll.md). Its review merges it into
-  `claude/release-next`; not tried on a phone.
+  phone in [`../client/evidence/finger-scroll.md`](../client/evidence/finger-scroll.md). Reviewed, no blocker, merged
+  into `claude/release-2026-12-03`; a lifted finger's slices still stepped after another input moved the slice is its
+  fix row's; not tried on a phone.
 * **A slice asked lossless stays lossless** (LOSSLESS-STAYS, 2026-12-03, `claude/lossless-stays` from `claude/eval-release`
   `c5b811b9b`; Amendment 13 of `claude/work-ledger:docs/queue-2026-11-30.md`): the rule in
   [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request; the cost of one exact decoder in
