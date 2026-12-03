@@ -319,3 +319,57 @@ tenths of the ground on this scroll (derived). No default moves.
 rows (§5.1): one phone, one Wi-Fi link close to the laptop, charging, 12 rounds in 14 minutes; no mobile network, no second phone,
 no desktop. Its cool and warm halves are a split made after seeing the rows; their cause (§5.3) is not shown, and §5.4 and §5.5
 are arithmetic fitted after the fact, on each open's mean decode time.
+
+## Review
+
+*2026-12-03, VIEW-FEEL-REVIEW (`claude/work-ledger:docs/queue/VIEW-FEEL-REVIEW.md`), a session that wrote none of this page or its
+kit. Read: `git diff c5b811b9b..claude/view-feel -- lab docs` at `886cf44f6`, VIEW-FEEL's own part `009e075a1..5ad2150c0`, and §5
+(PHONE-WARM-READ's) against its rows. **No blocker**: docs and lab only, no default moves, and every number checked reproduces.*
+
+**Checked and holding.**
+
+* **The predictions came first.** §3 at `9ac9202ef` (14:20 UTC) and at the tip differ in one line, §4's heading; the first row was
+  pushed at `b0b0f11f4` (15:08). The rows were taken on `09f3b3d04`, after the predictions and with the first-picture fix in.
+* **The read reproduces.** `lab/devices/feel/read.py` on the two committed `rows.jsonl` gives `raw/view-feel/read.txt` byte for
+  byte, and §4's tables are its numbers. §5.2's split recomputed from `raw/round-3-feel/feel.jsonl` gives the same medians (`g1`
+  136 → 162 ms, 0 → 26 passed; `g8` 128 → 163, 14 → 23; `q24` 94 → 102, 2 → 7). §5.4's formula recomputed: 18.4 at 162 ms, 37 at
+  136, 55 at 130, never at 120, and the crossing within 49 steps between 131 and 132 ms.
+* **The kit.** The two test files: 36 tests pass. `decode-floor.patch` applies to the tip. Seven mutants: three killed (an arrival
+  that never came read as 0; the round's `--opts` dropped; `window` dropped from the query), four survive (N2, N5).
+* **The first-picture fix** (`release-page.js`) is right and confined: only an open with `during` steps keeps its first read, which
+  is the mobile round's J `filling` and the feel cells; every other cell still reads the first picture after the fill, as before.
+  The mobile round's J note is corrected in place, as the rules ask.
+
+**Should fix, none blocking.**
+
+* **N1. Every open of every cell now polls for "every frame arrived".** `run` starts `arrivedWhole` unconditionally (`page.whole =
+  arrivedWhole(page)`), so the phone, desktop and mobile rounds' cells (K, G, T, E, D, J), which never ask for `whole`, now call
+  `view.metrics()` ten times a second for up to 90 s: a message to the view worker, one to the downloader and the session's
+  `link()` each time. Their earlier rows (round 3's 60 pairs, the mobile round's dry run) were taken without it, so a rerun of
+  those cells on this kit adds an observer they did not have. VIEW-FEEL's own reads are not touched (every arm polls alike). Fix:
+  start it only when the open's `steps` hold `whole`.
+* **N2. The last step's wait is not tested by its test.** In `test_a_scroll_reads_its_last_steps_wait_for_its_picture` the last
+  step is also the longest wait (30 then 250 ms), so `measures` returning the longest wait passes it (mutant survived). Make an
+  earlier step the longest.
+* **N3. One prediction read against §3's own rule.** §3: "Refuted where a decided ratio falls on the other side of 1 from the
+  table." Every frame arrived on LTE, `q24` ×0.3–0.6 predicted, ×0.12 measured: the same side of 1, so **held, larger than
+  predicted**, not "refuted low". Likewise the unshaped scroll back's `g1` ×3.03 is n.d. (§4's table says so); the refutation of
+  "`g1` passes the fewest" rests on `q24`'s decided ×0.90 and stands.
+* **N4. §4's decode time is the unshaped link's, unlabelled.** 294 ms is the median over the unshaped rows' 56 opens, all seven arms;
+  the per-view 282 / 323 / 241 are the unshaped rows' three base arms. Over both links: 279 ms (`g1` 274, `g8` 318, `q24` 240).
+  The claim (about twice the phone) stands either way.
+* **N5. Cool `g1` "no slice passed" is a median.** §5.8 says the cool phone's `g1` passed no slice on the fast scroll back; of its
+  seven cool opens, five passed none, the first 11 (at 139 ms a decode) and the sixth 2. Say "median 0, 5 of 7 opens none". The
+  feel test's `READ` assertion compares the table with the constant it was built from; `FEEL_PAIRS` and feel's 25-minute default
+  are untested (mutants survive): configuration, acceptable.
+
+**Noted.** The turning order is a rotation, so each arm always follows the same one (`g8-again` after `q24-v0`); with a fresh
+browser an open the carry-over is the host's heat and the servers' state, small here, but a shuffled block (the mobile round's
+seed) would remove it.
+
+**The dry run** (`lab/devices/release_round.sh dry feel`): DRY_RUN_RESULT
+
+**In plain words.** The page's numbers are what its rows say, and its guesses were written before the rows. The kit needs two small
+repairs before it is used for the other rounds: a new background check that should run only when asked now runs in every test,
+and one new test does not test what its name says. One prediction is called wrong where by the page's own rule it was right in
+direction, only larger. Nothing here changes a default or blocks a merge.
