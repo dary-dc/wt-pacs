@@ -1,0 +1,41 @@
+# round_read.py at e0bbc275b (ROUND2-HARNESS-FIX): the first picture timed from the load's first record, as round 1 read it, so a relaunch's held /next no longer counts; otherwise read-guard-tie.txt's rule. Only the three first-picture lines differ from it.
+phone, cell 3: 32 pairs
+  frame change busy: n 32, page 15.1, w − p -1.9 [-5.5, -0.7], SDM 16.7: tie
+  cine busy: n 32, page 6.0, w − p -6.0 [-9.0, -6.0], SDM 1: worker better
+  fill: n 32, page 2406.3, w − p 16.2 [-61.7, 101.3], SDM 220: tie
+  first picture: n 32, page 638.2, w − p 0.8 [-12.7, 18.9], SDM 41: tie
+  frame change idle: n 32, page 11.5, w − p -1.0 [-1.7, -0.4], SDM 16.7: tie
+  cine idle: n 32, page 0.0, w − p 0.0 [0.0, 0.0], SDM 1: tie
+  exact idle: n 32, page 214.0, w − p 1.4 [-9.8, 8.1], SDM 16.7: tie
+  exact busy: n 32, page 127.8, w − p 1.1 [-5.8, 7.7], SDM 16.7: tie
+phone, cell W: 16 pairs
+  drag: n 16, page 1.3, w − p -0.2 [-0.2, -0.1], SDM 16.7: tie
+  fill: n 16, page 2754.1, w − p 25.5 [-105.5, 255.2], SDM 220: not decided
+  first picture: n 16, page 709.6, w − p -18.5 [-39.1, 19.4], SDM 41: tie
+phone: worker
+desktop, cell D: 32 pairs
+  frame change busy: n 32, page 15.4, w − p -3.2 [-4.5, -1.3], SDM 16.7: tie
+  cine busy: n 32, page 5.5, w − p -5.5 [-6.0, -4.0], SDM 1: worker better
+  fill: n 32, page 1273.3, w − p 39.6 [5.7, 61.2], SDM 220: tie
+  first picture: n 32, page 197.7, w − p 2.2 [-0.7, 5.2], SDM 41: tie
+  frame change idle: n 32, page 11.8, w − p -1.4 [-1.9, -0.7], SDM 16.7: tie
+  cine idle: n 32, page 0.0, w − p 0.0 [0.0, 0.0], SDM 1: tie
+  exact idle: n 32, page 74.7, w − p 1.4 [-2.5, 2.9], SDM 16.7: tie
+  exact busy: n 32, page 49.3, w − p -2.0 [-2.7, 0.2], SDM 16.7: tie
+desktop: worker
+the view: the view worker, for both
+phone, cell M, load 96 (repetition 0, worker 15): Chrome rss 2953 + swap 2034 = 4987 MiB (.android.chrome 117 + 115, ileged_process0 243 + 45, ocessService0:1 2482 + 1795, ocessService0:2 84 + 37, sh 3 + 0, d.chrome_zygote 24 + 42); the phone: available 810, swap used 4506
+phone, cell M, load 97 (repetition 0, worker 30): Chrome rss 2844 + swap 1073 = 3917 MiB (.android.chrome 115 + 120, ileged_process0 236 + 46, ocessService0:1 2379 + 828, ocessService0:3 88 + 37, sh 3 + 0, d.chrome_zygote 23 + 42); the phone: available 1011, swap used 3243
+phone, cell M, load 98 (repetition 0, page 30): Chrome rss 1380 + swap 6403 = 7783 MiB (.android.chrome 115 + 123, ileged_process0 212 + 49, ocessService0:1 943 + 6152, ocessService0:4 86 + 37, sh 3 + 0, d.chrome_zygote 21 + 42); the phone: available 849, swap used 8126
+phone, cell M, load 99 (repetition 0, page 15): Chrome rss 793 + swap 7314 = 8107 MiB (.android.chrome 47 + 149, ileged_process0 171 + 83, ocessService0:1 552 + 7039, sh 3 + 0, d.chrome_zygote 20 + 43); the phone: available 771, swap used 9313
+phone, cell M, load 100 (repetition 1, worker 15): Chrome rss 3278 + swap 330 = 3608 MiB (.android.chrome 140 + 113, ecustomizations 41 + 39, d.chrome_zygote 30 + 42, ileged_process0 247 + 43, ocessService0:1 2734 + 56, ocessService0:2 83 + 37, sh 3 + 0); the phone: available 946, swap used 2750
+phone, cell M, load 101 (repetition 1, worker 30): Chrome rss 2977 + swap 1501 = 4478 MiB (.android.chrome 114 + 123, d.chrome_zygote 24 + 42, ileged_process0 270 + 46, ocessService0:1 2482 + 1253, ocessService0:3 84 + 37, sh 3 + 0); the phone: available 834, swap used 3713
+phone, cell M, load 102 (repetition 1, page 30): Chrome rss 678 + swap 6070 = 6748 MiB (.android.chrome 96 + 128, d.chrome_zygote 20 + 42, ileged_process0 192 + 82, ocessService0:1 367 + 5818, sh 3 + 0); the phone: available 1256, swap used 7695
+phone, cell M, load 103 (repetition 1, page 15): Chrome rss 2856 + swap 2870 = 5726 MiB (.android.chrome 111 + 115, ileged_process0 240 + 45, ocessService0:2 2405 + 2630, ocessService0:3 77 + 37, sh 3 + 0, d.chrome_zygote 20 + 43); the phone: available 849, swap used 4864
+phone, cell M, repetition 0, budget 15: worker − page -3120 MiB
+phone, cell M, repetition 0, budget 30: worker − page -3866 MiB
+phone, cell M, repetition 1, budget 15: worker − page -2118 MiB
+phone, cell M, repetition 1, budget 30: worker − page -2270 MiB
+phone, cell S, none: n 6, fill 2646.8
+phone, cell S, coded: n 6, fill 2731.8, mbps 9.9, behind 1, drain 13, unwritten 0, fill − none 41.3
+phone, cell S, decoded: n 6, fill 2792.6, mbps 127.2, behind 40, drain 4244.4, unwritten 0, fill − none 186

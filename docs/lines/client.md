@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-03 (round 3's rest planned, DEVICE-ROUND-3-PLAN), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
+Last verified 2026-12-03 (round 2's first picture timed as round 1's, ROUND2-HARNESS-FIX; round 3's rest planned, DEVICE-ROUND-3-PLAN), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
 `claude/direction`'s line doc of 2026-11-12; the owner's decisions of 2026-11-14 to 16 folded 2026-11-17 from
 `claude/work-ledger:docs/queue-client-2026-11-14.md`.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design, its rules, decisions and open
@@ -382,6 +382,11 @@ behind, 4.2 s drain, fill +186 ms on `none`), as predicted. *Found, not fixed*: 
 navigation, which after a relaunch includes `round.py` holding `/next` for the gap (`round.py` before `load opened`),
 so the phone's page median reads 10.5 s; timed as round 1 did (first label after the load's first record) it is 638 ms,
 worker − page +0.8 [−12.7, 18.9], a tie (*derived* from the rows, not in `round_read.py`). The decision is the owner's.
+**2026-12-03, fixed** (ROUND2-HARNESS-FIX, `e0bbc275b`, test first, four mutants caught): `round_read.py` times the
+first picture as round 1 did, from the load's first record, and `beacon.js`'s `firstPicture` carries no `ms`. Round 2
+re-read (`read-first-picture.txt`, *measured* rows, *derived* read): the phone's cell 3 first picture 638 ms, worker −
+page +0.8 [−12.7, 18.9], a **tie** (was *not decided*); cell W's 710 ms, −18.5 [−39.1, 19.4] (recorded only); the
+desktop's cell D 198 ms, +2.2 [−0.7, 5.2] (was 1838 ms, already a tie). Every verdict as before: the view worker, for both.
 
 The next round's path, in order:
 

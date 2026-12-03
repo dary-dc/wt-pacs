@@ -478,7 +478,9 @@ the controller's default holds, so the product is unchanged.
   `--fresh-chrome` relaunches Chrome only before the first. `round.py`'s per-load resource snapshot reads the memory.
 * **Every load** records `memory`: `budget`, `window` (the frames the load expects the store to hold: `?budget`, else
   `memoryWindow`), `received` (the frames the fill delivered), `deviceMemory`, `maxTextureSize`; and `firstPicture`,
-  `ms` from the navigation's start to the first quality label (the reading 11-22 had to derive). A fill that receives
+  ~~`ms` from the navigation's start~~ at the first quality label, read from the load's first record (the reading
+  11-22 had to derive). *Corrected 2026-12-03* (ROUND2-HARNESS-FIX): the navigation's start takes in `round.py`'s
+  held `/next` after a relaunch (10.5 s on the phone); `ms` is gone and `round_read.py` times it as round 1 did. A fill that receives
   more than `window` fails (`round.mjs` `fillFailure`, as one short of it does), so a view that dropped its budget is
   not recorded as honoured (§Review m1; `c1a88f1dc`).
 
