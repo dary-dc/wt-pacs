@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-03 (§Open 2, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-03 (§Open 2, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -59,6 +59,12 @@ on lossy wireless; bit-exact; fill and latency both count.
    scroll cell ran at 3.3. Today's window dries on `dbts_b1`'s view above ~6 slices/s on LTE 22 and LOSS 20 (D), first
    pass only (the cache serves turns). Judging cells R1-R5 at 6-25 slices/s with passes and bursts; far jump a guard;
    T = 10 s becomes ~30 s, a reader's time on a DBT volume.
+   2026-12-03 (LARGE-PREVIEW-THEORY, `docs/queue/LARGE-PREVIEW-THEORY/notes.md`, theory and arithmetic, nothing run):
+   a multi-gigabyte series' preview of the whole is the window's keep part reaching the end (share x B <= G x T), no
+   second mechanism; the largest open DBT volume codes to ~182 MB (D), so multi-gigabyte means a study or a long clip.
+   R where it applies and G meets bursts (~116 Mbit/s on `dbts_b1`'s frames, D); V below; on 13.6 Mpx frames the
+   phone's V decode (~13 slices/s, theory) misses bursts. R's rest should follow the reader on a series too large to
+   fill (4 GB: 2.9 GB fetched unlooked as built, D). Owner, next week: that, a reach cap on the keep part, the fixtures.
 3. Not scheduled (§Target's open table): misses fragmented into one-frame runs; several viewports on one WebGL2
    context; AV1 groups and previews in the store; a read-back that throws; phones' decoder count.
 4. The owner's calls: a series without digests (store `unchecked`, or decode again); exactness after a mismatch
