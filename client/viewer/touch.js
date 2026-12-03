@@ -69,8 +69,9 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
     if (gesture.kind === "level") return gesture.drag && level.to(gesture.drag, e.clientX, e.clientY);
     const { slices: by, carry } = slicesBy(gesture.carry, e.clientY - gesture.y);
     const target = Math.min(slices - 1, Math.max(0, gesture.target + by));
-    // At an end the overshoot is dropped, so a move back turns at once.
-    Object.assign(gesture, { y: e.clientY, carry: target === gesture.target + by ? carry : 0, target });
+    // At an end a push past it is dropped, so a move back turns at once.
+    const past = (target === slices - 1 && carry > 0) || (target === 0 && carry < 0);
+    Object.assign(gesture, { y: e.clientY, carry: past ? 0 : carry, target });
     if (!stepping && target !== current()) (stepping = true), frame(step);
   });
   const lift = (e) => {

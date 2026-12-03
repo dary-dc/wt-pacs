@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { SLICE_PX, pinched, slicesBy, touchOn } from "./touch.js";
 
 /** A canvas 400 × 800 CSS px at the page's origin, a bar button, a slice store of `n`, and a refresh run by hand. */
-function rig(n, { touchPoints = 5, start = 0 } = {}) {
+function rig(n, { touchPoints = 5, start = 0, painted = true } = {}) {
   const on = {};
   const el = { addEventListener: (t, f) => (on[t] = f), setPointerCapture: () => {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 800 }) };
   const button = { hidden: false, textContent: "" };
@@ -14,7 +14,7 @@ function rig(n, { touchPoints = 5, start = 0 } = {}) {
     current: () => r.current,
     show: (i) => (r.shownAt.push(i), (r.current = i)),
     pause: () => (r.paused += 1),
-    level: { from: (x, y) => ({ x, y }), to: (d, x, y) => r.levels.push([x - d.x, y - d.y]) },
+    level: { from: (x, y) => (painted ? { x, y } : null), to: (d, x, y) => r.levels.push([x - d.x, y - d.y]) },
     pose: () => r.pose,
     setPose: (p) => (r.pose = p),
     frame: (f) => frames.push(f),
@@ -67,12 +67,17 @@ for (const n of [50, 280]) {
   r.settle();
   assert.equal(r.current, 49);
   assert.ok(r.shownAt.every((i) => i >= 0 && i <= 49), "never wraps");
-  r.move(1, 200, 392);
+  r.move(1, 200, 407);
+  r.move(1, 200, 399);
   r.settle();
-  assert.equal(r.current, 48, "one slice back up from the end, with no overshoot to unwind");
+  assert.equal(r.current, 48, "one slice back up from the end, with no overshoot to unwind, not even a part of a slice");
   r.move(1, 200, -2000);
   r.settle();
   assert.equal(r.current, 0);
+  r.move(1, 200, -2007);
+  r.move(1, 200, -1999);
+  r.settle();
+  assert.equal(r.current, 1, "and from the first slice alike");
   assert.ok(r.shownAt.every((i, k) => Math.abs(i - (k ? r.shownAt[k - 1] : 45)) === 1), "each slice the next one over: no wrap, no leap");
 }
 
@@ -188,6 +193,15 @@ for (const n of [50, 280]) {
   r.move(1, 100, 116);
   r.settle();
   assert.equal(r.current, 7);
+}
+
+/** Window and level on a finger landing before any frame is shown: nothing moves, nothing throws. */
+{
+  const r = rig(50, { painted: false });
+  r.button.onclick();
+  r.down(1, 100, 100);
+  r.move(1, 150, 150);
+  assert.deepEqual(r.levels, []);
 }
 
 /** Hidden where there is no touch. */
