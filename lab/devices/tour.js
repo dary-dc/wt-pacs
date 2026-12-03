@@ -15,8 +15,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** The dry walk's screenshot, and whether the line or the card runs off the screen. */
 const shot = (name) => post("shot", { name, overflow: { line: lineEl.scrollWidth > lineEl.clientWidth, card: cardEl.scrollHeight > cardEl.clientHeight || cardEl.scrollWidth > cardEl.clientWidth } });
 const post = (what, body) => fetch(`/tour/${what}?round=${token}`, { method: "POST", body: JSON.stringify(body ?? {}) }).catch(() => {});
-const time = (ms) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
-const mb = (bytes) => `${(bytes / 1e6).toFixed(1)} MB`;
+// A number and its unit never split at a line's end: a no-break space between them.
+const time = (ms) => (ms < 1000 ? `${Math.round(ms)}\u00a0ms` : `${(ms / 1000).toFixed(1)}\u00a0s`);
+const mb = (bytes) => `${(bytes / 1e6).toFixed(1)}\u00a0MB`;
 const el = (tag, text, className) => Object.assign(document.createElement(tag), { textContent: text, className: className ?? "" });
 
 const plan = await fetch(`/tour/plan.json?round=${token}`).then((r) => r.json());
@@ -59,7 +60,7 @@ function lineOf(result) {
 
 function bytesOf({ bytes, exactBytes }) {
   if (bytes === exactBytes) return `The whole series in this form: ${mb(bytes)}, the original pixels.`;
-  return `The whole series in this form: ${mb(bytes)}, against ${mb(exactBytes)} for the original pixels (${Math.round((100 * bytes) / exactBytes)} %).`;
+  return `The whole series in this form: ${mb(bytes)}, against ${mb(exactBytes)} for the original pixels (${Math.round((100 * bytes) / exactBytes)}\u00a0%).`;
 }
 
 function table(rows) {
