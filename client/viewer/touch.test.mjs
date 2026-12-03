@@ -122,6 +122,26 @@ for (const n of [50, 280]) {
   assert.equal(r.current, 31);
 }
 
+/** Another input during a lifted flick's trail wins: the slider, a key or cine moves the slice and the trail stops there, never walking back. */
+for (const [input, move] of [
+  ["the slider", (r) => (r.current = 250)],
+  ["a key", (r) => (r.current -= 1)],
+  ["cine", (r) => (r.current += 1)],
+]) {
+  const r = rig(280, { start: 0 });
+  r.down(1, 200, 0);
+  r.move(1, 200, 800);
+  r.up(1);
+  for (let k = 0; k < 5; k++) r.refresh();
+  move(r);
+  const moved = r.current;
+  const shown = r.shownAt.length;
+  if (input === "cine") for (let k = 0; k < 3; k++) r.refresh(), (r.current += 1);
+  r.settle();
+  assert.equal(r.shownAt.length, shown, `${input}: the trail shows nothing after it`);
+  assert.equal(r.current, input === "cine" ? moved + 3 : moved, `${input}: the slice stays the other input's`);
+}
+
 /** A finger landing pauses cine. */
 {
   const r = rig(50);
