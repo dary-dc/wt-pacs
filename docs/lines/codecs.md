@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-09 (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
+Last verified 2026-11-09, Open 8 2026-12-03 (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
 
 ## Goal
 
@@ -64,6 +64,11 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
    (53 × 4096×3328, 1.7× `dbts_b1`), one of 97 frames, and studies of 8.45 GB, all CC BY 4.0; the longest open breast
    clips are BUVFM's full videos (1 109 frames, MJPEG, lossy). None fetched; `docs/queue/LARGE-SERIES-FIND/findings.md`
    on `claude/work-ledger`.
+8. A colour AV1 view (row COLOUR-VIEW-OPTIONS, 2026-12-03, survey, nothing run): both writers refuse colour ("optimal
+   quality is grey only"), so colour clips open exact alone. 979 of 1 000 IDC US clips are labelled colour, all lossy,
+   none breast; the sound colour stills are mostly grey with a colour box. Recommended, provisional: an achromatic check
+   (grey stored as colour gets today's grey view) and 4:2:0 for real colour, after one measurement (forms 4:2:0 and
+   4:4:4 on `usrgb_*`, and a pixel count over the archive). `docs/queue/COLOUR-VIEW-OPTIONS.md` on `claude/work-ledger`.
 
 ## Decisions (the owner's)
 
