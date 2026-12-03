@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-03 (§Open 2, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-03 (§Open 2, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -70,6 +70,11 @@ on lossy wireless; bit-exact; fill and latency both count.
    decoders and the queue following the want, 9 with today's backlog. Recommended for §13.3: min(2 N, ⌊(W − 1) ÷ 2⌋)
    behind (6 on `dbts_b1`, 4 on `dbts_b_max`), not ⌈0.3 W⌉ (a 110 ms turn on `dbts_b_max` at 9.4 slices/s, phone,
    decode assumed) and not by pace; G 8 past W needs ~8.5 L behind, which no share covers.
+   2026-12-03 (WINDOW-TWO-DESIGNS, `docs/queue/WINDOW-TWO-DESIGNS/page.md`, a reading, nothing run): `docs/design/window.md`
+   and WINDOW-BLIND-DESIGN agree on the whole series kept coded on the device, a few frames decoded, a 30 s cap, every
+   slice shown. They differ on the jump guard: ranked streams (a wire change, PR 473's try failed) against the measured
+   send cap; recommended: J1 re-run with `--send-window-follows-cwnd --fill-resumes-after-asks` first. The page's "1.2 s
+   from the open" is from the opening window held; from the open 4.1 s, and ~4 s of looking removes it (D).
 3. Not scheduled (§Target's open table): misses fragmented into one-frame runs; several viewports on one WebGL2
    context; AV1 groups and previews in the store; a read-back that throws; phones' decoder count.
 4. The owner's calls: a series without digests (store `unchecked`, or decode again); exactness after a mismatch
