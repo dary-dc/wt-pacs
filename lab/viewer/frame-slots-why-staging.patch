@@ -1,0 +1,25 @@
+diff --git a/client/decode/av1-webcodecs.js b/client/decode/av1-webcodecs.js
+index 4820019dd..5abe72e60 100644
+--- a/client/decode/av1-webcodecs.js
++++ b/client/decode/av1-webcodecs.js
+@@ -163,6 +163,9 @@ const FORMATS = { I420: [8, 1], I420P10: [10, 1], I444: [8, 3], I444P10: [10, 3]
+ // The byte of G, B and R in a pixel: Firefox returns an identity stream as RGB, its samples untouched. docs/decode/README.md §Why, and what would make it exact
+ const RGB = { RGBX: [1, 2, 0], BGRX: [1, 0, 2] };
+ 
++// Lab only (frame-slots.md §7): four copy buffers reused, a decode's picture read before its fourth successor's.
++const staging = { next: 0 };
++
+ /** The frame's planes as a picture, if it is grey (4:0:0, or 4:2:0 with mid-grey chroma) or 4:4:4 identity; `seq` its sequence header's fields. */
+ async function readFrame(frame, seq) {
+   const [bits, components] = FORMATS[frame.format] ?? [];
+@@ -172,7 +175,9 @@ async function readFrame(frame, seq) {
+   if (components === 3 && seq.mc !== 0) throw new Error(`4:4:4 with matrix ${seq.mc}`);
+   if (RGB[frame.format]) return planar(frame, RGB[frame.format]);
+   const size = frame.allocationSize();
+-  const buf = new ArrayBuffer(size);
++  const at = staging.next++ % 4;
++  if (staging[at]?.byteLength !== size) staging[at] = new ArrayBuffer(size);
++  const buf = staging[at];
+   const layout = await frame.copyTo(buf);
+   const shift = bits > 8 ? 1 : 0;
+   const heap = new (bits > 8 ? Uint16Array : Uint8Array)(buf, 0, size >> shift);
