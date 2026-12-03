@@ -1655,3 +1655,37 @@ standard asks for: that standard means a fast hand moving further, while a secon
 a slow device skips frames that standard asks not to skip. And today's phone slider becomes a jump only above about 60
 slices a second, so a drag between about 21 and 60 a second still waits, up to about a second on `dbts_b1`; the text now
 says so where it recommends keeping the slider as it is.
+
+### 13.18 · Re-review (WINDOW-V1-FAST-FIX-REVIEW, 2026-12-03)
+
+*Blind: by a session that wrote none of §13 to §13.17. Read: the fix's three commits (`2eb7190d2`, `504ecd76c`, `3c9b25302`)
+against `be9fc5031`, word by word; the IHE volume fetched again (the same sha256, `23b6e028…`), S8 at lines 6790–6800 read
+whole; S-W as `claude/work-ledger:docs/queue/WINDOW-V1-READER/answer.md` quotes it; the code at `claude/eval-release`
+`c5b811b9b` (`client/viewer/slider.js`, `client/viewer/viewer.js`, `client/view/controller.js`). Nothing run, no fixture opened.*
+
+**Verdict: no blocker. B1 and B2 closed; nothing changed beyond what §13.17 names.**
+
+| item | closed | checked against |
+| --- | --- | --- |
+| B1, (e) is no S8 acceleration | yes | S8 6793–6800 verbatim, the Scroll tool's quote included (6794–6795, one line break joined); (e)'s sources bullet now reads acceleration as a gain (D), (e) as (d) where the device keeps up and (a) where it does not, against "Unaccelerated scrolling shall not skip frames." for a clip; the clip half's pointer, the other side and §13.15's bullet and plain words follow; the modifier-key line, real acceleration, stands |
+| B2, the slider's band | yes | `sliceSlider`'s `oninput` calls `show(Number(el.value))`; the controller's `show` keeps the step's sign only; the band from ~21 to ~60 slices a second, its size (50 ÷ 40 = 1.25 s, 50 ÷ 21 = 2.38 s, ~1.1 s behind, D) and the flip near the event rate are in the recommendation's cost, its other side, *Where it lands* and §13.15's plain words; the event rate kept an assumption (A, not checked in a browser) |
+| the recommendation | unchanged, rightly | the band is released only by dropping S1's hold for DBT; the corrected costs do not make that cheaper |
+| M1 to M3 | taken | S-W's sentence verbatim; "(not checked here)"; the branch named, `scripts/check_links.py` 0 unresolved on the tree |
+| nothing else | yes | the diff touches only the passages §13.17 lists, the Amendment 9 note it names, and `docs/lines/client.md`'s date line |
+
+Minors, for whoever next edits §13.7:
+
+* **N1, the Scroll tool.** "this viewer's primary drag moves window and level" is true, but S8 does not forbid that: the same
+  profile makes the left-button tools modal: "The Modal Tools that affect the function of the left (or only) mouse are
+  mutually exclusive" (§4.16.4.2.2.6.13, lines 7025–7029), and its windowing tool
+  is a left-button drag too (§4.16.4.2.2.6.4, lines 6732–6733). What the viewer lacks is a *selectable* Scroll tool, not a free left button. The
+  conclusion (no option meets S8 whole) stands.
+* **N2, Amendment 10.** The note beside the recommendation quotes Amendment 9's "One scroll rule for every series."; the
+  owner's Amendment 10 (about 14:05) makes it provisional ("simple, and good enough for most uses until something shows a
+  kind of series that needs its own"). Worth a clause where the note sits.
+
+*Plain words.* The fix says what the review asked for, and only that. The extra "second speed" is no longer described as
+the faster scroll the general standard wants: that standard means a fast hand moving further, and a second speed only stops
+holding you, which on a slow phone skips frames. And the cost of keeping today's slider is now written where it is
+recommended: a thumb dragging between about 21 and 60 slices a second still waits, up to about a second behind on `dbts_b1`.
+The advice is unchanged; your open choice is still whether a thumb drag counts as a scroll or a jump.
