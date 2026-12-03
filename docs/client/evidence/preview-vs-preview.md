@@ -304,7 +304,13 @@ host or the page as built, none by a result.*
    holding frames 0 … 47 and no more on a load without steps (`received 48`; §3 and the Re-review's B2 assumed it
    holds all 69), so V never holds 0 … 53 and its *viewable* would always cap. *w* is the exact series' window capped
    at what the view holds from frame 0: 56, 15, **48** and 64 (`lab/resolution-preview/pinned.mjs`), still one set on
-   every arm of a fixture.
+   every arm of a fixture. *exact* stays the fill of `exact` and `level`, which on `dbts_c1` is the exact series'
+   54-frame window: the same set on E and R, so R ÷ E stays paired; it is not the pinned set there.
+7. **The predictions are frozen** in `preview-run/predictions.json` (`predict.mjs` on `preview-run/calibration.jsonl`),
+   pushed before the first counted row. The calibrated view goodput *G*′ reads above the link's rate on CLEAN (136–199
+   Mbit/s): the view's bytes counted at *viewable* against a dial read from the page's own clock, which starts after
+   the dial; CLEAN's V is decode-bound, so no CLEAN prediction moves. LOSS `dbts_c1` desktop has no prediction: its
+   E load capped at 90 s and its V load failed (below).
 
 ## 11 · Review
 

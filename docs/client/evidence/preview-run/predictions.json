@@ -1,0 +1,377 @@
+{
+ "written": "2026-12-03T09:19:51.099Z",
+ "cells": [
+  {
+   "set": "dbts_b1",
+   "screen": "phone",
+   "link": "CLEAN",
+   "calibrated": {
+    "C": 580,
+    "G_Mbit": 84.92,
+    "Gv_Mbit": 199.41
+   },
+   "lines_Mbit": {
+    "GV": 35.6,
+    "GR": 42
+   },
+   "viewableSide": "R faster",
+   "ms": {
+    "first": {
+     "V": 806,
+     "R": 647,
+     "E": 827
+    },
+    "viewable": {
+     "V": 2238,
+     "R": 1402,
+     "E": 3606
+    },
+    "exact": {
+     "R": 3606,
+     "E": 3606
+    }
+   },
+   "predicted": {
+    "firstRV": 0.803,
+    "viewableRV": 0.627,
+    "exactRE": 1,
+    "firstEV": 1.026
+   }
+  },
+  {
+   "set": "dbts_b1",
+   "screen": "desktop",
+   "link": "CLEAN",
+   "calibrated": {
+    "C": 559,
+    "G_Mbit": 84.84,
+    "Gv_Mbit": 177.78
+   },
+   "lines_Mbit": {
+    "GV": 35.6,
+    "GR": 42
+   },
+   "viewableSide": "R faster",
+   "ms": {
+    "first": {
+     "V": 787,
+     "R": 626,
+     "E": 806
+    },
+    "viewable": {
+     "V": 2217,
+     "R": 1382,
+     "E": 3588
+    },
+    "exact": {
+     "R": 3588,
+     "E": 3588
+    }
+   },
+   "predicted": {
+    "firstRV": 0.796,
+    "viewableRV": 0.623,
+    "exactRE": 1,
+    "firstEV": 1.024
+   }
+  },
+  {
+   "set": "dbts_c1",
+   "screen": "desktop",
+   "link": "CLEAN",
+   "calibrated": {
+    "C": 346,
+    "G_Mbit": 86.65,
+    "Gv_Mbit": 136.2
+   },
+   "lines_Mbit": {
+    "GV": 26,
+    "GR": 81.5
+   },
+   "viewableSide": "R faster",
+   "ms": {
+    "first": {
+     "V": 410,
+     "R": 380,
+     "E": 464
+    },
+    "viewable": {
+     "V": 1724,
+     "R": 1644,
+     "E": 5087
+    },
+    "exact": {
+     "R": 5087,
+     "E": 5087
+    }
+   },
+   "predicted": {
+    "firstRV": 0.926,
+    "viewableRV": 0.954,
+    "exactRE": 1,
+    "firstEV": 1.133
+   }
+  },
+  {
+   "set": "dbts_b1",
+   "screen": "phone",
+   "link": "LTE",
+   "calibrated": {
+    "C": 1423,
+    "G_Mbit": 11.11,
+    "Gv_Mbit": 44.72
+   },
+   "lines_Mbit": {
+    "GV": 35.6,
+    "GR": 42
+   },
+   "viewableSide": "V faster",
+   "ms": {
+    "first": {
+     "V": 1832,
+     "R": 1883,
+     "E": 3028
+    },
+    "viewable": {
+     "V": 3081,
+     "R": 7726,
+     "E": 24567
+    },
+    "exact": {
+     "R": 24567,
+     "E": 24567
+    }
+   },
+   "predicted": {
+    "firstRV": 1.028,
+    "viewableRV": 2.508,
+    "exactRE": 1,
+    "firstEV": 1.653
+   }
+  },
+  {
+   "set": "dbts_b1",
+   "screen": "desktop",
+   "link": "LTE",
+   "calibrated": {
+    "C": 1404,
+    "G_Mbit": 11.41,
+    "Gv_Mbit": 49.56
+   },
+   "lines_Mbit": {
+    "GV": 35.6,
+    "GR": 42
+   },
+   "viewableSide": "V faster",
+   "ms": {
+    "first": {
+     "V": 1813,
+     "R": 1853,
+     "E": 2970
+    },
+    "viewable": {
+     "V": 3062,
+     "R": 7546,
+     "E": 23952
+    },
+    "exact": {
+     "R": 23952,
+     "E": 23952
+    }
+   },
+   "predicted": {
+    "firstRV": 1.022,
+    "viewableRV": 2.465,
+    "exactRE": 1,
+    "firstEV": 1.638
+   }
+  },
+  {
+   "set": "dbts_c1",
+   "screen": "desktop",
+   "link": "LTE",
+   "calibrated": {
+    "C": 1217,
+    "G_Mbit": 9.76,
+    "Gv_Mbit": 7.34
+   },
+   "lines_Mbit": {
+    "GV": 26,
+    "GR": 81.5
+   },
+   "viewableSide": "V faster",
+   "ms": {
+    "first": {
+     "V": 1395,
+     "R": 1505,
+     "E": 2168
+    },
+    "viewable": {
+     "V": 6095,
+     "R": 12770,
+     "E": 43349
+    },
+    "exact": {
+     "R": 43349,
+     "E": 43349
+    }
+   },
+   "predicted": {
+    "firstRV": 1.079,
+    "viewableRV": 2.095,
+    "exactRE": 1,
+    "firstEV": 1.554
+   }
+  },
+  {
+   "set": "dbts_b1",
+   "screen": "phone",
+   "link": "LOSS",
+   "calibrated": {
+    "C": 1489,
+    "G_Mbit": 4.85,
+    "Gv_Mbit": 7.12
+   },
+   "lines_Mbit": {
+    "GV": 35.6,
+    "GR": 42
+   },
+   "viewableSide": "V faster",
+   "ms": {
+    "first": {
+     "V": 2222,
+     "R": 2482,
+     "E": 5063
+    },
+    "viewable": {
+     "V": 9776,
+     "R": 15895,
+     "E": 54509
+    },
+    "exact": {
+     "R": 54509,
+     "E": 54509
+    }
+   },
+   "predicted": {
+    "firstRV": 1.117,
+    "viewableRV": 1.626,
+    "exactRE": 1,
+    "firstEV": 2.279
+   }
+  },
+  {
+   "set": "dbts_b1",
+   "screen": "desktop",
+   "link": "LOSS",
+   "calibrated": {
+    "C": 1563,
+    "G_Mbit": 4.67,
+    "Gv_Mbit": 8.31
+   },
+   "lines_Mbit": {
+    "GV": 35.6,
+    "GR": 42
+   },
+   "viewableSide": "V faster",
+   "ms": {
+    "first": {
+     "V": 2221,
+     "R": 2591,
+     "E": 5268
+    },
+    "viewable": {
+     "V": 8666,
+     "R": 16508,
+     "E": 56572
+    },
+    "exact": {
+     "R": 56572,
+     "E": 56572
+    }
+   },
+   "predicted": {
+    "firstRV": 1.167,
+    "viewableRV": 1.905,
+    "exactRE": 1,
+    "firstEV": 2.372
+   }
+  }
+ ],
+ "dbts_a1": {
+  "w": 56,
+  "n": 56,
+  "view": 4640828,
+  "k": 84474,
+  "viewGroup0": 670967,
+  "exact": 67812443,
+  "exact0": 1256607,
+  "prefixes": 18339611,
+  "level0": 340792,
+  "ell": 0.27044610382197853,
+  "v": 0.06843623079616819,
+  "b": 1210936.482142857,
+  "seriesBytes": {
+   "exact": 67812443,
+   "view": 4640828,
+   "levelPrefixes": 18339611
+  }
+ },
+ "dbts_b1": {
+  "w": 15,
+  "n": 50,
+  "view": 7378024,
+  "k": 467835,
+  "viewGroup0": 3661717,
+  "exact": 32100338,
+  "exact0": 2113277,
+  "prefixes": 8704365,
+  "level0": 570254,
+  "ell": 0.2711759731867024,
+  "v": 0.21606407337908912,
+  "b": 2148152.04,
+  "seriesBytes": {
+   "exact": 107407602,
+   "view": 23206924,
+   "levelPrefixes": 29126361
+  }
+ },
+ "dbts_c1": {
+  "w": 48,
+  "n": 69,
+  "view": 4477438,
+  "k": 95897,
+  "viewGroup0": 746971,
+  "exact": 51332917,
+  "exact0": 1094218,
+  "prefixes": 14042081,
+  "level0": 300467,
+  "ell": 0.27307996538707097,
+  "v": 0.0882769646791101,
+  "b": 1024129.3333333334,
+  "seriesBytes": {
+   "exact": 70664924,
+   "view": 6238085,
+   "levelPrefixes": 19297175
+  }
+ },
+ "usb_cine": {
+  "w": 64,
+  "n": 64,
+  "view": 466524,
+  "k": 15988,
+  "viewGroup0": 52044,
+  "exact": 4992262,
+  "exact0": 75769,
+  "prefixes": 1708247,
+  "level0": 26813,
+  "ell": 0.3421789561525417,
+  "v": 0.09344942232599171,
+  "b": 78004.09375,
+  "seriesBytes": {
+   "exact": 4992262,
+   "view": 466524,
+   "levelPrefixes": 1708247
+  }
+ }
+}
