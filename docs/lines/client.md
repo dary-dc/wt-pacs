@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-03 (VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-03 (EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -91,6 +91,10 @@ on lossy wireless; bit-exact; fill and latency both count.
    slice shown. They differ on the jump guard: ranked streams (a wire change, PR 473's try failed) against the measured
    send cap; recommended: J1 re-run with `--send-window-follows-cwnd --fill-resumes-after-asks` first. The page's "1.2 s
    from the open" is from the opening window held; from the open 4.1 s, and ~4 s of looking removes it (D).
+   2026-12-03 (EXACT-PATH-OPTIONS, `docs/queue/EXACT-PATH-OPTIONS/page.md`, theory only): the exact frame's own session (A) against one
+   worker with two sessions (B, dropped: the same wire) and one session with the exact frame ranked first (C). C's floor is lower
+   during a download (x0.15-0.49 of A's, derived) and on far links at rest, by riding the view's grown window instead of slow start;
+   it is a wire and server change. A kept for the next release; a stage-by-stage protocol decides A at its best against C.
 3. Not scheduled (§Target's open table): misses fragmented into one-frame runs; several viewports on one WebGL2
    context; AV1 groups and previews in the store; a read-back that throws; phones' decoder count.
 4. The owner's calls: a series without digests (store `unchecked`, or decode again); exactness after a mismatch

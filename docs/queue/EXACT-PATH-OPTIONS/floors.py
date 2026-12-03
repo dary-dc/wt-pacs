@@ -27,6 +27,7 @@ def row(rate_mbit, rtt0_ms, queue_ms):
         "A/B rest": rtt0 + transfer(r, rtt0, IW, 1.0),
         "C rest": rtt0 + F * 8 / r,
         "A/B fill": loaded + transfer(r, loaded, IW, 0.5),
+        "A/B fill, 38 400 B start": loaded + transfer(r, loaded, 38_400, 0.5),
         "C fill, ranked": loaded + F * 8 / r,
         "C fill, equal rank": loaded + F * 8 / (r / 2),
         "line F/R": F * 8 / r,
