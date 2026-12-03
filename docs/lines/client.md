@@ -29,7 +29,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
-* **The window strip** (WINDOW-STRIP, 2026-12-03, `claude/window-strip` from `claude/eval-release` `c5b811b9b`; not merged:
+* **The window strip** (WINDOW-STRIP, 2026-12-03, `claude/window-strip` from `claude/eval-release` `c5b811b9b`, draft PR 481; not merged:
   the owner's word): `?strip=1`, off by default, a cell a frame along the picture's foot, each **ready to show**, **on
   this device**, **on the way** or **not asked for**, and the four counts ([`../../client/README.md`](../../client/README.md)
   §The viewer, *`?strip=1`*). Read from the client's own state in the view worker (`controller.strip()`: the store, its
