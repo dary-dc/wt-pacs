@@ -1,13 +1,13 @@
 state: started
 started: 2026-12-03 05:27 UTC
-heartbeat: 2026-12-03 05:42 UTC
+heartbeat: 2026-12-03 05:48 UTC
 by: XJkGdPSw
-outputs: (pending)
+outputs: claude/deploy-steps 8d151ca60 (the review's fixes); findings in docs/queue/DEPLOY-STEPS/pr-body.md §Review
 ## Resume
-Fresh clone at 71bae83db built (x86-64, docker 29.9.3 by hand, mirror.gcr.io + proxy CA); the page's sequence run as
-written with demo.test -> 192.0.2.2, a test authority, two grey HTJ2K series (3, 7 frames): page, list, transport,
-WebSocket 101 pass; check.mjs 3/3 and 7/7 exact over UDP with --webtransport-developer-mode, refused without (as the row
-found), 7/7 over ws. Next: security probes (files, headers, ports), renewal, update and rollback from a fresh shell
-(the deploy/.env fix drafted in /home/user/review, not pushed), then the gate on the merged tree.
+Done: the page followed (all checks pass), security probes, renewal, B1 (deploy/.env) and M1-M3 fixed on claude/deploy-steps
+8d151ca60, verified from an empty environment; findings in DEPLOY-STEPS/pr-body.md §Review. Running: `scripts/gate.sh --quick`
+plus the three absence checks on the merged tree (worktree /home/user/merged, merge 1fd9e661c of 8d151ca60 into eval-release
+759e4a11a, not pushed). Next: open the draft PR (gh api POST pulls, once), merge --no-ff if gate green and RELEASE-REVIEW has
+not claimed (Amendment 8).
 ## Result
 (pending)
