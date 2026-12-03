@@ -17,7 +17,7 @@ phone ── https://PUBLIC_NAME:8443/?t=TOKEN ── the runner page, D0 → D1
 | `plan.mjs` | the arms, the Williams schedule (`../order.mjs`), quick and full mode, the paired reading shown on the phone |
 | `caps.js` | D0: WebTransport and a dial to each arm, isolation, SIMD128, nested module workers, the client's WebCodecs probe per layout, `measureUserAgentSpecificMemory`, the device line, the clock's step |
 | `hwdecode.js`, `hwdecode-worker.js`, `hw-units.json` | D0's hardware-decode probe (below): each AV1 form under each `hardwareAcceleration`, every outcome recorded, each cell in a worker |
-| `make_hw_units.py` | the probe's units, from ingest's encoder, checked by native dav1d |
+| `make_hw_units.py` | the probe's units, from ingest's encoder, checked by native dav1d; cell M5's at a volume's frame size |
 | `decode-worker.js` | D1: one arm decodes a set's frames already in memory, each frame timed and checked against the store's XXH3-64 |
 | `visit.js` | D2: a fill with an ask for its last frame at half (row 180's shape), then a fresh ask-only session (row 181's), decoding off |
 | `sbnd.js` | a bundle read whole in the page |
@@ -66,6 +66,13 @@ it, decoded back by native dav1d before it is written, with its planes' XXH3-64 
 form hardware takes; each at 16 × 16 and 256 × 256, since a device codec has a minimum size. `ramp10` is 256 × 256,
 4:2:0, every 10-bit level in raster order, 64 samples each.
 
+**Cell M5, the forms at a volume's frame size** ([`../../docs/phone-rows/next-round.md`](../../docs/phone-rows/next-round.md)
+§Decode-option cells): `make_hw_units.py BUILD lab/av1/data/dbts_b1 STUDIES` (`lab/av1/fetch_data.sh dbts_b1` first)
+writes `dbts_b1-forms.sbnd`, the set's middle frame (25 of 50, 2560 × 3328) as `g10f`, `g8f` (its top 8 bits) and `g10`,
+each a lossless unit checked as above, and the frame's luma at 10 and 8 bits as the bundle's last two frames, which
+the worker takes as its source. The button *M5 hardware forms* (run `hw-forms`) runs the probe below on it alone and
+posts one row. 31 MB, built in 140 s on 4 cores (**measured**, 2026-12-03).
+
 **Cells**: each unit under `no-preference`, `prefer-hardware` and `prefer-software`, configured with the client's
 codec string for it (`codecString`, `client/decode/av1-payload.js`). Per cell: `isConfigSupported`'s answer;
 `configure`'s outcome; four key decodes, each a frame and its ms, or the error's name and message, or a timeout;
@@ -97,6 +104,7 @@ flipped: every judged copy inexact), `expected` (wrong digests: the source check
 string: no frame, each cell says why), `unit` (half the unit overwritten: no frame exact), `hang` (`copyTo` to
 `I420P10` spins forever: recorded as `hung`, a fresh worker decodes again, the later formats keep their outcomes),
 `paint` (read back at 8 bits: a path that kept more than 256 levels keeps 256 or fewer; SKIP where none did).
+`FORMS_DIR=STUDIES` runs the same claims on cell M5's bundle there, through `?run=hw-forms`.
 
 **Tested** 2026-11-14 in headless Chromium 153 (Chrome for Testing 153.0.8010.12; 141 was not in the container),
 SwiftShader for WebGL2 and WebGPU, software paths only, no device: every claim PASS, `paint` SKIP, in 3.5 min on
