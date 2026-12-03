@@ -3,6 +3,7 @@
 //   NODE_PATH=$(npm root -g) node lab/visit-report/check.mjs     docs/adr/telemetry-in-production.md §8
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
+import { request } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -143,15 +144,36 @@ say(log().length === 1, `turned off, nothing more is sent: ${log().length} lines
 const addressed = readFileSync(`${T}/access.log`, "utf8").split("\n").filter((l) => / \/visit-report[ ?]/.test(l));
 say(!addressed.length, `no report request reaches the address-keeping log: ${addressed.slice(0, 2)}`);
 
-const post = (body) => fetch(`${PAGE}visit-report`, { method: "POST", body, headers: { "content-type": "text/plain" } }).then((r) => r.status);
-say((await post("x".repeat(20 * 1024))) === 413, "a body over 16 KiB is refused");
+/** A POST to the receiver from loopback address `from`, with `origin` as its Origin header when given; resolves to its status. */
+const post = (body, { origin, from = "127.0.0.1" } = {}) => new Promise((resolve, reject) => {
+  const headers = { "content-type": "text/plain", ...(origin && { origin }) };
+  const r = request(`${PAGE}visit-report`, { method: "POST", headers, localAddress: from }, (res) => (res.resume(), resolve(res.statusCode)));
+  r.on("error", reject);
+  r.end(body);
+});
+const aReport = (filler) => `{"schema":1,"a":"${filler}"}`;
+say((await post("x".repeat(4 * 1024 + 1))) === 413, "a body over 4 KiB is refused");
 say(log().length === 1, "and not kept");
-say((await post('{"a":"\\n\\"","b":1}\n{"forged":true}')) === 204 && log().length === 2 && JSON.parse(log()[1]).report.includes('"forged"'),
-  "a body with newlines and quotes stays one line, escaped");
-say((await fetch(`${PAGE}visit-report`)).status === 204 && log().length === 2, "a GET offers and keeps nothing");
-const statuses = await Promise.all(Array.from({ length: 40 }, () => post("{}")));
+say((await post(aReport("\u0001".repeat(10)), { origin: "https://elsewhere.example" })) === 403 && log().length === 1,
+  "a POST from another site's page is refused and not kept");
+say((await post(aReport("x"), { origin: "null" })) === 403, "an opaque Origin is refused");
+say((await post(aReport("\x01".repeat(4000)))) === 204 && log().length === 1, "a body holding a control byte is not kept");
+say((await post("not a report")) === 204 && log().length === 1, "a body that is not a report is not kept");
+say((await post(aReport('\\"}\\n{\\"forged\\":true'), { origin: PAGE.slice(0, -1) })) === 204 && log().length === 2
+  && JSON.parse(JSON.parse(log()[1]).report).a.includes('"forged"'), "a report from the page's own origin with quotes and backslashes stays one line, escaped");
+const worst = `{"schema":1,${'"'.repeat(4 * 1024 - 13)}}`;
+say((await post(worst)) === 204 && log().length === 3, "the largest report the receiver keeps is kept");
+const widest = log()[2].length + 1;
+say(widest <= 2 * 4 * 1024 + 64, `and its line is at most twice the cap: ${widest} bytes`);
+say((await fetch(`${PAGE}visit-report`)).status === 204 && log().length === 3, "a GET offers and keeps nothing");
+const statuses = await Promise.all(Array.from({ length: 40 }, () => post(aReport("x"))));
 const kept = statuses.filter((s) => s === 204).length;
-say(statuses.filter((s) => s === 429).length >= 25 && log().length === 2 + kept, `a burst from one address is cut: ${kept} of 40 kept`);
+say(kept <= 6 && log().length === 3 + kept, `a burst from one address is cut: ${kept} of 40 kept`);
+const before = log().length;
+const many = await Promise.all(Array.from({ length: 120 }, (_, i) => post(aReport("y"), { from: `127.0.0.${2 + (i % 60)}` })));
+const keptMany = log().length - before;
+say(many.filter((s) => s === 429).length > 0 && keptMany <= 30, `a burst from 60 addresses is cut by the host's rate: ${keptMany} of 120 kept`);
+console.log(`the worst case a day, derived: 6 lines a minute of ${widest} bytes, ${(6 * 1440 * widest / 1e6).toFixed(1)} MB`);
 
 await nginx(false, wt);
 say((await fetch(`${PAGE}visit-report`)).status === 404, "a host without VISIT_REPORTS answers 404");
