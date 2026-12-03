@@ -328,9 +328,9 @@ canvas.addEventListener("pointerdown", (e) => {
   canvas.setPointerCapture(e.pointerId);
   drag = dragFrom(e.clientX, e.clientY, e.button !== 0 || e.shiftKey);
 });
-canvas.addEventListener("pointermove", (e) => drag && e.pointerType !== "touch" && dragTo(drag, e.clientX, e.clientY));
-canvas.addEventListener("pointerup", (e) => e.pointerType === "touch" || (drag = null));
-canvas.addEventListener("pointercancel", (e) => e.pointerType === "touch" || (drag = null));
+canvas.addEventListener("pointermove", (e) => drag && dragTo(drag, e.clientX, e.clientY));
+canvas.addEventListener("pointerup", () => (drag = null));
+canvas.addEventListener("pointercancel", () => (drag = null));
 touchOn(canvas, document.getElementById("finger"), {
   slices: n, current: () => view.current, show, pause: () => view.playing && toggleCine(),
   level: { from: (x, y) => dragFrom(x, y, false), to: dragTo }, pose: () => pose, setPose: (p) => ((pose = p), display()),

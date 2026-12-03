@@ -64,8 +64,9 @@ where that is checked.
 `client/viewer/touch.js`, touch pointers only (`pointerType` `touch`): one finger scrolls by distance with the rest
 of a slice carried, clamps at the ends and drops a push past them, and shows the slices on the way one a refresh
 (`requestAnimationFrame`); lifting ends it; two fingers pinch and pan about their midpoint; the finger button turns one
-finger into window and level. `client/viewer/touch.test.mjs` states each rule; each was broken on purpose (22 mutants,
-21 failed the test; the survivor is equivalent: only a scroll has a target).
+finger into window and level. `client/viewer/touch.test.mjs` states each rule; each was broken on purpose (25 mutants,
+24 failed the test; the survivor is equivalent: a gesture left after the last finger lifts is replaced by the next
+finger's before anything reads it). The mutants: `claude/work-ledger:docs/queue/FINGER-SCROLL/mut.py`.
 
 The browser check (`client/viewer/finger-check.mjs`): headless Chromium at 412 × 915 CSS px with touch, on synthetic
 series of 50 and 280 slices; results and screenshots in §5.
@@ -80,6 +81,24 @@ series of 50 and 280 slices; results and screenshots in §5.
 5. The finger button switches one finger to window and level and back, and no Android system gesture (a screenshot,
    the back swipe from the edge) takes a drag begun on the picture.
 
-## 5. Results
+## 5. Results (2026-12-03, measured in a container)
 
-Filled in by the browser check, below.
+`node client/viewer/finger-check.mjs`, at `claude/finger-scroll`: **passes** on both series. Fixtures and limits:
+headless Chromium (playwright's, SwiftShader), 412 × 915 CSS px at device scale 2, `hasTouch` and `isMobile`, touches
+sent through the DevTools protocol (`Input.dispatchTouchEvent`), which the page receives as `pointerType` touch; two
+synthetic HTJ2K series of 50 and 280 slices, every slice the contract's grey frame (`client/contract/frames/grey-16.j2c`),
+filled before the gestures. No real study, no phone, no real finger: timing is headless Chromium's refresh, not a
+phone's.
+
+| claim | 50 slices | 280 slices |
+| --- | --- | --- |
+| 80 px down, 8 px a move: 10 slices, none leapt, the picture otherwise unchanged | pass | pass |
+| 240 px in one move, lifted after three refreshes: one slice a refresh, none leapt, ends at the hand's 30 | pass | pass |
+| strokes down to the last slice: stops there, never wraps; 8 px back is one slice | pass | pass |
+| two fingers spreading: the picture zooms, the slice stays | pass | pass |
+| the finger button: one finger moves window and level, no slice; back, 16 px up is two slices | pass | pass |
+| a mouse drag moves window and level, no slice | pass | pass |
+
+Broken on purpose, it fails: every slice to the hand at once (`show(target)`) fails *leapt over a slice*; a touch also
+taken by the mouse's drag fails *a finger's scroll changed the picture*. Screenshots:
+`claude/work-ledger:docs/queue/FINGER-SCROLL/shots/`.

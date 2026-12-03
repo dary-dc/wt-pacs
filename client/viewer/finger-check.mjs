@@ -76,7 +76,7 @@ for (const n of [50, 280]) {
   const cdp = await context.newCDPSession(tab);
   const touch = (type, points) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
   const slice = () => tab.$eval("#slice", (el) => Number(el.value));
-  const picture = async () => createHash("sha256").update(await tab.locator("#view").screenshot()).digest("hex");
+  const picture = async () => createHash("sha256").update(await tab.locator("#view").screenshot({ mask: [tab.locator("#slice")] })).digest("hex");
   const shot = (name) => SHOTS && tab.screenshot({ path: path.join(SHOTS, `${n}-${name}.png`) });
   /** The slider's value once a refresh, from now: one entry a refresh, so two slices in one refresh would show as a leap. */
   const record = () => tab.evaluate(() => {
@@ -98,7 +98,8 @@ for (const n of [50, 280]) {
   const y0 = 300;
   const at0 = await slice();
 
-  // A slow drag of 80 px down, 8 px a move: 10 slices.
+  // A slow drag of 80 px down, 8 px a move: 10 slices; every slice is the same frame, so the picture must not change.
+  const still = await picture();
   await record();
   await touch("touchStart", [[x, y0]]);
   for (let k = 1; k <= 10; k++) await touch("touchMove", [[x, y0 + 8 * k]]);
@@ -107,6 +108,7 @@ for (const n of [50, 280]) {
   let seen = await recorded();
   say((await slice()) === at0 + 10, `${n}: 80 px down moved to slice ${await slice()}, not ${at0 + 10}`);
   say(leaps(seen) === 0, `${n}: a slow drag leapt over a slice: ${seen.join(",")}`);
+  say((await picture()) === still, `${n}: a finger's scroll changed the picture: window, level or pose moved`);
   await shot("ten-down");
 
   // A quick move of 30 slices in one event: each in turn, one a refresh; lifted after a few refreshes, it shows the rest and stops.
