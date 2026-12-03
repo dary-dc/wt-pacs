@@ -1,6 +1,7 @@
 // node client/view/controller.test.mjs — the controller and the frame store, with a recording paint and a fake downloader client.
 import assert from "node:assert/strict";
-import { asPainted, Controller, wantFrom, windowOrder } from "./controller.js";
+import { asPainted, Controller, slotsFor, wantFrom, windowOrder } from "./controller.js";
+import { carve, claim, held } from "../decode/frame-buffer.js";
 import { windowTable } from "../paint/voi.js";
 
 const tests = [];
@@ -819,6 +820,92 @@ test("the metrics count what arrived and what is held ahead", async () => {
   await c.show(3);
   m = await c.metrics();
   assert.equal(m.decodedAhead, 0, "stepping back, frame 2 is not held");
+});
+
+/** Frame `i` in a slot of `slots` claimed as a decoder would, its samples 10·i to 10·i + 5. */
+function inSlot(i, slots) {
+  const s = claim(slots);
+  new Uint16Array(slots.buffer, s.bytes.byteOffset, 6).set([0, 1, 2, 3, 4, 5].map((k) => 10 * i + k));
+  return { frameIndex: i, info: { ...frame(i).info, pixels: slots.buffer, byteOffset: s.bytes.byteOffset, byteCount: 12, slot: s.slot, take: s.take } };
+}
+const freeSlots = (slots) => slots.takes.filter((t) => t % 2 === 0).length;
+
+/** The page carves the store's budget and six more, one frame's bytes each, a multiple of 8. */
+test("slots for a view: the budget and the frames in flight", () => {
+  const slots = slotsFor({ frameCount: 50, width: 2560, height: 3328, bitsStored: 10 });
+  assert.equal(slots.takes.length, 15 + 6);
+  assert.equal(slots.slotBytes, 2560 * 3328 * 2);
+  assert.equal(slotsFor({ frameCount: 4 }), null, "no frame size, no slots");
+});
+
+/** The store frees the slot of each frame its window lets go, and only those: a frame let go no longer owns its samples. */
+test("a frame let go frees its slot", () => {
+  const { c } = rig({ budget: 2 });
+  const slots = carve(4, 12);
+  c.lendSlots(slots);
+  const frames = [0, 1, 2, 3].map((i) => inSlot(i, slots));
+  frames.forEach((f) => c.take(f));
+  assert.deepEqual([...c.store.keys()].sort(), [0, 1]);
+  assert.deepEqual(frames.map((f) => c.owns(f.info)), [true, true, false, false]);
+  assert.equal(freeSlots(slots), 2);
+});
+
+/** A frame the store already holds is turned away with its slot handed back, not lost. */
+test("a frame held already hands its slot back", () => {
+  const { c } = rig();
+  const slots = carve(2, 12);
+  c.lendSlots(slots);
+  c.take(inSlot(0, slots));
+  const again = inSlot(0, slots);
+  c.take(again);
+  assert.equal(held(slots, again.info.slot, again.info.take), false);
+  assert.equal(freeSlots(slots), 1);
+});
+
+/** A decoder finding every slot held: a full store lets its farthest frame go, and the decoder hears of the slot it freed. */
+test("a dry decoder is answered by the store's farthest frame", () => {
+  const { c } = rig({ budget: 2 });
+  const slots = carve(2, 12);
+  c.lendSlots(slots);
+  c.take(inSlot(0, slots));
+  c.take(inSlot(1, slots));
+  const heard = [];
+  c.heardSlot({ kind: "dry" }, { postMessage: (m) => heard.push(m.kind) });
+  assert.deepEqual([...c.store.keys()], [0]);
+  assert.deepEqual(heard, ["freed"]);
+});
+
+/** A frame in a slot is read from its own part of the shared buffer: the value under a point, and the ledger's digest. */
+test("a frame's samples are its slot's", async () => {
+  const { c } = rig();
+  const slots = carve(3, 12);
+  c.lendSlots(slots);
+  c.take(inSlot(5, slots));
+  c.take(inSlot(0, slots));
+  assert.deepEqual((await c.valueAt(0, 0)).stored, [0]);
+  c.current = 1;
+  c.take(inSlot(1, slots));
+  assert.deepEqual((await c.valueAt(0, 0)).stored, [10]);
+  c.client.stats = () => ({});
+  const { frames } = await c.ledger();
+  const { createHash } = await import("node:crypto");
+  const sha = (i) => createHash("sha256").update(new Uint8Array(Uint16Array.from([0, 1, 2, 3, 4, 5].map((k) => 10 * i + k)).buffer)).digest("hex");
+  assert.deepEqual(frames.map((f) => f.sha === sha(f.i)), [true, true, true]);
+});
+
+/** Under a level series, the level picture its whole replaces frees its slot, and a level picture arriving after its whole hands its slot back. */
+test("a level picture replaced or late frees its slot", () => {
+  const { c } = rig({ level: 1 });
+  const slots = carve(3, 12);
+  c.lendSlots(slots);
+  const level = inSlot(0, slots);
+  c.take(level);
+  c.take(inSlot(4, slots));
+  assert.equal(c.owns(level.info), false);
+  const late = inSlot(0, slots);
+  c.take(late);
+  assert.equal(c.owns(late.info), false);
+  assert.equal(freeSlots(slots), 2);
 });
 
 for (const [name, fn] of tests) {

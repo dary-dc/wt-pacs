@@ -7,6 +7,7 @@ export class FrameStore {
   #n;
   #arrived;
   #budget;
+  #letGo;
   #waiting = new Map();
   #order = [];
   #wanted = new Set();
@@ -24,11 +25,16 @@ export class FrameStore {
   /** The downloader's client the misses go to, once linked. */
   downloader = null;
 
-  /** `arrived(i, frame)` hears of each frame new here; `budget` is in frames; key k is frame k mod `frames`. */
-  constructor({ arrived, budget = Infinity, frames = Infinity }) {
+  /** `arrived(i, frame)` hears of each frame new here; `letGo(frame)`, of each frame it lets go or turns away; `budget` is in frames; key k is frame k mod `frames`. */
+  constructor({ arrived, letGo = () => {}, budget = Infinity, frames = Infinity }) {
     this.#arrived = arrived;
+    this.#letGo = letGo;
     this.#budget = budget;
     this.#n = frames;
+  }
+
+  get budget() {
+    return this.#budget;
   }
 
   has(i) {
@@ -44,18 +50,26 @@ export class FrameStore {
   }
 
   put(i, frame, ack = () => {}) {
-    if (this.#frames.has(i)) return void ack();
+    if (this.#frames.has(i)) return void (this.#letGo(frame), ack());
     this.#frames.set(i, frame);
     this.#forget(i);
-    while (this.#frames.size > this.#budget) this.#frames.delete(this.#farthest());
+    while (this.#frames.size > this.#budget) this.drop(this.#farthest());
     this.#settle(i);
     this.#arrived(i, frame);
     ack();
   }
 
-  /** A level picture its whole frame replaces. */
+  /** A level picture its whole frame replaces, or the frame the window lets go. */
   drop(i) {
+    const frame = this.#frames.get(i);
+    if (!frame) return;
     this.#frames.delete(i);
+    this.#letGo(frame);
+  }
+
+  /** A full store lets its farthest frame go, for a decoder waiting on a slot. */
+  shed() {
+    if (this.#frames.size >= this.#budget) this.drop(this.#farthest());
   }
 
   /** The controller's want, in its order, its first `decodeFirst` frames the ones held: its misses replace the last ones sent, unless they are the same. Returns them. */

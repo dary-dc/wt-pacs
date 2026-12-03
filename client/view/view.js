@@ -1,6 +1,7 @@
 /** The view: its page half, posting intents to the view worker that holds and paints the frames. docs/adr/frame-path.md §3, *Built* */
 import { CLOSE_DEADLINE_MS, refuseUnstartable, startAndDial, watchPage } from "../transport/consumer.js";
 import { now } from "./clock.js";
+import { slotsFor } from "./controller.js";
 
 const SCRIPT = new URL("./view-worker.js", import.meta.url);
 
@@ -8,6 +9,7 @@ const SCRIPT = new URL("./view-worker.js", import.meta.url);
 export class View {
   current = 0;
   #n;
+  #meta;
   #playing = false;
   #worker;
   #downloaders = [];
@@ -35,6 +37,7 @@ export class View {
   constructor(booted, canvas, { meta, fillMode, keepAhead = false, size, emit, paintAfterPair = false, lab = {} }) {
     const { watch, settle, check } = lab;
     this.#n = meta.frameCount;
+    this.#meta = meta;
     this.#worker = booted;
     this.#worker.onerror = (e) => this.#end(this.#started ? `the view worker failed: ${e.message}` : `the view worker did not start: ${e.message || "its script did not load"}`);
     this.#worker.onmessageerror = () => this.#end("a message from the view worker could not be read");
@@ -85,6 +88,8 @@ export class View {
     const { port1, port2 } = new MessageChannel();
     downloader.postMessage({ kind: "link", port: port1 }, [port1]);
     if (kind === "connect") {
+      // The decoders take their slots as they start, so the page carves them before it starts the downloader.
+      if (config.pixels === "slots") config.slots = slotsFor(this.#meta) ?? undefined;
       refuseUnstartable(config);
       startAndDial(downloader, url, certHash, { ...config, fill: undefined, want: firstWant });
     }

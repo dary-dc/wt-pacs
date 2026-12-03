@@ -54,6 +54,35 @@ async function acksAndUnreadable() {
 }
 await acksAndUnreadable();
 
+/** Under slots a decoder's `dry` and `free` reach the view with the port to answer on, and a frame of a stale generation, dropped, hands its slot back. */
+async function slotMessages() {
+  let worker;
+  globalThis.Worker = class {
+    constructor() {
+      worker = this;
+    }
+    postMessage(m) {
+      if (m.kind === "dial") queueMicrotask(() => this.onmessage({ data: { kind: "started" } }));
+    }
+    terminate() {}
+  };
+  globalThis.crossOriginIsolated = true;
+  const heard = [];
+  const frames = [];
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { onSlot: (m, port) => heard.push({ ...m, port }), onFrame: (f) => frames.push(f) });
+  const port = {};
+  worker.onmessage({ data: { kind: "pixel-port", port, decoder: 0 } });
+  port.onmessage({ data: { kind: "dry" } });
+  port.onmessage({ data: { kind: "free", slot: 2, take: 1 } });
+  port.onmessage({ data: { kind: "frame", index: 1, gen: 1, pixels: new SharedArrayBuffer(8), slot: 3, take: 5 } });
+  const said = heard.map((m) => `${m.kind} ${m.slot ?? ""} ${m.take ?? ""}`.trim()).join();
+  check(said === "dry,free 2 1,free 3 5", `dry, the decoder's free, the stale frame's free (${said})`);
+  check(heard[0].port === port && heard[1].port === port, "a decoder's messages come with its port");
+  check(frames.length === 0, "the stale frame is not delivered");
+  client.close();
+}
+await slotMessages();
+
 /** A failure of a frame the page already has is dropped; once that frame is filled again, its failure is the page's. */
 async function aDeliveredFrameIsNotFailed() {
   let worker;

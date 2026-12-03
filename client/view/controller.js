@@ -2,6 +2,7 @@
 import { now } from "./clock.js";
 import { FrameStore } from "./store.js";
 import { CUT_DEPTH, cutShift } from "../decode/depth-cut.js";
+import { carve, held, SlotLender } from "../decode/frame-buffer.js";
 
 /** Decoded frames a tab holds by default, in bytes. docs/client/evidence/what-a-view-asks-for.md, *M, the budget* */
 const VIEW_MEMORY = 256 * 2 ** 20;
@@ -9,15 +10,19 @@ const VIEW_MEMORY = 256 * 2 ** 20;
 const EXACT_RETRY_MS = 1000;
 export const FIT = { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false };
 
-export const asPainted = (info) => ({ pixels: info.pixels, width: info.width, height: info.height, bits: info.bits, components: info.components, signed: info.signed, cutShift: info.cutShift });
+export const asPainted = (info) => ({ pixels: info.pixels, byteOffset: info.byteOffset, width: info.width, height: info.height, bits: info.bits, components: info.components, signed: info.signed, cutShift: info.cutShift });
 
 /** What the developer overlay shows of a painted frame: its decode route and why WebCodecs refused it, the bytes that crossed the link, its decode time. */
 const about = ({ route, refusal, wireBytes, stamps }) => ({ route, refusal, wireBytes, decodeMs: stamps?.decodeEnd && stamps.decodeEnd - stamps.decodeStart });
 
+/** A frame's samples as bytes: its part of a slot, or its whole buffer. */
+const bytesOf = ({ pixels, byteOffset = 0, byteCount }) => new Uint8Array(pixels, byteOffset, byteCount);
+
 export function samplesOf(info) {
   const { bits, components, signed } = info;
   const View = components === 3 || bits <= 8 ? (signed ? Int8Array : Uint8Array) : signed ? Int16Array : Uint16Array;
-  return new View(info.pixels);
+  const b = bytesOf(info);
+  return new View(b.buffer, b.byteOffset, b.byteLength / View.BYTES_PER_ELEMENT);
 }
 
 /** What frame `c` of `n` wants, `c` first, at most `w`; in groups of `g`, whole groups, the last want's `wanted` groups kept a frame longer, the reader `toward` -1, 0 or +1: docs/client/evidence/what-a-view-asks-for.md, *M, the budget* */
@@ -55,12 +60,26 @@ export function windowOrder(c, n, w, g, wanted = new Set(), toward = 0) {
   return { order, decode: held.reduce((sum, j) => sum + Math.min(g, n - j * g), 0) };
 }
 
-/** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB; a sample is one byte at 8 bits or in colour, else two. */
-export function memoryWindow({ width, height, channels = 1, bitsStored }) {
-  const sample = channels === 3 || bitsStored <= 8 ? 1 : 2;
-  const w = Math.floor(VIEW_MEMORY / (width * height * channels * sample));
+/** A decoded frame's bytes by the metadata: a sample is one byte at 8 bits or in colour, else two. */
+export const frameBytes = ({ width, height, channels = 1, bitsStored }) => width * height * channels * (channels === 3 || bitsStored <= 8 ? 1 : 2);
+
+/** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB. */
+export function memoryWindow(meta) {
+  const w = Math.floor(VIEW_MEMORY / frameBytes(meta));
   // Metadata without the frame's size bounds nothing.
   return Number.isNaN(w) ? Infinity : w;
+}
+
+/** The frames a store holds: a series in groups at least two whole groups. */
+const storeBudget = (meta, budget) => (meta.lossy?.g > 1 ? Math.max(budget, 2 * meta.lossy.g) : budget);
+
+/** Slots beyond the store's budget, for frames between a decoder's claim and the store: the downloader's 3 decoders × 2. Fewer only means waits: docs/client/evidence/frame-slots.md */
+const IN_FLIGHT = 6;
+
+/** The slots of `pixels: "slots"` for a view of `meta`, carved once by the page, which hands them to the view worker and the decoders; null where the metadata gives no frame size. */
+export function slotsFor(meta) {
+  const budget = storeBudget(meta, memoryWindow(meta));
+  return Number.isFinite(budget) ? carve(budget + IN_FLIGHT, frameBytes(meta)) : null;
 }
 
 export class Controller {
@@ -114,6 +133,8 @@ export class Controller {
   /** `?metrics=1`'s sums: [ms, frames] each; frames the downloader read from its cache. */
   #times = { wire: [0, 0], decode: [0, 0], paint: [0, 0] };
   #fromCache = 0;
+  /** Under `pixels: "slots"`, what lends the decoders their slots: client/decode/frame-buffer.js. */
+  #lender = null;
 
   /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
   constructor({ meta, fillMode, keepAhead = false, paint, emit, size, budget = memoryWindow(meta), paintAfter = null, exactRetryMs = EXACT_RETRY_MS }) {
@@ -121,7 +142,7 @@ export class Controller {
     this.#exactRetryMs = exactRetryMs;
     this.#window = budget;
     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
-    this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget, frames: meta.frameCount });
+    this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), letGo: ({ info }) => this.#release(info), budget: storeBudget(meta, budget), frames: meta.frameCount });
     this.#meta = meta;
     this.#n = meta.frameCount;
     this.#level = meta.resolutionPreview?.level ?? 0;
@@ -133,9 +154,29 @@ export class Controller {
     this.size = size;
   }
 
+  /** The slots slotsFor() carved, lent to the decoders from here. */
+  lendSlots(slots) {
+    this.#lender = new SlotLender(slots, () => this.store.shed());
+  }
+
+  /** A decoder's `dry` or `free`, answered on `port`. */
+  heardSlot(m, port) {
+    this.#lender?.heard(m, port);
+  }
+
+  #release(info) {
+    if (info.slot !== undefined) this.#lender.free(info.slot, info.take);
+  }
+
+  /** Whether a frame's samples are still its own: a slot the store let go may already hold another frame. */
+  owns(info) {
+    return info.slot === undefined || held(this.#lender.slots, info.slot, info.take);
+  }
+
   /** `f.ack`, when the consumer leaves the ack to the store. */
   take(f) {
     if (this.#cutShift && f.info.bits !== CUT_DEPTH) {
+      this.#release(f.info);
       f.ack?.();
       return this.refused(f.frameIndex, `a depth cut's frame decoded at ${f.info.bits} bits, not ${CUT_DEPTH}`);
     }
@@ -143,7 +184,7 @@ export class Controller {
     const i = k % this.#n;
     const whole = this.#whole(i);
     // Decided before the put, which trims the store to its budget: a late level picture would evict a whole.
-    if (k !== whole && this.store.has(whole)) return void (this.#count(f.info), f.ack?.());
+    if (k !== whole && this.store.has(whole)) return void (this.#count(f.info), this.#release(f.info), f.ack?.());
     if (k === whole && k !== i) this.store.drop(i);
     const info = this.#cutShift ? { ...f.info, cutShift: this.#cutShift } : f.info;
     this.store.put(k, { info, arrived: now() }, f.ack);
@@ -390,9 +431,10 @@ export class Controller {
   /** The current frame's sample under CSS pixel (x, y) of the canvas, stored and through its rescale; null off the image. */
   async valueAt(x, y) {
     const i = this.current;
+    const [{ toSource }, { rescale }] = await Promise.all([import("../paint/reference.js"), import("../paint/voi.js")]);
+    // Looked up after the imports: across them a slot can be let go and written again.
     const f = this.#shownFrame(i);
     if (!f) return null;
-    const [{ toSource }, { rescale }] = await Promise.all([import("../paint/reference.js"), import("../paint/voi.js")]);
     const { width, height, dpr } = this.size;
     const p = toSource(f.info, this.#pose, Math.round(width * dpr), Math.round(height * dpr), dpr)(Math.floor(x * dpr), Math.floor(y * dpr));
     if (!p) return null;
@@ -412,7 +454,7 @@ export class Controller {
     for (const i of this.store.keys()) {
       const { info, arrived, painted } = this.store.get(i);
       boot ??= info.stamps?.boot;
-      const samples = new Uint8Array(info.pixels).slice();
+      const samples = bytesOf(info).slice();
       if (flip) samples[samples.length >> 1] ^= 1;
       frames.push({ i, page: arrived, lastByte: info.stamps?.lastByte, decoded: info.stamps?.decodeEnd, mediaReads: info.stamps?.mediaReads, exact: info.exact, route: info.route, painted, sha: await sha256Hex(samples) });
     }

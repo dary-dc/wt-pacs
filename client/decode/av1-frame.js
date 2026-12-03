@@ -21,8 +21,8 @@ export function neutral(planes, width, height, mid) {
 }
 
 /** The top picture checked against the payload's header and placed. */
-export function begin(pic, payload) {
-  const f = output(pic, payload);
+export function begin(pic, payload, slot) {
+  const f = output(pic, payload, slot);
   if (payload.rct) unrct(f, pic);
   else place(f, pic, payload.split, !payload.split);
   return f;
@@ -35,8 +35,8 @@ export function end(f, low) {
 }
 
 /** begin() and end() of a split frame as one pass: each sample read from both pictures, merged, ranged, written once. */
-export function merge(pic, low, payload) {
-  const f = output(pic, payload);
+export function merge(pic, low, payload, slot) {
+  const f = output(pic, payload, slot);
   const [t] = pic.planes;
   const [b] = lowChecked(f, low).planes;
   const { out, mask, offset, range } = f;
@@ -53,7 +53,7 @@ export function merge(pic, low, payload) {
   return result(f);
 }
 
-function output(pic, payload) {
+function output(pic, payload, slot) {
   const components = pic.planes.length;
   if (pic.bits !== payload.depth) refuse(`top stream ${pic.bits}-bit, header says ${payload.depth}`);
   if (payload.rct && components !== 3) refuse(`top stream of ${components} planes under rct, not three`);
@@ -63,10 +63,11 @@ function output(pic, payload) {
   const fitsInt8 = offset <= 128 && (1 << payload.bits) - 1 - offset <= 127;
   const bits = signed && payload.bits <= 8 && !fitsInt8 ? 9 : payload.bits;
   const wide = bits > 8;
-  const sab = frameBuffer(pic.width * pic.height * components * (wide ? 2 : 1));
-  const out = wide ? (signed ? new Int16Array(sab) : new Uint16Array(sab)) : signed ? new Int8Array(sab) : new Uint8Array(sab);
+  const b = frameBuffer(pic.width * pic.height * components * (wide ? 2 : 1), slot);
+  const View = wide ? (signed ? Int16Array : Uint16Array) : signed ? Int8Array : Uint8Array;
+  const out = new View(b.buffer, b.byteOffset, b.length / View.BYTES_PER_ELEMENT);
   const mask = wide ? 0xffff : 0xff;
-  return { pic, out, sab, components, bits, signed, mask, offset, range: { min: Infinity, max: -Infinity } };
+  return { pic, out, b, components, bits, signed, mask, offset, range: { min: Infinity, max: -Infinity } };
 }
 
 function lowChecked(f, low) {
@@ -82,7 +83,7 @@ function result(f) {
   const info = { width, height, bitsPerSample: f.bits, componentCount: f.components, isSigned: f.signed };
   // As decoder.js's unranged(): an 8-bit colour frame's window is its sample type's.
   const range = f.components === 3 && f.bits === 8 && !f.signed ? { min: 0, max: 255 } : f.range;
-  return { info, sab: f.sab, byteCount: f.sab.byteLength, range };
+  return { info, sab: f.b.buffer, byteOffset: f.b.byteOffset, byteCount: f.b.length, range };
 }
 
 /** R, G, B out of planes G, B, R, shifted and OR-ed in; the last placement undoes the offset and takes the range. */

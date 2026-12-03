@@ -1,5 +1,6 @@
 // node client/decode/decoder.test.mjs — decoder.js over stand-in OpenJPH and dav1d glues: the frame's buffer and its transfer list, and the route an optimal-quality frame names.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { carve, claim, held } from "./frame-buffer.js";
 
 const GLUE = `var OpenJPHModule = () => ({ HTJ2KDecoder: class {
   getEncodedBuffer(n) { return new Uint8Array(n); }
@@ -12,7 +13,23 @@ const GLUE = `var OpenJPHModule = () => ({ HTJ2KDecoder: class {
 const DAV1D = `var Dav1dModule = () => ({ HEAPU8: new Uint8Array(1 << 16), HEAPU16: Uint16Array.of(7), _malloc: () => 0, _free() {},
   _av1_open: () => 0, _av1_flush() {}, _av1_decode: () => 0, _av1_top_layer: () => 0, _av1_layer: () => 0, _av1_layout: () => 0,
   _av1_bits: () => 10, _av1_plane: () => 0, _av1_stride: () => 1, _av1_width: () => 1, _av1_height: () => 1, _av1_matrix: () => 0 });`;
-globalThis.fetch = async (url) => new Response(String(url).includes("dav1d") ? DAV1D : GLUE);
+// A glue whose decode fails, for a frame that fails after its slot is claimed.
+const BROKEN = GLUE.replace("decode() {}", "decode() { throw new Error('broken'); }");
+// A glue whose n-th decode gives samples n and n + 1, so two decodes of one frame differ.
+const COUNTING = `var OpenJPHModule = () => { let n = 0; return { HTJ2KDecoder: class {
+  getEncodedBuffer(k) { return new Uint8Array(k); }
+  readHeader() {}
+  getFrameInfo() { return { width: 2, height: 1, componentCount: 1, bitsPerSample: 12, isSigned: false }; }
+  decode() { n++; }
+  getDecodedBuffer() { return new Uint8Array([n, 0, n + 1, 0]); }
+} }; };`;
+// The built hasher and its manifest from disk, for a decoder given digests.
+globalThis.fetch = async (url) => {
+  const u = String(url);
+  const file = u.startsWith("file:") ? new URL(u) : u;
+  if ((u.startsWith("/") || u.startsWith("file:")) && existsSync(file)) return new Response(readFileSync(file));
+  return new Response(u.includes("dav1d") ? DAV1D : u.includes("broken") ? BROKEN : u.includes("counting") ? COUNTING : GLUE);
+};
 
 let failed = 0;
 const check = (ok, what) => {
@@ -57,6 +74,73 @@ async function frameUnder(pixels) {
 
 /** A decoder started again without the setting goes back to transferred frames. */
 check((await frameUnder(undefined)).m.pixels instanceof ArrayBuffer, "a later start without the setting is transferred again");
+
+/** Frames decoded under `pixels: "slots"` into `slots`: what reached the consumer, the decoder's port to it, and the replies. */
+async function underSlots(slots, frames, { glue = "g", digests } = {}) {
+  const sent = [];
+  const toConsumer = { postMessage: (m, transfer = []) => sent.push({ m, transfer }) };
+  const ready = next();
+  onmessage({ data: { kind: "init", toConsumer, decoder: { glue, wasm: "w" }, pixels: "slots", slots, digests } });
+  check((await ready).kind === "ready", "the decoder starts under slots");
+  const replies = [];
+  reply = (m) => replies.push(m);
+  for (const index of frames) onmessage({ data: { kind: "decode", index, gen: 0, bytes: new Uint8Array(4), stamps: {} } });
+  await new Promise((r) => setTimeout(r, 20));
+  return { sent, toConsumer, replies };
+}
+
+/** Under slots a frame is written into a slot it claimed: the slot's number and take ride the message, the shared buffer rides no transfer list. */
+{
+  const slots = carve(2, 4);
+  const { sent } = await underSlots(slots, [0]);
+  const { m, transfer } = sent[0];
+  check(m.pixels === slots.buffer && transfer.length === 0, "the frame is the slots' buffer, not transferred");
+  check(m.slot === 0 && held(slots, m.slot, m.take), `in slot 0, held under its take (${m.slot}, ${m.take})`);
+  check(new Uint16Array(m.pixels, m.byteOffset, 2).join() === "1,2" && m.min === 1 && m.max === 2, "its samples and range are the decoder's");
+}
+
+/** A frame larger than a slot takes a buffer of its own, and its decoder hands the slot back: none is lost. */
+{
+  // A slot of two bytes, under the carve's eight, for the stand-in's four-byte frame.
+  const slots = { ...carve(1, 8), slotBytes: 2 };
+  const { sent } = await underSlots(slots, [0]);
+  const kinds = sent.map(({ m }) => m.kind);
+  check(kinds.join() === "free,frame" && sent[0].m.slot === 0 && sent[0].m.take === 1, `the slot handed back first (${kinds})`);
+  check(sent[1].m.pixels instanceof ArrayBuffer && sent[1].m.slot === undefined, "the frame in its own buffer, naming no slot");
+}
+
+/** A decode that fails after its claim hands its slot back. */
+{
+  const slots = carve(1, 4);
+  const { sent, replies } = await underSlots(slots, [0], { glue: "broken" });
+  check(replies.map((r) => r.kind).join() === "failed", `the frame fails (${replies.map((r) => r.kind)})`);
+  check(sent.map(({ m }) => m.kind).join() === "free" && sent[0].m.slot === 0, `its slot is handed back (${sent.map(({ m }) => m.kind)})`);
+}
+
+/** With every slot held the decoder says so and waits, decoding nothing, until the view answers; then it takes the slot freed. */
+{
+  const slots = carve(1, 4);
+  const holder = claim(slots);
+  const { sent, toConsumer, replies } = await underSlots(slots, [0]);
+  check(sent.map(({ m }) => m.kind).join() === "dry" && replies.length === 0, `dry, and no frame yet (${sent.map(({ m }) => m.kind)})`);
+  Atomics.store(slots.takes, holder.slot, holder.take + 1);
+  toConsumer.onmessage({ data: { kind: "freed" } });
+  await new Promise((r) => setTimeout(r, 20));
+  const frame = sent.at(-1).m;
+  check(frame.kind === "frame" && frame.slot === 0 && frame.take === holder.take + 2, `then decoded into the slot freed (${frame.kind}, take ${frame.take})`);
+  check(frame.stamps.slotWaitMs >= 0 && replies.map((r) => r.kind).join() === "done", "its wait is stamped, and it is done");
+}
+
+/** A frame that fails its check is decoded again into its one slot, and the frame sent describes what the slot then holds: the second decode. */
+{
+  const slots = carve(2, 4);
+  const { sent } = await underSlots(slots, [0], { glue: "counting", digests: ["0000000000000000"] });
+  const { m } = sent[0];
+  check(m.kind === "frame" && m.exact === false && /gave/.test(m.reason), `not exact, both decodes named (${m.reason})`);
+  check(m.slot === 0 && Atomics.load(slots.takes, 1) === 0, "in its first slot, the second never claimed");
+  const samples = new Uint16Array(m.pixels, m.byteOffset, 2).join();
+  check(samples === "2,3" && m.min === 2 && m.max === 3, `the second decode's samples and range (${samples}; ${m.min}..${m.max})`);
+}
 
 /** An optimal-quality frame dav1d decoded reaches the consumer with why WebCodecs did not take it, for the overlay. */
 {

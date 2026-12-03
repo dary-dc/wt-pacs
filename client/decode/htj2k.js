@@ -43,16 +43,16 @@ export async function init(d) {
 /** `avoid` set: a second decode, in a decoder object of its own, there being one HTJ2K decoder. */
 export function decodeFrame(bytes, unit, avoid) {
   const level = levels && unit?.index < levels.frames ? levels.level : 0;
-  if (!avoid) return decodeWith(dec, bytes, level);
+  if (!avoid) return decodeWith(dec, bytes, level, unit?.slot);
   const fresh = new M.HTJ2KDecoder();
   try {
-    return decodeWith(fresh, bytes, level);
+    return decodeWith(fresh, bytes, level, unit?.slot);
   } finally {
     fresh.delete?.();
   }
 }
 
-function decodeWith(dec, bytes, level) {
+function decodeWith(dec, bytes, level, slot) {
   // Already a Uint8Array over the transferred buffer; wrapping it again is a copy. docs/decode/README.md §The range pass
   dec.getEncodedBuffer(bytes.length).set(bytes);
   dec.readHeader();
@@ -68,14 +68,13 @@ function decodeWith(dec, bytes, level) {
     throw new Error(`undecodable: ${out.length} bytes for a header declaring ${declared}`);
   }
 
-  const sab = frameBuffer(out.length);
-  new Uint8Array(sab).set(out);
-  const view = wide
-    ? (info.isSigned ? new Int16Array(sab) : new Uint16Array(sab))
-    : (info.isSigned ? new Int8Array(sab) : new Uint8Array(sab));
+  const b = frameBuffer(out.length, slot);
+  b.set(out);
+  const View = wide ? (info.isSigned ? Int16Array : Uint16Array) : (info.isSigned ? Int8Array : Uint8Array);
+  const view = new View(b.buffer, b.byteOffset, out.length / View.BYTES_PER_ELEMENT);
   // A build that takes the range as it packs has sign-extended already. docs/decode/README.md §The range in the pack
   const range = unranged(info)
     ? { min: 0, max: 255 }
     : dec.getRange ? dec.getRange() : finish(view, info.bitsPerSample, info.isSigned);
-  return { info, sab, byteCount: out.length, range, route: level ? "htj2k-level" : "htj2k" };
+  return { info, sab: b.buffer, byteOffset: b.byteOffset, byteCount: out.length, range, route: level ? "htj2k-level" : "htj2k" };
 }

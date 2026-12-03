@@ -58,7 +58,7 @@ export async function decodeFrame(bytes, unit = { key: true }, avoid, out) {
   if (wc) {
     try {
       const [t, l] = await Promise.all([wc.picture(top, unit, "top", low ? undefined : out), low && wc.picture(low, { key: true }, "low")]);
-      return { ...(l ? merge(t, l, payload) : end(begin(t, payload), l)), route: "av1-webcodecs" };
+      return { ...(l ? merge(t, l, payload, unit.slot) : end(begin(t, payload, unit.slot), l)), route: "av1-webcodecs" };
     } catch (e) {
       if (avoid === "av1-dav1d") throw e;
       refusal = e?.message ?? String(e);
@@ -66,6 +66,6 @@ export async function decodeFrame(bytes, unit = { key: true }, avoid, out) {
   }
   if (avoid === "av1-dav1d") throw new Error(`no WebCodecs decoder for this payload${refusal ? `: ${refusal}` : ""}`);
   const dav1d = await module("./av1-dav1d.js");
-  const f = begin(dav1d.picture(top, unit), payload);
+  const f = begin(dav1d.picture(top, unit), payload, unit.slot);
   return { ...end(f, low && dav1d.picture(low, { key: true })), route: "av1-dav1d", refusal };
 }

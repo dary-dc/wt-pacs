@@ -36,9 +36,12 @@ export class DownloaderClient {
   #delivered = new Set();
   /** Set under the view worker: a fill frame is acked by its receiver, through `frame.ack`. docs/adr/frame-path.md §3, *Built* */
   #heldAcks;
+  /** Under `pixels: "slots"`, `(message, port)`: a decoder's `dry` or `free`, and a dropped frame's slot. client/decode/frame-buffer.js */
+  #onSlot;
 
   constructor(opts) {
     this.#onFrame = opts.onFrame ?? (() => {});
+    this.#onSlot = opts.onSlot ?? (() => {});
     this.#onError = opts.onError ?? (() => {});
     this.#heldAcks = Boolean(opts.heldAcks);
     // The worker's script is a seam: a page may boot it from a bundle or a blob. docs/ARCHITECTURE.md §The session open
@@ -57,8 +60,8 @@ export class DownloaderClient {
   /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/adr/frame-path.md §3). */
   static async connect(url, certHash, opts = {}) {
     refuseUnstartable(opts);
-    const { onFrame, onError, worker, port, heldAcks, dialled, ...config } = opts;
-    const c = new DownloaderClient({ onFrame, onError, worker, port, heldAcks });
+    const { onFrame, onError, onSlot, worker, port, heldAcks, dialled, ...config } = opts;
+    const c = new DownloaderClient({ onFrame, onError, onSlot, worker, port, heldAcks });
     try {
       if (!dialled) await startAndDial(c.#worker, url, certHash, config);
       await c.#ready;
@@ -78,7 +81,7 @@ export class DownloaderClient {
     }
     if (m.kind === "pixel-port") {
       // `onmessage`, not `addEventListener`: only it starts the port and releases the frames queued on it.
-      m.port.onmessage = ({ data }) => this.#deliver(data);
+      m.port.onmessage = ({ data }) => (data.kind === "dry" || data.kind === "free" ? this.#onSlot(data, m.port) : this.#deliver(data));
       // The event names no frame: the downloader asks again whatever that decoder holds unacknowledged.
       m.port.onmessageerror = () => this.#worker.postMessage({ kind: "undelivered", decoder: m.decoder });
       return;
@@ -105,9 +108,9 @@ export class DownloaderClient {
 
   #deliver(m) {
     // A frame of a cancelled request under the index a new one is using: wrong pixels, right key.
-    if (m.gen !== this.#gen) return;
+    if (m.gen !== this.#gen) return void (m.slot === undefined || this.#onSlot({ kind: "free", slot: m.slot, take: m.take }));
     const w = this.#waiters.get(m.index);
-    const bytes = ArrayBuffer.isView(m.pixels) ? m.pixels : new Uint8Array(m.pixels);
+    const bytes = ArrayBuffer.isView(m.pixels) ? m.pixels : new Uint8Array(m.pixels, m.byteOffset ?? 0, m.byteCount);
     const frame = {
       frameIndex: m.index,
       generation: m.gen,

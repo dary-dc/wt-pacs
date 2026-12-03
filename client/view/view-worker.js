@@ -44,6 +44,7 @@ function flush() {
 /** The store's frame objects are stable, so a frame painted again is the same object. */
 function paint(frame, display, { read = false } = {}) {
   const same = frame === lastPainted;
+  if (frame && !same && !controller.owns(frame.info)) throw new Error(`frame ${frame.info.index}'s slot was let go before its paint`);
   lastPainted = frame;
   const { width, height, dpr } = controller.size;
   const draw = () => painter.paint({ frame: frame && asPainted(frame.info), same, display, width: Math.round(width * dpr), height: Math.round(height * dpr), dpr, read, settle });
@@ -52,7 +53,8 @@ function paint(frame, display, { read = false } = {}) {
 
 function start({ canvas, meta, fillMode, keepAhead, size, paintAfterPair = false, lab = {} }) {
   boot.viewStart = now();
-  controller = new Controller({ meta, fillMode, keepAhead, paint, emit, size, paintAfter: paintAfterPair ? paired.promise : null });
+  // A frame is picked once the paint can take it at once: a slot let go while the paint waited could hold another frame.
+  controller = new Controller({ meta, fillMode, keepAhead, paint, emit, size, paintAfter: Promise.all([gl.promise, paintAfterPair && paired.promise]) });
   settle = lab.settle;
   checks = lab.check && import(lab.check);
   gl.canvas = canvas;
@@ -81,8 +83,10 @@ async function connect({ port, url, certHash, opts, issuedAt, sent }) {
   controller.issuedAt = issuedAt;
   const { store } = controller;
   const want = store.want(controller.want(), controller.decodeFirst);
+  if (opts.slots) controller.lendSlots(opts.slots);
   const connecting = DownloaderClient.connect(url, certHash, {
     ...opts,
+    onSlot: (m, port) => controller.heardSlot(m, port),
     fill: undefined,
     want,
     decodeFirst: store.askedDecoded,
