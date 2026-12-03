@@ -619,8 +619,11 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `scripts/series-root.sh` lays each `<id>.sbnd` under it and writes each id's metadata and transport file, the latter
   naming that series' own session URL, which also keys its cache, so two series of one host keep their frames apart.
   An AV1 view's exact and level series are ids of the same host, so the pair needs no second server. Such a host opens
-  on their list: its `/` without `?series=` links each id with its modality, frames and size (`viewer/list.html`,
-  `/series/index.json`), and the viewer under `?series=` shows a link back to it; a host of one series opens it at `/`
+  on their list: its `/` without `?series=` shows one row a study, named by its exact series with its modality, frames
+  and size, and a link for each way the host opens it, in words: each AV1 view of it (by its groups where there are
+  several), the exact series and the resolution preview through `?delivery=` (§Deliveries); a level series is never a
+  row, and any other id (a lone series, a view whose exact series is not served) is a row of its own, its id the link
+  (`viewer/list.html`, `/series/index.json`; *built 2026-12-03*, LIST-ONE-ROW), and the viewer under `?series=` shows a link back to it; a host of one series opens it at `/`
   and shows none (Amendment 7 of `claude/work-ledger:docs/queue-2026-11-30.md`, *built 2026-12-03*,
   SEVERAL-SERIES-FIX). `server/dev-server.py --series-dir` and the web image (`EVERY_SERIES`,
   [`deploy/README.md`](../deploy/README.md) §Several series) serve them alike; `viewer/series-check.mjs`, run by the

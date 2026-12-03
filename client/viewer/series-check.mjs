@@ -2,7 +2,9 @@
  * Several series of one host in headless Chromium: two series under one `series-server --root`, laid out by
  * scripts/series-root.sh and served by `dev-server.py --series-dir`. Each `?series=<id>` fills complete and exact with
  * its own frame count, links back to `/`, and a reopen reads every frame from the cache; a page open on demand follows
- * its own series across a restart; an id with a dot, a slash or no series is refused by name; `/` lists and links both.
+ * its own series across a restart; an id with a dot, a slash or no series is refused by name. `/` lists both, and a study
+ * (an exact series, its level series and two AV1 views of it) as one row whose exact-series and resolution-preview links
+ * fill exact; its views are metadata over HTJ2K bytes, never dialled, so only their links are checked.
  * A host of one series opens it at `/`, with no way back. client/README.md §The viewer, *Several series*
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/series-check.mjs
@@ -45,6 +47,20 @@ for (const [id, n] of Object.entries(SERIES)) {
   writeFileSync(`${T}/studies/${id}.metadata.json`, JSON.stringify(meta));
   execFileSync(pack, ["--metadata", `${T}/studies/${id}.metadata.json`, "--frames", `${T}/${id}`, "--output", `${T}/studies/${id}.sbnd`], { stdio: "ignore" });
 }
+/** The study `fam`: its exact series, its level series by scripts/level-series.mjs, and two views whose metadata alone names them. */
+const FAM = 4;
+const exact = { frameCount: FAM, codec: "htj2k", width: 160, height: 160, bitsStored: 16, signed: false, photometric: "MONOCHROME2", modality: "OT",
+  sourceFingerprint: "0123456789abcdef", window: { center: [30000], width: [60000], function: "LINEAR" }, digests: { algorithm: "xxh3-64", frames: Array(FAM).fill(digest) } };
+mkdirSync(`${T}/fam`);
+for (let i = 0; i < FAM; i++) copyFileSync(path.join(ROOT, "client/contract/frames/grey-16.j2c"), `${T}/fam/${String(i).padStart(3, "0")}.htj2k`);
+writeFileSync(`${T}/studies/fam.metadata.json`, JSON.stringify(exact));
+execFileSync(pack, ["--metadata", `${T}/studies/fam.metadata.json`, "--frames", `${T}/fam`, "--output", `${T}/studies/fam.sbnd`], { stdio: "ignore" });
+execFileSync("node", [path.join(ROOT, "scripts/level-series.mjs"), `${T}/fam`, `${T}/studies/fam.metadata.json`, `${T}/studies/fam-level`, "--pack", pack], { stdio: "ignore" });
+for (const g of [1, 8]) {
+  const { digests, ...view } = { ...exact, codec: "av1", lossy: { q: 8, g, depth: 16 }, exactSeries: "fam" };
+  writeFileSync(`${T}/studies/fam-q8-g${g}.metadata.json`, JSON.stringify(view));
+  copyFileSync(`${T}/studies/fam.sbnd`, `${T}/studies/fam-q8-g${g}.sbnd`);
+}
 const [key, cert] = [`${T}/key.pem`, `${T}/cert.pem`];
 execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-keyout", key, "-out", cert,
   "-days", "2", "-nodes", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"], { stdio: "ignore" });
@@ -75,8 +91,8 @@ const context = await browser.newContext();
 const failures = [];
 const say = (ok, why) => ok || failures.push(why);
 /** The page at `query`: its status line once filled or refused, its metrics once every frame is kept, its way back. */
-async function load(query, kept = 0, at = base) {
-  const tab = await context.newPage();
+async function load(query, kept = 0, at = base, ctx = context) {
+  const tab = await ctx.newPage();
   tab.on("pageerror", (e) => /^refused:/.test(e.message) || failures.push(`${query} page error: ${e.message}`));
   await tab.goto(`${at}?metrics=1${query}`);
   await tab.waitForFunction(() => /fill \d+ ms|error/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
@@ -123,9 +139,20 @@ for (const [id, why] of [["a.b", /error: refused: series "a.b"/], ["..%2Fx", /er
 const list = await context.newPage();
 await list.goto(base);
 await list.waitForSelector("#series a", { timeout: 10_000 }).catch(() => {});
-const links = await list.$$eval("#series tr", (rows) => rows.map((r) => [r.querySelector("a")?.getAttribute("href"), r.textContent]));
-say(JSON.stringify(links.map(([h]) => h)) === JSON.stringify(Object.keys(SERIES).map((id) => `/?series=${id}`)), `/ links: ${JSON.stringify(links)}`);
-say(links.every(([, t], k) => t.includes(`${Object.values(SERIES)[k]} frames`)), `/ rows: ${JSON.stringify(links)}`);
+const rows = await list.$$eval("#series tr", (trs) => trs.map((r) => ({ text: r.textContent, links: [...r.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]) })));
+const want = [
+  { frames: FAM, links: [["AV1 view, single frames", "/?series=fam-q8-g1"], ["AV1 view, groups of 8", "/?series=fam-q8-g8"],
+    ["exact series", "/?series=fam-q8-g1&delivery=exact"], ["resolution preview", "/?series=fam-q8-g1&delivery=level"]] },
+  ...Object.entries(SERIES).map(([id, n]) => ({ frames: n, links: [[id, `/?series=${id}`]] })),
+];
+say(JSON.stringify(rows.map((r) => r.links)) === JSON.stringify(want.map((w) => w.links)), `/ links: ${JSON.stringify(rows)}`);
+say(rows.every((r, k) => r.text.includes(`${want[k].frames} frames`)) && rows[0].text.startsWith("famOT"), `/ rows: ${JSON.stringify(rows)}`);
+/** The study's exact series and, on a canvas its frame shrinks onto by 2 or more, its resolution preview, each filled exact from its link. */
+const ex = await load(`&${want[0].links[2][1].slice(2)}`);
+say(new RegExp(`delivery exact · received ${FAM}, exact ${FAM}, not exact 0`).test(ex.status), `the study's exact-series link: ${ex.status}`);
+const small = await browser.newContext({ viewport: { width: 70, height: 400 }, deviceScaleFactor: 1 });
+const lv = await load(`&${want[0].links[3][1].slice(2)}`, 0, base, small);
+say(new RegExp(`delivery level · received ${FAM}, exact ${FAM}, not exact 0`).test(lv.status), `the study's resolution-preview link: ${lv.status}`);
 await browser.close();
-console.log(failures.length ? `series check: ${failures.join("; ")}` : `series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to /; a host of one series opened at / with no way back; a restart followed; a dotted, slashed or unknown id refused by name; / lists both`);
+console.log(failures.length ? `series check: ${failures.join("; ")}` : `series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to /; a host of one series opened at / with no way back; a restart followed; a dotted, slashed or unknown id refused by name; / lists both and a study as one row, its exact and resolution-preview links filled exact`);
 process.exit(failures.length ? 1 : 0);
