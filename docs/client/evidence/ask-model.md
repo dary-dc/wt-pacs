@@ -1130,3 +1130,104 @@ What no window can do: on a first pass at a reader's speed over a 20 Mbit/s link
 only fewer bytes or bytes fetched before you start shorten that. So the gains are on turns, bursts, jumps and phones,
 and the test must include a slow decoder, or it will only measure the link. Nothing here is built; the steps are small
 and each can ship alone, smallest first.
+
+### 13.10 · Review (WINDOW-V1-DESIGN-REVIEW, 2026-12-03)
+
+*Blind: by a session that wrote none of §13, §1–§12 or the rows it reads. Read against this file's §3.4 and §4, §12,
+the four WINDOW-V1 rows' `answer.md` and the code at `claude/eval-release` `759e4a11a`. Nothing run; every code claim
+below is read, not seen in a browser. Fixtures as §13.8: no fixture opened here.*
+
+**Verdict: two blockers** (B1, B2), the fix loop appended (WINDOW-V1-DESIGN-FIX and its -FIX-REVIEW). Neither touches the
+release: nothing in §13 is built.
+
+**B1. Rule 4 and O1's recommendation drop passed slices; this file has already ruled that out for DBT, and §13 says
+neither.** §3.4 quotes S1 verbatim, "The Image Display shall not skip slices during manual or automatic scrolling", and
+concludes that the policy "the cursor's frame only, drops the frames the cursor passed" is "not admissible for DBT";
+§4's rule writes it as `show: the next frame on the path once held and painted; none passed over (S1)`. §13 adopts
+that policy: rule 4 ("a queued frame the want no longer holds leaves the queue"), *outrun* ("frames passed leave the
+decode queue undecoded", "passed frames not painted late") and O1's recommended "(a), the current frame only". §13.5
+names the IHE line only as a measure, "the owner's to weigh". So either §3.4 and §4 are wrong for DBT and must be
+corrected in place, with the reason (`CLAUDE.md` §Docs), or rule 4 and O1 are. And O1 is missing the option S1's own note
+gives: "if the Image Display is unable to keep up with the user's requested frame rate, then the display will show all
+slices rather than scrolling faster" (§3.4, the reader held at the display's pace: input taken at the rate frames are
+painted, so the label and the picture never part and rule 6 holds by construction). The fix: put that option in O1
+beside (a)–(c) with what each costs (the painted share against the gesture-to-paint, R3 and R5), say plainly that (a)
+does not meet S1 for DBT, and reconcile §3.4/§4 with rule 4 either way. The same question reaches SCROLL-BACKLOG (rule
+4's first half, in review), whose reviewer should weigh it; it does not block that row here.
+
+**B2. Three predictions are written against the wrong baseline, and they are the ones a run would refute.**
+
+* *Step 5, the tail.* §13.3/§13.4 and idea 2 say a turn "costs a decode … without it". Today's default window is
+  centred, not tail-less: `nearestGroups` (`client/view/controller.js`, `wantFrom`) ranks groups by distance with one
+  group's bonus toward the reader, so a moving reader at W 15, G 1 holds about seven frames behind (READER's model uses
+  A = W ÷ 2 for the same reason). Only keep-ahead's `windowOrder` (v0, off) puts the whole decode part ahead. So against
+  the default, step 5 is a re-split (behind ~7 → 5, ahead ~7 → 10), which helps R1's first pass a little and does not
+  add the turn's protection; against v0 it adds a tail. The step must name its baseline and predict both.
+* *Guard J.* §13.5 predicts "J much earlier with keep-ahead on (step 8)" against today. COMMIT §6 predicts the
+  opposite size: with the rank, v0's J1 cost vanishes and "V ÷ P within the tolerance on J1", a tie with today, as
+  §13.4's own step 8 says ("within tolerance of today"). J1 is taken after the window filled, when today sends nothing,
+  so asks first's measured gains (jumps during a fill) do not apply to it.
+* *Guard B.* READER's rule (1) is "no guard regresses beyond its tolerance"; §13.5 predicts B "up to G·T more … (as
+  designed)" without saying B's tolerance. Unless it is written as G·T (READER: "the cost cap T stands for"), v1 fails
+  READER's rule by construction whatever the goals show.
+
+**Each rule struck, and what breaks** (the brief's first question):
+
+| struck | what breaks | needed? |
+| --- | --- | --- |
+| 1, the ladder | an ask waits behind S, up to 6 MiB on the shared stream: seconds on LOSS (COMMIT §2–§3, M fitted) | yes |
+| 2, a run an ask does not end | the rank alone re-asks what it overtook and the server sends it twice: the fill after a jump +0.4 s (COMMIT §4, fitted); step 8 needs step 7 | yes, and before 1's third tier |
+| 3, DBT at G 1 | a jump pays its group's chain and bytes; v0's J1 cost is a group, not a frame (GROUPS) | yes for jumps; a coding setting, not a window rule |
+| 4, decoding follows the reader | the phone's 25-a-second freeze (SCROLL-BACKLOG's brief) and the cache's flood, J2 ×1.48 (KEPT-READ, M) | yes for the order; its skip half is B1 |
+| 5, keep part by bytes, T 30 s | keep-ahead stops ~30 frames short on `dbts_b1` over LTE (KEPT-READ, M) | only once keep-ahead is the default (step 9) |
+| 6, the label | the status line names a frame not shown (confirmed in code, below) | yes |
+| 7, resting | **nothing**: it restates rule 1 and today's on-request exact frame; its only content is O3 | **no**: fold into §13.7 O3 |
+
+**Do the states follow from the rules alone?** Not all; §13.2's "Every cell follows from rules 1–6" overstates it.
+Taken from outside the rules: *turning*'s "direction flips after two steps (today's rule)" (the controller's `#toward`);
+*resting*'s "nearest first both sides" (today's `wantFrom`); *jump*'s "the skipped path is not fetched" (idea 5, no
+rule); *outrun*'s "passed frames not painted late" (O1, an owner's choice); and the tail of the drawing's rank 2, which
+cites rules 3 and 4 though neither says "tail". Either a rule carries each (the tail and the jump's refill fit in rule 4
+or 5) or the sentence says which cells are today's behaviour kept.
+
+**Can the smallest step ship alone? Yes.** Step 1 is a page change: the worker's `shown` event already carries the
+painted frame's `i` (`controller.js` `repaint`), while `status()` prints `view.current`, which `View.show` sets before any
+paint (`viewer.js` `status()`, `view.js` `show`). One more case for it: a frame lost twice is painted as nothing
+(`paint(null)`, then `withheld`), where the label must name none, not the frame asked. No timing path is touched, so
+the queue's interleaved timing has no cell to move; a page test that the label follows `shown`, mutated, suffices.
+Steps 2–4 and 6 also stand alone; 8 needs 7 (said in §13.4); 9 needs READER's rule, which §13.5 predicts may not pass on
+the relay.
+
+**Are the owner's choices open and fairly put?** O2 and O3 yes. O1 no (B1). Also:
+
+* **O3 and rule 1's rank 0.** The exact frame comes on its own WebTransport session (`connectExact` →
+  `DownloaderClient.connect`, no pooling asked), so no stream rank orders it against the view's streams: they share the
+  link's queue and its bandwidth under two congestion controllers. Rule 1's "nothing of a lower rank written to the
+  transport stands in front of a higher one" holds for ranks 1–3 only; for rank 0 the honest bound is Q plus a share of
+  the link (T). O3's cost, "0.78 s of the link" at 22 Mbit/s, assumes the whole link: with the keep run sending it is
+  longer, up to about twice (T, equal shares). Step 8's "ranked 0 > 1 > 2 > 3" should read 1 > 2 > 3.
+* **O4** gives the benefit and not the cost: a server planner that resumes runs and tells a keep run from a decode run,
+  and the one measured try of a stream a frame (PR 473) failed its rule. COMMIT's account of that failure (the
+  duplicates, which step 7 removes) is a fit, not a run; say so beside the recommendation.
+* **O5** is a question the owner cannot read from §13: write it as §12.12 R4 put it, "keep a slice downloaded ahead in
+  the cache before its first decode, checked at that decode, so nothing ahead is fetched twice?", with what refusing
+  it costs (§12.1 rule 4: the keep part decoded and its picture dropped).
+
+**Not designed, and should say so**: the WebSocket client (`?client=ws`, in the release) has one ordered byte stream,
+so rules 1 and 2 cannot act there; COMMIT's lever 2 (a send cap following cwnd) is its only bound. One line in §13.8.
+
+**Smaller points.**
+
+* §13.6 idea 10's open check is answered by the code: several series of one host do **not** share a cache directory.
+  `scripts/series-root.sh` writes each id's `wt_url` as `$WT_URL/id/<the id in hex>`, and the cache's key is that URL
+  (`viewer.js` `cacheOf`), so each series has its own directory (read, not run).
+* §13.3's tail is justified by the phone's decode *rate* (~21 a second); a turn's first frame waits one decode's
+  *latency*, 133–135 ms on that phone (READER §3's d), above the 100 ms line. That is the better argument for a tail at
+  G 1; the rate is not.
+* §13.4 step 4, "J2 from the cache ×0.67 of today": the ×0.67 is H against P, the wire path (KEPT-READ); against
+  today's cache arm V it is ×0.45 (170 ÷ 376 ms, derived). Name the denominator.
+
+**What the fix changes**: §13.1 rule 4 and §13.2 *outrun*, or §3.4/§4 corrected in place; §13.7 O1 with S1's option, O3,
+O4, O5 as above; §13.3/§13.4 step 5 against both baselines; §13.5's J and B; §13.2's last sentence; rule 7 folded into
+O3; §13.8 one line on the WebSocket; §13.6 idea 10 closed. No new evidence is needed: each item rests on rows and code
+already in the repository.
