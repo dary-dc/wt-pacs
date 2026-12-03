@@ -1,8 +1,25 @@
 diff --git a/client/transport/cache.js b/client/transport/cache.js
-index 56e5be286..a4df43afc 100644
+index 56e5be286..d00f6ce2c 100644
 --- a/client/transport/cache.js
 +++ b/client/transport/cache.js
-@@ -36,14 +36,19 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
+@@ -13,7 +13,7 @@ const full = (e) => e?.name === "QuotaExceededError" || e?.name === "NS_ERROR_FI
+  * Nothing is evicted; a full store keeps later frames in memory. Each write to disk waits for `quiet()`; `root` is a
+  * test's stand-in for OPFS.
+  */
+-export async function openCache({ key, identity }, { quiet = async () => {}, root = () => navigator.storage.getDirectory() } = {}) {
++export async function openCache({ key, identity }, { quiet = async () => {}, root = () => navigator.storage.getDirectory(), mark = () => {} } = {}) {
+   const xxh3 = await hasher();
+   const digest = (bytes) => BigInt(`0x${xxh3.init().update(bytes).digest("hex")}`);
+   const listed = new Set();
+@@ -29,6 +29,7 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
+   let waitingPeak = 0;
+ 
+   const remember = (i, bytes) => {
++    mark("remember", i, inMemory);
+     if (inMemory + bytes.length > MEMORY_BYTES) return;
+     memory.set(i, bytes);
+     inMemory += bytes.length;
+@@ -36,17 +37,23 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
    const has = (i) => listed.has(i) || pending.has(i) || memory.has(i);
  
    /** The frame's coded bytes, a copy of the caller's own; null when it is not here or fails its digest, which drops it. */
@@ -26,8 +43,40 @@ index 56e5be286..a4df43afc 100644
      } catch {
        /* gone or unreadable: a miss, as a wrong digest is */
      }
++    mark("r-miss", i);
+     listed.delete(i);
+     await dir.removeEntry(String(i)).catch(() => {});
+     return null;
+@@ -55,6 +62,7 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
+   /** Keeps `bytes`, which stay the caller's to forget: never waited on by the fill; one write at a time. */
+   let writing = Promise.resolve();
+   function write(i, bytes) {
++    mark("w-call", i, [has(i), onDisk]);
+     if (has(i)) return writing;
+     if (!onDisk) return remember(i, bytes);
+     pending.set(i, bytes);
+@@ -74,9 +82,11 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
+       const out = await (await dir.getFileHandle(String(i), { create: true })).createWritable();
+       await out.write(file);
+       await out.close();
++      mark("w-stored", i, current());
+       if (current()) listed.add(i);
+       else await dir.removeEntry(String(i)).catch(() => {});
+     } catch (e) {
++      mark("w-fail", i, String(e?.name) + ": " + String(e?.message));
+       onDisk &&= !full(e);
+       if (!onDisk && current()) remember(i, bytes);
+     } finally {
+@@ -89,6 +99,7 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
+ 
+   /** Forgets frame `i`, its write too if it waits. */
+   async function drop(i) {
++    mark("drop", i);
+     waiting -= pending.get(i)?.length ?? 0;
+     pending.delete(i);
+     inMemory -= memory.get(i)?.length ?? 0;
 diff --git a/client/transport/downloader.js b/client/transport/downloader.js
-index a9cdf94cb..e3360f476 100644
+index a9cdf94cb..061fd9a57 100644
 --- a/client/transport/downloader.js
 +++ b/client/transport/downloader.js
 @@ -91,6 +91,11 @@ const arrivals = { bytes: 0, frames: 0 };
@@ -134,7 +183,7 @@ index a9cdf94cb..e3360f476 100644
    for (const [k, v] of Object.entries(m.config ?? {})) if (v !== undefined) cfg[k] = v;
    // Awaited before the first want and the dial, so a reopen's opening run asks nothing kept. cache-plan.md §11.6 item 3
 -  opened = cfg.cache ? openCache(cfg.cache, { quiet }).catch(() => null) : null;
-+  opened = cfg.cache ? openCache(cfg.cache, { quiet, ...(cfg.cacheMemory && { root: () => Promise.reject(new Error("lab: the cache in memory")) }) }).catch(() => null) : null;
++  opened = cfg.cache ? openCache(cfg.cache, { quiet, mark, ...(cfg.cacheMemory && { root: () => Promise.reject(new Error("lab: the cache in memory")) }) }).catch(() => null) : null;
    const count = !cfg.decode ? 0 : cfg.startOnNeed ? Math.min(1, cfg.decoders) : cfg.decoders;
    for (let i = 0; i < count; i++) decoders.push(spawn());
    const ready = decoders.map((d) => d.up);
@@ -143,12 +192,12 @@ index a9cdf94cb..e3360f476 100644
      }
      if (m.kind === "check") return void watch();
 -    if (m.kind === "metrics") return void toConsumer({ kind: "metrics", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
-+    if (m.kind === "metrics") return void toConsumer({ kind: "metrics", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, trace: trace.splice(0) });
++    if (m.kind === "metrics") return void toConsumer({ kind: "metrics", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, trace: trace.splice(0), held: cache ? [...Array(cfg.frameCount ?? 0).keys()].filter((i) => cache.has(i)) : null, records: [...records].map(([i, r]) => [i, r.state, r.priority]) });
      // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader
      if (m.kind === "ack") return void (m.gen === generation && records.delete(m.index));
      if (m.kind === "undelivered") {
 diff --git a/client/view/controller.js b/client/view/controller.js
-index 0b9bc6e2c..84c34c138 100644
+index 0b9bc6e2c..4ef4f0180 100644
 --- a/client/view/controller.js
 +++ b/client/view/controller.js
 @@ -91,6 +91,8 @@ export class Controller {
@@ -173,7 +222,7 @@ index 0b9bc6e2c..84c34c138 100644
    /** What `?metrics=1` shows: the window, the frames decoded ahead in the reading direction, the cache, mean times in ms, the link's counters. */
    async metrics() {
 -    const { link, arrivals, cached } = await this.client.metrics();
-+    const { link, arrivals, cached, trace } = await this.client.metrics();
++    const { link, arrivals, cached, trace, held, records } = await this.client.metrics();
      const step = this.#lastStep || 1;
      let decodedAhead = 0;
      while (this.store.has(this.current + step * (decodedAhead + 1))) decodedAhead += 1;
@@ -181,7 +230,7 @@ index 0b9bc6e2c..84c34c138 100644
      return {
        at: now(), have: this.#have(), total: this.#fillSize(), decodedAhead, cached, fromCache: this.#fromCache,
        wireMs: mean(this.#times.wire), decodeMs: mean(this.#times.decode), paintMs: mean(this.#times.paint), link, arrivals,
-+      trace, viewTrace: this.labTrace.splice(0),
++      trace, viewTrace: this.labTrace.splice(0), held, records, storeHas: [...this.store.keys()],
      };
    }
  

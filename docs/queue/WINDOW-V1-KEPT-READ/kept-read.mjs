@@ -122,7 +122,7 @@ async function visit(unit, form, cell) {
     const path = CELLS[cell].scroll ? [...Array(N).keys()].slice(1).concat([...Array(N - 1).keys()].reverse()) : [to];
     const r = await page.evaluate(async ({ start, afterMs, path, dwell }) => {
       await new Promise((ok) => setTimeout(ok, start + afterMs - 1000 - performance.now()));
-      await globalThis.labView.metrics();
+      const pre = await globalThis.labView.metrics();
       await new Promise((ok) => setTimeout(ok, start + afterMs - performance.now()));
       const el = document.getElementById("slice");
       const go = async (to) => {
@@ -135,7 +135,7 @@ async function visit(unit, form, cell) {
           const bad = e.find((x) => x.type === "failed" && x.t >= t0);
           if (bad) return { error: `${bad.scope}: ${bad.reason}` };
           const s = e.find((x) => x.type === "shown" && x.i === to && x.t >= t0);
-          if (s) return { jumpMs: s.t - t0, issuedAt: t0, origin: performance.timeOrigin, shownAt: s.t, withheld: e.some((x) => x.type === "withheld" && x.i === to && x.t >= t0) };
+          if (s) return { jumpMs: s.t - t0, issuedAt: t0, origin: performance.timeOrigin, shownAt: s.t, pre: { held: pre.held, records: pre.records, storeHas: pre.storeHas, trace: pre.trace }, withheld: e.some((x) => x.type === "withheld" && x.i === to && x.t >= t0) };
           if (performance.now() - t0 > 60000) return { error: `${to}: no paint in 60 s` };
         }
       };
