@@ -2,7 +2,7 @@
 // lab/devices/README.md, docs/devices.md §3
 import { capabilities, roundLine } from "/lab/devices/caps.js";
 import { lines } from "/lab/devices/hwdecode.js";
-import { D1_ARMS, FULL, QUICK, line, reading, schedule } from "/lab/devices/plan.mjs";
+import { D1_ARMS, FULL, M17, QUICK, line, reading, schedule } from "/lab/devices/plan.mjs";
 import { readBundle } from "/lab/devices/sbnd.js";
 import { visit } from "/lab/devices/visit.js";
 
@@ -90,6 +90,23 @@ async function D0() {
   await post();
 }
 
+/** Each arm decodes its bundle once a visit, in a Williams order; rows kept and posted a round at a time. */
+async function decodeRuns(run, set, plan, arms, bundleOf, ref) {
+  const rows = [];
+  for (const v of schedule(arms, plan.rounds)) {
+    say(`${run} ${set}: round ${v.round + 1}/${plan.rounds}, ${v.arm}`);
+    const b = bundleOf(v.arm);
+    const r = { run, set, ...v, frames: b.frames.length, ...summary(await decodeAll(v.arm, b)), line: await roundLine() };
+    rows.push(r);
+    await keep(r);
+    if (rows.filter((x) => x.round === v.round).length === arms.length) await post();
+  }
+  await post();
+  show(`${run} ${set} (median decode ms a frame, phone):`);
+  for (const a of arms) show(`  ${a}: ${rows.filter((r) => r.arm === a && r.exact).map((r) => r.ms.toFixed(1)).join(" ")}`);
+  for (const r of reading(rows, ref, "ms")) show(`  ${line(r)}`);
+}
+
 async function D1(plan) {
   for (const set of plan.d1Sets) {
     say(`D1 ${set}: fetching both codings (untimed)…`);
@@ -98,19 +115,15 @@ async function D1(plan) {
     const trial = await decodeAll("webcodecs", { meta: b.av1.meta, frames: b.av1.frames.slice(0, 1) });
     const arms = D1_ARMS.filter((a) => a !== "webcodecs" || !trial.error);
     if (trial.error) show(`D1 ${set}: no WebCodecs arm (${trial.error})`);
-    const rows = [];
-    for (const v of schedule(arms, plan.rounds)) {
-      say(`D1 ${set}: round ${v.round + 1}/${plan.rounds}, ${v.arm}`);
-      const r = { run: "D1", set, ...v, frames: b.htj2k.frames.length, ...summary(await decodeAll(v.arm, v.arm === "htj2k" ? b.htj2k : b.av1)), line: await roundLine() };
-      rows.push(r);
-      await keep(r);
-      if (rows.filter((x) => x.round === v.round).length === arms.length) await post();
-    }
-    await post();
-    show(`D1 ${set} (median decode ms a frame, phone):`);
-    for (const a of arms) show(`  ${a}: ${rows.filter((r) => r.arm === a && r.exact).map((r) => r.ms.toFixed(1)).join(" ")}`);
-    for (const r of reading(rows, "htj2k", "ms")) show(`  ${line(r)}`);
+    await decodeRuns("D1", set, plan, arms, (arm) => (arm === "htj2k" ? b.htj2k : b.av1), "htj2k");
   }
+}
+
+async function runM17(plan) {
+  say(`M17 ${M17.set}: fetching both codings (untimed)…`);
+  const b = {};
+  for (const [arm, kind] of Object.entries(M17.bundles)) b[arm] = await bundle(`${M17.set}.${kind}`);
+  await decodeRuns("M17", M17.set, plan, Object.keys(b), (arm) => b[arm], "htj2k");
 }
 
 async function D2(plan) {
@@ -166,6 +179,7 @@ async function run(which) {
     if (which === "evening" || which === "D0") await D0();
     if (which === "evening" || which === "D1") await D1(plan);
     if (which === "evening" || which === "D2") await D2(plan);
+    if (which === "M17") await runM17(plan);
     say(`Done in ${Math.round((performance.now() - t0) / 60000)} min (${mode}). Readings are provisional until the full n.`);
   } catch (e) {
     say(`Stopped: ${e.message}`);

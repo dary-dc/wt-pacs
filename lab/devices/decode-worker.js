@@ -7,7 +7,7 @@ const AVOID = { dav1d: "av1-webcodecs", webcodecs: "av1-dav1d" };
 onmessage = async ({ data: { arm, meta, frames, mutate } }) => {
   try {
     const av1 = meta.codec === "av1";
-    if (av1 === (arm === "htj2k")) throw new Error(`arm ${arm} does not decode a ${meta.codec ?? "htj2k"} set`);
+    if (av1 === arm.startsWith("htj2k")) throw new Error(`arm ${arm} does not decode a ${meta.codec ?? "htj2k"} set`);
     const codec = await import(av1 ? "/client/decode/av1.js" : "/client/decode/htj2k.js");
     await codec.init(av1 ? { codec: "av1", ...(await built("dav1d")) } : await built("openjph"));
     const xxh3 = await hasher();

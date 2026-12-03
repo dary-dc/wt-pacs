@@ -1,6 +1,7 @@
 // The runner page through a deployed kit in headless Chromium, quick mode, before the phone is picked up.
 //   NODE_PATH=$(npm root -g) node lab/devices/dry_run.mjs 'https://NAME:8443/?t=TOKEN' [--mutate] [--run evening]
-// Exits 0 when every D1 and D2 visit is exact and nothing stopped; --mutate expects every D1 visit not exact.
+// Exits 0 when every decode (D1, or M17's with --run M17) and D2 visit is exact and nothing stopped; --mutate expects
+// every decode visit not exact.
 import { createRequire } from "node:module";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -27,8 +28,9 @@ const rows = await page.evaluate(() => new Promise((resolve) => {
 }));
 const visits = (run) => rows.filter((r) => r.run === run);
 const exact = (run) => visits(run).filter((r) => r.exact === true).length;
-console.log(`rows ${rows.length}, posted ${rows.filter((r) => r.posted).length}; D1 exact ${exact("D1")}/${visits("D1").length}, D2 exact ${exact("D2")}/${visits("D2").length}`);
-const d1 = visits("D1").length > 0 && exact("D1") === (mutate ? 0 : visits("D1").length);
+const decode = run === "M17" ? "M17" : "D1";
+console.log(`rows ${rows.length}, posted ${rows.filter((r) => r.posted).length}; ${decode} exact ${exact(decode)}/${visits(decode).length}, D2 exact ${exact("D2")}/${visits("D2").length}`);
+const d1 = visits(decode).length > 0 && exact(decode) === (mutate ? 0 : visits(decode).length);
 const d2 = mutate || visits("D2").every((r) => r.exact === true);
 const ok = !/^Stopped/.test(status) && !rows.some((r) => r.run === "error") && (run === "D0" || run === "D2" || d1) && d2;
 console.log(ok ? "dry run ok" : "DRY RUN FAILED");
