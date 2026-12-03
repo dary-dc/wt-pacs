@@ -4,7 +4,8 @@ heartbeat: 2026-12-03 13:33 UTC
 by: hj95VpQ6
 outputs: findings in this file; the check docs/queue/LIST-ONE-ROW-REVIEW/list-review.mjs; rows LIST-ONE-ROW-FIX and -FIX-REVIEW appended; reviewed claude/list-one-row 1443db310
 ## Resume
-Done. Next is LIST-ONE-ROW-FIX (appended), then LIST-ONE-ROW-FIX-REVIEW.
+Done. Next is LIST-ONE-ROW-FIX (appended), then LIST-ONE-ROW-FIX-REVIEW. The push of the review's line to `docs/lines/client.md`
+on `claude/list-one-row` was refused here (another row's branch); LIST-ONE-ROW-FIX writes it.
 ## Result
 **One blocker (B1), two nits.** Reviewed `claude/list-one-row` 1443db310 against `claude/eval-release` c5b811b9b, blind to the author's claims.
 
