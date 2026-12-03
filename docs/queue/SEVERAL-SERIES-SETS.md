@@ -1,5 +1,5 @@
 state: done
-started: 
+started: 2026-12-03 05:07 UTC
 heartbeat: 2026-12-03 05:48 UTC
 by: WJ2cijdd
 outputs: claude/several-series-sets ade2f4274 (from claude/eval-release 759e4a11a); no PR: this session has no create-PR tool (the prompt allows only mcp__github__create_pull_request), its body in docs/queue/SEVERAL-SERIES-SETS/pr-body.md; docs/queue/SEVERAL-SERIES-SETS/ (table.txt, run.log, gate.log)
