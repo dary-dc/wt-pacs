@@ -76,6 +76,54 @@ A WebSocket cannot pin the development certificate. On the laptop Chrome is told
 `https://` on the server once and answers the warning over Chrome's DevTools port, as *Advanced → Proceed* would, and
 Chrome remembers it for that host. Where that fails the round says so and leaves the WebSocket's cell out.
 
+## The tour
+
+One command makes the phone's Chrome walk the viewer by itself, over the same Wi-Fi, for the phone's own screen recorder: a tool to
+run, never merged into the product. It shows only what the viewer does: no step sped up, no number drawn; every time on the screen is the
+one its open measured.
+
+```text
+lab/devices/tour.sh phone [--parts 1,2]   prints the firewall line, then: start the recorder, Enter; ten seconds; the walk
+lab/devices/tour.sh desktop               the same in this host's Chrome, to rehearse
+lab/devices/tour.sh dry                   headless Chromium at 412 × 915 CSS px; a screenshot a card and a part in target/tour-dry/shots
+```
+
+It needs `demo-series/` with `dbts_b1` (exact, level, Q 8 G 1) and `uscine_crc1-q8-g8`, from `scripts/demo-series.sh demo-series dbts_b1
+uscine_crc1`, and `dbts_b1-q24-g16`, from `lab/devices/feel/series.sh` (which also runs the first); a missing one is refused by name
+before anything starts. One `series-server --root` serves every series (`scripts/series-root.sh`), one page host the walk and the viewer
+on one origin. A host without podman gives the dry run its own browser: `CHROME=path/to/a-headless-chrome-wrapper`.
+
+| part | series | what the walk does |
+| --- | --- | --- |
+| 1 | `dbts_b1-q24-g16` | from the first picture, to the last slice and back at 9.4 a second |
+| 2 | `dbts_b1-q8-g1` | the same to the end, back to the middle slice, *Lossless* pressed, two seconds, a step away and back |
+| 3 | `dbts_b1-q8-g1`, `?delivery=level` | 20 slices at 9.4 a second |
+| 4 | `dbts_b1-q8-g1`, `?delivery=exact` | the same |
+| 5 | `uscine_crc1-q8-g8` | cine, three loops |
+
+No scroll at 25 a second: a warm phone freezes there ([`../../docs/phone-rows/view-feel.md`](../../docs/phone-rows/view-feel.md) §5).
+
+| file | what |
+| --- | --- |
+| `tour.sh` | builds, serves, checks the phone, prints what the reader does, then `tour.py` |
+| `tour.py` | the parts and their cards' words, the series' sizes, the servers, the browser opened once, each part's result printed |
+| `tour.html`, `tour.js` | the walk, in one tab: a card for 2.5 s while the site's storage is emptied, then the viewer in a frame under one thin line |
+| `tour-page.js` | the hook the viewer's lab gate loads for `?tour=` (`lab/viewer/levers.js`): the part's moves, and what its open measured |
+
+**What the line says.** *First picture*: frame 0's paint as drawn, ms from that open's navigation (`release-view.js`, as the release
+round reads it). *Whole series here*: every entry of the delivered series received over the wire (a level series sends each frame as two),
+polled every 50 ms, and the bytes received by then; the store is empty when a part starts. A part whose series is not whole by its end,
+5 s after its last move, shows what arrived: the exact and level deliveries fetch only the memory window's frames and the slices passed.
+The cards' sizes are the series' files.
+
+**Not the product's page as served.** The walk frames the viewer, which the product's policy forbids (`frame-ancestors 'none'`); the
+tour's host alone allows its own origin. Full screen is asked over Chrome's DevTools port as a tap would ask it; a phone that refuses
+leaves Chrome's bar on screen and the walk goes on (*not tried on a phone*). `claude/lossless-stays` is not in the tour's branch while
+its review is open; to add it, `git merge origin/claude/lossless-stays` before the command.
+
+**What the dry run cannot see on a phone**: the recorder's own bar and countdown, the screen's sleep (the walk holds a wake lock and the kit
+sets *stay awake* while charging), a notification over the line (Do Not Disturb), and the phone's heat. No certificate warning: the sessions are WebTransport, pinned by the development certificate's hash.
+
 ## The hardware-decode probe
 
 D0 runs it after the client's own WebCodecs probe; [`../../docs/decode/hardware.md`](../../docs/decode/hardware.md) §17
