@@ -359,29 +359,27 @@ function optimalRig(answer = (i) => Promise.resolve(exactFrame(i)), opts = {}) {
 }
 
 /**
- * The exact request paints frame i of the exact series in place of the optimal-quality one and changes nothing else: the store
- * keeps every optimal-quality frame, the downloader is asked nothing, a step away and back paints the optimal-quality frame again.
+ * A slice asked exact holds its exact frame in its view frame's place, in the same store: the view frame let go, the
+ * downloader asked nothing, every other frame as it was, and its exact frame stays its picture after a step away and back.
  */
-test("the exact request paints the exact series' frame in place, and nothing else", async () => {
+test("a slice asked exact holds its exact frame in its view frame's place", async () => {
   const { c, painted, calls, exactAsks, labels } = optimalRig();
-  const before = [...c.store.keys()].map((i) => c.store.get(i));
+  const others = [0, 2, 3].map((i) => c.store.get(i));
   c.show(1);
   await c.showExact();
   await c.repaint();
   assert.deepEqual(exactAsks, [1]);
   assert.equal(new Uint16Array(painted.at(-1).f.info.pixels)[0], 9);
   assert.equal(labels().at(-1), "lossless");
-  assert.deepEqual([...c.store.keys()].map((i) => c.store.get(i)), before);
-  assert.equal(new Uint16Array(c.store.get(1).info.pixels)[0], 0);
+  assert.equal(c.store.get(1), painted.at(-1).f);
+  assert.deepEqual([0, 2, 3].map((i) => c.store.get(i)), others);
   assert.equal(c.received, 4);
   await c.show(2);
   assert.equal(painted.at(-1).f, c.store.get(2));
-  c.show(1);
-  assert.equal(painted.at(-1).f, c.store.get(1));
-  assert.equal(labels().at(-1), "optimal");
-  await c.showExact();
-  await c.showOptimal();
-  assert.equal(painted.at(-1).f, c.store.get(1));
+  await c.show(1);
+  assert.equal(new Uint16Array(painted.at(-1).f.info.pixels)[0], 9);
+  assert.equal(labels().at(-1), "lossless");
+  assert.deepEqual(exactAsks, [1]);
   assert.deepEqual(calls, []);
 });
 
@@ -417,8 +415,8 @@ test("the label never says lossless before the checksum passes", async () => {
   assert.ok(!left.labels().includes("lossless"), left.labels().join());
   assert.equal(left.painted.at(-1).f, left.c.store.get(1));
   await left.c.show(0);
-  assert.equal(left.painted.at(-1).f, left.c.store.get(0));
-  assert.equal(left.labels().at(-1), "optimal");
+  assert.equal(new Uint16Array(left.painted.at(-1).f.info.pixels)[0], 9);
+  assert.equal(left.labels().at(-1), "lossless");
 
   const draws = [];
   const slow = optimalRig(undefined, { paint: (f) => new Promise((done) => draws.push({ f, done })) });
@@ -496,17 +494,108 @@ test("an exact frame that failed its check is not asked again", async () => {
   assert.equal(r.labels().at(-1), "failed");
 });
 
-/** A reader who leaves the frame, or goes back to optimal quality, ends the re-ask. */
-test("leaving the frame ends the re-ask of a lost exact ask", async () => {
-  for (const leave of [(c) => c.showOptimal(), (c) => c.show(1)]) {
-    const r = optimalRig(lostAsk, { exactRetryMs: 20 });
-    const asked = r.c.showExact();
-    await new Promise((done) => setTimeout(done, 5));
-    await leave(r.c);
-    await asked;
-    assert.deepEqual(r.exactAsks, [0]);
-    assert.equal(r.labels().at(-1), "optimal");
+/** Leaving the slice does not cancel its ask: a lost ask is still asked once more, and the slice is exact on return. */
+test("leaving the slice keeps the re-ask of a lost exact ask", async () => {
+  const answers = [lostAsk(), Promise.resolve(exactFrame(0))];
+  const r = optimalRig(() => answers.shift(), { exactRetryMs: 20 });
+  const asked = r.c.showExact();
+  await new Promise((done) => setTimeout(done, 5));
+  await r.c.show(1);
+  await asked;
+  assert.deepEqual(r.exactAsks, [0, 0]);
+  assert.equal(r.labels().at(-1), "optimal");
+  await r.c.show(0);
+  assert.equal(r.labels().at(-1), "lossless");
+});
+
+/** An optimal-quality rig on a series of `frames` the reader walks; each step's misses delivered as the downloader would, whole groups of `g`. */
+function walkRig({ frames = 24, budget = 4, g = 1 } = {}) {
+  const wants = [];
+  const r = optimalRig(undefined, { frames, budget, held: [], lossy: { q: 8, g, depth: 10 }, wants });
+  r.wants = wants;
+  const deliver = () => {
+    const groups = new Set(r.c.store.asked.map((i) => i - (i % g)));
+    for (const key of groups) for (let i = key; i < Math.min(key + g, frames); i++) r.c.take(frame(i));
+  };
+  r.step = async (i) => {
+    const shown = r.c.show(i);
+    deliver();
+    await shown;
+    await r.c.repaint();
+  };
+  r.walk = async (from, to) => {
+    for (let i = from; i !== to; i += Math.sign(to - from)) await r.step(i + Math.sign(to - from));
+  };
+  r.shownAt = (i) => r.events.filter(([t, e]) => t === "shown" && e.i === i).map(([, e]) => e.quality);
+  return r;
+}
+
+/**
+ * Asked exact, a slice never shows its view again: away past the window and back, its exact frame is asked again from
+ * the exact series (the device's cache), its view never asked of the downloader; in groups its view frame, which comes
+ * with its group, is not kept.
+ */
+test("a slice asked exact never shows its view again, past the window and back, single and in groups", async () => {
+  for (const g of [1, 8]) {
+    const r = walkRig({ g, budget: g === 1 ? 4 : 16 });
+    await r.step(1);
+    await r.c.showExact();
+    const asked = r.wants.length;
+    await r.walk(1, 20);
+    assert.ok(!r.c.store.has(1), `g ${g}: the exact frame was let go past the window`);
+    await r.walk(20, 0);
+    assert.deepEqual(r.shownAt(1).filter((q, k, a) => q !== a[k - 1]), ["optimal", "asking", "lossless"], `g ${g}`);
+    assert.deepEqual(r.exactAsks, [1, 1], `g ${g}`);
+    assert.ok(!r.wants.slice(asked).some((w) => w.split(",").includes("1")), `g ${g}: the view was asked again`);
+    assert.equal(new Uint16Array(r.c.store.get(1).info.pixels)[0], 9, `g ${g}`);
   }
+});
+
+/** Two exact slices side by side: each its own exact frame, asked again one at a time, nearest first, on the way back. */
+test("two exact slices side by side are each asked again, nearest first", async () => {
+  const r = walkRig();
+  await r.step(1);
+  await r.c.showExact();
+  await r.step(2);
+  await r.c.showExact();
+  await r.walk(2, 12);
+  await r.walk(12, 0);
+  assert.deepEqual(r.exactAsks, [1, 2, 2, 1]);
+  for (const i of [1, 2]) assert.deepEqual(r.shownAt(i).filter((q, k, a) => q !== a[k - 1]), ["optimal", "asking", "lossless"]);
+});
+
+/** With every held slice exact the store still holds no more than its budget, and no slice holds two pictures. */
+test("every held slice exact stays within the memory window", async () => {
+  const r = walkRig({ frames: 8, budget: 4 });
+  for (const i of [0, 1, 2, 3]) {
+    await r.step(i);
+    await r.c.showExact();
+  }
+  const exactHeld = () => [...r.c.store.keys()].filter((i) => new Uint16Array(r.c.store.get(i).info.pixels)[0] === 9);
+  assert.equal([...r.c.store.keys()].length, 4);
+  assert.deepEqual(exactHeld().sort(), [2, 3]);
+  for (const i of [4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0]) {
+    await r.step(i);
+    assert.ok([...r.c.store.keys()].length <= 4, `${[...r.c.store.keys()]} at ${i}`);
+  }
+  assert.deepEqual(exactHeld().sort(), [0, 1, 2, 3]);
+});
+
+/** A slice whose exact frame failed its check shows its view, wanted again of the downloader; asked again, it is exact. */
+test("a failed slice is shown and wanted from its view, and can be asked again", async () => {
+  const answers = [exactFrame(1, false), exactFrame(1)];
+  const r = walkRig();
+  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), Promise.resolve(answers.shift()));
+  await r.step(1);
+  await r.c.showExact();
+  assert.equal(r.labels().at(-1), "failed");
+  await r.walk(1, 12);
+  await r.walk(12, 1);
+  assert.deepEqual(r.exactAsks, [1]);
+  assert.equal(r.labels().at(-1), "failed");
+  assert.equal(new Uint16Array(r.c.store.get(1).info.pixels)[0], 0);
+  await r.c.showExact();
+  assert.equal(r.labels().at(-1), "lossless");
 });
 
 /**
@@ -645,9 +734,9 @@ test("the label runs every state through a failed ask, its retry and the way bac
   assert.deepEqual(reason, { scope: "frame", i: 2, reason: "lossless: session closed" });
   assert.equal(r.painted.at(-1).f, r.c.store.get(2));
   await r.c.showExact();
-  await r.c.showOptimal();
+  await r.c.showExact();
   const runs = r.labels().filter((q, k, a) => q !== a[k - 1]);
-  assert.deepEqual(runs, ["optimal", "asking", "failed", "asking", "lossless", "optimal"]);
+  assert.deepEqual(runs, ["optimal", "asking", "failed", "asking", "lossless"]);
   assert.deepEqual(r.exactAsks, [2, 2]);
 });
 
@@ -679,7 +768,8 @@ test("a frame asked exact is asked once however often the reader presses", async
   const r = optimalRig(() => pending.promise);
   const first = r.c.showExact();
   const again = r.c.showExact();
-  r.c.showOptimal();
+  await r.c.show(1);
+  await r.c.show(0);
   const third = r.c.showExact();
   pending.resolve(exactFrame(0));
   await Promise.all([first, again, third]);

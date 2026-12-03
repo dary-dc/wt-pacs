@@ -98,9 +98,20 @@ The pair is fetched and checked while the optimal-quality series dials: its fram
 or labelled before the check passes (`Controller`'s `paintAfter`, in either view); a refused pair is said by name, the
 session closed, and nothing painted (*corrected 2026-11-24*: the refusal came before anything dialled). A
 second downloader, one decoder and no fill, dials it once the optimal-quality series is connected, in either view. The
-**lossless** button, or `l`, asks the controller for the current frame exact: frame *i* of the exact series is asked, held beside the frame store (never in it; its coded bytes kept by the exact series' downloader's cache like any frame's, *corrected 2026-12-02*: this said "never cached" until the cache was built on 2026-12-01; nothing else asked or evicted), and
-painted in place of the optimal-quality frame once its digest matched; it stays until the reader steps off the frame or
-presses the button again. An optimal-quality frame has no digest (the ingest writes none for it,
+**lossless** button, or `l`, asks the controller for the current slice exact, and **a slice asked exact has one
+picture from then on, the exact one** (*changed 2026-12-03*, queue 2026-11-30 Amendment 13: the exact frame was held
+beside the store until the reader stepped off the slice or pressed the button again). Frame *i* of the exact series is
+asked (its coded bytes kept by the exact series' downloader's cache like any frame's) and, once its digest matched,
+held in the slice's place in the frame store, in the same memory window, its decoded view frame let go. From then on
+the slice's view is never painted, whatever the movement (a step, a fast scroll, cine, a window or level change): the
+view series is not asked for it, a view frame of it that arrives anyway (a group's) is not kept, and coming near it
+again decodes its exact frame ahead like any neighbour, from the device's cache, from the wire only where the cache
+does not hold it. Not ready yet is any slice not ready: the last picture stays. Between the press and the first exact
+picture the view stays under *fetching lossless…*; leaving does not cancel the ask, so the slice is exact on return. A
+failed check or a refused ask shows the view, the red label and the button again. The button shows only where a press
+would do something: on the view and on a failed slice. The exact series' downloader has one decoder, so exact slices
+not held are decoded one at a time, nearest first ([`docs/client/evidence/a-slice-asked-exact.md`](../docs/client/evidence/a-slice-asked-exact.md):
+what that costs at a reading pace and in a fast scroll). An optimal-quality frame has no digest (the ingest writes none for it,
 `ingest/coded-frames/lossy_test.py`), so its `exact` is `"unchecked"`: nothing checks it against the encoder's
 reconstruction or the source (*corrected 2026-11-11, DEMO-UX, NAMES-FIND item 2*: this said its `exact` meant its decode
 matched the encoder's reconstruction; no such digest exists).
@@ -111,6 +122,7 @@ matched the encoder's reconstruction; no such digest exists).
   answer to `visually-lossless` 2, queue 2026-11-30 Amendment 1); *AV1 view · fetching lossless…* while asked; *✓ Lossless* in blue only on the `shown` that
   follows the exact frame's paint, and only when that frame's `exact` is `true`; *Lossless check failed · AV1 view shown* in red, the
   optimal-quality frame kept and the reason on the status line, when it is `false`, `unchecked` or the ask failed; the button then asks again.
+  No button goes back to the view.
 * **Routes**: WebCodecs first for a depth cut; dav1d-WASM only after WebCodecs refused the frame or its probe failed, the
   route in each frame's `info.route` and the refusal in `info.refusal` (§Which decoder, per payload). A 12-bit stored form
   goes to dav1d alone, its depth named as the refusal (an optimal-quality series is ≤ 10 bits by the owner's rule; the

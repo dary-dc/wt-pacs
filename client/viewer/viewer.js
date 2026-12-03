@@ -4,7 +4,7 @@ import { now } from "/client/view/clock.js";
 import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View } from "/client/view/view.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
-import { buttonOf, labelOf, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
+import { labelOf, losslessAskable, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 
 const q = new URLSearchParams(location.search);
@@ -13,6 +13,8 @@ const statusEl = document.getElementById("status");
 const markEl = document.getElementById("mark");
 const qualityEl = document.getElementById("quality");
 const losslessEl = document.getElementById("lossless");
+/** Set once the exact series is connected: the lossless button shows only then. */
+let exactConnected = false;
 const overlayEl = document.getElementById("overlay");
 const barEl = document.getElementById("bar");
 const sliceEl = document.getElementById("slice");
@@ -141,7 +143,7 @@ function showQuality({ quality, about }) {
   const label = labelOf(quality);
   qualityEl.className = label.className;
   qualityEl.textContent = label.text;
-  losslessEl.textContent = buttonOf(quality);
+  losslessEl.hidden = !exactConnected || !losslessAskable(quality);
   if (!overlayEl.hidden) overlayEl.textContent = about ? overlayText(about, quality, meta.lossy) : "";
 }
 overlayEl.hidden = q.get("overlay") !== "1";
@@ -236,12 +238,13 @@ async function connectExact() {
   };
   try {
     await view.connectExact(pair.transport.wt_url, pair.transport.cert_sha256, opts);
-    losslessEl.hidden = false;
+    exactConnected = true;
+    losslessEl.hidden = !losslessAskable(qualityEl.className);
   } catch (e) {
     fail(`lossless: ${e.message}`);
   }
 }
-losslessEl.onclick = () => (/lossless|asking/.test(qualityEl.className) ? view.optimal() : view.exact());
+losslessEl.onclick = () => view.exact();
 function show(i) {
   const step = view.show(i);
   follow(view.current);

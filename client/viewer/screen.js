@@ -31,8 +31,8 @@ const LABELS = {
 /** The quality label of what is painted, `{ className, text }`: the class gives its colour, the text says the same. */
 export const labelOf = (quality) => ({ className: quality ?? "", text: LABELS[quality] ?? "" });
 
-/** The lossless button's word: what a press shows next, the view while the exact frame is asked or shown. */
-export const buttonOf = (quality) => (quality === "lossless" || quality === "asking" ? VIEW : "lossless");
+/** The lossless button is shown only where a press asks something: on the view, and on a failed check. */
+export const losslessAskable = (quality) => quality === "optimal" || quality === "failed";
 
 /** A tap on the label or the status line unfolds the status bar to its whole line, wrapped; the next folds it. */
 export const unfoldOnTap = (bar, e) => e.pointerType === "touch" && bar.classList.toggle("unfolded");
