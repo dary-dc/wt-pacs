@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-02 23:07 UTC
-heartbeat: 2026-12-02 23:23 UTC
-by: SsuvFZtE
+heartbeat: 2026-12-03 00:26 UTC
+by: F3sQ9rhu (resumed 2026-12-03 00:26 UTC; was SsuvFZtE, stalled: last commit 23:23)
 outputs: (pending) findings in PR 473's body
 ## Resume
 Checked so far: both summaries reproduce byte for byte from the rows; pre-registration 6fb83e837 (20:57:15) before
