@@ -4,3 +4,12 @@
 {"pair":1,"arm":"child","g":1,"source":"half","keptFrom":8,"firstMs":903.0986328125,"fillMs":1504.278076171875,"scrolls":[]}
 {"pair":1,"arm":"child2","g":1,"source":"half","keptFrom":8,"firstMs":905.995849609375,"fillMs":1506.45361328125,"scrolls":[]}
 {"pair":1,"arm":"parent","g":1,"source":"half","keptFrom":8,"firstMs":906.396728515625,"fillMs":1506.83447265625,"scrolls":[]}
+{"pair":2,"arm":"child2","g":1,"source":"half","keptFrom":8,"firstMs":905.117431640625,"fillMs":1505.9306640625,"scrolls":[]}
+{"pair":2,"arm":"parent","g":1,"source":"half","keptFrom":8,"firstMs":904.65966796875,"fillMs":1506.068603515625,"scrolls":[]}
+{"pair":2,"arm":"child","g":1,"source":"half","keptFrom":8,"firstMs":904.483154296875,"fillMs":1505.217041015625,"scrolls":[]}
+{"pair":3,"arm":"parent","g":1,"source":"half","keptFrom":8,"firstMs":902.0859375,"fillMs":1503.6943359375,"scrolls":[]}
+{"pair":3,"arm":"child","g":1,"source":"half","keptFrom":8,"firstMs":902.529296875,"fillMs":1503.293701171875,"scrolls":[]}
+{"pair":3,"arm":"child2","g":1,"source":"half","keptFrom":8,"firstMs":903.4873046875,"fillMs":1503.597900390625,"scrolls":[]}
+{"pair":4,"arm":"child","g":1,"source":"half","keptFrom":8,"firstMs":905.226318359375,"fillMs":1505.87939453125,"scrolls":[]}
+{"pair":4,"arm":"child2","g":1,"source":"half","keptFrom":8,"firstMs":904.66650390625,"fillMs":1505.65576171875,"scrolls":[]}
+{"pair":4,"arm":"parent","g":1,"source":"half","keptFrom":8,"firstMs":902.676025390625,"fillMs":1503.8203125,"scrolls":[]}
