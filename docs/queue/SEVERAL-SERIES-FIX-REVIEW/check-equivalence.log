@@ -1,0 +1,59 @@
+2026/12/03 03:32:50 [warn] 14126#14126: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /tmp/tmp.7kjJs1cbsK/server.conf:33
+  skip cert chain                             no such PEM
+  ok   /                                      200|same-origin|require-corp|same-origin|text/html|no-cache|55de8c1d7316
+  ok   /client/viewer/index.html              200|same-origin|require-corp|same-origin|text/html|no-cache|448162df3925
+  ok   /client/viewer/viewer.js               200|same-origin|require-corp|same-origin|text/javascript||9aefa695b0d4
+  ok   /client/transport/downloader.js        200|same-origin|require-corp|same-origin|text/javascript||668a476c0df1
+  ok   /client/decode/decoder.js              200|same-origin|require-corp|same-origin|text/javascript||3ac2c0bb62f4
+  ok   /client/transport/wasm/session-adapter.js 200|same-origin|require-corp|same-origin|text/javascript||4a82a980b75f
+  ok   /client/decode/wasm/built/openjph/openjph.wasm 200|same-origin|require-corp|same-origin|application/wasm||b0ced178cfb1
+  ok   /client/decode/wasm/build/manifest.sha256 200|same-origin|require-corp|same-origin|application/octet-stream||8839bf971e3e
+  ok   /wt/dev-transport.json                 200|same-origin|require-corp|same-origin|application/json|no-cache|729b2e4543a4
+  ok   /series/metadata                       200|same-origin|require-corp|same-origin|application/json|no-cache|98a046819f8b
+  ok   /series/us_cine_smoke/metadata         200|same-origin|require-corp|same-origin|application/json|no-cache|edaeaddc2d4f
+  ok   /wt/us_cine_smoke/dev-transport.json   200|same-origin|require-corp|same-origin|application/json|no-cache|f13c07cfca07
+  ok   /nope-404                              404|same-origin|require-corp|same-origin|text/html|no-cache
+  ok   /?series=several-a                     200|same-origin|require-corp|same-origin|text/html|no-cache|448162df3925
+  ok   /client/viewer/list.js                 200|same-origin|require-corp|same-origin|text/javascript||5869949bd34b
+  ok   /series/index.json                     200|same-origin|require-corp|same-origin|application/json|no-cache|c7963541e1a0
+  ok   /series/several-a/metadata             200|same-origin|require-corp|same-origin|application/json|no-cache|edaeaddc2d4f
+  ok   /wt/several_b/dev-transport.json       200|same-origin|require-corp|same-origin|application/json|no-cache|827fe2638267
+  ok   /series/nope/metadata-404              404|same-origin|require-corp|same-origin|text/html|no-cache
+  ok   /                                      the viewer, with no index.json
+  ok   /harness/                              404, not served
+  ok   /lab/order.mjs                         404, not served
+  ok   /lab/viewer/levers.js                  404, not served
+  ok   /fixtures/us_cine_smoke/metadata.json  404, not served
+  ok   /server/dev-cert/key.pem               404, not served
+  ok   /deploy/compose.yml                    404, not served
+  ok   /studies/us_cine_smoke.sbnd            404, not served
+  ok   /wt/                                   404, not served
+  ok   /series/us_cine_smoke-oq/metadata      404, not served
+  ok   /wt/us_cine_smoke-oq/dev-transport.json 404, not served
+  ok   /client/contract/run.mjs               404, not served
+  ok   /client/paint/check.html               404, not served
+  ok   /client/viewer/check.mjs               404, not served
+  ok   /lab/client-telemetry/tap.ts           404, not served
+  ok   /client/transport/ts/session.ts        404, not served
+  ok   /client/decode/av1.test.mjs            404, not served
+  ok   /client/decode/wasm/build/build.sh     404, not served
+  ok   /client/transport/wasm/src/session.rs  404, not served
+  ok   /client/transport/wasm/Cargo.toml      404, not served
+  ok   /client/transport/wasm/build.sh        404, not served
+  ok   /client/transport/wasm/pkg/package.json 404, not served
+  ok   /client/README.md                      404, not served
+  ok   /list                                  404, not served
+  ok   /series/several.a/metadata             404, not served
+  ok   /wt/index.json                         404, not served
+  ok   /wt/several-a/metadata.json            404, not served
+  ok   /wt/root/id/7365766572616c2d61.sbnd    404, not served
+  ok   pkg/transport_wasm.js                  200|same-origin|require-corp|same-origin|text/javascript
+  ok   pkg/transport_wasm_bg.wasm             200|same-origin|require-corp|same-origin|application/wasm
+  ok   /client/viewer/viewer.js               gzip
+  ok   /client/decode/wasm/built/openjph/openjph.wasm gzip
+  skip /series/metadata gzip                  under 1 KiB, sent as it is
+  ok   /                                      CSP, connecting to the pair
+  ok   /client/transport/downloader.js        CSP, connecting to the pair
+  ok   CSP on /                               the dev host's, bar connect-src
+  ok   Server header                          nginx
+equivalent on 19 paths, 27 hidden; the WASM client's build served; gzip, the CSP, the Server header and the PEM's chain hold
