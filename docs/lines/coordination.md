@@ -1,43 +1,47 @@
 # Coordination
 
-Last verified 2026-12-03 16:00 UTC (§Resume 2026-12-03). The sections from §Goal down are older
+Last verified 2026-12-03 17:20 UTC (§Resume 2026-12-03). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
-## Resume 2026-12-03, 16:00 UTC (read this first)
+## Resume 2026-12-03, 17:20 UTC (read this first)
 
-**Where the plan is.** `docs/queue-2026-11-30.md` on this branch (Amendments 1 to 12, the rows, their briefs); a row's truth is its status file,
-`docs/queue/<ROW>.md`. §How the coordinator works, below, holds the standing rules. The queue closes 12-04 23:59; the work from 12-05 (colour views,
-the quantizer and group length by modality: Amendment 10) has **no queue yet**.
+**Where the plan is.** `docs/queue-2026-11-30.md` on this branch (Amendments 1 to 12, the rows, their briefs) until 12-04 23:59 UTC; then
+`docs/queue-2026-12-05.md` (colour views; the quantizer and group length by modality). A row's truth is its status file, `docs/queue/<ROW>.md`. §How the
+coordinator works, below, holds the standing rules.
 
-**The release waits for the owner's merge.** PR 450 (`claude/eval-release` `c5b811b9b`): RELEASE-REVIEW named no blocker, CI green, `main` is its ancestor, so
-the merged tree is the reviewed one. The owner is reading its changes first. Without `gh`: a local `--no-ff` merge pushed to `main`, on the word only.
+**First things for the next session.**
 
-**What follows it, each its own small merge into `main` on the owner's word, only once reviewed with no blocker:**
+1. **The merges, on the owner's word only.** PR 450 (`claude/eval-release` `c5b811b9b`) first: no blocker, CI green, `main` its ancestor. Then the table's, in its order, each `--no-ff`; the
+   combined tree gets the full gate before the push (they were each gated alone, never together). Without `gh`: merge locally and push `main`.
 
-| what | branch | state at 16:00 |
-| --- | --- | --- |
-| the list, one row a study | `claude/list-one-row` | reviewed, B1 closed, no blocker: **ready** |
-| the live strip (`?strip=1`), thin | `claude/window-strip` | built; timing; then WINDOW-STRIP-THIN, its review |
-| decoded memory bounded by construction (the ring of slots) | `claude/frame-ring` | built, timing; then its review. Amendment 12: wanted directly |
-| the same by transferred buffers, only if the ring is not reviewed in time | `claude/memory-churn` | its review's two blockers being fixed |
-| the visit report, sent if the user chose it, downloadable | `claude/visit-report` | started |
+   | what | branch | state at 17:20 |
+   | --- | --- | --- |
+   | the list, one row a study | `claude/list-one-row` `400779f46` | **reviewed, no blocker** |
+   | memory: a decoded frame is handed over, not shared | `claude/memory-churn` `32835e8bd` | **reviewed, no blocker**; 2.3 GB to 0.7-0.8 GB in a 10 s cine (*measured*, cloud) |
+   | the visit report: sent only by a user who chose it, kept by the server, downloadable | `claude/visit-report` `90bc545fb`, draft PR 483 | built, gate green; VISIT-REPORT-REVIEW due |
+   | the live strip, thin (`?strip=1`) | `claude/window-strip` | WINDOW-STRIP-THIN running, then WINDOW-STRIP-REVIEW |
 
-The release's fault they answer: a cine over a series larger than the window grows the renderer to gigabytes (MEMORY-CHURN-CLOUD, *measured*, cloud, 5.0 to
-9.7 GB in 90 s; `dbts_b1`). Until one of the two lands, no long cine on `dbts_b1` on a phone.
+   Anything not reviewed by the cutoff the owner sets stays out. `docs/studies.md` (`claude/fixtures-at-a-glance`) and `claude/fixtures-philips` are reviewed and merge after PR 450 as well.
+2. **DEMO-DEPLOY** once the host's details are known: `deploy/README.md` §From an empty host to the internet, at `main`'s merge commit; the visit report needs `VISIT_REPORTS=1`.
+3. **The weekend's queue has no reader yet**: before 12-04 23:59 UTC point the three queue workers' and the coordination check's prompts at `docs/queue-2026-12-05.md`, and move the open rows
+   worth keeping.
 
-**The window is being designed, not built** (Amendments 9 to 12): stated as priorities and a few limits (WINDOW-RULES rewrites `docs/design/window.md` on
-`claude/window-v1`); two designs compared in `docs/queue/WINDOW-TWO-DESIGNS/page.md`; far jumps out of scope; a very fast scroll provisional until the
-owner has tried `claude/scroll-feel` (never merged); no wire change. `?window=v0` is the beta that exists.
+**The window: designed, nothing built** (Amendments 9 to 12). `docs/design/window.md` on `claude/window-v1` states it as four priorities and what never happens; WINDOW-RULES-FIX closed its review's two
+blockers, WINDOW-RULES-FIX-REVIEW is due. Beside it: the two designs compared (`docs/queue/WINDOW-TWO-DESIGNS/page.md`), the fast scroll's study (`docs/queue/SCROLL-UX/page.md`: it recommends every slice
+shown, the hand held to it). **Provisional**: one scroll rule for every series; DBT at Q 8 with every frame alone; what a very fast scroll shows (the owner has no time to try
+`claude/scroll-feel`, so today's behaviour stays). **Decided**: far jumps out of scope; the exact frame on request, and it pauses the background download; a kept frame stored on arrival and checked at its
+first decode. The wire change is held; `?window=v0` is the beta that exists.
 
-**Local runs.** The phone's: `claude/view-feel`, `lab/devices/release_round.sh feel`, three views, 25 minutes, given to a local session with the desktop half of
-DEVICE-ROUND-RELEASE (`claude/device-round-3`), which comes after it. Their rows answer which view opens first and whether the fast-scroll fix holds
-on the phone.
+**The phone's answer** (VIEW-FEEL and PHONE-WARM-READ, `docs/phone-rows/view-feel.md` §5 on `claude/view-feel`; one phone, strong Wi-Fi, `dbts_b1`, *measured*): Q 24 in groups of 16 felt fastest; at Q 8 single frames
+are the smoother at a reading pace, skip nothing in a fast scroll while the phone is cool, and freeze up to 1.4 s once it is warm (heat likely, not shown). So SCROLL-BACKLOG's change is not enough there.
 
-**What waits for the owner**, in order: the host's details (DEMO-DEPLOY); the merge word for PR 450; the phone connected for the run; then the merge words of
-the table. PRs the cloud was refused are not needed for these: a branch and its status file are enough.
+**The slots** (`claude/frame-ring`) hold a fixed ceiling but measured no better than handed-over frames on the release; the owner wants to know why: FRAME-RING-WHY.
 
-**Starting a worker by hand**: `run` on the queue workers' triggers, one at a time, the next after the claim of the last; a row waits 20 minutes after its inputs
-moved unless its amendment lifts it.
+**Still to run on the owner's laptop**: DEVICE-ROUND-RELEASE's desktop half (`claude/device-round-3`, `lab/devices/release_round.sh desktop`, 0 of 60 pairs, about 35 minutes with the laptop left alone, ports
+4433-4435 and 8765-8767 free), with a local session; its report goes into `docs/queue/DEVICE-ROUND-RELEASE.md`.
+
+**Running unattended**: three queue workers an hour (minutes 5, 25, 45) and the coordination check. To start one by hand, `run` its trigger, the next only after the last one's claim; a
+row waits 20 minutes after its inputs moved unless an amendment or its row lifts it.
 
 ## Resume 2026-11-30, evening (older, kept for its decisions)
 
