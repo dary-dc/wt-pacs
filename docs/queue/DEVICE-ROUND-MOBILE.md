@@ -1,10 +1,11 @@
 state: started
 started: 2026-12-03 07:46 UTC
-heartbeat: 2026-12-03 07:54 UTC
+heartbeat: 2026-12-03 07:59 UTC
 by: T9WoChFN
-outputs: claude/device-round-mobile 6709b5092 (merge of the release 403f0d8c4, the mobile round's kit)
+outputs: claude/device-round-mobile 4f26bc9d1 (kit 6709b5092, read 44c5b4b18, docs/phone-rows/round-3-mobile.md)
 ## Resume
-Done (pushed to claude/device-round-mobile): the release merged in (403f0d8c4); release_round.py/.sh mobile mode, its tests
-(6709b5092). Next: release_read.py for D (three arms) and J, by goodput band; docs/phone-rows/round-3-mobile.md
-(predictions and rules first); mutate the tests; dry run: `CHROME=<local chromium wrapper> lab/devices/release_round.sh dry mobile`
-with demo-series -> /tmp/claude-0/series (scripts/demo-series.sh /tmp/claude-0/series dbts_b1, 261 s here).
+Pushed: the release merged in; the mobile mode (release_round.py/.sh, release-page.js `during` and `p`, release-view.js level
+first picture), the read by band, 14 mutants killed; round-3-mobile.md pre-registered. Running: `CHROME=/tmp/claude-0/bin/chrome.sh
+lab/devices/release_round.sh dry mobile` (log /tmp/claude-0/dry.log). Next: the dry run's read into round-3-mobile.md §The dry
+run, gate --quick, state done. On resume in a new container: rebuild demo-series (scripts/demo-series.sh DIR dbts_b1, ~5 min),
+link it as demo-series, rerun the dry run.
