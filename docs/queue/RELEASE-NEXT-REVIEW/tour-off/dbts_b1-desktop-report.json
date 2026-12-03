@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "visit": "33d7d981-15c1-4241-ba92-adc40f655c59",
+  "sent": 0,
+  "openMs": 8099,
+  "series": {
+    "frames": 50,
+    "codec": "av1",
+    "delivery": "view",
+    "client": "ts",
+    "fill": true,
+    "window": "release"
+  },
+  "firstPictureMs": null,
+  "fillMs": 1409,
+  "frames": {
+    "received": 15,
+    "exact": 0,
+    "inexact": 0,
+    "unchecked": 50,
+    "routes": {
+      "av1-webcodecs": 50
+    }
+  },
+  "losslessPresses": 0,
+  "errors": {},
+  "view": {
+    "at": 8085,
+    "held": 15,
+    "window": 15,
+    "decodedAhead": 0,
+    "cached": 9,
+    "cachedAhead": 0,
+    "fromCache": 41,
+    "downloadMs": 7.739474826388889,
+    "decodeMs": 203.0418017578125,
+    "paintMs": 24.519285714242695,
+    "bytes": 4264664,
+    "rttMs": null,
+    "packetsLost": null,
+    "packetsSent": null
+  },
+  "device": {
+    "engine": "chromium",
+    "major": 158,
+    "system": "linux",
+    "mobile": false,
+    "cores": 4,
+    "memoryGB": 16,
+    "link": "4g",
+    "screen": {
+      "width": 1366,
+      "height": 768,
+      "dpr": 1
+    },
+    "renderer": "software"
+  }
+}
