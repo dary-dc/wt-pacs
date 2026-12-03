@@ -42,8 +42,7 @@ function wire() {
     return t - now();
   };
   const frame = (i) => ({ frameIndex: i, bytes: new Uint8Array(4), timing: {} });
-  return {
-    connect: async () => ({
+  const session = {
       requestFrame: (i, onHead) => {
         fill = null;
         return new Promise((resolve) => setTimeout(() => (onHead?.(), resolve(frame(i))), slot(RTT_MS)));
@@ -57,8 +56,9 @@ function wire() {
       endStream: async () => void (fill = null),
       releaseWireBuffer() {},
       close() {},
-    }),
   };
+  // The opening run rides the dial: served behind the accept.
+  return { connect: async (url, hash, { fill: opening } = {}) => (opening && session.fillFrames(opening.from, opening.to, opening.onFrame), session) };
 }
 
 /** Decoders that each take DECODE_MS a frame, one at a time, and hand the frame to `deliver`. */
@@ -84,7 +84,7 @@ function decoders(count, deliver) {
 let worlds = 0;
 async function world(root, g) {
   const paints = [];
-  const decodes = { all: 0, passed: 0 };
+  const decodes = { all: 0, passed: 0, last: 0 };
   globalThis.fakeTransport = wire();
   const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${worlds}`;
   Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 8, storage: { getDirectory: async () => root ?? standInRoot() } }, configurable: true });
@@ -96,7 +96,7 @@ async function world(root, g) {
     paint: (f) => (f && paints.push([c.current, now()]), { drawn: now() }),
   });
   const port = { postMessage: () => {} };
-  decoders((m) => (decodes.all++, Math.abs(m.index - c.current) > 7 && decodes.passed++), (m) => c.take({ frameIndex: m.index, info: { pixels: new ArrayBuffer(2), width: 1, height: 1, bits: 10, components: 1, exact: "unchecked", stamps: m.stamps }, ack: () => port.onmessage({ data: { kind: "ack", index: m.index, gen: m.gen } }) }));
+  decoders((m) => (decodes.all++, (decodes.last = now()), Math.abs(m.index - c.current) > 7 && decodes.passed++), (m) => c.take({ frameIndex: m.index, info: { pixels: new ArrayBuffer(2), width: 1, height: 1, bits: 10, components: 1, exact: "unchecked", stamps: m.stamps }, ack: () => port.onmessage({ data: { kind: "ack", index: m.index, gen: m.gen } }) }));
   return { c, paints, port, transport, decodes };
 }
 
@@ -120,6 +120,11 @@ async function until(done, what) {
   for (const t0 = now(); !done(); await sleep(2)) if (now() - t0 > STEP_LIMIT_MS) throw new Error(`${what}: not in ${STEP_LIMIT_MS} ms`);
 }
 
+/** No decode for three decode times: each step starts from a settled downloader. */
+async function quiet(decodes) {
+  await until(() => now() - Math.max(decodes.last, 0) > 3 * DECODE_MS, "a quiet downloader");
+}
+
 /** A scroll through `frames`, a step every `everyMs`: frames painted on the way, the longest wait between paints, the last step to its picture. */
 async function scroll({ c, paints, decodes }, frames, everyMs) {
   const from = paints.length;
@@ -138,8 +143,7 @@ async function scroll({ c, paints, decodes }, frames, everyMs) {
   const lastPaint = seen.find(([i]) => i === last)[1];
   const times = [t0, ...seen.map(([, t]) => t).filter((t) => t <= lastPaint)];
   const longest = Math.max(...times.slice(1).map((t, k) => t - times[k]));
-  const d1 = { ...decodes };
-  await until(() => c.store.keys && [...c.store.keys()].length >= Math.min(N, 15), "the window");
+  await quiet(decodes);
   return { decodes: decodes.all - d0.all, passed: decodes.passed - d0.passed, painted: new Set(seen.filter(([, t]) => t <= lastPaint).map(([i]) => i)).size, longestMs: longest, lastMs: lastPaint - lastStep };
 }
 
@@ -150,6 +154,7 @@ async function run(arm, g) {
   await until(() => w.paints.length > 0, "the first picture");
   const firstMs = w.paints[0][1] - t0;
   await until(() => w.c.fillMs !== null, "the fill");
+  await quiet(w.decodes);
   const row = { arm, g, source: SOURCE, firstMs, fillMs: w.c.fillMs, scrolls: [] };
   for (const rate of RATES) {
     for (const dir of ["f", "b"]) {
