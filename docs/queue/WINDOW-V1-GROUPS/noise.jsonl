@@ -1,0 +1,15 @@
+{"set": "dbts_a1", "sigma10": 2.85, "delta8_over_sigma": 5.35, "rho_lap": 0.004}
+{"set": "dbts_a2", "sigma10": 3.1, "delta8_over_sigma": 4.92, "rho_lap": -0.006}
+{"set": "dbts_a3", "sigma10": 3.42, "delta8_over_sigma": 4.47, "rho_lap": 0.076}
+{"set": "dbts_a4", "sigma10": 3.53, "delta8_over_sigma": 4.32, "rho_lap": 0.01}
+{"set": "dbts_a5", "sigma10": 3.08, "delta8_over_sigma": 4.94, "rho_lap": 0.082}
+{"set": "dbts_b1", "sigma10": 5.25, "delta8_over_sigma": 2.9, "rho_lap": 0.142}
+{"set": "dbts_b2", "sigma10": 3.52, "delta8_over_sigma": 4.33, "rho_lap": 0.225}
+{"set": "dbts_b3", "sigma10": 5.59, "delta8_over_sigma": 2.73, "rho_lap": 0.238}
+{"set": "dbts_b4", "sigma10": 3.15, "delta8_over_sigma": 4.84, "rho_lap": 0.135}
+{"set": "dbts_b5", "sigma10": 2.64, "delta8_over_sigma": 5.77, "rho_lap": 0.115}
+{"set": "dbts_c1", "sigma10": 3.3, "delta8_over_sigma": 4.62, "rho_lap": 0.044}
+{"set": "dbts_c2", "sigma10": 3.64, "delta8_over_sigma": 4.19, "rho_lap": 0.028}
+{"set": "dbts_c3", "sigma10": 3.65, "delta8_over_sigma": 4.18, "rho_lap": 0.008}
+{"set": "dbts_c4", "sigma10": 4.05, "delta8_over_sigma": 3.76, "rho_lap": 0.082}
+{"set": "dbts_c5", "sigma10": 3.34, "delta8_over_sigma": 4.57, "rho_lap": -0.004}
