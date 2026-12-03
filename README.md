@@ -293,16 +293,16 @@ and [`flag_descriptions.h`](https://chromium.googlesource.com/chromium/src/+/463
 `dev-server.py --bind` serves the page on that address alone, and its policy connects there. The certificate is made by
 the `rust` image's `openssl` (`OPENSSL=` in `gen_dev_cert.sh`) and its hash read from the transport file it writes.
 The series are coded on a machine with §Prerequisites, `scripts/demo-series.sh`, and copied. What §What to show
-needs, from one run on a 4-core cloud host (2026-11-11): five bundles, 203 MB in all, 175 MB of it the two exact series
-(all 23 series of that run, the two stored forms among them: 368 MB):
+needs, from one run on a 4-core cloud host (2026-12-03, 884 s, every set's 40 series 1.4 GB in all; its table
+`claude/work-ledger:docs/queue/SEVERAL-SERIES-SETS/table.txt`):
 
 | `demo-series/` | bytes |
 | --- | ---: |
-| `dbts_a1-q8-g8-cut.sbnd` | 4,642,336 |
-| `dbts_b1-q8-g8.sbnd` | 23,208,339 |
-| `dbts_a1-q24-g8-cut.sbnd` | 212,383 |
-| `dbts_a1.sbnd` (exact) | 67,815,186 |
-| `dbts_b1.sbnd` (exact) | 107,410,134 |
+| `dbts_a1-q8-g8-cut.sbnd` | 4,642,293 |
+| `dbts_b1-q8-g8.sbnd` | 23,208,296 |
+| `usb_cine_long-q8-g8.sbnd` | 3,961,631 |
+| `dbts_a1.sbnd` (exact) | 67,815,143 |
+| `dbts_b1.sbnd` (exact) | 107,410,091 |
 
 Each with its `ID.metadata.json` beside it (about 2 KB for an exact series, 0.8 KB otherwise). Once, on the machine
 that codes them, from the repository's root: `mkdir -p demo-series && scripts/demo-series.sh | tee demo-series/table.txt` (§What to show's
