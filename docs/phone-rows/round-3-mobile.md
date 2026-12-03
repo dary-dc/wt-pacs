@@ -96,7 +96,33 @@ the three series under one `series-server --root` (`scripts/series-root.sh`), it
 --series-dir`; the phone is `fake_adb.sh` with headless Chromium. It shows the kit's path, not a mobile network: one
 4-vCPU container, no GPU, Chromium's software decode.
 
-*Ran 2026-12-03 in the cloud* (`target/round-3-dry/`, not kept): §Dry run's rows.
+*Ran 2026-12-03 in the cloud, 6 minutes*, one block of each cell (D 3 pairs, T 2, J 2), 19 opens with the warm-up, none
+failed; the rows and their read are [`raw/round-3-mobile/dry-stand-in.jsonl`](raw/round-3-mobile/) and
+`dry-stand-in-read.txt`. Measured on the stand-in, medians, no interval under six pairs, so nothing is decided:
+
+| measure | view | exact | level |
+| --- | --- | --- | --- |
+| first picture, ms | 883 | 1 271 | 798 |
+| the window filled, ms | 2 697 | 9 246 | 9 359 |
+| the pass at 9.4 a second, median wait a step, ms | 189 | 3 514 | 1 586 |
+| goodput, Mbit/s | 22.5–23.5 | 27.8–28.1 | 27.7–27.9 |
+| data an open, MB (its own count) | 23.2 | 81.3 | 75.9 |
+
+* The kit's path holds end to end: the three deliveries opened from the host's view by `?delivery=`, the WebSocket through the
+  relay's TCP, the network report read and kept as numbers, each open's goodput and bytes, the data counted: 693 MB spent against
+  the 0.91 GB estimated, so the estimate is an upper bound as meant.
+* Against the predictions at ~28 Mbit/s (a check of the arithmetic, not of a mobile network): the exact window took ×3.4 the view's
+  (predicted ×4.6 on the wire alone: the fill is timed from the navigation, so the page's start, about 0.6 s in both arms here,
+  narrows the ratio; without it, ~8.6 s against ~2.1, ×4.1, derived);
+  the exact first picture +386 ms (predicted +0.5 s); the level's first picture before the view's (a quarter-size HTJ2K picture
+  decodes faster than AV1 in software here).
+* T: the WebSocket ahead on the first picture (−144 ms) and the fill (−322 ms) in both pairs, where §6 predicts a tie or
+  WebTransport ahead. Two pairs on a relay in one container decide nothing; the phone's pairs read it.
+* J: the press on frame 0 took ~1 s whether the fill ran or had ended (988 and 993 ms): the predicted ×2 did not show on the
+  relay. Either the exact frame's session does not wait behind the view's on this relay, or the press landed after most of the
+  window's 7 MB: the phone's rows read it.
+* Every step of every pass was over 100 ms in all three arms: this container decodes about one frame per step, so the pass
+  measures its decoder, not the link.
 
 ## Fixtures and limits
 
