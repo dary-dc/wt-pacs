@@ -103,6 +103,31 @@ class DevServer(unittest.TestCase):
             finally:
                 dev_server.Handler.exact = {}
 
+    def test_several_series_by_id(self):
+        """Under --series-dir each series scripts/series-root.sh wrote answers by its id, with the list of ids; an
+        unknown id, a dotted one, the bundles and the server's tree do not."""
+        with tempfile.TemporaryDirectory() as other:
+            studies, out = Path(other) / "studies", dev_server.ROOT / "target/several"
+            studies.mkdir()
+            for sid, n in [("a1", 3), ("b-2", 5)]:
+                (studies / f"{sid}.sbnd").write_text("BUNDLE")
+                (studies / f"{sid}.metadata.json").write_text(f'{{"frameCount": {n}}}')
+            (studies / "lone.sbnd").write_text("BUNDLE")
+            subprocess.run(["sh", str(Path(__file__).parents[1] / "scripts/series-root.sh"), studies, out, "https://h:4433/", "ab"], check=True)
+            dev_server.Handler.series_dir = out.resolve()
+            try:
+                self.assertEqual(self.get("/series/index.json")[2], b'["a1", "b-2"]\n')
+                self.assertEqual(self.get("/series/b-2/metadata")[2], b'{"frameCount": 5}')
+                self.assertEqual(self.get("/wt/a1/dev-transport.json")[2],
+                                 b'{"wt_url": "https://h:4433/id/6131", "cert_sha256": "ab", "client": "ts"}\n')
+                for path in ["/series/lone/metadata", "/series/../metadata", "/series/a.1/metadata", "/wt/zz/dev-transport.json",
+                             "/target/several/root/id/6131.sbnd"]:
+                    with self.subTest(path=path):
+                        self.assertEqual(self.get(path)[0], 404)
+                self.assertTrue((out / "root/id/622d32.sbnd").resolve().samefile(studies / "b-2.sbnd"))
+            finally:
+                dev_server.Handler.series_dir = None
+
     def test_a_catalog_and_a_page_are_revalidated(self):
         """Metadata and pages carry `no-cache` beside their validator; a module keeps heuristic caching."""
         for path, want in [("/series/metadata", "no-cache"), ("/client/page.html", "no-cache"), ("/client/module.js", None)]:
