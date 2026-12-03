@@ -4,7 +4,6 @@
  */
 import { transferOf, transferFrames } from "./frame-buffer.js";
 import { hasher } from "./xxh3.js";
-import { seriesDir, writeEntry } from "../view/frame-file.js";
 
 let codec = null;
 let toConsumer = null;
@@ -12,12 +11,10 @@ let queue = Promise.resolve();
 /** The series' XXH3-64 per frame, 16 hex digits, and the hasher; absent, every frame is unchecked. docs/FIXTURES.md §Frame digests */
 let digests = null;
 let xxh3 = null;
-/** Under the cache writer `decoders`: the series' directory, and each exact frame kept until the view asks its write. */
-let cache = null;
+/** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
+const now = () => performance.timeOrigin + performance.now();
 
-const abs = () => performance.timeOrigin + performance.now();
-
-/** Both codec modules: `init(config)`, then `decodeFrame(bytes, unit, preview, avoid, out)` → `{ info, sab, byteCount, range, route, refusal }`, `avoid` a route not to take, `out()` the next frame may start. */
+/** Both codec modules: `init(config)`, then `decodeFrame(bytes, unit, avoid, out)` → `{ info, sab, byteCount, range, route, refusal }`, `avoid` a route not to take, `out()` the next frame may start. */
 async function init(m) {
   transferFrames(m.pixels === "transfer");
   // Only an AV1 series loads AV1 code; which decoder takes a payload is chosen per payload. docs/av1/payload-format.md
@@ -25,16 +22,6 @@ async function init(m) {
   await codec.init({ ...m.decoder, groupLength: m.groupLength });
   digests = m.digests ?? null;
   if (digests) xxh3 = await hasher();
-  // Without OPFS the decoder still decodes: the view's cache stops at the first write it asks for.
-  if (m.cache && digests) cache = await seriesDir(m.cache.key).then((dir) => ({ dir, kept: new Map() }), () => null);
-}
-
-/** Paint first: the view asks once the frame has drawn, on the port the frame went out on. docs/adr/frame-path.md §3, *Built* */
-async function write(index) {
-  const f = cache.kept.get(index);
-  cache.kept.delete(index);
-  const ok = await writeEntry(cache.dir, index, f).then(() => true, () => false);
-  toConsumer.postMessage({ kind: "written", index, ok });
 }
 
 const hash = (sab) => xxh3.init().update(new Uint8Array(sab)).digest("hex");
@@ -47,7 +34,7 @@ async function checked(m, r) {
   if (got === want) return { ...r, exact: true };
   const first = `${r.route} gave ${got}, not ${want}`;
   try {
-    const again = await codec.decodeFrame(m.bytes, m, null, r.route);
+    const again = await codec.decodeFrame(m.bytes, m, r.route);
     const second = hash(again.sab);
     if (second === want) return { ...again, exact: true, mismatchOn: r.route };
     return { ...r, exact: false, reason: `${first}; ${again.route} gave ${second}` };
@@ -62,7 +49,6 @@ onmessage = async (e) => {
     toConsumer = m.toConsumer;
     try {
       await init(m);
-      if (cache) toConsumer.onmessage = ({ data }) => data.kind === "write" && write(data.index);
       postMessage({ kind: "ready" });
     } catch (err) {
       postMessage({ kind: "init-failed", reason: String(err?.message ?? err) });
@@ -74,16 +60,13 @@ onmessage = async (e) => {
 };
 
 async function decode(m, next) {
-  const stamps = { ...m.stamps, decodeStart: abs() };
-  const preview = (r) => toConsumer.postMessage({ ...picture(m, r, { ...stamps, decodeEnd: abs() }), preview: true }, transferOf(r.sab));
+  const stamps = { ...m.stamps, decodeStart: now() };
   try {
-    const r = await checked(m, await codec.decodeFrame(m.bytes, m, preview, undefined, next));
-    stamps.decodeEnd = abs();
-    const p = picture(m, r, stamps);
-    if (cache && p.exact === true) cache.kept.set(m.index, Object.assign(p, { writable: true }));
-    toConsumer.postMessage(p, transferOf(r.sab));
+    const r = await checked(m, await codec.decodeFrame(m.bytes, m, undefined, next));
+    stamps.decodeEnd = now();
+    toConsumer.postMessage(picture(m, r, stamps), transferOf(r.sab));
     // The wire buffer goes back to the transport's ring, where the next frame is read into it.
-    postMessage({ kind: "done", index: m.index, gen: m.gen, byteCount: r.byteCount, buffer: m.bytes.buffer }, [m.bytes.buffer]);
+    postMessage({ kind: "done", index: m.index, gen: m.gen, exact: r.exact, byteCount: r.byteCount, buffer: m.bytes.buffer }, [m.bytes.buffer]);
   } catch (err) {
     const reason = String(err?.message ?? err);
     postMessage({ kind: "failed", index: m.index, gen: m.gen, reason, buffer: m.bytes.buffer }, [m.bytes.buffer]);

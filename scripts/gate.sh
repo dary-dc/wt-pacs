@@ -86,6 +86,13 @@ run 1 sh deploy/web-files_test.sh
 step "scripts: README §Demo's pair starter serves the pair whole and stops with it"
 run 1 bash scripts/demo-pair_test.sh
 
+step "scripts: the demo's series, planned: the row's sets, each exact, level and Q 8 views, refusals by name"
+if "$PYTHON" -c "import numpy, xxhash" 2>/dev/null; then
+  run 1 env PYTHON="$PYTHON" bash scripts/demo-series_test.sh
+else
+  skip "the demo's series plan reads its sets through the ingest (PYTHON=... with ingest/requirements.txt)"
+fi
+
 step "client: build bundles + unit tests"
 run 1 bash client/transport/ts/build.sh
 run 1 bash -c 'cd client/transport/ts && sha256sum -c --quiet manifest.sha256 && echo "session.js rebuilt to its pin" \
@@ -101,7 +108,7 @@ run 1 node client/decode/wasm-glue.test.mjs
 run 1 node client/decode/xxh3.test.mjs
 run 1 node client/transport/downloader.test.mjs
 run 1 node client/transport/consumer.test.mjs
-run 1 node client/view/store-worker.test.mjs
+run 1 node client/transport/cache.test.mjs
 run 2 node client/decode/av1.test.mjs
 run 1 python3 server/dev-server.test.py
 run 1 bash server/scripts/gen_dev_cert_test.sh
@@ -115,8 +122,6 @@ run 1 node client/viewer/slider.test.mjs
 run 1 node client/view/depth-cut.test.mjs
 run 1 node client/view/view.test.mjs
 run 1 node client/view/view-worker.test.mjs
-run 1 node client/view/cache.test.mjs
-run 1 node client/view/store-worker.test.mjs
 run 1 node client/view/clock.test.mjs
 run 1 node lab/frame-clock/measure.test.mjs
 run 1 node lab/viewer/start-summary.test.mjs
@@ -133,10 +138,12 @@ run 2 node client/contract/run.mjs
 if [[ $browser -eq 1 ]]; then
   step "client: the downloader in headless Chromium, over each client — the clauses through it, and its dispatch order and per-decoder bound"
   run 12 bash client/contract/run_browser.sh
-  step "client: the viewer's page check — a complete, exact, drawn page, and the view worker's cache across tabs (headless Chromium)"
+  step "client: the viewer's page check — a complete, exact, drawn page, and the downloader's cache across tabs, both views (headless Chromium)"
   run 20 bash client/viewer/run_check.sh
-  step "client: a depth cut's 10-bit codes decode through WebCodecs, a group from its keyframe on, as dav1d's; a 12-bit stored form tried there first (headless Chromium)"
+  step "client: a depth cut's 10-bit codes decode through WebCodecs, a group from its keyframe on, as dav1d's; a 12-bit stored form to dav1d alone, its depth named (headless Chromium)"
   run 1 node client/decode/depth-cut.browser.mjs
+  step "scripts: a view over AV1 level 5 is checked through WebCodecs: the check passes a group, fails a short frame, a wrong size, dav1d's route (headless Chromium)"
+  run 1 bash scripts/av1-webcodecs-check_test.sh
   step "client: a crafted link to the viewer refused where lab/ is not served (headless Chromium)"
   run 1 node client/viewer/crafted.mjs
   step "client: the paint's fence settle waits for a heavy draw, the read as reference (SwiftShader)"
@@ -267,8 +274,6 @@ step "carrier: the resumable upload, mutual TLS, refusals, and the PCS's script 
 run 1 cargo test -p carrier --quiet
 step "sender: the package build from an exam tree, and the sender through the carrier and the PCS's script"
 run 1 cargo test -p sender --quiet
-step "carrier: the same upload over the experimental HTTP/3 listener"
-run 1 cargo test -p carrier --features quic --quiet
 step "common, ingest and tools: wire, envelope, reads from disk, series bundle, study DB, pack-series, check-fastpath and pacs-verify"
 run 1 cargo test -p fod -p frame-envelope -p from-disk -p series-bundle -p study-db -p pack-series -p check-fastpath -p pacs-verify --quiet
 step "ingest: the PACS receiver — every step, refusal and crash point (docs/adr/pacs-receiver.md)"

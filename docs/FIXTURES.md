@@ -404,6 +404,7 @@ stills against Pillow 11.3.0's PNG decoder (29/29). Dependencies: pydicom 3.0.1 
 | `syn2d_c` | synthesized 2D mammogram, L CC, R MLO, L MLO (an earlier algorithm) | 3 × 1996×2457 | 10 of 16 bits, unsigned | 0..1023 | CMB-BRCA, CC BY 4.0 | sound |
 | `syn2d_d` | synthesized 2D mammogram, four views (a later software version) | 4 × 2394×2850 | 12 of 16 bits, unsigned | 0..4095 | EA1141, CC BY 4.0 | sound |
 | `usb_cine` | breast ultrasound cine, B-mode, 25 frames/s, the first 64 of 515 frames, luma | 64 × 512² | 8-bit | 4..242 | BUVFM demo dataset, CC BY 4.0 | lossy-sourced |
+| `usb_cine_long` | the whole clip `usb_cine` is cut from, its first 64 frames `usb_cine`'s (pinned 2026-12-03, the demo's long clip) | 515 × 512² | 8-bit | 4..242 | BUVFM demo dataset, CC BY 4.0 | lossy-sourced |
 | `usb_cine_rgb` | breast ultrasound cine, tinted B-mode with colour annotations, 30 frames/s, the first 64 of 413 | 64 × 512² | 3 × 8-bit RGB | 0..255 | BUVFM demo dataset, CC BY 4.0 | lossy-sourced |
 | `usb_still` | breast ultrasound stills, B-mode, one scanner, every 276×305 image of the set | 29 × 276×305 | 8-bit | 4..235 | BUS-BRA, CC BY 4.0 | unknown |
 | `dbts_a1` | DBT slices, 1 mm, L CC, whole and uncropped, system A | 56 × 1142×1785 | 12 of 16 bits, unsigned | 0..3213 | EA1141, CC BY 4.0 | sound |

@@ -1,7 +1,7 @@
 # Test, lab and experiment code on the demo's product paths
 
 CLEAN-FIND, 2026-11-11, on the demo tip `claude/demo-fixes-0` `618e13c8`. Findings only: nothing is moved here, and
-every move waits for the owner's yes. Ranked by what each saves a reader who must explain the demo, essentials
+every move waits for the owner's yes. Ranked by what each saves a reader who must explain the demo path, essentials
 first. Read from the code; nothing below was measured, and no check was run for it (the "what proves" column names
 the checks a move must pass, not checks that passed).
 
@@ -36,7 +36,7 @@ The page is 334 lines. About 110 of them serve a check or a lab harness rather t
   `trace.test.mjs`, one `lab/viewer/view_run.sh` cell to show the ledger still reaches the harness, and the gate's
   `scripts/check_*absent*` steps. Mutant: delete the hooks' import — the page check must fail, the demo check pass.
 * **Size.** ~110 lines moved, ~10 added; viewer.js to ~230. Two files touched besides the new one (`index.html`'s
-  preload list, `deploy/web-files.sh`). Risk before 11-13: medium — the page is the demo; do it after FREEZE-E2E.
+  preload list, `deploy/web-files.sh`). Risk before 11-13: medium — the page is the demo path; do it after FREEZE-E2E.
 * **What it saves the reader.** The page then reads metadata → pair → connect → label → keys, top to bottom.
 
 ## 2. The view worker and the painter carry five lab settings through product signatures
@@ -56,8 +56,8 @@ In the demo none is set: `settle` is undefined, `watchWrites` false, `writer` no
 * **What proves.** `client/view/view.test.mjs`, `view-worker.test.mjs`, `controller.test.mjs`, the page check under
   `view=worker`, `lab/viewer/levers.test.mjs` (its refusals of worker-only settings under `view=page`).
 * **Size.** ~60 lines across four files if folded into one `lab` object; more if experiments are archived.
-  Risk before 11-13: medium (the worker path is VIEW-WORKER-CHECK's subject); after the demo.
-* **Saves.** The constructor a presenter opens shows what the product passes: meta, fill mode, size, emit.
+  Risk before 11-13: medium (the worker path is VIEW-WORKER-CHECK's subject); after 11-13.
+* **Saves.** The constructor a reader opens shows what the product passes: meta, fill mode, size, emit.
 
 ## 3. The downloader's and decoders' lab flags
 
@@ -70,8 +70,8 @@ itself: product). `decode/av1.js`: `mixed` (72, 81, the path `av1-mixed`), `oneP
   with it (`av1-webcodecs.js:152`, `av1.js:61`), the measurement kept on its line branch. `reuseCopyBuffer`: off by
   its measurement, `R stays off by default` — its branch (`av1-webcodecs.js:12, 19, 68`) can leave to the line branch.
   `mixed`, `startOnNeed`, `waitAhead`, `shortRuns`, `pixels`: lab settings with no decided default other than off;
-  they stay until their lines conclude, but `av1-mixed` is a third route the overlay can name, which a presenter
-  must explain only if it can appear — it cannot without `opts.mixed`.
+  they stay until their lines conclude, but `av1-mixed` is a third route the overlay can name, which a reader
+  must know of only if it can appear — it cannot without `opts.mixed`.
 * **What proves.** `client/decode/av1.test.mjs` (the `onePass` test at 176 becomes a test of the one path),
   `client/contract` (the dispatch rig), `depth-cut.browser.mjs`, the demo check's route (`--route av1-webcodecs`
   and `av1-dav1d`), TEST-MOBILE's route tests.
@@ -92,12 +92,12 @@ page with `?check=` (grep, 2026-11-11). `viewer/store.js` is listed twice (lines
 * **What proves.** `deploy/check_equivalence.sh` and `web-files_test.sh` (the image's file list), the page check on
   the dev host, and a new test that the image's page under `?check=1` reports a refusal, mutated by putting the
   files back.
-* **Size.** 2–3 entries and one test. Risk before 11-13: low (the demo runs on the dev host).
+* **Size.** 2–3 entries and one test. Risk before 11-13: low (the demo path runs on the dev host).
 * **Saves.** "Does the product run its own test?" gets the answer no.
 
 ## 5. L1: mainbase's lab paths under `lab/av1/decode/` on the demo tip
 
-The evening brief's L1 counts 40 paths and 3 337 lines on `core-next`. Counted here: **38 paths, 3 132 lines**,
+The brief's L1 counts 40 paths and 3 337 lines on `core-next`. Counted here: **38 paths, 3 132 lines**,
 added over `claude/core` (`git diff --shortstat origin/claude/core 618e13c8 -- lab/av1/decode`), in three folders:
 `breakdown/` (11), `merge-free/` (15, with `rows.json.gz` 575 KB and a WASM SIMD kernel under `s/`), `passes/`
 (12). All 38 are byte-identical on `claude/av1-unified-mainbase` `696c15d6`. Nothing in `client/` or `server/`
@@ -111,7 +111,7 @@ imports them; `docs/decode/README.md` links them 8 times (lines 2069, 2101, 2150
   `docs/decode/README.md` changed, the full gate (no product path imports them).
 * **Size.** One commit: 38 deletions, 8 link edits. Risk before 11-13: none to the product; it is the decision L1
   asks.
-* **Saves.** Little for a presenter (no demo path touches it); it saves a reviewer of `core…demo` 3 132 lines.
+* **Saves.** Little for a reader (no demo path touches it); it saves a reviewer of `core…demo` 3 132 lines.
 
 ## 6. The server: lab features compiled behind Cargo features, but the lab is in the workspace
 
@@ -122,7 +122,7 @@ default build refuses each lab flag (`main.rs:126`), and the gate checks the tel
 (`server/scripts/check_telemetry_absent.sh`). Six `lab/` crates are workspace members (`Cargo.toml:11–16`), so
 `deploy/Containerfile:21–32` copies their sources into the server image's build stage.
 
-* **Where it belongs.** The gating is sound and the demo build has none of it; nothing must move for the demo. For
+* **Where it belongs.** The gating is sound and the demo build has none of it; nothing must move for the demo path. For
   a reader: `lab-frame-cache` reaching into a lab crate by `#[path]` is the one product file that compiles lab
   source — if the frame cache's line has concluded (`docs/adr/disk-access.md` §13), it goes to its line branch and an
   archive tag. The four lab-only crates without a server dependency (`container-bench`, `window-harness`,
@@ -131,7 +131,7 @@ default build refuses each lab flag (`main.rs:126`), and the gate checks the tel
 * **What proves.** `cargo test -p series-server` default and per feature as `scripts/gate.sh:221–262` runs them,
   `check_telemetry_absent.sh`, the image's build, `deploy/check_equivalence.sh`.
 * **Size.** Workspace: ~10 manifest lines, 8 Containerfile lines, the gate's line 251. Frame cache: ~80 lines and a
-  feature. Risk before 11-13: low but it rebuilds the image; after the demo.
+  feature. Risk before 11-13: low but it rebuilds the image; after 11-13.
 * **Saves.** `server/src` holds no file named `lab_*` and the image build names no lab folder.
 
 ## 7. Smaller: lab pointers in product comments

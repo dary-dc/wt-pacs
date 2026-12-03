@@ -4,6 +4,117 @@ The product run unattended on one host: nginx serves the viewer, and the transpo
 Development and production run the same static host shape (`server/dev-server.py` here, the web image
 there), so the headers and the paths are tested in the thing that ships.
 
+## From an empty host to the internet
+
+A Linux host, x86-64 or ARM64, with a public address, a name (`DOMAIN`) pointing at it, and docker with its compose
+plugin (the distribution's packages or docker's own). Every step runs from the clone, as root or a user in `docker`.
+
+```bash
+DOMAIN=viewer.example.org            # its A record is this host's public address; no AAAA (the server binds ADDR alone)
+ADDR=203.0.113.7                     # the address on this host's interface for it (`ip addr`); 0.0.0.0 for every one
+TLS=/etc/wt-pacs/tls                 # gets cert.pem (the chain, leaf first) and key.pem for DOMAIN
+STUDIES=/srv/wt-pacs/studies         # <id>.sbnd and <id>.metadata.json, one pair a series
+FIRST=dbts_b1-q8-g8                  # one of those ids: the series the page preloads
+
+git clone https://github.com/dary-dc/wt-pacs && cd wt-pacs && git checkout <commit>
+docker compose -f deploy/compose.yml build                       # both images, built on this host for its architecture
+install -d -m 0755 "$TLS" "$STUDIES"
+cp -L /etc/letsencrypt/live/$DOMAIN/fullchain.pem "$TLS/cert.pem"  # or wherever the authority's files are: plain files
+cp -L /etc/letsencrypt/live/$DOMAIN/privkey.pem "$TLS/key.pem"
+chown 10001 "$TLS/key.pem" && chmod 0600 "$TLS/key.pem"           # the server's user reads it; nginx starts as root
+rsync -a <from>/ "$STUDIES"/ && chmod -R a+rX "$STUDIES"           # the series, coded elsewhere (§Several series)
+ufw allow 4433/udp && ufw allow 4433/tcp                         # WebTransport, and the WebSocket on the same port
+
+cat > deploy/.env <<EOF             # every later compose command reads it, from any shell: update and roll back keep it
+PUBLISH_ADDR=$ADDR
+WT_URL=https://$DOMAIN:4433/
+TLS_DIR=$TLS
+STUDIES=$STUDIES
+SERIES=$FIRST
+EVERY_SERIES=1
+EOF
+D="docker compose -f deploy/compose.yml -f deploy/compose.host.yml"
+$D up -d                             # start; `restart: unless-stopped` brings both back after a reboot
+$D logs -f server                    # the banner, each session; `web` for nginx
+$D down                              # stop
+for t in server web; do docker tag wt-pacs-$t wt-pacs-$t:previous; done      # before an update: keep the running images
+git fetch && git checkout <other commit> && docker compose -f deploy/compose.yml build && $D up -d   # update
+for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up -d                  # roll back
+```
+
+### Why each step
+
+* **The host's network for the transport** (the owner's decision, 2026-12-01): `compose.host.yml` puts `server` (and
+  `exact`) on it, binding `PUBLISH_ADDR` itself, with the WebSocket on (`--websocket`), so no userspace hop sits on the
+  data path ([`../docs/transport/network-mode.md`](../docs/transport/network-mode.md)). Without the override the ports
+  are published as before. `web` is published either way: 443 for the page, and 8765, plain HTTP, which a phone cannot
+  use (WebTransport needs a secure page) and which, published like 443, the firewall does not close (below).
+* **Open UDP 4433 and TCP 4433; 443 opens itself.** A published port goes around ufw, docker's documentation says:
+  "When you publish a container's ports using Docker, traffic to and from that container gets diverted before it goes
+  through the ufw firewall settings" (docs.docker.com, *Packet filtering and firewalls*, 2026-12-03). The host-network
+  server is not published, so the firewall governs it. Nothing can stand in front of the transport: it is QUIC on UDP and
+  nginx has no QUIC upstream (below), so the browser dials `DOMAIN:4433` itself.
+* **One certificate for the page and the sessions.** `TLS_DIR` is mounted into `web` and, at `/supplied`, into each
+  server, which then pins no hash: the browser verifies the chain, as it must for a WebSocket. It must come from an
+  authority the browser knows: Chromium refuses an unknown root on QUIC (`ERR_QUIC_CERT_ROOT_NOT_KNOWN`, below) where it
+  accepts one on TCP. **Renewal**: copy the renewed files in as above and `$D restart server web`; `RESTART_AFTER` restarts
+  only the server, and nginx keeps the old file until its own restart (a renew hook does both). The development certificate
+  (a 10-day self-signed one, pinned by hash, minted at each start when `TLS_DIR` holds none) is for a host without a name
+  and its loopback: no WebSocket can use it.
+* **ARM64**: the four base images are pinned by multi-platform digests that carry `linux/arm64`, and the WASM client's
+  build fetches binaryen for the builder's architecture, so the same `build` should run there (*derived*: an emulated ARM64
+  build of the web image was started here and not run to its end). A server compiled off the host:
+  §A server compiled outside the image, and `build-arm64.sh`.
+
+## The checks from outside
+
+From another machine, with the clone (for the page check: Node 22 and playwright's Chromium, `NODE_PATH=$(npm root -g)`).
+Each is one command and the answer expected.
+
+| check | command | expected | if not |
+| --- | --- | --- | --- |
+| the page | `curl -sSI https://$DOMAIN/` | `HTTP/2 200`, `cross-origin-embedder-policy: require-corp`, `server: nginx` | no answer: 443 or the name; a certificate error: `TLS_DIR`'s chain |
+| the list | `curl -sS https://$DOMAIN/series/index.json` | `["<id>", ...]`, every series | `[]` or an id missing: `STUDIES`' files (an id over 22 characters, or no `.metadata.json`) |
+| a series' transport | `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `"wt_url": "https://$DOMAIN:4433/id/…"`, `"cert_sha256": ""` | a hash: no certificate reached the server (`/supplied`); another host: `WT_URL` |
+| the WebSocket | `curl -sS -o /dev/null -w '%{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://$DOMAIN:4433/` | `101` | a timeout: TCP 4433 closed; a certificate error: the server's certificate |
+| a series to its end over UDP, every frame exact | `node client/viewer/check.mjs --url "https://$DOMAIN/?series=$FIRST" --decoder htj2k` | `every frame complete, exact and drawn` | `Opening handshake failed`: UDP 4433 closed, or the root unknown to Chromium (the server logs `certificate unknown`) |
+| the same over the WebSocket | `… --url "https://$DOMAIN/?series=$FIRST&client=ws" --decoder htj2k --client ws` | the same | `WebSocket dial failed (code 1006)`: TCP 4433, or a certificate the browser does not trust |
+
+`--decoder` names the series' codec: `htj2k`, or `av1` for a coded view. The check compares every frame's XXH3 with the
+digest its metadata carries, so *exact* is a byte check, not a look.
+
+## What goes wrong
+
+* **A start that loops** (`$D ps` shows `restarting`): `$D logs server`. `SERIES` not among `STUDIES`' ids (the start
+  copies its transport file, *derived* from `server-start.sh`), a key the server's user cannot read, or `MEMLOCK`/`NOFILE`
+  above what the daemon allows (`error setting rlimit`, §Container settings).
+* **`bind` refused**: `PUBLISH_ADDR` is not an address of this host's interfaces. A cloud host behind one-to-one NAT has
+  a private address there and the public one only in DNS: bind the private one, or `0.0.0.0`.
+* **The page loads, no picture**: the browser's console names the refusal; most often UDP 4433 closed on the path (a
+  network that drops UDP), which `?client=ws` works around over TCP.
+* **The old certificate after a renewal**: one service not restarted (above).
+* **A page that runs the previous build's modules** after an update: heuristic caching, below (*What must be preserved
+  exactly*); a reload after a tenth of the old build's age, or a private window, shows the new one.
+
+*Run 2026-12-03 in a cloud container* (x86-64, 4 cores, Docker 29.9.3, compose 5.7.1, cgroup v1), from nothing: both
+images built (`REGISTRY=mirror.gcr.io/library`, a TLS-inspecting proxy's CA as `BUILD_CA`), the sequence above with
+`DOMAIN=demo.test` resolving to the host's second address (192.0.2.2) and a certificate from a test authority trusted in
+Chromium's NSS store, `MEMLOCK=8388608 NOFILE=20000` (the sandbox's limits), two series of the gate's 16-bit grey HTJ2K
+frame (3 and 7 frames, 115 and 269 kB). Every check above passed from that address in playwright's Chromium (1.63): 3/3
+and 7/7 exact over WebTransport and 7/7 over the WebSocket, the upgrade 101; a renewal (a new leaf, `restart server
+web`) served the new serial on 443 and on 4433; tagging, `down`, re-tagging and `up -d` brought both back. **Chromium
+accepted the test authority on TCP and refused it on QUIC** (the server logged `error 46 … certificate unknown`; the
+page, `Opening handshake failed`): its proof verifier sets `ERR_QUIC_CERT_ROOT_NOT_KNOWN` when a chain "does not chain
+to a known root and the origin connected to is not on a list of domains where unknown roots are allowed"
+(`net/base/net_error_list.h`, `net/quic/crypto/proof_verifier_chromium.cc`, chromium/src `dc012de0`); the QUIC checks
+passed with `--webtransport-developer-mode`, which lifts that rule for WebTransport alone. A public authority's
+certificate needs no flag (*derived*, not run). Each fix was mutated: without the `/supplied` mount the WebSocket check
+fails (1006); with the check's old URL join, `?series=` is lost and no result comes.
+*Not run here*: a public name and a real authority's renewal; the host's firewall (no ufw in the container); the ARM64
+build to its end (above, *ARM64*); rootless podman with `compose.host.yml`.
+
+## The shape
+
 ```text
                  ┌──────────── web (nginx 1.29) ────────────┐
  browser ─ HTTPS 443 / HTTP 8765 ─▶ /  /client/**  /series/metadata  /wt/dev-transport.json
@@ -19,14 +130,12 @@ there), so the headers and the paths are tested in the thing that ships.
 
 **nginx is not in the transport's path and cannot be.** The server speaks WebTransport over QUIC on UDP 4433
 and nginx has no QUIC upstream, so the browser dials it directly, as in development. No data-path number can
-move because of anything here. TCP 4433 is published for the WebSocket fallback, but `server-start.sh` passes no
-`--websocket`, so nothing answers there unless the `server` service is given `command: ["--websocket"]`.
+move because of anything here. TCP 4433 carries the WebSocket fallback, which `compose.host.yml` turns on (`--websocket`); without that
+override `server-start.sh` passes no `--websocket`, so nothing answers there unless the `server` service is given `command: ["--websocket"]`. A page
+chooses it with `?client=ws` (an optimal-quality series' exact frames too, so `exact` needs the flag as well), and only on a certificate the browser trusts: a WebSocket cannot pin the dev
+certificate's hash ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client).
 
-**The network mode is open.** `ports:` puts rootless podman's pasta, a userspace hop, between the path and the
-server; host networking for `server` and `exact` is proposed, unmeasured, in
-[`../docs/transport/network-mode.md`](../docs/transport/network-mode.md), with the check that would decide it.
-
-## Run it
+## Run it, on one host
 
 From a fresh clone or a `git archive` of one, with docker (podman: §With podman, rootless, below):
 
@@ -43,7 +152,7 @@ rebuilds them against (owner's decision D2, 2026-10-21), so the deploy host buil
 `STUDIES` holds what the DICOM ingest writes, `$SERIES.sbnd` and `$SERIES.metadata.json`
 ([`../docs/FIXTURES.md`](../docs/FIXTURES.md) §From DICOM); without it, the 151-byte smoke series baked into both
 images is served, whose frames are placeholders that do not decode. Open `http://127.0.0.1:8765/`. Off this host,
-the page needs TLS:
+the page needs TLS, and its certificate serves the sessions too, so it names `WT_URL`'s host (§From an empty host):
 
 ```bash
 PUBLISH_ADDR=203.0.113.7 WT_URL=https://203.0.113.7:4433/ TLS_DIR=/etc/wt-pacs/tls \
@@ -60,15 +169,35 @@ STUDIES=... SERIES=dbts_a1-q8-g8-cut EXACT_SERIES=dbts_a1 docker compose -f depl
 
 Off this host, add `EXACT_WT_URL=https://203.0.113.7:4434/` beside `WT_URL`.
 
+**Several series.** With `EVERY_SERIES=1` one server serves every `<id>.sbnd` of `STUDIES` that has its
+`<id>.metadata.json`: `/` lists them all and the page opens one by `?series=<id>`, with a link back to the list
+([`../client/README.md`](../client/README.md) §The viewer, *Several series*). `SERIES` still names the series of
+`/series/metadata` and `/wt/dev-transport.json`, which the page preloads. At each start, with `EVERY_SERIES` or without,
+`server-start.sh` empties the `transport` volume, so an earlier start's series are neither listed nor served; then
+`scripts/series-root.sh` writes into it the server's root
+(`root/id/<the id's bytes in hex>.sbnd`, links into `/studies`, an id over 22 characters skipped by name), each id's
+`metadata.json` and `dev-transport.json`, and `index.json`, every file readable by the web container's user; nginx
+answers `/series/<id>/metadata`, `/wt/<id>/dev-transport.json` and `/series/index.json` from there and nothing else of
+it, and serves the list at `/` while `index.json` is there. An AV1 view's exact and level
+series are served by the same server, so neither `--profile pair` nor `EXACT_SERIES` is needed:
+
+```bash
+STUDIES=... SERIES=dbts_b1-q8-g8 EVERY_SERIES=1 docker compose -f deploy/compose.yml up -d   # http://127.0.0.1:8765/
+```
+
+Not run here through a container (no runtime with a daemon in the session that built it): `deploy/server_start_test.sh`
+checks the start's files and the server's arguments, and `check_equivalence.sh --local` the nginx template's paths.
+
 | variable | default | what |
 | --- | --- | --- |
 | `STUDIES` | `../fixtures/us_cine_smoke` | the host directory mounted read-only at `/studies` in both containers |
 | `SERIES` | `us_cine_smoke` | the series served: `$STUDIES/$SERIES.sbnd` and `$SERIES.metadata.json` |
-| `PUBLISH_ADDR` | `127.0.0.1` | the address 8765, 443, 4433 and 4434 (UDP and TCP) are published on |
+| `PUBLISH_ADDR` | `127.0.0.1` | the address 8765, 443, 4433 and 4434 (UDP and TCP) are published on; with `compose.host.yml`, the address the servers bind |
 | `WT_URL` | `https://127.0.0.1:4433/` | the address the transport file tells the browser to dial, and an origin besides the page's that web's policy lets it connect to |
+| `EVERY_SERIES` | none | `1`: every series of `STUDIES` from one server, by `?series=<id>` (§Several series) |
 | `EXACT_SERIES` | none | with `--profile pair`, the exact series of the optimal-quality `SERIES`, served by the `exact` service on 4434 |
 | `EXACT_WT_URL` | `https://127.0.0.1:4434/` | the `exact` service's `WT_URL`, the second origin web's policy names when `EXACT_SERIES` is set |
-| `TLS_DIR` | `./no-tls` (none) | `cert.pem` (the chain) and `key.pem` for the page; absent, web speaks HTTP on 8765 alone |
+| `TLS_DIR` | `./no-tls` (none) | `cert.pem` (the chain) and `key.pem`, for the page and, at `/supplied`, for each server's sessions, which then pin no hash; it must name `WT_URL`'s host. Absent, web speaks HTTP on 8765 alone and each server mints its own |
 | `TLS_PORT` | `443` | the host port published for web's 443 |
 | `RESTART_AFTER` | `9d` | the server exits after this and is restarted with a new certificate |
 | `CLIENT` | `ts` | the client the page loads, `ts` or `wasm`, named in the transport file; a restart switches it ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client) |
@@ -113,7 +242,7 @@ docker run --rm --cpuset-cpus 0 --memory 8g -v "$PWD":/src -v "$HOME/.cache/wt-p
   docker.io/library/rust:1.97-bookworm@sha256:0e2bcaef56d041a486784e54104a81aebe0da44bd03019bd70bc0401e42e4a97 \
   cargo build --release --locked -p series-server
 STAGE=$(mktemp -d)
-cp target/release/series-server deploy/server-start.sh "$STAGE"/ && cp -r fixtures/us_cine_smoke "$STAGE"/
+cp target/release/series-server deploy/server-start.sh scripts/series-root.sh "$STAGE"/ && cp -r fixtures/us_cine_smoke "$STAGE"/
 docker build -f deploy/Containerfile.prebuilt -t wt-pacs-server "$STAGE"   # the image `compose up` runs, given no `--build`
 ```
 
@@ -223,7 +352,8 @@ connect-src 'self' ${WT_ORIGINS}; object-src 'none'; base-uri 'none'; frame-ance
 ```
 
 `WT_ORIGINS` is `WT_URL`'s scheme, host and port, which the page dials over WebTransport, and `EXACT_WT_URL`'s when
-`EXACT_SERIES` is set.
+`EXACT_SERIES` is set; each also as `wss:`, which `?client=ws` dials: Chromium (Playwright's 1.63 build, 2026-12-02)
+refused `wss://h:p/` under `connect-src https://h:p` and allowed it with `wss://h:p` listed (measured).
 `'unsafe-eval'` is the decoders' glue, evaluated through `new Function` (`client/decode/wasm-glue.js`), and lets
 WebAssembly compile; the inline `<style>` is the page's. `dev-server.py` sends the same policy on the viewer's page
 alone, connecting anywhere on loopback, where the lab's relays and collectors listen; the lab's pages, which share

@@ -373,7 +373,7 @@ same endpoint takes a one-shot upload (`Upload-Complete: ?1` on the `POST`), so 
 Pinned to interop version 10, since we own both ends. **HTTP/3 is not built**; when §11.5 and the ADR's M5 call for it,
 it is the same handler behind a second listener on its own UDP port. (*2026-10-26:* built, following the owner's
 direction of one handler with its listeners chosen by configuration at start; the cargo feature and the experimental
-label are this build's choices, §12.4.)
+label are this build's choices, §12.4. *2026-12-01:* removed, §12.4.)
 
 **The deciding reason.** In HTTP the reply and the resume are the application's, not the transport's: written once,
 they work the same over TCP and QUIC (RFC 9110 defines the semantics "shared by all versions"; tus 1.0 "does not depend
@@ -476,8 +476,8 @@ Received is rsync's exit status after its whole-file checksum. QUIC: none, ever.
 hospital, each key restricted to one directory (rsync's `rrsync`, not read), plus a watcher that ignores rsync's
 temporary names. The least code on both sides (*estimated*), and the wrong reachability: 22/TCP out is opened per
 site, if at all, and a proxy-only site cannot use it (ADR §3, *inference*).
-*Corrected 2026-10-28:* not ruled out: the team meeting of 2026-10-28 reopened rsync for PCS → PACS (the PCS's
-tree, a trigger after it, a status file pulled back); it is open with the team (the design state, `pacs-receive-design.md`, #168).
+*Corrected 2026-10-28:* not ruled out: rsync for PCS → PACS was reopened on 2026-10-28 (the PCS's
+tree, a trigger after it, a status file pulled back); it is open (the design state, `pacs-receive-design.md`, #168).
 
 **(e) An upload protocol on our WebTransport server.** QUIC is the viewer's transport, so the server is there; the
 upload is not: offsets, completion, the reply and limits are ours to specify. TCP needs the WebSocket mapping, as for
@@ -512,7 +512,7 @@ with less checking. DICOMweb's STOW-RS carries instances, not a package, and res
 * **Adds** what the PCS builds: a curl script, not a Rust or C HTTP stack, and an HTTP/3-capable curl only where QUIC
   is enabled; and a stall timeout, since detection, not reconnection, is most of a drop's cost.
 * **Adds** a bound for "resume is needed": T ≤ M / 10 (§11.2), and a fair reading of rsync: a reply over ssh is
-  possible; reachability and the absent QUIC path are what rule it out (*corrected 2026-10-28:* reopened by the team,
+  possible; reachability and the absent QUIC path are what rule it out (*corrected 2026-10-28:* reopened,
   §11.3d).
 * The ADR's §3 and M3 cite draft -14; this file's §7 read -13. -14's change log removed integrity digests; the
   package hash in the name covers it either way (ADR §6).
@@ -539,7 +539,8 @@ the PCS** (latency per package, not throughput), the testbed's ceiling reported 
 2. Where the endpoint runs: its own process on its own address, or inside `series-server`? *Default: its own
    process* — it unpacks untrusted input, and the viewer's server and its patched QUIC stack stay as they are.
 3. The HTTP/3 listener: *default: not built* until C1, D1 and M5 call for it. (*2026-10-26:* built after the
-   owner's direction; off unless compiled with its feature and started with `--quic`, this build's choice: §12.4.)
+   owner's direction; off unless compiled with its feature and started with `--quic`, this build's choice: §12.4.
+   *2026-12-01:* removed from the tree, §12.4.)
 4. Will the PACS keep packages in an object store? *Default: no* (local disk, as [`../adr/disk-access.md`](../adr/disk-access.md)
    assumes), so (f) stays out.
 5. The largest package a PCS may send (`Upload-Limit` max-size): *default: 8 GiB*, a placeholder until sites report
@@ -791,7 +792,7 @@ simpler mechanism; it is a cheaper way to read the same one. It is worth having 
 handshakes a day per pending package while the receiver is down, and one list per site per interval replaces them
 (*estimated*). It needs one more route on the carrier (*inference*), and the per-package `GET` stays as the
 contract, as §11.9 concluded for push. rsync as the carrier is ruled out by §11.3d on reachability, not by this
-section. *Corrected 2026-10-28:* rsync is open again with the team (§11.3d).
+section. *Corrected 2026-10-28:* rsync is open again (§11.3d).
 
 **At-least-once with idempotent storing** is what the built design already is. The PCS sends until it has a verdict;
 the receiver runs a repeat as a no-op and answers `stored` (pacs-receiver §3, Idempotent). The reply is what stops the
@@ -941,12 +942,14 @@ bypass list (ADR §10).
 One handler, `Carrier::handle`, written against `http::request::Parts` and a stream of content chunks; each listener
 is an adapter of a few dozen lines.
 
-* **TCP, always:** HTTP/1.1 on hyper 1.12.0 over tokio-rustls, `--tcp` (default `[::]:443`).
-* **QUIC, experimental:** built with `--features quic`, started with `--quic <udp address>`: HTTP/3 on h3 0.0.8 and
+* **TCP, the one listener:** HTTP/1.1 on hyper 1.12.0 over tokio-rustls, `--tcp` (default `[::]:443`).
+* **QUIC, removed 2026-12-01** (the owner's yes to R5 of `simplify-fable.md` §6.2, on `claude/simplify-audit-1130`;
+  TCP is the link). Its last commit is `014822c5e` (`014822c5e:carrier/src/quic.rs`); a resume restores it from
+  there. As it was: built with `--features quic`, started with `--quic <udp address>`: HTTP/3 on h3 0.0.8 and
   h3-quinn 0.0.10 over the workspace's quinn 0.11.11 (patched, `patches/`), the same TLS configuration with ALPN `h3`,
   so the same pins hold. It is labelled experimental, and logs so at start, because h3's README says "still very
   experimental … the API could change" and no h3 release has followed 2025-05-06; the one HTTP/3 client it has met is
-  h3's own, in `carrier/tests/quic.rs`, on loopback; and no PCS can use it with stock curl, which has no HTTP/3 in
+  h3's own, in `014822c5e:carrier/tests/quic.rs`, on loopback; and no PCS can use it with stock curl, which has no HTTP/3 in
   8.5.0 (§11.3a). Nothing says it is worth building: §11.5's C1 decides that, and §11.6 question 3's default (not
   built) now reads "built, off by default".
 
@@ -986,7 +989,8 @@ receiver's when it opens the metadata member (design-state §3 step 4).
 
 ### 12.7 Tests, each mutated
 
-`cargo test -p carrier` (and `--features quic` for the last row); in `scripts/gate.sh`. Each claim was broken on
+`cargo test -p carrier` (and `--features quic` for the last row, removed with the listener 2026-12-01, §12.4); in
+`scripts/gate.sh`. Each claim was broken on
 purpose and its test failed; the code was then restored.
 
 | test | claim | the mutation it catches |
@@ -1005,7 +1009,7 @@ purpose and its test failed; the code was then restored.
 | `pcs::the_script_resumes_after_a_stall` | a link that goes silent both ways: curl's own stall timeout ends the request (`curl: (28)`), the resume ends the carrier's still-open one | no `--speed-time`; no supersede |
 | `pcs::the_script_resends_once_on_a_refusal` | `refused retry` then `committed` is exit 0 after two arrivals; two refusals are exit 3 and no third send | the script never resending; resending without end; the carrier refusing every resend |
 | `pcs::the_script_sends_a_committed_package_once` | a second run answers `committed` with nothing uploaded | duplicates not detected |
-| `quic::http3_carries_the_same_upload` | over HTTP/3: strangers refused, careful creation, a connection closed mid-`PATCH`, the offset on a new connection, completion, the poll | `HEAD` always answers offset 0 |
+| `quic::http3_carries_the_same_upload` (removed 2026-12-01, §12.4) | over HTTP/3: strangers refused, careful creation, a connection closed mid-`PATCH`, the offset on a new connection, completion, the poll | `HEAD` always answers offset 0 |
 
 The stand-in receiver in `carrier/tests/pcs.rs` follows §12.2's contract and refuses as final any package not
 byte-equal to what was sent, so a wrong splice cannot pass as `committed`.
@@ -1023,8 +1027,12 @@ byte-equal to what was sent, so a wrong splice cannot pass as `committed`.
 7. The script always creates carefully (one request more than a one-shot): *default: yes*, a fiber site may switch
    to the one-shot `POST` with `Upload-Complete: ?1` and no resume (§11.2).
 8. The QUIC listener: *default: compiled only with `--features quic`, not started without `--quic`*, until C1.
+   *2026-12-01:* removed (§12.4); C1 would restore it from `014822c5e`.
 
 ## 13. Which QUIC carries the upload
+
+*2026-12-01:* (a), as built, is removed from the tree (§12.4); where this section reads `carrier/src/quic.rs` or
+`--features quic`, read them at `014822c5e`.
 
 *2026-10-26. Theory only: read from sources and from the libraries' code, nothing built, nothing timed. The owner's
 question: when a site's build includes QUIC, which implementation should carry the PCS→PACS upload, given that h3 0.0.8
@@ -1059,7 +1067,7 @@ quic.md §4 covers an upload, and its facts are reused here at their point of us
   streams is application specific and described for HTTP/3 in [QUIC-HTTP]"; §8: "Applications using QUIC are required
   to register an ALPN token". Raw QUIC means an ALPN and a stream mapping of ours; the upload's semantics (create,
   offset, append, status) stay what §12.1 defines.
-* **The listener as built leaves quinn's receive window at its default.** `carrier/src/quic.rs` builds
+* **The listener as built leaves quinn's receive window at its default.** `014822c5e:carrier/src/quic.rs` builds
   `quinn::ServerConfig::with_crypto` with no `TransportConfig`, so the stream window is quinn's 1.25 MB
   ([`../native/quic-compared.md`](../native/quic-compared.md) §6): an upload is capped at 200 Mbit/s at 50 ms,
   100 at 100 ms and 67 at 150 ms (D: 1.25 × 10⁶ × 8 ÷ RTT), where §4's TCP receiver on kernel ≥ 6.16 reaches ~895
@@ -1172,7 +1180,7 @@ endpoint behind stock curl.
 **Keep TCP as it is: HTTP/1.1 on hyper, stock curl at every site.** For a site whose build includes QUIC:
 
 1. **Not h3 as the default.** (a) stays behind its feature and off unless started, as §12.4 has it; nothing more is
-   invested in it.
+   invested in it. (*2026-12-01:* (a) removed from the tree, §12.4.)
 2. **If QUIC is built for its controller** (§8 condition 3: a lossy path where the site's kernel cannot run BBR),
    **b1: raw QUIC on quinn with our minimal framing, and our client at that site only.** It is the one option that
    removes h3, gives the site a controller we choose (curl's CUBIC cannot be changed, §13.1), lets the sender ask for
@@ -1261,7 +1269,7 @@ Fetched or read 2026-10-26; repositories at the commit or tag named, read from g
 * **Thruflux** (samsungplay/Thruflux) at `a9f51b1` (2026-06-12; tag 0.4.2-beta, 2026-05-22): `README.md`,
   `vcpkg.json`, `LICENSE`, `receiver/ReceiverStream.hpp`, `receiver/ReceiverConfig.hpp`, `sender/SenderStream.hpp`,
   `sender/SenderConfig.hpp`.
-* **This repository:** `carrier/Cargo.toml`, `carrier/src/quic.rs`, `carrier/src/upload.rs`; `Cargo.lock`;
+* **This repository:** `carrier/Cargo.toml`, `014822c5e:carrier/src/quic.rs`, `carrier/src/upload.rs`; `Cargo.lock`;
   `cargo tree -p carrier -e normal` with and without `--features quic`; [`../native/quic.md`](../native/quic.md) §2,
   §4 and [`../native/quic-compared.md`](../native/quic-compared.md) §3.2, §4.1, §6 (read on `claude/arm64-server-build`,
   identical here); [`../adr/pcs-transfer.md`](../adr/pcs-transfer.md) §3; this file §2, §4, §5, §8, §11, §12.
@@ -1295,7 +1303,7 @@ good listener. Labels as in §11: **source** (pinned in §14.7), **estimated** (
   the client's `http1.rs:150–152`), which `hyper_util`'s `TokioIo` makes of either.
 * **The handler is already transport-free.** `Carrier::handle(site, http::request::Parts, impl Content)`
   (`carrier/src/upload.rs` on #164) is called by both listeners; each listener is an adapter of ~90 lines
-  (`tcp.rs` 90, `quic.rs` 88, counted with `wc -l`).
+  (`tcp.rs` 90, `quic.rs` 88, counted with `wc -l`; *2026-12-01:* `quic.rs` removed, §12.4).
 * **What differs is under the stream, not in it:** who picks the congestion controller (the sender, RFC 9002 §7,
   §13.1), the windows (the receiver's, RFC 9000 §4), whether the connection survives an address change (QUIC: "The use
   of a connection ID allows connections to survive changes to endpoint addresses", RFC 9000 §9), and reachability

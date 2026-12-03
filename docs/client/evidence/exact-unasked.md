@@ -23,7 +23,7 @@ so there the view is what the reader reads, and option A's safety argument (`vis
 from a dwell to *✓ Lossless*") does not hold (**derived**). A whole series behind the view is C2, already a no
 (`delivery-per-link` item 3); a window of ±1 triples the bytes for neighbours that come 0.2–7 s later (§3.3).
 
-**The owner's yes or no**, one line for the weekend brief's table: *the exact frame on a dwell — one frame, after the
+**The owner's yes or no**, in one line: *the exact frame on a dwell — one frame, after the
 fill, `T`d a lab lever until a reader's scroll log sets it — built as a draft PR named for the decided approach it
 extends?* Recommended **yes**. A yes extends "the exact HTJ2K frame on an explicit Lossless request" (program §Decided
 approaches) by one case and queues one build row and its review; a no leaves the exact frame on request only, as

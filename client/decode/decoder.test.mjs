@@ -75,7 +75,7 @@ check((await frameUnder(undefined)).m.pixels instanceof SharedArrayBuffer, "a la
 /** The next frame starts once its codec says the one before it is out, before that one is delivered; both are delivered. */
 {
   const STUB = `export async function init() {}
-export async function decodeFrame(bytes, unit, preview, avoid, out) {
+export async function decodeFrame(bytes, unit, avoid, out) {
   globalThis.__started.push(unit.index);
   if (unit.index === 0) out?.();
   await globalThis.__gate;

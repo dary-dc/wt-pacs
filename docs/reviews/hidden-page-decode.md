@@ -8,7 +8,7 @@ run on a phone; the fix's evidence is the node test below.
 
 ## What the trace shows
 
-`docs/phone-rows/raw/beacon-wifi-8766.jsonl`, load `2ed36cb0`:
+`4e492c92:docs/phone-rows/raw/beacon-wifi-8766.jsonl` (removed from the tree since), load `2ed36cb0`:
 
 * Frames 0, 8 and 16, the keyframes of the first three groups, all reached the page through `av1-webcodecs`, each
   with a decode time of 17.6–18.1 s. The decode time is `decodeEnd − decodeStart`, both stamped inside the decoder

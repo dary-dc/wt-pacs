@@ -89,7 +89,7 @@ smoke fixture `us_cine_smoke`'s metadata, the dev certificate made or renewed, n
 9. **`dev-server.py --series` names a fixture folder, not a series it serves.** `dev-server.py:87, 44`: with no
    `--metadata`, `/series/metadata` is `fixtures/<name>/metadata.json` (default `us_cine_smoke`, the gate's smoke
    series); the frames come from `series-server`. README §Demo always sets `--metadata`, so the default never shows
-   in the demo; a presenter who forgets it sees the smoke cine's metadata against a DBT server. **Stays a developer
+   in the demo; a user who forgets it sees the smoke cine's metadata against a DBT server. **Stays a developer
    aid**; a name question for NAMES-FIND (`names.md`). Risk: none until renamed.
 
 10. **The rest are product or developer options in their right place.** `series-server`: `--port`, `--series`,

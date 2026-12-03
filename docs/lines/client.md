@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-02 (preview against preview pre-registered, PREVIEW-PROTOCOL, and reviewed, two blockers, PREVIEW-PROTOCOL-REVIEW, both closed by PREVIEW-PROTOCOL-FIX, re-reviewed with no blocker by PREVIEW-PROTOCOL-FIX-REVIEW; the three deliveries switchable from the URL, FIT-SWITCH), 2026-12-01 (PR 438 carried into the evaluation release, RELEASE-FIX-438; a frame over the texture limit refused, RELEASE-TEXTURE; a group probed once, at its keyframe, RELEASE-FIX-LAYOUT), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
+Last verified 2026-12-03 (the scroll's backlog re-reviewed blind, B1 closed, no blocker, PR 478 merged into `claude/eval-release`, SCROLL-BACKLOG-FIX-REVIEW; the scroll's backlog reviewed, one blocker (a partly kept store's fill 7–22 % slower), SCROLL-BACKLOG-REVIEW; fixed, only kept or in-hand frames counted against the read bound, every cell a tie, SCROLL-BACKLOG-FIX; the scroll's backlog: the cache read as the decoders free at G = 1, a frame the reader left dropped from the queue, timed on a node stand-in, SCROLL-BACKLOG; the demo's sets reviewed, made again byte for byte, every id opened by `?series=`, no blocker, PR 479 merged into `claude/eval-release`, SEVERAL-SERIES-SETS-REVIEW; the demo's sets made, SEVERAL-SERIES-SETS; several series re-reviewed, B1 closed, no blocker, PR 476 merged into `claude/eval-release`, SEVERAL-SERIES-FIX-REVIEW; a host of several series opens on their list, its default transport file readable by the web container, SEVERAL-SERIES-FIX; several series of one host, `?series=<id>`, SEVERAL-SERIES; the closed settings' merge re-read, no blocker, PR 461 merged into `claude/eval-release`, SIMPLIFY-BUILD-SETTINGS-FIX-REVIEW; the closed settings removed, PR 461 brought up to the release again, SIMPLIFY-BUILD-SETTINGS-FIX; the three deliveries re-reviewed, B1 closed, no blocker, PR 474 merged into `claude/eval-release`, `view` still the default, FIT-SWITCH-FIX-2-REVIEW), 2026-12-02 (a late level picture no longer evicts a whole, FIT-SWITCH-FIX-2; the three deliveries brought up to the release, FIT-SWITCH-FIX; the live metrics panel re-reviewed, no blocker, PR 470 merged into `claude/eval-release`, DEMO-METRICS-FIX-2-REVIEW; the live metrics panel moved onto the one view after PR 466, re-timed, DEMO-METRICS-FIX-2; re-reviewed, B3, DEMO-METRICS-FIX-REVIEW; the live metrics panel brought up to the release, one count each from the release's own, DEMO-METRICS-FIX; the live metrics panel, `?metrics=1`, DEMO-METRICS; window v0's refusal reviewed, no blocker, PR 472 merged, WINDOW-V0-SWAP-REVIEW; window v0 not swapped in, refused by its rule, stays behind `?window=v0`, WINDOW-V0-SWAP; window v0 timed, refused by its rule, WINDOW-V0-TIMED; one view re-reviewed, no blocker, PR 466 merged into `claude/eval-release` over PR 462, SIMPLIFY-BUILD-VIEW-FIX-REVIEW; one view, the view worker, rebuilt over the release, SIMPLIFY-BUILD-VIEW-FIX; one view, SIMPLIFY-BUILD-VIEW, reviewed, one blocker, SIMPLIFY-BUILD-VIEW-REVIEW; one clock helper re-reviewed, no blocker, PR 462 merged into `claude/eval-release`, SIMPLIFY-BUILD-ONE-FIX-REVIEW; brought up to the release, SIMPLIFY-BUILD-ONE-FIX; a group still decoding no longer asked again from its keyframe, PR 471, reviewed, no blocker, merged; window v0's fix re-reviewed, no blocker, merged into `claude/eval-release` behind `?window=v0`, WINDOW-V0-BUILD-FIX-REVIEW; window v0's review fixed, B1, N1 and N3 with tests, N2, N4 and N5 stated, WINDOW-V0-BUILD-FIX; window v0 built behind `?window=v0`, reviewed: one blocker, not merged; window v0 designed, theory only, WINDOW-V0-DESIGN; reviewed, two blockers, WINDOW-V0-DESIGN-REVIEW; fixed, a refusal predicted, WINDOW-V0-DESIGN-FIX; re-reviewed, both blockers closed, WINDOW-V0-DESIGN-FIX-REVIEW; the system's drawing re-reviewed, no blocker, PR 451 merged, SYSTEM-FLOW-FIX-REVIEW; fixed, SYSTEM-FLOW-FIX; reviewed, three blockers, SYSTEM-FLOW-REVIEW; the WebSocket client chosen from the page's URL, `?client=ws`, RELEASE-WS-SWITCH: [`../CLIENTS.md`](../CLIENTS.md) §Choosing the client; the cache reviewed and merged, CACHE-BUILD-MINIMAL-REVIEW; a group in flight no longer asked again from its keyframe, reviewed and merged, WINDOW-REFETCH-DIAGNOSIS-REVIEW), 2026-12-01 (the whole system drawn from the code, one diagram a flow, SYSTEM-FLOW; a group in flight no longer asked again from its keyframe, WINDOW-REFETCH-DIAGNOSIS; the cache built, CACHE-BUILD-MINIMAL; PR 438 carried into the evaluation release, RELEASE-FIX-438; a frame over the texture limit refused, RELEASE-TEXTURE; a group probed once, at its keyframe, RELEASE-FIX-LAYOUT), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
 `claude/direction`'s line doc of 2026-11-12; the owner's decisions of 2026-11-14 to 16 folded 2026-11-17 from
 `claude/work-ledger:docs/queue-client-2026-11-14.md`.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design, its rules, decisions and open
@@ -10,6 +10,22 @@ questions: [`../client/design.md`](../client/design.md); the findings: [`../clie
 
 The browser client a 2D viewer will sit on: fast fills and low on-demand latency on a phone over lossy wireless, every
 exact frame bit for bit, and only checked claims on screen.
+
+## One view
+
+Since 2026-12-02 (SIMPLIFY-BUILD-VIEW, `claude/simplify-build-view`, PR 466, merged into `claude/eval-release`) the view
+worker is the one view, on phones and desktops, as round 2 picked it (row VIEW-DECISION). Removed: `?view=page` (refused
+by name), the page view's path in `viewer.js`, the controller's ask-by-ask path, the four start settings (now the code:
+the page dials, the worker boots before the metadata, WebGL after the dial, a short want rides the dial) and the
+page's cine timer (`play` runs on the view worker's own). Reviewed (SIMPLIFY-BUILD-VIEW-REVIEW, PR 466 §Review): 16 files
+conflicted with the release; SIMPLIFY-BUILD-VIEW-FIX merged `claude/eval-release` `86f19817d` in and redid the removal
+over the cache, the re-ask, `?client=ws` and window v0 (PR 466 §Fix). **The page view's last commit is
+`23367a270`** (`claude/eval-release` just before PR 466's merge, with the cache and PR 462's clock helper); the tag `view/page-last` is not pushed:
+the cloud's git proxy refused it (HTTP 403, SIMPLIFY-BUILD-VIEW). From a machine that can:
+`git tag view/page-last 23367a270df8b07f620be9a3ab17d1a7682136b6 && git push origin view/page-last`.
+Fixed (PR 466 §Fix): the view worker's join of the page's dial and a withheld frame in the cine tested, 15 mutants killed;
+the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [0.876–1.110], measured, SwiftShader, 200
+160×160 frames); `gate.sh --quick` OK; `demo-check.mjs` passed on `dbts_b1-q8-g8`. Re-reviewed with no blocker and merged (SIMPLIFY-BUILD-VIEW-FIX-REVIEW, PR 466 §Re-review), over PR 462, gate green on the merged tree.
 
 ## In flight
 
@@ -24,13 +40,176 @@ exact frame bit for bit, and only checked claims on screen.
   four cells); re-reviewed, no blocker (PREVIEW-PROTOCOL-FIX-REVIEW, its §11 Re-review: three notes for
   `predict.mjs`, each R cell on its own lines, `dbts_c1` desktop's *G*_R ≈ 77 Mbit/s a near call on CLEAN). PREVIEW-RUN
   stays held on FIT-SWITCH's unopened PR.
+* **The scroll's backlog** (SCROLL-BACKLOG, 2026-12-03, `claude/scroll-backlog`, a draft PR into `claude/eval-release`):
+  `downloader.js`'s `serveKept`: at G = 1 the cache read no further ahead than the decoders take; a frame read for a want and
+  not yet with a decoder leaves the queue once outside the want's next frames, its bytes kept; the queue in the want's order.
+  Tests S1–S5, S7–S9, every mutant failing one. Timed on a node stand-in (the real controller and downloader, fixed decode
+  times): no slowdown in any cell; at 10 decodes a second and a 25/s scroll the last picture 2.0 s → 0.76 s (G 1), 1.2–1.7 s →
+  0.9–1.4 s (G 8); at 21 decodes a second a tie, and no backlog forms there, so the phone's stall is not yet explained
+  (measured on the stand-in; [`../client/evidence/cache-plan.md`](../client/evidence/cache-plan.md) §11.16). The phone's
+  G-scroll cell decides.
+  Reviewed blind, one blocker (SCROLL-BACKLOG-REVIEW, PR 478 §Review, B1: frames the wire still owed counted against the read
+  bound, so with frames 8–49 of 50 kept the fill was 7–22 % slower); fixed (SCROLL-BACKLOG-FIX, PR 478 §Fix): only kept or
+  in-hand frames count, test S10 mutated; the partly kept cells and the earlier ones a tie against the parent (measured on the
+  stand-in, cache-plan.md §11.16); the unfixed change's sooner first picture in the partly kept cell is given back.
+  Re-reviewed blind (SCROLL-BACKLOG-FIX-REVIEW, PR 478 §Fix review): B1 closed, every cell re-timed a tie, no blocker; merged.
+* **Several series of one host** (SEVERAL-SERIES, 2026-12-03, `claude/several-series`, a draft into
+  `claude/eval-release`): `?series=<id>` opens one of the series a host serves by series id; one `series-server --root`
+  serves them all, laid out by `scripts/series-root.sh`, each id's transport file naming its own session URL, which
+  keys its cache; such a host's `/` lists them and the viewer links back to it, a host of one series opening it at `/`
+  as before (Amendment 7, SEVERAL-SERIES-FIX); `dev-server.py --series-dir` and the web image's `EVERY_SERIES` serve them alike
+  ([`../../client/README.md`](../../client/README.md) §The viewer, *Several series*). Tests mutated; the page checked in
+  headless Chromium (`viewer/series-check.mjs`, two series of one host, a restart followed, bad ids refused, the list
+  at `/` and the way back, a host of one series without one).
+  The page without `?series=` timed interleaved against its parent, 60 pairs, a tie (*measured*: first picture median
+  paired difference 0 ms, 95 % CI −9 to 9; fill +7.5 ms, −7 to 24; the contract's grey frame ×24, loopback, one 4-core
+  container, headless Chromium on SwiftShader; rows `claude/work-ledger:docs/queue/SEVERAL-SERIES/time-rows.jsonl`).
+  Reviewed blind, one blocker (SEVERAL-SERIES-REVIEW, B1: under `EVERY_SERIES` the default transport file was `0600`,
+  so the web container's nginx refused it); fixed with a mutated test, with N1 (the transport volume emptied on every
+  start), N2 (the id check tested) and N3 (ASCII ids in `dev-server.py`) (SEVERAL-SERIES-FIX). The one-series `/` timed
+  again after the list's change, 60 pairs, a tie (*measured*: first picture +0.5 ms, 95 % CI −4.0 to 3.0; fill +2.0 ms,
+  −4.5 to 4.0; the same fixtures; `claude/work-ledger:docs/queue/SEVERAL-SERIES-FIX/timing.md`).
+  Re-reviewed (SEVERAL-SERIES-FIX-REVIEW, 2026-12-03): B1 closed (`b1.sh`: 403 before the fix, 200 after, nginx 1.24),
+  its test mutated, `check_equivalence.sh --local` equivalent on 19 paths, the full gate green on the merged tree, merged
+  `--no-ff`; one non-blocker left: nginx's `if ($arg_series)` is false for `?series=0`, so a series of id `0` lists (PR 476 §Fix review).
+  The sets (the brief's item 5, SEVERAL-SERIES-SETS, 2026-12-03, `claude/several-series-sets`): `scripts/demo-series.sh`
+  takes the sets to make, twelve by default, each exact, its level series and its Q 8 views (DBT G 1 and 8, the rest G 8),
+  a refusal by name (`--plan`, tested, mutated); a view past AV1 level 5 kept only if WebCodecs decodes it. Run once here,
+  884 s on 4 cores: 40 series, 1.4 GB, every id laid out by `series-root.sh`; `usb_cine_rgb`'s view refused (grey only);
+  `dbts_b_max`'s level-6 views decode through WebCodecs in headless Chromium (*measured*, x86-64 only). Reviewed blind (SEVERAL-SERIES-SETS-REVIEW, 2026-12-03): made again
+  from scratch, 832 s, every byte count equal; all 40 ids laid out by `series-root.sh`, listed at `/` and opened by
+  `?series=` from one `--root` server (first frame, SwiftShader); no blocker, four non-blockers (PR 479 §Review); merged. The image itself not run (no container
+  daemon in the session; its start and nginx checked by `server_start_test.sh` and `check_equivalence.sh --local`).
+* **The closed settings removed** (SIMPLIFY-BUILD-SETTINGS, 2026-12-01, `claude/simplify-build-settings`, PR 461,
+  reviewed with no blocker 2026-12-02, SIMPLIFY-BUILD-SETTINGS-REVIEW, its merge refused; brought up to the release again 2026-12-03, SIMPLIFY-BUILD-SETTINGS-FIX): `simplify-fable.md` §6.2 C3–C5 under the owner's yes (Amendment 2): `waitAhead`, `span`,
+  `holdEveryOther`, `refill`'s other modes, `openingAsk: false`, `wireBuffers`, the WebCodecs try over 10 bits, `mixed`
+  and the scalable preview; the product's code −95 +54 lines (`client/` without its tests). Kept against the audit:
+  `refuseWebCodecs`, the demo check's lever (`README.md` §Demo). Found on the way and fixed: a re-dial whose URL
+  carries the owed fill was never judged silent, hidden from the rig by its `openingAsk: false` default. Timed,
+  10 ABBA rounds on a 200-frame 16-bit HTJ2K series in headless Chromium (SwiftShader, loopback, one 4-vCPU
+  container): every cell a tie or faster (measured); [`../client/design.md`](../client/design.md), *Settings removed 2026-12-01*.
+  SIMPLIFY-BUILD-SETTINGS-FIX (2026-12-03): `claude/eval-release` `ca3383225` merged in (`c31ff3dd6`, 14 files, each
+  keeping the tip's one view, start order, window v0, level series and metrics panel beside PR 461's removals); the
+  eight mutants re-run, all killed; the full gate green (741 s, decoders rebuilt in Docker); timed against the tip with
+  an A/A arm, 20 ABBA rounds, a tie on fill, first picture and on demand (measured; PR 461 §Fix).
+  SIMPLIFY-BUILD-SETTINGS-FIX-REVIEW (2026-12-03): the resolution re-read, no blocker; the full gate green on the merged
+  tree (835 s, decoders rebuilt in Docker); merged `--no-ff` (`0255f610c`), then its two leftover lines fixed (`a091d5244`; PR 461 §Fix re-review).
 
 * **Three deliveries from the URL** (FIT-SWITCH, 2026-12-02, `claude/fit-switch`, a draft into `claude/eval-release`;
   Amendment 3): `?delivery=view` (default), `exact`, `level`, the last a resolution preview from a level series
   beside the exact one, where the frame shrinks onto the canvas by 2 or more, else the exact series by name
   ([`../../client/README.md`](../../client/README.md) §Deliveries, its timing and quality). Tests mutated, the page
-  checked in headless Chromium on both views. Owed: the deploy image serves no level series; a phone; a real link.
+  checked in headless Chromium on both views of the time. Owed: the deploy image serves no level series; a phone; a real link.
+  Its PR was never opened and the release moved under it; FIT-SWITCH-FIX merged `claude/eval-release` `8233112a7` in
+  (11 conflicts, resolved in the one view's shape): a prefix read from the cache joins its rest as one from the wire,
+  a level picture decoded after its whole is let go, `?window=v0` under a level series is refused by name; the level
+  check runs on 24 frames, a revisit read wholly from the cache; 24 mutants, 23 killed, one equivalent; timed against
+  the tip with an A/A on `dbts_b1`'s view, a tie, and `level` there again (client/README.md §Deliveries, *Timed again*).
+  Reviewed (FIT-SWITCH-FIX-REVIEW): B1, a level picture late after its whole evicted another whole from a full store.
+  FIT-SWITCH-FIX-2: `Controller.take` decides before the put (a late level picture counted and acked, not stored; a
+  whole lets its level picture go first); a step under a level series settles on either part; five tests' claims, five
+  mutants caught; the default delivery's path unchanged by the diff (no timing). Re-reviewed (FIT-SWITCH-FIX-2-REVIEW,
+  2026-12-03): the three cases pass, six mutants caught, full gate green; merged `--no-ff`, `view` still the default.
 
+* **The live metrics panel** (DEMO-METRICS, 2026-12-02, `claude/demo-metrics`, PR 470, a draft into
+  `claude/eval-release`; queue 2026-11-30 Amendment 1, 20:35): `?metrics=1`, off by default, polls `view.metrics()`
+  once a second in the view worker (the one view since PR 466): the window held and frames decoded ahead in the reading direction, frames the cache
+  took (of them kept ahead) and read from it, mean download (`wireMs`, from the ask or any frame's last byte, the
+  later), decode and paint times, Mbit/s of the frames' coded bytes in. **Chromium 158 has no WebTransport
+  `getStats`**, so round trip and loss show only where it exists (Firefox; not run here), and the loss is of the
+  client's sent packets, not the frames' direction; `navigator.connection.rtt` read 100 ms on loopback and is not
+  shown. No wire message. First timed interleaved against `d15ef333c` (rows `lab/demo-metrics/rows/fill-1202.tsv`): a
+  tie. Reviewed (PR 470 §Review): two blockers, the merge onto the release and its counters beside the release's.
+  Fixed (DEMO-METRICS-FIX): merged with the release, the panel reads the downloader's `arrivals` and the consumer's
+  `cached` (no counter of its own), the poll survives a failed call; timed interleaved against the new parent `86f19817d`
+  (`lab/demo-metrics/fill.sh`, rows and `summary.py` output `lab/demo-metrics/rows/fill-fix-*1202*`; a synthetic
+  200-frame HTJ2K series over loopback, headless Chromium 158 on SwiftShader, a 4-core cloud host): the panel off, a
+  tie in both views (fill and first picture within the A/A floor); on, the worker view's fill −14 ms [−36, +1] and
+  first picture −10 ms [−16, −2], under `?window=v0` fill −22 ms [−30, −8]; the page view's first picture +12 ms
+  [−3, +28] over 32 rounds, not resolved and under the 30 ms floor. No slowdown. Limits: the series fits the
+  window, so `?window=v0`'s keep part never runs; a ~0.3 s fill sees at most one poll; the round trip and loss
+  lines are not run (no `getStats` in Chromium 158).
+  Re-reviewed (DEMO-METRICS-FIX-REVIEW): B1, B2, M1 and m1 closed; mutants 9 of 9, plus 4 of 5 more (the fifth
+  equivalent); gate green on the tree as of `23367a270`; timed against it, no slowdown; not merged, because PR 466
+  removed the page view meanwhile and five files conflicted (B3). Fixed (DEMO-METRICS-FIX-2): the release merged in
+  (`2d4aaa492`, `cf3661519`), `metrics()` kept only on `View` → the view worker's `CALLS.metrics` →
+  `controller.metrics()`, `fill.sh`'s page arm and `--view` dropped; the mutants again plus two in the browser on that
+  path (`check.mjs --metrics`), all killed; the full gate green on `feecb3cd4`, which holds the tip `d5def12b7`;
+  timed against it interleaved, 48 rounds each (`rows/fill-fix2-*1202*`): panel off and on, plain and `?window=v0`,
+  every fill and first picture within the A/A floor, a tie. Same fixture and limits as above.
+  Re-reviewed (DEMO-METRICS-FIX-2-REVIEW): B3 closed, the diff otherwise the one re-reviewed before; mutants 9 of 9
+  and 4 of 5 (the fifth equivalent); a browser mutant leaving the panel hidden survives (m1: the check reads its text
+  shown or not; a later hardening); the full gate green on the merged tree (the decoders' base from `mirror.gcr.io`,
+  Docker Hub 429); **merged** `--no-ff` into `claude/eval-release`, off by default.
+* **One clock helper** (SIMPLIFY-BUILD-ONE, 2026-12-02, `claude/simplify-build-one`, PR 462, merged into
+  `claude/eval-release`; `simplify-fable.md` §6.2 C8, the owner's yes): the consumer, the paint worker and the rig's
+  stand-in take `clock.js`'s `now`; the downloader and the decoder keep their own copy under the same name, since an
+  import is one more module fetched before the worker starts (*derived*, not measured on a link). Reviewed (PR 462's
+  §Review): two blockers, the branch predating the cache (two `abs()` left in its read) and a 2 % lean on fill.
+  Fixed (SIMPLIFY-BUILD-ONE-FIX, PR 462's §Fix): `claude/eval-release` `86f19817d` merged in, `abs` gone from `client/`,
+  the full gate green to the decoders' docker rebuild (the registry refused, 429). Timed against that tip, 120 ABBA
+  rounds a cell, an A/A beside (*measured*): with `clock.js` imported in the decoder, fill pooled 1.010 [0.993, 1.028]
+  but first picture pooled 1.026 [1.003, 1.049]; with the decoder's own copy, fill 1.013 [0.996, 1.031], first picture
+  1.017 [0.994, 1.042]: no slowdown shown. The page view's fill reads 1.017 [0.991, 1.043], about 2 %, this rig's floor;
+  its code at run time is the tip's but for the page painter's one more module (`paint-worker.js` imports `clock.js`,
+  *derived*), which PR 466's removal of the page's `Painter` makes moot. A/A page fill 0.998 [0.972, 1.024]. One 200-frame 160 × 160
+  HTJ2K series, loopback, headless Chromium on SwiftShader, one 4-vCPU container: no link, phone or AV1 timed.
+  Re-reviewed (SIMPLIFY-BUILD-ONE-FIX-REVIEW, `claude/work-ledger:docs/queue/SIMPLIFY-BUILD-ONE-FIX-REVIEW/pr-body.md`):
+  both blockers closed, the rows read again, the full gate green on the merged tree; merged.
+* **Window v0, not swapped in** (WINDOW-V0-SWAP, 2026-12-02): §12.6's rule read on §12.14's rows, refused; PR 468
+  stays merged behind `?window=v0`, off; nothing removed; RELEASE-ASKS-FIRST due
+  ([`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §12.15). Reviewed (PR 472's §Review): the
+  rule read as written, the summary re-made from the rows byte for byte, PR 468's later fix inert where the store keeps
+  the frame; the full gate green on the PR merged with the release; no blocker: merged.
+* **Window v0, timed** (WINDOW-V0-TIMED, 2026-12-02, `claude/window-v0-timed`): §12.6's cells through the relay,
+  632 visits kept. A jump while the keep part runs is later by ×3.5 (LTE) and ×4.6 (LOSS), as predicted; a jump
+  inside it earlier by ×0.73 and ×0.57; a frame read back from the cache no faster than one asked of the link. **Refused
+  by the rule**: v0 stays behind `?window=v0`, RELEASE-ASKS-FIRST due
+  ([`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §12.14).
+* **Window v0, built behind `?window=v0`** (2026-12-02, `claude/window-v0-build`, a draft into
+  `claude/eval-release`; named *keep-ahead*): the whole series ranked around the reader, its decode part held as today,
+  the keep part fetched a group a run up to G × 10 s and kept coded in the cache; node tests K1-K6 and the controller's,
+  21 mutants killed; the default path timed against its parent, a tie (measured, SwiftShader, 200 small frames).
+  Not run in a browser on a series larger than its window: owed to the timed cells
+  ([`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §12.13). PR 468. Reviewed (PR 468's body,
+  §Review): the default path unchanged, 21 mutants killed again, the gate green on the PR merged with the tip; **one
+  blocker**: where the cache keeps in memory (OPFS refused or full) a frame it did not keep is asked again on every run
+  (measured in node); not reached by this release's fixtures. Fixed (PR 468's §Fix): a frame the cache did not keep stops
+  the keep part, which asks a frame once; a kept frame past its keyframe whose decode fails fails at once with its
+  decode's reason; a drop racing a write in flight wins; tests K7-K9 and the cache's, 27 mutants killed. Re-reviewed (PR 468's §Re-review): B1 closed, the review's
+  probe asks frame 21 once in 30 runs (20 times with the fix's two lines removed, measured in node); 27 of 27 mutants
+  killed; the gate green on the PR merged with the tip; **no blocker: merged behind the setting**. WINDOW-V0-SWAP next.
+* **Window v0, designed** (WINDOW-V0-DESIGN, 2026-12-02, `claude/window-v0`, docs only): one order of the series'
+  groups around the reader, direction first when moving; its first W frames decoded (the 256 MiB window), the next
+  ones, up to the link's goodput × 10 s, fetched and kept as coded bytes in PR 458's cache; the fill is the case where
+  that reaches the series' end. Removes fill mode and `?fill=0`. Predictions and the swap rule written before any run
+  ([`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §12). Reviewed (§12.10): two blockers, the keep
+  part's way into PR 458's cache and the jump cell that decides the swap. Fixed (§12.11, WINDOW-V0-DESIGN-FIX): a
+  keep-part frame cached on arrival and checked at its first decode (**provisional**, for the owner: a departure from
+  answer (a)); jump cells J1 to J3 pre-registered, **predicted verdict a refusal** (a jump while the keep part runs
+  waits behind one group), so the build is a setting, for later. Re-reviewed (§12.12,
+  WINDOW-V0-DESIGN-FIX-REVIEW): both blockers closed, none new; the build exposes the write queue's peak (it can reach
+  the series' coded bytes while decoders stay busy) and stops the keep part when the cache cannot keep. Next: the
+  build behind `?window=v0` once PR 458 has merged.
+* **The system, one screen per flow** (SYSTEM-FLOW, 2026-12-01, `claude/system-flow`, a draft PR into
+  `claude/eval-release`): a component diagram with each part's thread and eight Mermaid flows, drawn from the code at
+  `1fdb51eb`, at the top of [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The system, one screen per flow; eight places
+  where the docs and the code disagree, listed there for their owners. Docs only.
+  2026-12-02, SYSTEM-FLOW-REVIEW (against `014822c5e`, merged in): three blockers (a jump's two paths drawn as one; the
+  refused frame stale since PR 452; PR 438 credited with withholding a frame whose check failed), PR 451 §Review;
+  SYSTEM-FLOW-FIX next.
+  2026-12-02, SYSTEM-FLOW-FIX (against `9be698166`, merged in at `b75adac9f`): the jump drawn as its two paths, the
+  group the client's; the refused frame as PR 452 made it (withheld, a lost one asked once more, the canvas cleared,
+  the texture refusal); PR 438's credit dropped (a frame checked `false` is still painted); the view worker decided,
+  PR 457's labels, PR 463's re-ask; the cache drawn as merged (PR 458) in every flow it touches, row 3 of the
+  disagreements closed; n1–n9, `planner.rs`'s WIRE pointer included. 11 of 11 diagrams render; `check_links` clean.
+  2026-12-02, SYSTEM-FLOW-FIX-REVIEW (against `13ddf0ffe`): B1-B3 and m1-m3 closed, no blocker; three minors
+  (a step in the fill's direction ends no run; the want-again branch is the linked store's, not the worker view's only;
+  `?client=ws` not drawn), PR 451 §Re-review. Merged `--no-ff` at `aeca4273f`, gate `--quick` OK.
+* **A lost exact ask is asked once more** (RELEASE-PORT-378, 2026-12-02, `claude/release-port-378`, PR 463, merged into
+  `claude/eval-release` at `ff9e732dc` by RELEASE-PORT-378-REVIEW, no blocker; `frame-integrity` 7, yes): PR 378's re-ask, once, 1 s later, while the reader stays on the
+  frame, in `Controller.showExact`, keyed on the downloader's `lost` mark that PR 452 already carried; a refusal or a
+  failed check is not asked again. Five tests (two failed on `014822c5e`), seven mutants caught. Not run in a browser.
 * **A group probed once, at its keyframe** (RELEASE-FIX-LAYOUT, 2026-12-01, `claude/release-fix-layout`, a draft into
   `claude/eval-release`): an inter frame takes its keyframe's layouts in `av1.js`, so an 8-bit colour group stays on one
   decoder on Firefox; tested in node with stub decoders, mutated; routing cost a tie, measured
@@ -66,6 +245,24 @@ exact frame bit for bit, and only checked claims on screen.
   2026-12-01, RELEASE-FIX-438: carried into the evaluation release on `claude/failed-frame-withheld-release`
   (`claude/eval-release` merged in, the same three files resolved: the release's side, with PR 438's lost-once set and
   null paint); unit tests pass, five mutants killed on the merged tree; a draft PR into `claude/eval-release`.
+* **The in-tab refetches** (WINDOW-REFETCH-DIAGNOSIS, 2026-12-01, `claude/window-refetch-1130`, PR 453, a draft into
+  `claude/eval-release`): of the three findings of `claude/reviews-2026-11-28:docs/reviews-2026-11-27.md` §5 item 5, the group in flight that
+  restarted at its keyframe is fixed in the downloader ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The downloader, *A
+  want*), test first and mutated; the two-frame rock is the memory window's one-frame margin, handed to the cache
+  (`cache-plan.md` §11.1 path 1); the four backward waits are the link's, not the client's asking (theory and
+  MEASURE-3's rows; `claude/work-ledger:docs/queue/WINDOW-REFETCH-DIAGNOSIS.md`).
+  2026-12-02, WINDOW-REFETCH-DIAGNOSIS-REVIEW: merged into `claude/eval-release`, no blocker (PR 453's body). A group
+  still decoding when the want moves is still asked from its keyframe (measured on a stand-in, the parent alike):
+  row WINDOW-REFETCH-DECODING.
+  2026-12-02, a group still decoding (`claude/window-refetch-decoding`, PR 471, a draft into `claude/eval-release`): a wanted
+  frame itself in hand counts as taken on, so a group still decoding is no longer asked from its keyframe; test first
+  (`window.test.mjs`, fails on `8c72c59d5`: 16, 17 twice), mutated (the predecessor clause still has no observer).
+  The 1.5 s unserved want (24..31) was the probe's: its stand-in pauses every fill at 16, and the refetch put one there.
+  Timed against `8c72c59d5`: a tie at 60 ms decodes; at 150 ms, 10 frames and 0.28 s less a visit (backward +0.11 s,
+  traced to the tip's refetch interrupting a shared overfetch). Gate `--quick` OK.
+  Reviewed: no blocker, merged into `claude/eval-release` (`0d50cafd5`), gate `--quick` green on the merged tree; nits
+  in `claude/work-ledger:docs/queue/WINDOW-REFETCH-DECODING-REVIEW/findings.md` (`ask()`'s local `held` shadows the
+  module's; the predecessor clause unobserved; the timed rows lack the decode time).
 * **The next AV1 unit while the last is read back** (DECODE-OVERLAP, 2026-11-24, `claude/decode-overlap`, PR 447, a draft
   into `claude/unified`): the read-back is 39–46 % of a WebCodecs frame on `dbts_b1-q8-g8` in the cloud, measured; the
   overlap built, tests mutated; on the 4-core host the bench's span is +3.5 % at 1× and −21.5 % at a 4× throttle
@@ -176,6 +373,25 @@ exact frame bit for bit, and only checked claims on screen.
 * **`client/README.md` *Frames*, corrected 2026-11-22** (CLIENT-README-CACHE-FIX): no frame leaves memory, writer
   or not; `FrameStore`'s `budget` is in frames and no caller passes one. The 256 MiB window stays a proposal
   ([`../client/evidence/cache-in-opfs.md`](../client/evidence/cache-in-opfs.md)); the cache stays off.
+* **The cache for the evaluation release** (CACHE-DESIGN-1130, 2026-11-30, theory and design only,
+  [`../client/evidence/cache-plan.md`](../client/evidence/cache-plan.md) §11): the downloader keeps each frame's coded
+  bytes once its decode did not fail (*corrected 2026-12-01, B1: "checks `true`"*), in OPFS by `createWritable` a file a frame, memory where OPFS refuses; a kept
+  frame is dispatched from them, never asked of the wire; the decoded window unchanged; the view's decoded cache and
+  its three writers removed. Lifting "no re-decoding" and keeping the exact frame: answered yes (Amendment 1).
+  Reviewed 2026-12-01 (§11.13): three blockers (the AV1 view has no frame digests, so it is never kept; `ask` and
+  the opening run go to the wire uncovered; Amendment 1's answers and R8 against §9's measured 493 MB/s). Fixed in
+  place 2026-12-01 (CACHE-DESIGN-1130-FIX, §11.13 *How each closed*): view frames kept on a decode that did not fail,
+  checked by their stored bytes' XXH3; the four ways to the wire and a `reading` record; the opening run after the
+  cache's open, by a pre-stated rule; decoded frames an arm for CACHE-WRITE-CELLS; no eviction. Three owner answers
+  pending (§11.11 questions 3-5), each place marked provisional. Re-reviewed 2026-12-01 (CACHE-DESIGN-1130-FIX-REVIEW,
+  §11.14): no blocker; four corrections the build takes with §11.6 (two tests' mutants, a kept head's priority, one
+  PR removing the decoded writers, the provisional marks); M1 open for the coordinator. **Built 2026-12-01**
+  (CACHE-BUILD-MINIMAL, §11.15, `claude/cache-design-1130`): `client/transport/cache.js` and the downloader's
+  `reading` state, on by default in both views; the view's decoded cache and its three writers removed (C3); 17 node
+  tests and the `--tabs` browser check (both views), each mutated; disk writes wait until nothing is owed (the first
+  build slowed a first open's fill ×1.46 on the page view, **measured**); as built, no difference from the parent beyond
+  an A/A pair on a synthetic 200-frame loopback series. Owed: the cells on the three DBT volumes at CLEAN and LTE, the
+  gain cells, Firefox, a phone. Next: its review.
 * **Two failures from the phone run**, each owed theory, a simulated reproduction, a failing test and its fix as a
   draft PR, then a review: a failed Lossless not retried after a lossy fill; a hidden page losing its AV1 decoder
   mid-group.
@@ -283,7 +499,7 @@ exact frame bit for bit, and only checked claims on screen.
 
 | PR | what | state |
 | --- | --- | --- |
-| #426 | UNIFIED-SIMPLIFY, 2026-11-22: P9's moves (the depth cut in `decode/`, one clock helper, the store worker as `client/view/store-worker.js`); P11, S6 found landed; S7 and P3's residue wait on their pages | draft into `claude/unified`; review owed (UNIFIED-SIMPLIFY-REVIEW) |
+| #426 | UNIFIED-SIMPLIFY, 2026-11-22: P9's moves (the depth cut in `decode/`, one clock helper, the store worker as `client/view/store-worker.js` (removed 2026-12-01, last at `709c3096`)); P11, S6 found landed; S7 and P3's residue wait on their pages | draft into `claude/unified`; review owed (UNIFIED-SIMPLIFY-REVIEW) |
 | #367, #250 | the demo tip into `claude/core`, then `claude/core` into `main` | open; the owner's word |
 | #382 | the unified branch's review record | open |
 | #401 | stage A of the merge queue: the client line's 62 branches into `claude/merge-a-client` (2026-11-15), the gate and `demo-check.mjs` green; reviewed 2026-11-15, no blocker (`direction`'s line-doc sections owed to the plan's §6 item 5) | draft |

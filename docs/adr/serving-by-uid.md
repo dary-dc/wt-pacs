@@ -64,7 +64,7 @@ receiver writes)*. The alphabet's characters are all RFC 3986 unreserved (ALPHA,
 never escapes them and the server never unescapes. Decoding a segment and checking PS3.5's grammar on the result
 (digits and `.`, no leading zero, at most 64) is stricter, and catches a well-formed name that is no UID; it adds no
 safety the alphabet does not already give *(I)*. The layout under `<root>` is one function, `series_path`; `<Study>/<Series>.sbnd` is
-provisional, since the disk layout is not decided (#152, for the team), and #152's hashed folders, if chosen, change
+provisional, since the disk layout is not decided (#152, open), and #152's hashed folders, if chosen, change
 that function alone. `openat2`'s `RESOLVE_BENEATH` would add a kernel check (openat2(2), Linux 5.6); not
 recommended now, since the grammar already closes it, and adding it later is one call.
 

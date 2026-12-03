@@ -1,0 +1,20 @@
+# WINDOW=v0 lab/demo-metrics/fill.sh ../tip 200 16, then 32 more (rounds 17-48, added after rounds 1-16 read M fill +20 [-11, +34]), parent d5def12b7, branch feecb3cd4
+void runs: 0
+v0 fill: medians A 249, A2 252, B 252, M 259 ms (48 rounds)
+  A2 - A: median +10 ms [-12, +20]
+  B - A: median +4 ms [-4, +10]
+  M - A: median +4 ms [-5, +22]
+v0 first picture: medians A 146, A2 148, B 149, M 152 ms (48 rounds)
+  A2 - A: median +1 ms [-4, +10]
+  B - A: median -2 ms [-7, +6]
+  M - A: median +4 ms [-8, +14]
+# rounds 1-16 alone
+void runs: 0
+v0 fill: medians A 250, A2 244, B 248, M 264 ms (16 rounds)
+  A2 - A: median -5 ms [-21, +20]
+  B - A: median -3 ms [-12, +7]
+  M - A: median +20 ms [-11, +34]
+v0 first picture: medians A 147, A2 144, B 146, M 153 ms (16 rounds)
+  A2 - A: median -4 ms [-18, +9]
+  B - A: median -6 ms [-12, +14]
+  M - A: median -2 ms [-17, +23]

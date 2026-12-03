@@ -5,7 +5,7 @@ per link and controller, over the counted sessions, the path's minimum round tri
 minimum), the minimum the path rows report (of their smoothed samples), the smoothed round trip while sending, the
 queue at each congestion event, and the fastest 250 ms of sending.
 
-  lab/phone/link.py docs/phone-rows/raw SERIES [--exclude LOAD_ID ...] [--orphan 4443:10 ...]
+  lab/phone/link.py RAW_DIR SERIES [--exclude LOAD_ID ...] [--orphan 4443:10 ...]
 """
 import argparse
 import statistics

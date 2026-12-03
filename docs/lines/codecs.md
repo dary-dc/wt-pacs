@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -16,6 +16,13 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **One optimal-quality rule above 10 bits** (SIMPLIFY-BUILD-ONE, 2026-12-02, `claude/simplify-build-one`, a draft into
+  `claude/eval-release`; `simplify-fable.md` §6.2 I2, the owner's yes): `ingest.py` decides the depth cut from the series
+  as `optimal.rs` does (unsigned D over 10 always cut, signed over 10 bits after the offset and anything over 16
+  refused); `--depth-cut` and the 12-bit stored form's `STORED_FORM=1` are gone. `pair_contract_test.py`'s two known
+  gaps on it are closed (six claims failed on the parent, none now), four mutants killed; `same.py` lost its own
+  refusal. Not re-run: `scripts/demo-series.sh` on the three DBT volumes (its bytes for the cut series should not move:
+  the same encoder call).
 * **HTJ2K A1**, the attribution run of D+T3's Lossless gain ([`../htj2k-tiles.md`](../htj2k-tiles.md) §Verdict):
   arm D+T1 built and reviewed 2026-11-19 (no blocker; PR 408); HTJ2K-A1-RUN running since 2026-11-20 08:00 on
   `claude/htj2k-a1`; then HTJ2K-A1-REVIEW and the `exact-frame-layout` decision page.
@@ -205,7 +212,7 @@ and whether `bbr`'s two failures withdraw it); any merge, close or removal.
 `server/dev-server.py`, `deploy/README.md` §Run it, README §Demo; [`../devices.md`](../devices.md) §7 and §8;
 [`../glossary.md`](../glossary.md); `docs/reviews/` (freeze-e2e, e2e-3, demo-e2e-2, demo-tests-mobile, demo-redteam,
 demo-blind); `claude/phone-rows:docs/phone-rows/`; `claude/proposals:docs/lines/proposals.md`;
-`claude/merge-plan:docs/reviews/merge-plan.md`. What a presenter should have known before the demo, fixed after it (the
+`claude/merge-plan:docs/reviews/merge-plan.md`. What was known before the 11-13 build, fixed after it (the
 names, the check hooks on the image, `viewer.js`'s lab lines, what PR 250 brings to `main`, the committed WASM,
 `framesSha256`): `e5b20cba:docs/lines/optimal-quality.md` §Known before the demo, fixed after it; the names' part is
 `client/README.md` §Optimal quality, exact on request.

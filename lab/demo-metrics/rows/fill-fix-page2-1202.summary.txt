@@ -1,0 +1,9 @@
+void runs: 0
+page fill: medians A 246, A2 232, B 238, M 245 ms (16 rounds)
+  A2 - A: median -21 ms [-28, +0]
+  B - A: median -4 ms [-30, +12]
+  M - A: median +8 ms [-20, +20]
+page first picture: medians A 153, A2 156, B 157, M 166 ms (16 rounds)
+  A2 - A: median -6 ms [-20, +19]
+  B - A: median +0 ms [-24, +17]
+  M - A: median +8 ms [-11, +32]

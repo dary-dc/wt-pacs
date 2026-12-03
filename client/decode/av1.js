@@ -1,6 +1,6 @@
 /**
  * An AV1 payload behind decoder.js's contract: parsed, then decoded through WebCodecs first, through dav1d-WASM
- * once WebCodecs refuses it or fails; an exact series over 10 bits goes to dav1d alone.
+ * once WebCodecs refuses it or fails; a payload over 10 bits goes to dav1d alone.
  * docs/av1/payload-format.md §Decoder choice, per payload
  */
 import { layouts, parsePayload, units } from "./av1-payload.js";
@@ -10,7 +10,7 @@ let cfg = null;
 let importer = (path) => import(path);
 const loaded = {};
 
-/** `d`: dav1d's `glue`, `wasm` and `dir`, `groupLength`, `optimal`; the lab's `mixed` and `refuseWebCodecs`: docs/decode/README.md §JS passes protocol. */
+/** `d`: dav1d's `glue`, `wasm` and `dir`, `groupLength`; the demo check's `refuseWebCodecs`: docs/decode/README.md §JS passes protocol. */
 export async function init(d, load) {
   cfg = d;
   if (load) importer = load;
@@ -31,9 +31,6 @@ function module(path) {
   }));
 }
 
-/** Why WebCodecs failed an optimal-quality series' first frame over 10 bits, where no probe is made: dav1d's from then on, per worker. */
-let refusedDeep = null;
-
 /** `{ wc }`, the WebCodecs module once every layout's probe passed, or `{ refusal }`, why not. */
 async function webcodecs(streams) {
   if (cfg.refuseWebCodecs) return { refusal: "refused by the lab's refuseWebCodecs" };
@@ -50,12 +47,10 @@ let group = null;
 function route(payload, top, unit, avoid) {
   if (unit.key || !group) group = layouts(payload, top);
   if (avoid === "av1-webcodecs") return {};
-  if (payload.depth <= 10) return webcodecs(group);
-  if (!cfg.optimal) return {};
-  return refusedDeep ? { refusal: refusedDeep } : webcodecs([]);
+  return payload.depth > 10 ? { refusal: `${payload.depth} bits, over WebCodecs' 10` } : webcodecs(group);
 }
 
-export async function decodeFrame(bytes, unit = { key: true }, preview, avoid, out) {
+export async function decodeFrame(bytes, unit = { key: true }, avoid, out) {
   if (avoid && !unit.key) throw new Error("a frame inside a group decodes on its group's decoder alone");
   const payload = parsePayload(bytes);
   const [top, low] = units(payload.frames[0], payload.split);
@@ -67,21 +62,10 @@ export async function decodeFrame(bytes, unit = { key: true }, preview, avoid, o
     } catch (e) {
       if (avoid === "av1-dav1d") throw e;
       refusal = e?.message ?? String(e);
-      if (payload.depth > 10) refusedDeep = refusal;
     }
   }
   if (avoid === "av1-dav1d") throw new Error(`no WebCodecs decoder for this payload${refusal ? `: ${refusal}` : ""}`);
   const dav1d = await module("./av1-dav1d.js");
-  // A scalable unit's base is lossy and of its own size: shown as it is, never merged with a low unit.
-  const base = preview && ((pic) => preview(end(begin(pic, { ...payload, split: 0 }))));
-  const lowWc = low && cfg.mixed && !avoid && payload.depth > 10 && (await webcodecs(["g8"])).wc;
-  const pending = lowWc && lowWc.picture(low, { key: true }, "low").catch(() => null);
-  let f;
-  try {
-    f = begin(dav1d.picture(top, unit, base), payload);
-  } finally {
-    await pending; // in flight, it would be taken as the next payload's low
-  }
-  const lowPic = low && (await pending);
-  return { ...end(f, low && (lowPic || dav1d.picture(low, { key: true }))), route: lowPic ? "av1-mixed" : "av1-dav1d", refusal };
+  const f = begin(dav1d.picture(top, unit), payload);
+  return { ...end(f, low && dav1d.picture(low, { key: true })), route: "av1-dav1d", refusal };
 }

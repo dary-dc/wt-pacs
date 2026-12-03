@@ -1,6 +1,6 @@
-// node client/view/view.test.mjs — the view worker's page half, with stand-in workers: what reaches the page when something fails.
+// node client/view/view.test.mjs — the view's page half, with stand-in workers: what reaches the page, and when something fails.
 import assert from "node:assert/strict";
-import { ViewWorker } from "./view.js";
+import { View } from "./view.js";
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
@@ -20,13 +20,14 @@ globalThis.Worker = class {
   }
 };
 const canvas = { transferControlToOffscreen: () => ({}) };
+globalThis.crossOriginIsolated = true;
 
-/** A view worker on the page, every event it emits recorded, and its stand-in worker. */
+/** A view on the page, every event it emits recorded, and its stand-in worker. */
 function rig() {
   made.length = 0;
   const events = [];
-  const view = new ViewWorker(canvas, { meta: { frameCount: 3 }, fillMode: true, size: {}, emit: (type, e) => events.push([type, e]) });
-  return { view, worker: made[0], failures: () => events.filter(([t]) => t === "failed").map(([, e]) => `${e.scope}: ${e.reason}`) };
+  const view = new View(View.boot(), canvas, { meta: { frameCount: 3 }, fillMode: true, size: {}, emit: (type, e) => events.push([type, e]) });
+  return { view, worker: made[0], events, failures: () => events.filter(([t]) => t === "failed").map(([, e]) => `${e.scope}: ${e.reason}`) };
 }
 
 /** Each scope the view worker reports reaches the page by name, unchanged. */
@@ -85,7 +86,7 @@ test("a downloader that does not load fails connect", async () => {
 });
 
 /** A lab's cine reaches the view worker as intents: its clock and schedule, the page's ticks, the pause. */
-test("play, tick and pause are the view worker's intents", () => {
+test("a lab's play, tick and pause are the view worker's intents", () => {
   const { view, worker } = rig();
   view.play(30, 1234.5, "raf");
   view.tick(1240, 1239);
@@ -98,52 +99,82 @@ test("play, tick and pause are the view worker's intents", () => {
 });
 
 const downloader = () => made.find((w) => /downloader/.test(w.url));
-const connectMessage = (worker) => worker.sent.find((m) => m.kind === "connect");
-
-/** By default the page posts the downloader its link alone; the view worker starts it and dials. */
-test("by default the view worker starts the downloader", () => {
-  const { view, worker } = rig();
-  view.connect("https://x.invalid/", "ab", {}, 0);
-  assert.deepEqual(downloader().sent.map((m) => m.kind), ["link"]);
-  assert.equal(connectMessage(worker).dialled, false);
-});
+const exactDownloader = () => made.filter((w) => /downloader/.test(w.url))[1];
 
 /**
- * Under `pageDials` the page starts the downloader with the first want, no fill and no cache setting, and dials, beside
- * the view worker's boot; the view worker is told it joins, and what rode the start.
+ * The page starts the main series' downloader with the first want, no fill and the series' cache, and dials, beside the
+ * view worker's boot; the view worker is told what rode the start. The exact series' downloader is linked alone.
  */
-test("under pageDials the page starts and dials the downloader", async () => {
-  globalThis.crossOriginIsolated = true;
+test("the page starts and dials the downloader; the exact series' is the view worker's", async () => {
   const { view, worker } = rig();
-  view.connect("https://x.invalid/", "ab", { pageDials: true, firstWant: [0, 1, 2], writer: "store", fill: [0, 1, 2] }, 0);
+  view.connect("https://x.invalid/", "ab", { firstWant: [0, 1, 2], cache: { key: "s", identity: "i" }, fill: [0, 1, 2] }, 0);
+  view.connectExact("https://y.invalid/", "cd", {});
   await new Promise((r) => setTimeout(r));
   const sent = downloader().sent;
   assert.deepEqual(sent.map((m) => m.kind), ["link", "start", "dial"]);
   assert.deepEqual(sent[1].config.want, [0, 1, 2]);
   assert.equal(sent[1].config.fill, undefined);
-  assert.equal("writer" in sent[1].config, false);
+  assert.deepEqual(sent[1].config.cache, { key: "s", identity: "i" });
   assert.equal(sent[2].url, "https://x.invalid/");
-  assert.equal(connectMessage(worker).dialled, true);
-  assert.deepEqual(connectMessage(worker).sent, [0, 1, 2]);
+  assert.deepEqual(worker.sent.find((m) => m.kind === "connect").sent, [0, 1, 2]);
+  assert.deepEqual(exactDownloader().sent.map((m) => m.kind), ["link"]);
 });
 
-/** A worker booted before the metadata is the one started, not a second. */
-test("a booted view worker is the one started", () => {
+/** The worker booted before the metadata is the one started, not a second. */
+test("the booted view worker is the one started", () => {
   made.length = 0;
-  const booted = ViewWorker.boot();
-  new ViewWorker(canvas, { meta: { frameCount: 3 }, fillMode: true, size: {}, emit: () => {}, lab: { booted, glAfterDial: true } });
+  const booted = View.boot();
+  new View(booted, canvas, { meta: { frameCount: 3 }, fillMode: true, size: {}, emit: () => {} });
   assert.equal(made.length, 1);
   assert.equal(booted.sent[0].kind, "start");
-  assert.equal(booted.sent[0].lab.glAfterDial, true);
+});
+
+/** A step wraps around the series, and the view worker is sent the wrapped index. */
+test("a step wraps and is the view worker's show", () => {
+  const { view, worker } = rig();
+  view.show(-1);
+  assert.equal(view.current, 2);
+  view.show(4);
+  assert.equal(view.current, 1);
+  assert.deepEqual(worker.sent.filter((m) => m.kind === "show").map((m) => m.i), [2, 1]);
+});
+
+/**
+ * The product's cine runs on the view worker's own timer, the next frame one period after the current one; while it
+ * plays, the page's current frame is the one the view worker painted or withheld, and after the pause a step moves from
+ * there.
+ */
+test("the cine is the view worker's, and the page follows what it paints", () => {
+  const { view, worker, events } = rig();
+  view.show(1);
+  const before = performance.timeOrigin + performance.now();
+  view.play(10);
+  const play = worker.sent.at(-1);
+  assert.equal(play.kind, "play");
+  assert.equal(play.source, "timeout");
+  assert.ok(Math.abs(play.t0 - (before - 100)) < 50, `frame 0 due a frame before the current one's: ${play.t0 - before} ms`);
+  assert.equal(view.playing, true);
+  worker.onmessage({ data: { kind: "event", type: "shown", i: 2 } });
+  assert.equal(view.current, 2);
+  assert.deepEqual(events.at(-1), ["shown", { kind: "event", type: "shown", i: 2 }]);
+  worker.onmessage({ data: { kind: "event", type: "withheld", i: 0, reason: "refused" } });
+  assert.equal(view.current, 0);
+  worker.onmessage({ data: { kind: "event", type: "shown", i: 2 } });
+  view.pause();
+  assert.equal(view.playing, false);
+  worker.onmessage({ data: { kind: "event", type: "shown", i: 0 } });
+  assert.equal(view.current, 2);
+  view.show(view.current + 1);
+  assert.equal(worker.sent.at(-1).i, 0);
 });
 
 /** A worker booted early whose script failed before the page had its metadata fails as not started. */
 test("a booted view worker that did not load is said", () => {
   made.length = 0;
-  const booted = ViewWorker.boot();
+  const booted = View.boot();
   booted.onerror({ message: "" });
   const events = [];
-  new ViewWorker(canvas, { meta: { frameCount: 3 }, fillMode: true, size: {}, emit: (type, e) => events.push(`${type} ${e.scope}: ${e.reason}`), lab: { booted } });
+  new View(booted, canvas, { meta: { frameCount: 3 }, fillMode: true, size: {}, emit: (type, e) => events.push(`${type} ${e.scope}: ${e.reason}`) });
   assert.deepEqual(events, ["failed worker: the view worker did not start: its script did not load"]);
   assert.equal(booted.terminated, true);
 });

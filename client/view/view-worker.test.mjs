@@ -21,7 +21,7 @@ async function call(kind) {
 }
 
 send({ kind: "start", canvas: {}, meta: { frameCount: 4 }, fillMode: true, size: { width: 1, height: 1, dpr: 1 } });
-const now = () => performance.timeOrigin + performance.now();
+import { now } from "./clock.js";
 /** Each cine step to a frame no downloader can send is said as that frame's failure: the steps taken so far. */
 const steps = () => posted.filter((m) => m.type === "failed" && m.scope === "frame").length;
 
@@ -45,6 +45,30 @@ test("a second play leaves one cine running", async () => {
   const paused = steps();
   await settle(50);
   assert.equal(steps(), paused);
+});
+
+/**
+ * The page started and dialled the downloader, the first want riding its start: the view worker joins it with no start
+ * or dial of its own, and sends no want while its own is the one that rode. The first join, told nothing rode, learns it.
+ */
+test("the view worker joins the page's dial and sends nothing it already rode", async () => {
+  globalThis.crossOriginIsolated = true;
+  const join = async (sent) => {
+    const { port1, port2 } = new MessageChannel();
+    const heard = [];
+    port2.onmessage = ({ data }) => heard.push(data);
+    const asked = ++id;
+    onmessage({ data: { kind: "connect", id: asked, port: port1, url: "https://x.invalid/", certHash: "ab", opts: {}, issuedAt: now(), sent } });
+    await settle(10);
+    port2.postMessage({ kind: "started" });
+    await settle(20);
+    assert.ok(posted.some((m) => m.kind === "reply" && m.id === asked && !m.error), "connect replied");
+    port2.close();
+    return heard.filter((m) => ["start", "dial", "want"].includes(m.kind));
+  };
+  const first = await join([]);
+  assert.deepEqual(first.map((m) => m.kind), ["want"]);
+  assert.deepEqual(await join(first[0].indices), []);
 });
 
 let failed = 0;

@@ -184,7 +184,8 @@ follow, each measured on its own:
   ([`native/quic-compared.md`](native/quic-compared.md) §9.7).
 
 The client carries the rebuild: with row 229 in, `asksInFlight` and its gate on the fill, the hold-and-release in
-`ask()`, three `refill` modes, and a head callback through `requestFrame`.
+`ask()`, three `refill` modes (two removed 2026-12-01; the head re-ask is the one behaviour), and a head callback
+through `requestFrame`.
 
 **Candidate 1, one queue (the owner's).** The server holds what the client wants as one ordered queue. A fill
 appends its run, and an ask moves its frame to the front, or puts it there if the fill did not hold it. An ask never
@@ -253,7 +254,9 @@ the series' UID in the coding of [`ingest/contract.md`](ingest/contract.md) (§T
 file is touched; no segment can spell `.`, `/` or `%`. The series is the file `DIR/<Study>/<Series>.sbnd`
 (`series_path`, the one function that knows the layout; provisional, since the disk layout is not decided:
 [`disk-layout/target.md`](disk-layout/target.md), #152). The two flags are exclusive, and `--root` takes neither
-`--send-window-follows-cwnd` nor `--force-pool-reads`, which size or set one store at start.
+`--send-window-follows-cwnd` nor `--force-pool-reads`, which size or set one store at start. A static host that serves
+named series rather than DICOM ones (fixtures) lays each under the study segment `id` and the series segment
+of its **series id**'s bytes in hex (`scripts/series-root.sh`; [`glossary.md`](glossary.md)).
 
 The query may carry `?digest=`, the bundle's digest from the metadata the page holds; the server reads only `ask`
 and `digest`. A v1 bundle has no digest, so a session naming one is refused "series changed". Why each of these:

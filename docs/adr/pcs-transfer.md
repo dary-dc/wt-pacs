@@ -1,7 +1,7 @@
 # ADR: how what the PCS produces reaches the PACS
 
 **Status:** proposed 2026-10-25, **theory only: nothing built, nothing measured.** Every choice is the owner's, and
-those that touch the PCS are the PCS team's too (§12). The record is the basis of the discussion with the PCS team, so
+those that touch the PCS are the PCS team's too (§12). The record is the shared basis with the PCS team, so
 it lists every trade-off found; summaries come later. Not accepted. A *package* here is a **submission package**
 (glossary).
 
@@ -64,13 +64,13 @@ departs from them it says so (§13).
 
 **Decided by the owner, 2026-10-24/25.** The PACS receives our series bundle (`.sbnd`: header, frame table, coded
 frames; [`../FIXTURES.md`](../FIXTURES.md) §SBND series bundle), not MXF or MP4. Hashes are XXH3, not BLAKE3. **One file
-is sent, not a tree** (agreed in a meeting; the PDF does not say so yet). An update carries metadata only, down to the
+is sent, not a tree** (agreed; the PDF does not say so yet). An update carries metadata only, down to the
 level that changed, possibly as differences. The PACS confirms storage before the PCS deletes its copy (Storage
 Commitment's model, PS3.4 Annex J), refuses a bad package so the PCS resends, and a second failure goes to an operator.
 Sites differ: fiber, 5G, satellite, rural clinics without fiber; a QUIC transfer for some sites was discussed, not
 decided ([`../ingest/link.md`](../ingest/link.md) stands).
-*Corrected 2026-10-28:* "one file, not a tree" is open again: the team meeting of 2026-10-28 reopened rsync of
-the PCS's tree, a trigger from the PCS after its rsync marking completeness and a status file pulled back as the
+*Corrected 2026-10-28:* "one file, not a tree" is open again: rsync of the PCS's tree was reopened on 2026-10-28,
+with a trigger from the PCS after its rsync marking completeness and a status file pulled back as the
 reply. XXH3 is wt-pacs's choice; the PCS keeps BLAKE3 by its team's, a known difference by design (full record:
 the design state, `pacs-receive-design.md`, #168).
 
@@ -593,10 +593,10 @@ container is pax tar. (5) Late instances come as **addition** packages, merged a
 compressed again; on the limited-link profile the metadata is compressed as **one** stream, not file by file. (7) The
 sender is ours, and a deployment profile chooses its transport (TCP, or QUIC in a build that has it) and whether the
 metadata is compressed. (8) The PCS keeps each package until it is stored.
-*Corrected 2026-10-28:* the team meeting of 2026-10-28 reopened rsync of the PCS's tree for PCS → PACS, so the package is one of the
+*Corrected 2026-10-28:* rsync of the PCS's tree for PCS → PACS was reopened on 2026-10-28, so the package is one of the
 deliveries open with the team (the design state, `pacs-receive-design.md`, #168).
 
-**Left open on purpose.** Updates (metadata only) are designed in another row for the team meeting. This section
+**Left open on purpose.** Updates (metadata only) are designed in another row. This section
 reserves their place (the kind `update`, §15.5; a mode of the call, §15.2) and designs nothing of them.
 
 ### 15.2 What the PCS calls, and when
@@ -798,7 +798,7 @@ One file per deployment, read at start:
 
 | setting | values | default |
 | --- | --- | --- |
-| `transport` | `tcp`; `quic` only in a build with the carrier's `quic` feature (link.md §12.4), else refused at start | `tcp` |
+| `transport` | `tcp`; `quic` refused at start (*2026-12-01:* the carrier's HTTP/3 listener, which it once named, is removed: link.md §12.4) | `tcp` |
 | `metadata` | `zstd` (the limited-link profile) or `plain` | `zstd` until a site's link is shown not to gain (§5, design-state §2) |
 | `carrier`, `cert`, `key`, `cacert`, stall, attempts, backoff, poll and wait | as `send-package.sh` reads them (link.md §12.5) | as there |
 | `outbox` | where packages and their records are kept | — (required) |
