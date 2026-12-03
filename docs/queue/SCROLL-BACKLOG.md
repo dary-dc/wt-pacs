@@ -1,13 +1,13 @@
 state: started
 started: 2026-12-03 03:47 UTC
-heartbeat: 2026-12-03 04:01 UTC
+heartbeat: 2026-12-03 04:10 UTC
 by: mtv7jU3Q
 outputs: claude/scroll-backlog (from claude/eval-release)
 ## Resume
-Done: claude/scroll-backlog 9ad246054, the fix in client/transport/downloader.js (serveKept: the cache read no further
-ahead than the decoders take, a frame read for a want the reader left dropped from the queue, its bytes kept; the queue
-sorted by the want), tests S1-S9 in downloader.test.mjs, each mutated (every mutant killed). Next: the timing in headless
-Chromium with a slowed decoder (G 1, G 8, scrolls at 5, 9.4, 25 slices a second, from the cache and from the wire,
-parent against fix, with an A/A), cache-plan.md 11.16, the gate, the PR, the review row exists (SCROLL-BACKLOG-REVIEW).
-Commands: node client/transport/downloader.test.mjs; scripts/gate.sh
+Done: claude/scroll-backlog 9ad246054 (the fix and tests S1-S9, every mutant killed). docs/queue/SCROLL-BACKLOG/scroll.mjs:
+the node stand-in (the real Controller and each arm's real downloader, decoders DECODE_MS a frame, a wire WIRE_MS a
+frame), parent b390ad038 against this branch with an A/A. First read at 21 decodes a second: a tie, no backlog forms
+(both arms decode exactly the 35 misses). Next: the same at 10 and 5 decodes a second, G 8, from the wire; then rows,
+cache-plan.md 11.16, the gate, the PR. Commands: git worktree add --detach /tmp/claude-0/parent b390ad038;
+DECODE_MS=143 node docs/queue/SCROLL-BACKLOG/scroll.mjs /tmp/claude-0/parent <branch> rows.jsonl <pairs> <g> <cache|wire>
 ## Result
