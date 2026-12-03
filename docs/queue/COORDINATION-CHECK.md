@@ -57,3 +57,11 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: FIXTURES-GLANCE-REVIEW (latest 05:00) unclaimed again since 01:47; PREVIEW-RUN (latest 04:00, ~2 h of cells) due since 01:04, unclaimed.
 * Open PRs into `claude/eval-release` (461, 473, 476) each have a reviewing or fix row; no review names an unfixed blocker.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved.
+
+## 2026-12-03 03:55 UTC
+* Done since 01:51: SEVERAL-SERIES (PR 476), -REVIEW (B1; fix rows), SEVERAL-SERIES-FIX (B1 closed; carries Amendment 7: `/` is the list with several series, `?series=<id>` the viewer with a way back, `/list` gone, one series opens at `/`), SIMPLIFY-BUILD-SETTINGS-FIX and -FIX-REVIEW (PR 461 merged 03:06), DEVICE-ROUND-3-PLAN.
+* Running: SEVERAL-SERIES-FIX-REVIEW (heartbeat 03:44; gate rerun without dockerd after Docker Hub's 429), SCROLL-BACKLOG (claimed 03:47), DEVICE-ROUND-RELEASE (local). No `started` row is 2 h without a commit.
+* At risk: FIXTURES-GLANCE-REVIEW `blocked` since 02:54: review done, gate green, only opening the PR from `claude/fixtures-at-a-glance` (still cc0e14c61) was refused; unopened by 09:30, `docs/studies.md` stays out.
+* At risk: SCROLL-BACKLOG has reproduction, fix, mutation and its review to finish by 09:30; DEPLOY-STEPS and its review unclaimed (DEPLOY-STEPS due at 04:00 once PR 476's fix-review is done).
+* RELEASE-REVIEW not claimed; nothing merged into `claude/eval-release` since 03:25. Open PRs 476 and 473 each have a reviewing row (473 stays out by its rule).
+* Changed: DEPLOY-STEPS and -REVIEW moved up above WINDOW-V1-DESIGN (RELEASE-REVIEW needs them by 09:30). Nothing held, nothing marked stalled.
