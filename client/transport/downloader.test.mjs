@@ -1335,5 +1335,186 @@ async function aPrefixFromTheCacheJoinsItsRest() {
 }
 if (built) await aPrefixFromTheCacheJoinsItsRest();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache: ok");
+// The scroll's backlog: docs/client/evidence/cache-plan.md §11.16.
+
+/** Counts the reads of frame files under the series' directory of `root`. */
+async function countReads(root) {
+  const dir = await (await root.getDirectoryHandle("coded")).getDirectoryHandle(encodeURIComponent(series.key));
+  const reads = [];
+  const get = dir.getFileHandle.bind(dir);
+  dir.getFileHandle = async (name, o) => (/^\d+$/.test(name) && !o?.create && reads.push(Number(name)), get(name, o));
+  return reads;
+}
+
+/** Finishes and acknowledges every frame dispatched until none is left: the indices in the order they were decoded. */
+async function drain(made, ack) {
+  const seen = [];
+  for (let n = 0; n < 200; n++) {
+    await tick();
+    const d = made.find((x) => x.decoding.length);
+    if (!d) break;
+    const m = d.finish();
+    seen.push(m.index);
+    await ack(m);
+  }
+  return seen;
+}
+
+const range = (from, to) => Array.from({ length: to - from }, (_, k) => from + k);
+
+/**
+ * Test S1: a frame read from the cache for a want the reader has left is not decoded: the next frame decoded is the new
+ * want's first, and the new want is decoded whole, none asked of the wire. Mutant: the want's change drops nothing.
+ */
+async function aFrameTheReaderLeftIsNotDecoded() {
+  const { w, made, ack } = await cacheWorld("scroll-left", await storeHolding(range(0, 20)));
+  await onmessage({ data: { kind: "want", indices: range(0, 10) } });
+  await tick();
+  await onmessage({ data: { kind: "want", indices: range(10, 20) } });
+  const seen = await drain(made, ack);
+  check(seen.join() === `0,${range(10, 20)}`, `frame 0, then the new want 10-19 alone (${seen})`);
+  check(w.asks.length === 0 && w.fills.length === 0, `nothing asked (asks ${w.asks}, runs ${JSON.stringify(w.fills)})`);
+}
+if (built) await aFrameTheReaderLeftIsNotDecoded();
+
+/**
+ * Test S2: queued frames still wanted are decoded in the latest want's order, its first D_min at ask priority, ahead of
+ * the rest. Mutants: no sort; a queued frame keeps the priority it was read at.
+ */
+async function theQueueFollowsTheWant() {
+  const { made, ack } = await cacheWorld("scroll-order", await storeHolding(range(0, 20)), { perDecoder: 8 });
+  await onmessage({ data: { kind: "want", indices: range(0, 20) } });
+  await tick();
+  const reversed = range(8, 16).reverse();
+  await onmessage({ data: { kind: "want", indices: [...reversed, ...range(16, 20)] } });
+  const seen = await drain(made, ack);
+  check(seen.join() === `${range(0, 8)},${reversed},${range(16, 20)}`, `0-7 were with the decoder, 8-15 queued, then the reversed want's order (${seen})`);
+}
+if (built) await theQueueFollowsTheWant();
+
+/** Test S2b: a frame read at ask priority that a later want ranks past D_min falls behind one it ranks first. Mutant: a queued frame keeps its read's priority. */
+async function aQueuedFrameTakesItsNewPlace() {
+  const { made, ack } = await cacheWorld("scroll-place", await storeHolding(range(0, 20)), { perDecoder: 8 });
+  await onmessage({ data: { kind: "want", indices: range(0, 20) } });
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [...range(16, 20), ...range(8, 16)] } });
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [...range(8, 12), ...range(16, 20), ...range(12, 16)] } });
+  const seen = await drain(made, ack);
+  check(seen.join() === `${range(0, 12)},${range(16, 20)},${range(12, 16)}`, `0-7, then 8-11 ahead of 16-19, read earlier at ask priority (${seen})`);
+}
+if (built) await aQueuedFrameTakesItsNewPlace();
+
+/** Test S3: a want of 20 kept frames reads no more than the decoders take: one decoding, one queued. Mutant: no bound. */
+async function theCacheIsReadAsTheDecodersFree() {
+  const root = await storeHolding(range(0, 20));
+  const reads = await countReads(root);
+  const { made, ack } = await cacheWorld("scroll-reads", root);
+  await onmessage({ data: { kind: "want", indices: range(0, 20) } });
+  await tick();
+  check(reads.length <= 2, `at most 2 frames read before a decode ends (${reads})`);
+  const seen = await drain(made, ack);
+  check(seen.join() === range(0, 20).join() && reads.length === 20, `then each read once and decoded in order (${seen}; reads ${reads})`);
+}
+if (built) await theCacheIsReadAsTheDecodersFree();
+
+/**
+ * Test S4: at G = 8, a want that leaves a group mid-way lets its decoder finish what it queued, reads no more of it, and
+ * nothing fails; a want back into the group decodes it from its keyframe. Mutants: a begun group's queued frames dropped;
+ * no bound on the reads.
+ */
+async function aGroupLeftMidWayIsDecodedFromItsKeyframe() {
+  const { made, ack, failed } = await cacheWorld("scroll-group", await storeHolding(range(0, 32)), { groupLength: 8, frameCount: 32, perDecoder: 2 });
+  await onmessage({ data: { kind: "want", indices: range(0, 8) } });
+  await tick();
+  await onmessage({ data: { kind: "want", indices: range(16, 24) } });
+  const left = await drain(made, ack);
+  await onmessage({ data: { kind: "want", indices: range(3, 8) } });
+  const back = await drain(made, ack);
+  check(left.join() === `0,1,2,3,${range(16, 24)}`, `0 and 1 with the decoder, 2 and 3 queued, then the new group (${left})`);
+  check(back.join() === range(0, 8).join(), `back into the group: from its keyframe (${back})`);
+  check(failed().length === 0, `nothing failed (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+}
+if (built) await aGroupLeftMidWayIsDecodedFromItsKeyframe();
+
+/**
+ * Test S6: at G = 8, a decoder idle at frame 4 of its group, wanted again behind another group, takes 4 before any
+ * other keyframe, so 4 does not fail for want of 3. Mutant: a frame a decoder awaits read only in its turn.
+ */
+async function aDecoderAwaitingItsGroupIsServedFirst() {
+  const { made, ack, failed } = await cacheWorld("scroll-awaited", await storeHolding(range(0, 32)), { groupLength: 8, frameCount: 32, perDecoder: 2 });
+  await onmessage({ data: { kind: "want", indices: range(0, 8) } });
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [] } });
+  const first = await drain(made, ack);
+  await onmessage({ data: { kind: "want", indices: [...range(16, 24), ...range(4, 8)] } });
+  const then = await drain(made, ack);
+  check(first.join() === "0,1,2,3" && then.slice().sort((a, b) => a - b).join() === `${range(4, 8)},${range(16, 24)}`, `0-3, then 4-7 and 16-23 (${first}; ${then})`);
+  check(failed().length === 0, `nothing failed (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+}
+if (built) await aDecoderAwaitingItsGroupIsServedFirst();
+
+/**
+ * Test S7: at G = 8, a queued keyframe the want no longer names, its group's next frame wanted, is kept for it: 17 does
+ * not fail for want of 16. Mutant: no check of the group's later frames before a drop.
+ */
+async function aKeyframeAWantedFrameNeedsIsKept() {
+  const { made, ack, failed } = await cacheWorld("scroll-key", await storeHolding(range(0, 32)), { groupLength: 8, frameCount: 32 });
+  await onmessage({ data: { kind: "want", indices: range(0, 8) } });
+  await tick();
+  await onmessage({ data: { kind: "want", indices: range(16, 24) } });
+  await tick();
+  await onmessage({ data: { kind: "want", indices: range(17, 24) } });
+  const seen = await drain(made, ack);
+  check(seen.join() === `0,1,${range(16, 24)}`, `0 and 1, its group begun, then 16-23 (${seen})`);
+  check(failed().length === 0, `nothing failed (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+}
+if (built) await aKeyframeAWantedFrameNeedsIsKept();
+
+/**
+ * Test S8: a queued frame still wanted but past what the decoders take leaves the queue and is decoded in its turn; a
+ * frame asked by itself stays, whatever the want. Mutants: a dropped frame no longer owed; an ask leaves it droppable.
+ */
+async function aFrameStillWantedIsDecodedInItsTurn() {
+  const { made, ack } = await cacheWorld("scroll-turn", await storeHolding(range(0, 20)));
+  await onmessage({ data: { kind: "want", indices: range(0, 20) } });
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [...range(10, 20), ...range(0, 10)] } });
+  const seen = await drain(made, ack);
+  check(seen.join() === `0,${range(10, 20)},${range(1, 10)}`, `0, then 10-19, then 1-9 (${seen})`);
+  const asked = await cacheWorld("scroll-asked", await storeHolding(range(0, 20)));
+  await onmessage({ data: { kind: "want", indices: range(0, 4) } });
+  await tick();
+  await onmessage({ data: { kind: "ask", index: 1 } });
+  await onmessage({ data: { kind: "want", indices: range(10, 14) } });
+  const then = await drain(asked.made, asked.ack);
+  check(then.includes(1), `frame 1, asked, is decoded (${then})`);
+}
+if (built) await aFrameStillWantedIsDecodedInItsTurn();
+
+/** Test S9: a read that lands after the reader left its frame is not decoded. Mutant: a frame in hand is dispatched before the want is served. */
+async function aReadLandingAfterTheReaderLeftIsNotDecoded() {
+  const { made, ack } = await cacheWorld("scroll-late-read", await storeHolding(range(0, 20)));
+  await onmessage({ data: { kind: "want", indices: range(0, 10) } });
+  await onmessage({ data: { kind: "want", indices: range(10, 20) } });
+  const seen = await drain(made, ack);
+  check(seen.join() === range(10, 20).join(), `10-19 alone (${seen})`);
+}
+if (built) await aReadLandingAfterTheReaderLeftIsNotDecoded();
+
+/** Test S5: a frame from the wire the want has left is still decoded, never asked again: its bytes are nowhere else. Mutant: wire frames dropped too. */
+async function aFrameFromTheWireIsKept() {
+  const { w, made, ack } = await cacheWorld("scroll-wire", standInRoot());
+  await onmessage({ data: { kind: "want", indices: range(0, 4) } });
+  await tick();
+  for (const i of range(0, 4)) w.owed.shift()?.() ?? w.onFill?.(frame(i));
+  await tick();
+  await onmessage({ data: { kind: "want", indices: range(10, 14) } });
+  const seen = await drain(made, ack);
+  check(range(0, 4).every((i) => seen.includes(i)), `0-3 decoded (${seen})`);
+  check(w.asks.filter((i) => i < 4).length === new Set(w.asks.filter((i) => i < 4)).size, `none asked twice (${w.asks})`);
+}
+if (built) await aFrameFromTheWireIsKept();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, the scroll's backlog: ok");
 process.exit(failed ? 1 : 0);

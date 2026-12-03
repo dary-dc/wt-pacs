@@ -67,6 +67,8 @@ const queue = { ask: [], fill: [] };
 const wanted = new Set();
 /** The consumer's want, in its order, each frame until its bytes are here. docs/adr/frame-path.md §3, *Built* */
 let order = new Set();
+/** The want's decode part, whole and in its order: `order` loses each frame as it comes in hand, this does not. */
+let decodeOrder = [];
 /** A level series' prefixes, kept for the session so a rest asked again still finds its own; rests landed before it. client/README.md §Deliveries */
 const prefixes = new Map();
 const parked = new Map();
@@ -181,6 +183,7 @@ function pump() {
     }
   }
   grow();
+  serveKept();
 }
 
 /** Lab flag `startOnNeed`: one decoder at the start, and frames still queued after a dispatch add one, up to `cfg.decoders`. docs/ARCHITECTURE.md §How many */
@@ -308,8 +311,8 @@ function inHand(index, rec, bytes) {
   rec.bytes = bytes;
   rec.state = "queued";
   queue[rec.priority].push(index);
-  pump();
   serveWant();
+  pump();
 }
 
 /** A frame the cache holds and no record covers is read, never asked: docs/client/evidence/cache-plan.md §11.6 */
@@ -339,6 +342,7 @@ async function read(index, rec) {
 /** A want replaces the order and nothing else: what is owed stays owed, and no generation steps. */
 function setWant(indices, decodeFirst = indices.length) {
   order = new Set(wholeGroups(indices.slice(0, decodeFirst)));
+  decodeOrder = [...order];
   keepOrder = cfg.keepAhead && cache ? indices.slice(decodeFirst).filter((i) => !order.has(i)) : [];
   serveWant();
 }
@@ -386,13 +390,54 @@ function toCache(index, bytes, ahead) {
   toConsumer({ kind: "cached", index, ahead, waitingPeak: cache.waitingPeak() });
 }
 
+/**
+ * The want's next frames, as many as the decoders take, read from the cache in its order, the first D_min at ask
+ * priority. A frame read for an earlier want and not yet with a decoder leaves the queue once outside them, its bytes
+ * still kept: docs/client/evidence/cache-plan.md §11.16
+ */
+function serveKept() {
+  if (!cache) return;
+  const owed = (i) => order.has(i) || ["queued", "reading"].includes(records.get(i)?.state);
+  // A frame a decoder's group awaits is read whatever its place, so that decoder takes no other keyframe meanwhile.
+  const take = cfg.decode ? decoders.length * cfg.perDecoder : Infinity;
+  const next = decodeOrder.filter(owed).filter((i, at) => at < take || decoders.some((d) => d.next === i));
+  const near = new Set(next);
+  for (const i of [...queue.ask, ...queue.fill]) if (!near.has(i) && !groupNear(i, near) && !begun(i)) unqueue(i);
+  next.forEach((i, at) => {
+    const priority = at < cfg.askDepth ? "ask" : "fill";
+    if (fromCache(i, priority)) records.get(i).forWant = true;
+    else if (records.get(i)?.forWant) records.get(i).priority = priority;
+  });
+  // In place: `pump` may be iterating these arrays.
+  const queued = [...queue.ask, ...queue.fill].filter((i) => records.get(i)?.state === "queued");
+  const rank = (i) => (near.has(i) ? next.indexOf(i) : next.length);
+  queued.sort((a, b) => rank(a) - rank(b));
+  for (const p of ["ask", "fill"]) queue[p].splice(0, Infinity, ...queued.filter((i) => records.get(i).priority === p));
+}
+
+/** A frame of its group from `i` on is among `near`: dropping `i` would leave that one without its predecessor. */
+function groupNear(i, near) {
+  for (let j = i + 1; j < i - (i % groupLength()) + groupLength(); j++) if (near.has(j)) return true;
+  return false;
+}
+
+/** A decoder is inside `i`'s group, at `i` or before it: its chain reaches `i` only through the queue. */
+const begun = (i) => decoders.some((d) => d.next > i - (i % groupLength()) && d.next <= i);
+
+/** A queued frame read for a want leaves for the cache, still owed if the want holds it. */
+function unqueue(i) {
+  if (!records.get(i)?.forWant || records.get(i).state !== "queued") return;
+  records.delete(i);
+  if (decodeOrder.includes(i)) order.add(i);
+}
+
 /** The want's head first: one run while it ascends D_min frames or more and nothing else is owed, else up to D_min asks. */
 function serveWant() {
-  // A kept frame the wire would have asked is read at ask priority, so it does not wait behind the fill.
-  let place = 0;
-  for (const i of order) fromCache(i, place++ < cfg.askDepth ? "ask" : "fill");
+  serveKept();
   for (const i of order) if (held(i)) order.delete(i);
-  const [head] = order;
+  // Frames the cache holds are read as the decoders free, never asked.
+  const wire = [...order].filter((i) => !cache?.has(i));
+  const [head] = wire;
   if (head === undefined) return void serveKeep();
   const owed = owedAsks().length;
   if (owed === 0) forgetEnded();
@@ -405,7 +450,7 @@ function serveWant() {
   }
   // The head is asked at once, so a head the ended run had in flight crosses twice.
   if (ended.delete(head)) records.delete(head);
-  const unsent = [...order].filter((i) => !records.has(i));
+  const unsent = wire.filter((i) => !records.has(i));
   let inRun = 1;
   runEnd(head, (i) => i === unsent[inRun] && ++inRun);
   // Before the session opens, a want the run covers whole rides the dial however short: docs/adr/frame-path.md §3, *Proposed: the page dials*
@@ -470,6 +515,7 @@ function requestOnce(s, index, onHead) {
 
 function askFor(s, index) {
   const rec = records.get(index);
+  if (rec) rec.forWant = false;
   if (rec?.priority === "ask" || fromCache(index, "ask")) return;
   if (rec?.state === "reading") return void (rec.priority = "ask");
   // In hand already: up the queue. Still owed by the fill: to the wire, where the server serves it next.
