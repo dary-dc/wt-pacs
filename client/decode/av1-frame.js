@@ -63,10 +63,10 @@ function output(pic, payload) {
   const fitsInt8 = offset <= 128 && (1 << payload.bits) - 1 - offset <= 127;
   const bits = signed && payload.bits <= 8 && !fitsInt8 ? 9 : payload.bits;
   const wide = bits > 8;
-  const sab = frameBuffer(pic.width * pic.height * components * (wide ? 2 : 1));
-  const out = wide ? (signed ? new Int16Array(sab) : new Uint16Array(sab)) : signed ? new Int8Array(sab) : new Uint8Array(sab);
+  const pixels = frameBuffer(pic.width * pic.height * components * (wide ? 2 : 1));
+  const out = wide ? (signed ? new Int16Array(pixels) : new Uint16Array(pixels)) : signed ? new Int8Array(pixels) : new Uint8Array(pixels);
   const mask = wide ? 0xffff : 0xff;
-  return { pic, out, sab, components, bits, signed, mask, offset, range: { min: Infinity, max: -Infinity } };
+  return { pic, out, pixels, components, bits, signed, mask, offset, range: { min: Infinity, max: -Infinity } };
 }
 
 function lowChecked(f, low) {
@@ -82,7 +82,7 @@ function result(f) {
   const info = { width, height, bitsPerSample: f.bits, componentCount: f.components, isSigned: f.signed };
   // As decoder.js's unranged(): an 8-bit colour frame's window is its sample type's.
   const range = f.components === 3 && f.bits === 8 && !f.signed ? { min: 0, max: 255 } : f.range;
-  return { info, sab: f.sab, byteCount: f.sab.byteLength, range };
+  return { info, pixels: f.pixels, byteCount: f.pixels.byteLength, range };
 }
 
 /** R, G, B out of planes G, B, R, shifted and OR-ed in; the last placement undoes the offset and takes the range. */

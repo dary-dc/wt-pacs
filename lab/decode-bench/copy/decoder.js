@@ -20,7 +20,7 @@ onmessage = async (e) => {
   try {
     const r = codec.decodeFrame(m.bytes);
     stamps.decodeEnd = abs();
-    toConsumer.postMessage({ kind: "frame", index: m.index, pixels: r.sab, byteCount: r.byteCount, stamps });
+    toConsumer.postMessage({ kind: "frame", index: m.index, pixels: r.pixels, byteCount: r.byteCount, stamps });
   } catch (err) {
     postMessage({ kind: "failed", index: m.index, reason: String(err?.message ?? err) });
   }

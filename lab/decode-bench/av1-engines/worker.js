@@ -12,7 +12,7 @@ onmessage = async ({ data: { payloads, mutate } }) => {
     for (const p of payloads) {
       try {
         const f = await av1.decodeFrame(await bytes(`${p}.av1`));
-        const out = new Uint8Array(f.sab).slice();
+        const out = new Uint8Array(f.pixels).slice();
         if (mutate) out[out.length >> 1] ^= 1;
         const got = hex(await crypto.subtle.digest("SHA-256", out));
         const want = new TextDecoder().decode(await bytes(`${p}.sha256`)).trim();

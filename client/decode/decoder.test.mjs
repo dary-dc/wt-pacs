@@ -79,7 +79,7 @@ export async function decodeFrame(bytes, unit, avoid, out) {
   globalThis.__started.push(unit.index);
   if (unit.index === 0) out?.();
   await globalThis.__gate;
-  return { info: { width: 1, height: 1, bitsPerSample: 8, componentCount: 1, isSigned: false }, sab: new SharedArrayBuffer(1),
+  return { info: { width: 1, height: 1, bitsPerSample: 8, componentCount: 1, isSigned: false }, pixels: new SharedArrayBuffer(1),
     byteCount: 1, range: { min: 0, max: 0 }, route: "av1-webcodecs" };
 }`;
   const { register } = await import("node:module");

@@ -113,9 +113,9 @@ async function decode(m) {
       : m.index >= cfg.middleAt && m.index < cfg.exactAt ? decodeLower(m.bytes, m, 1)
         : await payload.decodeFrame(keep === undefined ? m.bytes : cut(m.bytes, keep), m);
     stamps.decodeEnd = abs();
-    const { info, sab, byteCount, range } = r;
+    const { info, pixels, byteCount, range } = r;
     toConsumer.postMessage({
-      kind: "frame", index: m.index, gen: m.gen, pixels: sab, width: info.width, height: info.height,
+      kind: "frame", index: m.index, gen: m.gen, pixels, width: info.width, height: info.height,
       bits: info.bitsPerSample, components: info.componentCount, signed: info.isSigned, min: range.min, max: range.max,
       byteCount, wireBytes: m.bytes.length, stamps, path: r.path, ...(r.preview && { preview: true }), ...(r.layer && { layer: r.layer }),
     });

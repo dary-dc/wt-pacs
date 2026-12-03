@@ -14,7 +14,7 @@ let xxh3 = null;
 /** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
 const now = () => performance.timeOrigin + performance.now();
 
-/** Both codec modules: `init(config)`, then `decodeFrame(bytes, unit, avoid, out)` → `{ info, sab, byteCount, range, route, refusal }`, `avoid` a route not to take, `out()` the next frame may start. */
+/** Both codec modules: `init(config)`, then `decodeFrame(bytes, unit, avoid, out)` → `{ info, pixels, byteCount, range, route, refusal }`, `avoid` a route not to take, `out()` the next frame may start. */
 async function init(m) {
   shareFrames(m.pixels === "shared");
   // Only an AV1 series loads AV1 code; which decoder takes a payload is chosen per payload. docs/av1/payload-format.md
@@ -24,18 +24,18 @@ async function init(m) {
   if (digests) xxh3 = await hasher();
 }
 
-const hash = (sab) => xxh3.init().update(new Uint8Array(sab)).digest("hex");
+const hash = (pixels) => xxh3.init().update(new Uint8Array(pixels)).digest("hex");
 
 /** A mismatch is decoded once more on another route, never asked again: docs/adr/exactness-in-production.md §2 */
 async function checked(m, r) {
   const want = digests?.[m.index];
   if (!want) return { ...r, exact: "unchecked" };
-  const got = hash(r.sab);
+  const got = hash(r.pixels);
   if (got === want) return { ...r, exact: true };
   const first = `${r.route} gave ${got}, not ${want}`;
   try {
     const again = await codec.decodeFrame(m.bytes, m, r.route);
-    const second = hash(again.sab);
+    const second = hash(again.pixels);
     if (second === want) return { ...again, exact: true, mismatchOn: r.route };
     return { ...r, exact: false, reason: `${first}; ${again.route} gave ${second}` };
   } catch (err) {
@@ -64,7 +64,7 @@ async function decode(m, next) {
   try {
     const r = await checked(m, await codec.decodeFrame(m.bytes, m, undefined, next));
     stamps.decodeEnd = now();
-    toConsumer.postMessage(picture(m, r, stamps), transferOf(r.sab));
+    toConsumer.postMessage(picture(m, r, stamps), transferOf(r.pixels));
     // The wire buffer goes back to the transport's ring, where the next frame is read into it.
     postMessage({ kind: "done", index: m.index, gen: m.gen, exact: r.exact, byteCount: r.byteCount, buffer: m.bytes.buffer }, [m.bytes.buffer]);
   } catch (err) {
@@ -73,12 +73,12 @@ async function decode(m, next) {
   }
 }
 
-function picture(m, { info, sab, byteCount, range, route, refusal, exact, reason, mismatchOn }, stamps) {
+function picture(m, { info, pixels, byteCount, range, route, refusal, exact, reason, mismatchOn }, stamps) {
   return {
     kind: "frame",
     index: m.index,
     gen: m.gen,
-    pixels: sab,
+    pixels,
     width: info.width,
     height: info.height,
     bits: info.bitsPerSample,
