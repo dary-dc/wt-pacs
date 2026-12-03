@@ -1141,7 +1141,10 @@ from the rows above):
     shall not skip frames." (S8). It is a basic review profile, not a diagnostic display's, and it does not say what a
     display that cannot keep up does: S1's note is DBT's alone. This viewer has no acceleration, one frame a step, so
     it scrolls unaccelerated: (d) meets S8's last sentence by construction, (a) only while the paints keep up; neither meets
-    S8 whole, whose list "shall include" the acceleration this viewer lacks (§13.14 M1; (e) below). Nothing read here says
+    S8 whole, whose list "shall include" the acceleration this viewer lacks and "a Scroll tool that selects scrolling by mouse
+    movement with the left (or only) mouse button held down", which this viewer's primary drag gives to window and level
+    (§13.14 M1). (e) below meets no more of it: it raises no gain (§13.16 B1). *Changed in place by WINDOW-V1-FAST-FIX
+    (2026-12-03): the pointer read "(§13.14 M1; (e) below)" as if (e) supplied the acceleration.* Nothing read here says
     how readers move through an ultrasound clip by hand (READER; [`how-viewers-and-readers-ask.md`](how-viewers-and-readers-ask.md):
     no non-cardiac rate).
   * *Code and states.* One rule for both removes the test that would tell them apart: the controller reads no series
@@ -1166,11 +1169,11 @@ from the rows above):
     * *the display's refresh* (60 Hz, A; readable from the page's animation frames, not read today): past it a slice
       would stand under one refresh, 17 ms (D). The phone paints below it, so a hand between ~21 and 60 is still held:
       (e) differs from (d) only for a wheel spun or a trackpad flicked past 60 steps a second, and not even there if the
-      browser merges wheel events to one a displayed frame (not checked, above).
+      browser merges wheel events to one a displayed frame (not checked here).
     * *the fastest reading paces measured*: "The scrolling speed of the naïve observers and the radiologists at the
       moment the signal was detected was measured at 25-30 fps." (S4, lung CT, six observers); DBT cine read at "three
       different frame rates (9, 14 and 25 fps)", and "Cine loops at slow frame rates were ruled out as inefficient."
-      (S-T, `docs/queue/WINDOW-V1-READER/answer.md` §2); S1's note: "a maximum scrolling rate of at least 25 frames per
+      (S-T, `claude/work-ledger:docs/queue/WINDOW-V1-READER/answer.md` §2); S1's note: "a maximum scrolling rate of at least 25 frames per
       second for an entire 5 MP display is desirable". These are paces readers read and detect at, not paces past which
       they cannot see, and S1 gives speed as the reason to scroll fast: "to take advantage of the human visual system's
       sensitivity to motion in order to detect subtle abnormalities". **No source read here gives a speed past which a
@@ -1189,9 +1192,17 @@ from the rows above):
     or are specifically addressed by other profiles (e.g., mammography)" (§4.16.4.1.3.3.1.2, below S8's table).
     **(e) on a DBT view departs from S1: a fast manual scroll that passes slices is what S1 forbids, whatever V is.**
     S8 (an ultrasound clip): the support "shall include" "acceleration of the rate of scrolling by a keyboard modifier or
-    detection of the rate of mouse movement", and "Unaccelerated scrolling shall not skip frames." (e) read from the
-    hand's speed is S8's "detection of the rate of mouse movement", so for a clip it meets S8 whole where (d) meets only
-    its last sentence (M1); that an accelerated scroll may skip is read from the contrast (D). The release claims no IHE
+    detection of the rate of mouse movement", and "Unaccelerated scrolling shall not skip frames." S8's acceleration is a gain: the
+    rate is detected so that a fast hand moves more frames than the same hand slow (D, from "acceleration of the rate of
+    scrolling"). (e) raises no gain: past V the reader moves one frame a step at the hand's own rate, and only the hold is
+    dropped. On a device that keeps up (e) is (d) exactly; on one that does not it is (a), an unaccelerated scroll that
+    passes frames, which S8's last sentence forbids. **So past V on the phone (e) departs from S8's last sentence for a
+    clip as it departs from S1 for DBT, and meets no item of S8 that (d) misses.** No option here meets S8 whole: its list
+    also "shall include" "a Scroll tool that selects scrolling by mouse movement with the left (or only) mouse button held
+    down", and this viewer's primary drag moves window and level (`viewer.js`). That an accelerated scroll may skip is
+    read from the contrast (D). *Changed in place by WINDOW-V1-FAST-FIX (2026-12-03, §13.16 B1): this read "(e) read from
+    the hand's speed is S8's 'detection of the rate of mouse movement', so for a clip it meets S8 whole where (d) meets
+    only its last sentence".* The release claims no IHE
     profile (no claim found in `docs/`).
   * *Past V.* Fetched: the frame under the reader at rank 1, as a jump's (rule 1); the path between not asked (idea 5);
     the keep part goes on at rank 3, so a passed frame may still land in the cache. Decoded: only the frame under the
