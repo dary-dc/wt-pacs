@@ -1,9 +1,19 @@
-state: started
+state: done
 started: 2026-12-03 22:52 UTC
-heartbeat: 2026-12-03 23:11 UTC
+heartbeat: 2026-12-03 23:15 UTC
 by: Kwvb4YmR
-outputs: (none yet)
+outputs: findings here; merged claude/finger-scroll 4f32109c4 into claude/release-2026-12-03 --no-ff at 82eccd728 (on a53cbb433, Amendment 15's dated branch), line doc ba40a884f; gate --quick GATE OK on 82eccd728 (333 s) and on 8fb744110 (594 s, FINGER-SCROLL-REVIEW/gate-8fb744110.txt); probes FINGER-SCROLL-REVIEW/ (rig-probe.mjs, break.mjs, probe-results.md); rows FINGER-SCROLL-FIX and -FIX-REVIEW appended
+## Result
+Verdict: **no blocker**; merged. Reviewed blind against the brief's list, by reading, by node probes on touch.js with the row's rig, and in the page (headless Chromium 412x915 CSS px, touch through CDP, 280 synthetic grey slices; no phone, no finger, no optimal-quality pair). Measured unless marked.
+1. Is a slice ever passed by the gesture itself: no. Every step is current +-1 a refresh; 60 fast zigzags in the page, one record a refresh: 0 leaps; the rig's 200 random zigzags likewise.
+2. **M1 (major, not a blocker; FINGER-SCROLL-FIX appended)**: a lifted finger's trail keeps stepping toward the hand's slice after another input moved the slice. In the page: an 800 px flick, the slider set to 250 five refreshes after the lift, and the picture walked back to 100. Keys, wheel and cine during a trail do the same (read; the rig: a jump to 200 walked back to 100). Not a blocker: it needs a second input inside the trail (about 1.7 s for a full-screen flick, derived: 100 slices at 60 Hz), it passes no slice and shows no wrong frame.
+3. Finger off the screen's edge: the cancel stops where it stands (105, held). Pinch turned one-finger: nothing moves until every finger is up (page and rig); a cancelled pinch finger likewise. Drag begun on the cine button or the slider: touch.js takes nothing. Phone turned mid-gesture (viewport 412x915 to 915x412): 80 px still 10 slices. A scrolled page: the page cannot scroll (scrollHeight = innerHeight); clientX and the rect are both viewport coordinates. No page error.
+4. Mouse and keyboard: the mouse handlers' behaviour is unchanged (read: the same guard, capture, pan and level arithmetic, moved into dragFrom/dragTo); the key map and the wheel are untouched; a pen takes the mouse path (rig). finger-check's mouse case passes.
+5. A Lossless slice on the way: by reading only. touch.js calls the same show() as the keys, and the slice that stays lossless is the view's rule, not the gesture's; not tried in the page (the fixture has no pair).
+6. Pinch arithmetic checked against the painter (paint-worker.js: pan in CSS px times dpr, scaled about the centre): the point under the midpoint stays under it.
+7. Sources re-opened: Cornerstone3D StackScrollTool.ts at c0fb7309 (pixelsPerImage, Math.max(2, ...), invert false, loop false) and AOSP ViewConfiguration.java ("Distance a touch can wander before we think the user is scrolling in dips.", TOUCH_SLOP = 8) and config.xml (8dp): verbatim.
+8. Nits, no row: in window-and-level mode a finger does not pause cine (as a mouse drag); no lostpointercapture handler (not reached in any probe).
+
+For the owner: the finger scroll is now in the release branch. I tried to break it the ways the brief listed and it held: it never jumps over a slice, a second finger never makes the picture jump, a finger sliding off the screen stops the scroll where it is, the mouse and the keys behave exactly as before, and the slider and the bar's buttons are untouched by it. One fault is real but small: when you flick and lift, the picture keeps stepping to where your finger got to (by design, so no slice is skipped). If in that second or two you grab the slider, press a key or start cine, the flick's leftover steps carry on and pull the picture back toward where the flick was going. Nothing wrong is shown and it ends by itself, so it does not hold the release; a one-line fix (stop the leftover steps as soon as anything else moves the slice) is queued as FINGER-SCROLL-FIX with its own review. All of this is from an emulated phone browser on a synthetic series; the five hand checks in FINGER-SCROLL's status file still need a real phone.
 ## Resume
-Verdict written below as a draft: no blocker, M1 (a fix row appended: FINGER-SCROLL-FIX and its review). GATE OK on 8fb744110 (release-next db1802116 + finger-scroll), 594 s.
-claude/release-2026-12-03 now exists (a53cbb433, RELEASE-NEXT's tip; it differs from db1802116 by docs/lines/release.md alone), so by Amendment 15 the merge goes there:
-82eccd728 = a53cbb433 + finger-scroll --no-ff, built in /home/user/merge, gate --quick running on it. Next: on GATE OK, the line doc's entry, push the merge (pull first: if the branch moved, merge again), state done.
+Done. FINGER-SCROLL-FIX is next for M1 (a session that did not write FINGER-SCROLL or this review may take its review).
