@@ -18,12 +18,14 @@ case "$1" in
         [[ "$2" == about:blank ]] && exit 0
         mkdir -p "$PROFILE"
         pgrep -f -- "$PATTERN" >/dev/null && stop
-        setsid "$CHROME" "$PATTERN" --no-first-run --remote-debugging-port=9222 "$2" </dev/null >/dev/null 2>&1 &
+        setsid "$CHROME" "$PATTERN" --no-first-run --remote-debugging-port=9222 ${CHROME_FLAGS:-} "$2" </dev/null >/dev/null 2>&1 &
         ;;
       "am force-stop") stop ;;
       "dumpsys power") echo "mWakefulness=Awake" ;;
       "dumpsys battery") echo "  temperature: 301" ;;
       "dumpsys package") echo "versionName=158.0.8127.88" ;;
+      "dumpsys telephony.registry") cat "$(dirname "$0")/telephony_registry.txt" ;;
+      "cmd wifi") echo "Wifi is disabled" ;;
       "settings get") echo 0 ;;
     esac
     ;;

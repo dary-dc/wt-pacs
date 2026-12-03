@@ -1,4 +1,4 @@
-/** The release round's hook in the viewer, `?round=TOKEN&steps=…`: one open timed from its navigation, its result posted to the runner. docs/phone-rows/round-3-release.md */
+/** The release round's hook in the viewer, `?round=TOKEN&steps=…&during=…`: one open timed from its navigation, its result posted to the runner. docs/phone-rows/round-3-release.md */
 import { now } from "../../client/view/clock.js";
 
 const VIEW_MODULE = new URL("./release-view.js", import.meta.url).href;
@@ -64,6 +64,8 @@ export function roundHooks(q) {
       const result = { navigation: performance.timeOrigin, phases: [] };
       try {
         await page.view.check("watch");
+        // Steps taken while the fill still runs, from the first picture: docs/phone-rows/round-3-mobile.md, cell J.
+        for (const step of (q.get("during") ?? "").split(",").filter(Boolean)) result.phases.push({ step, during: true, ...(await phase(step, page)) });
         await until(() => page.progress().fillMs !== null || page.errors.length, FILL_MS, "fill");
         if (page.errors.length) throw new Error(page.errors[0]);
         const { firstPainted, held } = await page.view.check("read");
@@ -89,7 +91,7 @@ export function roundHooks(q) {
   };
 }
 
-/** One step of an open: `store`, `jI` (a jump to I), `fMS` and `bMS` (a scroll to the last frame, to the first, a step every MS), `lI` (Lossless on I twice). */
+/** One step of an open: `store`, `jI` (a jump to I), `fMS` and `bMS` (a scroll to the last frame, to the first, a step every MS), `lI` (Lossless on I twice), `pI` (once). */
 async function phase(step, page) {
   const value = Number(step.slice(1));
   if (step === "store") return store(page);
@@ -97,6 +99,7 @@ async function phase(step, page) {
   if (step[0] === "f") return scroll(page, Array.from({ length: page.n - 1 }, (_, k) => k + 1), value);
   if (step[0] === "b") return scroll(page, Array.from({ length: page.n - 1 }, (_, k) => page.n - 2 - k), value);
   if (step[0] === "l") return losslessTwice(page, value);
+  if (step[0] === "p") return { presses: [await press(page, value)] };
   throw new Error(`no step ${JSON.stringify(step)}`);
 }
 
@@ -138,25 +141,30 @@ async function scroll(page, frames, everyMs) {
 
 /** Lossless on frame `i`, away to the next frame, and Lossless on `i` again: each press to its label, and where the exact frame came from. */
 async function losslessTwice(page, i) {
-  const quality = document.getElementById("quality");
-  const button = document.getElementById("lossless");
   const presses = [];
   for (let k = 0; k < 2; k += 1) {
-    await scroll(page, [i], 0);
-    await until(() => !button.hidden && quality.className === "optimal", STEP_MS, "the Lossless button");
     const before = total(await storedFrames());
-    const at = now();
-    const shown = new Promise((resolve) => {
-      const seen = new MutationObserver(() => ["lossless", "failed"].includes(quality.className) && (seen.disconnect(), resolve(now())));
-      seen.observe(quality, { attributes: true, attributeFilter: ["class"] });
-    });
-    button.click();
-    const ms = (await Promise.race([shown, sleep(STEP_MS).then(() => Infinity)])) - at;
-    if (quality.className !== "lossless") throw new Error(`Lossless: ${quality.textContent}`);
-    const { paints } = await page.view.check("read");
-    presses.push({ ms, source: paints.at(-1)[3] });
+    presses.push(await press(page, i));
     if (k === 0) await until(async () => total(await storedFrames()) > before, STORE_MS, "the exact frame in the store");
     await scroll(page, [i + 1], 0);
   }
   return { presses };
+}
+
+/** Lossless on frame `i`: the press to its label, and where the exact frame came from. */
+async function press(page, i) {
+  const quality = document.getElementById("quality");
+  const button = document.getElementById("lossless");
+  await scroll(page, [i], 0);
+  await until(() => !button.hidden && quality.className === "optimal", STEP_MS, "the Lossless button");
+  const at = now();
+  const shown = new Promise((resolve) => {
+    const seen = new MutationObserver(() => ["lossless", "failed"].includes(quality.className) && (seen.disconnect(), resolve(now())));
+    seen.observe(quality, { attributes: true, attributeFilter: ["class"] });
+  });
+  button.click();
+  const ms = (await Promise.race([shown, sleep(STEP_MS).then(() => Infinity)])) - at;
+  if (quality.className !== "lossless") throw new Error(`Lossless: ${quality.textContent}`);
+  const { paints } = await page.view.check("read");
+  return { ms, source: paints.at(-1)[3] };
 }

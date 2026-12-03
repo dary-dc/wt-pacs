@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""release_round.py: the arms' order, what a run again skips, what a row may hold, the certificate's key hash."""
+"""release_round.py: the arms' order, what a run again skips, what a row may hold, the certificate's key hash, the mobile round's network and data."""
 import base64
 import hashlib
 import queue
@@ -81,6 +81,52 @@ class Pair(unittest.TestCase):
         r.answers.put(("old", "/round/result", {"ok": False}))
         r.answers.put(("new", "/round/result", {"ok": True}))
         self.assertEqual(r.wait("new", "/round/result", 1), {"ok": True})
+
+
+REGISTRY = (Path(__file__).parent / "telephony_registry.txt").read_text()
+
+
+class Mobile(unittest.TestCase):
+    def test_three_arms_each_go_first_once_a_block_in_an_order_the_seed_repeats(self):
+        plan = rr.plan(["D"], 6, seed="s", table=rr.MOBILE)
+        for block in (plan[:3], plan[3:]):
+            self.assertEqual(sorted(p["opens"][0]["arm"] for p in block), ["exact", "level", "view"])
+            for p in block:
+                self.assertEqual(sorted(o["arm"] for o in p["opens"]), ["exact", "level", "view"])
+        self.assertEqual(plan, rr.plan(["D"], 6, seed="s", table=rr.MOBILE))
+        self.assertNotEqual([p["opens"] for p in plan], [p["opens"] for p in rr.plan(["D"], 6, seed="t", table=rr.MOBILE)])
+
+    def test_a_pair_of_three_arms_is_whole_only_with_all_three(self):
+        self.assertIsNone(rr.whole([row("view", cell="D"), row("exact", cell="D")], "D", 0, rr.MOBILE))
+        self.assertTrue(rr.whole([row("view", cell="D"), row("exact", cell="D"), row("level", cell="D")], "D", 0, rr.MOBILE))
+
+    def test_the_network_is_its_technology_and_signal_and_nothing_that_names_or_places_it(self):
+        self.assertEqual(rr.network(REGISTRY), {"technology": "LTE", "nrState": "CONNECTED", "lteRsrpDbm": -89, "nrSsRsrpDbm": -95})
+        self.assertEqual(rr.network(""), {"technology": None, "nrState": None, "lteRsrpDbm": None, "nrSsRsrpDbm": None})
+
+    def test_a_phone_on_wifi_is_refused(self):
+        with mock.patch.object(rr.Phone, "__init__", lambda self, dial: None):
+            for status, refused in (("Wifi is enabled\n", True), ("Wifi is disabled\n", False)):
+                with mock.patch.object(rr.Mobile, "shell", lambda self, *a, s=status: s if a[:2] == ("cmd", "wifi") else ""):
+                    if refused:
+                        self.assertRaises(SystemExit, rr.Mobile, "h")
+                    else:
+                        rr.Mobile("h")
+
+    def test_the_data_goes_to_the_cells_in_priority_order_in_whole_blocks(self):
+        d, t, j = (rr.pair_mb(c) for c in "DTJ")
+        self.assertEqual(rr.allot(["D", "T", "J"], 6, (6 * d + 6 * t + 6 * j) / 1000), {"D": 6, "T": 6, "J": 6})
+        self.assertEqual(rr.allot(["D", "T", "J"], 6, (5 * d + 2 * t) / 1000), {"D": 3, "T": 6, "J": 4})
+        self.assertEqual(rr.allot(["D", "T", "J"], 6, d / 1000), {"D": 0, "T": 4, "J": 0})
+
+    def test_the_goodput_is_the_opens_bytes_over_its_session_until_the_fill(self):
+        self.assertEqual(rr.goodput({"ok": True, "wireBytes": 25_000_000, "connectAtMs": 1000, "fillMs": 3000}), 100)
+        self.assertIsNone(rr.goodput({"ok": False}))
+
+    def test_the_server_its_addresses_and_the_operator_are_not_left_in_a_row(self):
+        secrets = rr.server_secrets("viewer.example.org", lambda name: ("viewer.example.org", [], ["203.0.113.7"]))
+        text = rr.stripped("wss://viewer.example.org:4433 at 203.0.113.7", secrets)
+        self.assertEqual(text, "wss://SERVER:4433 at SERVER_ADDRESS")
 
 
 if __name__ == "__main__":
