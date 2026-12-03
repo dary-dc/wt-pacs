@@ -1,10 +1,9 @@
 state: started
 started: 2026-12-03 09:07 UTC
-heartbeat: 2026-12-03 09:07 UTC
+heartbeat: 2026-12-03 09:10 UTC
 by: DcqBAxqL
-outputs: claude/phone-run-2 (pending)
+outputs: claude/phone-run-2 e0bbc275b (the fix, test first), 8cf368370 (the re-read, docs)
 ## Resume
-Claimed. Next: read docs/queue/VIEW-DECISION.md and round 2's harness on claude/phone-run-2 (lab/devices), find where
-firstPicture is timed and how round 1 timed it, write a failing test, fix, mutate, re-read round 2's rows.
+Fix and re-read pushed. Next: scripts/gate.sh --quick on claude/phone-run-2 (running), then the result here.
 ## Result
 (pending)
