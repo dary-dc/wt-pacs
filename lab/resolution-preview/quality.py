@@ -66,7 +66,7 @@ PLACEMENTS = {"P": placed, "M": averaged}
 
 
 def view_frames(series, name):
-    """The view's frames decoded by dav1d on one thread, and the view's metadata: its frames' OBUs back to back."""
+    """The view's frames decoded by dav1d on one thread, and the view's metadata."""
     sbnd = next(series.glob(f"{name}-q8-g8*.sbnd"))
     meta = json.loads((series / f"{sbnd.stem}.metadata.json").read_text())
     b = sbnd.read_bytes()
@@ -74,7 +74,10 @@ def view_frames(series, name):
     at = lambda i, k, size: int.from_bytes(b[16 + 12 * i + k:16 + 12 * i + k + size], "little")  # noqa: E731
     with tempfile.TemporaryDirectory() as t:
         obu, y4m = Path(t) / "view.obu", Path(t) / "view.y4m"
-        obu.write_bytes(b"".join(b[at(i, 0, 8):at(i, 0, 8) + at(i, 8, 4)] for i in range(n)))
+        # Each entry is docs/av1/payload-format.md §Payload with n = 1 and split 0: a 16-byte header and one length, then the temporal unit.
+        entries = [b[at(i, 0, 8):at(i, 0, 8) + at(i, 8, 4)] for i in range(n)]
+        assert all(e[3] == 0 and int.from_bytes(e[12:16], "little") == 1 for e in entries), "split 0, one frame an entry"
+        obu.write_bytes(b"".join(e[20:] for e in entries))
         subprocess.run([BUILD / "dav1d/bin/dav1d", "-q", "--threads", "1", "-i", obu, "-o", y4m, "--demuxer", "section5"],
                        check=True, capture_output=True, env={"LD_LIBRARY_PATH": str(BUILD / "dav1d/lib")})
         return [f[..., 0] for f in read_y4m(y4m)], meta
@@ -98,8 +101,10 @@ def scores(arm, whole, peak, inside):
     d = arm - whole
     x, y = np.rint(whole), np.rint(arm)
     single, multi = ssim(x, y, peak)
-    row = {"psnr": psnr(float(np.mean(d * d)), peak), "ssim": single, "msssim": multi,
-           "eN_sigma": noise_band(d) / sigma(x.astype(np.int64))}
+    row = {"psnr": psnr(float(np.mean(d * d)), peak), "ssim": single, "msssim": multi}
+    s = sigma(x.astype(np.int64))
+    if s:  # an enlarged picture can read no noise at all: the rule gives no reading there
+        row["eN_sigma"] = noise_band(d) / s
     if inside is not None and inside.any():
         row["psnr_in"] = psnr(float(np.mean(d[inside] ** 2)), peak)
     return row

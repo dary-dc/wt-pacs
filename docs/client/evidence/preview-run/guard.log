@@ -1,0 +1,107 @@
+== the relay's own arithmetic
+floor: rtt at delay 0 (ms)                 0.510  ok
+one-way 20 ms: rtt (ms)                    40.561  ok
+one-way 40 ms: rtt (ms)                    80.601  ok
+rate 10000 kbit: goodput (kbit/s)          9891  ok
+rate 10000 kbit: delivered of 1000         1000  ok
+queue 10: delivered of a 500 burst         10  ok
+loss 5% each way: delivered of 4000        3597  ok
+gilbert-elliott 0.07:14: loss over p/(p+r) 0.946  ok
+gilbert-elliott 0.07:14: burst over 1/r    0.981  ok
+gilbert-elliott 0.0286:28.57: loss over p/(p+r) 0.918  ok
+gilbert-elliott 0.0286:28.57: burst over 1/r 0.954  ok
+gilbert-elliott 0.2886:28.57: loss over p/(p+r) 0.975  ok
+gilbert-elliott 0.2886:28.57: burst over 1/r 0.993  ok
+gilbert-elliott 0.07/14: delivered of 8000 6498  FAIL (want 7800..7980)
+no jitter: rtt p90-p10 (ms)                0.243  ok
+no jitter: arrived out of order            0  ok
+jitter 5 ms: rtt median (ms)               40.333  ok
+jitter 5 ms: rtt p90-p10 (ms)              10.967  ok
+jitter 5 ms: arrived out of order          37  ok
+ordered jitter 5 ms: rtt median (ms)       41.042  ok
+ordered jitter 5 ms: rtt p90-p10 (ms)      9.419  ok
+ordered jitter 5 ms: arrived out of order  0  ok
+ordered jitter 5 ms: worst rtt (ms)        50.290  ok
+blackout 600 ms: delivered of a 2 s stream 141  ok
+held 600 ms: delivered of a 2 s stream     200  ok
+held 600 ms: worst rtt (ms)                593.086  ok
+held 600 ms: arrived out of order          0  ok
+held 600 ms, queue 20: delivered of 200    162  ok
+swallow 300 ms armed idle: delivered of 200 170  ok
+swallow 300 ms: server->client datagrams it took 30  ok
+swallow 300 ms: client->server datagrams it took 0  ok
+rebind mid-stream: delivered of 200        200  ok
+
+== a phone's link: the relay's own timing, an uplink of its own, a trace, a queue in bytes
+self-timing, 20 Mbit: p99 late (ms)        0.22  ok
+self-timing, 20 Mbit: every send timed     ok
+relay stopped 100 ms: worst late (ms)      102.38  ok
+relay stopped 100 ms: the cell is void     ok
+up 2 Mbit, down 10: 200 kB up (s)          0.8009  ok
+up 10 Mbit, down 2: 200 kB up (s)          0.1611  ok
+queue 15000 B: 1000 B survivors of 500     15  ok
+queue 15000 B: 500 B survivors of 500      30  ok
+queue 100 ms at 1200 kbit: 1000 B survivors 15  ok
+queue 15000 B, a stream under the rate     200  ok
+trace at 2x its mean: worst 100 ms bin (pkts) 0  ok
+trace at 2x its mean: delivered over 29 bins 1850  ok
+queue 100 ms at a 1200 kbit trace: survivors 14  FAIL (want 10..12)
+trace 1 per ms, idle 1 s: 100 MTU (s)      0.1015  ok
+trace 1 per ms: 300 x 500 B, three a chance (s) 0.1042  ok
+idle 6 s, promotion 5:300: rtt (ms)        341.953  ok
+then idle 4 s: rtt (ms)                    40.929  ok
+idle 6 s then 4 s: promotions              ok
+server ends the quiet: delivered of 2      2  ok
+a client packet inside it waits: worst rtt (ms) 2061.453  ok
+two client ports, one pair: own replies, first 100  ok
+  own replies, second                      100  ok
+  the other's replies                      0  ok
+two pairs at 4 Mbit: 250 kB through the first (s) 1.0023  ok
+  and through the neighbour (s)            0.5044  FAIL (want 0.95..1.15)
+  delivered of 500                         500  ok
+two bursts of 100, one queue of 10: survivors 10  ok
+codel: first ten drop gaps vs law (ms off) 4.00  ok
+codel: drops a second, 4-12 s (excess 62.5) 62.4  ok
+codel: sojourn held against no back-off (ms) 40.0  ok
+fq_codel: 1500 B at 1.2 Mbit vs 300 B at 0.6: share 0.501  ok
+  the same through one FIFO                0.704
+fq_codel: sparse beside four bulk, p99 (ms) 10.11  ok
+fq_codel: sparse lost at a 10-packet limit 0  ok
+  the same through one FIFO: p99 ms, lost  107.71 27
+fq_codel: each queue's first ten gaps vs law (ms off) 12.64  ok
+fq_codel: drops a second, fewest queue (excess 62.5) 62.0  ok
+fq_codel: drops a second, most queue       62.4  ok
+fq_codel: sparse probe beside the blast, rtt (ms) 45.468  ok
+fq_codel: sparse probe delivered of 100    100  ok
+fq_codel: five into a 275 ms hold, worst rtt (ms) 309.6  ok
+
+== the static host's plane
+a relayed fetch is byte-exact              ok
+fetch at one-way 40 ms (s): setup + exchange 0.161883  ok
+two 1 MB at 8 Mbit/s, a rate each (s)      1.03  ok
+  both byte-exact under the rate           ok
+two 1 MB at 8 Mbit/s, shared (s)           2.03  ok
+  both byte-exact under the rate           ok
+
+== the counts this lane owes
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+cubic fill, 200-packet tail drop: queue (ms) 387.6  ok
+cubic fill, codel 5:100: queue (ms)        4.4  ok
+cold open at rtt 40 ms                     rounds=5 rtt_ms=40 bytes=256000 session=89.1ms/2.23rt control=89.2ms/2.23rt first_byte=131.6ms/3.29rt ask_to_last_byte=236.6ms/5.92rt session_p95=90.5ms session_p99=90.5ms 
+cold open at rtt 80 ms                     rounds=5 rtt_ms=80 bytes=256000 session=168.2ms/2.10rt control=168.4ms/2.10rt first_byte=250.3ms/3.13rt ask_to_last_byte=454.6ms/5.68rt session_p95=170.3ms session_p99=170.3ms 
+cold open at rtt 160 ms                    rounds=5 rtt_ms=160 bytes=256000 session=329.8ms/2.06rt control=329.9ms/2.06rt first_byte=492.3ms/3.08rt ask_to_last_byte=898.3ms/5.61rt session_p95=332.3ms session_p99=332.3ms 
+session ready: round trips + fixed ms      2.01 + 8.3
+first byte: fixed cost (ms)                10.6
+first byte: round trips (early SETTINGS count 3) 3.01  ok
+250 KB ask: fixed cost (ms)                14.8
+250 KB ask: flights (S7 predicts ~5)       5.52  ok
+
+3 check(s) failed
+exit 1
