@@ -1,0 +1,157 @@
+{
+ "parts": [
+  {
+   "k": 1,
+   "name": "Q 24 G 16",
+   "bytes": 1628174,
+   "first": 621.985107421875,
+   "whole": {
+    "ms": 4248.715000000317,
+    "bytes": 1626800
+   },
+   "received": {
+    "frames": 50,
+    "bytes": 1626800,
+    "entries": 50
+   },
+   "failure": null
+  },
+  {
+   "k": 2,
+   "name": "Q 8 G 1",
+   "bytes": 23479346,
+   "first": 660.175048828125,
+   "whole": {
+    "ms": 5319.770000000019,
+    "bytes": 23477974
+   },
+   "received": {
+    "frames": 50,
+    "bytes": 23477974,
+    "entries": 50
+   },
+   "failure": null
+  },
+  {
+   "k": 3,
+   "name": "preview",
+   "bytes": 107410420,
+   "first": 420.800048828125,
+   "whole": null,
+   "received": {
+    "frames": 56,
+    "bytes": 60505889,
+    "entries": 100
+   },
+   "failure": null
+  },
+  {
+   "k": 4,
+   "name": "lossless",
+   "bytes": 107410091,
+   "first": 415.429931640625,
+   "whole": null,
+   "received": {
+    "frames": 28,
+    "bytes": 60505889,
+    "entries": 50
+   },
+   "failure": null
+  },
+  {
+   "k": 5,
+   "name": "clip Q 8 G 8",
+   "bytes": 289251,
+   "first": 239.18505859375,
+   "whole": {
+    "ms": 240.54999999981374,
+    "bytes": 288239
+   },
+   "received": {
+    "frames": 21,
+    "bytes": 288239,
+    "entries": 21
+   },
+   "failure": null
+  }
+ ],
+ "shots": [
+  {
+   "name": "1-card",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "1-end",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "2-card",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "2-end",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "3-card",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "3-end",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "4-card",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "4-end",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "5-card",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "5-end",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "end",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  }
+ ]
+}
