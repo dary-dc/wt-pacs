@@ -48,6 +48,9 @@ async function serve() {
   children.push(server);
   await new Promise((resolve) => server.stdout.on("data", (d) => /transport=/.test(d) && resolve()));
   execFileSync("bash", [`${ROOT}/deploy/web-files.sh`, `${T}/srv`]);
+  // The image copies the built client bundles beside web-files.sh's list: deploy/Containerfile.
+  mkdirSync(`${T}/srv/client/transport/ts`);
+  execFileSync("cp", ["-r", `${ROOT}/client/transport/ts/dist`, `${T}/srv/client/transport/ts/dist`]);
   mkdirSync(`${T}/srv/wt`);
   writeFileSync(`${T}/srv/wt/dev-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: "ts" }));
   return { wt: `https://127.0.0.1:${port}/`, hash };
@@ -55,7 +58,7 @@ async function serve() {
 
 /** The template rendered as deploy/nginx/entrypoint.sh renders it, its container paths moved under T, and nginx started on it. */
 async function nginx(offer, wt) {
-  for (const c of children.filter((c) => c.nginx)) c.kill("SIGKILL"), await sleep(300);
+  for (const c of children.filter((c) => c.nginx && c.exitCode === null)) await new Promise((r) => (c.once("exit", r), c.kill("SIGTERM")));
   const vars = { SERIES: "grey", EXACT_SERIES: "", TLS_LISTEN: "", WT_ORIGINS: `${wt} ${wt.replace("https:", "wss:")}`,
     VISIT_REPORT: offer ? readFileSync(`${ROOT}/deploy/nginx/visit-report.conf`, "utf8") : "" };
   const conf = readFileSync(`${ROOT}/deploy/nginx/wt-pacs.conf.template`, "utf8").replace(/\$\{(\w+)\}/g, (m, k) => vars[k] ?? m)
@@ -137,7 +140,8 @@ say(mine.schema === 1 && mine.view?.held === N && saved.includes('\n  "series"')
 await tab.locator("#sending input").uncheck();
 await leave(tab, 2);
 say(log().length === 1, `turned off, nothing more is sent: ${log().length} lines`);
-say(!readFileSync(`${T}/access.log`, "utf8").includes("/visit-report"), "no report request reaches the address-keeping log");
+const addressed = readFileSync(`${T}/access.log`, "utf8").split("\n").filter((l) => / \/visit-report[ ?]/.test(l));
+say(!addressed.length, `no report request reaches the address-keeping log: ${addressed.slice(0, 2)}`);
 
 const post = (body) => fetch(`${PAGE}visit-report`, { method: "POST", body, headers: { "content-type": "text/plain" } }).then((r) => r.status);
 say((await post("x".repeat(20 * 1024))) === 413, "a body over 16 KiB is refused");
