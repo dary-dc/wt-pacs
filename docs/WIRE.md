@@ -254,7 +254,7 @@ file is touched; no segment can spell `.`, `/` or `%`. The series is the file `D
 (`series_path`, the one function that knows the layout; provisional, since the disk layout is not decided:
 [`disk-layout/target.md`](disk-layout/target.md), #152). The two flags are exclusive, and `--root` takes neither
 `--send-window-follows-cwnd` nor `--force-pool-reads`, which size or set one store at start. A static host that serves
-named series rather than DICOM ones (fixtures, the demo) lays each under the study segment `id` and the series segment
+named series rather than DICOM ones (fixtures) lays each under the study segment `id` and the series segment
 of its **series id**'s bytes in hex (`scripts/series-root.sh`; [`glossary.md`](glossary.md)).
 
 The query may carry `?digest=`, the bundle's digest from the metadata the page holds; the server reads only `ask`
