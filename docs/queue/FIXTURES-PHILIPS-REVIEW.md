@@ -1,15 +1,10 @@
 state: started
 started: 2026-12-03 09:47 UTC
-heartbeat: 2026-12-03 09:48 UTC
+heartbeat: 2026-12-03 09:55 UTC
 by: 1FZJH9yB
 outputs: (pending) the draft PR from claude/fixtures-philips into claude/eval-release, opened by this row from docs/queue/FIXTURES-PHILIPS/pr-body.md (as SCROLL-BACKLOG-REVIEW did); findings in its body
 ## Resume
-Claimed. Opening the draft PR (gh api POST pulls) was refused by this session's permission layer, as FIXTURES-PHILIPS's was;
-not retried. The review goes on without it: findings go into docs/queue/FIXTURES-PHILIPS/pr-body.md §Review on this branch,
-so whoever opens the PR carries them. Done so far: the three repositories fetched again at their pins (HEADs equal the
-pins, trees clean, both sets BSD 2-clause). Running: ingest/tools.sh then cargo build (the author's Resume orders them
-the other way; from-parser's build script needs tools.sh's OpenJPH first). Next: check.py on the nine sets; three frames
-a set by hand against the file's bytes; the per-frame windows mutated; an identifier scan.
-  S=<scratchpad>/D; OUT=$S lab/ingest-conformance/fetch.sh
-  ingest/tools.sh && cargo build --release -p from-parser -p pack-series
-  .venv/bin/python lab/ingest-conformance/check.py ingest/.build $S WORK
+PR still not opened (refused to this session). Done: sets re-fetched at the pins; check.py reproduced (8 exact, 5 351 frames,
+enh_xa10 refused); 24 frames by hand all exact; window mutants W1-W4 each fail the check; a refusal mutant R1 passes it
+(exit 0): non-blocker N1. Running: scripts/gate.sh --quick on f09a13685 (PATH with .venv for meson). Next: write §Review
+into docs/queue/FIXTURES-PHILIPS/pr-body.md, push raw rows to docs/queue/FIXTURES-PHILIPS-REVIEW/, finish.
