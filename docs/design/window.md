@@ -24,7 +24,8 @@ measured inputs, [`numbers.py`](https://github.com/dary-dc/wt-pacs/blob/claude/w
                                     first, an ask ends the run and the client re-asks the rest
 ```
 
-Today the release holds the 15 decoded frames around the reader (7 behind, 7 ahead), asks each new frame as the reader
+Today the release holds the decoded frames around the reader: at today's groups of 8, W 16, two whole groups nearest
+first (§13.3); at groups of one, 15, 7 behind and 7 ahead (§13.4 step 5) (N2, WINDOW-ONE-PAGE-FIX). It asks each new frame as the reader
 reaches the window's edge, and keeps every coded frame that arrived in the cache. When the window is full the network
 sits idle. The proposal adds what sits to the right of the window: the rest of the series, downloaded and kept coded
 on the device, never decoded until the reader comes near it.
@@ -38,15 +39,26 @@ rate (assumed). Today's view is coded in groups of 8; the proposal's in groups o
 | the reader wants | today in the release | the proposal | what delivers it | 20 Mbit/s | 100 Mbit/s | 300 Mbit/s |
 | --- | --- | --- | --- | --- | --- | --- |
 | **a fast first picture** | one frame asked first | the same | priority on the wire (rank 1) | 0.36 s both (derived) | 0.21 s both | 0.19 s both |
-| **a read-through at a reader's pace** (9.4 slices a second, the DBT mean, derived from sources) | the window asks each slice as the reader nears it | the same on a first pass; the kept part runs ahead of the reader at the link's rate | decoded ahead; kept on the device | **1.2 s of waits** on a first pass from the open, both (derived); proposal 0 if the reader starts ~9 s after the open | 0 both: the phone's decoders, not the link, set the pace | 0 both |
+| **a read-through at a reader's pace** (9.4 slices a second, the DBT mean, derived from sources) | the window asks each slice as the reader nears it | the same on a first pass; the kept part runs ahead of the reader at the link's rate | decoded ahead; kept on the device | **~3.9 s of waits** on a first pass from the first picture, both; 1.2 s if the opening window is held first (2.8 s), both; the proposal waits 0 from a start ~4.2 s after the open, today does not (derived; B1, WINDOW-ONE-PAGE-FIX) | 0 both: the phone's decoders, not the link, set the pace | 0 both |
 | **turning back** over slices just seen | about half the window decoded behind (7 of 15 at groups of one); in groups of 8 a turn past them waits a group's chain, ~1.1 s (derived) | 6 decoded behind (WINDOW-V1-TAIL), each further one decodes alone, 0.13 s | decoded behind | 0 for the first 6 steps, then the decode rate, every link (theory); not the network: the cache holds what was passed | same | same |
 | **a quick burst** (8 slices at 25 a second, a 405 ms pause) | the window's 7 ahead, then each slice from the link | the 8 decoded ahead, refilled from the device during the pause | decoded ahead; kept on the device | today ~0.6–0.8 s a burst (derived); proposal ~0 once the view is held (theory) | ~0 both (decode-bound) | ~0 both |
-| **a jump** to a far slice | asked of the wire (a group of 8); the network was idle, so nothing stands in front | read from the device and decoded alone, if kept; else asked at rank 1 | kept on the device; priority on the wire | today 0.58 s on emulated LTE, 1.52 s on the lossy link (measured, groups of 8, cloud host); proposal ~0.14 s from the device, 0.36 s from the wire (derived) | ~0.14 s / 0.21 s | ~0.14 s / 0.19 s |
+| **a jump** to a far slice | asked of the wire (a group of 8); the network was idle, so nothing stands in front | read from the device and decoded alone, if kept; else asked at rank 1 | kept on the device; priority on the wire | today, a group of 8 up to the frame: 0.36–1.66 s, 1.01 s on average (derived); proposal 0.36 s from the wire, ~0.14 s from the device once §13.4 step 4 is built (derived; measured below) | today 0.21–1.15 s, 0.68 s; proposal 0.21 s / ~0.14 s | today 0.19–1.12 s, 0.66 s; proposal 0.19 s / ~0.14 s |
 | **a second pass without the network** | yes for every slice already passed (the cache, no eviction) | yes for every slice, passed or not, once the kept part has arrived | kept on the device | the whole view held ~9.3 s after the open (derived) | ~2.0 s | ~1.2 s |
 | **the exact frame on request** | its own connection, 2.15 MB and one HTJ2K decode | the same (Amendment 9: stays on request) | its own connection (rank 0) | 0.90 s on the wire (derived); up to about twice beside a sending kept part (theory) | 0.21 s | 0.10 s |
 
-What no window changes: a first pass at a reader's pace over a slow link waits for bytes that are not there yet. Only
-bytes fetched before the reader starts, or fewer bytes, shorten it (§13.4, *What no window can do*). So the proposal's
+The jump row's numbers are the phone's decode on an assumed link; the measured ones are another machine (B2,
+WINDOW-ONE-PAGE-FIX). WINDOW-V0-TIMED (measured, `dbts_b1-q8-g8`, a jump to frame 49, one 4-vCPU cloud host with software
+decode, a userspace relay): today 0.58 s on emulated LTE (50 Mbit/s, RTT 38 ms) and 1.52 s on the lossy link (20 Mbit/s,
+RTT 40 ms) (J1); after the series is held, a frame read back from the cache "was no faster than one asked of the link"
+(J2: ×1.06 LTE, ×1.41 LOSS). KEPT-READ (measured, the same host) found why: on `dbts_b1` the frame was never in the cache
+(the kept part stopped ~30 frames short) and LOSS's ×1.41 was the kept part still sending; on `dbts_c1`, read back, 376 ms
+against 254 ms from the wire, the cost the whole window handed to the decoders at once; with the jumped frame decoded alone first (lab lever H,
+§13.4 step 4, not built) 170 ms. So the proposal's ~0.14 s from the device holds only once step 4 is built.
+
+What no window changes: a first pass at a reader's pace over a slow link waits for bytes that are not there yet: at 20
+Mbit/s ~3.9 s from the first picture, 1.2 s with the opening window held (derived); §13.4 puts the bar at ~35 Mbit/s
+from an empty start (B1, WINDOW-ONE-PAGE-FIX). Only bytes fetched before the reader starts, or fewer bytes, shorten it
+(§13.4, *What no window can do*). So the proposal's
 gains are on turns, bursts, jumps, a second pass and slow decoders, not on a first pass over 20 Mbit/s.
 
 ## How much is sent beyond what memory holds
@@ -103,14 +115,19 @@ jump. At rest nothing new is asked unless the kept part is still arriving; the e
 
 ## The decisions left, most consequential first
 
-Decided and used here (Amendment 9): one scroll rule for every series, every slice shown (O1 (d)); no fixed cap on the
-scroll's speed; the exact frame on request (O3); DBT views in groups of one, provisional (O2).
+Decided and used here (Amendment 9): one scroll rule for every series, every slice shown (O1 (d)), provisional: "simple,
+and good enough for most uses until something shows a kind of series that needs its own" (Amendment 10); no fixed cap on
+the scroll's speed; the exact frame on request (O3); DBT views in groups of one, provisional (O2) (N1, WINDOW-ONE-PAGE-FIX).
+Since this page was read (Amendment 11, 15:00): every slice is shown "at the paces readers read at", and O1 is open again
+for a very fast scroll alone; jumps are out of the window's scope for now, so the jump row and decision 4 inform, they do
+not shape the design.
 
 1. **O4, the wire change** (ranked streams, and an ask that does not end the run). Changes: the jump's cost goes, so
    the kept part can become the default; the client's re-ask path goes. Costs: a server planner that resumes a run
    behind an ask and tells a kept run from a decoded one; the one measured try of a stream a frame (PR 473) failed its
    rule, and the account of why is a fit, not a run. **Recommended: yes, as the link work's first step**, the run
-   first, then the ranks, the jump retimed.
+   first, then the ranks, the jump retimed. **Held** (Amendment 10): "it would be built now only as part of a beta of the
+   window in this release. The beta that exists is `?window=v0`, off by default" (N1, WINDOW-ONE-PAGE-FIX).
 2. **Send beyond memory by default** (the kept part on, 30 s of the link). Changes: a second pass, a jump and a burst
    need no network once the series is held; a reader who leaves early has cost up to a view more. **Recommended: yes,
    after O4**, only if the reader cells pass (READER's rule, written before the run); not before, since the jump's
@@ -195,3 +212,20 @@ Two numbers need correcting before you decide from it. On a slow link the first 
 start reading as soon as the first slice shows; 1.2 s is only if you wait for the first 15 slices. And the jump row compares the
 release measured on a faster simulated link and a slower decoding machine against the proposal computed for a phone; the one
 measurement of jumping to slices already stored found them no faster than fetching them, until a fix that is not yet built.
+
+## Fixed (WINDOW-ONE-PAGE-FIX, 2026-12-03)
+
+*By a session that wrote neither the page nor its review. Read: this page and §Review at `9bc7e87c8`; `claude/work-ledger`
+at `3c834afa1` (Amendments 10 and 11, WINDOW-V1-READER §3, WINDOW-V0-TIMED, WINDOW-V1-KEPT-READ). Docs only; nothing run.
+New numbers are derived in `numbers.py`'s `FIX` line.*
+
+* **B1**: the read-through row and *What no window changes* now give both conditions: ~3.9 s from the first picture (the
+  review's ~3.8 s, plus the last slice's decode), 1.2 s with the opening window (2.8 s) held; the proposal's no-wait start
+  is ~4.2 s after the open (the last slice's arrival less a pass of 49 steps at 9.4 a second), not ~9 s.
+* **B2**: the jump row is one derivation at each rate for both arms: today a group of 8 sent up to the frame, its chain
+  decoded, from the frame at the group's start to its last (0.36–1.66 s at 20 Mbit/s, 1.01 s on average); the proposal 0.36 s
+  from the wire, ~0.14 s from the device marked as needing §13.4 step 4. J1, J2 and KEPT-READ stand in one paragraph under
+  the table with their series, links and host.
+* **N1**: Amendment 10 quoted on the *Decided* line (one scroll rule, provisional) and on decision 1 (O4 held). Amendment 11
+  (15:00), later than the review, noted on the same line: O1 open again for a very fast scroll alone; jumps out of scope.
+* **N2**: the opening paragraph gives today's window at G 8 (W 16, two whole groups) beside G 1's 15.
