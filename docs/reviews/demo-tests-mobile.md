@@ -67,4 +67,4 @@ frames, each checked, when the 120 s ran out.
 1. At 80 ± 20 ms and 5 %, and for `dbts_b1` at 40 ms and 2 % with or without jitter, the fill does not end within
    120 s. Whether that is a failure is the owner's: it names the link the demo can promise, not a defect in the page.
 2. Lossless at 2 % loss takes 3–17 s for one frame: the label says *fetching lossless…* throughout, correctly, but a
-   presenter on Wi-Fi with loss should expect it.
+   reader on Wi-Fi with loss should expect it.

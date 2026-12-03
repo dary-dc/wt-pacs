@@ -1,12 +1,10 @@
 /** The product's page: metadata → fill → exactness → paint, with step, cine and a status line. client/README.md §The viewer */
-import { DownloaderClient } from "/client/transport/consumer.js";
 import { built } from "/client/decode/wasm-glue.js";
-import { Painter } from "/client/paint/painter.js";
 import { now } from "/client/view/clock.js";
-import { asPainted, Controller, FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
-import { View, ViewWorker } from "/client/view/view.js";
-import { checkPair, pairOf } from "/client/viewer/pair.js";
-import { buttonOf, labelOf, lastError, markOf, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
+import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
+import { View } from "/client/view/view.js";
+import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
+import { buttonOf, labelOf, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 
 const q = new URLSearchParams(location.search);
@@ -25,9 +23,11 @@ for (const b of Object.values(builds)) b.catch(() => {});
 
 const lab = await Promise.all([globalThis.viewerLab, globalThis.viewerTransport])
   .then(([levers, transport]) => ({ ...levers, pinned: Boolean(levers.transport), transport }), (e) => ({ refused: e.message }));
-// Where the frames are held and painted: on the page, or in the view worker. docs/adr/frame-path.md §3, *Built*
-const where = q.get("view") ?? "page";
-if (!lab.refused && !["page", "worker"].includes(where)) lab.refused = `refused: view ${JSON.stringify(where)} — page or worker`;
+// The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
+if (!lab.refused && q.has("view") && q.get("view") !== "worker") lab.refused = `refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`;
+/** `?window=v0`: frames past the memory window fetched ahead and kept coded, not decoded. docs/client/evidence/ask-model.md §12 */
+const keepAhead = q.get("window") === "v0";
+if (!lab.refused && keepAhead && q.get("fill") === "0") lab.refused = "refused: window v0 needs the fill";
 /** The viewer check's and a lab harness's: none in the product. lab/viewer/hooks.js */
 const hooks = lab.hooks;
 if (lab.refused) {
@@ -35,10 +35,38 @@ if (lab.refused) {
   hooks?.report({ error: lab.refused });
   throw new Error(lab.refused);
 }
-const booted = where === "worker" && lab.opts.viewWorkerFirst ? ViewWorker.boot() : undefined;
-const meta = await globalThis.viewerMetadata;
+const booted = View.boot();
+const served = await globalThis.viewerMetadata;
 /** Epoch ms of the page's start, for the lab's ledger: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
 const boot = { metadata: now() };
+const delivery = await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message }));
+if (delivery.refused) {
+  statusEl.textContent = `error: ${delivery.refused}`;
+  hooks?.report({ error: delivery.refused });
+  throw new Error(delivery.refused);
+}
+const meta = delivery.meta;
+/** Under a level series, its level pictures' decode: client/README.md §Deliveries. */
+const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.resolutionPreview.level };
+
+/** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
+async function delivered(name, fellBack) {
+  const at = deliveryOf(served, name);
+  if (!at) return { name, meta: served, transportFile: "/wt/dev-transport.json" };
+  const [m, transport] = await Promise.all([at.metadata, at.transport].map((u) => fetch(u).then((r) => {
+    if (!r.ok) throw new Error(`refused: ${u} answered ${r.status}`);
+    return r.json();
+  })));
+  checkPair(served, m);
+  if (name !== "level") return { name, meta: m, transport, transportFile: at.transport, fellBack };
+  const level = m.resolutionPreview?.level;
+  if (!Number.isInteger(level) || level < 1) throw new Error(`refused: level series ${at.id} has resolutionPreview ${JSON.stringify(m.resolutionPreview)} — a whole level ≥ 1`);
+  const dpr = self.devicePixelRatio || 1;
+  const screen = { width: canvas.clientWidth * dpr, height: canvas.clientHeight * dpr };
+  if (!levelOn(m, screen, level)) return delivered("exact", `the frame shrinks by under 2^${level} onto ${screen.width}×${screen.height}`);
+  if (keepAhead) throw new Error("refused: window v0 under delivery level — window v0 is not built for a level series");
+  return { name, meta: m, transport, transportFile: at.transport };
+}
 const n = meta.frameCount;
 // An optimal-quality series is shown at optimal quality, each frame exact on request from its exact series; fetched while
 // the session dials, nothing painted before its check passes.
@@ -55,9 +83,9 @@ const pairing = (async () => {
 // A failed check holds every paint for good.
 const paintAfter = pairing.then(() => (boot.pair = now()), () => new Promise(() => {}));
 const fillMode = q.get("fill") !== "0";
-const transport = lab.transport;
+const transport = delivery.transport ? { ...delivery.transport, client: lab.transport.client, module: lab.transport.module } : lab.transport;
 // Absolute: the downloader's worker would resolve a relative URL against its own script.
-const transportFile = new URL("/wt/dev-transport.json", location).href;
+const transportFile = new URL(delivery.transportFile, location).href;
 
 hooks?.arm(() => ({ received: progress.have, errors }));
 let progress = { have: 0, total: n, seen: { exact: 0, inexact: 0, unchecked: 0, routes: {} }, fillMs: null };
@@ -76,7 +104,7 @@ function fail(why) {
   status();
 }
 
-/** What the controller tells the page, from here or from the view worker: never a frame. */
+/** What the view worker tells the page: never a frame. */
 const on = {
   renderer: ({ renderer, error }) => ((rendererName = renderer ?? error), status()),
   progress: (p) => ((progress = p), status()),
@@ -86,14 +114,14 @@ const on = {
     markEl.className = mark.className;
     markEl.textContent = mark.text;
     showQuality(s);
-    follow(view?.current ?? s.i);
+    follow(view.current);
     status();
   },
   withheld: ({ i }) => {
     shown = null;
     markEl.className = markEl.textContent = "";
     showQuality({ quality: null });
-    follow(view?.current ?? i);
+    follow(view.current);
     status();
   },
   failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i}: ${reason}` : `${scope}: ${reason}`),
@@ -101,18 +129,9 @@ const on = {
 const emit = (type, event) => on[type](event);
 const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 });
 
-let controller = null;
-let worker = null;
-if (where === "page") {
-  const painter = new Painter(canvas, { onLost: (why) => fail(`painter: ${why}`), lab: { settle: lab.settle } });
-  painter.renderer.then((r) => ((boot.gl = now()), emit("renderer", { renderer: r })), (e) => emit("renderer", { error: e.message }));
-  controller = new Controller({ meta, fillMode, emit, size: size(), paintAfter, paint: (f, d, o) => painter.paint(f && asPainted(f.info), d, o) });
-} else {
-  boot.viewWorker = now();
-  worker = new ViewWorker(canvas, { meta, fillMode, size: size(), emit, paintAfterPair: true,
-    lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check, booted, glAfterDial: Boolean(lab.opts.glAfterDial) } });
-  paintAfter.then(() => worker.paired());
-}
+boot.viewWorker = now();
+view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, paintAfterPair: true, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
+paintAfter.then(() => view.paired());
 
 /** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
 function showQuality({ quality, about }) {
@@ -131,11 +150,12 @@ function status() {
   statusEl.textContent = [
     `frame ${(view?.current ?? 0) + 1} of ${n}`,
     `client ${transport.client}`,
-    `view ${where}`,
+    `delivery ${delivery.name}${delivery.fellBack ? ` (resolution preview not used: ${delivery.fellBack})` : ""}`,
     `received ${progress.have}, exact ${progress.seen.exact}, not exact ${progress.seen.inexact}, no digest ${progress.seen.unchecked}`,
     `routes: ${routes}`,
     `codec ${meta.codec ?? "htj2k"}`,
     `renderer ${rendererName}${soft}`,
+    ...(shown?.firstShownMs != null ? [`first picture ${Math.round(shown.firstShownMs)} ms`] : []),
     progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms` : fillMode ? "filling" : "on demand",
     ...[lastError(errors, shown)].filter(Boolean).map((e) => `error: ${e}`),
   ].join(" · ");
@@ -144,8 +164,9 @@ function status() {
 const options = lab.opts;
 const decoder = options.decoder ?? (meta.codec === "av1"
   ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
-  : await builds.openjph);
-const digests = meta.digests?.algorithm === "xxh3-64" ? meta.digests.frames : undefined;
+  : { ...(await builds.openjph), levels });
+// By entry: a level series' level pictures have none, its wholes their frame's.
+const digests = meta.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...meta.digests.frames] : meta.digests.frames;
 const groups = meta.lossy?.g > 1 ? { groupLength: meta.lossy.g, frameCount: n } : {};
 /** The downloader's cache of the series at `url`; a series re-ingested under other metadata keeps nothing. client/transport/cache.js */
 const cacheOf = (url, m) => ({ key: url, identity: JSON.stringify([m.frameCount, m.digests ?? m.lossy, m.sourceFingerprint]) });
@@ -155,28 +176,20 @@ issuedAt = now();
 boot.connect = issuedAt;
 const connectOpts = {
   transport: transport.module,
-  ...(fillMode && controller && { fill: controller.want() }),
   // The file follows a restarted server; a pair the lab named stays pinned.
   transportFile: lab.pinned ? undefined : transportFile,
   digests,
   ...groups,
+  ...(levels && { levels }),
   cache: cacheOf(transport.wt_url, meta),
+  keepAhead,
   ...options,
   decoder,
 };
 try {
-  // What the page dials with, under the lab's `pageDials`: the view worker's first want.
-  const firstWant = options.pageDials ? wantFrom(0, n, fillMode, memoryWindow(meta), meta.lossy?.g) : undefined;
-  if (worker) await worker.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, firstWant }, issuedAt);
-  else {
-    controller.issuedAt = issuedAt;
-    const client = await DownloaderClient.connect(transport.wt_url, transport.cert_sha256, {
-      ...connectOpts,
-      onFrame: (f) => controller.take(f),
-      onError: ({ frameIndex, reason, lost }) => controller.refused(frameIndex, reason, lost),
-    });
-    controller.link(client, connectOpts.fill ?? []);
-  }
+  // What the page dials with: the view worker's first want, unless window v0 shapes it.
+  const firstWant = !keepAhead ? wantFrom(0, n, fillMode, memoryWindow(meta), meta.lossy?.g) : undefined;
+  await view.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, firstWant }, issuedAt);
 } catch (e) {
   fail(`connect: ${e.message}`);
   hooks?.failed(String(e.message));
@@ -186,12 +199,28 @@ try {
 const pair = await pairing.catch((e) => {
   fail(e.message);
   hooks?.report({ error: e.message });
-  (worker ?? controller.client).close();
+  view.close();
   throw e;
 });
-view = new View(n, controller ?? worker);
 sliceEl.hidden = false;
 if (pair) connectExact();
+
+/** `?metrics=1`: the live panel, polled once a second, the poll after the last one's answer; a failed poll is shown and the next one tried. */
+async function pollMetrics(before = null) {
+  let m = before;
+  try {
+    m = await view.metrics();
+    metricsEl.textContent = metricsText(m, before);
+  } catch (e) {
+    metricsEl.textContent = `metrics: ${e?.message ?? e}`;
+  }
+  setTimeout(() => pollMetrics(m), 1000);
+}
+const metricsEl = document.getElementById("metrics");
+if (q.get("metrics") === "1") {
+  metricsEl.hidden = false;
+  pollMetrics();
+}
 
 /** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
 async function connectExact() {
@@ -204,8 +233,7 @@ async function connectExact() {
     decoder: await builds.openjph,
   };
   try {
-    if (worker) await worker.connectExact(pair.transport.wt_url, pair.transport.cert_sha256, opts);
-    else controller.exactClient = await DownloaderClient.connect(pair.transport.wt_url, pair.transport.cert_sha256, opts);
+    await view.connectExact(pair.transport.wt_url, pair.transport.cert_sha256, opts);
     losslessEl.hidden = false;
   } catch (e) {
     fail(`lossless: ${e.message}`);
@@ -283,5 +311,5 @@ canvas.addEventListener("pointercancel", () => (drag = null));
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("resize", () => view.resize(size()));
 
-await hooks?.run({ n, fillMode, view, worker, controller, progress: () => progress, errors, shown: () => shown, show, toggleCine, cineFps,
+await hooks?.run({ n, fillMode, view, progress: () => progress, errors, shown: () => shown, show, toggleCine, cineFps,
   rendererName: () => rendererName, boot, issuedAt });

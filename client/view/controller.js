@@ -5,6 +5,8 @@ import { CUT_DEPTH, cutShift } from "../decode/depth-cut.js";
 
 /** Decoded frames a tab holds by default, in bytes. docs/client/evidence/what-a-view-asks-for.md, *M, the budget* */
 const VIEW_MEMORY = 256 * 2 ** 20;
+/** ms before the one re-ask of a lost exact ask; a refusal or a failed check is never asked again. docs/client/design.md §Decided */
+const EXACT_RETRY_MS = 1000;
 export const FIT = { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false };
 
 export const asPainted = (info) => ({ pixels: info.pixels, width: info.width, height: info.height, bits: info.bits, components: info.components, signed: info.signed, cutShift: info.cutShift });
@@ -37,6 +39,22 @@ function nearestGroups(c, n, w, g, wanted, toward) {
   return [...Array(Math.ceil(n / g)).keys()].sort((a, b) => rank(a) - rank(b) || b - a).slice(0, Math.max(2, Math.floor(w / g)));
 }
 
+/**
+ * Keep-ahead's want: every frame of `n` in whole groups of `g`, the reader moving `toward` ±1 its own group first, then
+ * the groups ahead, then behind, each by distance; still, nearest first, a `wanted` group a frame nearer. `decode`, the
+ * first frames of the order the store holds: as many groups as `w` frames hold, at least two. ask-model.md §12.1
+ */
+export function windowOrder(c, n, w, g, wanted = new Set(), toward = 0) {
+  const own = Math.floor(c / g);
+  const distance = (j) => Math.max(j * g - c, c - (j * g + g - 1), 0);
+  const side = (j) => (j === own ? 0 : Math.sign(j - own) === toward ? 1 : 2);
+  const rank = toward ? (j) => side(j) * n + distance(j) : (j) => distance(j) - wanted.has(j);
+  const groups = [...Array(Math.ceil(n / g)).keys()].sort((a, b) => rank(a) - rank(b) || b - a);
+  const order = groups.flatMap((j) => Array.from({ length: Math.min(g, n - j * g) }, (_, k) => j * g + k));
+  const held = groups.slice(0, g > 1 ? Math.max(2, Math.floor(w / g)) : w);
+  return { order, decode: held.reduce((sum, j) => sum + Math.min(g, n - j * g), 0) };
+}
+
 /** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB; a sample is one byte at 8 bits or in colour, else two. */
 export function memoryWindow({ width, height, channels = 1, bitsStored }) {
   const sample = channels === 3 || bitsStored <= 8 ? 1 : 2;
@@ -67,7 +85,14 @@ export class Controller {
   /** The last step's sign, and wantFrom's `toward`: that sign once two steps in a row agree, else 0, so a rock sets no direction. */
   #lastStep = 0;
   #toward = 0;
+  /** Under a level series, its level: entry `i` is frame i's level picture, entry n + i its whole. client/README.md §Deliveries */
+  #level;
+  /** Whole frames received: under a level series, its level pictures not counted. */
+  #wholes = 0;
   #fillMode;
+  /** `?window=v0`, where the memory window holds less than the series: the want is the whole series, its first `decodeFirst` frames decoded. */
+  #keepAhead;
+  decodeFirst = Infinity;
   #emit;
   #voi = null;
   #invert = false;
@@ -76,29 +101,33 @@ export class Controller {
   /** Set before the paint loop starts, cleared as it ends: the loop can end before its promise is stored. */
   #looping = false;
   #dirty = false;
-  /** Each pending ask's frame and the step that made it; a cancel empties it. */
-  #asks = new Map();
-  #steps = 0;
   /** Under an optimal-quality series, the client of its exact series; `#exact`, the one frame asked exact, `{ i, frame?, failed? }`. */
   exactClient = null;
   #exact = null;
   #exactAsks = new Map();
+  #exactRetryMs;
   #cutShift;
   /** Nothing is painted, so nothing labelled, before it settles: under an optimal-quality series, the pair's check. */
   #paintAfter;
   /** Frames lost once and asked once more: lost again, they are withheld. */
   #lostOnce = new Set();
+  /** `?metrics=1`'s sums: [ms, frames] each; frames the downloader read from its cache. */
+  #times = { wire: [0, 0], decode: [0, 0], paint: [0, 0] };
+  #fromCache = 0;
 
   /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
-  constructor({ meta, fillMode, paint, emit, size, budget = memoryWindow(meta), paintAfter = null }) {
+  constructor({ meta, fillMode, keepAhead = false, paint, emit, size, budget = memoryWindow(meta), paintAfter = null, exactRetryMs = EXACT_RETRY_MS }) {
     this.#paintAfter = paintAfter;
+    this.#exactRetryMs = exactRetryMs;
     this.#window = budget;
     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
-    this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget });
+    this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget, frames: meta.frameCount });
     this.#meta = meta;
     this.#n = meta.frameCount;
+    this.#level = meta.resolutionPreview?.level ?? 0;
     this.#cutShift = cutShift(meta);
     this.#fillMode = fillMode;
+    this.#keepAhead = keepAhead && fillMode && budget < this.#n;
     this.paint = paint;
     this.#emit = emit;
     this.size = size;
@@ -110,19 +139,36 @@ export class Controller {
       f.ack?.();
       return this.refused(f.frameIndex, `a depth cut's frame decoded at ${f.info.bits} bits, not ${CUT_DEPTH}`);
     }
+    const k = f.frameIndex;
+    const i = k % this.#n;
+    const whole = this.#whole(i);
+    // Decided before the put, which trims the store to its budget: a late level picture would evict a whole.
+    if (k !== whole && this.store.has(whole)) return void (this.#count(f.info), f.ack?.());
+    if (k === whole && k !== i) this.store.drop(i);
     const info = this.#cutShift ? { ...f.info, cutShift: this.#cutShift } : f.info;
-    this.store.put(f.frameIndex, { info, arrived: now() }, f.ack);
+    this.store.put(k, { info, arrived: now() }, f.ack);
   }
 
-  #arrived(i, { info }) {
-    this.received += 1;
-    const e = info.exact;
-    this.seen[e === true ? "exact" : e === false ? "inexact" : "unchecked"]++;
-    if (info.route) this.seen.routes[info.route] = (this.seen.routes[info.route] ?? 0) + 1;
+  #arrived(k, { info }) {
+    const i = k % this.#n;
+    if (k === this.#whole(i)) this.#wholes += 1;
+    this.#count(info);
     const have = this.#have();
     if (this.#fillMode && this.fillMs === null && have === this.#fillSize()) this.fillMs = now() - this.issuedAt;
     if (i === this.current) this.repaint();
     this.#emit("progress", { have, total: this.#fillSize(), seen: this.seen, fillMs: this.fillMs, at: now() });
+  }
+
+  /** A frame decoded and delivered, stored or not: the status line's and `?metrics=1`'s counts. */
+  #count(info) {
+    this.received += 1;
+    const e = info.exact;
+    this.seen[e === true ? "exact" : e === false ? "inexact" : "unchecked"]++;
+    if (info.route) this.seen.routes[info.route] = (this.seen.routes[info.route] ?? 0) + 1;
+    const s = info.stamps ?? {};
+    if (s.cacheRead) this.#fromCache += 1;
+    else if (s.wireMs !== undefined) this.#time("wire", s.wireMs);
+    if (s.decodeEnd) this.#time("decode", s.decodeEnd - s.decodeStart);
   }
 
   /** The frame's display: its own rescale and window where the metadata varies them, the user's window over both. */
@@ -168,8 +214,10 @@ export class Controller {
           const drawn = this.lastPaint?.drawn ?? now();
           f.painted ??= drawn;
           this.paints += 1;
-          if (this.firstShownMs === null && f.info.exact === true) this.firstShownMs = drawn - this.issuedAt;
-          this.#emit("shown", { i, exact: f.info.exact, reason: f.info.reason, window: d.voi, firstShownMs: this.firstShownMs, quality: this.quality(i, f), about: about(f.info) });
+          if (this.lastPaint?.ms !== undefined) this.#time("paint", this.lastPaint.ms);
+          const level = f.info.route === "htj2k-level" ? this.#level : undefined;
+          if (this.firstShownMs === null && (f.info.exact === true || level)) this.firstShownMs = drawn - this.issuedAt;
+          this.#emit("shown", { i, exact: f.info.exact, reason: f.info.reason, level, window: d.voi, firstShownMs: this.firstShownMs, quality: this.quality(i, f), about: about(f.info) });
         } catch (e) {
           this.#emit("failed", { scope: "worker", reason: `paint: ${e.message}` });
         }
@@ -179,70 +227,82 @@ export class Controller {
     return this.#painting;
   }
 
-  /** A step: its frame painted from here, or asked — ahead of the fill, and in on-demand mode the newest ask alone. */
-  async show(i) {
+  /** A step: its frame painted from here, or wanted first, ahead of the fill. */
+  show(i) {
     const n = this.#n;
     const sign = Math.sign((i + n) % n - this.current);
     if (sign) [this.#toward, this.#lastStep] = [sign === this.#lastStep ? sign : 0, sign];
     this.current = (i + n) % n;
     if (this.#exact?.i !== this.current) this.#exact = null;
     this.store.near = this.current;
-    if (this.store.downloader) {
-      this.store.want(this.want());
-      return this.#paintable(this.current) ? this.repaint() : this.store.arrival(this.current);
-    }
+    this.store.want(this.want(), this.decodeFirst);
     if (this.#paintable(this.current)) return this.repaint();
-    // A frame not here is asked of the downloader; the OPFS store would be asked first: docs/adr/frame-path.md §3.
-    const want = this.current;
-    if (this.#asks.has(want)) return;
-    const step = ++this.#steps;
-    if (!this.#fillMode && this.#asks.size) {
-      this.#asks.clear();
-      await this.client.cancel();
-      if (step !== this.#steps) return;
-    }
-    this.#asks.set(want, step);
-    try {
-      this.take(await this.client.requestFrame(want));
-    } catch (e) {
-      if (this.#asks.get(want) === step) this.refused(want, e.message, e.lost);
-    } finally {
-      if (this.#asks.get(want) === step) this.#asks.delete(want);
-    }
+    const c = this.current;
+    return this.#level ? Promise.race([this.store.arrival(c), this.store.arrival(this.#whole(c))]) : this.store.arrival(c);
   }
 
   /** The want stops at the window: a frame let go is asked again, and the downloader reads it from its cache. */
   want() {
-    const want = wantFrom(this.current, this.#n, this.#fillMode, this.#window, this.#group, this.#wantedGroups, this.#toward);
-    this.#wantedGroups = new Set(want.map((i) => Math.floor(i / this.#group)));
-    return want;
+    const { order, decode } = this.#parts();
+    this.#wantedGroups = new Set(order.slice(0, decode).map((i) => Math.floor(i / this.#group)));
+    if (!this.#level) {
+      this.decodeFirst = decode;
+      return order;
+    }
+    const levels = order.filter((i) => !this.store.has(this.#whole(i)));
+    this.decodeFirst = levels.length + order.length;
+    return [...levels, ...order.map((i) => this.#whole(i))];
   }
 
-  /** The page view's downloader; past the window, each step's misses go through the store, as under the worker view. */
-  link(client, sent) {
-    this.client = client;
-    if (!this.#fillMode || this.#fillSize() === this.#n) return;
-    this.store.want(sent);
-    this.store.link(client, sent);
+  /** The store's key for frame `i`'s whole frame. */
+  #whole(i) {
+    return this.#level ? this.#n + i : i;
+  }
+
+  #parts() {
+    if (this.#keepAhead) return windowOrder(this.current, this.#n, this.#window, this.#group, this.#wantedGroups, this.#toward);
+    const order = wantFrom(this.current, this.#n, this.#fillMode, this.#window, this.#group, this.#wantedGroups, this.#toward);
+    return { order, decode: order.length };
+  }
+
+  #time(kind, ms) {
+    this.#times[kind][0] += ms;
+    this.#times[kind][1] += 1;
+  }
+
+  /** What `?metrics=1` shows: the window, the frames decoded ahead in the reading direction, the cache, mean times in ms, the link's counters. */
+  async metrics() {
+    const { link, arrivals, cached } = await this.client.metrics();
+    const step = this.#lastStep || 1;
+    const held = (i) => i >= 0 && i < this.#n && (this.store.has(i) || this.store.has(this.#whole(i)));
+    let decodedAhead = 0;
+    while (held(this.current + step * (decodedAhead + 1))) decodedAhead += 1;
+    const mean = ([ms, frames]) => (frames ? ms / frames : null);
+    return {
+      at: now(), have: this.#have(), total: this.#fillSize(), decodedAhead, cached, fromCache: this.#fromCache,
+      wireMs: mean(this.#times.wire), decodeMs: mean(this.#times.decode), paintMs: mean(this.#times.paint), link, arrivals,
+    };
   }
 
   /** The fill's frames here: the window's held. */
   #have() {
-    return this.#fillMode ? this.want().filter((i) => this.store.has(i)).length : this.received;
+    if (!this.#fillMode) return this.#wholes;
+    return this.want().slice(0, this.decodeFirst).filter((k) => k === this.#whole(k % this.#n) && this.store.has(k)).length;
   }
 
   #fillSize() {
+    if (this.#keepAhead) return this.#parts().decode;
     return wantFrom(this.current, this.#n, true, this.#window, this.#group, this.#wantedGroups, this.#toward).length;
   }
 
   /** Held, or withheld and so painted as nothing. */
   #paintable(i) {
-    return this.store.has(i) || this.store.withheld.has(i);
+    return this.store.has(i) || this.store.has(this.#whole(i)) || this.store.withheld.has(i);
   }
 
   /** The frame painted at `i`: its exact frame once that is here and checked, else the store's. */
   #shownFrame(i) {
-    return (this.#exact?.i === i && this.#exact.frame) || this.store.get(i);
+    return (this.#exact?.i === i && this.#exact.frame) || this.store.get(this.#whole(i)) || this.store.get(i);
   }
 
   /**
@@ -263,17 +323,29 @@ export class Controller {
     if (!this.exactClient || (this.#exact?.i === i && !this.#exact.failed)) return;
     const e = (this.#exact = { i });
     this.repaint();
-    if (!this.#exactAsks.has(i)) this.#exactAsks.set(i, this.exactClient.requestFrame(i).finally(() => this.#exactAsks.delete(i)));
-    try {
-      const { info } = await this.#exactAsks.get(i);
-      if (info.exact === true) e.frame = { info, arrived: now() };
-      else e.failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
-    } catch (err) {
-      e.failed = err.message;
+    for (let again = true; ; again = false) {
+      try {
+        const { info } = await this.#askExact(i);
+        if (info.exact === true) e.frame = { info, arrived: now() };
+        else e.failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
+        break;
+      } catch (err) {
+        if (!again || err.lost !== true) {
+          e.failed = err.message;
+          break;
+        }
+        await new Promise((r) => setTimeout(r, this.#exactRetryMs));
+        if (this.#exact !== e) return;
+      }
     }
     if (this.#exact !== e) return;
     if (e.failed) this.#emit("failed", { scope: "frame", i, reason: `lossless: ${e.failed}` });
     return this.repaint();
+  }
+
+  #askExact(i) {
+    if (!this.#exactAsks.has(i)) this.#exactAsks.set(i, this.exactClient.requestFrame(i).finally(() => this.#exactAsks.delete(i)));
+    return this.#exactAsks.get(i);
   }
 
   /** Back to the optimal-quality frame. */
@@ -292,17 +364,14 @@ export class Controller {
       return this.#askAgain(i);
     }
     this.store.withhold(i, reason);
-    this.#emit("failed", { scope: "frame", i, reason });
-    if (i === this.current) this.repaint();
+    this.#emit("failed", { scope: "frame", i: i % this.#n, reason });
+    if (i % this.#n === this.current) this.repaint();
   }
 
-  /** The worker view's want sent again with `i` owed; the page view's step asks it again if it is still the current frame. */
+  /** The want sent again with `i` owed. */
   #askAgain(i) {
-    if (this.store.downloader) {
-      this.store.lost(i);
-      return void this.store.want(this.want());
-    }
-    queueMicrotask(() => i === this.current && this.show(i));
+    this.store.lost(i);
+    this.store.want(this.want(), this.decodeFirst);
   }
 
   /** Any of `window` (null: the metadata's), `invert`, `pose`; the current frame painted again. */

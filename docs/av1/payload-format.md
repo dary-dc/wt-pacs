@@ -371,8 +371,8 @@ beside its exact series, and the client pairs them by `exactSeries` ([`../glossa
 * **Metadata:** `"codec": "av1"`, `"lossy": {"q": Q, "g": G, "depth": D}`, `"exactSeries"`, the name its exact
   series' bundle is known by, and the `"sourceFingerprint"` both series carry (§Source fingerprint). No `representation`, `preset` or `digests`: a frame digest makes a frame `exact`
   ([`../FIXTURES.md`](../FIXTURES.md) §Frame digests), so a lossy frame arrives `unchecked`.
-* **Built** in `lab/av1/tools/ingest_coded.py --lossy Q G --exact-series ID`; `--depth-cut` codes the depth cut
-  instead (§Depth cut). The DICOM ingest does not code it.
+* **Built** in `lab/av1/tools/ingest_coded.py --lossy Q G --exact-series ID`; a D > 10 series is coded as its depth
+  cut (§Depth cut). The DICOM ingest does not code it.
 * **In the product ingest, experimental** (OQ-INGEST, 2026-11-14): `ingest/from-parser --optimal-quality [Q] [--group
   G]`, off by default, Q 8 when bare, G 8 unless given. After the exact series, from the same samples (each frame
   checked against the exact series' digest), it writes `<stem>-q<Q>-g<G>[-cut].sbnd` beside it with `exactSeries` the
@@ -420,12 +420,14 @@ c · 2^(D−10), the centre of the samples that round to it. *Corrected 2026-11-
 exception — the samples from 1023 · 2^(D−10) + 2^(D−11) up round to 1024 and are clamped to 1023, so the top
 2^(D−11) − 1 of them err by more, up to 2^(D−10) − 1 (3 at D 12, for 4095 alone).
 
-* **Which series.** Unsigned grey of D > 10 only; a D ≤ 10 series is coded at its own depth and never cut, and
-  `--depth-cut` on one, or on a signed series, is refused by name. The ingest's option; the PCS chooses it. The
-  owner's decision (2026-11-09): for D > 10 optimal quality is the cut; a 12-bit **stored form** (the optimal-quality picture coded at
-  D) is a comparison, decoded by dav1d only after WebCodecs refused it. The owner's decision (2026-11-11): on the demo
-  and product path D > 10 is always the cut; the stored form is a lab option (`STORED_FORM=1 scripts/demo-series.sh`),
-  never on the demo's show list.
+* **Which series.** Unsigned grey of D > 10, always; a D ≤ 10 series is coded at its own depth and never cut, and a
+  signed one over 10 bits after its offset has no optimal-quality form and is refused by name. Both writers decide it
+  from the series alone (`ingest.py`'s `cut`, `optimal.rs`'s `form`). The owner's decision (2026-11-09): for D > 10
+  optimal quality is the cut; a 12-bit **stored form** (the optimal-quality picture coded at D) is a comparison,
+  decoded by dav1d only after WebCodecs refused it. The owner's decision (2026-11-11): on the demo and product path
+  D > 10 is always the cut; the stored form was a lab option. *Corrected 2026-12-02 (SIMPLIFY-BUILD-ONE,
+  `simplify-fable.md` §6.5 item 7, yes):* `ingest.py` follows the rule too, so nothing writes a stored form any more;
+  `--depth-cut` and `STORED_FORM=1 scripts/demo-series.sh` are gone, and its measurements stand at their commits.
 * **Payload.** As §Optimal quality's at 10 bits: `bits` 10, `depth` 10, split 0, flags 0, offset 0; the samples a
   decoder returns are the codes.
 * **Metadata.** `"lossy": {"q", "g", "depth": 10, "bitsStored": D}`: `bitsStored` marks the cut, is the series' own

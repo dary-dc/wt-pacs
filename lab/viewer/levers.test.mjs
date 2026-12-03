@@ -40,7 +40,7 @@ async function onDemandStepsAreTimed() {
 }
 await onDemandStepsAreTimed();
 
-/** A setting only the view worker honours is refused by name under the page view. */
+/** The start's four settings are refused by name, being the one start order now. */
 function settingsTheViewCannotHonourAreRefused() {
   const refusal = (query) => {
     try {
@@ -51,15 +51,14 @@ function settingsTheViewCannotHonourAreRefused() {
     }
   };
   for (const [query, said] of [
-    [{ view: "worker", opts: JSON.stringify({ waitAhead: 4 }) }, "refused: waitAhead — removed from the product; its last commit is 014822c5e"],
+    [{ opts: JSON.stringify({ waitAhead: 4 }) }, "refused: waitAhead — removed from the product; its last commit is 014822c5e"],
     [{ opts: JSON.stringify({ refill: "ask" }) }, "refused: refill — removed from the product; its last commit is 014822c5e"],
-    [{ opts: JSON.stringify({ pixels: "transfer" }) }, "refused: pixels under view page — the view worker's; name view=worker"],
-    [{ opts: JSON.stringify({ pageDials: true }) }, "refused: pageDials under view page — the view worker's; name view=worker"],
-    [{ opts: JSON.stringify({ viewWorkerFirst: true }) }, "refused: viewWorkerFirst under view page — the view worker's; name view=worker"],
-    [{ opts: JSON.stringify({ glAfterDial: true }) }, "refused: glAfterDial under view page — the view worker's; name view=worker"],
-    [{ opts: JSON.stringify({ shortRuns: true }) }, "refused: shortRuns under view page — the view worker's; name view=worker"],
+    [{ opts: JSON.stringify({ pageDials: true }) }, "refused: pageDials — the one start order now, no setting"],
+    [{ opts: JSON.stringify({ viewWorkerFirst: false }) }, "refused: viewWorkerFirst — the one start order now, no setting"],
+    [{ opts: JSON.stringify({ glAfterDial: true }) }, "refused: glAfterDial — the one start order now, no setting"],
+    [{ opts: JSON.stringify({ shortRuns: true }) }, "refused: shortRuns — the one start order now, no setting"],
   ]) check(refusal(query) === said, `${JSON.stringify(query)}: ${refusal(query)}`);
-  for (const query of [{ opts: JSON.stringify({ pixels: "shared" }) }, { view: "worker", opts: JSON.stringify({ pixels: "transfer" }) }]) {
+  for (const query of [{ opts: JSON.stringify({ pixels: "shared" }) }, { opts: JSON.stringify({ pixels: "transfer" }) }]) {
     check(refusal(query) === null, `${JSON.stringify(query)} taken`);
   }
 }

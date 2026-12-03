@@ -7,6 +7,8 @@
  * with the order it started (`decodeSeq`) and the most it ever held at once (`maxInFlight`), which
  * is what the ordering and the two-outstanding-per-decoder bound are read from. docs/ARCHITECTURE.md §The downloader; client/contract/dispatch-rig.ts drives it.
  */
+import { now } from "../view/clock.js";
+
 let toConsumer = null;
 let delayMs = 120;
 let hold = null;
@@ -16,7 +18,6 @@ let maxInFlight = 0;
 let decodeSeq = 0;
 let lose = null;
 
-const abs = () => performance.timeOrigin + performance.now();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ch = new URL(import.meta.url).searchParams.get("ch");
@@ -58,7 +59,7 @@ onmessage = async (e) => {
   const seq = ++decodeSeq;
   inFlight += 1;
   if (inFlight > maxInFlight) maxInFlight = inFlight;
-  const stamps = { ...m.stamps, decodeStart: abs() };
+  const stamps = { ...m.stamps, decodeStart: now() };
   const bytes = new Uint8Array(m.bytes);
   await (hold === "decode" ? held() : sleep(delayMs));
   if (lose && new TextDecoder().decode(bytes).startsWith("lose") && Atomics.add(lose.ticket, 0, 1) < lose.times) {
@@ -71,7 +72,7 @@ onmessage = async (e) => {
   }
   const sab = new SharedArrayBuffer(bytes.length);
   new Uint8Array(sab).set(bytes);
-  stamps.decodeEnd = abs();
+  stamps.decodeEnd = now();
   toConsumer.postMessage({
     kind: "frame",
     index: m.index,

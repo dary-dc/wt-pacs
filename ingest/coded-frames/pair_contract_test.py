@@ -21,8 +21,6 @@ sys.path.insert(0, str(HERE))
 import ingest  # noqa: E402
 
 N, H, W = 9, 48, 64
-CUT = "docs/reviews/ingest-oq.md §5: unsigned D 11–16 is always the cut on the product path; today the cut is the caller's option"
-SIGNED = "docs/reviews/ingest-oq.md §5: signed over 10 bits after the offset has no product form; today it is coded at 12 bits"
 WRITER = "docs/reviews/ingest-oq.md §1, §4: ingest.py writes no optimal-quality metadata; only the lab's ingest_coded.py does"
 failures, gaps = [], []
 
@@ -140,12 +138,12 @@ def value_matrix(build):
     for g in (1, 7, N, N + 1):
         value_cell(build, f"Q 8, G {g}, D 8", Series(8), 8, g)
     for d in (9, 11, 12, 16):
-        value_cell(build, f"Q 8, G 7, D {d}", Series(d), 8, 7, CUT if d > 10 else None)
+        value_cell(build, f"Q 8, G 7, D {d}", Series(d), 8, 7)
     for d in (8, 10):
         value_cell(build, f"Q 8, G 7, signed D {d}", Series(d, signed=True), 8, 7)
     refused(build, "Q 0", Series(10), 0, 1, "Q is 1 to 63")
     refused(build, "RGB", Series(8, ch=3), 8, 1, "grey only")
-    refused(build, "signed D 12", Series(12, signed=True), 8, 1, "signed", SIGNED)
+    refused(build, "signed D 12", Series(12, signed=True), 8, 1, "signed")
     refused(build, "D 17", Series(17), 8, 1, "17")
 
 

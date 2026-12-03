@@ -1,7 +1,7 @@
 // node client/viewer/pair.test.mjs — an optimal-quality series paired with its exact series, and every malformed pair refused by name.
 import assert from "node:assert/strict";
 import { cutShift } from "../decode/depth-cut.js";
-import { checkPair, pairOf } from "./pair.js";
+import { checkPair, deliveryOf, levelOn, pairOf } from "./pair.js";
 
 const source = { frameCount: 3, width: 4, height: 2, bitsStored: 10, signed: false, sourceFingerprint: "00000000f00df00d" };
 const optimal = { ...source, codec: "av1", lossy: { q: 30, g: 8, depth: 10 }, exactSeries: "1.2.840.5" };
@@ -76,5 +76,20 @@ knownGap("pairOf admits <Study>/<Series>", F1, () => assert.equal(pairOf({ ...op
 for (const bad of ["TOMG/../x0", "TOMG/..", "../TON~x0", "TOMG/", "/TON~x0", "TOMG//TON~x0", "TOMG/TON~x0/x0", "TOMG\\TON~x0"]) {
   assert.throws(() => pairOf({ ...optimal, exactSeries: bad }), /exactSeries/, bad);
 }
+
+/** The delivery switch (client/README.md §Deliveries): the view is the served series; exact and level are served beside it under the ids its exactSeries gives. */
+assert.equal(deliveryOf(optimal, "view"), null);
+assert.deepEqual(deliveryOf(optimal, "exact"), { id: optimal.exactSeries, metadata: `/series/${optimal.exactSeries}/metadata`, transport: `/wt/${optimal.exactSeries}/dev-transport.json` });
+assert.equal(deliveryOf(optimal, "level").id, `${optimal.exactSeries}-level`);
+assert.throws(() => deliveryOf(optimal, "fit"), /delivery "fit" — view, exact, level/);
+assert.throws(() => deliveryOf({ frameCount: 3 }, "level"), /not an AV1 view/);
+
+/** A level is used where the frame shrinks onto the screen by 2^level or more, so the painter only scales down; else 0, the exact series. */
+const frame = { width: 2560, height: 3328 };
+assert.equal(levelOn(frame, { width: 1080, height: 2100 }, 1), 1, "a phone upright: shrink 2.37");
+assert.equal(levelOn(frame, { width: 2560, height: 1300 }, 1), 1, "a desktop window: the larger of the two shrinks, 2.56 by height");
+assert.equal(levelOn(frame, { width: 1700, height: 1700 }, 1), 0, "shrink 1.96: under 2, so exact");
+assert.equal(levelOn(frame, { width: 1080, height: 2100 }, 2), 0, "level 2 would scale up on that phone");
+assert.equal(levelOn(frame, { width: 640, height: 832 }, 2), 2, "shrink 4 exactly");
 
 console.log("pair: ok");

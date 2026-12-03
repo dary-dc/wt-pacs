@@ -1,11 +1,11 @@
 # ADR: where a study sits under the PACS's root
 
 **Status:** proposed 2026-10-25, theory only; not decided. **§5's protocols were run 2026-10-26** (§5, *Measured*); the
-recommendation is unchanged by them. The owner (2026-10-25): partly ours; the trade-offs are presented at the next
-meeting with the team, the product owner and the DICOM-experienced members, who decide together (§6); this record
+recommendation is unchanged by them. The owner (2026-10-25): partly ours; the trade-offs are decided together with the product
+owner and the DICOM-experienced members (§6); this record
 recommends ([`../ingest/pacs-receive-design.md`](../ingest/pacs-receive-design.md) §8). *Corrected 2026-10-26:*
 "catalog" is now *study index* ([`study-index.md`](study-index.md)), "study database" *study DB*; a year/month/day tree
-(C) was a meeting suggestion, in neither pcs.pdf nor the PCS repository (design state §1). Sources are pinned in §8. *(I)* marks
+(C) was an outside suggestion, in neither pcs.pdf nor the PCS repository (design state §1). Sources are pinned in §8. *(I)* marks
 this record's own inference; a figure not marked *measured* is not one, and none here is.
 
 **Why an ADR and not a section of [`../disk-layout/target.md`](../disk-layout/target.md).** The target owns what is
@@ -161,7 +161,7 @@ only, and a cold claim waits for a lever that forces one.
 **Amended 2026-10-26, before any run** (the run is [`lab/disk-tree/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/disk-tree/README.md)). The reasons
 are the container's: 4 vCPUs, 15 GiB of memory and 30 GB of free disk.
 
-* **Arms:** A, B, C, D and D2 in every protocol, not only A, C and D, so the meeting sees every path option. E and
+* **Arms:** A, B, C, D and D2 in every protocol, not only A, C and D, so every path option is measured. E and
   F are left out because they add no new directory shape.
 * **Sizes:** 10⁴, 10⁵ and 10⁶. 10⁷ is dropped because on ext4 an empty directory takes a 4 KiB block, so five arms at
   10⁷ need about 200 GB. Each study is a directory holding one empty `x.sbnd`. Studies arrive at 1 000 a day, and one
@@ -200,7 +200,7 @@ in B and C, about 1 ms, and breaks every path that carried the date; A, D and D2
 without `large_dir` is **7.67 M (44 characters) and 9.95 M (30)**, below §3's inference, and 64 998 subdirectories
 without `dir_nlink`. A cold lookup is not measured.
 
-## 6 · Questions for the meeting, each with a default
+## 6 · Open questions, each with a default
 
 1. **Is the path a function of the UIDs alone, with no database in the read path?** Default: **yes**. That is what the
    URL of PR #142 assumes, and the rest follows from it.

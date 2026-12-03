@@ -1,11 +1,11 @@
 /** The viewer's lab parameters, honoured only on a host that serves this file: client/README.md §The viewer */
-import { Cine, now } from "../../client/view/clock.js";
+import { now } from "../../client/view/clock.js";
 import { busyPage } from "../frame-clock/busy.js";
 import { pageHooks } from "./hooks.js";
 import { sawtooth, STEP_MS, waits } from "./trace.js";
 
-/** Settings the page view would ignore, or under `pixels` copy each paint: docs/adr/frame-path.md §The core, assembled. */
-const WORKER_ONLY = ["pixels", "pageDials", "viewWorkerFirst", "glAfterDial", "shortRuns"];
+/** The start's four settings, now the one start order: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
+const STARTS = ["pageDials", "viewWorkerFirst", "glAfterDial", "shortRuns"];
 
 /** Settings SIMPLIFY-BUILD-SETTINGS removed: a lab arm naming one would time the default. docs/client/design.md §Settings */
 const REMOVED = ["waitAhead", "span", "holdEveryOther", "refill", "openingAsk", "wireBuffers", "mixed"];
@@ -17,8 +17,8 @@ export function levers(q) {
   if (removed) throw new Error(`refused: ${removed} — removed from the product; its last commit is 014822c5e`);
   if ("digests" in opts && !(Array.isArray(opts.digests) && opts.digests.length)) throw new Error("refused: opts.digests — a list of the frames' digests; the frame check cannot be turned off");
   const set = { ...opts, pixels: opts.pixels === "transfer" };
-  const ignored = (q.get("view") ?? "page") === "page" && WORKER_ONLY.find((k) => set[k]);
-  if (ignored) throw new Error(`refused: ${ignored} under view page — the view worker's; name view=worker`);
+  const start = STARTS.find((k) => k in opts);
+  if (start) throw new Error(`refused: ${start} — the one start order now, no setting`);
   for (const k of ["settle", "after"]) if (q.has(k) && !q.get("post")) throw new Error(`refused: ?${k} without ?post — the rig's`);
   const settle = q.get("settle") ?? "fence";
   if (!["fence", "read"].includes(settle)) throw new Error(`refused: settle ${JSON.stringify(settle)} — fence or read`);
@@ -72,20 +72,18 @@ function totalTime(post, origin, settle, opts, after, traced, tasks, spans) {
 /** Cine on the thread that holds the frames, the phase worker started with the page: docs/adr/frame-path.md §7 */
 function cineOf(ms) {
   const phase = new Worker(new URL("../frame-clock/phase.js", import.meta.url));
-  return ({ worker, controller, fps }) => cine({ worker, controller, fps, ms, phase });
+  return ({ view, fps }) => cine({ view, fps, ms, phase });
 }
 
-async function cine({ worker, controller, fps, ms, phase }) {
+async function cine({ view, fps, ms, phase }) {
   const heard = () => new Promise((r) => (phase.onmessage = ({ data }) => r(data)));
   const aligned = heard();
   phase.postMessage({ at: now() + 500 });
   const t0 = await aligned;
-  const page = !worker && new Cine({ fps, t0, source: "timeout", show: async (i) => (await controller.show(i), controller.lastPaint?.drawn) });
-  if (worker) worker.play(fps, t0, "timeout");
+  view.play(fps, t0, "timeout");
   await new Promise((r) => setTimeout(r, t0 + ms - now()));
-  if (worker) worker.pause();
-  else page.stop();
+  view.pause();
   const vsyncs = heard();
   phase.postMessage({});
-  return { t0, ms, period: 1000 / fps, draws: worker ? await worker.cine() : page.log, vsyncs: await vsyncs };
+  return { t0, ms, period: 1000 / fps, draws: await view.cine(), vsyncs: await vsyncs };
 }

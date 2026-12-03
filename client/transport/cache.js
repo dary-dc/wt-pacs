@@ -24,6 +24,10 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
   const dir = await Promise.resolve().then(root).then((r) => seriesDir(r, key, named, listed)).catch(() => null);
   let onDisk = dir !== null;
 
+  /** Bytes waiting for their write to disk, and the most that ever did: beside the view's 256 MiB, ask-model.md §12.12 R1. */
+  let waiting = 0;
+  let waitingPeak = 0;
+
   const remember = (i, bytes) => {
     if (inMemory + bytes.length > MEMORY_BYTES) return;
     memory.set(i, bytes);
@@ -54,10 +58,14 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
     if (has(i)) return writing;
     if (!onDisk) return remember(i, bytes);
     pending.set(i, bytes);
+    waiting += bytes.length;
+    waitingPeak = Math.max(waitingPeak, waiting);
     return (writing = writing.then(quiet).then(() => store(i, bytes)));
   }
 
   async function store(i, bytes) {
+    /** False once `drop(i)` has run: the frame stays forgotten. */
+    const current = () => pending.get(i) === bytes;
     try {
       if (!onDisk) throw new DOMException("the store is full", "QuotaExceededError");
       const file = new Uint8Array(bytes.length + DIGEST);
@@ -66,16 +74,32 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
       const out = await (await dir.getFileHandle(String(i), { create: true })).createWritable();
       await out.write(file);
       await out.close();
-      listed.add(i);
+      if (current()) listed.add(i);
+      else await dir.removeEntry(String(i)).catch(() => {});
     } catch (e) {
       onDisk &&= !full(e);
-      if (!onDisk) remember(i, bytes);
+      if (!onDisk && current()) remember(i, bytes);
     } finally {
-      pending.delete(i);
+      if (current()) {
+        pending.delete(i);
+        waiting -= bytes.length;
+      }
     }
   }
 
-  return { has, read, write, onDisk: () => onDisk };
+  /** Forgets frame `i`, its write too if it waits. */
+  async function drop(i) {
+    waiting -= pending.get(i)?.length ?? 0;
+    pending.delete(i);
+    inMemory -= memory.get(i)?.length ?? 0;
+    memory.delete(i);
+    if (listed.delete(i)) await dir.removeEntry(String(i)).catch(() => {});
+  }
+
+  /** Bytes the store can still take: unbounded on disk, else what memory has left. */
+  const room = () => (onDisk ? Infinity : MEMORY_BYTES - inMemory);
+
+  return { has, read, write, drop, room, onDisk: () => onDisk, waitingPeak: () => waitingPeak };
 }
 
 /** The series' directory, emptied when its manifest names another identity; `listed` gets the frames it holds. */

@@ -1002,7 +1002,7 @@ guarantee … on a phone whose flash writes under ~358 MB/s", which this file's 
 
 §8.3's bars measured stores at three frame sizes. The product needs fewer, and some differently. (§11.3 and §11.5 landed
 in one commit, `35e39006`: the criteria came before the choice in the text's order, not provably in time. N8 is the
-owner's, N9 the week's order; neither is derived from D4.)
+owner's, N9 the release's order; neither is derived from D4.)
 
 | # | criterion | from | why the product needs it |
 | ---: | --- | --- | --- |
@@ -1010,15 +1010,15 @@ owner's, N9 the week's order; neither is derived from D4.)
 | N2 | **No slowdown.** First picture, fill and jump no slower than the parent's, interleaved; nothing the cache does is waited on by the fill or the paint | standing rule; replaces L and W | §8.3's L and W asked whether writes keep up without touching the paint; a cache nothing waits on answers both by construction, and the timed cells check it |
 | N3 | **A revisit no later than today's refetch** | replaces R and O | R and O's "≤ a decode" bars encoded the no-re-decoding rule; the product needs a revisit never slower than what it replaces |
 | N4 | **Exact or refused; the view as it arrived.** Every frame painted as exact passed the check a first arrival passes; a kept view frame is the bytes that arrived, by their stored XXH3, and is never labelled exact; a damaged or torn copy is found before use, dropped and asked once | T, K | the clinical invariant (`exactness-in-production.md`) |
-| N5 | **No memory per frame.** The cache's memory does not grow with the frames it keeps; its constant is reported, not barred, for Friday | replaces L's PSS bar | the 64 MiB slack was set by the rig's 512² frame, not by a product need; the constant (~90 MiB on Chromium, **measured**, `cache.md` §2) goes to the phone's cell M |
+| N5 | **No memory per frame.** The cache's memory does not grow with the frames it keeps; its constant is reported, not barred, in this release | replaces L's PSS bar | the 64 MiB slack was set by the rig's 512² frame, not by a product need; the constant (~90 MiB on Chromium, **measured**, `cache.md` §2) goes to the phone's cell M |
 | N6 | **Every engine runs the product.** A store refused (private window, no OPFS, quota) falls back; the view never fails for it | P, Q | readers' browsers |
-| N7 | **Nothing evicted** for Friday: a full store keeps that series' new frames in memory (**provisional: the owner's answer pending**, §11.11 question 5); after Friday, at the least never a series open in a tab | E; Amendment 1, 20:35: "no eviction from the cache" | a tab's revisits, and the owner's word *(corrected 2026-12-01, B3: it read "Never evict a series open in a tab", and §11.6 evicted the others)* |
+| N7 | **Nothing evicted** in this release: a full store keeps that series' new frames in memory (**provisional: the owner's answer pending**, §11.11 question 5); after this release, at the least never a series open in a tab | E; Amendment 1, 20:35: "no eviction from the cache" | a tab's revisits, and the owner's word *(corrected 2026-12-01, B3: it read "Never evict a series open in a tab", and §11.6 evicted the others)* |
 | N8 | **Simpler.** Fewer lines, one place decides wire or local | the owner (R5) | the release is to be simplified before `main` |
-| N9 | **Both views.** It works whatever VIEW-DECISION picks | the week's order | the view is decided 12-01, after this design |
+| N9 | **Both views.** It works whatever VIEW-DECISION picks | the release's order | the view is decided 12-01, after this design |
 
 **Among passers**, rank by revisit latency, then reopen latency (latency first), then bytes written. Dropped from
 §8.3: W's 125 MB/s (the wrong question for coded bytes), R's and O's decode-relative bars (N3 replaces them), B as a
-gate (kept as a cell on WebKit after Friday, §11.7).
+gate (kept as a cell on WebKit after this release, §11.7).
 
 ### 11.4 · The options
 
@@ -1034,7 +1034,7 @@ which are the whole field of stores, §2, or none); the window's size.
 | D2 decoded, OPFS-ASYNC | as D1 | as D1 | as D1 | holds | as D1 | as D1 | as D1 | as D1 |
 | D3 coded, in tab only (memory) | holds in the tab; **fails** across visits | holds (**theory**) | a decode, ≤ refetch | the decode's check | grows with the series (up to its coded bytes) | holds | simpler | holds |
 | **D4 coded, in tab and OPFS-ASYNC, in the downloader; memory where refused** | **holds** | holds (**theory**: a 0.46 MB copy a frame, an async write nothing waits on) | a decode, ≤ refetch where the wire's round trip exceeds the read (**theory**, M2) | the stored bytes' XXH3, then, for an exact frame, the decode's check | writes in flight only (at most the series' coded bytes); **not met where OPFS refuses**: memory up to 256 MiB of coded bytes | memory where refused | **simpler** (§11.6) | **holds** |
-| D5 D4 plus decoded frames on flash, written when the flash keeps up (an arm CACHE-WRITE-CELLS measures; not on Friday, **provisional: the owner's answer pending**, §11.11 question 4) | holds (D4's) | holds if writes are dropped, never waited on | the fastest, if P1 holds | holds | adds D1's constant | as D4 | adds back a writer | as D4 |
+| D5 D4 plus decoded frames on flash, written when the flash keeps up (an arm CACHE-WRITE-CELLS measures; not in this release, **provisional: the owner's answer pending**, §11.11 question 4) | holds (D4's) | holds if writes are dropped, never waited on | the fastest, if P1 holds | holds | adds D1's constant | as D4 | adds back a writer | as D4 |
 | D6 a larger memory window | **fails** past it | — | — | holds | **fails**: more memory | holds | simplest | holds |
 
 **The store for coded bytes** (frames of ~0.46 MB, the size of §8.3's S1 at 512² × 16 bits):
@@ -1087,7 +1087,7 @@ from them, never asked of the wire. The decoded memory window stays as it is.** 
    re-decoding" for the persistent tier, which the owner set aside for the cache on 11-30 (Amendment 1: "re-decoding
    from local coded bytes is allowed"; §11.11 question 1, answered).
 
-### 11.6 · The minimal design for Friday, and its build brief
+### 11.6 · The minimal design for this release, and its build brief
 
 **Premise changed.** The brief puts the cache in the view worker (`view-target.md` §3, "the cache's home"). The
 coded bytes and the wire decision are the downloader's, in both views, so the cache moves there and the view worker
@@ -1140,7 +1140,7 @@ downloader: **a frame the cache holds that has no record gets a `reading` record
    XXH3 of the series' metadata as the page read it (frame count, `digests` or `lossy` and `sourceFingerprint`); a
    different identity drops the series' files, as `store-worker.js` does today on a different digest list. **Limit**:
    a view re-ingested with the same metadata and different coded bytes is not told apart (the view carries no digest
-   of its payloads); the week's standing assumption (a store's residue is removed by us) covers the demo, and §11.7
+   of its payloads); the release's standing assumption (a store's residue is removed by us) covers this release, and §11.7
    names the fix. **No eviction** (**provisional: the owner's answer pending**, §11.11 question 5): a quota refusal
    sends that series' later writes to memory and deletes nothing; the frames already on disk stay readable. OPFS
    refused at open (a private window) keeps the series in memory. Memory is bounded at 256 MiB of coded bytes, ~580
@@ -1222,13 +1222,13 @@ One Opus session's day **without** the eviction and the Web Locks (B3, question 
 If CACHE-WRITE-CELLS is not done when the build reaches the removal, the build ships the cache with the decoded
 writers still there behind the lab's `?writer=` (off by default), and the removal is a second PR after the cells.
 
-### 11.7 · After Friday, and what decides each open part
+### 11.7 · After this release, and what decides each open part
 
 | open part | what decides it |
 | --- | --- |
 | **Decoded frames on flash as an accelerator** (D5): revisits and reopens without a decode (R4) | P1, the phone's cold read and XXH3 of a 17 MB frame against a decode (133–135 ms on one decoder; up to G × that for a mid-group revisit), and P2, the writes dropped whenever behind, the fill timed beside none (`§6`) |
-| **CACHE-WRITE-CELLS' result, read by a rule written before it runs** (B3) | D4 is the base under any outcome: D5 adds to it and removes nothing. If decoded writes keep up on the cloud's Chromium (fill and first picture no slower than coded-only beyond noise, no write behind at the fill's end), D5 is a candidate for desktops, and enters Friday's build only on the owner's yes to §11.11 question 4 (**provisional: the owner's answer pending**; recommended: next week); else next week, with the phone's measured write rate. If they fall behind or slow the fill, D5 waits for P1 and P2 on a phone. Either way the decoded writers are removed only after the cells have run on them (§11.6). The cells are one cloud host: they say nothing of a phone |
-| **Eviction** (none on Friday, **provisional: the owner's answer pending**, §11.11 question 5) | a quota cell per engine; if a store fills in use, the least recently opened series no tab holds, with a Web Lock per series (the design §11.6 carried before 12-01) |
+| **CACHE-WRITE-CELLS' result, read by a rule written before it runs** (B3) | D4 is the base under any outcome: D5 adds to it and removes nothing. If decoded writes keep up on the cloud's Chromium (fill and first picture no slower than coded-only beyond noise, no write behind at the fill's end), D5 is a candidate for desktops, and enters this release's build only on the owner's yes to §11.11 question 4 (**provisional: the owner's answer pending**; recommended: later); else later, with the phone's measured write rate. If they fall behind or slow the fill, D5 waits for P1 and P2 on a phone. Either way the decoded writers are removed only after the cells have run on them (§11.6). The cells are one cloud host: they say nothing of a phone |
+| **Eviction** (none in this release, **provisional: the owner's answer pending**, §11.11 question 5) | a quota cell per engine; if a store fills in use, the least recently opened series no tab holds, with a Web Lock per series (the design §11.6 carried before 12-01) |
 | **The view's identity and check** | the ingest writes its payloads' digest into the metadata (`ingest_coded.py` computes one and prints it), so a re-ingested view is told apart; digests of the view's decoded frames, written at ingest, give it a check of its own (§11.11 question 3's alternative) |
 | **Path 4 at G > 1** | a lost decoder's mid-group frame re-read with its group from the keyframe, from the cache, instead of failing by name (§11.6 item 4) |
 | **The opening run**, if §11.6 item 3 took the fallback | the open's time, measured on a phone; a listing kept in memory across the tab's series |
@@ -1236,7 +1236,7 @@ writers still there behind the lab's `?writer=` (off by default), and the remova
 | **G**, which sets a revisit's re-decode (8 frames by no measurement, `docs/defaults.md`) | the G decision; at G = 1 a revisit costs one decode |
 | A smaller decoded window on phones, now that a revisit is local | cell M's memory after loads, against revisit latency |
 | `navigator.storage.persist()`; each engine's quota and eviction | a quota cell per engine; the browser's own eviction removing a series mid-read is a miss, asked once |
-| What the cache leaves on a device | **assumed** removed by us or another process (the week's standing rule); `what-the-cache-leaves-on-a-device.md` option F stays the frame |
+| What the cache leaves on a device | **assumed** removed by us or another process (the release's standing rule); `what-the-cache-leaves-on-a-device.md` option F stays the frame |
 | WebKit and Safari: `createWritable` from Safari 26 (**source**, §2); every call through the page's main thread (**theory**, §8.3) | a busy-page cell on Safari; memory until then where the store refuses |
 | The Firefox cells (`docs/queue/CACHE-CELLS.md`'s commands) | re-pointed at S1, the coded frame's size |
 | Path 3 (late frames of an ended run) and the backward waits | WINDOW-REFETCH-DIAGNOSIS |
@@ -1275,7 +1275,7 @@ at the phone's measured speed (derived), which every device keeps up with and no
 decoded slices means writing about 358 MB a second on the phone during a fill (derived). On the cloud desktop the
 browser's file store was measured at about 490 MB a second against a decoded fill of 125, so decoded slices fit there
 four times over; on a phone nobody has measured it, and the phone makers' rules promise only 5 to 150 MB a second as
-a minimum. So coded slices are the base, and decoded slices are measured this week as an extra (CACHE-WRITE-CELLS)
+a minimum. So coded slices are the base, and decoded slices are measured in this release as an extra (CACHE-WRITE-CELLS)
 rather than ruled out on paper.
 
 So: the downloader, which receives the bytes and decides what to ask the server, keeps each slice's coded bytes once
@@ -1290,13 +1290,13 @@ LTE-like links, measured). The price: a revisit and a reopen decode again, about
 (measured), which you allowed on 11-30. Nothing is evicted: a full store keeps a new series in memory for that tab.
 
 The change removes more than it adds: about 1 000 lines out and about 400 in, tests included, and it works the same
-whichever view was chosen today. Three answers you are asked for this evening (§11.11, questions 3 to 5) each change
+whichever view was chosen today. Three answers still open (§11.11, questions 3 to 5) each change
 only the places marked *provisional*.
 
 ### 11.11 · The owner's answers, and the three still open
 
 *(Rewritten 2026-12-01 by CACHE-DESIGN-1130-FIX, B3: questions 1 and 2 were answered on 11-30, after §11 was pushed;
-questions 3 to 5 are §11.13's, asked for this evening.)*
+questions 3 to 5 are §11.13's, still open.)*
 
 **Answered** (Amendment 1, `claude/work-ledger:docs/queue-2026-11-30.md`), so CACHE-BUILD-MINIMAL does not wait on them:
 
@@ -1310,8 +1310,8 @@ questions 3 to 5 are §11.13's, asked for this evening.)*
 
 | # | the question | recommended | the places marked | a no changes |
 | ---: | --- | --- | --- | --- |
-| 3 | **What counts as a good kept view frame**: the AV1 view has no per-frame check, so a kept one can be checked only for its stored bytes being unchanged | keep a view frame whose decode did not fail, guarded by an XXH3 of its stored bytes | N1 (§11.3); the choice (§11.5); §11.6 item 4; tests 4 and 10 | only exact frames are kept on Friday, so the view (every number in §11.2) is refetched as today; digests of the view's decoded frames at ingest come first (§11.7), an ingest and fixture change |
-| 4 | **Decoded frames on Friday**, if CACHE-WRITE-CELLS shows them keeping up on a desktop | no: coded only for Friday; decoded frames next week, on the phone's measured write rate | D5 (§11.4); CACHE-WRITE-CELLS' rule (§11.7) | D5 joins Friday's build on desktops: the decoded writer stays and is turned on there, with its ~90 MiB constant and 37× the flash; a second builder session or Thursday |
+| 3 | **What counts as a good kept view frame**: the AV1 view has no per-frame check, so a kept one can be checked only for its stored bytes being unchanged | keep a view frame whose decode did not fail, guarded by an XXH3 of its stored bytes | N1 (§11.3); the choice (§11.5); §11.6 item 4; tests 4 and 10 | only exact frames are kept in this release, so the view (every number in §11.2) is refetched as today; digests of the view's decoded frames at ingest come first (§11.7), an ingest and fixture change |
+| 4 | **Decoded frames in this release**, if CACHE-WRITE-CELLS shows them keeping up on a desktop | no: coded only in this release; decoded frames later, on the phone's measured write rate | D5 (§11.4); CACHE-WRITE-CELLS' rule (§11.7) | D5 joins this release's build on desktops: the decoded writer stays and is turned on there, with its ~90 MiB constant and 37× the flash; a second builder session or one more day |
 | 5 | **No eviction from the device's store either** | yes: a full store keeps a new series in memory for that tab; nothing kept is evicted | N7 (§11.3); §11.6 item 5 and `cache.js`; test 6; the day's size; §11.7 *Eviction* | the least recently opened series no tab holds is evicted on a quota refusal, under a Web Lock per series; test 6 becomes "evict the oldest, never a held one" (*mutants*: the newest; the lock ignored); ~+30 lines, and the day no longer fits one session (M3) |
 
 ### 11.12 · Where it holds
@@ -1327,7 +1327,7 @@ measured anywhere: the cache's open before the dial (§11.6 item 3), the copy at
 ### 11.13 · Review (CACHE-DESIGN-1130-REVIEW, 2026-12-01)
 
 A blind review by a session that wrote none of §11 (row CACHE-DESIGN-1130-REVIEW,
-`claude/work-ledger:docs/queue-2026-11-30.md`), against the row's brief, the week's standing rules and Amendment 1
+`claude/work-ledger:docs/queue-2026-11-30.md`), against the row's brief, the release's standing rules and Amendment 1
 (the owner's answers of 11-30, given after §11 was pushed at 17:36). Code read at `claude/eval-release` `1fdb51eb`, the
 commit §11 names. Nothing built or run; every finding below is read from code or from this file.
 
@@ -1345,7 +1345,7 @@ only with `opts.digests`), so D1's row in §11.4 overstates it too. **Fix**: a k
 simplest is to keep a view frame whose decode did not fail, its coded bytes' own XXH3 written beside them and checked
 on every read, so a kept view frame is as trusted as its first arrival (the view is never labelled exact; the
 *Lossless* mark stays the exact frame's, checked by its digest). Digests for the view's decoded frames, written at
-ingest, are the alternative; that is an ingest and fixture change, not Friday's (owner question 1). Test 4 becomes:
+ingest, are the alternative; that is an ingest and fixture change, not this release's (owner question 1). Test 4 becomes:
 `false` and a failed decode are not kept; `unchecked` is kept, and a flipped stored byte is a miss.
 
 **B2. Two ways to the wire are not covered, and the reopen's first window goes to the wire.** The downloader takes a
@@ -1387,12 +1387,12 @@ read state); the reopen's opening run asks nothing (*mutant*: the run built befo
     decode-bound; say which fill.
   So on a desktop the decoded arm may fit; on a phone it is open. **Fix**: R8 restated per device with these labels.
   Then, before CACHE-WRITE-CELLS runs, a rule for its result: coded (D4) is the base under any outcome, since D5 adds
-  to it and removes nothing. D5 enters Friday's build only if the owner says so (question 2), because it is a
+  to it and removes nothing. D5 enters this release's build only if the owner says so (question 2), because it is a
   trade-off: a second writer, the ~90 MiB constant, 37× the flash, against no re-decode on revisit. And
   CACHE-BUILD-MINIMAL removes the decoded writers only after CACHE-WRITE-CELLS has run on them.
 * "No eviction from the cache" (Amendment 1, 20:35), with a persistent store's residue **assumed** removed (standing
   rules). §11.6 evicts the least recently opened series no tab holds, with a Web Lock per series and test 6. **Fix**:
-  for Friday, a quota refusal moves that series to memory, nothing is evicted, and the Web Locks and test 6 go
+  in this release, a quota refusal moves that series to memory, nothing is evicted, and the Web Locks and test 6 go
   (owner question 3). That also makes §11.6's day shorter.
 
 **Majors** (fixed in the same loop, no new row):
@@ -1409,13 +1409,13 @@ read state); the reopen's opening run asks nothing (*mutant*: the run built befo
 * **M3. The day's size** (§11.6) is ~1 000 lines out and ~250 in, plus lab and gate rework, nine mutated tests and
   timed cells on three volumes × two links. That fits one day only without the eviction (B3) and with a named rig.
   Name one that interleaves two builds: `claude/page-runs:docs/reviews/page-runs.md`'s arms, Williams-ordered by
-  `lab/order.mjs`, on `claude/page-runs`, where CACHE-CELLS timed its four builds. Or say why not, so the Wednesday
+  `lab/order.mjs`, on `claude/page-runs`, where CACHE-CELLS timed its four builds. Or say why not, so the
   builder does not choose alone.
 
 **Minors.** The "~0.1 ms" copy is **theory** (a memory-copy rate assumed), not derived. In memory, a frame past the
 256 MiB bound is not kept and is fetched again: say it in N1's exceptions. That bound holds ~550 `dbts_b1` view
 frames (**derived**), so one series fits. §11.3 and §11.5 landed in one commit (`35e39006`), so "criteria before the
-choice" is shown by the text's order, not by history. N8 and N9 come from the owner and the week's order, not from D4.
+choice" is shown by the text's order, not by history. N8 and N9 come from the owner and the release's order, not from D4.
 
 **What holds.** Every refetch path in §11.1 is real at `1fdb51eb` (`ack` deletes the record; the decoder hands the
 wire buffer back to the ring on `done`; `want()` stops at the window without a view cache). The removal count
@@ -1424,17 +1424,17 @@ is argued and sound: the downloader alone holds the coded bytes and decides the 
 arithmetic checks: 17.04 MB a frame, 852 MB the series, 37×, ~358 and ~10 MB/s, 35 of 50 frames twice, 3.7 s at
 50 Mbit/s. The labels are present on every number but the copy (above). The view decision moves nothing (§11.8).
 
-**The owner's questions** (this evening; each with its context):
+**The owner's questions** (each with its context):
 
 1. **What counts as a good kept view frame.** The AV1 view has no per-frame check today, so nothing can confirm a
    kept view frame except that its stored bytes are unchanged. *Recommended*: keep view frames on a decode that did
    not fail, guarded by an XXH3 of their stored bytes. A kept frame is then exactly as trusted as when it first
-   arrived, and *Lossless* stays the exact frame's alone. Ingesting decoded digests for the view comes after Friday.
-2. **Decoded frames on Friday, if CACHE-WRITE-CELLS shows them keeping up on a desktop.** Coded bytes work on every
+   arrived, and *Lossless* stays the exact frame's alone. Ingesting decoded digests for the view comes after this release.
+2. **Decoded frames in this release, if CACHE-WRITE-CELLS shows them keeping up on a desktop.** Coded bytes work on every
    device. Decoded frames would save a re-decode on revisit (about 135 ms a slice on the phone, **measured**), at
    the cost of a second writer, ~90 MiB of browser memory (**measured**, cloud) and 37× the flash written. Phones are
-   unmeasured. *Recommended*: coded only for Friday; decoded frames next week, on the phone's measured write rate.
-3. **"No eviction" for the device's store too.** *Recommended*: yes for Friday. A full store keeps a new series in
+   unmeasured. *Recommended*: coded only in this release; decoded frames later, on the phone's measured write rate.
+3. **"No eviction" for the device's store too.** *Recommended*: yes in this release. A full store keeps a new series in
    memory for that tab, and nothing already kept is evicted. A store that fills is cleared by us, or by the browser's
    own eviction, which the standing rule already assumes.
 
@@ -1454,8 +1454,8 @@ answer pending** and listed in §11.11, so a no changes those places only.
   says N9 now holds in both modes.
 * **B3**: closed. §11.11 records questions 1 and 2 as answered, quoted. R8 is restated per device with §9's 493 / 480
   MB/s, §8.3's 125 MB/s and the CDD figures as floors; "decisive" withdrawn in place. §11.7 holds the rule for
-  CACHE-WRITE-CELLS' result (D4 the base; D5 on Friday only on question 4; the decoded writers removed only after the
-  cells). No eviction and no Web Locks for Friday; test 6 rewritten (question 5, provisional).
+  CACHE-WRITE-CELLS' result (D4 the base; D5 in this release only on question 4; the decoded writers removed only after the
+  cells). No eviction and no Web Locks in this release; test 6 rewritten (question 5, provisional).
 * **M1**: not edited here. This row's push permission on `claude/work-ledger` covers its own status file only. By its
   commits, `docs/queue/CACHE-DESIGN-1130.md` should read `heartbeat: 2026-11-30 17:37 UTC` (commit `6708710ed`,
   17:36:59), not 18:25; the 17:32:36 commit (`5954a562d`) wrote 17:58. Its claim (`d9761899e`) was at 17:26:42, not
@@ -1522,9 +1522,9 @@ each a clause or a test of §11.6, none a change of the design's shape: **CACHE-
   no would be applied, lists tests 4, 10 and 6 and `cache.js`, but not item 5's first sentence, test 13 or §11.10.
   **Correction**: a no to question 3 also changes those three places; a no to question 5, §11.10's sentence.
 
-**Minors.** m1: R7 ("held frames stay readable with no link") does not hold on Friday's design: `want`, `ask` and
+**Minors.** m1: R7 ("held frames stay readable with no link") does not hold on this release's design: `want`, `ask` and
 `fill` each await `live()` before the cache is consulted, and a failed dial fails the frames (`command`); label R7
-*not on Friday*, or check the cache before `live()`. m2: the copy rides the record, which `ack` deletes; `ack` (decoder
+*not in this release*, or check the cache before `live()`. m2: the copy rides the record, which `ack` deletes; `ack` (decoder
 → page → downloader) and `done` (decoder → downloader) travel different channels with no order between them
 (**theory**), so the copy is safer in its own map by index, cleared on `cancel`. m3: R5's cell still reads "~250
 in"; §11.6 now says ~110 of code and ~300 of tests. m4: §11.9 keeps a stray "Web" from the Web Locks it dropped.
@@ -1543,7 +1543,7 @@ no second cache remains.
 ### 11.15 · Built (CACHE-BUILD-MINIMAL, 2026-12-01)
 
 Built on `claude/cache-design-1130` from `claude/eval-release` `709c3096` by row CACHE-BUILD-MINIMAL, with §11.14's
-C1–C4 and the owner's answers of Amendment 2 (coded frames only on Friday; view frames kept on a decode that did not
+C1–C4 and the owner's answers of Amendment 2 (coded frames only in this release; view frames kept on a decode that did not
 fail, their stored bytes' XXH3 checked on read; no eviction). Labels as §11.
 
 **What it is.** `client/transport/cache.js` (new): `openCache({ key, identity })` → `has`, `read`, `write`; OPFS
@@ -1567,7 +1567,7 @@ client and its lab (tests included, `git diff --shortstat`).
   downloader busy defers the writes; a tab closed before quiet keeps none of them (**theory**, not measured).
 * **A kept head's priority** (C2): the frames among the want's first `askDepth` are read at `ask`, the rest at
   `fill`; test 1 checks the kept head dispatched ahead of queued fill frames.
-* **R7 is not on Friday** (§11.14 m1): `want`, `ask` and `fill` await the session before the cache is consulted.
+* **R7 is not in this release** (§11.14 m1): `want`, `ask` and `fill` await the session before the cache is consulted.
 
 **Tests**, each mutated and seen to fail (the mutant named in each test's doc comment): `cache.test.mjs` 5–8 (4
 mutants); `downloader.test.mjs` 1–4, 9–12, C1's two and the write-after-quiet test (12 mutants); test 13,
@@ -1606,4 +1606,4 @@ here speaks for a link-bound cell or a phone.
 **Owed, not run here** (no DBT volume, clip or relay in this container): §11.6's cells on `dbts_a1`, `dbts_b1` and
 `dbts_c1` at CLEAN and LTE (first open, a jump past the window), the gain cells (a two-frame rock and a read down and
 back at W = 15 on LTE, a reopen's bytes on the wire, the exact frame pressed twice), Firefox, and any phone. They are
-the review's and the demo rehearsal's to run; a slowdown there blocks as here.
+the review's and the demo path's end-to-end run's to run; a slowdown there blocks as here.

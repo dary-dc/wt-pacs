@@ -531,7 +531,7 @@ function servedInOrder() {
     connect: async () => ({
       requestFrame: (i) => new Promise((resolve) => (w.asks.push(i), w.owed.push(() => resolve(frame(i))))),
       stats: () => ({ closed: null, lastByteAt: performance.now() }),
-      fillFrames: (from, to, onFrame) => (w.fills.push([from, to]), (w.onFill = onFrame)),
+      fillFrames: (from, to, onFrame, onError) => (w.fills.push([from, to]), (w.onFill = onFrame), (w.onFillError = onError)),
       endStream: async () => {},
       releaseWireBuffer() {},
       close() {},
@@ -739,21 +739,19 @@ async function openingOf(name, config) {
 }
 
 /**
- * Under `shortRuns`, a want shorter than D_min that ascends whole rides the dial as its run, as the page's fill does;
- * one that does not ascend, one with a gap, and any want once the session is up, stay asks.
+ * A want shorter than D_min that ascends whole rides the dial as its run, as a fill does; one that does not ascend,
+ * one with a gap, and any want once the session is up, stay asks.
  */
 async function aShortWantRidesTheDial() {
-  const off = await openingOf("short-off", { want: [0] });
-  check(off.opening === null && off.asks.join() === "0", `by default one frame is asked after the dial (${off.opening}, asks ${off.asks})`);
-  const one = await openingOf("short-one", { want: [0], shortRuns: true });
+  const one = await openingOf("short-one", { want: [0] });
   check(one.opening?.join() === "0,0" && one.asks.length === 0, `one frame rides the dial (${one.opening}, asks ${one.asks})`);
-  const three = await openingOf("short-three", { want: [0, 1, 2], shortRuns: true });
+  const three = await openingOf("short-three", { want: [0, 1, 2] });
   check(three.opening?.join() === "0,2", `three ascending ride it (${three.opening})`);
-  const down = await openingOf("short-down", { want: [2, 1, 0], shortRuns: true });
+  const down = await openingOf("short-down", { want: [2, 1, 0] });
   check(down.opening === null && down.asks.join() === "2,1,0", `a descending want stays asks (${down.opening}, asks ${down.asks})`);
-  const gap = await openingOf("short-gap", { want: [1, 3], shortRuns: true });
+  const gap = await openingOf("short-gap", { want: [1, 3] });
   check(gap.opening === null && gap.asks.join() === "1,3", `a gap stays asks (${gap.opening}, asks ${gap.asks})`);
-  const after = await openingOf("short-after", { shortRuns: true });
+  const after = await openingOf("short-after", {});
   await onmessage({ data: { kind: "want", indices: [5] } });
   check(after.opening === null && after.asks.join() === "5", `once the session is up a short want is an ask (${after.asks})`);
 }
@@ -794,7 +792,7 @@ async function aJumpMidGroupDecodesFromItsKeyframe() {
 await aJumpMidGroupDecodesFromItsKeyframe();
 
 /**
- * The default page view's step to a frame the fill has on the wire asks it, and the run's copy and the ask's copy both
+ * A frame asked while the fill has it on the wire (the exact series asks so), and the run's copy and the ask's copy both
  * land: the frame is dispatched to a decoder once, not twice.
  */
 async function aFrameAskedDuringAFillIsDecodedOnce() {
@@ -819,6 +817,43 @@ async function aFrameAskedDuringAFillIsDecodedOnce() {
   check(fives === 1, `frame 5 is dispatched to a decoder once, not ${fives} times (${dispatched})`);
 }
 await aFrameAskedDuringAFillIsDecodedOnce();
+
+/**
+ * A level series (client/README.md §Deliveries): a rest reaches its decoder joined to its prefix, prefix
+ * bytes first, whichever landed first; a prefix goes alone; a rest asked again finds the prefix still kept.
+ */
+async function aRestIsJoinedToItsPrefix() {
+  const decoded = new Map();
+  let gen;
+  globalThis.Worker = class {
+    postMessage(sent, transfer) {
+      // As a worker's port does: the bytes move, the sender's copy detached.
+      const m = sent.kind === "decode" ? structuredClone(sent, { transfer }) : sent;
+      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
+      if (m.kind === "decode") {
+        decoded.set(m.index, [...m.bytes].join());
+        gen = m.gen;
+        queueMicrotask(() => this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } }));
+      }
+    }
+    terminate() {}
+  };
+  const w = await wantWorld("levels", { decoders: 1, perDecoder: 8, decoderWorker: "x", levels: { frames: 3, level: 1 } });
+  await onmessage({ data: { kind: "fill", indices: [...Array(6).keys()] } });
+  const piece = (i, ...bytes) => ({ frameIndex: i, bytes: Uint8Array.from(bytes), timing: {} });
+  // Frame 1's rest lands before its prefix, as a re-ask after a loss can make it.
+  for (const f of [piece(0, 10, 11), piece(2, 30), piece(3, 12, 13), piece(4, 22), piece(1, 20, 21), piece(5, 31, 32)]) w.onFill(f);
+  for (let k = 0; k < 4; k++) await settle();
+  const got = [0, 1, 2, 3, 4, 5].map((i) => decoded.get(i)).join(" | ");
+  check(got === "10,11 | 20,21 | 30 | 10,11,12,13 | 20,21,22 | 30,31,32", `prefixes alone, each rest after its prefix (${got})`);
+  decoded.clear();
+  await onmessage({ data: { kind: "ack", index: 4, gen } });
+  await onmessage({ data: { kind: "ask", index: 4 } });
+  w.owed.shift()?.();
+  for (let k = 0; k < 4; k++) await settle();
+  check(decoded.get(4) === "20,21,0,0,0,0", `a rest asked again is joined to the kept prefix (${decoded.get(4)})`);
+}
+await aRestIsJoinedToItsPrefix();
 
 // The cache of coded frames, on a stand-in OPFS: docs/client/evidence/cache-plan.md §11.6.
 const XXH3 = new URL("../decode/wasm/built/xxh3/xxh3.wasm", import.meta.url);
@@ -920,7 +955,7 @@ async function aKeptKeyframeIsNotAskedAgain() {
 }
 if (built) await aKeptKeyframeIsNotAskedAgain();
 
-/** A `fill` of kept frames, the page view's fill mode, asks nothing and dispatches each. Mutant: `addToFill` ignores the cache. */
+/** A `fill` of kept frames asks nothing and dispatches each. Mutant: `addToFill` ignores the cache. */
 async function aFillOfKeptFramesAsksNothing() {
   const { w, made, dispatched, ack } = await cacheWorld("fill", await storeHolding([0, 1, 2, 3]));
   await onmessage({ data: { kind: "fill", indices: [0, 1, 2, 3] } });
@@ -1070,5 +1105,235 @@ async function theOpeningRunAsksNothingKept() {
 }
 if (built) await theOpeningRunAsksNothingKept();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run: ok");
+// Keep-ahead, `?window=v0`: docs/client/evidence/ask-model.md §12.1. The clock is the test's, so a run's goodput is known.
+const realNow = performance.now.bind(performance);
+let clock = 0;
+const ranges = (fills) => fills.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join();
+const cachedAhead = () => posted.filter((m) => m.kind === "cached" && m.ahead).map((m) => m.index);
+
+/** A series of 40 single frames wanted from 0, its first 10 decoded, the opening run's 10 frames 2 s apart: G·T is five frames. */
+async function keepAheadWorld(name, root = standInRoot(), { decodeFirst = 10, ...config } = {}) {
+  const world = await cacheWorld(name, root, { keepAhead: true, perDecoder: 10, ...config });
+  performance.now = () => clock;
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 40 }, (_, i) => i), decodeFirst } });
+  for (let i = 0; i < decodeFirst; i++) {
+    clock = 1000 + 2000 * i;
+    world.w.onFill(frame(i));
+  }
+  await tick();
+  return world;
+}
+
+/**
+ * Test K1: the keep part starts once the decode part has arrived, asks one frame a run, the next at the last one's end,
+ * and stops at G·T: 36 bytes over 18 s, 10 s of it 20 bytes, five 4-byte frames. Its frames are kept, never dispatched.
+ * Mutants: kept frames decoded; no wait for the run on the wire; no G·T bound.
+ */
+async function theKeepPartIsKeptAGroupARun() {
+  const { w, dispatched } = await keepAheadWorld("keep-runs");
+  check(ranges(w.fills) === "0-9,10", `the opening run, then one run of frame 10 (${ranges(w.fills)})`);
+  for (let i = 10; i < 15; i++) {
+    clock += 100;
+    w.onFill(frame(i));
+    await tick();
+  }
+  check(ranges(w.fills) === "0-9,10,11,12,13,14", `one frame a run, up to G·T (${ranges(w.fills)})`);
+  check(dispatched().every((i) => i < 10), `no kept frame dispatched (${dispatched()})`);
+  check(cachedAhead().join() === "10,11,12,13,14", `frames 10-14 kept (${cachedAhead()})`);
+  performance.now = realNow;
+}
+if (built) await theKeepPartIsKeptAGroupARun();
+
+/** Test K6: in groups of 4, the keep part asks a whole group a run, the next only once its last frame is here. Mutant: no wait for the run on the wire. */
+async function theKeepPartAsksAWholeGroupARun() {
+  const { w } = await keepAheadWorld("keep-groups", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
+  for (let i = 8; i < 12; i++) {
+    clock += 100;
+    w.onFill(frame(i));
+    await tick();
+  }
+  check(ranges(w.fills) === "0-7,8-11,12-15", `one group a run (${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await theKeepPartAsksAWholeGroupARun();
+
+/**
+ * Test K2: a keep-part frame the decode part wants by its arrival is decoded, not kept; one kept earlier is read and
+ * dispatched, never asked. Mutants: every keep-part frame kept; kept frames not read for the decode part.
+ */
+async function aKeptFrameTheReaderReachesIsReadNotAsked() {
+  const { w, made, dispatched } = await keepAheadWorld("keep-reached");
+  while (made[0].decoding.length) made[0].finish();
+  w.onFill(frame(10));
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [10, 11, 12, 13], decodeFirst: 4 } });
+  w.onFill(frame(11));
+  await tick();
+  check(dispatched().includes(10) && dispatched().includes(11), `10 read from the cache and 11 decoded on arrival (${dispatched()})`);
+  check(cachedAhead().join() === "10", `only frame 10 kept ahead (${cachedAhead()})`);
+  check(!w.asks.includes(10) && w.fills.filter(([a, b]) => a <= 10 && 10 <= b).length === 1, `frame 10 not asked again (asks ${w.asks}, runs ${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await aKeptFrameTheReaderReachesIsReadNotAsked();
+
+/**
+ * Test K3: a kept frame is written to disk while the keep part's next run is on the wire, once the decode part owes
+ * nothing and no decoder is busy. Mutant: quiet waits for the keep part too.
+ */
+async function aKeptFrameIsWrittenDuringTheKeepPart() {
+  const root = standInRoot();
+  const { w, made, ack } = await keepAheadWorld("keep-quiet", root);
+  while (made[0].decoding.length) await ack(made[0].finish());
+  w.onFill(frame(10));
+  await tick(10);
+  const seen = await openCache(series, { root: async () => root });
+  check(ranges(w.fills).endsWith("10,11") && seen.has(10), `frame 10 on disk while frame 11 is on the wire (runs ${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await aKeptFrameIsWrittenDuringTheKeepPart();
+
+/**
+ * Test K4: a kept frame whose decode fails leaves the cache and is asked of the wire once; failing again, it fails by
+ * name. Mutant: the failure is final at once.
+ */
+async function aKeptFrameThatFailsItsDecodeIsAskedOnce() {
+  const { w, made, failed } = await keepAheadWorld("keep-fails");
+  while (made[0].decoding.length) made[0].finish();
+  w.onFill(frame(10));
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [10], decodeFirst: 1 } });
+  await tick();
+  made[0].fail();
+  await tick();
+  check(w.asks.join() === "10" && failed().length === 0, `asked once, not failed (asks ${w.asks}, failed ${failed().map((m) => m.index)})`);
+  await w.serveOne();
+  made[0].fail();
+  await tick();
+  check(w.asks.join() === "10" && failed().some((m) => m.index === 10), `the second failure is final (asks ${w.asks}, failed ${failed().map((m) => m.index)})`);
+  performance.now = realNow;
+}
+if (built) await aKeptFrameThatFailsItsDecodeIsAskedOnce();
+
+/** Test K5: a keep-part run the wire refuses fails nothing the view sees, and is not asked by the keep part again. Mutant: a keep frame fails as any frame. */
+async function aRefusedKeepRunIsDropped() {
+  const { w, failed } = await keepAheadWorld("keep-refused");
+  w.onFillError(10, "refused");
+  await tick();
+  check(failed().length === 0, `nothing failed to the view (${failed().map((m) => m.index)})`);
+  check(ranges(w.fills) === "0-9,10,11", `frame 10 not asked again, 11 next (${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await aRefusedKeepRunIsDropped();
+
+/**
+ * Test K7: where the cache keeps in memory, a kept frame larger than the room left stops the keep part: it is asked
+ * once and nothing after it. 20 MiB frames, frame 21 40 MiB with 36 MiB of room. Mutant: the keep part goes on.
+ */
+async function aFrameTheCacheCannotKeepStopsTheKeepPart() {
+  const MiB = 2 ** 20;
+  const sized = (i) => ({ frameIndex: i, bytes: new Uint8Array(i === 21 ? 40 * MiB : 20 * MiB), timing: {} });
+  const refused = { getDirectoryHandle: async () => { throw new DOMException("refused", "SecurityError"); } };
+  const { w } = await cacheWorld("keep-full", refused, { keepAhead: true, perDecoder: 10 });
+  performance.now = () => clock;
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 40 }, (_, i) => i), decodeFirst: 10 } });
+  for (let i = 0; i < 22; i++) {
+    clock += 100;
+    w.onFill(sized(i));
+    await tick();
+  }
+  check(ranges(w.fills) === "0-9,10,11,12,13,14,15,16,17,18,19,20,21", `frame 21 asked once, nothing after it (${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await aFrameTheCacheCannotKeepStopsTheKeepPart();
+
+/**
+ * Test K9: a kept frame whose write to disk fails without filling the store is not asked again by the keep part.
+ * Mutant: the keep part asks a frame it asked once.
+ */
+async function aFrameWhoseWriteFailsIsAskedOnce() {
+  const root = standInRoot();
+  const { w, made, ack } = await keepAheadWorld("keep-write-fails", root);
+  const dir = await (await root.getDirectoryHandle("coded")).getDirectoryHandle(encodeURIComponent(series.key));
+  dir.getFileHandle = async () => ({ createWritable: async () => { throw new DOMException("locked", "NoModificationAllowedError"); } });
+  while (made[0].decoding.length) await ack(made[0].finish());
+  for (let i = 10; i < 15; i++) {
+    clock += 100;
+    w.onFill(frame(i));
+    await tick(10);
+  }
+  check(ranges(w.fills) === "0-9,10,11,12,13,14", `each frame asked once (${ranges(w.fills)})`);
+  performance.now = realNow;
+}
+if (built) await aFrameWhoseWriteFailsIsAskedOnce();
+
+/**
+ * Test K8: in groups of 4, a kept frame past its group's keyframe whose decode fails fails at once with its decode's
+ * reason: a copy asked again could not reach the decoder past it. Mutant: it is asked of the wire.
+ */
+async function aKeptFrameInAGroupThatFailsItsDecodeFails() {
+  const { w, made, failed } = await keepAheadWorld("keep-group-fails", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
+  while (made[0].decoding.length) made[0].finish();
+  for (let i = 8; i < 12; i++) w.onFill(frame(i));
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [8, 9, 10, 11], decodeFirst: 4 } });
+  await tick();
+  made[0].finish();
+  made[0].fail();
+  await tick();
+  const nine = failed().find((m) => m.index === 9);
+  check(!w.asks.includes(9) && nine?.reason === "the stand-in's decode failed", `9 not asked, failed by its decode (asks ${w.asks}, ${nine?.reason})`);
+  performance.now = realNow;
+}
+if (built) await aKeptFrameInAGroupThatFailsItsDecodeFails();
+
+/**
+ * `?metrics=1`: two frames asked together, each served 40 ms after the last, take about 40 ms of wire each, the second
+ * timed from the first's last byte, not its own ask; `metrics` answers the session's counters and the coded bytes in.
+ * Mutants: the wire time from the ask alone; `metrics` without the session's counters; bytes in not counted.
+ */
+async function theLinkIsAnswered() {
+  const w = servedInOrder();
+  const connect = globalThis.fakeTransport.connect;
+  globalThis.fakeTransport.connect = async () => ({ ...(await connect()), link: async () => ({ rttMs: 12 }) });
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // link`;
+  await import("./downloader.js?link");
+  await onmessage({ data: { kind: "start", config: { transport, survival: false, decode: false, decoders: 0 } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  posted.length = 0;
+  await onmessage({ data: { kind: "want", indices: [0, 1] } });
+  for (let k = 0; k < 2; k++) {
+    await new Promise((r) => setTimeout(r, 40));
+    await w.serveOne();
+  }
+  const wire = posted.filter((m) => m.kind === "frame").map((m) => m.stamps.wireMs);
+  check(wire.length === 2 && wire.every((ms) => ms >= 35 && ms < 70), `each frame's wire time is about 40 ms (${wire.map(Math.round)})`);
+  await onmessage({ data: { kind: "metrics" } });
+  const link = posted.find((m) => m.kind === "metrics");
+  check(link?.link?.rttMs === 12 && link.arrivals?.bytes === posted.filter((m) => m.kind === "frame").reduce((s, m) => s + m.wireBytes, 0),
+    `metrics answers the session's counters and the coded bytes in (${JSON.stringify(link)})`);
+}
+await theLinkIsAnswered();
+
+/**
+ * A level series' prefix read from the cache is kept for the session as one from the wire is: frame 0's rest, asked of the
+ * wire, reaches its decoder joined to it, whether it lands before the read or after. Mutant: `read` keeps no prefix.
+ */
+async function aPrefixFromTheCacheJoinsItsRest() {
+  for (const restFirst of [true, false]) {
+    const root = standInRoot();
+    await (await openCache(series, { root: async () => root })).write(0, Uint8Array.from([10, 11]));
+    const { w, made } = await cacheWorld(`level-${restFirst}`, root, { perDecoder: 4, levels: { frames: 1, level: 1 } });
+    await onmessage({ data: { kind: "fill", indices: [0, 1] } });
+    const rest = { frameIndex: 1, bytes: Uint8Array.from([12, 13]), timing: {} };
+    if (restFirst) w.onFill(rest);
+    await tick();
+    if (!restFirst) w.onFill(rest);
+    await tick();
+    const sent = made[0].decoding.map((m) => `${m.index}:${[...m.bytes]}`).join(" ");
+    check(sent === "0:10,11 1:10,11,12,13" && !w.asks.includes(0), `rest ${restFirst ? "first" : "after"}: the cached prefix, then the rest joined to it (${sent}; asks ${w.asks})`);
+  }
+}
+if (built) await aPrefixFromTheCacheJoinsItsRest();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache: ok");
 process.exit(failed ? 1 : 0);

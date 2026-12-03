@@ -2,7 +2,7 @@
 // exact, drawn page failed by name. client/README.md §The viewer
 //
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
-//     [--engine chromium|firefox] [--cine] [--fill 0] [--client ts|wasm] [--view page|worker] [--opts JSON] [--tabs]
+//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs]
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry
 //   ... --url http://host/ --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
 //     file names C; no request log, so no code check)
@@ -18,7 +18,7 @@ const ROOT = new URL("../..", import.meta.url).pathname;
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const ENGINE = arg("--engine", "chromium");
 const CLIENT = arg("--client", "ts");
-const VIEW = arg("--view", "page");
+const METRICS = process.argv.includes("--metrics");
 const CLIENTS = {
   ts: ["/client/transport/ts/dist/session.js"],
   wasm: ["/client/transport/wasm/session-adapter.js", "/client/transport/wasm/pkg/transport_wasm.js", "/client/transport/wasm/pkg/transport_wasm_bg.wasm"],
@@ -81,7 +81,7 @@ async function host(sbnd, name) {
 }
 
 const pageOf = (url) => `${url}?${new URLSearchParams({ check: process.argv.includes("--cine") ? "cine" : "1",
-  ...(arg("--fill") && { fill: arg("--fill") }), ...(VIEW !== "page" && { view: VIEW }), ...(arg("--opts") && { opts: arg("--opts") }) })}`;
+  ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--window") && { window: arg("--window") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(METRICS && { metrics: "1" }) })}`;
 const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error: "no result in 300 s" }), 300000).unref());
 
 /** Under `--url` the host serves no lab/, as the image does not: the check's modules come from this checkout instead. */
@@ -198,12 +198,10 @@ function judge(name, r, requests, codec, decoder) {
   const want = onDemand ? r.asked : r.n;
   say(r.received === want && !r.errors.length, `the ${onDemand ? "asks" : "fill"} did not complete: ${r.received} of ${want} frames, errors ${JSON.stringify(r.errors)}`);
   say(r.exact === want, `not every frame exact: ${r.exact} exact, ${r.inexact} not, ${r.unchecked} unchecked of ${want}`);
-  // The page asks and cancels; the view worker wants, and a replaced want keeps what it asked. docs/adr/frame-path.md §3, *Built*
+  // A step is a want, and a replaced want keeps what it asked. docs/adr/frame-path.md §3, *Built*
   const [a, b] = [r.n >> 1, r.n - 1];
-  if (onDemand && VIEW === "page") say(r.raced === "newest alone", `three quick steps did not keep the newest ask alone: ${r.raced}`);
-  if (onDemand && VIEW === "page") say(r.twice === String(b), `two steps to frame ${b} sent ${r.twice}, not its one ask`);
-  if (onDemand && VIEW === "worker") say(r.raced === "both kept", `a replaced want did not keep the frame it asked: ${r.raced}`);
-  if (onDemand && VIEW === "worker") say(r.twice === `want ${a}, want ${b}`, `steps to ${a}, ${a}, ${b} sent ${r.twice}, not one want each`);
+  if (onDemand) say(r.raced === "both kept", `a replaced want did not keep the frame it asked: ${r.raced}`);
+  if (onDemand) say(r.twice === `want ${a}, want ${b}`, `steps to ${a}, ${a}, ${b} sent ${r.twice}, not one want each`);
   say(r.askDelivered === true, `an ask of a delivered frame: ${JSON.stringify(r.askDelivered)}`);
   say(r.cancelledFill === "cancelled", `a fill cancelled at once: ${JSON.stringify(r.cancelledFill)}`);
   say(r.askAfterCancel === true, `an ask after the cancel: ${JSON.stringify(r.askAfterCancel)}`);
@@ -211,13 +209,12 @@ function judge(name, r, requests, codec, decoder) {
   if (decoder) say(routes.length === 1 && routes[0] === decoder, `decoded by ${routes.join(", ") || "none"}, not ${decoder} alone`);
   if (codec === "av1") say(routes.length > 0 && routes.every((p) => p.startsWith("av1-")), `an AV1 page whose frames were decoded by ${routes.join(", ")}`);
   say(r.status.includes(`client ${CLIENT}`), `the status line does not name client ${CLIENT}: ${r.status}`);
-  say(r.status.includes(`view ${VIEW}`), `the status line does not name view ${VIEW}: ${r.status}`);
   say(r.heldStep === "painted 1, sent nothing", `a step to a held frame: ${r.heldStep}, not one paint and nothing sent`);
   say(r.windowStep === "painted 1, uploaded false, sent nothing", `a window change: ${r.windowStep}, not one paint from the texture held and nothing sent`);
   const again = (r.readbacks ?? []).find((b) => b.window);
   say(again && again.uploaded === false, `the last frame under another window: ${JSON.stringify(again)}, not painted without an upload`);
   // In the worker variant the page holds no frame: what reaches it carries no pixel, and the downloader posts it nothing.
-  if (VIEW === "worker") say(r.page?.messages > 0 && r.page.pixels === 0 && r.page.fromDownloader === 0, `what reached the page: ${JSON.stringify(r.page)}`);
+  say(r.page?.messages > 0 && r.page.pixels === 0 && r.page.fromDownloader === 0, `what reached the page: ${JSON.stringify(r.page)}`);
   for (const f of CLIENTS[CLIENT]) say(r.preloaded.includes(f), `the ${CLIENT} client's ${f} was not preloaded`);
   if (requests) {
     const av1 = requests.filter((l) => /\/av1[^/]*\.js|dav1d/.test(l));
@@ -229,9 +226,10 @@ function judge(name, r, requests, codec, decoder) {
   }
   for (const b of r.readbacks ?? []) say(!b.error && b.worst === 0, `frame ${b.i} at zoom 1 differs from the CPU reference: ${b.error ?? `worst |Δ| ${b.worst}`}`);
   if (process.argv.includes("--cine")) say(r.cine >= 3, `the cine showed ${r.cine} frames in 1.5 s`);
+  if (METRICS) say(r.metrics?.includes(`window ${r.n} of ${r.n}`) && /\d Mbit\/s · round trip (\d+ ms · lost|not counted)/.test(r.metrics) && /mean download \d+ ms · decode \d+ ms · paint \d+ ms/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);
 }
 
-const summary = (name, r) => `${name}, client ${CLIENT}, view ${VIEW}: ${r.received}/${r.n} received, ${r.exact} exact, routes ${JSON.stringify(r.routes)}, renderer ${r.renderer}, ` +
+const summary = (name, r) => `${name}, client ${CLIENT}: ${r.received}/${r.n} received, ${r.exact} exact, routes ${JSON.stringify(r.routes)}, renderer ${r.renderer}, ` +
   `${r.fillMs === null ? "on demand" : `fill ${Math.round(r.fillMs)} ms`}, first exact on screen ${Math.round(r.firstShownMs)} ms, readbacks ${(r.readbacks ?? []).map((b) => `${b.i}:${b.worst}`).join(" ")}` +
   `${r.cine !== undefined ? `, cine ${r.cine} frames` : ""}${r.page ? `, page heard ${r.page.messages} messages, ${r.page.pixels} with pixels` : ""}` +
   `${r.cache ? `, cache: ${r.cache.read.length} of ${r.cache.held} read` : ""}`;
@@ -293,6 +291,6 @@ if (process.argv.includes("--tabs")) {
 }
 for (const [name, r] of runs) if (!r.error) console.log(summary(name, r));
 for (const f of failures) console.log(`FAIL: ${f}`);
-const said = `${ENGINE}, ${CLIENT}, view ${VIEW}`;
+const said = `${ENGINE}, ${CLIENT}`;
 console.log(failures.length ? `viewer check: ${failures.length} failing (${said})` : `viewer check: every frame complete, exact and drawn (${said})`);
 process.exit(failures.length ? 1 : 0);

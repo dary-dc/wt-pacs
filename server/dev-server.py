@@ -20,7 +20,7 @@ REVALIDATED = {"text/html", "application/json"}
 def policy(host: str) -> str:
     """The viewer's policy as deploy/nginx sends it, but connecting anywhere on loopback, where the lab's relays
     listen, and on the address the page is served from."""
-    hosts = " ".join(f"{scheme}://{h}:*" for h in dict.fromkeys(["127.0.0.1", host]) for scheme in ("http", "https"))
+    hosts = " ".join(f"{scheme}://{h}:*" for h in dict.fromkeys(["127.0.0.1", host]) for scheme in ("http", "https", "wss"))
     return (
         "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
         f"connect-src 'self' {hosts}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
@@ -100,6 +100,8 @@ def main():
     parser.add_argument("--transport", type=Path, help="serve this file as /wt/dev-transport.json")
     parser.add_argument("--exact-metadata", type=Path, help="a lossy --metadata's exact series: its metadata")
     parser.add_argument("--exact-transport", type=Path, help="and the transport file of the server that serves it")
+    parser.add_argument("--level-metadata", type=Path, help="and its level series' (client/README.md §Deliveries): its metadata")
+    parser.add_argument("--level-transport", type=Path, help="and the transport file of the server that serves it")
     parser.add_argument("--revalidate", action="store_true",
                         help="no-cache on every response, modules too: docs/client/evidence/stale-client-code.md")
     parser.add_argument("--log-requests", action="store_true", help="print each path asked for (client/viewer/check.mjs)")
@@ -122,6 +124,12 @@ def main():
         if not sid:
             parser.error(f"{args.metadata} names no exactSeries")
         Handler.exact = {f"/series/{sid}/metadata": args.exact_metadata.resolve(), f"/wt/{sid}/dev-transport.json": args.exact_transport.resolve()}
+        if args.level_metadata or args.level_transport:
+            if not (args.level_metadata and args.level_transport):
+                parser.error("--level-metadata and --level-transport go together")
+            Handler.exact |= {f"/series/{sid}-level/metadata": args.level_metadata.resolve(), f"/wt/{sid}-level/dev-transport.json": args.level_transport.resolve()}
+    elif args.level_metadata or args.level_transport:
+        parser.error("--level-metadata and --level-transport need the exact series' --exact-metadata and --exact-transport")
     server = ThreadingHTTPServer((str(args.bind), args.port), Handler)
     port = server.server_address[1]
     print(f"port={port} http://{args.bind}:{port}/ series={args.series}", flush=True)

@@ -1664,7 +1664,7 @@ three times higher.
 
 **6 · Measured, 2026-10-31: the DBT volumes** ([`lab/av1/delivery/scalable/tool`](../../lab/av1/delivery/scalable/tool/README.md)).
 `dbts_a1`, `dbts_b1` and `dbts_c1` whole, fetched and SHA-256-checked. **Not run:** the breast ultrasound cine and
-ABUS cells (their dataset arrives next week); the frame-major and viewport-first orders; the jump and the settle;
+ABUS cells (their dataset had not arrived); the frame-major and viewport-first orders; the jump and the settle;
 50 Mbit/s, 2 % loss and ±20 ms jitter; ≥ 10 rounds (3 ran, n = 1–3 a cell after the relay's `VOID`s). The scroll is
 read off each fill's per-frame times, the viewer asking nothing new while scrolling (4), not scripted.
 
@@ -1833,8 +1833,8 @@ path above 8 bits for any AV1 stream.
 
 #### 10 · SVC metrics protocol, pre-registered
 
-*2026-11-02, for a separate session. Nothing in it has been run.* The owner will present the preview to the team.
-This protocol fixes beforehand which numbers that takes, how each is taken, and the table each goes into. It
+*2026-11-02, for a separate session. Nothing in it has been run.*
+This protocol fixes beforehand which numbers the preview's evaluation takes, how each is taken, and the table each goes into. It
 decides nothing by itself: part 5's rule and verdict stand. A difference is reported only where it is beyond the
 A/A arm's resolution (`lab/scripts/aa_rule.py`).
 
@@ -1845,7 +1845,7 @@ A/A arm's resolution (`lab/scripts/aa_rule.py`).
 | DBT | `dbts_a1` | 56 × 1142×1785, 12-bit |
 | DBT | `dbts_b1` | 50 × 2560×3328, 10-bit |
 | DBT | `dbts_c1` | 69 × 976×2513, 12-bit |
-| breast ultrasound cine | **pending** (the dataset this week) | — |
+| breast ultrasound cine | **pending** (the dataset not yet received) | — |
 | ABUS | **pending** | — |
 
 The ultrasound rows are run on the same grid once their provenance passes row DATAGUARD's check. Until then every
@@ -1923,13 +1923,13 @@ beside it. Where a metric is a time, no throughput is quoted beside it.
 
 Part 2's model is set against the measured t_P and t_X in each cell, as in 6.
 
-**Tables, one per metric, ready to present.** Rows are the series (the ultrasound rows **pending**) × link × CPU,
+**Tables, one per metric, ready to read.** Rows are the series (the ultrasound rows **pending**) × link × CPU,
 and columns are the variants. `lossy-*` appears only in tables 1, 2, 3 and 5, where it is fair; elsewhere its
 column reads n/a. Each table
 has a one-line headline: the 20 Mbit/s and `none` rows at 1× and 4×. Under each table: n per cell, the A/A
 resolution, `VOID`s dropped, frames exact / checked, and the host's saturation where a cell reached it. Each table
 goes into `lab/av1/delivery/scalable/tool/README.md` and its reading into a part 11 here. A one-page summary of the
-seven headlines is the presentation's first slide; nothing on it may be absent from a table.
+seven headlines leads the results; nothing in it may be absent from a table.
 
 **11 · The SVC metrics, first sitting (2026-11-02 to 11-03), read** ([`svc-results.md`](../../lab/av1/delivery/scalable/tool/svc-results.md),
 how: [`lab/av1/delivery/scalable/tool`](../../lab/av1/delivery/scalable/tool/README.md) §SVC metrics). 10 run as written on the

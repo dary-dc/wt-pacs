@@ -3,6 +3,8 @@
  * without a round trip, and takes asked frames at once and fill frames at background priority.
  * docs/ARCHITECTURE.md §The consumer
  */
+import { now } from "../view/clock.js";
+
 /** How long a closed client waits for the downloader's answer before ending it anyway. */
 export const CLOSE_DEADLINE_MS = 1_000;
 /** What `opts.decoder.codec` may name; absent is HTJ2K. docs/av1/adr-unit.md §1 */
@@ -21,7 +23,10 @@ export class DownloaderClient {
   /** The page's copy of the downloader's generation: both step on `cancel`, and messages are ordered. */
   #gen = 0;
   #cancels = [];
+  #metrics = [];
   #resumedAt = [];
+  /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
+  #cached = { ahead: 0, decoded: 0, waitingPeak: 0 };
   #recycledAt = [];
   #triggers = new AbortController();
   #ending = null;
@@ -81,8 +86,10 @@ export class DownloaderClient {
     }
     if (m.kind === "frame") return void this.#deliver(m);
     if (m.kind === "cancelled") return void this.#cancels.shift()?.();
-    if (m.kind === "resumed") return void this.#resumedAt.push(performance.timeOrigin + performance.now());
-    if (m.kind === "recycled") return void this.#recycledAt.push(performance.timeOrigin + performance.now());
+    if (m.kind === "cached") return void this.#cache(m);
+    if (m.kind === "metrics") return void this.#metrics.shift()?.({ ...m, cached: { ...this.#cached } });
+    if (m.kind === "resumed") return void this.#resumedAt.push(now());
+    if (m.kind === "recycled") return void this.#recycledAt.push(now());
     if (m.kind === "failed") {
       // A failure before `started` is the start itself failing: connect must reject, not hang.
       if (!this.#started) return void this.#rejectReady(new Error(`the downloader failed to start: ${m.reason}`));
@@ -90,6 +97,11 @@ export class DownloaderClient {
       return void this.#failOne(m.index, m.reason, m.lost === true);
     }
     if (m.kind === "closed") return void this.#end(m.reason);
+  }
+
+  #cache({ ahead, waitingPeak }) {
+    this.#cached[ahead ? "ahead" : "decoded"] += 1;
+    this.#cached.waitingPeak = waitingPeak;
   }
 
   #deliver(m) {
@@ -159,10 +171,10 @@ export class DownloaderClient {
     this.#worker.postMessage({ kind: "fill", indices });
   }
 
-  /** The frames wanted, in order, replacing the last want; what is owed stays owed. docs/adr/frame-path.md §3, *Built* */
-  want(indices) {
+  /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/adr/frame-path.md §3, *Built* */
+  want(indices, decodeFirst = indices.length) {
     for (const i of indices) this.#delivered.delete(i);
-    this.#worker.postMessage({ kind: "want", indices });
+    this.#worker.postMessage({ kind: "want", indices, decodeFirst });
   }
 
   /** Resolves once the downloader has ended the stream and dropped this request's work. */
@@ -175,7 +187,19 @@ export class DownloaderClient {
   }
 
   stats() {
-    return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], exact: structuredClone(this.#exact) };
+    return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], exact: structuredClone(this.#exact), cached: { ...this.#cached } };
+  }
+
+  /** For `?metrics=1`: the session's own counters (null where the browser keeps none), `arrivals`, and `cached`. */
+  metrics() {
+    if (this.#closedReason) return Promise.resolve(this.#ended());
+    const answer = new Promise((r) => this.#metrics.push(r));
+    this.#worker.postMessage({ kind: "metrics" });
+    return answer;
+  }
+
+  #ended() {
+    return { link: null, arrivals: null, cached: { ...this.#cached } };
   }
 
   close() {
@@ -191,6 +215,7 @@ export class DownloaderClient {
     (this.#worker.terminate ?? this.#worker.close).call(this.#worker);
     this.#failAll(reason);
     for (const done of this.#cancels.splice(0)) done();
+    for (const answer of this.#metrics.splice(0)) answer(this.#ended());
   }
 
   check() {

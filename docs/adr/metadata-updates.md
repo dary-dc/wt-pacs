@@ -2,7 +2,7 @@
 
 **Status:** proposed 2026-10-25, **theory only: nothing built, nothing timed; not accepted.** Every choice in §10 is
 the owner's; whether client-application updates go through the receiver's queue or a standard update endpoint
-coordinated with it is **open**, for the team and the product owner
+coordinated with it is **open**, the team's and the product owner's to decide
 ([`../ingest/pacs-receive-design.md`](../ingest/pacs-receive-design.md) §5).
 Scope is the PACS side; the PCS is another team's. *(S)* a primary source in §12, *(M)* a number measured in this
 repository, with where, *(E)* an estimate with its arithmetic, *(I)* this record's own inference.
@@ -30,7 +30,7 @@ metadata only; its **base hash** is the XXH3 of the group row it was written aga
 that hides a series or a study.
 
 **Against the design state (2026-10-26).** *Corrected in place:* "display document" is now *display metadata*.
-**Conflicts left open, not resolved here** (§13, for the team meeting, proposes how the PCS's updates travel and
+**Conflicts left open, not resolved here** (§13, open, proposes how the PCS's updates travel and
 would settle the first):
 
 * **The update's format.** This record recommends differences by DECK key (§1, row 2); [`pcs-transfer.md`](pcs-transfer.md)
@@ -421,9 +421,9 @@ proposal to RAD-66 listed on IHE's 2026-01-08 radiology minutes (CP-RAD-556), no
 wording; the time of a small `fsync` and of placing a series on the PACS's disk (§3), both estimated; whether a PCS
 re-run of the parser can name the base hashes it needs (§5; §13.3 proposes the sender's sent list as their source).
 
-## 13 · How a change travels from its origin to the study DB — for the team meeting
+## 13 · How a change travels from its origin to the study DB
 
-**Status: Proposed, not decided; written for the team meeting of the PCS team, the team and the owner.** Theory only:
+**Status: Proposed, not decided; open with the PCS team, the team and the owner.** Theory only:
 nothing built, nothing timed. It answers the owner's open question of 2026-10-26 (below) and leaves §1–§11 as they
 are, except where a line says *(changes §n)*.
 
@@ -536,7 +536,7 @@ reinstatement. This keeps the domain rule in one place, ours, and needs from the
 **(c)**, with whole changed groups on the PCS's wire and differences everywhere after intake. It is the only option in
 which the PCS writes no new kind of file and sends no message, the tree stays the one source of truth, and a crash at
 any point is recovered by scanning again. (d) is the fallback if the sender must hold no state. Not decided: the
-owner's, after the team meeting.
+owner's.
 
 ### 13.6 · Questions for the PCS team
 

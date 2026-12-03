@@ -98,7 +98,7 @@ The pair is fetched and checked while the optimal-quality series dials: its fram
 or labelled before the check passes (`Controller`'s `paintAfter`, in either view); a refused pair is said by name, the
 session closed, and nothing painted (*corrected 2026-11-24*: the refusal came before anything dialled). A
 second downloader, one decoder and no fill, dials it once the optimal-quality series is connected, in either view. The
-**lossless** button, or `l`, asks the controller for the current frame exact: frame *i* of the exact series is asked, held beside the frame store (never in it, never cached, nothing else asked or evicted), and
+**lossless** button, or `l`, asks the controller for the current frame exact: frame *i* of the exact series is asked, held beside the frame store (never in it; its coded bytes kept by the exact series' downloader's cache like any frame's, *corrected 2026-12-02*: this said "never cached" until the cache was built on 2026-12-01; nothing else asked or evicted), and
 painted in place of the optimal-quality frame once its digest matched; it stays until the reader steps off the frame or
 presses the button again. An optimal-quality frame has no digest (the ingest writes none for it,
 `ingest/coded-frames/lossy_test.py`), so its `exact` is `"unchecked"`: nothing checks it against the encoder's
@@ -193,9 +193,104 @@ matched the encoder's reconstruction; no such digest exists).
 
   Not run: a GPU, hardware decode, a phone, a real link, Chrome itself rather than Chromium.
 
-**Optimal quality, for a presenter** (*proposed*, 2026-11-11, on `claude/demo-fixes-0`). What someone who shows the
-demo must be able to explain, essentials first. One frame's path, from the page's request to the label, for both
-series of a pair, under the default view (`?view=page`, no URL flags):
+**Deliveries** (2026-12-02, FIT-SWITCH; the owner's three candidates, `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 3). One URL
+setting, `?delivery=`, picks what a page served an AV1 view shows first; every one ends on the same exact frames,
+each checked by its digest:
+
+| `delivery` | first | then | served from |
+| --- | --- | --- | --- |
+| `view` (default) | the AV1 view | the exact frame on request (above) | the served series |
+| `exact` | the exact series' frames, whole | — | `/series/<exactSeries>/metadata` |
+| `level` | each frame's **resolution preview** | each frame whole, painted in its place | `/series/<exactSeries>-level/metadata` |
+
+*The resolution preview.* An HTJ2K codestream holds its frame at every level of its wavelet transform: level *L* is the
+frame with each side halved *L* times, rounded up, and today's codestreams (resolution first) carry it in a prefix
+(27.3 % of the contract's grey frame at level 1, *measured* by `decode/level.test.mjs`; 26.9–27.3 % of a `dbts_b1`
+frame, *measured*, `claude/delivery:lab/delivery/README.md`). A **level series** beside the exact series carries
+each frame twice over: entry *i* < F is frame *i*'s smallest prefix that decodes at *L* to what its whole codestream
+decodes to there, entry F + *i* the rest; its metadata is the exact series' with `resolutionPreview: { level }`
+(`scripts/level-series.mjs`, which `scripts/demo-series.sh` runs with *L* = 1 beside each exact series). The page asks
+the prefixes first, then the rests; the downloader joins a rest to its prefix (kept for the session) before the
+decode; the decoder decodes an entry below F at *L* (`decodeLevel`, the product's OpenJPH build) and the rest whole,
+checked by the frame digest; the controller keys its store by entry and paints a frame's whole over its level
+picture, which it lets go before the whole is stored (a level picture its decoder delivers after its whole is acked and never stored, so it evicts nothing: FIT-SWITCH-FIX-2). A level picture is exact against the codestream at *L* (the 5/3 low band, which
+`decode/level.test.mjs` checks against a witness sharing no code with OpenJPH), not the frame resampled, and no digest
+checks it in the page: its mark says *resolution preview · level L*. Window and level act on its samples at full depth.
+
+*Where it applies.* The level is used where the frame shrinks onto the canvas, in device pixels, by 2^*L* or more,
+so the painter only scales down (`viewer/pair.js` `levelOn`; never stretched: Amendment 3). Elsewhere the page shows
+the exact series and says why on its status line. With *L* = 1, a `dbts_b1` frame (2560 × 3328) on a phone held
+upright (1080 × 2100) uses it (shrink 2.37, *derived*); `dbts_a1` (1142 × 1785) and `dbts_c1` (976 × 2513) on the same
+phone do not (1.06 and 1.20).
+
+*What it costs.* A rest is joined to its prefix by a copy in the downloader; the prefixes stay in its memory for the
+session (about 27 % of the series' coded bytes), so a rest asked again still finds its own. A frame whose whole frame
+was let go is asked again prefix first. `level` and `exact` fetch the delivered series' metadata after the view's, one
+more round trip before the dial.
+
+*With the cache* (2026-12-02, FIT-SWITCH-FIX). The downloader's cache keys a series by its transport URL, so a level
+series has a directory of its own, and it keeps entries as it keeps any frame, once its decode did not fail: entry *i*, the prefix (no digest checks it);
+entry F + *i*, the whole codestream after the join, its digest checked. A revisit reads both and asks nothing; a
+prefix read from the cache is kept for the session as one from the wire, so a rest the wire still owes joins it. Each
+prefix is on disk twice, alone and inside its whole: about 27 % more than the exact series' coded bytes (*derived*
+from the prefix share above). `?window=v0` under a level series is refused by name: its keep part, which stores
+frames ahead coded and undecoded, is not built for a series of two parts; where the level does not apply, the exact
+series runs under `?window=v0` as any series does.
+
+*Deliveries, timed* (2026-12-02, *measured*; rows `claude/work-ledger:docs/queue/FIT-SWITCH/time-rows.jsonl`, by
+`lab/resolution-preview/time.mjs`). `view` (Q 8 G 8, depth cut on `dbts_a1` and `dbts_c1`) against `level`, six rounds
+ABBA a (volume, link), each load a fresh context on a 1080 × 2100 canvas at DPR 1, behind `lab/scripts/link_impair.py`
+with CLEAN (1 ms one way, 90 Mbit/s) and LTE (19 ms, 50 Mbit/s, 0.1 % loss, no blackouts); both from navigation,
+medians, the paired ratio level ÷ view with its range. On `dbts_a1` and `dbts_c1` the frame shrinks by under 2 onto that
+canvas, so `level` delivered the exact series, as designed. Fill is the memory window's frames (256 MiB: `dbts_b1` 15 or
+16 of 50), each delivery's own: view frames for `view`, exact wholes for the others, so a fill ratio compares two fills, not
+frame for frame (on `dbts_b1`, 16 view frames against 15 wholes).
+
+| link | volume | delivered | first picture, view → level | fill, view → level |
+| --- | --- | --- | --- | --- |
+| CLEAN | `dbts_a1` | exact | 341 → 377 ms, ×1.10 [0.93–1.25] | 1.48 → 6.30 s, ×4.26 |
+| CLEAN | `dbts_b1` | level 1 | 469 → 279 ms, ×0.59 [0.46–0.77] | 1.95 → 3.08 s, ×1.58 |
+| CLEAN | `dbts_c1` | exact | 349 → 339 ms, ×1.04 [0.89–1.19] | 1.39 → 5.32 s, ×3.84 |
+| LTE | `dbts_a1` | exact | 885 → 1232 ms, ×1.39 [1.32–1.58] | 2.28 → 43.3 s, ×18.3 |
+| LTE | `dbts_b1` | level 1 | 1185 → 1074 ms, ×0.92 [0.86–0.96] | 2.83 → 15.0 s, ×5.18 |
+| LTE | `dbts_c1` | exact | 892 → 1174 ms, ×1.32 [1.28–1.48] | 2.16 → 36.9 s, ×17.0 |
+
+Read plainly: where the level applies (`dbts_b1` on a phone) the resolution preview's first picture comes sooner than
+the view's (one level picture is ~0.58 MB against a G 8 view group), and its fill, which ends on exact frames, takes
+×1.6 (CLEAN) to ×5 (LTE) the view's, which ends on view frames. The exact series' LTE fills reach ~12 Mbit/s of the
+50 offered: loss and a 38 ms round trip on one QUIC stream, or the Python relay; not separated here, so nothing is
+claimed of LTE goodput. One host (4 cores, SwiftShader, no GPU), Chromium headless, three DBT volumes, no phone, no real
+link. The default path's own cost (the whole-frame decode now `decodeLevel(0)`): branch ÷ parent ×0.990 [IQR
+0.954–1.003], `dbts_b1`, 10 frames × 12 decodes a side, node, interleaved (`lab/resolution-preview/decode-bench.mjs`), a tie.
+
+*Timed again on the merged tree* (2026-12-02, FIT-SWITCH-FIX, *measured*; rows, harness and summary
+`claude/work-ledger:docs/queue/FIT-SWITCH-FIX/`). After `claude/eval-release` `8233112a7` was merged in (the one view,
+the cache, window v0). The default delivery, `view` on `dbts_b1` Q 8 G 8, the parent's page (A, and A2 for the noise
+floor) against this branch's (B), 24 rounds in a rotating order, each load a fresh context on 1080 × 2100 over loopback,
+paired ratios to A, medians [IQR]: fill from navigation B ÷ A ×0.931 [0.851–1.018] against A2 ÷ A ×0.961
+[0.904–1.073]; first view frame ×0.968 [0.903–1.019] against ×0.974 [0.914–1.032]: a tie, no slowdown. `level` against
+`view` on `dbts_b1`, six rounds ABBA a link, as the table above: first picture ×0.55 [0.52–0.59] on CLEAN (571 → 305 ms)
+and ×0.86 [0.84–0.87] on LTE (1476 → 1265 ms); fill ×1.38 on CLEAN and ×2.54 [1.99–6.16] on LTE, whose spread is the
+relay's (the view's own LTE fills ran 3.2 to 8.2 s). The level pictures' quality is the table's above: the decoder build
+and the codestreams did not change. Same host and limits.
+
+*How it looks* (*measured*, `lab/resolution-preview/quality.py`: the level picture and the whole frame each placed by
+the painter's bilinear sampling, compared per frame, medians [min–max]): `dbts_b1` on 1080 × 2100, PSNR 46.1 dB
+[45.8–46.5], SSIM 0.990, MS-SSIM 0.999, the noise rule's e_N ÷ σ 2.67 [2.33–2.84]; on a 1920 × 1080 canvas `dbts_b1`
+46.1 dB, 0.991, 2.35 and `dbts_c1` 46.4 dB, 0.994, 1.68. e_N ÷ σ is above the rule's bar of 1.00–1.03, so by the noise
+rule the level picture is not the frame as the painter shows it; part of that is the reference's own aliasing (a
+bilinear draw at ×2.4–3.1 reduction, no mipmaps, skips samples; *theory*, not separated). It is a preview, labelled so.
+
+*Limits.* One level a series (*L* = 1 by default): a canvas that would take level 2 is shown level 1, scaled down.
+The deploy image serves no level series yet (`dev-server.py --level-metadata --level-transport` does). In on-demand
+mode (`fill=0`) a step asks the frame's level picture, then its whole (corrected 2026-12-02, FIT-SWITCH-FIX: this
+said the level picture only, true of the page view's ask path, now removed). A level picture's coordinates under the cursor are the level's.
+The level is decided once, at boot, from the canvas's size: a phone turned after the page opened keeps that choice.
+
+**Optimal quality, for a newcomer** (*proposed*, 2026-11-11, on `claude/demo-fixes-0`). What a reader of the demo
+path must be able to explain, essentials first. One frame's path, from the page's request to the label, for both
+series of a pair, with no URL flags (*corrected 2026-12-02*: written for the page view, `?view=page`, then the default;
+the frames are now held and painted in the view worker, and the path below is otherwise the same):
 
 ```text
  server/dev-server.py :8765  ── /  /series/metadata  /wt/dev-transport.json            (the optimal-quality series)
@@ -216,13 +311,14 @@ series of a pair, under the default view (`?view=page`, no URL flags):
    decode/xxh3.js            no digests: `unchecked`   XXH3-64 against the exact series' digest: `exact` true or false
         │  pixels straight to the consumer's port, in a SharedArrayBuffer
         ▼                                            ▼
- view/controller.js        take → FrameStore (by index)   showExact: held beside the store, never in it, never cached
+ view/controller.js        take → FrameStore (by index)   showExact: held beside the store, never in it
                            repaint: the store's frame, or the exact frame once checked
                            quality(i, f): optimal | asking | lossless | failed
         │
- paint/painter.js + paint-worker.js (WebGL), paint/voi.js: the window table; a depth cut's code c windowed at c · 2^(D−10)
+ paint/paint-worker.js (WebGL, a module of the view worker), paint/voi.js: the window table; a depth cut's code c windowed at c · 2^(D−10)
         │
  viewer.js showQuality     the label top right; the mark top left; `?overlay=1`: route, KB, decode ms, Q, G, depth
+ viewer.js pollMetrics     `?metrics=1`: window, cache, mean wire, decode and paint ms, the link's counters
 ```
 
 1. **One view for every reader, the exact frame on request.** An optimal-quality series is a series of its own
@@ -257,10 +353,11 @@ series of a pair, under the default view (`?view=page`, no URL flags):
    frame in place, and nothing else*).
 7. **The label is decided in one place.** `Controller.quality(i, f)`: *Lossless* only for the exact series' frame,
    checked `true`, on the `shown` that follows its paint; *fetching lossless…* while asked; *Lossless check failed*
-   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest or a failed ask, and
-   `l` asks again. Held by `view/controller.test.mjs` (*the label never says lossless before the checksum passes*; *a
-   failed exact request can be asked again on the same frame*) and, in Chromium, `viewer/demo-check.mjs` (a wrong
-   digest never reads *Lossless*).
+   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest, a refusal, or a
+   lost ask (`lost`, as below) lost again after its one re-ask 1 s later, *fetching lossless…* meanwhile while the
+   reader stays; `l` asks again. Held by `view/controller.test.mjs` (*the label never says lossless before the checksum
+   passes*; *a failed exact request can be asked again on the same frame*; the five *exact ask* tests of #378) and, in
+   Chromium, `viewer/demo-check.mjs` (a wrong digest never reads *Lossless*).
 8. **No mark beside an optimal-quality frame; the label is green.** Its metadata carries no digests, since there is no
    source to check an optimal-quality frame against; the label says what it is, so only *NOT EXACT* is marked beside it
    (`viewer/screen.test.mjs`). The status line's *no digest* count is the same fact.
@@ -374,8 +471,8 @@ A frame the downloader could not deliver (a refusal, a decoder that threw, a dec
 controller refused (a depth cut's frame at another depth) is **withheld** for the session: the store keeps it out of
 every later want, a step onto it asks nothing, and in its place the canvas is cleared, never the previous slice's
 picture (`view/controller.test.mjs`; RESULTS-BRIEF §8.1). A lost ask (the session gone and its re-dials failed, or a
-command's own re-dial after a closure failed; the downloader's `failed` message marked `lost`) is asked once more first: the worker view wants it again, the page view
-asks it again while it is the current frame; lost a second time, it is withheld. The browser side of a withheld frame
+command's own re-dial after a closure failed; the downloader's `failed` message marked `lost`) is asked once more first: the view wants it again;
+lost a second time, it is withheld. The browser side of a withheld frame
 (the painters' null frame, the page's `withheld` handler) has no browser test yet. The words for it on screen are
 the `frame-integrity` decision page's; until then the status line names the failure and the mark and label are blank.
 `stats().exact` counts frames per route as `{ true, false, unchecked }`. The hasher is xxHash's XXH3 with SIMD128
@@ -433,9 +530,8 @@ issues it, and the page is told as `stats().recycledAt`. It is for WebKit's sess
 
 **A frame can be transferred instead of shared** — `pixels: "transfer"`, a lab setting, off by default.
 Each decoder then writes a frame into an `ArrayBuffer` and transfers it to the consumer, which holds
-the only reference; the page stays cross-origin isolated either way. It exists to be measured under
-`?view=worker` ([`docs/client/evidence/transferred-buffer-per-frame.md`](../docs/client/evidence/transferred-buffer-per-frame.md)); under
-`page` the page's paint then copies the frame to the paint worker at each paint.
+the only reference; the page stays cross-origin isolated either way. It exists to be measured
+([`docs/client/evidence/transferred-buffer-per-frame.md`](../docs/client/evidence/transferred-buffer-per-frame.md)).
 
 **Every decision is held by a test** (2026-10-07). A sweep of 76 mutants over
 `downloader.js` and `consumer.js` — each branch, guard and threshold broken in turn, the node tests
@@ -524,17 +620,18 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   series' WebTransport URL, its identity the metadata's frame count, digests or `lossy`, and source fingerprint; a lab
   turns it off with `?opts={"cache":false}`. Past 256 MiB of decoded frames (counted in the
   series' frames, `view/controller.js`) the frame farthest from the current one leaves memory and is wanted again on
-  return, from the cache; the fill asks only that window, nearest first, and a step asks only the frames entering it (*built 2026-11-23*; [`docs/client/evidence/what-a-view-asks-for.md`](../docs/client/evidence/what-a-view-asks-for.md) *M, the budget*). *Corrected 2026-11-22*, before that build: this said "past 256 MiB the frames on disk farthest from the current one leave memory" while `view/store.js`'s `FrameStore` took a `budget` no caller gave, so no frame left memory then. A step to a frame not yet here asks it ahead of the fill, once while its ask is pending. With `?fill=0`
-  there is no fill, and each step asks its frame, the newest ask alone kept: a step superseded while it waits on
-  its cancel asks nothing.
-* **Where the frames are.** `?view=page` (the default) or `?view=worker`. Either way `view/controller.js` holds the
-  current frame and paints over `view/store.js`'s frames; on the page it asks what is missing, in the view worker it
-  tells the store its want and the store sends the downloader the misses. On the page it runs beside the painter;
-  under `worker` it runs in the view worker (`view/view-worker.js`) with the paint worker's code as a module, the
-  decoders post to it, and the page (`view/view.js`) sends intents and hears `shown`, `progress` and `failed`, never a
-  frame ([`docs/client/evidence/frame-store-owner.md`](../docs/client/evidence/frame-store-owner.md) §3, *Built*). The status line names the view. The view's
-  own decoded cache (`view/cache.js` and its three `?writer=`s) was removed 2026-12-01 for the downloader's; it is in
-  history at `claude/eval-release` `709c3096`.
+  return, from the cache; the fill asks only that window, nearest first, and a step asks only the frames entering it (*built 2026-11-23*; [`docs/client/evidence/what-a-view-asks-for.md`](../docs/client/evidence/what-a-view-asks-for.md) *M, the budget*). *Corrected 2026-11-22*, before that build: this said "past 256 MiB the frames on disk farthest from the current one leave memory" while `view/store.js`'s `FrameStore` took a `budget` no caller gave, so no frame left memory then. A step to a frame not yet here wants it ahead of the fill. With `?fill=0`
+  there is no fill, and each step wants its frame alone; a frame a replaced want had asked is kept when it comes
+  (*corrected 2026-12-02*: until the one view, the page view asked each step's frame, the newest ask alone kept).
+* **Where the frames are.** In the view worker (`view/view-worker.js`), the one view since 2026-12-02
+  ([`docs/lines/client.md`](../docs/lines/client.md) §One view; `?view=page` is refused by name). There
+  `view/controller.js` holds the current frame and paints over `view/store.js`'s frames with the paint worker's code as
+  a module; it tells the store its want and the store sends the downloader the misses. The decoders post to it, and
+  the page (`view/view.js`) sends intents and hears `shown`, `progress` and `failed`, never a frame
+  ([`docs/client/evidence/frame-store-owner.md`](../docs/client/evidence/frame-store-owner.md) §3, *Built*). The page
+  starts the downloader and dials while the view worker boots, which it does before the metadata arrives; the cine
+  runs on the view worker's own timer. The view's own decoded cache (`view/cache.js` and its three `?writer=`s) was
+  removed 2026-12-01 for the downloader's; it is in history at `claude/eval-release` `709c3096`.
 * **Exactness.** A frame whose `exact` is not `true` is marked on screen and counted, never shown as exact. A
   mismatched frame is still painted under its mark; the owner decided on 2026-11-14 that it is blocked instead, which
   is not built ([`docs/client/design.md`](../docs/client/design.md) §Decided). A lossy
@@ -548,6 +645,17 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   codec, the renderer (marked software when it is), the fill's time, and the last error by name. A tap
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
   (`viewer/screen.js` `unfoldOnTap`).
+* **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
+  in the view worker). The window's frames held of those it wants and how many lie decoded ahead in the reading
+  direction (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the frames the
+  downloader's cache took this visit (the consumer's `cached`, of them those kept ahead) and those the controller got
+  from it; the mean wire, decode and paint times, a frame's wire time from its ask or from any frame's last byte,
+  the later (stamped `wireMs` by the downloader); the frames' coded bytes in over the last second (the downloader's
+  `arrivals`, no envelope), as Mbit/s; and, where the browser keeps WebTransport counters (`getStats`: Firefox;
+  Chromium 158 has none, so the panel says *not counted*), the smoothed round trip and the packets lost **of those
+  the client sent** (its asks and acknowledgements): the frames travel the other way, and their loss is the server's
+  to count, which no wire message asks. The Network Information API's `rtt` is not shown: it read 100 ms on
+  loopback, an estimate of no particular link. Client telemetry only; nothing is sent.
 * **Lab parameters.** `?opts=`, `?wt=`/`?hash=`, `?metadata=`, `?post=`, and `?origin=` let a lab harness drive the
   same page; `?opts=` may hand it other frame digests, never none (the frame check stays on). They load from `lab/viewer/levers.js`, which only the dev host serves: on the web image a link carrying
   any of them is refused, by name on the status line, before the page fetches, imports or dials anything.
@@ -560,7 +668,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `?mutate=`) is a lab parameter too: the viewer check's modules, `lab/viewer/check-page.js` and `check-view.js`,
   load through `lab/viewer/hooks.js`, and the view worker imports the latter by the URL its `lab` setting names.
   `?check=cine` adds a 1.5 s cine to the check; `?cine=` is the lab's (N seconds after the fill, `lab/viewer/levers.js`).
-  `?fill=`, `?view=` and `?overlay=` are the page's own.
+  `?fill=`, `?overlay=`, `?metrics=` and `?client=` (`ts`, `wasm` or `ws`, the WebSocket; [`docs/CLIENTS.md`](../docs/CLIENTS.md)
+  §Choosing the client) are the page's own.
 * **Its policy.** The page and every script it loads carry a Content-Security-Policy ([`deploy/README.md`](../deploy/README.md)
   §What must be preserved exactly): scripts from the page's origin alone, connections to it and the transport.
 
@@ -569,7 +678,7 @@ from the checkout, in Chromium alone, since no image serves `lab/`). It serves t
 the page with `?check=1` in headless Chromium, or in a stock Firefox (`--engine firefox`, `FIREFOX_PATH`), and the
 page itself runs the protocol after the fill: an ask of a delivered frame, a fill cancelled at once, then an ask
 after the cancel. With `--fill 0` it first steps the page itself: to the middle frame, the last and the middle again
-at once, then to the last twice. `--view worker` opens it with `?view=worker`; with
+at once, then to the last twice. `--window v0` opens it with `?window=v0`; with
 `--tabs` (Chromium) it opens the page in one profile four times: a first tab, a second beside it, a reopen, and a
 reopen after a byte of the middle frame's kept coded bytes is flipped. `--client wasm` names the WASM client in the transport file it serves; with `--url`, the one the host's file names.
 With `--url … --fill 0 --restart CMD` it instead opens `?fill=0`, runs CMD (which
@@ -579,9 +688,8 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
 
 * a fill that did not complete, or a frame lost or refused; on demand, a frame the page asked;
 * any frame not exact;
-* on demand, three quick steps that kept any ask but the newest, or two steps to one frame that sent more than its
-  one ask; under `--view worker`, where it steps to the middle frame twice and then the last, at once, steps that
-  did not keep both frames or sent other than one `want` for each;
+* on demand, where it steps to the middle frame twice and then the last, at once, steps that did not keep both frames
+  or sent other than one `want` for each;
 * a decoder other than `--decoder`;
 * a status line not naming `--client`, or that client's files not preloaded; from the static host's log, its files
   not fetched or, on a TS page, the WASM client's fetched (every page fetches TS's: the HTML preloads it);
@@ -591,7 +699,7 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
   last's again under another window, or that one uploading the frame again;
 * a step to a held frame that paints other than once or sends the downloader anything; a window change likewise, or
   one that uploads the frame;
-* under `--view worker`, any pixel, `SharedArrayBuffer` or port reaching the page, or any message from the downloader;
+* any pixel, `SharedArrayBuffer` or port reaching the page, or any message from the downloader;
 * with `--tabs`, a first tab that reads a frame from an empty cache; any tab not complete and exact; a reopen that
   takes any frame off the wire or holds one not read from the cache; after the corruption, any frame but that one off
   the wire, or any readback off;
