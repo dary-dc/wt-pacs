@@ -281,7 +281,25 @@ Williams order and the **viewable** clock (from the page's paint events; mutated
 
 ## 10 · Amendments
 
-None.
+*2026-12-03, PREVIEW-RUN (`claude/work-ledger:docs/queue/PREVIEW-RUN.md`), before any counted row; each forced by the
+host or the page as built, none by a result.*
+
+1. **The clocks' source.** The page paints only the frame on screen, so "every frame of the pinned set painted at least
+   once" never happens on a load without steps. *viewable* is read instead as every frame 0 … *w* − 1 **held in any
+   form** (view, level picture or whole), i.e. paintable at once on a step: the view worker's own `metrics()`
+   (`decodedAhead` from frame 0, `client/view/controller.js`), asked every 50 ms by the lab under ids the page never
+   uses, its replies kept from the page (`lab/resolution-preview/observer.mjs`, tested, mutants in
+   `preview-run/mutants.log`). Resolution 50 ms; one extra worker message a poll, alike on every arm. *exact* is the
+   status line's fill of `exact` and `level`, which is the exact series' memory window from frame 0, the pinned set
+   itself (checked per load: `received` equals *w*).
+2. **The guard** (`link_impair_check.sh`) takes 3 min 39 s here, so it runs once at the run's start, not before each of
+   128 cell visits; its result is in the run's first row.
+3. **C and G.** The downloader counts a frame's bytes when the frame has arrived, so the first and last "byte" are the
+   first and last frame's arrival, at the poll's 50 ms. *C* is navigation → the page's dial (navigation's first picture
+   less the page's own, which counts from its dial), from the V load; *G* is 8 · bytes ÷ (last arrival − dial), from the
+   E load (*G*′ from the V load). *k*_V is the view's frame 0, its group's keyframe, from the `.sbnd` index.
+4. **CPU** is the relay's process (`/proc/<pid>/stat`, each second); the other cores are not sampled.
+5. **The relay's seed** is fixed at 1 for every cell.
 
 ## 11 · Review
 
