@@ -44,7 +44,8 @@ O1, a scroll faster than the display: recommended S1's option, every DBT slice p
 last painted frame for a jump and for ultrasound. O2: DBT views at groups of one (+1.2 % bytes, measured). O3: the exact frame on
 request, the automatic fetch after a 200 ms rest a switch to time. O4, the wire change (a run an ask does not end): yes, as the
 link work's first step, structural so the owner's yes first. O5: keep a slice downloaded ahead before its first decode: yes.
-Still open, later: whether the public history that held team wording stays.
+Still open, later: whether the public history that held team wording stays. This branch's current files were reworded the same way
+(LEDGER-GENERIC, 12-03); its list of what the branch no longer needs waits for the owner (`docs/queue/LEDGER-GENERIC.md`).
 
 **What runs next.** PREVIEW-RUN (the counted run to about 12:00, then its verdict), LEDGER-GENERIC, then the
 Amendment 5 rows from ROUND2-MEMORY-READ down, then WT-STATUS and PAINT-EDGE-ROW with their reviews. The coordination check and

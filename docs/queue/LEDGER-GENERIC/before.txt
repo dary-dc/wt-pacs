@@ -1,455 +1,539 @@
-# grep -rniE -f pattern.txt docs/lines docs/queue-2026-11-30.md docs/queue at 76b356047, prose files only (no .jsonl .tsv .py .sh .mjs .js .txt), DOCS-GENERIC/ dumps excluded
-docs/lines/codecs.md:8:encodes, so a codec finding is a recommendation to the PCS team and an input to the PACS line. Structural theory (what
-docs/lines/codecs.md:53:2. Explore noise detection at ingest (σ_min, its estimator's timing on the three volumes), then hand it to the PCS team.
-docs/lines/codecs.md:61:5. A note to the PCS team on G for AV1 cine; keep or remove the client's G > 1 path.
-docs/lines/coordination.md:47:Still open, later: whether the public history that held team wording stays.
-docs/lines/coordination.md:53:## Resume 2026-11-30, evening (older, kept for its decisions)
-docs/lines/coordination.md:61:answer of 11-30, quoted), the rows and their briefs, and §What tomorrow's phone round must answer. Read it whole.
-docs/lines/coordination.md:63:**The goal.** Friday 2026-12-04: a demo of breast DBT stacks and breast ultrasound clips, on phones and desktops in
-docs/lines/coordination.md:66:link characterization are next week's. **The owner is away Wednesday 12-02**: every question for the owner is asked by
-docs/lines/coordination.md:67:Tuesday 12-01 evening; Wednesday's rows build, review and merge under the queue's merge rule; Thursday continues,
-docs/lines/coordination.md:68:deploys and rehearses.
-docs/lines/coordination.md:79:  SIMPLIFY-AUDIT's list and answer the cache review's questions by the evening.
-docs/lines/coordination.md:80:* **Open owner questions** (asked 11-30, unanswered; recommended answers given): (1) the delivery default for Friday,
-docs/lines/coordination.md:81:  the AV1 view first and the exact frame on request on every link, FIT a product switch next week; (2) PR 378 (a lost
-docs/lines/coordination.md:89:`claude/simplify-audit-1130` `03f9cf32`; the owner reads them this evening, before Wednesday's builds. Its findings
-docs/lines/coordination.md:94:recommended yes; (b) decoded frames on Friday if the desktop cells show they fit: recommended no, coded only, decoded
-docs/lines/coordination.md:95:next week; (c) no eviction from the device's store either (a full store keeps the series in memory): recommended yes.
-docs/lines/coordination.md:98:  for after Friday, page by page.
-docs/lines/coordination.md:139:is answered yes; the scope moved from planning only to rows run on this account). The evening's answers (the scroll
-docs/lines/coordination.md:143:**The owner, 2026-11-30 (the week's direction, in their words' substance).** A demo on Friday 2026-12-04, and the
-docs/lines/coordination.md:145:`main`. This week stays at analysis and planning, with little usage: close every design decision theory can close,
-docs/lines/coordination.md:147:discussing with the team. Where theory cannot pick one, the release carries several, switchable. The target links
-docs/lines/coordination.md:150:work this week is allowed but is not the focus. The owner remembered the name for what reaches `main` as
-docs/lines/coordination.md:162:Later still, the owner: **the simplification and the cache both land for Friday's demo** ("it has to be in").
-docs/lines/coordination.md:171:Last, the owner: **the view is decided tomorrow (12-01) by the phone run**, and nothing is removed before; desktops
-docs/lines/coordination.md:175:(`docs/queue-2026-11-30.md`), then about one session every two hours through the night and tomorrow. A persistent
-docs/lines/coordination.md:178:The owner, 18:00: **away Wednesday 12-02**, so every question is asked by Tuesday evening and Wednesday builds,
-docs/lines/coordination.md:179:reviews and merges what Monday and Tuesday found; Thursday continues and deploys. **The week's merge rule: phase 2's**
-docs/lines/coordination.md:212:* Pace usage: the weekly allowance resets on Tuesday; spread a window's work across it rather than burning it in a
-docs/lines/coordination.md:251:  schedule or details beyond the commit author, and no team activity (meetings, presentations, what is shown to whom
-docs/lines/coordination.md:252:  and when): documents are about the project. Presentations are never pushed. On the owner's machine a commit hook scans for the forbidden terms;
-docs/lines/coordination.md:264:  extend the file that owns a subject. Decks: plain monospace text, lists and pipe tables, about five slides,
-docs/lines/coordination.md:339:* 2026-10-28: wt-pacs's choices are the owner's; the PCS's are its team's, so the two may differ by design (XXH3
-docs/lines/metadata.md:37:1. Evaluate under rsync, in order: cleared `incoming/` or kept mirror (turns on the PCS team's answers); the hash
-docs/lines/metadata.md:43:4. Questions for the PCS team: is each exam's tree kept as the record while updates can come; does it show the current
-docs/lines/metadata.md:64:* 2026-10-29: the tar package is one profile of our own choosing, not an agreement with the PCS team; the kept
-docs/lines/optimal-quality.md:3:Last verified 2026-11-09 (branch tips read from `origin` that evening).
-docs/lines/client.md:67:   fill (4 GB: 2.9 GB fetched unlooked as built, D). Owner, next week: that, a reach cap on the keep part, the fixtures.
-docs/lines/client.md:78:   the device; the ingest's coded-bytes digest would guard it from the ingest on, at no extra client hash. Next week.
-docs/lines/client.md:91:   and a userspace relay, no phone, nothing above 90 Mbit/s: next week's real-link runs decide, not this.
-docs/lines/client.md:93:   of the PCS team ([`codecs.md`](codecs.md)).
-docs/lines/client.md:102:* 2026-10-29: the revision taking the red-team review's fixes (ordered want, versioned frames, credits, writes off
-docs/queue-2026-11-30.md:1:# The week of 2026-11-30: the evaluation release and Friday's demo
-docs/queue-2026-11-30.md:4:`docs/lines/coordination.md` §Resume 2026-11-30 (three dated paragraphs); read it first. The demo is on Friday
-docs/queue-2026-11-30.md:19:* **Merges this week**: a PR into `claude/eval-release`, reviewed by a session that did not write it, no blocker
-docs/queue-2026-11-30.md:22:* **Wednesday 12-02 the owner is away**: every owner question this queue raises is asked by Tuesday 12-01 evening;
-docs/queue-2026-11-30.md:23:  Wednesday's rows build, review and merge under the rules above; Thursday continues and deploys.
-docs/queue-2026-11-30.md:33:  assumption, not designed for this week.
-docs/queue-2026-11-30.md:59:* The demo (Friday): breast ultrasound clips and breast DBT stacks, cine-like series, on phones
-docs/queue-2026-11-30.md:62:  cost. Transport tuning is next week's.
-docs/queue-2026-11-30.md:78:* **Start now, not Wednesday**: "can't these be started today? the simplification builds, the release fixes, the
-docs/queue-2026-11-30.md:82:  tie, yes ("modest ... but it is one"). Whatever the read, **one view is picked for Friday** ("we would also simply
-docs/queue-2026-11-30.md:89:  candidate ... explored and developed as soon as possible": FIT becomes a release setting this week (row
-docs/queue-2026-11-30.md:91:  Friday's default until a measurement says otherwise.
-docs/queue-2026-11-30.md:94:  The initial window stays quinn's 12 000 B and `bbr` an option: both are next week's link work.
-docs/queue-2026-11-30.md:98:  a decode that did not fail, their stored bytes' XXH3 checked on read; (b) coded frames only on Friday, decoded ones
-docs/queue-2026-11-30.md:99:  measured (cell S, CACHE-WRITE-CELLS); (c) no eviction from the device's store. Next week's queue plans one row
-docs/queue-2026-11-30.md:101:  frames per device from this week's write cells; (c) a full store and the browser's quota on a phone.
-docs/queue-2026-11-30.md:105:* **Friday's three outcomes, in priority order** (the owner, about 14:45 UTC): (1) the owner understands every decision made
-docs/queue-2026-11-30.md:106:  and pending; (2) material for the team's discussion, documented rather than a rebuilt deck: high level, diagrams of
-docs/queue-2026-11-30.md:114:  them"): row LINK-PROFILES-MAP. Next week's demos run mostly on **5G**; Wi-Fi is this week's convenience.
-docs/queue-2026-11-30.md:119:  (noted, not designed this week). Our largest fixture is `dbts_b1`, 107 MB exact: a fixture limit every verdict
-docs/queue-2026-11-30.md:134:* **The release merges into `main` on Thursday 12-03**, before the deploy and the rehearsal on a real link (the
-docs/queue-2026-11-30.md:137:## Amendment 4 (the owner, 2026-12-02 about 02:30 UTC): the plan to Thursday morning
-docs/queue-2026-11-30.md:139:The owner is away on Wednesday and asked for "a complete planning from now up to thursday morning that works and tries
-docs/queue-2026-11-30.md:144:  whole groups (overfetch analysed in theory first). "We need it designed, at least v0, for the friday either way to
-docs/queue-2026-11-30.md:145:  discuss theoretically with the team"; built behind a URL setting and timed in parallel, and **swapped in as the
-docs/queue-2026-11-30.md:146:  default for Friday only if it is better for the goals and stable**, else next week. Rows WINDOW-V0-*. RELEASE-ASKS-FIRST
-docs/queue-2026-11-30.md:155:* **The material for Friday**: `docs/design/` on `claude/eval-release` (the coordinator's choice, reversible): a map
-docs/queue-2026-11-30.md:156:  page and one page per big decision, for the owner's understanding and the team's discussion (rows DESIGN-PAGES-*),
-docs/queue-2026-11-30.md:160:* **Thursday**: RELEASE-REVIEW starts 12-03 04:00 and reviews what has merged by then; a row not done by then stays
-docs/queue-2026-11-30.md:161:  out of this release, said so in PR 450, and does not block it. THURSDAY-BRIEF (06:00) gives the owner one screen.
-docs/queue-2026-11-30.md:162:  The owner merges PR 450 into `main` on Thursday, then DEMO-DEPLOY.
-docs/queue-2026-11-30.md:163:* **Not before Friday, kept for next week's queue** (nothing here is dropped): the cache's three investigations
-docs/queue-2026-11-30.md:168:* **Without a coordinator on Wednesday**: a row that opens a PR appends its own `-REVIEW` row if none exists; a
-docs/queue-2026-11-30.md:171:  missing review and fix rows, hold what cannot make Thursday and reorder; its log is `docs/queue/COORDINATION-CHECK.md`.
-docs/queue-2026-11-30.md:175:"I think everything that can be scheduled this week should": Amendment 4's next-week list is scheduled now, as the
-docs/queue-2026-11-30.md:176:rows from WINDOW-V0's last down to RECOMMENDED-ROWS-BRIEF, below every release and Friday row in the table, so they
-docs/queue-2026-11-30.md:177:never delay Thursday. **Every other due row, review and fix rows appended later included, is taken before any
-docs/queue-2026-11-30.md:179:on Thursday's rehearsal or next week. Each row that builds appends its own review (Amendment 4).
-docs/queue-2026-11-30.md:184:  exists; tonight's rows of WINDOW-V1-GROUPS agree on sound liver clips (groups of one x2.07 and x2.10 at quality 8,
-docs/queue-2026-11-30.md:224:## What tomorrow's phone round must answer (12-01)
-docs/queue-2026-11-30.md:242:Tuesday (SIMPLIFY-AUDIT, CACHE-DESIGN-1130-REVIEW), the cache's write cells, the flow, then the release rows.
-docs/queue-2026-11-30.md:372:| THURSDAY-BRIEF | 12-03 10:00 | RELEASE-REVIEW done, or 12-03 13:00 passed | `docs/lines/coordination.md` §Resume, one screen | 12-03 14:00 |
-docs/queue-2026-11-30.md:425:**The question.** The client's frame cache for Friday's evaluation release: what is kept (coded bytes, decoded
-docs/queue-2026-11-30.md:449:2. **The minimal Friday design**, one Opus session can build and test in about a day, in the view worker (the
-docs/queue-2026-11-30.md:453:3. The fuller design after Friday, and what would decide each open part.
-docs/queue-2026-11-30.md:454:4. If the view decision (tomorrow's phone run, row VIEW-DECISION) went to the page view, what moves.
-docs/queue-2026-11-30.md:470:Tomorrow's local round decides the view (row VIEW-DECISION); make it runnable from any state, on the release's code,
-docs/queue-2026-11-30.md:497:Check the round against §What tomorrow's phone round must answer; item 6 is missing: add it (a lab cell; say that you
-docs/queue-2026-11-30.md:563:The owner: the release is not yet cleaned, simplified or optimized, and must be before `main`, by Friday. At
-docs/queue-2026-11-30.md:715:and against this week's amendments: every arrow and cost true to the code and its cited source, every diagram
-docs/queue-2026-11-30.md:717:by the week's rule. It is the base of the owner's Friday material.
-docs/queue-2026-11-30.md:740:The release's docs agree with this week's answers before `main`: `docs/client/design.md` (§Decided, §Open),
-docs/queue-2026-11-30.md:760:hospital LAN, public Wi-Fi, 4G/LTE, 5G sub-6 and mmWave (next week's demos run on 5G); for each, goodput, idle and
-docs/queue-2026-11-30.md:766:(4) The predictions next week's runs would test, pre-registered. One diagram a profile family; plain words for the
-docs/queue-2026-11-30.md:815:and the gate and every claim pass; else a setting until next week. Also a team-facing summary for DESIGN-PAGES-CLIENT.
-docs/queue-2026-11-30.md:845:`docs/design/README.md` on `claude/eval-release`: the owner's and the team's entry for Friday, one screen: the system
-docs/queue-2026-11-30.md:855:the numbers with their labels and fixtures, the alternatives and why not, what is open, the question the team is most
-docs/queue-2026-11-30.md:869:### THURSDAY-BRIEF
-docs/queue-2026-11-30.md:884:Run the reviewed protocol's cloud cells on the release with FIT-SWITCH's setting (no phone this week): the resolution
-docs/queue-2026-11-30.md:893:real link and its CPU is not a phone's: say so in the verdict, which informs next week's real-link runs, not
-docs/queue-2026-11-30.md:894:Friday's default.
-docs/queue-2026-11-30.md:910:The WebSocket against WebTransport on real links (QUIC-TCP-SOURCES' proposal): the protocol and the owner's complete commands for Thursday's rehearsal (home Wi-Fi and 5G, phone and desktop, interleaved, the URL setting of RELEASE-WS-SWITCH), predictions first; nothing about any deployment host in the repository: the commands take the host as a variable. Theory, sources and labels as the standing rules ask; fixtures and limits named.
-docs/queue-2026-11-30.md:914:A v0 in theory, for the team, of previewing a multi-gigabyte series (Amendment 3): which preview (the AV1 view or the resolution preview), whole series or a window of it, the bytes and times by link profile and series size, what it wastes when the reader does not look; no build. Theory, sources and labels as the standing rules ask; fixtures and limits named.
-docs/queue-2026-11-30.md:997:The ~100 "as recommended" rows of `docs/reviews-2026-11-27.md` section 1, page by page: already done, overtaken by Amendments 1-5, or still needing the owner's word, one line each, for the owner's Thursday or Friday pass. Theory, sources and labels as the standing rules ask; fixtures and limits named.
-docs/queue-2026-11-30.md:1002:network, the transport defaults as Amendment 2 says, the box's domain and certificate; a rehearsal on a phone over
-docs/queue-2026-11-30.md:1017:the rule for CACHE-WRITE-CELLS' result written before it runs (D4 the base; D5 on Friday only by the owner's answer to
-docs/queue-2026-11-30.md:1018:question 2; the decoded writers removed only after the cells have run on them); eviction and Web Locks out for Friday
-docs/queue-2026-11-30.md:1094:them; if a refusal, say so and scope WINDOW-V0-BUILD as a setting for next week. Take §12.10's N1 to N4 if cheap.
-docs/queue-2026-11-30.md:1377:meetings, presentations, who is away or presents, a demonstration's date or audience, weekdays used as deadlines, and
-docs/queue-2026-11-30.md:1378:headings such as "the question the team will ask". Keep every decision, its reason, its date, its numbers, sources and
-docs/queue-2026-11-30.md:1379:limits; "for Friday" becomes "in this release", "next week" becomes "later" or the open item's name, a question's
-docs/queue-2026-11-30.md:1382:with its reason ("meeting the rule" is not one). The quick gate. A draft PR, whose own text is as generic.
-docs/queue-2026-11-30.md:1436:needs a build and which row makes it; what `lab/devices` already does; what fits in one evening and what is the second
-docs/queue-2026-11-30.md:1474:the four turns, both flips, frames whose border rows are not black; count the wrong pixels away from the edge apart from
-docs/queue-2026-11-30.md:1499:activity (meetings, presentations, absences, a demonstration's date or audience) in the current files:
-docs/queue/CACHE-FIX-REVIEW.md:12:L rounds and meeting the bars in the fourth is pass: true (observed on lBars). Minors: no test varies none by round
-docs/queue/CACHE-OPTIONS.md:17:Fixtures: one phone (Chrome 157), one series, one evening; a 4-vCPU container, no GPU, warm page cache; WebKit by source only.
-docs/queue/OPT-SIMPLIFY.md:9:* Eight findings on the demo path, ranked by what each saves a presenter; nothing removed.
-docs/queue/WINDOW-V0-SWAP-REVIEW.md:27:*For the owner:* I checked the decision not to make "download ahead" Friday's default, and it holds. The pass mark was
-docs/queue/WINDOW-V0-SWAP-REVIEW.md:31:storage refuses a frame, so it cannot change this. The switch stays in the release, off, for next week's link work.
-docs/queue/PROPOSALS-CONSOLIDATE.md:17:  phone, one home link, one evening. Nothing rerun; check_links 0 unresolved; gate not run (docs only).
-docs/queue/PHONE-ROUND-2-READY.md:22:For the owner: tomorrow's run is ready. The phone runs 104 loads untouched (about 75 minutes), then the laptop runs
-docs/queue/SIMPLIFY-BUILD-SETTINGS.md:19:one behaviour each; speed is unchanged on the test series. One switch stays because the demo rehearsal checks the
-docs/queue/PHONE-READ-FIX-REVIEW.md:17:Fixtures: one phone, one home Wi-Fi, one evening, two DBT volumes of one dataset; no ultrasound.
-docs/queue/FILL-SPLIT.md:12:Fixtures: the phone run's beacon and server rows (one phone, Chrome 157, one home AP, one evening, dbts_b1-q8-g8,
-docs/queue/WINDOW-WHOLE-GROUPS-MEASURE-2.md:14:* m1: on LTE 1x a group in flight when the want moves restarts at its keyframe (downloader; BRIEF-WEEKEND's list). m2: the tip fails a pass in 4 of 32 visits and 1 of 8 bare (frame N of its group did not decode); the branch 1 of 32, 0 of 8. m3: the prediction's bytes missed.
-docs/queue/WT-STATUS/claims.md:36:| F3 | libp2p's browser side moved away from it, to WebRTC-Direct and secure WebSockets: "browser compatibility breaks as soon as the interoperability target changes" | <https://libp2p.io/blog/autotls/> |
-docs/queue/DOCS-GENERIC.md:13:   technical sense ("the server went away"). No document deleted or renamed.
-docs/queue/DOCS-GENERIC.md:15:   "Open questions" for "Next week's questions", "5G, the next target link, is unmeasured here".
-docs/queue/DOCS-GENERIC.md:16:3. Meetings become the dated decision ("rsync was reopened on 2026-10-28"); "for Friday" becomes "in this release";
-docs/queue/DOCS-GENERIC.md:17:   "next week" becomes "later"; "The question the team will ask:" headings become the question; presenters become
-docs/queue/DOCS-GENERIC.md:18:   readers or newcomers; rehearsals become checks; the 11-13 demonstration becomes the 11-13 build or milestone.
-docs/queue/DOCS-GENERIC.md:22:   project name DECK, cited slides, verbs ("meeting the bound"), the technical "away", an attribution of a component
-docs/queue/DOCS-GENERIC.md:23:   or decision ("the PCS team's design"), the project term "the demo path/tip", a cron schedule. Named exceptions:
-docs/queue/DOCS-GENERIC.md:27:   2026-11-11, lab-off-main.md, design/client.md's "one view is picked for Friday"); "evening" as a measurement
-docs/queue/DOCS-GENERIC.md:28:   limit ("one phone, one evening") kept; "the team's and the product owner's to decide" kept as who decides.
-docs/queue/DOCS-GENERIC.md:35:a sentence said a decision was taken at a meeting or was due on a weekday, it now gives the decision and its date.
-docs/queue/DOCS-GENERIC.md:36:"For Friday" reads "in this release", and "next week" reads "later". No decision, number or source was removed.
-docs/queue/DOCS-SYNC-RELEASE.md:21:For the owner: the release's documents now say what you decided this week, name what each answer means, mark
-docs/queue/WINDOW-WHOLE-GROUPS-FIX-REVIEW.md:12:* r-m2 (minor, trade-off): a two-frame rock still refetches, 10 of 96 starts at W = 15, 8 of 96 at W = 24, worst 48 frames in six steps (measured, the test's harness); a wider margin costs only the backward lead. For MEASURE-2 (time the backward edge too) and BRIEF-WEEKEND.
-docs/queue/CACHE-DESIGN-1130-FIX.md:21:Owner (tonight; each place marked provisional, a no changes only those): (3) keep view frames on a decode that did
-docs/queue/CACHE-DESIGN-1130-FIX.md:22:not fail, guarded by their bytes' XXH3: yes; (4) decoded frames on Friday: no, next week; (5) no eviction: yes.
-docs/queue/CACHE-DESIGN-1130-FIX.md:25:first; decoded slices are measured this week rather than ruled out on paper.
-docs/queue/WINDOW-V0-BUILD-FIX-REVIEW.md:26:becomes Friday's default is WINDOW-V0-SWAP's call by the pre-written timing rule.
-docs/queue/VIEW-FILL-PHONE-DIAGNOSIS.md:10:against G 8; a per-thread trace of one fill) are not queued: a coordinator or next week's queue decides.
-docs/queue/VIEW-FILL-PHONE-DIAGNOSIS.md:34:the painter. Monday's round had a change that overlaps that copy with the next decode, and the fill went from 3.7 s to
-docs/queue/UNIFIED-SYNC-1126.md:26:* For the owner (BRIEF-WEEKEND's list): PR 438 needs a row to bring its branch up to unified; PR 420's VL-READS commits
-docs/queue/WINDOW-V0-DESIGN.md:36:can wait up to one group longer. It becomes Friday's default only if nothing gets slower and something gets faster.
-docs/queue/PHONE-TONIGHT.md:4:outputs: claude/phone-run 493f5ed5 (round_plan.mjs count flags + test), adec573c (next-round.md amendment: the short counts), bf988d20 (docs/phone-rows/TONIGHT.md)
-docs/queue/PHONE-TONIGHT.md:6:Done. The owner picks SHORT or FULL in TONIGHT.md; the run session follows it. Owed: docs/lines/devices.md (left
-docs/queue/PHONE-ROUTE-PAGE.md:11:evening, dbts_b1 and dbts_a1's cut, the view at Q8 G8, software decode, cell 4 at 256 x 256 only; classes derived from
-docs/queue/PAGES-PASS-FIX-REVIEW.md:17:* Verdict: no blocker open; PAGES-AFTER-RUNS' transport-stack and BRIEF-WEEKEND's page lines no longer wait on it.
-docs/queue/PAGES-PASS-FIX-REVIEW.md:19:  software WebCodecs, headless Chromium; one phone, one link, one evening); nothing run.
-docs/queue/PAGES-PASS-FIX-REVIEW.md:20:* For the owner: none asked now; r-m1 reaches the owner through PAGES-AFTER-RUNS and BRIEF-WEEKEND.
-docs/queue/PAGES-AFTER-RUNS.md:10:PAGES-AFTER-RUNS-REPORTS (appended; BRIEF-WEEKEND needs it), rather than a stalled row every worker would re-take.
-docs/queue/PAGES-AFTER-RUNS.md:25:For BRIEF-WEEKEND's table: #39's build row (yes, recommended); behind first's build row (yes, provisional); choice 2 of
-docs/queue/PHONE-READ-FIX.md:17:Fixtures: one phone, one home Wi-Fi, one evening, dbts_b1 and dbts_a1's cut (one dataset), software decode in cells 1-2.
-docs/queue/WINDOW-V1-FAST.md:12:5. Recommended: no (e). DBT: (d) for wheel and keys; the thumb as today (one slice an event a scroll, faster a jump). Clips: S8's modifier-key form if wanted, not for Friday. Other side stated. Idea 11 kept refused. Owner's choice (O1).
-docs/queue/PAGES-PASS-REVIEW.md:18:  +8 % measured; the draft to the PCS team says the same); B3 transport-stack "one-queue flag never measured"
-docs/queue/LARGE-PREVIEW-THEORY/notes.md:45:**long cine** (BUVFM's clips run to 1 109 frames, source, lossy-sourced), or a modality outside this week's scope. The
-docs/queue/LARGE-PREVIEW-THEORY/notes.md:151:(CACHE-INV-QUOTA: `persist()` the owner's call, next week); several viewports of a desktop at once.
-docs/queue/LARGE-PREVIEW-THEORY/notes.md:176:arithmetic on one measured series, to be tested on the large public volumes next week.
-docs/queue/LARGE-PREVIEW-THEORY/notes.md:178:**Owner decisions (none for Friday; recommendations for next week's queue):** (1) the resolution preview's rest
-docs/queue/PAGE-RUNS-VERDICT.md:19:For the owner (BRIEF-WEEKEND's table): #39 as a product build row (yes, recommended); behind first as the store's default (yes, recommended, provisional); rerun D5a busy with a race A/A written first (yes or no).
-docs/queue/PROGRAM-CLOSE.md:14:Chromium; a relay, not a radio; one premium phone, one home link, one evening).
-docs/queue/PROGRAM-CLOSE.md:26:team instead of four, with a request for a lossless-sourced ultrasound clip; one yes for PHONE-ROUND-2's content.
-docs/queue/PR-TRIAGE.md:10:* Only PR 37 is an ancestor solely through an -s ours merge (12 such merges grafted away): listed superseded.
-docs/queue/MOBILE-DECODE-REJUDGE.md:21:Fixtures and limits: one phone (Android 16, Chrome 157), one home Wi-Fi (>= 568-595 Mbit/s), one evening, dbts_b1 and
-docs/queue/PREVIEW-PROTOCOL.md:22:6. The rule weighed against six alternatives; recommended for next week if T4 holds: R by geometry and link
-docs/queue/CACHE-INV-DECODED.md:46:  (`cache-options.md` §3, Chrome 157, one evening); HTJ2K 40.4 ms on one decoder, 18.9 effective
-docs/queue/CACHE-INV-DECODED.md:114:* **Coded only (D4) stays the cache's shape on every device** next week as on Friday. Its revisit cost on the phone,
-docs/queue/CACHE-INV-DECODED.md:126:ones, so that going back to a slice skips decoding it again. The phone answered on Tuesday: while it fills a series,
-docs/queue/PAGE-RUNS-VERDICT-FIX.md:24:Owner: nothing new; §Verdict review's three yes/no lines for BRIEF-WEEKEND stand.
-docs/queue/WINDOW-V0-DESIGN-FIX.md:22:  and LOSS (+0.3 to +2.4 s median on LTE, D). WINDOW-V0-BUILD is scoped as a setting, off, for next week; TIMED still
-docs/queue/WINDOW-V0-DESIGN-FIX.md:31:cache built on Tuesday only stores a slice after decoding it once, so nothing ahead would have been stored. The fix
-docs/queue/WINDOW-V0-DESIGN-FIX.md:34:your answer of Tuesday, so it waits for your yes; if you say no, the slices ahead get decoded and thrown away, which
-docs/queue/WINDOW-V0-DESIGN-FIX.md:36:Friday's default is now fixed in advance: three far jumps at set moments. The design's own arithmetic says one of
-docs/queue/WINDOW-V0-DESIGN-FIX.md:39:switch (?window=v0) for next week, not Friday's default; the fix for that jump is a transport priority we already have
-docs/queue/WINDOW-V0-DESIGN-FIX.md:40:in the lab, for next week.
-docs/queue/WINDOW-WHOLE-GROUPS-MEASURE-3.md:14:* Verdict: no blocker; PR 446 a non-regressor on these cells; a sync row may merge it. MEASURE-2's m1 and o1 for BRIEF-WEEKEND's list.
-docs/queue/SYSTEM-FLOW-FIX-REVIEW/re-review.md:29:**In plain words, for the owner:** the system drawing that goes into Friday's material now matches the release code on every point the first review found wrong: a jump's two code paths are drawn apart, a refused frame is withheld and the screen cleared (with one more try if the connection was lost), and the page no longer claims that a frame failing its lossless check is blocked; it says plainly that such a frame is still painted, marked NOT EXACT. Three small imprecisions remain, none changing what a reader would conclude. The release's tests pass with the page merged, and it is now part of `claude/eval-release`. I could not re-draw the diagrams myself here; the session that fixed them did, and nothing in the changed lines is new to Mermaid.
-docs/queue/CACHE-WRITE-CELLS.md:39:candidate, on the owner's yes to §11.11 question 4 (Amendment 2 answered it: coded only on Friday, decoded next
-docs/queue/CACHE-WRITE-CELLS.md:50:is why Friday keeps the compressed bytes, as you decided.
-docs/queue/PHONE-READ-CODE-CHECK.md:13:* Limits: one phone, one evening. A marker shows code at or after its commit, not that every module ran that code. Docs only: check_links.py and the comment budget pass, and the gate was not run.
-docs/queue/TRANSPORT-FLAGS-RUN.md:21:Owner: #39 adopted as a product build row, yes or no (via PAGE-RUNS-VERDICT and BRIEF-WEEKEND).
-docs/queue/DIRECTION-CLIENT.md:4:outputs: claude/direction c81899a0 (docs/lines/client.md; docs/lines/README.md's date), no PR (the owner reviews claude/direction on Friday)
-docs/queue/CACHE-BUILD-MINIMAL-REVIEW.md:21:* **Owed to Thursday's rehearsal**: dbts_a1/b1/c1 at CLEAN and LTE, the gain cells, Firefox, a phone (no DBT volume
-docs/queue/CACHE-BUILD-MINIMAL-REVIEW.md:25:slice seen once is never asked of the server again. I checked it line by line against the design and your Tuesday
-docs/queue/CACHE-BUILD-MINIMAL-REVIEW.md:28:itself shows the same 6 %. Still to see: the real DBT studies over a slow link and a phone, on Thursday. Note that
-docs/queue/CACHE-DESIGN-1130-REVIEW.md:9:(its need, this review, is done) and should read §11.13 B3; the owner answers §11.13's three questions this evening.
-docs/queue/CACHE-DESIGN-1130-REVIEW.md:20:Owner (tonight): (1) keep AV1 view frames on a decode that did not fail, guarded by their bytes' XXH3: yes;
-docs/queue/CACHE-DESIGN-1130-REVIEW.md:21:(2) decoded frames on Friday if the desktop cells fit: no, coded only, decoded next week; (3) no eviction from the
-docs/queue/WS-VS-WT-CELLS.md:31:carrier costs nothing, and it gains nothing either; whether TCP wins on a fast real link or a phone is next week's
-docs/queue/PHONE-READ.md:18:Fixtures: one phone, one home Wi-Fi, one evening, dbts_b1 and dbts_a1's cut (one dataset), software decode.
-docs/queue/CACHE-INV-QUOTA.md:27:5. **Recommendation**: Friday as built: one series per address, a handful of addresses, far under any quota; nothing
-docs/queue/CACHE-INV-QUOTA.md:37:Owner decision (next week, not Friday): ask `persist()` at the first series opened, which spares the store from
-docs/queue/CACHE-INV-QUOTA.md:42:**For the owner, in plain words.** The cache never deletes anything itself. That is safe for Friday because the cache
-docs/queue/CACHE-INV-QUOTA.md:131:* **Friday**: as built. The demo's addresses are few; the store holds at most their last series (~130 MB each at
-docs/queue/CACHE-INV-QUOTA.md:133:* **Next week, once one address serves many series**: key by the series (with the address); evict the least recently
-docs/queue/CACHE-INV-QUOTA.md:137:* **A phone cell** (next week): Chrome on Android and Safari on iOS filling to a forced or real limit, the same
-docs/queue/MERGE-ALL-PLAN-report.md:215:| `reviews-2026-11-11` | — | 2026-11-12 | 1 | 1/1 | merge | the Wednesday brief, cited by DOCS-SWEEP. |
-docs/queue/MERGE-ALL-PLAN-report.md:218:| `reviews-2026-11-13` | — | 2026-11-13 | 1 | 1/1 | merge | the Friday brief. |
-docs/queue/PHONE-RUN-FIX-REVIEW.md:6:Done. Next: PHONE-ROUND (the owner's local session, 2026-11-21 evening), by SATURDAY.md; run code a8927df1.
-docs/queue/WINDOW-V1-COMMIT/answer.md:164:controller's, next week's link work.
-docs/queue/WINDOW-V1-COMMIT/answer.md:189:"next week's first v0 cell", now with its mechanism.
-docs/queue/PHONE-RUN-OWNER.md:4:outputs: claude/phone-run 9e875134 (code d706d7e5), draft PR 409 into claude/unified "do not merge: phone run 2026-11-21"; docs/phone-rows/SATURDAY.md; lab/devices/round_plan.mjs; docs/lines/devices.md
-docs/queue/PHONE-RUN-OWNER.md:9:+ 3db548fe + --no-ff claude/phone-round (cd9bca9c) + round_plan.mjs (the round's 144-load plan; quick 28) + SATURDAY.md.
-docs/queue/PHONE-RUN-OWNER.md:10:PR 376 already in unified. Not run, named in SATURDAY.md: cell 5 (no cache arms in the runner; the cache stays off),
-docs/queue/PHONE-RUN-OWNER.md:14:round_plan.mjs mutants each killed. Not run: SATURDAY.md against a fake adb; round_plan.mjs on the real demo-series.
-docs/queue/DEMO-METRICS-FIX-REVIEW/findings.md:92:reading, and costs nothing measurable. 48 interleaved rounds on Friday's view showed no difference larger than the
-docs/queue/DESIGN-PAGES-REVIEW.md:20:  the cache's three investigations called next week's though Amendment 5 runs them now; the views' fill and the exact
-docs/queue/DESIGN-PAGES-REVIEW.md:31:*For the owner:* the four Friday pages are mostly right: about seventy numbers match where they came from. But
-docs/queue/DESIGN-PAGES-REVIEW.md:35:They are wording fixes; a fix row and a second review are queued so the pages merge before Thursday's release review.
-docs/queue/DEMO-METRICS-FIX.md:16:* For the owner: the live panel now uses the release's own counts instead of its own, says plainly that its "loss" is of the browser's small outgoing packets, no longer freezes on a failed reading, and costs nothing measurable in Friday's view.
-docs/queue/GATE-CI.md:20:* Owner (BRIEF-WEEKEND): allow "the pair's invariants: no writer" in gate.yml while ingest-optimal-quality item 1 is
-docs/queue/CACHE-INV-DIGEST.md:22:5. **Recommendation**: Friday keeps today's rule (no format change three days out, rate unknown); next week the
-docs/queue/CACHE-INV-DIGEST.md:48:thousand machines"; rows 8 and 8a, **unknown**, a defect of our own code, which this week's downloader changes
-docs/queue/CACHE-INV-DIGEST.md:81:* **Friday**: today's rule stands (`cache-plan.md` §11.11 question 3, the owner's "use the recs for now"). The
-docs/queue/CACHE-INV-DIGEST.md:85:* **Next week** (the row this investigation was for): one design row, then one build. The ingest (and a one-off
-docs/queue/CACHE-INV-DIGEST.md:113:decoder drawing right bytes wrongly, which only a check of the decoded picture can. Recommendation: not for Friday,
-docs/queue/CACHE-INV-DIGEST.md:114:since it changes the stored format three days out for a rare fault; first thing next week, for every series.
-docs/queue/DIRECTION-COORD.md:4:outputs: claude/direction a6e27ea5 (docs/lines/coordination.md, docs/lines/README.md's row), no PR (the owner reviews claude/direction on Friday)
-docs/queue/PHONE-RUN-FIX.md:4:outputs: claude/phone-run c69fc8ba (B1), 1812b387 (B2), a8927df1 (README), ccfcce0d (SATURDAY.md, line doc); PR 409 body §PHONE-RUN-FIX
-docs/queue/PHONE-RUN-FIX.md:9:SATURDAY.md steps 2, 3 and "Where rows go" set LAPTOP_IP themselves.
-docs/queue/PHONE-RUN-FIX.md:13:m1-m4 fixed in SATURDAY.md (K, rebuild after pull, no commit before a restart, report cells' reason). Run code a8927df1.
-docs/queue/DOCS-SYNC-RELEASE-REVIEW.md:25:decided this week, every number checks out against where it came from, and the few lines that still called the cache
-docs/queue/DIRECTION-VIEWER.md:4:outputs: claude/direction ea3ce5d3 (docs/lines/viewer.md, docs/lines/README.md's row), no PR (the owner reviews claude/direction on Friday)
-docs/queue/LEDGER-GENERIC.md:7:Claimed. Next: inventory every mention of people's activity (meetings, presentations, absences, a demonstration's date or
-docs/queue/LEDGER-GENERIC.md:8:audience) in docs/lines/, docs/queue-2026-11-30.md and docs/queue/; reword in place, decisions, reasons, decision dates,
-docs/queue/HIDDEN-PAGE-DECODE.md:20:Limits: one load, one phone, one evening; visibility unrecorded in that run; nothing run on a phone.
-docs/queue/US-DBT-CARRY.md:26:Owner: eight yes or no lines in the page's §2, for BRIEF-WEEKEND's table; all recommended yes.
-docs/queue/BRIEF-WED.md:29:  proposals table with verdicts, the demo's state (suspended; demo commit 157b7109), tonight's queue.
-docs/queue/RELEASE-FIXES-REVIEW.md:29:shown blank instead of the previous slice. One risk to decide after Friday (452 M1, derived, not measured): a link
-docs/queue/VIEW-PAGE.md:15:* Fixtures and limits: one phone, one home 5 GHz Wi-Fi, one evening, dbts_b1-q8-g8 only, a synthetic busy page, a fresh
-docs/queue/CACHE-DESIGN-1124-REVIEW.md:23:For BRIEF-WEEKEND's table (no question in chat): does the owner's cache routine still run, and when; until it does,
-docs/queue/PHONE-CARRY-FIX.md:13:- m2: the exact frame's 216.5 ms named for BRIEF-WEEKEND's list with a proposed cell (the exact ask timed by stage).
-docs/queue/PHONE-CARRY-FIX.md:16:  as the pages state: one phone, one home Wi-Fi, one evening; dbts_b1 and dbts_a1's cut; no breast US clip on a phone.
-docs/queue/PHONE-CARRY-FIX.md:17:- For BRIEF-WEEKEND's list: M17's lossy HTJ2K bench arm, an M5 unit at a volume's size, then their phone cells; a
-docs/queue/RELEASE-ASKS-FIRST-FIX-REVIEW.md:24:  router queue, with or without the 6 MiB cap, and any slowdown blocks. So Friday ships the one-stream server, and
-docs/queue/RELEASE-ASKS-FIRST-FIX-REVIEW.md:25:  this PR waits for next week with one question: why about 8 % more packets go out after a jump on that link.
-docs/queue/PHONE-READ-3D-REVIEW.md:18:Fixtures and limits: the read's (one phone, one home 5 GHz Wi-Fi, one evening, dbts_b1-q8-g8 only, a synthetic
-docs/queue/PREVIEW-RUN.md:19:   week: geometry and the two shares (theory). Friday's default stays view.
-docs/queue/PREVIEW-RUN.md:31:the two sizes compare, not on screen geometry alone; that is the rule worth testing on a phone next week. The view
-docs/queue/COMPLEXITY-AUDIT-report.md:27:less `rustix 1.1.5`, resolved away), no new crate; the one npm manifest (`client/transport/ts`) unchanged. **URL
-docs/queue/WINDOW-V1-DESIGN.md:28:  request for Friday; O4 the wire change (steps 7, 8) yes, next week; O5 keep before first decode yes.
-docs/queue/FIT-SWITCH-FIX-REVIEW/findings.md:34:  never stretched, so Amendment 3's hard rule holds. Next week's, not Friday's.
-docs/queue/IMPROVE-1.md:15:premium phone, one home Wi-Fi link, one evening, `dbts_b1` and `dbts_a1`'s cut, Q 8 G 8, software decode); no
-docs/queue/SYSTEM-FLOW-FIX-REVIEW.md:16:For the owner, in plain words: the system drawing for Friday now matches the release code on every point the first review found wrong (a jump's two paths, a refused frame withheld and the screen cleared, no false claim that a frame failing its lossless check is blocked: it is painted, marked NOT EXACT). Three small imprecisions remain, none changing a conclusion. The release's tests pass with it and it is merged into claude/eval-release. Two things I could not do here: redraw the diagrams myself, and write these findings into the PR's description; both are noted above. No owner decision.
-docs/queue/COORDINATION-CHECK.md:7:* At risk: FIT-SWITCH `blocked` since 03:01, its PR not open (`claude/fit-switch` 8a95e52c1, body in its status file; an owner action): PREVIEW-RUN needs that PR merged, so FIT misses the release review unless the PR opens and is reviewed by Thursday 04:00.
-docs/queue/COORDINATION-CHECK.md:9:* At risk: no open PR is merged yet (451, 453, 458-467); their nine review rows are unstarted, seven due by 12:00-18:00, and RELEASE-REVIEW (04:00) takes only what merged. PR 466's 1.26x page-fill finding may go to the owner, away today.
-docs/queue/COORDINATION-CHECK.md:17:* At risk: 13 PRs open into `claude/eval-release`, only 458 and 453 merged today; ten review rows unstarted (PAUSED-REVIEW due 12:00) and RELEASE-REVIEW at 04:00 takes only what merged. PR 466's 1.26x page-fill finding may need the owner, away today.
-docs/queue/COORDINATION-CHECK.md:19:* At risk: FIT-SWITCH still `blocked` on the owner opening its PR; so PREVIEW-RUN cannot run before Thursday 05:00.
-docs/queue/COORDINATION-CHECK.md:91:* At risk: RELEASE-REVIEW (latest 12:30) has the gate rerun and PR 450's body left; THURSDAY-BRIEF waits on it or 13:00.
-docs/queue/COORDINATION-CHECK.md:97:* Done since 09:55: RELEASE-REVIEW (no blocker on `c5b811b9b`; PR 450 open for the owner's merge), FIXTURES-PHILIPS-REVIEW (no blocker; PR unopened, merges after PR 450), THURSDAY-BRIEF, ROUND2-MEMORY-READ, PHONE-BUILD-M17 (PR 480), EXACT-FRAME-STAGES, PREVIEW-RUN.
-docs/queue/PHONE-CARRY-FIX-REVIEW.md:7:Done. No fix row appended (no blocker open). Next for these pages: BRIEF-WEEKEND's lines.
-docs/queue/PHONE-CARRY-FIX-REVIEW.md:13:- r-m1 (minor): item 7 still asks a yes to "go into PHONE-ROUND-2"; BRIEF-WEEKEND should ask it as the two builds,
-docs/queue/PHONE-CARRY-FIX-REVIEW.md:16:  as the pages state: one phone, one home Wi-Fi, one evening; dbts_b1 and dbts_a1; no breast US clip on a phone.
-docs/queue/PHONE-CARRY-FIX-REVIEW.md:17:- Verdict: no blocker open; the pages' yes lines in BRIEF-WEEKEND no longer wait on the fix loop. Owner decision: none new.
-docs/queue/FAILED-FRAME-WITHHELD-FIX-2.md:11:m1 closed: resume()'s fill frames marked lost (kills R6). m2 closed: page view does not re-ask after the reader stepped away, asks on return (kills R1).
-docs/queue/LARGE-PREVIEW-THEORY.md:26:reader stops on. All arithmetic on one measured series; the large public volumes test it next week.
-docs/queue/LARGE-PREVIEW-THEORY.md:27:Owner decisions (next week, none for Friday): R's rest follows the reader (rec. yes); a reach cap on the keep part
-docs/queue/FREEZE-E2E.md:14:* No failure, so no blocker and no fix. Record + rehearsal list: claude/demo-fixes-2:docs/reviews/freeze-e2e.md.
-docs/queue/PAGES-PASS-FIX.md:21:  software WebCodecs; one phone, one link, one evening).
-docs/queue/NON-CINE-OPTIONS.md:24:three ingest refusals to the PCS team; the painter refuses an oversized frame by name; over 12 bits waits. Would
-docs/queue/NAMES-FIND.md:8:* Eight findings, ranked by what they save a presenter, each with its rename and every place it touches.
-docs/queue/WINDOW-V0-BUILD-REVIEW.md:14:  letter). Not reached by Friday's fixtures (largest 107 MB < 256 MiB) nor by the default path.
-docs/queue/WINDOW-V0-BUILD-REVIEW.md:27:one frame that no longer fits in memory is downloaded again and again; no Friday study is big enough to hit it, but
-docs/queue/MEMORY-LEAK-TRACE-FIX-2-REVIEW.md:16:* Fixtures: one DBT volume (dbts_b1-q8-g8, dbts_b1), headless Chromium 153, software decode, 4-core cloud, loopback; the phone's plan.json (one phone, one evening).
-docs/queue/WS-VS-WT-CELLS/predictions.md:7:so in the verdict, which informs next week's real-link runs, not Friday's default."
-docs/queue/EXACT-UNASKED-FIX-REVIEW.md:19:Owner decision: the dwell exact frame, recommended yes, worded with r-m1's clause; for BRIEF-WEEKEND's table.
-docs/queue/PHONE-READ-REVIEW.md:19:Fixtures: one phone, one home Wi-Fi, one evening, dbts_b1 and dbts_a1's cut, software decode in cells 1-2.
-docs/queue/PHONE-RUN.md:53:(screen asleep); the owner touched the phone during counted loads; prod-like check not run. Product findings: a failed
-docs/queue/ROUND2-MEMORY-READ.md:21:   under the series slides and each frame outside it is fetched and decoded into a new `SharedArrayBuffer`; V8 counts a shared
-docs/queue/UNIFIED-SYNC-1127.md:24:* For the owner (BRIEF-WEEKEND's list): PR 438 still needs a row to bring its branch up to unified; PR 420's VL-READS
-docs/queue/ENGINE-CELLS.md:20:For BRIEF-WEEKEND's list: the layout bug (an inter frame takes its group's layout from its keyframe), a bug with no
-docs/queue/LINK-CALIBRATION.md:12:Fixtures: the phone run's server rows only (one phone, one home AP, one evening, dbts_b1-q8-g8, 11-12 fills per cell).
-docs/queue/PACS-PAGE.md:11:* The PCS team's note drafted in the page's §9 (ten questions, each with what its answer decides), not sent.
-docs/queue/WINDOW-V0-DESIGN-REVIEW.md:31:answer last Tuesday, because the AV1 view has no per-slice checksum), while the design deliberately does not decode
-docs/queue/PAGES-PASS.md:21:  software WebCodecs; one phone, one link, one evening).
-docs/queue/DIRECTION-NATIVE.md:4:outputs: claude/direction 2987c96b (docs/lines/native.md, docs/lines/README.md's row), no PR (the owner reviews claude/direction on Friday)
-docs/queue/DEFAULTS-TABLE-REVIEW.md:20:Owner: none from this review (the table's condition-3 rewording stays DEFAULTS-TABLE's yes for BRIEF-WEEKEND).
-docs/queue/NON-CINE-PAGE.md:19:team; 4 the painter refuses an oversized frame by name, one Opus row now; 5 over 12 bits waits.
-docs/queue/DEVICE-THEORY.md:20:(its cores bracketed, assumptions); the cloud hosts' CPU model unrecorded; three DBT volumes; one phone, one evening.
-docs/queue/DEMO-METRICS.md:24:  both next week's unless asked sooner.
-docs/queue/WINDOW-V1-TAIL/answer.md:38:slides one frame a step (`controller.js` `#toward` flips after two; §13.2). With N decoders it is ready at
-docs/queue/EXACT-UNASKED.md:20:Owner decision (BRIEF-WEEKEND): the exact frame on a dwell (one frame, after the fill, Td a lab lever) as a draft PR
-docs/queue/COLOUR-VIEW-OPTIONS.md:82:   slightly in colour, and a fourth payload kind in a client the release just simplified. Not for Friday.
-docs/queue/COLOUR-VIEW-OPTIONS.md:105:Owner decision: whether to queue that measurement for next week (recommended yes).
-docs/queue/DEFAULTS-TABLE.md:18:Owner (for BRIEF-WEEKEND): yes or no to rewording `final-state.md` condition 3 as "every default chosen by
-docs/queue/QUIC-TCP-SOURCES.md:25:stable links; a tie is expected at ordinary rates. Nothing changes Friday's default.
-docs/queue/IMPROVE-1-FIX.md:19:* Fixtures and limits: as the cited rows': the 2026-11-22 round (one premium phone, one home Wi-Fi link, one evening,
-docs/queue/ESSENTIALS.md:8:* client/README.md §Optimal quality, for a presenter (proposed), after §Optimal quality, exact on request: one
-docs/queue/IMPROVE-1-REVIEW.md:20:* Fixtures and limits: the 2026-11-22 round (one premium phone, one home Wi-Fi link, one evening, dbts_b1, dbts_a1's cut,
-docs/queue/PAGES-AFTER-RUNS-REPORTS.md:24:Owner (for BRIEF-WEEKEND): D5a busy's rerun with a race A/A, yes or no (recommended yes); without it BEACON-Y stands.
-docs/queue/WINDOW-V0-DESIGN-FIX-REVIEW.md:28:runs waits behind up to one group, so the honest prediction remains that v0 stays a switch for next week. Two small
-docs/queue/PHONE-READ-3D.md:23:Fixtures: one phone (Android 16, 8 cores), one home 5 GHz Wi-Fi (-31/-28 dBm), one laptop, one evening, dbts_b1-q8-g8
-docs/queue/VIEW-DECISION.md:7:Decided 2026-12-02 02:40 UTC by the coordinator under Amendment 2 ("one view is picked for Friday", by the
-docs/queue/VIEW-DECISION.md:9:SIMPLIFY-BUILD-VIEW, its last commit tagged `view/page-last`. The owner may overrule on Thursday.
-docs/queue/CACHE-DESIGN-1130.md:9:proof chain, §11.6 Friday build brief, §11.7 after Friday, §11.8 page view, §11.9 Firefox, §11.10 owner prose,
-docs/queue/HTJ2K-REVIEW.md:21:* Owner: ask the PCS team for its HTJ2K profile (progression order, decompositions, TLM).
-docs/queue/ASK-CELLS.md:32:Owner (through PAGE-RUNS-VERDICT, BRIEF-WEEKEND): the store's hold behind first as default, yes or no (a product build row).
-docs/queue/FIX-1.md:10:* Red team 1-5 pass and run in the gate: cut frame not at 10 bits refused; checkPair requires the same framesSha256,
-docs/queue/FIX-1.md:11:  photometric, rescale, perFrame, a 16-hex digest per frame; dot ids refused. Red team 6 = blind C3, fixed.
-docs/queue/QUIC-TCP-SOURCES/notes.md:565:WebSocket switch we built this week (`?client=ws`) is a fair candidate to measure against WebTransport, with the same
-docs/queue/QUIC-TCP-SOURCES/notes.md:567:especially on a phone. Nothing here changes Friday's default.
-docs/queue/DIRECTION-OQ.md:4:outputs: claude/direction b50be346 (docs/lines/optimal-quality.md, docs/lines/README.md's row), no PR (the owner reviews claude/direction on Friday)
-docs/queue/FAILED-FRAME-WITHHELD-FIX-REVIEW.md:10:m1: resume()'s wanted loop untested (my mutant R6 survives); m2: the page view's stepped-away guard untested (R1 survives); mutants R2-R5 killed. n1: N wants after a failed resume; n2: the first loss's failed emit.
-docs/queue/SYSTEM-FLOW-FIX.md:27:shows the cache now in the release and the view worker as Friday's view. Its review merges it. No owner decision.
-docs/queue/DEVICE-ROUND-MOBILE.md:35:was rehearsed end to end here against a stand-in server behind a simulated link; the real answer needs your phone's run.
-docs/queue/IMPROVE-1/candidates.md:232:it. A non-regressor goes to a sync row; a trade-off to BRIEF-WEEKEND's table. Briefs in `docs/queue-2026-11-24.md`
-docs/queue/IMPROVE-1/candidates.md:260:One premium Android phone, one home Wi-Fi link (≥ 568 to 595 Mbit/s), one evening, two DBT volumes of one dataset
-docs/queue/IMPROVE-1/candidates.md:262:between same-origin loads, so their absolute times are that evening's. No breast ultrasound, no second phone, no
-docs/queue/IMPROVE-1/candidates.md:297:  but the number a reader of this file takes away is refuted and not corrected, and two rows' costs are missing
-docs/queue/IMPROVE-1/candidates.md:338:Fixtures and limits of this review: the round's rows (one premium phone, one home Wi-Fi link, one evening, `dbts_b1`
-docs/queue/IMPROVE-1/candidates.md:382:BRIEF-WEEKEND's IMPROVE-1 line):
-docs/queue/IMPROVE-1/candidates.md:399:BRIEF-WEEKEND's IMPROVE-1 line may be written from this file, with r-m1 and r-m2 in mind.
-docs/queue/IMPROVE-1/candidates.md:402:one evening, `dbts_b1` and `dbts_a1`'s cut, Q 8 G 8, software decode) and the measuring rows' cloud rows (one 4-core
-docs/queue/PHONE-ROUND-3D.md:9:target/round3d/plan.json equals tonight's target/round/plan.json in every load (all 144), gapS, fillS, afterS,
-docs/queue/PHONE-ROUND-3D.md:23:  there equals tonight's in every load, gapS, fillS, afterS, budgetsS and servers (paths aside). (2) Three aborted
-docs/queue/PHONE-ROUND-3D.md:38:  check does not reach the page. Tonight's main round should be checked for it; a cache-buster or no-store is owed.
-docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md:50:* **r-m2 (minor, a trade-off for MEASURE-2 and BRIEF-WEEKEND). The two-frame rock.** *Measured* with the test's
-docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md:57:  the forward; the margin is one line for BRIEF-WEEKEND's table if a wider rock is to be held.
-docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md:64:r-m1 is a two-line doc fix any later session on the branch may take, r-m2 is for MEASURE-2 and BRIEF-WEEKEND. A sync
-docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md:114:**m1 (minor, not PR 446's; for BRIEF-WEEKEND's list).** On LTE 1× a group still in flight when the want moves is asked
-docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md:276:  the lead (*theory*, not tested). Not a blocker: the tip waits on the same four steps, longer. For BRIEF-WEEKEND's list
-docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md:284:28 rule 1), its conflict in `docs/lines/client.md` its own to resolve. §Timed cells m1 and o1 go to BRIEF-WEEKEND's list.
-docs/queue/FIT-SWITCH-FIX-2-REVIEW.md:22:The earlier fix made sure a small version arriving after its full slice is thrown away instead of stored, so it can
-docs/queue/WINDOW-REFETCH-DIAGNOSIS.md:40:rock costs a read and a group's re-decode, not the wire, so a margin is a latency question for after Friday.
-docs/queue/WINDOW-REFETCH-DIAGNOSIS.md:50:(`cache-plan.md` §11.7, *Bytes ahead of the window*) or next week's link work, not a client fix. The failing check:
-docs/queue/RELEASE-ASKS-FIRST-FIX.md:19:* **Rule: both fail; asks first stays out of the 2026-12-04 release**; PR 473 stays a draft for next week.
-docs/queue/RELEASE-ASKS-FIRST-FIX.md:24:* Owner: nothing to decide (the rule decided); next week's queue holds the extra-bytes question.
-docs/queue/RELEASE-ASKS-FIRST-FIX.md:29:evidence did, did not help and slowed a few other cells. Any slowdown blocks a change, so Friday ships today's
-docs/queue/RELEASE-ASKS-FIRST-FIX.md:30:one-stream server and this change waits for next week.
-docs/queue/PHONE-ROUND.md:17:* Deviations, each the coordinator's call: (1) round.py stopped with Ctrl-C at K=96; the rest plan is SATURDAY.md
-docs/queue/PHONE-ROUND.md:29:  PHONE-ROUND-3D, and round.py's HEAD check does not reach the page; whether tonight's loads ran 3dbe295a3's
-docs/queue/PHONE-ROUND.md:47:  tonight.
-docs/queue/PHONE-ROUND.md:48:* Corrections to SATURDAY.md section 2's expectations, for PHONE-READ: logcat DOES carry codec component names
-docs/queue/DESIGN-PAGES-DELIVERY.md:15:1. docs/design/delivery.md, three decisions one screen each, a Mermaid diagram each, a team question each:
-docs/queue/DESIGN-PAGES-DELIVERY.md:32:*For the owner:* the page answers three things the team will ask about what reaches the screen. Which form of a
-docs/queue/WINDOW-V0-SWAP.md:32:arrive before the one you asked for. So it stays an off-by-default switch for next week, when the jump can be given a
-docs/queue/WINDOW-V0-SWAP.md:33:faster lane, and Friday's viewer keeps today's behaviour.
-docs/queue/DEMO-METRICS-FIX/fix.md:44:worker is Friday's view. Fixtures and limits: one synthetic 200-frame HTJ2K `grey-16` series (tiny frames) over
-docs/queue/DEMO-METRICS-FIX/fix.md:57:nothing measurable in the view Friday uses; on the page view, which is being removed, its effect on the first picture
-docs/queue/OPT-ROUND-2.md:16:R5: P6 with the A/A arm the red team asked for.
-docs/queue/PHONE-CARRY.md:22:  state (one phone, one home Wi-Fi, one evening; dbts_b1, dbts_a1's cut; no breast US clip on a phone).
-docs/queue/PAGE-RUNS-PROTOCOL-FIX.md:14:  #39; #96 stays held (--fill-resumes-after-asks absent from the rig's server), for BRIEF-WEEKEND's list. §1: 7 arms,
-docs/queue/FIT-SWITCH-FIX-REVIEW.md:33:it misses that, `level` stays out of Thursday's release and `view` is unaffected either way.
-docs/queue/DESIGN-PAGES-FIX.md:13:  464 merged, PR 466 awaiting its rebuild, the carriers timed (WS-VS-WT-CELLS), CACHE-INV-* this week's rows.
-docs/queue/DESIGN-PAGES-FIX.md:27:*For the owner:* the design pages for Friday had fallen behind the day: they still said the "download ahead" window
-docs/queue/DESIGN-PAGES-FIX.md:28:was being built and the cache under review, when the first was built, timed and kept off for Friday and the second
-docs/queue/DEMO-NETWORK.md:9:* README §Demo "On arrival": links in order — room Wi-Fi, phone hotspot (laptop on it), tether, rehearsal screen
-docs/queue/DEMO-NETWORK.md:21:* Owner decision: renew the dev certificate at the rehearsal, 1–9 days before the demo, never on arrival (a
-docs/queue/DESIGN-PAGES-FIX-REVIEW.md:23:*For the owner:* the four design pages for Friday are now in the release. Last time, seventeen statements said more
-docs/queue/CACHE-CELLS.md:22:For the owner (BRIEF-WEEKEND): none new. Run the Firefox cells on a host that can fetch 159.0.1, by the commands named above.
-docs/queue/DEVICE-ROUND-3-PLAN.md:8:coordinator's to queue for next week with F's two builds (a reused read-back buffer; a tiled view from ingest).
-docs/queue/LARGE-SERIES-FIND.md:26:Decision for the owner, none required now: whether to fetch and code (1)-(3) into the fixture set next week.
-docs/queue/PHASE2-PLAN-FIX.md:17:  step 4. m4: CACHE-DESIGN-1124-REVIEW also searches git log --all --since; BRIEF-WEEKEND says whether it ran.
-docs/queue/DEPTH8-ROUNDING.md:12:* Meeting the rule needs Q 1–3 rungs lower (Q 5–8 at D 12, 7–12 at D 10), at 1.17–1.83 × today's bytes. That is
-docs/queue/DEMO-METRICS-FIX-2.md:15:* For the owner: the old page view was removed under the live panel. The panel now lives only in the view worker, Friday's view. Its tests and the full gate pass, and it loads as fast as the release with the panel off or on. What remains is the independent re-check and the merge.
-docs/queue/MOBILE-OPT-AV1-SOFTWARE.md:23:* Fixtures: three DBT volumes of one dataset, 4-core cloud hosts without GPU, one phone, one evening.
-docs/queue/DIAL-BEFORE-PAIR-MEASURE.md:13:* m1 (minor): the manifest is fetched with the pair once viewer.js runs, not beside the metadata; it still precedes the dial (~2 round trips on this host). A manifest preload (theory) would save more: for the next IMPROVE round / BRIEF-WEEKEND's list. n1: two awaits dropped in an existing test.
-docs/queue/PR-TRIAGE-report.md:12:away, **only PR 37** loses its ancestry, so it is listed as superseded, not carried. The M2/M4 branches were merged with
-docs/queue/WINDOW-V0-TIMED.md:24:* No owner decision (rule 4's question stays WINDOW-V0-BUILD's, now moot for Friday).
-docs/queue/WINDOW-V0-TIMED.md:32:switch for next week's link work, and the simpler fallback row runs instead.
-docs/queue/PHONE-NEXT-PROTOCOL.md:8:Protocol pre-registered (theory; nothing run). Fixtures: one phone, one home AP, one laptop, one evening,
-docs/queue/SIMPLIFY-AUDIT.md:8:Done. Nothing owed by this row. Next: the owner reads §6.5 by this evening; SIMPLIFY-BUILD-* rows (held) take the
-docs/queue/SIMPLIFY-AUDIT.md:16:lab/av1, 11 of 59 gate steps; it stays for Friday under the absence check (OK) and moves next week by commit
-docs/queue/SIMPLIFY-AUDIT.md:24:keeps the lab off main until next week, and leaves the view, the biggest saving, to Wednesday after today's round.
-docs/queue/PAINT-EDGE-ROW/gpu/README.md:16:The 16 are the four turns by both flips. Away from those rows the largest difference is 1 code. In the viewer's fit the
-docs/queue/DOCS-STRUCTURE-loss-list.md:42:| 2726 | Review: the red team (2026-10-28) | `docs/client/evidence/view-worker-design.md` |
-docs/queue/FIT-SWITCH-FIX-2.md:29:before storing: a small version that comes too late is counted and thrown away, and is never stored. The default
-docs/queue/FIT-SWITCH-FIX-2.md:31:`level` makes Thursday's release.
-docs/queue/DIRECTION-CODECS.md:4:outputs: claude/direction d81dc673 (0d131907 docs/lines/codecs.md and docs/lines/README.md's date; d81dc673 a link fix), no PR (the owner reviews claude/direction on Friday)
-docs/queue/DESIGN-PAGES-FIX-REVIEW/findings.md:18:* **Minor, left**: "the cache's three open parts" stays under next week's questions; only their phone halves are next
-docs/queue/DOCS-SWEEP-inventory.md:21:| O1 | The documentation structure (`docs/client/design.md`, `design.html`, `evidence/`; line docs hold work only) and the product statement's framing (cine-like series: every reader sees the optimal-quality AV1 view; a frame is whole from its exact HTJ2K series, bit for bit, on Lossless; the official approach agreed with the team as the main candidate, not a final product decision; HTJ2K alone also served and a measurement arm; the optimal-quality view alone a measurement arm only; non-cine series not stated) | owner decision 2026-11-14 | `ledger:docs/queue-docs-2026-11-14.md` §The structure, §The product statement, decision 1 | absent: no `docs/client/`, no statement at the top of `docs/ARCHITECTURE.md` (its first lines are the downloader/decoder summary) | `design.md` §Decided + `docs/ARCHITECTURE.md` top |
-docs/queue/DOCS-SWEEP-inventory.md:38:| O18 | Decided and kept: the view worker's shape (2026-10-28), the red team's revision (2026-10-29), two product clients (2026-10-16), OPFS cache (2026-10-10) | owner decision | `direction:docs/lines/client.md` §3 | present: tip `docs/lines/client.md` §Decisions | `design.md` §Decided |
-docs/queue/DOCS-SWEEP-inventory.md:77:| D4 | Which view is the target: worker against page depends on the controller on the tether (medians 0.960 `cubic-restart`, 1.016 `bbr`); on Wi-Fi no difference shown, n = 10 (median 1.036) — **inconclusive by the Second amendment's 10-minute rule, not unmeasured** (C6); no cloud measurement shows the worker faster; both pass every correctness check; the owner's call after PHONE-BLIND-READ. One worker run of `dbts_a1-q8-g16-cut` failed once in 40 and passed 6 of 6 reruns: unexplained | measured finding (scope: one phone, one home link, one evening, `dbts_b1-q8-g8`, 50 frames, run commit `962226e8`, which differs from the demo commit in 20 files on the fill's path) | `direction` client §4 item 3; `phone-rows` README | partly (tip `docs/lines/client.md` says only "which view the demo shows is the owner's") | `evidence/view-target.md` + `design.md` §Open |
-docs/queue/DOCS-SWEEP-inventory.md:91:| D18 | Native decisions: shape "basic" (surface-only window, no toolkit; 2026-10-29); the core design reaches `main` this week and `client/native` rides it (2026-11-11 21:15); target mobile on lossy wireless, resilience phase 2 | owner decision | `direction` native §3 | partly (tip lists the 10-10, 10-26 and 10-27 decisions only) | native line's `design.md` §Decided (round 2) |
-docs/queue/DOCS-SWEEP-inventory.md:224:| 20 | Gecko's `readPixels` / `getBufferSubData` wait on the page's main thread (`ClientWebGLContext.cpp`, `CanvasUtils.cpp`); `getParameter`, `finish`, `clientWaitSync` with timeout go to the WebGL parent; uploads, draws, uniforms do not wait; the fence stays on the worker's thread; presentation is on the worker. So the read is the only call that waits on the page (read at `FIREFOX_155_0_RELEASE`) | theory (source read) | `cb2` §The busy page, *Firefox, read from source first* (f5858688) | absent (tip has the probe's result, not this reading) | evidence/view-worker-busy-page.md |
-docs/queue/DOCS-SWEEP-inventory.md:315:Fixtures: one Galaxy S23 (Android 16, Chrome 157), `dbts_b1-q8-g8` (50 frames, 23,208,296 B) and its exact series; server wired, phone on home Wi-Fi and on USB tether at once; run commit `962226e8` (not the demo commit); one evening; 48 counted loads. `phone-rows`, `link-calibration`, `fill-split` share the rows; fullest docs form is on `fill-split` (28810f62).
-docs/queue/DOCS-SWEEP-inventory.md:337:| 15 | Reconstruction digest (`--integrity`): each frame checked as coded on WebCodecs and dav1d-WASM, 36 fills of 18 series; 4 mutants caught, one frame mended by the group's dav1d re-decode (454 ms); cost +3.7 % fill at 1× (-3.5 to +7.5 % across series), +1.9 % at 4× (-0.7 to +7.8), first picture median +7.8 % / +3.5 % (reviewer); the 4× throttle moved the fill ~a tenth, so no phone stand-in; red team: the hash is 3.6-4.2 % of a decode (1.2/5.2/1.5 ms vs 32-37/131-133/36-37 ms), not 1-2 % | measured finding | `oq-integrity-build:docs/av1/payload-format.md` §Integrity (dc989114); `proposals:docs/lines/proposals.md` §Red team | absent | `evidence/optimal-quality-integrity-check.md` |
-docs/queue/DOCS-SWEEP-inventory.md:343:| 21 | Wake before *Lossless* (`end_stream` on the exact session at `pointerdown`): plumbing -103 / -105 ms on `dbts_a1` / `dbts_c1` (rule -100 ± 15; A/A 8, 2 ms), relay's radio model; `dbts_b1` pays the promotion anyway (something wakes the radio ~15 s in; browser 15 s ping, unconfirmed). Red team: the first arm called `cancel()` not `end_stream`; the phone row's 15 s dwell sits on the ping's period; expected gain 0-100 ms. Open for a phone | measured finding | `proposals` §P3, §R3 | partly (tip `transport-conclusions.md:1379`: wake "not built") | `evidence/wake-before-lossless.md` |
-docs/queue/DOCS-SWEEP-inventory.md:344:| 22 | Late dial of the exact session: inert (first picture +1 to +30 ms, `l` 1.03-1.10× slower, 9 rounds a side); kept as an A/A floor of ±30 ms. R0: every rule carries an A/A arm, tolerance the larger of registered and the A/A spread, 21 runs a cell for `l` under loss | measured finding | `proposals` §P5, §Red team, §R0 | absent | `evidence/measurement-noise-floor.md` |
-docs/queue/DOCS-SWEEP-inventory.md:349:| 27 | Demo room network: README §Demo *On arrival* (links in order: room Wi-Fi, hotspot, tether, recording), `scripts/demo-network.py` half-check, `devices.md` §8 (UDP blocked/throttled, no TCP fallback, certificate renewed at rehearsal, never on arrival); not run in a room | proposal | `demo-network` (4254c993) | partly (tip: rehearsal dropped, Open 13; §8 absent) | `design.md` §Open |
-docs/queue/EVAL-RELEASE-PR.md:22:* For the owner (BRIEF-WEEKEND's table): condition 5's skip (allow it with its reason, or give the step a writer);
-docs/queue/DIRECTION-METADATA.md:4:outputs: claude/direction b2134e5a (docs/lines/metadata.md, docs/lines/README.md row), no PR (the owner reviews claude/direction on Friday)
-docs/queue/PAGE-RUNS-VERDICT-FIX-REVIEW.md:17:r-m1 (no fix row): CACHE-CELLS.md's Result still says O S1 warm VOID (A/A 0.892); BRIEF-WEEKEND takes it from
-docs/queue/PAGE-RUNS-VERDICT-FIX-REVIEW.md:22:Owner: nothing new; §Verdict review's three yes/no lines for BRIEF-WEEKEND stand.
-docs/queue/DESIGN-PAGES/inventory.md:15:  remaining rows … for after Friday, page by page" as open, so this reading is *(inferred)*; see D.2.
-docs/queue/DESIGN-PAGES/inventory.md:35:premium phone on one home link, one evening (11-22). No Safari, no reader study, no second phone.
-docs/queue/DESIGN-PAGES/inventory.md:50:1. **Input (PCS → PACS).** The PCS, another team's component, parses DICOM, encodes, and sends one submission
-docs/queue/DESIGN-PAGES/inventory.md:70:   * This week adds "asks first" (#39) as a build row.
-docs/queue/DESIGN-PAGES/inventory.md:73:   * The **cache (D4)** is being built this week. The downloader keeps every arrived frame's coded bytes in OPFS (a
-docs/queue/DESIGN-PAGES/inventory.md:89:   * FIT, a screen-sized exact picture first and then the full frame, becomes a release setting this week, off by
-docs/queue/DESIGN-PAGES/inventory.md:92:    Live demo metrics on screen are this week's `DEMO-METRICS` row.
-docs/queue/DESIGN-PAGES/inventory.md:114:| F13 residue | cache | Whatever a persistent store leaves on a device is assumed removed by us or another process: an assumption, not designed this week. | answered 11-30 | a deployment policy first (`cache` 5, option F) | none | Q30 SR |
-docs/queue/DESIGN-PAGES/inventory.md:128:| pcs-note #1 ★ | contract | Send one note to the PCS team (folds five drafts), with a request for two breast ultrasound clips (as delivered, and lossless-sourced). | recommended yes; the owner's action; not known to be sent *(inferred)* | five separate notes | none; it unblocks pacs-sync 6, ingest 3, 4, 9, exact-layout 2, non-cine 3, us-dbt 2 | P:pcs-note #1; RV §3 C |
-docs/queue/DESIGN-PAGES/inventory.md:154:| pacs-disk-layout | disk | One hashed level of 256 folders from the study UID; no date in the path. | **open** (proposed, for the team meeting) | dated paths | §5 protocols run 10-26 (numbers not read here) | ER:docs/adr/pacs-disk-layout.md |
-docs/queue/DESIGN-PAGES/inventory.md:159:| transport #2 / #39 | transport | "Asks first" under a 6 MiB send window (#39), a WebTransport flag, gets the fetch arms' ask gain. Becomes a build row (RELEASE-ASKS-FIRST). | done (run); build row this week | one queue (TW); per-frame streams (PF) | an ask during a fill ×0.780 (AD-PUB), ×0.535 (AD-LTE); CR fill ×0.676, M, 14 rounds, `dbts_b1` HTJ2K | P:transport-stack #2, #6; Q30 rows |
-docs/queue/DESIGN-PAGES/inventory.md:160:| transport #3 | transport | WebSocket built and off. This week it becomes selectable from the URL for comparison, off by default (RELEASE-WS-SWITCH). | answered 12-01 | WebSocket-first; a race | an ask after 5 s silence ×1.391/×1.635 slower; server CPU a GB ×0.145, M | P:transport-stack #3; Q30 Am2 |
-docs/queue/DESIGN-PAGES/inventory.md:162:| transport #5 | transport | The initial window stays quinn's 12 000 B; 32 packets (38 400 B) opt-in. Next week's link work. | answered 12-01 | 38 400 B default | 38 400: −28 to −33 % at one RTT, a BBR slowdown unexplained, M | P:transport-stack #5; Q30 Am2 |
-docs/queue/DESIGN-PAGES/inventory.md:175:| delivery #1 | delivery | The view, then the exact frame on request (A + C1), on every link and phone class. This is Friday's default. | blanket yes; Am2 keeps it for Friday | B exact only; C2 view then the whole exact series; FIT | wire-bound links: B ÷ A ×2.7–2.8 CR, ×9.4–14.0 LTE, ×15.2–16.7 LOSS, M (`dbts_a1`/`c1`, cloud relay, 1 080 loads); session bytes: A lowest on `dbts_a1` 4.83 MB (×14.6 under B), M | P:delivery-per-link #1 and *Read against the second run*; Q30 Am2 |
-docs/queue/DESIGN-PAGES/inventory.md:179:| FIT | delivery | FIT: an exact screen-sized level first, then the full frame. A release setting this week (FIT-SWITCH), not the default. Used by PREVIEW-PROTOCOL. | answered 12-01 | A; B | FIT ÷ A ×0.47 CLEAN, ×0.55 PUB, ×1.12 CR, ×2.35 LOSS on `dbts_b1`, at ×1.25 A's bytes, M; on level-0 volumes FIT is B; lowest session cost on `dbts_b1` (84.98 MB, ×3.4 under B), M | Q30 Am2; P:delivery-per-link *Read against the second run* |
-docs/queue/DESIGN-PAGES/inventory.md:190:| preview vs preview | delivery | Compare the screen-fitting level picture against the AV1 view on the same metrics. | protocol row this week; run held | — | none yet | Q30 rows PREVIEW-PROTOCOL/RUN; CO §Resume |
-docs/queue/DESIGN-PAGES/inventory.md:201:| FI #2 | integrity | A frame that fails its check clears the canvas and stays withheld, never revealed (PR 438, conflicted; RELEASE-FIX-438 this week). | blanket yes | paint under a red mark; fetch the exact frame unasked | none | P:frame-integrity #2 |
-docs/queue/DESIGN-PAGES/inventory.md:223:| in-tab refetches | asking | The two-frame rock and a group restarting at its keyframe are bugs, diagnosed by WINDOW-REFETCH-DIAGNOSIS. | open (this week's row) | — | rock: 10 of 96 starts refetched at W = 15, M | CO §Resume; CP §11.1 |
-docs/queue/DESIGN-PAGES/inventory.md:230:| which view | view | One view ships Friday, picked by phone round 2 (cells 3, D, W, M). The other is removed by commit, with a tag at its last commit. A tie picks the worker unless it costs more; a worker win on first picture alone is a tie. | answered 12-01; pick pending today | page view; view worker | busy page: page view dropped 7 of 100 cine frames, worker 0 (24/24 pairs), M (one phone); first picture +8.6 ms [−4.2, +27.1], not binding; phone +1.45 GiB after worker loads, unexplained, M | Q30 Am2; P:view-target #1, #3, §3 |
-docs/queue/DESIGN-PAGES/inventory.md:233:| simplification | release | SIMPLIFY-AUDIT: twelve lines, all yes except R4 (native kept, not removed). Raw logs, the H3 upload path and settled-experiment settings are removed. `lab/` stays off `main` this week. | answered 12-01 | keep | release ~29 000 product lines, ~96 000 lab, read; cache build −669 lines, D | QS:SIMPLIFY-AUDIT; Q30 Am2 |
-docs/queue/DESIGN-PAGES/inventory.md:244:| engines #2 | client | The Firefox G = 8 failure is the client's: an inter frame must take its keyframe's layout (RELEASE-FIX-LAYOUT). | done (traced); fix this week | an engine condition | 0 inter frames reached a VideoDecoder in 6 runs; none came back wrong, M | P:engines #2, #3 |
-docs/queue/DESIGN-PAGES/inventory.md:249:### B.8 Cache (decided this week)
-docs/queue/DESIGN-PAGES/inventory.md:253:| cache in | cache | The cache lands for Friday ("it has to be in"). The page had said "off". | answered 11-30 | off until a store passes (`cache` 6) | refetch on scroll-back up to 35 of 50 frames twice (×1.7 the series); a reopen asks 23.2 MB again, D (`dbts_b1` view) | CO §Resume; P:cache #6 |
-docs/queue/DESIGN-PAGES/inventory.md:258:| decoded (b) | cache | Coded bytes only on Friday; decoded frames are measured as an arm (D5), per device, next week. | answered 12-01 | decoded on desktops now | desktop kept up decoded feeds of 136/189/172 MB/s; OPFS-ASYNC ceiling 380–402 MB/s; memory +77/+93 MiB on `b1`, M; a phone would need ~358 MB/s, D, against floors of 5 and 150 MB/s, S (Android CDD) | QS:CACHE-WRITE-CELLS; CP §11.2 R8 |
-docs/queue/DESIGN-PAGES/inventory.md:259:| no eviction (c) | cache | Nothing is evicted from the device's store. A full store keeps the series in memory for that tab. | answered 12-01 | evict the least recently opened series not held by a tab | none; quota on a phone is next week's row | Q30 Am2; CP §11.11 q5 |
-docs/queue/DESIGN-PAGES/inventory.md:285:| lab off main | repository | `lab/` stays off `main` under the absence check, and moves next week by commit pointers, no new tags. | answered 12-01 (audit yes) | — | 96 047 lab lines, 11 of 59 gate steps, read | QS:SIMPLIFY-AUDIT |
-docs/queue/DESIGN-PAGES/inventory.md:306:  * Friday's demo runs "mainly over home Wi-Fi". The demo's own default may lose on the demo's own link
-docs/queue/DESIGN-PAGES/inventory.md:308:  * Links are not characterized until next week.
-docs/queue/DESIGN-PAGES/inventory.md:338:  * Built this week, not timed on a phone.
-docs/queue/DESIGN-PAGES/inventory.md:379:  * Initial window and BBR are next week's.
-docs/queue/DESIGN-PAGES/inventory.md:390:* **What it shaped.** This week FIT becomes a switch, and a "preview against preview" protocol is written.
-docs/queue/DESIGN-PAGES/inventory.md:452:* **The release name.** "Evaluation release, bench-verified … not a medical device" sets what the team may claim.
-docs/queue/DESIGN-PAGES/inventory.md:488:lists "the ~100 remaining rows of `docs/reviews-2026-11-27.md` §1 … for after Friday, page by page" as open.
-docs/queue/DESIGN-PAGES/inventory.md:543:* **Phones.** One premium phone, one evening. The device class table is D, ×3.6–5.2 wide. Every per-class number
-docs/queue/DESIGN-PAGES/inventory.md:559:* **The demo aim, "no perceived latency on some wireless links".** The links are not characterized until next week.
-docs/queue/BRIEF-WEEKEND.md:18:  cloud hosts without a GPU, headless Chromium/Firefox, a relay, one phone one evening.
-docs/queue/US-DBT-CARRY-FIX-REVIEW.md:22:* Owner: the page's eight yes or no lines may enter BRIEF-WEEKEND's table; r-m1 advised before then.
-docs/queue/ROUTE-POLICY-REVIEW.md:9:Documents review; nothing run. (M) is one premium phone, one home Wi-Fi link, one evening, dbts_b1 and dbts_a1's cut.
-docs/queue/MOBILE-OPT-HTJ2K-LOSSY.md:17:  a frame on all 48 (x86 rounds ties to even, WASM away from zero). The view's digest must be computed with the
-docs/queue/PHONE-CARRY-REVIEW.md:19:  state: one phone, one home Wi-Fi, one evening, dbts_b1 (and dbts_a1's cut); no breast US clip on a phone.
-docs/queue/PHONE-CARRY-REVIEW.md:20:- Owner decision: none new; the two builds (M17's lossy HTJ2K arm, an M5 unit at a volume's size) go to BRIEF-WEEKEND's list.
-docs/queue/PHONE-BLIND-READ.md:9:README; then compared. Fixtures: one phone, one home link, one evening, dbts_b1-q8-g8 only (one DBT volume of one dataset).
-docs/queue/BRIEF-QUEUE.md:7:from the status files at 22:25 after EVENING-BRIEF's 76b28a4b (unmoved since 21:05). No line touched, so no
-docs/queue/DESIGN-PAGES-CLIENT.md:16:1. docs/design/client.md, four decisions one screen each, a Mermaid diagram and a team question each:
-docs/queue/DESIGN-PAGES-MAP.md:17:  copy; nine decisions ranked, one line each with its Friday state and evidence by permalink; what we do not know;
-docs/queue/DESIGN-PAGES-MAP.md:18:  next week's questions.
-docs/queue/DESIGN-PAGES-MAP.md:29:*For the owner:* this is the front door for Friday: what the product is for, a link to the drawn system, the nine
-docs/queue/DESIGN-PAGES-MAP.md:31:and next week's questions. It copies no detail kept elsewhere, so a decision that moves changes only its own page. No
-docs/queue/PCS-NOTE.md:19:- Owner decision: send §9 of docs/decisions/pcs-note.md to the PCS team (BRIEF-WEEKEND's table).
-docs/queue/IMPROVE-1-FIX-REVIEW.md:7:Done. Nothing to continue. Next: BRIEF-WEEKEND's IMPROVE-1 line (11-27), from `candidates.md` with §Re-review's r-m1, r-m2.
-docs/queue/IMPROVE-1-FIX-REVIEW.md:16:* Fixtures and limits: the 2026-11-22 round (one premium phone, one home Wi-Fi link, one evening, dbts_b1, dbts_a1's cut,
-docs/queue/E2E-3.md:8:* Rehearsal commit 9e2ef4ef (claude/demo-fixes-1, PR #363); product unchanged by this row.
-docs/queue/E2E-3.md:16:* Rehearsal list (laptop, phone tethered, phone on Wi-Fi with netem) in docs/reviews/e2e-3.md.
-docs/queue/E2E-3.md:21:  demo-fixes-1 either, so the laptop without installs cannot run the rehearsal from 9e2ef4ef.
-docs/queue/DESIGN-PAGES-WIRE.md:14:1. docs/design/wire.md, four decisions one screen each, a Mermaid diagram and a team question each:
-docs/queue/DESIGN-PAGES-WIRE.md:35:trip at the start; that is why the WebSocket is a URL switch to measure next week, and the fallback where UDP is
-docs/queue/DOCS-GENERIC-REVIEW.md:13:   name and italic label on removed lines counted against added lines. Gone only: 2026-12-04 (the demonstration's
-docs/queue/DOCS-GENERIC-REVIEW.md:14:   date), "away on 12-02", "by Thursday 04:00", "DICOM-experienced members" (a meeting's attendees; ADR still not decided).
-docs/queue/DOCS-GENERIC-REVIEW.md:16:   rehearsal, tonight, this/next week or demo day left. Left: 109 DICOM "presentation", 42 "the team" as who proposed or
-docs/queue/DOCS-GENERIC-REVIEW.md:17:   decides, 9 "meeting" as a verb or in a URL.
-docs/queue/DOCS-GENERIC-REVIEW.md:25:to remove. A second search with different words finds no weekday or "next week" left. It is merged into the release.
-docs/queue/FAILED-FRAME-WITHHELD-FIX-2-REVIEW.md:16:Verdict: no blocker open. For BRIEF-WEEKEND's list: no row of this file brings claude/failed-frame-withheld up to claude/unified, so UNIFIED-SYNC-1125 will skip PR 438 as a code conflict unless one is added.
-docs/queue/REDTEAM-PROPOSALS.md:4:outputs: claude/proposals 8527047e (389da442 P1-P5 verdicts in place; 8ccee99c §Red team; 8527047e B0), docs only; PR #358 (OPT-THEORY's draft into main) carries them; no new PR
-docs/queue/REDTEAM-PROPOSALS.md:7:its audit rows B, A, C (claude/audit-measure, docs/av1/audit-protocols.md §Measured) and add them under §Red team on
-docs/queue/REDTEAM-PROPOSALS.md:10:* Verdicts in claude/proposals:docs/lines/proposals.md, under each P and in §Red team (one table, 17 rows).
+# grep -rnoiE -f pattern.txt docs/lines docs/queue-2026-11-30.md docs/queue at 675a1376f^ (before this row), prose files only (no .jsonl .tsv .py .sh .mjs .js .txt), DOCS-GENERIC/ dumps excluded; path:line: matched word (the old text stays in history, not repeated here)
+docs/lines/client.md:67:next week
+docs/lines/client.md:78:Next week
+docs/lines/client.md:91:next week
+docs/lines/client.md:93:team
+docs/lines/client.md:102:team
+docs/lines/codecs.md:8:team
+docs/lines/codecs.md:53:team
+docs/lines/codecs.md:61:team
+docs/lines/coordination.md:47:team
+docs/lines/coordination.md:53:evening
+docs/lines/coordination.md:61:tomorrow
+docs/lines/coordination.md:63:Friday
+docs/lines/coordination.md:66:next week
+docs/lines/coordination.md:66:away
+docs/lines/coordination.md:66:Wednesday
+docs/lines/coordination.md:67:Tuesday
+docs/lines/coordination.md:67:evening
+docs/lines/coordination.md:67:Wednesday
+docs/lines/coordination.md:67:Thursday
+docs/lines/coordination.md:68:rehearses
+docs/lines/coordination.md:79:evening
+docs/lines/coordination.md:80:Friday
+docs/lines/coordination.md:81:next week
+docs/lines/coordination.md:89:this evening
+docs/lines/coordination.md:89:Wednesday
+docs/lines/coordination.md:94:Friday
+docs/lines/coordination.md:95:next week
+docs/lines/coordination.md:98:Friday
+docs/lines/coordination.md:139:evening
+docs/lines/coordination.md:143:Friday
+docs/lines/coordination.md:145:This week
+docs/lines/coordination.md:147:the team
+docs/lines/coordination.md:150:this week
+docs/lines/coordination.md:162:Friday
+docs/lines/coordination.md:171:tomorrow
+docs/lines/coordination.md:175:tomorrow
+docs/lines/coordination.md:178:away
+docs/lines/coordination.md:178:Wednesday
+docs/lines/coordination.md:178:Tuesday
+docs/lines/coordination.md:178:evening
+docs/lines/coordination.md:178:Wednesday
+docs/lines/coordination.md:179:Monday
+docs/lines/coordination.md:179:Tuesday
+docs/lines/coordination.md:179:Thursday
+docs/lines/coordination.md:212:Tuesday
+docs/lines/coordination.md:251:team
+docs/lines/coordination.md:251:meetings
+docs/lines/coordination.md:251:presentations
+docs/lines/coordination.md:252:Presentations
+docs/lines/coordination.md:264:slides
+docs/lines/coordination.md:339:team's
+docs/lines/metadata.md:37:team's
+docs/lines/metadata.md:43:team
+docs/lines/metadata.md:64:team
+docs/lines/optimal-quality.md:3:evening
+docs/queue-2026-11-30.md:1:Friday
+docs/queue-2026-11-30.md:4:Friday
+docs/queue-2026-11-30.md:19:this week
+docs/queue-2026-11-30.md:22:Wednesday
+docs/queue-2026-11-30.md:22:away
+docs/queue-2026-11-30.md:22:Tuesday
+docs/queue-2026-11-30.md:22:evening
+docs/queue-2026-11-30.md:23:Wednesday
+docs/queue-2026-11-30.md:23:Thursday
+docs/queue-2026-11-30.md:33:this week
+docs/queue-2026-11-30.md:59:Friday
+docs/queue-2026-11-30.md:62:next week
+docs/queue-2026-11-30.md:78:Wednesday
+docs/queue-2026-11-30.md:82:Friday
+docs/queue-2026-11-30.md:89:this week
+docs/queue-2026-11-30.md:91:Friday
+docs/queue-2026-11-30.md:94:next week
+docs/queue-2026-11-30.md:98:Friday
+docs/queue-2026-11-30.md:99:Next week
+docs/queue-2026-11-30.md:101:this week
+docs/queue-2026-11-30.md:105:Friday
+docs/queue-2026-11-30.md:106:the team
+docs/queue-2026-11-30.md:106:deck
+docs/queue-2026-11-30.md:114:Next week
+docs/queue-2026-11-30.md:114:this week
+docs/queue-2026-11-30.md:119:this week
+docs/queue-2026-11-30.md:134:Thursday
+docs/queue-2026-11-30.md:134:rehearsal
+docs/queue-2026-11-30.md:137:Thursday
+docs/queue-2026-11-30.md:139:away
+docs/queue-2026-11-30.md:139:Wednesday
+docs/queue-2026-11-30.md:139:thursday
+docs/queue-2026-11-30.md:144:friday
+docs/queue-2026-11-30.md:145:the team
+docs/queue-2026-11-30.md:146:Friday
+docs/queue-2026-11-30.md:146:next week
+docs/queue-2026-11-30.md:155:Friday
+docs/queue-2026-11-30.md:156:the team
+docs/queue-2026-11-30.md:160:Thursday
+docs/queue-2026-11-30.md:161:THURSDAY
+docs/queue-2026-11-30.md:162:Thursday
+docs/queue-2026-11-30.md:163:Friday
+docs/queue-2026-11-30.md:163:next week
+docs/queue-2026-11-30.md:168:Wednesday
+docs/queue-2026-11-30.md:171:Thursday
+docs/queue-2026-11-30.md:175:this week
+docs/queue-2026-11-30.md:176:Friday
+docs/queue-2026-11-30.md:177:Thursday
+docs/queue-2026-11-30.md:179:Thursday
+docs/queue-2026-11-30.md:179:rehearsal
+docs/queue-2026-11-30.md:179:next week
+docs/queue-2026-11-30.md:184:tonight
+docs/queue-2026-11-30.md:224:tomorrow
+docs/queue-2026-11-30.md:242:Tuesday
+docs/queue-2026-11-30.md:372:THURSDAY
+docs/queue-2026-11-30.md:425:Friday
+docs/queue-2026-11-30.md:449:Friday
+docs/queue-2026-11-30.md:453:Friday
+docs/queue-2026-11-30.md:454:tomorrow
+docs/queue-2026-11-30.md:470:Tomorrow
+docs/queue-2026-11-30.md:497:tomorrow
+docs/queue-2026-11-30.md:563:Friday
+docs/queue-2026-11-30.md:715:this week
+docs/queue-2026-11-30.md:717:Friday
+docs/queue-2026-11-30.md:740:this week
+docs/queue-2026-11-30.md:760:next week
+docs/queue-2026-11-30.md:766:next week
+docs/queue-2026-11-30.md:815:next week
+docs/queue-2026-11-30.md:815:team
+docs/queue-2026-11-30.md:845:the team
+docs/queue-2026-11-30.md:845:Friday
+docs/queue-2026-11-30.md:855:the team
+docs/queue-2026-11-30.md:869:THURSDAY
+docs/queue-2026-11-30.md:884:this week
+docs/queue-2026-11-30.md:893:next week
+docs/queue-2026-11-30.md:894:Friday
+docs/queue-2026-11-30.md:910:Thursday
+docs/queue-2026-11-30.md:910:rehearsal
+docs/queue-2026-11-30.md:914:the team
+docs/queue-2026-11-30.md:997:Thursday
+docs/queue-2026-11-30.md:997:Friday
+docs/queue-2026-11-30.md:1002:rehearsal
+docs/queue-2026-11-30.md:1017:Friday
+docs/queue-2026-11-30.md:1018:Friday
+docs/queue-2026-11-30.md:1094:next week
+docs/queue-2026-11-30.md:1377:meetings
+docs/queue-2026-11-30.md:1377:presentations
+docs/queue-2026-11-30.md:1377:away
+docs/queue-2026-11-30.md:1377:presents
+docs/queue-2026-11-30.md:1377:demonstration
+docs/queue-2026-11-30.md:1377:audience
+docs/queue-2026-11-30.md:1378:the team
+docs/queue-2026-11-30.md:1379:Friday
+docs/queue-2026-11-30.md:1379:next week
+docs/queue-2026-11-30.md:1382:meeting
+docs/queue-2026-11-30.md:1436:evening
+docs/queue-2026-11-30.md:1474:away
+docs/queue-2026-11-30.md:1499:meetings
+docs/queue-2026-11-30.md:1499:presentations
+docs/queue-2026-11-30.md:1499:demonstration
+docs/queue-2026-11-30.md:1499:audience
+docs/queue/ASK-CELLS.md:32:WEEKEND
+docs/queue/BRIEF-QUEUE.md:7:EVENING
+docs/queue/BRIEF-WED.md:29:tonight
+docs/queue/BRIEF-WEEKEND.md:18:evening
+docs/queue/CACHE-BUILD-MINIMAL-REVIEW.md:21:Thursday
+docs/queue/CACHE-BUILD-MINIMAL-REVIEW.md:21:rehearsal
+docs/queue/CACHE-BUILD-MINIMAL-REVIEW.md:25:Tuesday
+docs/queue/CACHE-BUILD-MINIMAL-REVIEW.md:28:Thursday
+docs/queue/CACHE-CELLS.md:22:WEEKEND
+docs/queue/CACHE-DESIGN-1124-REVIEW.md:23:WEEKEND
+docs/queue/CACHE-DESIGN-1130-FIX.md:21:tonight
+docs/queue/CACHE-DESIGN-1130-FIX.md:22:Friday
+docs/queue/CACHE-DESIGN-1130-FIX.md:22:next week
+docs/queue/CACHE-DESIGN-1130-FIX.md:25:this week
+docs/queue/CACHE-DESIGN-1130-REVIEW.md:9:this evening
+docs/queue/CACHE-DESIGN-1130-REVIEW.md:20:tonight
+docs/queue/CACHE-DESIGN-1130-REVIEW.md:21:Friday
+docs/queue/CACHE-DESIGN-1130-REVIEW.md:21:next week
+docs/queue/CACHE-DESIGN-1130.md:9:Friday
+docs/queue/CACHE-DESIGN-1130.md:9:Friday
+docs/queue/CACHE-FIX-REVIEW.md:12:meeting
+docs/queue/CACHE-INV-DECODED.md:46:evening
+docs/queue/CACHE-INV-DECODED.md:114:next week
+docs/queue/CACHE-INV-DECODED.md:114:Friday
+docs/queue/CACHE-INV-DECODED.md:126:Tuesday
+docs/queue/CACHE-INV-DIGEST.md:22:Friday
+docs/queue/CACHE-INV-DIGEST.md:22:next week
+docs/queue/CACHE-INV-DIGEST.md:48:this week
+docs/queue/CACHE-INV-DIGEST.md:81:Friday
+docs/queue/CACHE-INV-DIGEST.md:85:Next week
+docs/queue/CACHE-INV-DIGEST.md:113:Friday
+docs/queue/CACHE-INV-DIGEST.md:114:next week
+docs/queue/CACHE-INV-QUOTA.md:27:Friday
+docs/queue/CACHE-INV-QUOTA.md:37:next week
+docs/queue/CACHE-INV-QUOTA.md:37:Friday
+docs/queue/CACHE-INV-QUOTA.md:42:Friday
+docs/queue/CACHE-INV-QUOTA.md:131:Friday
+docs/queue/CACHE-INV-QUOTA.md:133:Next week
+docs/queue/CACHE-INV-QUOTA.md:137:next week
+docs/queue/CACHE-OPTIONS.md:17:evening
+docs/queue/CACHE-WRITE-CELLS.md:39:Friday
+docs/queue/CACHE-WRITE-CELLS.md:50:Friday
+docs/queue/COLOUR-VIEW-OPTIONS.md:82:Friday
+docs/queue/COLOUR-VIEW-OPTIONS.md:105:next week
+docs/queue/COMPLEXITY-AUDIT-report.md:27:away
+docs/queue/COORDINATION-CHECK.md:7:Thursday
+docs/queue/COORDINATION-CHECK.md:9:away
+docs/queue/COORDINATION-CHECK.md:17:away
+docs/queue/COORDINATION-CHECK.md:19:Thursday
+docs/queue/COORDINATION-CHECK.md:91:THURSDAY
+docs/queue/COORDINATION-CHECK.md:97:THURSDAY
+docs/queue/DEFAULTS-TABLE-REVIEW.md:20:WEEKEND
+docs/queue/DEFAULTS-TABLE.md:18:WEEKEND
+docs/queue/DEMO-METRICS-FIX-2.md:15:Friday
+docs/queue/DEMO-METRICS-FIX-REVIEW/findings.md:92:Friday
+docs/queue/DEMO-METRICS-FIX.md:16:Friday
+docs/queue/DEMO-METRICS-FIX/fix.md:44:Friday
+docs/queue/DEMO-METRICS-FIX/fix.md:57:Friday
+docs/queue/DEMO-METRICS.md:24:next week
+docs/queue/DEMO-NETWORK.md:9:rehearsal
+docs/queue/DEMO-NETWORK.md:21:rehearsal
+docs/queue/DEPTH8-ROUNDING.md:12:Meeting
+docs/queue/DESIGN-PAGES-CLIENT.md:16:team
+docs/queue/DESIGN-PAGES-DELIVERY.md:15:team
+docs/queue/DESIGN-PAGES-DELIVERY.md:32:the team
+docs/queue/DESIGN-PAGES-FIX-REVIEW.md:23:Friday
+docs/queue/DESIGN-PAGES-FIX-REVIEW/findings.md:18:next week
+docs/queue/DESIGN-PAGES-FIX.md:13:this week
+docs/queue/DESIGN-PAGES-FIX.md:27:Friday
+docs/queue/DESIGN-PAGES-FIX.md:28:Friday
+docs/queue/DESIGN-PAGES-MAP.md:17:Friday
+docs/queue/DESIGN-PAGES-MAP.md:18:next week
+docs/queue/DESIGN-PAGES-MAP.md:29:Friday
+docs/queue/DESIGN-PAGES-MAP.md:31:next week
+docs/queue/DESIGN-PAGES-REVIEW.md:20:next week
+docs/queue/DESIGN-PAGES-REVIEW.md:31:Friday
+docs/queue/DESIGN-PAGES-REVIEW.md:35:Thursday
+docs/queue/DESIGN-PAGES-WIRE.md:14:team
+docs/queue/DESIGN-PAGES-WIRE.md:35:next week
+docs/queue/DESIGN-PAGES/inventory.md:15:Friday
+docs/queue/DESIGN-PAGES/inventory.md:35:evening
+docs/queue/DESIGN-PAGES/inventory.md:50:team's
+docs/queue/DESIGN-PAGES/inventory.md:70:This week
+docs/queue/DESIGN-PAGES/inventory.md:73:this week
+docs/queue/DESIGN-PAGES/inventory.md:89:this week
+docs/queue/DESIGN-PAGES/inventory.md:92:this week
+docs/queue/DESIGN-PAGES/inventory.md:114:this week
+docs/queue/DESIGN-PAGES/inventory.md:128:team
+docs/queue/DESIGN-PAGES/inventory.md:154:the team
+docs/queue/DESIGN-PAGES/inventory.md:154:meeting
+docs/queue/DESIGN-PAGES/inventory.md:159:this week
+docs/queue/DESIGN-PAGES/inventory.md:160:This week
+docs/queue/DESIGN-PAGES/inventory.md:162:Next week
+docs/queue/DESIGN-PAGES/inventory.md:175:Friday
+docs/queue/DESIGN-PAGES/inventory.md:175:Friday
+docs/queue/DESIGN-PAGES/inventory.md:179:this week
+docs/queue/DESIGN-PAGES/inventory.md:190:this week
+docs/queue/DESIGN-PAGES/inventory.md:201:this week
+docs/queue/DESIGN-PAGES/inventory.md:223:this week
+docs/queue/DESIGN-PAGES/inventory.md:230:Friday
+docs/queue/DESIGN-PAGES/inventory.md:233:this week
+docs/queue/DESIGN-PAGES/inventory.md:244:this week
+docs/queue/DESIGN-PAGES/inventory.md:249:this week
+docs/queue/DESIGN-PAGES/inventory.md:253:Friday
+docs/queue/DESIGN-PAGES/inventory.md:258:Friday
+docs/queue/DESIGN-PAGES/inventory.md:258:next week
+docs/queue/DESIGN-PAGES/inventory.md:259:next week
+docs/queue/DESIGN-PAGES/inventory.md:285:next week
+docs/queue/DESIGN-PAGES/inventory.md:306:Friday
+docs/queue/DESIGN-PAGES/inventory.md:308:next week
+docs/queue/DESIGN-PAGES/inventory.md:338:this week
+docs/queue/DESIGN-PAGES/inventory.md:379:next week
+docs/queue/DESIGN-PAGES/inventory.md:390:This week
+docs/queue/DESIGN-PAGES/inventory.md:452:the team
+docs/queue/DESIGN-PAGES/inventory.md:488:Friday
+docs/queue/DESIGN-PAGES/inventory.md:543:evening
+docs/queue/DESIGN-PAGES/inventory.md:559:next week
+docs/queue/DEVICE-ROUND-3-PLAN.md:8:next week
+docs/queue/DEVICE-ROUND-MOBILE.md:35:rehearsed
+docs/queue/DEVICE-THEORY.md:20:evening
+docs/queue/DIAL-BEFORE-PAIR-MEASURE.md:13:WEEKEND
+docs/queue/DIRECTION-CLIENT.md:4:Friday
+docs/queue/DIRECTION-CODECS.md:4:Friday
+docs/queue/DIRECTION-COORD.md:4:Friday
+docs/queue/DIRECTION-METADATA.md:4:Friday
+docs/queue/DIRECTION-NATIVE.md:4:Friday
+docs/queue/DIRECTION-OQ.md:4:Friday
+docs/queue/DIRECTION-VIEWER.md:4:Friday
+docs/queue/DOCS-GENERIC-REVIEW.md:13:demonstration
+docs/queue/DOCS-GENERIC-REVIEW.md:14:away
+docs/queue/DOCS-GENERIC-REVIEW.md:14:Thursday
+docs/queue/DOCS-GENERIC-REVIEW.md:14:meeting
+docs/queue/DOCS-GENERIC-REVIEW.md:16:rehearsal
+docs/queue/DOCS-GENERIC-REVIEW.md:16:tonight
+docs/queue/DOCS-GENERIC-REVIEW.md:16:next week
+docs/queue/DOCS-GENERIC-REVIEW.md:16:demo day
+docs/queue/DOCS-GENERIC-REVIEW.md:16:presentation
+docs/queue/DOCS-GENERIC-REVIEW.md:16:the team
+docs/queue/DOCS-GENERIC-REVIEW.md:17:meeting
+docs/queue/DOCS-GENERIC-REVIEW.md:25:next week
+docs/queue/DOCS-GENERIC.md:13:away
+docs/queue/DOCS-GENERIC.md:15:Next week
+docs/queue/DOCS-GENERIC.md:16:Meetings
+docs/queue/DOCS-GENERIC.md:16:Friday
+docs/queue/DOCS-GENERIC.md:17:next week
+docs/queue/DOCS-GENERIC.md:17:the team
+docs/queue/DOCS-GENERIC.md:17:presenters
+docs/queue/DOCS-GENERIC.md:18:rehearsals
+docs/queue/DOCS-GENERIC.md:18:demonstration
+docs/queue/DOCS-GENERIC.md:21:Presentation
+docs/queue/DOCS-GENERIC.md:21:Presentation
+docs/queue/DOCS-GENERIC.md:22:DECK
+docs/queue/DOCS-GENERIC.md:22:slides
+docs/queue/DOCS-GENERIC.md:22:meeting
+docs/queue/DOCS-GENERIC.md:22:away
+docs/queue/DOCS-GENERIC.md:23:team's
+docs/queue/DOCS-GENERIC.md:27:Friday
+docs/queue/DOCS-GENERIC.md:27:evening
+docs/queue/DOCS-GENERIC.md:28:evening
+docs/queue/DOCS-GENERIC.md:28:the team
+docs/queue/DOCS-GENERIC.md:35:meeting
+docs/queue/DOCS-GENERIC.md:36:Friday
+docs/queue/DOCS-GENERIC.md:36:next week
+docs/queue/DOCS-STRUCTURE-loss-list.md:42:team
+docs/queue/DOCS-SWEEP-inventory.md:21:the team
+docs/queue/DOCS-SWEEP-inventory.md:38:team's
+docs/queue/DOCS-SWEEP-inventory.md:77:evening
+docs/queue/DOCS-SWEEP-inventory.md:91:this week
+docs/queue/DOCS-SWEEP-inventory.md:224:presentation
+docs/queue/DOCS-SWEEP-inventory.md:315:evening
+docs/queue/DOCS-SWEEP-inventory.md:337:team
+docs/queue/DOCS-SWEEP-inventory.md:337:team
+docs/queue/DOCS-SWEEP-inventory.md:343:team
+docs/queue/DOCS-SWEEP-inventory.md:344:team
+docs/queue/DOCS-SWEEP-inventory.md:349:rehearsal
+docs/queue/DOCS-SWEEP-inventory.md:349:rehearsal
+docs/queue/DOCS-SYNC-RELEASE-REVIEW.md:25:this week
+docs/queue/DOCS-SYNC-RELEASE.md:21:this week
+docs/queue/E2E-3.md:8:Rehearsal
+docs/queue/E2E-3.md:16:Rehearsal
+docs/queue/E2E-3.md:21:rehearsal
+docs/queue/ENGINE-CELLS.md:20:WEEKEND
+docs/queue/ESSENTIALS.md:8:presenter
+docs/queue/EVAL-RELEASE-PR.md:22:WEEKEND
+docs/queue/EXACT-UNASKED-FIX-REVIEW.md:19:WEEKEND
+docs/queue/EXACT-UNASKED.md:20:WEEKEND
+docs/queue/FAILED-FRAME-WITHHELD-FIX-2-REVIEW.md:16:WEEKEND
+docs/queue/FAILED-FRAME-WITHHELD-FIX-2.md:11:away
+docs/queue/FAILED-FRAME-WITHHELD-FIX-REVIEW.md:10:away
+docs/queue/FILL-SPLIT.md:12:evening
+docs/queue/FIT-SWITCH-FIX-2-REVIEW.md:22:away
+docs/queue/FIT-SWITCH-FIX-2.md:29:away
+docs/queue/FIT-SWITCH-FIX-2.md:31:Thursday
+docs/queue/FIT-SWITCH-FIX-REVIEW.md:33:Thursday
+docs/queue/FIT-SWITCH-FIX-REVIEW/findings.md:34:Next week
+docs/queue/FIT-SWITCH-FIX-REVIEW/findings.md:34:Friday
+docs/queue/FIX-1.md:10:team
+docs/queue/FIX-1.md:11:team
+docs/queue/FREEZE-E2E.md:14:rehearsal
+docs/queue/GATE-CI.md:20:WEEKEND
+docs/queue/HIDDEN-PAGE-DECODE.md:20:evening
+docs/queue/HTJ2K-REVIEW.md:21:team
+docs/queue/IMPROVE-1-FIX-REVIEW.md:7:WEEKEND
+docs/queue/IMPROVE-1-FIX-REVIEW.md:16:evening
+docs/queue/IMPROVE-1-FIX.md:19:evening
+docs/queue/IMPROVE-1-REVIEW.md:20:evening
+docs/queue/IMPROVE-1.md:15:evening
+docs/queue/IMPROVE-1/candidates.md:232:WEEKEND
+docs/queue/IMPROVE-1/candidates.md:260:evening
+docs/queue/IMPROVE-1/candidates.md:262:evening
+docs/queue/IMPROVE-1/candidates.md:297:away
+docs/queue/IMPROVE-1/candidates.md:338:evening
+docs/queue/IMPROVE-1/candidates.md:382:WEEKEND
+docs/queue/IMPROVE-1/candidates.md:399:WEEKEND
+docs/queue/IMPROVE-1/candidates.md:402:evening
+docs/queue/LARGE-PREVIEW-THEORY.md:26:next week
+docs/queue/LARGE-PREVIEW-THEORY.md:27:next week
+docs/queue/LARGE-PREVIEW-THEORY.md:27:Friday
+docs/queue/LARGE-PREVIEW-THEORY/notes.md:45:this week
+docs/queue/LARGE-PREVIEW-THEORY/notes.md:151:next week
+docs/queue/LARGE-PREVIEW-THEORY/notes.md:176:next week
+docs/queue/LARGE-PREVIEW-THEORY/notes.md:178:Friday
+docs/queue/LARGE-PREVIEW-THEORY/notes.md:178:next week
+docs/queue/LARGE-SERIES-FIND.md:26:next week
+docs/queue/LEDGER-GENERIC.md:7:meetings
+docs/queue/LEDGER-GENERIC.md:7:presentations
+docs/queue/LEDGER-GENERIC.md:7:demonstration
+docs/queue/LEDGER-GENERIC.md:8:audience
+docs/queue/LINK-CALIBRATION.md:12:evening
+docs/queue/MEMORY-LEAK-TRACE-FIX-2-REVIEW.md:16:evening
+docs/queue/MERGE-ALL-PLAN-report.md:215:Wednesday
+docs/queue/MERGE-ALL-PLAN-report.md:218:Friday
+docs/queue/MOBILE-DECODE-REJUDGE.md:21:evening
+docs/queue/MOBILE-OPT-AV1-SOFTWARE.md:23:evening
+docs/queue/MOBILE-OPT-HTJ2K-LOSSY.md:17:away
+docs/queue/NAMES-FIND.md:8:presenter
+docs/queue/NON-CINE-OPTIONS.md:24:team
+docs/queue/NON-CINE-PAGE.md:19:team
+docs/queue/OPT-ROUND-2.md:16:team
+docs/queue/OPT-SIMPLIFY.md:9:presenter
+docs/queue/PACS-PAGE.md:11:team's
+docs/queue/PAGE-RUNS-PROTOCOL-FIX.md:14:WEEKEND
+docs/queue/PAGE-RUNS-VERDICT-FIX-REVIEW.md:17:WEEKEND
+docs/queue/PAGE-RUNS-VERDICT-FIX-REVIEW.md:22:WEEKEND
+docs/queue/PAGE-RUNS-VERDICT-FIX.md:24:WEEKEND
+docs/queue/PAGE-RUNS-VERDICT.md:19:WEEKEND
+docs/queue/PAGES-AFTER-RUNS-REPORTS.md:24:WEEKEND
+docs/queue/PAGES-AFTER-RUNS.md:10:WEEKEND
+docs/queue/PAGES-AFTER-RUNS.md:25:WEEKEND
+docs/queue/PAGES-PASS-FIX-REVIEW.md:17:WEEKEND
+docs/queue/PAGES-PASS-FIX-REVIEW.md:19:evening
+docs/queue/PAGES-PASS-FIX-REVIEW.md:20:WEEKEND
+docs/queue/PAGES-PASS-FIX.md:21:evening
+docs/queue/PAGES-PASS-REVIEW.md:18:team
+docs/queue/PAGES-PASS.md:21:evening
+docs/queue/PAINT-EDGE-ROW/gpu/README.md:16:Away
+docs/queue/PCS-NOTE.md:19:team
+docs/queue/PCS-NOTE.md:19:WEEKEND
+docs/queue/PHASE2-PLAN-FIX.md:17:WEEKEND
+docs/queue/PHONE-BLIND-READ.md:9:evening
+docs/queue/PHONE-CARRY-FIX-REVIEW.md:7:WEEKEND
+docs/queue/PHONE-CARRY-FIX-REVIEW.md:13:WEEKEND
+docs/queue/PHONE-CARRY-FIX-REVIEW.md:16:evening
+docs/queue/PHONE-CARRY-FIX-REVIEW.md:17:WEEKEND
+docs/queue/PHONE-CARRY-FIX.md:13:WEEKEND
+docs/queue/PHONE-CARRY-FIX.md:16:evening
+docs/queue/PHONE-CARRY-FIX.md:17:WEEKEND
+docs/queue/PHONE-CARRY-REVIEW.md:19:evening
+docs/queue/PHONE-CARRY-REVIEW.md:20:WEEKEND
+docs/queue/PHONE-CARRY.md:22:evening
+docs/queue/PHONE-NEXT-PROTOCOL.md:8:evening
+docs/queue/PHONE-READ-3D-REVIEW.md:18:evening
+docs/queue/PHONE-READ-3D.md:23:evening
+docs/queue/PHONE-READ-CODE-CHECK.md:13:evening
+docs/queue/PHONE-READ-FIX-REVIEW.md:17:evening
+docs/queue/PHONE-READ-FIX.md:17:evening
+docs/queue/PHONE-READ-REVIEW.md:19:evening
+docs/queue/PHONE-READ.md:18:evening
+docs/queue/PHONE-ROUND-2-READY.md:22:tomorrow
+docs/queue/PHONE-ROUND-3D.md:9:tonight
+docs/queue/PHONE-ROUND-3D.md:23:tonight
+docs/queue/PHONE-ROUND-3D.md:38:Tonight
+docs/queue/PHONE-ROUND.md:17:SATURDAY
+docs/queue/PHONE-ROUND.md:29:tonight
+docs/queue/PHONE-ROUND.md:47:tonight
+docs/queue/PHONE-ROUND.md:48:SATURDAY
+docs/queue/PHONE-ROUTE-PAGE.md:11:evening
+docs/queue/PHONE-RUN-FIX-REVIEW.md:6:evening
+docs/queue/PHONE-RUN-FIX-REVIEW.md:6:SATURDAY
+docs/queue/PHONE-RUN-FIX.md:4:SATURDAY
+docs/queue/PHONE-RUN-FIX.md:9:SATURDAY
+docs/queue/PHONE-RUN-FIX.md:13:SATURDAY
+docs/queue/PHONE-RUN-OWNER.md:4:SATURDAY
+docs/queue/PHONE-RUN-OWNER.md:9:SATURDAY
+docs/queue/PHONE-RUN-OWNER.md:10:SATURDAY
+docs/queue/PHONE-RUN-OWNER.md:14:SATURDAY
+docs/queue/PHONE-RUN.md:53:asleep
+docs/queue/PHONE-TONIGHT.md:4:TONIGHT
+docs/queue/PHONE-TONIGHT.md:6:TONIGHT
+docs/queue/PR-TRIAGE-report.md:12:away
+docs/queue/PR-TRIAGE.md:10:away
+docs/queue/PREVIEW-PROTOCOL.md:22:next week
+docs/queue/PREVIEW-RUN.md:19:Friday
+docs/queue/PREVIEW-RUN.md:31:next week
+docs/queue/PROGRAM-CLOSE.md:14:evening
+docs/queue/PROGRAM-CLOSE.md:26:team
+docs/queue/PROPOSALS-CONSOLIDATE.md:17:evening
+docs/queue/QUIC-TCP-SOURCES.md:25:Friday
+docs/queue/QUIC-TCP-SOURCES/notes.md:565:this week
+docs/queue/QUIC-TCP-SOURCES/notes.md:567:Friday
+docs/queue/REDTEAM-PROPOSALS.md:4:team
+docs/queue/REDTEAM-PROPOSALS.md:7:team
+docs/queue/REDTEAM-PROPOSALS.md:10:team
+docs/queue/RELEASE-ASKS-FIRST-FIX-REVIEW.md:24:Friday
+docs/queue/RELEASE-ASKS-FIRST-FIX-REVIEW.md:25:next week
+docs/queue/RELEASE-ASKS-FIRST-FIX.md:19:next week
+docs/queue/RELEASE-ASKS-FIRST-FIX.md:24:next week
+docs/queue/RELEASE-ASKS-FIRST-FIX.md:29:Friday
+docs/queue/RELEASE-ASKS-FIRST-FIX.md:30:next week
+docs/queue/RELEASE-FIXES-REVIEW.md:29:Friday
+docs/queue/ROUND2-MEMORY-READ.md:21:slides
+docs/queue/ROUTE-POLICY-REVIEW.md:9:evening
+docs/queue/SIMPLIFY-AUDIT.md:8:this evening
+docs/queue/SIMPLIFY-AUDIT.md:16:Friday
+docs/queue/SIMPLIFY-AUDIT.md:16:next week
+docs/queue/SIMPLIFY-AUDIT.md:24:next week
+docs/queue/SIMPLIFY-AUDIT.md:24:Wednesday
+docs/queue/SIMPLIFY-BUILD-SETTINGS.md:19:rehearsal
+docs/queue/SYSTEM-FLOW-FIX-REVIEW.md:16:Friday
+docs/queue/SYSTEM-FLOW-FIX-REVIEW/re-review.md:29:Friday
+docs/queue/SYSTEM-FLOW-FIX.md:27:Friday
+docs/queue/TRANSPORT-FLAGS-RUN.md:21:WEEKEND
+docs/queue/UNIFIED-SYNC-1126.md:26:WEEKEND
+docs/queue/UNIFIED-SYNC-1127.md:24:WEEKEND
+docs/queue/US-DBT-CARRY-FIX-REVIEW.md:22:WEEKEND
+docs/queue/US-DBT-CARRY.md:26:WEEKEND
+docs/queue/VIEW-DECISION.md:7:Friday
+docs/queue/VIEW-DECISION.md:9:Thursday
+docs/queue/VIEW-FILL-PHONE-DIAGNOSIS.md:10:next week
+docs/queue/VIEW-FILL-PHONE-DIAGNOSIS.md:34:Monday
+docs/queue/VIEW-PAGE.md:15:evening
+docs/queue/WINDOW-REFETCH-DIAGNOSIS.md:40:Friday
+docs/queue/WINDOW-REFETCH-DIAGNOSIS.md:50:next week
+docs/queue/WINDOW-V0-BUILD-FIX-REVIEW.md:26:Friday
+docs/queue/WINDOW-V0-BUILD-REVIEW.md:14:Friday
+docs/queue/WINDOW-V0-BUILD-REVIEW.md:27:Friday
+docs/queue/WINDOW-V0-DESIGN-FIX-REVIEW.md:28:next week
+docs/queue/WINDOW-V0-DESIGN-FIX.md:22:next week
+docs/queue/WINDOW-V0-DESIGN-FIX.md:31:Tuesday
+docs/queue/WINDOW-V0-DESIGN-FIX.md:34:Tuesday
+docs/queue/WINDOW-V0-DESIGN-FIX.md:34:away
+docs/queue/WINDOW-V0-DESIGN-FIX.md:36:Friday
+docs/queue/WINDOW-V0-DESIGN-FIX.md:39:next week
+docs/queue/WINDOW-V0-DESIGN-FIX.md:39:Friday
+docs/queue/WINDOW-V0-DESIGN-FIX.md:40:next week
+docs/queue/WINDOW-V0-DESIGN-REVIEW.md:31:Tuesday
+docs/queue/WINDOW-V0-DESIGN.md:36:Friday
+docs/queue/WINDOW-V0-SWAP-REVIEW.md:27:Friday
+docs/queue/WINDOW-V0-SWAP-REVIEW.md:31:next week
+docs/queue/WINDOW-V0-SWAP.md:32:next week
+docs/queue/WINDOW-V0-SWAP.md:33:Friday
+docs/queue/WINDOW-V0-TIMED.md:24:Friday
+docs/queue/WINDOW-V0-TIMED.md:32:next week
+docs/queue/WINDOW-V1-COMMIT/answer.md:164:next week
+docs/queue/WINDOW-V1-COMMIT/answer.md:189:next week
+docs/queue/WINDOW-V1-DESIGN.md:28:Friday
+docs/queue/WINDOW-V1-DESIGN.md:28:next week
+docs/queue/WINDOW-V1-FAST.md:12:Friday
+docs/queue/WINDOW-V1-TAIL/answer.md:38:slides
+docs/queue/WINDOW-WHOLE-GROUPS-FIX-REVIEW.md:12:WEEKEND
+docs/queue/WINDOW-WHOLE-GROUPS-MEASURE-2.md:14:WEEKEND
+docs/queue/WINDOW-WHOLE-GROUPS-MEASURE-3.md:14:WEEKEND
+docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md:50:WEEKEND
+docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md:57:WEEKEND
+docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md:64:WEEKEND
+docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md:114:WEEKEND
+docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md:276:WEEKEND
+docs/queue/WINDOW-WHOLE-GROUPS-MEASURE/findings.md:284:WEEKEND
+docs/queue/WS-VS-WT-CELLS.md:31:next week
+docs/queue/WS-VS-WT-CELLS/predictions.md:7:next week
+docs/queue/WS-VS-WT-CELLS/predictions.md:7:Friday
+docs/queue/WT-STATUS/claims.md:36:away
