@@ -1228,21 +1228,38 @@ from the rows above):
     not bind: one frame's bytes (0.47 MB at G 1, ~0.17 s at 22 Mbit/s, D) and one decode (133–135 ms on the phone, M),
     about 0.3 s against 2.4 s.
   * *Where it lands: the phone's slider.* `sliceSlider`'s `oninput` shows the thumb's value, so a drag faster than one
-    slice an event already moves as a jump (§13.14 M2): (e) by the step's size, not its time, its V set by the input's
-    event rate and the slider's pixels a slice (neither read: not checked). If the drag is read as a scroll and step 3b
+    slice an event already moves as a jump (§13.14 M2): (e) by the step's size, not its time. Steps an event = the hand's
+    speed ÷ the input's event rate (D; the slider's pixels a slice matter only on a slider shorter than the stack), and
+    the range's `input` events come at most one a displayed frame (A: 60 a second, 120 on a 120 Hz phone; not checked in
+    a browser), so V is that event rate, not the paint rate. *Changed in place by WINDOW-V1-FAST-FIX (2026-12-03, §13.16
+    B2): this read "its V set by the input's event rate and the slider's pixels a slice (neither read: not checked)".* If the drag is read as a scroll and step 3b
     turns it into single steps, the picture trails a whole drag of `dbts_b1` by up to 2.4 s on the phone (D): the
     visible cost the owner's point names. So §9's open reading (a thumb drag: a scroll or a jump) is (e)'s question on
     the phone, and a fast drag read as a jump is (e) under another name, which S1 does not settle either way.
 
   **Recommended: no (e).** DBT: (d) for the wheel and the keys; the thumb as today, a drag of one slice an event a
   scroll (every slice), a faster one a jump, which adds no state and no constant and keeps step 3b's drag half unbuilt.
+  *Its cost on the phone*: the split is at the input's event rate (A, ~60 a second, ~120 on a 120 Hz phone), not at the
+  paint rate, so a drag between the phone's ~21 paints a second and that rate is held as (d) holds it: a 50-slice drag of
+  `dbts_b1` at 40 slices a second takes the hand 1.25 s and the picture 2.4 s, ~1.1 s behind at its end (D, from the
+  cache; more on a first pass). Only a hand above the event rate (the whole stack in under ~0.8 s at 60, ~0.4 s at 120)
+  jumps, and near that rate a drag mixes one- and two-slice events and flips between held and jump event by event, the
+  flipping counted above against (e)'s one-interval reading. The usual hand is far below the phone's ~21: "On average,
+  scrolling speed was 6 (SD=2) slices per second." (S-W, chest CT, volumetric reading, READER §2), so (d) holds a reader
+  only in the tail.
   A clip, if S8 whole is wanted: its keyboard-modifier form (a modifier held, several frames a step), which the reader
   chooses and needs no clock and no V; not for Friday. *The other side*: the owner's point holds where the device
   cannot keep up. On the phone a reader moving faster than ~21 slices a second waits under (d), and (e) keeps the hand's
-  distance there and for a desktop wheel spun hard; for a clip it is S8's acceleration as written; and the reading of a
-  fast thumb drag as a jump already concedes the point for the one input the phone has. Against it: S1 forbids it for
-  DBT in plain words, no source gives a speed past which slices go unseen, the fast paces measured are paces of
-  detection, and a jump reaches the far end in about 0.3 s. **owner** (O1).
+  distance there and for a desktop wheel spun hard; and the reading of a fast thumb drag as a jump concedes the point
+  for the one input the phone has, but only above the event rate: the band from ~21 to ~60 slices a second, where the
+  point bites, still waits under this recommendation (up to ~1.1 s on `dbts_b1`, above). For a clip (e) is not S8's
+  acceleration (B1 above). Against it: S1 forbids it for DBT in plain words, no source
+  gives a speed past which slices go unseen, the fast paces measured are paces of detection, and a jump reaches the far
+  end in about 0.3 s. **owner** (O1). *Changed in place by WINDOW-V1-FAST-FIX (2026-12-03, §13.16 B1 and B2): the other
+  side read "for a clip it is S8's acceleration as written" and gave no band. The corrected costs do not move the
+  recommendation: (e) would release the band only by dropping S1's hold for DBT, which the correction makes no cheaper.*
+  *Since decided, Amendment 9 (the owner, 2026-12-03, `claude/work-ledger:docs/queue-2026-11-30.md`): "One scroll rule
+  for every series." (O1: (d) for both) and "No fixed cap on the scroll's speed."; whether a thumb drag is a scroll or a jump (§9) is not among its decisions.*
 * **O2, DBT views at G 1.** Decides: DEVICE-ROUND-RELEASE's jumps (Amendment 6), and its G-scroll cell timed again after
   step 3, since its G 1 freeze was the backlog, not G 1 (SCROLL-BACKLOG's reading). **Recommended: G 1** (+1.2 % bytes,
   M; system B's two volumes +6–7 %).
@@ -1530,6 +1547,7 @@ behaves as a jump unless the build changes it, which is where your choice on the
   the other side stated; the choice stays the owner's.
 * §13.6 idea 11 kept refused, by name.
 * §13.14's M1 (S8 held whole, the contrast labelled D) and M2 (step 3b says what a thumb drag does) corrected in place.
+  *M1's correction credited (e) with S8's acceleration; corrected by WINDOW-V1-FAST-FIX, §13.17.*
 
 *Plain words.* The owner asked whether, past some speed of the hand, the viewer should stop holding you to every slice
 and just move. Three speeds could mark the line: the device's own painting speed (that is exactly what the DBT standard
@@ -1539,10 +1557,14 @@ fastest reading speed anyone measured, 25 to 30 a second. That last one cuts the
 radiologists were seen to find things, and the standard asks for fast scrolling because motion helps the eye catch
 subtle findings. No source we read says there is a speed past which a slice cannot be seen, so any line would be a
 guess. For DBT the standard's words are plain, so a second speed would depart from it. For ultrasound clips the general
-review profile does ask for a faster, accelerated scroll, and a modifier key is the simpler way to give it. The reader
+review profile does ask for an accelerated scroll, one where a fast hand moves further; a second speed does not give
+that (it only stops holding you, and on a device that cannot keep up it skips the frames that profile asks not to
+skip), and a modifier key is the way to give it. The reader
 who just wants the other end of the stack already has a jump (End, or a tap on the slider), about 0.3 s on the phone
-against 2.4 s of scrolling every slice. The one place your point really bites is the phone's slider, and there today's
-viewer already treats a fast drag as a jump; keeping that is the recommendation.
+against 2.4 s of scrolling every slice. The one place your point really bites is the phone's slider. Today's viewer treats a drag as a jump only when the thumb
+moves more than one slice between two screen refreshes, about 60 slices a second; a drag between ~21 and ~60 a second
+still waits, the picture up to about a second behind the thumb on `dbts_b1`. Keeping today's slider is still the
+recommendation, with that cost. *(Corrected by WINDOW-V1-FAST-FIX, §13.17.)*
 
 ### 13.16 · Re-review (WINDOW-V1-FAST-REVIEW, 2026-12-03)
 
