@@ -30,3 +30,12 @@ three times faster on slow links. The view also looks closer to the final frame:
 detail the screen can still show, and a better painter would not close that gap. So which preview wins depends on how
 the two sizes compare, not on screen geometry alone; that is the rule worth testing on a phone later. The view
 stays the default. Owner decisions: none.
+
+Corrected 2026-12-03 (PREVIEW-RUN-FIX, `preview-vs-preview.md` §12 Fix): the run's own rule, written before it, says that
+when the half-size preview does not win its first picture on all three cells where it applies, the advice is the AV1 view
+there until a phone says otherwise; it won on two and tied on the third, so the advice is **the view**. "Which preview wins
+depends on how the two sizes compare" is an idea found after seeing these rows (from two volumes), to be tested on a phone
+next week, not this run's verdict. Also: on a lossy link the first pictures tied without either side decided (not refuted);
+where the half-size preview does not apply the page costs one round trip more than asking for the exact series directly
+(×1.06–1.07 on the clip, measured); R's prefixes got ~35 Mbit/s, not ~27; and "no stretching costs nothing" is withdrawn:
+a stretched level 2 is 5.4 dB lower in quality, its speed was never timed.
