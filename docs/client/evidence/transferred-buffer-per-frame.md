@@ -78,6 +78,11 @@ variant; `client/viewer/check.mjs` takes `--opts`. Each check was mutated and it
 The module's own default (`false`) is an equivalent mutant under `decoder.js`, which sets it at every start; it is
 what a codec module used alone (`av1.test.mjs`) gets.
 
+*2026-12-03 (MEMORY-CHURN-CLOUD):* a cell like W, within one load on the release's view worker in Chromium only, is measured in
+[`navigation-memory.md`](navigation-memory.md) §7: a cine past the window piled shared frames to 5.0–9.7 GB in 90 s, transferred ones
+stayed at 0.85–1.0 GB, and the fill was not slower. T on Firefox and at 4× is still not run, so the rule below has not adopted it;
+`claude/memory-churn` carries the default flipped, unmerged.
+
 **Smoke, 2026-10-29, one round per arm, no number reported.** The total-time rig on a three-frame set of the
 contract's 16-bit grey codestream (`r50000`, 1×, Chromium), variants `shared` and `transfer`: both complete, every
 frame exact by both checks. The viewer check under `--view worker --opts '{"pixels":"transfer"}'`, filled with a cine
