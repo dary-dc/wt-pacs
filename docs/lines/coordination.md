@@ -1,9 +1,47 @@
 # Coordination
 
-Last verified 2026-11-30 22:45 UTC (§Resume 2026-11-30, evening). The sections from §Goal down are older
+Last verified 2026-12-03 02:40 UTC (§Resume 2026-12-03). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
-## Resume 2026-11-30, evening (read this first)
+## Resume 2026-12-03, 02:40 UTC (read this first)
+
+**Where the plan is.** `docs/queue-2026-11-30.md` on this branch: Amendments 1 to 8 (the owner's answers and the cutoff), the rows in
+order, their briefs. A row's truth is its status file, `docs/queue/<ROW>.md`. §How the coordinator works, below, holds the
+standing rules.
+
+**What runs without anyone.** Three queue workers an hour (local account's routines A, B, C: at :05, :45 and :25) and the
+coordination check (until 12-04 23:59), which may only mark, append, hold and reorder. The queue closes 12-04 23:59.
+
+**The release** is `claude/eval-release`, PR 450 into `main`. In it: the view worker alone, the cache of coded frames, the window's
+off-by-default `?window=v0`, `?delivery=view|exact|level`, `?client=ws`, `?metrics=1`, the documents in the project's own words. Still to
+merge before the cutoff (Amendment 8, 09:30 UTC at the latest): PR 476 (several series; its first page is the list, Amendment 7),
+PR 461 (closed settings), SCROLL-BACKLOG, `claude/fixtures-at-a-glance` (`docs/studies.md`), DEPLOY-STEPS. Not in it: PR 473 (asks first; both
+its arms failed its rule). Then RELEASE-REVIEW, then **the owner merges PR 450, by its number**.
+
+**What the last day found.**
+
+* *A phone over home Wi-Fi* (`docs/queue/DEVICE-ROUND-RELEASE.md`; 60 pairs): the cache works (a reopen downloads nothing of its window);
+  the WebSocket ties WebTransport on first picture and scroll; the exact series alone fills quicker than the view there; groups of one
+  make jumps about 2.5 times earlier but a 25-a-second scroll freezes: the decode queue keeps frames already passed.
+* *The window* (WINDOW-V1-COMMIT, -GROUPS, -KEPT-READ, -READER): an ask needs its own lane and a run it does not end; DBT views in
+  groups of one, clips in groups; the reader's group must decode first; readers scroll DBT at about 9.4 slices a second and
+  our test used 3.3. WINDOW-V1-DESIGN turns them, and the project's earliest designs, into a proposal (theory).
+
+**What a machine or the owner owes**, in order:
+
+1. PR 450's merge, once RELEASE-REVIEW names no blocker.
+2. DEMO-DEPLOY: the release on an internet-reachable host, by `deploy/README.md` (row DEPLOY-STEPS); its name and certificate are the
+   owner's and stay out of this repository.
+3. The laptop's half of DEVICE-ROUND-RELEASE, about 35 minutes (the commands are in its status file).
+4. SEVERAL-SERIES-SETS' series, coded on a machine with the coders (`scripts/demo-series.sh`), then copied to the host.
+5. DEVICE-ROUND-MOBILE's run, once the host answers.
+6. The GPU run and the merges of WT-STATUS and PAINT-EDGE-ROW, after PR 450.
+
+**Open questions for the owner**, with the coordinator's recommendation: an exact frame fetched by itself when the reader rests on a
+slice (on request for now, the automatic one a switch to time); what is shown while a slice is missing (the last one, under its own
+number); whether the public history that held team wording stays (later).
+
+## Resume 2026-11-30, evening (older, kept for its decisions)
 
 A session that coordinates wt-pacs starts here, in the cloud or on a machine: **everything it needs is on `origin`**.
 Coordination runs in a remote (cloud) session with no memory between sessions, so **every new owner word or
