@@ -33,8 +33,8 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   `c5b811b9b`; Amendment 13 of `claude/work-ledger:docs/queue-2026-11-30.md`): the rule in
   [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request; the cost of one exact decoder in
   [`../client/evidence/a-slice-asked-exact.md`](../client/evidence/a-slice-asked-exact.md). LOSSLESS-STAYS-REVIEW next; merged only on the owner's word.
-  It conflicts with `claude/visit-report` (PR 483) on one line, the button's click; `claude/device-round-3`'s
-  `lab/devices/release-page.js` `losslessTwice` waits for the button on its second press, which no longer shows.
+  It conflicts with `claude/visit-report` (PR 483) on one line, the button's click; `claude/device-round-3:lab/devices/release-page.js`'s
+  `losslessTwice` waits for the button on its second press, which no longer shows.
 
 * **The scroll's backlog** (SCROLL-BACKLOG, 2026-12-03, `claude/scroll-backlog`, a draft PR into `claude/eval-release`):
   `downloader.js`'s `serveKept`: at G = 1 the cache read no further ahead than the decoders take; a frame read for a want and
