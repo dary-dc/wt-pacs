@@ -4,6 +4,8 @@
 //   NODE_PATH=$(npm root -g) node lab/viewer/frame-slots-why.mjs DIR ROUNDS CINE_S NAME=TREE[@OPTS_JSON][#SERIES] ... >> rows.jsonl
 //     DIR as scripts/demo-series.sh wrote it; TREE a checkout whose scripts/demo-pair.sh serves it; OPTS the page's lab `opts`;
 //     SERIES an optimal-quality id (default dbts_b1-q8-g1), or `exact:ID` to serve ID's exact HTJ2K series alone
+//   CDP=http://127.0.0.1:9222 drives a phone's Chrome instead (adb forward tcp:9222 localabstract:chrome_devtools_remote; adb reverse
+//     tcp:8765 tcp:8765; DIAL=the laptop's address): no PSS and no forced collection there, the dumps alone. frame-slots.md §7.4
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { execFileSync, spawn } from "node:child_process";
@@ -18,8 +20,9 @@ const ARMS = named.map((a) => {
 });
 const SAMPLE_MS = 3000;
 
-/** PSS in MiB of every Chromium process of a kind (`renderer`, `gpu-process`). */
+/** PSS in MiB of every Chromium process of a kind (`renderer`, `gpu-process`); null for a phone's. */
 function pss(kind) {
+  if (process.env.CDP) return null;
   let mib = 0;
   for (const pid of readdirSync("/proc").filter((d) => /^\d+$/.test(d))) {
     try {
@@ -99,12 +102,12 @@ function allocators(events, nth) {
 
 async function load(arm, round, k) {
   await serve(arm.tree, arm.series);
-  const browser = await chromium.launch({ args: ["--js-flags=--expose-gc"] });
+  const browser = process.env.CDP ? await chromium.connectOverCDP(process.env.CDP) : await chromium.launch({ args: ["--js-flags=--expose-gc"] });
   const cdp = await browser.newBrowserCDPSession();
   const events = [];
   cdp.on("Tracing.dataCollected", (e) => events.push(...e.value));
   await cdp.send("Tracing.start", { traceConfig: { includedCategories: ["disabled-by-default-memory-infra"], excludedCategories: ["*"], memoryDumpConfig: { triggers: [] } } });
-  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  const page = process.env.CDP ? await browser.contexts()[0].newPage() : await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const opts = arm.opts ? `&opts=${encodeURIComponent(JSON.stringify(arm.opts))}` : "";
   const t0 = Date.now();
   await page.goto(`http://127.0.0.1:8765/?load=${k}${opts}`);
@@ -131,8 +134,9 @@ async function load(arm, round, k) {
     await page.evaluate(() => document.getElementById("cine").click());
     await page.waitForTimeout(5000);
     await sample("after");
-    await page.evaluate(() => gc());
-    for (const w of page.workers()) await w.evaluate(() => gc()).catch(() => {});
+    const collect = () => typeof gc === "function" && gc();
+    await page.evaluate(collect);
+    for (const w of page.workers()) await w.evaluate(collect).catch(() => {});
     await page.waitForTimeout(2000);
     await sample("gc");
   }
@@ -140,7 +144,7 @@ async function load(arm, round, k) {
   await cdp.send("Tracing.end");
   await done;
   samples.forEach((s, i) => (s.allocators = allocators(events, i)));
-  await browser.close();
+  await (process.env.CDP ? page.close() : browser.close());
   return row;
 }
 
