@@ -170,9 +170,12 @@ async function stripOnAPhone(name, url) {
       return { width: innerWidth, right: Math.max(...[...counts.children].map((e) => box(e).right), box(counts).right), text: counts.textContent,
         above: line.bottom <= bar.top + 0.5 && line.top >= 0, line: Math.round(line.bottom), bar: Math.round(bar.top) };
     });
-    // The line moves once the bar's resize is observed, a frame after the tap; a check that fails waits its 5 s.
-    const settled = (unfolded) => tab.waitForFunction((u) => document.getElementById("bar").classList.contains("unfolded") === u
-      && !!document.getElementById("strip").style.bottom === u && document.getElementById("counts").textContent.includes("on the way") === u, unfolded, { timeout: 5000 }).catch(() => {});
+    // The line follows the bar's resizes, a frame after each, and a fill still running can grow the bar again: wait for it above; a check that fails waits its 5 s.
+    const settled = (unfolded) => tab.waitForFunction((u) => {
+      const [line, bar] = ["strip", "bar"].map((id) => document.getElementById(id));
+      return bar.classList.contains("unfolded") === u && !!line.style.bottom === u && document.getElementById("counts").textContent.includes("on the way") === u
+        && line.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top + 0.5;
+    }, unfolded, { timeout: 5000 }).catch(() => {});
     await tab.tap("#strip");
     await settled(true);
     const open = await boxes();
