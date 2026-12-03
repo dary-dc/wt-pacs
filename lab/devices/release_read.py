@@ -99,6 +99,7 @@ def measures(r):
         known = [w for w in ms if w is not None] or [float("inf")]
         out[f"{name}: median wait, ms"] = (median(w if w is not None else max(known) for w in ms), REFRESH_MS)
         out[f"{name}: longest wait, ms"] = (max(known), REFRESH_MS)
+        out[f"{name}: the last step's wait, ms"] = (ms[-1] if ms[-1] is not None else max(known), REFRESH_MS)
         out[f"{name}: steps over {LATE_MS} ms"] = (late(ms), 1)
         out[f"{name}: frames passed by unpainted"] = (passed_by(p["steps"], p["paints"]), 1)
     return out

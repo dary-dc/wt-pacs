@@ -117,6 +117,10 @@ class Rows(unittest.TestCase):
         line = next(x for x in self.printed(rows).splitlines() if "Lossless on frame 0" in x)
         self.assertIn("+750", line)
 
+    def test_a_scroll_reads_its_last_steps_wait_for_its_picture(self):
+        scroll = lambda last: [{"step": "f40", "steps": [[1, 0, False], [2, 40, False]], "paints": [[1, 30, 1, "wire"], [2, 40 + last, 1, "wire"]]}]
+        self.assertEqual(read.measures(row("F", 0, "g8", phases=scroll(250)))["scroll to the end, 25 frames a second: the last step's wait, ms"][0], 250)
+
     def test_every_frame_arrived_is_read_and_one_never_arrived_is_the_slowest(self):
         whole = lambda ms: [{"step": "whole", "wholeMs": ms, "frames": 50}]
         rows = [r for p in range(8) for r in (row("F", p, "g8", phases=whole(5000 + p)), row("F", p, "g1", phases=whole(5100 + p)),
