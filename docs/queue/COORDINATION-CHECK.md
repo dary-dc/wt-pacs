@@ -111,3 +111,13 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk for the close (12-04 23:59): about 23 rows left, about one worker-hour each; at three workers an hour they fit, slack thin if more fix loops open.
 * Open PRs into `claude/eval-release`: 480 and 473, each reviewed (473 stays out by its rule); every review naming a blocker has its fix rows.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed (PR 450 not merged, so FIXTURES-GLANCE-REVIEW stays held).
+
+## 2026-12-03 17:55 UTC
+* Done since 13:55: WINDOW-V1-FAST-FIX and -FIX-REVIEW, PREVIEW-RUN-FIX, WINDOW-ONE-PAGE, -REVIEW (B1, B2) and -FIX, LIST-ONE-ROW-FIX and -FIX-REVIEW (no blocker), WINDOW-TWO-DESIGNS, MEMORY-CHURN-CLOUD, -REVIEW, -FIX, -FIX-REVIEW (no blocker), SCROLL-UX, SCROLL-FEEL, VIEW-FEEL, WINDOW-RULES, -REVIEW, -FIX, -FIX-REVIEW (no blocker), FRAME-RING, -REVIEW (B1, B2), WINDOW-STRIP (PR 481), -THIN, -REVIEW (B1; fix rows), VISIT-REPORT (PR 483), PHONE-WARM-READ.
+* Nothing has merged into `claude/eval-release` since RELEASE-REVIEW's doc commits (tip `c5b811b9b`); PR 450 still open. Amendment 7 holds on the tip: no route changed since 07:39.
+* Running: FRAME-RING-WHY (heartbeat 17:48), DEVICE-ROUND-RELEASE (local). No `started` row is 2 h without a commit.
+* Due, unclaimed: VISIT-REPORT-REVIEW (latest 12-04 04:00), WINDOW-STRIP-FIX and its review, VIEW-FEEL-REVIEW, WINDOW-ONE-PAGE-FIX-REVIEW, PREVIEW-RUN-FIX-REVIEW, PR-450-READ-REVIEW; FRAME-RING-FIX waits on FRAME-RING-WHY's word.
+* At risk: PHONE-BUILD-M5-REVIEW (latest 12-04 12:00) still waits on its PR being opened by the owner's hand.
+* At risk for the close (12-04 23:59): about 23 rows left (eight above, fifteen Amendment 5 rows); at three workers an hour they fit; what is open at the close moves to `docs/queue-2026-12-05.md`, which no worker reads yet.
+* Open PRs into `claude/eval-release`: 473, 480, 481 reviewed; 483 has VISIT-REPORT-REVIEW; 482 (a second read of PR 450) had no reviewing row.
+* Changed: PR-450-READ-REVIEW appended (row after VISIT-REPORT-REVIEW, brief at the end); nothing held, nothing marked stalled, no row moved, no status file removed (PR 450 not merged).
