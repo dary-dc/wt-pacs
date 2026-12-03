@@ -102,13 +102,18 @@ function allocators(events, nth) {
 
 async function load(arm, round, k) {
   await serve(arm.tree, arm.series);
-  const browser = process.env.CDP ? await chromium.connectOverCDP(process.env.CDP) : await chromium.launch({ args: ["--js-flags=--expose-gc"] });
+  const browser = process.env.CDP ? await chromium.connectOverCDP(process.env.CDP) : await chromium.launch({ args: [`--js-flags=--expose-gc ${process.env.WHY_JSFLAGS ?? ""}`] });
   const cdp = await browser.newBrowserCDPSession();
   const events = [];
   cdp.on("Tracing.dataCollected", (e) => events.push(...e.value));
   await cdp.send("Tracing.start", { traceConfig: { includedCategories: ["disabled-by-default-memory-infra"], excludedCategories: ["*"], memoryDumpConfig: { triggers: [] } } });
   const page = process.env.CDP ? await browser.contexts()[0].newPage() : await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const opts = arm.opts ? `&opts=${encodeURIComponent(JSON.stringify(arm.opts))}` : "";
+  // A tree patched with frame-slots-why-log.patch logs each decode's slot wait and time; kept in the row.
+  const logged = [];
+  const hear = (m) => /^why(-wc|-av1)? /.test(m.text()) && logged.push({ what: m.text().split(" ")[0], ...JSON.parse(m.text().split(" ").slice(1).join(" ")) });
+  page.on("console", hear);
+  page.on("worker", (w) => w.on("console", hear));
   const t0 = Date.now();
   await page.goto(`http://127.0.0.1:8765/?load=${k}${opts}`);
   await page.waitForFunction(() => /fill \d+ ms|error:/.test(document.getElementById("status")?.textContent ?? ""), null, { timeout: 180000 });
@@ -144,6 +149,7 @@ async function load(arm, round, k) {
   await cdp.send("Tracing.end");
   await done;
   samples.forEach((s, i) => (s.allocators = allocators(events, i)));
+  if (logged.length) row.decodes = logged;
   await (process.env.CDP ? page.close() : browser.close());
   return row;
 }

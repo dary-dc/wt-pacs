@@ -1,0 +1,52 @@
+diff --git a/client/decode/av1-webcodecs.js b/client/decode/av1-webcodecs.js
+index 4820019dd..30c8aa18d 100644
+--- a/client/decode/av1-webcodecs.js
++++ b/client/decode/av1-webcodecs.js
+@@ -127,7 +127,9 @@ function decoder(length) {
+           if (unit.key) await before;
+           continues(last, unit);
+           sent = true;
++          const why0 = performance.now();
+           frame = await send(bytes, unit);
++          const why1 = performance.now();
+           if (!(await before) && !unit.key) continues(null, unit);
+           if (mid) {
+             last = { gen: unit.gen, index: unit.index };
+@@ -137,6 +139,7 @@ function decoder(length) {
+             await new Promise((r) => setTimeout(r, 0));
+           }
+           const pic = await readFrame(frame, seq);
++          console.log("why-wc " + JSON.stringify({ i: unit.index, sendMs: Math.round(why1 - why0), readMs: Math.round(performance.now() - why1) }));
+           if (!mid) {
+             await vd.flush();
+             held = false;
+diff --git a/client/decode/av1.js b/client/decode/av1.js
+index 2b629b86e..00401b789 100644
+--- a/client/decode/av1.js
++++ b/client/decode/av1.js
+@@ -57,8 +57,12 @@ export async function decodeFrame(bytes, unit = { key: true }, avoid, out) {
+   let { wc, refusal } = await route(payload, top, unit, avoid);
+   if (wc) {
+     try {
++      const why0 = performance.now();
+       const [t, l] = await Promise.all([wc.picture(top, unit, "top", low ? undefined : out), low && wc.picture(low, { key: true }, "low")]);
+-      return { ...(l ? merge(t, l, payload, unit.slot) : end(begin(t, payload, unit.slot), l)), route: "av1-webcodecs" };
++      const why1 = performance.now();
++      const placed = l ? merge(t, l, payload, unit.slot) : end(begin(t, payload, unit.slot), l);
++      console.log("why-av1 " + JSON.stringify({ pictureMs: Math.round(why1 - why0), placeMs: Math.round(performance.now() - why1), split: Boolean(l), slot: Boolean(unit.slot) }));
++      return { ...placed, route: "av1-webcodecs" };
+     } catch (e) {
+       if (avoid === "av1-dav1d") throw e;
+       refusal = e?.message ?? String(e);
+diff --git a/client/decode/decoder.js b/client/decode/decoder.js
+index c6c4c17ed..1c3f6a45f 100644
+--- a/client/decode/decoder.js
++++ b/client/decode/decoder.js
+@@ -89,6 +89,7 @@ async function decode(m, next) {
+   try {
+     const r = await checked(m, await codec.decodeFrame(m.bytes, m, undefined, next));
+     stamps.decodeEnd = now();
++    console.log("why " + JSON.stringify({ i: m.index, waitMs: stamps.slotWaitMs ?? 0, decodeMs: Math.round(stamps.decodeEnd - stamps.decodeStart), at: Math.round(stamps.decodeEnd) }));
+     if (s && r.sab !== slots.buffer) {
+       letGo(s);
+       s = null;
