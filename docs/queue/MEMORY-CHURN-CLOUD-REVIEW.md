@@ -53,7 +53,7 @@ blocks on a SharedArrayBuffer with Atomics.wait), so the requirement stays and i
 * Tests and mutants: decoder.test.mjs passes; 7 mutants of frame-buffer.js and decoder.js, 6 killed (always shared, always
   transferred, no transfer list, the old setting's name, the setting not reset at a start, the post without its list), 1
   equivalent (the module default). consumer, controller, levers, av1 tests pass.
-* The wasm client's viewer check, which the row could not run: wasm-pack 0.13 built client/transport/wasm/pkg here;
+* The wasm client's viewer check, which the row could not run: wasm-pack 0.15.1 built client/transport/wasm/pkg here;
   client/viewer/check.mjs on the gate's grey-16 series (3 frames, HTJ2K): wasm and ts, each --cine, --fill 0 and --cine with
   pixels "shared": all six "every frame complete, exact and drawn". Limit: 3 HTJ2K frames, no AV1 view, no window slide.
 * §7.2's medians: fill 2 019 → 1 640.5 ms (×0.84, 0.79–0.91, 8 of 8) on dbts_b1; 1 547.5 → 1 580.5 ms (×1.03, 3 of 8 faster)
