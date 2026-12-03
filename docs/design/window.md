@@ -25,40 +25,46 @@ WINDOW-BLIND-DESIGN, WINDOW-TWO-DESIGNS and SCROLL-UX (`claude/work-ledger` `159
 2. The frames around the reader: the way the reader is going first, a short tail behind; at rest, nearest first on both sides.
 3. The rest of the series, in the reader's path, kept on the device as coded bytes and not decoded.
 
-A lower rank never starts while a higher one is owed. Work it already handed over is not called back, and every queue keeps
-that work small (the last rule below).
+A lower rank never starts while a higher one is owed, with one reach for R0: the exact frame holds R3 (the background
+download, Amendment 12) and not R1 or R2, which are what the reader sees while it comes. A frame that cannot come is owed no
+more (the last *never*). Work already handed over is not called back, and every queue keeps that work small (N-bound).
 
 **What never happens.**
 
-* **Decoded frames past the memory limit** (256 MiB, the owner's line, Amendment 2), at any moment, including memory not yet
-  collected.
-* **A frame downloaded twice.** A frame on the device is read from the device. Two exceptions: a frame that fails its check,
-  which is asked again once, and a frame the device's store refused to keep.
-* **A picture under another slice's number.** Every label names the frame painted.
+* **Frame bytes past the memory limit** (256 MiB, the owner's line, Amendment 2): decoded frames, coded frames waiting for their
+  write to the store, and coded frames kept in memory where the store refused, counted together, at any moment, in memory the
+  code owns. The order shares it: R1 and R2's decoded frames first; then the writes waiting, at most one decoded frame's bytes
+  (17.0 MB on `dbts_b1`), past which the oldest write goes without waiting for a quiet moment; R3 in memory only in what is left.
+* **A frame downloaded twice.** A frame on the device is read from the device. Two exceptions: a kept copy that fails its check,
+  asked again once, and a frame the device's store refused to keep. An exact frame that fails its check over the wire is a
+  refusal: never asked again.
+* **A picture under another slice's number.** Every label names the frame painted, or says the slice is missing.
 * **_Lossless_ unchecked.** The mark shows only after the exact frame's digest matched. A kept frame is checked when it is
   read and when it is first decoded (O5, Amendment 12).
-* **A slice passed unseen at a reader's pace** (Amendment 11).
-* **A lower rank holding a higher one longer than the work already handed over.** Each queue takes at most: the wire, one
-  congestion window; the decoders, two frames each; the store, one write; the paint, one frame.
+* **A slice passed unseen at a reader's pace**: up to 9.4 slices a second, the DBT mean (derived from published sources,
+  WINDOW-V1-READER §2; CT and MR readers 5.4 to 9.4). Faster is the fast scroll's case, left to choose.
+* **A reader held by a slice that cannot come.** A frame refused, or lost twice (`store.js` `withheld`), is shown missing under
+  its own number and the reader passes it.
+* **A lower rank holding a higher one longer than the work already handed over.** Each queue takes at most: the wire, what the
+  client has handed the transport (a send cap's bytes; the browser shows no congestion window, and the link's own queue is
+  beyond any code); the decoders, two frames each; the store, one write. The CPU under them keeps no order: the decoders' count
+  is its bound (theory, not measured on a phone).
 
 **What is left to choose.** None of these changes the order:
 
 * **How far rank 3 runs.** Off today; 30 s of the link is proposed (decision 2 below).
-* **How the wire keeps its bound.** Either the send cap that follows the congestion window (a lab flag, measured) or ranked
-  streams (O4, held).
+* **How the wire keeps its bound.** Either the send cap (a lab flag, measured) or ranked streams (O4, held).
 * **How rank 2 splits around a moving reader.** A tail of 6 on `dbts_b1` is recommended (WINDOW-V1-TAIL).
-* **What a scroll faster than the device paints feels like.** Provisional until it is tried by hand (Amendment 12). SCROLL-UX
+* **What a scroll faster than 9.4 slices a second feels like.** Provisional until it is tried by hand (Amendment 12). SCROLL-UX
   recommends every slice, the hand held to the paint.
 * **Whether a thumb drag on the slider is a scroll or a jump** (decision 4).
 * **Groups and quantizer by modality** (from 2026-12-05).
-
-The first rank-0 consequence, decided (Amendment 12): **the exact frame pauses the background download**.
 
 ## Every case, from the rules
 
 The cases of the three texts (`ask-model.md` §13.2, WINDOW-BLIND-DESIGN §5, WINDOW-TWO-DESIGNS). A far jump is not a case
 (Amendments 11 and 12). Rules are cited by rank (R0 to R3) or by their *never* (N-memory, N-twice, N-label, N-lossless,
-N-pace, N-bound).
+N-pace, N-missing, N-bound).
 
 | case | what the rules give | rules |
 | --- | --- | --- |
@@ -67,16 +73,17 @@ N-pace, N-bound).
 | **turn** | the tail is already decoded, so the first steps back cost nothing. Each step after the tail is one decode from the device (R3 kept it), never the network | R2, R3 |
 | **burst** (8 slices at 25/s, then a 0.4 s rest) | drawn from the decoded frames ahead; the rest refills R2 from the device | R2, R3 |
 | **rest** | R1 and R2 are held, so R3 runs. The exact frame comes only on a press | R3, R0 |
-| **the exact press during a download** | R0 goes first. Nothing new below it is asked until it lands (the pause). What the wire already holds goes first, within N-bound | R0, N-bound |
+| **the exact press during a download** | R0 goes first. Nothing new of R3 is asked until it lands (the pause); R1 and R2 go on, so a press before the slice's view arrives does not delay its first picture. What the wire already holds goes first, within N-bound | R0, N-bound |
 | **leaving an exact frame in flight** | it stops being R0. Its bytes on the wire are not called back (one checked codestream; part of one is worth nothing, `ask-model.md` §13.6 idea 9) | R0, N-bound |
 | **cine** | a scroll on a clock: R1 is the frame due, R2 the frames ahead in the clock's direction. At the file's rate, within what the device paints, every frame is shown. Faster than the device paints is the fast scroll's case (left to choose) | R1, R2, N-pace |
 | **a scroll faster than the device paints** | N-label and N-pace bound it. What is shown in between is provisional (SCROLL-UX's promises: the number is the picture; at a reading pace every slice; when the hand stops, the reader is there; the picture moves with the hand) | N-label, N-pace; left to choose |
 | **a kept frame fails its check** | dropped and asked once more, at its rank | N-lossless, N-twice |
-| **a series larger than memory** (`dbts_b1`, `dbts_c1`) | R2 is bounded by N-memory; R3 by the store and the cap, never by memory (Amendment 9) | N-memory, R3 |
+| **a slice that cannot come** (refused, or lost twice) | owed no more; shown missing under its number; the reader, held to what is painted, passes it (`controller.js` already paints a withheld frame as nothing) | N-missing, N-label, N-pace |
+| **a series larger than memory** (`dbts_b1`, `dbts_c1`) | R2 is bounded by N-memory, less the writes waiting (at most one decoded frame); R3 by the store and the cap, never by memory (Amendment 9) | N-memory, R3 |
 | **a series that fits** (`dbts_a1`, the clips) | R2 is the whole series; R3 is empty | R2 |
 | **a reader who leaves early** | R3 has cost what it sent, up to the cap | R3; the cap is left to choose |
 | **a lost session** | **not answered by the order alone.** Smallest rule to add: *a lost session is reopened and the order served again from what the device holds* (today's reopen, `downloader.js`: "a reopen's opening run asks nothing kept"). A frame cut off mid-way crosses again: a frame downloaded twice in the bytes, not in what is kept | added rule |
-| **a full store, or the browser's quota refused** | **not answered by the order alone.** Smallest rule to add: *R3 runs only into room the store grants* (today `cache.room()` in `serveKeep`). Past that, the window falls back to R2 alone, and a frame that left memory is asked again (N-twice's second exception) | added rule |
+| **a full store, or the browser's quota refused** | **not answered by the order alone.** Smallest rule to add: *R3 runs only into room the store grants* (today `cache.room()` in `serveKeep`). Past that, R3 stays in memory only in what N-memory's one limit leaves after R1, R2 and the writes, and a frame that left memory is asked again (N-twice's second exception) | added rule |
 | **several series** | **not answered by the order alone.** Smallest rule to add: *the series on screen owns the order; a series left is dropped from it.* Today one series is open at a time (`/?series=`). Fetching the next series in spare link time (WINDOW-BLIND-DESIGN §6) is R3 carried past the series' end: not designed | added rule |
 | **the WebSocket client** (`?client=ws`, off) | one ordered byte stream: what is written cannot be overtaken, so N-bound needs the send cap there | N-bound |
 
@@ -89,8 +96,8 @@ what that queue has already accepted.
 | --- | --- | --- | --- |
 | **the wire** (client asks → server planner → transport → the link's own queue) | the client asks in rank order; the server serves a run in its order; the exact frame has its own connection, so R0 over R1–R3 holds by the client asking nothing lower while it is owed | bytes already written to the transport, plus the link's own queue | up to 6 MiB written ahead on the shared stream, 2.5 s of a 20 Mbit/s link (derived). With the send cap: ~0.94 MB, 0.15 s on LTE and 1.25 s on the lossy link (derived, WINDOW-V1-COMMIT §5). Ranked streams would leave only the link's own queue (theory) |
 | **the decoders** | frames are handed over in the want's order; the reader's frame first (§13.4 step 4) | the frame each decoder holds and the one queued behind it: two decode times, ~0.27 s on the phone (derived, 134 ms a frame) | 3 decoders × 2 outstanding (`perDecoder`). The reader's frame first is not built. `?window=v0` handed the whole window at once on a read-back (measured, KEPT-READ) |
-| **the store** (the device's file store) | reads are made in the want's order; writes go first-come on arrival | one write in progress | writes on arrival after a decode that did not fail; R3's frames on arrival (`keepAhead`); each read is checked by its XXH3 |
-| **memory** (the decoded set) | what the want ranks last is let go first (`store.js`) | nothing: a frame let go loses its pixels, never its coded bytes | holds in count; broken in bytes (below) |
+| **the store** (the device's file store) | reads are made in the want's order; writes go first-come, each after a quiet moment, or at once past N-memory's bound on the writes waiting | one write in progress | each write waits for `quiet()` (`downloader.js` `isQuiet`: nothing of the decode part owed, no ask queued, every decoder idle), one at a time; nothing bounds the wait (`waitingPeak` reported, not bounded); each read is checked by its XXH3. On the round's phone, coded writes kept up during a fill, 9.9 MB/s (measured, cell S) |
+| **memory** (every frame byte, N-memory) | outside the want first, then the farthest; at equal distance it should be the one behind the reader's way | nothing: a frame let go loses its pixels, never its coded bytes | decoded: holds in count, broken in bytes; at equal distance `store.js` `#farthest` lets go the earlier (below); coded: counted apart (below) |
 | **the paint** | only the frame under the reader is painted; requests are coalesced | one paint in flight | one in flight, one waiting (`controller.js` `repaint`) |
 
 ## Where today's code breaks a rule
@@ -98,12 +105,14 @@ what that queue has already accepted.
 | rule | where | the break | its fix |
 | --- | --- | --- | --- |
 | N-memory | the view's decoded frames, shared buffers | a cine on `dbts_b1-q8-g1` piles uncollected frames: 2.1–2.3 GB of renderer memory after 10 s, 5.0–9.1 GB after 90 s (measured, MEMORY-CHURN-CLOUD, one cloud host) | the ring of slots (FRAME-RING, running). Transferred buffers only if the ring is not reviewed in time (Amendment 12) |
+| N-memory, coded bytes | `cache.js`: `pending` waits for `quiet()`, which a read on a link or phone slower than the reader never reaches; `MEMORY_BYTES` keeps coded frames where the store refused | the writes waiting can grow to the series' coded size (23.2 MB view, 107 MB exact on `dbts_b1`, derived; read in code); a full store adds 256 MiB coded **beside** the decoded 256 MiB | one limit for both; past one decoded frame's bytes waiting, the oldest write goes without waiting for quiet |
 | N-label | `viewer.js` `status()`: `frame ${view.current + 1}`; `controller.js` sets `current` to the step asked | while the asked frame is not here, the canvas keeps the last frame painted under the asked frame's number (read in code, not seen in a browser) | `ask-model.md` §13.4 step 1 |
 | N-pace | `controller.js`: a step sets `current` to the hand's target at once | at a reader's pace on a first pass over a slow link, slices the link has not brought are passed unpainted (derived: 5.4 arrive a second at 20 Mbit/s against 9.4 asked). From the cache the phone keeps up (derived, SCROLL-UX) | the reader held to what is painted (§13.4 step 3b) |
 | N-twice | the wire: an ask ends the run, and the client re-asks the rest (`refill: "head"`) | frames already in flight cross again: ~1.5 frames, +0.4 s of fill at DEEP18 (fitted, WINDOW-V1-COMMIT §4); `downloader.js` names "a head that crossed on the run and on its ask" | a run an ask does not end (§13.4 step 7; `--fill-resumes-after-asks`, lab) |
 | N-bound, the wire | the shared stream, the browser's credit | up to 6 MiB in front of an ask. Under `?window=v0`, a far jump waited ×3.51 on LTE and ×4.59 on the lossy link (measured, WINDOW-V0-TIMED) | the send cap, or ranked streams (left to choose) |
 | R0 over R3 | `serveKeep` checks no exact ask | under `?window=v0` the exact frame shares the link with the kept part, up to about twice as slow (theory). The release's default is untouched: R3 is off | the pause (Amendment 12): `serveKeep` waits while an exact ask is owed |
 | R2, ahead first | `wantFrom` at groups of one: `c + d` before `c − d` for every direction | moving backwards, the frame behind the reader's direction is asked and decoded before the one it is going to, at each distance (read in code) | the order takes the direction (§13.4 step 5) |
+| R2, ahead first, in memory | `store.js` `#farthest`: at equal distance from the reader, the earlier frame goes first | moving backwards, the frame ahead is let go and the one behind kept (read in code) | at equal distance, let go the one behind the reader's way (`toward`) |
 | R2's decoders, reader first | `pump` hands frames in the want's order, the reader's not first | on a read-back the reader's frame waits behind the window (measured, KEPT-READ: 376 against 170 ms with the lab's lever H, `dbts_c1`, one host) | §13.4 step 4 |
 
 The rules hold today for *Lossless* (`controller.js`: the mark only when the exact frame's `exact === true`), for a kept frame
@@ -256,14 +265,16 @@ nothing of the rules was built, run or timed.
 
 ## In plain words
 
-The window is now four ranks and six things that never happen.
+The window is now four ranks and seven things that never happen.
 
 **The ranks.** The exact frame you asked for comes first. Then the slice you are on. Then the slices around you, ahead
 first. Then, in the background, the rest of the series, stored compressed on the phone.
 
-**What never happens.** Memory never goes past its limit. A slice is never fetched twice. A label never names a slice
-other than the one on screen. *Lossless* never shows unchecked. A slice is never skipped at a reading pace. Something
-less important never holds up something more important for longer than the little already handed over.
+**What never happens.** Memory never goes past its limit, counting the compressed slices waiting to be stored as well as
+the pictures. A slice is never fetched twice. A label never names a slice other than the one on screen. *Lossless* never
+shows unchecked. A slice is never skipped at a reading pace (up to about 9 a second). A slice that can never arrive never
+freezes the reader: it shows as missing and the reader moves on. Something less important never holds up something more
+important for longer than the little already handed over.
 
 **The cases.** Opening, reading, turning back, a short burst, resting, pressing for the exact frame, cine and a large
 series each follow from these rules in one line (the table above).
@@ -273,16 +284,18 @@ series. The table names the smallest rule for each, and today's code already beh
 also leave a few choices open: how much to download beyond memory, how to keep the network's backlog small, how many slices
 to keep behind you, what a very fast flick looks like, and whether dragging the slider is a scroll or a jump.
 
-**Where today's viewer breaks a rule.** It does so in about eight places:
+**Where today's viewer breaks a rule.** It does so in about ten places:
 
 * memory during cine, measured at several gigabytes;
+* compressed slices waiting in memory for their write, unbounded on a slow link;
 * the slice number while a slice is late;
 * skipped slices on a slow first pass;
 * a few slices sent twice after each request;
 * up to 6 MiB of earlier data in front of a request;
 * the exact frame not pausing the background download;
 * the direction ignored when moving backwards;
-* the slice under you not decoded first.
+* the slice under you not decoded first;
+* the memory clean-up keeping the slice behind instead of the one ahead when reading backwards.
 
 Each break has its fix named, and most of those fixes are already designed rows.
 
@@ -417,3 +430,46 @@ a reading pace" needs its number (about 9 slices a second on this page), plus a 
 one, holding the reader until the slice shows would freeze the viewer on it. Smaller points: whether the exact frame pauses only
 the background download or everything below it; the processor shared by every decoder; and the memory clean-up keeping the slice
 behind instead of the one ahead when reading backwards.
+
+## Fixed (WINDOW-RULES-FIX, 2026-12-03)
+
+*By a session that wrote neither the page nor its review. Read: this page and §Review (WINDOW-RULES-REVIEW) at `b1b754bcb`;
+`claude/work-ledger` at `d99a7a30d` (Amendments 2, 9 to 12; WINDOW-V1-READER); the code at `claude/eval-release` `c5b811b9b`
+(`transport/cache.js`, `transport/downloader.js` `isQuiet`, `view/store.js` `withheld` and `#farthest`, `view/controller.js` the paint
+loop and `#paintable`). Docs only; nothing built, run or timed. Fixtures: none run; the page's own (`dbts_b1`, the largest).*
+
+* **B1**, in the rules: N-memory is now **one limit over every frame byte the tab holds** (decoded, coded waiting for its write,
+  coded kept where the store refused), shared in rank order: R1 and R2 decoded first; the writes waiting at most one decoded
+  frame's bytes, past which the oldest write goes without waiting for `quiet()`; R3 in memory only in what is left. One limit
+  over two because Amendment 12 asks it of the tab ("phones have little memory to spare"), and the bound on the writes keeps a
+  slow link from eating the decoded window. The store row says writes wait for `quiet()` and that nothing bounds the wait today;
+  the break is a row of *Where today's code breaks a rule*. **What it costs the read** (derived, `dbts_b1`: 15 decoded frames of
+  17.0 MB fill 255 of the limit's 268 MB): the decoded window drops from 15 to 14 only while more than ~13 MB of coded writes
+  wait, and the phone's coded writes ran at 9.9 MB/s during a fill, one frame behind (measured, cell S), so that backlog is a
+  slow-store case; a write forced during a read takes device time from the decoders, unmeasured on a phone (theory). On a full
+  store the coded frames kept in memory shrink from 256 MiB to what the decoded window leaves (~13 MB, ~28 view frames, derived),
+  so more of a passed series is asked again there, inside N-twice's second exception.
+* **B2**, in the rules: N-pace names its number, **9.4 slices a second**, the DBT mean (derived, WINDOW-V1-READER §2), and
+  the fast scroll left to choose begins above it. A seventh *never*, N-missing: **a frame that cannot come** (`store.js`
+  `withheld`: refused, or lost twice) **is owed no more, shown missing under its own number, and passed**. Checked against the
+  held reader: the hold waits for what is paintable, and `controller.js` `#paintable` already counts a withheld frame ("Held, or
+  withheld and so painted as nothing"), its paint loop drawing nothing and emitting `withheld`, so the reader is not frozen. N-label
+  now reads "names the frame painted, or says the slice is missing", which a blank canvas under frame *i* with its missing
+  mark keeps; N-pace stays true, since a missing slice is shown as missing, not passed unseen. A case row says so.
+* **N1**: R0 holds R3 only, as Amendment 12 names it; R1 and R2 go on, so a press before the slice's view arrives does not delay
+  its first picture. Stated in *Who goes first* and in the exact press's case row.
+* **N2**: the CPU is named under N-bound: it keeps no order, and the decoders' count is its bound (theory, not measured on a phone).
+* **N3**: N-bound's wire bound is what the client has handed the transport (a send cap's bytes), with why no congestion window;
+  the paint's one frame left N-bound and stays a fact in the queue table.
+* **N4**: the memory row states `#farthest` as it is (outside the want, then the farthest, at equal distance the earlier), and the
+  break, letting go the frame ahead when reading backwards, is a row of the breaks table with its fix (the one behind the reader's way).
+* **N5**: N-memory is scoped to memory the code owns (under collected buffers it can be measured, not kept); N-twice says an exact
+  frame failing its check over the wire is a refusal, never asked again (`controller.js`).
+
+*Plain words.* The memory promise now covers everything the viewer holds for the slices, not only the pictures: compressed slices
+waiting to be saved to the phone count against the same 256 MiB, and once more than one picture's worth of them waits, the oldest is
+saved at once instead of waiting for a quiet moment that a slow link never gives. On our largest series that costs at most one
+decoded slice of the fifteen, and only while the phone's storage lags. The reading-pace promise now has its number, about 9 slices a
+second, the published mean for breast tomosynthesis; above it is the fast flick, still to be tried by hand. And a slice that can never
+arrive is shown as missing under its own number and the reader moves past it, which the viewer already does today, so holding the
+reader to what is painted can never freeze it. The exact frame pauses only the background download, as Amendment 12 says.
