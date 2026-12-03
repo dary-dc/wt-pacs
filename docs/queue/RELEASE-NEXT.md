@@ -11,6 +11,7 @@ outputs: claude/release-next a53cbb433 (from main cf8e0176a); draft PR 485 into 
 5. **Found and fixed (db1802116)**: on a phone with the strip on, the folded bar pushed the report button off screen (637 of 412 px). Now the status line, then the counts, give up room; 404 of 412; desktop unchanged to the pixel. Layout only, not timed.
 6. Memory, *measured* (memory-churn.mjs, 90 s cine, 2 rounds): dbts_b1 G 1 peak 772/766 MiB, G 8 1117/1117 MiB.
 7. Left: LOSSLESS-STAYS-REVIEW M1, M2; a console 404 per visit on a host without reports (the page's probe); lab/phone/runner.test.mjs 10/11 on main too.
+9. CI on PR 485 at a53cbb433: gate and deploy green (23:13 UTC); mergeable, no conflict.
 8. **Owed**: one line on drafts 481, 483, 484 pointing to 485: this session's permission layer refused the comments, not retried.
 Fixtures and limits: dbts_b1 (50 x 2560x3328, 10-bit) and usb_cine (64 x 512x512) at Q 8; one 4-core container, loopback, headless Chromium on SwiftShader; phone emulated only; no real link. Docker Hub answered 429: the image built with REGISTRY=mirror.gcr.io/library (same digests); started with MEMLOCK=8388608 NOFILE=20000 (the sandbox's limits, deploy/README.md).
 
