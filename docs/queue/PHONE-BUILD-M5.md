@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-03 11:06 UTC
-heartbeat: 2026-12-03 11:17 UTC
+heartbeat: 2026-12-03 11:28 UTC
 by: EVKakv8N
 outputs: claude/phone-build-m5 4640b9462
 ## Resume
-Pushed: the build (see commits), README section, next-round.md M5 line. Done: bundle dbts_b1-forms.sbnd built (31 MB,
-140 s); hwdecode.test.mjs on hw-units.json all PASS (paint SKIP) in 205 s, Chrome for Testing 158. Running: FORMS_DIR=OUT
-hwdecode.test.mjs. Next: its result, a kill-check of the new code (luma source, strips), gate, draft PR, review row.
+All code and docs pushed. Measured in the container: FORMS_DIR probe all PASS, paint SKIP (409 s); the luma-source mutant
+turns two claims; 64-row strips equal one read in 24 of 24 cells; a strip-at-row-0 mutant is seen only by that
+comparison (10 of 18 cells), no standing claim. Running: scripts/gate.sh (PYTHON=lab/av1/.venv/bin/python). Next: the
+gate's result, docs/lines/client.md, the draft PR into claude/eval-release, PHONE-BUILD-M5-REVIEW row, Result.
