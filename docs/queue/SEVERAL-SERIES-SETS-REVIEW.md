@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-03 07:06 UTC
-heartbeat: 2026-12-03 07:23 UTC
+heartbeat: 2026-12-03 07:34 UTC
 by: ghbSqtte
-outputs: (pending) the draft PR from claude/several-series-sets into claude/eval-release, its §Review
+outputs: PR 479 (claude/several-series-sets ade2f4274 into claude/eval-release, draft, opened by this row); its §Review to come
 ## Resume
 Merged tree local only (ade2f4274 + eval-release dee246400, clean, 09c86f46e). Done: the gate on it, green up to the decoders'
 rebuild (no Docker daemon; the branch touches no decoder), the three absence checks by hand OK (gate.log here); the plan's test
