@@ -1148,7 +1148,7 @@ that policy: rule 4 ("a queued frame the want no longer holds leaves the queue")
 decode queue undecoded", "passed frames not painted late") and O1's recommended "(a), the current frame only". §13.5
 names the IHE line only as a measure, "the owner's to weigh". So either §3.4 and §4 are wrong for DBT and must be
 corrected in place, with the reason (`CLAUDE.md` §Docs), or rule 4 and O1 are. And O1 is missing the option S1's own note
-gives: "if the Image Display is unable to keep up with the user's requested frame rate, then the display will show all
+gives: "if the Image Display is unable to keep up with the user’s requested frame rate, then the display will show all
 slices rather than scrolling faster" (§3.4, the reader held at the display's pace: input taken at the rate frames are
 painted, so the label and the picture never part and rule 6 holds by construction). The fix: put that option in O1
 beside (a)–(c) with what each costs (the painted share against the gesture-to-paint, R3 and R5), say plainly that (a)
