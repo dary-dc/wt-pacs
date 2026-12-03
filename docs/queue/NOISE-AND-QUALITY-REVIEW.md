@@ -2,7 +2,7 @@ state: done
 started: 2026-12-03 22:46 UTC
 heartbeat: 2026-12-03 23:25 UTC
 by: rCWjeWtQ
-outputs: merged --no-ff into claude/release-2026-12-03 as 0d614a8aa (parent ba40a884f), gate whole green on it (GATE OK in 494 s, NOISE-AND-QUALITY-REVIEW/gate-0d614a8aa.txt); created claude/release-2026-12-03 from claude/release-next a53cbb433 (Amendment 15); findings below
+outputs: line doc 815b6b9f7 (docs/lines/codecs.md; check_links and comment budget ok); merged --no-ff into claude/release-2026-12-03 as 0d614a8aa (parent ba40a884f), gate whole green on it (GATE OK in 494 s, NOISE-AND-QUALITY-REVIEW/gate-0d614a8aa.txt); created claude/release-2026-12-03 from claude/release-next a53cbb433 (Amendment 15); findings below
 ## Resume
 Done. Nothing owed by this row. Owed elsewhere: the liver clips' quality row (NOISE-AND-QUALITY's own gap), nits N1 and N2 below.
 
