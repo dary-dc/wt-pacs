@@ -1,0 +1,210 @@
+
+## d143-g1-cache.jsonl  (3 pairs; parent | this | this again, the A/A)
+                 firstMs: 147 | 146 | 146
+                  fillMs: 721 | 719 | 721
+                  jumpMs: 143 | 144 | 143
+    5/s    back   decodes: 35 | 35 | 35
+    5/s    back    lastMs: 0 | 0 | 0
+    5/s    back longestMs: 202 | 202 | 201
+    5/s    back   painted: 49 | 49 | 49
+    5/s    back    passed: 0 | 0 | 0
+    5/s forward   decodes: 35 | 35 | 35
+    5/s forward    lastMs: 0 | 0 | 0
+    5/s forward longestMs: 202 | 202 | 201
+    5/s forward   painted: 49 | 49 | 49
+    5/s forward    passed: 0 | 0 | 0
+  9.4/s    back   decodes: 35 | 35 | 35
+  9.4/s    back    lastMs: 0 | 0 | 0
+  9.4/s    back longestMs: 108 | 108 | 108
+  9.4/s    back   painted: 49 | 49 | 49
+  9.4/s    back    passed: 0 | 0 | 0
+  9.4/s forward   decodes: 35 | 35 | 35
+  9.4/s forward    lastMs: 0 | 0 | 0
+  9.4/s forward longestMs: 108 | 108 | 108
+  9.4/s forward   painted: 49 | 49 | 49
+  9.4/s forward    passed: 0 | 0 | 0
+   25/s    back   decodes: 35 | 35 | 35
+   25/s    back    lastMs: 135 | 137 | 137
+   25/s    back longestMs: 627 | 630 | 632
+   25/s    back   painted: 37 | 37 | 37
+   25/s    back    passed: 0 | 0 | 0
+   25/s forward   decodes: 35 | 35 | 35
+   25/s forward    lastMs: 137 | 138 | 138
+   25/s forward longestMs: 630 | 632 | 631
+   25/s forward   painted: 37 | 37 | 37
+   25/s forward    passed: 0 | 0 | 0
+
+## d143-g8-cache.jsonl  (3 pairs; parent | this | this again, the A/A)
+                 firstMs: 146 | 147 | 146
+                  fillMs: 1149 | 1150 | 1152
+                  jumpMs: 288 | 287 | 288
+    5/s    back   decodes: 40 | 40 | 40
+    5/s    back    lastMs: 0 | 0 | 0
+    5/s    back longestMs: 202 | 201 | 202
+    5/s    back   painted: 49 | 49 | 49
+    5/s    back    passed: 20 | 20 | 20
+    5/s forward   decodes: 34 | 34 | 34
+    5/s forward    lastMs: 0 | 0 | 0
+    5/s forward longestMs: 201 | 201 | 202
+    5/s forward   painted: 49 | 49 | 49
+    5/s forward    passed: 34 | 34 | 34
+  9.4/s    back   decodes: 40 | 40 | 40
+  9.4/s    back    lastMs: 0 | 0 | 0
+  9.4/s    back longestMs: 320 | 320 | 320
+  9.4/s    back   painted: 41 | 41 | 41
+  9.4/s    back    passed: 15 | 15 | 15
+  9.4/s forward   decodes: 34 | 34 | 34
+  9.4/s forward    lastMs: 0 | 0 | 0
+  9.4/s forward longestMs: 108 | 108 | 108
+  9.4/s forward   painted: 49 | 49 | 49
+  9.4/s forward    passed: 0 | 0 | 0
+   25/s    back   decodes: 40 | 40 | 40
+   25/s    back    lastMs: 0 | 0 | 0
+   25/s    back longestMs: 280 | 280 | 281
+   25/s    back   painted: 27 | 27 | 27
+   25/s    back    passed: 16 | 16 | 16
+   25/s forward   decodes: 34 | 34 | 34
+   25/s forward    lastMs: 114 | 112 | 112
+   25/s forward longestMs: 321 | 316 | 320
+   25/s forward   painted: 27 | 27 | 27
+   25/s forward    passed: 9 | 9 | 9
+
+## d300-g1-cache.jsonl  (3 pairs; parent | this | this again, the A/A)
+                 firstMs: 303 | 303 | 304
+                  fillMs: 1505 | 1506 | 1505
+                  jumpMs: 300 | 300 | 300
+    5/s    back   decodes: 35 | 35 | 35
+    5/s    back    lastMs: 0 | 0 | 0
+    5/s    back longestMs: 202 | 202 | 202
+    5/s    back   painted: 49 | 49 | 49
+    5/s    back    passed: 0 | 0 | 0
+    5/s forward   decodes: 35 | 35 | 35
+    5/s forward    lastMs: 0 | 0 | 0
+    5/s forward longestMs: 202 | 201 | 202
+    5/s forward   painted: 49 | 49 | 49
+    5/s forward    passed: 0 | 0 | 0
+  9.4/s    back   decodes: 35 | 35 | 35
+  9.4/s    back    lastMs: 0 | 0 | 0
+  9.4/s    back longestMs: 108 | 108 | 108
+  9.4/s    back   painted: 49 | 49 | 49
+  9.4/s    back    passed: 0 | 0 | 0
+  9.4/s forward   decodes: 35 | 35 | 35
+  9.4/s forward    lastMs: 0 | 0 | 0
+  9.4/s forward longestMs: 108 | 108 | 108
+  9.4/s forward   painted: 49 | 49 | 49
+  9.4/s forward    passed: 0 | 0 | 0
+   25/s    back   decodes: 35 | 30 | 30
+   25/s    back    lastMs: 2004 | 762 | 762
+   25/s    back longestMs: 3264 | 2021 | 2022
+   25/s    back   painted: 18 | 18 | 18
+   25/s    back    passed: 21 | 16 | 16
+   25/s forward   decodes: 35 | 30 | 30
+   25/s forward    lastMs: 2003 | 763 | 762
+   25/s forward longestMs: 3263 | 2022 | 2022
+   25/s forward   painted: 18 | 18 | 18
+   25/s forward    passed: 21 | 16 | 16
+
+## d300-g1-wire.jsonl  (3 pairs; parent | this | this again, the A/A)
+                 firstMs: 432 | 433 | 433
+                  fillMs: 1937 | 1936 | 1935
+                  jumpMs: 300 | 300 | 301
+    5/s    back   decodes: 35 | 35 | 35
+    5/s    back    lastMs: 0 | 0 | 0
+    5/s    back longestMs: 202 | 202 | 201
+    5/s    back   painted: 49 | 49 | 49
+    5/s    back    passed: 0 | 0 | 0
+    5/s forward   decodes: 35 | 35 | 35
+    5/s forward    lastMs: 0 | 0 | 0
+    5/s forward longestMs: 201 | 201 | 201
+    5/s forward   painted: 49 | 49 | 49
+    5/s forward    passed: 0 | 0 | 0
+  9.4/s    back   decodes: 35 | 35 | 35
+  9.4/s    back    lastMs: 0 | 0 | 0
+  9.4/s    back longestMs: 108 | 108 | 108
+  9.4/s    back   painted: 49 | 49 | 49
+  9.4/s    back    passed: 0 | 0 | 0
+  9.4/s forward   decodes: 35 | 35 | 35
+  9.4/s forward    lastMs: 0 | 0 | 0
+  9.4/s forward longestMs: 108 | 108 | 108
+  9.4/s forward   painted: 49 | 49 | 49
+  9.4/s forward    passed: 0 | 0 | 0
+   25/s    back   decodes: 35 | 30 | 30
+   25/s    back    lastMs: 2003 | 762 | 762
+   25/s    back longestMs: 3263 | 2020 | 2022
+   25/s    back   painted: 18 | 18 | 18
+   25/s    back    passed: 21 | 16 | 16
+   25/s forward   decodes: 35 | 30 | 30
+   25/s forward    lastMs: 2005 | 763 | 762
+   25/s forward longestMs: 3264 | 2023 | 2022
+   25/s forward   painted: 18 | 18 | 18
+   25/s forward    passed: 21 | 16 | 16
+
+## d300-g8-cache.jsonl  (3 pairs; parent | this | this again, the A/A)
+                 firstMs: 303 | 303 | 303
+                  fillMs: 2405 | 2404 | 2407
+                  jumpMs: 600 | 601 | 601
+    5/s    back   decodes: 40 | 40 | 40
+    5/s    back    lastMs: 0 | 0 | 0
+    5/s    back longestMs: 604 | 603 | 604
+    5/s    back   painted: 41 | 41 | 41
+    5/s    back    passed: 15 | 15 | 15
+    5/s forward   decodes: 34 | 34 | 34
+    5/s forward    lastMs: 0 | 0 | 0
+    5/s forward longestMs: 202 | 201 | 202
+    5/s forward   painted: 49 | 49 | 49
+    5/s forward    passed: 0 | 0 | 0
+  9.4/s    back   decodes: 40 | 40 | 40
+  9.4/s    back    lastMs: 0 | 0 | 0
+  9.4/s    back longestMs: 565 | 564 | 565
+  9.4/s    back   painted: 33 | 33 | 33
+  9.4/s    back    passed: 18 | 18 | 18
+  9.4/s forward   decodes: 34 | 34 | 34
+  9.4/s forward    lastMs: 0 | 0 | 0
+  9.4/s forward longestMs: 503 | 501 | 502
+  9.4/s forward   painted: 33 | 33 | 33
+  9.4/s forward    passed: 0 | 0 | 0
+   25/s    back   decodes: 40 | 40 | 40
+   25/s    back    lastMs: 1182 | 863 | 861
+   25/s    back longestMs: 1822 | 1503 | 1502
+   25/s    back   painted: 19 | 19 | 19
+   25/s    back    passed: 26 | 26 | 26
+   25/s forward   decodes: 34 | 34 | 34
+   25/s forward    lastMs: 1683 | 1364 | 1363
+   25/s forward longestMs: 2362 | 2043 | 2044
+   25/s forward   painted: 19 | 19 | 19
+   25/s forward    passed: 20 | 20 | 20
+
+## d300-g8-wire.jsonl  (3 pairs; parent | this | this again, the A/A)
+                 firstMs: 432 | 434 | 433
+                  fillMs: 3340 | 3339 | 3337
+                  jumpMs: 601 | 601 | 602
+    5/s    back   decodes: 40 | 40 | 40
+    5/s    back    lastMs: 0 | 0 | 0
+    5/s    back longestMs: 603 | 604 | 604
+    5/s    back   painted: 41 | 41 | 41
+    5/s    back    passed: 15 | 15 | 15
+    5/s forward   decodes: 34 | 34 | 34
+    5/s forward    lastMs: 0 | 0 | 0
+    5/s forward longestMs: 201 | 201 | 201
+    5/s forward   painted: 49 | 49 | 49
+    5/s forward    passed: 0 | 0 | 0
+  9.4/s    back   decodes: 40 | 40 | 40
+  9.4/s    back    lastMs: 0 | 0 | 0
+  9.4/s    back longestMs: 564 | 564 | 565
+  9.4/s    back   painted: 33 | 33 | 33
+  9.4/s    back    passed: 18 | 18 | 18
+  9.4/s forward   decodes: 34 | 34 | 34
+  9.4/s forward    lastMs: 0 | 0 | 0
+  9.4/s forward longestMs: 502 | 502 | 502
+  9.4/s forward   painted: 33 | 33 | 33
+  9.4/s forward    passed: 0 | 0 | 0
+   25/s    back   decodes: 40 | 40 | 40
+   25/s    back    lastMs: 1182 | 862 | 861
+   25/s    back longestMs: 1821 | 1501 | 1501
+   25/s    back   painted: 19 | 19 | 19
+   25/s    back    passed: 26 | 26 | 26
+   25/s forward   decodes: 34 | 34 | 34
+   25/s forward    lastMs: 1684 | 1363 | 1363
+   25/s forward longestMs: 2363 | 2043 | 2043
+   25/s forward   painted: 19 | 19 | 19
+   25/s forward    passed: 20 | 20 | 20
