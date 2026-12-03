@@ -300,6 +300,11 @@ host or the page as built, none by a result.*
    E load (*G*′ from the V load). *k*_V is the view's frame 0, its group's keyframe, from the `.sbnd` index.
 4. **CPU** is the relay's process (`/proc/<pid>/stat`, each second); the other cores are not sampled.
 5. **The relay's seed** is fixed at 1 for every cell.
+6. **The pinned set on `dbts_c1` is 48 frames, not 54.** The smoke run (not counted) showed the depth-cut view's fill
+   holding frames 0 … 47 and no more on a load without steps (`received 48`; §3 and the Re-review's B2 assumed it
+   holds all 69), so V never holds 0 … 53 and its *viewable* would always cap. *w* is the exact series' window capped
+   at what the view holds from frame 0: 56, 15, **48** and 64 (`lab/resolution-preview/pinned.mjs`), still one set on
+   every arm of a fixture.
 
 ## 11 · Review
 

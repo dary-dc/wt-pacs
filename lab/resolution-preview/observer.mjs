@@ -19,6 +19,7 @@ export const OBSERVER = () => {
   };
   const lab = globalThis.__lab;
   lab.reply = (m) => {
+    if (!m) return void (lab.unanswered = (lab.unanswered ?? 0) + 1);  // asked before the view worker had its session
     const t = performance.now();
     lab.polls += 1;
     const bytes = m.arrivals?.bytes ?? 0;

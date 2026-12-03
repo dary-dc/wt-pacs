@@ -16,9 +16,9 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { order } from "../order.mjs";
-import { memoryWindow } from "../../client/view/controller.js";
 import { ge } from "./links.mjs";
 import { OBSERVER } from "./observer.mjs";
+import { pinned } from "./pinned.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const argv = process.argv.slice(2);
@@ -96,12 +96,6 @@ async function world(set, link) {
 
 const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 
-/** The pinned set's size: client/view/controller.js memoryWindow of the exact series (256 MiB over a frame's decoded bytes, capped at the series). */
-function pinned(set) {
-  const m = JSON.parse(readFileSync(`${DIR}/${set}.metadata.json`));
-  return Math.min(m.frameCount, memoryWindow(m));
-}
-
 /** The relay's CPU share, sampled each second from /proc: true once it is over 95 % for 3 s running. */
 function cpuWatch(pid) {
   const ticks = () => { const f = readFileSync(`/proc/${pid}/stat`, "utf8").split(") ")[1].split(" "); return Number(f[11]) + Number(f[12]); };
@@ -151,7 +145,7 @@ const rounds = CALIBRATE ? 1 : ROUNDS;
 for (let r = 0; r < rounds; r++) {
   const cells = CELLS.map((_, k) => CELLS[(k + r) % CELLS.length]);
   for (const { set, screen, link } of cells) {
-    const w = pinned(set);
+    const w = pinned(DIR, set);
     const world_ = await world(set, link);
     const arms = CALIBRATE ? ["E", "V"] : order(ARMS, r);
     let prev = null;

@@ -5,7 +5,7 @@
  *   node lab/resolution-preview/predict.mjs DIR CALIBRATION.jsonl > predictions.json
  */
 import { readFileSync, readdirSync } from "node:fs";
-import { memoryWindow } from "../../client/view/controller.js";
+import { pinned } from "./pinned.mjs";
 
 const [DIR, CALIBRATION] = process.argv.slice(2);
 
@@ -43,7 +43,7 @@ export function model({ C, G, Gv, rtt, d, b }) {
 
 function bytesOf(set) {
   const meta = JSON.parse(readFileSync(`${DIR}/${set}.metadata.json`));
-  const w = Math.min(meta.frameCount, memoryWindow(meta));
+  const w = pinned(DIR, set);
   const exact = frameBytes(`${DIR}/${set}.sbnd`);
   const level = frameBytes(`${DIR}/${set}-level.sbnd`);
   const viewId = readdirSync(DIR).find((f) => f.startsWith(`${set}-q8-g8`) && f.endsWith(".sbnd"));
