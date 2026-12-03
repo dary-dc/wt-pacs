@@ -1,12 +1,13 @@
-state: started
+state: done
 started: 2026-12-03 16:32 UTC
-heartbeat: 2026-12-03 16:39 UTC
+heartbeat: 2026-12-03 16:43 UTC
 by: sNcoDwS4
-outputs: findings in this file; reviewed: claude/frame-ring dcd217509
+outputs: findings below (blind review of claude/frame-ring dcd217509 against claude/memory-churn 0299a59c7); two blockers;
+FRAME-RING-FIX and -FIX-REVIEW appended; nothing merged, nothing pushed to claude/frame-ring
 ## Resume
-Findings drafted below (two blockers, five minor); not final. Next: the browser viewer check under pixels "slots" on
-fixtures/us_cine_smoke (series-server built at /tmp/claude-0/target here; ephemeral), then append FRAME-RING-FIX and
--FIX-REVIEW to the queue, docs/lines/client.md, state done.
+Done. Next: FRAME-RING-FIX (B1, B2, m1, m3), then its review. The node reproduction of B1: build a FrameStore (budget 15) and a
+SlotLender over carve(21, 64), claim L slots and never free them, put every other claimable slot but one, post `dry`, put the last:
+answered for L = 0 to 5, not for L = 6 and 7.
 ## Result
 **Two blockers, both in what the page promises; no slot painted after reuse and none freed twice was found.** Blind review of
 `claude/frame-ring` `dcd217509` against its parent `claude/memory-churn` `0299a59c7` (the diff, then the page). Nothing merged, nothing
@@ -67,3 +68,20 @@ buffers, the exact frame below, a frame larger than its slot), and name this can
   own, each caught: the store's trim without its free; the shed only over the budget; an outgrown slot kept, not handed back.
 * §5's numbers: `python3 lab/viewer/frame-slots-summary.py lab/viewer/rows/frame-slots.jsonl` gives the result's medians as written
   (cine-past peak 844 slots, 798 transfer, 5 391 release MiB; fill slots/transfer 1.11 [0.96–1.32]; at rest 546 against 450).
+* Not done here: the gate (its prerequisites were missing in this container: the WASM client's pkg, the decoder vendor; the row's
+  `gate.sh --quick` on `dcd217509` was green, 612 s). The viewer check (`client/viewer/check.mjs`, fixture `us_cine_smoke`, 3 HTJ2K
+  frames) failed identically with and without `pixels: "slots"` (0 of 3 frames received, both arms: this container or this fixture, not the
+  change), so it says nothing about the slots; the row's 72 browser loads under slots without an error stand as the browser evidence.
+
+Fixtures and limits: a reading of the code at `dcd217509`; the node reproduction uses the branch's own modules with a 15-frame budget
+and 64-byte slots, no browser, no decoder; §5's rows re-summarised, not re-run (`dbts_b1`, `dbts_a1`, one 4-core container, headless
+Chromium, SwiftShader); no phone, no Firefox, no WebKit.
+
+**In plain words.** The slots are a fixed set of memory boxes for decoded pictures. I looked for three ways they could go wrong: a box
+painted after it was reused (none found), a box handed back twice (none found), and a box lost for good (yes, when a decoder is killed
+while holding one). The page says losing boxes only makes the window smaller; in fact, once about six are lost, the boxes left all sit in
+the store, which hands one back only when it is full, so a decoder waiting for a box can wait forever and the view stops filling (shown
+in a small test). The page also says no picture memory is ever made again; the decoders still make a temporary buffer per picture,
+which the browser cleans up later, a likely part of the extra memory the row could not explain (not measured). Neither changes the row's
+advice: keep transferred frames, leave the slots unmerged. FRAME-RING-FIX and FRAME-RING-FIX-REVIEW are appended, and block no merge.
+Owner decisions: none.
