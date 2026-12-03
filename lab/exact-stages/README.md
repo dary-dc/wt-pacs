@@ -2,8 +2,7 @@
 
 On the one phone measured, the exact frame took **216.5 ms** from the *Lossless* press to *✓ Lossless* on `dbts_b1`
 (126.5 ms on `dbts_a1`), against 80–130 ms predicted (**measured**, cell 2's C1,
-`claude/phone-run-2:docs/phone-rows/next-round-results.md`; `docs/decisions/phone-decode-route.md` §4 on
-`claude/reviews-2026-11-28`, "unexplained, so every latency below is a floor"). The prediction was "the ask in ~0.04 s
+`claude/phone-run-2:docs/phone-rows/next-round-results.md`; `claude/reviews-2026-11-28:docs/decisions/phone-decode-route.md` §4, "unexplained, so every latency below is a floor"). The prediction was "the ask in ~0.04 s
 plus one HTJ2K decode" (`next-round.md` §Cell 2), the decode 40.4 ms on one decoder. This cell splits the same span at
 the stamps the client already takes, so the next phone round can say where the other ~0.1 s goes. §Result has the cloud's answer. Queue row
 EXACT-FRAME-STAGES (`claude/work-ledger:docs/queue-2026-11-30.md`); this file is its cloud part.
