@@ -284,6 +284,19 @@ export class Controller {
     };
   }
 
+  /**
+   * `?strip=1`'s cells, frame i's at i: 3 decoded and held, 2 kept coded on the device, 1 asked and not here, 0 not asked;
+   * each the readiest that is true. And the frame the reader is on. client/README.md §The viewer, *`?strip=1`*
+   */
+  strip() {
+    const states = new Uint8Array(this.#n);
+    for (const k of this.store.owed) states[k % this.#n] = 1;
+    for (const k of this.client?.kept ?? []) states[k % this.#n] = 2;
+    for (const k of this.store.keys()) states[k % this.#n] = 3;
+    // An array, not a typed one: what reaches the page carries no buffer, as the viewer check holds.
+    return { states: [...states], current: this.current };
+  }
+
   /** The fill's frames here: the window's held. */
   #have() {
     if (!this.#fillMode) return this.#wholes;
