@@ -1,5 +1,5 @@
 # The static host for the viewer, answering as server/dev-server.py does in development: deploy/README.md.
-# SERIES, EXACT_SERIES, TLS_LISTEN and WT_ORIGINS are substituted at container start.
+# SERIES, EXACT_SERIES, TLS_LISTEN, WT_ORIGINS and VISIT_REPORT are substituted at container start.
 
 # A re-packed catalog or an edited page must not be read stale from a heuristic cache;
 # nginx's ETag and Last-Modified make each revalidation a 304.
@@ -8,6 +8,16 @@ map $sent_http_content_type $revalidate {
     ~^application/json  no-cache;
     default             "";
 }
+
+# Visit reports, VISIT_REPORTS: one JSON line each, the body escaped, no address kept: docs/adr/telemetry-in-production.md §4.
+log_format visit_report escape=json '{"at":"$time_iso8601","report":"$request_body"}';
+map "$request_method $status" $visit_kept {
+    "POST 204"  1;
+    default     0;
+}
+# Addresses are held in memory to limit their rate, never written.
+limit_req_zone $binary_remote_addr zone=visit_report_each:1m rate=6r/m;
+limit_req_zone $server_name        zone=visit_report_all:64k rate=60r/m;
 
 server {
     listen       8765;
@@ -80,5 +90,6 @@ server {
         alias /srv/wt-pacs/wt/index.json;
         default_type application/json;
     }
+${VISIT_REPORT}
     location / { return 404; }
 }
