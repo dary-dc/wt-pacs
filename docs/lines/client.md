@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-03 (§Open 2, WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-03 (§Open 2, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -54,6 +54,11 @@ on lossy wireless; bit-exact; fill and latency both count.
    decoders decode three groups together, so the jumped group decodes at half speed (`dbts_c1`: V x1.48 of P); the
    reader's group decoded alone first, a lab lever, x0.67. On `dbts_b1` the keep part's G·T bound (G decoder-paced,
    ~11 Mbit/s derived) held frames 0-39 only, so §12.14's J2 there read nothing from the cache.
+   2026-12-03 (WINDOW-V1-READER, `docs/queue/WINDOW-V1-READER/answer.md`, sources and a fluid model, nothing run):
+   DBT readers scroll ~9.4 slices/s (derived from 3.8 slices a 405 ms fixation), CT 6, bursts 25-30, two passes; §12.6's
+   scroll cell ran at 3.3. Today's window dries on `dbts_b1`'s view above ~6 slices/s on LTE 22 and LOSS 20 (D), first
+   pass only (the cache serves turns). Judging cells R1-R5 at 6-25 slices/s with passes and bursts; far jump a guard;
+   T = 10 s becomes ~30 s, a reader's time on a DBT volume.
 3. Not scheduled (§Target's open table): misses fragmented into one-frame runs; several viewports on one WebGL2
    context; AV1 groups and previews in the store; a read-back that throws; phones' decoder count.
 4. The owner's calls: a series without digests (store `unchecked`, or decode again); exactness after a mismatch
