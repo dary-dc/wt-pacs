@@ -1,0 +1,6 @@
+371:GATE OK in 443 s; skipped:
+372-  SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+373-  SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
+374-  SKIPPED: the stacks end to end need the fetched usb_cine, usb_cine_rgb and dbts_a1 (OUT=$DATA lab/av1/fetch_data.sh, docs/FIXTURES.md §Stacks end to end), ingest/tools.sh's build and the browser
+375-  SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)
+376-
