@@ -116,9 +116,10 @@ rest with the reader. On LTE the same measure is not decided (`g1` ×1.40 [0.45�
   3.1 s here), and its window fills ×1.2–1.4 later. **`g1` (Q 8, every frame alone)** is the fastest jump (×0.4–0.5) and the
   slowest fast scroll back (×2.5–3.0). **`g8`, today's view, is best on no decided measure.** On a mobile link `q24`'s advantage
   grows with the wire (1.6 MB against 23); on these rows the link barely moved it, because this host's decoder is the bound.
-* **What Q 24 costs in the picture** (as already measured, `docs/av1/snr-preview.md` §3b, `dbts_b1`, PSNR all-sample, median
-  frame): **45.2 dB at Q 24 against 51.9–52.1 dB at Q 8**, 6.7–6.9 dB less; Q 8 is the rung the noise rule picks for `dbts_b1`
-  (the same file, §3), so Q 24 is past what the noise rule calls optimal. Its SSIM and noise-rule figures at Q 24 on `dbts_b1` are
+* **What Q 24 costs in the picture** (`docs/av1/snr-preview.md` §3b, `dbts_b1`, PSNR all-sample, median frame, *derived* there
+  from the quality-metrics rows): **45.2 dB at Q 24 against 51.9–52.1 dB at Q 8**, 6.7–6.9 dB less; Q 8 is the highest rung at
+  which every frame's error stays within its noise on `dbts_b1` (the same file, §3a, anchor (a)), so Q 24 is past what the noise
+  rule allows. Its SSIM and noise-rule figures at Q 24 on `dbts_b1` are
   not in the repository: not measured here (the brief asks for no new study).
 * **Not known:** how a phone's decoder (twice as fast here, hardware or not) changes the scrolls; whether `q24`'s ×1.7 far jump
   holds where decodes take half the time; a real Wi-Fi or radio link; any series but `dbts_b1`. No default moves.
