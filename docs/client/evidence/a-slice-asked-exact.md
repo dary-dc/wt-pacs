@@ -51,4 +51,4 @@ scroll over more than 2 to 8 exact slices in a row that are not held calls for a
   would then mark every slice. Telling them apart needs a record of the slices asked, which is new stored state: left out.
 * **The view's coded bytes of an exact slice** stay in the view's cache. In groups, the later slices of its group decode
   from them. In single frames, dropping them would save 0.07–0.22 of that slice's exact bytes on the device (the view's
-  share of HTJ2K's bytes at Q 8, G 1, *measured*, `docs/lines/codecs.md`), about 0.1–0.5 MB a slice (derived).
+  share of HTJ2K's bytes at Q 8, G 1, *measured*, [`docs/av1/README.md`](../../av1/README.md) §State under *The optimal-quality view*), about 0.1–0.5 MB a slice (derived).
