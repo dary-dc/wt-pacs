@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-02 (§Open 2, WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-03 (§Open 2, WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -46,6 +46,9 @@ on lossy wireless; bit-exact; fill and latency both count.
    the ask's stream rank with a run an ask does not end (ask > decode part > keep part, a wire change), a send cap
    following cwnd, a smaller keep run, a paced keep part, the ended run. Asks first's slower fill after a jump at
    18 Mbit/s fits the client re-asking ~1.9 overtaken frames (0.88 MB, 0.39 s against +0.40 s measured; not shown).
+   2026-12-03 (WINDOW-V1-GROUPS, `docs/queue/WINDOW-V1-GROUPS/answer.md`): the view at G 1 costs x1.012 median
+   (x0.999-1.068) over fifteen DBT volumes at Q 8, x1.58-2.09 at Q 24, x1.96-2.10 on sound ultrasound cines (measured,
+   bytes); recommended for WINDOW-V1-DESIGN: DBT views at G 1, clips kept in groups, so the group code stays.
 3. Not scheduled (§Target's open table): misses fragmented into one-frame runs; several viewports on one WebGL2
    context; AV1 groups and previews in the store; a read-back that throws; phones' decoder count.
 4. The owner's calls: a series without digests (store `unchecked`, or decode again); exactness after a mismatch
