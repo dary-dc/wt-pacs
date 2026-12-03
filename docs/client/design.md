@@ -15,7 +15,7 @@ page (UI only) ── show(i) · setDisplay · play · pause · valueAt ──�
                                                                  └ paint module  WebGL2, the VOI table, display state
 downloader worker ◄── want {ordered misses} · ack ──────────────── frame store
   session · a record per owed frame · the cache of coded frames (OPFS) · the wire
-  └ decoders (nested workers) ── frame {SharedArrayBuffer, exact} ──► frame store
+  └ decoders (nested workers) ── frame {ArrayBuffer, transferred; exact} ──► frame store
 exact series: a second downloader, one decoder, no fill ── the exact frame ──► held beside the store
 ```
 

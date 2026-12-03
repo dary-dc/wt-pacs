@@ -309,7 +309,7 @@ the frames are now held and painted in the view worker, and the path below is ot
    decode/av1.js             WebCodecs first;          decode/htj2k.js
                              dav1d-WASM after a refusal
    decode/xxh3.js            no digests: `unchecked`   XXH3-64 against the exact series' digest: `exact` true or false
-        │  pixels straight to the consumer's port, in a SharedArrayBuffer
+        │  pixels straight to the consumer's port, in an ArrayBuffer transferred
         ▼                                            ▼
  view/controller.js        take → FrameStore (by index)   showExact: held beside the store, never in it
                            repaint: the store's frame, or the exact frame once checked
@@ -579,9 +579,9 @@ python3 server/dev-server.py --port 8765
 # then open http://127.0.0.1:8765/harness/ in a cross-origin-isolated context
 ```
 
-**The page must be cross-origin isolated.** Pixels are written once into a `SharedArrayBuffer`;
-`DownloaderClient.connect` refuses rather than falling back to a copy, because a silent fallback
-would measure the wrong thing. `dev-server.py` and `deploy/nginx` both send the headers.
+**The page must be cross-origin isolated**: the cine's `wait` clock blocks on a `SharedArrayBuffer`
+(`view/clock.js`), and `DownloaderClient.connect` refuses without it. Pixels are an `ArrayBuffer` the
+decoder transfers (a `SharedArrayBuffer` under the lab's `pixels: "shared"`). `dev-server.py` and `deploy/nginx` both send the headers.
 
 **The transport is a seam.** `config.transport` is a module URL exporting `TransportSession`,
 defaulting to `client/transport/ts/dist/session.js`. A third implementation plugs in there without
