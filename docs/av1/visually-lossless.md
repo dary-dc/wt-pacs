@@ -347,7 +347,7 @@ share is saved; noise that is new on each slice must be coded either way, and pr
 adds noise (T, [`groups.md`](groups.md) §2.2). At the view's Q 8 the coder keeps that fine noise: on the fifteen DBT
 volumes, coding each slice alone costs ×0.999 to ×1.068 the bytes of groups of eight, median ×1.012, the dearest two
 on B; across the fifteen the cost ranks with the shared noise above (Spearman 0.80, D; recomputed, the row wrote
-0.78). On three sound liver clips, where speckle persists from frame to frame, slices alone cost ×1.96 to ×2.10; on two
+0.78). On three sound liver clips, where speckle persists from frame to frame (T), frames alone cost ×1.96 to ×2.10; on two
 prostate sweeps ×1.27 (M, `table.txt`¹). The one outside lossless DBT figure: multi-frame JPEG 2000 gave "modest (3%)
 improvement relative to single frame" on 25 images (S, Clunie, RSNA 2012 slides³; not peer-reviewed).
 
