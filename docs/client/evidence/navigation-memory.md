@@ -243,29 +243,43 @@ counted after the fill, to the pause:
 * **Where the host saturates**: the cine asks 10 frames a second and the decoders gave 7.8–9.9 (the timing rows: 8.2–8.4, the host
   77 % busy over 4 cores). Every claim here is per decode; how smooth the cine is, is not claimed.
 
-### 7.2 The fix, timed against the parent (*measured*)
+### 7.2 The fix, timed (*measured*)
 
 The smallest fix, **transferred frames by default** (`client/decode/frame-buffer.js`, `decoder.js`: four lines; `pixels: "shared"` the
-lab's arm for the old frames), on `claude/memory-churn`, not merged. On the parent it is the `pixels: "transfer"` lever, so the parent
-times both: `lab/viewer/rows/memory-churn-timing.jsonl`, 8 rounds, each arm once a round in four rotated orders, a fresh browser a
-load, 10 s of cine after the fill:
+lab's arm for the old frames), on `claude/memory-churn`, not merged. Timed on the branch's own tree, default against `pixels: "shared"`
+(the parent's frames), by `memory-churn.mjs` at the branch's tip after MEMORY-CHURN-CLOUD-FIX: `lab/viewer/rows/memory-churn-fix-timing.jsonl`,
+8 rounds, a fresh browser a load, 10 s of cine after the fill, a series' two arms together and each first in 4 of 8 rounds (rounds 1, 3, 5
+and 7 transferred first), the series' order alternating every second round. **First picture**: the view worker's first `shown` event
+reaching the page, on the page's clock from the navigation (the controller's `firstShownMs` counts an exact frame only, so it is never
+set for a view); a load without one stops the rig (mutant: the match broken, the rig stopped, "no first picture").
 
-| series | fill, shared (median, ms) | fill, transferred | transferred ÷ shared, per round | decodes a second in the cine, ÷ |
-| --- | --- | --- | --- | --- |
-| `dbts_b1-q8-g1` (15 frames filled) | 2 019 | 1 641 | 0.79–0.91, median 0.84, faster in 8 of 8 | 1.00–1.05, median 1.02 |
-| `dbts_a1-q8-g1-cut` (56 filled) | 1 548 | 1 581 | 0.96–1.13, median 1.03, faster in 3 of 8 | no decode after the fill |
+| series | cell | shared (median, ms) | transferred | transferred ÷ shared: range, mean, 95 % (t, 8) | transferred faster |
+| --- | --- | --- | --- | --- | --- |
+| `dbts_b1-q8-g1` (15 frames filled) | fill | 1 610 | 1 494 | 0.74–1.10, 0.92, 0.80–1.03 | 6 of 8 |
+| | first picture | 524 | 516 | 0.80–1.14, 0.99, 0.90–1.07 | 5 of 8 |
+| | decodes a second in the cine | 8.4 | 8.4 | 1.00–1.01 | — |
+| `dbts_a1-q8-g1-cut` (56 filled) | fill | 1 256 | 1 263 | 0.91–1.13, 1.01, 0.96–1.07 | 3 of 8 |
+| | first picture | 291 | 270 | 0.81–1.12, 0.96, 0.86–1.05 | 4 of 8 |
 
-No slowdown resolved: on `dbts_a1` a tie at n = 8 (its spread on both sides of 1); why `dbts_b1` fills faster transferred is not
-established. On the fix's own tree (`memory-churn-fix.jsonl`, 2 rounds, 30 s of cine): its default peaked at 868 and 968 MiB, its
-`pixels: "shared"` arm at 4 274 and 4 939. The viewer check passes on it (ts client: cine, on demand, the cache across tabs, and the
-shared arm; the wasm client not run, `wasm-pack` missing here).
+**No slowdown resolved, and no gain either**: every interval holds 1. A fill up to 7 % slower on `dbts_a1`, a series the window holds
+whole, and a first picture up to 7 % slower on `dbts_b1` are not excluded at n = 8. The arm run second was faster on average in every
+cell (by 3 to 13 %), which the balanced order cancels. Memory in the same loads, renderer PSS: `dbts_b1` 10 s of cine, 85 decodes in
+every load, peaks 2 266–2 367 MiB shared against 717–779 transferred; `dbts_a1` 548–551 against 566–570, no decode. The host 76 %
+busy during `dbts_b1`'s cine.
+
+*Corrected 2026-12-03 (MEMORY-CHURN-CLOUD-FIX B1, m3)*: this section said fill ×0.84 (0.79–0.91, faster in 8 of 8) on `dbts_b1` and a tie
+×1.03 on `dbts_a1`, from `memory-churn-timing.jsonl` (the parent `c5b811b9b`, its `pixels: "transfer"` lever, 8 rounds), whose order ran
+the shared arm first in 6 of 8 rounds on each series and whose first picture is null in every row (the status line shows none for a
+view). Those rows are kept as they are. On the fix's own tree (`memory-churn-fix.jsonl`, 2 rounds, 30 s of cine): its default peaked at
+868 and 968 MiB, its `pixels: "shared"` arm at 4 274 and 4 939. The viewer check passes on it (ts client: cine, on demand, the cache
+across tabs, and the shared arm; the wasm client, run by MEMORY-CHURN-CLOUD-REVIEW: 3 HTJ2K frames, no AV1 view).
 
 Not built, with its cost (*theory*): **reusing the dropped frames' buffers**, each decoder taking back a buffer the store let go, would
 bound the shared arm too, but it needs the store to hand buffers back across workers, a pool per frame size and the rule that a buffer
 is reused only once nothing paints from it: tens of lines and an invariant the types do not enforce, where the transfer is four lines.
 
 **Fixtures and limits**: `dbts_b1` (50 frames, 2560×3328, 10-bit; its AV1 views Q 8 at G 1 and G 8) and `dbts_a1` (56 frames,
-1142×1785, its cut view Q 8 G 1), built here by `scripts/demo-series.sh`; one 4-core, 15 GiB container; headless Chromium of
+1142×1785, its cut view Q 8 G 1), built here by `scripts/demo-series.sh` (§7.2's again on another 4-core host, 256 s); one 4-core, 15 GiB container a run; headless Chromium of
 Playwright's build, software decode, SwiftShader; loopback; PSS, not RSS + swap. **What a cloud host cannot say of a phone**: when a
 phone's V8 collects (its heap limits differ, and Chrome 157 was not run), whether Android kills before it does, what the phone's
 hardware decoder's buffers do, and whether a transfer costs anything there; Firefox and WebKit not run. Experiment 3's rule
