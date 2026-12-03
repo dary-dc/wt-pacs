@@ -1,0 +1,34 @@
+// The review's in-browser probe: a slice asked exact, then walked past the memory window and back; then the exact server killed and walked again.
+import { spawn, execSync } from "node:child_process";
+import { createRequire } from "node:module";
+const ROOT = "/tmp/claude-0/ls";
+const [dir, id, K = "3", fast = ""] = process.argv.slice(2);
+const k = Number(K);
+const { chromium } = createRequire(`${process.env.NODE_PATH}/`)("playwright");
+const pair = spawn("scripts/demo-pair.sh", [dir, id], { cwd: ROOT, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+let out = ""; await new Promise((res, rej) => { const r = (d) => { out += d; if (/demo pair ready/.test(out)) res(); }; pair.stdout.on("data", r); pair.stderr.on("data", r); pair.once("exit", (c) => rej(new Error(out))); setTimeout(() => rej(new Error("timeout " + out)), 120000); });
+const stop = () => { try { process.kill(-pair.pid, "SIGKILL"); } catch {} };
+process.on("exit", stop);
+const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+const errors = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+await page.addInitScript(() => { globalThis.__log = []; addEventListener("DOMContentLoaded", () => { for (const id of ["quality", "overlay", "status"]) { const el = document.getElementById(id); new MutationObserver(() => { const frame = id === "overlay" ? Number(el.dataset.i) + 1 : Number(document.getElementById("status").textContent.match(/^frame (\d+)/)?.[1]); globalThis.__log.push({ t: performance.now(), id, text: el.hidden ? "" : el.textContent, frame }); }).observe(el, { childList: true, characterData: true, subtree: true, attributes: true }); } }); });
+await page.goto("http://127.0.0.1:8765/?overlay=1");
+const log = () => page.evaluate(() => globalThis.__log);
+const now = () => page.evaluate(() => performance.now());
+const until = async (p, ms = 30000) => { for (const e = Date.now() + ms; Date.now() < e; await page.waitForTimeout(20)) if (p(await log())) return true; return false; };
+const shown = (i, after, ms) => until((l) => l.some((e) => e.id === "overlay" && e.text && e.frame === i + 1 && e.t > after), ms);
+console.log("fill:", await until((l) => /fill \d+ ms/.test(l.findLast((e) => e.id === "status")?.text), 180000));
+for (let i = 0; i < k; i++) { const t = await now(); await page.keyboard.press("ArrowRight"); await shown(i + 1, t); }
+await page.keyboard.press("l");
+console.log("lossless:", await until((l) => /^✓ Lossless/.test(l.findLast((e) => e.id === "quality")?.text), 60000));
+const mark = await now();
+const n = Number((await log()).findLast((e) => e.id === "status").text.match(/of (\d+)/)?.[1] ?? 24);
+const walk = async (to, dir) => { let cur = (await log()).findLast((e) => e.frame)?.frame - 1; while (cur !== to) { const t = await now(); await page.keyboard.press(dir > 0 ? "ArrowRight" : "ArrowLeft"); cur += dir; if (!fast) { if (!(await shown(cur, t, 30000))) console.log("not painted", cur); } } };
+await walk(n - 1, 1); await walk(0, -1); await walk(k, 1); await page.waitForTimeout(3000);
+const at = (l, after) => l.filter((e) => e.id === "overlay" && e.text && e.frame === k + 1 && e.t > after).map((e) => e.text.split(" ")[0]);
+const l1 = await log();
+console.log(`phase 1 (${fast ? "fast" : "stepped"}): paints of slice ${k + 1} after Lossless, routes:`, JSON.stringify(at(l1, mark)), "label now:", l1.findLast((e) => e.id === "quality")?.text);
+console.log("status:", l1.findLast((e) => e.id === "status")?.text);
+console.log("errors:", JSON.stringify(errors.slice(0, 5)));
+await browser.close(); stop(); process.exit(0);

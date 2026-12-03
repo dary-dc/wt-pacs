@@ -1,7 +1,29 @@
-state: started
+state: done
 started: 2026-12-03 21:26 UTC
-heartbeat: 2026-12-03 21:32 UTC
+heartbeat: 2026-12-03 21:43 UTC
 by: VNAqbpUu
-outputs: findings here (docs/queue/LOSSLESS-STAYS-REVIEW.md); reviews claude/lossless-stays 78dd35abe, draft PR 484; not merged (the owner's word)
+outputs: findings here; probes in docs/queue/LOSSLESS-STAYS-REVIEW/ (adv.mjs, diff.mjs, probe.mjs, mkbig.py; paths inside are this session's, pass yours); reviewed claude/lossless-stays 78dd35abe, draft PR 484. Not merged: the owner's word.
+## Result
+**Verdict: no blocker.** Three minors, two nits. No fix row appended.
+
+1. **The view of an asked slice did not appear again** in any attempt. *Measured*, unit level (the branch's own rig; probes A-C): left in flight and dropped by its own hold, then back; `?window=v0` in groups of 8; a fast scroll with no wait between steps, three times over. *Measured*, in the browser (probe.mjs): a slice asked lossless, then walked 20 slices away and back, at G 1 and G 8, stepped and fast: every paint of it after *Lossless* came from HTJ2K, no console error. Cine and window or level changes go through the same `show` and `repaint` paths (read, not run in the browser).
+2. **Lossless on a frame whose digest did not match: not reachable.** The label needs the frame to be one the exact series delivered checked `true` (a WeakSet of those frames) *and* `info.exact === true`; probe F gives a view frame `exact: true` and a refused exact frame, and *Lossless* never shows. demo-check's wrong-digest pass also holds.
+3. **Memory stays under its limit.** The exact frame takes the view frame's place in the same frame-counted store; an exact frame's samples are never wider than the budget assumes (`memoryWindow` counts two bytes above 8 bits stored; HTJ2K and the view both give one byte at 8 bits or less). The branch's test holds the store at its budget with every slice exact.
+4. **A series with no slice asked behaves as before.** diff.mjs replays 160 random walks (G 1 and 8, with and without `?window=v0`, interleaved arrivals) through `c5b811b9b`'s controller and the branch's: every paint, want and event identical; a mutant of the store's `hold` differs in all 160, so the replay sees a change. On the page, one difference: the button now appears with the first painted frame, not on the exact series' connect.
+5. **Simpler than two places for one slice: yes for the paint** (one frame per slice, `#shownFrame` one line), but the state is four structures: `#asked`, `#exactFrames`, `#fetching` (used only as a busy flag) and `store.exactSlices`. N1: `#fetching` could be a count; `exactSlices` could be derived from `#asked`. Not a blocker.
+6. **M1, head of line.** Exact asks run one at a time and the gate covers the whole ask (cache read or wire, then decode), not the decode alone. A far slice's ask in flight holds back the slice under the hand (probe E: at slice 2 with slice 16's ask hanging, slice 2 waits until 16's ask ends). The evidence page's bound (7-14 a second, at most 140-290 ms) counts decode only. Where the device does not hold the exact bytes (store full or off), the wire time adds to it: about 2 MB an exact `dbts_b1` frame (*derived*, 107 MB / 50). The bound should say so.
+7. **M2, a lost or refused second ask.** A slice already shown exact whose exact frame was dropped and whose second ask then fails (the exact session lost) shows its view again, labelled failed in red (probe D). It stays failed after the session comes back, until the reader presses again. This follows the brief's rule. But it is the one case where the view of an asked slice is painted again; the owner should know it.
+8. **M3, coverage.** The branch's browser check never drops an exact frame: its 24-frame 320x256 set fits the memory window, and its step away and back is one slice. So a second ask was never made in a browser. probe.mjs made it and it passed; demo-check could take the same walk on a set larger than the window.
+9. **N2.** PR 484 still targets `claude/eval-release`. Amendment 13 moves open rows' PRs to `main`.
+10. **Gate**: not rerun whole (the author's GATE OK at 78dd35abe stands as theirs). Run here: the client view and screen tests pass; comment budget ok; demo-check passes on synbig-q8-g1 and -g8 (below).
+
+Fixtures and limits: a synthetic 24-frame 2560x3328 10-bit volume (mkbig.py: noise over a moving blob; exact series 162 MB, Q 8 views 47 MB; memory window 15 frames, *derived*). Served on localhost by demo-pair.sh. Headless Chromium, WebCodecs decode, SwiftShader painting, one cloud container. No real study, no phone, no lossy link; the session loss in probe D was simulated in the unit rig only.
+
+**For the owner.** I tried to make the AV1 picture of a slice you asked lossless come back, and could not. That covers scrolling far away so the exact picture is dropped from memory and then coming back, slowly and fast, in single frames and in groups, in a real browser and in the unit tests. The *Lossless* mark cannot appear on a picture whose check failed. Memory stays at the same limit, because the exact picture takes the place of the AV1 one rather than sitting beside it. A series where nobody presses the button behaves exactly as before: I replayed 160 random scrolls through the old and new code and they matched step for step. Two things you should know:
+
+* Exact pictures are fetched one at a time. If you press lossless on one slice and scroll straight back to another exact slice that was dropped, the second waits for the first. The cost page counts only decode time. If the exact bytes must come over the network, it underestimates.
+* If the exact connection is lost when a dropped exact slice is needed again, that slice falls back to the AV1 picture with the red "check failed" label. It stays that way until you press again. That is the rule as written, and it is the only way the AV1 picture of an asked slice returns.
+
+Nothing blocks a merge; it needs your word.
 ## Resume
-Done: diff read; unit probes A-F; a no-ask differential against c5b811b9b (160 random walks, identical; a mutant of the store's hold differs in all 160). Building the coders, wasm transport and series-server to run an in-browser walk past the memory window (a synthetic 24-frame 2560x3328 10-bit set, window 15) and back. Next: that walk, then the verdict here.
+Done. No fix rows. Probes kept in docs/queue/LOSSLESS-STAYS-REVIEW/.
