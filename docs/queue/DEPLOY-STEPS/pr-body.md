@@ -72,3 +72,11 @@ digests from `grey-16.xxh3`): the path, not speed; no DBT, no clip. One x86-64 c
 started by hand, cgroup v1), `REGISTRY=mirror.gcr.io/library`, the proxy's CA as `BUILD_CA`, `MEMLOCK=8388608
 NOFILE=20000` (the sandbox's limits), `demo.test` → 192.0.2.2 in `/etc/hosts`, the test authority given to Chromium by
 SPKI flag, not installed. Not run: a public name and authority, ufw, IPv6, ARM64, rootless podman, `--profile pair`.
+
+**Gate on the merged tree** (`dee246400`: `8d151ca60` into `claude/eval-release` `759e4a11a`, `--no-ff`): `scripts/gate.sh
+--quick` **GATE OK in 590 s** (skips by name: the ingest build, numpy/pydicom, Mesa, nginx for `--local`, the fetched
+stacks); the three absence checks OK; `deploy/check_equivalence.sh` against the web image built from the fresh clone:
+equivalent on 19 paths, 27 hidden. The decoders' rebuild was not run (docker.io's pulls; this PR touches no decoder).
+`client/view/clock.test.mjs` failed once in the first run (a 10.1 ms wait for a tick 7 ms late, as DEPLOY-STEPS saw), then
+passed 6/6 alone and in the second, full run. The aarch64 binaryen tarball GitHub serves today has the pinned checksum
+(still trust on first use). Merged by DEPLOY-STEPS-REVIEW under §Standing rules, before RELEASE-REVIEW's claim.
