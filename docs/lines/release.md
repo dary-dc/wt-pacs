@@ -278,6 +278,11 @@ with each remaining hit's reason: `claude/work-ledger:docs/queue/DOCS-GENERIC/` 
 DOCS-GENERIC-REVIEW (2026-12-03): PR 475 reviewed blind, no blocker, merged `--no-ff`; every number, date, label and
 reference on a removed line counted against the added ones, only the brief's targets gone; findings in PR 475's body.
 
+**The design map brought to `main` (2026-12-03).** `docs/design/README.md` read against the code and the other three
+design pages at `main` `cf8e0176a`: the delivery switch's PR merged (474), the page view removed (466), the scroll fixes
+(471, 478), the list of several series (476), the demo's sets (479), the cache's phone reopen, and the downloader, not
+the view worker, keeping the coded bytes; state dated 2026-12-03. Docs only, a draft PR into `main`; nothing measured.
+
 ## Unification (the owner, 2026-11-09)
 
 Every build adds code paths, tests and terms; before the owner steps back from steering, the repository is unified so
