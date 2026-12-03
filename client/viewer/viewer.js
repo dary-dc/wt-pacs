@@ -1,7 +1,7 @@
 /** The product's page: metadata → fill → exactness → paint, with step, cine and a status line. client/README.md §The viewer */
 import { built } from "/client/decode/wasm-glue.js";
 import { now } from "/client/view/clock.js";
-import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
+import { FIT, memoryWindow, SCROLLS, wantFrom } from "/client/view/controller.js";
 import { View } from "/client/view/view.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
 import { buttonOf, labelOf, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
@@ -30,6 +30,11 @@ if (!lab.refused && q.has("view") && q.get("view") !== "worker") lab.refused = `
 /** `?window=v0`: frames past the memory window fetched ahead and kept coded, not decoded. docs/client/evidence/ask-model.md §12 */
 const keepAhead = q.get("window") === "v0";
 if (!lab.refused && keepAhead && q.get("fill") === "0") lab.refused = "refused: window v0 needs the fill";
+/** `?scroll=`, what is painted when the hand outruns the frames, and `?lag=` ms for `close`: a throwaway to try by feel. docs/queue/SCROLL-FEEL.md */
+const scroll = q.get("scroll") ?? "newest";
+const lag = Number(q.get("lag") ?? 150);
+if (!lab.refused && !SCROLLS.includes(scroll)) lab.refused = `refused: scroll ${JSON.stringify(scroll)} — ${SCROLLS.join(", ")}`;
+if (!lab.refused && !(lag > 0)) lab.refused = `refused: lag ${JSON.stringify(q.get("lag"))} — ms above 0`;
 /** The viewer check's and a lab harness's: none in the product. lab/viewer/hooks.js */
 const hooks = lab.hooks;
 if (lab.refused) {
@@ -132,7 +137,7 @@ const emit = (type, event) => on[type](event);
 const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 });
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, paintAfterPair: true, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
+view = new View(booted, canvas, { meta, fillMode, keepAhead, scroll, lag, size: size(), emit, paintAfterPair: true, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
 paintAfter.then(() => view.paired());
 
 /** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
@@ -150,7 +155,8 @@ function status() {
   const soft = /swiftshader|llvmpipe|software|basic render/i.test(rendererName) ? " (software)" : "";
   const routes = Object.entries(progress.seen.routes).map(([p, k]) => `${p} ${k}`).join(", ") || "none yet";
   statusEl.textContent = [
-    `frame ${(view?.current ?? 0) + 1} of ${n}`,
+    `frame ${shown ? shown.i + 1 : "–"} of ${n}`,
+    `hand at ${(view?.current ?? 0) + 1}`,
     `client ${transport.client}`,
     `delivery ${delivery.name}${delivery.fellBack ? ` (resolution preview not used: ${delivery.fellBack})` : ""}`,
     `received ${progress.have}, exact ${progress.seen.exact}, not exact ${progress.seen.inexact}, no digest ${progress.seen.unchecked}`,

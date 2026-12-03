@@ -32,7 +32,7 @@ export class View {
    * `lab`, none in the product: lab/viewer/levers.js names its fields.
    */
   /** `booted`, from `View.boot()`; `paintAfterPair`: nothing is painted until `paired()`. */
-  constructor(booted, canvas, { meta, fillMode, keepAhead = false, size, emit, paintAfterPair = false, lab = {} }) {
+  constructor(booted, canvas, { meta, fillMode, keepAhead = false, scroll, lag, size, emit, paintAfterPair = false, lab = {} }) {
     const { watch, settle, check } = lab;
     this.#n = meta.frameCount;
     this.#worker = booted;
@@ -52,7 +52,7 @@ export class View {
       else r.resolve(data.value);
     };
     const offscreen = canvas.transferControlToOffscreen();
-    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, fillMode, keepAhead, size, paintAfterPair, lab: { settle, check } }, [offscreen]);
+    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, fillMode, keepAhead, scroll, lag, size, paintAfterPair, lab: { settle, check } }, [offscreen]);
     this.#emit = emit;
     this.#watch = watch;
     if (booted.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);
@@ -152,6 +152,11 @@ export class View {
 
   metrics() {
     return this.#call("metrics");
+  }
+
+  /** Each hand move and paint since the open, `{ t, hand, painted? }`. */
+  scrollLog() {
+    return this.#call("scrollLog");
   }
 
   /**

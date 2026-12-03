@@ -7,6 +7,10 @@ import { CUT_DEPTH, cutShift } from "../decode/depth-cut.js";
 const VIEW_MEMORY = 256 * 2 ** 20;
 /** ms before the one re-ask of a lost exact ask; a refusal or a failed check is never asked again. docs/client/design.md §Decided */
 const EXACT_RETRY_MS = 1000;
+/** `?scroll=`'s modes: what is painted when the hand outruns the frames. docs/queue/SCROLL-FEEL.md */
+export const SCROLLS = ["newest", "every", "close", "nearest"];
+/** ms without a hand move after which `close` paints the frame under the hand at once. */
+const STOP_MS = 100;
 export const FIT = { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false };
 
 export const asPainted = (info) => ({ pixels: info.pixels, width: info.width, height: info.height, bits: info.bits, components: info.components, signed: info.signed, cutShift: info.cutShift });
@@ -114,9 +118,22 @@ export class Controller {
   /** `?metrics=1`'s sums: [ms, frames] each; frames the downloader read from its cache. */
   #times = { wire: [0, 0], decode: [0, 0], paint: [0, 0] };
   #fromCache = 0;
+  #scroll;
+  /** ms the picture may trail the hand under `close`. */
+  #lag;
+  /** The frame index last painted, and when; `#pace`, ms between steps painted while behind the hand. */
+  #painted = null;
+  #paintedAt = 0;
+  #pace = 1000 / 60;
+  #handAt = 0;
+  #stop = null;
+  /** Each hand move and each paint, `{ t, hand, painted? }`: the check reads it. */
+  scrollLog = [];
 
   /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
-  constructor({ meta, fillMode, keepAhead = false, paint, emit, size, budget = memoryWindow(meta), paintAfter = null, exactRetryMs = EXACT_RETRY_MS }) {
+  constructor({ meta, fillMode, keepAhead = false, paint, emit, size, budget = memoryWindow(meta), paintAfter = null, exactRetryMs = EXACT_RETRY_MS, scroll = "newest", lag = 150 }) {
+    this.#scroll = scroll;
+    this.#lag = lag;
     this.#paintAfter = paintAfter;
     this.#exactRetryMs = exactRetryMs;
     this.#window = budget;
@@ -155,7 +172,7 @@ export class Controller {
     this.#count(info);
     const have = this.#have();
     if (this.#fillMode && this.fillMs === null && have === this.#fillSize()) this.fillMs = now() - this.issuedAt;
-    if (i === this.current) this.repaint();
+    if (i === this.#target()) this.repaint();
     this.#emit("progress", { have, total: this.#fillSize(), seen: this.seen, fillMs: this.fillMs, at: now() });
   }
 
@@ -199,13 +216,14 @@ export class Controller {
       this.#paintAfter = null;
       while (this.#dirty) {
         this.#dirty = false;
-        const i = this.current;
+        const i = this.#target();
         const f = this.#shownFrame(i);
         const withheld = this.store.withheld.get(i);
         if (!f && withheld === undefined) continue;
         try {
           if (!f) {
             this.lastPaint = await this.paint(null);
+            this.#stepped(i, now());
             this.#emit("withheld", { i, reason: withheld });
             continue;
           }
@@ -214,6 +232,7 @@ export class Controller {
           const drawn = this.lastPaint?.drawn ?? now();
           f.painted ??= drawn;
           this.paints += 1;
+          this.#stepped(i, drawn);
           if (this.lastPaint?.ms !== undefined) this.#time("paint", this.lastPaint.ms);
           const level = f.info.route === "htj2k-level" ? this.#level : undefined;
           if (this.firstShownMs === null && (f.info.exact === true || level)) this.firstShownMs = drawn - this.issuedAt;
@@ -236,7 +255,13 @@ export class Controller {
     if (this.#exact?.i !== this.current) this.#exact = null;
     this.store.near = this.current;
     this.store.want(this.want(), this.decodeFirst);
-    if (this.#paintable(this.current)) return this.repaint();
+    this.#handAt = now();
+    this.scrollLog.push({ t: this.#handAt, hand: this.current });
+    if (this.#scroll === "close") {
+      clearTimeout(this.#stop);
+      this.#stop = setTimeout(() => this.#paintable(this.#target()) && this.repaint(), STOP_MS);
+    }
+    if (this.#paintable(this.#target())) return this.repaint();
     const c = this.current;
     return this.#level ? Promise.race([this.store.arrival(c), this.store.arrival(this.#whole(c))]) : this.store.arrival(c);
   }
@@ -259,7 +284,71 @@ export class Controller {
     return this.#level ? this.#n + i : i;
   }
 
+  /** The frame to paint now, by `?scroll=`: the hand's (`newest`), the next on the path to it, or the held one nearest it. */
+  #target() {
+    const h = this.current;
+    const p = this.#painted;
+    if (this.#scroll === "newest" || p === null || p === h) return h;
+    if (this.#scroll === "nearest") return this.#nearest(h, p);
+    if (this.#scroll === "close" && now() - this.#handAt >= STOP_MS) return h;
+    const d = Math.abs(h - p);
+    return p + Math.sign(h - p) * Math.min(d, this.#stride(d));
+  }
+
+  /** Under `close`, slices skipped evenly so that the `d` left take no longer than the lag at the measured pace; 1 is every slice. */
+  #stride(d) {
+    return this.#scroll === "close" ? Math.max(1, Math.ceil((d * this.#pace) / this.#lag)) : 1;
+  }
+
+  /** The held frame nearest the hand `h`, at equal distance the one on the painted `p`'s side. */
+  #nearest(h, p) {
+    let best = p;
+    for (const k of this.store.keys()) {
+      const i = k % this.#n;
+      const closer = Math.abs(i - h) - Math.abs(best - h) || Math.abs(i - p) - Math.abs(best - p);
+      if (closer < 0) best = i;
+    }
+    return this.#paintable(h) ? h : best;
+  }
+
+  /** A paint of frame `i` at `t`: logged, its step's time folded into the pace, and the next step on the path painted if held. */
+  #stepped(i, t) {
+    const behind = this.#painted !== null && this.#painted !== this.current;
+    if (behind && i !== this.#painted) this.#pace = 0.8 * this.#pace + 0.2 * (t - this.#paintedAt);
+    [this.#painted, this.#paintedAt] = [i, t];
+    this.scrollLog.push({ t, hand: this.current, painted: i });
+    if (i === this.current || this.#scroll === "newest") return;
+    if (this.#scroll !== "nearest") this.store.want(this.want(), this.decodeFirst);
+    if (this.#paintable(this.#target()) && this.#target() !== i) this.#dirty = true;
+  }
+
+  /** Under `every` and `close`, the path from the painted frame to the hand, at the stride, whole groups, ahead of the rest. */
+  #path() {
+    const p = this.#painted;
+    const h = this.current;
+    if (!["every", "close"].includes(this.#scroll) || p === null || p === h) return [];
+    const d = Math.abs(h - p);
+    const s = this.#stride(d);
+    const steps = Array.from({ length: Math.ceil(d / s) }, (_, k) => p + Math.sign(h - p) * Math.min(d, (k + 1) * s));
+    const g = this.#group;
+    const groups = [...new Set(steps.map((i) => Math.floor(i / g)))];
+    return groups.flatMap((j) => Array.from({ length: Math.min(g, this.#n - j * g) }, (_, k) => j * g + k));
+  }
+
   #parts() {
+    const path = this.#path();
+    if (path.length) {
+      const { order, decode } = this.#plainParts();
+      const on = new Set(path);
+      const rest = order.filter((i) => !on.has(i));
+      if (this.#keepAhead) return { order: [...path, ...rest], decode: Math.max(decode, Math.min(path.length, this.#window)) };
+      const kept = [...path, ...rest].slice(0, Math.max(this.#window, 1));
+      return { order: kept, decode: kept.length };
+    }
+    return this.#plainParts();
+  }
+
+  #plainParts() {
     if (this.#keepAhead) return windowOrder(this.current, this.#n, this.#window, this.#group, this.#wantedGroups, this.#toward);
     const order = wantFrom(this.current, this.#n, this.#fillMode, this.#window, this.#group, this.#wantedGroups, this.#toward);
     return { order, decode: order.length };

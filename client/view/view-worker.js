@@ -50,9 +50,9 @@ function paint(frame, display, { read = false } = {}) {
   return gl.ready ? draw() : gl.promise.then(draw);
 }
 
-function start({ canvas, meta, fillMode, keepAhead, size, paintAfterPair = false, lab = {} }) {
+function start({ canvas, meta, fillMode, keepAhead, scroll, lag, size, paintAfterPair = false, lab = {} }) {
   boot.viewStart = now();
-  controller = new Controller({ meta, fillMode, keepAhead, paint, emit, size, paintAfter: paintAfterPair ? paired.promise : null });
+  controller = new Controller({ meta, fillMode, keepAhead, scroll, lag, paint, emit, size, paintAfter: paintAfterPair ? paired.promise : null });
   settle = lab.settle;
   checks = lab.check && import(lab.check);
   gl.canvas = canvas;
@@ -140,6 +140,7 @@ const CALLS = {
   },
   cine: () => cine?.log ?? [],
   metrics: () => controller.metrics(),
+  scrollLog: () => controller.scrollLog,
   check: async ({ phase, args }) => (await checks)[phase]({ controller, port: downloader, ...args }),
   close: () => (controller.exactClient?.close(), controller.client.close()),
 };
