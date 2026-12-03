@@ -11,17 +11,19 @@ coordinator works, below, holds the standing rules.
 
 **First things for the next session.**
 
-1. **The merges, on the owner's word only.** PR 450 (`claude/eval-release` `c5b811b9b`) first: no blocker, CI green, `main` its ancestor. Then the table's, in its order, each `--no-ff`; the
+1. **The merges, on the owner's word only.** PR 450 is merged (12-03 20:57, `main` `cf8e0176a`, the reviewed tree). The table's come next, in its order, each `--no-ff` into `main`; the
    combined tree gets the full gate before the push (they were each gated alone, never together). Without `gh`: merge locally and push `main`.
 
-   | what | branch | state at 17:20 |
+   | what | branch | state at 21:00 |
    | --- | --- | --- |
    | the list, one row a study | `claude/list-one-row` `400779f46` | **reviewed, no blocker** |
    | memory: a decoded frame is handed over, not shared | `claude/memory-churn` `32835e8bd` | **reviewed, no blocker**; 2.3 GB to 0.7-0.8 GB in a 10 s cine (*measured*, cloud) |
-   | the visit report: sent only by a user who chose it, kept by the server, downloadable | `claude/visit-report` `90bc545fb`, draft PR 483 | built, gate green; VISIT-REPORT-REVIEW due |
-   | the live strip, thin (`?strip=1`) | `claude/window-strip` | WINDOW-STRIP-THIN running, then WINDOW-STRIP-REVIEW |
+   | the visit report: sent only by a user who chose it, kept by the server, downloadable | `claude/visit-report` `d67b257dc`, draft PR 483 | **reviewed, no blocker** |
+   | the live strip, thin (`?strip=1`) | `claude/window-strip` `2a2e071cf`, draft PR 481 | **reviewed, no blocker**; its check fails 3 of 11 runs by looking too early (M1): repair with the merge |
+   | a slice asked lossless stays lossless | `claude/lossless-stays` | built, its gate running; LOSSLESS-STAYS-REVIEW due |
 
-   Anything not reviewed by the cutoff the owner sets stays out. `docs/studies.md` (`claude/fixtures-at-a-glance`) and `claude/fixtures-philips` are reviewed and merge after PR 450 as well.
+   Anything not reviewed by the cutoff the owner sets stays out. `docs/studies.md` (`claude/fixtures-at-a-glance`) and `claude/fixtures-philips` are reviewed and can merge as well. PHONE-TOUR (`claude/phone-tour`) is a tool to run
+   on the owner's laptop and phone, never merged.
 2. **DEMO-DEPLOY** once the host's details are known: `deploy/README.md` §From an empty host to the internet, at `main`'s merge commit; the visit report needs `VISIT_REPORTS=1`.
 3. **The weekend's queue has no reader yet**: before 12-04 23:59 UTC point the three queue workers' and the coordination check's prompts at `docs/queue-2026-12-05.md`, and move the open rows
    worth keeping.
