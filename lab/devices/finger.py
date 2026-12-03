@@ -363,6 +363,7 @@ HAND = [
     ("flick up and down fast, five times, then lift", None),
     ("put two fingers on the picture and spread them; lift both", None),
     ("drag down until the last slice and keep going a little; lift", lambda n: n - 1),
+    ("start a slow drag down at the very left edge of the screen; lift", None),
 ]
 QUESTIONS = [
     "Is the distance a slice right: too slow, right, too fast?",
@@ -370,6 +371,7 @@ QUESTIONS = [
     "After you lifted, did slices keep coming for longer than you expected?",
     "Was the pinch pleasant, and did a two-finger move ever change the slice?",
     "Is the window/level button easy to find and to understand?",
+    "Did Android ever take a drag (going back, a screenshot), or the whole page zoom or scroll instead of the picture?",
     "Anything else a reader would mind?",
 ]
 
