@@ -306,7 +306,7 @@ no throttle; a synthetic series of 256 copies of the contract's 16-bit grey fram
   from one address, 9 kept. Three mutants of the page and the receiver each fail it. *Re-run with the corrected receiver*
   (VISIT-REPORT-FIX, `check-1203-fix.txt`, same fixtures): 413 over 4 KiB; 403 for another site's or an opaque `Origin`; a body of
   control bytes or not a report answered 204 and not kept; a report with quotes and backslashes one escaped line; the widest kept
-  line 8 228 bytes from a 4 096-byte body; a burst of 40 from one address, 1 kept; 120 from 60 addresses, 25 kept.
+  line 8 228 bytes from a 4 096-byte body; a burst of 40 from one address, 1 kept; 120 from 60 addresses, 25 kept; 30 more from new addresses 30 s later, 3 kept.
 
 Not measured: delivery by how a page ends (§5's table: tab closed, bfcache, a phone's screen lock) on each engine; a phone; the
 receiver's CPU at a burst (REPORT-VERDICT-2 measured NGINX at 1.31–1.45 % of a core at 100 a second, `claude/report-arms`,

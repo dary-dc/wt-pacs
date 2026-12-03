@@ -173,6 +173,10 @@ const before = log().length;
 const many = await Promise.all(Array.from({ length: 120 }, (_, i) => post(aReport("y"), { from: `127.0.0.${2 + (i % 60)}` })));
 const keptMany = log().length - before;
 say(many.filter((s) => s === 429).length > 0 && keptMany <= 30, `a burst from 60 addresses is cut by the host's rate: ${keptMany} of 120 kept`);
+await sleep(30000);
+const after = log().length;
+await Promise.all(Array.from({ length: 30 }, (_, i) => post(aReport("z"), { from: `127.0.0.${100 + i}` })));
+say(log().length - after <= 4, `30 s later, 30 more from new addresses: ${log().length - after} kept, the host's 6 a minute`);
 console.log(`the worst case a day, derived: 6 lines a minute of ${widest} bytes, ${(6 * 1440 * widest / 1e6).toFixed(1)} MB`);
 
 await nginx(false, wt);

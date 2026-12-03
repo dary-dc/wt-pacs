@@ -590,7 +590,7 @@ whether to send their visit's report, and each report a user chose to send is on
 What the receiver takes: a body of at most 4 KiB (a real report is about 0.9 KiB), with no `Origin` or the page's own host's, at
 most 2 a minute from one address (a burst of 5) and **6 a minute in all** (a burst of 30). It keeps a body only if it starts
 `{"schema":1,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
-**The worst case a day**, anyone posting at the host's rate all day: 6 x 1440 lines of at most 8.3 kB, **about 71 MB**
+**The worst case a day**, anyone posting at the host's rate all day: 6 x 1440 lines of at most 8.2 kB, **about 71 MB**
 (derived; the widest line measured 8 228 bytes, `lab/visit-report/check.mjs`). Real reports at that rate: about 8 MB.
 
 ```bash
