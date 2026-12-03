@@ -1,0 +1,1 @@
+\b(meetings?|presentations?|presenters?|presents|presenting|audience|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|next week|this week|the team|team.s|teams?|teammates?|away|weekend|tomorrow|tonight|demo day|deck|slides?|rehears\w*|demonstrations?|colleagues?|vacation|holiday|asleep|this evening|evening)\b
