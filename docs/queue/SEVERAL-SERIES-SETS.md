@@ -1,12 +1,12 @@
 state: started
 started: 2026-12-03 05:07 UTC
-heartbeat: 2026-12-03 05:13 UTC
+heartbeat: 2026-12-03 05:17 UTC
 by: WJ2cijdd
-outputs: claude/several-series-sets f5edd0ee5 (from claude/eval-release 759e4a11a), no PR yet
+outputs: claude/several-series-sets 69a0c5040 (from claude/eval-release 759e4a11a), no PR yet
 ## Resume
-Done: `scripts/demo-series.sh` takes the sets (`[OUT [SET ...]]`, `--plan`), its test `scripts/demo-series_test.sh`
-(8 mutants killed), `scripts/av1-webcodecs-check.mjs` and its test (the route clause survives: the check's page loads no
-dav1d, so a dav1d-only frame fails anyway). Coders built here (ingest/tools.sh, meson from pip). Next: pin
-`usb_cine_long` in `lab/av1/data.json` (placeholder digest, fetch prints the real one), then run
-`scripts/demo-series.sh /home/user/sets/demo-series` on all twelve sets, the table into the status file; gate; PR.
+Done: the script, its tests, the WebCodecs check, the gate steps, README §Demo, `usb_cine_long` pinned (515 frames,
+digest 311faef8..., its first 64 `usb_cine`'s). Running now (started about 05:19 UTC, its log /home/user/sets/demo-series/run.log in
+this container, lost with it): `scripts/demo-series.sh demo-series` on all twelve sets. If this session ends, a resume
+re-runs it from a container with the coders (`ingest/tools.sh`, `pip install meson`) and writes its table here; then
+`PYTHON=lab/av1/.venv/bin/python scripts/gate.sh` and the draft PR into claude/eval-release.
 ## Result
