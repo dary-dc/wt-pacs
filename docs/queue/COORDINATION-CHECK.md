@@ -101,3 +101,13 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk for the queue's close (12-04 23:59): those sixteen rows need about one worker-hour each; at three workers an hour they fit, with no slack for a fix loop.
 * Open PRs 480 and 473 each have a reviewing row (473 stays out by its rule); no review names an unfixed blocker.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed (PR 450 not merged, so FIXTURES-GLANCE-REVIEW stays held).
+
+## 2026-12-03 13:55 UTC
+* Done since 11:55: PHONE-BUILD-M17-REVIEW (no blocker; PR 480 merges after PR 450), PHONE-BUILD-M5 (PR refused, body on the ledger), WINDOW-V1-PATH and -PATH-REVIEW (no blocker), WINDOW-V1-FAST, -FAST-REVIEW (B1, B2; fix rows), LIST-ONE-ROW, -REVIEW (B1; fix rows), WINDOW-V1-TAIL, COLOUR-VIEW-OPTIONS, LEDGER-GENERIC, PREVIEW-RUN-REVIEW (B1; fix rows).
+* Nothing has merged into `claude/eval-release` since RELEASE-REVIEW's own doc commits (tip `c5b811b9b`, 10:02); PR 450 still open. Amendment 7 holds on the tip: no route changed since 07:39.
+* Running: MEMORY-CHURN-CLOUD (heartbeat 13:44), DEVICE-ROUND-RELEASE (local, its desktop half the owner's). No `started` row is 2 h without a commit.
+* Due, unclaimed: LIST-ONE-ROW-FIX, WINDOW-V1-FAST-FIX, PREVIEW-RUN-FIX, WINDOW-ONE-PAGE (latest 20:00), then their reviews, then eleven Amendment 5 rows, WT-STATUS and PAINT-EDGE-ROW with their reviews.
+* At risk: PHONE-BUILD-M5-REVIEW (latest 12-04 12:00) waits on its PR being opened from `docs/queue/PHONE-BUILD-M5/pr-body.md`; cloud sessions are refused PRs, so it needs the owner's hand.
+* At risk for the close (12-04 23:59): about 23 rows left, about one worker-hour each; at three workers an hour they fit, slack thin if more fix loops open.
+* Open PRs into `claude/eval-release`: 480 and 473, each reviewed (473 stays out by its rule); every review naming a blocker has its fix rows.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed (PR 450 not merged, so FIXTURES-GLANCE-REVIEW stays held).
