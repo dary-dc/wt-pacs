@@ -1,7 +1,7 @@
 // The device runner: D0–D2 driven from the phone, every row kept in IndexedDB and posted after every round.
 // lab/devices/README.md, docs/devices.md §3
 import { capabilities, roundLine } from "/lab/devices/caps.js";
-import { lines } from "/lab/devices/hwdecode.js";
+import { hardwareDecode, lines } from "/lab/devices/hwdecode.js";
 import { D1_ARMS, FULL, QUICK, line, reading, schedule } from "/lab/devices/plan.mjs";
 import { readBundle } from "/lab/devices/sbnd.js";
 import { visit } from "/lab/devices/visit.js";
@@ -90,6 +90,18 @@ async function D0() {
   await post();
 }
 
+// Cell M5 (docs/phone-rows/next-round.md): make_hw_units.py BUILD SET_DIR OUT's bundle for dbts_b1.
+const HW_FORMS = "dbts_b1-forms";
+
+/** Cell M5: D0's hardware-decode probe on the forms at a volume's frame size. */
+async function hwForms() {
+  const report = await hardwareDecode(say, HW_FORMS);
+  await keep({ run: "hw-forms", hardwareDecode: report, line: await roundLine() });
+  show(`hw-forms ${HW_FORMS}:`);
+  for (const l of lines(report)) show(`  ${l}`);
+  await post();
+}
+
 async function D1(plan) {
   for (const set of plan.d1Sets) {
     say(`D1 ${set}: fetching both codings (untimed)…`);
@@ -166,6 +178,7 @@ async function run(which) {
     if (which === "evening" || which === "D0") await D0();
     if (which === "evening" || which === "D1") await D1(plan);
     if (which === "evening" || which === "D2") await D2(plan);
+    if (which === "hw-forms") await hwForms();
     say(`Done in ${Math.round((performance.now() - t0) / 60000)} min (${mode}). Readings are provisional until the full n.`);
   } catch (e) {
     say(`Stopped: ${e.message}`);

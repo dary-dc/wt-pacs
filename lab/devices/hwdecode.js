@@ -1,6 +1,7 @@
 // D0's hardware-decode probe: each unit of hw-units.json under each hardwareAcceleration, every outcome as the
 // browser gave it, each cell in a worker of its own. lab/devices/README.md §The hardware-decode probe
 import { codecString, sequence } from "/client/decode/av1-payload.js";
+import { readBundle } from "/lab/devices/sbnd.js";
 
 const ACCELERATIONS = ["no-preference", "prefer-hardware", "prefer-software"];
 // VideoPixelFormat, WebCodecs §9.8: https://www.w3.org/TR/webcodecs/#enumdef-videopixelformat
@@ -51,7 +52,16 @@ async function cell(u, acceleration) {
   return row;
 }
 
-const decoded = (u) => Uint8Array.from(atob(u.unit), (c) => c.charCodeAt(0));
+const decoded = (u) => (typeof u.unit === "string" ? Uint8Array.from(atob(u.unit), (c) => c.charCodeAt(0)) : u.unit);
+
+/** hw-units.json, or a forms bundle of make_hw_units.py SET_DIR OUT: its units and their luma as frames. */
+async function load(bundle) {
+  if (!bundle) return (await fetch("/lab/devices/hw-units.json")).json();
+  const res = await fetch(`/bundles/${bundle}.sbnd`);
+  if (!res.ok) throw new Error(`bundle ${bundle}: HTTP ${res.status}`);
+  const { meta, frames } = readBundle(await res.arrayBuffer());
+  return { ...meta, units: meta.units.map((u) => ({ ...u, unit: frames[u.unitFrame].slice(), luma: frames[u.lumaFrame].slice() })) };
+}
 
 /** Media Capabilities' answer per codec string: `powerEfficient` is the engine's own hint of a hardware path. */
 async function capabilities(units) {
@@ -75,15 +85,15 @@ function webglInfo() {
     version: gl.getParameter(gl.VERSION), extensions: gl.getSupportedExtensions() };
 }
 
-export async function hardwareDecode(say = () => {}) {
-  const units = await (await fetch("/lab/devices/hw-units.json")).json();
-  const report = { mutate: MUTATE, encoder: { aom: units.aom, decoders: units.decoders }, cells: [] };
+export async function hardwareDecode(say = () => {}, bundle = null) {
+  const units = await load(bundle);
+  const report = { mutate: MUTATE, bundle, source: units.source, encoder: { aom: units.aom, decoders: units.decoders }, cells: [] };
   const w = worker();
   const once = async (task) => { const r = await w.ask(task); return r.value ?? { error: r.error }; };
   report.environment = { webgl2: webglInfo(), ...(await once({ task: "environment" })) };
   report.sourceCheck = await once({ task: "sources", units: units.units });
   w.end();
-  report.units = units.units.map(({ unit, ...u }) => u);
+  report.units = units.units.map(({ unit, luma, ...u }) => u);
   report.mediaCapabilities = await capabilities(units.units);
   const total = units.units.length * ACCELERATIONS.length;
   for (const u of units.units) {

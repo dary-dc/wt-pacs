@@ -1,15 +1,17 @@
 /**
  * D0's hardware-decode probe in headless Chromium through the kit's own host (collector.py), once as written and once
  * per mutant of hwdecode.js's `?mutate=`, each a check that must turn. Software paths only: headless Chromium has
- * no hardware decoder. lab/devices/README.md §The hardware-decode probe
+ * no hardware decoder. With FORMS_DIR, the same claims on cell M5's bundle there (make_hw_units.py BUILD SET_DIR OUT)
+ * through the run hw-forms. lab/devices/README.md §The hardware-decode probe
  *
- *   node lab/devices/hwdecode.test.mjs [--out report.json]
+ *   [FORMS_DIR=OUT] node lab/devices/hwdecode.test.mjs [--out report.json]
  */
 import { spawn } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { codecString, sequence } from "../../client/decode/av1-payload.js";
+import { readBundle } from "./sbnd.js";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const ROOT = new URL("../..", import.meta.url).pathname;
@@ -18,17 +20,19 @@ const FLAGS = ["--headless=new", "--no-sandbox", "--no-first-run", ...(process.e
   "--enable-unsafe-swiftshader"];
 const TOKEN = "hwdecode-test-token-0123456789";
 const work = mkdtempSync(join(tmpdir(), "hwdecode-"));
+const FORMS = process.env.FORMS_DIR;
+const RUN = FORMS ? "hw-forms" : "D0";
 
-const host = spawn("python3", [join(ROOT, "lab/devices/collector.py"), "--studies", work, "--wt", work, "--out", join(work, "rows"),
+const host = spawn("python3", [join(ROOT, "lab/devices/collector.py"), "--studies", FORMS ?? work, "--wt", work, "--out", join(work, "rows"),
   "--host", "127.0.0.1", "--port", "0"], { env: { ...process.env, DEVICES_TOKEN: TOKEN }, stdio: ["ignore", "pipe", "inherit"] });
 process.on("exit", () => host.kill());
 const port = await new Promise((resolve) => host.stdout.on("data", (c) => { const m = /port=(\d+)/.exec(c); if (m) resolve(m[1]); }));
 
-/** The D0 row the page posts, or null. */
+/** The probe's row the page posts, or null. */
 function d0() {
   for (const f of readdirSync(join(work, "rows"))) {
     const rows = readFileSync(join(work, "rows", f), "utf8").trim().split("\n").map((l) => JSON.parse(l));
-    const r = rows.find((x) => x.run === "D0" || x.run === "error");
+    const r = rows.find((x) => x.run === RUN || x.run === "error");
     if (r) return r;
   }
   return null;
@@ -37,7 +41,7 @@ function d0() {
 async function probe(mutate) {
   for (const f of readdirSync(join(work, "rows"))) unlinkSync(join(work, "rows", f));
   const dir = mkdtempSync(join(tmpdir(), "hwdecode-chrome-"));
-  const url = `http://127.0.0.1:${port}/?t=${TOKEN}&link=wifi&run=D0${mutate ? `&mutate=${mutate}` : ""}`;
+  const url = `http://127.0.0.1:${port}/?t=${TOKEN}&link=wifi&run=${RUN}${mutate ? `&mutate=${mutate}` : ""}`;
   const proc = spawn(CHROME, [...FLAGS, "--enable-logging=stderr", `--user-data-dir=${dir}`, url], { stdio: ["ignore", "ignore", "pipe"], detached: true });
   let log = "";
   proc.stderr.on("data", (c) => (log = (log + String(c).split("\n").filter((l) => /CONSOLE/.test(l)).map((l) => l.replace(/^.*CONSOLE[^"]*/, "")).join("\n") + "\n").slice(-3000)));
@@ -49,8 +53,8 @@ async function probe(mutate) {
   try { process.kill(-proc.pid, "SIGKILL"); } catch {}
   await new Promise((r) => setTimeout(r, 500));
   rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
-  if (row?.run !== "D0") throw new Error(`${mutate ?? "as written"}: no D0 row (${row?.error ?? "none"}); the browser's log ends\n${log}`);
-  return row.caps.hardwareDecode;
+  if (row?.run !== RUN) throw new Error(`${mutate ?? "as written"}: no ${RUN} row (${row?.error ?? "none"}); the browser's log ends\n${log}`);
+  return FORMS ? row.hardwareDecode : row.caps.hardwareDecode;
 }
 
 const failures = [];
@@ -62,7 +66,12 @@ const ramps = (r) => decoded(r).filter((c) => c.unit.startsWith("ramp10"));
 const paths = (c) => [["webgl2 RGBA16F", c.paint.webgl2.RGBA16F], ["webgl2 RGBA32F", c.paint.webgl2.RGBA32F], ["webgpu", c.paint.webgpu]];
 
 const base = await probe(null);
-const units = JSON.parse(readFileSync(join(ROOT, "lab/devices/hw-units.json"))).units;
+const unitsOf = () => {
+  if (!FORMS) return JSON.parse(readFileSync(join(ROOT, "lab/devices/hw-units.json"))).units.map((u) => ({ ...u, unit: Buffer.from(u.unit, "base64") }));
+  const { meta, frames } = readBundle(new Uint8Array(readFileSync(join(FORMS, readdirSync(FORMS).find((f) => f.endsWith("-forms.sbnd"))))).buffer);
+  return meta.units.map((u) => ({ ...u, unit: frames[u.unitFrame] }));
+};
+const units = unitsOf();
 for (const c of base.cells) {
   const k = c.frame && own(c);
   const paint = c.frame ? paths(c).map(([n, p]) => `${n} ${p?.error ? p.error.message.slice(0, 40) : `${p.distinct} levels, ${p.exact}/${p.of} exact`}`).join("; ") : "";
@@ -77,7 +86,7 @@ claim(base.cells.every((c) => !c.decodes || c.decodes.every((d) => d.outcome ===
 claim(decoded(base).every((c) => c.copyTo.length === 24 && c.copyTo.every((k) => k.ok || k.error?.name)),
   "every decoded frame has a copyTo outcome for no format and each of the 23 formats");
 claim(base.sourceCheck.every((s) => s.Y && s.U && s.V), "the worker's source planes hash to make_hw_units.py's digests");
-claim(base.cells.every((c) => c.config.codec === codecString(sequence(Uint8Array.from(Buffer.from(units.find((u) => u.name === c.unit).unit, "base64"))))),
+claim(base.cells.every((c) => c.config.codec === codecString(sequence(Uint8Array.from(units.find((u) => u.name === c.unit).unit)))),
   "each cell is configured with the client's codec string for its unit");
 const soft = decoded(base).filter((c) => c.acceleration === "prefer-software" && own(c).ok);
 claim(soft.length > 0 && soft.every((c) => own(c).planes[0].exact), `prefer-software's own copy gives the luma exactly (${soft.map((c) => c.unit).join(", ")})`);

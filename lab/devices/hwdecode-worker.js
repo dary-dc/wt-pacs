@@ -30,7 +30,8 @@ function ramp(w, h) {
 
 /** The unit's source planes, at its depth; chroma is null where the stream has none (4:0:0). */
 function source(u) {
-  const Y = (u.samples === "ramp" ? ramp : pattern)(u.width, u.height, u.depth);
+  const Y = u.luma ? (u.depth > 8 ? new Uint16Array(u.luma.buffer) : Uint16Array.from(u.luma))
+    : (u.samples === "ramp" ? ramp : pattern)(u.width, u.height, u.depth);
   const c = Math.ceil(u.width / 2) * Math.ceil(u.height / 2);
   const chroma = u.layout === "420" ? new Uint16Array(c).fill(1 << (u.depth - 1)) : null;
   return { Y, U: chroma, V: chroma };
@@ -124,6 +125,23 @@ function levels(red, u, src) {
   return { distinct: new Set(r).size, exact, of: r.length, maxDiff: Math.round(maxDiff * 1000) / 1000 };
 }
 
+// Rows read back at a time: a whole volume-size frame as RGBA floats would hold 136 MB.
+const STRIP_ROWS = 64;
+
+/** The bound framebuffer's red channel, read back in strips of rows. */
+function readRed(gl, w, h) {
+  const red = new Float32Array(w * h);
+  const px = new Float32Array(w * STRIP_ROWS * 4);
+  for (let y = 0; y < h; y += STRIP_ROWS) {
+    const rows = Math.min(STRIP_ROWS, h - y);
+    gl.readPixels(0, y, w, rows, gl.RGBA, gl.FLOAT, px);
+    const read = gl.getError();
+    if (read) return { error: { name: "gl", message: `readPixels error 0x${read.toString(16)}` } };
+    for (let i = 0; i < w * rows; i++) red[y * w + i] = px[i * 4];
+  }
+  return red;
+}
+
 function webgl2() {
   const [u, gl] = [unit, new OffscreenCanvas(1, 1).getContext("webgl2")];
   if (!gl) return { error: { name: "absent", message: "no webgl2 context" } };
@@ -148,11 +166,8 @@ function webgl2() {
       out[name] = { error: { name: "gl", message: `texImage2D error 0x${upload.toString(16)}, framebuffer 0x${status.toString(16)}` } };
       continue;
     }
-    const px = new Float32Array(u.width * u.height * 4);
-    gl.readPixels(0, 0, u.width, u.height, gl.RGBA, gl.FLOAT, px);
-    const read = gl.getError();
-    out[name] = read ? { error: { name: "gl", message: `readPixels error 0x${read.toString(16)}` } }
-      : levels(px.filter((_, i) => i % 4 === 0), u, src);
+    const red = readRed(gl, u.width, u.height);
+    out[name] = red.error ? red : levels(red, u, src);
     gl.deleteFramebuffer(fb);
     gl.deleteTexture(tex);
   }
@@ -208,7 +223,7 @@ const describe = (f) => ({ format: f.format, codedWidth: f.codedWidth, codedHeig
 
 /** Support, configure and REPEATS key decodes timed, the first frame kept for the other tasks. */
 async function decode({ u, acceleration }) {
-  const data = Uint8Array.from(atob(u.unit), (c) => c.charCodeAt(0));
+  const data = typeof u.unit === "string" ? Uint8Array.from(atob(u.unit), (c) => c.charCodeAt(0)) : u.unit;
   const codec = mutate === "codec" ? "av01.9.99Z.99" : codecString(sequence(data));
   if (mutate === "unit") data.fill(0x55, data.length >> 1);
   const config = { codec, codedWidth: u.width, codedHeight: u.height, hardwareAcceleration: acceleration, optimizeForLatency: true };

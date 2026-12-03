@@ -30,6 +30,6 @@ const exact = (run) => visits(run).filter((r) => r.exact === true).length;
 console.log(`rows ${rows.length}, posted ${rows.filter((r) => r.posted).length}; D1 exact ${exact("D1")}/${visits("D1").length}, D2 exact ${exact("D2")}/${visits("D2").length}`);
 const d1 = visits("D1").length > 0 && exact("D1") === (mutate ? 0 : visits("D1").length);
 const d2 = mutate || visits("D2").every((r) => r.exact === true);
-const ok = !/^Stopped/.test(status) && !rows.some((r) => r.run === "error") && (run === "D0" || run === "D2" || d1) && d2;
+const ok = !/^Stopped/.test(status) && !rows.some((r) => r.run === "error") && (run === "D0" || run === "D2" || run === "hw-forms" || d1) && d2;
 console.log(ok ? "dry run ok" : "DRY RUN FAILED");
 process.exit(ok ? 0 : 1);
