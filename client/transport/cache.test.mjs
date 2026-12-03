@@ -35,6 +35,22 @@ async function aReopenListsWhatWasWritten() {
 }
 await aReopenListsWhatWasWritten();
 
+/**
+ * Two series of one host, each its own session URL (`?series=`, client/README.md §Several series), opened in turn: each
+ * keeps its own frames, and a reopen of either reads them locally. Mutant: the directory named by the URL's origin alone.
+ */
+async function twoSeriesOfOneHostKeepTheirOwnFrames() {
+  const root = standInRoot();
+  const a = { key: "https://h.invalid:4433/id/6131", identity: "3 frames, a" };
+  const b = { key: "https://h.invalid:4433/id/6231", identity: "5 frames, b" };
+  await (await opened(root, a)).write(1, bytesOf(1));
+  await (await opened(root, b)).write(1, bytesOf(2));
+  const [againA, againB] = [await opened(root, a), await opened(root, b)];
+  check(same(await againA.read(1), bytesOf(1)), "series a reads its own frame 1 after b was opened");
+  check(same(await againB.read(1), bytesOf(2)), "series b reads its own frame 1");
+}
+await twoSeriesOfOneHostKeepTheirOwnFrames();
+
 /** Test 5: a kept frame with one byte flipped reads as a miss and its entry is gone. Mutant: `read` skips the hash. */
 async function aFlippedByteIsAMiss() {
   const root = standInRoot();
@@ -142,5 +158,5 @@ async function aDropRacingAWriteWins() {
 }
 await aDropRacingAWriteWins();
 
-console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok");
+console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok");
 process.exit(failed ? 1 : 0);
