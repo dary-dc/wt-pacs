@@ -1,18 +1,31 @@
-state: started
+state: done
 started: 2026-12-03 22:46 UTC
-heartbeat: 2026-12-03 23:16 UTC
+heartbeat: 2026-12-03 23:25 UTC
 by: rCWjeWtQ
-outputs: findings here; reviewed claude/noise-and-quality d83dba00f; merge b9e27396a (--no-ff, into claude/release-next from c2176f34b) built locally, gate running on it, not yet pushed
+outputs: merged --no-ff into claude/release-2026-12-03 as 0d614a8aa (parent ba40a884f), gate whole green on it (GATE OK in 494 s, NOISE-AND-QUALITY-REVIEW/gate-0d614a8aa.txt); created claude/release-2026-12-03 from claude/release-next a53cbb433 (Amendment 15); findings below
 ## Resume
-Done: claim; every number re-derived; every source opened; verdict no blocker; merge b9e27396a built in a worktree
-(`git worktree add /home/user/rn origin/claude/release-next`, `git merge --no-ff origin/claude/noise-and-quality`, clean).
-Gate whole on b9e27396a (release-next c2176f34b + this merge): GATE OK in 875 s, 9 skips by name (ingest build, native, fixtures, nginx).
-**Created `claude/release-2026-12-03` from claude/release-next a53cbb433** (23:08 UTC; RELEASE-NEXT done at 23:00; Amendment 15: plain push of a new branch, nothing deleted or forced). From now on everything merges there.
-Gate whole on d59abeacf (a53cbb433 + this merge): GATE OK in 459 s; the dated branch then moved (FINGER-SCROLL-REVIEW's merge, ba40a884f).
-Running: the merge redone on ba40a884f as 0d614a8aa, gate whole on it, pushed to claude/release-2026-12-03 only if green and the tip unchanged. Earlier: (README Prerequisites installed, `client/transport/wasm/build.sh` run, dockerd started, meson 1.9.1).
-Next: gate green -> `git pull --rebase` onto origin/claude/release-next (re-merge if it moved, re-gate the docs checks) and push; state done.
-If resumed by another session: redo the merge from the current tip of the release branch (or claude/release-2026-12-03 once it exists,
-Amendment 15) and run the gate; the review below stands.
+Done. Nothing owed by this row. Owed elsewhere: the liver clips' quality row (NOISE-AND-QUALITY's own gap), nits N1 and N2 below.
+
+## Result
+* Verdict: **no blocker**; three nits. Every number in the section re-derived from its rows and matches; every quotation opened at its
+  source and verbatim; theory labelled (T) where only theory says it.
+* **The dated branch**: `claude/release-2026-12-03` created by this row at 23:08 UTC from `claude/release-next` a53cbb433, once
+  RELEASE-NEXT was done (Amendment 15: a plain push of a new branch). Everything merges there from now on; RELEASE-NEXT-REVIEW opens
+  its draft PR into main.
+* **Merge**: `--no-ff` into `claude/release-2026-12-03`, 0d614a8aa on ba40a884f (after FINGER-SCROLL's merge); gate whole green on that tree,
+  GATE OK in 494 s, 9 steps skipped by name (ingest build, native painter and window, stacks end to end, nginx: none reads docs).
+  Earlier greens on b9e27396a and d59abeacf, superseded as the branch moved.
+* Fixtures and limits (the section's, checked): three timed DBT volumes of one dataset (systems A, B, C), two prostate sweeps; fifteen
+  DBT volumes for the group ratios; one middle slice pair per volume for the noise correlation; no liver-clip quality row; no breast
+  ultrasound clip stored without loss exists.
+* For the owner, in plain words: the new page says why DBT slices barely gain from being coded together (their finest noise is new on
+  each slice, a few per cent shared, a quarter at most on one system) while ultrasound clips halve (speckle is the probe's interference
+  pattern and repeats while the probe holds still), and how close the view is to the exact picture: at Q 8 its error in the finest
+  detail is about the size of the picture's own noise (0.8 to 1.0 of it). I checked each number against the measurement files and each
+  quote against its paper or slide; they hold. One correction worth keeping: the correlation between shared noise and group savings is
+  0.80, not the 0.78 an earlier row wrote. Two small things to fix later: the glossary should say that speckle depends on the scanner's
+  settings more than on the tissue, as the same source says, and the raw numbers should be copied into the lab folder so the page does
+  not lean on the work ledger. The page is ready to show as it is; it makes no claim about what a reader would see.
 
 ## Findings (reviewed claude/noise-and-quality d83dba00f against main cf8e0176a; docs only, 3 files)
 **No blocker.**
