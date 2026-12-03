@@ -3,9 +3,10 @@
 # naming it, written whole, then the server — restarted by `timeout` before the certificate ages out. deploy/README.md
 # A certificate mounted at /supplied (cert.pem, key.pem) is used instead, with no hash: the browser verifies its chain.
 set -eu
-: "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${RESTART_AFTER:=9d}" "${CLIENT:=ts}"
+: "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${RESTART_AFTER:=9d}" "${CLIENT:=ts}" "${EVERY_SERIES:=}"
 umask 077
-rm -f /run/wt-pacs/dev-transport.json
+# Emptied on every start, so no series of an earlier EVERY_SERIES start stays listed or served.
+find /run/wt-pacs/ -mindepth 1 -delete
 cert=/certs/cert.pem key=/certs/key.pem
 if [ -f /supplied/cert.pem ] && [ -f /supplied/key.pem ]; then
   cert=/supplied/cert.pem key=/supplied/key.pem hash=""
@@ -15,6 +16,14 @@ else
     -addext keyUsage=critical,digitalSignature -addext extendedKeyUsage=serverAuth \
     -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" 2>/dev/null
   hash=$(openssl x509 -in "$cert" -outform DER | openssl dgst -sha256 | awk '{print $2}')
+fi
+if [ -n "$EVERY_SERIES" ]; then
+  # Every series of /studies from one server, listed at `/`, each opened by `?series=<id>`: deploy/README.md §Several series.
+  series-root.sh /studies /run/wt-pacs/ "$WT_URL" "$hash" "$CLIENT"
+  cp "/run/wt-pacs/$SERIES/dev-transport.json" /run/wt-pacs/.dev-transport.json
+  chmod 0644 /run/wt-pacs/.dev-transport.json
+  mv -f /run/wt-pacs/.dev-transport.json /run/wt-pacs/dev-transport.json
+  exec timeout "$RESTART_AFTER" series-server --root /run/wt-pacs/root --cert-pem "$cert" --key-pem "$key" "$@"
 fi
 printf '{"wt_url": "%s", "cert_sha256": "%s", "client": "%s"}\n' "$WT_URL" "$hash" "$CLIENT" > /run/wt-pacs/.dev-transport.json
 chmod 0644 /run/wt-pacs/.dev-transport.json
