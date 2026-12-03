@@ -51,8 +51,10 @@ What was checked, and how (measured unless labelled):
    and that it is re-pinned from the archive's next release; `studies.md`'s row and closing line say the same.
 7. **Link check**: the 298 distinct non-viewer URLs on added lines (276 archive files, 20 DOIs, 2 Zenodo files) all
    answer below 400. Relative links (`FIXTURES.md`, `../studies.md`) resolve.
-8. **Gate**: see the status file, `scripts/gate.sh --quick` on the branch at cc0e14c61, which already contains
-   `claude/eval-release` ca3383225 (the merged tree is the branch).
+8. **Gate**: `scripts/gate.sh --quick` on the branch at cc0e14c61, which already contains `claude/eval-release`
+   ca3383225 (the merged tree is the branch): GATE OK in 657 s. Skipped by name: the ingest builds, numpy and pydicom
+   steps, Mesa lavapipe and Xvfb, the fetched stacks end to end, Firefox and the cross-codec arm, nginx, and --quick's
+   decoder rebuild and absence checks.
 
 Fixtures and limits: public archive files read by header only (no pixel data compared, no frame digest recomputed); up
 to four files a set, so sets of more files (the CT and MR stacks, the projections) were read in part; ten of 96 viewer
