@@ -62,5 +62,19 @@ server {
         alias /srv/wt-pacs/exact-wt/dev-transport.json;
         default_type application/json;
     }
+    # Several series, EVERY_SERIES: each by its id, as scripts/series-root.sh wrote them; with none written these answer 404.
+    location ~ ^/series/([A-Za-z0-9_-]+)/metadata$ {
+        alias /srv/wt-pacs/wt/$1/metadata.json;
+        default_type application/json;
+    }
+    location ~ ^/wt/([A-Za-z0-9_-]+)/dev-transport\.json$ {
+        alias /srv/wt-pacs/wt/$1/dev-transport.json;
+        default_type application/json;
+    }
+    location = /series/index.json {
+        alias /srv/wt-pacs/wt/index.json;
+        default_type application/json;
+    }
+    location = /list { try_files /client/viewer/list.html =404; }
     location / { return 404; }
 }

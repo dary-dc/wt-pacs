@@ -4,6 +4,8 @@
 # client/README.md §Several series
 #   scripts/series-root.sh STUDIES OUT WT_URL CERT_SHA256 [CLIENT]    STUDIES holds <id>.sbnd and <id>.metadata.json
 set -eu
+# A static host reads these as another user: deploy/README.md §Several series.
+umask 022
 STUDIES=$1 OUT=$2 WT_URL=${3%/} HASH=$4 CLIENT=${5:-ts}
 mkdir -p "$OUT/root/id"
 ids=""

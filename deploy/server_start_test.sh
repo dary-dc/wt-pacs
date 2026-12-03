@@ -33,6 +33,17 @@ check "$args" "--series /studies/us_cine_smoke.sbnd --cert-pem $T/supplied/cert.
   "the server takes the supplied certificate"
 check "$(ls "$T/certs")" "" "nothing minted"
 
+# EVERY_SERIES: one --root server over every series of /studies, the default transport file SERIES' own.
+rm -rf "$T/supplied" "$T/run"/* && mkdir -p "$T/studies"
+for id in a1 b2; do echo BUNDLE >"$T/studies/$id.sbnd"; echo '{"frameCount": 1}' >"$T/studies/$id.metadata.json"; done
+mkdir -p "$T/run/gone" && sed -e "s# /studies # $T/studies #" "$T/start.sh" >"$T/every.sh"
+cp "$ROOT/scripts/series-root.sh" "$T/bin/series-root.sh"
+args="$(PATH="$T/bin:$PATH" EVERY_SERIES=1 SERIES=b2 WT_URL=https://h:4433/ sh "$T/every.sh")"
+check "$args" "--root $T/run/root --cert-pem $T/certs/cert.pem --key-pem $T/certs/key.pem" "EVERY_SERIES: the server takes the root"
+check "$(field wt_url)" "https://h:4433/id/6232" "EVERY_SERIES: the page without ?series= dials SERIES"
+check "$(cat "$T/run/index.json")" '["a1", "b2"]' "EVERY_SERIES: every series listed"
+check "$(ls "$T/run")" "$(printf 'a1\nb2\ndev-transport.json\nindex.json\nroot')" "EVERY_SERIES: what an earlier start left is gone"
+
 # REGISTRY's default and the `server` stage from its FROM down, comments dropped, each COPY's source cut to its last element.
 server_stage() {
   awk '/^ARG REGISTRY=/ { print } /^FROM .* AS server$/ { on = 1 } on && /^$/ { exit } on && !/^#/' "$1" \
