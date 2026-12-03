@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # The feel round's cloud cells: cell C's seven arms in headless Chromium, on four conditions taken round by round in a turning order:
-# unshaped or LTE by the relay, each with the decoders as they are or floored at the phone's 135 ms. docs/phone-rows/view-feel.md §4
-#   CHROME=... lab/devices/feel/cloud.sh OUT ROUNDS        on a tree with lab/devices/feel/decode-floor.patch applied
+# unshaped or LTE by the relay; a `-floor` condition floors each decode at the phone's 135 ms. docs/phone-rows/view-feel.md §4
+#   CHROME=... [CONDITIONS="open-plain lte-plain"] lab/devices/feel/cloud.sh OUT ROUNDS    with lab/devices/feel/decode-floor.patch applied
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 OUT=$(mkdir -p "$1" && cd "$1" && pwd)
 ROUNDS=$2
-CONDITIONS=(open-plain lte-plain open-floor lte-floor)
+read -ra CONDITIONS <<<"${CONDITIONS:-open-plain lte-plain}"
 git apply --check -R lab/devices/feel/decode-floor.patch 2>/dev/null || { echo "refused: apply lab/devices/feel/decode-floor.patch first" >&2; exit 1; }
 relay=
 trap '[[ -z $relay ]] || kill $relay 2>/dev/null' EXIT
