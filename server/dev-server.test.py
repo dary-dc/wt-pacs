@@ -68,6 +68,40 @@ class DevServer(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(self.get(path)[0], 200)
 
+    def post(self, path, body, origin=None):
+        headers = {"Content-Type": "text/plain", **({"Origin": origin} if origin else {})}
+        try:
+            with urllib.request.urlopen(urllib.request.Request(self.base + path, data=body, headers=headers)) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    def test_visit_reports_offered_and_kept_only_when_asked(self):
+        """Without --visit-reports the endpoint is 404 both ways; with it a GET offers, and a report from no Origin or the page's own is one
+        more line `{at, report}`; over 4 KiB, another site's Origin, a control byte or a body that is not a report is not kept."""
+        self.assertEqual(self.get("/visit-report")[0], 404)
+        self.assertEqual(self.post("/visit-report", b"{}"), 404)
+        kept = Path(self.tmp.name) / "visits.log"
+        dev_server.Handler.visit_reports = kept
+        try:
+            self.assertEqual(self.get("/visit-report")[0], 204)
+            self.assertFalse(kept.exists())
+            report = b'{"schema":1,"a":"\\"}\\n{\\"b\\":1}"}'
+            self.assertEqual(self.post("/visit-report", report, origin=self.base), 204)
+            self.assertEqual(self.post("/visit-report", b'{"schema":1,"a":"' + b"x" * 4096 + b'"}'), 413)
+            self.assertEqual(self.post("/visit-report", report, origin="https://elsewhere.example"), 403)
+            self.assertEqual(self.post("/visit-report", b'{"schema":1,"a":"\x01"}'), 204)
+            self.assertEqual(self.post("/visit-report", b"{}"), 204)
+            self.assertEqual(self.post("/elsewhere", report), 404)
+            self.assertEqual(self.post("/visit-report", b'{"schema":1}'), 204)
+            lines = kept.read_text().splitlines()
+            self.assertEqual(len(lines), 1)
+            line = dev_server.json.loads(lines[0])
+            self.assertEqual(list(line), ["at", "report"])
+            self.assertEqual(line["report"], report.decode())
+        finally:
+            dev_server.Handler.visit_reports = None
+
     def test_the_viewer_is_the_root_page(self):
         """`/` is the viewer, isolated and revalidated like any page."""
         status, headers, body = self.get("/")
