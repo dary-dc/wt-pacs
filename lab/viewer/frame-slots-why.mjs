@@ -66,19 +66,25 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 /** The allocators kept from a dump: the top level, and partition_alloc's and v8's second. */
 const KEPT = /^(?:[^/]+|partition_alloc\/partitions\/[^/]+|v8\/[^/]+|v8\/workers\/[^/]+)$/;
 
-/** Each process kind's allocator sizes in MiB, from the trace's memory dump events of one dump. */
-function allocators(events, guid) {
+const MAIN = { CrRendererMain: "renderer", Renderer: "renderer", CrGpuMain: "gpu", "GPU Process": "gpu" };
+
+/** Each process kind's allocator sizes in MiB at the `nth` dump: a process's dumps in time order, their ids being no guide. */
+function allocators(events, nth) {
   const names = {};
-  for (const e of events) if (e.ph === "M" && e.name === "process_name") names[e.pid] = e.args.name;
+  // Each process by its main thread's name: the trace does not always carry process names.
+  for (const e of events) if (e.ph === "M" && MAIN[e.args?.name]) names[e.pid] = MAIN[e.args.name];
   const out = {};
-  for (const e of events) {
-    if (e.ph !== "v" || e.id !== guid) continue;
-    const kind = { Renderer: "renderer", "GPU Process": "gpu" }[names[e.pid]];
+  const byPid = {};
+  for (const e of events) if (e.ph === "v") (byPid[e.pid] ??= []).push(e);
+  for (const [pid, list] of Object.entries(byPid)) {
+    const kind = names[pid];
     if (!kind) continue;
     const into = (out[kind] ??= {});
-    const totals = e.args.dumps.process_totals ?? {};
+    // A process writes each dump as two events, its totals and its allocators.
+    const nthOf = (has) => list.filter(has).sort((a, b) => a.ts - b.ts)[nth]?.args.dumps;
+    const totals = nthOf((e) => e.args.dumps.process_totals)?.process_totals ?? {};
     if (totals.private_footprint_bytes) into.footprint = (into.footprint ?? 0) + parseInt(totals.private_footprint_bytes, 16) / 1048576;
-    for (const [k, v] of Object.entries(e.args.dumps.allocators ?? {})) {
+    for (const [k, v] of Object.entries(nthOf((e) => e.args.dumps.allocators)?.allocators ?? {})) {
       const size = v.attrs?.size?.value;
       if (!size || !KEPT.test(k)) continue;
       const key = k.replace(/^v8\/workers\/.*/, "v8/workers");
@@ -106,8 +112,8 @@ async function load(arm, round, k) {
   const samples = [];
   const sample = async (phase) => {
     const s = await status();
-    const { dumpGuid } = await cdp.send("Tracing.requestMemoryDump", { levelOfDetail: "light" });
-    samples.push({ phase, s: (Date.now() - t0) / 1000, renderer: pss("renderer"), gpu: pss("gpu-process"), decoded: decoded(s), guid: dumpGuid });
+    const { success } = await cdp.send("Tracing.requestMemoryDump", { levelOfDetail: "light" });
+    samples.push({ phase, s: (Date.now() - t0) / 1000, renderer: pss("renderer"), gpu: pss("gpu-process"), decoded: decoded(s), dumped: success });
   };
   await sample("filled");
   const line = await status();
@@ -131,7 +137,7 @@ async function load(arm, round, k) {
   const done = new Promise((r) => cdp.once("Tracing.tracingComplete", r));
   await cdp.send("Tracing.end");
   await done;
-  for (const s of samples) Object.assign(s, { allocators: allocators(events, s.guid) }, { guid: undefined });
+  samples.forEach((s, i) => (s.allocators = allocators(events, i)));
   await browser.close();
   return row;
 }
