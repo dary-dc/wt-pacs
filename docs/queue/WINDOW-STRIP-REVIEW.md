@@ -1,8 +1,11 @@
 state: started
 started: 2026-12-03 17:26 UTC
-heartbeat: 2026-12-03 17:27 UTC
+heartbeat: 2026-12-03 17:30 UTC
 by: pYxf9k2q
 outputs: findings here
 ## Resume
-Claimed; code read (strip.js, controller.strip, consumer kept, downloader kept/uncached). Building server, wasm, vendor in ../strip (worktree of claude/window-strip c0c6eab18) for the browser checks: client/viewer/run_check.sh strip arms, --tabs, then a ten-moment probe. Next: run them, write findings.
+Done: code read; unit tests green; 4 own mutants (2 killed, 2 survived: see Result); browser probe (probe.mjs here) at eleven moments
+of an open, a scroll down, a turn and a reopen, arms on demand / fill / window v0, 200 and 515 frames; phone (Pixel 7 emulated) folded
+and unfolded (phone.mjs, pictures here). Running: lab/window-strip/time.mjs, 8 rounds, PARENT=claude/eval-release worktree.
+Next: summarise the timing, write the Result, set done.
 ## Result
