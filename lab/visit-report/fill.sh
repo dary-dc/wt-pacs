@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The visit report against its parent, interleaved, on a synthetic series over loopback (headless Chromium): A and A2 = the
-# parent checkout (A2 the noise floor); K = this checkout, the host offering reports and the user's choice "don't send";
-# S = "send", its poll of the view every 5 s running. Rows: arm round fill_ms first_ms; a run that reports no times, VOID.
-#   lab/visit-report/fill.sh PARENT_CHECKOUT FRAMES ROUNDS > rows.tsv
+# parent checkout (A2 the noise floor); B = this checkout, the host offering no reports; K = the host offering them and
+# the user's choice "don't send"; S = "send", its poll of the view every 5 s running. Rows: arm round fill_ms first_ms; a run that reports no times, VOID.
+#   lab/visit-report/fill.sh PARENT_CHECKOUT FRAMES ROUNDS > rows.tsv   (a Williams order of five arms, lab/order.mjs)
 # docs/adr/telemetry-in-production.md §8
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -35,17 +35,12 @@ run() {
   local arm=$1 round=$2
   { case $arm in
     A|A2) (cd "$PARENT" && node client/viewer/check.mjs --series "$T/s.sbnd" --decoder htj2k) | grep -m1 "^series" | times ;;
+    B) node client/viewer/check.mjs --series "$T/s.sbnd" --decoder htj2k --visit-report none | grep -m1 "^series" | times ;;
     K) node client/viewer/check.mjs --series "$T/s.sbnd" --decoder htj2k --visit-report keep | grep -m1 "^series" | times ;;
     S) node client/viewer/check.mjs --series "$T/s.sbnd" --decoder htj2k --visit-report send | grep -m1 "^series" | times ;;
   esac || true; } | sed "s/^/$arm\t$round\t/"
 }
 for round in $(seq 1 "$ROUNDS"); do
-  # A Williams order for four arms, a row a round.
-  case $((round % 4)) in
-    1) order="A A2 S K" ;;
-    2) order="A2 K A S" ;;
-    3) order="K S A2 A" ;;
-    0) order="S A K A2" ;;
-  esac
+  order=$(node --input-type=module -e "import { order } from './lab/order.mjs'; console.log(order(['A', 'A2', 'B', 'K', 'S'], $round).join(' '))")
   for arm in $order; do run "$arm" "$round"; done
 done

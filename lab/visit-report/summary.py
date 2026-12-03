@@ -6,7 +6,7 @@ import statistics
 import sys
 from collections import defaultdict
 
-ARMS = ("A", "A2", "K", "S")
+ARMS = ("A", "A2", "B", "K", "S")
 rows = defaultdict(dict)
 void = 0
 for line in open(sys.argv[1]):

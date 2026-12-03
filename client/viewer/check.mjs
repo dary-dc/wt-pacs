@@ -6,7 +6,7 @@
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
 //     file or `?client=` names C; no request log, so no code check)
-//   --visit-report keep|send: the host offers visit reports, the user's choice already made (lab/visit-report/fill.sh)
+//   --visit-report keep|send: the host offers visit reports, the user's choice already made; none: neither (lab/visit-report/fill.sh)
 //   ... --url http://host/ --fill 0 --restart CMD   (CMD restarts the host's server and prints its `transport=` line)
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
@@ -68,7 +68,7 @@ async function host(sbnd, name) {
   writeFileSync(`${T}/${name}.json`, JSON.stringify(metadataOf(sbnd)));
   writeFileSync(`${T}/${name}-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: CLIENT }));
   const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", `${T}/${name}.json`,
-    "--transport", `${T}/${name}-transport.json`, "--log-requests"], { stdio: ["ignore", "pipe", "inherit"] });
+    "--transport", `${T}/${name}-transport.json`, "--log-requests", ...(/keep|send/.test(arg("--visit-report")) ? ["--visit-reports", `${T}/visits.log`] : [])], { stdio: ["ignore", "pipe", "inherit"] });
   children.push(http);
   const [, p] = await started(http, /port=(\d+)/);
   const requests = [];
@@ -96,10 +96,7 @@ async function chromium() {
   const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
   const visit = arg("--visit-report");
-  if (visit) {
-    await context.route("**/visit-report", (route) => route.fulfill({ status: 204 }));
-    await context.addInitScript((v) => localStorage.setItem("wt-pacs.visit-report", v), visit);
-  }
+  if (visit) await context.addInitScript((v) => v !== "none" && localStorage.setItem("wt-pacs.visit-report", v), visit);
   if (arg("--url")) await context.route("**/lab/**", (route) => route.fulfill({ path: path.join(ROOT, new URL(route.request().url()).pathname) }));
   return { browser, context };
 }

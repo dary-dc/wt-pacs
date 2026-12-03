@@ -7,6 +7,8 @@ import json
 import re
 import subprocess
 import sys
+import threading
+from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote
@@ -43,6 +45,9 @@ class Handler(SimpleHTTPRequestHandler):
     log_requests = False
     revalidate = False
     csp = policy("127.0.0.1")
+    # Where visit reports are appended, as deploy/nginx/visit-report.conf keeps them; None: not offered.
+    visit_reports: Path | None = None
+    visit_lock = threading.Lock()
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -69,7 +74,23 @@ class Handler(SimpleHTTPRequestHandler):
             return super().translate_path("/lab/harness/" + rel)
         return super().translate_path(path)
 
+    def do_POST(self):
+        if not self.visit_reports or self.path != "/visit-report":
+            return self.send_error(404)
+        size = int(self.headers.get("Content-Length") or 0)
+        if size > 16 * 1024:
+            return self.send_error(413)
+        line = json.dumps({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "report": self.rfile.read(size).decode("utf-8", "replace")})
+        with self.visit_lock, self.visit_reports.open("a") as f:
+            f.write(line + "\n")
+        self.send_response(204)
+        self.end_headers()
+
     def send_head(self):
+        if self.visit_reports and self.path == "/visit-report":
+            self.send_response(204)
+            self.end_headers()
+            return None
         if self.log_requests:
             # One write per line: `print` writes the newline apart, and the threads' lines interleaved.
             print(f"GET {self.path}\n", end="", flush=True)
@@ -123,6 +144,7 @@ def main():
                         help="serve each series scripts/series-root.sh wrote here by its id, ?series=<id>, and their list at /")
     parser.add_argument("--revalidate", action="store_true",
                         help="no-cache on every response, modules too: docs/client/evidence/stale-client-code.md")
+    parser.add_argument("--visit-reports", type=Path, help="offer visit reports and append them here (deploy/README.md §Visit reports)")
     parser.add_argument("--log-requests", action="store_true", help="print each path asked for (client/viewer/check.mjs)")
     args = parser.parse_args()
     if args.bind.is_unspecified:
@@ -135,6 +157,7 @@ def main():
     Handler.transport = args.transport and args.transport.resolve()
     Handler.log_requests = args.log_requests
     Handler.revalidate = args.revalidate
+    Handler.visit_reports = args.visit_reports and args.visit_reports.resolve()
     Handler.series_dir = args.series_dir and args.series_dir.resolve()
     Handler.csp = policy(str(args.bind))
     if args.exact_metadata or args.exact_transport:
