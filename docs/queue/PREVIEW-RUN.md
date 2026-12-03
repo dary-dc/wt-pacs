@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-03 08:46 UTC
 heartbeat: 2026-12-03 08:46 UTC
-by: zP9mKq4a
+by: HuiCjsAP
 outputs: claude/preview-vs-preview (rows, verdict)
 ## Resume
 Claimed. Next: read the protocol (docs/client/evidence/preview-vs-preview.md on claude/preview-vs-preview, §11 Fix and
