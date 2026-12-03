@@ -24,7 +24,15 @@ lost and its Enter prompt reads end-of-file. Feed the newline only after the pro
 * Phone: 60 of 60 pairs and 4 warm-up opens in 41 min, 0 failed opens, no retries; the WebSocket cell ran (the
   certificate warning was answered). The phone's stay_on was 0 before and after. Rows checked: no serial, address,
   Wi-Fi name, host or home path.
-* Odd, for the reader (no verdict): G-scroll's groups of 1 at 25 frames a second wait a median 431-555 ms against
-  24-69 for groups of 8; G-scroll's g8 forward 25 fps median (69 ms) is well above K's and T's (16-22). E: the exact
-  series alone filled in 1127 ms against the view's 1601.
 * Desktop: not run.
+## The phone, read by the rules written before it (measured; medians, 12 pairs)
+* K, the cache: works by its rule. A reopen takes its window's 16 frames from the cache and none from the wire; its first
+  picture 896 against 1 055 ms (x0.86 [0.75, 0.96], *not decided* against the tenth that matters). *Lossless* a second time 80
+  against 212 ms.
+* G, groups of 1 against 8: jumps earlier (189 against 512 ms, 164 against 407, 142 against 206), but the 25-a-second scroll
+  is worse, so **not the candidate by the rule**; the cause looks like our decode queue (row SCROLL-BACKLOG), to be run again after it.
+* T: the WebSocket ties WebTransport on first picture and on the scroll's median waits; its fill is not decided.
+* E: the exact series alone fills its window in 1 127 against 1 601 ms (x0.68) and scrolls back at 25 a second with nothing
+  skipped, against 21 of 49: on this link the phone's decoder binds, and the exact frame is the cheaper one to decode.
+* Limits: one phone, one home Wi-Fi link at an 866 Mbit/s link rate, one DBT series, no ultrasound; first picture and fill
+  differences under about a fifth cannot be decided at this size; 9.4 slices a second not run.
