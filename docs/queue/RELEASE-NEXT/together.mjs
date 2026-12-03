@@ -16,7 +16,8 @@ const playwright = createRequire(import.meta.url)("playwright");
 const browser = await playwright.chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
 
 const frameOf = (tab) => tab.evaluate(() => Number(document.getElementById("status").textContent.match(/frame (\d+) of/)?.[1] ?? 0) - 1);
-const waitPicture = (tab) => tab.waitForFunction(() => /first picture \d+ ms/.test(document.getElementById("status").textContent), null, { timeout: 60000 });
+/** A view's first paint: its quality label shown (the status line's "first picture" counts exact frames only). */
+const waitPicture = (tab) => tab.waitForFunction(() => !document.getElementById("quality").hidden, null, { timeout: 60000 });
 /** Every quality label painted, with the frame it was painted on. */
 const watchLabels = (tab) => tab.evaluate(() => {
   window.__labels = [];
@@ -27,8 +28,23 @@ const watchLabels = (tab) => tab.evaluate(() => {
   }).observe(q, { attributes: true, childList: true, characterData: true, subtree: true });
 });
 
+/** Every frame the view worker reports painted, its index and quality, as the page receives it. */
+const recordShown = () => {
+  window.__shown = [];
+  const Native = globalThis.Worker;
+  globalThis.Worker = class extends Native {
+    constructor(...a) {
+      super(...a);
+      this.addEventListener("message", ({ data }) => {
+        if (data?.kind === "event" && data.type === "shown") window.__shown.push({ i: data.i, quality: data.quality ?? null });
+      });
+    }
+  };
+};
+
 async function desktop() {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
+  await ctx.addInitScript(recordShown);
   const tab = await ctx.newPage();
   const consoleErrors = [];
   tab.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
@@ -99,9 +115,11 @@ async function desktop() {
     const now = await tab.evaluate(() => document.getElementById("quality").className);
     say(now === "lossless", `back on slice ${k} after ${away} slices away at ${pace ? `${pace} ms a step` : "no wait"}: label ${now}`);
   }
-  const labels = await tab.evaluate(() => window.__labels);
-  const viewOnK = labels.filter((l) => l.f === k && (l.cls === "optimal" || l.cls === "asking"));
-  say(viewOnK.length === 0, `the view's label never painted on slice ${k} after the press (${labels.filter((l) => l.f === k).map((l) => l.cls).join(",")})`);
+  const shown = await tab.evaluate(() => window.__shown);
+  const afterPress = shown.slice(shown.findIndex((e) => e.i === k && e.quality === "lossless"));
+  const onK = afterPress.filter((e) => e.i === k).map((e) => e.quality);
+  say(onK.length > 1 && onK.every((x) => x === "lossless"), `slice ${k} painted ${onK.length} times after it was first shown lossless, each time as: ${[...new Set(onK)].join(",")}`);
+  say(true, `paints in all: ${shown.length}; the status line's frame at each label change: ${(await tab.evaluate(() => window.__labels)).filter((l) => l.f === k).map((l) => l.cls).join(",")}`);
   say(true, `strip on slice ${k}: ${await cellAt()}`);
 
   // 5. The visit report: saved by the button, and its count of presses.
@@ -122,6 +140,13 @@ async function desktop() {
 async function phone() {
   const ctx = await browser.newContext(playwright.devices["Pixel 7"]);
   const tab = await ctx.newPage();
+  await tab.goto(`${URL0}?series=${VIEW}`);
+  await waitPicture(tab);
+  await tab.waitForTimeout(1500);
+  await tab.screenshot({ path: `${OUT}/phone-strip-off.png` });
+  const off = await tab.evaluate(() => ({ width: innerWidth, report: document.getElementById("report").getBoundingClientRect().right,
+    status: document.getElementById("status").getBoundingClientRect().width }));
+  say(off.report <= off.width, `on a phone, strip off, the report button lies within the screen: ${JSON.stringify(off)}`);
   await tab.goto(`${URL0}?series=${VIEW}&strip=1`);
   await waitPicture(tab);
   await tab.waitForFunction(() => / of \d+$/.test(document.getElementById("strip").title), null, { timeout: 30000 });

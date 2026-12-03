@@ -1,0 +1,20 @@
+ok: the list at / shows 2 rows: dbts_b150 frames2560×3328AV1 view, single frames · AV1 view, groups of 8 · exact series · resolution preview | usb_cine64 frames512×512AV1 view · exact series · resolution preview
+ok: the list links usb_cine-q8-g8
+ok: opened from the list, the strip, its counts and the metrics are off ({"strip":true,"counts":true,"metrics":true,"list":false,"report":false,"sending":true})
+ok: the way back to the list is shown
+ok: reports off: the ask after the first picture is not shown
+ok: GET /visit-report answers 404
+ok: the bar holds counts, status and report in order without overlap: {"counts":[139.171875,465.546875],"status":[475.9375,1193.90625],"report":[1204.296875,1272.203125],"barTop":771.40625,"stripTop":763.40625,"stripBottom":771.40625,"viewBottom":763.390625,"counted":"1 ready 63 kept 0 coming 0 not asked of 64","sendingShown":false}
+ok: the line lies between the picture and the bar
+ok: the send box is hidden (choice made on this device)
+ok: slice 0 shown lossless after one press
+ok: back on slice 0 after 40 slices away at 120 ms a step: label lossless
+ok: back on slice 0 after 40 slices away at no wait: label lossless
+ok: slice 0 painted 3 times after it was first shown lossless, each time as: lossless
+ok: paints in all: 163; the status line's frame at each label change: asking,lossless,lossless,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,optimal,lossless
+ok: strip on slice 0: 64 ready to show · 0 on this device · 0 on the way · 0 not asked for · of 64
+ok: the saved report counts 1 lossless press(es); series {"frames":64,"codec":"av1","delivery":"view","client":"ts","fill":true,"window":"release"}
+FAIL: no console error on the desktop: Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)
+ok: on a phone, strip off, the report button lies within the screen: {"width":412,"report":404.203125,"status":111.21875}
+ok: on a phone the report button and the ask lie within the screen: {"width":412,"report":404.203125,"ask":null,"bar":28.59375}
+ok: unfolded on a phone, counts and report within the screen, the line above the bar: {"width":412,"counts":404.203125,"report":404.203125,"line":621.765625,"bar":621.765625}
