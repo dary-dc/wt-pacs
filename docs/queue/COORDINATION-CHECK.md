@@ -48,3 +48,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: SIMPLIFY-BUILD-SETTINGS-FIX waits on FIT-SWITCH-FIX-REVIEW or 04:00 (latest 12:00), so PR 461 is likely outside RELEASE-REVIEW's set; its review stops if PR 450 has reached `main`.
 * Open PRs into `claude/eval-release` (461, 473) each have a fix and review row; every review naming a blocker has its fix rows.
 * Changed: nothing (the due rows already sit in deadline order above every Amendment 5 row); nothing held, nothing marked stalled.
+
+## 2026-12-03 01:51 UTC
+* Done since 21:51: RELEASE-ASKS-FIRST-FIX and -FIX-REVIEW (no blocker; PR 473 not merged by its rule, asks first stays out), FIT-SWITCH-FIX, -FIX-REVIEW (B1), -FIX-2 and -FIX-2-REVIEW (PR 474 merged), DOCS-GENERIC and -REVIEW (PR 475 merged), WINDOW-V1-COMMIT, -GROUPS, -KEPT-READ, -READER, CACHE-INV-DECODED, CACHE-INV-QUOTA.
+* Running: SEVERAL-SERIES (gate, heartbeat 01:41; PR 476 open), SIMPLIFY-BUILD-SETTINGS-FIX (merge pushed 01:49), DEVICE-ROUND-RELEASE (local; branch commit 00:02). No `started` row is 3 h without a commit.
+* At risk: SEVERAL-SERIES-REVIEW must merge PR 476 before RELEASE-REVIEW (04:00, or it waits to 07:00); the gate is still running.
+* At risk: SIMPLIFY-BUILD-SETTINGS-FIX still has its gate, eight mutants and timing, then its review; PR 461 likely misses RELEASE-REVIEW.
+* At risk: FIXTURES-GLANCE-REVIEW (latest 05:00) unclaimed again since 01:47; PREVIEW-RUN (latest 04:00, ~2 h of cells) due since 01:04, unclaimed.
+* Open PRs into `claude/eval-release` (461, 473, 476) each have a reviewing or fix row; no review names an unfixed blocker.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved.
