@@ -82,10 +82,10 @@ function install(q, fields) {
   const watch = () => {
     const quality = document.getElementById("quality");
     let first = true;
-    // firstPicture's ms is from the navigation's start: next-round-results.md §Cell 3, *Reductions*.
+    // No ms: the read times firstPicture from the load's first record, round 1's origin (round_read.py `reduce`).
     new MutationObserver(() => {
       r.record("label", { quality: quality.hidden ? null : quality.className, text: quality.textContent });
-      if (first && !quality.hidden) (first = false), r.record("firstPicture", { ms: performance.now() });
+      if (first && !quality.hidden) (first = false), r.record("firstPicture", {});
     }).observe(quality, { attributes: true, attributeFilter: ["class", "hidden"] });
     document.getElementById("lossless").addEventListener("click", (e) => r.record("lossless", { text: e.currentTarget.textContent }), { capture: true });
   };

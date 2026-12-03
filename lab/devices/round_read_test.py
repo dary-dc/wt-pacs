@@ -62,14 +62,23 @@ class RoundRead(unittest.TestCase):
     def test_a_restart_reads_each_load_from_its_latest_attempt(self):
         """A load a stop cut short and `--from K` ran again: only its latest attempt's records are read, never a mix."""
         load = lambda view: {"cell": "3", "view": view, "pair": 0}
-        rec = lambda step, uuid, at, ok, ms: [{"step": step, "load": uuid, "kind": "firstPicture", "at": at, "ms": ms},
-                                              {"step": step, "load": uuid, "kind": "verdict", "at": at + 1, "ok": ok}]
+        rec = lambda step, uuid, at, ok, ms: [{"step": step, "load": uuid, "kind": "wakeLock", "at": at},
+                                              {"step": step, "load": uuid, "kind": "firstPicture", "at": at + ms},
+                                              {"step": step, "load": uuid, "kind": "verdict", "at": at + ms + 1, "ok": ok}]
         with tempfile.TemporaryDirectory() as d:
             run = Path(d)
             (run / "plan.json").write_text(json.dumps({"blocks": [{"loads": [load("page"), load("worker")]}]}))
-            rows = rec(0, "a", 1, True, 100) + rec(1, "b", 2, True, 999)[:1] + rec(1, "c", 9, True, 150)
+            rows = rec(0, "a", 1, True, 100) + rec(1, "b", 2, True, 999)[:2] + rec(1, "c", 9, True, 150)
             (run / "beacon.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
             self.assertEqual([(p["first picture"], w["first picture"]) for p, w in pairs(run, "3")], [(100, 150)])
+    def test_the_first_picture_is_timed_from_the_loads_first_record(self):
+        """The first picture is its record's time less the load's first record's (round 1's reading), so a relaunch's
+        held `/next`, inside the navigation's time origin, never counts; a load with no firstPicture reads its first label."""
+        rows = [{"kind": "wakeLock", "at": 50_000}, {"kind": "label", "at": 50_600}, {"kind": "firstPicture", "at": 50_600, "ms": 10_600},
+                {"kind": "verdict", "at": 53_000, "ok": True}]
+        self.assertEqual(reduce(rows)["first picture"], 600)
+        self.assertEqual(reduce([r for r in rows if r["kind"] != "firstPicture"])["first picture"], 600)
+
     def test_a_drag_is_read_from_its_moves_during_the_fill(self):
         """Cell W's drag measure is the median of the moves made while the fill ran; the moves after it are kept, not read."""
         moves = [{"ms": 10, "filling": True}, {"ms": 99, "filling": False}, {"ms": 20, "filling": True}]

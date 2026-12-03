@@ -43,12 +43,9 @@ def reduce(rs: list[dict]) -> dict:
     m = {}
     for r in of("load"):
         m["fill"] = r["fillMs"]
-    pictures = of("firstPicture")
-    labels = [r["at"] for r in of("label")]
-    if pictures:
-        m["first picture"] = pictures[0]["ms"]
-    elif labels:  # round 1's rows have no firstPicture: its first label after the load's first record, as it was read
-        m["first picture"] = min(labels) - min(r["at"] for r in rs)
+    shown = [r["at"] for r in of("firstPicture")] or [r["at"] for r in of("label")]  # round 1's rows have no firstPicture
+    if shown:  # from the load's first record, never the navigation: a relaunch's held /next is inside that origin
+        m["first picture"] = min(shown) - min(r["at"] for r in rs)
     for r in of("frameChange"):
         for busy in (False, True):
             steps = [s["ms"] for s in r["steps"] if s["busy"] == busy]

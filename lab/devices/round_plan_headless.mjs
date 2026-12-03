@@ -102,7 +102,7 @@ if (round2) {
   if (named.includes("S")) check(stored.length === 3 && stored.every(({ arm, s }) => s?.arm === arm && !s.error && (arm === "none" || (s.writes.length === s.frames && s.frames === meta.frameCount && s.fillEnd > 0))),
     `each cell S load writes every frame of its fill by its arm, none by arm none: ${stored.map(({ arm, s }) => `${arm} ${s?.writes?.length ?? "-"}/${s?.frames ?? "-"}${s?.error ? ` ${s.error}` : ""}`)}`);
   check(loads.every((l, k) => of(k, "drain").some((d) => d.path === "post")), "every load's last batch posted");
-  check(loads.every((l, k) => of(k, "firstPicture").length === 1 && of(k, "firstPicture")[0].ms > 0), "each load records one first picture, ms from its navigation");
+  check(loads.every((l, k) => of(k, "firstPicture").length === 1 && of(k, "firstPicture")[0].at > Math.min(...records.filter((r) => r.step === k).map((r) => r.at))), "each load records one first picture, after its first record");
   check(loads.every((l) => (["3", "D", "W"].includes(l.cell) && l.view === "worker") === l.url.includes("&opts=")), "the worker loads of cells 3, D and W, and only they, carry the start's fix");
   const read = execFileSync("python3", ["lab/devices/round_read.py", mode === "desktop" ? "--desktop" : "--phone", run], { cwd: ROOT }).toString();
   const want = mode === "desktop" ? ["desktop, cell D: 2 pairs"] : ["phone, cell 3: 2 pairs", "phone, cell W: 1 pairs", "phone, cell S, decoded: n 1"];
