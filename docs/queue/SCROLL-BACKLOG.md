@@ -1,13 +1,10 @@
 state: started
 started: 2026-12-03 03:47 UTC
-heartbeat: 2026-12-03 04:24 UTC
+heartbeat: 2026-12-03 04:35 UTC
 by: mtv7jU3Q
-outputs: claude/scroll-backlog (from claude/eval-release)
+outputs: claude/scroll-backlog 7163378a0 (from claude/eval-release b390ad038); docs/queue/SCROLL-BACKLOG/ (scroll.mjs, read.py, rows/, read.txt)
 ## Resume
-Done: claude/scroll-backlog ba074bd67: serveKept in client/transport/downloader.js (at G = 1 the cache read no further
-ahead than the decoders take; a frame read for a want and not yet with a decoder leaves the queue once outside the
-want's next frames, its bytes kept, still owed if wanted; the queue in the want's order); tests S1-S5, S7-S9, every
-mutant killed. The stand-in (scroll.mjs, read.py here) found the bound slowing the fill at G = 8 (+13 %), so the bound
-is G = 1 only; final rows running in /tmp (6 cells, 3 pairs). Next: rows here, cache-plan.md 11.16, client.md, the
-gate, the PR into claude/eval-release. Commands: DECODE_MS=143|300 node scroll.mjs <parent> <branch> rows.jsonl 3 1|8 cache|wire; python3 read.py rows/*.jsonl
+Done: claude/scroll-backlog 7163378a0 (the fix, tests, cache-plan.md 11.16, docs/lines/client.md); the stand-in's rows
+here. Running: scripts/gate.sh on 7163378a0 (wasm-pack 0.15.0 and the WASM client built first). Next: the draft PR into
+claude/eval-release, its body from cache-plan.md 11.16; then done. SCROLL-BACKLOG-REVIEW is already a row.
 ## Result
