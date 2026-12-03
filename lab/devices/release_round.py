@@ -400,7 +400,8 @@ class Round:
             print(f"  warm-up {load['arm']}: " + ("ok" if r["ok"] else f"FAILED: {r['failure']}"), flush=True)
             if not r["ok"] and load["client"] == "ws":
                 websocket = False
-                print(f"  no WebSocket ({'the certificate was accepted' if trusted else 'the certificate warning was not answered'}): cell T is left out", flush=True)
+                print(f"  no WebSocket ({'the certificate was accepted' if trusted else 'the certificate warning was not answered'}): cell T is left out. To add it after the round: in the phone's "
+                      f"Chrome open https://{self.device.dial}:{QUIC['g8']}/, Advanced, Proceed; then this command again", flush=True)
             elif not r["ok"]:
                 raise SystemExit("stopped: the warm-up failed. On the phone this is most often the firewall: run the one root command printed above, then this again")
         return websocket
