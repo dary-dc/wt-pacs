@@ -2,11 +2,11 @@
  "parts": [
   {
    "k": 1,
-   "name": "Q 24 G 16",
+   "name": "light view",
    "bytes": 1628174,
-   "first": 621.985107421875,
+   "first": 788.239990234375,
    "whole": {
-    "ms": 4248.715000000317,
+    "ms": 4408.79999999993,
     "bytes": 1626800
    },
    "received": {
@@ -18,11 +18,11 @@
   },
   {
    "k": 2,
-   "name": "Q 8 G 1",
+   "name": "fine view",
    "bytes": 23479346,
-   "first": 660.175048828125,
+   "first": 637.665283203125,
    "whole": {
-    "ms": 5319.770000000019,
+    "ms": 5332.724999999977,
     "bytes": 23477974
    },
    "received": {
@@ -34,9 +34,9 @@
   },
   {
    "k": 3,
-   "name": "preview",
+   "name": "preview first",
    "bytes": 107410420,
-   "first": 420.800048828125,
+   "first": 384.880126953125,
    "whole": null,
    "received": {
     "frames": 56,
@@ -47,9 +47,9 @@
   },
   {
    "k": 4,
-   "name": "lossless",
+   "name": "lossless only",
    "bytes": 107410091,
-   "first": 415.429931640625,
+   "first": 532.349853515625,
    "whole": null,
    "received": {
     "frames": 28,
@@ -60,11 +60,11 @@
   },
   {
    "k": 5,
-   "name": "clip Q 8 G 8",
+   "name": "ultrasound clip",
    "bytes": 289251,
-   "first": 239.18505859375,
+   "first": 382.02490234375,
    "whole": {
-    "ms": 240.54999999981374,
+    "ms": 190.77000000001863,
     "bytes": 288239
    },
    "received": {
