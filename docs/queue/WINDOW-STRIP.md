@@ -1,12 +1,12 @@
 state: started
 started: 2026-12-03 15:10 UTC
-heartbeat: 2026-12-03 15:15 UTC
+heartbeat: 2026-12-03 15:19 UTC
 by: 1xLRC1am
-outputs: claude/window-strip e8ae9409b (from claude/eval-release c5b811b9b)
+outputs: claude/window-strip a8c25caf1 (from claude/eval-release c5b811b9b)
 ## Resume
-Done: e8ae9409b, the strip built: controller.strip() (store, store.owed, consumer.kept), the downloader posts `kept` at the
-open, `cached` with `kept`, `uncached` on a drop; client/viewer/strip.js (dynamic import under ?strip=1, a rAF poll);
-unit tests in controller, consumer, downloader, strip.test.mjs (all pass).
-Next: mutate the tests; the viewer check `--strip`; a lab arm timing first picture, fill and a 25/s scroll, interleaved
-with an A/A arm (lab/window-strip/); README, glossary, line doc; gate; PR body in docs/queue/WINDOW-STRIP/pr-body.md.
+Done: the strip built and unit-tested (16 mutants of the new tests, all killed); the viewer check `--strip` and a strip
+step at the end of `--tabs` (on demand, the rest kept); lab/window-strip/time.mjs (arms A, A2 parent c5b811b9b with this
+branch's lab/viewer/levers.js copied in, B off, S on; fill and asks; the 25/s sawtooth); README and glossary.
+Next: builds finish (wasm pkg, series-server); run check.mjs --strip (+ --window v0, --fill 0) and --tabs; run time.mjs
+(PARENT=/home/user/parent, worktree at c5b811b9b); rows to lab/window-strip/rows/; line doc; gate; pr-body.md.
 ## Result
