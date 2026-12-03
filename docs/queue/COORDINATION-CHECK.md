@@ -92,3 +92,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: FIXTURES-PHILIPS-REVIEW's PR is unopened (refused) and cannot merge into `claude/eval-release` before PR 450 (Amendment 8): its verdict waits for the coordinator.
 * Open PR 473 has its reviewing row (stays out by its rule); no review names an unfixed blocker.
 * Changed: FIXTURES-GLANCE-REVIEW held (its PR unopened at the cutoff; the release goes without `docs/studies.md`, merged after PR 450). Nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-03 11:55 UTC
+* Done since 09:55: RELEASE-REVIEW (no blocker on `c5b811b9b`; PR 450 open for the owner's merge), FIXTURES-PHILIPS-REVIEW (no blocker; PR unopened, merges after PR 450), THURSDAY-BRIEF, ROUND2-MEMORY-READ, PHONE-BUILD-M17 (PR 480), EXACT-FRAME-STAGES, PREVIEW-RUN.
+* Nothing has merged into `claude/eval-release` since 07:47; after RELEASE-REVIEW's claim only its own doc commits landed. Amendment 7 holds on the tip: nginx rewrites `/` to the list with several series, `/list` stays in the 404 checks.
+* Running: PHONE-BUILD-M17-REVIEW (heartbeat 11:47; merges after PR 450 by its row), PHONE-BUILD-M5 (heartbeat 11:37), DEVICE-ROUND-RELEASE (local). No `started` row is 2 h without a commit.
+* Due, unclaimed: PREVIEW-RUN-REVIEW (from 12:00), LEDGER-GENERIC, then eleven Amendment 5 rows past their 12-03 04:00 latest and WT-STATUS, PAINT-EDGE-ROW with their reviews.
+* At risk for the queue's close (12-04 23:59): those sixteen rows need about one worker-hour each; at three workers an hour they fit, with no slack for a fix loop.
+* Open PRs 480 and 473 each have a reviewing row (473 stays out by its rule); no review names an unfixed blocker.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed (PR 450 not merged, so FIXTURES-GLANCE-REVIEW stays held).
