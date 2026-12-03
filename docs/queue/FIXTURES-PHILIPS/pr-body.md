@@ -81,6 +81,10 @@ script and the mutants: `docs/queue/FIXTURES-PHILIPS-REVIEW/` on `claude/work-le
    It is the source's own folder name in a public repository, not a person, product or host: acceptable, as the PR
    body asked the review to judge. The vendor names in the fetch paths are the public sources' paths, likewise.
 6. **The comment budget**: ok on both new files.
+7. **Gate**: `scripts/gate.sh --quick --no-browser` on f09a13685 (the merged tree): GATE OK in 501 s. Skipped by name: every
+   browser step (`--no-browser`; the author's quick gate ran them, GATE OK in 809 s); the decoders' rebuild and the absence
+   checks (`--quick`); the native painter and window checks (no Mesa lavapipe); the stacks end to end (sets not fetched);
+   the web host's check (no nginx).
 
 Non-blockers:
 
