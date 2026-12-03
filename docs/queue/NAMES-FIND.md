@@ -5,7 +5,7 @@ outputs: claude/demo-understand cf4404f4 (docs/reviews/understand/names.md), 7ea
 ## Resume
 Done. Read from the demo tip claude/demo-fixes-0 618e13c8; nothing renamed.
 ## Result
-* Eight findings, ranked by what they save a presenter, each with its rename and every place it touches.
+* Eight findings, ranked by what they save a reader, each with its rename and every place it touches.
 * 1: `requestExactFrame` is every ask, optimal-quality frames included (controller.js:158) — rename to
   `requestFrame`, 133 occurrences in 48 files (product 6 files, contract, tests, 20 lab files, 9 docs).
 * 2: the mark says *unchecked* on every optimal-quality frame and the status line counts exact/not exact/unchecked,

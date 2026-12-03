@@ -18,7 +18,7 @@ claude/fit-switch). Checks: check_links 0 unresolved; gate --quick --no-browser 
 merges: clean with 460 462 463 464 466 451 window-v0; glossary adjacency conflicts with 458, 461, fit-switch
 (keep both / keep fit-switch's). Fixtures and limits: none run; numbers are their sources' (one phone, one laptop,
 one home Wi-Fi; three DBT volumes, one cloud host, software GPU; no ultrasound timed; no multi-GB series).
-For the owner: the release's documents now say what you decided this week, name what each answer means, mark
+For the owner: the release's documents now say what you decided for this release, name what each answer means, mark
 which defaults it moves, and the README's first screen says this is an evaluation release, not yet bench-verified,
 and what is missing. Where the code is still in review, the page names the PR rather than claiming it is in.
 Found for other rows: FIT-SWITCH adds no defaults.md row for ?delivery; PR 458 leaves the lines above.

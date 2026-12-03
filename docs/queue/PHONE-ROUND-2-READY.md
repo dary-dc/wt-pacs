@@ -19,7 +19,7 @@ decoders' rebuild (Docker Hub 429). (7) Commands from any state to pushed rows a
 Limits: synthetic pair, headless Chromium, no phone, no GPU; the phone taking a synthetic drag is untried.
 Owner, before the run: yes to the rule (16.7 ms; 1 frame in 100; the guards a tenth of round 1's page median, an
 assumption; a full tie keeps the page view, the default).
-For the owner: tomorrow's run is ready. The phone runs 104 loads untouched (about 75 minutes), then the laptop runs
+For the owner: the 2026-12-01 run is ready. The phone runs 104 loads untouched (about 75 minutes), then the laptop runs
 the same comparison in its own Chrome (about 55 minutes); one script then prints which view the numbers pick, by a
 rule fixed today: a difference under one screen refresh, or one dropped frame in a hundred, is a tie, and a tie
 everywhere keeps today's default view.

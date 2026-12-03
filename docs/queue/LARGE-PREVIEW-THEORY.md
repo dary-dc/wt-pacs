@@ -23,6 +23,6 @@ For the owner: a very large series needs no new machinery: the window we have se
 all of it when the link carries it in about half a minute. The AV1 view suits slower links, the resolution preview fast
 ones when the image is at least twice the screen. One change matters: the resolution preview fetches the rest of every
 slice to make it exact, about 3 GB of a 4 GB series whether looked at or not; it should come only for slices the
-reader stops on. All arithmetic on one measured series; the large public volumes test it next week.
-Owner decisions (next week, none for Friday): R's rest follows the reader (rec. yes); a reach cap on the keep part
+reader stops on. All arithmetic on one measured series; the large public volumes test it later.
+Owner decisions (later, none for this release): R's rest follows the reader (rec. yes); a reach cap on the keep part
 (rec. not yet); fetch and code LARGE-SERIES-FIND's top three (rec. yes).

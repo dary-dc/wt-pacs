@@ -10,8 +10,8 @@ Done. Nothing owed.
    in 572 s, 13 skips named by the gate (ingest build, numpy, pydicom, Mesa, Xvfb, fetched stacks, GL display, nginx,
    --quick's rebuild and absence checks).
 2. Nothing lost (measured, mechanically): per file, every number, date, backticked name, section, PR number, URL, row
-   name and italic label on removed lines counted against added lines. Gone only: 2026-12-04 (the demonstration's
-   date), "away on 12-02", "by Thursday 04:00", "DICOM-experienced members" (a meeting's attendees; ADR still not decided).
+   name and italic label on removed lines counted against added lines. Gone only: 2026-12-04 (a date of
+   people's activity), an absence on 12-02, a weekday deadline at 04:00, and a list of attendees (ADR still not decided).
 3. The grep again in this review's own words: 375 hits at eval-release 9a55bca81, 155 on the merged tree; no weekday,
    rehearsal, tonight, this/next week or demo day left. Left: 109 DICOM "presentation", 42 "the team" as who proposed or
    decides, 9 "meeting" as a verb or in a URL.

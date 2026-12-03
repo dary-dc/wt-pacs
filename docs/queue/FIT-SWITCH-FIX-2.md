@@ -28,6 +28,6 @@ can finish out of order, so a small version sometimes arrived after its full sli
 different full slice out of the phone's memory, and that slice stayed missing until you scrolled. The fix decides
 before storing: a small version that comes too late is counted and thrown away, and is never stored. The default
 `view` delivery never takes this path, so its speed is unchanged. The re-review (by 04:00 UTC) decides whether
-`level` makes Thursday's release.
+`level` makes this release.
 
 Owner decisions: none.

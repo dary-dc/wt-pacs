@@ -22,5 +22,5 @@ Done. Nothing left.
   phone and one laptop over home Wi-Fi, three DBT volumes on one 4-core cloud host, no ultrasound timed, no multi-GB
   series.
 For the owner: this change only touched documents, so it cannot slow the product. The documents now say what you
-decided this week, every number checks out against where it came from, and the few lines that still called the cache
+decided for this release, every number checks out against where it came from, and the few lines that still called the cache
 "coming" now say it is on, because it was merged while this waited. It is in the release.

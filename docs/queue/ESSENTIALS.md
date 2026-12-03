@@ -5,7 +5,7 @@ outputs: claude/demo-essentials 9cf2b4f3 (client/README 39727559, line note 9cf2
 ## Resume
 Done. Nothing owed.
 ## Result
-* client/README.md §Optimal quality, for a presenter (proposed), after §Optimal quality, exact on request: one
+* client/README.md §Optimal quality, for a newcomer (proposed), after §Optimal quality, exact on request: one
   diagram of a frame's path for both series (page view), eight points each with its module and test, one level down
   for the digest's second decode and the in-group WebCodecs failure.
 * Not simple (for OPT-SIMPLIFY / NAMES-FIND): `requestExactFrame` for any one-frame ask; `lossy`/`showLossy` vs

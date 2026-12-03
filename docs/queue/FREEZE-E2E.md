@@ -11,7 +11,7 @@ of b196f009 starts a new run). PRE-DEMO checks the demo commit 157b7109 and that
 * README §Demo's check loop (18 series + 2 --refuse-webcodecs) x {page, worker}, interleaved by series: 40 of 40 passed.
 * Full scripts/gate.sh on 157b7109: GATE OK in 588 s. Skipped: native painter/window, cross-codec + Firefox, nginx web-host
   check (not run apart after CLEAN-PRODUCT's web-image change).
-* No failure, so no blocker and no fix. Record + rehearsal list: claude/demo-fixes-2:docs/reviews/freeze-e2e.md.
+* No failure, so no blocker and no fix. Record + real-link check list: claude/demo-fixes-2:docs/reviews/freeze-e2e.md.
 * CI on #367 at the tip: not yet run (queue backlog); CLEAN-PRODUCT's deploy job (check.mjs --url) is unverified in CI.
 * Fixtures: dbts_a1/b1/c1, one dataset; no ultrasound cine; one 4-core cloud host, no GPU, headless Chromium on
   SwiftShader, loopback; one run per cell; correctness only, nothing timed; no phone.

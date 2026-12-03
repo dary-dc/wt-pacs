@@ -30,6 +30,6 @@ blocks the merge: the device holds at most about 15 full slices of the largest v
 small preview arrives late (two decoders can finish out of order), making room for it throws out a different full
 slice that the fill then never asks for again, so one slice of the window can sit missing until you scroll. The fix
 is a few lines (decide before storing, not after) and is queued as FIT-SWITCH-FIX-2, with its review by 04:00 UTC; if
-it misses that, `level` stays out of Thursday's release and `view` is unaffected either way.
+it misses that, `level` stays out of this release and `view` is unaffected either way.
 
 Owner decisions: none.

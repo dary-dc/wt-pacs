@@ -42,7 +42,7 @@ coded exact** (measured; ratio ×0.126), view 0.2161 of that (source, `docs/serv
 
 **So no open single DBT volume is multi-gigabyte once coded** (derived: the largest codes to ~182 MB, if the ratio
 holds; its 12-bit kin compress worse, LARGE-SERIES-FIND). Multi-gigabyte arrives as a **study** (many series), a
-**long cine** (BUVFM's clips run to 1 109 frames, source, lossy-sourced), or a modality outside this week's scope. The
+**long cine** (BUVFM's clips run to 1 109 frames, source, lossy-sourced), or a modality outside this release's scope. The
 1 GB and 4 GB rows stand for those; a 4 GB series of DBT frames is 1 862 slices, about 37 volumes' worth.
 
 ## 2 · Inputs
@@ -148,7 +148,7 @@ public coded series whose view share differs much from 0.216 (every byte here sc
 Outside: what is shown before the first frame of a far part arrives (WINDOW-V1-DESIGN rule 6); a stretched level
 (the owner: "will add complexity that we don't want for now"); a lower-than-screen level (not proposed: the
 project's settled direction, `coordination.md` §How the coordinator works); persistence of a multi-gigabyte store
-(CACHE-INV-QUOTA: `persist()` the owner's call, next week); several viewports of a desktop at once.
+(CACHE-INV-QUOTA: `persist()` the owner's call, later); several viewports of a desktop at once.
 
 ## 7 · Fixtures and limits
 
@@ -173,8 +173,8 @@ at least twice the screen, because a phone cannot decode the AV1 view of a very 
 scrolling. One change matters for large series: today the resolution preview always fetches the rest of every slice
 to make it exact; on a 4 GB series that is about 3 GB fetched whether the reader looks or not, so the rest should
 come only for the slices the reader stops on, as the exact frame already does for the AV1 view. Everything here is
-arithmetic on one measured series, to be tested on the large public volumes next week.
+arithmetic on one measured series, to be tested on the large public volumes later.
 
-**Owner decisions (none for Friday; recommendations for next week's queue):** (1) the resolution preview's rest
+**Owner decisions (none for this release; recommendations for a later queue):** (1) the resolution preview's rest
 follows the reader on a series too large to fill: recommended yes; (2) cap the keep part by the slices a reader can
 reach in *T*: recommended not yet; (3) fetch and code LARGE-SERIES-FIND's top three to test this: recommended yes.

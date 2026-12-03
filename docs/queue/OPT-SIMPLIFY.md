@@ -6,7 +6,7 @@ outputs: claude/demo-simplify d70ccb9f (from claude/demo-fixes-0 618e13c8; no PR
 Done. d70ccb9f: docs/lines/proposals.md §Simplify (new file; claude/proposals holds the optimizer's part) and a
 pointer in docs/lines/optimal-quality.md §State now.
 ## Result
-* Eight findings on the demo path, ranked by what each saves a presenter; nothing removed.
+* Eight findings on the demo path, ranked by what each saves a reader; nothing removed.
 * S1 the lab harness out of viewer.js (~90 of 334 lines: lab hooks, ?check/?deadline/?mutate); after 11-13, with CLEAN-FIND.
 * S2 one view: page and worker carry the same intents twice; retire the page view only if VIEW-WORKER-CHECK passes; after 11-13.
 * S3 one starter for a pair: README's three terminals duplicate demo-check.mjs serve(); low risk.

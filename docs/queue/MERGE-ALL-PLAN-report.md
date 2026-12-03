@@ -212,10 +212,10 @@ what); **history** (carried in content, history not joined: M1); **no** (not rel
 | `oq-integrity` | — | 2026-11-11 | 84 | 24/24 | merge | `docs/lines/proposals.md` §Integrity; also on `proposals`. |
 | `direction` | — | 2026-11-12 | 8 | 0/0 | merge | the line docs rewritten for two weeks (DOCS-SWEEP K3); docs-client carries them by edit. |
 | `fable-design` | #383 | 2026-11-12 | 2 | 1/1 | merge | PR 383, `docs/proposals/design-fable.md`. |
-| `reviews-2026-11-11` | — | 2026-11-12 | 1 | 1/1 | merge | the Wednesday brief, cited by DOCS-SWEEP. |
+| `reviews-2026-11-11` | — | 2026-11-12 | 1 | 1/1 | merge | the 11-11 brief, cited by DOCS-SWEEP. |
 | `lab-off-main` | — | 2026-11-12 | 1 | 1/1 | merge | `docs/reviews/lab-off-main.md`. |
 | `lines-ready` | — | 2026-11-12 | 4 | 1/1 | merge | `docs/reviews/lines-ready.md`. |
-| `reviews-2026-11-13` | — | 2026-11-13 | 1 | 1/1 | merge | the Friday brief. |
+| `reviews-2026-11-13` | — | 2026-11-13 | 1 | 1/1 | merge | the 11-13 brief. |
 | `proposals` | #358 | 2026-11-13 | 178 | 66/66 | merge | PR 358, the proposals consolidated (contains `dav1d-lazy`, `oq-integrity`). |
 | `work-ledger` | — | 2026-11-14 | 783 | 138/138 | no | the queue ledger: status files and queues, not product or documentation of record; call M7. |
 

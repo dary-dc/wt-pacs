@@ -31,7 +31,7 @@ three cases in `race.test.mjs` as tests, mutated.
 
 * **m1.** Amendment 3 asks for "the smallest level still at least the screen's size"; the series carries one level
   (L = 1), so a canvas that would take level 2 is shown level 1, scaled down. Said in README §Deliveries *Limits*;
-  never stretched, so Amendment 3's hard rule holds. Next week's, not Friday's.
+  never stretched, so Amendment 3's hard rule holds. Later, not in this release.
 * **m2.** `levelOn` is decided once at boot from the canvas size; a phone turned to landscape keeps the boot's choice
   (theory, not run). Worth one line in *Limits*.
 * **m3.** The level-against-view fill ratios compare different windows: 16 view frames against 15 exact wholes on

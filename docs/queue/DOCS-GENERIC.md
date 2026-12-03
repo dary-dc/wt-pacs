@@ -15,7 +15,7 @@ again in its own words), then merge by the standing rules.
    "Open questions" for "Next week's questions", "5G, the next target link, is unmeasured here".
 3. Meetings become the dated decision ("rsync was reopened on 2026-10-28"); "for Friday" becomes "in this release";
    "next week" becomes "later"; "The question the team will ask:" headings become the question; presenters become
-   readers or newcomers; rehearsals become checks; the 11-13 demonstration becomes the 11-13 build or milestone.
+   readers or newcomers; rehearsals become checks; a dated demonstration becomes the 11-13 build or milestone.
    README's step is now "Before running the demo, from any state" (its two quotes followed).
 4. The search (case-insensitive git grep, the two patterns in before.txt), measured: 616 and 146 hits before, 414 and
    109 after. Every hit left has its reason in after.txt: DICOM terms (For Presentation, Presentation LUT), the

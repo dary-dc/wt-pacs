@@ -23,7 +23,7 @@ much bigger frames (4096x3328, more than six 1080p screens each), a volume with 
 whole exams of 8 GB or more, eight tomosynthesis volumes each. Those three are the next fixtures for the window, the
 resolution preview and a multi-gigabyte study; each is one curl or one idc-index call. Breast ultrasound has nothing
 new: the longest open clips run to about 1 100 frames but were saved as lossy video, so they test frame count only.
-Decision for the owner, none required now: whether to fetch and code (1)-(3) into the fixture set next week.
+Decision for the owner, none required now: whether to fetch and code (1)-(3) into the fixture set later.
 
 ## Resume
 
