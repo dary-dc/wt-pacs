@@ -153,3 +153,45 @@ tested a jump made while it was still downloading waited three to five times lon
 was in the way. Putting the jump on a faster lane than the background data is a change to how the server sends, and
 that change is the first decision for you. On a first read over a slow link nothing helps but fewer bytes or an
 earlier start; the gains are on everything after.
+
+## Review (WINDOW-ONE-PAGE-REVIEW, 2026-12-03)
+
+*Blind: by a session that wrote none of this page or of §13. Read: this page at `562ac5f50`; §13 to §13.18 at the same commit;
+`claude/work-ledger` `d8ade7609`: WINDOW-V1-TAIL, -READER, -COMMIT, -KEPT-READ, WINDOW-V0-TIMED, Amendments 9 and 10, and
+`numbers.py` run (its output matches the page). Nothing built, run or timed; arithmetic below is derived (D) from the page's own inputs.*
+
+**Verdict: two blockers.** The page agrees with Amendment 9 (O1 (d), no fixed cap, O3 on request, G 1 provisional, nothing
+resting on memory) and with WINDOW-V1-TAIL (6 fixed on `dbts_b1`, 4 on a W of 9, not by speed, the ~0.9 s other side, 30 % superseded).
+Decision 4 is §13.7's recommendation and costs as fixed. What is not known is said, but for one measured result (B2).
+
+* **B1, the first pass at 20 Mbit/s is stated without its condition.** `numbers.py` computes (n − W) ÷ μ − n ÷ v = 1.2 s, READER's
+  model, which READER states "with the opening window held" (`WINDOW-V1-READER/answer.md` §3). The page says "from the open". The
+  opening window takes 2.82 s at 20 Mbit/s (`numbers.py`), so a reader who starts at the first picture waits ~3.8 s in all, today and
+  proposed (D: 50 frames at 5.4 a second from the open, read at 9.4 from 0.36 s). And the proposal waits 0 if the reader starts
+  ~4.1 s after the open (D: when the last slice arrives less the pass's 5.2 s), not ~9 s: ~9.3 s is when the whole view is held. Fix:
+  "1.2 s with the opening window held (2.8 s), ~3.8 s from the first picture; proposal 0 from a start ~4 s after the open", and the
+  same condition in *What no window changes*, which §13.4's "~35 Mbit/s from an empty start" already states.
+* **B2, the jump row sets measured numbers on other links beside derived ones, and leaves out the measured read-back.** "0.58 s on
+  emulated LTE" is the relay's LTE at 50 Mbit/s, not 20 (READER §3: CLEAN, LTE, LOSS at 90, 50, 20); only LOSS's 1.52 s is a 20 Mbit/s
+  link, and both are a software-decoding cloud host, against the phone's 134 ms in the proposal's 0.36 s and ~0.14 s. Read across,
+  the cell shows a ×4 to ×10 gain the page's own model does not give (today at G 8 is one group up to the frame, by the same arithmetic).
+  And WINDOW-V0-TIMED measured the case the ~0.14 s claims: "J2, after the series is held: LTE x1.06, LOSS x1.41: the predicted gain
+  missed. A frame read back from the cache was no faster than one asked of the link"; KEPT-READ found the cause (the whole window handed
+  to the decoders at once) and its lab lever H brought `dbts_c1`'s read-back to 170 ms against 254 ms from the wire (§13.4 step 4, M,
+  one host). Fix: today and proposal in the cell by the same derivation at each rate; the measured J1 and J2 in one line under the
+  table with their links and host; the ~0.14 s marked as needing step 4, since without it the read-back measured no faster than the wire.
+
+Minors:
+
+* **N1, Amendment 10** (the owner, ~14:05, after this page's ledger read at `0d8252b9f`): "One scroll rule for every series is
+  provisional", and "The wire change (O4) is held: it would be built now only as part of a beta of the window in this release."
+  The *Decided* line and decision 1 want a clause each.
+* **N2, today's window at G 8.** The opening paragraph's "15 decoded frames (7 behind, 7 ahead)" is the G 1 arithmetic (§13.4 step 5);
+  today's view at G 8 holds W 16, two whole groups nearest first (§13.3). The turning row already says it right.
+
+*Plain words.* The page does what it was asked: one screen, the experiences first, the bytes sent beyond memory at each link, why
+the background download is off, and five decisions with O4 first; it agrees with your window decisions and with the tail's answer.
+Two numbers need correcting before you decide from it. On a slow link the first read-through waits about 3.8 s, not 1.2 s, if you
+start reading as soon as the first slice shows; 1.2 s is only if you wait for the first 15 slices. And the jump row compares the
+release measured on a faster simulated link and a slower decoding machine against the proposal computed for a phone; the one
+measurement of jumping to slices already stored found them no faster than fetching them, until a fix that is not yet built.
