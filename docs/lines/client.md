@@ -49,6 +49,11 @@ on lossy wireless; bit-exact; fill and latency both count.
    2026-12-03 (WINDOW-V1-GROUPS, `docs/queue/WINDOW-V1-GROUPS/answer.md`): the view at G 1 costs x1.012 median
    (x0.999-1.068) over fifteen DBT volumes at Q 8, x1.58-2.09 at Q 24, x1.96-2.10 on sound ultrasound cines (measured,
    bytes); recommended for WINDOW-V1-DESIGN: DBT views at G 1, clips kept in groups, so the group code stays.
+   2026-12-03 (WINDOW-V1-KEPT-READ, `docs/queue/WINDOW-V1-KEPT-READ/answer.md`, measured, J2 on LTE, one cloud host):
+   a frame read back from the cache is in hand in 9 ms (OPFS), but the whole window is read at once and three
+   decoders decode three groups together, so the jumped group decodes at half speed (`dbts_c1`: V x1.48 of P); the
+   reader's group decoded alone first, a lab lever, x0.67. On `dbts_b1` the keep part's G·T bound (G decoder-paced,
+   ~11 Mbit/s derived) held frames 0-39 only, so §12.14's J2 there read nothing from the cache.
 3. Not scheduled (§Target's open table): misses fragmented into one-frame runs; several viewports on one WebGL2
    context; AV1 groups and previews in the store; a read-back that throws; phones' decoder count.
 4. The owner's calls: a series without digests (store `unchecked`, or decode again); exactness after a mismatch
