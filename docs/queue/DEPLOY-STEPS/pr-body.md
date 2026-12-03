@@ -27,3 +27,48 @@ Gate: `scripts/gate.sh` **OK** on the branch's tree. It skipped what this contai
 ## For the owner, in plain words
 
 Your box now has one page of commands to follow, top to bottom: build, put the certificate and the series in two folders, open UDP and TCP 4433, start. The transport runs on the host's own network as you decided, so nothing sits between the phone and the server. One certificate, the one your browser already trusts for the page, now also serves the video sessions. That is what lets the WebSocket fallback work, and it means the certificate must carry the same name the transport URL uses. Two things tripped the run and are fixed: the web image could not build on an ARM machine, and the page check could not open one series of several. One finding matters for testing: Chrome will not open a WebTransport session to a certificate from a home-made authority, even one it trusts for the page, unless you start it with `--webtransport-developer-mode`. A real certificate (for example Let's Encrypt) does not have this problem.
+
+## Review (DEPLOY-STEPS-REVIEW, 2026-12-03)
+
+A session that wrote none of it followed the page literally from an empty folder: a fresh clone at `71bae83db`, `build`, then
+every line of §From an empty host as written, then §The checks from outside, a renewal, an update and a roll back.
+
+**Verdict: no blocker open.** One blocker found and fixed in place (`8d151ca60`), three minors fixed with it.
+
+* **B1, fixed.** The page exported its variables in the shell, but the update and roll-back lines run `$D up -d`, which in
+  any later shell (the next login) recreates both containers with the defaults: the server bound to 127.0.0.1, the smoke
+  series, no certificate (measured: `config` and `up -d --dry-run` with an empty environment: `--bind 127.0.0.1`,
+  `SERIES: us_cine_smoke`, both containers *Recreate*). Now the variables go into `deploy/.env`, which compose reads from
+  the compose file's folder for every command; `.gitignore` keeps it out of the repository. Measured after the fix, from an
+  empty environment: update (`build`, `up -d`) and roll back keep `bind=192.0.2.2`, the list, 7/7 exact over UDP and 3/3
+  over the WebSocket.
+* **M1, fixed.** `DOMAIN`'s "A/AAAA record": the server binds `ADDR` alone (`compose.host.yml`'s `--bind`) and 443 is
+  published on that one address, so an AAAA record would send IPv6 browsers to nothing (*derived*; no IPv6 here).
+* **M2, fixed.** 8765 "may stay closed": it is published like 443, so the firewall does not close it (the page's own quote
+  of docker's documentation); it answered `200` on `http://192.0.2.2:8765/` (measured). It serves the same public page over
+  plain HTTP; said, not changed.
+* **M3, fixed.** `PUBLISH_ADDR`'s row now says it is the servers' bind address under `compose.host.yml`.
+* **Minors left, outside this diff:** no `Strict-Transport-Security` or `X-Content-Type-Options` header; the page assumes the
+  certificate exists (the owner's, by the brief); `ufw allow` does nothing until ufw is enabled, and enabling it without
+  allowing SSH first locks one out; `--profile pair` on the host network also needs 4434 opened; §Open's "studies by name:
+  one server serves one series" predates `EVERY_SERIES`.
+
+**Followed as written (measured).** Page `HTTP/2 200` with COEP, `server: nginx`; list `["grey3", "grey7"]`; transport
+`"wt_url": "https://demo.test:4433/id/6772657933", "cert_sha256": ""`; WebSocket `101`; `check.mjs --url`: 3/3 and 7/7
+exact over UDP, 7/7 over `?client=ws`. Renewal (a new leaf, `restart server web`): the new serial on 443 and 4433.
+**The QUIC refusal reproduced**: with a test authority, Chromium refused the QUIC handshake even with
+`--ignore-certificate-errors-spki-list` (server: `error 46 … certificate unknown`; page: `Opening handshake failed`), and
+passed with `--webtransport-developer-mode`. The WebSocket needed no such flag.
+
+**Security of what it exposes (measured).** 21 paths probed on 443, plain and encoded traversal, `/tls/`, `/supplied/`,
+`/studies/`, `.sbnd`, directories: only the page, its modules, the metadata, the transport files and the list answer
+(the rest 404, an encoded `..` 400). The web image's `/srv/wt-pacs` holds the runtime modules alone (no tests, maps or
+scripts). Headers: COOP, COEP, CORP, a CSP whose `connect-src` is the page and `https:`/`wss:` of `DOMAIN:4433`,
+`frame-ancestors 'none'`, no server version. Listening: TCP 443, 8765, 4433; UDP 4433. The key is `0600`, owned by the
+server's user; nginx's master reads it as root. Mutants: removing either new line of `server_start_test.sh`'s checks fails it.
+
+**Fixtures and limits.** Two series of `client/contract/frames/grey-16.j2c` repeated (3 and 7 frames, 115 196 and 268 648 B,
+digests from `grey-16.xxh3`): the path, not speed; no DBT, no clip. One x86-64 cloud container (4 cores, docker 29.9.3
+started by hand, cgroup v1), `REGISTRY=mirror.gcr.io/library`, the proxy's CA as `BUILD_CA`, `MEMLOCK=8388608
+NOFILE=20000` (the sandbox's limits), `demo.test` → 192.0.2.2 in `/etc/hosts`, the test authority given to Chromium by
+SPKI flag, not installed. Not run: a public name and authority, ufw, IPv6, ARM64, rootless podman, `--profile pair`.
