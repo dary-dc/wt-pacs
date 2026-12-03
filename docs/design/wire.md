@@ -114,7 +114,11 @@ sequenceDiagram
 **Alternatives.** One server queue in which an ask moves its frame to the front, with a send window that follows the
 congestion window: an ask in **×0.32–0.90** of today's time, better in 25 of 28 cells, the fill worse in two: **+45
 ms** (strict +54) and +14 ms (round-paired only) (**measured**, [`ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md));
-a lab flag, off, the owner's call open. Paced asks with no fill (the drain bounded by a few frames, not 6 MiB): untested in a browser. The server
+a lab flag, off, the owner's call open. Every frame on its own stream, asks ranked above the fill (PR 473): built
+and timed 12-02, **not merged** by its rule written before the run: behind an 800 ms router queue at 18 Mbit/s the rest
+of the download after a jump took ×1.06–1.12 as long (**measured**, `dbts_b1`, a userspace relay, one container,
+[the review](https://github.com/dary-dc/wt-pacs/blob/3d10e1fa7028397543bb957b1bbecfbfb6ce068f/docs/queue/RELEASE-ASKS-FIRST-FIX-REVIEW.md));
+a draft for a later queue. Paced asks with no fill (the drain bounded by a few frames, not 6 MiB): untested in a browser. The server
 choosing the order: rejected, it cannot know where the reader is going.
 
 **Open.** Window v0 ([`client.md`](client.md) §3) changes *what* is asked (whole groups ahead of the scroll, nothing
