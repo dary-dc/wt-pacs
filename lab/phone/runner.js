@@ -7,7 +7,7 @@ const LINKS = ["tether", "wifi"];
 const VIEWS = ["page", "worker"];
 
 /** The Second amendment's fixed gap and its limits on the label after each press; a fill's own limit is the runner's. */
-export const DEFAULTS = { gapS: 15, fillS: 120, losslessMs: 30000, optimalMs: 10000 };
+export const DEFAULTS = { gapS: 15, fillS: 120, losslessMs: 30000 };
 
 /**
  * A plan's text, one load a line, `<link> <controller> <view>`, `warm-up` after a load not counted; `pause <why>` holds
@@ -96,16 +96,15 @@ const until = (done, ms) => new Promise((resolve) => {
   }, 20);
 });
 
-/** The Second amendment's presses after the fill: Lossless within its limit of the first, Optimal quality of the second; why not, or null. */
-export async function pressesFailure(quality, lossless, { losslessMs, optimalMs } = DEFAULTS) {
+/** The press after the fill: Lossless within its limit, and no button left to press on the lossless slice (client/README.md §Optimal quality, exact on request); why not, or null. */
+export async function pressesFailure(quality, lossless, { losslessMs } = DEFAULTS) {
   const shown = () => `${quality.className || "none"} (${quality.textContent})`;
   if (!(await until(() => quality.className === "optimal", 10000))) return `label ${shown()} after the fill, not optimal`;
   if (!(await until(() => !lossless.hidden, 10000))) return "no lossless button: the exact series did not connect";
   lossless.click();
   if (!(await until(() => ["lossless", "failed"].includes(quality.className), losslessMs))) return `no Lossless ${losslessMs / 1000} s after the press: ${shown()}`;
   if (quality.className !== "lossless") return `lossless pressed: ${shown()}`;
-  lossless.click();
-  return (await until(() => quality.className === "optimal", optimalMs)) ? null : `not Optimal quality ${optimalMs / 1000} s after the second press: ${shown()}`;
+  return lossless.hidden ? null : "the lossless button still shown on a lossless slice";
 }
 
 /** The runner's banner over the page; `go`, a button that opens that URL. */

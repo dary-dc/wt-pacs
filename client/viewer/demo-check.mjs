@@ -88,7 +88,7 @@ function watch() {
   });
 }
 
-/** One reader's pass: open, scroll in order, Home, End or the slider (a jump), `l` and `l` again. */
+/** One reader's pass: open, scroll in order, Home, End or the slider (a jump), `l` (again on a failed check), a step away and back. */
 async function pass(browser, query) {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const errors = [];
@@ -143,10 +143,19 @@ async function pass(browser, query) {
   await until((l) => /^✓ Lossless/.test(l.findLast((e) => e.id === "quality")?.text), 30000);
   const losslessMs = Math.round((await log()).findLast((e) => e.id === "quality").t - pressed);
   const labelled = (l) => l.filter((e) => e.id === "quality");
-  const writes = labelled(await log()).length;
-  await page.keyboard.press("l");
-  // Settled: back at optimal quality, or, after a failed check, the retry answered.
-  await until((l) => labelled(l).length > writes && !/fetching/.test(labelled(l).at(-1).text), 60000);
+  const buttonOnLossless = await page.locator("#lossless").isVisible();
+  if (labelled(await log()).at(-1).text === FAILED) {
+    const writes = labelled(await log()).length;
+    await page.keyboard.press("l");
+    await until((l) => labelled(l).length > writes && !/fetching/.test(labelled(l).at(-1).text), 60000);
+  }
+  // A slice asked exact keeps its exact frame: a step away and back paints it again, never its view.
+  const away = await now();
+  await page.keyboard.press("ArrowLeft");
+  must(await shown(n - 2, away), `${query}: frame ${n - 1} painted after the step away`);
+  const back = await now();
+  await page.keyboard.press("ArrowRight");
+  must(await shown(n - 1, back), `${query}: frame ${n} painted after the step back`);
   const l = await log();
   await page.close();
   const overlays = l.filter((e) => e.id === "overlay" && e.text);
@@ -162,6 +171,7 @@ async function pass(browser, query) {
     firstPictureMs: Math.round(overlays[0]?.t), receivedMs: received,
     frames: Object.values(Object.fromEntries(overlays.filter((e) => !e.text.startsWith("htj2k")).map((e) => [e.frame, e.text]))),
     paintedWithLossless: lossless < 0 ? null : l.slice(lossless + 1).find((e) => e.id === "overlay")?.text,
+    buttonOnLossless, paintedOnReturn: l.filter((e) => e.id === "overlay" && e.text && e.t > back).map((e) => e.text.split(" ")[0]),
     status: l.findLast((e) => e.id === "status")?.text,
   };
 }
@@ -199,13 +209,14 @@ async function heldPair(browser, refused) {
   return r;
 }
 
-const LABELS = ["AV1 view", "AV1 view · fetching lossless…", "✓ Lossless", "AV1 view"];
+const LABELS = ["AV1 view", "AV1 view · fetching lossless…", "✓ Lossless", "AV1 view", "✓ Lossless"];
 const FAILED = "Lossless check failed · AV1 view shown";
 const routeOf = (overlay) => overlay.match(/^(\S+)( after WebCodecs refused: (.*?))? · ([\d.]+) KB · decode ([\d.]+) ms/);
 
 function judge(r) {
   // The label and the overlay are written by one paint, the label first: the overlay after it names what was painted.
   check(r.paintedWithLossless?.startsWith("htj2k"), `${r.query}: Lossless written with ${r.paintedWithLossless ?? "no paint"}, not the exact frame's`);
+  check(!r.buttonOnLossless, `${r.query}: the lossless button shown on a lossless slice`);
   check(r.ahead.length === 0, `${r.query}: on demand, frames arrived from a group no step had reached: ${r.ahead.join("; ")}`);
   check(r.errors.length === 0, `${r.query}: console errors ${JSON.stringify(r.errors)}`);
   for (const f of r.frames) {
@@ -224,6 +235,7 @@ try {
     const r = await pass(browser, query);
     judge(r);
     check(JSON.stringify(r.labels) === JSON.stringify(LABELS), `${query}: the label ran ${JSON.stringify(r.labels)}, not ${JSON.stringify(LABELS)}`);
+    check(r.paintedOnReturn.length > 0 && r.paintedOnReturn.every((route) => route.startsWith("htj2k")), `${query}: back on the slice asked exact, painted ${r.paintedOnReturn.join()}`);
     if (query) {
       check(r.atJump === ON_DEMAND, `${query}: on demand, 13 steps and a jump asked the whole groups, ${ON_DEMAND} frames, not ${r.atJump}: ${r.status}`);
     }
@@ -239,8 +251,8 @@ try {
   writeFileSync(`${T}/${exactId}.metadata.json`, JSON.stringify(bad));
   await serve(T);
   const r = await pass(browser, "&fill=0");
-  // The pass's second `l` lands on the failed label, so it asks again (the retry) and fails again.
-  const RETRIED = [LABELS[0], LABELS[1], FAILED, LABELS[1], FAILED];
+  // The pass's second `l` lands on the failed label, so it asks again (the retry) and fails again; away and back, the view stays labelled failed.
+  const RETRIED = [LABELS[0], LABELS[1], FAILED, LABELS[1], FAILED, LABELS[0], FAILED];
   check(JSON.stringify(r.labels) === JSON.stringify(RETRIED), `a wrong digest, \`l\` and its retry: the label ran ${JSON.stringify(r.labels)}, not ${JSON.stringify(RETRIED)}`);
   report.tampered = r.labels;
   stop();
