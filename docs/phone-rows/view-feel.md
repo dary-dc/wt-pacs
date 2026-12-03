@@ -367,7 +367,13 @@ kit. Read: `git diff c5b811b9b..claude/view-feel -- lab docs` at `886cf44f6`, VI
 browser an open the carry-over is the host's heat and the servers' state, small here, but a shuffled block (the mobile round's
 seed) would remove it.
 
-**The dry run** (`lab/devices/release_round.sh dry feel`): DRY_RUN_RESULT
+**The dry run** (`lab/devices/release_round.sh dry feel`): **green**, 2026-12-03 20:18 UTC on `claude/view-feel`
+  `1e19cc2ee` with this container's own series (`lab/devices/feel/series.sh`, 244 s on 4 cores; the four bundles' sizes equal §1's
+  to the byte): 4 warm-ups and 9 opens, none failed, each view first once in each block of three, every open's five phases in
+  order and every frame arrived in 4.8–5.5 s (Q 8) and 0.74–0.83 s (`q24`). Two departures, both from this container, not the
+  kit: `lab/devices/headless_chrome.sh` needs podman, absent here, so `CHROME=` named a wrapper over the Playwright Chromium with
+  the same flags (not committed); and `ss` is absent, so `prepare`'s check that the round's ports are free passed without looking
+  (`|| true`) — a nit: on a host without `ss` that check is silently skipped.
 
 **In plain words.** The page's numbers are what its rows say, and its guesses were written before the rows. The kit needs two small
 repairs before it is used for the other rounds: a new background check that should run only when asked now runs in every test,
