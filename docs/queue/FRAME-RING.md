@@ -1,13 +1,12 @@
 state: started
 started: 2026-12-03 15:13 UTC
-heartbeat: 2026-12-03 15:34 UTC
+heartbeat: 2026-12-03 15:40 UTC
 by: fRiY5GC6
-outputs: claude/frame-ring 81c6ac6d8 (from claude/memory-churn 0299a59c7)
+outputs: claude/frame-ring 715bace2c (port 81c6ac6d8, page docs/client/evidence/frame-slots.md, rig lab/viewer/frame-slots.mjs; from claude/memory-churn 0299a59c7)
 ## Resume
-Pushed: claude/frame-ring 81c6ac6d8, the port behind `pixels: "slots"` (named slots, not ring: the glossary's `ring` is io_uring's and
-the transport has a wire-buffer ring) with tests, 14 mutants each caught (mutant list: /tmp scratch, to go into the page). Branched from
-claude/memory-churn, so transferred frames are the default under it and the step before the slots.
-Next: (1) docs/client/evidence/frame-slots.md, the owner's page, with predictions before data; (2) fixtures: scripts/demo-series.sh
-/home/user/demo dbts_b1 dbts_a1 (needs meson+ninja in a venv, BUILD/DATA/PYTHON env); (3) the rig lab/viewer/frame-slots.mjs from
-memory-churn.mjs serving three trees (release c5b811b9b, memory-churn 0299a59c7, this branch with pixels slots, twice for the A/A),
-cells: dbts_b1-q8-g1 cine 30 s, dbts_a1-q8-g1-cut cine 30 s, and the sawtooth scroll (?trace=sawtooth&post=) on dbts_b1-q8-g1.
+Pushed: the port and its tests (14 mutants caught, in frame-slots.md §3), the page with §4 pre-registered, the rig. Smoke: frames land
+in slots and are reused, one dry answered. Running (started 15:38 UTC, ~1 h): in /home/user/ring,
+  NODE_PATH=$(npm root -g) CARGO_TARGET_DIR=$PWD/target node lab/viewer/frame-slots.mjs DIR 6 release=REL transfer=CHURN slots=SLOTS:slots slots-aa=SLOTS:slots
+  > lab/viewer/rows/frame-slots.jsonl, trees: worktrees at c5b811b9b, 0299a59c7, 81c6ac6d8; DIR from scripts/demo-series.sh DIR dbts_b1 dbts_a1.
+If the session dies: rerun that command from a fresh container (fixtures ~25 min). Next: push rows, read them against §4's rule, §5 Results,
+the plain words, docs/lines/client.md, pointers in frame-memory-ownership.md and design.md, then state done.
