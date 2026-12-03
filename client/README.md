@@ -335,11 +335,10 @@ the frames are now held and painted in the view worker, and the path below is ot
    (`aJumpMidGroupDecodesFromItsKeyframe`, G 1, 8, 16) and `view/controller.test.mjs` (*a scroll through a group after
    a jump into it asks nothing*).
 4. **The route: WebCodecs first, dav1d-WASM only after a refusal.** `decode/av1.js` `route` and `decodeFrame`: a
-   payload of 10 bits or fewer goes to WebCodecs once its layout's probe passed; a deeper one (the stored form) tries
-   WebCodecs, and after its first refusal that decoder worker sends every such frame to dav1d, naming the refusal in
-   `info.refusal`, which the overlay shows. Held by `decode/av1.test.mjs` (the `optimal:` cases),
-   `decode/decoder.test.mjs` (the refusal reaches the consumer) and `decode/depth-cut.browser.mjs` (Chromium's own
-   refusal of a 12-bit unit).
+   payload of 10 bits or fewer goes to WebCodecs once its layout's probe passed; a deeper one (the stored form) goes to
+   dav1d alone, WebCodecs not tried, its depth named in `info.refusal`, which the overlay shows. Held by
+   `decode/av1.test.mjs` (the route cases), `decode/decoder.test.mjs` (the refusal reaches the consumer) and
+   `decode/depth-cut.browser.mjs` (a 12-bit unit to dav1d alone).
 5. **The depth cut, for D > 10 only.** WebCodecs decodes AV1 up to 10 bits, so a 12-bit series' view is coded from its
    10-bit codes; the painter windows code c at its full-depth value c · 2^(D−10) through one table, no shift pass.
    D ≤ 10 is coded at its own depth: `pairOf` refuses a cut that is not 10 bits from a `bitsStored` over 10. Held by
