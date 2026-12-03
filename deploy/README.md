@@ -56,7 +56,7 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   and its loopback: no WebSocket can use it.
 * **ARM64**: the four base images are pinned by multi-platform digests that carry `linux/arm64`, and the WASM client's
   build fetches binaryen for the builder's architecture, so the same `build` should run there (*derived*: an emulated ARM64
-  build of the web image passed the binaryen step's predecessors here and was not run to its end). A server compiled off the host:
+  build of the web image was started here and not run to its end). A server compiled off the host:
   §A server compiled outside the image, and `build-arm64.sh`.
 
 ## The checks from outside
