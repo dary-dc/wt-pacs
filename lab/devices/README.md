@@ -113,7 +113,7 @@ No scroll at 25 a second: a warm phone freezes there ([`../../docs/phone-rows/vi
 **What the line says.** *First picture*: frame 0's paint as drawn, ms from that open's navigation (`release-view.js`, as the release
 round reads it). *Whole series here*: every entry of the delivered series received over the wire (a level series sends each frame as two),
 polled every 50 ms, and the bytes received by then; the store is empty when a part starts. A part whose series is not whole by its end,
-5 s after its last move, shows what arrived: the exact and level deliveries fetch only the memory window's frames and the slices passed.
+3 s after its last move, shows what arrived: the exact and level deliveries fetch only the memory window's frames and the slices passed.
 The cards' sizes are the series' files.
 
 **Not the product's page as served.** The walk frames the viewer, which the product's policy forbids (`frame-ancestors 'none'`); the

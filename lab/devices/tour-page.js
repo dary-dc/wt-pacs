@@ -4,7 +4,7 @@ const VIEW_MODULE = new URL("./release-view.js", import.meta.url).href;
 const STEP_MS = 20000;
 const LOSSLESS_MS = 30000;
 // After its moves, a part waits this long more for the whole series before it ends.
-const WHOLE_MS = 5000;
+const WHOLE_MS = 3000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
