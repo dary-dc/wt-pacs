@@ -42,8 +42,9 @@ boot) and `docs/lines/client.md`. No other file.
 
 ## Gate
 
-See the status file: the full gate on the merged tree (`claude/eval-release` 8233112a7 is 761565c8a's ancestor, so
-the merged tree is 761565c8a). Log: `gate.log` here.
+GATE OK in 698 s, EXIT 0 (*measured*): the full gate on the merged tree (`claude/eval-release` 8233112a7 is 761565c8a's ancestor, so
+the merged tree is 761565c8a). Skips by name are in `gate.log` here (ingest venv and build, stacks end to end, cross-codec
+arm and Firefox, nested workers, native painter and window, nginx).
 
 ## Fixtures and limits
 

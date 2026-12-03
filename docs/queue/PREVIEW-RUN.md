@@ -1,9 +1,11 @@
-state: held
+state: due
 started: 
-heartbeat: 2026-12-02 09:55 UTC
+heartbeat: 2026-12-03 01:04 UTC
 by: COORDINATION-CHECK
 outputs: none
 ## Resume
+Set back to due 2026-12-03 01:04 UTC by FIT-SWITCH-FIX-2-REVIEW (its brief): PR 474 merged into `claude/eval-release`
+(9a55bca81), so its need is met. The table's **held** mark is the coordinator's to lift. What follows is the hold's text.
 Held, not taken. Its need "FIT-SWITCH's PR merged" cannot be met by Thursday 12-03 05:00: FIT-SWITCH is `blocked`
 since 12-02 03:01 on an owner action (open the draft PR from `claude/fit-switch` 8a95e52c1; body in
 `docs/queue/FIT-SWITCH.md`), the owner is away on Wednesday, and after the PR opens it still needs a review row, a
