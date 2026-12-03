@@ -24,7 +24,7 @@ coordinator's to queue for next week with F's two builds (a reused read-back buf
 
 For the owner: last night's phone round showed that on home Wi-Fi the phone is slowed by decoding, not by the
 network, and that the full-quality series actually fills faster there than the compressed view. The next round asks
-the questions that follows from: which of the three ways of sending a study is best on a phone and a desktop, how the
+the questions that follow from it: which of the three ways of sending a study is best on a phone and a desktop, how the
 viewer keeps up when a reader scrolls at a radiologist's real speed (about nine slices a second) while it is still
 downloading, whether two cheap changes make the view cheaper to decode, and whether the live panel and the cache cost
 anything. It runs in two evenings, the second over a mobile network, where the link rather than the phone sets the
