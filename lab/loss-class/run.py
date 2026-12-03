@@ -106,7 +106,7 @@ def visit(t, rnd, prev, cell, cc, depth=DEPTH):
             raise SystemExit("no loss trace: build series-server with --features series-server/telemetry")
         fill = subprocess.run([BIN + "/window-harness", "--url", "https://127.0.0.1:%d/" % front, "--bind", "0.0.0.0",
                                "--mode", "saturate", "--fill-dwell-ms", str(DWELL_MS), "--frame-count", str(FRAMES),
-                               "--depth", str(depth), "--read-bps", "0", "--stream-mode", "shared",
+                               "--depth", str(depth), "--read-bps", "0", "--stream-mode", "per-frame",
                                "--timeout-ms", "60000", "--json"], capture_output=True, text=True, timeout=120)
     finally:
         relay.terminate()

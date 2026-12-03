@@ -7,7 +7,6 @@ pub(crate) mod restart;
 pub(crate) mod pipeline;
 pub(crate) mod planner;
 pub(crate) mod server;
-pub(crate) mod stream_mode;
 pub(crate) mod tuning;
 pub(crate) mod websocket;
 pub(crate) mod wire;
@@ -15,5 +14,4 @@ pub(crate) mod wire;
 #[cfg(feature = "lab-levers")]
 pub use lab_levers::LabLevers;
 pub use server::{run_server, ServeConfig};
-pub use stream_mode::StreamMode;
 pub use tuning::{Congestion, TransportTuning};

@@ -64,7 +64,7 @@ def main():
             shared = next(a for a in k["arms"] if a["name"] == "shared")
             check(shared["wt_url"] == "https://x:4435/" and shared["cert_sha256"] == "", "an arm's transport file, merged")
             check(shared["settings"]["transport"] == "cc=cubic iw=12000", "an arm's printed settings, merged")
-            check(next(a for a in k["arms"] if a["name"] == "asksfirst")["wt_url"] is None, "an arm not started: no URL")
+            check(next(a for a in k["arms"] if a["name"] == "iw12000")["wt_url"] is None, "an arm not started: no URL")
             check(k["build"] == "abc", "the build")
             check(get(base, "/bundles/s.htj2k.sbnd", cookie)[1] == b"SBND-bytes", "a bundle")
             check(get(base, "/bundles/../outside.sbnd", cookie)[0] == 404, "a bundle name that climbs: refused")

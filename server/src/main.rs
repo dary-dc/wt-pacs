@@ -136,8 +136,8 @@ mod tests {
     fn the_default_build_refuses_every_lab_lever() {
         let flags = [
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--stall-after-bytes", "1"], &["--segmentation-offload", "false"],
-            &["--send-window-follows-cwnd"], &["--reply-repeated-initial"], &["--stream-mode", "per-frame-asks-first"],
-            &["--advise-tile-names"], &["--fill-resumes-after-asks"], &["--ask-stream-priority", "1"],
+            &["--send-window-follows-cwnd"], &["--reply-repeated-initial"],
+            &["--advise-tile-names"], &["--fill-resumes-after-asks"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
@@ -152,8 +152,8 @@ mod tests {
         assert_eq!(parse(&[]).lab, LabLevers::default());
         let flags = [
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
-            "--send-window-follows-cwnd", "--reply-repeated-initial", "--stream-mode", "per-frame-asks-first",
-            "--advise-tile-names", "--fill-resumes-after-asks", "--ask-stream-priority", "-3",
+            "--send-window-follows-cwnd", "--reply-repeated-initial",
+            "--advise-tile-names", "--fill-resumes-after-asks",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -164,10 +164,8 @@ mod tests {
             reply_repeated_initial: true,
             advise_tile_names: true,
             fill_resumes_after_asks: true,
-            ask_stream_priority: Some(-3),
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);
-        assert_eq!(args.mode, series_server::StreamMode::PerFrameAsksFirst);
     }
 }

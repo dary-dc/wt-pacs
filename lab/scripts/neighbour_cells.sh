@@ -52,7 +52,7 @@ start_server() {  # index congestion
 fill() {  # index dwell_ms
   timeout 120 nice -n 10 "$BIN/window-harness" --url "https://127.0.0.1:${IN[$1]}/" \
     --mode saturate --fill-dwell-ms "$2" --frame-count "$FRAMES" --depth 8 --read-bps 0 \
-    --stream-mode shared --json > "$T/flow$1.json" 2>/dev/null 9>&- || true
+    --stream-mode per-frame --json > "$T/flow$1.json" 2>/dev/null 9>&- || true
 }
 
 mbps() { python3 -c "

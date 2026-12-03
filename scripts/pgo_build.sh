@@ -25,7 +25,7 @@ train() {
   local fx=$1 log; log=$(mktemp)
   local port; port=$(python3 -c 'import socket;s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);s.bind(("127.0.0.1",0));print(s.getsockname()[1])')
   NO_COLOR=1 RUST_LOG=series_server=warn "$OUT/instrumented/release/series-server" --port "$port" --series "$fx" \
-    --stream-mode shared --bind 127.0.0.1 --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem >"$log" 2>&1 &
+    --bind 127.0.0.1 --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem >"$log" 2>&1 &
   local pid=$!
   for _ in $(seq 1 200); do grep -q '^telemetry=' "$log" && break; sleep 0.05; done
   local url="https://127.0.0.1:$port/" d="${CARGO_TARGET_DIR:-target}/release/server_ab"

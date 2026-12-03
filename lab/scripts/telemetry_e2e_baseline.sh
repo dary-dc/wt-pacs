@@ -56,10 +56,10 @@ one_run() {
   if [[ "$telemetry" == "1" ]]; then
     WTPACS_TELEMETRY=1 WTPACS_TELEMETRY_PATH="$report" \
       "$bin" --port "$PORT" --series "$SERIES" --cert-pem "$CERT" --key-pem "$KEY" \
-        --stream-mode "$STREAM_MODE" "${bind_args[@]}" > "$dir/server.out" 2> "$dir/server.err" &
+        "${bind_args[@]}" > "$dir/server.out" 2> "$dir/server.err" &
   else
     "$bin" --port "$PORT" --series "$SERIES" --cert-pem "$CERT" --key-pem "$KEY" \
-      --stream-mode "$STREAM_MODE" "${bind_args[@]}" > "$dir/server.out" 2> "$dir/server.err" &
+      "${bind_args[@]}" > "$dir/server.out" 2> "$dir/server.err" &
   fi
   local spid=$!
   sleep 1

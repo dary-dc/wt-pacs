@@ -116,7 +116,7 @@ start_server() {  # port congestion log
 
 saturate() {  # port dwell_ms json
   timeout 150 nice -n 10 "$BIN/window-harness" --url "https://127.0.0.1:$1/" --mode saturate \
-    --fill-dwell-ms "$2" --frame-count "$FRAMES" --depth 8 --read-bps 0 --stream-mode shared \
+    --fill-dwell-ms "$2" --frame-count "$FRAMES" --depth 8 --read-bps 0 --stream-mode per-frame \
     --timeout-ms 120000 --json > "$3" 2>/dev/null 9>&- || true
 }
 

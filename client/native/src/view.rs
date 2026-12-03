@@ -499,7 +499,7 @@ mod tests {
         let bundle = dir.join("series.sbnd");
         let frames: Vec<&[u8]> = coded.iter().map(|c| &c[..]).collect();
         series_bundle::write_bundle(&bundle, metadata.as_bytes(), &frames).unwrap();
-        let (url, hash) = serve(&dir, &bundle, "per-frame").await;
+        let (url, hash) = serve(&dir, &bundle).await;
         let windows = Windows::default();
         let session = until_up(|| dial_bounded(&url, hash, &windows, 1)).await;
         let (jobs, queued) = mpsc::channel(2);
