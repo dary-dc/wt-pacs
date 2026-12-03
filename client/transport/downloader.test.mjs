@@ -1267,6 +1267,8 @@ async function aFrameTheCacheCannotKeepStopsTheKeepPart() {
     await tick();
   }
   check(ranges(w.fills) === "0-9,10,11,12,13,14,15,16,17,18,19,20,21", `frame 21 asked once, nothing after it (${ranges(w.fills)})`);
+  const told = posted.filter((m) => m.kind === "cached" && m.index >= 20).map((m) => `${m.index}:${m.kept}`);
+  check(told.join() === "20:true,21:false", `the consumer told 20 kept and 21 not (${told})`);
   performance.now = realNow;
 }
 if (built) await aFrameTheCacheCannotKeepStopsTheKeepPart();

@@ -838,6 +838,11 @@ test("the strip reads each frame's state from the store, the want and the cache"
   s = c.strip();
   assert.equal(s.current, 2);
   assert.deepEqual([...s.states].slice(0, 3).sort(), [2, 3, 3], "one of 0 and 1 let go, kept on the device; 2 held");
+  const gone = rig({ frames: 6, budget: 1 }).c;
+  gone.store.want([2, 3]);
+  gone.take(frame(2));
+  gone.take(frame(3));
+  assert.deepEqual([...gone.strip().states], [0, 0, 3, 0, 0, 0], "3 arrived and let go, never kept: no longer awaited");
   const level = rig({ frames: 3, level: 1 }).c;
   level.client.kept = new Set([4]);
   level.take(frame(5));

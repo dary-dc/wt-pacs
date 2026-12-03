@@ -7,6 +7,16 @@ async function metricsShown() {
   return panel.textContent;
 }
 
+/** The strip's counts once nothing is on the way, or as they stand after 3 s; and whether its canvas holds a drawn pixel. */
+async function stripShown() {
+  const strip = document.getElementById("strip");
+  const out = strip.querySelector("output");
+  for (let t0 = performance.now(); performance.now() - t0 < 3000 && !/· 0 on the way/.test(out.textContent);) await new Promise((r) => setTimeout(r, 50));
+  const c = strip.querySelector("canvas");
+  const drawn = c.width > 0 && c.getContext("2d").getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0);
+  return { text: out.textContent, hidden: strip.hidden, drawn };
+}
+
 /** `check(phase, args)` runs a phase of client/view/check.js beside the controller; `seen`, the page's own messages, in the worker variant. */
 export async function run({ q, n, check, errors, report, rendererName, toggleCine, current, seen, close }) {
   // Before the protocol asks anything of the downloader.
@@ -30,6 +40,7 @@ export async function run({ q, n, check, errors, report, rendererName, toggleCin
   Object.assign(out, await check("readbacks", { n }));
   if (seen) out.page = seen;
   if (q.get("metrics") === "1") out.metrics = await metricsShown();
+  if (q.get("strip") === "1") out.strip = await stripShown();
   close();
   report(out);
 }

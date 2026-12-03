@@ -52,12 +52,13 @@ function draw(canvas, { states, current }) {
 }
 
 function write(output, states) {
-  output.replaceChildren(...countsOf(states).map(({ word, colour, frames }) => {
+  const spans = countsOf(states).map(({ word, colour, frames }) => {
     const span = document.createElement("span");
     span.style.setProperty("--swatch", colour);
     span.textContent = `${frames} ${word}`;
     return span;
-  }), ` · of ${states.length}`);
+  });
+  output.replaceChildren(...spans.flatMap((span) => [span, " · "]), `of ${states.length}`);
 }
 
 const same = (a, b) => a && a.current === b.current && a.states.length === b.states.length && a.states.every((s, i) => s === b.states[i]);
