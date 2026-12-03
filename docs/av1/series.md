@@ -141,7 +141,10 @@ No vendor CS read here offers HTJ2K, and none offers Enhanced US Volume for brea
    - Level 5.x caps a picture at 8 912 896 samples, 8192 wide, 4352 high.
    - 3328 × 2560 (8.5 M) and the 1890 × 2457 slice fit level 5.
    - **4096 × 3328 (13.6 M, Hologic 24×29) needs level 6.x.**
-   - Whether browser WebCodecs decoders accept level 6 is UNCONFIRMED and unmeasured in the lab.
+   - Whether browser WebCodecs decoders accept level 6 is UNCONFIRMED and unmeasured in the lab. *Measured 2026-12-03 (SEVERAL-SERIES-SETS), for one
+     browser:* headless Chromium on x86-64 decodes `dbts_b_max`'s Q 8 views (53 frames of 3328 × 4096, past level 5's
+     samples) through WebCodecs, the first group and the next keyframe at G 1 and G 8 (`scripts/av1-webcodecs-check.mjs`);
+     a phone, a hardware decoder and every other browser unmeasured.
 4. **Lab against vendors.**
    - **Agree.**
      - `ffdm_a` is Hologic 18×24 geometry: 2560 wide × 3328 high, 12 bits. Its For Processing source is MONOCHROME1, as [S1] says.
