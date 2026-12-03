@@ -1656,3 +1656,22 @@ the brief's 21 (*derived*, not measured; paint and upload sharing the phone are 
 change moves the phone is DEVICE-ROUND-RELEASE's G-scroll cell's to say. Limits: a stand-in, not a browser; decode times
 fixed and equal; no OPFS read time; no paint cost; one fixture shape (50 frames, a 15-frame window); a "first open" whose
 later scrolls already read from the cache, since frames are kept as they decode.
+
+**Reviewed: one blocker, fixed** (SCROLL-BACKLOG-REVIEW and SCROLL-BACKLOG-FIX, PR 478 §Review and §Fix). At G = 1 the read
+bound counted frames the wire still owed, so a store holding part of the window left the decoders idle until the wire's frames
+landed: with frames 8–49 of 50 kept and the reader at 0, the fill was 7 to 22 % slower than the parent's (*measured* on the
+stand-in, the review's `scroll-half.mjs`). The fix: only a frame kept or already in hand counts against the bound, so kept
+frames fill the decoders while the head is on the wire (test S10, which fails on the unfixed change). Timed against the
+parent `b390ad038` with an A/A, interleaved, 7 pairs a cell (5 for the other stores), medians, ms (*measured* on the stand-in):
+
+| store kept, decode a frame, G | first picture: parent → fixed | fill: parent → fixed |
+| --- | --- | --- |
+| 8–49, 143 ms, G 1 | 434 → 434 | 977 → 979 |
+| 8–49, 300 ms, G 1 | 905 → 905 | 1506 → 1507 |
+| 8–49, 400 ms, G 1 | 1205 → 1205 | 2005 → 2006 |
+| 8–49, 400 ms, G 8 | 534 → 534 | 3336 → 3339 |
+| 25–49 / 5–14 / 13–36, 143 ms, G 1 | 276 / 578 / 277 → 276 / 578 / 279 | 1677 / 722 / 1478 → 1678 / 722 / 1481 |
+
+Every cell a tie, the A/A within 3 ms. What the fix gives back: the unfixed change's sooner first picture in the 8–49 cell
+(432 → 276 ms at 143 ms a decode) came from decoders left idle for the head; it now waits behind kept frames already with a
+decoder, as in the parent. The scroll cells of the table above, re-timed on the fix: `claude/work-ledger:docs/queue/SCROLL-BACKLOG-FIX/read.txt`.
