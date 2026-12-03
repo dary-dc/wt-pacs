@@ -14,7 +14,7 @@ one small MIT-licensed server. Its input is what the PCS delivers; the PCS itsel
 `claude/reviews-2026-11-28:docs/decisions/final-state.md` §5): DBT stacks timed on three volumes of one dataset;
 ultrasound clips run end to end by the gate only where the lossy-sourced `usb_cine` is fetched, and timed on none;
 every default traced or marked untested in [`docs/defaults.md`](docs/defaults.md); the full gate at the tip with no
-skip beyond CI's list not yet shown. For technical evaluation: not run in production and not validated in a clinic;
+skip beyond CI's list, shown by CI at the release review (2026-12-03). For technical evaluation: not run in production and not validated in a clinic;
 not a medical device. Outside it: who may open a study, the PCS's real output, operations, failure beyond a frame,
 clinical validation, regulatory status, and devices, engines and links not measured.
 
