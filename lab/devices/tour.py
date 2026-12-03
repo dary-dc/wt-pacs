@@ -38,7 +38,7 @@ PARTS = [
               "the slice stays lossless.",
      "setting": "AV1 at quantizer 8, each slice alone"},
     {"name": "preview first", "series": "dbts_b1-q8-g1", "delivery": "level", "steps": f"20{PACE}",
-     "words": "No compressed view: each slice's original comes in two pieces, a half-size picture of it first, then the rest, which "
+     "words": "No approximate view: each slice's original comes in two pieces, a half-size picture of it first, then the rest, which "
               "completes it to the original pixels. " + NEAR + " A short scroll.",
      "setting": "HTJ2K, its half-size level first"},
     {"name": "lossless only", "series": "dbts_b1-q8-g1", "delivery": "exact", "steps": f"20{PACE}",
