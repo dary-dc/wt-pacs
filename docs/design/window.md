@@ -344,3 +344,76 @@ New numbers are derived in `numbers.py`'s `FIX` line.*
 * **N1**: Amendment 10 quoted on the *Decided* line (one scroll rule, provisional) and on decision 1 (O4 held). Amendment 11
   (15:00), later than the review, noted on the same line: O1 open again for a very fast scroll alone; jumps out of scope.
 * **N2**: the opening paragraph gives today's window at G 8 (W 16, two whole groups) beside G 1's 15.
+
+## Review (WINDOW-RULES-REVIEW, 2026-12-03)
+
+*Blind: by a session that wrote none of this page. Read: the rules at `claude/window-v1` `2e9578097` first, alone, for the ten
+situations below; then the page's tables; then the code at `claude/eval-release` `c5b811b9b` (`transport/cache.js`, `view/store.js`,
+`transport/downloader.js` `serveKeep`, `quiet`, `again`, `view/controller.js` the exact frame). Nothing built, run or timed: every
+claim here is **read in code** or **derived** from it. Fixtures: none run; the page's own (`dbts_b1`, 50 slices, the largest).*
+
+**Verdict: two blockers.** The order is sound and the four ranks answer most situations in a line. Two *nevers* do not hold what
+they promise: memory counts only decoded frames, and a reading pace has no number and no answer for a frame that never comes.
+
+**Ten situations, from the rules alone.**
+
+| situation | the rules' answer | |
+| --- | --- | --- |
+| 1. open, a series that fits, fast link | R1 frame 0, R2 the whole series, R3 empty | answered |
+| 2. read through on a link slower than the reading pace | R1 waits on the link; N-pace holds the reader | answered, but see B2 |
+| 3. the exact press on a slice whose view has not arrived | R0 before R1: the view of that slice is not asked until the exact frame lands | answered; N1 |
+| 4. the exact press, the reader stays, frames ahead still owed | literally, R2 waits too ("a lower rank never starts while a higher one is owed") | N1 |
+| 5. cine over a link slower than the file's rate | N-pace slows the clock to the link | answered; the coded bytes pile up, B1 |
+| 6. a slice the server refuses, or whose decode fails each try | R1 is owed for ever; with the reader held (N-pace's fix) the reader cannot pass it | **open**, B2 |
+| 7. the phone's store full (a private window, the quota) | the added rule: R3 stops; R2 alone | answered; memory, B1 |
+| 8. a turn after a long read forward | the tail, then one decode a step from the device | answered; code breaks it, N4 |
+| 9. a decoder lost mid-read | its frames re-dispatched from their copy or the device, else asked (N-twice's store exception) | answered |
+| 10. leaving an exact frame in flight for the next slice's exact frame | the first is not called back; the second waits at most one exact frame | answered |
+
+**Blockers.**
+
+* **B1, N-memory bounds decoded frames only; coded bytes in memory are bounded by no rule.** `cache.js` holds every arriving
+  frame in `pending` until its write, and each write first waits for `quiet()`, which `downloader.js` `isQuiet` grants only when no
+  frame of the decode part is owed, no ask queued and every decoder idle. On a link or a phone slower than the read (situations 2
+  and 5) that moment does not come, so every arrival of the read waits in memory: up to the series' coded size (read in code; the
+  peak is reported as `waitingPeak`, not bounded). With the store full, `MEMORY_BYTES` keeps another 256 MiB of coded frames
+  **beside** the decoded 256 MiB. Amendment 9 ("No rule may rest on a series fitting in memory") and Amendment 12 ("phones have
+  little memory to spare") want the bound on the tab, not on one of its stores. The page's store row also says "writes on arrival";
+  the code waits for quiet. Fix: N-memory names every frame byte the tab holds (decoded, coded waiting, coded kept in memory)
+  against one limit, or a second limit for the coded ones; the store row says writes wait for quiet and what bounds the wait; one
+  more line in *Where today's code breaks a rule*.
+* **B2, N-pace has no number, and with its fix a frame that never comes stops the reader.** "A reader's pace" decides where the
+  *never* ends and the provisional fast scroll begins (*What is left to choose*); unnamed, the two overlap. The page's own reading
+  pace is 9.4 slices a second (derived, READER): say it, or the measure that sets it. And `store.js` `withheld` keeps a refused or
+  failed frame "never asked again", so R1 can be owed for ever (situation 6); the fix the page names for N-pace, "the reader held
+  to what is painted", would then hold the reader there. Smallest rule: *a frame that cannot come is shown missing under its own
+  number, and the reader passes it.*
+
+**Minors.**
+
+* **N1, R0's reach.** As written, an owed exact frame stops R1 and R2 as well, on the wire and at the decoders; Amendment 12 names
+  only the background download. Say which is meant. If the literal one, two more breaks: the decoders keep decoding R2 while the
+  exact frame is owed (`controller.js` asks it and pauses nothing), and a press before the slice's view arrives delays its first
+  picture to the exact frame's.
+* **N2, the CPU is a queue the page does not list.** The decoders' bound is per decoder (three view decoders, two frames each) and
+  the exact frame decodes on its own worker; on a phone's few cores they and the paint share the CPU, where no order is kept.
+  Name it, or say the decoders' count is its bound (theory: not measured on a phone).
+* **N3, two bounds no code can keep or no rank needs.** N-bound's "the wire, one congestion window": the browser shows the page no
+  congestion window, and the link's own queue is beyond any code; the queue table says so, the *never* should too. The paint's
+  "one frame" is never needed as a rank rule: only R1 is painted, so no lower rank can wait there. Keep it as a fact.
+* **N4, memory lets go by distance, not by the want.** The memory row says "what the want ranks last is let go first (`store.js`)".
+  `#farthest` lets go of frames outside the want first, then the farthest from `near`, and at equal distance **the earlier**:
+  moving backwards it drops the frame ahead and keeps the one behind. A break of R2's "ahead first", missing from the table.
+* **N5, two *nevers* need their scope.** N-memory's "including memory not yet collected" holds only for memory the code owns (the
+  ring's slots); under collected buffers it can be measured, not kept. N-twice's check exception covers a kept copy; an exact
+  frame that fails its check over the wire is never asked again (`controller.js`: "a refusal or a failed check is never asked
+  again"), which keeps the rule and should be said.
+
+*Plain words.* The four priorities are right and answer almost everything in one line. Two of the promises are not yet promises.
+Memory is counted only for decoded pictures, but today the compressed slices waiting to be written to the phone's storage also
+sit in memory, and on a link or phone that cannot keep up they can grow to the whole series; with the phone's storage full,
+another 256 MiB of compressed slices sits beside the 256 MiB of pictures. The limit should cover both. And "never skip a slice at
+a reading pace" needs its number (about 9 slices a second on this page), plus a rule for a slice that can never arrive: without
+one, holding the reader until the slice shows would freeze the viewer on it. Smaller points: whether the exact frame pauses only
+the background download or everything below it; the processor shared by every decoder; and the memory clean-up keeping the slice
+behind instead of the one ahead when reading backwards.
