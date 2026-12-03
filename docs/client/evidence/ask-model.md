@@ -1288,3 +1288,39 @@ already in the repository.
 * Idea 10: closed, several series of one host have separate cache keys (read, not run).
 * The tail's argument: one decode's latency (133–135 ms, above 100 ms), not the decode rate.
 * Step 4: both denominators, ×0.67 of P (wire) and ×0.45 of V (cache, D).
+
+### 13.12 · Re-review (WINDOW-V1-DESIGN-FIX-REVIEW, 2026-12-03)
+
+*By a session that wrote neither §13, §13.10 nor §13.11. Read: §13.10's items against §13.11 and the fixed §13 at
+`claude/window-v1` `4356f3f82`; §3.4 and §4; WINDOW-V1-READER's and -KEPT-READ's `answer.md`; the code at
+`claude/eval-release` `dee246400`. Nothing run; every code claim read, not seen in a browser. No fixture opened.*
+
+**Verdict: no blocker.** Every item of §13.10 is closed or stated, and the fix changed nothing outside §13 (§3.4 and §4
+are untouched, as it says).
+
+| §13.10 item | closed? | checked against |
+| --- | --- | --- |
+| B1, rule 4 and O1 | yes | rule 4 now drops no slice on a DBT scroll; O1 (d) quotes S1's note word for word as §3.4 does; (a)–(c) said not to meet S1; *outrun*, the drawing, §13.5 and §13.9 follow |
+| B2, step 5 | yes | today's default at G 1 holds 7 of W 15 behind, exactly (below, N1); v0's `windowOrder` puts the whole decode part ahead (its test: groups `2,3,4,5,6,1,0` forward) |
+| B2, J | yes | a tie within tolerance, as COMMIT §6 and step 8 |
+| B2, B | yes | B's tolerance written as G·T over today's |
+| rule 7 | yes | six rules; O3 carries the rest |
+| §13.2's sentence | yes | names the cells kept from today, idea 5 and O1 |
+| rank 0 | yes | rule 1 and step 8 rank 1 > 2 > 3; O3 up to about twice |
+| O4, O5, the WebSocket line, idea 10 | yes | idea 10 read: `series-root.sh` writes `$WT_URL/id/<hex>`, `cacheOf` keys by `wt_url` |
+| the tail's argument | yes | READER: d 133–135 ms a decode over three decoders, ~45 ms a frame (M, one phone): one decode's latency is above 100 ms, and ~21–22 a second is the same row's rate |
+| step 4's denominators | yes | KEPT-READ: H 170, P 254, V 376 ms (M, `dbts_c1`, one host): ×0.67 and ×0.45 |
+
+**Nothing the fix asserts is contradicted by a row or the code.** Two imprecisions, neither changing a conclusion:
+
+* **N1.** Step 5 and §13.3 attribute today's centred window at G 1 to `nearestGroups` and its bonus toward the reader. At
+  G 1 `wantFrom` never calls it (that branch is `g > 1`): it alternates c, c + 1, c − 1, … and ignores the direction, so a
+  moving reader holds ⌊(W − 1) ÷ 2⌋ = 7 behind and 7 ahead exactly, not about. Step 5's "ahead ~7 → 10" also counts the
+  reader's frame on one side only: 7 → 9 beside it, or 8 → 10 with it.
+* **N2.** §13.5's phone bullet credits R3 and R5 to "the backlog (steps 3, 4)"; under O1 (d), the recommendation, a
+  scroll has no backlog by step 3b, and step 3 acts on jumps (step 3's own row says so). Read "(steps 3b, 4; 3 under (a))".
+  Similarly *outrun*'s column 2, "frames passed on the wire land in the cache", holds under (a)–(c) only.
+
+*Plain words.* The two problems the review found are fixed in the text, and the fix claims nothing that our measurements
+or the code contradict. Two small wordings are imprecise and named above; neither changes a recommendation. The proposal
+is ready for the owner's choices O1 to O5.
