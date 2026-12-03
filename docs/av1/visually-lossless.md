@@ -390,7 +390,7 @@ lost in one place barely moves a mean over millions of pixels; the median slice 
 min and 95th percentiles). **The liver clips have no row**: this host holds neither those fixtures nor an encoder
 build, and fetching and building them was not attempted in this row; not measured. Nothing here says what a reader would see.
 
-¹ `docs/queue/WINDOW-V1-GROUPS/` on the work ledger: `noise.jsonl` (the neighbour correlation, by `noise.py`) and
+¹ `claude/work-ledger:docs/queue/WINDOW-V1-GROUPS/` (at `9d283660d`): `noise.jsonl` (the neighbour correlation, by `noise.py`) and
 `table.txt`. `noise.py`'s σ is a proxy, as its header says: it divides a four-neighbour Laplacian by 6, the divisor of
 Immerkær's mask, where its own is √20, so it reads about 0.75 of white noise's σ (D); its correlations are not affected.
 ² S. Finn, M. Glavin, E. Jones, *Speckle Reduction in Echocardiography: Trends and Perceptions*, InTech 2011,
