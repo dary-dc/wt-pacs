@@ -556,6 +556,77 @@ polled every 50 ms (§10.1), not painted. V decoded in software at full precisio
 Quality by PSNR, SSIM, MS-SSIM and the noise rule (a proxy, *theory*); no reader. Decode times in the model are K2's on
 this host class, and *d*_L is theory.
 
+## 12 · Review
+
+*2026-12-03, PREVIEW-RUN-REVIEW (`claude/work-ledger:docs/queue/PREVIEW-RUN-REVIEW.md`), a session that wrote and ran
+none of this file. Every ratio and verdict of §12 re-derived from `preview-run/rows.jsonl` and `quality.jsonl` by §7 as
+written, with a script of its own (not `summary.py`); the predictions read from `predictions.json`. Numbers are
+**measured** by PREVIEW-RUN unless marked; the re-derivation is **derived**. Docs only, nothing merges.*
+
+**Checked and holding.** §10's seven amendments each committed before the first counted row (09:22:49 UTC): 1–5 at
+09:01, 6 at 09:11, 7 with `predictions.json` and `calibration.jsonl` at 09:20:05 (`c8f9b8a34`); none of the three, §7 or
+`summary.py` (09:20:35) changed afterwards. Each amendment names the host or the page as its cause, and 6 rests on the
+smoke rows (`smoke-not-counted.jsonl`), not on a counted one. 512 counted loads, 8 rounds × 4 arms × 16 cells, no error,
+no `saturated`, relay peak 58 % of a core, 6 capped (all LOSS `dbts_c1` desktop, E or R on *exact*). Every cell of §12's
+timing table, its millisecond medians and its predicted column reproduce (below the slips of N2); so do the quality
+table, Q1, Q2, T1, T5 and T6, and §12's readings of Q4 and Q5. Verdict 2 (V looks closer, the gap is the preview's) and
+the reading "rule 1 not met on the three R cells, refuted nowhere" stand.
+
+**B1 · The verdict does not apply §7.3's last branch, and the run's own rule is not marked as found after the run.**
+§7.3, as frozen: "if (1) fails, the recommendation is V where R would apply, until a phone says otherwise." §12 finds
+(1) "not met", then reads the result "mixed, by fixture" and recommends a rule by "geometry **and the two shares**" for
+next week; the pre-registered recommendation appears nowhere. If "fails" means *not met* (§7.1 defines only *holds* and
+*refuted*; *not met* is its plain negation), §7 gives V where R would apply. If it means *refuted*, §7 has no branch
+for a result that is neither met, refuted nor all ties, and §12 must say so rather than fill the gap silently. Either
+way, the two-shares rule is a hypothesis the rows suggest (*theory*, from two volumes, chosen after seeing them), not
+the verdict. **Fix**: state §7.3's reading (V where R would apply, until a phone), or name the gap; mark the per-fixture
+reading and the two-shares rule *post hoc*; carry the same into `docs/lines/client.md` and PREVIEW-RUN's plain-words
+paragraph. Friday's default does not move (V either way).
+
+**M1 · T3 is not refuted.** T3 predicted R ÷ V *first* above 1 on LOSS `dbts_b1` (×1.12 phone, ×1.17 desktop, V faster).
+The medians are 1.02 [0.63–1.76] and 1.08 [0.80–1.56], on the predicted side, and tie by §7. "Refuted in direction" is
+wrong; T3 is *not decided* (a tie, smaller than predicted).
+
+**M2 · Where R falls back, R ÷ E does not tie on every clock.** On `usb_cine`, *first* R ÷ E is 1.06 [1.04–1.08] on LTE
+and 1.07 [1.02–1.12] on LOSS, beyond the A/A (0.99–1.05, 0.97–1.03): **decided, R slower** by 70 and 84 ms (medians,
+1 194 against 1 124 and 1 326 against 1 242 ms). The cause is in the page (*derived*, from the code):
+`client/viewer/viewer.js` `delivered("level")` fetches the level series' metadata and transport, then, where `levelOn`
+refuses, `delivered("exact")` fetches the exact series' too: one round trip more (40 ms here) than `?delivery=exact`.
+On `dbts_c1` phone LTE the median, 1.11 [1.00–1.52], also sits beyond the A/A's 1.04 (a tie by §7; T2 asks "within
+V′ ÷ V's range", so T2 fails there too). `summary.py` computes R ÷ E on *exact* and bytes only, so the claim went
+unchecked. For the product (not this run): the fall-back could be decided from the served metadata's frame size before
+the level series is fetched; one round trip on every series where the preview does not apply (*theory*, not built).
+
+**M3 · "The 'no stretching' rule costs nothing measurable in what was given up" (§12, b) does not follow.** What
+stretching would give is speed (level 2 ≈ 7 % of the bytes against level 1's 27 %, §6, *assumed* from `ffdm_d`); S was
+never timed (not built, Amendment 3). The run measured only S's quality: 40.7 dB, 5.4 dB under R under P. Say that:
+S is lower in quality by 5.4 dB; its speed is untested.
+
+**N1 · Capped loads dropped from clocks they reached.** On LOSS `dbts_c1` desktop the three R loads that capped did so
+on *exact*; each recorded *first* and *viewable* (17.9–23.9 s). `summary.py` drops the whole round: R ÷ V *viewable*
+3.23 [2.07–4.12] on 5 rounds; with them, 3.52 [2.07–4.86] on 8, and *first* 1.20 [0.88–1.54] on 8. Same verdicts (a
+decision above 1, a tie); state the choice.
+
+**N2 · Slips.** `dbts_b1` phone LTE *first* R ÷ V is 0.87 (median 0.875), not 0.88. V's gain from P to M is +4.7 to
++7.3 dB (`dbts_c1` desktop 54.40 → 59.12), not +5.3 to +7.3. Q3: V's e_N ÷ σ falls 38–53 % under P on the R cells
+(`dbts_c1` desktop 1.67 → 1.04), not 45–55 %; on the near-unshrunk cells it holds (`dbts_a1` phone 1.27 → 1.27,
+`dbts_c1` phone −9 %), so Q3 fails with the shrink. In-window PSNR runs 0.4–4.6 dB under all-sample, not "3–4 dB on
+every row" (`dbts_c1` desktop R: 1.5 under P, 0.4 under M; `dbts_b1` V: 4.6).
+
+**N3 · "~27 Mbit/s" for R's prefixes on `dbts_b1` LTE is not reproducible from the rows.** The 15 prefixes (8.73 MB,
+*derived*) over *viewable* less the first arrival (2.00 s phone, 1.95 s desktop, medians) give ~35 Mbit/s. The
+argument, more than twice the whole fill's 11–12, holds either way; give the derivation.
+
+**N4 · T4 on `dbts_c1` desktop CLEAN** is read by §7.3, not a near call: its calibrated *G*, 86.7 Mbit/s, is above that
+cell's *G*_R, 81.5, so the tie (0.94 [0.88–1.00]) is a failure of T4 there. §12 lists it among the failures; say why.
+
+**Verdict: one blocker (B1)**, three mistakes in the reading (M1–M3), four notes. The rows, the freeze and the
+amendments are sound; the fix is to the text only. Fix rows appended: PREVIEW-RUN-FIX and PREVIEW-RUN-FIX-REVIEW.
+
+*Fixtures and limits of this review*: those of §12 (three DBT volumes of one dataset, one lossy-sourced 512 × 512 clip;
+one container, SwiftShader, a userspace relay, no phone, no radio); nothing re-run, nothing re-measured; the quality
+rows read, not recomputed.
+
 ## Fixtures and limits
 
 Three DBT volumes of one dataset and one lossy-sourced breast ultrasound clip of 512 × 512; only `dbts_b1` has frames
