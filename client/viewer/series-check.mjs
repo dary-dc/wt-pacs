@@ -153,8 +153,8 @@ const want = [
   { frames: FAM, links: [["AV1 view, single frames", "/?series=fam-q8-g1"], ["AV1 view, groups of 8", "/?series=fam-q8-g8"],
     ["exact series", "/?series=fam-q8-g1&delivery=exact"], ["resolution preview", "/?series=fam-q8-g1&delivery=level"]] },
   ...Object.entries(SERIES).map(([id, n]) => ({ frames: n, links: [[id, `/?series=${id}`]] })),
-  { frames: FAM, links: [["ref", "/?series=ref"]] },
   { frames: FAM, links: [["ref-q8-g8", "/?series=ref-q8-g8"]] },
+  { frames: FAM, links: [["ref", "/?series=ref"]] },
 ];
 say(JSON.stringify(rows.map((r) => r.links)) === JSON.stringify(want.map((w) => w.links)), `/ links: ${JSON.stringify(rows)}`);
 say(rows.every((r, k) => r.text.includes(`${want[k].frames} frames`)) && rows[0].text.startsWith("famOT"), `/ rows: ${JSON.stringify(rows)}`);
