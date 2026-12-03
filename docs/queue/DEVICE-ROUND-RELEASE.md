@@ -4,7 +4,8 @@ heartbeat: 2026-12-03 02:00 UTC
 by: local coordinator; the run by a local run session
 outputs: claude/device-round-3 090cbdd90 (docs/phone-rows/raw/round-3-release/phone.jsonl, phone-read.txt)
 ## Resume
-The phone part is done and pushed; the desktop part has not run. To finish, on this laptop, from the worktree
+The phone part is done and pushed. The desktop part ran on 2026-12-03 and is pushed too (§Desktop half); of the steps below only
+this row's state and its one line a cell are left. They were, on this laptop, from the worktree
 /home/dardev/Desktop/projects/wt-pacs-round3 (claude/device-round-3, 090cbdd90; measured code a7bad102b5, rows dir
 suffix 75b8e7e643):
 
@@ -24,7 +25,7 @@ lost and its Enter prompt reads end-of-file. Feed the newline only after the pro
 * Phone: 60 of 60 pairs and 4 warm-up opens in 41 min, 0 failed opens, no retries; the WebSocket cell ran (the
   certificate warning was answered). The phone's stay_on was 0 before and after. Rows checked: no serial, address,
   Wi-Fi name, host or home path.
-* Desktop: not run.
+* Desktop: 60 of 60 pairs, §Desktop half.
 ## The phone, read by the rules written before it (measured; medians, 12 pairs)
 * K, the cache: works by its rule. A reopen takes its window's 16 frames from the cache and none from the wire; its first
   picture 896 against 1 055 ms (x0.86 [0.75, 0.96], *not decided* against the tenth that matters). *Lossless* a second time 80
@@ -36,3 +37,27 @@ lost and its Enter prompt reads end-of-file. Feed the newline only after the pro
   skipped, against 21 of 49: on this link the phone's decoder binds, and the exact frame is the cheaper one to decode.
 * Limits: one phone, one home Wi-Fi link at an 866 Mbit/s link rate, one DBT series, no ultrasound; first picture and fill
   differences under about a fifth cannot be decided at this size; 9.4 slices a second not run.
+## Desktop half
+*2026-12-03, the local run session. Data only: no cell is judged here beyond what the read prints.*
+
+* **Commit:** `ab33e534e` on `claude/device-round-3`: `desktop.jsonl` and `desktop-read.txt`, nothing else. The phone's two files
+  came out of `read` unchanged.
+* **The read:** `docs/phone-rows/raw/round-3-release/desktop-read.txt` on that branch.
+* **Pairs:** 60 of 60, 12 in each of K, G-jump, G-scroll, T and E: 120 timed opens and 8 warm-ups. 0 failed, 0 repeated.
+* **Code:** checkout `090cbdd90`, measured-code hash `75b8e7e643`, the same as the phone half's.
+* **Chrome:** 158.0.8127.107 (Flatpak), read before the start and after the end; the rows hold only the major version, 158, and the
+  start lines a null. Every open drew on the GPU.
+* **When (UTC):** 17:04 to 17:57, stopped by the round's own 50-minute limit with 50 pairs done; the same command again, 18:00 to
+  18:13, for the other 10.
+
+What may have disturbed it:
+
+* **Cell E is split by that stop:** its pairs 1 and 2 are from the first run, 3 to 12 from the second, after 3 minutes' pause and
+  four more warm-up opens. The other cells are each within one run.
+* **The run session's own checks:** it read the row count every 5 s during the warm-ups and the first three opens of K, and the rows
+  once just after; nothing from then to the end of each run.
+* **Load:** the one-minute average before an open was 0.32 to 1.63, the highest at 17:45 to 17:47 (T, pairs 2 and 3), its cause not
+  looked for. At least 25 976 MiB of memory was available before every open. At both starts: mains power, nobody at the laptop, no
+  container running, the round's ports free.
+
+Limits: one laptop over loopback, so no link is measured; one DBT series; one afternoon.
