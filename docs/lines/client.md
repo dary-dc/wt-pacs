@@ -445,7 +445,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   open; four minors for the page (P2's one-way order is a start-up transient, the cine gate needs μ, the closed
   form's gap, item 3's optimum not simulated). Owed: the `asking` page; a protocol row for its §7 only on the
   owner's yes.
-* **The visit report** (VISIT-REPORT, 2026-12-03, `claude/visit-report` from `claude/eval-release`, not merged): PR 370's load report
+* **The visit report** (VISIT-REPORT, 2026-12-03, `claude/visit-report` from `claude/eval-release`, draft PR 483, not merged): PR 370's load report
   brought to the release as the owner asked on 12-03 (Amendment 12): sent only by the user's choice, kept by nginx under
   `VISIT_REPORTS=1`, a button to download it; what it holds and how it is kept,
   [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md) §8; its rows `lab/visit-report/rows/`. Owed: its review
