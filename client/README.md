@@ -319,7 +319,7 @@ the frames are now held and painted in the view worker, and the path below is ot
         │
  viewer.js showQuality     the label top right; the mark top left; `?overlay=1`: route, KB, decode ms, Q, G, depth
  viewer.js pollMetrics     `?metrics=1`: window, cache, mean wire, decode and paint ms, the link's counters
- viewer/strip.js           `?strip=1`: a cell a frame, ready, on this device, on the way, not asked; once a displayed frame
+ viewer/strip.js           `?strip=1`: a line of a cell a frame, ready, on this device, on the way, not asked; once a displayed frame
 ```
 
 1. **One view for every reader, the exact frame on request.** An optimal-quality series is a series of its own
@@ -670,13 +670,15 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   the client sent** (its asks and acknowledgements): the frames travel the other way, and their loss is the server's
   to count, which no wire message asks. The Network Information API's `rtt` is not shown: it read 100 ms on
   loopback, an estimate of no particular link. Client telemetry only; nothing is sent.
-* **`?strip=1`**, off by default (its module not even loaded): the window live, a strip along the picture's foot, a
-  cell a frame (where more frames than two device pixels each, frames grouped evenly, a cell showing the state most of
+* **`?strip=1`**, off by default (its module not even loaded): the window live, a line at most 8 px tall between the picture and the bar (the
+  picture gives it its room, so it covers none), a cell a frame (where more frames than two device pixels each, frames grouped evenly, a cell showing the state most of
   its frames are in, a tie the less ready), each in the readiest state true of it: **ready to show** (decoded, in the
   view's store, so it paints without a decode), **on this device** (the downloader's cache keeps its coded bytes),
   **on the way** (in the store's last want and not yet here), **not asked for**. Colour and height both say it,
-  readier taller, so it reads without colour and in a screen shared at low quality; a white mark is the reader's
-  place. Below it the four counts, each frame counted once, of the series. The states are the client's own:
+  readier taller (2, 4, 6 and 8 px), so it reads without colour and in a screen shared at low quality; a white mark
+  edged in black is the reader's place. The four counts, each frame counted once, of the series, sit in the bar in short
+  words (*ready*, *kept*, *coming*, *not asked*); a pointer over the line or the counts shows them in full, and a tap on
+  either unfolds the bar and spells them out. The states are the client's own:
   `controller.strip()` in the view worker reads the store, its owed misses (`store.owed`) and the consumer's `kept`,
   which the downloader tells at the open (what an earlier visit left), on each write (as the store took it) and on
   each drop. The page asks once a displayed frame (`requestAnimationFrame`), the next ask after the last answer, and
