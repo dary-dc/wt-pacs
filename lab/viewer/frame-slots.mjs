@@ -5,7 +5,7 @@
 //     DIR as scripts/demo-series.sh wrote it; TREE a checkout whose scripts/demo-pair.sh serves it; PIXELS the lab's `pixels`
 import { readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createRequire } from "node:module";
 
 const [DIR, ROUNDS = "6", ...named] = process.argv.slice(2);
@@ -95,7 +95,7 @@ async function load(arm, c, round, k) {
   await sample("filled");
   const line = await status();
   const ms = (what) => Number(line.match(new RegExp(`${what} (\\d+) ms`))?.[1] ?? NaN);
-  const row = { round, load: k, arm: arm.name, tree: arm.tree, pixels: arm.pixels, ...c, fillMs: ms("fill"), firstMs: ms("first picture"),
+  const row = { round, load: k, arm: arm.name, tree: execFileSync("git", ["rev-parse", "--short=9", "HEAD"], { cwd: arm.tree }).toString().trim(), pixels: arm.pixels, ...c, fillMs: ms("fill"), firstMs: ms("first picture"),
     error: line.match(/error: (.*)/)?.[1] ?? null, samples };
   if (c.scroll && !row.error) {
     const r = await Promise.race([result, new Promise((t) => setTimeout(() => t(null), 60000))]);
