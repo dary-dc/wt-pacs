@@ -147,6 +147,42 @@ async function open(url) {
   }
 }
 
+/**
+ * `?strip=1` at a phone's width: a tap on the line unfolds the bar, every count in full words lies within the screen,
+ * and the line stays above the bar; a second tap folds it, the line back on the bar.
+ */
+async function stripOnAPhone(name, url) {
+  const playwright = createRequire(import.meta.url)("playwright");
+  const browser = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const tab = await (await browser.newContext(playwright.devices["Pixel 7"])).newPage();
+    const page = new URL(pageOf(url));
+    page.searchParams.delete("check");
+    await tab.goto(page.href);
+    await tab.waitForFunction(() => / of \d+$/.test(document.getElementById("strip").title), null, { timeout: 30000 });
+    const boxes = () => tab.evaluate(() => {
+      const box = (e) => e.getBoundingClientRect();
+      const [line, bar] = ["strip", "bar"].map((id) => box(document.getElementById(id)));
+      const counts = document.getElementById("counts");
+      return { width: innerWidth, right: Math.max(...[...counts.children].map((e) => box(e).right), box(counts).right), text: counts.textContent,
+        above: line.bottom <= bar.top + 0.5 && line.top >= 0, line: Math.round(line.bottom), bar: Math.round(bar.top) };
+    });
+    // The line moves once the bar's resize is observed, a frame after the tap; a check that fails waits its 5 s.
+    const settled = (unfolded) => tab.waitForFunction((u) => document.getElementById("bar").classList.contains("unfolded") === u
+      && !!document.getElementById("strip").style.bottom === u && document.getElementById("counts").textContent.includes("on the way") === u, unfolded, { timeout: 5000 }).catch(() => {});
+    await tab.tap("#strip");
+    await settled(true);
+    const open = await boxes();
+    say(`${name}, ?strip=1 unfolded on a phone`, open.right <= open.width && open.above, `the counts end at ${open.right} of ${open.width} px, the line ends at ${open.line} and the bar starts at ${open.bar}: ${open.text}`);
+    // A line under the bar cannot be tapped: the check below names it.
+    await tab.tap("#strip", { timeout: 5000 }).catch(() => {});
+    await settled(false);
+    say(`${name}, ?strip=1 folded again on a phone`, (await boxes()).above, "folded, the line does not sit above the bar");
+  } finally {
+    await browser.close();
+  }
+}
+
 /** Flips a byte of frame `i`'s kept coded bytes, from a tab of the origin. client/transport/cache.js */
 async function corrupt(context, url, key, i) {
   const tab = await context.newPage();
@@ -306,6 +342,7 @@ if (process.argv.includes("--tabs")) {
     const r = await open(url);
     judge(`${name} (${codec})`, r, requests, codec, decoder);
     runs.push([`${name} (${codec})`, r]);
+    if (STRIP) await stripOnAPhone(`${name} (${codec})`, url);
   }
   if (runs.length === 2) {
     const [a, b] = runs.map(([, r]) => (r.readbacks ?? []).map((x) => x.sha256).join());
