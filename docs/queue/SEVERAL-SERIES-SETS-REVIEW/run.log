@@ -1,0 +1,146 @@
+usb_cine: 64 frames 512x512x1, 8-bit stored, range 4..242
+usb_cine_long: 515 frames 512x512x1, 8-bit stored, range 4..242
+usb_cine_rgb: 64 frames 512x512x3, 8-bit stored, range 0..255
+dbts_a1: 56 frames 1142x1785x1, 12-bit stored, range 0..3213
+dbts_a2: 87 frames 1014x2046x1, 12-bit stored, range 0..4095
+dbts_b1: 50 frames 2560x3328x1, 10-bit stored, range 0..1023
+dbts_c1: 69 frames 976x2513x1, 12-bit stored, range 0..4095
+dbts_b_max: 53 frames 3328x4096x1, 10-bit stored, range 0..831
+ustrus_1: 280 frames 452x452x1, 8-bit stored, range 0..255
+uscine_crc1: 21 frames 552x421x1, 8-bit stored, range 0..255
+uscine_crc2: 25 frames 552x421x1, 8-bit stored, range 0..255
+uscine_crc3: 28 frames 552x421x1, 8-bit stored, range 0..255
+dbts_b1-level: level 1, 50 prefixes 26.9–27.3 % of a frame, 27.1 % on average
+dbts_c1-level: level 1, 69 prefixes 27.1–27.5 % of a frame, 27.3 % on average
+dbts_a1-level: level 1, 56 prefixes 26.8–27.2 % of a frame, 27.0 % on average
+dbts_a2-level: level 1, 87 prefixes 26.9–27.4 % of a frame, 27.1 % on average
+dbts_b_max-level: level 1, 53 prefixes 25.8–26.4 % of a frame, 26.1 % on average
+ok   000.av1: av1-webcodecs, 3328×4096
+ok   001.av1: av1-webcodecs, 3328×4096
+/tmp/claude-0/out/demo-series/dbts_b_max-q8-g1: 2 frames through WebCodecs, G 1
+ok   000.av1: av1-webcodecs, 3328×4096
+ok   001.av1: av1-webcodecs, 3328×4096
+ok   002.av1: av1-webcodecs, 3328×4096
+ok   003.av1: av1-webcodecs, 3328×4096
+ok   004.av1: av1-webcodecs, 3328×4096
+ok   005.av1: av1-webcodecs, 3328×4096
+ok   006.av1: av1-webcodecs, 3328×4096
+ok   007.av1: av1-webcodecs, 3328×4096
+ok   008.av1: av1-webcodecs, 3328×4096
+/tmp/claude-0/out/demo-series/dbts_b_max-q8-g8: 9 frames through WebCodecs, G 8
+usb_cine-level: level 1, 64 prefixes 33.9–35.4 % of a frame, 34.2 % on average
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+ojph error 0x00030092 at ojph_tile.cpp:973: error reading from file
+usb_cine_rgb-level: level 1, 64 prefixes 31.8–33.0 % of a frame, 32.4 % on average
+uscine_crc1-level: level 1, 21 prefixes 32.7–33.1 % of a frame, 32.9 % on average
+uscine_crc2-level: level 1, 25 prefixes 32.8–33.1 % of a frame, 32.9 % on average
+uscine_crc3-level: level 1, 28 prefixes 32.7–33.1 % of a frame, 32.9 % on average
+ustrus_1-level: level 1, 280 prefixes 29.8–33.1 % of a frame, 30.9 % on average
+usb_cine_long-level: level 1, 515 prefixes 33.9–35.5 % of a frame, 34.5 % on average
+series                          bytes  of exact      s
+dbts_b1                     107410091    1.0000     43
+dbts_b1-level               107410420    1.0000       
+dbts_b1-q8-g1                23479346    0.2186     48
+dbts_b1-q8-g8                23208296    0.2161     40
+dbts_c1                      70668071    1.0000     18
+dbts_c1-level                70668552    1.0000       
+dbts_c1-q8-g1-cut             6348708    0.0898     24
+dbts_c1-q8-g8-cut             6239698    0.0883     20
+dbts_a1                      67815143    1.0000     14
+dbts_a1-level                67815520    1.0000       
+dbts_a1-q8-g1-cut             4657899    0.0687     20
+dbts_a1-q8-g8-cut             4642293    0.0685     14
+dbts_a2                      97671355    1.0000     22
+dbts_a2-level                97671980    1.0000       
+dbts_a2-q8-g1-cut             8125753    0.0832     32
+dbts_a2-q8-g8-cut             8037984    0.0823     23
+dbts_b_max                  207861090    1.0000     80
+dbts_b_max-level            207861443    1.0000       
+dbts_b_max-q8-g1             31900027    0.1535    175
+dbts_b_max-q8-g8             32797631    0.1578    140
+usb_cine                      4995028    1.0000      2
+usb_cine-level                4995494    1.0001       
+usb_cine-q8-g8                 467851    0.0937      1
+usb_cine_rgb                 11824233    1.0000      4
+usb_cine_rgb-level           11824699    1.0000       
+uscine_crc1                   1485691    1.0000      0
+uscine_crc1-level             1485787    1.0001       
+uscine_crc1-q8-g8              289251    0.1947      1
+uscine_crc2                   1786083    1.0000      1
+uscine_crc2-level             1786211    1.0001       
+uscine_crc2-q8-g8              346412    0.1940      1
+uscine_crc3                   1979372    1.0000      0
+uscine_crc3-level             1979524    1.0001       
+uscine_crc3-q8-g8              406356    0.2053      1
+ustrus_1                     21211051    1.0000      5
+ustrus_1-level               21213219    1.0001       
+ustrus_1-q8-g8                5620117    0.2650      7
+usb_cine_long                38262876    1.0000     10
+usb_cine_long-level          38266950    1.0001       
+usb_cine_long-q8-g8           3961631    0.1035      9
+left out:
+usb_cine_rgb-q8-g8 refused: optimal quality is grey only
+832 s in all on 4 cores, x86_64, Intel(R) Xeon(R) Processor @ 2.30GHz
+EXIT 0

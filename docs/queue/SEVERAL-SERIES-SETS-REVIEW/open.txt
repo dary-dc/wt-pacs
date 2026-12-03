@@ -1,0 +1,42 @@
+index.json: 40 ids; / links 40
+ok   dbts_a1-level             307 ms  frame 1 of 56 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 1 · routes: htj2k-level 1, htj2k 1 · codec htj2k· first picture 131 ms · on demand
+ok   dbts_a1-q8-g1-cut         326 ms  frame 1 of 56 · client ts · delivery view · received 1, exact 0, not exact 0, no digest 1 · routes: av1-webcodecs 1 · codec av1· on demand
+ok   dbts_a1-q8-g8-cut         360 ms  frame 1 of 56 · client ts · delivery view · received 3, exact 0, not exact 0, no digest 3 · routes: av1-webcodecs 3 · codec av1· on demand
+ok   dbts_a1                   306 ms  frame 1 of 56 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 0 · routes: htj2k 1 · codec htj2k· first picture 150 ms · on demand
+ok   dbts_a2-level             301 ms  frame 1 of 87 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 1 · routes: htj2k-level 1, htj2k 1 · codec htj2k· first picture 121 ms · on demand
+ok   dbts_a2-q8-g1-cut         333 ms  frame 1 of 87 · client ts · delivery view · received 1, exact 0, not exact 0, no digest 1 · routes: av1-webcodecs 1 · codec av1· on demand
+ok   dbts_a2-q8-g8-cut         380 ms  frame 1 of 87 · client ts · delivery view · received 2, exact 0, not exact 0, no digest 2 · routes: av1-webcodecs 2 · codec av1· on demand
+ok   dbts_a2                   318 ms  frame 1 of 87 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 0 · routes: htj2k 1 · codec htj2k· first picture 140 ms · on demand
+ok   dbts_b1-level             378 ms  frame 1 of 50 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 1 · routes: htj2k-level 1, htj2k 1 · codec htj2k· first picture 191 ms · on demand
+ok   dbts_b1-q8-g1             488 ms  frame 1 of 50 · client ts · delivery view · received 1, exact 0, not exact 0, no digest 1 · routes: av1-webcodecs 1 · codec av1· on demand
+ok   dbts_b1-q8-g8             585 ms  frame 1 of 50 · client ts · delivery view · received 2, exact 0, not exact 0, no digest 2 · routes: av1-webcodecs 2 · codec av1· on demand
+ok   dbts_b1                   413 ms  frame 1 of 50 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 0 · routes: htj2k 1 · codec htj2k· first picture 225 ms · on demand
+ok   dbts_b_max-level          381 ms  frame 1 of 53 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 1 · routes: htj2k-level 1, htj2k 1 · codec htj2k· first picture 172 ms · on demand
+ok   dbts_b_max-q8-g1          589 ms  frame 1 of 53 · client ts · delivery view · received 1, exact 0, not exact 0, no digest 1 · routes: av1-webcodecs 1 · codec av1· on demand
+ok   dbts_b_max-q8-g8          712 ms  frame 1 of 53 · client ts · delivery view · received 2, exact 0, not exact 0, no digest 2 · routes: av1-webcodecs 2 · codec av1· on demand
+ok   dbts_b_max                535 ms  frame 1 of 53 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 0 · routes: htj2k 1 · codec htj2k· first picture 301 ms · on demand
+ok   dbts_c1-level             325 ms  frame 1 of 69 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 1 · routes: htj2k-level 1, htj2k 1 · codec htj2k· first picture 136 ms · on demand
+ok   dbts_c1-q8-g1-cut         305 ms  frame 1 of 69 · client ts · delivery view · received 1, exact 0, not exact 0, no digest 1 · routes: av1-webcodecs 1 · codec av1· on demand
+ok   dbts_c1-q8-g8-cut         321 ms  frame 1 of 69 · client ts · delivery view · received 2, exact 0, not exact 0, no digest 2 · routes: av1-webcodecs 2 · codec av1· on demand
+ok   dbts_c1                   313 ms  frame 1 of 69 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 0 · routes: htj2k 1 · codec htj2k· first picture 158 ms · on demand
+ok   usb_cine-level            283 ms  frame 1 of 64 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 1 · routes: htj2k-level 1, htj2k 1 · codec htj2k· first picture 102 ms · on demand
+ok   usb_cine-q8-g8            368 ms  frame 1 of 64 · client ts · delivery view · received 4, exact 0, not exact 0, no digest 4 · routes: av1-webcodecs 4 · codec av1· on demand
+ok   usb_cine                  315 ms  frame 1 of 64 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 0 · routes: htj2k 1 · codec htj2k· first picture 114 ms · on demand
+ok   usb_cine_long-level       285 ms  frame 1 of 515 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 1 · routes: htj2k-level 1, htj2k 1 · codec htj2k· first picture 115 ms · on demand
+ok   usb_cine_long-q8-g8       337 ms  frame 1 of 515 · client ts · delivery view · received 6, exact 0, not exact 0, no digest 6 · routes: av1-webcodecs 6 · codec av1· on demand
+ok   usb_cine_long             303 ms  frame 1 of 515 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 0 · routes: htj2k 1 · codec htj2k· first picture 130 ms · on demand
+ok   usb_cine_rgb-level        287 ms  frame 1 of 64 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 1 · routes: htj2k-level 1, htj2k 1 · codec htj2k· first picture 117 ms · on demand
+ok   usb_cine_rgb              295 ms  frame 1 of 64 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 0 · routes: htj2k 1 · codec htj2k· first picture 107 ms · on demand
+ok   uscine_crc1-level         277 ms  frame 1 of 21 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 1 · routes: htj2k-level 1, htj2k 1 · codec htj2k· first picture 105 ms · on demand
+ok   uscine_crc1-q8-g8         304 ms  frame 1 of 21 · client ts · delivery view · received 8, exact 0, not exact 0, no digest 8 · routes: av1-webcodecs 8 · codec av1· on demand
+ok   uscine_crc1               281 ms  frame 1 of 21 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 0 · routes: htj2k 1 · codec htj2k· first picture 111 ms · on demand
+ok   uscine_crc2-level         288 ms  frame 1 of 25 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 1 · routes: htj2k-level 1, htj2k 1 · codec htj2k· first picture 105 ms · on demand
+ok   uscine_crc2-q8-g8         307 ms  frame 1 of 25 · client ts · delivery view · received 8, exact 0, not exact 0, no digest 8 · routes: av1-webcodecs 8 · codec av1· on demand
+ok   uscine_crc2               272 ms  frame 1 of 25 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 0 · routes: htj2k 1 · codec htj2k· first picture 96 ms · on demand
+ok   uscine_crc3-level         281 ms  frame 1 of 28 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 1 · routes: htj2k-level 1, htj2k 1 · codec htj2k· first picture 103 ms · on demand
+ok   uscine_crc3-q8-g8         269 ms  frame 1 of 28 · client ts · delivery view · received 5, exact 0, not exact 0, no digest 5 · routes: av1-webcodecs 5 · codec av1· on demand
+ok   uscine_crc3               276 ms  frame 1 of 28 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 0 · routes: htj2k 1 · codec htj2k· first picture 95 ms · on demand
+ok   ustrus_1-level            254 ms  frame 1 of 280 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 1 · routes: htj2k-level 1, htj2k 1 · codec htj2k· first picture 89 ms · on demand
+ok   ustrus_1-q8-g8            297 ms  frame 1 of 280 · client ts · delivery view · received 6, exact 0, not exact 0, no digest 6 · routes: av1-webcodecs 6 · codec av1· on demand
+ok   ustrus_1                  274 ms  frame 1 of 280 · client ts · delivery view · received 1, exact 1, not exact 0, no digest 0 · routes: htj2k 1 · codec htj2k· first picture 98 ms · on demand
+every id of /tmp/claude-0/out/demo-series listed at / and opened by ?series= from one --root server
