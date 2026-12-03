@@ -1,28 +1,120 @@
-# The window: what the reader gets, and what is sent for it
+# The window: its rules
 
-One page to decide the window from. The full proposal, its sources and its reviews are
-[`ask-model.md` §13](../client/evidence/ask-model.md#13--window-v1-a-proposal-for-the-owners-discussion-window-v1-design-2026-12-03);
-nothing of it is repeated here but what a decision needs. Written 2026-12-03 by row WINDOW-ONE-PAGE from `claude/window-v1`
-`3c9b25302` (§13 to §13.17) and `claude/work-ledger` `0d8252b9f` (WINDOW-V1-TAIL, -READER, -COMMIT, -KEPT-READ, WINDOW-V0-TIMED,
-Amendment 9). **Nothing was built, run or timed for it.** Labels: **measured** (a row timed it), **derived** (arithmetic on
-measured inputs, [`numbers.py`](https://github.com/dary-dc/wt-pacs/blob/claude/work-ledger/docs/queue/WINDOW-ONE-PAGE/numbers.py)),
-**theory** (a model, untested), **assumed** (chosen where nothing gives a value). Fixtures and limits close the page.
+The window is a few rules the viewer always keeps; every case follows from them. Rewritten 2026-12-03 by row WINDOW-RULES
+(Amendment 12: "a few ordered rules the system always keeps, from which each case follows"), from this page as corrected
+(`claude/window-v1` `251517885`), [`ask-model.md` §13](../client/evidence/ask-model.md#13--window-v1-a-proposal-for-the-owners-discussion-window-v1-design-2026-12-03),
+WINDOW-BLIND-DESIGN, WINDOW-TWO-DESIGNS and SCROLL-UX (`claude/work-ledger` `159952948`), and the release's code at
+`claude/eval-release` `c5b811b9b`. **Nothing was built, run or timed for it.** Labels: **measured** (a row timed it), **derived**
+(arithmetic on measured inputs), **theory**, **assumed**. The numbers of the page as it stood are kept below the rules.
 
-## The proposal on one screen
+## The rules
 
 ```
- the reader's frame c, moving right
- frame: 0 ......... [tail 6][c][== ahead 8 ==][- - - - - kept on the device, coded, not decoded - - - - -] ... n-1
-                     └──── decoded: W = 15 (256 MiB) ───┘└──────────── up to 30 s of the link (G·T) ───────────────┘
-                              in memory                              in the browser's file store (the cache)
-
- the wire, one ladder (top first):  0 the exact frame, on request (its own connection)
-                                    1 the frame under the reader, or a jump's
-                                    2 the decoded part, ahead first
-                                    3 the kept part
- today on the wire:                 the exact frame on its own connection; one stream, the first 4 frames of a want
-                                    first, an ask ends the run and the client re-asks the rest
+ rank 0  the exact frame the reader pressed for        ┐
+ rank 1  the frame under the reader                    │  one order, kept in every queue:
+ rank 2  the frames around the reader, ahead first     │  the wire, the decoders, the store, the paint
+ rank 3  the rest of the series, kept coded for later  ┘
+ frame:  0 ........ [tail][c][==== ahead ====][- - - - - kept, coded, not decoded - - - - -] ........ n-1
+                     └──── rank 2: decoded ───┘└───────────── rank 3: up to the cost cap ─────────────┘
 ```
+
+**Who goes first.** The project's earliest order, unchanged:
+
+0. The exact frame the reader asked for, while the reader stays on it.
+1. The frame under the reader.
+2. The frames around the reader: the way the reader is going first, a short tail behind; at rest, nearest first on both sides.
+3. The rest of the series, in the reader's path, kept on the device as coded bytes and not decoded.
+
+A lower rank never starts while a higher one is owed. Work it already handed over is not called back, and every queue keeps
+that work small (the last rule below).
+
+**What never happens.**
+
+* **Decoded frames past the memory limit** (256 MiB, the owner's line, Amendment 2), at any moment, including memory not yet
+  collected.
+* **A frame downloaded twice.** A frame on the device is read from the device. Two exceptions: a frame that fails its check,
+  which is asked again once, and a frame the device's store refused to keep.
+* **A picture under another slice's number.** Every label names the frame painted.
+* **_Lossless_ unchecked.** The mark shows only after the exact frame's digest matched. A kept frame is checked when it is
+  read and when it is first decoded (O5, Amendment 12).
+* **A slice passed unseen at a reader's pace** (Amendment 11).
+* **A lower rank holding a higher one longer than the work already handed over.** Each queue takes at most: the wire, one
+  congestion window; the decoders, two frames each; the store, one write; the paint, one frame.
+
+**What is left to choose.** None of these changes the order:
+
+* **How far rank 3 runs.** Off today; 30 s of the link is proposed (decision 2 below).
+* **How the wire keeps its bound.** Either the send cap that follows the congestion window (a lab flag, measured) or ranked
+  streams (O4, held).
+* **How rank 2 splits around a moving reader.** A tail of 6 on `dbts_b1` is recommended (WINDOW-V1-TAIL).
+* **What a scroll faster than the device paints feels like.** Provisional until it is tried by hand (Amendment 12). SCROLL-UX
+  recommends every slice, the hand held to the paint.
+* **Whether a thumb drag on the slider is a scroll or a jump** (decision 4).
+* **Groups and quantizer by modality** (from 2026-12-05).
+
+The first rank-0 consequence, decided (Amendment 12): **the exact frame pauses the background download**.
+
+## Every case, from the rules
+
+The cases of the three texts (`ask-model.md` §13.2, WINDOW-BLIND-DESIGN §5, WINDOW-TWO-DESIGNS). A far jump is not a case
+(Amendments 11 and 12). Rules are cited by rank (R0 to R3) or by their *never* (N-memory, N-twice, N-label, N-lossless,
+N-pace, N-bound).
+
+| case | what the rules give | rules |
+| --- | --- | --- |
+| **open** | frame 0 first (R1). Then the decoded window ahead of it (R2). Then the rest, kept (R3). Nothing is shown before the first frame | R1–R3 |
+| **read through at a reader's pace** | each slice joins R2 as the reader nears it and is shown in turn. A slice not here yet is waited for, never skipped. Over a slow link the wait is the link's (5.4 slices/s at 20 Mbit/s against a reading pace of 9.4, derived): no order changes it | R1, R2, N-pace |
+| **turn** | the tail is already decoded, so the first steps back cost nothing. Each step after the tail is one decode from the device (R3 kept it), never the network | R2, R3 |
+| **burst** (8 slices at 25/s, then a 0.4 s rest) | drawn from the decoded frames ahead; the rest refills R2 from the device | R2, R3 |
+| **rest** | R1 and R2 are held, so R3 runs. The exact frame comes only on a press | R3, R0 |
+| **the exact press during a download** | R0 goes first. Nothing new below it is asked until it lands (the pause). What the wire already holds goes first, within N-bound | R0, N-bound |
+| **leaving an exact frame in flight** | it stops being R0. Its bytes on the wire are not called back (one checked codestream; part of one is worth nothing, `ask-model.md` §13.6 idea 9) | R0, N-bound |
+| **cine** | a scroll on a clock: R1 is the frame due, R2 the frames ahead in the clock's direction. At the file's rate, within what the device paints, every frame is shown. Faster than the device paints is the fast scroll's case (left to choose) | R1, R2, N-pace |
+| **a scroll faster than the device paints** | N-label and N-pace bound it. What is shown in between is provisional (SCROLL-UX's promises: the number is the picture; at a reading pace every slice; when the hand stops, the reader is there; the picture moves with the hand) | N-label, N-pace; left to choose |
+| **a kept frame fails its check** | dropped and asked once more, at its rank | N-lossless, N-twice |
+| **a series larger than memory** (`dbts_b1`, `dbts_c1`) | R2 is bounded by N-memory; R3 by the store and the cap, never by memory (Amendment 9) | N-memory, R3 |
+| **a series that fits** (`dbts_a1`, the clips) | R2 is the whole series; R3 is empty | R2 |
+| **a reader who leaves early** | R3 has cost what it sent, up to the cap | R3; the cap is left to choose |
+| **a lost session** | **not answered by the order alone.** Smallest rule to add: *a lost session is reopened and the order served again from what the device holds* (today's reopen, `downloader.js`: "a reopen's opening run asks nothing kept"). A frame cut off mid-way crosses again: a frame downloaded twice in the bytes, not in what is kept | added rule |
+| **a full store, or the browser's quota refused** | **not answered by the order alone.** Smallest rule to add: *R3 runs only into room the store grants* (today `cache.room()` in `serveKeep`). Past that, the window falls back to R2 alone, and a frame that left memory is asked again (N-twice's second exception) | added rule |
+| **several series** | **not answered by the order alone.** Smallest rule to add: *the series on screen owns the order; a series left is dropped from it.* Today one series is open at a time (`/?series=`). Fetching the next series in spare link time (WINDOW-BLIND-DESIGN §6) is R3 carried past the series' end: not designed | added rule |
+| **the WebSocket client** (`?client=ws`, off) | one ordered byte stream: what is written cannot be overtaken, so N-bound needs the send cap there | N-bound |
+
+## One order, in each queue
+
+Every resource has its own queue. The order holds in each when the next item taken is the highest owed. The bound is
+what that queue has already accepted.
+
+| queue | how the order holds | what cannot be called back (the bound) | today |
+| --- | --- | --- | --- |
+| **the wire** (client asks → server planner → transport → the link's own queue) | the client asks in rank order; the server serves a run in its order; the exact frame has its own connection, so R0 over R1–R3 holds by the client asking nothing lower while it is owed | bytes already written to the transport, plus the link's own queue | up to 6 MiB written ahead on the shared stream, 2.5 s of a 20 Mbit/s link (derived). With the send cap: ~0.94 MB, 0.15 s on LTE and 1.25 s on the lossy link (derived, WINDOW-V1-COMMIT §5). Ranked streams would leave only the link's own queue (theory) |
+| **the decoders** | frames are handed over in the want's order; the reader's frame first (§13.4 step 4) | the frame each decoder holds and the one queued behind it: two decode times, ~0.27 s on the phone (derived, 134 ms a frame) | 3 decoders × 2 outstanding (`perDecoder`). The reader's frame first is not built. `?window=v0` handed the whole window at once on a read-back (measured, KEPT-READ) |
+| **the store** (the device's file store) | reads are made in the want's order; writes go first-come on arrival | one write in progress | writes on arrival after a decode that did not fail; R3's frames on arrival (`keepAhead`); each read is checked by its XXH3 |
+| **memory** (the decoded set) | what the want ranks last is let go first (`store.js`) | nothing: a frame let go loses its pixels, never its coded bytes | holds in count; broken in bytes (below) |
+| **the paint** | only the frame under the reader is painted; requests are coalesced | one paint in flight | one in flight, one waiting (`controller.js` `repaint`) |
+
+## Where today's code breaks a rule
+
+| rule | where | the break | its fix |
+| --- | --- | --- | --- |
+| N-memory | the view's decoded frames, shared buffers | a cine on `dbts_b1-q8-g1` piles uncollected frames: 2.1–2.3 GB of renderer memory after 10 s, 5.0–9.1 GB after 90 s (measured, MEMORY-CHURN-CLOUD, one cloud host) | the ring of slots (FRAME-RING, running). Transferred buffers only if the ring is not reviewed in time (Amendment 12) |
+| N-label | `viewer.js` `status()`: `frame ${view.current + 1}`; `controller.js` sets `current` to the step asked | while the asked frame is not here, the canvas keeps the last frame painted under the asked frame's number (read in code, not seen in a browser) | `ask-model.md` §13.4 step 1 |
+| N-pace | `controller.js`: a step sets `current` to the hand's target at once | at a reader's pace on a first pass over a slow link, slices the link has not brought are passed unpainted (derived: 5.4 arrive a second at 20 Mbit/s against 9.4 asked). From the cache the phone keeps up (derived, SCROLL-UX) | the reader held to what is painted (§13.4 step 3b) |
+| N-twice | the wire: an ask ends the run, and the client re-asks the rest (`refill: "head"`) | frames already in flight cross again: ~1.5 frames, +0.4 s of fill at DEEP18 (fitted, WINDOW-V1-COMMIT §4); `downloader.js` names "a head that crossed on the run and on its ask" | a run an ask does not end (§13.4 step 7; `--fill-resumes-after-asks`, lab) |
+| N-bound, the wire | the shared stream, the browser's credit | up to 6 MiB in front of an ask. Under `?window=v0`, a far jump waited ×3.51 on LTE and ×4.59 on the lossy link (measured, WINDOW-V0-TIMED) | the send cap, or ranked streams (left to choose) |
+| R0 over R3 | `serveKeep` checks no exact ask | under `?window=v0` the exact frame shares the link with the kept part, up to about twice as slow (theory). The release's default is untouched: R3 is off | the pause (Amendment 12): `serveKeep` waits while an exact ask is owed |
+| R2, ahead first | `wantFrom` at groups of one: `c + d` before `c − d` for every direction | moving backwards, the frame behind the reader's direction is asked and decoded before the one it is going to, at each distance (read in code) | the order takes the direction (§13.4 step 5) |
+| R2's decoders, reader first | `pump` hands frames in the want's order, the reader's not first | on a read-back the reader's frame waits behind the window (measured, KEPT-READ: 376 against 170 ms with the lab's lever H, `dbts_c1`, one host) | §13.4 step 4 |
+
+The rules hold today for *Lossless* (`controller.js`: the mark only when the exact frame's `exact === true`), for a kept frame
+read back (`cache.js` drops a frame whose stored XXH3 does not match) and for the paint.
+
+---
+
+## The numbers, as corrected
+
+The page as WINDOW-ONE-PAGE wrote it and WINDOW-ONE-PAGE-FIX corrected it, from here down. Decisions 3 (O5) and the exact
+frame's pause are settled by Amendment 12. Decision 5's tail is the rules' rank-2 split.
 
 Today the release holds the decoded frames around the reader: at today's groups of 8, W 16, two whole groups nearest
 first (§13.3); at groups of one, 15, 7 behind and 7 ahead (§13.4 step 5) (N2, WINDOW-ONE-PAGE-FIX). It asks each new frame as the reader
@@ -158,18 +250,41 @@ grants the store a large series needs is not measured.
 fixture), and `dbts_c1` behind the measured jump rows; one 4-vCPU cloud container, headless Chromium with software
 decode, a userspace relay emulating LTE and a lossy link; one premium phone on home Wi-Fi for the decode rates;
 reading paces from published studies (READER). No Firefox or Safari, no 5G, no multi-gigabyte series.
+The rules' sections add one measured input: MEMORY-CHURN-CLOUD's cine memory on `dbts_b1-q8-g1` (one 4-core cloud container,
+headless Chromium, renderer PSS). Everything else they say is read in code at `c5b811b9b` or cited from the rows above;
+nothing of the rules was built, run or timed.
 
 ## In plain words
 
-Today the viewer keeps the 15 slices around you ready to show, fetches each new one as you reach it, and lets the
-network rest when those 15 are in. The proposal keeps the same 15 ready, and in the background fetches the rest of the
-series onto the device, compressed, so that going back, jumping, or reading a second time needs nothing from the
-network. For one tomosynthesis view that is about 16 MB more, sent in the first 1 to 9 seconds depending on the link;
-a reader who reads the whole stack would fetch it anyway. It is already built, switched off, because when it was
-tested a jump made while it was still downloading waited three to five times longer: the background data already sent
-was in the way. Putting the jump on a faster lane than the background data is a change to how the server sends, and
-that change is the first decision for you. On a first read over a slow link nothing helps but fewer bytes or an
-earlier start; the gains are on everything after.
+The window is now four ranks and six things that never happen.
+
+**The ranks.** The exact frame you asked for comes first. Then the slice you are on. Then the slices around you, ahead
+first. Then, in the background, the rest of the series, stored compressed on the phone.
+
+**What never happens.** Memory never goes past its limit. A slice is never fetched twice. A label never names a slice
+other than the one on screen. *Lossless* never shows unchecked. A slice is never skipped at a reading pace. Something
+less important never holds up something more important for longer than the little already handed over.
+
+**The cases.** Opening, reading, turning back, a short burst, resting, pressing for the exact frame, cine and a large
+series each follow from these rules in one line (the table above).
+
+**What the rules do not decide.** Three cases need one more rule each: a lost connection, a full phone store and several
+series. The table names the smallest rule for each, and today's code already behaves that way in the first two. The rules
+also leave a few choices open: how much to download beyond memory, how to keep the network's backlog small, how many slices
+to keep behind you, what a very fast flick looks like, and whether dragging the slider is a scroll or a jump.
+
+**Where today's viewer breaks a rule.** It does so in about eight places:
+
+* memory during cine, measured at several gigabytes;
+* the slice number while a slice is late;
+* skipped slices on a slow first pass;
+* a few slices sent twice after each request;
+* up to 6 MiB of earlier data in front of a request;
+* the exact frame not pausing the background download;
+* the direction ignored when moving backwards;
+* the slice under you not decoded first.
+
+Each break has its fix named, and most of those fixes are already designed rows.
 
 ## Review (WINDOW-ONE-PAGE-REVIEW, 2026-12-03)
 
