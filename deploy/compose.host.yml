@@ -1,0 +1,11 @@
+# The transport on the host's network, no userspace hop on the data path; web stays published. deploy/README.md §Run it
+# The host's ports are the server's own, so it binds PUBLISH_ADDR itself and the exact server takes 4434.
+services:
+  server:
+    network_mode: host
+    ports: !reset []
+    command: ["--bind", "${PUBLISH_ADDR:-127.0.0.1}", "--websocket"]
+  exact:
+    network_mode: host
+    ports: !reset []
+    command: ["--bind", "${PUBLISH_ADDR:-127.0.0.1}", "--port", "4434", "--websocket"]

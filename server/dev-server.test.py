@@ -2,11 +2,14 @@
 """python3 server/dev-server.test.py — what dev-server.py serves, and how a browser may cache it."""
 
 import importlib.util
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
+from contextlib import contextmanager
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
@@ -26,6 +29,7 @@ class DevServer(unittest.TestCase):
             "README.md": "readme",
             "client/page.html": "<p>page",
             "client/viewer/index.html": "<p>viewer",
+            "client/viewer/list.html": "<p>list",
             "client/module.js": "export {};",
             "lab/bench.html": "<p>bench",
             "fixtures/us_cine_smoke/metadata.json": '{"frameCount": 1}',
@@ -86,6 +90,65 @@ class DevServer(unittest.TestCase):
             finally:
                 dev_server.Handler.metadata = dev_server.Handler.transport = None
 
+    def test_an_exact_series_by_its_id(self):
+        """An optimal-quality series' exact series answers under the id its metadata names, and no other id does."""
+        with tempfile.TemporaryDirectory() as other:
+            meta, transport = Path(other) / "m.json", Path(other) / "t.json"
+            meta.write_text('{"frameCount": 7}')
+            transport.write_text('{"wt_url": "y"}')
+            dev_server.Handler.exact = {"/series/s1/metadata": meta, "/wt/s1/dev-transport.json": transport}
+            try:
+                self.assertEqual(self.get("/series/s1/metadata")[2], b'{"frameCount": 7}')
+                self.assertEqual(self.get("/wt/s1/dev-transport.json")[2], b'{"wt_url": "y"}')
+                self.assertEqual(self.get("/wt/s2/dev-transport.json")[0], 404)
+            finally:
+                dev_server.Handler.exact = {}
+
+    def test_a_host_of_one_series_opens_it(self):
+        """Without --series-dir `/` is the viewer, whatever the query."""
+        for path in ["/", "/?metrics=1"]:
+            with self.subTest(path=path):
+                self.assertEqual(self.get(path)[2], b"<p>viewer")
+
+    def test_several_series_by_id(self):
+        """Under --series-dir each series scripts/series-root.sh wrote answers by its id, with the list of ids; an
+        unknown id, a dotted one, the bundles and the server's tree do not."""
+        with tempfile.TemporaryDirectory() as other:
+            studies, out = Path(other) / "studies", dev_server.ROOT / "target/several"
+            studies.mkdir()
+            for sid, n in [("a1", 3), ("b-2", 5)]:
+                (studies / f"{sid}.sbnd").write_text("BUNDLE")
+                (studies / f"{sid}.metadata.json").write_text(f'{{"frameCount": {n}}}')
+            (studies / "lone.sbnd").write_text("BUNDLE")
+            for sid in ["a.1", "x" * 23]:
+                (studies / f"{sid}.sbnd").write_text("BUNDLE")
+                (studies / f"{sid}.metadata.json").write_text('{"frameCount": 1}')
+            root = subprocess.run(["sh", str(Path(__file__).parents[1] / "scripts/series-root.sh"), studies, out, "https://h:4433/", "ab"],
+                                  check=True, capture_output=True, text=True)
+            for sid in ["a.1", "x" * 23]:
+                with self.subTest(skipped=sid):
+                    self.assertIn(f"series-root: {sid} skipped", root.stderr)
+                    self.assertFalse((out / sid).exists())
+            # An id is ASCII wherever it is read: a non-ASCII name the script would never write is still not served.
+            (out / "é").mkdir(exist_ok=True)
+            (out / "é/metadata.json").write_text("{}")
+            dev_server.Handler.series_dir = out.resolve()
+            try:
+                self.assertEqual(self.get("/")[2], b"<p>list", "a host of several series opens on their list")
+                self.assertEqual(self.get("/?series=a1")[2], b"<p>viewer")
+                self.assertEqual(self.get("/list")[0], 404, "the list has one address")
+                self.assertEqual(self.get("/series/index.json")[2], b'["a1", "b-2"]\n')
+                self.assertEqual(self.get("/series/b-2/metadata")[2], b'{"frameCount": 5}')
+                self.assertEqual(self.get("/wt/a1/dev-transport.json")[2],
+                                 b'{"wt_url": "https://h:4433/id/6131", "cert_sha256": "ab", "client": "ts"}\n')
+                for path in ["/series/lone/metadata", "/series/../metadata", "/series/a.1/metadata", "/wt/zz/dev-transport.json", "/series/%C3%A9/metadata",
+                             "/target/several/root/id/6131.sbnd"]:
+                    with self.subTest(path=path):
+                        self.assertEqual(self.get(path)[0], 404)
+                self.assertTrue((out / "root/id/622d32.sbnd").resolve().samefile(studies / "b-2.sbnd"))
+            finally:
+                dev_server.Handler.series_dir = None
+
     def test_a_catalog_and_a_page_are_revalidated(self):
         """Metadata and pages carry `no-cache` beside their validator; a module keeps heuristic caching."""
         for path, want in [("/series/metadata", "no-cache"), ("/client/page.html", "no-cache"), ("/client/module.js", None)]:
@@ -94,14 +157,75 @@ class DevServer(unittest.TestCase):
                 self.assertEqual(headers.get("Cache-Control"), want)
                 self.assertIsNotNone(headers.get("Last-Modified"))
 
+    def test_revalidate_marks_every_response(self):
+        """With `--revalidate` every response carries `no-cache`, a module and an error too, so a browser never runs a
+        module older than the tree served: docs/client/evidence/stale-client-code.md."""
+        dev_server.Handler.revalidate = True
+        try:
+            for path in ["/client/module.js", "/client/page.html", "/series/metadata", "/nowhere.js"]:
+                with self.subTest(path=path):
+                    self.assertEqual(self.get(path)[1].get("Cache-Control"), "no-cache")
+        finally:
+            dev_server.Handler.revalidate = False
+
     def test_the_viewer_alone_carries_the_policy(self):
-        """The viewer's page runs no inline script and connects on loopback alone; a lab page is left without a policy."""
+        """The viewer's page runs no inline script and connects on loopback alone, WebSocket included; a lab page is left without a policy."""
         for path in ["/", "/client/viewer/index.html?wt=x"]:
             with self.subTest(path=path):
                 csp = self.get(path)[1].get("Content-Security-Policy", "")
                 self.assertIn("script-src 'self' 'unsafe-eval';", csp)
-                self.assertIn("connect-src 'self' http://127.0.0.1:* https://127.0.0.1:*;", csp)
+                self.assertIn("connect-src 'self' http://127.0.0.1:* https://127.0.0.1:* wss://127.0.0.1:*;", csp)
         self.assertIsNone(self.get("/lab/bench.html")[1].get("Content-Security-Policy"))
+
+    def test_the_policy_connects_to_the_bound_address_too(self):
+        """A page bound to a laptop's address may dial its servers there, and on loopback still."""
+        self.assertIn("connect-src 'self' http://127.0.0.1:* https://127.0.0.1:* wss://127.0.0.1:* http://10.9.0.1:* https://10.9.0.1:* wss://10.9.0.1:*;",
+                      dev_server.policy("10.9.0.1"))
+        self.assertEqual(dev_server.policy("127.0.0.1"), dev_server.Handler.csp)
+
+
+COMMAND = [sys.executable, str(Path(__file__).with_name("dev-server.py")), "--port", "0", "--transport", "/dev/null"]
+
+
+@contextmanager
+def started(*args):
+    """dev-server.py on a free port; yields the URL it prints."""
+    p = subprocess.Popen([*COMMAND, *args], stdout=subprocess.PIPE, text=True)
+    try:
+        yield p.stdout.readline().split()[1]
+    finally:
+        p.kill()
+        p.wait()
+
+
+class Binding(unittest.TestCase):
+    def get(self, url):
+        with urllib.request.urlopen(url, timeout=5) as r:
+            return r.status, r.headers.get("Content-Security-Policy", "")
+
+    def test_loopback_alone_by_default(self):
+        """With no --bind, the page answers on 127.0.0.1 and on no other address of the host."""
+        with started() as url:
+            self.assertTrue(url.startswith("http://127.0.0.1:"), url)
+            self.assertEqual(self.get(url)[0], 200)
+            with self.assertRaises(urllib.error.URLError):
+                self.get(url.replace("127.0.0.1", "127.0.0.2"))
+
+    def test_bind_serves_that_address_alone_with_its_policy(self):
+        """--bind ADDR serves the page at ADDR alone, and its policy connects there."""
+        with started("--bind", "127.0.0.2") as url:
+            self.assertTrue(url.startswith("http://127.0.0.2:"), url)
+            status, csp = self.get(url)
+            self.assertEqual(status, 200)
+            self.assertIn("https://127.0.0.2:* wss://127.0.0.2:*;", csp)
+            with self.assertRaises(urllib.error.URLError):
+                self.get(url.replace("127.0.0.2", "127.0.0.1"))
+
+    def test_bind_refuses_every_address(self):
+        """--bind 0.0.0.0 would serve the page to every network the laptop is on: refused, by name."""
+        run = subprocess.run([*COMMAND, "--bind", "0.0.0.0"], capture_output=True, text=True, timeout=10)
+        self.assertEqual(run.returncode, 2)
+        self.assertIn("one address", run.stderr)
 
 
 if __name__ == "__main__":

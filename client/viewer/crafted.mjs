@@ -1,14 +1,18 @@
 /**
  * A crafted link to the product's page is refused: each lab parameter, opened on a host that does not serve lab/
  * as the web image does not, stops the page before it fetches, imports or dials what the link names. On a host that
- * serves lab/ the same parameters are honoured, which shows the test would see them. A transport file naming a client
- * the page does not know is refused by name, before the WASM client's code is fetched or anything dialled.
+ * serves lab/ the same parameters are honoured, which shows the test would see them. A transport file or a `?client=`
+ * naming a client the page does not know is refused by name, before the WASM client's code is fetched or anything
+ * dialled; `?client=ws` dials the transport file's URL over a WebSocket, and no QUIC, under the deploy's policy.
  * client/README.md §The viewer
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/crafted.mjs
  */
+import { execFileSync } from "node:child_process";
 import { createSocket } from "node:dgram";
 import { createServer } from "node:http";
+import { createServer as createTcpServer } from "node:net";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -26,15 +30,31 @@ async function listener() {
 }
 const honest = await listener();
 const crafted = await listener();
+/** TCP on the honest UDP port's number, where a WebSocket to the transport file's URL connects. */
+const honestTcp = createTcpServer((s) => {
+  honestTcp.dialled = true;
+  s.destroy();
+});
+await new Promise((r) => honestTcp.listen(honest.address().port, "127.0.0.1", r));
 
-/** The image's shape: the page, client/, the metadata and the transport file; lab/ only when `serveLab`. */
+/** The web image's Content-Security-Policy for the transport file's URL, its origins written by the entrypoint's own `origin`. */
+function deployPolicy() {
+  const origin = readFileSync(path.join(ROOT, "deploy/nginx/entrypoint.sh"), "utf8").match(/^origin\(\) \{.*\}$/m)[0];
+  const origins = execFileSync("sh", ["-c", `${origin}; origin "$1"`, "sh", `https://127.0.0.1:${honest.address().port}/`], { encoding: "utf8" });
+  const template = readFileSync(path.join(ROOT, "deploy/nginx/wt-pacs.conf.template"), "utf8");
+  return template.match(/Content-Security-Policy "([^"]*)"/)[1].replace("${WT_ORIGINS}", origins);
+}
+
+/** The image's shape: the page, client/, the metadata and the transport file; lab/ only when `serveLab`, the deploy's policy when `policy`. */
 const requests = [];
 let serveLab = false;
 let client;
+let policy;
 const host = createServer(async (req, res) => {
   const url = new URL(req.url, "http://x").pathname;
   requests.push(url);
-  const headers = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin" };
+  const headers = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin",
+    ...(policy && { "Content-Security-Policy": policy }) };
   let body = null;
   if (url === "/series/metadata") body = JSON.stringify({ frameCount: 2, codec: "htj2k" });
   else if (url === "/wt/dev-transport.json") body = JSON.stringify({ wt_url: `https://127.0.0.1:${honest.address().port}/`, cert_sha256: "0".repeat(64), client });
@@ -54,34 +74,45 @@ const LINKS = {
   "opts.decoder": { opts: JSON.stringify({ decoder: { glue: "/crafted/glue.js", wasm: "/crafted/glue.wasm", dir: "/crafted" } }) },
   post: { post: `${base}crafted/` },
   origin: { origin: "navigation" },
+  check: { check: "1" },
+  trace: { trace: "sawtooth" },
+  settle: { settle: "read" },
+  after: { fill: "0", after: "3" },
 };
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const failures = [];
 
-/** The page opened on `query`: its status line, what it fetched under /crafted/, and which ports it dialled. */
+/** The page opened on `query`: its status line, what it fetched under /crafted/, and which ports it dialled, over UDP or TCP. */
 async function open(query) {
   requests.length = 0;
-  honest.dialled = crafted.dialled = false;
+  honest.dialled = crafted.dialled = honestTcp.dialled = false;
   const tab = await browser.newPage();
   tab.on("pageerror", () => {});
   await tab.goto(`${base}?${new URLSearchParams(query)}`);
   const t0 = Date.now();
-  while (Date.now() - t0 < 5000 && !honest.dialled && !crafted.dialled && !requests.some((r) => r.startsWith("/crafted/"))) {
+  while (Date.now() - t0 < 5000 && !honest.dialled && !crafted.dialled && !honestTcp.dialled && !requests.some((r) => r.startsWith("/crafted/"))) {
     if (/refused/.test(await tab.textContent("#status"))) break;
     await new Promise((r) => setTimeout(r, 50));
   }
   // A dial, once the page has passed the point where it would refuse, follows within a few ms; a second is ample.
   await new Promise((r) => setTimeout(r, 1000));
   const seen = { status: await tab.textContent("#status"), fetched: requests.filter((r) => r.startsWith("/crafted/")), honest: honest.dialled, crafted: crafted.dialled,
-    wasm: requests.filter((r) => r.startsWith("/client/transport/wasm/")) };
+    wasm: requests.filter((r) => r.startsWith("/client/transport/wasm/")), tcp: honestTcp.dialled, wsBundle: requests.includes("/client/transport/ts/dist/ws-session.js") };
   await tab.close();
   return seen;
 }
 
+policy = deployPolicy();
 const plain = await open({});
-if (!plain.honest || plain.crafted) failures.push(`a plain link did not dial the transport file's URL alone: ${JSON.stringify(plain)}`);
+if (!plain.honest || plain.crafted || plain.tcp || plain.wsBundle) failures.push(`a plain link did not dial the transport file's URL alone: ${JSON.stringify(plain)}`);
+
+const ws = await open({ client: "ws" });
+const overTcp = ws.tcp && !ws.honest && !ws.crafted && ws.status.includes("client ws");
+console.log(`${overTcp ? "ok  " : "FAIL"} ?client=ws dials the transport file's URL over a WebSocket alone: ${JSON.stringify(ws)}`);
+if (!overTcp) failures.push(`?client=ws did not reach the WebSocket client`);
+policy = undefined;
 
 for (const [name, query] of Object.entries(LINKS)) {
   const r = await open(query);
@@ -98,6 +129,12 @@ for (const name of ["rust", "toString"]) {
   if (!ok) failures.push(`client "${name}" was not refused by name with nothing loaded`);
 }
 client = undefined;
+{
+  const r = await open({ client: "rust" });
+  const ok = r.status.includes(`refused: client "rust"`) && !r.wasm.length && !r.honest && !r.crafted && !r.tcp;
+  console.log(`${ok ? "ok  " : "FAIL"} ?client=rust: ${JSON.stringify(r)}`);
+  if (!ok) failures.push(`?client=rust was not refused by name with nothing loaded`);
+}
 
 serveLab = true;
 for (const name of ["wt", "metadata"]) {
@@ -110,7 +147,8 @@ for (const name of ["wt", "metadata"]) {
 await browser.close();
 host.close();
 honest.close();
+honestTcp.close();
 crafted.close();
 for (const f of failures) console.log(`FAIL: ${f}`);
-console.log(failures.length ? `crafted links: ${failures.length} failing` : `crafted links: ${Object.keys(LINKS).length} refused on the product's host, honoured where lab/ is served; 2 unknown clients refused`);
+console.log(failures.length ? `crafted links: ${failures.length} failing` : `crafted links: ${Object.keys(LINKS).length} refused on the product's host, honoured where lab/ is served; 3 unknown clients refused; ?client=ws over a WebSocket`);
 process.exit(failures.length ? 1 : 0);

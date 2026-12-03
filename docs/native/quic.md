@@ -210,6 +210,7 @@ webtransport` only, no reset-stream-at. Three ways a native client can reach it:
   streams. On the server, wtransport 0.7.2 accepts a session from a quinn connection the server already holds
   (`IncomingSessionFuture::with_quic_connecting`), so one quinn endpoint on one port could offer both ALPNs and hand
   only `h3` to wtransport — **read from the API, not built**. This is a change to the wire: proposed here, not built.
+  *Chosen by the owner, 2026-10-26; designed in [`README.md`](README.md) §8.*
 * **Plain HTTP/3** (row 128's subject): the only door for Cronet/HttpEngine and URLSession, so the only way to use the
   phone's own QUIC stack on Android.
 
@@ -234,6 +235,7 @@ Each is the owner's; the row only lists them. They are also under §Blocked in [
 2. **WebTransport from the native client, or raw QUIC with our own ALPN.** WebTransport keeps the server unchanged and
    the browser and native clients on one protocol; raw QUIC removes a layer and opens Apple's stack. Decides it: N2,
    and whether the browser client stays.
+   *Answered by the owner, 2026-10-26:* raw QUIC, beside WebTransport for the browser ([`README.md`](README.md) §8).
 3. **Multipath now (noq, a quinn fork at the final codepoint), or after an RFC and quinn.** Decides it: whether a
    Wi-Fi ↔ cellular handover costs a fill enough to matter — not measured ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival).
 4. **Same stack for the ingest link** (quinn), or a second stack chosen for a Linux or Windows site host.
@@ -259,7 +261,7 @@ server build, controller (`cubic-restart`), initial window and relay, printed pe
   Rule: P1 holding makes the native receive path a lever on desktop and Android; P3 failing at 50 Mbit/s names the
   receive path as a bound inside the target range. Say where the container saturates.
 
-  **Measured 2026-10-11 (queue row 135), run from this protocol and rule alone** ([`../../lab/recv-cost`](../../lab/recv-cost/README.md)):
+  **Measured 2026-10-11 (queue row 135), run from this protocol and rule alone** ([`../../lab/recv-cost`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/recv-cost/README.md)):
   7 rounds, the five arms in a Williams order inside each (cell, round), 210 fills, **168 000 / 168 000 frames exact**
   against SHA-256s written when the series were made (random bytes, 800 × 250 KB and 800 × 32 KB). Every arm: one
   `series-server` build (this tree at `3add8a9`), `cubic-restart`, quinn's default initial window, `stream_mode=shared`,

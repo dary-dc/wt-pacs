@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the TS client's bundles and its tests (gitignored — do not commit). The recorder's are lab/client-telemetry/build.sh.
+# Build the TS client's bundles and its tests; of them only dist/session.js is committed (manifest.sha256). The recorder's: lab/client-telemetry/build.sh.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
@@ -13,9 +13,9 @@ bundle() {
 }
 bundle session.ts dist/session.js browser
 bundle ws-session.ts dist/ws-session.js browser
+# --product: the transports a page loads (head.js's `ts` and `ws`), nothing for the contract, the lab or the tests (deploy/Containerfile).
+[[ "${1:-}" == "--product" ]] && { echo "wrote dist/session.js dist/ws-session.js"; exit 0; }
 bundle race-session.ts dist/race-session.js browser
-# --product: the transports a page loads, and nothing for the lab or the tests (deploy/Containerfile).
-[[ "${1:-}" == "--product" ]] && { echo "wrote dist/session.js dist/ws-session.js dist/race-session.js"; exit 0; }
 bundle ../../contract/run.ts ../../contract/run.mjs node
 bundle ../../contract/fake-session.ts ../../contract/dist/fake-session.js browser
 bundle ../../contract/downloader-rig.ts ../../contract/dist/downloader-rig.js browser

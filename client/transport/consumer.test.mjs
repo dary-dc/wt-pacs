@@ -27,7 +27,7 @@ globalThis.Worker = class {
 };
 check(/worker made/.test(await refusal({ decode: false })), "decode: false is not refused for isolation");
 
-/** The page acknowledges every exact frame it is handed, never a preview, and reports an unreadable delivery with its decoder's id. */
+/** The page acknowledges every frame it is handed, and reports an unreadable delivery with its decoder's id. */
 async function acksAndUnreadable() {
   const sent = [];
   let worker;
@@ -45,11 +45,10 @@ async function acksAndUnreadable() {
   const client = await DownloaderClient.connect("https://x.invalid/", "ab", {});
   const port = {};
   worker.onmessage({ data: { kind: "pixel-port", port, decoder: 4 } });
-  port.onmessage({ data: { index: 7, gen: 0, pixels: new Uint8Array(1), preview: true } });
   port.onmessage({ data: { index: 7, gen: 0, pixels: new Uint8Array(1) } });
   port.onmessageerror?.(new Event("messageerror"));
   const acks = sent.filter((m) => m.kind === "ack");
-  check(acks.length === 1 && acks[0].index === 7 && acks[0].gen === 0, `one ack, for the exact frame (${JSON.stringify(acks)})`);
+  check(acks.length === 1 && acks[0].index === 7 && acks[0].gen === 0, `one ack, for the frame (${JSON.stringify(acks)})`);
   check(sent.some((m) => m.kind === "undelivered" && m.decoder === 4), "an unreadable delivery is reported with its decoder");
   client.close();
 }
@@ -82,6 +81,56 @@ async function aDeliveredFrameIsNotFailed() {
 }
 await aDeliveredFrameIsNotFailed();
 
+/** A frame the downloader failed as lost says so, to a fill's onError and to an ask's rejection alike. */
+async function aLostFrameSaysSo() {
+  let worker;
+  globalThis.Worker = class {
+    constructor() {
+      worker = this;
+    }
+    postMessage(m) {
+      if (m.kind === "dial") queueMicrotask(() => this.onmessage({ data: { kind: "started" } }));
+    }
+    terminate() {}
+  };
+  globalThis.crossOriginIsolated = true;
+  const failures = [];
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { onError: (f) => failures.push(f) });
+  const reason = "the session was lost and could not be re-dialled";
+  worker.onmessage({ data: { kind: "failed", index: 2, gen: 0, reason, lost: true } });
+  worker.onmessage({ data: { kind: "failed", index: 4, gen: 0, reason: "refused" } });
+  check(failures.map((f) => `${f.frameIndex}:${f.lost}`).join() === "2:true,4:false", `onError carries lost (${failures.map((f) => `${f.frameIndex}:${f.lost}`)})`);
+  const asked = client.requestFrame(5).catch((e) => e);
+  worker.onmessage({ data: { kind: "failed", index: 5, gen: 0, reason, lost: true } });
+  const e = await asked;
+  check(e?.lost === true, `an ask's rejection carries lost (${e?.lost})`);
+  client.close();
+}
+await aLostFrameSaysSo();
+
+/** A frame's bytes are a Uint8Array over its pixels, whether they came shared or transferred. */
+async function bytesOverEitherBuffer() {
+  let worker;
+  globalThis.Worker = class {
+    constructor() {
+      worker = this;
+    }
+    postMessage(m) {
+      if (m.kind === "dial") queueMicrotask(() => this.onmessage({ data: { kind: "started" } }));
+    }
+    terminate() {}
+  };
+  const got = [];
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { onFrame: (f) => got.push(f.bytes) });
+  const port = {};
+  worker.onmessage({ data: { kind: "pixel-port", port, decoder: 0 } });
+  const buffers = [new SharedArrayBuffer(2), new ArrayBuffer(2)];
+  buffers.forEach((pixels, index) => port.onmessage({ data: { index, gen: 0, pixels } }));
+  check(got.length === 2 && got.every((b, k) => b instanceof Uint8Array && b.buffer === buffers[k]), `bytes over each buffer (${got.map((b) => b?.constructor.name)})`);
+  client.close();
+}
+await bytesOverEitherBuffer();
+
 /** A downloader whose script does not load ends `connect` with the reason, where it used to wait for ever. */
 async function scriptThatDoesNotLoad() {
   globalThis.Worker = class {
@@ -98,5 +147,33 @@ async function scriptThatDoesNotLoad() {
 }
 await scriptThatDoesNotLoad();
 
-console.log(failed ? `${failed} failed` : "consumer refusals, acks, unreadable deliveries, a delivered frame not failed, a worker that does not load: ok");
+/** `metrics` is answered by the downloader's reply, in order, with the frames its cache took; a client that ends answers what is still waiting, and every later ask at once, with no link counters. */
+async function metricsAreAnswered() {
+  let worker;
+  globalThis.Worker = class {
+    constructor() {
+      worker = this;
+    }
+    postMessage(m) {
+      if (m.kind === "dial") queueMicrotask(() => this.onmessage({ data: { kind: "started" } }));
+      if (m.kind === "metrics" && !this.mute) queueMicrotask(() => this.onmessage({ data: { kind: "metrics", link: { rttMs: 9 }, arrivals: { bytes: 5, frames: 1 } } }));
+    }
+    terminate() {}
+  };
+  globalThis.crossOriginIsolated = true;
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", {});
+  worker.onmessage({ data: { kind: "cached", index: 3, ahead: true, waitingPeak: 0 } });
+  const m = await client.metrics();
+  check(m.link?.rttMs === 9 && m.arrivals?.bytes === 5 && m.cached.ahead === 1 && m.cached.decoded === 0, `the downloader's answer and the frames cached (${JSON.stringify(m)})`);
+  worker.mute = true;
+  const waiting = client.metrics();
+  worker.onmessage({ data: { kind: "closed", reason: "gone" } });
+  const after = await Promise.race([waiting, new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
+  check(after?.link === null && after.arrivals === null && after.cached?.ahead === 1, `an ended client answers with no link counters (${JSON.stringify(after)})`);
+  const late = await Promise.race([client.metrics(), new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
+  check(late?.link === null, `an ask after the end is answered at once (${JSON.stringify(late)})`);
+}
+await metricsAreAnswered();
+
+console.log(failed ? `${failed} failed` : "consumer refusals, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, a worker that does not load, metrics answered: ok");
 process.exit(failed ? 1 : 0);

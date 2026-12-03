@@ -10,10 +10,10 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync, spawn } from "node:child_process";
-import { createHash } from "node:crypto";
+import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { order } from "../../lab/order.mjs";
+import { CSS, SETS, cells, make } from "./cells.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const HERE = path.dirname(new URL(import.meta.url).pathname);
@@ -26,92 +26,6 @@ const flag = (name, fallback) => {
 };
 const RENDERERS = { swiftshader: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"], gl: ["--use-angle=gl"] };
 
-/** Odd width, not square, RGB, 8 and 16 bits, signed CT; the last two only for timing. */
-const SETS = {
-  grey8: { width: 64, height: 64, components: 1, bits: 8, signed: false, maxval: 255, mode: "field" },
-  rgb8: { width: 61, height: 40, components: 3, bits: 8, signed: false, maxval: 255, mode: "cine" },
-  u16: { width: 80, height: 48, components: 1, bits: 16, signed: false, maxval: 65535, mode: "field" },
-  ct12s: { width: 64, height: 64, components: 1, bits: 12, signed: true, maxval: 4095, mode: "ct" },
-  ct512: { width: 512, height: 512, components: 1, bits: 12, signed: true, maxval: 4095, mode: "ct", timing: true },
-  big16: { width: 4096, height: 3072, components: 1, bits: 16, signed: false, maxval: 65535, mode: "ct", timing: true },
-};
-
-const PY = process.env.PYTHON ?? (fs.existsSync(path.join(ROOT, "lab/av1/.venv/bin/python")) ? path.join(ROOT, "lab/av1/.venv/bin/python") : "python3");
-const FRAMES = path.join(HERE, "frames");
-
-/** The generator's samples, checked against its checksum, then little-endian and level-shifted if signed. */
-function make(name, s) {
-  const out = path.join(FRAMES, `${name}.raw`);
-  const stats = path.join(FRAMES, `${name}.json`);
-  if (fs.existsSync(out) && fs.existsSync(stats)) return JSON.parse(fs.readFileSync(stats, "utf8"));
-  fs.mkdirSync(FRAMES, { recursive: true });
-  const pnm = path.join(FRAMES, `${name}.${s.components === 1 ? "pgm" : "ppm"}`);
-  execFileSync(PY, [path.join(ROOT, "lab/scripts/gen_frame_pnm.py"), pnm, s.width, s.height, s.components, s.maxval, 0, 1, s.mode].map(String));
-  const raw = fs.readFileSync(pnm);
-  let at = 0;
-  for (let lines = 0; lines < 3; at++) if (raw[at] === 0x0a) lines++;
-  const body = raw.subarray(at);
-  const wide = s.maxval > 255;
-  const le = Buffer.alloc(body.length);
-  if (wide) for (let i = 0; i < body.length; i += 2) le.writeUInt16LE(body.readUInt16BE(i), i);
-  else body.copy(le);
-  const want = fs.readFileSync(`${pnm}.sha256`, "utf8").trim();
-  if (createHash("sha256").update(le).digest("hex") !== want) throw new Error(`${name}: not the generator's samples`);
-  const values = [];
-  for (let i = 0; i < le.length; i += wide ? 2 : 1) {
-    const v = wide ? le.readUInt16LE(i) : le[i];
-    values.push(s.signed ? v - (1 << (s.bits - 1)) : v);
-    if (s.signed) le.writeInt16LE(v - (1 << (s.bits - 1)), i);
-  }
-  fs.writeFileSync(out, le);
-  fs.rmSync(pnm);
-  fs.rmSync(`${pnm}.sha256`);
-  const sorted = values.sort((a, b) => a - b);
-  const q = (p) => sorted[Math.floor(p * (sorted.length - 1))];
-  const st = { p10: q(0.1), p50: q(0.5), p90: q(0.9) };
-  fs.writeFileSync(stats, JSON.stringify(st));
-  return st;
-}
-
-/** Every cell for one set; `exact` cells are 1:1 on whole device pixels and must equal the reference to the code. */
-function cells(name, s, st) {
-  const spec = { width: s.width, height: s.height, components: s.components, bits: s.bits, signed: s.signed };
-  const rgb = s.components === 3;
-  const c = st.p50;
-  const w = Math.max(2, st.p90 - st.p10);
-  const span = s.signed ? 1 << s.bits : 1 << s.bits;
-  const lo = s.signed ? -(1 << (s.bits - 1)) : 0;
-  const windows = rgb
-    ? { identity: { photometric: "RGB" }, invert: { photometric: "RGB", invert: true } }
-    : {
-      identity: { voi: { center: lo + span / 2, width: span, function: "LINEAR" } },
-      tight: { voi: { center: c, width: w, function: "LINEAR" } },
-      half: { voi: { center: c, width: 510, function: "LINEAR_EXACT" } },
-      exact: { voi: { center: c, width: w, function: "LINEAR_EXACT" } },
-      sigmoid: { voi: { center: c, width: w, function: "SIGMOID" } },
-      mono1: { photometric: "MONOCHROME1", voi: { center: c, width: w, function: "LINEAR" } },
-      invert: { invert: true, voi: { center: c, width: w, function: "LINEAR" } },
-      rescaled: { rescale: { slope: 2, intercept: -1024 }, voi: { center: 2 * c - 1024, width: 2 * w, function: "LINEAR" } },
-    };
-  const base = rgb ? windows.identity : windows.tight;
-  const one = { fit: false, zoom: 1 };
-  const views = {
-    "1:1": one,
-    r90: { ...one, rotate: 90 }, r180: { ...one, rotate: 180 }, r270: { ...one, rotate: 270 },
-    flipH: { ...one, flipH: true }, flipV: { ...one, flipV: true }, "r90+flipH": { ...one, rotate: 90, flipH: true },
-    pan: { ...one, panX: 3, panY: -2 },
-  };
-  const fractional = {
-    "pan 0.3,0.6": { ...one, panX: 0.3, panY: 0.6 }, fit: { fit: true }, "zoom 2": { fit: false, zoom: 2 },
-    "zoom 0.5": { fit: false, zoom: 0.5 }, "zoom 1.37": { fit: false, zoom: 1.37 },
-  };
-  const out = [];
-  for (const [wn, d] of Object.entries(windows)) out.push({ name: `${name} ${wn} 1:1`, set: name, spec, exact: true, display: { ...d, view: one } });
-  for (const [vn, v] of Object.entries(views)) if (vn !== "1:1") out.push({ name: `${name} ${vn}`, set: name, spec, exact: true, display: { ...base, view: v } });
-  for (const [vn, v] of Object.entries(fractional)) out.push({ name: `${name} ${vn}`, set: name, spec, exact: false, display: { ...base, view: v } });
-  return out;
-}
-
 const server = spawn("python3", ["server/dev-server.py", "--port", "0"], { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] });
 process.on("exit", () => server.kill());
 const port = await new Promise((resolve, reject) => {
@@ -123,10 +37,9 @@ const browser = await chromium.launch({
   headless: true, executablePath: process.env.CHROME_PATH,
   args: ["--no-sandbox", "--ignore-gpu-blocklist", ...RENDERERS[flag("renderer", "swiftshader")]],
 });
-const CSS = { w: 100, h: 72 };
 const ISOLATED = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin" };
 
-async function run(dpr, all, patches = {}) {
+async function run(dpr, all, patches = {}, probe = "check") {
   const context = await browser.newContext({ deviceScaleFactor: dpr, viewport: { width: 400, height: 300 } });
   for (const [file, edits] of Object.entries(patches)) {
     const original = fs.readFileSync(path.join(HERE, file), "utf8");
@@ -142,7 +55,7 @@ async function run(dpr, all, patches = {}) {
   page.on("console", (m) => m.type() === "error" && console.error("page:", m.text()));
   await page.goto(`http://127.0.0.1:${port}/client/paint/check.html`);
   await page.waitForFunction(() => globalThis.ready);
-  const r = await page.evaluate(([c, css]) => globalThis.check(c, css), [all, CSS]);
+  const r = probe === "limits" ? await page.evaluate(() => globalThis.limits()) : await page.evaluate(([c, css]) => globalThis.check(c, css), [all, CSS]);
   await context.close();
   return r;
 }
@@ -150,6 +63,19 @@ async function run(dpr, all, patches = {}) {
 const stats = Object.fromEntries(Object.entries(SETS).filter(([, s]) => mode === "bench" || !s.timing).map(([n, s]) => [n, make(n, s)]));
 const ALL = Object.entries(SETS).filter(([, s]) => !s.timing).flatMap(([n, s]) => cells(n, s, stats[n]));
 const zoom1 = argv.includes("--zoom1");
+
+/** What `limits()` in check.html got wrong, one line each; none when the painter refuses past its limit by name. */
+function overLimit(l) {
+  const n = l.largest;
+  const wrong = [];
+  if (!l.before.painted || l.before.centre !== 255) wrong.push(`a 4 × 4 white frame did not paint white (${JSON.stringify(l.before)})`);
+  if (l.wide.painted || !l.wide.reason.includes(`${n + 1} × 1`) || !l.wide.reason.includes(String(n))) wrong.push(`${n + 1} × 1 not refused by name: ${JSON.stringify(l.wide)}`);
+  if (l.wide.centre !== 0) wrong.push(`the frame before the refused one still shown (centre ${l.wide.centre})`);
+  if (l.wideAgain.painted) wrong.push(`${n + 1} × 1 painted when sent again as the same frame`);
+  if (l.tall.painted) wrong.push(`1 × ${n + 1} not refused`);
+  if (!l.edge.painted) wrong.push(`${n} × 1, at the limit, refused: ${l.edge.reason}`);
+  return wrong;
+}
 
 if (mode === "check") {
   const want = ALL.filter((c) => !zoom1 || c.exact);
@@ -165,7 +91,11 @@ if (mode === "check") {
     }
   }
   console.log(bad ? `NOT EQUAL: ${bad} cells` : "every 1:1 whole-pixel cell equals the reference to the code");
-  process.exit(bad ? 1 : 0);
+  const limit = await run(1, [], {}, "limits");
+  const wrong = overLimit(limit);
+  for (const w of wrong) console.log(`  FAIL ${w}`);
+  console.log(wrong.length ? "the painter's limit: NOT HELD" : `a frame over ${limit.largest} pixels a side is refused by name; one at it paints`);
+  process.exit(bad || wrong.length ? 1 : 0);
 }
 
 if (mode === "mutants") {
@@ -220,6 +150,17 @@ let placeOffset = 0;
       .map((r) => `${r.name} (|Δ| ${base.get(r.name).worst} → ${r.worst}, differ ${base.get(r.name).differ} → ${r.differ})`);
     console.log(`${name}: ${exactCaught.length ? `caught by ${exactCaught.length} exact cells, e.g. ${exactCaught[0]}` : "no exact cell catches it"}` +
       `${fracMoved.length ? `; moves ${fracMoved.length} fractional cells, e.g. ${fracMoved[0]}` : ""}`);
+  }
+  const LIMIT_MUTANTS = {
+    "no limit": [["if (frame.width > largest || frame.height > largest) {", "if (false) {"]],
+    "the height not bounded": [["if (frame.width > largest || frame.height > largest) {", "if (frame.width > largest) {"]],
+    "a frame at the limit refused": [["if (frame.width > largest || frame.height > largest) {", "if (frame.width >= largest || frame.height >= largest) {"]],
+    "the canvas not cleared": [["    gl.clear(gl.COLOR_BUFFER_BIT);\n    throw", "    throw"]],
+    "the viewport's bound dropped": [["Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS))", "gl.getParameter(gl.MAX_TEXTURE_SIZE)"]],
+  };
+  for (const [name, edits] of Object.entries(LIMIT_MUTANTS)) {
+    const wrong = overLimit(await run(1, [], { "paint-worker.js": edits }, "limits"));
+    console.log(`${name}: ${wrong.length ? `caught, ${wrong[0]}` : "not caught"}`);
   }
   process.exit(0);
 }

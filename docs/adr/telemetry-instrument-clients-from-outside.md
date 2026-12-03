@@ -23,6 +23,8 @@ The question is not *whether* to gate telemetry. It is **where the seam belongs*
 
 - Both variants must stamp at identical points, or the experiment is void
 - Default builds must carry no measurement surface
+  (*Amended 2026-10-24:* this describes today's default build. The owner wants client telemetry in production,
+  sampled; the Tap stays out of it, and the proposal is [`telemetry-in-production.md`](telemetry-in-production.md).)
 - The clients are shipped product; the lab is not
 - Instrumentation must not perturb what it measures
 - The measurement environments are not controlled: browser flags cannot be assumed present
@@ -77,7 +79,7 @@ different points, because it is the same code stamping.
   `dyn_into::<ReadableStreamDefaultReader>()`, an `instanceof` check a substitute object fails; a
   `Proxy` forwards `getPrototypeOf`, and so does every handler in `lab/client-telemetry/proxy.ts`.
   *Corrected 2026-09-26:* this said the trap "carries its own test". None exists in
-  `lab/client-telemetry/test/`; the WASM variant of `lab/telemetry-cost` exercises it.
+  `lab/client-telemetry/test/`; the WASM variant of `lab/telemetry-cost` (removed; at `e0dd6d4fb`) exercises it.
 - **`gesture` is not covered**: it happens before the transport is called. The harness shell
   supplies it; without one, `queue` exports `null`.
 - The tap sees bytes, not frames, so frame boundaries are recovered arithmetically from byte
@@ -87,7 +89,7 @@ different points, because it is the same code stamping.
 - It does **not** fix the event-loop timing confound; only D would.
 - **What it cannot see.** A session over the WebSocket fallback (no `WebTransport` to patch). The
   downloader's pushed fill is seen since 2026-10-03: the wrapper wraps `fillFrames` and an opening fill.
-  *Corrected 2026-10-16 (row 274):* the wrapper dropped `requestExactFrame`'s second argument, `onHead`, so
+  *Corrected 2026-10-16 (row 274):* the wrapper dropped `requestFrame`'s second argument, `onHead`, so
   under telemetry the downloader's `refill: "head"` never fired and a fill's remainder waited for the asked frame
   to land, as `refill: "landed"` does. It is passed through; `lab/client-telemetry/test/run.ts` holds it.
 
@@ -205,7 +207,7 @@ telemetry or carries its field literals, or if importing `dist/session.js` alone
 path. It does not include the Proxy dispatch that gets it there, or the per-frame row bookkeeping.
 This is the other number: the same client driven identically with the seam installed and not.
 
-`lab/telemetry-cost/cost.mjs` runs it in Node, no browser and no server: the seam is a patched
+`lab/telemetry-cost/cost.ts` (removed; at `e0dd6d4fb`) runs it in Node, no browser and no server: the seam is a patched
 global `WebTransport`, which is what `client/contract/`'s fake occupies. **Three variants, not two.**
 `off` runs twice; the second is a null control whose difference from the first is the rig's
 resolution. Variants interleave and rotate every round.

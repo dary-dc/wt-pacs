@@ -4,12 +4,17 @@
 # Rust / Python / Node
 /target/
 lab/other-clients/h3/target/
+lab/metadata-store/update-link/target/
+lab/target/
 
 # Generated Quinn modules (crates.io 0.11.11 + patches/quinn-0.11.11-mtu-gso.patch).
 /patched/quinn/src/**
 !/patched/quinn/src/lib.rs
 .venv/
 node_modules/
+
+# A deploy host's own settings (deploy/README.md §From an empty host)
+deploy/.env
 
 # Dev TLS and transport endpoint (generate locally)
 server/dev-cert/*.pem
@@ -18,8 +23,9 @@ client/dev-transport.json
 # wasm-pack output (build with client/transport/wasm/build.sh)
 client/transport/wasm/pkg/
 
-# Generated TypeScript client bundles (build with client/transport/ts/build.sh)
-client/transport/ts/dist/
+# Generated TypeScript client bundles (build with client/transport/ts/build.sh); the page's is committed, pinned by manifest.sha256
+client/transport/ts/dist/*
+!client/transport/ts/dist/session.js
 # The client recorder's bundle and tests (build with lab/client-telemetry/build.sh)
 lab/client-telemetry/dist/
 lab/client-telemetry/test/*.mjs
@@ -28,8 +34,6 @@ client/transport/ts/test/run.mjs
 # Contract suite bundles (build via client/transport/ts/build.sh)
 client/contract/run.mjs
 client/contract/dist/
-# Telemetry cost bench bundle (build via client/transport/ts/build.sh)
-lab/telemetry-cost/cost.mjs
 
 # Generated fixtures by frame size (regenerate with lab/scripts/gen_tf_fixtures.sh)
 lab/fixtures/frames_32k/*.sbnd
@@ -70,6 +74,11 @@ __pycache__/
 lab/av1/data/
 # AV1 tools built by lab/av1/tools/tools.sh, and the frames lab/av1/roundtrip.py makes
 lab/.av1-work/
+lab/.askjump/
 # Link traces a lab run fetches (lab/av1/delivery/total-time/run.mjs, lab/scripts/*_cells.sh)
 lab/.traces/
-lab/recv-cost/target/
+lab/frame-clock/runs/
+lab/.perf-nightly-*/
+
+# scripts/demo-series.sh output
+/demo-series/

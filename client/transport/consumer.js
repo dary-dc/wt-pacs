@@ -3,8 +3,10 @@
  * without a round trip, and takes asked frames at once and fill frames at background priority.
  * docs/ARCHITECTURE.md §The consumer
  */
+import { now } from "../view/clock.js";
+
 /** How long a closed client waits for the downloader's answer before ending it anyway. */
-const CLOSE_DEADLINE_MS = 1_000;
+export const CLOSE_DEADLINE_MS = 1_000;
 /** What `opts.decoder.codec` may name; absent is HTJ2K. docs/av1/adr-unit.md §1 */
 const CODECS = ["htj2k", "av1"];
 
@@ -13,7 +15,6 @@ export class DownloaderClient {
   #waiters = new Map();
   #closedReason = null;
   #onFrame;
-  #onPreview;
   #onError;
   #ready;
   #resolveReady;
@@ -22,22 +23,27 @@ export class DownloaderClient {
   /** The page's copy of the downloader's generation: both step on `cancel`, and messages are ordered. */
   #gen = 0;
   #cancels = [];
+  #metrics = [];
   #resumedAt = [];
+  /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
+  #cached = { ahead: 0, decoded: 0, waitingPeak: 0 };
   #recycledAt = [];
   #triggers = new AbortController();
   #ending = null;
-  /** Per decoder path, frames delivered `exact` true, false and unchecked. docs/adr/exactness-in-production.md */
+  /** Per route, frames delivered `exact` true, false and unchecked. docs/adr/exactness-in-production.md */
   #exact = {};
   /** Frames delivered since last filled: a failure of one is a decoder lost before the ack, dropped. docs/ARCHITECTURE.md §The downloader */
   #delivered = new Set();
+  /** Set under the view worker: a fill frame is acked by its receiver, through `frame.ack`. docs/adr/frame-path.md §3, *Built* */
+  #heldAcks;
 
   constructor(opts) {
     this.#onFrame = opts.onFrame ?? (() => {});
-    // A scalable AV1 payload's lower layer, sent before its exact frame on the same port. docs/av1/adr-unit.md §6
-    this.#onPreview = opts.onPreview ?? (() => {});
     this.#onError = opts.onError ?? (() => {});
-    // The worker's script is a seam: a page may boot it from a bundle or a blob. lab/page-open/README.md
-    this.#worker = new Worker(opts.worker ?? new URL("./downloader.js", import.meta.url), { type: "module" });
+    this.#heldAcks = Boolean(opts.heldAcks);
+    // The worker's script is a seam: a page may boot it from a bundle or a blob. docs/ARCHITECTURE.md §The session open
+    // Given a port, the downloader is a page's own, linked to the view worker: docs/adr/frame-path.md §3, *Built*.
+    this.#worker = opts.port ?? new Worker(opts.worker ?? new URL("./downloader.js", import.meta.url), { type: "module" });
     this.#worker.onmessage = (e) => this.#fromDownloader(e.data);
     // After `started` this rejects a settled promise, so a worker's later error changes nothing.
     this.#worker.onerror = (e) => this.#rejectReady(new Error(`the downloader did not start: ${e.message || "its script did not load"}`));
@@ -48,26 +54,13 @@ export class DownloaderClient {
     });
   }
 
-  /** Every option but the page's own four goes to the downloader, so each must survive structured clone. */
+  /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/adr/frame-path.md §3). */
   static async connect(url, certHash, opts = {}) {
-    // A frame handed to the wrong decoder can decode to something: refused before anything starts.
-    const codec = opts.decoder?.codec ?? "htj2k";
-    if (!CODECS.includes(codec)) throw new Error(`unknown codec "${codec}"`);
-    // A group is asked whole, so its last frame has to be known. docs/av1/adr-unit.md §3
-    const g = opts.groupLength ?? 1;
-    if (!Number.isInteger(g) || g < 1 || (g > 1 && !Number.isInteger(opts.frameCount))) {
-      throw new Error(`groupLength ${g} needs a whole number ≥ 1, and above 1 the series' frameCount`);
-    }
-    if (!globalThis.crossOriginIsolated && opts.decode !== false) {
-      throw new Error("the downloader writes pixels into a SharedArrayBuffer: serve the page cross-origin isolated");
-    }
-    const { onFrame, onPreview, onError, worker, ...config } = opts;
-    const c = new DownloaderClient({ onFrame, onPreview, onError, worker });
+    refuseUnstartable(opts);
+    const { onFrame, onError, worker, port, heldAcks, dialled, ...config } = opts;
+    const c = new DownloaderClient({ onFrame, onError, worker, port, heldAcks });
     try {
-      c.#worker.postMessage({ kind: "start", config });
-      // Only the dial needs the URL, so the worker graph is booted before it: `url` and `certHash`
-      // may be promises. docs/ARCHITECTURE.md
-      c.#worker.postMessage({ kind: "dial", url: await url, certHash: await certHash });
+      if (!dialled) await startAndDial(c.#worker, url, certHash, config);
       await c.#ready;
     } catch (e) {
       // No client comes back to close, so what it started ends here.
@@ -85,29 +78,36 @@ export class DownloaderClient {
     }
     if (m.kind === "pixel-port") {
       // `onmessage`, not `addEventListener`: only it starts the port and releases the frames queued on it.
-      m.port.onmessage = (e) => this.#deliver(e.data);
+      m.port.onmessage = ({ data }) => this.#deliver(data);
       // The event names no frame: the downloader asks again whatever that decoder holds unacknowledged.
       m.port.onmessageerror = () => this.#worker.postMessage({ kind: "undelivered", decoder: m.decoder });
       return;
     }
     if (m.kind === "frame") return void this.#deliver(m);
     if (m.kind === "cancelled") return void this.#cancels.shift()?.();
-    if (m.kind === "resumed") return void this.#resumedAt.push(performance.timeOrigin + performance.now());
-    if (m.kind === "recycled") return void this.#recycledAt.push(performance.timeOrigin + performance.now());
+    if (m.kind === "cached") return void this.#cache(m);
+    if (m.kind === "metrics") return void this.#metrics.shift()?.({ ...m, cached: { ...this.#cached } });
+    if (m.kind === "resumed") return void this.#resumedAt.push(now());
+    if (m.kind === "recycled") return void this.#recycledAt.push(now());
     if (m.kind === "failed") {
       // A failure before `started` is the start itself failing: connect must reject, not hang.
       if (!this.#started) return void this.#rejectReady(new Error(`the downloader failed to start: ${m.reason}`));
       if (m.gen !== this.#gen) return;
-      return void this.#failOne(m.index, m.reason);
+      return void this.#failOne(m.index, m.reason, m.lost === true);
     }
     if (m.kind === "closed") return void this.#end(m.reason);
+  }
+
+  #cache({ ahead, waitingPeak }) {
+    this.#cached[ahead ? "ahead" : "decoded"] += 1;
+    this.#cached.waitingPeak = waitingPeak;
   }
 
   #deliver(m) {
     // A frame of a cancelled request under the index a new one is using: wrong pixels, right key.
     if (m.gen !== this.#gen) return;
     const w = this.#waiters.get(m.index);
-    const bytes = m.pixels instanceof SharedArrayBuffer ? new Uint8Array(m.pixels) : m.pixels;
+    const bytes = ArrayBuffer.isView(m.pixels) ? m.pixels : new Uint8Array(m.pixels);
     const frame = {
       frameIndex: m.index,
       generation: m.gen,
@@ -115,11 +115,12 @@ export class DownloaderClient {
       timing: { askMs: m.stamps?.ask ?? 0, lastChunkMs: m.stamps?.lastByte ?? 0 },
       info: m,
     };
-    if (m.preview) return void this.#onPreview(frame);
-    this.#worker.postMessage({ kind: "ack", index: m.index, gen: m.gen });
+    const ack = () => this.#worker.postMessage({ kind: "ack", index: m.index, gen: m.gen });
+    if (w || !this.#heldAcks) ack();
+    else frame.ack = ack;
     this.#delivered.add(m.index);
-    if (m.path) {
-      const n = (this.#exact[m.path] ??= { true: 0, false: 0, unchecked: 0 });
+    if (m.route) {
+      const n = (this.#exact[m.route] ??= { true: 0, false: 0, unchecked: 0 });
       n[m.exact] += 1;
     }
     if (w) {
@@ -131,12 +132,12 @@ export class DownloaderClient {
     this.#onFrame(frame);
   }
 
-  #failOne(index, reason) {
+  #failOne(index, reason, lost) {
     const w = this.#waiters.get(index);
     // Nobody is waiting on it, so it is a fill frame: the refusal reaches the consumer here or nowhere.
-    if (!w) return void (this.#delivered.has(index) || this.#onError({ frameIndex: index, reason, generation: this.#gen }));
+    if (!w) return void (this.#delivered.has(index) || this.#onError({ frameIndex: index, reason, lost, generation: this.#gen }));
     this.#waiters.delete(index);
-    w.reject(new Error(`frame ${index} unavailable: ${reason}`));
+    w.reject(Object.assign(new Error(`frame ${index} unavailable: ${reason}`), { lost }));
   }
 
   #failAll(reason) {
@@ -158,7 +159,7 @@ export class DownloaderClient {
     return new Promise((resolve, reject) => this.#waiters.set(index, { resolve, reject }));
   }
 
-  requestExactFrame(index) {
+  requestFrame(index) {
     const p = this.#waitFor(index);
     this.#worker.postMessage({ kind: "ask", index });
     return p;
@@ -167,6 +168,12 @@ export class DownloaderClient {
   fill(indices) {
     for (const i of indices) this.#delivered.delete(i);
     this.#worker.postMessage({ kind: "fill", indices });
+  }
+
+  /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/adr/frame-path.md §3, *Built* */
+  want(indices, decodeFirst = indices.length) {
+    for (const i of indices) this.#delivered.delete(i);
+    this.#worker.postMessage({ kind: "want", indices, decodeFirst });
   }
 
   /** Resolves once the downloader has ended the stream and dropped this request's work. */
@@ -179,7 +186,19 @@ export class DownloaderClient {
   }
 
   stats() {
-    return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], exact: structuredClone(this.#exact) };
+    return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], exact: structuredClone(this.#exact), cached: { ...this.#cached } };
+  }
+
+  /** For `?metrics=1`: the session's own counters (null where the browser keeps none), `arrivals`, and `cached`. */
+  metrics() {
+    if (this.#closedReason) return Promise.resolve(this.#ended());
+    const answer = new Promise((r) => this.#metrics.push(r));
+    this.#worker.postMessage({ kind: "metrics" });
+    return answer;
+  }
+
+  #ended() {
+    return { link: null, arrivals: null, cached: { ...this.#cached } };
   }
 
   close() {
@@ -189,25 +208,53 @@ export class DownloaderClient {
     this.#ending ??= setTimeout(() => this.#end("closed by the consumer"), CLOSE_DEADLINE_MS);
   }
 
-  /** Nested workers end with the worker that started them, so this ends the decoders too. */
+  /** Nested workers end with the worker that started them, so this ends the decoders too; a port's worker is the page's to end. */
   #end(reason) {
     clearTimeout(this.#ending);
-    this.#worker.terminate();
+    (this.#worker.terminate ?? this.#worker.close).call(this.#worker);
     this.#failAll(reason);
     for (const done of this.#cancels.splice(0)) done();
+    for (const answer of this.#metrics.splice(0)) answer(this.#ended());
   }
 
-  /** The triggers a worker cannot see; the downloader decides whether any of them means anything. */
-  #watchPage() {
-    if (typeof document === "undefined") return;
-    const signal = this.#triggers.signal;
-    const check = () => this.#worker.postMessage({ kind: "check" });
-    addEventListener("pageshow", check, { signal });
-    for (const ev of ["freeze", "resume"]) document.addEventListener(ev, check, { signal });
-    document.addEventListener(
-      "visibilitychange",
-      () => document.visibilityState === "visible" && check(),
-      { signal },
-    );
+  check() {
+    this.#worker.postMessage({ kind: "check" });
   }
+
+  #watchPage() {
+    watchPage(() => this.check(), this.#triggers.signal);
+  }
+}
+
+/** Throws what no downloader can start with, before anything starts. */
+export function refuseUnstartable(opts) {
+  // A frame handed to the wrong decoder can decode to something.
+  const codec = opts.decoder?.codec ?? "htj2k";
+  if (!CODECS.includes(codec)) throw new Error(`unknown codec "${codec}"`);
+  // A group is asked whole, so its last frame has to be known. docs/av1/adr-unit.md §3
+  const g = opts.groupLength ?? 1;
+  if (!Number.isInteger(g) || g < 1 || (g > 1 && !Number.isInteger(opts.frameCount))) {
+    throw new Error(`groupLength ${g} needs a whole number ≥ 1, and above 1 the series' frameCount`);
+  }
+  if (!globalThis.crossOriginIsolated && opts.decode !== false) {
+    throw new Error("the downloader writes pixels into a SharedArrayBuffer: serve the page cross-origin isolated");
+  }
+}
+
+/** Only the dial needs the URL, so the worker graph boots before it: `url` and `certHash` may be promises. docs/ARCHITECTURE.md */
+export async function startAndDial(downloader, url, certHash, config) {
+  downloader.postMessage({ kind: "start", config });
+  downloader.postMessage({ kind: "dial", url: await url, certHash: await certHash });
+}
+
+/** The triggers a worker cannot see; the downloader decides whether any of them means anything. */
+export function watchPage(check, signal) {
+  if (typeof document === "undefined") return;
+  addEventListener("pageshow", check, { signal });
+  for (const ev of ["freeze", "resume"]) document.addEventListener(ev, check, { signal });
+  document.addEventListener(
+    "visibilitychange",
+    () => document.visibilityState === "visible" && check(),
+    { signal },
+  );
 }

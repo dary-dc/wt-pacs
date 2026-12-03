@@ -1,5 +1,419 @@
 # Architecture — the client above the transport
 
+## The system, one screen per flow
+
+Drawn 2026-12-01 by row SYSTEM-FLOW (`claude/work-ledger:docs/queue-2026-11-30.md`) **from the code** at
+`claude/eval-release` `1fdb51eb`, not from the docs; corrected 2026-12-02 by SYSTEM-FLOW-FIX against the code at
+`9be698166` (SYSTEM-FLOW-REVIEW's findings, PR 451; PRs 452–460 and 463 merged since). Where the docs and the code
+disagree it says so (§Where the docs and the code disagree). Costs on an arrow are labelled **measured** (the document
+named, with its fixtures), **derived** or **theory**; an arrow with no label has no number. Nothing here was run for
+this section. The fixtures behind every measured label are few: the three timed DBT volumes `dbts_a1`, `dbts_b1`,
+`dbts_c1` and the lab's sets, on one cloud host of 3 or 4 cores, headless Chromium with SwiftShader unless a label
+says GPU or phone; no real link, no breast cine.
+
+### The parts, and the thread each runs on
+
+From the hospital to the disk (the PCS is another team's; this repository starts at the carrier):
+
+```mermaid
+flowchart LR
+  pcs["PCS (another team's)<br/>receives DICOM, encodes"] --> sender["sender (carrier/sender)<br/>tar: package, metadata, series.sbnd<br/>named by its XXH3"]
+  sender -- "HTTPS upload" --> carrier["carrier<br/>writes incoming/"]
+  carrier --> recv["pacs-receiver<br/>checks XXH3 of each group, the bundle, frame counts"]
+  recv --> disk[("ROOT/&lt;study&gt;/&lt;series&gt;.sbnd<br/>+ study.db (SQLite)")]
+  lab["lab and demo route: from-parser / from_dicom.py<br/>exact HTJ2K .sbnd with digests + sourceFingerprint;<br/>optional AV1 view .sbnd with lossy + exactSeries"] --> disk
+```
+
+The product route carries one `series.sbnd` a package; **nothing on it makes the AV1 view series** (the receiver's
+`Downstream::derive` is not built), so today the view series and its exact series come from `from-parser
+--optimal-quality Q --group G` (`ingest/from-parser/src/main.rs`). A bundle is `SBND`, a 12-byte index entry a frame,
+the metadata JSON, then the coded frames (`common/series-bundle`). The frame digest is the XXH3-64 of the decoded
+samples, written by the ingest into the exact series' metadata. `from-parser` checks the source's samples against it
+before it codes the view (`from-parser/src/main.rs` `code_group`); a decoded frame is checked by the client alone.
+
+From the disk to the browser:
+
+```mermaid
+flowchart LR
+  subgraph web["static host: nginx :8765 or :443 (dev: server/dev-server.py)"]
+    files["/ , /client/ , /series/metadata , /wt/dev-transport.json"]
+  end
+  subgraph srv["series-server :4433, the AV1 view (tokio, multi-thread)"]
+    conn["a task a QUIC connection, ALPN h3 or wt-pacs/1"] --> asks["ask reader task (control stream)"]
+    asks --> plan["planner: up to 8 asks in hand;<br/>any message ends a running fill"]
+    plan --> read["read path: preadv2(RWF_NOWAIT), misses to spawn_blocking;<br/>tiles: an io_uring ring of depth 4 on first miss"]
+    read --> pool["frame pool (64 spare buffers kept for reuse)"] --> link["link: head, then body, on one shared uni stream"]
+  end
+  srvx["series-server :4434, the exact HTJ2K series (a second process)"]
+  disk[("ROOT/&lt;study&gt;/&lt;series&gt;.sbnd")] --> read
+  disk --> srvx
+  ws["--websocket: the same bytes over TLS on the same TCP port (off by default)"] -.-> srv
+```
+
+The two series of a pair are **two independent `series-server` processes** (`deploy/compose.yml`: `server` on 4433,
+`exact` on 4434); only the metadata's `exactSeries` links them, and the page's `checkPair` refuses a pair not of the
+same source. The server sends no manifest: the page fetches the metadata from the static host. Streams only, no
+datagrams; a frame is copied once, page cache into a pooled buffer, which quinn holds until acknowledged (WIRE §The
+send path). No measured cost of the read path or the receiver's steps is in these documents.
+
+In the browser:
+
+```mermaid
+flowchart LR
+  subgraph main["page: main thread"]
+    viewer["viewer.js<br/>keys, wheel, slider, drag, status line"]
+    viewobj["View<br/>show(i), cine timer (setInterval)"]
+    pagectl["Controller + FrameStore<br/>(?view=page, the default)"]
+  end
+  subgraph vw["view worker (?view=worker, this release's, VIEW-DECISION)"]
+    wctl["Controller + FrameStore"]
+    wpaint["paint module (WebGL2)"]
+  end
+  pw["paint worker (?view=page)<br/>WebGL2 on the transferred canvas"]
+  subgraph dl["downloader worker (one per series)"]
+    rec["records, queue, want, runs, asks, survival"]
+    cache["cache: coded bytes + their XXH3-64<br/>OPFS, a file a frame (memory where refused)"]
+    sess["TransportSession (TS or WASM)<br/>control bidi + media uni"]
+  end
+  dec["decoder workers, nested, up to 3<br/>HTJ2K: OpenJPH WASM, AV1: WebCodecs, dav1d WASM after a refusal<br/>XXH3-64 check against the frame digest"]
+  dlx["exact series' downloader<br/>no fill, 1 decoder, its own cache"]
+  viewer --> viewobj --> pagectl
+  viewobj -. "postMessage intents" .-> wctl
+  pagectl -- "paint {frame handle, display}" --> pw
+  wctl --> wpaint
+  pagectl -- "want, or ask i (store not linked)" --> rec
+  wctl -- "want (MessagePort)" --> rec
+  rec <-- "read before the wire, write once decoded, when quiet" --> cache
+  rec --> sess
+  rec -- "decode {coded bytes, transferred}" --> dec
+  dec -- "frame {SharedArrayBuffer, exact} on the pixel port" --> pagectl
+  dec -- "frame on the pixel port" --> wctl
+  pagectl -- "ask i (on Lossless)" --> dlx
+  wctl -- "ask i (on Lossless)" --> dlx
+  sess == "WebTransport (QUIC, UDP)" ==> server(("series-server"))
+  dlx == "a second session" ==> server2(("series-server of the exact series"))
+```
+
+**Which view.** Two shapes are built and switch on `?view=`: **page** (the default at `9be698166`: controller and
+store on the page's main thread, paint in a paint worker) and **worker** (controller, store and paint in one view
+worker; the page sends intents and hears events, never a frame). **Decided: the view worker, on the phone and the
+desktop** (`claude/work-ledger:docs/queue/VIEW-DECISION.md`, by round 2's reads, Amendment 4 of the week's queue);
+SIMPLIFY-BUILD-VIEW (PR 466, not merged at `9be698166`) removes the page view. Every flow below runs in both until
+then, and a box named *controller* is on the page under `page` and in the view worker under `worker`. When PR 466
+lands, these go: the page's Controller and FrameStore, the paint worker as a worker of its own (its module stays,
+inside the view worker), `?view=`, and the page view's direct asks (§A jump, path (a)); every step then goes through
+the want; and the cine moves onto the view worker's clock. At `9be698166` the cine timer is the page's `setInterval`
+in both (`client/view/view.js` `play`); the view worker's own clock (`clock.js` `Cine`) is reached only by a lab
+harness. (*Corrected 2026-12-02*: PR 466 merged into `claude/eval-release` at `fa513fc8f`; what it said would go is gone,
+and the cine runs on the view worker's `timeout`. The flows below are drawn at `9be698166`: read their page-view paths
+as history, `docs/lines/client.md` §One view.)
+
+**What crosses each hop.** Coded bytes cross once, downloader → decoder, transferred (no copy); pixels are written
+once into a `SharedArrayBuffer` by the decoder and cross decoder → consumer on a port the downloader handed out, so
+the downloader never touches them (`decoder.js`, `consumer.js`). Measured cost of a relay through the downloader,
+had pixels gone that way: ~0.1–0.2 ms quiet, unbounded under a busy worker (§What a thread hop costs, **measured**,
+workers standing in for decode, no transport).
+
+### Opening a study to the first picture
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant P as page (viewer.js)
+  participant S as static host
+  participant C as controller (page or view worker)
+  participant D as downloader worker
+  participant K as decoders
+  participant V as series-server
+  P->>S: GET /series/metadata, /wt/dev-transport.json (head.js, in parallel)
+  P->>S: preload the codec's modules and WASM (named by the metadata)
+  S-->>P: metadata {frameCount, codec, digests | lossy + exactSeries}, {wt_url, cert_sha256}
+  P->>S: GET the exact series' metadata and transport file (pairing, beside the dial)
+  P->>C: new Controller (page) or ViewWorker start {OffscreenCanvas}
+  P->>D: new Worker, start {config: decoder, digests, groupLength, cache, page view: fill = want(0)}
+  D->>D: open the series' cache (OPFS), awaited before the first want and the dial
+  D->>K: spawn up to 3, init {decoder, digests} , each answers ready
+  P->>D: dial {url, certHash}
+  D->>V: CONNECT url?ask=fill:A-B (the opening ask rides the URL, a frame kept in the cache is read, not asked)
+  V-->>D: session accepted, SETTINGS early
+  D->>V: open the control stream (bidi)
+  V-->>D: media uni: [len][index][codestream] for A, A+1, ...
+  D->>K: decode {index, bytes transferred}
+  K-->>C: frame {pixels SAB, exact true | false | unchecked} on the pixel port
+  C->>C: store.put, paint waits for the pair's check
+  P->>C: paired (checkPair passed)
+  C->>C: paint frame 0 (gl: upload, pass 1 windows it through the table into a texture, pass 2 places it)
+  C-->>P: shown {i, quality}, the label
+```
+
+Costs. A cold open is ~2.1 round trips to the session and ~3.1 to the first byte with early SETTINGS (**measured**,
+native through the relay at 40–160 ms; in a browser 2.1–2.5 to the session, §The session open). The opening ask
+saves 1.06–1.52 round trips to the first frame (**measured**, §The session open's table). First picture from
+navigation, Q 8 G 8, one run each: 322, 548 and 307 ms on the three DBT volumes, 473, 762 and 474 ms in the first run
+(**measured**, `client/README.md`, DEMO-E2E and DEMO-E2E-2, loopback, SwiftShader, no real link). A paint on a
+GPU: 0.34 ms at 512², 5.73 ms at 4096×3072, almost all the texture upload (**measured**, §Paint, an integrated
+laptop GPU). Under `?view=worker` the first frame was later by ≥ 16.7 ms in five decided cells, which kept `page` the
+default (**measured**, `docs/client/design.md` §Decided, 2026-10-30); round 2's phone, timed as round 1 timed it,
+read a difference of +0.8 ms [−12.7, 18.9] between the views, a tie (**measured**, VIEW-DECISION). Nothing is painted before the pair's
+check (`viewer.js` `paintAfter`): a failed check holds every paint for good.
+
+On the server, per session (`server/src/transport/server.rs`): the ALPN routes the connection; under `--root` the
+URL's `/<Study>/<Series>` picks the bundle, or the session closes with code 1–5 (every bundle today is v1 and carries
+no digest, so any `?digest=` is refused, code 3, `series_tree.rs` `pairs`); `?ask=fill:A-B`
+is served at once, behind the accept; then the client's control stream feeds the planner. On SIGTERM the server
+closes its QUIC endpoint (`STOPPING`, every WebTransport session; WebSocket sessions are not closed by it) and
+waits up to 250 ms; it keeps no session state, so a restarted server is followed by
+the client: the downloader re-reads `/wt/dev-transport.json` for the new certificate and re-asks exactly what its
+records still owe (§An open page follows a server restart, §Re-dial and re-issue).
+
+### The fill
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant C as controller + store
+  participant D as downloader
+  participant V as series-server
+  participant K as decoders
+  C->>D: want [ordered misses] (replaces the last want, nothing owed is dropped)
+  D->>D: serveWant: a kept frame is read from the cache, never asked
+  D->>D: head first, a run while the want ascends ≥ askDepth (4) and nothing is owed
+  D->>V: stream_frames {from, to}  (or up to 4 request_frame asks)
+  loop each frame of the run, in order, on the one shared uni stream
+    V-->>D: [len][index][codestream]
+    D->>K: decode (≤ 2 outstanding a decoder, a group's frames to the decoder that took its keyframe)
+    K-->>C: frame {SAB, exact} (pixel port)
+    C->>C: store.put: held within 256 MiB, else the farthest let go
+    C-->>D: ack {index, gen} (the record is forgotten)
+    K-->>D: done {wire buffer back to the ring}
+    D->>D: its coded bytes kept in the cache (exact true, or unchecked as a view frame), written once nothing is owed
+  end
+  D->>V: the next run once the last frame of this one has arrived
+```
+
+The downloader keeps a record per owed frame (`wire` → `queued` → `decoding` → acked), and the wire carries one
+contiguous run at a time (`downloader.js` `nextRun`). **The want stops at the memory window**, the series' decoded
+frames that fit in 256 MiB (`controller.js` `memoryWindow`), so a series larger than the window is not held whole: a
+frame let go is wanted again when the reader comes back, and the downloader reads it from its cache instead of the
+wire (`cache-plan.md` §11.1, path 1; since PR 458). The fill adds nothing measurable with the viewer painting:
+×0.994–1.004 of the page without paint on the fixed links and LTE; home Wi-Fi's own spread ran ×0.86–1.53 at n = 2–7
+(**measured**, §The viewer, CT series, headless Chromium 141 on 3 cores). Every slice received by 1.7–5.1 s on the three DBT volumes
+(**measured**, `client/README.md`, DEMO-E2E and DEMO-E2E-2, loopback, Q 8 G 8, one run each). With three decoders the downloader's loop hands
+a frame on in 0.04 ms (**measured**, §The downloader variant during a fill).
+
+### A jump
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant P as page
+  participant C as controller + store
+  participant D as downloader
+  participant V as series-server
+  P->>C: show(i) (key, wheel, slider)
+  alt frame i held, or withheld
+    C->>C: repaint (a withheld frame paints the cleared canvas, at most one paint in flight and one waiting)
+  else (a) page view, store not linked: ?fill=0, or the series within the memory window
+    Note over C: ?fill=0: the earlier ask is cancelled first, the newest ask alone
+    C->>D: ask i (client.requestFrame)
+    D->>D: askFor each frame of i's group: kept, read from the cache, in hand, moved up the queue, else asked
+    D->>V: request_frame i (and the rest of its group)
+    Note over V: any message ends a running fill between two frames (WIRE §An ask during a fill)
+    V-->>D: frame i
+    D->>V: stream_frames for the fill's remainder, on frame i's envelope head (refill "head")
+    D-->>C: frame i decoded (pixel port) → take → paint
+  else (b) the want: the worker view, or the page view past the window
+    C->>D: want [i first, then nearest, in whole groups]
+    D->>D: kept frames read from the cache, the running run's frames marked ended
+    D->>V: request_frame i, and the want's next, up to askDepth (4) − owed asks
+    Note over V: any message ends a running fill between two frames
+    V-->>D: frame i
+    D->>V: the remainder as a new run (or asks), once no ask is owed (not on frame i's head)
+    D-->>C: frame i decoded (pixel port) → store.arrival(i) → paint
+  end
+```
+
+Path (a) is `controller.js` `show` when the store has no downloader (`link` returns early when the fill covers the
+series or `?fill=0`); path (b) is `store.want` → `downloader.js` `serveWant`. **The server has no notion of groups**:
+it serves exactly the frame asked (`planner.rs`). The group is the client's: `wholeGroups` asks every frame of a
+group the jump touches, from its keyframe, or from the group's first frame a decoder already takes on (since PR 453),
+so at G > 1 a mid-group frame costs up to G decodes. `End` mid-group painted in 170–305 ms on `dbts_a1` and `dbts_c1`
+at G 8 and 16 (35–44 ms at G 1), and in 463 and 1096 ms on `dbts_b1` (2560 × 3328) (**measured**, `client/README.md`,
+on demand, SwiftShader, loopback, one run each). Of the refetches found on this path, the group in flight restarted at
+its keyframe is fixed (PR 453); the two-frame rock is the memory window's one-frame margin, now read from the cache;
+the four backward waits are the link's (**theory**, `docs/lines/client.md`); a group still decoding when the want
+moves is still asked from its keyframe (row WINDOW-REFETCH-DECODING).
+
+### Cine
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant P as page (View)
+  participant C as controller
+  participant G as paint (paint worker or view worker)
+  P->>P: setInterval(1000 / fps): fps from frameTimeMs, cineRate, else 10
+  loop each tick
+    P->>C: show(current + 1) (wraps at n)
+    C->>G: paint the frame if held, the cleared canvas if withheld, else it is wanted, and painted on arrival
+    G-->>C: drawn
+  end
+```
+
+Cine is a page timer stepping `show` (`view.js` `play`); the timer does not skip a late frame and does not wait for
+the paint, which coalesces to one in flight and one waiting (`controller.js` `repaint`). Under a busy page (100 ms of
+work every 250 ms, synthetic) round 1 measured the view worker dropping no cine frame where the page view dropped 7 in
+100, 24 of 24 pairs; round 2, worker − page, −6 frames of 100 [−9, −6] on the phone and −5.5 [−6, −4] on the laptop's
+GPU (**measured**, cells 3 and D, `claude/phone-run-2` `read.txt`, as summarised in
+`claude/work-ledger:docs/queue/VIEW-DECISION.md`; one phone, one laptop, home Wi-Fi). That decided the view.
+
+### Window and level
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant P as page
+  participant C as controller
+  participant G as paint
+  P->>P: pointermove: width += dx·k, center += dy·k (k = width / 256)
+  P->>C: setDisplay {window, invert, pose}
+  C->>G: paint the same frame, same = true
+  G->>G: no texture upload, the window table (256 wide) re-uploaded, pass 1 re-windows the frame into its texture, pass 2 places it
+```
+
+No frame crosses for a window change: the samples stay on the GPU and only the lookup table moves. A new window costs
+the gl route under 0.1 ms at every size (**measured**, §Paint, integrated GPU). A drag starts only on the frame shown
+(`viewer.js`: `shown?.i` must be `view.current`; a withheld frame has none). Window and level during a fill was round 2's cell W on the phone: a tie on its judged measures, its fill recorded,
+not judged (**measured**, VIEW-DECISION).
+
+### The exact frame on request, and its check
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant P as page
+  participant C as controller
+  participant X as exact downloader (HTJ2K)
+  participant V2 as series-server (exact series)
+  participant K as its decoder
+  P->>C: Lossless pressed (or l): view.exact()
+  C-->>P: shown {quality "asking"}: AV1 view · fetching lossless…
+  C->>X: requestFrame(i)
+  alt kept in its cache
+    X->>X: read, the coded bytes' XXH3-64 checked
+  else
+    X->>V2: request_frame i
+    V2-->>X: [len][i][HTJ2K codestream]
+  end
+  X->>K: decode
+  K->>K: XXH3-64 of the samples against digests[i], on a mismatch one more decode on another route
+  K-->>C: frame {exact true | false, reason}
+  alt exact true
+    C->>C: paint it in the view frame's place
+    C-->>P: shown {quality "lossless"}: ✓ Lossless
+  else the ask failed lost (the session went, its re-dials failed)
+    C->>C: wait 1 s, still on frame i: ask once more (PR 463)
+  else false, no digest, a refusal, or lost again
+    C-->>P: failed {frame i, "lossless: …"}, the view frame stays, label: Lossless check failed · AV1 view shown
+  end
+```
+
+The exact series is a second session with its own downloader, one decoder and its own cache, opened once the pair's
+check passes, and asked only on the reader's press (`viewer.js` `connectExact`). It is held beside the store, never in
+it, and dropped when the reader moves (`controller.js` `show`: `#exact = null`). A lost ask is asked once more, 1 s
+later, only while the reader stays on the frame; a refusal or a failed check is never asked again (`showExact`,
+`docs/client/design.md` §Decided). Painted 54, 164 and 65 ms after `l` on the three DBT volumes, 83, 239 and 113 ms in
+the first run (**measured**, `client/README.md`, loopback, SwiftShader, one run each, before the cache). The label
+says *Lossless* only for a frame whose digest matched (`controller.js` `quality`; the words, `screen.js` `LABELS`).
+
+### A refused frame
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant V as series-server
+  participant D as downloader
+  participant C as controller
+  participant P as page
+  V-->>D: frame_error {frame_index, reason} on the control stream (out of range, a fill outside the series, an empty series)
+  D->>D: fail(index): record, want and order dropped, serveWant goes on
+  D-->>C: failed {index, gen, reason, lost}
+  alt lost (the session went and its re-dials failed), the first time for this frame
+    C->>C: asked once more: the want sent again with i owed (worker view), or show(i) again if still current (page view)
+  else a refusal, a decode failure, or lost a second time
+    C->>C: store.withhold(i): out of every later want, for the session
+    C->>C: frame i current: paint(null), the canvas cleared
+    C-->>P: withheld {i}: the mark and the quality label cleared
+  end
+  C-->>P: failed {scope frame, i, reason} → status line "error: frame i: …"
+  Note over V,D: a series refused at open (bad name, not found, changed, unreadable, busy) closes the session with a code
+  Note over D: a decoder crash or 10 s silence: a new decoder, the frame dispatched again from its copy, the cache or the wire, failed by name, not lost, on the 2nd loss
+  Note over D: a decode that fails, or a frame whose predecessor in its group never decoded: failed by name
+```
+
+Since PR 452 (`controller.js` `refused`, `store.js` `withhold`) a frame the downloader could not deliver is
+**withheld for the session**: never asked again, and painted as the cleared canvas; the view does not keep what it
+showed. Only a `lost` frame is asked once more first (`#lostOnce`, `#askAgain`). A depth-cut series' frame decoded at
+the wrong depth is refused the same way (`take`). The jump and the cine treat a withheld frame as paintable
+(`#paintable`: held or withheld), so neither waits on it. A frame over the GPU's largest texture is refused by the
+painter by name, the canvas cleared, in either view (PR 456, `paint-worker.js` `paint`): the status line reads
+"error: worker: paint: a W × H frame is over this GPU's largest texture …".
+
+A frame whose check reads `exact: false` is **not** refused: on a series with digests it is stored and painted under
+*NOT EXACT* (`controller.js` `take` puts every frame; `screen.js` `markOf`). Blocking it is decided and not built
+(row 2 of §Where the docs and the code disagree). A refused series closes with code and reason (WIRE §Refusing a
+series), but over WebTransport the page sees only "Connection lost." (**measured**, Chromium 153, WIRE).
+
+### Where the cache sits
+
+```mermaid
+flowchart LR
+  s2["controller + store (either view)"] -- "want, or ask i" --> d2["downloader"]
+  d2 -- "a frame kept and no record: a 'reading' record, read, never asked" --> c2["cache: OPFS, a file a frame<br/>coded bytes + their XXH3-64<br/>(memory, up to 256 MiB, where OPFS refuses)"]
+  d2 -- "decode did not fail (exact true, or unchecked as a view frame): written once nothing is owed" --> c2
+  d2 -- "only what the cache lacks, or a kept copy refused on read" --> w2["the wire"]
+  x2["exact series' downloader"] -- "the same, its own series" --> c3["its cache"]
+```
+
+**Built and merged** (PR 458, `claude/eval-release` `f4d17359f`; `client/transport/cache.js`,
+[`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11.5–§11.6): the cache is the downloader's, in both views and for both series of a pair, on by default
+(`viewer.js` `cacheOf`, keyed by the session URL and the series' identity, so a re-ingested series keeps nothing).
+Every way to the wire (`serveWant`, `addToFill`, `askFor`, `again()`) asks the cache first; a read whose XXH3 is wrong,
+or a file gone, is a miss and goes to the wire once. Writes wait until nothing is owed, queued or decoding, so they
+never compete with a fill. **No eviction** from the device's store (the owner's answer, Amendment 2 (c) of the week's
+queue); keeping view frames whose decode did not fail is provisional (`cache-plan.md` §11.11 question 3). A revisit
+reads and decodes local bytes instead of the wire: 0.53 ms a read on Chromium against round trips of tens to hundreds
+of ms (**measured** read, synthetic frames, as quoted in `cache-plan.md` §11.5; the comparison **theory**). The decoded memory window
+(256 MiB) still lets frames go; one wanted again comes from the cache's coded bytes. The view worker's decoded cache
+and its lab writers (`?writer=`) are gone, in history at `709c3096`.
+
+### Where the docs and the code disagree
+
+At `1fdb51eb`, checked again at `9be698166`; each is a pointer for the doc's owner, not fixed here.
+
+| # | the docs say | the code does |
+| --- | --- | --- |
+| 1 | `docs/client/design.md` §What it is: "controller — what to want, in what order; **cine clock**" in the view worker | the product's cine is the page's `setInterval` under both views (`view.js` `play`); the worker's clock is lab only (also SIMPLIFY-AUDIT's finding) |
+| 2 | `design.md` §Rules: "a mismatched exact frame is … blocked, never painted" (marked not built) | on a series with digests, `controller.js` `take` stores and paints a frame checked `false`, marked *NOT EXACT*; under a pair the exact frame that fails is not painted (`showExact`). PR 452 withholds *refused* frames, not these: blocking them is still unbuilt |
+| 3 | *(closed by PR 458)* `design.md` §Rules: "the cache stores only frames checked `true`"; glossary *client cache* | `design.md` §Rules and the glossary's *cache* now describe the downloader's cache of coded bytes, view frames included |
+| 4 | `design.md` §Rules: "at most K frames dispatched and unacked (credits)" | no credit count in the code: two outstanding a decoder (`perDecoder`) and the ack under `heldAcks` bound it |
+| 5 | `server.rs` line 1: "No server-side ask queue" | the planner keeps up to `ASKS_AHEAD` = 8 asks in hand (`planner.rs`); the line means no reordering queue (`reject-server-ordering.md`) and should say so |
+| 6 | WIRE §FoD messages lists `end_session` as a client message | WIRE's own text says no client sends it; the server still handles it |
+| 7 | §The product: "a frame comes whole from its exact HTJ2K series" reads as one service | two processes and two sessions; the pair exists only in the metadata and the page's check |
+| 8 | §The viewer: "frames stay in memory on the page by default" | and the want stops at the 256 MiB window (`controller.js` `want`), so a larger series is never whole in the tab's memory; since PR 458 a frame let go is read from the cache |
+
+## The product
+
+For cine-like series (one consecutive dimension; breast first), every reader sees the series' optimal-quality AV1
+view, and a frame comes whole from its exact HTJ2K series, bit for bit, when the reader asks for Lossless. This is
+the official approach agreed as the main candidate; it is not yet a final product decision. HTJ2K
+alone is served in any case (it is the exact series) and is also a measurement arm; the optimal-quality view alone
+is a measurement arm only. What series that are not cine-like get is not stated yet.
+
+The client's design: [`client/design.md`](client/design.md).
+
+## The client above the transport
+
 How a page gets frames: one **downloader** worker owns the session, every frame's record and the
 queue; **decoders** turn codestreams into pixels and hand them straight to the **consumer** on the
 page. Below it the transport is a seam — TypeScript, WASM or WebSocket — whose surface is
@@ -55,16 +469,18 @@ boundary is the API, and `stats()` is async because it cannot be truthful and sy
 * **Dial early, stay alive, notice death**: the session opens when the user picks a series and is used
   when the viewer mounts, minutes later; only the server can keep a browser's session open
   ([`adr/transport-idle-sessions.md`](adr/transport-idle-sessions.md)).
-* **A cache seam and a paint sink** — the viewer paints from a cache filled ahead of it. The paint sink
-  is built ([`../client/paint/`](../client/paint/README.md), §Paint); **the cache seam is not** (§Open).
+* **A cache and a paint sink** — the viewer paints from frames filled ahead of it. The paint sink
+  is built ([`../client/paint/`](../client/paint/README.md), §Paint); **the cache is the downloader's**, coded bytes a
+  file a frame in OPFS, on by default since 2026-12-01 ([`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11).
 
 ## Messages
 
 | to the downloader | fields |
 | --- | --- |
-| `start` | config — and, optionally, `fill`: the first fill's frame indices |
+| `start` | config — and, optionally, `fill`: the first fill's frame indices, or `want`: the first want's |
 | `dial` | url, cert hash |
 | `fill` | frame indices |
+| `want` | frame indices, in the order wanted; replaces the last want |
 | `ask` | one frame index |
 | `cancel` | — |
 | `close` | — |
@@ -115,7 +531,7 @@ so none needs a handshake:
 
 The one pattern that does lose messages — a `BroadcastChannel` a worker constructs and the page posts
 to at once — is used only by the contract fakes, which wait for `listening`. **Measured**
-([`../lab/early-messages/run.mjs`](../lab/early-messages/run.mjs), driverless Chromium 141, 5 × 1 000
+([`../lab/early-messages/run.mjs`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/early-messages/run.mjs), driverless Chromium 141, 5 × 1 000
 opens a variant, rotated): the downloader path lost **0 of 5 000**, the harness's worker **0 of 5 000**,
 the `BroadcastChannel` control **103 of 5 000**. Exposed on purpose, each site was caught: the pixel
 port on `addEventListener` lost 100 of 100, either worker's `onmessage` set 50 ms late 20 of 20.
@@ -147,6 +563,21 @@ port on `addEventListener` lost 100 of 100, either worker's `onmessage` set 50 m
   next fill) and answers `cancelled`. An ask already on the wire stays owed: the server still sends its frame, and
   the session refuses a second ask of it, so the same frame asked again after the cancel takes that ask over
   rather than asking twice (row 219, VIEWERASKS; `downloader.test.mjs` *anAskAgainAfterACancelIsServed*).
+* **A want** (the view worker's store, [`docs/client/evidence/frame-store-owner.md`](client/evidence/frame-store-owner.md) §3, *Built*) is an ordered list that
+  replaces the last one and changes nothing else: no generation steps, and what is owed stays owed. Its head goes out
+  as one run where it ascends `askDepth` (4) frames or more with nothing else owed, otherwise as up to `askDepth`
+  asks, topped up as each lands. A want whose head a running run does not serve next ends the run with the head's
+  ask; the run's frames not yet here are asked again once an ask lands behind it. In groups of G > 1 a want is widened
+  to whole groups, each **from its keyframe unless a decoder takes the group on from its first wanted frame** (a
+  decoder is due it next, or it or its predecessor is in hand: read from the cache, queued or decoding; one on the wire is not, an ask ending its run): before 2026-12-01 a want that moved into a group still on the wire widened it back to its
+  keyframe, whose acknowledged frames counted as unsent, so the run ended and the group crossed again from its
+  keyframe, and the re-sent keyframe could take the decoder the group's next frame needed, which then failed by name
+  ("frame N of its group did not decode"); until 2026-12-02 a group whose first wanted frame was itself still decoding
+  was widened the same way, and its acknowledged frames crossed again. A run's end issues the next run once: arriving at its last frame may
+  already have issued it, and a second identical `stream_frames` would end the first and send its head twice
+  (WINDOW-REFETCH-DIAGNOSIS, `window.test.mjs` *a group in flight when the want moves*).
+* **What to want** — fill a series whole or hold a window around the reader, chosen by the series' decoded size
+  against the device's memory — is proposed, theory only, in [`adr/asking-policy.md`](adr/asking-policy.md).
 * **Closure**: a session that dies is resumed (§Session survival); a command after a closure re-dials.
 * **Memory.** The wire buffer is a ring of `decoders × perDecoder + 2`: **−19.2 MB of renderer peak on
   an 87-frame 16-bit fill, 8 of 8 rounds**, the fill's clock unmoved ([`decode/README.md`](decode/README.md)
@@ -179,7 +610,7 @@ any `MessagePort` object with it is destroyed every message stored under it is d
 the page were deleted: the page got a `messageerror` it has no handler for, the decoder had already posted `done`, and
 the frame never arrived, with no failure. The record now holds `port1` for the decoder's life;
 `downloader.test.mjs` collects garbage and finds 0 of 3 ports alive without the line, 3 of 3 with it. In Firefox
-157.0.1 headless ([`../lab/ffportgc`](../lab/ffportgc/README.md), a 1024² 16-bit HTJ2K series through the real server
+157.0.1 headless ([`../lab/ffportgc`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/ffportgc/README.md), a 1024² 16-bit HTJ2K series through the real server
 and decoders, visits alternating): with the decoders spawned as the queue grows (`followQueue`, since removed), **2 of 17 fills lost
 one frame each before (frames 24 and 28, of 240 and 1 200), 0 of 14 after**; with the whole pool spawned at the start,
 0 of 11 before, 0 of 8 after, since its ports are collected before any frame is in flight. Every delivered frame was
@@ -222,7 +653,7 @@ for a preview, or its `onmessageerror` removed → `consumer.test.mjs` fails. **
 engines × HTJ2K, dav1d-WASM, WebCodecs, 30 visits; [`../lab/faultbench`](../lab/faultbench/README.md)): every *hang*
 cell, frame 2 never arriving with no failure before, now **fails by name** after two deadlines ("decoder 0 answered
 nothing in 10000 ms (lost 2 times)"), and frame 5, queued behind it and lost with it before, **arrives exact**; the 24
-other cells read as before, controls 6/6 exact. **The ack costs no fill** ([`../lab/frameloss`](../lab/frameloss/README.md)): the
+other cells read as before, controls 6/6 exact. **The ack costs no fill** ([`../lab/frameloss`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/frameloss/README.md)): the
 240-frame 1024² 16-bit series of row FFPORTGC through the real server on loopback, `downloader.js` and `consumer.js`
 today against `dc1524d7^` and nothing else different (TS transport, 3 decoders at start, `perDecoder` 2, OpenJPH WASM,
 server `cubic-restart` at quinn's default window), 10 rounds interleaved: last frame **2 671 [2 276–2 871] ms with the
@@ -235,8 +666,10 @@ session) move on different events — a cancel keeps the session, a resume keeps
 and re-issue) — so one counter would either drop a resumed request's frames or let a dead session's
 callbacks through. `resuming` is the whole resumption, re-dials and waits between them; `dialling`
 is one handshake, shared by whoever needs a session: a command that awaited only `dialling` dials
-beside a resumption sleeping between tries (a clause holds it). The record keeps three states, each
-read: `wire` is what a resume owes, `queued` what dispatch may take, `decoding` neither, until the page's ack. What the
+beside a resumption sleeping between tries (a clause holds it). The record keeps four states, each
+read: `wire` is what a resume owes, `reading` a frame being read from the downloader's cache (owed to no session, so
+never asked; added 2026-12-01, [`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11.6), `queued` what
+dispatch may take, `decoding` neither, until the page's ack. What the
 sweep found dead — the record's generation, two guards in `promote()` — is removed; every decision
 left is held by a test (`client/README.md` §Every decision is held by a test).
 *The fill's time is unchanged* — the HTJ2K frames through this downloader against the one before
@@ -321,7 +754,7 @@ restart` is not measured.
 the downloader has them before it dials. Otherwise the page posts `fill` after `started`, and a main
 thread inside a long boot task cannot post it until the task ends.
 
-Measured ([`../lab/fill-at-start/`](../lab/fill-at-start/README.md), 8 cores, 20 frames of ~51 KB,
+Measured ([`../lab/fill-at-start/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/fill-at-start/README.md), 8 cores, 20 frames of ~51 KB,
 decode off, one fresh page and session per variant, **12 rounds**, order reversed on odd rounds). Median
 [min … max] from `connect()`. Over a **50 ms round trip, the main thread held 300 ms from 25 ms in**
 — the worker alive and dialling, which is a viewer's ordering:
@@ -344,6 +777,186 @@ of the sequential fill's time on 5–50 Mbit at 1× and 4×, and a four-view mam
 **0.47–0.77**; the whole fill paid **two round trips** (+72–113 ms over 40 ms, +0.4–4 %), HTJ2K and AV1
 alike, 19 032/19 032 frames exact
 ([`av1/README.md`](av1/README.md) §The order frames are asked in).
+
+### Asking for a stack: what viewers do
+
+*A survey, 2026-10-28: read from source, standards and papers, **nothing here measured in this lab**.* The fill and
+the ask above are the two extremes; a reading viewer sits between them. Below is what existing viewers ask next, and
+what published sources say a reader does and needs. Source pins: Cornerstone3D `37d135dd`, OHIF Viewers `b9edaed5`,
+Weasis `32fef333`, all as cloned on 2026-10-28; DICOM 2026d; IHE RAD TF-2 Rev 23.0 (2025-08-08).
+
+**What viewers ask next**
+
+| source | what is asked next, in what order | how far ahead | against the frame on screen |
+| --- | --- | --- | --- |
+| Cornerstone3D `stackPrefetch` (`packages/tools/src/utilities/stackPrefetch/stackPrefetch.ts`) | the whole stack, alternating below and above the current frame: `// Prefetch images around the current image (before and after)` (:150), then `lowerIndex--` and `higherIndex++` in turn (:175–185); rebuilt 10 ms after each new frame (:42, :224–238) | `maxImagesToPrefetch: Infinity` (:31) | `RequestType.Prefetch`, priority 0 (`stackPrefetchUtils.ts`:5–6); the frame shown is asked as `RequestType.Interaction`, priority −5 (`packages/core/src/RenderingEngine/StackViewport.ts`:2311–2312) |
+| Cornerstone3D `stackContextPrefetch` (`…/stackPrefetch/stackContextPrefetch.ts`), what OHIF enables on every stack (`extensions/cornerstone/src/services/ViewportService/CornerstoneViewportService.ts`:994) | after a jump: `Fetch the next/previous 2 images` (:54); while stepping by one: `Prefetch additional images in the direction of navigation, up to 100` (:56), the next frames before the previous (:358–363); a step larger than 2 resets it (:328–331) | `minBefore: 2, maxAfter: 2, directionExtraImages: 10` (:31–34), growing by 10 a step to 100 (:324–326); once that completes, `Fetch up to 1/4 of the cache size images near the current image` (:59), split by position in the stack (:334–336) | as above; asks not yet sent are dropped on each move (`preserveExistingPool: false`, :35, :183–185) |
+| Cornerstone3D request pool (`packages/core/src/requestPool/requestPoolManager.ts`, `packages/core/src/enums/RequestType.ts`) | four classes, `Interaction` (`Highest priority for loading`), `Thumbnail`, `Prefetch`, `Compute` (RequestType.ts:6–14); within a class, lower number first (:174–175) | in flight per class `Interaction: 6, Thumbnail: 6, Prefetch: 5` (:120–122); raised to 1000 each for image loads (`imageLoadPoolManager.ts`:36–38) and 200 each for retrieval (`imageRetrievalPoolManager.ts`:14–22) | each class is sent up to its own cap on every pass (:286–297): an interaction goes first in the client's queue but does not stop a prefetch already sent |
+| Cornerstone3D interleaved volume load (`packages/core/src/loaders/configuration/interleavedRetrieve.ts`) | `Retrieve middle image, first, last` (:22), then every 4th frame at four offsets (:23–27, :40–90) | the whole volume | `RequestType.Thumbnail` at priorities 5–11 (:36–37 …); its neighbour copies shown in place of missing frames (:5–15) are a preview, out of scope here |
+| Cornerstone3D cine (`packages/tools/src/utilities/cine/playClip.ts`) | the next frame at the clip's rate: `defaults to 30 if not specified` (:36), or the Frame Time Vector (:120–126) | no look-ahead of its own; the stack prefetch above runs beside it | `A CINE frame is attempted every 1 / fps seconds`; `The default is 30 tries, or 1.25 seconds at 24 fps` (`packages/tools/src/types/CINETypes.ts`:15–16) of waiting for a frame not yet rendered, then it moves on (playClip.ts:406–415) |
+| OHIF v3 study prefetcher (`platform/core/src/services/StudyPrefetcherService/StudyPrefetcherService.ts`) | other series of the study, `closest`, `downward` or `upward` from the active one in the series list (:386–390) | `displaySetsCount: 1`, `maxNumPrefetchRequests: 10`, `order: downward`, `enabled: false` in the code (:112–131); the docs say 2 and `closest` (`platform/docs/docs/configuration/configurationFiles.md`:272–290) | starts only when the series on screen are loaded (`_areActiveDisplaySetsLoaded`, :589–592); `RequestType.Prefetch` (`extensions/cornerstone/src/initStudyPrefetcherService.ts`:6) |
+| Weasis (`weasis-dicom/weasis-dicom-explorer/…/wado/SeriesDownloadManager.java`) | in a series: `// Download endpoints and middle first`, then a `// Binary search pattern for remaining positions` (:256–266) | the whole series, `download.concurrent.series.images` 4 at a time (`ManifestModelBuilder.java`:335); 3 series at a time (`DownloadManager.java`:82–83) | series, not frames: focusing a series' thumbnail moves it to the front of the queue (`SeriesThumbnail.java`:324) and cancels a running series to make room (`LoadSeries.java`:573–590) |
+| Weasis cine (`weasis-dicom/weasis-dicom-viewer2d/…/EventManager.java`) | the speed is the series' Cine Rate when it has a Frame Time Vector (:349–354) | — | — |
+| dcm4chee-arc-light | no stack viewer of its own found: display is handed to "an image-aware system like an Image Display (PACS)" by IHE Invoke Image Display, Weasis in the example ([wiki](https://github.com/dcm4che/dcm4chee-arc-light/wiki/Invoke-Image-Display/Integration-with-3rd-Party-Softwares)) | — | — |
+| DICOMweb, [PS3.18 2026d §10.1.1](https://dicom.nema.org/medical/dicom/current/output/html/part18.html) | a frame retrieve names `{frames}`, "a comma-separated list of Frame numbers, in ascending order" | one request names any set of frames | the standard states no priority and no order other than ascending: a client that wants an order sends separate requests |
+
+No viewer surveyed uses scroll velocity. The nearest is `stackContextPrefetch`, which counts consecutive single
+steps in one direction.
+
+**What readers do and need, by modality**
+
+| modality | source | what it states |
+| --- | --- | --- |
+| CT/MR stack | Diaz et al., Med Phys 2015;42(6):2925, lung CT, 3 radiologists ([abstract only](https://pubmed.ncbi.nlm.nih.gov/26127046/)) | "The scrolling speed … at the moment the signal was detected was measured at 25-30 fps"; the radiologists had "a subjective estimate of 5 frames per second (fps)". The only measured slices/s found |
+| CT/MR stack | Drew et al., J Vision 2013;13(10):3 ([full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC3736761)) | "Drillers restrict eye movements to a small region of the lung while quickly scrolling through depth"; scanners "search an entire level of the lung before moving on to the next level in depth". No slices/s, no count of passes |
+| CT/MR stack | Beard et al., J Digit Imaging 1994;7(4):189 ([abstract only](https://pubmed.ncbi.nlm.nih.gov/7858015/)) | "Adjacent eye movements (+/- 1 image in sequence) averaged 0.54 seconds" |
+| cine MR | SCMR standardized protocols 2020 ([full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC7038611/)) | "Temporal resolution ≤45 ms between phases to optimize evaluation of wall motion" |
+| DBT | Aizenman et al., J Med Imaging 2017;4(4):045501 ([full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC5658515)) | readers "scrolled through 3.8 image slices during a single fixation"; "sawtooth plots as the observer moves back and forth through the stack multiple times". No slices/s |
+| DBT | [IHE RAD TF-2 Rev 23.0](https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_TF_Vol2.pdf) §4.16.4.2.2.1.3.9 | "The Image Display shall not skip slices during manual or automatic scrolling"; its note: "if the Image Display is unable to keep up …, then the display will show all slices rather than scrolling faster". A note: "a maximum scrolling rate of at least 25 frames per second for an entire 5 MP display is desirable" |
+| DBT, mammography | [ACR–AAPM–SIIM practice parameter, image quality in mammography](https://gravitas.acr.org/PPTS/DownloadPreviewDocument?DocId=140) (2022, amended 2023) | §V.C.1: "It should not take more than 3 seconds to retrieve an image from online local storage and display it on a workstation" — the only latency number found. §V.B: DBT displays "should incorporate technology to compensate for image blur during scrolling via optimized frame rates", no number |
+| mammography | same, §V.B; IHE RAD TF-2 §4.16.4.2.2.1.1 | displays show "a set of current and prior 4-view mammograms (left and right CC and MLO views) simultaneously"; hanging protocols "tailored to user preferences". No view order is prescribed by either |
+| US, XA cine | [DICOM PS3.3 §C.7.6.5](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.5.html); IHE RAD TF-2 §4.16.4.2.2.6.9 | Recommended Display Frame Rate (0008,2144) and Cine Rate (0018,0040) in frames/s, Frame Time (0018,1063) in ms; IHE: "The default shall be the frame rate specified in the DICOM attributes, if present", no timing requirement |
+| echo | [ASE 2019 comprehensive TTE](https://www.asecho.org/wp-content/uploads/2019/01/2019_Comprehensive-TTE.pdf) §I.A.10 | "higher frame rates are desirable", no number |
+| XA | Badawy et al., Cardiol Res Pract 2018, one centre ([full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC5925206)) | 15 fps cine as the baseline; "10 fps/low" recommended, which "did not impact on the diagnostic utility of the images" |
+
+The [ACR–AAPM–SIIM technical standard for electronic practice](https://gravitas.acr.org/PPTS/DownloadPreviewDocument?DocId=136)
+states no latency or frame rate: "retrievable in a time frame appropriate to the clinical needs" (§III.E.4). No
+published figure was found for non-cardiac ultrasound cine rates, for CC- or MLO-first, or from RSNA or SIIM on
+scroll latency. Two consequences for what is already written here: the 9 slices/s that
+[`adr/stride-is-bandwidth-conservation.md`](adr/stride-is-bandwidth-conservation.md) works with is not a source's,
+and a measured 25–30 fps is three times it; and IHE's DBT rule forbids the skipping that ADR chooses, during
+scrolling.
+
+**Candidate asking patterns.** Each with where it comes from, what it assumes, and the one lab measurement that
+would decide it. A **scroll trace** below is a scripted sequence of on-screen frames, played into the viewer; none is
+built.
+
+1. **Outward from the frame on screen**, alternating below and above, to the whole series. *From* Cornerstone3D
+   `stackPrefetch`. *Assumes* the next frame is as likely below as above, and memory holds the series. *Decides:* the
+   share of frames shown exact when the trace reaches them, against today's index-order fill, on a drilling trace
+   (a sawtooth over a third of the stack) at 25 slices/s, on the five-link total-time links (queue row TOTAL).
+2. **Direction-aware run-ahead**: two either side after a jump, then the frames ahead growing with each single step,
+   to a cap. *From* Cornerstone3D `stackContextPrefetch`, OHIF's default. *Assumes* scrolling is runs of single steps
+   and a jump means a fresh look. *Decides:* the same share on the same trace against pattern 1; it wins only where
+   the link cannot fill the series before the reader turns.
+3. **Coverage first**: ends and middle, then bisection or every k-th frame. *From* Weasis's series order and
+   Cornerstone3D's interleaved volume load. *Assumes* the first move is a jump to anywhere, and a frame near the target
+   helps until the target lands. *Decides:* the time until every frame is within k of one delivered, against the
+   index-order fill, with the fill's total time beside it — the asked-first measurement paid two round trips
+   ([`av1/README.md`](av1/README.md) §The order frames are asked in).
+4. **Velocity-aware look-ahead**: frames ahead spaced by scroll speed. *From* no viewer surveyed; the stride ADR.
+   *Assumes* the reader may scroll faster than the link delivers, and that skipping is allowed — IHE's DBT rule above
+   says it is not. *Decides:* frames/s delivered exact against the trace's 25 slices/s on each link; if every link
+   that matters keeps up, the pattern is not needed.
+5. **Cine look-ahead by frame rate**: play once the frames buffered cover the rest of the run at the clip's rate.
+   *From* cine playback at the DICOM rate (IHE, Weasis, Cornerstone3D's 30 fps default and its wait-then-move-on).
+   *Assumes* Cine Rate or Frame Time is present and the link's frame rate may be below it. *Decides:* frames/s
+   delivered exact against Cine Rate on `us_liver` and `usb_cine` on the five links; where it is above, playing at the
+   first frame does not stall.
+6. **The series on screen first, then the next series**, and in a multi-view study the views of the first hanging
+   before priors. *From* OHIF's study prefetcher (waits for the series on screen), Weasis's thumbnail priority, the
+   ACR and IHE current-and-prior four-view hanging. *Assumes* the hanging is known when the session opens. *Decides:*
+   time to the whole first hanging with current views asked before priors against one fill of both; for four views
+   alone no order shortens it (the av1 measurement cited above).
+7. **The frame on screen above everything, without stopping what is in flight.** *From* Cornerstone3D's request
+   pool (interaction at −5, prefetch at 0, each class sent to its own cap). *Assumes* in-flight prefetch is cheap to
+   finish. *Decides:* already written as the one-queue protocol, [`WIRE.md`](WIRE.md) §Proposed: one queue.
+
+Mapped onto the wire in the next section.
+
+### Asking for a stack: the patterns on our wire
+
+*Theory, 2026-10-28: **nothing here is measured**; each row names the measurement that would decide it.* The target
+client (the owner's, 2026-10-28): a **view worker** owns the frame store, the cache and the paint, knows the frame on
+screen, and posts the downloader its **want** over a `MessagePort`; the downloader turns wants into FoD messages and
+keeps its records, the attempts and the ack rule (§The downloader). Fixed by ADR and not reopened here: priority is
+the client's ask order through a FIFO server ([`adr/reject-server-ordering.md`](adr/reject-server-ordering.md)), no
+wire cancel ([`adr/reject-server-cancel.md`](adr/reject-server-cancel.md)), a shallow client window
+([`adr/client-window-depth.md`](adr/client-window-depth.md)), stride as bandwidth conservation
+([`adr/stride-is-bandwidth-conservation.md`](adr/stride-is-bandwidth-conservation.md)). Out of scope: previews, lossy
+delivery, the encoding. The use cases U1–U5 and levers L1–L4 are WIRE.md's on branch
+[`claude/design-p2-ask-during-fill`](https://github.com/dary-dc/wt-pacs/blob/claude/design-p2-ask-during-fill/docs/WIRE.md);
+the three scroll policies, measured (SCROLLPOLICY), are §What a scroll ahead asks on branch
+[`claude/scroll-policies`](https://github.com/dary-dc/wt-pacs/blob/claude/scroll-policies/docs/WIRE.md). *Draft n*
+marks an idea from an earlier internal draft; none is adopted without its measurement.
+
+**A want** is an ordered list of frames the view worker does not hold, as ascending runs and single frames; it
+replaces the one before. Leaving out what is held (draft 8) means holdings never cross the port. **The wire today**
+([`WIRE.md`](WIRE.md) §FoD messages): `request_frame`, served in ask order; `stream_frames {from?, to?}`, one
+ascending run; `end_stream`. An ask ends a running fill and the downloader re-issues the rest (§The downloader). So
+any order that is not ascending rides only as asks. Fill and on-demand are the two ends:
+
+| pattern | the want | on the wire today | gap | where | deciding measurement |
+| --- | --- | --- | --- | --- | --- |
+| **fill**, one end | the whole series, one run | `stream_frames {}`; the downloader's `fill` is a set, issued as runs from its lowest index still wanted | none | — | built: the total-time links (queue row TOTAL) |
+| **on-demand**, the other end | the frame on screen alone, replaced each step | one `request_frame` a step; the viewer's on-demand mode cancels one still pending (`end_stream`), and an ask already sent stays owed | none | — | built: SCROLLPOLICY's cursor arm |
+| **1 outward**, alternating | c, c+1, c−1, c+2, c−2 … to the series | asks only: no run goes downward or alternates. The downloader sends every ask at once, so the order is fixed on the wire before the first move | G1 | client-only | the survey's (share shown exact on a sawtooth trace at 25 slices/s, against the index-order fill), after G1's |
+| **2 run-ahead by direction**, with the reader model (drafts 1, 5, 7) | after a jump c ± 2, then the window around the new frame, not the path skipped; while stepping, frames ahead growing to a cap with a tail behind (≈ 70/30), sized from reader speed × frame bytes against the measured link; a small warm window after frame 0; a direction change replaces the want | ahead: `stream_frames {from: c+1, to: c+k}`; behind: asks; each ends the run before it | G1, G2, G3 | client-only | as 1, against 1, with draft 11's share painted before the reader leaves; draft 12's blind control on the split and the cap |
+| **3 coverage first** | ends, middle, then bisection or every k-th, then the rest ascending | asks in that order, then a fill: carried today ([`av1/README.md`](av1/README.md) §The order frames are asked in) | G1, for the order to survive a move; G5, for coverage to show | client-only | the survey's (time until every frame is within k of one delivered) |
+| **4 by scroll speed**: stride, settle, gap-fill (drafts 6, 9, 10) | frames ahead spaced by speed; after a dwell (≈ 200 ms) the frame first, then its neighbours; on deceleration the holes nearest the cursor first, the stride ADR's undesigned gap-fill | asks; a settled frame already sent cannot move up, only one not yet sent can | G1, G4 | client-only; IHE's no-skip rule for DBT is the owner's, not the wire's | the survey's (frames/s exact against 25 slices/s; if every link that matters keeps up, nothing to build); a fixed stride and dwell as the blind control |
+| **5 cine by frame rate** | an ascending run from c, the wrap a second run to c − 1; play when what is held covers the rest at the clip's rate | `stream_frames {from: c}`, then `{to: c − 1}`: carried today | a play gate, held frames against the delivered rate | client-only | the survey's (frames/s exact against Cine Rate on `us_liver` and `usb_cine`) |
+| **6 the series on screen first**, then the hanging | wants across series | one process serves one series: another series is another session, competing at the bottleneck (U5) | G6 | **wire** | what two sessions cost each other, then the survey's (the whole first hanging, current before priors, against one fill of both) |
+| **7 the frame on screen above all**, in flight kept | that frame first in the want | an ask ends the running fill (L1); with no fill running, it waits behind what is in flight and at most the window's asks | G7, or none if the want rides as windowed asks (G1) | **wire** for G7; client-only for G1 | G1's decides whether G7 is needed; ASKSTREAM's design B against today if it is |
+
+**A hybrid is a want between the ends**, chosen by modality, study size and link, none of it measured: cine (US, XA)
+is 5; a stack the link fills before the reader's first pass is the fill with the frame on screen asked (today); a
+larger stack or a slower link is 2 or 1 behind a window. Where the series' bytes ÷ the link's rate cross the reader's
+pass is the boundary, and no reader's pass is measured here.
+
+**G1, the ordered want behind a window (client-only).** The downloader takes `fill` as a set and `ask` as one index,
+and since 2026-10-03 sends every ask at once (the client window removed, [`adr/client-window-depth.md`](adr/client-window-depth.md)).
+A FIFO server serves an order sent whole as it was sent, and nothing takes it back. The downloader would keep the
+want and send only `D_min` of it ahead, re-reading it at each new want: what is not yet sent reorders for nothing. Reader speed sets how far the want
+reaches and its split (draft 5), never `D_min`, which stays the link's (that ADR's correction of 2026-08-26).
+`D_min` saturated the link six of six on the native harness (that ADR, E1); in the browser it was never measured.
+**The deciding measurement, and the cheapest here:** the same frames as `request_frame`s held at `D_min` against one
+`stream_frames` run, last frame and bytes, on the five total-time links, interleaved — a lab page and no server change.
+A tie means patterns 1–4 and 7 need nothing from the wire; a loss means ascending stretches go as runs, which an ask
+ends (G7).
+
+**G2, the want's generation (client-only, draft 1).** Today's generation moves only on `cancel`, which also ends the
+stream, fails the asks and clears the records (§Messages), and drops every frame that lands under an older one.
+Draft 1 wants less: drop at once every want not yet sent. A want that replaces the one before does that, and the
+port is ordered, so no counter is needed; the request's generation keeps its meaning. Its worth is G1's: with
+every ask already sent there is nothing unsent to drop.
+
+**G3, orphans (client-only, draft 3).** A frame on the wire when its want is replaced still arrives: the server
+serves what it was asked. The downloader can drop it, decode it behind the want, or decode it and let the view
+worker's cache keep it; today's records cannot tell it from a fill frame and nothing counts it. Behind a window an
+orphan count per reversal is at most what is in flight plus `D_min` (D). Dropping is not free: SCROLLPOLICY's
+re-aimed fill, which drops an earlier run's frames, sent 29–37 % more packets than every step on today's server,
+consistent with that drop and not isolated.
+**Decides:** wasted bytes and decodes per reversal on the sawtooth trace, decoded behind the want against dropped.
+
+**G4, the decoders and the gesture (client-only, drafts 4, 10).** The wire may run ahead of the decoders (§The
+downloader) and the reader pause is proposed, not built. Draft 4, no new ask while every decoder holds `perDecoder`,
+is G1's window counted at the decoders instead of the link; the smaller bound holds. Today one wheel event is one
+step and one step one ask (`client/viewer/viewer.js` `show`); draft 10 puts the gesture-to-index layer in the view
+worker above the want, so touch rate is never ask rate. **Decides:** gesture to paint and compressed bytes queued,
+the window at the link against the smaller of link and decoders, on a 4× CPU cell, where decode binds (§Under a
+throttled CPU).
+
+**G5, the screen before its frame lands (client-only, drafts 2, 9).** The viewer holds the last frame painted while
+its status names the new index (read from `show`). The rule is to choose: hold the previous, blank, block the gesture,
+or paint the held frame nearest the cursor (draft 2). The last shows another frame than the one named, the survey's
+neighbour copy, out of scope unless the screen names the frame it shows: the owner's call. Gap-fill on deceleration
+(draft 9) is pattern 4's want, not a paint rule. **Decides,** with draft 11's metrics: the share of visited frames
+painted exact before the reader leaves them (not built: a trace's on-screen frames against each frame's paint stamp),
+gesture to paint (SCROLLPOLICY's stale and rest, for a scripted cursor), and wasted prefetch bytes (counted nowhere).
+
+**G6, several series in a session (wire).** U5: one process serves one series ([`glossary.md`](glossary.md)), so a
+hanging's second series is a second session. Carrying it in one is an FoD field naming the series and a server that
+serves more than one; two sessions need no wire change and compete at the bottleneck, which is not measured. That
+cost decides first.
+
+**G7, a fill that survives an ask (wire).** L1: today an ask ends the fill; one queue (#96, design B in the design
+branch's WIRE.md) keeps it, and `request_frame` no longer ends a fill. ASKSTREAM read it ahead of design D on the ask
+round-paired, the strict reading undecided; the owner's question 3 there is open. It is needed only where a want mixes runs and asks, which G1 decides. The
+ordering ADR holds either way: the server still serves the client's order.
+
+**Draft 12, the blind control, applies to every estimator above** — the window, the 70/30 split, the cap, the stride,
+the dwell: a constant that matches the estimator ships, the rule [`adr/client-window-depth.md`](adr/client-window-depth.md)
+§Which depth ships already fixes for depth.
 
 ## The decoders
 
@@ -437,9 +1050,10 @@ routes on it; which AV1 decoder takes a payload is `av1.js`'s alone. **Kept, and
 * *A truncated envelope (transport) and an undecodable frame (decoder)* are different failures, not
   one check twice.
 * *Built and not adopted:* groups (`wholeGroups`, `orphaned`, `decoderFor`'s group rule, ~25 lines of
-  `downloader.js`, each decoder's continuity), the preview port (`onPreview`, ~10 lines), `mixed` in
-  `av1.js` (lab/av1/decode/mixed, 4 lines), `recycleAtBytes` (WebKit's 16 MB stall), `openingAsk: false`, and
-  `decode: false` (lab and tests). Each is reached by a clause; none costs a frame that does not use it.
+  `downloader.js`, each decoder's continuity), `recycleAtBytes` (WebKit's 16 MB stall), and
+  `decode: false` (lab and tests). Each is reached by a clause; none costs a frame that does not use it. *Corrected
+  2026-12-01:* the preview port (`onPreview`), `mixed` in `av1.js` and `openingAsk: false`, listed here until then,
+  were removed (last at `014822c5e`; [`client/design.md`](client/design.md), *Settings removed 2026-12-01*).
 
 *The fill's time is unchanged*: the HTJ2K frames through `client/downloader/` as it was before the
 row (`downloader_variant.sh bbdf08b`, decoders included) against the tree, the client state-machine review's harness and cells,
@@ -454,16 +1068,18 @@ Frames that were asked for are taken at once, fill frames at background priority
 waits behind a fill. The harness's consumer checks each frame against the fixture's `.sha256`.
 
 **Where a frame should go next** — the page out of the pixel path, the frame store in the paint worker, an OPFS cache
-behind it — is proposed, theory only, in [`adr/frame-path.md`](adr/frame-path.md).
+behind it — is proposed in [`docs/client/design.md`](client/design.md); the page out of the pixel path is built as a
+variant, `?view=worker`, not timed and not the default (its §3, *Built*). There the consumer runs in the view worker,
+given the `port` the page linked to the downloader, and the page forwards its triggers to it.
 
-`DownloaderClient.connect(url, certHash, { onFrame, onError, fill, openingAsk, survival, … })` →
-`requestExactFrame(index)`, `fill(indices)`, `cancel()`, `stats()`, `close()`. Every delivered frame
+`DownloaderClient.connect(url, certHash, { onFrame, onError, fill, survival, … })` →
+`requestFrame(index)`, `fill(indices)`, `want(indices)`, `cancel()`, `stats()`, `close()`. Every delivered frame
 carries its `generation`; `cancel()` resolves once the downloader has ended the stream and dropped
 that request's work. A refused **fill** frame has no waiter, so it reaches the consumer through
 `onError({ frameIndex, reason, generation })`; a refused *asked* frame rejects its own promise. The
 consumer keeps no timer: the downloader settles every ask. A downloader whose script does not load (a 404, a policy
 refusal, a syntax error) fires only its worker's `error`, which fails `connect` by name rather than leaving it waiting. `url` and `certHash` may be promises;
-the opening fill rides the session URL unless `openingAsk` is `false` (§The opening ask). The page forwards the triggers a
+the opening fill rides the session URL (§The opening ask). The page forwards the triggers a
 worker cannot see — `visibilitychange`, `pageshow`, `freeze`, `resume` — as one message.
 
 ### Closing a client
@@ -476,10 +1092,16 @@ fails ends its worker too.
 
 Before, every closed client left its downloader running: **one renderer thread and 2.5 MB resident
 per client** — 40 clients took the renderer from 10 to 50 threads and 106 to 206 MB, three rounds
-identical ([`../lab/worker-leak/run.mjs`](../lab/worker-leak/run.mjs), Chromium 141 headless); after,
+identical ([`../lab/worker-leak/run.mjs`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/worker-leak/run.mjs), Chromium 141 headless); after,
 10–12 threads and 118–123 MB. **Terminating the decoders from the downloader as well strands it**:
 10–12 of 40 downloader workers stayed alive, script dead, thread and memory held — a race
 `client/contract/drive_page.cjs` checks for by counting leftover workers after every page.
+
+**The check still trips, rarely, with the decoders left alone** (2026-10-30, the gate's four browser rigs repeated in a
+shared 4-core container): 1 of 15 runs left one downloader alive after its client closed, 3 of 15 with four busy loops
+on the cores, always in `dispatch`, from a different clause each time it was traced; 1 of 20 loaded on a tree before
+[`docs/client/evidence/spanning-small-gaps-in-the-misses.md`](client/evidence/spanning-small-gaps-in-the-misses.md) §Experiment 1's `span`. The first traced clause alone: 0 of 100 loaded. Not fixed:
+[`docs/client/evidence/spanning-small-gaps-in-the-misses.md`](client/evidence/spanning-small-gaps-in-the-misses.md) §Experiment 1: independent review.
 
 ## Capabilities
 
@@ -667,7 +1289,7 @@ Both variants were mutated and moved as they should: `shared` given a transfer l
 ### The downloader variant during a fill, against direct
 
 Does the downloader worker lengthen the per-frame interval during a fill, against a client on the
-page feeding the same decoders? [`../lab/decode-tail/`](../lab/decode-tail/run.mjs) `page.js`
+page feeding the same decoders? [`../lab/decode-tail/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/decode-tail/run.mjs) `page.js`
 is the product path, `direct.js` the same TS transport on the page feeding the same `decoder.js`
 workers by the same rule, so the downloader worker is the only difference. Driverless Chromium,
 loopback, the 87-frame colour and 16-bit sets, 7 rounds interleaved, medians:
@@ -733,7 +1355,8 @@ to one ask moves the median only when it crosses a 16.7 ms line.
 
 The product's page (queue row VIEWER), built on the downloader, the decoders, the frame check and the painter
 together ([`../client/README.md`](../client/README.md) §The viewer). It opens with the whole series as the opening
-fill and paints each frame as it arrives. Frames stay in memory, because the cache seam is still open (§Open).
+fill and paints each frame as it arrives. Frames stay in memory on the page by default; in the view worker under
+`?view=worker` ([`docs/client/evidence/frame-store-owner.md`](client/evidence/frame-store-owner.md) §3, *Built*); the page stays the default by §7's run of 2026-10-30. Behind both, the downloader keeps each frame's coded bytes (since 2026-12-01, [`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11).
 
 **The page check holds it** on the three series the DICOM-to-bundle ingest (queue row 89, INGEST) made from the lab's sets, each as HTJ2K and as AV1:
 `ct_nlst` (a windowed, signed CT, 76 frames), `us_liver` (an RGB cine, 70 frames, cine run) and `dbt12_ea1141`
@@ -859,8 +1482,9 @@ refuse on and dropped it (`an_opening_ask_is_served_behind_the_accept`).
 rounds a variant at 40, 80 and 160 ms, interleaved, against a ±0.2 spread on milestones it does not touch:
 41 ms at 40, 178 at 160. Re-run 2026-10-02 (PUSH), 14 rounds Williams-ordered: −1.06 at 1×, **−1.52 at
 4×**, and −1.9 / −1.8 with the URL inlined ([`../lab/page-open/README.md`](../lab/page-open/README.md) §The push in a browser, at 4×). **On by default** since 2026-10-02 (a measured win with no cell against it):
-`--opening-ask false` on the server and `openingAsk: false` on the client turn it off, together — a client
-that sends it to a server that ignores it gets no frame. The URL carries one contiguous run, and no
+`--opening-ask false` on the server turns it off; the client always sends it (its `openingAsk: false` was removed
+2026-12-01), so a client gets no opening fill from a server run with the flag off. A dial that carries a fill
+arms the silence watch as it opens (fixed 2026-12-01: a re-dial carrying the remainder was never judged silent). The URL carries one contiguous run, and no
 host but this box's relay has served it. Both clients carry it, the WASM one since row 265
 (2026-10-16; until then its downloader adapter asked the opening fill on the control stream). Two clauses hold it (honoured and optional; a
 malformed ask leaves the session serving). A re-dial puts the fill's remainder in the new URL too.
@@ -1148,7 +1772,7 @@ triggers are covered by clauses, not by this campaign.
 WebKit bug 319879 (Safari 26 on macOS): the server answers the CONNECT with 200 and `ready` never
 settles. **Not WebKit's alone**: `series-server --hold-sessions`, a lab flag, takes each CONNECT and never
 answers, and a bare `new WebTransport`, the TS and WASM clients and the downloader all stayed pending
-past 180 s in Chromium 141 ([`../lab/dial-deadline/`](../lab/dial-deadline/README.md)) — neither
+past 180 s in Chromium 141 ([`../lab/dial-deadline/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/dial-deadline/README.md)) — neither
 Chromium nor QUIC's idle timeout ends it. An overloaded server that stalls a CONNECT does the same.
 
 **The deadline.** The TS and WebSocket clients take `dialMs`: a dial whose `ready` has not settled is
@@ -1234,7 +1858,7 @@ The frame path, the store and the planner are untouched; the wire mapping is [`W
   clauses and *a frame slow on its own stream holds no other* listed as not applicable; five race
   clauses (QUIC first, TCP first, QUIC refused, the opening fill when either wins); `run_wire.sh` runs refusals and an
   ask during a fill over the WebSocket, raw and through the downloader.
-* **The loopback smoke** ([`../lab/tcp-fallback/`](../lab/tcp-fallback/README.md)): every frame
+* **The loopback smoke** ([`../lab/tcp-fallback/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/tcp-fallback/README.md)): every frame
   bit-exact over WebTransport, WebSocket and the race, 3 rounds interleaved. No performance claim
   ([`rig-limits.md`](rig-limits.md) §3). **On loopback the WebSocket wins the race**, 57–58 of 60 dials
   (headless Chromium, debug and release server, 200 ms apart): with the round trip near zero the
@@ -1245,7 +1869,7 @@ The frame path, the store and the planner are untouched; the wire mapping is [`W
   **−1.03 to −1.09 round trips to the first frame**, every paired round: −43.6 ms at 40 (7/7), −83.8
   at 80 (10/10), −164.3 at 160 (7/7), the fill's end the same. The opening ask taken from the upgrade, for
   every WebSocket client. On by default, like the opening ask; the race puts it on the WebSocket's URL alone
-  ([`../lab/tcp-fallback/`](../lab/tcp-fallback/README.md) §The opening ask in the upgrade's URL).
+  ([`../lab/tcp-fallback/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/tcp-fallback/README.md) §The opening ask in the upgrade's URL).
 
 **Before it is enabled anywhere**: a device check of the iOS stall and of recycling. **What the shaped
 A/B on the workstation should measure**, variants interleaved: (1) a fill's wall time and per-frame
@@ -1278,8 +1902,15 @@ Each item below is the owner's to decide, and is tracked here.
   adopted by a fixed bar ([`decode/README.md`](decode/README.md) §Not yet tried, P-COPY; *Net protocols*, COPYRGB).
 * **The cache seam** (an interface, in-memory and OPFS behind it; whether it holds compressed or
   decoded frames is to be evaluated — and "all frames decoded" cannot mean all resident on a phone) and
-  the paint sink — the sink is built (§Paint), the cache seam is not. An OPFS cache must be evictable on WebKit ([`CLIENTS.md`](CLIENTS.md)
-  §On WebKit). A design for both is proposed in [`adr/frame-path.md`](adr/frame-path.md).
+  the paint sink — the sink is built (§Paint). *Superseded 2026-12-01*: the cache is the downloader's, coded bytes in
+  OPFS ([`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11); what follows is the decoded cache it
+  replaced, removed then (in history at `claude/eval-release` `709c3096`). An OPFS cache must be evictable on WebKit ([`CLIENTS.md`](CLIENTS.md)
+  §On WebKit). A design for both is proposed in [`docs/client/design.md`](client/design.md); the cache itself (window, layout,
+  quotas, failure modes) in its §Proposed: the client cache in OPFS, **built 2026-10-27** behind the page
+  (`client/view/store-worker.js` (removed 2026-12-01, last at `709c3096`)), and since 2026-10-30 behind the view worker's frame store alone (its §The core, assembled):
+  decoded frames checked `true`, re-checked on read, no frame of a series on disk decoded again. Measured 2026-10-27
+  on the page: a reopen beats a fetch and Chromium evicts by the rule; the memory window bounds nothing and Gecko evicts
+  nothing. Fixed 2026-10-28: Gecko evicts by the rule; the window still bounds nothing, the decoder workers holding each frame. Its questions 2 and 6 stay open.
   *Where the page fails without it* (queue row 273, 2026-10-16): not on the dev host. Headless Chromium 141 and
   Firefox 157.0.1 each filled 8 GiB of decoded frames (1 024 × 2048², 16-bit, 3 of 3), ten times `dbts_b1`, the
   largest series [`FIXTURES.md`](FIXTURES.md) names (812.5 MiB decoded). So by the row's rule nothing is built.
@@ -1301,9 +1932,9 @@ Each item below is the owner's to decide, and is tracked here.
   check before enabling, the recycling cost, the shaped A/B).
 * **Known defects** — each found by reading the code (2026-10-16 review), not reproduced as first written here. *Corrected
   2026-10-18:* one fixed, one shown not reachable:
-  * *Fixed 2026-10-18.* `refill: "ask"` on the WASM client: the async `requestExactFrame` reached the wire after the
+  * *Fixed 2026-10-18.* `refill: "ask"` on the WASM client: the async `requestFrame` reached the wire after the
     sync `fillFrames`, so the server ended the fill it had just started and nothing re-asked the rest until the stall
-    timer (`client/transport/downloader.js:235–236`). The WASM ask is now on the wire before `requestExactFrame`
+    timer (`client/transport/downloader.js:235–236`). The WASM ask is now on the wire before `requestFrame`
     returns, as the TypeScript one is: `anAskIsOnTheWireBeforeItReturns` ([`CLIENTS.md`](CLIENTS.md) §The contract
     suite), which read `stream_frames,request_frame` on WASM before. Seen at the session, not through the downloader.
   * *Not reachable, 2026-10-18 (row 286).* A `set_nodelay` or keep-alive failure on one accepted socket counts as an

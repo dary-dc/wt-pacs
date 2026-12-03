@@ -14,7 +14,7 @@ async function frame(set, spec) {
   const bytes = new Uint8Array(await (await fetch(`frames/${set}.raw`)).arrayBuffer());
   const pixels = new SharedArrayBuffer(bytes.length);
   new Uint8Array(pixels).set(bytes);
-  const View = spec.components === 3 || spec.bits <= 8 ? Uint8Array : spec.signed ? Int16Array : Uint16Array;
+  const View = spec.components === 3 || spec.bits <= 8 ? (spec.signed ? Int8Array : Uint8Array) : spec.signed ? Int16Array : Uint16Array;
   const f = { pixels, width: spec.width, height: spec.height, bits: spec.bits, components: spec.components, signed: spec.signed };
   frames.set(set, { f, samples: new View(pixels) });
   return frames.get(set);
@@ -67,7 +67,8 @@ globalThis.time = async (set, spec, display, css, newFrame) => {
     c.style.width = `${css.w}px`;
     c.style.height = `${css.h}px`;
     document.body.append(c);
-    const p = new Painter(c);
+    // The bench's figures were taken settling by the read: README §What it costs.
+    const p = new Painter(c, { settle: "read" });
     await p.renderer;
     timed.set(key, { p, current: null });
   }
@@ -79,6 +80,45 @@ globalThis.time = async (set, spec, display, css, newFrame) => {
   const page = performance.now() - t0;
   const { ms, uploaded } = await p;
   return { page, worker: ms, roundTrip: performance.now() - t0, uploaded };
+};
+/**
+ * The claim: a frame wider or taller than the renderer can upload and window whole is refused by name, the canvas
+ * cleared so the frame before it does not stand in for it; a frame at the limit paints.
+ */
+globalThis.limits = async () => {
+  const { start, paint } = await import("./paint-worker.js");
+  const canvas = new OffscreenCanvas(4, 4);
+  start(canvas, () => {});
+  const gl = canvas.getContext("webgl2");
+  const largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
+  const display = { photometric: "MONOCHROME2", voi: { center: 128, width: 256, function: "LINEAR" }, view: { fit: true } };
+  const white = (width, height) => {
+    const pixels = new SharedArrayBuffer(width * height);
+    new Uint8Array(pixels).fill(255);
+    return { pixels, width, height, bits: 8, components: 1, signed: false };
+  };
+  const centre = () => {
+    const p = new Uint8Array(4);
+    gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+    return p[0];
+  };
+  const outcome = async (frame, same = false) => {
+    try {
+      await paint({ frame, same, display, width: 4, height: 4, dpr: 1 });
+      return { painted: true, centre: centre() };
+    } catch (e) {
+      return { painted: false, reason: e.message, centre: centre() };
+    }
+  };
+  const wide = white(largest + 1, 1);
+  return {
+    largest,
+    before: await outcome(white(4, 4)),
+    wide: await outcome(wide),
+    wideAgain: await outcome(wide, true),
+    tall: await outcome(white(1, largest + 1)),
+    edge: await outcome(white(largest, 1)),
+  };
 };
 globalThis.ready = true;
 </script>

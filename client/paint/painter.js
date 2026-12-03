@@ -6,10 +6,12 @@ export class Painter {
   #pending = new Map();
   #lost = null;
   #last = null;
+  #settle;
 
-  /** `renderer` resolves to the WebGL renderer string, or rejects with why nothing can be painted. */
-  constructor(canvas, { onLost = () => {} } = {}) {
+  /** `renderer` resolves to the WebGL renderer string, or rejects with why nothing can be painted; `lab.settle`, a lab's. */
+  constructor(canvas, { onLost = () => {}, lab = {} } = {}) {
     this.#canvas = canvas;
+    this.#settle = lab.settle;
     this.#worker = new Worker(new URL("./paint-worker.js", import.meta.url), { type: "module" });
     const offscreen = canvas.transferControlToOffscreen();
     this.renderer = new Promise((resolve, reject) => {
@@ -30,13 +32,13 @@ export class Painter {
         const p = this.#pending.get(data.id);
         this.#pending.delete(data.id);
         if (data.error) p.reject(new Error(data.error));
-        else p.resolve({ ms: data.ms, uploaded: data.uploaded, pixels: data.pixels });
+        else p.resolve({ ms: data.ms, uploaded: data.uploaded, pixels: data.pixels, drawn: data.drawn });
       };
     });
     this.#worker.postMessage({ kind: "start", canvas: offscreen }, [offscreen]);
   }
 
-  /** At the canvas's CSS size × devicePixelRatio; `read` returns the RGBA, rows top-down. README §The contract */
+  /** At the canvas's CSS size × devicePixelRatio, a null `frame` as the cleared canvas; `read` returns the RGBA, rows top-down. README §The contract */
   paint(frame, display, { read = false } = {}) {
     if (this.#lost) return Promise.reject(new Error(this.#lost));
     const dpr = self.devicePixelRatio || 1;
@@ -45,12 +47,12 @@ export class Painter {
     const id = this.#next++;
     // A SharedArrayBuffer arrives in the worker as a new object each time, so sameness is decided here.
     const l = this.#last;
-    const same = l !== null && l.pixels === frame.pixels && l.width === frame.width && l.height === frame.height &&
+    const same = l !== null && frame !== null && l.pixels === frame.pixels && l.width === frame.width && l.height === frame.height &&
       l.bits === frame.bits && l.signed === frame.signed && l.components === frame.components && l.byteOffset === frame.byteOffset;
     this.#last = frame;
     return new Promise((resolve, reject) => {
       this.#pending.set(id, { resolve, reject });
-      this.#worker.postMessage({ kind: "paint", id, frame, same, display, width, height, dpr, read });
+      this.#worker.postMessage({ kind: "paint", id, frame, same, display, width, height, dpr, read, settle: this.#settle });
     });
   }
 

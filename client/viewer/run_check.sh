@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The viewer's page check in headless Chromium on a series the gate can make, filled with a cine and on demand, on each
-# client: the contract's 16-bit grey codestream three times, with its digest. The cross-codec arm and Firefox need the DICOM ingest's bundles:
+# client, and the downloader's cache across tabs: the contract's 16-bit grey codestream three times, with its digest.
+# The cross-codec arm and Firefox need the DICOM ingest's bundles:
 # client/README.md §The viewer.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -25,4 +26,10 @@ for client in ts wasm; do
   node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --cine
   node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --fill 0
 done
+# The downloader's cache across tabs: docs/client/evidence/cache-plan.md §11.6, test 13.
+node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --cine --tabs
+# The resolution preview, a level series beside the exact one: client/README.md §Deliveries.
+node client/viewer/level-check.mjs
+# Several series of one host, ?series=<id>: client/README.md §The viewer, *Several series*.
+node client/viewer/series-check.mjs
 echo "SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)"
