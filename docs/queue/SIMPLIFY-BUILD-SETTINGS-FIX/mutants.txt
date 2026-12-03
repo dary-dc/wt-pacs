@@ -1,0 +1,31 @@
+KILLED: runEnd crossing a gap (exit 1; node client/transport/downloader.test.mjs)
+    FAIL an ascending want is one run ([], asks 10,11,12,13)
+    TypeError: w.onFill is not a function
+KILLED: waiting for a head 4 ahead (exit 1; node client/transport/downloader.test.mjs)
+    FAIL the head and what the old run did not hold are asked, while that run may still be in flight ()
+    TypeError: w.owed.shift(...) is not a function
+KILLED: no head release (exit 1; node client/transport/downloader.test.mjs)
+    1 failed
+    FAIL remainders after the ask, its head, its landing:  |  | 3-6, not  | 3-6 | 3-6
+KILLED: no opening run (exit 1; node client/transport/downloader.test.mjs)
+    3 failed
+    FAIL one frame rides the dial (null, asks )
+    FAIL three ascending ride it (null)
+    FAIL an empty store's first dial carries the run 0-3 (null)
+KILLED: the 12-bit route to WebCodecs (exit 1; node client/decode/av1.test.mjs)
+    4 of 721 failed
+    FAIL choice: a 12-bit payload never reaches WebCodecs (probe g12,webcodecs; decoded)
+    FAIL second decode: a first decode names dav1d as its route (probe g12,webcodecs; av1-webcodecs)
+    FAIL second decode: after dav1d over 10 bits, none (probe g12,webcodecs; av1-webcodecs)
+KILLED: the 12-bit refusal unnamed (exit 1; node client/decode/av1.test.mjs)
+    1 of 721 failed
+    FAIL route: a 12-bit frame goes to dav1d alone, WebCodecs untouched, the depth named (dav1d; av1-dav1d; undefined)
+KILLED: the levers' refusal removed (exit 1; node lab/viewer/levers.test.mjs)
+    FAIL: {"opts":"{\"waitAhead\":4}"}: null
+    FAIL: {"opts":"{\"refill\":\"ask\"}"}: null
+    2 failed
+KILLED: adopt() without watch() (exit 1; bash client/contract/run_browser.sh)
+      FAIL: survival: the second silence is judged against twice stallMs (third dial NaN ms after the second, stallMs 200)
+      FAIL: survival: sessions that never deliver end in the owed frames named (0 named, 2 dials)
+      FAIL: survival: after 3 re-dials since the last frame (2 dials)
+      FAIL: survival: the second silence is judged against twice stallMs (third dial NaN ms after the second, stallMs 200)
