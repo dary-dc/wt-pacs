@@ -397,7 +397,8 @@ function toCache(index, bytes, ahead) {
  */
 function serveKept() {
   if (!cache) return;
-  const owed = (i) => order.has(i) || ["queued", "reading"].includes(records.get(i)?.state);
+  // Frames the wire owes take no decoder until they land: counted, they would leave the decoders idle meanwhile.
+  const owed = (i) => (order.has(i) && cache.has(i)) || ["queued", "reading"].includes(records.get(i)?.state);
   // In groups, a decoder's chain needs its group read whole: the bound slowed the fill, cache-plan.md §11.16.
   const take = cfg.decode && groupLength() === 1 ? decoders.length * cfg.perDecoder : Infinity;
   const next = decodeOrder.filter(owed).slice(0, take);

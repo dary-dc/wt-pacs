@@ -1506,5 +1506,17 @@ async function aFrameFromTheWireIsKept() {
 }
 if (built) await aFrameFromTheWireIsKept();
 
+/**
+ * Test S10: at G = 1, kept frames fill idle decoders while the want's head is still on the wire: frames the wire owes do
+ * not count against the read bound. Want 0-19, 10-19 kept, the wire silent. Mutant: wire frames counted (review B1).
+ */
+async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
+  const { dispatched } = await cacheWorld("scroll-half", await storeHolding(range(10, 20)), { decoders: 3, perDecoder: 2 });
+  await onmessage({ data: { kind: "want", indices: range(0, 20) } });
+  await tick();
+  check(dispatched().sort((a, b) => a - b).join() === range(10, 16).join(), `kept 10-15 with the decoders while 0-9 are owed (${dispatched()})`);
+}
+if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
+
 console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, the scroll's backlog: ok");
 process.exit(failed ? 1 : 0);
