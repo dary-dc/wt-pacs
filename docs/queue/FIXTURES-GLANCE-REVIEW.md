@@ -1,9 +1,12 @@
-state: blocked
+state: held
 started: 2026-12-03 02:27 UTC
 heartbeat: 2026-12-03 02:54 UTC
 by: Pz4rwQcr
 outputs: claude/fixtures-at-a-glance 8d084f19b (fixes) and cc0e14c61 (docs/lines/release.md); findings and the PR body in docs/queue/FIXTURES-GLANCE-REVIEW/pr-body.md; no PR
 ## Resume
+Held 2026-12-03 09:55 UTC by COORDINATION-CHECK: the release's cutoff (Amendment 8) passed with the PR unopened, and RELEASE-REVIEW
+claimed at 09:27, so it cannot merge into claude/eval-release before PR 450. The release goes without `docs/studies.md`
+(PR 450's body names it as left out); the review stands, and the coordinator opens and merges the PR after PR 450.
 Blocked on the PR only: this session's permission layer refused opening it (POST pulls), not retried. The review is
 complete and the gate is green on cc0e14c61. Owed: a session or the owner opens the draft PR from
 claude/fixtures-at-a-glance into claude/eval-release with pr-body.md as its body; if the branch and the release tip are

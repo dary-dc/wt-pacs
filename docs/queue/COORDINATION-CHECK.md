@@ -83,3 +83,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: PR 478 must merge before RELEASE-REVIEW claims (09:30 at the latest), else the scroll fix waits for PR 450.
 * RELEASE-REVIEW not claimed; merges since 05:51 (477, 479) came before any claim. Open PRs 478 and 473 each have a reviewing row (473 stays out by its rule); no review names an unfixed blocker.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-03 09:55 UTC
+* Done since 07:51: SCROLL-BACKLOG-FIX-REVIEW (PR 478 merged 07:52, the release tip bd36b2be1), DEVICE-ROUND-MOBILE (kit on its branch, no PR), FIXTURES-PHILIPS (no PR: refused), LARGE-PREVIEW-THEORY, ROUND2-HARNESS-FIX.
+* RELEASE-REVIEW claimed 09:27 on bd36b2be1; nothing has merged into `claude/eval-release` since 07:47. Amendment 7 still holds: no route changed since 07:39.
+* Running: RELEASE-REVIEW (gate rerun, heartbeat 09:48), PREVIEW-RUN (counted run to about 12:00), FIXTURES-PHILIPS-REVIEW (claimed 09:47), DEVICE-ROUND-RELEASE (local). No `started` row is 2 h without a commit.
+* At risk: RELEASE-REVIEW (latest 12:30) has the gate rerun and PR 450's body left; THURSDAY-BRIEF waits on it or 13:00.
+* At risk: FIXTURES-PHILIPS-REVIEW's PR is unopened (refused) and cannot merge into `claude/eval-release` before PR 450 (Amendment 8): its verdict waits for the coordinator.
+* Open PR 473 has its reviewing row (stays out by its rule); no review names an unfixed blocker.
+* Changed: FIXTURES-GLANCE-REVIEW held (its PR unopened at the cutoff; the release goes without `docs/studies.md`, merged after PR 450). Nothing marked stalled, no row moved, no status file removed.
