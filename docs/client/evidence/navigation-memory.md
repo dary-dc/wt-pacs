@@ -228,9 +228,14 @@ counted after the fill, to the pause:
 | cine 90 s, G 8 | 821–867 | 7 812–9 650 | 3 214–9 650 | 803–808 |
 | control, `dbts_a1` held whole, cine 90 s | 0 | 563–564 | 373–394 | 357–361 |
 
-* **The cause is shown, on this host.** With shared frames every decode past the window adds 16.8 MiB of PSS (cine 10 s, all three
-  rounds; a frame is 16.25 MiB), and it stays until a collection: one fired on its own 1 to 3 times in each 90 s load, at 2.4 to
-  9.1 GB, none within 10 s. Transferred frames decode as many (884–901) and stay at 0.85–1.0 GB; the forced collection brings every
+* **The cause is shown, on this host.** With shared frames every decode past the window adds 16.5–16.8 MiB of PSS (G 1, the 30 s
+  and 90 s loads up to their first collection; a frame is 16.25 MiB; the 10 s loads give 17.0–19.6, their few decodes carrying the
+  cine's start), and it stays until a collection. In every shared load still in its cine 30 s after the navigation (cine 30 s
+  round 2, every 90 s load, G 1 and G 8) the first collection came between the samples at 30.3–34.5 s and 32.4–36.5 s, from
+  4 368–5 538 MiB; later ones from 1.5 to 8.7 GiB; round 1's 9 141 MiB was collected only after the pause; none within 10 s.
+  The common ~31 s points to a timer rather than a size (*theory*, not established); a phone decoding 8–10 frames a second would
+  pile about 31 × 8–10 × 17 MiB = 4.2–5.3 GiB before it (*derived*). (*Corrected 2026-12-03*, MEMORY-CHURN-CLOUD-FIX m1, m2: this
+  said "16.8 MiB a decode (cine 10 s, all three rounds)" and a collection "1 to 3 times in each 90 s load, at 2.4 to 9.1 GB".) Transferred frames decode as many (884–901) and stay at 0.85–1.0 GB; the forced collection brings every
   arm back to the fill's level, so what piled up was garbage, not held. Predictions 1, 3, 4 and 5 held; 2 held but for "nothing
   triggers": something does, late (which, not established).
 * G 8 holds about 250 MiB more than G 1 after the collection (803–808 against 441–454; its store keeps two whole groups); per decode it
