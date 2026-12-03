@@ -1,11 +1,10 @@
 state: started
 started: 2026-12-03 18:06 UTC
-heartbeat: 2026-12-03 18:07 UTC
+heartbeat: 2026-12-03 18:15 UTC
 by: SYLaDaLk
 outputs: claude/window-strip (PR 481)
 ## Resume
-Pushed claude/window-strip 40c7d93fb: B1 (#bar.unfolded #counts wraps, each count whole), M1 (a ResizeObserver keeps the line above an unfolded bar,
-the counts re-written on any unfold), N1 (cache.kept() = listed), N2 (the level case asks frame 0's whole; the `% n` mutant now killed).
-Next: client/viewer/check.mjs --strip gains a Pixel 7 pass (tap, counts within 412 px, line above the bar; tap again); run it, mutate it (revert
-the CSS), pictures folded/unfolded at 412 and 1280 into docs/queue/WINDOW-STRIP-FIX/, scripts/gate.sh --quick, the line doc, PR 481's body.
+Pushed claude/window-strip: 40c7d93fb the fix (B1, M1, N1, N2); 3094804db check.mjs --strip's Pixel 7 pass (both mutants fail it);
+then cache.js within the comment budget; 2a2e071cf README and docs/lines/client.md. Running: scripts/gate.sh --quick on the tip.
+Next: pictures (scratchpad shots.mjs: node shots.mjs /home/user/ws 200 <out>) into docs/queue/WINDOW-STRIP-FIX/, PR 481's body section, done.
 ## Result
