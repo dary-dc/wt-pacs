@@ -185,3 +185,27 @@ NODE_PATH=$(npm root -g) node lab/viewer/navigation-memory.mjs 6 [--view worker]
 NODE_PATH=$(npm root -g) node lab/viewer/navigation-memory.mjs 6 --view page,page,worker,worker,page,page --json   # §2.1, on dbts_b1-q8-g8
 NODE_PATH=$(npm root -g) node lab/viewer/navigation-memory-minimal.mjs sab main
 ```
+
+## 7. Within one load: a cine past the window (MEMORY-CHURN-CLOUD, 2026-12-03)
+
+**Question** (ROUND2-MEMORY-READ's hypothesis, `claude/work-ledger:docs/queue/ROUND2-MEMORY-READ.md` item 3): when the memory window
+holds less than the series, does a cine on the release's view worker pile up the frames it decodes again, and are the shared
+buffers the cause? §1–§3 are about memory left *across* loads; this is memory *within* one.
+
+**Rig** (`lab/viewer/memory-churn.mjs`): `claude/eval-release` `c5b811b9b`, a fresh headless Chromium a load, the series served by
+`scripts/demo-pair.sh`; the fill, then the cine (the page's own button) for the arm's seconds, then paused, 5 s, then a collection
+forced in the page and in every worker (`--js-flags=--expose-gc`). Every 2 s: the PSS of every renderer and the frames decoded so
+far (the status line's exact, not-exact and no-digest counts). Arms, each once a round, the order rotated and reversed by round:
+`dbts_b1-q8-g1` (window 15 of 50 frames, 17 MB a frame) with cine off (30 s idle), 10, 30 and 90 s; the same 90 s with
+`pixels: "transfer"`; `dbts_b1-q8-g8` 90 s; and the control, `dbts_a1-q8-g1` 90 s (56 frames of 4 MB, 228 MB: the window holds it whole).
+
+**Predictions** (*theory*, written before any row):
+
+1. Cine off, and the control: flat after the fill, and no frame decoded after it in the control.
+2. Cine on `dbts_b1`: about one decode a step once the window slides (35 of 50 frames lie outside it), so up to 10 decodes a second
+   at the 10 frames a second the page plays a series without a frame time; PSS grows by about 17 MB a decode until a collection
+   fires, which nothing large on the V8 heap triggers: 10 s, +1 to 2 GB; 30 s and 90 s, more, until the 10 GiB stop.
+3. `pixels: "transfer"`: an `ArrayBuffer` counts as external memory, so collections fire and PSS stays near cine off.
+   **If it grows like the shared arm, the shared buffers' accounting is not the cause.**
+4. The forced collection brings every `dbts_b1` arm back near cine off: what piled up is unreferenced, not held.
+5. G 8 as G 1, per frame decoded.
