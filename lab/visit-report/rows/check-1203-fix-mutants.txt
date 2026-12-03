@@ -1,0 +1,6 @@
+# VISIT-REPORT-FIX mutants of the receiver, each one run of check.mjs (FAIL lines = killed)
+cap: exit 1; FAIL: a body over 4 KiB is refused;
+origin: exit 1; FAIL: a POST from another site's page is refused and not kept;FAIL: an opaque Origin is refused;FAIL: a body holding a control byte is not kept;FAIL: a body that is not a report is not kept;FAIL: a report from the page's own origin with quotes and backslashes stays one line, escaped;FAIL: the largest report the receiver keeps is kept;
+keep: exit 1; FAIL: a body holding a control byte is not kept;FAIL: a body that is not a report is not kept;FAIL: a report from the page's own origin with quotes and backslashes stays one line, escaped;FAIL: the largest report the receiver keeps is kept;FAIL: a GET offers and keeps nothing;FAIL: a burst from one address is cut: 1 of 40 kept;
+rate (before the timed check): exit 0, survived
+rate: exit 1; FAIL: 30 s later, 30 more from new addresses: 30 kept, the host's 6 a minute;

@@ -115,10 +115,13 @@ run 1 bash server/scripts/gen_dev_cert_test.sh
 run 1 node client/paint/voi.test.mjs
 run 1 node client/view/controller.test.mjs
 run 1 node client/view/window.test.mjs
+run 1 node client/viewer/list.test.mjs
 run 1 node client/viewer/pair.test.mjs
 run 1 node client/viewer/pair-source.test.mjs
 run 1 node client/viewer/screen.test.mjs
+run 1 node client/viewer/strip.test.mjs
 run 1 node client/viewer/slider.test.mjs
+run 1 node client/viewer/visit-report.test.mjs
 run 1 node client/view/depth-cut.test.mjs
 run 1 node client/view/view.test.mjs
 run 1 node client/view/view-worker.test.mjs

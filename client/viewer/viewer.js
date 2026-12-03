@@ -4,8 +4,9 @@ import { now } from "/client/view/clock.js";
 import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View } from "/client/view/view.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
-import { buttonOf, labelOf, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
+import { labelOf, losslessAskable, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
+import { choice, choose, deviceOf, download, offered, reportOf, send, softwareRenderer } from "/client/viewer/visit-report.js";
 
 const q = new URLSearchParams(location.search);
 const canvas = document.getElementById("view");
@@ -13,10 +14,17 @@ const statusEl = document.getElementById("status");
 const markEl = document.getElementById("mark");
 const qualityEl = document.getElementById("quality");
 const losslessEl = document.getElementById("lossless");
+/** Set once the exact series is connected: the lossless button shows only then. */
+let exactConnected = false;
 const overlayEl = document.getElementById("overlay");
 const barEl = document.getElementById("bar");
 const sliceEl = document.getElementById("slice");
+const askEl = document.getElementById("ask");
+const sendingEl = document.getElementById("sending");
+const sendEl = sendingEl.querySelector("input");
 statusEl.onclick = qualityEl.onclick = (e) => unfoldOnTap(barEl, e);
+// The strip's line takes its room from the picture before the view is sized.
+document.body.classList.toggle("strip", q.get("strip") === "1");
 // Only a host of several series opens one by `?series=`, and its `/` is their list.
 document.getElementById("list").hidden = !q.has("series");
 // Beside the metadata, not after it, since the downloader's start carries the decoder: client/README.md §The viewer, *Opening*.
@@ -99,10 +107,12 @@ let userVoi = null;
 let pose = FIT;
 let invert = false;
 let view = null;
+const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, metrics: null, sending: false, asked: false, polled: false };
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
 
 function fail(why) {
   errors.push(why);
+  askOnce();
   status();
 }
 
@@ -112,11 +122,13 @@ const on = {
   progress: (p) => ((progress = p), status()),
   shown: (s) => {
     shown = s;
+    visit.firstPictureMs ??= s.firstShownMs;
     const mark = markOf(s);
     markEl.className = mark.className;
     markEl.textContent = mark.text;
     showQuality(s);
     follow(view.current);
+    askOnce();
     status();
   },
   withheld: ({ i }) => {
@@ -141,13 +153,13 @@ function showQuality({ quality, about }) {
   const label = labelOf(quality);
   qualityEl.className = label.className;
   qualityEl.textContent = label.text;
-  losslessEl.textContent = buttonOf(quality);
+  losslessEl.hidden = !exactConnected || !losslessAskable(quality);
   if (!overlayEl.hidden) overlayEl.textContent = about ? overlayText(about, quality, meta.lossy) : "";
 }
 overlayEl.hidden = q.get("overlay") !== "1";
 
 function status() {
-  const soft = /swiftshader|llvmpipe|software|basic render/i.test(rendererName) ? " (software)" : "";
+  const soft = softwareRenderer(rendererName) ? " (software)" : "";
   const routes = Object.entries(progress.seen.routes).map(([p, k]) => `${p} ${k}`).join(", ") || "none yet";
   statusEl.textContent = [
     `frame ${(view?.current ?? 0) + 1} of ${n}`,
@@ -224,6 +236,9 @@ if (q.get("metrics") === "1") {
   pollMetrics();
 }
 
+// `?strip=1`: the window live; off, its module is not even loaded.
+if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), document.getElementById("counts"), barEl, view));
+
 /** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
 async function connectExact() {
   const opts = {
@@ -236,12 +251,16 @@ async function connectExact() {
   };
   try {
     await view.connectExact(pair.transport.wt_url, pair.transport.cert_sha256, opts);
-    losslessEl.hidden = false;
+    exactConnected = true;
+    losslessEl.hidden = !losslessAskable(qualityEl.className);
   } catch (e) {
     fail(`lossless: ${e.message}`);
   }
 }
-losslessEl.onclick = () => (/lossless|asking/.test(qualityEl.className) ? view.optimal() : view.exact());
+losslessEl.onclick = () => {
+  visit.losslessPresses += 1;
+  view.exact();
+};
 function show(i) {
   const step = view.show(i);
   follow(view.current);
@@ -312,6 +331,51 @@ canvas.addEventListener("pointerup", () => (drag = null));
 canvas.addEventListener("pointercancel", () => (drag = null));
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("resize", () => view.resize(size()));
+
+/** The visit report: sent on each hide once the user chose to, while the host keeps reports; the button saves it either way. */
+function visitReport() {
+  const page = { frames: n, codec: meta.codec ?? "htj2k", delivery: delivery.name, client: transport.client, fill: fillMode,
+    window: keepAhead ? "v0" : "release", firstPictureMs: visit.firstPictureMs, progress, errors, losslessPresses: visit.losslessPresses };
+  const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, rendererName === "starting" ? null : rendererName);
+  return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, metrics: visit.metrics, device });
+}
+function sending(on) {
+  choose(on);
+  visit.sending = on;
+  askEl.hidden = true;
+  sendingEl.hidden = false;
+  sendEl.checked = on;
+  if (on && !visit.polled) pollReport();
+}
+/** The view's counts for a report sent at a hide, which cannot wait on the view worker: at most 5 s old. */
+async function pollReport() {
+  visit.polled = true;
+  visit.metrics = await view.metrics().catch(() => visit.metrics);
+  if (visit.sending) setTimeout(pollReport, 5000);
+  else visit.polled = false;
+}
+function askOnce() {
+  if (visit.asked) return;
+  visit.asked = true;
+  offered().then((yes) => {
+    if (!yes) return;
+    const chosen = choice();
+    if (chosen === null) askEl.hidden = false;
+    else sending(chosen);
+  });
+}
+document.getElementById("ask-send").onclick = () => sending(true);
+document.getElementById("ask-keep").onclick = () => sending(false);
+sendEl.onchange = () => sending(sendEl.checked);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "hidden" || !visit.sending) return;
+  visit.sent += 1;
+  send(visitReport());
+});
+document.getElementById("report").onclick = async () => {
+  visit.metrics = await view.metrics().catch(() => visit.metrics);
+  download(visitReport());
+};
 
 await hooks?.run({ n, fillMode, view, progress: () => progress, errors, shown: () => shown, show, toggleCine, cineFps,
   rendererName: () => rendererName, boot, issuedAt });

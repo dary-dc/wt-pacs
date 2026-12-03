@@ -123,7 +123,6 @@ const INTENTS = {
   paired: () => paired.resolve(),
   show: ({ i }) => controller.show(i),
   exact: () => controller.showExact(),
-  optimal: () => controller.showOptimal(),
   display: ({ display }) => controller.setDisplay(display),
   size: ({ size }) => controller.resize(size),
   trigger: () => [controller.client, controller.exactClient].forEach((c) => c?.check()),
@@ -140,6 +139,7 @@ const CALLS = {
   },
   cine: () => cine?.log ?? [],
   metrics: () => controller.metrics(),
+  strip: () => controller.strip(),
   check: async ({ phase, args }) => (await checks)[phase]({ controller, port: downloader, ...args }),
   close: () => (controller.exactClient?.close(), controller.client.close()),
 };
