@@ -1,0 +1,12 @@
+run1 [] fails=0
+run1 [--fill 0] fails=0
+run1 [--window v0] fails=0
+run2 [] fails=1
+FAIL: series (htj2k), ?strip=1 unfolded on a phone: the counts end at 404.203125 of 412 px, the line ends at 675 and the bar starts at 656: 3 ready to show 0 on this device 197 on the way 0 not asked for of 200
+run2 [--fill 0] fails=0
+run2 [--window v0] fails=0
+# the first five runs (logged by hand from the session): fill FAIL (line 675, bar 656, "4 ready ... 196 on the way"); fill ok; --fill 0 ok;
+# --window v0 FAIL (line 675, bar 656, "3 ready ... 197 on the way"); fill ok. In all: 11 runs, 3 FAIL, every FAIL the same 675/656 during a fill.
+# Mutants (--fill 0): wrap rule removed -> FAIL, counts end at 501 of 412 px; line not moved -> FAIL, line 810 under a bar from 656, and FAIL folded.
+# N2 (states[k] for states[k % n]) -> controller.test FAIL "frame 0's whole asked: on the way". N1 (kept() = []) -> cache.test.mjs ok (survives);
+# check.mjs --tabs --strip FAIL twice (reopened: not every frame from the cache; reopened on demand: 0 on this device).

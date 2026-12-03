@@ -1,0 +1,12 @@
+# shots.mjs of WINDOW-STRIP-FIX (copied here), 200 copies of the contract's grey frame, on demand; [top, bottom, right] in CSS px
+# 2a2e071cf (the fix)
+phone folded {"strip":[802,810,412],"view":[0,802,412],"bar":[810,839,412],"counts":[816,834,415]}
+phone unfolded {"strip":[648,656,412],"view":[0,802,412],"bar":[656,839,412],"counts":[696,732,404]} innerWidth 412
+desktop-1280 folded {"strip":[683,691,1280],"view":[0,683,1280],"bar":[691,720,1280],"counts":[697,715,415]}
+desktop-1280 unfolded {"strip":[602,610,1280],"view":[0,683,1280],"bar":[610,720,1280],"counts":[650,668,1272]} innerWidth 1280
+# c0c6eab18 (the reviewed tip, before the fix)
+phone folded {"strip":[802,810,412],"view":[0,802,412],"bar":[810,839,412],"counts":[816,834,415]}
+phone unfolded {"strip":[802,810,412],"view":[0,802,412],"bar":[675,839,412],"counts":[714,732,501]} innerWidth 412
+desktop-1280 folded {"strip":[683,691,1280],"view":[0,683,1280],"bar":[691,720,1280],"counts":[697,715,415]}
+desktop-1280 unfolded {"strip":[683,691,1280],"view":[0,683,1280],"bar":[639,720,1280],"counts":[647,665,569]} innerWidth 1280
+# check.mjs --strip with 40 samples (line bottom/bar top) at 50 ms after the tap, three arms: 656/656 every sample
