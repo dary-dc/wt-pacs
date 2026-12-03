@@ -46,7 +46,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   `viewer/list.js` groups the host's ids by the metadata, not the names: an exact series that AV1 views name (`exactSeries`)
   is one row with a link for each view (by its groups where there are several), its exact series and its resolution preview
   (`?delivery=`, the level series found by the viewer's own `deliveryOf` and its `resolutionPreview`); a level series is never a
-  row; any other id keeps its row. `list.test.mjs` (17 mutants, each failing it); `series-check.mjs` lists a study as one row
+  row; any other id keeps its row. `list.test.mjs` (16 mutants, each failing it); `series-check.mjs` lists a study as one row
   and fills its exact and resolution-preview links exact in headless Chromium (the views are metadata only, not dialled).
   Not timed: the list is not on a frame's path. Waiting: LIST-ONE-ROW-REVIEW, then the owner's word.
 * **Several series of one host** (SEVERAL-SERIES, 2026-12-03, `claude/several-series`, a draft into
