@@ -1,7 +1,12 @@
 state: started
 started: 2026-12-03 22:06 UTC
-heartbeat: 2026-12-03 22:06 UTC
+heartbeat: 2026-12-03 22:08 UTC
 by: RMbMCdA1
-outputs: claude/release-next (from main cf8e0176a), pending
+outputs: claude/release-next bba181ce2 (from main cf8e0176a; all eight merges in, the client merges pushed), no PR yet
 ## Resume
-Claimed. Next: create claude/release-next from origin/main, merge --no-ff in the brief's order (list-one-row, memory-churn, visit-report, window-strip, lossless-stays, fixtures-at-a-glance, fixtures-philips, pr450-review), push after the client merges.
+**claude/release-next pushed with the client merges in it** (bba181ce2, 2026-12-03 22:08 UTC): FINGER-SCROLL may start from it.
+The eight --no-ff merges in the brief's order. Conflicts and how they were settled: docs/lines/client.md and docs/lines/release.md, both
+entries kept; client/viewer/index.html, the strip's CSS and canvas with the visit report's ask and button, the hidden rule covering both,
+`#counts` placed before `#status` in the bar; deploy/web-files.sh, both strip.js and visit-report.js; client/viewer/viewer.js, the
+Lossless press counted for the report and always `view.exact()` (Amendment 13: no way back to the view).
+Next: the strip check M1 (WINDOW-STRIP-FIX-REVIEW) repaired; the gate; the browser checks together; the deploy image; the draft PR.
