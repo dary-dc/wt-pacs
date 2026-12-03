@@ -37,4 +37,4 @@ the choice is explicit (an owner's question in the ADR's table stays open).
 
 ## Gate
 
-GATE_LINE
+`scripts/gate.sh` on `8715fd2a5`, one 4-core cloud container: `GATE OK in 315 s; skipped: the decoders' rebuild — no docker: the committed builds were checked against their manifests alone` (no docker daemon here). The first run failed at `deploy/check_equivalence.sh`, which renders the template itself; fixed in this branch.
