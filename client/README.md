@@ -681,7 +681,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   * **Every slice on the way is shown in turn**, at most one a screen refresh (`requestAnimationFrame`), so the gesture
     itself never passes a slice and the picture may trail the hand. Lifting the finger ends the gesture: the slices the
     hand covered are still shown, then it stops, with no fling past them; a stroke begun before they are all shown adds
-    to where the hand reached. A cancelled touch stops where it stands.
+    to where the hand reached. Any other input that moves the slice meanwhile (the slider, a key, the wheel, cine)
+    wins: the trail stops there. A cancelled touch stops where it stands.
   * **Two fingers pinch to zoom and drag to pan**, the picture's point under their midpoint staying under it. A second
     finger landing stops the first one's scroll where it stands; after a pinch, the finger left does nothing until
     every finger is up. A third finger is ignored.
