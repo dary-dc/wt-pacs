@@ -1,13 +1,14 @@
 state: started
 started: 2026-12-03 02:27 UTC
-heartbeat: 2026-12-03 02:29 UTC
+heartbeat: 2026-12-03 02:39 UTC
 by: Pz4rwQcr
-outputs: (none yet)
+outputs: claude/fixtures-at-a-glance 8d084f19b (fixes), cc0e14c61 (line doc); no PR (refused to this session)
 ## Resume
-Done so far (scratch only, nothing on the branch yet): the draft PR was refused to this session by the permission
-layer (gh api POST pulls); not retried. Links of 96/96 rows match lab/av1/data.json (series and file keys). Headers of
-242 files read with pydicom 3.0.1 over HTTP ranges: every main figure matches FIXTURES.md §AV1 data. Found: ffdm_b is
-R CC + L CC (not "2 views of one breast"); usrgb_crc is 1 Philips EPIQ 7C image (study ...928221) + 7 Siemens S2000
-(study ...154926), the view link opens only the first study.
-Next: viewer links in headless Chromium; link check; ffdm_d's status in the archive; fixes on
-claude/fixtures-at-a-glance; findings to docs/queue/FIXTURES-GLANCE-REVIEW/pr-body.md; quick gate on the merged tree.
+Pushed: claude/fixtures-at-a-glance 8d084f19b (studies.md: dbts_b1 phone ratio, dbts_c1 side, ffdm_b both breasts,
+usrgb_crc two exams/two scanners, syn2ds view wording, ffdm_d; FIXTURES.md: ffdm_d note quoting the source, syn2ds
+wording) and cc0e14c61 (docs/lines/release.md). The branch already contains claude/eval-release ca3383225.
+Ten viewer links opened in headless Chromium (dbts_b1, dbts_c1, dbts_a1, dbts_a2, dbts_b_max, uscine_crc1, ustrus_1,
+ffdm_a, ffdm_b, dbtproj_ge) + usrgb_crc; 298 other links answer.
+Next: scripts/gate.sh --quick --no-browser on cc0e14c61; write docs/queue/FIXTURES-GLANCE-REVIEW/pr-body.md; the merge
+needs the PR, which this session could not open: leave the merge to whoever opens it (or the coordinator) unless a PR
+appears; finish.
