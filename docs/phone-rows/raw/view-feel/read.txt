@@ -1,0 +1,162 @@
+
+## docs/phone-rows/raw/view-feel/open-plain/rows.jsonl: 8 rounds, 0 of 56 opens failed
+
+| measure | g8, median | g8-again ÷ g8 | g1 ÷ g8 | q24 ÷ g8 |
+| --- | --: | --- | --- | --- |
+| first picture, ms | 828 | ×0.99 [0.84–1.27] n.d. | ×1.02 [0.83–1.20] n.d. | ×0.89 [0.75–1.17] n.d. |
+| fill of the window, ms | 2775 | ×1.03 [0.93–1.20] n.d. | ×1.14 [0.93–1.29] n.d. | ×1.41 [1.31–1.73] HIGHER |
+| jump to frame 45, ms | 1760 | ×1.06 [0.88–1.42] n.d. | ×0.47 [0.34–0.67] LOWER | ×1.72 [1.55–2.24] HIGHER |
+| jump to frame 20, ms | 1258 | ×0.91 [0.74–1.22] n.d. | ×0.53 [0.38–0.78] LOWER | ×0.12 [0.10–0.15] LOWER |
+| scroll to the end, 9 frames a second: median wait, ms | 231 | ×1.00 [0.91–1.05] n.d. | ×1.07 [0.93–1.19] n.d. | ×0.87 [0.78–0.96] n.d. |
+| scroll to the end, 9 frames a second: longest wait, ms | 900 | ×1.00 [0.95–1.02] n.d. | ×0.72 [0.42–1.58] n.d. | ×0.31 [0.28–0.38] LOWER |
+| scroll to the end, 9 frames a second: the last step's wait, ms | 188 | ×1.11 [0.57–1.80] n.d. | ×1.10 [0.49–2.41] n.d. | ×1.14 [0.50–1.51] n.d. |
+| scroll to the end, 9 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie | ×1.00 [1.00–1.00] tie | ×1.00 [1.00–1.00] tie |
+| scroll to the end, 9 frames a second: frames passed by unpainted | 18 | ×1.02 [0.74–1.14] n.d. | ×1.00 [0.89–1.32] n.d. | ×0.54 [0.44–0.69] LOWER |
+| scroll back, 25 frames a second: median wait, ms | 377 | ×0.93 [0.26–1.41] n.d. | ×3.03 [1.01–3.78] n.d. | ×0.63 [0.21–0.82] LOWER |
+| scroll back, 25 frames a second: longest wait, ms | 1453 | ×0.77 [0.63–1.16] n.d. | ×1.47 [1.00–1.83] n.d. | ×0.45 [0.32–0.57] LOWER |
+| scroll back, 25 frames a second: the last step's wait, ms | 833 | ×0.72 [0.45–1.33] n.d. | ×0.99 [0.62–1.36] n.d. | ×0.31 [0.18–0.49] LOWER |
+| scroll back, 25 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie | ×1.00 [1.00–1.00] tie | ×1.00 [1.00–1.00] tie |
+| scroll back, 25 frames a second: frames passed by unpainted | 41 | ×0.99 [0.95–1.02] n.d. | ×1.05 [1.00–1.10] n.d. | ×0.90 [0.85–0.93] LOWER |
+| every frame arrived, ms | 5470 | ×1.01 [0.95–1.12] n.d. | ×0.96 [0.88–1.23] n.d. | ×0.15 [0.14–0.20] LOWER |
+
+
+g1 against g1-v0:
+
+| measure | g1, median | g1-v0 ÷ g1 |
+| --- | --: | --- |
+| first picture, ms | 839 | ×1.01 [0.91–1.22] n.d. |
+| fill of the window, ms | 3138 | ×0.97 [0.85–1.16] n.d. |
+| jump to frame 45, ms | 795 | ×1.03 [0.81–1.41] n.d. |
+| jump to frame 20, ms | 665 | ×1.01 [0.58–1.33] n.d. |
+| scroll to the end, 9 frames a second: median wait, ms | 236 | ×0.93 [0.76–1.03] n.d. |
+| scroll to the end, 9 frames a second: longest wait, ms | 652 | ×0.97 [0.49–1.75] n.d. |
+| scroll to the end, 9 frames a second: the last step's wait, ms | 194 | ×0.93 [0.59–1.73] n.d. |
+| scroll to the end, 9 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie |
+| scroll to the end, 9 frames a second: frames passed by unpainted | 19 | ×0.88 [0.67–1.14] n.d. |
+| scroll back, 25 frames a second: median wait, ms | 1131 | ×0.82 [0.74–1.05] n.d. |
+| scroll back, 25 frames a second: longest wait, ms | 2091 | ×0.91 [0.86–1.03] n.d. |
+| scroll back, 25 frames a second: the last step's wait, ms | 801 | ×0.94 [0.82–1.04] n.d. |
+| scroll back, 25 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie |
+| scroll back, 25 frames a second: frames passed by unpainted | 43 | ×0.98 [0.93–1.00] n.d. |
+| every frame arrived, ms | 5363 | ×0.11 [0.09–0.16] LOWER |
+
+g8 against g8-v0:
+
+| measure | g8, median | g8-v0 ÷ g8 |
+| --- | --: | --- |
+| first picture, ms | 828 | ×0.96 [0.83–1.21] n.d. |
+| fill of the window, ms | 2775 | ×0.97 [0.92–1.12] n.d. |
+| jump to frame 45, ms | 1760 | ×0.93 [0.85–1.14] n.d. |
+| jump to frame 20, ms | 1258 | ×0.96 [0.90–1.21] n.d. |
+| scroll to the end, 9 frames a second: median wait, ms | 231 | ×1.01 [0.95–1.15] n.d. |
+| scroll to the end, 9 frames a second: longest wait, ms | 900 | ×1.00 [0.96–1.03] n.d. |
+| scroll to the end, 9 frames a second: the last step's wait, ms | 188 | ×1.01 [0.54–1.62] n.d. |
+| scroll to the end, 9 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie |
+| scroll to the end, 9 frames a second: frames passed by unpainted | 18 | ×1.03 [0.77–1.14] n.d. |
+| scroll back, 25 frames a second: median wait, ms | 377 | ×0.97 [0.34–1.14] n.d. |
+| scroll back, 25 frames a second: longest wait, ms | 1453 | ×0.86 [0.68–1.31] n.d. |
+| scroll back, 25 frames a second: the last step's wait, ms | 833 | ×0.82 [0.48–1.59] n.d. |
+| scroll back, 25 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie |
+| scroll back, 25 frames a second: frames passed by unpainted | 41 | ×1.00 [0.98–1.02] n.d. |
+| every frame arrived, ms | 5470 | ×0.09 [0.07–0.13] LOWER |
+
+q24 against q24-v0:
+
+| measure | q24, median | q24-v0 ÷ q24 |
+| --- | --: | --- |
+| first picture, ms | 700 | ×1.00 [0.79–1.15] n.d. |
+| fill of the window, ms | 3973 | ×0.98 [0.90–1.10] n.d. |
+| jump to frame 45, ms | 3122 | ×0.97 [0.91–1.11] n.d. |
+| jump to frame 20, ms | 145 | ×0.96 [0.85–1.49] n.d. |
+| scroll to the end, 9 frames a second: median wait, ms | 198 | ×1.01 [0.95–1.10] n.d. |
+| scroll to the end, 9 frames a second: longest wait, ms | 282 | ×1.02 [0.96–1.18] n.d. |
+| scroll to the end, 9 frames a second: the last step's wait, ms | 170 | ×1.35 [0.83–1.72] n.d. |
+| scroll to the end, 9 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie |
+| scroll to the end, 9 frames a second: frames passed by unpainted | 10 | ×1.00 [0.64–1.22] n.d. |
+| scroll back, 25 frames a second: median wait, ms | 234 | ×0.99 [0.82–1.14] n.d. |
+| scroll back, 25 frames a second: longest wait, ms | 673 | ×1.00 [0.87–1.17] n.d. |
+| scroll back, 25 frames a second: the last step's wait, ms | 277 | ×1.01 [0.49–1.22] n.d. |
+| scroll back, 25 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie |
+| scroll back, 25 frames a second: frames passed by unpainted | 36 | ×1.00 [0.95–1.06] n.d. |
+| every frame arrived, ms | 809 | ×0.39 [0.29–0.42] LOWER |
+
+## docs/phone-rows/raw/view-feel/lte-plain/rows.jsonl: 8 rounds, 0 of 56 opens failed
+
+| measure | g8, median | g8-again ÷ g8 | g1 ÷ g8 | q24 ÷ g8 |
+| --- | --: | --- | --- | --- |
+| first picture, ms | 928 | ×1.00 [0.90–1.26] n.d. | ×1.13 [0.95–1.34] n.d. | ×0.81 [0.76–0.93] n.d. |
+| fill of the window, ms | 3433 | ×0.99 [0.70–2.26] n.d. | ×1.16 [0.68–4.03] n.d. | ×1.16 [0.78–1.42] n.d. |
+| jump to frame 45, ms | 2360 | ×0.97 [0.77–2.03] n.d. | ×0.66 [0.41–3.64] n.d. | ×1.31 [0.94–1.76] n.d. |
+| jump to frame 20, ms | 1338 | ×0.90 [0.54–2.45] n.d. | ×0.38 [0.33–0.54] LOWER | ×0.12 [0.06–0.14] LOWER |
+| scroll to the end, 9 frames a second: median wait, ms | 237 | ×1.03 [0.83–1.24] n.d. | ×0.95 [0.88–1.09] n.d. | ×0.82 [0.65–0.96] n.d. |
+| scroll to the end, 9 frames a second: longest wait, ms | 895 | ×1.02 [0.97–1.07] n.d. | ×0.79 [0.66–1.39] n.d. | ×0.31 [0.27–0.35] LOWER |
+| scroll to the end, 9 frames a second: the last step's wait, ms | 171 | ×1.09 [0.81–1.65] n.d. | ×1.06 [0.87–1.93] n.d. | ×0.91 [0.73–1.28] n.d. |
+| scroll to the end, 9 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie | ×1.00 [1.00–1.00] tie | ×1.00 [1.00–1.00] tie |
+| scroll to the end, 9 frames a second: frames passed by unpainted | 21 | ×1.08 [0.68–1.50] n.d. | ×0.98 [0.67–1.38] n.d. | ×0.42 [0.29–0.62] LOWER |
+| scroll back, 25 frames a second: median wait, ms | 411 | ×0.87 [0.57–1.25] n.d. | ×2.50 [1.89–3.67] HIGHER | ×0.55 [0.44–0.65] LOWER |
+| scroll back, 25 frames a second: longest wait, ms | 1510 | ×0.96 [0.68–1.27] n.d. | ×1.32 [1.03–2.20] HIGHER | ×0.44 [0.31–0.65] LOWER |
+| scroll back, 25 frames a second: the last step's wait, ms | 912 | ×0.94 [0.48–1.64] n.d. | ×0.81 [0.61–2.29] n.d. | ×0.30 [0.15–0.55] LOWER |
+| scroll back, 25 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie | ×1.00 [1.00–1.00] tie | ×1.00 [1.00–1.00] tie |
+| scroll back, 25 frames a second: frames passed by unpainted | 41 | ×1.00 [0.97–1.02] n.d. | ×1.04 [1.02–1.07] n.d. | ×0.89 [0.88–0.93] LOWER |
+| every frame arrived, ms | 7992 | ×1.02 [0.63–2.65] n.d. | ×1.16 [0.59–2.82] n.d. | ×0.12 [0.09–0.16] LOWER |
+
+
+g1 against g1-v0:
+
+| measure | g1, median | g1-v0 ÷ g1 |
+| --- | --: | --- |
+| first picture, ms | 1033 | ×1.01 [0.92–1.44] n.d. |
+| fill of the window, ms | 4030 | ×1.57 [0.34–2.82] n.d. |
+| jump to frame 45, ms | 1668 | ×1.72 [0.20–3.49] n.d. |
+| jump to frame 20, ms | 576 | ×1.13 [0.81–1.36] n.d. |
+| scroll to the end, 9 frames a second: median wait, ms | 238 | ×0.99 [0.89–1.16] n.d. |
+| scroll to the end, 9 frames a second: longest wait, ms | 715 | ×0.64 [0.51–1.60] n.d. |
+| scroll to the end, 9 frames a second: the last step's wait, ms | 198 | ×1.11 [0.50–1.83] n.d. |
+| scroll to the end, 9 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie |
+| scroll to the end, 9 frames a second: frames passed by unpainted | 20 | ×0.84 [0.70–1.17] n.d. |
+| scroll back, 25 frames a second: median wait, ms | 1045 | ×0.97 [0.59–1.05] n.d. |
+| scroll back, 25 frames a second: longest wait, ms | 2006 | ×0.98 [0.78–1.03] n.d. |
+| scroll back, 25 frames a second: the last step's wait, ms | 713 | ×1.06 [0.75–1.49] n.d. |
+| scroll back, 25 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie |
+| scroll back, 25 frames a second: frames passed by unpainted | 42 | ×0.99 [0.95–1.00] n.d. |
+| every frame arrived, ms | 8579 | ×1.40 [0.45–2.40] n.d. |
+
+g8 against g8-v0:
+
+| measure | g8, median | g8-v0 ÷ g8 |
+| --- | --: | --- |
+| first picture, ms | 928 | ×1.06 [0.88–1.21] n.d. |
+| fill of the window, ms | 3433 | ×0.98 [0.75–2.41] n.d. |
+| jump to frame 45, ms | 2360 | ×0.96 [0.76–2.45] n.d. |
+| jump to frame 20, ms | 1338 | ×0.94 [0.51–3.62] n.d. |
+| scroll to the end, 9 frames a second: median wait, ms | 237 | ×0.99 [0.90–1.14] n.d. |
+| scroll to the end, 9 frames a second: longest wait, ms | 895 | ×1.01 [0.97–1.06] n.d. |
+| scroll to the end, 9 frames a second: the last step's wait, ms | 171 | ×1.14 [0.71–1.31] n.d. |
+| scroll to the end, 9 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie |
+| scroll to the end, 9 frames a second: frames passed by unpainted | 21 | ×0.93 [0.71–1.28] n.d. |
+| scroll back, 25 frames a second: median wait, ms | 411 | ×0.89 [0.57–1.17] n.d. |
+| scroll back, 25 frames a second: longest wait, ms | 1510 | ×1.00 [0.71–1.30] n.d. |
+| scroll back, 25 frames a second: the last step's wait, ms | 912 | ×1.00 [0.52–1.73] n.d. |
+| scroll back, 25 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie |
+| scroll back, 25 frames a second: frames passed by unpainted | 41 | ×1.00 [0.95–1.02] n.d. |
+| every frame arrived, ms | 7992 | ×0.93 [0.42–2.18] n.d. |
+
+q24 against q24-v0:
+
+| measure | q24, median | q24-v0 ÷ q24 |
+| --- | --: | --- |
+| first picture, ms | 772 | ×1.08 [0.95–1.12] n.d. |
+| fill of the window, ms | 4160 | ×0.95 [0.90–1.01] n.d. |
+| jump to frame 45, ms | 3257 | ×0.92 [0.81–1.11] n.d. |
+| jump to frame 20, ms | 153 | ×0.93 [0.82–1.05] n.d. |
+| scroll to the end, 9 frames a second: median wait, ms | 194 | ×0.99 [0.92–1.17] n.d. |
+| scroll to the end, 9 frames a second: longest wait, ms | 271 | ×1.05 [0.97–1.09] n.d. |
+| scroll to the end, 9 frames a second: the last step's wait, ms | 185 | ×1.05 [0.89–1.37] n.d. |
+| scroll to the end, 9 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie |
+| scroll to the end, 9 frames a second: frames passed by unpainted | 9 | ×0.95 [0.83–1.83] n.d. |
+| scroll back, 25 frames a second: median wait, ms | 225 | ×1.04 [0.95–1.21] n.d. |
+| scroll back, 25 frames a second: longest wait, ms | 652 | ×0.94 [0.88–1.06] n.d. |
+| scroll back, 25 frames a second: the last step's wait, ms | 248 | ×0.85 [0.49–1.29] n.d. |
+| scroll back, 25 frames a second: steps over 100 ms | 49 | ×1.00 [1.00–1.00] tie |
+| scroll back, 25 frames a second: frames passed by unpainted | 36 | ×1.01 [0.97–1.03] n.d. |
+| every frame arrived, ms | 983 | ×0.97 [0.86–1.05] n.d. |

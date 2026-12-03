@@ -1,0 +1,8 @@
+last known state:
+  Phone Id=0
+  mCallState=0
+  mServiceState={mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), mChannelNumber=1850, duplexMode()=1, mCellBandwidths=[20000], mOperatorAlphaLong=SomeOperator, mOperatorAlphaShort=SO, getRilVoiceRadioTechnology=14(LTE), getRilDataRadioTechnology=14(LTE), mNetworkRegistrationInfos=[NetworkRegistrationInfo{ domain=PS transportType=WWAN registrationState=HOME accessNetworkTechnology=LTE cellIdentity=CellIdentityLte:{ mCi=12345678 mPci=123 mTac=4321 mEarfcn=1850 mMcc=999 mMnc=99 mAlphaLong=SomeOperator} nrState=CONNECTED rRplmn=99999}]}
+  mSignalStrength=SignalStrength:{mCdma=Invalid mGsm=Invalid mWcdma=Invalid mTdscdma=Invalid mLte=CellSignalStrengthLte: rssi=-61 rsrp=-89 rsrq=-9 rssnr=12 cqi=2147483647 ta=2147483647 level=4 mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 ssRsrp = -95 ssRsrq = -11 ssSinr = 8 level = 3 } primary=CellSignalStrengthLte}
+  Phone Id=1
+  mServiceState={mVoiceRegState=1(OUT_OF_SERVICE), mDataRegState=1(OUT_OF_SERVICE), getRilDataRadioTechnology=0(Unknown)}
+  mSignalStrength=SignalStrength:{mLte=CellSignalStrengthLte: rssi=2147483647 rsrp=2147483647 rsrq=2147483647}
