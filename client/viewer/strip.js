@@ -76,10 +76,12 @@ export function runStrip(line, counts, bar, view) {
     line.title = counts.title = sentence;
     write(counts, last.states, bar.classList.contains("unfolded"));
   };
-  line.onclick = counts.onclick = () => {
-    bar.classList.toggle("unfolded");
+  line.onclick = counts.onclick = () => bar.classList.toggle("unfolded");
+  // However the bar unfolds (here, or a tap on the status line), the line stays above it and the counts follow.
+  new ResizeObserver(() => {
+    line.style.bottom = bar.classList.contains("unfolded") ? `${bar.getBoundingClientRect().height}px` : "";
     if (last) render();
-  };
+  }).observe(bar);
   const tick = async () => {
     try {
       const s = await view.strip();

@@ -34,7 +34,8 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
     inMemory += bytes.length;
   };
   const has = (i) => listed.has(i) || pending.has(i) || memory.has(i);
-  const kept = () => [...new Set([...listed, ...pending.keys(), ...memory.keys()])];
+  // Called once, at the open, before any write: what an earlier visit left is all there is.
+  const kept = () => [...listed];
 
   /** The frame's coded bytes, a copy of the caller's own; null when it is not here or fails its digest, which drops it. */
   async function read(i) {

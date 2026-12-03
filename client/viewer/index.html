@@ -41,7 +41,8 @@
   body.strip #view { inset: 0 0 calc(2.2em + 8px) 0; height: calc(100% - 2.2em - 8px); }
   #strip { position: absolute; left: 0; right: 0; bottom: 2.2em; display: block; width: 100%; height: 8px; cursor: help; }
   #counts { flex: none; cursor: help; }
-  #counts span { margin-right: 0.2em; }
+  #bar.unfolded #counts { flex: 1 1 100%; min-width: 0; }
+  #counts span { margin-right: 0.2em; white-space: nowrap; }
   #counts span::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.25em; background: var(--swatch); }
   #quality[hidden], #overlay[hidden], #metrics[hidden], #strip[hidden], #counts[hidden], #bar button[hidden], #slice[hidden] { display: none; }
   #slice { position: absolute; top: 2.4em; bottom: 2.8em; right: 0.3em; width: 2em; margin: 0; writing-mode: vertical-lr; }
