@@ -37,8 +37,8 @@ PARTS = [
               "and Lossless pressed there: that slice's original pixels, checked against their digest. Then a step away and back."},
     {"name": "preview", "series": "dbts_b1-q8-g1", "delivery": "level", "steps": f"20{PACE}",
      "title": "The resolution preview",
-     "words": "No compact view: each slice's lossless bytes are sent in order, so a half-size picture of it is shown first and the "
-              "rest completes it to the original pixels. A short scroll."},
+     "words": "No compact view: the start of each slice's lossless bytes comes first, a half-size picture of it; then the rest, "
+              "which completes each slice to its original pixels. A short scroll."},
     {"name": "lossless", "series": "dbts_b1-q8-g1", "delivery": "exact", "steps": f"20{PACE}",
      "title": "Lossless only",
      "words": "Only the original pixels of each of the {n} slices, nothing in between. A short scroll."},
