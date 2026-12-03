@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-03 (§Open 2, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-03 (§Open 2, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -65,6 +65,11 @@ on lossy wireless; bit-exact; fill and latency both count.
    R where it applies and G meets bursts (~116 Mbit/s on `dbts_b1`'s frames, D); V below; on 13.6 Mpx frames the
    phone's V decode (~13 slices/s, theory) misses bursts. R's rest should follow the reader on a series too large to
    fill (4 GB: 2.9 GB fetched unlooked as built, D). Owner, next week: that, a reach cap on the keep part, the fixtures.
+   2026-12-03 (WINDOW-V1-TAIL, `docs/queue/WINDOW-V1-TAIL/answer.md`, theory and arithmetic, nothing run): a turn needs
+   ⌈v (L + δ)⌉ decoded frames behind; under O1 (d) the reader is held at R = N ÷ L, so at most N (1 + k): 6 with three
+   decoders and the queue following the want, 9 with today's backlog. Recommended for §13.3: min(2 N, ⌊(W − 1) ÷ 2⌋)
+   behind (6 on `dbts_b1`, 4 on `dbts_b_max`), not ⌈0.3 W⌉ (a 110 ms turn on `dbts_b_max` at 9.4 slices/s, phone,
+   decode assumed) and not by pace; G 8 past W needs ~8.5 L behind, which no share covers.
 3. Not scheduled (§Target's open table): misses fragmented into one-frame runs; several viewports on one WebGL2
    context; AV1 groups and previews in the store; a read-back that throws; phones' decoder count.
 4. The owner's calls: a series without digests (store `unchecked`, or decode again); exactness after a mismatch

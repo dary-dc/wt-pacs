@@ -70,7 +70,7 @@ Frames needed behind, at 5 / 9.4 / 25 slices a second (25 is above both devices'
 | `dbts_b1` G 1, 15 | phone | 134 ms | 1 / 2 / 4 | 2 / 3 / 7 (6 at R) | 3 / 4 / 11 (9 at R) | 0 / 0 / 45 ms at R |
 | | desktop | 97 ms | 1 / 1 / 3 | 1 / 2 / 5 | 2 / 3 / 8 | 0 / 0 / 0 |
 | `dbts_b_max` G 1, 9 | phone | 214 ms (A) | 2 / 3 / 6 | 3 / 5 / 11 (6 at R = 14) | 4 / 7 / 17 | 0 / **110** / 214 ms at R |
-| | desktop | 155 ms (A) | 1 / 2 / 4 | 2 / 3 / 8 (6 at R = 19) | 3 / 5 / 12 | 0 / 0 / 120 ms at R |
+| | desktop | 155 ms (A) | 1 / 2 / 4 | 2 / 3 / 8 (6 at R = 19) | 3 / 5 / 12 | 0 / 0 / 155 ms at R |
 | `dbts_b1` G 8, 16 (two groups) | phone | 8.5 × 134 ms | 6 / 11 / 29 | 7 / 12 / 32 | 8 / 14 / 36 | a group behind: 0.42 s at 9.4, entering it at its last frame |
 
 A wait is the first step back's frame late by (L + δ) − H ÷ v; the later steps keep up while v ≤ R (§2). The 100 ms line
@@ -81,7 +81,7 @@ at G 8.
 cases. *A link that keeps up* (μ ≥ v): a frame fetched from the wire needs RTT + 8b ÷ G + L ahead of its step; on
 `dbts_b1`'s view (b 0.464 MB, M) that is 2 / 3 / 7 frames at 5 / 9.4 / 25 slices/s on LTE 50 for the phone, 1 / 2 / 5
 on CLEAN 90 (D); from the cache, the same ⌈v (L + δ)⌉ as behind. With H = 6 and W = 15, 8 ahead covers every case to the
-phone's R; with W = 9, 4 ahead covers 9.4 slices/s from the wire on CLEAN only (D). *A link that does not keep up*
+phone's R; with W = 9 (`dbts_b_max`), 4 ahead, and its frames' bytes and decode are larger and not measured here, so the wire case is not derived. *A link that does not keep up*
 (μ < v, READER §3: the view on LTE 22 and LOSS 20 at 9.4 slices/s): the ahead side is set by arrivals, not memory, and
 the tail is free while it drains; it binds only when a rest lets the link refill the ahead side to W − 1 − H, and then
 each frame moved behind shortens the next burst by 1 ÷ (v − μ): 0.29 s at 9.4 on LTE 22, 0.25 s on LOSS 20, 0.05 s at 25
