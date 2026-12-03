@@ -41,7 +41,7 @@ export async function init(d) {
 }
 
 /** `avoid` set: a second decode, in a decoder object of its own, there being one HTJ2K decoder. */
-export function decodeFrame(bytes, unit, preview, avoid) {
+export function decodeFrame(bytes, unit, avoid) {
   const level = levels && unit?.index < levels.frames ? levels.level : 0;
   if (!avoid) return decodeWith(dec, bytes, level);
   const fresh = new M.HTJ2KDecoder();

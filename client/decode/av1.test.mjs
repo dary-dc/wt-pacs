@@ -326,8 +326,8 @@ const { parsePayload } = await import("./av1-payload.js");
         return which === "low" ? pic(8, 1) : pic(depth, planes);
       },
     },
-    // A low unit is asked with two arguments, a top with three.
-    "./av1-dav1d.js": { init: async () => {}, picture: (...a) => (calls.push("dav1d"), a.length === 2 ? pic(8, 1) : pic(depth, planes)) },
+    // A payload's second dav1d unit is its low one.
+    "./av1-dav1d.js": { init: async () => {}, picture: () => (calls.push("dav1d"), calls.filter((c) => c === "dav1d").length === 2 ? pic(8, 1) : pic(depth, planes)) },
   };
   const load = async (path) => {
     if (path === "./av1-dav1d.js" && importFails-- > 0) throw new Error("import failed");
@@ -359,7 +359,7 @@ const { parsePayload } = await import("./av1-payload.js");
   const again = async (what, name, d, avoid, want, outcome, unit = { key: true }) => {
     [depth, planes] = [d, 1];
     calls.length = 0;
-    const got = await av1.decodeFrame(golden("plain", name), unit, null, avoid).then((r) => r.route, (e) => String(e.message));
+    const got = await av1.decodeFrame(golden("plain", name), unit, avoid).then((r) => r.route, (e) => String(e.message));
     check(calls.join() === want && got.startsWith(outcome), `second decode: ${what} (${calls.join()}; ${got.slice(0, 40)})`);
   };
   await again("a first decode names WebCodecs as its route", "g10", 10, undefined, "probe g10,webcodecs", "av1-webcodecs");
@@ -371,24 +371,11 @@ const { parsePayload } = await import("./av1-payload.js");
   await again("after dav1d, a failing WebCodecs is not dav1d again", "g10", 10, "av1-dav1d", "probe g10,webcodecs", "undecodable");
   wcFails = false;
   await again("inside a group, none", "g10", 10, "av1-webcodecs", "", "a frame inside a group", { key: false });
-  const mixed = await import("./av1.js?mixed");
-  await mixed.init({ mixed: true }, load);
-  const split = (avoid) => mixed.decodeFrame(golden("optimized", "g14"), { key: true }, null, avoid).then((r) => r.route, (e) => String(e.message));
-  [depth, planes] = [12, 1];
-  calls.length = 0;
-  let route = await split();
-  check(calls.join() === "probe g8,webcodecs,dav1d" && route === "av1-mixed", `second decode: a mixed decode names its route (${calls.join()}; ${route})`);
-  calls.length = 0;
-  route = await split("av1-mixed");
-  check(calls.join() === "dav1d,dav1d" && route === "av1-dav1d", `second decode: after a mixed decode, dav1d alone (${calls.join()}; ${route})`);
   delete globalThis.VideoDecoder;
   await take("no VideoDecoder, no WebCodecs", "plain", "g10", 10, 1, "dav1d");
 }
 
-/**
- * An optimal-quality series takes WebCodecs first at any depth, and dav1d only after WebCodecs refused it, the refusal
- * named on the frame; over 10 bits, where no probe is made, the first refusal sends the worker's later frames to dav1d.
- */
+/** A frame WebCodecs fails or cannot take goes to dav1d, the reason named on the frame; a frame over 10 bits goes to dav1d alone. */
 {
   const calls = [];
   let [depth, wcFails, probeOk] = [12, false, true];
@@ -407,41 +394,38 @@ const { parsePayload } = await import("./av1-payload.js");
   };
   globalThis.VideoDecoder = class {};
   const make = async (tag) => {
-    const av1 = await import(`./av1.js?optimal-${tag}`);
-    await av1.init({ optimal: true }, async (path) => stubs[path]);
+    const av1 = await import(`./av1.js?route-${tag}`);
+    await av1.init({}, async (path) => stubs[path]);
     return av1;
   };
   const take = async (av1, what, name, d, want, route, why) => {
     depth = d;
     calls.length = 0;
     const f = await av1.decodeFrame(golden("plain", name)).catch((e) => ({ route: e.message }));
-    check(calls.join() === want && f.route === route && why.test(f.refusal ?? ""), `optimal: ${what} (${calls.join()}; ${f.route}; ${f.refusal})`);
+    check(calls.join() === want && f.route === route && why.test(f.refusal ?? ""), `route: ${what} (${calls.join()}; ${f.route}; ${f.refusal})`);
   };
   const taken = await make("taken");
-  await take(taken, "a 12-bit frame WebCodecs decodes stays there, dav1d untouched", "g12", 12, "webcodecs", "av1-webcodecs", /^$/);
+  await take(taken, "a 12-bit frame goes to dav1d alone, WebCodecs untouched, the depth named", "g12", 12, "dav1d", "av1-dav1d", /12 bits, over WebCodecs' 10/);
   await take(taken, "a 10-bit frame takes WebCodecs after its probe", "g10", 10, "probe g10,webcodecs", "av1-webcodecs", /^$/);
   wcFails = true;
   const refused = await make("refused");
-  await take(refused, "a 12-bit frame WebCodecs refuses goes to dav1d, the refusal named", "g12", 12, "webcodecs,dav1d", "av1-dav1d", /not a key frame/);
-  await take(refused, "and the next 12-bit frame goes to dav1d alone, with that refusal", "g12", 12, "dav1d", "av1-dav1d", /not a key frame/);
   await take(refused, "a 10-bit frame WebCodecs fails goes to dav1d, the failure named", "g10", 10, "probe g10,webcodecs,dav1d", "av1-dav1d", /not a key frame/);
   wcFails = false;
-  await take(refused, "the next 10-bit frame WebCodecs decodes stays there: below 11 bits a failure is the frame's own", "g10", 10, "probe g10,webcodecs", "av1-webcodecs", /^$/);
-  await take(refused, "a 12-bit frame after the refusal stays on dav1d, though WebCodecs would now decode it", "g12", 12, "dav1d", "av1-dav1d", /not a key frame/);
+  await take(refused, "the next 10-bit frame WebCodecs decodes stays there: a failure is the frame's own", "g10", 10, "probe g10,webcodecs", "av1-webcodecs", /^$/);
   depth = 10;
   await refused.decodeFrame(golden("plain", "g10"));
   calls.length = 0;
   const inGroup = await refused.decodeFrame(golden("plain", "g10"), { key: false, gen: 0, index: 1 });
   check(calls.join() === "probe g10,webcodecs" && inGroup.route === "av1-webcodecs" && inGroup.refusal === undefined,
-    `optimal: a frame inside a group WebCodecs decodes never reaches dav1d (${calls.join()}; ${inGroup.route})`);
+    `route: a frame inside a group WebCodecs decodes never reaches dav1d (${calls.join()}; ${inGroup.route})`);
   wcFails = true;
   probeOk = false;
   await take(refused, "a 10-bit frame whose probe failed goes to dav1d, the probe named", "g10", 10, "probe g10,dav1d", "av1-dav1d", /g10 probe failed/);
   delete globalThis.VideoDecoder;
-  await take(await make("none"), "without VideoDecoder, dav1d, and that named", "g12", 12, "dav1d", "av1-dav1d", /no VideoDecoder/);
+  await take(await make("none"), "without VideoDecoder, dav1d, and that named", "g10", 10, "dav1d", "av1-dav1d", /no VideoDecoder/);
 }
 
-/** The lab's `refuseWebCodecs` sends a ≤ 10-bit optimal-quality frame WebCodecs would decode to dav1d, the lever named as the refusal; without it, WebCodecs. */
+/** The lab's `refuseWebCodecs` sends a ≤ 10-bit frame WebCodecs would decode to dav1d, the lever named as the refusal; without it, WebCodecs. */
 {
   const calls = [];
   const pic = () => ({ width: 1, height: 1, bits: 10, planes: [{ heap: Uint16Array.of(7), offset: 0, stride: 1 }] });
@@ -452,7 +436,7 @@ const { parsePayload } = await import("./av1-payload.js");
   globalThis.VideoDecoder = class {};
   for (const refuseWebCodecs of [true, false]) {
     const av1 = await import(`./av1.js?refuse-${refuseWebCodecs}`);
-    await av1.init({ optimal: true, refuseWebCodecs }, async (path) => stubs[path]);
+    await av1.init({ refuseWebCodecs }, async (path) => stubs[path]);
     calls.length = 0;
     const f = await av1.decodeFrame(golden("plain", "g10"));
     check(refuseWebCodecs ? calls.join() === "dav1d" && f.route === "av1-dav1d" && /refuseWebCodecs/.test(f.refusal) : calls.join() === "webcodecs" && f.route === "av1-webcodecs",
@@ -488,78 +472,6 @@ const { parsePayload } = await import("./av1-payload.js");
   asked.length = 0;
   await none.init({}, load);
   check(asked.join() === "./av1-dav1d.js", `warm: without VideoDecoder only dav1d is imported (${asked.join()})`);
-}
-
-/** With `mixed`, a top over 10 bits goes to dav1d and its low to WebCodecs, each payload's own low merged, dav1d the fallback. */
-{
-  const calls = [];
-  const one = (bits, v) => ({ width: 1, height: 1, bits, planes: [{ heap: Uint16Array.of(v), offset: 0, stride: 1 }] });
-  // WebCodecs' lows alternate 1, 2: a payload merged with the last one's low is off by one.
-  let lows = 0;
-  let probeOk = true;
-  let wcFails = false;
-  let topFails = false;
-  const stubs = {
-    "./av1-webcodecs.js": {
-      init: async () => {},
-      probe: async (layout) => (calls.push(`probe ${layout}`), probeOk),
-      picture: async (bytes, unit, which = "top") => {
-        calls.push(`webcodecs ${which}`);
-        await new Promise((r) => setTimeout(r, 5));
-        if (wcFails) throw new Error("undecodable: closed");
-        if ((which === "top") !== isTop(bytes)) throw new Error(`undecodable: a ${which} stream given the other unit`);
-        return which === "top" ? one(10, 7) : one(8, (lows++ % 2) + 1);
-      },
-    },
-    "./av1-dav1d.js": {
-      init: async () => {},
-      picture: (bytes) => {
-        calls.push("dav1d");
-        if (topFails) throw new Error("undecodable: dav1d -1");
-        // A top is 12 bits of 7 (golden plain g14 is 14 bits, split 2), a low 8 bits of 3.
-        return isTop(bytes) ? one(12, 7) : one(8, 3);
-      },
-    },
-  };
-  const { units } = await import("./av1-payload.js");
-  const tops = ["plain/g14", "plain/g12", "optimized/g12"].map((n) => {
-    const payload = parsePayload(golden(...n.split("/")));
-    return units(payload.frames[0], payload.split)[0].length;
-  });
-  const isTop = (bytes) => tops.includes(bytes.length);
-  const make = async (mixed, tag) => {
-    const av1 = await import(`./av1.js?mixed-${tag}`);
-    await av1.init({ mixed }, async (path) => stubs[path]);
-    return av1;
-  };
-  const g14 = golden("plain", "g14");
-  const take = async (av1, what, bytes, want, sample) => {
-    calls.length = 0;
-    const f = await av1.decodeFrame(bytes).catch((e) => ({ error: e.message }));
-    const got = f.sab ? new Uint16Array(f.sab)[0] : f.error;
-    check(calls.join() === want && got === sample, `mixed: ${what} (${calls.join()}; ${got}, want ${sample})`);
-  };
-  globalThis.VideoDecoder = class {};
-  const on = await make(true, "on");
-  await take(on, "a 12-bit top to dav1d, its low to WebCodecs, started first", g14, "probe g8,webcodecs low,dav1d", (7 << 2) | 1);
-  await take(on, "the next payload merges its own low, not the last one's", g14, "probe g8,webcodecs low,dav1d", (7 << 2) | 2);
-  wcFails = true;
-  await take(on, "a failed WebCodecs low is decoded by dav1d", g14, "probe g8,webcodecs low,dav1d,dav1d", (7 << 2) | 3);
-  wcFails = false;
-  topFails = true;
-  await take(on, "a failed top fails the payload once its low has settled", g14, "probe g8,webcodecs low,dav1d", "undecodable: dav1d -1");
-  check(lows === 3, `mixed: the failed top's low settled before the payload failed (${lows} lows)`);
-  topFails = false;
-  await take(on, "and the payload after it merges its own low", g14, "probe g8,webcodecs low,dav1d", (7 << 2) | 2);
-  probeOk = false;
-  await take(on, "a failed g8 probe leaves both streams to dav1d", g14, "probe g8,dav1d,dav1d", (7 << 2) | 3);
-  probeOk = true;
-  await take(on, "a 12-bit payload with no low stream is dav1d's alone", golden("plain", "g12"), "dav1d", 7);
-  await take(on, "a split payload whose top is ≤ 10 bits keeps today's choice", golden("optimized", "g12"),
-    "probe g10,probe g8,webcodecs top,webcodecs low", (7 << 2) | 1);
-  await take(await make(undefined, "off"), "without the flag both streams go to dav1d", g14, "dav1d,dav1d", (7 << 2) | 3);
-  delete globalThis.VideoDecoder;
-  await take(on, "no VideoDecoder, both streams to dav1d", g14, "dav1d,dav1d", (7 << 2) | 3);
 }
 
 /** Golden payloads from the writer decode to their sources' samples; decoded-stream refusals by name. */
@@ -849,7 +761,7 @@ clearTimeout(watchdog);
   const av1 = await import("./av1.js?out");
   await av1.init({}, async (path) => (path === "./av1-webcodecs.js" ? stub : { init: async () => {} }));
   globalThis.VideoDecoder = class {};
-  await av1.decodeFrame(golden("plain", "g10"), { key: true, gen: 0, index: 0 }, undefined, undefined, () => {});
+  await av1.decodeFrame(golden("plain", "g10"), { key: true, gen: 0, index: 0 }, undefined, () => {});
   check(seen.join() === "top function", `out: the top unit's decoder is handed out() (${seen})`);
   delete globalThis.VideoDecoder;
 }

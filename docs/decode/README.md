@@ -2208,7 +2208,8 @@ fill the decode binds. Whether a phone with free cores gains is DECODE-OVERLAP-M
 
 ### A split payload through two decoders
 
-Behind decoder config `mixed` (queue row MIXDEC, [`lab/av1/decode/mixed`](../../lab/av1/decode/mixed/README.md)), a split payload
+*Removed from the client 2026-12-01* (an optimal-quality series is ≤ 10 bits, so no product frame has a top over 10
+bits; last at `014822c5e`). What it measured, as it was: behind decoder config `mixed` (queue row MIXDEC, [`lab/av1/decode/mixed`](../../lab/av1/decode/mixed/README.md)), a split payload
 whose top is over 10 bits sends its 8-bit low unit to WebCodecs' `low` decoder before dav1d-WASM decodes the
 top in the worker; the low falls back to dav1d-WASM wherever WebCodecs fails it or its `g8` probe fails, and
 a failed top waits for its low to settle so no low is left in flight for the next payload. Headless Chromium 141,

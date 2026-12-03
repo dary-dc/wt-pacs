@@ -79,10 +79,9 @@ A ≤ 10-bit series in groups decodes through WebCodecs, not flushed inside a gr
 ([`docs/decode/README.md`](../docs/decode/README.md) §WebCodecs without a flush).
 
 **A scalable AV1 series.** A unit with a lossy base layer under a lossless top decodes through
-dav1d-WASM twice from the same bytes: the base reaches `opts.onPreview` as a frame whose `info` says
-`preview: true` at the base's own size, then the exact frame reaches the ask or `onFrame`, which
-never receive a preview. A unit without its top fails by name after its preview. WebCodecs returns
-the exact frame and no preview. [`docs/av1/adr-unit.md`](../docs/av1/adr-unit.md) §6; the
+dav1d-WASM to its exact frame, the base decoded and passed over; the preview the base once made was
+removed on 2026-12-01 (the product shows no low-resolution preview; last at `014822c5e`). A unit without its top
+fails by name. WebCodecs returns the exact frame. [`docs/av1/adr-unit.md`](../docs/av1/adr-unit.md) §6; the
 dispatch rig checks `client/contract/av1/scalable/`.
 
 **Optimal quality, exact on request** (2026-11-09; the product's approach and its status:
@@ -112,9 +111,10 @@ matched the encoder's reconstruction; no such digest exists).
   answer to `visually-lossless` 2, queue 2026-11-30 Amendment 1); *AV1 view · fetching lossless…* while asked; *✓ Lossless* in blue only on the `shown` that
   follows the exact frame's paint, and only when that frame's `exact` is `true`; *Lossless check failed · AV1 view shown* in red, the
   optimal-quality frame kept and the reason on the status line, when it is `false`, `unchecked` or the ask failed; the button then asks again.
-* **Routes**: WebCodecs first for every optimal-quality series, a depth cut and a 12-bit stored form alike; dav1d-WASM only
-  after WebCodecs refused the frame or its probe failed, the route in each frame's `info.route` and the refusal in
-  `info.refusal` (§Which decoder, per payload). In headless Chromium a 12-bit unit is refused at `decode`. The demo shows
+* **Routes**: WebCodecs first for a depth cut; dav1d-WASM only after WebCodecs refused the frame or its probe failed, the
+  route in each frame's `info.route` and the refusal in `info.refusal` (§Which decoder, per payload). A 12-bit stored form
+  goes to dav1d alone, its depth named as the refusal (an optimal-quality series is ≤ 10 bits by the owner's rule; the
+  WebCodecs try over 10 bits was removed on 2026-12-01, last at `014822c5e`). The demo shows
   no stored form (the owner, 2026-11-11: a lab option); the fallback keeps its browser check through the lab's
   `refuseWebCodecs` (`?opts={"refuseWebCodecs":true}`, `demo-check.mjs --refuse-webcodecs`), which refuses WebCodecs on a
   ≤ 10-bit series by name.
@@ -397,9 +397,9 @@ in `start` so it does not wait for a round trip through the page. `lab/fill-at-s
 
 **Only the dial needs the URL.** `url` and `certHash` may each be a promise: the worker, the
 decoders and the transport import start at once and the dial waits alone. The opening fill rides
-the session URL as `?ask=fill:A-B` and is never asked for on the control stream — on by default, as
-the server's `--opening-ask` is; `opts.openingAsk: false` asks it on the control stream instead, and a
-server run with `--opening-ask false` needs that. `lab/page-open/README.md` §The first byte on a
+the session URL as `?ask=fill:A-B` and is never asked for on the control stream, as is a re-dial's
+remainder; a server run with `--opening-ask false` serves no fill to this client (`openingAsk: false`, which asked
+it on the control stream, was removed on 2026-12-01; last at `014822c5e`). `lab/page-open/README.md` §The first byte on a
 fill prices both: the opening ask is **−1.13 round trips** to the first frame of a fill, 41 ms at a
 40 ms link and 178 ms at 160; the promise is worth nothing measurable on that box.
 
@@ -418,15 +418,15 @@ grow with the series; each worker compiling its own module accounts for 0.3 MB. 
 lever worth pulling, and a page where three of these cost tens of MB each is not paying for them.
 
 **The wire buffer is a ring, not a frame's own.** `connect` sizes it —
-`opts.wireBuffers`, defaulting to `decoders × perDecoder + 2`, the frames that can be between the
-wire and a decoder, a default 2, 8 and 16 were measured against and nothing beat — and the session
+`decoders × perDecoder + 2`, the frames that can be between the wire and a decoder, a size 2, 8 and 16
+were measured against and nothing beat (the `opts.wireBuffers` override was removed on 2026-12-01) — and the session
 hands frames out of it. `decoder.js` transfers `bytes.buffer`
 back in its `done` or `failed` reply and this worker returns it with `session.releaseWireBuffer`,
 so a fill's peak is the pool rather than the series: **−19.2 MB [−20.9…−16.0] of renderer peak on
 an 87-frame 16-bit fill, 8 of 8 rounds**, −10.8 on the colour set, against a constant 3.1 MB the
 pool retains and no movement in the fill's clock
-([`docs/decode/README.md`](../docs/decode/README.md) §The wire buffer ring). `wireBuffers: 0`
-never retains, which is one buffer per frame — the behaviour before it, and what a consumer that
+([`docs/decode/README.md`](../docs/decode/README.md) §The wire buffer ring). A transport
+connected without `wireBuffers` never retains, which is one buffer per frame — what a consumer that
 hands nothing back gets anyway. An undecoded frame (`decode: false`) is transferred to the page and
 never comes back, as before.
 
@@ -464,7 +464,7 @@ harness's per-frame `.sha256` is what sees that.
 each decoder worker hashes every frame it decodes before handing it on, and the frame carries
 `info.exact`: `true` when its XXH3-64 matches, `"unchecked"` when the series or the frame has no digest.
 A mismatch is decoded once more on another route (`info.route`: `htj2k` in a decoder object of its own,
-`av1-webcodecs` ⇄ `av1-dav1d`, `av1-mixed` → `av1-dav1d`; inside a group there is none) and is `true`
+`av1-webcodecs` ⇄ `av1-dav1d`; inside a group there is none) and is `true`
 only if that matches, with `info.mismatchOn` naming the route that missed; otherwise `false`, its
 `info.reason` naming both decodes. A frame is never asked again for it: the same bytes would come back.
 A frame the downloader could not deliver (a refusal, a decoder that threw, a decoder lost `ATTEMPTS` times) or the

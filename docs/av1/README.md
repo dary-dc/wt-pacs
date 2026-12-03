@@ -1232,7 +1232,7 @@ for HTJ2K as much as for AV1 (0.576 and 0.571 of HTJ2K on the source). Proposed 
 
 *A split payload's two streams through two decoders (the mixed decode, queue row MIXDEC, [`lab/av1/decode/mixed`](../../lab/av1/decode/mixed/README.md)).*
 Where the top is over 10 bits, dav1d-WASM decodes both streams today, and **the 8-bit low stream is 17–38 % of a
-13-bit frame's decode and 34–54 % of a 14-bit one's**. Built behind decoder config `mixed` (off by default): the
+13-bit frame's decode and 34–54 % of a 14-bit one's**. Built behind decoder config `mixed` (off by default; removed from the client 2026-12-01, last at `014822c5e`): the
 low to WebCodecs, started before the top's dav1d-WASM decode, dav1d-WASM taking it wherever the `g8` probe fails
 (Firefox and WebKitGTK). Exact on every frame of the six 13- and 14-bit series at every k and on the split exactness check's synthetic
 set, in all three engines, each stream from the decoder expected; 11 mutations caught. In Chromium a frame decodes
@@ -1266,7 +1266,7 @@ deeper or signed sample is therefore stored as two streams of one payload, and t
    smallest AV1 depth (8, 10 or 12) that holds b − k bits; the low as an 8-bit 4:0:0 stream.
 3. **Who decodes what.** A top of ≤ 10 bits goes to WebCodecs where the engine's probe of that layout passed, and
    to dav1d-WASM otherwise; a 12-bit top always to dav1d-WASM. The low goes to the same decoder (to WebCodecs
-   under decoder config `mixed`, off by default: §Samples over 12 bits, *A split payload's two streams through two decoders*). `av1-frame.js` merges
+   under decoder config `mixed` until its removal on 2026-12-01: §Samples over 12 bits, *A split payload's two streams through two decoders*). `av1-frame.js` merges
    `(top << k) | low` and subtracts the offset.
 4. **One DICOM frame, one payload.** The header carries `bits`, the top's `depth`, `split` = k, `signed` and
    `offset`; the frame is the top's length, the top's temporal unit, then the low's — one store entry, one ask

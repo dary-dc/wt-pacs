@@ -21,16 +21,15 @@ export function samplesOf(info) {
 }
 
 /** What frame `c` of `n` wants, `c` first, at most `w`; in groups of `g`, whole groups, the last want's `wanted` groups kept a frame longer, the reader `toward` -1, 0 or +1: docs/client/evidence/what-a-view-asks-for.md, *M, the budget* */
-export function wantFrom(c, n, fillMode, ascending, w = n, g = 1, wanted = new Set(), toward = 0) {
+export function wantFrom(c, n, fillMode, w = n, g = 1, wanted = new Set(), toward = 0) {
   if (!fillMode) return [c];
   if (g > 1 && w < n) {
     const kept = new Set(nearestGroups(c, n, w, g, wanted, toward).flatMap((j) => Array.from({ length: g }, (_, k) => j * g + k)));
-    return wantFrom(c, n, true, ascending).filter((i) => kept.has(i));
+    return wantFrom(c, n, true).filter((i) => kept.has(i));
   }
-  if (ascending && w >= n) return Array.from({ length: n }, (_, d) => (c + d) % n);
   const order = [c];
   for (let d = 1; order.length < Math.min(n, w); d++) for (const i of [c + d, c - d]) if (i >= 0 && i < n && order.length < w) order.push(i);
-  return ascending ? [...order.filter((i) => i >= c).sort((a, b) => a - b), ...order.filter((i) => i < c)] : order;
+  return order;
 }
 
 /** The groups of `g` frames nearest frame `c`, as many as `w` frames hold and at least two; a `wanted` group ranks one frame nearer, so no one-frame step back and forth changes the set, and the neighbour the reader moves `toward` a group nearer; at equal rank the later. */
@@ -67,8 +66,6 @@ export function memoryWindow({ width, height, channels = 1, bitsStored }) {
 export class Controller {
   /** Set once connected: what the controller asks of the downloader through. */
   client = null;
-  /** Lab setting `waitAhead`: the want ascends from the current frame and wraps, as the cine does. docs/adr/frame-path.md §3, *Experiment 2* */
-  ascending = false;
   current = 0;
   received = 0;
   seen = { exact: 0, inexact: 0, unchecked: 0, routes: {} };
@@ -264,7 +261,7 @@ export class Controller {
 
   #parts() {
     if (this.#keepAhead) return windowOrder(this.current, this.#n, this.#window, this.#group, this.#wantedGroups, this.#toward);
-    const order = wantFrom(this.current, this.#n, this.#fillMode, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward);
+    const order = wantFrom(this.current, this.#n, this.#fillMode, this.#window, this.#group, this.#wantedGroups, this.#toward);
     return { order, decode: order.length };
   }
 
@@ -295,7 +292,7 @@ export class Controller {
 
   #fillSize() {
     if (this.#keepAhead) return this.#parts().decode;
-    return wantFrom(this.current, this.#n, true, this.ascending, this.#window, this.#group, this.#wantedGroups, this.#toward).length;
+    return wantFrom(this.current, this.#n, true, this.#window, this.#group, this.#wantedGroups, this.#toward).length;
   }
 
   /** Held, or withheld and so painted as nothing. */
