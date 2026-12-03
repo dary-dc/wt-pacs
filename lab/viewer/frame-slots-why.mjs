@@ -4,7 +4,8 @@
 //   NODE_PATH=$(npm root -g) node lab/viewer/frame-slots-why.mjs DIR ROUNDS CINE_S NAME=TREE[@OPTS_JSON][#SERIES] ... >> rows.jsonl
 //     DIR as scripts/demo-series.sh wrote it; TREE a checkout whose scripts/demo-pair.sh serves it; OPTS the page's lab `opts`;
 //     SERIES an optimal-quality id (default dbts_b1-q8-g1), or `exact:ID` to serve ID's exact HTJ2K series alone
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { execFileSync, spawn } from "node:child_process";
 import { createRequire } from "node:module";
 
@@ -36,9 +37,10 @@ async function serve(tree, series) {
   pair?.kill("SIGTERM");
   await new Promise((r) => setTimeout(r, 1500));
   const exact = series.startsWith("exact:") && series.slice(6);
-  const args = exact ? ["-c", serveExact, "_", DIR, exact] : [];
+  // From a file: under `bash -c` the script's own command line would match its pkill.
+  if (exact) writeFileSync(`${tmpdir()}/why-exact.sh`, serveExact);
   pair = exact
-    ? spawn("bash", args, { cwd: tree, stdio: ["ignore", "pipe", "inherit"] })
+    ? spawn("bash", [`${tmpdir()}/why-exact.sh`, DIR, exact], { cwd: tree, stdio: ["ignore", "pipe", "inherit"] })
     : spawn("scripts/demo-pair.sh", [DIR, series], { cwd: tree, stdio: ["ignore", "pipe", "inherit"] });
   await new Promise((resolve, reject) => {
     pair.stdout.on("data", (d) => /ready/.test(String(d)) && resolve());
