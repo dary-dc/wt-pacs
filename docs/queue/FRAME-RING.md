@@ -1,10 +1,10 @@
 state: started
 started: 2026-12-03 15:13 UTC
-heartbeat: 2026-12-03 15:40 UTC
+heartbeat: 2026-12-03 16:01 UTC
 by: fRiY5GC6
 outputs: claude/frame-ring 715bace2c (port 81c6ac6d8, page docs/client/evidence/frame-slots.md, rig lab/viewer/frame-slots.mjs; from claude/memory-churn 0299a59c7)
 ## Resume
-Pushed: the port and its tests (14 mutants caught, in frame-slots.md §3), the page with §4 pre-registered, the rig. Smoke: frames land
+Rows pushed as they land (43 of 72 at 16:00). Pushed: the port and its tests (14 mutants caught, in frame-slots.md §3), the page with §4 pre-registered, the rig. Smoke: frames land
 in slots and are reused, one dry answered. Running (started 15:38 UTC, ~1 h): in /home/user/ring,
   NODE_PATH=$(npm root -g) CARGO_TARGET_DIR=$PWD/target node lab/viewer/frame-slots.mjs DIR 6 release=REL transfer=CHURN slots=SLOTS:slots slots-aa=SLOTS:slots
   > lab/viewer/rows/frame-slots.jsonl, trees: worktrees at c5b811b9b, 0299a59c7, 81c6ac6d8; DIR from scripts/demo-series.sh DIR dbts_b1 dbts_a1.
