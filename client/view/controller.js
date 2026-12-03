@@ -293,7 +293,8 @@ export class Controller {
     for (const k of this.store.owed) states[k % this.#n] = 1;
     for (const k of this.client?.kept ?? []) states[k % this.#n] = 2;
     for (const k of this.store.keys()) states[k % this.#n] = 3;
-    return { states, current: this.current };
+    // An array, not a typed one: what reaches the page carries no buffer, as the viewer check holds.
+    return { states: [...states], current: this.current };
   }
 
   /** The fill's frames here: the window's held. */
