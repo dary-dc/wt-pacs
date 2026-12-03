@@ -473,3 +473,63 @@ decoded slice of the fifteen, and only while the phone's storage lags. The readi
 second, the published mean for breast tomosynthesis; above it is the fast flick, still to be tried by hand. And a slice that can never
 arrive is shown as missing under its own number and the reader moves past it, which the viewer already does today, so holding the
 reader to what is painted can never freeze it. The exact frame pauses only the background download, as Amendment 12 says.
+
+## Re-review (WINDOW-RULES-FIX-REVIEW, 2026-12-03)
+
+*Blind: by a session that wrote neither the page, its review nor its fix. Read: the rules at `claude/window-v1` `a905813ff` first,
+then §Review and §Fixed; the code at `claude/eval-release` `c5b811b9b` (`transport/cache.js` `write`, `transport/downloader.js`
+`isQuiet`, `serveKeep`, `view/store.js` `withhold`, `view/controller.js` `refused` and `#paintable`, `viewer/viewer.js` `withheld`,
+`status`, `fail`); WINDOW-V1-READER's `answer.md` §2 and CACHE-INV-DECODED §2 (`claude/work-ledger`). Docs only; nothing built, run
+or timed. Fixtures: none run; the page's own (`dbts_b1`, 50 slices, the largest; one phone's store for the write rates).*
+
+**Verdict: no blocker. B1 and B2 are closed in the rules themselves**, not only below them: N-memory in *What never happens* names
+every frame byte the tab holds against one limit, with its share order; N-pace carries its number; N-missing is a *never* of its own,
+and *Who goes first* says a frame that cannot come is owed no more. The store row, the breaks row and the case rows agree with them.
+The rules still fit about one screen (52 lines with the drawing). Four minors.
+
+**B1: can the code keep the new memory *never*, and what does it cost the read.** Yes, with one clause the page does not have (M1).
+The cost the fix derives holds (`dbts_b1`: 15 decoded frames of 17.0 MB are 255 MB of the limit's 268.4 MB, ~13 MB left, derived), but
+its wording of who yields disagrees with the share order (M2). A forced write during a read is the read's only new cost: one coded
+view frame's write took 14.5 ms on the round's phone (median, measured, cell S), ~0.14 s of writer time a second at 9.4 slices a
+second (derived); whether it takes decoder time on a phone is unmeasured (theory, as §Fixed says).
+
+**B2: does the rule for a frame that cannot come leave N-label and N-pace true.** In the rules, yes: the hold waits for what is
+paintable, and a withheld frame is paintable as nothing (`controller.js` `#paintable`: "Held, or withheld and so painted as
+nothing"), so the reader passes it; a slice shown missing is not passed unseen, so N-pace holds. In the code, N-label holds for
+the picture (the canvas is cleared, never the previous slice) but not quite for the words (M4). The number 9.4 is right; its label
+is stronger than its source (M3).
+
+**Minors.**
+
+* **M1, the forced write bounds the wait for `quiet()`, not a store slower than the arrivals.** `cache.js` chains every write behind
+  the last ("one write at a time") and the fill never waits on it ("never waited on by the fill"); `serveKeep` checks only
+  `cache.room()`, which is `Infinity` while the store is on disk. So when frames arrive faster than the store writes them, the
+  writes waiting grow past one decoded frame whether or not each waits for quiet. On the round's phone this is far off for the view
+  (one coded write at 26-34 MB/s against a view fill of 7.9-10.8 MB/s, measured, cell S); for exact frames, or a faster link, the
+  store's rate is unmeasured. Smallest clause: *a write that cannot start within the bound is dropped as the store's refusal*, which
+  N-twice's second exception already covers (the frame is asked again if the reader comes back), or R3's asks wait on the writes as
+  they wait on `room()`.
+* **M2, who yields when the writes reach their bound.** The *never* says R1 and R2's decoded frames come first and the writes take up
+  to one decoded frame's bytes; §Fixed says the decoded window drops from 15 to 14 once more than ~13 MB of writes wait. Both cannot
+  hold on `dbts_b1` (255 + 17.0 > 268.4 MB). Say which: the writes' bound is what the decoded window leaves (forced at ~13 MB there),
+  or the window yields one frame to them.
+* **M3, 9.4 slices a second is derived, not a published mean.** WINDOW-V1-READER: "~9.4 on DBT, derived (3.8 slices a 405 ms fixation)",
+  and under *Not found*: "a measured scroll rate in slices/s for DBT". The source, quoted there: "On average, radiologists scrolled
+  through 3.8 image slices during a single fixation while reading DBT" (Aizenman et al.). The rule's "the DBT mean (derived from
+  published sources)" can stay as "derived"; §Fixed's plain words, "the published mean for breast tomosynthesis", should not.
+* **M4, a missing slice is named under two numbers, and its page side is unchecked.** On a withheld frame `viewer.js` clears the
+  mark and keeps the label `frame ${view.current + 1} of ${n}` (counted from 1), while `controller.js` `refused` emits `failed` with
+  `i % n` and the page prints `frame ${i}: ${reason}` (counted from 0): the third slice missing reads "frame 3 of 50" beside "frame 2:
+  refused". And `client/README.md`: "The browser side of a withheld frame (the painters' null frame, the page's `withheld` handler)
+  has no browser test yet." So §Fixed's "which the viewer already does today" holds for the picture and the reader, not for the
+  words: a row for N-label in *Where today's code breaks a rule* (one count in both lines; the words the `frame-integrity` page's).
+
+*Plain words.* The fix did what was asked, inside the rules: one memory limit now covers the compressed slices waiting to be saved
+as well as the pictures, the reading pace has its number, and a slice that can never come is shown as missing and passed, so
+holding the reader to what is painted cannot freeze the viewer. Four small things remain. Saving the oldest waiting slice at once
+caps the wait for a quiet moment, but not a phone whose storage writes slower than the link brings slices in; on the round's phone
+that is far off for the view (its storage wrote three times faster than the view arrived), and the simple answer is to drop a save
+that cannot start, which the rules already allow. The page says two different things about who gives way when memory is full,
+the pictures or the waiting saves. The 9.4 slices a second is worked out from an eye-tracking study, not a published average, and
+the plain words should say so. And when a slice is missing, today's page names it under two numbers, one counted from zero and one
+from one, and nobody has checked that part in a browser.
