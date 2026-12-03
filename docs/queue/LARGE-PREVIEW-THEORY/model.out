@@ -1,0 +1,42 @@
+## A. Whole preview on the wire, seconds (decode follows the reader)
+| profile, G mid | dbts_b1: V · R · E | largest open DBT volume: V · R · E | 1 GB of b1's frames: V · R · E | 4 GB of b1's frames: V · R · E |
+|---|---|---|---|---|
+| home Wi-Fi, measured, 600 | 0.3 · 0.4 · 1.4 | 0.5 · 0.7 · 2.4 | 2.9 · 3.6 · 13.3 | 11.5 · 14.5 · 53.3 |
+| home Wi-Fi, world, 218 | 0.9 · 1.1 · 3.9 | 1.4 · 1.8 · 6.7 | 7.9 · 9.9 · 36.7 | 31.7 · 39.8 · 146.8 |
+| hospital Wi-Fi (assumed), 100 | 1.9 · 2.3 · 8.6 | 3.1 · 3.9 · 14.6 | 17.3 · 21.7 · 80.0 | 69.2 · 86.7 · 320.0 |
+| public Wi-Fi, 101 | 1.8 · 2.3 · 8.5 | 3.1 · 3.9 · 14.4 | 17.1 · 21.5 · 79.2 | 68.5 · 85.9 · 316.8 |
+| 4G/LTE, 27 | 6.9 · 8.6 · 31.8 | 11.7 · 14.6 · 53.9 | 64.0 · 80.3 · 296.3 | 256.1 · 321.2 · 1185.2 |
+| 5G sub-6, 218 | 0.9 · 1.1 · 3.9 | 1.4 · 1.8 · 6.7 | 7.9 · 9.9 · 36.7 | 31.7 · 39.8 · 146.8 |
+| 5G mmWave, 167 | 1.1 · 1.4 · 5.1 | 1.9 · 2.4 · 8.7 | 10.4 · 13.0 · 47.9 | 41.4 · 51.9 · 191.6 |
+
+## B. Goodput a first pass needs, Mbit/s (wire), and the pace each decode allows on the phone
+| series | MB a frame V · R · E | Mbit/s at 9.4/s V · R · E | at 25/s V · R · E | phone decode pace V · R · E, slices/s |
+|---|---|---|---|---|
+| dbts_b1 | 0.46 · 0.58 · 2.15 | 35 · 44 · 162 | 93 · 116 · 430 | 21 · 115 · 29 |
+| largest open DBT volume | 0.74 · 0.93 · 3.44 | 56 · 70 · 258 | 148 · 186 · 687 | 13 · 72 · 18 |
+| 1 GB of b1's frames | 0.46 · 0.58 · 2.15 | 35 · 44 · 161 | 93 · 116 · 429 | 21 · 115 · 29 |
+| 4 GB of b1's frames | 0.46 · 0.58 · 2.15 | 35 · 44 · 162 | 93 · 116 · 430 | 21 · 115 · 29 |
+
+## C. Bytes an open costs when the reader leaves at once, MB: whole preview vs the window (W + G*T)
+| series | whole V · R | window V at G 27 · 218 · 600 | window R at G 27 · 218 · 600 |
+|---|---|---|---|
+| dbts_b1 | 23 · 29 | 23 · 23 · 23 | 29 · 29 · 29 |
+| largest open DBT volume | 39 · 49 | 39 · 39 · 39 | 49 · 49 · 49 |
+| 1 GB of b1's frames | 216 · 271 | 109 · 216 · 216 | 111 · 271 · 271 |
+| 4 GB of b1's frames | 864 · 1084 | 109 · 825 · 864 | 111 · 827 · 1084 |
+
+## D. Read through once at 9.4/s: seconds of reading, and the share of the series a 30 s keep part covers
+* dbts_b1: 5 s a pass; frames reached in 30 s at 9.4/s: 50 of 50; at 25/s: 50
+* largest open DBT volume: 6 s a pass; frames reached in 30 s at 9.4/s: 53 of 53; at 25/s: 53
+* 1 GB of b1's frames: 50 s a pass; frames reached in 30 s at 9.4/s: 282 of 466; at 25/s: 466
+* 4 GB of b1's frames: 198 s a pass; frames reached in 30 s at 9.4/s: 282 of 1862; at 25/s: 750
+
+## E. Ending exact: bytes if every frame ends exact, and if only the frames rested on do (k of N)
+* dbts_b1, k 10: V then E on rest 45 MB; R then rests of k 45 MB; R then every rest 107 MB; E 107 MB
+* dbts_b1, k 50: V then E on rest 131 MB; R then rests of k 107 MB; R then every rest 107 MB; E 107 MB
+* largest open DBT volume, k 10: V then E on rest 74 MB; R then rests of k 74 MB; R then every rest 182 MB; E 182 MB
+* largest open DBT volume, k 50: V then E on rest 211 MB; R then rests of k 175 MB; R then every rest 182 MB; E 182 MB
+* 1 GB of b1's frames, k 10: V then E on rest 238 MB; R then rests of k 287 MB; R then every rest 1000 MB; E 1000 MB
+* 1 GB of b1's frames, k 50: V then E on rest 323 MB; R then rests of k 349 MB; R then every rest 1000 MB; E 1000 MB
+* 4 GB of b1's frames, k 10: V then E on rest 886 MB; R then rests of k 1100 MB; R then every rest 4000 MB; E 4000 MB
+* 4 GB of b1's frames, k 50: V then E on rest 972 MB; R then rests of k 1162 MB; R then every rest 4000 MB; E 4000 MB
