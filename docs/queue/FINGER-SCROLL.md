@@ -1,10 +1,17 @@
-state: started
+state: done
 started: 2026-12-03 22:26 UTC
-heartbeat: 2026-12-03 22:42 UTC
+heartbeat: 2026-12-03 22:51 UTC
 by: qQB4UE2u
-outputs: claude/finger-scroll 4f32109c4 (from claude/release-next c2176f34b)
+outputs: claude/finger-scroll 4f32109c4 (from claude/release-next c2176f34b); no PR, no merge (the brief); mutants FINGER-SCROLL/mut.py; screenshots FINGER-SCROLL/shots/; gate log FINGER-SCROLL/gate.log
+## Result
+1. Rules first: client/README.md §The viewer, *Touch on the picture*; the slider's line corrected in place. Sources quoted and the distance's reason: docs/client/evidence/finger-scroll.md; design.md §Decided row; docs/lines/client.md.
+2. Built (client/viewer/touch.js, touch only; mouse and pen as before): one finger scrolls by distance, 8 CSS px a slice for every series (Android's touch slop, 8 dp, the platform's threshold for a scroll; quoted). Down is the next slice, as Cornerstone3D's StackScrollTool (quoted at c0fb7309). It stops at the ends and never wraps, a push past an end is dropped, and a finger landing pauses cine.
+3. One slice a refresh (requestAnimationFrame), each in turn. Reading of "lifting ends it": the gesture ends and nothing flings, but the slices the hand already covered are still shown, so the slice reached is the distance moved (the brief's first rule). A second finger or a cancelled touch stops where it stands. The reviewer should judge this reading.
+4. Two fingers pinch and pan about their midpoint. After a pinch the remaining finger does nothing until all are up, and a third finger is ignored. The `finger: slices/window` button turns one finger into window and level; it is hidden when navigator.maxTouchPoints is 0. That several phones take a three-finger swipe for a screenshot is not checked against an official source; no such gesture is used.
+5. Tests: touch.test.mjs, 25 mutants, 24 killed, the survivor equivalent. Browser: client/viewer/finger-check.mjs (in run_check.sh) passes on 50 and 280 slices, and 2 of 3 browser mutants fail it (the third, a pen taken as a finger, is killed by the unit test). Fixture: headless Chromium at 412x915 CSS px with touch through CDP, synthetic HTJ2K series of one repeated grey frame. No real study, phone or finger.
+6. Gate: scripts/gate.sh --quick on 4f32109c4, GATE OK in 546 s; skipped steps named in gate.log (ingest build, docker rebuild, nginx, lavapipe).
+7. What a hand must check on a phone, in order: (1) slow drag, is 8 px a slice right at 50 and 280; (2) a flick shows every slice and stops at the hand's; (3) the ends stop and turn at once; (4) two fingers zoom and pan with no jump and the page never zooms; (5) the button toggles window and level, and no Android system gesture takes a drag on the picture.
+
+For the owner: on a phone, sliding one finger up or down the picture now moves through the slices, one slice for every 8 px the finger travels. That distance is the one Android itself uses to decide a finger is scrolling rather than resting. It is the same for every series, so a 50-slice stack takes about half a screen's height and a 280-slice stack about three strokes. Down goes to the next slice, as in OHIF's engine. The screen never skips a slice on its own: it shows at most one new slice per screen refresh (60 per second on most phones), so a very quick flick makes the picture trail your finger briefly. When you lift, it finishes the slices your finger covered and stops, with no momentum. Two fingers now zoom and pan, which a touch screen could not do before. Window and level moved to a small button in the bar, "finger: slices", which you tap to make one finger adjust the window and tap again to go back. The mouse, keys and slider work exactly as before. All of this was checked in an emulated phone browser, never on a real phone. The five checks above are what your hand should try. Nothing is merged; FINGER-SCROLL-REVIEW reviews it and merges into claude/release-next.
 ## Resume
-Pushed through 4f32109c4: rules, touch.js + tests (mutants 24 of 25 killed, FINGER-SCROLL/mut.py), viewer wiring, finger-check.mjs in run_check.sh (passes; 2 of 2 browser mutants caught),
-evidence finger-scroll.md with results, design.md Decided row, docs/lines/client.md.
-Running: `PYTHON=.venv/bin/python scripts/gate.sh --quick` on 4f32109c4 (container prepared per README Prerequisites; docker not started, so --quick).
-Next: the gate's verdict, then state done with the result.
+Done. FINGER-SCROLL-REVIEW is next, by a session that did not write this one (this session's token is qQB4UE2u).
