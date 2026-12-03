@@ -55,9 +55,9 @@ every series, so a slice is a fixed motion of the hand, the same in a 50-slice a
 
 8 CSS px is the smallest motion Android itself counts as a scroll (§1), and Chrome on Android lays out at one CSS px a
 dip at the default zoom (an assumption; not measured). The cost, derived: the whole of a 280-slice stack is 2240 px of
-travel, about three strokes of a phone's height; 50 slices are 400 px, about half of one. A coarser step (Cornerstone's
-16 px at 50) would halve that travel for long stacks and lose single-slice control on none; a finer one would step on
-tremor. Nothing here measured a hand: §4 says what must be checked.
+travel, about three strokes of a phone's height; 50 slices are 400 px, about half of one. A finer step crosses a long
+stack in less travel but steps on tremor; a coarser one costs travel. Nothing here measured a hand: §4, item 1, is
+where that is checked.
 
 ## 3. What was built, and the browser check
 
