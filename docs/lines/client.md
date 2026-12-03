@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-03 (FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-03 (VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -25,6 +25,10 @@ on lossy wireless; bit-exact; fill and latency both count.
 * **Measured findings (cloud containers, indicative only):** WebKit's worker clock is a 15 ms timer; V8 counts a
   shared buffer as 0 bytes, so a memory window bounds nothing; async OPFS on one packed file is ruled out.
   Runs that need a quiet owner machine or a phone are owed, with their commands in each result.
+* 2026-12-03 (VISIT-REPORT-REVIEW, `docs/queue/VISIT-REPORT-REVIEW.md`): PR 483's visit report reviewed, privacy first. On the device it holds:
+  nothing leaves unchosen, error codes and the device's kind only, no patient, study or person. One blocker at the receiver with `VISIT_REPORTS=1`:
+  any origin can post any text, a control byte kept as six (16 000 B kept as 96 047, *measured*), about 8.3 GB a day at the host-wide cap (*derived*);
+  VISIT-REPORT-FIX appended. Not merged.
 * 2026-12-03 (FRAME-RING-REVIEW, `docs/queue/FRAME-RING-REVIEW.md`): the slots on `claude/frame-ring` reviewed blind, two blockers,
   both in the page: from the sixth slot lost with a decoder the view stalls instead of shrinking its window (reproduced in node), and the
   decoders still allocate a staging buffer per frame. No paint after reuse, no double free found. Unmerged, as the row advised.
