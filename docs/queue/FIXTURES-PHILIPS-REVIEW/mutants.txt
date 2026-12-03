@@ -1,0 +1,6 @@
+measured 2026-12-03, sets Magdeburg_2014 Rosetta_2013 enh_t1; display "differ" frames per set in brackets
+W1-first-file-window   exit=1  FAILED: Magdeburg_2014 (25)
+W2-perframe-shifted    exit=1  FAILED: Magdeburg_2014 (25) Rosetta_2013 (1685) enh_t1 (33)
+W3-centre-rounded      exit=1  FAILED: Magdeburg_2014 (19) Rosetta_2013 (835) enh_t1 (17)
+W4-window-shared-only  exit=1  FAILED: Rosetta_2013 (1700) enh_t1 (64)
+R1-refused             exit=0  Magdeburg_2014 "refused: mutant", the check passes   <- N1
