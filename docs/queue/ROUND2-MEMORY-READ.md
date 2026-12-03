@@ -1,8 +1,8 @@
 state: done
 started: 2026-12-03 10:26 UTC
-heartbeat: 2026-12-03 10:31 UTC
+heartbeat: 2026-12-03 10:32 UTC
 by: hnzL4Kpu
-outputs: this file (the findings); claude/phone-run-2 docs/lines/client.md (a dated line, one correction in place)
+outputs: this file (the findings, ff6641356); claude/phone-run-2 79f18b77e (docs/lines/client.md: a dated line, one correction in place; docs only, gate not run)
 ## Resume
 Done. Nothing left.
 ## Result
