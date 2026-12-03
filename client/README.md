@@ -668,9 +668,27 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   series adds its quality label and the lossless button (§Optimal quality, exact on request); the label then stands
   for an unchecked frame's mark, and only *NOT EXACT* is marked beside it.
 * **The slice slider** (`viewer/slider.js`), upright along the canvas's right edge: a finger steps or jumps through
-  the slices, the touch gesture taking nothing the canvas uses (one finger stays window/level; the choice and its
-  sources: `claude/slice-touch:docs/reviews/slice-touch.md`). Moving it pauses cine; every slice shown otherwise moves
-  it; a focused slider answers the stepping keys itself, so the page skips them. Both views alike.
+  the slices by its position (the choice and its sources: `claude/slice-touch:docs/reviews/slice-touch.md`). Moving it
+  pauses cine; every slice shown otherwise moves it; a focused slider answers the stepping keys itself, so the page
+  skips them. *Corrected 2026-12-03*: this said one finger on the picture stays window/level; it scrolls now (*Touch*).
+* **Touch on the picture** (`viewer/touch.js`; touch only, a mouse and a pen drag as before), as RadiAnt's ("Drag
+  one finger over image | Tool chosen in the toolbar (browsing series by default)"; Amendment 14 of
+  `claude/work-ledger:docs/queue-2026-11-30.md`). Its rules:
+  * **One finger scrolls the slices by the distance it moves**, never by where it is: 8 CSS px a slice for every
+    series, Android's touch slop, the smallest move the platform takes for a scroll; down is the next slice, as
+    Cornerstone3D's `StackScrollTool`. It stops at the first and last slice and never wraps; moving back turns at
+    once. A finger landing pauses cine.
+  * **Every slice on the way is shown in turn**, at most one a screen refresh (`requestAnimationFrame`), so the gesture
+    itself never passes a slice. Lifting the finger ends it where it is: no step after the hand, no fling.
+  * **Two fingers pinch to zoom and drag to pan**, the picture's point under their midpoint staying under it. A second
+    finger landing ends the first one's scroll where it stands; after a pinch, the finger left does nothing until
+    every finger is up. A third finger is ignored.
+  * **The finger button** (`#finger`, in the bar, shown only where `navigator.maxTouchPoints` is above 0) turns one
+    finger into window and level (across window, down level, as a mouse drag) and back; it names what one finger
+    does now. No three-finger gesture: several Android phones take one for a screenshot (not checked against an
+    official source).
+  * Decoding, the window, the store and what a fast scroll paints are as for any other step.
+  Sources, the distance's reason and what a hand must check: [`docs/client/evidence/finger-scroll.md`](../docs/client/evidence/finger-scroll.md).
 * **The status line.** It shows the frame, the client, frames received, exact, not exact and *no digest*, the frames per route, the
   codec, the renderer (marked software when it is), the fill's time, and the last error by name. A tap
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
