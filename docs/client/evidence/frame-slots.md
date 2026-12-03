@@ -326,7 +326,7 @@ adb forward tcp:9222 localabstract:chrome_devtools_remote && adb reverse tcp:876
 CDP=http://127.0.0.1:9222 DIAL=<the laptop's Wi-Fi address> NODE_PATH=$(npm root -g) node lab/viewer/frame-slots-why.mjs /tmp/series 4 30 \
   "transfer=$PWD" "slots=$PWD@{\"pixels\":\"slots\"}" "transfer-copy=$PWD/../ring-staging" "slots-copy=$PWD/../ring-staging@{\"pixels\":\"slots\"}" \
   >> lab/viewer/rows/frame-slots-why-phone.jsonl
-python3 lab/viewer/frame-slots-why-summary.py lab/viewer/rows/frame-slots-why-phone.jsonl   # PSS columns read 0 on a phone: use footprint
+python3 lab/viewer/frame-slots-why-summary.py lab/viewer/rows/frame-slots-why-phone.jsonl   # PSS reads 0 on a phone: read footprint
 ```
 
 **Fixtures and limits.** `dbts_b1`: 50 × 2560×3328, 10-bit. Its AV1 view is Q 8, G 1, with a window of 15 frames; its exact HTJ2K series

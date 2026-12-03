@@ -8,11 +8,11 @@ import sys
 from statistics import median
 
 AB = "partition_alloc/partitions/array_buffer"
-KINDS = [("PSS", lambda s: s["renderer"]), ("array_buffer", lambda s: s["allocators"].get("renderer", {}).get(AB, 0)),
+KINDS = [("PSS", lambda s: s["renderer"] or 0), ("footprint", lambda s: s["allocators"].get("renderer", {}).get("footprint", 0)), ("array_buffer", lambda s: s["allocators"].get("renderer", {}).get(AB, 0)),
          ("malloc", lambda s: s["allocators"].get("renderer", {}).get("malloc", 0)),
          ("media", lambda s: s["allocators"].get("renderer", {}).get("media", 0)),
          ("v8", lambda s: s["allocators"].get("renderer", {}).get("v8", 0) + s["allocators"].get("renderer", {}).get("v8/workers", 0)),
-         ("gpu PSS", lambda s: s["gpu"])]
+         ("gpu PSS", lambda s: s["gpu"] or 0)]
 
 rows = [json.loads(line) for line in open(sys.argv[1])]
 arms = list(dict.fromkeys(r["arm"] for r in rows))
