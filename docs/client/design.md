@@ -254,6 +254,8 @@ owner's: an ask during a fill ([`ask-during-a-fill.md`](evidence/ask-during-a-fi
 
 **Settings awaiting the owner** ([`speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md),
 *Waiting on the owner*): `pixels: "transfer"` ([`transferred-buffer-per-frame.md`](evidence/transferred-buffer-per-frame.md)).
+*2026-12-03*: on `claude/memory-churn` transferred frames are the default and `pixels: "shared"` the lab's old arm
+([`navigation-memory.md`](evidence/navigation-memory.md) §7); its merge is the owner's word.
 
 **Settings removed 2026-12-01** (the owner's yes to `simplify-fable.md` §6.5 lines 4–6, Amendment 2 of the week's
 queue; the last commit holding each is `014822c5e`, and the lab's levers refuse their names): the ask-order settings

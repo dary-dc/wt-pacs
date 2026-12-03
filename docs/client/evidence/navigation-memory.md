@@ -186,7 +186,7 @@ NODE_PATH=$(npm root -g) node lab/viewer/navigation-memory.mjs 6 --view page,pag
 NODE_PATH=$(npm root -g) node lab/viewer/navigation-memory-minimal.mjs sab main
 scripts/demo-series.sh /tmp/series dbts_b1 dbts_a1                                    # §7's fixtures
 NODE_PATH=$(npm root -g) node lab/viewer/memory-churn.mjs /tmp/series 3 >> rows.jsonl   # §7.1; §7.2 names its arms, e.g.
-NODE_PATH=$(npm root -g) node lab/viewer/memory-churn.mjs /tmp/series 8 s=dbts_b1-q8-g1:10:shared t=dbts_b1-q8-g1:10:transfer
+NODE_PATH=$(npm root -g) node lab/viewer/memory-churn.mjs /tmp/series 8 s=dbts_b1-q8-g1:10:shared t=dbts_b1-q8-g1:10   # the branch: transferred is the default
 ```
 
 ## 7. Within one load: a cine past the window (MEMORY-CHURN-CLOUD, 2026-12-03)
