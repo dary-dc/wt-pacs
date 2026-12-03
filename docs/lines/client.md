@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-03 (round 2's first picture timed as round 1's, ROUND2-HARNESS-FIX; round 3's rest planned, DEVICE-ROUND-3-PLAN), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
+Last verified 2026-12-03 (round 2's memory read, ROUND2-MEMORY-READ; round 2's first picture timed as round 1's, ROUND2-HARNESS-FIX; round 3's rest planned, DEVICE-ROUND-3-PLAN), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
 `claude/direction`'s line doc of 2026-11-12; the owner's decisions of 2026-11-14 to 16 folded 2026-11-17 from
 `claude/work-ledger:docs/queue-client-2026-11-14.md`.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design, its rules, decisions and open
@@ -372,7 +372,8 @@ cell M's memory reported in full.
 `daa20567d` and `a733fb701`; the laptop wired as written, its tool differences in
 `lab/devices/README.md` §The round): the phone's 122 loads and cell D's 64 each `ok`, cell D on the GPU. Android
 killed cell M's renderer twice (after loads 99 and 102, the phone 9.3 and 7.7 GB into swap); each restarted with
-`--from`, no load lost, loads 100–103 on fresh renderers. **The read** (`read.txt`, the rule as written): busy cine
+`--from`, no load lost, loads 100 and 103 each on a fresh renderer, 101–102 on 100's (*corrected 2026-12-03*,
+ROUND2-MEMORY-READ: the `.stat` reads' pids; this read "100–103 on fresh renderers"). **The read** (`read.txt`, the rule as written): busy cine
 *worker better* on the phone (−6 frames of 100 [−9, −6]) and the desktop (−5.5 [−6, −4]), every other judged measure a
 tie but two guards *not decided* (the phone's first picture, cell W's fill, recorded only); both devices *worker*,
 **the view worker, for both**. Under the owner's m1 (`read-guard-tie.txt`, `44b7a8de3`, test first, mutated): the same,
@@ -387,6 +388,13 @@ first picture as round 1 did, from the load's first record, and `beacon.js`'s `f
 re-read (`read-first-picture.txt`, *measured* rows, *derived* read): the phone's cell 3 first picture 638 ms, worker −
 page +0.8 [−12.7, 18.9], a **tie** (was *not decided*); cell W's 710 ms, −18.5 [−39.1, 19.4] (recorded only); the
 desktop's cell D 198 ms, +2.2 [−0.7, 5.2] (was 1838 ms, already a tie). Every verdict as before: the view worker, for both.
+**2026-12-03, memory read** (ROUND2-MEMORY-READ, findings in `claude/work-ledger:docs/queue/ROUND2-MEMORY-READ.md`; rows
+*measured*, causes *theory*): holding the whole series, worker and page use the same renderer memory (cell 3 +7 MiB on
+1 516, 32 pairs; cell W +54 on 1 641, 16 pairs; fresh renderer each). Cell M's 2.8–7.6 GB follows its window, not the view:
+the cine slides a 16- or 24-frame window over 50 frames, each decode a new `SharedArrayBuffer` that V8 does not count
+toward a collection. Each "after-k" snapshot is taken with load k still live (`round.py` `advance`). The kills' reason is not
+in the rows; round 1's +1.45 GiB is not reproduced. The separating cell (M2: fresh renderer, cine off, `transfer`) is in
+that file, for the next round.
 
 The next round's path, in order:
 
