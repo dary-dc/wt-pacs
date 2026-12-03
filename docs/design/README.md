@@ -52,7 +52,10 @@ the owner's amendments since overrule it. Each decision is argued on its page, [
 * **Reading.** No reader study: the AV1 view's quality setting was chosen by no measurement, which is why the view
   claims nothing.
 * **Memory and the cache.** The phone ran 9.3 GB into swap in round 2's memory cell, and round 1's +1.45 GiB after
-  worker loads is unexplained; the cache is not yet timed on a phone or on the three volumes.
+  worker loads is unexplained. The cache is timed on one phone over home Wi-Fi only: a reopen took its window's 16
+  frames from the cache and none from the wire (**measured**, 12 pairs,
+  [DEVICE-ROUND-RELEASE](https://github.com/dary-dc/wt-pacs/blob/0f042888f6dc062a048fc1b3d889295ca3ac1d61/docs/queue/DEVICE-ROUND-RELEASE.md));
+  not on the three volumes.
 
 ## Open questions
 

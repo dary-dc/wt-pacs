@@ -28,9 +28,9 @@ flowchart LR
   W -- "events: shown, progress, withheld, failed" --> app
 ```
 
-**Open.** `play(fps)` still paces cine with a timer on the page (the code's own comment: "the clock moves into the
-view worker in a later row"); PR 466 (§2) moves it to the worker's timer, the one round 2 measured. Several series
-side by side under one arbiter are not designed (one viewport in this release).
+**Open.** Several series side by side under one arbiter are not designed: one viewport in this release, and a host
+serving several series opens one at a time from its list (PR 476). The cine runs on the view worker's timer, the one
+round 2 measured, since PR 466 (§2).
 
 **"Can our application embed this without knowing about QUIC or AV1?"** Yes, by
 design: the app calls `View` and hears events; which wire, which decoder and what is cached are below that line.
@@ -42,9 +42,8 @@ over with `transferControlToOffscreen`); the page sends it intents and never tou
 *page view*, ran the controller on the page's thread with a separate paint worker. **Decided 12-02 for phones and
 desktops** by the coordinator under the owner's rule of Amendment 2 (one view is picked for this release), from phone
 round 2 ([VIEW-DECISION](https://github.com/dary-dc/wt-pacs/blob/b659abd1aa939424644d31967270d87144d0553d/docs/queue/VIEW-DECISION.md)).
-The release still defaults to `?view=page` (`viewer.js`, 12-02 15:10); PR 466 removes the page view, its last commit
-to be tagged `view/page-last`: its review found no blocker in what it does, but it conflicts with six PRs merged since,
-so a fix row rebuilds and re-times it before it can merge.
+PR 466, rebuilt, re-timed and re-reviewed with no blocker, removed the page view on 12-02; `?view=page` is refused by
+name, and the page view's last commit is tagged `view/page-last` (`23367a270`).
 
 **The mechanism.** A cine frame is due every period; on the page view its paint waits behind whatever else the page's
 thread is doing. In the worker nothing of the page's stands between the decoded frame and the paint.

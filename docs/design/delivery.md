@@ -25,8 +25,8 @@ come whole. **The build departs from it in one way**: it makes one level a serie
 0.271 of the bytes), and uses it where the frame shrinks onto the screen by 2 or more; elsewhere the page delivers E
 and says so. A frame four or more times the screen still gets level 1, not the smaller level the rule names
 ([its PR body](https://github.com/dary-dc/wt-pacs/blob/91e6b81369947feba2d93e1ef333c2de4ea1ee7a/docs/queue/FIT-SWITCH/pr-body.md):
-"One level per series"). It is built on `claude/fit-switch`, **its PR not yet open** (an owner action, the row's
-status file).
+"One level per series"). It is in the release behind `?delivery=level` (PR 474, merged 12-03); `view` stays the
+default.
 
 **The mechanism.** Each delivery is bound by the slower of two things: its bytes over the link, or the client's
 decoders. `T = max(bytes ÷ G, N · d)`, with *G* the link's goodput, *N* frames, *d* one frame's decode spread over
@@ -143,7 +143,7 @@ flowchart TD
 ```
 
 A frame the downloader could not deliver is asked once more, then withheld and painted as nothing, never as the
-previous frame (PR 452, in the release). Under `?delivery=level` (on `claude/fit-switch`) each whole frame is checked the
+previous frame (PR 452, in the release). Under `?delivery=level` (PR 474) each whole frame is checked the
 same way before it replaces its preview.
 
 **What the check proves, and where it stops.** It catches everything in front of it: the store, the server, the

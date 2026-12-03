@@ -1607,3 +1607,71 @@ here speaks for a link-bound cell or a phone.
 `dbts_c1` at CLEAN and LTE (first open, a jump past the window), the gain cells (a two-frame rock and a read down and
 back at W = 15 on LTE, a reopen's bytes on the wire, the exact frame pressed twice), Firefox, and any phone. They are
 the review's and the demo path's end-to-end run's to run; a slowdown there blocks as here.
+
+### 11.16 · The scroll's backlog (SCROLL-BACKLOG, 2026-12-03)
+
+**What the phone showed** (measured, `claude/device-round-3` `090cbdd90`, cell G-scroll, 12 pairs, `dbts_b1`, every frame in the
+cache, 25 slices a second): at G = 1 the painting stops about 0.75 s in and the last frame comes 0.4 to 0.9 s after the reader
+stops; at G = 8 it moves in hops. The row's brief named a likely cause, not tested: every kept frame of a want was read at
+once and queued, and a frame the reader had passed stayed queued.
+
+**The change** (`client/transport/downloader.js`, `serveKept`). At G = 1 the cache is read no further ahead than the decoders
+take (`decoders × perDecoder` frames beyond those decoding), as each one frees. A frame read from the cache for a want and not
+yet with a decoder leaves the queue once it is outside the want's next frames; its coded bytes stay in the cache, and it stays
+owed if the want still holds it. The queue follows the latest want's order, its first D_min at ask priority. Untouched: a frame
+from the wire (its bytes are nowhere else, so it is never dropped and never asked twice), a frame asked by itself, and in
+groups a frame whose group a decoder has begun or whose group's later frame is wanted (dropping it would leave that one
+without its predecessor). At G > 1 the reads stay unbounded: the bound slowed the fill there (below).
+
+**Tested** (`client/transport/downloader.test.mjs`, S1 to S5 and S7 to S9, each mutated, every mutant failing a test): a
+frame the reader left is not decoded; the queue in the want's order; the reads bounded; a begun group decoded to its end and
+nothing failing; a keyframe kept for its group's wanted frame; a frame still wanted decoded in its turn; an asked frame kept;
+a wire frame kept; a read landing after the reader left not decoded.
+
+**Timed on a node stand-in** (`claude/work-ledger:docs/queue/SCROLL-BACKLOG/`, `scroll.mjs`, rows and `read.txt`): the real
+view controller and each arm's real downloader; three decoders taking a fixed time a frame, one at a time; a wire of one
+frame per 100 ms after a 30 ms round trip; the store and the cache as built; 50 frames at `dbts_b1`'s size, so a 15-frame
+memory window. The parent `b390ad038` against this change and the change again (the A/A), interleaved, 3 pairs a cell; scrolls
+over every frame forward then back at 5, 9.4 and 25 slices a second, each from a quiet downloader; then a jump. The stand-in
+is deterministic: the A/A pair agrees within 3 ms. Medians, ms, parent → this (**measured on the stand-in**, not a device):
+
+| cell | first picture | fill | 25/s: last step to its picture, forward / back | 25/s: longest wait | decodes in the 25/s scroll |
+| --- | --- | --- | --- | --- | --- |
+| G 1, 21 decodes/s, cache | 147 → 146 | 721 → 719 | 137 → 138 / 135 → 137 | 630 → 632 | 35 → 35 |
+| G 1, 10 decodes/s, cache | 303 → 303 | 1505 → 1506 | **2003 → 763 / 2004 → 762** | **3264 → 2021** | 35 → 30 |
+| G 1, 10 decodes/s, first open | 432 → 433 | 1937 → 1936 | **2005 → 763 / 2003 → 762** | **3264 → 2022** | 35 → 30 |
+| G 8, 21 decodes/s, cache | 146 → 147 | 1149 → 1150 | 114 → 112 / 0 → 0 | 321 → 316 | 34 → 34 |
+| G 8, 10 decodes/s, cache | 303 → 303 | 2405 → 2404 | **1683 → 1364 / 1182 → 863** | **2362 → 2043** | 34 → 34 |
+| G 8, 10 decodes/s, first open | 432 → 434 | 3340 → 3339 | **1684 → 1363 / 1182 → 862** | **2363 → 2043** | 34 → 34 |
+
+Every other value (the 5 and 9.4 a second scrolls, frames painted, the jump) is the same in both arms within 3 ms; the
+whole read is `read.txt`. So: **no slowdown in any cell; a gain only where the decoders are slower than the scroll.** With the
+bound at every G, the G = 8 fill was 13 % slower (1148 → 1295 ms at 21 decodes/s, 2405 → 2708 at 10) and the 25/s forward
+scroll's last picture 112 → 225 ms, a decoder's chain waiting on reads; hence the bound at G = 1 only.
+
+**What this does not settle.** At 21 decodes a second, the rate the brief gives for the phone, the stand-in shows **no
+backlog at all**: both arms decode exactly the 35 frames the window misses, and nothing is decoded after the reader passed
+it. The phone's stall is matched only at about 10 decodes a second, so its view decodes slower during a 25/s scroll than
+the brief's 21 (*derived*, not measured; paint and upload sharing the phone are the likely reason, untested). Whether the
+change moves the phone is DEVICE-ROUND-RELEASE's G-scroll cell's to say. Limits: a stand-in, not a browser; decode times
+fixed and equal; no OPFS read time; no paint cost; one fixture shape (50 frames, a 15-frame window); a "first open" whose
+later scrolls already read from the cache, since frames are kept as they decode.
+
+**Reviewed: one blocker, fixed** (SCROLL-BACKLOG-REVIEW and SCROLL-BACKLOG-FIX, PR 478 §Review and §Fix). At G = 1 the read
+bound counted frames the wire still owed, so a store holding part of the window left the decoders idle until the wire's frames
+landed: with frames 8–49 of 50 kept and the reader at 0, the fill was 7 to 22 % slower than the parent's (*measured* on the
+stand-in, the review's `scroll-half.mjs`). The fix: only a frame kept or already in hand counts against the bound, so kept
+frames fill the decoders while the head is on the wire (test S10, which fails on the unfixed change). Timed against the
+parent `b390ad038` with an A/A, interleaved, 7 pairs a cell (5 for the other stores), medians, ms (*measured* on the stand-in):
+
+| store kept, decode a frame, G | first picture: parent → fixed | fill: parent → fixed |
+| --- | --- | --- |
+| 8–49, 143 ms, G 1 | 434 → 434 | 977 → 979 |
+| 8–49, 300 ms, G 1 | 905 → 905 | 1506 → 1507 |
+| 8–49, 400 ms, G 1 | 1205 → 1205 | 2005 → 2006 |
+| 8–49, 400 ms, G 8 | 534 → 534 | 3336 → 3339 |
+| 25–49 / 5–14 / 13–36, 143 ms, G 1 | 276 / 578 / 277 → 276 / 578 / 279 | 1677 / 722 / 1478 → 1678 / 722 / 1481 |
+
+Every cell a tie, the A/A within 3 ms. What the fix gives back: the unfixed change's sooner first picture in the 8–49 cell
+(432 → 276 ms at 143 ms a decode) came from decoders left idle for the head; it now waits behind kept frames already with a
+decoder, as in the parent. The scroll cells of the table above, re-timed on the fix: `claude/work-ledger:docs/queue/SCROLL-BACKLOG-FIX/read.txt`.
