@@ -38,7 +38,7 @@ they spend; the warm-up (one view open on each carrier, about 46 MB) runs each t
 | --- | --- | --- |
 | **D**, the delivery | `?delivery=view`; `exact`; `level` | `f106`: one pass to the last frame at a reader's 9.4 slices a second |
 | **T**, the carrier | WebTransport; the WebSocket (`?client=ws`), both on the view | `f106` |
-| **J**, a press during the fill | Lossless on frame 25 after the fill (`p25`); the same press from the first picture, while the fill runs (`during=p25`) | — |
+| **J**, a press during the fill | Lossless on frame 0 after the fill (`p0`); the same press at the first picture, while the fill runs (`during=p0`) | — |
 
 9.4 slices a second is the readers' pace WINDOW-V1-READER found for DBT. The window is the page's 256 MiB of decoded frames,
 15 of `dbts_b1`'s 50 (`round-3-release.md` §What runs); a pass beyond it fetches the rest.

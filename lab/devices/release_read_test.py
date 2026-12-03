@@ -112,9 +112,9 @@ class Rows(unittest.TestCase):
         self.assertIn("goodput 357 Mbit/s and over: 2 pairs", text)
 
     def test_a_press_during_the_fill_is_compared_with_one_after_it(self):
-        press = lambda ms: [{"step": "p25", "presses": [{"ms": ms, "source": "wire"}]}]
+        press = lambda ms: [{"step": "p0", "presses": [{"ms": ms, "source": "wire"}]}]
         rows = [r for p in range(6) for r in (row("J", p, "filled", phases=press(150)), row("J", p, "filling", phases=press(900)))]
-        line = next(x for x in self.printed(rows).splitlines() if "Lossless on frame 25" in x)
+        line = next(x for x in self.printed(rows).splitlines() if "Lossless on frame 0" in x)
         self.assertIn("+750", line)
 
     def test_the_network_each_open_saw_is_counted(self):

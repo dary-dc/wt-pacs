@@ -58,7 +58,7 @@ CELLS = {
 MOBILE = {
     "D": [opened("view", "g8", "f106", delivery="view"), opened("exact", "g8", "f106", delivery="exact"), opened("level", "g8", "f106", delivery="level")],
     "T": [opened("webtransport", "g8", "f106", delivery="view"), opened("websocket", "g8", "f106", client="ws", delivery="view")],
-    "J": [opened("filled", "g8", "p25", delivery="view"), opened("filling", "g8", "", during="p25", delivery="view")],
+    "J": [opened("filled", "g8", "p0", delivery="view"), opened("filling", "g8", "", during="p0", delivery="view")],
 }
 FIXED = {"K"}
 # dbts_b1's bytes on the wire a fill, MB, from link-profiles.md §5's B, v and ℓ (claude/link-profiles-map): a level fill ends exact.

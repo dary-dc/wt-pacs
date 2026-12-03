@@ -65,7 +65,9 @@ export function roundHooks(q) {
       try {
         await page.view.check("watch");
         // Steps taken while the fill still runs, from the first picture: docs/phone-rows/round-3-mobile.md, cell J.
-        for (const step of (q.get("during") ?? "").split(",").filter(Boolean)) result.phases.push({ step, during: true, ...(await phase(step, page)) });
+        const during = (q.get("during") ?? "").split(",").filter(Boolean);
+        if (during.length) await until(async () => (await page.view.check("read")).firstPainted !== null || page.errors.length, FILL_MS, "the first picture");
+        for (const step of during) result.phases.push({ step, during: true, ...(await phase(step, page)) });
         await until(() => page.progress().fillMs !== null || page.errors.length, FILL_MS, "fill");
         if (page.errors.length) throw new Error(page.errors[0]);
         const { firstPainted, held } = await page.view.check("read");

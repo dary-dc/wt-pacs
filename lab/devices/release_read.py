@@ -194,7 +194,8 @@ def main(files):
             for k in range(1, len(arms)):
                 print(f"\n{cell}: {arms[0]}, then {arms[k]}; {len(both)} pairs")
                 compare([p[0] for p in both], [p[k] for p in both])
-                for name in sorted({band(p) for p in both}) if mobile else ():
+                bands = sorted({band(p) for p in both}) if mobile else []
+                for name in bands if len(bands) > 1 else ():
                     within = [p for p in both if band(p) == name]
                     print(f" {name}: {len(within)} pairs")
                     compare([p[0] for p in within], [p[k] for p in within])
