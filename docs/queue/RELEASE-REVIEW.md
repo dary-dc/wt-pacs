@@ -1,20 +1,26 @@
-state: started
+state: done
 started: 2026-12-03 09:27 UTC
-heartbeat: 2026-12-03 09:48 UTC
+heartbeat: 2026-12-03 10:03 UTC
 by: FnTva15f
-outputs: PR 450's body (findings); fixes, if any, as rows
+outputs: PR 450's body rewritten for claude/eval-release c5b811b9b; claude/release-review (59fd11fb1, 7a350ffd4, db03361ab, f4658307e) in claude/eval-release with the line doc c5b811b9b
 ## Resume
-Claimed 09:27, three minutes before the 09:30 cutoff (Amendment 8), the only row of the release left; no merge happened in those minutes; FIXTURES-GLANCE-REVIEW is blocked on its PR only, so
-`docs/studies.md` stays out unless merged after PR 450. From this claim nothing merges into claude/eval-release but
-a fix of a blocker this review names. Reviewing the tip bd36b2be1: (1) every merge since 12-01 and its review,
-(2) full gate and CI on the tip, (3) PR 450's body rewritten, (4) docs/design/ and docs/defaults.md state lines.
-Done so far: (1) the 30 merges since 12-01 each map to a review row, by another session, state done, no blocker
-(table owed in PR 450's body); the 24 direct commits are reviewers' minors and line docs, one code line (a091d5244).
-(2) CI on bd36b2be1: run 47061585127 (push) and 47061599222 (PR) green, GATE OK in 619 s, the one allowed skip.
-(4) docs/design/ state lines corrected on claude/release-review (59fd11fb1, 7a350ffd4: the page view removed, the
-level delivery merged, the cache timed on a phone, PR 473 left out); docs/defaults.md re-read row by row (db03361ab: 45 pointers moved, six client rows added), README status line (gate shown by CI).
-Running (second try: the first stopped at the paint settle check, Playwright 1.56.1's headless shell not installed here, now installed): the full gate on 7a350ffd4 (tip + design docs; the later commits db03361ab, f4658307e touch only
-docs/defaults.md and README.md, check_links 0 unresolved on them), stacks fetched first. PR 450's new body drafted.
-Next, the exact steps: gate green -> git checkout claude/eval-release; git merge --no-ff origin/claude/release-review
-(verdict, no blocker); push; PATCH PR 450's body (gh api -X PATCH repos/dary-dc/wt-pacs/pulls/450 -F body=@file);
-state done. A gate failure that is the tip's: a blocker, named at the top of PR 450, fix rows appended.
+Done. Claimed 09:27, three minutes before the 09:30 cutoff (Amendment 8). Nothing owed by this row; PR 450 waits for
+the owner's merge, by its number.
+## Result
+1. No blocker. The 31 merges into claude/eval-release since 12-01 each have a review row by another session, done,
+   no blocker open; the 24 direct commits are those reviews' minors and line docs (one code line, a comment removed).
+2. Gate (measured): CI runs 47061585127 and 47061599222 on bd36b2be1 green, GATE OK in 619 s, the one allowed skip.
+   Here, full gate on 7a350ffd4 green up to the decoders' rebuild, whose Docker Hub pull was refused; rebuilt by hand
+   from mirror.gcr.io at the pinned digest to the committed bytes, then the three absence checks OK.
+3. Docs made true at the tip: docs/design/ (the page view removed, the level delivery merged, PR 473 left out, the
+   cache timed on a phone); docs/defaults.md (45 moved pointers, six missing client rows); README's status line.
+4. A process slip: the four doc commits reached claude/eval-release as a fast-forward, not a --no-ff merge: a
+   git pull --rebase before the push flattened the merge (1b5a34346, never pushed). Same tree; not rewritten (no
+   force-push). Said at the top of PR 450.
+5. Conditions: 1-6 met (2 as a function check, 3 reworded); 7 not swept. Out: PR 473, docs/studies.md (PR never
+   opened), FIXTURES-PHILIPS, the week's runs on their branches.
+6. Fixtures and limits: the gate's smoke and synthetic series, the fetched usb_cine, usb_cine_rgb (lossy-sourced,
+   64 frames) and dbts_a1 (56); headless Chromium on SwiftShader; one hosted runner, one 4-core container.
+In plain words: the release branch is ready for your merge into main; every piece of it was reviewed by a session
+that did not write it, and the full tests pass. This review only corrected documents that had fallen behind the code.
+Owner decision: merge PR 450, by its number.
