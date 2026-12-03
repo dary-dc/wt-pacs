@@ -24,4 +24,4 @@ One exact decoder clears 7–14 exact slices a second on the phone (70–144 ms 
 
 ## Gate
 
-GATE_LINE
+`scripts/gate.sh` whole on `78dd35abe`: **GATE OK in 466 s**, the decoders rebuilt to the committed bytes under Docker and the absence checks run. Skipped by name, for what this container lacks: DICOM to .sbnd and the DICOM reader's tests (pydicom does not import here), the native painter and window checks (no Mesa lavapipe, Xvfb), the stacks end to end and the viewer's cross-codec arm and Firefox (no fetched sets, no GL display), the web host's check (no nginx).
