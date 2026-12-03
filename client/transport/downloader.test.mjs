@@ -916,10 +916,10 @@ async function cacheWorld(name, root, config = {}) {
   const started = onmessage({ data: { kind: "start", config: { transport, survival: false, decoders: 1, perDecoder: 1, decoderWorker: "x", cache: series, ...config } } });
   await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
   await started;
-  posted.length = 0;
+  const atOpen = posted.splice(0).filter((m) => m.kind === "kept");
   const dispatched = () => made.flatMap((d) => d.decoding.map((m) => m.index));
   const ack = (m) => onmessage({ data: { kind: "ack", index: m.index, gen: m.gen } });
-  return { w, made, dispatched, ack, failed: () => posted.filter((m) => m.kind === "failed") };
+  return { w, made, dispatched, ack, atOpen, failed: () => posted.filter((m) => m.kind === "failed") };
 }
 
 /**
@@ -1105,6 +1105,30 @@ async function theOpeningRunAsksNothingKept() {
 }
 if (built) await theOpeningRunAsksNothingKept();
 
+/**
+ * `?strip=1`'s kept frames: the store's at the open, before the first frame; each write, kept as the store took it; a
+ * read the store refused, dropped. Mutants: no `kept` at the open; `cached` always kept; no `uncached` on a refused read.
+ */
+async function theConsumerHearsWhatIsKept() {
+  const reopen = await cacheWorld("strip-open", await storeHolding([0, 2]));
+  check(reopen.atOpen.length === 1 && reopen.atOpen[0].indices.sort().join() === "0,2", `kept at the open (${JSON.stringify(reopen.atOpen)})`);
+  const { w, made, ack } = await cacheWorld("strip-write", standInRoot());
+  await onmessage({ data: { kind: "fill", indices: [7] } });
+  w.onFill(frame(7));
+  await tick();
+  ack(made[0].finish());
+  await tick();
+  const cached = posted.filter((m) => m.kind === "cached");
+  check(cached.length === 1 && cached[0].index === 7 && cached[0].kept === true, `frame 7 kept on its write (${JSON.stringify(cached)})`);
+  const root = await storeHolding([3]);
+  (await frameFile(root, series.key, 3)).bytes[0] ^= 1;
+  await cacheWorld("strip-refused", root);
+  await onmessage({ data: { kind: "want", indices: [3] } });
+  await tick();
+  check(posted.some((m) => m.kind === "uncached" && m.index === 3), `a refused read leaves the consumer's kept (${JSON.stringify(posted.map((m) => m.kind))})`);
+}
+if (built) await theConsumerHearsWhatIsKept();
+
 // Keep-ahead, `?window=v0`: docs/client/evidence/ask-model.md §12.1. The clock is the test's, so a run's goodput is known.
 const realNow = performance.now.bind(performance);
 let clock = 0;
@@ -1206,6 +1230,7 @@ async function aKeptFrameThatFailsItsDecodeIsAskedOnce() {
   made[0].fail();
   await tick();
   check(w.asks.join() === "10" && failed().length === 0, `asked once, not failed (asks ${w.asks}, failed ${failed().map((m) => m.index)})`);
+  check(posted.some((m) => m.kind === "uncached" && m.index === 10), "the consumer told frame 10 is no longer kept");
   await w.serveOne();
   made[0].fail();
   await tick();
@@ -1518,5 +1543,5 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, the scroll's backlog: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog: ok");
 process.exit(failed ? 1 : 0);

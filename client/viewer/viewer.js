@@ -224,6 +224,9 @@ if (q.get("metrics") === "1") {
   pollMetrics();
 }
 
+// `?strip=1`: the window live; off, its module is not even loaded.
+if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), view));
+
 /** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
 async function connectExact() {
   const opts = {

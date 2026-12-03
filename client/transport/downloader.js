@@ -335,6 +335,7 @@ async function read(index, rec) {
     inHand(index, rec, bytes);
     return void (prefix && prefixed(index, prefix));
   }
+  toConsumer({ kind: "uncached", index });
   rec.state = "wire";
   toWire(index, rec, `frame ${index}'s kept copy was refused`);
 }
@@ -387,7 +388,7 @@ function unkeep(index) {
 
 function toCache(index, bytes, ahead) {
   cache.write(index, bytes);
-  toConsumer({ kind: "cached", index, ahead, waitingPeak: cache.waitingPeak() });
+  toConsumer({ kind: "cached", index, ahead, kept: cache.has(index), waitingPeak: cache.waitingPeak() });
 }
 
 /**
@@ -720,6 +721,7 @@ function uncached(index) {
   if (!cfg.keepAhead || !rec?.stamps.cacheRead || !isKey(index) || refetched.has(index)) return false;
   refetched.add(index);
   cache.drop(index);
+  toConsumer({ kind: "uncached", index });
   rec.decoder = null;
   rec.state = "wire";
   toWire(index, rec, `frame ${index}'s kept copy failed its decode`);
@@ -775,6 +777,7 @@ async function start(m) {
   if (cfg.survival && cfg.survival !== true) Object.assign(deadlines, cfg.survival);
   quietMs = deadlines.stallMs;
   cache = await opened;
+  if (cache) toConsumer({ kind: "kept", indices: cache.kept() });
   // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates
   // dispatch alone — docs/ARCHITECTURE.md §The downloader.
   if (cfg.fill) addToFill(cfg.fill, now());

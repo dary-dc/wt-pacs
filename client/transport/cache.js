@@ -34,6 +34,7 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
     inMemory += bytes.length;
   };
   const has = (i) => listed.has(i) || pending.has(i) || memory.has(i);
+  const kept = () => [...new Set([...listed, ...pending.keys(), ...memory.keys()])];
 
   /** The frame's coded bytes, a copy of the caller's own; null when it is not here or fails its digest, which drops it. */
   async function read(i) {
@@ -99,7 +100,7 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
   /** Bytes the store can still take: unbounded on disk, else what memory has left. */
   const room = () => (onDisk ? Infinity : MEMORY_BYTES - inMemory);
 
-  return { has, read, write, drop, room, onDisk: () => onDisk, waitingPeak: () => waitingPeak };
+  return { has, kept, read, write, drop, room, onDisk: () => onDisk, waitingPeak: () => waitingPeak };
 }
 
 /** The series' directory, emptied when its manifest names another identity; `listed` gets the frames it holds. */

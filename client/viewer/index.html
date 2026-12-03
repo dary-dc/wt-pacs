@@ -38,7 +38,11 @@
   #quality.lossless { background: #1f4fa0; }
   #quality.failed { background: #b00; }
   #metrics { position: absolute; top: 2.4em; left: 0.6em; margin: 0; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
-  #quality[hidden], #overlay[hidden], #metrics[hidden], #bar button[hidden], #slice[hidden] { display: none; }
+  #strip { position: absolute; left: 0.6em; right: 2.8em; bottom: 2.6em; padding: 0.3em 0.4em; border-radius: 3px; background: #000c; }
+  #strip canvas { display: block; width: 100%; height: 1.4em; }
+  #strip output { display: flex; flex-wrap: wrap; gap: 0 0.9em; margin-top: 0.2em; font: 13px/1.4 system-ui, sans-serif; color: #fff; }
+  #strip output span::before { content: ""; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.3em; background: var(--swatch); vertical-align: -0.05em; }
+  #quality[hidden], #overlay[hidden], #metrics[hidden], #strip[hidden], #bar button[hidden], #slice[hidden] { display: none; }
   #slice { position: absolute; top: 2.4em; bottom: 2.8em; right: 0.3em; width: 2em; margin: 0; writing-mode: vertical-lr; }
   #overlay { position: absolute; top: 2.4em; right: 2.8em; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
 </style>
@@ -49,6 +53,7 @@
 <div id="quality" hidden></div>
 <div id="overlay" hidden></div>
 <pre id="metrics" hidden></pre>
+<div id="strip" hidden><canvas></canvas><output></output></div>
 <input id="slice" type="range" min="0" max="0" step="1" value="0" aria-label="Slice" hidden>
 <div id="bar"><a id="list" href="/" hidden>← series</a><button id="cine" type="button">▶ cine</button><button id="lossless" type="button" hidden>lossless</button><span id="status">loading…</span></div>
 <script type="module" src="/client/viewer/viewer.js"></script>
