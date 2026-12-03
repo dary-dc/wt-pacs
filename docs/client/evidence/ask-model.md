@@ -1532,3 +1532,67 @@ review profile does ask for a faster, accelerated scroll, and a modifier key is 
 who just wants the other end of the stack already has a jump (End, or a tap on the slider), about 0.3 s on the phone
 against 2.4 s of scrolling every slice. The one place your point really bites is the phone's slider, and there today's
 viewer already treats a fast drag as a jump; keeping that is the recommendation.
+
+### 13.16 · Re-review (WINDOW-V1-FAST-REVIEW, 2026-12-03)
+
+*Blind: by a session that wrote none of §13 to §13.15. Read: §13.7 O1 (e), the O1 clip half's M1 and M2 edits, §13.6 idea
+11, the step 3b row and §13.15 at `claude/window-v1` `bf97d8e55`; the IHE volume fetched again (the same sha256,
+`23b6e028…`; S1 lines 6176–6186, S8 lines 6790–6800, the basic review profile's sentence at line 5633–5636); S4's abstract
+fetched again (PubMed 26127046, the sentence verbatim); S-T and S-W as `docs/queue/WINDOW-V1-READER/answer.md` §2 quotes them;
+the stride ADR; the code at `claude/eval-release` `c5b811b9b`. Nothing run, no fixture opened; every code claim read, not
+seen in a browser.*
+
+**Verdict: two blockers.** The quotes are exact and each is held to its profile; the numbers add up; the DBT half
+("(e) departs from S1, whatever V is") is right. But (e) is credited with an S8 item it does not provide, and the
+recommended slider rule is costed as if it removed the wait it leaves on the phone.
+
+| question | answer | checked against |
+| --- | --- | --- |
+| the quotes | verbatim | S1 6184–6186 and its earlier note 6177–6180 ("a maximum scrolling rate of at least 25 frames per second for an entire 5 MP display is desirable"); S8 6793–6800; "There is no explicit requirement … (e.g., mammography)" 5633–5636, under Table 4.16.4.1.3.3.1.2-1; S4 "25-30 fps" (PubMed); S-T "(9, 14 and 25 fps)" and "ruled out as inefficient" (READER §2); the ADR's *Deceleration is a real gap* |
+| the code | right | `sliceSlider`'s `oninput` calls `show(Number(el.value))`; the wheel steps by `Math.sign(e.deltaY)`; a primary drag on the canvas moves window and level; `Home`/`End` call `show(0)`/`show(n - 1)`; `repaint` one paint in flight, one waiting; the controller's `show` reads the step's sign only, no clock |
+| the numbers | right (D) | 50 ÷ 21 = 2.4 s; 23.2 MB × 8 ÷ 22 Mbit/s = 8.4 s; 23.2 ÷ 50 = 0.46 MB, × 8 ÷ 22 = 0.17 s, + 0.13 s decode ≈ 0.3 s; 1 ÷ 60 Hz < 17 ms; 0.15 s × 30 = 4.5 |
+| the threshold | every candidate V labelled A or refused, as the brief asks | — |
+
+* **B1, (e) is not S8's acceleration, and for a clip it meets less of S8 than (d), not more.** S8 asks for "acceleration
+  of the rate of scrolling by a keyboard modifier or detection of the rate of mouse movement": a fast hand moves *more*
+  frames than the same hand slow (the rate is detected in order to raise the gain). (e) raises no gain: past V the reader
+  moves one frame a step at the hand's own rate, and only the hold is dropped. On a device that keeps up (e) is (d)
+  exactly; on one that does not it is (a), an unaccelerated scroll that passes frames, which S8's last sentence forbids
+  ("Unaccelerated scrolling shall not skip frames."). So "(e) … is S8's 'detection of the rate of mouse movement', so for
+  a clip it meets S8 whole where (d) meets only its last sentence" and the other side's "for a clip it is S8's
+  acceleration as written" are wrong: past V on the phone (e) departs from S8's last sentence as it departs from S1, and
+  meets no item (d) misses. Nor does any option here meet S8 whole: its list also "shall include" "a Scroll tool that
+  selects scrolling by mouse movement with the left (or only) mouse button held down", and this viewer's primary drag
+  moves window and level. The recommendation's own clip line (a modifier held, several frames a step) *is* acceleration
+  and stands. The O1 clip half's "(§13.14 M1; (e) below)" pointer and §13.15's bullet carry the same reading. (§13.14's
+  M1, "S8 is as much a case for a fast mode", invited it; a fast mode in S8's sense is a gain, not a dropped hold.)
+* **B2, the recommended slider rule splits at the input's event rate, not at the paint rate, and leaves the phone's wait
+  where the owner's point bites.** Steps an event = the hand's speed ÷ the input's event rate (D; pixels a slice matter
+  only on a slider shorter than the stack). The range's `input` events come at most one a displayed frame (A: pointer
+  events aligned to the display, 60 a second, 120 on a 120 Hz phone; not checked). So "a drag of one slice an event a
+  scroll, a faster one a jump" holds a drag between the phone's ~21 paints a second and ~60 (or ~120) slices a second at
+  the paint rate, as (d) does: a 50-slice drag of `dbts_b1` at 40 a second takes the hand 1.25 s and the picture 2.4 s,
+  trailing ~1.1 s at the end (D, from the cache; more on a first pass). Only a hand above the event rate (the whole stack
+  in under ~0.8 s at 60) jumps. Near the event rate a drag mixes one- and two-slice events and flips between held and
+  jump event by event: the flipping §13.7 counts against (e)'s one-interval reading. So "keeps step 3b's drag half
+  unbuilt" holds, but the recommendation's cost, its other side and §13.15's last sentence ("today's viewer already treats
+  a fast drag as a jump; keeping that is the recommendation") must say that the band from the paint rate to the event
+  rate still waits on the phone, and give its size. Whether that band is acceptable is the owner's (O1 with §9's reading).
+
+Minors, for the fix to take or leave:
+
+* **M1, the typical pace.** S-W's "On average, scrolling speed was 6 (SD=2) slices per second" (READER §2, volumetric
+  reading) puts the usual hand far below the phone's ~21: (d) holds a reader only in the tail §13.7 weighs. Worth a
+  clause on (d)'s side; the brief's list ("the fastest measured reading pace") is met without it.
+* **M2, the wheel.** The handler discards the wheel's delta (`Math.sign`), so a wheel's speed is its event rate; §13.7's
+  "not even there if the browser merges wheel events to one a displayed frame (not checked, above)" is right to leave it
+  unchecked, but "above" reads as "above V": "(not checked here)".
+
+*Plain words.* The sources are quoted exactly and the DBT answer is right: past any speed, passing slices unshown is what
+the tomosynthesis standard forbids. Two things need correcting before you choose. First, the general review standard's
+"acceleration" means a fast hand moves *further* (more frames a flick), which the second speed does not do: it only stops
+holding you, so for an ultrasound clip it breaks that standard's no-skip sentence instead of meeting it; only the
+modifier key really is acceleration. Second, on the phone today's slider becomes a jump only when the thumb moves more
+than one slice between two screen refreshes, about 60 slices a second; a drag between ~21 and ~60 a second would still
+be held under the recommendation, the picture up to about a second behind the thumb on `dbts_b1`. The text should say so,
+so that you choose O1 knowing that cost.
