@@ -1,11 +1,10 @@
-state: started
+state: done
 started: 2026-12-02 23:45 UTC
-heartbeat: 2026-12-03 02:00 UTC
+heartbeat: 2026-12-03 19:49 UTC
 by: local coordinator; the run by a local run session
-outputs: claude/device-round-3 090cbdd90 (docs/phone-rows/raw/round-3-release/phone.jsonl, phone-read.txt)
+outputs: claude/device-round-3 ab33e534e (docs/phone-rows/raw/round-3-release/: phone.jsonl, phone-read.txt, desktop.jsonl, desktop-read.txt)
 ## Resume
-The phone part is done and pushed. The desktop part ran on 2026-12-03 and is pushed too (§Desktop half); of the steps below only
-this row's state and its one line a cell are left. They were, on this laptop, from the worktree
+Nothing is left: both halves are pushed and read. The desktop half's steps were, on this laptop, from the worktree
 /home/dardev/Desktop/projects/wt-pacs-round3 (claude/device-round-3, 090cbdd90; measured code a7bad102b5, rows dir
 suffix 75b8e7e643):
 
@@ -61,3 +60,17 @@ What may have disturbed it:
   container running, the round's ports free.
 
 Limits: one laptop over loopback, so no link is measured; one DBT series; one afternoon.
+
+### The laptop, read by the rules written before it (measured; medians, 12 pairs)
+*The coordinator, from `desktop-read.txt`; the rules are `docs/phone-rows/round-3-release.md` §The rule that reads each cell.*
+
+* **K, the cache: works by its rule.** A reopen takes its window's 16 frames from the cache, none from the wire; first picture a tie,
+  fill not decided. *Lossless* on a frame, a step away, back and *Lossless* again: 73 ms from the wire, then 46 from the cache.
+  That second number is what returning to a slice already fetched exact costs, not a case for a second press.
+* **G, groups of 1 against 8: the candidate by its rule here, not on the phone.** Jumps are lower (118 against 371 ms, 104 against 318,
+  105 against 149) and nothing is higher. Jumps are out of scope (Amendments 11 and 12), so what counts is the scroll back at 25 a
+  second: 0 slices passed unpainted against 8, longest wait 14 against 126 ms. The phone's half says the opposite, 27 against 21.
+* **T: no felt cost for the WebSocket over loopback**, every measure a tie.
+* **E: the view in groups of 8 does not earn its place here by its rule.** The exact series alone fills its window in 359 against 851 ms
+  and scrolls back at 25 a second with 0 passed against 8; first picture not decided (242 against 273). Loopback has no link, and the
+  exact series is 107.4 MB against 23.2. The 0 is not the exact series' alone: the view in groups of 1 has it too (G).
