@@ -2,8 +2,10 @@
 import assert from "node:assert/strict";
 import { rowsOf } from "./list.js";
 
-const exact = { modality: "MG", frameCount: 50, width: 2560, height: 3328 };
-const view = (g, q = 8, of = "b1") => ({ ...exact, codec: "av1", lossy: { q, g, depth: 10 }, exactSeries: of });
+const exact = { modality: "MG", frameCount: 50, width: 2560, height: 3328, bitsStored: 10, signed: false, sourceFingerprint: "0123456789abcdef",
+  digests: { algorithm: "xxh3-64", frames: Array(50).fill("fedcba9876543210") } };
+const { digests: _, ...undigested } = exact;
+const view = (g, q = 8, of = "b1") => ({ ...undigested, codec: "av1", lossy: { q, g, depth: 10 }, exactSeries: of });
 const level = { ...exact, resolutionPreview: { level: 1 } };
 const rows = (series) => rowsOf(Object.keys(series), Object.values(series));
 const about = ["MG", "50 frames", "2560×3328"];
@@ -42,6 +44,11 @@ assert.deepEqual(rows({ "x-q8-g8": view(8, 8, "x") }), [{ name: "x-q8-g8", href:
 assert.deepEqual(rows({ v: view(8, 8, "w"), w: view(8, 8, "z") }).map((r) => r.href), ["/?series=v", "/?series=w"]);
 assert.deepEqual(rows({ "b1-level": level, v: view(8, 8, "b1-level") }).map((r) => r.href), ["/?series=v"]);
 assert.deepEqual(rows({ b1: exact, bad: { ...view(8), lossy: { q: 8, g: 0, depth: 10 } } }).map((r) => r.href), ["/?series=b1", "/?series=bad"]);
+
+/** A view the viewer would refuse to pair with its exact series leaves both their rows as before: an exact series without digests, or of another source. */
+assert.deepEqual(rows({ b1: undigested, "b1-q8-g8": view(8) }).map((r) => [r.href, r.ways]),
+  [["/?series=b1", []], ["/?series=b1-q8-g8", [{ text: "AV1 view of b1" }]]]);
+assert.deepEqual(rows({ b1: { ...exact, sourceFingerprint: "aaaaaaaaaaaaaaaa" }, "b1-q8-g8": view(8) }).map((r) => r.href), ["/?series=b1", "/?series=b1-q8-g8"]);
 
 /** A row without width, height or modality leaves those cells empty. */
 assert.deepEqual(rows({ s: { frameCount: 3 } })[0].about, ["", "3 frames", ""]);

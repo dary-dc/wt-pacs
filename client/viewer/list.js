@@ -1,13 +1,16 @@
 /** `/` on a host of several series: one row a study, a link for each way the host opens it. client/README.md §The viewer, *Several series* */
-import { deliveryOf, pairOf } from "./pair.js";
+import { checkPair, deliveryOf, pairOf } from "./pair.js";
 
 const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${u} answered ${r.status}`))));
 const open = (id, delivery) => `/?series=${encodeURIComponent(id)}${delivery ? `&delivery=${delivery}` : ""}`;
 
-/** The exact series an AV1 view names, or undefined for any other series, a malformed view included: it keeps its own row. */
-function exactOf(m) {
+/** The exact series an AV1 view names, where the viewer accepts the pair; else undefined, and the series keeps its own row. */
+function exactOf(id, meta) {
   try {
-    return pairOf(m)?.id;
+    const exact = pairOf(meta.get(id))?.id;
+    if (!meta.has(exact)) return undefined;
+    checkPair(meta.get(id), meta.get(exact));
+    return exact;
   } catch {
     return undefined;
   }
@@ -37,9 +40,8 @@ export function rowsOf(ids, metas) {
   const meta = new Map(ids.map((id, k) => [id, metas[k]]));
   const views = new Map();
   for (const id of ids) {
-    const e = exactOf(meta.get(id));
-    const m = meta.get(e);
-    if (m && m.lossy === undefined && m.resolutionPreview === undefined) views.set(e, [...(views.get(e) ?? []), id]);
+    const e = exactOf(id, meta);
+    if (e && meta.get(e).resolutionPreview === undefined) views.set(e, [...(views.get(e) ?? []), id]);
   }
   const inStudy = new Set([...views.values()].flat());
   return ids.flatMap((id) => {
