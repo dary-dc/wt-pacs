@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-03 09:27 UTC
-heartbeat: 2026-12-03 09:33 UTC
+heartbeat: 2026-12-03 09:48 UTC
 by: FnTva15f
 outputs: PR 450's body (findings); fixes, if any, as rows
 ## Resume
@@ -13,7 +13,7 @@ Done so far: (1) the 30 merges since 12-01 each map to a review row, by another 
 (2) CI on bd36b2be1: run 47061585127 (push) and 47061599222 (PR) green, GATE OK in 619 s, the one allowed skip.
 (4) docs/design/ state lines corrected on claude/release-review (59fd11fb1, 7a350ffd4: the page view removed, the
 level delivery merged, the cache timed on a phone, PR 473 left out); docs/defaults.md re-read row by row (db03361ab: 45 pointers moved, six client rows added), README status line (gate shown by CI).
-Running: the full gate on 7a350ffd4 (tip + design docs; the later commits db03361ab, f4658307e touch only
+Running (second try: the first stopped at the paint settle check, Playwright 1.56.1's headless shell not installed here, now installed): the full gate on 7a350ffd4 (tip + design docs; the later commits db03361ab, f4658307e touch only
 docs/defaults.md and README.md, check_links 0 unresolved on them), stacks fetched first. PR 450's new body drafted.
 Next, the exact steps: gate green -> git checkout claude/eval-release; git merge --no-ff origin/claude/release-review
 (verdict, no blocker); push; PATCH PR 450's body (gh api -X PATCH repos/dary-dc/wt-pacs/pulls/450 -F body=@file);
