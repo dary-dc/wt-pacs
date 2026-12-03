@@ -65,3 +65,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: SCROLL-BACKLOG has reproduction, fix, mutation and its review to finish by 09:30; DEPLOY-STEPS and its review unclaimed (DEPLOY-STEPS due at 04:00 once PR 476's fix-review is done).
 * RELEASE-REVIEW not claimed; nothing merged into `claude/eval-release` since 03:25. Open PRs 476 and 473 each have a reviewing row (473 stays out by its rule).
 * Changed: DEPLOY-STEPS and -REVIEW moved up above WINDOW-V1-DESIGN (RELEASE-REVIEW needs them by 09:30). Nothing held, nothing marked stalled.
+
+## 2026-12-03 05:51 UTC
+* Done since 03:55: SEVERAL-SERIES-FIX-REVIEW (PR 476 merged 03:55, the release tip 759e4a11a), SCROLL-BACKLOG (no PR: refused), DEPLOY-STEPS (PR 477), WINDOW-V1-DESIGN, WINDOW-V1-DESIGN-REVIEW (B1, B2; fix rows), SEVERAL-SERIES-SETS (no PR: refused; its review merges after PR 450).
+* Amendment 7 holds on the tip: with several series `/` is the list (nginx and `dev-server.py`), `/list` answers 404, the viewer links back to `/`, one series opens at `/`.
+* Running: DEPLOY-STEPS-REVIEW (B1, M1-M3 fixed on its branch; gate on the merged tree, heartbeat 05:48), SCROLL-BACKLOG-REVIEW (wasm-pack, then the gate; heartbeat 05:48), DEVICE-ROUND-RELEASE (local). No `started` row is 2 h without a commit.
+* At risk: SCROLL-BACKLOG-REVIEW has the gate, the blind checks and opening its PR left before 09:30; missed, the scroll fix waits for what follows PR 450.
+* At risk: FIXTURES-GLANCE-REVIEW still `blocked` since 02:54 on opening its PR only (review done, no blocker); unopened by 09:30, `docs/studies.md` stays out.
+* RELEASE-REVIEW not claimed; nothing merged into `claude/eval-release` since 03:55. Open PRs 477 and 473 each have a reviewing row (473 stays out by its rule); every review naming a blocker has its fix rows.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
