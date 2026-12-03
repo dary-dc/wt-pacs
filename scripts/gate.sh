@@ -241,6 +241,7 @@ run 1 node lab/devices/plan.test.mjs
 run 1 python3 lab/devices/collector_test.py
 run 1 python3 lab/devices/release_round_test.py
 run 1 python3 lab/devices/tour_test.py
+run 1 python3 lab/devices/finger_test.py
 run 1 python3 lab/devices/release_read_test.py
 run 1 sh deploy/server_start_test.sh
 

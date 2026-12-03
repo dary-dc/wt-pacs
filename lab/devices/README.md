@@ -126,6 +126,31 @@ leaves Chrome's bar on screen and the walk goes on (*not tried on a phone*). The
 **What the dry run cannot see on a phone**: the recorder's own bar and countdown, the screen's sleep (the walk holds a wake lock and the kit
 sets *stay awake* while charging), a notification over the line (Do Not Disturb), and the phone's heat. No certificate warning: the sessions are WebTransport, pinned by the development certificate's hash.
 
+## The finger check
+
+Real touches on the phone's viewer, then the owner's hand, each gesture recorded: a tool to run, never merged into the product. It opens
+`dbts_b1-q8-g1` (`scripts/demo-series.sh demo-series dbts_b1`) at `?finger=`, whose hook (`finger-page.js`) keeps every slice asked and
+painted in the view worker (`release-view.js`, the release round's) and, each refresh, the status line's slice beside the one painted.
+
+```text
+lab/devices/finger.sh phone            the firewall line, then Enter; the first half alone; then one instruction at a time for your hand
+lab/devices/finger.sh phone --no-hand  the first half only
+lab/devices/finger.sh dry              the first half in headless Chromium at 412 × 915 CSS px, touch on; SERIES=dir --id ID for another series
+```
+
+**The first half** sends real touch events over the phone's DevTools port (`Input.dispatchTouchEvent`), each with its outcome written
+before it runs: a slow drag, a quick one, past the last and the first slice, a zigzag, a pinch, a second finger landing during a drag, the
+window/level button, a *Lossless* slice left and come back to. **The second half** prints one instruction at a time; Enter, do it, Enter.
+Then the questions only a hand can answer, typed into the terminal.
+
+**A gesture's record** (`target/finger-<device>/rows.jsonl`, a row a gesture): the touches and their times; the slices asked, in order, and
+any the gesture itself passed over; the slices asked and never painted (a decoder behind the hand: today's design, counted, not judged);
+the median and longest wait from an ask to its paint, on the view worker's clock; the refreshes where the line named another slice than the
+one painted, and the two at rest; the slice the hand reached (touch.js's rule, 8 CSS px a slice) against the one shown; page errors; the
+page's JavaScript heap at its start and end. `summary.json`: the phone's battery temperature and its Chrome renderers' memory (PSS) at the
+start and the end. Each line ends *as designed*, *not as designed* (with why) or, for the hand, *only you can say*. Rows are stripped of any
+address before they are kept.
+
 ## The hardware-decode probe
 
 D0 runs it after the client's own WebCodecs probe; [`../../docs/decode/hardware.md`](../../docs/decode/hardware.md) §17

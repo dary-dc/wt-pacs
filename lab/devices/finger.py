@@ -129,7 +129,8 @@ def judge(kept, start, expect):
     if kept["errors"]:
         wrong.append(f"page errors: {kept['errors'][:2]}")
     wrong += expect.get("wrong", [])
-    record["verdict"] = "not as designed" if wrong else "as designed"
+    record["verdict"] = "not run" if "skip" in expect else "not as designed" if wrong else "as designed"
+    wrong += [expect["skip"]] if "skip" in expect else []
     record["why"] = wrong
     return record
 
@@ -206,7 +207,7 @@ def renderer_mib(device):
     return round(total / 1024) or None
 
 
-def no_hand(c, n):
+def no_hand(c, n, paired):
     """The first half: each gesture's expected outcome written before it runs."""
     s = c.state()
     view = s["view"]
@@ -325,6 +326,8 @@ def no_hand(c, n):
 
     def lossless(st):
         wrong = []
+        if not paired:
+            return [], {"skip": "this series has no exact series paired, so no Lossless button"}
         for _ in range(100):
             s = c.state()
             if not s["lossless"]["hidden"]:
@@ -442,7 +445,7 @@ def main():
         c = Check(tab, args.out)
         phone0 = {**device.state(), "rendererMiB": renderer_mib(device)} if args.device == "phone" else {}
         print(f"\n{args.id}: {n} slices. The first half, no hand: keep your fingers off the phone.", flush=True)
-        no_hand(c, n)
+        no_hand(c, n, "exactSeries" in json.loads((series / f"{args.id}.metadata.json").read_text()))
         if not args.no_hand and args.device == "phone":
             print("\nThe second half: your hand. Each line is one thing to do.")
             hand(c, n)
