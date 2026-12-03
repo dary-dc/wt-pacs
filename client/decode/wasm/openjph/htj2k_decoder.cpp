@@ -70,6 +70,9 @@ void pack(const ojph::si32* src, uint8_t* dst, uint32_t w, uint32_t comps, int32
 
 class HTJ2KDecoder {
  public:
+  // A level series' prefix ends early by design, which OpenJPH reports as info on every level picture.
+  HTJ2KDecoder() { ojph::set_info_stream(nullptr); }
+
   emscripten::val getEncodedBuffer(size_t n) {
     encoded_.resize(n);
     return emscripten::val(emscripten::typed_memory_view(n, encoded_.data()));
@@ -97,8 +100,15 @@ class HTJ2KDecoder {
     headerValid_ = true;
   }
 
-  void decode() {
+  void decode() { decodeLevel(0); }
+
+  // At resolution level `level`, each side halved `level` times, rounded up: a resolution preview.
+  void decodeLevel(uint32_t level) {
     if (!headerValid_) readHeader();
+    // Every call, level 0 too: a reused codestream must not keep the last frame's level.
+    cs_.restrict_input_resolution(level, level);
+    frame_.width = cs_.access_siz().get_recon_width(0);
+    frame_.height = cs_.access_siz().get_recon_height(0);
     cs_.create();
 
     const uint32_t comps = frame_.componentCount, w = frame_.width, h = frame_.height;
@@ -203,6 +213,7 @@ EMSCRIPTEN_BINDINGS(htj2k_decoder) {
       .function("getDecodedBuffer", &HTJ2KDecoder::getDecodedBuffer)
       .function("readHeader", &HTJ2KDecoder::readHeader)
       .function("decode", &HTJ2KDecoder::decode)
+      .function("decodeLevel", &HTJ2KDecoder::decodeLevel)
       .function("getFrameInfo", &HTJ2KDecoder::getFrameInfo)
       .function("getRange", &HTJ2KDecoder::getRange)
       .function("getIsHeaderValid", &HTJ2KDecoder::getIsHeaderValid)

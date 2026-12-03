@@ -453,13 +453,10 @@ async function anAskAgainAfterACancelIsServed() {
 }
 await anAskAgainAfterACancelIsServed();
 
-/**
- * After an ask during a fill, the remainder is re-issued exactly once: on the asked frame's head under `refill: "head"`,
- * the default, right behind the ask under `refill: "ask"`, when the ask lands under `refill: "landed"`.
- */
+/** After an ask during a fill, the remainder is re-issued exactly once, on the asked frame's head: not before it, not again when the ask lands. */
 async function theRemainderIsReissuedOnce() {
-  const want = { landed: ["", "", "3-6"], head: ["", "3-6", "3-6"], ask: ["3-6", "3-6", "3-6"], default: ["", "3-6", "3-6"] };
-  for (const [refill, expected] of Object.entries(want)) {
+  {
+    const expected = ["", "3-6", "3-6"];
     const fills = [];
     const asks = new Map();
     let onFrame;
@@ -475,9 +472,9 @@ async function theRemainderIsReissuedOnce() {
         close() {},
       }),
     };
-    const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${refill}`;
-    await import(`./downloader.js?refill-${refill}`);
-    const config = { decode: false, decoders: 0, transport, survival: false, refill: refill === "default" ? undefined : refill };
+    const transport = "data:text/javascript,export const TransportSession = globalThis.fakeTransport; // refill";
+    await import("./downloader.js?refill");
+    const config = { decode: false, decoders: 0, transport, survival: false };
     await onmessage({ data: { kind: "start", config } });
     await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
     await onmessage({ data: { kind: "fill", indices: [...Array(8).keys()] } });
@@ -490,7 +487,7 @@ async function theRemainderIsReissuedOnce() {
     asks.get(7).resolve(frame(7));
     await settle();
     seen.push(fills.slice(1).join());
-    check(seen.join("|") === expected.join("|"), `refill ${refill}: remainders after the ask, its head, its landing: ${seen.join(" | ")}, not ${expected.join(" | ")}`);
+    check(seen.join("|") === expected.join("|"), `remainders after the ask, its head, its landing: ${seen.join(" | ")}, not ${expected.join(" | ")}`);
   }
 }
 await theRemainderIsReissuedOnce();
@@ -632,61 +629,26 @@ async function aReplacedWantKeepsWhatIsOwed() {
 }
 await aReplacedWantKeepsWhatIsOwed();
 
-/**
- * `span: g` makes the misses around held frames one run when no gap is wider than g, and the held frames it carries
- * reach no one; a wider gap, or a frame still wanted later in the order, ends the run. Off, they are asks.
- */
-async function aSpanCrossesHeldFrames() {
-  const odd = [1, 3, 5, 7, 9, 11, 13, 15];
-  const off = await wantWorld("span-off", { decode: false, decoders: 0 });
-  await onmessage({ data: { kind: "want", indices: odd } });
-  check(off.fills.length === 0 && off.asks.join() === "1,3,5,7", `span 0: the misses are asks (${off.asks}, runs ${JSON.stringify(off.fills)})`);
-
-  const on = await wantWorld("span-on", { decode: false, decoders: 0, span: 1 });
-  await onmessage({ data: { kind: "want", indices: odd } });
-  check(JSON.stringify(on.fills) === "[[1,15]]" && on.asks.length === 0, `span 1: one run over the held frames (${JSON.stringify(on.fills)}, asks ${on.asks})`);
-  for (let i = 1; i <= 15; i++) on.onFill(frame(i));
-  await settle();
-  const got = posted.filter((m) => m.kind === "frame").map((m) => m.index);
-  check(got.join() === odd.join(), `only the misses reach the consumer, once each (${got})`);
-
-  const wide = await wantWorld("span-wide", { decode: false, decoders: 0, span: 1 });
-  await onmessage({ data: { kind: "want", indices: [1, 3, 5, 7, 10, 12] } });
-  check(JSON.stringify(wide.fills) === "[[1,7]]", `a gap of 2 under span 1 ends the run (${JSON.stringify(wide.fills)})`);
-
-  const later = await wantWorld("span-later", { decode: false, decoders: 0, span: 1 });
-  await onmessage({ data: { kind: "want", indices: [1, 3, 5, 7, 2] } });
-  check(later.fills.length === 0 && later.asks.join() === "1,3,5,7", `a frame wanted later is not crossed (${later.asks}, runs ${JSON.stringify(later.fills)})`);
-
-  // The decoder never finishes: frame 2 stays here, unacknowledged, so the consumer does not hold it yet.
-  const queued = await wantWorld("span-queued", { decoders: 1, decoderWorker: "x", span: 1 });
-  await onmessage({ data: { kind: "want", indices: [2] } });
-  await queued.serveOne();
-  queued.asks.length = 0;
-  await onmessage({ data: { kind: "want", indices: [1, 3, 5, 7] } });
-  check(queued.fills.length === 0 && queued.asks.join() === "1,3,5,7", `a frame in hand and unacknowledged is not crossed (${queued.asks}, runs ${JSON.stringify(queued.fills)})`);
+/** The misses around held frames are asks, not one run: a run never crosses a frame the consumer holds. */
+async function heldFramesEndARun() {
+  const w = await wantWorld("held", { decode: false, decoders: 0 });
+  await onmessage({ data: { kind: "want", indices: [1, 3, 5, 7, 9, 11, 13, 15] } });
+  check(w.fills.length === 0 && w.asks.join() === "1,3,5,7", `the misses are asks (${w.asks}, runs ${JSON.stringify(w.fills)})`);
 }
-await aSpanCrossesHeldFrames();
+await heldFramesEndARun();
 
-/**
- * A run delivering 2–9 next, and a want headed by its 2nd frame (3), its 4th (5), its 5th (6) or one behind it (0).
- * By default each is asked, which ends the run; under `waitAhead` 4 the 2nd and 4th are waited for, the rest asked.
- */
-async function aHeadTheRunDeliversWithinKIsWaitedFor() {
-  const asked = {};
-  for (const waitAhead of [undefined, 4]) {
-    asked[waitAhead] = [];
-    for (const head of [3, 5, 6, 0]) {
-      const w = await wantWorld(`wait-ahead-${waitAhead}-${head}`, { decode: false, decoders: 0, waitAhead });
-      await onmessage({ data: { kind: "want", indices: [2, 3, 4, 5, 6, 7, 8, 9] } });
-      await onmessage({ data: { kind: "want", indices: [head, ...[2, 3, 4, 5, 6, 7, 8, 9].filter((i) => i !== head)] } });
-      if (w.asks.includes(head)) asked[waitAhead].push(head);
-    }
+/** A run delivering 2–9 next, and a want headed by its 2nd frame (3), its 4th (5), its 5th (6) or one behind it (0): each is asked, which ends the run. */
+async function aHeadPastTheRunsNextIsAsked() {
+  const asked = [];
+  for (const head of [3, 5, 6, 0]) {
+    const w = await wantWorld(`head-${head}`, { decode: false, decoders: 0 });
+    await onmessage({ data: { kind: "want", indices: [2, 3, 4, 5, 6, 7, 8, 9] } });
+    await onmessage({ data: { kind: "want", indices: [head, ...[2, 3, 4, 5, 6, 7, 8, 9].filter((i) => i !== head)] } });
+    if (w.asks.includes(head)) asked.push(head);
   }
-  check(asked.undefined.join() === "3,5,6,0", `by default each head is asked (${asked.undefined})`);
-  check(asked[4].join() === "6,0", `under waitAhead 4, the run's 2nd and 4th are waited for, its 5th and one behind it asked (${asked[4]})`);
+  check(asked.join() === "3,5,6,0", `each head is asked (${asked})`);
 }
-await aHeadTheRunDeliversWithinKIsWaitedFor();
+await aHeadPastTheRunsNextIsAsked();
 
 /**
  * A frame the ended run delivers after its record was forgotten stays wanted: it is asked in its turn, so every frame
@@ -778,7 +740,7 @@ async function openingOf(name, config) {
 
 /**
  * A want shorter than D_min that ascends whole rides the dial as its run, as a fill does; one that does not ascend,
- * one with a gap span 0 does not cross, and any want once the session is up, stay asks.
+ * one with a gap, and any want once the session is up, stay asks.
  */
 async function aShortWantRidesTheDial() {
   const one = await openingOf("short-one", { want: [0] });
@@ -788,9 +750,7 @@ async function aShortWantRidesTheDial() {
   const down = await openingOf("short-down", { want: [2, 1, 0] });
   check(down.opening === null && down.asks.join() === "2,1,0", `a descending want stays asks (${down.opening}, asks ${down.asks})`);
   const gap = await openingOf("short-gap", { want: [1, 3] });
-  check(gap.opening === null && gap.asks.join() === "1,3", `a gap span 0 does not cross stays asks (${gap.opening}, asks ${gap.asks})`);
-  const spanned = await openingOf("short-span", { want: [1, 3], span: 1 });
-  check(spanned.opening?.join() === "1,3", `span 1 crosses it as it would a long run (${spanned.opening})`);
+  check(gap.opening === null && gap.asks.join() === "1,3", `a gap stays asks (${gap.opening}, asks ${gap.asks})`);
   const after = await openingOf("short-after", {});
   await onmessage({ data: { kind: "want", indices: [5] } });
   check(after.opening === null && after.asks.join() === "5", `once the session is up a short want is an ask (${after.asks})`);
@@ -857,6 +817,43 @@ async function aFrameAskedDuringAFillIsDecodedOnce() {
   check(fives === 1, `frame 5 is dispatched to a decoder once, not ${fives} times (${dispatched})`);
 }
 await aFrameAskedDuringAFillIsDecodedOnce();
+
+/**
+ * A level series (client/README.md §Deliveries): a rest reaches its decoder joined to its prefix, prefix
+ * bytes first, whichever landed first; a prefix goes alone; a rest asked again finds the prefix still kept.
+ */
+async function aRestIsJoinedToItsPrefix() {
+  const decoded = new Map();
+  let gen;
+  globalThis.Worker = class {
+    postMessage(sent, transfer) {
+      // As a worker's port does: the bytes move, the sender's copy detached.
+      const m = sent.kind === "decode" ? structuredClone(sent, { transfer }) : sent;
+      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
+      if (m.kind === "decode") {
+        decoded.set(m.index, [...m.bytes].join());
+        gen = m.gen;
+        queueMicrotask(() => this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } }));
+      }
+    }
+    terminate() {}
+  };
+  const w = await wantWorld("levels", { decoders: 1, perDecoder: 8, decoderWorker: "x", levels: { frames: 3, level: 1 } });
+  await onmessage({ data: { kind: "fill", indices: [...Array(6).keys()] } });
+  const piece = (i, ...bytes) => ({ frameIndex: i, bytes: Uint8Array.from(bytes), timing: {} });
+  // Frame 1's rest lands before its prefix, as a re-ask after a loss can make it.
+  for (const f of [piece(0, 10, 11), piece(2, 30), piece(3, 12, 13), piece(4, 22), piece(1, 20, 21), piece(5, 31, 32)]) w.onFill(f);
+  for (let k = 0; k < 4; k++) await settle();
+  const got = [0, 1, 2, 3, 4, 5].map((i) => decoded.get(i)).join(" | ");
+  check(got === "10,11 | 20,21 | 30 | 10,11,12,13 | 20,21,22 | 30,31,32", `prefixes alone, each rest after its prefix (${got})`);
+  decoded.clear();
+  await onmessage({ data: { kind: "ack", index: 4, gen } });
+  await onmessage({ data: { kind: "ask", index: 4 } });
+  w.owed.shift()?.();
+  for (let k = 0; k < 4; k++) await settle();
+  check(decoded.get(4) === "20,21,0,0,0,0", `a rest asked again is joined to the kept prefix (${decoded.get(4)})`);
+}
+await aRestIsJoinedToItsPrefix();
 
 // The cache of coded frames, on a stand-in OPFS: docs/client/evidence/cache-plan.md §11.6.
 const XXH3 = new URL("../decode/wasm/built/xxh3/xxh3.wasm", import.meta.url);
@@ -1317,5 +1314,26 @@ async function theLinkIsAnswered() {
 }
 await theLinkIsAnswered();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, a span over held frames, a head the run delivers waited for, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time: ok");
+/**
+ * A level series' prefix read from the cache is kept for the session as one from the wire is: frame 0's rest, asked of the
+ * wire, reaches its decoder joined to it, whether it lands before the read or after. Mutant: `read` keeps no prefix.
+ */
+async function aPrefixFromTheCacheJoinsItsRest() {
+  for (const restFirst of [true, false]) {
+    const root = standInRoot();
+    await (await openCache(series, { root: async () => root })).write(0, Uint8Array.from([10, 11]));
+    const { w, made } = await cacheWorld(`level-${restFirst}`, root, { perDecoder: 4, levels: { frames: 1, level: 1 } });
+    await onmessage({ data: { kind: "fill", indices: [0, 1] } });
+    const rest = { frameIndex: 1, bytes: Uint8Array.from([12, 13]), timing: {} };
+    if (restFirst) w.onFill(rest);
+    await tick();
+    if (!restFirst) w.onFill(rest);
+    await tick();
+    const sent = made[0].decoding.map((m) => `${m.index}:${[...m.bytes]}`).join(" ");
+    check(sent === "0:10,11 1:10,11,12,13" && !w.asks.includes(0), `rest ${restFirst ? "first" : "after"}: the cached prefix, then the rest joined to it (${sent}; asks ${w.asks})`);
+  }
+}
+if (built) await aPrefixFromTheCacheJoinsItsRest();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache: ok");
 process.exit(failed ? 1 : 0);

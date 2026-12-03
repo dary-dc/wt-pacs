@@ -21,9 +21,9 @@ const toConsumer = (m, transfer = []) => (consumer ?? globalThis).postMessage(m,
 let session = null;
 /**
  * A third decoder helps on four cores, not on two: docs/ARCHITECTURE.md §Resources. `askDepth`, a want's D_min:
- * docs/adr/client-window-depth.md. `span`, the held frames a run may cross: docs/adr/frame-path.md §Experiment 1
+ * docs/adr/client-window-depth.md
  */
-let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, survival: true, refill: "head", askDepth: 4, span: 0 };
+let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, survival: true, askDepth: 4 };
 /** ms, and how many re-dials. `cfg.survival` as an object overrides them; `false` turns all but `decodeMs` off. */
 // A decode deadline firing `frozenMs` late found this thread stopped (a hidden page): docs/reviews/hidden-page-decode.md
 const deadlines = { stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
@@ -67,6 +67,9 @@ const queue = { ask: [], fill: [] };
 const wanted = new Set();
 /** The consumer's want, in its order, each frame until its bytes are here. docs/adr/frame-path.md §3, *Built* */
 let order = new Set();
+/** A level series' prefixes, kept for the session so a rest asked again still finds its own; rests landed before it. client/README.md §Deliveries */
+const prefixes = new Map();
+const parked = new Map();
 /** Fills put on the wire. */
 let runs = 0;
 /** A run the want's head left, owed until an ask lands behind it: what the run wrote is here by then. docs/WIRE.md §An ask during a fill */
@@ -256,6 +259,33 @@ function arrived(index, frame) {
   const since = lastByteAt;
   lastByteAt = now();
   if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) recycling ??= recycle().finally(() => { recycling = null; });
+  if (!cfg.levels) return landed(index, frame, since);
+  const F = cfg.levels.frames;
+  if (index >= F) return prefixes.has(index - F) ? landed(index, joined(index - F, frame), since) : void parked.set(index - F, frame);
+  const prefix = frame.bytes.slice();
+  landed(index, frame, since);
+  prefixed(index, prefix, since);
+}
+
+/** Frame `i`'s prefix, from the wire or the cache, kept for the session; its rest landed if it came first. */
+function prefixed(i, bytes, since = lastByteAt) {
+  prefixes.set(i, bytes);
+  const rest = parked.get(i);
+  parked.delete(i);
+  if (rest) landed(i + cfg.levels.frames, joined(i, rest), since);
+}
+
+/** Frame `i`'s prefix and its rest as one codestream, the rest's wire buffer back to the ring. */
+function joined(i, rest) {
+  const head = prefixes.get(i);
+  const bytes = new Uint8Array(head.length + rest.bytes.length);
+  bytes.set(head);
+  bytes.set(rest.bytes, head.length);
+  session?.releaseWireBuffer(rest.bytes.buffer);
+  return { ...rest, bytes };
+}
+
+function landed(index, frame, since) {
   const rec = records.get(index);
   // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/adr/frame-path.md §Experiment 2, *Run*;
   // so is a second copy of a frame in hand, a head that crossed on the run and on its ask.
@@ -298,7 +328,9 @@ async function read(index, rec) {
   if (gen !== generation || records.get(index) !== rec) return;
   if (bytes) {
     rec.stamps.cacheRead = now();
-    return inHand(index, rec, bytes);
+    const prefix = cfg.levels && index < cfg.levels.frames ? bytes.slice() : null;
+    inHand(index, rec, bytes);
+    return void (prefix && prefixed(index, prefix));
   }
   rec.state = "wire";
   toWire(index, rec, `frame ${index}'s kept copy was refused`);
@@ -365,8 +397,8 @@ function serveWant() {
   const owed = owedAsks().length;
   if (owed === 0) forgetEnded();
   if (wanted.size) {
-    // The run's next frame is waited for; under the lab's `waitAhead`, any of its next k: docs/adr/frame-path.md §3, *Experiment 2*.
-    if (wanted.has(head) && head - Math.min(...wanted) < (cfg.waitAhead || 1)) return;
+    // The run's next frame is waited for: docs/adr/frame-path.md §3, *Experiment 2*.
+    if (head === Math.min(...wanted)) return;
     // The run no longer serves the head: the next ask ends it on the server.
     for (const i of wanted) ended.add(i);
     wanted.clear();
@@ -394,27 +426,22 @@ function forgetEnded() {
   ended.clear();
 }
 
-/**
- * The server ends a running fill for an ask, so the remainder is re-issued on the asked frame's envelope head
- * (`refill: "head"`), right behind the ask (`"ask"`) or once it settles (any other). docs/WIRE.md §An ask during a
- * fill, docs/transport/link-conditions.md §Re-measured, *ASKTHENFILL*
- */
+/** The server ends a running fill for an ask, so the remainder is re-issued on the asked frame's envelope head. docs/WIRE.md §An ask during a fill */
 async function ask(index, s) {
   const gen = generation;
   const ep = epoch;
   // Released once: a second `stream_frames` for the same remainder ends the first and re-sends what it wrote.
-  let holding = cfg.refill !== "ask";
+  let holding = true;
   const release = () => {
     if (!holding || gen !== generation || ep !== epoch) return;
     holding = false;
     asksInFlight -= 1;
     issueFill();
   };
-  if (holding) asksInFlight += 1;
+  asksInFlight += 1;
   issuedAt = performance.now();
   watch();
-  const promise = requestOnce(s, index, cfg.refill === "head" ? release : undefined);
-  if (!holding) issueFill();
+  const promise = requestOnce(s, index, release);
   try {
     const frame = await promise;
     if (gen === generation && ep === epoch) arrived(index, frame);
@@ -460,13 +487,10 @@ function nextRun() {
   return { from, to: runEnd(from, (i) => wanted.has(i)) };
 }
 
-/** The run from `from` over the frames `next` admits, crossing up to `cfg.span` the consumer holds; those arrive with no record and are dropped. */
+/** The contiguous run from `from` over the frames `next` admits. */
 function runEnd(from, next) {
   let to = from;
-  for (let i = from + 1; i - to <= cfg.span + 1; i++) {
-    if (next(i)) to = i;
-    else if (records.has(i) || order.has(i)) break;
-  }
+  while (next(to + 1)) to++;
   return to;
 }
 
@@ -731,7 +755,7 @@ async function openSession(opening) {
   dialled = true;
   TransportSession ??= (await import(cfg.transport ?? DEFAULT_TRANSPORT)).TransportSession;
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
-  const options = { wireBuffers: cfg.wireBuffers ?? cfg.decoders * cfg.perDecoder + 2 };
+  const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = deadlines.dialMs;
   if (cfg.readMin) options.readMin = cfg.readMin;
   if (opening) options.fill = opening;
@@ -749,6 +773,8 @@ function adopt(next) {
   session = next;
   sessionBytes = 0;
   issuedAt = performance.now();
+  // A fill riding the dial goes on the wire with it, so its silence is watched from here.
+  watch();
 }
 
 /** One dial at a time: a fill riding with the dial and a command behind it share the handshake. */
@@ -757,7 +783,7 @@ async function connect() {
     const gen = generation;
     // The range is known here, so it rides the session URL and is served behind the accept
     // rather than a round trip later. docs/ARCHITECTURE.md
-    const run = cfg.openingAsk !== false ? nextRun() : null;
+    const run = nextRun();
     const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
     adopt(await openSession(opening));
     // A cancel during the dial cannot take back the run its URL carries.

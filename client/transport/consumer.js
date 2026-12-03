@@ -15,7 +15,6 @@ export class DownloaderClient {
   #waiters = new Map();
   #closedReason = null;
   #onFrame;
-  #onPreview;
   #onError;
   #ready;
   #resolveReady;
@@ -40,8 +39,6 @@ export class DownloaderClient {
 
   constructor(opts) {
     this.#onFrame = opts.onFrame ?? (() => {});
-    // A scalable AV1 payload's lower layer, sent before its exact frame on the same port. docs/av1/adr-unit.md §6
-    this.#onPreview = opts.onPreview ?? (() => {});
     this.#onError = opts.onError ?? (() => {});
     this.#heldAcks = Boolean(opts.heldAcks);
     // The worker's script is a seam: a page may boot it from a bundle or a blob. docs/ARCHITECTURE.md §The session open
@@ -60,8 +57,8 @@ export class DownloaderClient {
   /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/adr/frame-path.md §3). */
   static async connect(url, certHash, opts = {}) {
     refuseUnstartable(opts);
-    const { onFrame, onPreview, onError, worker, port, heldAcks, dialled, ...config } = opts;
-    const c = new DownloaderClient({ onFrame, onPreview, onError, worker, port, heldAcks });
+    const { onFrame, onError, worker, port, heldAcks, dialled, ...config } = opts;
+    const c = new DownloaderClient({ onFrame, onError, worker, port, heldAcks });
     try {
       if (!dialled) await startAndDial(c.#worker, url, certHash, config);
       await c.#ready;
@@ -118,7 +115,6 @@ export class DownloaderClient {
       timing: { askMs: m.stamps?.ask ?? 0, lastChunkMs: m.stamps?.lastByte ?? 0 },
       info: m,
     };
-    if (m.preview) return void this.#onPreview(frame);
     const ack = () => this.#worker.postMessage({ kind: "ack", index: m.index, gen: m.gen });
     if (w || !this.#heldAcks) ack();
     else frame.ack = ack;

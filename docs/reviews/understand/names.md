@@ -16,7 +16,7 @@ request, and [`docs/glossary.md`](../../glossary.md).
 **One name for two.** The glossary's *exact frame* is the exact series' frame checked against its digest. But
 `requestExactFrame(i)`, the transport's ask (the glossary's *ask*, `request_frame` on the wire), is also how every
 optimal-quality frame is asked: `Controller.show` asks the lossy AV1 frame through it (`client/view/controller.js:158`)
-and `Controller.showExact` the exact one (`:193`). A presenter tracing `l` meets "exact" on both sides of the one
+and `Controller.showExact` the exact one (`:193`). A reader tracing `l` meets "exact" on both sides of the one
 distinction the demo exists to show.
 
 * **Rename:** `requestExactFrame` → `requestFrame`, the wire's name for it.
@@ -36,7 +36,7 @@ distinction the demo exists to show.
 On an optimal-quality series the label says *Optimal quality*, and beside it the **mark** says *unchecked* on every
 frame, and the **status line** counts `exact 0, not exact 0, unchecked 56`. Both read `info.exact`, the frame digest
 check; an optimal-quality series carries no digests (`ingest/coded-frames/lossy_test.py:92`), so it is never anything
-but unchecked. The presenter must explain a grey *unchecked* that is not a fault, and two indicators for one question.
+but unchecked. A reader must make sense of a grey *unchecked* that is not a fault, and two indicators for one question.
 
 `client/README.md:97–98` then says the opposite: "A lossy frame's own `exact` means its decode matched the encoder's
 reconstruction, not the source." No optimal-quality metadata has digests, so no lossy frame has an `exact` of `true`;
@@ -73,7 +73,7 @@ worker's intent `lossy`. The same drift in `checkPair(lossy, exact)`, the decode
 **One name for two.** The glossary's *view* is `page` or `worker` (`?view=`, the status line's `view page`, `View`,
 `view.js`). Its own *optimal quality* row, README §Demo and the decided approaches also call the optimal-quality
 picture "the view": "a series' visually lossless AV1 view", "the AV1 view", "the same view coded at 12 bits", "the OQ
-view". A presenter reading the status line's `view page` aloud means the other one.
+view". A reader of the status line's `view page` takes it for the other one.
 
 * **Rename, prose only:** the picture is "optimal quality" or "the optimal-quality picture"; *view* stays `page |
   worker`.
@@ -123,7 +123,7 @@ returns D − 10, and `info.cut`, `frame.cut`, `#cut` carry that count to the pa
 * **Every place:** `client/viewer/pair.js:6`, `pair.test.mjs:3,45–48`, `client/view/controller.js:3,8,59,67,76,99,244`,
   `client/paint/paint-worker.js:222`, `client/paint/voi.js:46–58`.
 
-## 8. Words the presenter says that the glossary does not define
+## 8. Words in use that the glossary does not define
 
 *Downloader* (used in five glossary rows, defined in none), *consumer*, *route* (§5), *quality label* (§6), *mark*,
 *overlay*, *status line*, *on demand* (the status line's word for `?fill=0`), and *refusal* in its second sense: the

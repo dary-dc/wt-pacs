@@ -224,10 +224,10 @@ npm i -g playwright@1.56.1 && npx playwright install chromium   # demo-check.mjs
 # client/decode/wasm/build/build.sh              # optional: the page's decoders are committed; this rebuilds them in
                                                  #   docker from Docker Hub's image and checks their hashes (~5 min)
 bash client/transport/wasm/build.sh && bash client/transport/ts/build.sh
-./server/scripts/gen_dev_cert.sh                 # valid 10 days: make it again before the demo day
+./server/scripts/gen_dev_cert.sh                 # valid 10 days: make it again before it expires
 cargo build --release -p series-server
-scripts/demo-series.sh                           # ingest/tools.sh, the three volumes fetched, 23 series coded:
-                                                 #   ~20 min on 4 cores; demo-series/ID.sbnd and ID.metadata.json
+scripts/demo-series.sh                           # ingest/tools.sh, twelve sets fetched, each exact, its level series
+                                                 #   and its Q 8 views; demo-series/ID.sbnd and ID.metadata.json
 ```
 
 **One series**, one command — `scripts/demo-pair.sh` stops servers left running, renews the certificate when it ends
@@ -241,7 +241,7 @@ scripts/demo-pair.sh demo-series $ID
 ```
 
 Open `http://127.0.0.1:8765/?overlay=1` in Chrome; without `?overlay=1` the page is the reader's, label and status
-line only. To change series, Ctrl-C and start it again with another `ID`. **A rehearsal**, with the pair
+line only. To change series, Ctrl-C and start it again with another `ID`. **A dry run**, with the pair
 stopped: `NODE_PATH=$(npm root -g) node client/viewer/demo-check.mjs demo-series $ID` runs the same starter, opens the page in headless
 Chromium as below, and fails by name a frame not painted, a decode route other than WebCodecs (`--refuse-webcodecs`:
 the lab's lever refuses WebCodecs on a 10-bit series, so dav1d must take every frame with that refusal named, the
@@ -249,7 +249,7 @@ fallback's check; `--route av1-dav1d` for a stored form), a console error, a lab
 *Lossless* shown for an exact frame whose digest was made wrong; with the exact series' metadata held until a frame is
 here, a session that waited for it or a frame painted before its check, and a refused pair that paints anything.
 
-**Before the demo, from any state** — another branch checked out, stale builds, servers left running, an old
+**Before running the demo, from any state** — another branch checked out, stale builds, servers left running, an old
 certificate. On the laptop, at the repository's root, on the demo's branch:
 
 ```bash
@@ -258,12 +258,12 @@ git status --short                               # nothing of yours uncommitted,
 git pull --rebase
 bash client/transport/wasm/build.sh && bash client/transport/ts/build.sh
 cargo build --release -p series-server
-[ -f demo-series/dbts_c1-q24-g16-cut.sbnd ] || scripts/demo-series.sh     # the last series it writes
+[ -f demo-series/usb_cine_long-q8-g8.sbnd ] || scripts/demo-series.sh     # the last series it writes
 ./server/scripts/gen_dev_cert.sh --if-needed
 for ID in $(ls demo-series | sed -n 's/\.metadata\.json$//p' | grep -- -q) \
-    "dbts_a1-q8-g16-cut --refuse-webcodecs" "dbts_c1-q8-g16-cut --refuse-webcodecs"; do
+    "dbts_a1-q8-g8-cut --refuse-webcodecs" "dbts_c1-q8-g8-cut --refuse-webcodecs"; do
   NODE_PATH=$(npm root -g) node client/viewer/demo-check.mjs demo-series $ID | tail -1
-done                                             # 20 lines, each "demo check: ID passed"; ~1 min a series
+done                                             # a line a view, each "demo check: ID passed"; ~1 min a series
 ```
 
 Then the one series above, `scripts/demo-pair.sh`, in Chrome on the laptop.
@@ -293,16 +293,16 @@ and [`flag_descriptions.h`](https://chromium.googlesource.com/chromium/src/+/463
 `dev-server.py --bind` serves the page on that address alone, and its policy connects there. The certificate is made by
 the `rust` image's `openssl` (`OPENSSL=` in `gen_dev_cert.sh`) and its hash read from the transport file it writes.
 The series are coded on a machine with §Prerequisites, `scripts/demo-series.sh`, and copied. What §What to show
-needs, from one run on a 4-core cloud host (2026-11-11): five bundles, 203 MB in all, 175 MB of it the two exact series
-(all 23 series of that run, the two stored forms among them: 368 MB):
+needs, from one run on a 4-core cloud host (2026-12-03, 884 s, every set's 40 series 1.4 GB in all; its table
+`claude/work-ledger:docs/queue/SEVERAL-SERIES-SETS/table.txt`):
 
 | `demo-series/` | bytes |
 | --- | ---: |
-| `dbts_a1-q8-g8-cut.sbnd` | 4,642,336 |
-| `dbts_b1-q8-g8.sbnd` | 23,208,339 |
-| `dbts_a1-q24-g8-cut.sbnd` | 212,383 |
-| `dbts_a1.sbnd` (exact) | 67,815,186 |
-| `dbts_b1.sbnd` (exact) | 107,410,134 |
+| `dbts_a1-q8-g8-cut.sbnd` | 4,642,293 |
+| `dbts_b1-q8-g8.sbnd` | 23,208,296 |
+| `usb_cine_long-q8-g8.sbnd` | 3,961,631 |
+| `dbts_a1.sbnd` (exact) | 67,815,143 |
+| `dbts_b1.sbnd` (exact) | 107,410,091 |
 
 Each with its `ID.metadata.json` beside it (about 2 KB for an exact series, 0.8 KB otherwise). Once, on the machine
 that codes them, from the repository's root: `mkdir -p demo-series && scripts/demo-series.sh | tee demo-series/table.txt` (§What to show's
@@ -359,7 +359,7 @@ browser honors it. Not checked: the phone, its Chrome's flags page, the tether, 
 2. A narrow window (drag left on the image) on the same frame, `l` and back: where the coding error would show, if
    anywhere.
 3. `dbts_b1-q8-g8`: a 10-bit volume coded at its own depth, 2560 × 3328, the largest frame.
-4. `dbts_a1-q24-g8-cut` for contrast: a twentieth of Q 8's bytes; the same narrow window and `l` against it.
+4. `usb_cine_long-q8-g8`: the whole 515-frame breast ultrasound clip `usb_cine` is cut from, in cine.
 5. At `http://127.0.0.1:8765/?overlay=1&fill=0`, nothing is asked ahead: a jump decodes its group from the keyframe and lands it whole,
    and stepping through that group asks nothing more.
 6. The bytes: `scripts/demo-series.sh`'s last table, each series as a fraction of its exact series' bundle.

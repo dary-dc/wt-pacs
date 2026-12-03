@@ -3,7 +3,7 @@ import { built } from "/client/decode/wasm-glue.js";
 import { now } from "/client/view/clock.js";
 import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View } from "/client/view/view.js";
-import { checkPair, pairOf } from "/client/viewer/pair.js";
+import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
 import { buttonOf, labelOf, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 
@@ -17,6 +17,8 @@ const overlayEl = document.getElementById("overlay");
 const barEl = document.getElementById("bar");
 const sliceEl = document.getElementById("slice");
 statusEl.onclick = qualityEl.onclick = (e) => unfoldOnTap(barEl, e);
+// Only a host of several series opens one by `?series=`, and its `/` is their list.
+document.getElementById("list").hidden = !q.has("series");
 // Beside the metadata, not after it, since the downloader's start carries the decoder: client/README.md §The viewer, *Opening*.
 const builds = { dav1d: built("dav1d"), openjph: built("openjph") };
 for (const b of Object.values(builds)) b.catch(() => {});
@@ -36,9 +38,37 @@ if (lab.refused) {
   throw new Error(lab.refused);
 }
 const booted = View.boot();
-const meta = await globalThis.viewerMetadata;
+const served = await globalThis.viewerMetadata;
 /** Epoch ms of the page's start, for the lab's ledger: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
 const boot = { metadata: now() };
+const delivery = await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message }));
+if (delivery.refused) {
+  statusEl.textContent = `error: ${delivery.refused}`;
+  hooks?.report({ error: delivery.refused });
+  throw new Error(delivery.refused);
+}
+const meta = delivery.meta;
+/** Under a level series, its level pictures' decode: client/README.md §Deliveries. */
+const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.resolutionPreview.level };
+
+/** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
+async function delivered(name, fellBack) {
+  const at = deliveryOf(served, name);
+  if (!at) return { name, meta: served, transportFile: globalThis.viewerSeries.transport };
+  const [m, transport] = await Promise.all([at.metadata, at.transport].map((u) => fetch(u).then((r) => {
+    if (!r.ok) throw new Error(`refused: ${u} answered ${r.status}`);
+    return r.json();
+  })));
+  checkPair(served, m);
+  if (name !== "level") return { name, meta: m, transport, transportFile: at.transport, fellBack };
+  const level = m.resolutionPreview?.level;
+  if (!Number.isInteger(level) || level < 1) throw new Error(`refused: level series ${at.id} has resolutionPreview ${JSON.stringify(m.resolutionPreview)} — a whole level ≥ 1`);
+  const dpr = self.devicePixelRatio || 1;
+  const screen = { width: canvas.clientWidth * dpr, height: canvas.clientHeight * dpr };
+  if (!levelOn(m, screen, level)) return delivered("exact", `the frame shrinks by under 2^${level} onto ${screen.width}×${screen.height}`);
+  if (keepAhead) throw new Error("refused: window v0 under delivery level — window v0 is not built for a level series");
+  return { name, meta: m, transport, transportFile: at.transport };
+}
 const n = meta.frameCount;
 // An optimal-quality series is shown at optimal quality, each frame exact on request from its exact series; fetched while
 // the session dials, nothing painted before its check passes.
@@ -55,9 +85,9 @@ const pairing = (async () => {
 // A failed check holds every paint for good.
 const paintAfter = pairing.then(() => (boot.pair = now()), () => new Promise(() => {}));
 const fillMode = q.get("fill") !== "0";
-const transport = lab.transport;
+const transport = delivery.transport ? { ...delivery.transport, client: lab.transport.client, module: lab.transport.module } : lab.transport;
 // Absolute: the downloader's worker would resolve a relative URL against its own script.
-const transportFile = new URL("/wt/dev-transport.json", location).href;
+const transportFile = new URL(delivery.transportFile, location).href;
 
 hooks?.arm(() => ({ received: progress.have, errors }));
 let progress = { have: 0, total: n, seen: { exact: 0, inexact: 0, unchecked: 0, routes: {} }, fillMs: null };
@@ -122,10 +152,12 @@ function status() {
   statusEl.textContent = [
     `frame ${(view?.current ?? 0) + 1} of ${n}`,
     `client ${transport.client}`,
+    `delivery ${delivery.name}${delivery.fellBack ? ` (resolution preview not used: ${delivery.fellBack})` : ""}`,
     `received ${progress.have}, exact ${progress.seen.exact}, not exact ${progress.seen.inexact}, no digest ${progress.seen.unchecked}`,
     `routes: ${routes}`,
     `codec ${meta.codec ?? "htj2k"}`,
     `renderer ${rendererName}${soft}`,
+    ...(shown?.firstShownMs != null ? [`first picture ${Math.round(shown.firstShownMs)} ms`] : []),
     progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms` : fillMode ? "filling" : "on demand",
     ...[lastError(errors, shown)].filter(Boolean).map((e) => `error: ${e}`),
   ].join(" · ");
@@ -133,9 +165,10 @@ function status() {
 
 const options = lab.opts;
 const decoder = options.decoder ?? (meta.codec === "av1"
-  ? { codec: "av1", optimal: meta.lossy !== undefined, refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
-  : await builds.openjph);
-const digests = meta.digests?.algorithm === "xxh3-64" ? meta.digests.frames : undefined;
+  ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
+  : { ...(await builds.openjph), levels });
+// By entry: a level series' level pictures have none, its wholes their frame's.
+const digests = meta.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...meta.digests.frames] : meta.digests.frames;
 const groups = meta.lossy?.g > 1 ? { groupLength: meta.lossy.g, frameCount: n } : {};
 /** The downloader's cache of the series at `url`; a series re-ingested under other metadata keeps nothing. client/transport/cache.js */
 const cacheOf = (url, m) => ({ key: url, identity: JSON.stringify([m.frameCount, m.digests ?? m.lossy, m.sourceFingerprint]) });
@@ -149,14 +182,15 @@ const connectOpts = {
   transportFile: lab.pinned ? undefined : transportFile,
   digests,
   ...groups,
+  ...(levels && { levels }),
   cache: cacheOf(transport.wt_url, meta),
   keepAhead,
   ...options,
   decoder,
 };
 try {
-  // What the page dials with: the view worker's first want, unless a half-held store or window v0 shapes it.
-  const firstWant = !options.holdEveryOther && !keepAhead ? wantFrom(0, n, fillMode, Boolean(options.waitAhead), memoryWindow(meta), meta.lossy?.g) : undefined;
+  // What the page dials with: the view worker's first want, unless window v0 shapes it.
+  const firstWant = !keepAhead ? wantFrom(0, n, fillMode, memoryWindow(meta), meta.lossy?.g) : undefined;
   await view.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, firstWant }, issuedAt);
 } catch (e) {
   fail(`connect: ${e.message}`);

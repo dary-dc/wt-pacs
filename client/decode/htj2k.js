@@ -4,6 +4,8 @@ import { instantiate } from "./wasm-glue.js";
 
 let M = null;
 let dec = null;
+/** A level series' `{ frames, level }`: an entry below `frames` is a prefix, decoded at `level` by decodeLevel, which the prebuilt package lacks. client/README.md §Deliveries */
+let levels = null;
 
 /** Sign-extend narrow samples (JS shifts are 32-bit) and take the range in one pass — docs/decode/README.md §The range pass. */
 export function finish(view, bits, signed) {
@@ -35,25 +37,28 @@ export async function init(d) {
   // A threaded build starts its helpers from the glue, not from this worker. docs/decode/README.md §Threads
   M = await instantiate(d, `typeof Module !== "undefined" ? Module : OpenJPHModule`, { mainScriptUrlOrBlob: d.glue });
   dec = new M.HTJ2KDecoder();
+  levels = d.levels ?? null;
 }
 
 /** `avoid` set: a second decode, in a decoder object of its own, there being one HTJ2K decoder. */
-export function decodeFrame(bytes, unit, preview, avoid) {
-  if (!avoid) return decodeWith(dec, bytes);
+export function decodeFrame(bytes, unit, avoid) {
+  const level = levels && unit?.index < levels.frames ? levels.level : 0;
+  if (!avoid) return decodeWith(dec, bytes, level);
   const fresh = new M.HTJ2KDecoder();
   try {
-    return decodeWith(fresh, bytes);
+    return decodeWith(fresh, bytes, level);
   } finally {
     fresh.delete?.();
   }
 }
 
-function decodeWith(dec, bytes) {
+function decodeWith(dec, bytes, level) {
   // Already a Uint8Array over the transferred buffer; wrapping it again is a copy. docs/decode/README.md §The range pass
   dec.getEncodedBuffer(bytes.length).set(bytes);
   dec.readHeader();
+  if (level) dec.decodeLevel(level);
+  else dec.decode();
   const info = dec.getFrameInfo();
-  dec.decode();
   const out = dec.getDecodedBuffer();
   const wide = info.bitsPerSample > 8;
   // The reused decoder leaves the previous frame's pixels here when a parse fails, so the header
@@ -72,5 +77,5 @@ function decodeWith(dec, bytes) {
   const range = unranged(info)
     ? { min: 0, max: 255 }
     : dec.getRange ? dec.getRange() : finish(view, info.bitsPerSample, info.isSigned);
-  return { info, sab, byteCount: out.length, range, route: "htj2k" };
+  return { info, sab, byteCount: out.length, range, route: level ? "htj2k-level" : "htj2k" };
 }

@@ -1,4 +1,4 @@
-# Plan: the demo, one path into main, a unified repository
+# Plan: the demo path, one path into main, a unified repository
 
 Written 2026-11-10 from `origin` after `git fetch --prune` (02:30 UTC tips), the GitHub API and scratch merges. Every
 step below waits for the owner's approval of this plan. Times are UTC. "Session" means a cloud run with the brief
@@ -25,7 +25,7 @@ branch. The inventory (`claude/repo-inventory:docs/inventory-2026-11-09.md`) was
 | depth cut | `claude/oq-depth-cut`, #328 → core | **contains oq-ingest, oq-client and oq-client-fixes**; 10-bit codes `min((v + 2^(D−11)) >> (D−10), 1023)`, `lossy.bitsStored`, a window table with no shift pass, the overlay names the form; D ≤ 10 and signed series refused | no review; every node test passes, and `client/decode/depth-cut.browser.mjs` passes in headless Chromium (8 frames, WebCodecs = dav1d) | its review; quality not measured |
 | phone | `claude/phone-setup`, #330 → core | README §The viewer on an Android phone: USB tethering, `adb reverse`, firewalld 4433/udp, netem | no review; checked only with a network namespace standing in for the phone | **covers one series, not a pair** (no exact server on 4434, no exact transport file, no firewalld rule for it) |
 | web image | `claude/oq-depth-cut:deploy/nginx/wt-pacs.conf.template` | serves `/series/metadata` and `/wt/dev-transport.json` only | — | the image cannot serve a pair; only `dev-server.py` can |
-| DICOM ingest | `ingest/from-dicom/` | unchanged on every branch | — | the OQ view is coded only by the lab tool (Open 6, not needed for the demo) |
+| DICOM ingest | `ingest/from-dicom/` | unchanged on every branch | — | the OQ view is coded only by the lab tool (Open 6, not needed for the demo path) |
 | end to end | — | never run: no browser has shown a real pair, and no phone run has happened | — | everything above |
 
 **Scratch merges (not pushed).** These merge **cleanly**: `core` → oq-ingest → oq-client-fixes → oq-depth-cut →
@@ -76,7 +76,7 @@ the `cargo test` of `series-server`, `native-client`, `fod`, `frame-envelope` an
 ## (b) The plan
 
 Sizes: S is under 2 hours of a session, M is half a day, L is a day or more. "Latest" is the latest safe finish that
-still holds the demo at 2026-11-13 15:00.
+still holds the 2026-11-13 15:00 milestone.
 
 ### Demo path
 
@@ -89,15 +89,15 @@ still holds the demo at 2026-11-13 15:00.
 | D4 | make the phone section run a pair | `claude/phone-pair` from `claude/phone-setup`, with D3 merged in, PR → core (it carries #330) | session: "Extend `README.md` §The viewer on an Android phone to a pair: the exact server on 4434, its transport file naming the laptop's address, firewalld 4434/udp, `dev-server.py --exact-metadata/--exact-transport`. Check it with the namespace harness, as phone-setup did." | a second session | the namespace check fetches an exact frame whose digest matches | S | 11-11 20:00 |
 | D5 | merge into core | D1, D3, D4 PRs | owner: merge words; close #320, #321, #327, #328 and #330 as carried | D1–D4 | `core` holds all three; CI green on `core` | — | 11-12 08:00 |
 | D6 | the end to end on real pairs | on `core` after D5; results in `docs/lines/codecs.md` | session: "Build the decoders and `ingest/tools.sh`. Run `claude/oq-ingest:scripts/demo-series.sh` on `dbts_a1`, `dbts_b1` and `dbts_c1` at Q 8 and Q 24 and G 1, 8 and 16, with the depth cut on a1 and c1. Serve each pair with `dev-server.py`. In Chromium, check the label's four states, `l`, the digest match and the overlay's `path` (WebCodecs, or dav1d when forced). Name the fixtures and their limits." | a second session reads the record | every pair passes; the overlay shows WebCodecs where its probe passes; failures filed as fixes into core | M | 11-12 14:00 |
-| D7 | the rehearsal on the laptop and the Android phone | `core` at D6's commit, its hash recorded | owner: the README pair run on the laptop's Chrome; the phone tethered, then on Wi-Fi with netem | — | both devices show *Optimal quality*, then *Lossless* on `l`; the commit hash noted | — | 11-12 20:00 |
+| D7 | the run on the laptop and the Android phone | `core` at D6's commit, its hash recorded | owner: the README pair run on the laptop's Chrome; the phone tethered, then on Wi-Fi with netem | — | both devices show *Optimal quality*, then *Lossless* on `l`; the commit hash noted | — | 11-12 20:00 |
 | D8 | review #250 (core into main) | `claude/core` → `main` | session (wrote none of `core`'s demo work): "Review `main...core` with product paths and defaults first (`server/`, `common/`, `client/transport`, `client/decode`, `client/viewer`, `deploy/`). Run the full `scripts/gate.sh` with the decoders built. Post one review on #250, listing what is off the default path." | it is the review | an approving review, or blockers listed by 11-13 06:00; CI green | L | 11-13 06:00 |
 | D9 | merge #250 into main with `--no-ff` | `main` | owner: the merge word | D8 | CI green on `main`; `main`'s tree equals D7's commit plus `main`'s 7 commits | — | 11-13 12:00 |
-| D10 | the demo | `main`, or D7's commit if D9 slips | owner | — | — | — | 11-13 15:00 |
+| D10 | the release | `main`, or D7's commit if D9 slips | owner | — | — | — | 11-13 15:00 |
 
 D1–D4 run in parallel. D2 → D3 is the only order among them: D3 merges D2 as soon as D2 is pushed. If D2 runs
 late, D3 still goes to core without it and D2 follows as its own PR into core.
 
-### Into main, after the demo
+### Into main, after 11-13
 
 | # | action | branch(es) | who | review | done when | size |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -146,10 +146,10 @@ PR loses nothing, because its commits stay reachable from the branch that carrie
 | --- | --- | --- |
 | O1 | Give PRs into `claude/core` CI, by adding it to `gate.yml`'s branch lists (D1)? | Every demo PR gets `decoders`, `gate` and `deploy` before merging. No: the gate runs only locally, and the decoders are missing in cloud runs |
 | O2 | Send the OQ work to core as one PR (D3's branch, carrying #320, #321, #327, #328), closing those as carried? | One merge word instead of four |
-| O3 | Run the demo from `dev-server.py` on the laptop, leaving pairs in the web image (`deploy/nginx`) for after the demo? | No nginx change before Friday; `main` stays deployable for unpaired series |
+| O3 | Run the demo from `dev-server.py` on the laptop, leaving pairs in the web image (`deploy/nginx`) for after 11-13? | No nginx change before 11-13; `main` stays deployable for unpaired series |
 | O4 | Let `core` reach `main` by 11-13 without #289, #299, #302 and #262? Their fixes are off the product's default path (`?view=page`, no writer): lab URLs, the native view and the Firefox harness. They follow in M3 | The demo path avoids the one non-trivial conflict (`view.js`). No: M3 moves before D5, and D3's conflicts are resolved against #289 |
 | O5 | Remove the 14 raw row files from `core` in D1, as #289 does? | They never enter `main` |
-| O6 | Act on U1, U15 and U18 now (delete what is merged, close what says not to merge)? | About 20 PRs and branches gone before the demo |
+| O6 | Act on U1, U15 and U18 now (delete what is merged, close what says not to merge)? | About 20 PRs and branches gone before 11-13 |
 | O7 | Put the archive index in a new file, docs/archive.md? | U22 can start |
 | O8 | Keep `claude/av1-unified-mainbase` as the AV1 line's branch after it merges into `main`? | U9's PRs keep their base |
 | O9 | Merge line-server before line-hygiene into `main`? | The 6-file conflict is resolved once, inside hygiene's test split |
@@ -159,17 +159,17 @@ PR loses nothing, because its commits stay reachable from the branch that carrie
 | O13 | Close line-pacs's 48 carried PRs now, keeping #258? | 48 fewer open PRs; #258 still cites each by commit |
 | O14 | Strip the "Generated by" lines from the 89 PR bodies? | Bodies edited; commits untouched |
 
-## (d) Risks to the demo
+## (d) Risks to the demo path
 
 | risk | cheapest mitigation |
 | --- | --- |
 | No real pair has run in a browser; CI has never run on any OQ branch | D1 first (CI), then D6 a day before D7 |
 | The phone section serves one series, not a pair | D4; D7 on the phone a day early |
 | The phone's Chrome or the laptop's lacks WebCodecs AV1 at 10 bits, so dav1d is used | the overlay shows `path`; D7 records it; dav1d still shows the view, only slower |
-| "Optimal quality" read as "proven visually lossless" | say it in the demo: Q 8 is the noise rule's candidate on DBT, and readers have not confirmed it; Lossless is one key away |
-| D8 finds a blocker in #250 too late | demo from D7's recorded commit; `main` waits |
-| The web image cannot serve a pair | O3: the demo runs from `dev-server.py` |
-| Q 0 passes `lossy_args` and gets labelled lossy | D2 refuses it; the demo uses only Q 8 and Q 24 |
+| "Optimal quality" read as "proven visually lossless" | state it: Q 8 is the noise rule's candidate on DBT, and readers have not confirmed it; Lossless is one key away |
+| D8 finds a blocker in #250 too late | run from D7's recorded commit; `main` waits |
+| The web image cannot serve a pair | O3: the demo path runs from `dev-server.py` |
+| Q 0 passes `lossy_args` and gets labelled lossy | D2 refuses it; the demo path uses only Q 8 and Q 24 |
 | The local gate fails without built decoders, and sessions misread it | every brief says to build `client/decode/wasm/build/build.sh` first, or rely on CI (O1) |
 | Merges into core land after 11-12 08:00 | D6 and D7 shrink to `dbts_b1` (10-bit, no cut) and `dbts_a1` (cut) at Q 8, G 1 |
 

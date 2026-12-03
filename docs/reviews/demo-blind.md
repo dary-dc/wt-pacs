@@ -77,13 +77,13 @@ the levers themselves are CLEAN-FIND's inventory, not this review's.
 
 **S2. The demo's optimal-quality series are made by a lab tool.** `scripts/demo-series.sh:28` calls
 `lab/av1/tools/ingest_coded.py`; the product's ingest (`ingest/from-dicom`) has no `--lossy` route. The product
-therefore depends on `lab/` for the series it shows. *Smallest fix:* none before the demo; record it in
+therefore depends on `lab/` for the series it shows. *Smallest fix:* none before the release; record it in
 `docs/lines/optimal-quality.md` §Open (at `4c84013ed`) as the path from lab to product ingest.
 
 **S3. One name, two senses: `exact`.** `info.exact` is a frame's digest verdict (glossary *frame digest*); `exact
 series`, `exactSource`, `showExact`, `connectExact` are the HTJ2K series of a pair (glossary *exact series*). The two
 meet in `Controller.quality`, where `e.frame … f.info.exact === true` reads as a tautology. *Smallest fix:* none in
-code before the demo; a glossary line that says `exact` names both and how to tell them apart. NAMES-FIND owns the
+code before the release; a glossary line that says `exact` names both and how to tell them apart. NAMES-FIND owns the
 rename question, as it owns `showLossy` beside the label *Optimal quality*.
 
 **S4. Test claims.** The new controller tests state their claims in their doc comments, as `CLAUDE.md` asks
@@ -100,7 +100,7 @@ series' `openjph` is not preloaded (it is fetched on the first `l`, where its la
 *Smallest fix:* for `codec: "av1"`, preload the AV1 modules but not `dav1d.{js,wasm}`; whether to preload `openjph`
 for a pair is a latency trade for a measurement to decide.
 
-**D2. The demo list carries the stored-form series.** `scripts/demo-series.sh:38` (see C4). A presenter who opens it
+**D2. The demo list carries the stored-form series.** `scripts/demo-series.sh:38` (see C4). A user who opens it
 sees dav1d named on the overlay after a WebCodecs refusal, which is the comparison it was made for, but also the one
 route the decided approach calls a fallback. *Smallest fix:* say in README §Demo which series is the comparison.
 

@@ -55,6 +55,10 @@ assert.ok(bar.classList.has("unfolded"));
 unfoldOnTap(bar, { pointerType: "touch" });
 assert.ok(!bar.classList.has("unfolded"));
 
+// A level picture says so, whatever its digest state: it is a resolution preview, not the frame (client/README.md §Deliveries).
+assert.deepEqual(markOf({ exact: "unchecked", level: 1 }), { className: "level", text: "resolution preview · level 1" });
+assert.deepEqual(markOf({ exact: true }), { className: "", text: "" });
+
 /**
  * The metrics panel: 1.25 MB of coded frames in the second between two polls is 10.0 Mbit/s; the session's own round trip and loss where
  * the browser counts them (Firefox's `getStats`), else both said uncounted (Chromium 158 has none); the first poll has no bandwidth.

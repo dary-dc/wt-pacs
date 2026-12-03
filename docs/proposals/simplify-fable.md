@@ -17,7 +17,7 @@ to decide, it says which.
 
 ## 1. Essentials: what the demo does, in one path
 
-A presenter has to be able to say this, and no more:
+A newcomer has to be able to say this, and no more:
 
 1. **The page** (`viewer/index.html`, `head.js`, `viewer.js`) reads the series' metadata and the transport file,
    then starts one **downloader** worker.
@@ -84,7 +84,7 @@ lab's frame-clock study. Either the worker's clock becomes the product's (the ta
 the two stores takes another name.
 
 **One command starts a pair.** Two servers and a static host, with a `sed` and five flags between them, is what
-`demo-check.mjs` already starts by itself. A presenter should type an ID.
+`demo-check.mjs` already starts by itself. Starting one should take an ID.
 
 What stays exactly as it is, because it is already the simplest thing that does the job: the downloader's record
 and queue, the survival path (stall, re-dial, the transport file followed across a restart), the decoder's check
@@ -94,13 +94,13 @@ it, and each has its reason one pointer away.
 
 ## 3. Proposals
 
-Ranked by what each saves someone who must explain the demo. **Before** means safe before 2026-11-13; **after**
+Ranked by what each saves someone who must explain the demo path. **Before** means safe before 2026-11-13; **after**
 means it touches code the demo runs and waits for the freeze. Sizes are counted from the files at `daee0d1d`.
 
 | # | proposal | saves | size | when |
 | --- | --- | --- | --- | --- |
 | P1 | one command starts a pair | the set-up is an ID, not three terminals | +1 script, README −50 lines | before |
-| P2 | three doc statements the code contradicts, corrected in place | a presenter does not repeat them | docs, ~10 lines | before |
+| P2 | three doc statements the code contradicts, corrected in place | a reader does not repeat them | docs, ~10 lines | before |
 | P3 | the page knows nothing of the lab or the check | `viewer.js` reads top to bottom | ~100 lines out of the page | after |
 | P4 | one way to ask, whichever view | one asking protocol to explain, not three | ~60 lines, one behaviour change | after, measured |
 | P5 | one view | "where are the frames" has one answer | 250–600 lines | after, the owner's |
@@ -108,7 +108,7 @@ means it touches code the demo runs and waits for the freeze. Sizes are counted 
 | P7 | one cache writer | two writers and their plumbing go | ~110 lines, one file | after |
 | P8 | one cine | the worker's clock class leaves the product | 85 lines, 4 intents | after |
 | P9 | layers import downwards; one clock helper; one `store.js` | no surprise imports | mechanical | after |
-| P10 | AV1 decode: what the ≤ 10-bit rule makes unreachable | two branches a presenter can skip | ~25 lines | after |
+| P10 | AV1 decode: what the ≤ 10-bit rule makes unreachable | two branches a reader can skip | ~25 lines | after |
 | P11 | the server's default build lists only what a deployment sets | `--help` is the product | ~30 lines | after |
 
 ### P1. One command starts a pair — before
@@ -122,13 +122,13 @@ certificate first. One starter under `scripts/`, taking the series' ID, replaces
 `demo-check.mjs` on the 20 optimal-quality series is the check, through the same starter. The phone block needs the
 laptop's address in both transport files: one variable of the starter.
 
-*Saves.* The presenter types one ID. "Why 4434" has one answer, in one file. *Size.* One short script; README −50.
+*Saves.* Starting a pair takes one ID. "Why 4434" has one answer, in one file. *Size.* One short script; README −50.
 *Risk.* Low: it changes how the servers start, not what they serve. The phone block is also being edited by the
 phone set-up work, so it goes in with that or after.
 
 ### P2. Three statements the code contradicts — before, docs only
 
-A presenter repeats what the docs say. These three are not what the demo tip does:
+A reader repeats what the docs say. These three are not what the demo tip does:
 
 1. `client/README.md` §The viewer, *Frames*: "each frame checked `true` is also written to OPFS by a store worker
    … and past 256 MiB the frames on disk farthest from the current one leave memory". The same section, two
@@ -167,7 +167,7 @@ the check module, and the page check must fail while the demo check passes.
 
 *Saves.* The page reads metadata → pair → connect → label → keys. The web image stops shipping check code.
 *Size.* ~100 lines leave the page, ~30 leave the view layer, ~15 are added. *Risk.* Medium: the gate's browser
-checks hang on these hooks, so a slip blinds the rehearsal. After the freeze.
+checks hang on these hooks, so a slip blinds them. After the freeze.
 
 ### P4. One way to ask, whichever view — after, measured
 
@@ -216,7 +216,7 @@ rule: the view worker's first exact frame came later, by at least 16.7 ms in fiv
 *No capability lost.* `demo-check.mjs --view worker` passes the 20 series (`docs/reviews/view-worker-check.md` at `daee0d1d`,
 2026-11-11; correctness only), and `run_check.sh`'s worker rows pass in the gate.
 
-*Until it is decided*, a presenter says one sentence: "the frames are held on the page; a worker is the target and
+*Until it is decided*, the explanation is one sentence: "the frames are held on the page; a worker is the target and
 is off by default."
 
 ### P6. Start-up has one order — after, with its timing
@@ -292,7 +292,7 @@ needs the deep route in the product module. *Size.* ~25 lines.
 as a preview, `av1-dav1d.js` walks the layers for it. No product page passes `onPreview`
 (`grep -rl onPreview client lab`: `consumer.js`, the contract's `dispatch-rig.ts`, one lab page). The decided
 approach is "no low-resolution preview". If that covers the scalable layer too, about 15 lines and one contract
-clause go; if not, it stays and a presenter should know it is off the demo path.
+clause go; if not, it stays and a reader should know it is off the demo path.
 
 ### P11. The server's default build — after
 
@@ -311,7 +311,7 @@ Read after §1 and §2 were pushed (`cb66cb3f`): `claude/demo-simplify:docs/line
 
 **Agree.**
 
-* S3 (one starter) is P1, and both of us find it the one thing safe before the demo.
+* S3 (one starter) is P1, and both of us find it the one thing safe before 11-13.
 * S1 and `clean.md` §1 (the harness out of `viewer.js`) is P3; we count the same lines within ten.
 * `clean.md` §3 on `onePass` and `reuseCopyBuffer`; `defaults.md` 5 on the server's lab flags (P11; it also names
   `--reply-repeated-initial`, which I did not check).
@@ -347,9 +347,9 @@ Read after §1 and §2 were pushed (`cb66cb3f`): `claude/demo-simplify:docs/line
 
 ## 5. If only one thing is done before 11-13
 
-P1 and P2: one command, and three sentences made true. Everything else changes code the rehearsal checks stand on,
-and none of it is needed to give the demo. For the demo itself, §1's five boxes are the explanation; the table
-under them is the list of what a presenter may say is "off by default, and being decided".
+P1 and P2: one command, and three sentences made true. Everything else changes code the demo path's checks stand on,
+and none of it is needed for the demo path. For the demo path itself, §1's five boxes are the explanation; the table
+under them is the list of what a reader may take as "off by default, and being decided".
 
 *Fixtures and limits.* Nothing here was run. The checks named as evidence use: `run_check.sh`, a three-frame 16-bit
 HTJ2K series made from the contract's frame, headless Chromium; `demo-check.mjs`, the 20 optimal-quality series of

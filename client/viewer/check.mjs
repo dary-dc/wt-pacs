@@ -4,8 +4,8 @@
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
 //     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs]
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry
-//   ... --url http://host/ --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
-//     file names C; no request log, so no code check)
+//   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
+//     file or `?client=` names C; no request log, so no code check)
 //   ... --url http://host/ --fill 0 --restart CMD   (CMD restarts the host's server and prints its `transport=` line)
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
@@ -21,6 +21,7 @@ const CLIENT = arg("--client", "ts");
 const METRICS = process.argv.includes("--metrics");
 const CLIENTS = {
   ts: ["/client/transport/ts/dist/session.js"],
+  ws: [],
   wasm: ["/client/transport/wasm/session-adapter.js", "/client/transport/wasm/pkg/transport_wasm.js", "/client/transport/wasm/pkg/transport_wasm_bg.wasm"],
 };
 const T = mkdtempSync(path.join(tmpdir(), "viewer-check-"));
@@ -80,8 +81,13 @@ async function host(sbnd, name) {
   return { url: `http://127.0.0.1:${p}/`, requests, key: `https://127.0.0.1:${port}/` };
 }
 
-const pageOf = (url) => `${url}?${new URLSearchParams({ check: process.argv.includes("--cine") ? "cine" : "1",
-  ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--window") && { window: arg("--window") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(METRICS && { metrics: "1" }) })}`;
+/** `url` with the check's parameters added to its own, such as a host's `?series=<id>`. */
+const pageOf = (url) => {
+  const page = new URL(url);
+  for (const [k, v] of Object.entries({ check: process.argv.includes("--cine") ? "cine" : "1",
+    ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--window") && { window: arg("--window") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(METRICS && { metrics: "1" }) })) page.searchParams.set(k, v);
+  return page.href;
+};
 const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error: "no result in 300 s" }), 300000).unref());
 
 /** Under `--url` the host serves no lab/, as the image does not: the check's modules come from this checkout instead. */

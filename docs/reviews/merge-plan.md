@@ -66,7 +66,7 @@ PRE-DEMO's brief already checks the demo commit (CI green, nothing moved since F
 servers from a fresh clone). After the two words, on `main`:
 
 1. `main`'s tree is the demo commit's: `git diff --quiet $DEMO origin/main` (word 2's merge commit's tree equals
-   word 1's, which equals `$DEMO`'s, as §1 shows). If it differs, the demo is given from `$DEMO` and the difference is
+   word 1's, which equals `$DEMO`'s, as §1 shows). If it differs, the demo runs from `$DEMO` and the difference is
    reported, not fixed on `main`.
 2. CI on `main`'s new head: the push run of `gate` and `deploy` success.
 3. README §Demo word for word from a fresh clone of `main`, as for the demo commit; the dev certificate still valid.
@@ -183,7 +183,7 @@ Why, in four kinds:
 * **Their own PRs into `main`, off the demo path** (docs and lab PRs such as #366, #358, #357, #350, #340, #339, #338,
   #335, #334, #331, #329, #324): each decided on its own; the words neither take nor close them.
 * **Into `claude/core`, not folded into the demo path** (#260–#267, #273, #294, #296, #298, #301, #303): measurement
-  runs and proposals from before the demo; after word 1 their diffs against `claude/core` include the demo work.
+  runs and proposals from before the demo commit; after word 1 their diffs against `claude/core` include the demo work.
 * **Earlier lines and studies** (everything else, most built on `claude/av1-unified-mainbase` or the PACS, metadata,
   native, viewer and OPFS lines): off the demo path. The coordination line's inventory
   (`claude/repo-inventory:docs/inventory-2026-11-09.md`) holds a proposed action for each.
@@ -370,7 +370,7 @@ Why, in four kinds:
 **Branches without an open PR, not carried in full** (commits not in the tip, last commit date):
 `claude/audit-measure` (15, 2026-11-11), `claude/av1-mainbase` (1419, 2026-10-17), `claude/av1-pre-main` (1134, 2026-10-12), `claude/av1-unified-pre-main` (1450, 2026-10-11), `claude/av1-unified` (1450, 2026-10-11), `claude/av1` (1137, 2026-10-12), `claude/beeper-ebpf-explore` (2, 2026-10-29), `claude/clean-product` (10, 2026-11-11), `claude/client-architecture-division-rfri34` (1, 2026-11-06), `claude/core-clock` (319, 2026-11-03), `claude/core-s7-fixed` (418, 2026-11-03), `claude/dataset-hub` (1, 2026-11-11), `claude/dav1d-lazy` (84, 2026-11-11), `claude/demo-pre-main-review` (4, 2026-11-11), `claude/demo-review-2` (6, 2026-11-11), `claude/demo-simplify` (1, 2026-11-11), `claude/demo-understand` (6, 2026-11-11), `claude/next-ideas-cdydy8` (2, 2026-10-17), `claude/onerror` (1, 2026-10-03), `claude/opfs-c-shared` (298, 2026-11-04), `claude/opfs-theory` (272, 2026-11-03), `claude/oq-integrity` (84, 2026-11-11), `claude/phone-devtools` (12, 2026-11-11), `claude/phone-run` (3, 2026-11-11), `claude/probe-sched-20261029-gh-yes` (1, 2026-10-29), `claude/project-thread-9uugfm` (26, 2026-10-21), `claude/repo-inventory` (1, 2026-11-09), `claude/reviews-2026-11-10` (7, 2026-11-10), `claude/rootless-podman-and-selinux` (1, 2026-11-09), `claude/serene-rubin-wakfg7` (3, 2026-10-30), `claude/slice-touch` (1, 2026-11-11), `claude/video-containers-research-ed5fg2` (4, 2026-10-16), `claude/wip-208-DOCKERCLOUD` (11, 2026-10-14), `claude/wip-210-ASKTHENFILLMEASURE` (1559, 2026-10-14), `claude/wip-211-ASKFIRSTCAPMEASURE` (1568, 2026-10-14), `claude/wip-212-CCMEASURE` (1562, 2026-10-14), `claude/wip-213-INTERSLICE` (1558, 2026-10-14), `claude/wip-214-DISPLAYTAGS` (1560, 2026-10-14), `claude/wip-215-CLEANAUDIT` (1556, 2026-10-14), `claude/wip-219-VIEWERASKS` (2, 2026-10-14), `claude/wip-226-GATEGAPS` (2, 2026-10-14), `claude/wip-252-ONEQUEUEBUILD` (2, 2026-10-16), `claude/wip-253-ONEQUEUEMEASURE` (7, 2026-10-16), `claude/wip-dockerread` (1557, 2026-10-13), `claude/work-ledger` (356, 2026-11-11).
 
-Among them, still in use this week: `claude/work-ledger` (the queue), `claude/clean-product` (CLEAN-PRODUCT; carried
+Among them, still in use at this writing: `claude/work-ledger` (the queue), `claude/clean-product` (CLEAN-PRODUCT; carried
 once FREEZE-E2E merges it, which this table cannot show yet), `claude/phone-run` and `claude/phone-devtools` (the
 phone session), the findings branches `claude/demo-simplify`, `claude/demo-understand`, `claude/demo-review-2`,
 `claude/demo-pre-main-review`, `claude/slice-touch`, `claude/dataset-hub`, `claude/reviews-2026-11-10`, the theory

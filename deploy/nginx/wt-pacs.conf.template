@@ -43,7 +43,12 @@ server {
                     application/json application/wasm image/svg+xml;
 
     # What the page loads, and nothing else: the page, its code, the series' metadata and the transport file.
-    location = / { try_files /client/viewer/index.html =404; }
+    # A host of several series, whose index EVERY_SERIES wrote, opens on their list: deploy/README.md §Several series.
+    location = / {
+        if ($arg_series) { rewrite ^ /client/viewer/index.html last; }
+        if (-f /srv/wt-pacs/wt/index.json) { rewrite ^ /client/viewer/list.html last; }
+        rewrite ^ /client/viewer/index.html last;
+    }
     location /client/ { try_files $uri =404; }
     location = /series/metadata {
         alias /studies/${SERIES}.metadata.json;
@@ -60,6 +65,19 @@ server {
     }
     location = /wt/${EXACT_SERIES}/dev-transport.json {
         alias /srv/wt-pacs/exact-wt/dev-transport.json;
+        default_type application/json;
+    }
+    # Several series, EVERY_SERIES: each by its id, as scripts/series-root.sh wrote them; with none written these answer 404.
+    location ~ ^/series/([A-Za-z0-9_-]+)/metadata$ {
+        alias /srv/wt-pacs/wt/$1/metadata.json;
+        default_type application/json;
+    }
+    location ~ ^/wt/([A-Za-z0-9_-]+)/dev-transport\.json$ {
+        alias /srv/wt-pacs/wt/$1/dev-transport.json;
+        default_type application/json;
+    }
+    location = /series/index.json {
+        alias /srv/wt-pacs/wt/index.json;
         default_type application/json;
     }
     location / { return 404; }

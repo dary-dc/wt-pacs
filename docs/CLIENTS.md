@@ -678,8 +678,8 @@ Each item below is the owner's to decide, and is tracked here.
   * *Not a defect.* The WASM opening fill is armed on `?ask=fill:` in the URL alone, so against `--opening-ask false`
     nothing is asked until the stall timer. The TypeScript client does exactly the same (`session.ts`, `ws-session.ts`:
     the fill is armed, never sent), and `anOpeningFillRidesTheUrl` and the dispatch rig's *open ask* hold both clients
-    to it. A server run with `--opening-ask false` needs `openingAsk: false` from the consumer, as
-    [`client/README.md`](../client/README.md) says. Shown by reading and by those checks, not against a real server.
+    to it. A server run with `--opening-ask false` serves this client no opening fill (the consumer's `openingAsk: false`
+    was removed 2026-12-01), as [`client/README.md`](../client/README.md) says. Shown by reading and by those checks, not against a real server.
   * *Fixed 2026-10-18.* TS: an `onHead` that throws ended that media stream's reads silently at the bare `catch {}`,
     the asked frame waiting out its timeout and every frame behind it on the stream lost (over a WebSocket the whole
     session closed); the WASM client ignored the error and delivered the frame. Now both fail that ask with

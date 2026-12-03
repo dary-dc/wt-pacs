@@ -15,7 +15,7 @@ Words are the [glossary](../glossary.md)'s; the map of all decisions is [`README
 
 | `?delivery=` | sent first | then | ends exact? | bytes, `dbts_b1` (**source**, `session-cost.md` §3) |
 | --- | --- | --- | --- | --- |
-| `view` (**Friday's default**) | **V**: the AV1 view of every frame, lossy | the exact frame on request | only the frames asked | 0.216 of the exact series |
+| `view` (**this release's default**) | **V**: the AV1 view of every frame, lossy | the exact frame on request | only the frames asked | 0.216 of the exact series |
 | `exact` | **E**: the exact series, whole frames | — | every frame | 1 |
 | `level` | **R**: the *resolution preview*, a smaller level of each exact frame's own HTJ2K codestream | the rest of the same codestream; nothing sent twice | every frame | 0.271 first (level 1), 1 in all |
 
@@ -54,7 +54,7 @@ flowchart LR
 * `dbts_a1` (no R on a phone-sized screen): E beats V from 791 Mbit/s on the phone, 368 on the stand-in (**derived**);
   the 11-22 phone round **measured** the opposite at ≥ 568 Mbit/s (E ÷ V 0.771), so that row is the least trusted.
 * FIT-SWITCH, interleaved ABBA, 6 rounds, 1080 × 2100 canvas (**measured**, medians counted from the navigation, which
-  round 2 found inflates a relaunch's first picture; next week's harness fix): on `dbts_b1` R's first picture ×0.59
+  round 2 found inflates a relaunch's first picture; a harness fix is open): on `dbts_b1` R's first picture ×0.59
   of V's on a clean relay, ×0.92 on emulated LTE; its fill of exact frames ×1.58 and ×5.18 of V's lossy fill.
 * Quality of the first picture (**measured**): R on `dbts_b1` at the phone's canvas PSNR 46.1 dB, SSIM 0.990, e_N ÷ σ
   2.67 (above the noise rule's bar, partly the reference's own aliasing: **theory**); V at Q 8 on `dbts_b1` PSNR
@@ -64,19 +64,19 @@ flowchart LR
 * **Size moves no crossover; it decides whether a whole fill can arrive at all.** At 218 Mbit/s and 5 s given to a
   fill (an example, not a target): E fits 136 MB, R 503 MB, V 630 MB of exact series (**derived**, wire only). A 1 GB
   series misses every one, so a large series is read through the window ([the client page](client.md) §3), on every
-  link; window v0 is built behind `?window=v0` and its timing kept it off for Friday.
+  link; window v0 is built behind `?window=v0` and its timing kept it off in this release.
 
-**Alternatives, and why not for Friday.** A route picked per device class: no readable key orders phones by decode
+**Alternatives, and why not in this release.** A route picked per device class: no readable key orders phones by decode
 speed (**source**, [`phone-decode-route.md` §3](https://github.com/dary-dc/wt-pacs/blob/aabe77bf8793d94854e15a3ee40a4210ad88e427/docs/decisions/phone-decode-route.md#3--the-options)).
 A probe before the fill: every load pays a start and one exact frame. The fill measuring itself and switching once:
 a margin to choose, not built. A split fill (each group in its cheaper form): 1.4–1.8 s on the phone (**derived**, on
 the assumption that decode times add), but structural. A stretched (enlarged) level: "will add complexity that we
-don't want for now" (the owner, 12-01). So Friday keeps V by default and the other two a URL away.
+don't want for now" (the owner, 12-01). So this release keeps V by default and the other two a URL away.
 
 **Open.** Every crossover is from one phone and a stand-in, on relays; eight predictions (P1–P8) wait for real
 links (link profiles §7). The level's decode is unmeasured on any device. The deploy image serves no level series.
 
-**The question the team will ask: "If the end must be lossless, why not always send the exact series?"** Because on
+**If the end must be lossless, why not always send the exact series?** Because on
 a slow link it is 4.6–14.6× the bytes of the view (**derived**, `dbts_b1` to `dbts_a1`): at LTE's 27–85 Mbit/s the
 exact fill of `dbts_b1` takes 10–32 s against the view's 2.4–6.9 s (**derived**, link profiles §5, the phone). On a fast link it is the better
 choice where the frame is small, and R is where the frame is large: that is why all three are kept switchable.
@@ -105,7 +105,7 @@ copies. The link finishes in a third of a second; the decoders take the rest. A 
 of one lever: the read-back 34.9 ms a frame, 20.7 ms with its buffer reused (−41 %, **measured**, x86, synthetic
 frame).
 
-**Alternatives.** Three cheap levers, each wanting one timed phone cell; none is a row yet, and none is for Friday
+**Alternatives.** Three cheap levers, each wanting one timed phone cell; none is a row yet, and none is in this release
 ([the diagnosis](https://github.com/dary-dc/wt-pacs/blob/a9424daca11e556b663e7a2f0c71fa0089238f0d/docs/decode/README.md#the-views-fill-on-a-phone-diagnosed)
 §The levers): reuse one copy buffer; code the view in 2–4 tiles so one frame can use several cores (**theory**);
 single-frame groups instead of 8, +1.1–1.2 % view bytes (**derived**, on the assumption that an all-intra frame is the
@@ -115,7 +115,7 @@ a keyframe.
 **Open.** Why a frame takes 173 ms inside the fill against 113 ms on the bench (×1.5) is not known. No per-thread
 CPU or wire time was recorded on the phone.
 
-**The question the team will ask: "So is the view wrong for phones?"** Not on the links we target. Below about
+**So is the view wrong for phones?** Not on the links we target. Below about
 77 Mbit/s (**derived** with round 2's decode, 48 ms a frame; ~83 in `phone-decode-route` §4) the link binds and the view, the
 smallest download, wins (§1). Above it the phone's decode binds the view, yet the view still wins until another
 delivery's bytes and decode beat it: R from about 97 Mbit/s where it applies, E only from about 357 (**derived**,
@@ -163,14 +163,14 @@ not original. The 2023 MQSA final rule, 88 FR 15126, Response 100 (**source**, q
 
 **Alternatives.** A ✓ on the view (not recommended, `frame-integrity` item 1: one mark meaning integrity on one line and fidelity on the other); the
 view's reconstruction digest on software decodes (PR 368, not in the release: +1.9–3.7 % on the fill, **measured**);
-a digest of the view's coded bytes from the ingest (next week's, Amendment 2 (a)).
+a digest of the view's coded bytes from the ingest (later, Amendment 2 (a)).
 
 **Open.** The metadata digest and the coded-bytes digest are designed, not built. Whether one re-ask is enough after
 a silence longer than an ask and its re-ask ride out (about 57 s, **derived**: 28 + 1 + 28, `frame-integrity`
 §3.6, which recommends once) stays open: no source gives an outage distribution in seconds on a real wireless link. The check's cost on a phone is
 1–10 % of a decode (**theory**).
 
-**The question the team will ask: "Can a radiologist read from the AV1 view?"** The product does not say so. The view
+**Can a radiologist read from the AV1 view?** The product does not say so. The view
 is for scrolling and finding; the exact frame is one press away and its mark is earned by a check, not by a setting.
 
 ## 4 · Fixtures and limits
