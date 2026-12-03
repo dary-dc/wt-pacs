@@ -17,7 +17,7 @@ export function levers(q) {
   const removed = REMOVED.find((k) => k in opts);
   if (removed) throw new Error(`refused: ${removed} — removed from the product; its last commit is 014822c5e`);
   if ("digests" in opts && !(Array.isArray(opts.digests) && opts.digests.length)) throw new Error("refused: opts.digests — a list of the frames' digests; the frame check cannot be turned off");
-  const set = { ...opts, pixels: opts.pixels === "transfer" };
+  if ("pixels" in opts && opts.pixels !== "shared") throw new Error(`refused: pixels ${JSON.stringify(opts.pixels)} — "shared", the lab's old arm; transferred frames are the default`);
   const start = STARTS.find((k) => k in opts);
   if (start) throw new Error(`refused: ${start} — the one start order now, no setting`);
   for (const k of ["settle", "after"]) if (q.has(k) && !q.get("post")) throw new Error(`refused: ?${k} without ?post — the rig's`);

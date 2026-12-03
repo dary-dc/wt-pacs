@@ -36,7 +36,7 @@ const same = (a, b) => a.length === b.length && a.every((x, k) => x === b[k]);
 /** Entry 0 decodes at the level, entry F whole: the samples, or null where the decoder refuses the bytes. */
 function decode(bytes, at) {
   try {
-    return new Uint8Array(htj2k.decodeFrame(bytes, { index: at ? 0 : F }).sab);
+    return new Uint8Array(htj2k.decodeFrame(bytes, { index: at ? 0 : F }).pixels);
   } catch {
     return null;
   }

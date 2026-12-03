@@ -44,7 +44,7 @@ try {
       rows.push(row);
       av1.decodeFrame(bytes, { key: i % G === 0, index: i, gen: 0 }, undefined, undefined, overlap ? next : undefined).then((r) => {
         row.t1 = performance.now();
-        row.sum = xxh3.init().update(new Uint8Array(r.sab)).digest("hex");
+        row.sum = xxh3.init().update(new Uint8Array(r.pixels)).digest("hex");
         Object.assign(row, { route: r.route, exact: row.sum === digests?.[i], t2: performance.now() });
       }, (e) => (row.error = String(e?.message ?? e))).finally(next);
     }));

@@ -19,7 +19,7 @@ Design and what it is for: [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 | file | |
 | - | - |
 | `decoder.js` | one decoder instance: loads the series' codec module and posts each frame it returns to the consumer |
-| `htj2k.js` | an HTJ2K codestream behind the codec modules' interface, one OpenJPH decoder object reused; pixels into a `SharedArrayBuffer`, sign extension and range in one pass |
+| `htj2k.js` | an HTJ2K codestream behind the codec modules' interface, one OpenJPH decoder object reused; pixels into the frame's buffer, sign extension and range in one pass |
 | `av1.js` | an AV1 payload behind the codec modules' interface, its decoder chosen per payload; loaded only for an AV1 series |
 | `av1-payload.js` | the payload's header read, and every malformed case refused by name |
 | `av1-dav1d.js`, `av1-webcodecs.js` | one stream unit through dav1d-WASM or through WebCodecs, as a picture |
@@ -27,7 +27,7 @@ Design and what it is for: [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 | `av1-probe.js` | a 16×16 unit per layout WebCodecs may take, and its checksum (made by `ingest/coded-frames/make_golden.py`) |
 | `wasm-glue.js` | an Emscripten module from its classic glue in a module worker, for OpenJPH and dav1d alike; a build under `wasm/built/` with its manifest digests |
 | `xxh3.js` | the frame check's XXH3-64, over the built xxHash |
-| `frame-buffer.js` | a decoded frame's memory: a `SharedArrayBuffer`, or under the lab's `pixels: "transfer"` an `ArrayBuffer` the decoder transfers |
+| `frame-buffer.js` | a decoded frame's memory: an `ArrayBuffer` the decoder transfers, or under the lab's `pixels: "shared"` a `SharedArrayBuffer` |
 | `htj2k.test.mjs`, `av1.test.mjs`, `wasm-glue.test.mjs`, `xxh3.test.mjs`, `decoder.test.mjs` | node: the range pass; the AV1 payload reader; a build refused unless the manifest pins it; the hash against a reference; a frame's buffer and transfer list under `pixels` |
 | `wasm/` | `build/` builds the three decoders the page loads (OpenJPH from `openjph/`, dav1d, xxHash from `xxh3/`) into `built/`, checked against `build/manifest.sha256`, with every licence in `built/THIRD_PARTY_NOTICES`; `dav1d/` the lab's dav1d-WASM tooling and its exactness check; `fetch_openjph.sh` fetches OpenJPH's npm build and `fetch_xxh3.sh` hash-wasm's XXH3, `xxh3.test.mjs`'s reference, into `vendor/` |
 
@@ -309,7 +309,7 @@ the frames are now held and painted in the view worker, and the path below is ot
    decode/av1.js             WebCodecs first;          decode/htj2k.js
                              dav1d-WASM after a refusal
    decode/xxh3.js            no digests: `unchecked`   XXH3-64 against the exact series' digest: `exact` true or false
-        │  pixels straight to the consumer's port, in a SharedArrayBuffer
+        │  pixels straight to the consumer's port, in an ArrayBuffer transferred
         ▼                                            ▼
  view/controller.js        take → FrameStore (by index)   showExact: held beside the store, never in it
                            repaint: the store's frame, or the exact frame once checked
@@ -579,9 +579,9 @@ python3 server/dev-server.py --port 8765
 # then open http://127.0.0.1:8765/harness/ in a cross-origin-isolated context
 ```
 
-**The page must be cross-origin isolated.** Pixels are written once into a `SharedArrayBuffer`;
-`DownloaderClient.connect` refuses rather than falling back to a copy, because a silent fallback
-would measure the wrong thing. `dev-server.py` and `deploy/nginx` both send the headers.
+**The page must be cross-origin isolated**: the cine's `wait` clock blocks on a `SharedArrayBuffer`
+(`view/clock.js`), and `DownloaderClient.connect` refuses without it. Pixels are an `ArrayBuffer` the
+decoder transfers (a `SharedArrayBuffer` under the lab's `pixels: "shared"`). `dev-server.py` and `deploy/nginx` both send the headers.
 
 **The transport is a seam.** `config.transport` is a module URL exporting `TransportSession`,
 defaulting to `client/transport/ts/dist/session.js`. A third implementation plugs in there without
