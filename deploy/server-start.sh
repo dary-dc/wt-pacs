@@ -5,7 +5,8 @@
 set -eu
 : "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${RESTART_AFTER:=9d}" "${CLIENT:=ts}" "${EVERY_SERIES:=}"
 umask 077
-rm -f /run/wt-pacs/dev-transport.json
+# Emptied on every start, so no series of an earlier EVERY_SERIES start stays listed or served.
+find /run/wt-pacs/ -mindepth 1 -delete
 cert=/certs/cert.pem key=/certs/key.pem
 if [ -f /supplied/cert.pem ] && [ -f /supplied/key.pem ]; then
   cert=/supplied/cert.pem key=/supplied/key.pem hash=""
@@ -18,9 +19,9 @@ else
 fi
 if [ -n "$EVERY_SERIES" ]; then
   # Every series of /studies from one server, each page's by `?series=<id>`, SERIES the page's without it: deploy/README.md §Several series.
-  find /run/wt-pacs/ -mindepth 1 -delete
   series-root.sh /studies /run/wt-pacs/ "$WT_URL" "$hash" "$CLIENT"
   cp "/run/wt-pacs/$SERIES/dev-transport.json" /run/wt-pacs/.dev-transport.json
+  chmod 0644 /run/wt-pacs/.dev-transport.json
   mv -f /run/wt-pacs/.dev-transport.json /run/wt-pacs/dev-transport.json
   exec timeout "$RESTART_AFTER" series-server --root /run/wt-pacs/root --cert-pem "$cert" --key-pem "$key" "$@"
 fi

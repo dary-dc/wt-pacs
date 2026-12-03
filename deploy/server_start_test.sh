@@ -43,6 +43,11 @@ check "$args" "--root $T/run/root --cert-pem $T/certs/cert.pem --key-pem $T/cert
 check "$(field wt_url)" "https://h:4433/id/6232" "EVERY_SERIES: the page without ?series= dials SERIES"
 check "$(cat "$T/run/index.json")" '["a1", "b2"]' "EVERY_SERIES: every series listed"
 check "$(ls "$T/run")" "$(printf 'a1\nb2\ndev-transport.json\nindex.json\nroot')" "EVERY_SERIES: what an earlier start left is gone"
+# nginx reads the volume as another user: deploy/README.md §Several series.
+check "$(stat -c %a "$T/run/dev-transport.json")" "644" "EVERY_SERIES: the default transport file is readable by the web container"
+args="$(PATH="$T/bin:$PATH" SERIES=b2 sh "$T/every.sh")"
+check "$(ls "$T/run")" "dev-transport.json" "one series again: the earlier start's series are gone"
+check "$(stat -c %a "$T/run/dev-transport.json")" "644" "one series: the transport file is readable by the web container"
 
 # REGISTRY's default and the `server` stage from its FROM down, comments dropped, each COPY's source cut to its last element.
 server_stage() {
