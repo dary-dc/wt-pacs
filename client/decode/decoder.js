@@ -14,7 +14,7 @@ let xxh3 = null;
 /** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
 const now = () => performance.timeOrigin + performance.now();
 
-/** Both codec modules: `init(config)`, then `decodeFrame(bytes, unit, preview, avoid, out)` → `{ info, sab, byteCount, range, route, refusal }`, `avoid` a route not to take, `out()` the next frame may start. */
+/** Both codec modules: `init(config)`, then `decodeFrame(bytes, unit, avoid, out)` → `{ info, sab, byteCount, range, route, refusal }`, `avoid` a route not to take, `out()` the next frame may start. */
 async function init(m) {
   transferFrames(m.pixels === "transfer");
   // Only an AV1 series loads AV1 code; which decoder takes a payload is chosen per payload. docs/av1/payload-format.md
@@ -34,7 +34,7 @@ async function checked(m, r) {
   if (got === want) return { ...r, exact: true };
   const first = `${r.route} gave ${got}, not ${want}`;
   try {
-    const again = await codec.decodeFrame(m.bytes, m, null, r.route);
+    const again = await codec.decodeFrame(m.bytes, m, r.route);
     const second = hash(again.sab);
     if (second === want) return { ...again, exact: true, mismatchOn: r.route };
     return { ...r, exact: false, reason: `${first}; ${again.route} gave ${second}` };
@@ -61,9 +61,8 @@ onmessage = async (e) => {
 
 async function decode(m, next) {
   const stamps = { ...m.stamps, decodeStart: now() };
-  const preview = (r) => toConsumer.postMessage({ ...picture(m, r, { ...stamps, decodeEnd: now() }), preview: true }, transferOf(r.sab));
   try {
-    const r = await checked(m, await codec.decodeFrame(m.bytes, m, preview, undefined, next));
+    const r = await checked(m, await codec.decodeFrame(m.bytes, m, undefined, next));
     stamps.decodeEnd = now();
     toConsumer.postMessage(picture(m, r, stamps), transferOf(r.sab));
     // The wire buffer goes back to the transport's ring, where the next frame is read into it.

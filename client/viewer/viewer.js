@@ -165,7 +165,7 @@ function status() {
 
 const options = lab.opts;
 const decoder = options.decoder ?? (meta.codec === "av1"
-  ? { codec: "av1", optimal: meta.lossy !== undefined, refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
+  ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
   : { ...(await builds.openjph), levels });
 // By entry: a level series' level pictures have none, its wholes their frame's.
 const digests = meta.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...meta.digests.frames] : meta.digests.frames;
@@ -189,8 +189,8 @@ const connectOpts = {
   decoder,
 };
 try {
-  // What the page dials with: the view worker's first want, unless a half-held store or window v0 shapes it.
-  const firstWant = !options.holdEveryOther && !keepAhead ? wantFrom(0, n, fillMode, Boolean(options.waitAhead), memoryWindow(meta), meta.lossy?.g) : undefined;
+  // What the page dials with: the view worker's first want, unless window v0 shapes it.
+  const firstWant = !keepAhead ? wantFrom(0, n, fillMode, memoryWindow(meta), meta.lossy?.g) : undefined;
   await view.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, firstWant }, issuedAt);
 } catch (e) {
   fail(`connect: ${e.message}`);
