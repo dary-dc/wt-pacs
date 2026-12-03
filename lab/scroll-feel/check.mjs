@@ -99,6 +99,8 @@ function read(log) {
     lagMedianMs: Math.round(lags[lags.length >> 1] ?? 0), lagMaxMs: Math.round(lags.at(-1) ?? 0),
     end: end?.painted, hand: lastHand?.hand, settleMs: end && lastHand ? Math.round(end.t - lastHand.t) : null,
     behindAtPaint: paints.filter((p) => p.painted !== p.hand).length,
+    // Paints begun once the hand had been still for `close`'s 100 ms, with 50 ms for one already in flight.
+    afterStop: lastHand ? paints.filter((p) => p.t - lastHand.t >= 150).map((p) => p.painted) : [],
   };
 }
 
@@ -110,7 +112,7 @@ for (const mode of ["newest", "every", "close", "nearest"]) {
     const tab = await (await browser.newContext({ viewport: { width: 800, height: 600 } })).newPage();
     tab.on("pageerror", (e) => failures.push(`${mode} ${how}: page error: ${e.message}`));
     await tab.goto(`${url}?scroll=${mode}&fill=${FILL}&opts=${encodeURIComponent(JSON.stringify({ decodeAtLeastMs: FLOOR }))}`);
-    await tab.waitForFunction(() => /^frame 1 of/.test(document.getElementById("status").textContent), null, { timeout: 60000 });
+    await tab.waitForFunction(() => globalThis.__scrollLog && /^frame 1 of/.test(document.getElementById("status").textContent), null, { timeout: 60000 });
     await tab.mouse.move(400, 300);
     const steps = 30;
     const { log, status, mid } = await run(tab, how, steps);
@@ -125,6 +127,7 @@ for (const mode of ["newest", "every", "close", "nearest"]) {
     say(/hand at \d+/.test(status), `${mode} ${how}: no hand on the label: ${status}`);
     if (mode === "newest") say(r.behindAtPaint === 0, `${mode} ${how}: ${r.behindAtPaint} paints not at the hand`);
     if (mode === "every") say(r.maxStep <= 1 && r.distinct === steps, `${mode} ${how}: steps up to ${r.maxStep}, ${r.distinct} slices painted of the ${steps} passed`);
+    if (mode === "close") say(r.afterStop.every((i) => i === r.hand), `${mode} ${how}: painted ${r.afterStop} after the hand stopped on ${r.hand}, not the frame under it at once`);
     if (mode === "nearest" && how === "keys" && FILL === "0") say(r.behindAtPaint > 0, `${mode} ${how}: nothing but the hand's frame painted while it outran the decoder`);
     // A slider jump stops at once, so `close` paints the frame under the hand: its line's last clause.
     if (mode === "close" && how !== "slider" && r.behindAtPaint) say(r.maxStep > 1 && r.distinct < steps + 1 && r.distinct > 2, `${mode} ${how}: ${r.distinct} slices painted, steps up to ${r.maxStep}: not every slice, not the newest alone`);
