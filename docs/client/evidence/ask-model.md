@@ -1034,7 +1034,7 @@ the view worker's clock and needs nothing more.
 | 1 | the status line names the frame painted, beside the reader's position (rule 6) | client, the page | no time changes; a correctness fix | — |
 | 2 | DBT views coded at G 1 (rule 3) | ingest setting only (`--lossy 8 1`), no code | +1.2 % bytes on `dbts_b1` (M, GROUPS); J3 −4 chained decodes, a phone's turn ~1.1 → ~0.13 s, backward waits spread a frame at a time (D/T, GROUPS §4) | at G 1 nothing in code, while clips use groups |
 | 3 | the decode queue follows the want (rule 4, first half) | `downloader.js` | the phone's 25-a-second scroll: the last step's picture within about one decode, not 0.4–0.9 s after the stop (T; SCROLL-BACKLOG times it); under O1 (d) it acts on jumps only, since a held reader drops nothing | the backlog |
-| 3b | scrolling, the reader held at the display's pace (O1 (d), S1; a clip too if O1's clip half is taken, S8) | client, the page and `controller.js` | the painted share 1 by construction; the label and the picture never part; the gesture moves at most the display's pace: ~21 slices a second on the phone from the cache (D, its decode rate), and on a first pass from the wire as fast as the link brings frames (the phone's first pass painted 6 frames where the hand asked 25, M, G-scroll cell as SCROLL-BACKLOG's brief reads it) | the backlog, on a scroll |
+| 3b | scrolling, the reader held at the display's pace (O1 (d), S1; a clip too if O1's clip half is taken, S8); a thumb drag read as a scroll has each value change turned into single steps, read as a jump it is not (§13.14 M2; today a change of more than one slice an event is a jump, §13.2) | client, the page, `slider.js` and `controller.js` | the painted share 1 by construction; the label and the picture never part; the gesture moves at most the display's pace: ~21 slices a second on the phone from the cache (D, its decode rate), and on a first pass from the wire as fast as the link brings frames (the phone's first pass painted 6 frames where the hand asked 25, M, G-scroll cell as SCROLL-BACKLOG's brief reads it) | the backlog, on a scroll |
 | 4 | the reader's frame decoded alone first (rule 4, second half) | `downloader.js` `pump` | J2 on `dbts_c1`, H against today's two arms (M, lab lever H, one host): ×0.67 of P, today from the wire (170 ÷ 254 ms), ×0.45 of V, today from the cache (170 ÷ 376 ms, D); the window decoded ~66 ms later than without it (M) | — |
 | 5 | a tail of ⌈0.3·W⌉ behind a moving reader | `controller.js` | against today's default (centred: at G 1 `wantFrom` alternates c, c + 1, c − 1, … and ignores the direction, so ⌊(W − 1) ÷ 2⌋ = 7 of W 15 behind and 7 ahead exactly; `nearestGroups` is its G > 1 branch): a re-split, behind 7 → 5, ahead 7 → 9 beside the reader's frame (corrected in place, §13.12 N1); R2's turn legs a tie (both keep the first steps after a turn decoded), R1 slightly earlier on a first pass (T). Against keep-ahead (v0, off: `windowOrder` puts the whole decode part ahead): a tail added, R2's first steps after a turn ~one decode earlier each, 133–135 ms on the phone (T) | — |
 | 6 | keep-ahead's G on wire bytes, T 30 s (rule 5) | `downloader.js`, still behind `?window=v0` | the keep part reaches `dbts_b1`'s view end on links above ~6 Mbit/s, its exact series above ~29 (D, READER §5) | — |
@@ -1088,7 +1088,7 @@ from the rows above):
 | 8. one ladder of priorities | **adopted**, rule 1 | the exact neighbours of a frame being read (the fourth rank) **left open**: they exist only if O3 is yes |
 | 9. leaving a frame whose exact version is arriving: stop the rest | **refused for v1** | our exact frame is one codestream checked whole by its digest, so a kept part is worth nothing to the client; stopping saves only what the server has not yet written of 2.1 MB, once per abandoned request, rare while the exact frame is on request. Reopened with O3 = yes, where every rest would fetch one |
 | 10. what is kept for how long | **left open**, as today: no eviction (Amendment 1) | CACHE-INV-QUOTA: the store is keyed by the server's address and one series replaces another there; before a host serves many series from one address, key by series, evict the least recently opened on a refused write, and the owner's `persist()` (next week). **Checked (read, not run)**: several series of one host do not share a cache directory: `scripts/series-root.sh` writes each id's `wt_url` as `$WT_URL/id/<the id in hex>`, and the cache's key is that URL (`viewer.js` `cacheOf`) |
-| 11. a sparser path when the hand is fast (every second or fourth frame, keyframes only), the gaps filled on slowing (the earlier notes, WINDOW-V1-PATH) | **refused** | on DBT it is a skip during a scroll, which S1 forbids (§3.4: the stride ADR's argument does not survive it); on a clip under O1 (d) likewise, and under (a) it saves nothing once the clip is held whole: its gain would be the opening's, about a tenth of a second on the liver cines (D). Reopened by a clip longer than the memory window or a link where its opening takes seconds |
+| 11. a sparser path when the hand is fast (every second or fourth frame, keyframes only), the gaps filled on slowing (the earlier notes, WINDOW-V1-PATH) | **refused**, kept refused by WINDOW-V1-FAST: O1 (e), the same skip with no gap filled, is weighed in §13.7 and not recommended | on DBT it is a skip during a scroll, which S1 forbids (§3.4: the stride ADR's argument does not survive it); on a clip under O1 (d) likewise, and under (a) it saves nothing once the clip is held whole: its gain would be the opening's, about a tenth of a second on the liver cines (D). Reopened by a clip longer than the memory window or a link where its opening takes seconds |
 | 12. a second coding of the view made only for scrolling, every frame alone, beside the one in groups (the same) | **refused** | on DBT, O2's G 1 is that coding at +1.2 % bytes (M, GROUPS) with nothing beside it; on clips it would add ×1.96–2.10 of the clip at Q 8 (M, GROUPS: 0.3 MB becomes 0.9–1.1 MB on disk, D), a second series directory per view from the ingest (`scripts/demo-series.sh`), and buy nothing once the clip is held whole, since scrolling it then decodes nothing. Reopened by the same clip as idea 11, where a turn would wait a group's chain |
 | 13. work stopped only for frames behind what the device already keeps, never on a change of direction (the same) | **adopted**, as rule 4 and rule 2 | on the client it is in the release: a frame read from the cache leaves the decode queue once outside the decoders' take, its bytes kept (`downloader.js` `serveKept`, PR 478); a turn re-ranks, drops no byte. On the wire today a turn's frame not yet held becomes an ask that ends the run and the rest is re-asked (`refill: "head"`): rule 2, behind O4, is what removes that stop |
 | 14. a frame sent at most once a session, kept by the server (the same; read as the server remembering what it sent) | **adopted as rule 2's consequence; a session-wide record on the server refused** | the client never asks for a frame its cache holds (every coded frame, no eviction, Amendment 1), so the duplicates left are those of a run an ask ends and re-asks (COMMIT §4), which rule 2 removes by resuming behind the ask and skipping what was sent. A record across the whole session would add only frames the cache refused to keep: reopened if the browser's quota refuses writes (CACHE-INV-QUOTA) |
@@ -1109,7 +1109,7 @@ from the rows above):
   for DBT" on S1's words, and nothing found here since contradicts it. A jump is not a scroll (§3.4: S1 binds "manual
   or automatic scrolling"), so after a jump (a) applies; whether dragging the slider's thumb is a scroll or a jump is
   the owner's reading (§9). **Recommended: (d) for every scroll, DBT views and ultrasound clips alike (step 3b), (a) for a
-  jump**; step 1 fixes today's label under every option. *Changed in place by WINDOW-V1-PATH (2026-12-03): the clip half
+  jump**; step 1 fixes today's label under every option. (e), two speeds, is weighed below and not recommended. *Changed in place by WINDOW-V1-PATH (2026-12-03): the clip half
   was (a), "which S1 does not bind"; why, and the other side, below.*
 
   **O1 on an ultrasound clip whose frames all fit in memory** (W ≥ n). The project's earlier design notes (July and
@@ -1130,7 +1130,8 @@ from the rows above):
     cine keeps its own clock (`clock.js`, a late tick skipping frames by design), and a jump is (a) under both.
   * *What each costs there.* (d): the hand covers less distance than it asked; at 60 Hz (A) a 28-frame clip takes at
     least 0.47 s end to end (D). Its visible case is the phone, whose only manual input is the slider: if a thumb drag is
-    a scroll (§9, the owner's reading), the picture trails the thumb by up to that. (a): the frames passed are never
+    a scroll (§9, the owner's reading) and step 3b turns it into single steps (§13.14 M2), the picture trails the thumb by
+    up to that; read as a jump, as today's `oninput` acts on a change of more than one slice, it does not trail. (a): the frames passed are never
     shown; above the refresh each would have stood under 17 ms (D, 60 Hz), and during the opening the reader lands where
     the hand stopped once it decodes, and can go back over a clip that is then held whole.
   * *What the sources say, and do not.* S1 is the tomosynthesis profile's and says nothing of ultrasound. The same
@@ -1139,17 +1140,98 @@ from the rows above):
     of scrolling by a keyboard modifier or detection of the rate of mouse movement" and states "Unaccelerated scrolling
     shall not skip frames." (S8). It is a basic review profile, not a diagnostic display's, and it does not say what a
     display that cannot keep up does: S1's note is DBT's alone. This viewer has no acceleration, one frame a step, so
-    it scrolls unaccelerated: (d) meets S8 by construction, (a) only while the paints keep up. Nothing read here says
+    it scrolls unaccelerated: (d) meets S8's last sentence by construction, (a) only while the paints keep up; neither meets
+    S8 whole, whose list "shall include" the acceleration this viewer lacks (§13.14 M1; (e) below). Nothing read here says
     how readers move through an ultrasound clip by hand (READER; [`how-viewers-and-readers-ask.md`](how-viewers-and-readers-ask.md):
     no non-cardiac rate).
   * *Code and states.* One rule for both removes the test that would tell them apart: the controller reads no series
     kind today, and the split would add one (the modality, or the clip's frame time) to step 3b, with its tests. It
     removes no state: a jump keeps (a)'s path under both, and step 1's label fix is needed for the jump either way.
   * *The other side.* (a) for clips keeps the hand's whole distance on the phone's slider and during the opening; S8
-    lets an accelerated scroll skip; and a clip's main review is cine (S2: "typically used as the primary means of
+    lets an accelerated scroll skip (D: read from the contrast with its last sentence, not S8's words); and a clip's main review is cine (S2: "typically used as the primary means of
     displaying FrameSets that were acquired with a dimension of time in the first place"), so the manual scroll is the
     lesser path whichever rule it follows. Either way the difference lasts under half a second on these clips (D). A
     clip longer than the memory window (W < n) is DBT's case, and (d) is the rule there on the same reasoning.
+  **O1 (e), two speeds** (WINDOW-V1-FAST, 2026-12-03, on the owner's point: past some speed of the hand nobody sees
+  every slice, so holding the reader there makes little sense). Every slice shown, as (d), while the hand moves under a
+  speed V; above V the gesture moves the reader through the stack and slices may pass unpainted, as (a). Theory, code
+  read at `claude/eval-release` `c5b811b9b`, S1 and S8 fetched again (the same sha256); nothing run.
+
+  * *What tells the two apart.* By input alone (a wheel notch or a key a scroll, a slider drag a jump), the phone has no
+    scroll: its only manual input is the slider, since a drag on the canvas moves window and level (`viewer.js`); and a
+    desktop wheel spun hard is still held. So by speed: steps a second over the last few steps, a clock the controller
+    does not keep today (it reads a step's sign only). V's candidates:
+    * *the device's paint rate* (~21 view slices a second on the phone from the cache, D): (e) is then (a) exactly where
+      the device cannot keep up, the case S1's note answers the other way. Refused.
+    * *the display's refresh* (60 Hz, A; readable from the page's animation frames, not read today): past it a slice
+      would stand under one refresh, 17 ms (D). The phone paints below it, so a hand between ~21 and 60 is still held:
+      (e) differs from (d) only for a wheel spun or a trackpad flicked past 60 steps a second, and not even there if the
+      browser merges wheel events to one a displayed frame (not checked, above).
+    * *the fastest reading paces measured*: "The scrolling speed of the naïve observers and the radiologists at the
+      moment the signal was detected was measured at 25-30 fps." (S4, lung CT, six observers); DBT cine read at "three
+      different frame rates (9, 14 and 25 fps)", and "Cine loops at slow frame rates were ruled out as inefficient."
+      (S-T, `docs/queue/WINDOW-V1-READER/answer.md` §2); S1's note: "a maximum scrolling rate of at least 25 frames per
+      second for an entire 5 MP display is desirable". These are paces readers read and detect at, not paces past which
+      they cannot see, and S1 gives speed as the reason to scroll fast: "to take advantage of the human visual system's
+      sensitivity to motion in order to detect subtle abnormalities". **No source read here gives a speed past which a
+      slice is unseen: any V is A.** The lowest the sources leave room for is about 30 a second; key repeat, about 30 a
+      second (A), would sit on it.
+
+    Slices pass only where the hand outruns both V and the device's paints (`repaint` paints every step it is not
+    behind), so V ≥ 30 skips nothing on a device that paints faster than the hand (a desktop from the cache, not
+    measured) and, on the phone, holds a hand between ~21 and 30 as (d) does.
+  * *The sources, each for its own profile.* S1 (DBT), verbatim: "The Image Display shall not skip slices during manual
+    or automatic scrolling." "Note: I.e., if the Image Display is unable to keep up with the user’s requested frame rate,
+    then the display will show all slices rather than scrolling faster." Nothing in S1's profile allows acceleration:
+    the volume's only "acceleration of the rate of scrolling" is S8's, and the basic review profile leaves mammography to
+    its own: "There is no explicit requirement to provide full support for other DICOM SOP Classes, since at this time
+    these are either thought to be beyond the capability of basic image review (e.g., the Enhanced family of objects),
+    or are specifically addressed by other profiles (e.g., mammography)" (§4.16.4.1.3.3.1.2, below S8's table).
+    **(e) on a DBT view departs from S1: a fast manual scroll that passes slices is what S1 forbids, whatever V is.**
+    S8 (an ultrasound clip): the support "shall include" "acceleration of the rate of scrolling by a keyboard modifier or
+    detection of the rate of mouse movement", and "Unaccelerated scrolling shall not skip frames." (e) read from the
+    hand's speed is S8's "detection of the rate of mouse movement", so for a clip it meets S8 whole where (d) meets only
+    its last sentence (M1); that an accelerated scroll may skip is read from the contrast (D). The release claims no IHE
+    profile (no claim found in `docs/`).
+  * *Past V.* Fetched: the frame under the reader at rank 1, as a jump's (rule 1); the path between not asked (idea 5);
+    the keep part goes on at rank 3, so a passed frame may still land in the cache. Decoded: only the frame under the
+    reader, when a decoder is free; queued frames the reader passed leave the queue, bytes kept (rule 4, step 3, which
+    under (d) acts on jumps only and under (e) on fast scrolls too). Painted: the last frame painted, until the reader's
+    is ready (`repaint`: one paint in flight, one waiting, of the latest step). The label: the frame painted (rule 6,
+    step 1) and a mark that slices are being passed unshown, "passing" beside the number (T: no source asks for it; it
+    tells a reader who expects S1's display that this one skips).
+  * *On slowing down.* Under V the rule is (d) again from the reader's frame, so every later slice is shown and no hole
+    opens ahead: the stride ADR's gap ("Stride chosen for fast motion leaves holes in exactly the region a decelerating
+    reader begins to examine", `docs/adr/stride-is-bandwidth-conservation.md`, *Deceleration is a real gap*) does not
+    open where the reader goes next. Two things remain. The slices passed in the fast leg stay unshown until the reader
+    goes back over them, then shown as (d); a reader who slowed because something caught the eye has overshot it by the
+    last fast steps. And a speed read over a window still reads fast for the first steps after slowing: about the window
+    × V slices pass in the slowdown, ~5 at 0.15 s × 30 (T, A for the window). Read from the last step's interval alone,
+    that falls to one step, but the mode then flips on every uneven wheel notch; a hysteresis (V up, a lower V down) is a
+    second constant. Either way the constants are A.
+  * *Its cost against (d).* (e) adds the steps' clock, V and its window (both A), the mode, the label's mark, and tests
+    on both sides and across the switch; §13.5's painted share falls below 1 above V by design. (d)'s cost to the reader
+    who wants the far end: the stack ÷ the paint rate, `dbts_b1`'s 50 slices ÷ ~21 a second = 2.4 s on the phone from the
+    cache (D), and on a first pass as fast as the link brings 23.2 MB: ~8.4 s at 22 Mbit/s (D). A jump already serves
+    that reader: End or Home, or a tap on the slider's track, is a step over more than one frame (§13.2), which S1 does
+    not bind: one frame's bytes (0.47 MB at G 1, ~0.17 s at 22 Mbit/s, D) and one decode (133–135 ms on the phone, M),
+    about 0.3 s against 2.4 s.
+  * *Where it lands: the phone's slider.* `sliceSlider`'s `oninput` shows the thumb's value, so a drag faster than one
+    slice an event already moves as a jump (§13.14 M2): (e) by the step's size, not its time, its V set by the input's
+    event rate and the slider's pixels a slice (neither read: not checked). If the drag is read as a scroll and step 3b
+    turns it into single steps, the picture trails a whole drag of `dbts_b1` by up to 2.4 s on the phone (D): the
+    visible cost the owner's point names. So §9's open reading (a thumb drag: a scroll or a jump) is (e)'s question on
+    the phone, and a fast drag read as a jump is (e) under another name, which S1 does not settle either way.
+
+  **Recommended: no (e).** DBT: (d) for the wheel and the keys; the thumb as today, a drag of one slice an event a
+  scroll (every slice), a faster one a jump, which adds no state and no constant and keeps step 3b's drag half unbuilt.
+  A clip, if S8 whole is wanted: its keyboard-modifier form (a modifier held, several frames a step), which the reader
+  chooses and needs no clock and no V; not for Friday. *The other side*: the owner's point holds where the device
+  cannot keep up. On the phone a reader moving faster than ~21 slices a second waits under (d), and (e) keeps the hand's
+  distance there and for a desktop wheel spun hard; for a clip it is S8's acceleration as written; and the reading of a
+  fast thumb drag as a jump already concedes the point for the one input the phone has. Against it: S1 forbids it for
+  DBT in plain words, no source gives a speed past which slices go unseen, the fast paces measured are paces of
+  detection, and a jump reaches the far end in about 0.3 s. **owner** (O1).
 * **O2, DBT views at G 1.** Decides: DEVICE-ROUND-RELEASE's jumps (Amendment 6), and its G-scroll cell timed again after
   step 3, since its G 1 freeze was the backlog, not G 1 (SCROLL-BACKLOG's reading). **Recommended: G 1** (+1.2 % bytes,
   M; system B's two volumes +6–7 %).
@@ -1426,3 +1508,27 @@ differ only for a moment, the standard's quotes are exact, the numbers add up, a
 small things to carry into the next row: the general review profile that asks clips not to skip frames also asks for a
 faster, accelerated scroll this viewer does not have; and the phone's slider today moves several slices per event, so it
 behaves as a jump unless the build changes it, which is where your choice on the slider lands.
+
+### 13.15 · Two speeds weighed (WINDOW-V1-FAST, 2026-12-03)
+
+*By a session that wrote none of §13 to §13.14. Theory only, nothing built or run, no default moved; code read at
+`claude/eval-release` `c5b811b9b`; S1 and S8 fetched again (the same sha256, `23b6e028…`).*
+
+* O1: (e) added beside (a) to (d), with what tells the two speeds apart, the sources each held to its profile, what is
+  fetched, decoded, painted and labelled past V, the slowdown, its cost against (d) and the slider; **not recommended**,
+  the other side stated; the choice stays the owner's.
+* §13.6 idea 11 kept refused, by name.
+* §13.14's M1 (S8 held whole, the contrast labelled D) and M2 (step 3b says what a thumb drag does) corrected in place.
+
+*Plain words.* The owner asked whether, past some speed of the hand, the viewer should stop holding you to every slice
+and just move. Three speeds could mark the line: the device's own painting speed (that is exactly what the DBT standard
+forbids: when the screen cannot keep up, it must show every slice rather than scroll faster), the screen's refresh (on
+the phone it would change almost nothing, since the phone paints about 21 slices a second, far below 60), or the
+fastest reading speed anyone measured, 25 to 30 a second. That last one cuts the other way: it is the speed at which
+radiologists were seen to find things, and the standard asks for fast scrolling because motion helps the eye catch
+subtle findings. No source we read says there is a speed past which a slice cannot be seen, so any line would be a
+guess. For DBT the standard's words are plain, so a second speed would depart from it. For ultrasound clips the general
+review profile does ask for a faster, accelerated scroll, and a modifier key is the simpler way to give it. The reader
+who just wants the other end of the stack already has a jump (End, or a tap on the slider), about 0.3 s on the phone
+against 2.4 s of scrolling every slice. The one place your point really bites is the phone's slider, and there today's
+viewer already treats a fast drag as a jump; keeping that is the recommendation.
