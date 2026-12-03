@@ -1631,3 +1631,27 @@ modifier key really is acceleration. Second, on the phone today's slider becomes
 than one slice between two screen refreshes, about 60 slices a second; a drag between ~21 and ~60 a second would still
 be held under the recommendation, the picture up to about a second behind the thumb on `dbts_b1`. The text should say so,
 so that you choose O1 knowing that cost.
+
+### 13.17 · Fixed (WINDOW-V1-FAST-FIX, 2026-12-03)
+
+*By a session that wrote none of §13 to §13.16. Docs only, nothing built or run; code read at `claude/eval-release`
+`c5b811b9b` (`slider.js`, `viewer.js`); the IHE volume fetched again (the same sha256, `23b6e028…`), S8 at lines
+6790–6800 read whole. Each change is marked in place. One line an item of §13.16.*
+
+* **B1**: §13.7 O1 (e)'s sources bullet now says (e) raises no gain, is (d) where the device keeps up and (a) where it does
+  not, so past V on the phone it departs from S8's last sentence for a clip, and that no option meets S8 whole (its left-drag
+  Scroll tool is this viewer's window and level); the clip half's pointer and the other side follow; §13.15's bullet and
+  plain words follow.
+* **B2**: the slider's split is at the input's event rate (A, ~60 a second, ~120 on a 120 Hz phone); the band from ~21 to
+  ~60 slices a second is held, ~1.1 s behind on a 50-slice `dbts_b1` drag at 40 a second (D), the flip near the event rate
+  named; in the recommendation's cost, its other side, *Where it lands* and §13.15's plain words.
+* **The recommendation**: unchanged, no (e); the corrected costs do not move it (the band is released only by dropping
+  S1's hold for DBT). Amendment 9's decision on O1 noted beside it.
+* **M1** taken (S-W's 6 slices a second, on (d)'s side); **M2** taken ("not checked here"); **M3** taken (the branch
+  named); `scripts/check_links.py` clean on the file.
+
+*Plain words.* Two corrections, no change of advice. A second speed would not give the "faster scroll" the general review
+standard asks for: that standard means a fast hand moving further, while a second speed only stops holding you, which on
+a slow device skips frames that standard asks not to skip. And today's phone slider becomes a jump only above about 60
+slices a second, so a drag between about 21 and 60 a second still waits, up to about a second on `dbts_b1`; the text now
+says so where it recommends keeping the slider as it is.
