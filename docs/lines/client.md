@@ -37,6 +37,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   carries the owed fill was never judged silent, hidden from the rig by its `openingAsk: false` default. Timed,
   10 ABBA rounds on a 200-frame 16-bit HTJ2K series in headless Chromium (SwiftShader, loopback, one 4-vCPU
   container): every cell a tie or faster (measured); [`../client/design.md`](../client/design.md), *Settings removed 2026-12-01*.
+  SIMPLIFY-BUILD-SETTINGS-FIX (2026-12-03): `claude/eval-release` `ca3383225` merged in (`c31ff3dd6`, 14 files, each
+  keeping the tip's one view, start order, window v0, level series and metrics panel beside PR 461's removals); the
+  eight mutants re-run, all killed; the full gate green (741 s, decoders rebuilt in Docker); timed against the tip with
+  an A/A arm, 20 ABBA rounds, a tie on fill, first picture and on demand (measured; PR 461 §Fix). Its review merges it.
 
 * **Three deliveries from the URL** (FIT-SWITCH, 2026-12-02, `claude/fit-switch`, a draft into `claude/eval-release`;
   Amendment 3): `?delivery=view` (default), `exact`, `level`, the last a resolution preview from a level series
