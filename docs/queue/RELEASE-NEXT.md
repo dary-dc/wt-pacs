@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-03 22:06 UTC
-heartbeat: 2026-12-03 22:08 UTC
+heartbeat: 2026-12-03 22:16 UTC
 by: RMbMCdA1
 outputs: claude/release-next c2176f34b (strip check M1 repaired on top of the eight merges), no PR yet
 ## Resume
@@ -9,4 +9,8 @@ The eight --no-ff merges in the brief's order. Conflicts and how they were settl
 entries kept; client/viewer/index.html, the strip's CSS and canvas with the visit report's ask and button, the hidden rule covering both,
 `#counts` placed before `#status` in the bar; deploy/web-files.sh, both strip.js and visit-report.js; client/viewer/viewer.js, the
 Lossless press counted for the report and always `view.exact()` (Amendment 13: no way back to the view).
-Done also: the strip check M1 (WINDOW-STRIP-FIX-REVIEW) repaired: settles on the line above the bar. Running: `scripts/gate.sh` whole on the merged tree. Next: the browser checks together; the deploy image; the draft PR.
+Done also: the strip check M1 (WINDOW-STRIP-FIX-REVIEW) repaired: settles on the line above the bar (c2176f34b).
+Running: `PYTHON=.venv/bin/python scripts/gate.sh` whole on c2176f34b (the container needed README §Prerequisites and `git fetch --unshallow`:
+check_links reads history). Fetched dbts_b1 and usb_cine (lab/av1/fetch_data.sh); making their demo series into /home/user/studies
+(scripts/demo-series.sh). Next: the deploy image (EVERY_SERIES=1, VISIT_REPORTS=1 then unset) and `RELEASE-NEXT/together.mjs` against it;
+memory-churn.mjs one cine arm on dbts_b1; then the draft PR into main; lines 481, 483, 484.
