@@ -64,7 +64,7 @@ on lossy wireless; bit-exact; fill and latency both count.
    second mechanism; the largest open DBT volume codes to ~182 MB (D), so multi-gigabyte means a study or a long clip.
    R where it applies and G meets bursts (~116 Mbit/s on `dbts_b1`'s frames, D); V below; on 13.6 Mpx frames the
    phone's V decode (~13 slices/s, theory) misses bursts. R's rest should follow the reader on a series too large to
-   fill (4 GB: 2.9 GB fetched unlooked as built, D). Owner, next week: that, a reach cap on the keep part, the fixtures.
+   fill (4 GB: 2.9 GB fetched unlooked as built, D). Owner, later: that, a reach cap on the keep part, the fixtures.
    2026-12-03 (WINDOW-V1-TAIL, `docs/queue/WINDOW-V1-TAIL/answer.md`, theory and arithmetic, nothing run): a turn needs
    ⌈v (L + δ)⌉ decoded frames behind; under O1 (d) the reader is held at R = N ÷ L, so at most N (1 + k): 6 with three
    decoders and the queue following the want, 9 with today's backlog. Recommended for §13.3: min(2 N, ⌊(W − 1) ÷ 2⌋)
@@ -75,7 +75,7 @@ on lossy wireless; bit-exact; fill and latency both count.
 4. The owner's calls: a series without digests (store `unchecked`, or decode again); exactness after a mismatch
    (block, mark or reveal); the cache's retention policy.
    2026-12-02 (CACHE-INV-DIGEST, `docs/queue/CACHE-INV-DIGEST.md`, theory): a kept view frame is guarded only at rest on
-   the device; the ingest's coded-bytes digest would guard it from the ingest on, at no extra client hash. Next week.
+   the device; the ingest's coded-bytes digest would guard it from the ingest on, at no extra client hash. Later.
    2026-12-02 (CACHE-INV-DECODED, `docs/queue/CACHE-INV-DECODED.md`): decoded frames pay only where the store writes
    faster than the decoders make them and reads faster than a re-decode. The phone writes 127 MB/s against ~358 needed
    (**measured**, cell S), 40 of 50 behind; the cloud host keeps up. Coded only stays; decoded waits for a cold read.
@@ -88,7 +88,7 @@ on lossy wireless; bit-exact; fill and latency both count.
    a phone). **Measured 2026-12-02, row WS-VS-WT-CELLS** (`docs/queue/WS-VS-WT-CELLS.md` on `claude/work-ledger`):
    on the packet-layer relay, Cubic on both, `dbts_b1-q8-g8`, the WebSocket ties WebTransport on CLEAN (90 Mbit/s:
    fill, scroll) and to the first picture on LOSS (20 Mbit/s, 1 %); the rest is not conclusive at n = 11. A cloud host
-   and a userspace relay, no phone, nothing above 90 Mbit/s: next week's real-link runs decide, not this.
+   and a userspace relay, no phone, nothing above 90 Mbit/s: later real-link runs decide, not this.
 7. From the PCS contract: `sf.jxl` needs a JPEG XL decoder unless the PACS transcodes; G > 1 for AV1 cine is asked
    of the PCS team ([`codecs.md`](codecs.md)).
 

@@ -58,14 +58,14 @@ preference goes into this file or the week's queue's amendment, before the sessi
 UTC by the coordinating cloud session (`session_01SC7zGUYeaCJ3j8xUWLpW6z`) at the owner's request.
 
 **The week's plan is `docs/queue-2026-11-30.md`** (this branch): its standing rules, **Amendment 1** (every owner
-answer of 11-30, quoted), the rows and their briefs, and §What tomorrow's phone round must answer. Read it whole.
+answer of 11-30, quoted), the rows and their briefs, and §What the phone round of 12-01 must answer. Read it whole.
 
-**The goal.** Friday 2026-12-04: a demo of breast DBT stacks and breast ultrasound clips, on phones and desktops in
+**The goal.** By 2026-12-04: a deployment of breast DBT stacks and breast ultrasound clips, on phones and desktops in
 the browser, mainly over home Wi-Fi, served from the owner's internet-reachable box; before it, the evaluation release
 (PR 450, `claude/eval-release`) merged into `main`, cleaned and simplified, **with the cache in**. Transport tuning and
-link characterization are next week's. **The owner is away Wednesday 12-02**: every question for the owner is asked by
-Tuesday 12-01 evening; Wednesday's rows build, review and merge under the queue's merge rule; Thursday continues,
-deploys and rehearses.
+link characterization are later work. **No owner answers on 12-02**: every question for the owner is asked by
+12-01; 12-02's rows build, review and merge under the queue's merge rule; 12-03 continues,
+deploys and checks on a real link.
 
 **Where things stand, 22:45 UTC.**
 
@@ -76,9 +76,9 @@ deploys and rehearses.
   answered: a tie picks the view worker unless round 2 shows it costing more), its -FIX-REVIEW (latest 10:00), then
   SYSTEM-FLOW, SIMPLIFY-AUDIT, CACHE-DESIGN-1130-REVIEW, and the rest as the table orders them.
 * The owner's 12-01: run the phone round locally (`round-2.md` §Round 2 on 2026-12-01, about 2 h 30 min); read
-  SIMPLIFY-AUDIT's list and answer the cache review's questions by the evening.
-* **Open owner questions** (asked 11-30, unanswered; recommended answers given): (1) the delivery default for Friday,
-  the AV1 view first and the exact frame on request on every link, FIT a product switch next week; (2) PR 378 (a lost
+  SIMPLIFY-AUDIT's list and answer the cache review's questions on 12-01.
+* **Open owner questions** (asked 11-30, unanswered; recommended answers given): (1) the delivery default in this release,
+  the AV1 view first and the exact frame on request on every link, FIT a product switch later; (2) PR 378 (a lost
   exact ask asked once more) ported into the release; (3) the deploy keeps the transport defaults (WebSocket built
   and off, ports published, initial window 12 000 B, `bbr` an option). Added 12-01 03:05 by PHONE-ROUND-2-READY-FIX-REVIEW: (4)
 confirm the coordinator's reading of the tie rule (phone tie, laptop favouring the page view beyond its margin: that
@@ -86,16 +86,16 @@ is the worker costing more, so the script's answer stands; FIX-2 writes it so ma
 memory window a tab (`cache` item 4) that the round's memory cell uses. (6), from FIX-2-REVIEW (05:31): a worker win on first picture alone
 counts as a tie, so it does not stall the read (recommended yes). The round is ready to run from step 0. (7) SIMPLIFY-AUDIT
 (done 07:18): twelve yes-or-no lines, all recommended yes, in `docs/proposals/simplify-fable.md` §6.5 on
-`claude/simplify-audit-1130` `03f9cf32`; the owner reads them this evening, before Wednesday's builds. Its findings
+`claude/simplify-audit-1130` `03f9cf32`; the owner reads them on 12-01, before 12-02's builds. Its findings
 beyond the brief: the WebSocket fallback is unreachable from any page; the product's cine is a page timer while round
 2 times the worker's own timer; the two optimal-quality writers disagree above 10 bits. (8) CACHE-DESIGN-1130-REVIEW (done 09:11, three
 blockers, fix running from 11:05, latest 16:00): (a) keep AV1 view frames whose decode did not fail, guarded by an
 XXH3 of their stored bytes (the view carries no frame digests, so the design as written cached only exact frames):
-recommended yes; (b) decoded frames on Friday if the desktop cells show they fit: recommended no, coded only, decoded
-next week; (c) no eviction from the device's store either (a full store keeps the series in memory): recommended yes.
+recommended yes; (b) decoded frames in this release if the desktop cells show they fit: recommended no, coded only, decoded
+later; (c) no eviction from the device's store either (a full store keeps the series in memory): recommended yes.
 The fix writes on these answers, marked provisional. Also open, not urgent: the general archive
   policy (Amendment 1); the ~100 remaining rows of `docs/reviews-2026-11-27.md` §1 on `claude/reviews-2026-11-28`,
-  for after Friday, page by page.
+  for after this release, page by page.
 * Not this session's: the box's domain and certificate (WebTransport needs a secure page; the dev certificate is
   pinned by hash and lasts 10 days).
 
@@ -136,15 +136,15 @@ actions such as the PCS note, the dataset hub's token, 21 PR bodies' old revisio
 `claude/unified`; 104 open PRs, 399 remote branches, 39 tags on 11-27.
 
 **The owner's words, 2026-11-30**, in order, kept as said; a later answer supersedes an earlier line (`final-state` 1
-is answered yes; the scope moved from planning only to rows run on this account). The evening's answers (the scroll
+is answered yes; the scope moved from planning only to rows run on this account). The later answers of 11-30 (the scroll
 window, no eviction, live metrics, the tie rule by evidence, the label, the cache's two answers) are quoted in the
 queue's Amendment 1.
 
-**The owner, 2026-11-30 (the week's direction, in their words' substance).** A demo on Friday 2026-12-04, and the
+**The owner, 2026-11-30 (the week's direction, in their words' substance).** A deployment by 2026-12-04, and the
 release merged into `main` before it, cleaned, simplified and optimized: nothing unnecessary or suboptimal reaches
 `main`. This week stays at analysis and planning, with little usage: close every design decision theory can close,
 or pick its top candidates, each backed by our investigation and, where it exists, measured data; each is worth
-discussing with the team. Where theory cannot pick one, the release carries several, switchable. The target links
+discussing. Where theory cannot pick one, the release carries several, switchable. The target links
 (mainly wireless, varying in loss, round trip, congestion and bandwidth) are not yet characterized; that is next
 week's work, with phone runs and an internet-reachable deployment, once the client is in its best shape. Empirical
 work this week is allowed but is not the focus. The owner remembered the name for what reaches `main` as
@@ -159,7 +159,7 @@ questioned; with amendment 28's "we will need a persistent or disk cache either 
 simplification and optimization is not yet done** and must be, before `main`. On contradiction 2, a leaning, not a
 decision: a screen-fitting resolution level is "the ideal preview" for the HTJ2K-only arm.
 
-Later still, the owner: **the simplification and the cache both land for Friday's demo** ("it has to be in").
+Later still, the owner: **the simplification and the cache both land in this release** ("it has to be in").
 The cache's case is not "minimize transfer": the goals are the README's (latency first; lowest server and network
 cost), and sending a frame once is a resource saving on both sides and, client side, possibly a simplification,
 which may justify a cache even if a local re-read is slower than the transport; these reasons, once validated, may
@@ -168,15 +168,15 @@ rock; a group restarting at its keyframe) "seem more like bugs". A comparison wo
 against the AV1 view at the target screen, on the same metrics ("classic preview vs preview"). The level picture's
 label: **"screen-fitting resolution"** (the owner's correction of "exact at that size").
 
-Last, the owner: **the view is decided tomorrow (12-01) by the phone run**, and nothing is removed before; desktops
+Last, the owner: **the view is decided on 12-01 by the phone run**, and nothing is removed before; desktops
 use the product too, so whether the view worker is right for desktops is investigated, and if the two show no
 difference one view may serve both, likely the one better on phones. PSNR (and other standard metrics) should at
 least be present in view comparisons. This account may run rows: CACHE-DESIGN-1130 started 17:02 UTC
-(`docs/queue-2026-11-30.md`), then about one session every two hours through the night and tomorrow. A persistent
+(`docs/queue-2026-11-30.md`), then about one session every two hours through the night of 11-30 and on 12-01. A persistent
 store's residue is **assumed** removed by us or another process.
 
-The owner, 18:00: **away Wednesday 12-02**, so every question is asked by Tuesday evening and Wednesday builds,
-reviews and merges what Monday and Tuesday found; Thursday continues and deploys. **The week's merge rule: phase 2's**
+The owner, 18:00: **no owner answers on 12-02**, so every question is asked by 12-01 and 12-02 builds,
+reviews and merges what 11-30 and 12-01 found; 12-03 continues and deploys. **The week's merge rule: phase 2's**
 (reviewed, gate green, `--no-ff` into `claude/eval-release`, never `main`). **Both accounts work from one ledger**:
 `docs/queue-2026-11-30.md`'s rows, claimed by status file. The owner wants a whole-system flow to refresh the design
 (row SYSTEM-FLOW), and the paint's place weighed with future CPU work (window/level and other operations), not only
@@ -261,7 +261,7 @@ not repeated here.
 * Give commands, not conditions: a sequence handed over is complete from any state, fallbacks included. Anything
   needing sudo goes to the owner as a command. Tool plumbing is not asked about.
 * Documents: essential, diagram-first, a claim with its proof chain on one screen, official sources quoted verbatim;
-  extend the file that owns a subject. Decks: plain monospace text, lists and pipe tables, about five slides,
+  extend the file that owns a subject. Summaries for discussion: plain monospace text, lists and pipe tables, about five screens,
   candidates first, expected then measured, clickable permalinks, methods as commands.
 
 ## Goal
