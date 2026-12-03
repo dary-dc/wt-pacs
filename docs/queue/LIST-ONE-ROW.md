@@ -1,10 +1,10 @@
 state: started
 started: 2026-12-03 12:50 UTC
-heartbeat: 2026-12-03 12:53 UTC
+heartbeat: 2026-12-03 12:55 UTC
 by: B3ErzgcG
-outputs: claude/list-one-row 73637923b (from claude/eval-release c5b811b9b)
+outputs: claude/list-one-row 9e0669e8d (from claude/eval-release c5b811b9b)
 ## Resume
-Done: 73637923b list.js rowsOf (one row a study), list.test.mjs (16 mutants, one survivor M8 killed by a new assertion, uncommitted at this write), gate.sh runs it.
-Next: series-check.mjs gains a study (exact, level, two views) and checks its row and its exact and level links; client/README.md list line;
-gate (cargo build --release -p series-server -p pack-series first); draft PR into main from claude/list-one-row.
+Done (pushed): list.js rowsOf + list.test.mjs (17 mutants killed) + gate.sh; series-check.mjs study row, exact and level links filled (passes; two mutants of list.js fail it);
+client/README.md list paragraph; docs/lines/client.md. Next: scripts/gate.sh --quick in /home/user/lor (log in scratchpad), then the draft PR into main
+(body: rows as text from a demo-shaped metadata host, fixtures and limits), then state done.
 ## Result
