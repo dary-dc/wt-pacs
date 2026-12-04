@@ -382,6 +382,7 @@ export class Controller {
       }
     }
     this.#fetching.delete(i);
+    if (this.#askedAhead === i) this.#askedAhead = null;
     delete slice.waiting;
     if (failed && this.#asked.get(i) === slice) {
       slice.failed = failed;

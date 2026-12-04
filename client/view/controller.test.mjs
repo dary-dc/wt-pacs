@@ -796,6 +796,31 @@ test("an exact slice whose ask is refused on the way back shows its view, failed
   assert.deepEqual(r.exactAsks.slice(asks), [1], "a refusal was asked again");
 });
 
+/** A failed slice pressed again while its unpressed ask was the last one does not hold back the slice under the hand. */
+test("a re-press on a slice whose unpressed ask failed leaves the hand's slice asked beside it", async () => {
+  const r = walkRig();
+  for (const i of [2, 5]) {
+    await r.step(i);
+    await r.c.showExact();
+  }
+  await r.walk(5, 16);
+  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), rejected(`frame ${i} unavailable: no such frame`, false));
+  await r.walk(16, 5);
+  for (let k = 0; k < 20; k++) await new Promise(setImmediate);
+  assert.equal(r.shownAt(5).at(-1), "failed");
+  const pending = [];
+  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), new Promise((res) => pending.push({ i, res })));
+  const asks = r.exactAsks.length;
+  const press = r.c.showExact();
+  await r.walk(5, 3);
+  const back = r.c.show(2);
+  for (let k = 0; k < 20; k++) await new Promise(setImmediate);
+  assert.deepEqual(r.exactAsks.slice(asks), [5, 2], "slice 2 waited behind the press on 5");
+  for (const p of pending) p.res(exactFrame(p.i));
+  await within(back, "slice 2");
+  await press;
+});
+
 /** With every held slice exact the store still holds no more than its budget, and no slice holds two pictures. */
 test("every held slice exact stays within the memory window", async () => {
   const r = walkRig({ frames: 8, budget: 4 });
