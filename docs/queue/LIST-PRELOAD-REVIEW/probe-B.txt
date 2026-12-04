@@ -1,0 +1,24 @@
+B 4000 40 1 warm-one: VOID
+B 4000 40 3 release-one: VOID
+B 4000 40 7 warm-one: VOID
+B 4000 160 2 release-one: VOID
+B 4000 160 4 release-one: VOID
+B 4000 160 4 warm-one: VOID
+B 4000 160 5 warm-one: VOID
+B 100000 40 7 warm-one: VOID
+B 100000 40 7 release-one: VOID
+B 100000 160 0 warm-one: VOID
+B 100000 160 3 warm-one: VOID
+B 100000 160 4 warm-one: VOID
+B 100000 160 5 release-one: VOID
+B 100000 160 6 release-one: VOID
+B 100000 160 7 release-one: VOID
+one series, cold direct open, 4000 kbit/s 40 ms lastByte: median release 1123, no preloads 1174; release − no preloads paired median -49.3 ms, no-preloads earlier in 0 of 5
+one series, cold direct open, 4000 kbit/s 40 ms shown: median release 1269, no preloads 1303; release − no preloads paired median -34.2 ms, no-preloads earlier in 0 of 5
+one series, cold direct open, 4000 kbit/s 160 ms lastByte: median release 2076, no preloads 2235; release − no preloads paired median -167.3 ms, no-preloads earlier in 0 of 5
+one series, cold direct open, 4000 kbit/s 160 ms shown: median release 2219, no preloads 2380; release − no preloads paired median -171.1 ms, no-preloads earlier in 0 of 5
+one series, cold direct open, 100000 kbit/s 40 ms lastByte: median release 484, no preloads 518; release − no preloads paired median -43.6 ms, no-preloads earlier in 0 of 7
+one series, cold direct open, 100000 kbit/s 40 ms shown: median release 665, no preloads 697; release − no preloads paired median -42.1 ms, no-preloads earlier in 1 of 7
+one series, cold direct open, 100000 kbit/s 160 ms lastByte: median release 1576, no preloads 1633; release − no preloads paired median -38.4 ms, no-preloads earlier in 0 of 2
+one series, cold direct open, 100000 kbit/s 160 ms shown: median release 1712, no preloads 1770; release − no preloads paired median -19.5 ms, no-preloads earlier in 0 of 2
+rc=0
