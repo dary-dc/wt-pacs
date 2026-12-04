@@ -1,10 +1,18 @@
-state: started
+state: done
 started: 2026-12-04 10:06 UTC
 heartbeat: 2026-12-04 10:09 UTC
 by: kpwHxwL1
 outputs: a design in this file; docs/queue/LIST-ON-SCREEN/sizes.mjs and sizes.out (a synthetic index's bytes); nothing built
 ## Resume
-The design below is written. Next: the line doc (docs/lines/client.md), state done.
+Done. Nothing owed by this row. Owed to a row that builds it: I (section 4, item 1), tests first, mutated; and the phone cell named under *What would refute this*.
+
+## Result
+
+1. Today the list reads every series' metadata, frame digests included, to draw four columns: 1 + N requests, about 3 to 44 KB gz a row (derived).
+2. Describing only the rows on screen (V) cannot group views under their exact series, order or search: a row's place is unknown until its file is read (theory).
+3. Recommended for today's hosts: `index.json` carries the rows themselves (`rowsOf`'s output, links with R3's dial fields), written where the pairs are checked; the list fetches one file and no metadata. 31 B gz a row, 98 B with study identifiers (derived, synthetic, `sizes.out`). No new process; the server container stays `sh` only.
+4. The same file to about a thousand rows; past about 10 000, a name search or a second host, the study index of `docs/adr/study-index.md` (proposed, not built), a page at a time, rows of the same shape.
+5. Not V. Not measured: parse and draw time on a phone; the cell is named.
 
 ## Design
 
@@ -59,7 +67,7 @@ one synthetic shape, gzip -6, no browser parse or render time.
    every metadata file and checks each pair (PAIR-CHECK-PLACE moves the check there; until it is merged, `rowsOf` with `checkPair` runs
    there as it runs in the page today). `list.js` draws from one file and fetches no metadata; `exactOf`, `waysOf` and `rowsOf` leave
    the page. The idea's aim, nothing fetched that the screen does not show, is met better than by V: one request in place of 1 + 4N, and
-   no per-frame byte reaches the list (about 100 to 400 times fewer bytes a row, derived from §1 and `sizes.out`).
+   no per-frame byte reaches the list (about 30 to 1 400 times fewer bytes a row, derived from §1 and `sizes.out`).
    **Cost on today's small hosts:** no new process and no new service; one file of about 0.1 KB gz a row; the server container keeps
    `sh` only (`series-root.sh` copies the file and refuses to start if a row names an id it skipped, rather than parse JSON).
    **Stale:** the file and the metadata files are written by the same step; a series rewritten without that step leaves its row stale
@@ -83,3 +91,16 @@ field that must be fresher than the index's writer (none known).
 **Not decided here:** the index's name (`index.json` already names it on the host; the ADR's *study index* is the database, a
 different thing; the glossary should hold one name for each once both exist); identifiers in the list (none today; the ADR's `no-store`
 question §10 Q7).
+
+**For the owner, in plain words.** Today, to draw the list, the browser downloads the full description of every series on the host,
+including a fingerprint of every frame, just to show a name, a modality, a frame count and a size. Your idea, describing only the rows on
+the screen, would cut that, but it breaks three things the list needs: putting each study's views under one row, sorting, and searching. All
+three need some fields of every row, not only the visible ones, because the browser cannot know where a row belongs before reading it. The
+better shape keeps your aim (nothing downloaded that the screen does not need) by moving the work to the host: when the series are prepared,
+the same step that already reads every description and checks each pair writes one small list file with exactly what each row and each click
+need. The browser then asks for one file instead of one per series. By arithmetic on a synthetic list, that file is about 31 bytes compressed
+per row, or about 98 with patient fields, so a thousand rows is 31 to 98 KB, against megabytes today. That holds to about a thousand rows with
+no paging. Past about ten thousand rows, or once the list must search patient names or the studies sit on several hosts, the list should come
+a page at a time from the study index the October design proposed (a small database with an API); its rows have the same shape, so the list
+page only changes where it asks. Nothing is built, and nothing was timed on a phone; the one check that could change this is named above.
+
