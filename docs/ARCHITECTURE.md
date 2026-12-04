@@ -1707,7 +1707,7 @@ counts as pending for five minutes (`base::Minutes(5)`), each new dial waiting `
 times a random 0.5 to 1.5, at most 60 000 ms (`content/browser/webtransport/web_transport_throttle_context.cc`,
 Chromium main, read 2026-12-04). A fixed 5 s deadline therefore closes every dial once about ten have failed,
 before the browser lets it start, and a server back is never reached. *Measured* (headless Chromium 141, one
-container, loopback, a closed port, dials 1 s apart; `docs/queue/LOSSLESS-BACK/` on `claude/work-ledger`): the
+container, loopback, a closed port, dials 1 s apart; `claude/work-ledger:docs/queue/LOSSLESS-BACK/`): the
 11th refused dial took 4.9 s; from the 12th each was still held at 5 s; with the server started on the port, 12
 more dials at 5 s all timed out, while one with no deadline opened after 18.5 s. The bound sits above the
 throttle's longest hold, 90 s. `aDialHeldBackPastItsDeadlineIsWaitedOut` holds it (three mutants caught).

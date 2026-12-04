@@ -29,6 +29,12 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **A slice asked lossless comes back once the exact server does** (LOSSLESS-BACK, 2026-12-04, `claude/lossless-back` from
+  `claude/release-2026-12-04` `c299b0c32`; for the release after, not merged): the browser holds dials back after failed
+  ones, longer than the 5 s dial deadline, so the page stopped reaching a restarted server; the deadline now doubles with
+  each dial it ends. Why, the source and the rows: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue and
+  `claude/work-ledger:docs/queue/LOSSLESS-BACK.md`. Owed: LOSSLESS-BACK-REVIEW; the together probe on `dbts_b1` (not in
+  this container).
 * **Full screen** (FULL-SCREEN, 2026-12-04, `claude/full-screen` from `claude/release-2026-12-03` `1d02a7188`; Amendment 16
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
   §The viewer, *Full screen*; sources, what an iPhone would take and what a hand must check in
