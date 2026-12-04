@@ -1,9 +1,27 @@
-state: started
+state: done
 started: 2026-12-04 15:26 UTC
-heartbeat: 2026-12-04 15:31 UTC
+heartbeat: 2026-12-04 15:43 UTC
 by: irWKJ6Fo
-outputs: findings here; for the next release, not merged
+outputs: findings here (no blocker; M1, N1, N2); probe OPEN-DIAL-FIRST-FIX-2-REVIEW/keys.mjs. Read: claude/open-dial-first b48ad085a against fefcdee25. Nothing merged; PR 491 stays a draft for the next release
 ## Resume
+Done 2026-12-04 15:43 UTC. No blocker: the second round closes. Next: M1 at the fixer's or the release's choice (one line, cacheOf keyed by the parsed URL); PR 491 for the next release. Rerun the probe: node docs/queue/OPEN-DIAL-FIRST-FIX-2-REVIEW/keys.mjs <tree>.
+Since (2026-12-04 15:43 UTC): scripts/gate.sh --quick exit 0 at b48ad085a, 28 steps skipped by name (the stale-port browser step ran and passed).
 Since (2026-12-04 15:31 UTC): probe keys.mjs pushed (every spelling the writers produce opens; host:443 and a capital file two cache directories). Running: scripts/gate.sh --quick at b48ad085a (WASM client built, vendor fetched here). Next: the result.
 Since (2026-12-04 15:27 UTC): diff fefcdee25..b48ad085a read; client/viewer node tests 9/9; 8 mutants of dial-link.js: 6 killed, 2 survive (malformed wt_url passed through: equivalent; a trailing slash stripped: no test pins it); stale-port.mjs ok at b48ad085a, its viewer.js mutant fails it. Found: the ordinary link still keys the cache by the raw wt_url, the dialling one by its href (two directories for host:443 or a capital). Running: scripts/gate.sh --quick at b48ad085a. Next: findings.
 Claimed 2026-12-04 15:26 UTC. Reviewing claude/open-dial-first at b48ad085a (FIX-2: 059ce7ee5, cd2c7e378, b48ad085a) against docs/queue/OPEN-DIAL-FIRST-FIX-REVIEW.md B1, M1, N1-N3. Next: read the diff, run the tests and mutate, gate --quick, findings here.
+
+## Result
+
+Review of `claude/open-dial-first` at `b48ad085a` (FIX-2: `059ce7ee5`, `cd2c7e378`, `b48ad085a`, from `fefcdee25`; draft PR 491), by a session that wrote none of it. **No blocker: B1 and M1 of the first re-review are closed. One minor (M1), two nits.**
+
+**B1 closed** (*measured*, node, `keys.mjs` on the branch's own `trustedPort`, `dialFields`, `dialOf`, `checkDial`): a transport file naming `https://h.example/id/…`, `https://h.example:443/id/…`, `https://H.example/id/…` or `https://h.example:4433/id/…` gets a dialling link from the list that the check accepts. A `wt_url` that is no URL, or `undefined`, is refused by name. **Mutants** of `dial-link.js`: the string compare back, the dial URL unnormalised, origin only, path only, scheme dropped, the certificate check off: 6 killed. Two survive: a malformed `wt_url` passed through unparsed (equivalent: it can never equal a parsed `href`), and a trailing slash stripped before the compare (N1).
+**The browser check is in the gate** (*measured*, headless Chromium): `lab/page-open/stale-port.mjs` passes at `b48ad085a`; with `viewer.js` handing `{ ...file, wt_url: dial.url }` to `checkDial`, it fails (`FAILED: link port 4999 … connect: the downloader failed to start`), exit 1, so the gate fails. **N3's handler** catches a derived promise only; line 79's `await` still sees the original rejection.
+
+**M1: the two kinds of link still key the device's cache apart for two spellings.** An ordinary link keys the cache by the transport file's `wt_url` as written (`viewer.js` `startOf` → `cacheOf`), a dialling link by `dial.url`, now the parsed `href`. `keys.mjs`: one key for `https://h.example/…` and `https://h.example:4433/…`, **two** for `https://h.example:443/…` and `https://H.example/…`. The cost is one more full download of the series on switching link kinds, plus a directory nothing removes; no wrong picture. Fix: key `cacheOf` by the parsed URL, one line. FIX-2's status says the two kinds share one directory; that holds only for a file without `:443`.
+**N1.** No test pins a trailing slash after the id: `https://h.example:4433/id/…/` is refused by name (*measured*), which is right, but the mutant that strips it survives. `series-root.sh` never writes one (`${3%/}`, then `/id/<hex>`), so no deploy hits it.
+**N2.** `open-dial-first.md` §1 names the capital host's split but not a transport file with `:443` written, which splits too (M1).
+
+**Gate:** `scripts/gate.sh --quick` exit 0 at `b48ad085a`, 28 steps skipped by name (ingest builds, nginx, Mesa, Firefox, the fetched stacks), the stale-port step among those run. Node `client/viewer/*.test.mjs` 9/9.
+**Fixtures and limits:** a cloud container; node unit tests; headless Chromium on loopback with no series server, one synthetic 24-frame 512×512 AV1 view's metadata and its transport file, no frames served. No phone, no real network, no CA-issued chain, no host on port 443, no timed run (the dial's order is unchanged, so the cell need not be rerun: *theory*).
+
+**For the owner.** The second fix holds. The page now reads the link's server address and the server's address file as addresses, not as text. So `host`, `host:443` and a capital letter in the host all count as the same server, and every link from the list opens. I tried each spelling against the code, and broke the code six ways; the tests caught every break that mattered. The browser check that a stale link is refused by name now runs in the gate, and breaking the page's wiring makes the gate fail. One small thing is left, and it does not block. The copy of the frames the phone keeps is filed under the address. A link from the list and a plain link still file it under two names when the server's address is written with `:443` or with a capital letter. On such a server, switching from one kind of link to the other downloads the series once more. The documented setup uses port 4433 in lower case, so it is not affected, and the cure is one line. Nothing for you to decide; this was the second round, so the row is done, not blocked.
