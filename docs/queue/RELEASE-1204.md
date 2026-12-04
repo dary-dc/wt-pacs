@@ -1,9 +1,11 @@
 state: started
 started: 2026-12-04 12:33 UTC
-heartbeat: 2026-12-04 13:39 UTC
+heartbeat: 2026-12-04 13:42 UTC
 by: aTXB3mvq
 outputs: claude/release-2026-12-04 (created from claude/release-2026-12-03 1d02a7188, pushed 12:40 UTC)
 ## Resume
+State at 2026-12-04 13:42 UTC: merges and small commits pushed (tip ee13a15c9). Together probe run (RELEASE-1204/together-*.txt): every claim held but the lost exact slice never comes back after the server returns: LOSSLESS-BACK appended. Gate runs: 1 environment (Playwright's headless shell missing), 2 and 4 stopped on check.mjs --phones' full-screen height claim (flaky, on claude/full-screen alone too: FULL-SCREEN-CHECK-FIX appended, after PHONE-SCREEN-BUILD-REVIEW), 3 on finger-check.mjs (flaky on 487's tip too). Run 5 going (/tmp scratch, gate5.log).
+Next: gate 5's result; the deploy image (REGISTRY=mirror.gcr.io/library, BUILD_CA the proxy CA, EVERY_SERIES=1, STUDIES the demo series dir, VISIT_REPORTS on and off), its list, one study opened; the draft PR (body drafted in scratch).
 Branch created; seven merges done (see below). Small commits all done and pushed, mutants in RELEASE-1204/mutants.txt; 7ef7e3199 swept two edits in by mistake, taken back by 82b64dbee and re-landed apart (15d4c1054, and the check.mjs commit).
 First gate run stopped at client/paint/settle-check.mjs: Playwright 1.56.1 (the pinned one) had no headless shell build 1194 in this container (environment, not the tree); installed by npx playwright@1.56.1 install chromium, gate re-run. Fixtures made (demo-series.sh, 216 s) in a scratch dir. Next: gate whole (PYTHON=.venv/bin/python scripts/gate.sh); fixtures dbts_b1, usb_cine (lab/av1/fetch_data.sh, done) then scripts/demo-series.sh; RELEASE-1204/together.mjs on dbts_b1-q8-g1; deploy image; draft PR into main.
 Earlier: Created and pushed claude/release-2026-12-04 at 1d02a7188. Seven --no-ff merges done and pushed, each at the brief's tip: report-first-picture 40ddb68c0, lossless-lost 3cb5a5b47, full-screen ddd4c1379, clip-rate 0c2feb7d5, hardware-table 09a0deed1, design-map-stale d7346b4b5, phone-screen 38aff3d52. Conflicts only in docs/lines/client.md and docs/lines/release.md "Last verified" lines: both entries kept.
