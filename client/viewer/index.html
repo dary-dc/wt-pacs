@@ -46,7 +46,7 @@
   #quality.optimal, #quality.asking { background: #1a5e2a; }
   #quality.lossless { background: #1f4fa0; }
   #quality.failed { background: #b00; }
-  #metrics { position: absolute; top: calc(2.4em + var(--top)); left: calc(0.6em + var(--left)); margin: 0; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
+  #metrics { position: absolute; top: calc(2.4em + var(--top)); left: calc(0.6em + var(--left)); right: calc(2.8em + var(--right)); width: fit-content; margin: 0; white-space: pre-wrap; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
   #report { margin-left: auto; }
   #ask { position: absolute; left: 50%; bottom: calc(var(--base) + 0.6em); transform: translateX(-50%); width: max-content; max-width: calc(100% - 2em);
     padding: 0.5em 0.7em; border-radius: 3px; background: #222; color: #ddd; }
@@ -93,7 +93,7 @@
   @media (prefers-reduced-motion: reduce) { body.tap #bar.shown { transition: none; } }
   body:not(.tap) #number { display: none; }
   body.tap #mark { top: calc(2.6em + var(--top)); }
-  body.tap #metrics { top: calc(4.6em + var(--top)); }
+  body.tap #metrics { top: calc(4.6em + var(--top)); pointer-events: none; }
   /* A phone's bar wraps: the status line a row of its own, the controls below; the rest ends where the bar starts. */
   @media (max-width: 600px) {
     #bar { height: auto; min-height: 2.2em; flex-wrap: wrap; row-gap: 0.3em; padding: 0.3em 0.6em; }
