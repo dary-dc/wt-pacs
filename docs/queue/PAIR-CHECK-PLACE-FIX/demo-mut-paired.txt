@@ -1,0 +1,6 @@
+synth-q8-g8 (fill): first picture 161 ms, 16 frames by 166 ms, 6 KB over 16 frames painted, jump 11 ms, lossless 14 ms
+synth-q8-g8&fill=0: first picture 151 ms, 16 frames by 457 ms, 5 KB over 15 frames painted, jump 26 ms, lossless 21 ms
+FAIL : console errors ["Failed to load resource: the server responded with a status of 404 (Not Found)"]
+FAIL &fill=0: console errors ["Failed to load resource: the server responded with a status of 404 (Not Found)"]
+FAIL the pair held: the lossless button's place not kept before its check, so the phone's bar would move after the first picture
+demo check: 3 failed

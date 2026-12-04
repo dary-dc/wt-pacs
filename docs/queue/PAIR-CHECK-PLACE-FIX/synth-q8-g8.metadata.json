@@ -1,0 +1,20 @@
+{
+ "frameCount": 16,
+ "width": 128,
+ "height": 128,
+ "channels": 1,
+ "bitsStored": 8,
+ "signed": false,
+ "min": 0,
+ "max": 255,
+ "photometric": "MONOCHROME2",
+ "modality": "US",
+ "codec": "av1",
+ "lossy": {
+  "q": 8,
+  "g": 8,
+  "depth": 8
+ },
+ "exactSeries": "synth",
+ "sourceFingerprint": "e66be65220e34949"
+}

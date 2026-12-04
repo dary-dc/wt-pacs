@@ -1,0 +1,34 @@
+{
+ "frameCount": 16,
+ "width": 128,
+ "height": 128,
+ "channels": 1,
+ "bitsStored": 8,
+ "signed": false,
+ "min": 0,
+ "max": 255,
+ "photometric": "MONOCHROME2",
+ "modality": "US",
+ "digests": {
+  "algorithm": "xxh3-64",
+  "frames": [
+   "e5f9555f71fae258",
+   "61714e171fd3a40a",
+   "89ff0f9bc78af417",
+   "330714a4a4e8d21c",
+   "3dd5c366e3eae664",
+   "266df2aa12c154e2",
+   "960431a5af00be8a",
+   "863d13583e7b5f6d",
+   "fab871df0e976c98",
+   "a1cfac1935660697",
+   "6bd7678976fbcb81",
+   "a95d557f05c3bfce",
+   "fd37b69c444e5f4b",
+   "82dc205afd2cd12b",
+   "b9523abe8da4351e",
+   "3934041a9a5b4448"
+  ]
+ },
+ "sourceFingerprint": "e66be65220e34949"
+}
