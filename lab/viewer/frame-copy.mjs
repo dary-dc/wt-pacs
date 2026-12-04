@@ -1,5 +1,5 @@
 // The copy out of the browser's AV1 decoder, through the product's page: a fresh browser a load, the fill, the decodes' mean, a
-// cine with Chromium's memory dumps every 3 s; in round 0 a further load a cell posts the held frames' digests.
+// cine with Chromium's memory dumps every 3 s, 5 s after it and after a forced collection; in round 0 a further load a cell posts the held frames' digests.
 // docs/client/evidence/copying-a-frame-out-of-the-decoder.md
 //
 //   NODE_PATH=$(npm root -g) node lab/viewer/frame-copy.mjs DIR ROUNDS CINE_S SERIES[,SERIES...] NAME[@OPTS_JSON] ... >> rows.jsonl
@@ -131,6 +131,15 @@ async function load(arm, series, round, k) {
     }
     await page.evaluate(() => document.getElementById("cine").click());
     row.cineStatus = await status();
+    await page.waitForTimeout(5000);
+    await sample("after");
+    if (!process.env.CDP) {
+      const collect = () => typeof gc === "function" && gc();
+      await page.evaluate(collect);
+      for (const w of page.workers()) await w.evaluate(collect).catch(() => {});
+      await page.waitForTimeout(2000);
+      await sample("gc");
+    }
   }
   const done = new Promise((r) => cdp.once("Tracing.tracingComplete", r));
   await cdp.send("Tracing.end");

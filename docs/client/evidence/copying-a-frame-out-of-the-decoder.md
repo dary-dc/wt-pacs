@@ -79,6 +79,20 @@ never uses (+50 % of the store), unless shrunk after: `ArrayBuffer.prototype.tra
     (frame-slots §7.4's condition: the decode then allocates nothing per frame but the frame).
 * **Host**: say where it saturates if measured; claim nothing for phones. The phone's cell is §4's command.
 
+### 2.1 A follow-up, pre-registered 2026-12-04 16:35 UTC, after pass M and before its run
+
+Pass M showed what §2's rule did not foresee: under C the renderer's `malloc` grows through `dbts_b1`'s cine (§3.2). To
+separate its causes:
+
+* **Arms**: A, B, C and **D**, the native pack alone with a fresh copy buffer a decode, `{"pack":"native"}`.
+* **Cell**: `dbts_b1-q8-g1` alone (the one whose cine decodes again: 900+ decodes in 90 s); 3 rounds, 90 s cine; the rig now
+  also samples 5 s after the cine and after a forced collection in the page and every worker (`--expose-gc`).
+* **Reading**: if C's `malloc` falls back to A's after the collection, its growth is garbage a collector reaches late, not a
+  leak; if D's `malloc` peak stays within 64 MiB of A's while D's decode is C's, the growth belongs to the kept buffer with a
+  fast pack, and D is the candidate; if D grows as C does, the growth follows the pack's speed.
+* **Decision**: a candidate becomes the recommended default only with its PSS peak in the cine within 64 MiB of A's on
+  `dbts_b1` and its decode ÷ A ≤ 0.97 (pass T's cells for B and C; this pass's own for D, with A′ absent: *provisional*).
+
 ## 3 · Results
 
 `python3 lab/viewer/frame-copy-summary.py lab/viewer/rows/frame-copy-time.jsonl lab/viewer/rows/frame-copy-memory.jsonl` prints

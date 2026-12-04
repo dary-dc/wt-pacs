@@ -24,6 +24,12 @@ def measures(r):
         m["PSS growth MiB"] = m["PSS peak MiB"] - rss(filled)
         m["array_buffer peak MiB"] = max(ab(s) or 0 for s in cine)
         m["array_buffer growth MiB"] = m["array_buffer peak MiB"] - (ab(filled) or 0)
+        malloc = lambda s: s["allocators"].get("renderer", {}).get("malloc") or 0
+        m["malloc peak MiB"] = max(malloc(s) for s in cine)
+        for s in r["samples"]:
+            if s["phase"] == "gc":
+                m["PSS after collection MiB"] = rss(s)
+                m["malloc after collection MiB"] = malloc(s)
     return m
 
 
