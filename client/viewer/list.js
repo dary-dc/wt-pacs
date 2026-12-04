@@ -1,5 +1,6 @@
 /** `/` on a host of several series: one row a study, a link for each way the host opens it. client/README.md §The viewer, *Several series* */
 import { checkPair, deliveryOf, pairOf } from "./pair.js";
+import { withExtras } from "./screen.js";
 
 const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${u} answered ${r.status}`))));
 const open = (id, delivery) => `/?series=${encodeURIComponent(id)}${delivery ? `&delivery=${delivery}` : ""}`;
@@ -54,21 +55,32 @@ export function rowsOf(ids, metas) {
   });
 }
 
-const linkOr = ({ text, href }) => (href ? Object.assign(document.createElement("a"), { href, textContent: text }) : text);
+const linkOr = ({ text, href }, q) => (href ? Object.assign(document.createElement("a"), { href: withExtras(href, q), textContent: text }) : text);
 
 const body = globalThis.document?.getElementById("series");
 if (body) {
   try {
     const ids = await json("/series/index.json");
     const metas = await Promise.all(ids.map((id) => json(`/series/${encodeURIComponent(id)}/metadata`)));
-    body.replaceChildren(...rowsOf(ids, metas).map((row) => {
+    const rows = rowsOf(ids, metas);
+    const draw = (q) => body.replaceChildren(...rows.map((row) => {
       const tr = document.createElement("tr");
-      tr.insertCell().append(linkOr({ text: row.name, href: row.href }));
+      tr.insertCell().append(linkOr({ text: row.name, href: row.href }, q));
       for (const text of row.about) tr.insertCell().textContent = text;
       const ways = tr.insertCell();
-      row.ways.forEach((w, k) => ways.append(...(k ? [" · "] : []), linkOr(w)));
+      row.ways.forEach((w, k) => ways.append(...(k ? [" · "] : []), linkOr(w, q)));
       return tr;
     }));
+    const q = new URLSearchParams(location.search);
+    const extras = document.getElementById("extras");
+    for (const box of extras.elements) box.checked = q.get(box.name) === "1";
+    extras.onchange = () => {
+      const chosen = new URLSearchParams(new FormData(extras));
+      history.replaceState(null, "", withExtras("/", chosen));
+      draw(chosen);
+    };
+    extras.hidden = false;
+    draw(q);
   } catch (e) {
     body.textContent = `error: ${e.message}`;
   }

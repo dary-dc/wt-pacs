@@ -1,5 +1,10 @@
 /** What the page writes of a shown frame: its mark, the overlay's line and the status line's error. client/README.md §The page */
 
+export function withExtras(href, q) {
+  const on = ["strip", "metrics", "overlay"].filter((k) => q.get(k) === "1").map((k) => `${k}=1`).join("&");
+  return on ? `${href}${href.includes("?") ? "&" : "?"}${on}` : href;
+}
+
 /** The mark beside a frame `s` as the controller's `shown` event gives it, `{ className, text }`; a labelled frame unchecked has none. */
 export const markOf = (s) =>
   s.level ? { className: "level", text: `resolution preview · level ${s.level}` }
@@ -60,12 +65,14 @@ export function metricsText(m, before) {
   const bytes = (p) => p?.arrivals?.bytes;
   const mbits = bytes(m) !== undefined && bytes(before) !== undefined && m.at > before.at ? (8 * (bytes(m) - bytes(before))) / ((m.at - before.at) * 1000) : null;
   const link = m.link ?? {};
-  const rtt = link.rttMs !== undefined ? `round trip ${ms(link.rttMs)}` : "round trip not counted by this browser";
-  const lost = link.packetsLost !== undefined ? `lost ${link.packetsLost} of ${link.packetsSent} sent` : "nor loss";
   return [
-    `window ${m.have} of ${m.total}, ${m.decodedAhead} decoded ahead`,
-    `cached ${m.cached.ahead + m.cached.decoded}, ${m.cached.ahead} of them kept ahead; read from the cache ${m.fromCache}`,
+    `window: ${m.decodedAhead} ahead, ${m.decodedBehind} behind`,
     `mean download ${ms(m.wireMs)} · decode ${ms(m.decodeMs)} · paint ${ms(m.paintMs)}`,
-    `in ${mbits === null ? "–" : mbits.toFixed(1)} Mbit/s · ${rtt} · ${lost}`,
+    [`network: ${mbits === null ? "–" : mbits === 0 ? "idle" : `${mbits.toFixed(1)} Mbit/s`}`,
+      ...(bytes(m) === undefined ? [] : [`${(bytes(m) / 1e6).toFixed(1)} MB received`]),
+      ...(link.rttMs === undefined ? [] : [`round trip ${ms(link.rttMs)}`]),
+      ...(link.packetsLost === undefined ? [] : [`lost ${link.packetsLost} of ${link.packetsSent} sent`])].join(" · "),
   ].join("\n");
 }
+
+export const cacheText = (m) => `cached ${m.cached.ahead + m.cached.decoded}; read from the cache ${m.fromCache}`;

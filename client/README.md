@@ -650,7 +650,10 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   and size, and a link for each way the host opens it, in words: each AV1 view of it (by its groups where there are
   several), the exact series and the resolution preview through `?delivery=` (§Deliveries); a level series is never a
   row, and any other id (a lone series, a view whose exact series is not served or would be refused as its pair) is a row
-  of its own, its id the link (`viewer/list.html`, `/series/index.json`; *built 2026-12-03*, LIST-ONE-ROW). The viewer
+  of its own, its id the link (`viewer/list.html`, `/series/index.json`; *built 2026-12-03*, LIST-ONE-ROW). On a narrow
+  screen a row is a block, its links buttons. Above the rows, three checkboxes turn on `?strip=1`, `?metrics=1` and
+  `?overlay=1` (below) without typing them: each link then carries what is on, the list's own address too, and so does
+  the viewer's link back (`viewer/screen.js` `withExtras`). The viewer
   under `?series=` shows a link back to the list; a host of one series opens it at `/`
   and shows none (Amendment 7 of `claude/work-ledger:docs/queue-2026-11-30.md`, *built 2026-12-03*,
   SEVERAL-SERIES-FIX). `server/dev-server.py --series-dir` and the web image (`EVERY_SERIES`,
@@ -700,7 +703,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   * **Two fingers pinch to zoom and drag to pan**, the picture's point under their midpoint staying under it. A second
     finger landing stops the first one's scroll where it stands; after a pinch, the finger left does nothing until
     every finger is up. A third finger is ignored.
-  * **The finger button** (`#finger`, in the bar, shown only where `navigator.maxTouchPoints` is above 0) turns one
+  * **The finger button** (`#finger`, in the bar, its icon what a finger does now, shown only where `navigator.maxTouchPoints` is above 0) turns one
     finger into window and level (across window, down level, as a mouse drag) and back; it names what one finger
     does now. No three-finger gesture: several Android phones take one for a screenshot (not checked against an
     official source).
@@ -719,16 +722,18 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   primary pointer is coarse (`matchMedia("(pointer: coarse)")`, `body.tap`); a desktop, and a laptop with a touch screen, keep the bar below.
   * **The picture takes the screen** inside the safe area and never changes size because a control comes or goes.
   * **The bar is a translucent panel over the picture's bottom**, hidden at first, clear of the slider: the status line folded to one row,
-    then the controls, each at least 40 px to touch. **A tap on the picture shows it, the next hides it**, and it goes 5 s after it came or
+    then the controls, each at least 40 px to touch: icons, the way back to the list first, *lossless* alone a word (no icon says it). **A tap on the picture shows it, the next hides it**, and it goes 5 s after it came or
     was last touched (`viewer/screen.js` `panelOn`). A **tap** (`viewer/touch.js`) is one finger, no second one while it was down, that
     never strayed 8 CSS px from where it landed (the largest distance, not the one at the lift), stepped no slice and lifted within
     400 ms; a scroll, down and back, a sideways swipe, a push past an end, a hold and a pinch are not, and leave the panel as it is. A tap
     in slice mode pauses cine, as any finger landing; in window mode it may nudge window and level by under 8 px. A tap presses
     nothing in the panel it brings up: the canvas cancels its `touchend`, so no click lands on the control now under the finger.
   * **Always over the picture**: the slice's number top left, `48 / 96`, marked `· …` while the slice under the hand is not yet the one
-    painted; *NOT EXACT*, *no digest* and the level mark under it, `?metrics=1` under them; the quality label top right; the slider.
+    painted; *NOT EXACT*, *no digest* and the level mark under it, `?metrics=1` under them; the quality label top right; the slider. `?overlay=1`
+    is bottom left, unseen while the panel is shown.
   * **No gesture zooms the page**: `touch-action: none` on the page, not the canvas alone; taps still press.
-  * **The strip's line** (`?strip=1`) is fixed along the bottom edge, the panel above it; **the report's question** sits at a fixed
+  * **The strip's line** (`?strip=1`) is fixed along the bottom edge, 8 px, its counts in the 20 px above it: the picture ends over both,
+    28 px from the bottom, panel or not, and the panel lies above them; **the report's question** sits at a fixed
     place above where the panel shows, and waits unseen while the panel is shown, which can be taller.
   * Not built: the first visit's hint, "tap the picture for its controls"; a label over the picture while one finger moves window
     and level (the finger button, in the panel, says it).
@@ -741,24 +746,26 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   keeps the *lossless* button's place while the button is hidden (`body.paired`, set as the page starts, from the series' own
   metadata, whatever the pair's check later says), so neither passing a slice asked lossless nor the check settling moves the picture. Wider, the bar is one line as before. On a touch screen the bar is the panel above instead.
 * **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
-  in the view worker). The window's frames held of those it wants and how many lie decoded ahead in the reading
-  direction (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the frames the
-  downloader's cache took this visit (the consumer's `cached`, of them those kept ahead) and those the controller got
-  from it; the mean wire, decode and paint times, a frame's wire time from its ask or from any frame's last byte,
-  the later (stamped `wireMs` by the downloader); the frames' coded bytes in over the last second (the downloader's
-  `arrivals`, no envelope), as Mbit/s; and, where the browser keeps WebTransport counters (`getStats`: Firefox;
-  Chromium 158 has none, so the panel says *not counted*), the smoothed round trip and the packets lost **of those
+  in the view worker). The window: how many frames lie decoded in a row ahead of the reader, in the reading direction,
+  and how many behind (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the mean
+  wire, decode and paint times, a frame's wire time from its ask or from any frame's last byte,
+  the later (stamped `wireMs` by the downloader); the network: the frames' coded bytes in over the last second (the
+  downloader's `arrivals`, no envelope) as Mbit/s, *idle* when none came, and all of them so far as MB; and, where the
+  browser keeps WebTransport counters (`getStats`: Firefox;
+  Chromium 158 has none, so the panel leaves them out), the smoothed round trip and the packets lost **of those
   the client sent** (its asks and acknowledgements): the frames travel the other way, and their loss is the server's
   to count, which no wire message asks. The Network Information API's `rtt` is not shown: it read 100 ms on
-  loopback, an estimate of no particular link. Client telemetry only; nothing is sent.
+  loopback, an estimate of no particular link. The panel's `title` holds the cache's two counts: the
+  frames the downloader's cache took this visit (the consumer's `cached`) and those the controller got from it. Client
+  telemetry only; nothing is sent.
 * **`?strip=1`**, off by default (its module not even loaded): the window live, a line at most 8 px tall between the picture and the bar (the
   picture gives it its room, so it covers none), a cell a frame (where more frames than two device pixels each, frames grouped evenly, a cell showing the state most of
   its frames are in, a tie the less ready), each in the readiest state true of it: **ready to show** (decoded, in the
   view's store, so it paints without a decode), **on this device** (the downloader's cache keeps its coded bytes),
   **on the way** (in the store's last want and not yet here), **not asked for**. Colour and height both say it,
   readier taller (2, 4, 6 and 8 px), so it reads without colour and in a screen shared at low quality; a white mark
-  edged in black is the reader's place. The four counts, each frame counted once, of the series, sit in the bar in short
-  words (*ready*, *kept*, *coming*, *not asked*); a pointer over the line or the counts shows them in full, and a tap on
+  edged in black is the reader's place. The four counts, each frame counted once, sit in the bar, on a touch screen just above
+  the line and always seen with it, in short words (*memory*, *cache*, *coming*, *not asked*); a pointer over the line or the counts shows them in full, and a tap on
   either unfolds the bar and spells them out, wrapped within the screen, the line moved above the unfolded bar. The states are the client's own:
   `controller.strip()` in the view worker reads the store, its owed misses (`store.owed`) and the consumer's `kept`,
   which the downloader tells at the open (what an earlier visit left), on each write (as the store took it) and on

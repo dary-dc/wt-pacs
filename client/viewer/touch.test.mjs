@@ -6,7 +6,7 @@ import { SLICE_PX, TAP_MS, TAP_PX, pinched, slicesBy, touchOn } from "./touch.js
 function rig(n, { touchPoints = 5, start = 0, painted = true } = {}) {
   const on = {};
   const el = { addEventListener: (t, f) => (on[t] = f), setPointerCapture: () => {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 800 }) };
-  const button = { hidden: false, textContent: "" };
+  const button = { hidden: false, ariaLabel: "" };
   const frames = [];
   const r = { t: 0, taps: 0, current: start, shownAt: [], paused: 0, levels: [], pose: { zoom: 1, panX: 0, panY: 0 }, frames, button };
   touchOn(el, button, {
@@ -214,9 +214,9 @@ for (const [input, move] of [
 {
   const r = rig(50, { start: 5 });
   assert.equal(r.button.hidden, false);
-  assert.equal(r.button.textContent, "finger: slices");
+  assert.equal(r.button.ariaLabel, "finger: slices");
   r.button.onclick();
-  assert.equal(r.button.textContent, "finger: window");
+  assert.equal(r.button.ariaLabel, "finger: window");
   r.down(1, 100, 100);
   r.move(1, 130, 160);
   r.settle();
@@ -229,7 +229,7 @@ for (const [input, move] of [
   r.up(1);
   r.up(2);
   r.button.onclick();
-  assert.equal(r.button.textContent, "finger: slices");
+  assert.equal(r.button.ariaLabel, "finger: slices");
   r.down(1, 100, 100);
   r.move(1, 100, 116);
   r.settle();

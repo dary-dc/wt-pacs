@@ -41,7 +41,7 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
   let stepping = false;
 
   button.hidden = !(touchPoints > 0);
-  const name = () => (button.textContent = windowMode ? "finger: window" : "finger: slices");
+  const name = () => (button.ariaLabel = button.title = windowMode ? "finger: window" : "finger: slices");
   name();
   button.onclick = () => ((windowMode = !windowMode), name());
 

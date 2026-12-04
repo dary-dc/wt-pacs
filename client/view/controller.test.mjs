@@ -1143,9 +1143,11 @@ test("the metrics count what arrived and what is held ahead", async () => {
   let m = await c.metrics();
   assert.deepEqual([m.decodedAhead, m.fromCache, m.wireMs, m.decodeMs, m.paintMs, m.cached.ahead, m.arrivals.bytes, m.link.rttMs], [1, 1, 20, 4, 4, 2, 9, 7]);
   assert.deepEqual([m.have, m.total], [4, 8]);
+  assert.equal(m.decodedBehind, 1, "behind frame 4, frame 3 is held and 2 is not");
   await c.show(3);
   m = await c.metrics();
   assert.equal(m.decodedAhead, 0, "stepping back, frame 2 is not held");
+  assert.equal(m.decodedBehind, 2, "stepping back, frames 4 and 5 are behind");
 });
 
 /**

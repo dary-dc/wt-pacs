@@ -5,7 +5,7 @@ import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
-import { labelOf, losslessAskable, lastError, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap } from "/client/viewer/screen.js";
+import { cacheText, labelOf, losslessAskable, lastError, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
 import { choice, choose, deviceOf, download, offered, reportOf, send, shownAt, softwareRenderer } from "/client/viewer/visit-report.js";
@@ -30,8 +30,11 @@ document.body.classList.toggle("strip", q.get("strip") === "1");
 /** Chosen once, before the view is sized: a touch screen's controls come on a tap, a desktop keeps its bar. docs/design/phone-screen.md §4 A */
 const tapMode = matchMedia("(pointer: coarse)").matches;
 document.body.classList.toggle("tap", tapMode);
+// Seen whenever the strip is, not only with the panel: over the strip, out of the bar.
+if (tapMode) document.body.append(document.getElementById("counts"));
 // Only a host of several series opens one by `?series=`, and its `/` is their list.
 document.getElementById("list").hidden = !q.has("series");
+document.getElementById("list").href = withExtras("/", q);
 // Beside the metadata, not after it, since the downloader's start carries the decoder: client/README.md §The viewer, *Opening*.
 const builds = { dav1d: built("dav1d"), openjph: built("openjph") };
 for (const b of Object.values(builds)) b.catch(() => {});
@@ -246,6 +249,7 @@ async function pollMetrics(before = null) {
   try {
     m = await view.metrics();
     metricsEl.textContent = metricsText(m, before);
+    metricsEl.title = cacheText(m);
   } catch (e) {
     metricsEl.textContent = `metrics: ${e?.message ?? e}`;
   }
@@ -296,7 +300,7 @@ const cineFps = 1000 / (meta.frameTimeMs ?? (meta.cineRate ? 1000 / meta.cineRat
 function toggleCine() {
   if (view.playing) view.pause();
   else view.play(cineFps);
-  cineEl.textContent = view.playing ? "❚❚ cine" : "▶ cine";
+  cineEl.textContent = view.playing ? "❚❚" : "▶";
 }
 cineEl.onclick = toggleCine;
 

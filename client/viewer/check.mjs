@@ -190,8 +190,8 @@ async function stripOnAPhone(name, url) {
 /**
  * A touch screen at 320 to 430 CSS px and both landscapes, strip off and on: the bar is a panel a tap shows, every control
  * it can hold within the screen, 40 px or more to touch and clear of the slider; `frame N of M` reads whole; the slice's
- * number lies over the picture; the picture's box is the same before, during and after the panel, and the strip's line
- * never under it; a scroll and a pinch neither show nor hide it; full screen entered from it. docs/design/phone-screen.md
+ * number lies over the picture; the picture takes the whole screen but, with the strip, the bottom 28 px, its line and its
+ * counts, and its box is the same before, during and after the panel, the strip's line never under it; a scroll and a pinch neither show nor hide it; full screen entered from it. docs/design/phone-screen.md
  * `--shots DIR` saves each screen, panel shown and hidden.
  */
 async function barOnPhones(name, url) {
@@ -244,7 +244,7 @@ async function barOnPhones(name, url) {
           .filter(([, b]) => b.width < 40 || b.height < 40).map(([id, b]) => `${id} ${Math.round(b.width)} × ${Math.round(b.height)}`);
         const line = document.body.classList.contains("strip") && box("strip");
         const view = box("view");
-        const whole = view.left === 0 && view.top === 0 && view.width === innerWidth && view.height === innerHeight - (line ? 8 : 0);
+        const whole = view.left === 0 && view.top === 0 && view.width === innerWidth && view.height === innerHeight - (line ? 8 + 20 : 0);
         return { frame, need: Math.ceil(need), has: Math.floor(box("status").width), off, small, hidden, whole, clear: bar.right <= slice.left + 0.5,
           number: number.left >= 0 && number.top >= 0 && number.width > 0 && document.getElementById("number").textContent,
           strip: !line || (line.top >= bar.bottom - 0.5 && line.bottom <= innerHeight + 0.5) };
@@ -482,9 +482,10 @@ function judge(name, r, requests, codec, decoder) {
   for (const b of r.readbacks ?? []) say(!b.error && b.worst === 0, `frame ${b.i} at zoom 1 differs from the CPU reference: ${b.error ?? `worst |Δ| ${b.worst}`}`);
   if (process.argv.includes("--cine")) say(r.cine >= 3, `the cine showed ${r.cine} frames in 1.5 s`);
   if (STRIP) say(r.strip?.text === `${want} ready to show · 0 on this device · 0 on the way · ${r.n - want} not asked for · of ${r.n}`
-    && r.strip.counts === `${want} ready 0 kept 0 coming ${r.n - want} not asked of ${r.n}` && !r.strip.hidden && r.strip.drawn && r.strip.height <= 8 && r.strip.clear,
+    && r.strip.counts === `${want} memory 0 cache 0 coming ${r.n - want} not asked` && !r.strip.hidden && r.strip.drawn && r.strip.height <= 8 && r.strip.clear,
   `the strip: ${JSON.stringify(r.strip)}`);
-  if (METRICS) say(r.metrics?.includes(`window ${r.n} of ${r.n}`) && /\d Mbit\/s · round trip (\d+ ms · lost|not counted)/.test(r.metrics) && /mean download \d+ ms · decode \d+ ms · paint \d+ ms/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);
+  const held = r.metrics?.match(/^window: (\d+) ahead, (\d+) behind$/m);
+  if (METRICS) say(held && Number(held[1]) + Number(held[2]) + 1 === r.n && /^network: (idle|\d+\.\d Mbit\/s) · \d+\.\d MB received/m.test(r.metrics) && /mean download \d+ ms · decode \d+ ms · paint \d+ ms/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);
 }
 
 const summary = (name, r) => `${name}, client ${CLIENT}: ${r.received}/${r.n} received, ${r.exact} exact, routes ${JSON.stringify(r.routes)}, renderer ${r.renderer}, ` +
