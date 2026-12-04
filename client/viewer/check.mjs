@@ -151,8 +151,9 @@ async function open(url) {
 }
 
 /**
- * `?strip=1` at a phone's width: a tap on the line unfolds the bar, every count in full words lies within the screen,
- * and the line stays above the bar; a second tap folds it, the line back on the bar.
+ * `?strip=1` on a phone, a touch screen: the line lies at its fixed place along the bottom edge; a tap on the picture shows
+ * the panel above it, a tap on the counts unfolds them, every count in full words within the screen, and the line stays
+ * where it was; a second tap folds them.
  */
 async function stripOnAPhone(name, url) {
   const playwright = createRequire(import.meta.url)("playwright");
@@ -168,22 +169,19 @@ async function stripOnAPhone(name, url) {
       const [line, bar] = ["strip", "bar"].map((id) => box(document.getElementById(id)));
       const counts = document.getElementById("counts");
       return { width: innerWidth, right: Math.max(...[...counts.children].map((e) => box(e).right), box(counts).right), text: counts.textContent,
-        above: line.bottom <= bar.top + 0.5 && line.top >= 0, line: Math.round(line.bottom), bar: Math.round(bar.top) };
+        below: line.top >= bar.bottom - 0.5 && line.bottom <= innerHeight + 0.5, line: Math.round(line.top), bar: Math.round(bar.bottom) };
     });
-    // The line follows the bar's resizes, a frame after each, and a fill still running can grow the bar again: wait for it above; a check that fails waits its 5 s.
-    const settled = (unfolded) => tab.waitForFunction((u) => {
-      const [line, bar] = ["strip", "bar"].map((id) => document.getElementById(id));
-      return bar.classList.contains("unfolded") === u && !!line.style.bottom === u && document.getElementById("counts").textContent.includes("on the way") === u
-        && line.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top + 0.5;
-    }, unfolded, { timeout: 5000 }).catch(() => {});
-    await tab.tap("#strip");
-    await settled(true);
+    const fixed = (await boxes()).line;
+    await tab.tap("#view");
+    await tab.tap("#counts");
+    // A fill still running can grow the counts: wait for them spelled out; a check that fails waits its 5 s.
+    await tab.waitForFunction(() => document.getElementById("counts").textContent.includes("on the way"), null, { timeout: 5000 }).catch(() => {});
     const open = await boxes();
-    say(`${name}, ?strip=1 unfolded on a phone`, open.right <= open.width && open.above, `the counts end at ${open.right} of ${open.width} px, the line ends at ${open.line} and the bar starts at ${open.bar}: ${open.text}`);
-    // A line under the bar cannot be tapped: the check below names it.
-    await tab.tap("#strip", { timeout: 5000 }).catch(() => {});
-    await settled(false);
-    say(`${name}, ?strip=1 folded again on a phone`, (await boxes()).above, "folded, the line does not sit above the bar");
+    say(`${name}, ?strip=1 unfolded on a phone`, open.right <= open.width && open.below && open.line === fixed,
+      `the counts end at ${open.right} of ${open.width} px, the panel ends at ${open.bar}, the line starts at ${open.line} (at ${fixed} before): ${open.text}`);
+    await tab.tap("#counts");
+    const folded = await boxes();
+    say(`${name}, ?strip=1 folded again on a phone`, folded.below && folded.line === fixed, `folded, the panel ends at ${folded.bar} and the line starts at ${folded.line}`);
   } finally {
     await browser.close();
   }
