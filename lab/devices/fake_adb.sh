@@ -23,6 +23,7 @@ case "$1" in
       "am force-stop") stop ;;
       "dumpsys power") echo "mWakefulness=Awake" ;;
       "dumpsys battery") echo "  temperature: 301" ;;
+      "dumpsys meminfo") awk '/^VmRSS/ {print "TOTAL PSS: " $2 "  TOTAL RSS: " $2}' "/proc/$3/status" ;;
       "dumpsys package") echo "versionName=158.0.8127.88" ;;
       "dumpsys telephony.registry") cat "$(dirname "$0")/telephony_registry.txt" ;;
       "cmd wifi") echo "Wifi is disabled" ;;

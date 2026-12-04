@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import queue
+import re
 import socket
 import statistics
 import struct
@@ -45,6 +46,7 @@ class Tab:
         while self.stream.readline() not in (b"\r\n", b""):
             pass
         self.id = 0
+        self.events = []
 
     def call(self, method, params=None):
         self.id += 1
@@ -54,6 +56,8 @@ class Tab:
         self.sock.sendall(head + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(body)))
         while True:
             reply = json.loads(self.frame())
+            if "method" in reply:
+                self.events.append(reply)
             if reply.get("id") == self.id:
                 if "error" in reply:
                     raise RuntimeError(f"{method}: {reply['error'].get('message')}")
@@ -77,6 +81,19 @@ class Tab:
     def touch(self, kind, points):
         self.call("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": k} for k, (x, y) in points]})
 
+    def renderer_pid(self):
+        """The OS process id of the renderer that draws this tab's page, from the browser's own trace of its frames."""
+        self.events.clear()
+        self.call("Tracing.start", {"traceConfig": {"includedCategories": ["disabled-by-default-devtools.timeline"]}, "transferMode": "ReportEvents"})
+        self.call("Tracing.end")
+        while not any(e["method"] == "Tracing.tracingComplete" for e in self.events):
+            self.events.append(json.loads(self.frame()))
+        for e in self.events:
+            for ev in e.get("params", {}).get("value", []):
+                if ev.get("name") == "TracingStartedInBrowser":
+                    return next(f["processId"] for f in ev["args"]["data"]["frames"] if not f.get("parent"))
+        raise RuntimeError("no TracingStartedInBrowser in the trace: the renderer's process is unknown")
+
     def picture(self, view):
         clip = {"x": view["x"] - 100, "y": view["y"] - 100, "width": 200, "height": 200, "scale": 1}
         return hashlib.sha256(base64.b64decode(self.call("Page.captureScreenshot", {"format": "png", "clip": clip})["data"])).hexdigest()[:16]
@@ -96,23 +113,43 @@ def reach(start, n, ys):
     return target
 
 
+def served(shows, paints):
+    """Each ask's first paint of its slice begun while it was still the newest ask, or None: an ask overtaken before then was passed, not waiting."""
+    out = []
+    for k, (i, at, _) in enumerate(shows):
+        until = shows[k + 1][1] if k + 1 < len(shows) else float("inf")
+        out.append(min((p for p in paints if p[0] == i and at <= p[4] < until), key=lambda p: p[4], default=None))
+    return out
+
+
+def still_ms(shows, paints):
+    """The longest the picture stood still between the first ask and the last: no paint landed, the hand still moving."""
+    if len(shows) < 2:
+        return None
+    first, last = shows[0][1], shows[-1][1]
+    marks = [first] + sorted(p[1] for p in paints if first < p[1] < last) + [last]
+    return round(max(b - a for a, b in zip(marks, marks[1:])))
+
+
 def judge(kept, start, expect):
     """One gesture's record from what the page and the view worker kept; `expect` holds the slice the hand should end on, where it is known."""
     asks = [i for i, _, _ in kept["shows"]]
-    painted = [i for i, _, _, _ in kept["paints"]]
+    painted = [p[0] for p in kept["paints"]]
     path = [start] + asks
     passed = [(a, b) for a, b in zip(path, path[1:]) if abs(b - a) > 1]
-    waits = []
-    for i, at, _ in kept["shows"]:
-        drawn = next((d for j, d, _, _ in kept["paints"] if j == i and d >= at), None)
-        if drawn is not None:
-            waits.append(drawn - at)
+    paint_of = served(kept["shows"], kept["paints"])
+    waits = [p[1] - at for (_, at, _), p in zip(kept["shows"], paint_of) if p]
+    t0 = kept.get("since", kept["shows"][0][1] if kept["shows"] else 0)
     unlike = [r for r in kept["refreshes"] if r[1] is not None and r[2] is not None and r[1] != r[2]]
     end = kept["state"]
     record = {
         "asked": asks, "painted": painted, "passedByGesture": passed,
         "askedNeverPainted": sorted(set(asks) - set(painted)),
+        "shown": [len(waits), len(asks)],
         "waitMs": {"median": round(statistics.median(waits)) if waits else None, "longest": round(max(waits)) if waits else None, "of": len(waits)},
+        "stillMs": still_ms(kept["shows"], kept["paints"]),
+        "asks": [[i, round(at - t0, 1)] for i, at, _ in kept["shows"]],
+        "paints": [[p[0], round(p[4] - t0, 1), round(p[1] - t0, 1)] for p in kept["paints"]],
         "lineNotPaintedRefreshes": [len(unlike), len(kept["refreshes"])],
         "atRest": {"line": end["said"], "painted": end["shown"], "asked": end["current"]},
         "expected": expect.get("slice"), "errors": kept["errors"],
@@ -175,36 +212,34 @@ class Check:
 
     def gesture(self, name, words, expected, act):
         """`act(start)` makes the gesture and returns (touches, expect); the record and its line kept."""
-        self.tab.js("finger.read()")
+        since = self.tab.js("finger.read()")["at"]
         before = self.state()
         mem0 = memory(self.tab)
         touches, expect = act(before)
         self.settle()
-        kept = self.tab.js("finger.read()")
-        kept["state"] = self.state()
+        kept = {**self.tab.js("finger.read()"), "since": since, "state": self.state()}
         row = {"gesture": name, "expected": expected, "touches": touches, "start": before["current"],
                **judge(kept, before["current"], expect), "jsHeapMiB": [mem0, memory(self.tab)]}
         self.rows.append(row)
         with (self.out / "rows.jsonl").open("a") as f:
             f.write(kit.stripped(json.dumps(row), []) + "\n")
         say = f"{row['verdict']}" + (f": {'; '.join(row['why'])}" if row["why"] else "")
-        print(f"  {name}: {words} -> {say}. Waits {row['waitMs']['median']} ms median, {row['waitMs']['longest']} ms longest.", flush=True)
+        print(f"  {name}: {words} -> {say}. {row['shown'][0]} of {row['shown'][1]} asks shown, waits {row['waitMs']['median']} ms median, "
+              f"{row['waitMs']['longest']} ms longest, still at most {row['stillMs']} ms.", flush=True)
         return row
 
 
 def memory(tab):
-    """The page's JavaScript heap, MiB: not the whole renderer's memory, which the phone's own report gives (Phone.state)."""
+    """The page's JavaScript heap, MiB: not the whole renderer's memory, which `renderer_mib` reads from the phone."""
     m = {x["name"]: x["value"] for x in tab.call("Performance.getMetrics")["metrics"]}
     return round(m.get("JSHeapUsedSize", 0) / 2**20, 1)
 
 
-def renderer_mib(device):
-    """The phone's Chrome renderers' memory, MiB of PSS, summed from its own report; None off a phone."""
-    total = 0
-    for line in device.shell("dumpsys", "meminfo").splitlines():
-        if "com.android.chrome:sandboxed_process" in line and "K:" in line:
-            total += int(line.split("K:")[0].strip().replace(",", ""))
-    return round(total / 1024) or None
+def renderer_mib(device, pid):
+    """The viewer's own renderer, MiB of PSS and of RSS, from `dumpsys meminfo PID`: that one process, counted once."""
+    report = device.shell("dumpsys", "meminfo", str(pid))
+    kib = lambda name: (m := re.search(rf"TOTAL {name}:\s*([\d,]+)", report)) and int(m[1].replace(",", ""))
+    return {"pid": pid, "pssMiB": round(kib("PSS") / 1024) if kib("PSS") else None, "rssMiB": round(kib("RSS") / 1024) if kib("RSS") else None}
 
 
 def no_hand(c, n, paired):
@@ -357,13 +392,14 @@ def no_hand(c, n, paired):
     c.gesture("a lossless slice left and come back to", "Lossless tapped, 8 px down, 8 px up", "the slice stays lossless when the finger comes back to it", lossless)
 
 
+# (the slice the script sets first, 0-based, from the count n; the words; the slice the hand should end on, or None)
 HAND = [
-    ("drag slowly up until the line says slice 20, then lift", lambda n: 19),
-    ("drag quickly down about a third of the screen, then lift at once", None),
-    ("flick up and down fast, five times, then lift", None),
-    ("put two fingers on the picture and spread them; lift both", None),
-    ("drag down until the last slice and keep going a little; lift", lambda n: n - 1),
-    ("start a slow drag down at the very left edge of the screen; lift", None),
+    (lambda n: 0, "drag slowly down until the line says slice 20, then lift", lambda n, s: 19),
+    (lambda n: 0, "drag quickly down about a third of the screen, then lift at once", None),
+    (lambda n: n // 2, "flick up and down fast, five times, then lift", None),
+    (lambda n: n // 2, "put two fingers on the picture and spread them; lift both", lambda n, s: s),
+    (lambda n: n // 2, "drag down until the last slice and keep going a little; lift", lambda n, s: n - 1),
+    (lambda n: 0, "start a slow drag down at the very left edge of the screen; lift", None),
 ]
 QUESTIONS = [
     "Is the distance a slice right: too slow, right, too fast?",
@@ -378,16 +414,17 @@ QUESTIONS = [
 
 def hand(c, n):
     """The second half: one instruction at a time; while the owner does it, the same record."""
-    for words, target in HAND:
-        input(f"\n{words}. Enter when ready, do it, then Enter again: ")
-        c.tab.js("finger.read()")
-        mem0 = memory(c.tab)
+    for at, words, target in HAND:
+        c.tab.js(f"finger.go({at(n)})")
+        c.settle()
         start = c.state()["current"]
+        input(f"\nThe picture is on slice {start + 1}. {words[0].upper()}{words[1:]}. Enter when ready, do it, then Enter again: ")
+        since = c.tab.js("finger.read()")["at"]
+        mem0 = memory(c.tab)
         input("  done? Enter: ")
         c.settle()
-        kept = c.tab.js("finger.read()")
-        kept["state"] = c.state()
-        expect = {"slice": target(n)} if target else {}
+        kept = {**c.tab.js("finger.read()"), "since": since, "state": c.state()}
+        expect = {"slice": target(n, start)} if target else {}
         row = {"gesture": f"hand: {words}", "expected": "as asked", "touches": "the hand's, not recorded by DevTools", "start": start,
                **judge(kept, start, expect), "jsHeapMiB": [mem0, memory(c.tab)]}
         row["verdict"] = row["verdict"] if row["why"] else "only you can say"
@@ -395,7 +432,8 @@ def hand(c, n):
         with (c.out / "rows.jsonl").open("a") as f:
             f.write(kit.stripped(json.dumps(row), []) + "\n")
         print(f"  {row['verdict']}" + (f": {'; '.join(row['why'])}" if row["why"] else "") +
-              f". {len(row['asked'])} slices asked, {len(row['askedNeverPainted'])} never painted; waits {row['waitMs']['median']} ms median, {row['waitMs']['longest']} ms longest.")
+              f". {row['shown'][0]} of {row['shown'][1]} slices asked were shown; waits {row['waitMs']['median']} ms median, {row['waitMs']['longest']} ms longest; "
+              f"the picture stood still at most {row['stillMs']} ms while slices were asked.")
     answers = {q: input(f"\n{q}\n> ") for q in QUESTIONS}
     (c.out / "answers.json").write_text(kit.stripped(json.dumps(answers, indent=1), []))
 
@@ -445,19 +483,21 @@ def main():
             raise SystemExit("stopped: no picture in 60 s; the phone's screen says why")
         n = tab.js("finger.n")
         c = Check(tab, args.out)
-        phone0 = {**device.state(), "rendererMiB": renderer_mib(device)} if args.device == "phone" else {}
+        pid = tab.renderer_pid()
+        phone0 = {**device.state(), "renderer": renderer_mib(device, pid)}
         print(f"\n{args.id}: {n} slices. The first half, no hand: keep your fingers off the phone.", flush=True)
         no_hand(c, n, "exactSeries" in json.loads((series / f"{args.id}.metadata.json").read_text()))
         if not args.no_hand and args.device == "phone":
             print("\nThe second half: your hand. Each line is one thing to do.")
             hand(c, n)
-        end = {"phoneStart": phone0, "phoneEnd": {**device.state(), "rendererMiB": renderer_mib(device)} if args.device == "phone" else {},
+        end = {"phoneStart": phone0, "phoneEnd": {**device.state(), "renderer": renderer_mib(device, pid)},
                "notAsDesigned": [r["gesture"] for r in c.rows if r["verdict"] == "not as designed"]}
         (args.out / "summary.json").write_text(kit.stripped(json.dumps(end, indent=1), []))
         print(f"\n{len(c.rows)} gestures; not as designed: {', '.join(end['notAsDesigned']) or 'none'}. Rows in {args.out}/rows.jsonl")
         if args.device == "phone":
-            print(f"The phone: battery {phone0.get('batteryC')} -> {end['phoneEnd'].get('batteryC')} C, Chrome's renderers "
-                  f"{phone0.get('rendererMiB')} -> {end['phoneEnd'].get('rendererMiB')} MiB")
+            r0, r1 = phone0["renderer"], end["phoneEnd"]["renderer"]
+            print(f"The phone: battery {phone0.get('batteryC')} -> {end['phoneEnd'].get('batteryC')} C, the viewer's renderer (pid {pid}) "
+                  f"PSS {r0['pssMiB']} -> {r1['pssMiB']} MiB, RSS {r0['rssMiB']} -> {r1['rssMiB']} MiB")
         if end["notAsDesigned"]:
             raise SystemExit(1)
     finally:

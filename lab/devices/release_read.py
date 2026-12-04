@@ -129,7 +129,7 @@ def single(name, values):
 
 def sources(r, step):
     """Where each painted frame of a phase came from."""
-    return {i: s for i, _, _, s in next(p for p in r["phases"] if p["step"] == step)["paints"]}
+    return {i: s for i, _, _, s, *_ in next(p for p in r["phases"] if p["step"] == step)["paints"]}
 
 
 def late_steps(reopens):

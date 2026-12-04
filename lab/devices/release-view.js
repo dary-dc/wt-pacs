@@ -4,7 +4,7 @@ import { now } from "../../client/view/clock.js";
 let shows = [];
 let paints = [];
 
-/** From now on every step and every paint is kept until `read`: a step as `[frame, at, held then]`, a paint as `[frame, drawn, ms, "cache" | "wire"]`. */
+/** From now on every step and every paint is kept until `read`: a step as `[frame, at, held then]`, a paint as `[frame, drawn, ms, "cache" | "wire", begun]`. */
 export function watch({ controller }) {
   const show = controller.show.bind(controller);
   controller.show = (i) => {
@@ -13,9 +13,9 @@ export function watch({ controller }) {
   };
   const { paint } = controller;
   controller.paint = async (frame, display, options) => {
-    const i = controller.current;
+    const [i, begun] = [controller.current, now()];
     const p = await paint(frame, display, options);
-    paints.push([i, p.drawn, p.ms, frame?.info.stamps?.cacheRead ? "cache" : "wire"]);
+    paints.push([i, p.drawn, p.ms, frame?.info.stamps?.cacheRead ? "cache" : "wire", begun]);
     return p;
   };
 }

@@ -36,6 +36,8 @@ export function fingerHooks() {
           return { current: page.view.current, shown: page.shown()?.i ?? null, window: page.shown()?.window ?? null, said: said ? Number(said[1]) - 1 : null,
             view: box("view"), finger: box("finger"), lossless: box("lossless"), quality: box("quality") };
         },
+        /** The script sets the slice a gesture starts from, as a step to it would. */
+        go: (i) => void page.show(i),
         /** What was kept since the last read: the worker's asks and paints (release-view.js), this page's refreshes and errors. */
         async read() {
           const kept = { ...(await page.view.check("read")), refreshes, errors: [...errors, ...page.errors], at: now() };
