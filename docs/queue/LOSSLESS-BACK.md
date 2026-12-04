@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-04 16:26 UTC
-heartbeat: 2026-12-04 16:37 UTC
+heartbeat: 2026-12-04 16:43 UTC
 by: GnV9upHZ
 outputs: claude/lossless-back (b367e5619 the fix and its test, be696483b the docs), from claude/release-2026-12-04 c299b0c32; rows and probes in docs/queue/LOSSLESS-BACK/
 ## Resume
-Fix pushed on claude/lossless-back (b367e5619, be696483b): dialMs doubles with each dial it ends, up to 120 s, reset when a session opens; test aDialHeldBackPastItsDeadlineIsWaitedOut fails on the parent, three mutants killed. Running: probe.mjs interleaved parent/fix, 60 s outage, two rounds (scratchpad arms.sh; parent tree a worktree at c299b0c32). Next: those rows into rows.txt, gate --quick, the result, the client line doc.
+Fix and docs pushed on claude/lossless-back (b367e5619, be696483b, then the line doc). probe.mjs round 1 (60 s outage): parent never back in 150 s (38 asks lost, each dial closed at 5 s); fix back 25.4 s after the server returned. Running: round 2, and scripts/gate.sh --quick (the WASM package and decoders fetched here first; one link fixed). Next: rows.txt, the result.
