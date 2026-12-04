@@ -265,7 +265,8 @@ async function barOnPhones(name, url) {
 
 /**
  * Full screen on a phone's width: `f` puts the whole page in it and the control follows, the slice and what was received
- * unchanged; leaving by the browser's own way is read as well; a browser without the API shows no control.
+ * unchanged, Escape there the browser's and not the reset; leaving by the browser's own way is read as well; a browser
+ * without the API shows no control.
  */
 async function fullScreen(name, url) {
   const playwright = createRequire(import.meta.url)("playwright");
@@ -288,6 +289,15 @@ async function fullScreen(name, url) {
     const at = `${name}, full screen at 412 px`;
     say(at, inside.full && inside.pressed === "true", `f left the page out of full screen (${JSON.stringify(inside)})`);
     say(at, inside.slice === before.slice && inside.received === before.received, `slice ${before.slice} and ${before.received} received became ${inside.slice} and ${inside.received}`);
+    const picture = async () => {
+      await tab.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      return (await tab.locator("#view").screenshot({ mask: [tab.locator("#slice")] })).toString("base64");
+    };
+    await tab.keyboard.press("+");
+    const zoomed = await picture();
+    await tab.evaluate(() => document.activeElement?.blur());
+    await tab.keyboard.press("Escape");
+    say(at, (await picture()) === zoomed, "Escape in full screen reset the zoomed picture");
     await tab.evaluate(() => document.fullscreenElement && document.exitFullscreen());
     await tab.waitForFunction(() => document.getElementById("full").getAttribute("aria-pressed") === "false", null, { timeout: 5000 }).catch(() => {});
     say(at, (await state()).pressed === "false", "left by the browser, the control still reads full screen");

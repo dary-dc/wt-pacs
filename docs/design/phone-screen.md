@@ -94,14 +94,15 @@ Whatever else one finger does is not a tap, so:
 * **a sideways swipe** of 8 px or more: it scrolls nothing today (the scroll reads vertical travel alone) and is not a
   tap either; it does nothing.
 * **a push past an end** (down at the last slice, up at the first) of 8 px or more: it steps nothing (`past` drops the
-  carry) and is not a tap; it does nothing. One of under 8 px is a tap.
+  carry) and is not a tap; it does nothing. One of under 8 px is a tap, unless it then comes back far enough to step a slice.
 * **a hold** over 400 ms that never went 8 px: not a tap, nothing (left for later).
 
 Why these numbers:
 
 * 8 CSS px is the scroll's own step (`touch.js` `SLICE_PX`) and Android's touch slop (8 dp). CSS px equal dp where
-  Chrome's device pixel ratio is the screen's density (**theory**; the page's zoom is off, §5). Condition 2 already
-  implies condition 3, since a step needs 8 px of travel from a carry of 0; 3 is stated so a build tests it. Nothing
+  Chrome's device pixel ratio is the screen's density (**theory**; the page's zoom is off, §5). Condition 2 implies
+  condition 3 except after a push past an end, where the dropped carry lets a step come within 8 px of the landing
+  (at the last slice, 5 px down then back to 3 px above the landing steps one slice back); that is why 3 is checked. Nothing
   waits to tell a tap from a scroll: the scroll starts at its first step as today and the tap is known at the lift.
 * 400 ms is Android's long-press time.
 * No double tap: waiting for a second tap would delay every single one by Android's 300 ms double-tap time (§8).
