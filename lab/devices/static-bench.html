@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>wt-pacs — cell 1, static</title>
+  <style>
+    body { font: 16px/1.4 system-ui, sans-serif; margin: 12px; background: #111; color: #eee; }
+    button { font: inherit; padding: 10px 14px; margin: 4px 4px 4px 0; border-radius: 8px; border: 1px solid #555; background: #222; color: #eee; }
+    button:disabled { opacity: 0.4; }
+    #status { color: #9cf; white-space: pre-wrap; }
+    #reading { font-family: ui-monospace, monospace; font-size: 13px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <p><button id="start">Start</button> <button id="save" disabled>Save results (JSON)</button></p>
+  <p id="status">Keep the screen on and the page in front until it says done.</p>
+  <div id="reading"></div>
+  <p><small>Fixtures CC BY, decoders under their own licences: docs/av1/licensing.md. lab/devices/README.md §Cell 1 from static HTTPS</small></p>
+  <script type="module" src="static-bench.js"></script>
+</body>
+</html>
