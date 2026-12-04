@@ -1,0 +1,66 @@
+/** Cell 1 from static HTTPS, the split arm added, and its reading: docs/phone-rows/round-2.md §Middle-band phone */
+import { order } from "../order.mjs";
+import { BENCH } from "./round.mjs";
+
+/** route-policy.md §6: the view at three decoders with HTJ2K at one or two, decoding together. */
+export const SPLIT = { view: 3, htj2k: [1, 2] };
+/** Cell 1's rules (next-round.md §4): the saturation band, the drift bound, both as fractions. */
+export const SATURATION = 0.1;
+export const DRIFT = 0.15;
+
+const alone = (codec, decoders) => ({ arm: `${codec}-${decoders}`, sets: [{ codec, decoders }] });
+const split = (k) => ({ arm: `split-${k}`, sets: [{ codec: "view", decoders: SPLIT.view }, { codec: "htj2k", decoders: k }] });
+
+/** The page's arms in order: `reps` Williams rows of cell 1's eight arms and the two split arms, then the drift arms. */
+export function staticArms(reps = 3) {
+  const units = [...Object.keys(BENCH.series).flatMap((c) => BENCH.decoders.map((d) => alone(c, d))), ...SPLIT.htj2k.map(split)];
+  const repeated = Array.from({ length: reps }, (_, rep) => order(units, rep).map((u) => ({ ...u, rep })));
+  const drift = Object.keys(BENCH.series).flatMap((c) => BENCH.drift.map((d) => ({ ...alone(c, d), drift: true })));
+  return [...repeated.flat(), ...drift];
+}
+
+const median = (v) => {
+  const s = [...v].sort((a, b) => a - b);
+  return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null;
+};
+
+/** frames a second from effective ms */
+const rate = (ms) => (ms ? 1000 / ms : null);
+
+/**
+ * rows: { arm, rep?, drift?, results: [{ codec, decoders, effectiveMs, failure }] } as the page records them.
+ * A row with a failure is left out of every number and counted.
+ */
+export function reading(rows) {
+  const ok = rows.filter((r) => r.results.every((x) => !x.failure));
+  const effective = (arm, codec, pick = (r) => !r.drift) =>
+    median(ok.filter((r) => r.arm === arm && pick(r)).map((r) => r.results.find((x) => x.codec === codec).effectiveMs));
+  const codecs = {};
+  for (const codec of Object.keys(BENCH.series)) {
+    const ms = Object.fromEntries(BENCH.decoders.map((d) => [d, effective(`${codec}-${d}`, codec)]));
+    const counts = BENCH.decoders.filter((d) => ms[d] !== null);
+    const saturation = counts.find((d, k) => k + 1 < counts.length && ms[d] <= (1 + SATURATION) * ms[counts[k + 1]]) ?? null;
+    const drift = Object.fromEntries(BENCH.drift.map((d) => {
+      const start = effective(`${codec}-${d}`, codec, (r) => r.rep === 0);
+      const end = effective(`${codec}-${d}`, codec, (r) => r.drift);
+      return [d, start && end ? { ratio: end / start, thermal: end > (1 + DRIFT) * start } : null];
+    }));
+    codecs[codec] = { effectiveMs: ms, saturation, drift };
+  }
+  const splits = Object.fromEntries(SPLIT.htj2k.map((k) => {
+    const v = rate(effective(`view-${SPLIT.view}`, "view"));
+    const h = rate(effective(`htj2k-${k}`, "htj2k"));
+    const vT = rate(effective(`split-${k}`, "view"));
+    const hT = rate(effective(`split-${k}`, "htj2k"));
+    return [k, v && h && vT && hT ? { alone: { view: v, htj2k: h }, together: { view: vT, htj2k: hT }, verdict: splitVerdict(v, h, vT, hT) } : null];
+  }));
+  return { codecs, splits, failed: rows.length - ok.length, rows: rows.length };
+}
+
+/** route-policy.md §6's three outcomes in frames a second, the band cell 1's own; provisional until reviewed. */
+export function splitVerdict(v, h, vT, hT) {
+  if (vT + hT < v) return "dead: together decode less than the view alone";
+  if (vT >= (1 - SATURATION) * v) return "better: the view's rate holds with HTJ2K added";
+  if (vT + hT >= (1 - SATURATION) * (v + h)) return "adds: the two rates add";
+  return "partial: more than the view alone, less than the two added";
+}

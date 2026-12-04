@@ -1,0 +1,75 @@
+/** node lab/devices/static-bench-plan.test.mjs — the static bench's arms and its reading. */
+import assert from "node:assert/strict";
+import { BENCH } from "./round.mjs";
+import { DRIFT, SATURATION, reading, splitVerdict, staticArms } from "./static-bench-plan.mjs";
+
+const tests = [];
+const test = (name, fn) => tests.push([name, fn]);
+
+/** Each repetition runs cell 1's eight arms and the two split arms once, in a Williams row; the drift arms close the run. */
+test("each repetition holds the ten arms once, in a different order; the four drift arms last", () => {
+  const arms = staticArms(3);
+  assert.equal(arms.length, 3 * 10 + 4);
+  const reps = [0, 1, 2].map((r) => arms.filter((a) => a.rep === r).map((a) => a.arm));
+  for (const r of reps) assert.equal(new Set(r).size, 10);
+  assert.notDeepEqual(reps[0], reps[1]);
+  assert.deepEqual(arms.slice(-4).map((a) => [a.arm, a.drift]), [["htj2k-1", true], ["htj2k-3", true], ["view-1", true], ["view-3", true]]);
+  const split = arms.find((a) => a.arm === "split-2");
+  assert.deepEqual(split.sets, [{ codec: "view", decoders: 3 }, { codec: "htj2k", decoders: 2 }]);
+});
+
+const row = (arm, results, extra = {}) => ({ arm, results, ...extra });
+const one = (codec, decoders, effectiveMs, failure = null) => ({ codec, decoders, effectiveMs, failure });
+
+/** Effective times that stop falling at 3 decoders read as saturation at 3; a failed row counts and moves nothing. */
+test("saturation is the smallest count within the band of the next; failures are left out", () => {
+  const ms = { 1: 100, 2: 55, 3: 40, 4: 38 };
+  const rows = [0, 1, 2].flatMap((rep) => BENCH.decoders.map((d) => row(`htj2k-${d}`, [one("htj2k", d, ms[d])], { rep })));
+  rows.push(row("htj2k-2", [one("htj2k", 2, 1, "frame 3 decoded not exact")], { rep: 0 }));
+  const r = reading(rows);
+  assert.equal(r.codecs.htj2k.saturation, 3);
+  assert.equal(r.codecs.htj2k.effectiveMs[2], 55);
+  assert.equal(r.failed, 1);
+  const flat = reading(BENCH.decoders.map((d) => row(`view-${d}`, [one("view", d, 100 / d)], { rep: 0 })));
+  assert.equal(flat.codecs.view.saturation, null, "still falling at 4: not reached");
+  assert.equal(reading([row("view-1", [one("view", 1, 100)], { rep: 0 }), row("view-2", [one("view", 2, 100 / (1 + SATURATION) - 0.01)], { rep: 0 })]).codecs.view.saturation, null);
+});
+
+/** The end's arm more than 15 % slower than the first repetition's reads as thermal drift; within it, not. */
+test("drift compares the end's arms with the first repetition's", () => {
+  const rows = [
+    row("view-1", [one("view", 1, 100)], { rep: 0 }), row("view-1", [one("view", 1, 100 * (1 + DRIFT) + 1)], { drift: true }),
+    row("view-3", [one("view", 3, 50)], { rep: 0 }), row("view-3", [one("view", 3, 50 * (1 + DRIFT) - 1)], { drift: true }),
+  ];
+  const d = reading(rows).codecs.view.drift;
+  assert.equal(d[1].thermal, true);
+  assert.equal(d[3].thermal, false);
+  assert.equal(reading([]).codecs.view.drift[1], null);
+});
+
+/** route-policy.md §6's outcomes, in frames a second: dead, better, adds, and the case between. */
+test("the split's verdict", () => {
+  assert.match(splitVerdict(30, 20, 20, 5), /^dead/);
+  assert.match(splitVerdict(30, 20, 28, 10), /^better/);
+  assert.match(splitVerdict(30, 20, 25, 21), /^adds/);
+  assert.match(splitVerdict(30, 20, 25, 10), /^partial/);
+  const rows = [
+    row("view-3", [one("view", 3, 1000 / 30)], { rep: 0 }), row("htj2k-1", [one("htj2k", 1, 1000 / 20)], { rep: 0 }),
+    row("split-1", [one("view", 3, 1000 / 28), one("htj2k", 1, 1000 / 10)], { rep: 0 }),
+  ];
+  const s = reading(rows).splits[1];
+  assert.match(s.verdict, /^better/);
+  assert.equal(reading(rows).splits[2], null);
+});
+
+let failed = 0;
+for (const [name, fn] of tests) {
+  try {
+    fn();
+    console.log(`ok   ${name}`);
+  } catch (e) {
+    failed++;
+    console.log(`FAIL ${name}\n     ${e.message}`);
+  }
+}
+process.exit(failed ? 1 : 0);
