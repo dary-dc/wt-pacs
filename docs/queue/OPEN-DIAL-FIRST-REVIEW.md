@@ -1,9 +1,10 @@
-state: started
+state: done
 started: 2026-12-04 11:07 UTC
-heartbeat: 2026-12-04 11:24 UTC
+heartbeat: 2026-12-04 11:25 UTC
 by: 535EzdGa
-outputs: findings in this file (review of claude/open-dial-first 1693b4b1d, draft PR 491)
+outputs: findings here (one blocker B1; M1, M2; N1-N3); OPEN-DIAL-FIRST-FIX and -FIX-REVIEW appended to docs/queue-2026-11-30.md (8cbd91c40); nothing merged
 ## Resume
+Done 2026-12-04 11:25 UTC. The fix loop is OPEN-DIAL-FIRST-FIX, then OPEN-DIAL-FIRST-FIX-REVIEW (both in the queue file). PR 491 stays a draft for the next release.
 Claimed 2026-12-04 11:07 UTC. Next: read the diff of claude/open-dial-first against claude/release-2026-12-03 1d02a7188, docs/client/evidence/open-dial-first.md and the rows; probes by the brief (wrong numbers, old link, series written again, rows re-derived, own certificate).
 Since (2026-12-04 11:11 UTC): diff read; node tests green (dial-link, list, view 13/13, every client test); 10 mutants, 8 killed, 2 survive (test gaps); run 1, run 2 and the mutant re-derived from the rows (slopes within 0.02 rt); comment budget, check_links ok. Running: scripts/gate.sh --quick --no-browser at 1693b4b1d. Next: the findings.
 Since (2026-12-04 11:12 UTC): findings written below (B1, M1, M2, N1-N3); OPEN-DIAL-FIRST-FIX and -FIX-REVIEW appended to the queue file (8cbd91c40). Running: the gate's prerequisites (wasm-pack, the WASM client), then scripts/gate.sh --quick at 1693b4b1d. Next: the gate's line, state done.
@@ -29,7 +30,7 @@ Review of `claude/open-dial-first` at `1693b4b1d` (draft PR 491, from `claude/re
 
 Every number in §4 holds within 0.02 rt and 2.6 ms (it uses the upper median).
 
-**Mutants (10):** 8 killed (hash ignored, another host, http, partial link, the port's range, fp's case, the exact link dialling, a second downloader); 2 survive (M1, N1). Node tests green: dial-link, list, view 13/13, every client/viewer, view and transport test. Comment budget ok, `check_links` 0 unresolved, no personal path. Gate: running.
+**Mutants (10):** 8 killed (hash ignored, another host, http, partial link, the port's range, fp's case, the exact link dialling, a second downloader); 2 survive (M1, N1). Node tests green: dial-link, list, view 13/13, every client/viewer, view and transport test. Comment budget ok, `check_links` 0 unresolved, no personal path. Gate: scripts/gate.sh --quick exit 0 at 1693b4b1d in this container (the WASM client, xxh3 reference and decoder vendor built here; 28 steps skipped by name: numpy, Mesa, nginx, the fetched stacks, ingest's build).
 
 **Fixtures and limits:** code reading and node tests in a 4-core cloud container. No browser run of B1 or M2; the cell's rows only as committed (one synthetic 24-frame 512×512 study, loopback relay); no phone, no CA-issued chain.
 
