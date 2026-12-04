@@ -1,9 +1,17 @@
-state: started
+state: done
 started: 2026-12-04 16:49 UTC
 heartbeat: 2026-12-04 16:49 UTC
-by: 8BS8JmyT
-outputs: docs/queue/LIST-ON-SCREEN.md corrected in place (pending)
+by: U8JS8BK8
+outputs: docs/queue/LIST-ON-SCREEN.md corrected in place (a dated line at its Result's head); docs/queue/LIST-ON-SCREEN-FIX-2/named.sh and named.out (the refusal as written, on dash), apart.mjs and apart.out (n2's bytes). Read: scripts/series-root.sh, deploy/server-start.sh, check_equivalence.sh, server_start_test.sh, Containerfile, compose.yml, README.md, scripts/pair-check.mjs at claude/release-2026-12-04 c299b0c32; client/viewer/list.js at claude/open-dial-first b48ad085a. Nothing of the product built, nothing timed, nothing merged. (The claim's by: read 8BS8JmyT by a slip; this session's token is U8JS8BK8.)
 ## Resume
-Claimed. Next: read docs/queue/LIST-ON-SCREEN.md and LIST-ON-SCREEN-FIX-REVIEW.md (and its probe), correct B1, m1, n1, n2 in place with a dated line.
+Done. LIST-ON-SCREEN-FIX-2-REVIEW is due. To re-run: dash docs/queue/LIST-ON-SCREEN-FIX-2/named.sh; node docs/queue/LIST-ON-SCREEN-FIX-2/apart.mjs <claude/open-dial-first's client/viewer/list.js, with client/ beside it>.
 
 ## Result
+
+**B1, closed.** The start's refusal is keyed on content: the writer leaves `index.sums`, one line a series, `<id> <cksum of its metadata>`; `series-root.sh` rebuilds the lines, sorts both bytewise and compares with `comm -3`, refusing by id (listed and not served, served and not listed, changed). On dash with toy files (`named.out`, measured as a probe, not the product): missing file, a series `cp -a`'d in with older times, an earlier-coded replacement and a removal each refused naming its id; the fresh folder and a rerun start; the mutant keyed on ids alone starts on the replacement. Stated limit: a bundle replaced under unchanged metadata is not caught (the row stays right; the pair check is what misses it); summing every bundle at every start is not proposed. The owner's paragraph and §4.1's stale and silent cases follow.
+**m1, closed.** The callers named: `server-start.sh` (only with `EVERY_SERIES`; README's `rsync -a` line followed by the writer), `check_equivalence.sh` (runs the writer over `SEVERAL`), `server_start_test.sh` (writes `index.sums` itself; three mutated cases), the image's and compose's default `STUDIES` (two options; recommended: refuse by name with the writer's command, nothing committed; theory).
+**n1, closed.** 18 to 98 B gz a row, was "about 0.1 KB".
+**n2, closed by a re-count** (derived, `apart.out`): the dial fields apart from the link, `port` dropped, 28.6 B gz a row at 1 000 rows against 26.2 inside it; every byte figure holds within 10 %.
+Fixtures and limits: toy folders of two and three files on this host's dash and coreutils, not the bookworm image; one synthetic study shape, gzip -6. No browser, no phone, no host run; gate not run (no product code).
+
+**For the owner, in plain words.** The host was to refuse to start when the list file did not match the series beside it, judged by file dates; our own deploy copy keeps old dates, so a series could be served while missing from the list. Now the list's writer leaves a short fingerprint of each series' description, and the start recomputes them and refuses, naming the series, whenever one differs, whatever the dates. I tried it with a small script on toy folders, including a deliberately weakened version that the replaced-series case catches. The other places that start several series are each named with what they must do, and one choice is yours: whether the image's built-in sample should keep listing its single series with several-series mode on (two committed files and a gate step) or simply refuse with the command to run (recommended, simpler).

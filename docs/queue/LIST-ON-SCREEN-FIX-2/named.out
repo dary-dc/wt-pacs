@@ -1,0 +1,7 @@
+# 2026-12-04 dash 0.5.12-6ubuntu5, coreutils 9.4; cases 0, 2, 3, 4 should refuse, naming the id
+0 no sums: refused: index.sums missing
+1 fresh: started
+2 c coded earlier, copied in with its times: refused: c 
+3 a replaced by an earlier-coded copy: refused: a 
+4 b removed: refused: b 
+5 the writer run again: started

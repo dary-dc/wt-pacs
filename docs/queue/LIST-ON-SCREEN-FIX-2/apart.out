@@ -1,0 +1,5 @@
+# 2026-12-04 node v22.23.5, gzip -6, rowsOf of claude/open-dial-first b48ad085a client/viewer/list.js; columns: shape N raw gz raw/row gz/row
+apart	10	5455	765	546	76.5	metadata gz a row 7.1 KB
+apart	100	54538	4460	545	44.6	metadata gz a row 7.0 KB
+apart	1000	545260	28555	545	28.6	metadata gz a row 7.0 KB
+{"name":"dbt_000000","about":["MG","186 frames","2304×1920"],"ways":[{"text":"AV1 view, single frames","href":"/?series=dbt_000000-q8-g1","dial":{"n":"186","size":"2304x1920","bits":"12","lossy":"8.1.10","fp":"aedf06134c51dfa7"}},{"text":"AV1 view, groups of 8","href":"/?series=dbt_000000-q8-g8","dial":{"n":"186","size":"2304x1920","bits":"12","lossy":"8.8.10","fp":"aedf06134c51dfa7"}},{"text":"exact series","href":"/?series=dbt_000000-q8-g1&delivery=exact"},{"text":"resolution preview","href":"/?series=dbt_000000-q8-g1&delivery=level"}]}
