@@ -151,3 +151,13 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: PHONE-BUILD-M5-REVIEW (latest 12:00) still waits on its PR being opened by hand, into a base `main` replaced. PR-BASES waits on PR 487's merge.
 * Open PRs: 486, 487, 489 and 473, 480 to 485 each have a reviewing row; every review naming a blocker has its fix rows. `queue-2026-12-05.md` rows start 12-05 00:00.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-04 05:55 UTC
+* Done since 03:55: PHONE-SCREEN, FULL-SCREEN-REVIEW (no blocker), FINGER-CHECK-READ, HARDWARE-TABLE (PR 490 into `main`), LOSSLESS-LOST-REVIEW (B1; fix rows), LOSSLESS-LOST-FIX, REPORT-FIRST-PICTURE.
+* `main` still `cf8e0176a`; `claude/release-2026-12-03` still `1d02a7188` (02:04), nothing merged after Amendment 16 closed it. PR 487 ready, waits for the owner's word by its number.
+* For the next release, reviewed with no blocker: `claude/full-screen`, `claude/clip-rate` (its review due); in a fix loop: `claude/lossless-lost` (fix done, review due), `claude/pair-check-place` (fix due since 02:41), `claude/report-first-picture` (review running, B1 found).
+* Running: REPORT-FIRST-PICTURE-REVIEW (heartbeat 05:49). No `started` row is 2 h without a commit.
+* Due, unclaimed: LOSSLESS-LOST-FIX-REVIEW, EXACT-LEVERS, OPEN-DIAL-FIRST, LIST-ON-SCREEN, then PAIR-CHECK-PLACE-FIX (latest 20:00), its review (22:00) and CLIP-RATE-REVIEW (20:00); at three workers an hour they fit.
+* At risk: PHONE-BUILD-M5-REVIEW (latest 12:00) still waits on its PR being opened by hand; PR-BASES waits on PR 487's merge; ROUND-PLAN-REVALIDATE-REVIEW and MIDDLE-PHONE-BENCH-REVIEW (20:00) sit low in the table.
+* Open PRs: 486, 487, 489 and 473, 480 to 485 each have a reviewing row; 490 had none.
+* Changed: HARDWARE-TABLE-REVIEW (PR 490), PHONE-SCREEN-REVIEW and FINGER-CHECK-READ-REVIEW appended after HARDWARE-TABLE, briefs at the end. Nothing held, nothing marked stalled, no row moved, no status file removed.
