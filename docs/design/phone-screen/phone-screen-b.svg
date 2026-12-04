@@ -9,6 +9,8 @@
 <ellipse cx="0.0" cy="148.7" rx="93.7" ry="78.6" fill="#8a8a8a" clip-path="url(#c9)"/>
 <rect x="3.4" y="3.4" width="27.1" height="8.8" fill="#000a" rx="1.5"/>
 <text x="5.5" y="10.1" font-size="5.5" fill="#eee" text-anchor="start" font-weight="normal">48 / 96</text>
+<rect x="3.4" y="14.0" width="30.0" height="8.0" fill="#b00" rx="1.5"/>
+<text x="5.5" y="19.8" font-size="4.6" fill="#fff" text-anchor="start" font-weight="normal">NOT EXACT</text>
 <rect x="121.8" y="3.4" width="26.4" height="8.0" fill="#1a5e2a" rx="1.5"/>
 <text x="123.9" y="9.2" font-size="4.6" fill="#eee" text-anchor="start" font-weight="normal">AV1 view</text>
 <rect x="145.3" y="15.1" width="1.7" height="263.8" fill="#555" rx="2"/>
@@ -32,6 +34,8 @@
 <ellipse cx="0.0" cy="185.4" rx="107.3" ry="90.0" fill="#8a8a8a" clip-path="url(#c10)"/>
 <rect x="3.4" y="3.4" width="27.1" height="8.8" fill="#000a" rx="1.5"/>
 <text x="5.5" y="10.1" font-size="5.5" fill="#eee" text-anchor="start" font-weight="normal">48 / 96</text>
+<rect x="3.4" y="14.0" width="30.0" height="8.0" fill="#b00" rx="1.5"/>
+<text x="5.5" y="19.8" font-size="4.6" fill="#fff" text-anchor="start" font-weight="normal">NOT EXACT</text>
 <rect x="143.6" y="3.4" width="26.4" height="8.0" fill="#1a5e2a" rx="1.5"/>
 <text x="145.7" y="9.2" font-size="4.6" fill="#eee" text-anchor="start" font-weight="normal">AV1 view</text>
 <rect x="167.2" y="15.1" width="1.7" height="337.3" fill="#555" rx="2"/>
@@ -55,6 +59,8 @@
 <ellipse cx="102.4" cy="68.9" rx="65.7" ry="55.1" fill="#8a8a8a" clip-path="url(#c11)"/>
 <rect x="3.4" y="3.4" width="27.1" height="8.8" fill="#000a" rx="1.5"/>
 <text x="5.5" y="10.1" font-size="5.5" fill="#eee" text-anchor="start" font-weight="normal">48 / 96</text>
+<rect x="3.4" y="14.0" width="30.0" height="8.0" fill="#b00" rx="1.5"/>
+<text x="5.5" y="19.8" font-size="4.6" fill="#fff" text-anchor="start" font-weight="normal">NOT EXACT</text>
 <rect x="281.4" y="3.4" width="26.4" height="8.0" fill="#1a5e2a" rx="1.5"/>
 <text x="283.5" y="9.2" font-size="4.6" fill="#eee" text-anchor="start" font-weight="normal">AV1 view</text>
 <rect x="304.9" y="15.1" width="1.7" height="104.2" fill="#555" rx="2"/>
@@ -78,6 +84,8 @@
 <ellipse cx="130.8" cy="79.8" rx="76.1" ry="63.8" fill="#8a8a8a" clip-path="url(#c12)"/>
 <rect x="3.4" y="3.4" width="27.1" height="8.8" fill="#000a" rx="1.5"/>
 <text x="5.5" y="10.1" font-size="5.5" fill="#eee" text-anchor="start" font-weight="normal">48 / 96</text>
+<rect x="3.4" y="14.0" width="30.0" height="8.0" fill="#b00" rx="1.5"/>
+<text x="5.5" y="19.8" font-size="4.6" fill="#fff" text-anchor="start" font-weight="normal">NOT EXACT</text>
 <rect x="354.9" y="3.4" width="26.4" height="8.0" fill="#1a5e2a" rx="1.5"/>
 <text x="357.0" y="9.2" font-size="4.6" fill="#eee" text-anchor="start" font-weight="normal">AV1 view</text>
 <rect x="378.4" y="15.1" width="1.7" height="126.0" fill="#555" rx="2"/>
