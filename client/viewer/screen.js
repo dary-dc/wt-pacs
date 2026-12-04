@@ -75,5 +75,4 @@ export function metricsText(m, before) {
   ].join("\n");
 }
 
-/** What the panel's title adds, for a pointer over it and the checks: the cache's counts this visit. */
 export const cacheText = (m) => `cached ${m.cached.ahead + m.cached.decoded}; read from the cache ${m.fromCache}`;
