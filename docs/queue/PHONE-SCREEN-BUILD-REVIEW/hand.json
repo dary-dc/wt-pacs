@@ -1,0 +1,832 @@
+[
+ [
+  "412x915 five quick taps, shown after each",
+  "true false true false true"
+ ],
+ [
+  "412x915 a tap that becomes a scroll: shown, number before and after",
+  [
+   false,
+   "1 / 3",
+   "3 / 3"
+  ]
+ ],
+ [
+  "412x915 a scroll back to where it began: shown, number before and after",
+  [
+   false,
+   "3 / 3",
+   "3 / 3"
+  ]
+ ],
+ [
+  "412x915 a jiggle under 8 px: shown",
+  true
+ ],
+ [
+  "412x915 a hold of 600 ms: shown (unchanged expected true)",
+  true
+ ],
+ [
+  "412x915 two fingers, quick and still: shown (unchanged expected true)",
+  true
+ ],
+ [
+  "412x915 a tap on the panel's own corner: shown (expected true)",
+  true
+ ],
+ [
+  "412x915 a tap 3 px above the panel, on the picture: shown (a tap on the picture hides)",
+  true
+ ],
+ [
+  "412x915 shown before the 4.8 s wait",
+  true
+ ],
+ [
+  "412x915 cine pressed at 4.8 s: its text, shown 1 s later, shown 5.5 s later",
+  [
+   "❚❚ cine",
+   true,
+   false
+  ]
+ ],
+ [
+  "412x915 the number during cine",
+  [
+   "1 / 3",
+   "2 / 3",
+   "3 / 3"
+  ]
+ ],
+ [
+  "412x915 a tap during cine: cine text, shown",
+  [
+   "▶ cine",
+   true
+  ]
+ ],
+ [
+  "412x915 a press where cine was, after the panel went: gone first, cine text, shown",
+  [
+   true,
+   "❚❚ cine",
+   true
+  ]
+ ],
+ [
+  "412x915 the panel's controls at their centres",
+  [
+   [
+    "cine",
+    "ok",
+    94,
+    44
+   ],
+   [
+    "full",
+    "ok",
+    56,
+    44
+   ],
+   [
+    "finger",
+    "ok",
+    121,
+    44
+   ],
+   [
+    "report",
+    "ok",
+    70,
+    44
+   ],
+   [
+    "sending",
+    "ok",
+    52,
+    44
+   ]
+  ]
+ ],
+ [
+  "412x915 lossless hidden and not laid out",
+  [
+   true,
+   "none"
+  ]
+ ],
+ [
+  "412x915 full screen: entered, left by the system, pressed state, picture box same as at load",
+  [
+   true,
+   false,
+   "false",
+   true
+  ]
+ ],
+ [
+  "412x915 turned with the panel shown: shown, controls",
+  [
+   true,
+   [
+    [
+     "cine",
+     "ok",
+     243,
+     44
+    ],
+    [
+     "full",
+     "ok",
+     204,
+     44
+    ],
+    [
+     "finger",
+     "ok",
+     270,
+     44
+    ],
+    [
+     "report",
+     "ok",
+     70,
+     44
+    ],
+    [
+     "sending",
+     "ok",
+     52,
+     44
+    ]
+   ]
+  ]
+ ],
+ [
+  "412x915 page errors",
+  []
+ ],
+ [
+  "360x740 five quick taps, shown after each",
+  "true false true false true"
+ ],
+ [
+  "360x740 a tap that becomes a scroll: shown, number before and after",
+  [
+   false,
+   "1 / 3",
+   "3 / 3"
+  ]
+ ],
+ [
+  "360x740 a scroll back to where it began: shown, number before and after",
+  [
+   false,
+   "3 / 3",
+   "3 / 3"
+  ]
+ ],
+ [
+  "360x740 a jiggle under 8 px: shown",
+  true
+ ],
+ [
+  "360x740 a hold of 600 ms: shown (unchanged expected true)",
+  true
+ ],
+ [
+  "360x740 two fingers, quick and still: shown (unchanged expected true)",
+  true
+ ],
+ [
+  "360x740 a tap on the panel's own corner: shown (expected true)",
+  true
+ ],
+ [
+  "360x740 a tap 3 px above the panel, on the picture: shown (a tap on the picture hides)",
+  true
+ ],
+ [
+  "360x740 shown before the 4.8 s wait",
+  true
+ ],
+ [
+  "360x740 cine pressed at 4.8 s: its text, shown 1 s later, shown 5.5 s later",
+  [
+   "❚❚ cine",
+   true,
+   false
+  ]
+ ],
+ [
+  "360x740 the number during cine",
+  [
+   "1 / 3",
+   "2 / 3",
+   "3 / 3"
+  ]
+ ],
+ [
+  "360x740 a tap during cine: cine text, shown",
+  [
+   "▶ cine",
+   true
+  ]
+ ],
+ [
+  "360x740 a press where cine was, after the panel went: gone first, cine text, shown",
+  [
+   true,
+   "❚❚ cine",
+   true
+  ]
+ ],
+ [
+  "360x740 the panel's controls at their centres",
+  [
+   [
+    "cine",
+    "ok",
+    74,
+    44
+   ],
+   [
+    "full",
+    "ok",
+    44,
+    44
+   ],
+   [
+    "finger",
+    "ok",
+    101,
+    44
+   ],
+   [
+    "report",
+    "ok",
+    70,
+    44
+   ],
+   [
+    "sending",
+    "ok",
+    52,
+    44
+   ]
+  ]
+ ],
+ [
+  "360x740 lossless hidden and not laid out",
+  [
+   true,
+   "none"
+  ]
+ ],
+ [
+  "360x740 full screen: entered, left by the system, pressed state, picture box same as at load",
+  [
+   true,
+   false,
+   "false",
+   true
+  ]
+ ],
+ [
+  "360x740 turned with the panel shown: shown, controls",
+  [
+   true,
+   [
+    [
+     "cine",
+     "ok",
+     184,
+     44
+    ],
+    [
+     "full",
+     "ok",
+     146,
+     44
+    ],
+    [
+     "finger",
+     "ok",
+     212,
+     44
+    ],
+    [
+     "report",
+     "ok",
+     70,
+     44
+    ],
+    [
+     "sending",
+     "ok",
+     52,
+     44
+    ]
+   ]
+  ]
+ ],
+ [
+  "360x740 page errors",
+  []
+ ],
+ [
+  "915x412 five quick taps, shown after each",
+  "true false true false true"
+ ],
+ [
+  "915x412 a tap that becomes a scroll: shown, number before and after",
+  [
+   false,
+   "1 / 3",
+   "3 / 3"
+  ]
+ ],
+ [
+  "915x412 a scroll back to where it began: shown, number before and after",
+  [
+   false,
+   "3 / 3",
+   "3 / 3"
+  ]
+ ],
+ [
+  "915x412 a jiggle under 8 px: shown",
+  true
+ ],
+ [
+  "915x412 a hold of 600 ms: shown (unchanged expected true)",
+  true
+ ],
+ [
+  "915x412 two fingers, quick and still: shown (unchanged expected true)",
+  true
+ ],
+ [
+  "915x412 a tap on the panel's own corner: shown (expected true)",
+  true
+ ],
+ [
+  "915x412 a tap 3 px above the panel, on the picture: shown (a tap on the picture hides)",
+  true
+ ],
+ [
+  "915x412 shown before the 4.8 s wait",
+  true
+ ],
+ [
+  "915x412 cine pressed at 4.8 s: its text, shown 1 s later, shown 5.5 s later",
+  [
+   "❚❚ cine",
+   true,
+   false
+  ]
+ ],
+ [
+  "915x412 the number during cine",
+  [
+   "1 / 3",
+   "2 / 3",
+   "3 / 3"
+  ]
+ ],
+ [
+  "915x412 a tap during cine: cine text, shown",
+  [
+   "▶ cine",
+   true
+  ]
+ ],
+ [
+  "915x412 a press where cine was, after the panel went: gone first, cine text, shown",
+  [
+   true,
+   "❚❚ cine",
+   true
+  ]
+ ],
+ [
+  "915x412 the panel's controls at their centres",
+  [
+   [
+    "cine",
+    "ok",
+    243,
+    44
+   ],
+   [
+    "full",
+    "ok",
+    204,
+    44
+   ],
+   [
+    "finger",
+    "ok",
+    270,
+    44
+   ],
+   [
+    "report",
+    "ok",
+    70,
+    44
+   ],
+   [
+    "sending",
+    "ok",
+    52,
+    44
+   ]
+  ]
+ ],
+ [
+  "915x412 lossless hidden and not laid out",
+  [
+   true,
+   "none"
+  ]
+ ],
+ [
+  "915x412 full screen: entered, left by the system, pressed state, picture box same as at load",
+  [
+   true,
+   false,
+   "false",
+   true
+  ]
+ ],
+ [
+  "915x412 turned with the panel shown: shown, controls",
+  [
+   true,
+   [
+    [
+     "cine",
+     "ok",
+     94,
+     44
+    ],
+    [
+     "full",
+     "ok",
+     56,
+     44
+    ],
+    [
+     "finger",
+     "ok",
+     121,
+     44
+    ],
+    [
+     "report",
+     "ok",
+     70,
+     44
+    ],
+    [
+     "sending",
+     "ok",
+     52,
+     44
+    ]
+   ]
+  ]
+ ],
+ [
+  "915x412 page errors",
+  []
+ ],
+ [
+  "360x740 reports offered: ask shown, ask bottom, panel top, overlap px",
+  [
+   true,
+   668,
+   661,
+   7
+  ]
+ ],
+ [
+  "360x740 reports offered: controls",
+  [
+   [
+    "cine",
+    "ok",
+    69,
+    44
+   ],
+   [
+    "full",
+    "ok",
+    44,
+    44
+   ],
+   [
+    "finger",
+    "ok",
+    106,
+    44
+   ],
+   [
+    "report",
+    "ok",
+    70,
+    44
+   ]
+  ]
+ ],
+ [
+  "360x740 reports offered: ask's buttons",
+  [
+   [
+    "Send",
+    "ok"
+   ],
+   [
+    "Don't send",
+    "ok"
+   ]
+  ]
+ ],
+ [
+  "412x915 reports offered: ask shown, ask bottom, panel top, overlap px",
+  [
+   false,
+   false,
+   836,
+   0
+  ]
+ ],
+ [
+  "412x915 reports offered: controls",
+  [
+   [
+    "cine",
+    "ok",
+    66,
+    44
+   ],
+   [
+    "full",
+    "ok",
+    44,
+    44
+   ],
+   [
+    "finger",
+    "ok",
+    104,
+    44
+   ],
+   [
+    "report",
+    "ok",
+    70,
+    44
+   ],
+   [
+    "sending",
+    "ok",
+    52,
+    44
+   ]
+  ]
+ ],
+ [
+  "915x412 reports offered: ask shown, ask bottom, panel top, overlap px",
+  [
+   false,
+   false,
+   333,
+   0
+  ]
+ ],
+ [
+  "915x412 reports offered: controls",
+  [
+   [
+    "cine",
+    "ok",
+    236,
+    44
+   ],
+   [
+    "full",
+    "ok",
+    208,
+    44
+   ],
+   [
+    "finger",
+    "ok",
+    273,
+    44
+   ],
+   [
+    "report",
+    "ok",
+    70,
+    44
+   ],
+   [
+    "sending",
+    "ok",
+    52,
+    44
+   ]
+  ]
+ ],
+ [
+  "360x740 strip reports offered: ask shown, ask bottom, panel top, overlap px",
+  [
+   true,
+   660,
+   579,
+   81
+  ]
+ ],
+ [
+  "360x740 strip reports offered: controls",
+  [
+   [
+    "cine",
+    "covered by ask-send",
+    96,
+    44
+   ],
+   [
+    "full",
+    "covered by ask-keep",
+    67,
+    44
+   ],
+   [
+    "finger",
+    "covered by ask",
+    133,
+    44
+   ],
+   [
+    "report",
+    "ok",
+    70,
+    44
+   ]
+  ]
+ ],
+ [
+  "360x740 strip reports offered: ask's buttons",
+  [
+   [
+    "Send",
+    "ok"
+   ],
+   [
+    "Don't send",
+    "ok"
+   ]
+  ]
+ ],
+ [
+  "360x740 strip reports offered: strip box, panel bottom",
+  [
+   {
+    "x": 0,
+    "y": 732,
+    "width": 360,
+    "height": 8,
+    "top": 732,
+    "right": 360,
+    "bottom": 740,
+    "left": 0
+   },
+   732
+  ]
+ ],
+ [
+  "412x915 strip reports offered: ask shown, ask bottom, panel top, overlap px",
+  [
+   false,
+   false,
+   754,
+   0
+  ]
+ ],
+ [
+  "412x915 strip reports offered: controls",
+  [
+   [
+    "cine",
+    "ok",
+    113,
+    44
+   ],
+   [
+    "full",
+    "ok",
+    85,
+    44
+   ],
+   [
+    "finger",
+    "ok",
+    150,
+    44
+   ],
+   [
+    "report",
+    "ok",
+    70,
+    44
+   ],
+   [
+    "sending",
+    "ok",
+    52,
+    44
+   ]
+  ]
+ ],
+ [
+  "412x915 strip reports offered: strip box, panel bottom",
+  [
+   {
+    "x": 0,
+    "y": 907,
+    "width": 412,
+    "height": 8,
+    "top": 907,
+    "right": 412,
+    "bottom": 915,
+    "left": 0
+   },
+   907
+  ]
+ ],
+ [
+  "915x412 strip reports offered: ask shown, ask bottom, panel top, overlap px",
+  [
+   false,
+   false,
+   325,
+   0
+  ]
+ ],
+ [
+  "915x412 strip reports offered: controls",
+  [
+   [
+    "cine",
+    "ok",
+    130,
+    44
+   ],
+   [
+    "full",
+    "ok",
+    101,
+    44
+   ],
+   [
+    "finger",
+    "ok",
+    167,
+    44
+   ],
+   [
+    "report",
+    "ok",
+    70,
+    44
+   ],
+   [
+    "sending",
+    "ok",
+    52,
+    44
+   ]
+  ]
+ ],
+ [
+  "915x412 strip reports offered: strip box, panel bottom",
+  [
+   {
+    "x": 0,
+    "y": 404,
+    "width": 915,
+    "height": 8,
+    "top": 404,
+    "right": 915,
+    "bottom": 412,
+    "left": 0
+   },
+   404
+  ]
+ ]
+]
