@@ -1,9 +1,9 @@
 state: started
 started: 2026-12-04 00:48 UTC
-heartbeat: 2026-12-04 00:57 UTC
+heartbeat: 2026-12-04 00:59 UTC
 by: VLEwBGjT
-outputs: claude/pair-check-place (from claude/release-2026-12-03 328ddf081): 1139375a8 evaluation, 7c417798e store check, b64884e95 page
+outputs: claude/pair-check-place (from claude/release-2026-12-03 328ddf081): 1139375a8 evaluation, 7c417798e store check, b64884e95 page, 47184df8f docs
 ## Resume
-Pushed: evaluation (1139375a8); scripts/pair-check.mjs + test + demo-series.sh + gate line (7c417798e, 11 mutants killed); the page's paint gate removed,
-a refused pair leaves the view (b64884e95; controller test replaced and mutated; demo-check.mjs heldPair rewritten, not yet run).
-Next: try demo-check on a built pair (ingest/tools.sh, demo-series.sh us_cine_smoke or a DBT set); README/ARCHITECTURE lines; line doc; gate; draft PR; review row.
+Pushed: evaluation, store check (11 mutants killed), page (gate removed; controller test mutated), docs (README, ARCHITECTURE, design.md/.html, line doc).
+Running: ingest/tools.sh + cargo build + scripts/demo-series.sh SCRATCH/demo usb_cine, for client/viewer/demo-check.mjs's held-pair passes.
+Next: demo-check on usb_cine-q8-g8; gate --quick; append PAIR-CHECK-PLACE-REVIEW; done. No PR: the row's output says not merged, branch from main once the release is in it (this one is from the release's tip).
