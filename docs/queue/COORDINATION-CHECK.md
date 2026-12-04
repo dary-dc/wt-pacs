@@ -181,3 +181,13 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: PHONE-BUILD-M5-REVIEW, WT-STATUS and PAINT-EDGE-ROW (latest 12:00) will pass it: the first waits on its PR opened by hand, the other two are taken last. PR-BASES and DEMO-DEPLOY wait on PR 487's merge.
 * Open PRs: 486, 487, 489, 490 and 473, 480 to 485 each have a reviewing row; every review naming a blocker has its fix rows. `queue-2026-12-05.md` rows start 12-05 00:00.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-04 11:55 UTC
+* Done since 09:55: LIST-ON-SCREEN (a design), OPEN-DIAL-FIRST (PR 491 into `main`), PAIR-CHECK-PLACE-FIX (B1, B2 closed), CLIP-RATE-REVIEW (no blocker), OPEN-DIAL-FIRST-REVIEW (B1; fix rows), EXACT-LEVERS, EXACT-LEVERS-REVIEW (B1; fix rows).
+* `main` still `cf8e0176a`; `claude/release-2026-12-03` still `1d02a7188` (02:04), nothing merged after Amendment 16 closed it. PR 487 ready, waits for the owner's word by its number; 486 and 490 reviewed with no blocker, each waits for it too.
+* For the next release, reviewed with no blocker: `claude/full-screen`, `claude/lossless-lost`, `claude/report-first-picture`, `claude/clip-rate`, `claude/phone-screen` (a design); review due: `claude/pair-check-place`; fix due: `claude/open-dial-first`, `claude/exact-levers`. None merged.
+* Running: LIST-PRELOAD (cell running, last commit 11:34). No `started` row is 2 h without a commit.
+* Due, unclaimed: OPEN-DIAL-FIRST-FIX, EXACT-LEVERS-FIX, PAIR-CHECK-PLACE-FIX-REVIEW (latest 22:00), ROUND-PLAN-REVALIDATE-REVIEW and MIDDLE-PHONE-BENCH-REVIEW (20:00), LIST-ON-SCREEN-REVIEW; at three workers an hour they fit, so no row moved.
+* At risk: PHONE-BUILD-M5-REVIEW, WT-STATUS and PAINT-EDGE-ROW pass their 12:00 latest unclaimed (the first still waits on its PR opened by hand). PR-BASES and DEMO-DEPLOY wait on PR 487's merge.
+* Open PRs: 486, 487, 489, 490, 491 and 473, 480 to 485 each have a reviewing row; every review naming a blocker has its fix rows.
+* Changed: LIST-ON-SCREEN-REVIEW appended after LIST-ON-SCREEN, its brief at the end (the design had no reviewing row). Nothing held, nothing marked stalled, no other row moved, no status file removed.
