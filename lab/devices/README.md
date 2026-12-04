@@ -149,8 +149,8 @@ ms from the gesture's start on the view worker's clock (`asks` as `[slice, at]`,
 judge again; the slices asked, in order, and any the gesture itself passed over; the slices asked and never painted (a decoder behind the
 hand: today's design, counted, not judged). **An ask is shown** when a paint of its slice begins while it is still the newest ask; one
 overtaken first was passed, not waiting, and a paint of that slice on a later pass is not its wait. Per gesture: how many asks were shown
-of how many, the median and longest wait from a shown ask to its paint, and the longest the picture stood still between the first ask and the
-last (no paint landed while slices were being asked). Then the refreshes where the line named another slice than the one painted, and the
+of how many, the median and longest wait from a shown ask to its paint, and the longest the picture stood still while the screen was behind
+the hand (the newest ask not yet painted, and no paint landing; a finger resting with nothing asked is not counted). Then the refreshes where the line named another slice than the one painted, and the
 two at rest; the slice the hand reached (touch.js's rule, 8 CSS px a slice) against the one shown; page errors; the page's JavaScript heap at
 its start and end. `summary.json`: the phone's battery temperature and **the viewer's own renderer** at the start and the end: its process
 id, from the browser's trace of the tab's frames (`TracingStartedInBrowser`), and that one process's PSS and RSS from `dumpsys meminfo PID`,

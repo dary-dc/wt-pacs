@@ -83,9 +83,21 @@ class Judge(unittest.TestCase):
         r = finger.judge(kept([(1, 0), (2, 10)], [(1, 25, 5), (2, 45)], rest(2)), 0, {"slice": 2})
         self.assertEqual((r["shown"], r["waitMs"]["longest"]), ([2, 2], 35))
 
-    def test_the_picture_still_the_longest_between_paints_while_slices_are_asked(self):
+    def test_the_picture_still_the_longest_while_the_newest_ask_is_not_yet_painted(self):
         r = finger.judge(kept([(1, 0), (2, 100), (3, 700)], [(1, 20), (3, 720)], rest(3)), 0, {"slice": 3})
-        self.assertEqual(r["stillMs"], 680)
+        self.assertEqual(r["stillMs"], 620)
+
+    def test_the_longest_stretch_counts_not_the_last(self):
+        r = finger.judge(kept([(1, 0), (2, 10)], [(1, 500), (2, 520)], rest(2)), 0, {"slice": 2})
+        self.assertEqual(r["stillMs"], 500)
+
+    def test_an_ask_of_the_slice_already_painted_is_not_behind(self):
+        r = finger.judge(kept([(1, 0), (1, 500), (2, 1000)], [(1, 20), (2, 1030)], rest(2)), 0, {"slice": 2})
+        self.assertEqual(r["stillMs"], 30)
+
+    def test_a_finger_resting_with_nothing_asked_is_not_the_picture_stuck(self):
+        r = finger.judge(kept([(1, 0), (2, 2000)], [(1, 20), (2, 2030)], rest(2)), 0, {"slice": 2})
+        self.assertEqual(r["stillMs"], 30)
 
     def test_the_times_of_asks_and_paints_are_kept_from_the_gesture_s_start(self):
         k = {**kept([(1, 1000)], [(1, 1020)], rest(1)), "since": 990}

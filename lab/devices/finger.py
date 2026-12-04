@@ -123,12 +123,21 @@ def served(shows, paints):
 
 
 def still_ms(shows, paints):
-    """The longest the picture stood still between the first ask and the last: no paint landed, the hand still moving."""
-    if len(shows) < 2:
-        return None
-    first, last = shows[0][1], shows[-1][1]
-    marks = [first] + sorted(p[1] for p in paints if first < p[1] < last) + [last]
-    return round(max(b - a for a, b in zip(marks, marks[1:])))
+    """The longest the picture stood still while the screen was behind the hand: the newest ask not yet painted, and no paint landing."""
+    events = sorted([(at, "ask", i) for i, at, _ in shows] + [(p[1], "paint", p[0]) for p in paints])
+    newest = shown = since = None
+    longest = 0
+    for at, kind, i in events:
+        if kind == "ask":
+            newest = i
+            if since is None and newest != shown:
+                since = at
+        else:
+            if since is not None:
+                longest = max(longest, at - since)
+                since = at if i != newest else None
+            shown = i
+    return round(longest) if shows else None
 
 
 def judge(kept, start, expect):
