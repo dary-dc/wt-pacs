@@ -8,7 +8,7 @@ usage: python3 floors.py EXACT_BYTES BACKLOG_BYTES [IN_FLIGHT_BYTES]
 import sys
 
 IW, WIDE = 12_000, 38_400
-CELLS = [(18, 46, 20), (18, 46, 800)]
+CELLS = [(18, 46, 20), (18, 46, 800), (18, 46, 0)]
 
 
 def transfer(f, rate, rtt, cwnd):
