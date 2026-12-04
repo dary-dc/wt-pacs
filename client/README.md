@@ -694,7 +694,9 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
 * **The status line.** It shows the frame, the client, frames received, exact, not exact and *no digest*, the frames per route, the
   codec, the renderer (marked software when it is), the fill's time, and the last error by name. A tap
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
-  (`viewer/screen.js` `unfoldOnTap`).
+  (`viewer/screen.js` `unfoldOnTap`). On a screen 600 CSS px wide or less the folded bar wraps: the status line a row of its own above the
+  controls, which wrap below as they fit, and the picture, the strip's line, the slider and the report's question end where the bar starts
+  (`--bar`, its height, set by `viewer.js` while folded; unfolded, the bar lies over the picture as before). Wider, the bar is one line as before.
 * **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
   in the view worker). The window's frames held of those it wants and how many lie decoded ahead in the reading
   direction (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the frames the
@@ -770,7 +772,10 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
   takes any frame off the wire or holds one not read from the cache; after the corruption, any frame but that one off
   the wire, or any readback off;
 * with `--pair`, the same series in the other codec painting a different readback;
-* with `--cine`, a cine that did not move.
+* with `--cine`, a cine that did not move;
+* with `--phones`, at 320 and 412 CSS px (iPhone SE's width and a Pixel 7), the strip off and on, the folded bar with the series
+  link, the lossless and finger buttons and the send box shown by style: a control off the screen, a status line narrower than its
+  `frame N of M`, or the picture, the slider or the strip's line running under the bar, each still so after 5 s.
 
 Headless Firefox has no WebGL: on a host without a display, run the check under `xvfb-run` with a software GL
 (Mesa's llvmpipe), and it runs Firefox windowed. The run here used conda-forge's `firefox-157.0.1-hee9eb32_0` and

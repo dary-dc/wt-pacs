@@ -2,7 +2,7 @@
 // exact, drawn page failed by name. client/README.md §The viewer
 //
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
-//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs] [--metrics] [--strip]
+//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs] [--metrics] [--strip] [--phones]
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry,
 //     and a reopen on demand whose `?strip=1` shows the frames not asked as kept
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
@@ -204,13 +204,9 @@ async function barOnPhones(name, url) {
       if (strip) page.searchParams.set("strip", "1");
       await tab.goto(page.href);
       await tab.waitForFunction(() => /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
-      await tab.evaluate(() => {
-        for (const id of ["list", "lossless", "finger", "sending"]) document.getElementById(id).hidden = false;
-      });
-      // The picture follows the bar a frame after each change, and the strip's counts still grow: wait for it; a check that fails waits its 5 s.
-      await tab.waitForFunction(() => document.getElementById("view").getBoundingClientRect().bottom <= document.getElementById("bar").getBoundingClientRect().top + 0.5,
-        null, { timeout: 5000 }).catch(() => {});
-      const r = await tab.evaluate(() => {
+      // The page hides these by state, the lossless button on each picture: shown by style, they stay.
+      await tab.addStyleTag({ content: "#list, #lossless, #finger, #sending { display: inline-block !important; }" });
+      const measure = () => tab.evaluate(() => {
         const box = (id) => document.getElementById(id).getBoundingClientRect();
         const status = document.getElementById("status");
         const frame = status.textContent.split(" · ")[0];
@@ -219,12 +215,15 @@ async function barOnPhones(name, url) {
         const need = ruler.getBoundingClientRect().width;
         ruler.remove();
         const bar = box("bar");
-        const off = [...document.getElementById("bar").children].filter((e) => !e.hidden).map((e) => [e.id, e.getBoundingClientRect()])
+        const off = [...document.getElementById("bar").children].filter((e) => getComputedStyle(e).display !== "none").map((e) => [e.id, e.getBoundingClientRect()])
           .filter(([, b]) => b.left < 0 || b.right > innerWidth + 0.5 || b.top < bar.top - 0.5 || b.bottom > innerHeight + 0.5)
           .map(([id, b]) => `${id} ${Math.round(b.left)}-${Math.round(b.right)}`);
         return { width: innerWidth, frame, need: Math.ceil(need), has: Math.floor(box("status").width), off,
           under: ["view", "slice", ...(document.body.classList.contains("strip") ? ["strip"] : [])].filter((id) => box(id).bottom > bar.top + 0.5).map((id) => `${id} ends at ${Math.round(box(id).bottom)}, the bar starts at ${Math.round(bar.top)}`) };
       });
+      // The picture follows the bar a frame after each change, and the strip's counts and a late glyph still grow it: a check that fails retries for 5 s.
+      let r = await measure();
+      for (const end = Date.now() + 5000; (r.off.length || r.has < r.need || r.under.length) && Date.now() < end; r = await measure()) await tab.waitForTimeout(100);
       const at = `${name}, the bar at ${r.width} px${strip ? " with ?strip=1" : ""}`;
       say(at, !r.off.length, `off screen: ${r.off.join(", ")}`);
       say(at, r.has >= r.need, `"${r.frame}" needs ${r.need} px and the status line has ${r.has}`);
