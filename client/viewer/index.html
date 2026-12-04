@@ -62,6 +62,8 @@
     body.strip #view { inset: 0 0 calc(var(--bar, 2.2em) + 8px) 0; height: calc(100% - var(--bar, 2.2em) - 8px); }
     #strip { bottom: var(--bar, 2.2em); }
     #slice, #ask { bottom: calc(var(--bar, 2.2em) + 0.6em); }
+    /* Hidden by each picture's quality, the lossless button keeps its place, so the bar does not move the picture. */
+    body.paired #lossless[hidden] { display: block; visibility: hidden; }
   }
 </style>
 </head>

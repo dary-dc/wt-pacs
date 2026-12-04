@@ -230,6 +230,22 @@ async function barOnPhones(name, url) {
       say(at, !r.under.length, `under the bar: ${r.under.join(", ")}`);
       await tab.context().close();
     }
+    // A paired series behind the series link: the lossless button comes and goes with each picture's quality.
+    for (const width of [320, 390]) {
+      const tab = await (await browser.newContext({ viewport: { width, height: 760 }, hasTouch: true, isMobile: true })).newPage();
+      await tab.goto(url);
+      await tab.waitForFunction(() => /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
+      const heightWith = (shown) => tab.evaluate(async (shown) => {
+        document.body.classList.add("paired");
+        document.getElementById("list").hidden = false;
+        document.getElementById("lossless").hidden = !shown;
+        for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame);
+        return document.getElementById("view").clientHeight;
+      }, shown);
+      const hidden = await heightWith(false), shown = await heightWith(true), again = await heightWith(false);
+      say(`${name}, the picture at ${width} px with the series link`, hidden === shown && shown === again, `${hidden} px high with the lossless button hidden, ${shown} shown, ${again} hidden again`);
+      await tab.context().close();
+    }
   } finally {
     await browser.close();
   }

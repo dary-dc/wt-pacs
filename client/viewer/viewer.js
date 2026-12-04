@@ -225,6 +225,7 @@ const pair = await pairing.catch((e) => {
   throw e;
 });
 sliceEl.hidden = false;
+document.body.classList.toggle("paired", Boolean(pair));
 if (pair) connectExact();
 
 /** `?metrics=1`: the live panel, polled once a second, the poll after the last one's answer; a failed poll is shown and the next one tried. */
