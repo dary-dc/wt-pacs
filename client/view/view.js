@@ -43,7 +43,7 @@ export class View {
       watch?.(data, "view");
       if (data.kind === "event") {
         // The cine runs on the view worker's clock, so while it plays the page's current frame is the one it painted.
-        if (this.#playing && (data.type === "shown" || data.type === "withheld")) this.current = data.i;
+        if (this.#playing && ["shown", "withheld", "waiting"].includes(data.type)) this.current = data.i;
         return void emit(data.type, data);
       }
       const r = this.#replies.get(data.id);

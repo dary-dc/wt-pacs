@@ -33,13 +33,14 @@ assert.deepEqual(labelOf("optimal"), { className: "optimal", text: "AV1 view" })
 assert.deepEqual(labelOf("asking"), { className: "asking", text: "AV1 view · fetching lossless…" });
 assert.deepEqual(labelOf("lossless"), { className: "lossless", text: "✓ Lossless" });
 assert.deepEqual(labelOf("failed"), { className: "failed", text: "Lossless check failed · AV1 view shown" });
+assert.deepEqual(labelOf("waiting"), { className: "waiting", text: "Not ready · lossless asked again when connected" });
 
 /** No label word claims a quality the view cannot back, nor calls it lossy (visually-lossless 1 and 2, Amendment 1): only the exact frame's says Lossless. */
-for (const q of ["optimal", "asking", "failed"]) assert.doesNotMatch(labelOf(q).text, /optimal|quality|lossy|visually|✓/i);
+for (const q of ["optimal", "asking", "failed", "waiting"]) assert.doesNotMatch(labelOf(q).text, /optimal|quality|lossy|visually|✓/i);
 
 /** The button is there only where a press asks something: never while the exact frame is asked or shown, nor on a series without a pair. */
 for (const q of ["optimal", "failed"]) assert.equal(losslessAskable(q), true);
-for (const q of ["lossless", "asking", null]) assert.equal(losslessAskable(q), false);
+for (const q of ["lossless", "asking", "waiting", null]) assert.equal(losslessAskable(q), false);
 assert.deepEqual(labelOf(null), { className: "", text: "" });
 
 /** A tap unfolds the status bar and the next tap folds it; a mouse click leaves it as it is, so the desktop is unchanged. */
