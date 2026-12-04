@@ -141,14 +141,20 @@ lab/devices/finger.sh dry              the first half in headless Chromium at 41
 **The first half** sends real touch events over the phone's DevTools port (`Input.dispatchTouchEvent`), each with its outcome written
 before it runs: a slow drag, a quick one, past the last and the first slice, a zigzag, a pinch, a second finger landing during a drag, the
 window/level button, a *Lossless* slice left and come back to. **The second half** prints one instruction at a time; Enter, do it, Enter.
-Then the questions only a hand can answer, typed into the terminal.
+Before each instruction the script sets the slice it starts from (`finger.go`, a step to it), and says which, so every instruction can be
+done as written. Then the questions only a hand can answer, typed into the terminal.
 
-**A gesture's record** (`target/finger-<device>/rows.jsonl`, a row a gesture): the touches and their times; the slices asked, in order, and
-any the gesture itself passed over; the slices asked and never painted (a decoder behind the hand: today's design, counted, not judged);
-the median and longest wait from an ask to its paint, on the view worker's clock; the refreshes where the line named another slice than the
-one painted, and the two at rest; the slice the hand reached (touch.js's rule, 8 CSS px a slice) against the one shown; page errors; the
-page's JavaScript heap at its start and end. `summary.json`: the phone's battery temperature and its Chrome renderers' memory (PSS) at the
-start and the end. Each line ends *as designed*, *not as designed* (with why) or, for the hand, *only you can say*. Rows are stripped of any
+**A gesture's record** (`target/finger-<device>/rows.jsonl`, a row a gesture): the touches and their times; every ask and every paint,
+ms from the gesture's start on the view worker's clock (`asks` as `[slice, at]`, `paints` as `[slice, begun, drawn]`), so a later read can
+judge again; the slices asked, in order, and any the gesture itself passed over; the slices asked and never painted (a decoder behind the
+hand: today's design, counted, not judged). **An ask is shown** when a paint of its slice begins while it is still the newest ask; one
+overtaken first was passed, not waiting, and a paint of that slice on a later pass is not its wait. Per gesture: how many asks were shown
+of how many, the median and longest wait from a shown ask to its paint, and the longest the picture stood still between the first ask and the
+last (no paint landed while slices were being asked). Then the refreshes where the line named another slice than the one painted, and the
+two at rest; the slice the hand reached (touch.js's rule, 8 CSS px a slice) against the one shown; page errors; the page's JavaScript heap at
+its start and end. `summary.json`: the phone's battery temperature and **the viewer's own renderer** at the start and the end: its process
+id, from the browser's trace of the tab's frames (`TracingStartedInBrowser`), and that one process's PSS and RSS from `dumpsys meminfo PID`,
+read once. Each line ends *as designed*, *not as designed* (with why) or, for the hand, *only you can say*. Rows are stripped of any
 address before they are kept.
 
 ## The hardware-decode probe
