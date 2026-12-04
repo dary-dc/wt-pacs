@@ -1,7 +1,14 @@
-state: started
+state: done
 started: 2026-12-04 05:06 UTC
-heartbeat: 2026-12-04 05:13 UTC
+heartbeat: 2026-12-04 05:27 UTC
 by: Zy4eP5Qn
-outputs: claude/report-first-picture (from claude/release-2026-12-03, Amendment 16)
+outputs: claude/report-first-picture at 5c0a509a8, from claude/release-2026-12-03 1d02a7188 (Amendment 16); no PR, for the next release, not merged; REPORT-FIRST-PICTURE-REVIEW appended
+## Result
+1. **The report's two first times, schema 2.** `firstPictureMs` is now the first picture painted, whatever it is (the AV1 view, a resolution preview, an exact frame); `firstExactMs` is the first exact frame painted (on the view's delivery, the first *Lossless* press's; null without one). Each `shown` event carries its draw time from the dial's issue (`drawnMs`); the page stamps both from it (`shownAt`, `client/viewer/visit-report.js`). The controller's `firstShownMs` (first exact or resolution preview, the status line's and the lab harnesses') is unchanged.
+2. **Schema 1 to 2**: ADR `docs/adr/telemetry-in-production.md` §8 (both rows, and what a schema 1 line means); the host's filter (`deploy/nginx/wt-pacs.conf.template`) keeps lines starting `{"schema":1,` or `{"schema":2,` so a page loaded before the deploy still lands; `deploy/README.md` §Visit reports; `lab/visit-report/check.mjs` and `cost.mjs`.
+3. **Tests first, mutated (*measured*).** Two unit tests red before the code; 7 mutants killed (exact taken as truthy, the old meaning, last instead of first, the field dropped, schema not stepped, the draw time from the exact stamp, not from the issue). End to end, `lab/visit-report/check.mjs` green through the template's nginx and headless Chromium (`lab/visit-report/rows/check-1204-schema2.txt`: first 149 ms, first exact 149 ms on the exact grey series); schema 3 not kept, schema 1 kept. The old filter as a mutant: every report lost, 6+ checks fail. `scripts/gate.sh --quick` green (its usual skips: numpy, lavapipe, fetched stacks, Firefox).
+Fixtures and limits: one 4-core container, loopback, headless Chromium on SwiftShader; a synthetic exact series of the contract's 16-bit grey frame, so the view's delivery (where the two times differ) is covered by unit tests only, not by a real visit; no phone; nothing timed (no frame-path change: one subtraction a paint).
+
+**For the owner.** The visit report had one time called "first picture", but it really measured the first *lossless* picture. On the normal setting the viewer shows a compressed view first and a lossless one only when someone presses *Lossless*, so that number was empty or measured the press, not how fast the study opened. Now the report has two numbers: `firstPictureMs`, when anything first appeared on screen, which is what a reader feels; and `firstExactMs`, when the first lossless frame appeared. Because a field changed its meaning, the report's version went from 1 to 2, and the server's filter now accepts both, so a browser tab opened before an update still gets its report saved. Nothing changes on screen and nothing is slower. It waits for its review and the next release.
 ## Resume
-Pushed on claude/report-first-picture: code (tests first, 7 unit mutants killed), ADR/deploy/nginx/lab check (schema 2; host keeps 1 and 2), line doc, lab/visit-report/check.mjs green end to end (rows/check-1204-schema2.txt), the old filter as a mutant fails it. REPORT-FIRST-PICTURE-REVIEW appended. Next: scripts/gate.sh --quick (running), then state done with the result.
+Done. Next: REPORT-FIRST-PICTURE-REVIEW.
