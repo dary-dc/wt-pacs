@@ -1,0 +1,2 @@
+N1 stillMs 1950 (the rule as written: 50)
+N2 shown [3, 4] (expected [3, 4])
