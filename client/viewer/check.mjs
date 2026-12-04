@@ -190,28 +190,41 @@ async function stripOnAPhone(name, url) {
 }
 
 /**
- * The folded bar at 320 to 430 CSS px, strip off and on, with every control it can hold shown: each lies within the
- * screen, `frame N of M` reads whole, neither the picture nor the slider runs under the bar, and the full-screen
- * control costs the picture no height.
+ * A touch screen at 320 to 430 CSS px and both landscapes, strip off and on: the bar is a panel a tap shows, every control
+ * it can hold within the screen, 40 px or more to touch and clear of the slider; `frame N of M` reads whole; the slice's
+ * number lies over the picture; the picture's box is the same before, during and after the panel, and the strip's line
+ * never under it; a scroll and a pinch neither show nor hide it; full screen entered from it. docs/design/phone-screen.md
+ * `--shots DIR` saves each screen, panel shown and hidden.
  */
 async function barOnPhones(name, url) {
   const playwright = createRequire(import.meta.url)("playwright");
   const browser = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const shots = arg("--shots");
+  const sizes = [[320, 760], [360, 740], [390, 760], [412, 915], [430, 760], [740, 360], [915, 412]];
   try {
-    for (const width of [320, 360, 390, 412, 430]) for (const strip of [false, true]) {
-      const tab = await (await browser.newContext({ viewport: { width, height: 760 }, hasTouch: true, isMobile: true })).newPage();
+    for (const [width, height] of sizes) for (const strip of [false, true]) {
+      const tab = await (await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true })).newPage();
       const page = new URL(url);
       if (strip) page.searchParams.set("strip", "1");
       await tab.goto(page.href);
       await tab.waitForFunction(() => /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
+      const at = `${name}, a touch screen at ${width} × ${height}${strip ? " with ?strip=1" : ""}`;
+      say(at, await tab.evaluate(() => document.body.classList.contains("tap")), "the page did not take the touch screen's layout");
+      const picture = () => tab.evaluate(async () => {
+        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+        return JSON.stringify(document.getElementById("view").getBoundingClientRect());
+      });
+      const shown = () => tab.evaluate(() => getComputedStyle(document.getElementById("bar")).display !== "none");
+      const shoot = (what) => shots && tab.screenshot({ path: path.join(shots, `${width}x${height}${strip ? "-strip" : ""}-${what}.png`) });
+      const before = await picture();
+      say(at, !(await shown()), "the panel is shown before any tap");
+      await shoot("hidden");
+      await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
+      say(at, await shown(), "a tap on the picture did not show the panel");
+      await shoot("tapped");
       // The page hides these by state, the lossless button on each picture: shown by style, they stay.
-      await tab.addStyleTag({ content: "#list, #lossless, #finger, #sending { display: inline-block !important; }" });
-      const pictureWith = (full) => tab.evaluate(async (full) => {
-        document.getElementById("full").hidden = !full;
-        for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame);
-        return document.getElementById("view").clientHeight;
-      }, full);
-      const [without, withFull] = [await pictureWith(false), await pictureWith(true)];
+      await tab.addStyleTag({ content: "#list, #lossless, #finger, #sending, #full { display: inline-flex !important; }" });
+      const during = await picture();
       const measure = () => tab.evaluate(() => {
         const box = (id) => document.getElementById(id).getBoundingClientRect();
         const status = document.getElementById("status");
@@ -220,21 +233,67 @@ async function barOnPhones(name, url) {
         status.after(ruler);
         const need = ruler.getBoundingClientRect().width;
         ruler.remove();
-        const bar = box("bar");
-        const off = [...document.getElementById("bar").children].filter((e) => getComputedStyle(e).display !== "none").map((e) => [e.id, e.getBoundingClientRect()])
+        const [bar, slice, number] = ["bar", "slice", "number"].map(box);
+        const shownKids = [...document.getElementById("bar").children].filter((e) => getComputedStyle(e).display !== "none");
+        const off = shownKids.map((e) => [e.id, e.getBoundingClientRect()])
           .filter(([, b]) => b.left < 0 || b.right > innerWidth + 0.5 || b.top < bar.top - 0.5 || b.bottom > innerHeight + 0.5)
           .map(([id, b]) => `${id} ${Math.round(b.left)}-${Math.round(b.right)}`);
-        return { width: innerWidth, frame, need: Math.ceil(need), has: Math.floor(box("status").width), off,
-          under: ["view", "slice", ...(document.body.classList.contains("strip") ? ["strip"] : [])].filter((id) => box(id).bottom > bar.top + 0.5).map((id) => `${id} ends at ${Math.round(box(id).bottom)}, the bar starts at ${Math.round(bar.top)}`) };
+        const hidden = shownKids.filter((e) => {
+          const b = e.getBoundingClientRect();
+          return !e.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2));
+        }).map((e) => e.id);
+        const small = shownKids.filter((e) => e.matches("button, a")).map((e) => [e.id, e.getBoundingClientRect()])
+          .filter(([, b]) => b.width < 40 || b.height < 40).map(([id, b]) => `${id} ${Math.round(b.width)} × ${Math.round(b.height)}`);
+        const line = document.body.classList.contains("strip") && box("strip");
+        const view = box("view");
+        const whole = view.left === 0 && view.top === 0 && view.width === innerWidth && view.height === innerHeight - (line ? 8 : 0);
+        return { frame, need: Math.ceil(need), has: Math.floor(box("status").width), off, small, hidden, whole, clear: bar.right <= slice.left + 0.5,
+          number: number.left >= 0 && number.top >= 0 && number.width > 0 && document.getElementById("number").textContent,
+          strip: !line || (line.top >= bar.bottom - 0.5 && line.bottom <= innerHeight + 0.5) };
       });
-      // The picture follows the bar a frame after each change, and the strip's counts and a late glyph still grow it: a check that fails retries for 5 s.
+      // A late glyph and the strip's counts still grow the panel: a check that fails retries for 3 s.
       let r = await measure();
-      for (const end = Date.now() + 5000; (r.off.length || r.has < r.need || r.under.length) && Date.now() < end; r = await measure()) await tab.waitForTimeout(100);
-      const at = `${name}, the bar at ${r.width} px${strip ? " with ?strip=1" : ""}`;
+      for (const end = Date.now() + 3000; (r.off.length || r.has < r.need) && Date.now() < end; r = await measure()) await tab.waitForTimeout(100);
       say(at, !r.off.length, `off screen: ${r.off.join(", ")}`);
+      say(at, !r.hidden.length, `covered where a finger would press: ${r.hidden.join(", ")}`);
+      say(at, r.whole, "the picture does not take the whole screen");
+      say(at, !r.small.length, `under 40 px to touch: ${r.small.join(", ")}`);
+      say(at, r.clear, "the panel lies over the slider");
       say(at, r.has >= r.need, `"${r.frame}" needs ${r.need} px and the status line has ${r.has}`);
-      say(at, !r.under.length, `under the bar: ${r.under.join(", ")}`);
-      say(at, without === withFull, `the picture is ${without} px high without the full-screen control and ${withFull} with it`);
+      say(at, /^\d+ \/ \d+/.test(r.number || ""), `the slice's number over the picture reads "${r.number}"`);
+      say(at, r.strip, "the strip's line lies under the panel or off the screen");
+      await shoot("shown");
+      // A scroll and a pinch on the picture, real touches, leave the panel as it is: shown here, its 5 s restarted by a touch on it first.
+      await tab.evaluate(() => document.getElementById("bar").dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" })));
+      const cdp = await tab.context().newCDPSession(tab);
+      const touch = (type, points) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+      const [cx, cy] = [width / 3, height / 2];
+      await touch("touchStart", [[cx, cy]]);
+      for (let d = 4; d <= 40; d += 4) await touch("touchMove", [[cx, cy + d]]);
+      await touch("touchEnd", []);
+      say(at, await shown(), "a scroll hid the panel");
+      await touch("touchStart", [[cx, cy], [cx + 40, cy]]);
+      for (let d = 4; d <= 40; d += 4) await touch("touchMove", [[cx - d, cy], [cx + 40 + d, cy]]);
+      await touch("touchEnd", []);
+      say(at, await shown(), "a pinch hid the panel");
+      await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
+      say(at, !(await shown()), "a second tap did not hide the panel");
+      const after = await picture();
+      say(at, before === during && during === after, `the picture's box moved: ${before}, panel shown ${during}, hidden ${after}`);
+      // Full screen from the panel, and back; then the screen turned with the panel shown.
+      await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
+      await tab.tap("#full");
+      const pressed = () => tab.evaluate(() => document.getElementById("full").getAttribute("aria-pressed"));
+      await tab.waitForFunction(() => document.getElementById("full").getAttribute("aria-pressed") === "true", null, { timeout: 3000 }).catch(() => {});
+      say(at, (await pressed()) === "true", "full screen pressed from the panel did not enter it");
+      await tab.evaluate(() => document.fullscreenElement && document.exitFullscreen());
+      await tab.waitForFunction(() => document.getElementById("full").getAttribute("aria-pressed") === "false", null, { timeout: 3000 }).catch(() => {});
+      say(at, (await pressed()) === "false", "full screen not left");
+      if (!(await shown())) await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
+      await tab.setViewportSize({ width: height, height: width });
+      const turned = await measure();
+      say(`${at}, turned`, turned.whole && !turned.off.length && !turned.hidden.length && (await shown()),
+        `turned with the panel shown: whole ${turned.whole}, off ${turned.off}, covered ${turned.hidden}`);
       await tab.context().close();
     }
     // A paired series behind the series link: the lossless button comes and goes with each picture's quality.
