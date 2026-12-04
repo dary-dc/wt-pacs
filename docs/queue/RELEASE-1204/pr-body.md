@@ -58,3 +58,5 @@ PHONE-SCREEN-BUILD was merged into this branch by its reviewer (Amendment 18; PH
 * Not timed: nothing in this row is on a frame's path except the one line of `5f66c754a`, which changes which exact ask goes out after a failed one.
 
 Fixtures and limits: `dbts_b1` (50 slices, 2560×3328, 10-bit) and `usb_cine` (64 frames, 512×512, 8-bit), made by `scripts/demo-series.sh` at Q 8 (216 s), plus the gate's 3-frame grey HTJ2K series. One 4-core x86-64 cloud container, loopback only, headless Chromium 141 on SwiftShader. The phone is emulated only (412×915 with touch, a rotation as a viewport resize, full screen without a real screen). No real link and no loss. Each part was timed by its own row; nothing is timed here against `main` or PR 487.
+
+**CI on `c299b0c32`**: gate and deploy green (14:43 UTC); mergeable, no conflict.
