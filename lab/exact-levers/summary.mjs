@@ -62,6 +62,12 @@ export function summarize(rows) {
   return { rows: rows.length, failed: rows.filter((r) => r.error || r.exact !== true).length, lines: out };
 }
 
+/** The relay's arguments as the README names the link: its rate, the round trip (twice the one-way delay), the queue. */
+export const linkLabel = (link) => {
+  const m = /--rate-kbit (\d+) --delay-ms (\d+) --queue-ms (\d+)/.exec(link);
+  return m ? `${m[1] / 1000} Mbit/s, ${2 * m[2]} ms, ${m[3]} ms` : link;
+};
+
 const fmt = (x) => (x === null || x === undefined ? "–" : x.toFixed(1));
 const d = (p) => (p ? `${fmt(p.median)} [${fmt(p.lo)}, ${fmt(p.hi)}]` : "");
 
@@ -72,6 +78,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log("| link · load · press | arm | n | total ms | Δ total | wire | Δ wire | decode | Δ decode | cut | view done | Δ view done |");
   console.log("| --- | --- | ---: | ---: | --- | ---: | --- | ---: | --- | ---: | ---: | --- |");
   for (const l of lines) {
-    console.log(`| ${l.cell.replaceAll("|", " · ")} | ${l.arm} | ${l.n} | ${fmt(l.total)} | ${d(l["totalΔ"])} | ${fmt(l.wire)} | ${d(l["wireΔ"])} | ${fmt(l.decode)} | ${d(l["decodeΔ"])} | ${l.cut} | ${fmt(l.viewDone)} | ${d(l["viewDoneΔ"])} |`);
+    console.log(`| ${[linkLabel(l.cell.split("|")[0]), ...l.cell.split("|").slice(1)].join(" · ")} | ${l.arm} | ${l.n} | ${fmt(l.total)} | ${d(l["totalΔ"])} | ${fmt(l.wire)} | ${d(l["wireΔ"])} | ${fmt(l.decode)} | ${d(l["decodeΔ"])} | ${l.cut} | ${fmt(l.viewDone)} | ${d(l["viewDoneΔ"])} |`);
   }
 }

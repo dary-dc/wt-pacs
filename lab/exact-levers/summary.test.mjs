@@ -44,3 +44,14 @@ test("a cut load's view done is its next jump's time", () => {
   assert.equal(all.cut, 1);
   assert.equal(all["viewDoneΔ"].median, 2100);
 });
+
+/** A cut load is bounded by the next jump of its own round, not of another round's load in the same arm. */
+test("a cut load's bound is its own round's next jump", () => {
+  const load = (round, arm, frames, next) => [
+    { ...row(round, arm, 100), order: 1, step: 1000, viewFrames: frames, viewDoneMs: 900 },
+    { ...row(round, arm, 100), order: 2, step: next, viewFrames: 15, viewDoneMs: 800 },
+  ];
+  const rows = [...load(0, "base", 15, 4000), ...load(0, "all", 9, 4000), ...load(1, "all", 9, 6000)];
+  const bounded = boundCut(rows).filter((r) => r.arm === "all" && r.order === 1);
+  assert.deepEqual(bounded.map((r) => r.viewDoneMs), [3000, 5000]);
+});
