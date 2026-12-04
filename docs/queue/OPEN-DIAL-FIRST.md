@@ -1,5 +1,5 @@
 state: done
-started: 2026-12-04 09:53 UTC
+started: 2026-12-04 09:46 UTC
 heartbeat: 2026-12-04 10:47 UTC
 by: Lco9fGkP
 outputs: claude/open-dial-first 1693b4b1d (from claude/release-2026-12-03 1d02a7188), draft PR 491 into main; docs/client/evidence/open-dial-first.md; rows lab/page-open/rows/list-click-1204-{run1,run2,mutant}.jsonl; harness lab/page-open/list-click.mjs
