@@ -1,9 +1,19 @@
-state: started
+state: done
 started: 2026-12-04 13:22 UTC
-heartbeat: 2026-12-04 13:38 UTC
+heartbeat: 2026-12-04 13:49 UTC
 by: T8dquftN
-outputs: (pending) claude/phone-screen-build
-## Resume
-Pushed on claude/phone-screen-build at 9976520b0: items 1 to 3 and the slice's missing mark; check.mjs --phones turned to the new rules, passing (chromium, ts, the gate's 3-frame grey series); screenshots here, `<w>x<h>[-strip]-<hidden|tapped|shown>.png` (shown: every control forced on by style).
-Done since: client/README.md's rules; desktop boxes diffed against the base at 1280, 800, 600 px: identical. Next: gate --quick running (scripts/gate.sh --quick), then done.
-Gate --quick's first run failed in finger-check.mjs (#finger now in the hidden panel); fixed at 7e97b55c2; gate --quick running again.
+outputs: claude/phone-screen-build at 7e97b55c2 (from claude/release-2026-12-04 at ee13a15c9; gate --quick green on this tree); PHONE-SCREEN-LOOK's 9cd7985f6 and 9f00e5b38 follow it on the branch, not gated by this row; screenshots in docs/queue/PHONE-SCREEN-BUILD/; no PR, nothing merged
+## Result
+
+Option A of claude/phone-screen:docs/design/phone-screen.md, on touch screens only: `matchMedia("(pointer: coarse)")` read once at load sets `body.tap`; every new rule hangs on it.
+1. The canvas takes the whole safe area and never changes size; the bar is a translucent panel over the bottom, hidden at first, clear of the slider, its controls at least 40 px; a tap on the picture shows it, the next hides it, and it goes 5 s after it came or was last touched (`screen.js` `panelOn`).
+   The tap (`touch.js`): one finger, no second one, never 8 CSS px from its landing (the largest distance), no slice stepped, lifted within 400 ms.
+2. The slice's number top left (`48 / 96`, `· …` while the slice under the hand is not yet painted, `numberOf`); the mark and `?metrics=1` under it; the quality label and slider as they were.
+3. `touch-action: none` on the page. 4. The strip's line fixed at the bottom edge, the panel above it; the report's question fixed above the panel's place.
+Tests (node): 19 tap cases and the panel's timer. Mutated: every mutant killed (distance, its boundary, the stepped condition at an end, 400 ms and its boundary, a second finger, a cancel, a mouse, the 5 s, its restart, the fold, the missing mark).
+Browser (headless Chromium, touch emulated, `check.mjs --phones`, now with 7 sizes: 320, 360, 390, 412, 430 portrait, 740 x 360, 915 x 412, strip off and on): panel hidden at first; a tap shows it; every control within the screen, 40 px, reachable at its centre; the picture's box the whole screen and the same before, during and after; a real scroll and a real pinch leave the panel; a second tap hides it; full screen entered from it and left; turned with the panel shown. Two mutants of the page (any lift a tap; the strip's line unpinned) fail it.
+`check.mjs --strip` (Pixel 7) and `finger-check.mjs` turned to the new rules, not deleted. The desktop: every visible box of the page at 1280, 800 and 600 px identical to the base (the page with no series served; the only difference is the port number in its error text). `client/README.md` states the rules.
+Fixtures and limits: the gate's 3-frame 16-bit grey series alone, no exact pair, so *Lossless* is pressed from the panel only as a reachable control (`elementFromPoint`), not as a lossless fetch; headless Chromium with SwiftShader and emulated touch, safe-area insets 0; no real phone, no iOS, no system gesture (full screen left by `exitFullscreen`).
+Left out, not half built: the first visit's "tap the picture for its controls"; a label over the picture while one finger moves window and level (the finger button in the panel says it); a tap on the strip's line still toggles the hidden panel's unfold (the counts are read from the panel). With every control forced on at 360 px the panel wraps to four rows (`360x740-shown.png`); the usual controls take two rows, about 64 px (`412x915-tapped.png`).
+
+**For the owner, in plain words.** On a phone or tablet the picture now uses the whole screen. The bar is gone until you tap the picture: then the controls appear over its bottom on a dark see-through band, and they go away on the next tap or 5 seconds after you last touched them. A tap is a short touch that never moved 8 px (the same distance that scrolls one slice), so scrolling never brings the controls up and a tap never moves a slice. The slice number, such as 48 / 96, always stays in the top-left corner, and it shows "· …" while the slice you reached has not been drawn yet. A pinch that starts on a button no longer zooms the whole page. A desktop looks exactly as before. Checked in an emulated phone browser at seven screen sizes, not yet on a real phone.
