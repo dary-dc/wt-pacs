@@ -3,6 +3,7 @@ import { built } from "/client/decode/wasm-glue.js";
 import { now } from "/client/view/clock.js";
 import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View } from "/client/view/view.js";
+import { canonical, checkDial, dialOf } from "/client/viewer/dial-link.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
 import { labelOf, losslessAskable, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
@@ -39,6 +40,13 @@ if (!lab.refused && q.has("view") && q.get("view") !== "worker") lab.refused = `
 /** `?window=v0`: frames past the memory window fetched ahead and kept coded, not decoded. docs/client/evidence/ask-model.md §12 */
 const keepAhead = q.get("window") === "v0";
 if (!lab.refused && keepAhead && q.get("fill") === "0") lab.refused = "refused: window v0 needs the fill";
+/** A dialling link's series, dialled before its metadata lands; null for any other link, or where the lab pins the transport. */
+let dial = null;
+try {
+  if (!lab.refused && lab.transport.wt_url === undefined) dial = dialOf(q, q.get("series"), location.hostname);
+} catch (e) {
+  lab.refused = e.message;
+}
 /** The viewer check's and a lab harness's: none in the product. lab/viewer/hooks.js */
 const hooks = lab.hooks;
 if (lab.refused) {
@@ -47,11 +55,17 @@ if (lab.refused) {
   throw new Error(lab.refused);
 }
 const booted = View.boot();
-const served = await globalThis.viewerMetadata;
+const fillMode = q.get("fill") !== "0";
+const options = lab.opts;
 /** Epoch ms of the page's start, for the lab's ledger: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
-const boot = { metadata: now() };
-const delivery = await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message }));
+const boot = {};
+let issuedAt = 0;
+const dialled = dial && await dialEarly(dial).catch((e) => ({ refused: `connect: ${e.message}` }));
+const served = await globalThis.viewerMetadata;
+boot.metadata = now();
+const delivery = dialled?.refused ? dialled : await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message }));
 if (delivery.refused) {
+  dialled?.downloader?.terminate();
   statusEl.textContent = `error: ${delivery.refused}`;
   hooks?.report({ error: delivery.refused });
   throw new Error(delivery.refused);
@@ -62,6 +76,7 @@ const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.
 
 /** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
 async function delivered(name, fellBack) {
+  if (dial) checkDial(dial, served, await globalThis.viewerTransportFile);
   const at = deliveryOf(served, name);
   if (!at) return { name, meta: served, transportFile: globalThis.viewerSeries.transport };
   const [m, transport] = await Promise.all([at.metadata, at.transport].map((u) => fetch(u).then((r) => {
@@ -97,16 +112,12 @@ const paintAfter = pairing.then((p) => {
   boot.pair = now();
   document.body.classList.toggle("paired", Boolean(p));
 }, () => new Promise(() => {}));
-const fillMode = q.get("fill") !== "0";
 const transport = delivery.transport ? { ...delivery.transport, client: lab.transport.client, module: lab.transport.module } : lab.transport;
-// Absolute: the downloader's worker would resolve a relative URL against its own script.
-const transportFile = new URL(delivery.transportFile, location).href;
 
 hooks?.arm(() => ({ received: progress.have, errors }));
 let progress = { have: 0, total: n, seen: { exact: 0, inexact: 0, unchecked: 0, routes: {} }, fillMs: null };
 let shown = null;
 const errors = [];
-let issuedAt = 0;
 let rendererName = "starting";
 let userVoi = null;
 let pose = FIT;
@@ -187,35 +198,49 @@ function status() {
   ].join(" · ");
 }
 
-const options = lab.opts;
-const decoder = options.decoder ?? (meta.codec === "av1"
-  ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
-  : { ...(await builds.openjph), levels });
-// By entry: a level series' level pictures have none, its wholes their frame's.
-const digests = meta.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...meta.digests.frames] : meta.digests.frames;
-const groups = meta.lossy?.g > 1 ? { groupLength: meta.lossy.g, frameCount: n } : {};
+/** What the downloader of series `m` at `url` starts with: its decoder, digests, groups and cache, and the view worker's first want. */
+async function startOf(m, url, file, levels) {
+  const decoder = options.decoder ?? (m.codec === "av1"
+    ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
+    : { ...(await builds.openjph), levels });
+  const n = m.frameCount;
+  // By entry: a level series' level pictures have none, its wholes their frame's.
+  const digests = m.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...m.digests.frames] : m.digests.frames;
+  return {
+    transport: lab.transport.module,
+    // The file follows a restarted server; a pair the lab named stays pinned. Absolute: the downloader would resolve it against its own script.
+    transportFile: lab.pinned ? undefined : new URL(file, location).href,
+    digests,
+    ...(m.lossy?.g > 1 && { groupLength: m.lossy.g, frameCount: n }),
+    ...(levels && { levels }),
+    cache: cacheOf(url, m),
+    keepAhead,
+    ...options,
+    decoder,
+    // What the page dials with: the view worker's first want, unless window v0 shapes it.
+    firstWant: !keepAhead ? wantFrom(0, n, fillMode, memoryWindow(m), m.lossy?.g) : undefined,
+  };
+}
+/** The downloader started and dialled on the link's fields alone, its own host's certificate trusted, before the view exists. */
+async function dialEarly({ url, meta: m }) {
+  const opts = await startOf(m, url, globalThis.viewerSeries.transport);
+  await lab.started?.();
+  issuedAt = boot.connect = now();
+  return View.dial(url, "", opts);
+}
 /** The downloader's cache of the series at `url`; a series re-ingested under other metadata keeps nothing. client/transport/cache.js */
-const cacheOf = (url, m) => ({ key: url, identity: JSON.stringify([m.frameCount, m.digests ?? m.lossy, m.sourceFingerprint]) });
-// A lab harness slows the CPU from here: lab/viewer/levers.js.
-await lab.started?.();
-issuedAt = now();
-boot.connect = issuedAt;
-const connectOpts = {
-  transport: transport.module,
-  // The file follows a restarted server; a pair the lab named stays pinned.
-  transportFile: lab.pinned ? undefined : transportFile,
-  digests,
-  ...groups,
-  ...(levels && { levels }),
-  cache: cacheOf(transport.wt_url, meta),
-  keepAhead,
-  ...options,
-  decoder,
-};
+function cacheOf(url, m) {
+  return { key: url, identity: canonical([m.frameCount, m.digests ?? m.lossy, m.sourceFingerprint]) };
+}
 try {
-  // What the page dials with: the view worker's first want, unless window v0 shapes it.
-  const firstWant = !keepAhead ? wantFrom(0, n, fillMode, memoryWindow(meta), meta.lossy?.g) : undefined;
-  await view.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, firstWant }, issuedAt);
+  if (dialled) await view.connect(dial.url, "", dialled.config, issuedAt, dialled);
+  else {
+    const opts = await startOf(meta, transport.wt_url, delivery.transportFile, levels);
+    // A lab harness slows the CPU from here: lab/viewer/levers.js.
+    await lab.started?.();
+    issuedAt = boot.connect = now();
+    await view.connect(transport.wt_url, transport.cert_sha256, opts, issuedAt);
+  }
 } catch (e) {
   fail(`connect: ${e.message}`);
   hooks?.failed(String(e.message));
