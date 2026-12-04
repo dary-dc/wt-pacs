@@ -81,7 +81,32 @@ never uses (+50 % of the store), unless shrunk after: `ArrayBuffer.prototype.tra
 
 ## 3 · Results
 
-*Not yet run.*
+`python3 lab/viewer/frame-copy-summary.py lab/viewer/rows/frame-copy-time.jsonl lab/viewer/rows/frame-copy-memory.jsonl` prints
+every number below. Chromium 158.0.8127.88 headless (Playwright 1.63.0), software decode, every frame on `av1-webcodecs`.
+
+**Exact.** In every cell the four arms' digests of the frames held at the fill's end are the same, frame by frame: 15, 56 and 64
+frames a cell (`dbts_b1`, `dbts_a1` cut, `usb_cine`), in each pass. No load failed.
+
+### 3.1 Pass T: a frame's time and the fill (*measured*, 8 rounds, no cine)
+
+Medians over rounds; each ratio paired within its round, the median and the rounds' range.
+
+| cell | A decode ms | A′ ÷ A | B ÷ A | C ÷ A | C ÷ B | A fill ms | B fill ÷ A | C fill ÷ B |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: |
+| `dbts_b1-q8-g1` | 258 | 1.014 [0.879–1.100] | 0.910 [0.825–1.092] | **0.452** [0.422–0.607] | **0.498** [0.400–0.594] | 1432 | 0.910 [0.810–1.067] | 0.540 [0.431–0.626] |
+| `dbts_a1-q8-g1-cut` | 66 | 0.963 [0.909–1.131] | 0.896 [0.792–1.016] | **0.440** [0.411–0.540] | **0.496** [0.475–0.586] | 1340 | 0.910 [0.781–1.024] | 0.557 [0.509–0.624] |
+| `usb_cine-q8-g8` | 12 | 1.160 [0.929–1.273] | 0.962 [0.857–1.091] | 0.558 [0.500–0.727] | 0.583 [0.545–0.667] | 266 | 1.000 [0.888–1.087] | 0.820 [0.743–1.069] |
+
+* **The native pack halves a frame's time** on both DBT cells: 258 → 122 ms a frame on `dbts_b1`, 66 → 30 on `dbts_a1`'s cut, and
+  the fill with it (1432 → 711 ms). Lower in every one of 8 rounds in every cell.
+* **The kept buffer alone** is about 9–10 % faster on the DBT cells in the median, within the rounds' spread.
+* **The A/A resolves on both DBT cells** (1.014, 0.963) and **not on the clip** (1.160): there the time verdict is *not resolved*,
+  though C was below A in every round. Its frames are 12 ms; the page's own costs dominate.
+* **Why so much more than node's 11 ms** (*theory*, not established here): `place` runs once a frame in each of three decoder
+  workers, so each worker calls it about 17 times in a fill, mostly before V8 has optimised it; node's bench (§1) called it 15
+  times in one isolate and timed the optimised loop. frame-slots §7.3 saw the same function cycle through on-stack replacement and
+  deoptimisation. A native copy has no such warm-up; the range loop that remains is the simplest loop V8 compiles.
+* **The host did not saturate**: 24 % of the 4 CPUs busy on average, the busiest second 85 % (`vmstat`, `frame-copy-vmstat-time.txt`).
 
 ## 4 · The phone's cell, ready (not run here)
 
