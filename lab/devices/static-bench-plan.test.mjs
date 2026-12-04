@@ -35,10 +35,10 @@ test("saturation is the smallest count within the band of the next; failures are
   assert.equal(reading([row("view-1", [one("view", 1, 100)], { rep: 0 }), row("view-2", [one("view", 2, 100 / (1 + SATURATION) - 0.01)], { rep: 0 })]).codecs.view.saturation, null);
 });
 
-/** The end's arm more than 15 % slower than the first repetition's reads as thermal drift; within it, not. */
+/** The end's arm more than 15 % slower than the first repetition's (not every repetition's) reads as thermal drift; within it, not. */
 test("drift compares the end's arms with the first repetition's", () => {
   const rows = [
-    row("view-1", [one("view", 1, 100)], { rep: 0 }), row("view-1", [one("view", 1, 100 * (1 + DRIFT) + 1)], { drift: true }),
+    row("view-1", [one("view", 1, 100)], { rep: 0 }), row("view-1", [one("view", 1, 200)], { rep: 1 }), row("view-1", [one("view", 1, 100 * (1 + DRIFT) + 1)], { drift: true }),
     row("view-3", [one("view", 3, 50)], { rep: 0 }), row("view-3", [one("view", 3, 50 * (1 + DRIFT) - 1)], { drift: true }),
   ];
   const d = reading(rows).codecs.view.drift;
