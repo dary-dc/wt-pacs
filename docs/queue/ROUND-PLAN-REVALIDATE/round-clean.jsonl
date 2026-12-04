@@ -1,0 +1,344 @@
+{"kind": "host", "event": "adb", "at": 1796348403971.4102, "args": ["start-server"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348403973.0474, "args": ["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348403974.1997, "args": ["shell", "settings", "put", "global", "stay_on_while_plugged_in", "7"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348403975.293, "args": ["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "code": 0, "kept": null}
+{"kind": "host", "event": "stay-on", "at": 1796348403975.3308, "was": null, "now": "", "holds": false}
+{"kind": "host", "event": "adb", "at": 1796348403976.4622, "args": ["logcat", "-d"], "code": 0, "kept": "before-round.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348403977.8887, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "block", "at": 1796348404387.7947, "block": 0, "name": "wifi"}
+{"kind": "host", "event": "adb", "at": 1796348404389.4126, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348404389.4575, "load": 0}
+{"kind": "host", "event": "load ended", "at": 1796348429215.913, "load": 0}
+{"kind": "host", "event": "adb", "at": 1796348429217.5527, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348429219.0486, "args": ["logcat", "-d"], "code": 0, "kept": "000-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348429221.0425, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348429222.2239, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348431224.6406, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348432726.5645, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348433228.88, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=0", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348433230.3726, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348433732.2913, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348434234.2422, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348434736.4175, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348435238.4524, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348435740.983, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348436242.9824, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348436745.12, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348437247.4517, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348437749.5708, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348438252.5303, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348438754.949, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348439257.0203, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348439759.197, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348440261.548, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348440763.8345, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348441266.2368, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348441768.6519, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348442270.904, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348442773.013, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796348443273.3674, "after": 0, "verdictMs": 7, "quietMs": 2007, "pid": null}
+{"kind": "host", "event": "adb", "at": 1796348443275.4226, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348443275.4817, "load": 1}
+{"kind": "host", "event": "load ended", "at": 1796348468463.128, "load": 1}
+{"kind": "host", "event": "adb", "at": 1796348468465.3677, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348468467.5986, "args": ["logcat", "-d"], "code": 0, "kept": "001-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348468469.5544, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348468471.3484, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348470474.8835, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348471977.634, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348472479.7664, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=1", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348472481.2773, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348472983.5552, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348473485.405, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348473987.239, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348474489.8984, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348474992.008, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348475494.3696, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348475996.6453, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348476498.996, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348477000.8423, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348477502.8767, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348478004.9326, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348478507.1772, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348479009.4683, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348479511.8772, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348480014.8132, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348480517.5388, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348481019.875, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348481522.0798, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348482024.42, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796348482524.9075, "after": 1, "verdictMs": 10, "quietMs": 2010, "pid": null}
+{"kind": "host", "event": "adb", "at": 1796348482526.8987, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348482526.9587, "load": 2}
+{"kind": "host", "event": "load ended", "at": 1796348507988.9976, "load": 2}
+{"kind": "host", "event": "adb", "at": 1796348507990.6658, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348507992.865, "args": ["logcat", "-d"], "code": 0, "kept": "002-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348507994.6936, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348507996.0, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348509999.4646, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348511501.698, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348512003.9006, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=2", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348512005.2378, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348512507.9182, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348513010.1128, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348513512.253, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348514014.2415, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348514516.9075, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348515019.1567, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348515521.1436, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348516024.3506, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348516526.3445, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348517028.7815, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348517530.8916, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348518032.8303, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348518534.8315, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348519037.5144, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348519539.64, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348520042.4646, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348520544.5166, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348521047.3677, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348521549.712, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796348522050.0686, "after": 2, "verdictMs": 8, "quietMs": 2009, "pid": null}
+{"kind": "host", "event": "adb", "at": 1796348522051.8508, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348522051.902, "load": 3}
+{"kind": "host", "event": "load ended", "at": 1796348546892.4727, "load": 3}
+{"kind": "host", "event": "adb", "at": 1796348546894.1912, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348546895.5818, "args": ["logcat", "-d"], "code": 0, "kept": "003-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348546896.9004, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348546898.1394, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348548901.863, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348550403.8162, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348550906.24, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=3", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348550908.0, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348551410.6143, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348551912.7466, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348552414.9705, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348552917.6538, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348553419.6658, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348553921.5322, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348554423.8906, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348554925.734, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348555427.7195, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348555929.5764, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348556431.362, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348556933.2478, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348557435.1646, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348557937.7227, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348558439.6226, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348558943.5833, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348559446.4116, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348559948.6414, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348560450.6692, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796348560951.0378, "after": 3, "verdictMs": 7, "quietMs": 2007, "pid": null}
+{"kind": "host", "event": "adb", "at": 1796348560952.9973, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348560953.0503, "load": 4}
+{"kind": "host", "event": "load ended", "at": 1796348564213.4358, "load": 4}
+{"kind": "host", "event": "adb", "at": 1796348564215.7688, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348564217.3147, "args": ["logcat", "-d"], "code": 0, "kept": "004-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348564218.4993, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348564219.735, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348566222.8828, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348567725.0679, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348568227.2356, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=4", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348568228.6836, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348568732.9553, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348569235.0422, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348569737.5427, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348570239.8865, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348570742.1655, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348571244.3108, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348571746.499, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348572248.9702, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348572751.2346, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348573254.2024, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348573756.6335, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348574258.678, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348574760.8967, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348575262.867, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348575764.8389, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348576266.842, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348576768.9014, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348577271.3237, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348577782.3718, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796348578282.8716, "after": 4, "verdictMs": 8, "quietMs": 2008, "pid": null}
+{"kind": "host", "event": "adb", "at": 1796348578284.9365, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348578284.9958, "load": 5}
+{"kind": "host", "event": "load ended", "at": 1796348581524.592, "load": 5}
+{"kind": "host", "event": "adb", "at": 1796348581526.0774, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348581527.276, "args": ["logcat", "-d"], "code": 0, "kept": "005-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348581528.6606, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348581529.903, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348583533.4597, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348585035.664, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348585538.0115, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=5", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348585539.7913, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348586041.9258, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348586544.0725, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348587046.0222, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348587548.0547, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348588050.0469, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348588552.0532, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348589054.4717, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348589556.918, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348590059.4392, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348590561.6238, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348591064.5532, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348591568.3027, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348592070.3562, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348592572.415, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348593074.2175, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348593576.5527, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348594078.468, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348594580.4043, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348595082.9268, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796348595583.3655, "after": 5, "verdictMs": 7, "quietMs": 2007, "pid": null}
+{"kind": "host", "event": "adb", "at": 1796348595585.433, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348595585.5024, "load": 6}
+{"kind": "host", "event": "load ended", "at": 1796348620502.8057, "load": 6}
+{"kind": "host", "event": "adb", "at": 1796348620504.708, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348620506.5837, "args": ["logcat", "-d"], "code": 0, "kept": "006-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348620508.218, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348620509.6506, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348622505.2493, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348622505.3484, "load": 7}
+{"kind": "host", "event": "load ended", "at": 1796348647126.6714, "load": 7}
+{"kind": "host", "event": "adb", "at": 1796348647128.6094, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348647130.6646, "args": ["logcat", "-d"], "code": 0, "kept": "007-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348647132.084, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348647133.4666, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348649128.6538, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348649128.7974, "load": 8}
+{"kind": "host", "event": "load ended", "at": 1796348673989.402, "load": 8}
+{"kind": "host", "event": "adb", "at": 1796348673991.3213, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348673992.9705, "args": ["logcat", "-d"], "code": 0, "kept": "008-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348673994.7114, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348673996.024, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348675991.784, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348675991.8767, "load": 9}
+{"kind": "host", "event": "load ended", "at": 1796348700927.549, "load": 9}
+{"kind": "host", "event": "adb", "at": 1796348700929.0835, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348700930.4744, "args": ["logcat", "-d"], "code": 0, "kept": "009-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348700931.584, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348700932.9573, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348702929.545, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348702929.7217, "load": 10}
+{"kind": "host", "event": "load ended", "at": 1796348727578.7874, "load": 10}
+{"kind": "host", "event": "adb", "at": 1796348727581.2024, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348727583.1355, "args": ["logcat", "-d"], "code": 0, "kept": "010-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348727584.9624, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348727586.5159, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348729580.7754, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348729580.882, "load": 11}
+{"kind": "host", "event": "load ended", "at": 1796348754726.7378, "load": 11}
+{"kind": "host", "event": "adb", "at": 1796348754728.7275, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348754730.1504, "args": ["logcat", "-d"], "code": 0, "kept": "011-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348754731.5537, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348754732.844, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348756728.755, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348756728.8467, "load": 12}
+{"kind": "host", "event": "load ended", "at": 1796348781798.161, "load": 12}
+{"kind": "host", "event": "adb", "at": 1796348781799.7554, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348781801.0312, "args": ["logcat", "-d"], "code": 0, "kept": "012-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348781802.591, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348781804.0076, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348783800.3857, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348783800.488, "load": 13}
+{"kind": "host", "event": "load ended", "at": 1796348809131.0107, "load": 13}
+{"kind": "host", "event": "adb", "at": 1796348809132.539, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348809133.8591, "args": ["logcat", "-d"], "code": 0, "kept": "013-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348809135.0283, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348809136.292, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348811142.3486, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348812645.2935, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348813147.8748, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=13", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348813150.0425, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348813653.6511, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348814155.861, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348814658.2183, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348815160.6228, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348815663.4353, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348816166.743, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348816669.2263, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348817171.9934, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348817675.753, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348818178.3474, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348818680.6594, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348819182.7122, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348819684.9836, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348820187.828, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348820690.3977, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348821192.9912, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348821695.3567, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348822198.3513, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348822700.724, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796348823201.2717, "after": 13, "verdictMs": 9, "quietMs": 2009, "pid": null}
+{"kind": "host", "event": "adb", "at": 1796348823203.5522, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348823203.643, "load": 14}
+{"kind": "host", "event": "load ended", "at": 1796348823522.405, "load": 14}
+{"kind": "host", "event": "adb", "at": 1796348823524.213, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348823525.9822, "args": ["logcat", "-d"], "code": 0, "kept": "014-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348823527.3938, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348823528.9072, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348825534.3284, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348827037.1592, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348827539.3674, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=14", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348827540.8613, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348828042.8308, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348828545.4888, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348829047.6443, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348829549.5557, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348830051.449, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348830553.4587, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348831055.7136, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348831557.8118, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348832059.8755, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348832561.9255, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348833063.8096, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348833565.6897, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348834068.2053, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348834570.1318, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348835072.304, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348835574.1697, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348836076.076, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348836578.3767, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348837080.7969, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796348837581.1938, "after": 14, "verdictMs": 10, "quietMs": 2010, "pid": null}
+{"kind": "host", "event": "adb", "at": 1796348837583.3901, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348837583.439, "load": 15}
+{"kind": "host", "event": "load ended", "at": 1796348837857.4634, "load": 15}
+{"kind": "host", "event": "adb", "at": 1796348837858.9368, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348837860.326, "args": ["logcat", "-d"], "code": 0, "kept": "015-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348837861.4841, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348837862.6562, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348839867.9563, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348841370.257, "args": ["shell", "am", "force-stop", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348841872.3928, "args": ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8780/next?after=15", "-e", "com.android.browser.application_id", "wtpacs.round", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348841874.2495, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348842376.3323, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348842878.3694, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348843381.088, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348843883.2185, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348844385.5469, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348844887.7114, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348845390.1736, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348845893.2708, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348846396.7483, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348846899.0454, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348847401.7556, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348847904.2407, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348848407.56, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348848910.5276, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348849413.0708, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348849915.3772, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348850417.879, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348850920.8447, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348851423.8093, "args": ["shell", "pidof", "com.android.chrome"], "code": 0, "kept": null}
+{"kind": "host", "event": "relaunch", "at": 1796348851924.3823, "after": 15, "verdictMs": 9, "quietMs": 2009, "pid": null}
+{"kind": "host", "event": "adb", "at": 1796348851927.049, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "load opened", "at": 1796348851927.125, "load": 16}
+{"kind": "host", "event": "load ended", "at": 1796348852317.0063, "load": 16}
+{"kind": "host", "event": "adb", "at": 1796348852319.427, "args": ["shell", "ps", "-A", "-o", "PID,NAME"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348852320.978, "args": ["logcat", "-d"], "code": 0, "kept": "016-after.logcat.txt"}
+{"kind": "host", "event": "adb", "at": 1796348852323.1099, "args": ["logcat", "-c"], "code": 0, "kept": null}
+{"kind": "host", "event": "adb", "at": 1796348852325.1562, "args": ["shell", "echo @meminfo; grep -E \"^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):\" /proc/meminfo\necho @psi; cat /proc/pressure/memory 2>/dev/null\necho @vmstat; grep -E \"^(pswpin|pswpout|pgmajfault) \" /proc/vmstat\necho @thermal; dumpsys thermalservice | grep -E \"Thermal Status:|mName=(SKIN|AP|BAT),\" | head -4\necho @chrome; for p in $(pgrep -f chrome); do grep -hE \"^(Name|VmRSS|VmSwap):\" /proc/$p/status 2>/dev/null | tr \"\\n\" \" \"; echo; done\necho @top; ps -A -o RSS,NAME -k -rss | head -9"], "code": 0, "kept": null}
+{"kind": "host", "event": "round ended", "at": 1796348852325.3066}
