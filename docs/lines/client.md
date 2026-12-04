@@ -529,7 +529,8 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   Schema 2 (REPORT-FIRST-PICTURE, 2026-12-04, `claude/report-first-picture` from `claude/release-2026-12-03`, for the next release): `firstPictureMs` is
   the first picture painted, whatever it is, and `firstExactMs` the first exact frame's (on the view's delivery, the first *Lossless* press's); the
   host keeps lines of schema 1 and 2. Reviewed, one blocker: the dev host kept schema 1 alone; fixed, it keeps 1 and 2 as the deploy does, with a
-  test, and the ADR's `firstExactMs` row names the exact and level deliveries (REPORT-FIRST-PICTURE-FIX). Owed: REPORT-FIRST-PICTURE-FIX-REVIEW.
+  test, and the ADR's `firstExactMs` row names the exact and level deliveries (REPORT-FIRST-PICTURE-FIX). The fix reviewed, no blocker
+  (REPORT-FIRST-PICTURE-FIX-REVIEW, 2026-12-04: the dev host and the deploy's nginx keep the same schemas, probed live); for the next release.
   The safety report for exactness failures (the 2026-11-14 decision) is not built.
 * **The reports' options** (2026-11-14, theory and a plan,
   [`../client/evidence/report-plan.md`](../client/evidence/report-plan.md)): carriers BEACON, KEEPALIVE, SESSION and
