@@ -11,14 +11,14 @@ known** where neither the repository nor a source read answers. The product asks
 | `seq_profile` | bits | layouts | what consumer chips take | what it carries here |
 | --- | --- | --- | --- | --- |
 | 0 Main | 8, 10 | 4:2:0, 4:0:0 | every AV1 decoder found takes 4:2:0 at 8 and 10 bits (S); 4:0:0 shown only on NVDEC (S); the phone's Qualcomm codec fails it (M) | every grey stream up to 10 bits: the view (10-bit 4:0:0 for `dbts_b1`, the cut for 12-bit sources) and the exact streams' tops and lows |
-| 1 High | 8, 10 | + 4:4:4 | Windows where the driver lists Profile 1 (S); no Android constant, no VA-API (S) | RGB as one 10-bit 4:4:4 RCT stream |
+| 1 High | 8, 10 | + 4:4:4, no 4:0:0 | Windows where the driver lists Profile 1 (S); no Android constant, no VA-API (S) | RGB as one 10-bit 4:4:4 RCT stream |
 | 2 Professional | 8, 10, 12 | + 4:2:2, 12-bit everything | D3D12 and Vulkan per driver, AMD VCN 4.0.0 and ≥ 5.0 (S) | the 12-bit top of a 14-bit split, an exact stream only |
 
 **Each browser, through WebCodecs** ("chip": can a page reach the hardware decoder; "4:0:0 at 10": the view as coded):
 
 | browser · platform | chip | 4:0:0 at 10 bits in hardware | from the chip | from software | known by |
 | --- | --- | --- | --- | --- | --- |
-| Chrome · Android | yes, MediaCodec, `prefer-hardware` (M: `c2.qti.av1.decoder`); `no-preference` took software at 256 × 256 (M) | **no**: configures, then `EncodingError` at flush (M) | `RGBA`, 8 bits, the device's conversion: an 8-bit full-range neutral-grey frame exact, a 10-bit one off by one on 30–75 % of samples (M) | `I420`/`I420P10`, exact, 4:0:0 as `I420` (M) | M, one phone (Galaxy S23, Chrome 157); S §12 |
+| Chrome · Android | yes, MediaCodec, `prefer-hardware` (M: `c2.qti.av1.decoder`); `no-preference` took software at 256 × 256 (M) | **no**: configures, then `EncodingError` at flush (M) | `RGBA`, 8 bits, the device's conversion: an 8-bit full-range neutral-grey frame exact, a 10-bit one off by one on 30–75 % of samples (M) | `I420`/`I420P10`, exact, 4:0:0 as `I420` at 8 bits and `I420P10` at 10 (M) | M, one phone (Galaxy S23, Chrome 157); S §12 |
 | Chrome · Windows | D3D11 where the device lists the profile (S) | no: refused before the chip (S) | 8-bit `NV12` planes; 10-bit `P010`, `format` null, `copyTo` throws (S) | dav1d, `I420P10`, exact (M on Linux, S here) | S; not run |
 | Chrome · Linux | VA-API, Main only (S) | no (S) | as Windows (S) | as Windows (M, 141 headless) | M software; S hardware |
 | Chrome · Mac | VideoToolbox, Main only, where `VTIsHardwareDecodeSupported` (S) | no (S) | 8-bit `NV12`; 10-bit asked as `420YpCbCr10BiPlanar`, which is `P010`: `format` null (S, §19.2) | as Windows (S) | S; not run |
@@ -623,6 +623,12 @@ developer documentation), and `kCMVideoCodecType_AV1` exists, but no AV1 profile
 The 10-bit output format `kCVPixelFormatType_420YpCbCr10BiPlanarFullRange` exists (S); that it is AV1's output is
 not documented (D, unverified).
 
+*Corrected 2026-12-04:* "off by default and is software when on" holds only on an iPhone with no AV1 decoder. Where
+the device has one, WebKit turns WebCodecs AV1 on for every page and decodes it in hardware through VideoToolbox, as
+§4.3's correction and §19.2 say (S, WebKit `5dbb0d4dcc9b`; Safari 17.5's notes: "Added support for WebCodecs AV1 when
+an AV1 hardware decoder is available"). Its 10-bit frame's `format` is null there too; the 4:0:0 view in hardware is
+not known.
+
 **Native, §5 confirmed for the view** with one addition: every API there returns the decoder's own planes, so a
 native viewer keeps 10 bits and can compute the reconstruction digest and `valueAt` from them (D). Android's
 `ImageFormat.YCBCR_P010`: "Each sample is represented by a 16-bit little-endian value, with the lower 6 bits set to
@@ -859,8 +865,8 @@ beside the 10-bit software one; and the line beside `prefer-software` that recor
 
 ## 19. The phone's probe, 2026-11-22
 
-*Measured, one row, by the phone round of 2026-11-22 (cell 4, exploratory); read in
-`claude/phone-run-2:docs/phone-rows/next-round-results.md` §Cell 4 and its review, brought here 2026-12-04
+*Measured, one row, by the phone round of 2026-11-22 (its hardware-decode probe, exploratory); read in
+`claude/phone-run-2:docs/phone-rows/next-round-results.md`, the probe's section, and its review, brought here 2026-12-04
 with the sources it contradicts re-read. Rows: [`hardware-probe/2026-11-22.json`](hardware-probe/2026-11-22.json),
 stripped from that branch's `raw/2026-11-22/probe/rows/rows-2026-11-22.jsonl` (the link, the dials and the battery
 dropped; each plane's comparison kept as counts).*
@@ -885,8 +891,9 @@ lossless units (`g8`, `g10`, `g8f`, `g10f` at 16 × 16 and 256 × 256, `ramp10` 
 * Painted, `ramp10` from the hardware frame: WebGL2 into `RGBA16F`, **1024 distinct values**, 0 of 65 536 exact, at
   most 2.61 codes off; into `RGBA32F` 255 values (896 exact, 4.53 off); WebGPU 261 (3 968 exact, 4.33 off). The 8-bit
   `g8f` frame painted exact on all three.
-* The first hardware decode took 36–46 ms, the next three 5.5–8.3 ms; software 2.4–6.2 ms (256 × 256: a start-up
-  cost, not a frame's).
+* At 256 × 256 the first hardware decode took 36.09–45.51 ms, the next three 5.50–8.26 ms: the first is a start-up
+  cost, not a frame's. Software, under `no-preference` and `prefer-software`, took 1.99–7.80 ms a decode at 256 × 256
+  and 1.19–8.76 ms at every size, first decodes included.
 
 §17's predictions: hardware decodes the 4:2:0 forms, **held**; "come back `BGRX`", **missed** (`RGBA`); `g8` and
 `g10` unknown, **they fail at flush**; "at most 256 values on both APIs", **missed** on WebGL2's `RGBA16F` path.
