@@ -41,7 +41,7 @@ export function dialOf(params, id, hostname) {
   const hex = [...new TextEncoder().encode(id)].map((b) => b.toString(16)).join("");
   return {
     // The server's segment is the id's bytes in hex, two digits a byte since head.js admits only ASCII ids: docs/WIRE.md §Naming the series.
-    url: `https://${hostname}:${port}/id/${hex}`,
+    url: href(`https://${hostname}:${port}/id/${hex}`),
     meta: { frameCount, width, height, bitsStored, codec: "av1", lossy: { q, g, depth, ...(cut === undefined ? {} : { bitsStored: cut }) }, sourceFingerprint: params.get("fp") },
   };
 }

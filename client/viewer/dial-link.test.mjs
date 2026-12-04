@@ -61,6 +61,9 @@ for (const wt_url of ["https://h.example/id/62312d7138", "https://h.example:443/
   checkDial(dialOf(link(dialFields(view, trustedPort(file, "h.example"))), "b1-q8", "h.example"), view, file);
 }
 
+/** A link to port 443 dials the URL as the browser spells it, the key the series' kept frames are filed under on an ordinary link to `host`. */
+assert.equal(dialOf(link(dialFields(view, 443)), "b1-q8", "h.example").url, "https://h.example/id/62312d7138");
+
 /** Two writers of the same object in another key order are the same identity. */
 assert.equal(canonical([1, { q: 8, g: 8, depth: 10 }]), canonical([1, { depth: 10, g: 8, q: 8 }]));
 

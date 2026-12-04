@@ -39,19 +39,32 @@ list again") and its downloader is ended.
   before frame 0 is shown. A series moved to another port is found by the transport file. The port is the one field
   the metadata cannot check, so the link's URL is compared with the file's `wt_url`, whether the old port is
   refused, silent or another server's. *Corrected 2026-12-04* (the review's B1): this line first read "answers the
-  dial with nothing; the re-dial reads the series' transport file as today". That held only for a silent port, after
-  the 5 s dial deadline. A refused port, the usual case, failed the first dial at once with `connect: …`, because
-  `firstDial` retries only a timeout. `lab/page-open/stale-port.mjs` opens a link to a refused port in headless
+  dial with nothing; the re-dial reads the series' transport file as today". It held for no port. *Corrected again
+  2026-12-04* (the second review's N2): the first correction said it held for a silent port after the 5 s dial deadline,
+  but in Chromium a silent port failed at 4.3 s with `Opening handshake failed`, which is not a `DialTimeoutError`, so it
+  was not re-dialled either (*measured*, loopback). A refused port, the usual case, failed the first dial at once with
+  `connect: …`, because `firstDial` retries only a timeout. `lab/page-open/stale-port.mjs` opens a link to a refused port in headless
   Chromium: at `1693b4b1d` the page said `connect: the downloader failed to start`, and with the check it says
   `refused: the link dials https://127.0.0.1:4999/…, the transport file names "https://127.0.0.1:4433/…": open the
   series from the list again`. What the link does not carry (window, rescale, the exact series' name) comes from the
   metadata, fresh, as today.
-* **A stale link costs the series' kept frames.** The downloader opens the device's cache before it dials, so that a
-  reopen asks nothing kept (`cache-plan.md` §11.6 item 3), and it opens it under the link's identity. A stale link's
-  identity is not the kept one, so `cache.js` empties the series' directory before the check refuses the link, and the
-  next open from the list fetches every frame again. Opening the cache after the check would put the dial back behind
-  the metadata, which is the round trip this link saves. So the cost is accepted and named here. It is rare (a link older
-  than its series' re-ingest), and it is recovered by one fetch.
+* **What a stale link leaves on the device.** *Corrected 2026-12-04* (the second review's N1): this line first said a
+  stale link empties the series' kept frames. The downloader opens the device's cache before it dials, so that a reopen
+  asks nothing kept (`cache-plan.md` §11.6 item 3), under the link's identity and in a directory named by the session
+  URL (`cacheOf`, `cache.js` `seriesDir`). A link older than a re-ingest at the same URL has another identity, so the
+  series' directory is emptied before the check refuses it, and the next open from the list fetches every frame again.
+  Opening the cache after the check would put the dial back behind the metadata, the round trip this link saves, so
+  that cost is accepted. A link to a stale *port* opens a directory of its own and leaves the series' kept frames
+  untouched; the directory is an orphan nothing removes (no eviction), and it holds frames only where another server
+  answered at the old port, since the dial's first ask rides it and its decodes are kept before the check refuses. The
+  URL is written as the browser spells it (`host`, not `host:443`), so a dialling link and an ordinary link to a
+  transport file without `:443` file their frames under one directory; a transport file with a capital in its host
+  still files an ordinary link's apart.
+* **The URL compared as a URL.** *Corrected 2026-12-04* (the second review's B1): the check first compared the
+  link's URL with `wt_url` as text, while the list parses `wt_url` to write the link, so a transport file without
+  `:443`, or with a capital in its host, got links the check refused every time. Both are now parsed (`new URL().href`)
+  and a `wt_url` that is no URL is refused by name; `dial-link.test.mjs` goes from the list's link to the check for
+  each spelling.
 
 ## 2. Theory (the study's §2, *derived*)
 

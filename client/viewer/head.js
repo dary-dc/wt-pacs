@@ -33,6 +33,8 @@
   }));
   // A dialling link dials before the transport file lands, which then checks the link's port: viewer/dial-link.js.
   const dialling = q.has("port") && (q.get("delivery") ?? "view") === "view";
+  // Read only once the metadata lands; a page refused before then leaves its failure unread.
+  if (dialling) globalThis.viewerTransportFile.catch(() => {});
   globalThis.viewerTransport = (dialling ? globalThis.viewerLab.then((lab) => lab.transport ?? {}) : globalThis.viewerTransportFile).then((t) => {
     const client = q.get("client") ?? t.client ?? "ts";
     if (!Object.hasOwn(CLIENTS, client)) throw new Error(`refused: client ${JSON.stringify(client)} — ts, wasm or ws`);
