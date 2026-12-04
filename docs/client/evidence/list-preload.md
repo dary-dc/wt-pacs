@@ -43,7 +43,7 @@ downloaded; without them a cold direct open asks the metadata a round trip later
 for the module graph's second level at about 3, so theory predicts **no loss** there. *Not measured* (this cell opens
 from a list).
 
-## 3. The cell, pre-registered 2026-12-04 12:20 UTC, before any timed run
+## 3. The cell, pre-registered 2026-12-04 11:33 UTC (`58ac7fd96`), before any timed run
 
 `lab/page-open/list-warm.mjs` (this branch):
 

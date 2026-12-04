@@ -1,0 +1,47 @@
+rate=100000 rtt=40 release round 5: VOID, the relay was late
+rate=100000 rtt=40 release round 7: VOID, the relay was late
+rate=100000 rtt=80 release round 1: VOID, the relay was late
+rate=100000 rtt=80 release round 2: VOID, the relay was late
+rate=100000 rtt=80 release round 4: VOID, the relay was late
+rate=100000 rtt=80 warm round 4: VOID, the relay was late
+rate=4000 rtt=80 warm round 0: VOID, the relay was late
+rate=4000 rtt=80 warm round 9: VOID, the relay was late
+rate=4000 rtt=160 warm round 3: VOID, the relay was late
+rounds 10, rates 100000,4000, rtts 40,80,160, dwell 3000 ms, 9 visits VOID, 0 failed
+100000 kbit/s, first visit: list's code bytes by the click, median release 20098, warm 434383
+  lastByte: slope release 9.26 rt, warm 6.18 rt, saving 3.08 rt
+    40 ms: release − warm median 119.1 ms, warm earlier in 8 of 8 paired rounds
+    80 ms: release − warm median 247.7 ms, warm earlier in 7 of 7 paired rounds
+    160 ms: release − warm median 488.3 ms, warm earlier in 10 of 10 paired rounds
+  shown: slope release 9.04 rt, warm 6.19 rt, saving 2.85 rt
+    40 ms: release − warm median 134.9 ms, warm earlier in 8 of 8 paired rounds
+    80 ms: release − warm median 243.1 ms, warm earlier in 7 of 7 paired rounds
+    160 ms: release − warm median 494.5 ms, warm earlier in 10 of 10 paired rounds
+100000 kbit/s, second visit: list's code bytes by the click, median release 0, warm 0
+  lastByte: slope release 6.27 rt, warm 6.31 rt, saving -0.05 rt
+    40 ms: release − warm median -9.0 ms, warm earlier in 2 of 8 paired rounds
+    80 ms: release − warm median -21.9 ms, warm earlier in 1 of 7 paired rounds
+    160 ms: release − warm median 0.7 ms, warm earlier in 5 of 10 paired rounds
+  shown: slope release 6.32 rt, warm 6.16 rt, saving 0.15 rt
+    40 ms: release − warm median -8.3 ms, warm earlier in 2 of 8 paired rounds
+    80 ms: release − warm median -30.1 ms, warm earlier in 1 of 7 paired rounds
+    160 ms: release − warm median 2.1 ms, warm earlier in 6 of 10 paired rounds
+4000 kbit/s, first visit: list's code bytes by the click, median release 20098, warm 434383
+  lastByte: slope release 9.03 rt, warm 5.92 rt, saving 3.10 rt
+    40 ms: release − warm median 719.6 ms, warm earlier in 10 of 10 paired rounds
+    80 ms: release − warm median 847.6 ms, warm earlier in 8 of 8 paired rounds
+    160 ms: release − warm median 1090.1 ms, warm earlier in 9 of 9 paired rounds
+  shown: slope release 8.87 rt, warm 6.05 rt, saving 2.82 rt
+    40 ms: release − warm median 731.3 ms, warm earlier in 10 of 10 paired rounds
+    80 ms: release − warm median 862.1 ms, warm earlier in 8 of 8 paired rounds
+    160 ms: release − warm median 1066.4 ms, warm earlier in 9 of 9 paired rounds
+4000 kbit/s, second visit: list's code bytes by the click, median release 0, warm 0
+  lastByte: slope release 5.99 rt, warm 6.09 rt, saving -0.10 rt
+    40 ms: release − warm median -4.5 ms, warm earlier in 3 of 10 paired rounds
+    80 ms: release − warm median -11.6 ms, warm earlier in 3 of 8 paired rounds
+    160 ms: release − warm median -18.4 ms, warm earlier in 2 of 9 paired rounds
+  shown: slope release 5.96 rt, warm 6.12 rt, saving -0.16 rt
+    40 ms: release − warm median -12.1 ms, warm earlier in 2 of 10 paired rounds
+    80 ms: release − warm median 7.6 ms, warm earlier in 4 of 8 paired rounds
+    160 ms: release − warm median -19.3 ms, warm earlier in 3 of 9 paired rounds
+Fri Dec  4 11:57:55 UTC 2026
