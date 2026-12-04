@@ -125,4 +125,14 @@ python3 lab/viewer/frame-copy-summary.py lab/viewer/rows/frame-copy-phone.jsonl 
 
 ## 5 · Fixtures and limits
 
+* **Sets**: `dbts_b1` (50 slices, 2560 × 3328, 10-bit; its view at Q 8, G 1), `dbts_a1` (its depth-cut view at Q 8, G 1),
+  `usb_cine` (an ultrasound clip, 8-bit, its view at Q 8, G 8; not a breast clip). All made here by `scripts/demo-series.sh` from
+  the project's public sets, served on loopback by `scripts/demo-pair.sh`. No breast ultrasound clip, no `dbts_c1`, no colour.
+* **Host**: one 4-core x86_64 container (Xeon 2.30 GHz), 15 GiB; Playwright's headless Chromium 158.0.8127.88, SwiftShader,
+  software decode, a fresh browser a load. Not run: Firefox, WebKit, a hardware GPU, a phone (§4), a real link.
+* **Rounds**: 8 for time, 3 for memory; medians and the rounds' range, no interval. The digests cover the frames held at the
+  fill's end (15, 56 and 64), not every frame decoded in a cine; the unit tests, mutated, cover the copy and the pack on every
+  shape they name.
+* **Memory** is what each allocator reports and the renderer's PSS on this host; a phone's collector and footprint are §4's.
+
 ## 6 · In plain words
