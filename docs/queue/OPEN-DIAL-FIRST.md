@@ -1,8 +1,10 @@
 state: started
 started: 2026-12-04 09:46 UTC
-heartbeat: 2026-12-04 09:51 UTC
+heartbeat: 2026-12-04 10:01 UTC
 by: Lco9fGkP
-outputs: claude/open-dial-first (881ffe0c0 and on), from claude/release-2026-12-03 1d02a7188
+outputs: claude/open-dial-first (341ce3e49 and on), from claude/release-2026-12-03 1d02a7188; no PR yet
 ## Resume
-Built at 881ffe0c0: client/viewer/dial-link.js (the link's fields: port, n, size, bits, lossy, fp; AV1 views only, which carry no digests), View.dial in client/view/view.js (the downloader dialled before the view exists), viewer.js dials before awaiting the metadata and checks the link against it before anything is painted, list.js writes the fields where /wt/dev-transport.json names this host with no pinned hash, head.js skips the transport file and preloads the AV1 decoder at once.
-Next: dial-link.test.mjs and list tests, mutants; viewer check (client/viewer/run_check.sh); docs/client/evidence/open-dial-first.md with the cell; then the cell (OPEN-FROM-LIST section 5) if this host keeps time.
+Done and pushed: the dialling link built (881ffe0c0), its tests mutated, lab/page-open/list-click.mjs (the cell's harness; a stale link refused before any round, mutant killed), docs/client/evidence/open-dial-first.md with the cell pre-registered at 341ce3e49 before any timed run.
+Running (since this heartbeat): the cell, 12 rounds at 40/80/160 ms, then MUTANT=1 at 8 rounds. Commands (need ingest/tools.sh's build in BUILD and python with ingest/requirements.txt):
+  BUILD=/tmp/claude-0/ingest-build PYTHON=python3.13 RELAY_CPU=3 RTTS=40,80,160 ROWS=lab/page-open/rows/list-click-1204.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/page-open/list-click.mjs 12
+Next: results into section 4 of the evidence file, the line doc, gate, the draft PR into main, OPEN-DIAL-FIRST-REVIEW is the review.
