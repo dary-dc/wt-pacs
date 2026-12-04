@@ -1,7 +1,9 @@
 state: started
 started: 2026-12-04 01:47 UTC
-heartbeat: 2026-12-04 01:47 UTC
+heartbeat: 2026-12-04 01:51 UTC
 by: BTJTQWHx
-outputs: (pending) a draft PR
+outputs: claude/middle-phone-bench (from claude/phone-run-2 c89370d70; draft PR into claude/phone-run-2 at the end)
 ## Resume
-Claimed (RELEASE-NEXT-FIX-2-REVIEW was claimed first by another session; CLIP-RATE and PAIR-CHECK-PLACE-REVIEW not before 02:00). Next: read docs/reviews-2026-11-27.md section 5 item on the middle-band phone and phone-decode-route section 8; find what exists (PHONE-BUILD-M17, -M5, lab/devices); write the build and protocol.
+Done (claude/middle-phone-bench): held.js (cell 1's in-memory decode moved out of bench.js); static-bench-plan.mjs and its test (10 arms in Williams rows: cell 1's 8 and route-policy 6's split-1, split-2; drift arms last; reading: saturation, drift, split verdict); static-bench.html/.js (both SBND bundles fetched whole, arms decoded from memory, rows logged and saved).
+Next: make_static_bench.sh (copies client/ and lab/devices + bundles into a static dir); static_bench_dry.mjs (node static host with COOP/COEP, headless Chromium, synthetic pair from round_headless.sh's packing, ?mutate=1 must fail every HTJ2K arm); mutate the plan test; README section, round-2.md line; docs/lines/client.md; gate --quick; draft PR; append MIDDLE-PHONE-BENCH-REVIEW.
+ingest/tools.sh building in the container (needs meson: pip install meson ninja).
