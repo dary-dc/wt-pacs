@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-04 15:07 UTC
-heartbeat: 2026-12-04 15:13 UTC
+heartbeat: 2026-12-04 15:22 UTC
 by: Spyzeto2
 outputs: claude/frame-copy (from claude/release-2026-12-04)
 ## Resume
-2026-12-04 15:13 UTC: pushed c097a78bb (lab switches copyBuffer "kept" and pack "native", off by default, tests mutated six ways) and the paper count plus the pre-registered protocol (docs/client/evidence/copying-a-frame-out-of-the-decoder.md §1-§2) with the rig lab/viewer/frame-copy.mjs. Fixtures building: scripts/demo-series.sh /home/user/series dbts_b1 dbts_a1 usb_cine (rebuild in a fresh container). Next: pass T (8 rounds, CINE_S 0) and pass M (3 rounds, CINE_S 90), from the tree root: NODE_PATH=$(npm root -g) node lab/viewer/frame-copy.mjs /home/user/series 8 0 dbts_b1-q8-g1,dbts_a1-q8-g1-cut,usb_cine-q8-g8 A A2 'B@{"copyBuffer":"kept"}' 'C@{"copyBuffer":"kept","pack":"native"}' >> lab/viewer/rows/frame-copy-time.jsonl
+2026-12-04 15:22 UTC: claude/frame-copy at 518e748cb: lab switches (c097a78bb), the paper count and the pre-registered protocol (cbc492b36), the rig lab/viewer/frame-copy.mjs (smoke: 1 round, A and C on dbts_b1, digests the same). Running from 16:3x UTC: /home/user/runpasses.sh, pass T (8 rounds, no cine) then pass M (3 rounds, 90 s cine), each committing its rows to lab/viewer/rows/frame-copy-{time,memory}.jsonl when done (about 20 + 65 min). If this session is gone: the fixtures by scripts/demo-series.sh /home/user/series dbts_b1 dbts_a1 usb_cine, cargo build --release -p series-server, then the script's two node lines (in the evidence file §2's arms). Next: lab/viewer/frame-copy-summary.py, §3 results, §6 plain words, the line doc.
