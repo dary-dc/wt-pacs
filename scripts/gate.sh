@@ -211,6 +211,7 @@ step "lab: the device round, headless against the real viewer and servers on a s
 if [[ $browser -eq 1 && -f "$INGEST_BUILD/payload/libdecode.so" && -x "$INGEST_BUILD/aom-3.15.1/bin/aomenc" ]] \
   && "$PYTHON" -c "import numpy, xxhash" 2>/dev/null; then
   run 1 env PYTHON="$PYTHON" BUILD="$INGEST_BUILD" bash lab/devices/round_headless.sh
+  run 1 env PYTHON="$PYTHON" BUILD="$INGEST_BUILD" bash lab/devices/round_headless.sh --static
 else
   skip "the device round's browser test needs the browser, ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt"
 fi
@@ -242,6 +243,7 @@ run 1 node lab/devices/plan.test.mjs
 run 1 python3 lab/devices/collector_test.py
 run 1 node lab/devices/beacon.test.mjs
 run 1 node lab/devices/round.test.mjs
+run 1 node lab/devices/static-bench-plan.test.mjs
 run 1 python3 lab/devices/round_test.py
 run 1 python3 lab/devices/round_read_test.py
 run 1 sh deploy/server_start_test.sh
