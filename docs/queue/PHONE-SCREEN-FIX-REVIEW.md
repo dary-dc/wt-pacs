@@ -1,8 +1,20 @@
-state: started
+state: done
 started: 2026-12-04 08:06 UTC
-heartbeat: 2026-12-04 08:06 UTC
+heartbeat: 2026-12-04 08:08 UTC
 by: cdJPwDDA
-outputs: findings here (review of claude/phone-screen at d65e5ede4); nothing built, nothing merged
+outputs: findings here (blind review of claude/phone-screen at d65e5ede4, docs/design/phone-screen.md and drawings A, B, C; touch.js read at claude/release-2026-12-03 1d02a7188); line doc on claude/phone-screen at 38aff3d52; no blocker; nothing built, no PR, nothing merged
 ## Resume
-Claimed. Next: read docs/design/phone-screen.md and drawings on claude/phone-screen at d65e5ede4, check B1 and M1 to M4 against client/viewer/touch.js at claude/release-2026-12-03's tip.
+Done. Nothing appended (no blocker). The two minors below are for whoever next edits docs/design/phone-screen.md.
 ## Result
+
+**Verdict: no blocker. B1 and M1 to M4 closed as written; two new minors; the recommendation (option A) stands.**
+
+* **B1 closed.** Section 3 now defines a tap by four conditions checked at the lift (one finger, largest distance from landing under 8 CSS px in any direction, no slice stepped, lifted within 400 ms) and says what down-and-back, a sideways swipe, a push past an end and a hold are. Checked against touch.js at 1d02a7188 by driving touchOn with a fake element in node (*measured*, this session): down 8 px and back up 8 px steps two slices and returns to its slice, max distance 8: not a tap by condition 2, as written. Horizontal moves never step (only clientY feeds slicesBy), as written.
+* **M1 closed**: number top left, #mark under it, #metrics under the mark, fixed places; drawn in A, B and C (#metrics is in the text, not drawn: enough). **M2 closed**: the strip a fixed 8 px line at the bottom edge set once at load (viewer.js line 28 toggles body.strip, as cited), the panel above it; #counts in the panel (C: behind the dots button); #ask at a fixed place above the panel. Drawn in A and C. **M3 closed**: 64/360 = 17.8 %, 64/412 = 15.5 % (*derived*, re-done). **M4 closed**: A on a coarse primary pointer, chosen once at load; the desktop keeps the bar (*theory*). Nits N1 to N7 checked, each as asked.
+* **m1 (minor): "Condition 2 already implies condition 3" is false at an end.** The scroll drops its carry on a push past an end (past ? 0 : carry), so its zero moves with the finger. Measured with the same harness: at the last slice, down 5 px then up to 3 px above the landing steps one slice back (95 to 94) with a largest distance of 5 px; the first slice mirrors it (0 to 1); in the middle the same path steps nothing. The four-condition rule still holds because condition 3 is required; only the sentence is wrong, and so is "a push past an end of under 8 px is a tap" when it then comes back. Fix: one sentence, "it implies it except after a push past an end, where the dropped carry lets a step come within 8 px of the landing; that is why 3 is checked".
+* **m2 (minor): option C's landscape drawing puts the round buttons' column over #mark** (the first button sits on NOT EXACT at 740 x 360 and 915 x 412). C is not recommended; start the column below #metrics, or say so.
+* check_links on claude/phone-screen: 393 files, 0 unresolved.
+
+Fixtures and limits: no browser, no phone, no series. The tap checked against touchOn alone, in node, with synthetic touch events at whole CSS px and one refresh per move; the drawings read as rendered SVG in headless Chromium; no source re-fetched (the fix's quotes were checked against the first review's fetch); option A's sizes and timings remain *theory* until a hand tries the 70-line trial.
+
+For the owner, in plain words: the fix does what the first review asked. A tap now means one short touch that never wandered 8 px from where it landed, in any direction, and never moved a slice; I drove the real touch code with fake fingers to check it, and a finger that slides down and back up does move two slices and is correctly not a tap. The slice number, the NOT EXACT warning and the live strip now have fixed places, so nothing jumps when the controls come and go, and the desktop keeps its bar. Two small things for the next edit, neither blocking: at the first or last slice, pushing past the end and then coming back a few pixels can move one slice even though the finger stayed within 8 px, so the "never moved a slice" check is truly needed and one sentence claiming otherwise should go; and in the third option's landscape drawing a button sits on the NOT EXACT label. Nothing is built; option A is still the recommendation for your hand to try.
