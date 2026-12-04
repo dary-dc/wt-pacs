@@ -1,0 +1,5 @@
+# 2026-12-04 dash 0.5.12-6ubuntu5, coreutils 9.4-3ubuntu6.3, Linux 6.18.44-fc-v1252; cases 2 and 3 should refuse
+1 fresh: content started; time started
+2 a series coded earlier, copied in with its times: content rows file is not the served folder's; time started
+3 a series replaced by an earlier-coded copy: content rows file is not the served folder's; time started
+4 the writer run again: content started; time started
