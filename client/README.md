@@ -692,6 +692,15 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
     official source).
   * Decoding, the window, the store and what a fast scroll paints are as for any other step.
   Sources, the distance's reason and what a hand must check: [`docs/client/evidence/finger-scroll.md`](../docs/client/evidence/finger-scroll.md).
+* **Full screen** (`viewer/fullscreen.js`; *built 2026-12-04*, FULL-SCREEN). The bar's four-corner control and the `f` key
+  put the whole page in the browser's full screen (`requestFullscreen` on the document's element, `navigationUI:
+  "hide"`) and take it out, only on the reader's press; the control follows the browser's state, so Escape, the back
+  gesture or an iPad's swipe leave as it does, and in full screen Escape leaves without the reset. Hidden where
+  `document.fullscreenEnabled` is false (Safari on an iPhone). Entering and leaving is a resize: the current frame is
+  painted again at the new size and nothing is asked. The page is laid out with `viewport-fit=cover`: the overlays,
+  the slider and the bar are moved in by `env(safe-area-inset-*)` and the picture kept inside the safe area, all 0 on a
+  desktop. Sources, what an iPhone would take and what a hand must check:
+  [`docs/client/evidence/full-screen.md`](../docs/client/evidence/full-screen.md).
 * **The status line.** It shows the frame, the client, frames received, exact, not exact and *no digest*, the frames per route, the
   codec, the renderer (marked software when it is), the fill's time, and the last error by name. A tap
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
