@@ -300,7 +300,7 @@ const cineFps = 1000 / (meta.frameTimeMs ?? (meta.cineRate ? 1000 / meta.cineRat
 function toggleCine() {
   if (view.playing) view.pause();
   else view.play(cineFps);
-  cineEl.textContent = view.playing ? "❚❚ cine" : "▶ cine";
+  cineEl.textContent = view.playing ? "❚❚" : "▶";
 }
 cineEl.onclick = toggleCine;
 

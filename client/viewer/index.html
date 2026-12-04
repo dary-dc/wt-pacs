@@ -71,7 +71,7 @@
   body.tap #bar :is(button, a) { align-items: center; justify-content: center; box-sizing: border-box; min-width: 44px; height: 44px;
     padding: 0 10px; border: 1px solid #fff4; border-radius: 8px; background: #0008; color: #eee; font: 13px/1 system-ui, sans-serif; text-decoration: none; }
   body.tap #bar :is(button, a):not([hidden]) { display: inline-flex; }
-  body.tap #bar :is(#cine, #lossless, #full, #finger) { flex: 1 0 auto; order: -1; }
+  body.tap #bar :is(#list, #cine, #lossless, #full, #finger) { flex: 1 0 auto; order: -1; }
   body.tap #bar :is(button, a):active { background: #fff3; }
   body.tap #bar :is(button, a):focus-visible { outline: 2px solid #8cf; outline-offset: 1px; }
   body.tap #bar #lossless { border-color: #6b9cf0; background: #1f4fa0cc; }
@@ -116,7 +116,7 @@
 <pre id="metrics" hidden></pre>
 <canvas id="strip" hidden></canvas>
 <input id="slice" type="range" min="0" max="0" step="1" value="0" aria-label="Slice" hidden>
-<div id="bar"><a id="list" href="/" hidden>← series</a><button id="cine" type="button">▶ cine</button><button id="lossless" type="button" hidden>lossless</button><button id="full" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="finger" type="button" hidden></button><output id="counts" hidden></output><span id="status">loading…</span><button id="report" type="button" title="Save this visit's report">report ⤓</button><label id="sending" hidden><input type="checkbox"> send</label></div>
+<div id="bar"><a id="list" href="/" hidden>← series</a><button id="cine" type="button" aria-label="Cine" title="Cine">▶</button><button id="lossless" type="button" hidden>lossless</button><button id="full" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="finger" type="button" hidden></button><output id="counts" hidden></output><span id="status">loading…</span><button id="report" type="button" title="Save this visit's report">report ⤓</button><label id="sending" hidden><input type="checkbox"> send</label></div>
 <div id="ask" hidden>Send this visit's report to this server when you leave the page? It holds times, counts and the browser's kind: no picture,
 patient, study, name or address.<br><button id="ask-send" type="button">Send</button><button id="ask-keep" type="button">Don't send</button></div>
 <script type="module" src="/client/viewer/viewer.js"></script>
