@@ -32,8 +32,9 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 * **Full screen** (FULL-SCREEN, 2026-12-04, `claude/full-screen` from `claude/release-2026-12-03` `1d02a7188`; Amendment 16
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
   §The viewer, *Full screen*; sources, what an iPhone would take and what a hand must check in
-  [`../client/evidence/full-screen.md`](../client/evidence/full-screen.md). Owed: FULL-SCREEN-REVIEW; a hand on a phone
-  and an iPad; for the next release.
+  [`../client/evidence/full-screen.md`](../client/evidence/full-screen.md). Reviewed blind by FULL-SCREEN-REVIEW, no blocker,
+  its M1 (Escape in full screen) checked in `client/viewer/check.mjs`; in `claude/release-2026-12-04`. Owed: a hand on
+  a phone and an iPad.
 * **A finger scrolls the slices** (2026-12-03, `claude/finger-scroll` from `claude/release-next` `c2176f34b`; Amendment 14
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
   §The viewer, *Touch on the picture*; sources, the distance's reason, the browser check and what a hand must check on a
