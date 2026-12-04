@@ -156,6 +156,13 @@ phone where an arm's regime changes; one table per profile, in the repository. *
 The profiles and each arm's regime on them, from sources: [`../transport/link-profiles.md`](../transport/link-profiles.md)
 (2026-11-14).
 
+**The copy out of the browser's decoder.** A WebCodecs frame is copied out as three planes into a fresh buffer, then its grey
+plane packed into the frame kept. *Measured* 2026-12-04 (one 4-core host, headless Chromium 158, three sets;
+[`copying-a-frame-out-of-the-decoder.md`](evidence/copying-a-frame-out-of-the-decoder.md)): the pack as a native copy a row
+halves a DBT frame's time (`dbts_b1` 243 → 136 ms) with the same samples and memory; one copy buffer kept a decoder moves
+garbage into `malloc` that the collector reaches late (+270 MiB in a 90 s cine beside the native pack). *Recommended, provisional:*
+the native pack as the default, the buffer fresh. *Decides:* its review, and the phone's cell there (§4).
+
 **Where the cache keeps frames.** OPFS, IndexedDB, Cache Storage, Storage Buckets or memory only; decoded samples (no
 decode on reopen) or coded bytes (a decode on every reopen, which the 2026-10-10 rule excludes). *Leaning*, theory
 only ([`cache-options.md`](evidence/cache-options.md)): OPFS as built, decoded samples. *Decides:* a phone's cold read
