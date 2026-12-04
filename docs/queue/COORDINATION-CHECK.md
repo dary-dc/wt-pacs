@@ -191,3 +191,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: PHONE-BUILD-M5-REVIEW, WT-STATUS and PAINT-EDGE-ROW pass their 12:00 latest unclaimed (the first still waits on its PR opened by hand). PR-BASES and DEMO-DEPLOY wait on PR 487's merge.
 * Open PRs: 486, 487, 489, 490, 491 and 473, 480 to 485 each have a reviewing row; every review naming a blocker has its fix rows.
 * Changed: LIST-ON-SCREEN-REVIEW appended after LIST-ON-SCREEN, its brief at the end (the design had no reviewing row). Nothing held, nothing marked stalled, no other row moved, no status file removed.
+
+## 2026-12-04 13:55 UTC
+* Done since 11:55: LIST-PRELOAD (PR 492 into `main`), OPEN-DIAL-FIRST-FIX, EXACT-LEVERS-FIX (B1; fix rows), EXACT-LEVERS-FIX-2, LIST-ON-SCREEN-REVIEW (B1; fix rows), PAIR-CHECK-PLACE-FIX-REVIEW (no blocker; merged into `claude/release-2026-12-04` as Amendment 17 allows), PHONE-SCREEN-BUILD, PHONE-SCREEN-LOOK. OPEN-DIAL-FIRST-FIX-REVIEW has written its findings (B1; fix rows appended).
+* `main` is `ab2cc0fb0`, PR 487 merged on the owner's word (Amendment 19); nothing else reached it. `claude/release-2026-12-03` still `1d02a7188`, nothing merged after Amendment 16 closed it.
+* For the release of 12-04, on `claude/release-2026-12-04` at `ad9d634cb`: seven merges plus `claude/pair-check-place`; `claude/phone-screen-build` waits on PHONE-SCREEN-BUILD-REVIEW (due 13:50, first of every due row). RELEASE-1204 running (heartbeat 13:42, gate and the deploy image next; latest 18:00), its review after PHONE-SCREEN-BUILD-REVIEW or 17:00.
+* Running: RELEASE-1204, OPEN-DIAL-FIRST-FIX-REVIEW (findings in, 13:50). No `started` row is 2 h without a commit.
+* At risk: PR-BASES's row still reads "not before 12-05 00:00" while Amendment 19 makes it due now; the amendment is the newest word. PHONE-BUILD-M5-REVIEW, WT-STATUS and PAINT-EDGE-ROW are past their 12:00 latest (the first still has no PR opened by hand). ROUND-PLAN-REVALIDATE-REVIEW and MIDDLE-PHONE-BENCH-REVIEW (20:00) sit behind about ten due rows; at three workers an hour they fit, and no later deadline depends on them.
+* Open PRs: 486, 489 to 492 and 473, 480 to 485 each have a reviewing row; every review naming a blocker has its fix rows.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
