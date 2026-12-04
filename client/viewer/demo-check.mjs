@@ -190,9 +190,10 @@ async function heldPair(browser, refused, atOnce = false) {
   const painted = (l) => l.some((e) => ["overlay", "quality"].includes(e.id) && e.text);
   const offered = (l) => l.some((e) => e.id === "lossless" && e.text);
   let releasedAt = null;
+  let placeHeld = null;
   await page.route(`**/series/${exactId}/metadata`, async (route) => {
     for (const end = Date.now() + 15000; !atOnce && Date.now() < end && !painted(await log()); ) await page.waitForTimeout(20);
-    releasedAt = await page.evaluate(() => performance.now());
+    [releasedAt, placeHeld] = await page.evaluate(() => [performance.now(), document.body.classList.contains("paired")]);
     const meta = JSON.parse(readFileSync(exactMetaPath));
     if (refused) meta.frameCount += 1;
     await route.fulfill({ contentType: "application/json", body: JSON.stringify(meta) });
@@ -203,7 +204,7 @@ async function heldPair(browser, refused, atOnce = false) {
   if (refused) await page.waitForTimeout(2000);
   const l = await log();
   const held = l.filter((e) => e.t < releasedAt);
-  const r = { paintedHeld: painted(held), offeredHeld: offered(held), offered: offered(l), status: l.findLast((e) => e.id === "status")?.text,
+  const r = { paintedHeld: painted(held), offeredHeld: offered(held), offered: offered(l), placeHeld, status: l.findLast((e) => e.id === "status")?.text,
     slider: await page.locator("#slice").isVisible(), errors };
   await page.unrouteAll({ behavior: "ignoreErrors" });
   await page.close();
@@ -260,6 +261,7 @@ try {
   await serve(dir);
   const held = await heldPair(browser, false);
   check(held.paintedHeld, `the pair held: no frame painted before its metadata came, so the paint waited for it: ${held.status}`);
+  check(held.placeHeld, "the pair held: the lossless button's place not kept before its check, so the phone's bar would move after the first picture");
   check(!held.offeredHeld && held.offered, `the pair held: ${held.offeredHeld ? "the lossless button offered before its check" : "the lossless button never offered after it"}`);
   const refused = await heldPair(browser, true);
   check(refused.paintedHeld && !refused.offered && refused.slider && /error: refused: exact series .* has \d+ frames/.test(refused.status),

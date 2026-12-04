@@ -701,8 +701,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   (`viewer/screen.js` `unfoldOnTap`). On a screen 600 CSS px wide or less the folded bar wraps: the status line a row of its own above the
   controls, which wrap below as they fit, and the picture, the strip's line, the slider and the report's question end where the bar starts
   (`--bar`, its height, set by `viewer.js` while folded; unfolded, the bar lies over the picture as before). A series with an exact one
-  keeps the *lossless* button's place while the button is hidden (`body.paired`, set before the first paint), so passing a slice asked
-  lossless never moves the picture. Wider, the bar is one line as before.
+  keeps the *lossless* button's place while the button is hidden (`body.paired`, set as the page starts, from the series' own
+  metadata, whatever the pair's check later says), so neither passing a slice asked lossless nor the check settling moves the picture. Wider, the bar is one line as before.
 * **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
   in the view worker). The window's frames held of those it wants and how many lie decoded ahead in the reading
   direction (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the frames the
