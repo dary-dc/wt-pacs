@@ -49,11 +49,14 @@ export function dialOf(params, id, hostname) {
 /** Refuses a link that is not the series as served: its URL the transport file's, no certificate pinned, every field the dial used the metadata's. */
 export function checkDial(dial, meta, { wt_url, cert_sha256 }) {
   const again = "open the series from the list again";
-  if (wt_url !== dial.url) throw new Error(`refused: the link dials ${dial.url}, the transport file names ${JSON.stringify(wt_url)}: ${again}`);
+  if (href(wt_url) !== href(dial.url)) throw new Error(`refused: the link dials ${dial.url}, the transport file names ${JSON.stringify(wt_url)}: ${again}`);
   if (cert_sha256) throw new Error(`refused: the link dials with no pinned certificate, the transport file pins one: ${again}`);
   const wrong = Object.keys(dial.meta).find((k) => canonical(dial.meta[k]) !== canonical(meta[k]));
   if (wrong) throw new Error(`refused: the link's ${wrong} ${JSON.stringify(dial.meta[wrong])} is not the metadata's ${JSON.stringify(meta[wrong])}: ${again}`);
 }
+
+/** The URL as the browser dials it, so `host` and `host:443`, or a capital in the host, are the same; null where it is no URL. */
+const href = (u) => (URL.canParse(u) ? new URL(u).href : null);
 
 /** JSON whose objects' keys are in a fixed order, so two writers of the same fields compare equal. */
 export const canonical = (v) => JSON.stringify(v, (_, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));

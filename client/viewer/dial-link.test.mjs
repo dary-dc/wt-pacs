@@ -1,6 +1,7 @@
 // node client/viewer/dial-link.test.mjs — a dialling link carries what the dial needs, and the metadata that lands must be the series it dialled.
 import assert from "node:assert/strict";
 import { canonical, checkDial, dialFields, dialOf } from "./dial-link.js";
+import { trustedPort } from "./list.js";
 
 const view = { frameCount: 50, width: 2560, height: 3328, bitsStored: 12, signed: false, codec: "av1", lossy: { q: 8, g: 8, depth: 10, bitsStored: 12 },
   sourceFingerprint: "0123456789abcdef", exactSeries: "b1", window: { center: 2048, width: 4096 } };
@@ -46,10 +47,19 @@ checkDial(dial, { ...view, lossy: { bitsStored: 12, depth: 10, g: 8, q: 8 } }, s
  * A link whose port went stale, to a port refused, dropped or now another server's, is refused by name once the series' transport file lands,
  * whatever its dial did; so is a link to a server that now pins its certificate.
  */
-for (const wt_url of ["https://h.example:4434/id/62312d7138", "https://h.example:4433/id/6232", "https://other.example:4433/id/62312d7138", undefined]) {
+for (const wt_url of ["https://h.example:4434/id/62312d7138", "https://h.example:4433/id/6232", "https://other.example:4433/id/62312d7138", "not a url", undefined]) {
   assert.throws(() => checkDial(dial, view, { ...served, wt_url }), /refused: the link dials https:\/\/h\.example:4433\/id\/62312d7138, the transport file names .*: open the series from the list again/, wt_url);
 }
 assert.throws(() => checkDial(dial, view, { ...served, cert_sha256: "ab".repeat(32) }), /refused: the link dials with no pinned certificate/);
+
+/**
+ * A transport file that spells the served URL another way, its default port left out or written, or a capital in its host, names the URL
+ * dialled: the list's dialling link to it opens.
+ */
+for (const wt_url of ["https://h.example/id/62312d7138", "https://h.example:443/id/62312d7138", "https://H.example/id/62312d7138", "https://H.EXAMPLE:4433/id/62312d7138"]) {
+  const file = { wt_url, cert_sha256: "" };
+  checkDial(dialOf(link(dialFields(view, trustedPort(file, "h.example"))), "b1-q8", "h.example"), view, file);
+}
 
 /** Two writers of the same object in another key order are the same identity. */
 assert.equal(canonical([1, { q: 8, g: 8, depth: 10 }]), canonical([1, { depth: 10, g: 8, q: 8 }]));
