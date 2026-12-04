@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """python3 server/dev-server.test.py — what dev-server.py serves, and how a browser may cache it."""
 
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -122,6 +123,25 @@ class DevServer(unittest.TestCase):
                     self.assertEqual(self.get(path)[1].get("Cache-Control"), "no-cache")
         finally:
             dev_server.Handler.revalidate = False
+
+    def test_served_records_each_script_answered(self):
+        """With `--served FILE` each script answered, sent whole or revalidated, is a line naming its file and the
+        SHA-256 of its bytes on disk then; a page, a refusal and a missing script are not: lab/devices/README.md §The round."""
+        with tempfile.TemporaryDirectory() as d:
+            dev_server.Handler.served = Path(d) / "served.jsonl"
+            try:
+                _, headers, _ = self.get("/client/module.js")
+                since = urllib.request.Request(self.base + "/client/module.js", headers={"If-Modified-Since": headers["Last-Modified"]})
+                with self.assertRaises(urllib.error.HTTPError) as revalidated:
+                    urllib.request.urlopen(since)
+                self.assertEqual(revalidated.exception.code, 304)
+                for path in ["/client/page.html", "/nowhere.js", "/server/dev-cert/key.pem"]:
+                    self.get(path)
+                lines = [json.loads(line) for line in dev_server.Handler.served.read_text().splitlines()]
+            finally:
+                dev_server.Handler.served = None
+        sha = hashlib.sha256(b"export {};").hexdigest()
+        self.assertEqual([(r["file"], r["status"], r["sha256"]) for r in lines], [("client/module.js", 200, sha), ("client/module.js", 304, sha)])
 
     def test_the_viewer_alone_carries_the_policy(self):
         """The viewer's page runs no inline script and connects on loopback alone; a lab page is left without a policy."""

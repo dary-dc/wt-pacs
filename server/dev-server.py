@@ -2,11 +2,13 @@
 """Minimal static host for the viewer at /, the harness, WASM pkg, series metadata, and dev-transport.json."""
 
 import argparse
+import hashlib
 import ipaddress
 import json
 import subprocess
 import sys
 import threading
+import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
@@ -16,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SERVED = {"client", "fixtures", "lab"}
 # A re-packed catalog or an edited page must not be read stale from a heuristic cache.
 REVALIDATED = {"text/html", "application/json"}
+CODE = (".js", ".mjs", ".wasm")
 
 
 def policy(host: str) -> str:
@@ -43,6 +46,8 @@ class Handler(SimpleHTTPRequestHandler):
     # Where the lab's client beacon is appended as JSONL, None to refuse it: lab/devices/README.md §The round
     beacon: Path | None = None
     beacon_lock = threading.Lock()
+    # Where each script and WASM answered is appended as JSONL, its file's SHA-256 at that moment: lab/devices/README.md §The round
+    served: Path | None = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -73,7 +78,20 @@ class Handler(SimpleHTTPRequestHandler):
         if not top or top[0] not in SERVED:
             self.send_error(404)
             return None
-        return super().send_head()
+        f = super().send_head()
+        if self.served and path.suffix in CODE and self.status in (200, 304):
+            self.note_served(path)
+        return f
+
+    def send_response(self, code, message=None):
+        self.status = code
+        super().send_response(code, message)
+
+    def note_served(self, path: Path):
+        record = {"at": time.time() * 1000, "file": str(path.relative_to(ROOT)), "status": self.status,
+                  "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        with self.beacon_lock, self.served.open("a") as f:
+            f.write(json.dumps(record, separators=(",", ":")) + "\n")
 
     def do_POST(self):
         if not self.beacon or self.path != "/lab/beacon":
@@ -123,6 +141,7 @@ def main():
     parser.add_argument("--beacon", type=Path, metavar="FILE", help="append the lab's client beacon here as JSONL (lab/devices/README.md §The round)")
     parser.add_argument("--revalidate", action="store_true",
                         help="no-cache on every response, modules too: docs/client/evidence/stale-client-code.md")
+    parser.add_argument("--served", type=Path, metavar="FILE", help="append each script and WASM answered here as JSONL (lab/devices/README.md §The round)")
     parser.add_argument("--log-requests", action="store_true", help="print each path asked for (client/viewer/check.mjs)")
     args = parser.parse_args()
     if args.bind.is_unspecified:
@@ -135,6 +154,7 @@ def main():
     Handler.transport = args.transport and args.transport.resolve()
     Handler.log_requests = args.log_requests
     Handler.beacon = args.beacon and args.beacon.resolve()
+    Handler.served = args.served and args.served.resolve()
     Handler.revalidate = args.revalidate
     Handler.csp = policy(str(args.bind))
     if args.exact_metadata or args.exact_transport:
