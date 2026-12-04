@@ -141,3 +141,13 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk for the close (23:59): about 19 rows left (nine Amendment 5 rows, WT-STATUS, PAINT-EDGE-ROW, CLIP-RATE, PAIR-CHECK-PLACE-REVIEW and their reviews); they fit at three workers an hour. `docs/queue-2026-12-05.md` still has no reader.
 * Open PRs into `claude/eval-release` (473, 480 to 484), 486 to 488 each have a reviewing row; every review naming a blocker has its fix rows.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-04 03:55 UTC
+* Done since 01:55: RELEASE-NEXT-FIX-2-REVIEW (no blocker; PR 488 merged into `claude/release-2026-12-03`, tip `1d02a7188`), ROUND-PLAN-REVALIDATE, MIDDLE-PHONE-BENCH (PR 489), CLIP-RATE, PAIR-CHECK-PLACE-REVIEW (B1, B2; fix rows appended), FULL-SCREEN, LOSSLESS-LOST.
+* Nothing merged into the dated branch since 02:04, before Amendment 16 closed it; `main` still `cf8e0176a`. PR 487 ready, waits for the owner's word by its number.
+* For the next release, reviewed or in review: `claude/full-screen` (FULL-SCREEN-REVIEW running), `claude/clip-rate`, `claude/lossless-lost`, `claude/pair-check-place` (its fix due); none merged, as Amendment 16 says.
+* Running: PHONE-SCREEN (heartbeat 03:48), FULL-SCREEN-REVIEW (03:44). No `started` row is 2 h without a commit.
+* Due, unclaimed: FINGER-CHECK-READ, HARDWARE-TABLE, LOSSLESS-LOST-REVIEW, REPORT-FIRST-PICTURE, PAIR-CHECK-PLACE-FIX (since 02:41), CLIP-RATE-REVIEW, ROUND-PLAN-REVALIDATE-REVIEW, MIDDLE-PHONE-BENCH-REVIEW, then the Amendment 5 rows, WT-STATUS and PAINT-EDGE-ROW.
+* At risk: PHONE-BUILD-M5-REVIEW (latest 12:00) still waits on its PR being opened by hand, into a base `main` replaced. PR-BASES waits on PR 487's merge.
+* Open PRs: 486, 487, 489 and 473, 480 to 485 each have a reviewing row; every review naming a blocker has its fix rows. `queue-2026-12-05.md` rows start 12-05 00:00.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
