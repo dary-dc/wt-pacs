@@ -155,8 +155,9 @@ navigation, Q 8 G 8, one run each: 322, 548 and 307 ms on the three DBT volumes,
 GPU: 0.34 ms at 512², 5.73 ms at 4096×3072, almost all the texture upload (**measured**, §Paint, an integrated
 laptop GPU). Under `?view=worker` the first frame was later by ≥ 16.7 ms in five decided cells, which kept `page` the
 default (**measured**, `docs/client/design.md` §Decided, 2026-10-30); round 2's phone, timed as round 1 timed it,
-read a difference of +0.8 ms [−12.7, 18.9] between the views, a tie (**measured**, VIEW-DECISION). Nothing is painted before the pair's
-check (`viewer.js` `paintAfter`): a failed check holds every paint for good.
+read a difference of +0.8 ms [−12.7, 18.9] between the views, a tie (**measured**, VIEW-DECISION). The pair's check holds the
+lossless button, not the first paint: a failed check leaves the view and offers no exact frame (*changed 2026-12-04*,
+[`client/evidence/pair-check-place.md`](client/evidence/pair-check-place.md)).
 
 On the server, per session (`server/src/transport/server.rs`): the ALPN routes the connection; under `--root` the
 URL's `/<Study>/<Series>` picks the bundle, or the session closes with code 1–5 (every bundle today is v1 and carries

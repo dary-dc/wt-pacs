@@ -94,9 +94,12 @@ exact series that is not HTJ2K, is not of the same source (another frame count, 
 `signed`, or a `sourceFingerprint` missing from either or not the same, [`docs/av1/payload-format.md`](../docs/av1/payload-format.md) §Source fingerprint), is read otherwise (another `photometric`,
 `rescale` or `perFrame`), or has no XXH3-64 digest for each frame, since a frame without one could
 then not be called lossless: a digest proves a frame is its own series', not that the series is this one's source.
-The pair is fetched and checked while the optimal-quality series dials: its frames may arrive first, but none is painted
-or labelled before the check passes (`Controller`'s `paintAfter`, in either view); a refused pair is said by name, the
-session closed, and nothing painted (*corrected 2026-11-24*: the refusal came before anything dialled). A
+The pair is fetched and checked while the optimal-quality series dials, and its frames are painted as they come, since
+the view claims nothing exact; the **lossless** button waits for the check, and a refused pair is said by name on the
+status line, the view left as it is and no button offered (*changed 2026-12-04*: nothing was painted before the check,
+and before 2026-11-24 nothing dialled; [`docs/client/evidence/pair-check-place.md`](../docs/client/evidence/pair-check-place.md)).
+`scripts/demo-series.sh` leaves out, by name, a view whose pair the page would refuse and a bundle whose own metadata
+names another series than the file beside it (`scripts/pair-check.mjs`, the page's `checkPair`). A
 second downloader, one decoder and no fill, dials it once the optimal-quality series is connected, in either view. The
 **lossless** button, or `l`, asks the controller for the current slice exact, and **a slice asked exact has one
 picture from then on, the exact one** (*changed 2026-12-03*, queue 2026-11-30 Amendment 13: the exact frame was held
@@ -309,7 +312,7 @@ the frames are now held and painted in the view worker, and the path below is ot
                               ── /series/<exactSeries>/metadata  /wt/<exactSeries>/dev-transport.json  (its exact series)
         │
  viewer/head.js            fetches the metadata and transport file, preloads the codec's code
- viewer/viewer.js          pair.js: pairOf + checkPair while the first dials; nothing painted before it passes
+ viewer/viewer.js          pair.js: pairOf + checkPair while the first dials; the lossless button waits for it
         │                                            │
         ▼ optimal-quality series (AV1)               ▼ exact series (HTJ2K), dialled once the first is connected
  transport/consumer.js     DownloaderClient          DownloaderClient: no fill, one decoder
