@@ -60,6 +60,38 @@
   #quality[hidden], #overlay[hidden], #metrics[hidden], #strip[hidden], #counts[hidden], #bar button[hidden], #bar label[hidden], #slice[hidden], #ask[hidden] { display: none; }
   #slice { position: absolute; top: calc(2.4em + var(--top)); bottom: calc(var(--base) + 0.6em); right: calc(0.3em + var(--right)); width: 2em; margin: 0; writing-mode: vertical-lr; }
   #overlay { position: absolute; top: calc(2.4em + var(--top)); right: calc(2.8em + var(--right)); padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
+  /* A touch screen (viewer.js sets `tap` once at load): the picture takes the screen; the bar is a panel over its bottom, shown by a tap. docs/design/phone-screen.md §4 A */
+  body.tap { --base: var(--bottom); touch-action: none; }
+  body.tap #bar { bottom: var(--edge); right: calc(2.8em + var(--right)); height: auto; flex-wrap: wrap; gap: 6px; padding: 6px 8px; border-radius: 10px 10px 0 0;
+    background: #111b; box-shadow: 0 0 0 1px #fff2; }
+  /* In by a fade, out at once: a fade out would show it at load and leave it pressable as it goes. */
+  body.tap #bar.shown { transition: opacity 150ms; }
+  @starting-style { body.tap #bar.shown { opacity: 0; } }
+  body.tap #bar:not(.shown) { display: none; }
+  body.tap #bar :is(button, a) { align-items: center; justify-content: center; box-sizing: border-box; min-width: 44px; height: 44px;
+    padding: 0 10px; border: 1px solid #fff4; border-radius: 8px; background: #0008; color: #eee; font: 13px/1 system-ui, sans-serif; text-decoration: none; }
+  body.tap #bar :is(button, a):not([hidden]) { display: inline-flex; }
+  body.tap #bar :is(#cine, #lossless, #full, #finger) { flex: 1 0 auto; order: -1; }
+  body.tap #bar :is(button, a):active { background: #fff3; }
+  body.tap #bar :is(button, a):focus-visible { outline: 2px solid #8cf; outline-offset: 1px; }
+  body.tap #bar #lossless { border-color: #6b9cf0; background: #1f4fa0cc; }
+  body.tap #bar #lossless[hidden] { display: none; }
+  body.tap #bar :is(#report, #sending) { margin-left: 0; border-color: transparent; background: none; color: #aaa; font-size: 12px; }
+  body.tap #sending:not([hidden]) { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+  body.tap #status { order: -2; flex: 1 1 100%; color: #aaa; font-size: 12px; }
+  body.tap #strip { bottom: var(--bottom) !important; }
+  body.tap #ask { bottom: calc(var(--edge) + 64px + 0.6em); }
+  #number { position: absolute; top: calc(0.6em + var(--top)); left: calc(0.6em + var(--left)); padding: 0.1em 0.4em; border-radius: 4px; background: #0007; color: #fff;
+    font-variant-numeric: tabular-nums; text-shadow: 0 0 2px #000, 0 1px 3px #000; }
+  body.tap #slice { appearance: none; background: none; }
+  body.tap #slice::-webkit-slider-runnable-track { width: 4px; border-radius: 2px; background: #fff6; box-shadow: 0 0 0 1px #0005; }
+  body.tap #slice::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-left: -9px; border: 2px solid #0009; border-radius: 50%; background: #fff; }
+  body.tap #slice::-moz-range-track { width: 4px; border-radius: 2px; background: #fff6; box-shadow: 0 0 0 1px #0005; }
+  body.tap #slice::-moz-range-thumb { width: 18px; height: 18px; border: 2px solid #0009; border-radius: 50%; background: #fff; }
+  @media (prefers-reduced-motion: reduce) { body.tap #bar.shown { transition: none; } }
+  body:not(.tap) #number { display: none; }
+  body.tap #mark { top: calc(2.6em + var(--top)); }
+  body.tap #metrics { top: calc(4.6em + var(--top)); }
   /* A phone's bar wraps: the status line a row of its own, the controls below; the rest ends where the bar starts. */
   @media (max-width: 600px) {
     #bar { height: auto; min-height: 2.2em; flex-wrap: wrap; row-gap: 0.3em; padding: 0.3em 0.6em; }
@@ -71,6 +103,7 @@
 </head>
 <body>
 <canvas id="view"></canvas>
+<div id="number"></div>
 <div id="mark"></div>
 <div id="quality" hidden></div>
 <div id="overlay" hidden></div>

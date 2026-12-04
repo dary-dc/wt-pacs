@@ -5,7 +5,7 @@ import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
-import { labelOf, losslessAskable, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
+import { labelOf, losslessAskable, lastError, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
 import { choice, choose, deviceOf, download, offered, reportOf, send, shownAt, softwareRenderer } from "/client/viewer/visit-report.js";
@@ -27,6 +27,9 @@ const sendEl = sendingEl.querySelector("input");
 statusEl.onclick = qualityEl.onclick = (e) => unfoldOnTap(barEl, e);
 // The strip's line takes its room from the picture before the view is sized.
 document.body.classList.toggle("strip", q.get("strip") === "1");
+/** Chosen once, before the view is sized: a touch screen's controls come on a tap, a desktop keeps its bar. docs/design/phone-screen.md §4 A */
+const tapMode = matchMedia("(pointer: coarse)").matches;
+document.body.classList.toggle("tap", tapMode);
 // Only a host of several series opens one by `?series=`, and its `/` is their list.
 document.getElementById("list").hidden = !q.has("series");
 // Beside the metadata, not after it, since the downloader's start carries the decoder: client/README.md §The viewer, *Opening*.
@@ -114,7 +117,7 @@ let pose = FIT;
 let invert = false;
 let view = null;
 // The folded bar's height, for index.html's phone layout; unfolded, the bar lies over the picture.
-new ResizeObserver(() => {
+if (!tapMode) new ResizeObserver(() => {
   if (barEl.classList.contains("unfolded")) return;
   const before = canvas.clientHeight;
   document.body.style.setProperty("--bar", `${barEl.getBoundingClientRect().height}px`);
@@ -174,7 +177,9 @@ function showQuality({ quality, about }) {
 }
 overlayEl.hidden = q.get("overlay") !== "1";
 
+const numberEl = document.getElementById("number");
 function status() {
+  numberEl.textContent = numberOf(view?.current ?? 0, n, shown);
   const soft = softwareRenderer(rendererName) ? " (software)" : "";
   const routes = Object.entries(progress.seen.routes).map(([p, k]) => `${p} ${k}`).join(", ") || "none yet";
   statusEl.textContent = [
@@ -353,6 +358,7 @@ canvas.addEventListener("pointercancel", () => (drag = null));
 touchOn(canvas, document.getElementById("finger"), {
   slices: n, current: () => view.current, show, pause: () => view.playing && toggleCine(),
   level: { from: (x, y) => dragFrom(x, y, false), to: dragTo }, pose: () => pose, setPose: (p) => ((pose = p), display()),
+  tapped: tapMode ? panelOn(barEl) : undefined,
 });
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("resize", () => view.resize(size()));

@@ -715,6 +715,22 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   the slider and the bar are moved in by `env(safe-area-inset-*)` and the picture kept inside the safe area, all 0 on a
   desktop. Sources, what an iPhone would take and what a hand must check:
   [`docs/client/evidence/full-screen.md`](../docs/client/evidence/full-screen.md).
+* **A touch screen's page** (*built 2026-12-04*, option A of `claude/phone-screen:docs/design/phone-screen.md`). Chosen once at load where the
+  primary pointer is coarse (`matchMedia("(pointer: coarse)")`, `body.tap`); a desktop, and a laptop with a touch screen, keep the bar below.
+  * **The picture takes the screen** inside the safe area and never changes size because a control comes or goes.
+  * **The bar is a translucent panel over the picture's bottom**, hidden at first, clear of the slider: the status line folded to one row,
+    then the controls, each at least 40 px to touch. **A tap on the picture shows it, the next hides it**, and it goes 5 s after it came or
+    was last touched (`viewer/screen.js` `panelOn`). A **tap** (`viewer/touch.js`) is one finger, no second one while it was down, that
+    never strayed 8 CSS px from where it landed (the largest distance, not the one at the lift), stepped no slice and lifted within
+    400 ms; a scroll, down and back, a sideways swipe, a push past an end, a hold and a pinch are not, and leave the panel as it is. A tap
+    in slice mode pauses cine, as any finger landing; in window mode it may nudge window and level by under 8 px.
+  * **Always over the picture**: the slice's number top left, `48 / 96`, marked `· …` while the slice under the hand is not yet the one
+    painted; *NOT EXACT*, *no digest* and the level mark under it, `?metrics=1` under them; the quality label top right; the slider.
+  * **No gesture zooms the page**: `touch-action: none` on the page, not the canvas alone; taps still press.
+  * **The strip's line** (`?strip=1`) is fixed along the bottom edge, the panel above it; **the report's question** sits at a fixed
+    place above where the panel shows.
+  * Not built: the first visit's hint, "tap the picture for its controls"; a label over the picture while one finger moves window
+    and level (the finger button, in the panel, says it).
 * **The status line.** It shows the frame, the client, frames received, exact, not exact and *no digest*, the frames per route, the
   codec, the renderer (marked software when it is), the fill's time, and the last error by name. A tap
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
@@ -722,7 +738,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   controls, which wrap below as they fit, and the picture, the strip's line, the slider and the report's question end where the bar starts
   (`--bar`, its height, set by `viewer.js` while folded; unfolded, the bar lies over the picture as before). A series with an exact one
   keeps the *lossless* button's place while the button is hidden (`body.paired`, set as the page starts, from the series' own
-  metadata, whatever the pair's check later says), so neither passing a slice asked lossless nor the check settling moves the picture. Wider, the bar is one line as before.
+  metadata, whatever the pair's check later says), so neither passing a slice asked lossless nor the check settling moves the picture. Wider, the bar is one line as before. On a touch screen the bar is the panel above instead.
 * **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
   in the view worker). The window's frames held of those it wants and how many lie decoded ahead in the reading
   direction (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the frames the

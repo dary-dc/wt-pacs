@@ -38,6 +38,22 @@ export const losslessAskable = (quality) => quality === "optimal" || quality ===
 /** A tap on the label or the status line unfolds the status bar to its whole line, wrapped; the next folds it. */
 export const unfoldOnTap = (bar, e) => e.pointerType === "touch" && bar.classList.toggle("unfolded");
 
+/** A touch screen's controls, `panel`: `toggle()` (a tap on the picture) shows or hides it; shown, it goes `ms` after it came or was last touched, folded. */
+export function panelOn(panel, ms = 5000, { later = setTimeout, cancel = clearTimeout } = {}) {
+  let timer = null;
+  const set = (shown) => {
+    cancel(timer);
+    panel.classList.toggle("shown", shown);
+    if (!shown) panel.classList.remove("unfolded");
+    timer = shown ? later(() => set(false), ms) : null;
+  };
+  panel.addEventListener("pointerdown", () => panel.classList.contains("shown") && set(true));
+  return () => set(!panel.classList.contains("shown"));
+}
+
+/** The slice's number over the picture, `48 / 96`, marked ` · …` while the slice under the hand, `current`, is not the one painted, `shown`. */
+export const numberOf = (current, n, shown) => `${current + 1} / ${n}${shown?.i === current ? "" : " · …"}`;
+
 /** The `?metrics=1` panel's text from a poll of `view.metrics()` and the one before it: bandwidth is the frames' coded bytes in between the two. */
 export function metricsText(m, before) {
   const ms = (x) => (x === null || x === undefined ? "–" : `${Math.round(x)} ms`);
