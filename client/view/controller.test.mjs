@@ -656,7 +656,7 @@ test("an exact slice whose ask is lost on the way back keeps the last picture an
   assert.ok(r.painted.slice(paints).every(({ f }) => new Uint16Array(f.info.pixels)[0] === 9), "a view picture was painted after the loss");
   assert.deepEqual(r.shownAt(1).filter((q, k, a) => q !== a[k - 1]), ["optimal", "asking", "lossless"]);
   assert.ok(r.exactAsks.filter((i) => i === 1).length >= 4, `asked ${r.exactAsks}`);
-  assert.equal(r.events.filter(([t, e]) => t === "failed" && e.i === 1).length, 1, "each loss reported, not the wait's first");
+  assert.equal(r.events.filter(([t, e]) => t === "failed" && e.i === 1).length, 1, "the wait reported more than once");
   assert.ok(!r.wants.slice(asked).some((w) => w.split(",").includes("1")), "the view was asked again");
 });
 
