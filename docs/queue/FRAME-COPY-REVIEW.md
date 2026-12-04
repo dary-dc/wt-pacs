@@ -18,4 +18,4 @@ outputs: this file; read claude/frame-copy at f4aee33b5 (code c097a78bb); nothin
 
 **For the owner, in plain words.** I re-read the change without looking at its conclusions first, counted the copies again from the code, and re-ran the numbers from the raw measurements: they match what the report says. The speed-up is real, not an artefact of how it was timed: each slice's own decode time is measured inside the decoder, and the whole series' fill time, measured separately, drops by the same proportion. The faster copy gives exactly the same pixels. Two things should be fixed before it is switched on for everyone: its unit test would still pass if the faster copy were never used (I broke it on purpose and the test stayed green), and the same switch also changes the second decoder the browser falls back to, which nobody timed. Neither is a blocker for this research step, which merges nothing.
 ## Resume
-Done 17:xx. No fix row appended (no blocker). For the row that makes D the default: close m1 and m2 there.
+Done 17:09 UTC. No fix row appended (no blocker). For the row that makes D the default: close m1 and m2 there.
