@@ -56,6 +56,12 @@ assert.deepEqual(check([...study, ["s-q8-g8", view({ lossy: { q: 8, g: 8, depth:
 assert.deepEqual(check([["s", exact], ["s-q8-g1", view(), view({ sourceFingerprint: "aaaaaaaaaaaaaaaa", exactSeries: "t" })]]).map((r) => r.why),
   ['its bundle carries sourceFingerprint "aaaaaaaaaaaaaaaa", its metadata "0123456789abcdef"']);
 
+/** Each naming field alone refuses a bundle: one of another codec, or naming another exact series, under this view's name. */
+assert.deepEqual(check([...study.slice(0, 2), ["s-q8-g1", view(), view({ codec: "htj2k" })]]),
+  [{ id: "s-q8-g1", why: 'its bundle carries codec "htj2k", its metadata "av1"' }]);
+assert.deepEqual(check([...study.slice(0, 2), ["s-q8-g1", view(), view({ exactSeries: "t" })]]),
+  [{ id: "s-q8-g1", why: 'its bundle carries exactSeries "t", its metadata "s"' }]);
+
 /** An exact series under the wrong name is refused the same way, before its frames' digests would fail one by one. */
 assert.deepEqual(check([["s", exact, { ...exact, sourceFingerprint: "aaaaaaaaaaaaaaaa" }]]).map((r) => r.id), ["s"]);
 
