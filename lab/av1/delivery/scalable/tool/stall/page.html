@@ -37,7 +37,7 @@ window.run = async ({ n, stallMs, hole }) => {
         continue;
       }
       const r = await av1.decodeFrame(payload(all[i]), unit);
-      const got = new Uint16Array(r.sab), want = await source(i);
+      const got = new Uint16Array(r.pixels), want = await source(i);
       out.push({ i, ms: Math.round(performance.now() - t), path: r.path, exact: got.every((v, k) => v === want[k]) });
     } catch (e) {
       out.push({ i, ms: Math.round(performance.now() - t), error: String(e.message) });

@@ -189,14 +189,14 @@ async function ask(env, set, arm, k, mutate) {
     const offset = c.residual_offset + (mutate === "offset" ? 1 : 0);
     const t0 = performance.now();
     const r = htj2k.decodeFrame(set.residualUnits[k]);
-    const rv = r.info.bitsPerSample > 8 ? new Uint16Array(r.sab) : new Uint8Array(r.sab);
+    const rv = r.info.bitsPerSample > 8 ? new Uint16Array(r.pixels) : new Uint8Array(r.pixels);
     const samples = added(set, lossy, rv, c.shift, offset);
     const ms = performance.now() - t0;
     return [ms, await checkExact(set, samples, k, mutate), lossyOk];
   }
   const t0 = performance.now();
   const f = htj2k.decodeFrame(set.htj2kUnits[k]);
-  const samples = new Uint16Array(f.sab);
+  const samples = new Uint16Array(f.pixels);
   const ms = performance.now() - t0;
   return [ms, await checkExact(set, samples, k, mutate), null];
 }

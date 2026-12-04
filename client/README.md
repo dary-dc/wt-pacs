@@ -19,7 +19,7 @@ Design and what it is for: [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 | file | |
 | - | - |
 | `decoder.js` | one decoder instance: loads the series' codec module and posts each frame it returns to the consumer |
-| `htj2k.js` | an HTJ2K codestream behind the codec modules' interface, one OpenJPH decoder object reused; pixels into a `SharedArrayBuffer`, sign extension and range in one pass |
+| `htj2k.js` | an HTJ2K codestream behind the codec modules' interface, one OpenJPH decoder object reused; pixels into the frame's buffer, sign extension and range in one pass |
 | `av1.js` | an AV1 payload behind the codec modules' interface, its decoder chosen per payload; loaded only for an AV1 series |
 | `av1-payload.js` | the payload's header read, and every malformed case refused by name |
 | `av1-dav1d.js`, `av1-webcodecs.js` | one stream unit through dav1d-WASM or through WebCodecs, as a picture |
@@ -27,7 +27,7 @@ Design and what it is for: [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 | `av1-probe.js` | a 16×16 unit per layout WebCodecs may take, and its checksum (made by `ingest/coded-frames/make_golden.py`) |
 | `wasm-glue.js` | an Emscripten module from its classic glue in a module worker, for OpenJPH and dav1d alike; a build under `wasm/built/` with its manifest digests |
 | `xxh3.js` | the frame check's XXH3-64, over the built xxHash |
-| `frame-buffer.js` | a decoded frame's memory: a `SharedArrayBuffer`, or under the lab's `pixels: "transfer"` an `ArrayBuffer` the decoder transfers |
+| `frame-buffer.js` | a decoded frame's memory: an `ArrayBuffer` the decoder transfers, or under the lab's `pixels: "shared"` a `SharedArrayBuffer` |
 | `htj2k.test.mjs`, `av1.test.mjs`, `wasm-glue.test.mjs`, `xxh3.test.mjs`, `decoder.test.mjs` | node: the range pass; the AV1 payload reader; a build refused unless the manifest pins it; the hash against a reference; a frame's buffer and transfer list under `pixels` |
 | `wasm/` | `build/` builds the three decoders the page loads (OpenJPH from `openjph/`, dav1d, xxHash from `xxh3/`) into `built/`, checked against `build/manifest.sha256`, with every licence in `built/THIRD_PARTY_NOTICES`; `dav1d/` the lab's dav1d-WASM tooling and its exactness check; `fetch_openjph.sh` fetches OpenJPH's npm build and `fetch_xxh3.sh` hash-wasm's XXH3, `xxh3.test.mjs`'s reference, into `vendor/` |
 
@@ -98,9 +98,20 @@ The pair is fetched and checked while the optimal-quality series dials: its fram
 or labelled before the check passes (`Controller`'s `paintAfter`, in either view); a refused pair is said by name, the
 session closed, and nothing painted (*corrected 2026-11-24*: the refusal came before anything dialled). A
 second downloader, one decoder and no fill, dials it once the optimal-quality series is connected, in either view. The
-**lossless** button, or `l`, asks the controller for the current frame exact: frame *i* of the exact series is asked, held beside the frame store (never in it; its coded bytes kept by the exact series' downloader's cache like any frame's, *corrected 2026-12-02*: this said "never cached" until the cache was built on 2026-12-01; nothing else asked or evicted), and
-painted in place of the optimal-quality frame once its digest matched; it stays until the reader steps off the frame or
-presses the button again. An optimal-quality frame has no digest (the ingest writes none for it,
+**lossless** button, or `l`, asks the controller for the current slice exact, and **a slice asked exact has one
+picture from then on, the exact one** (*changed 2026-12-03*, queue 2026-11-30 Amendment 13: the exact frame was held
+beside the store until the reader stepped off the slice or pressed the button again). Frame *i* of the exact series is
+asked (its coded bytes kept by the exact series' downloader's cache like any frame's) and, once its digest matched,
+held in the slice's place in the frame store, in the same memory window, its decoded view frame let go. From then on
+the slice's view is never painted, whatever the movement (a step, a fast scroll, cine, a window or level change): the
+view series is not asked for it, a view frame of it that arrives anyway (a group's) is not kept, and coming near it
+again decodes its exact frame ahead like any neighbour, from the device's cache, from the wire only where the cache
+does not hold it. Not ready yet is any slice not ready: the last picture stays. Between the press and the first exact
+picture the view stays under *fetching lossless…*; leaving does not cancel the ask, so the slice is exact on return. A
+failed check or a refused ask shows the view, the red label and the button again. The button shows only where a press
+would do something: on the view and on a failed slice. The exact series' downloader has one decoder, so exact slices
+not held are decoded one at a time, nearest first ([`docs/client/evidence/a-slice-asked-exact.md`](../docs/client/evidence/a-slice-asked-exact.md):
+what that costs at a reading pace and in a fast scroll). An optimal-quality frame has no digest (the ingest writes none for it,
 `ingest/coded-frames/lossy_test.py`), so its `exact` is `"unchecked"`: nothing checks it against the encoder's
 reconstruction or the source (*corrected 2026-11-11, DEMO-UX, NAMES-FIND item 2*: this said its `exact` meant its decode
 matched the encoder's reconstruction; no such digest exists).
@@ -111,6 +122,7 @@ matched the encoder's reconstruction; no such digest exists).
   answer to `visually-lossless` 2, queue 2026-11-30 Amendment 1); *AV1 view · fetching lossless…* while asked; *✓ Lossless* in blue only on the `shown` that
   follows the exact frame's paint, and only when that frame's `exact` is `true`; *Lossless check failed · AV1 view shown* in red, the
   optimal-quality frame kept and the reason on the status line, when it is `false`, `unchecked` or the ask failed; the button then asks again.
+  No button goes back to the view.
 * **Routes**: WebCodecs first for a depth cut; dav1d-WASM only after WebCodecs refused the frame or its probe failed, the
   route in each frame's `info.route` and the refusal in `info.refusal` (§Which decoder, per payload). A 12-bit stored form
   goes to dav1d alone, its depth named as the refusal (an optimal-quality series is ≤ 10 bits by the owner's rule; the
@@ -309,7 +321,7 @@ the frames are now held and painted in the view worker, and the path below is ot
    decode/av1.js             WebCodecs first;          decode/htj2k.js
                              dav1d-WASM after a refusal
    decode/xxh3.js            no digests: `unchecked`   XXH3-64 against the exact series' digest: `exact` true or false
-        │  pixels straight to the consumer's port, in a SharedArrayBuffer
+        │  pixels straight to the consumer's port, in an ArrayBuffer transferred
         ▼                                            ▼
  view/controller.js        take → FrameStore (by index)   showExact: held beside the store, never in it
                            repaint: the store's frame, or the exact frame once checked
@@ -319,6 +331,7 @@ the frames are now held and painted in the view worker, and the path below is ot
         │
  viewer.js showQuality     the label top right; the mark top left; `?overlay=1`: route, KB, decode ms, Q, G, depth
  viewer.js pollMetrics     `?metrics=1`: window, cache, mean wire, decode and paint ms, the link's counters
+ viewer/strip.js           `?strip=1`: a line of a cell a frame, ready, on this device, on the way, not asked; once a displayed frame
 ```
 
 1. **One view for every reader, the exact frame on request.** An optimal-quality series is a series of its own
@@ -579,9 +592,9 @@ python3 server/dev-server.py --port 8765
 # then open http://127.0.0.1:8765/harness/ in a cross-origin-isolated context
 ```
 
-**The page must be cross-origin isolated.** Pixels are written once into a `SharedArrayBuffer`;
-`DownloaderClient.connect` refuses rather than falling back to a copy, because a silent fallback
-would measure the wrong thing. `dev-server.py` and `deploy/nginx` both send the headers.
+**The page must be cross-origin isolated**: the cine's `wait` clock blocks on a `SharedArrayBuffer`
+(`view/clock.js`), and `DownloaderClient.connect` refuses without it. Pixels are an `ArrayBuffer` the
+decoder transfers (a `SharedArrayBuffer` under the lab's `pixels: "shared"`). `dev-server.py` and `deploy/nginx` both send the headers.
 
 **The transport is a seam.** `config.transport` is a module URL exporting `TransportSession`,
 defaulting to `client/transport/ts/dist/session.js`. A third implementation plugs in there without
@@ -619,8 +632,12 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `scripts/series-root.sh` lays each `<id>.sbnd` under it and writes each id's metadata and transport file, the latter
   naming that series' own session URL, which also keys its cache, so two series of one host keep their frames apart.
   An AV1 view's exact and level series are ids of the same host, so the pair needs no second server. Such a host opens
-  on their list: its `/` without `?series=` links each id with its modality, frames and size (`viewer/list.html`,
-  `/series/index.json`), and the viewer under `?series=` shows a link back to it; a host of one series opens it at `/`
+  on their list: its `/` without `?series=` shows one row a study, named by its exact series with its modality, frames
+  and size, and a link for each way the host opens it, in words: each AV1 view of it (by its groups where there are
+  several), the exact series and the resolution preview through `?delivery=` (§Deliveries); a level series is never a
+  row, and any other id (a lone series, a view whose exact series is not served or would be refused as its pair) is a row
+  of its own, its id the link (`viewer/list.html`, `/series/index.json`; *built 2026-12-03*, LIST-ONE-ROW). The viewer
+  under `?series=` shows a link back to the list; a host of one series opens it at `/`
   and shows none (Amendment 7 of `claude/work-ledger:docs/queue-2026-11-30.md`, *built 2026-12-03*,
   SEVERAL-SERIES-FIX). `server/dev-server.py --series-dir` and the web image (`EVERY_SERIES`,
   [`deploy/README.md`](../deploy/README.md) §Several series) serve them alike; `viewer/series-check.mjs`, run by the
@@ -651,13 +668,38 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   series adds its quality label and the lossless button (§Optimal quality, exact on request); the label then stands
   for an unchecked frame's mark, and only *NOT EXACT* is marked beside it.
 * **The slice slider** (`viewer/slider.js`), upright along the canvas's right edge: a finger steps or jumps through
-  the slices, the touch gesture taking nothing the canvas uses (one finger stays window/level; the choice and its
-  sources: `claude/slice-touch:docs/reviews/slice-touch.md`). Moving it pauses cine; every slice shown otherwise moves
-  it; a focused slider answers the stepping keys itself, so the page skips them. Both views alike.
+  the slices by its position (the choice and its sources: `claude/slice-touch:docs/reviews/slice-touch.md`). Moving it
+  pauses cine; every slice shown otherwise moves it; a focused slider answers the stepping keys itself, so the page
+  skips them. *Corrected 2026-12-03*: this said one finger on the picture stays window/level; it scrolls now (*Touch*).
+* **Touch on the picture** (`viewer/touch.js`; touch only, a mouse and a pen drag as before), as RadiAnt's ("Drag
+  one finger over image | Tool chosen in the toolbar (browsing series by default)"; Amendment 14 of
+  `claude/work-ledger:docs/queue-2026-11-30.md`). Its rules:
+  * **One finger scrolls the slices by the distance it moves**, never by where it is: 8 CSS px a slice for every
+    series, Android's touch slop, the smallest move the platform takes for a scroll; down is the next slice, as
+    Cornerstone3D's `StackScrollTool`. It stops at the first and last slice and never wraps; moving back turns at
+    once. A finger landing pauses cine.
+  * **Every slice on the way is shown in turn**, at most one a screen refresh (`requestAnimationFrame`), so the gesture
+    itself never passes a slice and the picture may trail the hand. Lifting the finger ends the gesture: the slices the
+    hand covered are still shown, then it stops, with no fling past them; a stroke begun before they are all shown adds
+    to where the hand reached. Any other input that moves the slice meanwhile (the slider, a key, the wheel, cine)
+    wins: the trail stops there. A cancelled touch stops where it stands.
+  * **Two fingers pinch to zoom and drag to pan**, the picture's point under their midpoint staying under it. A second
+    finger landing stops the first one's scroll where it stands; after a pinch, the finger left does nothing until
+    every finger is up. A third finger is ignored.
+  * **The finger button** (`#finger`, in the bar, shown only where `navigator.maxTouchPoints` is above 0) turns one
+    finger into window and level (across window, down level, as a mouse drag) and back; it names what one finger
+    does now. No three-finger gesture: several Android phones take one for a screenshot (not checked against an
+    official source).
+  * Decoding, the window, the store and what a fast scroll paints are as for any other step.
+  Sources, the distance's reason and what a hand must check: [`docs/client/evidence/finger-scroll.md`](../docs/client/evidence/finger-scroll.md).
 * **The status line.** It shows the frame, the client, frames received, exact, not exact and *no digest*, the frames per route, the
   codec, the renderer (marked software when it is), the fill's time, and the last error by name. A tap
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
-  (`viewer/screen.js` `unfoldOnTap`).
+  (`viewer/screen.js` `unfoldOnTap`). On a screen 600 CSS px wide or less the folded bar wraps: the status line a row of its own above the
+  controls, which wrap below as they fit, and the picture, the strip's line, the slider and the report's question end where the bar starts
+  (`--bar`, its height, set by `viewer.js` while folded; unfolded, the bar lies over the picture as before). A series with an exact one
+  keeps the *lossless* button's place while the button is hidden (`body.paired`, set before the first paint), so passing a slice asked
+  lossless never moves the picture. Wider, the bar is one line as before.
 * **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
   in the view worker). The window's frames held of those it wants and how many lie decoded ahead in the reading
   direction (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the frames the
@@ -669,6 +711,22 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   the client sent** (its asks and acknowledgements): the frames travel the other way, and their loss is the server's
   to count, which no wire message asks. The Network Information API's `rtt` is not shown: it read 100 ms on
   loopback, an estimate of no particular link. Client telemetry only; nothing is sent.
+* **`?strip=1`**, off by default (its module not even loaded): the window live, a line at most 8 px tall between the picture and the bar (the
+  picture gives it its room, so it covers none), a cell a frame (where more frames than two device pixels each, frames grouped evenly, a cell showing the state most of
+  its frames are in, a tie the less ready), each in the readiest state true of it: **ready to show** (decoded, in the
+  view's store, so it paints without a decode), **on this device** (the downloader's cache keeps its coded bytes),
+  **on the way** (in the store's last want and not yet here), **not asked for**. Colour and height both say it,
+  readier taller (2, 4, 6 and 8 px), so it reads without colour and in a screen shared at low quality; a white mark
+  edged in black is the reader's place. The four counts, each frame counted once, of the series, sit in the bar in short
+  words (*ready*, *kept*, *coming*, *not asked*); a pointer over the line or the counts shows them in full, and a tap on
+  either unfolds the bar and spells them out, wrapped within the screen, the line moved above the unfolded bar. The states are the client's own:
+  `controller.strip()` in the view worker reads the store, its owed misses (`store.owed`) and the consumer's `kept`,
+  which the downloader tells at the open (what an earlier visit left), on each write (as the store took it) and on
+  each drop. The page asks once a displayed frame (`requestAnimationFrame`), the next ask after the last answer, and
+  redraws only on a change. Not counted as kept: a frame whose write to disk failed after the memory store too was
+  full (it never shows kept, but the strip cannot see it leave); a frame withheld after a failed decode shows *not asked for*. The exact series of a pair is not on it. Works with
+  `?window=v0` and every `?delivery=` (a level series' level picture and whole are their frame's). Timed:
+  `lab/window-strip/time.mjs` ([`docs/lines/client.md`](../docs/lines/client.md), *The window strip*).
 * **Lab parameters.** `?opts=`, `?wt=`/`?hash=`, `?metadata=`, `?post=`, and `?origin=` let a lab harness drive the
   same page; `?opts=` may hand it other frame digests, never none (the frame check stays on). They load from `lab/viewer/levers.js`, which only the dev host serves: on the web image a link carrying
   any of them is refused, by name on the status line, before the page fetches, imports or dials anything.
@@ -717,7 +775,11 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
   takes any frame off the wire or holds one not read from the cache; after the corruption, any frame but that one off
   the wire, or any readback off;
 * with `--pair`, the same series in the other codec painting a different readback;
-* with `--cine`, a cine that did not move.
+* with `--cine`, a cine that did not move;
+* with `--phones`, at 320 and 412 CSS px (iPhone SE's width and a Pixel 7), the strip off and on, the folded bar with the series
+  link, the lossless and finger buttons and the send box shown by style: a control off the screen, a status line narrower than its
+  `frame N of M`, or the picture, the slider or the strip's line running under the bar, each still so after 5 s; and at 320 and 390 px
+  with the series link and `paired`, a picture whose height changes as the *lossless* button is shown and hidden, or a hidden button seen.
 
 Headless Firefox has no WebGL: on a host without a display, run the check under `xvfb-run` with a software GL
 (Mesa's llvmpipe), and it runs Firefox windowed. The run here used conda-forge's `firefox-157.0.1-hee9eb32_0` and

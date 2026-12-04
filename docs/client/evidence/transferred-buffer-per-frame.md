@@ -76,7 +76,14 @@ variant; `client/viewer/check.mjs` takes `--opts`. Each check was mutated and it
 | the setting reaches a browser's decoders | the viewer check with `--opts '{"pixels":"transfer"}'` | an allocation that throws under `transfer`: 11 failing |
 
 The module's own default (`false`) is an equivalent mutant under `decoder.js`, which sets it at every start; it is
-what a codec module used alone (`av1.test.mjs`) gets.
+what a codec module used alone (`av1.test.mjs`) gets. (*Corrected 2026-12-03*, MEMORY-CHURN-CLOUD-FIX m5: on `claude/memory-churn` the
+variable is `shared` in `frame-buffer.js`, default `false`, transferred; its mutant `shared = true` is the equivalent one, for the same
+reason. There `"transfer"` is refused by the levers, as naming the default, and `"shared"` is the old arm.)
+
+*2026-12-03 (MEMORY-CHURN-CLOUD):* a cell like W, within one load on the release's view worker in Chromium only, is measured in
+[`navigation-memory.md`](navigation-memory.md) §7: a cine past the window piled shared frames to 5.0–9.7 GB in 90 s, transferred ones
+stayed at 0.85–1.0 GB, and no slowdown of the fill or the first picture was resolved at n = 8 (up to 7 % not excluded, §7.2). T on Firefox and at 4× is still not run, so the rule above has not adopted it;
+`claude/memory-churn` carries the default flipped, unmerged.
 
 **Smoke, 2026-10-29, one round per arm, no number reported.** The total-time rig on a three-frame set of the
 contract's 16-bit grey codestream (`r50000`, 1×, Chromium), variants `shared` and `transfer`: both complete, every

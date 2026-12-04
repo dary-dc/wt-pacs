@@ -29,7 +29,7 @@ async function run({ frames, sets, round, mutate }) {
         cells[variant].ms.push(performance.now() - t0);
         const truth = variant === "whole" ? set.truth[i] : set.reducedTruth[i];
         cells[variant].frames++;
-        if ((await sha256(r.sab, mutate)) === truth) cells[variant].exact++;
+        if ((await sha256(r.pixels, mutate)) === truth) cells[variant].exact++;
       }
     }
     rows.push(...Object.values(cells));
