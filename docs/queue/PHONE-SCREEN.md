@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-04 03:46 UTC
-heartbeat: 2026-12-04 03:48 UTC
+heartbeat: 2026-12-04 03:50 UTC
 by: 3iCnwfno
-outputs: claude/phone-screen (from claude/release-2026-12-03, Amendment 16), docs/design/phone-screen.md
+outputs: claude/phone-screen at 5592307ad (from claude/release-2026-12-03 1d02a7188, Amendment 16), docs/design/phone-screen.md (draft)
 ## Resume
-Measured the bar on the release's page (static, 360x740, 412x915, both orientations). Sources researched (three-finger makers' pages, tap slop, viewers). Next: write docs/design/phone-screen.md and its pictures on claude/phone-screen (worktree from claude/release-2026-12-03 1d02a7188).
+Draft pushed (5592307ad): sections 1-5 and three SVG options. Next: sections 6-8 from the sources (three-finger makers' pages, touch slop, touch-action), the recommendation, then done.
 ## Result
