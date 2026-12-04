@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-04 (LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-04 (LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -25,6 +25,9 @@ on lossy wireless; bit-exact; fill and latency both count.
 * **Measured findings (cloud containers, indicative only):** WebKit's worker clock is a 15 ms timer; V8 counts a
   shared buffer as 0 bytes, so a memory window bounds nothing; async OPFS on one packed file is ruled out.
   Runs that need a quiet owner machine or a phone are owed, with their commands in each result.
+* 2026-12-04 (LIST-ON-SCREEN-REVIEW, `docs/queue/LIST-ON-SCREEN-REVIEW.md`): one blocker. The rows' file stands (the real `rowsOf` rows 18 to 26 B gz a row at
+  1 000, *derived*); its writer does not: the ingest cannot know R3's port, and a series added to the served folder by another route would be served and not listed.
+  LIST-ON-SCREEN-FIX places it.
 * 2026-12-04 (LIST-ON-SCREEN, `docs/queue/LIST-ON-SCREEN.md`): the list reads every series' metadata, frame digests included, to draw four columns.
   Describing only the rows on screen cannot group, order or search (theory). Recommended: `index.json` carries the rows, written where the pairs are
   checked; one file, 31 to 98 B gz a row (*derived*, synthetic); the study index (`docs/adr/study-index.md`, proposed) past about 10 000 rows. Nothing built.
