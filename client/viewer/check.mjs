@@ -234,16 +234,21 @@ async function barOnPhones(name, url) {
     for (const width of [320, 390]) {
       const tab = await (await browser.newContext({ viewport: { width, height: 760 }, hasTouch: true, isMobile: true })).newPage();
       await tab.goto(url);
-      await tab.waitForFunction(() => /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
+      // The slider shows once the pair is settled: from then on the page no longer sets `paired` itself.
+      await tab.waitForFunction(() => !document.getElementById("slice").hidden, null, { timeout: 30000 });
+      // The gate's series has no exact one: the page keeps the button hidden, and style shows it.
       const heightWith = (shown) => tab.evaluate(async (shown) => {
         document.body.classList.add("paired");
         document.getElementById("list").hidden = false;
-        document.getElementById("lossless").hidden = !shown;
+        document.getElementById("shown")?.remove();
+        if (shown) document.head.append(Object.assign(document.createElement("style"), { id: "shown", textContent: "#lossless { display: block !important; visibility: visible !important; }" }));
         for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame);
-        return document.getElementById("view").clientHeight;
+        return [document.getElementById("view").clientHeight, document.getElementById("lossless").checkVisibility({ visibilityProperty: true })];
       }, shown);
-      const hidden = await heightWith(false), shown = await heightWith(true), again = await heightWith(false);
-      say(`${name}, the picture at ${width} px with the series link`, hidden === shown && shown === again, `${hidden} px high with the lossless button hidden, ${shown} shown, ${again} hidden again`);
+      const [[hidden, seen], [shown], [again]] = [await heightWith(false), await heightWith(true), await heightWith(false)];
+      const at = `${name}, the picture at ${width} px with the series link`;
+      say(at, hidden === shown && shown === again, `${hidden} px high with the lossless button hidden, ${shown} shown, ${again} hidden again`);
+      say(at, !seen, "the hidden lossless button is seen");
       await tab.context().close();
     }
   } finally {
