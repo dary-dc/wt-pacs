@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-04 15:07 UTC
-heartbeat: 2026-12-04 16:51 UTC
+heartbeat: 2026-12-04 17:04 UTC
 by: Spyzeto2
 outputs: claude/frame-copy at f4aee33b5 (from claude/release-2026-12-04), no PR, not merged; docs/client/evidence/copying-a-frame-out-of-the-decoder.md; rows lab/viewer/rows/frame-copy-{time,memory,follow}.jsonl
 ## Resume
