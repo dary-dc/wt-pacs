@@ -1,7 +1,15 @@
-state: started
+state: done
 started: 2026-12-04 15:07 UTC
-heartbeat: 2026-12-04 17:04 UTC
+heartbeat: 2026-12-04 17:05 UTC
 by: Spyzeto2
 outputs: claude/frame-copy at f4aee33b5 (from claude/release-2026-12-04), no PR, not merged; docs/client/evidence/copying-a-frame-out-of-the-decoder.md; rows lab/viewer/rows/frame-copy-{time,memory,follow}.jsonl
-## Resume
-2026-12-04 16:51 UTC: every run done and pushed; the evidence written (§1 to §6), design.md's Open and docs/lines/client.md updated. Running: scripts/gate.sh --quick on f4aee33b5. Next: the gate's result here, state done, the result.
+## Result
+Evidence: `claude/frame-copy:docs/client/evidence/copying-a-frame-out-of-the-decoder.md` (paper count §1, protocol pre-registered §2 and §2.1 before their runs, results §3, phone cell §4, limits §5, plain words §6). Code: two lab switches, off by default, `?opts={"copyBuffer":"kept"}` and `{"pack":"native"}` (`c097a78bb`), tests mutated six ways, each failing. Rig `lab/viewer/frame-copy.mjs`, summary `frame-copy-summary.py`; rows `lab/viewer/rows/frame-copy-{time,memory,follow}.jsonl`.
+* *Measured* (one 4-core host, headless Chromium 158, software decode, loopback; `dbts_b1` and `dbts_a1`'s cut at Q 8 G 1, `usb_cine` at Q 8 G 8; 8 rounds for time, 3 for memory; every held frame's digest the same in every arm):
+* **The native pack (D) halves a DBT frame's time out of the decoder**: `dbts_b1` 243 -> 136 ms a frame (0.578 [0.560-0.589]), fill 1313 -> 806 ms, same samples, same memory (PSS peak 1.018 x, malloc flat). With the kept buffer (C): 0.50 x A in pass T.
+* **The kept copy buffer (B) is not the default**: fails §2's memory line; where frames are decoded again it moves garbage into `malloc` the collector reaches late (C: 160 -> 562 MiB in a 90 s cine, +270 MiB PSS, all returned by a forced collection). Where the series fits, it lowers the peak by a quarter (`dbts_a1`).
+* **Verdict**: make the native pack the default, the buffer fresh (*provisional*: the follow-up had no A/A; pass T's resolved on both DBT cells). WASM SIMD pack: worth building by the rule, on D as base; not built. Fixed slots: not worth another look on this evidence.
+* Host saturation: none in pass T (busiest second 85 %); 94 s and 62 s at >= 95 % in the cine passes. Nothing claimed for phones: §4 is the phone's one command.
+* Gate: `scripts/gate.sh --quick` green on `f4aee33b5` (28 steps skipped for missing tools, as listed; `docs/queue/FRAME-COPY/gate-f4aee33b5.log`). No PR, nothing merged (the brief).
+
+**For the owner, in plain words.** When the browser decodes a slice, the picture stays inside the browser; the page asks for a copy and always gets three planes, the grey picture and two colour planes a grey image never uses (no browser lets us ask for the grey plane alone). The page then copies the grey plane again into the frame it keeps, finding the darkest and brightest values on the way. Doing that second copy with the browser's built-in copy, one row at a time, and a separate quick pass for the darkest and brightest values, halves the time each DBT slice takes to come out of the decoder (243 to 136 ms on `dbts_b1` on this cloud host) and fills the series in 0.8 s instead of 1.3 s, with every checked pixel identical and no extra memory. Reusing one copy buffer instead of a fresh one each time sounded like a memory saving, but the browser then tidies up less often and other memory piles up between tidy-ups (up to +270 MiB in a 90 s cine), so we do not recommend it. Next: a blind review, then the same command on the phone, before the faster copy is made the default.
