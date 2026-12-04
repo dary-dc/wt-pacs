@@ -122,7 +122,7 @@ for (const visit of ["first", "second"]) {
     if (visit === "first") kept += n;
     const r = await load(`&series=${id}`, kept);
     say(new RegExp(`frame 1 of ${n} .*received ${n}, exact ${n}, not exact 0`).test(r.status), `${visit} ?series=${id}: not ${n} exact frames: ${r.status}`);
-    say(r.back === "/", `${visit} ?series=${id}: no way back to the list: ${r.back}`);
+    say(r.back === "/?metrics=1", `${visit} ?series=${id}: no way back to the list: ${r.back}`);
     if (visit === "second") say(new RegExp(`read from the cache ${n}\\b`).test(r.metrics), `second ?series=${id}: not every frame read from the cache: ${r.metrics}`);
   }
 }
