@@ -1,0 +1,93 @@
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46220)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/tmp/claude-0/rpr/lab/devices/round.py", line 345, in do_GET
+    return self.reply(200, b"<!DOCTYPE html><body style='font:20px system-ui'>round done")
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/rpr/lab/devices/round.py", line 358, in reply
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ok: one press runs the round's 17 loads to the end
+ok: cell 3: 4 of 4 loads ok
+ok: cell W: 2 of 2 loads ok
+ok: cell M: 8 of 8 loads ok
+ok: cell S: 3 of 3 loads ok
+ok: each cell 1 arm benches its codec on its decoder count
+ok: arm B fills the exact series alone
+ok: arms A, C1 and C2 fill the view
+ok: each C2 load fills the whole exact series, every frame exact
+ok: each C1 press reaches the exact frame
+ok: a relaunch after loads 0,1,2,3,4,5,13,14,15 (each before a load not on the same renderer), got 0,1,2,3,4,5,13,14,15
+ok: each load records its window (the frames its fill holds), budget, MAX_TEXTURE_SIZE, renderer and timer query: 3 20:20,3 20:20,3 20:20,3 20:20,W 20:20,W 20:20,M 19:16,M 6:16,M 6:16,M 19:16,M 19:16,M 6:16,M 6:16,M 19:16,S 20:20,S 20:20,S 20:20
+ok: each load fills to its window: page:20,worker:20,worker:20,page:20,page:20,worker:20,worker 19:16,worker 6:16,page 6:16,page 19:16,worker 19:16,worker 6:16,page 6:16,page 19:16,none:20,coded:20,decoded:20
+ok: each view load runs its steps and cine, idle and busy, at its size
+ok: each view load times the view's thread per phase: 5,5,5,5,5,5,5,5,5,5,5,5
+ok: each cine phase keeps each paint's time on the painting thread
+ok: each phase keeps the view thread's long gaps and its span
+ok: each cell W load drags 20 moves at least, each painted and marked in or after the fill: 20,20
+ok: each cell S load writes every frame of its fill by its arm, none by arm none: none -/-,coded 20/20,decoded 20/20
+ok: every load's last batch posted
+ok: each load records one first picture, after its first record
+ok: the worker loads of cells 3, D and W, and only they, carry the start's fix
+ok: round_read.py reads the rows to a verdict:
+phone, cell 3: 2 pairs
+  frame change busy: n 2: not decided
+  cine busy: n 2: not decided
+  fill: n 2: not decided
+  first picture: n 2: not decided
+  frame change idle: n 2: not decided
+  cine idle: n 2: not decided
+  exact idle: n 2: not decided
+  exact busy: n 2: not decided
+phone, cell W: 1 pairs
+  fill: n 1: not decided
+  first picture: n 1: not decided
+phone: not decided
+the view: no decision: the numbers to the owner, nothing removed
+phone, cell M, load 6 (repetition 0, worker 19): Chrome rss 0 + swap 0 = 0 MiB (); the phone: available None, swap used None
+phone, cell M, load 7 (repetition 0, worker 6): Chrome rss 0 + swap 0 = 0 MiB (); the phone: available None, swap used None
+phone, cell M, load 8 (repetition 0, page 6): Chrome rss 0 + swap 0 = 0 MiB (); the phone: available None, swap used None
+phone, cell M, load 9 (repetition 0, page 19): Chrome rss 0 + swap 0 = 0 MiB (); the phone: available None, swap used None
+phone, cell M, load 10 (repetition 1, worker 19): Chrome rss 0 + swap 0 = 0 MiB (); the phone: available None, swap used None
+phone, cell M, load 11 (repetition 1, worker 6): Chrome rss 0 + swap 0 = 0 MiB (); the phone: available None, swap used None
+phone, cell M, load 12 (repetition 1, page 6): Chrome rss 0 + swap 0 = 0 MiB (); the phone: available None, swap used None
+phone, cell M, load 13 (repetition 1, page 19): Chrome rss 0 + swap 0 = 0 MiB (); the phone: available None, swap used None
+phone, cell M, repetition 0, budget 19: worker − page +0 MiB
+phone, cell M, repetition 0, budget 6: worker − page +0 MiB
+phone, cell M, repetition 1, budget 19: worker − page +0 MiB
+phone, cell M, repetition 1, budget 6: worker − page +0 MiB
+phone, cell S, none: n 1, fill 94.6
+phone, cell S, coded: n 1, fill 124.6, mbps 0, behind 11, drain 14.9, unwritten 0, fill − none 30
+phone, cell S, decoded: n 1, fill 117.1, mbps 2.2, behind 13, drain 19.2, unwritten 0, fill − none 22.5
+phone, code: 17 loads; asked for none: -; not the commit's: {0: ['client/view/controller.js'], 1: ['client/view/controller.js'], 2: ['client/view/controller.js'], 3: ['client/view/controller.js'], 4: ['client/view/controller.js'], 5: ['client/view/controller.js'], 6: ['client/view/controller.js'], 7: ['client/view/controller.js'], 8: ['client/view/controller.js'], 9: ['client/view/controller.js'], 10: ['client/view/controller.js'], 11: ['client/view/controller.js'], 12: ['client/view/controller.js'], 13: ['client/view/controller.js'], 14: ['client/view/controller.js'], 15: ['client/view/controller.js'], 16: ['client/view/controller.js']}
+
+FAIL: each load asks the dev servers for its scripts and WASM, and each is the commit's
+round plan headless: 1 FAILED
