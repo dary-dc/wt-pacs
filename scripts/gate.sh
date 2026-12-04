@@ -248,6 +248,13 @@ run 1 env NODE_PATH="$(npm root -g)" node lab/opfs-cache/browser.test.mjs
 step "lab: the AV1 fetch refuses a lossy source its set does not mark"
 run 1 python3 lab/av1/provenance_test.py
 
+step "lab: the AV1 fetch writes the frame rate its source states"
+if "$PYTHON" -c "import pydicom, numpy" 2>/dev/null && command -v ffmpeg >/dev/null; then
+  run 1 "$PYTHON" lab/av1/fetch_data_test.py
+else
+  skip "the fetch's rate test needs pydicom, numpy (PYTHON=... with ingest/requirements.txt) and FFmpeg"
+fi
+
 step "lab: row 258's verdict rule"
 run 1 python3 lab/scripts/exec_gap_summary_test.py
 
