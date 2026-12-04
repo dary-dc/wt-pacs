@@ -165,7 +165,7 @@ async function clickThrough(ctx, arm) {
   const readFile = asked.includes("/wt/s1-q8-g8/dev-transport.json");
   if (readFile !== (arm === "today")) throw new Error(`${arm} ${readFile ? "read" : "never read"} the view's transport file`);
   const frame0 = r.frames.find((f) => f.i === 0);
-  return { lastByte: frame0.lastByte - r.issuedAt, shown: r.firstShown - r.issuedAt, metadata: r.boot.metadata - r.issuedAt, connect: r.boot.connect - r.issuedAt };
+  return { lastByte: frame0.lastByte - r.issuedAt, shown: frame0.painted - r.issuedAt, metadata: r.boot.metadata - r.issuedAt, connect: r.boot.connect - r.issuedAt };
 }
 
 /** Before any round: a dialling link whose numbers are not the series' (a link older than a series written again) is refused by name. */

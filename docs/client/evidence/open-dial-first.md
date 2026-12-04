@@ -83,4 +83,15 @@ BUILD=<ingest/tools.sh build> PYTHON=<interpreter with ingest/requirements.txt> 
 
 ## 4. Results
 
-*Pending: the run lands here, with its rows.*
+**Run 1, 2026-12-04 10:03–10:09 UTC, `341ce3e49`**, a 4-core cloud container, nothing else running, 12 rounds as
+registered. 19 of 72 visits `VOID`, 0 failed; **6, 6 and 7 rounds paired at 40, 80 and 160 ms: under 8, so the rule
+claims nothing.** *Measured*, outside the rule: frame 0's last byte, slope 6.10 round trips today and 5.07 with the
+dialling link, **1.03 fewer**; the dialling link earlier in every one of the 19 paired rounds (medians 48, 95 and
+171 ms at 40, 80 and 160 ms). **A defect of the harness:** its `shown` column read the page's first *exact* picture
+stamp, which an AV1 view never sets, so it fell back to the dial's own start: what it shows is that the dial left
+1.03 round trips sooner (slopes 1.96 and 0.93), not when frame 0 was painted. Rows:
+[`../../../lab/page-open/rows/list-click-1204-run1.jsonl`](../../../lab/page-open/rows/list-click-1204-run1.jsonl).
+
+**Run 2, registered here after run 1 and before it ran.** The same cell, with frame 0's paint read from the view's
+ledger (`painted`, now sent by `lab/viewer/levers.js`) as `shown`, and **20 rounds** so that about 8 or more stay
+paired at each delay at run 1's void rate; same rule, same thresholds. Then `MUTANT=1`, 12 rounds, which must tie.
