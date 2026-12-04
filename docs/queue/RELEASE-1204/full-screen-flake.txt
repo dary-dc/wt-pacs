@@ -10,3 +10,8 @@ control hidden and 82 with it shown (the picture 682 vs 678); in a passing load 
 than its neighbours in the row (top 706 vs 704: list, cine, lossless, finger). With ?strip=1 the counts' row also arrives within the
 check's two measures in some loads (bar 54 -> 106 or 132). Not diagnosed further: whether a hand would see the picture move by 4 px when the
 control appears once the session dials is not shown here.
+
+A second flaky check, older than this release: client/viewer/finger-check.mjs "FAIL 50: a finger's scroll changed the picture:
+window, level or pose moved". It failed the whole gate once on ee13a15c9 (third run). With three busy cores beside it: 3 of 10 failing on
+ee13a15c9, 1 of 10 on claude/release-2026-12-03 1d02a7188 (PR 487's tip) in a worktree; idle, 6 of 6 passing on ee13a15c9. So it is
+FINGER-SCROLL's check (in PR 487), seen more often here under load, not shown to be made worse by a part of this release (10 runs each).
