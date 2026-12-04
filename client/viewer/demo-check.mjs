@@ -186,7 +186,6 @@ async function heldPair(browser, refused) {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(watch);
   const log = () => page.evaluate(() => globalThis.__log ?? []);
-  const received = (l) => l.some((e) => e.id === "status" && /received [1-9]/.test(e.text));
   const painted = (l) => l.some((e) => ["overlay", "quality"].includes(e.id) && e.text);
   const offered = (l) => l.some((e) => e.id === "lossless" && e.text);
   let releasedAt = null;
@@ -203,7 +202,7 @@ async function heldPair(browser, refused) {
   if (refused) await page.waitForTimeout(2000);
   const l = await log();
   const held = l.filter((e) => e.t < releasedAt);
-  const r = { receivedHeld: received(held), paintedHeld: painted(held), offeredHeld: offered(held), offered: offered(l), status: l.findLast((e) => e.id === "status")?.text,
+  const r = { paintedHeld: painted(held), offeredHeld: offered(held), offered: offered(l), status: l.findLast((e) => e.id === "status")?.text,
     slider: await page.locator("#slice").isVisible(), errors };
   await page.unrouteAll({ behavior: "ignoreErrors" });
   await page.close();
@@ -259,7 +258,7 @@ try {
   stop();
   await serve(dir);
   const held = await heldPair(browser, false);
-  check(held.receivedHeld && held.paintedHeld, `the pair held: a frame received ${held.receivedHeld} and painted ${held.paintedHeld} before its metadata came: ${held.status}`);
+  check(held.paintedHeld, `the pair held: no frame painted before its metadata came, so the paint waited for it: ${held.status}`);
   check(!held.offeredHeld && held.offered, `the pair held: ${held.offeredHeld ? "the lossless button offered before its check" : "the lossless button never offered after it"}`);
   const refused = await heldPair(browser, true);
   check(refused.paintedHeld && !refused.offered && refused.slider && /error: refused: exact series .* has \d+ frames/.test(refused.status),

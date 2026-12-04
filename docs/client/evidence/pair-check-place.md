@@ -89,3 +89,19 @@ store's check nor the page's.
 
 **Not covered:** a bundle swapped after it was stored (no check runs at serving time; `?digest=` with a v2 bundle is
 the wire's answer), and a pair served by `scripts/demo-pair.sh` or `dev-server.py` flags, which the page alone checks.
+
+## 5 · Built and checked (2026-12-04)
+
+* **The store** — `scripts/pair-check.mjs DIR` runs the page's own `pairOf` and `checkPair` on every view of DIR and
+  compares each bundle's `sourceFingerprint`, `codec`, `lossy` and `exactSeries` with its metadata file;
+  `scripts/demo-series.sh` leaves out what it refuses, by name, and a view whose exact series went with it.
+  `scripts/pair-check.test.mjs` (in the gate) holds each refusal; 11 mutants, each killed.
+* **The page** — the paint gate is gone (`Controller`'s `paintAfter`, the view's `paired()`); a refused pair is said on
+  the status line, the view kept, no lossless button. `controller.test.mjs` holds that an optimal-quality frame is painted
+  on arrival (killed by a 50 ms gate put back). `demo-check.mjs`'s held pair now claims a frame painted while the exact
+  metadata is held, the button offered only after it, and a refused pair painted, its slider shown, no button.
+* **measured, one run** — `demo-check.mjs` on `usb_cine` (64 breast ultrasound frames, 512×512, 8-bit; its Q 8 G 8 view
+  from `demo-series.sh`), headless Chromium, SwiftShader, loopback, 4-core cloud host: both held-pair claims pass; the
+  same check against the release's tip fails both (the gate there), and the old check passes there. Both trees fail the
+  check's console rule on one 404 in each pass, the same on the release's tip, so not this change's. Nothing timed:
+  how much sooner a first picture comes is not measured (§3). Raw rows: `claude/work-ledger:docs/queue/PAIR-CHECK-PLACE/`.
