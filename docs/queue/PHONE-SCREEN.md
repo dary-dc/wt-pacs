@@ -1,8 +1,17 @@
-state: started
+state: done
 started: 2026-12-04 03:46 UTC
-heartbeat: 2026-12-04 03:50 UTC
+heartbeat: 2026-12-04 03:53 UTC
 by: 3iCnwfno
-outputs: claude/phone-screen at 5592307ad (from claude/release-2026-12-03 1d02a7188, Amendment 16), docs/design/phone-screen.md (draft)
+outputs: claude/phone-screen at b969698b1 (from claude/release-2026-12-03 1d02a7188, Amendment 16): docs/design/phone-screen.md and four drawings in docs/design/phone-screen/; docs only, nothing built, no PR (the brief asks none)
 ## Resume
-Draft pushed (5592307ad): sections 1-5 and three SVG options. Next: sections 6-8 from the sources (three-finger makers' pages, touch slop, touch-action), the recommendation, then done.
+Done. Next: the owner reads section 9 and decides; the smallest trial (option A behind ?controls=tap, about 40 lines, plus touch-action on the page) would be its own row.
 ## Result
+1. **Measured** (the release's page served as files, headless Chromium with touch, no series): the bar is 54 px (usual controls) to 82 px (every control, three rows) at 360x740, 54 to 78 px at 412x915, 29 px in both landscapes.
+2. **Derived** (contain fit; dbts_b1 2560x3328, us_liver 760x421): in portrait the fitted picture loses nothing to the bar (the width binds; 190 px of black at 360x740); in landscape it is 8.8 % (740x360) and 7.6 % (915x412) smaller a side; zoomed in, the bar hides up to 11 % of the screen's height.
+3. Always seen: the slice's number (moved out of the status line to a corner), the quality label and NOT EXACT, a mark while the asked slice is not yet painted, the finger's role when it is window/level. Come and go: cine, lossless, W/L, list, full screen, report, send, the status line.
+4. A tap = one finger lifting before 8 CSS px (the scroll's step and Android's TOUCH_SLOP) and within 400 ms (Android's long press); no double tap. Controls stay until the next tap or 5 s after the last touch on them (Media3's DEFAULT_SHOW_TIMEOUT_MS).
+5. Options drawn at 360x740, 412x915 and both landscapes: A the picture whole, controls over it after a tap; B one fixed 32 px line, the rest behind a menu; C round buttons over the edge, always shown. **Recommended: A** (theory, until a hand tries it), plus two changes whatever is chosen: touch-action none on the page (today a pinch on the bar zooms the page) and the number in a corner.
+6. **Three fingers, by the makers' own pages (source)**: vivo takes a three-finger swipe down for a screenshot out of the box; Xiaomi, OnePlus, OPPO, Motorola and Huawei offer it as a switch; Samsung and Pixel have none; iPhone always takes three-finger swipes for undo and redo. By the owner's rule (12-04 01:55) the window-and-level button stays; three fingers are not added beside it.
+7. Not found on an official page: realme, Honor phones, Nothing; what a page receives when the system takes three fingers; any viewer documenting a tap that hides its toolbars (the video player and Android's immersive mode are the precedent).
+
+For the owner, in plain words: the bar under the picture takes 54 to 82 px of a phone's height in portrait and 29 px in landscape. At the size a slice opens, portrait loses nothing to it (a breast slice is taller than wide and leaves black above and below); landscape loses 8 to 9 %, and once you zoom in the bar hides up to 11 % of the screen. The proposal gives the picture the whole screen: the slice number and AV1 view or Lossless stay in the corners, the slider on the side, and everything else appears over the picture when you tap it and goes on the next tap or after 5 seconds, like a video player. A tap is a touch that lifts before moving 8 px, the distance that scrolls one slice, so a tap never scrolls and a scroll never shows the controls. Three fingers: one maker's phones take a three-finger swipe for a screenshot out of the box and five more offer it as a setting, so by your rule the button stays. The pinch that zooms the whole page when it starts on the bar is one CSS line to fix. Nothing is built; the smallest trial is option A behind a URL switch, about 40 lines, for your hand on the phone.
