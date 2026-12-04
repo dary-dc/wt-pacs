@@ -1,0 +1,26 @@
+LOSSLESS-LOST-FIX raw rows, 2026-12-04. Branch claude/lossless-lost 3cb5a5b47 (code at bfd0ed7df); parent of the fix e4a34b08e; base claude/release-2026-12-03 1d02a7188. One cloud container, Node 22.
+
+Controller tests (node client/view/controller.test.mjs):
+  fix:          70/70
+  e4a34b08e:    68/70 (FAIL the fast scroll back FIFO test: asks 7,6,5,4,3,2; FAIL beside a far press: 16,7,6,5,4,3,2)
+  1d02a7188:    66/70 (FAIL hand asked at once beside a far ask; the two lost-ask tests; beside a far press: 16,2)
+
+The review's fifo probe, now a test ("a fast scroll back over dropped exact slices keeps one ask in flight..."):
+  fix: asks before the hand's served 7,2; one in flight at most; served 7,2 (the base's)
+
+LOSSLESS-STAYS-REVIEW/adv.mjs (a copy that exits after printing; D's retry otherwise never ends, by design):
+  ok   A left in flight, evicted on its own hold, back: no view painted
+  ok   B keep-ahead (?window=v0), groups of 8: away and back, no view painted
+  ok   C fast scroll (no await between steps), back and forth thrice: no view painted
+       D: view painted at 1 after loss: 0, last label lossless
+  ok   D exact session lost after the slice was exact: what is shown on the way back
+       E: at 1 with 15's ask hanging, exact asks 1,15,1, painted slice of last paint exact, store has 1: true
+       E: after 15 resolves, asks 1,15,1, store has 1: true
+  ok   E a far slice's exact ask in flight delays the current exact slice
+  ok   F lossless only on a frame whose digest matched (view frame claiming exact)
+
+LOSSLESS-STAYS-REVIEW/diff.mjs (160 random walks, nothing asked exact or lost, base against the fix):
+  runs 160, differing 0
+
+Mutants: mutants.txt (mutate.sh). "the hand only when nothing is in flight" survives: equivalent outside ?window=v0 with groups, where
+the want's decoded part starts at the slice under the hand, so the nearest-ahead path asks it anyway.
