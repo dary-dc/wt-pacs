@@ -113,10 +113,9 @@ No scroll at 25 a second: a warm phone freezes there ([`../../docs/phone-rows/vi
 | `tour-page.js` | the hook the viewer's lab gate loads for `?tour=` (`lab/viewer/levers.js`): the part's moves, and what its open measured |
 
 **What the line says.** *First picture*: frame 0's paint as drawn, ms from that open's navigation (`release-view.js`, as the release
-round reads it). *Whole series in*: every entry of the delivered series received over the wire (a level series sends each frame as two),
-polled every 50 ms, and the bytes received by then; the store is empty when a part starts. A part whose series is not whole by its end,
-3 s after its last move, shows *near the reader* and the bytes that arrived: by design the exact and level deliveries fetch only the memory
-window's frames and the slices passed (`client/README.md` §Deliveries), and their cards say so.
+round reads it). Nothing on the screen says how long the whole series took or how much has arrived: the viewer downloads by where the reader
+is, so both follow the walk's moves. The terminal and `results.json` keep them: the time every entry of the delivered series was received
+over the wire (a level series sends each frame as two), polled every 50 ms, or the bytes received by the part's end, 3 s after its last move.
 The cards' sizes are the series' files.
 
 **Not the product's page as served.** The walk frames the viewer, which the product's policy forbids (`frame-ancestors 'none'`); the

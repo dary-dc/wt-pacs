@@ -46,16 +46,10 @@ function line(text, failed = false) {
   lineEl.className = failed ? "failed" : "";
 }
 
-/** The whole series' time and bytes; for a delivery that brings only what is near the reader, the bytes brought so far. */
-function broughtText({ whole, received }) {
-  if (whole) return `whole series in ${time(whole.ms)}, ${mb(whole.bytes)}`;
-  return `near the reader: ${mb(received?.bytes ?? 0)}`;
-}
-
 function lineOf(result) {
   const { name, first, failure } = result;
   if (failure) return line(`${name} · failed: ${failure}`, true);
-  line(`${name} · first picture ${first === null ? "…" : time(first)} · ${broughtText(result)}`);
+  line(`${name} · first picture ${first === null ? "…" : time(first)}`);
 }
 
 function bytesOf({ bytes, exactBytes }) {
@@ -70,8 +64,8 @@ function table(rows) {
     r.append(...cells.map((c) => el(tag, c)));
     t.append(r);
   };
-  row(["part", "first picture", "brought"], "th");
-  for (const r of rows) row([r.name, r.failure ? "failed" : time(r.first), r.failure ? "–" : broughtText(r)], "td");
+  row(["part", "first picture"], "th");
+  for (const r of rows) row([r.name, r.failure ? "failed" : time(r.first)], "td");
   return t;
 }
 
