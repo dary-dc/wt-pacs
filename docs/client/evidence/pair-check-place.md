@@ -95,11 +95,27 @@ the wire's answer), and a pair served by `scripts/demo-pair.sh` or `dev-server.p
 * **The store** — `scripts/pair-check.mjs DIR` runs the page's own `pairOf` and `checkPair` on every view of DIR and
   compares each bundle's `sourceFingerprint`, `codec`, `lossy` and `exactSeries` with its metadata file;
   `scripts/demo-series.sh` leaves out what it refuses, by name, and a view whose exact series went with it.
-  `scripts/pair-check.test.mjs` (in the gate) holds each refusal; 11 mutants, each killed.
+  `scripts/pair-check.test.mjs` (in the gate) holds each refusal; 13 mutants, each killed (*corrected 2026-12-04*: this read
+  "11 mutants, each killed", but `NAMING` without `codec`, and without `exactSeries`, passed, as no case differed in that
+  field alone; a case each now kills both).
 * **The page** — the paint gate is gone (`Controller`'s `paintAfter`, the view's `paired()`); a refused pair is said on
   the status line, the view kept, no lossless button. `controller.test.mjs` holds that an optimal-quality frame is painted
   on arrival (killed by a 50 ms gate put back). `demo-check.mjs`'s held pair now claims a frame painted while the exact
   metadata is held, the button offered only after it, and a refused pair painted, its slider shown, no button.
+* **Two faults the gate's removal left, fixed (2026-12-04)** — the pair's rejection was first handled after the dial, so a
+  refusal that settled while the session dialled was an uncaught error in the console (the screen was right); it is now
+  handled where the pair is fetched as well. And the phone's bar took its paired shape (`body.paired`, which keeps the
+  *lossless* button's place) inside the removed gate, before the first paint; it is now set as the page starts, from the
+  series' own metadata, whatever the check later says, so a check that settles after the first picture moves nothing.
+  `demo-check.mjs` claims both: the place kept while the pair is held, and a pair refused at once leaves nothing uncaught.
+* **measured, one run each** — `demo-check.mjs` on a synthetic pair (16 frames, 128×128, 8-bit grey, made from a
+  pattern, not a patient series; its exact series, level series and Q 8 G 8 view through `lab/av1/tools/ingest_coded.py`
+  as `demo-series.sh` makes them), headless Chromium, SwiftShader, loopback, 4-core cloud host, on `claude/pair-check-place`
+  after the release's tip was merged in: every held-pair claim passes; with the early handler removed, the refused-at-once
+  pass fails on `uncaught ["refused: exact series \"synth\" has 17 frames, not 16"]`; with the start's `paired` removed,
+  the held pass fails on the place. Both passes fail the console rule on one 404, as below, not this change's. The
+  `--phones` check of `check.mjs` passes on the merged tree (the gate's three-frame series, unpaired). Raw rows:
+  `claude/work-ledger:docs/queue/PAIR-CHECK-PLACE-FIX/`.
 * **measured, one run** — `demo-check.mjs` on `usb_cine` (64 breast ultrasound frames, 512×512, 8-bit; its Q 8 G 8 view
   from `demo-series.sh`), headless Chromium, SwiftShader, loopback, 4-core cloud host: both held-pair claims pass; the
   same check against the release's tip fails both (the gate there), and the old check passes there. Both trees fail the
