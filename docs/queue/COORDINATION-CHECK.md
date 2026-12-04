@@ -131,3 +131,13 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk for the close (12-04 23:59): about 18 rows, about one worker-hour each, fit at three workers an hour; `docs/queue-2026-12-05.md` still has no reader.
 * Open PRs into `claude/eval-release` (473, 480 to 484) each have a reviewing row; no review names an unfixed blocker. Their base is `main` now (Amendment 13); retargeting is the coordinator's.
 * Changed: FRAME-RING-FIX and -FIX-REVIEW held (FRAME-RING-WHY does not say the slots are worth taking up; they stay unmerged, the handed-over frame stands). Nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-04 01:55 UTC
+* Done since 21:55: NOISE-AND-QUALITY and -REVIEW, FINGER-SCROLL, -REVIEW (M1), -FIX and -FIX-REVIEW (all merged into `claude/release-2026-12-03`), PHONE-TOUR-FIX, -REVIEW (no blocker), FINGER-PHONE-CHECK, RELEASE-NEXT, -REVIEW (B1; PR 487 opened), RELEASE-NEXT-FIX, -FIX-REVIEW (B2), -FIX-2 (PR 488), DESIGN-MAP-STALE (PR 486) and -REVIEW (no blocker), PREVIEW-RUN-FIX-REVIEW (no blocker), EXACT-PATH-OPTIONS, OPEN-FROM-LIST, PAIR-CHECK-PLACE.
+* Merges into the dated branch after RELEASE-NEXT-REVIEW's claim (23:17): FINGER-SCROLL-FIX only (23:47), which Amendment 15 and its row admit; nothing since 00:02. PR 488 is a fix of the blockers B1 and B2 the release's review chain names. Amendment 7 holds on the dated tip: nginx rewrites `/` to the list when several series are served, `?series=` opens the viewer.
+* Running: RELEASE-NEXT-FIX-2-REVIEW (01:46), ROUND-PLAN-REVALIDATE (01:30), MIDDLE-PHONE-BENCH (01:47). No `started` row is 2 h without a commit.
+* At risk: PR 487 is past its 01:00 mark, waiting on RELEASE-NEXT-FIX-2-REVIEW (latest 09:00), then the owner's word; PHONE-SCREEN and FINGER-CHECK-READ (latest 18:00) wait on that word.
+* At risk: PHONE-BUILD-M5-REVIEW (latest 12:00) still waits on its PR being opened by hand.
+* At risk for the close (23:59): about 19 rows left (nine Amendment 5 rows, WT-STATUS, PAINT-EDGE-ROW, CLIP-RATE, PAIR-CHECK-PLACE-REVIEW and their reviews); they fit at three workers an hour. `docs/queue-2026-12-05.md` still has no reader.
+* Open PRs into `claude/eval-release` (473, 480 to 484), 486 to 488 each have a reviewing row; every review naming a blocker has its fix rows.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
