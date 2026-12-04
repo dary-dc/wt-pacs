@@ -1,0 +1,52 @@
+--- client/viewer/check.mjs
++++ check-shift.mjs (a scratch copy, not committed to the release)
+@@ -16,7 +16,7 @@
+ import { tmpdir } from "node:os";
+ import path from "node:path";
+ 
+-const ROOT = new URL("../..", import.meta.url).pathname;
++const ROOT = "<the merged tree>/";  // the probe runs from outside the tree
+ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+ const ENGINE = arg("--engine", "chromium");
+ const CLIENT = arg("--client", "ts");
+@@ -235,6 +235,32 @@
+   }
+ }
+ 
++
++async function shiftOnPhones(name, url) {
++  const playwright = createRequire(import.meta.url)("playwright");
++  const browser = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
++  try {
++    for (const width of [320, 360, 390, 412]) {
++      const tab = await (await browser.newContext({ viewport: { width, height: 760 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
++      await tab.goto(url);
++      await tab.waitForFunction(() => /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
++      await tab.waitForTimeout(1000);
++      const rows = [];
++      for (const [list, lossless] of [[false, false], [false, true], [false, false], [true, false], [true, true], [true, false]]) {
++        await tab.evaluate(([list, lossless]) => { document.getElementById("list").hidden = !list; let st = document.getElementById("probe-style"); if (!st) { st = document.createElement("style"); st.id = "probe-style"; document.head.append(st); } st.textContent = lossless ? "#lossless { display: inline-block !important; }" : ""; }, [list, lossless]);
++        await tab.waitForTimeout(300);
++        rows.push(await tab.evaluate(([list, lossless]) => {
++          const v = document.getElementById("view"), b = document.getElementById("bar").getBoundingClientRect();
++          const kids = [...document.getElementById("bar").children].filter((e) => getComputedStyle(e).display !== "none").map((e) => `${e.id}[${Math.round(e.getBoundingClientRect().left)}-${Math.round(e.getBoundingClientRect().right)}@${Math.round(e.getBoundingClientRect().top)}]`).join(" ");
++          return `list ${+list} lossless ${+lossless}: bar ${Math.round(b.height)} px, ${kids}, touch ${navigator.maxTouchPoints}, canvas ${v.clientWidth}x${v.clientHeight}, backing ${v.width}x${v.height}`;
++        }, [list, lossless]));
++      }
++      console.log(`SHIFT ${name} ${width} px\n  ` + rows.join("\n  "));
++      await tab.context().close();
++    }
++  } finally { await browser.close(); }
++}
++
+ /** Flips a byte of frame `i`'s kept coded bytes, from a tab of the origin. client/transport/cache.js */
+ async function corrupt(context, url, key, i) {
+   const tab = await context.newPage();
+@@ -396,6 +422,7 @@
+     runs.push([`${name} (${codec})`, r]);
+     if (STRIP) await stripOnAPhone(`${name} (${codec})`, url);
+     if (process.argv.includes("--phones")) await barOnPhones(`${name} (${codec})`, url);
++    if (process.argv.includes("--shift")) await shiftOnPhones(`${name} (${codec})`, url);
+   }
+   if (runs.length === 2) {
+     const [a, b] = runs.map(([, r]) => (r.readbacks ?? []).map((x) => x.sha256).join());

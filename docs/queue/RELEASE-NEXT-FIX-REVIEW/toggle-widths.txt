@@ -1,0 +1,56 @@
+320 list=0 send=0 strip=0: bar px lossless hidden/shown = 54 / 82  <-- CHANGES
+320 list=0 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+320 list=0 send=1 strip=0: bar px lossless hidden/shown = 79 / 82  <-- CHANGES
+320 list=0 send=1 strip=1: bar px lossless hidden/shown = 107 / 107
+320 list=1 send=0 strip=0: bar px lossless hidden/shown = 54 / 82  <-- CHANGES
+320 list=1 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+320 list=1 send=1 strip=0: bar px lossless hidden/shown = 79 / 82  <-- CHANGES
+320 list=1 send=1 strip=1: bar px lossless hidden/shown = 107 / 107
+360 list=0 send=0 strip=0: bar px lossless hidden/shown = 54 / 54
+360 list=0 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+360 list=0 send=1 strip=0: bar px lossless hidden/shown = 54 / 79  <-- CHANGES
+360 list=0 send=1 strip=1: bar px lossless hidden/shown = 107 / 107
+360 list=1 send=0 strip=0: bar px lossless hidden/shown = 54 / 82  <-- CHANGES
+360 list=1 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+360 list=1 send=1 strip=0: bar px lossless hidden/shown = 79 / 82  <-- CHANGES
+360 list=1 send=1 strip=1: bar px lossless hidden/shown = 107 / 107
+375 list=0 send=0 strip=0: bar px lossless hidden/shown = 54 / 54
+375 list=0 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+375 list=0 send=1 strip=0: bar px lossless hidden/shown = 54 / 79  <-- CHANGES
+375 list=0 send=1 strip=1: bar px lossless hidden/shown = 82 / 82
+375 list=1 send=0 strip=0: bar px lossless hidden/shown = 54 / 82  <-- CHANGES
+375 list=1 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+375 list=1 send=1 strip=0: bar px lossless hidden/shown = 79 / 82  <-- CHANGES
+375 list=1 send=1 strip=1: bar px lossless hidden/shown = 82 / 82
+390 list=0 send=0 strip=0: bar px lossless hidden/shown = 54 / 54
+390 list=0 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+390 list=0 send=1 strip=0: bar px lossless hidden/shown = 54 / 79  <-- CHANGES
+390 list=0 send=1 strip=1: bar px lossless hidden/shown = 82 / 82
+390 list=1 send=0 strip=0: bar px lossless hidden/shown = 54 / 82  <-- CHANGES
+390 list=1 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+390 list=1 send=1 strip=0: bar px lossless hidden/shown = 54 / 82  <-- CHANGES
+390 list=1 send=1 strip=1: bar px lossless hidden/shown = 82 / 82
+393 list=0 send=0 strip=0: bar px lossless hidden/shown = 54 / 54
+393 list=0 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+393 list=0 send=1 strip=0: bar px lossless hidden/shown = 54 / 79  <-- CHANGES
+393 list=0 send=1 strip=1: bar px lossless hidden/shown = 82 / 82
+393 list=1 send=0 strip=0: bar px lossless hidden/shown = 54 / 82  <-- CHANGES
+393 list=1 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+393 list=1 send=1 strip=0: bar px lossless hidden/shown = 54 / 82  <-- CHANGES
+393 list=1 send=1 strip=1: bar px lossless hidden/shown = 82 / 82
+412 list=0 send=0 strip=0: bar px lossless hidden/shown = 54 / 54
+412 list=0 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+412 list=0 send=1 strip=0: bar px lossless hidden/shown = 54 / 54
+412 list=0 send=1 strip=1: bar px lossless hidden/shown = 82 / 82
+412 list=1 send=0 strip=0: bar px lossless hidden/shown = 54 / 54
+412 list=1 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+412 list=1 send=1 strip=0: bar px lossless hidden/shown = 54 / 79  <-- CHANGES
+412 list=1 send=1 strip=1: bar px lossless hidden/shown = 82 / 82
+430 list=0 send=0 strip=0: bar px lossless hidden/shown = 54 / 54
+430 list=0 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+430 list=0 send=1 strip=0: bar px lossless hidden/shown = 54 / 54
+430 list=0 send=1 strip=1: bar px lossless hidden/shown = 82 / 82
+430 list=1 send=0 strip=0: bar px lossless hidden/shown = 54 / 54
+430 list=1 send=0 strip=1: bar px lossless hidden/shown = 82 / 82
+430 list=1 send=1 strip=0: bar px lossless hidden/shown = 54 / 79  <-- CHANGES
+430 list=1 send=1 strip=1: bar px lossless hidden/shown = 82 / 82

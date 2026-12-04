@@ -1,0 +1,28 @@
+SHIFT series (htj2k) 320 px
+  list 0 lossless 0: bar 54 px, cine[8-65@732] finger[76-170@732] status[8-312@710] report[244-312@732], touch 1, canvas 320x706, backing 640x1412
+  list 0 lossless 1: bar 82 px, cine[8-65@704] lossless[76-141@704] finger[151-246@704] status[8-312@682] report[244-312@732], touch 1, canvas 320x678, backing 640x1356
+  list 0 lossless 0: bar 54 px, cine[8-65@732] finger[76-170@732] status[8-312@710] report[244-312@732], touch 1, canvas 320x706, backing 640x1412
+  list 1 lossless 0: bar 54 px, list[8-61@735] cine[71-129@732] finger[139-234@732] status[8-312@710] report[244-312@732], touch 1, canvas 320x706, backing 640x1412
+  list 1 lossless 1: bar 82 px, list[8-61@707] cine[71-129@704] lossless[139-204@704] finger[215-309@704] status[8-312@682] report[244-312@732], touch 1, canvas 320x678, backing 640x1356
+  list 1 lossless 0: bar 54 px, list[8-61@735] cine[71-129@732] finger[139-234@732] status[8-312@710] report[244-312@732], touch 1, canvas 320x706, backing 640x1412
+SHIFT series (htj2k) 360 px
+  list 0 lossless 0: bar 54 px, cine[8-65@732] finger[76-170@732] status[8-352@710] report[284-352@732], touch 1, canvas 360x706, backing 720x1412
+  list 0 lossless 1: bar 54 px, cine[8-65@732] lossless[76-141@732] finger[151-246@732] status[8-352@710] report[284-352@732], touch 1, canvas 360x706, backing 720x1412
+  list 0 lossless 0: bar 54 px, cine[8-65@732] finger[76-170@732] status[8-352@710] report[284-352@732], touch 1, canvas 360x706, backing 720x1412
+  list 1 lossless 0: bar 54 px, list[8-61@735] cine[71-129@732] finger[139-234@732] status[8-352@710] report[284-352@732], touch 1, canvas 360x706, backing 720x1412
+  list 1 lossless 1: bar 82 px, list[8-61@707] cine[71-129@704] lossless[139-204@704] finger[215-309@704] status[8-352@682] report[284-352@732], touch 1, canvas 360x678, backing 720x1356
+  list 1 lossless 0: bar 54 px, list[8-61@735] cine[71-129@732] finger[139-234@732] status[8-352@710] report[284-352@732], touch 1, canvas 360x706, backing 720x1412
+SHIFT series (htj2k) 390 px
+  list 0 lossless 0: bar 54 px, cine[8-65@732] finger[76-170@732] status[8-382@710] report[314-382@732], touch 1, canvas 390x706, backing 780x1412
+  list 0 lossless 1: bar 54 px, cine[8-65@732] lossless[76-141@732] finger[151-246@732] status[8-382@710] report[314-382@732], touch 1, canvas 390x706, backing 780x1412
+  list 0 lossless 0: bar 54 px, cine[8-65@732] finger[76-170@732] status[8-382@710] report[314-382@732], touch 1, canvas 390x706, backing 780x1412
+  list 1 lossless 0: bar 54 px, list[8-61@735] cine[71-129@732] finger[139-234@732] status[8-382@710] report[314-382@732], touch 1, canvas 390x706, backing 780x1412
+  list 1 lossless 1: bar 82 px, list[8-61@707] cine[71-129@704] lossless[139-204@704] finger[215-309@704] status[8-382@682] report[314-382@732], touch 1, canvas 390x678, backing 780x1356
+  list 1 lossless 0: bar 54 px, list[8-61@735] cine[71-129@732] finger[139-234@732] status[8-382@710] report[314-382@732], touch 1, canvas 390x706, backing 780x1412
+SHIFT series (htj2k) 412 px
+  list 0 lossless 0: bar 54 px, cine[8-65@732] finger[76-170@732] status[8-404@710] report[336-404@732], touch 1, canvas 412x706, backing 824x1412
+  list 0 lossless 1: bar 54 px, cine[8-65@732] lossless[76-141@732] finger[151-246@732] status[8-404@710] report[336-404@732], touch 1, canvas 412x706, backing 824x1412
+  list 0 lossless 0: bar 54 px, cine[8-65@732] finger[76-170@732] status[8-404@710] report[336-404@732], touch 1, canvas 412x706, backing 824x1412
+  list 1 lossless 0: bar 54 px, list[8-61@735] cine[71-129@732] finger[139-234@732] status[8-404@710] report[336-404@732], touch 1, canvas 412x706, backing 824x1412
+  list 1 lossless 1: bar 54 px, list[8-61@735] cine[71-129@732] lossless[139-204@732] finger[215-309@732] status[8-404@710] report[336-404@732], touch 1, canvas 412x706, backing 824x1412
+  list 1 lossless 0: bar 54 px, list[8-61@735] cine[71-129@732] finger[139-234@732] status[8-404@710] report[336-404@732], touch 1, canvas 412x706, backing 824x1412
