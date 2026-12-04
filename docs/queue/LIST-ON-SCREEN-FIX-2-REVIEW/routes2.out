@@ -1,0 +1,14 @@
+# 2026-12-04 17:28 UTC dash 0.5.12-6ubuntu5, coreutils 9.4, rsync 3.2.8, node v22.23.5; rowsOf from claude/open-dial-first b48ad085a
+0 no sums: refused: index.sums missing
+1 fresh: started
+2 c coded earlier, rsync -a in with its times: refused: c c-level c-q8-g1 c-q8-g8 
+3 a replaced by an earlier-coded copy, rsync -a: refused: a 
+4 the writer run again: started
+5 a fresh checkout's arbitrary times, contents unchanged: started
+6 rsync -a --delete from a source without b's study: refused: b b-level b-q8-g1 b-q8-g8 
+   the writer run again: started
+7 the host running; the ingest writes study d into the served folder, no writer: nothing re-read until the next start
+   the next start (RESTART_AFTER's timeout, restart: unless-stopped, or a reboot): refused: d d-level d-q8-g1 d-q8-g8 
+8 a writer that sums only the series it listed (rows and links): refused: a-level c-level d-level 
+9 a node writer that takes zlib.crc32 for cksum: refused: a a-level a-q8-g1 a-q8-g8 c c-level c-q8-g1 c-q8-g8 d d-level d-q8-g1 d-q8-g8 
+   the writer with cksum's CRC: started
