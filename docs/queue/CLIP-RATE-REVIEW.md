@@ -1,10 +1,29 @@
-state: started
+state: done
 started: 2026-12-04 10:52 UTC
-heartbeat: 2026-12-04 10:55 UTC
+heartbeat: 2026-12-04 11:08 UTC
 by: jzLVJUZX
-outputs: findings in this file
+outputs: findings in this file; claude/clip-rate 0c2feb7d5 read against main cf8e0176a, not merged (for the next release, the owner's to name)
 ## Resume
-Read: the diff (5 files) against main cf8e0176a; downstream copiers (ingest_coded.py, level-series.mjs, demo-series.sh) carry the set's keys; viewer.js:254 reads frameTimeMs then cineRate. fetch_data_test.py 4/4 on the branch; mutants: rate dropped, names swapped, archive rate dropped, rate inverted, still keeping its rate, container also as frameTimeMs: all killed; the empty-string guard dropped survives (pydicom reads an empty DS as None, so the guard is dead: a nit).
-Next: scripts/demo-series.sh /tmp/... uscine_crc1 (running), then scripts/gate.sh --quick on review-clip-rate (= origin/claude/clip-rate 0c2feb7d5), then the findings.
-Since: the AVI headers read through HTTP ranges (strh vids dwScale 1, dwRate 25 and 30; avih 40000 and 33333 us): the file's own rates, not FFmpeg's 25/1 fallback. demo-series.sh uscine_crc1 rerunning (meson was missing; installed with pip). Then gate --quick.
-Since: demo-series.sh uscine_crc1 done (74 s, 4 cores): exact, level and q8-g8 view metadata each carry frameTimeMs 30.38784 and cineRate 32, the view's bundle too. The gate --quick running (prerequisites built: wasm-pack 0.15.0, the WASM client, the decoder vendor, xxh3). Then the findings.
+Done. No blocker, so no CLIP-RATE-FIX row. The branch waits for the next release's dated branch.
+## Result
+Verdict: **no blocker**. Three minors and one note, none of which needs a fix row.
+
+1. **Every route that makes a clip carries the rate (measured).** `fetch_data.py` writes `frameTimeMs`/`cineRate` with `**rate(first)`. `ingest_coded.py` copies the set's metadata and removes only `framesSha256`. `level-series.mjs` spreads it. `demo-series.sh` passes it on. `viewer.js:254` reads `frameTimeMs` first, then `cineRate`. Run here: `scripts/demo-series.sh <scratch> uscine_crc1` (74 s, 4-core x86_64 cloud host, one run). The exact series, `-level` and `-q8-g8` each carry frameTimeMs 30.38784 and cineRate 32, and the view's `.sbnd` carries them too. This matches the from-DICOM route (`dicom_series.py:148-151`, first object, the same two names).
+2. **An AVI's rate: avg_frame_rate is right for these files (measured and sourced).** FFmpeg 6.1.1 `avformat.h`: "Average framerate". `r_frame_rate`: "Real base framerate of the stream ... Note, this value is just a guess!". For an AVI video stream, FFmpeg sets the time base from the header's scale and rate (`avidec.c`: `avpriv_set_pts_info(st, 64, ast->scale, ast->rate)`), and `st->avg_frame_rate = av_inv_q(st->time_base)`. So the value is the header's dwRate/dwScale. I read both pinned members' headers through HTTP ranges into the pinned zip. `5ef7aad7...avi` (usb_cine, usb_cine_long): strh vids dwScale 1, dwRate 25, avih 40000 us. `3ab6aee5...avi` (usb_cine_rgb): dwScale 1, dwRate 30, avih 33333 us. Writing it as `cineRate` alone is right: one stated number, one key, and DICOM's Cine Rate is "Number of Frames per second" (PS3.3 C.7.6.5, read 12-04).
+3. **A still and a source that states nothing stay without a rate.** The PNG guard is needed: FFmpeg reports 25/1 for a PNG, and the mutant without the guard fails. A DICOM object with no rate gives {} (test case 2).
+4. **Test (measured).** `fetch_data_test.py` passes 4/4 here. I mutated it again: rate dropped, names swapped, archive rate dropped, rate inverted, the still keeping its probe's rate, and a container rate also written as frameTimeMs. All were killed. One mutant survives: the `""` guard in `rate()` replaced by `is not None`. See m1.
+5. **The gate step** runs when pydicom, numpy and FFmpeg are present. CI installs `lab/av1/requirements.txt` (which includes the ingest's) and apt `ffmpeg`, so the step runs in CI and is not skipped for good.
+6. **Gate --quick on the branch: green** (12 m 59 s, 4-core cloud host, PYTHON = the lab venv). The new step passed 4/4. Skipped by name: the decoders' rebuild and the absence checks (--quick), the native painter and window checks (no lavapipe), the stacks end to end (the clips' zip not fetched), the cross-codec arm and Firefox, and nginx.
+
+Minors (no fix row; each can be folded into whatever next touches the file):
+* **m1** `rate()`'s `not in (None, "")`: the `""` case is dead. pydicom 3.0.1 reads an empty FrameTime or CineRate from a file as None (checked here), and `Archived` never sets "". `is not None` says the same thing more simply.
+* **m2** FFmpeg replaces an invalid AVI scale/rate with the header's frame period, or with 25/1, and only logs a warning (`avidec.c` 671-683). For such a file the written rate would not be the source's. Today's two members state theirs (item 2), so nothing is needed now. A future AVI set should have its header read once, as here.
+* **m3** The gate's skip line names `ingest/requirements.txt`; `lab/av1/requirements.txt` is the file the fetch installs. Both hold pydicom.
+
+Note (theory, for the owner; not a defect of this branch): uscine_crc1 also states Recommended Display Frame Rate 32 (FIP points to FrameTime). The standard defines it as "Recommended rate at which the Frames of a Multi-frame Image should be displayed in Frames/second" (PS3.3 C.7.6.5). The viewer plays at FrameTime's 32.9 a second, 2.8 % faster. Both routes and the viewer agree, and the difference cannot be seen.
+
+The row's answer for a series with no rate: I agree with keeping 10 a second and saying nothing for stacks. I would build nothing more yet, though. Every clip fixture states a rate (item 1 of CLIP-RATE's result, confirmed for the three demo clips here), so an on-screen note would never show today, and the rule for what counts as a clip would be built for a case that does not exist (`CLAUDE.md`: no speculative abstraction). Revisit when a clip without a rate turns up.
+
+Fixtures and limits: one clip rebuilt end to end (uscine_crc1, 21 frames). usb_cine* rates were read from their AVI headers, but their series were not rebuilt (the 1.5 GB zip was not fetched). The page was not opened: `viewer.js` is unchanged. One run, one host.
+
+For the owner, in plain words: the change makes each ultrasound clip remember how fast it was recorded, so the viewer plays it at that speed instead of the old default of 10 pictures a second. I checked that every step that turns a source into the demo's three versions of a clip passes the speed along, by building one real clip here: all three versions came out at 32 pictures a second, as its file says. For the two video clips, I read the speed straight from the files' own headers (25 and 30 a second). That confirms the number is the file's, not a guess by the video tool. The new test catches each way I tried to break the code. The full quick check of the repository passes. Nothing needs fixing before it ships with the next release. Three small tidy-ups are listed for whoever next edits the file. One idea from the row, a message on screen when a clip has no speed, has no clip to apply to today, so I recommend waiting.
