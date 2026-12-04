@@ -1,0 +1,150 @@
+FAIL dozen 320x640: no sideways scroll (1388 <= 1280)
+FAIL dozen 320x640: no text cut or off screen ["off-screen: TD AV1 view · exact series · resolution pre 831..1386","off-screen: TD AV1 view, single frames, Q 8 · AV1 view, 831..1386","off-screen: A AV1 view, single frames, Q 24 831..1359","off-screen: A resolution preview 831..1317","off-screen: TD AV1 view · exact series 831..1386","off-screen: TD  831..1386","off-screen: TD AV1 view of missing_exact_series_1.2.840 831..1386","off-screen: TD AV1 view · exact series · resolution pre 831..1386","off-screen: TD AV1 view, single frames · AV1 view, grou 831..1386","off-screen: A resolution preview 831..1349","off-screen: TD AV1 view · exact series 831..1386","off-screen: TD AV1 view, single frames · AV1 view, grou 831..1386","off-screen: A resolution preview 831..1349","off-screen: TD AV1 view · exact series · resolution pre 831..1386","off-screen: TD AV1 view, single frames · AV1 view, grou 831..1386","off-screen: TD AV1 view · exact series · resolution pre 831..1386"]
+ok   dozen 320x640: no text invisible []
+FAIL dozen 320x640: every link and checkbox label 40 px or more high ["A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames, Q 8\" 199.4x19","A \"AV1 view, groups of 16, Q 8\" 191.2x19","A \"AV1 view, groups of 16, Q 24\" 200.5x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"a_very_long_series_identifier_1.2.840.113619.2.55.\" 587.6x19","A \"orphan_view_of_1.2.840.113619.2.55.3.604688119.868\" 551.1x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19"]
+FAIL dozen 320x640: targets 4 px or more apart ["AV1 view, single frames, Q 8 | AV1 view, single frames, Q 24 gap -19.0","AV1 view, groups of 16, Q 8 | AV1 view, single frames, Q 24 gap -19.0","AV1 view, single frames, Q 24 | AV1 view, groups of 16, Q 24 gap -19.0","AV1 view, single frames, Q 24 | exact series gap -19.0","AV1 view, single frames, Q 24 | resolution preview gap -19.0","AV1 view, groups of 16, Q 24 | resolution preview gap -19.0","exact series | resolution preview gap -19.0","AV1 view, single frames | resolution preview gap -19.0"] +5
+ok   dozen 320x640: no page error []
+ok   dozen 360x740: no sideways scroll (1388 <= 1388)
+ok   dozen 360x740: no text cut or off screen []
+ok   dozen 360x740: no text invisible []
+FAIL dozen 360x740: every link and checkbox label 40 px or more high ["A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames, Q 8\" 199.4x19","A \"AV1 view, groups of 16, Q 8\" 191.2x19","A \"AV1 view, groups of 16, Q 24\" 200.5x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"a_very_long_series_identifier_1.2.840.113619.2.55.\" 587.6x19","A \"orphan_view_of_1.2.840.113619.2.55.3.604688119.868\" 551.1x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19"]
+FAIL dozen 360x740: targets 4 px or more apart ["AV1 view, single frames, Q 8 | AV1 view, single frames, Q 24 gap -19.0","AV1 view, groups of 16, Q 8 | AV1 view, single frames, Q 24 gap -19.0","AV1 view, single frames, Q 24 | AV1 view, groups of 16, Q 24 gap -19.0","AV1 view, single frames, Q 24 | exact series gap -19.0","AV1 view, single frames, Q 24 | resolution preview gap -19.0","AV1 view, groups of 16, Q 24 | resolution preview gap -19.0","exact series | resolution preview gap -19.0","AV1 view, single frames | resolution preview gap -19.0"] +5
+ok   dozen 360x740: no page error []
+ok   dozen 412x915: no sideways scroll (1388 <= 1388)
+ok   dozen 412x915: no text cut or off screen []
+ok   dozen 412x915: no text invisible []
+FAIL dozen 412x915: every link and checkbox label 40 px or more high ["A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames, Q 8\" 199.4x19","A \"AV1 view, groups of 16, Q 8\" 191.2x19","A \"AV1 view, groups of 16, Q 24\" 200.5x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"a_very_long_series_identifier_1.2.840.113619.2.55.\" 587.6x19","A \"orphan_view_of_1.2.840.113619.2.55.3.604688119.868\" 551.1x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19"]
+FAIL dozen 412x915: targets 4 px or more apart ["AV1 view, single frames, Q 8 | AV1 view, single frames, Q 24 gap -19.0","AV1 view, groups of 16, Q 8 | AV1 view, single frames, Q 24 gap -19.0","AV1 view, single frames, Q 24 | AV1 view, groups of 16, Q 24 gap -19.0","AV1 view, single frames, Q 24 | exact series gap -19.0","AV1 view, single frames, Q 24 | resolution preview gap -19.0","AV1 view, groups of 16, Q 24 | resolution preview gap -19.0","exact series | resolution preview gap -19.0","AV1 view, single frames | resolution preview gap -19.0"] +5
+ok   dozen 412x915: no page error []
+ok   dozen 740x360: no sideways scroll (1388 <= 1388)
+ok   dozen 740x360: no text cut or off screen []
+ok   dozen 740x360: no text invisible []
+FAIL dozen 740x360: every link and checkbox label 40 px or more high ["A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames, Q 8\" 199.4x19","A \"AV1 view, groups of 16, Q 8\" 191.2x19","A \"AV1 view, groups of 16, Q 24\" 200.5x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"a_very_long_series_identifier_1.2.840.113619.2.55.\" 587.6x19","A \"orphan_view_of_1.2.840.113619.2.55.3.604688119.868\" 551.1x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19"]
+FAIL dozen 740x360: targets 4 px or more apart ["AV1 view, single frames, Q 8 | AV1 view, single frames, Q 24 gap -19.0","AV1 view, groups of 16, Q 8 | AV1 view, single frames, Q 24 gap -19.0","AV1 view, single frames, Q 24 | AV1 view, groups of 16, Q 24 gap -19.0","AV1 view, single frames, Q 24 | exact series gap -19.0","AV1 view, single frames, Q 24 | resolution preview gap -19.0","AV1 view, groups of 16, Q 24 | resolution preview gap -19.0","exact series | resolution preview gap -19.0","AV1 view, single frames | resolution preview gap -19.0"] +5
+ok   dozen 740x360: no page error []
+ok   dozen 915x412: no sideways scroll (1388 <= 1388)
+ok   dozen 915x412: no text cut or off screen []
+ok   dozen 915x412: no text invisible []
+FAIL dozen 915x412: every link and checkbox label 40 px or more high ["A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames, Q 8\" 199.4x19","A \"AV1 view, groups of 16, Q 8\" 191.2x19","A \"AV1 view, groups of 16, Q 24\" 200.5x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"a_very_long_series_identifier_1.2.840.113619.2.55.\" 587.6x19","A \"orphan_view_of_1.2.840.113619.2.55.3.604688119.868\" 551.1x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19","A \"AV1 view, single frames\" 165.9x19","A \"AV1 view, groups of 16\" 158.2x19","A \"exact series\" 85.6x19","A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19"]
+FAIL dozen 915x412: targets 4 px or more apart ["AV1 view, single frames, Q 8 | AV1 view, single frames, Q 24 gap -19.0","AV1 view, groups of 16, Q 8 | AV1 view, single frames, Q 24 gap -19.0","AV1 view, single frames, Q 24 | AV1 view, groups of 16, Q 24 gap -19.0","AV1 view, single frames, Q 24 | exact series gap -19.0","AV1 view, single frames, Q 24 | resolution preview gap -19.0","AV1 view, groups of 16, Q 24 | resolution preview gap -19.0","exact series | resolution preview gap -19.0","AV1 view, single frames | resolution preview gap -19.0"] +5
+ok   dozen 915x412: no page error []
+FAIL dozen 1200x800: no sideways scroll (1388 <= 1200)
+FAIL dozen 1200x800: no text cut or off screen ["off-screen: TD AV1 view · exact series · resolution pre 831..1386","off-screen: TD AV1 view, single frames, Q 8 · AV1 view, 831..1386","off-screen: A AV1 view, groups of 16, Q 8 1043..1234","off-screen: A AV1 view, single frames, Q 24 831..1359","off-screen: A exact series 1149..1235","off-screen: A resolution preview 831..1317","off-screen: TD AV1 view · exact series 831..1386","off-screen: TD  831..1386","off-screen: TD AV1 view of missing_exact_series_1.2.840 831..1386","off-screen: TD AV1 view · exact series · resolution pre 831..1386","off-screen: TD AV1 view, single frames · AV1 view, grou 831..1386","off-screen: A exact series 1180..1266","off-screen: A resolution preview 831..1349","off-screen: TD AV1 view · exact series 831..1386","off-screen: TD AV1 view, single frames · AV1 view, grou 831..1386","off-screen: A exact series 1180..1266","off-screen: A resolution preview 831..1349","off-screen: TD AV1 view · exact series · resolution pre 831..1386","off-screen: TD AV1 view, single frames · AV1 view, grou 831..1386","off-screen: A exact series 1180..1266","off-screen: TD AV1 view · exact series · resolution pre 831..1386"]
+ok   dozen 1200x800: no text invisible []
+ok   dozen 1200x800: no page error []
+ok   one 320x640: no sideways scroll (425 <= 425)
+ok   one 320x640: no text cut or off screen []
+ok   one 320x640: no text invisible []
+FAIL one 320x640: every link and checkbox label 40 px or more high ["A \"AV1 view\" 62.8x19"]
+ok   one 320x640: targets 4 px or more apart []
+ok   one 320x640: no page error []
+ok   one 360x740: no sideways scroll (425 <= 425)
+ok   one 360x740: no text cut or off screen []
+ok   one 360x740: no text invisible []
+FAIL one 360x740: every link and checkbox label 40 px or more high ["A \"AV1 view\" 62.8x19"]
+ok   one 360x740: targets 4 px or more apart []
+ok   one 360x740: no page error []
+ok   one 412x915: no sideways scroll (425 <= 425)
+ok   one 412x915: no text cut or off screen []
+ok   one 412x915: no text invisible []
+FAIL one 412x915: every link and checkbox label 40 px or more high ["A \"AV1 view\" 62.8x19"]
+ok   one 412x915: targets 4 px or more apart []
+ok   one 412x915: no page error []
+ok   one 740x360: no sideways scroll (740 <= 740)
+ok   one 740x360: no text cut or off screen []
+ok   one 740x360: no text invisible []
+FAIL one 740x360: every link and checkbox label 40 px or more high ["A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19"]
+ok   one 740x360: targets 4 px or more apart []
+ok   one 740x360: no page error []
+ok   one 915x412: no sideways scroll (915 <= 915)
+ok   one 915x412: no text cut or off screen []
+ok   one 915x412: no text invisible []
+FAIL one 915x412: every link and checkbox label 40 px or more high ["A \"AV1 view\" 62.8x19","A \"exact series\" 85.6x19","A \"resolution preview\" 130x19"]
+ok   one 915x412: targets 4 px or more apart []
+ok   one 915x412: no page error []
+ok   one 1200x800: no sideways scroll (1200 <= 1200)
+ok   one 1200x800: no text cut or off screen []
+ok   one 1200x800: no text invisible []
+ok   one 1200x800: no page error []
+ok   error 320x640: no sideways scroll (320 <= 320)
+ok   error 320x640: no text cut or off screen []
+ok   error 320x640: no text invisible []
+ok   error 320x640: every link and checkbox label 40 px or more high []
+ok   error 320x640: targets 4 px or more apart []
+ok   error 320x640: no page error []
+ok   error 360x740: no sideways scroll (360 <= 360)
+ok   error 360x740: no text cut or off screen []
+ok   error 360x740: no text invisible []
+ok   error 360x740: every link and checkbox label 40 px or more high []
+ok   error 360x740: targets 4 px or more apart []
+ok   error 360x740: no page error []
+ok   error 412x915: no sideways scroll (412 <= 412)
+ok   error 412x915: no text cut or off screen []
+ok   error 412x915: no text invisible []
+ok   error 412x915: every link and checkbox label 40 px or more high []
+ok   error 412x915: targets 4 px or more apart []
+ok   error 412x915: no page error []
+ok   error 740x360: no sideways scroll (740 <= 740)
+ok   error 740x360: no text cut or off screen []
+ok   error 740x360: no text invisible []
+ok   error 740x360: every link and checkbox label 40 px or more high []
+ok   error 740x360: targets 4 px or more apart []
+ok   error 740x360: no page error []
+ok   error 915x412: no sideways scroll (915 <= 915)
+ok   error 915x412: no text cut or off screen []
+ok   error 915x412: no text invisible []
+ok   error 915x412: every link and checkbox label 40 px or more high []
+ok   error 915x412: targets 4 px or more apart []
+ok   error 915x412: no page error []
+ok   error 1200x800: no sideways scroll (1200 <= 1200)
+ok   error 1200x800: no text cut or off screen []
+ok   error 1200x800: no text invisible []
+ok   error 1200x800: no page error []
+ok   loading 320x640: no sideways scroll (320 <= 320)
+ok   loading 320x640: no text cut or off screen []
+ok   loading 320x640: no text invisible []
+ok   loading 320x640: every link and checkbox label 40 px or more high []
+ok   loading 320x640: targets 4 px or more apart []
+ok   loading 320x640: no page error []
+ok   loading 360x740: no sideways scroll (360 <= 360)
+ok   loading 360x740: no text cut or off screen []
+ok   loading 360x740: no text invisible []
+ok   loading 360x740: every link and checkbox label 40 px or more high []
+ok   loading 360x740: targets 4 px or more apart []
+ok   loading 360x740: no page error []
+ok   loading 412x915: no sideways scroll (412 <= 412)
+ok   loading 412x915: no text cut or off screen []
+ok   loading 412x915: no text invisible []
+ok   loading 412x915: every link and checkbox label 40 px or more high []
+ok   loading 412x915: targets 4 px or more apart []
+ok   loading 412x915: no page error []
+ok   loading 740x360: no sideways scroll (740 <= 740)
+ok   loading 740x360: no text cut or off screen []
+ok   loading 740x360: no text invisible []
+ok   loading 740x360: every link and checkbox label 40 px or more high []
+ok   loading 740x360: targets 4 px or more apart []
+ok   loading 740x360: no page error []
+ok   loading 915x412: no sideways scroll (915 <= 915)
+ok   loading 915x412: no text cut or off screen []
+ok   loading 915x412: no text invisible []
+ok   loading 915x412: every link and checkbox label 40 px or more high []
+ok   loading 915x412: targets 4 px or more apart []
+ok   loading 915x412: no page error []
+ok   loading 1200x800: no sideways scroll (1200 <= 1200)
+ok   loading 1200x800: no text cut or off screen []
+ok   loading 1200x800: no text invisible []
+ok   loading 1200x800: no page error []
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.waitForSelector: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#extras:not([hidden])') to be visible[22m
+
+    at /home/user/probe/list-review.mjs:124:11 {
+  log: [ "  - waiting for locator('#extras:not([hidden])') to be visible" ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5
