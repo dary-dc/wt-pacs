@@ -650,7 +650,10 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   and size, and a link for each way the host opens it, in words: each AV1 view of it (by its groups where there are
   several), the exact series and the resolution preview through `?delivery=` (§Deliveries); a level series is never a
   row, and any other id (a lone series, a view whose exact series is not served or would be refused as its pair) is a row
-  of its own, its id the link (`viewer/list.html`, `/series/index.json`; *built 2026-12-03*, LIST-ONE-ROW). The viewer
+  of its own, its id the link (`viewer/list.html`, `/series/index.json`; *built 2026-12-03*, LIST-ONE-ROW). On a narrow
+  screen a row is a block, its links buttons. Above the rows, three checkboxes turn on `?strip=1`, `?metrics=1` and
+  `?overlay=1` (below) without typing them: each link then carries what is on, the list's own address too, and so does
+  the viewer's link back (`viewer/screen.js` `withExtras`). The viewer
   under `?series=` shows a link back to the list; a host of one series opens it at `/`
   and shows none (Amendment 7 of `claude/work-ledger:docs/queue-2026-11-30.md`, *built 2026-12-03*,
   SEVERAL-SERIES-FIX). `server/dev-server.py --series-dir` and the web image (`EVERY_SERIES`,

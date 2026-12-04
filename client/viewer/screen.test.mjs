@@ -1,9 +1,15 @@
 // node client/viewer/screen.test.mjs — what the page writes of a shown frame says one thing of it.
 import assert from "node:assert/strict";
-import { labelOf, lastError, losslessAskable, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap } from "./screen.js";
+import { labelOf, lastError, losslessAskable, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "./screen.js";
 
 const lossy = { q: 8, g: 16, depth: 10, bitsStored: 12 };
 const about = { route: "htj2k", wireBytes: 2048, decodeMs: 3 };
+
+/** An address carries each extra turned on, and only those: none on leaves it as it was, whatever else the query holds. */
+const extrasWith = (href, query) => withExtras(href, new URLSearchParams(query));
+assert.equal(extrasWith("/?series=b1", "metrics=1&strip=1&delivery=level"), "/?series=b1&strip=1&metrics=1");
+assert.equal(extrasWith("/", "overlay=1&series=b1"), "/?overlay=1");
+assert.equal(extrasWith("/?series=b1", "strip=0&series=c1"), "/?series=b1");
 
 /** A frame of a series without a label is marked by its check: none when exact, NOT EXACT, or unchecked. */
 assert.deepEqual(markOf({ exact: true, quality: null }), { className: "", text: "" });
