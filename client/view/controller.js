@@ -109,6 +109,8 @@ export class Controller {
   #exactFrames = new WeakSet();
   /** Slices whose exact frame is being asked, a lost ask's wait included. */
   #fetching = new Set();
+  /** The last slice asked unpressed, under the hand or ahead: while it is in flight, only a press joins it. No ask can be withdrawn. */
+  #askedAhead = null;
   #exactRetryMs;
   #cutShift;
   /** Nothing is painted, so nothing labelled, before it settles: under an optimal-quality series, the pair's check. */
@@ -345,15 +347,15 @@ export class Controller {
     return this.#fetchExact(i);
   }
 
-  /** The slice under the hand at once, else the nearest in the want's decoded part, one at a time: the exact series has one decoder. */
+  /** One unpressed ask at a time, the exact series having one decoder: the slice under the hand, else the nearest in the want's decoded part. */
   #askExactAhead() {
-    if (!this.exactClient) return;
+    if (!this.exactClient || this.#fetching.has(this.#askedAhead)) return;
     const owed = (i) => this.#asked.has(i) && !this.#asked.get(i).failed && !this.#fetching.has(i) && !this.#exactFrames.has(this.store.get(i));
-    if (owed(this.current)) return void this.#fetchExact(this.current);
-    if (this.#fetching.size) return;
     const { order, decode } = this.#parts();
-    const next = order.slice(0, decode).find(owed);
-    if (next !== undefined) this.#fetchExact(next);
+    const next = owed(this.current) ? this.current : order.slice(0, decode).find(owed);
+    if (next === undefined) return;
+    this.#askedAhead = next;
+    this.#fetchExact(next);
   }
 
   /**
