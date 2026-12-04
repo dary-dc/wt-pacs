@@ -1,0 +1,16 @@
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 143 ms, first exact on screen 143 ms, readbacks 0:0 1:0 2:0 2:0, page heard 15 messages, 0 with pixels, cache: 0 of 3 read
+FAIL: series (htj2k), a touch screen at 320 × 760 with ?strip=1: the picture does not take the whole screen
+FAIL: series (htj2k), a touch screen at 320 × 760 with ?strip=1, turned: turned with the panel shown: whole false, off , covered 
+FAIL: series (htj2k), a touch screen at 360 × 740 with ?strip=1: the picture does not take the whole screen
+FAIL: series (htj2k), a touch screen at 360 × 740 with ?strip=1, turned: turned with the panel shown: whole false, off , covered 
+FAIL: series (htj2k), a touch screen at 390 × 760 with ?strip=1: the picture does not take the whole screen
+FAIL: series (htj2k), a touch screen at 390 × 760 with ?strip=1, turned: turned with the panel shown: whole false, off , covered 
+FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1: the picture does not take the whole screen
+FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1, turned: turned with the panel shown: whole false, off , covered 
+FAIL: series (htj2k), a touch screen at 430 × 760 with ?strip=1: the picture does not take the whole screen
+FAIL: series (htj2k), a touch screen at 430 × 760 with ?strip=1, turned: turned with the panel shown: whole false, off , covered 
+FAIL: series (htj2k), a touch screen at 740 × 360 with ?strip=1: the picture does not take the whole screen
+FAIL: series (htj2k), a touch screen at 740 × 360 with ?strip=1, turned: turned with the panel shown: whole false, off , covered 
+FAIL: series (htj2k), a touch screen at 915 × 412 with ?strip=1: the picture does not take the whole screen
+FAIL: series (htj2k), a touch screen at 915 × 412 with ?strip=1, turned: turned with the panel shown: whole false, off , covered 
+viewer check: 14 failing (chromium, ts)
