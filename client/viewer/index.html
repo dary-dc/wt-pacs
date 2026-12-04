@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>wt-pacs viewer</title>
 <link rel="preload" href="/series/metadata" as="fetch" crossorigin>
 <link rel="preload" href="/wt/dev-transport.json" as="fetch" crossorigin>
 <link rel="modulepreload" href="/client/viewer/viewer.js">
+<link rel="modulepreload" href="/client/viewer/fullscreen.js">
 <link rel="modulepreload" href="/client/viewer/pair.js">
 <link rel="modulepreload" href="/client/viewer/screen.js">
 <link rel="modulepreload" href="/client/viewer/slider.js">
@@ -24,44 +25,45 @@
 <script src="/client/viewer/head.js"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
-  #view { position: absolute; inset: 0 0 2.2em 0; display: block; width: 100%; height: calc(100% - 2.2em); touch-action: none; }
-  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2.2em; display: flex; gap: 0.8em; align-items: center;
+  /* The screen's cut-out and home bar, under `viewport-fit=cover`; `--bar` is the folded bar's height (viewer.js), `--base` the bar's top. */
+  :root { --top: env(safe-area-inset-top, 0px); --left: env(safe-area-inset-left, 0px); --right: env(safe-area-inset-right, 0px); --bottom: env(safe-area-inset-bottom, 0px); }
+  body { --base: calc(var(--bar, 2.2em) + var(--bottom)); --edge: var(--base); }
+  body.strip { --edge: calc(var(--base) + 8px); }
+  #view { position: absolute; top: var(--top); left: var(--left); display: block; width: calc(100% - var(--left) - var(--right));
+    height: calc(100% - var(--top) - var(--edge)); touch-action: none; }
+  #bar { position: absolute; left: var(--left); right: var(--right); bottom: var(--bottom); height: 2.2em; display: flex; gap: 0.8em; align-items: center;
     padding: 0 0.6em; background: #111; white-space: nowrap; overflow: hidden; }
   #bar button { font: inherit; }
+  #full svg { display: block; width: 1em; height: 1em; }
   #bar a { color: #8cf; }
   #status { overflow: hidden; text-overflow: ellipsis; }
   #bar.unfolded { height: auto; min-height: 2.2em; white-space: normal; flex-wrap: wrap; padding: 0.4em 0.6em; }
-  #mark { position: absolute; top: 0.6em; left: 0.6em; padding: 0.2em 0.5em; border-radius: 3px; display: none; }
+  #mark { position: absolute; top: calc(0.6em + var(--top)); left: calc(0.6em + var(--left)); padding: 0.2em 0.5em; border-radius: 3px; display: none; }
   #mark.inexact { display: block; background: #b00; color: #fff; }
   #mark.unchecked { display: block; background: #555; color: #fff; }
   #mark.level { display: block; background: #035; color: #fff; }
-  #quality { position: absolute; top: 0.6em; right: 0.6em; padding: 0.2em 0.5em; border-radius: 3px; background: #333; color: #fff; }
+  #quality { position: absolute; top: calc(0.6em + var(--top)); right: calc(0.6em + var(--right)); padding: 0.2em 0.5em; border-radius: 3px; background: #333; color: #fff; }
   #quality.optimal, #quality.asking { background: #1a5e2a; }
   #quality.lossless { background: #1f4fa0; }
   #quality.failed { background: #b00; }
-  #metrics { position: absolute; top: 2.4em; left: 0.6em; margin: 0; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
+  #metrics { position: absolute; top: calc(2.4em + var(--top)); left: calc(0.6em + var(--left)); margin: 0; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
   #report { margin-left: auto; }
-  #ask { position: absolute; left: 50%; bottom: 2.8em; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2em);
+  #ask { position: absolute; left: 50%; bottom: calc(var(--base) + 0.6em); transform: translateX(-50%); width: max-content; max-width: calc(100% - 2em);
     padding: 0.5em 0.7em; border-radius: 3px; background: #222; color: #ddd; }
   #ask button { font: inherit; margin: 0.4em 0.4em 0 0; }
-  body.strip #view { inset: 0 0 calc(2.2em + 8px) 0; height: calc(100% - 2.2em - 8px); }
-  #strip { position: absolute; left: 0; right: 0; bottom: 2.2em; display: block; width: 100%; height: 8px; cursor: help; }
+  #strip { position: absolute; left: var(--left); bottom: var(--base); display: block; width: calc(100% - var(--left) - var(--right)); height: 8px; cursor: help; }
   #counts { flex: 0 1 auto; min-width: 0; overflow: hidden; cursor: help; }
   #status { flex-shrink: 1000; }
   #bar.unfolded #counts { flex: 1 1 100%; min-width: 0; }
   #counts span { margin-right: 0.2em; white-space: nowrap; }
   #counts span::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.25em; background: var(--swatch); }
   #quality[hidden], #overlay[hidden], #metrics[hidden], #strip[hidden], #counts[hidden], #bar button[hidden], #bar label[hidden], #slice[hidden], #ask[hidden] { display: none; }
-  #slice { position: absolute; top: 2.4em; bottom: 2.8em; right: 0.3em; width: 2em; margin: 0; writing-mode: vertical-lr; }
-  #overlay { position: absolute; top: 2.4em; right: 2.8em; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
-  /* A phone's bar wraps: the status line a row of its own, the controls below; the rest ends where the bar starts, `--bar` (viewer.js). */
+  #slice { position: absolute; top: calc(2.4em + var(--top)); bottom: calc(var(--base) + 0.6em); right: calc(0.3em + var(--right)); width: 2em; margin: 0; writing-mode: vertical-lr; }
+  #overlay { position: absolute; top: calc(2.4em + var(--top)); right: calc(2.8em + var(--right)); padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
+  /* A phone's bar wraps: the status line a row of its own, the controls below; the rest ends where the bar starts. */
   @media (max-width: 600px) {
     #bar { height: auto; min-height: 2.2em; flex-wrap: wrap; row-gap: 0.3em; padding: 0.3em 0.6em; }
     #status { order: -1; flex: 1 1 100%; }
-    #view { inset: 0 0 var(--bar, 2.2em) 0; height: calc(100% - var(--bar, 2.2em)); }
-    body.strip #view { inset: 0 0 calc(var(--bar, 2.2em) + 8px) 0; height: calc(100% - var(--bar, 2.2em) - 8px); }
-    #strip { bottom: var(--bar, 2.2em); }
-    #slice, #ask { bottom: calc(var(--bar, 2.2em) + 0.6em); }
     /* Hidden by each picture's quality, the lossless button keeps its place, so the bar does not move the picture. */
     body.paired #lossless[hidden] { display: block; visibility: hidden; }
   }
@@ -75,7 +77,7 @@
 <pre id="metrics" hidden></pre>
 <canvas id="strip" hidden></canvas>
 <input id="slice" type="range" min="0" max="0" step="1" value="0" aria-label="Slice" hidden>
-<div id="bar"><a id="list" href="/" hidden>← series</a><button id="cine" type="button">▶ cine</button><button id="lossless" type="button" hidden>lossless</button><button id="finger" type="button" hidden></button><output id="counts" hidden></output><span id="status">loading…</span><button id="report" type="button" title="Save this visit's report">report ⤓</button><label id="sending" hidden><input type="checkbox"> send</label></div>
+<div id="bar"><a id="list" href="/" hidden>← series</a><button id="cine" type="button">▶ cine</button><button id="lossless" type="button" hidden>lossless</button><button id="full" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="finger" type="button" hidden></button><output id="counts" hidden></output><span id="status">loading…</span><button id="report" type="button" title="Save this visit's report">report ⤓</button><label id="sending" hidden><input type="checkbox"> send</label></div>
 <div id="ask" hidden>Send this visit's report to this server when you leave the page? It holds times, counts and the browser's kind: no picture,
 patient, study, name or address.<br><button id="ask-send" type="button">Send</button><button id="ask-keep" type="button">Don't send</button></div>
 <script type="module" src="/client/viewer/viewer.js"></script>

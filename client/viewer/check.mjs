@@ -190,22 +190,28 @@ async function stripOnAPhone(name, url) {
 }
 
 /**
- * The folded bar at 320 and 412 CSS px, strip off and on, with every control it can hold shown: each lies within the
- * screen, `frame N of M` reads whole, and neither the picture nor the slider runs under the bar.
+ * The folded bar at 320 to 430 CSS px, strip off and on, with every control it can hold shown: each lies within the
+ * screen, `frame N of M` reads whole, neither the picture nor the slider runs under the bar, and the full-screen
+ * control costs the picture no height.
  */
 async function barOnPhones(name, url) {
   const playwright = createRequire(import.meta.url)("playwright");
   const browser = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   try {
-    for (const device of ["iPhone SE", "Pixel 7"]) for (const strip of [false, true]) {
-      const { defaultBrowserType, ...phone } = playwright.devices[device];
-      const tab = await (await browser.newContext(phone)).newPage();
+    for (const width of [320, 360, 390, 412, 430]) for (const strip of [false, true]) {
+      const tab = await (await browser.newContext({ viewport: { width, height: 760 }, hasTouch: true, isMobile: true })).newPage();
       const page = new URL(url);
       if (strip) page.searchParams.set("strip", "1");
       await tab.goto(page.href);
       await tab.waitForFunction(() => /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
       // The page hides these by state, the lossless button on each picture: shown by style, they stay.
       await tab.addStyleTag({ content: "#list, #lossless, #finger, #sending { display: inline-block !important; }" });
+      const pictureWith = (full) => tab.evaluate(async (full) => {
+        document.getElementById("full").hidden = !full;
+        for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame);
+        return document.getElementById("view").clientHeight;
+      }, full);
+      const [without, withFull] = [await pictureWith(false), await pictureWith(true)];
       const measure = () => tab.evaluate(() => {
         const box = (id) => document.getElementById(id).getBoundingClientRect();
         const status = document.getElementById("status");
@@ -228,6 +234,7 @@ async function barOnPhones(name, url) {
       say(at, !r.off.length, `off screen: ${r.off.join(", ")}`);
       say(at, r.has >= r.need, `"${r.frame}" needs ${r.need} px and the status line has ${r.has}`);
       say(at, !r.under.length, `under the bar: ${r.under.join(", ")}`);
+      say(at, without === withFull, `the picture is ${without} px high without the full-screen control and ${withFull} with it`);
       await tab.context().close();
     }
     // A paired series behind the series link: the lossless button comes and goes with each picture's quality.
@@ -251,6 +258,49 @@ async function barOnPhones(name, url) {
       say(at, !seen, "the hidden lossless button is seen");
       await tab.context().close();
     }
+  } finally {
+    await browser.close();
+  }
+}
+
+/**
+ * Full screen on a phone's width: `f` puts the whole page in it and the control follows, the slice and what was received
+ * unchanged; leaving by the browser's own way is read as well; a browser without the API shows no control.
+ */
+async function fullScreen(name, url) {
+  const playwright = createRequire(import.meta.url)("playwright");
+  const browser = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const context = await browser.newContext({ viewport: { width: 412, height: 760 }, hasTouch: true, isMobile: true });
+    const tab = await context.newPage();
+    tab.on("pageerror", (e) => fail(`${name}, full screen: page error: ${e.message}`));
+    await tab.goto(url);
+    await tab.waitForFunction(() => !document.getElementById("slice").hidden && /received (\d+).*fill \d+ ms/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
+    await tab.keyboard.press("End");
+    const state = () => tab.evaluate(() => ({
+      full: document.fullscreenElement === document.documentElement, pressed: document.getElementById("full").getAttribute("aria-pressed"),
+      slice: document.getElementById("slice").value, received: /received (\d+)/.exec(document.getElementById("status").textContent)[1],
+    }));
+    const before = await state();
+    await tab.keyboard.press("f");
+    await tab.waitForFunction(() => document.getElementById("full").getAttribute("aria-pressed") === "true", null, { timeout: 5000 }).catch(() => {});
+    const inside = await state();
+    const at = `${name}, full screen at 412 px`;
+    say(at, inside.full && inside.pressed === "true", `f left the page out of full screen (${JSON.stringify(inside)})`);
+    say(at, inside.slice === before.slice && inside.received === before.received, `slice ${before.slice} and ${before.received} received became ${inside.slice} and ${inside.received}`);
+    await tab.evaluate(() => document.fullscreenElement && document.exitFullscreen());
+    await tab.waitForFunction(() => document.getElementById("full").getAttribute("aria-pressed") === "false", null, { timeout: 5000 }).catch(() => {});
+    say(at, (await state()).pressed === "false", "left by the browser, the control still reads full screen");
+    await context.close();
+
+    const without = await browser.newContext({ viewport: { width: 412, height: 760 }, hasTouch: true, isMobile: true });
+    await without.addInitScript(() => Object.defineProperty(Document.prototype, "fullscreenEnabled", { get: () => false }));
+    const bare = await without.newPage();
+    await bare.goto(url);
+    // The control starts hidden in the page and is wired once the session has dialled: wait for the slider, shown then.
+    await bare.waitForFunction(() => !document.getElementById("slice").hidden, null, { timeout: 30000 });
+    say(`${name}, a browser without full screen`, await bare.evaluate(() => document.getElementById("full").hidden), "the control is shown");
+    await without.close();
   } finally {
     await browser.close();
   }
@@ -416,7 +466,10 @@ if (process.argv.includes("--tabs")) {
     judge(`${name} (${codec})`, r, requests, codec, decoder);
     runs.push([`${name} (${codec})`, r]);
     if (STRIP) await stripOnAPhone(`${name} (${codec})`, url);
-    if (process.argv.includes("--phones")) await barOnPhones(`${name} (${codec})`, url);
+    if (process.argv.includes("--phones")) {
+      await barOnPhones(`${name} (${codec})`, url);
+      await fullScreen(`${name} (${codec})`, url);
+    }
   }
   if (runs.length === 2) {
     const [a, b] = runs.map(([, r]) => (r.readbacks ?? []).map((x) => x.sha256).join());

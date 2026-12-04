@@ -3,6 +3,7 @@ import { built } from "/client/decode/wasm-glue.js";
 import { now } from "/client/view/clock.js";
 import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View } from "/client/view/view.js";
+import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
 import { labelOf, losslessAskable, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
@@ -285,6 +286,7 @@ function show(i) {
 }
 if (!fillMode) show(0);
 
+const toggleFull = fullScreenOn(document.getElementById("full"));
 const cineEl = document.getElementById("cine");
 const cineFps = 1000 / (meta.frameTimeMs ?? (meta.cineRate ? 1000 / meta.cineRate : 100));
 function toggleCine() {
@@ -311,10 +313,13 @@ const KEYS = {
   v: () => ((pose = { ...pose, flipV: !pose.flipV }), display()),
   i: () => ((invert = !invert), display()),
   l: () => losslessEl.hidden || losslessEl.click(),
+  f: toggleFull,
   0: reset, Escape: reset,
 };
 addEventListener("keydown", (e) => {
   const k = KEYS[e.key];
+  // In full screen Escape is the browser's way out, not the reset.
+  if (e.key === "Escape" && document.fullscreenElement) return;
   if (!k || e.target === cineEl || e.target === losslessEl || (e.target === sliceEl && RANGE_KEYS.has(e.key))) return;
   e.preventDefault();
   k();
