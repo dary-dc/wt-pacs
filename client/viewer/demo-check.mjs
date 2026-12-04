@@ -178,9 +178,10 @@ async function pass(browser, query) {
 
 /**
  * The exact series' metadata held until the page has painted a frame, then answered (`refused`: with a frame count that is
- * not the pair's): the session dials and paints without the pair, and the lossless button waits for its check.
+ * not the pair's): the session dials and paints without the pair, and the lossless button waits for its check. `atOnce`:
+ * answered with no wait, so a refusal settles while the session dials.
  */
-async function heldPair(browser, refused) {
+async function heldPair(browser, refused, atOnce = false) {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -190,7 +191,7 @@ async function heldPair(browser, refused) {
   const offered = (l) => l.some((e) => e.id === "lossless" && e.text);
   let releasedAt = null;
   await page.route(`**/series/${exactId}/metadata`, async (route) => {
-    for (const end = Date.now() + 15000; Date.now() < end && !painted(await log()); ) await page.waitForTimeout(20);
+    for (const end = Date.now() + 15000; !atOnce && Date.now() < end && !painted(await log()); ) await page.waitForTimeout(20);
     releasedAt = await page.evaluate(() => performance.now());
     const meta = JSON.parse(readFileSync(exactMetaPath));
     if (refused) meta.frameCount += 1;
@@ -263,7 +264,12 @@ try {
   const refused = await heldPair(browser, true);
   check(refused.paintedHeld && !refused.offered && refused.slider && /error: refused: exact series .* has \d+ frames/.test(refused.status),
     `a refused pair: painted ${refused.paintedHeld}, the lossless button offered ${refused.offered}, the slider shown ${refused.slider}, status ${refused.status}`);
-  report.held = { held, refused };
+  check(!refused.errors.length, `a refused pair: uncaught ${JSON.stringify(refused.errors)}`);
+  // Answered before the dial ends: the refusal is still the status line's, and nothing is left uncaught.
+  const early = await heldPair(browser, true, true);
+  check(!early.offered && early.slider && /error: refused: exact series .* has \d+ frames/.test(early.status) && !early.errors.length,
+    `a pair refused while the session dials: the lossless button offered ${early.offered}, the slider shown ${early.slider}, status ${early.status}, uncaught ${JSON.stringify(early.errors)}`);
+  report.held = { held, refused, early };
 } catch (e) {
   failures.push(e.message);
 } finally {
