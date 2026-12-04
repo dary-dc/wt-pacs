@@ -1,8 +1,9 @@
 state: started
-started: 2026-12-04 19:29 UTC
-heartbeat: 2026-12-04 19:38 UTC
+started: 2026-12-04 19:27 UTC
+heartbeat: 2026-12-04 19:28 UTC
 by: a2ZkRsUU
 outputs: findings in PR 489's body (pending)
 ## Resume
 Claimed. Next: check out claude/middle-phone-bench (9ac76b6e6), read the diff against c89370d70, re-run round_headless.sh --static, the plan's test and its mutants, build dbts_b1 and dbts_b1-q8-g8, run the page once, write findings into PR 489's body.
-Progress 19:38: diff read. Finding B1 (blocker, derived from the PR's own rows): a split arm's two sets are not timed over a common window; in split-2 the view decodes alone for 1.6-1.9 s after HTJ2K ends (of a 4.5 s span), so its together rate reads 10.9 fps where the common window gives 9.2. Finding S1: splitVerdict's "better" does not ask HTJ2K's rate to hold. Next: run the tests and mutants, the fixtures, the page once.
+Progress 19:28: diff read. Finding B1 (blocker, derived from the PR's own rows): a split arm's two sets are not timed over a common window; in split-2 the view decodes alone for 1.6-1.9 s after HTJ2K ends (of a 4.5 s span), so its together rate reads 10.9 fps where the common window gives 9.2. Finding S1: splitVerdict's "better" does not ask HTJ2K's rate to hold. Next: run the tests and mutants, the fixtures, the page once.
+Running (background): ingest/tools.sh into /home/user/ingest-build, lab/av1/fetch_data.sh dbts_b1, cargo build, ingest_coded.py for dbts_b1 and dbts_b1-q8-g8 (the two demo-series.sh ingest lines), then round_headless.sh --static and the page once on the two bundles. A resume redoes these from the commands above (nothing of them is pushed: container-local).
