@@ -1,9 +1,11 @@
-state: started
+state: done
 started: 2026-12-04 13:46 UTC
-heartbeat: 2026-12-04 13:48 UTC
+heartbeat: 2026-12-04 14:04 UTC
 by: Rv836jXa
-outputs: findings here
+outputs: findings here (one blocker B1; M1; N1-N3); OPEN-DIAL-FIRST-FIX-2 and -FIX-2-REVIEW appended to docs/queue-2026-11-30.md (c798f8b1f); probes OPEN-DIAL-FIRST-FIX-REVIEW/port443.mjs and stale3t.mjs. Read: claude/open-dial-first fefcdee25 against 1693b4b1d. Nothing merged; PR 491 stays a draft for the next release
 ## Resume
+Done 2026-12-04 14:04 UTC. Next: OPEN-DIAL-FIRST-FIX-2 (a commit on claude/open-dial-first), then its review, the second round. To rerun the probes: node docs/queue/OPEN-DIAL-FIRST-FIX-REVIEW/port443.mjs <tree>; NODE_PATH=$(npm root -g) node docs/queue/OPEN-DIAL-FIRST-FIX-REVIEW/stale3t.mjs <tree> from a tree with the TS transport built.
+Since (2026-12-04 14:04 UTC): scripts/gate.sh --quick exit 0 at fefcdee25 (the WASM client, the decoder vendor and the xxh3 reference built or fetched here; 30 steps skipped by name: ingest builds, nginx, Mesa, Firefox, the fetched stacks).
 Since (2026-12-04 13:48 UTC): client/viewer node tests 9/9 green; 7 mutants of checkDial all killed; stale-port.mjs ok at fefcdee25, plus a silent port (UDP sink) and a refused one: both refused by name at the fix, both connect errors at 1693b4b1d; a viewer.js mutant (the file not passed) killed by the browser check, which the gate does not run. Running: scripts/gate.sh --quick at fefcdee25. Next: the findings.
 Since (2026-12-04 13:48 UTC): diff 1693b4b1d..fefcdee25 read at claude/open-dial-first fefcdee25. The check runs before any connect error can surface (View.dial never rejects on a connect; view.connect comes after delivered()). Found: checkDial compares wt_url as a string, the list parses it (trustedPort): a WT_URL without :443, or with a capital in its host, gets a dialling link the check then refuses every time (node, scratch port443.mjs). Next: node tests, mutants, stale-port.mjs at both commits plus a silent port, the gate.
 Claimed 2026-12-04 13:46 UTC: first due row (OPEN-DIAL-FIRST-FIX done 12:49, inputs still 57 min). Next: read the brief, OPEN-DIAL-FIRST-REVIEW's findings, claude/open-dial-first at fefcdee25 and PR 491.
@@ -30,6 +32,8 @@ Before the fix these links opened. `deploy/README.md` documents `:4433`, so the 
 - **N1.** §1 *A stale link costs the series' kept frames* says too much. The cache's directory is named by `key`, the session URL (`cacheOf`, `cache.js` `seriesDir`). A stale *port* therefore opens a directory of its own, and the series' kept frames are untouched. Only a link older than a re-ingest at the same URL empties them. A stale-port link instead leaves an orphan directory that nothing removes (no eviction). That directory holds frames if another server answered at the old port: the dial's first ask rides it, and decodes are kept before the check refuses.
 - **N2.** §1's correction says the old text "held only for a silent port, after the 5 s dial deadline". In Chromium a silent port failed at the parent in 4.3 s with `Opening handshake failed`. That is not a `DialTimeoutError`, so it was not re-dialled either (*measured*, loopback, the table above).
 - **N3.** On a dialling link, `viewerTransportFile` is created with no handler. When the page refuses before `delivered()` (for example a malformed link), a failed fetch of it is an unhandled rejection in the console.
+
+**Gate:** `scripts/gate.sh --quick` exit 0 at `fefcdee25`, 30 steps skipped by name (ingest builds, nginx, Mesa, Firefox, the fetched stacks).
 
 **Checked and holding.** All four of the fixer's mutants are killed, and three of mine too (the URL compared by origin only, by path only, the metadata check off). `client/viewer/*.test.mjs` 9/9 green. Comment budget ok. `series-root.sh` strips `WT_URL`'s trailing slash, so `…/id/<hex>` matches. The hex of an id matches `od -tx1` for the ids it admits. A missing transport file refuses the series by name, as on a non-dialling link. The cell need not be rerun: the dial still leaves first and nothing new is awaited before it. §1 and `design.md` describe the code as built, apart from N1 and N2.
 
