@@ -252,7 +252,7 @@ step "lab: the AV1 fetch writes the frame rate its source states"
 if "$PYTHON" -c "import pydicom, numpy" 2>/dev/null && command -v ffmpeg >/dev/null; then
   run 1 "$PYTHON" lab/av1/fetch_data_test.py
 else
-  skip "the fetch's rate test needs pydicom, numpy (PYTHON=... with ingest/requirements.txt) and FFmpeg"
+  skip "the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg"
 fi
 
 step "lab: row 258's verdict rule"
