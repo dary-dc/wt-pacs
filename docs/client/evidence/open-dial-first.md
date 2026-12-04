@@ -18,11 +18,13 @@ A **dialling link** is an AV1 view's link with six more fields (`client/viewer/d
 | `lossy` | `q.g.depth`, and `.bitsStored` under a depth cut | the groups, the cache's identity |
 | `fp` | `sourceFingerprint` | the cache's identity |
 
-About 70 bytes (`&port=4433&n=96&size=2457x1890&bits=12&lossy=8.8.10.12&fp=` and 16 hex). With them `head.js` reads no
-transport file and preloads the AV1 decoder at once; `viewer.js` starts the downloader and dials (`View.dial`) before
-it awaits the metadata, and the view worker joins that downloader once the view exists. When the metadata lands, every
-field the dial used is checked against it (`checkDial`) before anything is drawn: a link older than a series written
-again is refused by name ("open the series from the list again"), the downloader ended.
+About 70 bytes (`&port=4433&n=96&size=2457x1890&bits=12&lossy=8.8.10.12&fp=` and 16 hex). With them `head.js`
+preloads the AV1 decoder at once and `viewer.js` starts the downloader and dials (`View.dial`) without awaiting the
+metadata or the series' transport file; `head.js` still fetches both, side by side, and the view worker joins that
+downloader once the view exists. When both have landed, the link is checked against them (`checkDial`) before
+anything is drawn: the session URL it dialled must be the transport file's `wt_url`, with no `cert_sha256`, and every
+metadata field the dial used must be the metadata's. A link that fails is refused by name ("open the series from the
+list again") and its downloader is ended.
 
 * **Only AV1 views.** A view carries no frame digests, so nothing the decoders check is owed after the dial. An exact
   series' digests (16 hex a frame) cannot ride a link; the exact and level deliveries keep today's open.
@@ -34,9 +36,22 @@ again is refused by name ("open the series from the list again"), the downloader
 * **The cache's identity** is now written with its objects' keys in a fixed order, so the link's `lossy` and the
   metadata's key the same cache; a view's frames kept under the old order are dropped once.
 * **Stale, and how it is found.** A re-ingested series with the same id changes `fp` (and often `n`): the check refuses
-  before frame 0 is shown. A series moved to another port answers the dial with nothing; the re-dial reads the series'
-  transport file as today. What the link does not carry (window, rescale, the exact series' name) comes from the
+  before frame 0 is shown. A series moved to another port is found by the transport file. The port is the one field
+  the metadata cannot check, so the link's URL is compared with the file's `wt_url`, whether the old port is
+  refused, silent or another server's. *Corrected 2026-12-04* (the review's B1): this line first read "answers the
+  dial with nothing; the re-dial reads the series' transport file as today". That held only for a silent port, after
+  the 5 s dial deadline. A refused port, the usual case, failed the first dial at once with `connect: …`, because
+  `firstDial` retries only a timeout. `lab/page-open/stale-port.mjs` opens a link to a refused port in headless
+  Chromium: at `1693b4b1d` the page said `connect: the downloader failed to start`, and with the check it says
+  `refused: the link dials https://127.0.0.1:4999/…, the transport file names "https://127.0.0.1:4433/…": open the
+  series from the list again`. What the link does not carry (window, rescale, the exact series' name) comes from the
   metadata, fresh, as today.
+* **A stale link costs the series' kept frames.** The downloader opens the device's cache before it dials, so that a
+  reopen asks nothing kept (`cache-plan.md` §11.6 item 3), and it opens it under the link's identity. A stale link's
+  identity is not the kept one, so `cache.js` empties the series' directory before the check refuses the link, and the
+  next open from the list fetches every frame again. Opening the cache after the check would put the dial back behind
+  the metadata, which is the round trip this link saves. So the cost is accepted and named here. It is rare (a link older
+  than its series' re-ingest), and it is recovered by one fetch.
 
 ## 2. Theory (the study's §2, *derived*)
 
@@ -118,3 +133,15 @@ core; one synthetic study, 24 frames of 512×512 at Q 8 in groups of 8; the depl
 trusted by key; 100 Mbit/s with no loss at 40–160 ms; a warm HTTP cache and the downloader's cache off. Not measured: a
 phone, a lossy or slow link, a cold first visit, frames from the device's cache, a CA-issued chain, real DBT frame sizes.
 
+
+**The metadata lands later on the dialling link** (the review's N2, from run 2's rows): paired medians −15.4, −11.6 and
+−11.0 ms at 40, 80 and 160 ms. This is a fixed cost, about the time the page's thread takes to start the downloader
+before it awaits the metadata. Here it is smaller than the round trip saved; on a phone's slower thread it could be
+larger (*not measured*).
+
+**The port's check, 2026-12-04, not timed.** The fix of B1 (§1, *Stale*) makes the dialling link fetch the series'
+transport file again, beside the metadata as `head.js` does on today's link, and the check waits for both. The cell is
+not run again: the dial still leaves before either lands. Theory says the file, about 100 B on the same HTTP/2
+connection, sent at the same moment, lands with the metadata or before it (*theory*, not timed). Leaving the file out
+saved a request, not a round trip (the review's N3), so these numbers stand. A rerun of `list-click.mjs` would settle
+it; it is owed if the review asks for it.

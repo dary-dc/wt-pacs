@@ -32,7 +32,9 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 * **The dial before the metadata** (2026-12-04, `claude/open-dial-first` from `claude/release-2026-12-03` `1d02a7188`):
   a dialling link (`client/viewer/dial-link.js`) where the host's certificate is trusted; built, its harness
   `lab/page-open/list-click.mjs`, its cell and verdict in [`../client/evidence/open-dial-first.md`](../client/evidence/open-dial-first.md).
-  Owed: OPEN-DIAL-FIRST-REVIEW; then for the next release. LIST-PRELOAD (the viewer's code loaded from the list, the
+  Reviewed (one blocker: a stale port failed with a connect error, not by name); fixed 2026-12-04, the link's URL checked
+  against the series' transport file, read beside the metadata, browser check `lab/page-open/stale-port.mjs`
+  (OPEN-DIAL-FIRST-FIX). Owed: OPEN-DIAL-FIRST-FIX-REVIEW; then for the next release. LIST-PRELOAD (the viewer's code loaded from the list, the
   page's two static preloads) waits on it.
 * **A finger scrolls the slices** (2026-12-03, `claude/finger-scroll` from `claude/release-next` `c2176f34b`; Amendment 14
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
