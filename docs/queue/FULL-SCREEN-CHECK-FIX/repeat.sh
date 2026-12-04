@@ -25,6 +25,7 @@ for n in $(seq "$runs"); do
     echo "run $n pass $((SECONDS - start)) s" >>"$log"
   else
     echo "run $n FAIL $((SECONDS - start)) s" >>"$log"
-    grep '^FAIL' <<<"$out" | sed 's/^/  /' >>"$log"
+    { grep -E '^FAIL|Error|Timeout' <<<"$out" || tail -5 <<<"$out"; } | sed 's/^/  /' >>"$log"
+    printf '%s\n' "$out" >"${log%.log}-run$n-$(date -u +%H%M%S).txt"
   fi
 done
