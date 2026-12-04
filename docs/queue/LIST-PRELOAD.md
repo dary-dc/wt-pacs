@@ -1,10 +1,25 @@
-state: started
+state: done
 started: 2026-12-04 11:26 UTC
-heartbeat: 2026-12-04 11:58 UTC
+heartbeat: 2026-12-04 12:26 UTC
 by: jMnttXbL
-outputs: claude/list-preload (from claude/release-2026-12-03 1d02a7188)
+outputs: claude/list-preload 95ae66867 (from claude/release-2026-12-03 1d02a7188), draft PR 492 into main; docs/client/evidence/list-preload.md; rows lab/page-open/rows/list-warm-1204{,-mutant}.{jsonl,txt}; harness lab/page-open/list-warm.mjs; for the next release, not merged
 ## Resume
+Done 2026-12-04 12:26 UTC. The review is LIST-PRELOAD-REVIEW (appended; a session that wrote none of it). To re-run the cell: BUILD=<ingest/tools.sh build, meson on PATH> PYTHON=<venv of ingest/requirements.txt> RELAY_CPU=3 ROWS=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/page-open/list-warm.mjs 10 (MUTANT=1 RATES=4000 for the mutant); nginx and certutil installed.
 Claimed 2026-12-04 11:26 UTC. Picked as the first due row: OPEN-DIAL-FIRST-FIX's inputs (the review's findings, 11:12) had not stood 20 minutes. Next: read OPEN-FROM-LIST's W and the release's list and index.html, then the design and the timing protocol.
 Since (2026-12-04 11:33 UTC): built (b7d2c9755: list.js codeOf and its fetch once drawn, index.html's two JSON preloads removed, list.test.mjs with 5 mutants killed); the cell pre-registered in docs/client/evidence/list-preload.md §3 and its harness lab/page-open/list-warm.mjs, before any run. Running: ingest/tools.sh into a scratch BUILD (meson was missing). Next: a smoke run, then the cell (10 rounds) and the mutant; results in §4.
 Since (2026-12-04 11:34 UTC): harness smoke-tested (1 round, 4 Mbit/s 40 ms; not a result); LIST-PRELOAD-REVIEW appended to the queue. Running: the cell, 10 rounds, rows to lab/page-open/rows/list-warm-1204.jsonl on the output branch when done (BUILD and PYTHON are scratch: rebuild with ingest/tools.sh and a venv of ingest/requirements.txt plus meson). Next: the mutant (MUTANT=1 RATES=4000, 10 rounds), §4, design.md's line, docs/lines/client.md, gate --quick.
 Since (2026-12-04 11:58 UTC): the cell ran (11:36-11:57, d1b4a270e: rows, summary). Running: the mutant, rows to lab/page-open/rows/list-warm-1204-mutant.jsonl. Next: §4, design.md, docs/lines/client.md, gate --quick, PR.
+
+## Result
+
+Read and built from `claude/release-2026-12-03` `1d02a7188`; `claude/list-preload` `95ae66867`, draft PR 492 into `main`, for the next release. Labels: *measured*, *derived*, *theory*.
+
+1. **Built.** `list.js` fetches, once its rows are drawn and at low priority, the viewer's code (25 files) and the decoders its series' codecs name (as `head.js` preloads them for one series); `index.html`'s two static JSON preloads, which under `?series=` named another series, removed. `list.test.mjs` keeps the set equal to the viewer's import graph, the page's preloads and `head.js`'s decoder preloads (5 mutants killed).
+2. **Pre-registered** (`list-preload.md` §3, `58ac7fd96`, 11:33) before the run: release against warm, Williams-ordered, fresh profiles, the deploy's nginx (TLS, HTTP/2), 100 and 4 Mbit/s at 40/80/160 ms, a 3 s dwell, 10 rounds; a mutant without the fetches.
+3. **Measured, first visit**: frame 0 painted 9.04 -> 6.19 round trips (100 Mbit/s) and 8.87 -> 6.05 (4 Mbit/s); at 40 ms 135 ms and 731 ms sooner, earlier in every paired round (25 and 27). Theory said one round trip; the other two are the module graph's levels. A warm first visit lands where a second visit does.
+4. **Second visit**: a tie by the rule, but leaning 5-30 ms to the release in most rounds; the mutant ties on both visits and leans to neither, so the lean is the list's fetches (re-read from the cache on a return to the list); mechanism not shown. Flagged to the review.
+5. **Cost**: 434 KB per list visit on an empty cache, clicked or not (*measured*).
+6. **Scope**: headless Chromium, 4-core cloud container, 9 of 120 visits VOID (paired 8/7/10 at 100 Mbit/s, so 80 ms there is not claimed alone); one synthetic study of 24 frames of 512x512 with both codecs; no loss; the downloader's cache off; the release arm warmed by the lab hook's six viewer modules (the saving a lower bound). Not measured: a phone, a lossy link, a short dwell, a one-series host's cold direct open (theory: no loss), a list of thousands.
+7. Gate `--quick` green (skips as printed).
+
+**For the owner, in plain words.** The first time someone opens the viewer, the browser has none of the viewer's program files yet. It discovers them a layer at a time: the page names a script, that script names others, those name the workers, and each layer costs a trip to the server and back. While the reader looks at the list, the list now quietly fetches all of those files (about 0.4 MB, mostly the AV1 decoder) at low priority. When they click, everything is already in the browser, so the first picture comes about three round trips sooner: on a fast link about 0.1 s sooner at a 40 ms round trip, on a slow 4 Mbit/s link about 0.7 s sooner, because the decoder no longer downloads after the click. A first visit then feels like a return visit. A return visit gains nothing, and may lose a few milliseconds (not significant by the rule); the price is those 0.4 MB even for a reader who never clicks. Not yet tried on a phone.
