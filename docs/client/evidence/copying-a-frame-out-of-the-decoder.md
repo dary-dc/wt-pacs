@@ -122,6 +122,39 @@ Medians over rounds; each ratio paired within its round, the median and the roun
   deoptimisation. A native copy has no such warm-up; the range loop that remains is the simplest loop V8 compiles.
 * **The host did not saturate**: 24 % of the 4 CPUs busy on average, the busiest second 85 % (`vmstat`, `frame-copy-vmstat-time.txt`).
 
+### 3.2 Pass M: memory through a 90 s cine (*measured*, 3 rounds)
+
+Renderer, MiB, medians over rounds (ratios paired a round). The peak is the cine's; the growth is the peak less the fill's end.
+
+| cell | arm | PSS peak | `array_buffer` peak | `malloc` at the PSS peak | decodes by the cine's end |
+| --- | --- | --: | --: | --: | --: |
+| `dbts_b1-q8-g1` | A | 738 | 563 | 164–180 | 903–931 |
+| | A′ | 762 (1.019) | 577 | 168–178 | 918–927 |
+| | B | 792 (1.064 [0.988–1.090]) | 498 (0.891) | 284–305 | 927–930 |
+| | C | **1004 (1.270 [1.252–1.386])** | 504 (0.895) | **440–543** | 900–934 |
+| `dbts_a1-q8-g1-cut` | A | 575 | 420 | 73–75 | 56 |
+| | B | **432 (0.744 [0.739–0.754])** | 271 (0.642) | 76–77 | 56 |
+| | C | 430 (0.746) | 269 (0.640) | 76–77 | 56 |
+| `usb_cine-q8-g8` | A | 208 | 44 | — | 64 |
+| | B | 185 (0.890) | 21 (0.477) | — | 64 |
+| | C | 181 (0.870) | 22 (0.500) | — | 64 |
+
+* **Where the whole series fits the window** (`dbts_a1`'s cut, 56 frames; the clip, 64), the cine decodes nothing again, and the
+  kept buffer lowers the renderer's peak by a quarter on `dbts_a1` (575 → 432 MiB) and by a tenth on the clip: the fill's copy
+  buffers, garbage not yet collected, are gone.
+* **Where it does not** (`dbts_b1`: 15 frames of 50 held, about 900 decodes in 90 s), the kept buffer lowers `array_buffer` by
+  about a tenth but raises `malloc` (to about 300 MiB, then back down, collected), so its PSS peak is A's within the rounds'
+  spread (1.064). **C's `malloc` grows through the whole cine**, 162 → 543 MiB in one load, at the same number of decodes:
+  C's PSS peak is 1.27 × A's, +266 MiB. Which object holds that `malloc` is not established (*theory*: native memory that a
+  JavaScript object owns until it is collected, such as each `EncodedVideoChunk`'s copy of its bytes; A's 42 MB of array
+  buffers a decode makes the collector run often, C's 17 MB less often). §2.1's follow-up tests whether a collection reclaims it.
+* **By §2's rule as written: B does not become the default** (its `array_buffer` growth on `dbts_b1` is 0.929 of A's, not at
+  most half), though it passes the PSS and time lines. **C passes its time lines over B** (decode 0.50 on both DBT cells, 0.58 on
+  the clip) but the rule was written with B as the base; C's memory on `dbts_b1` is a regression the rule did not foresee, so
+  nothing is made the default on this pass (§2.1).
+* **The host saturated in this pass**: 94 seconds of 3 499 at ≥ 95 % of the 4 CPUs busy (`frame-copy-vmstat-memory.txt`), the
+  mean 32 %; nothing here is claimed for a busier host.
+
 ## 4 · The phone's cell, ready (not run here)
 
 A cloud host cannot say of a phone: its memory bandwidth (copies 1 and 3 are memory-bound, *theory*), when its collector reaches
