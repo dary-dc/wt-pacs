@@ -1,7 +1,27 @@
-state: started
-started: 2026-12-04 17:46 UTC
-heartbeat: 2026-12-04 18:00 UTC
+state: done
+started: 2026-12-04 17:47 UTC
+heartbeat: 2026-12-04 18:10 UTC
 by: LGE3KvJo
-outputs: (in progress) findings here; scripts and rows in docs/queue/LOSSLESS-BACK-REVIEW/; reads claude/lossless-back at 873c593f4
+outputs: this file; rows and scripts in docs/queue/LOSSLESS-BACK-REVIEW/ (rows.txt, stops.mjs, wrap.js, matrix.sh, firstopen.mjs). Read: claude/lossless-back at 873c593f4 against c299b0c32. Nothing merged, nothing pushed to that branch (the brief).
+## Result
+**No blocker.** The fix does what it claims: with the deadline doubling, the exact frame comes back within seconds of the server on every stop tried. Two majors (one a scope correction, one a rule question for the owner), one minor, one nit.
+
+| stop (*measured*) | parent c299b0c32, back after the server | fix 873c593f4, back after the server | the slice pressed during the stop falls to the view at (parent / fix) |
+| --- | --- | --- | --- |
+| 10 s | 3.9 s, 0.5 s | 1.9 s, 0.6 s | 6.5, 6.5 s / 7.3, 6.5 s |
+| 60 s | **not back** in 200 s, twice | 12.0 s, 4.2 s | 39.0, 39.4 s / 58.4, 49.6 s |
+| 300 s | 7.1 s, 7.3 s | 3.1 s, 2.0 s | 38.1, 37.9 s / 57.0, 44.7 s |
+
+* **Nothing asked twice that arrived** (*measured*, every ask and fill the session was handed, `wrap.js`): in all 12 runs frame 0 (arrived before the kill) is never asked again, frame 1 is asked once or twice and arrives once, and frame 2 never reaches the wire.
+* **M1, the bug's scope as written is too wide.** LOSSLESS-BACK's result and `docs/ARCHITECTURE.md` (§Re-dial and re-issue, the new paragraph) say "a server back is never reached". It is reached once Chromium forgets the failed dials, 5 minutes after each (`base::Minutes(5)` in the source the row copied): the parent came back 7 s after a 300 s stop, but not within 200 s after a 60 s one. So the parent's cost was up to about 5 minutes of *Not ready* after a short outage; the fix takes it to seconds. The paragraph and the line entry should say that before the branch goes into a release.
+* **M2, a slice pressed during an outage shows its view** (pre-existing; *measured* at the downloader, *derived* for the page from `client/view/controller.js` `#fetchExact`): its lost ask is asked once more, then the slice is failed and its view wanted again, and it is never asked again. The brief's check "the view never painted for a slice asked lossless" fails for it; it follows `docs/client/design.md`'s decided rows (only a lost ask asked again, once; "not ready" only for a slice already shown exact), but reads against Amendment 13 ("A slice asked lossless once is shown lossless from then on"). The fix lengthens the wait before it, from about 38 s to 45 to 58 s on the 60 s and 300 s stops. **Owner's question**: should a press during an outage wait as a slice shown exact does (not ready, asked again while near)? Recommended yes: one rule for every slice asked lossless.
+* **m1**: a mutant that doubles the deadline on any dial error, not only `DialTimeoutError`, survives the test (LOSSLESS-BACK reported "doubling on the wrong error" caught; it was a different mutant). The difference is small: a refusal returns long before any deadline. The 120 s cap is untested (a 40 ms cap survives), as the row said.
+* **n1**: the two new comments point to `docs/ARCHITECTURE.md §Detection`; the paragraph is in §Re-dial and re-issue, and no heading is *Detection*.
+* **First open against a silent port** (*measured*, a UDP port that reads and never answers): parent and fix are both told after 4.0 s. The browser fails the handshake before the 5 s deadline, so the doubling does not make a first open's failure slower.
+* **Theory, not measured**: the throttle's bucket is the page's, frames and dedicated workers together, and from Chromium's fine-grained rule penalties are counted per server address. During an exact outage, the view's own new dials (a re-dial after its own loss, a recycle) are held too, up to 90 s, when both series are served from one address.
+
+Fixtures and limits: headless Chromium (Playwright's), one 4-core cloud container, loopback, `us_cine_smoke` (3 HTJ2K frames) on series-server, the product's downloader with decoding off and the controller's two retry rules re-enacted in the probe; two rounds per stop, in opposite orders, parent and fix side by side. Not run: the page itself, the DBT series and a clip with its view (a pair needs `scripts/demo-series.sh`, the ingest's coders and the lab's data sets, none in this container), a phone, a real link, other browsers. Theory and measured are labelled above.
+
+**For the owner, in plain words.** The fix is right and I found nothing that blocks it. I switched the lossless server off for 10 seconds, 1 minute and 5 minutes, with the old code and the new side by side, twice each. With the new code, the lossless picture came back 1 to 12 seconds after the server returned, every time. With the old code it came back after the short and the long outage, but after the 1-minute one it was still missing more than 3 minutes later. Chrome forgets failed attempts after 5 minutes, so the old code was stuck for up to about 5 minutes, not forever as the row wrote; that sentence should be corrected. Separately, and older than this fix: if you press *Lossless* on a slice while the server is down, the slice gives up after two tries and shows the AV1 view again, and it does not ask again later. Your rule says a slice asked lossless stays lossless, so I recommend it waits as "not ready" and asks again, as a slice already shown lossless does. That is your call.
 ## Resume
-Running (from 17:56 UTC): docs/queue/LOSSLESS-BACK-REVIEW/matrix.sh, stops.mjs and wrap.js (to be pushed with the rows): parent c299b0c32 and fix 873c593f4 side by side, the series server killed for 10, 60 and 300 s, two rounds in opposite orders, us_cine_smoke only (no DBT fixture in a cloud container). Setup: cargo build --release -p series-server; server/scripts/gen_dev_cert.sh --if-needed; worktrees of both commits with client/dev-transport.json, server/dev-cert and wrap.js copied to client/transport/ts/dist/probe-wrap.js. If stalled: rerun matrix.sh (about 35 min). Read so far: the fix's diff, Chromium's throttle source as LOSSLESS-BACK copied it (a dial cancelled while held is not penalised), client/view/controller.js #fetchExact and #wait.
+Done. Next for the branch: M1 and n1 corrected on claude/lossless-back before it goes into a release; M2 is the owner's question.
