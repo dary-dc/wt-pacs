@@ -190,8 +190,8 @@ async function stripOnAPhone(name, url) {
 /**
  * A touch screen at 320 to 430 CSS px and both landscapes, strip off and on: the bar is a panel a tap shows, every control
  * it can hold within the screen, 40 px or more to touch and clear of the slider; `frame N of M` reads whole; the slice's
- * number lies over the picture; the picture's box is the same before, during and after the panel, and the strip's line
- * never under it; a scroll and a pinch neither show nor hide it; full screen entered from it. docs/design/phone-screen.md
+ * number lies over the picture; the picture takes the whole screen but, with the strip, the bottom 28 px, its line and its
+ * counts, and its box is the same before, during and after the panel, the strip's line never under it; a scroll and a pinch neither show nor hide it; full screen entered from it. docs/design/phone-screen.md
  * `--shots DIR` saves each screen, panel shown and hidden.
  */
 async function barOnPhones(name, url) {
@@ -244,7 +244,7 @@ async function barOnPhones(name, url) {
           .filter(([, b]) => b.width < 40 || b.height < 40).map(([id, b]) => `${id} ${Math.round(b.width)} × ${Math.round(b.height)}`);
         const line = document.body.classList.contains("strip") && box("strip");
         const view = box("view");
-        const whole = view.left === 0 && view.top === 0 && view.width === innerWidth && view.height === innerHeight - (line ? 8 : 0);
+        const whole = view.left === 0 && view.top === 0 && view.width === innerWidth && view.height === innerHeight - (line ? 8 + 20 : 0);
         return { frame, need: Math.ceil(need), has: Math.floor(box("status").width), off, small, hidden, whole, clear: bar.right <= slice.left + 0.5,
           number: number.left >= 0 && number.top >= 0 && number.width > 0 && document.getElementById("number").textContent,
           strip: !line || (line.top >= bar.bottom - 0.5 && line.bottom <= innerHeight + 0.5) };
