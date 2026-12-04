@@ -16,7 +16,7 @@ for (const g of [0, 2.5, -1]) check(/groupLength/.test(await refusal({ groupLeng
 // Above one, the series' frame count is needed to cut its last group.
 check(/frameCount/.test(await refusal({ groupLength: 4 })), "groupLength 4 without frameCount is refused");
 
-// Pixels go through a SharedArrayBuffer, so a page that is not cross-origin isolated is refused.
+// The cine's clock waits on a SharedArrayBuffer, so a page that is not cross-origin isolated is refused.
 globalThis.crossOriginIsolated = false;
 check(/cross-origin isolated/.test(await refusal({})), "a page not cross-origin isolated is refused");
 // Undecoded bytes need no shared memory: that start gets as far as making its worker.
@@ -175,5 +175,27 @@ async function metricsAreAnswered() {
 }
 await metricsAreAnswered();
 
-console.log(failed ? `${failed} failed` : "consumer refusals, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, a worker that does not load, metrics answered: ok");
+/** `kept` follows the downloader's cache: what it held at the open, each frame it kept, not one it could not, and each it dropped. */
+async function keptFollowsTheCache() {
+  let worker;
+  globalThis.Worker = class {
+    constructor() {
+      worker = this;
+    }
+    postMessage(m) {
+      if (m.kind === "dial") queueMicrotask(() => this.onmessage({ data: { kind: "started" } }));
+    }
+    terminate() {}
+  };
+  globalThis.crossOriginIsolated = true;
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", {});
+  worker.onmessage({ data: { kind: "kept", indices: [0, 1] } });
+  worker.onmessage({ data: { kind: "cached", index: 5, ahead: true, kept: true, waitingPeak: 0 } });
+  worker.onmessage({ data: { kind: "cached", index: 6, ahead: false, kept: false, waitingPeak: 0 } });
+  worker.onmessage({ data: { kind: "uncached", index: 1 } });
+  check([...client.kept].sort().join() === "0,5", `kept 0 and 5 (${[...client.kept]})`);
+}
+await keptFollowsTheCache();
+
+console.log(failed ? `${failed} failed` : "consumer refusals, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, a worker that does not load, metrics answered, kept follows the cache: ok");
 process.exit(failed ? 1 : 0);

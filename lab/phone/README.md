@@ -46,7 +46,7 @@ change of link.
 opens the first: the viewer at `<origin>/?overlay=1&view=…&beacon=<controller>&run=<the plan>&at=<k>`, so the step
 crosses origins in the URL, and a page at another origin than its step's stops. Per load it waits for the fill's end,
 checks §7's rule (every frame received, each through `av1-webcodecs`, no error), then presses **lossless** (the
-button the reader presses): *Lossless* within 30 s, then pressed again, *Optimal quality* within 10 s. Then the
+button the reader presses): *Lossless* within 30 s, and no button left on the lossless slice (*changed 2026-12-03*: it was pressed again for *Optimal quality* within 10 s; a slice asked exact now stays exact). Then the
 beacon's records leave with a `verdict`, and after the gap the next load opens, or, before a `pause`, a **Continue**
 button. Any failure, or a fill not ended in time, stops the run on that page in red with the reason, recorded in the
 beacon; the failed load is not rerun: the start page's *Start at load* takes the next. The green banner shows the

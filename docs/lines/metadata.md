@@ -30,6 +30,11 @@ No row runs on this line (2026-11-20).
 * **The study DB's schema**: one schema, `xxh3 TEXT`, with a test that `pacs-verify` reads what the receiver writes
   (STUDY-DB-TEST, 2026-11-19, draft PR 407); its review is due. SYNC-RECONCILE and RECEIVER-RANGE follow; all three
   end in the `pacs-sync` decision page (`claude/work-ledger:docs/queue-2026-11-14.md`).
+* **Conformance sets of the DICOM ingest** (FIXTURES-PHILIPS, 2026-12-03, PR from `claude/fixtures-philips`): nine
+  public MR series, pinned, through both ingests against a second reader and dcm2niix
+  ([`../FIXTURES.md`](../FIXTURES.md) §Conformance sets): eight exact, one refused by name (a series over several
+  multi-frame objects). Open: a two-dimensional series scrolls along one dimension, a derived image is served in place;
+  both outside the product's scope today. Its review (FIXTURES-PHILIPS-REVIEW) is due.
 * **The optimal-quality pair at ingest**: built behind a flag (OQ-INGEST, 2026-11-14,
   [`../ingest/README.md`](../ingest/README.md) §7); its design's three questions below.
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Substitute only SERIES, EXACT_SERIES, TLS_LISTEN and WT_ORIGINS, so nginx's own $uri survives envsubst. TLS when /tls holds a certificate.
+# Substitute only SERIES, EXACT_SERIES, TLS_LISTEN, WT_ORIGINS and VISIT_REPORT, so nginx's own $uri survives envsubst. TLS when /tls holds a certificate.
 set -eu
 : "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${EXACT_SERIES:=}" "${EXACT_WT_URL:=https://127.0.0.1:4434/}"
 # The WebSocket client (`?client=ws`) dials the same host and port as wss:, which Chromium's connect-src does not take from https:.
@@ -16,6 +16,11 @@ TLS_LISTEN=""
 if [ -f /tls/cert.pem ] && [ -f /tls/key.pem ]; then
   TLS_LISTEN="listen 443 ssl; http2 on; ssl_certificate /tls/cert.pem; ssl_certificate_key /tls/key.pem;"
 fi
-export SERIES EXACT_SERIES TLS_LISTEN WT_ORIGINS
-envsubst '${SERIES} ${EXACT_SERIES} ${TLS_LISTEN} ${WT_ORIGINS}' < /etc/nginx/templates/wt-pacs.conf.template > /etc/nginx/conf.d/default.conf
+# VISIT_REPORTS=1 keeps the reports users chose to send in /reports/visits.log: deploy/README.md §Visit reports.
+VISIT_REPORT=""
+if [ "${VISIT_REPORTS:-}" = 1 ]; then
+  VISIT_REPORT=$(cat /etc/nginx/templates/visit-report.conf)
+fi
+export SERIES EXACT_SERIES TLS_LISTEN WT_ORIGINS VISIT_REPORT
+envsubst '${SERIES} ${EXACT_SERIES} ${TLS_LISTEN} ${WT_ORIGINS} ${VISIT_REPORT}' < /etc/nginx/templates/wt-pacs.conf.template > /etc/nginx/conf.d/default.conf
 exec nginx -g 'daemon off;'

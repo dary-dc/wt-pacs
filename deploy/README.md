@@ -172,7 +172,7 @@ Off this host, add `EXACT_WT_URL=https://203.0.113.7:4434/` beside `WT_URL`.
 **Several series.** With `EVERY_SERIES=1` one server serves every `<id>.sbnd` of `STUDIES` that has its
 `<id>.metadata.json`: `/` lists them all and the page opens one by `?series=<id>`, with a link back to the list
 ([`../client/README.md`](../client/README.md) §The viewer, *Several series*). `SERIES` still names the series of
-`/series/metadata` and `/wt/dev-transport.json`, which the page preloads. At each start, with `EVERY_SERIES` or without,
+`/series/metadata` and `/wt/dev-transport.json`, which a page opened at `/` with no `?series=` reads. At each start, with `EVERY_SERIES` or without,
 `server-start.sh` empties the `transport` volume, so an earlier start's series are neither listed nor served; then
 `scripts/series-root.sh` writes into it the server's root
 (`root/id/<the id's bytes in hex>.sbnd`, links into `/studies`, an id over 22 characters skipped by name), each id's
@@ -579,6 +579,31 @@ server's (with no `ulimits` set they are the daemon's). **Proposed, not built:**
   /studies` gates a rollout: 0 with both fast paths, 1 with either lost.
 * compose's health check stays the transport file. A slow path is not an unhealthy one, and failing it would hold
   `web` from starting.
+
+## Visit reports
+
+Off unless `VISIT_REPORTS=1` is set for the `web` service. Then `GET /visit-report` answers 204, so the page asks each user once
+whether to send their visit's report, and each report a user chose to send is one line of `/reports/visits.log` on the
+`visit-reports` volume: `{"at": "<ISO time>", "report": "<the report, as a JSON string>"}`, no address. What a report holds:
+[`../docs/adr/telemetry-in-production.md`](../docs/adr/telemetry-in-production.md) §8.
+
+What the receiver takes: a body of at most 4 KiB (a real report is about 0.9 KiB), with no `Origin` or the page's own host's, at
+most 2 a minute from one address (a burst of 5) and **6 a minute in all** (a burst of 30). It keeps a body only if it starts
+`{"schema":1,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
+**The worst case a day**, anyone posting at the host's rate all day: 6 x 1440 lines of at most 8.2 kB, **about 71 MB**
+(derived; the widest line measured 8 228 bytes, `lab/visit-report/check.mjs`). Real reports at that rate: about 8 MB.
+
+```bash
+docker compose exec web sh -c 'cat /reports/visits.log' | jq -r .report | jq .   # read
+docker compose exec web sh -c ': > /reports/visits.log'                         # empty
+```
+
+Nothing removes a line by itself. The operator's cap, from the host's crontab, keeps the newest 10 000 lines (at most 83 MB, about
+9 MB of real reports) once a day:
+
+```bash
+0 4 * * * cd /path/to/wt-pacs && docker compose -f deploy/compose.yml exec -T web sh -c 'f=/reports/visits.log; tail -n 10000 $f > $f.keep && cat $f.keep > $f && rm $f.keep'
+```
 
 ## Open
 

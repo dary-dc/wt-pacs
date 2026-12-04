@@ -48,7 +48,7 @@ export async function verify(av1, bytes, raw, meta, truth, sha256) {
     const decoder = !top ? "none" : low && low.decoder !== top.decoder ? `${top.decoder}+${low.decoder}` : top.decoder;
     const range = planned && `${f.range.min}..${f.range.max}` === `${planned.min}..${planned.max}`;
     return {
-      decoder, exact: (await sha256(new Uint8Array(f.sab))) === truth && range !== false,
+      decoder, exact: (await sha256(new Uint8Array(f.pixels))) === truth && range !== false,
       streamsSame: planned ? !!top && !!low === !!header.split && [top, low].every((c) => !c || c.same) : null,
       fellBack: calls.some((c) => c.error), header: { bits: header.bits, depth: header.depth, split: header.split },
     };

@@ -3,7 +3,7 @@
 import { decodeFrame, init } from "../../../../client/decode/htj2k.js";
 
 const views = { true: [Int8Array, Int16Array], false: [Uint8Array, Uint16Array] };
-const view = (f) => new views[f.info.isSigned][f.info.bitsPerSample > 8 ? 1 : 0](f.sab);
+const view = (f) => new views[f.info.isSigned][f.info.bitsPerSample > 8 ? 1 : 0](f.pixels);
 
 function unlift(low, high) {
   const n = low.length;
@@ -25,7 +25,7 @@ function unlift(low, high) {
     if (x1 < bMin) bMin = x1;
     if (x1 > bMax) bMax = x1;
   }
-  return [{ sab: a.buffer, range: { min: aMin, max: aMax } }, { sab: b.buffer, range: { min: bMin, max: bMax } }];
+  return [{ pixels: a.buffer, range: { min: aMin, max: aMax } }, { pixels: b.buffer, range: { min: bMin, max: bMax } }];
 }
 
 function pair(mode, first, second) {
@@ -49,7 +49,7 @@ onmessage = async (e) => {
     const t0 = performance.now();
     const out = pair(m.mode, m.first, m.second);
     const ms = performance.now() - t0;
-    postMessage({ kind: "pair", ms, frames: out.map(({ sab, range }) => ({ sab, min: range.min, max: range.max })) });
+    postMessage({ kind: "pair", ms, frames: out.map(({ pixels, range }) => ({ pixels, min: range.min, max: range.max })) });
   } catch (err) {
     postMessage({ kind: "failed", reason: String(err?.message ?? err) });
   }

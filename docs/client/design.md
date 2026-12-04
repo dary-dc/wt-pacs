@@ -15,7 +15,7 @@ page (UI only) ── show(i) · setDisplay · play · pause · valueAt ──�
                                                                  └ paint module  WebGL2, the VOI table, display state
 downloader worker ◄── want {ordered misses} · ack ──────────────── frame store
   session · a record per owed frame · the cache of coded frames (OPFS) · the wire
-  └ decoders (nested workers) ── frame {SharedArrayBuffer, exact} ──► frame store
+  └ decoders (nested workers) ── frame {ArrayBuffer, transferred; exact} ──► frame store
 exact series: a second downloader, one decoder, no fill ── the exact frame ──► held beside the store
 ```
 
@@ -52,7 +52,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 * A mismatched exact frame is decoded again, then blocked, never painted, and the reader is told in its view (*decided 2026-11-14, not built*: the tip marks it, `client/viewer/screen.js:6`).
 * The cache keeps a frame's coded bytes once its decode did not fail (`true`, or `unchecked` for the AV1 view: provisional, the owner's answer pending, [`cache-plan.md`](evidence/cache-plan.md) §11.11 question 3) and re-checks their XXH3 on read; an exact frame is checked again by its decode; a failed read is a miss, asked once.
 * An optimal-quality frame is `unchecked`; *✓ Lossless* is shown only on the paint of an exact frame checked `true`.
-* The exact frame is held beside the store, never in it; its exact series' downloader keeps its coded bytes like any other (Amendment 1, 2026-11-30: "I don't see a reason why not to cache the lossless frame too"); asking it changes nothing else.
+* A slice asked exact has one picture, the exact one: once checked, its exact frame takes the slice's place in the store, its view frame let go and never painted again (*changed 2026-12-03*, Amendment 13; it was held beside the store, never in it, until the reader left the slice); its exact series' downloader keeps its coded bytes like any other (Amendment 1, 2026-11-30: "I don't see a reason why not to cache the lossless frame too").
 * Every option still under investigation is a setting whose default is the tip's behaviour, until its rule decides it.
 * Lab settings never load in a product module, and the web image refuses them by name.
 
@@ -117,6 +117,8 @@ they start with `../`.
 | The WebSocket transport selectable from the URL, off by default; the deploy uses the host network; quinn's 12 000 B initial window stays and `bbr` an option, both later link work | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2 |
 | 256 MiB of decoded frames a tab stays the line above which a read counts a cost; every memory difference is reported in full beside it | 2026-12-01 | the same |
 | One scroll window mechanism, the fill its case where the whole series fits the link's budget, whole groups asked; built behind a URL setting and made the default only if its pre-registered rule finds it better and stable | 2026-12-02 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 4; `claude/window-v0:docs/client/evidence/ask-model.md` §12 (design, not built) |
+| A slice asked lossless once is shown lossless from then on, for the rest of the series' viewing: no second press, no button back to the view | 2026-12-03 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 13; [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request; [`a-slice-asked-exact.md`](evidence/a-slice-asked-exact.md) |
+| On a touch screen one finger on the picture scrolls the slices by the distance it moves (8 CSS px a slice, every series), every slice in turn; two fingers pinch and pan; a button turns one finger into window and level | 2026-12-03, the owner | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 14; [`finger-scroll.md`](evidence/finger-scroll.md) (built, not tried on a phone) |
 
 ## Open
 
@@ -254,6 +256,8 @@ owner's: an ask during a fill ([`ask-during-a-fill.md`](evidence/ask-during-a-fi
 
 **Settings awaiting the owner** ([`speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md),
 *Waiting on the owner*): `pixels: "transfer"` ([`transferred-buffer-per-frame.md`](evidence/transferred-buffer-per-frame.md)).
+*2026-12-03*: on `claude/memory-churn` transferred frames are the default and `pixels: "shared"` the lab's old arm
+([`navigation-memory.md`](evidence/navigation-memory.md) §7); its merge is the owner's word.
 
 **Settings removed 2026-12-01** (the owner's yes to `simplify-fable.md` §6.5 lines 4–6, Amendment 2 of the week's
 queue; the last commit holding each is `014822c5e`, and the lab's levers refuse their names): the ask-order settings
@@ -282,7 +286,7 @@ refusal. Kept against the audit: `refuseWebCodecs`, the demo check's lever for t
 6. The ring's Firefox result was run on Firefox 155, not the 159 its bar was set on
    ([`frame-memory-ownership.md`](evidence/frame-memory-ownership.md)).
 
-**Elsewhere:** native's open items ([`../lines/native.md`](../lines/native.md); its evidence is `evidence/native-*.md`); dav1d fetched only when WebCodecs refuses ([`dav1d-fetched-on-need.md`](evidence/dav1d-fetched-on-need.md),
+**Elsewhere:** the viewer's code fetched while the list is read: about three round trips off a first visit's click, a tie on a second, 0.4 MB a list visit on an empty cache (*measured*, one synthetic study, not merged; [`list-preload.md`](evidence/list-preload.md)); native's open items ([`../lines/native.md`](../lines/native.md); its evidence is `evidence/native-*.md`); dav1d fetched only when WebCodecs refuses ([`dav1d-fetched-on-need.md`](evidence/dav1d-fetched-on-need.md),
 [`av1-cold-open-depth-hint.md`](evidence/av1-cold-open-depth-hint.md)); a wake before the exact ask
 ([`wake-before-lossless.md`](evidence/wake-before-lossless.md)); the WebGL painter on a real GPU; Firefox and WebKit
 ([`browser-av1-profile-support.md`](evidence/browser-av1-profile-support.md),
