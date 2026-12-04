@@ -1,7 +1,20 @@
-state: started
+state: done
 started: 2026-12-04 02:06 UTC
-heartbeat: 2026-12-04 02:22 UTC
+heartbeat: 2026-12-04 02:32 UTC
 by: N9r8niVz
-outputs: claude/clip-rate (from main), not merged
+outputs: claude/clip-rate 0c2feb7d5 (3 commits on main cf8e0176a); no PR (not merged, by the row); CLIP-RATE-REVIEW appended
 ## Resume
-Pushed: claude/clip-rate 0c2feb7d5 (3 commits on main cf8e0176a). demo-series.sh uscine_crc1 ran end to end: exact, level and view metadata carry frameTimeMs 30.38784 and cineRate 32. CLIP-RATE-REVIEW appended. Gate --quick running on the branch (the new step green). Next: gate's end, then state done with the result.
+Done. The review row reads claude/clip-rate against main.
+## Result
+1. The cause (read in code): the demo's route copies each set's metadata.json, written by lab/av1/fetch_data.py, into the exact, level and view series; the fetch wrote no rate, so the viewer's fallback, 100 ms a frame, played every clip at 10 a second. The from-DICOM route was already right.
+2. The change: fetch_data.py writes the rate its source states, under the from-DICOM route's names: DICOM FrameTime as frameTimeMs, CineRate as cineRate; a video member's container rate (ffprobe avg_frame_rate) as cineRate; a still nothing. Nothing else moves: ingest_coded.py and level-series.mjs already copy the set's keys, and no fingerprint or digest reads them.
+3. What the sources state (measured, read 12-04 from the pinned files' headers): usb_cine and usb_cine_long 25/1, usb_cine_rgb 30/1 (AVI, via HTTP ranges into the pinned zip); uscine_crc1-3 FrameTime 30.38784 ms, CineRate 32; us_liver 116.41024 ms, 8; rf_fluoro 250 ms, 4; ustrus_1, ustrus_2 and dbts_a1 none. Other sets' headers not read.
+4. Test first: lab/av1/fetch_data_test.py, offline (the pinned files planted where the fetch keeps them): a cine object's two attributes, an object with none, a 30 a second AVI member, a PNG still. It failed before the change; 5 mutants killed (rate dropped from the metadata, names swapped, the archive's rate dropped, the rate inverted, a still keeping its probe's 25). In the gate, skipped by name without pydicom, numpy or FFmpeg.
+5. End to end (measured, one run, 4-core cloud host): fetch_data.sh uscine_crc1 us_liver for real, then scripts/demo-series.sh uscine_crc1: uscine_crc1, -level and -q8-g8 metadata all carry frameTimeMs 30.38784 and cineRate 32. The page was not opened: viewer.js is unchanged and already reads frameTimeMs, then cineRate. usb_cine's 1.5 GB zip was not fetched, so its series were not rebuilt; its rate was read from the AVI header alone.
+6. Gate --quick green on the branch (624 s; skipped by name: the decoders' rebuild, nginx, lavapipe, the stacks end to end, Firefox and the cross-codec arm).
+7. Noticed, not changed: where a source states both, the viewer takes FrameTime (32.9 a second for uscine_crc) over CineRate (32), and IHE asks for "the frame rate specified in the DICOM attributes" without saying which. The stacks end to end still type their clips' rates by hand (--cine-rate 25 and 30); they are right.
+8. The deployed demo series must be made again (scripts/demo-series.sh) for the clips to play at their speed; served series keep their old metadata.
+
+Where no rate is known (the brief's question; a recommendation, nothing built): keep 10 a second, and say so on the screen only when the series is a clip. A DBT or other stack never states a rate (dbts_a1, ustrus), and for a stack the cine is a walk through slices, where 10 a second is a reading pace and a note would be noise on every DBT. A clip without a rate is rare (every clip fixture states one) and is the case where 10 can be wrong; marking the status line "10 a second, no rate in the series" there is cheap. Which series counts as a clip needs a rule (modality US with more than one frame, say) that the owner may prefer to decide.
+
+For the owner, in plain words: an ultrasound clip is a short video recorded at a fixed speed, 25 or 30 pictures a second for the breast clips in the demo. The file it comes from says that speed. The tool that prepares the demo's series copied many facts from the file but not that one, so the viewer, finding no speed, used its default of 10 pictures a second and every clip played two and a half to three times too slowly. Now the preparation copies the speed from the source: from the DICOM header where the source is DICOM, from the video's own header where it is a video. The three versions of each clip (the exact one, the resolution preview and the AV1 view) all carry it, so the play button runs at the clip's real speed. The demo's series have to be prepared again for this to show. The branch is not merged; it waits for review and for the next release.
