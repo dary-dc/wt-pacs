@@ -18,7 +18,7 @@ A new queue file is added here, not to the workers' prompts.
 checks green. In it: one row a study in the list, frames handed over (a 90 s cine of the largest series peaks under 1.2 GB), the visit report, the live strip, a slice asked lossless that stays lossless, one finger that scrolls and two that zoom and pan on a touch screen, a phone bar that keeps the slice's number and never moves the picture, and the documents on noise and the views' quality.
 The owner's hand tried the finger's scroll on one phone (`claude/phone-tour:docs/phone-rows/raw/finger-2026-12-03/`): 15 gestures, none not as designed.
 
-**12-04, 12:30 UTC.** PR 487 is unchanged and still waits for its word. **The next release is already being gathered** (Amendment 17): `claude/release-2026-12-04`, from 487's tip, by RELEASE-1204 and its review; this replaces "then open the next release's dated branch" in item 1 and the list of item 4. DEMO-DEPLOY (item 2) is on hold: no host.
+**12-04, 13:35 UTC.** PR 487 is merged: `main` is `ab2cc0fb0` (Amendment 19); items 1 and 2 of the list below are closed or on hold. **The next release is already being gathered** (Amendment 17): `claude/release-2026-12-04`, from 487's tip, by RELEASE-1204 and its review; this replaces "then open the next release's dated branch" in item 1 and the list of item 4. DEMO-DEPLOY (item 2) is on hold: no host.
 
 **First things for the next session.**
 
