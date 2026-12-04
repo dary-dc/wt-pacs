@@ -54,6 +54,26 @@ export function rowsOf(ids, metas) {
   });
 }
 
+/** What the viewer loads before its first picture, its decoders' apart: fetched while the list is read, so a first visit's click finds it cached. docs/client/evidence/list-preload.md */
+const VIEWER_CODE = [
+  "viewer/head.js", "viewer/viewer.js", "viewer/pair.js", "viewer/screen.js", "viewer/slider.js", "viewer/touch.js", "viewer/visit-report.js",
+  "view/view.js", "view/view-worker.js", "view/controller.js", "view/store.js", "view/clock.js",
+  "transport/consumer.js", "transport/downloader.js", "transport/cache.js", "transport/ts/dist/session.js",
+  "decode/decoder.js", "decode/frame-buffer.js", "decode/xxh3.js", "decode/depth-cut.js", "decode/wasm-glue.js", "decode/wasm/build/manifest.sha256",
+  "paint/paint-worker.js", "paint/settle.js", "paint/voi.js",
+];
+const DECODER_CODE = {
+  av1: ["av1.js", "av1-payload.js", "av1-frame.js", "av1-dav1d.js", "av1-webcodecs.js", "av1-probe.js", "wasm/built/dav1d/dav1d.js", "wasm/built/dav1d/dav1d.wasm"],
+  htj2k: ["htj2k.js", "wasm/built/openjph/openjph.js", "wasm/built/openjph/openjph.wasm"],
+  digests: ["wasm/built/xxh3/xxh3.wasm"],
+};
+
+/** The viewer's code and the decoders the listed series name, as head.js preloads them for one. */
+export function codeOf(metas) {
+  const decoders = new Set(metas.flatMap((m) => [m.codec === "av1" ? "av1" : "htj2k", ...(m.digests ? ["digests"] : [])]));
+  return [...VIEWER_CODE, ...[...decoders].flatMap((d) => DECODER_CODE[d].map((f) => `decode/${f}`))].map((f) => `/client/${f}`);
+}
+
 const linkOr = ({ text, href }) => (href ? Object.assign(document.createElement("a"), { href, textContent: text }) : text);
 
 const body = globalThis.document?.getElementById("series");
@@ -69,6 +89,7 @@ if (body) {
       row.ways.forEach((w, k) => ways.append(...(k ? [" · "] : []), linkOr(w)));
       return tr;
     }));
+    for (const u of codeOf(metas)) fetch(u, { priority: "low" }).then((r) => r.arrayBuffer()).catch(() => {});
   } catch (e) {
     body.textContent = `error: ${e.message}`;
   }
