@@ -1,7 +1,24 @@
-state: started
+state: done
 started: 2026-12-04 06:47 UTC
-heartbeat: 2026-12-04 06:53 UTC
+heartbeat: 2026-12-04 06:58 UTC
 by: qybWauhR
-outputs: none yet
+outputs: findings here (blind review of claude/phone-tour at 2bb222f3a); no blocker; N1 to N4; mutants, probes and a fresh clone's dry run on dbts_b1 in docs/queue/FINGER-CHECK-READ-REVIEW/; line doc on claude/phone-tour; nothing merged, no PR (the brief asks none)
 ## Resume
-Done so far: read claude/phone-tour at 2bb222f3a; finger_test.py (21) and release_read_test pass; 15 mutants of finger.py (FINGER-CHECK-READ-REVIEW/mutate.py, mutants.txt): 12 fail the tests, 3 of the 5 new ones survive; the 12-03 README's tables re-derived from its rows. Running: a fresh clone (lab/av1/fetch_data.sh dbts_b1 done; ingest/tools.sh building; then scripts/demo-series.sh demo-series dbts_b1 and lab/devices/finger.sh dry). Next: findings and verdict.
+Done. No blocker, so no fix row appended. N1 to N4 are for whoever next touches lab/devices/finger.py. The next phone run is the owner's: lab/devices/finger.sh phone, from claude/phone-tour at 2bb222f3a or later.
+## Result
+**Verdict: no blocker.** Each of the brief's questions, at `2bb222f3a`:
+
+1. **An ask overtaken before its paint is passed, never waiting**: yes. `served()` gives an ask only a paint of its slice *begun* in [its time, the next ask's time); begun and asked are stamped by the same wrapper in the view worker (`release-view.js`, `now()` = timeOrigin + performance.now(), comparable with the page's `since`), and the slice is `controller.current` at the paint's call, which `repaint()` reads synchronously, so it is the slice painted.
+2. **The memory is the viewer's own renderer, counted once**: yes by the code. The pid is the main frame's `processId` in `TracingStartedInBrowser` (not checked on a phone; the dry run's pid read 693 -> 710 MiB through the fake's VmRSS); `renderer_mib` reads `dumpsys meminfo PID`'s one `TOTAL PSS:` and `TOTAL RSS:`. The old code (`585dc9e51`) did sum every `K:` line naming `com.android.chrome:sandboxed_process`, as the brief says.
+3. **The corrected figures re-derive from the kept rows**: yes, every number of `docs/phone-rows/raw/finger-2026-12-03/README.md` checked against `rows.jsonl` and `summary.json` (23/6, 347/66, 50/20, 49/21; the four gestures that painted every slice asked, 10, 12, 23, 28 asks, waits 22-28 ms median, 66 ms longest; 2 381/4 = 595, 1 986/4 = 497). The quarter rests on the report printing two RSS sections beside the two PSS ones, which the README labels as found by the run's session, not re-read: right.
+4. **Mutants** (`mutate.py`, `mutants.txt`): the recorded kinds re-run, 10 of 10 fail `finger_test.py`; five new ones, two fail, **three survive** (N2-N4). `finger_test.py` 21 tests and `release_read_test.py` pass.
+5. **The next phone run's command from a fresh clone**: works. Clone of `claude/phone-tour`, `lab/av1/fetch_data.sh dbts_b1` (23 s), `ingest/tools.sh` (42 s; this container lacked `meson`, pip-installed), `scripts/demo-series.sh demo-series dbts_b1` (3 min), `lab/devices/finger.sh dry`: before the series existed it refused by name after the build, as written; then **9 of 9 as designed, the Lossless gesture run for the first time** (FINGER-CHECK-READ's fixture had no pair). The dry browser wrapper `headless_chrome.sh` needs podman and cores 4-5; here `CHROME=` pointed at the preinstalled Chromium, as `finger.sh` allows. `phone` itself not run (no phone).
+
+Dry run, *measured* (4-core cloud host, no GPU, headless Chromium 1243 with SwiftShader at 412 x 915 CSS px, touch emulated, AV1 decoded in software; `dbts_b1-q8-g1`, 50 slices; `dry-rows.jsonl`): asks shown slow drag 9/10, quick drag 2/10, end to end 4/50 and 5/49, zigzag 5/12; waits 162-277 ms median, 906 ms longest; still at most 1 705 ms (end to end). Not a phone's numbers: the decoder here is far slower than the phone's.
+
+**N1** (not a blocker): `still_ms` does not end a stretch when the hand comes back to the slice already painted. Asks 2 at 100 then back to 1 (painted) at 120, a rest, 3 at 2 000 painted at 2 050 reads 1 950 ms, not 50 (`probes.py`). In the viewer `controller.show` repaints a held slice at once, which closes the stretch, so none of the nine dry rows moves under the corrected rule; it would where the slice was let go. Fix: on an ask of the shown slice, close the stretch.
+**N2**: no test pins a *later pass that is not the last ask*; the mutant taking every ask's bound from the last ask survives. `probes.py` holds the test that kills it (asks 1, 2, 1, 5; expected 3 of 4 shown).
+**N3**: `Tab.renderer_pid` has no test; picking a child frame's pid survives. A test with a fake trace of two frames, one with a parent.
+**N4**: `hand()` setting each start (`finger.go`) is untested; deleting the call survives. The `HAND` table is tested, its use is not.
+
+For the owner, in plain words: the tool's three repairs are right. A slice you flick past is now counted as passed, not as a long wait; the memory number is now the viewer's own process, read once, not every Chrome tab added up four times; and each instruction starts from a slice where it can be done. I rebuilt everything from an empty copy of the branch and ran the tool's rehearsal against the real 50-slice DBT series: every gesture behaved as designed, including the Lossless button, which the earlier rehearsal could not try. Four small gaps remain in the tool's own tests and in one corner of its "picture stood still" figure; none changes a number measured so far, and none needs you. Your next run is the same command as before: `lab/devices/finger.sh phone`.

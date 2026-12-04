@@ -1,0 +1,18 @@
+building the server (a minute or two the first time)
+
+dbts_b1-q8-g1: 50 slices. The first half, no hand: keep your fingers off the phone.
+  slow drag: 80 px down, 4 px every 50 ms -> as designed. 9 of 10 asks shown, waits 176 ms median, 341 ms longest, still at most 200 ms.
+  quick drag: 240 px up in three moves 16 ms apart -> as designed. 2 of 10 asks shown, waits 277 ms median, 362 ms longest, still at most 362 ms.
+  past the last slice: strokes down until the last slice and 96 px past it, then 8 px back -> as designed. 4 of 50 asks shown, waits 203 ms median, 906 ms longest, still at most 1705 ms.
+  past the first slice: strokes up until the first slice and 96 px past it, then 8 px back -> as designed. 5 of 49 asks shown, waits 213 ms median, 905 ms longest, still at most 1234 ms.
+  zigzag: 80 px down and up three times, 16 px every 16 ms -> as designed. 5 of 12 asks shown, waits 177 ms median, 318 ms longest, still at most 177 ms.
+  pinch: two fingers spread 240 px, then the left one moves alone -> as designed. 0 of 0 asks shown, waits None ms median, None ms longest, still at most None ms.
+  second finger during a drag: 40 px down, then a second finger lands and both spread -> as designed. 5 of 5 asks shown, waits 162 ms median, 163 ms longest, still at most 163 ms.
+  window and level button: the button tapped, a 40 px drag, tapped back, 16 px up -> as designed. 2 of 2 asks shown, waits 174 ms median, 174 ms longest, still at most 174 ms.
+  a lossless slice left and come back to: Lossless tapped, 8 px down, 8 px up -> as designed. 2 of 2 asks shown, waits 165 ms median, 170 ms longest, still at most 170 ms.
+
+9 gestures; not as designed: none. Rows in <clone>/target/finger-dry/rows.jsonl
+
+real	0m24.206s
+user	0m0.810s
+sys	0m0.351s
