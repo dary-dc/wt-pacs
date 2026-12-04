@@ -29,7 +29,7 @@ let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: t
 const deadlines = { stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
 /** A frame lost with its decoder this many times fails by name. docs/ARCHITECTURE.md §The downloader */
 const ATTEMPTS = 2;
-/** Past the longest hold a browser puts on a dial, 60 s at up to 1.5 times. docs/ARCHITECTURE.md §Detection */
+/** Past the longest hold a browser puts on a dial, 60 s at up to 1.5 times. docs/ARCHITECTURE.md §Re-dial and re-issue */
 const MAX_DIAL_MS = 120_000;
 let dial = null;
 let dialling = null;
@@ -51,7 +51,7 @@ let stall = null;
 /** When the owed work last went on the wire, and the silence after it that condemns the session. */
 let issuedAt = 0;
 let quietMs = 0;
-/** ms a dial may take, doubled by each dial it ends: the browser holds dials back after failed ones. docs/ARCHITECTURE.md §Detection */
+/** ms a dial may take, doubled by each dial it ends: the browser holds dials back after failed ones. docs/ARCHITECTURE.md §Re-dial and re-issue */
 let dialMs = 0;
 /** Envelope bytes the live session has delivered, and the dial of its replacement once one is under way. */
 let sessionBytes = 0;
