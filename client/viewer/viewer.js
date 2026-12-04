@@ -92,7 +92,11 @@ const pairing = (async () => {
   return { ...p, meta: exactMeta, transport: exactTransport };
 })();
 // A failed check holds every paint for good.
-const paintAfter = pairing.then(() => (boot.pair = now()), () => new Promise(() => {}));
+// Before the first paint, so the phone's bar takes its paired shape before any picture.
+const paintAfter = pairing.then((p) => {
+  boot.pair = now();
+  document.body.classList.toggle("paired", Boolean(p));
+}, () => new Promise(() => {}));
 const fillMode = q.get("fill") !== "0";
 const transport = delivery.transport ? { ...delivery.transport, client: lab.transport.client, module: lab.transport.module } : lab.transport;
 // Absolute: the downloader's worker would resolve a relative URL against its own script.
