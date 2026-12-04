@@ -291,7 +291,9 @@ codec on 2 decoders, the viewer never filling; C2's exact fill after the view's,
 `decoders=1`, no two of its frames decoding at once; the bench's frame times its decoder's own start to end, one
 frame at a time on each decoder, its span from `t0`; and against the exact series' metadata with one digest changed,
 a bench load and a C2 load each failing by name; every load's last batch posted, none left to the beacon; cell 3
-with the round's 10 s cine (9 steps, the most 20 frames allow), its end batch over 64 KiB arriving whole. Not
+with the round's 10 s cine (9 steps, the most 20 frames allow), its end batch over 64 KiB arriving whole. `--round2` also
+holds each load to its code: every load asks for its scripts and WASM and each is the commit's (failed once with a
+product module changed and not committed). Not
 tested: a phone, `adb` itself, `podman` images, Wi-Fi, a page hidden or a screen turned off. `round_test.py` also
 holds the resource snapshot (parsed from a canned read, at the start and after each load, none with
 `--no-resources`) and `--fresh-chrome` (relaunched after a load with its verdict, skipped after one without, none

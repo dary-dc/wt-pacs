@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-03 (round 2's memory read, ROUND2-MEMORY-READ; round 2's first picture timed as round 1's, ROUND2-HARNESS-FIX; round 3's rest planned, DEVICE-ROUND-3-PLAN), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
+Last verified 2026-12-04 (each round load's code recorded and read), 2026-12-03 (round 2's memory read, ROUND2-MEMORY-READ; round 2's first picture timed as round 1's, ROUND2-HARNESS-FIX; round 3's rest planned, DEVICE-ROUND-3-PLAN), 2026-11-25 (the whole groups' window timed again, a non-regressor, WINDOW-WHOLE-GROUPS-MEASURE-3; re-reviewed, WINDOW-WHOLE-GROUPS-FIX-2-REVIEW; by the direction of travel, WINDOW-WHOLE-GROUPS-FIX-2; timed, WINDOW-WHOLE-GROUPS-MEASURE-2; kept on a rock, WINDOW-WHOLE-GROUPS-FIX), 2026-11-24 (whole groups in the view's memory window; the dial before the pair; the exact frame without a request, sized; the next AV1 unit sent while the last is read back, DECODE-OVERLAP), 2026-11-23 (the engines' path fix; the memory a navigation leaves; the view's default memory bound, its second fix and its re-review; stale client code), 2026-11-22 (the README's *Frames*; the asking model, its fix and re-review; series that are not stacks, theory only, its review, fix and re-review), 2026-11-21 (the OpenJPH bump, #425; the engine review, its fix and the re-review), 2026-11-20 (the engine smoke), 2026-11-19 (the engine matrix), 2026-11-18 (the reports' verdict review), 2026-11-15 (the reports' protocol) and 2026-11-14 against `claude/unified-client` `e5b20cba` and
 `claude/direction`'s line doc of 2026-11-12; the owner's decisions of 2026-11-14 to 16 folded 2026-11-17 from
 `claude/work-ledger:docs/queue-client-2026-11-14.md`.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design, its rules, decisions and open
@@ -286,7 +286,10 @@ exact frame bit for bit, and only checked claims on screen.
   again runs a module older than the one served; `dev-server.py --revalidate` for the device round; the product's
   two ways out cost round trips or a structural change, so they wait for the owner
   ([`../client/evidence/stale-client-code.md`](../client/evidence/stale-client-code.md)). Reviewed 2026-11-23 (PR 437
-  §STALE-CODE-REVIEW): no blocker, both tables reproduced; the flag reaches no round until `claude/phone-run` carries it.
+  §STALE-CODE-REVIEW): no blocker, both tables reproduced. Every round dev server runs with it (`313ad1b55`); since
+  2026-12-04 each load's code is recorded (`--served`) and read by `round_read.py`, which names a file not the plan's
+  commit's (a dirty tree passes the `HEAD` check) or a load that asked for none; headless, 17 of 17 loads asked for all
+  their code ([`../phone-rows/round-2.md`](../phone-rows/round-2.md) §1).
 * Each of the view worker's open questions ([`../client/design.md`](../client/design.md) §Open) has its deciding run
   in its evidence file; none is queued.
 

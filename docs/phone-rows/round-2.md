@@ -456,10 +456,17 @@ on every turn), which is cell M's *w* arms on `dbts_b1-q8-g8` (15 frames, G = 8,
   the memory the shipped window holds (16 frames, 260 MiB, PR 446's body) nor a step's time at its edge; the 2*w* arms
   (30 frames, nearly four whole groups) are less exposed but not free of it, and are labelled the same.
 
-Not landed: a record of the code each load ran. With `--revalidate` every response carries `Cache-Control: no-cache`,
-so the browser asks the server before reusing a cached module, and `round.py` refuses a served tree whose `HEAD` is
-not the plan's commit: each load runs the plan's code by construction (*derived*, not checked per load; the first
-load is checked by `devtools.mjs`).
+A record of the code each load ran: landed 2026-12-04 (corrected in place from "not
+landed"). With `--revalidate` every response carries `Cache-Control: no-cache`, so the browser asks the server before
+reusing a cached module (RFC 9111 §5.2.2.4), and `round.py` refuses a served tree whose `HEAD` is not the plan's
+commit. That left two gaps, now closed by `round_plan.mjs` passing `--served RUN/served.jsonl`, read by
+`round_read.py` per load (`lab/devices/README.md` §The round): a **dirty tree** passes the `HEAD` check, and a load
+that asked for no code would have gone unseen. *Measured*, `round_headless.sh --round2` in headless Chromium on the
+synthetic pair, 17 loads in one browser: every load asked for all of its 44 (page view) or 46 (worker view) scripts
+and WASM, load 0 sent whole and the rest revalidated (304), cell M's loads on one renderer included, and none was
+answered outside a load; with one product module changed and not committed, every load names it and the run fails.
+Not measured: a phone's Chrome, whose cache follows the same RFC (*theory*). The record is of what was answered, not
+of what ran: a module used without asking would be missing from its load, not named.
 
 **The seam.** `?budget=N` (lab, `lab/viewer/levers.js`) reaches the `Controller` through `client/viewer/viewer.js`,
 `client/view/view.js` and `client/view/view-worker.js` as `lab.budget`; without the parameter it is `undefined` and
