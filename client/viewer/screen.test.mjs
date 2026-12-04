@@ -1,6 +1,6 @@
 // node client/viewer/screen.test.mjs — what the page writes of a shown frame says one thing of it.
 import assert from "node:assert/strict";
-import { labelOf, lastError, losslessAskable, markOf, metricsText, overlayText, unfoldOnTap } from "./screen.js";
+import { labelOf, lastError, losslessAskable, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap } from "./screen.js";
 
 const lossy = { q: 8, g: 16, depth: 10, bitsStored: 12 };
 const about = { route: "htj2k", wireBytes: 2048, decodeMs: 3 };
@@ -74,5 +74,39 @@ assert.equal(metricsText(next, poll), [
 assert.match(metricsText(poll, null), /^in – Mbit\/s/m);
 assert.match(metricsText({ ...next, link: null }, poll), /in 10\.0 Mbit\/s · round trip not counted by this browser · nor loss$/);
 assert.match(metricsText({ ...next, link: null, arrivals: null }, poll), /^in – Mbit\/s/m);
+
+/** The panel: a toggle shows it and the next hides it; shown, it goes 5 s after it came, a touch on it restarts the 5 s, and it comes back folded. */
+{
+  const classes = new Set();
+  const on = {};
+  const panel = { classList: { contains: (c) => classes.has(c), toggle: (c, f) => (f ? classes.add(c) : classes.delete(c)), remove: (c) => classes.delete(c) },
+    addEventListener: (t, f) => (on[t] = f) };
+  const timers = new Map();
+  let id = 0;
+  const later = (f, ms) => (timers.set(++id, { f, ms }), id);
+  const cancel = (t) => timers.delete(t);
+  const fire = () => [...timers.values()].forEach(({ f }) => f());
+  const toggle = panelOn(panel, 5000, { later, cancel });
+  assert.ok(!classes.has("shown"), "hidden at first");
+  toggle();
+  assert.ok(classes.has("shown"), "a tap shows it");
+  assert.deepEqual([...timers.values()].map((t) => t.ms), [5000], "one timer of 5 s");
+  on.pointerdown();
+  assert.equal(timers.size, 1, "a touch on it restarts the one timer");
+  classes.add("unfolded");
+  fire();
+  assert.ok(!classes.has("shown") && !classes.has("unfolded"), "5 s on, it is gone, folded");
+  assert.equal(timers.size, 0, "and no timer is left");
+  on.pointerdown();
+  assert.equal(timers.size, 0, "a touch where it was hidden starts nothing");
+  toggle();
+  toggle();
+  assert.ok(!classes.has("shown") && timers.size === 0, "the next tap hides it, its timer gone");
+}
+
+/** The slice's number reads the slice under the hand, marked while its picture is not the one painted. */
+assert.equal(numberOf(47, 96, { i: 47 }), "48 / 96");
+assert.equal(numberOf(47, 96, { i: 46 }), "48 / 96 · …");
+assert.equal(numberOf(0, 96, null), "1 / 96 · …");
 
 console.log("screen: ok");

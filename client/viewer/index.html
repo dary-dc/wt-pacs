@@ -60,6 +60,19 @@
   #quality[hidden], #overlay[hidden], #metrics[hidden], #strip[hidden], #counts[hidden], #bar button[hidden], #bar label[hidden], #slice[hidden], #ask[hidden] { display: none; }
   #slice { position: absolute; top: calc(2.4em + var(--top)); bottom: calc(var(--base) + 0.6em); right: calc(0.3em + var(--right)); width: 2em; margin: 0; writing-mode: vertical-lr; }
   #overlay { position: absolute; top: calc(2.4em + var(--top)); right: calc(2.8em + var(--right)); padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
+  /* A touch screen (viewer.js sets `tap` once at load): the picture takes the screen; the bar is a panel over its bottom, shown by a tap. docs/design/phone-screen.md §4 A */
+  body.tap { --base: var(--bottom); touch-action: none; }
+  body.tap #bar { bottom: var(--edge); right: calc(2.8em + var(--right)); height: auto; flex-wrap: wrap; row-gap: 0.2em; padding: 0.3em 0.6em; background: #111c; }
+  body.tap #bar:not(.shown) { display: none; }
+  body.tap #bar button, body.tap #bar a { min-width: 40px; min-height: 40px; }
+  body.tap #bar a:not([hidden]) { display: inline-flex; align-items: center; }
+  body.tap #status { order: -1; flex: 1 1 100%; }
+  body.tap #strip { bottom: var(--bottom) !important; }
+  body.tap #ask { bottom: calc(var(--edge) + 64px + 0.6em); }
+  #number { position: absolute; top: calc(0.6em + var(--top)); left: calc(0.6em + var(--left)); padding: 0.2em 0.5em; border-radius: 3px; background: #000c; color: #fff; font-variant-numeric: tabular-nums; }
+  body:not(.tap) #number { display: none; }
+  body.tap #mark { top: calc(2.6em + var(--top)); }
+  body.tap #metrics { top: calc(4.6em + var(--top)); }
   /* A phone's bar wraps: the status line a row of its own, the controls below; the rest ends where the bar starts. */
   @media (max-width: 600px) {
     #bar { height: auto; min-height: 2.2em; flex-wrap: wrap; row-gap: 0.3em; padding: 0.3em 0.6em; }
@@ -71,6 +84,7 @@
 </head>
 <body>
 <canvas id="view"></canvas>
+<div id="number"></div>
 <div id="mark"></div>
 <div id="quality" hidden></div>
 <div id="overlay" hidden></div>
