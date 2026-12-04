@@ -1,0 +1,1224 @@
++ cd /home/user/merged
+++ npm root -g
++ export NODE_PATH=/opt/node22/lib/node_modules
++ NODE_PATH=/opt/node22/lib/node_modules
++ rustup target add wasm32-unknown-unknown
++ dockerd
+info: downloading component 'rust-std' for 'wasm32-unknown-unknown'
+info: installing component 'rust-std' for 'wasm32-unknown-unknown'
++ cargo install wasm-pack --version 0.15.0 --locked
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded wasm-pack v0.15.0
+  Installing wasm-pack v0.15.0
+    Updating crates.io index
+warning: package `pin-project-lite v0.2.17` in Cargo.lock is yanked in registry `crates-io`, consider running without --locked
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded crypto-common v0.1.7
+  Downloaded adler2 v2.0.1
+  Downloaded backtrace v0.3.76
+  Downloaded errno v0.3.14
+  Downloaded anstyle-parse v1.0.0
+  Downloaded anstyle-query v1.1.5
+  Downloaded bitflags v2.11.1
+  Downloaded clap_derive v4.6.1
+  Downloaded addr2line v0.25.1
+  Downloaded anstream v1.0.0
+  Downloaded anyhow v1.0.102
+  Downloaded console v0.16.3
+  Downloaded getrandom v0.4.2
+  Downloaded iana-time-zone v0.1.65
+  Downloaded once_cell v1.21.4
+  Downloaded autocfg v1.5.0
+  Downloaded base64 v0.22.1
+  Downloaded bumpalo v3.20.2
+  Downloaded cc v1.2.62
+  Downloaded aes v0.8.4
+  Downloaded displaydoc v0.2.5
+  Downloaded hashbrown v0.17.1
+  Downloaded icu_properties v2.2.0
+  Downloaded deranged v0.5.8
+  Downloaded constant_time_eq v0.3.1
+  Downloaded cipher v0.4.4
+  Downloaded colorchoice v1.0.5
+  Downloaded binary-install v0.4.1
+  Downloaded crc v3.4.0
+  Downloaded dirs-next v2.0.0
+  Downloaded env_filter v1.0.1
+  Downloaded anstyle v1.0.14
+  Downloaded bzip2 v0.5.2
+  Downloaded camino v1.2.2
+  Downloaded cfg-if v1.0.4
+  Downloaded clap v4.6.1
+  Downloaded crc-catalog v2.5.0
+  Downloaded equivalent v1.0.2
+  Downloaded cpufeatures v0.2.17
+  Downloaded fastrand v2.4.1
+  Downloaded sha1 v0.10.6
+  Downloaded byteorder v1.5.0
+  Downloaded cargo-platform v0.3.3
+  Downloaded chrono v0.4.44
+  Downloaded is_executable v0.1.2
+  Downloaded deflate64 v0.1.12
+  Downloaded filetime v0.2.29
+  Downloaded idna_adapter v1.2.2
+  Downloaded pbkdf2 v0.12.2
+  Downloaded cargo_metadata v0.23.1
+  Downloaded env_logger v0.11.10
+  Downloaded icu_normalizer v2.2.0
+  Downloaded inout v0.1.4
+  Downloaded num-traits v0.2.19
+  Downloaded generic-array v0.14.7
+  Downloaded hex v0.4.3
+  Downloaded dirs-sys-next v0.1.2
+  Downloaded form_urlencoded v1.2.2
+  Downloaded hmac v0.12.1
+  Downloaded path-clean v1.0.1
+  Downloaded find-msvc-tools v0.1.9
+  Downloaded num-conv v0.2.1
+  Downloaded crc32fast v1.5.0
+  Downloaded heck v0.5.0
+  Downloaded itoa v1.0.18
+  Downloaded block-buffer v0.10.4
+  Downloaded is_terminal_polyfill v1.70.2
+  Downloaded percent-encoding v2.3.2
+  Downloaded clap_lex v1.1.0
+  Downloaded jobserver v0.1.34
+  Downloaded lock_api v0.4.14
+  Downloaded scopeguard v1.2.0
+  Downloaded siphasher v0.3.11
+  Downloaded powerfmt v0.2.0
+  Downloaded digest v0.10.7
+  Downloaded fs4 v0.6.6
+  Downloaded human-panic v2.0.8
+  Downloaded litemap v0.8.2
+  Downloaded potential_utf v0.1.5
+  Downloaded siphasher v1.0.3
+  Downloaded zerofrom v0.1.8
+  Downloaded dialoguer v0.12.0
+  Downloaded untrusted v0.9.0
+  Downloaded quote v1.0.45
+  Downloaded yoke-derive v0.8.2
+  Downloaded toml_writer v1.1.1+spec-1.1.0
+  Downloaded xattr v1.6.1
+  Downloaded writeable v0.6.3
+  Downloaded socks v0.3.4
+  Downloaded which v8.0.2
+  Downloaded xz2 v0.1.7
+  Downloaded parking_lot v0.12.5
+  Downloaded smallvec v1.15.1
+  Downloaded lzma-rs v0.3.0
+  Downloaded getrandom v0.2.17
+  Downloaded log v0.4.29
+  Downloaded synstructure v0.13.2
+  Downloaded tempfile v3.27.0
+  Downloaded getrandom v0.3.4
+  Downloaded icu_provider v2.2.0
+  Downloaded parking_lot_core v0.9.12
+  Downloaded semver v1.0.28
+  Downloaded glob v0.3.3
+  Downloaded miniz_oxide v0.8.9
+  Downloaded proc-macro2 v1.0.106
+  Downloaded tinystr v0.8.3
+  Downloaded yoke v0.8.2
+  Downloaded unicode-ident v1.0.24
+  Downloaded serde_core v1.0.228
+  Downloaded idna v1.1.0
+  Downloaded rustc-demangle v0.1.27
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded tar v0.4.45
+  Downloaded icu_normalizer_data v2.2.0
+  Downloaded flate2 v1.1.9
+  Downloaded icu_collections v2.2.0
+  Downloaded icu_locale_core v2.2.0
+  Downloaded rustls-pki-types v1.14.1
+  Downloaded shlex v1.3.0
+  Downloaded memchr v2.8.0
+  Downloaded toml_datetime v1.1.1+spec-1.1.0
+  Downloaded indexmap v2.14.0
+  Downloaded utf8parse v0.2.2
+  Downloaded serde_spanned v1.1.1
+  Downloaded ureq v2.12.1
+  Downloaded lzma-sys v0.1.20
+  Downloaded strsim v0.11.1
+  Downloaded typenum v1.20.0
+  Downloaded url v2.5.8
+  Downloaded clap_builder v4.6.0
+  Downloaded shell-words v1.1.1
+  Downloaded subtle v2.6.1
+  Downloaded thiserror v2.0.18
+  Downloaded time-core v0.1.8
+  Downloaded utf8_iter v1.0.4
+  Downloaded icu_properties_data v2.2.0
+  Downloaded rustix v1.1.4
+  Downloaded simd-adler32 v0.3.9
+  Downloaded webpki-roots v0.26.11
+  Downloaded same-file v1.0.6
+  Downloaded version_check v0.9.5
+  Downloaded walkdir v2.5.0
+  Downloaded thiserror-impl v2.0.18
+  Downloaded zerovec-derive v0.11.3
+  Downloaded zstd v0.13.3
+  Downloaded toml_parser v1.1.2+spec-1.1.0
+  Downloaded toml v0.9.12+spec-1.1.0
+  Downloaded winnow v0.7.15
+  Downloaded serde_ignored v0.1.14
+  Downloaded zopfli v0.8.3
+  Downloaded rustls-webpki v0.103.13
+  Downloaded serde_derive v1.0.228
+  Downloaded winnow v1.0.2
+  Downloaded zstd-safe v7.2.4
+  Downloaded serde v1.0.228
+  Downloaded serde_json v1.0.149
+  Downloaded uuid v1.23.1
+  Downloaded zerotrie v0.2.4
+  Downloaded sysinfo v0.38.4
+  Downloaded webpki-roots v1.0.7
+  Downloaded zerovec v0.11.6
+  Downloaded zerofrom-derive v0.1.7
+  Downloaded gimli v0.32.3
+  Downloaded unicode-width v0.2.2
+  Downloaded zeroize_derive v1.4.3
+  Downloaded toml_datetime v0.7.5+spec-1.1.0
+  Downloaded zmij v1.0.21
+  Downloaded syn v2.0.117
+  Downloaded toml v1.1.2+spec-1.1.0
+  Downloaded zeroize v1.8.2
+  Downloaded object v0.37.3
+  Downloaded time v0.3.47
+  Downloaded zip v2.4.2
+  Downloaded rustix v0.38.44
+  Downloaded rustls v0.23.40
+  Downloaded linux-raw-sys v0.4.15
+  Downloaded bzip2-sys v0.1.13+1.0.8
+  Downloaded libc v0.2.186
+  Downloaded zstd-sys v2.0.16+zstd.1.5.7
+  Downloaded ring v0.17.14
+  Downloaded linux-raw-sys v0.12.1
+  Downloaded pkg-config v0.3.33
+   Compiling libc v0.2.186
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.45
+   Compiling unicode-ident v1.0.24
+   Compiling cfg-if v1.0.4
+   Compiling find-msvc-tools v0.1.9
+   Compiling shlex v1.3.0
+   Compiling serde_core v1.0.228
+   Compiling pkg-config v0.3.33
+   Compiling jobserver v0.1.34
+   Compiling syn v2.0.117
+   Compiling stable_deref_trait v1.2.1
+   Compiling version_check v0.9.5
+   Compiling cc v1.2.62
+   Compiling generic-array v0.14.7
+   Compiling typenum v1.20.0
+   Compiling memchr v2.8.0
+   Compiling writeable v0.6.3
+   Compiling litemap v0.8.2
+   Compiling crypto-common v0.1.7
+   Compiling subtle v2.6.1
+   Compiling utf8_iter v1.0.4
+   Compiling smallvec v1.15.1
+   Compiling icu_normalizer_data v2.2.0
+   Compiling simd-adler32 v0.3.9
+   Compiling icu_properties_data v2.2.0
+   Compiling bitflags v2.11.1
+   Compiling synstructure v0.13.2
+   Compiling ring v0.17.14
+   Compiling zstd-sys v2.0.16+zstd.1.5.7
+   Compiling rustix v1.1.4
+   Compiling log v0.4.29
+   Compiling crc32fast v1.5.0
+   Compiling adler2 v2.0.1
+   Compiling miniz_oxide v0.8.9
+   Compiling zerofrom-derive v0.1.7
+   Compiling zerofrom v0.1.8
+   Compiling yoke-derive v0.8.2
+   Compiling displaydoc v0.2.5
+   Compiling zerovec-derive v0.11.3
+   Compiling yoke v0.8.2
+   Compiling zeroize_derive v1.4.3
+   Compiling zerovec v0.11.6
+   Compiling zeroize v1.8.2
+   Compiling zerotrie v0.2.4
+   Compiling rustls-pki-types v1.14.1
+   Compiling tinystr v0.8.3
+   Compiling icu_locale_core v2.2.0
+   Compiling potential_utf v0.1.5
+   Compiling icu_collections v2.2.0
+   Compiling icu_provider v2.2.0
+   Compiling block-buffer v0.10.4
+   Compiling serde v1.0.228
+   Compiling zmij v1.0.21
+   Compiling getrandom v0.4.2
+   Compiling linux-raw-sys v0.12.1
+   Compiling digest v0.10.7
+   Compiling icu_properties v2.2.0
+   Compiling icu_normalizer v2.2.0
+   Compiling serde_derive v1.0.228
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling lzma-sys v0.1.20
+   Compiling getrandom v0.2.17
+   Compiling byteorder v1.5.0
+   Compiling once_cell v1.21.4
+   Compiling serde_json v1.0.149
+   Compiling zstd-safe v7.2.4
+   Compiling untrusted v0.9.0
+   Compiling utf8parse v0.2.2
+   Compiling thiserror v2.0.18
+   Compiling anstyle-parse v1.0.0
+   Compiling idna_adapter v1.2.2
+   Compiling thiserror-impl v2.0.18
+   Compiling inout v0.1.4
+   Compiling object v0.37.3
+   Compiling autocfg v1.5.0
+   Compiling percent-encoding v2.3.2
+   Compiling rustix v0.38.44
+   Compiling crc-catalog v2.5.0
+   Compiling powerfmt v0.2.0
+   Compiling cpufeatures v0.2.17
+   Compiling anstyle v1.0.14
+   Compiling getrandom v0.3.4
+   Compiling rustls v0.23.40
+   Compiling colorchoice v1.0.5
+   Compiling itoa v1.0.18
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle-query v1.1.5
+   Compiling anstream v1.0.0
+   Compiling deranged v0.5.8
+   Compiling crc v3.4.0
+   Compiling form_urlencoded v1.2.2
+   Compiling num-traits v0.2.19
+   Compiling cipher v0.4.4
+   Compiling rustls-webpki v0.103.13
+   Compiling idna v1.1.0
+   Compiling flate2 v1.1.9
+   Compiling hmac v0.12.1
+   Compiling webpki-roots v1.0.7
+   Compiling serde_spanned v1.1.1
+   Compiling linux-raw-sys v0.4.15
+   Compiling camino v1.2.2
+   Compiling parking_lot_core v0.9.12
+   Compiling num-conv v0.2.1
+   Compiling equivalent v1.0.2
+   Compiling bumpalo v3.20.2
+   Compiling zip v2.4.2
+   Compiling time-core v0.1.8
+   Compiling toml_writer v1.1.1+spec-1.1.0
+   Compiling hashbrown v0.17.1
+   Compiling anyhow v1.0.102
+   Compiling gimli v0.32.3
+   Compiling zopfli v0.8.3
+   Compiling indexmap v2.14.0
+   Compiling time v0.3.47
+   Compiling webpki-roots v0.26.11
+   Compiling pbkdf2 v0.12.2
+   Compiling xz2 v0.1.7
+   Compiling addr2line v0.25.1
+   Compiling url v2.5.8
+   Compiling aes v0.8.4
+   Compiling lzma-rs v0.3.0
+   Compiling bzip2 v0.5.2
+   Compiling sha1 v0.10.6
+   Compiling socks v0.3.4
+   Compiling xattr v1.6.1
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling filetime v0.2.29
+   Compiling dirs-sys-next v0.1.2
+   Compiling base64 v0.22.1
+   Compiling clap_lex v1.1.0
+   Compiling heck v0.5.0
+   Compiling unicode-width v0.2.2
+   Compiling deflate64 v0.1.12
+   Compiling rustc-demangle v0.1.27
+   Compiling constant_time_eq v0.3.1
+   Compiling winnow v1.0.2
+   Compiling zstd v0.13.3
+   Compiling fastrand v2.4.1
+   Compiling strsim v0.11.1
+   Compiling scopeguard v1.2.0
+   Compiling clap_builder v4.6.0
+   Compiling lock_api v0.4.14
+   Compiling tempfile v3.27.0
+   Compiling toml_parser v1.1.2+spec-1.1.0
+   Compiling backtrace v0.3.76
+   Compiling console v0.16.3
+   Compiling clap_derive v4.6.1
+   Compiling ureq v2.12.1
+   Compiling dirs-next v2.0.0
+   Compiling tar v0.4.45
+   Compiling toml v1.1.2+spec-1.1.0
+   Compiling fs4 v0.6.6
+   Compiling uuid v1.23.1
+   Compiling env_filter v1.0.1
+   Compiling sysinfo v0.38.4
+   Compiling cargo-platform v0.3.3
+   Compiling semver v1.0.28
+   Compiling toml_datetime v0.7.5+spec-1.1.0
+   Compiling iana-time-zone v0.1.65
+   Compiling same-file v1.0.6
+   Compiling siphasher v0.3.11
+   Compiling is_executable v0.1.2
+   Compiling shell-words v1.1.1
+   Compiling winnow v0.7.15
+   Compiling hex v0.4.3
+   Compiling binary-install v0.4.1
+   Compiling dialoguer v0.12.0
+   Compiling toml v0.9.12+spec-1.1.0
+   Compiling walkdir v2.5.0
+   Compiling chrono v0.4.44
+   Compiling cargo_metadata v0.23.1
+   Compiling human-panic v2.0.8
+   Compiling env_logger v0.11.10
+   Compiling parking_lot v0.12.5
+   Compiling clap v4.6.1
+   Compiling serde_ignored v0.1.14
+   Compiling which v8.0.2
+   Compiling path-clean v1.0.1
+   Compiling glob v0.3.3
+   Compiling siphasher v1.0.3
+   Compiling wasm-pack v0.15.0
+    Finished `release` profile [optimized] target(s) in 1m 21s
+  Installing /root/.cargo/bin/wasm-pack
+   Installed package `wasm-pack v0.15.0` (executable `wasm-pack`)
++ pip install -q meson==1.9.1
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
++ bash client/decode/wasm/fetch_openjph.sh
+decoder in vendor/openjph
+total 372
+drwxr-xr-x 2 root root   4096 Dec  4 19:09 .
+drwxr-xr-x 3 root root   4096 Dec  4 19:09 ..
+-rw-r--r-- 1 root root   1068 Dec  4 19:09 LICENSE
+-rw-r--r-- 1 root root    269 Dec  4 19:09 SOURCE.txt
+-rw-r--r-- 1 root root  58074 Dec  4 19:09 openjphjs.js
+-rw-r--r-- 1 root root 299948 Dec  4 19:09 openjphjs.wasm
++ bash client/decode/wasm/fetch_xxh3.sh
+hash-wasm 4.12.0's XXH3 in vendor/hash-wasm
++ python3 -m venv .venv
++ .venv/bin/pip install -q --require-hashes -r ingest/requirements.txt
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /home/user/merged/.venv/bin/python3 -m pip install --upgrade pip
+++ seq 60
++ for i in $(seq 60)
++ docker info
++ break
++ bash ingest/tools.sh
+--- aom_configure: Detected CPU: x86_64
+Running C compiler test: pie_check
+CONFIG_PIC enabled for position independent executable (PIE) build
+Running C compiler test: unistd_check
+Running CXX compiler test: unistd_check
+Running C compiler test: fenv_check
+Checking C compiler flag support for: -std=c11
+Checking C++ compiler flag support for: -std=c++17
+Checking C compiler flag support for: -Wall
+Checking C++ compiler flag support for: -Wall
+Checking C compiler flag support for: -Wdisabled-optimization
+Checking C++ compiler flag support for: -Wdisabled-optimization
+Checking C compiler flag support for: -Wextra
+Checking C++ compiler flag support for: -Wextra
+Checking C compiler flag support for: -Wextra-semi
+Checking C++ compiler flag support for: -Wextra-semi
+Checking C compiler flag support for: -Wextra-semi-stmt
+Checking C++ compiler flag support for: -Wextra-semi-stmt
+Checking C compiler flag support for: -Wfloat-conversion
+Checking C++ compiler flag support for: -Wfloat-conversion
+Checking C compiler flag support for: -Wformat=2
+Checking C++ compiler flag support for: -Wformat=2
+Checking C compiler flag support for: -Wimplicit-function-declaration
+Checking C compiler flag support for: -Wlogical-op
+Checking C++ compiler flag support for: -Wlogical-op
+Checking C compiler flag support for: -Wmissing-declarations
+Checking C++ compiler flag support for: -Wmissing-declarations
+Checking C compiler flag support for: -Wmissing-prototypes
+Checking C compiler flag support for: -Wpointer-arith
+Checking C++ compiler flag support for: -Wpointer-arith
+Checking C compiler flag support for: -Wshadow
+Checking C++ compiler flag support for: -Wshadow
+Checking C compiler flag support for: -Wshorten-64-to-32
+Checking C++ compiler flag support for: -Wshorten-64-to-32
+Checking C compiler flag support for: -Wsign-compare
+Checking C++ compiler flag support for: -Wsign-compare
+Checking C compiler flag support for: -Wstring-conversion
+Checking C++ compiler flag support for: -Wstring-conversion
+Checking C compiler flag support for: -Wtype-limits
+Checking C++ compiler flag support for: -Wtype-limits
+Checking C compiler flag support for: -Wundef
+Checking C++ compiler flag support for: -Wundef
+Checking C compiler flag support for: -Wuninitialized
+Checking C++ compiler flag support for: -Wuninitialized
+Checking C compiler flag support for: -Wunreachable-code-aggressive
+Checking C++ compiler flag support for: -Wunreachable-code-aggressive
+Checking C compiler flag support for: -Wunused
+Checking C++ compiler flag support for: -Wunused
+Checking C compiler flag support for: -Wvla
+Checking C++ compiler flag support for: -Wvla
+Checking C compiler flag support for: -Wc23-extensions
+Checking C++ compiler flag support for: -Wc++20-extensions
+Checking C++ compiler flag support for: -Wc++23-extensions
+Checking C compiler flag support for: -Wstack-usage=100000
+Checking C++ compiler flag support for: -Wstack-usage=240000
+Checking C compiler flag support for: -D_LARGEFILE_SOURCE
+Checking C++ compiler flag support for: -D_LARGEFILE_SOURCE
+Checking C compiler flag support for: -D_FILE_OFFSET_BITS=64
+Checking C++ compiler flag support for: -D_FILE_OFFSET_BITS=64
+Checking C compiler flag support for: -msse2
+Checking C++ compiler flag support for: -msse2
+Checking C compiler flag support for: -msse3
+Checking C++ compiler flag support for: -msse3
+Checking C compiler flag support for: -mssse3
+Checking C++ compiler flag support for: -mssse3
+Checking C compiler flag support for: -msse4.1
+Checking C++ compiler flag support for: -msse4.1
+Checking C compiler flag support for: -msse4.2
+Checking C++ compiler flag support for: -msse4.2
+Checking C compiler flag support for: -mavx2
+Checking C++ compiler flag support for: -mavx2
+    av1    - AOMedia Project AV1 Encoder v3.15.1 (default)
+1.5.4-0-g54706fc
+/home/user/merged/ingest/.build/openjph/lib/libopenjph.so.0.31.0
+/home/user/merged/ingest/.build/payload/libdecode.so
++ bash client/transport/wasm/build.sh
+[INFO]: Checking for the Wasm target...
+[INFO]: Compiling to Wasm...
+   Compiling unicode-ident v1.0.24
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling wasm-bindgen-shared v0.2.128
+   Compiling rustversion v1.0.23
+   Compiling memchr v2.8.3
+   Compiling futures-sink v0.3.34
+   Compiling bumpalo v3.20.3
+   Compiling futures-core v0.3.34
+   Compiling futures-channel v0.3.34
+   Compiling syn v3.0.5
+   Compiling wasm-bindgen v0.2.128
+   Compiling futures-io v0.3.34
+   Compiling pin-project-lite v0.2.17
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling cfg-if v1.0.4
+   Compiling once_cell v1.21.4
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.151
+   Compiling serde v1.0.229
+   Compiling anyhow v1.0.104
+   Compiling itoa v1.0.18
+   Compiling frame-envelope v0.1.0 (/home/user/merged/common/frame-envelope)
+   Compiling wasm-bindgen-macro-support v0.2.128
+   Compiling futures-macro v0.3.34
+   Compiling serde_derive v1.0.229
+   Compiling futures-util v0.3.34
+   Compiling fod v0.1.0 (/home/user/merged/common/fod)
+   Compiling futures-executor v0.3.34
+   Compiling futures v0.3.34
+   Compiling wasm-bindgen-macro v0.2.128
+   Compiling js-sys v0.3.105
+   Compiling console_error_panic_hook v0.1.7
+   Compiling web-sys v0.3.105
+   Compiling wasm-bindgen-futures v0.4.78
+   Compiling gloo-timers v0.3.0
+   Compiling transport-wasm v0.1.0 (/home/user/merged/client/transport/wasm)
+    Finished `release` profile [optimized] target(s) in 21.27s
+[INFO]: Installing wasm-bindgen...
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded wasm-bindgen-cli v0.2.128
+  Installing wasm-bindgen-cli v0.2.128
+    Updating crates.io index
+     Locking 204 packages to latest compatible versions
+      Adding js-sys v0.3.105 (available: v0.3.107)
+      Adding shlex v1.3.0 (available: v2.0.1)
+      Adding walrus v0.26.5 (available: v0.29.0)
+      Adding walrus-macro v0.26.0 (available: v0.26.1)
+      Adding wasm-bindgen v0.2.128 (available: v0.2.130)
+      Adding wasm-bindgen-cli-support v0.2.128 (available: v0.2.130)
+      Adding wasm-bindgen-macro v0.2.128 (available: v0.2.130)
+      Adding wasm-bindgen-macro-support v0.2.128 (available: v0.2.130)
+      Adding wasm-bindgen-shared v0.2.128 (available: v0.2.130)
+      Adding wasm-bindgen-test-shared v0.2.128 (available: v0.2.130)
+      Adding wasmparser v0.245.1 (available: v0.264.0)
+ Downloading crates ...
+  Downloaded alloc-no-stdlib v2.0.4
+  Downloaded anstyle-query v1.1.6
+  Downloaded alloc-stdlib v0.2.4
+  Downloaded base64 v0.13.1
+  Downloaded form_urlencoded v1.2.3
+  Downloaded quick-error v1.2.3
+  Downloaded cfg-if v1.0.5
+  Downloaded chunked_transfer v1.5.0
+  Downloaded filetime v0.2.30
+  Downloaded buf_redux v0.8.4
+  Downloaded crossbeam-epoch v0.9.21
+  Downloaded find-msvc-tools v0.1.17
+  Downloaded sha1_smol v1.0.1
+  Downloaded clap v4.6.10
+  Downloaded ascii v1.1.0
+  Downloaded tiny_http v0.12.0
+  Downloaded colorchoice v1.0.6
+  Downloaded rand_chacha v0.3.1
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded anstream v1.0.1
+  Downloaded bytes v1.12.2
+  Downloaded leb128fmt v0.1.0
+  Downloaded mime v0.3.18
+  Downloaded anstyle v1.0.15
+  Downloaded env_filter v2.1.0
+  Downloaded powerfmt v0.2.1
+  Downloaded clap_lex v1.1.2
+  Downloaded fastrand v2.5.0
+  Downloaded smallvec v1.16.6
+  Downloaded anstyle-parse v1.0.1
+  Downloaded anyhow v1.0.105
+  Downloaded errno v0.3.15
+  Downloaded num_cpus v1.17.0
+  Downloaded id-arena v2.3.0
+  Downloaded num_threads v0.1.8
+  Downloaded deranged v0.5.9
+  Downloaded rustc-demangle v0.1.28
+  Downloaded crc32fast v1.5.6
+  Downloaded leb128 v0.2.7
+  Downloaded equivalent v1.0.3
+  Downloaded either v1.19.0
+  Downloaded mime_guess v2.0.5
+  Downloaded utf8_iter v1.1.0
+  Downloaded itoa v1.0.19
+  Downloaded threadpool v1.8.1
+  Downloaded wasm-bindgen-test-shared v0.2.128
+  Downloaded safemem v0.3.3
+  Downloaded walrus-macro v0.26.0
+  Downloaded unicase v2.10.0
+  Downloaded crossbeam-deque v0.8.8
+  Downloaded log v0.4.35
+  Downloaded tinystr v0.8.5
+  Downloaded simd-adler32 v0.3.10
+  Downloaded unicode-ident v1.0.27
+  Downloaded brotli-decompressor v5.0.3
+  Downloaded utf8-zero v0.8.1
+  Downloaded rand_core v0.6.4
+  Downloaded synstructure v0.14.0
+  Downloaded env_logger v0.11.12
+  Downloaded yoke-derive v0.8.4
+  Downloaded zeroize v1.9.2
+  Downloaded zerovec-derive v0.11.7
+  Downloaded flate2 v1.1.11
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded twoway v0.1.8
+  Downloaded utf_types v1.0.0
+  Downloaded yoke v0.8.4
+  Downloaded rustls-pki-types v1.16.0
+  Downloaded multipart v0.18.0
+  Downloaded bitflags v2.13.2
+  Downloaded icu_locale_core v2.4.0
+  Downloaded clap_derive v4.6.9
+  Downloaded icu_provider v2.4.0
+  Downloaded miniz_oxide v0.9.1
+  Downloaded rayon-core v1.13.0
+  Downloaded ureq-proto v0.7.1
+  Downloaded base64 v0.23.1
+  Downloaded cc v1.13.0
+  Downloaded icu_collections v2.4.0
+  Downloaded icu_normalizer_data v2.4.0
+  Downloaded rouille v3.6.2
+  Downloaded rustls-webpki v0.103.17
+  Downloaded wasm-encoder v0.245.1
+  Downloaded indexmap v2.14.2
+  Downloaded rand v0.8.8
+  Downloaded url v2.5.9
+  Downloaded http v1.6.0
+  Downloaded jiff-core v1.1.0
+  Downloaded serde_json v1.0.154
+  Downloaded icu_properties v2.4.0
+  Downloaded zerovec v0.11.9
+  Downloaded chrono v0.4.45
+  Downloaded hashbrown v0.17.2
+  Downloaded clap_builder v4.6.10
+  Downloaded rayon v1.12.0
+  Downloaded regex v1.13.2
+  Downloaded ureq v3.5.2
+  Downloaded icu_properties_data v2.4.0
+  Downloaded walrus v0.26.5
+  Downloaded webpki-roots v1.0.12
+  Downloaded zlib-rs v0.6.9
+  Downloaded syn v3.0.10
+  Downloaded wasmparser v0.245.1
+  Downloaded rustls v0.23.48
+  Downloaded regex-syntax v0.8.12
+  Downloaded zerocopy v0.8.66
+  Downloaded icu_normalizer v2.4.0
+  Downloaded regex-automata v0.4.19
+  Downloaded jiff v1.1.0
+  Downloaded libc v0.2.191
+  Downloaded wasm-bindgen-cli-support v0.2.128
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling stable_deref_trait v1.2.1
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling log v0.4.35
+   Compiling syn v3.0.10
+   Compiling getrandom v0.2.17
+   Compiling crossbeam-utils v0.8.23
+   Compiling find-msvc-tools v0.1.17
+   Compiling utf_types v1.0.0
+   Compiling crossbeam-epoch v0.9.21
+   Compiling shlex v2.0.1
+   Compiling writeable v0.6.4
+   Compiling litemap v0.8.3
+   Compiling cc v1.13.0
+   Compiling utf8_iter v1.1.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling zerocopy v0.8.66
+   Compiling icu_properties_data v2.4.0
+   Compiling bitflags v2.13.2
+   Compiling crossbeam-deque v0.8.8
+   Compiling serde v1.0.229
+   Compiling httparse v1.10.1
+   Compiling itoa v1.0.19
+   Compiling rayon-core v1.13.0
+   Compiling ring v0.17.14
+   Compiling utf8parse v0.2.2
+   Compiling once_cell v1.21.4
+   Compiling synstructure v0.14.0
+   Compiling heck v0.5.0
+   Compiling zeroize v1.9.2
+   Compiling getrandom v0.4.3
+   Compiling hashbrown v0.17.2
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerofrom v0.1.8
+   Compiling zerovec-derive v0.11.7
+   Compiling yoke v0.8.4
+   Compiling displaydoc v0.2.7
+   Compiling zerotrie v0.2.5
+   Compiling serde_derive v1.0.229
+   Compiling zerovec v0.11.9
+   Compiling equivalent v1.0.3
+   Compiling unicase v2.10.0
+   Compiling zmij v1.0.23
+   Compiling autocfg v1.5.1
+   Compiling tinystr v0.8.5
+   Compiling icu_locale_core v2.4.0
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling smallvec v1.16.6
+   Compiling rustix v1.1.6
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling num-traits v0.2.19
+   Compiling mime_guess v2.0.5
+   Compiling indexmap v2.14.2
+   Compiling ppv-lite86 v0.2.21
+   Compiling rustls-pki-types v1.16.0
+   Compiling anstyle-parse v1.0.1
+   Compiling rand_core v0.6.4
+   Compiling aho-corasick v1.1.5
+   Compiling anyhow v1.0.105
+   Compiling anstyle-query v1.1.6
+   Compiling colorchoice v1.0.6
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling percent-encoding v2.3.2
+   Compiling untrusted v0.9.0
+   Compiling either v1.19.0
+   Compiling regex-syntax v0.8.12
+   Compiling serde_json v1.0.154
+   Compiling foldhash v0.2.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling crc32fast v1.5.6
+   Compiling anstyle v1.0.15
+   Compiling anstream v1.0.1
+   Compiling regex-automata v0.4.19
+   Compiling hashbrown v0.16.1
+   Compiling rayon v1.12.0
+   Compiling rand_chacha v0.3.1
+   Compiling idna_adapter v1.2.2
+   Compiling syn v2.0.119
+   Compiling mime v0.3.18
+   Compiling fastrand v2.5.0
+   Compiling filetime v0.2.30
+   Compiling semver v1.0.28
+   Compiling safemem v0.3.3
+   Compiling simd-adler32 v0.3.10
+   Compiling fallible-iterator v0.3.0
+   Compiling wasm-bindgen-shared v0.2.128
+   Compiling bytes v1.12.2
+   Compiling alloc-no-stdlib v2.0.4
+   Compiling leb128fmt v0.1.0
+   Compiling adler2 v2.0.1
+   Compiling rustls v0.23.48
+   Compiling miniz_oxide v0.9.1
+   Compiling wasm-encoder v0.245.1
+   Compiling http v1.6.0
+   Compiling alloc-stdlib v0.2.4
+   Compiling gimli v0.32.3
+   Compiling walrus-macro v0.26.0
+   Compiling buf_redux v0.8.4
+   Compiling wasmparser v0.245.1
+   Compiling tempfile v3.27.0
+   Compiling rand v0.8.8
+   Compiling idna v1.1.0
+   Compiling rustls-webpki v0.103.17
+   Compiling id-arena v2.3.0
+   Compiling regex v1.13.2
+   Compiling form_urlencoded v1.2.3
+   Compiling num_cpus v1.17.0
+   Compiling twoway v0.1.8
+   Compiling base64 v0.23.1
+   Compiling leb128 v0.2.7
+   Compiling num-conv v0.2.2
+   Compiling jiff-core v1.1.0
+   Compiling chunked_transfer v1.5.0
+   Compiling clap_lex v1.1.2
+   Compiling deranged v0.5.9
+   Compiling time-core v0.1.9
+   Compiling powerfmt v0.2.1
+   Compiling iana-time-zone v0.1.65
+   Compiling httpdate v1.0.3
+   Compiling quick-error v1.2.3
+   Compiling num_threads v0.1.8
+   Compiling strsim v0.11.1
+   Compiling ascii v1.1.0
+   Compiling subtle v2.6.1
+   Compiling tiny_http v0.12.0
+   Compiling clap_builder v4.6.10
+   Compiling time v0.3.55
+   Compiling multipart v0.18.0
+   Compiling jiff v1.1.0
+   Compiling chrono v0.4.45
+   Compiling walrus v0.26.5
+   Compiling ureq-proto v0.7.1
+   Compiling threadpool v1.8.1
+   Compiling url v2.5.9
+   Compiling flate2 v1.1.11
+   Compiling env_filter v2.1.0
+   Compiling brotli-decompressor v5.0.3
+   Compiling webpki-roots v1.0.12
+   Compiling clap_derive v4.6.9
+   Compiling base64 v0.22.1
+   Compiling sha1_smol v1.0.1
+   Compiling base64 v0.13.1
+   Compiling utf8-zero v0.8.1
+   Compiling rustc-demangle v0.1.28
+   Compiling ureq v3.5.2
+   Compiling wasm-bindgen-cli-support v0.2.128
+   Compiling rouille v3.6.2
+   Compiling clap v4.6.10
+   Compiling env_logger v0.11.12
+   Compiling wasm-bindgen-test-shared v0.2.128
+   Compiling shlex v1.3.0
+   Compiling wasm-bindgen-cli v0.2.128
+    Finished `release` profile [optimized] target(s) in 1m 23s
+warning: the following packages contain code that will be rejected by a future version of Rust: buf_redux v0.8.4, multipart v0.18.0
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+  Installing /root/.cache/.wasm-pack/.wasm-bindgen-cargo-install-0.2.128/bin/wasm-bindgen
+  Installing /root/.cache/.wasm-pack/.wasm-bindgen-cargo-install-0.2.128/bin/wasm-bindgen-test-runner
+  Installing /root/.cache/.wasm-pack/.wasm-bindgen-cargo-install-0.2.128/bin/wasm2es6js
+   Installed package `wasm-bindgen-cli v0.2.128` (executables `wasm-bindgen`, `wasm-bindgen-test-runner`, `wasm2es6js`)
+warning: be sure to add `/root/.cache/.wasm-pack/.wasm-bindgen-cargo-install-0.2.128/bin` to your PATH to be able to run the installed binaries
+[INFO]: found wasm-opt at "/home/user/merged/client/transport/wasm/../../../target/tools/x86_64/binaryen-version_117/bin/wasm-opt"
+[INFO]: Optimizing wasm binaries with `wasm-opt`...
+[INFO]: Optional fields missing from Cargo.toml: 'repository', 'license'. These are not necessary, but recommended
+[INFO]: :-) Done in 1m 50s
+[INFO]: :-) Your wasm pkg is ready to publish at /home/user/merged/client/transport/wasm/pkg.
+[WARN]: :-) There's a newer version of wasm-pack available, the new version is: 0.15.1, you are using: 0.15.0. To update, navigate to: https://wasm-bindgen.github.io/wasm-pack/installer/
+++ date -u
++ echo '== GATE START Fri Dec  4 19:13:42 UTC 2026'
+== GATE START Fri Dec  4 19:13:42 UTC 2026
++ PYTHON=.venv/bin/python
++ scripts/gate.sh
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+
+== repo: comment budget
+comment budget ok
+   (1 s)
+
+== repo: every doc link, anchor, backticked path and cited archive tag resolves, the docs/ pages' links included
+checked 395 files, 4375 links, 4961 backticked paths (335 named beside their commit or removal); 0 unresolved
+   (2 s)
+OK
+   (0 s)
+
+== repo: no personal path in a tracked file
+no personal path
+   (0 s)
+
+== quinn: the GSO patch of the default build still applies to crates.io quinn
+quinn 0.11.11: mtu-gso applies
+   (0 s)
+
+== lab: each closed arm's patch still applies to server/
+arms apply
+   (0 s)
+
+== deploy: the server's seccomp profile is Docker's pinned default plus io_uring, nothing else
+seccomp-uring.json: default profile + io_uring, current
+   (0 s)
+
+== deploy: the server's THIRD_PARTY_NOTICES, written again from Cargo.lock, is the one committed
+deploy/THIRD_PARTY_NOTICES is current: 164 crates, 120 distinct licence texts
+   (1 s)
+
+== deploy: every module the web image's files name is in it
+every module the web image's files name is in it
+   (1 s)
+
+== scripts: README §Demo's pair starter serves the pair whole and stops with it
+ok: the pair served whole, each transport file naming its server, and stopped with its starter
+   (94 s)
+
+== scripts: the demo's series, planned: the row's sets, each exact, level and Q 8 views, refusals by name
+ok: the plan names the row's sets, their exact, level and Q 8 views, and refuses by name
+   (3 s)
+
+== client: build bundles + unit tests
+wrote dist/session.js dist/ws-session.js dist/race-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+   (3 s)
+session.js rebuilt to its pin
+   (0 s)
+all tests passed
+   (0 s)
+ok: build.sh --product writes dist/session.js and dist/ws-session.js alone
+   (0 s)
+wrote dist/session-telemetry.js test/run.mjs test/session.mjs
+   (0 s)
+all tests passed
+   (1 s)
+all tests passed
+   (0 s)
+decoder range pass: ok
+   (0 s)
+decoder frame buffer: ok
+   (0 s)
+decoder manifest check: ok
+   (0 s)
+the frame check's hasher: ok
+   (0 s)
+downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog: ok
+   (5 s)
+consumer refusals, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, a worker that does not load, metrics answered, kept follows the cache: ok
+   (0 s)
+the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+   (0 s)
+av1 payload reader: 721 ok
+   (1 s)
+OK
+   (1 s)
+gen_dev_cert.sh runs its openssl from OPENSSL
+   (0 s)
+voi: 15/15 passed
+   (1 s)
+controller: 71/71 passed
+   (0 s)
+ok a group still decoding when the want moves is not asked again from its keyframe
+   (64 s)
+list: ok
+   (0 s)
+pair: ok
+   (0 s)
+pair-source: ok
+   (0 s)
+fullscreen: ok
+   (0 s)
+ok: every pair the page would refuse, and every bundle not its metadata's, refused by name
+   (0 s)
+screen: ok
+   (0 s)
+strip: ok
+   (1 s)
+slider: ok
+   (0 s)
+touch: ok
+   (0 s)
+# duration_ms 13.325534
+   (0 s)
+depth-cut: ok
+   (0 s)
+view: 12/12 passed
+   (0 s)
+view worker: 3/3 passed
+   (0 s)
+clock: 6/6 passed
+   (0 s)
+frame-clock measure: 13/13 passed
+   (0 s)
+start summary: busy share, ties, later and sooner, the fill after the first frame, one frame, A/A, saturation, dropped visits, steps: ok
+   (0 s)
+
+== client: worker-safe (no artifact reaches for window)
+OK: no client artifact reaches for window (4 bundles + the wasm)
+   (0 s)
+
+== client: the page's HTML preloads the TS client, ahead of the transport file (docs/CLIENTS.md §Choosing the client)
+<link rel="preload" href="/client/transport/ts/dist/session.js" as="script" crossorigin>
+   (0 s)
+
+== client: transport contract (every implementation, and the race)
+
+contract: 244/244 checks passed across 3 implementations and the race; 4 not applicable
+   (19 s)
+
+== client: the downloader in headless Chromium, over each client — the clauses through it, and its dispatch order and per-decoder bound
+-- dispatch
+dispatch over ts: 783/783 checks passed through the downloader
+
+-- downloader
+contract over ts: 58/58 checks passed through the downloader
+
+-- downloader-wasm
+contract over wasm: 58/58 checks passed through the downloader
+
+-- dispatch-wasm
+dispatch over wasm: 101/101 checks passed through the downloader
+
+   (55 s)
+
+== client: the viewer's page check — a complete, exact, drawn page, and the downloader's cache across tabs, both views (headless Chromium)
+viewer check: every frame complete, exact and drawn (chromium, wasm)
+series (htj2k), client wasm: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 132 ms, readbacks 0:0 1:0 2:0 2:0, page heard 18 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, wasm)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 131 ms, first exact on screen 130 ms, readbacks 0:0 1:0 2:0 2:0, page heard 24 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 129 ms, first exact on screen 129 ms, readbacks 0:0 1:0 2:0 2:0, page heard 21 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 137 ms, readbacks 0:0 1:0 2:0 2:0, page heard 28 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 132 ms, first exact on screen 157 ms, readbacks 0:0 1:0 2:0 2:0, page heard 16 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), first tab, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 153 ms, first exact on screen 153 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 31 messages, 0 with pixels, cache: 0 of 3 read
+series (htj2k), second tab, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 129 ms, first exact on screen 128 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 32 messages, 0 with pixels, cache: 3 of 3 read
+series (htj2k), reopened, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 103 ms, first exact on screen 125 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 32 messages, 0 with pixels, cache: 3 of 3 read
+series (htj2k), reopened with 1 corrupted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 105 ms, first exact on screen 124 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 31 messages, 0 with pixels, cache: 2 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+level check: level pictures first, then 24 exact wholes, and again from the cache; window v0 refused under it; a canvas that does not need them, the exact series by name
+finger check: ok
+series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to the list; a host of one series opened at / with no way back; a restart followed; a dotted, slashed or unknown id refused by name; / lists both and a study as one row, its exact and resolution-preview links filled exact; a refused pair two rows, its exact series opened from its own
+SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)
+   (106 s)
+
+== client: a depth cut's 10-bit codes decode through WebCodecs, a group from its keyframe on, as dav1d's; a 12-bit stored form to dav1d alone, its depth named (headless Chromium)
+depth cut through WebCodecs: 8 frames, every one dav1d's codes; the 12-bit stored form dav1d's alone
+   (1 s)
+
+== scripts: a view over AV1 level 5 is checked through WebCodecs: the check passes a group, fails a short frame, a wrong size, dav1d's route (headless Chromium)
+ok: the check passes the fixture's group and fails a short frame, a wrong size and dav1d's route
+   (2 s)
+
+== client: a crafted link to the viewer refused where lab/ is not served (headless Chromium)
+crafted links: 10 refused on the product's host, honoured where lab/ is served; 3 unknown clients refused; ?client=ws over a WebSocket
+   (21 s)
+
+== client: the paint's fence settle waits for a heavy draw, the read as reference (SwiftShader)
+  finish settle     0.1 ms, a read after it   432.6 ms  RETURNS EARLY
+  none   settle     0.1 ms, a read after it   414.8 ms
+  the draw alone is deferred to the next read: the check can tell
+  paint, settle none: {"readPixels":0,"fenceSync":0}
+  paint, settle fence: {"readPixels":0,"fenceSync":1}
+  paint, settle read: {"readPixels":1,"fenceSync":0}
+   (10 s)
+
+== client: the painter at 1:1 against its CPU reference (SwiftShader, ~3 s)
+a frame over 8192 pixels a side is refused by name; one at it paints
+   (3 s)
+
+== client: type-check (product, the lab's recorder and its tests, contract and transport-ts tests)
+typed
+   (5 s)
+
+== ingest: the split and its merge, every depth, sign and k
+writer's split and merge: 142/142 cells exact, 20 with a top over 12 bits refused by name, as are 17 bits, k = 9 and a default over 14 bits
+   (0 s)
+
+== ingest: the DICOM reader — order, planes, sign, functional groups, refusals
+ok: from-dicom reader, 0 failing
+   (0 s)
+
+== ingest: the Rust ingest against the Python one — every layout byte-identical at --jobs 1, 2 and 4
+   (17 s)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   (7 s)
+ok: both ingests, 0 failing
+   (2 s)
+
+== ingest: a synthetic DICOM series to .sbnd, every frame out of the bundle as written, HTJ2K and AV1
+   (12 s)
+ok   test_failed_pack: refused as nothing written, no sidecar, no partial (True, ['refused.sbnd'])
+   (3 s)
+
+== ingest to page: a breast ultrasound clip, its colour form and a DBT volume through the DICOM ingest, served, every frame exact in the page and the view worker (headless Chromium)
+SKIPPED: the stacks end to end need the fetched usb_cine, usb_cine_rgb and dbts_a1 (OUT=$DATA lab/av1/fetch_data.sh, docs/FIXTURES.md §Stacks end to end), ingest/tools.sh's build and the browser
+
+== ingest: optimal quality — its metadata and pairing, every frame from its keyframe, close and not exact, at G 1, 8 and 16; the product's value matrix and pair, known gaps named
+optimal quality: every claim holds
+   (4 s)
+the pair's contract: 0 claims fail, 1 known gaps
+   (1 s)
+
+== client: the native core's decode — every committed frame digest, through ingest/tools.sh's dav1d and OpenJPH — and its view module's want, store, credits and hand-over
+
+   (36 s)
+
+== lab: the variant order and its predecessor split
+order: all passed
+   (1 s)
+
+== perf: each arm of the nightly's campaign, and the value a round it judges
+perf_campaign: ok
+   (0 s)
+
+== lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows
+levers: a fill's time and reads, steps on demand, the refusals, the settle: ok
+   (0 s)
+beacon: 8/8 passed
+   (0 s)
+ok: named containers alone are read
+   (0 s)
+ok test_a_link_with_no_congestion_event_reports_no_minimum_and_no_queue_rather_than_zero
+   (0 s)
+ok test_a_load_without_a_fill_has_no_share_and_no_rest_and_is_left_out_of_the_medians
+   (0 s)
+trace: the sawtooth, each step's wait: ok
+   (0 s)
+
+== lab: the device kit's plan, bundle reader, collector and server start; the prebuilt recipe's server stage is the Containerfile's
+all tests passed
+   (0 s)
+all tests passed
+   (0 s)
+all tests passed
+   (1 s)
+
+== lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it
+skipped: nested workers under the driver — no FIREFOX_PATH
+   (0 s)
+
+== lab: the AV1 fetch refuses a lossy source its set does not mark
+provenance: 17/17 cases
+   (0 s)
+
+== lab: the AV1 fetch writes the frame rate its source states
+4/4 cases right
+   (1 s)
+
+== lab: row 258's verdict rule
+ok test_an_effect_fewer_than_eight_rounds_in_ten_agree_on_is_a_tie
+   (0 s)
+
+== server: tests, default features
+
+   (29 s)
+
+== server: tests, telemetry feature
+
+   (26 s)
+
+== client: the native core over raw QUIC, against the server and a WebTransport client
+
+   (11 s)
+
+== client: the native painter's tests, and its 1:1 cells against the browser suite's CPU reference (wgpu on Mesa lavapipe)
+SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+
+== client: the native window under Xvfb with every paint thread, each paint read back from its surface against the CPU reference
+SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
+
+== server: compiles without io_uring (the pool path alone)
+
+   (15 s)
+
+== server: compiles with cert-compression
+
+   (12 s)
+
+== carrier: the resumable upload, mutual TLS, refusals, and the PCS's script through a proxy that cuts and stalls
+
+   (22 s)
+
+== sender: the package build from an exam tree, and the sender through the carrier and the PCS's script
+
+   (18 s)
+
+== common, ingest and tools: wire, envelope, reads from disk, series bundle, study DB, pack-series, check-fastpath and pacs-verify
+
+   (10 s)
+
+== ingest: the PACS receiver — every step, refusal and crash point (docs/adr/pacs-receiver.md)
+
+   (14 s)
+
+== tools: pack-series packs the smoke bundle again to the same bytes
+same bytes
+   (4 s)
+
+== lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)
+
+   (12 s)
+
+   (18 s)
+
+== lab: the Go and h3 clients compile
+go: downloading golang.org/x/text v0.17.0
+   (34 s)
+   (10 s)
+
+== lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
+
+   (3 s)
+
+   (12 s)
+
+   (26 s)
+
+== perf: counts, not clocks — the client's asks, the server's disk reads and the bytes, against scripts/perf_counts.baseline
+perf counts: 9 as in the baseline, on 24 frames
+   (51 s)
+
+== client: against the real server, over QUIC and the WebSocket — refusals, an ask during a fill (headless Chromium)
+
+refusals (ts): 64/64 refused with the server's reason, none lost
+refusals (wasm): 64/64 refused with the server's reason, none lost
+refusals (ws): 64/64 refused with the server's reason, none lost
+ask-during-fill (ts): 3/3 checks passed
+ask-during-fill (downloader): 3/3 checks passed
+ask-during-fill (ws): 3/3 checks passed
+ask-during-fill (downloader-ws): 3/3 checks passed
+ask-during-fill (wasm): 3/3 checks passed
+ask-during-fill (downloader-wasm): 3/3 checks passed
+   (14 s)
+
+== deploy: the web host's nginx answers as dev-server.py, and serves the page's files alone
+SKIPPED: the web host's check (deploy/check_equivalence.sh --local) — no nginx
+
+== client: the decoders rebuilt from their pins are the committed bytes (docker, ~3 min)
+rebuilt to the committed bytes
+   (160 s)
+
+== client: absence check (default bundle carries no telemetry)
+OK: no telemetry surface in default client artifacts
+   (1 s)
+
+== server: absence check (default release binary carries no Tap and no lab controller)
+OK: no telemetry symbols, no lab controller and no lab lever in default build
+   (0 s)
+
+== absence check (the images and the default build carry no lab code)
+OK: no lab crate, source or module in the images or the default build; lab/ only through head.js's gate
+   (1 s)
+
+GATE OK in 990 s; skipped:
+  SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+  SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
+  SKIPPED: the stacks end to end need the fetched usb_cine, usb_cine_rgb and dbts_a1 (OUT=$DATA lab/av1/fetch_data.sh, docs/FIXTURES.md §Stacks end to end), ingest/tools.sh's build and the browser
+  SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)
+  SKIPPED: the web host's check (deploy/check_equivalence.sh --local) — no nginx
+++ date -u
++ echo '== GATE EXIT 0 Fri Dec  4 19:30:12 UTC 2026'
+== GATE EXIT 0 Fri Dec  4 19:30:12 UTC 2026
