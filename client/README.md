@@ -110,8 +110,9 @@ does not hold it. Not ready yet is any slice not ready: the last picture stays. 
 picture the view stays under *fetching lossless…*; leaving does not cancel the ask, so the slice is exact on return. A
 failed check or a refused ask shows the view, the red label and the button again. The button shows only where a press
 would do something: on the view and on a failed slice. The exact series' downloader has one decoder, so exact slices
-not held are decoded one at a time, nearest first, **but the slice under the hand is asked at once**, whatever other
-exact ask is in flight (*changed 2026-12-04*: a far slice's ask, its wire time included, held it back)
+not held are asked one at a time, **the slice under the hand first**, else the nearest; a press goes out at once,
+beside that one ask (*changed 2026-12-04*: a far pressed slice's ask, its wire time included, held the hand's back; an ask
+cannot be withdrawn, so one the reader has passed still does)
 ([`docs/client/evidence/a-slice-asked-exact.md`](../docs/client/evidence/a-slice-asked-exact.md):
 what that costs at a reading pace and in a fast scroll). **A slice already shown exact whose exact frame, asked again,
 is lost with the exact connection** (the downloader's re-dials failed) is never shown as its view: it is a slice not
