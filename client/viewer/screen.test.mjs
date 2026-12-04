@@ -86,13 +86,15 @@ assert.match(metricsText({ ...next, link: null, arrivals: null }, poll), /^in â€
   const later = (f, ms) => (timers.set(++id, { f, ms }), id);
   const cancel = (t) => timers.delete(t);
   const fire = () => [...timers.values()].forEach(({ f }) => f());
-  const toggle = panelOn(panel, 5000, { later, cancel });
+  const toggle = panelOn(panel, undefined, { later, cancel });
   assert.ok(!classes.has("shown"), "hidden at first");
   toggle();
   assert.ok(classes.has("shown"), "a tap shows it");
   assert.deepEqual([...timers.values()].map((t) => t.ms), [5000], "one timer of 5 s");
+  const first = [...timers.keys()];
   on.pointerdown();
-  assert.equal(timers.size, 1, "a touch on it restarts the one timer");
+  assert.equal(timers.size, 1, "a touch on it leaves one timer");
+  assert.notDeepEqual([...timers.keys()], first, "a new one: the 5 s restarted");
   classes.add("unfolded");
   fire();
   assert.ok(!classes.has("shown") && !classes.has("unfolded"), "5 s on, it is gone, folded");

@@ -299,6 +299,9 @@ for (const type of ["mouse", "pen"]) {
   assert.equal(tapOf([], { lift: TAP_MS - 1 }).taps, 1, "399 ms is");
   assert.equal(tapOf([[0, 20]], { start: 49 }).taps, 0, "a push past the last slice is not, though it stepped nothing");
   assert.equal(tapOf([[0, -5]], { start: 0 }).taps, 1, "one of under 8 px past the first slice is");
+  const turned = tapOf([[0, 7], [0, -1]], { start: 49 });
+  assert.deepEqual(turned.shownAt, [48], "at the last slice, 7 px past it dropped and 8 px back up steps a slice, 1 px from the landing");
+  assert.equal(turned.taps, 0, "so a touch that stepped is not a tap, however near it lifts");
   assert.equal(tapOf([[0, 3]], { window: true }).taps, 1, "window mode taps the same");
   assert.equal(tapOf([[0, 9]], { window: true }).taps, 0, "and a level drag is not a tap");
 }
