@@ -1,6 +1,6 @@
 // RELEASE-1204: the parts tried together on an emulated phone. A slice asked lossless, the exact server killed (the
 // connection lost), walked away and back; full screen entered and left; the phone rotated and back; the visit report
-// saved and its two times read. From LOSSLESS-LOST-FIX-REVIEW/lost.mjs.
+// saved and its two times read; the exact server started again. From LOSSLESS-LOST-FIX-REVIEW/lost.mjs.
 // Usage: ROOT=<checkout> NODE_PATH=$(npm root -g) node together.mjs <series dir> <view id> [K] [reports log]
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -24,7 +24,7 @@ const say = (ok, what) => console.log(`${ok ? "ok  " : "FAIL"} ${what}`);
 const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
 const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, acceptDownloads: true });
 const page = await context.newPage();
-const errors = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+const errors = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); if (process.env.TRACE) console.log("console", Date.now() % 1e6, m.type(), m.text().slice(0, 160)); });
 await page.addInitScript(() => { globalThis.__log = []; addEventListener("DOMContentLoaded", () => { for (const id of ["quality", "overlay", "status"]) { const el = document.getElementById(id); new MutationObserver(() => { const frame = Number(document.getElementById("status").textContent.match(/^frame (\d+)/)?.[1]); globalThis.__log.push({ t: performance.now(), id, text: el.hidden ? "" : el.textContent, frame }); }).observe(el, { childList: true, characterData: true, subtree: true, attributes: true }); } }); });
 await page.goto("http://127.0.0.1:8765/?overlay=1");
 const log = () => page.evaluate(() => globalThis.__log);
@@ -40,11 +40,12 @@ await page.keyboard.press("l");
 say(await until((l) => /^✓ Lossless/.test(l.findLast((e) => e.id === "quality")?.text), 60000), `slice ${k + 1} asked lossless: ${await label()}`);
 const n = Number((await log()).findLast((e) => e.id === "status").text.match(/of (\d+)/)?.[1]);
 const walk = async (to, dir) => { let cur = (await log()).findLast((e) => e.frame)?.frame - 1; while (cur !== to) { const t = await now(); await page.keyboard.press(dir > 0 ? "ArrowRight" : "ArrowLeft"); cur += dir; await shown(cur, t, 30000); } };
-process.kill(-exact.pid, "SIGKILL");
+process.kill(-exact.pid, "SIGKILL"); if (process.env.TRACE) console.log("killed at", Date.now() % 1e6);
 const killed = await now();
 await walk(n - 1, 1); await walk(k, -1); await page.waitForTimeout(3000);
 let l = await log();
 say(!routesAt(l, killed).includes("av1"), `exact server killed, walked to ${n} and back: paints of slice ${k + 1} ${JSON.stringify(routesAt(l, killed))}, label ${await label()}`);
+if (process.env.NO_FULL) { await page.waitForTimeout(2000); exact = await start(`${ROOT}/target/release/series-server`, ["--port", "4434", "--series", `${dir}/${EXACT}.sbnd`, ...cert], /transport=/); const b = await now(); console.log("restarted at", Date.now() % 1e6); say(await until((l) => l.some((e) => e.id === "quality" && e.t > b && /^✓ Lossless/.test(e.text)), 60000), `NO_FULL: exact server back: slice ${k + 1} ${await label()}`); await browser.close(); stop(); process.exit(0); }
 const pic = () => page.evaluate(() => [document.getElementById("view").clientWidth, document.getElementById("view").clientHeight]);
 const before = await pic();
 const fullAt = await now();
@@ -61,7 +62,10 @@ l = await log();
 const after = await pic();
 say(!(await page.evaluate(() => !!document.fullscreenElement)) && (await page.getAttribute("#full", "aria-pressed")) === "false", "full screen left by the browser, the control follows");
 say(JSON.stringify(after) === JSON.stringify(before), `the picture's box ${before} before, ${after} after`);
-say(/^✓ Lossless/.test(await label()) && !routesAt(l, fullAt).includes("av1"), `slice ${k + 1} through full screen and the rotation: paints ${JSON.stringify(routesAt(l, fullAt))}, label ${await label()}`);
+say(/^(✓ Lossless|Not ready)/.test(await label()) && !routesAt(l, fullAt).includes("av1"), `slice ${k + 1} through full screen and the rotation, the exact server down: never its view; paints ${JSON.stringify(routesAt(l, fullAt))}, label ${await label()}`);
+exact = await start(`${ROOT}/target/release/series-server`, ["--port", "4434", "--series", `${dir}/${EXACT}.sbnd`, ...cert], /transport=/);
+const back = await now();
+say(await until((l) => l.some((e) => e.id === "quality" && e.t > back && /^✓ Lossless/.test(e.text)), 60000), `exact server back: slice ${k + 1} ${await label()}, paints ${JSON.stringify(routesAt(await log(), back))}`);
 say(Number((await log()).findLast((e) => e.id === "status").text.match(/^frame (\d+)/)[1]) === k + 1, "the slice kept");
 const [dl] = await Promise.all([page.waitForEvent("download"), page.tap("#report")]);
 const report = JSON.parse(readFileSync(await dl.path(), "utf8"));
