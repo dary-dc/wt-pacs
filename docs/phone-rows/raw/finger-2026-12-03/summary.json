@@ -1,0 +1,21 @@
+{
+ "phoneStart": {
+  "batteryC": 31.0,
+  "thermal": 0.0,
+  "memAvailableMiB": 1707,
+  "rssiDbm": -27.0,
+  "linkMbps": 866.0,
+  "wifiMHz": 5280.0,
+  "rendererMiB": 2381
+ },
+ "phoneEnd": {
+  "batteryC": 31.6,
+  "thermal": 0.0,
+  "memAvailableMiB": 2013,
+  "rssiDbm": -21.0,
+  "linkMbps": 866.0,
+  "wifiMHz": 5280.0,
+  "rendererMiB": 1986
+ },
+ "notAsDesigned": []
+}
