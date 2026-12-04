@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-04 04:46 UTC
-heartbeat: 2026-12-04 04:55 UTC
+heartbeat: 2026-12-04 05:08 UTC
 by: 8hn3n7C9
 outputs: findings here (one blocker, B1; M1, M2; N1); raw rows in docs/queue/LOSSLESS-LOST-REVIEW/ (fifo-probe.part.mjs, mutate.sh, probes.txt); LOSSLESS-LOST-FIX and -FIX-REVIEW appended to docs/queue-2026-11-30.md; claude/lossless-lost at e4a34b08e unchanged; nothing merged (Amendment 16: for the next release)
 ## Result
@@ -41,7 +41,9 @@ never brings the view back) holds; M1's half (the hand's slice first) holds for 
    screen test's word check covers it); cine follows `waiting` as it follows `withheld`, and the clock does not wait on a slice not
    ready (`clock.js`: each tick paints the frame due); a first ask's loss, a refusal and a failed digest keep their old paths; the
    design row and the evidence's correction are dated and in place. The change is small and simpler than a second state machine.
-7. **Gate**: --quick running (the WASM client built first, wasm-pack installed here); this line is replaced with its result.
+7. **Gate**: `scripts/gate.sh --quick` on `e4a34b08e`: **GATE OK in 696 s** (the WASM client built and the decoder vendor and
+   hasher fetched first). It skipped what this container lacks: numpy, pydicom, the ingest's build, fetched sets, nginx, a GL display
+   (`gate-quick-tail.txt`). The skipped steps do not cover the changed files.
 
 Fixtures and limits: unit rigs only, the branch's own (`walkRig`: 24 frames, memory window 4, groups of 1) and the earlier review's
 `adv.mjs` (24 frames, window 4, groups of 1 and 8); fake exact series that hang, answer in order, or reject `lost`; one cloud
@@ -58,5 +60,5 @@ roughly 0.3 to 0.6 seconds more (estimated), and more over the network. The fix 
 finger jump the line, but only when one request is already in flight. It needs a test that a refused request still shows the AV1
 picture in red. Nothing is merged; this is for the next release.
 ## Resume
-Findings written; the gate pending. The fix loop is LOSSLESS-LOST-FIX, then LOSSLESS-LOST-FIX-REVIEW (both in the queue file). The fix-review should run the
+Done. The fix loop is LOSSLESS-LOST-FIX, then LOSSLESS-LOST-FIX-REVIEW (both in the queue file). The fix-review should run the
 browser probe with the exact server stopped if the fix did not.

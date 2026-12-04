@@ -1,0 +1,15 @@
+GATE OK in 696 s; skipped:
+SKIPPED: DICOM to .sbnd needs ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt
+SKIPPED: optimal quality's test needs ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt
+SKIPPED: the DICOM reader's tests need pydicom and numpy (PYTHON=... with ingest/requirements.txt)
+SKIPPED: the decoders' rebuild and the three absence checks (--quick): the committed builds were checked against their manifests alone
+SKIPPED: the demo's series plan reads its sets through the ingest (PYTHON=... with ingest/requirements.txt)
+SKIPPED: the native decode needs ingest/tools.sh's build (INGEST_BUILD=...)
+SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
+SKIPPED: the painter check makes its frames with numpy (PYTHON=... with numpy, README.md §Prerequisites)
+SKIPPED: the split's merge test needs numpy (PYTHON=... with numpy, README.md §Prerequisites)
+SKIPPED: the stacks end to end need the fetched usb_cine, usb_cine_rgb and dbts_a1 (OUT=$DATA lab/av1/fetch_data.sh, docs/FIXTURES.md §Stacks end to end), ingest/tools.sh's build and the browser
+SKIPPED: the two ingests compared need ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt
+SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)
+SKIPPED: the web host's check (deploy/check_equivalence.sh --local) — no nginx
