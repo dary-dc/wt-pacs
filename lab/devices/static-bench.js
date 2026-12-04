@@ -29,7 +29,7 @@ async function bundle(codec) {
   if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
   const { meta, frames } = readBundle(await res.arrayBuffer());
   const count = Math.min(Number(q.get("frames") ?? BENCH.frames), meta.frameCount);
-  result.bundles[codec] = { name, frames: count, bytes: frames.slice(0, count).reduce((n, f) => n + f.length, 0), fetchMs: performance.now() - t0 };
+  result.bundles[codec] = { name, frames: count, groupLength: meta.lossy?.g ?? 1, bytes: frames.slice(0, count).reduce((n, f) => n + f.length, 0), fetchMs: performance.now() - t0 };
   return { meta, frames: frames.slice(0, count) };
 }
 
