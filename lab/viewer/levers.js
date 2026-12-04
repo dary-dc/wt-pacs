@@ -60,7 +60,7 @@ function totalTime(post, origin, settle, opts, after, traced, tasks, spans) {
       const asked = traced ? [] : stepped;
       send("result", { issuedAt: origin === "navigation" ? performance.timeOrigin : issuedAt, firstShown: issuedAt + firstShownMs, fillMs,
         mediaReads, fillReads: mediaReads,
-        frames: asked.length ? [] : frames.map(({ i, page, lastByte, exact }) => ({ i, page, lastByte, exact })),
+        frames: asked.length ? [] : frames.map(({ i, page, lastByte, exact, painted }) => ({ i, page, lastByte, exact, painted })),
         failures: errors.map((reason) => ({ reason })), sha, previews: [], previewSha: {},
         after: asked.map(({ i, at }) => ({ i, ms: arrived.get(i) - at, screen: byIndex.get(i).painted - byIndex.get(i).decoded, handoff: byIndex.get(i).decoded })),
         tasks, spans, cine, resumes: stats.resumedAt.length, checked: stats.exact, boot,
