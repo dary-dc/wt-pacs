@@ -1,0 +1,2074 @@
+{
+ "release": {
+  "listRows": [
+   {
+    "t": 1796393657.042,
+    "status": "200",
+    "bytes": 525,
+    "dest": "document",
+    "uri": "/",
+    "ref": "-"
+   },
+   {
+    "t": 1796393657.144,
+    "status": "200",
+    "bytes": 1534,
+    "dest": "script",
+    "uri": "/client/viewer/list.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393657.187,
+    "status": "200",
+    "bytes": 1728,
+    "dest": "script",
+    "uri": "/client/viewer/pair.js",
+    "ref": "https://127.0.0.1:34362/client/viewer/list.js"
+   },
+   {
+    "t": 1796393657.194,
+    "status": "200",
+    "bytes": 326,
+    "dest": "script",
+    "uri": "/client/decode/depth-cut.js",
+    "ref": "https://127.0.0.1:34362/client/viewer/pair.js"
+   },
+   {
+    "t": 1796393657.223,
+    "status": "200",
+    "bytes": 19,
+    "dest": "empty",
+    "uri": "/series/index.json",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393657.236,
+    "status": "200",
+    "bytes": 425,
+    "dest": "empty",
+    "uri": "/series/s1-q8-g8/metadata",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393657.236,
+    "status": "200",
+    "bytes": 929,
+    "dest": "empty",
+    "uri": "/series/s1/metadata",
+    "ref": "https://127.0.0.1:34362/"
+   }
+  ],
+  "viewerRows": [
+   {
+    "t": 1796393660.362,
+    "status": "200",
+    "bytes": 1940,
+    "dest": "document",
+    "uri": "/?series=s1-q8-g8",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393660.39,
+    "status": "200",
+    "bytes": 425,
+    "dest": "empty",
+    "uri": "/series/metadata",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.403,
+    "status": "200",
+    "bytes": 93,
+    "dest": "empty",
+    "uri": "/wt/dev-transport.json",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.403,
+    "status": "200",
+    "bytes": 6728,
+    "dest": "script",
+    "uri": "/client/viewer/viewer.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.405,
+    "status": "200",
+    "bytes": 1644,
+    "dest": "script",
+    "uri": "/client/viewer/screen.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.405,
+    "status": "200",
+    "bytes": 682,
+    "dest": "script",
+    "uri": "/client/viewer/slider.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.405,
+    "status": "200",
+    "bytes": 1817,
+    "dest": "script",
+    "uri": "/client/viewer/touch.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.405,
+    "status": "200",
+    "bytes": 2163,
+    "dest": "script",
+    "uri": "/client/viewer/visit-report.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.405,
+    "status": "200",
+    "bytes": 3998,
+    "dest": "script",
+    "uri": "/client/transport/consumer.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.405,
+    "status": "200",
+    "bytes": 7306,
+    "dest": "script",
+    "uri": "/client/view/controller.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.405,
+    "status": "200",
+    "bytes": 1620,
+    "dest": "script",
+    "uri": "/client/view/store.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.405,
+    "status": "200",
+    "bytes": 2606,
+    "dest": "script",
+    "uri": "/client/view/view.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.405,
+    "status": "200",
+    "bytes": 12411,
+    "dest": "script",
+    "uri": "/client/transport/downloader.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.405,
+    "status": "200",
+    "bytes": 4347,
+    "dest": "script",
+    "uri": "/client/transport/ts/dist/session.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.405,
+    "status": "200",
+    "bytes": 1641,
+    "dest": "script",
+    "uri": "/client/decode/decoder.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.405,
+    "status": "200",
+    "bytes": 4112,
+    "dest": "script",
+    "uri": "/client/paint/paint-worker.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.413,
+    "status": "200",
+    "bytes": 1383,
+    "dest": "script",
+    "uri": "/client/viewer/head.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.436,
+    "status": "200",
+    "bytes": 93,
+    "dest": "empty",
+    "uri": "/wt/s1-q8-g8/dev-transport.json",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.436,
+    "status": "304",
+    "bytes": 0,
+    "dest": "empty",
+    "uri": "/series/s1-q8-g8/metadata",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.455,
+    "status": "200",
+    "bytes": 1107,
+    "dest": "script",
+    "uri": "/client/decode/wasm-glue.js",
+    "ref": "https://127.0.0.1:34362/client/viewer/viewer.js"
+   },
+   {
+    "t": 1796393660.456,
+    "status": "200",
+    "bytes": 1106,
+    "dest": "script",
+    "uri": "/client/view/clock.js",
+    "ref": "https://127.0.0.1:34362/client/viewer/viewer.js"
+   },
+   {
+    "t": 1796393660.456,
+    "status": "200",
+    "bytes": 1396,
+    "dest": "script",
+    "uri": "/client/decode/av1.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.458,
+    "status": "200",
+    "bytes": 2683,
+    "dest": "script",
+    "uri": "/client/decode/av1-payload.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.458,
+    "status": "200",
+    "bytes": 2018,
+    "dest": "script",
+    "uri": "/client/decode/av1-frame.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.458,
+    "status": "200",
+    "bytes": 1234,
+    "dest": "script",
+    "uri": "/client/decode/av1-dav1d.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.458,
+    "status": "200",
+    "bytes": 3399,
+    "dest": "script",
+    "uri": "/client/decode/av1-webcodecs.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.459,
+    "status": "200",
+    "bytes": 2823,
+    "dest": "script",
+    "uri": "/client/decode/av1-probe.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.459,
+    "status": "200",
+    "bytes": 3446,
+    "dest": "empty",
+    "uri": "/client/decode/wasm/built/dav1d/dav1d.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.459,
+    "status": "200",
+    "bytes": 238986,
+    "dest": "empty",
+    "uri": "/client/decode/wasm/built/dav1d/dav1d.wasm",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.517,
+    "status": "200",
+    "bytes": 824,
+    "dest": "empty",
+    "uri": "/client/decode/wasm/build/manifest.sha256",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.517,
+    "status": "200",
+    "bytes": 81,
+    "dest": "empty",
+    "uri": "/wt/s1/dev-transport.json",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.517,
+    "status": "200",
+    "bytes": 2396,
+    "dest": "worker",
+    "uri": "/client/view/view-worker.js",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.517,
+    "status": "304",
+    "bytes": 0,
+    "dest": "empty",
+    "uri": "/series/s1/metadata",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393660.587,
+    "status": "200",
+    "bytes": 639,
+    "dest": "worker",
+    "uri": "/client/paint/settle.js",
+    "ref": "https://127.0.0.1:34362/client/paint/paint-worker.js"
+   },
+   {
+    "t": 1796393660.588,
+    "status": "200",
+    "bytes": 1429,
+    "dest": "worker",
+    "uri": "/client/paint/voi.js",
+    "ref": "https://127.0.0.1:34362/client/paint/paint-worker.js"
+   },
+   {
+    "t": 1796393660.598,
+    "status": "200",
+    "bytes": 2040,
+    "dest": "worker",
+    "uri": "/client/transport/cache.js",
+    "ref": "https://127.0.0.1:34362/client/transport/downloader.js"
+   },
+   {
+    "t": 1796393660.606,
+    "status": "200",
+    "bytes": 983,
+    "dest": "worker",
+    "uri": "/client/decode/xxh3.js",
+    "ref": "https://127.0.0.1:34362/client/transport/cache.js"
+   },
+   {
+    "t": 1796393660.629,
+    "status": "200",
+    "bytes": 3388,
+    "dest": "empty",
+    "uri": "/client/decode/wasm/built/xxh3/xxh3.wasm",
+    "ref": "https://127.0.0.1:34362/client/transport/downloader.js"
+   },
+   {
+    "t": 1796393660.65,
+    "status": "200",
+    "bytes": 534,
+    "dest": "worker",
+    "uri": "/client/decode/frame-buffer.js",
+    "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+   },
+   {
+    "t": 1796393660.88,
+    "status": "200",
+    "bytes": 1566,
+    "dest": "script",
+    "uri": "/client/decode/htj2k.js",
+    "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+   },
+   {
+    "t": 1796393660.893,
+    "status": "200",
+    "bytes": 14535,
+    "dest": "empty",
+    "uri": "/client/decode/wasm/built/openjph/openjph.js",
+    "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+   },
+   {
+    "t": 1796393660.893,
+    "status": "200",
+    "bytes": 78256,
+    "dest": "empty",
+    "uri": "/client/decode/wasm/built/openjph/openjph.wasm",
+    "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+   },
+   {
+    "t": 1796393661.22,
+    "status": "404",
+    "bytes": 548,
+    "dest": "empty",
+    "uri": "/visit-report",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   }
+  ],
+  "status1": "frame 1 of 24 · client ts · delivery view · received 24, exact 0, not exact 0, no digest 24 · routes: av1-webcodecs 24 · codec av1 · renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (software) · fill 654 ms",
+  "direct": {
+   "s1-q8-g8": {
+    "rows": [
+     {
+      "t": 1796393671.349,
+      "status": "200",
+      "bytes": 1940,
+      "dest": "document",
+      "uri": "/?series=s1-q8-g8",
+      "ref": "-"
+     },
+     {
+      "t": 1796393671.383,
+      "status": "200",
+      "bytes": 425,
+      "dest": "empty",
+      "uri": "/series/metadata",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 93,
+      "dest": "empty",
+      "uri": "/wt/dev-transport.json",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 6728,
+      "dest": "script",
+      "uri": "/client/viewer/viewer.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 1728,
+      "dest": "script",
+      "uri": "/client/viewer/pair.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 1644,
+      "dest": "script",
+      "uri": "/client/viewer/screen.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 682,
+      "dest": "script",
+      "uri": "/client/viewer/slider.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 1817,
+      "dest": "script",
+      "uri": "/client/viewer/touch.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 2163,
+      "dest": "script",
+      "uri": "/client/viewer/visit-report.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 3998,
+      "dest": "script",
+      "uri": "/client/transport/consumer.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 7306,
+      "dest": "script",
+      "uri": "/client/view/controller.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 1620,
+      "dest": "script",
+      "uri": "/client/view/store.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 2606,
+      "dest": "script",
+      "uri": "/client/view/view.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 12411,
+      "dest": "script",
+      "uri": "/client/transport/downloader.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 4347,
+      "dest": "script",
+      "uri": "/client/transport/ts/dist/session.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 1641,
+      "dest": "script",
+      "uri": "/client/decode/decoder.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 4112,
+      "dest": "script",
+      "uri": "/client/paint/paint-worker.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.435,
+      "status": "200",
+      "bytes": 1383,
+      "dest": "script",
+      "uri": "/client/viewer/head.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.484,
+      "status": "200",
+      "bytes": 425,
+      "dest": "empty",
+      "uri": "/series/s1-q8-g8/metadata",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.484,
+      "status": "200",
+      "bytes": 93,
+      "dest": "empty",
+      "uri": "/wt/s1-q8-g8/dev-transport.json",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.49,
+      "status": "200",
+      "bytes": 1107,
+      "dest": "script",
+      "uri": "/client/decode/wasm-glue.js",
+      "ref": "https://127.0.0.1:34362/client/viewer/viewer.js"
+     },
+     {
+      "t": 1796393671.49,
+      "status": "200",
+      "bytes": 1106,
+      "dest": "script",
+      "uri": "/client/view/clock.js",
+      "ref": "https://127.0.0.1:34362/client/viewer/viewer.js"
+     },
+     {
+      "t": 1796393671.49,
+      "status": "200",
+      "bytes": 326,
+      "dest": "script",
+      "uri": "/client/decode/depth-cut.js",
+      "ref": "https://127.0.0.1:34362/client/view/controller.js"
+     },
+     {
+      "t": 1796393671.511,
+      "status": "200",
+      "bytes": 1396,
+      "dest": "script",
+      "uri": "/client/decode/av1.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.511,
+      "status": "200",
+      "bytes": 2683,
+      "dest": "script",
+      "uri": "/client/decode/av1-payload.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.511,
+      "status": "200",
+      "bytes": 2018,
+      "dest": "script",
+      "uri": "/client/decode/av1-frame.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.511,
+      "status": "200",
+      "bytes": 1234,
+      "dest": "script",
+      "uri": "/client/decode/av1-dav1d.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.511,
+      "status": "200",
+      "bytes": 3399,
+      "dest": "script",
+      "uri": "/client/decode/av1-webcodecs.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.511,
+      "status": "200",
+      "bytes": 2823,
+      "dest": "script",
+      "uri": "/client/decode/av1-probe.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.511,
+      "status": "200",
+      "bytes": 3446,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/dav1d/dav1d.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.511,
+      "status": "200",
+      "bytes": 238986,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/dav1d/dav1d.wasm",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.561,
+      "status": "200",
+      "bytes": 824,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/build/manifest.sha256",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.561,
+      "status": "200",
+      "bytes": 929,
+      "dest": "empty",
+      "uri": "/series/s1/metadata",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.561,
+      "status": "200",
+      "bytes": 81,
+      "dest": "empty",
+      "uri": "/wt/s1/dev-transport.json",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.561,
+      "status": "200",
+      "bytes": 2396,
+      "dest": "worker",
+      "uri": "/client/view/view-worker.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393671.623,
+      "status": "200",
+      "bytes": 2040,
+      "dest": "worker",
+      "uri": "/client/transport/cache.js",
+      "ref": "https://127.0.0.1:34362/client/transport/downloader.js"
+     },
+     {
+      "t": 1796393671.631,
+      "status": "200",
+      "bytes": 983,
+      "dest": "worker",
+      "uri": "/client/decode/xxh3.js",
+      "ref": "https://127.0.0.1:34362/client/transport/cache.js"
+     },
+     {
+      "t": 1796393671.631,
+      "status": "200",
+      "bytes": 639,
+      "dest": "worker",
+      "uri": "/client/paint/settle.js",
+      "ref": "https://127.0.0.1:34362/client/paint/paint-worker.js"
+     },
+     {
+      "t": 1796393671.631,
+      "status": "200",
+      "bytes": 1429,
+      "dest": "worker",
+      "uri": "/client/paint/voi.js",
+      "ref": "https://127.0.0.1:34362/client/paint/paint-worker.js"
+     },
+     {
+      "t": 1796393671.656,
+      "status": "200",
+      "bytes": 3388,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/xxh3/xxh3.wasm",
+      "ref": "https://127.0.0.1:34362/client/transport/downloader.js"
+     },
+     {
+      "t": 1796393671.69,
+      "status": "200",
+      "bytes": 534,
+      "dest": "worker",
+      "uri": "/client/decode/frame-buffer.js",
+      "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+     },
+     {
+      "t": 1796393671.913,
+      "status": "200",
+      "bytes": 1566,
+      "dest": "script",
+      "uri": "/client/decode/htj2k.js",
+      "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+     },
+     {
+      "t": 1796393671.932,
+      "status": "200",
+      "bytes": 14535,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/openjph/openjph.js",
+      "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+     },
+     {
+      "t": 1796393671.932,
+      "status": "200",
+      "bytes": 78256,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/openjph/openjph.wasm",
+      "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+     },
+     {
+      "t": 1796393671.932,
+      "status": "404",
+      "bytes": 548,
+      "dest": "empty",
+      "uri": "/visit-report",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     }
+    ],
+    "status": "frame 1 of 24 · client ts · delivery view · received 24, exact 0, not exact 0, no digest 24 · routes: av1-webcodecs 24 · codec av1 · renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (software) · fill 755 ms"
+   },
+   "s1": {
+    "rows": [
+     {
+      "t": 1796393682.679,
+      "status": "200",
+      "bytes": 1940,
+      "dest": "document",
+      "uri": "/?series=s1",
+      "ref": "-"
+     },
+     {
+      "t": 1796393682.766,
+      "status": "200",
+      "bytes": 425,
+      "dest": "empty",
+      "uri": "/series/metadata",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 93,
+      "dest": "empty",
+      "uri": "/wt/dev-transport.json",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 6728,
+      "dest": "script",
+      "uri": "/client/viewer/viewer.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 1728,
+      "dest": "script",
+      "uri": "/client/viewer/pair.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 1644,
+      "dest": "script",
+      "uri": "/client/viewer/screen.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 682,
+      "dest": "script",
+      "uri": "/client/viewer/slider.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 1817,
+      "dest": "script",
+      "uri": "/client/viewer/touch.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 2163,
+      "dest": "script",
+      "uri": "/client/viewer/visit-report.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 3998,
+      "dest": "script",
+      "uri": "/client/transport/consumer.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 7306,
+      "dest": "script",
+      "uri": "/client/view/controller.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 1620,
+      "dest": "script",
+      "uri": "/client/view/store.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 2606,
+      "dest": "script",
+      "uri": "/client/view/view.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 12411,
+      "dest": "script",
+      "uri": "/client/transport/downloader.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 4347,
+      "dest": "script",
+      "uri": "/client/transport/ts/dist/session.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 1641,
+      "dest": "script",
+      "uri": "/client/decode/decoder.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 4112,
+      "dest": "script",
+      "uri": "/client/paint/paint-worker.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.774,
+      "status": "200",
+      "bytes": 1383,
+      "dest": "script",
+      "uri": "/client/viewer/head.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.804,
+      "status": "200",
+      "bytes": 929,
+      "dest": "empty",
+      "uri": "/series/s1/metadata",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.815,
+      "status": "200",
+      "bytes": 81,
+      "dest": "empty",
+      "uri": "/wt/s1/dev-transport.json",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.835,
+      "status": "200",
+      "bytes": 1107,
+      "dest": "script",
+      "uri": "/client/decode/wasm-glue.js",
+      "ref": "https://127.0.0.1:34362/client/viewer/viewer.js"
+     },
+     {
+      "t": 1796393682.837,
+      "status": "200",
+      "bytes": 1106,
+      "dest": "script",
+      "uri": "/client/view/clock.js",
+      "ref": "https://127.0.0.1:34362/client/viewer/viewer.js"
+     },
+     {
+      "t": 1796393682.837,
+      "status": "200",
+      "bytes": 326,
+      "dest": "script",
+      "uri": "/client/decode/depth-cut.js",
+      "ref": "https://127.0.0.1:34362/client/view/controller.js"
+     },
+     {
+      "t": 1796393682.839,
+      "status": "200",
+      "bytes": 1566,
+      "dest": "script",
+      "uri": "/client/decode/htj2k.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.854,
+      "status": "200",
+      "bytes": 983,
+      "dest": "script",
+      "uri": "/client/decode/xxh3.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.854,
+      "status": "200",
+      "bytes": 14535,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/openjph/openjph.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.854,
+      "status": "200",
+      "bytes": 78256,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/openjph/openjph.wasm",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.854,
+      "status": "200",
+      "bytes": 3388,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/xxh3/xxh3.wasm",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.883,
+      "status": "200",
+      "bytes": 824,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/build/manifest.sha256",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.883,
+      "status": "200",
+      "bytes": 2396,
+      "dest": "worker",
+      "uri": "/client/view/view-worker.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393682.931,
+      "status": "200",
+      "bytes": 2040,
+      "dest": "worker",
+      "uri": "/client/transport/cache.js",
+      "ref": "https://127.0.0.1:34362/client/transport/downloader.js"
+     },
+     {
+      "t": 1796393682.936,
+      "status": "200",
+      "bytes": 639,
+      "dest": "worker",
+      "uri": "/client/paint/settle.js",
+      "ref": "https://127.0.0.1:34362/client/paint/paint-worker.js"
+     },
+     {
+      "t": 1796393682.936,
+      "status": "200",
+      "bytes": 1429,
+      "dest": "worker",
+      "uri": "/client/paint/voi.js",
+      "ref": "https://127.0.0.1:34362/client/paint/paint-worker.js"
+     },
+     {
+      "t": 1796393682.984,
+      "status": "200",
+      "bytes": 534,
+      "dest": "worker",
+      "uri": "/client/decode/frame-buffer.js",
+      "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+     },
+     {
+      "t": 1796393683.363,
+      "status": "404",
+      "bytes": 548,
+      "dest": "empty",
+      "uri": "/visit-report",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     }
+    ],
+    "status": "frame 1 of 24 · client ts · delivery view · received 24, exact 24, not exact 0, no digest 0 · routes: htj2k 24 · codec htj2k · renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (software) · first picture 462 ms · fill 645 ms"
+   }
+  },
+  "void_": false
+ },
+ "warm": {
+  "listRows": [
+   {
+    "t": 1796393694.76,
+    "status": "200",
+    "bytes": 525,
+    "dest": "document",
+    "uri": "/",
+    "ref": "-"
+   },
+   {
+    "t": 1796393694.802,
+    "status": "200",
+    "bytes": 2141,
+    "dest": "script",
+    "uri": "/client/viewer/list.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.814,
+    "status": "200",
+    "bytes": 1728,
+    "dest": "script",
+    "uri": "/client/viewer/pair.js",
+    "ref": "https://127.0.0.1:34362/client/viewer/list.js"
+   },
+   {
+    "t": 1796393694.827,
+    "status": "200",
+    "bytes": 326,
+    "dest": "script",
+    "uri": "/client/decode/depth-cut.js",
+    "ref": "https://127.0.0.1:34362/client/viewer/pair.js"
+   },
+   {
+    "t": 1796393694.846,
+    "status": "200",
+    "bytes": 19,
+    "dest": "empty",
+    "uri": "/series/index.json",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.862,
+    "status": "200",
+    "bytes": 425,
+    "dest": "empty",
+    "uri": "/series/s1-q8-g8/metadata",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.862,
+    "status": "200",
+    "bytes": 929,
+    "dest": "empty",
+    "uri": "/series/s1/metadata",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 1383,
+    "dest": "empty",
+    "uri": "/client/viewer/head.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 6728,
+    "dest": "empty",
+    "uri": "/client/viewer/viewer.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 1644,
+    "dest": "empty",
+    "uri": "/client/viewer/screen.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 682,
+    "dest": "empty",
+    "uri": "/client/viewer/slider.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 1817,
+    "dest": "empty",
+    "uri": "/client/viewer/touch.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 2163,
+    "dest": "empty",
+    "uri": "/client/viewer/visit-report.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 2606,
+    "dest": "empty",
+    "uri": "/client/view/view.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 2396,
+    "dest": "empty",
+    "uri": "/client/view/view-worker.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 7306,
+    "dest": "empty",
+    "uri": "/client/view/controller.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 1620,
+    "dest": "empty",
+    "uri": "/client/view/store.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 1106,
+    "dest": "empty",
+    "uri": "/client/view/clock.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 3998,
+    "dest": "empty",
+    "uri": "/client/transport/consumer.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 12411,
+    "dest": "empty",
+    "uri": "/client/transport/downloader.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 2040,
+    "dest": "empty",
+    "uri": "/client/transport/cache.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 4347,
+    "dest": "empty",
+    "uri": "/client/transport/ts/dist/session.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 1641,
+    "dest": "empty",
+    "uri": "/client/decode/decoder.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 534,
+    "dest": "empty",
+    "uri": "/client/decode/frame-buffer.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.879,
+    "status": "200",
+    "bytes": 983,
+    "dest": "empty",
+    "uri": "/client/decode/xxh3.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.887,
+    "status": "200",
+    "bytes": 1107,
+    "dest": "empty",
+    "uri": "/client/decode/wasm-glue.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.887,
+    "status": "200",
+    "bytes": 824,
+    "dest": "empty",
+    "uri": "/client/decode/wasm/build/manifest.sha256",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.887,
+    "status": "200",
+    "bytes": 4112,
+    "dest": "empty",
+    "uri": "/client/paint/paint-worker.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.887,
+    "status": "200",
+    "bytes": 639,
+    "dest": "empty",
+    "uri": "/client/paint/settle.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.887,
+    "status": "200",
+    "bytes": 1429,
+    "dest": "empty",
+    "uri": "/client/paint/voi.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.887,
+    "status": "200",
+    "bytes": 1396,
+    "dest": "empty",
+    "uri": "/client/decode/av1.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.887,
+    "status": "200",
+    "bytes": 2683,
+    "dest": "empty",
+    "uri": "/client/decode/av1-payload.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.887,
+    "status": "200",
+    "bytes": 2018,
+    "dest": "empty",
+    "uri": "/client/decode/av1-frame.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.918,
+    "status": "200",
+    "bytes": 1234,
+    "dest": "empty",
+    "uri": "/client/decode/av1-dav1d.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.918,
+    "status": "200",
+    "bytes": 3399,
+    "dest": "empty",
+    "uri": "/client/decode/av1-webcodecs.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.918,
+    "status": "200",
+    "bytes": 2823,
+    "dest": "empty",
+    "uri": "/client/decode/av1-probe.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.918,
+    "status": "200",
+    "bytes": 3446,
+    "dest": "empty",
+    "uri": "/client/decode/wasm/built/dav1d/dav1d.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.918,
+    "status": "200",
+    "bytes": 238986,
+    "dest": "empty",
+    "uri": "/client/decode/wasm/built/dav1d/dav1d.wasm",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.918,
+    "status": "200",
+    "bytes": 1566,
+    "dest": "empty",
+    "uri": "/client/decode/htj2k.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.918,
+    "status": "200",
+    "bytes": 14535,
+    "dest": "empty",
+    "uri": "/client/decode/wasm/built/openjph/openjph.js",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.918,
+    "status": "200",
+    "bytes": 78256,
+    "dest": "empty",
+    "uri": "/client/decode/wasm/built/openjph/openjph.wasm",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393694.918,
+    "status": "200",
+    "bytes": 3388,
+    "dest": "empty",
+    "uri": "/client/decode/wasm/built/xxh3/xxh3.wasm",
+    "ref": "https://127.0.0.1:34362/"
+   }
+  ],
+  "viewerRows": [
+   {
+    "t": 1796393697.994,
+    "status": "200",
+    "bytes": 1906,
+    "dest": "document",
+    "uri": "/?series=s1-q8-g8",
+    "ref": "https://127.0.0.1:34362/"
+   },
+   {
+    "t": 1796393698.067,
+    "status": "200",
+    "bytes": 93,
+    "dest": "empty",
+    "uri": "/wt/s1-q8-g8/dev-transport.json",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393698.067,
+    "status": "304",
+    "bytes": 0,
+    "dest": "empty",
+    "uri": "/series/s1-q8-g8/metadata",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393698.097,
+    "status": "200",
+    "bytes": 81,
+    "dest": "empty",
+    "uri": "/wt/s1/dev-transport.json",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393698.107,
+    "status": "304",
+    "bytes": 0,
+    "dest": "empty",
+    "uri": "/series/s1/metadata",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   },
+   {
+    "t": 1796393698.578,
+    "status": "404",
+    "bytes": 548,
+    "dest": "empty",
+    "uri": "/visit-report",
+    "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+   }
+  ],
+  "status1": "frame 1 of 24 · client ts · delivery view · received 24, exact 0, not exact 0, no digest 24 · routes: av1-webcodecs 24 · codec av1 · renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (software) · fill 756 ms",
+  "direct": {
+   "s1-q8-g8": {
+    "rows": [
+     {
+      "t": 1796393709.166,
+      "status": "200",
+      "bytes": 1906,
+      "dest": "document",
+      "uri": "/?series=s1-q8-g8",
+      "ref": "-"
+     },
+     {
+      "t": 1796393709.26,
+      "status": "200",
+      "bytes": 6728,
+      "dest": "script",
+      "uri": "/client/viewer/viewer.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.26,
+      "status": "200",
+      "bytes": 1728,
+      "dest": "script",
+      "uri": "/client/viewer/pair.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.26,
+      "status": "200",
+      "bytes": 1644,
+      "dest": "script",
+      "uri": "/client/viewer/screen.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.26,
+      "status": "200",
+      "bytes": 682,
+      "dest": "script",
+      "uri": "/client/viewer/slider.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.26,
+      "status": "200",
+      "bytes": 1817,
+      "dest": "script",
+      "uri": "/client/viewer/touch.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.26,
+      "status": "200",
+      "bytes": 2163,
+      "dest": "script",
+      "uri": "/client/viewer/visit-report.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.26,
+      "status": "200",
+      "bytes": 3998,
+      "dest": "script",
+      "uri": "/client/transport/consumer.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.26,
+      "status": "200",
+      "bytes": 7306,
+      "dest": "script",
+      "uri": "/client/view/controller.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.26,
+      "status": "200",
+      "bytes": 1620,
+      "dest": "script",
+      "uri": "/client/view/store.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.26,
+      "status": "200",
+      "bytes": 2606,
+      "dest": "script",
+      "uri": "/client/view/view.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.26,
+      "status": "200",
+      "bytes": 12411,
+      "dest": "script",
+      "uri": "/client/transport/downloader.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.268,
+      "status": "200",
+      "bytes": 4347,
+      "dest": "script",
+      "uri": "/client/transport/ts/dist/session.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.268,
+      "status": "200",
+      "bytes": 1641,
+      "dest": "script",
+      "uri": "/client/decode/decoder.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.268,
+      "status": "200",
+      "bytes": 4112,
+      "dest": "script",
+      "uri": "/client/paint/paint-worker.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.268,
+      "status": "200",
+      "bytes": 1383,
+      "dest": "script",
+      "uri": "/client/viewer/head.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.3,
+      "status": "200",
+      "bytes": 425,
+      "dest": "empty",
+      "uri": "/series/s1-q8-g8/metadata",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.3,
+      "status": "200",
+      "bytes": 93,
+      "dest": "empty",
+      "uri": "/wt/s1-q8-g8/dev-transport.json",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.313,
+      "status": "200",
+      "bytes": 1107,
+      "dest": "script",
+      "uri": "/client/decode/wasm-glue.js",
+      "ref": "https://127.0.0.1:34362/client/viewer/viewer.js"
+     },
+     {
+      "t": 1796393709.314,
+      "status": "200",
+      "bytes": 1106,
+      "dest": "script",
+      "uri": "/client/view/clock.js",
+      "ref": "https://127.0.0.1:34362/client/viewer/viewer.js"
+     },
+     {
+      "t": 1796393709.314,
+      "status": "200",
+      "bytes": 326,
+      "dest": "script",
+      "uri": "/client/decode/depth-cut.js",
+      "ref": "https://127.0.0.1:34362/client/view/controller.js"
+     },
+     {
+      "t": 1796393709.33,
+      "status": "200",
+      "bytes": 1396,
+      "dest": "script",
+      "uri": "/client/decode/av1.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.33,
+      "status": "200",
+      "bytes": 2683,
+      "dest": "script",
+      "uri": "/client/decode/av1-payload.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.33,
+      "status": "200",
+      "bytes": 2018,
+      "dest": "script",
+      "uri": "/client/decode/av1-frame.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.33,
+      "status": "200",
+      "bytes": 1234,
+      "dest": "script",
+      "uri": "/client/decode/av1-dav1d.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.33,
+      "status": "200",
+      "bytes": 3399,
+      "dest": "script",
+      "uri": "/client/decode/av1-webcodecs.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.33,
+      "status": "200",
+      "bytes": 2823,
+      "dest": "script",
+      "uri": "/client/decode/av1-probe.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.33,
+      "status": "200",
+      "bytes": 3446,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/dav1d/dav1d.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.33,
+      "status": "200",
+      "bytes": 238986,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/dav1d/dav1d.wasm",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.386,
+      "status": "200",
+      "bytes": 824,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/build/manifest.sha256",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.386,
+      "status": "200",
+      "bytes": 929,
+      "dest": "empty",
+      "uri": "/series/s1/metadata",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.386,
+      "status": "200",
+      "bytes": 81,
+      "dest": "empty",
+      "uri": "/wt/s1/dev-transport.json",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.386,
+      "status": "200",
+      "bytes": 2396,
+      "dest": "worker",
+      "uri": "/client/view/view-worker.js",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     },
+     {
+      "t": 1796393709.408,
+      "status": "200",
+      "bytes": 639,
+      "dest": "worker",
+      "uri": "/client/paint/settle.js",
+      "ref": "https://127.0.0.1:34362/client/paint/paint-worker.js"
+     },
+     {
+      "t": 1796393709.409,
+      "status": "200",
+      "bytes": 1429,
+      "dest": "worker",
+      "uri": "/client/paint/voi.js",
+      "ref": "https://127.0.0.1:34362/client/paint/paint-worker.js"
+     },
+     {
+      "t": 1796393709.418,
+      "status": "200",
+      "bytes": 2040,
+      "dest": "worker",
+      "uri": "/client/transport/cache.js",
+      "ref": "https://127.0.0.1:34362/client/transport/downloader.js"
+     },
+     {
+      "t": 1796393709.436,
+      "status": "200",
+      "bytes": 983,
+      "dest": "worker",
+      "uri": "/client/decode/xxh3.js",
+      "ref": "https://127.0.0.1:34362/client/transport/cache.js"
+     },
+     {
+      "t": 1796393709.453,
+      "status": "200",
+      "bytes": 3388,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/xxh3/xxh3.wasm",
+      "ref": "https://127.0.0.1:34362/client/transport/downloader.js"
+     },
+     {
+      "t": 1796393709.466,
+      "status": "200",
+      "bytes": 534,
+      "dest": "worker",
+      "uri": "/client/decode/frame-buffer.js",
+      "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+     },
+     {
+      "t": 1796393709.749,
+      "status": "200",
+      "bytes": 1566,
+      "dest": "script",
+      "uri": "/client/decode/htj2k.js",
+      "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+     },
+     {
+      "t": 1796393709.754,
+      "status": "200",
+      "bytes": 14535,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/openjph/openjph.js",
+      "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+     },
+     {
+      "t": 1796393709.759,
+      "status": "200",
+      "bytes": 78256,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/openjph/openjph.wasm",
+      "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+     },
+     {
+      "t": 1796393709.81,
+      "status": "404",
+      "bytes": 548,
+      "dest": "empty",
+      "uri": "/visit-report",
+      "ref": "https://127.0.0.1:34362/?series=s1-q8-g8"
+     }
+    ],
+    "status": "frame 1 of 24 · client ts · delivery view · received 24, exact 0, not exact 0, no digest 24 · routes: av1-webcodecs 24 · codec av1 · renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (software) · fill 618 ms"
+   },
+   "s1": {
+    "rows": [
+     {
+      "t": 1796393720.49,
+      "status": "200",
+      "bytes": 1906,
+      "dest": "document",
+      "uri": "/?series=s1",
+      "ref": "-"
+     },
+     {
+      "t": 1796393720.564,
+      "status": "200",
+      "bytes": 6728,
+      "dest": "script",
+      "uri": "/client/viewer/viewer.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.564,
+      "status": "200",
+      "bytes": 1728,
+      "dest": "script",
+      "uri": "/client/viewer/pair.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.564,
+      "status": "200",
+      "bytes": 1644,
+      "dest": "script",
+      "uri": "/client/viewer/screen.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.564,
+      "status": "200",
+      "bytes": 682,
+      "dest": "script",
+      "uri": "/client/viewer/slider.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.564,
+      "status": "200",
+      "bytes": 1817,
+      "dest": "script",
+      "uri": "/client/viewer/touch.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.564,
+      "status": "200",
+      "bytes": 2163,
+      "dest": "script",
+      "uri": "/client/viewer/visit-report.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.564,
+      "status": "200",
+      "bytes": 3998,
+      "dest": "script",
+      "uri": "/client/transport/consumer.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.564,
+      "status": "200",
+      "bytes": 7306,
+      "dest": "script",
+      "uri": "/client/view/controller.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.564,
+      "status": "200",
+      "bytes": 1620,
+      "dest": "script",
+      "uri": "/client/view/store.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.564,
+      "status": "200",
+      "bytes": 2606,
+      "dest": "script",
+      "uri": "/client/view/view.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.564,
+      "status": "200",
+      "bytes": 12411,
+      "dest": "script",
+      "uri": "/client/transport/downloader.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.572,
+      "status": "200",
+      "bytes": 4347,
+      "dest": "script",
+      "uri": "/client/transport/ts/dist/session.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.572,
+      "status": "200",
+      "bytes": 1641,
+      "dest": "script",
+      "uri": "/client/decode/decoder.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.572,
+      "status": "200",
+      "bytes": 4112,
+      "dest": "script",
+      "uri": "/client/paint/paint-worker.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.572,
+      "status": "200",
+      "bytes": 1383,
+      "dest": "script",
+      "uri": "/client/viewer/head.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.618,
+      "status": "200",
+      "bytes": 929,
+      "dest": "empty",
+      "uri": "/series/s1/metadata",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.619,
+      "status": "200",
+      "bytes": 81,
+      "dest": "empty",
+      "uri": "/wt/s1/dev-transport.json",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.634,
+      "status": "200",
+      "bytes": 1107,
+      "dest": "script",
+      "uri": "/client/decode/wasm-glue.js",
+      "ref": "https://127.0.0.1:34362/client/viewer/viewer.js"
+     },
+     {
+      "t": 1796393720.634,
+      "status": "200",
+      "bytes": 1106,
+      "dest": "script",
+      "uri": "/client/view/clock.js",
+      "ref": "https://127.0.0.1:34362/client/viewer/viewer.js"
+     },
+     {
+      "t": 1796393720.634,
+      "status": "200",
+      "bytes": 326,
+      "dest": "script",
+      "uri": "/client/decode/depth-cut.js",
+      "ref": "https://127.0.0.1:34362/client/view/controller.js"
+     },
+     {
+      "t": 1796393720.634,
+      "status": "200",
+      "bytes": 1566,
+      "dest": "script",
+      "uri": "/client/decode/htj2k.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.635,
+      "status": "200",
+      "bytes": 983,
+      "dest": "script",
+      "uri": "/client/decode/xxh3.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.648,
+      "status": "200",
+      "bytes": 14535,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/openjph/openjph.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.651,
+      "status": "200",
+      "bytes": 78256,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/openjph/openjph.wasm",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.651,
+      "status": "200",
+      "bytes": 3388,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/built/xxh3/xxh3.wasm",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.669,
+      "status": "200",
+      "bytes": 824,
+      "dest": "empty",
+      "uri": "/client/decode/wasm/build/manifest.sha256",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.669,
+      "status": "200",
+      "bytes": 2396,
+      "dest": "worker",
+      "uri": "/client/view/view-worker.js",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     },
+     {
+      "t": 1796393720.707,
+      "status": "200",
+      "bytes": 2040,
+      "dest": "worker",
+      "uri": "/client/transport/cache.js",
+      "ref": "https://127.0.0.1:34362/client/transport/downloader.js"
+     },
+     {
+      "t": 1796393720.72,
+      "status": "200",
+      "bytes": 639,
+      "dest": "worker",
+      "uri": "/client/paint/settle.js",
+      "ref": "https://127.0.0.1:34362/client/paint/paint-worker.js"
+     },
+     {
+      "t": 1796393720.72,
+      "status": "200",
+      "bytes": 1429,
+      "dest": "worker",
+      "uri": "/client/paint/voi.js",
+      "ref": "https://127.0.0.1:34362/client/paint/paint-worker.js"
+     },
+     {
+      "t": 1796393720.772,
+      "status": "200",
+      "bytes": 534,
+      "dest": "worker",
+      "uri": "/client/decode/frame-buffer.js",
+      "ref": "https://127.0.0.1:34362/client/decode/decoder.js"
+     },
+     {
+      "t": 1796393721.186,
+      "status": "404",
+      "bytes": 548,
+      "dest": "empty",
+      "uri": "/visit-report",
+      "ref": "https://127.0.0.1:34362/?series=s1"
+     }
+    ],
+    "status": "frame 1 of 24 · client ts · delivery view · received 24, exact 24, not exact 0, no digest 0 · routes: htj2k 24 · codec htj2k · renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (software) · first picture 478 ms · fill 758 ms"
+   }
+  },
+  "void_": false
+ }
+}
