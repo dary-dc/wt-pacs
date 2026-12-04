@@ -13,7 +13,7 @@ map $sent_http_content_type $revalidate {
 log_format visit_report escape=json '{"at":"$time_iso8601","report":"$request_body"}';
 # Kept: a report, no control byte in it, so escape=json at most doubles it; a day's worst case, deploy/README.md §Visit reports.
 map "$request_method $status|$request_body" $visit_kept {
-    "~^POST 204\|\{\"schema\":1,[^\x00-\x1f]*\}$"  1;
+    "~^POST 204\|\{\"schema\":[12],[^\x00-\x1f]*\}$"  1;
     default                                         0;
 }
 # A POST with an Origin other than the page's own host is another site's.

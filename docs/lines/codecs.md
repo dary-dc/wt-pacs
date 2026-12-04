@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-04 (hardware decode on one screen, the phone's probe on `main`'s path: `../decode/hardware.md` §On one screen, §19); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -16,6 +16,10 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
+  [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
+  paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no
+  blocker. Not merged: the owner's word.
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
@@ -100,6 +104,8 @@ measured, and every result names its fixtures.
 * **Noise detection at ingest** (σ_min, its estimator's timing on the three volumes), then handed to the PCS team.
 * **To a GPU machine or a phone**: hardware decoders' exactness, reduced-depth paint timing, group arms, the view's
   decode speed on a real slow device; HTJ2K's phone runs P1–P3 after A1; the network mode's §6 check.
+  The phone's half of the hardware probe ran 2026-11-22 (one S23, 256 × 256 units: [`../decode/hardware.md`](../decode/hardware.md)
+  §19); owed: the desktop half (Windows, Linux, a Mac), a hardware frame at a view's size, Safari on AV1 hardware, Firefox 160.
 * **The coded sets**: the same bundle digests on two hosts.
 
 ## Waits for the owner

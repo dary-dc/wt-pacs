@@ -10,6 +10,9 @@ DICOM: its members, pinned inside a pinned zip, are decoded with FFmpeg — "lum
 plane, "rgb" converts it bit-exactly to RGB, "png" reads a grey still — and "frames" [first, count]
 keeps that run of each member's frames.
 
+Where the source states a frame rate, metadata.json carries it under the from-DICOM route's names: FrameTime as
+frameTimeMs, CineRate as cineRate, and a video member's container rate as cineRate.
+
 Every source is checked against the set's "provenance" class before its frames are read
 (provenance.py): a lossy or video source is refused unless the set is marked lossy-sourced.
 
@@ -69,24 +72,28 @@ def fetch_archive(spec: dict, out: str) -> zipfile.ZipFile:
     return zipfile.ZipFile(path)
 
 
-def ffmpeg_frames(data: bytes, decode: str) -> np.ndarray:
+def ffmpeg_frames(data: bytes, decode: str) -> tuple[np.ndarray, float | None]:
+    """The member's frames, and its container's frame rate in frames a second (None for a still)."""
     fmt = {"luma": "yuv420p", "rgb": "rgb24", "png": "gray"}[decode]
     probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                            "stream=width,height", "-of", "csv=p=0", "-"], input=data,
+                            "stream=width,height,avg_frame_rate", "-of", "json", "-"], input=data,
                            capture_output=True, check=True).stdout
-    w, h = (int(v) for v in probe.decode().split(",")[:2])
+    stream = json.loads(probe)["streams"][0]
+    w, h = stream["width"], stream["height"]
+    num, den = (int(v) for v in stream["avg_frame_rate"].split("/"))
+    rate = num / den if decode != "png" and num and den else None
     raw = subprocess.run(["ffmpeg", "-v", "error", "-threads", "1", "-i", "-", "-sws_flags",
                           "bicubic+accurate_rnd+full_chroma_int+bitexact", "-f", "rawvideo",
                           "-pix_fmt", fmt, "-"], input=data, capture_output=True, check=True).stdout
     if decode == "luma":
         size = w * h + 2 * ((w + 1) // 2) * ((h + 1) // 2)
         a = np.frombuffer(raw, np.uint8).reshape(-1, size)[:, :w * h]
-        return a.reshape(-1, h, w)
-    return np.frombuffer(raw, np.uint8).reshape(-1, h, w, *((3,) if decode == "rgb" else ()))
+        return a.reshape(-1, h, w), rate
+    return np.frombuffer(raw, np.uint8).reshape(-1, h, w, *((3,) if decode == "rgb" else ())), rate
 
 
 def archive_frames(spec: dict, out: str):
-    """Yields each member's frames, after checking the member against its pin."""
+    """Yields each member's frames with its rate, after checking the member against its pin."""
     zf = fetch_archive(spec, out)
     first, count = spec.get("frames", (0, None))
     for m in spec["members"]:
@@ -94,7 +101,9 @@ def archive_frames(spec: dict, out: str):
         got = hashlib.sha256(data).hexdigest()
         if got != m["sha256"]:
             sys.exit(f"{m['name']}: sha256 {got}, pinned {m['sha256']}")
-        yield from ffmpeg_frames(data, spec["decode"])[first:first + count if count else None]
+        f, rate = ffmpeg_frames(data, spec["decode"])
+        for frame in f[first:first + count if count else None]:
+            yield frame, rate
 
 
 def frames(ds) -> np.ndarray:
@@ -106,7 +115,8 @@ def frames(ds) -> np.ndarray:
 class Archived:
     """What extract() reads from a DICOM header, for an archive's frames."""
 
-    def __init__(self, f: np.ndarray):
+    def __init__(self, f: np.ndarray, rate: float | None):
+        self.CineRate = rate
         self.PixelRepresentation, self.BitsAllocated, self.BitsStored = 0, 8, 8
         self.Rows, self.Columns = f.shape[:2]
         self.SamplesPerPixel = 3 if f.ndim == 3 else 1
@@ -117,8 +127,8 @@ def each_frame(spec: dict, out: str, sources: list):
     if "archive" in spec:
         sources.append(archive_attributes(spec["decode"]))
         check(spec["name"], spec["provenance"], sources[-1])
-        for f in archive_frames(spec, out):
-            yield f, Archived(f)
+        for f, rate in archive_frames(spec, out):
+            yield f, Archived(f, rate)
         return
     for entry in spec["files"]:
         ds = pydicom.dcmread(fetch(entry, out))
@@ -126,6 +136,11 @@ def each_frame(spec: dict, out: str, sources: list):
         check(spec["name"], spec["provenance"], sources[-1])
         for f in frames(ds):
             yield f, ds
+
+
+def rate(header) -> dict:
+    keys = {"frameTimeMs": "FrameTime", "cineRate": "CineRate"}
+    return {k: float(getattr(header, t)) for k, t in keys.items() if getattr(header, t, None) is not None}
 
 
 def extract(spec: dict, out: str) -> None:
@@ -161,6 +176,7 @@ def extract(spec: dict, out: str) -> None:
         "min": int(lo),
         "max": int(hi),
         "photometric": first.PhotometricInterpretation,
+        **rate(first),
         "framesSha256": got,
         "provenance": spec["provenance"],
         "sources": [dict(t) for t in sorted({tuple(a.items()) for a in sources}, key=str)],

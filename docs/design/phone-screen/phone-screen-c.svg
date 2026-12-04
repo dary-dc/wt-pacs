@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1070 422" font-family="system-ui, sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="4.2" y="10.08" font-size="6.7" fill="#222" font-weight="bold">Option C: round buttons over the picture's edge, always shown</text>
+<g transform="translate(4.2,16.8)">
+<rect x="-2.5" y="-2.5" width="156.2" height="315.8" fill="none" stroke="#888" stroke-width="1" rx="6"/>
+<rect x="0.0" y="0.0" width="151.2" height="310.8" fill="#000" />
+<clipPath id="c13"><rect x="0.0" y="57.1" width="151.2" height="196.6"/></clipPath>
+<rect x="0.0" y="57.1" width="151.2" height="196.6" fill="#1c1c1c" />
+<ellipse cx="0.0" cy="155.4" rx="93.7" ry="78.6" fill="#8a8a8a" clip-path="url(#c13)"/>
+<rect x="3.4" y="3.4" width="27.1" height="8.8" fill="#000a" rx="1.5"/>
+<text x="5.5" y="10.1" font-size="5.5" fill="#eee" text-anchor="start" font-weight="normal">48 / 96</text>
+<rect x="3.4" y="14.0" width="30.0" height="8.0" fill="#b00" rx="1.5"/>
+<text x="5.5" y="19.8" font-size="4.6" fill="#fff" text-anchor="start" font-weight="normal">NOT EXACT</text>
+<rect x="121.8" y="3.4" width="26.4" height="8.0" fill="#1a5e2a" rx="1.5"/>
+<text x="123.9" y="9.2" font-size="4.6" fill="#eee" text-anchor="start" font-weight="normal">AV1 view</text>
+<rect x="145.3" y="15.1" width="1.7" height="277.2" fill="#555" rx="2"/>
+<rect x="4.2" y="289.0" width="16.8" height="16.8" fill="#333b" rx="20"/>
+<text x="12.6" y="299.5" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">←</text>
+<rect x="24.4" y="289.0" width="16.8" height="16.8" fill="#333b" rx="20"/>
+<text x="32.8" y="299.5" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">▶</text>
+<rect x="44.5" y="289.0" width="16.8" height="16.8" fill="#333b" rx="20"/>
+<text x="52.9" y="299.5" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">L</text>
+<rect x="64.7" y="289.0" width="16.8" height="16.8" fill="#333b" rx="20"/>
+<text x="73.1" y="299.5" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">W/L</text>
+<rect x="84.8" y="289.0" width="16.8" height="16.8" fill="#333b" rx="20"/>
+<text x="93.2" y="299.5" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">⛶</text>
+<rect x="105.0" y="289.0" width="16.8" height="16.8" fill="#333b" rx="20"/>
+<text x="113.4" y="299.5" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">⋯</text>
+<text x="0.0" y="320.0" font-size="5.0" fill="#aaa" text-anchor="start" font-weight="normal">360×740</text>
+<rect x="0.0" y="307.44" width="25.2" height="3.36" fill="#3a7"/>
+<rect x="25.2" y="307.44" width="25.2" height="3.36" fill="#3a7"/>
+<rect x="50.4" y="307.44" width="25.2" height="3.36" fill="#3a7"/>
+<rect x="75.6" y="307.44" width="25.2" height="3.36" fill="#c93"/>
+<rect x="100.8" y="307.44" width="25.2" height="3.36" fill="#57c"/>
+<rect x="126.0" y="307.44" width="25.2" height="3.36" fill="#444"/>
+<text x="151.2" y="320.0" font-size="4.2" fill="#a60" text-anchor="end" font-weight="normal">the live strip (?strip=1): a fixed 8 px line, the canvas above it</text>
+</g>
+<g transform="translate(168.0,16.8)">
+<rect x="-2.5" y="-2.5" width="178.1" height="389.3" fill="none" stroke="#888" stroke-width="1" rx="6"/>
+<rect x="0.0" y="0.0" width="173.0" height="384.3" fill="#000" />
+<clipPath id="c14"><rect x="0.0" y="79.7" width="173.0" height="225.0"/></clipPath>
+<rect x="0.0" y="79.7" width="173.0" height="225.0" fill="#1c1c1c" />
+<ellipse cx="0.0" cy="192.2" rx="107.3" ry="90.0" fill="#8a8a8a" clip-path="url(#c14)"/>
+<rect x="3.4" y="3.4" width="27.1" height="8.8" fill="#000a" rx="1.5"/>
+<text x="5.5" y="10.1" font-size="5.5" fill="#eee" text-anchor="start" font-weight="normal">48 / 96</text>
+<rect x="3.4" y="14.0" width="30.0" height="8.0" fill="#b00" rx="1.5"/>
+<text x="5.5" y="19.8" font-size="4.6" fill="#fff" text-anchor="start" font-weight="normal">NOT EXACT</text>
+<rect x="143.6" y="3.4" width="26.4" height="8.0" fill="#1a5e2a" rx="1.5"/>
+<text x="145.7" y="9.2" font-size="4.6" fill="#eee" text-anchor="start" font-weight="normal">AV1 view</text>
+<rect x="167.2" y="15.1" width="1.7" height="350.7" fill="#555" rx="2"/>
+<rect x="4.2" y="362.5" width="16.8" height="16.8" fill="#333b" rx="20"/>
+<text x="12.6" y="373.0" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">←</text>
+<rect x="24.4" y="362.5" width="16.8" height="16.8" fill="#333b" rx="20"/>
+<text x="32.8" y="373.0" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">▶</text>
+<rect x="44.5" y="362.5" width="16.8" height="16.8" fill="#333b" rx="20"/>
+<text x="52.9" y="373.0" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">L</text>
+<rect x="64.7" y="362.5" width="16.8" height="16.8" fill="#333b" rx="20"/>
+<text x="73.1" y="373.0" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">W/L</text>
+<rect x="84.8" y="362.5" width="16.8" height="16.8" fill="#333b" rx="20"/>
+<text x="93.2" y="373.0" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">⛶</text>
+<rect x="105.0" y="362.5" width="16.8" height="16.8" fill="#333b" rx="20"/>
+<text x="113.4" y="373.0" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">⋯</text>
+<text x="0.0" y="393.5" font-size="5.0" fill="#aaa" text-anchor="start" font-weight="normal">412×915</text>
+<rect x="0.0" y="380.94" width="28.8" height="3.36" fill="#3a7"/>
+<rect x="28.8" y="380.94" width="28.8" height="3.36" fill="#3a7"/>
+<rect x="57.7" y="380.94" width="28.8" height="3.36" fill="#3a7"/>
+<rect x="86.5" y="380.94" width="28.8" height="3.36" fill="#c93"/>
+<rect x="115.3" y="380.94" width="28.8" height="3.36" fill="#57c"/>
+<rect x="144.2" y="380.94" width="28.8" height="3.36" fill="#444"/>
+</g>
+<g transform="translate(353.6,16.8)">
+<rect x="-2.5" y="-2.5" width="315.8" height="156.2" fill="none" stroke="#888" stroke-width="1" rx="6"/>
+<rect x="0.0" y="0.0" width="310.8" height="151.2" fill="#000" />
+<clipPath id="c15"><rect x="97.2" y="0.0" width="116.3" height="151.2"/></clipPath>
+<rect x="97.2" y="0.0" width="116.3" height="151.2" fill="#1c1c1c" />
+<ellipse cx="97.2" cy="75.6" rx="72.1" ry="60.5" fill="#8a8a8a" clip-path="url(#c15)"/>
+<rect x="3.4" y="3.4" width="27.1" height="8.8" fill="#000a" rx="1.5"/>
+<text x="5.5" y="10.1" font-size="5.5" fill="#eee" text-anchor="start" font-weight="normal">48 / 96</text>
+<rect x="3.4" y="14.0" width="30.0" height="8.0" fill="#b00" rx="1.5"/>
+<text x="5.5" y="19.8" font-size="4.6" fill="#fff" text-anchor="start" font-weight="normal">NOT EXACT</text>
+<rect x="281.4" y="3.4" width="26.4" height="8.0" fill="#1a5e2a" rx="1.5"/>
+<text x="283.5" y="9.2" font-size="4.6" fill="#eee" text-anchor="start" font-weight="normal">AV1 view</text>
+<rect x="304.9" y="15.1" width="1.7" height="117.6" fill="#555" rx="2"/>
+<rect x="4.2" y="18.5" width="16.0" height="16.0" fill="#333b" rx="19"/>
+<text x="12.2" y="28.6" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">←</text>
+<rect x="4.2" y="37.8" width="16.0" height="16.0" fill="#333b" rx="19"/>
+<text x="12.2" y="47.9" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">▶</text>
+<rect x="4.2" y="57.1" width="16.0" height="16.0" fill="#333b" rx="19"/>
+<text x="12.2" y="67.2" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">L</text>
+<rect x="4.2" y="76.4" width="16.0" height="16.0" fill="#333b" rx="19"/>
+<text x="12.2" y="86.5" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">W/L</text>
+<rect x="4.2" y="95.8" width="16.0" height="16.0" fill="#333b" rx="19"/>
+<text x="12.2" y="105.8" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">⛶</text>
+<rect x="4.2" y="115.1" width="16.0" height="16.0" fill="#333b" rx="19"/>
+<text x="12.2" y="125.2" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">⋯</text>
+<text x="0.0" y="160.4" font-size="5.0" fill="#aaa" text-anchor="start" font-weight="normal">740×360  landscape</text>
+<rect x="0.0" y="147.84" width="51.8" height="3.36" fill="#3a7"/>
+<rect x="51.8" y="147.84" width="51.8" height="3.36" fill="#3a7"/>
+<rect x="103.6" y="147.84" width="51.8" height="3.36" fill="#3a7"/>
+<rect x="155.4" y="147.84" width="51.8" height="3.36" fill="#c93"/>
+<rect x="207.2" y="147.84" width="51.8" height="3.36" fill="#57c"/>
+<rect x="259.0" y="147.84" width="51.8" height="3.36" fill="#444"/>
+</g>
+<g transform="translate(677.0,16.8)">
+<rect x="-2.5" y="-2.5" width="389.3" height="178.1" fill="none" stroke="#888" stroke-width="1" rx="6"/>
+<rect x="0.0" y="0.0" width="384.3" height="173.0" fill="#000" />
+<clipPath id="c16"><rect x="125.6" y="0.0" width="133.1" height="173.0"/></clipPath>
+<rect x="125.6" y="0.0" width="133.1" height="173.0" fill="#1c1c1c" />
+<ellipse cx="125.6" cy="86.5" rx="82.5" ry="69.2" fill="#8a8a8a" clip-path="url(#c16)"/>
+<rect x="3.4" y="3.4" width="27.1" height="8.8" fill="#000a" rx="1.5"/>
+<text x="5.5" y="10.1" font-size="5.5" fill="#eee" text-anchor="start" font-weight="normal">48 / 96</text>
+<rect x="3.4" y="14.0" width="30.0" height="8.0" fill="#b00" rx="1.5"/>
+<text x="5.5" y="19.8" font-size="4.6" fill="#fff" text-anchor="start" font-weight="normal">NOT EXACT</text>
+<rect x="354.9" y="3.4" width="26.4" height="8.0" fill="#1a5e2a" rx="1.5"/>
+<text x="357.0" y="9.2" font-size="4.6" fill="#eee" text-anchor="start" font-weight="normal">AV1 view</text>
+<rect x="378.4" y="15.1" width="1.7" height="139.4" fill="#555" rx="2"/>
+<rect x="4.2" y="18.5" width="16.0" height="16.0" fill="#333b" rx="19"/>
+<text x="12.2" y="28.6" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">←</text>
+<rect x="4.2" y="37.8" width="16.0" height="16.0" fill="#333b" rx="19"/>
+<text x="12.2" y="47.9" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">▶</text>
+<rect x="4.2" y="57.1" width="16.0" height="16.0" fill="#333b" rx="19"/>
+<text x="12.2" y="67.2" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">L</text>
+<rect x="4.2" y="76.4" width="16.0" height="16.0" fill="#333b" rx="19"/>
+<text x="12.2" y="86.5" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">W/L</text>
+<rect x="4.2" y="95.8" width="16.0" height="16.0" fill="#333b" rx="19"/>
+<text x="12.2" y="105.8" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">⛶</text>
+<rect x="4.2" y="115.1" width="16.0" height="16.0" fill="#333b" rx="19"/>
+<text x="12.2" y="125.2" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal">⋯</text>
+<text x="0.0" y="182.3" font-size="5.0" fill="#aaa" text-anchor="start" font-weight="normal">915×412  landscape</text>
+<rect x="0.0" y="169.64" width="64.0" height="3.36" fill="#3a7"/>
+<rect x="64.0" y="169.64" width="64.0" height="3.36" fill="#3a7"/>
+<rect x="128.1" y="169.64" width="64.0" height="3.36" fill="#3a7"/>
+<rect x="192.2" y="169.64" width="64.0" height="3.36" fill="#c93"/>
+<rect x="256.2" y="169.64" width="64.0" height="3.36" fill="#57c"/>
+<rect x="320.2" y="169.64" width="64.0" height="3.36" fill="#444"/>
+</g>
+</svg>

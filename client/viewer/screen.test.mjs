@@ -1,9 +1,15 @@
 // node client/viewer/screen.test.mjs — what the page writes of a shown frame says one thing of it.
 import assert from "node:assert/strict";
-import { labelOf, lastError, losslessAskable, markOf, metricsText, overlayText, unfoldOnTap } from "./screen.js";
+import { cacheText, labelOf, lastError, losslessAskable, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "./screen.js";
 
 const lossy = { q: 8, g: 16, depth: 10, bitsStored: 12 };
 const about = { route: "htj2k", wireBytes: 2048, decodeMs: 3 };
+
+/** An address carries each extra turned on, and only those: none on leaves it as it was, whatever else the query holds. */
+const extrasWith = (href, query) => withExtras(href, new URLSearchParams(query));
+assert.equal(extrasWith("/?series=b1", "metrics=1&strip=1&delivery=level"), "/?series=b1&strip=1&metrics=1");
+assert.equal(extrasWith("/", "overlay=1&series=b1"), "/?overlay=1");
+assert.equal(extrasWith("/?series=b1", "strip=0&series=c1"), "/?series=b1");
 
 /** A frame of a series without a label is marked by its check: none when exact, NOT EXACT, or unchecked. */
 assert.deepEqual(markOf({ exact: true, quality: null }), { className: "", text: "" });
@@ -33,13 +39,14 @@ assert.deepEqual(labelOf("optimal"), { className: "optimal", text: "AV1 view" })
 assert.deepEqual(labelOf("asking"), { className: "asking", text: "AV1 view · fetching lossless…" });
 assert.deepEqual(labelOf("lossless"), { className: "lossless", text: "✓ Lossless" });
 assert.deepEqual(labelOf("failed"), { className: "failed", text: "Lossless check failed · AV1 view shown" });
+assert.deepEqual(labelOf("waiting"), { className: "waiting", text: "Not ready · lossless asked again when connected" });
 
 /** No label word claims a quality the view cannot back, nor calls it lossy (visually-lossless 1 and 2, Amendment 1): only the exact frame's says Lossless. */
-for (const q of ["optimal", "asking", "failed"]) assert.doesNotMatch(labelOf(q).text, /optimal|quality|lossy|visually|✓/i);
+for (const q of ["optimal", "asking", "failed", "waiting"]) assert.doesNotMatch(labelOf(q).text, /optimal|quality|lossy|visually|✓/i);
 
 /** The button is there only where a press asks something: never while the exact frame is asked or shown, nor on a series without a pair. */
 for (const q of ["optimal", "failed"]) assert.equal(losslessAskable(q), true);
-for (const q of ["lossless", "asking", null]) assert.equal(losslessAskable(q), false);
+for (const q of ["lossless", "asking", "waiting", null]) assert.equal(losslessAskable(q), false);
 assert.deepEqual(labelOf(null), { className: "", text: "" });
 
 /** A tap unfolds the status bar and the next tap folds it; a mouse click leaves it as it is, so the desktop is unchanged. */
@@ -59,19 +66,55 @@ assert.deepEqual(markOf({ exact: "unchecked", level: 1 }), { className: "level",
 assert.deepEqual(markOf({ exact: true }), { className: "", text: "" });
 
 /**
- * The metrics panel: 1.25 MB of coded frames in the second between two polls is 10.0 Mbit/s; the session's own round trip and loss where
- * the browser counts them (Firefox's `getStats`), else both said uncounted (Chromium 158 has none); the first poll has no bandwidth.
+ * The metrics panel: 1.25 MB of coded frames in the second between two polls is 10.0 Mbit/s, none is *idle*; the session's own round trip
+ * and loss only where the browser counts them (Firefox's `getStats`; Chromium 158 has none); the first poll has no bandwidth.
  */
-const poll = { at: 1000, have: 30, total: 50, decodedAhead: 12, cached: { ahead: 10, decoded: 30 }, fromCache: 3, wireMs: 21.4, decodeMs: 6.6, paintMs: null, arrivals: { bytes: 250_000, frames: 5 }, link: { rttMs: 18.2, packetsSent: 400, packetsLost: 2 } };
+const poll = { at: 1000, have: 30, total: 50, decodedAhead: 12, decodedBehind: 4, cached: { ahead: 10, decoded: 30 }, fromCache: 3, wireMs: 21.4, decodeMs: 6.6, paintMs: null, arrivals: { bytes: 250_000, frames: 5 }, link: { rttMs: 18.2, packetsSent: 400, packetsLost: 2 } };
 const next = { ...poll, at: 2000, arrivals: { bytes: 1_500_000, frames: 30 } };
 assert.equal(metricsText(next, poll), [
-  "window 30 of 50, 12 decoded ahead",
-  "cached 40, 10 of them kept ahead; read from the cache 3",
+  "window: 12 ahead, 4 behind",
   "mean download 21 ms · decode 7 ms · paint –",
-  "in 10.0 Mbit/s · round trip 18 ms · lost 2 of 400 sent",
+  "network: 10.0 Mbit/s · 1.5 MB received · round trip 18 ms · lost 2 of 400 sent",
 ].join("\n"));
-assert.match(metricsText(poll, null), /^in – Mbit\/s/m);
-assert.match(metricsText({ ...next, link: null }, poll), /in 10\.0 Mbit\/s · round trip not counted by this browser · nor loss$/);
-assert.match(metricsText({ ...next, link: null, arrivals: null }, poll), /^in – Mbit\/s/m);
+assert.match(metricsText(poll, null), /^network: – · 0\.3 MB received/m);
+assert.match(metricsText({ ...next, at: 3000, link: null }, next), /network: idle · 1\.5 MB received$/);
+assert.match(metricsText({ ...next, link: null, arrivals: null }, poll), /^network: –$/m);
+assert.equal(cacheText(next), "cached 40; read from the cache 3");
+
+/** The panel: a toggle shows it and the next hides it; shown, it goes 5 s after it came, a touch on it restarts the 5 s, and it comes back folded. */
+{
+  const classes = new Set();
+  const on = {};
+  const panel = { classList: { contains: (c) => classes.has(c), toggle: (c, f) => (f ? classes.add(c) : classes.delete(c)), remove: (c) => classes.delete(c) },
+    addEventListener: (t, f) => (on[t] = f) };
+  const timers = new Map();
+  let id = 0;
+  const later = (f, ms) => (timers.set(++id, { f, ms }), id);
+  const cancel = (t) => timers.delete(t);
+  const fire = () => [...timers.values()].forEach(({ f }) => f());
+  const toggle = panelOn(panel, undefined, { later, cancel });
+  assert.ok(!classes.has("shown"), "hidden at first");
+  toggle();
+  assert.ok(classes.has("shown"), "a tap shows it");
+  assert.deepEqual([...timers.values()].map((t) => t.ms), [5000], "one timer of 5 s");
+  const first = [...timers.keys()];
+  on.pointerdown();
+  assert.equal(timers.size, 1, "a touch on it leaves one timer");
+  assert.notDeepEqual([...timers.keys()], first, "a new one: the 5 s restarted");
+  classes.add("unfolded");
+  fire();
+  assert.ok(!classes.has("shown") && !classes.has("unfolded"), "5 s on, it is gone, folded");
+  assert.equal(timers.size, 0, "and no timer is left");
+  on.pointerdown();
+  assert.equal(timers.size, 0, "a touch where it was hidden starts nothing");
+  toggle();
+  toggle();
+  assert.ok(!classes.has("shown") && timers.size === 0, "the next tap hides it, its timer gone");
+}
+
+/** The slice's number reads the slice under the hand, marked while its picture is not the one painted. */
+assert.equal(numberOf(47, 96, { i: 47 }), "48 / 96");
+assert.equal(numberOf(47, 96, { i: 46 }), "48 / 96 · …");
+assert.equal(numberOf(0, 96, null), "1 / 96 · …");
 
 console.log("screen: ok");

@@ -102,6 +102,18 @@ class DevServer(unittest.TestCase):
         finally:
             dev_server.Handler.visit_reports = None
 
+    def test_visit_reports_of_schema_1_and_2_kept_and_no_other(self):
+        """As the deploy's filter: a page loaded before the step to schema 2 still lands, the current page lands, no other schema does."""
+        kept = Path(self.tmp.name) / "schemas.log"
+        dev_server.Handler.visit_reports = kept
+        try:
+            for schema in (1, 2, 3, 12, 0):
+                self.assertEqual(self.post("/visit-report", b'{"schema":%d,"a":1}' % schema), 204)
+            reports = [dev_server.json.loads(line)["report"] for line in kept.read_text().splitlines()]
+            self.assertEqual(reports, ['{"schema":1,"a":1}', '{"schema":2,"a":1}'])
+        finally:
+            dev_server.Handler.visit_reports = None
+
     def test_the_viewer_is_the_root_page(self):
         """`/` is the viewer, isolated and revalidated like any page."""
         status, headers, body = self.get("/")
