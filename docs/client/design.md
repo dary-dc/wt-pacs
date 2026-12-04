@@ -26,7 +26,7 @@ exact series: a second downloader, one decoder, no fill ── the exact frame �
 | controller | the current frame, the want and its order, the cine clock, the quality label | the view worker |
 | frame store | where a frame comes from: memory, then the downloader; acks a frame once held | the view worker |
 | paint | WebGL2, the VOI table, window, invert, pose | a module of the view worker |
-| pairing | an optimal-quality series and its exact series, refused by name unless of the same source | the page (`viewer/pair.js`) |
+| pairing | an optimal-quality series and its exact series, refused by name unless of the same source; in the page it holds the lossless button, not the first picture | the page (`viewer/pair.js`) and where the demo's series are stored (`scripts/pair-check.mjs`) |
 | load report | *proposed, not built* (#370): a sampled record of a page load, rate 0 by default | the page |
 | safety report | *decided 2026-11-14, not built*: every exactness failure, never sampled | the page |
 | checked as coded | *proposed, not built* (#368): the optimal-quality frame checked against its coded reconstruction | the decoders | the same |
@@ -85,6 +85,7 @@ they start with `../`.
 | The page view stays; which view is the target is decided after the phone runs (*superseded 2026-12-01*: one view, the view worker, row below) | 2026-11-11 | `claude/work-ledger:docs/queue-2026-11-10.md` |
 | The optimal-quality series is always ≤ 10 bits on the product path; the stored form a lab option, never shown | 2026-11-11 | the same |
 | The pairing's same-source check stays, in the ingest, with XXH3 (`sourceFingerprint`) | 2026-11-11 | [`../av1/payload-format.md`](../av1/payload-format.md) §Source fingerprint |
+| A pair is refused where it is stored, with each bundle against its metadata; in the page its check holds the lossless button, not the first picture (the owner's, 2026-12-03) | 2026-12-04 | [`pair-check-place.md`](evidence/pair-check-place.md) |
 | The quality mark: green beside *Optimal quality*, *Lossless* distinct, words always beside the colour; the status line opens by a tap (*corrected 2026-11-30*: the words are *AV1 view*) | 2026-11-11 | [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request |
 | The application loads while the series loads, as when a reader opens a study's URL directly; no listing view | 2026-11-11 | `e5b20cba:docs/lines/optimal-quality.md` §Decisions, afternoon |
 | AV1 tiles wait; HTJ2K with tiles and resolution levels matched to the screen, for DBT and other large matrices, is investigated and compared with this approach (*decided 2026-12-01*: the resolution preview, rows below; tiles still wait) | 2026-11-11 | the same; [`exact-frame-by-htj2k-layout.md`](evidence/exact-frame-by-htj2k-layout.md) |
