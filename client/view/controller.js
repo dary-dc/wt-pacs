@@ -222,7 +222,7 @@ export class Controller {
           if (this.lastPaint?.ms !== undefined) this.#time("paint", this.lastPaint.ms);
           const level = f.info.route === "htj2k-level" ? this.#level : undefined;
           if (this.firstShownMs === null && (f.info.exact === true || level)) this.firstShownMs = drawn - this.issuedAt;
-          this.#emit("shown", { i, exact: f.info.exact, reason: f.info.reason, level, window: d.voi, firstShownMs: this.firstShownMs, quality: this.quality(i, f), about: about(f.info) });
+          this.#emit("shown", { i, exact: f.info.exact, reason: f.info.reason, level, window: d.voi, drawnMs: drawn - this.issuedAt, firstShownMs: this.firstShownMs, quality: this.quality(i, f), about: about(f.info) });
         } catch (e) {
           this.#emit("failed", { scope: "worker", reason: `paint: ${e.message}` });
         }

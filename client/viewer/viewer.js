@@ -7,7 +7,7 @@ import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
 import { labelOf, losslessAskable, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
-import { choice, choose, deviceOf, download, offered, reportOf, send, softwareRenderer } from "/client/viewer/visit-report.js";
+import { choice, choose, deviceOf, download, offered, reportOf, send, shownAt, softwareRenderer } from "/client/viewer/visit-report.js";
 
 const q = new URLSearchParams(location.search);
 const canvas = document.getElementById("view");
@@ -119,7 +119,7 @@ new ResizeObserver(() => {
   document.body.style.setProperty("--bar", `${barEl.getBoundingClientRect().height}px`);
   if (canvas.clientHeight !== before) view?.resize(size());
 }).observe(barEl);
-const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, metrics: null, sending: false, asked: false, polled: false };
+const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, metrics: null, sending: false, asked: false, polled: false };
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
 
 function fail(why) {
@@ -134,7 +134,7 @@ const on = {
   progress: (p) => ((progress = p), status()),
   shown: (s) => {
     shown = s;
-    visit.firstPictureMs ??= s.firstShownMs;
+    shownAt(visit, s);
     const mark = markOf(s);
     markEl.className = mark.className;
     markEl.textContent = mark.text;
@@ -352,7 +352,7 @@ addEventListener("resize", () => view.resize(size()));
 /** The visit report: sent on each hide once the user chose to, while the host keeps reports; the button saves it either way. */
 function visitReport() {
   const page = { frames: n, codec: meta.codec ?? "htj2k", delivery: delivery.name, client: transport.client, fill: fillMode,
-    window: keepAhead ? "v0" : "release", firstPictureMs: visit.firstPictureMs, progress, errors, losslessPresses: visit.losslessPresses };
+    window: keepAhead ? "v0" : "release", firstPictureMs: visit.firstPictureMs, firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses };
   const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, rendererName === "starting" ? null : rendererName);
   return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, metrics: visit.metrics, device });
 }
