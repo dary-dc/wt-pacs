@@ -95,3 +95,26 @@ stamp, which an AV1 view never sets, so it fell back to the dial's own start: wh
 **Run 2, registered here after run 1 and before it ran.** The same cell, with frame 0's paint read from the view's
 ledger (`painted`, now sent by `lab/viewer/levers.js`) as `shown`, and **20 rounds** so that about 8 or more stay
 paired at each delay at run 1's void rate; same rule, same thresholds. Then `MUTANT=1`, 12 rounds, which must tie.
+
+**Run 2, 2026-12-04 10:10–10:22 UTC, `81bf3ba61`** (this cell's harness with the paint read), the same container,
+nothing else running. 19 of 120 visits `VOID`, 0 failed; **16, 10 and 16 rounds paired** at 40, 80 and 160 ms, so the
+rule applies at each delay. *Measured*:
+
+| milestone, ms from the click's navigation | slope today | slope dialling | today − dialling, median at 40 / 80 / 160 ms | dialling earlier |
+| --- | --- | --- | --- | --- |
+| frame 0's last byte at the page | 6.26 rt | 5.29 rt | 50.3 / 99.2 / 165.2 | 42 of 42 paired rounds |
+| frame 0 painted | 6.22 rt | 5.32 rt | 48.4 / 98.9 / 169.9 | 42 of 42 paired rounds |
+
+**The mutant, 10:22–10:30 UTC** (`MUTANT=1`, 12 rounds; 8 of 72 `VOID`, 10, 8 and 11 paired): the dialling link that
+awaits the metadata before its dial **ties** today's open, slopes 6.21 against 6.20 to the last byte and 6.15 against
+5.98 to the paint, the paired sign under 80 % at 40 ms (7 and 6 of 10). The saving is the early dial's, not the
+harness's. Rows: [`run 2`](../../../lab/page-open/rows/list-click-1204-run2.jsonl),
+[`mutant`](../../../lab/page-open/rows/list-click-1204-mutant.jsonl).
+
+**Verdict, by the rule: the dialling link saves round trips** — 0.97 to frame 0's last byte and 0.90 to its paint
+(threshold 0.5), and a fixed time at 40 ms (one sign in 16 of 16 rounds). Theory said one (§2). So it is on wherever the
+list knows its host's trusted port. **Scope**: headless Chromium in a 4-core cloud container, the relay on its own
+core; one synthetic study, 24 frames of 512×512 at Q 8 in groups of 8; the deploy's nginx, TLS and HTTP/2, a certificate
+trusted by key; 100 Mbit/s with no loss at 40–160 ms; a warm HTTP cache and the downloader's cache off. Not measured: a
+phone, a lossy or slow link, a cold first visit, frames from the device's cache, a CA-issued chain, real DBT frame sizes.
+
