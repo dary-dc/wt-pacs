@@ -1,6 +1,6 @@
 /** The visit report: what the page already computed of this visit, sent to the host only by the user's choice, and theirs to download. docs/adr/telemetry-in-production.md */
 
-export const SCHEMA = 1;
+export const SCHEMA = 2;
 /** Where the host keeps reports: a GET answered 204 offers it, a POST is one report. */
 export const ENDPOINT = "/visit-report";
 const CHOICE = "wt-pacs.visit-report";
@@ -45,6 +45,12 @@ export function deviceOf({ userAgent, hardwareConcurrency, deviceMemory, connect
   };
 }
 
+/** Stamps `visit` from a `shown` event: the first picture painted, whatever it is, and the first exact frame painted. */
+export function shownAt(visit, { drawnMs, exact }) {
+  visit.firstPictureMs ??= drawnMs;
+  if (exact === true) visit.firstExactMs ??= drawnMs;
+}
+
 const ms = (x) => (x === null || x === undefined ? null : Math.round(x));
 
 /** This visit's report so far, from the page's own state `page` and the view's last `metrics()` (null before one): its fields, docs/adr/telemetry-in-production.md §8. */
@@ -55,7 +61,7 @@ export function reportOf({ visit, openedAt, at, sent, page, metrics, device }) {
   return {
     schema: SCHEMA, visit, sent, openMs: ms(at - openedAt),
     series: { frames: page.frames, codec: page.codec, delivery: page.delivery, client: page.client, fill: page.fill, window: page.window },
-    firstPictureMs: ms(page.firstPictureMs), fillMs: ms(page.progress.fillMs),
+    firstPictureMs: ms(page.firstPictureMs), firstExactMs: ms(page.firstExactMs), fillMs: ms(page.progress.fillMs),
     frames: { received: page.progress.have, exact: seen.exact, inexact: seen.inexact, unchecked: seen.unchecked, routes: { ...seen.routes } },
     losslessPresses: page.losslessPresses,
     errors,

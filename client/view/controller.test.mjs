@@ -58,6 +58,18 @@ test("a paint's own end times the frame's first paint", async () => {
   assert.equal(c.firstShownMs, 234);
 });
 
+/** Every paint's `shown` carries its draw from the dial's issue, the view's as well as the exact frame's; the first exact stamp stays the exact one's. */
+test("each paint's shown event carries its draw time", async () => {
+  const lossyFrame = (i) => ({ ...frame(i), info: { ...frame(i).info, exact: false } });
+  const { c, events } = rig({ paint: () => ({ uploaded: true, drawn: 1500 }) });
+  c.issuedAt = 1000;
+  c.take(lossyFrame(0));
+  await c.repaint();
+  const shown = events.findLast(([t]) => t === "shown")[1];
+  assert.equal(shown.drawnMs, 500);
+  assert.equal(shown.firstShownMs, null);
+});
+
 /** A display change before the current frame is held does not leave the paint in flight: the frame is painted when it comes. */
 test("a repaint with no frame held does not stop the next paint", async () => {
   const { c, painted } = rig();
