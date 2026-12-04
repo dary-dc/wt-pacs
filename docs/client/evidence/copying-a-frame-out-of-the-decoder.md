@@ -1,0 +1,90 @@
+# What does taking a decoded frame out of the browser's AV1 decoder cost, and what is the cheapest exact way?
+
+**Question** (queue row FRAME-COPY, 2026-12-04): what it costs, in time and in memory, to take a decoded frame out of WebCodecs'
+`VideoDecoder`, and the cheapest exact way to do it. Two measurements were made apart, each for its own end: the time
+(`docs/decode/README.md` §Merge-free protocol: a kept copy buffer R faster in every DBT cell, then retired by its rule on a split
+set), and the memory (`claude/frame-ring:docs/client/evidence/frame-slots.md` §7: the copy buffer, 24.4 MiB a decode, is most of
+what still grows in a cine). This file puts them together on the release's own page.
+
+*Written 2026-12-04 by the session that ran FRAME-COPY. §1–§3 were pushed before any timed run.*
+
+## 1 · Every copy a pixel goes through, on paper
+
+From the code at `c299b0c32` (`claude/release-2026-12-04`): `client/decode/av1-webcodecs.js` `readFrame`, `client/decode/av1-frame.js`
+`begin`/`place`, `client/decode/decoder.js`, `client/paint/paint-worker.js` `upload`. Sizes for `dbts_b1`'s view (2560 × 3328, 10-bit,
+4:0:0 coded with `mono_chrome`, unsplit, unsigned, offset 0), *derived* from those dimensions.
+
+| # | copy | bytes a decode | who needs it | could it go |
+| --- | --- | --: | --- | --- |
+| 0 | the decoder's own picture, a `VideoFrame` until `close()` | 17.04 MB luma + 8.52 MB chroma, in the media pool | the browser | no: the browser's; pooled and reused (frame-slots §7.1: `media` +50 MiB and flat) |
+| 1 | `copyTo` into a **fresh** `ArrayBuffer` of `allocationSize()` | **25.56 MB** (24.4 MiB) written; allocated anew | the luma, by the pack | the **allocation** can go (one buffer kept a decoder); the **chroma's 8.52 MB** cannot: no format holds luma alone and `layout` must name every plane (source below) |
+| 2 | the chroma check (`neutral`) | 8.52 MB read | a stream without `mono_chrome` only | already skipped on a `mono_chrome` stream, which every view is |
+| 3 | the **pack** (`place`): luma read, minus the offset, into a **fresh** frame buffer, the range taken | 17.04 MB read, 17.04 MB written | the frame must outlive the next `copyTo`, and the default window needs its min and max | the write cannot go while the frame is a buffer of its own; on an unsplit unsigned plane with no offset it is a **native copy a row plus a range pass** |
+| 4 | the frame to the view worker | 0 (transferred) | — | — |
+| 5 | `texSubImage2D` of the frame into an `R16UI` texture | 17.04 MB, on a paint only | the GPU | no |
+| 6 | the frame's XXH3 | 0 on a view (views carry no digests) | — | — |
+
+Source for row 1 (WebCodecs, W3C Working Draft, `VideoFrame.copyTo()` and *Compute Layout and Allocation Size*, quoted as
+`docs/client/evidence/reading-grey-from-the-browser-decoder.md` and `docs/decode/README.md` quote them): "If layout is not
+undefined and its length does not equal numPlanes, throw a TypeError"; "If destination.byteLength is less than combinedLayout's
+allocationSize, return a promise rejected with a TypeError."
+
+**So, a decode today** (*derived*): 42.6 MB allocated (the copy buffer 25.56, the frame 17.04), of which 25.56 MB is garbage at
+once; 59.6 MB written by copies 1 and 3. **With one copy buffer kept a decoder**: 17.04 MB allocated (the frame alone), the same
+bytes written, and 25.56 MB held for good by each decoder (three decoders: 76.7 MB).
+
+**What the pack costs, and whether WASM SIMD can pay** (*exploratory*, node 22 on this host, `lab/viewer/frame-copy-pack.mjs`, 15
+runs, medians, one 2560 × 3328 Uint16 plane; not the browser): `place` 28 ms; a native copy (`slice`) 8 ms; a JS range pass alone
+13 ms; native copy plus range 17 ms; allocating and first touching 25.6 MB 8 ms. So the pack as a native copy plus a range pass
+saves about 11 ms of 28. A WASM SIMD pack could at most also shorten the range pass (theory: `i16x8.min_u`/`max_u` at memory speed,
+a few ms), and needs `copyTo` into WASM memory and the frame copied out of it: **its saving is a subset of the native pack's
+region**, so it is built only if the native pack's own gain is resolved (§2's rule). Not built in this row.
+
+**Not an arm: `copyTo` straight into the frame's buffer.** The luma at offset 0 with its stride the width is the frame already
+(copy 3 would be the range pass alone). But the destination must also hold the chroma, so each held frame would carry 8.52 MB it
+never uses (+50 % of the store), unless shrunk after: `ArrayBuffer.prototype.transfer(17 039 360)` took 2–10 ms in node 22
+(*exploratory*), so whether V8 shrinks in place is not shown. A candidate for later, named here so it is not lost.
+
+## 2 · Protocol, pre-registered (2026-12-04, before any timed run)
+
+* **Arms**, every one the product's page at this branch's tip, the lab's `opts`:
+  * **A**: today, `{}`.
+  * **A′**: the same, a second time a round: the A/A.
+  * **B**: one copy buffer kept a decoder, `{"copyBuffer":"kept"}`. A picture borrows it and `av1.js` gives it back once the
+    frame is packed; a read while it is lent allocates a fresh one, so it is never written while a picture views it.
+  * **C**: B and the native pack, `{"copyBuffer":"kept","pack":"native"}`.
+* **Cells**: `dbts_b1-q8-g1` (50 × 2560 × 3328, 10-bit), `dbts_a1-q8-g1-cut` (the cut view of `dbts_a1`), `usb_cine-q8-g8` (an
+  ultrasound clip, 8-bit, groups of 8), each made by `scripts/demo-series.sh` and served by `scripts/demo-pair.sh` on loopback.
+* **Rig**: `lab/viewer/frame-copy.mjs`, a fresh headless Chromium (Playwright's) a load. Each load: the fill; the decodes' mean
+  from `?metrics=1` once the panel has caught up (two polls after the fill, nothing decoding); then a cine of `CINE_S` s with a
+  memory dump of every process by allocator, and the renderer's PSS, every 3 s. Round 0 adds one load a cell and arm under `?post`
+  that posts the SHA-256 of every frame held at the fill's end.
+* **Order**: per round, each set, the four arms rotated by the round and reversed in odd rounds.
+* **Pass M (memory)**: 3 rounds, 90 s cine. Read per load: the renderer's peak PSS in the cine; the peak of
+  `partition_alloc/partitions/array_buffer`; the cine's growth of both over the fill's end.
+* **Pass T (time)**: 8 rounds, no cine. Read per load: the fill (ms, the status line) and the decodes' mean (ms a frame).
+* **Effect**: per round, arm ÷ A paired within the round; the median over rounds, with the rounds' range. No interval is claimed
+  from 3 or 8 rounds.
+* **Exact**: in every cell the four arms' digests of the frames held at the fill's end must be the same, frame by frame, or the
+  run is void. (The unit tests, mutated, cover the rest: `client/decode/av1.test.mjs`.)
+* **A/A**: A′ ÷ A's median decode within 0.95–1.05 in every cell, or the time verdict in that cell is *not resolved*.
+* **Decision**:
+  * **B becomes the default** if in every cell its median peak PSS is not above A's by more than 25.6 MB × 3 decoders (the buffers
+    it keeps, 77 MB) and, on `dbts_b1`, its cine's `array_buffer` growth is at most half of A's; and its median decode ÷ A and fill
+    ÷ A are ≤ 1.03 in every cell where the A/A resolves.
+  * **C becomes the default over B** if C ÷ B's median decode is ≤ 0.97 on both DBT cells and ≤ 1.03 on the clip, its fill ÷ B ≤
+    1.03 everywhere.
+  * **A WASM SIMD pack is worth building** only if C ÷ B is resolved and ≤ 0.97 (a pack that matters at all).
+  * **The fixed slots are worth another look** if B's `array_buffer` growth in the cine on `dbts_b1` is under 64 MiB
+    (frame-slots §7.4's condition: the decode then allocates nothing per frame but the frame).
+* **Host**: say where it saturates if measured; claim nothing for phones. The phone's cell is §4's command.
+
+## 3 · Results
+
+*Not yet run.*
+
+## 4 · The phone's cell, ready (not run here)
+
+## 5 · Fixtures and limits
+
+## 6 · In plain words
