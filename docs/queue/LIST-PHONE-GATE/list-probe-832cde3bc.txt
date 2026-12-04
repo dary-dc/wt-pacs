@@ -1,0 +1,47 @@
+list-probe.mjs on claude/list-phone at 832cde3bc, 2026-12-04 15:21 UTC (measured; headless Chromium 158 from the host, touch emulated at 412x915 and 360x740, a desktop at 1200x800).
+Fixture: series-check.mjs's own host (its lines up to the browser, verbatim, ROOT from REPO): one --root series-server on loopback with grey-5, grey3, the study fam (exact, level series, two AV1 views whose metadata alone names them) and the refused pair ref / ref-q8-g8; 8 links on the list. Limits: synthetic 160x160 frames, loopback, no real phone, no long id or error row (LIST-PHONE-REVIEW's).
+Run: REPO=<clone> SHOTS=<dir> NODE_PATH=$(npm root -g) node list-probe.mjs
+series-check.mjs on the same tip: passes ("each linking back to the list").
+ok   412x915: the three checkboxes shown
+ok   412x915: none on, 8 links carry no extra (/?series=fam-q8-g1, /?series=fam-q8-g8…)
+ok   412x915: the address after two boxes: ?strip=1&overlay=1
+ok   412x915: every link carries strip and overlay alone (/?series=fam-q8-g1&strip=1&overlay=1)
+ok   412x915: the links otherwise unchanged
+ok   412x915: a reload keeps them: strip=true metrics=false overlay=true
+ok   412x915: the viewer's way back: /?strip=1&overlay=1
+ok   412x915: the strip shown in the viewer
+ok   412x915: the overlay shown in the viewer (panel hidden)
+ok   412x915: the live numbers not shown
+ok   412x915: back on the list: ?strip=1&overlay=1, strip=true metrics=false overlay=true
+ok   412x915: an address with other keys: links carry metrics alone (/?series=fam-q8-g1&metrics=1)
+ok   412x915: all off again: links as at first, address ""
+ok   412x915: no page error
+ok   360x740: the three checkboxes shown
+ok   360x740: none on, 8 links carry no extra (/?series=fam-q8-g1, /?series=fam-q8-g8…)
+ok   360x740: the address after two boxes: ?strip=1&overlay=1
+ok   360x740: every link carries strip and overlay alone (/?series=fam-q8-g1&strip=1&overlay=1)
+ok   360x740: the links otherwise unchanged
+ok   360x740: a reload keeps them: strip=true metrics=false overlay=true
+ok   360x740: the viewer's way back: /?strip=1&overlay=1
+ok   360x740: the strip shown in the viewer
+ok   360x740: the overlay shown in the viewer (panel hidden)
+ok   360x740: the live numbers not shown
+ok   360x740: back on the list: ?strip=1&overlay=1, strip=true metrics=false overlay=true
+ok   360x740: an address with other keys: links carry metrics alone (/?series=fam-q8-g1&metrics=1)
+ok   360x740: all off again: links as at first, address ""
+ok   360x740: no page error
+ok   1200x800: the three checkboxes shown
+ok   1200x800: none on, 8 links carry no extra (/?series=fam-q8-g1, /?series=fam-q8-g8…)
+ok   1200x800: the address after two boxes: ?strip=1&overlay=1
+ok   1200x800: every link carries strip and overlay alone (/?series=fam-q8-g1&strip=1&overlay=1)
+ok   1200x800: the links otherwise unchanged
+ok   1200x800: a reload keeps them: strip=true metrics=false overlay=true
+ok   1200x800: the viewer's way back: /?strip=1&overlay=1
+ok   1200x800: the strip shown in the viewer
+ok   1200x800: the overlay shown in the viewer (desktop)
+ok   1200x800: the live numbers not shown
+ok   1200x800: back on the list: ?strip=1&overlay=1, strip=true metrics=false overlay=true
+ok   1200x800: an address with other keys: links carry metrics alone (/?series=fam-q8-g1&metrics=1)
+ok   1200x800: all off again: links as at first, address ""
+ok   1200x800: no page error
+exit 0
