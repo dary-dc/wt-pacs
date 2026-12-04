@@ -94,9 +94,12 @@ exact series that is not HTJ2K, is not of the same source (another frame count, 
 `signed`, or a `sourceFingerprint` missing from either or not the same, [`docs/av1/payload-format.md`](../docs/av1/payload-format.md) §Source fingerprint), is read otherwise (another `photometric`,
 `rescale` or `perFrame`), or has no XXH3-64 digest for each frame, since a frame without one could
 then not be called lossless: a digest proves a frame is its own series', not that the series is this one's source.
-The pair is fetched and checked while the optimal-quality series dials: its frames may arrive first, but none is painted
-or labelled before the check passes (`Controller`'s `paintAfter`, in either view); a refused pair is said by name, the
-session closed, and nothing painted (*corrected 2026-11-24*: the refusal came before anything dialled). A
+The pair is fetched and checked while the optimal-quality series dials, and its frames are painted as they come, since
+the view claims nothing exact; the **lossless** button waits for the check, and a refused pair is said by name on the
+status line, the view left as it is and no button offered (*changed 2026-12-04*: nothing was painted before the check,
+and before 2026-11-24 nothing dialled; [`docs/client/evidence/pair-check-place.md`](../docs/client/evidence/pair-check-place.md)).
+`scripts/demo-series.sh` leaves out, by name, a view whose pair the page would refuse and a bundle whose own metadata
+names another series than the file beside it (`scripts/pair-check.mjs`, the page's `checkPair`). A
 second downloader, one decoder and no fill, dials it once the optimal-quality series is connected, in either view. The
 **lossless** button, or `l`, asks the controller for the current slice exact, and **a slice asked exact has one
 picture from then on, the exact one** (*changed 2026-12-03*, queue 2026-11-30 Amendment 13: the exact frame was held
@@ -320,7 +323,7 @@ the frames are now held and painted in the view worker, and the path below is ot
                               ── /series/<exactSeries>/metadata  /wt/<exactSeries>/dev-transport.json  (its exact series)
         │
  viewer/head.js            fetches the metadata and transport file, preloads the codec's code
- viewer/viewer.js          pair.js: pairOf + checkPair while the first dials; nothing painted before it passes
+ viewer/viewer.js          pair.js: pairOf + checkPair while the first dials; the lossless button waits for it
         │                                            │
         ▼ optimal-quality series (AV1)               ▼ exact series (HTJ2K), dialled once the first is connected
  transport/consumer.js     DownloaderClient          DownloaderClient: no fill, one decoder
@@ -720,12 +723,13 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
     was last touched (`viewer/screen.js` `panelOn`). A **tap** (`viewer/touch.js`) is one finger, no second one while it was down, that
     never strayed 8 CSS px from where it landed (the largest distance, not the one at the lift), stepped no slice and lifted within
     400 ms; a scroll, down and back, a sideways swipe, a push past an end, a hold and a pinch are not, and leave the panel as it is. A tap
-    in slice mode pauses cine, as any finger landing; in window mode it may nudge window and level by under 8 px.
+    in slice mode pauses cine, as any finger landing; in window mode it may nudge window and level by under 8 px. A tap presses
+    nothing in the panel it brings up: the canvas cancels its `touchend`, so no click lands on the control now under the finger.
   * **Always over the picture**: the slice's number top left, `48 / 96`, marked `· …` while the slice under the hand is not yet the one
     painted; *NOT EXACT*, *no digest* and the level mark under it, `?metrics=1` under them; the quality label top right; the slider.
   * **No gesture zooms the page**: `touch-action: none` on the page, not the canvas alone; taps still press.
   * **The strip's line** (`?strip=1`) is fixed along the bottom edge, the panel above it; **the report's question** sits at a fixed
-    place above where the panel shows.
+    place above where the panel shows, and waits unseen while the panel is shown, which can be taller.
   * Not built: the first visit's hint, "tap the picture for its controls"; a label over the picture while one finger moves window
     and level (the finger button, in the panel, says it).
 * **The status line.** It shows the frame, the client, frames received, exact, not exact and *no digest*, the frames per route, the
@@ -734,8 +738,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   (`viewer/screen.js` `unfoldOnTap`). On a screen 600 CSS px wide or less the folded bar wraps: the status line a row of its own above the
   controls, which wrap below as they fit, and the picture, the strip's line, the slider and the report's question end where the bar starts
   (`--bar`, its height, set by `viewer.js` while folded; unfolded, the bar lies over the picture as before). A series with an exact one
-  keeps the *lossless* button's place while the button is hidden (`body.paired`, set before the first paint), so passing a slice asked
-  lossless never moves the picture. Wider, the bar is one line as before. On a touch screen the bar is the panel above instead.
+  keeps the *lossless* button's place while the button is hidden (`body.paired`, set as the page starts, from the series' own
+  metadata, whatever the pair's check later says), so neither passing a slice asked lossless nor the check settling moves the picture. Wider, the bar is one line as before. On a touch screen the bar is the panel above instead.
 * **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
   in the view worker). The window's frames held of those it wants and how many lie decoded ahead in the reading
   direction (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the frames the

@@ -119,6 +119,7 @@ run 1 node client/viewer/list.test.mjs
 run 1 node client/viewer/pair.test.mjs
 run 1 node client/viewer/pair-source.test.mjs
 run 1 node client/viewer/fullscreen.test.mjs
+run 1 node scripts/pair-check.test.mjs
 run 1 node client/viewer/screen.test.mjs
 run 1 node client/viewer/strip.test.mjs
 run 1 node client/viewer/slider.test.mjs

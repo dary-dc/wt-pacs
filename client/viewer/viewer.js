@@ -83,8 +83,9 @@ async function delivered(name, fellBack) {
   return { name, meta: m, transport, transportFile: at.transport };
 }
 const n = meta.frameCount;
-// An optimal-quality series is shown at optimal quality, each frame exact on request from its exact series; fetched while
-// the session dials, nothing painted before its check passes.
+// An optimal-quality series is shown at optimal quality, each frame exact on request from its exact series, fetched and
+// checked while the session dials; the lossless button waits for the check, the first picture does not:
+// docs/client/evidence/pair-check-place.md.
 const pairing = (async () => {
   const p = pairOf(meta);
   if (!p) return null;
@@ -93,14 +94,13 @@ const pairing = (async () => {
     return r.json();
   })));
   checkPair(meta, exactMeta);
+  boot.pair = now();
   return { ...p, meta: exactMeta, transport: exactTransport };
 })();
-// A failed check holds every paint for good.
-// Before the first paint, so the phone's bar takes its paired shape before any picture.
-const paintAfter = pairing.then((p) => {
-  boot.pair = now();
-  document.body.classList.toggle("paired", Boolean(p));
-}, () => new Promise(() => {}));
+// Handled here too: a refusal usually settles while the session dials, and is reported after it.
+pairing.catch(() => {});
+// From the start, whatever the check later says, so the phone's bar never changes shape after the first picture.
+document.body.classList.toggle("paired", Boolean(pairOf(meta)));
 const fillMode = q.get("fill") !== "0";
 const transport = delivery.transport ? { ...delivery.transport, client: lab.transport.client, module: lab.transport.module } : lab.transport;
 // Absolute: the downloader's worker would resolve a relative URL against its own script.
@@ -164,8 +164,7 @@ function unshown(quality) {
 const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 });
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, paintAfterPair: true, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
-paintAfter.then(() => view.paired());
+view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
 
 /** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
 function showQuality({ quality, about }) {
@@ -232,11 +231,11 @@ try {
   throw e;
 }
 
+// A refused pair leaves the view, the reason on the status line and no lossless button.
 const pair = await pairing.catch((e) => {
   fail(e.message);
   hooks?.report({ error: e.message });
-  view.close();
-  throw e;
+  return null;
 });
 sliceEl.hidden = false;
 if (pair) connectExact();
@@ -361,6 +360,8 @@ touchOn(canvas, document.getElementById("finger"), {
   level: { from: (x, y) => dragFrom(x, y, false), to: dragTo }, pose: () => pose, setPose: (p) => ((pose = p), display()),
   tapped: tapMode ? panelOn(barEl) : undefined,
 });
+// A tap's own click would press the control it brings up under the finger: client/README.md §The viewer, *A touch screen*.
+if (tapMode) canvas.addEventListener("touchend", (e) => e.preventDefault());
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("resize", () => view.resize(size()));
 

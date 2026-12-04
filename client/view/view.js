@@ -29,10 +29,9 @@ export class View {
 
   /**
    * `emit(type, event)` hears renderer, progress, shown, withheld `{i, reason}` and failed `{scope: frame | series | cache | worker, reason}`.
-   * `lab`, none in the product: lab/viewer/levers.js names its fields.
+   * `lab`, none in the product: lab/viewer/levers.js names its fields. `booted`, from `View.boot()`.
    */
-  /** `booted`, from `View.boot()`; `paintAfterPair`: nothing is painted until `paired()`. */
-  constructor(booted, canvas, { meta, fillMode, keepAhead = false, size, emit, paintAfterPair = false, lab = {} }) {
+  constructor(booted, canvas, { meta, fillMode, keepAhead = false, size, emit, lab = {} }) {
     const { watch, settle, check } = lab;
     this.#n = meta.frameCount;
     this.#worker = booted;
@@ -52,7 +51,7 @@ export class View {
       else r.resolve(data.value);
     };
     const offscreen = canvas.transferControlToOffscreen();
-    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, fillMode, keepAhead, size, paintAfterPair, lab: { settle, check } }, [offscreen]);
+    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, fillMode, keepAhead, size, lab: { settle, check } }, [offscreen]);
     this.#emit = emit;
     this.#watch = watch;
     if (booted.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);
@@ -110,10 +109,6 @@ export class View {
       this.#replies.set(id, { resolve, reject });
       this.#worker.postMessage({ kind, id, ...args }, transfer);
     });
-  }
-
-  paired() {
-    this.#worker.postMessage({ kind: "paired" });
   }
 
   show(i) {

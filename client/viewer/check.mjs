@@ -274,10 +274,19 @@ async function barOnPhones(name, url) {
       for (let d = 4; d <= 40; d += 4) await touch("touchMove", [[cx - d, cy], [cx + 40 + d, cy]]);
       await touch("touchEnd", []);
       say(at, await shown(), "a pinch hid the panel");
+      const cine = await tab.evaluate(() => { const b = document.getElementById("cine").getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+      const cineText = () => tab.textContent("#cine");
       await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
       say(at, !(await shown()), "a second tap did not hide the panel");
       const after = await picture();
       say(at, before === during && during === after, `the picture's box moved: ${before}, panel shown ${during}, hidden ${after}`);
+      // A tap on the picture where cine will appear brings the panel and presses nothing.
+      const played = await cineText();
+      await tab.touchscreen.tap(...cine);
+      await tab.waitForTimeout(300);
+      say(at, (await shown()) && (await cineText()) === played, `a tap where cine appears: panel ${await shown()}, cine "${played}" then "${await cineText()}"`);
+      if (await tab.evaluate(() => document.getElementById("cine").textContent.startsWith("❚❚"))) await tab.click("#cine");
+      await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
       // Full screen from the panel, and back; then the screen turned with the panel shown.
       await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
       await tab.tap("#full");

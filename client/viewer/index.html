@@ -81,6 +81,8 @@
   body.tap #status { order: -2; flex: 1 1 100%; color: #aaa; font-size: 12px; }
   body.tap #strip { bottom: var(--bottom) !important; }
   body.tap #ask { bottom: calc(var(--edge) + 64px + 0.6em); }
+  /* The panel can outgrow the 64 px the question clears: the question waits while it is shown, never covering a control. */
+  body.tap #bar.shown ~ #ask { visibility: hidden; }
   #number { position: absolute; top: calc(0.6em + var(--top)); left: calc(0.6em + var(--left)); padding: 0.1em 0.4em; border-radius: 4px; background: #0007; color: #fff;
     font-variant-numeric: tabular-nums; text-shadow: 0 0 2px #000, 0 1px 3px #000; }
   body.tap #slice { appearance: none; background: none; }
