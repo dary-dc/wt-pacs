@@ -283,12 +283,12 @@ async function fullScreen(name, url) {
     }));
     const before = await state();
     await tab.keyboard.press("f");
-    await tab.waitForFunction(() => document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
+    await tab.waitForFunction(() => document.getElementById("full").getAttribute("aria-pressed") === "true", null, { timeout: 5000 }).catch(() => {});
     const inside = await state();
     const at = `${name}, full screen at 412 px`;
     say(at, inside.full && inside.pressed === "true", `f left the page out of full screen (${JSON.stringify(inside)})`);
     say(at, inside.slice === before.slice && inside.received === before.received, `slice ${before.slice} and ${before.received} received became ${inside.slice} and ${inside.received}`);
-    await tab.evaluate(() => document.exitFullscreen());
+    await tab.evaluate(() => document.fullscreenElement && document.exitFullscreen());
     await tab.waitForFunction(() => document.getElementById("full").getAttribute("aria-pressed") === "false", null, { timeout: 5000 }).catch(() => {});
     say(at, (await state()).pressed === "false", "left by the browser, the control still reads full screen");
     await context.close();
@@ -297,7 +297,8 @@ async function fullScreen(name, url) {
     await without.addInitScript(() => Object.defineProperty(Document.prototype, "fullscreenEnabled", { get: () => false }));
     const bare = await without.newPage();
     await bare.goto(url);
-    await bare.waitForFunction(() => /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
+    // The control starts hidden in the page and is wired once the session has dialled: wait for the slider, shown then.
+    await bare.waitForFunction(() => !document.getElementById("slice").hidden, null, { timeout: 30000 });
     say(`${name}, a browser without full screen`, await bare.evaluate(() => document.getElementById("full").hidden), "the control is shown");
     await without.close();
   } finally {
