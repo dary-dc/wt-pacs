@@ -1,0 +1,31 @@
+# REPORT-FIRST-PICTURE-FIX-REVIEW, 2026-12-04 ~09:27 UTC, claude/report-first-picture at b2a80b61e, one container, loopback.
+# nginx 1.24.0 (Ubuntu package, installed for this run) from deploy/nginx/wt-pacs.conf.template with VISIT_REPORT = deploy/nginx/visit-report.conf
+# (placeholders substituted by a Python replace, envsubst absent; root and the log path moved to a temp dir), port 8765;
+# server/dev-server.py --port 8799 --visit-reports <file>. Each: curl -X POST --data-binary '{"schema":N,"a":1}' /visit-report.
+port 8765 schema 1 -> 204
+port 8765 schema 2 -> 204
+port 8765 schema 3 -> 204
+port 8765 schema 12 -> 204
+port 8765 schema 0 -> 204
+port 8799 schema 1 -> 204
+port 8799 schema 2 -> 204
+port 8799 schema 3 -> 204
+port 8799 schema 12 -> 204
+port 8799 schema 0 -> 204
+nginx kept:
+{"at":"2026-12-04T09:27:26+00:00","report":"{\"schema\":1,\"a\":1}"}
+{"at":"2026-12-04T09:27:26+00:00","report":"{\"schema\":2,\"a\":1}"}
+dev kept:
+{"at": "2026-12-04T09:27:26+00:00", "report": "{\"schema\":1,\"a\":1}"}
+{"at": "2026-12-04T09:27:26+00:00", "report": "{\"schema\":2,\"a\":1}"}
+
+# Mutants of the dev server's filter "schema":[12], against
+# python3 server/dev-server.test.py DevServer.test_visit_reports_of_schema_1_and_2_kept_and_3_not
+1        FAILED (failures=1)   killed
+[2]      FAILED (failures=1)   killed
+[123]    FAILED (failures=1)   killed
+[1-9]    FAILED (failures=1)   killed
+\d       FAILED (failures=1)   killed
+[12]\d*  OK                    survives (keeps 12, 20..29)
+[0-2]    OK                    survives (keeps 0)
+# Unmutated: python3 server/dev-server.test.py -> Ran 16 tests, OK.
