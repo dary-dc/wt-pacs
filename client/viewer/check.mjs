@@ -482,7 +482,7 @@ function judge(name, r, requests, codec, decoder) {
   for (const b of r.readbacks ?? []) say(!b.error && b.worst === 0, `frame ${b.i} at zoom 1 differs from the CPU reference: ${b.error ?? `worst |Δ| ${b.worst}`}`);
   if (process.argv.includes("--cine")) say(r.cine >= 3, `the cine showed ${r.cine} frames in 1.5 s`);
   if (STRIP) say(r.strip?.text === `${want} ready to show · 0 on this device · 0 on the way · ${r.n - want} not asked for · of ${r.n}`
-    && r.strip.counts === `${want} ready 0 kept 0 coming ${r.n - want} not asked of ${r.n}` && !r.strip.hidden && r.strip.drawn && r.strip.height <= 8 && r.strip.clear,
+    && r.strip.counts === `${want} memory 0 cache 0 coming ${r.n - want} not asked` && !r.strip.hidden && r.strip.drawn && r.strip.height <= 8 && r.strip.clear,
   `the strip: ${JSON.stringify(r.strip)}`);
   const held = r.metrics?.match(/^window: (\d+) ahead, (\d+) behind$/m);
   if (METRICS) say(held && Number(held[1]) + Number(held[2]) + 1 === r.n && /^network: (idle|\d+\.\d Mbit\/s) · \d+\.\d MB received/m.test(r.metrics) && /mean download \d+ ms · decode \d+ ms · paint \d+ ms/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);

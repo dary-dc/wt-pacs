@@ -763,8 +763,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   view's store, so it paints without a decode), **on this device** (the downloader's cache keeps its coded bytes),
   **on the way** (in the store's last want and not yet here), **not asked for**. Colour and height both say it,
   readier taller (2, 4, 6 and 8 px), so it reads without colour and in a screen shared at low quality; a white mark
-  edged in black is the reader's place. The four counts, each frame counted once, of the series, sit in the bar in short
-  words (*ready*, *kept*, *coming*, *not asked*); a pointer over the line or the counts shows them in full, and a tap on
+  edged in black is the reader's place. The four counts, each frame counted once, sit in the bar, on a touch screen just above
+  the line and always seen with it, in short words (*memory*, *cache*, *coming*, *not asked*); a pointer over the line or the counts shows them in full, and a tap on
   either unfolds the bar and spells them out, wrapped within the screen, the line moved above the unfolded bar. The states are the client's own:
   `controller.strip()` in the view worker reads the store, its owed misses (`store.owed`) and the consumer's `kept`,
   which the downloader tells at the open (what an earlier visit left), on each write (as the store took it) and on

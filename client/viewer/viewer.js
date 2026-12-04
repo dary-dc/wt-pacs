@@ -30,6 +30,8 @@ document.body.classList.toggle("strip", q.get("strip") === "1");
 /** Chosen once, before the view is sized: a touch screen's controls come on a tap, a desktop keeps its bar. docs/design/phone-screen.md §4 A */
 const tapMode = matchMedia("(pointer: coarse)").matches;
 document.body.classList.toggle("tap", tapMode);
+// Seen whenever the strip is, not only with the panel: over the strip, out of the bar.
+if (tapMode) document.body.append(document.getElementById("counts"));
 // Only a host of several series opens one by `?series=`, and its `/` is their list.
 document.getElementById("list").hidden = !q.has("series");
 document.getElementById("list").href = withExtras("/", q);
