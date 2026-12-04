@@ -1,0 +1,7 @@
+RELEASE-1204 small commits and their mutants, 2026-12-04, on claude/release-2026-12-04 (one 4-core cloud container, headless Chromium on SwiftShader).
+5f66c754a LOSSLESS-LOST-FIX-REVIEW M1: new controller test fails without the one line ("slice 2 waited behind the press on 5", 71/72); with it 72/72.
+d3b0f4093 REPORT-FIRST-PICTURE-FIX-REVIEW N1: filter mutants [12]\d* and [0-2] pass the old test (OK) and fail the new one (FAILED failures=1 each).
+15d4c1054 CLIP-RATE-REVIEW m1: fetch_data_test.py 4/4 cases right after the change (the review showed the old and new guard equivalent: the "" case dead).
+1b02d356b CLIP-RATE-REVIEW m3: a skip message only; nothing to mutate.
+7ef7e3199 PHONE-SCREEN-FIX-REVIEW m1: a sentence in a design page; nothing to mutate. That commit also carried the check.mjs and fetch_data.py edits by mistake; 82b64dbee takes them back and each lands in its own commit.
+FULL-SCREEN-REVIEW M1 (check.mjs --phones on the gate's grey series): passes 4 of 4 on the change; with the Escape guard deleted from viewer.js it fails "Escape in full screen reset the zoomed picture". That mutant run also failed once "the bar at 412 px: the picture is 682 px high without the full-screen control and 678 with it"; 3 clean reruns after it did not, so recorded as seen once, not a finding of this change.
