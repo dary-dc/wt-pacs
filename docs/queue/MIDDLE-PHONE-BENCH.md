@@ -1,8 +1,15 @@
-state: started
+state: done
 started: 2026-12-04 01:47 UTC
-heartbeat: 2026-12-04 02:03 UTC
+heartbeat: 2026-12-04 02:06 UTC
 by: BTJTQWHx
-outputs: claude/middle-phone-bench (from claude/phone-run-2 c89370d70; draft PR into claude/phone-run-2 at the end)
+outputs: claude/middle-phone-bench 9ac76b6e6 (7 commits on claude/phone-run-2 c89370d70), draft PR 489 into claude/phone-run-2; raw rows MIDDLE-PHONE-BENCH/dbts_b1-cloud.json; MIDDLE-PHONE-BENCH-REVIEW appended
 ## Resume
-Done on claude/middle-phone-bench up to 9bd8b3889: held.js split from bench.js; static-bench-plan.mjs + test; static-bench.html/.js; make_static_bench.sh; static_bench_dry.mjs (round_headless.sh --static: every claim holds, mutants killed); gate runs both; README section; round-2.md line.
-Next: dbts_b1 and dbts_b1-q8-g8 bundles built in the scratchpad (ingest_coded.py + pack-series); one full run in headless Chromium on them (cloud host, software; a reference, not a phone number); docs/lines/client.md; gate --quick; draft PR into claude/phone-run-2; append MIDDLE-PHONE-BENCH-REVIEW to the queue.
+Done. Next: MIDDLE-PHONE-BENCH-REVIEW (a session that wrote none of PR 489); then the owner's device-cloud run (round-2.md section Middle-band phone).
+## Result
+The static form of cell 1 that `round-2.md` §Middle-band phone said was not built: PR 489 (draft, into `claude/phone-run-2`, lab only).
+1. Built: `held.js` (cell 1's in-memory decode, shared with `bench.js`); `static-bench.html/.js` (both SBND bundles fetched whole, then each arm decoded from memory by the product's decoder workers); `static-bench-plan.mjs` (3 Williams rows of 10 arms: cell 1's 8 and route-policy §6's split at 1 and 2 HTJ2K decoders beside the view at 3; 4 drift arms last; the reading); `make_static_bench.sh`; `static_bench_dry.mjs` and `round_headless.sh --static`, in the gate.
+2. Tested (synthetic 10-bit pair, 64 x 48, 20 frames, Q 8 G 8; headless Chromium): 8 claims hold; 9 mutants each fail their claim (one survived first: the drift test extended). `round_headless.sh` (the round's own bench through WebTransport) still green after the move. The gate whole is NOT green: `--quick` stops at its link step on `docs/cloud-queue.md`, two links to files absent at the base `c89370d70` (not this branch's); the later lab steps run one by one, green; docker rebuild not run.
+3. Measured, a reference only (not a phone): `dbts_b1` (50 x 2560 x 3328, 10 bits; 107.4 MB HTJ2K) and `dbts_b1-q8-g8` (23.2 MB), 3 reps, Chromium 158 headless, 4-core cloud host, software, no GPU: 34 arms, 0 failed, every HTJ2K frame exact. Effective ms a frame (medians) HTJ2K 41.7 / 22.6 / 15.3 / 13.0 at 1-4 decoders (saturation not reached by 4); the view 121.7 / 83.3 / 74.8 / 73.5 (saturation at 3); no drift (end/start 0.91-1.06). Split: partial at 1 and 2. The host saturates at 4 cores and the split runs 4-5 decoders: nothing about a phone follows. Rows `MIDDLE-PHONE-BENCH/dbts_b1-cloud.json`.
+Limits: no phone, no device cloud, no HTTPS host, no WebKit or Firefox; one page, no reload between arms (the round reloads each); thermal state not readable by a page; the split's 10 % band is provisional (theory: cell 1's band carried over).
+
+**For the owner.** The decode test for a mid-priced phone has to run on a rented phone in a device cloud, which can only open a web address; until now the test fetched its frames from our servers over WebTransport, which such a phone cannot reach. The new page downloads the two series as plain files first, then times the very decoders the product uses, one to four at once, and one new case where the preview and the lossless frames decode together, which says whether splitting work between them pays on a phone with only two fast cores. On our 4-core cloud machine it ran clean (lossless frames about 42 ms each on one decoder, 13 ms on four), but that machine is not a phone and decides nothing. What it needs from you, after its review: a device-cloud trial, the folder `make_static_bench.sh` writes on any HTTPS host that can send two security headers, the page opened on the phone, Start, and the saved file. No decision is asked now.
