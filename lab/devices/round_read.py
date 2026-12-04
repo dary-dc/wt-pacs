@@ -4,13 +4,17 @@ then the view by the rule written before the run. docs/phone-rows/round-2.md §T
 
   python3 lab/devices/round_read.py --phone target/round2 [--desktop target/round2d]
 
-A run directory holds `plan.json` and `beacon.jsonl` (every restart appends to it: `round.py --from K`).
+A run directory holds `plan.json` and `beacon.jsonl` (every restart appends to it: `round.py --from K`); where the dev
+servers ran with `--served`, `served.jsonl` beside the `out*/round.jsonl` of each `round.py` gives each load's code.
 """
 
 import argparse
+import hashlib
 import json
+import subprocess
 import statistics as st
-from math import comb
+from bisect import bisect_right
+from math import comb, inf
 from pathlib import Path
 
 # The smallest difference that matters, worker − page: ms, but cine in frames of 100 due.
@@ -20,6 +24,7 @@ DECIDING = ("frame change busy", "cine busy", "drag")
 GUARDS = ("fill", "first picture")
 COVERAGE = 0.95
 MEMORY_SDM_MIB = 256  # one default memory window: client/view/controller.js VIEW_MEMORY
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def records(run: Path, prefix: str = "") -> dict[int, list[dict]]:
@@ -108,6 +113,31 @@ def stores(run: Path, prefix: str = "") -> dict:
         if arm != "none" and slower:
             out[arm]["fill − none"] = st.median(slower)
     return out
+
+
+def code(run: Path) -> dict[int, dict]:
+    """Each load's code, from the latest time it was opened to its end: the scripts and WASM the dev servers answered
+    it, sent whole or revalidated, and those whose bytes are not the plan's commit's. lab/devices/README.md §The round"""
+    commit = json.loads((run / "plan.json").read_text())["commit"]
+    events = [e for f in run.glob("out*/round.jsonl") for e in map(json.loads, f.read_text().splitlines())]
+    latest = {e["load"]: e["at"] for e in sorted(events, key=lambda e: e["at"]) if e["event"] == "load opened"}
+    ended = {k: min((e["at"] for e in events if e["event"] == "load ended" and e["load"] == k and e["at"] >= at), default=inf)
+             for k, at in latest.items()}
+    opened = sorted((at, k) for k, at in latest.items())
+    loads: dict[int, dict] = {k: {"files": set(), "differ": set()} for k in latest}
+    at_commit: dict[str, str | None] = {}
+    for r in map(json.loads, (run / "served.jsonl").read_text().splitlines()):
+        i = bisect_right(opened, (r["at"], inf)) - 1
+        if i < 0 or r["at"] >= ended[opened[i][1]]:
+            continue
+        k = opened[i][1]
+        if r["file"] not in at_commit:
+            blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{commit}:{r['file']}"], capture_output=True)
+            at_commit[r["file"]] = hashlib.sha256(blob.stdout).hexdigest() if blob.returncode == 0 else None
+        loads[k]["files"].add(r["file"])
+        if r["sha256"] != at_commit[r["file"]]:
+            loads[k]["differ"].add(r["file"])
+    return loads
 
 
 def k_of(n: int) -> int:
@@ -262,6 +292,13 @@ def main() -> None:
         print(f"phone, cell M, repetition {rep}, budget {budget}: worker − page {d:+.0f} MiB")
     for arm, v in (stores(a.phone, a.prefix) if a.phone else {}).items():
         print(f"phone, cell S, {arm}: " + ", ".join(f"{x} {round(v[x], 1):g}" for x in v))
+    for name, run in (("phone", a.phone), ("desktop", a.desktop)):
+        if run and (run / "served.jsonl").exists():
+            loads = code(run)
+            asked = [k for k, c in sorted(loads.items()) if not c["files"]]
+            wrong = {k: sorted(c["differ"]) for k, c in sorted(loads.items()) if c["differ"]}
+            print(f"{name}, code: {len(loads)} loads; " + ("each asked for its code and was answered the commit's" if not asked and not wrong else
+                  f"asked for none: {asked or '-'}; not the commit's: {wrong or '-'}"))
 
 
 if __name__ == "__main__":

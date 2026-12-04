@@ -109,7 +109,7 @@ export async function roundPlan({ dir, run, dial, views = SERIES, quick = false,
   const quic = (port, id) => ({ cmd: [`${ROOT}target/release/series-server`, "--port", String(port), "--congestion", "cubic-restart", "--series", `${dir}/${id}.sbnd`, ...cert], readyLine: "transport=" });
   const beacon = `${run}/beacon.jsonl`;
   const host = (port, meta, quicPort, exact) => ({
-    cmd: ["python3", `${ROOT}server/dev-server.py`, "--bind", "127.0.0.1", "--port", String(port), "--beacon", beacon, "--revalidate",
+    cmd: ["python3", `${ROOT}server/dev-server.py`, "--bind", "127.0.0.1", "--port", String(port), "--beacon", beacon, "--revalidate", "--served", `${run}/served.jsonl`,
       "--metadata", `${dir}/${meta}.metadata.json`, "--transport", transport(quicPort),
       ...(exact ? ["--exact-metadata", `${dir}/${exact.id}.metadata.json`, "--exact-transport", transport(exact.port)] : [])],
     ready: `http://127.0.0.1:${port}/`,

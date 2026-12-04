@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
+import hashlib
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -184,6 +186,29 @@ class RoundRead(unittest.TestCase):
         self.assertIn("phone, cell M, load 96 (repetition 0, worker 15): Chrome rss 900 + swap 100 = 1000 MiB "
                       "(.android.chrome 900 + 100); the phone: available 800, swap used 3000", out.getvalue())
         self.assertIn("phone, cell M, repetition 0, budget 15: worker − page +250 MiB", out.getvalue())
+
+
+    def test_each_load_has_its_code_from_its_latest_attempt(self):
+        """A load's code is what the dev servers answered between its latest opening and its end: a restart's earlier
+        attempt and the gap are not counted, a script not the plan's commit's is named, and a load that asked for
+        none is seen as one."""
+        commit = subprocess.run(["git", "-C", str(round_read.ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        file = "lab/devices/round_read.py"
+        right = hashlib.sha256(subprocess.run(["git", "-C", str(round_read.ROOT), "show", f"{commit}:{file}"], capture_output=True).stdout).hexdigest()
+        event = lambda at, what, k: json.dumps({"kind": "host", "event": what, "at": at, "load": k}) + "\n"
+        served = lambda at, sha: json.dumps({"at": at, "file": file, "status": 200, "sha256": sha}) + "\n"
+        with tempfile.TemporaryDirectory() as d:
+            run = Path(d)
+            (run / "plan.json").write_text(json.dumps({"commit": commit}))
+            (run / "out").mkdir()
+            (run / "out-from-1").mkdir()
+            (run / "out" / "round.jsonl").write_text(event(0, "load opened", 0) + event(10, "load ended", 0) + event(20, "load opened", 1))
+            (run / "out-from-1" / "round.jsonl").write_text(event(40, "load opened", 1) + event(50, "load ended", 1) + event(60, "load opened", 2)
+                                                             + event(70, "load ended", 2) + event(80, "load opened", 3) + event(90, "load ended", 3))
+            (run / "served.jsonl").write_text(served(1, right) + served(15, "gap") + served(21, "stale") + served(41, right) + served(61, "stale") + served(62, right))
+            loads = round_read.code(run)
+        self.assertEqual({k: (sorted(c["files"]), sorted(c["differ"])) for k, c in loads.items()},
+                         {0: ([file], []), 1: ([file], []), 2: ([file], [file]), 3: ([], [])})
 
 
 if __name__ == "__main__":
