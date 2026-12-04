@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-04 06:26 UTC
-heartbeat: 2026-12-04 06:26 UTC
+heartbeat: 2026-12-04 06:28 UTC
 by: SQdcuJHx
 outputs: findings here (review of claude/phone-screen at b969698b1); nothing built
 ## Resume
-Claimed. Next: read docs/design/phone-screen.md and its drawings at b969698b1, re-derive the bar heights from the release's page (claude/release-2026-12-03 1d02a7188), check each maker's three-finger source, the tap rule against the finger scroll, the recommendation and the smallest trial.
+Bar heights re-measured on 1d02a7188 (headless Chromium, touch, no series): 54/82 px at 360x740, 54/78 at 412x915, 29 in both landscapes, as the design says. Next: the drawings (number vs #mark in the top-left corner, the strip), the tap rule against touch.js, a sample of the makers' quotes, then findings.
