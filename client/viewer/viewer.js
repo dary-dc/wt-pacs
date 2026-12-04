@@ -360,6 +360,8 @@ touchOn(canvas, document.getElementById("finger"), {
   level: { from: (x, y) => dragFrom(x, y, false), to: dragTo }, pose: () => pose, setPose: (p) => ((pose = p), display()),
   tapped: tapMode ? panelOn(barEl) : undefined,
 });
+// A tap's own click would press the control it brings up under the finger: client/README.md §The viewer, *A touch screen*.
+if (tapMode) canvas.addEventListener("touchend", (e) => e.preventDefault());
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("resize", () => view.resize(size()));
 
