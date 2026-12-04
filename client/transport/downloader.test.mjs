@@ -155,6 +155,52 @@ async function aCommandsOwnRedialThatFailsIsLost() {
 }
 await aCommandsOwnRedialThatFailsIsLost();
 
+/**
+ * A browser holds a dial back after failed ones, longer each time: a deadline that ends each dial unchanged never lets one
+ * start, so a server back is never reached. The deadline doubles with each dial it ends, and is its own again once one opens.
+ */
+async function aDialHeldBackPastItsDeadlineIsWaitedOut() {
+  const deadlines = [];
+  let open = null;
+  let hold = 0;
+  globalThis.fakeTransport = {
+    connect: (url, hash, { dialMs }) => {
+      deadlines.push(dialMs);
+      if (hold > dialMs) return new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error("held"), { name: "DialTimeoutError" })), dialMs));
+      open = { closed: null };
+      const s = open;
+      return Promise.resolve({
+        requestFrame: (i) => (s.closed ? Promise.reject(new Error("session closed")) : Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} })),
+        stats: () => ({ closed: s.closed, lastByteAt: 0 }),
+        fillFrames() {},
+        endStream: async () => {},
+        close() { s.closed = "closed"; },
+      });
+    },
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // held-back`;
+  posted.length = 0;
+  await import("./downloader.js?held-back");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1, tries: 2, dialMs: 5 } } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  open.closed = "the server went";
+  hold = 30;
+  posted.length = 0;
+  // The view's retry: each lost ask asked again, as a slice shown lossless is (client/view/controller.js).
+  for (let n = 0; n < 12 && !posted.some((m) => m.kind === "frame"); n++) {
+    await onmessage({ data: { kind: "ask", index: 3 } });
+    for (let t = 0; t < 20 && !posted.some((m) => m.kind === "frame" || m.kind === "failed"); t++) await new Promise((r) => setTimeout(r, 5));
+    posted.splice(0, posted.length, ...posted.filter((m) => m.kind !== "failed"));
+  }
+  check(posted.some((m) => m.kind === "frame" && m.index === 3), `a dial held back 30 ms past a 5 ms deadline is waited out (deadlines ${deadlines})`);
+  open.closed = "the server went again";
+  hold = 0;
+  deadlines.length = 0;
+  await onmessage({ data: { kind: "ask", index: 4 } });
+  check(deadlines[0] === 5, `the deadline is its own again once a dial opens (${deadlines})`);
+}
+await aDialHeldBackPastItsDeadlineIsWaitedOut();
+
 /** A transport whose fill and asks the test feeds by hand. */
 function handFed() {
   const fed = { fill: null, asks: new Map() };
@@ -1545,5 +1591,5 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog: ok");
 process.exit(failed ? 1 : 0);
