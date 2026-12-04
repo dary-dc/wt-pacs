@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-04 01:12 UTC
-heartbeat: 2026-12-04 01:13 UTC
+heartbeat: 2026-12-04 01:17 UTC
 by: dJ93eyKx
 outputs: claude/release-next-fix (PR 488)
 ## Resume
-Pushed 8d7ff7e8c on claude/release-next-fix: body.paired (viewer.js) + `body.paired #lossless[hidden] { display: block; visibility: hidden; }` in the phone query; check.mjs --phones gains the picture-height case at 320/390 px with the series link. Next: fetch the vendor (bash client/decode/wasm/fetch_openjph.sh), run client/viewer/run_check.sh's --phones line on 8d7ff7e8c and on b56b41ed1's page (must fail), mutate, then scripts/gate.sh, then the status file's result.
+Pushed on claude/release-next-fix: 8d7ff7e8c (the fix), the class moved into paintAfter + the check made robust (next commit), client/README.md. --phones green on the fix; mutants fail (b56b41ed1's page, the rule removed: 706/678/706 at 320 and 390; visibility removed: the hidden button seen). Next: scripts/gate.sh whole on the tip (log to docs/queue/RELEASE-NEXT-FIX-2/gate-<sha>.txt), then the result and docs/lines/release.md.
 ## Result
