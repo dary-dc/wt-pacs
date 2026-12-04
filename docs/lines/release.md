@@ -282,6 +282,11 @@ set with a file link), ten viewer links opened and 298 other links answered; fou
 `ffdm_d`'s source corrected its collection on 2026-12-01, said in `FIXTURES.md` §AV1 data. Findings:
 `claude/work-ledger:docs/queue/FIXTURES-GLANCE-REVIEW/pr-body.md`.
 
+**The design map brought to `main` (2026-12-03).** `docs/design/README.md` read against the code and the other three
+design pages at `main` `cf8e0176a`: the delivery switch's PR merged (474), the page view removed (466), the scroll fixes
+(471, 478), the list of several series (476), the demo's sets (479), the cache's phone reopen, and the downloader, not
+the view worker, keeping the coded bytes; state dated 2026-12-03. Docs only, a draft PR into `main`; nothing measured.
+
 ## Unification (the owner, 2026-11-09)
 
 Every build adds code paths, tests and terms; before the owner steps back from steering, the repository is unified so
