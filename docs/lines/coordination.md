@@ -19,7 +19,7 @@ the clips' own speed, the pair's check moved, the touch screen's page (the pictu
 
 **First things for the next session, in order.**
 
-1. **LIST-PHONE-GATE's verdict** on `e981d67e4` (`docs/queue/LIST-PHONE-GATE.md`, first line of the result); a red one is repaired by the local session that holds the branch.
+1. **LIST-PHONE-GATE's verdict** on `e981d67e4`: green, the full gate, 60 steps (`docs/queue/LIST-PHONE-GATE.md`, done %s).
 2. **LIST-PHONE-REVIEW** (due 19:00) reads the whole branch and merges it into `claude/release-2026-12-04`; then **RELEASE-1204-REVIEW** reads the release whole.
 3. With no blocker left, ask the owner for **"merge #493"**. With no `gh` on the owner's machine: `git commit-tree 'HEAD^{tree}' -p origin/main -p HEAD -m "Merge pull request #493: Release 2026-12-04"` with HEAD the reviewed tip, while `main` is its ancestor; push to `main`; wait for the gate there. Only the exact words, with the number, let the merge through.
 4. PR-BASES (due 12-05) and the branches and PRs the two releases carry: close what is carried, by name, with the owner's yes.
