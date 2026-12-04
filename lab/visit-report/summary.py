@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""lab/visit-report/summary.py ROWS.tsv: each arm's median fill and first picture (ms), and the median of the per-round
+differences against A with a 95 % bootstrap interval; A2 - A is the noise floor. docs/adr/telemetry-in-production.md §8"""
+import random
+import statistics
+import sys
+from collections import defaultdict
+
+ARMS = ("A", "A2", "B", "K", "S")
+rows = defaultdict(dict)
+void = 0
+for line in open(sys.argv[1]):
+    arm, rnd, fill, first = line.rstrip("\n").split("\t")
+    if fill == "VOID":
+        void += 1
+        continue
+    rows[int(rnd)][arm] = (float(fill), float(first))
+
+random.seed(1)
+
+
+def interval(d):
+    meds = sorted(statistics.median(random.choices(d, k=len(d))) for _ in range(2000))
+    return meds[50], meds[1949]
+
+
+print(f"void runs: {void}")
+for k, name in ((0, "fill"), (1, "first picture")):
+    meds = {a: statistics.median(r[a][k] for r in rows.values() if a in r) for a in ARMS}
+    print(f"{name}: medians " + ", ".join(f"{a} {m:.0f}" for a, m in meds.items()) + f" ms ({len(rows)} rounds)")
+    for a in ARMS[1:]:
+        d = [r[a][k] - r["A"][k] for r in rows.values() if a in r and "A" in r]
+        lo, hi = interval(d)
+        print(f"  {a} - A: median {statistics.median(d):+.0f} ms [{lo:+.0f}, {hi:+.0f}]")

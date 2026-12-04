@@ -84,9 +84,9 @@ function decode(m) {
   try {
     const r = decodeEntry(m.bytes, m);
     stamps.decodeEnd = abs();
-    const { info, sab, byteCount, range } = r;
+    const { info, pixels, byteCount, range } = r;
     toConsumer.postMessage({
-      kind: "frame", index: m.index, gen: m.gen, pixels: sab, width: info.width, height: info.height,
+      kind: "frame", index: m.index, gen: m.gen, pixels, width: info.width, height: info.height,
       bits: info.bitsPerSample, components: info.componentCount, signed: info.isSigned, min: range.min, max: range.max,
       byteCount, wireBytes: m.bytes.length, stamps, ...(r.preview && { preview: true }),
     });

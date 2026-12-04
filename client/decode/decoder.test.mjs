@@ -40,23 +40,23 @@ async function frameUnder(pixels) {
   return sent[0];
 }
 
-/** By default a frame is a SharedArrayBuffer, shared, never transferred. */
+/** By default a frame is an ArrayBuffer in its message's transfer list, so the decoder keeps none of it: navigation-memory.md §7. */
 {
   const { m, transfer } = await frameUnder(undefined);
-  check(m.pixels instanceof SharedArrayBuffer, "the default frame is a SharedArrayBuffer");
-  check(transfer.length === 0, "the default frame rides no transfer list");
+  check(m.pixels instanceof ArrayBuffer, "the default frame is an ArrayBuffer");
+  check(transfer.length === 1 && transfer[0] === m.pixels, "the default frame is in its transfer list");
+  check(new Uint16Array(m.pixels).join() === "1,2" && m.min === 1 && m.max === 2, "the default frame's samples and range are the decoder's");
 }
 
-/** Under "transfer" a frame is an ArrayBuffer in its message's transfer list, so the decoder keeps none of it. */
+/** Under the lab's "shared" a frame is a SharedArrayBuffer, shared, never transferred. */
 {
-  const { m, transfer } = await frameUnder("transfer");
-  check(m.pixels instanceof ArrayBuffer, "under transfer the frame is an ArrayBuffer");
-  check(transfer.length === 1 && transfer[0] === m.pixels, "under transfer the frame is in its transfer list");
-  check(new Uint16Array(m.pixels).join() === "1,2" && m.min === 1 && m.max === 2, "under transfer the samples and range are the decoder's");
+  const { m, transfer } = await frameUnder("shared");
+  check(m.pixels instanceof SharedArrayBuffer, "under shared the frame is a SharedArrayBuffer");
+  check(transfer.length === 0, "under shared the frame rides no transfer list");
 }
 
-/** A decoder started again without the setting goes back to shared frames. */
-check((await frameUnder(undefined)).m.pixels instanceof SharedArrayBuffer, "a later start without the setting is shared again");
+/** A decoder started again without the setting goes back to transferred frames. */
+check((await frameUnder(undefined)).m.pixels instanceof ArrayBuffer, "a later start without the setting is transferred again");
 
 /** An optimal-quality frame dav1d decoded reaches the consumer with why WebCodecs did not take it, for the overlay. */
 {
@@ -79,7 +79,7 @@ export async function decodeFrame(bytes, unit, avoid, out) {
   globalThis.__started.push(unit.index);
   if (unit.index === 0) out?.();
   await globalThis.__gate;
-  return { info: { width: 1, height: 1, bitsPerSample: 8, componentCount: 1, isSigned: false }, sab: new SharedArrayBuffer(1),
+  return { info: { width: 1, height: 1, bitsPerSample: 8, componentCount: 1, isSigned: false }, pixels: new SharedArrayBuffer(1),
     byteCount: 1, range: { min: 0, max: 0 }, route: "av1-webcodecs" };
 }`;
   const { register } = await import("node:module");
