@@ -70,7 +70,9 @@ the viewer, for what it gives a small screen. Built in `client/viewer/fullscreen
 off and on, every control of the bar on screen with the full-screen control among them, `frame N of M` whole, nothing
 under the bar, and the picture the same height with the control shown and hidden; at 412 px, `f` enters full screen
 with the slice and the frames received unchanged, leaving by `document.exitFullscreen()` turns the control back, and a
-browser whose `fullscreenEnabled` is false shows no control. Headless Chromium has no screen, no cut-out and no home
+browser whose `fullscreenEnabled` is false shows no control. Each of four mutants of the page fails it: the `f` key
+removed, the control shown whatever the browser offers, the control taking a row of its own, the control not following
+`fullscreenchange`. `client/viewer/fullscreen.test.mjs` (node) states the same of the module, five mutants killed. Headless Chromium has no screen, no cut-out and no home
 bar: the insets are 0 there, so the safe-area layout is checked by reading only.
 
 ## 4. Not built
