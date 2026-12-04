@@ -1,10 +1,10 @@
 state: started
 started: 2026-12-04 02:26 UTC
-heartbeat: 2026-12-04 02:41 UTC
+heartbeat: 2026-12-04 02:51 UTC
 by: ZZLoAekY
 outputs: findings here (two blockers, B1 B2; M1); PAIR-CHECK-PLACE-FIX and -FIX-REVIEW appended to docs/queue-2026-11-30.md; nothing merged
 ## Resume
-Findings written; fix rows appended. Running: scripts/gate.sh --quick in a worktree of 5a35c53ac (scratchpad wt/; prerequisites: cargo install wasm-pack --locked, rustup target add wasm32-unknown-unknown, client/transport/wasm/build.sh, client/decode/wasm/fetch_openjph.sh and fetch_xxh3.sh). Next: put its outcome in item 5, state: done, update docs/lines/client.md on claude/pair-check-place? No: the line doc is the author's; this row only writes here.
+Findings written; fix rows appended. Running: scripts/gate.sh --quick in a worktree of 5a35c53ac (scratchpad wt/; prerequisites: cargo install wasm-pack --locked, rustup target add wasm32-unknown-unknown, client/transport/wasm/build.sh, client/decode/wasm/fetch_openjph.sh and fetch_xxh3.sh). Next: put its outcome in item 5, state: done. The line doc (docs/lines/client.md) is on the author's branch; the fix row updates it.
 ## Result
 Read `claude/pair-check-place` `5a35c53ac` (merge-base `328ddf081`) against `claude/release-2026-12-03` `1d02a7188`, by a session that wrote none of it. Two blockers, so the fix loop: PAIR-CHECK-PLACE-FIX and its -FIX-REVIEW appended. Not merged (the row: the next release's).
 1. **B1, the refused pair's error is unhandled (measured, one Chromium page).** `pairing` (`client/viewer/viewer.js`) had its rejection handled at once by `paintAfter`; the branch removed it, and the first handler is now `await pairing.catch(...)` after `await view.connect(...)`. The evidence's own §3 says the pair usually settles two round trips before the first frame, so a refused pair usually rejects while the dial is pending: Chromium raises an uncaught `Error: refused: ...` (a `pageerror`; a minimal page of the same shape, 10 ms rejection, 200 ms dial, `scratchpad/unhandled.cjs`), and under `?check=` the hooks' `unhandledrejection` listener reports `unhandled: refused: ...` first. The screen is right (the status line keeps the reason, `lastError`); the error is not. `demo-check.mjs` misses it: it releases the pair only after a paint, so after the dial. Fix: handle the rejection where `pairing` is made; a demo-check case answering the refused metadata at once, asserting no `pageerror`.
