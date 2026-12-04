@@ -5,17 +5,18 @@ import { canonical, checkDial, dialFields, dialOf } from "./dial-link.js";
 const view = { frameCount: 50, width: 2560, height: 3328, bitsStored: 12, signed: false, codec: "av1", lossy: { q: 8, g: 8, depth: 10, bitsStored: 12 },
   sourceFingerprint: "0123456789abcdef", exactSeries: "b1", window: { center: 2048, width: 4096 } };
 const link = (fields) => new URLSearchParams({ series: "b1-q8", ...fields });
+const served = { wt_url: "https://h.example:4433/id/62312d7138", cert_sha256: "" };
 
 /** The list's fields read back as the view's own: the dial's metadata fields, and the URL its own host serves the id at, its bytes in hex. */
 const dial = dialOf(link(dialFields(view, 4433)), "b1-q8", "h.example");
 assert.equal(dial.url, "https://h.example:4433/id/62312d7138");
 assert.deepEqual(dial.meta, { frameCount: 50, width: 2560, height: 3328, bitsStored: 12, codec: "av1", lossy: { q: 8, g: 8, depth: 10, bitsStored: 12 }, sourceFingerprint: "0123456789abcdef" });
-checkDial(dial, view);
+checkDial(dial, view, served);
 
 /** A view without a depth cut has three lossy numbers, and reads back without one. */
 const plain = { ...view, bitsStored: 10, lossy: { q: 8, g: 1, depth: 10 } };
 assert.equal(dialFields(plain, 4433).lossy, "8.1.10");
-checkDial(dialOf(link(dialFields(plain, 4433)), "b1-q8", "h"), plain);
+checkDial(dialOf(link(dialFields(plain, 4433)), "b1-q8", "h"), plain, { wt_url: "https://h:4433/id/62312d7138" });
 
 /** A link without the fields is today's: no dial before the metadata. */
 assert.equal(dialOf(link({}), "b1-q8", "h"), null);
@@ -32,11 +33,23 @@ for (const [k, v] of [["port", "0"], ["port", "70000"], ["n", "0"], ["n", "-3"],
 
 /** Metadata that is not the series dialled, any field the dial used differing, is refused before anything is shown: a link older than a series written again. */
 for (const [k, v] of [["frameCount", 51], ["width", 2048], ["height", 4096], ["bitsStored", 10], ["sourceFingerprint", "fedcba9876543210"], ["lossy", { q: 8, g: 4, depth: 10, bitsStored: 12 }], ["codec", undefined]]) {
-  assert.throws(() => checkDial(dial, { ...view, [k]: v }), new RegExp(`refused: the link's ${k} `), k);
+  assert.throws(() => checkDial(dial, { ...view, [k]: v }, served), new RegExp(`refused: the link's ${k} `), k);
 }
 
 /** Fields the dial did not use may change: the window, the exact series' name. */
-checkDial(dial, { ...view, window: { center: 1, width: 2 }, exactSeries: "b2" });
+checkDial(dial, { ...view, window: { center: 1, width: 2 }, exactSeries: "b2" }, served);
+
+/** The metadata's lossy keys in another writer's order are the same series. */
+checkDial(dial, { ...view, lossy: { bitsStored: 12, depth: 10, g: 8, q: 8 } }, served);
+
+/**
+ * A link whose port went stale, to a port refused, dropped or now another server's, is refused by name once the series' transport file lands,
+ * whatever its dial did; so is a link to a server that now pins its certificate.
+ */
+for (const wt_url of ["https://h.example:4434/id/62312d7138", "https://h.example:4433/id/6232", "https://other.example:4433/id/62312d7138", undefined]) {
+  assert.throws(() => checkDial(dial, view, { ...served, wt_url }), /refused: the link dials https:\/\/h\.example:4433\/id\/62312d7138, the transport file names .*: open the series from the list again/, wt_url);
+}
+assert.throws(() => checkDial(dial, view, { ...served, cert_sha256: "ab".repeat(32) }), /refused: the link dials with no pinned certificate/);
 
 /** Two writers of the same object in another key order are the same identity. */
 assert.equal(canonical([1, { q: 8, g: 8, depth: 10 }]), canonical([1, { depth: 10, g: 8, q: 8 }]));

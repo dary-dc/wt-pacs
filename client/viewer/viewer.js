@@ -76,7 +76,7 @@ const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.
 
 /** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
 async function delivered(name, fellBack) {
-  if (dial) checkDial(dial, served);
+  if (dial) checkDial(dial, served, await globalThis.viewerTransportFile);
   const at = deliveryOf(served, name);
   if (!at) return { name, meta: served, transportFile: globalThis.viewerSeries.transport };
   const [m, transport] = await Promise.all([at.metadata, at.transport].map((u) => fetch(u).then((r) => {

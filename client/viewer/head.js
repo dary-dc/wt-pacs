@@ -27,12 +27,13 @@
     ws: ["/client/transport/ts/dist/ws-session.js"],
     wasm: ["/client/transport/wasm/session-adapter.js", "/client/transport/wasm/pkg/transport_wasm.js", "/client/transport/wasm/pkg/transport_wasm_bg.wasm"],
   };
-  // A dialling link names its own host's port, so no transport file is read: viewer/dial-link.js.
-  const dialling = q.has("port") && (q.get("delivery") ?? "view") === "view";
-  globalThis.viewerTransport = globalThis.viewerLab.then((lab) => lab.transport ?? (dialling ? {} : fetch(viewerSeries.transport).then((r) => {
+  globalThis.viewerTransportFile = globalThis.viewerLab.then((lab) => lab.transport ?? fetch(viewerSeries.transport).then((r) => {
     if (!r.ok) throw new Error(`refused: ${r.url} answered ${r.status}`);
     return r.json();
-  }))).then((t) => {
+  }));
+  // A dialling link dials before the transport file lands, which then checks the link's port: viewer/dial-link.js.
+  const dialling = q.has("port") && (q.get("delivery") ?? "view") === "view";
+  globalThis.viewerTransport = (dialling ? globalThis.viewerLab.then((lab) => lab.transport ?? {}) : globalThis.viewerTransportFile).then((t) => {
     const client = q.get("client") ?? t.client ?? "ts";
     if (!Object.hasOwn(CLIENTS, client)) throw new Error(`refused: client ${JSON.stringify(client)} — ts, wasm or ws`);
     if (client === "wasm") for (const f of CLIENTS.wasm) link("preload", f, f.endsWith(".wasm") ? "fetch" : "script");
