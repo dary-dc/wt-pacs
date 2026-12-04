@@ -484,7 +484,8 @@ function judge(name, r, requests, codec, decoder) {
   if (STRIP) say(r.strip?.text === `${want} ready to show · 0 on this device · 0 on the way · ${r.n - want} not asked for · of ${r.n}`
     && r.strip.counts === `${want} ready 0 kept 0 coming ${r.n - want} not asked of ${r.n}` && !r.strip.hidden && r.strip.drawn && r.strip.height <= 8 && r.strip.clear,
   `the strip: ${JSON.stringify(r.strip)}`);
-  if (METRICS) say(r.metrics?.includes(`window ${r.n} of ${r.n}`) && /\d Mbit\/s · round trip (\d+ ms · lost|not counted)/.test(r.metrics) && /mean download \d+ ms · decode \d+ ms · paint \d+ ms/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);
+  const held = r.metrics?.match(/^window: (\d+) ahead, (\d+) behind$/m);
+  if (METRICS) say(held && Number(held[1]) + Number(held[2]) + 1 === r.n && /^network: (idle|\d+\.\d Mbit\/s) · \d+\.\d MB received/m.test(r.metrics) && /mean download \d+ ms · decode \d+ ms · paint \d+ ms/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);
 }
 
 const summary = (name, r) => `${name}, client ${CLIENT}: ${r.received}/${r.n} received, ${r.exact} exact, routes ${JSON.stringify(r.routes)}, renderer ${r.renderer}, ` +

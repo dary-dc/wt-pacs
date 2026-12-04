@@ -273,16 +273,19 @@ export class Controller {
     this.#times[kind][1] += 1;
   }
 
-  /** What `?metrics=1` shows: the window, the frames decoded ahead in the reading direction, the cache, mean times in ms, the link's counters. */
+  /** What `?metrics=1` shows: the window, the frames decoded in a row ahead of the reader and behind, in the reading direction, the cache, mean times in ms, the link's counters. */
   async metrics() {
     const { link, arrivals, cached } = await this.client.metrics();
     const step = this.#lastStep || 1;
     const held = (i) => i >= 0 && i < this.#n && (this.store.has(i) || this.store.has(this.#whole(i)));
-    let decodedAhead = 0;
-    while (held(this.current + step * (decodedAhead + 1))) decodedAhead += 1;
+    const inARow = (by) => {
+      let k = 0;
+      while (held(this.current + by * (k + 1))) k += 1;
+      return k;
+    };
     const mean = ([ms, frames]) => (frames ? ms / frames : null);
     return {
-      at: now(), have: this.#have(), total: this.#fillSize(), decodedAhead, cached, fromCache: this.#fromCache,
+      at: now(), have: this.#have(), total: this.#fillSize(), decodedAhead: inARow(step), decodedBehind: inARow(-step), cached, fromCache: this.#fromCache,
       wireMs: mean(this.#times.wire), decodeMs: mean(this.#times.decode), paintMs: mean(this.#times.paint), link, arrivals,
     };
   }

@@ -5,7 +5,7 @@ import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
-import { labelOf, losslessAskable, lastError, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
+import { cacheText, labelOf, losslessAskable, lastError, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
 import { choice, choose, deviceOf, download, offered, reportOf, send, shownAt, softwareRenderer } from "/client/viewer/visit-report.js";
@@ -247,6 +247,7 @@ async function pollMetrics(before = null) {
   try {
     m = await view.metrics();
     metricsEl.textContent = metricsText(m, before);
+    metricsEl.title = cacheText(m);
   } catch (e) {
     metricsEl.textContent = `metrics: ${e?.message ?? e}`;
   }

@@ -745,16 +745,18 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   keeps the *lossless* button's place while the button is hidden (`body.paired`, set as the page starts, from the series' own
   metadata, whatever the pair's check later says), so neither passing a slice asked lossless nor the check settling moves the picture. Wider, the bar is one line as before. On a touch screen the bar is the panel above instead.
 * **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
-  in the view worker). The window's frames held of those it wants and how many lie decoded ahead in the reading
-  direction (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the frames the
-  downloader's cache took this visit (the consumer's `cached`, of them those kept ahead) and those the controller got
-  from it; the mean wire, decode and paint times, a frame's wire time from its ask or from any frame's last byte,
-  the later (stamped `wireMs` by the downloader); the frames' coded bytes in over the last second (the downloader's
-  `arrivals`, no envelope), as Mbit/s; and, where the browser keeps WebTransport counters (`getStats`: Firefox;
-  Chromium 158 has none, so the panel says *not counted*), the smoothed round trip and the packets lost **of those
+  in the view worker). The window: how many frames lie decoded in a row ahead of the reader, in the reading direction,
+  and how many behind (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the mean
+  wire, decode and paint times, a frame's wire time from its ask or from any frame's last byte,
+  the later (stamped `wireMs` by the downloader); the network: the frames' coded bytes in over the last second (the
+  downloader's `arrivals`, no envelope) as Mbit/s, *idle* when none came, and all of them so far as MB; and, where the
+  browser keeps WebTransport counters (`getStats`: Firefox;
+  Chromium 158 has none, so the panel leaves them out), the smoothed round trip and the packets lost **of those
   the client sent** (its asks and acknowledgements): the frames travel the other way, and their loss is the server's
   to count, which no wire message asks. The Network Information API's `rtt` is not shown: it read 100 ms on
-  loopback, an estimate of no particular link. Client telemetry only; nothing is sent.
+  loopback, an estimate of no particular link. The panel's `title` holds the cache's two counts: the
+  frames the downloader's cache took this visit (the consumer's `cached`) and those the controller got from it. Client
+  telemetry only; nothing is sent.
 * **`?strip=1`**, off by default (its module not even loaded): the window live, a line at most 8 px tall between the picture and the bar (the
   picture gives it its room, so it covers none), a cell a frame (where more frames than two device pixels each, frames grouped evenly, a cell showing the state most of
   its frames are in, a tie the less ready), each in the readiest state true of it: **ready to show** (decoded, in the
