@@ -30,6 +30,8 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
   let gesture = null;
   /** The slice the hand has reached and the screen is stepping to, one a refresh; null once there or stopped. */
   let target = null;
+  /** The slice the trail last showed or started from; the slice anywhere else means another input moved it, and that input wins. */
+  let last = null;
   let windowMode = false;
   let stepping = false;
 
@@ -45,8 +47,9 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
   };
   function step() {
     stepping = false;
-    if (target === null) return;
+    if (target === null || current() !== last) return void (target = null);
     if (target !== current()) show(current() + Math.sign(target - current()));
+    last = current();
     if (target === current()) target = null;
     else (stepping = true), frame(step);
   }
@@ -72,6 +75,7 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
     if (gesture?.id !== e.pointerId) return;
     if (gesture.kind === "level") return gesture.drag && level.to(gesture.drag, e.clientX, e.clientY);
     const { slices: by, carry } = slicesBy(gesture.carry, e.clientY - gesture.y);
+    if (target === null) last = current();
     target = Math.min(slices - 1, Math.max(0, (target ?? current()) + by));
     // At an end a push past it is dropped, so a move back turns at once.
     const past = (target === slices - 1 && carry > 0) || (target === 0 && carry < 0);

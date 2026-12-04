@@ -2,7 +2,7 @@
  * A finger on the picture in headless Chromium with touch, at a phone's 412 × 915 CSS px, on a 50- and a 280-slice series
  * (the contract's grey frame each slice): one finger steps by distance, every slice in turn and one a refresh, stops when
  * lifted and at the ends; two fingers zoom with no slice moved; the finger button turns one finger into window and level;
- * a mouse drag still moves window and level. client/README.md §The viewer, *Touch on the picture*
+ * a mouse drag still moves window and level; the slider or a key during a lifted flick's trail wins. client/README.md §The viewer, *Touch on the picture*
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/finger-check.mjs [--shots DIR]
  */
@@ -185,6 +185,21 @@ for (const n of [50, 280]) {
   await settle();
   say((await slice()) === s1, `${n}: a mouse drag moved the slice`);
   say((await picture()) !== mouseBefore, `${n}: a mouse drag left the picture as it was`);
+
+  // A flick of 800 px from the first slice, lifted; five refreshes on, the slider or a key moves the slice: the trail stops there.
+  const refreshes = (k) => tab.evaluate((k) => new Promise((r) => { const f = () => (--k ? requestAnimationFrame(f) : r()); requestAnimationFrame(f); }), k);
+  const slider = (v) => tab.$eval("#slice", (el, v) => ((el.value = String(v)), el.dispatchEvent(new Event("input"))), v);
+  for (const [input, move, to] of [["the slider", () => slider(n === 50 ? 2 : 250), n === 50 ? 2 : 250], ["the Home key", () => tab.keyboard.press("Home"), 0]]) {
+    await slider(0);
+    await settle();
+    await touch("touchStart", [[x, 100]]);
+    await touch("touchMove", [[x, 900]]);
+    await touch("touchEnd", []);
+    await refreshes(5);
+    await move();
+    await settle();
+    say((await slice()) === to, `${n}: ${input} during a lifted flick's trail set ${to}, and the trail took it to ${await slice()}`);
+  }
   await context.close();
 }
 await browser.close();

@@ -46,7 +46,8 @@
   #ask button { font: inherit; margin: 0.4em 0.4em 0 0; }
   body.strip #view { inset: 0 0 calc(2.2em + 8px) 0; height: calc(100% - 2.2em - 8px); }
   #strip { position: absolute; left: 0; right: 0; bottom: 2.2em; display: block; width: 100%; height: 8px; cursor: help; }
-  #counts { flex: none; cursor: help; }
+  #counts { flex: 0 1 auto; min-width: 0; overflow: hidden; cursor: help; }
+  #status { flex-shrink: 1000; }
   #bar.unfolded #counts { flex: 1 1 100%; min-width: 0; }
   #counts span { margin-right: 0.2em; white-space: nowrap; }
   #counts span::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.25em; background: var(--swatch); }
