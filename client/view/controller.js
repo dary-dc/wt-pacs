@@ -111,8 +111,6 @@ export class Controller {
   #fetching = new Set();
   #exactRetryMs;
   #cutShift;
-  /** Nothing is painted, so nothing labelled, before it settles: under an optimal-quality series, the pair's check. */
-  #paintAfter;
   /** Frames lost once and asked once more: lost again, they are withheld. */
   #lostOnce = new Set();
   /** `?metrics=1`'s sums: [ms, frames] each; frames the downloader read from its cache. */
@@ -120,8 +118,7 @@ export class Controller {
   #fromCache = 0;
 
   /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
-  constructor({ meta, fillMode, keepAhead = false, paint, emit, size, budget = memoryWindow(meta), paintAfter = null, exactRetryMs = EXACT_RETRY_MS }) {
-    this.#paintAfter = paintAfter;
+  constructor({ meta, fillMode, keepAhead = false, paint, emit, size, budget = memoryWindow(meta), exactRetryMs = EXACT_RETRY_MS }) {
     this.#exactRetryMs = exactRetryMs;
     this.#window = budget;
     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
@@ -200,8 +197,6 @@ export class Controller {
     if (this.#looping) return this.#painting;
     this.#looping = true;
     this.#painting = (async () => {
-      if (this.#paintAfter) await this.#paintAfter;
-      this.#paintAfter = null;
       while (this.#dirty) {
         this.#dirty = false;
         const i = this.current;

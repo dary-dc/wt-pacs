@@ -78,7 +78,7 @@ async function tally() {
 function watch() {
   globalThis.__log = [];
   addEventListener("DOMContentLoaded", () => {
-    for (const id of ["quality", "overlay", "status"]) {
+    for (const id of ["quality", "overlay", "status", "lossless"]) {
       const el = document.getElementById(id);
       new MutationObserver(() => {
         const frame = Number(document.getElementById("status").textContent.match(/^frame (\d+)/)?.[1]);
@@ -177,8 +177,8 @@ async function pass(browser, query) {
 }
 
 /**
- * The exact series' metadata held until the page has a frame, then answered (`refused`: with a frame count that is not
- * the pair's): the session dials without the pair, and nothing is painted or labelled before its check passes.
+ * The exact series' metadata held until the page has painted a frame, then answered (`refused`: with a frame count that is
+ * not the pair's): the session dials and paints without the pair, and the lossless button waits for its check.
  */
 async function heldPair(browser, refused) {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
@@ -187,22 +187,23 @@ async function heldPair(browser, refused) {
   await page.addInitScript(watch);
   const log = () => page.evaluate(() => globalThis.__log ?? []);
   const received = (l) => l.some((e) => e.id === "status" && /received [1-9]/.test(e.text));
+  const painted = (l) => l.some((e) => ["overlay", "quality"].includes(e.id) && e.text);
+  const offered = (l) => l.some((e) => e.id === "lossless" && e.text);
   let releasedAt = null;
   await page.route(`**/series/${exactId}/metadata`, async (route) => {
-    for (const end = Date.now() + 15000; Date.now() < end && !received(await log()); ) await page.waitForTimeout(20);
+    for (const end = Date.now() + 15000; Date.now() < end && !painted(await log()); ) await page.waitForTimeout(20);
     releasedAt = await page.evaluate(() => performance.now());
     const meta = JSON.parse(readFileSync(exactMetaPath));
     if (refused) meta.frameCount += 1;
     await route.fulfill({ contentType: "application/json", body: JSON.stringify(meta) });
   });
   await page.goto(`http://127.0.0.1:8765/?overlay=1${LEVERS}`);
-  const painted = (l) => l.some((e) => ["overlay", "quality"].includes(e.id) && e.text);
-  const settled = (l) => releasedAt !== null && (refused ? l.some((e) => e.id === "status" && /error: refused/.test(e.text)) : painted(l));
+  const settled = (l) => releasedAt !== null && (refused ? l.some((e) => e.id === "status" && /error: refused/.test(e.text)) : offered(l));
   for (const end = Date.now() + 60000; Date.now() < end && !settled(await log()); ) await page.waitForTimeout(20);
   if (refused) await page.waitForTimeout(2000);
   const l = await log();
   const held = l.filter((e) => e.t < releasedAt);
-  const r = { receivedHeld: received(held), paintedHeld: painted(held), painted: painted(l), status: l.findLast((e) => e.id === "status")?.text,
+  const r = { receivedHeld: received(held), paintedHeld: painted(held), offeredHeld: offered(held), offered: offered(l), status: l.findLast((e) => e.id === "status")?.text,
     slider: await page.locator("#slice").isVisible(), errors };
   await page.unrouteAll({ behavior: "ignoreErrors" });
   await page.close();
@@ -258,11 +259,11 @@ try {
   stop();
   await serve(dir);
   const held = await heldPair(browser, false);
-  check(held.receivedHeld, `the pair held: no frame received before its metadata came, so the dial waited for it: ${held.status}`);
-  check(!held.paintedHeld && held.painted, `the pair held: ${held.paintedHeld ? "a frame painted or labelled before its check" : "nothing painted after it"}`);
+  check(held.receivedHeld && held.paintedHeld, `the pair held: a frame received ${held.receivedHeld} and painted ${held.paintedHeld} before its metadata came: ${held.status}`);
+  check(!held.offeredHeld && held.offered, `the pair held: ${held.offeredHeld ? "the lossless button offered before its check" : "the lossless button never offered after it"}`);
   const refused = await heldPair(browser, true);
-  check(refused.receivedHeld && !refused.painted && !refused.slider && /error: refused: exact series .* has \d+ frames/.test(refused.status),
-    `a refused pair: a frame received before it ${refused.receivedHeld}, painted ${refused.painted}, the slider shown ${refused.slider}, status ${refused.status}`);
+  check(refused.paintedHeld && !refused.offered && refused.slider && /error: refused: exact series .* has \d+ frames/.test(refused.status),
+    `a refused pair: painted ${refused.paintedHeld}, the lossless button offered ${refused.offered}, the slider shown ${refused.slider}, status ${refused.status}`);
   report.held = { held, refused };
 } catch (e) {
   failures.push(e.message);
