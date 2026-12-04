@@ -163,7 +163,7 @@ async function browser() {
 }
 const show = (rows) => rows.filter((r) => r.uri.startsWith("/client/") || r.uri.startsWith("/series") || r.uri.startsWith("/wt")).map((r) => `${r.status} ${String(r.bytes).padStart(7)} ${r.dest.padEnd(8)} ${r.uri}`);
 const out_ = {};
-if (process.env.PART !== "B") {
+if (!process.env.PART || process.env.PART === "A") {
   for (const arm of ARMS) {
     const down = await relayUp(arm, 2, 1000000, `A-${arm}`);
     // a1: the list, a 3 s dwell, nothing clicked; then the AV1 view's link clicked, no lab parameter.
@@ -205,7 +205,7 @@ if (process.env.PART !== "B") {
   }
   fs.writeFileSync(process.env.OUT_A || "probe-A.json", JSON.stringify(out_, null, 1));
 }
-if (process.env.PART !== "A") {
+if (!process.env.PART || process.env.PART === "B") {
   const ONE = ["release-one", "warm-one"];
   const ROUNDS_B = Number(process.env.ROUNDS_B || 8);
   const rows = [];
@@ -245,6 +245,51 @@ if (process.env.PART !== "A") {
       if (a && w) paired.push(a[key] - w[key]);
     }
     console.log(`one series, cold direct open, ${rate} kbit/s ${rtt} ms ${key}: median release ${median(of("release-one").map((r) => r[key]))?.toFixed(0)}, no preloads ${median(of("warm-one").map((r) => r[key]))?.toFixed(0)}; release − no preloads paired median ${paired.length ? median(paired).toFixed(1) : "-"} ms, no-preloads earlier in ${paired.filter((x) => x > 0).length} of ${paired.length}`);
+  }
+}
+// C: the same cold direct open with no lab parameter and nothing warmed: the page's fill seen from navigation start.
+if (process.env.PART === "C") {
+  const ONE = ["release-one", "warm-one"];
+  const ROUNDS_C = Number(process.env.ROUNDS_C || 10);
+  const rows = [];
+  for (const rate of (process.env.RATES_C || "4000,100000").split(",").map(Number)) for (const rtt of (process.env.RTTS_C || "40,160").split(",").map(Number)) {
+    for (let round = 0; round < ROUNDS_C; round++) {
+      for (const arm of order(ONE, round)) {
+        const down = await relayUp(arm, rtt, rate, `C-${arm}-${rate}-${rtt}-${round}`);
+        const b = await browser();
+        let got = null;
+        try {
+          await b.page.addInitScript(() => {
+            const watch = () => {
+              const s = document.getElementById("status");
+              if (!s) return void setTimeout(watch, 1);
+              new MutationObserver(() => { if (globalThis.__fillAt == null && / fill \d+ ms/.test(s.textContent)) globalThis.__fillAt = performance.now(); })
+                .observe(s, { childList: true, characterData: true, subtree: true });
+            };
+            watch();
+          });
+          await b.page.goto(`${BASE}/`);
+          await b.page.waitForFunction(() => globalThis.__fillAt != null, null, { timeout: 60000, polling: 50 });
+          const fillAt = await b.page.evaluate(() => globalThis.__fillAt);
+          const status = await b.page.locator("#status").textContent();
+          got = { rate, rtt, round, arm, fillAt, fillMs: Number(/ fill (\d+) ms/.exec(status)[1]) };
+        } catch (e) { process.stderr.write(`C ${rate} ${rtt} ${round} ${arm}: ${e.message.split("\n")[0]}\n`); }
+        await b.close();
+        if (await down()) process.stderr.write(`C ${rate} ${rtt} ${round} ${arm}: VOID\n`);
+        else if (got) rows.push(got);
+      }
+    }
+    fs.writeFileSync(process.env.ROWS_C || "probe-C.jsonl", rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
+  }
+  const median = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  for (const rate of [...new Set(rows.map((r) => r.rate))]) for (const rtt of [...new Set(rows.map((r) => r.rtt))]) {
+    const of = (arm) => rows.filter((r) => r.rate === rate && r.rtt === rtt && r.arm === arm);
+    const paired = [];
+    for (let round = 0; round < ROUNDS_C; round++) {
+      const [a, w] = ONE.map((arm) => of(arm).find((x) => x.round === round));
+      if (a && w) paired.push(a.fillAt - w.fillAt);
+    }
+    console.log(`one series, cold direct open, no hook, ${rate} kbit/s ${rtt} ms, fill done from navigation: median release ${median(of("release-one").map((r) => r.fillAt))?.toFixed(0)}, no preloads ${median(of("warm-one").map((r) => r.fillAt))?.toFixed(0)}; release − no preloads paired median ${paired.length ? median(paired).toFixed(1) : "-"} ms, no-preloads earlier in ${paired.filter((x) => x > 0).length} of ${paired.length}`);
   }
 }
 process.exit(0);
