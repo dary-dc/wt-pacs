@@ -1,0 +1,12 @@
+RELEASE-1204, 2026-12-04: the gate's viewer check (client/viewer/check.mjs --phones, the gate's 3-frame grey HTJ2K series,
+headless Chromium 141 on SwiftShader, emulated touch phones, one 4-core cloud container) fails some runs on
+"the picture is N px high without the full-screen control and M with it". Measured:
+- on claude/release-2026-12-04 ee13a15c9: the whole gate failed once on it (320 px, ?strip=1: 648 vs 620); 30 runs of --phones alone,
+  15 idle: 2 failing, 15 with three busy CPU loops beside: 6 failing (widths 320, 390, 412, 430, strip off and on);
+- on claude/full-screen ddd4c1379 alone (the branch that adds the control and this check): 3 of 10 runs failing (412 plain, 412 and 430 with ?strip=1).
+So it belongs to the full-screen part, not to a merge here; FULL-SCREEN-REVIEW's one gate run passed.
+What differs (412 px, no strip, settled page, re-measured 2 s later with the same result): in a failing load the bar is 78 px with the
+control hidden and 82 with it shown (the picture 682 vs 678); in a passing load it is 82 both ways. The control's box sits 2 px lower
+than its neighbours in the row (top 706 vs 704: list, cine, lossless, finger). With ?strip=1 the counts' row also arrives within the
+check's two measures in some loads (bar 54 -> 106 or 132). Not diagnosed further: whether a hand would see the picture move by 4 px when the
+control appears once the session dials is not shown here.
