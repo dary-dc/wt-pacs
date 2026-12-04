@@ -107,6 +107,7 @@ if (round2) {
   const read = execFileSync("python3", ["lab/devices/round_read.py", mode === "desktop" ? "--desktop" : "--phone", run], { cwd: ROOT }).toString();
   const want = mode === "desktop" ? ["desktop, cell D: 2 pairs"] : ["phone, cell 3: 2 pairs", "phone, cell W: 1 pairs", "phone, cell S, decoded: n 1"];
   check(want.every((w) => read.includes(w)) && /^(phone|desktop): (worker|page|tie|not decided)$/m.test(read), `round_read.py reads the rows to a verdict:\n${read}`);
+  check(read.includes(`code: ${loads.length} loads; each asked for its code and was answered the commit's`), "each load asks the dev servers for its scripts and WASM, and each is the commit's");
 } else check(loads.every((l, k) => l.cell !== "3" || (of(k, "frameChange")[0]?.steps.length === 6 && of(k, "cine").length === 2)), "each cell 3 load runs its steps and cine, idle and busy");
 console.log(failed ? `round plan headless: ${failed} FAILED` : "round plan headless: every claim holds");
 process.exit(failed ? 1 : 0);

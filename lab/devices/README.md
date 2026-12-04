@@ -190,6 +190,13 @@ round.py (laptop) ── GET / ─▶ Start ─▶ GET /next ─302─▶ viewer
   view worker's `lab.check` in the worker view); a cell W load (`seq=drag`) records `drag`, each move's `at` and its
   time to the first paint after it, and fails if a move has none in 2 s. `memory` carries `renderer` (`gpu` or
   `software`) and `timerQuery`. `round_headless.sh --round2` and `--desktop` are their dry runs.
+* **Each load's code** (`round_plan.mjs` runs every dev server with `--revalidate --served RUN/served.jsonl`): every
+  response is `no-cache`, so the browser asks the server before it reuses any script, and each script and WASM answered,
+  sent whole (200) or revalidated (304), is a line of `served.jsonl` with its file and the SHA-256 of its bytes on disk
+  then. `round_read.py` gives each load what was answered between its latest `load opened` and its `load ended` in
+  `out*/round.jsonl`, names any file whose bytes are not the plan's commit's (a dirty tree, or a checkout during the
+  round) and any load that asked for no code (it ran what the browser held unasked). Its limit: it records what was
+  answered, not what ran; a script the browser used without asking would be missing from its load, not named.
 * **`devtools.mjs TREE [--port 9222] [--wait-s 600]`**, started before the press with the phone's DevTools forwarded
   (`adb forward tcp:9222 localabstract:chrome_devtools_remote`): clears Chrome's HTTP cache (every site's, as
   `Network.clearBrowserCache` does), closes the round's own tabs (any on `http://127.0.0.1:`; a restored tab at
