@@ -1,8 +1,19 @@
-state: started
+state: done
 started: 2026-12-04 12:49 UTC
-heartbeat: 2026-12-04 13:13 UTC
+heartbeat: 2026-12-04 13:29 UTC
 by: 2NseyEZX
-outputs: (pending) findings here
+outputs: findings here, no blocker; claude/pair-check-place 99623a40e merged into claude/release-2026-12-04 --no-ff at ad9d634cb (parent ee13a15c9), gate --quick green on the merged tree; raw rows in docs/queue/PAIR-CHECK-PLACE-FIX-REVIEW/
 ## Resume
-Verdict: no blocker. Merge done locally at ad9d634cb (conflicts only scripts/gate.sh, both test lines kept, and docs/lines/client.md, both entries kept); gate --quick on the merged tree running; push after it is green.
-(RELEASE-1204-REVIEW not claimed at 13:5x UTC), gate --quick on the merged tree, push, then done.
+Done. Nothing owed by this row. RELEASE-1204-REVIEW reads claude/release-2026-12-04 with this merge in it.
+## Result
+Read claude/pair-check-place 99623a40e against claude/release-2026-12-03 1d02a7188 (an ancestor: the release's tip merged in cleanly, 27c19d72d), by a session that wrote none of it.
+1. **B1 closed (measured).** `pairing.catch(() => {})` where the pair is made; the report after the dial unchanged. demo-check's new pass (the exact metadata answered refused at once) passes; with the handler removed it fails on `uncaught ["refused: exact series \"synth\" has 17 frames, not 16"]` (demo-mut-catch.txt).
+2. **B2 closed (measured).** `body.paired` set as the page starts from `pairOf(meta)`; the held pass claims it is on while the exact metadata is held; with the line removed it fails ("the lossless button's place not kept", demo-mut-paired.txt). The bar's CSS is unchanged from the release (index.html not in the diff); `check.mjs --phones` passes on the branch: iPhone SE (320 px) and Pixel 7 (412 px), strip off and on, and 320 and 390 px with the series link. 360 px is not one of the check's widths: not checked by this review.
+3. **M1 closed (measured).** pair-check.test.mjs: NAMING without `codec` and without `exactSeries` each killed.
+4. **Gate.** `scripts/gate.sh --quick` green on 99623a40e (864 s) and on the merged tree ad9d634cb (874 s); 4-core cloud host; skipped by name: the decoders' rebuild and absence checks, the native painter and window, the stacks end to end, the cross-codec arm and Firefox, nginx.
+5. **Merge.** Into claude/release-2026-12-04, --no-ff, RELEASE-1204-REVIEW unclaimed at the push: conflicts only in scripts/gate.sh (both test lines kept: fullscreen.test.mjs and pair-check.test.mjs) and docs/lines/client.md (both entries kept, this review's added). demo-check on the merged tree as on the branch (demo-merged.txt).
+6. **N1, not this branch's (measured):** both reader passes of demo-check fail on one console 404 each, on the branch, its mutants and the merged tree alike: it is `/visit-report` (the demo starter serves no visit-report route; the page posts its report). demo-check cannot pass whole until the starter serves it or the check excludes it; for the release's review.
+7. **Comment nit:** check.mjs line 238, "from then on the page no longer sets `paired` itself", is still true but now reads as if the page set it on settling; it sets it at start.
+Fixture and limits: a synthetic pair, 16 frames of 128x128 8-bit grey from a pattern (synth-set.py), exact HTJ2K, its level series and a Q 8 G 8 view, made by ingest_coded.py with the pinned aomenc 3.15.1 and OpenJPH 0.31.0 (ingest/tools.sh); headless Chromium (SwiftShader), loopback, one run per arm; nothing timed, no patient series, no phone.
+
+For the owner, in plain words: the change lets the first picture appear without waiting for the check that the view and its lossless original belong together; only the Lossless button waits for it, and the demo's files are checked when they are made. Its review had found two loose ends and a gap in the tests. All three are closed, and I checked each by breaking the fix on purpose and watching its test fail: a refused pair no longer throws an uncaught error in the browser, and the phone's bar keeps the button's place from the very start, so nothing moves after the first picture. The gate is green, and the branch is now merged into the 2026-12-04 release branch, which still waits for its own review and then your word. One unrelated thing showed up: the demo check always reports a missing `/visit-report` address in the demo starter, so that check cannot fully pass until the starter serves it.
