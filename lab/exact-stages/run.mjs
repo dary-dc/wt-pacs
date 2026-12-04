@@ -81,7 +81,7 @@ async function load(browser, k) {
     await page.keyboard.press("l");
     await until((l) => last(l, "quality") === "AV1 view", 10000);
   }
-  const asks = await page.evaluate(() => globalThis.__stages.log());
+  const { asks } = await page.evaluate(() => globalThis.__stages.log());
   const fillMs = Number(last(await log(), "status").match(/fill (\d+) ms/)[1]);
   await context.close();
   return labels.map((p, order) => ({ load: k, order: order + 1, fillMs, link: LINK ?? "loopback", ...p, ...asks.find((a) => a.i === p.i), errors }));

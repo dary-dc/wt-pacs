@@ -82,3 +82,4 @@ lab/.perf-nightly-*/
 
 # scripts/demo-series.sh output
 /demo-series/
+lab/exact-levers/warm/

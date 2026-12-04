@@ -99,7 +99,8 @@ async function connect({ port, url, certHash, opts, issuedAt, sent }) {
 }
 
 /** An optimal-quality series' exact series, on a downloader of its own: no fill, each frame asked when the reader asks it. */
-async function connectExact({ port, url, certHash, opts }) {
+async function connectExact({ port, url, certHash, opts: { pause, ...opts } }) {
+  controller.pauseForExact = Boolean(pause);
   controller.exactClient = await DownloaderClient.connect(url, certHash, { ...opts, port });
 }
 

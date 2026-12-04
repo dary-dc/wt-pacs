@@ -260,6 +260,7 @@ async function connectExact() {
     cache: cacheOf(pair.transport.wt_url, pair.meta),
     decoders: 1,
     decoder: await builds.openjph,
+    ...(await exactLevers(lab.exact)),
   };
   try {
     await view.connectExact(pair.transport.wt_url, pair.transport.cert_sha256, opts);
@@ -268,6 +269,10 @@ async function connectExact() {
   } catch (e) {
     fail(`lossless: ${e.message}`);
   }
+}
+/** A lab's levers on the exact path, the warm codestream fetched here: lab/exact-levers/README.md. */
+async function exactLevers({ warm, ...levers } = {}) {
+  return { ...levers, ...(warm && { warm: new Uint8Array(await (await fetch(warm)).arrayBuffer()) }) };
 }
 losslessEl.onclick = () => {
   visit.losslessPresses += 1;

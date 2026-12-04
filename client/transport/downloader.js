@@ -96,6 +96,9 @@ const arrivals = { bytes: 0, frames: 0 };
 /** ms of goodput the keep part holds ahead of the decode part: T, assumed (ask-model.md §12.3). */
 const KEEP_MS = 10_000;
 
+/** Set while the consumer pauses the want: lab lever `pause`, lab/exact-levers/README.md. */
+let paused = false;
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** `lost`: the session went and its re-dials failed, so the view may ask it once more (docs/client/design.md §Decided). */
@@ -436,6 +439,7 @@ function unqueue(i) {
 /** The want's head first: one run while it ascends D_min frames or more and nothing else is owed, else up to D_min asks. */
 function serveWant() {
   serveKept();
+  if (paused) return;
   for (const i of order) if (held(i)) order.delete(i);
   // Frames the cache holds are read as the decoders free, never asked.
   const wire = [...order].filter((i) => !cache?.has(i));
@@ -471,6 +475,16 @@ function serveWant() {
 function forgetEnded() {
   for (const i of ended) if (records.get(i)?.state === "wire") records.delete(i);
   ended.clear();
+}
+
+/** The ended fill's frames still on the wire are dropped by the session (frame-session.ts `endStream`), so they are owed again. */
+function pause(on) {
+  paused = on;
+  if (!on) return void serveWant();
+  if (!wanted.size) return;
+  for (const i of wanted) if (records.get(i)?.state === "wire") records.delete(i);
+  wanted.clear();
+  session?.endStream().catch(() => {});
 }
 
 /** The server ends a running fill for an ask, so the remainder is re-issued on the asked frame's envelope head. docs/WIRE.md §An ask during a fill */
@@ -570,7 +584,7 @@ function fillHandlers(from, to) {
 }
 
 function issueFill() {
-  if (asksInFlight > 0 || !session || session.stats().closed) return;
+  if (paused || asksInFlight > 0 || !session || session.stats().closed) return;
   const run = nextRun();
   if (!run) return;
   const { onFrame, onError } = fillHandlers(run.from, run.to);
@@ -737,7 +751,7 @@ function spawn() {
   const ch = new MessageChannel();
   // Firefox drops frames in flight once this object is collected: ARCHITECTURE.md §The downloader.
   d.port = ch.port1;
-  worker.postMessage({ kind: "init", toConsumer: ch.port1, decoder: cfg.decoder, groupLength: cfg.groupLength, digests: cfg.digests, pixels: cfg.pixels }, [ch.port1]);
+  worker.postMessage({ kind: "init", toConsumer: ch.port1, decoder: cfg.decoder, groupLength: cfg.groupLength, digests: cfg.digests, pixels: cfg.pixels, warm: cfg.warm }, [ch.port1]);
   worker.onerror = (e) => {
     e.preventDefault();
     replace(d, `decoder ${d.id} crashed: ${e.message}`);
@@ -915,6 +929,7 @@ async function command(e) {
       if (gen !== generation) return;
       return void setWant(m.indices, m.decodeFirst);
     }
+    if (m.kind === "pause") return void pause(m.on);
     if (m.kind === "check") return void watch();
     if (m.kind === "metrics") return void toConsumer({ kind: "metrics", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
     // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader

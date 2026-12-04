@@ -6,6 +6,7 @@
 #   DIAL_PORTS="P Q"      the ports it dials them at (default "4433 4434"), when a relay stands between
 #   BIND=ADDR             the static host's address (default 127.0.0.1), the laptop's toward a phone without adb
 #   OPENSSL=...           as server/scripts/gen_dev_cert.sh takes it
+#   EXACT_SERVER_ARGS=... more flags for the exact series' server alone (lab/exact-levers/README.md)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DIR=${1:?usage: scripts/demo-pair.sh DIR ID}
@@ -32,7 +33,8 @@ PY
 trap 'trap - EXIT; kill $(jobs -p) 2>/dev/null; wait' EXIT INT TERM
 cert=(--cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem)
 "$SERVER" --port 4433 --series "$DIR/$ID.sbnd" "${cert[@]}" >"$RUN/lossy.log" 2>&1 &
-"$SERVER" --port 4434 --series "$DIR/$EXACT.sbnd" "${cert[@]}" >"$RUN/exact.log" 2>&1 &
+# shellcheck disable=SC2086 # the flags split as words
+"$SERVER" --port 4434 --series "$DIR/$EXACT.sbnd" "${cert[@]}" ${EXACT_SERVER_ARGS:-} >"$RUN/exact.log" 2>&1 &
 python3 server/dev-server.py --port 8765 --bind "${BIND:-127.0.0.1}" --metadata "$DIR/$ID.metadata.json" \
   --transport "$RUN/lossy-transport.json" \
   --exact-metadata "$DIR/$EXACT.metadata.json" --exact-transport "$RUN/exact-transport.json" >"$RUN/host.log" 2>&1 &

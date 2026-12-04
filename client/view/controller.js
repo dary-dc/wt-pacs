@@ -103,6 +103,8 @@ export class Controller {
   #dirty = false;
   /** Under an optimal-quality series, the client of its exact series. */
   exactClient = null;
+  /** The view's download paused while an exact frame is owed: lab lever `pause`, lab/exact-levers/README.md. */
+  pauseForExact = false;
   /** The slices asked exact, each `{ failed? }`: once its exact frame is checked, its only picture. client/README.md §Optimal quality, exact on request */
   #asked = new Map();
   /** The exact series' frames: only these may be labelled lossless. */
@@ -356,6 +358,7 @@ export class Controller {
   async #fetchExact(i) {
     const slice = this.#asked.get(i);
     this.#fetching.add(i);
+    if (this.pauseForExact && this.#fetching.size === 1) this.client?.pause(true);
     let failed;
     for (let again = true; ; again = false) {
       try {
@@ -372,6 +375,7 @@ export class Controller {
       }
     }
     this.#fetching.delete(i);
+    if (this.pauseForExact && !this.#fetching.size) this.client?.pause(false);
     if (failed && this.#asked.get(i) === slice) {
       slice.failed = failed;
       this.store.exactSlices.delete(i);

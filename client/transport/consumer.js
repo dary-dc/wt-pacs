@@ -181,6 +181,11 @@ export class DownloaderClient {
     this.#worker.postMessage({ kind: "want", indices, decodeFirst });
   }
 
+  /** `on`, nothing more is asked and a running fill is ended, its frames owed again; off, the want is served again. Lab lever `pause`: lab/exact-levers/README.md */
+  pause(on) {
+    this.#worker.postMessage({ kind: "pause", on });
+  }
+
   /** Resolves once the downloader has ended the stream and dropped this request's work. */
   cancel() {
     this.#gen += 1;

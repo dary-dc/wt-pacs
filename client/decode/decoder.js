@@ -11,6 +11,8 @@ let queue = Promise.resolve();
 /** The series' XXH3-64 per frame, 16 hex digits, and the hasher; absent, every frame is unchecked. docs/FIXTURES.md §Frame digests */
 let digests = null;
 let xxh3 = null;
+/** Epoch ms around the warm decode, carried on the first picture's stamps: lab lever `warm`, lab/exact-levers/README.md. */
+let warmed = null;
 /** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
 const now = () => performance.timeOrigin + performance.now();
 
@@ -50,6 +52,7 @@ onmessage = async (e) => {
     try {
       await init(m);
       postMessage({ kind: "ready" });
+      if (m.warm) queue = queue.then(() => warm(m.warm));
     } catch (err) {
       postMessage({ kind: "init-failed", reason: String(err?.message ?? err) });
     }
@@ -59,8 +62,21 @@ onmessage = async (e) => {
   if (m.kind === "decode") queue = queue.then(() => new Promise((next) => decode(m, next).finally(next)));
 };
 
+/** One decode and check of a codestream no frame asked for, its picture dropped, so the first frame finds the code run once. */
+async function warm(bytes) {
+  const start = now();
+  try {
+    const r = await codec.decodeFrame(bytes, { index: -1 });
+    if (xxh3) hash(r.pixels);
+    warmed = { warmStart: start, warmEnd: now() };
+  } catch (err) {
+    warmed = { warmStart: start, warmEnd: now(), warmFailed: String(err?.message ?? err) };
+  }
+}
+
 async function decode(m, next) {
-  const stamps = { ...m.stamps, decodeStart: now() };
+  const stamps = { ...m.stamps, ...warmed, decodeStart: now() };
+  warmed = null;
   try {
     const r = await checked(m, await codec.decodeFrame(m.bytes, m, undefined, next));
     stamps.decodeEnd = now();

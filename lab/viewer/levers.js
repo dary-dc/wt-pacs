@@ -31,6 +31,8 @@ export function levers(q) {
     transport: q.get("wt") ? { wt_url: q.get("wt"), cert_sha256: q.get("hash") } : undefined,
     metadata: q.get("metadata") ?? undefined,
     stages: q.get("stages") === "1",
+    // `?exact={"pause":true,"warm":URL}`, the exact path's levers: lab/exact-levers/README.md.
+    exact: q.get("exact") ? JSON.parse(q.get("exact")) : {},
     ...(q.get("post") && totalTime(q.get("post"), q.get("origin"), settle, opts, q.get("fill") === "0" ? Number(q.get("after") ?? 0) : 0, Boolean(q.get("trace")), tasks, spans)),
     ...(seconds && { cine: cineOf(seconds * 1000) }),
     ...(q.get("trace") && { trace: { steps: sawtooth, everyMs: STEP_MS } }),
