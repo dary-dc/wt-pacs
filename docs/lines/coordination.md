@@ -1,6 +1,6 @@
 # Coordination
 
-Last verified 2026-12-04 16:45 UTC (§Resume 2026-12-04). The sections from §Goal down are older
+Last verified 2026-12-04 16:40 UTC (§Resume 2026-12-04). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
 ## Queue files
@@ -12,7 +12,7 @@ The workers read these in order, each until its closing time, and take the first
 
 A new queue file is added here, not to the workers' prompts.
 
-## Resume 2026-12-04, 16:45 UTC (read this first)
+## Resume 2026-12-04, 16:40 UTC (read this first)
 
 **Where things stand.** `main` is `ab2cc0fb0`: PR 487, *Release 2026-12-03*, merged on the owner's word at 13:33, the gate and the deploy image green there. **The next release is gathered on `claude/release-2026-12-04`** (`c299b0c32`, draft PR 493 into `main`, its checks green): the visit report's two first times, a lost lossless slice asked again, full screen,
 the clips' own speed, the pair's check moved, the touch screen's page (the picture takes the screen, a tap brings the controls), and documents. **Not in it yet: `claude/list-phone`** (`e981d67e4`), the phone's fixes made with the owner's hand on the phone: the list as blocks with three checkboxes (strip, metrics, overlay), the live numbers in a reader's words, the strip's counts, icons.
@@ -21,7 +21,7 @@ the clips' own speed, the pair's check moved, the touch screen's page (the pictu
 
 1. **Nothing more goes into `claude/list-phone`** but a repair: frozen at `6ddd1cc3c`, documents alone after `e981d67e4`, which is green (the full gate, 60 steps, `docs/queue/LIST-PHONE-GATE.md`; the ten mutants of `lab/demo-metrics/mut.sh` killed) and accepted by the owner with the phone in hand. It goes into the release, with no PR of its own. What it changed, what was seen on a phone and what nobody tried: its `docs/lines/client.md`, first entry of §In flight.
 2. **LIST-PHONE-REVIEW** (due 19:00) reads the whole branch and merges it into `claude/release-2026-12-04`; then **RELEASE-1204-REVIEW** reads the release whole.
-   Before the review's claim the branch needs an hour without a push: the last one was 16:45.
+   Before the review's claim the branch needs an hour without a push: the last one was 16:36 UTC.
 3. With no blocker left, ask the owner for **"merge #493"**. With no `gh` on the owner's machine: `git commit-tree 'HEAD^{tree}' -p origin/main -p HEAD -m "Merge pull request #493: Release 2026-12-04"` with HEAD the reviewed tip, while `main` is its ancestor; push to `main`; wait for the gate there. Only the exact words, with the number, let the merge through.
 4. PR-BASES (due 12-05) and the branches and PRs the two releases carry: close what is carried, by name, with the owner's yes.
 5. DEMO-DEPLOY is on hold: no host.
