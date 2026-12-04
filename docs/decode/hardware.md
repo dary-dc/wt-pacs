@@ -479,6 +479,10 @@ What the sources show (each in §12–§15):
 checked, in production too, so a path that paints without returning the samples to an XXH3 does not serve the view.
 Of the browser paths, only desktop Chromium's 8-bit GREY420 returns them (§18.1).
 
+*Corrected 2026-12-04:* "no browser path keeps more than 8 bits on the GPU" is measured wrong once: on the phone a
+10-bit hardware frame reached a WebGL2 `RGBA16F` texture with 1024 levels, none exact (M, §19). On the phone the
+frame is `RGBA`, not `BGRX` (§19.2).
+
 ## 12. The gates at Chromium 157 and 158
 
 **Gate 2, desktop: unchanged.** `AV1Decoder` still refuses anything but 4:2:0 and 4:4:4: "Only YUV 4:2:0 and YUV
