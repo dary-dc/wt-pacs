@@ -1,9 +1,16 @@
-state: started
+state: done
 started: 2026-12-04 00:48 UTC
-heartbeat: 2026-12-04 01:12 UTC
+heartbeat: 2026-12-04 01:25 UTC
 by: VLEwBGjT
-outputs: claude/pair-check-place (from claude/release-2026-12-03 328ddf081): 1139375a8 evaluation, 7c417798e store check, b64884e95 page, 47184df8f docs
+outputs: claude/pair-check-place 5a35c53ac (5 commits on claude/release-2026-12-03 328ddf081); no PR (not merged, by the row); PAIR-CHECK-PLACE-REVIEW appended; raw rows docs/queue/PAIR-CHECK-PLACE/
 ## Resume
-Pushed: evaluation, store check (11 mutants killed), page (gate removed; controller test mutated), docs (README, ARCHITECTURE, design.md/.html, line doc).
-Running: ingest/tools.sh + cargo build + scripts/demo-series.sh SCRATCH/demo usb_cine, for client/viewer/demo-check.mjs's held-pair passes.
-Next: demo-check on usb_cine-q8-g8; gate --quick; append PAIR-CHECK-PLACE-REVIEW; done. No PR: the row's output says not merged, branch from main once the release is in it (this one is from the release's tip).
+Done. The branch is on the release's tip; once the release is in main it needs no rebase (its merge holds that tip). The review row reads it.
+## Result
+1. Evaluation (read in code, theory; nothing timed): docs/client/evidence/pair-check-place.md. The check sits in the page because the page was the first place both metadata files met, and it holds the first paint only because it once held the dial (2026-11-24). The view alone claims nothing, so holding its paint protects no claim.
+2. The case neither check alone sees: a view under the wrong name, its bundle another series' beside the right metadata file. Both checks compare metadata files; a view has no frame digests. What sees it: each bundle carries its own metadata, compared with the file (sourceFingerprint, codec, lossy, exactSeries; not frameCount, which a level series' bundle doubles).
+3. Verdict (c), the owner's pair: nothing against it. Built. Store: scripts/pair-check.mjs (the page's own checkPair, one implementation, plus the bundle comparison), run by demo-series.sh, which leaves out what it refuses by name, and a view whose exact series went with it; in the gate; 11 mutants killed. Page: the paint gate removed (paintAfter, paired(), -18 lines); a refused pair keeps the view, says why on the status line, offers no lossless button; controller test replaced and mutated.
+4. Measured, one run: demo-check.mjs on usb_cine (64 frames 512x512 8-bit, its Q 8 G 8 view), headless Chromium, SwiftShader, loopback, 4-core cloud host: the new held-pair claims pass; against the release's tip they fail (killed), the old ones pass there. Both trees fail the check's console rule on one 404 a pass, the release's tip too, so not this change's.
+5. Not covered: the receiver files no pair (one package at a time, never reads exactSeries); the deploy's server image has no Node, so series-root.sh checks nothing; demo-pair.sh and dev-server flags are checked by the page alone. How much sooner the first picture comes is not measured (boot.pair is stamped but no summary reads it).
+6. Gate --quick green (9m38s; skipped by name: nginx, Firefox, lavapipe, the stacks end to end, the decoders' rebuild).
+
+For the owner, in plain words: when you open an AV1 view, the page also fetches its exact series' description to make sure the two belong to the same scan. Until now nothing appeared on screen until that check finished, even though the AV1 view on its own never claims to be exact. Now the picture appears as soon as it arrives; only the Lossless button waits for the check, since that is the claim a wrong pairing would make false. If the check fails, you keep seeing the view, the status line says why, and no Lossless button appears. The same check now also runs when the demo's series are made, so a bad pair is never served there; and it adds one check the page cannot make: that the file of frames really is the series its description names. On a clean link the check usually finishes before the first frame anyway (theory: about two round trips earlier), so the gain shows mainly on a lossy or slow static host; that gain is not measured yet.
