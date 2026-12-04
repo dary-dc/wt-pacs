@@ -6,7 +6,7 @@
 set), and the memory (`claude/frame-ring:docs/client/evidence/frame-slots.md` §7: the copy buffer, 24.4 MiB a decode, is most of
 what still grows in a cine). This file puts them together on the release's own page.
 
-*Written 2026-12-04 by the session that ran FRAME-COPY. §1–§3 were pushed before any timed run.*
+*Written 2026-12-04 by the session that ran FRAME-COPY. §1–§2 were pushed before any timed run, §2.1 before its own.*
 
 ## 1 · Every copy a pixel goes through, on paper
 
@@ -155,9 +155,48 @@ Renderer, MiB, medians over rounds (ratios paired a round). The peak is the cine
 * **The host saturated in this pass**: 94 seconds of 3 499 at ≥ 95 % of the 4 CPUs busy (`frame-copy-vmstat-memory.txt`), the
   mean 32 %; nothing here is claimed for a busier host.
 
+### 3.3 The follow-up (§2.1): the collector, and the native pack alone (*measured*, 3 rounds, `dbts_b1`)
+
+| arm | decode ms (÷ A) | fill ms (÷ A) | PSS peak (÷ A) | `malloc` peak | PSS after a collection | `malloc` after it |
+| --- | --: | --: | --: | --: | --: | --: |
+| A, today | 243 | 1313 | 736 | 180 | 440 | 146 |
+| B, kept buffer | 225 (0.915) | 1218 (0.909) | 735 (0.974) | 284 | 513 | 146 |
+| C, kept buffer and native pack | 121 (0.498) | 710 (0.549) | **1004 (1.364)** | **562** | 521 | 146 |
+| **D, native pack alone** | **136 (0.578 [0.560–0.589])** | **806 (0.614)** | **782 (1.018 [1.013–1.187])** | **180** | 448 | 146 |
+
+* **C's growth is garbage the collector reaches late, not a leak**: its `malloc` climbs about 4 MiB a second through every cine
+  (160 → 562 MiB) and falls to A's 146 MiB after a forced collection in every load. B's rises to about 260 MiB once, then is
+  collected unforced. A's and D's stay at 150–180 MiB.
+* **So it follows the kept buffer, not the pack's speed**: D, within 0.08 of A's time of C (0.578 against 0.498), keeps A's `malloc` and A's PSS peak
+  (+46 MiB, within §2.1's 64). *Theory* for why: the fresh 25.6 MB buffer a decode is what makes the collector run often in A
+  and D; take it away and native memory that JavaScript objects own piles up between collections.
+* **The kept buffers themselves stay held**: B and C keep about 70 MiB more than A after the collection, the three decoders'
+  buffers (76.7 MB, *derived* §1).
+* **Exact**: the four arms' digests of the 15 held frames the same. **The host saturated at times**: 62 s of 1 263 at ≥ 95 %
+  busy, the mean 60 %, more than pass T's; D's and C's ratios hold in each of the three rounds.
+
+### 3.4 Verdict, with its scope
+
+On one 4-core host, headless Chromium 158, software decode, three sets (`dbts_b1`, `dbts_a1`'s cut, one ultrasound clip):
+
+* **Make the native pack the default (D)**: an unsplit unsigned plane with no offset placed by a native copy a row, then its
+  range. It halves a DBT frame's time out of the decoder (`dbts_b1` 243 → 136 ms, fill 1313 → 806 ms) and changes no sample
+  and no memory measured. *Provisional* by §2.1's own line (this pass had no A′; pass T's A/A resolved on both DBT cells).
+* **Do not keep one copy buffer a decoder (B)**: by §2's rule it fails (its `array_buffer` growth on `dbts_b1` is 0.93 of A's,
+  not half), and §3.3 shows why it cannot pay where frames are decoded again: it moves garbage where the collector reaches it
+  late, and beside the fast pack that costs +270 MiB in 90 s. Where the whole series fits, it does lower the peak (−25 % on
+  `dbts_a1`'s cut); that alone does not outweigh it.
+* **A WASM SIMD pack**: §2's line (C ÷ B ≤ 0.97) is met, so it is *worth building* by the rule, on D as its base now; not built
+  here. What it could still take is D's range pass, not measured in the browser.
+* **The fixed slots**: not worth another look on this evidence (B's `array_buffer` growth 156 MiB, over §2's 64): with the copy
+  bounded, the collector's lateness moves to `malloc`, which no slot bounds.
+* **Why the browser gains so much more than node** is *theory* (§3.1): `place` runs mostly before V8 has optimised it in each of
+  three workers.
+
 ## 4 · The phone's cell, ready (not run here)
 
-A cloud host cannot say of a phone: its memory bandwidth (copies 1 and 3 are memory-bound, *theory*), when its collector reaches
+What decides it on a phone: D's decode ÷ A and its footprint against A's, and whether C's `malloc` climbs there too. A cloud
+host cannot say of a phone: its memory bandwidth (copies 1 and 3 are memory-bound, *theory*), when its collector reaches
 24.4 MiB of garbage a decode, whether its decoders have the free cores this host had, and its private footprint under pressure.
 The same rig drives the phone's Chrome over CDP, a tab a load (no fresh browser, no PSS: the dumps' footprint and `array_buffer`):
 
@@ -165,7 +204,7 @@ The same rig drives the phone's Chrome over CDP, a tab a load (no fresh browser,
 scripts/demo-series.sh /tmp/series dbts_b1 dbts_a1 usb_cine && cargo build --release -p series-server
 adb forward tcp:9222 localabstract:chrome_devtools_remote && adb reverse tcp:8765 tcp:8765 && adb reverse tcp:8790 tcp:8790   # Chrome open, USB debugging on
 CDP=http://127.0.0.1:9222 DIAL=<the laptop's Wi-Fi address> NODE_PATH=$(npm root -g) node lab/viewer/frame-copy.mjs /tmp/series 3 90 \
-  dbts_b1-q8-g1,dbts_a1-q8-g1-cut,usb_cine-q8-g8 A A2 'B@{"copyBuffer":"kept"}' 'C@{"copyBuffer":"kept","pack":"native"}' \
+  dbts_b1-q8-g1,dbts_a1-q8-g1-cut,usb_cine-q8-g8 A A2 'D@{"pack":"native"}' 'C@{"copyBuffer":"kept","pack":"native"}' \
   >> lab/viewer/rows/frame-copy-phone.jsonl
 python3 lab/viewer/frame-copy-summary.py lab/viewer/rows/frame-copy-phone.jsonl   # a phone has no PSS: its footprint stands in
 ```
@@ -183,3 +222,17 @@ python3 lab/viewer/frame-copy-summary.py lab/viewer/rows/frame-copy-phone.jsonl 
 * **Memory** is what each allocator reports and the renderer's PSS on this host; a phone's collector and footprint are §4's.
 
 ## 6 · In plain words
+
+When the browser decodes an AV1 frame, the picture stays inside the browser. To show it, the page asks for a copy (`copyTo`),
+and the browser always hands over three planes, the grey picture and two colour planes that a grey image does not use. The page
+then copies the grey plane once more into the frame it keeps, taking the darkest and brightest values on the way. For a
+`dbts_b1` slice that is 25.6 MB copied out, 17 MB copied again, and a fresh 25.6 MB buffer thrown away every decode.
+
+Two changes were tried, alone and together, against today, on the product's own page (*measured*). The second copy, done as
+one built-in copy a row plus a separate pass for the darkest and brightest values, **halves a DBT frame's time**: 243 → 136 ms a
+frame and 1.3 → 0.8 s for the fill on `dbts_b1`, the same samples in every frame checked, and the same memory. Keeping one copy
+buffer a decoder instead of a fresh one each time looked free on paper but was not: the browser then cleans up less often,
+and other memory piles up between clean-ups, up to +270 MiB in a 90 s cine when combined with the fast copy, all of it
+returned once the browser cleans up. So the recommendation is the faster second copy alone, as the default, still to be
+checked on a phone with one command (§4). The colour planes cannot be skipped: no browser lets the page ask for the grey plane
+alone.
