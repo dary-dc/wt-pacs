@@ -36,7 +36,12 @@ All **derived**. Exact slices already held cost nothing, at any pace: they are i
 **Past that**, a slice whose exact frame is not here yet is a slice not ready: the last picture stays and the status
 line names the new slice, as for any frame not yet decoded. The decoder takes one ask at a time, nearest first among the
 slices the want still holds, so the slices the reader has passed are never decoded for nothing: when the hand stops,
-its slice waits for at most the decode in flight and its own, at most 140–290 ms (derived).
+its slice waits for at most the decode in flight and its own, at most 140–290 ms (derived), where the device holds its
+exact bytes. Where it does not (its cache full or off), add its wire time: about 2 MB an exact `dbts_b1` frame (derived,
+107 MB ÷ 50). *Corrected 2026-12-04*: this bound did not hold as built. The ask under the hand went out only once the ask
+in flight had ended, wire time included, so a far slice's ask on a slow link held it back by that ask's whole time
+(found by the review of 2026-12-03, its unit probe E). The slice under the hand is now asked at once, beside the one in
+flight: the downloader decodes asks in their order, so it waits for at most the decode already started.
 
 **One decoder is enough at a reading pace** on the cool phone and for runs of up to about twenty on the warm one. **A fast
 scroll over more than 2 to 8 exact slices in a row that are not held calls for a second exact decoder** (with two, *k* ≤
