@@ -18,6 +18,8 @@ A new queue file is added here, not to the workers' prompts.
 checks green. In it: one row a study in the list, frames handed over (a 90 s cine of the largest series peaks under 1.2 GB), the visit report, the live strip, a slice asked lossless that stays lossless, one finger that scrolls and two that zoom and pan on a touch screen, a phone bar that keeps the slice's number and never moves the picture, and the documents on noise and the views' quality.
 The owner's hand tried the finger's scroll on one phone (`claude/phone-tour:docs/phone-rows/raw/finger-2026-12-03/`): 15 gestures, none not as designed.
 
+**12-04, 12:45 UTC.** PR 487 is unchanged and still waits for its word. **The next release is already being gathered** (Amendment 17): `claude/release-2026-12-04`, from 487's tip, by RELEASE-1204 and its review; this replaces "then open the next release's dated branch" in item 1 and the list of item 4. DEMO-DEPLOY (item 2) is on hold: no host.
+
 **First things for the next session.**
 
 1. **Ask for the word: "merge #487"**. Then, with no `gh` on the owner's machine: `git commit-tree 'HEAD_OF_487^{tree}' -p origin/main -p HEAD_OF_487 -m "Merge pull request #487: ..."` while `main` is its ancestor, push to `main`, wait for the gate there. Tag nothing. Then open the next release's dated branch from `main`, and PR-BASES becomes due.
