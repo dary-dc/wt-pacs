@@ -1,0 +1,8 @@
+no port	10	3639	432	364	43.2	metadata gz a row 7.1 KB
+no port	100	36380	2233	364	22.3	metadata gz a row 7.0 KB
+no port	1000	363754	18392	364	18.4	metadata gz a row 7.0 KB
+{"name":"dbt_000000","about":["MG","186 frames","2304×1920"],"ways":[{"text":"AV1 view, single frames","href":"/?series=dbt_000000-q8-g1"},{"text":"AV1 view, groups of 8","href":"/?series=dbt_000000-q8-g8"},{"text":"exact series","href":"/?series=dbt_000000-q8-g1&delivery=exact"},{"text":"resolution preview","href":"/?series=dbt_000000-q8-g1&delivery=level"}]}
+4433	10	5075	745	508	74.5	metadata gz a row 7.1 KB
+4433	100	50738	4354	507	43.5	metadata gz a row 7.0 KB
+4433	1000	507260	26187	507	26.2	metadata gz a row 7.0 KB
+{"name":"dbt_000000","about":["MG","186 frames","2304×1920"],"ways":[{"text":"AV1 view, single frames","href":"/?series=dbt_000000-q8-g1&port=4433&n=186&size=2304x1920&bits=12&lossy=8.1.10&fp=aedf06134c51dfa7"},{"text":"AV1 view, groups of 8","href":"/?series=dbt_000000-q8-g8&port=4433&n=186&size=2304x1920&bits=12&lossy=8.8.10&fp=aedf06134c51dfa7"},{"text":"exact series","href":"/?series=dbt_000000-q8-g1&delivery=exact"},{"text":"resolution preview","href":"/?series=dbt_000000-q8-g1&delivery=level"}]}
