@@ -395,6 +395,10 @@ the cine slides a 16- or 24-frame window over 50 frames, each decode a new `Shar
 toward a collection. Each "after-k" snapshot is taken with load k still live (`round.py` `advance`). The kills' reason is not
 in the rows; round 1's +1.45 GiB is not reproduced. The separating cell (M2: fresh renderer, cine off, `transfer`) is in
 that file, for the next round.
+**2026-12-04, the middle-band phone's bench built** (MIDDLE-PHONE-BENCH, `claude/middle-phone-bench`, draft PR into
+`claude/phone-run-2`): cell 1 and `route-policy.md` §6's split arm from static HTTPS (`../../lab/devices/README.md` §Cell 1
+from static HTTPS), tested in headless Chromium only. Owed: its review (MIDDLE-PHONE-BENCH-REVIEW), then the run on one
+middle-band phone through a device cloud, the owner's account (round-2.md §Middle-band phone).
 
 The next round's path, in order:
 
