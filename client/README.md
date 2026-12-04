@@ -729,7 +729,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
     in slice mode pauses cine, as any finger landing; in window mode it may nudge window and level by under 8 px. A tap presses
     nothing in the panel it brings up: the canvas cancels its `touchend`, so no click lands on the control now under the finger.
   * **Always over the picture**: the slice's number top left, `48 / 96`, marked `· …` while the slice under the hand is not yet the one
-    painted; *NOT EXACT*, *no digest* and the level mark under it, `?metrics=1` under them; the quality label top right; the slider.
+    painted; *NOT EXACT*, *no digest* and the level mark under it, `?metrics=1` under them; the quality label top right; the slider. `?overlay=1`
+    is bottom left, unseen while the panel is shown.
   * **No gesture zooms the page**: `touch-action: none` on the page, not the canvas alone; taps still press.
   * **The strip's line** (`?strip=1`) is fixed along the bottom edge, the panel above it; **the report's question** sits at a fixed
     place above where the panel shows, and waits unseen while the panel is shown, which can be taller.

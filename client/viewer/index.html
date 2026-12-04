@@ -95,6 +95,8 @@
   body:not(.tap) #number { display: none; }
   body.tap #mark { top: calc(2.6em + var(--top)); }
   body.tap #metrics { top: calc(4.6em + var(--top)); pointer-events: none; }
+  body.tap #overlay { top: auto; bottom: calc(var(--edge) + 0.6em); left: calc(0.6em + var(--left)); width: fit-content; pointer-events: none; }
+  body.tap:has(#bar.shown) #overlay { visibility: hidden; }
   /* A phone's bar wraps: the status line a row of its own, the controls below; the rest ends where the bar starts. */
   @media (max-width: 600px) {
     #bar { height: auto; min-height: 2.2em; flex-wrap: wrap; row-gap: 0.3em; padding: 0.3em 0.6em; }
