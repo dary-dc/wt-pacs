@@ -108,6 +108,13 @@ let userVoi = null;
 let pose = FIT;
 let invert = false;
 let view = null;
+// The folded bar's height, for index.html's phone layout; unfolded, the bar lies over the picture.
+new ResizeObserver(() => {
+  if (barEl.classList.contains("unfolded")) return;
+  const before = canvas.clientHeight;
+  document.body.style.setProperty("--bar", `${barEl.getBoundingClientRect().height}px`);
+  if (canvas.clientHeight !== before) view?.resize(size());
+}).observe(barEl);
 const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, metrics: null, sending: false, asked: false, polled: false };
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
 
