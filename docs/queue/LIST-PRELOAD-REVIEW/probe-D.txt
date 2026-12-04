@@ -1,0 +1,29 @@
+C 4000 40 0 warm-one: VOID
+C 4000 40 1 warm-one: VOID
+C 4000 40 2 release-one: VOID
+C 4000 40 3 release-one: VOID
+C 4000 40 6 warm-one: VOID
+C 4000 40 9 release-one: VOID
+C 4000 40 10 release-one: VOID
+C 4000 40 10 warm-one: VOID
+C 4000 160 2 warm-one: VOID
+C 4000 160 8 warm-one: VOID
+C 4000 160 10 warm-one: VOID
+C 100000 40 0 warm-one: VOID
+C 100000 40 1 warm-one: VOID
+C 100000 40 2 release-one: VOID
+C 100000 160 0 warm-one: VOID
+C 100000 160 1 warm-one: VOID
+C 100000 160 8 warm-one: VOID
+C 100000 160 9 release-one: VOID
+C 100000 160 11 warm-one: VOID
+C 100000 160 11 release-one: VOID
+one series, cold direct open, no hook, 4000 kbit/s 40 ms, shownAt from navigation: median release 1475, no preloads 1460; release − no preloads paired median 39.3 ms, no-preloads earlier in 4 of 5
+one series, cold direct open, no hook, 4000 kbit/s 40 ms, fillAt from navigation: median release 3810, no preloads 3788; release − no preloads paired median 36.2 ms, no-preloads earlier in 4 of 5
+one series, cold direct open, no hook, 4000 kbit/s 160 ms, shownAt from navigation: median release 3019, no preloads 3001; release − no preloads paired median 5.1 ms, no-preloads earlier in 5 of 9
+one series, cold direct open, no hook, 4000 kbit/s 160 ms, fillAt from navigation: median release 5422, no preloads 5408; release − no preloads paired median 9.6 ms, no-preloads earlier in 5 of 9
+one series, cold direct open, no hook, 100000 kbit/s 40 ms, shownAt from navigation: median release 786, no preloads 786; release − no preloads paired median -1.7 ms, no-preloads earlier in 3 of 9
+one series, cold direct open, no hook, 100000 kbit/s 40 ms, fillAt from navigation: median release 1054, no preloads 1045; release − no preloads paired median 2.9 ms, no-preloads earlier in 5 of 9
+one series, cold direct open, no hook, 100000 kbit/s 160 ms, shownAt from navigation: median release 2382, no preloads 2377; release − no preloads paired median -2.6 ms, no-preloads earlier in 2 of 7
+one series, cold direct open, no hook, 100000 kbit/s 160 ms, fillAt from navigation: median release 3133, no preloads 3132; release − no preloads paired median 3.5 ms, no-preloads earlier in 4 of 7
+rc=0

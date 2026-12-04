@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-04 14:06 UTC
-heartbeat: 2026-12-04 14:34 UTC
+heartbeat: 2026-12-04 14:42 UTC
 by: LPj4PH31
 outputs: (pending) findings here
 ## Resume
@@ -12,3 +12,4 @@ Since (2026-12-04 14:15 UTC): probe A ran (probe-A.txt, .json: nginx's access lo
 Since (2026-12-04 14:21 UTC): probe B ran (probe-B.txt, .jsonl, 8 rounds, 15 of 64 visits VOID): on a one-series host's cold direct open the branch's index.html (no static preloads) was later than the release's in every paired round (0 of 19 earlier to frame 0's last byte; paired medians 34-171 ms). Fewer than 8 paired rounds a cell, so a second batch runs (probe-B2.*). Next: B2, gate --quick, the findings (likely blocker B1: restore the preloads).
 Since (2026-12-04 14:27 UTC): B2 ran (probe-B2.*). B and B2 pooled (9-14 paired rounds a cell): the branch's index.html costs the one-series cold open 1.04 rt at 4 Mbit/s (slope 7.93 -> 8.97 to frame 0's last byte; the metadata exactly 1 rt later, 2.01 -> 3.01) and 28-42 ms at 100 Mbit/s 40 ms (release earlier 14 of 14). Running: probe C (PART=C: no lab parameter, nothing warmed; the page's fill seen from navigation by a MutationObserver), rows to probe-C.*. Next: gate --quick, findings.
 Since (2026-12-04 14:34 UTC): C ran (probe-C.*: no hook, nothing warmed, 18 of 80 VOID): the fill's end ties or leans to the branch (4 Mbit/s 40 ms: branch earlier 9 of 10 by 14 ms); the fill's end is not frame 0. Running: the same with the first picture seen too (#quality shown), 12 rounds, rows probe-D.*. Next: gate --quick, findings.
+Since (2026-12-04 14:42 UTC): D ran (probe-D.*: no hook, nothing warmed, first picture by #quality shown, 20 of 96 VOID): the one-series cold open's first picture ties (medians within 18 ms, signs mixed; slopes 12.87 against 12.84 rt at 4 Mbit/s). B's round trip is the lab's condition (head.js cold, the hook's modules warm), not the product's: no blocker from it. Running: gate --quick (after fetch_openjph.sh, the wasm client built). Next: write the findings.
