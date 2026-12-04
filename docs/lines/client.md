@@ -43,8 +43,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   but unnoticeable". *Seen on the phone* by a script, before the numbers and the counts were reworked: the strip's line turns from memory to
   cache behind the reader, and a page opened again shows the kept slices at once. **Green**: the full gate on `e981d67e4`, 60 steps
   (`claude/work-ledger:docs/queue/LIST-PHONE-GATE.md`). **Not tried**: an iPhone, a tablet, Firefox on a phone, the counts' row at 320 px
-  with three-digit counts (it may wrap over the picture). **Known**: unfolded, the counts' second line covers the foot of *report*. **Owed**:
-  LIST-PHONE-REVIEW, which merges it into `claude/release-2026-12-04`.
+  with three-digit counts (it may wrap over the picture). **Known**: unfolded, the counts' second line covers the foot of *report*. **Reviewed**
+  blind and merged into `claude/release-2026-12-04` (LIST-PHONE-REVIEW): a long id widened a phone's list past its screen and the
+  list's buttons and checkboxes were 36 px to touch, both fixed in `client/viewer/list.html`; a phone turned on its side still gets the
+  desktop's table, as before the branch.
 * **Full screen** (FULL-SCREEN, 2026-12-04, `claude/full-screen` from `claude/release-2026-12-03` `1d02a7188`; Amendment 16
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
   §The viewer, *Full screen*; sources, what an iPhone would take and what a hand must check in
