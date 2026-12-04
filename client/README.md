@@ -703,7 +703,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   * **Two fingers pinch to zoom and drag to pan**, the picture's point under their midpoint staying under it. A second
     finger landing stops the first one's scroll where it stands; after a pinch, the finger left does nothing until
     every finger is up. A third finger is ignored.
-  * **The finger button** (`#finger`, in the bar, shown only where `navigator.maxTouchPoints` is above 0) turns one
+  * **The finger button** (`#finger`, in the bar, its icon what a finger does now, shown only where `navigator.maxTouchPoints` is above 0) turns one
     finger into window and level (across window, down level, as a mouse drag) and back; it names what one finger
     does now. No three-finger gesture: several Android phones take one for a screenshot (not checked against an
     official source).

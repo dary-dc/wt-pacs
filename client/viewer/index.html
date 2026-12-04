@@ -34,7 +34,8 @@
   #bar { position: absolute; left: var(--left); right: var(--right); bottom: var(--bottom); height: 2.2em; display: flex; gap: 0.8em; align-items: center;
     padding: 0 0.6em; background: #111; white-space: nowrap; overflow: hidden; }
   #bar button { font: inherit; }
-  #full svg { display: block; width: 1em; height: 1em; }
+  :is(#full, #finger) svg { display: block; width: 1em; height: 1em; }
+  #finger[aria-label$="slices"] .window, #finger[aria-label$="window"] .slices { display: none; }
   #bar a { color: #8cf; }
   #status { overflow: hidden; text-overflow: ellipsis; }
   #bar.unfolded { height: auto; min-height: 2.2em; white-space: normal; flex-wrap: wrap; padding: 0.4em 0.6em; }
@@ -74,7 +75,9 @@
   body.tap #bar :is(#list, #cine, #lossless, #full, #finger) { flex: 1 0 auto; order: -1; }
   body.tap #bar :is(button, a):active { background: #fff3; }
   body.tap #bar :is(button, a):focus-visible { outline: 2px solid #8cf; outline-offset: 1px; }
-  body.tap #bar #lossless[hidden] { display: none; }
+  body.tap #bar #lossless[hidden], body.tap #list span { display: none; }
+  body.tap #bar :is(#list, #cine) { font-size: 16px; }
+  body.tap #bar svg { width: 16px; height: 16px; }
   body.tap #bar :is(#report, #sending) { margin-left: 0; border-color: transparent; background: none; color: #aaa; font-size: 12px; }
   body.tap #sending:not([hidden]) { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
   body.tap #status { order: -2; flex: 1 1 100%; color: #aaa; font-size: 12px; }
@@ -115,7 +118,7 @@
 <pre id="metrics" hidden></pre>
 <canvas id="strip" hidden></canvas>
 <input id="slice" type="range" min="0" max="0" step="1" value="0" aria-label="Slice" hidden>
-<div id="bar"><a id="list" href="/" hidden>← series</a><button id="cine" type="button" aria-label="Cine" title="Cine">▶</button><button id="lossless" type="button" hidden>lossless</button><button id="full" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="finger" type="button" hidden></button><output id="counts" hidden></output><span id="status">loading…</span><button id="report" type="button" title="Save this visit's report">report ⤓</button><label id="sending" hidden><input type="checkbox"> send</label></div>
+<div id="bar"><a id="list" href="/" aria-label="Series list" title="Series list" hidden>←<span>&nbsp;series</span></a><button id="cine" type="button" aria-label="Cine" title="Cine">▶</button><button id="lossless" type="button" hidden>lossless</button><button id="full" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="finger" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path class="slices" d="M8 1v14M4 5l4-4 4 4M4 11l4 4 4-4"/><g class="window"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor" stroke="none"/></g></svg></button><output id="counts" hidden></output><span id="status">loading…</span><button id="report" type="button" title="Save this visit's report">report ⤓</button><label id="sending" hidden><input type="checkbox"> send</label></div>
 <div id="ask" hidden>Send this visit's report to this server when you leave the page? It holds times, counts and the browser's kind: no picture,
 patient, study, name or address.<br><button id="ask-send" type="button">Send</button><button id="ask-keep" type="button">Don't send</button></div>
 <script type="module" src="/client/viewer/viewer.js"></script>

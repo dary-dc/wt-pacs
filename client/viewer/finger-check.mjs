@@ -99,7 +99,7 @@ for (const n of [50, 280]) {
   };
   say(!(await tab.isVisible("#finger")), `${n}: the finger button is shown before any tap`);
   await tab.tap("#view");
-  say(await tab.isVisible("#finger") && (await tab.textContent("#finger")) === "finger: slices", `${n}: a tap did not show the finger button naming slices`);
+  say(await tab.isVisible("#finger") && (await tab.getAttribute("#finger", "aria-label")) === "finger: slices", `${n}: a tap did not show the finger button naming slices`);
   await tab.tap("#view");
   await shot("open");
   // The slice's number over the picture changes with the slice and its width with it: the pictures compared below are the canvas's alone.
@@ -169,7 +169,7 @@ for (const n of [50, 280]) {
 
   // The finger button: one finger moves window and level, no slice; back, it scrolls again.
   await press("#finger");
-  say((await tab.textContent("#finger")) === "finger: window", `${n}: the button did not turn to window`);
+  say((await tab.getAttribute("#finger", "aria-label")) === "finger: window", `${n}: the button did not turn to window`);
   const lit = await picture();
   await touch("touchStart", [[x, 400]]);
   for (let k = 1; k <= 10; k++) await touch("touchMove", [[x - 10 * k, 400 + 10 * k]]);
