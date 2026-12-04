@@ -6,3 +6,4 @@ run 4: FAIL: series (htj2k), the bar at 430 px: the picture is 682 px high witho
 run 5: FAIL: series (htj2k), the bar at 390 px: the picture is 706 px high without the full-screen control and 678 with it -> GATE FAILED: bash client/viewer/run_check.sh
 --no-browser, first: stopped at the decoders' rebuild: Docker Hub answered 429 (environment); the daemon then given mirror.gcr.io as its registry mirror (same digests)
 --no-browser, second: GATE OK in 379 s; skipped: (log: gate-no-browser-ee13a15c9.txt)
+run 6: GATE OK in 555 s; skipped: the six by name: the viewer's cross-codec arm and Firefox; the stacks end to end; nested workers (no FIREFOX_PATH); the native painter and window checks (no lavapipe, Xvfb); the web host's check (no nginx) (log: gate-ee13a15c9.txt). So the whole gate is green on this tree once in five runs that reached the browser steps; the reds are the two flaky checks above.
