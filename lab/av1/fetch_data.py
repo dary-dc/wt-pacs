@@ -140,7 +140,7 @@ def each_frame(spec: dict, out: str, sources: list):
 
 def rate(header) -> dict:
     keys = {"frameTimeMs": "FrameTime", "cineRate": "CineRate"}
-    return {k: float(getattr(header, t)) for k, t in keys.items() if getattr(header, t, None) not in (None, "")}
+    return {k: float(getattr(header, t)) for k, t in keys.items() if getattr(header, t, None) is not None}
 
 
 def extract(spec: dict, out: str) -> None:
