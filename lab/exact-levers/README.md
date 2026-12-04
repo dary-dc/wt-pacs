@@ -52,8 +52,14 @@ start window; during a download the two sessions share the link half and half un
 
 | Mbit/s | RTT ms | queue ms | rest, first | rest, first, 38 400 B | rest, grown | during, first | during, first, 38 400 B | during, paused | F / R |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 18 | 46 | 20 | 1.10 | 1.04 | 1.00 | 2.11 | 2.05 | 1.20 | 0.95 |
+| 18 | 46 | 20 | 1.10 | 1.04 | 1.00 | 2.11 | 2.05 | ~~1.20~~ 1.98 | 0.95 |
 | 18 | 46 | 800 | 1.10 | 1.04 | 1.00 | 7.61 | 6.77 | 7.61 | 0.95 |
+
+**Corrected after the rows (2026-12-04): the paused floor was wrong.** It took the whole backlog off the link at the
+press, but a jump's want is nearest first, not ascending, so the view asks four frames at a time and those four,
+~1.9 MB, are already on the wire when the press comes; the pause stops the asks after them, not them. With them
+draining beside the exact frame the floor is 1.98 s, not 1.20 (`floors.py 2148202 6574218 1878348`), a 6 % gain,
+which is what EXACT-PATH-OPTIONS §4 said of the pause in A ("helps the next frame, not much this one").
 
 On loopback the wire has no floor of its own: 16 ms warm and 33 ms on the first ask (**measured**, EXACT-FRAME-STAGES).
 The decode's floor is its warm time, 59.9 ms on this host (**measured**, ibid.); the paint ~29 ms.

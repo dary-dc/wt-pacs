@@ -3,7 +3,7 @@ claude/work-ledger:docs/queue/EXACT-PATH-OPTIONS/floors.py (slow start doubling 
 reaches the share's bandwidth-delay product, then the rest at the share's rate), with the view's download here a
 window's refill of BACKLOG bytes, not a whole series.
 
-usage: python3 floors.py EXACT_BYTES BACKLOG_BYTES
+usage: python3 floors.py EXACT_BYTES BACKLOG_BYTES [IN_FLIGHT_BYTES]
 """
 import sys
 
@@ -35,7 +35,7 @@ def during(f, backlog, rate, rtt, iw):
     return rtt + t
 
 
-def row(f, backlog, mbit, rtt_ms, queue_ms):
+def row(f, backlog, in_flight, mbit, rtt_ms, queue_ms):
     rate, rtt, loaded = mbit * 1e6 / 8, rtt_ms / 1e3, (rtt_ms + queue_ms) / 1e3
     return {
         "rest, first": rtt + transfer(f, rate, rtt, IW),
@@ -43,16 +43,17 @@ def row(f, backlog, mbit, rtt_ms, queue_ms):
         "rest, grown": rtt + f / rate,
         "during, first": during(f, backlog, rate, loaded, IW),
         "during, first, 38 400 B": during(f, backlog, rate, loaded, WIDE),
-        "during, paused": loaded + transfer(f, rate, loaded, IW),
+        "during, paused": during(f, in_flight, rate, loaded, IW),
         "F / R": f / rate,
     }
 
 
 if __name__ == "__main__":
     f, backlog = float(sys.argv[1]), float(sys.argv[2])
-    cols = list(row(f, backlog, *CELLS[0]))
+    in_flight = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
+    cols = list(row(f, backlog, in_flight, *CELLS[0]))
     print("| Mbit/s | RTT ms | queue ms | " + " | ".join(cols) + " |")
     print("|" + " ---: |" * (3 + len(cols)))
     for c in CELLS:
-        v = row(f, backlog, *c)
+        v = row(f, backlog, in_flight, *c)
         print(f"| {c[0]} | {c[1]} | {c[2]} | " + " | ".join(f"{v[k]:.2f}" for k in cols) + " |")
