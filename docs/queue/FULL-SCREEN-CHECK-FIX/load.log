@@ -5,3 +5,33 @@ run 3 pass 29 s
 run 4 FAIL 47 s
   (no output kept: the script stopped on it before this fix; its tail unknown)
 # c299b0c32, 26 runs, 3 busy cores, 2026-12-04 18:27 UTC
+run 1 pass 29 s
+run 2 pass 29 s
+run 3 pass 29 s
+run 4 pass 29 s
+run 5 pass 28 s
+run 6 pass 29 s
+run 7 pass 28 s
+run 8 pass 29 s
+run 9 pass 29 s
+run 10 pass 28 s
+run 11 pass 29 s
+run 12 pass 29 s
+run 13 pass 29 s
+run 14 pass 30 s
+run 15 pass 28 s
+run 16 pass 29 s
+run 17 pass 29 s
+run 18 pass 29 s
+run 19 FAIL 56 s
+  page.tap: Timeout 30000ms exceeded.
+    name: 'TimeoutError'
+run 20 pass 29 s
+run 21 pass 29 s
+run 22 pass 29 s
+run 23 pass 29 s
+run 24 pass 29 s
+run 25 FAIL 47 s
+  page.tap: Timeout 30000ms exceeded.
+    name: 'TimeoutError'
+run 26 pass 29 s

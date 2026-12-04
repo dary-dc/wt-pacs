@@ -1,11 +1,11 @@
 state: started
 started: 2026-12-04 18:08 UTC
-heartbeat: 2026-12-04 18:27 UTC
+heartbeat: 2026-12-04 18:50 UTC
 by: SzJmyAt8
-outputs: claude/full-screen-check-fix (from claude/release-2026-12-04 c299b0c32); runs in docs/queue/FULL-SCREEN-CHECK-FIX/
+outputs: claude/full-screen-check-fix 091b67a29 (one commit on claude/release-2026-12-04 c299b0c32); runs in docs/queue/FULL-SCREEN-CHECK-FIX/
 ## Resume
-Tip c299b0c32 (after PHONE-SCREEN-BUILD-REVIEW). Built: client/decode/wasm/fetch_openjph.sh, fetch_xxh3.sh,
-client/transport/wasm/build.sh, cargo build --release -p series-server -p pack-series. One run of --phones: 27 s, pass.
-Running from the product's root: bash <ledger>/docs/queue/FULL-SCREEN-CHECK-FIX/repeat.sh 30 0 <ledger>/docs/queue/FULL-SCREEN-CHECK-FIX/idle.log,
-then the same with 30 3 and load.log. A resume re-runs only the runs missing from the logs.
-Idle: 30 of 30 pass (idle.log). Loaded: run 4 of 30 failed (47 s) and repeat.sh stopped on it with no FAIL line kept (set -e on an empty grep); fixed to keep each failing run whole, the other 26 running (load.log). A resume runs only what the log lacks.
+Done so far: on c299b0c32, idle 30 of 30 pass, loaded 27 of 30 (runs 4, 19, 25 fail: page.tap #full times out, check.mjs:292,
+the panel hidden). Cause: the panel goes 5 s after its last touch (screen.js panelOn); check.mjs taps the picture twice blind
+(hide, show); past 5 s the first tap shows and the second hides. Forced with a 5.2 s wait: parent fails, fix passes (forced.log).
+Fix 091b67a29: read shown() before the one tap. Mutants (mutants.log) 3 of 3 killed.
+Next: on 091b67a29, repeat.sh 30 0 fix-idle.log, then 30 3 fix-load.log; then the result, the client line, done.

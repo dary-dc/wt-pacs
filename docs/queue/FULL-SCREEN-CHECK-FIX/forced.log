@@ -1,0 +1,4 @@
+parent, a 5.2 s wait inserted after the hiding tap (it proves nothing: misplaced): run 1 pass 98 s 
+fix, a 5.2 s wait inserted after the hiding tap (it proves nothing: misplaced): run 1 pass 97 s 
+parent, a 5.2 s wait inserted after the tap at cine's place (the panel's last touch): run 1 FAIL 38 s   page.tap: Timeout 30000ms exceeded. 
+fix, a 5.2 s wait inserted after the tap at cine's place (the panel's last touch): run 1 pass 97 s 

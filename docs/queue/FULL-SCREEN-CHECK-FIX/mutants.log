@@ -1,0 +1,4 @@
+# c299b0c32 with the check's fix, 2026-12-04 18:41 UTC
+the control's press removed: killed by FAIL: series (htj2k), a touch screen at 320 × 760: full screen pressed from the panel did not enter it
+a tap never shows the panel: killed by page.tap: Timeout 30000ms exceeded.
+the control never shown: killed by FAIL: series (htj2k), a touch screen at 320 × 760: full screen pressed from the panel did not enter it
