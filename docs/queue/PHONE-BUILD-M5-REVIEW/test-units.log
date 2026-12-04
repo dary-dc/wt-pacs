@@ -1,0 +1,40 @@
+g8-16 no-preference: supported true, decodes frame,frame,frame,frame; I420; own copy Y=U?V?; webgl2 RGBA16F 135 levels, 12/256 exact; webgl2 RGBA32F 135 levels, 12/256 exact; webgpu Failed to execute 'importExternalTexture
+g8-16 prefer-hardware: supported false, decodes error (OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().)
+g8-16 prefer-software: supported true, decodes frame,frame,frame,frame; I420; own copy Y=U?V?; webgl2 RGBA16F 135 levels, 12/256 exact; webgl2 RGBA32F 135 levels, 12/256 exact; webgpu Failed to execute 'importExternalTexture
+g8-256 no-preference: supported true, decodes frame,frame,frame,frame; I420; own copy Y=U?V?; webgl2 RGBA16F 220 levels, 2107/65536 exact; webgl2 RGBA32F 220 levels, 2107/65536 exact; webgpu Failed to execute 'importExternalTexture
+g8-256 prefer-hardware: supported false, decodes error (OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().)
+g8-256 prefer-software: supported true, decodes frame,frame,frame,frame; I420; own copy Y=U?V?; webgl2 RGBA16F 220 levels, 2107/65536 exact; webgl2 RGBA32F 220 levels, 2107/65536 exact; webgpu Failed to execute 'importExternalTexture
+g10-16 no-preference: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U?V?; webgl2 RGBA16F 130 levels, 4/256 exact; webgl2 RGBA32F 130 levels, 4/256 exact; webgpu Failed to execute 'importExternalTexture
+g10-16 prefer-hardware: supported false, decodes error (OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().)
+g10-16 prefer-software: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U?V?; webgl2 RGBA16F 130 levels, 4/256 exact; webgl2 RGBA32F 130 levels, 4/256 exact; webgpu Failed to execute 'importExternalTexture
+g10-256 no-preference: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U?V?; webgl2 RGBA16F 256 levels, 1025/65536 exact; webgl2 RGBA32F 256 levels, 1025/65536 exact; webgpu Failed to execute 'importExternalTexture
+g10-256 prefer-hardware: supported false, decodes error (OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().)
+g10-256 prefer-software: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U?V?; webgl2 RGBA16F 256 levels, 1025/65536 exact; webgl2 RGBA32F 256 levels, 1025/65536 exact; webgpu Failed to execute 'importExternalTexture
+g8f-16 no-preference: supported true, decodes frame,frame,frame,frame; I420; own copy Y=U=V=; webgl2 RGBA16F 135 levels, 12/256 exact; webgl2 RGBA32F 135 levels, 12/256 exact; webgpu Failed to execute 'importExternalTexture
+g8f-16 prefer-hardware: supported false, decodes error (OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().)
+g8f-16 prefer-software: supported true, decodes frame,frame,frame,frame; I420; own copy Y=U=V=; webgl2 RGBA16F 135 levels, 12/256 exact; webgl2 RGBA32F 135 levels, 12/256 exact; webgpu Failed to execute 'importExternalTexture
+g8f-256 no-preference: supported true, decodes frame,frame,frame,frame; I420; own copy Y=U=V=; webgl2 RGBA16F 220 levels, 2107/65536 exact; webgl2 RGBA32F 220 levels, 2107/65536 exact; webgpu Failed to execute 'importExternalTexture
+g8f-256 prefer-hardware: supported false, decodes error (OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().)
+g8f-256 prefer-software: supported true, decodes frame,frame,frame,frame; I420; own copy Y=U=V=; webgl2 RGBA16F 220 levels, 2107/65536 exact; webgl2 RGBA32F 220 levels, 2107/65536 exact; webgpu Failed to execute 'importExternalTexture
+g10f-16 no-preference: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U=V=; webgl2 RGBA16F 130 levels, 4/256 exact; webgl2 RGBA32F 130 levels, 4/256 exact; webgpu Failed to execute 'importExternalTexture
+g10f-16 prefer-hardware: supported false, decodes error (OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().)
+g10f-16 prefer-software: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U=V=; webgl2 RGBA16F 130 levels, 4/256 exact; webgl2 RGBA32F 130 levels, 4/256 exact; webgpu Failed to execute 'importExternalTexture
+g10f-256 no-preference: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U=V=; webgl2 RGBA16F 256 levels, 1025/65536 exact; webgl2 RGBA32F 256 levels, 1025/65536 exact; webgpu Failed to execute 'importExternalTexture
+g10f-256 prefer-hardware: supported false, decodes error (OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().)
+g10f-256 prefer-software: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U=V=; webgl2 RGBA16F 256 levels, 1025/65536 exact; webgl2 RGBA32F 256 levels, 1025/65536 exact; webgpu Failed to execute 'importExternalTexture
+ramp10-256 no-preference: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U=V=; webgl2 RGBA16F 256 levels, 512/65536 exact; webgl2 RGBA32F 256 levels, 512/65536 exact; webgpu Failed to execute 'importExternalTexture
+ramp10-256 prefer-hardware: supported false, decodes error (OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().)
+ramp10-256 prefer-software: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U=V=; webgl2 RGBA16F 256 levels, 512/65536 exact; webgl2 RGBA32F 256 levels, 512/65536 exact; webgpu Failed to execute 'importExternalTexture
+PASS every unit × acceleration has its support answer and configure outcome
+PASS every decode that gave no frame carries its error or a timeout
+PASS every decoded frame has a copyTo outcome for no format and each of the 23 formats
+PASS the worker's source planes hash to make_hw_units.py's digests
+PASS each cell is configured with the client's codec string for its unit
+PASS prefer-software's own copy gives the luma exactly (g8-16, g8-256, g10-16, g10-256, g8f-16, g8f-256, g10f-16, g10f-256, ramp10-256)
+PASS mutant plane (one byte of each copy flipped): every judged copy turns inexact
+PASS mutant expected (wrong digests): the source check fails for every unit
+PASS mutant codec (an invalid string): no frame, and each cell records why
+PASS mutant unit (half the unit overwritten): no frame comes back exact
+PASS mutant hang (copyTo to I420P10 never returns): recorded as hung, a fresh worker decodes again, and the later formats keep their outcomes
+SKIP mutant paint: no path here kept more than 256 levels, so this host cannot kill it
+all passed

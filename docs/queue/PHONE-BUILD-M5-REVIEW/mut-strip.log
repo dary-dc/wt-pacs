@@ -1,0 +1,22 @@
+dbts_b1-g10f no-preference: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U=V=; webgl2 RGBA16F 1 levels, 5527827/8519680 exact; webgl2 RGBA32F 1 levels, 5527827/8519680 exact; webgpu Failed to execute 'importExternalTexture
+dbts_b1-g10f prefer-hardware: supported false, decodes error (OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().)
+dbts_b1-g10f prefer-software: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U=V=; webgl2 RGBA16F 1 levels, 5527827/8519680 exact; webgl2 RGBA32F 1 levels, 5527827/8519680 exact; webgpu Failed to execute 'importExternalTexture
+dbts_b1-g8f no-preference: supported true, decodes frame,frame,frame,frame; I420; own copy Y=U=V=; webgl2 RGBA16F 1 levels, 5528206/8519680 exact; webgl2 RGBA32F 1 levels, 5528206/8519680 exact; webgpu Failed to execute 'importExternalTexture
+dbts_b1-g8f prefer-hardware: supported false, decodes error (OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().)
+dbts_b1-g8f prefer-software: supported true, decodes frame,frame,frame,frame; I420; own copy Y=U=V=; webgl2 RGBA16F 1 levels, 5528206/8519680 exact; webgl2 RGBA32F 1 levels, 5528206/8519680 exact; webgpu Failed to execute 'importExternalTexture
+dbts_b1-g10 no-preference: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U?V?; webgl2 RGBA16F 1 levels, 5527827/8519680 exact; webgl2 RGBA32F 1 levels, 5527827/8519680 exact; webgpu Failed to execute 'importExternalTexture
+dbts_b1-g10 prefer-hardware: supported false, decodes error (OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().)
+dbts_b1-g10 prefer-software: supported true, decodes frame,frame,frame,frame; I420P10; own copy Y=U?V?; webgl2 RGBA16F 1 levels, 5527827/8519680 exact; webgl2 RGBA32F 1 levels, 5527827/8519680 exact; webgpu Failed to execute 'importExternalTexture
+PASS every unit × acceleration has its support answer and configure outcome
+PASS every decode that gave no frame carries its error or a timeout
+PASS every decoded frame has a copyTo outcome for no format and each of the 23 formats
+PASS the worker's source planes hash to make_hw_units.py's digests
+PASS each cell is configured with the client's codec string for its unit
+PASS prefer-software's own copy gives the luma exactly (dbts_b1-g10f, dbts_b1-g8f, dbts_b1-g10)
+PASS mutant plane (one byte of each copy flipped): every judged copy turns inexact
+PASS mutant expected (wrong digests): the source check fails for every unit
+PASS mutant codec (an invalid string): no frame, and each cell records why
+PASS mutant unit (half the unit overwritten): no frame comes back exact
+PASS mutant hang (copyTo to I420P10 never returns): recorded as hung, a fresh worker decodes again, and the later formats keep their outcomes
+SKIP mutant paint: no path here kept more than 256 levels, so this host cannot kill it
+all passed

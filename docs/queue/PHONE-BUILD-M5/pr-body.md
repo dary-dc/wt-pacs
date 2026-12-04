@@ -58,3 +58,13 @@ that at 256 × 256, because the build stopped at 2048 × 2048: a buffer sized fo
 encoder failed. This PR builds those units from a real `dbts_b1` slice (2560 × 3328) and adds one button to the
 phone kit that runs the same probe on them. Nothing in the product changes. The container can only show the
 software path works and the checks catch a wrong answer; the hardware answer needs the phone.
+
+## Review (PHONE-BUILD-M5-REVIEW, 2026-12-04, at 52853819c)
+
+No blocker. Rebuilt from scratch in a cloud container (4 cores, Chrome for Testing 158.0.8127.88, SwiftShader): the
+bundle is 31 097 114 B in 118 s with this body's unit sizes; `hwdecode.test.mjs` all PASS with and without `FORMS_DIR`
+(204 s, 375 s); the luma mutant is killed by two claims; the strip mutant (every strip read from row 0) survives every
+claim, reading 1 level; the decoders' rebuild, through Docker Hub's public mirror at the pinned digest, gives the
+committed bytes. Should-fix S1: a standing claim on the strip read-back (strips equal one whole read on the 256 × 256
+units). Nits: the build time is host-bound; `deploy.sh` does not build the bundle. Full findings and logs:
+`docs/queue/PHONE-BUILD-M5-REVIEW.md` on `claude/work-ledger`. For the next release; not merged.
