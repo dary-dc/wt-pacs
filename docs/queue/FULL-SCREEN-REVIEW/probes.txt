@@ -1,0 +1,52 @@
+PASS the report's question shown at open: true
+PASS a tap on the control enters full screen: true,true
+PASS headless: the picture's box unchanged by entering (no inset, same viewport): 0,0,412,861 / 0,0,412,861
+PASS rotated: still full screen
+PASS rotated: view 0,0,915,383.4, strip undefined, bar 0,383.4,915,28.6
+PASS rotated: slider 884.3,32,26.7,343.4 within the picture's height
+PASS rotated: the question 3.9,296.9,907.2,78.8 above the bar 0,383.4,915,28.6
+PASS rotated: slice 7->7, received 50->50
+PASS rotated and back: the picture is pixel for pixel the one before full screen
+PASS cine runs in full screen: 11 then 17
+PASS cine runs on through a rotation: 22 then 28
+PASS pinch in full screen: zoomed true, slice 31->31, full true
+PASS one finger scrolls in full screen: 31->36
+PASS headless: a synthetic Escape does not leave full screen
+PASS Escape inside full screen does not reset the zoom
+PASS left by the browser: false,false
+PASS left: zoom, slice and frames kept
+PASS left: the picture's box as before
+PASS focus before the keys was on #, blurred
+PASS outside full screen Escape still resets
+PASS f enters and f leaves: true, false
+PASS full screen: the question 3.9,756.2,404.2,96.9 clear of the bar 0,861,412,54
+PASS the question answered in full screen, still full
+PASS a refused request leaves the control off: false,false
+PASS page errors: 
+PASS [strip] the report's question shown at open: true
+PASS [strip] a tap on the control enters full screen: true,true
+PASS [strip] headless: the picture's box unchanged by entering (no inset, same viewport): 0,0,412,802.8 / 0,0,412,802.8
+PASS [strip] rotated: still full screen
+PASS [strip] rotated: view 0,0,915,375.4, strip 0,375.4,915,8, bar 0,383.4,915,28.6
+PASS [strip] rotated: slider 884.3,32,26.7,343.4 within the picture's height
+PASS [strip] rotated: the question 3.9,296.9,907.2,78.8 above the bar 0,383.4,915,28.6
+PASS [strip] rotated: slice 7->7, received 50->50
+PASS [strip] rotated and back: the picture is pixel for pixel the one before full screen
+PASS [strip] cine runs in full screen: 11 then 17
+PASS [strip] cine runs on through a rotation: 22 then 28
+PASS [strip] pinch in full screen: zoomed true, slice 31->31, full true
+PASS [strip] one finger scrolls in full screen: 31->36
+PASS [strip] headless: a synthetic Escape does not leave full screen
+PASS [strip] Escape inside full screen does not reset the zoom
+PASS [strip] left by the browser: false,false
+PASS [strip] left: zoom, slice and frames kept
+PASS [strip] left: the picture's box as before
+PASS [strip] focus before the keys was on #, blurred
+PASS [strip] outside full screen Escape still resets
+PASS [strip] f enters and f leaves: true, false
+PASS [strip] full screen: the question 3.9,706.1,404.2,96.9 clear of the bar 0,810.8,412,104.2
+PASS [strip] the question answered in full screen, still full
+PASS [strip] unfolded in full screen: the strip 0,709.3,412,8 sits on the bar 0,717.3,412,197.7
+PASS [strip] a refused request leaves the control off: false,false
+PASS [strip] page errors: 
+PASS no API: control hidden, f harmless ()
