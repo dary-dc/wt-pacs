@@ -521,9 +521,9 @@ test("leaving the slice keeps the re-ask of a lost exact ask", async () => {
 });
 
 /** An optimal-quality rig on a series of `frames` the reader walks; each step's misses delivered as the downloader would, whole groups of `g`. */
-function walkRig({ frames = 24, budget = 4, g = 1 } = {}) {
+function walkRig({ frames = 24, budget = 4, g = 1, exactRetryMs } = {}) {
   const wants = [];
-  const r = optimalRig(undefined, { frames, budget, held: [], lossy: { q: 8, g, depth: 10 }, wants });
+  const r = optimalRig(undefined, { frames, budget, held: [], lossy: { q: 8, g, depth: 10 }, wants, exactRetryMs });
   r.wants = wants;
   const deliver = () => {
     const groups = new Set(r.c.store.asked.map((i) => i - (i % g)));
@@ -613,6 +613,187 @@ test("two exact slices side by side are each asked again, nearest first", async 
   await r.walk(2, 0);
   assert.deepEqual(r.exactAsks, [1, 2, 2, 1]);
   for (const i of [1, 2]) assert.deepEqual(r.shownAt(i).filter((q, k, a) => q !== a[k - 1]), ["optimal", "asking", "lossless"]);
+});
+
+/** `p`, or a failure naming `what` after 500 ms. */
+const within = (p, what) => {
+  let late;
+  return Promise.race([p, new Promise((_, fail) => (late = setTimeout(() => fail(new Error(`${what} never came`)), 500)))]).finally(() => clearTimeout(late));
+};
+
+/** An exact ask in flight for a far slice does not hold back the slice under the hand: its ask goes out at once and it is painted before the far one ends. */
+test("the slice under the hand is asked at once, whatever far exact ask is in flight", async () => {
+  const r = walkRig();
+  await r.step(2);
+  await r.c.showExact();
+  await r.walk(2, 16);
+  const far = Promise.withResolvers();
+  const near = Promise.withResolvers();
+  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), i === 16 ? far.promise : near.promise);
+  const farAsk = r.c.showExact();
+  await r.walk(16, 3);
+  const back = r.c.show(2);
+  for (let k = 0; k < 20; k++) await new Promise(setImmediate);
+  assert.deepEqual(r.exactAsks.slice(-2), [16, 2], "slice 2 waited behind slice 16's ask");
+  near.resolve(exactFrame(2));
+  await within(back, "slice 2");
+  await r.c.repaint();
+  assert.equal(r.shownAt(2).at(-1), "lossless");
+  far.resolve(exactFrame(16));
+  await farAsk;
+});
+
+/**
+ * A slice shown exact whose exact frame, asked again, is lost with the connection: never its view again. The last picture
+ * stays, the slice is named not ready, and it is asked again until the connection is back, then shown lossless.
+ */
+test("an exact slice whose ask is lost on the way back keeps the last picture and is asked again until it comes", async () => {
+  const r = walkRig({ exactRetryMs: 5 });
+  await r.step(1);
+  await r.c.showExact();
+  await r.walk(1, 12);
+  const answers = [lostAsk(), lostAsk(), lostAsk()];
+  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), answers.shift() ?? Promise.resolve(exactFrame(i)));
+  await r.walk(12, 2);
+  const asked = r.wants.length;
+  const paints = r.painted.length;
+  const waits = () => r.events.filter(([t, e]) => t === "waiting" && e.i === 1).length;
+  const before = waits();
+  const back = r.c.show(1);
+  assert.equal(waits(), before + 1, "arriving on the slice did not name it not ready");
+  await within(back, "slice 1");
+  await r.c.repaint();
+  assert.ok(waits() >= before + 3, "a loss while on the slice did not name it not ready");
+  assert.equal(new Uint16Array(r.painted.at(-1).f.info.pixels)[0], 9, "slice 1 was not shown exact");
+  assert.ok(r.painted.slice(paints).every(({ f }) => new Uint16Array(f.info.pixels)[0] === 9), "a view picture was painted after the loss");
+  assert.deepEqual(r.shownAt(1).filter((q, k, a) => q !== a[k - 1]), ["optimal", "asking", "lossless"]);
+  assert.ok(r.exactAsks.filter((i) => i === 1).length >= 4, `asked ${r.exactAsks}`);
+  assert.equal(r.events.filter(([t, e]) => t === "failed" && e.i === 1).length, 1, "the wait reported more than once");
+  assert.ok(!r.wants.slice(asked).some((w) => w.split(",").includes("1")), "the view was asked again");
+});
+
+/** A lost exact slice the reader has left is not asked again until the reader comes back near it. */
+test("a lost exact slice left behind is asked again only on coming back near it", async () => {
+  const r = walkRig({ exactRetryMs: 5 });
+  await r.step(1);
+  await r.c.showExact();
+  await r.walk(1, 12);
+  let down = true;
+  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), down ? lostAsk() : Promise.resolve(exactFrame(i)));
+  await r.walk(12, 2);
+  r.c.show(1);
+  for (let k = 0; k < 20; k++) await new Promise(setImmediate);
+  await r.walk(1, 12);
+  await new Promise((r) => setTimeout(r, 30));
+  const asks = r.exactAsks.length;
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(r.exactAsks.length, asks, "asked while the reader was away");
+  down = false;
+  await r.walk(12, 2);
+  await within(r.c.show(1), "slice 1");
+  await r.c.repaint();
+  assert.equal(r.shownAt(1).at(-1), "lossless");
+  await r.walk(1, 12);
+  const later = Promise.withResolvers();
+  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), later.promise);
+  const waits = r.events.filter(([t]) => t === "waiting").length;
+  await r.walk(12, 2);
+  const back = r.c.show(1);
+  assert.equal(r.events.filter(([t]) => t === "waiting").length, waits, "named not ready once the connection was back");
+  later.resolve(exactFrame(1));
+  await within(back, "slice 1");
+});
+
+/** An exact series that answers its asks first in, first out, one at a time, as the downloader's one decoder does; `serve()` answers the oldest. */
+function fifoExact(r) {
+  const queue = [];
+  const fifo = { inFlight: 0, most: 0, served: [] };
+  r.c.exactClient.requestFrame = (i) => {
+    r.exactAsks.push(i);
+    fifo.most = Math.max(fifo.most, ++fifo.inFlight);
+    const d = Promise.withResolvers();
+    queue.push({ i, d });
+    return d.promise;
+  };
+  fifo.serve = async () => {
+    for (let k = 0; k < 20; k++) await new Promise(setImmediate);
+    const next = queue.shift();
+    if (!next) return undefined;
+    fifo.inFlight -= 1;
+    fifo.served.push(next.i);
+    next.d.resolve(exactFrame(next.i));
+    return next.i;
+  };
+  return fifo;
+}
+
+/**
+ * A fast scroll back over a run of dropped exact slices, the exact series answering first in, first out: one ask is in
+ * flight at a time, the slices passed are not asked, and the slice the hand stops on is served second, after the one in
+ * flight when it came.
+ */
+test("a fast scroll back over dropped exact slices keeps one ask in flight and serves the hand's slice second", async () => {
+  const r = walkRig({ frames: 24, budget: 4 });
+  for (let i = 2; i <= 7; i++) {
+    await r.step(i);
+    await r.c.showExact();
+  }
+  await r.walk(7, 20);
+  const fifo = fifoExact(r);
+  const before = r.exactAsks.length;
+  let back;
+  for (let i = 19; i >= 2; i--) back = r.c.show(i);
+  while ((await fifo.serve()) !== 2 && fifo.served.length < 8);
+  const asked = r.exactAsks.slice(before);
+  assert.deepEqual(asked.slice(0, asked.indexOf(2) + 1), [7, 2], "slices passed were asked");
+  assert.equal(fifo.most, 1);
+  assert.deepEqual(fifo.served, [7, 2]);
+  await within(back, "slice 2");
+  await r.c.repaint();
+  assert.equal(r.shownAt(2).at(-1), "lossless");
+});
+
+/**
+ * With a far press in flight, the same scroll: the slice under the hand goes out beside the press once, never a second
+ * time while that ask is in flight, so at most two asks are in flight and the hand's slice waits for at most those two.
+ */
+test("beside a far exact ask, a fast scroll back puts at most one more ask in flight", async () => {
+  const r = walkRig({ frames: 24, budget: 4 });
+  for (let i = 2; i <= 7; i++) {
+    await r.step(i);
+    await r.c.showExact();
+  }
+  await r.walk(7, 16);
+  const fifo = fifoExact(r);
+  const before = r.exactAsks.length;
+  r.c.showExact();
+  await r.walk(16, 8);
+  let back;
+  for (let i = 7; i >= 2; i--) back = r.c.show(i);
+  while ((await fifo.serve()) !== 2 && fifo.served.length < 8);
+  const asked = r.exactAsks.slice(before);
+  assert.deepEqual(asked.slice(0, asked.indexOf(2) + 1), [16, 7, 2]);
+  assert.equal(fifo.most, 2);
+  await within(back, "slice 2");
+});
+
+/** A refused second ask of a slice already shown exact is the server's answer, not a lost connection: its view, red, and the button. */
+test("an exact slice whose ask is refused on the way back shows its view, failed, and is not waited on", async () => {
+  const r = walkRig({ exactRetryMs: 5 });
+  await r.step(1);
+  await r.c.showExact();
+  await r.walk(1, 12);
+  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), rejected("frame 1 unavailable: no such frame", false));
+  const asks = r.exactAsks.length;
+  await r.walk(12, 2);
+  r.c.show(1);
+  for (let k = 0; k < 20; k++) await new Promise(setImmediate);
+  await r.step(1);
+  await new Promise((done) => setTimeout(done, 30));
+  assert.ok(!r.events.some(([t, e]) => t === "waiting" && e.i === 1), "a refusal was waited on");
+  assert.equal(r.shownAt(1).at(-1), "failed");
+  assert.notEqual(new Uint16Array(r.painted.at(-1).f.info.pixels)[0], 9, "slice 1's view was not painted");
+  assert.deepEqual(r.exactAsks.slice(asks), [1], "a refusal was asked again");
 });
 
 /** With every held slice exact the store still holds no more than its budget, and no slice holds two pictures. */

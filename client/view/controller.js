@@ -103,12 +103,14 @@ export class Controller {
   #dirty = false;
   /** Under an optimal-quality series, the client of its exact series. */
   exactClient = null;
-  /** The slices asked exact, each `{ failed? }`: once its exact frame is checked, its only picture. client/README.md §Optimal quality, exact on request */
+  /** The slices asked exact, each `{ failed?, waiting? }`: once its exact frame is checked, its only picture. client/README.md §Optimal quality, exact on request */
   #asked = new Map();
   /** The exact series' frames: only these may be labelled lossless. */
   #exactFrames = new WeakSet();
   /** Slices whose exact frame is being asked, a lost ask's wait included. */
   #fetching = new Set();
+  /** The last slice asked unpressed, under the hand or ahead: while it is in flight, only a press joins it. No ask can be withdrawn. */
+  #askedAhead = null;
   #exactRetryMs;
   #cutShift;
   /** Nothing is painted, so nothing labelled, before it settles: under an optimal-quality series, the pair's check. */
@@ -242,6 +244,7 @@ export class Controller {
     this.store.want(this.want(), this.decodeFirst);
     if (this.#asked.size) this.#askExactAhead();
     if (this.#paintable(this.current)) return this.repaint();
+    if (this.#asked.get(this.current)?.waiting) this.#emit("waiting", { i: this.current });
     const c = this.current;
     return this.#level ? Promise.race([this.store.arrival(c), this.store.arrival(this.#whole(c))]) : this.store.arrival(c);
   }
@@ -344,15 +347,21 @@ export class Controller {
     return this.#fetchExact(i);
   }
 
-  /** The nearest slice asked exact in the want's decoded part whose exact frame is not held, asked: one at a time, the exact series having one decoder. */
+  /** One unpressed ask at a time, the exact series having one decoder: the slice under the hand, else the nearest in the want's decoded part. */
   #askExactAhead() {
-    if (!this.exactClient || this.#fetching.size) return;
+    if (!this.exactClient || this.#fetching.has(this.#askedAhead)) return;
+    const owed = (i) => this.#asked.has(i) && !this.#asked.get(i).failed && !this.#fetching.has(i) && !this.#exactFrames.has(this.store.get(i));
     const { order, decode } = this.#parts();
-    const next = order.slice(0, decode).find((i) => this.#asked.has(i) && !this.#asked.get(i).failed && !this.#exactFrames.has(this.store.get(i)));
-    if (next !== undefined) this.#fetchExact(next);
+    const next = owed(this.current) ? this.current : order.slice(0, decode).find(owed);
+    if (next === undefined) return;
+    this.#askedAhead = next;
+    this.#fetchExact(next);
   }
 
-  /** Slice `i`'s exact frame, a lost ask asked once more: checked, it takes the slice's place in the store; else the slice is failed and its view wanted again. */
+  /**
+   * Slice `i`'s exact frame, a lost ask asked once more: checked, it takes the slice's place in the store; else the slice is
+   * failed and its view wanted again. A slice already shown exact whose ask is lost waits instead, asked again while near.
+   */
   async #fetchExact(i) {
     const slice = this.#asked.get(i);
     this.#fetching.add(i);
@@ -364,6 +373,7 @@ export class Controller {
         else if (this.#asked.get(i) === slice) this.#hold(i, { info, arrived: now() });
         break;
       } catch (err) {
+        if (err.lost === true && this.store.exactSlices.has(i)) return this.#wait(i, slice, err.message);
         if (!again || err.lost !== true) {
           failed = err.message;
           break;
@@ -372,6 +382,7 @@ export class Controller {
       }
     }
     this.#fetching.delete(i);
+    delete slice.waiting;
     if (failed && this.#asked.get(i) === slice) {
       slice.failed = failed;
       this.store.exactSlices.delete(i);
@@ -380,6 +391,15 @@ export class Controller {
     }
     this.#askExactAhead();
     if (i === this.current) return this.repaint();
+  }
+
+  /** A slice shown exact, its ask lost: the last picture stays, the slice named not ready, asked again after a pause if still near. */
+  #wait(i, slice, reason) {
+    this.#fetching.delete(i);
+    if (!slice.waiting) this.#emit("failed", { scope: "frame", i, reason: `lossless: ${reason}; asked again` });
+    slice.waiting = true;
+    if (i === this.current) this.#emit("waiting", { i });
+    setTimeout(() => this.#askExactAhead(), this.#exactRetryMs);
   }
 
   #hold(i, frame) {

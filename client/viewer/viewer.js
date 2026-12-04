@@ -143,16 +143,20 @@ const on = {
     askOnce();
     status();
   },
-  withheld: ({ i }) => {
-    shown = null;
-    markEl.className = markEl.textContent = "";
-    showQuality({ quality: null });
-    follow(view.current);
-    status();
-  },
+  withheld: () => unshown(null),
+  waiting: () => unshown("waiting"),
   failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i}: ${reason}` : `${scope}: ${reason}`),
 };
 const emit = (type, event) => on[type](event);
+
+/** The slice under the hand has no picture: the last one stays, the label says why. */
+function unshown(quality) {
+  shown = null;
+  markEl.className = markEl.textContent = "";
+  showQuality({ quality });
+  follow(view.current);
+  status();
+}
 const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 });
 
 boot.viewWorker = now();

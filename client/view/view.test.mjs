@@ -159,6 +159,8 @@ test("the cine is the view worker's, and the page follows what it paints", () =>
   assert.deepEqual(events.at(-1), ["shown", { kind: "event", type: "shown", i: 2 }]);
   worker.onmessage({ data: { kind: "event", type: "withheld", i: 0, reason: "refused" } });
   assert.equal(view.current, 0);
+  worker.onmessage({ data: { kind: "event", type: "waiting", i: 1 } });
+  assert.equal(view.current, 1);
   worker.onmessage({ data: { kind: "event", type: "shown", i: 2 } });
   view.pause();
   assert.equal(view.playing, false);
