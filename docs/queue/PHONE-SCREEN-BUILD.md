@@ -1,9 +1,8 @@
 state: started
 started: 2026-12-04 13:22 UTC
-heartbeat: 2026-12-04 13:25 UTC
+heartbeat: 2026-12-04 13:29 UTC
 by: T8dquftN
 outputs: (pending) claude/phone-screen-build
 ## Resume
-Pushed on claude/phone-screen-build: the tap in touch.js with its tests (mutated: every mutant killed but the "stepped" one, equivalent since condition 2 implies 3); panelOn and numberOf in screen.js with tests; index.html and viewer.js for body.tap (pointer: coarse, chosen once): the panel, the number top left, touch-action none, the strip and #ask fixed.
-Next: browser check at 360, 412 and both landscapes (touch emulated), screenshots to docs/queue/PHONE-SCREEN-BUILD/, check.mjs --phones claims to the new rules, client/README.md, gate --quick.
-Commands: cargo build --release -p series-server -p pack-series; bash client/transport/wasm/build.sh; bash client/decode/wasm/fetch_openjph.sh; bash client/decode/wasm/fetch_xxh3.sh.
+Pushed on claude/phone-screen-build at 9976520b0: items 1 to 3 and the slice's missing mark; check.mjs --phones turned to the new rules, passing (chromium, ts, the gate's 3-frame grey series); screenshots here, `<w>x<h>[-strip]-<hidden|tapped|shown>.png` (shown: every control forced on by style).
+Next: client/README.md's rules, a desktop box diff against the base, gate --quick, then done.
