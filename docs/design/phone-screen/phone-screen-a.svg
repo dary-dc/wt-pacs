@@ -26,7 +26,7 @@
 <text x="93.3" y="302.4" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⛶</text>
 <rect x="104.0" y="294.0" width="9.4" height="11.8" fill="#333c" rx="3"/>
 <text x="106.9" y="302.4" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⤓</text>
-<text x="75.6" y="280.6" font-size="4.6" fill="#fc6" text-anchor="middle" font-weight="normal">after a tap; goes on the next tap or after 4 s</text>
+<text x="75.6" y="280.6" font-size="4.6" fill="#fc6" text-anchor="middle" font-weight="normal">after a tap; goes on the next tap or after 5 s</text>
 <text x="0.0" y="320.0" font-size="5.0" fill="#aaa" text-anchor="start" font-weight="normal">360×740</text>
 </g>
 <g transform="translate(168.0,16.8)">
@@ -54,7 +54,7 @@
 <text x="93.3" y="375.9" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⛶</text>
 <rect x="104.0" y="367.5" width="9.4" height="11.8" fill="#333c" rx="3"/>
 <text x="106.9" y="375.9" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⤓</text>
-<text x="86.5" y="354.1" font-size="4.6" fill="#fc6" text-anchor="middle" font-weight="normal">after a tap; goes on the next tap or after 4 s</text>
+<text x="86.5" y="354.1" font-size="4.6" fill="#fc6" text-anchor="middle" font-weight="normal">after a tap; goes on the next tap or after 5 s</text>
 <text x="0.0" y="393.5" font-size="5.0" fill="#aaa" text-anchor="start" font-weight="normal">412×915</text>
 </g>
 <g transform="translate(353.6,16.8)">
@@ -82,7 +82,7 @@
 <text x="93.3" y="142.8" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⛶</text>
 <rect x="104.0" y="134.4" width="9.4" height="11.8" fill="#333c" rx="3"/>
 <text x="106.9" y="142.8" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⤓</text>
-<text x="155.4" y="121.0" font-size="4.6" fill="#fc6" text-anchor="middle" font-weight="normal">after a tap; goes on the next tap or after 4 s</text>
+<text x="155.4" y="121.0" font-size="4.6" fill="#fc6" text-anchor="middle" font-weight="normal">after a tap; goes on the next tap or after 5 s</text>
 <text x="0.0" y="160.4" font-size="5.0" fill="#aaa" text-anchor="start" font-weight="normal">740×360  landscape</text>
 </g>
 <g transform="translate(677.0,16.8)">
@@ -110,7 +110,7 @@
 <text x="93.3" y="164.6" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⛶</text>
 <rect x="104.0" y="156.2" width="9.4" height="11.8" fill="#333c" rx="3"/>
 <text x="106.9" y="164.6" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⤓</text>
-<text x="192.2" y="142.8" font-size="4.6" fill="#fc6" text-anchor="middle" font-weight="normal">after a tap; goes on the next tap or after 4 s</text>
+<text x="192.2" y="142.8" font-size="4.6" fill="#fc6" text-anchor="middle" font-weight="normal">after a tap; goes on the next tap or after 5 s</text>
 <text x="0.0" y="182.3" font-size="5.0" fill="#aaa" text-anchor="start" font-weight="normal">915×412  landscape</text>
 </g>
 </svg>

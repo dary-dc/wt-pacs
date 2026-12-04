@@ -70,17 +70,17 @@ owner's complaint holds where a reader looks closely, which is where it matters.
 picture. The slider stays (§6).
 
 **What brings them** (**theory**, from the platform's numbers below): **a tap on the picture**, which today does
-nothing there. A tap is a single finger that lifts **before it has moved 8 CSS px and within 500 ms**, with no second
+nothing there. A tap is a single finger that lifts **before it has moved 8 CSS px and within 400 ms**, with no second
 finger down meanwhile:
 
 * 8 CSS px is the scroll's own step (`touch.js` `SLICE_PX`) and Android's touch slop, so a touch that scrolled a slice
   is never a tap, and a tap never scrolled one; nothing waits to tell them apart, since the scroll starts at its first
   step as today and the tap is known at the lift.
-* 500 ms is Android's long-press time; a finger held longer is a hold, not a tap, and does nothing (left for later).
-* No double tap: waiting for a second tap would delay every single one by Android's 300 ms (§8).
+* 400 ms is Android's long-press time; a finger held longer is a hold, not a tap, and does nothing (left for later).
+* No double tap: waiting for a second tap would delay every single one by Android's 300 ms double-tap time (§8).
 
-The controls then **stay until the next tap on the picture, or 4 s after the last touch on them**; a touch on a
-control restarts the 4 s. A scroll or a pinch neither shows nor hides them. A finger landing still pauses cine, as
+The controls then **stay until the next tap on the picture, or 5 s after the last touch on them**; a touch on a
+control restarts the 5 s, as Android's own video player's controls (`DEFAULT_SHOW_TIMEOUT_MS = 5000`, §8). A scroll or a pinch neither shows nor hides them. A finger landing still pauses cine, as
 today, so a tap during cine stops it and shows the ▶ that resumes it.
 
 ## 4. Over the picture or pushing it
@@ -148,12 +148,111 @@ letterbox lies for both fixtures at the fitted size.
 ## 6. Window and level by three fingers, or the button
 
 The owner's rule (12-04 01:55): where Android phones take three fingers for a screenshot, the button stays as it is,
-"it's not bad". The makers' official pages: §8. *(Filled from the sources.)*
+"it's not bad". The makers' own pages (**source**, §8, read 2026-12-04):
+
+| maker | a three-finger gesture of the system | on out of the box? |
+| --- | --- | --- |
+| Google (Pixel, stock Android) | none found; the screenshot is the buttons, Overview or voice | — |
+| Samsung | none; its gesture is a palm swipe, "Tap Palm swipe to capture, and then tap the switch." | — |
+| vivo | "Swipe down with three fingers to take a quick screenshot." | **yes**: the manual says how "to disable this feature" |
+| Xiaomi | "Slide three fingers down to take a screenshot." | a switch: "When you enable the feature, …" |
+| OnePlus | "3-finger swipe down: Screenshot." and "3-finger touch and hold: Take a partial or scrolling screenshot." | a switch; default not stated |
+| OPPO | "Swipe down with three fingers to quickly take a screenshot."; "Swipe up with 3 fingers to enter the split-screen mode." | a switch; default not stated |
+| Motorola | "Touch & hold three fingers on the screen." "(If this doesn't work, turn Three-finger screenshot on.)" | a switch; default not stated |
+| Huawei | "Swipe down from the middle of the screen with three fingers to take the screenshot." | a switch; default not stated |
+| Apple (iPhone) | "Undo the last edit: Swipe left with three fingers"; "Redo the last edit: Swipe right with three fingers" | yes, always |
+
+Not found on an official page: realme, Honor's phones, Nothing. What a page receives when the system takes the
+fingers is not documented: the Pointer Events spec lets the browser cancel the touches, and the page would then see
+`pointercancel` mid-drag (`touch.js` already stops there).
+
+**Verdict, by the owner's rule: the button stays.** At least one maker takes a three-finger swipe down out of the box
+(vivo), five more offer it as a setting a reader may have turned on, and on a phone that takes it a downward drag for
+level would take a screenshot instead. A gesture that works on some phones and photographs the screen on others is
+worse than a button that works on all. Three fingers are not added beside it either: the same phones would misfire.
+What a desktop viewer does differs because its screen is not a phone's: RadiAnt's three fingers are on Windows touch
+screens (`claude/slice-touch:docs/reviews/slice-touch.md` P2). In option A the button moves into the panel, and a
+small `W/L` label stays over the picture while it is on (§3).
 
 ## 7. Recommendation, and the smallest thing to try by hand
 
-*(Filled below.)*
+**Option A**, with two changes that hold whatever is chosen:
+
+1. **No gesture zooms the page**: `touch-action: none` on the page, not only the canvas. Today a pinch on the bar zooms
+   the whole page (the owner's answer). Taps still press buttons.
+2. **The slice's number leaves the status line** for a corner over the picture, with the *missing* mark (§3).
+
+Why A over B and C (**theory**, until a hand has tried it): it is the only one that gives the picture the whole
+screen when the reader looks closely (zoomed), which is where the bar costs; in portrait at the fitted size its panel
+lies over black and costs nothing even when shown. B keeps a bar, which is what the owner asked to lose; C covers a
+zoomed picture's edge all the time. A's cost, two presses for cine and *lossless* and a hidden control to discover, is
+the video player's, which readers know; the slider and the labels that matter stay without a tap.
+
+What decides it: a hand on the phone. **The smallest thing to try** (not built): A behind a URL switch
+(`?controls=tap`) on a branch from the release, about 40 lines (the panel's CSS, the tap in `touch.js` with its test,
+the number in the corner) plus the `touch-action` line, then on the owner's phone, portrait and landscape, with
+`dbts_b1`: zoom in, scroll, tap for the controls, start cine, press *lossless*, let the panel go by itself. Three
+questions: was a control ever hard to find, did a tap ever scroll a slice (or a scroll show the panel), does 5 s feel
+too short or too long. FULL-SCREEN (`claude/full-screen`) adds the browser's own bars to what the picture gains, and
+its button would sit in A's panel.
 
 ## 8. Sources
 
-*(Filled below.)*
+Read 2026-12-04; quotes are verbatim as served. Pages read through a fetch tool that extracts text may differ in
+spacing; the PDFs and the Android source were searched as text.
+
+* Android `ViewConfiguration.java` (AOSP, `main`): "Distance a touch can wander before we think the user is scrolling
+  in dips." `TOUCH_SLOP = 8`; `TAP_TIMEOUT = 100`; `DOUBLE_TAP_TIMEOUT = 300`; `DEFAULT_LONG_PRESS_TIMEOUT = 400`;
+  the device's value is `config_viewConfigurationTouchSlop`, `8dp`, which makers may override.
+  https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/view/ViewConfiguration.java
+* Pointer Events 3: tap and double-tap "methods for determining a tap or double-tap gesture are out of scope"; the
+  browser may cancel when "The user attempts to interact using more simultaneous pointer inputs than the device
+  supports." https://www.w3.org/TR/pointerevents3/
+* MDN, `touch-action`: "When a gesture is started, the browser intersects the `touch-action` values of the touched
+  element and its ancestors, up to the one that implements the gesture"; `none`: "Disable browser handling of all
+  panning and zooming gestures." https://developer.mozilla.org/en-US/docs/Web/CSS/touch-action
+* WebKit, iOS 10: "Now, we ignore the `user-scalable`, `min-scale` and `max-scale` settings."
+  https://webkit.org/blog/7367/new-interaction-behaviors-in-ios-10/ ; Chrome on Android: "To zoom in on pages that
+  prevent zoom, turn on Force enable zoom." https://support.google.com/accessibility/answer/96810
+* Android immersive mode, for "videos, games, image galleries, books": hidden bars come back "with system gestures,
+  such as swiping from the edge of the screen" and are "automatically hidden after a short timeout."
+  https://developer.android.com/develop/ui/views/layout/immersive ; Media3 `PlayerView` `hide_on_touch`, default
+  `true`; `PlayerControlView` `DEFAULT_SHOW_TIMEOUT_MS = 5000`.
+  https://developer.android.com/reference/androidx/media3/ui/PlayerControlView
+* The makers (§6): Google https://support.google.com/pixelphone/answer/2811098 and
+  https://support.google.com/accessibility/android/answer/6006949 ; Samsung
+  https://www.samsung.com/us/support/answer/ANS10002500/ ; Xiaomi https://www.mi.com/global/support/article/KA-33146/ ;
+  OnePlus (OnePlus Open user manual)
+  https://service.oneplus.com/content/dam/support/user-manuals/en/OnePlus_Open_User_Manual_EN.pdf ; OPPO (ColorOS 11.1
+  user guide) https://ipics.oppo.com/oppo_nl/answer/ColorOS_11.1_User_Guide_V1.1.pdf ; vivo (user manual)
+  https://in-exstatic-vivofs.vivo.com/gdHFRinHEMrj3yPG/1736324435975/fa46b9bfabcff339da339aa9b9be4e15.pdf ; Motorola
+  https://help.motorola.com/hc/3590/15/na/en-us/CGd0e354.html ; Huawei
+  https://consumer.huawei.com/en/support/content/en-us15886668/ ; Apple
+  https://support.apple.com/guide/iphone/select-and-edit-text-iph1a9cae52c/ios
+* Other viewers: RadiAnt, *Multi-touch operations*: "Drag one finger over image | Tool chosen in the toolbar (browsing
+  series by default)"; "Three fingers over image | Drag up/down to change brightness, drag left/right to change
+  contrast."; "Double tap on image | Maximize/restore panel."
+  https://www.radiantviewer.com/dicom-viewer-manual/multi-touch_operations.html . OsiriX HD's manual: one finger
+  "Change the window level, by moving vertically."; "Double tap to toggle the zoom level between 100% and
+  fit-to-screen."; two fingers "Pinch to zoom in and out." https://www.osirix-viewer.com/Manual . Cornerstone3D (OHIF's
+  engine): a swipe is a move of "more the `48px`" within "the first `200ms`"
+  https://cornerstonejs.org/docs/concepts/cornerstone-tools/touchEvents ; OHIF issue 6292, "touch-action: none should
+  be scoped to the image canvas, which needs raw gestures, not to body." https://github.com/OHIF/Viewers/issues/6292
+  (a reason to keep the list page and any scrolling panel `pan-y`, not `none`). None of these documents a tap that
+  hides the toolbars; the video player and immersive mode are the precedent.
+* Not found on an official page: realme, Honor's phones and Nothing on three fingers; Google Photos or Material 3 on a
+  tap that toggles controls; what a page receives when the system takes three fingers.
+
+## 9. For the owner, in plain words
+
+The bar under the picture takes 54 to 82 px of a phone's height in portrait and 29 px in landscape (measured on the
+page). At the size the picture opens with, a portrait phone loses nothing to it, because a breast slice is taller than
+wide and leaves black space above and below; in landscape the slice is 8 to 9 % smaller than it could be, and once
+you zoom in the bar hides up to 11 % of the screen. The proposal (option A) gives the picture the whole screen: the
+slice number and *AV1 view* / *Lossless* stay in the corners and the slider on the side, and everything else appears
+over the picture when you tap it, and goes on the next tap or after 5 seconds, like a video player's controls. A tap
+is a touch that lifts before moving 8 px, the same distance that scrolls one slice, so a tap never scrolls and a
+scroll never shows the controls. Three fingers for window and level: one maker's phones take a three-finger swipe for
+a screenshot out of the box and five more offer it as a setting, so by your rule the button stays. The pinch that
+zooms the whole page when it starts on the bar is one CSS line to fix. Nothing is built; the smallest trial is option
+A behind a URL switch, about 40 lines, for your hand on the phone.
