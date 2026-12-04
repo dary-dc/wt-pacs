@@ -860,8 +860,8 @@ beside the 10-bit software one; and the line beside `prefer-software` that recor
 ## 19. The phone's probe, 2026-11-22
 
 *Measured, one row, by the phone round of 2026-11-22 (cell 4, exploratory); read in
-`claude/phone-run-2:docs/phone-rows/next-round-results.md` §Cell 4 and its review, brought here 2026-12-04 (row
-HARDWARE-TABLE) with the sources it contradicts re-read. Rows: [`hardware-probe/2026-11-22.json`](hardware-probe/2026-11-22.json),
+`claude/phone-run-2:docs/phone-rows/next-round-results.md` §Cell 4 and its review, brought here 2026-12-04
+with the sources it contradicts re-read. Rows: [`hardware-probe/2026-11-22.json`](hardware-probe/2026-11-22.json),
 stripped from that branch's `raw/2026-11-22/probe/rows/rows-2026-11-22.jsonl` (the link, the dials and the battery
 dropped; each plane's comparison kept as counts).*
 
