@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-04 17:46 UTC
-heartbeat: 2026-12-04 17:50 UTC
+heartbeat: 2026-12-04 18:00 UTC
 by: LGE3KvJo
 outputs: (in progress) findings here; scripts and rows in docs/queue/LOSSLESS-BACK-REVIEW/; reads claude/lossless-back at 873c593f4
 ## Resume
