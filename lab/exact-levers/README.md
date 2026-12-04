@@ -106,7 +106,8 @@ relay (`docs/rig-limits.md` §3). No phone, no loss cell, no ultrasound clip, no
 
 ## Results, 2026-12-04 (measured; 10 rounds a cell, 640 presses, none failed, every exact frame exact)
 
-Rows and summaries: `rows/loopback-1204.*`, `rows/18m-46-20-1204.*`, `rows/18m-46-800-1204.*` (`summary.mjs`);
+Rows and summaries: `rows/loopback-1204.*`, `rows/18m-46-20-1204.*`, `rows/18m-46-800-1204.*` (`summary.mjs`, which
+names a link by its rate, round trip and queue, so a rerun of a summary reproduces it byte for byte);
 the drop-log diagnostic `rows/18m-46-20-drops-1204.*` (`drops.py`). Δ is the arm minus `base` of its round, ms, median
 [95 % bootstrap interval]. *Total* is the press to *✓ Lossless*; *wire*, the ask to the last byte; *view done*, the jump to
 the view's last frame of the new part.
@@ -135,7 +136,7 @@ median, 10–54) or 118 ms (flat, 59–174) on the exact decoder's thread at the
 moved +98 ms [−14, +172] (tile) and +109 [−13, +221] (flat), **not resolved and not excluded**; with all three +6
 [−79, +118]. The link cells bound the tile's: +2 [−19, +40] (20 ms) and +13 [−44, +47] (800 ms), 20 loads each.
 
-*Corrected after the review (2026-12-04)*, **the cut loads**: on the 20 ms queue 9 of 50 first presses during a download
+*Corrected after the review (2026-12-04)*, **the cut loads**: on the 20 ms queue ~~9~~ 8 of 50 first presses during a download
 were cut by the next jump (all three 5 of 10; the pause, the 38 400 B start and the tile 1 each; base none). Taken at
 their cut time (`summary.mjs` now), the view's delay on the first press during is **at least** +932 [+666, +1123] for the
 pause (written +876), +145 [−185, +305] for the 38 400 B start (written +80) and **+208 [+120, +320] for all three**
@@ -164,7 +165,7 @@ cut no load.
   times its paused floor of 1.89 s**. The deep-queue cell is judged against a floor after all, and the pause's result
   there is the strongest check the row has.
 * **Press to ask** (the key's event to the exact downloader's ask) is 1–3 ms on every press but press 2 during, where it
-  is 96–109 ms on the links and 121–139 ms on loopback (medians, every arm, the pause's included). Its floor is a message
+  is 96–110 ms on the links and 121–140 ms on loopback (medians, every arm, the pause's included). Its floor is a message
   between threads, ~0. **Not explained.** It moves no Δ, but if it is the product's it is 0.1 s on every press during a
   scroll that no lever here touches. Where to look: press 1 comes before any view frame of its jump, press 2 while they
   arrive, so the likeliest place is the view worker's event loop, busy taking, decoding and painting the refill when the
@@ -178,9 +179,13 @@ cut no load.
 pause's a cost, though both are bytes the exact frame took from the view on the same link. **One rule now judges both,
 and which rule holds is the owner's**:
 
-* **Reading A, a view delay bought by the exact frame is a cost.** Then no lever is free everywhere. The 38 400 B start
+* **Reading A, a view delay bought by the exact frame is a cost.** Then ~~no lever is free everywhere. The 38 400 B start
   is ready to be on where the queue is short (press 1 during −708 ms [−916, −265], the view +145 [−185, +305] at least,
-  not resolved) and a small trade where it is deep (−165 [−221, −152] on the press, +202 [+102, +596] on the view). The
+  not resolved)~~ **no lever is shown ready on either link** (*Corrected by EXACT-LEVERS-FIX-2 (2026-12-04)*: an
+  unresolved cost is judged as the warm decode's is). The 38 400 B start where the queue is short is a gain whose cost
+  is not excluded (press 1 during −708 ms [−916, −265], the view at least +145 [−185, +305], a lower bound reaching
+  +305 ms), so not shown free, and a small trade where it is deep (−165 [−221, −152] on the press, +202 [+102, +596] on
+  the view). The
   pause is a trade on the deep queue (−2308 [−2336, −2270] on the press, +369 [+270, +682] on the view) and a loss on the
   short one (no resolved gain, the view at least +932 [+666, +1123]). All three on the short queue: −1006 [−1300, −601]
   on the press for at least +208 [+120, +320] on the view.
@@ -200,8 +205,8 @@ and which rule holds is the owner's**:
   growth and whole-picture passes (wavelet, sample pass, hash), not WebAssembly's tier-up. Its cost on the fill is not
   resolved on loopback (+98 ms [−14, +172]) and bounded on the links (+2 [−19, +40], +13 [−44, +47]), so **not shown
   free**; a warm decode after the fill would remove the question.
-* **EXACT-RACE-RUN's "levers that earned it"** are the 38 400 B start under reading A (on the short queue only) and the
-  38 400 B start with the pause under reading B. With no reading chosen when it starts, it runs the second set, the one
+* **EXACT-RACE-RUN's "levers that earned it"** are ~~the 38 400 B start under reading A (on the short queue only)~~ none
+  under reading A (*Corrected by EXACT-LEVERS-FIX-2 (2026-12-04)*) and the 38 400 B start with the pause under reading B. With no reading chosen when it starts, it runs the second set, the one
   Amendment 12's order implies, names the reading and marks its verdict provisional.
 * Press 1's decode here is ×2.1 the warm one (90.6 against 43.2 ms at rest on loopback), not EXACT-FRAME-STAGES' ×3.2:
   that row ran an earlier tree with the view's decoders idle; nothing here explains the difference. Press 2 during on
@@ -216,13 +221,16 @@ view's frames were keeping that queue full; with the queue drained the lossless 
 allows. On a link with a short queue it does not help and the view's other slices finish at least 0.9 s later.
 **Starting the lossless line's sending at 38 400 bytes instead of 12 000** saves 0.06–0.08 s at rest and 0.2–0.7 s
 during a download, because a line starting small loses packets early and then grows slowly; on the deep queue the view
-then finishes 0.2 s later, since both share one link. **Warming the lossless decoder** with a tiny decode when the
+then finishes 0.2 s later, since both share one link, and on the short queue at least 0.15 s later, by an amount not
+pinned down (somewhere between 0.2 s sooner and 0.3 s later). **Warming the lossless decoder** with a tiny decode when the
 series opens saves 30–50 ms on the first press; it is the full picture's size, not the code's first run, that makes the
 first decode slow; whether it slows the opening fill is not shown. Together, the first press during a download went
 from 3.3 s to 2.4 s on the short queue (the view at least 0.2 s later) and from 4.4 s to 2.1 s on the deep one.
 
 **Your choice**: when the lossless frame makes the view's other slices wait, is that a cost, or simply the order you set
 (the lossless frame first)? If it is the order, the pause and the wider start are both ready to be on; if it is a cost,
-only the wider start is, and only on links with short queues; elsewhere each is a trade. A 0.1 s wait between the key
+~~only the wider start is, and only on links with short queues; elsewhere each is a trade~~ none is shown ready yet: the
+wider start gains on the short queue but its cost to the view there is not ruled out, as the decoder warm-up's is not,
+and on the deep queue each change is a trade (corrected by EXACT-LEVERS-FIX-2). A 0.1 s wait between the key
 and the ask on a press made while the view is still arriving is not yet explained. Measured on one cloud machine
 through a simulated link, one series, no phone.
