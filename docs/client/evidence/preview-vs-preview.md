@@ -671,6 +671,54 @@ each change in §12 is marked "corrected by §12 Fix" with the old wording quote
 Unchanged: the rows, the timing and quality tables but for the marked cells, verdicts 1 and 2, Friday's default (V),
 the fixtures and their limits.
 
+## 12 · Re-review
+
+*2026-12-04, PREVIEW-RUN-FIX-REVIEW (`claude/work-ledger:docs/queue/PREVIEW-RUN-FIX-REVIEW.md`), a session that wrote
+neither §12, its Review nor its Fix. Read at `e86c5f5bc`. Every figure the Fix wrote was re-derived from
+`preview-run/rows.jsonl`, `quality.jsonl` and `predictions.json` with a script of this session's (not `summary.py`, not
+the Review's or the Fix's): *derived*. Docs only, nothing merges.*
+
+**The corrected verdict follows §7 as frozen.** §7.1 asks R ÷ V *first* to decide below 1 on CLEAN and on LTE or LOSS
+"on the three R cells"; `dbts_c1` desktop ties on all three links (CLEAN 0.82 [0.64–1.00]), so (1) is not met, and no R
+cell decides above 1, so it is refuted nowhere. §7.3's last branch, "if (1) fails, the recommendation is V where R would
+apply, until a phone says otherwise", is the only branch that reading reaches: T4's branches need (1) to hold, and rule
+4 needs ties on all three R cells (`dbts_b1` decides on CLEAN and LTE). Verdict 3 now says exactly that, and says what the
+other reading of "fails" would leave. §7, `predictions.json` (last changed `c8f9b8a34`, 09:20:05) and the rows are
+untouched: the Fix's diff stays inside §12, §12 Fix and `docs/lines/client.md`.
+
+| item | closed? | re-derived here |
+| --- | --- | --- |
+| B1 | yes | §7.3's branch applied in verdict 3, the two-shares rule and the by-fixture reading marked *post hoc*; the same carried into `docs/lines/client.md` and PREVIEW-RUN's plain words (a dated correction below them) |
+| M1 | yes | LOSS `dbts_b1` *first* R ÷ V 1.020 [0.629–1.764] phone, 1.078 [0.804–1.558] desktop: ties, on the predicted side |
+| M2 | yes | `usb_cine` *first* R ÷ E 1.063 [1.044–1.077] LTE and 1.071 [1.018–1.123] LOSS, beyond the A/A (V′ ÷ V 0.985–1.054, 0.974–1.029): decided; medians 1 194 against 1 124 and 1 327 against 1 242 ms; `dbts_c1` phone LTE 1.108 [0.999–1.522], a tie |
+| M3 | yes | S under P 40.65 dB against R's 46.09 on `dbts_b1` desktop: 5.4 dB; its speed stated as untested |
+| N1 | yes | LOSS `dbts_c1` desktop on 8 rounds: *viewable* 3.52 [2.07–4.86], *first* 1.20 [0.88–1.54] |
+| N2 | in the table and §12's quality lines; **not** in T1's line | V's P → M gain +4.72 / +5.34 / +7.33 dB; e_N ÷ σ −38 % / −46 % / −53 %; in-window PSNR 0.4–4.6 dB under all-sample |
+| N3 | yes, in substance | 8.73 MB over *viewable* less *first*: 36.0 (phone) and 35.4–35.6 (desktop) Mbit/s |
+| N4 | yes | `dbts_c1` desktop CLEAN calibrated *G* 86.65 > *G*_R 81.5 (`predictions.json`) |
+
+**Notes** (none changes a verdict; text only):
+
+* **R1.** N2's 0.87 is applied in the table but §12's T1 line still reads "×0.88 within 0.80–1.00 on LTE", and
+  `docs/lines/client.md` "LTE (×0.86–0.88)"; the phone's median is 0.875, so ×0.86–0.87.
+* **R2.** N3's times: §12 says the prefixes arrived "in 2.00 s (phone) and 1.95 s (desktop), medians"; the medians of
+  *viewable* less *first* are 1.94 and 1.96 s (difference of medians) or 1.94 and 1.98 s (median of differences, as §12
+  Fix says). ~35 Mbit/s stands. `docs/lines/client.md` still gives the withdrawn reason, "its prefixes got the view's
+  goodput"; §12 now says ~35 Mbit/s, more than twice the whole fill's.
+* **R3.** N1's "(17.9–23.9 s)" for the three capped R loads' *viewable* does not reproduce: the rows give 22.2, 22.9 and
+  23.1 s (rounds 4, 3, 7). The 8-round ratios above, which use them, reproduce.
+* **R4** (outside the Fix's brief). `docs/client/design.md` §Open, *The resolution preview's rule* and *Which delivery*,
+  still names this comparison as what *decides* and does not carry the run's result; the next row that touches the
+  client's design moves that line (the view where R would apply, until a phone, *measured* here at this scope).
+
+**Verdict: no blocker.** B1 and M1–M3 are closed as the Review asked, N1–N4 applied with the residues R1–R3, and the
+verdict now follows §7 as frozen: **the view where the resolution preview would apply, until a phone says otherwise**;
+the two-shares rule a *post hoc* hypothesis for next week. Friday's default, the view, does not move.
+
+*Fixtures and limits of this re-review*: those of §12 (three DBT volumes of one dataset, one lossy-sourced 512 × 512
+clip; one 4-core container, SwiftShader, headless Chromium 158, a userspace relay at ≤ 90 Mbit/s, no phone, no radio,
+screens assumed); nothing re-run or re-measured; the quality rows read, not recomputed from pictures.
+
 ## Fixtures and limits
 
 Three DBT volumes of one dataset and one lossy-sourced breast ultrasound clip of 512 × 512; only `dbts_b1` has frames
