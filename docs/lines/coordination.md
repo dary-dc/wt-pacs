@@ -1,22 +1,32 @@
 # Coordination
 
-Last verified 2026-12-03 17:20 UTC (§Resume 2026-12-03). The sections from §Goal down are older
+Last verified 2026-12-04 02:50 UTC (§Resume 2026-12-04). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
-## Resume 2026-12-03, 17:20 UTC (read this first)
+## Queue files
 
-**Where the plan is.** `docs/queue-2026-11-30.md` on this branch (Amendments 1 to 12, the rows, their briefs) until 12-04 23:59 UTC; then
-`docs/queue-2026-12-05.md` (colour views; the quantizer and group length by modality). A row's truth is its status file, `docs/queue/<ROW>.md`. §How the
-coordinator works, below, holds the standing rules.
+The workers read these in order, each until its closing time, and take the first due row:
+
+1. `docs/queue-2026-11-30.md`, closes 2026-12-07 23:59 UTC (Amendments 1 to 16; the last is the newest word).
+2. `docs/queue-2026-12-05.md`, closes 2026-12-07 23:59 UTC; its rows are due from 2026-12-05 00:00.
+
+A new queue file is added here, not to the workers' prompts.
+
+## Resume 2026-12-04, 02:50 UTC (read this first)
+
+**Where things stand.** `main` is `cf8e0176a` (PR 450, merged 12-03 on the owner's word, its gate green). **PR 487, *Release 2026-12-03*, is ready and waits for the owner's word by its number**: `claude/release-2026-12-03` at `1d02a7188`, `main` its ancestor, no blocker open, the gate and GitHub's
+checks green. In it: one row a study in the list, frames handed over (a 90 s cine of the largest series peaks under 1.2 GB), the visit report, the live strip, a slice asked lossless that stays lossless, one finger that scrolls and two that zoom and pan on a touch screen, a phone bar that keeps the slice's number and never moves the picture, and the documents on noise and the views' quality.
+The owner's hand tried the finger's scroll on one phone (`claude/phone-tour:docs/phone-rows/raw/finger-2026-12-03/`): 15 gestures, none not as designed.
 
 **First things for the next session.**
 
-1. **One branch for everything that goes to `main` next: `claude/release-next`** (Amendment 14, 12-03 22:00), from `main` `cf8e0176a` (PR 450 merged 20:57, its gate green). RELEASE-NEXT merges into it the study list with one row a study, the memory fix, the visit report, the thin
-   live strip, the slice that stays lossless, and the two fixtures' documents, all reviewed with no blocker; FINGER-SCROLL and NOISE-AND-QUALITY are merged there by their reviewers. RELEASE-NEXT-REVIEW reads the whole, and the owner's word by the PR's number merges it.
-   PHONE-TOUR (`claude/phone-tour`, done, its review due) is a tool to run on the owner's laptop and phone, never merged.
-2. **DEMO-DEPLOY** once the host's details are known: `deploy/README.md` §From an empty host to the internet, at `main`'s merge commit; the visit report needs `VISIT_REPORTS=1`.
-3. **The weekend's queue has no reader yet**: before 12-04 23:59 UTC point the three queue workers' and the coordination check's prompts at `docs/queue-2026-12-05.md`, and move the open rows
-   worth keeping.
+1. **Ask for the word: "merge #487"**. Then, with no `gh` on the owner's machine: `git commit-tree 'HEAD_OF_487^{tree}' -p origin/main -p HEAD_OF_487 -m "Merge pull request #487: ..."` while `main` is its ancestor, push to `main`, wait for the gate there. Tag nothing. Then open the next release's dated branch from `main`, and PR-BASES becomes due.
+2. **DEMO-DEPLOY** (the coordinator's and the owner's): `deploy/README.md` §From an empty host to the internet, at `main`'s merge commit, once the host's details are known; the visit report needs `VISIT_REPORTS=1`.
+3. **The tour's film** on the owner's phone: `lab/devices/tour.sh phone` from `claude/phone-tour` (`585dc9e51` or later holds every fix of 487); the firewall line is printed and run again.
+4. **What is reviewed and waits for the next release**: read the status files that say so; today `claude/pair-check-place` (its review running), then `claude/clip-rate`, `claude/full-screen`, `claude/lossless-lost`, `claude/report-first-picture`; documents: PR 486, HARDWARE-TABLE.
+
+**Decided 12-03 and 12-04** (Amendments 13 to 16 hold the words): a slice asked lossless stays lossless; releases are named by their date and gathered on one branch, checked whole; far jumps stay out for now, the slider, Home and End as they are; the cached frame's path (frame store, downloader, disk, decoder) stays; two downloaders stay for now, one session with the exact frame first is the candidate a fair
+race decides (`docs/queue/EXACT-PATH-OPTIONS/page.md`); the pair's check belongs where a pair is stored and to the *Lossless* button.
 
 **The window: designed, nothing built** (Amendments 9 to 12). `docs/design/window.md` on `claude/window-v1` states it as four priorities and what never happens; WINDOW-RULES-FIX closed its review's two
 blockers, WINDOW-RULES-FIX-REVIEW is due. Beside it: the two designs compared (`docs/queue/WINDOW-TWO-DESIGNS/page.md`), the fast scroll's study (`docs/queue/SCROLL-UX/page.md`: it recommends every slice
@@ -27,12 +37,7 @@ first decode. The wire change is held; `?window=v0` is the beta that exists.
 **The phone's answer** (VIEW-FEEL and PHONE-WARM-READ, `docs/phone-rows/view-feel.md` §5 on `claude/view-feel`; one phone, strong Wi-Fi, `dbts_b1`, *measured*): Q 24 in groups of 16 felt fastest; at Q 8 single frames
 are the smoother at a reading pace, skip nothing in a fast scroll while the phone is cool, and freeze up to 1.4 s once it is warm (heat likely, not shown). So SCROLL-BACKLOG's change is not enough there.
 
-**The slots** (`claude/frame-ring`) hold a fixed ceiling but measured no better than handed-over frames on the release; the owner wants to know why: FRAME-RING-WHY.
-
-**The laptop's half of DEVICE-ROUND-RELEASE ran** (12-03, 60 of 60 pairs, read in its status file). Scrolling back at 25 a second, the Q 8 view in single frames skips no slice on the laptop and groups
-of 8 skip 8; on the phone neither holds (*The phone's answer*, above). No round is owed.
-
-**Amendment 13** (12-03, 20:10): a slice asked lossless stays lossless, for the next release (LOSSLESS-STAYS, then its review, then the owner's word); the slider, Home and End stay as they are.
+**The slots** (`claude/frame-ring`) hold a fixed ceiling but measured no better than handed-over frames; FRAME-RING-WHY says why, FRAME-RING-FIX is held.
 
 **Running unattended**: three queue workers an hour (minutes 5, 25, 45) and the coordination check. To start one by hand, `run` its trigger, the next only after the last one's claim; a
 row waits 20 minutes after its inputs moved unless an amendment or its row lifts it.
