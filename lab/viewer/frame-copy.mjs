@@ -5,7 +5,7 @@
 //   NODE_PATH=$(npm root -g) node lab/viewer/frame-copy.mjs DIR ROUNDS CINE_S SERIES[,SERIES...] NAME[@OPTS_JSON] ... >> rows.jsonl
 //     run from the tree it serves; DIR as scripts/demo-series.sh wrote it; OPTS the page's lab `opts`; CINE_S 0 times the fill alone
 //   CDP=http://127.0.0.1:9222 drives a phone's Chrome instead (adb forward tcp:9222 localabstract:chrome_devtools_remote; adb reverse
-//     tcp:8765 tcp:8765; adb reverse tcp:8790 tcp:8790; DIAL=the laptop's address): no PSS there, the dumps alone
+//     tcp:8765 tcp:8765; adb reverse tcp:8790 tcp:8790; DIAL=the laptop's Wi-Fi address): no PSS there, the dumps alone
 import { createServer } from "node:http";
 import { readdirSync, readFileSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
@@ -91,7 +91,8 @@ function allocators(events, nth) {
   return out;
 }
 
-const host = process.env.DIAL ?? "127.0.0.1";
+// A phone reaches both pages through adb reverse; DIAL reaches scripts/demo-pair.sh, which the page dials the servers at.
+const host = "127.0.0.1";
 const optsOf = (arm) => `&opts=${encodeURIComponent(JSON.stringify(arm.opts))}`;
 const newPage = async (browser) => (process.env.CDP ? browser.contexts()[0].newPage() : browser.newPage({ viewport: { width: 1024, height: 768 } }));
 const launch = () => (process.env.CDP ? chromium.connectOverCDP(process.env.CDP) : chromium.launch({ args: ["--js-flags=--expose-gc"] }));
