@@ -1,8 +1,8 @@
-run 2: GATE FAILED: bash client/viewer/run_check.sh
-run 2: GATE EXIT 1
-run 3: GATE FAILED: bash client/viewer/run_check.sh
-run 3: GATE EXIT 1
-run 4: GATE FAILED: bash client/viewer/run_check.sh
-run 4: GATE EXIT 1
-run 5: GATE FAILED: bash client/viewer/run_check.sh
-run 5: GATE EXIT 1
+RELEASE-1204 whole-gate runs on claude/release-2026-12-04 ee13a15c9 (PYTHON=.venv/bin/python scripts/gate.sh; one 4-core cloud container, nothing else running unless said):
+run 1: stopped at client/paint/settle-check.mjs: Playwright 1.56.1 had no headless shell build 1194 here (environment; installed, then re-run)
+run 2: FAIL: series (htj2k), the bar at 320 px with ?strip=1: the picture is 648 px high without the full-screen control and 620 with it -> GATE FAILED: bash client/viewer/run_check.sh
+run 3: FAIL 50: a finger's scroll changed the picture: window, level or pose moved -> GATE FAILED: bash client/viewer/run_check.sh
+run 4: FAIL: series (htj2k), the bar at 430 px: the picture is 682 px high without the full-screen control and 678 with it -> GATE FAILED: bash client/viewer/run_check.sh
+run 5: FAIL: series (htj2k), the bar at 390 px: the picture is 706 px high without the full-screen control and 678 with it -> GATE FAILED: bash client/viewer/run_check.sh
+--no-browser, first: stopped at the decoders' rebuild: Docker Hub answered 429 (environment); the daemon then given mirror.gcr.io as its registry mirror (same digests)
+--no-browser, second: GATE OK in 379 s; skipped: (log: gate-no-browser-ee13a15c9.txt)
