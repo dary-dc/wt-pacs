@@ -91,3 +91,88 @@ One exact series (`dbts_b1`, 50 frames, 2560 × 3328 at 10 of 16 bits, one publi
 (Amendment 9's choice for DBT, provisional). One 4-core cloud container, headless Chromium on SwiftShader, both
 servers and the browser on one host, so the decode and the view's decoders share four cores; the link is a userspace
 relay (`docs/rig-limits.md` §3). No phone, no loss cell, no ultrasound clip, no option C.
+
+## Results, 2026-12-04 (measured; 10 rounds a cell, 640 presses, none failed, every exact frame exact)
+
+Rows and summaries: `rows/loopback-1204.*`, `rows/18m-46-20-1204.*`, `rows/18m-46-800-1204.*` (`summary.mjs`);
+the drop-log diagnostic `rows/18m-46-20-drops-1204.*` (`drops.py`). Δ is the arm minus `base` of its round, ms, median
+[95 % bootstrap interval]. *Total* is the press to *✓ Lossless*; *wire*, the ask to the last byte; *view done*, the jump to
+the view's last frame of the new part.
+
+| press | lever | loopback | 18 Mbit/s, 20 ms queue | 18 Mbit/s, 800 ms queue |
+| --- | --- | --- | --- | --- |
+| first, during | pause | −12 [−58, +42] | −24 [−277, +286] | **−2308 [−2336, −2270]** |
+| first, during | 38 400 B | −2 [−16, +27] | **−708 [−916, −265]** | **−165 [−221, −152]** |
+| first, during | warm (tile) | **−49 [−85, −18]** | −11 [−469, +358] | **−24 [−54, −16]** |
+| first, during | all three | **−75 [−106, −55]** | **−1006 [−1300, −601]** | **−2365 [−2389, −2335]** |
+| first, rest | 38 400 B | −14 [−51, +17] | **−57 [−69, −41]** | **−79 [−95, −49]** |
+| first, rest | warm (tile) | **−35 [−64, −23]** | −26 [−47, +9] | **−25 [−39, −13]** |
+| first, rest | all three | −28 [−53, +6] | **−78 [−102, −46]** | **−92 [−117, −82]** |
+| second, during | pause | +3 [−40, +36] | −310 [−390, +20] | **−1733 [−2091, −1539]** |
+| second, during | 38 400 B | −2 [−55, +36] | +59 [−517, +404] | **−543 [−1871, −318]** |
+| second, rest | any | within ±16 | within ±21 | within ±16 |
+
+Base, for scale (total, ms): loopback first press 244 during and 142 at rest, second 299 and 88; 18 Mbit/s with 20 ms
+3336, 1359, 2480 and 1093; with 800 ms 4416, 1353, 3651 and 1084.
+
+**What each costs** (view done, the same Δ): the pause holds the view's refill back by **+876 ms [+666, +1124]** on the
+first press with the 20 ms queue and +369 [+270, +682] with 800 ms (+411 and +108 on the second): the view waits while the
+exact frame comes. The 38 400 B start moves the view's end by +80 [−185, +287] (20 ms) and +202 [+102, +596] (800 ms) on
+the first press: the bytes the exact frame took sooner, the link's total unchanged. The warm decode takes 19 ms (tile,
+median, 10–54) or 118 ms (flat, 59–174) on the exact decoder's thread at the series' open; the initial fill on loopback
+moved +98 ms [−14, +172] (tile) and +109 [−13, +221] (flat), **not resolved and not excluded**; with all three +6
+[−79, +118].
+
+**The floors** (the protocol's rule: a stage over 1.5 times its floor is explained before the run counts):
+
+* The host sustains the link: a second press at rest carries 2.15 MB in 1.00 s at 18 Mbit/s (17.2 Mbit/s of goodput)
+  on both queues, its floor 1.00 s. Loopback is CPU-bound: four cores share the browser, both servers and the view's
+  three decoders, so its press is the decode's; nothing is claimed of a wire there.
+* At rest the first press is 1.22 s against 1.10. During a download with the 20 ms queue the second press is 2.27 s
+  against 2.11. **The first press during a download, 3.19 s, is 1.51 times its 2.11 s floor.** Explained, as theory
+  consistent with the rows and not proved: the exact session starts cold beside a view flow that already holds the
+  link, and a 20 ms queue at 18 Mbit/s is 45 KB, so its slow start ends in loss while its window is still small and it
+  grows from there in congestion avoidance; the relay dropped 21 and 43 packets while two such frames were on the wire
+  (`drops.py`; the drop log of the later loads was lost, the relay killed before it flushed). The second press, its
+  window already grown, meets the floor, and the wider start brings the first to 2.66 s (1.26 times).
+* **With the 800 ms queue the floors are not floors**: the first press during a download took 4.27 s against 7.61
+  derived. The model charges each slow-start round a full 846 ms trip; the queue's limit is 800 ms, not its occupancy.
+  So no stage there is judged against a floor.
+* **The paused floor was wrong** (above): corrected to 1.98 s for the 20 ms queue, where the pause measured no gain.
+
+## Verdict (scope: this host, `dbts_b1` and its view at Q 8 G 1, the three cells)
+
+* **The pause is a trade decided by the link's buffer.** On a deep queue it cuts the press during a download by half
+  or more (4.4 → 2.1 s, measured), because the view's asks keep the queue full and every round trip of the exact
+  session's slow start waits behind it; on a shallow one the view's four asks in flight drain beside the exact frame
+  whether paused or not, so the press gains nothing resolved and the view loses ~0.9 s. Amendment 12 decided the pause;
+  these rows say where it pays (a buffered link, the phone's case per `docs/transport/link-profiles.md` §1) and what it
+  costs where it does not. **Not "ready to be on" by the brief's rule, which needs no cost.** A pause that stops the
+  four asks in flight too would test the shallow case's remaining question.
+* **The 38 400 B start is ready to be on for the exact series' server.** No cost but bytes moved earlier on the same
+  link; it cuts the first press at rest by 57–79 ms and during a download by 0.17–0.71 s, more than the floors predicted
+  (−0.06 s), because a cold start's slow start ending in loss is what it shortens. It is the server's flag that exists
+  today (`--initial-window-bytes`), opt-in and the owner's (`link-conditions.md` §IWDEEP): applied to the exact server
+  alone it leaves the view's start as it is.
+* **The warm decode removes most of the first press's decode excess**, on loopback 32–48 ms of 47–65 (68–74 %), and
+  18–32 ms on the links; but it does **not** warm what I predicted: the flat full-size codestream, which runs no
+  HT block decoding, removes as much as the real tile or more. *Hypothesis, not tested*: the first decode's excess is the
+  full frame's memory growth and its whole-picture passes (the wavelet, the sample pass, the hash), not WebAssembly's
+  tier-up. Its cost on the fill is not resolved (+98 ms [−14, +172]), so **not ready to be on**; a warm decode run after
+  the fill, not beside it, would remove that question.
+* Press 1's decode here is ×2.1 the warm one (90.6 against 43.2 ms at rest on loopback), not EXACT-FRAME-STAGES' ×3.2:
+  that row ran an earlier tree with the view's decoders idle; nothing here explains the difference.
+
+## In plain words, for the owner
+
+When you press *Lossless*, three cheap changes were tried on today's two-line design, each alone and all together, on
+a fast local link and on an 18 Mbit/s link with a short and with a deep router queue. **Pausing the view's download**
+while the lossless frame comes halves the wait on a link whose router holds a deep queue (4.4 s to 2.1 s), because the
+view's frames were keeping that queue full; on a link with a short queue it does not help and delays the view by most
+of a second. **Starting the lossless line's sending at 38 400 bytes instead of 12 000** costs nothing and saves 0.06–0.08 s
+at rest and 0.2–0.7 s during a download, more than the arithmetic said, because a line starting from small loses
+packets early and then grows slowly. **Warming the lossless decoder** with a tiny decode when the series opens saves
+about 30–50 ms on the first press, and the rows show it is the full picture's size, not the code's first run, that
+makes the first decode slow; whether it slows the opening fill is not yet shown. Together, the first press during a
+download went from 3.3 s to 2.4 s on the short queue and from 4.4 s to 2.1 s on the deep one. Measured on one cloud
+machine through a simulated link, one series, no phone.
