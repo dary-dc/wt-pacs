@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-04 (EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-04 (EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -25,6 +25,9 @@ on lossy wireless; bit-exact; fill and latency both count.
 * **Measured findings (cloud containers, indicative only):** WebKit's worker clock is a 15 ms timer; V8 counts a
   shared buffer as 0 bytes, so a memory window bounds nothing; async OPFS on one packed file is ruled out.
   Runs that need a quiet owner machine or a phone are owed, with their commands in each result.
+* 2026-12-04 (EXACT-LEVERS-FIX-2-REVIEW, `docs/queue/EXACT-LEVERS-FIX-2-REVIEW.md`): no blocker. Reading A's rule holds for every lever and every view-delay
+  interval in the committed summaries (*measured*): as a cost, no lever shown ready; as Amendment 12's order, the pause and the 38 400 B start ready. The owner's
+  question stands.
 * 2026-12-04 (EXACT-LEVERS-FIX-REVIEW, `docs/queue/EXACT-LEVERS-FIX-REVIEW.md`): one blocker. The fix's numbers and bounds reproduce from the rows; under the
   reading where a view delay is a cost, the 38 400 B start on the short queue (view at least +145 [-185, +305] ms, *measured*) is not shown free, as the warm
   decode is not. EXACT-LEVERS-FIX-2 places it.
