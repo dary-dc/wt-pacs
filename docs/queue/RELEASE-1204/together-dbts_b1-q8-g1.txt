@@ -1,0 +1,13 @@
+ok   filled
+ok   slice 4 asked lossless: ✓ Lossless
+ok   exact server killed, walked to 50 and back: paints of slice 4 [], label Not ready · lossless asked again when connected
+ok   full screen entered by its control, label Not ready · lossless asked again when connected
+ok   rotated in full screen: picture 915,383, label Not ready · lossless asked again when connected
+ok   full screen left by the browser, the control follows
+ok   the picture's box 412,837 before, 412,837 after
+ok   slice 4 through full screen and the rotation, the exact server down: never its view; paints [], label Not ready · lossless asked again when connected
+FAIL exact server back: slice 4 Not ready · lossless asked again when connected, paints []
+ok   the slice kept
+report: {"schema":2,"firstPictureMs":721,"firstExactMs":2781,"fillMs":2066,"losslessPresses":1}
+ok   the report's two times: the first picture painted, then the first exact one later
+errors: ["Failed to establish a connection to https://127.0.0.1:4434/: net::ERR_CONNECTION_REFUSED.","Failed to establish a connection to https://127.0.0.1:4434/: net::ERR_CONNECTION_REFUSED.","Failed to establish a connection to https://127.0.0.1:4434/: net::ERR_CONNECTION_REFUSED.","Failed to establish a connection to https://127.0.0.1:4434/: net::ERR_CONNECTION_REFUSED.","Failed to establish a connection to https://127.0.0.1:4434/: net::ERR_CONNECTION_REFUSED.","Failed to establish a connection to https://127.0.0.1:4434/: net::ERR_CONNECTION_REFUSED.","Failed to establish a connection to https://127.0.0.1:4434/: net::ERR_CONNECTION_REFUSED.","Failed to establish a connection to https://127.0.0.1:4434/: net::ERR_CONNECTION_REFUSED."]

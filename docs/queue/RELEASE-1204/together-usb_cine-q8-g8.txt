@@ -1,0 +1,13 @@
+ok   filled
+ok   slice 4 asked lossless: ✓ Lossless
+ok   exact server killed, walked to 64 and back: paints of slice 4 ["htj2k"], label ✓ Lossless
+ok   full screen entered by its control, label ✓ Lossless
+ok   rotated in full screen: picture 915,383, label ✓ Lossless
+ok   full screen left by the browser, the control follows
+ok   the picture's box 412,837 before, 412,837 after
+ok   slice 4 through full screen and the rotation, the exact server down: never its view; paints ["htj2k","htj2k","htj2k","htj2k"], label ✓ Lossless
+FAIL exact server back: slice 4 ✓ Lossless, paints []
+ok   the slice kept
+report: {"schema":2,"firstPictureMs":244,"firstExactMs":721,"fillMs":481,"losslessPresses":1}
+ok   the report's two times: the first picture painted, then the first exact one later
+errors: []
