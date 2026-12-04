@@ -3,6 +3,7 @@ import { now } from "../../client/view/clock.js";
 import { run as runCheck } from "./check-page.js";
 
 const CHECK_VIEW = new URL("./check-view.js", import.meta.url).href;
+const STAGES_VIEW = new URL("../exact-stages/stages-view.js", import.meta.url).href;
 
 const carriesPixels = (v) => v instanceof SharedArrayBuffer || v instanceof ArrayBuffer || ArrayBuffer.isView(v) || v instanceof MessagePort ||
   (typeof v === "object" && v !== null && Object.values(v).some(carriesPixels));
@@ -20,7 +21,7 @@ export function pageHooks(q, lab) {
   }
 
   return {
-    check: checking ? CHECK_VIEW : undefined,
+    check: checking ? CHECK_VIEW : lab.stages ? STAGES_VIEW : undefined,
     watch: seen && ((data, from) => {
       seen.messages += 1;
       if (carriesPixels(data)) seen.pixels += 1;
@@ -44,6 +45,8 @@ export function pageHooks(q, lab) {
 
     /** Once the page has dialled: the lab's trace and steps, then the check or the lab's ledger after the fill. */
     async run({ n, fillMode, view, progress, errors, shown, show, toggleCine, cineFps, rendererName, boot, issuedAt }) {
+    // `?stages=1`: the harness reads the exact asks' stages off the page: lab/exact-stages/README.md.
+    if (lab.stages) globalThis.__stages = { armed: view.check("arm", {}), log: () => view.check("log", {}) };
       const stepped = [];
       const until = (done) => new Promise((resolve) => {
         const poll = setInterval(() => done() && (clearInterval(poll), resolve()), 5);

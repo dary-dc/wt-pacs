@@ -90,6 +90,13 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   transferred frames, `pixels: "shared"` the lab's old arm (`"transfer"` refused); adoption is Experiment 3's rule, its Firefox cell and the
   phone's cell M2 not run. Reviewed by MEMORY-CHURN-CLOUD-REVIEW (two blockers); fixed by MEMORY-CHURN-CLOUD-FIX (the first picture
   timed, the docs say transferred frames, a decode's result names its buffer `pixels`); no row merges it.
+* **The exact frame by stage** (EXACT-FRAME-STAGES, 2026-12-03, `claude/exact-frame-stages`, lab only:
+  [`../../lab/exact-stages/README.md`](../../lab/exact-stages/README.md)): `?stages=1` reads each exact ask's own stamps
+  from the press to *✓ Lossless*. On `dbts_b1`, loopback, 10 loads × 3 presses (*measured*, one 4-core container,
+  headless Chromium on SwiftShader): a load's first press 275.9 ms against 119.5 warm, slower than both later presses in
+  9 of 10 loads, the excess in the decode (192.0 ms against 59.9; +143 ms median a load); the first ask's wire +13 ms.
+  The phone's C1 pressed once a load, so cold start fits its unexplained ~0.1 s (*derived*, not shown on a phone); the
+  phone's cell is written there.
 * **The scroll's backlog** (SCROLL-BACKLOG, 2026-12-03, `claude/scroll-backlog`, a draft PR into `claude/eval-release`):
   `downloader.js`'s `serveKept`: at G = 1 the cache read no further ahead than the decoders take; a frame read for a want and
   not yet with a decoder leaves the queue once outside the want's next frames, its bytes kept; the queue in the want's order.
