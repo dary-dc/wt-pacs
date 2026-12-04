@@ -110,7 +110,7 @@ the view's last frame of the new part.
 | first, rest | all three | −28 [−53, +6] | **−78 [−102, −46]** | **−92 [−117, −82]** |
 | second, during | pause | +3 [−40, +36] | −310 [−390, +20] | **−1733 [−2091, −1539]** |
 | second, during | 38 400 B | −2 [−55, +36] | +59 [−517, +404] | **−543 [−1871, −318]** |
-| second, rest | any | within ±16 | within ±21 | within ±16 |
+| second, rest | any | medians within ±8 | within ±6 | within ±5 |
 
 Base, for scale (total, ms): loopback first press 244 during and 142 at rest, second 299 and 88; 18 Mbit/s with 20 ms
 3336, 1359, 2480 and 1093; with 800 ms 4416, 1353, 3651 and 1084.
@@ -154,7 +154,7 @@ moved +98 ms [−14, +172] (tile) and +109 [−13, +221] (flat), **not resolved 
   (−0.06 s), because a cold start's slow start ending in loss is what it shortens. It is the server's flag that exists
   today (`--initial-window-bytes`), opt-in and the owner's (`link-conditions.md` §IWDEEP): applied to the exact server
   alone it leaves the view's start as it is.
-* **The warm decode removes most of the first press's decode excess**, on loopback 32–48 ms of 47–65 (68–74 %), and
+* **The warm decode removes much of the first press's decode excess**, on loopback 25–48 ms of 47–65 (39–74 %), and
   18–32 ms on the links; but it does **not** warm what I predicted: the flat full-size codestream, which runs no
   HT block decoding, removes as much as the real tile or more. *Hypothesis, not tested*: the first decode's excess is the
   full frame's memory growth and its whole-picture passes (the wavelet, the sample pass, the hash), not WebAssembly's
