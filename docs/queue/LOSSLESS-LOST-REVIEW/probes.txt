@@ -1,0 +1,22 @@
+LOSSLESS-LOST-REVIEW raw rows, 2026-12-04. Read: claude/lossless-lost e4a34b08e against claude/release-2026-12-03 1d02a7188.
+
+fifo-probe.part.mjs (inserted into a copy of client/view/controller.test.mjs before its runner, the other tests dropped;
+24 frames, memory window 4, slices 2..7 asked lossless, walked to 20, every step back to 2 shown at once, the fake exact
+client answering first in, first out, one at a time):
+  branch: {"asksDuringScroll":[7,6,5,4,3,2],"maxInFlight":6,"servedUpToHand":[7,6,5,4,3,2],"handServed":true}
+  base:   {"asksDuringScroll":[7,2],"maxInFlight":1,"servedUpToHand":[7,2],"handServed":true}
+
+LOSSLESS-STAYS-REVIEW/adv.mjs re-run (paths passed):
+  base: A ok, B ok, C ok, D view painted at 1 after loss: 2, last label failed; E asks 1,15 then 1,15,1; F ok
+  branch: A ok, B ok, C ok, D view painted at 1 after loss: 0; E asks 1,15,1, slice 1 painted exact while 15 hangs; F ok
+  branch: the process never exits after D: the session stays lost and the reader stays on slice 1, so it is asked again every exactRetryMs (5 ms here) for ever (by design; 1 s in the product)
+
+mutate.sh (one sed each on client/view/controller.js, node client/view/controller.test.mjs):
+killed hand's ask bounded to none in flight (old rule back) (controller: 66/67 passed)
+killed owed ignores in-flight (controller: 66/67 passed)
+killed no waiting emit on show (controller: 66/67 passed)
+killed no retry timer (controller: 66/67 passed)
+killed waiting never cleared (controller: 66/67 passed)
+killed wait on any lost (not only exact slices) (controller: 65/67 passed)
+killed wait emits failed every time (controller: 66/67 passed)
+SURVIVED wait on refused too (controller: 67/67 passed)
