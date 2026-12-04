@@ -1,0 +1,8 @@
+run 2: GATE FAILED: bash client/viewer/run_check.sh
+run 2: GATE EXIT 1
+run 3: GATE FAILED: bash client/viewer/run_check.sh
+run 3: GATE EXIT 1
+run 4: GATE FAILED: bash client/viewer/run_check.sh
+run 4: GATE EXIT 1
+run 5: GATE FAILED: bash client/viewer/run_check.sh
+run 5: GATE EXIT 1
