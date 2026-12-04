@@ -1,6 +1,6 @@
 state: done
 started: 2026-12-04 16:07 UTC
-heartbeat: 2026-12-04 16:09 UTC
+heartbeat: 2026-12-04 16:10 UTC
 by: twNWSDT2
 outputs: findings here (one blocker B1, m1, n1, n2); LIST-ON-SCREEN-FIX-2 and -FIX-2-REVIEW appended to docs/queue-2026-11-30.md; probe docs/queue/LIST-ON-SCREEN-FIX-REVIEW/routes.sh, content-check.sh, routes.out. Read: docs/queue/LIST-ON-SCREEN.md at the ledger's 49ea8dce6; scripts/series-root.sh, pair-check.mjs, demo-series.sh, deploy/server-start.sh, Containerfile, compose.yml, README.md, check_equivalence.sh, server_start_test.sh, client/viewer/pair.js, docs/adr/study-index.md at claude/release-2026-12-04 c299b0c32; client/viewer/list.js, dial-link.js at claude/open-dial-first b48ad085a. Nothing built, nothing merged.
 ## Resume

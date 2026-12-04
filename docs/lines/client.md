@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-04 (LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-04 (LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -31,6 +31,8 @@ on lossy wireless; bit-exact; fill and latency both count.
 * 2026-12-04 (EXACT-LEVERS-FIX-REVIEW, `docs/queue/EXACT-LEVERS-FIX-REVIEW.md`): one blocker. The fix's numbers and bounds reproduce from the rows; under the
   reading where a view delay is a cost, the 38 400 B start on the short queue (view at least +145 [-185, +305] ms, *measured*) is not shown free, as the warm
   decode is not. EXACT-LEVERS-FIX-2 places it.
+* 2026-12-04 (LIST-ON-SCREEN-FIX-REVIEW, `docs/queue/LIST-ON-SCREEN-FIX-REVIEW.md`): one blocker. The writer's place and the links hold; the start's
+  check by file time lets a series copied in by `rsync -a` be served unlisted (probe). LIST-ON-SCREEN-FIX-2 keys it on content; design only.
 * 2026-12-04 (LIST-ON-SCREEN-FIX, `docs/queue/LIST-ON-SCREEN.md` corrected in place): the rows' file is written by one node step over the served folder (id rule,
   pair check, no `port`); the page adds the port; `series-root.sh` refuses to start on a missing or older file. One limit, 10 000 rows. Design only; LIST-ON-SCREEN-FIX-REVIEW due.
 * 2026-12-04 (LIST-ON-SCREEN-REVIEW, `docs/queue/LIST-ON-SCREEN-REVIEW.md`): one blocker. The rows' file stands (the real `rowsOf` rows 18 to 26 B gz a row at
