@@ -1,7 +1,10 @@
 state: started
 started: 2026-12-04 00:48 UTC
-heartbeat: 2026-12-04 00:48 UTC
+heartbeat: 2026-12-04 00:53 UTC
 by: VLEwBGjT
-outputs: (none yet)
+outputs: claude/pair-check-place (from claude/release-2026-12-03 328ddf081) 1139375a8
 ## Resume
-Claimed. Next: read client/viewer/pair.js, list.js, docs/queue/SOURCE-FINGERPRINT.md, docs/reviews/demo-redteam.md 1-2, docs/proposals/design-fable.md section 2 on main; write the evaluation (four placements) on claude/pair-check-place from main; if nothing is against the owner's pair (refused when stored, page gates the Lossless button), build it test first.
+Evaluation pushed: docs/client/evidence/pair-check-place.md (1139375a8); verdict (c), nothing against the owner's pair. Next, test first:
+scripts/pair-check.mjs DIR (checkPair over every pair + bundle's embedded sourceFingerprint/codec/lossy/exactSeries against the side file),
+its test, mutants; demo-series.sh leaves a refused view out by name; page: drop the paint gate (controller paintAfter, view/worker paired),
+a refused pair leaves the view with the reason on the status line, Lossless held. Worktree ../pcp.
