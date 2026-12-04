@@ -1,0 +1,5 @@
+FAIL 50: the slider during a lifted flick's trail set 2, and the trail took it to 49
+FAIL 50: the Home key during a lifted flick's trail set 0, and the trail took it to 49
+FAIL 280: the slider during a lifted flick's trail set 250, and the trail took it to 100
+FAIL 280: the Home key during a lifted flick's trail set 0, and the trail took it to 100
+finger check: 4 failed
