@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { median, paired, summarize } from "./summary.mjs";
+import { boundCut, median, paired, summarize } from "./summary.mjs";
 
 const row = (round, arm, total, wire = 10) => ({
   round, arm, when: "rest", order: 1, link: "loopback", exact: true, press: 0, label: total, viewDoneMs: 100,
@@ -28,4 +28,19 @@ test("median and interval", () => {
   assert.equal(median([4, 1, 3, 2]), 2.5);
   const p = paired([1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.ok(p.lo <= p.median && p.median <= p.hi);
+});
+
+/** A load cut by its next jump before its view frames were in counts its view done up to that jump, as a lower bound; a whole one keeps its own. */
+test("a cut load's view done is its next jump's time", () => {
+  const load = (arm, frames) => [
+    { ...row(0, arm, 100), order: 1, step: 1000, viewFrames: frames, viewDoneMs: 900 },
+    { ...row(0, arm, 100), order: 2, step: 4000, viewFrames: 15, viewDoneMs: 800 },
+  ];
+  const [cut, , whole] = boundCut([...load("all", 9), ...load("base", 15)]);
+  assert.equal(cut.viewDoneMs, 3000);
+  assert.equal(cut.cut, true);
+  assert.equal(whole.viewDoneMs, 900);
+  const all = summarize([...load("all", 9), ...load("base", 15)]).lines.find((l) => l.arm === "all" && l.cell.endsWith("|1"));
+  assert.equal(all.cut, 1);
+  assert.equal(all["viewDoneΔ"].median, 2100);
 });

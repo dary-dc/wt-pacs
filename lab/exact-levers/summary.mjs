@@ -27,8 +27,21 @@ export function paired(diffs, draws = 2000) {
   return { median: median(diffs), lo: meds[Math.floor(0.025 * draws)], hi: meds[Math.floor(0.975 * draws) - 1], n: diffs.length };
 }
 
+/** A load whose next jump came before the view's part was in: its view done is that jump's time, a lower bound. */
+export function boundCut(rows) {
+  const load = (r) => `${r.link}|${r.round}|${r.arm}|${r.when}`;
+  const cell = (r) => `${r.link}|${r.when}|${r.order}`;
+  const full = new Map();
+  for (const r of rows) full.set(cell(r), Math.max(full.get(cell(r)) ?? 0, r.viewFrames ?? 0));
+  return rows.map((r) => {
+    const next = rows.find((n) => load(n) === load(r) && n.order === r.order + 1);
+    if (!next || r.viewFrames >= full.get(cell(r))) return r;
+    return { ...r, viewDoneMs: next.step - r.step, cut: true };
+  });
+}
+
 export function summarize(rows) {
-  const good = rows.filter((r) => !r.error && r.exact === true);
+  const good = boundCut(rows.filter((r) => !r.error && r.exact === true));
   const key = (r) => `${r.link}|${r.when}|${r.order}`;
   const out = [];
   for (const k of [...new Set(good.map(key))]) {
@@ -36,7 +49,7 @@ export function summarize(rows) {
     const base = new Map(cell.filter((r) => r.arm === "base").map((r) => [r.round, r]));
     for (const arm of [...new Set(cell.map((r) => r.arm))]) {
       const mine = cell.filter((r) => r.arm === arm);
-      const line = { cell: k, arm, n: mine.length };
+      const line = { cell: k, arm, n: mine.length, cut: mine.filter((r) => r.cut).length };
       for (const [s, f] of Object.entries(STAGES)) {
         line[s] = median(mine.map(f));
         if (arm === "base") continue;
@@ -55,10 +68,10 @@ const d = (p) => (p ? `${fmt(p.median)} [${fmt(p.lo)}, ${fmt(p.hi)}]` : "");
 if (import.meta.url === `file://${process.argv[1]}`) {
   const rows = process.argv.slice(2).flatMap((f) => readFileSync(f, "utf8").trim().split("\n").map((l) => JSON.parse(l)));
   const { rows: n, failed, lines } = summarize(rows);
-  console.log(`${n} rows, ${failed} failed or not exact\n`);
-  console.log("| link · load · press | arm | n | total ms | Δ total | wire | Δ wire | decode | Δ decode | view done | Δ view done |");
-  console.log("| --- | --- | ---: | ---: | --- | ---: | --- | ---: | --- | ---: | --- |");
+  console.log(`${n} rows, ${failed} failed or not exact; *cut*: loads whose view done is a lower bound, their next jump's time\n`);
+  console.log("| link · load · press | arm | n | total ms | Δ total | wire | Δ wire | decode | Δ decode | cut | view done | Δ view done |");
+  console.log("| --- | --- | ---: | ---: | --- | ---: | --- | ---: | --- | ---: | ---: | --- |");
   for (const l of lines) {
-    console.log(`| ${l.cell.replaceAll("|", " · ")} | ${l.arm} | ${l.n} | ${fmt(l.total)} | ${d(l["totalΔ"])} | ${fmt(l.wire)} | ${d(l["wireΔ"])} | ${fmt(l.decode)} | ${d(l["decodeΔ"])} | ${fmt(l.viewDone)} | ${d(l["viewDoneΔ"])} |`);
+    console.log(`| ${l.cell.replaceAll("|", " · ")} | ${l.arm} | ${l.n} | ${fmt(l.total)} | ${d(l["totalΔ"])} | ${fmt(l.wire)} | ${d(l["wireΔ"])} | ${fmt(l.decode)} | ${d(l["decodeΔ"])} | ${l.cut} | ${fmt(l.viewDone)} | ${d(l["viewDoneΔ"])} |`);
   }
 }
