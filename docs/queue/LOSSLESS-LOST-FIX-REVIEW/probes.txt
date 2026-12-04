@@ -1,0 +1,65 @@
+LOSSLESS-LOST-FIX-REVIEW raw rows, 2026-12-04, one cloud container, Node v22.23.5. fix = claude/lossless-lost 3cb5a5b47; parent e4a34b08e; base claude/release-2026-12-03 1d02a7188; proposed = fix + one line (askedAhead forgotten when its fetch ends).
+
+Controller tests: fix 70/70; the fix's test file on parent 68/70, on base 66/70 (same two/four failures the fix reports).
+
+== walks.mjs fix
+1 fast scroll back 20->2, 40 ms a decode: asks 7,2,3,4, most in flight 1, served 7,2,3,4, hand's slice 2 served at 81 ms (stop at 1 ms)
+2 cine back 20->2, 15 ms a step, 40 ms a decode: asks 7,6,3,2,4, most in flight 1, served 7,6,3,2,4, stop 276 ms, 2 served 328 ms; passed slices decoded 4; label at 2 after: lossless
+3 press 16 then fast scroll 15->2: asks 16,7,2,3,4, most in flight 2, served 16,7,2,3,4
+4 second ask refused: asks while down 1, label while down failed, waiting events 0, view painted at 1 after the loss: 5; after back: label failed
+4 second ask lost: asks while down 36, label while down lossless, waiting events 36, view painted at 1 after the loss: 3; after back: label lossless
+5 slice 5 refused (label failed), pressed again and hanging, hand to 2: asks 5 (2 NOT asked: held behind the press)
+  after the press is answered: asks 5,2
+== walks.mjs proposed
+1 fast scroll back 20->2, 40 ms a decode: asks 7,2,3,4, most in flight 1, served 7,2,3,4, hand's slice 2 served at 81 ms (stop at 1 ms)
+2 cine back 20->2, 15 ms a step, 40 ms a decode: asks 7,6,3,2,4, most in flight 1, served 7,6,3,2,4, stop 274 ms, 2 served 328 ms; passed slices decoded 4; label at 2 after: lossless
+3 press 16 then fast scroll 15->2: asks 16,7,2,3,4, most in flight 2, served 16,7,2,3,4
+4 second ask refused: asks while down 1, label while down failed, waiting events 0, view painted at 1 after the loss: 5; after back: label failed
+4 second ask lost: asks while down 36, label while down lossless, waiting events 36, view painted at 1 after the loss: 3; after back: label lossless
+5 slice 5 refused (label failed), pressed again and hanging, hand to 2: asks 5,2 (2 asked beside the press)
+  after the press is answered: asks 5,2
+== walks.mjs parent
+1 fast scroll back 20->2, 40 ms a decode: asks 7,6,5,4,3,2, most in flight 6, served 7,6,5,4,3,2, hand's slice 2 served at 243 ms (stop at 1 ms)
+2 cine back 20->2, 15 ms a step, 40 ms a decode: asks 7,6,5,4,3,2, most in flight 4, served 7,6,5,4,3,2, stop 276 ms, 2 served 410 ms; passed slices decoded 5; label at 2 after: lossless
+3 press 16 then fast scroll 15->2: asks 16,7,6,5,4,3,2, most in flight 7, served 16,7,6,5,4,3,2
+4 second ask refused: asks while down 1, label while down failed, waiting events 0, view painted at 1 after the loss: 5; after back: label failed
+4 second ask lost: asks while down 36, label while down lossless, waiting events 36, view painted at 1 after the loss: 3; after back: label lossless
+5 slice 5 refused (label failed), pressed again and hanging, hand to 2: asks 5,2 (2 asked beside the press)
+  after the press is answered: asks 5,2
+== walks.mjs base
+1 fast scroll back 20->2, 40 ms a decode: asks 7,2,3,4, most in flight 1, served 7,2,3,4, hand's slice 2 served at 82 ms (stop at 1 ms)
+2 cine back 20->2, 15 ms a step, 40 ms a decode: asks 7,6,3,2,4, most in flight 1, served 7,6,3,2,4, stop 277 ms, 2 served 331 ms; passed slices decoded 4; label at 2 after: lossless
+3 press 16 then fast scroll 15->2: asks 16,2,3,4, most in flight 1, served 16,2,3,4
+4 second ask refused: asks while down 1, label while down failed, waiting events 0, view painted at 1 after the loss: 5; after back: label failed
+4 second ask lost: asks while down 2, label while down lossless, waiting events 0, view painted at 1 after the loss: 3; after back: label lossless
+5 slice 5 refused (label failed), pressed again and hanging, hand to 2: asks 5 (2 NOT asked: held behind the press)
+  after the press is answered: asks 5,2
+
+== adv.mjs (LOSSLESS-STAYS-REVIEW, exit appended) on fix
+ok   A left in flight, evicted on its own hold, back: no view painted
+ok   B keep-ahead (?window=v0), groups of 8: away and back, no view painted
+ok   C fast scroll (no await between steps), back and forth thrice: no view painted
+     D: view painted at 1 after loss: 0, last label lossless
+ok   D exact session lost after the slice was exact: what is shown on the way back
+     E: at 1 with 15's ask hanging, exact asks 1,15,1, painted slice of last paint exact, store has 1: true
+     E: after 15 resolves, asks 1,15,1, store has 1: true
+ok   E a far slice's exact ask in flight delays the current exact slice
+ok   F lossless only on a frame whose digest matched (view frame claiming exact)
+
+== diff.mjs base vs fix
+runs 160, differing 0
+
+== mutate.sh (the fix's eleven plus two of this review) on fix
+killed   no bound: the hand's ask whatever is in flight (controller: 68/70 passed)
+killed   the unpressed ask never recorded (controller: 68/70 passed)
+SURVIVED the hand only when nothing is in flight (the parent) (controller: 70/70 passed)
+killed   ahead path skipped (controller: 69/70 passed)
+killed   owed ignores in-flight (controller: 66/70 passed)
+killed   no waiting emit on show (controller: 69/70 passed)
+killed   no retry timer (controller: 69/70 passed)
+killed   waiting never cleared (controller: 69/70 passed)
+killed   wait on any lost (not only exact slices) (controller: 68/70 passed)
+killed   wait emits failed every time (controller: 69/70 passed)
+killed   wait on refused too (controller: 69/70 passed)
+SURVIVED review: the unpressed ask forgotten when its fetch ends (proposed fix, must pass) (controller: 70/70 passed)
+killed   review: a press counts as the unpressed ask (controller: 68/70 passed)
