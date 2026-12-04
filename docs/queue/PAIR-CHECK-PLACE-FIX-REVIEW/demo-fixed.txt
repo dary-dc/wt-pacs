@@ -1,0 +1,5 @@
+synth-q8-g8 (fill): first picture 363 ms, 16 frames by 474 ms, 10 KB over 16 frames painted, jump 4 ms, lossless 20 ms
+synth-q8-g8&fill=0: first picture 278 ms, 16 frames by 717 ms, 10 KB over 15 frames painted, jump 42 ms, lossless 16 ms
+FAIL : console errors ["Failed to load resource: the server responded with a status of 404 (Not Found)"]
+FAIL &fill=0: console errors ["Failed to load resource: the server responded with a status of 404 (Not Found)"]
+demo check: 2 failed

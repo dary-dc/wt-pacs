@@ -1,0 +1,12 @@
+SKIPPED: the web host's check (deploy/check_equivalence.sh --local) — no nginx
+SKIPPED: the decoders' rebuild and the three absence checks (--quick): the committed builds were checked against their manifests alone
+
+GATE OK in 864 s; skipped:
+  SKIPPED: the decoders' rebuild and the three absence checks (--quick): the committed builds were checked against their manifests alone
+  SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+  SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
+  SKIPPED: the stacks end to end need the fetched usb_cine, usb_cine_rgb and dbts_a1 (OUT=$DATA lab/av1/fetch_data.sh, docs/FIXTURES.md §Stacks end to end), ingest/tools.sh's build and the browser
+  SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)
+  SKIPPED: the web host's check (deploy/check_equivalence.sh --local) — no nginx
+
+exit 0
