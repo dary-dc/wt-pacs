@@ -696,7 +696,9 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
   (`viewer/screen.js` `unfoldOnTap`). On a screen 600 CSS px wide or less the folded bar wraps: the status line a row of its own above the
   controls, which wrap below as they fit, and the picture, the strip's line, the slider and the report's question end where the bar starts
-  (`--bar`, its height, set by `viewer.js` while folded; unfolded, the bar lies over the picture as before). Wider, the bar is one line as before.
+  (`--bar`, its height, set by `viewer.js` while folded; unfolded, the bar lies over the picture as before). A series with an exact one
+  keeps the *lossless* button's place while the button is hidden (`body.paired`, set before the first paint), so passing a slice asked
+  lossless never moves the picture. Wider, the bar is one line as before.
 * **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
   in the view worker). The window's frames held of those it wants and how many lie decoded ahead in the reading
   direction (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the frames the
@@ -775,7 +777,8 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
 * with `--cine`, a cine that did not move;
 * with `--phones`, at 320 and 412 CSS px (iPhone SE's width and a Pixel 7), the strip off and on, the folded bar with the series
   link, the lossless and finger buttons and the send box shown by style: a control off the screen, a status line narrower than its
-  `frame N of M`, or the picture, the slider or the strip's line running under the bar, each still so after 5 s.
+  `frame N of M`, or the picture, the slider or the strip's line running under the bar, each still so after 5 s; and at 320 and 390 px
+  with the series link and `paired`, a picture whose height changes as the *lossless* button is shown and hidden, or a hidden button seen.
 
 Headless Firefox has no WebGL: on a host without a display, run the check under `xvfb-run` with a software GL
 (Mesa's llvmpipe), and it runs Firefox windowed. The run here used conda-forge's `firefox-157.0.1-hee9eb32_0` and
