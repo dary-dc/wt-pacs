@@ -161,3 +161,13 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: PHONE-BUILD-M5-REVIEW (latest 12:00) still waits on its PR being opened by hand; PR-BASES waits on PR 487's merge; ROUND-PLAN-REVALIDATE-REVIEW and MIDDLE-PHONE-BENCH-REVIEW (20:00) sit low in the table.
 * Open PRs: 486, 487, 489 and 473, 480 to 485 each have a reviewing row; 490 had none.
 * Changed: HARDWARE-TABLE-REVIEW (PR 490), PHONE-SCREEN-REVIEW and FINGER-CHECK-READ-REVIEW appended after HARDWARE-TABLE, briefs at the end. Nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-04 07:55 UTC
+* Done since 05:55: REPORT-FIRST-PICTURE-REVIEW (B1; fix rows), HARDWARE-TABLE-REVIEW (B1), -FIX and -FIX-REVIEW (no blocker), PHONE-SCREEN-REVIEW (B1), PHONE-SCREEN-FIX, FINGER-CHECK-READ-REVIEW (no blocker).
+* `main` still `cf8e0176a`; `claude/release-2026-12-03` still `1d02a7188` (02:04), nothing merged after Amendment 16 closed it. PR 487 ready, waits for the owner's word by its number; PR 490 (docs, into `main`) and 486 reviewed with no blocker, each waits for the owner's word.
+* For the next release, reviewed with no blocker: `claude/full-screen`; review due: `claude/clip-rate`, `claude/lossless-lost` (fix done); fix due: `claude/pair-check-place`, `claude/report-first-picture`; `claude/phone-screen` (a design) waits on its fix's review.
+* Running: nothing. No `started` row of an open queue file; none to mark stalled.
+* Due, unclaimed, in order: PHONE-SCREEN-FIX-REVIEW, LOSSLESS-LOST-FIX-REVIEW, REPORT-FIRST-PICTURE-FIX (latest 18:05), EXACT-LEVERS, OPEN-DIAL-FIRST, LIST-ON-SCREEN, then PAIR-CHECK-PLACE-FIX (20:00) and CLIP-RATE-REVIEW (20:00); at three workers an hour they fit, so no row moved.
+* At risk: PHONE-BUILD-M5-REVIEW (latest 12:00) still waits on its PR being opened by hand; PR-BASES waits on PR 487's merge; ROUND-PLAN-REVALIDATE-REVIEW and MIDDLE-PHONE-BENCH-REVIEW (20:00) sit low in the table.
+* Open PRs: 486, 487, 489, 490 and 473, 480 to 485 each have a reviewing row; every review naming a blocker has its fix rows. `queue-2026-12-05.md` rows start 12-05 00:00.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
