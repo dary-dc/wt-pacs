@@ -1,9 +1,18 @@
-state: started
-started: 2026-12-04 01:46 UTC
-heartbeat: 2026-12-04 01:50 UTC
+state: done
+started: 
+heartbeat: 2026-12-04 02:05 UTC
 by: 9i8pExhW
-outputs: (pending) findings here and in PR 487's body; merge of claude/release-next-fix (PR 488) into claude/release-2026-12-03 if no blocker
+outputs: PR 488 (claude/release-next-fix 5744c8d26) merged --no-ff into claude/release-2026-12-03 as d85907c5a, tip 1d02a7188 (docs/lines/release.md); gate log RELEASE-NEXT-FIX-2-REVIEW/gate-d85907c5a.txt; probe toggle-paired.mjs/.txt, mutants.txt, bar-360-hidden.png and bar-360-shown.png in RELEASE-NEXT-FIX-2-REVIEW/; a line in PR 487's body. PR 487 not merged: the owner's word.
 ## Resume
-Merged tree built locally: /home/user/merged on claude/release-2026-12-03 328ddf081 + merge --no-ff origin/claude/release-next-fix 5744c8d26 (not pushed). toggle-paired.mjs/.txt pushed here: with body.paired the bar's height never follows the lossless button at 320-430 px, no control off screen, the hidden button never seen; desktop 29 px fixed.
-Next: check.mjs --phones (in the gate), the gate whole on the merged tree (scripts/gate.sh; prerequisites: rustup target wasm32, wasm-pack 0.15.0, fetch_openjph.sh, fetch_xxh3.sh, client/transport/wasm/build.sh, dockerd, pip meson==1.9.1), mutate the new check, then verdict and merge.
+Done. Next: the owner's word on PR 487 (Release 2026-12-03 into main); PHONE-SCREEN and FINGER-CHECK-READ wait for it.
 ## Result
+Read blind: PR 488 (RELEASE-NEXT-FIX and -FIX-2, 815b6b9f7..5744c8d26) against claude/release-2026-12-03 328ddf081. **No blocker; merged.**
+1. **B2 fixed** (measured). With `body.paired`, at 320, 360, 375, 390, 393, 412 and 430 CSS px, series link, send box and strip each off and on (64 cases), the bar's height is the same with the *lossless* button shown and hidden; no control off screen; the hidden button never seen (`toggle-paired.txt`). Desktop 1280 px: 29 px in every case. By eye (`bar-360-*.png`): an empty slot where the button goes, nothing else moves.
+2. **B1 still fixed** (measured): `frame N of M` on its own row and every control on screen at every width above; `check.mjs --phones` green in the gate.
+3. **The new check bites**: fails on the rule removed (706/678/706 px at 320 and 390) and on `visibility: hidden` removed ("the hidden lossless button is seen") (`mutants.txt`).
+4. Read and found right: `body.paired #lossless[hidden]` (specificity 1,2,1) beats `#bar button[hidden]` (1,1,1); a `visibility: hidden` button takes no click or focus, and the `l` key still reads `hidden`; the class is set from the pairing's value, so an unpaired series keeps today's bar; inside the 600 px query only.
+5. Minors, not blockers (for the phone screen's design): (m1) the *send* box, on a host with `VISIT_REPORTS=1`, adds a row once when it appears: 54 to 79 px at 360 to 393 px without the series link, at 412 and 430 with it (measured, page CSS); once, not per picture. (m2) the class is set before `view.paired()`, but `--bar` follows at the next ResizeObserver callback, so a frame decoded before the pair settles could be painted once at the unpaired height and then resized (theory, not measured). (m3) a paired series whose exact connection fails keeps an empty slot.
+6. Gate whole on the merged tree d85907c5a: GATE OK in 793 s, 13 skips by name (ingest build, numpy, pydicom, lavapipe, Xvfb, fetched stacks, Firefox, nginx); decoders rebuilt in Docker. The docs-only commit after it: link and personal-path checks rerun, clean.
+Fixtures and limits: the gate's three-frame grey HTJ2K series (no exact pair: `paired` and the shown button forced, as the fix's own check does); the probe loads the page's HTML and CSS with its scripts removed; emulated phones in headless Chromium (SwiftShader) at 760 px high, portrait only; no real phone, no WebKit; layout only, nothing timed.
+
+**For the owner.** The bar under the picture on a phone no longer jumps. Before, the *lossless* button appeared and disappeared as you scrolled past slices you had asked lossless, and each time the bar grew or shrank by a row and the picture moved about 14 px. Now, on a series that has a lossless version, the bar keeps an empty place for that button from the start, so the picture keeps its size whatever the button does; I checked every common phone width with every combination of the other optional controls, and broke the fix on purpose twice to see the new check catch it. The cost is the one the fix named: on small phones the picture is about 28 px shorter all the time. One smaller jump remains, once per visit and only on a host that collects visit reports: the *send* box joining the bar. The phone-screen design row will take it with the rest of the bar. I merged PR 488 into the release branch; PR 487 now holds both fixes and waits only for your word.

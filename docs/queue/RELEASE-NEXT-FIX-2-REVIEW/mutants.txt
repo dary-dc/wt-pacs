@@ -1,0 +1,8 @@
+check.mjs --phones on the merged tree d85907c5a, the gate's three-frame grey series, headless Chromium (SwiftShader)
+clean: viewer check: every frame complete, exact and drawn (chromium, ts)   EXIT 0
+M1, `body.paired #lossless[hidden]` rule removed:
+FAIL: series (htj2k), the picture at 320 px with the series link: 706 px high with the lossless button hidden, 678 shown, 706 hidden again
+FAIL: series (htj2k), the picture at 390 px with the series link: 706 px high with the lossless button hidden, 678 shown, 706 hidden again
+M2, `visibility: hidden` removed from the rule:
+FAIL: series (htj2k), the picture at 320 px with the series link: the hidden lossless button is seen
+FAIL: series (htj2k), the picture at 390 px with the series link: the hidden lossless button is seen
