@@ -1,10 +1,10 @@
 state: started
 started: 2026-12-03 23:58 UTC
-heartbeat: 2026-12-04 00:00 UTC
+heartbeat: 2026-12-04 00:08 UTC
 by: cSSqcZwu
-outputs: claude/release-next-fix (from claude/release-2026-12-03), not yet pushed
+outputs: claude/release-next-fix edc0028ca (from claude/release-2026-12-03 815b6b9f7); screenshots and boxes in RELEASE-NEXT-FIX/ (shots.mjs)
 ## Resume
 Claimed at 23:58:54 UTC, 66 s before the row's not-before (12-04 00:00): read as due a minute early; nothing else was taken.
-Done: read B1 (RELEASE-NEXT-REVIEW/pr-body.md, bar.mjs, its screenshots). Branch claude/release-next-fix from claude/release-2026-12-03 815b6b9f7.
-Next: build (cargo build --release -p series-server -p pack-series; client/transport/wasm/build.sh needs wasm-pack 0.15.0), measure the bar at 320 and 412 px on the gate's grey series and with ?strip=1, pick the fit, add the check to client/viewer/check.mjs, mutate it, gate.
+Done: a58c72444 the fix (index.html: at 600 px or less the folded bar wraps, status a row of its own on top, the picture/strip/slider/ask end at `--bar`; viewer.js: a ResizeObserver sets `--bar` while folded and resizes the view if the canvas changed); edc0028ca the check (check.mjs --phones, in run_check.sh) and client/README.md. Check 6 of 6 green; fails on the tip (8) and without the observer (4). Desktop 1366x768 boxes identical to the tip, strip off and on.
+Next: scripts/gate.sh on the branch (wasm-pack being installed: cargo install wasm-pack --version 0.15.0 --locked), then the draft PR into claude/release-2026-12-03, the line doc, done.
 ## Result
