@@ -722,7 +722,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   primary pointer is coarse (`matchMedia("(pointer: coarse)")`, `body.tap`); a desktop, and a laptop with a touch screen, keep the bar below.
   * **The picture takes the screen** inside the safe area and never changes size because a control comes or goes.
   * **The bar is a translucent panel over the picture's bottom**, hidden at first, clear of the slider: the status line folded to one row,
-    then the controls, each at least 40 px to touch. **A tap on the picture shows it, the next hides it**, and it goes 5 s after it came or
+    then the controls, each at least 40 px to touch: icons, the way back to the list first, *lossless* alone a word (no icon says it). **A tap on the picture shows it, the next hides it**, and it goes 5 s after it came or
     was last touched (`viewer/screen.js` `panelOn`). A **tap** (`viewer/touch.js`) is one finger, no second one while it was down, that
     never strayed 8 CSS px from where it landed (the largest distance, not the one at the lift), stepped no slice and lifted within
     400 ms; a scroll, down and back, a sideways swipe, a push past an end, a hold and a pinch are not, and leave the panel as it is. A tap

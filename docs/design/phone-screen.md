@@ -1,6 +1,7 @@
 # The phone's screen, around the picture
 
-A design only: nothing here is built. Row PHONE-SCREEN of `claude/work-ledger:docs/queue-2026-11-30.md`, written
+**Option A is built** (§4 A; what stands is [`../../client/README.md`](../../client/README.md) §The viewer, *A touch screen's page*);
+the rest is a design. Row PHONE-SCREEN of `claude/work-ledger:docs/queue-2026-11-30.md`, written
 2026-12-04 from `claude/release-2026-12-03` at `1d02a7188` (Amendment 16). Labels: **measured** (on the page, with
 its fixture), **derived** (arithmetic on measured or stated numbers), **source** (quoted verbatim, with its link),
 **theory** (reasoned, not tried).
@@ -133,7 +134,7 @@ nothing moves later. A desktop has no tap to bring the controls and keeps today'
 
 The canvas is the whole screen inside the safe area. Always over it: the number top left with `#mark` under it, the
 quality label top right, the slider on the right edge. A tap brings a translucent panel over the bottom: the status line folded to one row,
-then one row of controls (`←`, `▶`, *lossless*, `W/L`, full screen, report), each 40 px or more to touch; the
+then one row of controls (as built: `←`, `▶`, *lossless*, full screen, what a finger does; *report* under them), each 40 px or more to touch; the
 less-used (*send*, the status line whole) behind a tap on the status line, as today's unfold.
 
 Where today's other pieces go (Amendment 12: the strip "covers no picture"):
@@ -141,7 +142,9 @@ Where today's other pieces go (Amendment 12: the strip "covers no picture"):
 * **The live strip** (`?strip=1`): a fixed 8 px line along the screen's bottom edge, the canvas above it, set once at
   load from the URL as `viewer.js` does today (`body.strip`), so nothing moves. The panel, when shown, sits directly
   above the strip and never covers it.
-* **`#counts`** (the strip's counts, today inside the bar): in the panel's status row.
+* **`#counts`** (the strip's counts, today inside the bar): designed for the panel's status row; **built otherwise** 2026-12-04, always seen
+  with the strip, a row of 20 px above its line, out of the picture: the owner, with the phone in hand, wanted them "always visible once the
+  line is visible".
 * **`#ask`** (the report's question, today placed from `--bar`): centred over the picture at a fixed distance from the
   bottom, above where the panel shows (64 px, plus the strip's 8 when on, plus 0.6 em), so the panel's coming and going
   never moves or covers it.
