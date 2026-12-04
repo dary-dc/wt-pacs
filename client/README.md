@@ -732,7 +732,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
     painted; *NOT EXACT*, *no digest* and the level mark under it, `?metrics=1` under them; the quality label top right; the slider. `?overlay=1`
     is bottom left, unseen while the panel is shown.
   * **No gesture zooms the page**: `touch-action: none` on the page, not the canvas alone; taps still press.
-  * **The strip's line** (`?strip=1`) is fixed along the bottom edge, the panel above it; **the report's question** sits at a fixed
+  * **The strip's line** (`?strip=1`) is fixed along the bottom edge, 8 px, its counts in the 20 px above it: the picture ends over both,
+    28 px from the bottom, panel or not, and the panel lies above them; **the report's question** sits at a fixed
     place above where the panel shows, and waits unseen while the panel is shown, which can be taller.
   * Not built: the first visit's hint, "tap the picture for its controls"; a label over the picture while one finger moves window
     and level (the finger button, in the panel, says it).
