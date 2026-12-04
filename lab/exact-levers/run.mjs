@@ -1,7 +1,8 @@
 // The exact path's levers, each alone and together, interleaved: lab/exact-levers/README.md.
 //
-//   node lab/exact-levers/run.mjs DIR LOSSY_ID --arms a,b,... [--rounds N] [--link "OPTIONS"] [--rest MS] [--out ROWS.jsonl]
-//     DIR as scripts/demo-series.sh wrote it; --link as lab/scripts/link_impair.py takes it, both sessions on one queue
+//   node lab/exact-levers/run.mjs DIR LOSSY_ID --arms a,b,... [--rounds N] [--link "OPTIONS"] [--drops FILE] [--rest MS] [--out ROWS.jsonl]
+//     DIR as scripts/demo-series.sh wrote it; --link as lab/scripts/link_impair.py takes it, both sessions on one queue;
+//     --drops, the relay's drop log, its monotonic ns read on the epoch clock by each row's `monoToEpochMs`
 import { spawn } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -12,6 +13,8 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const ROUNDS = Number(arg("--rounds", 10));
 const LINK = arg("--link");
 const OUT = arg("--out");
+const DROPS = arg("--drops");
+const monoToEpochMs = () => Date.now() - Number(process.hrtime.bigint() / 1000000n);
 const REST_MS = Number(arg("--rest", 10000));
 const WARM = (kind) => `/lab/exact-levers/warm/${id.split("-")[0]}-${kind}.j2c`;
 /** Each arm: the page's `?exact=` and the exact server's flags. */
@@ -52,7 +55,7 @@ const started = (child, re) => new Promise((resolve, reject) => {
 });
 
 if (LINK) {
-  const link = run("python3", ["lab/scripts/link_impair.py", "--udp", "5433:4433", "--udp", "5434:4434", ...LINK.split(/\s+/)]);
+  const link = run("python3", ["lab/scripts/link_impair.py", "--udp", "5433:4433", "--udp", "5434:4434", ...LINK.split(/\s+/), ...(DROPS ? ["--drop-log", DROPS] : [])]);
   children.push(link);
   await started(link, /READY/);
 }
@@ -117,7 +120,7 @@ async function load(browser, round, arm, when) {
     // The view's frames between this jump and the next: its download of the new part.
     const got = views.filter(([, t]) => t >= p.step && t < next);
     return {
-      round, arm, when, order: order + 1, link: LINK ?? "loopback", fillMs, ...p,
+      round, arm, when, order: order + 1, link: LINK ?? "loopback", fillMs, monoToEpochMs: monoToEpochMs(), ...p,
       viewFrames: got.length, viewDoneMs: got.length ? Math.max(...got.map(([, t]) => t)) - p.step : null,
       ...asks.find((a) => a.i === p.i), errors,
     };
