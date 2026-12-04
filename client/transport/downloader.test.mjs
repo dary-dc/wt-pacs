@@ -526,13 +526,13 @@ await portsOutliveCollection();
 
 /** A transport that serves asks in the order they were sent, as the server does, when the test says so; fills are only recorded. */
 function servedInOrder() {
-  const w = { fills: [], asks: [], owed: [], onFill: null };
+  const w = { fills: [], asks: [], owed: [], onFill: null, ends: 0 };
   globalThis.fakeTransport = {
     connect: async () => ({
       requestFrame: (i) => new Promise((resolve) => (w.asks.push(i), w.owed.push(() => resolve(frame(i))))),
       stats: () => ({ closed: null, lastByteAt: performance.now() }),
       fillFrames: (from, to, onFrame, onError) => (w.fills.push([from, to]), (w.onFill = onFrame), (w.onFillError = onError)),
-      endStream: async () => {},
+      endStream: async () => void (w.ends += 1),
       releaseWireBuffer() {},
       close() {},
     }),
@@ -628,6 +628,22 @@ async function aReplacedWantKeepsWhatIsOwed() {
   check(!posted.some((m) => m.kind === "cancelled" || m.kind === "failed"), `nothing cancelled or failed (${posted.map((m) => m.kind)})`);
 }
 await aReplacedWantKeepsWhatIsOwed();
+
+/** Paused, a running fill is ended on the server and no want is asked; resumed, the frames it had not delivered are one run again. */
+async function aPauseEndsTheRunAndAsksNothing() {
+  const w = await wantWorld("pause", { decode: false, decoders: 0 });
+  await onmessage({ data: { kind: "want", indices: [10, 11, 12, 13, 14, 15] } });
+  w.onFill(frame(10));
+  w.onFill(frame(11));
+  await onmessage({ data: { kind: "pause", on: true } });
+  await settle();
+  check(w.ends === 1, `the running fill is ended once (${w.ends})`);
+  await onmessage({ data: { kind: "want", indices: [12, 13, 14, 15, 16] } });
+  check(w.fills.length === 1 && w.asks.length === 0, `paused, a want asks nothing (runs ${JSON.stringify(w.fills)}, asks ${w.asks})`);
+  await onmessage({ data: { kind: "pause", on: false } });
+  check(JSON.stringify(w.fills) === "[[10,15],[12,16]]" && w.asks.length === 0, `resumed, the undelivered frames are one run (${JSON.stringify(w.fills)}, asks ${w.asks})`);
+}
+await aPauseEndsTheRunAndAsksNothing();
 
 /** The misses around held frames are asks, not one run: a run never crosses a frame the consumer holds. */
 async function heldFramesEndARun() {

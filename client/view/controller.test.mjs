@@ -383,6 +383,24 @@ test("a slice asked exact holds its exact frame in its view frame's place", asyn
   assert.deepEqual(calls, []);
 });
 
+/** Under the `pause` lever the view's download is paused from the exact ask until its answer, and only then; off, never. */
+test("the pause lever holds the view's download while an exact frame is owed", async () => {
+  const pending = Promise.withResolvers();
+  const r = optimalRig(() => pending.promise);
+  const pauses = [];
+  r.c.client.pause = (on) => pauses.push(on);
+  r.c.pauseForExact = true;
+  const asked = r.c.showExact();
+  assert.deepEqual(pauses, [true]);
+  pending.resolve(exactFrame(0));
+  await asked;
+  assert.deepEqual(pauses, [true, false]);
+  const off = optimalRig();
+  off.c.client.pause = (on) => pauses.push(on);
+  await off.c.showExact();
+  assert.deepEqual(pauses, [true, false]);
+});
+
 /**
  * The label says "lossless" only once the exact frame is painted and its digest matched: never while it is asked,
  * never for a frame whose check failed or had no digest, never for an optimal-quality frame, never for a frame the reader left.

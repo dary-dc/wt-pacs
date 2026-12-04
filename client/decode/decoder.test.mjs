@@ -5,7 +5,7 @@ const GLUE = `var OpenJPHModule = () => ({ HTJ2KDecoder: class {
   getEncodedBuffer(n) { return new Uint8Array(n); }
   readHeader() {}
   getFrameInfo() { return { width: 2, height: 1, componentCount: 1, bitsPerSample: 12, isSigned: false }; }
-  decode() {}
+  decode() { globalThis.decodes = (globalThis.decodes ?? 0) + 1; }
   getDecodedBuffer() { return new Uint8Array([1, 0, 2, 0]); }
 } });`;
 // A 1×1 10-bit grey dav1d: every unit decodes to sample 7.
@@ -100,6 +100,32 @@ export async function decodeFrame(bytes, unit, avoid, out) {
   open();
   await new Promise((r) => setTimeout(r, 20));
   check(replies.join() === "ready,done,done", `then both are delivered (${replies})`);
+}
+
+/** Under the `warm` lever the decoder decodes its codestream once as it starts, before any frame, and the first frame alone carries the warm decode's stamps. */
+{
+  const sent = [];
+  const ready = next();
+  const before = globalThis.decodes ?? 0;
+  onmessage({ data: { kind: "init", toConsumer: { postMessage: (m) => sent.push(m) }, decoder: { glue: "g", wasm: "w" }, warm: new Uint8Array(4) } });
+  check((await ready).kind === "ready", "a warmed decoder starts");
+  for (const index of [0, 1]) {
+    const done = next();
+    onmessage({ data: { kind: "decode", index, gen: 0, bytes: new Uint8Array(4), stamps: {} } });
+    await done;
+  }
+  check(globalThis.decodes - before === 3, `one warm decode and two frames (${globalThis.decodes - before} decodes)`);
+  const [first, second] = sent.map((m) => m.stamps);
+  check(first.warmStart <= first.warmEnd && first.warmEnd <= first.decodeStart, "the first frame carries the warm decode's stamps, before its own");
+  check(second.warmStart === undefined, "the second frame carries none");
+  const plain = [];
+  const up = next();
+  onmessage({ data: { kind: "init", toConsumer: { postMessage: (m) => plain.push(m) }, decoder: { glue: "g", wasm: "w" } } });
+  await up;
+  const done = next();
+  onmessage({ data: { kind: "decode", index: 0, gen: 0, bytes: new Uint8Array(4), stamps: {} } });
+  await done;
+  check(plain[0].stamps.warmStart === undefined, "without the lever nothing is warmed");
 }
 
 console.log(failed ? `${failed} failed` : "decoder frame buffer: ok");
