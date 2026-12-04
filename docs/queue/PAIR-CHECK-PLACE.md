@@ -1,10 +1,9 @@
 state: started
 started: 2026-12-04 00:48 UTC
-heartbeat: 2026-12-04 00:53 UTC
+heartbeat: 2026-12-04 00:57 UTC
 by: VLEwBGjT
-outputs: claude/pair-check-place (from claude/release-2026-12-03 328ddf081) 1139375a8
+outputs: claude/pair-check-place (from claude/release-2026-12-03 328ddf081): 1139375a8 evaluation, 7c417798e store check, b64884e95 page
 ## Resume
-Evaluation pushed: docs/client/evidence/pair-check-place.md (1139375a8); verdict (c), nothing against the owner's pair. Next, test first:
-scripts/pair-check.mjs DIR (checkPair over every pair + bundle's embedded sourceFingerprint/codec/lossy/exactSeries against the side file),
-its test, mutants; demo-series.sh leaves a refused view out by name; page: drop the paint gate (controller paintAfter, view/worker paired),
-a refused pair leaves the view with the reason on the status line, Lossless held. Worktree ../pcp.
+Pushed: evaluation (1139375a8); scripts/pair-check.mjs + test + demo-series.sh + gate line (7c417798e, 11 mutants killed); the page's paint gate removed,
+a refused pair leaves the view (b64884e95; controller test replaced and mutated; demo-check.mjs heldPair rewritten, not yet run).
+Next: try demo-check on a built pair (ingest/tools.sh, demo-series.sh us_cine_smoke or a DBT set); README/ARCHITECTURE lines; line doc; gate; draft PR; review row.
