@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-03 (EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-04 (OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -25,6 +25,10 @@ on lossy wireless; bit-exact; fill and latency both count.
 * **Measured findings (cloud containers, indicative only):** WebKit's worker clock is a 15 ms timer; V8 counts a
   shared buffer as 0 bytes, so a memory window bounds nothing; async OPFS on one packed file is ruled out.
   Runs that need a quiet owner machine or a phone are owed, with their commands in each result.
+* 2026-12-04 (OPEN-FROM-LIST, `docs/queue/OPEN-FROM-LIST.md`): a click from the list waits for the page, then the metadata and transport file
+  side by side, then the dial: 5.1–5.5 R to frame 0's first byte on a second visit (*derived*). Recommended (theory): the link carries the dial's few fields,
+  own-host dial, metadata beside the dial, −1 R every open; viewer code fetched while the list shows (first visit only); the list paged from an index.
+  One page and prerender not now. A cell is pre-registered, not run. Found: `index.html`'s static preloads fetch `SERIES`'s files under `?series=<id>`.
 * 2026-12-03 (VISIT-REPORT-REVIEW, `docs/queue/VISIT-REPORT-REVIEW.md`): PR 483's visit report reviewed, privacy first. On the device it holds:
   nothing leaves unchosen, error codes and the device's kind only, no patient, study or person. One blocker at the receiver with `VISIT_REPORTS=1`:
   any origin can post any text, a control byte kept as six (16 000 B kept as 96 047, *measured*), about 8.3 GB a day at the host-wide cap (*derived*);

@@ -122,8 +122,8 @@ the page is told never to reuse it without asking. The list already read it, as 
 but only if the connection's address came along too, and it would not help a list of thousands, which cannot afford to read every series'
 description anyway. The better shape is to let the link itself carry the five numbers the connection needs (how many frames, which codec,
 group size, picture size, bit depth): the page then dials at once and reads the full description while the connection opens, where it
-costs nothing. That saves one trip of about 2 to 5 to the first byte (one R of 5.1–5.5, at 40 ms about 40 of 210 ms), on every open, from
-the list or a link. Loading the viewer's code while the list is on screen helps only the very first visit. Making the list and viewer
+costs nothing. That saves one trip of the five or so before the first picture's bytes start (at a 40 ms link, about 40 of 210 ms, derived), on
+every open, from the list or a link. Loading the viewer's code while the list is on screen helps only the very first visit. Making the list and viewer
 one page would save one trip more, but adds a page lifecycle and memory we must free by hand, so it waits until a phone shows that
 starting the viewer costs as much as a trip. Pre-rendering works only in Chrome and still cannot start the connection early. Nothing is
 built; the cell above decides.
