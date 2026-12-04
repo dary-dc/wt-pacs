@@ -1,0 +1,12 @@
+reports-on desktop list: ["dbts_b150 frames2560×3328AV1 view, single frames · AV1 view, groups of 8 · exact series · resolution preview","usb_cine64 frames512×512AV1 view · exact series · resolution preview"]
+reports-on desktop opened /?series=dbts_b1-q8-g1: filled true; ask shown true; frame 1 of 50 · client ts · delivery view · received 15, exact 0, not exact 0, no digest 15 · routes: av1-webcodecs 15 · codec av1 · rendere
+reports-on desktop errors: []
+reports-on phone list: ["dbts_b150 frames2560×3328AV1 view, single frames · AV1 view, groups of 8 · exact series · resolution preview","usb_cine64 frames512×512AV1 view · exact series · resolution preview"]
+reports-on phone opened /?series=dbts_b1-q8-g1: filled true; ask shown true; frame 1 of 50 · client ts · delivery view · received 15, exact 0, not exact 0, no digest 15 · routes: av1-webcodecs 15 · codec av1 · rendere
+reports-on phone errors: []
+reports-off desktop list: ["dbts_b150 frames2560×3328AV1 view, single frames · AV1 view, groups of 8 · exact series · resolution preview","usb_cine64 frames512×512AV1 view · exact series · resolution preview"]
+reports-off desktop opened /?series=dbts_b1-q8-g1: filled true; ask shown false; frame 1 of 50 · client ts · delivery view · received 15, exact 0, not exact 0, no digest 15 · routes: av1-webcodecs 15 · codec av1 · rendere
+reports-off desktop errors: ["Failed to load resource: the server responded with a status of 404 (Not Found)"]
+reports-off phone list: ["dbts_b150 frames2560×3328AV1 view, single frames · AV1 view, groups of 8 · exact series · resolution preview","usb_cine64 frames512×512AV1 view · exact series · resolution preview"]
+reports-off phone opened /?series=dbts_b1-q8-g1: filled true; ask shown false; frame 1 of 50 · client ts · delivery view · received 15, exact 0, not exact 0, no digest 15 · routes: av1-webcodecs 15 · codec av1 · rendere
+reports-off phone errors: ["Failed to load resource: the server responded with a status of 404 (Not Found)"]
