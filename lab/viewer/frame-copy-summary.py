@@ -18,8 +18,10 @@ def measures(r):
     if cine:
         filled = r["samples"][0]
         ab = lambda s: s["allocators"].get("renderer", {}).get(AB)
-        m["PSS peak MiB"] = max(s["renderer"] for s in cine)
-        m["PSS growth MiB"] = m["PSS peak MiB"] - filled["renderer"]
+        # A phone has no PSS: its renderer's private footprint from the dumps stands in.
+        rss = lambda s: s["renderer"] if s["renderer"] is not None else s["allocators"].get("renderer", {}).get("footprint", 0)
+        m["PSS peak MiB"] = max(rss(s) for s in cine)
+        m["PSS growth MiB"] = m["PSS peak MiB"] - rss(filled)
         m["array_buffer peak MiB"] = max(ab(s) or 0 for s in cine)
         m["array_buffer growth MiB"] = m["array_buffer peak MiB"] - (ab(filled) or 0)
     return m
