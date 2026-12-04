@@ -1,9 +1,11 @@
 state: started
 started: 2026-12-04 14:48 UTC
-heartbeat: 2026-12-04 14:52 UTC
+heartbeat: 2026-12-04 15:00 UTC
 by: czxmpmUN
 outputs: this status file (no commit on claude/list-phone)
 ## Result
-Newest tip tried: `477485658` (claude/list-phone), full gate running since 2026-12-04 14:52 UTC.
+**Newest tip tried: `477485658` — RED, the branch's.** The full gate (`scripts/gate.sh`, not --quick; 14:52 to 14:59 UTC) stops at its 17th step, *the viewer's page check* (`client/viewer/run_check.sh`), on `series-check.mjs`: "first ?series=grey-5: no way back to the list: /?metrics=1" (and the same for grey3, first and second visit).
+Cause (read from the code): `series-check.mjs` line 125 asserts the viewer's way back is exactly `/`, and every load there opens with `?metrics=1`; commit `75a453e67` makes the way back `withExtras("/", q)` (`viewer.js`), so it is now `/?metrics=1`, as that commit means it to be. The check's claim is out of date, not the page: the repair is in the check (expect `withExtras("/", ...)`, i.e. `/?metrics=1` there, and its summary line "each linking back to /" reworded), by the session that holds the branch. The steps before it passed; the steps after it did not run. Log: `docs/queue/LIST-PHONE-GATE/gate-477485658.log`.
+
 ## Resume
-2026-12-04 14:52 UTC: fresh clone at 477485658 in a cloud container; prerequisites installed (wasm-pack 0.15.0, playwright 1.56.1 with CHROME_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome, meson 1.9.1, .venv from ingest/requirements.txt, ingest/tools.sh, dockerd). Running: CHROME_PATH=... PYTHON=.venv/bin/python scripts/gate.sh. Next: series-check.mjs, the list on several series, then re-fetch the tip.
+2026-12-04 15:00 UTC: gate red on 477485658 at series-check (the branch's, see Result). Next: confirm the base passes series-check (the branch's files set to the base in the clone), run the rest of the gate past that step with the check's line 125 patched locally (never pushed), the list probe ($S/probe/list-probe.mjs, in this session), then re-fetch the tip.
