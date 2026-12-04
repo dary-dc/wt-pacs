@@ -116,6 +116,7 @@ run 1 node client/paint/voi.test.mjs
 run 1 node client/view/controller.test.mjs
 run 1 node client/view/window.test.mjs
 run 1 node client/viewer/list.test.mjs
+run 1 node client/viewer/dial-link.test.mjs
 run 1 node client/viewer/pair.test.mjs
 run 1 node client/viewer/pair-source.test.mjs
 run 1 node client/viewer/screen.test.mjs

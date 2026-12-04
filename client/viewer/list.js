@@ -5,7 +5,7 @@ import { checkPair, deliveryOf, pairOf } from "./pair.js";
 const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${u} answered ${r.status}`))));
 /** A series' link; an AV1 view's dials at once where its host's port is known: viewer/dial-link.js. */
 function open(id, { delivery, meta, port } = {}) {
-  const fields = !delivery && port && meta?.lossy ? dialFields(meta, port) : {};
+  const fields = port && meta?.lossy ? dialFields(meta, port) : {};
   return `/?${new URLSearchParams({ series: id, ...(delivery && { delivery }), ...fields })}`;
 }
 
