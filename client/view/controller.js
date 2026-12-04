@@ -394,8 +394,8 @@ export class Controller {
   /** A slice shown exact, its ask lost: the last picture stays, the slice named not ready, asked again after a pause if still near. */
   #wait(i, slice, reason) {
     this.#fetching.delete(i);
+    if (!slice.waiting) this.#emit("failed", { scope: "frame", i, reason: `lossless: ${reason}; asked again` });
     slice.waiting = true;
-    this.#emit("failed", { scope: "frame", i, reason: `lossless: ${reason}; asked again` });
     if (i === this.current) this.#emit("waiting", { i });
     setTimeout(() => this.#askExactAhead(), this.#exactRetryMs);
   }
