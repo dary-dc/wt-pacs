@@ -75,18 +75,25 @@ def plan(series, parts=None):
     return out
 
 
-def first_tab(devtools, path):
+def walk_tab(devtools, token):
+    """This walk's own tab: an earlier walk's, left in the phone's Chrome, is frozen and never answers."""
     with urllib.request.urlopen(f"{devtools}/json/list", timeout=3) as r:
-        return next(t for t in json.load(r) if t["type"] == "page" and urlsplit(t["url"]).path == path)["webSocketDebuggerUrl"]
+        return next(t for t in json.load(r) if t["type"] == "page" and urlsplit(t["url"]).query == f"round={token}")["webSocketDebuggerUrl"]
 
 
-def fullscreen(devtools):
-    """The page full screen as a tap would ask it, over DevTools; False where the browser said no."""
-    try:
-        tab = first_tab(devtools, "/lab/devices/tour.html")
-        return bool(kit.evaluate(tab, "document.documentElement.requestFullscreen().then(() => true, () => false)", userGesture=True, awaitPromise=True))
-    except (OSError, ValueError, KeyError, StopIteration):
-        return False
+def fullscreen(devtools, token):
+    """The page full screen as a tap would ask it, over DevTools, asked again for a few seconds: the phone's port often opens after the page's hello."""
+    ask = "document.documentElement.requestFullscreen().then(() => 'full screen', (e) => String(e))"
+    for _ in range(10):
+        try:
+            said = kit.evaluate(walk_tab(devtools, token), ask, userGesture=True, awaitPromise=True)
+        except (OSError, ValueError, KeyError, StopIteration) as e:
+            said = repr(e)
+        if said == "full screen":
+            return said
+        print(f"  full screen refused: {said}", flush=True)
+        time.sleep(0.3)
+    return "not full screen; the walk goes on"
 
 
 def host(series, run, dial):
@@ -136,13 +143,13 @@ def page(run, dial, parts, answers, shots):
     kit.serve(Tour, PAGE)
 
 
-def screenshots(out, devtools):
+def screenshots(out, devtools, token):
     """The dry walk's: each shot the walk asks for as a PNG, and whether the line or a card ran off the screen."""
     out.mkdir(parents=True, exist_ok=True)
     seen = []
 
     def take(shot):
-        tab = first_tab(devtools, "/lab/devices/tour.html")
+        tab = walk_tab(devtools, token)
         png = kit.devtools(tab, "Page.captureScreenshot", {"format": "png"})["data"]
         (out / f"{shot['name']}.png").write_bytes(base64.b64decode(png))
         seen.append(shot)
@@ -162,7 +169,8 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     answers = queue.Queue()
     devtools = "http://127.0.0.1:9222"
-    take, seen = screenshots(args.out / "shots", devtools) if args.device == "dry" else (None, [])
+    token = uuid.uuid4().hex
+    take, seen = screenshots(args.out / "shots", devtools, token) if args.device == "dry" else (None, [])
     server = host(args.series.resolve(), args.out, args.dial)
     device = kit.Desktop(args.dial) if args.device == "desktop" else kit.Phone(args.dial)
     try:
@@ -172,7 +180,6 @@ def main():
                 print(f"\r{t} ", end="", flush=True)
                 time.sleep(1)
             print()
-        token = uuid.uuid4().hex
         device.open(f"http://127.0.0.1:{PAGE}/lab/devices/tour.html?round={token}")
         results = walk(device, answers, token, devtools)
         (args.out / "results.json").write_text(json.dumps({"parts": results, "shots": seen}, indent=1))
@@ -200,7 +207,7 @@ def walk(device, answers, token, devtools):
         if path == "/tour/hello":
             if isinstance(device, kit.Phone):
                 device.adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
-            print("full screen" if fullscreen(devtools) else "not full screen: the browser said no; the walk goes on", flush=True)
+            print(fullscreen(devtools, token), flush=True)
         elif path == "/tour/result":
             results.append(body)
             got = body["received"] or {"bytes": 0}

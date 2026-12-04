@@ -120,8 +120,9 @@ window's frames and the slices passed (`client/README.md` §Deliveries), and the
 The cards' sizes are the series' files.
 
 **Not the product's page as served.** The walk frames the viewer, which the product's policy forbids (`frame-ancestors 'none'`); the
-tour's host alone allows its own origin. Full screen is asked over Chrome's DevTools port as a tap would ask it; a phone that refuses
-leaves Chrome's bar on screen and the walk goes on (*not tried on a phone*). The tour's branch carries `claude/release-next`, so a slice asked lossless stays so.
+tour's host alone allows its own origin. Full screen is asked over Chrome's DevTools port as a tap would ask it, of the
+walk's own tab, again for up to ten tries: on a Galaxy S23 the port opened after the page's hello and the one ask was lost. Chrome's own notice
+then covers the foot of the screen for about 9 s. A phone that still refuses leaves Chrome's bar on screen and the walk goes on. The tour's branch carries `claude/release-next`, so a slice asked lossless stays so.
 
 **What the dry run cannot see on a phone**: the recorder's own bar and countdown, the screen's sleep (the walk holds a wake lock and the kit
 sets *stay awake* while charging), a notification over the line (Do Not Disturb), and the phone's heat. No certificate warning: the sessions are WebTransport, pinned by the development certificate's hash.

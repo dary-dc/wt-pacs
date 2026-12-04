@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import tour
 
@@ -50,6 +51,14 @@ class Plan(unittest.TestCase):
             d = Path(d)
             series(d, "dbts_b1", "dbts_b1-q8-g1")
             self.assertEqual([p["k"] for p in tour.plan(d, {2, 4})], [2, 4])
+
+
+class WalkTab(unittest.TestCase):
+    def test_the_tab_is_this_walk_s_own_even_after_an_earlier_walk_s(self):
+        tabs = [{"type": "page", "url": f"http://127.0.0.1:8765/lab/devices/tour.html?round={t}", "webSocketDebuggerUrl": t} for t in ("old", "new")]
+        with mock.patch("urllib.request.urlopen") as get:
+            get.return_value.__enter__.return_value.read.return_value = json.dumps(tabs).encode()
+            self.assertEqual(tour.walk_tab("http://x", "new"), "new")
 
 
 if __name__ == "__main__":
