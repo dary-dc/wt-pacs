@@ -1,6 +1,6 @@
 # Coordination
 
-Last verified 2026-12-04 02:50 UTC (§Resume 2026-12-04). The sections from §Goal down are older
+Last verified 2026-12-04 15:40 UTC (§Resume 2026-12-04). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
 ## Queue files
@@ -12,20 +12,23 @@ The workers read these in order, each until its closing time, and take the first
 
 A new queue file is added here, not to the workers' prompts.
 
-## Resume 2026-12-04, 02:50 UTC (read this first)
+## Resume 2026-12-04, 15:40 UTC (read this first)
 
-**Where things stand.** `main` is `cf8e0176a` (PR 450, merged 12-03 on the owner's word, its gate green). **PR 487, *Release 2026-12-03*, is ready and waits for the owner's word by its number**: `claude/release-2026-12-03` at `1d02a7188`, `main` its ancestor, no blocker open, the gate and GitHub's
-checks green. In it: one row a study in the list, frames handed over (a 90 s cine of the largest series peaks under 1.2 GB), the visit report, the live strip, a slice asked lossless that stays lossless, one finger that scrolls and two that zoom and pan on a touch screen, a phone bar that keeps the slice's number and never moves the picture, and the documents on noise and the views' quality.
-The owner's hand tried the finger's scroll on one phone (`claude/phone-tour:docs/phone-rows/raw/finger-2026-12-03/`): 15 gestures, none not as designed.
+**Where things stand.** `main` is `ab2cc0fb0`: PR 487, *Release 2026-12-03*, merged on the owner's word at 13:33, the gate and the deploy image green there. **The next release is gathered on `claude/release-2026-12-04`** (`c299b0c32`, draft PR 493 into `main`, its checks green): the visit report's two first times, a lost lossless slice asked again, full screen,
+the clips' own speed, the pair's check moved, the touch screen's page (the picture takes the screen, a tap brings the controls), and documents. **Not in it yet: `claude/list-phone`** (`e981d67e4`), the phone's fixes made with the owner's hand on the phone: the list as blocks with three checkboxes (strip, metrics, overlay), the live numbers in a reader's words, the strip's counts, icons.
 
-**12-04, 13:35 UTC.** PR 487 is merged: `main` is `ab2cc0fb0` (Amendment 19); items 1 and 2 of the list below are closed or on hold. **The next release is already being gathered** (Amendment 17): `claude/release-2026-12-04`, from 487's tip, by RELEASE-1204 and its review; this replaces "then open the next release's dated branch" in item 1 and the list of item 4. DEMO-DEPLOY (item 2) is on hold: no host.
+**First things for the next session, in order.**
 
-**First things for the next session.**
+1. **LIST-PHONE-GATE's verdict** on `e981d67e4` (`docs/queue/LIST-PHONE-GATE.md`, first line of the result); a red one is repaired by the local session that holds the branch.
+2. **LIST-PHONE-REVIEW** (due 19:00) reads the whole branch and merges it into `claude/release-2026-12-04`; then **RELEASE-1204-REVIEW** reads the release whole.
+3. With no blocker left, ask the owner for **"merge #493"**. With no `gh` on the owner's machine: `git commit-tree 'HEAD^{tree}' -p origin/main -p HEAD -m "Merge pull request #493: Release 2026-12-04"` with HEAD the reviewed tip, while `main` is its ancestor; push to `main`; wait for the gate there. Only the exact words, with the number, let the merge through.
+4. PR-BASES (due 12-05) and the branches and PRs the two releases carry: close what is carried, by name, with the owner's yes.
+5. DEMO-DEPLOY is on hold: no host.
 
-1. **Ask for the word: "merge #487"**. Then, with no `gh` on the owner's machine: `git commit-tree 'HEAD_OF_487^{tree}' -p origin/main -p HEAD_OF_487 -m "Merge pull request #487: ..."` while `main` is its ancestor, push to `main`, wait for the gate there. Tag nothing. Then open the next release's dated branch from `main`, and PR-BASES becomes due.
-2. **DEMO-DEPLOY** (the coordinator's and the owner's): `deploy/README.md` §From an empty host to the internet, at `main`'s merge commit, once the host's details are known; the visit report needs `VISIT_REPORTS=1`.
-3. **The tour's film** on the owner's phone: `lab/devices/tour.sh phone` from `claude/phone-tour` (`585dc9e51` or later holds every fix of 487); the firewall line is printed and run again.
-4. **What is reviewed and waits for the next release**: read the status files that say so; today `claude/pair-check-place` (its review running), then `claude/clip-rate`, `claude/full-screen`, `claude/lossless-lost`, `claude/report-first-picture`; documents: PR 486, HARDWARE-TABLE.
+**Open findings.** LOSSLESS-BACK: a lossless slice lost for about 30 s is never asked again once the server is back; not fixed, in no release. FULL-SCREEN-CHECK-FIX: a check that flakes. FRAME-COPY (running): what the browser decoder's copy costs, in time and memory together; it decides whether the fixed slots are worth another look.
+For the release after: `claude/open-dial-first` (its second fix under review), `claude/list-preload`, `claude/exact-levers`, TELEMETRY-ONE-STEP (one name and one step; every delivery timed by the same report).
+
+**Decided 12-04** (Amendments 16 to 19): option A for the phone's screen; telemetry is one thing, a pop-up for a person and the address for automation; the strip and its counts cover no picture (28 px on a touch screen); phone fixes are made by the local session with the phone, pushed, and reviewed after.
 
 **Decided 12-03 and 12-04** (Amendments 13 to 16 hold the words): a slice asked lossless stays lossless; releases are named by their date and gathered on one branch, checked whole; far jumps stay out for now, the slider, Home and End as they are; the cached frame's path (frame store, downloader, disk, decoder) stays; two downloaders stay for now, one session with the exact frame first is the candidate a fair
 race decides (`docs/queue/EXACT-PATH-OPTIONS/page.md`); the pair's check belongs where a pair is stored and to the *Lossless* button.
