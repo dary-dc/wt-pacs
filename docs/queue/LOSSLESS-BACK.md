@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-04 16:26 UTC
-heartbeat: 2026-12-04 16:31 UTC
+heartbeat: 2026-12-04 16:37 UTC
 by: GnV9upHZ
-outputs: claude/lossless-back, from claude/release-2026-12-04 (c299b0c32)
+outputs: claude/lossless-back (b367e5619 the fix and its test, be696483b the docs), from claude/release-2026-12-04 c299b0c32; rows and probes in docs/queue/LOSSLESS-BACK/
 ## Resume
-Found (measured, headless Chromium here): Chromium's own WebTransport throttle. Sequential refused dials 1 s apart: rejection after 18, 14, 31, 61, 92, 129, 180, 610, 674, 3386, 4883 ms, then every dial still pending at the 5 s dial deadline (dialMs) and closed there, so no handshake ever reaches the network again: the probe's 11 errors, then silence. The downloader itself recovers in node with a fake transport (client/transport/back.exp.mjs, uncommitted). Next: whether a dial recovers once a server is back (throttled with and without the deadline, after idle), then the fix and its test.
+Fix pushed on claude/lossless-back (b367e5619, be696483b): dialMs doubles with each dial it ends, up to 120 s, reset when a session opens; test aDialHeldBackPastItsDeadlineIsWaitedOut fails on the parent, three mutants killed. Running: probe.mjs interleaved parent/fix, 60 s outage, two rounds (scratchpad arms.sh; parent tree a worktree at c299b0c32). Next: those rows into rows.txt, gate --quick, the result, the client line doc.
