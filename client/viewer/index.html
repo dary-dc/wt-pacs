@@ -54,6 +54,17 @@
   #quality[hidden], #overlay[hidden], #metrics[hidden], #strip[hidden], #counts[hidden], #bar button[hidden], #bar label[hidden], #slice[hidden], #ask[hidden] { display: none; }
   #slice { position: absolute; top: 2.4em; bottom: 2.8em; right: 0.3em; width: 2em; margin: 0; writing-mode: vertical-lr; }
   #overlay { position: absolute; top: 2.4em; right: 2.8em; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
+  /* A phone's bar wraps: the status line a row of its own, the controls below; the rest ends where the bar starts, `--bar` (viewer.js). */
+  @media (max-width: 600px) {
+    #bar { height: auto; min-height: 2.2em; flex-wrap: wrap; row-gap: 0.3em; padding: 0.3em 0.6em; }
+    #status { order: -1; flex: 1 1 100%; }
+    #view { inset: 0 0 var(--bar, 2.2em) 0; height: calc(100% - var(--bar, 2.2em)); }
+    body.strip #view { inset: 0 0 calc(var(--bar, 2.2em) + 8px) 0; height: calc(100% - var(--bar, 2.2em) - 8px); }
+    #strip { bottom: var(--bar, 2.2em); }
+    #slice, #ask { bottom: calc(var(--bar, 2.2em) + 0.6em); }
+    /* Hidden by each picture's quality, the lossless button keeps its place, so the bar does not move the picture. */
+    body.paired #lossless[hidden] { display: block; visibility: hidden; }
+  }
 </style>
 </head>
 <body>

@@ -93,6 +93,10 @@ const pairing = (async () => {
   boot.pair = now();
   return { ...p, meta: exactMeta, transport: exactTransport };
 })();
+// Handled here too: a refusal usually settles while the session dials, and is reported after it.
+pairing.catch(() => {});
+// From the start, whatever the check later says, so the phone's bar never changes shape after the first picture.
+document.body.classList.toggle("paired", Boolean(pairOf(meta)));
 const fillMode = q.get("fill") !== "0";
 const transport = delivery.transport ? { ...delivery.transport, client: lab.transport.client, module: lab.transport.module } : lab.transport;
 // Absolute: the downloader's worker would resolve a relative URL against its own script.
@@ -108,6 +112,13 @@ let userVoi = null;
 let pose = FIT;
 let invert = false;
 let view = null;
+// The folded bar's height, for index.html's phone layout; unfolded, the bar lies over the picture.
+new ResizeObserver(() => {
+  if (barEl.classList.contains("unfolded")) return;
+  const before = canvas.clientHeight;
+  document.body.style.setProperty("--bar", `${barEl.getBoundingClientRect().height}px`);
+  if (canvas.clientHeight !== before) view?.resize(size());
+}).observe(barEl);
 const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, metrics: null, sending: false, asked: false, polled: false };
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
 
