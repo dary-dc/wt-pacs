@@ -76,6 +76,8 @@ const spki = execFileSync("bash", ["-c", `openssl x509 -in ${T}/cert.pem -pubkey
 // The deploy's layout: no hash in the transport files, so the list writes dialling links (client/viewer/list.js trustedPort).
 const out = path.join(T, "out");
 execFileSync("sh", [path.join(ROOT, "scripts/series-root.sh"), studies, out, `https://127.0.0.1:${UDP_IN}/`, ""]);
+// The host's own transport file, as deploy/server-start.sh copies SERIES's.
+fs.copyFileSync(path.join(out, "s1-q8-g8/dev-transport.json"), path.join(out, "dev-transport.json"));
 start(path.join(BIN, "series-server"), ["--port", String(UDP_SRV), "--root", path.join(out, "root"), "--cert-pem", `${T}/cert.pem`,
   "--key-pem", `${T}/key.pem`], fs.openSync(path.join(T, "server.log"), "a"));
 
@@ -112,7 +114,8 @@ const conf = fs.readFileSync(path.join(ROOT, "deploy/nginx/wt-pacs.conf.template
   .replace("location /client/ { try_files $uri =404; }", "location /client/ { try_files $uri =404; }\n    location /lab/ { try_files $uri =404; }");
 fs.writeFileSync(path.join(T, "site.conf"), conf);
 fs.mkdirSync(path.join(T, "ngx"));
-fs.writeFileSync(path.join(T, "nginx.conf"), `pid ${T}/nginx.pid;\nerror_log ${T}/nginx-error.log error;\nevents {}\nhttp {\n  access_log off;\n` +
+// As root, nginx's workers would drop to a user that cannot read this run's private directory.
+fs.writeFileSync(path.join(T, "nginx.conf"), `${process.getuid() === 0 ? "user root;\n" : ""}pid ${T}/nginx.pid;\nerror_log ${T}/nginx-error.log error;\nevents {}\nhttp {\n  access_log off;\n` +
   ["client_body", "proxy", "fastcgi", "uwsgi", "scgi"].map((d) => `  ${d}_temp_path ${T}/ngx;\n`).join("") + `  include ${T}/site.conf;\n}\n`);
 start("nginx", ["-c", path.join(T, "nginx.conf"), "-g", "daemon off;"], fs.openSync(path.join(T, "nginx.log"), "a"));
 await new Promise((r) => setTimeout(r, 1500));
@@ -141,7 +144,9 @@ async function clickThrough(ctx, arm) {
   page.on("request", (r) => asked.push(new URL(r.url()).pathname));
   await page.goto(`${BASE}/`);
   const link = page.locator("#series a", { hasText: "AV1 view" }).first();
-  await link.waitFor({ timeout: 30000 });
+  await link.waitFor({ timeout: 30000 }).catch(async (e) => {
+    throw new Error(`the list shows no AV1 view: ${(await page.locator("body").innerText()).slice(0, 200)}`, { cause: e });
+  });
   const href = await link.evaluate((a, [arm, fields, lab]) => {
     const u = new URL(a.href);
     if (arm === "today") for (const k of fields) u.searchParams.delete(k);
@@ -162,6 +167,26 @@ async function clickThrough(ctx, arm) {
   const frame0 = r.frames.find((f) => f.i === 0);
   return { lastByte: frame0.lastByte - r.issuedAt, shown: r.firstShown - r.issuedAt, metadata: r.boot.metadata - r.issuedAt, connect: r.boot.connect - r.issuedAt };
 }
+
+/** Before any round: a dialling link whose numbers are not the series' (a link older than a series written again) is refused by name. */
+async function staleLinkRefused() {
+  const relayDown = await relayUp(40, "stale");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "list-click-p-"));
+  const ctx = await chromium.launchPersistentContext(dir, { headless: true, executablePath: process.env.CHROME_PATH || chromium.executablePath(),
+    args: [`--ignore-certificate-errors-spki-list=${spki}`, `--origin-to-force-quic-on=127.0.0.1:${UDP_IN}`], env: { ...process.env, HOME: `${T}/home` } });
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/`);
+  const u = new URL(await page.locator("#series a", { hasText: "AV1 view" }).first().getAttribute("href"), BASE);
+  u.searchParams.set("n", String(Number(u.searchParams.get("n")) + 1));
+  await page.goto(u.href);
+  await page.waitForFunction(() => /refused: the link's frameCount 25 is not the metadata's 24/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
+  if (await page.locator("#quality").isVisible()) throw new Error("a stale link painted a picture");
+  await ctx.close();
+  fs.rmSync(dir, { recursive: true, force: true });
+  await relayDown();
+}
+await staleLinkRefused();
+console.log("a stale dialling link is refused by name, nothing painted");
 
 const rows = [];
 let voided = 0;
