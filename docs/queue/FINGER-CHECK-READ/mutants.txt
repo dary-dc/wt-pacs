@@ -1,0 +1,14 @@
+passed asks counted again (old rule) -> FAILED (failures=1)
+paint matched by its landing, not its start -> FAILED (failures=1)
+still time not from the first ask -> FAILED (errors=2)
+still time the shortest gap -> FAILED (failures=1)
+memory of every process, not the viewer's -> FAILED (failures=1)
+totals parsed loosely -> FAILED (failures=1)
+first instruction starts past slice 20 -> FAILED (failures=1)
+fifth starts at its end -> FAILED (failures=2)
+times not from the gesture's start -> FAILED (failures=1)
+stillness counted with nothing asked -> OK
+stillness never ends once caught up -> FAILED (failures=2)
+the last stretch, not the longest -> OK
+stillness counted with nothing asked (again, new tests) -> FAILED (failures=1)
+the last stretch, not the longest (again, new tests) -> FAILED (failures=1)

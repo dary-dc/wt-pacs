@@ -1,0 +1,29 @@
+{
+ "phoneStart": {
+  "batteryC": 30.1,
+  "thermal": null,
+  "memAvailableMiB": null,
+  "rssiDbm": null,
+  "linkMbps": null,
+  "wifiMHz": null,
+  "renderer": {
+   "pid": 9031,
+   "pssMiB": 220,
+   "rssMiB": 220
+  }
+ },
+ "phoneEnd": {
+  "batteryC": 30.1,
+  "thermal": null,
+  "memAvailableMiB": null,
+  "rssiDbm": null,
+  "linkMbps": null,
+  "wifiMHz": null,
+  "renderer": {
+   "pid": 9031,
+   "pssMiB": 242,
+   "rssMiB": 242
+  }
+ },
+ "notAsDesigned": []
+}
