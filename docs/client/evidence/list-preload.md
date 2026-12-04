@@ -83,4 +83,53 @@ BUILD=<ingest/tools.sh build> PYTHON=<interpreter with ingest/requirements.txt> 
 
 ## 4. Results
 
-*Not yet run.*
+**Run, 2026-12-04 11:34–11:58 UTC, `58ac7fd96`**, a 4-core cloud container, the relay on core 3, Chromium on 0–2,
+nothing else running; 10 rounds as registered. 9 of 120 visits `VOID`, 0 failed. *Measured*, ms from the viewer
+document's navigation start, medians:
+
+| rate, visit | milestone | slope release | slope warm | release − warm, paired median at 40 / 80 / 160 ms | warm earlier |
+| --- | --- | --- | --- | --- | --- |
+| 100 Mbit/s, first | frame 0's last byte | 9.26 rt | 6.18 rt | 119 / 248 / 488 | 25 of 25 paired rounds |
+| 100 Mbit/s, first | frame 0 painted | 9.04 rt | 6.19 rt | 135 / 243 / 495 | 25 of 25 |
+| 4 Mbit/s, first | frame 0's last byte | 9.03 rt | 5.92 rt | 720 / 848 / 1 090 | 27 of 27 |
+| 4 Mbit/s, first | frame 0 painted | 8.87 rt | 6.05 rt | 731 / 862 / 1 066 | 27 of 27 |
+| 100 Mbit/s, second | frame 0's last byte | 6.27 rt | 6.31 rt | −9 / −22 / 1 | 8 of 25 |
+| 100 Mbit/s, second | frame 0 painted | 6.32 rt | 6.16 rt | −8 / −30 / 2 | 9 of 25 |
+| 4 Mbit/s, second | frame 0's last byte | 5.99 rt | 6.09 rt | −5 / −12 / −18 | 8 of 27 |
+| 4 Mbit/s, second | frame 0 painted | 5.96 rt | 6.12 rt | −12 / 8 / −19 | 9 of 27 |
+
+Paired rounds at 40, 80 and 160 ms: 8, 7 and 10 at 100 Mbit/s, 10, 8 and 9 at 4 Mbit/s; so at 100 Mbit/s and 80 ms the
+rule claims nothing for that delay alone. By the click the warm list had fetched 434 383 B of `/client/` (the release's
+list 20 098 B, the hook's six viewer modules); the viewer page then took 25 files of its code from the wire in the
+release arm, none in the warm arm. With the warm list a first visit's frame 0 lands where a second visit's does (at
+4 Mbit/s and 40 ms: 415 ms against the second visit's 389–398, the release's first visit 1 135; *measured*, medians).
+
+**The mutant, 2026-12-04 11:59–12:13 UTC** (`MUTANT=1`, the list without its fetches, the static preloads still
+removed; 4 Mbit/s, 10 rounds, 3 of 60 visits `VOID`, 10, 8 and 10 paired): it **ties** the release on the first
+visit (slopes 9.04 against 9.07 to the last byte, 9.06 against 9.04 to the paint; warm earlier in 4 to 7 of 8–10
+rounds) and on the second (5.93 against 5.97, 5.83 against 6.00). The saving is the list's fetches; removing the two
+preloads alone moves nothing measured here.
+
+Rows: [`list-warm-1204.jsonl`](../../../lab/page-open/rows/list-warm-1204.jsonl) and its summary
+[`.txt`](../../../lab/page-open/rows/list-warm-1204.txt); the mutant's
+[`list-warm-1204-mutant.jsonl`](../../../lab/page-open/rows/list-warm-1204-mutant.jsonl),
+[`.txt`](../../../lab/page-open/rows/list-warm-1204-mutant.txt).
+
+**Verdict, by the rule.** On a first visit the warm list **saves round trips**: about 3 to frame 0's last byte and 2.8
+to its paint (threshold 0.5), at both rates, and a fixed time at 40 ms (one sign in 8 of 8 and 10 of 10 rounds): about
+0.12 s at 100 Mbit/s and 0.72 s at 4 Mbit/s at a 40 ms round trip. Theory said one round trip plus the decoder's bytes
+(§2); the measured three are the module graph's levels (`head.js`, `viewer.js`, its imports, the workers' scripts
+and their imports), each a round trip after the one before on a cold cache, which the study counted as one. On a
+second visit it **ties** by the rule (slopes within 0.16; the paired sign under 80 % at 40 ms: the release earlier in
+6 of 8 and 7 of 10 rounds), **but it leans to the release** by 5 to 30 ms in most rounds at both rates, and the
+mutant, which leans to neither, places that lean in the list's fetches; its mechanism is not shown here (the second
+list re-reads its 37 files from the HTTP cache while the reader dwells for 1 s). **Scope**: headless Chromium in a
+4-core cloud container; one synthetic study, 24 frames of 512×512, a list of one row with both codecs; the deploy's
+nginx, TLS and HTTP/2, a certificate trusted by key; 100 and 4 Mbit/s with no loss at 40–160 ms; a 3 s dwell; the
+downloader's cache off; the release arm warmed by the hook's six viewer modules (a lower bound on the saving). Not
+measured: a phone (its CPU parses 0.4 MB of code it may not run), a lossy link, a dwell shorter than the download, a
+cold direct open of a host of one series, a CA-issued chain, a list of thousands.
+
+**Cost.** 434 KB on a list visit with an empty cache, whether a row is clicked or not (*measured*, one list of both
+codecs; a list of one codec fetches one decoder); nothing more on a visit whose cache holds the code, but a
+revalidation of each stale file.
