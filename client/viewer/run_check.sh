@@ -28,6 +28,8 @@ for client in ts wasm; do
 done
 # The window strip, `?strip=1`, under a fill, window v0 and on demand: client/README.md §The viewer.
 for arm in "" "--window v0" "--fill 0"; do node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --strip $arm; done
+# The folded bar at a phone's width, 320 and 412 px, strip off and on: client/README.md §The viewer.
+node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --phones
 # The downloader's cache across tabs: docs/client/evidence/cache-plan.md §11.6, test 13.
 node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --cine --tabs
 # The resolution preview, a level series beside the exact one: client/README.md §Deliveries.
