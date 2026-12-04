@@ -1,0 +1,23 @@
+C 4000 160 0 release-one: VOID
+C 4000 160 4 warm-one: VOID
+C 4000 160 6 release-one: VOID
+C 4000 160 6 warm-one: VOID
+C 4000 160 7 warm-one: VOID
+C 4000 160 7 release-one: VOID
+C 4000 160 8 warm-one: VOID
+C 4000 160 9 warm-one: VOID
+C 100000 40 0 warm-one: VOID
+C 100000 40 1 release-one: VOID
+C 100000 40 2 warm-one: VOID
+C 100000 40 4 release-one: VOID
+C 100000 40 4 warm-one: VOID
+C 100000 160 2 release-one: VOID
+C 100000 160 3 warm-one: VOID
+C 100000 160 4 warm-one: VOID
+C 100000 160 6 release-one: VOID
+C 100000 160 9 release-one: VOID
+one series, cold direct open, no hook, 4000 kbit/s 40 ms, fill done from navigation: median release 3804, no preloads 3776; release − no preloads paired median 14.2 ms, no-preloads earlier in 9 of 10
+one series, cold direct open, no hook, 4000 kbit/s 160 ms, fill done from navigation: median release 5428, no preloads 5410; release − no preloads paired median 24.4 ms, no-preloads earlier in 4 of 4
+one series, cold direct open, no hook, 100000 kbit/s 40 ms, fill done from navigation: median release 1070, no preloads 1075; release − no preloads paired median -2.4 ms, no-preloads earlier in 2 of 6
+one series, cold direct open, no hook, 100000 kbit/s 160 ms, fill done from navigation: median release 3126, no preloads 3125; release − no preloads paired median 3.7 ms, no-preloads earlier in 3 of 5
+rc=0

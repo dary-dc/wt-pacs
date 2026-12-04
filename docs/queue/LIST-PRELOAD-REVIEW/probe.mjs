@@ -265,14 +265,17 @@ if (process.env.PART === "C") {
               if (!s) return void setTimeout(watch, 1);
               new MutationObserver(() => { if (globalThis.__fillAt == null && / fill \d+ ms/.test(s.textContent)) globalThis.__fillAt = performance.now(); })
                 .observe(s, { childList: true, characterData: true, subtree: true });
+              const q = document.getElementById("quality");
+              new MutationObserver(() => { if (globalThis.__shownAt == null && !q.hidden) globalThis.__shownAt = performance.now(); })
+                .observe(q, { attributes: true, childList: true, characterData: true, subtree: true });
             };
             watch();
           });
           await b.page.goto(`${BASE}/`);
           await b.page.waitForFunction(() => globalThis.__fillAt != null, null, { timeout: 60000, polling: 50 });
-          const fillAt = await b.page.evaluate(() => globalThis.__fillAt);
+          const [fillAt, shownAt] = await b.page.evaluate(() => [globalThis.__fillAt, globalThis.__shownAt]);
           const status = await b.page.locator("#status").textContent();
-          got = { rate, rtt, round, arm, fillAt, fillMs: Number(/ fill (\d+) ms/.exec(status)[1]) };
+          got = { rate, rtt, round, arm, shownAt, fillAt, fillMs: Number(/ fill (\d+) ms/.exec(status)[1]) };
         } catch (e) { process.stderr.write(`C ${rate} ${rtt} ${round} ${arm}: ${e.message.split("\n")[0]}\n`); }
         await b.close();
         if (await down()) process.stderr.write(`C ${rate} ${rtt} ${round} ${arm}: VOID\n`);
@@ -284,12 +287,14 @@ if (process.env.PART === "C") {
   const median = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
   for (const rate of [...new Set(rows.map((r) => r.rate))]) for (const rtt of [...new Set(rows.map((r) => r.rtt))]) {
     const of = (arm) => rows.filter((r) => r.rate === rate && r.rtt === rtt && r.arm === arm);
-    const paired = [];
-    for (let round = 0; round < ROUNDS_C; round++) {
-      const [a, w] = ONE.map((arm) => of(arm).find((x) => x.round === round));
-      if (a && w) paired.push(a.fillAt - w.fillAt);
+    for (const key of ["shownAt", "fillAt"]) {
+      const paired = [];
+      for (let round = 0; round < ROUNDS_C; round++) {
+        const [a, w] = ONE.map((arm) => of(arm).find((x) => x.round === round));
+        if (a && w && a[key] != null && w[key] != null) paired.push(a[key] - w[key]);
+      }
+      console.log(`one series, cold direct open, no hook, ${rate} kbit/s ${rtt} ms, ${key} from navigation: median release ${median(of("release-one").map((r) => r[key]))?.toFixed(0)}, no preloads ${median(of("warm-one").map((r) => r[key]))?.toFixed(0)}; release − no preloads paired median ${paired.length ? median(paired).toFixed(1) : "-"} ms, no-preloads earlier in ${paired.filter((x) => x > 0).length} of ${paired.length}`);
     }
-    console.log(`one series, cold direct open, no hook, ${rate} kbit/s ${rtt} ms, fill done from navigation: median release ${median(of("release-one").map((r) => r.fillAt))?.toFixed(0)}, no preloads ${median(of("warm-one").map((r) => r.fillAt))?.toFixed(0)}; release − no preloads paired median ${paired.length ? median(paired).toFixed(1) : "-"} ms, no-preloads earlier in ${paired.filter((x) => x > 0).length} of ${paired.length}`);
   }
 }
 process.exit(0);
