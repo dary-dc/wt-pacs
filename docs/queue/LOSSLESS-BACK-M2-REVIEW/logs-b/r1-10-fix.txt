@@ -1,0 +1,3 @@
+stop 10 s (server back at 10.0 s); slice 1 pressed at 1 s: lossless +1.6 s, labels optimal>asking>waiting, failed events 1, exact asks 6; slice 2 pressed at 5 s: lossless +1.6 s, labels optimal>asking>waiting>lossless, failed events 1, exact asks 5; dials 9
+  dials: 1006:5000 WebTransportError 2, 2024:5000 WebTransportError 17, 3043:5000 WebTransportError 18, 4081:5000 WebTransportError 37, 5131:5000 WebTransportError 122, 6252:5000 WebTransportError 120, 7537:5000 WebTransportError 283, 9022:5000 WebTransportError 485, 11494:5000 open 1471
+  last events: 5131 failed 2 lossless: frame 2 unavailable: Opening handshake failed.; asked again | 5131 waiting 2  | 6252 waiting 2  | 7537 waiting 2  | 9022 waiting 2  | 11495 shown 2 lossless
