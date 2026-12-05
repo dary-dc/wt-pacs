@@ -228,10 +228,14 @@ The pack runs in `begin()`, which both routes share (`client/decode/av1.js`), so
 
 * **The A/A resolves in every cell of T and W**, the clip included this time (1.038; §3.1's 1.160 did not).
 * **D halves a DBT frame's time on both routes**: `dbts_b1` 251 → 138 ms a frame on WebCodecs, 272 → 141 ms on dav1d-WASM;
-  `dbts_a1`'s cut 64 → 31 ms; the clip 12 → 7 ms. D is lower than A in every round of every cell, and in time it repeats §3.3 (0.578).
-* **No memory regression**: D's PSS peak is within §2.1's 64 MiB of A's in the median of every cell (the worst round +45 MiB on
+  `dbts_a1`'s cut 64 → 31 ms; the clip 12 → 7 ms. D's decode is lower than A's in every round of every cell, its fill in every round but one of the clip's (1.056; *corrected 2026-12-05 by the review*), and in time it repeats §3.3 (0.578).
+* **No memory regression**: D's PSS peak is within §2.1's 64 MiB of A's in the median of every cell (the worst round +44 MiB on
   `dbts_b1`); `malloc` and the PSS after a collection are A's. On `dbts_a1`'s cut D is lower (−106 MiB): a faster fill leaves
   fewer copy buffers uncollected at the peak (*theory*).
+* **Re-run by the review, 2026-12-05** (*measured*, blind, at `aab3de931`, the series made again here by `scripts/demo-series.sh`;
+  rows `lab/viewer/rows/frame-pack-default-rerun.jsonl`, 4 rounds, the arms' order rotated): D ÷ A decode 0.551 [0.484–0.570] on
+  `dbts_b1-q8-g1` (A 243 ms), 0.610 [0.583–0.750] on `usb_cine-q8-g8`; A′ ÷ A 0.988 and 0.958; D lower in every round, decode and
+  fill; the held frames' digests the same in the three arms and the same as pass T's. The host at ≥ 95 % busy 5 of 126 s.
 * **Exact**: the held frames' digests the same in all three arms, every cell (15, 56 and 64 frames a cell, in each pass).
   No load failed. Every pass-W load ran on `av1-dav1d`, every T and M load on `av1-webcodecs`.
 * **The host saturated at times**: 30 s of 352 at ≥ 95 % of the 4 CPUs busy in T (mean 29 %), 10 of 116 in W (38 %), 333 of
