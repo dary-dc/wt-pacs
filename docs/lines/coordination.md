@@ -23,8 +23,10 @@ running are stalled and resumed by the procedure (FULL-SCREEN-CHECK-FIX first, M
 branches for the release after); `docs/queue-2026-12-05.md`; Amendment 5's rows.
 
 **The local phone session of 12-04** (the phone's screen and the film): every commit is on origin and the screen is in the release.
-Its scratch folder was lost in a reboot on 12-05; the coordinator is recovering its phone kit and the two films' numbers onto
-`claude/phone-tour` from its transcript (a local agent; §Resume says when it is done). **Waiting for the owner**: a film on the new screen (one word, "film"; about a minute of the
+Its scratch folder was lost in a reboot on 12-05; the coordinator recovered from its transcript, onto
+`claude/phone-tour` (`d2c407edb`, `ee87c80f4`, `206502128`): four phone scripts in `lab/devices/`, the two takes' and the dry
+run's numbers in `docs/phone-rows/raw/tour-2026-12-04/`, the stale "not run on a phone" corrected. Lost for good: take 1's own
+results file (its printed lines survive) and the full-size screenshots. **Waiting for the owner**: a film on the new screen (one word, "film"; about a minute of the
 phone); USB debugging off and the tour's tabs closed on the phone; whether scrcpy stays in `~/opt`.
 
 ## Resume 2026-12-04, 16:40 UTC
