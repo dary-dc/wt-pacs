@@ -205,7 +205,8 @@ async function barOnPhones(name, url) {
       const page = new URL(url);
       if (strip) page.searchParams.set("strip", "1");
       await tab.goto(page.href);
-      await tab.waitForFunction(() => /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
+      // The slider shows in the task that wires the touch screen; the status line can read a frame before it.
+      await tab.waitForFunction(() => !document.getElementById("slice").hidden && /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
       const at = `${name}, a touch screen at ${width} × ${height}${strip ? " with ?strip=1" : ""}`;
       say(at, await tab.evaluate(() => document.body.classList.contains("tap")), "the page did not take the touch screen's layout");
       const picture = () => tab.evaluate(async () => {
@@ -286,9 +287,9 @@ async function barOnPhones(name, url) {
       await tab.waitForTimeout(300);
       say(at, (await shown()) && (await cineText()) === played, `a tap where cine appears: panel ${await shown()}, cine "${played}" then "${await cineText()}"`);
       if (await tab.evaluate(() => document.getElementById("cine").textContent.startsWith("❚❚"))) await tab.click("#cine");
-      await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
       // Full screen from the panel, and back; then the screen turned with the panel shown.
-      await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
+      // The panel goes 5 s after its last touch, sooner than a loaded host gets here: read it, never count taps.
+      if (!(await shown())) await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
       await tab.tap("#full");
       const pressed = () => tab.evaluate(() => document.getElementById("full").getAttribute("aria-pressed"));
       await tab.waitForFunction(() => document.getElementById("full").getAttribute("aria-pressed") === "true", null, { timeout: 3000 }).catch(() => {});
