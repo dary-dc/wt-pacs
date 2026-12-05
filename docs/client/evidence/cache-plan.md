@@ -1564,7 +1564,7 @@ client and its lab (tests included, `git diff --shortstat`).
   decoding, one write at a time; until then its pending copy serves a want (a test, mutated). Added because the first
   build, writing at each `done`, slowed the first open's fill on the page view by ×1.46 (**measured**, below). A
   write behind holds at most the series' coded bytes in memory, as §11.5 item 3 allowed. A reader who keeps the
-  downloader busy defers the writes; a tab closed before quiet keeps none of them (**theory**, not measured).
+  downloader busy defers the writes; a tab closed before quiet keeps none of them (**theory**, not measured; *measured* 2026-12-05, none kept on `LTE`, and on today's worker view the hold no longer pays: [`held-writes.md`](held-writes.md) §2).
 * **A kept head's priority** (C2): the frames among the want's first `askDepth` are read at `ask`, the rest at
   `fill`; test 1 checks the kept head dispatched ahead of queued fill frames.
 * **R7 is not in this release** (§11.14 m1): `want`, `ask` and `fill` await the session before the cache is consulted.

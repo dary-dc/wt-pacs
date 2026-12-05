@@ -29,6 +29,12 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **The cache's writes held until quiet** (2026-12-05, HELD-WRITES, `claude/held-writes`, not merged): timed on today's worker
+  view, one write at a time from each `done` is not slower beyond the A/A on any cell (12 rounds, one cloud host,
+  `dbts_b1-q8-g8` and its exact series, loopback and `LTE`); it holds 0.5–11 MB instead of the fill's 7–32 MB, and a tab
+  closed mid-fill keeps the frames it decoded instead of none. Owed: HELD-WRITES-REVIEW; the product change (drop `quiet`
+  from `cache.js` and `downloader.js`) has no row yet; the phone's run. Pointers:
+  [`../client/evidence/held-writes.md`](../client/evidence/held-writes.md), `lab/held-writes/`.
 * **The phone's screen, corrected with a hand on the phone** (2026-12-04, `claude/list-phone` on
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
   rules are in [`../../client/README.md`](../../client/README.md) §The viewer:
