@@ -1,0 +1,104 @@
+ok: [dbts_b1-desktop-reports-on] the list names dbts_b1: ["dbts_b1 50 frames 2560×3328 AV1 view, single frames · AV1 view, groups of 8 · exact series · resolution preview","usb_cine 64 frames 512×512 AV1 view · exact series · resolution preview"]
+ok: [dbts_b1-desktop-reports-on] the list's checkboxes: strip,metrics,overlay
+ok: [dbts_b1-desktop-reports-on] the view's link carries the boxes: /?series=dbts_b1-q8-g1&strip=1&metrics=1
+ok: [dbts_b1-desktop-reports-on] first picture labelled in 493 ms (wall clock, loopback): "AV1 view"
+ok: [dbts_b1-desktop-reports-on] filled: fill 985 ms
+ok: [dbts_b1-desktop-reports-on] five wheel notches stepped 0 -> 5
+ok: [dbts_b1-desktop-reports-on] the arrow key steps to 6
+ok: [dbts_b1-desktop-reports-on] a scroll does not bring the panel
+ok: [dbts_b1-desktop-reports-on] lossless asked: "✓ Lossless"
+ok: [dbts_b1-desktop-reports-on] away and back to slice 6: still lossless (lossless, at 6)
+ok: [dbts_b1-desktop-reports-on] cine plays: 6 -> 19; the button "❚❚"
+ok: [dbts_b1-desktop-reports-on] cine stops at 19
+ok: [dbts_b1-desktop-reports-on] full screen entered
+ok: [dbts_b1-desktop-reports-on] full screen left
+note: [dbts_b1-desktop-reports-on] report question shown true; report button true
+ok: [dbts_b1-desktop-reports-on] GET /visit-report answers 204
+ok: [dbts_b1-desktop-reports-on] console errors: []
+PASSED [dbts_b1-desktop-reports-on] 0 fails
+ok: [dbts_b1-phone-reports-on] the list names dbts_b1: ["dbts_b1 50 frames2560×3328 AV1 view, single frames · AV1 view, groups of 8 · exact series · resolution preview","usb_cine 64 frames512×512 AV1 view · exact series · resolution preview"]
+ok: [dbts_b1-phone-reports-on] the list's checkboxes: strip,metrics,overlay
+ok: [dbts_b1-phone-reports-on] every link and checkbox 40 px high and inside the screen
+ok: [dbts_b1-phone-reports-on] the view's link carries the boxes: /?series=dbts_b1-q8-g1&strip=1&metrics=1
+ok: [dbts_b1-phone-reports-on] first picture labelled in 395 ms (wall clock, loopback): "AV1 view"
+ok: [dbts_b1-phone-reports-on] filled: fill 967 ms
+ok: [dbts_b1-phone-reports-on] a touch screen gets the tap page
+ok: [dbts_b1-phone-reports-on] the panel is hidden before a tap (none)
+ok: [dbts_b1-phone-reports-on] the picture takes the screen: {"w":412,"h":811,"inside":true}
+ok: [dbts_b1-phone-reports-on] the slice's number over the picture: "1 / 50"
+ok: [dbts_b1-phone-reports-on] the strip's counts seen with the strip: "15 memory 0 cache 0 coming 35 not asked" {"w":371,"h":20,"inside":true}
+ok: [dbts_b1-phone-reports-on] a finger's 200 px stepped 0 -> 25
+ok: [dbts_b1-phone-reports-on] the number follows: "26 / 50 · …"
+ok: [dbts_b1-phone-reports-on] a scroll does not bring the panel
+ok: [dbts_b1-phone-reports-on] a tap brings the panel
+ok: [dbts_b1-phone-reports-on] #list reachable: {"w":45,"h":44,"inside":true}
+ok: [dbts_b1-phone-reports-on] #cine reachable: {"w":44,"h":44,"inside":true}
+ok: [dbts_b1-phone-reports-on] #lossless reachable: {"w":79,"h":44,"inside":true}
+ok: [dbts_b1-phone-reports-on] #full reachable: {"w":46,"h":44,"inside":true}
+ok: [dbts_b1-phone-reports-on] #finger reachable: {"w":46,"h":44,"inside":true}
+ok: [dbts_b1-phone-reports-on] #report reachable: {"w":70,"h":44,"inside":true}
+ok: [dbts_b1-phone-reports-on] the counts cover no control of the panel
+ok: [dbts_b1-phone-reports-on] the panel goes after 5 s untouched
+ok: [dbts_b1-phone-reports-on] lossless asked: "✓ Lossless"
+ok: [dbts_b1-phone-reports-on] away and back to slice 25: still lossless (lossless, at 25)
+ok: [dbts_b1-phone-reports-on] cine plays: 25 -> 38; the button "❚❚"
+ok: [dbts_b1-phone-reports-on] cine stops at 40
+ok: [dbts_b1-phone-reports-on] full screen entered
+ok: [dbts_b1-phone-reports-on] full screen left
+note: [dbts_b1-phone-reports-on] report question shown true; report button true
+ok: [dbts_b1-phone-reports-on] GET /visit-report answers 204
+note: [dbts_b1-phone-reports-on] 3 console errors "Ignored attempt to cancel a touchend event with cancelable=false"
+ok: [dbts_b1-phone-reports-on] console errors: ["Ignored attempt to cancel a touchend event with cancelable=false, for example because scrolling is in progress and cannot be interrupted.","Ignored attempt to cancel a touchend event with cancelable=false, for example because scrolling is in progress and cannot be interrupted.","Ignored attempt to cancel a touchend event with cancelable=false, for example because scrolling is in progress and cannot be interrupted."]
+PASSED [dbts_b1-phone-reports-on] 0 fails
+ok: [usb_cine-desktop-reports-on] the list names usb_cine: ["dbts_b1 50 frames 2560×3328 AV1 view, single frames · AV1 view, groups of 8 · exact series · resolution preview","usb_cine 64 frames 512×512 AV1 view · exact series · resolution preview"]
+ok: [usb_cine-desktop-reports-on] the list's checkboxes: strip,metrics,overlay
+ok: [usb_cine-desktop-reports-on] the view's link carries the boxes: /?series=usb_cine-q8-g8&strip=1&metrics=1
+ok: [usb_cine-desktop-reports-on] first picture labelled in 227 ms (wall clock, loopback): "AV1 view"
+ok: [usb_cine-desktop-reports-on] filled: fill 248 ms
+ok: [usb_cine-desktop-reports-on] five wheel notches stepped 0 -> 5
+ok: [usb_cine-desktop-reports-on] the arrow key steps to 6
+ok: [usb_cine-desktop-reports-on] a scroll does not bring the panel
+ok: [usb_cine-desktop-reports-on] lossless asked: "✓ Lossless"
+ok: [usb_cine-desktop-reports-on] away and back to slice 6: still lossless (lossless, at 6)
+ok: [usb_cine-desktop-reports-on] cine plays: 6 -> 43; the button "❚❚"
+ok: [usb_cine-desktop-reports-on] cine stops at 44
+ok: [usb_cine-desktop-reports-on] full screen entered
+ok: [usb_cine-desktop-reports-on] full screen left
+note: [usb_cine-desktop-reports-on] report question shown true; report button true
+ok: [usb_cine-desktop-reports-on] GET /visit-report answers 204
+ok: [usb_cine-desktop-reports-on] console errors: []
+PASSED [usb_cine-desktop-reports-on] 0 fails
+ok: [usb_cine-phone-reports-on] the list names usb_cine: ["dbts_b1 50 frames2560×3328 AV1 view, single frames · AV1 view, groups of 8 · exact series · resolution preview","usb_cine 64 frames512×512 AV1 view · exact series · resolution preview"]
+ok: [usb_cine-phone-reports-on] the list's checkboxes: strip,metrics,overlay
+ok: [usb_cine-phone-reports-on] every link and checkbox 40 px high and inside the screen
+ok: [usb_cine-phone-reports-on] the view's link carries the boxes: /?series=usb_cine-q8-g8&strip=1&metrics=1
+ok: [usb_cine-phone-reports-on] first picture labelled in 208 ms (wall clock, loopback): "AV1 view"
+ok: [usb_cine-phone-reports-on] filled: fill 316 ms
+ok: [usb_cine-phone-reports-on] a touch screen gets the tap page
+ok: [usb_cine-phone-reports-on] the panel is hidden before a tap (none)
+ok: [usb_cine-phone-reports-on] the picture takes the screen: {"w":412,"h":811,"inside":true}
+ok: [usb_cine-phone-reports-on] the slice's number over the picture: "1 / 64"
+ok: [usb_cine-phone-reports-on] the strip's counts seen with the strip: "64 memory 0 cache 0 coming 0 not asked" {"w":371,"h":20,"inside":true}
+ok: [usb_cine-phone-reports-on] a finger's 200 px stepped 0 -> 25
+ok: [usb_cine-phone-reports-on] the number follows: "26 / 64"
+ok: [usb_cine-phone-reports-on] a scroll does not bring the panel
+ok: [usb_cine-phone-reports-on] a tap brings the panel
+ok: [usb_cine-phone-reports-on] #list reachable: {"w":45,"h":44,"inside":true}
+ok: [usb_cine-phone-reports-on] #cine reachable: {"w":44,"h":44,"inside":true}
+ok: [usb_cine-phone-reports-on] #lossless reachable: {"w":79,"h":44,"inside":true}
+ok: [usb_cine-phone-reports-on] #full reachable: {"w":46,"h":44,"inside":true}
+ok: [usb_cine-phone-reports-on] #finger reachable: {"w":46,"h":44,"inside":true}
+ok: [usb_cine-phone-reports-on] #report reachable: {"w":70,"h":44,"inside":true}
+ok: [usb_cine-phone-reports-on] the counts cover no control of the panel
+ok: [usb_cine-phone-reports-on] the panel goes after 5 s untouched
+ok: [usb_cine-phone-reports-on] lossless asked: "✓ Lossless"
+ok: [usb_cine-phone-reports-on] away and back to slice 25: still lossless (lossless, at 25)
+ok: [usb_cine-phone-reports-on] cine plays: 25 -> 62; the button "❚❚"
+ok: [usb_cine-phone-reports-on] cine stops at 0
+ok: [usb_cine-phone-reports-on] full screen entered
+ok: [usb_cine-phone-reports-on] full screen left
+note: [usb_cine-phone-reports-on] report question shown true; report button true
+ok: [usb_cine-phone-reports-on] GET /visit-report answers 204
+note: [usb_cine-phone-reports-on] 3 console errors "Ignored attempt to cancel a touchend event with cancelable=false"
+ok: [usb_cine-phone-reports-on] console errors: ["Ignored attempt to cancel a touchend event with cancelable=false, for example because scrolling is in progress and cannot be interrupted.","Ignored attempt to cancel a touchend event with cancelable=false, for example because scrolling is in progress and cannot be interrupted.","Ignored attempt to cancel a touchend event with cancelable=false, for example because scrolling is in progress and cannot be interrupted."]
+PASSED [usb_cine-phone-reports-on] 0 fails

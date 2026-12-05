@@ -3,3 +3,5 @@ list.js VIEWER_CODE without "viewer/dial-link.js", : list.test.mjs FAILED (want 
 list.js VIEWER_CODE without "viewer/fullscreen.js", : list.test.mjs FAILED (want FAILED)
 unmutated: list.test.mjs PASSED
 7fb8182a8 reverted (cache key: url): unit tests of client/viewer: all PASSED (no test guards the parsed key)
+e6121d69a reverted: stale-port.mjs: ok: link port 4999, served 4433: error: refused: the link dials https://127.0.0.1:4999/id/73312d7138, the transport file names "https://127.0.0.1:4433/id/73312d7138": open the series from the list again FAILED: link port 4433, served 4433: … 
+unmutated: stale-port.mjs: ok: link port 4999, served 4433: error: refused: the link dials https://127.0.0.1:4999/id/73312d7138, the transport file names "https://127.0.0.1:4433/id/73312d7138": open the series from the list again ok: link port 4433, served 4433: error: connect: the downloader failed to start: Opening handshak
