@@ -1,7 +1,7 @@
 // REVISIT-COST: the wait for a slice stepped back to past the memory window, split from the client's own stamps.
 // The protocol: docs/client/evidence/revisit-cost.md §1.
 //
-//   TREE=. DIR=demo-series SET=dbts_b1 GS=1,8 CELLS=K,M,S RUNS=6 OUT=rows.jsonl NODE_PATH=$(npm root -g) node lab/revisit-cost/run.mjs
+//   TREE=. DIR=demo-series SET=dbts_b1 GS=1,8 CELLS=K,M,S RUNS=6 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/revisit-cost/run.mjs
 //   a phone: CDP=http://127.0.0.1:9222 HOST=<this machine's Wi-Fi address> ... (docs/client/evidence/revisit-cost.md §3)
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -105,7 +105,7 @@ const armHolds = (arm, p) => arm === "memory" ? p.decodedBefore === true : p.dec
 
 async function visit(arm, g, cell) {
   const S = SERIES[g];
-  const relay = CDP ? null : run("taskset", ["-c", "3", "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--self-timing",
+  const relay = CDP ? null : run("taskset", ["-c", "3", "chrt", "-f", "50", "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--self-timing",
     ...S.udp.flatMap(([from, to]) => ["--udp", `${from}:${to}`]), "--tcp", `${S.relayed}:${S.host}`, ...LTE]);
   let tally = "";
   if (relay) for (const s of [relay.stdout, relay.stderr]) s.on("data", (d) => (tally += d));
