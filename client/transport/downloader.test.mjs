@@ -201,6 +201,34 @@ async function aDialHeldBackPastItsDeadlineIsWaitedOut() {
 }
 await aDialHeldBackPastItsDeadlineIsWaitedOut();
 
+/** Only a dial the deadline ended lengthens the next one, up to 120 s: a refused dial leaves it as it was. */
+async function onlyATimedOutDialLengthensTheNextUpToItsCap() {
+  const deadlines = [];
+  let error = "WebTransportError";
+  globalThis.fakeTransport = {
+    connect: (url, hash, { dialMs }) => {
+      deadlines.push(dialMs);
+      if (deadlines.length === 1) return Promise.resolve({ requestFrame: () => new Promise(() => {}), stats: () => ({ closed: "the server went", lastByteAt: 0 }), fillFrames() {}, endStream: async () => {}, close() {} });
+      return Promise.reject(Object.assign(new Error("no dial"), { name: error }));
+    },
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // dial-cap`;
+  await import("./downloader.js?dial-cap");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1, tries: 2, dialMs: 5000 } } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  const ask = async (n) => {
+    for (let k = 0; k < n; k++) await onmessage({ data: { kind: "ask", index: k } });
+  };
+  await ask(3);
+  check(deadlines.slice(1).every((d) => d === 5000), `refused dials leave the deadline at 5000 ms (${deadlines})`);
+  deadlines.length = 0;
+  error = "DialTimeoutError";
+  await ask(8);
+  check([...new Set(deadlines)].join() === "5000,10000,20000,40000,80000,120000", `each timed-out dial doubles the next deadline (${deadlines})`);
+  check(Math.max(...deadlines) === 120_000 && deadlines.at(-1) === 120_000, `the deadline stops at 120 000 ms (${deadlines})`);
+}
+await onlyATimedOutDialLengthensTheNextUpToItsCap();
+
 /** A transport whose fill and asks the test feeds by hand. */
 function handFed() {
   const fed = { fill: null, asks: new Map() };
@@ -1591,5 +1619,5 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog: ok");
 process.exit(failed ? 1 : 0);
