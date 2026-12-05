@@ -117,13 +117,14 @@ not held are asked one at a time, **the slice under the hand first**, else the n
 beside that one ask (*changed 2026-12-04*: a far pressed slice's ask, its wire time included, held the hand's back; an ask
 cannot be withdrawn, so one the reader has passed still does)
 ([`docs/client/evidence/a-slice-asked-exact.md`](../docs/client/evidence/a-slice-asked-exact.md):
-what that costs at a reading pace and in a fast scroll). **A slice already shown exact whose exact frame, asked again,
+what that costs at a reading pace and in a fast scroll). **A slice asked exact whose exact frame
 is lost with the exact connection** (the downloader's re-dials failed) is never shown as its view: it is a slice not
 ready, the last picture stays, the label says *Not ready · lossless asked again when connected* and the status line the
 loss. It is asked again a second after each loss while it is under the hand or in the want's decoded part, and when the
 reader comes near it again; each ask dials the exact server anew, so the first after the connection is back brings it
-(*changed 2026-12-04*: its view came back, red, until the reader pressed). A first ask's loss is asked once more, then
-failed, as before; a refused ask and a failed check of a slice already shown exact show its view, red, and the button. An optimal-quality frame has no digest (the ingest writes none for it,
+(*changed 2026-12-04*: its view came back, red, until the reader pressed; *changed 2026-12-05*, queue 2026-11-30 Amendment 21:
+a press during an outage waits the same, where a first ask's loss was asked once more, then failed). Its view stays painted
+until the exact frame comes. A refused ask and a failed check show the view, red, and the button. An optimal-quality frame has no digest (the ingest writes none for it,
 `ingest/coded-frames/lossy_test.py`), so its `exact` is `"unchecked"`: nothing checks it against the encoder's
 reconstruction or the source (*corrected 2026-11-11, DEMO-UX, NAMES-FIND item 2*: this said its `exact` meant its decode
 matched the encoder's reconstruction; no such digest exists).
@@ -134,7 +135,7 @@ matched the encoder's reconstruction; no such digest exists).
   answer to `visually-lossless` 2, queue 2026-11-30 Amendment 1); *AV1 view · fetching lossless…* while asked; *✓ Lossless* in blue only on the `shown` that
   follows the exact frame's paint, and only when that frame's `exact` is `true`; *Lossless check failed · AV1 view shown* in red, the
   optimal-quality frame kept and the reason on the status line, when it is `false`, `unchecked` or the ask failed; the button then asks again;
-  *Not ready · lossless asked again when connected* in grey over the last picture, no button, while a slice already shown exact waits
+  *Not ready · lossless asked again when connected* in grey over the last picture, no button, while a slice asked exact waits
   for its lost exact frame.
   No button goes back to the view.
 * **Routes**: WebCodecs first for a depth cut; dav1d-WASM only after WebCodecs refused the frame or its probe failed, the
@@ -379,9 +380,9 @@ the frames are now held and painted in the view worker, and the path below is ot
    frame in place, and nothing else*).
 7. **The label is decided in one place.** `Controller.quality(i, f)`: *Lossless* only for the exact series' frame,
    checked `true`, on the `shown` that follows its paint; *fetching lossless…* while asked; *Lossless check failed*
-   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest, a refusal, or a
-   lost ask (`lost`, as below) lost again after its one re-ask 1 s later, *fetching lossless…* meanwhile while the
-   reader stays; `l` asks again. Held by `view/controller.test.mjs` (*the label never says lossless before the checksum
+   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest or a refusal; `l` asks again;
+   *Not ready · lossless asked again when connected* while a lost ask (`lost`, as below) waits, asked again 1 s later while
+   near (*changed 2026-12-05*: lost again after one re-ask, it was failed). Held by `view/controller.test.mjs` (*the label never says lossless before the checksum
    passes*; *a failed exact request can be asked again on the same frame*; the five *exact ask* tests of #378) and, in
    Chromium, `viewer/demo-check.mjs` (a wrong digest never reads *Lossless*).
 8. **No mark beside an optimal-quality frame; the label is green.** Its metadata carries no digests, since there is no
