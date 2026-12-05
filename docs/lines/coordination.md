@@ -24,6 +24,9 @@ running are stalled and resumed by the procedure (FULL-SCREEN-CHECK-FIX first, M
 21's rows (LOSSLESS-BACK-M2, PHONE-SCREEN-DEFECTS, FRAME-PACK-DEFAULT, PR450-OPEN-POINTS, then RELEASE-1207 gathering the reviewed
 branches for the release after); `docs/queue-2026-12-05.md`; Amendment 5's rows.
 
+**Five queue workers** since 12-05 23:45 (minutes 5, 15, 25, 35, 45; D `trig_01CpA9SUS9qTvrEeUHL845RT`, E
+`trig_01R63jZZatN64Lxyqb75JRi2`, the same prompt as A to C): the procedure's cap of six running rows holds.
+
 **The week toward V0** (Amendment 22): a transport-optimized stable release, the owner learning the client's two APIs with a
 search for simplifications, AV1 for ultrasound with element playback. Inputs `docs/queue/V0-INVENTORY.md`; 24 rows, the local ones
 waiting for a host (the owner's question) and the phone. The film is dropped (the demo worked; the next is about transport).
@@ -32,7 +35,7 @@ waiting for a host (the owner's question) and the phone. The film is dropped (th
 Its scratch folder was lost in a reboot on 12-05; the coordinator recovered from its transcript, onto
 `claude/phone-tour` (`d2c407edb`, `ee87c80f4`, `206502128`): four phone scripts in `lab/devices/`, the two takes' and the dry
 run's numbers in `docs/phone-rows/raw/tour-2026-12-04/`, the stale "not run on a phone" corrected. Lost for good: take 1's own
-results file (its printed lines survive) and the full-size screenshots. **Waiting for the owner**: USB debugging off and the tour's tabs closed on the phone; whether scrcpy stays in `~/opt`.
+results file (its printed lines survive) and the full-size screenshots. **Waiting for the owner**: USB debugging off and the tour's tabs closed on the phone. scrcpy stays in `~/opt` (the owner).
 
 ## Resume 2026-12-04, 16:40 UTC
 
