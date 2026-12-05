@@ -143,7 +143,8 @@ Where today's other pieces go (Amendment 12: the strip "covers no picture"):
   load from the URL as `viewer.js` does today (`body.strip`), so nothing moves. The panel, when shown, sits directly
   above the strip and never covers it.
 * **`#counts`** (the strip's counts, today inside the bar): designed for the panel's status row; **built otherwise** 2026-12-04, always seen
-  with the strip, a row of 20 px above its line, out of the picture: the owner, with the phone in hand, wanted them "always visible once the
+  with the strip, above its line on as many 20 px lines as it wraps to (two at 320 px; corrected 2026-12-05, a second line had
+  covered the panel's foot), out of the picture: the owner, with the phone in hand, wanted them "always visible once the
   line is visible".
 * **`#ask`** (the report's question, today placed from `--bar`): centred over the picture at a fixed distance from the
   bottom, above where the panel shows (64 px, plus the strip's 8 when on, plus 0.6 em), so the panel's coming and going

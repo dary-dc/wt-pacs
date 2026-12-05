@@ -190,8 +190,10 @@ async function stripOnAPhone(name, url) {
 /**
  * A touch screen at 320 to 430 CSS px and both landscapes, strip off and on: the bar is a panel a tap shows, every control
  * it can hold within the screen, 40 px or more to touch and clear of the slider; `frame N of M` reads whole; the slice's
- * number lies over the picture; the picture takes the whole screen but, with the strip, the bottom 28 px, its line and its
- * counts, and its box is the same before, during and after the panel, the strip's line never under it; a scroll and a pinch neither show nor hide it; full screen entered from it. docs/design/phone-screen.md
+ * number lies over the picture; the picture takes the whole screen but, with the strip, its 8 px line and the counts' lines,
+ * and its box is the same before, during and after the panel, the strip's line never under it; the counts, spelled out and at
+ * 999 too, lie between the line and the panel, and a long line of `?metrics=1` stays clear of the slider; a scroll and a pinch
+ * neither show nor hide it; full screen entered from it. docs/design/phone-screen.md
  * `--shots DIR` saves each screen, panel shown and hidden.
  */
 async function barOnPhones(name, url) {
