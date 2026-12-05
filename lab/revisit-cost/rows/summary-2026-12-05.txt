@@ -1,0 +1,40 @@
+rows 336, counted 320; errors 0, void 10, arm not held 6
+
+G 1 cell K: median [p10 p90] ms
+  cache  n 19: total 287 [252 344], want 1, read 7, queue 0, decode 243, handOver 1, paint 31 read share 2.5 %
+  wire   n 21: total 373 [360 406], want 1, wire 225, queue 0, decode 123, handOver 0, paint 23
+  wire/cache 1.30 (tolerance ±0.10): differs
+
+G 1 cell M: median [p10 p90] ms
+  memory n 21: total 24 [22 33], paint 24
+  cache  n 20: total 269 [252 328], want 1, read 7, queue 0, decode 227, handOver 1, paint 34 read share 2.5 %
+  wire   n 20: total 369 [353 449], want 1, wire 221, queue 0, decode 127, handOver 0, paint 24
+  wire/cache 1.37 (tolerance ±0.10): differs
+  cache/memory 11.26 (tolerance ±0.10): differs
+
+G 1 cache: mid-group (M) / keyframe (K) 0.94
+
+G 1 cell S (49 steps back, 50 ms a wait):
+  cache  n 15: steps waited per pass median 6 [2 11], step p50 33 p90 52 max 118 ms
+  wire   n 21: steps waited per pass median 28 [26 30], step p50 180 p90 405 max 653 ms
+
+G 8 cell K: median [p10 p90] ms
+  cache  n 21: total 302 [265 327], want 1, read 11, queue 1, decode 252, handOver 1, paint 30 read share 3.8 %
+  wire   n 18: total 363 [349 393], want 1, wire 213, queue 0, decode 123, handOver 0, paint 23
+  wire/cache 1.20 (tolerance ±0.10): differs
+
+G 8 cell M: median [p10 p90] ms
+  memory n 20: total 25 [23 27], paint 25
+  cache  n 21: total 1036 [960 1168], want 1, read 15, queue 644, decode 339, handOver 0, paint 30 read share 1.4 %
+  AA     n 20: total 1020 [913 1224], want 1, read 14, queue 660, decode 339, handOver 0, paint 26 read share 1.4 %
+  wire   n 21: total 1005 [946 1029], want 1, wire 847, queue 0, decode 130, handOver 0, paint 24
+  A/A |ratio - 1| 0.016
+  wire/cache 0.97 (tolerance ±0.10): no difference
+  cache/memory 41.34 (tolerance ±0.10): differs
+
+G 8 cache: mid-group (M) / keyframe (K) 3.43
+
+G 8 cell S (49 steps back, 50 ms a wait):
+  cache  n 20: steps waited per pass median 11 [7 16], step p50 36 p90 67 max 229 ms
+  AA     n 21: steps waited per pass median 9 [7 16], step p50 35 p90 63 max 190 ms
+  wire   n 21: steps waited per pass median 7 [4 11], step p50 32 p90 69 max 3358 ms
