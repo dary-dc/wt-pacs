@@ -1,0 +1,12 @@
+# 2026-12-05 22:20 UTC, client/ of 972b5fe3b, node 22; the unit tests: client/viewer/dial-link.test.mjs and list.test.mjs
+# RELEASE-1207-FIX's mut.sh, re-run
+killed: dialPort: client condition dropped
+killed: dialPort: no default for a file naming none
+killed: checkDial: client line dropped
+killed: checkDial: file naming none refused
+killed: cacheOf: key unparsed (7fb8182a8 reverted)
+# this review's own
+killed: dialPort: `client === "ts"` -> `client !== "wasm"` (a ws file would get dialling links)
+killed: checkDial: only a file naming wasm checked
+SURVIVED: cacheOf: identity drops m.digests ?? m.lossy (pre-existing, moved unchanged from viewer.js)
+SURVIVED: viewer.js passes no client to checkDial; killed by client-probe.mjs (client-probe.txt, MUTANT lines); NOT killed by the gate's lab/page-open/stale-port.mjs (both its lines still "ok", exit 0: its transport file names no client)
