@@ -1,0 +1,7 @@
+# 2026-12-05 21:29 UTC, client/ of 66ee3b71b, headless Chromium (Playwright 1.56.1), no series server
+file names wasm, today's link: client files asked ["/client/transport/ts/dist/session.js","/client/transport/wasm/session-adapter.js","/client/transport/wasm/pkg/transport_wasm.js","/client/transport/wasm/pkg/transport_wasm_bg.wasm"]; status "error: connect: the downloader failed to start: Failed to fetch dynamically imported module: https://127.0.0.1:40405/client/transport/wasm/session-adapter.js"
+file names wasm, dialling link: client files asked ["/client/transport/ts/dist/session.js"]; status "error: refused: the link dials with client ts, the transport file names \"wasm\": open the series from the list again"
+file names ts, today's link: client files asked ["/client/transport/ts/dist/session.js"]; status "error: connect: the downloader failed to start: Opening handshake failed."
+file names ts, dialling link: client files asked ["/client/transport/ts/dist/session.js"]; status "error: connect: the downloader failed to start: Opening handshake failed."
+# mutant: viewer.js passes no client to checkDial
+MUTANT client not passed: file names ts, dialling link: client files asked ["/client/transport/ts/dist/session.js"]; status "error: refused: the link dials with client undefined, the transport file names \"ts\": open the series from the list again"
