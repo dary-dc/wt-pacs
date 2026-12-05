@@ -119,7 +119,7 @@ const pairing = (async () => {
 // Handled here too: a refusal usually settles while the session dials, and is reported after it.
 pairing.catch(() => {});
 // From the start, whatever the check later says, so the phone's bar never changes shape after the first picture.
-document.body.classList.toggle("paired", Boolean(pairOf(meta)));
+document.body.classList.toggle("paired", meta.lossy !== undefined);
 const transport = delivery.transport ? { ...delivery.transport, client: lab.transport.client, module: lab.transport.module } : lab.transport;
 
 hooks?.arm(() => ({ received: progress.have, errors }));
