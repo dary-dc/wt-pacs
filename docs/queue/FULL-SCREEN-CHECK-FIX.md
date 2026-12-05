@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-04 18:08 UTC
-heartbeat: 2026-12-05 16:50 UTC
+heartbeat: 2026-12-05 16:51 UTC
 by: 4pFFyFcc (resumed 2026-12-05 15:46 UTC; first by SzJmyAt8)
 outputs: claude/full-screen-check-fix fc0fc199b (091b67a29, then fc0fc199b, on claude/release-2026-12-04 c299b0c32); runs in docs/queue/FULL-SCREEN-CHECK-FIX/
 ## Resume
+2026-12-05 16:51 UTC: fc0fc199b 60 of 60, mutants 3 of 3 killed (pushed). Now: gate --quick on fc0fc199b (it needed the WASM client built here: wasm-pack, client/transport/wasm/build.sh). Next: docs/lines/client.md on the branch, the result, done.
 2026-12-05 16:21 UTC: the first tap's cause, caught (probe at 915 × 412, strip): the tap reached #view at 384 ms and the panel's class never
 changed. The status line reads "frame 1 of 3" during the connect, before viewer.js wires the touch screen (after `await view.connect` and
 `await pairing`, viewer.js:227, 235 → 357); --phones waited for the status line alone. Fix fc0fc199b: wait for #slice shown too (unhidden
