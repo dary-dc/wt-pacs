@@ -1,0 +1,5 @@
+# RELEASE-1207-REVIEW mutants on f535d85ca, 2026-12-05 20:49 UTC
+list.js VIEWER_CODE without "viewer/dial-link.js", : list.test.mjs FAILED (want FAILED)
+list.js VIEWER_CODE without "viewer/fullscreen.js", : list.test.mjs FAILED (want FAILED)
+unmutated: list.test.mjs PASSED
+7fb8182a8 reverted (cache key: url): unit tests of client/viewer: all PASSED (no test guards the parsed key)
