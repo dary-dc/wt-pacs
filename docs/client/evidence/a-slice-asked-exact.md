@@ -34,9 +34,22 @@ second, that is *k* · *d* ≤ (7.5 + *k*) · 1000 ÷ *r*:
 All **derived**. Exact slices already held cost nothing, at any pace: they are in the store like any decoded frame.
 
 **Past that**, a slice whose exact frame is not here yet is a slice not ready: the last picture stays and the status
-line names the new slice, as for any frame not yet decoded. The decoder takes one ask at a time, nearest first among the
-slices the want still holds, so the slices the reader has passed are never decoded for nothing: when the hand stops,
-its slice waits for at most the decode in flight and its own, at most 140–290 ms (derived).
+line names the new slice, as for any frame not yet decoded. The viewer keeps **one exact ask of its own in flight**: the
+slice under the hand, else the nearest the want still holds; a press goes out at once, beside it. No ask can be
+withdrawn. So when the hand stops on a slice not held, it waits for at most the viewer's ask in flight and its own,
+plus any pressed ask still in flight: at most 140–290 ms of decode with no press (derived), where the device holds the
+exact bytes. Where it does not (its cache full or off), add the wire time of the asks ahead of it: about 2 MB an exact
+`dbts_b1` frame (derived, 107 MB ÷ 50). The ask in flight may be for a slice the reader has passed, so at most that
+one is decoded for nothing.
+
+*Corrected 2026-12-04, twice.* This paragraph said the passed slices were never decoded for nothing and the hand
+waited for at most the decode in flight; neither held as built. First, an ask went out only once the one in flight
+had ended, wire time included, so a far slice's ask on a slow link held the hand's slice back by its whole time (the
+review of 2026-12-03, its unit probe E). The row that fixed it asked the slice under the hand at once whatever was in
+flight; then a fast scroll back over six dropped exact slices put six asks in flight and served the hand's sixth (its
+review's unit probe; the earlier rule served it second). As fixed after that review, a pressed slice's ask no longer
+holds the hand back; **a passed slice's ask still does, wire time included**, as before 12-04: only withdrawing an ask,
+or a second decoder, would change that (not built).
 
 **One decoder is enough at a reading pace** on the cool phone and for runs of up to about twenty on the warm one. **A fast
 scroll over more than 2 to 8 exact slices in a row that are not held calls for a second exact decoder** (with two, *k* ≤

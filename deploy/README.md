@@ -172,7 +172,7 @@ Off this host, add `EXACT_WT_URL=https://203.0.113.7:4434/` beside `WT_URL`.
 **Several series.** With `EVERY_SERIES=1` one server serves every `<id>.sbnd` of `STUDIES` that has its
 `<id>.metadata.json`: `/` lists them all and the page opens one by `?series=<id>`, with a link back to the list
 ([`../client/README.md`](../client/README.md) §The viewer, *Several series*). `SERIES` still names the series of
-`/series/metadata` and `/wt/dev-transport.json`, which the page preloads. At each start, with `EVERY_SERIES` or without,
+`/series/metadata` and `/wt/dev-transport.json`, which a page opened at `/` with no `?series=` reads. At each start, with `EVERY_SERIES` or without,
 `server-start.sh` empties the `transport` volume, so an earlier start's series are neither listed nor served; then
 `scripts/series-root.sh` writes into it the server's root
 (`root/id/<the id's bytes in hex>.sbnd`, links into `/studies`, an id over 22 characters skipped by name), each id's
@@ -589,7 +589,7 @@ whether to send their visit's report, and each report a user chose to send is on
 
 What the receiver takes: a body of at most 4 KiB (a real report is about 0.9 KiB), with no `Origin` or the page's own host's, at
 most 2 a minute from one address (a burst of 5) and **6 a minute in all** (a burst of 30). It keeps a body only if it starts
-`{"schema":1,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
+`{"schema":1,` or `{"schema":2,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
 **The worst case a day**, anyone posting at the host's rate all day: 6 x 1440 lines of at most 8.2 kB, **about 71 MB**
 (derived; the widest line measured 8 228 bytes, `lab/visit-report/check.mjs`). Real reports at that rate: about 8 MB.
 

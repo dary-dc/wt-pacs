@@ -155,8 +155,9 @@ navigation, Q 8 G 8, one run each: 322, 548 and 307 ms on the three DBT volumes,
 GPU: 0.34 ms at 512², 5.73 ms at 4096×3072, almost all the texture upload (**measured**, §Paint, an integrated
 laptop GPU). Under `?view=worker` the first frame was later by ≥ 16.7 ms in five decided cells, which kept `page` the
 default (**measured**, `docs/client/design.md` §Decided, 2026-10-30); round 2's phone, timed as round 1 timed it,
-read a difference of +0.8 ms [−12.7, 18.9] between the views, a tie (**measured**, VIEW-DECISION). Nothing is painted before the pair's
-check (`viewer.js` `paintAfter`): a failed check holds every paint for good.
+read a difference of +0.8 ms [−12.7, 18.9] between the views, a tie (**measured**, VIEW-DECISION). The pair's check holds the
+lossless button, not the first paint: a failed check leaves the view and offers no exact frame (*changed 2026-12-04*,
+[`client/evidence/pair-check-place.md`](client/evidence/pair-check-place.md)).
 
 On the server, per session (`server/src/transport/server.rs`): the ALPN routes the connection; under `--root` the
 URL's `/<Study>/<Series>` picks the bundle, or the session closes with code 1–5 (every bundle today is v1 and carries
@@ -1697,6 +1698,23 @@ delivering spends one, as a refused dial does, and once they are spent what was 
 *Corrected 2026-10-03:* `tries` bounded the dials in one resumption only, so a server that accepted
 every dial and never sent was re-dialled for ever at a doubling wait. Eight dispatch clauses hold it,
 each mutated and seen to fail.
+
+**`dialMs` doubles with each dial it ends, up to 120 s, and is 5 s again once a session opens.** Chromium
+throttles WebTransport dials per page (frames and dedicated workers share one bucket, so the exact series'
+failures delay the view's dials too): "Tracks a single \"bucket\" of pending handshakes. For frames and
+dedicated workers there is one object per Page", and from a host's second failure on, each failed handshake
+counts as pending for five minutes (`base::Minutes(5)`), each new dial waiting `10 * (1 << (pending - 1))` ms
+times a random 0.5 to 1.5, at most 60 000 ms (`content/browser/webtransport/web_transport_throttle_context.cc`,
+Chromium main, read 2026-12-04). A fixed 5 s deadline therefore closes every dial once about ten have failed,
+before the browser lets it start, and a server back is not reached until the failures are five minutes old
+(*corrected 2026-12-05*: this said never; a review measured the parent back 7 s after a 300 s outage and not
+within 200 s after a 60 s one). *Measured* (headless Chromium 141, one
+container, loopback, a closed port, dials 1 s apart; `claude/work-ledger:docs/queue/LOSSLESS-BACK/`): the
+11th refused dial took 4.9 s; from the 12th each was still held at 5 s; with the server started on the port, 12
+more dials at 5 s all timed out, while one with no deadline opened after 18.5 s. The bound sits above the
+throttle's longest hold, 90 s. `aDialHeldBackPastItsDeadlineIsWaitedOut` holds it (three mutants caught), and
+`onlyATimedOutDialLengthensTheNextUpToItsCap` that a refused dial leaves the deadline and that it stops at 120 s
+(doubling on any error, a 40 ms and a 240 s cap caught).
 
 ### Recycling before the stall
 

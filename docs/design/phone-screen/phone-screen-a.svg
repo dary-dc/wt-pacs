@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1070 422" font-family="system-ui, sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="4.2" y="10.08" font-size="6.7" fill="#222" font-weight="bold">Option A: the picture takes the screen; the controls lie over it after a tap</text>
+<g transform="translate(4.2,16.8)">
+<rect x="-2.5" y="-2.5" width="156.2" height="315.8" fill="none" stroke="#888" stroke-width="1" rx="6"/>
+<rect x="0.0" y="0.0" width="151.2" height="310.8" fill="#000" />
+<clipPath id="c5"><rect x="0.0" y="57.1" width="151.2" height="196.6"/></clipPath>
+<rect x="0.0" y="57.1" width="151.2" height="196.6" fill="#1c1c1c" />
+<ellipse cx="0.0" cy="155.4" rx="93.7" ry="78.6" fill="#8a8a8a" clip-path="url(#c5)"/>
+<rect x="3.4" y="3.4" width="27.1" height="8.8" fill="#000a" rx="1.5"/>
+<text x="5.5" y="10.1" font-size="5.5" fill="#eee" text-anchor="start" font-weight="normal">48 / 96</text>
+<rect x="3.4" y="14.0" width="30.0" height="8.0" fill="#b00" rx="1.5"/>
+<text x="5.5" y="19.8" font-size="4.6" fill="#fff" text-anchor="start" font-weight="normal">NOT EXACT</text>
+<rect x="121.8" y="3.4" width="26.4" height="8.0" fill="#1a5e2a" rx="1.5"/>
+<text x="123.9" y="9.2" font-size="4.6" fill="#eee" text-anchor="start" font-weight="normal">AV1 view</text>
+<rect x="145.3" y="15.1" width="1.7" height="277.2" fill="#555" rx="2"/>
+<rect x="0.0" y="280.5" width="151.2" height="26.9" fill="#111c" stroke="#fc6" stroke-dasharray="6 4"/>
+<text x="4.2" y="287.2" font-size="4.6" fill="#bbb" text-anchor="start" font-weight="normal">frame 48 of 96 · AV1 view · 96 of 96 received …</text>
+<rect x="4.2" y="290.6" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="7.1" y="299.0" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">←</text>
+<rect x="17.8" y="290.6" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="20.7" y="299.0" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">▶</text>
+<rect x="31.4" y="290.6" width="34.1" height="11.8" fill="#333c" rx="3"/>
+<text x="34.4" y="299.0" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">lossless</text>
+<rect x="69.7" y="290.6" width="16.5" height="11.8" fill="#333c" rx="3"/>
+<text x="72.7" y="299.0" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">W/L</text>
+<rect x="90.4" y="290.6" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="93.3" y="299.0" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⛶</text>
+<rect x="104.0" y="290.6" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="106.9" y="299.0" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⤓</text>
+<text x="75.6" y="277.2" font-size="4.6" fill="#fc6" text-anchor="middle" font-weight="normal">after a tap; goes on the next tap or after 5 s</text>
+<text x="0.0" y="320.0" font-size="5.0" fill="#aaa" text-anchor="start" font-weight="normal">360×740</text>
+<rect x="0.0" y="307.44" width="25.2" height="3.36" fill="#3a7"/>
+<rect x="25.2" y="307.44" width="25.2" height="3.36" fill="#3a7"/>
+<rect x="50.4" y="307.44" width="25.2" height="3.36" fill="#3a7"/>
+<rect x="75.6" y="307.44" width="25.2" height="3.36" fill="#c93"/>
+<rect x="100.8" y="307.44" width="25.2" height="3.36" fill="#57c"/>
+<rect x="126.0" y="307.44" width="25.2" height="3.36" fill="#444"/>
+<text x="151.2" y="320.0" font-size="4.2" fill="#a60" text-anchor="end" font-weight="normal">the live strip (?strip=1): a fixed 8 px line, the canvas above it</text>
+</g>
+<g transform="translate(168.0,16.8)">
+<rect x="-2.5" y="-2.5" width="178.1" height="389.3" fill="none" stroke="#888" stroke-width="1" rx="6"/>
+<rect x="0.0" y="0.0" width="173.0" height="384.3" fill="#000" />
+<clipPath id="c6"><rect x="0.0" y="79.7" width="173.0" height="225.0"/></clipPath>
+<rect x="0.0" y="79.7" width="173.0" height="225.0" fill="#1c1c1c" />
+<ellipse cx="0.0" cy="192.2" rx="107.3" ry="90.0" fill="#8a8a8a" clip-path="url(#c6)"/>
+<rect x="3.4" y="3.4" width="27.1" height="8.8" fill="#000a" rx="1.5"/>
+<text x="5.5" y="10.1" font-size="5.5" fill="#eee" text-anchor="start" font-weight="normal">48 / 96</text>
+<rect x="3.4" y="14.0" width="30.0" height="8.0" fill="#b00" rx="1.5"/>
+<text x="5.5" y="19.8" font-size="4.6" fill="#fff" text-anchor="start" font-weight="normal">NOT EXACT</text>
+<rect x="143.6" y="3.4" width="26.4" height="8.0" fill="#1a5e2a" rx="1.5"/>
+<text x="145.7" y="9.2" font-size="4.6" fill="#eee" text-anchor="start" font-weight="normal">AV1 view</text>
+<rect x="167.2" y="15.1" width="1.7" height="350.7" fill="#555" rx="2"/>
+<rect x="0.0" y="354.0" width="173.0" height="26.9" fill="#111c" stroke="#fc6" stroke-dasharray="6 4"/>
+<text x="4.2" y="360.7" font-size="4.6" fill="#bbb" text-anchor="start" font-weight="normal">frame 48 of 96 · AV1 view · 96 of 96 received …</text>
+<rect x="4.2" y="364.1" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="7.1" y="372.5" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">←</text>
+<rect x="17.8" y="364.1" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="20.7" y="372.5" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">▶</text>
+<rect x="31.4" y="364.1" width="34.1" height="11.8" fill="#333c" rx="3"/>
+<text x="34.4" y="372.5" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">lossless</text>
+<rect x="69.7" y="364.1" width="16.5" height="11.8" fill="#333c" rx="3"/>
+<text x="72.7" y="372.5" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">W/L</text>
+<rect x="90.4" y="364.1" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="93.3" y="372.5" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⛶</text>
+<rect x="104.0" y="364.1" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="106.9" y="372.5" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⤓</text>
+<text x="86.5" y="350.7" font-size="4.6" fill="#fc6" text-anchor="middle" font-weight="normal">after a tap; goes on the next tap or after 5 s</text>
+<text x="0.0" y="393.5" font-size="5.0" fill="#aaa" text-anchor="start" font-weight="normal">412×915</text>
+<rect x="0.0" y="380.94" width="28.8" height="3.36" fill="#3a7"/>
+<rect x="28.8" y="380.94" width="28.8" height="3.36" fill="#3a7"/>
+<rect x="57.7" y="380.94" width="28.8" height="3.36" fill="#3a7"/>
+<rect x="86.5" y="380.94" width="28.8" height="3.36" fill="#c93"/>
+<rect x="115.3" y="380.94" width="28.8" height="3.36" fill="#57c"/>
+<rect x="144.2" y="380.94" width="28.8" height="3.36" fill="#444"/>
+</g>
+<g transform="translate(353.6,16.8)">
+<rect x="-2.5" y="-2.5" width="315.8" height="156.2" fill="none" stroke="#888" stroke-width="1" rx="6"/>
+<rect x="0.0" y="0.0" width="310.8" height="151.2" fill="#000" />
+<clipPath id="c7"><rect x="97.2" y="0.0" width="116.3" height="151.2"/></clipPath>
+<rect x="97.2" y="0.0" width="116.3" height="151.2" fill="#1c1c1c" />
+<ellipse cx="97.2" cy="75.6" rx="72.1" ry="60.5" fill="#8a8a8a" clip-path="url(#c7)"/>
+<rect x="3.4" y="3.4" width="27.1" height="8.8" fill="#000a" rx="1.5"/>
+<text x="5.5" y="10.1" font-size="5.5" fill="#eee" text-anchor="start" font-weight="normal">48 / 96</text>
+<rect x="3.4" y="14.0" width="30.0" height="8.0" fill="#b00" rx="1.5"/>
+<text x="5.5" y="19.8" font-size="4.6" fill="#fff" text-anchor="start" font-weight="normal">NOT EXACT</text>
+<rect x="281.4" y="3.4" width="26.4" height="8.0" fill="#1a5e2a" rx="1.5"/>
+<text x="283.5" y="9.2" font-size="4.6" fill="#eee" text-anchor="start" font-weight="normal">AV1 view</text>
+<rect x="304.9" y="15.1" width="1.7" height="117.6" fill="#555" rx="2"/>
+<rect x="0.0" y="120.9" width="310.8" height="26.9" fill="#111c" stroke="#fc6" stroke-dasharray="6 4"/>
+<text x="4.2" y="127.6" font-size="4.6" fill="#bbb" text-anchor="start" font-weight="normal">frame 48 of 96 · AV1 view · 96 of 96 received …</text>
+<rect x="4.2" y="131.0" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="7.1" y="139.4" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">←</text>
+<rect x="17.8" y="131.0" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="20.7" y="139.4" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">▶</text>
+<rect x="31.4" y="131.0" width="34.1" height="11.8" fill="#333c" rx="3"/>
+<text x="34.4" y="139.4" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">lossless</text>
+<rect x="69.7" y="131.0" width="16.5" height="11.8" fill="#333c" rx="3"/>
+<text x="72.7" y="139.4" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">W/L</text>
+<rect x="90.4" y="131.0" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="93.3" y="139.4" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⛶</text>
+<rect x="104.0" y="131.0" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="106.9" y="139.4" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⤓</text>
+<text x="155.4" y="117.6" font-size="4.6" fill="#fc6" text-anchor="middle" font-weight="normal">after a tap; goes on the next tap or after 5 s</text>
+<text x="0.0" y="160.4" font-size="5.0" fill="#aaa" text-anchor="start" font-weight="normal">740×360  landscape</text>
+<rect x="0.0" y="147.84" width="51.8" height="3.36" fill="#3a7"/>
+<rect x="51.8" y="147.84" width="51.8" height="3.36" fill="#3a7"/>
+<rect x="103.6" y="147.84" width="51.8" height="3.36" fill="#3a7"/>
+<rect x="155.4" y="147.84" width="51.8" height="3.36" fill="#c93"/>
+<rect x="207.2" y="147.84" width="51.8" height="3.36" fill="#57c"/>
+<rect x="259.0" y="147.84" width="51.8" height="3.36" fill="#444"/>
+</g>
+<g transform="translate(677.0,16.8)">
+<rect x="-2.5" y="-2.5" width="389.3" height="178.1" fill="none" stroke="#888" stroke-width="1" rx="6"/>
+<rect x="0.0" y="0.0" width="384.3" height="173.0" fill="#000" />
+<clipPath id="c8"><rect x="125.6" y="0.0" width="133.1" height="173.0"/></clipPath>
+<rect x="125.6" y="0.0" width="133.1" height="173.0" fill="#1c1c1c" />
+<ellipse cx="125.6" cy="86.5" rx="82.5" ry="69.2" fill="#8a8a8a" clip-path="url(#c8)"/>
+<rect x="3.4" y="3.4" width="27.1" height="8.8" fill="#000a" rx="1.5"/>
+<text x="5.5" y="10.1" font-size="5.5" fill="#eee" text-anchor="start" font-weight="normal">48 / 96</text>
+<rect x="3.4" y="14.0" width="30.0" height="8.0" fill="#b00" rx="1.5"/>
+<text x="5.5" y="19.8" font-size="4.6" fill="#fff" text-anchor="start" font-weight="normal">NOT EXACT</text>
+<rect x="354.9" y="3.4" width="26.4" height="8.0" fill="#1a5e2a" rx="1.5"/>
+<text x="357.0" y="9.2" font-size="4.6" fill="#eee" text-anchor="start" font-weight="normal">AV1 view</text>
+<rect x="378.4" y="15.1" width="1.7" height="139.4" fill="#555" rx="2"/>
+<rect x="0.0" y="142.8" width="384.3" height="26.9" fill="#111c" stroke="#fc6" stroke-dasharray="6 4"/>
+<text x="4.2" y="149.5" font-size="4.6" fill="#bbb" text-anchor="start" font-weight="normal">frame 48 of 96 · AV1 view · 96 of 96 received …</text>
+<rect x="4.2" y="152.8" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="7.1" y="161.2" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">←</text>
+<rect x="17.8" y="152.8" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="20.7" y="161.2" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">▶</text>
+<rect x="31.4" y="152.8" width="34.1" height="11.8" fill="#333c" rx="3"/>
+<text x="34.4" y="161.2" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">lossless</text>
+<rect x="69.7" y="152.8" width="16.5" height="11.8" fill="#333c" rx="3"/>
+<text x="72.7" y="161.2" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">W/L</text>
+<rect x="90.4" y="152.8" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="93.3" y="161.2" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⛶</text>
+<rect x="104.0" y="152.8" width="9.4" height="11.8" fill="#333c" rx="3"/>
+<text x="106.9" y="161.2" font-size="5.9" fill="#eee" text-anchor="start" font-weight="normal">⤓</text>
+<text x="192.2" y="139.4" font-size="4.6" fill="#fc6" text-anchor="middle" font-weight="normal">after a tap; goes on the next tap or after 5 s</text>
+<text x="0.0" y="182.3" font-size="5.0" fill="#aaa" text-anchor="start" font-weight="normal">915×412  landscape</text>
+<rect x="0.0" y="169.64" width="64.0" height="3.36" fill="#3a7"/>
+<rect x="64.0" y="169.64" width="64.0" height="3.36" fill="#3a7"/>
+<rect x="128.1" y="169.64" width="64.0" height="3.36" fill="#3a7"/>
+<rect x="192.2" y="169.64" width="64.0" height="3.36" fill="#c93"/>
+<rect x="256.2" y="169.64" width="64.0" height="3.36" fill="#57c"/>
+<rect x="320.2" y="169.64" width="64.0" height="3.36" fill="#444"/>
+</g>
+</svg>
