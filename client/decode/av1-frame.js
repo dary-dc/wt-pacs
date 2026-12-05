@@ -6,7 +6,7 @@
  */
 import { frameBuffer } from "./frame-buffer.js";
 
-let nativePack = false;
+let nativePack = true;
 export const packNatively = (on) => void (nativePack = on);
 
 const refuse = (why) => {

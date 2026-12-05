@@ -13,7 +13,7 @@ const loaded = {};
 /** `d`: dav1d's `glue`, `wasm` and `dir`, `groupLength`; the demo check's `refuseWebCodecs`: docs/decode/README.md §JS passes protocol; the lab's `copyBuffer` and `pack`: docs/client/evidence/copying-a-frame-out-of-the-decoder.md. */
 export async function init(d, load) {
   cfg = d;
-  packNatively(d.pack === "native");
+  packNatively(d.pack !== "loop");
   if (load) importer = load;
   // Fetched while the session dials, compiled only on first use: docs/av1/payload-format.md §Decoder choice, per payload
   importer("./av1-dav1d.js").catch(() => {});

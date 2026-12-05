@@ -185,7 +185,7 @@ const { parsePayload } = await import("./av1-payload.js");
         const heap = bits > 8 ? new Uint16Array(6 * 4) : new Uint8Array(6 * 4);
         for (let i = 0; i < heap.length; i++) heap[i] = (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) % max;
         // Each read logged by its picture: the two passes read every top sample before any low one.
-        const logged = new Proxy(heap, { get: (a, k) => (typeof k === "string" && /^\d+$/.test(k) && reads.push(which), a[k]) });
+        const logged = new Proxy(heap, { get: (a, k) => (typeof k === "string" && /^\d+$/.test(k) && reads.push(which), typeof a[k] === "function" ? a[k].bind(a) : a[k]) });
         return { heap: logged, offset: 0, stride: 6 };
       });
       return { width: 5, height: 4, bits, planes };
@@ -581,29 +581,35 @@ else {
 }
 
 /**
- * The lab's native pack places every unsplit frame as place() does, sample for sample and its range, at 8 and 10 bits, a
- * plane with a stride wider than the picture and an offset into its heap; a signed, offset or split frame is placed by place().
+ * The native pack, the default (`init` with no `pack`; `"loop"` turns it off), places every unsplit frame as place() does, sample
+ * for sample and its range, at 8 and 10 bits, a plane with a stride wider than the picture and an offset into its heap, and is the
+ * branch taken there (a row a native copy); a signed, offset or split frame is placed by place(), with no native copy.
  */
 {
   const { begin, end, packNatively } = await import("./av1-frame.js");
+  const av1 = await import("./av1.js?native-pack");
   const cells = [];
-  for (const [bits, signed, split] of [[8, false, 0], [10, false, 0], [10, true, 0], [12, false, 2]]) {
+  for (const [bits, signed, split, unsignedOffset] of [[8, false, 0, 0], [10, false, 0, 0], [10, true, 0, 0], [12, false, 2, 0], [10, false, 0, 4]]) {
     const [w, h, stride, at] = [7, 5, 9, 3];
     const Heap = bits > 8 ? Uint16Array : Uint8Array;
     const heap = new Heap(at + stride * h);
     for (let i = 0; i < heap.length; i++) heap[i] = (i * 37 + 11) % (1 << (bits - split));
     const low = new Uint8Array(w * h).map((_, i) => (i * 5) % (1 << split));
-    const payload = { bits, depth: bits - split, split, signed, rct: false, offset: signed ? 1 << (bits - 1) : 0 };
+    const payload = { bits, depth: bits - split, split, signed, rct: false, offset: signed ? 1 << (bits - 1) : unsignedOffset };
     const pic = { width: w, height: h, bits: bits - split, planes: [{ heap, offset: at, stride }] };
     const lowPic = split ? { width: w, height: h, bits: 8, planes: [{ heap: low, offset: 0, stride: w }] } : null;
-    const run = (on) => {
-      packNatively(on);
+    let copies = 0;
+    heap.subarray = (...a) => (copies++, Heap.prototype.subarray.apply(heap, a));
+    const run = async (on) => {
+      await av1.init(on ? {} : { pack: "loop" }, async () => ({}));
+      copies = 0;
       const r = end(begin(pic, payload), lowPic);
-      return JSON.stringify([Array.from(new Uint8Array(r.pixels)), r.range]);
+      return [JSON.stringify([Array.from(new Uint8Array(r.pixels)), r.range]), copies];
     };
-    cells.push(run(true) === run(false));
+    const [[native, rows], [loop, none]] = [await run(true), await run(false)];
+    cells.push(native === loop && rows === (signed || split || unsignedOffset ? 0 : h) && none === 0);
   }
-  packNatively(false);
+  packNatively(true);
   check(cells.every(Boolean), `native pack: every sample and the range as place() gives them (${cells})`);
 }
 
