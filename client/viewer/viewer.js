@@ -71,9 +71,7 @@ let issuedAt = 0;
 const dialled = dial && await dialEarly(dial).catch((e) => ({ refused: `connect: ${e.message}` }));
 const served = await globalThis.viewerMetadata;
 boot.metadata = now();
-// A link refused is said before its dial's failure, which a stale link may cause.
-const linkRefused = dial && await globalThis.viewerTransportFile.then((f) => checkDial(dial, served, f, lab.transport.client)).then(() => null, (e) => ({ refused: e.message }));
-const delivery = linkRefused ?? (dialled?.refused ? dialled : await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message })));
+const delivery = dialled?.refused ? dialled : await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message }));
 if (delivery.refused) {
   dialled?.downloader?.terminate();
   statusEl.textContent = `error: ${delivery.refused}`;
@@ -86,6 +84,7 @@ const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.
 
 /** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
 async function delivered(name, fellBack) {
+  if (dial) checkDial(dial, served, await globalThis.viewerTransportFile, lab.transport.client);
   const at = deliveryOf(served, name);
   if (!at) return { name, meta: served, transportFile: globalThis.viewerSeries.transport };
   const [m, transport] = await Promise.all([at.metadata, at.transport].map((u) => fetch(u).then((r) => {
