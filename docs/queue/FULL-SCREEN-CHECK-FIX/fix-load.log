@@ -1,0 +1,45 @@
+# 091b67a29, 30 runs, 3 busy cores, 2026-12-05 16:00 UTC
+run 1 pass 30 s
+run 2 pass 30 s
+run 3 pass 30 s
+run 4 pass 29 s
+run 5 pass 28 s
+run 6 pass 29 s
+run 7 FAIL 30 s
+  FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1: a tap on the picture did not show the panel
+  FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1: covered where a finger would press: list, cine, lossless, full, finger, counts, status, report, sending
+  FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1: under 40 px to touch: list 0 × 0, cine 0 × 0, lossless 0 × 0, full 0 × 0, finger 0 × 0, report 0 × 0
+  FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1: a scroll hid the panel
+  FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1: a pinch hid the panel
+  FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1: a second tap did not hide the panel
+  FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1: a tap where cine appears: panel false, cine "▶ cine" then "▶ cine"
+run 8 pass 29 s
+run 9 pass 29 s
+run 10 pass 28 s
+run 11 pass 29 s
+run 12 pass 30 s
+run 13 FAIL 30 s
+  FAIL: series (htj2k), a touch screen at 412 × 915: a tap on the picture did not show the panel
+  FAIL: series (htj2k), a touch screen at 412 × 915: covered where a finger would press: list, cine, lossless, full, finger, status, report, sending
+  FAIL: series (htj2k), a touch screen at 412 × 915: under 40 px to touch: list 0 × 0, cine 0 × 0, lossless 0 × 0, full 0 × 0, finger 0 × 0, report 0 × 0
+  FAIL: series (htj2k), a touch screen at 412 × 915: a scroll hid the panel
+  FAIL: series (htj2k), a touch screen at 412 × 915: a pinch hid the panel
+  FAIL: series (htj2k), a touch screen at 412 × 915: a second tap did not hide the panel
+  FAIL: series (htj2k), a touch screen at 412 × 915: a tap where cine appears: panel false, cine "▶ cine" then "▶ cine"
+run 14 pass 30 s
+run 15 pass 30 s
+run 16 pass 29 s
+run 17 pass 30 s
+run 18 pass 30 s
+run 19 pass 31 s
+run 20 pass 31 s
+run 21 pass 30 s
+run 22 pass 31 s
+run 23 pass 29 s
+run 24 pass 32 s
+run 25 pass 31 s
+run 26 pass 31 s
+run 27 pass 30 s
+run 28 pass 31 s
+run 29 pass 29 s
+run 30 pass 31 s

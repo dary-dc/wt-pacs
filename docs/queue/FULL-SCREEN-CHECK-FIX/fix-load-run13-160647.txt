@@ -1,0 +1,9 @@
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 226 ms, first exact on screen 254 ms, readbacks 0:0 1:0 2:0 2:0, page heard 16 messages, 0 with pixels, cache: 0 of 3 read
+FAIL: series (htj2k), a touch screen at 412 × 915: a tap on the picture did not show the panel
+FAIL: series (htj2k), a touch screen at 412 × 915: covered where a finger would press: list, cine, lossless, full, finger, status, report, sending
+FAIL: series (htj2k), a touch screen at 412 × 915: under 40 px to touch: list 0 × 0, cine 0 × 0, lossless 0 × 0, full 0 × 0, finger 0 × 0, report 0 × 0
+FAIL: series (htj2k), a touch screen at 412 × 915: a scroll hid the panel
+FAIL: series (htj2k), a touch screen at 412 × 915: a pinch hid the panel
+FAIL: series (htj2k), a touch screen at 412 × 915: a second tap did not hide the panel
+FAIL: series (htj2k), a touch screen at 412 × 915: a tap where cine appears: panel false, cine "▶ cine" then "▶ cine"
+viewer check: 7 failing (chromium, ts)
