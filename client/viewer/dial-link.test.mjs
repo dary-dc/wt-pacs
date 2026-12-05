@@ -1,7 +1,7 @@
 // node client/viewer/dial-link.test.mjs — a dialling link carries what the dial needs, and the metadata that lands must be the series it dialled.
 import assert from "node:assert/strict";
-import { canonical, checkDial, dialFields, dialOf } from "./dial-link.js";
-import { trustedPort } from "./list.js";
+import { cacheOf, canonical, checkDial, dialFields, dialOf } from "./dial-link.js";
+import { dialPort } from "./list.js";
 
 const view = { frameCount: 50, width: 2560, height: 3328, bitsStored: 12, signed: false, codec: "av1", lossy: { q: 8, g: 8, depth: 10, bitsStored: 12 },
   sourceFingerprint: "0123456789abcdef", exactSeries: "b1", window: { center: 2048, width: 4096 } };
@@ -53,16 +53,30 @@ for (const wt_url of ["https://h.example:4434/id/62312d7138", "https://h.example
 assert.throws(() => checkDial(dial, view, { ...served, cert_sha256: "ab".repeat(32) }), /refused: the link dials with no pinned certificate/);
 
 /**
+ * A link kept across a switch of the host's client (`CLIENT=wasm`) dialled with the TypeScript client, the one a dialling page loads, and is
+ * refused by name; a file naming the client dialled, or none, opens.
+ */
+assert.throws(() => checkDial(dial, view, { ...served, client: "wasm" }, "ts"), /refused: the link dials with client ts, the transport file names "wasm": open the series from the list again/);
+assert.throws(() => checkDial(dial, view, { ...served, client: "ts" }, "wasm"), /refused: the link dials with client wasm, the transport file names "ts"/);
+for (const [client, dialled] of [["ts", "ts"], ["wasm", "wasm"], [undefined, "ts"], [undefined, "wasm"]]) checkDial(dial, view, { ...served, client }, dialled);
+
+/**
  * A transport file that spells the served URL another way, its default port left out or written, or a capital in its host, names the URL
  * dialled: the list's dialling link to it opens.
  */
 for (const wt_url of ["https://h.example/id/62312d7138", "https://h.example:443/id/62312d7138", "https://H.example/id/62312d7138", "https://H.EXAMPLE:4433/id/62312d7138"]) {
   const file = { wt_url, cert_sha256: "" };
-  checkDial(dialOf(link(dialFields(view, trustedPort(file, "h.example"))), "b1-q8", "h.example"), view, file);
+  checkDial(dialOf(link(dialFields(view, dialPort(file, "h.example"))), "b1-q8", "h.example"), view, file);
 }
 
 /** A link to port 443 dials the URL as the browser spells it, the key the series' kept frames are filed under on an ordinary link to `host`. */
 assert.equal(dialOf(link(dialFields(view, 443)), "b1-q8", "h.example").url, "https://h.example/id/62312d7138");
+
+/** A link and a dialling link to one series share its kept frames, whichever way the transport file spells the URL the link dials. */
+for (const wt_url of ["https://h.example:443/id/62312d7138", "https://H.example/id/62312d7138"]) {
+  const d = dialOf(link(dialFields(view, 443)), "b1-q8", "h.example");
+  assert.deepEqual(cacheOf(wt_url, view), cacheOf(d.url, d.meta), wt_url);
+}
 
 /** Two writers of the same object in another key order are the same identity. */
 assert.equal(canonical([1, { q: 8, g: 8, depth: 10 }]), canonical([1, { depth: 10, g: 8, q: 8 }]));

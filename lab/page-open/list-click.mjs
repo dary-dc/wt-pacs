@@ -73,7 +73,7 @@ execFileSync("bash", ["-c", `openssl req -x509 -newkey ec -pkeyopt ec_paramgen_c
   && certutil -A -d sql:${T}/home/.pki/nssdb -n page -t P,, -i ${T}/cert.pem`]);
 const spki = execFileSync("bash", ["-c", `openssl x509 -in ${T}/cert.pem -pubkey -noout | openssl pkey -pubin -outform DER \
   | openssl dgst -sha256 -binary | base64`]).toString().trim();
-// The deploy's layout: no hash in the transport files, so the list writes dialling links (client/viewer/list.js trustedPort).
+// The deploy's layout: no hash in the transport files, so the list writes dialling links (client/viewer/list.js dialPort).
 const out = path.join(T, "out");
 execFileSync("sh", [path.join(ROOT, "scripts/series-root.sh"), studies, out, `https://127.0.0.1:${UDP_IN}/`, ""]);
 // The host's own transport file, as deploy/server-start.sh copies SERIES's.

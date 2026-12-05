@@ -41,7 +41,7 @@ function waysOf(views, meta, port) {
 /**
  * The list's rows from the host's ids and their metadata, in the ids' order: an exact series that AV1 views name is one row,
  * its views and deliveries its links; a level series is never a row; any other id is a row of its own, its id the link.
- * `port`, where the host's certificate is trusted: its transport's, which the views' links carry.
+ * `port`, where a dialling link may carry it (`dialPort`): its transport's, which the views' links carry.
  */
 export function rowsOf(ids, metas, port) {
   const meta = new Map(ids.map((id, k) => [id, metas[k]]));
@@ -81,10 +81,13 @@ export function codeOf(metas) {
   return [...VIEWER_CODE, ...[...decoders].flatMap((d) => DECODER_CODE[d].map((f) => `decode/${f}`))].map((f) => `/client/${f}`);
 }
 
-/** The transport's port where it is this page's host and the browser trusts its certificate (none pinned); else undefined. */
-export function trustedPort({ wt_url, cert_sha256 }, hostname = location.hostname) {
+/**
+ * The port a dialling link carries: the transport's, where it is this page's host, the browser trusts its certificate (none pinned)
+ * and it names the TypeScript client, the one a dialling page loads before the file lands; else undefined.
+ */
+export function dialPort({ wt_url, cert_sha256, client = "ts" }, hostname = location.hostname) {
   const u = URL.canParse(wt_url) ? new URL(wt_url) : null;
-  return !cert_sha256 && u?.protocol === "https:" && u.hostname === hostname ? Number(u.port || 443) : undefined;
+  return !cert_sha256 && client === "ts" && u?.protocol === "https:" && u.hostname === hostname ? Number(u.port || 443) : undefined;
 }
 
 const linkOr = ({ text, href }, q) => (href ? Object.assign(document.createElement("a"), { href: withExtras(href, q), textContent: text }) : text);
@@ -92,7 +95,7 @@ const linkOr = ({ text, href }, q) => (href ? Object.assign(document.createEleme
 const body = globalThis.document?.getElementById("series");
 if (body) {
   try {
-    const [ids, port] = await Promise.all([json("/series/index.json"), json("/wt/dev-transport.json").then(trustedPort, () => undefined)]);
+    const [ids, port] = await Promise.all([json("/series/index.json"), json("/wt/dev-transport.json").then(dialPort, () => undefined)]);
     const metas = await Promise.all(ids.map((id) => json(`/series/${encodeURIComponent(id)}/metadata`)));
     const rows = rowsOf(ids, metas, port);
     const draw = (q) => body.replaceChildren(...rows.map((row) => {

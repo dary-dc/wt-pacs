@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import { codeOf, rowsOf, trustedPort } from "./list.js";
+import { codeOf, rowsOf, dialPort } from "./list.js";
 
 const exact = { modality: "MG", frameCount: 50, width: 2560, height: 3328, bitsStored: 10, signed: false, sourceFingerprint: "0123456789abcdef",
   digests: { algorithm: "xxh3-64", frames: Array(50).fill("fedcba9876543210") } };
@@ -110,10 +110,14 @@ assert.deepEqual(rowsOf(["b1", "b1-level", "b1-q8-g8"], [exact, level, view(8)],
 assert.deepEqual(rowsOf(["b1-q8-g8", "s"], [view(8, 8, "gone"), exact], 4433).map((r) => r.href), [`/?series=b1-q8-g8&${dialling}`, "/?series=s"]);
 
 /** The port is the transport's only where it is the page's own host and no certificate is pinned: the development host's, pinned, gives none. */
-assert.equal(trustedPort({ wt_url: "https://h.example:4433/id/6231", cert_sha256: "" }, "h.example"), 4433);
-assert.equal(trustedPort({ wt_url: "https://h.example/id/6231" }, "h.example"), 443);
-assert.equal(trustedPort({ wt_url: "https://127.0.0.1:4433/", cert_sha256: "ab".repeat(32) }, "127.0.0.1"), undefined);
-assert.equal(trustedPort({ wt_url: "https://other.example:4433/", cert_sha256: "" }, "h.example"), undefined);
-assert.equal(trustedPort({ wt_url: "not a url" }, "h.example"), undefined);
+assert.equal(dialPort({ wt_url: "https://h.example:4433/id/6231", cert_sha256: "" }, "h.example"), 4433);
+assert.equal(dialPort({ wt_url: "https://h.example/id/6231" }, "h.example"), 443);
+assert.equal(dialPort({ wt_url: "https://127.0.0.1:4433/", cert_sha256: "ab".repeat(32) }, "127.0.0.1"), undefined);
+assert.equal(dialPort({ wt_url: "https://other.example:4433/", cert_sha256: "" }, "h.example"), undefined);
+assert.equal(dialPort({ wt_url: "not a url" }, "h.example"), undefined);
+
+/** A transport naming any client but the TypeScript one gives no port: a dialling page loads that client before the file lands (viewer/head.js). */
+assert.equal(dialPort({ wt_url: "https://h.example:4433/id/6231", cert_sha256: "", client: "ts" }, "h.example"), 4433);
+for (const client of ["wasm", "ws", ""]) assert.equal(dialPort({ wt_url: "https://h.example:4433/id/6231", cert_sha256: "", client }, "h.example"), undefined, client);
 
 console.log("list: ok");

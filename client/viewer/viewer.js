@@ -4,7 +4,7 @@ import { now } from "/client/view/clock.js";
 import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
-import { canonical, checkDial, dialOf } from "/client/viewer/dial-link.js";
+import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
 import { cacheText, labelOf, losslessAskable, lastError, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
@@ -71,7 +71,9 @@ let issuedAt = 0;
 const dialled = dial && await dialEarly(dial).catch((e) => ({ refused: `connect: ${e.message}` }));
 const served = await globalThis.viewerMetadata;
 boot.metadata = now();
-const delivery = dialled?.refused ? dialled : await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message }));
+// A link refused is said before its dial's failure, which a stale link may cause.
+const linkRefused = dial && await globalThis.viewerTransportFile.then((f) => checkDial(dial, served, f, lab.transport.client)).then(() => null, (e) => ({ refused: e.message }));
+const delivery = linkRefused ?? (dialled?.refused ? dialled : await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message })));
 if (delivery.refused) {
   dialled?.downloader?.terminate();
   statusEl.textContent = `error: ${delivery.refused}`;
@@ -84,7 +86,6 @@ const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.
 
 /** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
 async function delivered(name, fellBack) {
-  if (dial) checkDial(dial, served, await globalThis.viewerTransportFile);
   const at = deliveryOf(served, name);
   if (!at) return { name, meta: served, transportFile: globalThis.viewerSeries.transport };
   const [m, transport] = await Promise.all([at.metadata, at.transport].map((u) => fetch(u).then((r) => {
@@ -243,10 +244,6 @@ async function dialEarly({ url, meta: m }) {
   await lab.started?.();
   issuedAt = boot.connect = now();
   return View.dial(url, "", opts);
-}
-/** The downloader's cache of the series at `url`; a series re-ingested under other metadata keeps nothing. client/transport/cache.js */
-function cacheOf(url, m) {
-  return { key: new URL(url).href, identity: canonical([m.frameCount, m.digests ?? m.lossy, m.sourceFingerprint]) };
 }
 try {
   if (dialled) await view.connect(dial.url, "", dialled.config, issuedAt, dialled);
