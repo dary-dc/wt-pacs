@@ -1,0 +1,47 @@
+frames 2895, clips 182, series 99; tolerance 2
+
+Frames by class, per stratum:
+cls                            colour  marks   All
+stratum                                           
+b_mode_and_ceus_liver/LOGIQE9    2366    177  2543
+cmb_crc/EPIQ 7C                   256      0   256
+cptac_ucec/S2000                   96      0    96
+All                              2718    177  2895 
+
+Clips by class, per stratum, with the 95 % Wilson interval of each share:
+  b_mode_and_ceus_liver/LOGIQE9 [96 series]: grey 0/160 (0 %, -0-2); grey but for marks 11/160 (7 %, 4-12); colour 149/160 (93 %, 88-96)
+  cmb_crc/EPIQ 7C [2 series]: grey 0/16 (0 %, 0-19); grey but for marks 0/16 (0 %, 0-19); colour 16/16 (100 %, 81-100)
+  cptac_ucec/S2000 [1 series]: grey 0/6 (0 %, 0-39); grey but for marks 0/6 (0 %, 0-39); colour 6/6 (100 %, 61-100)
+
+The 979, weighted by stored form (derived):
+  grey: 0 of 979
+  grey but for marks: 63 of 979
+  colour: 916 of 979
+
+On frames not grey, coloured share (median, p10-p90):
+  b_mode_and_ceus_liver/LOGIQE9: whole 11.20 % (0.80-26.02), inside regions 12.45 % (0.50-31.24)
+  cmb_crc/EPIQ 7C: whole 0.72 % (0.58-4.76), inside regions 0.76 % (0.61-4.91)
+  cptac_ucec/S2000: whole 41.06 % (33.76-48.84), inside regions 55.10 % (40.34-69.92)
+
+Sensitivity, clips by class at each tolerance (all strata):
+   0: grey 0, grey but for marks 0, colour 182
+   1: grey 0, grey but for marks 0, colour 182
+   2: grey 0, grey but for marks 11, colour 171
+   4: grey 0, grey but for marks 15, colour 167
+   8: grey 0, grey but for marks 28, colour 154
+  16: grey 0, grey but for marks 29, colour 153
+
+H1, the header's colour modes against the pixels:
+cls                  colour  grey but for marks
+row_0                                          
+header: colour mode       3                   0
+header: none            168                  11
+
+Value 4 against the pixels:
+cls                                   colour  grey but for marks
+stratum                       value4                            
+b_mode_and_ceus_liver/LOGIQE9 0000       134                   0
+                              0001        12                  11
+                              0011         3                   0
+cmb_crc/EPIQ 7C                           16                   0
+cptac_ucec/S2000              0001         6                   0
