@@ -91,7 +91,7 @@ function watch() {
 function split(step, shown) {
   const a = shown.about ?? {}, s = a.stamps ?? {};
   const total = a.drawn - step.t0;
-  if (!(s.decodeEnd > step.t0)) return { total, paint: total, decodedBefore: true };
+  if (!(s.decodeEnd > step.t0)) return { total, paint: total, decodedBefore: true, fromCache: Boolean(s.cacheRead), decodeEnd: s.decodeEnd };
   const got = s.cacheRead || s.lastByte;
   return {
     total, want: s.ask - step.t0, [s.cacheRead ? "read" : "wire"]: got - s.ask, queue: s.decodeStart - got,
@@ -168,8 +168,10 @@ async function visit(arm, g, cell) {
     if (r.error) throw new Error(r.error);
     const parts = r.steps.map((s) => ({ to: s.to, ...split(s, s.shown) }));
     if (cell === "S") {
-      row.steps = parts.map((p) => ({ to: p.to, total: Math.round(p.total), fromCache: p.fromCache ?? null, decodedBefore: Boolean(p.decodedBefore) }));
-      row.holds = arm === "wire" ? !parts.some((p) => p.fromCache) : parts.some((p) => p.fromCache);
+      // The arm is judged on the frames decoded once the scroll began, prefetched ahead of their step or not.
+      const fresh = parts.filter((p) => !p.decodedBefore || p.decodeEnd > r.steps[0].t0);
+      row.steps = parts.map((p) => ({ to: p.to, total: Math.round(p.total), fromCache: p.fromCache, decodedBefore: Boolean(p.decodedBefore) }));
+      row.holds = fresh.length > 0 && (arm === "wire" ? !fresh.some((p) => p.fromCache) : fresh.some((p) => p.fromCache));
     } else {
       Object.assign(row, parts[0]);
       row.holds = armHolds(arm, parts[0]);
