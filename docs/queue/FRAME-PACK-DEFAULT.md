@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-05 17:26 UTC
-heartbeat: 2026-12-05 18:05 UTC
+heartbeat: 2026-12-05 18:47 UTC
 by: 31hkoosG
-outputs: claude/frame-copy d597cff3c (from f4aee33b5)
+outputs: claude/frame-copy aab3de931 (from f4aee33b5), no PR, not merged
 ## Resume
 2026-12-05 17:28 UTC: done `15e8b0819` on claude/frame-copy: D the default on both routes (`av1.js` init: `pack !== "loop"`), `{"pack":"loop"}` is A; test shows the native branch ran (rows counted through `subarray`), the default via `init`, an unsigned-offset cell; 8 mutants, 7 killed, the module's initial value equivalent (init always sets it). Review m1 closed.
 Next: fixtures building (ingest/tools.sh, lab/av1/fetch_data.sh dbts_b1 dbts_a1 usb_cine, cargo release), then `scripts/demo-series.sh /tmp/series dbts_b1 dbts_a1 usb_cine`, then the run:
@@ -13,3 +13,4 @@ Next: fixtures building (ingest/tools.sh, lab/av1/fetch_data.sh dbts_b1 dbts_a1 
 2026-12-05 17:45 UTC: passes T (`20d1a1c09`) and W (`d597cff3c`) pushed, no error, digests the same. A/A resolves in every cell; D/A decode 0.555 dbts_b1, 0.477 dbts_a1 cut, 0.564 usb_cine, 0.521 on the dav1d route. Pass M (3 rounds x 90 s) running. Next: its rows, then §3.5 results, design line, line doc, gate --quick.
 2026-12-05 17:55 UTC: pass M 8 of 30 rows landed and pushed; running.
 2026-12-05 18:05 UTC: pass M 20 of 30 rows pushed; dbts_b1 D's PSS peak 1.036 x A so far.
+2026-12-05 18:47 UTC: all three passes pushed (`9184d5e76`), §3.5 results and verdict, design Decided row, client line (`aab3de931`): adopted, no regression. Running scripts/gate.sh --quick (needed: fetch_openjph.sh, fetch_xxh3.sh, pip install -r ingest/requirements.txt). Next: the gate's result, then done.
