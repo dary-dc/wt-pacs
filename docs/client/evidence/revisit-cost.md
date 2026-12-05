@@ -96,3 +96,29 @@ T1 to T5 each confirmed or refuted on this host; the share of read in the `cache
 against `memory`; mid-group against keyframe at G = 8; S's count of steps waited and their p90. Scope: one 4-vCPU cloud
 host, headless Chromium, software decode and a software GPU, one relay form, one DBT volume. **Nothing for the phone is
 claimed from it**: §3 holds the phone's command for the owner's next round.
+
+## 2 · Results
+
+*Pending: the run below fills this section.*
+
+## 3 · The phone's command, for the owner's next phone round
+
+Not run here. The same harness drives the phone's Chrome over adb; no relay: the link is the phone's own Wi-Fi, so the
+`wire` arm is the home link, not `LTE`. The page is served on the phone's `127.0.0.1` through `adb reverse` (a secure
+context), WebTransport goes to this machine's Wi-Fi address; each visit clears the origin's OPFS first.
+
+```bash
+# On the laptop, the phone on USB with USB debugging on, Chrome open on it, both on the same Wi-Fi.
+git fetch origin claude/revisit-cost && git checkout claude/revisit-cost
+cargo build --release -p series-server -p pack-series && bash client/transport/ts/build.sh
+[ -f demo-series/dbts_b1-q8-g8.sbnd ] || scripts/demo-series.sh demo-series dbts_b1   # ingest/tools.sh's build first
+adb forward tcp:9222 localabstract:chrome_devtools_remote
+for p in 8770 8771; do adb reverse tcp:$p tcp:$p; done
+HOST=$(ip -4 route get 1.1.1.1 | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}')
+CDP=http://127.0.0.1:9222 HOST=$HOST TREE=. DIR=demo-series GS=1,8 CELLS=K,M,S RUNS=6 \
+  OUT=docs/phone-rows/raw/revisit-cost-$(date -u +%F).jsonl NODE_PATH=$(npm root -g) node lab/revisit-cost/run.mjs
+adb forward --remove-all; adb reverse --remove-all   # and USB debugging off on the phone
+```
+
+About 6 minutes a round (the cloud's pace; a phone may be slower), so 6 rounds take about 40 minutes of the phone,
+plugged in, screen on. The firewall must let UDP 4433, 4434, 4443 and 4444 in from the phone.
