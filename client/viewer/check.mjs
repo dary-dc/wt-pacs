@@ -205,7 +205,8 @@ async function barOnPhones(name, url) {
       const page = new URL(url);
       if (strip) page.searchParams.set("strip", "1");
       await tab.goto(page.href);
-      await tab.waitForFunction(() => /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
+      // The slider shows in the task that wires the touch screen; the status line can read a frame before it.
+      await tab.waitForFunction(() => !document.getElementById("slice").hidden && /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
       const at = `${name}, a touch screen at ${width} × ${height}${strip ? " with ?strip=1" : ""}`;
       say(at, await tab.evaluate(() => document.body.classList.contains("tap")), "the page did not take the touch screen's layout");
       const picture = () => tab.evaluate(async () => {
