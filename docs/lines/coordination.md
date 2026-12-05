@@ -18,6 +18,8 @@ A new queue file is added here, not to the workers' prompts.
 running are stalled and resumed by the procedure (FULL-SCREEN-CHECK-FIX first, MIDDLE-PHONE-BENCH-REVIEW next). The usage until
 12-08 04:00 goes to what was pending (Amendment 21); both queues close 12-09 23:59.
 
+**RELEASE-1204-REVIEW done 2026-12-05 17:05 UTC, no blocker** (`docs/queue/RELEASE-1204-REVIEW.md`; the gate whole green on a fresh clone, 8 tours of the deploy image, mutants re-run): PR 493 at `abc59e2c7` waits only for the owner's "merge #493".
+
 **Next, in order**: RELEASE-1204-REVIEW, then "merge #493" asked of the owner (§Resume 2026-12-04 item 3 holds the steps); Amendment
 21's rows (LOSSLESS-BACK-M2, PHONE-SCREEN-DEFECTS, FRAME-PACK-DEFAULT, PR450-OPEN-POINTS, then RELEASE-1207 gathering the reviewed
 branches for the release after); `docs/queue-2026-12-05.md`; Amendment 5's rows.
