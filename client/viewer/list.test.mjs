@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import { codeOf, rowsOf } from "./list.js";
+import { codeOf, rowsOf, trustedPort } from "./list.js";
 
 const exact = { modality: "MG", frameCount: 50, width: 2560, height: 3328, bitsStored: 10, signed: false, sourceFingerprint: "0123456789abcdef",
   digests: { algorithm: "xxh3-64", frames: Array(50).fill("fedcba9876543210") } };
@@ -101,5 +101,19 @@ for (const meta of [view(8), exact, undigested]) {
   assert.deepEqual(linked.filter((f) => !codeOf([meta]).includes(f)), []);
   assert.deepEqual(codeOf([meta]).filter((f) => !codeOf([]).includes(f) && !linked.includes(f)), []);
 }
+
+/** Where the host's transport is trusted, each AV1 view's link dials at once (viewer/dial-link.js); the exact series' and the preview's never do. */
+const dialling = "port=4433&n=50&size=2560x3328&bits=10&lossy=8.8.10&fp=0123456789abcdef";
+assert.deepEqual(rowsOf(["b1", "b1-level", "b1-q8-g8"], [exact, level, view(8)], 4433)[0].ways.map((w) => w.href), [
+  `/?series=b1-q8-g8&${dialling}`, "/?series=b1-q8-g8&delivery=exact", "/?series=b1-q8-g8&delivery=level",
+]);
+assert.deepEqual(rowsOf(["b1-q8-g8", "s"], [view(8, 8, "gone"), exact], 4433).map((r) => r.href), [`/?series=b1-q8-g8&${dialling}`, "/?series=s"]);
+
+/** The port is the transport's only where it is the page's own host and no certificate is pinned: the development host's, pinned, gives none. */
+assert.equal(trustedPort({ wt_url: "https://h.example:4433/id/6231", cert_sha256: "" }, "h.example"), 4433);
+assert.equal(trustedPort({ wt_url: "https://h.example/id/6231" }, "h.example"), 443);
+assert.equal(trustedPort({ wt_url: "https://127.0.0.1:4433/", cert_sha256: "ab".repeat(32) }, "127.0.0.1"), undefined);
+assert.equal(trustedPort({ wt_url: "https://other.example:4433/", cert_sha256: "" }, "h.example"), undefined);
+assert.equal(trustedPort({ wt_url: "not a url" }, "h.example"), undefined);
 
 console.log("list: ok");

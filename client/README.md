@@ -666,6 +666,10 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   SEVERAL-SERIES-FIX). `server/dev-server.py --series-dir` and the web image (`EVERY_SERIES`,
   [`deploy/README.md`](../deploy/README.md) §Several series) serve them alike; `viewer/series-check.mjs`, run by the
   gate, opens two series of one host and one of another.
+* **A dialling link.** Where the host's certificate is trusted (no hash in its transport file), the list's link to an AV1
+  view carries the six fields the dial needs (`viewer/dial-link.js`): the page dials its own host before the metadata
+  and the transport file land, and refuses the series by name if, once they land, the file's `wt_url` is not the URL
+  it dialled or the metadata is not what the link said; any other link opens as above ([`docs/client/evidence/open-dial-first.md`](../docs/client/evidence/open-dial-first.md)).
 * **Frames.** Decoded frames are kept in memory by index. Behind them the downloader keeps each frame's coded bytes
   once its decode did not fail (`transport/cache.js`, *built 2026-12-01*,
   [`docs/client/evidence/cache-plan.md`](../docs/client/evidence/cache-plan.md) §11): a file a frame in OPFS, their
