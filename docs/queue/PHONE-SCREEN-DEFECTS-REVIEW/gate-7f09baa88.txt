@@ -1,0 +1,12 @@
+355:GATE OK in 607 s; skipped:
+356:  SKIPPED: DICOM to .sbnd needs ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt
+357:  SKIPPED: optimal quality's test needs ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt
+358:  SKIPPED: the decoders' rebuild and the three absence checks (--quick): the committed builds were checked against their manifests alone
+359:  SKIPPED: the native decode needs ingest/tools.sh's build (INGEST_BUILD=...)
+360:  SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+361:  SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
+362:  SKIPPED: the stacks end to end need the fetched usb_cine, usb_cine_rgb and dbts_a1 (OUT=$DATA lab/av1/fetch_data.sh, docs/FIXTURES.md §Stacks end to end), ingest/tools.sh's build and the browser
+363:  SKIPPED: the two ingests compared need ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt
+364:  SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)
+365:  SKIPPED: the web host's check (deploy/check_equivalence.sh --local) — no nginx
+366:gate rc=0
