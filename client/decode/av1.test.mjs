@@ -185,7 +185,7 @@ const { parsePayload } = await import("./av1-payload.js");
         const heap = bits > 8 ? new Uint16Array(6 * 4) : new Uint8Array(6 * 4);
         for (let i = 0; i < heap.length; i++) heap[i] = (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) % max;
         // Each read logged by its picture: the two passes read every top sample before any low one.
-        const logged = new Proxy(heap, { get: (a, k) => (typeof k === "string" && /^\d+$/.test(k) && reads.push(which), a[k]) });
+        const logged = new Proxy(heap, { get: (a, k) => (typeof k === "string" && /^\d+$/.test(k) && reads.push(which), typeof a[k] === "function" ? a[k].bind(a) : a[k]) });
         return { heap: logged, offset: 0, stride: 6 };
       });
       return { width: 5, height: 4, bits, planes };
@@ -581,8 +581,42 @@ else {
 }
 
 /**
- * Every frame is copied into a buffer of its own, whatever a config's retired `reuseCopyBuffer` says, and reads back its
- * own samples through sizes and depths that change; a split frame's top and low never share one.
+ * The native pack, the default (`init` with no `pack`; `"loop"` turns it off), places every unsplit frame as place() does, sample
+ * for sample and its range, at 8 and 10 bits, a plane with a stride wider than the picture and an offset into its heap, and is the
+ * branch taken there (a row a native copy); a signed, offset or split frame is placed by place(), with no native copy.
+ */
+{
+  const { begin, end, packNatively } = await import("./av1-frame.js");
+  const av1 = await import("./av1.js?native-pack");
+  const cells = [];
+  for (const [bits, signed, split, unsignedOffset] of [[8, false, 0, 0], [10, false, 0, 0], [10, true, 0, 0], [12, false, 2, 0], [10, false, 0, 4]]) {
+    const [w, h, stride, at] = [7, 5, 9, 3];
+    const Heap = bits > 8 ? Uint16Array : Uint8Array;
+    const heap = new Heap(at + stride * h);
+    for (let i = 0; i < heap.length; i++) heap[i] = (i * 37 + 11) % (1 << (bits - split));
+    const low = new Uint8Array(w * h).map((_, i) => (i * 5) % (1 << split));
+    const payload = { bits, depth: bits - split, split, signed, rct: false, offset: signed ? 1 << (bits - 1) : unsignedOffset };
+    const pic = { width: w, height: h, bits: bits - split, planes: [{ heap, offset: at, stride }] };
+    const lowPic = split ? { width: w, height: h, bits: 8, planes: [{ heap: low, offset: 0, stride: w }] } : null;
+    let copies = 0;
+    heap.subarray = (...a) => (copies++, Heap.prototype.subarray.apply(heap, a));
+    const run = async (on) => {
+      await av1.init(on ? {} : { pack: "loop" }, async () => ({}));
+      copies = 0;
+      const r = end(begin(pic, payload), lowPic);
+      return [JSON.stringify([Array.from(new Uint8Array(r.pixels)), r.range]), copies];
+    };
+    const [[native, rows], [loop, none]] = [await run(true), await run(false)];
+    cells.push(native === loop && rows === (signed || split || unsignedOffset ? 0 : h) && none === 0);
+  }
+  packNatively(true);
+  check(cells.every(Boolean), `native pack: every sample and the range as place() gives them (${cells})`);
+}
+
+/**
+ * Every frame reads back its own samples through sizes and depths that change, its copy buffer new every frame by default
+ * and, under the lab's `copyBuffer: "kept"`, kept from the largest frame released on; a buffer a picture still views is never
+ * written, and a split frame's top and low never share one.
  */
 {
   const { PROBES } = await import("./av1-probe.js");
@@ -616,9 +650,9 @@ else {
   const samples = (p) => Array.from({ length: p.width * p.height }, (_, i) => p.planes[0].heap[p.planes[0].offset + Math.floor(i / p.width) * p.planes[0].stride + (i % p.width)]);
   const want = ({ w, h, bits, seed }) => Array.from({ length: w * h }, (_, i) => (seed + i * 7) % (1 << bits));
   const shapes = [{ w: 6, h: 4, bits: 8, seed: 1 }, { w: 9, h: 7, bits: 8, seed: 2 }, { w: 5, h: 3, bits: 8, seed: 3 }, { w: 4, h: 2, bits: 10, seed: 4 }, { w: 6, h: 4, bits: 10, seed: 5 }];
-  for (const reuse of [false, true]) {
-    const wc = await import(`./av1-webcodecs.js?reuse-${reuse}`);
-    await wc.init({ reuseCopyBuffer: reuse });
+  for (const kept of [false, true]) {
+    const wc = await import(`./av1-webcodecs.js?kept-${kept}`);
+    await wc.init({ copyBuffer: kept ? "kept" : undefined });
     into.length = 0;
     let gen = 0;
     const reads = [];
@@ -627,17 +661,26 @@ else {
       const layout = s.bits > 8 ? "g10" : "g8";
       const p = await wc.picture(unit(layout), { key: true, gen: gen++, index: 0 }).then((pic) => pic, (e) => e);
       reads.push(p instanceof Error ? p.message : JSON.stringify(samples(p)) === JSON.stringify(want(s)) && p.bits === s.bits);
+      p.release?.();
     }
-    check(reads.every((r) => r === true), `reuse ${reuse}: every frame reads back its own samples through a smaller, larger, odd-sized and 10-bit frame (${reads})`);
+    check(reads.every((r) => r === true), `kept ${kept}: every frame reads back its own samples through a smaller, larger, odd-sized and 10-bit frame (${reads})`);
     // Frame 1 is the largest (103 B, odd): the buffer grows there and is kept for every frame after it, 10-bit ones included.
-    const same = into.map((b, i) => i > 0 && b === into[i - 1]);
-    check(same.every((s) => !s), `reuse ${reuse}: the copy buffer is new every frame (${same})`);
+    const same = into.map((b, i) => i > 0 && b === into[i - 1]).join();
+    check(same === (kept ? "false,false,true,true,true" : "false,false,false,false,false"), `kept ${kept}: the copy buffer ${kept ? "kept from the largest frame on" : "new every frame"} (${same})`);
     into.length = 0;
     shape = shapes[0];
-    await Promise.all([wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 }), wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 }, "low")]);
-    await Promise.all([wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 }), wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 }, "low")]);
+    const held = await wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 });
+    shape = { ...shapes[0], seed: 9 };
+    const next = await wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 });
+    check(into[0] !== into[1] && JSON.stringify(samples(held)) === JSON.stringify(want(shapes[0])), `kept ${kept}: a picture not yet released keeps its samples, the next frame copied elsewhere`);
+    held.release();
+    next.release();
+    into.length = 0;
+    shape = shapes[0];
+    await Promise.all([wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 }), wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 }, "low")]).then((ps) => ps.forEach((p) => p.release()));
+    await Promise.all([wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 }), wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 }, "low")]).then((ps) => ps.forEach((p) => p.release()));
     const [t1, l1, t2, l2] = into;
-    check(t1 !== l1 && t2 !== l2 && t1 !== l2 && l1 !== t2, `reuse ${reuse}: a split frame's top and low are copied into buffers of their own`);
+    check(t1 !== l1 && t2 !== l2 && t1 !== l2 && l1 !== t2, `kept ${kept}: a split frame's top and low are copied into buffers of their own`);
   }
   delete globalThis.VideoDecoder;
   delete globalThis.EncodedVideoChunk;

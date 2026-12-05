@@ -205,7 +205,7 @@ function status() {
 
 const options = lab.opts;
 const decoder = options.decoder ?? (meta.codec === "av1"
-  ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
+  ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, copyBuffer: options.copyBuffer, pack: options.pack, ...(await builds.dav1d) }
   : { ...(await builds.openjph), levels });
 // By entry: a level series' level pictures have none, its wholes their frame's.
 const digests = meta.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...meta.digests.frames] : meta.digests.frames;
