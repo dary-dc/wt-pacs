@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-04 19:27 UTC
-heartbeat: 2026-12-05 17:20 UTC
+heartbeat: 2026-12-05 16:14 UTC
 by: GLiWJakp
-outputs: findings in PR 489's body (pending)
+outputs: findings in PR 489's body (§Review, MIDDLE-PHONE-BENCH-REVIEW, 2026-12-05); rows `docs/queue/MIDDLE-PHONE-BENCH-REVIEW/dbts_b1-cloud-review.json`; MIDDLE-PHONE-BENCH-FIX and -FIX-REVIEW appended. Not merged.
 ## Resume
 Resumed 2026-12-05 16:12 UTC by GLiWJakp (stalled since 12-04 19:28): B1 and S1 above stand as found; redoing the container-local runs (tests, mutants, fixtures, the page once), then PR 489's body.
 Claimed. Next: check out claude/middle-phone-bench (9ac76b6e6), read the diff against c89370d70, re-run round_headless.sh --static, the plan's test and its mutants, build dbts_b1 and dbts_b1-q8-g8, run the page once, write findings into PR 489's body.
@@ -12,3 +12,10 @@ Running (background): ingest/tools.sh into /home/user/ingest-build, lab/av1/fetc
 Progress 16:24 (GLiWJakp): B1 re-derived from `MIDDLE-PHONE-BENCH/dbts_b1-cloud.json`: split-2's view, three repetitions, 10.9 / 10.9 / 11.3 fps on its own span against 9.2 / 9.2 / 9.1 over the window both sets decode in (the view alone for its last 1.6-1.9 s); split-1's sets end within 0.1 s, no bias. The plan's test green. Next: ingest/tools.sh build to /home/user/ingest-build (background), then round_headless.sh --static with BUILD=/home/user/ingest-build and mutants, then PR 489's body.
 Progress 16:40 (GLiWJakp): the plan's five rule mutants killed (saturation band, drift bound, drift against every repetition, the dead rule; S1's stricter *better* also fails the test, whose own *better* case has HTJ2K at half its alone rate: S1 confirmed). Draft findings: B1, S1, S2 (rows saved only at the end), m1 (`platformVersion` beyond round-2's list), m2 (the view's clock 52-58 ms ahead in split arms, HTJ2K's copy). One page without reloads: acceptable with S2. Build of ingest/tools.sh running; then round_headless.sh --static, the PR body.
 Progress 17:20 (GLiWJakp): `round_headless.sh --static` green on `9ac76b6e6` (8 claims, the ?mutate=1 run failing every HTJ2K set), after `pip install meson` and `-r ingest/requirements.txt` in this container. MIDDLE-PHONE-BENCH-FIX and -FIX-REVIEW appended (`d27db6d34`). Running: `fetch_data.sh dbts_b1` into /home/user/fixtures and the two ingest lines (container-local; a resume redoes them), then the page once on them, then PR 489's body.
+Correction: the heartbeats written 16:40 and 17:20 were ahead of the clock (`date -u` read 16:13 after them); this one is from `date -u`.
+
+## Result
+
+One blocker. **B1**: a split arm's two sets are each timed over their own span, so the set that ends last is read partly alone: split-2's view 10.9-11.3 fps on its own span against 9.1-9.2 in the window both decode in (PR's rows), 9.5-11.1 against 7.8-9.2 in this review's; split-1's HTJ2K too here (10.0 / 9.7 against 9.2 / 8.5). Should fix: **S1** *better* passes with HTJ2K at half its rate (the test's own case); **S2** rows saved only at the end; **S3** the drift rule's baseline is the page's first arm, warm-up included (ratios 0.91 and 0.84: the page speeds up, so heat up to that size reads as none). Minor: m1 `platformVersion` beyond round-2's list; m2 the view's clock 52-58 ms ahead in split arms. Held: `held.js` is cell 1's timing moved unchanged; one page without reloads acceptable with S2 and S3. Re-run: plan test and five mutants killed; `round_headless.sh --static` 8 claims hold; `dbts_b1` built (the PR's sizes) and the page run once, 34 arms, none failed, verdicts *partial* as the PR's. Fixtures: `dbts_b1` and its Q 8 G 8 view, the synthetic pair; headless Chromium 158, 4-core cloud host saturated by a split arm: nothing here is a phone number. Docker decoders' rebuild and the whole gate not run.
+
+For the owner: the test page for a rented phone times each kind of decoding correctly alone, but when the preview and the lossless frames decode together it lets one side run alone at the end and counts it as together, flattering it by up to a fifth; its heat check also compares against the slow first test. The fix is arithmetic on rows already recorded, queued as MIDDLE-PHONE-BENCH-FIX. Nothing in the product changes.
