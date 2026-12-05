@@ -314,7 +314,8 @@ timed.*
 **In short.** Today a frame whose digest does not match is decoded once more on the other path. If that one
 matches, it is shown; if not, it is delivered marked `false`, and the viewer paints it under a red *NOT EXACT* banner
 (`client/viewer/viewer.js`, `repaint`). That is *mark*, where §2.3 recommended *block*; which one is the owner's call
-(*Block or mark*, below). Four gaps are left. Without a cache, re-fetching never helps, but a digest of the coded bytes would say
+(*Block or mark*, below). *Corrected 2026-12-05*: the owner chose *block* on 2026-11-14, built 2026-12-05: the frame is
+withheld, the slice cleared and marked *NOT EXACT — <reason>, not shown* (`client/view/controller.js` `take`). Four gaps are left. Without a cache, re-fetching never helps, but a digest of the coded bytes would say
 whether the store or the decoder is at fault. A frame with no second path (AV1 on WebKit, 12-bit streams, groups)
 has no recovery. Reporting is not built, and as written in §5 it would carry an identifier that DICOM's
 de-identification profile replaces. A cache, when there is one, must hold only verified frames and must be able to

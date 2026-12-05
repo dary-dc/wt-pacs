@@ -59,7 +59,7 @@ test("a paint's own end times the frame's first paint", async () => {
 
 /** Every paint's `shown` carries its draw from the dial's issue, the view's as well as the exact frame's; the first exact stamp stays the exact one's. */
 test("each paint's shown event carries its draw time", async () => {
-  const lossyFrame = (i) => ({ ...frame(i), info: { ...frame(i).info, exact: false } });
+  const lossyFrame = (i) => ({ ...frame(i), info: { ...frame(i).info, exact: "unchecked" } });
   const { c, events } = rig({ paint: () => ({ uploaded: true, drawn: 1500 }) });
   c.issuedAt = 1000;
   c.take(lossyFrame(0));
@@ -329,6 +329,40 @@ test("a withheld current frame paints nothing in its place", async () => {
   assert.deepEqual(events.filter(([t]) => t === "withheld").at(-1)[1], { i: 1, reason: "a depth cut's frame decoded at 16 bits" });
   await c.show(1);
   assert.equal(painted.at(-1).f, null, "a step back onto it clears again");
+});
+
+/** A frame whose check read false is never painted, on any delivery: the slice clears, its withheld event says why, and no want asks it again. docs/client/design.md §Rules */
+test("a frame checked false is withheld, never painted", async () => {
+  const wants = [];
+  const { c, painted, events } = rig({ held: [0], wants });
+  c.show(0);
+  await c.repaint();
+  c.show(1);
+  const bad = frame(1);
+  bad.info.exact = false;
+  bad.info.reason = "htj2k gave 1, not 2";
+  let acked = false;
+  bad.ack = () => (acked = true);
+  c.take(bad);
+  assert.equal(painted.at(-1).f, null, "the slice clears as it arrives");
+  await new Promise((r) => setTimeout(r));
+  assert.ok(acked, "its buffer handed back");
+  assert.equal(c.store.has(1), false, "not stored");
+  assert.ok(painted.every(({ f }) => f?.info !== bad.info), "never reaches the painter");
+  assert.deepEqual(events.filter(([t]) => t === "withheld").at(-1)[1], { i: 1, reason: "htj2k gave 1, not 2", exact: false });
+  assert.deepEqual(events.filter(([t]) => t === "failed").at(-1)[1], { scope: "frame", i: 1, reason: "not exact: htj2k gave 1, not 2, not shown" });
+  assert.equal(c.seen.inexact, 1, "counted as not exact");
+  c.show(2);
+  c.show(1);
+  assert.ok(wants.every((w) => !w.split(",").includes("1") || w === wants[0]), `not asked again (${wants})`);
+});
+
+/** A frame checked true takes the same path as before: stored, painted, no withheld event. */
+test("a frame checked true is stored and painted", async () => {
+  const { c, painted, events } = rig({ held: [0] });
+  await c.show(0);
+  assert.equal(painted.at(-1).f, c.store.get(0));
+  assert.equal(events.filter(([t]) => t === "withheld").length, 0);
 });
 
 /** The ledger hands a lab harness the fill's time once every frame is here and none before, and each frame's reads and decode end. */
