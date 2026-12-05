@@ -69,6 +69,10 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
    none breast; the sound colour stills are mostly grey with a colour box. Recommended, provisional: an achromatic check
    (grey stored as colour gets today's grey view) and 4:2:0 for real colour, after one measurement (forms 4:2:0 and
    4:4:4 on `usrgb_*`, and a pixel count over the archive). `docs/queue/COLOUR-VIEW-OPTIONS.md` on `claude/work-ledger`.
+   The pixel count (row COLOUR-PIXELS, 2026-12-05, *measured*, 182 sampled clips of the 979): **none grey in truth**; 7 % of
+   the GE clips grey but for coloured marks; the rest carry colour, mostly a contrast study's gold map, a faint tint on
+   B-mode, or Doppler. The header's mode bits do not predict it, so a grey check must read pixels; the achromatic shortcut
+   applies to no clip sampled. `docs/queue/COLOUR-PIXELS.md` on `claude/work-ledger`.
 
 ## Decisions (the owner's)
 

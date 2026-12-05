@@ -1,6 +1,6 @@
 # Lists every US instance of the three collections whose clips are labelled colour, and reads each header
 # up to the pixel data: labels only, no pixel byte is fetched. Output: headers.jsonl.
-import concurrent.futures as cf, io, json, re, sys, urllib.request
+import concurrent.futures as cf, io, json, re, sys, urllib.parse, urllib.request
 import duckdb, idc_index_data, pydicom
 
 COLLECTIONS = ("b_mode_and_ceus_liver", "cmb_crc", "cptac_ucec")
@@ -71,5 +71,4 @@ def main(out):
 
 
 if __name__ == "__main__":
-    import urllib.parse
     main(sys.argv[1])
