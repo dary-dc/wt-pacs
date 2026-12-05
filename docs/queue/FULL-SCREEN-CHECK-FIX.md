@@ -1,9 +1,14 @@
 state: started
 started: 2026-12-04 18:08 UTC
-heartbeat: 2026-12-05 16:15 UTC
+heartbeat: 2026-12-05 16:16 UTC
 by: 4pFFyFcc (resumed 2026-12-05 15:46 UTC; first by SzJmyAt8)
 outputs: claude/full-screen-check-fix 091b67a29 (one commit on claude/release-2026-12-04 c299b0c32); runs in docs/queue/FULL-SCREEN-CHECK-FIX/
 ## Resume
+2026-12-05 16:16 UTC, 4pFFyFcc: on 091b67a29, fix-idle.log 30 of 30, fix-load.log 28 of 30. The full-screen tap passed every run; runs 7 and 13
+(412 × 915, strip and not) failed earlier, on the first tap ("a tap on the picture did not show the panel"), the rest of that size following
+from it. Not the tap's length: Playwright's tap gives the page one time stamp for down and up even with a 600 ms handler (probe). Now: the page
+instrumented (pointer events and the bar's class, times), --phones looped under 3 busy cores until it fails (scratchpad probe/hunt.sh: the
+addInitScript log printed at the first tap's failure). Next: the cause, forced both ways, a fix, 60 runs again, mutants, result.
 Resumed 2026-12-05 15:46 UTC as a stalled row (last heartbeat 12-04 18:50): the two fix runs next, as below.
 Done so far: on c299b0c32, idle 30 of 30 pass, loaded 27 of 30 (runs 4, 19, 25 fail: page.tap #full times out, check.mjs:292,
 the panel hidden). Cause: the panel goes 5 s after its last touch (screen.js panelOn); check.mjs taps the picture twice blind
