@@ -133,7 +133,8 @@ and nginx has no QUIC upstream, so the browser dials it directly, as in developm
 move because of anything here. TCP 4433 carries the WebSocket fallback, which `compose.host.yml` turns on (`--websocket`); without that
 override `server-start.sh` passes no `--websocket`, so nothing answers there unless the `server` service is given `command: ["--websocket"]`. A page
 chooses it with `?client=ws` (an optimal-quality series' exact frames too, so `exact` needs the flag as well), and only on a certificate the browser trusts: a WebSocket cannot pin the dev
-certificate's hash ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client).
+certificate's hash ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client). UDP 4433 offers `h3` alone: the paused native client's
+`wt-pacs/1` needs `--raw-quic`, which nothing here passes ([`../docs/WIRE.md`](../docs/WIRE.md) §The raw QUIC mapping).
 
 ## Run it, on one host
 

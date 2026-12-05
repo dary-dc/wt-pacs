@@ -139,7 +139,7 @@ try {
     fs.mkdirSync(out);
     const port = 30000 + Math.floor(Math.random() * 20000);
     const server = start(`${BIN}/series-server`, ["--port", port, "--bind", "127.0.0.1", "--series", `${frames}/series.sbnd`,
-      "--cert-pem", `${T}/cert.pem`, "--key-pem", `${T}/key.pem`].map(String));
+      "--cert-pem", `${T}/cert.pem`, "--key-pem", `${T}/key.pem`, "--raw-quic"].map(String));
     await line(server, "wt_url=");
     const window = start(`${BIN}/native-window`, ["--url", `https://127.0.0.1:${port}/`, "--cert-sha256", hash,
       "--bundle", `${frames}/series.sbnd`, ...(read ? ["--check", out] : []), ...flags.map(String)], { DISPLAY: display });

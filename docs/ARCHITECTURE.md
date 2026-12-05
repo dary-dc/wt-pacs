@@ -39,7 +39,7 @@ flowchart LR
     files["/ , /client/ , /series/metadata , /wt/dev-transport.json"]
   end
   subgraph srv["series-server :4433, the AV1 view (tokio, multi-thread)"]
-    conn["a task a QUIC connection, ALPN h3 or wt-pacs/1"] --> asks["ask reader task (control stream)"]
+    conn["a task a QUIC connection, ALPN h3, or wt-pacs/1 under --raw-quic"] --> asks["ask reader task (control stream)"]
     asks --> plan["planner: up to 8 asks in hand;<br/>any message ends a running fill"]
     plan --> read["read path: preadv2(RWF_NOWAIT), misses to spawn_blocking;<br/>tiles: an io_uring ring of depth 4 on first miss"]
     read --> pool["frame pool (64 spare buffers kept for reuse)"] --> link["link: head, then body, on one shared uni stream"]
