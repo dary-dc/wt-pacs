@@ -31,7 +31,8 @@ document.body.classList.toggle("strip", q.get("strip") === "1");
 const tapMode = matchMedia("(pointer: coarse)").matches;
 document.body.classList.toggle("tap", tapMode);
 // Seen whenever the strip is, not only with the panel: over the strip, out of the bar.
-if (tapMode) document.body.append(document.getElementById("counts"));
+const countsEl = document.getElementById("counts");
+if (tapMode) document.body.append(countsEl);
 // Only a host of several series opens one by `?series=`, and its `/` is their list.
 document.getElementById("list").hidden = !q.has("series");
 document.getElementById("list").href = withExtras("/", q);
@@ -119,13 +120,16 @@ let userVoi = null;
 let pose = FIT;
 let invert = false;
 let view = null;
-// The folded bar's height, for index.html's phone layout; unfolded, the bar lies over the picture.
-if (!tapMode) new ResizeObserver(() => {
-  if (barEl.classList.contains("unfolded")) return;
+/** Sets a height index.html's layout takes from the picture, and resizes the view if the picture's room changed. */
+function makeRoom(name, element) {
   const before = canvas.clientHeight;
-  document.body.style.setProperty("--bar", `${barEl.getBoundingClientRect().height}px`);
+  document.body.style.setProperty(name, `${element.getBoundingClientRect().height}px`);
   if (canvas.clientHeight !== before) view?.resize(size());
-}).observe(barEl);
+}
+// The folded bar's height, for index.html's phone layout; unfolded, the bar lies over the picture.
+if (!tapMode) new ResizeObserver(() => barEl.classList.contains("unfolded") || makeRoom("--bar", barEl)).observe(barEl);
+// On a touch screen the counts' row, however many lines it wraps to, lies between the strip's line and the panel.
+else new ResizeObserver(() => !countsEl.clientHeight || makeRoom("--counts", countsEl)).observe(countsEl);
 const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, metrics: null, sending: false, asked: false, polled: false };
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
 
@@ -262,7 +266,7 @@ if (q.get("metrics") === "1") {
 }
 
 // `?strip=1`: the window live; off, its module is not even loaded.
-if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), document.getElementById("counts"), barEl, view));
+if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), countsEl, barEl, view));
 
 /** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
 async function connectExact() {

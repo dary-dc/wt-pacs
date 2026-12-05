@@ -42,8 +42,14 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   **The owner's answers**, by hand: the version accepted; the panel's 5 s right; the scroll under a mirrored screen slower "possibly a bit,
   but unnoticeable". *Seen on the phone* by a script, before the numbers and the counts were reworked: the strip's line turns from memory to
   cache behind the reader, and a page opened again shows the kept slices at once. **Green**: the full gate on `e981d67e4`, 60 steps
-  (`claude/work-ledger:docs/queue/LIST-PHONE-GATE.md`). **Not tried**: an iPhone, a tablet, Firefox on a phone, the counts' row at 320 px
-  with three-digit counts (it may wrap over the picture). **Known**: unfolded, the counts' second line covers the foot of *report*. **Reviewed**
+  (`claude/work-ledger:docs/queue/LIST-PHONE-GATE.md`). **Not tried**: an iPhone, a tablet, Firefox on a phone. **Known until 2026-12-05**,
+  and worse than written: at 320 px the counts wrapped to two lines even folded, three-digit counts or not, and spelled out at 360
+  and 412 px too; their second line covered the panel's buttons (*report* among them) and the picture's last 20 px. **Corrected** by
+  PHONE-SCREEN-DEFECTS (`claude/phone-screen-defects`, 2026-12-05; headless Chromium, touch emulated, a 515-frame copy of the
+  contract's grey frame): the counts take the lines they wrap to and the picture and the panel end above them (`--counts`), one
+  resize at 320 px when their first text comes, none during a fill; `?metrics=1`'s wrap (`445a01d5e`) gives the desktop's box
+  unchanged at 800, 1024 and 1600 px and keeps a long line clear of the slider; `check.mjs --phones` claims both. Rows:
+  `claude/work-ledger:docs/queue/PHONE-SCREEN-DEFECTS/`. **Reviewed**
   blind and merged into `claude/release-2026-12-04` (LIST-PHONE-REVIEW): a long id widened a phone's list past its screen and the
   list's buttons and checkboxes were 36 px to touch, both fixed in `client/viewer/list.html`; a phone turned on its side still gets the
   desktop's table, as before the branch.

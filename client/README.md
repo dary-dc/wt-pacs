@@ -733,8 +733,9 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
     painted; *NOT EXACT*, *no digest* and the level mark under it, `?metrics=1` under them; the quality label top right; the slider. `?overlay=1`
     is bottom left, unseen while the panel is shown.
   * **No gesture zooms the page**: `touch-action: none` on the page, not the canvas alone; taps still press.
-  * **The strip's line** (`?strip=1`) is fixed along the bottom edge, 8 px, its counts in the 20 px above it: the picture ends over both,
-    28 px from the bottom, panel or not, and the panel lies above them; **the report's question** sits at a fixed
+  * **The strip's line** (`?strip=1`) is fixed along the bottom edge, 8 px, its counts above it on as many 20 px lines as they wrap to
+    (two at 320 px; spelled out, two up to 412 px): the picture ends over both, panel or not, and the panel lies above them
+    (`--counts`, their height, set by `viewer.js`, so a second line covers neither); **the report's question** sits at a fixed
     place above where the panel shows, and waits unseen while the panel is shown, which can be taller.
   * Not built: the first visit's hint, "tap the picture for its controls"; a label over the picture while one finger moves window
     and level (the finger button, in the panel, says it).
@@ -746,7 +747,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   (`--bar`, its height, set by `viewer.js` while folded; unfolded, the bar lies over the picture as before). A series with an exact one
   keeps the *lossless* button's place while the button is hidden (`body.paired`, set as the page starts, from the series' own
   metadata, whatever the pair's check later says), so neither passing a slice asked lossless nor the check settling moves the picture. Wider, the bar is one line as before. On a touch screen the bar is the panel above instead.
-* **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
+* **`?metrics=1`**, off by default: a live panel, top left, its lines wrapped short of the slider (on a desktop the box is the same as unwrapped, the lines being shorter than the screen), polled once a second (`view.metrics()`, to the controller
   in the view worker). The window: how many frames lie decoded in a row ahead of the reader, in the reading direction,
   and how many behind (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the mean
   wire, decode and paint times, a frame's wire time from its ask or from any frame's last byte,
