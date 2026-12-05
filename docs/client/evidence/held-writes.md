@@ -64,7 +64,7 @@ counted.
 Fixtures: `dbts_b1-q8-g8` (the AV1 view of `dbts_b1` at Q 8, groups of 8, 50 frames of 2560 × 3328) and its exact
 series (HTJ2K, `?delivery=exact`), both from `scripts/demo-series.sh`. Two links: **loopback**, and the **`LTE` form**
 of `lab/scripts/link_impair.py` (19 ms one way, 50 Mbit/s, a 3 300-packet queue, 0.1 % loss), on both planes, as
-`lab/revisit-cost/run.mjs`. One visit is one fresh headless Chromium (an empty OPFS), 1024 × 768; the browser on
+the revisit harness on `claude/revisit-cost`. One visit is one fresh headless Chromium (an empty OPFS), 1024 × 768; the browser on
 cores 0–2, the relay on core 3 at real-time priority.
 
 | cell | what happens | recorded | arms |
