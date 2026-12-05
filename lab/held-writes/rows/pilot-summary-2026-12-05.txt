@@ -1,0 +1,14 @@
+block              measure  held(n)        done(n)        AA(n)          done/held  AA/held  bound  verdict
+loopback view      firstMs  382 (6)        394 (6)        402 (6)        1.031      1.054    0.100  no difference
+loopback view      fillMs   1559 (6)       1637 (6)       1534 (6)       1.050      0.984    0.100  no difference
+loopback view      waitingPeak MB: held 7.4, done 0.7, AA 7.4; frames on disk after 3 s: held 16, done 16
+loopback exact     firstMs  319 (6)        336 (6)        305 (6)        1.053      0.958    0.100  no difference
+loopback exact     fillMs   507 (6)        543 (6)        517 (6)        1.071      1.020    0.100  no difference
+loopback exact     waitingPeak MB: held 32.1, done 11.9, AA 32.1; frames on disk after 3 s: held 15, done 15
+lte view           firstMs  759 (6)        757 (6)        746 (5)        0.998      0.983    0.100  no difference
+lte view           fillMs   2296 (6)       2303 (6)       2289 (5)       1.003      0.997    0.100  no difference
+lte view           waitingPeak MB: held 7.4, done 0.5, AA 7.4; frames on disk after 3 s: held 16, done 16
+lte view           not counted: r2 AA VOID
+lte exact          firstMs  971 (6)        968 (6)        976 (6)        0.996      1.005    0.100  no difference
+lte exact          fillMs   21752 (6)      22488 (6)      22459 (6)      1.034      1.033    0.100  no difference
+lte exact          waitingPeak MB: held 32.1, done 2.2, AA 32.1; frames on disk after 3 s: held 15, done 15
