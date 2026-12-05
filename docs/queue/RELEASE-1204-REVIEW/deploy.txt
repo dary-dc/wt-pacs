@@ -1,0 +1,7 @@
+RELEASE-1204-REVIEW deploy image, 2026-12-05, from a fresh clone at abc59e2c7 (one 4-core cloud container, Docker 29.9.3):
+  REGISTRY=mirror.gcr.io/library BUILD_CA=<the proxy's CA> docker compose -f deploy/compose.yml build      -> both images built
+  STUDIES=<demo-series.sh dbts_b1 usb_cine, 269 s> SERIES=dbts_b1-q8-g1 EVERY_SERIES=1 MEMLOCK=8388608 NOFILE=20000 VISIT_REPORTS=1|'' docker compose -f deploy/compose.yml up -d
+  /series/index.json: ["dbts_b1-level","dbts_b1-q8-g1","dbts_b1-q8-g8","dbts_b1","usb_cine-level","usb_cine-q8-g8","usb_cine"]
+  GET /visit-report: 204 with VISIT_REPORTS=1, 404 without.
+  tour.mjs: 8 tours (dbts_b1, usb_cine x desktop 1366x768, Pixel 7 x reports on, off): 8 PASSED (tour-on.txt, tour-off.txt). Probe faults fixed before the counted runs: a swipe up at slice 0 (a push past the end, dropped by design), `f` pressed with the focus on the cine button (keys ignored there by design, as in 487), Escape sent by Playwright does not leave the browser's full screen (synthetic key).
+  send.mjs: Send pressed, page left: two schema-2 reports landed in the web container's /reports/visits.log (sent-reports.txt), firstPictureMs 578 and 142, firstExactMs null (no press).

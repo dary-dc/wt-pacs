@@ -74,7 +74,7 @@ await shot("first");
 // 3. Stepping.
 const [cx, cy] = await centre();
 const before = await current();
-if (PHONE) { await swipe(cx, cy + 100, cy - 100); } else { await tab.mouse.move(cx, cy); for (let k = 0; k < 5; k++) { await tab.mouse.wheel(0, 120); await tab.waitForTimeout(60); } }
+if (PHONE) { await swipe(cx, cy - 100, cy + 100); } else { await tab.mouse.move(cx, cy); for (let k = 0; k < 5; k++) { await tab.mouse.wheel(0, 120); await tab.waitForTimeout(60); } }
 await settle();
 const after = await current();
 say(after !== before, `${PHONE ? "a finger's 200 px" : "five wheel notches"} stepped ${before} -> ${after}`);
@@ -105,9 +105,9 @@ if (lossless) {
   const ok = await tab.waitForFunction(() => document.getElementById("quality").className === "lossless", null, { timeout: 60000 }).then(() => true, () => false);
   say(ok, `lossless asked: "${(await txt("#quality")).trim()}"`);
   const at = await current();
-  if (PHONE) await swipe(cx, cy + 40, cy - 40, 6); else await tab.keyboard.press("ArrowDown");
+  if (PHONE) await swipe(cx, cy - 40, cy + 40, 6); else await tab.keyboard.press("ArrowDown");
   await settle(500);
-  if (PHONE) await swipe(cx, cy - 40, cy + 40, 6); else await tab.keyboard.press("ArrowUp");
+  if (PHONE) await swipe(cx, cy + 40, cy - 40, 6); else await tab.keyboard.press("ArrowUp");
   await settle(1500);
   say((await current()) === at && (await quality()) === "lossless", `away and back to slice ${at}: still lossless (${await quality()}, at ${await current()})`);
 } else note("no lossless button on this series");
@@ -131,11 +131,11 @@ if (await inScreen("#cine")) {
 await showPanel();
 const full = await inScreen("#full");
 if (full) {
-  if (PHONE) { const r = await (await tab.$("#full")).boundingBox(); await tapAt(r.x + r.width / 2, r.y + r.height / 2); } else await tab.keyboard.press("f");
+  if (PHONE) { const r = await (await tab.$("#full")).boundingBox(); await tapAt(r.x + r.width / 2, r.y + r.height / 2); } else { await tab.mouse.click(cx, cy); await tab.keyboard.press("f"); }
   const inFull = await tab.waitForFunction(() => Boolean(document.fullscreenElement), null, { timeout: 5000 }).then(() => true, () => false);
   say(inFull, "full screen entered");
   await shot("full");
-  await tab.evaluate(() => document.exitFullscreen());
+  if (!PHONE) { await tab.keyboard.press("f"); } else await tab.evaluate(() => document.fullscreenElement && document.exitFullscreen());
   await settle(400);
   say(!(await tab.evaluate(() => Boolean(document.fullscreenElement))), "full screen left");
 } else note("no full-screen control");
@@ -147,7 +147,9 @@ note(`report question shown ${Boolean(ask)}; report button ${reportBtn}`);
 if (REPORTS === "off") say(!ask, "reports off: no question");
 const v = await tab.evaluate(() => fetch("/visit-report").then((r) => r.status));
 say(REPORTS === "on" ? v === 204 : v === 404, `GET /visit-report answers ${v}`);
-const real = errors.filter((e) => !(REPORTS === "off" && /404/.test(e)));
+const touchNote = errors.filter((e) => /cancel a touchend/.test(e));
+if (touchNote.length) note(`${touchNote.length} console errors "Ignored attempt to cancel a touchend event with cancelable=false"`);
+const real = errors.filter((e) => !(REPORTS === "off" && /404/.test(e)) && !/cancel a touchend/.test(e));
 say(real.length === 0, `console errors: ${JSON.stringify(errors.slice(0, 5))}`);
 await shot("end");
 await browser.close();

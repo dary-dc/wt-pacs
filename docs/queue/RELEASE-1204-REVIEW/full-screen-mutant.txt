@@ -1,0 +1,15 @@
+FULL-SCREEN-REVIEW M1 re-run 2026-12-05 on abc59e2c7: check.mjs --phones (run_check.sh's own lines, the gate's 3-frame grey HTJ2K), twice each.
+base run 1
+exit=0
+base run 2
+exit=0
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 132 ms, first exact on screen 132 ms, readbacks 0:0 1:0 2:0 2:0, page heard 16 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+ client/viewer/viewer.js | 1 -
+ 1 file changed, 1 deletion(-)
+mutant run 1
+exit=1
+FAIL: series (htj2k), full screen at 412 px: Escape in full screen reset the zoomed picture
+mutant run 2
+exit=1
+FAIL: series (htj2k), full screen at 412 px: Escape in full screen reset the zoomed picture
