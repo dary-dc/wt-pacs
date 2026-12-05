@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-05 18:47 UTC
-heartbeat: 2026-12-05 19:13 UTC
+heartbeat: 2026-12-05 19:23 UTC
 by: hLw31ZzR
 outputs: findings in this file; rows in docs/queue/FULL-SCREEN-CHECK-FIX-REVIEW/. Reads claude/full-screen-check-fix 40234a95c against claude/release-2026-12-04 c299b0c32. Not merged.
 ## Resume
