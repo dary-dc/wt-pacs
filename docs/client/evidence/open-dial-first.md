@@ -32,6 +32,13 @@ list again") and its downloader is ended.
   `/wt/dev-transport.json` names the page's own host with no `cert_sha256`, as the deploy does with a supplied
   certificate. **The development host** pins its certificate by hash, so its list writes today's links and its pages open
   as before.
+* **Only the TypeScript client.** A dialling page loads its client before the transport file lands, so it loads `ts`
+  whatever the file names (`head.js`). *Added 2026-12-05* (RELEASE-1207-REVIEW's B1: a host started with `CLIENT=wasm`
+  and a supplied certificate got dialling links that loaded the TypeScript client): `list.js` writes the fields only where
+  the file names `ts` or no client (`dialPort`), and the check refuses by name a link whose file names a client other than
+  the one it dialled with, a link kept across a `CLIENT` switch. Probed in headless Chromium with no series server
+  (`docs/queue/RELEASE-1207-FIX/client-probe.txt` on the work ledger): a file naming `wasm` now refuses the dialling link,
+  `refused: the link dials with client ts, the transport file names "wasm"`; a file naming `ts` dials as before.
 * **Old links still work.** A link without the fields is today's open; a link with some of them is refused by name.
 * **The cache's identity** is now written with its objects' keys in a fixed order, so the link's `lossy` and the
   metadata's key the same cache; a view's frames kept under the old order are dropped once.
@@ -58,8 +65,9 @@ list again") and its downloader is ended.
   untouched; the directory is an orphan nothing removes (no eviction), and it holds frames only where another server
   answered at the old port, since the dial's first ask rides it and its decodes are kept before the check refuses. The
   URL is written as the browser spells it (`host`, not `host:443`), so a dialling link and an ordinary link to a
-  transport file without `:443` file their frames under one directory; a transport file with a capital in its host
-  still files an ordinary link's apart.
+  transport file without `:443` file their frames under one directory. *Corrected 2026-12-05*: this line went on "a
+  transport file with a capital in its host still files an ordinary link's apart"; since `7fb8182a8` both links key the
+  cache by the parsed URL, so they share it (`cacheOf`, tested in `dial-link.test.mjs`).
 * **The URL compared as a URL.** *Corrected 2026-12-04* (the second review's B1): the check first compared the
   link's URL with `wt_url` as text, while the list parses `wt_url` to write the link, so a transport file without
   `:443`, or with a capital in its host, got links the check refused every time. Both are now parsed (`new URL().href`)
