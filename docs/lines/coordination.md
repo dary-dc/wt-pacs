@@ -1,18 +1,33 @@
 # Coordination
 
-Last verified 2026-12-04 16:40 UTC (§Resume 2026-12-04). The sections from §Goal down are older
+Last verified 2026-12-05 16:30 UTC (§Resume 2026-12-05). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
 ## Queue files
 
 The workers read these in order, each until its closing time, and take the first due row:
 
-1. `docs/queue-2026-11-30.md`, closes 2026-12-07 23:59 UTC (Amendments 1 to 16; the last is the newest word).
-2. `docs/queue-2026-12-05.md`, closes 2026-12-07 23:59 UTC; its rows are due from 2026-12-05 00:00.
+1. `docs/queue-2026-11-30.md`, closes 2026-12-09 23:59 UTC (Amendments 1 to 21; the last is the newest word).
+2. `docs/queue-2026-12-05.md`, closes 2026-12-09 23:59 UTC; its rows are due from 2026-12-05 00:00, after Amendment 21's and before Amendment 5's.
 
 A new queue file is added here, not to the workers' prompts.
 
-## Resume 2026-12-04, 16:40 UTC (read this first)
+## Resume 2026-12-05, 16:30 UTC (read this first)
+
+**The pause.** The week's limit refused every cloud run from 12-04 about 19:30 to 12-05 15:45 UTC; nothing was lost, the rows then
+running are stalled and resumed by the procedure (FULL-SCREEN-CHECK-FIX first, MIDDLE-PHONE-BENCH-REVIEW next). The usage until
+12-08 04:00 goes to what was pending (Amendment 21); both queues close 12-09 23:59.
+
+**Next, in order**: RELEASE-1204-REVIEW, then "merge #493" asked of the owner (§Resume 2026-12-04 item 3 holds the steps); Amendment
+21's rows (LOSSLESS-BACK-M2, PHONE-SCREEN-DEFECTS, FRAME-PACK-DEFAULT, PR450-OPEN-POINTS, then RELEASE-1207 gathering the reviewed
+branches for the release after); `docs/queue-2026-12-05.md`; Amendment 5's rows.
+
+**The local phone session of 12-04** (the phone's screen and the film): every commit is on origin and the screen is in the release.
+Its scratch folder was lost in a reboot on 12-05; the coordinator is recovering its phone kit and the two films' numbers onto
+`claude/phone-tour` from its transcript (a local agent; §Resume says when it is done). **Waiting for the owner**: a film on the new screen (one word, "film"; about a minute of the
+phone); USB debugging off and the tour's tabs closed on the phone; whether scrcpy stays in `~/opt`.
+
+## Resume 2026-12-04, 16:40 UTC
 
 **Where things stand.** `main` is `ab2cc0fb0`: PR 487, *Release 2026-12-03*, merged on the owner's word at 13:33, the gate and the deploy image green there. **The next release is gathered on `claude/release-2026-12-04`** (`c299b0c32`, draft PR 493 into `main`, its checks green): the visit report's two first times, a lost lossless slice asked again, full screen,
 the clips' own speed, the pair's check moved, the touch screen's page (the picture takes the screen, a tap brings the controls), and documents. **Not in it yet: `claude/list-phone`** (`e981d67e4`), the phone's fixes made with the owner's hand on the phone: the list as blocks with three checkboxes (strip, metrics, overlay), the live numbers in a reader's words, the strip's counts, icons.
