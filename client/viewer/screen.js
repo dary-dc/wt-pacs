@@ -5,11 +5,11 @@ export function withExtras(href, q) {
   return on ? `${href}${href.includes("?") ? "&" : "?"}${on}` : href;
 }
 
-/** The mark beside a frame `s` as the controller's `shown` event gives it, `{ className, text }`; a labelled frame unchecked has none. */
+/** The mark beside a frame `s` as the controller's `shown` or `withheld` event gives it, `{ className, text }`; a labelled frame unchecked has none, a failed check is never shown. */
 export const markOf = (s) =>
   s.level ? { className: "level", text: `resolution preview · level ${s.level}` }
   : s.exact === true || (s.quality && s.exact !== false) ? { className: "", text: "" }
-  : s.exact === false ? { className: "inexact", text: `NOT EXACT — ${s.reason ?? ""}` }
+  : s.exact === false ? { className: "inexact", text: `NOT EXACT — ${s.reason ?? ""}, not shown` }
   : { className: "unchecked", text: "no digest" };
 
 /** The overlay's line: the route, the wire bytes and the decode time of `about`, then, on its own frames, the optimal-quality series `lossy`'s parameters. */

@@ -92,7 +92,7 @@ test("the report holds the ADR's fields and no other", () => {
 /** The first picture is the first painted, whatever it is; the first exact picture is the first exact frame's, a resolution preview's or a view's never. */
 test("the first picture and the first exact picture are stamped apart", () => {
   const visit = { firstPictureMs: null, firstExactMs: null };
-  shownAt(visit, { drawnMs: 400, exact: false });
+  shownAt(visit, { drawnMs: 400, exact: "unchecked" });
   shownAt(visit, { drawnMs: 450, exact: "unchecked", level: 1 });
   assert.deepEqual(visit, { firstPictureMs: 400, firstExactMs: null });
   shownAt(visit, { drawnMs: 9000, exact: true });
