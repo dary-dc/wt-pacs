@@ -1,0 +1,1 @@
+one report built and serialized: median 65.6 µs (9 runs of 1000), 733 bytes, 50 errors and two routes

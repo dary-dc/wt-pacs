@@ -18,7 +18,7 @@ onmessage = async ({ data: { arm, meta, frames, mutate } }) => {
       const t0 = performance.now();
       const f = await codec.decodeFrame(bytes, { key: true }, null, AVOID[arm]);
       const ms = performance.now() - t0;
-      const out = new Uint8Array(f.sab);
+      const out = new Uint8Array(f.pixels);
       if (mutate) out[out.length >> 1] ^= 1;
       const got = xxh3.init().update(out).digest("hex");
       rows.push({ i, ms, path: f.route, exact: want[i] ? got === want[i] : "unchecked" });

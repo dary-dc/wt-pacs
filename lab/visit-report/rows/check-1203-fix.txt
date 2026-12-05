@@ -1,0 +1,38 @@
+ok: a host that keeps reports asks, once the first picture is up
+ok: the toggle waits for the choice
+ok: unchosen, a visit sends nothing: 0 lines
+ok: unchosen, the next visit asks again
+ok: chosen: the question goes, the toggle shows send on
+ok: sent once on leaving: 1 lines
+ok: the line is its time and the report: at,report
+ok: the report counts the visit: {"received":24,"exact":24,"inexact":0,"unchecked":0,"routes":{"htj2k":24}}
+ok: times, the view's counts and the device: first 106 ms, fill 169 ms, view {"at":6692,"held":24,"window":24,"decodedAhead":23,"cached":0,"cachedAhead":0,"fromCache":24,"downloadMs":null,"decodeMs":2.132293701171875,"paintMs":21.229999999981374,"bytes":0,"rttMs":null,"packetsLost":null,"packetsSent":null}
+ok: the line holds no 127.0.0.1
+ok: the line holds no grey
+ok: the line holds no 299a2e57c93f6baaab2eeb84
+ok: the line holds no https://127.0.0.1:43072/
+ok: the line holds no HeadlessChrome
+ok: the line holds no SwiftShader
+a report's line: 914 bytes
+ok: the choice is remembered on the device
+ok: the button saves the visit's report, indented: visit-report-4cdb6eee-fbe2-405d-9b5d-5745771f4d31.json
+ok: turned off, nothing more is sent: 1 lines
+ok: no report request reaches the address-keeping log: 
+ok: a body over 4 KiB is refused
+ok: and not kept
+ok: a POST from another site's page is refused and not kept
+ok: an opaque Origin is refused
+ok: a body holding a control byte is not kept
+ok: a body that is not a report is not kept
+ok: a report from the page's own origin with quotes and backslashes stays one line, escaped
+ok: the largest report the receiver keeps is kept
+ok: and its line is at most twice the cap: 8228 bytes
+ok: a GET offers and keeps nothing
+ok: a burst from one address is cut: 1 of 40 kept
+ok: a burst from 60 addresses is cut by the host's rate: 25 of 120 kept
+ok: 30 s later, 30 more from new addresses: 3 kept, the host's 6 a minute
+the worst case a day, derived: 6 lines a minute of 8228 bytes, 71.1 MB
+ok: a host without VISIT_REPORTS answers 404
+ok: and its page shows no choice
+ok: the button saves the report all the same
+visit report check: ok

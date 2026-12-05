@@ -42,17 +42,17 @@ function lowBand(samples, width, height, level, top) {
 
 const whole = htj2k.decodeFrame(cs, { index: FRAMES });
 const { width, height, bitsPerSample } = whole.info;
-const truth = lowBand(new Uint16Array(whole.sab), width, height, 1, 2 ** bitsPerSample - 1);
+const truth = lowBand(new Uint16Array(whole.pixels), width, height, 1, 2 ** bitsPerSample - 1);
 
 /** An entry below `levels.frames` decodes at the level: half each side, rounded up, every sample the witness's. */
 const level = htj2k.decodeFrame(cs, { index: 0 });
 check(level.info.width === Math.ceil(width / 2) && level.info.height === Math.ceil(height / 2) && level.route === "htj2k-level", `level 1 of ${width}×${height} is ${level.info.width}×${level.info.height}, route ${level.route}`);
-check(same(new Uint16Array(level.sab), truth), "level 1's samples equal the 5/3 LL band of the whole frame");
+check(same(new Uint16Array(level.pixels), truth), "level 1's samples equal the 5/3 LL band of the whole frame");
 
 /** The smallest prefix that decodes at the level decodes to the same picture; a byte short of it does not. */
 const at = (n) => {
   try {
-    return same(new Uint16Array(htj2k.decodeFrame(cs.subarray(0, n), { index: 1 }).sab), truth);
+    return same(new Uint16Array(htj2k.decodeFrame(cs.subarray(0, n), { index: 1 }).pixels), truth);
   } catch {
     return false;
   }
@@ -67,7 +67,7 @@ check(lo < cs.length / 2 && at(lo) && !at(lo - 1), `a prefix of ${lo} of ${cs.le
 
 /** The decoder object is reused: a whole frame after a level picture is the whole frame again, bit for bit. */
 const again = htj2k.decodeFrame(cs, { index: FRAMES + 1 });
-check(again.info.width === width && same(new Uint8Array(again.sab), new Uint8Array(whole.sab)) && again.route === "htj2k", "a whole frame after a level picture is whole");
+check(again.info.width === width && same(new Uint8Array(again.pixels), new Uint8Array(whole.pixels)) && again.route === "htj2k", "a whole frame after a level picture is whole");
 
 console.log(failed ? `${failed} failed` : "resolution level: ok");
 process.exit(failed ? 1 : 0);

@@ -28,6 +28,8 @@ export class DownloaderClient {
   /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
   #cached = { ahead: 0, decoded: 0, waitingPeak: 0 };
   #recycledAt = [];
+  /** The frames the downloader's cache holds, by index, as it tells them: those an earlier visit left, then each kept or dropped. */
+  kept = new Set();
   #triggers = new AbortController();
   #ending = null;
   /** Per route, frames delivered `exact` true, false and unchecked. docs/adr/exactness-in-production.md */
@@ -86,6 +88,8 @@ export class DownloaderClient {
     if (m.kind === "frame") return void this.#deliver(m);
     if (m.kind === "cancelled") return void this.#cancels.shift()?.();
     if (m.kind === "cached") return void this.#cache(m);
+    if (m.kind === "kept") return void m.indices.forEach((i) => this.kept.add(i));
+    if (m.kind === "uncached") return void this.kept.delete(m.index);
     if (m.kind === "metrics") return void this.#metrics.shift()?.({ ...m, cached: { ...this.#cached } });
     if (m.kind === "resumed") return void this.#resumedAt.push(now());
     if (m.kind === "recycled") return void this.#recycledAt.push(now());
@@ -98,7 +102,8 @@ export class DownloaderClient {
     if (m.kind === "closed") return void this.#end(m.reason);
   }
 
-  #cache({ ahead, waitingPeak }) {
+  #cache({ index, ahead, kept, waitingPeak }) {
+    if (kept) this.kept.add(index);
     this.#cached[ahead ? "ahead" : "decoded"] += 1;
     this.#cached.waitingPeak = waitingPeak;
   }
@@ -237,7 +242,7 @@ export function refuseUnstartable(opts) {
     throw new Error(`groupLength ${g} needs a whole number ≥ 1, and above 1 the series' frameCount`);
   }
   if (!globalThis.crossOriginIsolated && opts.decode !== false) {
-    throw new Error("the downloader writes pixels into a SharedArrayBuffer: serve the page cross-origin isolated");
+    throw new Error("the cine's clock waits on a SharedArrayBuffer: serve the page cross-origin isolated");
   }
 }
 

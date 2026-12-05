@@ -23,7 +23,7 @@ const check = (ok, what) => {
     console.error(`FAIL ${what}`);
   }
 };
-const sha = (sab) => createHash("sha256").update(new Uint8Array(sab)).digest("hex");
+const sha = (pixels) => createHash("sha256").update(new Uint8Array(pixels)).digest("hex");
 const golden = (rep, name) => new Uint8Array(readFileSync(`${PAYLOADS}/${rep}/${name}.av1`));
 const edit = (bytes, at, value) => {
   const b = Uint8Array.from(bytes);
@@ -86,7 +86,7 @@ const { parsePayload } = await import("./av1-payload.js");
         const pic = (heap, b) => ({ width: n, height: 1, bits: b, planes: [{ heap, offset: 0, stride: n }] });
         const payload = { bits, depth, split, signed, rct: false, offset };
         const got = end(begin(pic(top, depth), payload), split ? pic(low, 8) : null);
-        const out = bits > 8 ? (signed ? new Int16Array(got.sab) : new Uint16Array(got.sab)) : signed ? new Int8Array(got.sab) : new Uint8Array(got.sab);
+        const out = bits > 8 ? (signed ? new Int16Array(got.pixels) : new Uint16Array(got.pixels)) : signed ? new Int8Array(got.pixels) : new Uint8Array(got.pixels);
         let bad = got.range.min !== -offset || got.range.max !== n - 1 - offset;
         for (let u = 0; u < n && !bad; u++) bad = out[u] !== u - offset;
         if (bad) wrong++;
@@ -115,13 +115,13 @@ const { parsePayload } = await import("./av1-payload.js");
       const pic = (heap, b) => ({ width: n, height: 1, bits: b, planes: [{ heap, offset: 0, stride: n }] });
       const payload = { bits, depth: 8, split, signed: true, rct: false, offset };
       const got = end(begin(pic(top, 8), payload), split ? pic(low, 8) : null);
-      const out = got.info.bitsPerSample > 8 ? new Int16Array(got.sab) : new Int8Array(got.sab);
+      const out = got.info.bitsPerSample > 8 ? new Int16Array(got.pixels) : new Int8Array(got.pixels);
       let bad = got.range.min !== lo || got.range.max !== hi;
       for (let i = 0; i < n && !bad; i++) bad = out[i] !== lo + i;
       check(!bad, `signed range: ${lo}…${hi} at split ${split} is every value back`);
       if (split) {
         const one = merge(pic(top, 8), pic(low, 8), payload);
-        check(sha(one.sab) === sha(got.sab) && one.range.min === lo && one.range.max === hi, `signed range: ${lo}…${hi} merged in one pass is the two passes'`);
+        check(sha(one.pixels) === sha(got.pixels) && one.range.min === lo && one.range.max === hi, `signed range: ${lo}…${hi} merged in one pass is the two passes'`);
       }
     }
   }
@@ -150,7 +150,7 @@ const { parsePayload } = await import("./av1-payload.js");
         for (const [top, low] of [[pic(depth, 2 ** (bits - split)), pic(8, 2 ** split)], [pic(depth, 2 ** depth), pic(8, 256)]]) {
           const two = end(begin(top, payload), low);
           const one = merge(top, low, payload);
-          const same = sha(two.sab) === sha(one.sab) && two.range.min === one.range.min && two.range.max === one.range.max;
+          const same = sha(two.pixels) === sha(one.pixels) && two.range.min === one.range.min && two.range.max === one.range.max;
           if (!same) wrong++;
           check(same && JSON.stringify(two.info) === JSON.stringify(one.info), `merge in one pass: ${bits}-bit ${signed ? "signed" : "unsigned"} split ${split} is the two passes' bytes and range`);
         }
@@ -207,7 +207,7 @@ const { parsePayload } = await import("./av1-payload.js");
       reads.length = 0;
       const r = await av1.decodeFrame(bytes, { key: true });
       const interleaved = reads.slice(0, 4).join() === "top,low,top,low";
-      return `${interleaved ? "one pass" : "two passes"} ${r.route} ${sha(r.sab)} ${r.range.min} ${r.range.max} ${JSON.stringify(r.info)}`;
+      return `${interleaved ? "one pass" : "two passes"} ${r.route} ${sha(r.pixels)} ${r.range.min} ${r.range.max} ${JSON.stringify(r.info)}`;
     };
   };
   globalThis.VideoDecoder = class {};
@@ -484,7 +484,7 @@ else {
       const name = file.slice(0, -4);
       const want = readFileSync(`${PAYLOADS}/${rep}/${name}.sha256`, "utf8").trim();
       const f = await av1.decodeFrame(golden(rep, name)).catch((e) => ({ error: e.message }));
-      check(f.sab && sha(f.sab) === want, `golden: ${rep} ${name} decodes to its source (${f.error ?? sha(f.sab).slice(0, 12)})`);
+      check(f.pixels && sha(f.pixels) === want, `golden: ${rep} ${name} decodes to its source (${f.error ?? sha(f.pixels).slice(0, 12)})`);
       const shape = f.info && `${f.info.componentCount}x${f.info.bitsPerSample}${f.info.isSigned ? "s" : ""}`;
       const bits = { g8: 8, g9: 9, g10: 10, g12: 12, s11: 11, s13: 13, g14: 14, c8: 8 }[name];
       const expect = `${name === "c8" ? 3 : 1}x${bits}${name.startsWith("s") ? "s" : ""}`;
@@ -498,7 +498,7 @@ else {
     const payload = new Uint8Array(readFileSync(`${PAYLOADS}/matrix/${file}`));
     const f = await av1.decodeFrame(payload).catch((e) => ({ error: e.message }));
     const said = `${payload[1]}/${payload[3]}/${payload[4] & 1 ? "s" : "u"}`;
-    const ok = f.sab && sha(f.sab) === readFileSync(`${PAYLOADS}/matrix/${file.replace(".av1", ".sha256")}`, "utf8").trim()
+    const ok = f.pixels && sha(f.pixels) === readFileSync(`${PAYLOADS}/matrix/${file.replace(".av1", ".sha256")}`, "utf8").trim()
       && said === `${bits}/${split}/${sign}` && f.info.bitsPerSample === Number(bits) && f.info.isSigned === (sign === "s");
     exact += ok;
     check(ok, `golden: matrix ${file} decodes to its source as ${bits} bits, split ${split} (${f.error ?? said})`);
@@ -528,7 +528,7 @@ else {
   new DataView(swapped.buffer).setUint32(16, swapped.length - 20, true);
   const got = await refusal(decode, swapped);
   check(/low stream 10-bit, not 8/.test(got), `stream: a low stream not 8-bit is refused by name (${got})`);
-  check(sha((await av1.decodeFrame(g12)).sab) === readFileSync(`${PAYLOADS}/optimized/g12.sha256`, "utf8").trim(),
+  check(sha((await av1.decodeFrame(g12)).pixels) === readFileSync(`${PAYLOADS}/optimized/g12.sha256`, "utf8").trim(),
     "stream: the decoder that refused them still decodes the next payload exactly");
 }
 

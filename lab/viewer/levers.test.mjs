@@ -57,10 +57,9 @@ function settingsTheViewCannotHonourAreRefused() {
     [{ opts: JSON.stringify({ viewWorkerFirst: false }) }, "refused: viewWorkerFirst — the one start order now, no setting"],
     [{ opts: JSON.stringify({ glAfterDial: true }) }, "refused: glAfterDial — the one start order now, no setting"],
     [{ opts: JSON.stringify({ shortRuns: true }) }, "refused: shortRuns — the one start order now, no setting"],
+    [{ opts: JSON.stringify({ pixels: "transfer" }) }, 'refused: pixels "transfer" — "shared", the lab\'s old arm; transferred frames are the default'],
   ]) check(refusal(query) === said, `${JSON.stringify(query)}: ${refusal(query)}`);
-  for (const query of [{ opts: JSON.stringify({ pixels: "shared" }) }, { opts: JSON.stringify({ pixels: "transfer" }) }]) {
-    check(refusal(query) === null, `${JSON.stringify(query)} taken`);
-  }
+  check(refusal({ opts: JSON.stringify({ pixels: "shared" }) }) === null, "pixels shared taken");
 }
 settingsTheViewCannotHonourAreRefused();
 

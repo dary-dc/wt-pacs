@@ -26,7 +26,7 @@ for (const dir of process.argv.slice(2)) {
     const t0 = performance.now();
     const got = await MODULES[f.split(".").pop()].decodeFrame(new Uint8Array(readFileSync(`${dir}/${f}`)));
     ms += performance.now() - t0;
-    const sum = createHash("sha256").update(new Uint8Array(got.sab)).digest("hex");
+    const sum = createHash("sha256").update(new Uint8Array(got.pixels)).digest("hex");
     if (sum === readFileSync(`${dir}/${f.replace(/\.\w+$/, ".sha256")}`, "utf8").trim()) exact++;
   }
   bad += payloads.length - exact;

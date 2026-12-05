@@ -66,9 +66,9 @@ async function decodeFrame(bytes) {
 async function decode(m) {
   const stamps = { ...m.stamps, decodeStart: abs() };
   try {
-    const { info, sab, byteCount, range } = await decodeFrame(m.bytes);
+    const { info, pixels, byteCount, range } = await decodeFrame(m.bytes);
     stamps.decodeEnd = abs();
-    toConsumer.postMessage({ kind: "frame", index: m.index, gen: m.gen, pixels: sab, width: info.width, height: info.height,
+    toConsumer.postMessage({ kind: "frame", index: m.index, gen: m.gen, pixels, width: info.width, height: info.height,
       bits: info.bitsPerSample, components: 1, signed: false, min: range.min, max: range.max, byteCount, wireBytes: m.bytes.length, stamps });
     postMessage({ kind: "done", index: m.index, gen: m.gen, byteCount, buffer: m.bytes.buffer }, [m.bytes.buffer]);
   } catch (err) {

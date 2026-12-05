@@ -19,8 +19,8 @@
 
   /** Whether a decoded frame is the fetched one: its samples' SHA-256, and the range it reports. */
   async function exact(f, truth, mutate) {
-    const copy = new Uint8Array(f.sab.byteLength);
-    copy.set(new Uint8Array(f.sab));
+    const copy = new Uint8Array(f.pixels.byteLength);
+    copy.set(new Uint8Array(f.pixels));
     if (mutate.includes("sample")) copy[copy.length >> 1] ^= 1;
     let min = Infinity;
     let max = -Infinity;
