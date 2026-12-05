@@ -142,7 +142,7 @@ async function visit(arm, link, delivery, cell) {
   if (relay) await ready(relay, /READY/);
   const browser = phone ? null : await chromium.launch();
   const context = phone ? phone.contexts()[0] : await browser.newContext({ viewport: { width: 1024, height: 768 } });
-  const origin = `http://${phone ? HOST : "127.0.0.1"}:${h.relayed ?? port}`;
+  const origin = `http://127.0.0.1:${h.relayed ?? port}`;
   const row = { arm, link, delivery, cell, id: S.id, n: S.n, seriesBytes: S.bytes };
   const pages = [];
   try {
