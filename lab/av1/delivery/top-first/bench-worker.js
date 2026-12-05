@@ -20,9 +20,9 @@ onmessage = async (e) => {
     const t0 = performance.now();
     const r = await payload.decodeFrame(m.bytes, { key: true });
     const ms = performance.now() - t0;
-    let px = new Uint8Array(r.sab);
+    let px = new Uint8Array(r.pixels);
     if (m.which === "T") {
-      const src = r.info.bitsPerSample > 8 ? new Uint16Array(r.sab) : new Uint8Array(r.sab);
+      const src = r.info.bitsPerSample > 8 ? new Uint16Array(r.pixels) : new Uint8Array(r.pixels);
       const out = new Uint16Array(src.length);
       for (let j = 0; j < src.length; j++) out[j] = src[j] << m.split;
       px = new Uint8Array(out.buffer);

@@ -68,14 +68,14 @@ function decodeWith(dec, bytes, level) {
     throw new Error(`undecodable: ${out.length} bytes for a header declaring ${declared}`);
   }
 
-  const sab = frameBuffer(out.length);
-  new Uint8Array(sab).set(out);
+  const pixels = frameBuffer(out.length);
+  new Uint8Array(pixels).set(out);
   const view = wide
-    ? (info.isSigned ? new Int16Array(sab) : new Uint16Array(sab))
-    : (info.isSigned ? new Int8Array(sab) : new Uint8Array(sab));
+    ? (info.isSigned ? new Int16Array(pixels) : new Uint16Array(pixels))
+    : (info.isSigned ? new Int8Array(pixels) : new Uint8Array(pixels));
   // A build that takes the range as it packs has sign-extended already. docs/decode/README.md §The range in the pack
   const range = unranged(info)
     ? { min: 0, max: 255 }
     : dec.getRange ? dec.getRange() : finish(view, info.bitsPerSample, info.isSigned);
-  return { info, sab, byteCount: out.length, range, route: level ? "htj2k-level" : "htj2k" };
+  return { info, pixels, byteCount: out.length, range, route: level ? "htj2k-level" : "htj2k" };
 }

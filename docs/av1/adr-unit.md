@@ -50,7 +50,7 @@ reply to the consumer. What is codec-specific today — `init` (glue, factory, d
 ```js
 // decode-htj2k.js, av1-dav1d.js
 export async function init(m) {}          // compile, construct the decoder object
-export function decodeFrame(bytes) {}     // → { info, sab, byteCount, range }
+export function decodeFrame(bytes) {}     // → { info, pixels, byteCount, range }
 // info: { width, height, bitsPerSample, componentCount, isSigned }
 ```
 

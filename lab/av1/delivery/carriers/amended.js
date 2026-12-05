@@ -105,7 +105,7 @@ function residualAdd(set, g, lossy, i, mutate) {
   const c = set.separate[g].high;
   const t0 = performance.now();
   const r = htj2k.decodeFrame(set.residual[g][i]);
-  const rv = r.info.bitsPerSample > 8 ? new Uint16Array(r.sab) : new Uint8Array(r.sab);
+  const rv = r.info.bitsPerSample > 8 ? new Uint16Array(r.pixels) : new Uint8Array(r.pixels);
   const t1 = performance.now();
   const samples = added(set, lossy, rv, c.shift, c.residual_offset + (mutate === "offset" ? 1 : 0));
   return [samples, t1 - t0, performance.now() - t1];
@@ -142,7 +142,7 @@ async function arm(env, set, name, mutate) {
       const t0 = performance.now();
       const f = htj2k.decodeFrame(u);
       ms.push(performance.now() - t0);
-      ok += await checkExact(set, new Uint16Array(f.sab), i, mutate);
+      ok += await checkExact(set, new Uint16Array(f.pixels), i, mutate);
     }
     return [{ op: "cine-exact", ms, exact: ok, frames: ms.length }];
   }

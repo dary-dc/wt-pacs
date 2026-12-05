@@ -122,7 +122,7 @@ function webcodecs(g1, waitMs = 250) {
 /** A contract frame's samples in dav1d's plane order (Y = G, U = B, V = R), as make_streams.py hashed them. */
 function planar(f) {
   const { width, height, componentCount: n, bitsPerSample } = f.info;
-  const src = bitsPerSample > 8 ? new Uint16Array(f.sab) : new Uint8Array(f.sab);
+  const src = bitsPerSample > 8 ? new Uint16Array(f.pixels) : new Uint8Array(f.pixels);
   const out = new src.constructor(width * height * n);
   const from = n === 1 ? [0] : [1, 2, 0];
   from.forEach((c, p) => {
@@ -135,7 +135,7 @@ function planar(f) {
 function cropped(f, { width, height }) {
   const stride = f.byteCount / f.info.height;
   const row = (stride / f.info.width) * width;
-  const all = new Uint8Array(f.sab);
+  const all = new Uint8Array(f.pixels);
   const out = new Uint8Array(row * height);
   for (let y = 0; y < height; y++) out.set(all.subarray(y * stride, y * stride + row), y * row);
   return out;

@@ -11,6 +11,8 @@
 <link rel="modulepreload" href="/client/viewer/pair.js">
 <link rel="modulepreload" href="/client/viewer/screen.js">
 <link rel="modulepreload" href="/client/viewer/slider.js">
+<link rel="modulepreload" href="/client/viewer/touch.js">
+<link rel="modulepreload" href="/client/viewer/visit-report.js">
 <link rel="modulepreload" href="/client/transport/consumer.js">
 <link rel="modulepreload" href="/client/view/controller.js">
 <link rel="modulepreload" href="/client/view/store.js">
@@ -38,9 +40,31 @@
   #quality.lossless { background: #1f4fa0; }
   #quality.failed { background: #b00; }
   #metrics { position: absolute; top: 2.4em; left: 0.6em; margin: 0; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
-  #quality[hidden], #overlay[hidden], #metrics[hidden], #bar button[hidden], #slice[hidden] { display: none; }
+  #report { margin-left: auto; }
+  #ask { position: absolute; left: 50%; bottom: 2.8em; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2em);
+    padding: 0.5em 0.7em; border-radius: 3px; background: #222; color: #ddd; }
+  #ask button { font: inherit; margin: 0.4em 0.4em 0 0; }
+  body.strip #view { inset: 0 0 calc(2.2em + 8px) 0; height: calc(100% - 2.2em - 8px); }
+  #strip { position: absolute; left: 0; right: 0; bottom: 2.2em; display: block; width: 100%; height: 8px; cursor: help; }
+  #counts { flex: 0 1 auto; min-width: 0; overflow: hidden; cursor: help; }
+  #status { flex-shrink: 1000; }
+  #bar.unfolded #counts { flex: 1 1 100%; min-width: 0; }
+  #counts span { margin-right: 0.2em; white-space: nowrap; }
+  #counts span::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.25em; background: var(--swatch); }
+  #quality[hidden], #overlay[hidden], #metrics[hidden], #strip[hidden], #counts[hidden], #bar button[hidden], #bar label[hidden], #slice[hidden], #ask[hidden] { display: none; }
   #slice { position: absolute; top: 2.4em; bottom: 2.8em; right: 0.3em; width: 2em; margin: 0; writing-mode: vertical-lr; }
   #overlay { position: absolute; top: 2.4em; right: 2.8em; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
+  /* A phone's bar wraps: the status line a row of its own, the controls below; the rest ends where the bar starts, `--bar` (viewer.js). */
+  @media (max-width: 600px) {
+    #bar { height: auto; min-height: 2.2em; flex-wrap: wrap; row-gap: 0.3em; padding: 0.3em 0.6em; }
+    #status { order: -1; flex: 1 1 100%; }
+    #view { inset: 0 0 var(--bar, 2.2em) 0; height: calc(100% - var(--bar, 2.2em)); }
+    body.strip #view { inset: 0 0 calc(var(--bar, 2.2em) + 8px) 0; height: calc(100% - var(--bar, 2.2em) - 8px); }
+    #strip { bottom: var(--bar, 2.2em); }
+    #slice, #ask { bottom: calc(var(--bar, 2.2em) + 0.6em); }
+    /* Hidden by each picture's quality, the lossless button keeps its place, so the bar does not move the picture. */
+    body.paired #lossless[hidden] { display: block; visibility: hidden; }
+  }
 </style>
 </head>
 <body>
@@ -49,8 +73,11 @@
 <div id="quality" hidden></div>
 <div id="overlay" hidden></div>
 <pre id="metrics" hidden></pre>
+<canvas id="strip" hidden></canvas>
 <input id="slice" type="range" min="0" max="0" step="1" value="0" aria-label="Slice" hidden>
-<div id="bar"><a id="list" href="/" hidden>← series</a><button id="cine" type="button">▶ cine</button><button id="lossless" type="button" hidden>lossless</button><span id="status">loading…</span></div>
+<div id="bar"><a id="list" href="/" hidden>← series</a><button id="cine" type="button">▶ cine</button><button id="lossless" type="button" hidden>lossless</button><button id="finger" type="button" hidden></button><output id="counts" hidden></output><span id="status">loading…</span><button id="report" type="button" title="Save this visit's report">report ⤓</button><label id="sending" hidden><input type="checkbox"> send</label></div>
+<div id="ask" hidden>Send this visit's report to this server when you leave the page? It holds times, counts and the browser's kind: no picture,
+patient, study, name or address.<br><button id="ask-send" type="button">Send</button><button id="ask-keep" type="button">Don't send</button></div>
 <script type="module" src="/client/viewer/viewer.js"></script>
 </body>
 </html>
