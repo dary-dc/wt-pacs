@@ -1,0 +1,6 @@
+not full screen: the browser said no; the walk goes on
+  1 light view: first picture 593 ms, whole series in 4062 ms, 1.6 MB
+  2 fine view: first picture 492 ms, whole series in 5025 ms, 23.5 MB
+  3 preview first: first picture 323 ms, only what is near the reader by the part's end: 60.5 of 107.4 MB
+  4 lossless only: first picture 429 ms, only what is near the reader by the part's end: 60.5 of 107.4 MB
+  5 ultrasound clip: first picture 286 ms, whole series in 288 ms, 0.3 MB

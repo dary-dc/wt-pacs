@@ -1,0 +1,157 @@
+{
+ "parts": [
+  {
+   "k": 1,
+   "name": "light view",
+   "bytes": 1628174,
+   "first": 351.89501953125,
+   "whole": {
+    "ms": 3860.160000000149,
+    "bytes": 1626800
+   },
+   "received": {
+    "frames": 50,
+    "bytes": 1626800,
+    "entries": 50
+   },
+   "failure": null
+  },
+  {
+   "k": 2,
+   "name": "fine view",
+   "bytes": 23479346,
+   "first": 344.18994140625,
+   "whole": {
+    "ms": 4906.535000000149,
+    "bytes": 23477974
+   },
+   "received": {
+    "frames": 50,
+    "bytes": 23477974,
+    "entries": 50
+   },
+   "failure": null
+  },
+  {
+   "k": 3,
+   "name": "preview first",
+   "bytes": 107410420,
+   "first": 187.610107421875,
+   "whole": null,
+   "received": {
+    "frames": 56,
+    "bytes": 60505889,
+    "entries": 100
+   },
+   "failure": null
+  },
+  {
+   "k": 4,
+   "name": "lossless only",
+   "bytes": 107410091,
+   "first": 304.43994140625,
+   "whole": null,
+   "received": {
+    "frames": 28,
+    "bytes": 60505889,
+    "entries": 50
+   },
+   "failure": null
+  },
+  {
+   "k": 5,
+   "name": "ultrasound clip",
+   "bytes": 289251,
+   "first": 157.864990234375,
+   "whole": {
+    "ms": 158.64000000059605,
+    "bytes": 288239
+   },
+   "received": {
+    "frames": 21,
+    "bytes": 288239,
+    "entries": 21
+   },
+   "failure": null
+  }
+ ],
+ "shots": [
+  {
+   "name": "1-card",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "1-end",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "2-card",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "2-end",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "3-card",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "3-end",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "4-card",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "4-end",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "5-card",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "5-end",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  },
+  {
+   "name": "end",
+   "overflow": {
+    "line": false,
+    "card": false
+   }
+  }
+ ]
+}

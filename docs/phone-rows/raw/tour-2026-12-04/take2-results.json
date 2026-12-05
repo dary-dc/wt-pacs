@@ -1,0 +1,79 @@
+{
+ "parts": [
+  {
+   "k": 1,
+   "name": "light view",
+   "bytes": 1628174,
+   "first": 759.655029296875,
+   "whole": {
+    "ms": 4227.835000038147,
+    "bytes": 1626800
+   },
+   "received": {
+    "frames": 50,
+    "bytes": 1626800,
+    "entries": 50
+   },
+   "failure": null
+  },
+  {
+   "k": 2,
+   "name": "fine view",
+   "bytes": 23479346,
+   "first": 430.114990234375,
+   "whole": {
+    "ms": 4959.174999952316,
+    "bytes": 23477974
+   },
+   "received": {
+    "frames": 50,
+    "bytes": 23477974,
+    "entries": 50
+   },
+   "failure": null
+  },
+  {
+   "k": 3,
+   "name": "preview first",
+   "bytes": 107410420,
+   "first": 336.06494140625,
+   "whole": null,
+   "received": {
+    "frames": 56,
+    "bytes": 60505889,
+    "entries": 100
+   },
+   "failure": null
+  },
+  {
+   "k": 4,
+   "name": "lossless only",
+   "bytes": 107410091,
+   "first": 468.695068359375,
+   "whole": null,
+   "received": {
+    "frames": 28,
+    "bytes": 60505889,
+    "entries": 50
+   },
+   "failure": null
+  },
+  {
+   "k": 5,
+   "name": "ultrasound clip",
+   "bytes": 289251,
+   "first": 290.19482421875,
+   "whole": {
+    "ms": 285.210000038147,
+    "bytes": 288239
+   },
+   "received": {
+    "frames": 21,
+    "bytes": 288239,
+    "entries": 21
+   },
+   "failure": null
+  }
+ ],
+ "shots": []
+}
