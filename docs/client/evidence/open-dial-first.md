@@ -33,11 +33,11 @@ list again") and its downloader is ended.
   certificate. **The development host** pins its certificate by hash, so its list writes today's links and its pages open
   as before.
 * **Only the TypeScript client.** A dialling page loads its client before the transport file lands, so it loads `ts`
-  whatever the file names (`head.js`). *Added 2026-12-05* (RELEASE-1207-REVIEW's B1: a host started with `CLIENT=wasm`
+  whatever the file names (`head.js`). *Added 2026-12-05* (the 12-07 release's review, B1: a host started with `CLIENT=wasm`
   and a supplied certificate got dialling links that loaded the TypeScript client): `list.js` writes the fields only where
   the file names `ts` or no client (`dialPort`), and the check refuses by name a link whose file names a client other than
-  the one it dialled with, a link kept across a `CLIENT` switch. Probed in headless Chromium with no series server
-  (`docs/queue/RELEASE-1207-FIX/client-probe.txt` on the work ledger): a file naming `wasm` now refuses the dialling link,
+  the one it dialled with, a link kept across a `CLIENT` switch. Probed in headless Chromium with no series server (the
+  fix's probe and its rows are on the work ledger, *measured*): a file naming `wasm` now refuses the dialling link,
   `refused: the link dials with client ts, the transport file names "wasm"`; a file naming `ts` dials as before.
 * **Old links still work.** A link without the fields is today's open; a link with some of them is refused by name.
 * **The cache's identity** is now written with its objects' keys in a fixed order, so the link's `lossy` and the
