@@ -2,6 +2,7 @@
 // The protocol: docs/client/evidence/revisit-cost.md §1.
 //
 //   TREE=. DIR=demo-series SET=dbts_b1 GS=1,8 CELLS=K,M,S RUNS=6 OUT=rows.jsonl NODE_PATH=$(npm root -g) node lab/revisit-cost/run.mjs
+//   a phone: CDP=http://127.0.0.1:9222 HOST=<this machine's Wi-Fi address> ... (docs/client/evidence/revisit-cost.md §3)
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -14,6 +15,8 @@ const RUNS = Number(env.RUNS || 6), FIRST = Number(env.FIRST || 0), OUT = env.OU
 const WALK_DWELL_MS = 150, SCROLL_DWELL_MS = 100, QUIET_MS = 3000;
 const TARGET = { K: 16, M: 20 }, HELD = 44;
 const LTE = ["--delay-ms", "19", "--rate-kbit", "50000", "--queue-pkts", "3300", "--loss", "0.1"];
+/** A phone's Chrome over adb: no relay, the link is the phone's own; each visit clears the origin's OPFS first. */
+const CDP = env.CDP, HOST = env.HOST || "127.0.0.1";
 const { order } = await import(path.join(TREE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
@@ -53,7 +56,7 @@ for (const [k, g] of GS.entries()) {
   const id = `${SET}-q8-g${g}`, meta = JSON.parse(readFileSync(path.join(DIR, `${id}.metadata.json`)));
   const [view, exact, host, relayed] = [4433 + 10 * k, 4434 + 10 * k, 8770 + k, 9700 + k];
   for (const [name, port] of [["view", view + 1000], ["exact", exact + 1000]]) {
-    writeFileSync(path.join(RUN, `${id}-${name}.json`), JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: cert }));
+    writeFileSync(path.join(RUN, `${id}-${name}.json`), JSON.stringify({ wt_url: `https://${HOST}:${CDP ? port - 1000 : port}/`, cert_sha256: cert }));
   }
   const servers = [[view, id], [exact, meta.exactSeries]].map(([port, s]) =>
     run(path.join(TREE, "target/release/series-server"), ["--port", String(port), "--series", path.join(DIR, `${s}.sbnd`), ...certArgs], path.join(RUN, `${s}.log`)));
@@ -63,6 +66,8 @@ for (const [k, g] of GS.entries()) {
   await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(web, /port=87/)]);
   SERIES[g] = { id, n: meta.frameCount, udp: [[view + 1000, view], [exact + 1000, exact]], host, relayed };
 }
+
+const phone = CDP && (await chromium.connectOverCDP(CDP));
 
 /** The view worker's events as the page hears them, on now()'s clock. */
 function watch() {
@@ -100,19 +105,25 @@ const armHolds = (arm, p) => arm === "memory" ? p.decodedBefore === true : p.dec
 
 async function visit(arm, g, cell) {
   const S = SERIES[g];
-  const relay = run("taskset", ["-c", "3", "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--self-timing",
+  const relay = CDP ? null : run("taskset", ["-c", "3", "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--self-timing",
     ...S.udp.flatMap(([from, to]) => ["--udp", `${from}:${to}`]), "--tcp", `${S.relayed}:${S.host}`, ...LTE]);
   let tally = "";
-  for (const s of [relay.stdout, relay.stderr]) s.on("data", (d) => (tally += d));
-  await ready(relay, /READY/);
-  const browser = await chromium.launch();
+  if (relay) for (const s of [relay.stdout, relay.stderr]) s.on("data", (d) => (tally += d));
+  if (relay) await ready(relay, /READY/);
+  const browser = phone ? null : await chromium.launch();
+  const origin = `http://127.0.0.1:${phone ? S.host : S.relayed}`;
   const row = { arm, g, cell, id: S.id };
   try {
-    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    const page = phone ? await phone.contexts()[0].newPage() : await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    row.page = page;
+    if (phone) {
+      await page.goto(`${origin}/client/viewer/slider.js`);
+      await page.evaluate(async () => { for await (const k of (await navigator.storage.getDirectory()).keys()) await (await navigator.storage.getDirectory()).removeEntry(k, { recursive: true }); });
+    }
     await page.route("**/client/view/controller.js", (r) => r.fulfill({ body: patched, contentType: "text/javascript" }));
     await page.addInitScript(watch);
     const opts = arm === "wire" ? `?opts=${encodeURIComponent(JSON.stringify({ cache: null }))}` : "";
-    await page.goto(`http://127.0.0.1:${S.relayed}/${opts}`, { waitUntil: "commit" });
+    await page.goto(`${origin}/${opts}`, { waitUntil: "commit" });
     const filled = await page.waitForFunction(() => {
       const e = globalThis.__events ?? [];
       const bad = e.find((x) => x.type === "failed");
@@ -166,9 +177,10 @@ async function visit(arm, g, cell) {
   } catch (e) {
     row.error = e.message.split("\n")[0];
   } finally {
-    await browser.close();
+    await (phone ? row.page?.close() : browser.close());
+    delete row.page;
   }
-  await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
+  if (relay) await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
   row.void = /VOID/.test(tally);
   row.relay = tally.match(/self-timing[^\n]*/)?.[0];
   return row;
