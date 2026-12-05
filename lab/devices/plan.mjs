@@ -7,6 +7,9 @@ export const D1_ARMS = ["htj2k", "dav1d", "webcodecs"];
 
 /** Quick mode answers the evening's first questions in about 15 minutes: the largest frames on every decoder,
  *  and today's server against the two levers (the 12 000-byte arm is today's default again, an A/A for later). */
+/** Cell M17 (docs/phone-rows/next-round.md): lossy HTJ2K at Δ 16 against the lossless frames, make_lossy_bundles.py's. */
+export const LOSSY_HTJ2K = { set: "dbts_b1-middle", bundles: { htj2k: "htj2k", "htj2k-lossy": "lossy" } };
+
 export const QUICK = { rounds: 3, d1Sets: ["dbt10_ea1141"], d2Arms: ["shared", "asksfirst", "iw38400"] };
 export const FULL = { rounds: 10, d1Sets: D1_SETS, d2Arms: null };
 
