@@ -635,17 +635,17 @@ run; a decode path whose ground-truth check does not fire is worth nothing.
 it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM series.
 
 * **Opening.** The head's one script, `viewer/head.js` (the policy allows no inline script), fetches
-  `/series/metadata`, preloaded by the page, and preloads the codec's modules and WASM, and the hasher when the series
+  `/series/metadata` and preloads the codec's modules and WASM, and the hasher when the series
   has digests. The page preloads the TS client, `"ts"`, which a
-  `/wt/dev-transport.json` without `client` means; the script reads that file, also preloaded, and preloads the WASM
+  `/wt/dev-transport.json` without `client` means; the script fetches that file beside the metadata, and preloads the WASM
   client's files when it names `"wasm"`, any other name refused by name ([`docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client). The module dials at once, with the whole series as the opening fill, while the
   painter starts in parallel. The decoder manifest (`decode/wasm-glue.js`, one fetch a page) is fetched beside the
   metadata, since the downloader's `start`, which the dial follows, carries the decoder; an optimal-quality series'
   pair is fetched and checked while the session dials (*built 2026-11-24*, DIAL-BEFORE-PAIR; before it the dial waited
   for the pair's two fetches and then the manifest, one round trip each).
 * **Several series.** `?series=<id>` opens one of the series a host serves by **series id**: the head fetches
-  `/series/<id>/metadata` and `/wt/<id>/dev-transport.json` in place of the host's one series, whose two paths the
-  page still preloads, so a page without `?series=` opens as before (*built 2026-12-03*, SEVERAL-SERIES). An id other
+  `/series/<id>/metadata` and `/wt/<id>/dev-transport.json` in place of the host's one series, so a page without
+  `?series=` opens as before (*built 2026-12-03*, SEVERAL-SERIES). An id other
   than letters, digits, `_` and `-` is refused by name before anything is fetched; an id the host does not serve is
   refused with the path that answered 404. A host serves several with one `series-server --root`:
   `scripts/series-root.sh` lays each `<id>.sbnd` under it and writes each id's metadata and transport file, the latter
@@ -658,7 +658,9 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   of its own, its id the link (`viewer/list.html`, `/series/index.json`; *built 2026-12-03*, LIST-ONE-ROW). On a narrow
   screen a row is a block, its links buttons 40 px or more to touch, a long id wrapped within the screen. Above the rows, three checkboxes turn on `?strip=1`, `?metrics=1` and
   `?overlay=1` (below) without typing them: each link then carries what is on, the list's own address too, and so does
-  the viewer's link back (`viewer/screen.js` `withExtras`). The viewer
+  the viewer's link back (`viewer/screen.js` `withExtras`). Once its rows are drawn, the list fetches the
+  viewer's code and the decoders its series name at low priority, so that a first visit's click finds them in the HTTP
+  cache ([`docs/client/evidence/list-preload.md`](../docs/client/evidence/list-preload.md)). The viewer
   under `?series=` shows a link back to the list; a host of one series opens it at `/`
   and shows none (Amendment 7 of `claude/work-ledger:docs/queue-2026-11-30.md`, *built 2026-12-03*,
   SEVERAL-SERIES-FIX). `server/dev-server.py --series-dir` and the web image (`EVERY_SERIES`,
