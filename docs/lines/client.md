@@ -399,6 +399,7 @@ that file, for the next round.
 `claude/phone-run-2`): cell 1 and `route-policy.md` §6's split arm from static HTTPS (`../../lab/devices/README.md` §Cell 1
 from static HTTPS), tested in headless Chromium only. Owed: its review (MIDDLE-PHONE-BENCH-REVIEW), then the run on one
 middle-band phone through a device cloud, the owner's account (round-2.md §Middle-band phone).
+**2026-12-05, its review**: one blocker, a split arm's sets each timed over their own span (the set that ends last read partly alone), and three should-fix; PR 489's §Review. Owed before the phone: MIDDLE-PHONE-BENCH-FIX and its review.
 
 The next round's path, in order:
 
