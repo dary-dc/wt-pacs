@@ -1,0 +1,8 @@
+M1 native branch never taken: 1 of 724 failed 1 
+M2 module's initial value off (init always sets it): av1 payload reader: 724 ok 0 
+M3 default off in init: 1 of 724 failed 1 
+M3b loop switch ignored: 1 of 724 failed 1 
+M4 offset guard dropped: 1 of 724 failed 1 
+M5 split guard dropped: 170 of 724 failed 1 
+M6 stride ignored: 14 of 724 failed 1 
+M7 min not taken: 10 of 724 failed 1 

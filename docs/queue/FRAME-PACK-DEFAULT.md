@@ -1,16 +1,18 @@
-state: started
+state: done
 started: 2026-12-05 17:26 UTC
-heartbeat: 2026-12-05 18:47 UTC
+heartbeat: 2026-12-05 18:49 UTC
 by: 31hkoosG
-outputs: claude/frame-copy aab3de931 (from f4aee33b5), no PR, not merged
+outputs: claude/frame-copy aab3de931 (code 15e8b0819, from f4aee33b5), no PR, not merged (the brief); rows lab/viewer/rows/frame-pack-default-{time,dav1d,memory}.jsonl and their vmstat; evidence docs/client/evidence/copying-a-frame-out-of-the-decoder.md §3.5; gate log and mutants in docs/queue/FRAME-PACK-DEFAULT/
+## Result
+**Adopted: the native pack (D) is the default, no regression in time, memory or exactness, on both decoder routes.**
+* Code (`15e8b0819`): `av1.js` init packs natively unless `{"pack":"loop"}` (today's A, kept for a measurement). Review m1 closed: the test now counts the native copies through the heap's `subarray` (one a row where taken, none for signed, split or offset frames), drives the default through `init`, and has an unsigned frame with an offset. 8 mutants (`mutants.txt`): 7 killed; the module's initial value is equivalent (init always sets it). A test proxy that broke native copies was fixed to bind methods.
+* Review m2 closed by measurement (pass W, dav1d route under `refuseWebCodecs`); n1 and n2 corrected in place in §3.3 and §3.4.
+* *Measured* (§3.5, pre-registered `df0dbcf1e` before its run; A/A resolves in every cell, the clip included): D ÷ A decode 0.555 `dbts_b1` (251 → 138 ms), 0.477 `dbts_a1` cut, 0.564 `usb_cine`, 0.521 on dav1d (272 → 141 ms); fill 0.50–0.77. PSS peak in a 90 s cine within 64 MiB of A's everywhere (+31, −106, −3 MiB medians; worst round +45); malloc and post-collection PSS A's. Digests of 15, 56 and 64 held frames the same in every arm.
+* Fixtures and limits: one 4-core cloud host, headless Chromium 158, software decode, loopback; `dbts_b1`, `dbts_a1`'s cut, `usb_cine` (not breast); 8 rounds time, 3 memory; no phone, Firefox, WebKit or colour. Host at ≥ 95 % busy 30 of 352 s (T), 10 of 116 (W), 333 of 3098 (M); D lower than A in every round.
+* Gate: `scripts/gate.sh --quick` green on `aab3de931` (56 steps, skips as listed in the log; needed fetch_openjph.sh, fetch_xxh3.sh and ingest's pip requirements here).
+* Docs: client design.md's decision moved to *Decided* (2026-12-05, *the rule*), the phone's cell left *Open*; client README; docs/lines/client.md.
+* The phone's command (§4) is ready with the new arms; FRAME-PACK-DEFAULT-REVIEW is next.
+
+**For the owner, in plain words.** After the browser decodes a slice, the page copies its grey picture into the frame it keeps. That copy used to go one pixel at a time in JavaScript; now it goes one row at a time with the browser's built-in copy, then one quick pass finds the darkest and brightest values. This is now on for everyone, on both of the page's decoders. I first ran the old way against itself to check the measurements are steady (they are, within 4 %), then the old against the new, mixed in turn: a DBT slice takes about half the time to come out of the decoder (251 to 138 ms on `dbts_b1`), the series fills in 0.8 s instead of 1.4 s, the memory in a 90-second cine is the same, and every checked frame is bit-for-bit identical. The old way stays reachable with one setting so a phone can be measured both ways with one command. These numbers are from one cloud machine, not a phone.
 ## Resume
-2026-12-05 17:28 UTC: done `15e8b0819` on claude/frame-copy: D the default on both routes (`av1.js` init: `pack !== "loop"`), `{"pack":"loop"}` is A; test shows the native branch ran (rows counted through `subarray`), the default via `init`, an unsigned-offset cell; 8 mutants, 7 killed, the module's initial value equivalent (init always sets it). Review m1 closed.
-Next: fixtures building (ingest/tools.sh, lab/av1/fetch_data.sh dbts_b1 dbts_a1 usb_cine, cargo release), then `scripts/demo-series.sh /tmp/series dbts_b1 dbts_a1 usb_cine`, then the run:
-  pass T: `NODE_PATH=$(npm root -g) node lab/viewer/frame-copy.mjs /tmp/series 8 0 dbts_b1-q8-g1,dbts_a1-q8-g1-cut,usb_cine-q8-g8 'A@{"pack":"loop"}' 'A2@{"pack":"loop"}' D >> lab/viewer/rows/frame-pack-default-time.jsonl`
-  pass M: the same with 3 90 >> frame-pack-default-memory.jsonl. Then evidence §3.5, m2 (dav1d route unmeasured), n1, n2, design line.
-2026-12-05 17:34 UTC: §3.5 pre-registered and pushed (`df0dbcf1e`): passes T, M and W (the dav1d route under refuseWebCodecs). Tools, data, wasm and ts bundles built; demo-series.sh making the three sets. Next: the three passes, rows to lab/viewer/rows/frame-pack-default-{time,memory,dav1d}.jsonl, vmstat beside each.
-17:38 UTC: the three passes running in one chain (scratchpad run.sh, not committed): time 8 rounds, dav1d 8 rounds, memory 3 rounds x 90 s, rows to lab/viewer/rows/frame-pack-default-{time,dav1d,memory}.jsonl and vmstat beside; smoke matched FRAME-COPY (A 278, D 146 ms a frame; dav1d route D 142). If this session ends: re-run a missing pass with the commands of evidence §3.5 (arms 'A@{"pack":"loop"}' 'A2@{"pack":"loop"}' D, with "refuseWebCodecs":true for dav1d).
-2026-12-05 17:45 UTC: passes T (`20d1a1c09`) and W (`d597cff3c`) pushed, no error, digests the same. A/A resolves in every cell; D/A decode 0.555 dbts_b1, 0.477 dbts_a1 cut, 0.564 usb_cine, 0.521 on the dav1d route. Pass M (3 rounds x 90 s) running. Next: its rows, then §3.5 results, design line, line doc, gate --quick.
-2026-12-05 17:55 UTC: pass M 8 of 30 rows landed and pushed; running.
-2026-12-05 18:05 UTC: pass M 20 of 30 rows pushed; dbts_b1 D's PSS peak 1.036 x A so far.
-2026-12-05 18:47 UTC: all three passes pushed (`9184d5e76`), §3.5 results and verdict, design Decided row, client line (`aab3de931`): adopted, no regression. Running scripts/gate.sh --quick (needed: fetch_openjph.sh, fetch_xxh3.sh, pip install -r ingest/requirements.txt). Next: the gate's result, then done.
+Done 2026-12-05 18:49 UTC. Nothing owed by this row; its review is FRAME-PACK-DEFAULT-REVIEW.
