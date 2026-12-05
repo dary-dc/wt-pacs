@@ -47,14 +47,16 @@ view, since removed. On today's client, does holding still pay, and what does it
 * **`done`**: one write at a time from each kept frame's `done`, nothing else changed: the harness serves
   `client/transport/downloader.js` with `openCache(cfg.cache, { quiet })` replaced by `openCache(cfg.cache, {})`
   (`quiet` defaults to an already-resolved wait). The lab's switch, off by default; no product module changes
-  (`docs/client/design.md` §Rules: lab settings never load in a product module).
+  (`docs/client/design.md` §Rules: lab settings never load in a product module). Each arm's page tree is a copy under
+  `target/held-writes/<arm>/`, served by its own static host (the browser driver does not route a worker's nested
+  worker, where the downloader runs).
 * **`AA`**: `held` again, interleaved in the same rotation: the noise rule's A/A arm.
 
-The harness also serves `client/view/controller.js` with one lab edit on every arm: each `progress` and `shown` event
-carries the downloader's cache counters (`cached`, with `waitingPeak`), which the page cannot otherwise read.
+Both trees carry one lab edit to `client/view/controller.js`: each `progress` and `shown` event carries the
+downloader's cache counters (`cached`, with `waitingPeak`), which the page cannot otherwise read.
 
-**A row checks its arm.** A `held` or `AA` row of cell F holds only if its `waitingPeak` reached half the fill's coded
-bytes; a `done` row only if its `waitingPeak` stayed under a quarter of them. A row that fails is kept, marked, not
+**A row checks its arm.** A `held` or `AA` row of cell F holds only if its `waitingPeak` reached 0.9 of the fill's
+coded bytes (the series' bytes × the fill's frames ÷ 50, *derived*); a `done` row only if it stayed under half of them. A row that fails is kept, marked, not
 counted.
 
 ### Cells
@@ -67,10 +69,18 @@ cores 0–2, the relay on core 3 at real-time priority.
 
 | cell | what happens | recorded | arms |
 | --- | --- | --- | --- |
-| **F** | open at slice 0, wait for the fill, then 3 s | first picture (`firstShownMs`), fill (`fillMs`), `waitingPeak` | `held`, `done`, `AA` |
-| **C25**, **C50**, **C75** | open at slice 0; at the progress event where `have` first reaches a quarter, a half, three quarters of the fill, close the tab (`page.close()`: the tab and its workers end, not frozen); open a new tab on the same origin and profile | the frames kept: the numbered files in the series' OPFS directory, as the reopen lists them | `held`, `done` |
+| **F** | open at slice 0, wait for the fill, then 3 s, then a step to slice 1 (in the window) whose `shown` event carries the counters | first picture (the first `shown` event's `drawnMs`), fill (`fillMs`), `waitingPeak`, the frames on disk | `held`, `done`, `AA` |
+| **C25**, **C50**, **C75** | open at slice 0; at the first progress event the page hears whose `have` reaches a quarter, a half, three quarters of the fill, the page calls the harness, which closes the tab (`page.close()`: the tab and its workers end, not frozen); a new tab on the same origin and profile | the frames kept: the numbered files in the series' OPFS directory, as the reopen lists them; `have` when the close was asked | `held`, `done` |
 
 Each of the 2 series × 2 links is a block; within a round, the arms of each cell are interleaved by `lab/order.mjs`.
+
+*Amended 2026-12-05 22:50 UTC, before any counted row, after two smoke runs (not counted, not kept):* the first picture
+is the first `shown` event's `drawnMs` (the product's `firstShownMs` counts only a frame checked exact, so it is empty on
+the view); each arm is served from its own tree (a route did not reach the downloader); the arm check's thresholds as
+above (an exact fill on loopback queued 8.6 MB behind one write at a time, past the first draft's quarter); the close is
+asked from the page's own event, not a poll. A limit seen in the smoke: on loopback the exact series' progress reaches
+the page in bursts (a first event at 7 or 15 of 15), so a close cell there closes later than its share; `have` at the
+close is in every row.
 
 ### Rounds, and the rule
 
