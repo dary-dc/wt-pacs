@@ -95,9 +95,69 @@ close is in every row.
 * **Scope**: one cloud host (4 vCPUs, headless Chromium, software GL), one DBT volume; nothing here is claimed for a
   phone, whose command is §3.
 
-## 2 · Results
+## 2 · Results, 2026-12-05
 
-Not run yet.
+Run by the HELD-WRITES session at `claude/held-writes`, the page's tree that of `claude/release-2026-12-04` `abc59e2c7`.
+Rows: [`cloud-2026-12-05.jsonl`](../../../lab/held-writes/rows/cloud-2026-12-05.jsonl) (cell F, 12 rounds, 144 visits;
+the pilot's rounds 0–5 sized the run: every A/A under 0.15, [`pilot-summary-2026-12-05.txt`](../../../lab/held-writes/rows/pilot-summary-2026-12-05.txt)),
+[`close-2026-12-05.jsonl`](../../../lab/held-writes/rows/close-2026-12-05.jsonl) (C25–C75, 3 rounds, 72 visits);
+[`summary-2026-12-05.txt`](../../../lab/held-writes/rows/summary-2026-12-05.txt) is `summary.mjs` on both. One row not
+counted (the relay's VOID, round 2, `lte view` AA); every other row holds its arm.
+
+**Fixtures and the host.** `dbts_b1-q8-g8` (23.2 MB, 50 frames) and its exact series `dbts_b1` (107.4 MB); the fill is
+the window's 16 and 15 frames. One cloud container, 4 vCPUs (Xeon 2.3 GHz), headless Chromium with SwiftShader, the
+browser on three cores, the relay on the fourth. **Where it saturates**: on loopback every cell is CPU-bound (three
+decoders, the downloader, the view worker and software GL on three cores); on `LTE` the view's fill is near its
+decode-bound loopback time plus the link's, and the exact series' fill (~22 s for 32 MB, against ~5 s at the line rate,
+*derived*) is bound by the transport on a lossy link, not by the client. Nothing here speaks for a phone.
+
+**Cell F** (*measured*; medians in ms, 12 rounds; the rule's bound is 0.10 in every block):
+
+| link, series | measure | `held` | `done` | A/A | `done`/`held` | A/A/`held` | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| loopback, view | first picture | 379 | 383 | 382 | 1.011 | 1.010 | no difference |
+| | fill | 1555 | 1528 | 1509 | 0.983 | 0.970 | no difference |
+| loopback, exact | first picture | 308 | 304 | 283 | 0.988 | 0.918 | no difference |
+| | fill | 499 | 532 | 487 | **1.065** | 0.976 | no difference (see below) |
+| `LTE`, view | first picture | 756 | 762 | 755 | 1.008 | 0.999 | no difference |
+| | fill | 2317 | 2331 | 2298 | 1.006 | 0.992 | no difference |
+| `LTE`, exact | first picture | 971 | 968 | 973 | 0.996 | 1.002 | no difference |
+| | fill | 22089 | 22627 | 22624 | 1.024 | 1.024 | no difference |
+
+`waitingPeak` (*measured*, medians): `held` 7.4 MB (view) and 32.1 MB (exact), the whole fill's coded bytes, as H3
+predicted; `done` 0.5–0.9 MB (view) and 2.2 MB (exact on `LTE`), but **10.8 MB on the exact series over loopback**,
+where decodes outran one write at a time. Every arm had every fill frame on disk 3 s after the fill.
+
+**The one consistent shift.** On loopback's exact series, `done`'s fill was slower in **11 of 12 rounds** (per round
+×0.94 to ×1.13; the A/A slower in 5 of 12), +33 ms on a 0.5 s fill: inside the rule's 0.10, so not a slowdown by the
+pre-registered rule, but likely real (*derived*: a sign test of 11 of 12 has p ≈ 0.006). It is the cell where writes
+queue behind decodes (10.8 MB waiting) on a CPU-bound host; on `LTE`, the link the product targets, the same series
+shows ×1.024 against an A/A of ×1.024.
+
+**Cells C25–C75** (*measured*, 3 rounds; `have` when the close was asked → frames kept on reopen):
+
+| link, series | `held` | `done` |
+| --- | --- | --- |
+| loopback, view | 0 kept at every close (5–13 of 16) | every frame heard (5–14) |
+| `LTE`, view | 0 kept at every close (4–12 of 16) | every frame heard (4–13) |
+| `LTE`, exact | 0 kept at every close (4–12 of 15) | every frame heard (4–12) |
+| loopback, exact | 1–4 kept | 4–14 kept |
+
+On loopback's exact series the fill outran the close (the page heard 15 of 15 before most closes, the limit §1 names),
+so `held` reached quiet and wrote one to four frames before the tab ended; `done` kept 4 to 14.
+
+### Verdict, with its scope
+
+**`done` passes the rule: writing each kept frame from its `done`, one at a time, is not slower beyond the A/A on any
+block**, so by adopt-when-no-regression it replaces holding until quiet. H1–H4 held, with H2 qualified: the one CPU-bound
+cell where writes queue (exact, loopback) shows a consistent +6.5 % fill, under the rule's floor. What it gains: the
+memory held for writes drops from the fill's coded bytes (7.4 MB view, 32 MB exact here; up to 23 and 107 MB for a busy
+reader, *derived*) to one to a few frames, and a tab closed during a fill keeps every frame it decoded instead of none.
+
+Scope: one cloud host, CPU-bound on loopback; one DBT volume at Q 8, G 8, and its exact series; the window's fill only
+(not a reader who keeps the downloader busy past it); Chromium alone. Not tested: a phone (§3), Firefox, the
+ultrasound clips, a large series, `?window=v0`'s keep part. The product change (`quiet` dropped from `cache.js` and
+`downloader.js`) is not built here; the phone's command (§3) re-times it where the writes compete with a slower decoder.
 
 ## 3 · The phone's command, for the owner's next phone round
 

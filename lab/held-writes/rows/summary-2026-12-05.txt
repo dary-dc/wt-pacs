@@ -12,3 +12,29 @@ lte view           not counted: r2 AA VOID
 lte exact          firstMs  971 (12)       968 (12)       973 (12)       0.996      1.002    0.100  no difference
 lte exact          fillMs   22089 (12)     22627 (12)     22624 (12)     1.024      1.024    0.100  no difference
 lte exact          waitingPeak MB: held 32.1, done 2.2, AA 32.1; frames on disk after 3 s: held 15, done 15
+
+block              cell  arm   closed at (have/total) -> frames kept on reopen, per round
+loopback view      C25   held  6/16 -> 0, 5/16 -> 0, 6/16 -> 0
+loopback view      C25   done  6/16 -> 6, 6/16 -> 6, 5/16 -> 5
+loopback view      C50   held  8/16 -> 0, 8/16 -> 0, 8/16 -> 0
+loopback view      C50   done  8/16 -> 8, 8/16 -> 8, 9/16 -> 9
+loopback view      C75   held  13/16 -> 0, 12/16 -> 0, 13/16 -> 0
+loopback view      C75   done  12/16 -> 12, 13/16 -> 14, 12/16 -> 12
+loopback exact     C25   held  15/15 -> 2, 8/15 -> 3, 6/15 -> 1
+loopback exact     C25   done  5/15 -> 4, 6/15 -> 6, 7/15 -> 13
+loopback exact     C50   held  15/15 -> 1, 15/15 -> 3, 15/15 -> 1
+loopback exact     C50   done  15/15 -> 10, 15/15 -> 14, 15/15 -> 11
+loopback exact     C75   held  15/15 -> 4, 15/15 -> 1, 15/15 -> 1
+loopback exact     C75   done  15/15 -> 12, 15/15 -> 13, 15/15 -> 14
+lte view           C25   held  4/16 -> 0, 4/16 -> 0, 4/16 -> 0
+lte view           C25   done  4/16 -> 4, 4/16 -> 4, 4/16 -> 4
+lte view           C50   held  8/16 -> 0, 8/16 -> 0, 9/16 -> 0
+lte view           C50   done  8/16 -> 8, 8/16 -> 8, 9/16 -> 10
+lte view           C75   held  12/16 -> 0, 12/16 -> 0, 12/16 -> 0
+lte view           C75   done  12/16 -> 13, 12/16 -> 12, 12/16 -> 12
+lte exact          C25   held  4/15 -> 0, 4/15 -> 0, 4/15 -> 0
+lte exact          C25   done  4/15 -> 4, 4/15 -> 4, 4/15 -> 4
+lte exact          C50   held  8/15 -> 0, 8/15 -> 0, 8/15 -> 0
+lte exact          C50   done  8/15 -> 8, 8/15 -> 8, 8/15 -> 8
+lte exact          C75   held  12/15 -> 0, 12/15 -> 0, 12/15 -> 0
+lte exact          C75   done  12/15 -> 12, 12/15 -> 12, 12/15 -> 12
