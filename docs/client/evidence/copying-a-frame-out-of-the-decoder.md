@@ -168,7 +168,7 @@ Renderer, MiB, medians over rounds (ratios paired a round). The peak is the cine
   (160 → 562 MiB) and falls to A's 146 MiB after a forced collection in every load. B's rises to about 260 MiB once, then is
   collected unforced. A's and D's stay at 150–180 MiB.
 * **So it follows the kept buffer, not the pack's speed**: D, within 0.08 of A's time of C (0.578 against 0.498), keeps A's `malloc` and A's PSS peak
-  (+46 MiB, within §2.1's 64). *Theory* for why: the fresh 25.6 MB buffer a decode is what makes the collector run often in A
+  in the median (+46 MiB, within §2.1's 64; *corrected 2026-12-05 by the review*: not in every round, 1.187 × A, about +137 MiB, in one). *Theory* for why: the fresh 25.6 MB buffer a decode is what makes the collector run often in A
   and D; take it away and native memory that JavaScript objects own piles up between collections.
 * **The kept buffers themselves stay held**: B and C keep about 70 MiB more than A after the collection, the three decoders'
   buffers (76.7 MB, *derived* §1).
@@ -186,12 +186,28 @@ On one 4-core host, headless Chromium 158, software decode, three sets (`dbts_b1
   not half), and §3.3 shows why it cannot pay where frames are decoded again: it moves garbage where the collector reaches it
   late, and beside the fast pack that costs +270 MiB in 90 s. Where the whole series fits, it does lower the peak (−25 % on
   `dbts_a1`'s cut); that alone does not outweigh it.
-* **A WASM SIMD pack**: §2's line (C ÷ B ≤ 0.97) is met, so it is *worth building* by the rule, on D as its base now; not built
-  here. What it could still take is D's range pass, not measured in the browser.
+* **A WASM SIMD pack**: §2's line (C ÷ B ≤ 0.97) is met, so it is *worth building* by the rule; applying it on D as its base is a
+  reading after the fact (the line was pre-registered on C and B; *labelled 2026-12-05 by the review*). Not built here. What it could still take is D's range pass, not measured in the browser.
 * **The fixed slots**: not worth another look on this evidence (B's `array_buffer` growth 156 MiB, over §2's 64): with the copy
   bounded, the collector's lateness moves to `malloc`, which no slot bounds.
 * **Why the browser gains so much more than node** is *theory* (§3.1): `place` runs mostly before V8 has optimised it in each of
   three workers.
+
+### 3.5 The native pack made the default: the A/A and A/D (pre-registered 2026-12-05 by the session making it, before its run)
+
+The pack runs in `begin()`, which both routes share (`client/decode/av1.js`), so the default changes the dav1d-WASM route as well;
+§3.1 to §3.3 timed WebCodecs only. At `claude/frame-copy` `15e8b0819`, D is the default and `{"pack":"loop"}` is today's A.
+
+* **Arms**: **A** `{"pack":"loop"}`, **A′** the same a second time (the A/A), **D** `{}` (the new default).
+* **Cells and passes**, §2's rig, its order rule and its exact rule (the held frames' digests the same in every arm):
+  * **T**: `dbts_b1-q8-g1`, `dbts_a1-q8-g1-cut`, `usb_cine-q8-g8`, 8 rounds, no cine.
+  * **M**: the same cells, 3 rounds, 90 s cine (PSS peak, `malloc` and `array_buffer` peaks, after a forced collection).
+  * **W**, the dav1d route: `dbts_b1-q8-g1` under `refuseWebCodecs` (every frame on `av1-dav1d`), arms A, A′ and D with it, 8
+    rounds, no cine.
+* **Adopted** when no regression: in every cell where the A/A resolves (A′ ÷ A within 0.95–1.05), D ÷ A's median decode and fill
+  ≤ 1.03; in every cell of M, D's median PSS peak within 64 MiB of A's (§2.1's line); every digest the same. A cell whose A/A does
+  not resolve is *not resolved* there, not a regression. Otherwise the switch stays off and this section says why.
+* **Host**: `vmstat` every second beside each pass; seconds at ≥ 95 % busy stated, nothing claimed past them.
 
 ## 4 · The phone's cell, ready (not run here)
 
