@@ -303,3 +303,43 @@ after the last, refused without `--beacon`); `devtools.test.mjs` runs `devtools.
 DevTools port (the round's tab closed and another kept unprinted, a differing script named, the cache cleared so a
 script changed since it was cached runs as served). Each check failed once with its code broken. Not tested on a
 phone: the real `dumpsys` and `/proc` formats, Chrome's VIEW intent, DevTools over `adb forward`.
+
+## Cell 1 from static HTTPS
+
+The middle-band phone's run (`docs/phone-rows/round-2.md` §Middle-band phone): a device cloud cannot dial the laptop, so
+cell 1 runs from any HTTPS host that sends `Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp` (the decoders write into `SharedArrayBuffer`s; the page stops and says so
+when it is not cross-origin isolated).
+
+```bash
+lab/devices/make_static_bench.sh OUT demo-series/dbts_b1.sbnd demo-series/dbts_b1-q8-g8.sbnd
+# put OUT behind the host; on the phone open
+#   https://HOST/lab/devices/static-bench.html          and press Start, or add ?run=1
+```
+
+* **What runs** (`static-bench-plan.mjs`): both bundles fetched whole before any clock (their bytes and fetch time
+  recorded, never compared), then `?reps=` (3) Williams rows of ten arms, cell 1's eight (`round.mjs` `BENCH`: HTJ2K
+  and the view, 1–4 decoders, 50 frames) and `route-policy.md` §6's two (the view at 3 decoders with HTJ2K at 1 or
+  2, both sets' decoders started before either clock), then the drift arms (1 and 3 decoders, each codec). Each set is
+  decoded from memory by the product's decoder workers exactly as the round's bench (`held.js`, shared with
+  `bench.js`): whole groups, two outstanding a decoder, each frame timed in its worker and checked by its digest.
+  One page, no reload between arms: the round's fresh load per arm is not reproduced.
+* **What is recorded**: the model (never a serial), Chrome's versions, `hardwareConcurrency`, `deviceMemory`, and per
+  arm and set the effective time, the span and every frame's decoder, time, route and check. The thermal state is not
+  readable by a page: read it from the device cloud's own record, where it keeps one. Rows print to the console
+  (`static-bench {…}` a line) and in the page; **Save results** downloads them with the reading.
+* **The reading**: per codec, the median effective time at each count and the saturation point (cell 1's rule:
+  the smallest count within 10 % of the next); thermal drift when an end arm is more than 15 % slower than the first
+  repetition's; per split arm, in frames a second, *dead* (together under the view alone), *better* (the view within
+  10 % of alone), *adds* (the sum within 10 % of both alone), else *partial*. The 10 % on the split is cell 1's band
+  carried over, **provisional** until a review that built none of it fixes it.
+
+**Tested** in the container (`round_headless.sh --static`, in the gate): the synthetic 10-bit pair (64 × 48, 20
+frames, Q 8 G 8) through `make_static_bench.sh`, served with the two headers by `static_bench_dry.mjs`, the page in
+headless Chromium with one repetition: 14 arms, every set decoded and timed, every HTJ2K frame exact and every view
+frame unchecked (the synthetic view carries no digests, as in the product), each set spread over its decoders,
+each split arm's sets decoding at once, the device line nothing but its six fields, a reading with every count; with
+`?mutate=1` (a byte flipped in each coded frame) every HTJ2K set fails. `static-bench-plan.test.mjs` holds the arms
+and the reading. Mutated, each failing its claim: no flip under `?mutate=1`, the split's sets run one after the other, a
+field added to the device line, every group handed to one decoder, and each of the reading's rules turned. Not tested: a phone, a device cloud, an HTTPS host,
+WebKit, Firefox.
