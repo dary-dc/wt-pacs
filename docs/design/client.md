@@ -198,8 +198,7 @@ digest of each view frame from the ingest instead of the stored bytes' own. Each
 theory and cloud checks (CACHE-INV-DECODED, -DIGEST, -QUOTA); only their phone cells wait for a later phone
 round.
 
-**Open.** Not yet timed on the three DBT volumes, on a link, on a phone's revisit, or in Firefox (owed to a later
-phone round). A tab closed before the downloader goes quiet keeps nothing (**theory**). The cache is keyed by the
+**Open.** Not yet timed on the three DBT volumes, on a phone's revisit, or in Firefox (owed to a later phone round). A step back past the window, timed in the cloud on `dbts_b1` (REVISIT-COST, **measured**, one CPU-bound host): the read is under 4 % of the wait; the decode and, mid-group at G = 8, the group before it are the rest (×3.4); against the wire on `LTE` the cache saves 60–100 ms a step, nothing mid-group at G = 8 ([`revisit-cost.md`](../client/evidence/revisit-cost.md) §2). A tab closed before the downloader goes quiet keeps nothing (**theory**). The cache is keyed by the
 server's address, so frames kept from one address do not carry to another. The browser's quota and a full store:
 CACHE-INV-QUOTA in this release (theory, headless Chromium), a phone later.
 
