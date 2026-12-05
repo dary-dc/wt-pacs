@@ -1,10 +1,34 @@
-state: started
+state: done
 started: 2026-12-05 18:26 UTC
 heartbeat: 2026-12-05 18:29 UTC
 by: hzm3n63N
-outputs: findings in this file; four rows and their reviews appended to docs/queue-2026-11-30.md (pending)
+outputs: findings in this file; REVISIT-COST, EXACT-FAILED-BLOCKED, HELD-WRITES, NATIVE-OFF and each one's review appended to docs/queue-2026-11-30.md (rows below PHONE-TOUR-RECOVERED-REVIEW, briefs after its brief); docs/lines/client.md §Open 4; no code, no PR
 ## Resume
-2026-12-05 18:29 UTC: evidence read (docs/reviews/pr-450.md on claude/pr450-review; PR-450-READ-REVIEW, CACHE-INV-QUOTA, -DECODED, -DIGEST, FRAME-COPY status files; the code at claude/release-2026-12-04 abc59e2c7). Findings below written. Next: append the four rows and briefs, set done.
+Done 2026-12-05 18:29 UTC. Nothing left to resume.
+
+## Result
+
+1. **Ranked by what a reader feels**: the re-decode past the memory window (REVISIT-COST), a frame checked false painted under
+   `?delivery=exact` (EXACT-FAILED-BLOCKED), writes held until quiet (HELD-WRITES), the native path in the server and the build
+   (NATIVE-OFF). Each row is one question with its review, not merged, for the release after; RELEASE-1207 does not wait for them.
+2. **Premises corrected**: F1 adds no data a WebTransport session cannot already get (`--series` serves its series to any path): it is a
+   second protocol surface, not an exposure. F4 is one tap from the list, not only a typed address. The writes' hold was timed on the
+   page view, which is gone.
+3. **No row**: the asynchronous writer (its phone writes kept up, *measured*; its read is measured on the way by REVISIT-COST) and the
+   view worker's cloud fill (nothing left to choose since the page view's removal; FRAME-PACK-DEFAULT has the fill's real cost).
+4. **No owner decision is needed**: F4's blocking and the native flag carry out rules already decided; the two measurements decide by
+   adopt-when-no-regression. The owner may overrule NATIVE-OFF's default.
+5. Fixtures and limits: read, not run (code at `abc59e2c7`); every number quoted from its file, three DBT volumes, one phone, one laptop,
+   one cloud host; no ultrasound clip, no large series.
+
+**For the owner, in plain words.** The second reading of PR 450 left seven loose ends; I sorted them by what someone reading a study
+on a phone would notice. The one they notice most: the phone keeps only about 15 of `dbts_b1`'s 50 slices decoded in memory, so
+scrolling back further re-decodes, about 0.05 to 0.17 s a slice and more when slices are coded in groups; nobody has timed that on a
+phone, so a row times it and asks whether the memory budget or the group size, rather than a new store, is the cure. Second, the
+"exact series" link on the list still shows a slice whose check failed (with a warning), which the design forbids; a small change
+blocks it. Third, the cache waits for the download to finish before writing, a choice measured on a viewer we since removed; a row
+re-times it and checks what a reader who leaves mid-download loses. Last, the server still answers the paused native client's
+protocol; it reveals nothing extra, but it is code exposed for no user, so a flag turns it off by default.
 
 ## Findings
 
