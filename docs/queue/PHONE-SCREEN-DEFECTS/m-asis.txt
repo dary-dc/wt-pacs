@@ -1,0 +1,16 @@
+asis 800x600                [7,29,352,84] lines 3 over none 
+asis 800x600 long           [7,29,766,118] lines 5 over overlay 
+asis 1024x768               [7,29,352,84] lines 3 over none 
+asis 1024x768 long          [7,29,814,101] lines 4 over overlay 
+asis 1600x900               [7,29,352,84] lines 3 over none 
+asis 1600x900 long          [7,29,814,101] lines 4 over none 
+asis 320x760 touch          [7,55,286,144] lines 5 over none 
+asis 320x760 touch long     [7,55,286,211] lines 9 over none 
+asis 360x740 touch          [7,55,326,127] lines 4 over none 
+asis 360x740 touch long     [7,55,326,178] lines 7 over none 
+asis 412x915 touch          [7,55,352,110] lines 3 over none 
+asis 412x915 touch long     [7,55,378,161] lines 6 over none 
+asis 760x320 touch          [7,55,352,110] lines 3 over none 
+asis 760x320 touch long     [7,55,726,144] lines 5 over none 
+asis 915x412 touch          [7,55,352,110] lines 3 over none 
+asis 915x412 touch long     [7,55,814,127] lines 4 over none 

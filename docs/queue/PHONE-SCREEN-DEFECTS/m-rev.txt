@@ -1,0 +1,16 @@
+reverted 800x600                [7,29,352,84] lines 3 over none 
+reverted 800x600 long           [7,29,814,101] lines 4 over slice,overlay OFF SCREEN
+reverted 1024x768               [7,29,352,84] lines 3 over none 
+reverted 1024x768 long          [7,29,814,101] lines 4 over overlay 
+reverted 1600x900               [7,29,352,84] lines 3 over none 
+reverted 1600x900 long          [7,29,814,101] lines 4 over none 
+reverted 320x760 touch          [7,55,352,110] lines 3 over slice OFF SCREEN
+reverted 320x760 touch long     [7,55,814,127] lines 4 over slice OFF SCREEN
+reverted 360x740 touch          [7,55,352,110] lines 3 over slice 
+reverted 360x740 touch long     [7,55,814,127] lines 4 over slice OFF SCREEN
+reverted 412x915 touch          [7,55,352,110] lines 3 over none 
+reverted 412x915 touch long     [7,55,814,127] lines 4 over slice OFF SCREEN
+reverted 760x320 touch          [7,55,352,110] lines 3 over none 
+reverted 760x320 touch long     [7,55,814,127] lines 4 over slice OFF SCREEN
+reverted 915x412 touch          [7,55,352,110] lines 3 over none 
+reverted 915x412 touch long     [7,55,814,127] lines 4 over none 

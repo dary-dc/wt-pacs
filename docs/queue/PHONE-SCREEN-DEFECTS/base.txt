@@ -1,0 +1,27 @@
+base-320x760-tap                   counts [7,712,286,752] bar [0,653,284,732] view [0,0,320,732] | counts∩bar counts∩view counts∩report | 515 memory 0 cache 0 coming 0 not asked
+base-320x760-tap-unfolded          counts [7,712,286,752] bar [0,552,284,732] view [0,0,320,732] | counts∩bar counts∩view counts∩report | 515 ready to show 0 on this device 0 on the way 0 not asked for
+base-320x760-tap-999               counts [7,712,286,752] bar [0,653,284,732] view [0,0,320,732] | counts∩bar counts∩view counts∩report | 999 memory 888 cache 777 coming 666 not asked
+base-320x760-tap-999-unfolded      counts [7,712,286,752] bar [0,552,284,732] view [0,0,320,732] | counts∩bar counts∩view counts∩report | 999 ready to show 888 on this device 777 on the way 666 not asked for
+base-360x740-tap                   counts [7,712,326,732] bar [0,633,324,712] view [0,0,360,712] | none | 515 memory 0 cache 0 coming 0 not asked
+base-360x740-tap-unfolded          counts [7,692,326,732] bar [0,549,324,712] view [0,0,360,712] | counts∩bar counts∩view counts∩report | 515 ready to show 0 on this device 0 on the way 0 not asked for
+base-360x740-tap-999               counts [7,692,326,732] bar [0,633,324,712] view [0,0,360,712] | counts∩bar counts∩view counts∩report | 999 memory 888 cache 777 coming 666 not asked
+base-360x740-tap-999-unfolded      counts [7,692,326,732] bar [0,549,324,712] view [0,0,360,712] | counts∩bar counts∩view counts∩report | 999 ready to show 888 on this device 777 on the way 666 not asked for
+base-412x915-tap                   counts [7,887,378,907] bar [0,808,376,887] view [0,0,412,887] | none | 515 memory 0 cache 0 coming 0 not asked
+base-412x915-tap-unfolded          counts [7,867,378,907] bar [0,741,376,887] view [0,0,412,887] | counts∩bar counts∩view counts∩report | 515 ready to show 0 on this device 0 on the way 0 not asked for
+base-412x915-tap-999               counts [7,887,378,907] bar [0,808,376,887] view [0,0,412,887] | none | 999 memory 888 cache 777 coming 666 not asked
+base-412x915-tap-999-unfolded      counts [7,867,378,907] bar [0,741,376,887] view [0,0,412,887] | counts∩bar counts∩view counts∩report | 999 ready to show 888 on this device 777 on the way 666 not asked for
+base-760x320-tap                   counts [7,292,726,312] bar [0,213,724,292] view [0,0,760,292] | none | 515 memory 0 cache 0 coming 0 not asked
+base-760x320-tap-unfolded          counts [7,292,726,312] bar [0,180,724,292] view [0,0,760,292] | none | 515 ready to show 0 on this device 0 on the way 0 not asked for
+base-760x320-tap-999               counts [7,292,726,312] bar [0,213,724,292] view [0,0,760,292] | none | 999 memory 888 cache 777 coming 666 not asked
+base-760x320-tap-999-unfolded      counts [7,292,726,312] bar [0,180,724,292] view [0,0,760,292] | none | 999 ready to show 888 on this device 777 on the way 666 not asked for
+base-740x360-tap                   counts [7,332,706,352] bar [0,253,704,332] view [0,0,740,332] | none | 515 memory 0 cache 0 coming 0 not asked
+base-740x360-tap-unfolded          counts [7,332,706,352] bar [0,220,704,332] view [0,0,740,332] | none | 515 ready to show 0 on this device 0 on the way 0 not asked for
+base-740x360-tap-999               counts [7,332,706,352] bar [0,253,704,332] view [0,0,740,332] | none | 999 memory 888 cache 777 coming 666 not asked
+base-740x360-tap-999-unfolded      counts [7,332,706,352] bar [0,220,704,332] view [0,0,740,332] | none | 999 ready to show 888 on this device 777 on the way 666 not asked for
+base-915x412-tap                   counts [7,384,881,404] bar [0,305,879,384] view [0,0,915,384] | none | 515 memory 0 cache 0 coming 0 not asked
+base-915x412-tap-unfolded          counts [7,384,881,404] bar [0,288,879,384] view [0,0,915,384] | none | 515 ready to show 0 on this device 0 on the way 0 not asked for
+base-915x412-tap-999               counts [7,384,881,404] bar [0,305,879,384] view [0,0,915,384] | none | 999 memory 888 cache 777 coming 666 not asked
+base-915x412-tap-999-unfolded      counts [7,384,881,404] bar [0,288,879,384] view [0,0,915,384] | none | 999 ready to show 888 on this device 777 on the way 666 not asked for
+base-800x600                       counts [86,577,410,595] bar [0,571,800,600] view [0,0,800,563] | none | 515 memory 0 cache 0 coming 0 not asked
+base-1024x768                      counts [86,745,410,763] bar [0,739,1024,768] view [0,0,1024,731] | none | 515 memory 0 cache 0 coming 0 not asked
+base-1600x900                      counts [86,877,410,895] bar [0,871,1600,900] view [0,0,1600,863] | none | 515 memory 0 cache 0 coming 0 not asked

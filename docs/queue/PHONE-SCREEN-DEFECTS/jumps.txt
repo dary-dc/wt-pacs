@@ -1,0 +1,8 @@
+node jumps.mjs URL on claude/phone-screen-defects (the guard `!countsEl.clientHeight ||` in), 2026-12-05 ~18:05 UTC:
+320x760: 18 states, picture heights in order 731 → 732 → 712; widest counts: 145 memory 0 cache 370 coming 0 not asked
+320x760&fill=0: 71 states, picture heights in order 731 → 732 → 712; widest counts: 10 memory 0 cache 0 coming 505 not asked
+360x740: 17 states, picture heights in order 711 → 712; widest counts: 131 memory 0 cache 384 coming 0 not asked
+360x740&fill=0: 73 states, picture heights in order 711 → 712; widest counts: 10 memory 0 cache 0 coming 505 not asked
+412x915: 18 states, picture heights in order 886 → 887; widest counts: 105 memory 0 cache 410 coming 0 not asked
+412x915&fill=0: 73 states, picture heights in order 886 → 887; widest counts: 10 memory 0 cache 0 coming 505 not asked
+Without the guard (the counts' empty box measured at 0 px before their first text) every width had one more resize: 731 → 732 → 752 → 712 at 320, 711 → 712 → 732 → 712 at 360.
