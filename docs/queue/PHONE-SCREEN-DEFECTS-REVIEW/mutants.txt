@@ -1,0 +1,51 @@
+== mut-A0-tip.txt
+viewer check: every frame complete, exact and drawn (chromium, ts)
+== mut-A1-tip.txt
+viewer check: every frame complete, exact and drawn (chromium, ts)
+== mut-M1-edge-fixed-20.txt
+FAIL: series (htj2k), a touch screen at 320 × 760 with ?strip=1: the picture does not take the whole screen
+FAIL: series (htj2k), a touch screen at 320 × 760 with ?strip=1: the strip's counts lie over the panel or the picture, or under the line
+FAIL: series (htj2k), a touch screen at 320 × 760 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered 
+FAIL: series (htj2k), a touch screen at 360 × 740 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered 
+FAIL: series (htj2k), a touch screen at 390 × 760 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered 
+FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered sending
+FAIL: series (htj2k), a touch screen at 430 × 760 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered sending
+viewer check: 7 failing (chromium, ts)
+== mut-M2-no-counts-observer.txt
+FAIL: series (htj2k), a touch screen at 320 × 760 with ?strip=1: the picture does not take the whole screen
+FAIL: series (htj2k), a touch screen at 320 × 760 with ?strip=1: the strip's counts lie over the panel or the picture, or under the line
+FAIL: series (htj2k), a touch screen at 320 × 760 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered 
+FAIL: series (htj2k), a touch screen at 360 × 740 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered 
+FAIL: series (htj2k), a touch screen at 390 × 760 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered 
+FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered sending
+FAIL: series (htj2k), a touch screen at 430 × 760 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered sending
+viewer check: 7 failing (chromium, ts)
+== mut-M3-fix-out.txt
+FAIL: series (htj2k), a touch screen at 320 × 760 with ?strip=1: the picture does not take the whole screen
+FAIL: series (htj2k), a touch screen at 320 × 760 with ?strip=1: the strip's counts lie over the panel or the picture, or under the line
+FAIL: series (htj2k), a touch screen at 320 × 760 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered 
+FAIL: series (htj2k), a touch screen at 360 × 740 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered 
+FAIL: series (htj2k), a touch screen at 390 × 760 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered 
+FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered sending
+FAIL: series (htj2k), a touch screen at 430 × 760 with ?strip=1, the counts spelled out at 999: counts clear false, picture whole false, covered sending
+viewer check: 7 failing (chromium, ts)
+== mut-M4-metrics-right-out.txt
+FAIL: series (htj2k), a touch screen at 320 × 760 with ?strip=1, a long line of the live numbers: it leaves the screen or lies over the slider
+FAIL: series (htj2k), a touch screen at 360 × 740 with ?strip=1, a long line of the live numbers: it leaves the screen or lies over the slider
+FAIL: series (htj2k), a touch screen at 390 × 760 with ?strip=1, a long line of the live numbers: it leaves the screen or lies over the slider
+FAIL: series (htj2k), a touch screen at 412 × 915 with ?strip=1, a long line of the live numbers: it leaves the screen or lies over the slider
+FAIL: series (htj2k), a touch screen at 430 × 760 with ?strip=1, a long line of the live numbers: it leaves the screen or lies over the slider
+FAIL: series (htj2k), a touch screen at 740 × 360 with ?strip=1, a long line of the live numbers: it leaves the screen or lies over the slider
+viewer check: 6 failing (chromium, ts)
+== mut-M5-no-view-resize.txt
+viewer check: every frame complete, exact and drawn (chromium, ts)
+== mut-M6-no-empty-guard.txt
+viewer check: every frame complete, exact and drawn (chromium, ts)
+== mut-M7-desktop-bar-observer-out.txt
+  name: 'TimeoutError'
+== mut-M7.txt
+viewer check: every frame complete, exact and drawn (chromium, ts)
+== mut-M7p.txt
+viewer check: every frame complete, exact and drawn (chromium, ts)
+== phones-fix.txt
+viewer check: every frame complete, exact and drawn (chromium, ts)
