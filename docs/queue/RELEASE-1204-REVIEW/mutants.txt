@@ -1,0 +1,29 @@
+RELEASE-1204-REVIEW mutants of the small commits, re-run 2026-12-05 on abc59e2c7 (a worktree; node 22, python3; one 4-core cloud container).
+--- base controller
+controller: 71/71 passed
+exit=0
+ client/view/controller.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+--- M1 askedAhead line deleted
+FAIL a re-press on a slice whose unpressed ask failed leaves the hand's slice asked beside it: slice 2 waited behind the press on 5
+controller: 70/71 passed
+exit=0
+--- base dev-server
+
+OK
+exit=0
+-        if re.fullmatch(r'\{"schema":[12],[^\x00-\x1f]*\}', body):
++        if re.fullmatch(r'\{"schema":[12]\\d*,[^\x00-\x1f]*\}', body):
+--- M2 filter [12]\d*
+
+FAILED (errors=2)
+exit=0
+-        if re.fullmatch(r'\{"schema":[12],[^\x00-\x1f]*\}', body):
++        if re.fullmatch(r'\{"schema":[0-2],[^\x00-\x1f]*\}', body):
+--- M3 filter [0-2]
+
+FAILED (failures=1)
+exit=0
+--- M2 corrected (the sed above wrote a literal backslash): [12]\d*
+FAIL: test_visit_reports_of_schema_1_and_2_kept_and_no_other ... ['{"schema":12,...}'] kept; FAILED (failures=1)
+Note: controller test count is 71 at the tip, 72 at 5f66c754a: PAIR-CHECK-PLACE (b64884e95) replaced two pair tests by one.
