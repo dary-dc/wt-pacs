@@ -15,10 +15,7 @@ export function dialFields(meta, port) {
 
 const whole = (s) => (/^\d{1,9}$/.test(s ?? "") ? Number(s) : NaN);
 
-/**
- * What a dialling link says of series `id`, as the fields of its metadata it names and the URL its own host serves it at;
- * null for a link without them. A link with some of them, or a malformed one, is refused by name.
- */
+/** A dialling link's metadata fields of series `id` and the URL its own host serves it at; null without them; partial or malformed, refused by name. */
 export function dialOf(params, id, hostname) {
   const keys = ["port", "n", "size", "bits", "lossy", "fp"];
   const given = keys.filter((k) => params.has(k));
@@ -46,10 +43,7 @@ export function dialOf(params, id, hostname) {
   };
 }
 
-/**
- * Refuses a link that is not the series as served: its URL the transport file's, no certificate pinned, the `client` it dialled with
- * the one the file names, if it names one, and every field the dial used the metadata's.
- */
+/** Refuses a link that is not the series as served, dialled with `client`: docs/client/evidence/open-dial-first.md §1 lists each check. */
 export function checkDial(dial, meta, { wt_url, cert_sha256, client: named }, client) {
   const again = "open the series from the list again";
   if (href(wt_url) !== href(dial.url)) throw new Error(`refused: the link dials ${dial.url}, the transport file names ${JSON.stringify(wt_url)}: ${again}`);
