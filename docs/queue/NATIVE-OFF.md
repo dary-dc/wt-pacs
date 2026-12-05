@@ -2,7 +2,7 @@ state: done
 started: 2026-12-05 22:47 UTC
 heartbeat: 2026-12-05 23:09 UTC
 by: PcMG48hy
-outputs: claude/native-off at 57641a9e0 (from claude/release-2026-12-04 at abc59e2c7); draft PR 496 into claude/release-2026-12-04; not merged
+outputs: claude/native-off at 3919e7d04 (gate on 57641a9e0; the last commit is the line doc alone) (from claude/release-2026-12-04 at abc59e2c7); draft PR 496 into claude/release-2026-12-04; not merged
 ## Resume
 Done 2026-12-05 23:09 UTC. Nothing left to resume; NATIVE-OFF-REVIEW is due.
 
