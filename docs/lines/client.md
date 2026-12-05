@@ -32,7 +32,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 * **The release of 2026-12-07** (RELEASE-1207, `claude/release-2026-12-07` from `claude/release-2026-12-04` `abc59e2c7`, draft
   PR 494 into `main`, not merged: the owner's word): the six branches named in its body, each at the commit its last review read,
   OPEN-DIAL-FIRST-FIX-2-REVIEW's M1 and DESIGN-MAP-STALE-REVIEW's m1. The merged gate found a page that threw at load when an AV1
-  view names no valid exact series (the 12-04 release's line, so PR 493 too); fixed in `e6121d69a`. Owed: RELEASE-1207-REVIEW.
+  view names no valid exact series (the 12-04 release's line, so PR 493 too); fixed in `e6121d69a`. Reviewed: one blocker, a dialling link
+  loaded the TypeScript client whatever client the host's transport file names; fixed 2026-12-05: the list writes dialling links only for
+  the TypeScript client, and a kept one is refused by name once the file names another (`open-dial-first.md` §1); the device's cache key
+  tested. Owed: the fix's review, then the owner's word.
 * **The phone's screen, corrected with a hand on the phone** (2026-12-04, `claude/list-phone` on
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
   rules are in [`../../client/README.md`](../../client/README.md) §The viewer:
