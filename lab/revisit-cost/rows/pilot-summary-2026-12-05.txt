@@ -1,0 +1,39 @@
+rows 96, counted 87; errors 0, void 3, arm not held 6
+
+G 1 cell K: median [p10 p90] ms
+  cache  n 4: total 306 [258 319], want 1, read 8, queue 0, decode 268, handOver 1, paint 36 read share 2.5 %
+  wire   n 6: total 373 [361 449], want 1, wire 223, queue 0, decode 125, handOver 0, paint 24
+  wire/cache 1.22 (tolerance ±0.10): differs
+
+G 1 cell M: median [p10 p90] ms
+  memory n 6: total 28 [23 35], paint 28
+  cache  n 5: total 266 [252 328], want 1, read 6, queue 0, decode 227, handOver 0, paint 28 read share 2.4 %
+  wire   n 6: total 369 [351 481], want 1, wire 222, queue 0, decode 127, handOver 0, paint 26
+  wire/cache 1.39 (tolerance ±0.10): differs
+  cache/memory 9.47 (tolerance ±0.10): differs
+
+G 1 cache: mid-group (M) / keyframe (K) 0.87
+
+G 1 cell S (49 steps back, 50 ms a wait):
+  wire   n 6: steps waited per pass median 29 [27 33], step p50 158 p90 398 max 641 ms
+
+G 8 cell K: median [p10 p90] ms
+  cache  n 6: total 308 [265 358], want 1, read 15, queue 1, decode 260, handOver 0, paint 30 read share 5.4 %
+  wire   n 6: total 369 [349 393], want 1, wire 215, queue 0, decode 123, handOver 0, paint 25
+  wire/cache 1.20 (tolerance ±0.10): differs
+
+G 8 cell M: median [p10 p90] ms
+  memory n 6: total 27 [25 27], paint 27
+  cache  n 6: total 1077 [930 1168], want 1, read 16, queue 627, decode 366, handOver 1, paint 35 read share 1.7 %
+  AA     n 6: total 1029 [900 1445], want 1, read 14, queue 720, decode 362, handOver 0, paint 27 read share 1.5 %
+  wire   n 6: total 1006 [948 1013], want 1, wire 846, queue 0, decode 129, handOver 0, paint 25
+  A/A |ratio - 1| 0.044
+  wire/cache 0.93 (tolerance ±0.10): no difference
+  cache/memory 40.35 (tolerance ±0.10): differs
+
+G 8 cache: mid-group (M) / keyframe (K) 3.49
+
+G 8 cell S (49 steps back, 50 ms a wait):
+  cache  n 6: steps waited per pass median 12 [10 16], step p50 38 p90 64 max 229 ms
+  AA     n 6: steps waited per pass median 10 [8 18], step p50 36 p90 63 max 178 ms
+  wire   n 6: steps waited per pass median 9 [4 10], step p50 31 p90 65 max 3324 ms
