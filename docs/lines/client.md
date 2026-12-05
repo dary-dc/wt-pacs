@@ -53,6 +53,9 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   near; `claude/release-next` merged, so part 2's slice stays *Lossless*; the clip's card names it a liver's, as it is.
   PHONE-TOUR-REVIEW: no blocker; five notes (part 1 a colder open, "no compressed view" loose, the clip's cine at 10/s for want of a rate in its
   metadata) in `docs/queue/PHONE-TOUR-REVIEW.md` on `claude/work-ledger`.
+  PHONE-TOUR-RECOVERED-REVIEW (2026-12-05, `914c0b7bf`..`206502128`): no blocker; the raw rows match their README; the four scripts run here
+  on stand-ins (no phone, no podman); four notes, the first that `strip_cache_check.sh` does not say how the viewer reaches `:8765`, in
+  `docs/queue/PHONE-TOUR-RECOVERED-REVIEW.md` on `claude/work-ledger`.
 * **The finger check** (FINGER-PHONE-CHECK, 2026-12-03, `claude/phone-tour` with `claude/finger-scroll` merged; a tool, never merged):
   `lab/devices/finger.sh phone` sends nine gestures to the phone's viewer over DevTools, each judged against its outcome written before
   it, then gives the owner's hand one instruction at a time, the same record kept (slices asked and passed, painted and never painted,
