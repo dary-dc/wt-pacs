@@ -1,13 +1,19 @@
-state: started
+state: done
 started: 2026-12-05 20:46 UTC
-heartbeat: 2026-12-05 21:17 UTC
+heartbeat: 2026-12-05 21:23 UTC
 by: HXQgXZAk
-outputs: (none yet)
+outputs: findings here and in PR 494's body (section "RELEASE-1207-REVIEW"); rows and probes in docs/queue/RELEASE-1207-REVIEW/ (gate-f535d85ca.txt, client-probe.mjs, client-probe.txt, mutants.txt, tour.mjs, tour-on.txt, tour-off.txt). Read: claude/release-2026-12-07 at f535d85ca against claude/release-2026-12-04 abc59e2c7. RELEASE-1207-FIX and its review appended. Not merged (the owner's word).
+## Result
+**One blocker, B1.** Everything else holds; PR 494 waits for RELEASE-1207-FIX and its review.
+1. **B1 (blocker, *measured*)**: a dialling link ignores the client the host's transport file names. `head.js` builds a dialling page's transport from `{}` (`lab.transport ?? {}`), so `client` falls to `ts`; `list.js` writes the dialling fields wherever the certificate is trusted, whatever `client` says. A host started with `CLIENT=wasm` (deploy/README.md's documented switch) and a supplied certificate: every AV1 view's link from its list loads and dials the TypeScript client, today's link the WASM one (client-probe.txt: the dialling page asked only `ts/dist/session.js` and dialled; today's asked the WASM adapter and its module). PR 493 always loaded the named client, so this is worse than 493 in that configuration. Fix: RELEASE-1207-FIX (the list writes the fields only for the TypeScript client; checkDial refuses a file naming another).
+2. **Gate whole, fresh clone** at f535d85ca, the README's prerequisites and quick start from nothing: **GATE OK in 896 s**, 61 steps, the decoders rebuilt; 5 skips by name (native painter and window, stacks end to end, cross-codec arm and Firefox, the web host's check: no nginx). Playwright 1.56.1 needed its browser linked by hand to the container's build, as RELEASE-1207 found.
+3. **Deploy image** built from that clone (REGISTRY mirror, the proxy's CA); demo-series.sh dbts_b1 usb_cine; EVERY_SERIES=1; reports on: /visit-report 204; off: 404.
+4. **Tour** (RELEASE-1204-REVIEW's tour.mjs plus one claim: on the phone the counts' row covers no control of the panel, PHONE-SCREEN-DEFECTS): dbts_b1 and usb_cine, desktop 1366x768 and Pixel 7, reports on and off: **8 of 8 PASSED**. First picture 208-493 ms, fill 248-985 ms (wall clock, loopback, *measured*, not timed against 493). The deploy's own certificate is pinned, so its list writes today's links: **the dialling open was not toured on a deploy**, only by stale-port.mjs and the client probe.
+5. **Mutants re-run**: e6121d69a reverted, stale-port.mjs fails (the served-port case), passes with it; dial-link.js or fullscreen.js dropped from the list's preload set, list.test.mjs fails each. **m1**: 7fb8182a8 (the cache keyed by the parsed URL) reverted, every client/viewer unit test still passes: nothing guards it (a miss costs one refetch, not a wrong picture).
+6. **n1**: each finger scroll on the emulated phone still logs "Ignored attempt to cancel a touchend event with cancelable=false" (as in 493). **n2**: frames a device kept under 493 are dropped once (the cache's identity now canonical, its key the parsed URL), as open-dial-first.md §1 says: one refetch per series.
+7. Read, no finding: the lost exact ask now always waits (Amendment 21's M2), the dial's timeout doubling to 120 s, the native row copy (single plane, unsigned, no offset, same width), the reused copy buffer only under the lab's `copyBuffer: "kept"`, the list's low-priority preload, the removed index.html preloads (head.js fetches both at once).
+Fixtures and limits: dbts_b1 (50 x 2560x3328) and usb_cine (64 x 512x512) at Q 8 from demo-series.sh, the gate's own series, the probe's synthetic metadata with no series server; one 4-core cloud container, loopback, headless Chromium on SwiftShader, the phone emulated (Pixel 7); no real link, no outage, no trusted-certificate deploy, nothing timed against 493.
 
+**For the owner, in plain words.** I checked the 12-07 release the way a newcomer would: a fresh copy, the README's setup, the full automatic check (green), then the deploy image with a breast DBT study and an ultrasound clip, on a laptop screen and an emulated phone, reports on and off. All eight tours passed, and the earlier fixes each break their own test when undone. One real problem: the new "dialling link" (the list's link that starts the connection before the page has read the series' description) always uses the default TypeScript client. Your deploy has a switch, CLIENT, to choose the WASM client instead; on a host with a real certificate, the list's links would quietly ignore it. With the default client nothing changes, so you would only meet it if you set CLIENT=wasm. The fix is small (such links only where the host uses the default client), and it is queued with its own review. Owner decision: none yet; "merge #494" waits for that review.
 ## Resume
-
-2026-12-05 20:48 UTC: reading f535d85ca against abc59e2c7. A fresh clone is being set up in this session's scratch for the whole gate.
-**Candidate blocker B1** (*measured*, `client-probe.txt`): with the transport file naming `client: "wasm"` (deploy's `CLIENT=wasm`)
-and a trusted certificate, a dialling link loads the TypeScript client (`ts/dist/session.js`, dialled), today's link the WASM
-one: `head.js` builds the dialling page's transport from `{}`, so the file's `client` is never read. Next: the gate whole,
-the deploy image and tour, the small commits' mutants; then the verdict, the fix row if B1 stands.
+Done 2026-12-05 21:23 UTC. Next: RELEASE-1207-FIX, then RELEASE-1207-FIX-REVIEW; then the owner's word on PR 494 (or 493 first).
