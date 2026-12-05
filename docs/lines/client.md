@@ -29,6 +29,12 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **The phone check's flakes** (FULL-SCREEN-CHECK-FIX, 2026-12-05, `claude/full-screen-check-fix` from
+  `claude/release-2026-12-04` `c299b0c32`, not merged): `client/viewer/check.mjs --phones` failed some loaded runs on two
+  races of its own, not of the page's layout: it tapped the picture twice blind past the panel's 5 s, and it tapped before
+  the page had wired the touch screen (the status line reads a frame during the connect). The check now reads the panel
+  and waits for the slider; 60 of 60 runs pass, idle and beside three busy cores. Rows and the forced runs:
+  `claude/work-ledger:docs/queue/FULL-SCREEN-CHECK-FIX/`. Owed: its blind review.
 * **Full screen** (FULL-SCREEN, 2026-12-04, `claude/full-screen` from `claude/release-2026-12-03` `1d02a7188`; Amendment 16
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
   §The viewer, *Full screen*; sources, what an iPhone would take and what a hand must check in
