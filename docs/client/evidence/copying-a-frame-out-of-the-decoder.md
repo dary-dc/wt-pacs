@@ -193,7 +193,7 @@ On one 4-core host, headless Chromium 158, software decode, three sets (`dbts_b1
 * **Why the browser gains so much more than node** is *theory* (§3.1): `place` runs mostly before V8 has optimised it in each of
   three workers.
 
-### 3.5 The native pack made the default: the A/A and A/D (pre-registered 2026-12-05 by the session making it, before its run)
+### 3.5 The native pack made the default: the A/A and A/D (pre-registered 2026-12-05 by the session making it, before its run; results below)
 
 The pack runs in `begin()`, which both routes share (`client/decode/av1.js`), so the default changes the dav1d-WASM route as well;
 §3.1 to §3.3 timed WebCodecs only. At `claude/frame-copy` `15e8b0819`, D is the default and `{"pack":"loop"}` is today's A.
@@ -209,6 +209,38 @@ The pack runs in `begin()`, which both routes share (`client/decode/av1.js`), so
   not resolve is *not resolved* there, not a regression. Otherwise the switch stays off and this section says why.
 * **Host**: `vmstat` every second beside each pass; seconds at ≥ 95 % busy stated, nothing claimed past them.
 
+**Results, 2026-12-05** (*measured*; rows `lab/viewer/rows/frame-pack-default-{time,dav1d,memory}.jsonl`, printed by
+`python3 lab/viewer/frame-copy-summary.py` on each; the rows' `tree` is `df0dbcf1e` or `20d1a1c09`, whose client code is
+`15e8b0819`'s). Medians over rounds; ratios paired within a round, the median and the rounds' range.
+
+| pass · cell | A decode ms | A′ ÷ A | D ÷ A decode | A fill ms | D ÷ A fill |
+| --- | --: | --: | --: | --: | --: |
+| T · `dbts_b1-q8-g1` | 251 | 0.973 [0.933–1.178] | **0.555** [0.502–0.627] | 1396 | 0.587 [0.521–0.666] |
+| T · `dbts_a1-q8-g1-cut` | 64 | 0.969 [0.892–1.103] | **0.477** [0.420–0.534] | 1281 | 0.502 [0.446–0.573] |
+| T · `usb_cine-q8-g8` | 12 | 1.038 [0.733–1.091] | **0.564** [0.467–0.643] | 279 | 0.774 [0.597–1.056] |
+| W · `dbts_b1-q8-g1`, dav1d | 272 | 1.017 [0.944–1.184] | **0.521** [0.486–0.617] | 1473 | 0.546 [0.503–0.675] |
+
+| pass M · cell | A PSS peak MiB | A′ ÷ A | D PSS peak MiB (D − A) | D ÷ A | `malloc` peak A / D | PSS after a collection A / D |
+| --- | --: | --: | --: | --: | --: | --: |
+| `dbts_b1-q8-g1` | 748 | 1.007 [0.857–1.038] | 779 (+31) | 1.013 [0.858–1.060] | 180 / 180 | 438 / 446 |
+| `dbts_a1-q8-g1-cut` | 577 | 0.983 [0.881–1.007] | 471 (−106) | 0.827 [0.808–0.902] | 74 / 73 | 361 / 360 |
+| `usb_cine-q8-g8` | 207 | 1.000 [1.000–1.005] | 204 (−3) | 0.986 [0.981–0.995] | 62 / 62 | 155 / 151 |
+
+* **The A/A resolves in every cell of T and W**, the clip included this time (1.038; §3.1's 1.160 did not).
+* **D halves a DBT frame's time on both routes**: `dbts_b1` 251 → 138 ms a frame on WebCodecs, 272 → 141 ms on dav1d-WASM;
+  `dbts_a1`'s cut 64 → 31 ms; the clip 12 → 7 ms. D is lower than A in every round of every cell, and in time it repeats §3.3 (0.578).
+* **No memory regression**: D's PSS peak is within §2.1's 64 MiB of A's in the median of every cell (the worst round +45 MiB on
+  `dbts_b1`); `malloc` and the PSS after a collection are A's. On `dbts_a1`'s cut D is lower (−106 MiB): a faster fill leaves
+  fewer copy buffers uncollected at the peak (*theory*).
+* **Exact**: the held frames' digests the same in all three arms, every cell (15, 56 and 64 frames a cell, in each pass).
+  No load failed. Every pass-W load ran on `av1-dav1d`, every T and M load on `av1-webcodecs`.
+* **The host saturated at times**: 30 s of 352 at ≥ 95 % of the 4 CPUs busy in T (mean 29 %), 10 of 116 in W (38 %), 333 of
+  3 098 in M (37 %); D's ratios hold in every round, so no claim rests on the busy seconds alone.
+* **Verdict**: **adopted**, no regression in time, memory or exactness, on both routes. D is the default at `15e8b0819`;
+  `{"pack":"loop"}` keeps today's pack for a measurement. *Scope*: one 4-core cloud host, headless Chromium 158, software decode,
+  loopback, three sets (no breast clip, no colour, no phone, no Firefox or WebKit); the phone's cell is §4's command, its
+  arms now `'A@{"pack":"loop"}' A2@{"pack":"loop"} D`.
+
 ## 4 · The phone's cell, ready (not run here)
 
 What decides it on a phone: D's decode ÷ A and its footprint against A's, and whether C's `malloc` climbs there too. A cloud
@@ -220,7 +252,7 @@ The same rig drives the phone's Chrome over CDP, a tab a load (no fresh browser,
 scripts/demo-series.sh /tmp/series dbts_b1 dbts_a1 usb_cine && cargo build --release -p series-server
 adb forward tcp:9222 localabstract:chrome_devtools_remote && adb reverse tcp:8765 tcp:8765 && adb reverse tcp:8790 tcp:8790   # Chrome open, USB debugging on
 CDP=http://127.0.0.1:9222 DIAL=<the laptop's Wi-Fi address> NODE_PATH=$(npm root -g) node lab/viewer/frame-copy.mjs /tmp/series 3 90 \
-  dbts_b1-q8-g1,dbts_a1-q8-g1-cut,usb_cine-q8-g8 A A2 'D@{"pack":"native"}' 'C@{"copyBuffer":"kept","pack":"native"}' \
+  dbts_b1-q8-g1,dbts_a1-q8-g1-cut,usb_cine-q8-g8 'A@{"pack":"loop"}' 'A2@{"pack":"loop"}' D 'C@{"copyBuffer":"kept"}' \
   >> lab/viewer/rows/frame-copy-phone.jsonl
 python3 lab/viewer/frame-copy-summary.py lab/viewer/rows/frame-copy-phone.jsonl   # a phone has no PSS: its footprint stands in
 ```
