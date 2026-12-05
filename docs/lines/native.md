@@ -26,7 +26,7 @@ only where it beats the browser on a measurement.
   a draft PR; the owner's yes before any removal.
 * **Keep the crate on `main`, or off until the shape is decided**: the owner's; removing it touches the workspace, the
   lockfile, the image, the server's `wt-pacs/1` ALPN and the gate.
-* **Off the default paths** (2026-12-05, `claude/native-off`, for the release after, unreviewed): the server offers
+* **Off the default paths** (2026-12-05, `claude/native-off`, draft #496 into `claude/release-2026-12-04`, for the release after, unreviewed): the server offers
   `wt-pacs/1` only under `--raw-quic`; the crate is out of `default-members` (`-p native-client` builds it, as the gate
   does). The image still copies the crate, which the workspace needs to resolve.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
