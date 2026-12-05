@@ -2,8 +2,14 @@ state: started
 started: 2026-12-04 18:08 UTC
 heartbeat: 2026-12-05 16:21 UTC
 by: 4pFFyFcc (resumed 2026-12-05 15:46 UTC; first by SzJmyAt8)
-outputs: claude/full-screen-check-fix 091b67a29 (one commit on claude/release-2026-12-04 c299b0c32); runs in docs/queue/FULL-SCREEN-CHECK-FIX/
+outputs: claude/full-screen-check-fix fc0fc199b (091b67a29, then fc0fc199b, on claude/release-2026-12-04 c299b0c32); runs in docs/queue/FULL-SCREEN-CHECK-FIX/
 ## Resume
+2026-12-05 16:21 UTC: the first tap's cause, caught (probe at 915 × 412, strip): the tap reached #view at 384 ms and the panel's class never
+changed. The status line reads "frame 1 of 3" during the connect, before viewer.js wires the touch screen (after `await view.connect` and
+`await pairing`, viewer.js:227, 235 → 357); --phones waited for the status line alone. Fix fc0fc199b: wait for #slice shown too (unhidden
+in the same task as the wiring, as the check's other arms already wait). Forced (forced-wiring.sh, the page held 1.5 s after the connect):
+parent FAIL, fix pass. Running now: repeat.sh 30 0 fix2-idle.log, 30 3 fix2-load.log, then mutants.sh mutants.log, on fc0fc199b.
+Next: the result, docs/lines/client.md on the branch, done.
 2026-12-05 16:16 UTC, 4pFFyFcc: on 091b67a29, fix-idle.log 30 of 30, fix-load.log 28 of 30. The full-screen tap passed every run; runs 7 and 13
 (412 × 915, strip and not) failed earlier, on the first tap ("a tap on the picture did not show the panel"), the rest of that size following
 from it. Not the tap's length: Playwright's tap gives the page one time stamp for down and up even with a 600 ms handler (probe). Now: the page
