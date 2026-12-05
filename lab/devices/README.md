@@ -111,6 +111,27 @@ No scroll at 25 a second: a warm phone freezes there ([`../../docs/phone-rows/vi
 | `tour.py` | the parts and their cards' words, the series' sizes, the servers, the browser opened once, each part's result printed |
 | `tour.html`, `tour.js` | the walk, in one tab: a card for 2.5 s while the site's storage is emptied, then the viewer in a frame under one thin line |
 | `tour-page.js` | the hook the viewer's lab gate loads for `?tour=` (`lab/viewer/levers.js`): the part's moves, and what its open measured |
+| `tour_film.sh` | `tour.sh phone` with no Enter to press: the walk starts when `dumpsys media_projection` shows the recorder (`RECORDER`, Samsung's by default), Chrome closes when it stops; a timeline with the battery's temperature |
+| `film_sheets.sh` | a recording as one frame every 2 s and contact sheets of 2 × 10 (GStreamer, Pillow), to check a film without watching it |
+| `strip_cache_check.sh` | the strip on the phone by injected swipes, then Chrome closed and the page opened again: six screenshots and their sheet (a 1080 × 2340 screen's pixels) |
+| `narrow_mockup.sh` | a page at 360 CSS px as served and with a CSS change, side by side, in Playwright's container |
+
+```text
+lab/devices/tour_film.sh [--parts 1,2]          then start the recorder; the walk's log and timeline in the temporary directory it prints
+lab/devices/film_sheets.sh VIDEO OUTDIR [RATE]  RATE in frames a second, 1/2 by default
+lab/devices/strip_cache_check.sh OUTDIR [URL]   the viewer at URL over adb reverse; unlock the phone and leave it be for a minute
+lab/devices/narrow_mockup.sh URL CSS OUTDIR     a.png as served, b.png with CSS, ab.png side by side
+```
+
+None of the four is in the gate. `tour_film.sh` and `strip_cache_check.sh` ran on the phone on 2026-12-04 in a first form that took
+its paths from the session, the check's two swipes then in the other order (the first, upward, left the page at slice 1); `film_sheets.sh` and `narrow_mockup.sh` ran here on 2026-12-05 as committed, on that day's film and on a local
+page. That day's runs: [`../../docs/phone-rows/raw/tour-2026-12-04/`](../../docs/phone-rows/raw/tour-2026-12-04/README.md).
+
+**A cable pulled during a run** (2026-12-04, the viewer served to the phone over `adb reverse`, not a tour): asked whether the phone
+recovered, the owner answered "3. no recover, but maybe it was me."; the session that ran it found "The cable wasn't the problem. After you
+plugged it back in, the demo found the phone again by itself. It was then started with one of my older commands and stopped 10 seconds
+later, so the phone had nothing to connect to." With adb's server stopped on purpose (`adb kill-server`) the host found the phone again by
+itself; the real cable was not pulled again.
 
 **What the line says.** *First picture*: frame 0's paint as drawn, ms from that open's navigation (`release-view.js`, as the release
 round reads it). Nothing on the screen says how long the whole series took or how much has arrived: the viewer downloads by where the reader
