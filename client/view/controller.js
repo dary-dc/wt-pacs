@@ -5,7 +5,7 @@ import { CUT_DEPTH, cutShift } from "../decode/depth-cut.js";
 
 /** Decoded frames a tab holds by default, in bytes. docs/client/evidence/what-a-view-asks-for.md, *M, the budget* */
 const VIEW_MEMORY = 256 * 2 ** 20;
-/** ms before the one re-ask of a lost exact ask; a refusal or a failed check is never asked again. docs/client/design.md §Decided */
+/** ms before a lost exact ask is asked again while near; a refusal or a failed check is never asked again. docs/client/design.md §Decided */
 const EXACT_RETRY_MS = 1000;
 export const FIT = { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false };
 
@@ -332,6 +332,7 @@ export class Controller {
     if (this.#exactFrames.has(f) && f.info.exact === true) return "lossless";
     const slice = this.#asked.get(i);
     if (slice?.failed) return "failed";
+    if (slice?.waiting) return "waiting";
     return slice ? "asking" : "optimal";
   }
 
@@ -357,27 +358,20 @@ export class Controller {
   }
 
   /**
-   * Slice `i`'s exact frame, a lost ask asked once more: checked, it takes the slice's place in the store; else the slice is
-   * failed and its view wanted again. A slice already shown exact whose ask is lost waits instead, asked again while near.
+   * Slice `i`'s exact frame: checked, it takes the slice's place in the store; refused or failing its check, the slice is
+   * failed and its view wanted again. A lost ask waits instead, asked again while near.
    */
   async #fetchExact(i) {
     const slice = this.#asked.get(i);
     this.#fetching.add(i);
     let failed;
-    for (let again = true; ; again = false) {
-      try {
-        const { info } = await this.exactClient.requestFrame(i);
-        if (info.exact !== true) failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
-        else if (this.#asked.get(i) === slice) this.#hold(i, { info, arrived: now() });
-        break;
-      } catch (err) {
-        if (err.lost === true && this.store.exactSlices.has(i)) return this.#wait(i, slice, err.message);
-        if (!again || err.lost !== true) {
-          failed = err.message;
-          break;
-        }
-        await new Promise((r) => setTimeout(r, this.#exactRetryMs));
-      }
+    try {
+      const { info } = await this.exactClient.requestFrame(i);
+      if (info.exact !== true) failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
+      else if (this.#asked.get(i) === slice) this.#hold(i, { info, arrived: now() });
+    } catch (err) {
+      if (err.lost === true) return this.#wait(i, slice, err.message);
+      failed = err.message;
     }
     this.#fetching.delete(i);
     if (this.#askedAhead === i) this.#askedAhead = null;
@@ -392,7 +386,7 @@ export class Controller {
     if (i === this.current) return this.repaint();
   }
 
-  /** A slice shown exact, its ask lost: the last picture stays, the slice named not ready, asked again after a pause if still near. */
+  /** A slice asked exact, its ask lost: the last picture stays, the slice named not ready, asked again after a pause if still near. */
   #wait(i, slice, reason) {
     this.#fetching.delete(i);
     if (!slice.waiting) this.#emit("failed", { scope: "frame", i, reason: `lossless: ${reason}; asked again` });

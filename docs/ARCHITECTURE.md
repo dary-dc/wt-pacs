@@ -1699,6 +1699,23 @@ delivering spends one, as a refused dial does, and once they are spent what was 
 every dial and never sent was re-dialled for ever at a doubling wait. Eight dispatch clauses hold it,
 each mutated and seen to fail.
 
+**`dialMs` doubles with each dial it ends, up to 120 s, and is 5 s again once a session opens.** Chromium
+throttles WebTransport dials per page (frames and dedicated workers share one bucket, so the exact series'
+failures delay the view's dials too): "Tracks a single \"bucket\" of pending handshakes. For frames and
+dedicated workers there is one object per Page", and from a host's second failure on, each failed handshake
+counts as pending for five minutes (`base::Minutes(5)`), each new dial waiting `10 * (1 << (pending - 1))` ms
+times a random 0.5 to 1.5, at most 60 000 ms (`content/browser/webtransport/web_transport_throttle_context.cc`,
+Chromium main, read 2026-12-04). A fixed 5 s deadline therefore closes every dial once about ten have failed,
+before the browser lets it start, and a server back is not reached until the failures are five minutes old
+(*corrected 2026-12-05*: this said never; a review measured the parent back 7 s after a 300 s outage and not
+within 200 s after a 60 s one). *Measured* (headless Chromium 141, one
+container, loopback, a closed port, dials 1 s apart; `claude/work-ledger:docs/queue/LOSSLESS-BACK/`): the
+11th refused dial took 4.9 s; from the 12th each was still held at 5 s; with the server started on the port, 12
+more dials at 5 s all timed out, while one with no deadline opened after 18.5 s. The bound sits above the
+throttle's longest hold, 90 s. `aDialHeldBackPastItsDeadlineIsWaitedOut` holds it (three mutants caught), and
+`onlyATimedOutDialLengthensTheNextUpToItsCap` that a refused dial leaves the deadline and that it stops at 120 s
+(doubling on any error, a 40 ms and a 240 s cap caught).
+
 ### Recycling before the stall
 
 WebKit bug 319818: QUIC flow control never refills, so a session stalls after 16 MB of `MAX_DATA` —

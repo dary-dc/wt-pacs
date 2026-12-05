@@ -465,28 +465,39 @@ const rejected = (message, lost) => {
 };
 const lostAsk = () => rejected("frame 0 unavailable: the session was lost and could not be re-dialled", true);
 
-/** A lost exact ask is asked again once, and the label says asking, never failed, until the frame comes. docs/client/design.md §Decided */
-test("a lost exact ask is asked again once, the label asking until the frame comes", async () => {
+/** Resolves once `ok()` holds, polled each millisecond; fails after 500 ms. */
+async function until(ok, what) {
+  for (let t = 0; t < 500 && !ok(); t++) await new Promise((r) => setTimeout(r, 1));
+  assert.ok(ok(), `${what} never came`);
+}
+
+/** A lost exact ask is asked again after a pause, the label asking, then not ready, never failed, until the frame comes. docs/client/design.md §Decided */
+test("a lost exact ask is asked again, the label not ready until the frame comes", async () => {
   const answers = [lostAsk(), Promise.resolve(exactFrame(1))];
   const r = optimalRig(() => answers.shift(), { exactRetryMs: 20 });
   await r.c.show(1);
-  const asked = r.c.showExact();
-  await new Promise((done) => setTimeout(done, 5));
+  await r.c.showExact();
   await r.c.repaint();
-  await asked;
+  await until(() => r.labels().at(-1) === "lossless", "the exact frame");
   assert.deepEqual(r.exactAsks, [1, 1]);
-  const runs = r.labels().filter((q, k, a) => q !== a[k - 1]);
-  assert.deepEqual(runs, ["optimal", "asking", "lossless"]);
-  assert.ok(!r.events.some(([t]) => t === "failed"));
+  assert.deepEqual(r.labels().filter((q, k, a) => q !== a[k - 1]), ["optimal", "asking", "waiting", "lossless"]);
+  assert.deepEqual(r.events.filter(([t]) => t === "failed").map(([, e]) => e.reason), [`lossless: ${"frame 0 unavailable: the session was lost and could not be re-dialled"}; asked again`]);
 });
 
-/** One re-ask only: lost again, the label is failed with the transport's reason. */
-test("an exact ask lost twice is failed after its one re-ask", async () => {
-  const r = optimalRig(lostAsk, { exactRetryMs: 0 });
+/**
+ * A slice pressed lossless while the exact server is down is never failed back to its view: it is named not ready, asked
+ * again while near however many asks are lost, and shown lossless once the server is back. Queue 2026-11-30 Amendments 13, 21.
+ */
+test("a slice pressed during an outage waits as not ready and is shown lossless when the server returns", async () => {
+  let down = 5;
+  const r = optimalRig((i) => (down-- > 0 ? lostAsk() : Promise.resolve(exactFrame(i))), { exactRetryMs: 2 });
   await r.c.showExact();
-  assert.deepEqual(r.exactAsks, [0, 0]);
-  assert.equal(r.labels().at(-1), "failed");
-  assert.match(r.events.findLast(([t]) => t === "failed")[1].reason, /could not be re-dialled/);
+  await until(() => r.labels().at(-1) === "lossless", "the exact frame");
+  assert.deepEqual(r.exactAsks, [0, 0, 0, 0, 0, 0]);
+  assert.ok(!r.labels().includes("failed"), r.labels().join());
+  assert.equal(r.labels().at(-1), "lossless");
+  assert.equal(r.events.filter(([t, e]) => t === "failed" && e.i === 0).length, 1, "the wait reported more than once");
+  assert.ok(r.events.some(([t, e]) => t === "waiting" && e.i === 0), "not named not ready");
 });
 
 /** A refusal by the server is its answer, which asking again repeats: it is not asked again. */
@@ -505,7 +516,7 @@ test("an exact frame that failed its check is not asked again", async () => {
   assert.equal(r.labels().at(-1), "failed");
 });
 
-/** Leaving the slice does not cancel its ask: a lost ask is still asked once more, and the slice is exact on return. */
+/** Leaving the slice does not cancel its ask: a lost ask is asked again while the slice is near, and the slice is exact on return. */
 test("leaving the slice keeps the re-ask of a lost exact ask", async () => {
   const answers = [lostAsk(), Promise.resolve(exactFrame(0))];
   const r = optimalRig(() => answers.shift(), { exactRetryMs: 20 });

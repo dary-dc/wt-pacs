@@ -47,6 +47,16 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   blind and merged into `claude/release-2026-12-04` (LIST-PHONE-REVIEW): a long id widened a phone's list past its screen and the
   list's buttons and checkboxes were 36 px to touch, both fixed in `client/viewer/list.html`; a phone turned on its side still gets the
   desktop's table, as before the branch.
+* **A slice asked lossless comes back once the exact server does** (LOSSLESS-BACK, 2026-12-04, `claude/lossless-back` from
+  `claude/release-2026-12-04` `c299b0c32`; for the release after, not merged): the browser holds dials back after failed
+  ones, longer than the 5 s dial deadline, so the page stopped reaching a restarted server; the deadline now doubles with
+  each dial it ends. Why, the source and the rows: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue and
+  `claude/work-ledger:docs/queue/LOSSLESS-BACK.md`. Reviewed blind, no blocker (LOSSLESS-BACK-REVIEW). Then, 2026-12-05,
+  LOSSLESS-BACK-M2 on the same branch: a lost exact ask always waits, so a slice pressed while the exact server is down is
+  named not ready and asked again while near, never failed back to its view (Amendments 13, 21); a test that only a
+  timed-out dial lengthens the next, up to 120 s; the docs corrected in place. Rows:
+  `claude/work-ledger:docs/queue/LOSSLESS-BACK-M2.md`. Owed: LOSSLESS-BACK-M2-REVIEW; the together probe on `dbts_b1`
+  (not in this container).
 * **Full screen** (FULL-SCREEN, 2026-12-04, `claude/full-screen` from `claude/release-2026-12-03` `1d02a7188`; Amendment 16
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
   §The viewer, *Full screen*; sources, what an iPhone would take and what a hand must check in
