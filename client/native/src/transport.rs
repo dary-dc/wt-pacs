@@ -237,7 +237,7 @@ pub(crate) mod tests {
         let port = std::net::UdpSocket::bind("127.0.0.1:0").and_then(|s| s.local_addr()).expect("free port").port();
         let [cert, key] = [cert, key].map(|p| p.display().to_string());
         let series = series.display().to_string();
-        let args = ["s", "--series", &series, "--port", &port.to_string(), "--bind", "127.0.0.1"];
+        let args = ["s", "--series", &series, "--port", &port.to_string(), "--bind", "127.0.0.1", "--raw-quic"];
         let args = [&args[..], &["--cert-pem", &cert, "--key-pem", &key, "--stream-mode", mode]].concat();
         let config = Server::parse_from(args).serve;
         tokio::spawn(series_server::run_server(config, std::future::pending()));
