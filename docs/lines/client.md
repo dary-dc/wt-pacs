@@ -46,8 +46,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   never merged): `lab/devices/tour.sh phone` makes the phone's Chrome walk `dbts_b1` at Q 24 G 16, at Q 8 G 1 with *Lossless* once,
   as the resolution preview, lossless only, and `uscine_crc1`'s cine, with a card between parts and one line of the open's own times
   ([`../../lab/devices/README.md`](../../lab/devices/README.md) §The tour). Dry run in headless Chromium at 412 CSS px green; not run
-  on a phone. PHONE-TOUR-FIX: one plain name a part (*light view*, *fine view*, *preview first*, *lossless only*, *ultrasound clip*) on the
-  line, the card and the last table, the codec setting once and small on the card; *near the reader* where a delivery brings only the slices
+  on a phone (*corrected 2026-12-05*: it ran on one on 2026-12-04, two takes filmed on the screen before `claude/list-phone`, the old
+  buttons; the new screen only in a dry run, which draws the desktop's bar; *measured*, one phone, one run each, in
+  [`../phone-rows/raw/tour-2026-12-04/`](../phone-rows/raw/tour-2026-12-04/README.md)).
+  PHONE-TOUR-FIX: one plain name a part (*light view*, *fine view*, *preview first*, *lossless only*, *ultrasound clip*) on the line, the card and the last table, the codec setting once and small on the card; *near the reader* where a delivery brings only the slices
   near; `claude/release-next` merged, so part 2's slice stays *Lossless*; the clip's card names it a liver's, as it is.
   PHONE-TOUR-REVIEW: no blocker; five notes (part 1 a colder open, "no compressed view" loose, the clip's cine at 10/s for want of a rate in its
   metadata) in `docs/queue/PHONE-TOUR-REVIEW.md` on `claude/work-ledger`.
@@ -251,6 +253,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   and 4 of 5 (the fifth equivalent); a browser mutant leaving the panel hidden survives (m1: the check reads its text
   shown or not; a later hardening); the full gate green on the merged tree (the decoders' base from `mirror.gcr.io`,
   Docker Hub 429); **merged** `--no-ff` into `claude/eval-release`, off by default.
+  On a touch screen (`claude/list-phone` `445a01d5e`, 2026-12-04) the panel wraps inside the screen, clear of the slider, and a finger
+  on it reaches the picture. The wrapping rule applies on a desktop too, where it should act only in a narrow window, and the desktop's
+  picture was not compared ("I did not compare the desktop's picture", the session that made it): seen at 360 px in headless Chromium
+  from `index.html` with sample text when it was made; `check.mjs --metrics` reads the panel's text, not its picture.
 * **One clock helper** (SIMPLIFY-BUILD-ONE, 2026-12-02, `claude/simplify-build-one`, PR 462, merged into
   `claude/eval-release`; `simplify-fable.md` §6.2 C8, the owner's yes): the consumer, the paint worker and the rig's
   stand-in take `clock.js`'s `now`; the downloader and the decoder keep their own copy under the same name, since an
