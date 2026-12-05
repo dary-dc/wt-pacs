@@ -1,0 +1,8 @@
+The review's own mutants of client/decode/av1-frame.js at aab3de931, node client/decode/av1.test.mjs (724 checks):
+N1 range loop starts at 1: 9 of 724 failed (killed)
+N2 components guard dropped: 1 of 724 failed (killed)
+N3 heap/out element-size guard dropped: 724 ok (equivalent on reachable payloads: both decoders size the heap by the bits, and an unsplit frame's picture bits are the payload's)
+N4 signed guard dropped: 724 ok (survives: no cell has a signed payload with offset 0, which the parser accepts; at 16 bits such a frame's range would differ)
+N5 row written at y*stride: RangeError (killed)
+N6 max not taken: 10 of 724 failed (killed)
+N7 range ignores its prior value: 724 ok (equivalent: the range is fresh at begin)
