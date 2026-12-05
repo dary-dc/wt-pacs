@@ -203,9 +203,11 @@ async function barOnPhones(name, url) {
     for (const [width, height] of sizes) for (const strip of [false, true]) {
       const tab = await (await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true })).newPage();
       const page = new URL(url);
-      if (strip) page.searchParams.set("strip", "1");
+      if (strip) for (const k of ["strip", "metrics"]) page.searchParams.set(k, "1");
       await tab.goto(page.href);
       await tab.waitForFunction(() => /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
+      // The counts' first text sets the room they take, once: the picture's box is taken after it.
+      if (strip) await tab.waitForFunction(() => document.getElementById("counts").textContent, null, { timeout: 30000 });
       const at = `${name}, a touch screen at ${width} × ${height}${strip ? " with ?strip=1" : ""}`;
       say(at, await tab.evaluate(() => document.body.classList.contains("tap")), "the page did not take the touch screen's layout");
       const picture = () => tab.evaluate(async () => {
@@ -231,7 +233,7 @@ async function barOnPhones(name, url) {
         status.after(ruler);
         const need = ruler.getBoundingClientRect().width;
         ruler.remove();
-        const [bar, slice, number] = ["bar", "slice", "number"].map(box);
+        const [bar, slice, number, counts, metrics] = ["bar", "slice", "number", "counts", "metrics"].map(box);
         const shownKids = [...document.getElementById("bar").children].filter((e) => getComputedStyle(e).display !== "none");
         const off = shownKids.map((e) => [e.id, e.getBoundingClientRect()])
           .filter(([, b]) => b.left < 0 || b.right > innerWidth + 0.5 || b.top < bar.top - 0.5 || b.bottom > innerHeight + 0.5)
@@ -244,10 +246,12 @@ async function barOnPhones(name, url) {
           .filter(([, b]) => b.width < 40 || b.height < 40).map(([id, b]) => `${id} ${Math.round(b.width)} × ${Math.round(b.height)}`);
         const line = document.body.classList.contains("strip") && box("strip");
         const view = box("view");
-        const whole = view.left === 0 && view.top === 0 && view.width === innerWidth && view.height === innerHeight - (line ? 8 + 20 : 0);
+        const whole = view.left === 0 && view.top === 0 && view.width === innerWidth && Math.abs(view.height - (innerHeight - (line ? 8 + counts.height : 0))) < 0.5;
         return { frame, need: Math.ceil(need), has: Math.floor(box("status").width), off, small, hidden, whole, clear: bar.right <= slice.left + 0.5,
           number: number.left >= 0 && number.top >= 0 && number.width > 0 && document.getElementById("number").textContent,
-          strip: !line || (line.top >= bar.bottom - 0.5 && line.bottom <= innerHeight + 0.5) };
+          strip: !line || (line.top >= bar.bottom - 0.5 && line.bottom <= innerHeight + 0.5),
+          counts: !line || (counts.height > 0 && counts.top >= Math.max(bar.bottom, view.bottom) - 0.5 && counts.bottom <= line.top + 0.5),
+          metrics: !line || (metrics.left >= 0 && metrics.right <= slice.left + 0.5) };
       });
       // A late glyph and the strip's counts still grow the panel: a check that fails retries for 3 s.
       let r = await measure();
@@ -260,6 +264,28 @@ async function barOnPhones(name, url) {
       say(at, r.has >= r.need, `"${r.frame}" needs ${r.need} px and the status line has ${r.has}`);
       say(at, /^\d+ \/ \d+/.test(r.number || ""), `the slice's number over the picture reads "${r.number}"`);
       say(at, r.strip, "the strip's line lies under the panel or off the screen");
+      say(at, r.counts, "the strip's counts lie over the panel or the picture, or under the line");
+      say(at, r.metrics, "the live numbers leave the screen or lie over the slider");
+      if (strip) {
+        // Spelled out, and with a series' three-digit counts, the counts wrap: the panel and the picture make room.
+        await tab.tap("#counts");
+        const long = await tab.evaluate(async () => {
+          const frames = async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); };
+          await frames();
+          for (const s of document.querySelectorAll("#counts span")) s.textContent = s.textContent.replace(/^\d+/, "999");
+          // A line of the live numbers longer than the screen, read before the next poll rewrites it.
+          const metrics = document.getElementById("metrics");
+          metrics.textContent += `\n${"mean download 123.4 ms · decode 56.7 ms · paint 8.9 ms ".repeat(2)}`;
+          const [m, slice] = [metrics, document.getElementById("slice")].map((e) => e.getBoundingClientRect());
+          await frames();
+          return m.left >= 0 && m.right <= slice.left + 0.5;
+        });
+        say(`${at}, a long line of the live numbers`, long, "it leaves the screen or lies over the slider");
+        const spelled = await measure();
+        say(`${at}, the counts spelled out at 999`, spelled.counts && spelled.whole && !spelled.hidden.length,
+          `counts clear ${spelled.counts}, picture whole ${spelled.whole}, covered ${spelled.hidden}`);
+        await tab.tap("#counts");
+      }
       await shoot("shown");
       // A scroll and a pinch on the picture, real touches, leave the panel as it is: shown here, its 5 s restarted by a touch on it first.
       await tab.evaluate(() => document.getElementById("bar").dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" })));
@@ -298,6 +324,7 @@ async function barOnPhones(name, url) {
       say(at, (await pressed()) === "false", "full screen not left");
       if (!(await shown())) await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
       await tab.setViewportSize({ width: height, height: width });
+      await picture();
       const turned = await measure();
       say(`${at}, turned`, turned.whole && !turned.off.length && !turned.hidden.length && (await shown()),
         `turned with the panel shown: whole ${turned.whole}, off ${turned.off}, covered ${turned.hidden}`);

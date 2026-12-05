@@ -129,7 +129,7 @@ function makeRoom(name, element) {
 // The folded bar's height, for index.html's phone layout; unfolded, the bar lies over the picture.
 if (!tapMode) new ResizeObserver(() => barEl.classList.contains("unfolded") || makeRoom("--bar", barEl)).observe(barEl);
 // On a touch screen the counts' row, however many lines it wraps to, lies between the strip's line and the panel.
-else new ResizeObserver(() => makeRoom("--counts", countsEl)).observe(countsEl);
+else new ResizeObserver(() => !countsEl.clientHeight || makeRoom("--counts", countsEl)).observe(countsEl);
 const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, metrics: null, sending: false, asked: false, polled: false };
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
 
