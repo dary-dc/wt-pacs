@@ -586,7 +586,7 @@ function issueFill() {
 
 
 /** No byte for `quietMs` while frames are owed is a dead path; each re-dial it causes doubles the
- *  wait. A frame slower than the wait still moves bytes. docs/ARCHITECTURE.md §Re-dial and re-issue */
+ *  wait. A frame slower than the wait still moves bytes. docs/ARCHITECTURE.md §Detection by the bytes */
 function watch() {
   clearTimeout(stall);
   stall = null;
