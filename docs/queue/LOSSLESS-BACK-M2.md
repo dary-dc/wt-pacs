@@ -1,9 +1,28 @@
-state: started
+state: done
 started: 2026-12-05 16:46 UTC
-heartbeat: 2026-12-05 17:18 UTC
+heartbeat: 2026-12-05 17:28 UTC
 by: frcmaVAc
-outputs: claude/lossless-back (from 873c593f4)
+outputs: claude/lossless-back at 6e822654a, from 873c593f4 (aa0a30948, d18922340 m1 and n1; a3f2d2540 M2; 88c9564c7 docs; 6e822654a the line doc); not merged, no PR (for the release after, RELEASE-1207 after LOSSLESS-BACK-M2-REVIEW); rows, probe and gate log in docs/queue/LOSSLESS-BACK-M2/
+## Result
+1. **M2 (Amendments 13, 21)**: `client/view/controller.js` `#fetchExact`: every lost exact ask waits (`#wait`), where only a slice already shown exact did; the one re-ask loop is gone. A pressed slice whose ask is lost is labelled *Not ready · lossless asked again when connected* (`quality` returns `waiting`, so no button), keeps its last picture, is asked again 1 s after each loss while under the hand or in the want's decoded part, and is never failed back to its view. A refusal or a failed check still fails it, as before. Two tests replace the two that held the old rule (both fail on the parent); four mutants killed (wait only for an exact slice, no not-ready label, no re-ask after a wait, the wait reported at each loss).
+2. **m1**: `onlyATimedOutDialLengthensTheNextUpToItsCap` (downloader): refused dials leave the deadline at 5 s; timed-out dials double it 5, 10, 20, 40, 80, 120 s and it stays at 120 s. Killed: doubling on any error, a 40 ms cap, a 240 s cap. **n1**: the two pointers name §Re-dial and re-issue; a third, older one now names §Detection by the bytes. **M1**: ARCHITECTURE.md corrected in place (the parent reaches the server once its failures are five minutes old).
+3. **Browser, parent `873c593f4` and fix `88c9564c7` side by side, two rounds in opposite orders** (*measured*, `press.mjs`: the product's controller, its exact client the product's downloader against series-server; slice 1 pressed 1 s into the stop, slice 2 at min(stop/2, 30 s)):
+
+| stop | parent: the two pressed slices | fix: both slices lossless after the server returned (round 1, round 2) |
+| --- | --- | --- |
+| 10 s | failed 1 s after each press, never asked again (both rounds) | 1.0 s, 0.5 s |
+| 60 s | the same (one round 6 s after the press) | 33.3 s, 29.8 s |
+| 300 s | the same | 5.2 s, 2.0 s |
+
+   Fix: labels *asking*, *not ready*, *lossless*; one status-line report per slice; 4 to 14 exact asks per slice. The 60 s stop's 30 s is the browser's dial throttle (the reopening dial held 27.5 s and 19.6 s; random by design, review measured 12.0 and 4.2 s for this stop with one slice asking); not shown to be the change's cost. *Theory*: two slices each asked every second add failed handshakes, and each holds a 5-minute penalty in the throttle.
+4. `scripts/gate.sh --quick` on `6e822654a`: **GATE OK in 594 s**, 10 skips by name (the ingest build, lavapipe, nginx, fetched fixtures, --quick), `gate.log`.
+
+Fixtures and limits: headless Chromium (Playwright's), one 4-core cloud container, loopback, `us_cine_smoke` (3 HTJ2K frames) on series-server; the exact frame's decode and digest check stood in once its bytes arrived (decode off); three view frames held, no fill. Not run: the page, a DBT series, a phone, a real link, other browsers; the already-exact slice's path is unchanged and held by its unit tests and the review's rows. For the review: whether to ask less often than every second while the exact server is down (it feeds the throttle), not built.
+
+**For the owner, in plain words.** Before this, if you pressed *Lossless* while the lossless server was down, the viewer tried twice, then gave up: the slice showed the AV1 view in red with the button back, and it never tried again unless you pressed. Your rule says a slice asked lossless stays lossless, so now a press during an outage behaves like a slice already shown lossless: the label says *Not ready, lossless asked again when connected*, the picture you had stays, and the viewer keeps asking every second while you are on or near the slice. In a test browser with the server off for 10 seconds, 1 minute and 5 minutes, the old code gave up on both pressed slices within a second of each press; the new code showed both lossless 0.5 to 33 seconds after the server returned. The longest wait, after the 1-minute outage, is Chrome holding back reconnections after many failures, not our code. Also: a test now proves only a timed-out connection lengthens the next attempt's limit, and that the limit stops at two minutes.
 ## Resume
+Done. Next: LOSSLESS-BACK-M2-REVIEW (blind; press.mjs and matrix.sh rerun with arm checkouts at 873c593f4 and the tip).
+2026-12-05 17:28 UTC: done.
 2026-12-05 17:18 UTC: the matrix done (rows.txt, both rounds). gate --quick running again with PYTHON=.venv/bin/python (the first stopped on a missing xxhash). Next: result, done.
 2026-12-05 17:11 UTC: round 1 of the matrix in rows.txt (parent: both pressed slices failed within 1 s of their press, never back; fix: lossless 1.0, 33.3, 5.2 s after the server); round 2 running; gate --quick running on 6e822654a (vendors fetched).
 2026-12-05 17:04 UTC: line doc pushed (6e822654a); matrix restarted (the first was killed with its shell), round 1 stop 10 in rows.txt; wasm-pack installing for the gate. Earlier: docs pushed (88c9564c7). Running: docs/queue/LOSSLESS-BACK-M2/matrix.sh (press.mjs, the real controller against series-server; parent 873c593f4 in /home/user/arm-parent, fix 88c9564c7 in /home/user/arm-fix; server built to /home/user/tgt; ~16 min). If lost: rebuild (CARGO_TARGET_DIR=/home/user/tgt cargo build --release -p series-server), gen_dev_cert, copy wrap.js to client/transport/ts/dist/probe-wrap.js in each arm, rerun matrix.sh. Then: result, the line doc, gate --quick on the tip, done.
