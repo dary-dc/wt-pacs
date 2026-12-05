@@ -1,0 +1,3 @@
+stop 10 s (server back at 10.0 s); slice 1 pressed at 1 s: lossless +2.5 s, labels optimal>asking>waiting, failed events 1, exact asks 6; slice 2 pressed at 5 s: lossless +2.5 s, labels optimal>asking>waiting>lossless, failed events 1, exact asks 6; dials 10
+  dials: 1005:5000 WebTransportError 1, 2019:5000 WebTransportError 13, 3048:5000 WebTransportError 28, 4075:5000 WebTransportError 26, 5074:5000 WebTransportError 68, 5211:5000 WebTransportError 135, 6334:5000 WebTransportError 259, 8124:5000 WebTransportError 788, 9901:5000 WebTransportError 777, 12503:5000 open 1600
+  last events: 5074 waiting 2  | 5211 waiting 2  | 6334 waiting 2  | 8124 waiting 2  | 9901 waiting 2  | 12503 shown 2 lossless
