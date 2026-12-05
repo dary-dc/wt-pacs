@@ -246,7 +246,7 @@ async function dialEarly({ url, meta: m }) {
 }
 /** The downloader's cache of the series at `url`; a series re-ingested under other metadata keeps nothing. client/transport/cache.js */
 function cacheOf(url, m) {
-  return { key: url, identity: canonical([m.frameCount, m.digests ?? m.lossy, m.sourceFingerprint]) };
+  return { key: new URL(url).href, identity: canonical([m.frameCount, m.digests ?? m.lossy, m.sourceFingerprint]) };
 }
 try {
   if (dialled) await view.connect(dial.url, "", dialled.config, issuedAt, dialled);
