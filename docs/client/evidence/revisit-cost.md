@@ -97,9 +97,77 @@ against `memory`; mid-group against keyframe at G = 8; S's count of steps waited
 host, headless Chromium, software decode and a software GPU, one relay form, one DBT volume. **Nothing for the phone is
 claimed from it**: §3 holds the phone's command for the owner's next round.
 
-## 2 · Results
+## 2 · Results, 2026-12-05, cloud (*measured*)
 
-*Pending: the run below fills this section.*
+**Fixtures and where the host saturates.** One 4-vCPU cloud host: the browser, both series servers and the static host
+pinned to three cores, the relay alone on the fourth at real-time priority (`chrt -f 50`); headless Chromium,
+WebCodecs' software AV1 decode, a software GPU; `dbts_b1-q8-g1` and `-g8` (50 frames, 2560 × 3328, 23 MB each), one
+relay form (`LTE`). During a refill three decoders share those three cores with the page and the servers: **the host is
+CPU-bound there**, so every decode time below is this host's and none is a phone's. 21 rounds (6 the pilot), 336 rows,
+320 counted: 10 void (the relay late, p99 over 1 ms), 6 failing their arm's check (below). Each counted row's parts sum
+to its total exactly (checked over all 320). Raw rows:
+[`cloud-2026-12-05.jsonl`](../../../lab/revisit-cost/rows/cloud-2026-12-05.jsonl), summary
+[`summary-2026-12-05.txt`](../../../lab/revisit-cost/rows/summary-2026-12-05.txt).
+
+**One step from slice 49 back past the window**, median ms [p10 p90], n counted:
+
+| G, cell | `memory` (slice 44) | `cache` | its parts: read · queue · decode · paint | `wire` (`LTE`) | its parts: wire · decode · paint |
+| --- | --- | --- | --- | --- | --- |
+| 1, K (slice 16) | — | 287 [252 344], 19 | 7 · 0 · 243 · 31 | 373 [360 406], 21 | 225 · 123 · 23 |
+| 1, M (slice 20) | 24 [22 33], 21 | 269 [252 328], 20 | 7 · 0 · 227 · 34 | 369 [353 449], 20 | 221 · 127 · 24 |
+| 8, K (slice 16, a keyframe) | — | 302 [265 327], 21 | 11 · 1 · 252 · 30 | 363 [349 393], 18 | 213 · 123 · 23 |
+| 8, M (slice 20, fifth of its group) | 25 [23 27], 20 | 1036 [960 1168], 21 | 15 · 644 · 339 · 30 | 1005 [946 1029], 21 | 847 · 130 · 24 |
+
+The want and the hand-over are 0 to 1 ms in every cell. The A/A (`cache` again) in 8 M: 1020 [913 1224], |ratio − 1|
+0.016, so the tolerance is the floor, ±0.10. `wire`/`cache`: 1.30 (1 K), 1.37 (1 M), 1.20 (8 K) differ; 0.97 (8 M)
+does not. Mid-group against keyframe from the cache at G = 8: ×3.43.
+
+**The scroll back** (cell S, 49 steps, one each 100 ms after the last was painted): steps slower than 50 ms (a threshold
+chosen at the summary, twice the paint, not pre-registered), per pass:
+
+| G | `cache` | `AA` | `wire` |
+| --- | --- | --- | --- |
+| 1 | 6 [2 11] of 49, step p90 52 ms, max 118, n 15 | — | 28 [26 30], step p90 405 ms, max 653, n 21 |
+| 8 | 11 [7 16], step p90 67 ms, max 229, n 20 | 9 [7 16], p90 63, n 21 | 7 [4 11], step p90 69 ms, max 3358, n 21 |
+
+The A/A on steps waited at G = 8 is 9 against 11, |ratio − 1| 0.18: `wire`'s 7 against `cache`'s 11 (0.64) differs at
+that tolerance, though its p90 is the same and its worst step 15 times longer.
+
+**The predictions.**
+
+* **T1, confirmed.** The read is 1.4 to 3.8 % of the wait from the cache (7 to 15 ms of 269 to 1036); the decode and,
+  mid-group, the group before it are the rest. The read never decides what the reader feels here.
+* **T2, confirmed in shape.** At G = 8 mid-group waits 3.43 times the keyframe: 644 ms queued behind the four frames
+  before it, then its own 339. At G = 1 the two slices cost alike (0.94).
+* **T3, refuted in part.** At G = 1 and on a keyframe the wire adds 60 to 100 ms, near the 110 predicted. Mid-group at
+  G = 8 the wire is **no slower** than the cache (0.97): the group's frames cross the link while the ones before them
+  decode, so the decodes hide behind the transfer; from the cache they all queue at once.
+* **Not predicted: from the cache a frame's own decode takes about twice as long** (227 to 339 ms against 123 to 130 on
+  the wire). The cache hands the whole refill to the three decoders in a few milliseconds and they share three cores;
+  the wire spaces the frames out. *Likely, not shown*: no row records how many decodes ran at once.
+* **T4, confirmed.** A slice still held paints in 24 to 25 ms, eleven to forty-one times faster than one let go.
+* **T5, confirmed at G = 1, not at G = 8.** At G = 1 a fast scroll back over a full cache waits on 6 steps of 49,
+  none past 118 ms, against 28 of 49 and up to 653 ms from the wire: the refill behind the reader keeps up only because
+  the frames are kept. At G = 8 the whole-group refill waits on about 10 steps whatever the source (p90 63 to 69 ms).
+
+**The premise, answered on this host.** A store is not what a reader feels on a step back: the read is under 4 % of
+the wait. What they feel is (1) **the group length**, ×3.4 on a slice mid-group, and with it the scroll's waits; (2)
+**the decode under the refill's burst**, about twice a lone decode, which the refill order could spare by decoding the
+reader's slice before its neighbours (theory; not built); (3) **the window's size**, which decides how often it
+happens: `dbts_b1` held whole needs 852 MB (*derived*, 50 × 17.04 MB), 3.3 times the 256 MiB budget. What the cache
+buys on this host is the wire's round trip on a single step (60 to 100 ms on `LTE`) and, at G = 1, a fast scroll back
+that keeps up; at G = 8 mid-group it buys nothing on `LTE`.
+
+**Scope.** One cloud host, CPU-bound during a refill; one DBT volume of 50 frames; Chromium only; one shaped link and
+no radio; steps from the series' end. **Nothing here is claimed for a phone**: its decode is 48 to 173 ms a frame, its
+cores and cache read are its own; §3 is its command.
+
+**Deviations from §1, each recorded.** (1) The smoke test's rows were void (the relay late): the harness then pinned the
+relay to its own core at real-time priority, as `lab/window-v0/jump.mjs` does, before the pilot. (2) Cell S's arm check
+was wrong for frames prefetched before their step: G = 1's six `cache` passes of the pilot failed it and are not
+counted; the check, corrected at `3d47c0f39` before round 6, judges the frames decoded once the scroll began. (3) §1 did
+not name S's A/A measure; steps waited was used, 0.17 in the pilot, so 21 rounds. (4) The 50 ms threshold for a wait
+was chosen at the summary.
 
 ## 3 · The phone's command, for the owner's next phone round
 
