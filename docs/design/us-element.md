@@ -228,7 +228,7 @@ call itself (`copyTo`, the pack and the upload; or `texImage2D`), wall time on t
 **What the host reads**, per run. **CPU**: each Chrome process's threads, user and system ticks (`/proc/<pid>/task/*/stat`, over `adb
 shell` on the phone), from the run's start to its end with its worker still alive, summed by process kind (renderer, GPU, browser) and
 thread name, quoted as ms a frame drawn. The decoder's own process (the phone's codec service) is outside Chrome and the same in both
-arms, so it is not read. **Memory**, as the frame pack's memory cell read it (`docs/client/evidence/copying-a-frame-out-of-the-decoder.md`
+arms, so it is not read. **Memory**, as the frame pack's memory cell read it (`claude/frame-copy:docs/client/evidence/copying-a-frame-out-of-the-decoder.md`
 §3.5): the total PSS of Chrome's processes (`dumpsys meminfo <pid>` on the phone, `smaps_rollup` headless), sampled each second, by process kind and in total; its
 peak growth over the run's start; and its growth after the worker is gone and a collection is forced in the page (the DevTools
 protocol's `HeapProfiler.collectGarbage`, over `adb forward` on the phone). The GPU process is included: frame may move work there.
