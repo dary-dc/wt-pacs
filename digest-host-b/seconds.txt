@@ -1,0 +1,9 @@
+dbts_b1 42
+dbts_b1-q8-g1 49
+dbts_b1-q8-g8 40
+dbts_c1 18
+dbts_c1-q8-g1-cut 23
+dbts_c1-q8-g8-cut 20
+dbts_a1 14
+dbts_a1-q8-g1-cut 19
+dbts_a1-q8-g8-cut 14
