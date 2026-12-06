@@ -2,7 +2,7 @@ state: done
 started: 2026-12-06 22:47 UTC
 heartbeat: 2026-12-06 22:50 UTC
 by: rYJTwKuW
-outputs: findings in this file; PREVIEW-MODEL-GENERAL-FIX and -FIX-REVIEW appended to docs/queue-2026-11-30.md, CANDIDATES-STATE's needs now wait on the re-review; docs/lines/client.md on claude/preview-vs-preview (one line); nothing else changed, nothing merged
+outputs: findings in this file; PREVIEW-MODEL-GENERAL-FIX and -FIX-REVIEW appended to docs/queue-2026-11-30.md, CANDIDATES-STATE's needs now wait on the re-review; docs/lines/client.md on claude/preview-vs-preview at 888fb62fb (one entry marked provisional; the fix's review reads `git diff 888fb62fb`, not a80eccf4c); nothing else changed, nothing merged
 ## Resume
 Done 2026-12-06 22:50 UTC. Nothing to resume. Next by this review: PREVIEW-MODEL-GENERAL-FIX (B1, B2, M1), then its review.
 ## Result
