@@ -299,8 +299,8 @@ whose interval reaches under 20 % at 103 Mbit/s.
 download** (−39 to −50 %, all six cells, the five counted ones resolved: −0.25 to −1.18 s) and no worse at rest but on one
 second press (+30 ms at 103 Mbit/s with a 5 ms queue, unexplained, likely the lab relay). It is **not** 20 % below on the
 second press during on four of five counted cells: equal on both deep queues, −28 % and −35 % on 103 Mbit/s short queues
-with intervals reaching above −20 %. The view's refill is never later by more than 37 ms under C (resolved only at 103 Mbit/s
-360 ms, press 2) and **earlier by 0.2–1.0 s** where A's pause holds it (18 Mbit/s 20 ms, 103 Mbit/s 5 and 20 ms, press 1).
+with intervals reaching above −20 %. The view's refill is resolved later under C once, by 37 ms (103 Mbit/s 360 ms, press 2; +106 ms
+at rest on the 5 ms queue, not resolved) and **earlier by 0.2–1.0 s** where A's pause holds it (18 Mbit/s 20 ms, 103 Mbit/s 5 and 20 ms, press 1).
 The loss cell, where the page puts C's one theoretical risk, could not be run: the lab C does not survive the downloader's
 re-dial.
 
