@@ -1,0 +1,27 @@
+L: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+V: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+PASS every form ran, with no page error
+PASS ?readback=rgba: every software L frame read as RGBA, judged and exact
+L: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+V: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+PASS every form ran, with no page error
+PASS ?mutate=plane: frames judged on both arms, every one not exact
+L: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+V: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+PASS every form ran, with no page error
+PASS ?mutate=chroma: no V frame judged, so V is unresolved
+L: no hardware round (0 of 6 rounds hardware; no hardware round: every round, read as not hardware)
+V: no hardware round (0 of 6 rounds hardware; no hardware round: every round, read as not hardware)
+PASS every form ran, with no page error
+PASS every frame of both forms judged and exact
+PASS no frame missing or not read back
+PASS V's chroma read neutral in every software frame
+PASS V's reference is a software run
+PASS no paced frame fed late
+PASS the paced runs mark keys where the exactness pass does
+L: no hardware round (0 of 3 rounds hardware; no hardware round: every round, read as not hardware)
+V: no hardware round (0 of 3 rounds hardware; no hardware round: every round, read as not hardware)
+PASS every form ran, with no page error
+PASS the prefer-hardware arm recorded on every run
+dry run green: software only, no device; the run's summary in target/hwclip-dry/run/summary.json
+real	7m36.202s

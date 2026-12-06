@@ -51,7 +51,10 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
   stream, headless, software frames). HW-CLIP-KIT-FIX (12-06, `claude/us-element` from `d6597f2d0`): ingest's 4:2:0 grey writes
   BT.709 beside full range (lossless and lossy, every caller; nothing removed, the product's 4:0:0 untouched); the phone runs a
   `readback=rgba` control first (42 of 42 exact; 0 of 42 without the description, all off by the range expansion, now reported
-  apart); M1-M4 closed, every mutant killed. Its review next, then HW-WEBCODECS-CLIP on the phone. Nothing measured on a phone.
+  apart); M1-M4 closed, every mutant killed. Its blind review (`docs/queue/HW-CLIP-KIT-FIX-REVIEW.md`, 12-06): no blocker; the
+  `readback=rgba` control on `uscine_crc1`-3 read 148 of 148 L frames exact with the fix and 0 of 148 with it reverted, all 148 off by
+  the range expansion (headless, software frames); +3 bytes a sequence header measured; HW-WEBCODECS-CLIP may run on the phone.
+  Nothing measured on a phone.
   The exact frame on the element (EXACT-SWAP-DESIGN, 2026-12-06, `claude/us-element` `4f01cdfef`,
   `docs/design/us-element-exact.md`): options, nothing built; recommended, provisional, exact while paused by four rules and the
   view during play, which changes Amendment 13 for the element (the owner's).

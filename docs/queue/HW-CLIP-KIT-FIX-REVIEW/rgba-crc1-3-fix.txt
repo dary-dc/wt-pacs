@@ -1,0 +1,11 @@
+uscine_crc1: 21 payloads, 1340333 B, optimized, every one exact (27820cf16251)
+uscine_crc2: 25 payloads, 1614562 B, optimized, every one exact (f0564d90e149)
+uscine_crc3: 28 payloads, 1787132 B, optimized, every one exact (0d094a351e74)
+L: no hardware round (0 of 3 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 6 runs, 148/148 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['RGBA'], 0/438 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 6.8, 'low': 6.1, 'high': 11.5, 'n': 142}, first {'median': 8.5, 'low': 8.1, 'high': 10.3, 'n': 6}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 6 runs, 148/148 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['RGBA'], 0/438 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 6.7, 'low': 6, 'high': 10.2, 'n': 142}, first {'median': 8.7, 'low': 8.1, 'high': 9.6, 'n': 6}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+V: no hardware round (0 of 3 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 6 runs, 0/0 judged exact (0 off by the range expansion), 148 not judged, 0 missing, 0 not read back, read as ['RGBA'], 0/438 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.0, 'low': 0.6, 'high': 4.8, 'n': 142}, first {'median': 5.5, 'low': 5.1, 'high': 5.9, 'n': 6}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 6 runs, 0/0 judged exact (0 off by the range expansion), 74 not judged, 0 missing, 0 not read back, read as ['RGBA'], 0/438 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.0, 'low': 0.7, 'high': 8.1, 'n': 142}, first {'median': 5.9, 'low': 5.1, 'high': 6.4, 'n': 6}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+PASS every form ran, with no page error
+PASS ?readback=rgba: every software L frame read as RGBA, judged and exact
