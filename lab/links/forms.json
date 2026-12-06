@@ -1,0 +1,22 @@
+{
+  "lte": {
+    "args": ["--delay-ms", "19", "--rate-kbit", "50000", "--rate-up-kbit", "19000", "--queue-ms", "800", "--loss", "0.06"],
+    "is": "LTE at the median: one stream's rate, the median loaded round trip"
+  },
+  "lte-weak": {
+    "args": ["--delay-ms", "26", "--rate-kbit", "7000", "--rate-up-kbit", "4300", "--queue-ms", "1800", "--loss", "0.06"],
+    "is": "LTE at the low end: the lower quartile's rate, the 90th percentile's round trips"
+  },
+  "lte-trace": {
+    "args": ["--delay-ms", "19", "--trace", "{traces}/Verizon-LTE-short.down", "--rate-up-kbit", "19000", "--queue-ms", "800", "--loss", "0.06"],
+    "is": "LTE with a recorded downlink: the rate and its variation from a drive's trace, the rest as lte"
+  },
+  "5g": {
+    "args": ["--delay-ms", "22", "--rate-kbit", "100000", "--rate-up-kbit", "100000", "--queue-ms", "400", "--loss", "0.01"],
+    "is": "5G mid-band, non-standalone, its downlink capped at the relay's ceiling"
+  },
+  "wifi-weak": {
+    "args": ["--delay-ms", "13", "--rate-kbit", "40000", "--rate-up-kbit", "20000", "--queue-ms", "500"],
+    "is": "Wi-Fi at the low end: the 10th percentile's rate, the 90th percentile's round trips, no random loss"
+  }
+}
