@@ -2,10 +2,11 @@
 # docs/video-containers/evidence/element-colour-match.md §1, from a fresh checkout.
 #   lab/element/colour.sh dry     the three sound sets, headless Chromium and Firefox, software only
 #   lab/element/colour.sh phone   the same forms played by Chrome on the phone adb sees (not run yet); the painted reference stays the desktop's
-# DATA, FORMS and RUN default under $HOME/data; Firefox needs PLAYWRIGHT_BROWSERS_PATH (README.md).
+# DATA, FORMS and RUN default under the repository's target/; Firefox needs PLAYWRIGHT_BROWSERS_PATH (README.md).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-DATA="${DATA:-$HOME/data/av1}" FORMS="${FORMS:-$HOME/data/colour}" RUN="${RUN:-$HOME/data/colour-run-$1}"
+TARGET="$HERE/../../target"
+DATA="${DATA:-$TARGET/data}" FORMS="${FORMS:-$TARGET/colour}" RUN="${RUN:-$TARGET/colour-run-$1}"
 SETS="${SETS:-uscine_crc1,usrgb_crc,usrgb_apollo}"
 export NODE_PATH="${NODE_PATH:-/opt/node-tools/node_modules}" SETS
 OUT="$DATA" "$HERE/../av1/fetch_data.sh" ${SETS//,/ }
