@@ -21,7 +21,7 @@ current slice from the exact series, from then on: there is no way back to the v
 `new View(booted, canvas, …)`, `connect(…)` (the page starts the downloader and dials, the first want riding the
 start), and `connectExact(…)` for a pair's exact series; `close()` ends it. It answers with events: `renderer`,
 `progress`, `shown`, `withheld`, `waiting` (a slice shown exact whose frame is asked again) and `failed {scope:
-frame | series | cache | worker}`. A lab's own calls, none in the product: `ledger`, `check`, `cine`, `tick`.
+frame | series | worker}`. A lab's own calls, none in the product: `ledger`, `check`, `cine`, `tick`.
 Nothing else of the client is the app's: not the transport, the decoders, the window or the cache.
 
 **The mechanism.** `View` keeps only the index last asked for and posts each intent to the view worker (§2); the
@@ -121,7 +121,7 @@ on the default window (`?window=v0` off). Read with the code at `abc59e2c7`; not
    coded copy to the cache once nothing is owed.
 8. `consumer.js` `#deliver`: the frame `{frameIndex, info}`, its ack held, handed to `onFrame` →
    `Controller.take`.
-9. `Controller.take` → `FrameStore.put` → `hold` (over the budget, the frame farthest from the reader goes first) →
+9. `Controller.take` → `FrameStore.put` → `hold` (over the budget, a frame outside the want goes first, then the farthest from the reader) →
    `Controller.#arrived` (a `progress` event, and `Controller.repaint` if it is the current frame) → the ack posted,
    and `downloader.js` forgets the record.
 10. `view-worker.js` `paint` → `client/paint/paint-worker.js` `paint` (the texture upload, the window pass through the

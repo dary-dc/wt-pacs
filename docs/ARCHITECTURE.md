@@ -180,7 +180,7 @@ sequenceDiagram
   loop each frame of the run, in order, on the one shared uni stream
     V-->>D: [len][index][codestream]
     D->>K: decode (≤ 2 outstanding a decoder, a group's frames to the decoder that took its keyframe)
-    K-->>C: frame {ArrayBuffer, transferred; exact} (pixel port)
+    K-->>C: frame {ArrayBuffer, transferred, exact} (pixel port)
     C->>C: store.put: held within 256 MiB, else the farthest let go
     C-->>D: ack {index, gen} (the record is forgotten)
     K-->>D: done {wire buffer back to the ring}
@@ -244,7 +244,7 @@ sequenceDiagram
   participant G as paint module
   P->>W: play {fps, t0}: fps from frameTimeMs, cineRate, else 10
   loop the view worker's timer, each frame due at t0 + i / fps
-    W->>W: Cine.tick: the frame due now; a late tick skips to it
+    W->>W: Cine.tick: the frame due now, a late tick skips to it
     W->>G: show(i): paint it if held, the cleared canvas if withheld, else it is wanted and painted on arrival
     W-->>P: shown {i} (the page's current frame follows it while playing)
   end
@@ -486,7 +486,7 @@ none. Corrected 2026-12-06: this table listed 7 + 4 messages; the code has 12 + 
 | `ask` | one frame index | the controller, to the exact series' downloader only (`#fetchExact`) |
 | `ack` | index, generation: the record is forgotten | the view worker's client, once the store holds the frame (`heldAcks`), or at once |
 | `check` | — : look at the session now | the view worker's client, on the page's `pageshow`, `freeze`, `resume` and visible `visibilitychange` |
-| `metrics` | — | the view worker's client, for `?metrics=1` |
+| `metrics` | — | the view worker's client, for `?metrics=1` and the visit report |
 | `undelivered` | the decoder's id: a frame from it could not be read | the view worker's client, on the pixel port's `messageerror` |
 | `fill` | frame indices | none: `lab/viewer/check-view.js` and tests |
 | `cancel` | — | none: the lab and tests |
