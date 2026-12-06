@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 04:36 UTC
-heartbeat: 2026-12-06 06:07 UTC
+heartbeat: 2026-12-06 06:24 UTC
 by: Xirr4wAC
-outputs: claude/gate-flakes a47b2f626 (from claude/release-2026-12-07 972b5fe3b); rows in docs/queue/GATE-FLAKES/
+outputs: claude/gate-flakes ffd7ba314 (from claude/release-2026-12-07 972b5fe3b); rows in docs/queue/GATE-FLAKES/
 ## Resume
 Claimed. Next: branch claude/gate-flakes from origin/claude/release-2026-12-07; reproduce each named flake with its repeat count
 stated first (check.mjs --strip; the full-screen tap; finger-check FAIL 50; the clock test; the worker-exit check), trace, fix, 30 runs each.
@@ -20,3 +20,4 @@ and when it closes; finger-check 0 of 10 so far (loaded); strip and full-screen 
 second tap held 500 ms, over TAP_MS, then 5 s): parent FAIL 50 and 280 with the gate's message, fix ok. a47b2f626 pushed.
 Running: finger parent/fix interleaved 30 pairs loaded (finger-pairs.log), --phones on the fix 30. Next: result, line doc, gate.
 2026-12-06 06:07 UTC: finger pairs 10 of 30 done, no failure in either arm yet; --phones fix 17 of 30, none failed.
+2026-12-06 06:24 UTC: finger pairs done: parent 0 of 30, fix 0 of 30 (loaded, interleaved); --phones fix 0 of 30; line doc ffd7ba314. Running scripts/gate.sh --quick on ffd7ba314. Next: the result.
