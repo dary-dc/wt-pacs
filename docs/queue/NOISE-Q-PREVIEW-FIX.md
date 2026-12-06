@@ -1,12 +1,15 @@
-state: started
+state: done
 started: 2026-12-06 23:12 UTC
-heartbeat: 2026-12-06 23:13 UTC
+heartbeat: 2026-12-06 23:19 UTC
 by: oMFJbr4c
-outputs: claude/noise-q-preview, claude/preview-vs-preview (pending)
-
+outputs: claude/noise-q-preview f143016bd (rows), dc3879ca3 (noise-point.md, codecs line, docstring); claude/preview-vs-preview 6bfdedda0 (§12 Q3, §13.4 corrected in place); nothing built in the product, nothing merged, no PR
 ## Resume
+Done 2026-12-06 23:19 UTC. Nothing to resume. Next: NOISE-Q-PREVIEW-FIX-REVIEW (`git diff 9e43e6f41 dc3879ca3` on claude/noise-q-preview, `git diff 888fb62fb..6bfdedda0` limited to my commit on claude/preview-vs-preview).
+## Result
+**B1 closed.** Ran §4 step 4's remaining cell, `dbts_b1` Q 12 (`screen_scale.py ... --q 12`; its Q 11 rows rerun byte-identical to the committed ones): worst in-window e_N/sigma **1.0004** (frame 30, the sigma_min frame), so step 4 refuses it and keeps Q 11. With the review's `dbts_a1` Q 7 (0.9899, kept) and the row's `dbts_c1` Q 8 (1.0023, refused), the full rule sets **Q 7, 11, 7**: x1.38, x0.54, x1.31 Q 8's bytes, 27.1 against 34.1 MB together (0.80, derived). S1's table carries the step-4 rows; the verdict, the zoom paragraph, the crossover's "1.3-1.9x" and the codecs line are restated with that cost. One paragraph names the two bars: the rule's 1.03 against step 4's keep test e_N <= sigma; Q 8 holds the first and fails the second on the 12-bit pair; with 1.03 for both, step 4 would keep `dbts_c1` Q 8 and `dbts_b1` Q 12, and `dbts_a1` Q 8 would need a second step not in §4 (derived). The choice is left to the owner.
+**B2 closed.** SSIM (median, all samples) is a column of S1's table, from the summaries.
+**Not blocking, done.** preview-vs-preview §12 Q3 and §13.4 corrected in place with the in-window ratios (`dbts_b1` 0.78 -> 0.43 phone, 0.37 desktop; `dbts_c1` desktop 0.99 -> 0.62; `dbts_a1` phone 1.00 -> 1.01; Q3 still refuted in-window; R's in-window ratio not measured, so "R fails the rule" is no longer claimed). S2's "a shrink only lowers the ratio" now holds for the rule's Q cells and names the exception (`dbts_a1` Q 8 phone +0.4 %). "and PSNR" dropped from `ratios`' docstring. The S0 "correction owed" line now says corrected.
+**Checks.** Comment budget ok; py_compile ok; the full gate not run (docs, rows and one docstring changed; nothing in the product).
+Fixtures and limits: three DBT volumes of one public dataset (`dbts_a1`, `dbts_b1`, `dbts_c1`); my run `dbts_b1` only, Q 11 and 12 at G 8, aomenc 3.15.1 and dav1d 1.5.4 built at their pins by `ingest/tools.sh`, the fixture checked against its digest; one 4-core cloud container; nothing timed, no screen, no reader, no phone. Q 12's refusal is by 0.0004 on one frame: a margin this thin is within what another encoder build could move (theory, not tested).
 
-Done: preview-vs-preview §12 Q3 and §13.4 corrected in place (`claude/preview-vs-preview` 6bfdedda0); on `claude/noise-q-preview`
-(uncommitted until the run lands) S2's wording and the docstring. In flight: `ingest/tools.sh` building; then
-`lab/av1/.venv/bin/python lab/av1/metrics/screen_scale.py ingest/.build lab/av1/data/dbts_b1 <status folder> --q 12`
-(writes Q 11 again: compared byte for byte with the committed rows). Next: S1's table with step 4 and SSIM, verdict, codecs line, owner's paragraph.
+For the owner: the earlier write-up said the noise rule's confirm step would pull the two 12-bit volumes back near today's quality 8 and size. It does not. The confirm step tries one quality level coarser and keeps it only if every frame's coding error stays at or below that frame's own grain; on the first volume quality 7 passes, on the third quality 8 fails by a fraction of a percent, and on the 10-bit volume quality 12 fails by 0.04 % on a single frame. So the rule as written sets 7, 11 and 7: the 10-bit volume's preview halves, the two 12-bit ones are 38 % and 31 % larger than today, and the three together are 20 % smaller. The reason quality 8 looked fine before is that two different bars are in play: the rule allows the error 3 % above the grain, the confirm step allows none above it. Which of the two the confirm step should use is your call; with the looser one the picture would be about today's quality 8 on the 12-bit volumes. The image-similarity score (SSIM) is now beside PSNR, and the earlier preview comparison's figures, which were measured over the whole picture including the flat background, are corrected to the rule's own measure. No decision is needed today; the proposal stays "Q 8 until the parser carries the display window".
