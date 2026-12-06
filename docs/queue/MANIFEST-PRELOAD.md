@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-06 14:21 UTC
-heartbeat: 2026-12-06 14:43 UTC
+heartbeat: 2026-12-06 14:48 UTC
 by: dsYQUz3a
 outputs: claude/manifest-preload 9e2489efa (from claude/release-2026-12-07 972b5fe3b): docs/client/evidence/manifest-preload.md, lab/page-open/manifest-preload.mjs and its rows, the preload in client/viewer/index.html pinned by list.test.mjs
 ## Resume
+2026-12-06 14:48 UTC: the gate's first runs stopped on the container (the WASM client, the vendor, Python's xxhash missing), each installed; scripts/gate.sh --quick re-running on claude/manifest-preload 8494f57e6. Then the draft PR (body drafted) and done.
 2026-12-06 14:43 UTC: verdict written (claude/manifest-preload, the A/A tied); MANIFEST-PRELOAD-REVIEW appended; §Decisions this week line added. Next: the gate (--quick) running on the branch, then the draft PR and done.
 2026-12-06 14:36 UTC: run 1 done (cold -0.96 to -1.11 rt, second a tie), the mutant did not tie (ill-chosen: it saved as much, the manifest asked twice), the preload line built; an A/A (AA=1, 8 rounds) registered and running. Next: its result in §4, the verdict, client.md's entry, the gate, a draft PR into claude/release-2026-12-07, its review row appended.
 2026-12-06 14:30 UTC: run 1 (12 rounds) running from about 14:27 UTC; its rows land in claude/manifest-preload lab/page-open/rows/manifest-preload-1206.jsonl once pushed. If this session ended, rerun §3's command from the start (a run is not resumed half-way).
