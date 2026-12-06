@@ -228,7 +228,8 @@ def verdict(runs, log_lines):
             latePerClip={c: sum(x["late"] for x in v) for c, v in paced.items()},
             firstDecodeMs=spread([f["ms"] for f in frames if f.get("i") == 0 and "ms" in f]),
             decodeMs=spread([f["ms"] for f in frames if f.get("i", 0) > 0 and "ms" in f]),
-            decoders=sorted({d for r in rs for d in r["decoders"]}))
+            decoders=sorted({d for r in rs for d in r["decoders"]}),
+            colourSpaces=sorted({json.dumps(r.get("colorSpace"), sort_keys=True) for r in rs}))
     h = out["hardwareArm"]
     if not hw:
         out["verdict"] = "no hardware round"
@@ -304,7 +305,7 @@ def main():
             for name, x in (("hardware arm", h), ("software arm", sw)):
                 print(f"  {name}: {x['runs']} runs, {x['exact']}/{x['judged']} judged exact, {x['notJudged']} not judged, "
                       f"{x['late']}/{x['paced']} late ({x['fedLate']} fed late), formats {x['formats']}, decoders {x['decoders']}, "
-                      f"decode ms {x['decodeMs']}, first {x['firstDecodeMs']}")
+                      f"decode ms {x['decodeMs']}, first {x['firstDecodeMs']}, colour {x['colourSpaces']}")
         if a.expect:
             claims = expect(s, a.expect)
             for claim, ok in claims.items():

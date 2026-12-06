@@ -18,6 +18,7 @@ phone ── https://PUBLIC_NAME:8443/?t=TOKEN ── the runner page, D0 → D1
 | `caps.js` | D0: WebTransport and a dial to each arm, isolation, SIMD128, nested module workers, the client's WebCodecs probe per layout, `measureUserAgentSpecificMemory`, the device line, the clock's step |
 | `hwdecode.js`, `hwdecode-worker.js`, `hw-units.json` | D0's hardware-decode probe (below): each AV1 form under each `hardwareAcceleration`, every outcome recorded, each cell in a worker |
 | `make_hw_units.py` | the probe's units, from ingest's encoder, checked by native dav1d |
+| `hwclip.sh`, `hwclip.py`, `hwclip.html`, `hwclip.js`, `hwclip-worker.js` | the clip probe (below): a whole clip under each acceleration, exactness, the paced run, the device log |
 | `decode-worker.js` | D1: one arm decodes a set's frames already in memory, each frame timed and checked against the store's XXH3-64 |
 | `visit.js` | D2: a fill with an ask for its last frame at half (row 180's shape), then a fresh ask-only session (row 181's), decoding off |
 | `sbnd.js` | a bundle read whole in the page |
@@ -140,3 +141,36 @@ session's to change, or not:
   converter and reaches a fatal `NOTREACHED()`, which crashes the renderer (§3 there; not reproduced: 141 is not in
   the container). If so it is not a hang, a worker cannot contain it, and the harness should record a page crash
   as that cell's outcome and run it last.
+
+## The clip probe
+
+Protocol A of `docs/design/us-element.md` §5 (on `claude/us-element`): does `prefer-hardware` decode a whole ultrasound clip,
+exact, at its rate. Each clip comes in two forms, **L** (lossless) and **V** (Q 8 G 8), both 8-bit 4:2:0 with mid-grey chroma at
+full range (`ingest_coded.py --grey8 420`, with `--lossy 8 8` for V).
+
+```bash
+BUILD=ingest/.build DATA=target/data lab/devices/hwclip.sh dry                  # headless Chromium, software only: about 5 min
+BUILD=ingest/.build DATA=target/data lab/devices/hwclip.sh phone uscine_crc1 uscine_crc2 uscine_crc3
+```
+
+`hwclip.sh` builds the coders if `BUILD` has none, fetches the clips (`lab/av1/fetch_data.py`), writes the forms, then runs
+`hwclip.py`: it serves the page on `127.0.0.1:8791` (on the phone through `adb reverse`, opened in Chrome by `am start`), keeps
+`adb logcat -v epoch` for the whole run, reads the battery's temperature at each round's start, and writes every row the page posts
+to `OUT/<step>/rows.jsonl`; `hwclip.py read` gives the verdict by §5's rules (`summary.json`).
+
+**A round** is four runs, `prefer-hardware`, `prefer-software`, `prefer-software`, `prefer-hardware`, each in a fresh worker
+with fresh decoders: the exactness pass (every frame decoded in order and waited for; its `format`, the ms from `decode()` to its
+output, its luma, R where the engine gave RGB, and its chroma's largest step from 128), then the paced run (the clip three
+times, frame *k* fed at *k*/32 s from a timer; each feed and output in ms after its slot). **L** judges each frame against
+the source's samples; **V** judges a frame against the same frame of the round's first software run, only where that run's
+chroma is all 128.
+
+**Before the rounds count**, `?mutate=plane` (one sample of every judged frame flipped: every one must read not exact). The dry
+run also checks `?mutate=chroma` (every chroma read one off: no V frame judged, V unresolved), a run with `no-preference`
+standing in for the hardware arm (every frame of both forms judged and exact, V's chroma neutral in every frame), and one run as
+the phone's (the hardware arm recorded, whatever it gave).
+
+**What the page cannot see**, the host reads: the decoder's name from the device log, attributed to a run by its wall-clock
+span (the page's `Date.now()` and logcat read one clock on the phone; a run that names none is not hardware); the battery's
+temperature. `hwclip_test.py`, in the gate, holds the reading to the protocol on made-up rows.
+

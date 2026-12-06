@@ -44,15 +44,16 @@ function judge(got, want) {
 
 /**
  * One round's four runs judged. L: each frame's luma against the source. V: against the luma of the round's first
- * software run, only where that run's chroma is all 128 (R = Y holds only there); ?mutate=chroma reads it off by one.
+ * software run (itself the reference, not judged), only where its chroma is all 128 (R = Y holds only there);
+ * ?mutate=chroma reads every chroma off by one.
  */
 function judgeRound(form, runs, source) {
   const chroma = (f) => (MUTATE === "chroma" && Number.isInteger(f?.chroma) ? f.chroma + 1 : f?.chroma);
   const reference = runs[1].frames;
-  return runs.map(({ row, frames }) => {
+  return runs.map(({ row, frames }, k) => {
     row.frames = frames.map(({ luma, ...f }) => {
       const out = { ...f, chroma: chroma(f) };
-      if (!luma) return out;
+      if (!luma || (form === "V" && k === 1)) return out;
       if (form === "L") return { ...out, judged: true, ...judge(luma, source[f.i]) };
       const ref = reference[f.i];
       if (!ref?.luma || chroma(ref) !== 0) return { ...out, judged: false, referenceChroma: ref?.luma ? chroma(ref) : "missing" };

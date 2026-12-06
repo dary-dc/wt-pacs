@@ -134,19 +134,15 @@ Latency only, as medians with their range and n. Where it saturates: the warm ph
 temperature is logged each round and the rounds interleave so heat falls on both arms. `?mutate` must read every frame not
 exact before the run counts.
 
-**Commands.** The forms: L by `lab/av1/tools/ingest_coded.py BUILD DATA/uscine_crc1 OUT --grey8 420` (exists); V by
-`--lossy 8 8 --exact-series ID --grey8 420` (the script refuses `--lossy` without `--exact-series`), which needs `--lossy` to
-honour `--grey8 420`: `ingest.py`'s `lossy` writes 4:0:0 today (owed). The run: the hardware probe of `lab/devices/` (`hwdecode.js`, on
-`claude/phone-tour`) decodes single units today; a clip mode, a paced run and the log capture are owed, written before the phone
-with this entry:
+**Commands.** The forms: L by `lab/av1/tools/ingest_coded.py BUILD DATA/uscine_crc1 OUT --grey8 420`; V by
+`--lossy 8 8 --exact-series ID --grey8 420` (`--lossy` honours `--grey8 420` since 2026-12-06, `lossy_test.py` in the gate).
+The run, from a fresh checkout ([`lab/devices/README.md`](../../lab/devices/README.md) §The clip probe; the coders built and the
+clips fetched by the script if absent, the page served over `adb reverse`, the rows, the log and the verdict in `OUT/run`):
 
 ```text
-lab/devices/hwclip.sh phone CLIP...   the phone over adb: each clip's rounds, its log and temperatures, the rows
-lab/devices/hwclip.sh dry             headless Chromium, software only: the page, the rows, ?mutate and V's chroma checked
+lab/devices/hwclip.sh phone uscine_crc1 uscine_crc2 uscine_crc3   the phone over adb: ?mutate first, then 8 rounds a clip and form
+lab/devices/hwclip.sh dry [CLIP...]                               headless Chromium, software only: the page, the rows, ?mutate and V's chroma checked
 ```
-
-These are the owed tools' entries, not yet a run from a fresh checkout: the complete sequence (build, forms, serve,
-`adb reverse`, the rows pulled) is written here when the tools land.
 
 ## 6. Protocol B: the video element on the phone (pre-registered 2026-12-06)
 
@@ -181,7 +177,7 @@ counters run on across loops is **theory**, checked in the dry run). The
 difference with its range and n; inside the A/A spread it is a tie.
 
 **Commands.** The fragmenting and the video element's page belong to the element probe, owed by its own work, with this entry
-and the device log captured as protocol A does (the sequence from a fresh checkout is owed with the probe, as in §5):
+and the device log captured as protocol A does (the sequence from a fresh checkout is owed with the probe; §5 has its own):
 
 ```text
 lab/element/phone.sh play CLIP        cell P on the phone over adb

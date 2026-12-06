@@ -206,7 +206,7 @@ else
   skip "the stacks end to end need the fetched usb_cine, usb_cine_rgb and dbts_a1 (OUT=\$DATA lab/av1/fetch_data.sh, docs/FIXTURES.md §Stacks end to end), ingest/tools.sh's build and the browser"
 fi
 
-step "ingest: optimal quality — its metadata and pairing, every frame from its keyframe, close and not exact, at G 1, 8 and 16; the product's value matrix and pair, known gaps named"
+step "ingest: optimal quality — its metadata and pairing, every frame from its keyframe, close and not exact, at G 1, 8 and 16, 8-bit grey as 4:2:0 on ask; the product's value matrix and pair, known gaps named"
 if [[ -f "$INGEST_BUILD/payload/libdecode.so" && -x "$INGEST_BUILD/aom-3.15.1/bin/aomenc" ]] \
   && "$PYTHON" -c "import numpy, xxhash" 2>/dev/null; then
   run 1 "$PYTHON" ingest/coded-frames/lossy_test.py "$INGEST_BUILD"
@@ -236,9 +236,10 @@ run 1 "$PYTHON" lab/phone/link_test.py
 run 1 "$PYTHON" lab/phone/fill_test.py
 run 1 node lab/viewer/trace.test.mjs
 
-step "lab: the device kit's plan, bundle reader, collector and server start; the prebuilt recipe's server stage is the Containerfile's"
+step "lab: the device kit's plan, bundle reader, collector, clip probe's reading and server start; the prebuilt recipe's server stage is the Containerfile's"
 run 1 node lab/devices/plan.test.mjs
 run 1 python3 lab/devices/collector_test.py
+run 1 python3 lab/devices/hwclip_test.py
 run 1 sh deploy/server_start_test.sh
 
 step "lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it"
