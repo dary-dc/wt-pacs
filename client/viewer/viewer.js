@@ -167,7 +167,7 @@ function unshown(quality) {
 const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 });
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit });
+view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
 
 /** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
 function showQuality({ quality, about }) {
