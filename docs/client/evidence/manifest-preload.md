@@ -53,7 +53,7 @@ BUILD=<ingest/tools.sh build> PYTHON=<interpreter with ingest/requirements.txt> 
 ```
 
 * **Arms.** *today*: `index.html` as on `claude/release-2026-12-07`; *preload*: the same with
-  `<link rel="preload" href="/client/decode/wasm/build/manifest.sha256" as="fetch" crossorigin>`. Each arm its own copy
+  a `<link rel="preload" as="fetch" crossorigin>` of the manifest (`client/decode/wasm/build/manifest.sha256`). Each arm its own copy
   of `client/`, aged two hours, its own `server` block of the deploy's nginx template (TLS, HTTP/2, `no-cache` on HTML
   and JSON); one `series-server --root` behind both. Williams-ordered in each round.
 * **Fixtures.** `list-warm.mjs`'s: one synthetic 12-bit set, 24 frames of 512×512, through the product's ingest as its
