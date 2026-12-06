@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-06 (the noise rule at the screen's scale, NOISE-Q-PREVIEW); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -16,6 +16,12 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **The view's Q from the noise rule, and at the screen's scale** (NOISE-Q-PREVIEW, 2026-12-06, `claude/noise-q-preview` from
+  `main`, no PR): [`../av1/noise-point.md`](../av1/noise-point.md) §The rule judged at the screen's scale. Measured at G 8: the rule's Q is
+  6 · 11 · 7 on `dbts_a1` · `b1` · `c1` (Q 8 today), 1.88 · 0.54 · 1.31 of Q 8's bytes, each under the bar in-window; the
+  preview comparison's e_N ÷ σ is over all samples (`dbts_b1` Q 8: 1.74 all, 0.78 in-window), a correction owed there.
+  A screen-scale rule breaks the zoom (the view stays on screen at full size until *Lossless*); proposal: the full-size
+  rule with §4 step 4 once the window is parsed. Owed: step 4's cells, *d*_V at the rule's Q. Its review is next.
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
