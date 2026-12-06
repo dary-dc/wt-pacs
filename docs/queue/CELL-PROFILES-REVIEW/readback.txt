@@ -1,0 +1,14 @@
+# check_forms.py at claude/cell-profiles 0ab8469f0, rerun by CELL-PROFILES-REVIEW 2026-12-06 ~10:45 UTC; one 4-core cloud container, UDP plane, trace sha256 c918436fbd6246af...
+## run A (all forms)
+lte        idle 38.9 ms (2 x delay 38) | down 50003 of 50000 kbit/s | up 19000 of 19000 | loaded 838 ms (idle + queue 839) | self-timing packets 85683 late p50 0.08 p99 0.25 max 20.99 ms
+lte-weak   idle 53.1 ms (2 x delay 52) | down 7001 of 7000 kbit/s | up 4303 of 4300 | loaded 1852 ms (idle + queue 1853) | self-timing packets 26228 late p50 0.13 p99 0.35 max 14.62 ms
+lte-trace  idle 40.7 ms (2 x delay 38) | down 3671 of 5028 kbit/s | up 19269 of 19000 | loaded 1057 ms (idle + queue 841) | self-timing packets 25482 late p50 0.13 p99 0.51 max 6.36 ms
+5g         idle 44.9 ms (2 x delay 44) | down 100007 of 100000 kbit/s | up 99993 of 100000 | loaded 426 ms (idle + queue 445) | self-timing packets 184578 late p50 0.05 p99 0.86 max 5.70 ms
+wifi-weak  idle 26.9 ms (2 x delay 26) | down 40004 of 40000 kbit/s | up 20005 of 20000 | loaded 526 ms (idle + queue 527) | self-timing packets 62539 late p50 0.09 p99 0.21 max 7.69 ms
+## runs B and C (5g, lte), same container, verbatim
+5g         idle 44.9 ms (2 x delay 44) | down 100004 of 100000 kbit/s | up 99997 of 100000 | loaded 444 ms (idle + queue 445) | self-timing packets 188170 late p50 0.06 p99 0.22 max 4.35 ms
+lte        idle 38.9 ms (2 x delay 38) | down 50004 of 50000 kbit/s | up 18996 of 19000 | loaded 838 ms (idle + queue 839) | self-timing packets 85673 late p50 0.08 p99 0.27 max 4.24 ms
+5g         idle 44.9 ms (2 x delay 44) | down 100002 of 100000 kbit/s | up 99991 of 100000 | loaded 444 ms (idle + queue 445) | self-timing packets 185841 late p50 0.06 p99 0.38 max 7.14 ms
+lte        idle 38.9 ms (2 x delay 38) | down 50003 of 50000 kbit/s | up 18993 of 19000 | loaded 838 ms (idle + queue 839) | self-timing packets 85657 late p50 0.08 p99 0.87 max 65.49 ms
+## mutant: wifi-weak's --rate-kbit 40000 -> 30000 in forms.json (reverted)
+wifi-weak  idle 27.0 ms (2 x delay 26) | down 30005 of 30000 kbit/s | up 20003 of 20000 | loaded 526 ms (idle + queue 527) | self-timing packets 51602 late p50 0.08 p99 0.21 max 3.13 ms
