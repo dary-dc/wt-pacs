@@ -78,3 +78,79 @@ do not explain, as the ask stream of 2026-10-22 was (2.25 s against 1.02 s).
 One exact series (`dbts_b1`, 50 frames, 2560 × 3328 at 10 of 16 bits, one public dataset) and its view at Q 8, G 1.
 One 4-core cloud container, headless Chromium, the servers, the relay and the browser on one host; the link is a userspace
 relay (`docs/rig-limits.md` §3). No phone, no loss cell, no ultrasound clip; one view series a page.
+
+## Results, 2026-12-06 (measured; every exact frame exact, no load failed)
+
+Rows and summaries in `rows/` (`summary.mjs`, so a summary regenerates from its rows): `18m-46-20-after-1206.*` (base, C,
+C unranked; 6 rounds, `--after 6000` so no refill is cut), `18m-46-800-1206.*` (base, C, C unranked, C with the pause; 6
+rounds, `--after 6000`), `loopback-1206.*` (base, C; 6 rounds), and two kept for what they show: `18m-46-20-1206.*` (the
+first 20 ms run at `--after 3000`: every C refill of press 1 was cut there, which is why `--after` exists; its last
+round's during loads were lost to this session's own checkout of another branch under the runner) and the drop-log
+diagnostic `18m-46-800-drops-1206.*`. Arms interleaved in a Williams order each round, both kinds of load. Wire is the
+ask to the last byte, median, ms; Δ against A's base of the same round, median [95 % bootstrap interval].
+
+| press | 18 Mbit/s, 20 ms queue: A base · C · C unranked | 18 Mbit/s, 800 ms queue: A base · C · C + pause · C unranked | loopback: A base · C |
+| --- | --- | --- | --- |
+| first, during | 3219 · **1091** · 2080 | 4269 · **1052** · 1052 · 2306 | 38 · 49 |
+| second, during | 2282 · **1009** · 2100 | 3523 · **2184** · **1744** · 2492 | 21 · 58 |
+| first, rest | 1216 · **1114** · 1108 | 1231 · **1042** · 1041 · 1042 | 16 · 20 |
+| second, rest | 1009 · 1008 · 1007 | 1003 · 1004 · 1004 · 1004 | 11 · 18 |
+
+**Δ total** (press to *✓ Lossless*), C against A's base: during a download −2124 [−2304, −1989] and −1274 [−1533, −1144]
+on the 20 ms queue (first and second press), −3210 [−3258, −3183] and −1354 [−2894, −1061] on the 800 ms queue; at rest,
+first press, −128 [−139, −98] and −192 [−203, −187]; second press at rest, within ±7 ms. On loopback +53 [+23, +84] on
+the second press during and none resolved elsewhere.
+
+**What it costs the view.** The view's refill of the jump ends **earlier** under C on the 20 ms queue: −438 [−562, −337]
+(first press) and −322 [−1065, −262] (second); on the 800 ms queue later by +126 [+91, +353] (first) and +44 [−7, +539]
+(second, not resolved). The initial fill: median 3695 ms against 3672 (20 ms), 3678 against 3663 (800 ms), 1385 against
+1418 (loopback, 12 loads each): no cost resolved. The first picture was not timed here.
+
+### Each stage against its floor (the protocol's rule: over 1.5 times is the build's fault until explained)
+
+* **Wire, C ranked**: 20 ms queue 1.07 (1.09 s against 1.02) and 0.99 times during, 1.11 and 1.01 at rest; 800 ms queue,
+  press 1 during, 1.05 against the queue-empty floor 1.00 s (the press comes at the jump after 1 s of quiet, so the queue
+  is empty: `lab/exact-levers/README.md` §Procedure), press 2 during **1.21 times** the full-queue floor 1.80 s, at rest
+  1.04 and 1.00. **No stage of C is over 1.5 times its floor**; the ask stream's 1.2 s trap of 2026-10-22 does not recur.
+* **Wire, C unranked**: 1.05 and 1.06 times its 1.98 s on the 20 ms queue; 1.16 times on the 800 ms queue's press 1.
+* **The guest's and the relay's hops**: at 18 Mbit/s the second press at rest is 1004–1008 ms in C against A's 1003–1009,
+  so both hops together cost nothing resolved there; on loopback, where the host's four cores are the bottleneck, C's wire
+  is +4 to +34 ms (the relay copies the 17 MB fill on the same cores and each exact chunk crosses a `BroadcastChannel`): a
+  lab cost, which a product C (one worker, no relay) would not pay. Decode and paint are A's, as they should be.
+* **The first press at rest, 0.11 s over the floor on the 20 ms queue** (1.11 times): A's first press at rest is 0.12 s over
+  its own floor too, on both queues, and the second press of both is at its floor. *Theory*: on the 20 ms queue the
+  view's fill ends in losses that leave C's window under the path's bandwidth-delay product (a 20 ms queue at 18 Mbit/s
+  is 45 KB), so the exact frame regrows a little; on the 800 ms queue, where no loss cut it, C's first press is at 1.04.
+* **Not explained, within the rule: C's press 2 during on the 800 ms queue**, 2.18 s, against 1.74 s with the pause
+  (−0.44 s, tight in every load: 2146–2217 against 1720–1763). Ranked, the view's unsent bytes wait behind the exact
+  stream whether paused or not, so theory gave the pause nothing here. Loss is not the difference: the drop log's first
+  round shows 244 and 231 drops while the two frames were on the wire (`drops.py`; its second round logged no drop at all,
+  the relay's log not flushed before it was killed, as in EXACT-LEVERS). Candidates not tested: the view's asks still
+  going up the link beside the exact ask, its retransmissions, which quinn sends ahead of new data whatever the rank, and
+  flow control. EXACT-RACE-RUN should count the pause into C's best (its press is under the full-queue floor with it).
+
+## Verdict (scope: this host, `dbts_b1` and its view at Q 8 G 1, the cells above)
+
+**C is built and runs at its floor**: every wire stage within 1.21 times its floor, most within 1.1, every exact frame
+exact. Against A's base it is **−2.1 to −3.2 s on the first press during a download, −1.3 s on the second, −0.13 to
+−0.19 s on the first press at rest, and equal at a grown window**, with the view's refill no later on the short queue
+and +0.13 s on the deep one. Ranking is what buys it during a download: C unranked lands half way (2.1–2.5 s). What
+this is not: the race. A at its best (EXACT-LEVERS' levers: the pause, the 38 400 B start, the warm decode) is
+EXACT-RACE-RUN's other arm, on the page's cells and a loss cell, by a session that built neither; EXACT-LEVERS measured
+A with all three at 2.23 s on the first press during on the 20 ms queue, so C's 1.09 s is a gap the race may confirm,
+not one this row claims. Not measured here: a loss cell (the page's refutation 1), the 103 and 218 Mbit/s cells, the
+first picture, memory, a phone.
+
+## In plain words, for the owner
+
+Today the lossless frame comes on a line of its own, which starts slow each time it has been quiet. This row built the
+other design in the lab: one line for both the view and the lossless frame, with the lossless frame always sent first.
+It needed no change to the product: a small relay in front of the two servers makes them look like one, and the page's
+two downloaders share the one line. Measured on a simulated 18 Mbit/s phone link: pressing Lossless while the view is
+downloading took 1.2 s instead of 3.3 s when the router's buffer is short, and 1.2 s instead of 4.4 s when it is deep,
+because the lossless frame no longer waits for a cold start or for its share of the link. At rest it saves about a tenth
+of a second; once both lines are warm it is the same. The view's other slices did not finish later on the short buffer
+(0.4 s sooner) and finished 0.13 s later on the deep one. Each step was checked against what the arithmetic allows, and
+none ran more than 1.21 times over, so the gain is the design's, not a fluke of this build. One thing is not explained:
+on the deep buffer the second press is 0.44 s faster still if the view also pauses. This is not yet the decision: the
+fair race against today's design with its own improvements switched on, and on a lossy link, is the next row's.
