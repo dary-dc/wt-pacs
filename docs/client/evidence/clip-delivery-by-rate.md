@@ -76,3 +76,85 @@ ready before frame 0 in both arms: the downloader keeps several frames in flight
 how much that moves the threshold.
 
 Commands, rows and script: [`lab/clip-switch/`](../../lab/clip-switch/README.md).
+
+## 3. Results, 2026-12-06 (**measured**)
+
+**Host and fixtures.** One cloud container, 4 vCPU, 15 GB; Playwright's Chromium 158 headless, software decode; the two servers
+(`series-server` at `main` `ab2cc0fb0`, release build), the static host and the browser on cores 0–2, the relay on core 3 at
+`chrt -f 50`. The series by `scripts/demo-series.sh` at `main`: `uscine_crc1`–`3` exact 1 485 691, 1 786 083 and 1 979 372 bytes
+(70 692–71 443 a frame), the view at Q 8 G 8 0.194–0.205 of them; `usb_cine` exact 4 995 028 bytes (78 047 a frame), its view 0.094.
+*G*\* = 18.1, 18.3, 18.1 and 15.6 Mbit/s; the rates timed 7.8–36.5 Mbit/s, under the relay's 100 Mbit ceiling. `main`'s demo series
+carry no clip rate (CLIP-RATE's fix is on the release branches), so *r* is the manifest's (32 and 25 frames/s); no cine was played:
+the rate enters only the reading.
+
+**Loads.** 160 timed, then the three (clip, rate) cells whose relay read `VOID` run once more (30 loads): 40 left out, all by `VOID`
+(the first run's `uscine_crc1` at 0.5 and 2, `uscine_crc2` at 0.5 twice); none failed, every exact frame checked by its digest.
+`uscine_crc2` at 0.5 is therefore *not known*. Rows: [`cell-2026-12-06.jsonl`](../../../lab/clip-switch/rows/cell-2026-12-06.jsonl),
+[`rerun-void-2026-12-06.jsonl`](../../../lab/clip-switch/rows/rerun-void-2026-12-06.jsonl); the full table with ranges:
+[`summary-2026-12-06.md`](../../../lab/clip-switch/rows/summary-2026-12-06.md).
+
+Medians of five loads, ms from the first ask; *wait* is *T*<sub>sf</sub> − *a*<sub>0</sub>, the stalls a reader pressing play at the
+first picture would sit through in all:
+
+| clip | k | E: first · *T*<sub>sf</sub> · wait (§1 predicts) | V: first · *T*<sub>sf</sub> · wait | E's *T*<sub>sf</sub> − V's |
+| --- | --: | --- | --- | --: |
+| `uscine_crc1` | 0.5 | 711 · 1 142 · **427** (624) | 543 · 610 · 42 | 532 |
+| | 0.8 | 625 · 658 · 33 (155) | 521 · 536 · 9 | 122 |
+| | 1.25 | 588 · 594 · 0 (0) | 515 · 540 · 25 | 54 |
+| | 2 | 528 · 564 · 36 (0) | 509 · 515 · 0 | 49 |
+| `uscine_crc2` | 0.5 | *not known* (`VOID` twice) | | |
+| | 0.8 | 627 · 689 · 61 (187) | 534 · 577 · 24 | 112 |
+| | 1.25 | 585 · 593 · 0 (0) | 520 · 533 · 0 | 60 |
+| | 2 | 542 · 554 · 13 (0) | 518 · 520 · 10 | 34 |
+| `uscine_crc3` | 0.5 | 714 · 1 371 · **658** (842) | 546 · 595 · 50 | 776 |
+| | 0.8 | 632 · 718 · 83 (210) | 551 · 551 · 9 | 167 |
+| | 1.25 | 579 · 579 · 0 (0) | 522 · 527 · 0 | 52 |
+| | 2 | 530 · 560 · 37 (0) | 518 · 518 · 0 | 42 |
+| `usb_cine` (function check) | 0.5 | 756 · 3 116 · 2 355 (2 523) | 533 · 594 · 70 | 2 522 |
+| | 0.8 | 648 · 1 177 · 533 (631) | 512 · 549 · 42 | 628 |
+| | 1.25 | 590 · 590 · 0 (0) | 500 · 554 · 61 | 36 |
+| | 2 | 540 · 540 · 0 (0) | 503 · 596 · 80 | −56 |
+
+**The verdict, by the rules fixed before the run:**
+
+1. **Above *G*\* the exact series alone plays at once: holds** on the three sound clips. At 1.25 and 2 × *G*\* E's median wait
+   is 0–37 ms, under one frame (31 ms) + 50; the view's first frame comes 12–73 ms earlier, its stall-free start 34–60 ms
+   earlier, and it shows no exact frame.
+2. **Below *G*\* the view is needed: holds on two clips, not known on the third.** At 0.5 × *G*\* E waits 427 and 658 ms on
+   `uscine_crc1` and `uscine_crc3` (65 % and 75 % of their 656 and 875 ms), the view 42 and 50 ms.
+3. **The threshold where theory puts it: fails.** At 0.8 × *G*\* E waits 33, 61 and 83 ms where §1 predicts 155, 187 and 210:
+   0.2–0.4 of the prediction, so **the exact series plays nearly stall-free already at 0.8 × *G*\***. The mechanism (**theory**,
+   consistent with the rows, not isolated): the downloader keeps several frames in flight, so frame 0 completes later than one
+   frame's time (its first picture 625–632 ms at 0.8 against 579–588 at 1.25) and the frames behind it are already partly
+   delivered when it shows: an in-flight lead the in-order model leaves out. At 0.5 the same lead covers less (0.68 and 0.78 of
+   the prediction; 0.93 on the 64-frame `usb_cine`), as it should, since a fixed lead matters less against a longer shortfall.
+
+**Scope.** Three sound grey clips of one series (liver, one scanner, 21–28 frames, 552 × 421, 32 a second) and one lossy-sourced
+breast clip as a check; one host, headless software decode, a clean 19 ms link with a deep queue, no loss. Not a phone, not a lossy
+or varying link, not a long clip (the in-flight lead's share shrinks with length), not the view-first-then-exact delivery (not built).
+The rule's form stands (a goodput against the clip's exact bytes a second, no device table); its threshold, on these clips, is
+conservative by about a fifth: *G*\* overstates the rate the exact series needs.
+
+## 4. The colour view's sizing (the same item's 6)
+
+Answered since by other rows, so not measured here: [`COLOUR-PIXELS`](https://github.com/dary-dc/wt-pacs/blob/claude/work-ledger/docs/queue/COLOUR-PIXELS.md)
+read 182 clips of the public archive's 979 colour-typed ones, chosen before any pixel was read: "**Grey in truth: 0 of 182 clips, and
+0 of 2 895 frames** at the pre-registered tolerance" (**measured**, one archive, no breast collection), so the grey-as-colour
+shortcut applies to none of them. COLOUR-VIEW-MEASURE timed the two colour forms on the six sound colour still sets
+(`lab/av1/colour-view/` on `claude/colour-view`), and its blind review re-derived the verdict: "rule 1 holds 6/6, rule 2 fails 6/6,
+rule 3 (a fails) 6/6, rule 4 holds; *not worth building* by the pre-registered rule", the 4:2:0 form blurring coloured edges and
+marks one and two pixels wide (COLOUR-VIEW-REVIEW). So *colour clips: exact only* stands, now on measurement.
+
+## 5. For the owner, in plain words
+
+An ultrasound clip is played, not scrolled, so the question is when it can start playing without stopping. A simple rule says:
+if the link brings an exact frame's bytes faster than the clip shows frames (about 18 Mbit/s for our liver clips at 32 frames a
+second), send the exact clip alone; below that, send the light preview first. I timed both deliveries on the three good clips
+through an emulated link at half, 0.8, 1.25 and 2 times that rate, five loads each, interleaved. Above the rate, the exact clip
+played at once from its first frame; the preview was only 30 to 60 ms quicker to a playable start and shows no exact frame, so
+sending the exact clip alone costs nothing that matters. At half the rate the exact clip would stall for 0.4 to 0.7 s in total, the
+preview for under 0.05 s, so the preview is needed there. The surprise: at 0.8 times the rate the exact clip still played almost
+without a stall, because our downloader asks several frames at once, so the clip is a little ahead by the time its first frame shows.
+The rule is right in shape and about a fifth too cautious on these short clips. It is measured on one computer, a clean link and
+three short grey liver clips, not on a phone or a breast clip. The colour half of the question was already answered by the colour
+rows: no archive clip is grey in disguise, and the half-resolution colour preview blurs marks, so colour clips stay exact-only.
