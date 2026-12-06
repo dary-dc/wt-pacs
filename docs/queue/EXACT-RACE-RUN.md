@@ -1,11 +1,13 @@
 state: started
 started: 2026-12-06 03:11 UTC
-heartbeat: 2026-12-06 04:12 UTC
+heartbeat: 2026-12-06 04:35 UTC
 by: YpsAfDFB
-outputs: claude/exact-race-run: pre-registration 78f36efff, race.py e055cbf05, rows race-*-1206 landing
+outputs: claude/exact-race-run: pre-registration 78f36efff, race.py e055cbf05, rows race-*-1206; loss cell stopped 02c58bd8e
 ## Resume
 
-Cells 1 and 2 done (03:46, 04:12; 120 rows each, 0 failed). Cell 2 (800 ms queue): C at its best -44 % on press 1 during,
--3 % on press 2 during (fails the rule's 20 %, as predicted), -9 % first at rest, equal second at rest.
-Running: cell 3 (1 % loss) onward. A resume reruns only the cells with no summary on the branch (README §The race;
-command in the previous Resume: run.mjs --arms base,pauseIw,Cpause --rounds 10 --after 6000), then race.py, results, verdict.
+Cells 1, 2 done. Cell 3 (1 % loss) stopped at 04:31: C at its best failed 10 of 10 loads: the downloader's stall watchdog
+(no byte for 3 s, client/transport/downloader.js deadlines.stallMs) re-dials the view's session, which in the lab C is the
+shared one, and the guest's BroadcastChannel is not re-attached (lab/exact-race/one-session.ts); the relay's log shows the
+page closing (code 0) ~22 s in, the re-dialled session idle to its 30 s timeout. The build's fault, not C's; the 103 Mbit/s
+loss cell is skipped for the same reason. Running since 04:36: the 103 Mbit/s check, then cells 4, 6, 7, 8.
+Resume: rerun only cells with no summary (README §The race); then race.py over race-*-1206.jsonl, results, verdict.
