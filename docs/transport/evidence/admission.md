@@ -19,8 +19,8 @@ a packet built from the Initial keys the `Incoming` already holds, so no TLS wor
 `src/config/mod.rs`, `ServerConfig::max_incoming`: "While this limit is reached, new incoming connection attempts are
 immediately refused." (default 65 536; it bounds dials not yet accepted, not sessions open, so it is no session bound.)
 
-RFC 4291 §2.5.4: "all Global Unicast addresses other than those that start with binary 000 have a 64-bit interface ID
-field", so one link, and in practice one subscriber, holds a whole /64: the bound counts an IPv6 client by its /64.
+RFC 4291 §2.5.4 (fetched 2026-12-06): "All Global Unicast addresses other than those that start with binary 000 have
+a 64-bit interface ID field (i.e., n + m = 64)", so one link, and in practice one subscriber, holds a whole /64: the bound counts an IPv6 client by its /64.
 
 ## What was built
 
