@@ -1313,7 +1313,7 @@ megapixels, anywhere from 0.05 to 1.3 MP over the ranges above (0.34 MP at their
   EncodedVideoChunk` to the `output` callback; after each exactly one use of that frame, its own time: `native` (`copyTo` with no
   format), `rgba` (`copyTo` to `RGBA`) or `draw` (WebGL2 `texImage2D` into an `RGBA16F` texture, `HALF_FLOAT`, then a 1-pixel `readPixels` so the time ends when the
   copy has), in that cycle, so every use is its frame's first and each (frame, use) pair occurs once a run. `texImage2D`, not
-  `texSubImage2D`, because only it takes Chromium's GPU-to-GPU copy of a `VideoFrame` (§22.1 step 10c), the path §22.2's `draw`
+  `texSubImage2D`, because only it takes Chromium's direct GPU-to-GPU copy of a `VideoFrame` (§22.1 step 10c), the path §22.2's `draw`
   prediction describes. The page keeps one WebGL2 context and one texture object a size, made and drawn once from each arm's decoder
   before any timed decode, so no timed `draw` holds a context's or a texture object's making; the time does include the storage's
   re-specification that Chromium's copy makes itself on every `texImage2D` (`gl->TexImage2D(` … `nullptr)`, step 10c), which is part
@@ -1360,11 +1360,57 @@ headless Chromium, as written and under four mutants, each an arm interleaved wi
 20 ms, `pixels` holds it 4 ms a megapixel, `use` holds every `native` copy 10 ms inside its timed span, `plane` flips one luma byte
 of every `native` copy.
 
-*Run 2026-12-06 after the review's first finding (`draw` into one texture a size, kept for the page), in one cloud container
-(4 cores, Xeon 2.10 GHz, x86-64, no GPU), headless Chromium 158.0.8127.88 with SwiftShader, 3 rounds, units rebuilt from
-`ingest/tools.sh` byte-identical to the first run's; rows in
-[`hardware-cost/dry-run-2026-12-06-texture-kept/`](hardware-cost/dry-run-2026-12-06-texture-kept/), the test's output beside them.*
+*Run 2026-12-06 after the second review's finding (`draw` by `texImage2D` into one texture object a size, kept for the page), in
+one cloud container (4 cores, Xeon 2.10 GHz, x86-64, no GPU), headless Chromium 158.0.8127.88 with SwiftShader, 3 rounds, units
+rebuilt from `ingest/tools.sh` equal to the earlier runs' (every frame's bytes and luma digest); rows in
+[`hardware-cost/dry-run-2026-12-06-teximage/`](hardware-cost/dry-run-2026-12-06-teximage/), the test's output beside them.*
 It shows the tool works and what its numbers look like; it says nothing about a phone or a hardware decoder.
+
+| software arm, ms (M) | 256 × 256 | 512 × 512 | 1024 × 1024 | 1280 × 1664 | 1920 × 2496 | 2560 × 3328 | a ms | b ms/MP | r² | rounds' a | rounds' b |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| first decode (a decoder's start) | 2.8 | 5.3 | 16.5 | 33.1 | 74.0 | 122.0 | 2.27 | 14.28 | 0.999 | 1.53–2.91 | 13.87–14.59 |
+| `output` | 1.6 | 4.2 | 15.1 | 30.6 | 65.7 | 114.8 | 1.12 | 13.39 | 1.000 | 0.49–1.94 | 12.82–13.84 |
+| `native` copy (`I420P10`) | 0.1 | 0.4 | 1.6 | 3.7 | 7.9 | 13.5 | 0.06 | 1.60 | 0.999 | −0.01–0.12 | 1.58–1.63 |
+| `rgba` copy | 0.3 | 1.0 | 4.3 | 8.3 | 18.0 | 32.4 | 0.13 | 3.77 | 1.000 | 0.07–0.26 | 3.71–3.93 |
+| `draw` (WebGL2 `texImage2D` into `RGBA16F`, texture object kept, SwiftShader) | 1.7 | 5.3 | 18.6 | 34.8 | 77.9 | 142.8 | 0.36 | 16.58 | 1.000 | −0.23–0.69 | 16.21–17.22 |
+
+Medians of 6 (first) to 36 (`output`) and 12 (each use) decodes a cell: 3 rounds, two runs a round, each use on two of a run's six
+decodes. The hardware arm: `isConfigSupported` false at every size and `configure` refused with `OperationError` (no hardware
+decoder here), recorded, and the runs go on (36 errors, one a run). Every software `native` copy's luma equalled dav1d's (72 of 72);
+every software decode came out `I420P10` (252 of 252, `formats`).
+
+**What this run can and cannot say about `draw`.** These are software frames, which take neither of the hardware paths of §22.1
+step 10c; on them `texImage2D` and `texSubImage2D` cost alike (b 16.18 against 16.72 ms/MP, the second review's interleaved probe,
+8 rounds, M). So this table does not tell the two calls apart, and is not compared with the superseded one (another container, no
+interleaving between them); only the source does, and the phone run will. The kept texture object keeps the context's and the
+object's making out of `draw` (the code, `surface` and `warm`; the first review's probe: b 31.00 ms/MP with a fresh context a run
+against 18.42 with one kept, 4 rounds, A B B A, M, at `fa4718ce7` on `claude/work-ledger`).
+
+**The mutants**, each an arm interleaved A B B A with the unmutated arm in the same run (difference of their lines):
+
+| mutant | put | moved | killed |
+| --- | --- | --- | --- |
+| `fixed` | 20 ms in every `output` | `output` a +19.1 ms, b +0.59 ms/MP | yes |
+| `pixels` | 4 ms a megapixel in every `output` | `output` b +4.00 ms/MP, a +0.7 ms | yes |
+| `use` | 10 ms inside every `native` copy | `native` a +10.1 ms; `output` a +0.2 ms | yes: the time lands in the use that holds it, not in `output` |
+| `plane` | one luma byte flipped in every `native` copy | — | yes: 0 of 72 exact, the other arm 72 of 72 |
+
+The test was itself mutated (2 rounds, on the texture-kept tool): with the `use` mutant's hold set to 0, its claim failed (`native` a
++0.1 ms); with `interval` returning the first and last rounds' values instead of the extremes, its unit claim failed. On this tool's
+first run its draw claim failed on its own: the texture object was attached to its framebuffer before it had ever been bound, which
+WebGL refuses, and every `draw` recorded `0x506` (the claim "output, native copy and draw are fitted over all six sizes" read FAIL);
+the tool now binds it first.
+
+**Fixtures and limits.** Synthetic units, one form, six sizes, two frames each; one container's CPU, a software GL; 3 rounds.
+Nothing here is a phone's number; the protocol's reading (§22.3) is for the S23.
+
+#### Superseded: the second dry run, `texSubImage2D` into a `texStorage2D` texture (kept for its record)
+
+The second version drew by `texSubImage2D` into one immutable texture a size, which Chromium does not copy directly from a
+`VideoFrame` but through an intermediate image (§22.1 step 10c): on a phone its `draw` would have timed a path §22.2 does not predict. Its rows, in another run of the
+same container kind, 3 rounds, are in
+[`hardware-cost/dry-run-2026-12-06-texture-kept/`](hardware-cost/dry-run-2026-12-06-texture-kept/); its other rows stand for their
+run. Its mutants moved `output` a +19.1 ms (`fixed`), b +4.38 ms/MP (`pixels`), `native` a +10.0 ms (`use`), all killed.
 
 | software arm, ms (M) | 256 × 256 | 512 × 512 | 1024 × 1024 | 1280 × 1664 | 1920 × 2496 | 2560 × 3328 | a ms | b ms/MP | r² | rounds' a | rounds' b |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
@@ -1373,31 +1419,6 @@ It shows the tool works and what its numbers look like; it says nothing about a 
 | `native` copy (`I420P10`) | 0.1 | 0.3 | 1.8 | 3.6 | 8.8 | 15.6 | −0.13 | 1.85 | 1.000 | −0.28–0.01 | 1.73–1.91 |
 | `rgba` copy | 0.3 | 0.9 | 3.8 | 7.7 | 16.1 | 28.2 | 0.23 | 3.30 | 1.000 | −0.32–0.61 | 2.90–3.45 |
 | `draw` (WebGL2 `RGBA16F`, texture kept, SwiftShader) | 1.3 | 4.9 | 19.1 | 34.3 | 80.7 | 143.1 | 0.32 | 16.74 | 1.000 | −0.89–1.68 | 15.88–17.86 |
-
-Medians of 6 (first) to 36 (`output`) and 12 (each use) decodes a cell: 3 rounds, two runs a round, each use on two of a run's six
-decodes. The hardware arm: `isConfigSupported` false at every size and `configure` refused with `OperationError` (no hardware
-decoder here), recorded, and the runs go on (36 errors, one a run). Every software `native` copy's luma equalled dav1d's (72 of 72);
-every software decode came out `I420P10` (252 of 252, `formats`).
-
-**This run's numbers are not comparable with the superseded table below**: another container, whose software `output` b read 14.95
-against 19.87 ms/MP there, and no interleaving between the two. That the kept texture removes the allocation from `draw` is shown by
-the code (`surface` and `warm` in `hwcost.js`) and by the review's own interleaved probe on the old tool: `draw` b 31.00 ms/MP with a
-fresh context a run against 18.42 with one kept, 4 rounds, A B B A (M, its probe and rows on `claude/work-ledger` at `fa4718ce7`).
-
-**The mutants**, each an arm interleaved A B B A with the unmutated arm in the same run (difference of their lines):
-
-| mutant | put | moved | killed |
-| --- | --- | --- | --- |
-| `fixed` | 20 ms in every `output` | `output` a +19.1 ms, b +1.03 ms/MP | yes |
-| `pixels` | 4 ms a megapixel in every `output` | `output` b +4.38 ms/MP, a −0.5 ms | yes |
-| `use` | 10 ms inside every `native` copy | `native` a +10.0 ms; `output` a −0.1 ms | yes: the time lands in the use that holds it, not in `output` |
-| `plane` | one luma byte flipped in every `native` copy | — | yes: 0 of 72 exact, the other arm 72 of 72 |
-
-The test was itself mutated (2 rounds): with the `use` mutant's hold set to 0, its claim failed (`native` a +0.1 ms); with
-`interval` returning the first and last rounds' values instead of the extremes, its unit claim failed.
-
-**Fixtures and limits.** Synthetic units, one form, six sizes, two frames each; one container's CPU, a software GL; 3 rounds.
-Nothing here is a phone's number; the protocol's reading (§22.3) is for the S23.
 
 #### Superseded: the first dry run, a fresh WebGL2 context a run (kept for its record)
 
