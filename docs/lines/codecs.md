@@ -64,6 +64,9 @@ measured, and every result names its fixtures.
   *2026-12-06 (steps on the phone):* protocol B gets cell S (§6), ELEMENT-STEP's numbered clip (8-bit 4:2:0, AV1 Main, G 1, 8,
   16) stepped and sought in Chrome on the phone, a fresh browser an open, a planted wrong frame first, the device log naming the
   decoder per open; `lab/element/phone.sh step` over adb, `step-dry` green headless (software). Not run on a phone.
+  Reviewed 2026-12-06, no blocker: the dry run reproduced green, a plant left out of the clip fails the planted round; one
+  note, a planted round's open decoded in software drops out of the plant's check and stops the cell
+  (`claude/work-ledger:docs/queue/ELEMENT-STEP-PHONE-REVIEW.md`). The phone run may proceed.
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
