@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 01:21 UTC
-heartbeat: 2026-12-06 01:53 UTC
+heartbeat: 2026-12-06 02:25 UTC
 by: oPKmTCPh
-outputs: claude/exact-race 97363d1a7 (from claude/exact-levers 2e5918039), lab only; this file
+outputs: claude/exact-race (tip) (from claude/exact-levers 2e5918039), lab only; this file
 ## Resume
 
 Plan (01:25): C in the lab, the product untouched. Server end: `lab/exact-race/` a Rust relay (lab workspace) that a browser dials once;
@@ -27,3 +27,8 @@ when this session's ledger checkout swapped the tree under the runner; the ledge
 wire 1.09 s median against its 1.02 s floor (A's base 3.14 s); unranked 2.08 against 1.98; at rest 1.12 against 1.00. Every C load
 of press 1 during cut by the next jump, so `run.mjs --after MS` added; the 800 ms queue cell (base, C, Cunranked, Cpause, 6 rounds,
 --after 6000) running. Next: its summary, then a 20 ms rerun of the during loads with --after 6000 for the view's cost, the README.
+
+02:25: the 800 ms queue cell done and pushed (`rows/18m-46-800-1206.*`, 96 rows, all exact). C's press 1 during 1.05 s (A base 4.27);
+press 2 during 2.18 s, 1.21x the 1.80 s full-queue floor, and C with the pause 1.74 s (the gap within the rule, not yet explained:
+a drop log would show it). Running: the 20 ms cell again with --after 6000 (the view's cost uncut), then loopback (base, C). Then
+the README's results, floors check, verdict and plain words; `done`.
