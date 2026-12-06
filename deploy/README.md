@@ -92,6 +92,9 @@ digest its metadata carries, so *exact* is a byte check, not a look.
   a private address there and the public one only in DNS: bind the private one, or `0.0.0.0`.
 * **The page loads, no picture**: the browser's console names the refusal; most often UDP 4433 closed on the path (a
   network that drops UDP), which `?client=ws` works around over TCP.
+* **The page loads, no picture, and `$D logs server` shows `session refused: origin not allowed`**: the page was opened
+  under another name than `WT_URL`'s host (an address for the name, or the reverse). Open it under `WT_URL`'s host;
+  the rule is [`../docs/WIRE.md`](../docs/WIRE.md) §Which pages may dial.
 * **The old certificate after a renewal**: one service not restarted (above).
 * **A page that runs the previous build's modules** after an update: heuristic caching, below (*What must be preserved
   exactly*); a reload after a tenth of the old build's age, or a private window, shows the new one.

@@ -1,0 +1,19 @@
+{
+ "allow": [],
+ "chromium": "158.0.8127.88",
+ "rows": [
+  {
+   "origin": "http://127.0.0.1:8799",
+   "wt": "open",
+   "ws": "open"
+  },
+  {
+   "origin": "http://localhost:8799",
+   "wt": "refused: WebTransportError source=session \"Opening handshake failed.\"",
+   "ws": "refused: close code 1006 \"\""
+  }
+ ]
+}
+server log, refusals:
+2026-12-06T01:53:55.212131Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://localhost:8799" authority="127.0.0.1:44434"
+2026-12-06T01:53:55.215559Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://localhost:8799" authority="127.0.0.1:44434"

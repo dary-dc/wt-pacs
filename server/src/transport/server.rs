@@ -9,6 +9,7 @@ use crate::transport::pipeline::{FramePipeline, ProductPipeline};
 use crate::transport::planner::{fill_range, frame_in_range, Command, Planner, Step, ASKS_AHEAD};
 use crate::transport::stream_mode::StreamMode;
 use crate::transport::tuning::TransportTuning;
+use crate::transport::origin::{parse_origin, Origins};
 use crate::transport::{banner, websocket};
 use crate::transport::wire::{read_fod_msg, QuicStream};
 use anyhow::{Context, Result};
@@ -60,6 +61,9 @@ pub struct ServeConfig {
     /// Also serve the same envelopes over a WebSocket, TCP on `--port`. docs/WIRE.md §The WebSocket mapping
     #[arg(long, default_value_t = false)]
     pub websocket: bool,
+    /// A page origin admitted, `scheme://host[:port]`; repeatable. None: a page on the host it dials. docs/WIRE.md
+    #[arg(long = "allow-origin", value_name = "ORIGIN", value_parser = parse_origin)]
+    pub allow_origins: Vec<String>,
     #[cfg(feature = "lab-levers")]
     #[command(flatten)]
     pub lab: LabLevers,
@@ -147,6 +151,7 @@ pub(super) struct Sessions {
     read_mode: ReadMode,
     mode: StreamMode,
     pub(super) opening_ask: bool,
+    pub(super) origins: Origins,
     // Lab levers, all off unless `lab_levers.rs` sets them.
     pub(super) advise_tile_names: bool,
     pub(super) stall: Option<u64>,
@@ -169,6 +174,7 @@ impl Sessions {
             read_mode,
             mode: config.mode,
             opening_ask: config.opening_ask,
+            origins: Origins::new(&config.allow_origins),
             advise_tile_names: false,
             stall: None,
             cwnd_ahead: None,
@@ -301,6 +307,11 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
         return ended(&connection, result);
     }
     let session_request = IncomingSessionFuture::with_quic_connecting(connecting).await.context("incoming session")?;
+    if !sessions.origins.admit(session_request.origin(), session_request.authority()) {
+        log_origin_refusal(session_request.origin(), session_request.authority());
+        session_request.forbidden().await;
+        return Ok(());
+    }
     let url = session_request.path().to_owned();
     let found = sessions.store_for(&url).await;
     let connection = session_request.accept().await.context("accept session")?;
@@ -385,6 +396,11 @@ pub(super) fn log_series_refusal(refusal: SeriesRefusal, url: &str) {
     } else {
         info!(code, url, "session refused: {reason}");
     }
+}
+
+/// Answered 403, which a page cannot read: the operator's log is where it is named. docs/WIRE.md
+pub(super) fn log_origin_refusal(origin: Option<&str>, authority: &str) {
+    warn!(origin, authority, "session refused: origin not allowed");
 }
 
 /// The peer went: it stopped a stream the server was writing, or closed. `docs/WIRE.md` §FoD messages.
@@ -553,6 +569,7 @@ mod tests {
                 tuning: TransportTuning::default(),
                 opening_ask: false,
                 websocket: false,
+                allow_origins: Vec::new(),
                 #[cfg(feature = "lab-levers")]
                 lab: LabLevers::default(),
             }
@@ -745,6 +762,7 @@ mod tests {
             advise_tile_names: false,
             mode: StreamMode::Shared,
             opening_ask: false,
+            origins: Origins::SameHost,
             stall: None,
             cwnd_ahead: None,
             fill_resumes: false,
@@ -1117,6 +1135,14 @@ mod tests {
     /// A WebSocket upgraded over TLS that trusts `cert_pem`, on the first TCP connection the
     /// server on `port` takes; `query` rides the upgrade's URL.
     async fn ws_dial(port: u16, cert_pem: &Path, query: &str) -> Ws {
+        let (ws, _) = tokio_tungstenite::client_async(format!("wss://localhost:{port}/{query}"), ws_tls(port, cert_pem).await)
+            .await
+            .expect("WebSocket upgrade");
+        ws
+    }
+
+    /// TLS that trusts `cert_pem`, on the first TCP connection the server on `port` takes.
+    async fn ws_tls(port: u16, cert_pem: &Path) -> tokio_rustls::client::TlsStream<tokio::net::TcpStream> {
         use rustls::pki_types::{pem::PemObject, CertificateDer, ServerName};
         let mut roots = rustls::RootCertStore::empty();
         for der in CertificateDer::pem_file_iter(cert_pem).expect("pem") {
@@ -1129,11 +1155,51 @@ mod tests {
         ));
         let tcp = connect_tcp(port).await;
         let name = ServerName::try_from("localhost").expect("name");
-        let stream = tls.connect(name, tcp).await.expect("TLS with the QUIC certificate");
-        let (ws, _) = tokio_tungstenite::client_async(format!("wss://localhost:{port}/{query}"), stream)
-            .await
-            .expect("WebSocket upgrade");
-        ws
+        tls.connect(name, tcp).await.expect("TLS with the QUIC certificate")
+    }
+
+    /// A WebTransport session sending `origin`, against a server already bound on `port`.
+    async fn dial_from(port: u16, cert_hash: [u8; 32], origin: &str) -> Result<wtransport::Connection, wtransport::error::ConnectingError> {
+        let request = wtransport::endpoint::ConnectOptions::builder(format!("https://127.0.0.1:{port}/")).add_header("origin", origin);
+        client(pinned(cert_hash)).connect(request).await
+    }
+
+    /// The status a WebSocket upgrade sending `origin` is answered with.
+    async fn ws_status_from(port: u16, cert_pem: &Path, origin: &str) -> u16 {
+        use tokio_tungstenite::tungstenite::{client::IntoClientRequest, Error};
+        let mut request = format!("wss://127.0.0.1:{port}/").into_client_request().expect("request");
+        request.headers_mut().insert("origin", origin.parse().expect("header"));
+        match tokio_tungstenite::client_async(request, ws_tls(port, cert_pem).await).await {
+            Ok((_, response)) => response.status().as_u16(),
+            Err(Error::Http(response)) => response.status().as_u16(),
+            Err(err) => panic!("the upgrade failed short of a status: {err}"),
+        }
+    }
+
+    /// **A browser page on another host is refused on both wires; one on the dialled host is served**, and a
+    /// listed origin replaces that default. 403 is the status a server answers a refused origin with:
+    /// draft-ietf-webtrans-http3-17 §3.2 and RFC 6455 §4.2.2. docs/WIRE.md §Which pages may dial. The WebSocket
+    /// status is checked; the WebTransport one is not, since `wtransport`'s `SessionRejected` carries no status.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_page_from_another_origin_is_refused_on_both_wires() {
+        use wtransport::error::ConnectingError;
+        for (listed, admitted, refused) in [
+            (vec![], "http://127.0.0.1:8765", "https://evil.example"),
+            (vec!["https://viewer.example.org".to_owned()], "https://viewer.example.org", "http://127.0.0.1:8765"),
+        ] {
+            let fx = Fixture::new(1);
+            let server = tokio::spawn(run_server(ServeConfig { websocket: true, allow_origins: listed.clone(), ..fx.config() }));
+            until_bound(fx.port, Duration::from_secs(10)).await;
+            against(server, async {
+                let served = dial_from(fx.port, fx.cert_hash, admitted).await;
+                assert!(served.is_ok(), "{admitted} under {listed:?} was refused: {:?}", served.err());
+                let turned = dial_from(fx.port, fx.cert_hash, refused).await;
+                assert!(matches!(turned, Err(ConnectingError::SessionRejected)), "{refused} under {listed:?} got {:?}", turned.map(|_| ()));
+                assert_eq!(ws_status_from(fx.port, &fx.cert_pem, admitted).await, 101, "{admitted} under {listed:?}");
+                assert_eq!(ws_status_from(fx.port, &fx.cert_pem, refused).await, 403, "{refused} under {listed:?}");
+            })
+            .await;
+        }
     }
 
     /// A port nobody is listening on right now. Racy in principle; the alternative is a
@@ -1516,6 +1582,7 @@ mod tests {
             advise_tile_names: false,
             mode: StreamMode::Shared,
             opening_ask: true,
+            origins: Origins::SameHost,
             stall: None,
             cwnd_ahead: None,
             fill_resumes: false,
