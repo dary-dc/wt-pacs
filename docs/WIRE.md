@@ -288,6 +288,26 @@ code, so over WebTransport a page sees `session closed: Connection lost.`. A pag
 patch, proposed in [`adr/serving-by-uid.md`](adr/serving-by-uid.md) §6 and not built. The same run over a WebSocket
 showed 4001, 4002 and 4003 with their reasons.
 
+## How many sessions a server admits
+
+The admission bound: `--max-sessions` (1024) open at once over both carriers, and `--max-sessions-per-address` (64)
+from one client address, an IPv6 one counted by its /64. Both numbers are **guesses**, not measured: the in-all one
+sits at the thousand stalled sessions `transport/transport-conclusions.md` §9 item 9 asks to fit; the per-address one
+leaves a household or an office behind one NAT room for many pages, each a session a series.
+
+A dial past either is refused before the server spends a handshake on it. Over QUIC the accept loop calls quinn's
+`Incoming::refuse`, documented as "Reject this incoming connection attempt" and built as an Initial
+`CONNECTION_CLOSE` with `CONNECTION_REFUSED` (quinn-proto 0.11.18 `endpoint.rs`, read 2026-12-06); `Incoming::ignore`,
+"Ignore this incoming connection attempt, not sending any packet in response", would leave a page waiting for its
+timeout. Over a WebSocket the TCP connection is closed before TLS. A session's place is given back when it ends.
+
+**Measured 2026-12-06, headless Chromium 158 on loopback, one place an address** (`lab/admission/probe.cjs`,
+`lab/admission/results-2026-12-06/`): the second WebTransport's `ready` rejects in about 10 ms with
+`WebTransportError` source `session`, "Opening handshake failed."; a WebSocket closes with 1006 and no reason, and the
+browser dialled it twice; once the first session closed, the next dial opened. The page cannot tell this from a
+server that is down. The downloader's first dial fails at once with that error, and a re-dial after a lost session
+tries five times a second apart (`client/transport/downloader.js`, `deadlines`; read, not run against a bound).
+
 ## The WebSocket mapping
 
 Off by default; `series-server --websocket` also serves one WebSocket per session beside QUIC. The

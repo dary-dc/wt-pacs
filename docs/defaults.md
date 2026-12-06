@@ -39,6 +39,8 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 | `--keep-alive-interval-ms` | off | `tuning.rs:67–68` | the same ADR: "Keep-alive is built and **off by default**; nothing changes until this ADR is accepted." | none |
 | `--initial-window-bytes` | quinn's 12 000 | `tuning.rs:73–74` | `docs/transport/link-conditions.md`: "*proposed, opt-in* since row 191 (the owner, 2026-10-13): the default is quinn's 12 000." 38 400 measured better; the owner kept 12 000, again on 2026-12-01 for this release, the link work later (Amendment 2) | owner |
 | `--initial-rtt-ms` | quinn's 333 ms | `tuning.rs:77–78` | `transport-conclusions.md` §3 *The first timeout, at 1 % loss*: "**Not changed**: the right number is the target's round trip, which this rig cannot stand in for" | none |
+| `--max-sessions` | 1024 open at once, both carriers | `server/src/transport/admission.rs:8` | `docs/WIRE.md` §How many sessions a server admits; **guess**: the thousand stalled sessions `transport-conclusions.md` §9 item 9 asks a host to hold, not measured on one | none |
+| `--max-sessions-per-address` | 64 from one address, an IPv6 one by its /64 | `admission.rs:9` | the same; **guess**: room for the pages of many readers behind one NAT; one page holds one session a series; not measured | none |
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
 `--hold-sessions`, `--stall-after-bytes`, `--segmentation-offload`, `--send-window-follows-cwnd`,
