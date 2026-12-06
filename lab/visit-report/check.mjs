@@ -93,10 +93,15 @@ async function open(context, query = "") {
   return tab;
 }
 
+/** Waits up to 5 s for the log to hold `expected` lines. */
+async function arrived(expected) {
+  for (let i = 0; i < 50 && log().length < expected; i++) await sleep(100);
+}
+
 /** Leaves the page, which hides it: the report, if sent, is sent now. */
 async function leave(tab, expected) {
   await tab.goto("about:blank");
-  for (let i = 0; i < 50 && log().length < expected; i++) await sleep(100);
+  await arrived(expected);
   await sleep(500);
   await tab.close();
 }
@@ -118,15 +123,19 @@ tab = await open(context);
 say(await visible(tab, "#ask"), "unchosen, the next visit asks again");
 await tab.click("#ask-send");
 say(!(await visible(tab, "#ask")) && (await tab.locator("#sending input").isChecked()), "chosen: the question goes, the toggle shows send on");
+await arrived(1);
+const pressed = JSON.parse(JSON.parse(log()[0] ?? '{"report":"{}"}').report);
+say(log().length === 1 && pressed.by === "user" && pressed.sent === 1 && Number.isInteger(pressed.fillMs) && pressed.view?.held === N,
+  `pressed after the fill, its send goes at the press, the page still visible: ${log().length} lines`);
 await sleep(6000);
-await leave(tab, 1);
+await leave(tab, 2);
 const lines = log();
-say(lines.length === 1, `sent once on leaving: ${lines.length} lines`);
-const line = lines[0] ?? "{}";
+say(lines.length === 2, `and once more on leaving: ${lines.length} lines`);
+const line = lines[1] ?? "{}";
 const outer = JSON.parse(line);
 const report = JSON.parse(outer.report ?? "null");
 say(Object.keys(outer).join() === "at,report" && /^\d{4}-\d\d-\d\dT/.test(outer.at), `the line is its time and the report: ${Object.keys(outer)}`);
-say(report?.schema === 3 && report.by === "user" && report.sent === 1 && report.series.fillFrames === N && report.series.frames === N && report.frames.received === N && report.frames.exact === N,
+say(report?.schema === 3 && report.by === "user" && report.sent === 2 && report.series.fillFrames === N && report.series.frames === N && report.frames.received === N && report.frames.exact === N,
   `the report counts the visit: ${JSON.stringify(report?.frames)}`);
 say(Number.isInteger(report?.firstPictureMs) && report.firstExactMs === report.firstPictureMs && Number.isInteger(report?.fillMs) && report.view?.held === N && report.device?.engine === "chromium",
   `times, the view's counts and the device: first ${report?.firstPictureMs} ms, first exact ${report?.firstExactMs} ms, fill ${report?.fillMs} ms, view ${JSON.stringify(report?.view)}`);
@@ -136,13 +145,18 @@ say(Number.isInteger(report?.allViewableMs) && Number.isInteger(report.allExactM
 for (const secret of ["127.0.0.1", "grey", hash, wt, "HeadlessChrome", "SwiftShader"]) say(!line.includes(secret), `the line holds no ${secret.slice(0, 24)}`);
 console.log(`a report's line: ${line.length} bytes`);
 
+const sentBy2 = log().length;
 tab = await open(context);
 say(!(await visible(tab, "#ask")) && (await tab.locator("#sending input").isChecked()), "the choice is remembered on the device");
+await arrived(sentBy2 + 1);
+await sleep(500);
+say(log().length === sentBy2 + 1 && JSON.parse(JSON.parse(log().at(-1)).report).sent === 1,
+  `kept, it sends once as the fill ends or the choice is read, whichever is last, the page still visible: ${log().length - sentBy2} lines`);
 const [file] = await Promise.all([tab.waitForEvent("download"), tab.click("#report")]);
 const saved = readFileSync(await file.path(), "utf8");
 const mine = JSON.parse(saved);
 say(mine.schema === 3 && mine.view?.held === N && saved.includes('\n  "series"'), `the button saves the visit's report, indented: ${file.suggestedFilename()}`);
-// A remembered choice may send once more as the fill ends; the abuse below counts from the first visit's line alone.
+// The abuse below counts from the first visit's line alone.
 const sentBy3 = log().length;
 await tab.locator("#sending input").uncheck();
 await leave(tab, sentBy3 + 1);

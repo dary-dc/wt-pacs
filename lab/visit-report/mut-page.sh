@@ -10,7 +10,11 @@ mutate() { # name old new
   cp "$tmp" $P
 }
 mutate "the address asks all the same" 'if (visit.asked || visit.by === "address") return;' 'if (visit.asked) return;'
-mutate "no send at the fill" '    if (p.fillMs !== null && !visit.filled) sendFilled();' ''
+mutate "no send at the fill" '    visit.filled ||= p.fillMs !== null;
+' ''
+mutate "turned on after the fill, no send at the fill" '  if (on) polled();
+  sendFilled();' '  if (on) polled();'
+mutate "the fill's send more than once" ' || visit.fillSent) return;' ') return;'
 mutate "the address keeps a choice" '  if (by === "user") choose(on);' '  choose(on);'
 mutate "the address shows no panel" '  telemetryEl.hidden = false;
   sending(true, "address");' '  sending(true, "address");'

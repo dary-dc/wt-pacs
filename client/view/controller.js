@@ -11,10 +11,10 @@ export const FIT = { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: fal
 
 export const asPainted = (info) => ({ pixels: info.pixels, width: info.width, height: info.height, bits: info.bits, components: info.components, signed: info.signed, cutShift: info.cutShift });
 
-/** What the developer overlay shows of a painted frame: its decode route and why WebCodecs refused it, the bytes that crossed the link, its decode time. */
 /** A decoded frame's kind, for its decode time: the AV1 view's, a resolution preview's level picture, or an exact series' whole frame. */
 const kindOf = (route) => (route?.startsWith("av1") ? "view" : route === "htj2k-level" ? "level" : "exact");
 
+/** What the developer overlay shows of a painted frame: its decode route and why WebCodecs refused it, the bytes that crossed the link, its decode time. */
 const about = ({ route, refusal, wireBytes, stamps }) => ({ route, refusal, wireBytes, decodeMs: stamps?.decodeEnd && stamps.decodeEnd - stamps.decodeStart });
 
 export function samplesOf(info) {

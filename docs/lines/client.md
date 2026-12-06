@@ -44,7 +44,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
   rules are in [`../../client/README.md`](../../client/README.md) §The viewer:
   * **The series list**: on a narrow screen a block a study, its ways to open it as buttons; above it three checkboxes turn on `?strip=1`,
-    `?metrics=1` and `?overlay=1`, carried by the links and the way back (`withExtras`).
+    `?telemetry=1` and `?overlay=1`, carried by the links and the way back (`withExtras`).
   * **The live numbers** in a reader's words: slices ahead and behind, *idle* or the Mbit/s and the MB received; the cache's counts in the
     panel's `title`, where `series-check.mjs` and `level-check.mjs` read them; round trip and loss only where the browser counts them.
   * **The strip's counts**: *memory*, *cache*, *coming*, *not asked*, no total; on a touch screen always seen, 20 px the picture gives.

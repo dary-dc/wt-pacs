@@ -126,7 +126,7 @@ if (!tapMode) new ResizeObserver(() => {
   document.body.style.setProperty("--bar", `${barEl.getBoundingClientRect().height}px`);
   if (canvas.clientHeight !== before) view?.resize(size());
 }).observe(barEl);
-const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, telemetry: null, by: byAddress(q) ? "address" : null, sending: false, asked: false, polling: false, filled: false };
+const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, telemetry: null, by: byAddress(q) ? "address" : null, sending: false, asked: false, polling: false, filled: false, fillSent: false };
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
 
 function fail(why) {
@@ -141,7 +141,8 @@ const on = {
   progress: (p) => {
     progress = p;
     status();
-    if (p.fillMs !== null && !visit.filled) sendFilled();
+    visit.filled ||= p.fillMs !== null;
+    sendFilled();
   },
   shown: (s) => {
     shown = s;
@@ -401,11 +402,12 @@ function sending(on, by = "user") {
   sendingEl.hidden = false;
   sendEl.checked = on;
   if (on) polled();
+  sendFilled();
 }
-/** Once, as the fill ends, with the view's counts asked then: a tab killed while visible after it still leaves its delivery's times. */
+/** Once a visit, when the fill has ended and telemetry is on, whichever came last: a tab killed while visible after it still leaves its delivery's times. */
 async function sendFilled() {
-  visit.filled = true;
-  if (!visit.sending) return;
+  if (!visit.filled || !visit.sending || visit.fillSent) return;
+  visit.fillSent = true;
   visit.telemetry = await view.telemetry().catch(() => visit.telemetry);
   sendNow();
 }
