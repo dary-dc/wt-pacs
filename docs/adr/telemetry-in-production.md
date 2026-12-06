@@ -189,7 +189,7 @@ No number is claimed. The protocol, fixed before any run (`CLAUDE.md` §Measurem
 
 ## 6 · How the build changes
 
-*Corrected 2026-12-03.* Built as (a): `client/viewer/visit-report.js` (`telemetry.js` since 2026-12-06), imported by the viewer, inert until the user chooses. Two
+*Corrected 2026-12-03.* Built as (a): `client/viewer/telemetry.js` (named `visit-report.js` to 2026-12-06), imported by the viewer, inert until the user chooses. Two
 departures from the text below: the host's offer is **a `GET /visit-report` answered 204**, asked once after the first picture,
 not a field of the transport file (several scripts write that file, one per series; the offer is the web host's, so nginx
 answers it); and `check_telemetry_absent.sh` is **kept as it is**, not renamed: it guards the lab's Tap in the transport bundles

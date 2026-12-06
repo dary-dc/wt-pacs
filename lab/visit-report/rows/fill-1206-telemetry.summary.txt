@@ -1,4 +1,4 @@
-# lab/visit-report/fill.sh /home/user/parent 256 24 at TELEMETRY-ONE-STEP (e497113ba), parent claude/release-2026-12-04 abc59e2c7; one cloud container, 4 cores, headless Chromium, loopback, 256 grey 16-bit HTJ2K frames; S = Send chosen: the 1 s poll and the send at the fill
+# lab/visit-report/fill.sh PARENT_CHECKOUT 256 24 at TELEMETRY-ONE-STEP (e497113ba), parent claude/release-2026-12-04 abc59e2c7; one cloud container, 4 cores, headless Chromium, loopback, 256 grey 16-bit HTJ2K frames; S = Send chosen: the 1 s poll and the send at the fill
 void runs: 0
 fill: medians A 366, A2 370, B 378, K 374, S 372 ms (24 rounds)
   A2 - A: median +8 ms [-23, +27]
