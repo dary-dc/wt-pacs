@@ -431,3 +431,75 @@ loss a loss-based window is bounded by the loss, not the link: about `1.22 · MS
 If C is resolved worse on any press, the cell makes C a trade-off (rule); if neither is resolved, the cell is *not decided*.
 Fixtures and limits as §The race's: `dbts_b1` with its view at Q 8 G 1; one 4-core cloud container, headless Chromium, the
 userspace link (`lab/scripts/link_impair.py`, iid loss both ways); the relay's lab hops in C; no phone.
+
+## The loss cells' results, 2026-12-06 (measured; 240 rows, every exact frame exact, no load failed)
+
+Rows and summaries `rows/race-18m-46-20-loss1-1206.*` and `rows/race-103m-46-20-loss1-1206.*` (`summary.mjs`, each arm against
+`base`); the rule applied, C at its best against A at its best, `rows/race-loss1-1206.race.md` (`race.py` over both). Ten
+Williams-ordered rounds a cell, both kinds of load each round, `--after 6000`, run 07:49–09:35 UTC on the host of §The race's
+fixtures. Total is the press to *✓ Lossless*, median ms; Δ is C at its best minus A at its best of the same round, median
+[95 % bootstrap interval].
+
+| cell | press | base | A best | C best | Δ C − A | Δ % | rule | view done Δ C − A |
+| --- | --- | ---: | ---: | ---: | --- | ---: | --- | --- |
+| 18 Mbit/s, 46 ms, 20 ms, 1 % loss | first, during | 5888 | 4712 | 5863 | **+1334 [+342, +2747]** | +28 | fail | +976 [+348, +2584] (cut) |
+| | second, during | 4543 | 3957 | 6481 | **+2408 [+1547, +3554]** | +61 | fail | +2156 [+1408, +2794] |
+| | first, rest | 4781 | 4823 | 7064 | **+1991 [+924, +3110]** | +41 | fail | −4691 [−5298, −3130] (cut) |
+| | second, rest | 5553 | 3760 | 6898 | **+3373 [+1644, +4403]** | +90 | fail | −3253 [−4805, −2271] |
+| 103 Mbit/s, 46 ms, 20 ms, 1 % loss | first, during | 5633 | 4298 | 5956 | **+1389 [+1190, +2795]** | +32 | fail | +1257 [+297, +2425] (cut) |
+| | second, during | 3943 | 4240 | 6252 | **+1823 [+514, +4501]** | +43 | fail | +1575 [+1099, +3758] |
+| | first, rest | 5539 | 4238 | 5845 | **+1663 [+1231, +3700]** | +39 | fail | −3682 [−4766, −1479] (cut) |
+| | second, rest | 4256 | 2695 | 5959 | **+3123 [+1541, +4550]** | +116 | fail | −2305 [−3927, −1356] |
+
+*(cut)*: in 9 or 10 of a press's 10 loads per arm the view's refill was still running at the next jump, so its *view done* is a
+lower bound (`summary.mjs`'s *cut*) and that Δ is not read. The initial fill under loss, median over the 20 loads an arm
+(*measured*, no interval taken): 18 Mbit/s `base` 19.6 s, A best 18.8 s, C best 20.9 s; 103 Mbit/s 18.6, 19.5, 18.9 s.
+
+**Against the predictions.** *Confirmed*: every press is loss-bound, 103 Mbit/s no faster than 18 for any arm (C best
+5.8–6.3 s on both; A best 2.7–4.8 s on both), and C at its best sits where the Mathis bound puts one loss-bound connection
+(2.15 MB at ~2.5 Mbit/s ≈ 6.9 s; C 5.9–7.1 s). *Refuted*: "C ≈ A". **C at its best is resolved slower than A at its best on
+all eight presses, by 1.3 to 3.4 s (+28 to +116 %)**, at rest as much as during a download. A at its best beats the one-connection
+bound (2.7–4.8 s), and so does `base` on most presses (3.9–5.9 s). Stages against floors are not applied (§The loss cells: loss
+is outside the model); for the record `race.py`'s wire ÷ loss-free floor is A 2.0–4.5 and C 5.6–6.9 at 18 Mbit/s, A 7.9–12.3 and
+C 25–28 at 103.
+
+**Why A is faster under loss** (*theory, not tested*; no drop log was taken). Three candidates, none separated by these rows:
+(1) **A's exact session is idle before each press**, and the servers' controller restarts slow start on a loss that closes a
+silence (`server/src/transport/restart.rs`): each press may run in slow start's exponential growth, which 1 % loss cuts later
+than a steady CUBIC window regrows, while C's one window is always in the loss-bound steady state; (2) **two windows against
+one**: during a download A's exact frame has its own window beside the view's, and C's ranked frame shares one window that the
+view's losses also cut, with quinn's retransmissions sent ahead of new data whatever the rank; (3) **the lab's C**: the relay's
+second QUIC leg is loopback and lossless, but the guest's `BroadcastChannel` hop and the owner's re-dial logic are lab code
+(EXACT-RACE-C-REDIAL), and a product C would have neither. (2) does not explain the rest presses, where the view owes nothing;
+(1) and (3) do. What separates them: the drop log (`--drops`) and the exact session's window over a press, in A and C, and the
+same cell with `--congestion cubic` (no restart) on both.
+
+**The view's refill.** On the presses whose refill is not cut, the view finishes **later under C during a download** (+1.6 s
+at 103 Mbit/s, +2.2 s at 18, the second press) and **earlier at rest** (−2.3 and −3.3 s). The rest figure is not explained: at
+rest the view owes nothing when the press comes, so the frame's own transfer should not move it; it is reported, not read.
+
+## The loss cells' verdict (scope below; provisional, reading B as §The race)
+
+**A loss cell where C is worse: by the pre-registered rule, C is a trade-off for the owner, not the candidate.** On a link
+losing 1 % of packets at random, the lab's C at its best is slower than A at its best on every press measured, by 1.3 to 3.4 s
+(+28 to +116 %), on both rates, during a download and at rest; the view's refill is also later under C on a second press
+during a download. Against the loss-free cells (C about half A's time on the first press during a download), the race is now
+this trade: **C wins on clean links, A wins under random loss**, and which press and which links weigh most is the owner's.
+
+Scope: one 4-core cloud host, headless Chromium, the userspace link with iid loss both ways, `dbts_b1` and its view at Q 8 G 1,
+the two cells above; A at its best is the pause and the 38 400 B start, C at its best is the lab's C ranked with the pause (the
+relay and the guest's hop included), the warm decode on neither. **Not shown**: which of the three mechanisms causes the gap,
+so not whether a product C would keep it; bursty loss (the Gilbert–Elliott model) or loss under 1 %; a phone on real Wi-Fi;
+memory. A product C would be a wire change; nothing here is built in the product.
+
+## The loss cells in plain words, for the owner
+
+The question this time was the one case where theory said the shared line (C) could lose: a link that drops packets at random,
+here one packet in a hundred, which a weak Wi-Fi or a busy cell can do. On such a link both designs are slow, because the
+sending side backs off at every lost packet; the speed of the link barely matters any more (18 and 103 Mbit/s gave the same
+times). The answer was clear on both links: pressing *Lossless* took about 6 s with the shared line and about 4 s with today's
+separate line (with its two improvements switched on), on every press, while the view was downloading and at rest. So C is
+faster on a clean link and slower on a lossy one. The most likely reason is that today's separate lossless line is quiet before
+each press, and the server lets a quiet line start fast again, while the shared line is always running and stays at the slow
+pace a lossy link forces; that is a theory, and the test that would confirm it is named above. The rule written before the race
+says this makes C a trade-off for you, not the winner: a shorter wait on good links against a longer one on lossy links.
