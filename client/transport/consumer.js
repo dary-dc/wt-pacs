@@ -92,6 +92,8 @@ export class DownloaderClient {
     if (m.kind === "failed") {
       // A failure before `started` is the start itself failing: connect must reject, not hang.
       if (!this.#started) return void this.#rejectReady(new Error(`the downloader failed to start: ${m.reason}`));
+      // Index -1 after the start is the last decoder lost: each frame it strands is failed by name.
+      if (m.index < 0) return;
       return void this.#failOne(m.index, m.reason, m.lost === true);
     }
     if (m.kind === "closed") return void this.#end(m.reason);

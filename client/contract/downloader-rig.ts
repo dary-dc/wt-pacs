@@ -11,7 +11,6 @@ import { workerFake } from "./worker-fake.ts";
 type Downloader = {
   requestFrame(index: number): Promise<{ frameIndex: number; bytes: Uint8Array; timing: { askMs: number; lastChunkMs: number } }>;
   want(indices: number[]): void;
-  cancel(): void;
   stats(): { inFlight: number };
   close(): void;
 };
@@ -37,7 +36,6 @@ function adapt(c: Downloader, route: Route): ConformantSession {
       c.want(range(from, to));
       return performance.now();
     },
-    endStream: async () => c.cancel(),
     stats: () => c.stats(),
     close: () => c.close(),
   };
