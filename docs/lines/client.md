@@ -29,6 +29,11 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **An ask during a fill: ranked streams against the send window that follows cwnd** (2026-12-06, ASK-BOUND,
+  `claude/ask-bound`, not merged; a wire change is the owner's). Ranked streams' deep-queue cost is the ended fill's
+  frames already handed to quinn past the 6 MiB credit, not frames sent twice; ranked streams beat the send window on
+  LTE and lossy forms. [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md) §Ranked
+  streams' extra bytes. Owed: resetting the ended fill's unsent streams, built and timed with W on the deep forms.
 * **The phone's screen, corrected with a hand on the phone** (2026-12-04, `claude/list-phone` on
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
   rules are in [`../../client/README.md`](../../client/README.md) §The viewer:
