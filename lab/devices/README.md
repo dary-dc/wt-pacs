@@ -320,19 +320,22 @@ lab/devices/make_static_bench.sh OUT demo-series/dbts_b1.sbnd demo-series/dbts_b
   decoded from memory by the product's decoder workers exactly as the round's bench (`held.js`, shared with
   `bench.js`): whole groups, two outstanding a decoder, each frame timed in its worker and checked by its digest.
   One page, no reload between arms: the round's fresh load per arm is not reproduced.
-* **What is recorded**: the model (never a serial), Chrome's versions, `hardwareConcurrency`, `deviceMemory`, and per
-  arm and set the effective time, the span and every frame's decoder, time, route and check. The thermal state is not
-  readable by a page: read it from the device cloud's own record, where it keeps one. Rows print to the console
-  (`static-bench {…}` a line) and in the page; **Save results** downloads them with the reading.
+* **What is recorded**: the model (never a serial), Chrome's versions, the OS version, `hardwareConcurrency`,
+  `deviceMemory`, and per arm and set the effective time, the span and every frame's decoder, time, route and check.
+  Before the first timed arm each codec decodes once at one decoder (`warmup`, kept out of the rows and the reading),
+  so no repetition's first arm carries the page's own warm-up. The thermal state is not readable by a page: read it
+  from the device cloud's own record, where it keeps one. Rows print to the console (`static-bench {…}` a line) and
+  in the page; **Save results** is live from the first row and downloads what has run, with the reading at the end.
 * **The reading**: per codec, the median effective time at each count and the saturation point (cell 1's rule:
   the smallest count within 10 % of the next); thermal drift when an end arm is more than 15 % slower than the first
-  repetition's; per split arm, in frames a second, *dead* (together under the view alone), *better* (the view within
-  10 % of alone), *adds* (the sum within 10 % of both alone), else *partial*. The 10 % on the split is cell 1's band
-  carried over, **provisional** until a review that built none of it fixes it.
+  repetition's; per split arm, in frames a second counted over the window both sets decode in (the later start to the
+  earlier set's last frame, so no time a set decodes alone counts as together), *dead* (together under the view
+  alone), *better* (the view and HTJ2K each within 10 % of alone), *adds* (the sum within 10 % of both alone), else
+  *partial*. The 10 % is cell 1's band carried over.
 
 **Tested** in the container (`round_headless.sh --static`, in the gate): the synthetic 10-bit pair (64 × 48, 20
 frames, Q 8 G 8) through `make_static_bench.sh`, served with the two headers by `static_bench_dry.mjs`, the page in
-headless Chromium with one repetition: 14 arms, every set decoded and timed, every HTJ2K frame exact and every view
+headless Chromium with one repetition: the warm-up first and apart, 14 arms, every set decoded and timed, every HTJ2K frame exact and every view
 frame unchecked (the synthetic view carries no digests, as in the product), each set spread over its decoders,
 each split arm's sets decoding at once, the device line nothing but its six fields, a reading with every count; with
 `?mutate=1` (a byte flipped in each coded frame) every HTJ2K set fails. `static-bench-plan.test.mjs` holds the arms

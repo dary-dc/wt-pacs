@@ -571,8 +571,8 @@ being only *derived*. The owner opens the account; nothing here signs up for any
   (public fixtures, no patient data). **Built** 2026-12-04 (`lab/devices/README.md` §Cell 1 from static HTTPS): the
   frames by `fetch`, as SBND, decoded as the round's bench decodes them; tested in headless Chromium only, its review
   owed before this runs.
-* **What is recorded:** the device's model class (not its serial), Chrome's version, `hardwareConcurrency`,
-  `deviceMemory`, each frame's decode time, the thermal state where the cloud offers it; nothing else leaves the device.
+* **What is recorded:** the device's model class (not its serial), Chrome's version, the OS version (it picks the
+  platform's decoders), `hardwareConcurrency`, `deviceMemory`, each frame's decode time, the thermal state where the cloud offers it; nothing else leaves the device.
 * **Read by** cell 1's rules against DEVICE-THEORY's middle-band prediction (`device-model.md` §4), held or missed.
 
 ## Review (PHONE-ROUND-2-PREP-REVIEW, 2026-11-25)
