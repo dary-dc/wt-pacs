@@ -1,7 +1,7 @@
 #!/bin/sh
 # The server container's start: a fresh certificate (a hash-pinned one must stay under 14 days), the transport file
 # naming it, written whole, then the server — restarted by `timeout` before the certificate ages out. deploy/README.md
-# A certificate mounted at /supplied (cert.pem, key.pem) is used instead, with no hash: the browser verifies its chain.
+# A certificate at /supplied (cert.pem, key.pem) is used instead, with no hash and no timer: deploy/renew.sh renews it.
 set -eu
 : "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${RESTART_AFTER:=9d}" "${CLIENT:=ts}" "${EVERY_SERIES:=}"
 umask 077
@@ -9,7 +9,7 @@ umask 077
 find /run/wt-pacs/ -mindepth 1 -delete
 cert=/certs/cert.pem key=/certs/key.pem
 if [ -f /supplied/cert.pem ] && [ -f /supplied/key.pem ]; then
-  cert=/supplied/cert.pem key=/supplied/key.pem hash=""
+  cert=/supplied/cert.pem key=/supplied/key.pem hash="" RESTART_AFTER=0
 else
   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$key" -out "$cert" \
     -days 10 -nodes -subj /CN=localhost -addext basicConstraints=critical,CA:FALSE \
