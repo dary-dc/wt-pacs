@@ -1,12 +1,12 @@
 state: started
 started: 2026-12-06 13:37 UTC
-heartbeat: 2026-12-06 13:48 UTC
+heartbeat: 2026-12-06 13:57 UTC
 by: 3DH8jdjd
-outputs: claude/device-round-mobile 8bad78d02 (driver, its test in the gate, README, survival-device.md §Run it); rows pending
+outputs: claude/device-round-mobile b3cc55907 (driver, test in the gate, docs); rows pending
 ## Resume
 Pushed: claude/device-round-mobile 960cf17af, lab/devices/survival.py + survival-page.js + survival-view.js, `?survival=` in
 lab/viewer/levers.js, release_round.evaluate split into devtools(). Smoke on loopback: H1 1 run, L-10 1 run, both rows sane.
-Running since 13:46 UTC (about an hour): the loopback set O (6), H1 (5), H3 (3), L (6), from a scratch worktree of
+Restarted 2026-12-06 13:57 UTC (the first set was void from run 3: the profile kept the downloader cache between opens; now wipe.html before each open, b3cc55907; first set kept in scratch only) (about an hour): the loopback set O (6), H1 (5), H3 (3), L (6), from a scratch worktree of
 claude/release-2026-12-07 972b5fe3b with lab/devices and lab/viewer/levers.js copied from 960cf17af over it; fixture
 lab/scripts/gen_htj2k_fixtures.sh g1024 FRAMES=50 packed by pack-series (82 MB), relay 8 Mbit/s each way, 10 ms one way.
 Command (CHROME = Playwright's chromium-1243 --headless=new --no-sandbox; CHROME_FLAGS=--remote-debugging-port=9222):
