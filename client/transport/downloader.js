@@ -23,8 +23,8 @@ let session = null;
  * A third decoder helps on four cores, not on two: docs/ARCHITECTURE.md §Resources. `askDepth`, a want's D_min:
  * docs/adr/client-window-depth.md
  */
-let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, askDepth: 4 };
-/** ms, and how many re-dials. */
+let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, survival: true, askDepth: 4 };
+/** ms, and how many re-dials. `cfg.survival` as an object overrides them; `false` turns all but `decodeMs` off. */
 // A decode deadline firing `frozenMs` late found this thread stopped (a hidden page): docs/reviews/hidden-page-decode.md
 const deadlines = { stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
 /** A frame lost with its decoder this many times fails by name. docs/ARCHITECTURE.md §The downloader */
@@ -564,7 +564,7 @@ function issueFill() {
 function watch() {
   clearTimeout(stall);
   stall = null;
-  if (!session || (wanted.size === 0 && owedAsks().length === 0)) return;
+  if (!cfg.survival || !session || (wanted.size === 0 && owedAsks().length === 0)) return;
   const quiet = performance.now() - Math.max(session.stats().lastByteAt ?? 0, issuedAt);
   if (quiet < quietMs) return void (stall = setTimeout(watch, quietMs - quiet));
   quietMs *= 2;
@@ -574,7 +574,7 @@ function watch() {
 /** True once the session is being resumed. Silence — the stall's, or a transport's frame timeout — is the
  *  only proof a caller may bring of its own; every other one must see the session already closed. */
 function lost(proved) {
-  if (!dial || !session) return false;
+  if (!cfg.survival || !dial || !session) return false;
   if (!proved && !session.stats().closed) return false;
   resuming ??= resume().finally(() => { resuming = null; });
   return true;
@@ -739,6 +739,7 @@ async function start(m) {
   const count = cfg.decode ? cfg.decoders : 0;
   for (let i = 0; i < count; i++) decoders.push(spawn());
   const ready = decoders.map((d) => d.up);
+  if (cfg.survival && cfg.survival !== true) Object.assign(deadlines, cfg.survival);
   quietMs = deadlines.stallMs;
   cache = await opened;
   if (cache) toConsumer({ kind: "kept", indices: cache.kept() });
@@ -769,7 +770,8 @@ async function openSession(opening) {
   dialled = true;
   TransportSession ??= (await import(cfg.transport ?? DEFAULT_TRANSPORT)).TransportSession;
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
-  const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2, dialMs: deadlines.dialMs };
+  const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
+  if (cfg.survival) options.dialMs = deadlines.dialMs;
   if (opening) options.fill = opening;
   boot.dial ??= now();
   const next = await TransportSession.connect(dial.url, dial.certHash, options);
@@ -816,7 +818,7 @@ async function firstDial() {
     try {
       return await connect();
     } catch (e) {
-      if (n >= deadlines.tries || e?.name !== "DialTimeoutError") throw e;
+      if (!cfg.survival || n >= deadlines.tries || e?.name !== "DialTimeoutError") throw e;
       await sleep(deadlines.redialMs);
     }
   }
