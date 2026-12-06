@@ -1,9 +1,22 @@
 state: started
-started: 2026-12-06 08:14 UTC
-heartbeat: 2026-12-06 08:14 UTC
+started: 2026-12-06 08:11 UTC
+heartbeat: 2026-12-06 08:27 UTC
 by: spbC1bwe
-outputs: `claude/group-hold-loss` (from `claude/release-2026-12-07` at `972b5fe3b`)
+outputs: `claude/group-hold-loss` (from `claude/release-2026-12-07` at `972b5fe3b`), `d964a3d8f`
 ## Resume
-Claimed. Next: read `client/transport/downloader.js` (holdsAGroup, orphaned, the acked record) and WINDOW-REFETCH-DIAGNOSIS's
-cause (b); reproduce with the timed stand-in or `lab/modes/run.mjs` on LOSS; a failing test, the smallest fix, mutants, the gate,
-the interleaved timing (g8 RT LTE and LOSS 15 a side, g1 RT CLEAN 9).
+Claimed 08:11 UTC (the claim first read 08:14; the clock read 08:11, 18 min after MODES-ONE-RUN-REVIEW's push, the branches it reads
+unmoved for 40 min and more).
+
+Done, `d964a3d8f` on `claude/group-hold-loss`:
+* **Cause confirmed** (node stand-in, `client/view/window.test.mjs`, the real downloader, one decoder, G = 8): want 16-23, the run
+  paused before 19, 16-18 decoded and acknowledged; the want moves to 32-39 then 19-23; the ask for 32 lands, `forgetEnded` drops
+  19's wire record, `holdsAGroup` frees the decoder, 32 takes it; 19 asked again arrives and fails "frame 18 of its group did not
+  decode", then 20-23 the same: the run's message exactly.
+* **Fix**: `holdsAGroup` also counts `order.has(d.next)` (the want still owes the frame). Chosen over re-decoding from the keyframe:
+  one condition, no second fetch of the keyframe, no new path.
+* **Mutants** (400 s limit; the suite takes 62 s, so a first pass at 40-50 s limits was void and is not counted): parent (M1) killed
+  by the new test; `order` alone (M2) killed; no keyframe check (M4) killed (19 never decoded); `decodeOrder` for `order` (M3)
+  survives, likely equivalent (it differs from `order` only on frames in hand, which keep their record).
+Next: `scripts/gate.sh` on the branch; then the timing, interleaved P (parent `972b5fe3b`) against the fix: g8 RT on LTE and LOSS,
+15 a side, g1 RT on CLEAN, 9, with `claude/modes-one:lab/modes/run.mjs` (an arm for the fix's tree like its H_TREE); rows into
+`docs/queue/GROUP-HOLD-LOSS/`.
