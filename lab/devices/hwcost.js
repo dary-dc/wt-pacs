@@ -1,0 +1,168 @@
+// The hardware cost probe: each size's frames under each arm, one frame in flight, the decoder's output timed apart from
+// the one use that follows it. docs/decode/hardware.md §22
+import { codecString, sequence } from "/client/decode/av1-payload.js";
+import { hasher } from "/client/decode/xxh3.js";
+import { ARMS, DECODES_A_RUN, decodeOf, paired, schedule, summarize } from "./hwcost.mjs";
+
+const q = new URLSearchParams(location.search);
+const ROUNDS = Number(q.get("rounds") ?? 8);
+const MUTATE = q.get("mutate");
+const OUTPUT_MS = 10000;
+const say = (line) => { document.querySelector("#log").textContent += `${line}\n`; };
+const failure = (e) => ({ name: e?.name ?? typeof e, message: e?.message ?? String(e) });
+
+/** Holds the thread `ms`: a mutant's cost the fit must find where it was put. */
+const hold = (ms) => { if (!ms) return; const end = performance.now() + ms; while (performance.now() < end); };
+
+async function post(rows) {
+  const r = await fetch("/collect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rows) });
+  if (!r.ok) say(`post: ${r.status}`);
+}
+
+/** One decoder for one run: decode() to output with one frame in flight; a mutant holds the output `extraMs` first. */
+function decoder(config, extraMs) {
+  const waiting = [];
+  const settle = (v) => waiting.shift()?.(v);
+  const output = (frame) => { hold(extraMs); settle({ frame, at: performance.now() }); };
+  const vd = new VideoDecoder({ output, error: (e) => settle({ error: failure(e) }) });
+  vd.configure(config);
+  const decode = (data, k) => new Promise((resolve) => {
+    const t = setTimeout(() => settle({ error: { name: "timeout", message: `no output in ${OUTPUT_MS} ms` } }), OUTPUT_MS);
+    const t0 = performance.now();
+    waiting.push((v) => (clearTimeout(t), resolve({ ...v, ms: v.at - t0 })));
+    vd.decode(new EncodedVideoChunk({ type: "key", timestamp: k, data }));
+  });
+  return { vd, decode };
+}
+
+/** The three uses a frame can have; each returns its own extra fields, the time is taken around it. */
+function uses(u, xxh) {
+  const buffers = new Map();
+  const buffer = (frame, options) => {
+    const n = frame.allocationSize(options), key = `${options.format ?? "own"}:${n}`;
+    if (!buffers.has(key)) buffers.set(key, new Uint8Array(n));
+    return buffers.get(key);
+  };
+  const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
+  gl?.getExtension("EXT_color_buffer_float");
+  const tex = gl?.createTexture(), fb = gl?.createFramebuffer();
+  const pixel = new Float32Array(4);
+  return {
+    prepare: (frame, use) => (use === "native" ? buffer(frame, {}) : use === "rgba" ? buffer(frame, { format: "RGBA" }) : null),
+    native: async (frame, buf) => {
+      const layout = await frame.copyTo(buf);
+      return { format: frame.format, layout: layout.map((l) => ({ offset: l.offset, stride: l.stride })) };
+    },
+    rgba: async (frame, buf) => { await frame.copyTo(buf, { format: "RGBA" }); return { format: frame.format }; },
+    draw: async (frame) => {
+      if (!gl) return { error: { name: "absent", message: "no webgl2 context" } };
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, frame);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, pixel);
+      const error = gl.getError();
+      return error ? { error: { name: "gl", message: `0x${error.toString(16)}` } } : { format: frame.format };
+    },
+    /** The luma of a native copy against dav1d's, for 10-bit planar frames: is the software arm's frame the one coded? */
+    check: (frame, buf, layout) => {
+      if (frame.format !== "I420P10") return null;
+      const { offset, stride } = layout[0], row = frame.codedWidth * 2;
+      const luma = new Uint8Array(row * frame.codedHeight);
+      for (let y = 0; y < frame.codedHeight; y++) luma.set(buf.subarray(offset + y * stride, offset + y * stride + row), y * row);
+      if (MUTATE === "plane") luma[1] ^= 1;
+      return xxh.hash(luma) === u.luma;
+    },
+  };
+}
+
+/** One run: a fresh decoder, its first decode apart, then DECODES_A_RUN decodes each followed by one use. */
+async function run(r, index, units, xxh) {
+  const pair = units.filter((u) => u.size === r.size);
+  const [w, h] = [pair[0].width, pair[0].height];
+  const config = { codec: pair[0].codec, codedWidth: w, codedHeight: h, hardwareAcceleration: r.arm, optimizeForLatency: true };
+  const base = { round: r.round, run: index, arm: r.arm, width: w, height: h };
+  let d;
+  try {
+    d = decoder(config, MUTATE === "fixed" ? 20 : MUTATE === "pixels" ? (4 * w * h) / 1e6 : 0);
+  } catch (e) {
+    return [{ ...base, error: failure(e) }];
+  }
+  const rows = [];
+  const tools = pair.map((u) => uses(u, xxh));
+  for (let k = -1; k < DECODES_A_RUN; k++) {
+    const { frame: f, use } = k < 0 ? { frame: 0, use: null } : decodeOf(k);
+    const u = pair[f];
+    const row = { ...base, k, frame: f, bytes: u.bytes, first: k < 0 };
+    const got = await d.decode(u.data, k);
+    if (got.error) {
+      rows.push({ ...row, error: got.error, state: d.vd.state });
+      break;
+    }
+    row.output = got.ms;
+    row.format = got.frame.format;
+    if (use) {
+      row.use = use;
+      const buf = tools[f].prepare(got.frame, use);
+      const t = performance.now();
+      try {
+        const extra = await tools[f][use](got.frame, buf);
+        row.useMs = performance.now() - t;
+        if (extra.error) Object.assign(row, { useError: extra.error, useMs: undefined });
+        if (use === "native" && extra.layout) row.exact = tools[f].check(got.frame, buf, extra.layout);
+      } catch (e) {
+        row.useError = failure(e);
+      }
+    }
+    got.frame.close();
+    rows.push(row);
+  }
+  if (d.vd.state !== "closed") d.vd.close();
+  return rows;
+}
+
+async function main() {
+  const file = await (await fetch("/lab/devices/hw-cost-units.json")).json();
+  const sizes = [...new Set(file.units.map((u) => `${u.width}x${u.height}`))];
+  const units = file.units.map((u) => {
+    const data = Uint8Array.from(atob(u.unit), (c) => c.charCodeAt(0));
+    return { ...u, unit: undefined, data, size: sizes.indexOf(`${u.width}x${u.height}`), codec: codecString(sequence(data)) };
+  });
+  const arms = (q.get("arms") ?? ARMS.join(",")).split(",");
+  const h = await hasher();
+  const xxh = { hash: (bytes) => h.init().update(bytes).digest() };
+  const head = { run: "hwcost", userAgent: navigator.userAgent, rounds: ROUNDS, arms, mutate: MUTATE, aom: file.aom,
+    units: units.map(({ data, ...u }) => u), support: {} };
+  for (const u of units.filter((x) => x.frame === 0)) {
+    for (const arm of arms) {
+      const config = { codec: u.codec, codedWidth: u.width, codedHeight: u.height, hardwareAcceleration: arm };
+      head.support[`${u.width}x${u.height} ${arm}`] = await VideoDecoder.isConfigSupported(config)
+        .then((s) => s.supported, (e) => failure(e));
+    }
+  }
+  await post([{ ...head, kind: "start" }]);
+  const runs = schedule(ROUNDS, sizes.length, arms);
+  const rows = [];
+  for (let i = 0; i < runs.length; i++) {
+    const r = runs[i];
+    document.querySelector("#status").textContent = `run ${i + 1}/${runs.length}: round ${r.round}, ${sizes[r.size]}, ${r.arm}`;
+    const got = await run(r, i, units, xxh);
+    rows.push(...got);
+    if (i === runs.length - 1 || runs[i + 1].round !== r.round) await post([{ run: "hwcost", kind: "round", round: r.round, rows: rows.filter((x) => x.round === r.round) }]);
+  }
+  const summary = summarize(rows.filter((r) => !r.error));
+  const report = { ...head, kind: "summary", summary, paired: paired(rows.filter((r) => !r.error), arms),
+    errors: rows.filter((r) => r.error).map(({ arm, width, height, error }) => ({ arm, width, height, error })),
+    exact: { checked: rows.filter((r) => r.exact !== undefined && r.exact !== null).length, failed: rows.filter((r) => r.exact === false).length } };
+  await post([report]);
+  for (const arm of Object.keys(summary)) {
+    for (const [part, s] of Object.entries(summary[arm])) {
+      if (s.fit) say(`${arm} ${part}: a ${s.fit.a.toFixed(2)} ms, b ${s.fit.b.toFixed(2)} ms/MP, r² ${s.fit.r2.toFixed(3)}`);
+    }
+  }
+  say(`exact ${report.exact.checked - report.exact.failed}/${report.exact.checked}; errors ${report.errors.length}`);
+  document.querySelector("#status").textContent = "done";
+  document.body.dataset.done = "1";
+}
+
+main().catch((e) => { say(`failed: ${e.message}`); post([{ run: "hwcost", kind: "error", error: failure(e) }]); document.body.dataset.done = "1"; });
