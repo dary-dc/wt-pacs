@@ -141,8 +141,11 @@ def cell_c_rows(drawn=4, work_ms=1.0, copied=100):
                          cine=dict(periodMs=31.25, fedMs=[0.0] * 4, outMs=out, workMs=[work_ms] * 4, copied=[copied if draw == "copy" else 0] * 4),
                          **at))
         rows += [dict(kind="mark", at="start", pssKb=100 * 1024, **at),
-                 dict(kind="mark", at="end", cpuS={"renderer/DedicatedWorker": 0.004 * (k + 1)}, peakPssKb=164 * 1024, **at),
-                 dict(kind="mark", at="after", afterCollectionPssKb=110 * 1024, collected=True, **at)]
+                 dict(kind="mark", at="end", cpuS={"renderer/DedicatedWorker": 0.004 * (k + 1)}, peakPssKb=164 * 1024,
+                      peakPssKbByKind=dict(gpu=64 * 1024, renderer=100 * 1024), **at),
+                 dict(kind="mark", at="after", afterCollectionPssKb=110 * 1024, afterPssKbByKind=dict(gpu=10 * 1024, renderer=100 * 1024),
+                      collected=True, **at)]
+        rows[-3]["pssKbByKind"] = dict(renderer=100 * 1024)
     for r in rows:
         if "pass_" in r:
             r["pass"] = r.pop("pass_")
@@ -155,6 +158,8 @@ def cell_c_claims():
     check(d["copy"]["exact"] == 4 and d["frame"]["judged"] == 4, "the check pass's frames counted by draw")
     check(d["copy"]["runs"] == 2 and d["copy"]["paced"] == 6, "two cine runs a draw, each frame after its first counted")
     check(d["copy"]["pssPeakMiB"]["median"] == 64.0 and d["copy"]["pssAfterMiB"]["median"] == 10.0, "PSS growth from the run's start: peak and after the collection")
+    check(d["copy"]["pssPeakMiBByKind"]["gpu"]["median"] == 64.0 and d["copy"]["pssAfterMiBByKind"]["renderer"]["median"] == 0.0,
+          "PSS growth by process kind, a kind absent at the start growing from zero")
     check(d["copy"]["cpuMsPerFrame"]["renderer/DedicatedWorker"]["median"] == 2.5, "CPU ms a frame drawn: the thread's seconds over the frames drawn")
     check(d["copy"]["copiedBytes"]["median"] == 100 and d["frame"]["copiedBytes"]["high"] == 0, "bytes copied in JS, by draw")
     check(hwclip.expect_copies(dict(draws=d, end={}), "software")["copy copies in JS, frame copies nothing"], "the dry claim on copies holds on rows that copy")

@@ -171,12 +171,22 @@ class Sampler:
         self.device, self.peak, self.stop = device, 0, threading.Event()
         threading.Thread(target=self.loop, daemon=True).start()
 
-    def total(self):
-        return sum(self.device.pss(p) or 0 for p in self.device.processes())
+    def kinds(self):
+        """kB of PSS by process kind."""
+        out = {}
+        for pid, kind in self.device.processes().items():
+            out[kind] = out.get(kind, 0) + (self.device.pss(pid) or 0)
+        return out
+
+    def sample(self):
+        kinds = self.kinds()
+        if sum(kinds.values()) > self.peak:
+            self.peak, self.peak_kinds = sum(kinds.values()), kinds
+        return kinds
 
     def loop(self):
         while not self.stop.wait(1):
-            self.peak = max(self.peak, self.total())
+            self.sample()
 
     def threads(self):
         """{"kind/thread name": ticks}, user and system, over every thread of the browser's processes."""
@@ -193,21 +203,24 @@ class Sampler:
         return out
 
     def start(self):
-        self.before, self.peak, self.at = self.threads(), self.total(), time.monotonic()
-        return dict(pssKb=self.peak)
+        self.before, self.peak, self.at = self.threads(), 0, time.monotonic()
+        kinds = self.sample()
+        return dict(pssKb=self.peak, pssKbByKind=kinds)
 
     def end(self):
         """At the run's end, its worker still alive: each thread's CPU seconds since the start, and the PSS peak."""
         after, seconds = self.threads(), time.monotonic() - self.at
         hz = os.sysconf("SC_CLK_TCK")
         cpu = {k: round((v - self.before.get(k, 0)) / hz, 2) for k, v in after.items() if v - self.before.get(k, 0) > 0}
-        return dict(seconds=round(seconds, 1), cpuS=cpu, peakPssKb=max(self.peak, self.total()))
+        self.sample()
+        return dict(seconds=round(seconds, 1), cpuS=cpu, peakPssKb=self.peak, peakPssKbByKind=self.peak_kinds)
 
     def after(self):
         """Its worker gone: a collection forced in the page, then the PSS."""
         collected = subprocess.run(["node", str(ROOT / "lab/devices/collect.mjs"), str(DEVTOOLS), "hwclip"], capture_output=True, text=True)
         time.sleep(1)
-        return dict(afterCollectionPssKb=self.total(), collected=collected.returncode == 0, collectError=collected.stderr.strip()[-200:] or None)
+        kinds = self.kinds()
+        return dict(afterCollectionPssKb=sum(kinds.values()), afterPssKbByKind=kinds, collected=collected.returncode == 0, collectError=collected.stderr.strip()[-200:] or None)
 
 
 def run(device_kind, out, forms_dir, data, clips, rounds, query):
@@ -435,7 +448,7 @@ def cell_c(rows, log_lines):
         cines = [r for r in runs if r["pass"] == "cine" and r["draw"] == draw]
         x = dict(judged=sum(1 for f in check if f.get("judged")), exact=sum(1 for f in check if f.get("exact")),
                  missing=sum(1 for f in check if f.get("missing") or f.get("error")), runs=len(cines), errors=0, late=0, fedLate=0, paced=0,
-                 workMs=[], copiedBytes=[], cpuMsPerFrame={}, pssPeakMiB=[], pssAfterMiB=[], collected=True, decoders=set())
+                 workMs=[], copiedBytes=[], cpuMsPerFrame={}, pssPeakMiB=[], pssAfterMiB=[], pssPeakMiBByKind={}, pssAfterMiBByKind={}, collected=True, decoders=set())
         for r in cines:
             start, end, after = (marks.get((r["clip"], r["form"], r["round"], r["run"], at), {}) for at in ("start", "end", "after"))
             c = r.get("cine") or {}
@@ -456,10 +469,14 @@ def cell_c(rows, log_lines):
                 x["pssPeakMiB"].append(round((end["peakPssKb"] - start["pssKb"]) / 1024, 1))
                 x["pssAfterMiB"].append(round((after["afterCollectionPssKb"] - start["pssKb"]) / 1024, 1))
             x["collected"] &= bool(after.get("collected"))
+            for name, key in (("pssPeakMiBByKind", "peakPssKbByKind"), ("pssAfterMiBByKind", "afterPssKbByKind")):
+                for kind, kb in (end if key.startswith("peak") else after).get(key, {}).items():
+                    x[name].setdefault(kind, []).append(round((kb - start.get("pssKbByKind", {}).get(kind, 0)) / 1024, 1))
         x["decoders"] = sorted(x["decoders"])
         for k in ("workMs", "copiedBytes", "pssPeakMiB", "pssAfterMiB"):
             x[k] = spread(x[k])
-        x["cpuMsPerFrame"] = {k: spread(v) for k, v in sorted(x["cpuMsPerFrame"].items())}
+        for k in ("cpuMsPerFrame", "pssPeakMiBByKind", "pssAfterMiBByKind"):
+            x[k] = {kind: spread(v) for kind, v in sorted(x[k].items())}
         out["draws"][draw] = x
     return out
 
@@ -516,6 +533,8 @@ def main():
                   f"after collection {x['pssAfterMiB']}, decoders {x['decoders']}")
             for k, v in x["cpuMsPerFrame"].items():
                 print(f"  cpu ms a frame {k}: {v}")
+            for k in x["pssPeakMiBByKind"]:
+                print(f"  PSS MiB {k}: peak {x['pssPeakMiBByKind'][k]}, after collection {x['pssAfterMiBByKind'].get(k)}")
         if a.expect:
             claims = expect_copies(s, a.expect)
             for claim, ok in claims.items():

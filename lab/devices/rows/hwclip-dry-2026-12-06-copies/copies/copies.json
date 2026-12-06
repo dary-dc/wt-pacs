@@ -43,7 +43,7 @@
  },
  "end": {
   "kind": "end",
-  "wall": 1796577548386
+  "wall": 1796577672587
  },
  "draws": {
   "copy": {
@@ -58,7 +58,7 @@
    "workMs": {
     "median": 0.5,
     "low": 0.3,
-    "high": 1.4,
+    "high": 1.5,
     "n": 638
    },
    "copiedBytes": {
@@ -68,6 +68,12 @@
     "n": 640
    },
    "cpuMsPerFrame": {
+    "browser/Chrome_IOThread": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 1
+    },
     "browser/ThreadPoolForeg": {
      "median": 0.0,
      "low": 0.0,
@@ -78,12 +84,12 @@
      "median": 0.0,
      "low": 0.0,
      "high": 0.0,
-     "n": 2
+     "n": 1
     },
     "gpu/ANGLE-GC": {
      "median": 0.0,
      "low": 0.0,
-     "high": 0.1,
+     "high": 0.0,
      "n": 2
     },
     "gpu/Chrome_ChildIOT": {
@@ -107,7 +113,7 @@
     "gpu/swsf-queue": {
      "median": 1.2,
      "low": 1.1,
-     "high": 1.2,
+     "high": 1.3,
      "n": 2
     },
     "renderer/Chrome_ChildIOT": {
@@ -119,13 +125,13 @@
     "renderer/DedicatedWorker": {
      "median": 1.0,
      "low": 0.9,
-     "high": 1.1,
+     "high": 1.0,
      "n": 2
     },
     "renderer/ThreadPoolForeg": {
-     "median": 0.4,
+     "median": 0.3,
      "low": 0.3,
-     "high": 0.4,
+     "high": 0.3,
      "n": 2
     },
     "renderer/chrome": {
@@ -139,25 +145,83 @@
      "low": 0.0,
      "high": 0.0,
      "n": 1
-    },
-    "utility/ThreadPoolForeg": {
-     "median": 0.0,
-     "low": 0.0,
-     "high": 0.0,
-     "n": 1
     }
    },
    "pssPeakMiB": {
-    "median": 27.7,
-    "low": 26.1,
-    "high": 29.3,
+    "median": 26.4,
+    "low": 24.7,
+    "high": 28.2,
     "n": 2
    },
    "pssAfterMiB": {
-    "median": -2.8,
-    "low": -7.2,
-    "high": 1.7,
+    "median": -4.0,
+    "low": -8.8,
+    "high": 0.8,
     "n": 2
+   },
+   "pssPeakMiBByKind": {
+    "browser": {
+     "median": 0.1,
+     "low": 0.0,
+     "high": 0.2,
+     "n": 2
+    },
+    "gpu": {
+     "median": 1.2,
+     "low": 1.2,
+     "high": 1.3,
+     "n": 2
+    },
+    "renderer": {
+     "median": 25.1,
+     "low": 23.3,
+     "high": 26.9,
+     "n": 2
+    },
+    "utility": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 2
+    },
+    "zygote": {
+     "median": 0.0,
+     "low": -0.0,
+     "high": 0.0,
+     "n": 2
+    }
+   },
+   "pssAfterMiBByKind": {
+    "browser": {
+     "median": -0.4,
+     "low": -0.8,
+     "high": 0.0,
+     "n": 2
+    },
+    "gpu": {
+     "median": -0.6,
+     "low": -1.0,
+     "high": -0.1,
+     "n": 2
+    },
+    "renderer": {
+     "median": -3.0,
+     "low": -7.0,
+     "high": 0.9,
+     "n": 2
+    },
+    "utility": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 2
+    },
+    "zygote": {
+     "median": 0.0,
+     "low": -0.0,
+     "high": 0.0,
+     "n": 2
+    }
    },
    "collected": true,
    "decoders": []
@@ -172,9 +236,9 @@
    "fedLate": 0,
    "paced": 638,
    "workMs": {
-    "median": 2.7,
+    "median": 2.5,
     "low": 1.8,
-    "high": 9.2,
+    "high": 8.7,
     "n": 638
    },
    "copiedBytes": {
@@ -187,30 +251,18 @@
     "browser/Chrome_IOThread": {
      "median": 0.1,
      "low": 0.1,
-     "high": 0.2,
+     "high": 0.1,
      "n": 2
     },
-    "browser/CompositorTileW": {
-     "median": 0.0,
-     "low": 0.0,
-     "high": 0.0,
-     "n": 1
-    },
     "browser/ThreadPoolForeg": {
-     "median": 0.1,
-     "low": 0.1,
-     "high": 0.1,
-     "n": 1
-    },
-    "browser/ThreadPoolSingl": {
      "median": 0.0,
      "low": 0.0,
      "high": 0.0,
-     "n": 1
+     "n": 2
     },
     "browser/chrome": {
-     "median": 0.2,
-     "low": 0.1,
+     "median": 0.1,
+     "low": 0.0,
      "high": 0.2,
      "n": 2
     },
@@ -228,14 +280,14 @@
     },
     "gpu/VizCompositorTh": {
      "median": 0.1,
-     "low": 0.0,
+     "low": 0.1,
      "high": 0.1,
-     "n": 2
+     "n": 1
     },
     "gpu/chrome": {
      "median": 0.6,
      "low": 0.6,
-     "high": 0.7,
+     "high": 0.6,
      "n": 2
     },
     "gpu/swsf-build-": {
@@ -246,7 +298,7 @@
     },
     "gpu/swsf-queue": {
      "median": 1.3,
-     "low": 1.2,
+     "low": 1.3,
      "high": 1.3,
      "n": 2
     },
@@ -257,9 +309,9 @@
      "n": 2
     },
     "renderer/DedicatedWorker": {
-     "median": 2.9,
-     "low": 2.8,
-     "high": 3.0,
+     "median": 2.7,
+     "low": 2.7,
+     "high": 2.8,
      "n": 2
     },
     "renderer/ThreadPoolForeg": {
@@ -270,28 +322,86 @@
     },
     "renderer/chrome": {
      "median": 0.1,
-     "low": 0.1,
-     "high": 0.1,
-     "n": 1
-    },
-    "utility/Chrome_ChildIOT": {
-     "median": 0.0,
      "low": 0.0,
-     "high": 0.0,
-     "n": 1
+     "high": 0.1,
+     "n": 2
     }
    },
    "pssPeakMiB": {
-    "median": 224.4,
-    "low": 149.6,
-    "high": 299.1,
+    "median": 223.7,
+    "low": 148.8,
+    "high": 298.5,
     "n": 2
    },
    "pssAfterMiB": {
-    "median": 206.6,
-    "low": 128.5,
-    "high": 284.7,
+    "median": 207.3,
+    "low": 129.2,
+    "high": 285.5,
     "n": 2
+   },
+   "pssPeakMiBByKind": {
+    "browser": {
+     "median": 2.4,
+     "low": 1.0,
+     "high": 3.8,
+     "n": 2
+    },
+    "gpu": {
+     "median": 5.8,
+     "low": 5.5,
+     "high": 6.1,
+     "n": 2
+    },
+    "renderer": {
+     "median": 213.0,
+     "low": 134.0,
+     "high": 292.0,
+     "n": 2
+    },
+    "utility": {
+     "median": 1.6,
+     "low": -0.0,
+     "high": 3.3,
+     "n": 2
+    },
+    "zygote": {
+     "median": 0.8,
+     "low": -0.0,
+     "high": 1.6,
+     "n": 2
+    }
+   },
+   "pssAfterMiBByKind": {
+    "browser": {
+     "median": 2.2,
+     "low": 0.5,
+     "high": 3.9,
+     "n": 2
+    },
+    "gpu": {
+     "median": 0.9,
+     "low": 0.6,
+     "high": 1.1,
+     "n": 2
+    },
+    "renderer": {
+     "median": 201.9,
+     "low": 119.4,
+     "high": 284.4,
+     "n": 2
+    },
+    "utility": {
+     "median": 1.6,
+     "low": 0.0,
+     "high": 3.3,
+     "n": 2
+    },
+    "zygote": {
+     "median": 0.8,
+     "low": -0.0,
+     "high": 1.6,
+     "n": 2
+    }
    },
    "collected": true,
    "decoders": []

@@ -229,7 +229,7 @@ call itself (`copyTo`, the pack and the upload; or `texImage2D`), wall time on t
 shell` on the phone), from the run's start to its end with its worker still alive, summed by process kind (renderer, GPU, browser) and
 thread name, quoted as ms a frame drawn. The decoder's own process (the phone's codec service) is outside Chrome and the same in both
 arms, so it is not read. **Memory**, as the frame pack's memory cell read it (`docs/client/evidence/copying-a-frame-out-of-the-decoder.md`
-§3.5): the total PSS of Chrome's processes (`dumpsys meminfo <pid>` on the phone, `smaps_rollup` headless), sampled each second; its
+§3.5): the total PSS of Chrome's processes (`dumpsys meminfo <pid>` on the phone, `smaps_rollup` headless), sampled each second, by process kind and in total; its
 peak growth over the run's start; and its growth after the worker is gone and a collection is forced in the page (the DevTools
 protocol's `HeapProfiler.collectGarbage`, over `adb forward` on the phone). The GPU process is included: frame may move work there.
 
@@ -258,8 +258,8 @@ The check read 21 of 21 L frames exact on both draws; `?mutate=plane` and `?muta
 reading's seven mutants killed (`hwclip_test.py`, `mutants.txt` there). **Measured there, not the protocol's verdict** (2 runs a draw,
 a software frame, no phone): frame cost the worker more, not less (2.9 against 1.0 CPU ms a frame; its call 2.7 against copy's whole
 draw 0.5 ms, medians), as §2 predicts for a CPU-backed frame, and its PSS peak grew 224 MiB against 28 (149–299 against 26–29),
-207 MiB of it still held after the collection; which process holds it is not read here. Whether a hardware frame behaves so is the
-phone's question.
+207 MiB of it still held after the collection (the whole dry run, `dry.log`; the cell rerun alone with PSS by process, `copies/`:
+224 against 26, the renderer 213 of it and 202 after the collection, the GPU process 6). Whether a hardware frame behaves so is the phone's question; the host reports PSS by process kind.
 
 ## 6. Protocol B: the video element on the phone (pre-registered 2026-12-06)
 
