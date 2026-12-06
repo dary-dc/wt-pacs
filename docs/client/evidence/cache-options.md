@@ -288,6 +288,129 @@ read is split into the browser's floor and the flash's rate, both measured on th
    than the a − b spread says part came from flash; equal says the page cache held it.
 4. It cannot change §7.4's verdict while the phone's writes fall behind; it is for the record and for a phone that writes faster.
 
+## 8 · Is a store of decoded frames worth more work? (2026-12-07, theory and a pre-registered protocol)
+
+*Theory, derived and sourced, labelled; nothing built, nothing run. Written 2026-12-07 by the session that will run
+none of it.* The question (the owner, 2026-12-06): could keeping decoded frames on the device save the client's
+decoding and its threads and lower latency, enough to deserve a build? §3–§7 answered a narrower one: whether its
+writes keep up with a whole-series fill. Since then the view fills a window, not the series, and REVISIT-COST timed
+what a reader waits for past it. This section re-asks with both.
+
+### 8.1 · What it would save, and when
+
+* **Never on a first fill** (*theory*): every frame shown the first time is decoded anyway; a store can only spare a
+  *second* decode of the same frame.
+* **A second decode happens in two cases only.** (a) **A revisit past the memory window** in one visit: the view holds
+  256 MiB of decoded frames, 15–16 of `dbts_b1`'s 50 (*derived*, `claude/revisit-cost:docs/client/evidence/revisit-cost.md` §1); a frame let
+  go is read from the coded cache and decoded again. (b) **A reopened series**, in a later visit: its window is decoded
+  again from the coded cache.
+* **How often (a) happens.** *Sources pending (this row, next commit).*
+* **What one revisit costs today**, from the coded cache (*measured*, cloud, `claude/revisit-cost:docs/client/evidence/revisit-cost.md` §2 (at `2e57336ce`),
+  `dbts_b1`, 4-vCPU host): one step back past the window waits 269–302 ms at G = 1 and on a G = 8 keyframe, 1 036 ms
+  mid-group at G = 8; the cache's read is 1.4–3.8 % of it, the rest decode. A fast scroll back (49 steps, 100 ms each)
+  stalls 0 s a pass at G = 1 and 0.3 s at G = 8 (its A/A 0.3 s), against 8.4–10.3 s from the wire: **the coded cache
+  already removes nearly all of a fast scroll's wait** on that host. What remains is the lone step back past the window,
+  and most of all the step into the middle of a group.
+* **What a decoded store would make of it** (*derived*): a read and its XXH3 instead of the decodes. On the cloud host
+  ~26 ms cold (§7.3) against one decode of 97 ms, or up to eight at G = 8. On a phone, the read is unmeasured: at the
+  class-V floor of 250 MB/s a 17.04 MB frame is ~68 ms past the browser's own floor (~22 ms on the cloud host; the
+  phone's unmeasured, taken equal: *assumption*), ~90 ms, against 133–135 ms a decode (*measured*, §3):
+
+| a revisit on the phone (*derived*, read at 250 MB/s + 22 ms) | coded cache today | decoded store | saved |
+| --- | --- | --- | --- |
+| one step back, G = 1 or a keyframe | 1 decode, ~134 ms | ~90 ms | **~44 ms** |
+| one step back, G = 8, group position 3 | 4 decodes, ~536 ms | ~90 ms | ~446 ms |
+| one step back, G = 8, position 7 | 8 decodes, ~1.07 s | ~90 ms | ~982 ms |
+| a reopen's first picture | 1 decode, ~134 ms | ~90 ms | ~44 ms |
+| a reopen's window, 16 frames | three decoders, ~0.76 s | one reader, 272 MB, ~1.1 s | **−0.33 s** (slower) |
+
+  The last row is the throughput side of §3's rule: three decoders make ~21 frames a second (358 MB/s decoded), one
+  read stream at the class-V floor ~15. A decoded store wins on one frame's latency, and loses a whole window's refill
+  unless the phone reads above ~358 MB/s (*derived*). The step in the middle of a group is the one large saving, and it
+  exists only because the view codes groups of 8.
+* **Threads and energy.** *Sources pending (this row, next commit).*
+
+### 8.2 · What it costs
+
+* **Bytes**: 852 MB a series decoded against 23.2 MB coded, 37× (§3); with Chromium's 60 % of disk a 128 GB phone holds
+  ~90 series decoded, ~3 300 coded (*derived*). No eviction from the store (Amendment 2 (c)), so the 37× fills it 37×
+  sooner; CACHE-INV-QUOTA's question either way.
+* **The write rate.** The measured phone wrote 17 MB files at 127 MB/s, 7.5 frames a second (*measured*, cell S,
+  `claude/work-ledger:docs/queue/CACHE-INV-DECODED.md`). §3 compared it with a whole-series fill's 358 MB/s and found most frames never
+  kept. **Under the window that comparison no longer applies** (*theory*, `../design.md` §Rules: "the fill stops at the
+  window, so nothing it asks is let go on arrival"): a fill decodes 16 frames, which the window holds anyway; writing
+  them takes ~2.1 s against a ~0.76 s decode (*derived*), behind, but nothing is lost, because a frame is let go only
+  when the reader moves away from it. The rate that matters is the reader's: a frame must be written before it is let
+  go, so the store keeps up while the reader brings in under ~7.5 new slices a second (*derived*). A fast scroll at 10
+  a second (REVISIT-COST's) outruns it; frames let go unwritten fall back to the coded cache, no worse than today.
+* **Flash wear.** *Sources pending (this row, next commit).*
+* **Code**: a second writer of a different kind (the view's decoded frames, in the view worker, beside the downloader's
+  coded one), a second read path in the store, its check, and its quota and refusal handling: the store's rule "the
+  cache is the downloader's" (`../design.md`) would have two owners.
+
+### 8.3 · Variants not yet weighed
+
+| variant | what it changes | *theory* |
+| --- | --- | --- |
+| **V1** write after the fill, when the link and decoders are idle | writes off the fill's path | the window holds 16 frames; the other 34 were never decoded (nothing to write) or were let go. Writing them means decoding them again from the coded cache: ~34 decodes of CPU and energy spent now on a revisit that may not come. Only the window's 16 are free to write, and the window already holds them |
+| **V2** only the frames behind the reader | writes what a revisit wants | under the window this *is* the whole store: a frame needs writing only before it is let go, and frames are let go behind the reader (farthest first). So V2 is the natural form; its rate is the reader's (§8.2) |
+| **V3** only on devices whose store keeps up | no slow-flash cost | no readable key tells a fast store from a slow one (`phone-decode-route.md` S1–S3); the device would measure itself, a live rule. Under V2 the measured phone keeps up at a reading pace already, so the switch buys little |
+
+### 8.4 · Against what buys the same
+
+| alternative | removes | costs | *theory* |
+| --- | --- | --- | --- |
+| **a bigger memory window** | every revisit within a visit, (a) above | memory, which kills a tab when exceeded ("which limit … is not" known, [`what-a-view-asks-for.md`](what-a-view-asks-for.md)) | `navigator.deviceMemory × 128 MiB` (the budget proposed there, not built) gives 1 GiB on an 8 GB phone, 63 frames: `dbts_b1` whole. A class-V phone "MUST have at least 8 GB of physical memory" ([`../../decode/mobile/device-model.md`](../../decode/mobile/device-model.md) S2). No flash written; a reopen unchanged |
+| **G = 1 for DBT** | the mid-group penalty, the one large saving of §8.1 | the view's bytes at G = 1 against G = 8 ([`../../av1/groups.md`](../../av1/groups.md)) | every revisit becomes one decode, ~134 ms; a decoded store would then save ~44 ms a step |
+| **the reader's slice decoded first in a refill** | the queueing REVISIT-COST found (a frame's own decode 227–339 ms from the cache against 123–130) | none in bytes; a change to the want's order | *theory*, not built (REVISIT-COST item 6) |
+| **hardware decode** (DBT-HW-TRY) | the decode itself, if faster; its CPU and energy | a 4:2:0 coding, level 5 phones only ([`../../decode/hardware.md`](../../decode/hardware.md) §20) | per-frame latency in hardware unknown; declared rate ×1.3 to ×14 (D, §20) |
+| **the coded cache, as built** | the wire on every revisit and reopen | 23 MB a series | the baseline every row above is measured against |
+
+### 8.5 · Verdict (*theory*, provisional until §8.6 runs)
+
+**Not worth a build now.** Its one large saving, a step back into the middle of a group of 8 past the window (~0.4–1 s
+a step on the phone, *derived*), is the group length's cost, and three alternatives remove it with no flash written: a
+window that holds the series where memory allows, G = 1, and the reader's slice first in a refill. Elsewhere it saves
+~44 ms a step or a reopen's first picture (*derived*, the phone at its class's read floor), under REVISIT-COST's
+A/A-sized differences, and it refills a reopened window slower than three decoders do. What changes from §7: the write
+rate is no longer the reason (under the window the reader's pace sets it, and the measured phone keeps up at a reading
+pace); the reasons are that the large saving belongs to the group length and the memory window, and that it would make
+the store two owners'. **What would make it worth a build**: §8.6's cell 2 showing, on the phone, that after the
+cheaper alternatives the step back still waits over ~100 ms beyond its A/A (the line where a response stops feeling
+instant, Amendment 1), and the decoded arm removing it.
+
+### 8.6 · The cells that would decide it (pre-registered 2026-12-07, before any build or run)
+
+Written by a session that builds nothing; the build is an arm in `lab/`, never the product, and its run a separate
+session.
+
+* **Fixtures**: `dbts_b1-q8-g8` and `dbts_b1-q8-g1` with the exact series (`scripts/demo-series.sh`), 50 frames of
+  2560 × 3328, the one large DBT volume; say so in every result. No ultrasound clip (its frames are under 1 MB
+  decoded, so its revisits are decodes of small frames: *theory*, out of scope).
+* **Arms**, interleaved by round, order rotated (ABBA): **C** the tip (coded cache); **C′** the tip again (A/A);
+  **D** C plus a lab store of decoded frames, V2 (a frame written by `createWritable` while held, before it is let
+  go; read with its XXH3 before the coded cache on a want); **M** the tip with the window's budget at 1 GiB (the
+  budget is a test lever, `what-a-view-asks-for.md`). D and M are each compared with C; C′ − C bounds noise.
+* **Movements**, REVISIT-COST's (`claude/revisit-cost:lab/revisit-cost/run.mjs`), one fresh profile a visit: open at slice 0, walk to 49,
+  then (1) **one step back** past the window to a keyframe and to group position 4 (G = 8), the wait to paint;
+  (2) **a reading-pace pass back** (a step once the last is painted plus 150 ms), total stalled time;
+  (3) **a fast scroll back** (49 steps, 100 ms each), stalled time a pass; (4) **a reopen** in a new browser process
+  at slice 25: first picture and window fill; (5) **the fill** from an empty store: first picture and window fill.
+* **Counted**: the waits; D's frames let go unwritten, bytes written, the writer's busy share; the tab's resident
+  memory at the end of each movement (M); on the phone, the charge counter over each visit where `dumpsys battery`
+  gives one (sources pending).
+* **Rounds**: 12 a host; a round counted only if its C′ − C is within the bound of every cell (0.10, as HELD-WRITES).
+* **Hosts**: the 4-vCPU cloud host first (CPU-bound during a refill: say so), headless Chromium; then the phone
+  (*local*: the owner's Galaxy S23, Chrome for Android, the kit's host over `adb reverse`; `lab/devices/README.md`),
+  the same script, one visit per fresh Chrome.
+* **The rule, written now.** D deserves a product row only if, on the **phone**: (i) movement 1 or 2 waits more than
+  100 ms beyond C′ − C under **both** C and M; (ii) D cuts that wait below 100 ms; (iii) D's fill (5) and reopen (4)
+  are within the bound of C; (iv) D lets go no frame unwritten in movement 2. If M alone meets (ii) within the
+  phone's memory (no tab killed in 12 rounds), the window's budget is the row instead, and D is not built. The cloud
+  host's run checks the arm and the script; it decides nothing.
+* **What it cannot say**: one phone, one link (the kit's host over USB), one DBT volume, Chromium only; nothing for
+  Firefox, Safari, a slower flash or a phone under 8 GB.
+
 ## Sources
 
 Fetched 2026-11-14 at the commits below; nothing fetched is committed. Quotes are verbatim, markup stripped.
