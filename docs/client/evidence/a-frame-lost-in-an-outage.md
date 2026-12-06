@@ -80,6 +80,46 @@ failed), it is smaller than B, and its one cost, dials during an outage, is boun
 against B would be a measured cost of the dials: a recovery after the link returns slower than B's would be, which needs a
 reader action under B anyway.
 
-## Results
+## Results (*measured*, 2026-12-06)
 
-*Pending*: the test, its mutants, and cell O (10, 60, 300 s) and H1 on parent and fix, interleaved, on the kit's rig.
+**Rig and fixtures.** One 4-core cloud container; Chrome for Testing 158.0.8127.88 headless, SwiftShader, a fresh profile and the
+site's storage emptied before every open, the browser closed after every run (so Chromium's throttle starts empty each run);
+loopback through `lab/scripts/link_impair.py` at 8 Mbit/s each way, 10 ms; outages in the relay's drop mode (every datagram
+dropped, Chromium ends each dial at 4.0 s). Series: synthetic `g1024`, 50 frames of 1024 × 1024 at 16 bits, packed to
+82 006 814 B, opened exact (no AV1 view, so no Lossless button). Driver: `lab/devices/survival.py loopback`, from
+`claude/device-round-mobile` `6e3df3bbb`, copied over two worktrees: the parent `972b5fe3b` and the fix `c4737b49c`.
+**Not** a phone, a real link, `dbts_b1`, an AV1 view, a dial that fails at once, or the cells O-press, I, L, S.
+
+**Order**: parent and fix alternated by run (parent 1, fix 1, parent 2, parent 3, fix 2, fix 3: two of the fix's steps were
+re-run after the server's port was still held, so the order is not ABBA). One run of each outage length a variant, three of H1.
+
+| cell | parent `972b5fe3b` | fix `c4737b49c` |
+| --- | --- | --- |
+| O, 60 s | give-up 28.3 s; **40 of 50 withheld**, fill never completed | back 8.4 s after the link returned, **0 withheld**, fill completed |
+| O, 300 s | give-up 28.3 s; **40 withheld**, fill never completed | back 18.9 s after the link returned, **0 withheld**, fill completed |
+| O, 10 s | back 2.0 s after the link, 0 withheld (the second re-dial in flight) | the same, 2.0 s |
+| H1 (×3) | noticed 3.053–3.060 s, back 4.754–4.766 s, 0 failed | noticed 3.057–3.059 s, back 4.753–4.759 s, 0 failed |
+
+**The dials during an outage, against the theory.** After the give-up the fix fails the 40 owed frames once a dial: the
+parent's 1 640 refusals a run (40, then 40 wants × 40 frames within 4.2 s) become 40 a wave. The waves, seconds after the cut:
+
+* O-60: 28.3, 33.5, 38.8, 44.6, 50.6, 58.7, then a session. The gaps 5.2, 5.3, 5.8, 6.0, 8.1 s against the *derived*
+  4 s dial + 1 s pause + 10 ms × 2^(P−1) at P = 5 … 9: 5.2, 5.3, 5.6, 6.3, 7.6 s (the throttle's random factor 0.5–1.5).
+* O-300: 13 waves at 28.3, 33.4, 38.8, 44.5, 50.5, 59.0, 70.0, 83.7, 99.4, 120.4, 161.5, 215.6, 292.4 s: the gaps grow to
+  41, 54, 77 s, the browser spacing the page's dials as its source says. The link returned at 300 s; the session at 318.9 s.
+
+So the cost of asking again is bounded by the browser: 13 failed dials in five minutes, and a recovery 18.9 s after a
+five-minute outage (one run; the theory's bound is about 90 s). **Verdict** (scope as above): shape A ends the defect on
+this rig, 0 of 50 withheld where the parent withholds 40 in both long outages, and changes nothing measurable in a
+handover (H1) or a short outage (O-10). Not shown: a phone, where a dial with no network fails at once (the waves would
+start about 1 s apart and the throttle would space them sooner), nor an AV1 view (the view's want, not the exact series').
+
+**What it removes**: `#lostOnce`, `#askAgain` and the once-more rule; the burst of a want a lost frame (1 600 refusals in
+4 s). **What it adds**: one timer (`#rewant`); a slice lost in an outage now waits as not here, so a cine waits on it rather
+than skipping a blank.
+
+Tests: `controller.test.mjs` *a lost fill frame is wanted again after each loss, never withheld*, *a lost frame out of the
+want is not asked again*, *a refused frame is withheld at once*; the first fails on the parent; six mutants, five killed and
+one equivalent replaced by one killed ([`raw/a-frame-lost-in-an-outage/mutants.txt`](raw/a-frame-lost-in-an-outage/mutants.txt)).
+Raw: [`raw/a-frame-lost-in-an-outage/`](raw/a-frame-lost-in-an-outage/) (`rows-P.jsonl.gz`, `rows-F.jsonl.gz`, every run whole;
+`read.txt`; `printed.txt`, the driver's lines and the two port collisions).
