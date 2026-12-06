@@ -41,6 +41,9 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
   WebCodecs' flush (tag `archive/av1-keyparse`); LCEVC.
 * **Server and transport:** `claude/line-server` (#254) holds 13 results (congestion and disk designs, PGO, tail
   ping, GSO, and others); no default changed.
+* **Ultrasound, element playback** (2026-12-06): the direction and two phone protocols on `claude/us-element` (`9b910f552`),
+  reviewed with four protocol blockers (`docs/queue/US-ELEMENT-DIRECTION-REVIEW.md`); US-ELEMENT-DIRECTION-FIX owed before
+  HW-CLIP-KIT and either phone run. Nothing measured.
 
 ## Open (ordered)
 

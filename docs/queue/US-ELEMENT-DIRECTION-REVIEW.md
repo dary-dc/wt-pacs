@@ -1,12 +1,30 @@
-state: started
+state: done
 started: 2026-12-06 07:26 UTC
 heartbeat: 2026-12-06 07:30 UTC
 by: tXgJCJAy
 outputs: findings in this file (no branch, nothing merged); reviewed claude/us-element at 9b910f552 and docs/lines/codecs.md here at 4945f2189
 ## Resume
-Findings written (2026-12-06 07:29 UTC). Next: append US-ELEMENT-DIRECTION-FIX and its -FIX-REVIEW to docs/queue-2026-11-30.md (rows after this
-row, briefs at the end), add the fix review to the needs of HW-CLIP-KIT, HW-WEBCODECS-CLIP and ELEMENT-CLIP-PHONE; set done.
+Done 2026-12-06 07:30 UTC. Nothing left to resume. US-ELEMENT-DIRECTION-FIX and its -FIX-REVIEW appended (queue `20955fe89`); HW-CLIP-KIT,
+HW-WEBCODECS-CLIP and ELEMENT-CLIP-PHONE now need them.
 
+## Result
+
+1. **Four blockers, all in the pre-registered phone protocols** (B1-B4 below): protocol A's *late* undefined; protocol A's check of
+   the lossy form cannot tell a decoder error from chroma leaving neutral; protocol B's first-picture cell ends its two arms at
+   different events; protocol B's playback verdict counts missed callbacks as dropped frames and gives no runs.
+2. **Held**: the term, both decisions corrected in place (DBT untouched), every §3 quote verbatim at its source (17 of 17), every
+   measured claim at its file, the two risks named, fixtures and limits stated. Seven minor notes (m1-m7).
+3. **Queued**: US-ELEMENT-DIRECTION-FIX (page text only) and its review, before HW-CLIP-KIT and both phone runs.
+4. **Fixtures and limits**: a review of text; nothing built or run, no gate run (docs only, no product file changed).
+
+**For the owner, in plain words.** The direction itself is sound: no standard forbids playing an ultrasound clip through the
+browser's video element on a phone, none approves it, and the page says so with each source quoted exactly. What is not ready is
+the two phone tests written for it. Before anyone spends phone time, four rules must be made exact, or the results could not be
+trusted: when a frame counts as late (as written, every frame or none would be); how to tell a hardware decoder that is wrong from
+a colour conversion that merely tints the grey (the AV1 standard says every correct decoder outputs the same samples, so only the
+conversion is really in question, and a cloud check can find that out first); when "the first picture is on screen" happens, the
+same moment for both ways of playing; and counting dropped frames with the browser's own counter, not with a callback the standard
+itself says may be skipped. A short text fix is queued; the tools and the phone runs wait for it.
 ## Findings
 
 Read blind from the status file and the brief: `git diff main...9b910f552` (the glossary, `docs/lines/codecs.md`'s In flight,
