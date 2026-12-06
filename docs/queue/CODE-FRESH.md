@@ -1,11 +1,10 @@
 state: started
 started: 2026-12-06 04:21 UTC
-heartbeat: 2026-12-06 04:27 UTC
+heartbeat: 2026-12-06 04:29 UTC
 by: LA7avje3
-outputs: claude/code-fresh 0126cbfd1 (df383f08c relative URLs, 0126cbfd1 the build key, its test, the checks); no PR yet; not merged
+outputs: claude/code-fresh 4b89a20e3 (df383f08c relative URLs, 0126cbfd1 the build key and its tests, 4b89a20e3 docs); no PR yet; not merged
 ## Resume
-Done (pushed): df383f08c the product's code named relative to itself; 0126cbfd1 deploy/nginx/client-key.sh, the template's include,
-the Containerfile step, check_equivalence.sh (key-normalised page, keyed path checked), deploy/nginx/client-key.test.mjs (mutants:
-key not renewed -> 'one'; include dropped -> 'one' and the equivalence check's MISS), web-files_test.sh's /client/ refusal (mutant killed).
-Next: the options section in docs/client/evidence/stale-client-code.md (dated 2026-12-06), deploy/README.md line 343,
-docs/lines/client.md (§Waits for the owner, its date); the gate (--quick, nginx installed by apt); the draft PR into claude/release-2026-12-07.
+Done (pushed): df383f08c, 0126cbfd1 (see outputs), 4b89a20e3 docs/client/evidence/stale-client-code.md §2026-12-06, deploy/README.md,
+docs/lines/client.md. Running: building the WASM client (cargo install wasm-pack 0.15.0; client/transport/wasm/build.sh), then
+`scripts/gate.sh --quick` in /home/user/cf (nginx from apt; the decoder vendor fetched). Next: the draft PR into
+claude/release-2026-12-07 (gh api), the result here.
