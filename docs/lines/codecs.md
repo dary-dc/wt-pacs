@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-09, Open 8 2026-12-03 (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
+Last verified 2026-11-09, Open 8 2026-12-03, Decisions 2026-12-06 (ultrasound's element playback) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
 
 ## Goal
 
@@ -81,7 +81,10 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
 * 2026-10-24: tiles delayed, not closed; AV1 types without open data parked until a dataset exists.
 * 2026-10-26: no end-to-end G > 1 build. 2026-10-30: AV1 scope = cine-like series (one consecutive dimension), breast
   first, ≤ 12 bits; late frames appended only.
-* 2026-11-02: hardware decode only through WebCodecs; VVC parked.
+* 2026-11-02: hardware decode only through WebCodecs; VVC parked. *Corrected 2026-12-05 (the owner, `docs/queue-2026-11-30.md`
+  Amendment 22):* it holds for DBT; for ultrasound, AV1 is to reach the phone's hardware decoder, and **element playback**
+  (the browser's `<video>` decoding and drawing the view) is explored beside WebCodecs `prefer-hardware`, approved by the
+  product owner although the painted frame cannot be checked (`claude/us-element:docs/design/us-element.md`).
 * 2026-11-04: no per-browser-version defaults; every decision states its fixtures' limits.
 * 2026-11-05: full depth on the client; one noise point per candidate; lossless AV1 and SVC kept outside the top.
 * 2026-11-06: a preview, if any, is the small full-size stream only; reduced-resolution previews not considered now.
@@ -90,6 +93,8 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
   Q, G and depth. Splitting the OQ view's decoded samples into top and low streams: discarded (it needs a second
   encode, a lossy top cannot be completed by low bits, and what the screen shows could no longer be controlled).
 * 2026-11-10: the browser decodes the OQ view through WebCodecs; dav1d only as a fallback when there is no choice.
+  *Corrected 2026-12-05 (the same amendment):* for DBT; an ultrasound view may be decoded and drawn by the element instead,
+  measured beside WebCodecs `prefer-hardware` (8-bit 4:2:0) on a phone first (`us-element.md` §5 and §6).
   D ≤ 10 at its own depth, the depth cut only for D > 10; no reduced-depth (8-bit) preview. Every encoder setting
   used must be known, sourced and backed by theory before its results count; results are audited for confounds of
   that kind (the low-delay settings without lookahead or alt-ref frames, used in every G result so far).
