@@ -1,0 +1,14 @@
+-- dispatch
+  FAIL: restart: the re-dial keeps the page's visit on the file's URL (https://restarted.invalid/?ask=fill:2-5)
+dispatch over ts: 783/784 checks passed through the downloader
+
+-- downloader
+contract over ts: 58/58 checks passed through the downloader
+
+-- downloader-wasm
+contract over wasm: 58/58 checks passed through the downloader
+
+-- dispatch-wasm
+  FAIL: restart: the re-dial keeps the page's visit on the file's URL (https://restarted.invalid/?ask=fill:2-5)
+dispatch over wasm: 101/102 checks passed through the downloader
+
