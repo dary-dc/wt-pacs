@@ -64,6 +64,9 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
   Its second fix's blind review (`docs/queue/EXACT-SWAP-DESIGN-FIX-2-REVIEW.md`, 12-06): B3, M7 and the nit closed, the quotes
   verbatim; one new blocker, the page's own load resets the video to frame 0 with no pause or seek event; a loop's wrap should not
   trigger E6 while playing; EXACT-SWAP-DESIGN-FIX-3 carries them.
+  Its third fix (`docs/queue/EXACT-SWAP-DESIGN-FIX-3.md`, 12-06, `claude/us-element` `9680dcee0`, text only): E7 covers the page's
+  own load before it starts and opens on the frame under the hand; the element path loads at an open, a reopen and after a decode
+  error, never on a reconnect; E6 acts on a seek only while paused; the end names the last frame. EXACT-SWAP-DESIGN-FIX-3-REVIEW next.
   Who writes the fragments (FMP4-WT, `claude/us-element` `bb5c22ce0`, headless, one clip): the client, provisional; its blind review
   found no blocker, three corrections owed to the evidence (`docs/queue/FMP4-WT-REVIEW.md`).
 
