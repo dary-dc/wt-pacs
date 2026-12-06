@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 02:36 UTC
-heartbeat: 2026-12-06 02:41 UTC
+heartbeat: 2026-12-06 02:44 UTC
 by: eWdmcBpW
-outputs: claude/deploy-plain-http at 51f62f73c (from claude/release-2026-12-07 972b5fe3b), in progress
+outputs: claude/deploy-plain-http at 982ee4ebc, draft PR 498 into claude/release-2026-12-07, not merged
 ## Resume
-51f62f73c and the line doc pushed. nginx listens on 127.0.0.1:8765 inside web when /tls holds a certificate (HTTP_LISTEN), HSTS max-age=31536000 by `map $https`, the deploy job's step with a test certificate, README (RFC 6797 quoted, the checks table). Probed by hand with the pinned nginx image, fix and parent (scratch probe). Next: the whole compose build here and the new CI step run against it; gate --quick; the line doc; the draft PR into claude/release-2026-12-07; the result.
+Pushed: 51f62f73c (the change), the line doc. Checked: probe with the pinned nginx image (fix and parent), check_equivalence --local, the compose pair built here with the CI step run on it, the parent web image killed by it. Draft PR 498 open. Next: gate --quick running (the WASM pkg copied from the built web image); then the Result and state done.
 ## Result
