@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-06 05:06 UTC
 heartbeat: 2026-12-06 05:06 UTC
-by: C479
+by: fDRBC479
 outputs: claude/dep-audit (pending)
 ## Resume
 
