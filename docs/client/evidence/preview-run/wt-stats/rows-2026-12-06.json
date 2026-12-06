@@ -1,0 +1,192 @@
+[
+ {
+  "name": "chromium-158",
+  "version": "Google Chrome for Testing 158.0.8127.88",
+  "getStats": "undefined",
+  "samples": [],
+  "readyMs": 21.5
+ },
+ {
+  "name": "chromium-159",
+  "version": "Google Chrome for Testing 159.0.8154.33",
+  "getStats": "undefined",
+  "samples": [],
+  "readyMs": 68.89999999990687
+ },
+ {
+  "name": "chromium-160",
+  "version": "Google Chrome for Testing 160.0.8195.7",
+  "getStats": "function",
+  "samples": [
+   {
+    "at": "ready",
+    "ms": 112.5,
+    "stats": {
+     "datagrams": {
+      "droppedIncoming": 0,
+      "expiredIncoming": 0,
+      "expiredOutgoing": 0,
+      "lostOutgoing": 0
+     },
+     "estimatedSendRate": 306360640,
+     "minRtt": 0.727,
+     "rttVariation": 1.136,
+     "smoothedRtt": 1.159
+    }
+   },
+   {
+    "at": "frame 0, 27 B",
+    "ms": 113.5,
+    "stats": {
+     "datagrams": {
+      "droppedIncoming": 0,
+      "expiredIncoming": 0,
+      "expiredOutgoing": 0,
+      "lostOutgoing": 0
+     },
+     "estimatedSendRate": 387633184,
+     "minRtt": 0.112,
+     "rttVariation": 1.06,
+     "smoothedRtt": 0.916
+    }
+   },
+   {
+    "at": "frame 1, 27 B",
+    "ms": 113.90000000002328,
+    "stats": {
+     "datagrams": {
+      "droppedIncoming": 0,
+      "expiredIncoming": 0,
+      "expiredOutgoing": 0,
+      "lostOutgoing": 0
+     },
+     "estimatedSendRate": 437280768,
+     "minRtt": 0.083,
+     "rttVariation": 1.003,
+     "smoothedRtt": 0.812
+    }
+   },
+   {
+    "at": "frame 2, 27 B",
+    "ms": 114.40000000002328,
+    "stats": {
+     "datagrams": {
+      "droppedIncoming": 0,
+      "expiredIncoming": 0,
+      "expiredOutgoing": 0,
+      "lostOutgoing": 0
+     },
+     "estimatedSendRate": 493841440,
+     "minRtt": 0.063,
+     "rttVariation": 0.939,
+     "smoothedRtt": 0.719
+    }
+   }
+  ],
+  "readyMs": 25.400000000023283
+ },
+ {
+  "name": "firefox-161",
+  "version": "Mozilla Firefox 161.0.1",
+  "getStats": "function",
+  "samples": [
+   {
+    "at": "ready",
+    "ms": 262,
+    "stats": {
+     "atSendCapacity": false,
+     "bytesAcknowledged": 4021,
+     "bytesLost": 0,
+     "bytesReceived": 7534,
+     "bytesSent": 4021,
+     "datagrams": {
+      "droppedIncoming": 0,
+      "expiredIncoming": 0,
+      "expiredOutgoing": 0,
+      "lostOutgoing": 0
+     },
+     "estimatedSendRate": 30968424,
+     "minRtt": 0.729154,
+     "packetsLost": 0,
+     "packetsReceived": 10,
+     "packetsSent": 10,
+     "rttVariation": 2.09435,
+     "smoothedRtt": 3.2342619999999997
+    }
+   },
+   {
+    "at": "frame 0, 27 B",
+    "ms": 265,
+    "stats": {
+     "atSendCapacity": false,
+     "bytesAcknowledged": 4255,
+     "bytesLost": 0,
+     "bytesReceived": 7629,
+     "bytesSent": 4255,
+     "datagrams": {
+      "droppedIncoming": 0,
+      "expiredIncoming": 0,
+      "expiredOutgoing": 0,
+      "lostOutgoing": 0
+     },
+     "estimatedSendRate": 39789310,
+     "minRtt": 0.096541,
+     "packetsLost": 0,
+     "packetsReceived": 12,
+     "packetsSent": 13,
+     "rttVariation": 2.426484,
+     "smoothedRtt": 2.517259
+    }
+   },
+   {
+    "at": "frame 1, 27 B",
+    "ms": 265,
+    "stats": {
+     "atSendCapacity": false,
+     "bytesAcknowledged": 4321,
+     "bytesLost": 0,
+     "bytesReceived": 7689,
+     "bytesSent": 4321,
+     "datagrams": {
+      "droppedIncoming": 0,
+      "expiredIncoming": 0,
+      "expiredOutgoing": 0,
+      "lostOutgoing": 0
+     },
+     "estimatedSendRate": 45211062,
+     "minRtt": 0.096541,
+     "packetsLost": 0,
+     "packetsReceived": 13,
+     "packetsSent": 15,
+     "rttVariation": 2.423606,
+     "smoothedRtt": 2.215387
+    }
+   },
+   {
+    "at": "frame 2, 27 B",
+    "ms": 266,
+    "stats": {
+     "atSendCapacity": false,
+     "bytesAcknowledged": 4422,
+     "bytesLost": 0,
+     "bytesReceived": 7749,
+     "bytesSent": 4422,
+     "datagrams": {
+      "droppedIncoming": 0,
+      "expiredIncoming": 0,
+      "expiredOutgoing": 0,
+      "lostOutgoing": 0
+     },
+     "estimatedSendRate": 51386897,
+     "minRtt": 0.08537299999999999,
+     "packetsLost": 0,
+     "packetsReceived": 14,
+     "packetsSent": 16,
+     "rttVariation": 2.350208,
+     "smoothedRtt": 1.949135
+    }
+   }
+  ],
+  "readyMs": 72
+ }
+]
