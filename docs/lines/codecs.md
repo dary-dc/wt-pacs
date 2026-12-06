@@ -4,12 +4,12 @@ Last verified 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
-[`../htj2k-tiles.md`](../htj2k-tiles.md) (§The work in short); the transport:
-[`../transport/design.md`](../transport/design.md).
+[`../htj2k-tiles.md`](../htj2k-tiles.md) (§The work in short). The transport is its own line since 2026-12-06:
+[`transport.md`](transport.md).
 
 ## Goal
 
-HTJ2K and AV1, the server, the transport and the disk, investigated and measured to `CLAUDE.md` §Measurement. The PCS
+HTJ2K and AV1, the server and the disk, investigated and measured to `CLAUDE.md` §Measurement. The PCS
 encodes, so a codec finding is a recommendation to the PCS team and an input to the PACS line. Structural theory (what
 follows from a format's definition or arithmetic) discards cheaply and names candidates; sizes and times are always
 measured, and every result names its fixtures.
@@ -30,18 +30,8 @@ measured, and every result names its fixtures.
 * **HTJ2K A1**, the attribution run of D+T3's Lossless gain ([`../htj2k-tiles.md`](../htj2k-tiles.md) §Verdict):
   arm D+T1 built and reviewed 2026-11-19 (no blocker; PR 408); HTJ2K-A1-RUN running since 2026-11-20 08:00 on
   `claude/htj2k-a1`; then HTJ2K-A1-REVIEW and the `exact-frame-layout` decision page.
-* **The transport comparison** (the subject's design: [`../transport/design.md`](../transport/design.md), #391):
-  HTJ2K alone over WebTransport against HTTP/2 `fetch`, WebSocket and HTTP/3 `fetch` on the link profiles; theory,
-  protocol and results in `claude/transport-design:docs/transport/evidence/stacks.md` (theory and a prediction per
-  profile 2026-11-17; §5 pre-registered the same day: eight arms, fourteen cells through the TUN relay). Built, reviewed, fixed and run
-  2026-11-18/19 on `claude/transport-arms` (PR 403; `claude/transport-arms:lab/transport-arms/`,
-  `claude/transport-arms:docs/reviews/transport-arms.md`): every
-  frame exact; fills tie on clean links; after a 5 s silence the TCP arms are ×1.35–1.70. Verdict-reviewed
-  2026-11-19 (`stacks.md` §6.5): §6 reproduced from the rows, CR's H2-fill a miss, ENT unbalanced, AD's fill forms
-  struck for a carrier defect, fixed and reviewed the same day. AD re-run 2026-11-19
-  (`stacks.md` §6.6): H3-fill and H2-fill answer an ask during a fill faster than WT-TS (0.50–0.68), a miss below
-  §5.3's ×1.0–2.0. Next: the `transport-stack` decision page (TRANSPORT-PAGE). One 4-core container, Chromium 157
-  headless, the TUN relay ≤ 90 Mbit, `dbts_b1` HTJ2K, no radio.
+* **The transport comparison** and **the series server's network mode**: moved to [`transport.md`](transport.md)
+  §In flight on 2026-12-06.
 * **The audits' corrections** ([`../av1/corrections.md`](../av1/corrections.md)): every entry applied in place
   2026-11-20 by row CORRECTIONS-APPLY (`claude/av1-corrections-apply`, PR 416), reviewed 2026-11-22; it merges after
   PR 415, after its re-review.
@@ -59,10 +49,6 @@ measured, and every result names its fixtures.
   view's bytes, the 8-bit view meets the noise rule at Q 3–11 at 1.14–1.86 times; 4:2:0 adds +0.01–0.12 %; it buys a
   checked hardware path on desktop Chromium only (4:2:0 grey, `NV12`), whose exactness and speed on a desktop GPU
   are open.
-* **The series server's network mode** ([`../transport/network-mode.md`](../transport/network-mode.md), theory
-  2026-11-12): host networking for `server` and `exact` (rootless pasta's publish drops at the host what the
-  controller reads as congestion, carries no ECN and splits every GSO send); unmeasured, its §6 check owed to a phone
-  round, written by a session that will not run it.
 * **One place for the coded sets** ([`../reviews/dataset-hub.md`](../reviews/dataset-hub.md), findings 2026-11-11): a
   recipe key and a pin file; release assets on this repository lead.
 
@@ -73,8 +59,7 @@ measured, and every result names its fixtures.
 | #398 | stage A1: this line's 34 branches into `claude/unified-codecs` (five by `-s ours`, call M1: [`../av1/README.md`](../av1/README.md) §Paths kept in history only); the gate green, the product the baseline but the two lines of a `stallMs` key; blind review in its body, no blocker | draft; in `claude/unified`; `av1-paint-depth` (#309) stays out (call M6) |
 | #340, #350 | the two reviewed line-doc PRs of `claude/unified-codecs` | draft |
 | #329, #331, #332, #334 | quality audit; encoder settings; noise ratio; decode audit | draft; their branches in `claude/unified` |
-| #391 | the transport's design, an inventory | draft |
-| #403, #408, #413 | the transport arms; HTJ2K A1; the noise rule at ingest | draft |
+| #408, #413 | HTJ2K A1; the noise rule at ingest (#391, #403: [`transport.md`](transport.md) §PRs) | draft |
 | #254, #317, #323, #325, #326 | the server's 13 results (congestion and disk designs, PGO, tail ping, GSO, others; no default changed); noise point; window and Q; VL metrics; groups | closed 2026-11-18, not merged; branches in `claude/unified` |
 | #283, #288, #290, #305, #306, #312, #314–#316, #318 | the AV1 result chain into `av1-unified-mainbase` | closed 2026-11-18, not merged; branches in `claude/unified` |
 
@@ -99,7 +84,7 @@ measured, and every result names its fixtures.
 * **The noise-ratio protocol** (κ measured, a model observer on calcifications), before any reader study.
 * **Noise detection at ingest** (σ_min, its estimator's timing on the three volumes), then handed to the PCS team.
 * **To a GPU machine or a phone**: hardware decoders' exactness, reduced-depth paint timing, group arms, the view's
-  decode speed on a real slow device; HTJ2K's phone runs P1–P3 after A1; the network mode's §6 check.
+  decode speed on a real slow device; HTJ2K's phone runs P1–P3 after A1 (the network mode's §6 check: [`transport.md`](transport.md)).
 * **The coded sets**: the same bundle digests on two hosts.
 
 ## Waits for the owner
@@ -109,7 +94,7 @@ The harvest's ten questions ([`../av1/README.md`](../av1/README.md) §The owner'
 zero-encode re-reads first; holding WebCodecs speed claims; the noise-ratio protocol first; "also for diagnosis"; the
 study branches' corrections. Also: the anchor quoted as [Q_lo, Q_hi] with ν beside, and "keep at least half" (Q_ν) as
 an option; a note to the PCS team on G for AV1 cine, and keeping or removing the client's G > 1 path; the held server
-defaults in `line-server`'s index (#254); whether an 8-bit view is acceptable; a GET path in the product (`stacks.md` §5.5); who
+defaults in `line-server`'s index (#254); whether an 8-bit view is acceptable; who
 uploads the coded sets; any merge, close or removal.
 
 *Corrected 2026-11-22:* this list also held "the idea of 2026-11-09, undecided (optimal quality split into top and

@@ -11,7 +11,8 @@ decision, and the date at the top. Something learned for another line goes into 
 | --- | --- | --- | --- |
 | release | merges, review order, branch and PR hygiene across the lines, toward the release into `main` (named `coordination` until 2026-11-24) | [`release.md`](release.md) | 2026-11-11; Open 8 2026-11-16 |
 | codecs and lab | HTJ2K and AV1, server, transport and disk, measured to `CLAUDE.md` §Measurement; and §Optimal quality, the product's approach ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product), folded in 2026-11-24 | [`codecs.md`](codecs.md) | 2026-11-20 (state and PRs); findings as of their dates; §Optimal quality 2026-11-14 |
-| client | the browser client: transport, decode, cache, paint, telemetry; and §Devices, runs on real phones and machines, one press and no hands after, the device kit kept and maintained, folded in 2026-11-24 | [`client.md`](client.md) | 2026-11-23; §Devices 2026-11-15 |
+| client | the browser client: its downloader, decode, cache, paint, telemetry; and §Devices, runs on real phones and machines, one press and no hands after, the device kit kept and maintained, folded in 2026-11-24 | [`client.md`](client.md) | 2026-11-23; §Devices 2026-11-15 |
+| transport | V0's wire: a faster fill and a lower latency on a phone's lossy wireless link; T1–T11 open, each with what decides it | [`transport.md`](transport.md) | 2026-12-06 |
 | PACS receive and metadata | receive what the PCS sends, build and update each study's store, serve by UID | [`metadata.md`](metadata.md) | 2026-10-29; branches 2026-11-20 |
 | 2D viewer | a 2D DICOM viewer product on the client, breast reading first (paused) | [`viewer.md`](viewer.md) | 2026-11-12; branches 2026-11-20 |
 | native | a native client on raw QUIC, without the browser's limits (paused) | [`native.md`](native.md) | 2026-11-15 |

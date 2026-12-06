@@ -712,9 +712,8 @@ range, not precision.
   client's levers (PHONE-LEVERS) come next, then the dry run.
 * **The 220-level checked hardware view** (studio range, 16 to 235) may be explored further (the owner, 2026-11-16):
   its cells are asks in `claude/phone-protocol:docs/phone-rows/next-round.md`.
-* **The 11-11 run's reading**: the six-octet reading is of record (the owner, 2026-11-14); whether the two failures
-  under `bbr` withdraw it.
-* **A cellular arm** only if a server the phone reaches over the Internet is in scope.
+* **The 11-11 run's reading**: the six-octet reading is of record (the owner, 2026-11-14). Whether its two failures
+  under `bbr` withdraw it, and a cellular arm: [`transport.md`](transport.md) §Waits for the owner (moved 2026-12-06).
 
 Answered 2026-11-15: a native client as the 10-bit hardware route is paused; the web's mobile options come first
 (amendments 18, 19).
