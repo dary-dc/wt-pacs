@@ -130,8 +130,7 @@ mod tests {
         assert_eq!(parse(&flags).tuning, tuning);
     }
 
-    /// A build without `lab-levers` refuses each of its flags.
-    #[cfg(not(feature = "lab-levers"))]
+    /// No build parses a lab lever: the levers are gone.
     #[test]
     fn the_default_build_refuses_every_lab_lever() {
         let flags = [
@@ -144,30 +143,4 @@ mod tests {
         }
     }
 
-    /// Under `lab-levers` every lever the lab passes parses into its field.
-    #[cfg(feature = "lab-levers")]
-    #[test]
-    fn every_lab_lever_parses_under_its_feature() {
-        use series_server::LabLevers;
-        assert_eq!(parse(&[]).lab, LabLevers::default());
-        let flags = [
-            "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
-            "--send-window-follows-cwnd", "--reply-repeated-initial", "--stream-mode", "per-frame-asks-first",
-            "--advise-tile-names", "--fill-resumes-after-asks", "--ask-stream-priority", "-3",
-        ];
-        let lab = LabLevers {
-            force_pool_reads: true,
-            hold_sessions: true,
-            stall_after_bytes: Some(7),
-            segmentation_offload: false,
-            send_window_follows_cwnd: true,
-            reply_repeated_initial: true,
-            advise_tile_names: true,
-            fill_resumes_after_asks: true,
-            ask_stream_priority: Some(-3),
-        };
-        let args = parse(&flags);
-        assert_eq!(args.lab, lab);
-        assert_eq!(args.mode, series_server::StreamMode::PerFrameAsksFirst);
-    }
 }
