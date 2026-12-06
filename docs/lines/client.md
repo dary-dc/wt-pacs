@@ -9,6 +9,9 @@ on lossy wireless; bit-exact; fill and latency both count.
 
 ## State now
 
+* 2026-12-06 (DELETE-FILL-CANCEL-REVIEW, `docs/queue/DELETE-FILL-CANCEL-REVIEW.md`): the probe deleting `fill`, `cancel` and the
+  generation holds as evidence (gate green, its two side jobs tested); three blockers to adoption (stale docs, one lab page, one
+  test that lost its mutant) go to DELETE-FILL-CANCEL-FIX. Not merged; the owner decides.
 * **On `main`:** one downloader worker owns the session; decoders (HTJ2K through OpenJPH-WASM, AV1 through WebCodecs
   or dav1d-WASM) hand pixels to the page in `SharedArrayBuffer`s; the page holds the frame map and posts paints to a
   WebGL paint worker; two product clients (TS and WASM transports). No cache.

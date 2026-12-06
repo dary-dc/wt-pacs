@@ -1,5 +1,5 @@
 state: done
-started: 
+started: 2026-12-06 10:06 UTC
 heartbeat: 2026-12-06 10:42 UTC
 by: jSF48fEY
 outputs: findings in this file; nothing merged; DELETE-FILL-CANCEL-FIX and -FIX-REVIEW appended to docs/queue-2026-11-30.md
