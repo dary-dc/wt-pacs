@@ -263,3 +263,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: QG-MODALITY-SURVEY (latest 12-06 12:00, unclaimed) and COLOUR-VIEW-MEASURE (12-07 12:00) still sit behind Amendment 22's rows by its order; no later deadline in the open queues depends on them, so not moved. US-ELEMENT-DIRECTION-FIX (latest 12-06 20:00) gates the ultrasound phone rows.
 * Open PRs into `main` (480, 482, 486, 490 to 494, 497) and into the dated branches (495, 496, 498 to 502) each have a reviewing row.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-06 09:55 UTC
+* Done since 07:55: US-ELEMENT-DIRECTION-FIX with its review, MODES-ONE-RUN-FIX with its review, EXACT-RACE-C-REDIAL-REVIEW, GROUP-HOLD-LOSS (one-line fix), DELETE-LAB-HOOKS with its review, DELETE-FILL-CANCEL, DELETE-OWN-WORKER, ELEMENT-STEP, FMP4-WT with its review, EXACT-SWAP-DESIGN, US-CODEC-STANDARD; every review ended with no blocker.
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any after its closing word. PRs 495, 496 (base 12-04) and 498 to 502 (base 12-07) are drafts, not merged; no new PR since 502.
+* Ready: PR 493 and PR 494 wait for the owner's "merge #493" and "merge #494". For RELEASE-V0-GATHER (12-08): 495, 496, 498 to 502, `claude/telemetry-one-step`, `claude/fsync-pack`, the health probe, the transport line's fix, `claude/group-hold-loss` once its review passes. API-V0-OPTIONS' needs are now done.
+* Running: ASK-BOUND, CELL-PROFILES, ELEMENT-COLOUR-MATCH, ELEMENT-STEP-REVIEW, EXACT-RACE-LOSS, GROUP-HOLD-LOSS-REVIEW, HEAD-FIRST-AGAINST-P; last commits 09:19 to 09:46, none stalled.
+* At risk: QG-MODALITY-SURVEY (latest 12-06 12:00, unclaimed) and COLOUR-VIEW-MEASURE (12-07 12:00) still sit behind Amendment 22's rows by its order; not moved. HEAD-FIRST-AGAINST-P's cell C waits for a clip's source.
+* Open PRs into `main` (480, 482, 486, 490 to 494, 497) and into the dated branches (495, 496, 498 to 502) each have a reviewing row.
+* Changed: four review rows appended beside the rows they review, briefs at the end: DELETE-FILL-CANCEL-REVIEW, DELETE-OWN-WORKER-REVIEW, EXACT-SWAP-DESIGN-REVIEW, US-CODEC-STANDARD-REVIEW (each done with no reviewing row). Nothing held, nothing marked stalled, no row moved, no status file removed.
