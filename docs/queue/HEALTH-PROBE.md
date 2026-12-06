@@ -1,11 +1,11 @@
 state: started
 started: 2026-12-06 05:42 UTC
-heartbeat: 2026-12-06 05:46 UTC
+heartbeat: 2026-12-06 05:51 UTC
 by: n2N4NDcS
-outputs: `claude/health-probe` (from `claude/cert-renewal` a985c55f9) at 261cc9c74; not merged
+outputs: `claude/health-probe` (from `claude/cert-renewal` a985c55f9) at 2aca884d2; not merged
 ## Resume
 
-Claimed 05:42. Done: `261cc9c74`, `series-probe` (server/src/bin/series-probe.rs), the server's `PROBE_ALPN` answer
-(server/src/transport/server.rs, handle_incoming), three tests in server/tests/probe.rs (`cargo test -p series-server --test probe`).
-Next: mutants; the compose healthcheck and the Containerfile copy; deploy/README.md §Health (cost, misses, what restarts it,
-Docker's words quoted); docs/lines/release.md; gate --quick; result here.
+Done and pushed: `2aca884d2` (probe binary, server's PROBE_ALPN answer, 3 tests, compose healthcheck on server and exact and
+under compose.host.yml, both Containerfiles, server-start.sh's /certs/serving.pem link, deploy/README.md §Health). Mutants
+M1-M5 killed, M6 (server closes without awaiting the handshake) survives as equivalent: script in the result.
+Running: `scripts/gate.sh --quick`. Next: a real container run if a docker daemon starts here; docs/lines/release.md; result.
