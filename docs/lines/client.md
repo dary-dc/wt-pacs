@@ -32,7 +32,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 * **`fill`, `cancel` and the generation deleted, as a probe** (2026-12-06, `claude/delete-fill-cancel` from
   `claude/release-2026-12-04`, not merged: the owner decides, the client's API options read it). The product sends
   neither; the tests, the viewer's check, the perf counts and seven lab pages drove the downloader with them and now
-  want. What broke and why: `docs/queue/DELETE-FILL-CANCEL.md` on `claude/work-ledger`. Two things the generation did
+  want. What broke and why: `claude/work-ledger:docs/queue/DELETE-FILL-CANCEL.md`. Two things the generation did
   besides cancel: it dropped the index −1 failure after the start (now dropped by index, tested), and the decoders'
   group chain keyed on it (now on the index alone). Next candidate it exposes: the transport's `endStream`, which
   nothing in the product calls any more.
