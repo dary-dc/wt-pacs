@@ -1,0 +1,10 @@
+# round_headless.sh --static at claude/middle-phone-bench 03867fef0 (lab code as dcb582667), 2026-12-06, by the review: headless Chromium in a 4-core cloud container, the synthetic 10-bit pair (64 x 48, 20 frames, Q 8 G 8), reps=1. 20 runs: each line the run, its exit, the split claim's line.
+run 1 exit 0 14:45:22
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":990.831902077941,"htj2k":2447.9306738383384},"together":{"view":911.9853939839245,"htj2k":1823.970787967849},"fewest":10,"verdict":"partial: more than the view alone, less than the two added"},"2":{"missing":["view together"]}})
+every claim holds
+run 2 exit 0 14:45:26
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":891.2582277103846,"htj2k":2004.0119379617397},"together":{"view":1199.7656707674282,"htj2k":419.9179847685999},"fewest":7,"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":891.2582277103846,"htj2k":1876.1451080982047},"together":{"view":153.49159655992955,"htj2k":1534.9159655992953},"fewest":2,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 3 exit 0 14:45:30
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":1114.5123328299526,"htj2k":1814.8788160751471},"together":{"view":590.5515595213303,"htj2k":1312.3367989362894},"fewest":9,"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":1114.5123328299526,"htj2k":1857.849140472627},"together":{"view":682.9556094245002,"htj2k":1050.700937576154},"fewest":13,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
