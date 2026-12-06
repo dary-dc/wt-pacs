@@ -114,7 +114,7 @@ one; play hides the canvas when the first callback past the paused frame comes" 
 has no meaning across a wrap where Firefox's `mediaTime` runs on.
 
 **E5. The video never leaves the page's box.** It is `playsinline`, `disablePictureInPicture`, has no `controls`, and is never
-itself the full-screen element (the product's full screen is the whole page, `client/viewer/fullscreen.js`
+itself the full-screen element (the product's full screen is the whole page, `client/viewer/fullscreen.js` at `abc59e2c7`
 `documentElement.requestFullscreen`); and since two of those are hints, on `enterpictureinpicture`, or on a `fullscreenchange`
 whose `document.fullscreenElement` is the video, the exact claim ends: the label leaves *✓ Lossless* and the video is paused
 (**derived**). Outside the box the engine's own player shows the view of any frame, with no canvas over it, and its own controls
