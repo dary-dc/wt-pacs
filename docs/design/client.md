@@ -7,25 +7,32 @@ Every number keeps its label: **measured** (a row timed it), **derived** (comput
 (a model or a source, untested here), **source** (quoted), **assumed** (a value chosen where no source or
 measurement gives one). Fixtures and limits close the page (§5). Words are the [glossary](../glossary.md)'s; the map
 of all decisions is [`README.md`](README.md); every part and thread is drawn in [`ARCHITECTURE.md` §The
-system](../ARCHITECTURE.md). Corrected 2026-12-02 by DESIGN-PAGES-FIX against the state of 15:10 UTC.
+system](../ARCHITECTURE.md). Corrected 2026-12-02 by DESIGN-PAGES-FIX against the state of 15:10 UTC; §1 and §2
+corrected 2026-12-06 against the code at `claude/release-2026-12-04` `abc59e2c7`, and §2 given the life of one frame.
 
 ## 1 · One entry for the app: `View`
 
 **What it is.** A host application drives the viewer through one small object,
-[`client/view/view.js`](../../client/view/view.js) `View`: `show(i)` (the scroll: show frame *i*), `exact()` and
-`optimal()` (the exact frame on request, and back), `setDisplay(d)` (window and level, zoom, pan), `resize`,
-`repaint`, `valueAt(x, y)` (a pixel's stored value), `play(fps)` and `pause()` (cine). Nothing else of the client is
-the app's: not the transport, the decoders, the window or the cache.
+[`client/view/view.js`](../../client/view/view.js) `View`: `show(i)` (the scroll: show frame *i*), `exact()` (the
+current slice from the exact series, from then on: there is no way back to the view, the owner's rule of 2026-12-03),
+`setDisplay(d)` (window and level, invert, pose), `resize`, `repaint`, `valueAt(x, y)` (a pixel's stored value),
+`play(fps)` and `pause()` (cine), and `metrics()` and `strip()` (the live numbers and the strip, `?metrics=1` and
+`?strip=1`). To start it: `View.boot()` (the view worker's script loads while the page fetches the metadata),
+`new View(booted, canvas, …)`, `connect(…)` (the page starts the downloader and dials, the first want riding the
+start), and `connectExact(…)` for a pair's exact series; `close()` ends it. It answers with events: `renderer`,
+`progress`, `shown`, `withheld`, `waiting` (a slice shown exact whose frame is asked again) and `failed {scope:
+frame | series | cache | worker}`. A lab's own calls, none in the product: `ledger`, `check`, `cine`, `tick`.
+Nothing else of the client is the app's: not the transport, the decoders, the window or the cache.
 
-**The mechanism.** `View` keeps only the index last asked for and passes each intent on, to the controller on the
-page or to the view worker (§2). Everything below it may change without the app noticing, which is why §2–§4 could
-be built in this release without touching it.
+**The mechanism.** `View` keeps only the index last asked for and posts each intent to the view worker (§2); the
+calls that answer (`repaint`, `valueAt`, `metrics`, `strip`) are replies matched by id. Everything below it may change
+without the app noticing, which is why §2–§4 could be built in this release without touching it.
 
 ```mermaid
 flowchart LR
   app["host app<br/>keys, wheel, slider"] -- "show(i), exact(), setDisplay(d), play(fps)" --> V["View"]
-  V -- "intents (postMessage)" --> W["view worker:<br/>controller, decoded store, paint"]
-  W -- "events: shown, progress, withheld, failed" --> app
+  V -- "intents and calls (postMessage)" --> W["view worker:<br/>controller, decoded store, paint"]
+  W -- "events: shown, progress, withheld, waiting, failed" --> app
 ```
 
 **Open.** Several series side by side under one arbiter are not designed: one viewport in this release, and a host
@@ -91,6 +98,35 @@ tie on both devices). Round 2's devices showed no such fill cost.
 the viewer's interface, the host application and a slower phone all put work on the page's thread, and under that
 work the page view dropped about six cine frames in a hundred more than the worker (6.0 on the phone, 5.5 on the
 laptop, **measured**).
+
+**The life of one frame**, from the reader's step to its paint: a view frame not yet held, not kept in the cache,
+on the default window (`?window=v0` off). Read with the code at `abc59e2c7`; nothing was run for it.
+
+1. `client/viewer/viewer.js` `show(i)` (a key, the wheel, the slider, a finger) → `client/view/view.js` `View.show`
+   posts `{kind: "show", i}` to the view worker.
+2. `client/view/view-worker.js` `INTENTS.show` → `client/view/controller.js` `Controller.show`: the current frame, the
+   reading direction, the store's centre; `Controller.want` ranks whole groups nearest the reader within the memory
+   window (`wantFrom`).
+3. `client/view/store.js` `FrameStore.want`: the want's misses (not held, not withheld, not a slice shown exact); if
+   they differ from what is owed, `client/transport/consumer.js` `DownloaderClient.want` posts `{kind: "want",
+   indices, decodeFirst}` to the downloader over its port.
+4. `client/transport/downloader.js` `command` → `setWant` → `serveWant`: a frame the cache keeps is read, never
+   asked (`fromCache`, `read`); the rest are records, asked one by one (`ask`, up to `askDepth`, 4) or as one run
+   (`issueFill`) through the transport session (`client/transport/ts/`).
+5. The frame's bytes arrive on the media stream: `arrived` → `landed` (its wire time stamped) → `inHand`, queued.
+6. `pump` → `dispatch`: the coded bytes transferred to a decoder worker, a copy kept for the cache.
+7. `client/decode/decoder.js` `decode`: the codec's `decodeFrame` (AV1: WebCodecs, dav1d after a refusal; HTJ2K:
+   OpenJPH), `checked` (the samples' XXH3-64 against the frame's digest: `exact` true, false or unchecked), then
+   `picture` posted on the pixel port, its pixels transferred; `done` back to the downloader, whose `keep` writes the
+   coded copy to the cache once nothing is owed.
+8. `consumer.js` `#deliver`: the frame `{frameIndex, info}`, its ack held, handed to `onFrame` →
+   `Controller.take`.
+9. `Controller.take` → `FrameStore.put` → `hold` (over the budget, the frame farthest from the reader goes first) →
+   `Controller.#arrived` (a `progress` event, and `Controller.repaint` if it is the current frame) → the ack posted,
+   and `downloader.js` forgets the record.
+10. `view-worker.js` `paint` → `client/paint/paint-worker.js` `paint` (the texture upload, the window pass through the
+    VOI table, the place pass) → a `shown {i, quality, …}` event → `View`'s `onmessage` → `viewer.js` `on.shown`: the
+    label and the slice number.
 
 ## 3 · A window ahead of the reader
 
