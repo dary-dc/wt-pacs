@@ -87,6 +87,7 @@ exact frame the one quality claim.
 | does `prefer-hardware` decode a whole clip, exact, at its rate? | yes for lossless 8-bit 4:2:0 grey; the lossy form at risk (§2) | protocol A | 256² units only, one phone |
 | does the video element play an AV1 fMP4 clip in hardware without dropped frames? | 4:2:0 Main in hardware where the phone has an AV1 decoder; monochrome in software (**theory**, Chrome's Android path not read) | protocol B | none |
 | which shows the first picture sooner? | WebCodecs: the video element adds an init segment, MSE's buffering and the compositor (**theory**, unmeasured) | protocol B, cell F | none |
+| what play shows of a frame asked exact, and which exact rules hold | while paused every rule that carries the exact claim, by four rules; during play the view (**theory**) | the owner (it changes Amendment 13 for the element); ELEMENT-STEP, ELEMENT-COLOUR-MATCH | none run; options in [`us-element-exact.md`](us-element-exact.md) |
 
 ## 5. Protocol A: WebCodecs `prefer-hardware` on a clip (pre-registered 2026-12-06)
 
