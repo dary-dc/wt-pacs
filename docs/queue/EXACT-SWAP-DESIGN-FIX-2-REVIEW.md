@@ -26,8 +26,8 @@ Checks that hold:
 MediaSource detached and attached again: "If the paused attribute is false: Set the paused attribute to true. [...] If seeking is
 true, set it to false. Set the current playback position to 0. Set the official playback position to 0." It fires `emptied`,
 `abort` and `timeupdate`, never `pause` or `seeking` (**source**, quoted as the tag-stripped text reads). Once data is back, "When
-the video element is paused, the current playback position is the first frame of video, and the element's show poster flag is set:
-The video element represents its poster frame, if any, or else the first frame of the video." (**source**). So an open, a reopen or
+the video element is paused, the current playback position is the first frame of video, and the element's show poster flag is set"
+and "The video element represents its poster frame, if any, or else the first frame of the video." (**source**). So an open, a reopen or
 a source reset (a re-dial that builds a new MediaSource, say) presents frame 0's view, whatever is under the hand and whatever E6
 watches; if frame 0 is shown exact (the cache keeps exact frames, so a reopened clip can hold it), its view is up while paused and,
 since `quality` reads the frame under the hand from the store, the label can read *✓ Lossless* over it (**derived**). Fix: the
