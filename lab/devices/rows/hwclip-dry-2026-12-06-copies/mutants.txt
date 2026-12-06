@@ -5,3 +5,4 @@ killed: bytes read from the draw ms
 killed: frame's no-copy claim always true
 killed: check frames not split by draw
 killed: CPU in seconds, not a frame
+killed: PSS by kind not taken from the run's start
