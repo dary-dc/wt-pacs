@@ -33,7 +33,8 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   `claude/work-ledger:docs/queue-2026-11-30.md`): [`../design/modes.md`](../design/modes.md) states the claim that the fill
   and on demand are the scroll window at two settings, inventories every switch that chooses what the view fetches, and
   pre-registers MODES-ONE-RUN (arms P, AA, F, V; cells read through, turn, burst, cine, exact press; no far jump). Theory
-  only; owed: its review, then the run.
+  only. Reviewed (three blockers), corrected in place by MODES-ONE-FIX (2026-12-06: a passed slice costs its whole step,
+  the tolerance in ms, the exact press re-checked once the decided pause is built); owed: its re-review, then the run.
 * **A finger scrolls the slices** (2026-12-03, `claude/finger-scroll` from `claude/release-next` `c2176f34b`; Amendment 14
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
   §The viewer, *Touch on the picture*; sources, the distance's reason, the browser check and what a hand must check on a
