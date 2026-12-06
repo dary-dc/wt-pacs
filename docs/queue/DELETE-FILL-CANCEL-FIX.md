@@ -1,9 +1,16 @@
-state: started
-started: 2026-12-06 11:10 UTC
-heartbeat: 2026-12-06 11:19 UTC
+state: done
+started: 
+heartbeat: 2026-12-06 11:34 UTC
 by: aKDcALCx
-outputs: claude/delete-fill-cancel 363632e45 (from 2bb2bfe76)
+outputs: claude/delete-fill-cancel 363632e45 (5 commits on 2bb2bfe76: B1 0e0cfadfc, B2 c6e9ec45d, B3 461908e0b, nits 810ed720e, client line 363632e45); no PR; not merged
 ## Resume
-Pushed on claude/delete-fill-cancel: B1 0e0cfadfc, B2 c6e9ec45d, B3 461908e0b, nits 810ed720e; node tests green.
-Client line 363632e45. Running: the whole gate on 363632e45 (PYTHON=.venv/bin/python scripts/gate.sh, after README.md Prerequisites and dockerd). If stalled: rerun it, then write the result.
+Done. Nothing owed. DELETE-FILL-CANCEL-FIX-REVIEW is due (a session that wrote neither this nor the probe).
 ## Result
+B1, B2 and B3 of DELETE-FILL-CANCEL-REVIEW are closed, one commit each, and the nits are fixed. The branch is still a probe and is not merged.
+* **B1** (0e0cfadfc): in docs/ARCHITECTURE.md, §The first fill now names the want that rides start, and its table is labelled as measured with the fill command that the want replaced. The states paragraph names the epoch as the only counter, the consumer's API is listed as it is now (requestFrame, want, stats, metrics, close; onError carries lost), and §Re-dial's generation sentence and G2's are rewritten. The `fill: undefined` line is removed from view.js and also from view-worker.js, which had the same dead line. view.test.mjs no longer passes a fill or asserts one is stripped.
+* **B2** (c6e9ec45d): in lab/htj2k-tiles/improve/stage3/page.js, bandsClient.fill and oqClient.fill now call want. **Not run** (it needs the tiles fixtures), only node --check.
+* **B3** (461908e0b): new test aGroupRestartedReadsItsKeptFrames. G = 8, frames 0-2 decoded and kept. The want from frame 3 is held behind an owed ask and runs only after the decoder that had taken the group on is lost. *Measured* in node: the run asks 3-7 and frames 0-2 come from the cache. With the mutant `addToFill` ignores the cache, the test fails ("runs [[0,7],[0,7]]", nothing dispatched). The test passes on 2bb2bfe76 too, because the product is unchanged; it covers a branch that had no test. The old test is renamed aWantOfKeptFramesAsksNothing and now names its real mutant, `serveKept` ignores the cache, which it fails ("each kept frame dispatched ()").
+* **Nits** (810ed720e): `gen` is removed from fake-decoder.js, dispatch-rig.ts, decoder.test.mjs, av1.test.mjs, depth-cut.browser.mjs and window.test.mjs (no product file reads it). aFillOwedWhenRedialsRunOutIsLost is renamed aWantOwedWhenRedialsRunOutIsLost.
+* **Gate** on 363632e45, whole, *measured*: `PYTHON=.venv/bin/python scripts/gate.sh` reported GATE OK in 872 s, including the decoders rebuilt to the committed bytes and the three absence checks. Contract 244/244; dispatch over TS 753/753 and over WASM 83/83; contract over TS and over WASM 52/52 each; comment budget ok. 9 steps skipped by name: the ingest's coders were not built, the stacks were not fetched, and there was no nginx, no lavapipe, no GL display and no Firefox. Cloud container, headless Chromium only, no phone.
+
+**For the owner, in plain words.** The probe removed the downloader's "fill" and "cancel" commands. Its review found that the cleanup around that removal was unfinished, and this row finishes it. The architecture document now describes the "want" command that replaced them. One lab page that would have crashed now uses want; it was not run. One test had stopped checking anything once fill went away, so it now checks the code it really reaches, and a new test covers the rare case that path still guards: when a decoder dies partway through a group, the group restarts from its first frame, and the frames already saved on the device are read from there instead of downloaded again. Each test fails when its code is broken on purpose, and the whole gate passes. Nothing a reader sees changes. Your decision is the same as before: keep the probe or drop it.
