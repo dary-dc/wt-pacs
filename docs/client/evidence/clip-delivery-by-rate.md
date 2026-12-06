@@ -1,6 +1,6 @@
 # A clip's delivery, decided by the link's rate against its exact bytes a second
 
-The question (`docs/decisions/us-dbt-carry.md` item 4 on `claude/reviews-2026-11-28`, as theory to be tested): for an ultrasound
+The question (`claude/reviews-2026-11-28:docs/decisions/us-dbt-carry.md` item 4, as theory to be tested): for an ultrasound
 clip, does one rule pick the delivery with no device table, **the exact series alone where the goodput *G* is at least an exact
 frame's bytes times the clip's rate, *G*\* = *b*<sub>E</sub> × *r*, and the view first below it**? A clip is played, not scrolled, so
 the time that matters is **the time to stall-free play**: the earliest moment from which the clip plays at its own rate with every
@@ -75,7 +75,7 @@ controller's `firstShownMs` counts exact frames only, so the view arm has none; 
 ready before frame 0 in both arms: the downloader keeps several frames in flight, which §1's in-order model does not; rule 3 tests
 how much that moves the threshold.
 
-Commands, rows and script: [`lab/clip-switch/`](../../lab/clip-switch/README.md).
+Commands, rows and script: [`lab/clip-switch/`](../../../lab/clip-switch/README.md).
 
 ## 3. Results, 2026-12-06 (**measured**)
 
@@ -141,7 +141,7 @@ Answered since by other rows, so not measured here: COLOUR-PIXELS (`claude/work-
 read 182 clips of the public archive's 979 colour-typed ones, chosen before any pixel was read: "**Grey in truth: 0 of 182 clips, and
 0 of 2 895 frames** at the pre-registered tolerance" (**measured**, one archive, no breast collection), so the grey-as-colour
 shortcut applies to none of them. COLOUR-VIEW-MEASURE timed the two colour forms on the six sound colour still sets
-(`lab/av1/colour-view/` on `claude/colour-view`), and its blind review re-derived the verdict: "rule 1 holds 6/6, rule 2 fails 6/6,
+(`claude/colour-view:lab/av1/colour-view/`), and its blind review re-derived the verdict: "rule 1 holds 6/6, rule 2 fails 6/6,
 rule 3 (a fails) 6/6, rule 4 holds; *not worth building* by the pre-registered rule", the 4:2:0 form blurring coloured edges and
 marks one and two pixels wide (COLOUR-VIEW-REVIEW). So *colour clips: exact only* stands, now on measurement.
 
