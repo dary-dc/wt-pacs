@@ -159,6 +159,10 @@ say(mine.schema === 3 && mine.view?.held === N && saved.includes('\n  "series"')
 // The abuse below counts from the first visit's line alone.
 const sentBy3 = log().length;
 await tab.locator("#sending input").uncheck();
+await tab.locator("#sending input").check();
+await sleep(1500);
+say(log().length === sentBy3, `turned off and on again after the fill, it sends nothing more: ${log().length - sentBy3} lines`);
+await tab.locator("#sending input").uncheck();
 await leave(tab, sentBy3 + 1);
 say(log().length === sentBy3, `turned off, nothing more is sent: ${log().length - sentBy3} lines`);
 writeFileSync(`${T}/reports/visits.log`, `${lines[0]}\n`);

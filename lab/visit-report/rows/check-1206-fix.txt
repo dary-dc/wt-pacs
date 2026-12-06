@@ -1,4 +1,4 @@
-nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /tmp/visit-report-KUdLCj/default.conf:50
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /tmp/visit-report-Z66bqC/default.conf:50
 ok: a host that keeps reports asks, once the first picture is up
 ok: the toggle waits for the choice
 ok: unchosen, a visit sends nothing: 0 lines
@@ -8,18 +8,19 @@ ok: pressed after the fill, its send goes at the press, the page still visible: 
 ok: and once more on leaving: 2 lines
 ok: the line is its time and the report: at,report
 ok: the report counts the visit: {"received":24,"exact":24,"inexact":0,"unchecked":0,"routes":{"htj2k":24}}
-ok: times, the view's counts and the device: first 147 ms, first exact 147 ms, fill 150 ms, view {"at":7723,"held":24,"window":24,"decodedAhead":23,"cached":0,"cachedAhead":0,"fromCache":24,"downloadMs":null,"decodeMs":{"view":null,"level":null,"exact":3.3899943033854165},"paintMs":30.419999999925494,"bytes":0,"rttMs":null,"packetsLost":null,"packetsSent":null}
-ok: every slice viewable at 150 ms, exact at 150 ms; decode by kind {"view":null,"level":null,"exact":3.3899943033854165}
+ok: times, the view's counts and the device: first 160 ms, first exact 160 ms, fill 163 ms, view {"at":7746,"held":24,"window":24,"decodedAhead":23,"cached":0,"cachedAhead":0,"fromCache":24,"downloadMs":null,"decodeMs":{"view":null,"level":null,"exact":3.22210693359375},"paintMs":34.39999999990687,"bytes":0,"rttMs":null,"packetsLost":null,"packetsSent":null}
+ok: every slice viewable at 163 ms, exact at 163 ms; decode by kind {"view":null,"level":null,"exact":3.22210693359375}
 ok: the line holds no 127.0.0.1
 ok: the line holds no grey
-ok: the line holds no a07ce017a027d5187739006d
-ok: the line holds no https://127.0.0.1:38985/
+ok: the line holds no b033f9883929f9324a1b9981
+ok: the line holds no https://127.0.0.1:34017/
 ok: the line holds no HeadlessChrome
 ok: the line holds no SwiftShader
-a report's line: 1052 bytes
+a report's line: 1049 bytes
 ok: the choice is remembered on the device
 ok: kept, it sends once as the fill ends or the choice is read, whichever is last, the page still visible: 1 lines
-ok: the button saves the visit's report, indented: telemetry-586d8850-e211-49d9-b4f1-f134fb469e2d.json
+ok: the button saves the visit's report, indented: telemetry-a7901b9d-fefb-4830-8ab2-252d1ea834af.json
+ok: turned off and on again after the fill, it sends nothing more: 0 lines
 ok: turned off, nothing more is sent: 0 lines
 ok: no report request reaches the address-keeping log: 
 ok: a body over 4 KiB is refused
@@ -38,15 +39,15 @@ ok: a burst from one address is cut: 0 of 40 kept
 ok: a burst from 60 addresses is cut by the host's rate: 23 of 120 kept
 ok: 30 s later, 30 more from new addresses: 3 kept, the host's 6 a minute
 the worst case a day, derived: 6 lines a minute of 8228 bytes, 71.1 MB
-nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /tmp/visit-report-KUdLCj/default.conf:50
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /tmp/visit-report-Z66bqC/default.conf:50
 ok: ?telemetry=1: no question, the panel shown, the toggle on
 ok: sent once as the fill ended, the page still visible: 1 lines
-ok: the fill's report has the delivery's times: fill 139 ms, every slice viewable 139 ms, exact 139 ms
+ok: the fill's report has the delivery's times: fill 204 ms, every slice viewable 204 ms, exact 204 ms
 ok: the panel shows the counts it sends
 ok: and once more at the hide
 ok: the address kept no choice: the next visit without it asks
 ok: and shows no panel
-nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /tmp/visit-report-KUdLCj/default.conf:50
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /tmp/visit-report-Z66bqC/default.conf:50
 ok: a host without VISIT_REPORTS answers 404
 ok: and its page shows no choice
 ok: the button saves the report all the same
