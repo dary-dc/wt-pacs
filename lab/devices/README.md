@@ -72,6 +72,20 @@ network report its tests and `fake_adb.sh` read, with a made-up operator.
 | `release_read.py` | per cell: medians, paired differences, ratios, intervals, the rule's verdict |
 | `fake_adb.sh`, `headless_chrome.sh` | the dry run's phone and browser |
 
+## The survival driver
+
+Session survival on a phone ([`docs/phone-rows/survival-device.md`](../../docs/phone-rows/survival-device.md) has the cells, the
+predictions and the rule): one open a run, the action at t0 by `adb shell` (radios, screen, Doze), the page's record every 250 ms,
+one JSON row a run with its derived readings (owed at t0, noticed, back, false re-dials, withheld, the fill completed).
+`loopback` stands this host's browser in for the phone and a `link_impair.py` relay for the radios: `off` drops every datagram until
+`wifi`, a handover is the relay's `cut`, the lock is DevTools' `Page.setWebLifecycleState` frozen.
+
+| file | what |
+| --- | --- |
+| `survival.py` | `phone OUT --dial HOST`, `phone OUT --series X.sbnd` (the dry run, `ADB=lab/devices/fake_adb.sh`), `loopback OUT --series X.sbnd`; a run already in `OUT/rows.jsonl` is not run again |
+| `survival-page.js`, `survival-view.js` | the hook for `?survival=` (`lab/viewer/levers.js`): its page half samples and posts, and takes a press, a far step or the end from the post's answer; its view-worker half keeps each arrival, each refusal and both sessions' resumes |
+| `survival_test.py` | the derived readings and the plans, in the gate |
+
 A WebSocket cannot pin the development certificate. On the laptop Chrome is told its key; on the phone the round opens
 `https://` on the server once and answers the warning over Chrome's DevTools port, as *Advanced → Proceed* would, and
 Chrome remembers it for that host. Where that fails the round says so and leaves the WebSocket's cell out.

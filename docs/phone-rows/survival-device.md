@@ -145,11 +145,16 @@ unlock() { adb shell input keyevent KEYCODE_WAKEUP; adb shell input keyevent 82;
 ```
 
 The driver that opens the page, waits for the frame, runs the action at t0, samples the record and writes one JSON row a run is
-**not built**: it belongs beside `lab/devices/release_round.py` (its adb and DevTools plumbing, its refusals) with a dry run against
-`lab/devices/fake_adb.sh`, and its loopback analogues (O and O-press with the server's port blackholed by `link_impair.py`, H by its
-`cut`, H3 by four cuts, L by the DevTools `Page.setWebLifecycleState` frozen) can run in the cloud first and test the theory above
-before the phone does. After the run: the rows and their read in `docs/phone-rows/raw/survival-<date>/`, the verdict per cell with its
-scope, against each prediction, misses included.
+`lab/devices/survival.py` (*built 2026-12-06*; `lab/devices/README.md` §The survival driver), with a dry run against
+`lab/devices/fake_adb.sh`:
+
+```bash
+python3 lab/devices/survival.py phone target/survival --dial HOST              # every cell, in this page's order
+python3 lab/devices/survival.py phone target/survival --dial HOST --cells O,H1  # some; the same command goes on where it stopped
+```
+
+After the run: the rows and their read in `docs/phone-rows/raw/survival-<date>/`, the verdict per cell with its scope, against each
+prediction, misses included. The loopback analogues' rows and read: `docs/phone-rows/raw/survival-loopback-2026-12-06/`.
 
 ## Fixtures and limits of this page
 
