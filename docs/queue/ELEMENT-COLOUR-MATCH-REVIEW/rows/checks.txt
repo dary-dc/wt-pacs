@@ -1,0 +1,15 @@
+pairs 34 max |err| 4.95e-05 symmetric max 0.00e+00 worst pair 23
+[[ 100.      -0.       0.   ]
+ [   0.       0.       0.   ]
+ [  53.585   -0.       0.   ]
+ [  53.241   80.092   67.203]
+ [  87.735  -86.183   83.179]
+ [  32.297   79.188 -107.86 ]]
+usrgb_crc ideal 8-bit YCbCr round trip: max 1 mean 0.149 share>0 0.149
+usrgb_apollo ideal 8-bit YCbCr round trip: max 1 mean 0.011 share>0 0.011
+g-full-unsig frames 3-20 max 21 mean 3.5264 biasG -3.0487 dE 1.0463 4.3576 6.0138
+g-full-unsig frames 0-2 max 20 mean 3.4742 biasG -2.9708 dE 1.0283 4.1343 4.716
+g-full-unsig all 21 max 21 mean 3.5189 biasG -3.0376 dE 1.0437 4.3189 6.0138
+g-400 frames 3-20 max 22 mean 3.5266 biasG -3.0491 dE 1.0463 4.3576 6.0138
+g-400 frames 0-2 max 20 mean 3.4747 biasG -2.9711 dE 1.0285 4.1343 4.716
+g-400 all 21 max 22 mean 3.5192 biasG -3.038 dE 1.0438 4.3189 6.0138
