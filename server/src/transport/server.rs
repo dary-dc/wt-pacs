@@ -1242,6 +1242,34 @@ mod tests {
         server.join().expect("server thread").expect("server");
     }
 
+    /// **One session past the bound is refused before its handshake, on either carrier**: with one
+    /// place, a second WebTransport dial gets QUIC's `CONNECTION_REFUSED` and a WebSocket's TCP
+    /// connection is closed before TLS; the place is taken again once the first session ends.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn one_session_past_the_bound_is_refused_on_either_carrier() {
+        use tokio::io::AsyncReadExt;
+        let fx = Fixture::new(1);
+        let one = AdmissionLimits { max_sessions: 1, max_sessions_per_address: 1 };
+        let server = tokio::spawn(run_server(ServeConfig { admission: one, websocket: true, ..fx.config() }));
+        against(server, async {
+            let first = dial(fx.port, fx.cert_hash, "").await;
+            let endpoint = client(pinned(fx.cert_hash));
+            let refused = endpoint.connect(format!("https://127.0.0.1:{}/", fx.port));
+            let refused = tokio::time::timeout(Duration::from_secs(5), refused).await.expect("no answer");
+            assert!(
+                matches!(&refused, Err(wtransport::error::ConnectingError::ConnectionError(
+                    wtransport::error::ConnectionError::ConnectionClosed(close))) if close.to_string().contains("refused")),
+                "a dial past the bound got {refused:?}"
+            );
+            let mut tcp = connect_tcp(fx.port).await;
+            let read = tokio::time::timeout(Duration::from_secs(5), tcp.read(&mut [0; 1])).await.expect("the TCP connection stayed open");
+            assert!(matches!(read, Ok(0) | Err(_)), "a WebSocket past the bound read {read:?}");
+            first.close(VarInt::from_u32(0), b"");
+            dial(fx.port, fx.cert_hash, "").await;
+        })
+        .await;
+    }
+
     /// **Under `--root` a session is served the series its URL names, or accepted and closed with
     /// the refusal's code and reason**, which a page can read and an HTTP status is not.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

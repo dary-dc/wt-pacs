@@ -222,7 +222,7 @@ mod tests {
     async fn an_accepted_socket_probes_a_silent_peer() {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
         let _client = TcpStream::connect(listener.local_addr().expect("addr")).await.expect("connect");
-        let tcp = accept(&listener).await.expect("accept");
+        let (tcp, _) = accept(&listener).await.expect("accept");
         let socket = SockRef::from(&tcp);
         assert!(socket.keepalive().expect("SO_KEEPALIVE"), "keep-alive is off");
         assert_eq!(socket.tcp_keepalive_time().expect("TCP_KEEPIDLE"), Duration::from_secs(20));
