@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-06 (the first ask on the relay forms, IW-REAL-RTT); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -15,6 +15,11 @@ follows from a format's definition or arithmetic) discards cheaply and names can
 measured, and every result names its fixtures.
 
 ## In flight
+
+* **The first ask's window on the real-link forms** (2026-12-06, `claude/cell-profiles`, not merged; review owed): `first_ask_cells.sh
+  forms` ran 12 000 against 38 400 B and `--initial-rtt-ms` on the five relay forms; the result and verdict are
+  [`../transport/evidence/initial-window-real-rtt.md`](../transport/evidence/initial-window-real-rtt.md). Owed: a real link; why the
+  opening ask with 38 400 B is slower on the LTE trace (a qlog cell).
 
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
