@@ -1,17 +1,14 @@
 state: started
 started: 2026-12-06 07:38 UTC
-heartbeat: 2026-12-06 07:40 UTC
+heartbeat: 2026-12-06 07:46 UTC
 by: fTo4RtfW
 outputs: findings in this file (reading claude/exact-race-run at 3aa0d7bcc)
 ## Resume
 
-Code read done; findings so far below (draft). Running: the fixture build again in /home/user/er (meson and ninja were
-missing; installed with pip): $SCRATCH/setup.sh = ingest/tools.sh, lab/av1/fetch_data.sh dbts_b1, scripts/demo-series.sh
-/home/user/er-out dbts_b1, cargo build --release -p series-server, lab/exact-race/build.sh. Then the three mutants, each alone
-(A: the owner's exact-chunk mark removed; B: `cut` read as a clean end in the guest; C: the relay's keep-alive off), each by
-lab/exact-race/build.sh and node lab/exact-levers/run.mjs /home/user/er-out dbts_b1-q8-g1 --arms Cpause --rounds 1, loopback
-with --freeze 4000 and the 1 % loss link "--rate-kbit 18000 --delay-ms 23 --queue-ms 20 --loss 1". A resume without the
-build may give its verdict on the code read alone, marked so.
+Fixture built (/home/user/er-out, dbts_b1 and its views); the unmutated loopback --freeze 4000 load passed (press 1 4 327 /
+4 158 ms). Running: scratch mut.sh, one after another: the unmutated 1 % loss load, then mutants A, B, C each on the loopback
+freeze load and the 1 % loss load, the source restored after each. Next: read the rows (presses, exact, page errors), write the
+verdict. If this session ends, a resume re-runs mut.sh (in this file's history) or gives the verdict on the code read, so marked.
 
 ## Findings (draft, code read)
 
