@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 09:36 UTC
-heartbeat: 2026-12-06 09:40 UTC
+heartbeat: 2026-12-06 09:43 UTC
 by: iN6hXktB
 outputs: findings in this file; nothing merged
 ## Resume
@@ -12,3 +12,8 @@ base `972b5fe3b`: the cause, the test failing on the parent, the mutants, the ga
 `order` alone, `wanted` for `order` and `false` killed by the new test only; no keyframe check killed (19 never decoded);
 `order.has(d.next + 1)` **survives**. Rows re-summarised by hand: medians and the 3 errors (all arm AA, LOSS rounds 5, 7, 14) match.
 Next: the gate (setup running: wasm target, wasm-pack 0.15.0, openjph, xxh3, `.venv`, transport WASM), then the findings.
+
+2026-12-06 09:43 UTC: the surviving mutant is **not equivalent**: a variant of the new test with the run paused at 23 (the group's last frame; want
+16-23, then 32-39 and 23) passes on the fix and fails on the parent and on `order.has(d.next + 1)` (copies under the scratchpad).
+The new test passes 3 of 3 runs. Gate running (`ingest/tools.sh`, then `PYTHON=.venv/bin/python scripts/gate.sh`, full, dockerd up).
+If resumed: redo the setup of 09:40 and this gate on `59d73c70d`, then write the findings.
