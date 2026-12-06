@@ -93,10 +93,11 @@ if [ "$LOCAL" -eq 1 ]; then
   # The image's wasm stage builds these; here they are the tree's build.
   install -D -m 0644 -t "$NG/root/client/transport/wasm/pkg" "$ROOT"/client/transport/wasm/pkg/transport_wasm{.js,_bg.wasm} \
     || { kill $PY; exit 2; }
+  "$ROOT/deploy/nginx/client-key.sh" "$NG/root" "$NG/client-key.conf"
   ln -s "$WT" "$NG/root/wt"
   ln -s "$EXACT_WT" "$NG/root/exact-wt"
   sed -e 's#\${SERIES}#'"$SERIES-oq"'#g' -e 's#\${EXACT_SERIES}#'"$SERIES"'#g' -e 's#\${TLS_LISTEN}##' -e 's#\${VISIT_REPORT}##' \
-    -e 's#\${WT_ORIGINS}#https://127.0.0.1:4433 wss://127.0.0.1:4433 https://127.0.0.1:4434 wss://127.0.0.1:4434#' -e "s#/srv/wt-pacs#$NG/root#g" -e "s#/studies/#$PAIR/#g" \
+    -e 's#\${WT_ORIGINS}#https://127.0.0.1:4433 wss://127.0.0.1:4433 https://127.0.0.1:4434 wss://127.0.0.1:4434#' -e "s#/srv/wt-pacs#$NG/root#g" -e "s#/studies/#$PAIR/#g" -e "s#/etc/nginx/client-key\*.conf#$NG/client-key.conf#" \
     -e "s/listen  *8765;/listen 127.0.0.1:$NG_PORT;/" "$ROOT/deploy/nginx/wt-pacs.conf.template" > "$NG/server.conf"
   printf 'pid %s/nginx.pid;\nerror_log %s/error.log error;\nevents {}\nhttp {\n  access_log off;\n  default_type application/octet-stream;\n' "$NG" "$NG" > "$NG/nginx.conf"
   for d in client_body proxy fastcgi uwsgi scgi; do printf '  %s_temp_path %s/tmp;\n' "$d" "$NG"; done >> "$NG/nginx.conf"
@@ -118,9 +119,12 @@ done
 fail=0
 if [ -n "${CERT_PEM:-}" ]; then cert_chain "$CERT_PEM" 1 || fail=1
 else cert_chain "$ROOT/server/dev-cert/cert.pem" 0 || fail=1; fi
+# The image's page names its code under the build key (deploy/nginx/client-key.sh); its bytes are compared without it.
+KEY=$(curl -s "http://127.0.0.1:$NG_PORT/" | grep -oE '"/client/[0-9a-f]{16}/' | head -1 | cut -d/ -f3)
 probe() {  # port path -> "status|coop|coep|corp|ctype|cache-control|sha"
   local url="http://127.0.0.1:$1$2"
   local h; h=$(curl -sS -D- -o /tmp/body.$$ "$url" 2>/dev/null)
+  if [ -n "$KEY" ] && printf '%s' "$h" | grep -qi '^content-type: text/html'; then sed -i "s#\"/client/$KEY/#\"/client/#g" /tmp/body.$$; fi
   local get; get() { printf '%s' "$h" | grep -i "^$1:" | head -1 | tr -d '\r' | cut -d' ' -f2-; }
   printf '%s|%s|%s|%s|%s|%s|%s' \
     "$(printf '%s' "$h" | head -1 | awk '{print $2}')" \
@@ -137,6 +141,19 @@ for p in "${PATHS[@]}"; do
   if [ "$a" = "$b" ]; then printf '  ok   %-38s %s\n' "$p" "$a"
   else printf '  DIFF %-38s\n    dev-server %s\n    nginx      %s\n' "$p" "$a" "$b"; fail=1; fi
 done
+# The code under the build key: the same bytes and isolation, kept by the browser for good; another key is no build's.
+if [ -z "$KEY" ]; then printf '  MISS %-38s the page names no build key\n' /; fail=1
+else
+  for p in /client/viewer/viewer.js /client/decode/wasm/built/openjph/openjph.wasm; do
+    a=$(probe "$NG_PORT" "$p" | cut -d'|' -f1-5,7); b=$(probe "$NG_PORT" "/client/$KEY${p#/client}")
+    if [ "$a" = "$(printf '%s' "$b" | cut -d'|' -f1-5,7)" ] && [ "$(printf '%s' "$b" | cut -d'|' -f6)" = "max-age=315360000" ]; then
+      printf '  ok   %-38s %s\n' "/client/<key>${p#/client}" "$b"
+    else printf '  DIFF %-38s\n    unkeyed %s\n    keyed   %s\n' "/client/<key>${p#/client}" "$a" "$b"; fail=1; fi
+  done
+  s=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$NG_PORT/client/0123456789abcdef/viewer/viewer.js")
+  if [ "$s" = 404 ]; then printf '  ok   %-38s 404, not this build\n' "/client/<another key>/"
+  else printf '  OPEN %-38s %s\n' "/client/<another key>/" "$s"; fail=1; fi
+fi
 # A host of one series: with no index.json in the transport volume, nginx's `/` is the viewer.
 mv "$WT/index.json" "$WT/.index.json"
 if [ "$(probe "$NG_PORT" /)" = "$(probe "$NG_PORT" /client/viewer/index.html)" ]; then printf '  ok   %-38s %s\n' / "the viewer, with no index.json"
@@ -180,5 +197,5 @@ server=$(curl -sS -o /dev/null -D- "http://127.0.0.1:$NG_PORT/" | grep -i '^serv
 if [ "$server" = "nginx" ]; then printf '  ok   %-38s %s\n' "Server header" "$server"
 else printf '  MISS %-38s "%s", not "nginx"\n' "Server header" "$server"; fail=1; fi
 
-[ $fail -eq 0 ] && echo "equivalent on ${#PATHS[@]} paths, ${#HIDDEN[@]} hidden; the WASM client's build served; gzip, the CSP, the Server header and the PEM's chain hold" || echo "NOT equivalent"
+[ $fail -eq 0 ] && echo "equivalent on ${#PATHS[@]} paths, ${#HIDDEN[@]} hidden; the WASM client's build served; the code under its key; gzip, the CSP, the Server header and the PEM's chain hold" || echo "NOT equivalent"
 exit $fail

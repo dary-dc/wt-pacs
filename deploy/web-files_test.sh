@@ -14,4 +14,7 @@ missing=$(cd "$web" && find client -name '*.js' -o -name '*.html' | while read -
   done
 done)
 [ -z "$missing" ] || { echo "the web image misses a file its pages load (deploy/web-files.sh):"; echo "$missing"; exit 1; }
-echo "every module the web image's files name is in it"
+# Claim: no script names its code under /client/ but relative to itself, so the page's build key reaches all of it (nginx/client-key.sh).
+absolute=$(cd "$web" && grep -lE "[\"'\`]/client/" $(find client -name '*.js') || true)
+[ -z "$absolute" ] || { echo "these scripts name /client/, which the build key does not reach:"; echo "$absolute"; exit 1; }
+echo "every module the web image's files name is in it, and every script names its code relative to itself"

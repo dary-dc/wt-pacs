@@ -75,10 +75,10 @@ const DECODER_CODE = {
   digests: ["wasm/built/xxh3/xxh3.wasm"],
 };
 
-/** The viewer's code and the decoders the listed series name, as head.js preloads them for one. */
+/** The viewer's code and the decoders the listed series name, as head.js preloads them for one; paths under the client's root. */
 export function codeOf(metas) {
   const decoders = new Set(metas.flatMap((m) => [m.codec === "av1" ? "av1" : "htj2k", ...(m.digests ? ["digests"] : [])]));
-  return [...VIEWER_CODE, ...[...decoders].flatMap((d) => DECODER_CODE[d].map((f) => `decode/${f}`))].map((f) => `/client/${f}`);
+  return [...VIEWER_CODE, ...[...decoders].flatMap((d) => DECODER_CODE[d].map((f) => `decode/${f}`))];
 }
 
 /**
@@ -116,7 +116,7 @@ if (body) {
     };
     extras.hidden = false;
     draw(q);
-    for (const u of codeOf(metas)) fetch(u, { priority: "low" }).then((r) => r.arrayBuffer()).catch(() => {});
+    for (const u of codeOf(metas)) fetch(new URL(`../${u}`, import.meta.url), { priority: "low" }).then((r) => r.arrayBuffer()).catch(() => {});
   } catch (e) {
     body.textContent = `error: ${e.message}`;
   }

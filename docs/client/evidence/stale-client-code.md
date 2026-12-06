@@ -68,3 +68,93 @@ cold open, and one or more on a warm open. Not measured on the viewer: the cell 
      after every deploy, and free once warm. A structural change: the 11 absolute `/client/` specifiers in 3
      product modules and the page's 15 `/client/` references move under the key, in both servers, and in the equivalence check.
   3. Neither: a deploy waits a tenth of the build's age, or users clear their cache.
+
+## 2026-12-06: the options, and the build key built (on `claude/code-fresh`, not merged: the owner's choice)
+
+From `claude/release-2026-12-07` `972b5fe3b`. Sources read 2026-12-06: RFC 9111 (above), RFC 8246, nginx's
+`ngx_http_headers_module` and `ngx_http_sub_module` pages, `nginx/pkg-oss` at `2bd07c53` (`alpine/Makefile`).
+
+**The sources, verbatim.**
+
+* RFC 9111 §5.2.2.1: "The max-age response directive indicates that the response is to be considered stale after its
+  age is greater than the specified number of seconds."
+* RFC 8246 §2: "Clients SHOULD NOT issue a conditional request during the response's freshness lifetime (e.g., upon
+  a reload) unless explicitly overridden by the user (e.g., a force reload)."
+* nginx, `expires`: "The max parameter sets “Expires” to the value “Thu, 31 Dec 2037 23:55:55 GMT”, and
+  “Cache-Control” to 10 years."
+* nginx, `add_header`: "These directives are inherited from the previous configuration level if and only if there are
+  no add_header directives defined on the current level."
+* nginx, `sub_filter_last_modified`: "Allows preserving the “Last-Modified” header field from the original response
+  during replacement to facilitate response caching."; the module "is not built by default, it should be enabled
+  with the --with-http_sub_module configuration parameter". `pkg-oss`'s Alpine build passes `--with-http_sub_module`.
+* No service worker exists in the product (none registered under `client/`), so none can serve old code.
+
+**The options**, for a reader who opened the viewer before a deploy and opens it again after it. Round trips are
+*theory*, counted on the page's chain (page → its modules and preloads → the downloader worker → its transport module
+→ the decoder worker → its glue → its WASM; §Measured above: a worker's fetch revalidates a `no-cache` preload again).
+
+| option | warm open after the deploy | warm open, nothing deployed | nginx | dev server, build | how it fails |
+| --- | --- | --- | --- | --- | --- |
+| as today (heuristic) | 1 RTT (the page); **old code** up to a tenth of the build's age | 1 RTT | — | — | silently: the new page over old or mixed modules |
+| `no-cache` on everything | about 6 RTTs, changed files in full, the rest 304 | about 6 RTTs, all 304 | one line | `--revalidate` the default | never stale; every warm open pays the chain's round trips before the first picture |
+| `stale-while-revalidate` (RFC 5861) | 1 RTT, **old code once** | 1 RTT | one line | — | the first open after each deploy runs the old build, or a mix |
+| build key, kept for good | 1 RTT, then every file in full (a cold open's fetches, 1.4 MiB uncompressed) | 1 RTT | the key's lines, written at build | none | a tab open across the deploy that loads code late (the strip, the probe's reference, the WASM client) gets 404; loud |
+
+**Recommended and built: the build key**, the only option correct after every deploy that adds no round trip to a
+warm open; its price is the whole client fetched again after any deploy, as a first visit fetches it.
+
+* `deploy/nginx/client-key.sh` writes, in the image's build, `/etc/nginx/client-key.conf`: `/client/<key>/` aliased
+  to the code with `expires max`, and the page's `"/client/` rewritten to `"/client/<key>/` (`sub_filter`, HTML
+  only). The key is the first 16 hex digits of a SHA-256 over every file under `client/`. `expires`, not
+  `add_header`, so the server's isolation and CSP headers still reach the keyed files (the `add_header` quote above).
+  `immutable` is not sent: without it a reload may revalidate (304s), never run old code.
+* The product's scripts name their code relative to themselves (`viewer.js`'s imports, `head.js`'s transport and
+  decoder paths, the downloader's default transport, the list's prefetch), so the key on the page reaches every file
+  the chain loads.
+* The unkeyed `/client/` paths answer as before. The dev server and every lab host that loads the template without
+  that file are unchanged; a device round still passes `--revalidate`.
+
+**Tested** (this container: nginx 1.24 from Ubuntu, Playwright's Chromium, headless; the image itself not built here,
+no container runtime): `deploy/nginx/client-key.test.mjs` serves a page whose module starts a module worker whose
+import names the build, every file a month old; opens it, deploys a changed import, reopens it (`about:blank`, then
+the page) and reads the new build. Mutants, each failing it: the key not renewed by the deploy (reads the old build);
+the template's `include` dropped, which is today's nginx (reads the old build, so the stale case is shown on nginx as
+well as on the dev server). `deploy/check_equivalence.sh --local` compares the page without its key and checks a
+keyed module and WASM (same bytes, isolated, `max-age=315360000`) and another key (404); `web-files_test.sh` refuses a
+script naming `/client/` (mutant: one import made absolute again).
+
+**Not measured**: the round trips in the table, on the viewer. The cell is `lab/page-open/run.mjs`, cold and warm at
+`RTTS=40,80`, the three policies interleaved; the image's own `nginx -V`.
+
+### 2026-12-06: the page carries no validator of its file (the review's B1, fixed)
+
+CODE-FRESH-REVIEW (B1) found `client-key.sh` writing `sub_filter_last_modified on`. With it nginx keeps the page file's
+`Last-Modified` and a weak `ETag` of its mtime and size, and its not-modified filter answers a revalidation from those
+before the substitution runs. A deploy that changes the key but not the page file's bytes and mtime (an image that rebuilds
+only the WASM, *derived* by the review from `Containerfile` and `web-files.sh`) answers `304`, and the browser keeps the page
+naming the old key: the old code, the failure the key exists to prevent.
+
+* nginx, `sub_filter_last_modified` (<https://nginx.org/en/docs/http/ngx_http_sub_module.html>, read 2026-12-06): "Allows
+  preserving the “Last-Modified” header field from the original response during replacement to facilitate response
+  caching." Default: `off`.
+* **Chosen: `off`**, written explicitly. The other way, a validator that includes the key, needs an `ETag` set by hand
+  (`add_header`, which would drop the server's isolation headers at that level, quoted above) and still meets the file's
+  own `Last-Modified`; `off` is one word and nginx's default. With it the page is sent with neither `Last-Modified` nor
+  `ETag` (*measured*, below), so the browser has nothing to revalidate with and fetches it whole on every open.
+* **What a warm open's page now costs** (*measured*: this container's nginx 1.24, the release's real `client/` keyed by
+  `client-key.sh`, every file stamped one date, `curl` with `Accept-Encoding: gzip`, then a revalidation carrying the first
+  answer's validators):
+
+| page | before (`on`): the revalidation | now (`off`): every open |
+| --- | --- | --- |
+| `/` (`client/viewer/index.html`, 11 030 B, 18 names keyed) | `304`, 0 B of body | `200`, 3 346 B gzip |
+| `client/viewer/list.html` (1 793 B) | `304`, 0 B | `200`, 855 B gzip |
+
+  One request either way, so no round trip is added (*theory*). 3.3 KB is three TCP segments, inside a 10-segment initial
+  window (RFC 6928), so none on a new connection either (*derived*); at 1 Mbit/s it is about 27 ms of transfer, at
+  20 Mbit/s about 1.3 ms (*derived*: bytes over rate, headers left out).
+* **Tested**: `client-key.test.mjs` now stamps every file with one date across its two deploys, so the page file keeps its
+  bytes and mtime and only the key moves. With `on` it fails (`actual: 'one', expected: 'two'`); with `off` it passes;
+  with the line deleted (nginx's default) it passes; with the key held constant it fails. Fixtures: the test's scratch
+  site (a page, a module, a module worker and its import), nginx 1.24 (Ubuntu), headless Chromium from Playwright; the
+  image's nginx 1.29 (Alpine) not run, the viewer itself not opened.

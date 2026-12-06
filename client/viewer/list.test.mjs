@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import { codeOf, rowsOf, dialPort } from "./list.js";
+import { codeOf as underRoot, rowsOf, dialPort } from "./list.js";
 
 const exact = { modality: "MG", frameCount: 50, width: 2560, height: 3328, bitsStored: 10, signed: false, sourceFingerprint: "0123456789abcdef",
   digests: { algorithm: "xxh3-64", frames: Array(50).fill("fedcba9876543210") } };
@@ -56,6 +56,7 @@ assert.deepEqual(rows({ b1: { ...exact, sourceFingerprint: "aaaaaaaaaaaaaaaa" },
 /** A row without width, height or modality leaves those cells empty. */
 assert.deepEqual(rows({ s: { frameCount: 3 } })[0].about, ["", "3 frames", ""]);
 
+const codeOf = (metas) => underRoot(metas).map((f) => `/client/${f}`);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const read = (u) => fs.readFileSync(path.join(ROOT, u), "utf8");
 
@@ -79,9 +80,10 @@ function viewerGraph() {
 /** What head.js links for one series' metadata, run as the page runs it. */
 function headLinks(meta) {
   const links = [];
-  const document = { head: { append: (l) => links.push(l.href) }, createElement: () => ({}) };
+  const document = { head: { append: (l) => links.push(l.href) }, createElement: () => ({}), currentScript: { src: "https://host/client/viewer/head.js" } };
   const fetch = async (u) => ({ ok: true, json: async () => (u.endsWith("metadata") ? meta : {}) });
-  vm.runInNewContext(read("client/viewer/head.js"), { document, fetch, location: { search: "?series=s" }, URLSearchParams, Promise });
+  vm.runInNewContext(read("client/viewer/head.js"), { document, fetch, location: { search: "?series=s" }, URL, URLSearchParams, Promise });
+  document.currentScript = null;
   return new Promise((r) => setTimeout(() => r(links), 10));
 }
 

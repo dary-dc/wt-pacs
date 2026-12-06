@@ -6,7 +6,7 @@
 import { openCache } from "./cache.js";
 
 /** The transport is a seam: a third implementation plugs in here. docs/CLIENTS.md §The seam */
-const DEFAULT_TRANSPORT = "/client/transport/ts/dist/session.js";
+const DEFAULT_TRANSPORT = new URL("./ts/dist/session.js", import.meta.url).href;
 let TransportSession = null;
 
 /** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
