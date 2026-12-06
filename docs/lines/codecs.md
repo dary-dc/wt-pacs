@@ -52,7 +52,10 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
   (full screen, picture-in-picture) and E4 resting on a frame map measured wrong while playing; EXACT-SWAP-DESIGN-FIX carries them.
   Its fix (`docs/queue/EXACT-SWAP-DESIGN-FIX.md`, 12-06, `claude/us-element` `8da0c7bb1`, text only): E5 keeps the video in the page's
   box and ends the claim on picture-in-picture or the video's own full screen; E4 pauses and seeks before asking; A's colour
-  condition named; EXACT-SWAP-DESIGN-FIX-REVIEW next.
+  condition named.
+  Its fix's blind review (`docs/queue/EXACT-SWAP-DESIGN-FIX-REVIEW.md`, 12-06): B1, B2, M1-M6, N1, N2 closed, the quotes verbatim;
+  one new blocker, a pause or a seek the page did not start (the cine's stop, a media key) can leave the view of an exact frame up
+  while paused; EXACT-SWAP-DESIGN-FIX-2 carries it.
   Who writes the fragments (FMP4-WT, `claude/us-element` `bb5c22ce0`, headless, one clip): the client, provisional; its blind review
   found no blocker, three corrections owed to the evidence (`docs/queue/FMP4-WT-REVIEW.md`).
 
