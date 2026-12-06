@@ -183,7 +183,8 @@ say((await post("not a report")) === 204 && log().length === 1, "a body that is 
 say((await post(aReport('\\"}\\n{\\"forged\\":true'), { origin: PAGE.slice(0, -1) })) === 204 && log().length === 2
   && JSON.parse(JSON.parse(log()[1]).report).a.includes('"forged"'), "a report from the page's own origin with quotes and backslashes stays one line, escaped");
 const worst = `{"schema":2,${'"'.repeat(4 * 1024 - 13)}}`;
-say((await post(worst)) === 204 && log().length === 3, "the largest report the receiver keeps is kept");
+// Its own address: the page's three sends above spent most of 127.0.0.1's burst.
+say((await post(worst, { from: "127.0.0.199" })) === 204 && log().length === 3, "the largest report the receiver keeps is kept");
 const widest = log()[2].length + 1;
 say(widest <= 2 * 4 * 1024 + 64, `and its line is at most twice the cap: ${widest} bytes`);
 say((await fetch(`${PAGE}visit-report`)).status === 204 && log().length === 3, "a GET offers and keeps nothing");
