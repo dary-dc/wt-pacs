@@ -124,19 +124,26 @@ def series_claims(build, frames, meta, payloads, q, g, depth, lossy=None, source
 
 
 def stream_form(unit):
-    """(mono_chrome, color_range) of the unit's sequence header, read by the client's own parser."""
+    """(mono_chrome, color_range, primaries, transfer, matrix) of the unit's sequence header, read by the client's own parser."""
     js = ("import { readFileSync } from 'fs'; import { sequence } from './client/decode/av1-payload.js';"
-          "const s = sequence(new Uint8Array(readFileSync(0))); console.log(s.mono, s.range);")
+          "const s = sequence(new Uint8Array(readFileSync(0))); console.log(s.mono, s.range, s.cp, s.tc, s.mc);")
     r = subprocess.run(["node", "--input-type=module", "-e", js], input=unit, capture_output=True, cwd=ROOT, check=True)
     return tuple(int(v) for v in r.stdout.split())
 
 
 def grey8_claims(build, tmp, frames, exact):
-    """--grey8 420 codes 8-bit grey as 4:2:0 at full range, still close and not exact; 10-bit grey stays 4:0:0."""
+    """--grey8 420 codes 8-bit grey as 4:2:0 at full range with BT.709 written, lossy and lossless; still close and not exact;
+    10-bit grey stays 4:0:0."""
     meta, payloads = ingested(build, tmp / "s8", tmp / "s8-420", 8, 8, 2, "--grey8", "420")
     worst = series_claims(build, frames, meta, payloads, 8, 8, 8, source=exact)
     check(worst <= 255 / 100, f"8-bit 4:2:0 G 8: every frame within 1 % of the range, RMS (worst {worst:.2f})")
-    check(stream_form(unit(payloads[0])[0]) == (0, 1), f"8-bit --grey8 420: 4:2:0 at full range, got {stream_form(unit(payloads[0])[0])}")
+    bt709 = (0, 1, 1, 1, 1)
+    check(stream_form(unit(payloads[0])[0]) == bt709, f"8-bit --grey8 420: 4:2:0, full range, BT.709, got {stream_form(unit(payloads[0])[0])}")
+    lossless = tmp / "s8-420-lossless"
+    subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, tmp / "s8", lossless, "--codec", "av1", "--grey8", "420",
+                    "--jobs", "2"], check=True, capture_output=True)
+    form = stream_form(unit((lossless / "000.av1").read_bytes())[0])
+    check(form == bt709, f"8-bit --grey8 420 lossless: 4:2:0, full range, BT.709, got {form}")
     _, plain = ingested(build, tmp / "s8", tmp / "s8-400", 8, 8)
     check(stream_form(unit(plain[0])[0])[0] == 1, "8-bit by default: 4:0:0")
     _, ten = ingested(build, tmp / "s10", tmp / "s10-420", 8, 8, 2, "--grey8", "420")

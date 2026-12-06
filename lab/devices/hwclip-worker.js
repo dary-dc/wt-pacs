@@ -6,10 +6,13 @@ const WAIT_MS = 1000;
 const failure = (e) => ({ name: e?.name ?? typeof e, message: e?.message ?? String(e) });
 const RGB_AT = { RGBA: 0, RGBX: 0, BGRA: 2, BGRX: 2 };
 
-/** The frame's luma as 8-bit samples (R where the engine converted to RGB) and its chroma's largest step from 128, null if unread. */
-async function planes(frame) {
+/**
+ * The frame's luma as 8-bit samples (R where it was read as RGB), its chroma's largest step from 128 (null if read as RGB), and
+ * the format it was read back in: its own, or RGBA when `rgba` forces it or the engine's own cannot be read.
+ */
+async function planes(frame, rgba) {
   const w = frame.visibleRect.width, h = frame.visibleRect.height;
-  const own = frame.format && (frame.format in RGB_AT || /^(I420|NV12)/.test(frame.format));
+  const own = !rgba && frame.format && (frame.format in RGB_AT || /^(I420|NV12)/.test(frame.format));
   const options = own ? {} : { format: "RGBA" };
   const buf = new Uint8Array(frame.allocationSize(options));
   const layout = await frame.copyTo(buf, options);
@@ -28,7 +31,7 @@ async function planes(frame) {
       }
     }
   }
-  return { as, luma, chroma };
+  return { readback: as, luma, chroma };
 }
 
 function decoder(config, onFrame, events) {
@@ -40,7 +43,7 @@ function decoder(config, onFrame, events) {
 const chunk = (data, key, k, periodUs) => new EncodedVideoChunk({ type: key ? "key" : "delta", timestamp: k * periodUs, data });
 
 /** Every frame decoded in order, each waited for (WAIT_MS at most): its format, ms from decode() to output, luma and chroma. */
-async function exactness(clip, config) {
+async function exactness(clip, config, rgba) {
   const events = [], frames = clip.units.map(() => null), sent = [];
   let colorSpace = null;
   let wake = () => {};
@@ -48,7 +51,7 @@ async function exactness(clip, config) {
     const i = Math.round(frame.timestamp / clip.periodUs);
     const ms = performance.now() - sent[i];
     if (i === 0) colorSpace = frame.colorSpace?.toJSON?.() ?? null;
-    planes(frame).then((p) => { frames[i] = { i, format: frame.format, ms, ...p }; },
+    planes(frame, rgba).then((p) => { frames[i] = { i, key: i % clip.g === 0, format: frame.format, ms, ...p }; },
       (e) => { frames[i] = { i, format: frame.format, ms, error: failure(e) }; })
       .finally(() => { frame.close(); wake(); });
   }, events);
@@ -63,10 +66,10 @@ async function exactness(clip, config) {
   return { frames: frames.map((f, i) => f ?? { i, missing: true }), events, colorSpace };
 }
 
-/** The clip `loops` times, frame k fed at t0 + k periods from a timer: each frame's feed and output, ms after its own slot. */
+/** The clip `loops` times, frame k fed at t0 + k periods from a timer: each frame's feed and output, ms after its own slot, and its key flag. */
 async function paced(clip, config, loops) {
   const n = clip.units.length, total = n * loops, period = clip.periodUs / 1000;
-  const events = [], fed = new Array(total).fill(null), out = new Array(total).fill(null);
+  const events = [], fed = new Array(total).fill(null), out = new Array(total).fill(null), keys = [];
   const vd = decoder(config, (frame) => {
     const k = Math.round(frame.timestamp / clip.periodUs);
     out[k] = performance.now();
@@ -77,7 +80,8 @@ async function paced(clip, config, loops) {
     const wait = t0 + k * period - performance.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     fed[k] = performance.now();
-    vd.decode(chunk(clip.units[k % n], (k % n) % clip.g === 0, k, clip.periodUs));
+    keys[k] = (k % n) % clip.g === 0;
+    vd.decode(chunk(clip.units[k % n], keys[k], k, clip.periodUs));
   }
   const end = t0 + (total + 2) * period + WAIT_MS;
   while (out.some((t, k) => t === null && fed[k] !== null) && performance.now() < end && !events.length) {
@@ -85,17 +89,17 @@ async function paced(clip, config, loops) {
   }
   if (vd.state !== "closed") vd.close();
   const at = (t, k) => (t === null ? null : t - t0 - k * period);
-  return { periodMs: period, fedMs: fed.map(at), outMs: out.map(at), events };
+  return { periodMs: period, fedMs: fed.map(at), outMs: out.map(at), keys, events };
 }
 
-self.onmessage = async ({ data: { clip, acceleration, loops } }) => {
+self.onmessage = async ({ data: { clip, acceleration, loops, rgba } }) => {
   const row = { acceleration, wallStart: Date.now() };
   try {
     const config = { codec: codecString(sequence(new Uint8Array(clip.units[0]))), codedWidth: clip.width, codedHeight: clip.height,
       hardwareAcceleration: acceleration, optimizeForLatency: true };
     row.config = config;
     row.supported = (await VideoDecoder.isConfigSupported(config).catch((e) => ({ error: failure(e) }))).supported ?? null;
-    const pass = await exactness(clip, config);
+    const pass = await exactness(clip, config, rgba);
     Object.assign(row, { colorSpace: pass.colorSpace, events: pass.events });
     row.paced = await paced(clip, config, loops);
     const frames = pass.frames;

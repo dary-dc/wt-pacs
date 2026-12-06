@@ -4,6 +4,8 @@ const ROUNDS = Number(q.get("rounds") ?? 8);
 const LOOPS = 3;
 const RUN_MS = 120000;
 const MUTATE = q.get("mutate");
+// ?readback=rgba reads every frame as RGBA: the control that the RGB path reads R = Y before a hardware RGB frame counts.
+const RGBA = q.get("readback") === "rgba";
 // The dry run may stand another acceleration in for the hardware arm, to exercise the judging; the rows name it.
 const HARDWARE = q.get("hardware") ?? "prefer-hardware";
 const ORDER = [HARDWARE, "prefer-software", "prefer-software", HARDWARE];
@@ -26,20 +28,28 @@ function run(clip, acceleration) {
     const t = setTimeout(() => (w.terminate(), resolve({ row: { acceleration, error: { name: "hung", message: `no answer in ${RUN_MS} ms` } }, frames: [] })), RUN_MS);
     w.onmessage = ({ data }) => (clearTimeout(t), w.terminate(), resolve(data));
     w.onerror = (e) => (clearTimeout(t), w.terminate(), resolve({ row: { acceleration, error: { name: "worker error", message: e.message } }, frames: [] }));
-    w.postMessage({ clip, acceleration, loops: LOOPS });
+    w.postMessage({ clip, acceleration, loops: LOOPS, rgba: RGBA });
   });
 }
 
-/** `got` against `want`, sample by sample; ?mutate=plane flips one sample of `got` first, so every judged frame must read off. */
+/** Y as a conversion that takes full range for limited range gives it: (Y - 16) x 255 / 219, rounded and clamped. */
+const expanded = (y) => Math.min(255, Math.max(0, Math.round(((y - 16) * 255) / 219)));
+
+/**
+ * `got` against `want`, sample by sample; ?mutate=plane flips one sample of `got` first, so every judged frame must read off.
+ * A frame off by exactly the limited-range expansion everywhere says so.
+ */
 function judge(got, want) {
   const g = MUTATE === "plane" ? got.slice() : got;
   if (MUTATE === "plane") g[1] ^= 1;
-  let differing = 0, maxDiff = 0;
+  let differing = 0, maxDiff = 0, expansion = g.length === want.length;
   for (let k = 0; k < want.length; k++) {
     const e = Math.abs(g[k] - want[k]);
     if (e) { differing++; maxDiff = Math.max(maxDiff, e); }
+    if (g[k] !== expanded(want[k])) expansion = false;
   }
-  return { exact: differing === 0 && g.length === want.length, differing, maxDiff };
+  const exact = differing === 0 && g.length === want.length;
+  return { exact, differing, maxDiff, limitedRange: !exact && expansion };
 }
 
 /**
@@ -47,12 +57,14 @@ function judge(got, want) {
  * software run (itself the reference, not judged), only where its chroma is all 128 (R = Y holds only there);
  * ?mutate=chroma reads every chroma off by one.
  */
-function judgeRound(form, runs, source) {
+function judgeRound(form, runs, source, n) {
   const chroma = (f) => (MUTATE === "chroma" && Number.isInteger(f?.chroma) ? f.chroma + 1 : f?.chroma);
   const reference = runs[1];
   return runs.map(({ row, frames }, k) => {
     if (form === "V") row.referenceArm = reference.row.acceleration;
-    row.frames = frames.map(({ luma, ...f }) => {
+    // A run that stopped early, or never answered, misses the frames it did not return.
+    const all = Array.from({ length: n }, (_, i) => frames[i] ?? { i, missing: true });
+    row.frames = all.map(({ luma, ...f }) => {
       const out = { ...f, chroma: chroma(f) };
       if (!luma || (form === "V" && runs[k] === reference)) return out;
       if (form === "L") return { ...out, judged: true, ...judge(luma, source[f.i]) };
@@ -69,7 +81,7 @@ async function main() {
   const ua = navigator.userAgentData;
   const high = ua ? await ua.getHighEntropyValues(["model", "platformVersion", "fullVersionList"]).catch(() => null) : null;
   await post("env", { userAgent: navigator.userAgent, uaData: high, cores: navigator.hardwareConcurrency, mutate: MUTATE,
-    hardwareArm: HARDWARE, rounds: ROUNDS, loops: LOOPS });
+    hardwareArm: HARDWARE, readback: RGBA ? "RGBA" : "own", rounds: ROUNDS, loops: LOOPS });
   for (const c of clips) {
     const all = c.forms.includes("L") ? await bytes(`/hwclip/source/${c.name}`) : null;
     const size = c.width * c.height;
@@ -84,7 +96,7 @@ async function main() {
           say(`${c.name} ${form} round ${r + 1}/${ROUNDS} run ${k + 1}/4 ${acceleration}`);
           runs.push(await run({ ...clip, units: clip.units.map((u) => u.slice(0)) }, acceleration));
         }
-        const rows = judgeRound(form, runs, source);
+        const rows = judgeRound(form, runs, source, c.frames);
         for (const [k, row] of rows.entries()) await post("run", { clip: c.name, form, round: r, run: k, ...row });
       }
     }

@@ -20,8 +20,12 @@ python3 lab/av1/fetch_data.py lab/av1/data.json "$DATA" "$@"
 python3 lab/devices/hwclip.py forms "$BUILD" "$DATA" "$OUT/forms" "$@"
 probe() { python3 lab/devices/hwclip.py run "$device" "$OUT/$1" "$OUT/forms" "$DATA" "${@:3}" --rounds "$2" --query "$query" && python3 lab/devices/hwclip.py read "$OUT/$1" --expect "$expect"; }
 
-echo "?mutate first: every judged frame must read not exact before the run counts"
-query=mutate=plane expect=plane probe mutate 1 "$1"
+# The dry run stands no-preference in for the hardware arm, so the controls judge frames on both arms there too.
+stand=$([[ $device == dry ]] && echo "&hardware=no-preference" || true)
+echo "?readback=rgba first: every software L frame read as RGBA must be exact before a hardware RGB frame counts"
+query="readback=rgba$stand" expect=rgba probe rgba 1 "$1"
+echo "?mutate=plane: every judged frame, on both arms, must read not exact before the run counts"
+query="mutate=plane$stand" expect=plane probe mutate 1 "$1"
 if [[ $device == dry ]]; then
   query="mutate=chroma&hardware=no-preference" expect=chroma probe chroma 1 "$1"
   query=hardware=no-preference expect=software probe software 2 "$@"

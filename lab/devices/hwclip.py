@@ -3,7 +3,7 @@
 
 usage: hwclip.py forms BUILD DATA FORMS CLIP...        each clip's L and V forms, through ingest_coded.py
        hwclip.py run phone|dry OUT FORMS DATA CLIP... [--rounds N] [--query Q]
-       hwclip.py read OUT [--expect phone|software|plane|chroma]
+       hwclip.py read OUT [--expect phone|software|plane|chroma|rgba]
 """
 import argparse
 import glob
@@ -198,6 +198,13 @@ def late(paced):
     return out
 
 
+def keys_as_exactness(run):
+    """The paced run marks unit k key exactly where the exactness pass marks unit k mod n."""
+    frames, keys = run.get("frames", []), (run.get("paced") or {}).get("keys", [])
+    marks = [f.get("key") for f in frames]
+    return None in marks or all(key == marks[k % len(marks)] for k, key in enumerate(keys))
+
+
 def verdict(runs, log_lines):
     """Protocol A's verdict for one form of every clip: the rounds that were hardware, exactness, the late count, latency."""
     by_round = {}
@@ -220,8 +227,11 @@ def verdict(runs, log_lines):
         pooled = [x for v in paced.values() for x in v]
         out[name] = dict(
             runs=len(rs), errors=sum(1 for r in rs if r.get("error") or r.get("events")),
-            formats=sorted({str(f.get("format")) for f in frames}), missing=sum(1 for f in frames if f.get("missing")),
+            formats=sorted({str(f.get("format")) for f in frames}), readbacks=sorted({str(f.get("readback")) for f in frames if "readback" in f}),
+            missing=sum(1 for f in frames if f.get("missing")), unread=sum(1 for f in frames if f.get("error")),
             judged=len(judged), exact=sum(1 for f in judged if f["exact"]), notJudged=sum(1 for f in frames if f.get("judged") is False),
+            limitedRange=sum(1 for f in judged if f.get("limitedRange")),
+            keysAsExactness=all(keys_as_exactness(r) for r in rs),
             chromaNotNeutral=sum(1 for f in frames if (f.get("chroma") or 0) > 0),
             largestChromaStep=max((f.get("chroma") or 0 for f in frames), default=0),
             late=sum(x["late"] for x in pooled), fedLate=sum(x["fedLate"] for x in pooled), paced=len(pooled),
@@ -231,13 +241,19 @@ def verdict(runs, log_lines):
             decoders=sorted({d for r in rs for d in r["decoders"]}),
             colourSpaces=sorted({json.dumps(r.get("colorSpace"), sort_keys=True) for r in rs}),
             referenceArms=sorted({str(r.get("referenceArm")) for r in rs}))
-    h = out["hardwareArm"]
+    h, sw = out["hardwareArm"], out["software"]
+    lost = h["missing"] + h["unread"] + sw["missing"] + sw["unread"]
+    off = h["judged"] - h["exact"]
     if not hw:
         out["verdict"] = "no hardware round"
+    elif lost:
+        out["verdict"] = f"incomplete: {h['missing'] + sw['missing']} frames missing, {h['unread'] + sw['unread']} not read back"
     elif not h["judged"]:
         out["verdict"] = "unresolved: no frame judged"
-    elif h["exact"] < h["judged"]:
-        out["verdict"] = f"not exact: {h['judged'] - h['exact']} of {h['judged']} judged frames off"
+    elif off and h["limitedRange"] == off:
+        out["verdict"] = f"read as limited range: {off} of {h['judged']} judged frames off by exactly the range expansion"
+    elif off:
+        out["verdict"] = f"not exact: {off} of {h['judged']} judged frames off ({h['limitedRange']} by the range expansion)"
     elif h["late"] <= h["paced"] / 100:
         out["verdict"] = "yes"
     else:
@@ -263,13 +279,22 @@ def expect(summary, kind):
     forms = summary["forms"]
     every = lambda f: forms[f]["hardwareArm"]["judged"] + forms[f]["software"]["judged"]
     exact = lambda f: forms[f]["hardwareArm"]["exact"] + forms[f]["software"]["exact"]
+    arms = lambda f: (forms[f]["hardwareArm"], forms[f]["software"])  # noqa: E731
     claims = {"every form ran, with no page error": summary["end"] and "error" not in summary["end"] and set(forms) == {"L", "V"}}
     if kind == "software":
         claims["every frame of both forms judged and exact"] = all(every(f) and exact(f) == every(f) and not forms[f]["hardwareArm"]["notJudged"] for f in forms)
+        claims["no frame missing or not read back"] = all(not a["missing"] and not a["unread"] for f in forms for a in arms(f))
         claims["V's chroma read neutral in every software frame"] = forms["V"]["software"]["chromaNotNeutral"] == 0
         claims["V's reference is a software run"] = forms["V"]["hardwareArm"]["referenceArms"] == ["prefer-software"]
+        claims["no paced frame fed late"] = all(a["paced"] and not a["fedLate"] for f in forms for a in arms(f))
+        claims["the paced runs mark keys where the exactness pass does"] = all(a["keysAsExactness"] for f in forms for a in arms(f))
     if kind == "plane":
-        claims["?mutate=plane: every judged frame not exact"] = all(every(f) and exact(f) == 0 for f in forms)
+        claims["?mutate=plane: frames judged on both arms, every one not exact"] = all(
+            a["judged"] and not a["exact"] for f in forms for a in arms(f))
+    if kind == "rgba":
+        s = forms["L"]["software"]
+        claims["?readback=rgba: every software L frame read as RGBA, judged and exact"] = (
+            s["readbacks"] == ["RGBA"] and s["judged"] and s["exact"] == s["judged"] and not s["missing"] and not s["unread"])
     if kind == "chroma":
         claims["?mutate=chroma: no V frame judged, so V is unresolved"] = forms["V"]["hardwareArm"]["judged"] == 0 and forms["V"]["hardwareArm"]["notJudged"] > 0
     if kind == "phone":
@@ -293,7 +318,7 @@ def main():
     r.add_argument("--query", default="")
     d = sub.add_parser("read")
     d.add_argument("out", type=Path)
-    d.add_argument("--expect", choices=["phone", "software", "plane", "chroma"])
+    d.add_argument("--expect", choices=["phone", "software", "plane", "chroma", "rgba"])
     a = p.parse_args()
     if a.step == "forms":
         forms(a.build, a.data, a.out, a.clips)
@@ -305,7 +330,8 @@ def main():
             h, sw = v["hardwareArm"], v["software"]
             print(f"{form}: {v['verdict']} ({v['hardwareRounds']} of {v['rounds']} rounds hardware; {v['counted']})")
             for name, x in (("hardware arm", h), ("software arm", sw)):
-                print(f"  {name}: {x['runs']} runs, {x['exact']}/{x['judged']} judged exact, {x['notJudged']} not judged, "
+                print(f"  {name}: {x['runs']} runs, {x['exact']}/{x['judged']} judged exact ({x['limitedRange']} off by the range expansion), "
+                      f"{x['notJudged']} not judged, {x['missing']} missing, {x['unread']} not read back, read as {x['readbacks']}, "
                       f"{x['late']}/{x['paced']} late ({x['fedLate']} fed late), formats {x['formats']}, decoders {x['decoders']}, "
                       f"decode ms {x['decodeMs']}, first {x['firstDecodeMs']}, colour {x['colourSpaces']}")
         if a.expect:

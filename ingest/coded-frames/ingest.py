@@ -128,6 +128,10 @@ def frame_digest(px, wide):
     return xxhash.xxh3_64_hexdigest(np.ascontiguousarray(px, dt).tobytes())
 
 
+# Chromium converts full-range 4:2:0 with no colour description to RGB as limited range: docs/av1/payload-format.md §8-bit grey as 4:2:0
+GREY420 = ["--color-primaries=bt709", "--transfer-characteristics=bt709", "--matrix-coefficients=bt709"]
+
+
 def encoder_args(preset, representation, depth, layout):
     kind, _, n = preset.partition(":")
     speed = ["--cpu-used=0"] if kind == "cpu0" else (["--allintra"] if kind == "allintra" else []) + [f"--cpu-used={n}"]
@@ -138,7 +142,7 @@ def encoder_args(preset, representation, depth, layout):
         args += ["--tune-content=screen", "--sb-size=64"]
     # Identity under BT.709 primaries and the sRGB transfer is AV1's RGB signal: WebCodecs reports no matrix.
     rgb = ["--color-primaries=bt709", "--transfer-characteristics=srgb", "--matrix-coefficients=identity"]
-    return args + {"400": ["--monochrome"], "420": [], "444": rgb}[layout]
+    return args + {"400": ["--monochrome"], "420": GREY420, "444": rgb}[layout]
 
 
 def write_y4m(path, frames, depth, layout):
@@ -263,7 +267,7 @@ def lossy_args(q, g, depth, layout):
     return ["--ivf", "--disable-warning-prompt", "--good", "--cpu-used=6", "--threads=1", "--passes=1", "--tune=psnr", "--end-usage=q",
             f"--cq-level={q}", f"--min-q={q}", f"--max-q={q}", "--deltaq-mode=0", "--aq-mode=0",
             "--denoise-noise-level=0", "--lag-in-frames=0", "--auto-alt-ref=0", *group,
-            *(["--monochrome"] if layout == "400" else []), "--profile=0", f"--bit-depth={depth}", f"--input-bit-depth={depth}"]
+            *(["--monochrome"] if layout == "400" else GREY420), "--profile=0", f"--bit-depth={depth}", f"--input-bit-depth={depth}"]
 
 
 def cut(s):
