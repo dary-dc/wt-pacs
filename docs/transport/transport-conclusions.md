@@ -788,6 +788,12 @@ through the trait. What a switch must carry:
 
 #### The deciding fact: the loss mix, and how to get it
 
+* **Why the mix decides, from the RFCs** (read 2026-12-06): a loss-based controller cannot tell corruption from a
+  queue, "TCP makes the "safe" choice and assumes that the losses are due to congestion" (RFC 3155 §2.1; RFC 3819
+  §8.5.3: "a "fact of life" that must be accepted"). Links that retransmit on their own, 802.11 among them (RFC 3819
+  §8.1), turn most corruption into delay instead: "The loss rate of IP packets is low due to the ARQ, but the recovery
+  at the link layer appears as delay jitter to the higher layers" (RFC 3481 §2.5, of 2.5G/3G). So on the target's
+  Wi-Fi the losses that remain may be mostly queues, or may not: the RFCs predict the direction, not the share.
 * **The server sees the downlink itself.** The round trip it samples on every acknowledgement includes the downlink's
   queue, and a recording wrapper sees `now`, `sent`, `RttEstimator::get`, `conservative` and `min` on every ACK and
   every congestion event. So "the round-trip trend before each loss" needs no client half for the fill's direction.
@@ -2144,12 +2150,14 @@ draft.
 | the same canary with `--enable-features=EnableWebTransportDraft07` | as above | draft-02, draft-07 | not offered | **draft-07, frame exact, 3/3 by net log** |
 | Firefox 157.0.1 (release) | neqo v0.31.1 (`965bea0`) | draft-02 only (`0x2b603742`) | offered (`0x1d`), not required of the server | draft-02 |
 | Firefox 160.0a1 (nightly, build 20261010192814); 158 (release branch) and 159 (beta) carry v0.31.1 and v0.32.0 | neqo v0.32.0 (`28cacc8`) | draft-02 only | offered, not required | draft-02 |
-| Safari 26.4 and later | WebKit `56118d9`: the protocol is Apple's Network.framework, closed | not readable; WebKit sets `wt-available-protocols` and the initial stream limits, names from draft-13 on | not readable | **not measured**: no WebKit runs in a container ([`../CLIENTS.md`](../CLIENTS.md) §On WebKit) |
+| Safari 26.4 and later | WebKit `56118d9`: the protocol is Apple's Network.framework, closed | not readable; WebKit sets `wt-available-protocols` and the initial stream limits, names from draft-13 on; *second-hand* (h2o PR 3657, 2026-10-15): the draft-07 to -14 SETTINGS, `0xc671706a` and `0x14e9cd29` | not readable | **not measured**: no WebKit runs in a container ([`../CLIENTS.md`](../CLIENTS.md) §On WebKit); the server sends `0xc671706a`, so such a Safari finds a shared setting (*derived*, 2026-12-06) |
 
-**Where each engine is going.** The IETF draft is at -16 (2026-07-06, in WG last call): the server sends
-`SETTINGS_WT_ENABLED` (`0x2c7cf000`, a codepoint per draft until the RFC, §7.1), the CONNECT carries `:protocol:
-webtransport-h3`, and *both* ends must offer an empty `reset_stream_at` (`0x1d`, draft-ietf-quic-reliable-stream-reset-11,
-frame `0x24`). *Chromium:* no change between stable and canary, and no public date found (Chromium's tracker not
+**Where each engine is going.** The IETF draft is at -17 (2026-11-02, in WG last call): the server sends
+`SETTINGS_WT_ENABLED` (`0x20b8933b`, a codepoint per draft until the RFC, §7.1, each side sending one per draft it
+speaks and the highest shared one chosen), the CONNECT carries `:protocol: webtransport-h3`, and *both* ends must offer an empty `reset_stream_at` (`0x1d`, draft-ietf-quic-reliable-stream-reset-11,
+frame `0x24`). *Corrected 2026-12-06 (row WT-STATUS,
+[`evidence/webtransport-status.md`](evidence/webtransport-status.md)), was "at -16 (2026-07-06)" and `0x2c7cf000`,
+the codepoint of -15 and -16 that -17 replaced.* *Chromium:* no change between stable and canary, and no public date found (Chromium's tracker not
 searched). *Firefox:* neqo's branch `users/jesup/ietf_draft_15_support` (`c3d983e`, 2026-09-03, 42 commits not on
 `main`) speaks draft-15, accepts draft-07, and stops recognising draft-02 by design (its test
 `legacy_draft02_webtransport_setting_is_not_recognised`); Bugzilla 1981483 (the meta, no milestone) and 2033974 say
@@ -2175,7 +2183,7 @@ Chromium 1 472, the server 1 472, Firefox none (the default, 65 527).
 **Proposed, not built: what following draft-15 or later needs.** (1) quinn-proto: `reset_stream_at`, the transport
 parameter and the frame, sent for a uni stream reset after its header so the header still arrives — the change that
 matters, since a browser that requires it of the server cannot be met any other way. (2) wtransport: send
-`0x2c7cf000`, read the client's draft codepoints and keep the highest shared per connection, accept `webtransport-h3`
+the draft's own `SETTINGS_WT_ENABLED` codepoint (`0x20b8933b` for -17), read the client's draft codepoints and keep the highest shared per connection, accept `webtransport-h3`
 when draft-15 is chosen; keep `0x2b603742` and `0xc671706a` beside them while any browser needs them. (3) Leave the
 per-session flow-control SETTINGS (`0x2b61`, `0x2b64`, `0x2b65`) unsent, so only quinn's windows bound a session (§9
 item 1). Each is upstream work in quinn and wtransport, or a patch here in the shape of `patches/`. Not measured: the
