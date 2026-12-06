@@ -262,3 +262,47 @@ worse than P's only where (1) shows frames twice.
 hold, the extra packets are explained; if R shows no frames twice, or they explain under half its extra packets, the
 reading is refuted and said so. A wire change is the owner's (Amendment 10): the result is a recommendation, with
 what each arm would let the code remove.
+
+### Results (2026-12-06, *measured*)
+
+Rows [`rows-1206.jsonl`](../../../lab/ask-bound/rows-1206.jsonl) (216 visits, none void) and
+[`rows-1206-deep.jsonl`](../../../lab/ask-bound/rows-1206-deep.jsonl) (27, one void); `node lab/ask-bound/summary.mjs`
+gives `summary-1206.txt` and `summary-1206-deep.txt` there. Medians, ratio to P, the noise rule's call.
+
+| form, cell | jump: P ms, R, W | fill: P ms, R, W | relay packets: P, R, W |
+| --- | --- | --- | --- |
+| LTE J1 | 1 598, ×0.46, ×0.61 | 5 562, ×0.49, ×0.61 | 8 373, ×0.72, ×0.77 |
+| LTE J3 | 2 366, ×0.47, ×0.60 | 8 611, ×0.59, ×0.67 | 10 490, ×0.78, ×0.84 |
+| LTE F | — | 2 488, tie, tie | 5 187, ×1.00, ×1.00 |
+| LOSS J1 | 9 899, ×0.15, ×0.28 | 17 330, ×0.48, ×0.57 | 7 715, ×0.49, ×0.58 |
+| LOSS J3 | 12 502, ×0.26, ×0.35 | 22 534, ×0.60, ×0.69 | 9 833, ×0.60, ×0.67 |
+| LOSS F | — | 11 747, tie, tie | 5 180, ×1.00, ×1.00 |
+| DEEP18 J1 (P, AA, R only) | 3 329, ×0.62 | 5 628, **×1.099 worse** | 7 784, ×1.079 |
+
+AA within 3.5 % of P everywhere; the first picture a tie for every arm in every cell. R against W directly: the
+jump ×0.53-0.79, the fill after it ×0.80-0.87, F ×0.98-1.03.
+
+**Why ranked streams cost the fill on a deep queue: not frames sent twice.** DEEP18 J1 reproduces PR 473's cost (fill
+×1.099; 8 398 against 7 784 packets, PR 473 8 392 against 7 783) with **no frame written twice** in any of its visits;
+predictions (1) to (3) are refuted. The server's log shows the cause, the same in every visit: on the shared stream the
+opening fill stops at Chromium's 6 MiB stream credit, 14 frames (6 446 965 B) handed to quinn before the jump; with a
+stream a frame each frame has its own credit, so the whole opening run, 16 frames (7 378 024 B), is handed over. The
+jump ends the fill, but on ranked streams the two frames already handed over still go out, below the asks, though
+nobody wants them any more: 931 059 B, which the relay's extra 951 221 B match. Their floor is 931 059 B ÷ 18 Mbit/s
+= 0.41 s (*derived*) against the 0.56 s measured; the rest is likely the extra overflow drops behind the 800 ms queue
+(2 007 against 1 720, *measured*, the excess not attributed). On LTE and LOSS the credit no longer binds by the jump on
+LTE, and on LOSS the shared stream's 6 MiB sits ahead of the ask, so there R sends fewer packets than P, not more.
+Why PR 473's 6 MiB send window (A6) did not remove the cost is **not measured** here.
+
+**Ranked streams against the send window that follows cwnd** (prediction (4) held): both beat today on every jump
+and every fill after one on LTE and LOSS, F ties; R beats W on both, because W still puts cwnd plus two of the largest
+frames ahead of an ask. What each would let the code remove (*a recommendation; a wire change is the owner's*):
+**R** removes the shared stream with its 6 MiB wait ahead of an ask, and with it `StreamMode`, `--stream-mode`,
+`--ask-stream-priority` and the send-window lever (PR 473: −380 lines in the server), at the cost above; resetting the
+ended fill's streams that are not yet sent would remove that cost too, untested, and needs the client to accept a reset
+stream for a frame it has forgotten. **W** removes nothing: it adds a call before each frame to today's shape and
+keeps the shared stream's ordering; ASKAHEAD measured its fill worse at 103 Mbit/s.
+
+**Scope.** One 4-vCPU cloud container, headless Chromium, software decode; the userspace relay's forms assumed, not a
+radio; `dbts_b1-q8-g8` (23.2 MB, 50 frames) only, no ultrasound clip; the client of `claude/release-2026-12-04`; W not
+run on DEEP18 nor anything at 103 Mbit/s; the protocol written by the session that ran it.
