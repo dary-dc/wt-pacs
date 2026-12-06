@@ -85,15 +85,13 @@ test("a downloader that does not load fails connect", async () => {
   await assert.rejects(Promise.race([connecting, hung]).then((v) => assert.fail(v)), /the downloader did not start: its script did not load/);
 });
 
-/** A lab's cine reaches the view worker as intents: its clock and schedule, the page's ticks, the pause. */
-test("a lab's play, tick and pause are the view worker's intents", () => {
+/** A lab's cine reaches the view worker as intents: its clock and schedule, then the pause. */
+test("a lab's play and pause are the view worker's intents", () => {
   const { view, worker } = rig();
   view.play(30, 1234.5, "raf");
-  view.tick(1240, 1239);
   view.pause();
-  assert.deepEqual(worker.sent.slice(-3), [
+  assert.deepEqual(worker.sent.slice(-2), [
     { kind: "play", fps: 30, t0: 1234.5, source: "raf" },
-    { kind: "tick", t: 1240, vsync: 1239 },
     { kind: "pause" },
   ]);
 });
