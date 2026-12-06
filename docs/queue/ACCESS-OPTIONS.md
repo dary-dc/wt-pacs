@@ -1,8 +1,44 @@
-state: started
+state: done
 started: 2026-12-06 02:21 UTC
-heartbeat: 2026-12-06 02:21 UTC
+heartbeat: 2026-12-06 02:23 UTC
 by: Ls5T6UmA
-outputs: this file (options and a recommendation; nothing built)
+outputs: this file (claude/work-ledger): the options, their sources and a recommendation for V0. Nothing built, no PR, nothing merged; no adoption (coordination.md §Decisions this week unchanged).
 ## Resume
-Claimed. Next: read docs/adr/serving-by-uid.md §9, README §Purpose, the series index and the session path in server/src, deploy/; gather the sources; write §Options here.
+Done. Read at `claude/release-2026-12-07` `972b5fe3b`. No line doc owns endpoint security, so none was touched; ACCESS-OPTIONS-REVIEW is next.
+
+## What exists today (read at the source, `972b5fe3b`)
+
+* `docs/adr/serving-by-uid.md` §9 item 6: "**Authorization:** who may open a series. Not designed; default: none, as today, on a host only the hospital's network reaches."
+* `README.md` §Purpose: "Outside it: who may open a study, the PCS's real output, operations, …"
+* Two doors, held by two programs. **The page and the series' metadata** come from nginx (`deploy/nginx/wt-pacs.conf.template`): `/series/index.json` lists every id, and `/series/<id>/metadata` and `/wt/<id>/dev-transport.json` answer for anyone. **The frames** come from `series-server` on 4433 (UDP for WebTransport, TCP for `?client=ws`), dialled directly: `deploy/compose.yml` "nginx is not in the transport's path and cannot be", `deploy/Containerfile:2` "nginx has no QUIC upstream". So **anything in front of the page protects nothing on 4433**: a client that knows the address and an id reads the series.
+* `server/src/transport/server.rs:288-314`: the session's URL (path and query) is read **before** `accept`, `store_for` checks it and a refusal is accept-then-close with a code (ADR §9 item 5). The query already carries `digest=` and `ask=`, so a check on a query value costs no new round trip and fits the refusal path that exists. `log_series_refusal` logs the whole URL (`server.rs:381-388`): a secret in the query would be logged.
+* The viewer fetches the metadata and `dev-transport.json` in parallel before it dials (`client/viewer/viewer.js:90`); the session URL is built in `client/transport/ts/session.ts:37`.
+
+## Sources, verbatim
+
+* WebTransport, W3C Candidate Recommendation Snapshot, 30 July 2026 (fetched 2026-12-06): the request has "credentials mode is "omit""; §14.2: "neither [WEB-TRANSPORT-HTTP3] nor [WEB-TRANSPORT-HTTP2] send cookies or support HTTP authentication or caching invalidation mechanisms."; §14.3: "Allowing the server to filter connections based on the origin of the resource originating the transport session. The Origin header field on the session establishment request carries this information."; `WebTransportOptions.headers`: "Optionally, a Headers object, an object literal, or an array of two-item arrays to set the request header list to use when establishing a WebTransport session." with "Note: Headers are subject to Fetch's forbidden request-header restrictions." Which browsers ship `headers`: **not checked**.
+* RFC 6455 §10.5: "The WebSocket server can use any client authentication mechanism available to a generic HTTP server, such as cookies, HTTP authentication, or TLS authentication."
+* nginx `ngx_http_secure_link_module`: "used to check authenticity of requested links, protect resources from unauthorized access, and limit link lifetime." `ngx_http_auth_request_module`: "client authorization based on the result of a subrequest. If the subrequest returns a 2xx response code, the access is allowed." `ngx_http_auth_basic_module`: "Access can also be limited by address, by the result of subrequest, or by JWT." Whether the pinned `nginx:1.29-alpine` is built with the first two: **not checked** (no docker in this session).
+
+## The options (cost to the first picture is *theory*: round trips added to an open, the link already in hand)
+
+| option | protects | does not protect | first picture | server / deploy change |
+|---|---|---|---|---|
+| A. none, on a private network only (VPN, the hospital's LAN, a firewall allowlist) | everything, at the network | nothing inside the network; a phone on home Wi-Fi needs the VPN on | 0 per open; a VPN tunnel adds its own overhead to every packet (not measured here; it would move the transport numbers) | none; the host's network (local, the owner's) |
+| B. one shared secret in the session URL (`?key=`) and on nginx's paths | the frames and metadata from anyone without the secret | no expiry, no per-person or per-series scope, no revocation but rotating it for all; leaks through logs and history | 0 (a compare before `accept`) | server: one query check, its refusal code, the URL logged without it; nginx: one check |
+| C. a signed, expiring link: HMAC-SHA256 over (series id, expiry) with a key the host and the server share, issued by the host that lists the series | one series until a time; the list too if it is a link of its own | a link forwarded before it expires; revocation is the expiry or a key change | 0 (one HMAC before `accept`, microseconds, *theory*); the page reads `exp`/`sig` from its own URL and passes them to the metadata fetch and the dial it already makes | server: verify on both wires before `accept`, a refusal code ("link expired" the page can name); nginx: `secure_link` is MD5, so either the server's HMAC is matched by an nginx check written for it or the metadata moves behind the server's check; an issuer: a script of a few lines the owner runs |
+| D. the deployment's own login in front of the page (`auth_basic`, `auth_request` to a login service) | the page and metadata | **not the frames**: WebTransport sends no cookies and no HTTP authentication (quoted above), so 4433 stays open; it needs B or C behind it for the transport, the token handed to the page by the logged-in host | the login's redirects at the first visit (a person's time, many round trips), then 0 with a cookie; the token for 4433 costs 0 if it rides a response already fetched, +1 RTT if fetched apart | nginx config plus a login service, and C or B on the server |
+| E. `Origin` checked on the session (ENDPOINT-ORIGIN, already a row) | other pages in a visitor's browser | any non-browser client, which sets `Origin` as it likes; it is a defence beside an option, not one | 0 | ENDPOINT-ORIGIN |
+| F. a token in the `headers` option instead of the query | as B or C, and kept out of URL logs | as B or C; WebSocket's browser API has no header option, so `?client=ws` still needs the query | 0 | as B or C; browser support **not checked** |
+
+Client TLS certificates: no source found on WebTransport with a client certificate in a browser, so not listed.
+
+## Recommendation for V0 (*provisional*: the host and who reads on it are the owner's open question)
+
+**C, the signed expiring link, with E beside it, and A wherever the host allows it.** C is B's cost (one check before `accept`, no round trip) with an expiry and one series per link, and it needs no login system: the owner runs a script that prints a link. It covers the only door that matters, 4433, which a login in front of the page (D) cannot reach. B is the smallest step if V0 must ship before an issuer exists; D is for after V0, with C under it. Whatever is chosen: the secret leaves the URL logs (`log_series_refusal`, nginx's access log) and `/series/index.json` is no longer public.
+
 ## Result
+
+ACCESS-OPTIONS done (nothing built). Who may open a series is undesigned today, and the important fact is structural: the frames come from `series-server` on 4433, which no web login can stand in front of, because nginx cannot proxy QUIC and the WebTransport standard sends no cookies and no HTTP authentication (§14.2, quoted). So a page login alone leaves every series readable to anyone who knows the address and an id. Six options were compared above: a private network, a shared secret, a signed expiring link, a login in front of the page, the `Origin` check, and a token in the WebTransport `headers` option. Their cost to the first picture is *theory*: none of them adds a round trip once the link is in hand, because the server already reads the session URL before accepting it. The recommendation, provisional until the owner names the host and its readers, is a signed link that expires, checked by the server before it accepts a session on either wire, with the `Origin` check beside it and a private network where possible. Fixtures: none, since nothing was measured. Not checked: whether browsers ship `headers`, and whether the pinned nginx image has `secure_link`/`auth_request`.
+
+**For the owner, in plain words:** today anyone who can reach your box and guess a series' name can watch it, and putting a password on the web page would not change that, because the images travel on a separate channel that browsers do not send passwords on. The simplest fix that works is a link that carries a signature and an end date: you run a small command to make a link for a series, send it, and the server refuses anyone without a valid, unexpired link. It costs the reader no waiting. **Decision for the owner:** C (recommended), B (simplest, no expiry), or A only (keep it off the internet).
