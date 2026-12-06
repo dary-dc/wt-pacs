@@ -7,6 +7,14 @@ outputs: findings here (no blocker); claude/us-element unchanged at 697fef318; n
 Done 2026-12-06 16:49 UTC. Nothing to resume. US-PROTOCOL-COPIES is due (no blocker open); it carries findings 1 and 5 onto the page it amends,
 and the line `docs/lines/codecs.md`'s "Its review owed" (this review: no blocker, five findings).
 ## Result
+1. **No blocker.** BROWSER-DRAWN's rows re-run identical (*measured*); its quotes verbatim at their sources; its ranking and "the DBT
+   view stays on `copyTo`" stand. Five findings below, none blocking: a mislabelled cell (the element's 10-bit "measured" is the
+   readback's limit), WebGPU's headless refusal is general (any frame), the mutant guards `exact` only, the CSS clamp, and how
+   US-PROTOCOL-COPIES should time the `texImage2D` arm.
+2. The branch's gate stops at a personal path from an earlier row (`lab/element/colour.sh:8`); with it patched locally the rest is
+   green, 55 steps.
+
+## Findings
 **No blocker** (reviewed `claude/us-element` 77a1113a9 and 697fef318, BROWSER-DRAWN's two commits; nothing changed on the branch).
 Confirmed (*measured*, this session): `drawn.mjs` re-run on freshly built clips, its summary identical line for line to the committed
 one (Chromium 158.0.8127.88); the float16 canvas is float (`getContextAttributes().colorType` "float16", 0.50049 written and read back
