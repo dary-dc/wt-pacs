@@ -10,7 +10,7 @@ const check = (ok, what) => {
 };
 const refusal = (opts) => DownloaderClient.connect("https://x.invalid/", "ab", { port: refused, ...opts }).then(() => "started", (e) => e.message);
 /** A port whose first message fails: a start that reaches it gets as far as starting the downloader. */
-const refused = { postMessage: () => { throw new Error("start posted"); }, terminate() {} };
+const refused = { postMessage: (m) => { if (m.kind === "start") throw new Error("start posted"); }, terminate() {} };
 
 globalThis.crossOriginIsolated = true;
 // A group length must be a whole number of at least one frame.
@@ -22,7 +22,8 @@ check(/frameCount/.test(await refusal({ groupLength: 4 })), "groupLength 4 witho
 globalThis.crossOriginIsolated = false;
 check(/cross-origin isolated/.test(await refusal({})), "a page not cross-origin isolated is refused");
 // Undecoded bytes need no shared memory: that start gets as far as starting the downloader.
-check(/start posted/.test(await refusal({ decode: false })), "decode: false is not refused for isolation");
+const isolated = await Promise.race([refusal({ decode: false }), new Promise((r) => setTimeout(() => r("no start in 1 s"), 1000))]);
+check(/start posted/.test(isolated), `decode: false is not refused for isolation (${isolated})`);
 
 /** The page acknowledges every frame it is handed, and reports an unreadable delivery with its decoder's id. */
 async function acksAndUnreadable() {
