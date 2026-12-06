@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 08:16 UTC
-heartbeat: 2026-12-06 08:16 UTC
+heartbeat: 2026-12-06 08:18 UTC
 by: MXRfYxXG
-outputs: claude/delete-fill-cancel (from claude/release-2026-12-04 abc59e2c7)
+outputs: claude/delete-fill-cancel cbe09b522 (probe commit)
 ## Resume
-Claimed. Next: read docs/queue/V0-INVENTORY.md section 2 item 2, branch claude/delete-fill-cancel from origin/claude/release-2026-12-04, delete the fill cancel from the product modules, run scripts/gate.sh, write what broke.
+Done: cbe09b522 on claude/delete-fill-cancel deletes fill, cancel, cfg.fill, the generation counter (downloader, consumer, decoder, av1 chain check by index alone). Running: scripts/gate.sh (full) to see what breaks. Next: record breakage per test, decide per test (delete if it tests fill/cancel itself; port to want if it tests something else through fill), docs/ARCHITECTURE.md messages table, lab callers listed. Commands: git fetch origin claude/delete-fill-cancel; scripts/gate.sh.
 ## Result
