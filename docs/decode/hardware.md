@@ -1491,3 +1491,81 @@ Chromium at tag 157.0.8103.79, each file's sha256 prefix: `third_party/blink/ren
 (`42ce4b58fdae`) and `.h` (`d3f9239fcdb5`, these three read 2026-12-06 for the review's findings); `media/base/media_switches.cc` (`08f2faab9844`); `media/filters/dav1d_video_decoder.cc`
 (`15616209a729`); `third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc` as §21.1. Android `frameworks/base`
 at `1cdfff555f4a`, `media/java/android/media/MediaCodec.java` (`c050d29a2ad4`).
+
+## 23. The DBT view through the phone's hardware decoder, tried, 2026-12-06
+
+*A lab arm, its pre-registered phone cells and a headless dry run (software only); nothing run on a phone, nothing in the
+product. Labels as §20 (S, D, M, T). Row DBT-HW-TRY, on the owner's word that the hardware view is tried (§21.4).*
+
+**The question.** On the Galaxy S23, does `dbts_b1`'s view, coded as the hardware takes it, decode in hardware, how fast a
+slice alone (latency) and how many slices a second with the queue full (rate), and how many of its 1 024 levels does our
+window and level keep when the frame is drawn into a half-float texture? Latency and rate are quoted apart (`CLAUDE.md`
+§Measurement).
+
+**The arm** (`lab/devices/`): `make_dbt_units.py` writes the view's 10-bit 4:2:0 neutral-chroma form (§20.4's settings: Q 8,
+G 1, aomenc 3.15.1, chroma 512 at full range, each slice decoded back by dav1d 1.5.4 and refused unless its chroma is all
+512): `full`, the view's own 2560 × 3328 (level 5.0, codec `av01.0.12M.10.0.110.01.01.01.1`), and `crop`, a centre
+1920 × 1080 of each slice (level 4.0, `av01.0.08M.10…`), the 1080p every Android AV1 hardware decoder must take (§20.2). The
+codec string is the stream's own (`client/decode/av1-payload.js`). `hwdbt.html` and `hwdbt.js` decode under
+`prefer-hardware` and `prefer-software`; each frame is drawn by WebGL2 `texImage2D` into an `RGBA16F` texture (`HALF_FLOAT`,
+the path that kept 1 024 levels, §21.1, §22.1 step 10c), and our window is read from that texture: R × 1 023 rounded to a
+code, looked up in the painter's own table (`client/paint/voi.js` `windowTable`). `hwdbt.mjs` holds the order and the
+arithmetic; `hwdbt_log.py` attributes the device log's decoder names to runs.
+
+### 23.1 What theory predicts, before any run (T)
+
+| quantity | hardware | software | refuted if |
+| --- | --- | --- | --- |
+| size | every slice of both sizes decodes, `format` `RGBA` (§19.1) | every slice, `I420P10`, luma equal to dav1d's | hardware refuses `full` (then level 5.0 is declared, not served) or `crop` (then not even 1080p); a hardware run's frames come out `I420P10` (then it was not hardware) |
+| latency, `output` at depth 1, `full` | 7–39 ms (§22.2's a 3–8 ms, b 0.5–3.65 ms/MP at 8.52 MP) | 85–181 ms (§22.2: a under 2 ms, b 10–21 ms/MP) | hardware's paired difference to software is not below 0 in every round (the weaker prediction: §20.5) |
+| latency, `output`, `crop` | 4–16 ms (the same lines at 2.07 MP) | 21–45 ms | as `full` |
+| `draw` into `RGBA16F` | a GPU copy: under 1 ms/MP, so under about 10 ms at `full` (§22.2) | an upload of CPU planes: above hardware's | hardware `draw` above software's at the same size |
+| rate, `fill3`, `full` | 32–234 slices a second, the codec's declared rate shared by its instances (§20.3) | 17–25 (§20.3, three decoders) | three hardware instances give under twice three software decoders (§21.2's margin) |
+| rate, `fill1` against `fill3` | about equal: one codec's rate, shared (T) | `fill3` above `fill1` | hardware `fill3` above 1.5 × its `fill1` (then instances add rate) |
+| depth, hardware frame | more than 256 distinct levels in the texture, none rounding off by 3 codes or more against the view's luma (§19.1: at most 2.61) | 256 or fewer (as headless, §21.1) | hardware 256 or fewer at either size; software more than 256 (then the cloud's 256 were SwiftShader's) |
+| the narrow window's greys | more than half the greys the exact slice shows in it | about a quarter (8 bits, §20.3) | hardware a quarter or fewer |
+
+### 23.2 The protocol (pre-registered 2026-12-06 by row DBT-HW-TRY; run by a local session with the phone)
+
+* **Phone and browser**: the Galaxy S23 of §19, Chrome as installed (the page records its user agent), screen on, the page in
+  front, on battery, after five minutes idle; the battery's temperature before and after.
+* **Units**: all 50 slices of `dbts_b1` at both sizes (`make_dbt_units.py BUILD SETDIR`, no `--slices`); the depth slice is
+  slice 25, its exact samples and its view's luma shipped with the units.
+* **Arms and order**: `prefer-hardware` and `prefer-software`, `optimizeForLatency` on as the product; 8 rounds; each round
+  visits every (size, kind) cell, rotated by the round, A B B A, A the hardware arm in even rounds; a fresh decoder (or three)
+  a run. Kinds: **latency** (one slice in flight: each `decode()` to its `output` timed, then the frame's `draw` timed, then
+  for the software frame its luma checked against dav1d's; slice 0's output kept apart as the decoder's first), **fill1** and
+  **fill3** (all 50 slices queued at once on one decoder, or dealt in turn over three; frames closed at `output`; slices a
+  second from the first `decode()` to the last `output`). Before any timed run each size is decoded and drawn once from each
+  arm (texture and context made).
+* **Each latency run's depth read**, after slice 25's timed draw: the texture read back as floats (× 1 023), its distinct
+  levels and its |Δ| against the exact slice and the view's luma (bins: rounds to the same code, one off, more; the largest;
+  the mean signed Δ); then two windows of the painter's table drawn from the texture and read as bytes against the same table
+  applied to the exact slice: `wide` (centre 512, width 1 024) and `narrow` (width 64 at the median of the exact slice's samples above 0, the tissue's; the background is 0), their
+  distinct greys against the exact slice's.
+* **Checks**: every software slice's luma against dav1d's XXH3-64 (a mismatch voids the run); each row's `format` per run;
+  the device log per run (`hwdbt_log.py`: decoder names whose epoch time falls inside a run, both clocks the phone's).
+* **Reading**: per arm and size the median and quartiles of `output`, `draw` and the first decode, and of each fill; per
+  round, hardware minus software (each arm's two runs averaged), its median and its range over the 8 rounds. A prediction is
+  **held** when the range over rounds lies inside its band, **refuted** when it lies wholly past its bound, **undecided**
+  otherwise. Latency and rate are read apart and never divided into each other.
+* **Commands** (the owner's machine, the phone on USB; `BUILD` from `ingest/tools.sh`, the set from `lab/av1/fetch_data.sh dbts_b1`):
+
+  ```bash
+  python3 lab/devices/make_dbt_units.py ingest/.build lab/av1/data/dbts_b1
+  export DEVICES_TOKEN=$(head -c 24 /dev/urandom | base64 | tr -d '/+=')
+  mkdir -p /tmp/hwdbt && python3 lab/devices/collector.py --studies /tmp/hwdbt --wt /tmp/hwdbt --out /tmp/hwdbt/rows --host 127.0.0.1 --port 8765 &
+  adb reverse tcp:8765 tcp:8765 && adb logcat -c && adb shell dumpsys battery | grep temperature
+  adb shell am start -a android.intent.action.VIEW -d "http://localhost:8765/?t=$DEVICES_TOKEN" com.android.chrome
+  # the runner page opens and sets the cookie; touch nothing on it, then:
+  adb shell am start -a android.intent.action.VIEW -d "http://localhost:8765/lab/devices/hwdbt.html?rounds=8" com.android.chrome
+  # wait for "done" on the page (theory: 15-30 min), then:
+  adb logcat -v epoch -d > /tmp/hwdbt/logcat.txt && python3 lab/devices/hwdbt_log.py /tmp/hwdbt/rows/rows-*.jsonl /tmp/hwdbt/logcat.txt
+  adb shell dumpsys battery | grep temperature; adb reverse --remove tcp:8765
+  ```
+
+  The rows land in `/tmp/hwdbt/rows/rows-DATE.jsonl`: a `start` row, one `round` row a round, and the `summary`. If the
+  logcat buffer is too small for the run, `adb logcat -G 16M` before `adb logcat -c`.
+* **What it decides**: whether the hardware view is fast enough at the view's size, and deep enough in our window, to build
+  as the DBT view's path on the phones that take it, with software kept as every phone's fallback. The build is the owner's
+  call on this evidence (Amendment 23).

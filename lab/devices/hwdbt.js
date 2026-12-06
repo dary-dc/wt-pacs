@@ -226,7 +226,7 @@ async function load() {
   return index.sizes.map((s) => {
     const slices = s.slices.map((x) => ({ ...x, data: blob.slice(x.offset, x.offset + x.bytes) }));
     const exact = samples(s.depth.exact, s.width * s.height);
-    const mid = exact.slice().sort()[exact.length >> 1];
+    const tissue = exact.filter((v) => v > 0).sort(), mid = tissue[tissue.length >> 1];
     const windows = { wide: { center: 512, width: 1024 }, narrow: { center: mid, width: 64 } };
     for (const w of Object.values(windows)) Object.assign(w, tableTexture(w.center, w.width));
     return { ...s, slices, exact, view: samples(s.depth.view, s.width * s.height), windows,
