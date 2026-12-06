@@ -21,7 +21,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
-use tracing::{info, warn};
+use tracing::{debug, info, warn};
 use wtransport::endpoint::IncomingSessionFuture;
 use wtransport::{quinn, Identity, VarInt};
 
@@ -120,8 +120,14 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
             incoming = endpoint.accept() => incoming.context("the QUIC endpoint stopped")?,
             () = &mut stop => break,
         };
-        let Some(admitted) = sessions.admission.admit(incoming.remote_address().ip()) else {
-            info!(peer = %incoming.remote_address(), "session refused: the admission bound is reached");
+        let peer = incoming.remote_address();
+        if !incoming.remote_address_validated() && sessions.admission.crowded(peer.ip()) {
+            debug!(%peer, "session asked to prove its address: the server is crowded");
+            incoming.retry().expect("an Incoming whose address is not validated may retry");
+            continue;
+        }
+        let Some(admitted) = sessions.admission.admit(peer.ip()) else {
+            debug!(%peer, "session refused: the admission bound is reached");
             incoming.refuse();
             continue;
         };
@@ -2126,7 +2132,9 @@ mod tests {
     async fn the_half_rtt_flight_fits_what_a_client_keeps_undecrypted() {
         const DIALS: usize = 40;
         let fx = Fixture::new(1);
-        let server = tokio::spawn(run_server(fx.config()));
+        // Each relayed dial's session is held to the idle timeout; crowded, the server would answer with a Retry.
+        let uncrowded = AdmissionLimits { max_sessions_per_address: 4 * DIALS, ..AdmissionLimits::default() };
+        let server = tokio::spawn(run_server(ServeConfig { admission: uncrowded, ..fx.config() }));
         until_bound(fx.port, Duration::from_secs(5)).await;
         let mut flights = Vec::new();
         for _ in 0..DIALS {

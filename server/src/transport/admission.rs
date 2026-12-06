@@ -49,6 +49,14 @@ impl Admission {
         Self(Arc::new(Inner { limits, open: Mutex::default() }))
     }
 
+    /// Half of either bound is taken: a dial whose address is not proved must prove it before
+    /// it takes a place. docs/WIRE.md §How many sessions a server admits
+    pub(super) fn crowded(&self, peer: IpAddr) -> bool {
+        let open = self.0.open.lock().expect("admission lock");
+        let from_client = open.by_client.get(&client_of(peer)).copied().unwrap_or(0);
+        open.in_all >= self.0.limits.max_sessions / 2 || from_client >= self.0.limits.max_sessions_per_address / 2
+    }
+
     /// A place for a session from `peer`, or `None` when either bound is reached.
     pub(super) fn admit(&self, peer: IpAddr) -> Option<Admitted> {
         let client = client_of(peer);
@@ -118,6 +126,20 @@ mod tests {
         assert!(gate.admit(ip("203.0.113.1")).is_none(), "a session past the bound in all was admitted");
         drop(first);
         assert!(gate.admit(ip("203.0.113.1")).is_some(), "an ended session's place was not given back");
+    }
+
+    /// **A server is crowded once half of either bound is taken**, in all or from one client,
+    /// and no longer once a place is given back.
+    #[test]
+    fn half_of_either_bound_taken_is_crowded() {
+        let gate = admission(4, 2);
+        let first = gate.admit(ip("192.0.2.1"));
+        assert!(gate.crowded(ip("192.0.2.1")), "half of one client's bound taken was not crowded");
+        assert!(!gate.crowded(ip("192.0.2.2")), "another client was crowded by the first one's session");
+        let _second = gate.admit(ip("198.51.100.1"));
+        assert!(gate.crowded(ip("192.0.2.2")), "half of the bound in all taken was not crowded");
+        drop(first);
+        assert!(!gate.crowded(ip("192.0.2.1")), "a place given back left the server crowded");
     }
 
     /// **An IPv6 host is one client across its /64**, and an IPv4 address mapped by a dual-stack

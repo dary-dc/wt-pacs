@@ -25,7 +25,7 @@ use tokio_tungstenite::tungstenite::handshake::server::{Request, Response};
 use tokio_tungstenite::tungstenite::protocol::{CloseFrame, WebSocketConfig};
 use tokio_tungstenite::tungstenite::{self, Message};
 use tokio_tungstenite::WebSocketStream;
-use tracing::{info, warn};
+use tracing::{debug, info, warn};
 
 type Socket = WebSocketStream<TlsStream<TcpStream>>;
 
@@ -110,7 +110,7 @@ pub(super) async fn serve(listener: TcpListener, tls: TlsAcceptor, sessions: Ses
             }
         };
         let Some(admitted) = sessions.admission.admit(peer.ip()) else {
-            info!(%peer, "WebSocket session refused: the admission bound is reached");
+            debug!(%peer, "WebSocket session refused: the admission bound is reached");
             continue;
         };
         let (tls, sessions) = (tls.clone(), sessions.clone());
