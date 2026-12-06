@@ -51,8 +51,13 @@ async fn probe(args: Args) -> Result<()> {
     let endpoint = quinn::Endpoint::client((Ipv4Addr::UNSPECIFIED, 0).into())?;
     let server = SocketAddr::from((Ipv4Addr::LOCALHOST, args.port));
     let handshake = endpoint.connect_with(config, server, "localhost")?;
-    match tokio::time::timeout(Duration::from_millis(args.timeout_ms), handshake).await {
-        Ok(connection) => connection.context("handshake").map(drop),
+    let answered = async {
+        handshake.await.context("handshake")?.close(quinn::VarInt::from_u32(0), b"");
+        endpoint.wait_idle().await;
+        Ok(())
+    };
+    match tokio::time::timeout(Duration::from_millis(args.timeout_ms), answered).await {
+        Ok(result) => result,
         Err(_) => bail!("no handshake in {} ms", args.timeout_ms),
     }
 }
