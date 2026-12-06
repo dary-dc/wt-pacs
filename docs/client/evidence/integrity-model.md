@@ -354,6 +354,8 @@ one case; it is named in §9 and built nowhere.
 
 ## 8 · Cells the fault bench could run (for the next queue)
 
+Run 2026-12-06, cells 1, 2, 3, 6 and 12, the rest named with why: [`../../adr/exactness-in-production.md`](../../adr/exactness-in-production.md) §8, *The fault bench's cells*.
+
 Each on `lab/faultbench/` as it stands (one fault on one frame, the real server, the product's downloader and
 decoder), on the cloud's hosts unless said. A prediction is this model's, written before any run.
 

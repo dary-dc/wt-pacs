@@ -486,6 +486,53 @@ WebKit) and records which rung of the ladder catches it and what it costs; the s
 coded bytes on read, timed against today's send path (queue row 51's harness); and the report endpoint, once the
 owner's choices below are made.
 
+### The fault bench's cells, run 2026-12-06
+
+*Row FAULT-BENCH (`claude/work-ledger:docs/queue-2026-11-30.md`, Amendment 5), a session that wrote neither the cells
+nor their order.* The cells and their predictions (2026-11-22, read on `claude/unified` `4a2b4277f`) are
+[`../client/evidence/integrity-model.md`](../client/evidence/integrity-model.md) §8; the order and the `VOID` rule,
+`claude/page-runs:docs/reviews/page-runs.md` §6.4. Run on `main` `ab2cc0fb0` with lab code only
+([`../../lab/faultbench`](../../lab/faultbench/README.md)); raw rows in `lab/faultbench/rows/2026-12-06/`.
+
+**Fixtures and limits.** HTJ2K: six copies of the contract's 160×160 16-bit `grey-16` frame; AV1: the optimized golden
+payloads `g8 g10 s11 s13 c8 g9`; the viewer cells on the HTJ2K series with lab metadata (window 32768/65536, slope 1,
+`MONOCHROME2`, 16 bits). Synthetic frames, no clinical series, no pair (so no *lossless unavailable* state). One 4-core
+cloud container, headless Chromium 158, SwiftShader, the real server on loopback; **no Firefox** in the container, no
+WebKit, no GPU, no phone. Every cell is a function cell (what the page shows), two rounds each, rotated; the CPU guard
+of the `VOID` rule was not instrumented, and the one time read (cell 2) differs by two orders.
+
+**Found before any counted row: the bench had rotted.** On `main` every decoder worker it starts crashes, control
+included (`rot-before.jsonl`, 0 of 5 frames delivered): `decoder.js` now imports `./frame-buffer.js`, which the bench
+did not link. Behind that, `fault.js` still read the codec modules' old arguments and `r.sab`, so `sample` and
+`sample-always` would have flipped nothing; restored to that form (the mutant), the bench reports both faults as
+exact frames on HTJ2K and WebCodecs (`mutant-old-signature.jsonl`). No gate step runs the bench, so nothing caught it.
+
+| cell | fault | predicted (2026-11-22) | seen (**measured**, Chromium 158, 2 rounds unless said) | verdict |
+| ---: | --- | --- | --- | --- |
+| — | the October faults, again | the October table | identical, all three paths (`base-r0`, `base-r1`); the control 6/6 exact in every visit | holds |
+| 1 | one coded byte flipped on every decode | caught; second decode fails; withheld | decodes without error on all three paths; caught; second decode equally wrong; **marked *NOT EXACT* and painted**, not withheld | caught: holds; withheld: refuted, *mark* is still what is built |
+| 1, 2 | the same, and a short frame, with the coded bytes hashed first (arm `coded`, not built) | named *bytes* | failed by name, "the bytes, not the decoder", before any decode, all faults and paths | holds |
+| 2 | half the bytes and no answer | today two 10 s deadlines; hashed first, one hash | today failed by name at **20.13–20.17 s**; hashed first at **0.13–0.17 s** from the fill's start, when the healthy frames arrive | holds |
+| 3 | one digit: slope 1→4, window centre 32768→38768, `MONOCHROME2`→`MONOCHROME1` | a wrong picture, every mark green | each a different picture from the base, no mark, no error, status *exact 6* | holds |
+| 3 | `bitsStored` 16→18 | a wrong picture | the base picture: the viewer reads `bitsStored` only to size its memory window (`controller.js` `memoryWindow`) | refuted for the paint |
+| 3 | frame 0's digest, first digit | the frame withheld | the right picture, painted under *NOT EXACT — htj2k gave …, not …* | refuted: marked, not withheld |
+| 6 | each state reached, both modes | rows 5 and 7 read as a failed check; row 8 the previous frame's picture | exact: no mark; failed twice: *NOT EXACT*, painted; no digest: *no digest*; **refused: the canvas cleared** (0 lit pixels), the mark cleared, the status line's error names the frame | row 8 refuted (fixed since); 5, 7 not run (no pair) |
+| 6 | frame 2 owed and not yet decoded (a hang; per-frame windows tell the frames apart, 1 round) | — (not a cell) | for the 20 s before it fails, the canvas shows **frame 1's picture under *frame 3 of 6***, no mark; then cleared | new: see below |
+| 12 | a frame refused on every decode, 22 steps on and off it, fill and on demand | asked once after each failure, never stopping | **decoded once**, withheld for the session, never asked again (a hang: twice, the downloader's one re-send of a lost frame, then withheld) | refuted: fixed since (`store.js` `withheld`, `controller.js` `refused`) |
+
+**Not run, and why.** 4 (a stale texture), 5 (frame *j* handed on as *i*) and 7 (a sample flipped after the check): the
+frames are held and painted inside the view worker, and no lab seam reaches there; injecting them is product code.
+8 (a re-ask after a coded-digest mismatch) and 10 (the pair as second path): neither is built. 9 (the read-back's cost):
+a SwiftShader rig not built here; its number would not be a device's. 11: not the cloud's (a hardware AV1 decoder,
+Safari).
+
+**What it adds.** The model's three defects of 11-22 on the client are gone from `main`: a refused frame is no longer
+asked again, and a withheld one clears the canvas. What stands: every damaged display parameter but `bitsStored` paints
+a wrong picture with no mark (the metadata digest, model §7, is the check that would close it); a damaged digest or
+damaged coded bytes are shown marked, not blocked; and a frame not yet arrived leaves the previous slice's picture under
+the new slice's number with nothing to say so, here for the 20 s of two deadlines (`controller.js` `repaint`, which paints
+only a held or withheld frame). Whether a slice owed should show *not ready* is a product question, not a fault.
+
 ## Built · 2026-10-09
 
 *Queue row 88, EXACT.*
