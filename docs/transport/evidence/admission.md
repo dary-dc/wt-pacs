@@ -74,6 +74,65 @@ handshake.
 under 1. Nothing is claimed about the lock under a flood of dials, about a real link, or about where a host runs out
 of memory or descriptors; the thousand-stalled-sessions run of §9 item 9 would size the in-all number.
 
+## Fix 2026-12-06: places for unproved addresses (queue row ENDPOINT-ADMISSION-FIX)
+
+The review found the bound counting a session at its first Initial, before its address is proved, and holding the place
+to the handshake's end: four relays each forwarding one client Initial and nothing after held a four-place server for
+quinn's 30 s idle timeout (*measured* by the review, loopback). RFC 9000 §8 (fetched 2026-12-06): "a packet is sent to
+a server with spoofed source address information that identifies a victim"; §8.1.2: "Upon receiving the client's
+Initial packet, the server can request address validation by sending a Retry packet (Section 17.2.5) containing a
+token".
+
+**Sources** (quinn 0.11.11 `src/incoming.rs`, quinn-proto 0.11.18, the lock file's versions, read 2026-12-06):
+`Incoming::retry`, "Respond with a retry packet, requiring the client to retry with address validation", "Errors if
+`may_retry()` is false."; `remote_address_validated`, "This means that the sender of the initial packet has proved that
+they can receive traffic sent to `self.remote_address()`." and "If `self.remote_address_validated()` is false,
+`self.may_retry()` is guaranteed to be true."; `ServerConfig::with_crypto`, "Uses a randomized handshake token key",
+which the server already uses, so nothing is configured; a retry token lives 15 s (`retry_token_lifetime`, "Defaults to
+15 seconds").
+
+**Built** (`claude/endpoint-admission`, from `680dd09d0`): once half of either bound is taken (`Admission::crowded`, in
+all or from the dial's client key), an `Incoming` whose address is not validated is answered with `retry` and takes no
+place; its retried Initial is validated and admitted or refused as before. Options left: retry always (one round trip
+more on every first picture, against `README.md` §Purpose); take the place at the handshake's end (a refused dial then
+costs a TLS handshake). A refusal now only reaches a proved address, so it stays at `info`; a retry logs nothing.
+
+**Tests and mutants.** `silent_initials_do_not_lock_out_an_honest_dial` (`server.rs`) fails on `680dd09d0` with
+`CONNECTION_REFUSED` and passes on the fix; `half_of_either_bound_taken_is_crowded` (`admission.rs`). Seven mutants, each
+killed: no retry; retry even a validated dial; the threshold at the bound, not half; `>=` made `>` in all and per
+client; `||` made `&&`; crowded keyed by the raw address, not the /64. `the_half_rtt_flight_fits_what_a_client_keeps_undecrypted`
+raises its per-address bound: its 40 relayed dials each leave a session held to the idle timeout, so from the 33rd the
+server was crowded and answered with a Retry its relay does not parse. Server suites: 159+7+1, `telemetry` 162+7+1,
+`lab-levers` 166+7+1.
+
+**On the wire** (*measured*, loopback, a UDP relay classing the server's datagrams by their first byte): three
+`cold_open` dials, three Retry packets at `--max-sessions 1` (half the bound is zero places, so always crowded), none
+at the defaults. **In a browser** (*measured*, headless Chromium 158, debug build, `probe.cjs` unchanged at one place
+an address, so every dial was asked to retry; [`lab/admission/results-2026-12-06-fix/probe.txt`](../../../lab/admission/results-2026-12-06-fix/probe.txt)):
+the first and the third WebTransport open, the second is refused with the same "Opening handshake failed.", the
+WebSocket closes 1006: the page sees what it saw before.
+
+**The cost** (*measured*; [`lab/admission/cell.sh`](../../../lab/admission/cell.sh), rows in
+[`lab/admission/results-2026-12-06-fix/cell.tsv`](../../../lab/admission/results-2026-12-06-fix/cell.tsv)): release builds
+of the parent `680dd09d0` and the tip `2e119a6b4`, 20 quadruples parent / tip / tip crowded / parent again, the order
+reversed every other quadruple, 40 cold opens a run, one session at a time, `us_cine_smoke` frame 0 (19 bytes),
+loopback, load under 1 on 4 vCPUs.
+
+| variant | session open, median of 20 run medians | first byte, the same | slower than the parent, of 20 pairs (open) |
+| --- | ---: | ---: | ---: |
+| parent | 2.2 ms | 2.5 ms | |
+| tip | 2.1 ms | 2.5 ms | 4 (faster 9) |
+| tip crowded | 2.4 ms | 2.7 ms | 17 (faster 1) |
+| parent again (A/A) | 2.1 ms | 2.5 ms | 6 (faster 8) |
+
+Paired median differences: tip 0.0 ms, A/A 0.0 ms: **an unloaded open is a tie.** A crowded open pays **+0.2 ms on
+loopback** (open and first byte), the Retry's exchange and its token's sealing and opening. *Theory*: on a real link it
+pays one round trip more, only while the server is crowded and only for a dial with no token. Not measured: a real
+link, spoofed sources (relays stand in for them), a flood of Initials, where the host saturates (not reached).
+
+**Verdict, with its scope.** Initials from unproved addresses hold at most half the places, and an honest dial opens
+while they do (the test, loopback). The cost falls only on a crowded server's new dials. The numbers stay guesses.
+
 ## Verdict, with its scope
 
 A dial past the bound is refused before any TLS work, on both carriers, and costs an admitted session nothing this
