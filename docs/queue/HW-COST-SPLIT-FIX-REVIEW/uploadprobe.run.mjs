@@ -1,0 +1,21 @@
+// node uploadprobe.run.mjs ROOT OUT: serves ROOT on a local port, runs the probe page in headless Chromium, writes rows.
+import { createRequire } from "node:module";
+import { spawn } from "node:child_process";
+import { copyFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+const [root, out] = process.argv.slice(2);
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright");
+const here = dirname(new URL(import.meta.url).pathname);
+copyFileSync(join(here, "uploadprobe.js"), join(root, "lab/devices/uploadprobe.js"));
+writeFileSync(join(root, "lab/devices/uploadprobe.html"), '<!doctype html><script type="module" src="uploadprobe.js"></script>');
+const server = spawn("python3", ["-m", "http.server", "8771", "--bind", "127.0.0.1", "--directory", root], { stdio: "ignore" });
+await new Promise((r) => setTimeout(r, 1000));
+const browser = await chromium.launch();
+const page = await browser.newPage();
+const log = []; page.on("console", (m) => log.push(m.text())); page.on("pageerror", (e) => log.push(String(e)));
+await page.goto("http://127.0.0.1:8771/lab/devices/uploadprobe.html?rounds=4");
+await page.waitForSelector("body[data-done]", { timeout: 900000 }).catch(() => { console.log(log.join("\n")); process.exit(1); });
+const rows = await page.evaluate(() => window.rows);
+writeFileSync(out, rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
+console.log(`${rows.length} rows; ${(await browser.version())}`);
+await browser.close(); server.kill();
