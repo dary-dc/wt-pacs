@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-06 05:36 UTC
-heartbeat: 2026-12-06 05:36 UTC
-by: zcxBSzJm
-outputs: claude/code-fresh (pending)
+heartbeat: 2026-12-06 05:38 UTC
+by: NrYxcydx
+outputs: claude/code-fresh a52dd4497 (draft PR 502)
 ## Resume
-Claimed. Next: check out claude/code-fresh at 1f4c938eb, set sub_filter_last_modified off in deploy/nginx/client-key.sh,
-pin the page's mtime in client-key.test.mjs across both deploys, mutate both ways, evidence §2026-12-06, gate --quick.
+Done: a52dd4497 on claude/code-fresh (sub_filter_last_modified off; client-key.test.mjs one date across both deploys, fails with on,
+passes with off; evidence §2026-12-06 subsection with the measured 304 -> 200 cost). Next: scripts/gate.sh --quick on that commit
+(needs the WASM client built: wasm-pack/cargo prerequisites), log to docs/queue/CODE-FRESH-FIX/gate-quick.log, then done.
 ## Result
