@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-06 11:37 UTC
-heartbeat: 2026-12-06 11:37 UTC
+heartbeat: 2026-12-06 11:38 UTC
 by: Nw3QTGkj
 outputs: findings in this file; not merged
 ## Resume
-Claimed 2026-12-06 11:37 UTC (DELETE-FILL-CANCEL-FIX-REVIEW was claimed by another worker seconds before). Next: read the brief, ELEMENT-COLOUR-MATCH-REVIEW's findings and claude/us-element d9b39f25f (from 61162b402); verify B1 and M1-M4 re-derived from the rows.
+2026-12-06 11:38 UTC: checked from the committed rows: colr rows copied byte-identical to the review's; M1 rows equal scores.jsonl; M2, M3 equal checks.txt; m done. Next: rerun colr_forms.py and median.py on a fresh uscine_crc1 (D=scratch; OUT=$D/av1 lab/av1/fetch_data.sh uscine_crc1; colour.py; colr_forms.py colour/uscine_crc1 colr/uscine_crc1; SETS=uscine_crc1 node lab/element/colour.mjs $D/colr $D/runcolr 1 chromium; median.py runcolr colr chromium), then write findings.
