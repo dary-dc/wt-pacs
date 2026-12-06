@@ -1813,7 +1813,7 @@ mod tests {
     /// A server whose whole first flight is lost probes every space it sent in, so its handshake
     /// flight rides the ServerHello's probe and its 0.5-RTT SETTINGS reach the client one round
     /// trip after the client's handshake completes — when an unpatched server's would. Without
-    /// `patches/quinn-proto-0.11.18-probe-every-space.patch` they wait for the ACK of
+    /// `patches/quinn-proto-0.11.19-probe-every-space.patch` they wait for the ACK of
     /// HANDSHAKE_DONE to be declared lost: two round trips. `docs/ARCHITECTURE.md` §What early SETTINGS cost.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_lost_first_flight_is_repeated_whole() {
