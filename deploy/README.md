@@ -630,7 +630,8 @@ server's (with no `ulimits` set they are the daemon's). **Proposed, not built:**
 
 compose's healthcheck runs `series-probe` in the server's container every 2 s: a QUIC handshake to the server's own
 address on the ALPN `wt-pacs-probe`, trusting only the certificate `server-start.sh` links at `/certs/serving.pem`
-(minted or supplied, so a 90-day certificate passes too), 1.5 s to finish. The server answers it by completing the
+(minted or supplied, so a 90-day certificate passes too), 1.5 s to finish. An unspecified address (`PUBLISH_ADDR=0.0.0.0`) is
+dialled at the loopback of its family, since no packet can be sent to it. The server answers it by completing the
 handshake and closing, with no log line. Before 2026-12-06 the check was `test -s` on the transport file, which a hung
 server passes.
 
