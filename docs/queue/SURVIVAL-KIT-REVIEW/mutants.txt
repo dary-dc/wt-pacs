@@ -1,0 +1,13 @@
+KILLED  noticed: refusal ignored | FAILED (failures=1)
+SURVIVED noticed: max not min | OK
+KILLED  back: ignores the held link | FAILED (failures=1)
+KILLED  back: ignores the resume | FAILED (failures=1)
+KILLED  false: cut ignored | FAILED (failures=1)
+KILLED  false: changes ignored | FAILED (failures=1)
+KILLED  false: change after counted | FAILED (failures=1)
+KILLED  withheld: every lost | FAILED (failures=1)
+KILLED  withheld: count from frames | FAILED (failures=1)
+SURVIVED failedOnce: includes withheld | OK
+KILLED  owed: no recency | FAILED (failures=1)
+SURVIVED resumes: exact side dropped | OK
+KILLED  resumes before t0 counted as noticed | FAILED (failures=1)
