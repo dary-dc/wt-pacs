@@ -1,12 +1,13 @@
-state: started
+state: done
 started: 2026-12-06 07:41 UTC
-heartbeat: 2026-12-06 09:40 UTC
+heartbeat: 2026-12-06 09:55 UTC
 by: CVw9T4UN
 outputs: claude/exact-race-run a48c76c15 (pre-registration 4f4c06f06; rows and summaries lab/exact-race/rows/race-*-loss1-1206.*, race.py lab/exact-race/rows/race-loss1-1206.race.md; results and verdict b8bb5aa23, README §The loss cells; docs/lines/client.md a48c76c15). No PR (lab). EXACT-RACE-LOSS-REVIEW appended (queue 3d154178e)
 ## Resume
 
-2026-12-06 09:40 UTC: rows, results, verdict and line doc pushed; scripts/gate.sh --quick running on a48c76c15 (wasm-pack 0.15.0 installed for
-it). Left: the gate's outcome here, then state done.
+Done 2026-12-06 09:55 UTC. Nothing left; EXACT-RACE-LOSS-REVIEW is due (blind). `scripts/gate.sh --quick` green at `a48c76c15`, 55 steps, with
+lab/av1/.venv on PATH (skipped by the gate, by name: the decoders' rebuild and absence checks, the native painter and window,
+the stacks end to end, the viewer's cross-codec arm and Firefox, nested workers under Firefox, nginx).
 
 ## Result
 
