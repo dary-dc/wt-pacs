@@ -29,7 +29,7 @@ picture under 8 ms later on the LTE form, headless, one clip).
 | samples back | planes, exact | `RGBA` after the engine's conversion; exact for full-range grey with neutral chroma at 256² (**measured**, 65 536 of 65 536) | none: "The video element never hands back samples" ([`hardware-decode.md`](../video-containers/hardware-decode.md) §1) |
 | a check of what is painted | the digest, every frame | grey only, R = G = B = Y (**derived**); none for colour | none |
 | window and level | full depth, ours | 8 bits, ours | an 8-bit filter on converted RGB; 483 grey levels arrived as 187 in Chrome (**measured**, [`guide.md`](../video-containers/guide.md) §8) |
-| colour | no view (the ingest refuses colour) | the engine's conversion | the engine's conversion |
+| colour | no view (the ingest refuses colour) | the engine's conversion | the engine's conversion: right for grey only when the range is read right (limited range in both engines; full range only with a colour description, in Chromium alone); 4:2:0 colour marks change visibly on the swap to the exact frame (**measured**, headless, software: [`element-colour-match.md`](../video-containers/evidence/element-colour-match.md)) |
 | cine clock | the view worker's | the view worker's | the video element's own |
 | a step | one decode from the group's key frame | the same | `currentTime` frame-exact, even on a frame's start; every step, forward too, decodes from the key frame: one refresh at G 1 and 8, a second for 1 in 5 at G 16 (**measured**, headless Chromium and Firefox, software, a synthetic clip: [`element-step.md`](../video-containers/evidence/element-step.md)) |
 | the exact frame on request | replaces the view's frame | the same | replaces the video only while paused (**theory**) |

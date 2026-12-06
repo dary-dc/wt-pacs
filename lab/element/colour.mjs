@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { order } from "../order.mjs";
 
-const { chromium, firefox } = createRequire(import.meta.url)("playwright");
+const { chromium, firefox, _android } = createRequire(import.meta.url)("playwright");
 const [forms, out, rounds = "2", which = "chromium,firefox"] = process.argv.slice(2);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const sets = (process.env.SETS ?? "uscine_crc1,usrgb_crc,usrgb_apollo").split(",");
@@ -33,22 +33,24 @@ const server = createServer(async (req, res) => {
   } catch (e) {
     res.writeHead(404, headers).end(String(e));
   }
-}).listen(0);
+}).listen(Number(process.env.PORT ?? 0));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 const codecs = (form) => (form.endsWith("-444") ? "av01.1.08M.08" : "av01.0.08M.08");
 
 async function open(browser) {
-  const page = await browser.newPage();
+  const page = await (browser.newPage ? browser.newPage() : browser.pages()[0]);
   await page.goto(`${base}/lab/element/colour.html`);
   await page.waitForFunction(() => window.ready);
   return page;
 }
 
 await mkdir(out, { recursive: true });
-const engines = { chromium, firefox };
+// android: Chrome on the one phone adb sees, through Playwright's experimental Android driver; colour.sh phone sets PORT and adb reverse.
+const engines = { chromium, firefox, android: { launch: async () => (await _android.devices())[0].launchBrowser() } };
 for (const name of which.split(",")) {
   const browser = await engines[name].launch(name === "chromium" ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } : {});
+  browser.version ??= () => "android chrome";
   for (const set of sets) {
     const meta = JSON.parse(await readFile(join(forms, set, "set.json"), "utf8"));
     if (name === "chromium") {

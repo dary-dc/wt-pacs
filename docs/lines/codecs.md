@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-06 (ultrasound's element playback: the direction; its steps; HEVC and H.264 beside AV1); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-06 (ultrasound's element playback: the direction; its steps; its colour against the exact frame; HEVC and H.264 beside AV1); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -36,6 +36,12 @@ measured, and every result names its fixtures.
   *2026-12-06, the fragmenting:* the client's, from the envelope, provisional
   ([`../video-containers/evidence/fmp4-wt.md`](../video-containers/evidence/fmp4-wt.md), headless, one clip), its review owed;
   `lab/element/fmp4/` holds the writer protocol B's page can reuse.
+  *2026-12-06 (the element's colour, measured, headless Chromium 158 and Firefox 155, software, `uscine_crc1`, `usrgb_crc`,
+  `usrgb_apollo`):* the element's decode equals dav1d's; its conversion matches our painted exact frame only when the range is read
+  right: limited range in both engines, full range only with a colour description in Chromium, never in Firefox; the product's 4:0:0
+  form is stretched (up to 22 codes) or refused. 4:2:0 colour changes coloured marks visibly on the swap (p99 ΔE00 13-20); 4:4:4
+  within 2 codes, Chromium only. Our grey paint adds one code from the series' window
+  ([`../video-containers/evidence/element-colour-match.md`](../video-containers/evidence/element-colour-match.md)).
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);

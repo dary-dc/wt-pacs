@@ -97,7 +97,7 @@ def planes_check(forms, run, tag, set_, form, row0, w, h):
 def main():
     forms, run = sys.argv[1:]
     painted_rows = [json.loads(l) for l in open(os.path.join(run, "painted.jsonl"))]
-    for browser in ("chromium", "firefox"):
+    for browser in ("chromium", "firefox", "android"):
         rows_file = os.path.join(run, f"{browser}.jsonl")
         if not os.path.exists(rows_file):
             continue
@@ -114,14 +114,23 @@ def main():
                     print(json.dumps({**base, "error": r["error"]}))
                     continue
                 tag = f"{browser}/r{r['round']}/{set_}/{r['form']}"
-                wrong = [x["k"] for x in r["rows"] if x["mediaTime"] is None or abs(x["mediaTime"] - x["k"] / 32) > 1e-6]
+                # Firefox 155's callback reports the seek position as mediaTime, so a frame is also identified by its pixels.
+                wrong = [x["k"] for x in r["rows"] if browser == "chromium" and (x["mediaTime"] is None or abs(x["mediaTime"] - x["k"] / 32) > 1e-6)]
                 for capture in ("canvas", "frame"):
                     if capture == "frame" and r["rows"][0].get("frame") != "rgba":
                         print(json.dumps({**base, "capture": capture, "offered": r["rows"][0].get("frame")}))
                         continue
                     got = np.stack([np.fromfile(os.path.join(run, "raw", f"{tag}.f{k}.{capture}.rgba"), np.uint8)
                                     .reshape(h, w, 4)[..., :3] for k in range(n)])
+                    # A cine may repeat a frame exactly, so a tie with the frame asked is not a wrong frame.
+                    dist = [[float(np.abs(got[k, ::4, ::4].astype(np.int16) - stored[j, ::4, ::4]).mean()) for j in range(n)]
+                            for k in range(n)]
+                    nearest = [int(np.argmin(d)) for d in dist]
+                    wrong = sorted(set(wrong) | {k for k in range(n) if dist[k][k] > min(dist[k]) + 1e-9})
                     keep = [k for k in range(n) if k not in wrong]
+                    if not keep:
+                        print(json.dumps({**base, "capture": capture, "wrong_frames": wrong, "nearest": nearest}))
+                        continue
                     out = {**base, "capture": capture, "wrong_frames": wrong, "colour_space": r["rows"][0].get("colorSpace"),
                            "vs_painted": measures(got[keep], painted[keep]),
                            "vs_stored": measures(got[keep], stored[keep]),
