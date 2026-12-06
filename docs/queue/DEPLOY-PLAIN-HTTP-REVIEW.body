@@ -15,7 +15,7 @@ files), the code first, the author's PR body after. **No blocker.**
 * RFC 6797's five quotes in `deploy/README.md` are verbatim (§6.2 at its line 882, the "…" eliding "(there are approximately
   31536000 seconds in a year)"; §7.2 line 984; §8.1.1 lines 1073-1076; §8.3 line 1206), read from rfc-editor.org's text today.
 * `check_equivalence.sh --local`'s sed now substitutes `${HTTP_LISTEN}` where it rewrote `listen 8765;`; the gate's run of it
-  passes (below).
+  had no nginx here and skipped it; run by hand with Ubuntu's nginx: "equivalent on 19 paths, 27 hidden" (as the author's).
 
 **Probe** (*measured*, this container, Docker 29.9.3, x86-64; one run per tree; the pinned `nginx:1.29-alpine@sha256:56168782…`
 with each tree's `deploy/nginx/` and the smoke series, a placeholder page, `VISIT_REPORTS=1`, a one-day P-256 certificate for
@@ -37,7 +37,8 @@ Mutant a survives everything (M1).
 **Minors** (none blocks; each a line):
 
 * **M1, nothing asserts HSTS's absence over plain HTTP.** Mutant a (the header on every HTTP answer, against §7.2's "MUST NOT")
-  passes the new CI step, `check_equivalence.sh` (which compares the three isolation headers only) and the gate. The effect is
+  passes the new CI step, `check_equivalence.sh --local` (run: "equivalent on 19 paths", it compares the three isolation headers
+  only) and the gate. The effect is
   nil in a browser ("If an HTTP response is received over insecure transport, the UA MUST ignore any present STS header
   field(s)", §8.1), so it is a missing guard, not a fault. One line in `check_equivalence.sh`, which serves without TLS: no
   `strict-transport-security` on the page's answer.
