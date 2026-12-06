@@ -944,11 +944,12 @@ preview under window and level, never the exact form, which is HTJ2K (the owner,
 **In one paragraph.** It could be, on a phone whose codec takes level 5 and with a different coded form, and it would give
 up what makes the view checkable and its window deep. Hardware takes 4:2:0, and the view is 4:0:0, which the Galaxy S23's
 decoder refused at flush (M, §19); recoded as 4:2:0 with neutral chroma at 10 bits it costs no more bytes and no quality
-(−0.04 % to −0.001 %, PSNR within 0.004 dB; M, §20.4). The frame is level 5.x, which Android does not promise and Google's Tensor refuses (S, D, §20.2). What
+(−0.04 % to −0.001 %, median PSNR within 0.004 dB; M, §20.4). The frame is level 5.x, which Android does not promise and Google's Tensor refuses (S, D, §20.2). What
 comes back is an 8-bit `RGBA` frame, off by one on 30–75 % of samples at 10 bits (M, 256 × 256), so the digest cannot be
-checked and a narrow window shows about a quarter of its levels (D, §20.3). What it could gain is decode time: the phone
-decodes a view frame in software in 122–178 ms; the S23's codec declares a rate that would be about 4 ms a frame, and level
-5.0's floor is 31 ms (D from declarations, not a decode, §20.3). At 256 × 256 hardware was not faster than software (M).
+checked and a narrow window shows about a quarter of its levels (D, §20.3). What it could gain is decode rate: the phone's three
+software decoders give about 17–25 view frames a second together (D from 122–178 ms a frame each, M); the S23's codec declares
+about 234 a second at this size and level 5.0's floor is 32, so ×1.3 to ×14 (D from declarations, not a decode, §20.3). How long
+one frame takes in hardware is not known. At 256 × 256 hardware was not faster than software a frame (M).
 Energy: not known. Nothing here changes the product; the phone cell of §20.5 is what would.
 
 ### 20.1 The form hardware takes
@@ -957,7 +958,7 @@ Energy: not known. Nothing here changes the product; the phone cell of §20.5 is
   8-bit", `AV1ProfileMain10` "AV1 Main profile 4:2:0 10-bit" (S, `MediaCodecInfo.java`, §20.6). AV1 itself puts monochrome in
   Main: "The Main profile supports YUV 4:2:0 or monochrome bitstreams with bit depth equal to 8 or 10" (S, AV1 Annex A).
   So a phone's codec may take 4:0:0, and nothing in Android's API can say whether it does; the S23's did not (M, §19).
-* **So the view would be recoded as 4:2:0 with neutral chroma at 10 bits**, the GREY420 form taken to the view's depth. The
+* **So the view would be recoded as 4:2:0 with neutral chroma at 10 bits**, the ingest's 8-bit grey form taken to the view's depth. The
   ingest writes 4:2:0 for 8-bit grey only (`--grey8 420`; a 10-bit series stays 4:0:0, `lossy_test.py` on `claude/us-element`).
   §20.4 codes it in the lab.
 * **8 or 10 bits.** Both are Main (S, above). An 8-bit 4:2:0 view of a 10-bit series would read back exact on the S23 (R = G
@@ -1002,15 +1003,28 @@ Energy: not known. Nothing here changes the product; the phone cell of §20.5 is
 
 **Gains** (decode time; energy not known):
 
-* **Software today**: a `dbts_b1` view frame took 122–178 ms (the opens' means) on each of 3 decoders, rising from 136 to 162
-  ms as the phone warmed (M, `claude/view-feel:docs/phone-rows/view-feel.md` §5.1: one Android phone, Chrome 158, WebCodecs,
-  Q 8 views, 12 rounds). The phone's decoders, not the link, bound it there.
-* **Hardware at the view's size: not measured.** From declarations only: the S23's performance point, 7680 × 4320 at 60, is
-  7 776 000 blocks a second, 234 `dbts_b1` frames a second, 4.3 ms a frame (D, from the device's own list); a decoder that
-  merely meets level 5.0's `MaxDecodeRate` (273 715 200 samples a second, S) does 32 frames a second, 31 ms a frame (D). So
-  ×4 to ×40 faster than software, *if* the declarations hold at this size and nothing else in the path costs more (T).
-* **At 256 × 256, hardware was not faster**: 5.50–8.26 ms a decode after a 36–46 ms first one, against 1.99–7.80 ms in
-  software (M, §19.1). A fixed cost a frame (the hand-off to the codec and back) would weigh less at 130 times the samples
+*One quantity, frames a second.* A declaration gives a rate, not a time a frame, so the gain is set on rate; latency is
+named apart.
+
+* **Software today, rate**: a `dbts_b1` view frame took D = 122–178 ms (the opens' means) on each of 3 decoders, rising from 136
+  to 162 ms as the phone warmed (M, `claude/view-feel:docs/phone-rows/view-feel.md` §5.1: one Android phone, Chrome 158,
+  WebCodecs, Q 8 views, 12 rounds). Three decoders give 3/D frames a second (view-feel.md §5.4), **about 17–25** (D: 16.9 warm,
+  24.6 cool). The phone's decoders, not the link, bound it there.
+* **Hardware at the view's size, rate: not measured.** From declarations only: the S23's performance point, 7680 × 4320 at 60,
+  is 7 776 000 blocks a second, **234** `dbts_b1` frames a second (D, from the device's own list); a decoder that merely meets
+  level 5.0's `MaxDecodeRate` (273 715 200 samples a second, S) does **32** (D). Either is the codec's whole rate, shared by its
+  instances (T), so it stands against the three software decoders together: **×1.3 to ×14** (D: 32 ÷ 24.6 to 234 ÷ 16.9), and
+  at level 5.0's floor ×1.3–1.9, barely above software. *If* the declarations hold at this size and nothing else in the path
+  costs more (T).
+* **Latency, decode() to output of one frame alone: not known in hardware.** Software's is about D, 122–178 ms (M, the same
+  rows). A declared rate is not a latency: if it were the codec's most, a frame alone could take no less than its inverse,
+  4.3 or 31 ms (T), and how much more is what the phone cell measures.
+
+*Corrected 2026-12-06 (review of this section):* the bullets above read "4.3 ms a frame", "31 ms a frame" and "×4 to ×40
+faster than software", setting the chip's whole rate against one software decoder's time a frame; on one quantity the gain is
+the ×1.3 to ×14 above (the old range is one software decoder's 5.6–8.2 frames a second against the same rates).
+* **At 256 × 256, hardware was not faster a frame**: 5.50–8.26 ms a decode after a 36–46 ms first one, against 1.99–7.80 ms
+  in software (M, §19.1: four decodes a unit, one after another, so a time a frame, not a rate). A fixed cost a frame (the hand-off to the codec and back) would weigh less at 130 times the samples
   (T); only the phone cell shows it.
 * **Energy and heat**: not measured anywhere in this repository and no source read gives a number (not known). The warm
   phone's slower software decodes (above) are the case where moving decode off the CPU would matter most (T).
@@ -1025,7 +1039,7 @@ Energy: not known. Nothing here changes the product; the phone cell of §20.5 is
 --denoise-noise-level=0 --lag-in-frames=0 --auto-alt-ref=0 --profile=0 --bit-depth=10 --input-bit-depth=10`, groups by
 `--kf-max-dist=0` (G 1) or `--kf-min-dist=8 --kf-max-dist=8` (G 8), one encoder run a group. 4:0:0 adds `--monochrome`;
 4:2:0 feeds chroma planes of 512 at full range (`XCOLORRANGE=FULL`) with `--color-primaries=bt709
---transfer-characteristics=bt709 --matrix-coefficients=bt709`, the ingest's GREY420 form. Every unit decoded by dav1d 1.5.4;
+--transfer-characteristics=bt709 --matrix-coefficients=bt709`, as the ingest's 8-bit grey 4:2:0 form. Every unit decoded by dav1d 1.5.4;
 luma against the source by `lab/av1/metrics/quality.py` (PSNR at peak 1 023, SSIM, e_N ÷ σ over every sample: no window);
 the 4:2:0 chroma read back against 512.
 
@@ -1063,10 +1077,16 @@ views (§20.4's encoder, moved into `hwclip.py forms`), and the read's rule at 1
   rounded to 8 bits (Y × 255 ÷ 1023, half up), as counts of |Δ| = 0, 1, ≥ 2; on one frame a round, the distinct values a
   WebGL2 `RGBA16F` texture keeps (§17's `ramp10` read); the device log's codec name per run, as protocol A; the battery's
   temperature a round. CPU time and memory as protocol A's amendment for copies adds them.
-* **Predictions** (T, before any run): hardware decodes every frame (the size is declared, §20.2); R off by one on 30–75 % of
-  samples, as at 256 × 256; a frame in 4–31 ms against software's 122–178 ms. **Refuted** if the codec refuses the size or
-  level, or hardware is not faster than software at this size.
-* **What it decides**: whether the hardware view is fast enough to be worth an unchecked 8-bit display path for DBT, which is
+* **Each run, rate**: frames a second with the queue kept full, all 50 frames, for one decoder instance and for three at once
+  (the product's count), the first decode apart.
+* **Predictions** (T, before any run), each on its own quantity:
+  * *size*: hardware decodes every frame (the size is declared, §20.2); **refuted** if the codec refuses the size or level;
+  * *rate*: three hardware instances together at 32–234 frames a second against three software decoders' 17–25 (§20.3);
+    **refuted** if three hardware instances give no more frames a second than three software decoders;
+  * *latency*: one frame alone, decode() to output, under software's 122–178 ms; **refuted** if it is not. No declaration
+    bounds it (§20.3), so this prediction is the weaker one, and a decoder can miss it and still win on rate;
+  * *read-back*: R off by one on 30–75 % of samples, as at 256 × 256.
+* **What it decides**: whether the hardware view decodes enough frames a second, soon enough, to be worth an unchecked 8-bit display path for DBT, which is
   the owner's call (§16); not whether it is exact, which §20.3 already answers no.
 
 ### 20.6 Sources (read 2026-12-06)

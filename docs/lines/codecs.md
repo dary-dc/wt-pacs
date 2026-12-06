@@ -19,9 +19,10 @@ measured, and every result names its fixtures.
 * **The DBT view in a phone's hardware decoder** (2026-12-06, `claude/hardware-table`, theory and one bytes cell, nothing in the
   product): [`../decode/hardware.md`](../decode/hardware.md) §20 and `lab/av1/bytes/view-420/`. As 4:2:0 with neutral chroma at
   10 bits, `dbts_b1`'s Q 8 view costs no bytes and no quality against 4:0:0, chroma neutral in every frame (measured, one volume);
-  level 5.x, not promised on Android; comes back 8-bit and unchecked; the decode-time gain is declared, not decoded. Reviewed
-  2026-12-06: the bytes cell re-run bit-identical; one blocker (§20.3's ×4–×40 sets one software decoder's time against the
-  chip's whole rate), its fix owed. Owed also: the phone cell of §20.5 (needs a 10-bit form writer in the clip probe; local, the phone).
+  level 5.x, not promised on Android; comes back 8-bit and unchecked; the decode-rate gain is declared, not decoded. Reviewed
+  2026-12-06: the bytes cell re-run bit-identical; one blocker (§20.3's ×4–×40 set one software decoder's time against the
+  chip's whole rate), fixed the same day: on frames a second, three software decoders' 17–25 against the declared 32–234, ×1.3
+  to ×14 (*derived*); hardware latency not known; §20.5's cell predicts rate and latency apart. Its fix's review is owed. Owed also: the phone cell of §20.5 (needs a 10-bit form writer in the clip probe; local, the phone).
 * **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
   [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
   paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no
