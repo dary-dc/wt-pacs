@@ -32,8 +32,8 @@ function run(clip, acceleration) {
   });
 }
 
-/** Y as a conversion that takes full range for limited range gives it: (Y - 16) x 255 / 219, rounded and clamped. */
-const expanded = (y) => Math.min(255, Math.max(0, Math.round(((y - 16) * 255) / 219)));
+/** R as a conversion that takes full range for limited range gives it: (Y - 16) x 255 / 219, clamped, within its rounding. */
+const expanded = (r, y) => Math.abs(r - Math.min(255, Math.max(0, ((y - 16) * 255) / 219))) < 0.6;
 
 /**
  * `got` against `want`, sample by sample; ?mutate=plane flips one sample of `got` first, so every judged frame must read off.
@@ -46,7 +46,7 @@ function judge(got, want) {
   for (let k = 0; k < want.length; k++) {
     const e = Math.abs(g[k] - want[k]);
     if (e) { differing++; maxDiff = Math.max(maxDiff, e); }
-    if (g[k] !== expanded(want[k])) expansion = false;
+    if (!expanded(g[k], want[k])) expansion = false;
   }
   const exact = differing === 0 && g.length === want.length;
   return { exact, differing, maxDiff, limitedRange: !exact && expansion };

@@ -251,7 +251,7 @@ def verdict(runs, log_lines):
     elif not h["judged"]:
         out["verdict"] = "unresolved: no frame judged"
     elif off and h["limitedRange"] == off:
-        out["verdict"] = f"read as limited range: {off} of {h['judged']} judged frames off by exactly the range expansion"
+        out["verdict"] = f"read as limited range: {off} of {h['judged']} judged frames off by the range expansion"
     elif off:
         out["verdict"] = f"not exact: {off} of {h['judged']} judged frames off ({h['limitedRange']} by the range expansion)"
     elif h["late"] <= h["paced"] / 100:

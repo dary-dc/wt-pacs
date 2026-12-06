@@ -153,7 +153,8 @@ BUILD=ingest/.build DATA=target/data lab/devices/hwclip.sh dry                  
 BUILD=ingest/.build DATA=target/data lab/devices/hwclip.sh phone uscine_crc1 uscine_crc2 uscine_crc3
 ```
 
-`hwclip.sh` builds the coders if `BUILD` has none, fetches the clips (`lab/av1/fetch_data.py`), writes the forms, then runs
+It needs ingest/tools.sh's tools (cmake, ninja, meson, nasm, a C++ compiler), Python with `numpy`, `pydicom` and `xxhash`
+(`ingest/requirements.txt`), and Node. `hwclip.sh` builds the coders if `BUILD` has none, fetches the clips (`lab/av1/fetch_data.py`), writes the forms, then runs
 `hwclip.py`: it serves the page on `127.0.0.1:8791` (on the phone through `adb reverse`, opened in Chrome by `am start`), keeps
 `adb logcat -v epoch` for the whole run, reads the battery's temperature at each round's start, and writes every row the page posts
 to `OUT/<step>/rows.jsonl`; `hwclip.py read` gives the verdict by §5's rules (`summary.json`).
@@ -165,10 +166,16 @@ times, frame *k* fed at *k*/32 s from a timer; each feed and output in ms after 
 the source's samples; **V** judges a frame against the same frame of the round's first software run, only where that run's
 chroma is all 128.
 
-**Before the rounds count**, `?mutate=plane` (one sample of every judged frame flipped: every one must read not exact). The dry
-run also checks `?mutate=chroma` (every chroma read one off: no V frame judged, V unresolved), a run with `no-preference`
+**Before the rounds count**, two controls on the first clip. `?readback=rgba` reads every frame as RGBA, the path a phone's hardware
+frames are predicted to take: every software L frame must read exact, so a hardware RGB frame is judged only through a conversion
+shown to read R = Y. The forms write BT.709 beside full range for this (`docs/av1/payload-format.md` §8-bit grey as 4:2:0). Then
+`?mutate=plane` (one sample of every judged frame flipped: frames judged on both arms, every one not exact). Each frame records
+the format it was read back in. A frame off by the limited-range expansion everywhere, R within 0.6 of (Y − 16) × 255 / 219 clamped (Chromium 158 rounds a
+few x.5 values down), is counted apart and
+read as *read as limited range*, not *not exact*; a frame missing or not read back, on either arm of a counted round, makes the
+verdict *incomplete*. The dry run also checks `?mutate=chroma` (every chroma read one off: no V frame judged, V unresolved), a run with `no-preference`
 standing in for the hardware arm (every frame of both forms judged and exact, V's chroma neutral in every frame, V's reference a
-software run), and one run as the phone's (the hardware arm recorded, whatever it gave).
+software run, no frame missing or fed late, the paced runs' key marks as the exactness pass's), and one run as the phone's (the hardware arm recorded, whatever it gave).
 
 **What the page cannot see**, the host reads: the decoder's name from the device log, attributed to a run by its wall-clock
 span (the page's `Date.now()` and logcat read one clock on the phone; a run that names none is not hardware); the battery's

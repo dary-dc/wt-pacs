@@ -2,7 +2,7 @@
 """Optimal quality, written by ingest_coded.py --lossy from a synthetic set and read back as the client would:
 the metadata's `lossy`, `exactSeries` and the exact series' `sourceFingerprint`, every frame decoded from its keyframe's unit on, close to its source
 and not exact, at G 1, 8 and 16; a 12-bit set always as its depth cut, a signed 12-bit one refused; --grey8 420 as
-4:2:0 at full range for 8-bit grey alone —
+4:2:0 at full range, BT.709 written, for 8-bit grey alone —
 docs/av1/payload-format.md §Optimal quality.
 
 usage: python3 ingest/coded-frames/lossy_test.py BUILD   — BUILD as ingest/tools.sh makes it
