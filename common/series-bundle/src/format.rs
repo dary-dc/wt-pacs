@@ -161,10 +161,7 @@ mod tests {
         std::fs::write(&path, &header).unwrap();
         let got = read_layout(&File::open(&path).unwrap());
         let _ = std::fs::remove_file(&path);
-        assert!(
-            got.is_err(),
-            "a 16-byte file declaring u32::MAX frames was accepted"
-        );
+        assert!(got.is_err(), "a 16-byte file declaring u32::MAX frames was accepted");
     }
 
     /// An index entry that points past the end of the file is a corrupt bundle. It must be
@@ -181,10 +178,7 @@ mod tests {
 
         let mut bytes = bundle(&[b"aaa", b"bbbb"], b"{}");
         set_entry(&mut bytes, 1, len as u64 - 3, 4);
-        assert!(
-            parse_layout(&bytes).is_err(),
-            "frame 1 runs 1 byte past EOF"
-        );
+        assert!(parse_layout(&bytes).is_err(), "frame 1 runs 1 byte past EOF");
 
         let mut bytes = bundle(&[b"aaa", b"bbbb"], b"{}");
         set_entry(&mut bytes, 0, u64::MAX - 1, 4);
@@ -205,14 +199,8 @@ mod tests {
         file.set_len(data_end + u64::from(length)).unwrap();
         let got = read_layout(&file);
         let _ = std::fs::remove_file(&path);
-        let err = format!(
-            "{:#}",
-            got.expect_err("a frame over the limit was accepted")
-        );
-        assert!(
-            err.contains("frame 1 "),
-            "the refusal does not name the frame: {err}"
-        );
+        let err = format!("{:#}", got.expect_err("a frame over the limit was accepted"));
+        assert!(err.contains("frame 1 "), "the refusal does not name the frame: {err}");
     }
 
     /// Frames live after the metadata; an entry inside the header or index is corrupt too.
@@ -245,9 +233,6 @@ mod tests {
     fn metadata_past_the_prefix_is_refused() {
         let mut b = bundle(&[], b"{}");
         b[8..12].copy_from_slice(&100u32.to_le_bytes());
-        assert!(parse_layout(&b)
-            .unwrap_err()
-            .to_string()
-            .contains("past file end"));
+        assert!(parse_layout(&b).unwrap_err().to_string().contains("past file end"));
     }
 }
