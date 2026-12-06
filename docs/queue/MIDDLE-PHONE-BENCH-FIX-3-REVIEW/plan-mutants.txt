@@ -1,0 +1,10 @@
+# static-bench-plan.mjs mutants at a29254f37, each alone, node lab/devices/static-bench-plan.test.mjs, the first failing test
+R1 shared always true                         killed: a split row with no common window counts in no rate
+R2 pre-fix: each set its own count             killed: a split row with no common window counts in no rate
+R3 shared when some set has a frame            killed: a split row with no common window counts in no rate
+R4 fewest over every split row                 killed: the same test (fewest)
+R5 fewest's window filter every -> some        survived: equivalent (together() nulls both sets' ms or neither)
+R6 fewest the most                             killed: the same test (fewest)
+R7 fewest the view's count for both sets       killed: a split arm's rates are counted over the window both sets decode in
+R8 window start inclusive (>= start)           survived: no test row ends a frame exactly at the later start (pre-existing, not FIX-3's)
+R9 window stop at the later set's end          killed: a split arm's rates are counted over the window both sets decode in

@@ -1,0 +1,55 @@
+# run 1 (round_headless.sh --static at a29254f37)
+PASS the warm-up decodes each codec once before the first timed arm, outside the rows
+PASS 14 arms run, nothing stopped (14 arms)
+PASS every set decoded and timed (all)
+PASS every HTJ2K frame exact by its digest, every view frame unchecked, each timed
+PASS each set's frames spread over its decoders, as many as it has groups (all)
+PASS each split arm's two sets decode at once
+PASS the device line holds the model and versions, nothing more
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":731.1348119059306,"htj2k":2135.6135457128703},"together":{"view":836.2859655735645,"htj2k":1286.5937931900994},"fewest":{"htj2k":20,"view":13},"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":731.1348119059306,"htj2k":1672.2462643912795},"together":{"view":421.5003601687648,"htj2k":1405.0012005625492},"fewest":{"htj2k":20,"view":6},"verdict":"partial: more than the view alone, less than the two added"}})
+PASS ?mutate=1: every HTJ2K set fails (0 did not)
+every claim holds
+# run 2 (round_headless.sh --static at a29254f37)
+PASS the warm-up decodes each codec once before the first timed arm, outside the rows
+PASS 14 arms run, nothing stopped (14 arms)
+PASS every set decoded and timed (all)
+PASS every HTJ2K frame exact by its digest, every view frame unchecked, each timed
+PASS each set's frames spread over its decoders, as many as it has groups (all)
+PASS each split arm's two sets decode at once
+PASS the device line holds the model and versions, nothing more
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":813.5054617676266,"htj2k":1866.569449507838},"together":{"view":97.08921968332227,"htj2k":1941.7843936664453},"fewest":{"htj2k":20,"view":1},"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":813.5054617676266,"htj2k":1358.6758218064817},"together":{"view":181.48788160751474,"htj2k":1209.9192107167648},"fewest":{"htj2k":20,"view":3},"verdict":"partial: more than the view alone, less than the two added"}})
+PASS ?mutate=1: every HTJ2K set fails (0 did not)
+every claim holds
+# run 3 (round_headless.sh --static at a29254f37)
+PASS the warm-up decodes each codec once before the first timed arm, outside the rows
+PASS 14 arms run, nothing stopped (14 arms)
+PASS every set decoded and timed (all)
+PASS every HTJ2K frame exact by its digest, every view frame unchecked, each timed
+PASS each set's frames spread over its decoders, as many as it has groups (all)
+PASS each split arm's two sets decode at once
+PASS the device line holds the model and versions, nothing more
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":838.3907646017336,"htj2k":1652.845872929403},"together":{"view":342.80248684839785,"htj2k":979.4356767097082},"fewest":{"htj2k":20,"view":7},"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":838.3907646017336,"htj2k":2141.3074731421702},"together":{"view":398.2886036561649,"htj2k":1137.967439017614},"fewest":{"htj2k":20,"view":7},"verdict":"partial: more than the view alone, less than the two added"}})
+PASS ?mutate=1: every HTJ2K set fails (0 did not)
+every claim holds
+# run 4 (round_headless.sh --static at a29254f37)
+PASS the warm-up decodes each codec once before the first timed arm, outside the rows
+PASS 14 arms run, nothing stopped (14 arms)
+PASS every set decoded and timed (all)
+PASS every HTJ2K frame exact by its digest, every view frame unchecked, each timed
+PASS each set's frames spread over its decoders, as many as it has groups (all)
+PASS each split arm's two sets decode at once
+PASS the device line holds the model and versions, nothing more
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":587.6318979678208,"htj2k":2123.1598590089156},"together":{"view":643.2665881429132,"htj2k":1072.1109802381886},"fewest":{"htj2k":20,"view":12},"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":587.6318979678208,"htj2k":1273.8893122055142},"together":{"view":199.3995943204868,"htj2k":1329.3306288032454},"fewest":{"htj2k":20,"view":3},"verdict":"partial: more than the view alone, less than the two added"}})
+PASS ?mutate=1: every HTJ2K set fails (0 did not)
+every claim holds
+# run 5 (round_headless.sh --static at a29254f37)
+PASS the warm-up decodes each codec once before the first timed arm, outside the rows
+PASS 14 arms run, nothing stopped (14 arms)
+PASS every set decoded and timed (all)
+PASS every HTJ2K frame exact by its digest, every view frame unchecked, each timed
+PASS each set's frames spread over its decoders, as many as it has groups (all)
+PASS each split arm's two sets decode at once
+PASS the device line holds the model and versions, nothing more
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":713.3899958199804,"htj2k":1500.3663003663003},"together":{"view":530.2196735317342,"htj2k":1060.4393470634684},"fewest":{"htj2k":20,"view":10},"verdict":"partial: more than the view alone, less than the two added"},"2":{"missing":["view together","HTJ2K together"]}})
+PASS ?mutate=1: every HTJ2K set fails (0 did not)
+every claim holds

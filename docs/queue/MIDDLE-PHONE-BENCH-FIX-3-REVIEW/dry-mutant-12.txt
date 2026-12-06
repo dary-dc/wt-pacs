@@ -1,0 +1,25 @@
+# the dry claim's mutant (lacks: some -> every), 12 runs at a29254f37
+# run 1
+every claim holds
+# run 2
+every claim holds
+# run 3
+FAIL the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"missing":["view together","HTJ2K together"]},"2":{"alone":{"view":787.397033804631,"htj2k":1111.7444290638655},"together":{"view":518.9946322021793,"htj2k":943.6266040039625},"fewest":{"htj2k":20,"view":11},"verdict":"partial: more than the view alone, less than the two added"}})
+# run 4
+every claim holds
+# run 5
+every claim holds
+# run 6
+FAIL the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":643.9137884957004,"htj2k":2628.0837958358734},"together":{"view":208.76656472986747,"htj2k":1391.7770981991166},"fewest":{"htj2k":20,"view":3},"verdict":"partial: more than the view alone, less than the two added"},"2":{"missing":["view together","HTJ2K together"]}})
+# run 7
+every claim holds
+# run 8
+every claim holds
+# run 9
+FAIL the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":804.8258110152673,"htj2k":1355.909760497873},"together":{"view":285.3878097043003,"htj2k":1141.5512388172012},"fewest":{"htj2k":20,"view":5},"verdict":"partial: more than the view alone, less than the two added"},"2":{"missing":["view together","HTJ2K together"]}})
+# run 10
+every claim holds
+# run 11
+every claim holds
+# run 12
+FAIL the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":791.7576788510235,"htj2k":1377.8951440633778},"together":{"view":533.9300650683815,"htj2k":889.8834417806358},"fewest":{"htj2k":20,"view":12},"verdict":"partial: more than the view alone, less than the two added"},"2":{"missing":["view together","HTJ2K together"]}})
