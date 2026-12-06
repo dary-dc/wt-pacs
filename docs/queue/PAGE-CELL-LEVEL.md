@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 14:37 UTC
-heartbeat: 2026-12-06 14:42 UTC
+heartbeat: 2026-12-06 14:47 UTC
 by: qjjqrgMz
 outputs: claude/page-cell-level (from main ab2cc0fb0): bytes and probes pushed; links and the evidence section to come
 ## Resume
@@ -22,3 +22,7 @@ The cell: docs/client/evidence/non-cine-series.md section 7 on main (W, L at lev
   prefix.mjs's two mutants fail 4/4; probes: isConfigSupported level 6 true (software), prefer-hardware false; WebGL 8192, 3328x4097 uploads.
 * The product client no longer has the layer preview (removed at 9cc11ddfe): the links run on a worktree at 3d9e25c4e (its parent),
   both arms, labelled. Next: run.mjs there, --frames pointing at main's lab/.av1-work/reslevel1 copied in, 10 rounds, 5/20/50 Mbit/s, 1x.
+* Links running (started 14:50 UTC): worktree at 3d9e25c4e (/home/user/prev in this container), 10 rounds 1..10, rows to
+  /tmp scratch links.jsonl, then copied to claude/page-cell-level raw/level1-2026-12-06/links.jsonl. A smoke round 0 green
+  (first picture at 5 Mbit/s: W 7.21 s, L 2.50 s). If this session ends: rerun the command in raw/level1-2026-12-06/README.md.
+* V's link arm: not run (needs the level-6 AV1 encode at the depth cut and the dav1d WASM build, neither on this host); named so.
