@@ -2,7 +2,7 @@ state: done
 started: 2026-12-06 01:10 UTC
 heartbeat: 2026-12-06 01:12 UTC
 by: qoayvRMZ
-outputs: findings in this file, from claude/work-ledger f441dd125 (docs/queue/REVISIT-COST.md) and claude/revisit-cost 363543985, 337483316, 3da3126ef; no blocker; nothing merged, no PR
+outputs: findings in this file, from claude/work-ledger f441dd125 (docs/queue/REVISIT-COST.md) and claude/revisit-cost 363543985, 337483316, 3da3126ef; no blocker; claude/revisit-cost 2e57336ce (docs/lines/client.md); nothing merged, no PR
 ## Resume
 
 Done 2026-12-06 01:12 UTC. Nothing to resume. No blocker, so no fix row appended; one minor (M1, a word in the owner's paragraph) left for the coordinator.
