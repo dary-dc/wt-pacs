@@ -2,7 +2,7 @@ state: started
 started: 2026-12-06 17:42 UTC
 heartbeat: 2026-12-06 17:48 UTC
 by: stuaqt7M
-outputs: claude/us-clip-cells b75876964 (protocol 2b5…, tools; no run yet)
+outputs: claude/us-clip-cells b75876964 (protocol 5389e6c48, tools; no run yet)
 ## Resume
 
 Scope read: docs/reviews-2026-11-27.md section 5 item 8 (on claude/reviews-2026-11-28) names us-dbt-carry items 4 and 6.
