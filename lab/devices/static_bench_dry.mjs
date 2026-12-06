@@ -41,6 +41,7 @@ const check = (ok, claim) => {
 
 const r = await page("");
 const results = r.rows.flatMap((row) => row.results);
+check(r.warmup.map((row) => row.arm).join() === "htj2k-1,view-1" && r.warmup.every((row) => row.results.every((x) => !x.failure)) && Math.max(...r.warmup.map((row) => row.at)) < Math.min(...r.rows.map((row) => row.at)), "the warm-up decodes each codec once before the first timed arm, outside the rows");
 check(!r.failure && r.errors.length === 0 && r.rows.length === 14, `14 arms run, nothing stopped (${r.failure ?? r.errors[0] ?? `${r.rows.length} arms`})`);
 check(results.every((x) => !x.failure && x.effectiveMs > 0), `every set decoded and timed (${results.find((x) => x.failure)?.failure ?? "all"})`);
 const exact = (codec, want) => results.filter((x) => x.codec === codec).every((x) => x.frames.length === r.bundles[codec].frames && x.frames.every((f) => f.exact === want && f.ms > 0));

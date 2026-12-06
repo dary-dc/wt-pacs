@@ -1,7 +1,7 @@
 /** node lab/devices/static-bench-plan.test.mjs — the static bench's arms and its reading. */
 import assert from "node:assert/strict";
 import { BENCH } from "./round.mjs";
-import { DRIFT, SATURATION, reading, splitVerdict, staticArms } from "./static-bench-plan.mjs";
+import { DRIFT, SATURATION, WARMUP, reading, splitVerdict, staticArms } from "./static-bench-plan.mjs";
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
@@ -16,6 +16,12 @@ test("each repetition holds the ten arms once, in a different order; the four dr
   assert.deepEqual(arms.slice(-4).map((a) => [a.arm, a.drift]), [["htj2k-1", true], ["htj2k-3", true], ["view-1", true], ["view-3", true]]);
   const split = arms.find((a) => a.arm === "split-2");
   assert.deepEqual(split.sets, [{ codec: "view", decoders: 3 }, { codec: "htj2k", decoders: 2 }]);
+});
+
+/** The warm-up decodes each codec once at one decoder, apart from the timed arms, so no repetition's first arm carries it. */
+test("the warm-up is each codec once, outside the timed arms", () => {
+  assert.deepEqual(WARMUP.map((a) => [a.arm, a.warmup, a.rep]), [["htj2k-1", true, undefined], ["view-1", true, undefined]]);
+  assert.ok(staticArms(3).every((a) => !a.warmup));
 });
 
 const row = (arm, results, extra = {}) => ({ arm, results, ...extra });
@@ -47,18 +53,29 @@ test("drift compares the end's arms with the first repetition's", () => {
   assert.equal(reading([]).codecs.view.drift[1], null);
 });
 
-/** route-policy.md §6's outcomes, in frames a second: dead, better, adds, and the case between. */
+/** route-policy.md §6's outcomes, in frames a second: dead, better only when both rates hold, adds, and the case between. */
 test("the split's verdict", () => {
   assert.match(splitVerdict(30, 20, 20, 5), /^dead/);
-  assert.match(splitVerdict(30, 20, 28, 10), /^better/);
+  assert.match(splitVerdict(30, 20, 28, 19), /^better/);
+  assert.match(splitVerdict(30, 20, 28, 10), /^partial/, "the view holds but HTJ2K comes through at half: not better");
   assert.match(splitVerdict(30, 20, 25, 21), /^adds/);
   assert.match(splitVerdict(30, 20, 25, 10), /^partial/);
-  const rows = [
-    row("view-3", [one("view", 3, 1000 / 30)], { rep: 0 }), row("htj2k-1", [one("htj2k", 1, 1000 / 20)], { rep: 0 }),
-    row("split-1", [one("view", 3, 1000 / 28), one("htj2k", 1, 1000 / 10)], { rep: 0 }),
-  ];
+});
+
+/** A set as the page records it: frames ending at `ends` (ms), its own span's effective time beside them. */
+const timedSet = (codec, decoders, t0, ends) => ({ codec, decoders, t0, frames: ends.map((end) => ({ end })), effectiveMs: (Math.max(...ends) - t0) / ends.length, failure: null });
+const every = (from, step, n) => Array.from({ length: n }, (_, k) => from + step * k);
+
+/**
+ * The view's frames decoded alone, before HTJ2K starts or after it ends, do not count: over the 1 s from the later start to
+ * HTJ2K's last frame the view reads 5 fps (8.5 over its own span) and HTJ2K 10.
+ */
+test("a split arm's rates are counted over the window both sets decode in", () => {
+  const split = row("split-1", [timedSet("view", 3, 0, [40, ...every(200, 200, 5), ...every(1100, 50, 5)]), timedSet("htj2k", 1, 50, every(150, 100, 10))], { rep: 0 });
+  const rows = [row("view-3", [one("view", 3, 1000 / 6)], { rep: 0 }), row("htj2k-1", [one("htj2k", 1, 1000 / 20)], { rep: 0 }), split];
   const s = reading(rows).splits[1];
-  assert.match(s.verdict, /^better/);
+  assert.equal(s.together.view.toFixed(3), "5.000");
+  assert.equal(s.together.htj2k.toFixed(3), "10.000");
   assert.equal(reading(rows).splits[2], null);
 });
 

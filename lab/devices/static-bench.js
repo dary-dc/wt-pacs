@@ -2,12 +2,12 @@
 import { decodeHeld, decodersFor } from "./held.js";
 import { BENCH } from "./round.mjs";
 import { readBundle } from "./sbnd.js";
-import { reading, staticArms } from "./static-bench-plan.mjs";
+import { WARMUP, reading, staticArms } from "./static-bench-plan.mjs";
 
 const q = new URLSearchParams(location.search);
 const $ = (s) => document.querySelector(s);
 const say = (text) => ($("#status").textContent = text);
-const result = { device: null, bundles: {}, rows: [], reading: null, failure: null };
+const result = { device: null, bundles: {}, warmup: [], rows: [], reading: null, failure: null };
 
 /** The model, never a serial; the browser's versions; the cores and memory the page is told of. */
 async function device() {
@@ -42,14 +42,15 @@ function held(frames) {
   }));
 }
 
-/** Every set's decoders started before any set's clock, so a split arm's sets decode together. */
+/** Every set's decoders started and its frames copied before any set's clock, so a split arm's sets decode together. */
 async function arm(a, series) {
   const failed = (s, e) => ({ codec: s.codec, decoders: s.decoders, failure: String(e?.message ?? e) });
   const started = await Promise.allSettled(a.sets.map((s) => decodersFor(series[s.codec].meta, s.decoders)));
+  const coded = a.sets.map((s) => held(series[s.codec].frames));
   const results = await Promise.all(a.sets.map(async (s, k) => {
     if (started[k].status === "rejected") return failed(s, started[k].reason);
     try {
-      return { ...(await decodeHeld(started[k].value, series[s.codec].meta, held(series[s.codec].frames))), codec: s.codec };
+      return { ...(await decodeHeld(started[k].value, series[s.codec].meta, coded[k])), codec: s.codec };
     } catch (e) {
       return failed(s, e);
     }
@@ -66,6 +67,8 @@ async function run() {
     result.device = await device();
     say("fetching both series…");
     const series = { htj2k: await bundle("htj2k"), view: await bundle("view") };
+    say("warming up…");
+    for (const a of WARMUP) result.warmup.push(await arm(a, series));
     const arms = staticArms(Number(q.get("reps") ?? 3));
     for (const [k, a] of arms.entries()) {
       say(`arm ${k + 1} of ${arms.length}: ${a.arm}`);
@@ -73,6 +76,7 @@ async function run() {
       result.rows.push(r);
       console.log(`static-bench ${JSON.stringify(r)}`);
       $("#reading").textContent += `${line(r)}\n`;
+      $("#save").disabled = false;
     }
     result.reading = reading(result.rows);
     console.log(`static-bench-reading ${JSON.stringify(result.reading)}`);

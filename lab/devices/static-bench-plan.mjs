@@ -19,6 +19,9 @@ export function staticArms(reps = 3) {
   return [...repeated.flat(), ...drift];
 }
 
+/** Each codec once at one decoder before the first timed arm, its rows kept out of the reading: the page's own warm-up. */
+export const WARMUP = Object.keys(BENCH.series).map((c) => ({ ...alone(c, 1), warmup: true }));
+
 const median = (v) => {
   const s = [...v].sort((a, b) => a - b);
   return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null;
@@ -27,14 +30,24 @@ const median = (v) => {
 /** frames a second from effective ms */
 const rate = (ms) => (ms ? 1000 / ms : null);
 
+/** A row's effective ms for `codec`; with two sets, over the window both decode in: the later start to the earlier set's last frame. */
+function effectiveMs(row, codec) {
+  const set = row.results.find((x) => x.codec === codec);
+  if (row.results.length === 1) return set.effectiveMs;
+  const start = Math.max(...row.results.map((x) => x.t0));
+  const stop = Math.min(...row.results.map((x) => Math.max(...x.frames.map((f) => f.end))));
+  const inside = set.frames.filter((f) => f.end > start && f.end <= stop).length;
+  return inside ? (stop - start) / inside : null;
+}
+
 /**
- * rows: { arm, rep?, drift?, results: [{ codec, decoders, effectiveMs, failure }] } as the page records them.
+ * rows: { arm, rep?, drift?, results: [{ codec, decoders, t0, frames: [{ end }], effectiveMs, failure }] } as the page records them.
  * A row with a failure is left out of every number and counted.
  */
 export function reading(rows) {
   const ok = rows.filter((r) => r.results.every((x) => !x.failure));
   const effective = (arm, codec, pick = (r) => !r.drift) =>
-    median(ok.filter((r) => r.arm === arm && pick(r)).map((r) => r.results.find((x) => x.codec === codec).effectiveMs));
+    median(ok.filter((r) => r.arm === arm && pick(r)).map((r) => effectiveMs(r, codec)).filter((ms) => ms !== null));
   const codecs = {};
   for (const codec of Object.keys(BENCH.series)) {
     const ms = Object.fromEntries(BENCH.decoders.map((d) => [d, effective(`${codec}-${d}`, codec)]));
@@ -57,10 +70,11 @@ export function reading(rows) {
   return { codecs, splits, failed: rows.length - ok.length, rows: rows.length };
 }
 
-/** route-policy.md §6's three outcomes in frames a second, the band cell 1's own; provisional until reviewed. */
+/** route-policy.md §6's three outcomes in frames a second, the band cell 1's own. */
 export function splitVerdict(v, h, vT, hT) {
+  const holds = (together, alone) => together >= (1 - SATURATION) * alone;
   if (vT + hT < v) return "dead: together decode less than the view alone";
-  if (vT >= (1 - SATURATION) * v) return "better: the view's rate holds with HTJ2K added";
-  if (vT + hT >= (1 - SATURATION) * (v + h)) return "adds: the two rates add";
+  if (holds(vT, v) && holds(hT, h)) return "better: the view's rate and HTJ2K's both hold together";
+  if (holds(vT + hT, v + h)) return "adds: the two rates add";
   return "partial: more than the view alone, less than the two added";
 }
