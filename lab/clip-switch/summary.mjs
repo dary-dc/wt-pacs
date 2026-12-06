@@ -3,7 +3,7 @@
  * first picture, the time to stall-free play, the wait after the first picture and §1's prediction of it; then the
  * three verdict rules on the sound clips.
  *
- *   node lab/clip-switch/summary.mjs ROWS.jsonl
+ *   node lab/clip-switch/summary.mjs ROWS.jsonl [MORE.jsonl ...]   a relay's VOID voids its own file's loads of that (clip, k)
  */
 import { readFileSync } from "node:fs";
 
@@ -30,13 +30,13 @@ export function predictedWait(bytes, kbit, rate, firstMs) {
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
 export function summarize(rows) {
-  const voided = new Set(rows.filter((r) => r.kind === "relay" && r.void).map((r) => `${r.set} ${r.k}`));
+  const voided = new Set(rows.filter((r) => r.kind === "relay" && r.void).map((r) => `${r.src} ${r.set} ${r.k}`));
   const cells = new Map();
   let left = 0;
   for (const r of rows.filter((r) => !r.kind)) {
     const n = r.bytes.length;
     const tsf = r.at && stallFree(r.at, n, r.rate);
-    if (voided.has(`${r.set} ${r.k}`) || tsf == null || r.errors.length || r.inexact) { left += 1; continue; }
+    if (voided.has(`${r.src} ${r.set} ${r.k}`) || tsf == null || r.errors.length || r.inexact) { left += 1; continue; }
     const key = `${r.set} ${r.k} ${r.arm}`;
     if (!cells.has(key)) cells.set(key, { set: r.set, k: r.k, arm: r.arm, kbit: r.kbit, rate: r.rate, n, loads: [] });
     // Frame 0's ready time is the first picture for both arms: the controller's firstShownMs counts exact frames only.
@@ -70,7 +70,7 @@ export function verdicts(cells) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const rows = readFileSync(process.argv[2], "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const rows = process.argv.slice(2).flatMap((file, src) => readFileSync(file, "utf8").trim().split("\n").map((l) => ({ ...JSON.parse(l), src })));
   const { cells, left, verdicts: v } = summarize(rows);
   const f = (x) => `${Math.round(x.median)} (${Math.round(x.min)}–${Math.round(x.max)})`;
   console.log("| clip | k | kbit/s | arm | loads | first picture ms | T_sf ms | wait after first ms | predicted wait ms | fill ms |");
