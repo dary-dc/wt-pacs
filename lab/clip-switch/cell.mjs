@@ -64,7 +64,7 @@ async function world(set, kbit) {
     await started(s, /transport=/);
     writeFileSync(`${T}/${id}-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${relayed[k]}/`, cert_sha256: hash, client: "ts" }));
   }
-  const relay = run("taskset", ["-c", RELAY_CPU, "python3", path.join(ROOT, "lab/scripts/link_impair.py"), ...ids.flatMap((_, k) => ["--udp", `${relayed[k]}:${ports[k]}`]),
+  const relay = run("taskset", ["-c", RELAY_CPU, "chrt", "-f", "50", "python3", path.join(ROOT, "lab/scripts/link_impair.py"), ...ids.flatMap((_, k) => ["--udp", `${relayed[k]}:${ports[k]}`]),
     "--tcp", `${page}:${http}`, "--delay-ms", "19", "--rate-kbit", String(kbit), "--queue-pkts", "3300", "--self-timing"]);
   let tally = "";
   relay.stdout.on("data", (d) => (tally += d));
@@ -89,7 +89,8 @@ async function load(url, delivery) {
   const tab = await context.newPage();
   const errors = [];
   tab.on("pageerror", (e) => errors.push(e.message));
-  await tab.goto(`${url}?delivery=${delivery}&check=1`);
+  if (process.env.DEBUG) tab.on("console", (m) => console.error("console:", m.text().slice(0, 300)));
+  await tab.goto(`${url}?delivery=${delivery}&check=1`, { waitUntil: "commit" });
   let result = null;
   try {
     await tab.waitForFunction(() => globalThis.__viewerResult, null, { timeout: 180_000, polling: 100 });
@@ -106,7 +107,8 @@ async function load(url, delivery) {
 
 for (const set of SETS) {
   const meta = JSON.parse(readFileSync(`${DIR}/${set}.metadata.json`));
-  const rate = meta.cineRate ?? 1000 / meta.frameTimeMs;
+  // main's demo series carry no rate (fixed on the release branches since): the source's, from the fixture's manifest.
+  const rate = meta.cineRate ?? Number(/(\d+) frames\/s/.exec(JSON.parse(readFileSync(path.join(ROOT, "lab/av1/data.json"))).sets.find((d) => d.name === set)?.what)?.[1]);
   const bytes = { E: frameBytes(`${DIR}/${set}.sbnd`), V: frameBytes(`${DIR}/${set}-q8-g8.sbnd`) };
   const gStar = mean(bytes.E) * rate * 8 / 1000;
   for (const k of KS) {

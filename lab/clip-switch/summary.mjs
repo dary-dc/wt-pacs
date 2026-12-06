@@ -36,10 +36,12 @@ export function summarize(rows) {
   for (const r of rows.filter((r) => !r.kind)) {
     const n = r.bytes.length;
     const tsf = r.at && stallFree(r.at, n, r.rate);
-    if (voided.has(`${r.set} ${r.k}`) || tsf == null || r.firstMs == null || r.errors.length || r.inexact) { left += 1; continue; }
+    if (voided.has(`${r.set} ${r.k}`) || tsf == null || r.errors.length || r.inexact) { left += 1; continue; }
     const key = `${r.set} ${r.k} ${r.arm}`;
     if (!cells.has(key)) cells.set(key, { set: r.set, k: r.k, arm: r.arm, kbit: r.kbit, rate: r.rate, n, loads: [] });
-    cells.get(key).loads.push({ first: r.firstMs, tsf, wait: tsf - r.firstMs, pred: predictedWait(r.bytes, r.kbit, r.rate, r.firstMs), fill: r.fillMs });
+    // Frame 0's ready time is the first picture for both arms: the controller's firstShownMs counts exact frames only.
+    const first = r.at[0];
+    cells.get(key).loads.push({ first, tsf, wait: tsf - first, pred: predictedWait(r.bytes, r.kbit, r.rate, first), fill: r.fillMs });
   }
   const out = [...cells.values()].map((c) => {
     const col = (f) => { const xs = c.loads.map(f); return { median: median(xs), min: Math.min(...xs), max: Math.max(...xs) }; };

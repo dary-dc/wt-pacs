@@ -68,4 +68,11 @@ series' frame bytes and the link's rate (with *T*<sub>0</sub> taken as the load'
 5. Nothing is claimed past 45 Mbit/s or on a phone: one 4-core cloud host, a userspace relay
    ([`../../rig-limits.md`](../../rig-limits.md) §3), headless software decode.
 
+**Amended 2026-12-06, after a dry run of 8 loads on `uscine_crc1` and before the timed run** (its rows are not counted): the
+controller's `firstShownMs` counts exact frames only, so the view arm has none; **the first picture is frame 0's ready time
+*a*<sub>0</sub> in both arms**, and the wait after it is *T*<sub>sf</sub> − *a*<sub>0</sub>. The relay runs at `chrt -f 50`, as
+`lab/window-v0/jump.mjs` runs it (one dry (clip, rate) read `VOID` at p99 1.15 ms without it). The dry run also showed frame 1
+ready before frame 0 in both arms: the downloader keeps several frames in flight, which §1's in-order model does not; rule 3 tests
+how much that moves the threshold.
+
 Commands, rows and script: [`lab/clip-switch/`](../../lab/clip-switch/README.md).
