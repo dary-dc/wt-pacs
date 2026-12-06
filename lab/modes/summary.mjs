@@ -1,6 +1,7 @@
 // MODES-ONE-RUN's rows judged by docs/design/modes.md §6.5: per cell and form, each arm's difference of medians to P in ms
 // with a bootstrap 95 % interval; the tolerance max(30 ms, 5 % of P, |AA − P|); a call needs both the median beyond the
 // tolerance and the interval clear of 0, else *unresolved*. Counts: the difference of medians beyond one frame.
+// A cell with no P (§6.5.1's re-check, H against F) is judged against F.
 //
 //   node lab/modes/summary.mjs lab/modes/rows-1206.jsonl
 import { readFileSync } from "node:fs";
@@ -52,13 +53,14 @@ for (const key of [...new Set(rows.map(keyOf))]) {
   const kept = cell.filter((r) => !r.void && !r.error);
   const by = (label) => kept.filter((r) => r.label === label);
   console.log(`\n${key}: ${cell.length} visits, ${kept.length} kept (${cell.filter((r) => r.void).length} void, ${cell.filter((r) => r.error).length} errors)`);
+  const base = by("P").length ? "P" : "F";
   const calls = {};
   for (const [name, get, kind] of MEASURES) {
-    const p = by("P").map(get).filter(Number.isFinite);
+    const p = by(base).map(get).filter(Number.isFinite);
     if (!p.length) continue;
     const aa = by("AA").map(get).filter(Number.isFinite);
-    const parts = [`  ${name.padEnd(12)} P ${median(p).toFixed(0)} (n ${p.length})`];
-    for (const label of ["AA", "F", "V", "H"]) {
+    const parts = [`  ${name.padEnd(12)} ${base} ${median(p).toFixed(0)} (n ${p.length})`];
+    for (const label of ["AA", "F", "V", "H"].filter((l) => l !== base)) {
       const v = by(label).map(get).filter(Number.isFinite);
       if (!v.length) continue;
       const c = call(kind, v, p, label === "AA" ? [] : aa);
