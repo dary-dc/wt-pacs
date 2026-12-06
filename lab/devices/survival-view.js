@@ -3,12 +3,14 @@ import { now } from "../../client/view/clock.js";
 
 let arrivals = [];
 let refusals = [];
+let fromCache = 0;
 
 /** From now on every frame taken is kept as `[index, at]` and every refusal as `[index, at, lost, withheld after it]` until `read`. */
 export function watch({ controller }) {
   const take = controller.take.bind(controller);
   controller.take = (f) => {
     arrivals.push([f.frameIndex, now()]);
+    if (f.info.stamps?.cacheRead) fromCache += 1;
     return take(f);
   };
   const refused = controller.refused.bind(controller);
@@ -24,7 +26,7 @@ const sessionOf = (client) => client && (({ closed, inFlight, resumedAt, recycle
 /** What was kept since the last `read`, and the state now. */
 export function read({ controller }) {
   const kept = {
-    at: now(), arrivals, refusals, withheld: controller.store.withheld.size, current: controller.current,
+    at: now(), arrivals, refusals, withheld: controller.store.withheld.size, fromCache, current: controller.current,
     view: sessionOf(controller.client), exact: sessionOf(controller.exactClient),
   };
   arrivals = [];

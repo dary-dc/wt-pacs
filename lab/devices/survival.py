@@ -104,7 +104,7 @@ def derived(row):
         "resumesAfterT0": [since(t) for t in resumes if t >= t0], "falseRedials": len(false),
         "withheld": last.get("withheld"), "withheldFrames": sorted({i for i, _, _, w, _ in refusals if w}),
         "failedOnce": sorted({i for i, _, lost, w, _ in refusals if lost and not w}),
-        "fillCompleted": last.get("fillMs") is not None, "fillMs": last.get("fillMs"), "have": last.get("have"),
+        "fromCache": last.get("fromCache"), "fillCompleted": last.get("fillMs") is not None, "fillMs": last.get("fillMs"), "have": last.get("have"),
         "losslessAfterHeldMs": None if lossless is None else round(lossless - held_until),
     }
 
@@ -256,6 +256,7 @@ class Run:
         token = uuid.uuid4().hex
         samples, events, states, acted, result = [], [], [], [], None
         self.device.prepare(spec["start"])
+        wiped = self.wipe()
         self.device.open(self.page(spec["open"], token))
         t0 = t0_page = None
         plan = spec["actions"](length)
@@ -286,12 +287,29 @@ class Run:
         self.device.close()
         row = {"kind": "run", "at": time.time(), "cell": c, "run": k, "length": length, "open": spec["open"], "cut": spec["cut"],
                "t0Page": t0_page, "heldS": held_s, "acted": acted, "states": states, "frames": (result or {}).get("frames"),
-               "ok": bool(result and result.get("ok") and t0_page is not None), "failure": None if t0_page else "the trigger never came",
+               "wiped": wiped, "ok": bool(wiped and result and result.get("ok") and t0_page is not None),
+               "failure": None if t0_page else "the trigger never came",
                "samples": samples, "events": events, "result": result}
         if t0_page is not None and samples:
             row.update(derived(row))
         self.write(row)
         return row
+
+    def wipe(self):
+        """The site's storage emptied before each open, so no frame comes from the downloader's cache."""
+        token = uuid.uuid4().hex
+        self.device.open(f"http://127.0.0.1:{PAGE_PORT}/lab/devices/wipe.html?round={token}")
+        end = time.monotonic() + 30
+        while time.monotonic() < end:
+            try:
+                of, path, body = self.driver.inbox.get(timeout=1)
+            except queue.Empty:
+                continue
+            if (of, path) == (token, "/round/wiped"):
+                self.device.close()
+                return body["ok"]
+        self.device.close()
+        return False
 
     def wait_result(self, token, samples, events, seconds=15):
         end = time.monotonic() + seconds
