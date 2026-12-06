@@ -16,7 +16,7 @@ impl Origins {
         if listed.is_empty() {
             Origins::SameHost
         } else {
-            Origins::Listed(listed.iter().map(|o| o.to_ascii_lowercase()).collect())
+            Origins::Listed(listed.iter().cloned().collect())
         }
     }
 
@@ -45,6 +45,18 @@ pub(crate) fn parse_origin(value: &str) -> Result<String, String> {
     let (scheme, host_port) = value.split_once("://").ok_or("want scheme://host[:port]")?;
     if scheme.is_empty() || host(host_port).is_empty() || host_port.contains(['/', '?', '#']) {
         return Err("want scheme://host[:port], with no path".into());
+    }
+    let port = match host_port.strip_prefix('[') {
+        Some(v6) => v6.split_once(']').and_then(|(_, after)| after.strip_prefix(':')),
+        None => host_port.split_once(':').map(|(_, port)| port),
+    };
+    let default_port = match scheme.to_ascii_lowercase().as_str() {
+        "https" => Some("443"),
+        "http" => Some("80"),
+        _ => None,
+    };
+    if port.is_some() && port == default_port {
+        return Err("leave out the scheme's default port: a browser never sends it".into());
     }
     Ok(value.to_owned())
 }
@@ -90,12 +102,13 @@ mod tests {
         }
     }
 
-    /// `--allow-origin` takes an origin as a browser serializes it and refuses a URL with a path.
+    /// `--allow-origin` takes an origin as a browser serializes it and refuses a URL with a path or a default port.
     #[test]
     fn an_allowed_origin_is_an_origin_not_a_url() {
         assert!(parse_origin("https://viewer.example.org").is_ok());
         assert!(parse_origin("http://[::1]:8765").is_ok());
-        for bad in ["viewer.example.org", "https://viewer.example.org/", "https://", "https://h/?x", "://h"] {
+        assert!(parse_origin("https://viewer.example.org:4443").is_ok());
+        for bad in ["viewer.example.org", "https://viewer.example.org/", "https://", "https://h/?x", "://h", "https://h:443", "http://[::1]:80"] {
             assert!(parse_origin(bad).is_err(), "{bad} was taken");
         }
     }

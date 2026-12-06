@@ -1178,7 +1178,8 @@ mod tests {
 
     /// **A browser page on another host is refused on both wires; one on the dialled host is served**, and a
     /// listed origin replaces that default. 403 is the status a server answers a refused origin with:
-    /// draft-ietf-webtrans-http3-17 §3.2 and RFC 6455 §4.2.2. docs/WIRE.md §Which pages may dial.
+    /// draft-ietf-webtrans-http3-17 §3.2 and RFC 6455 §4.2.2. docs/WIRE.md §Which pages may dial. The WebSocket
+    /// status is checked; the WebTransport one is not, since `wtransport`'s `SessionRejected` carries no status.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_page_from_another_origin_is_refused_on_both_wires() {
         use wtransport::error::ConnectingError;
