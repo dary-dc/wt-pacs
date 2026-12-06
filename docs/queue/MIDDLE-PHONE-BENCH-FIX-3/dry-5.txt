@@ -1,0 +1,16 @@
+# round_headless.sh --static at claude/middle-phone-bench 3417f7d53 (lab code as eb0fb8df9), 2026-12-06, by MIDDLE-PHONE-BENCH-FIX-3: headless Chromium in a 4-core cloud container, the synthetic 10-bit pair (64 x 48, 20 frames, Q 8 G 8), reps=1. Each line the run, its exit, the split claim's line.
+run 1 exit 0 15:36:00
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":673.2855546058255,"htj2k":1360.0743790676054},"together":{"view":590.4910186546723,"htj2k":1180.9820373093446},"fewest":{"htj2k":20,"view":10},"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":673.2855546058255,"htj2k":1427.0533925616235},"together":{"view":546.4446411895261,"htj2k":993.535711253684},"fewest":{"htj2k":20,"view":11},"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 2 exit 0 15:36:05
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"missing":["view together","HTJ2K together"]},"2":{"missing":["view together","HTJ2K together"]}})
+every claim holds
+run 3 exit 0 15:36:10
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":749.4830835666319,"htj2k":1251.1836759629778},"together":{"view":763.1519410175537,"htj2k":1090.2170585965052},"fewest":{"htj2k":20,"view":14},"verdict":"adds: the two rates add"},"2":{"alone":{"view":749.4830835666319,"htj2k":1260.6373974731853},"together":{"view":62.40287638258326,"htj2k":1248.0575276516652},"fewest":{"htj2k":20,"view":1},"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 4 exit 0 15:36:16
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":762.046511627907,"htj2k":1182.021499170334},"together":{"view":449.0032416179902,"htj2k":1282.8664046228291},"fewest":{"htj2k":20,"view":7},"verdict":"partial: more than the view alone, less than the two added"},"2":{"missing":["view together","HTJ2K together"]}})
+every claim holds
+run 5 exit 0 15:36:21
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":908.6875499156979,"htj2k":1342.7306998852648},"together":{"view":543.6944752586019,"htj2k":776.706393226574},"fewest":{"htj2k":20,"view":14},"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":908.6875499156979,"htj2k":1206.640055382893},"together":{"view":838.1149306453002,"htj2k":882.2262427845266},"fewest":{"htj2k":20,"view":19},"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
