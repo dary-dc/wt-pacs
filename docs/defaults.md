@@ -149,7 +149,7 @@ slowest's bytes").
 | codec when the metadata names none | HTJ2K | `lib.rs:474` | **code**: the client's rule too (`client/transport/consumer.js`: "absent is HTJ2K", `docs/av1/adr-unit.md` §1), so a bundle without `codec` reads the same on both sides | none |
 | frame alignment | none, frames back to back | `common/series-bundle/src/writer.rs:51–56` | `docs/disk-layout/README.md`: "nothing pads a frame to a sector or a page" | none |
 | writer buffer | 8 KiB | `writer.rs:37` | `disk-layout/README.md`: "(b) is a tie. `pack-series` keeps its 8 KiB `BufWriter`." | measured (a tie) |
-| `pack-series`'s writer: `fsync` | none | `writer.rs:32–35` | `disk-layout/README.md`: "There is still no `fsync`"; **untested**: it stands only because nothing tested it; a crash mid-pack leaves only a `.partial`, but "a power loss after the pack can leave the full length with blocks never written, which nothing detects"; the receiver, the product's path into the serving tree, does `fsync` (next row) | none |
+| `pack-series`'s writer: `fsync` | the file before the rename, the directory after it | `common/series-bundle/src/writer.rs`, `finish` | `disk-layout/README.md` §The writer: as the receiver (next row), since 2026-12-06; *corrected in place: it read none, "untested"*; the cost measured on `dbts_b1`, +82 ms median on 107 MB, one cloud VM; that it survives a power cut is not testable here | theory |
 | the receiver: `fsync` | every staged file, and each directory a rename changes | `ingest/receiver/src/disk.rs:9–13`, `:36–42`; `package.rs:453–454`; `lib.rs:382–398` | `pacs-receiver.md` §0, *durability*: "`fsync` of every staged file and of each directory a rename changes; "stored" only after" (Decided 10-25); its limit, §8: "**Not testable here, and so not claimed:** that the `fsync`s make a placement survive a power cut" | theory |
 
 The receiver has no port or AE title: it takes two directories (`ingest/receiver/src/main.rs:8`).
@@ -210,12 +210,12 @@ scroll window, whose v0 is built behind `?window=v0`, off, its swap refused (`cl
 
 ## What this table finds
 
-**Counts** (126 rows, by the kind column's first word; six client rows added 2026-12-03): 48 `none`, 45 `measured`
-(42 plain, 3 measured and not adopted), 21 `theory`, 9 `owner`, 3 `—`. Every `none` row says why its value stands, in its source's words or by the key's labels; none is left without a reason. The
+**Counts** (126 rows, by the kind column's first word; six client rows added 2026-12-03; `pack-series`'s `fsync` moved from
+`none` to `theory` 2026-12-06): 47 `none`, 45 `measured` (42 plain, 3 measured and not adopted), 22 `theory`, 9 `owner`, 3 `—`. Every `none` row says why its value stands, in its source's words or by the key's labels; none is left without a reason. The
 ones that stand only because nothing measured them (**untested**) are the owner's list for the next queue: `ASKS_AHEAD`,
 the per-frame grace, the WebSocket handshake bound, the healthchecks, the colour transform, the receiver's group cap,
 the zoom and drag steps, `redialMs` and `tries`, the close deadline, `MAX_FRAME_LEN`, `POOL_CAP`, `ATTEMPTS`, `perDecoder`'s
-2, the WebCodecs stall on a phone, `pack-series`'s missing `fsync`.
+2, the WebCodecs stall on a phone (`pack-series`'s missing `fsync` was on this list until 2026-12-06, when it was added).
 
 **Open.** The `none` rows are condition 3's work. Those a page or record already owns: G 8 (`ingest-optimal-quality`
 §7), Q 8 (`visually-lossless` item 5), the view's 256 MiB (`view-target`; phase 2's per-device size), the decoder
