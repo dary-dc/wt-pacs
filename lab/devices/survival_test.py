@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """survival.py: each derived reading (owed at t0, noticed, back, false re-dial, withheld) from a made-up record, the cells' plans, what a run again skips."""
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -79,11 +80,24 @@ class Plan(unittest.TestCase):
 
     def test_a_run_already_in_the_rows_is_not_run_again(self):
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / "rows.jsonl").write_text('{"kind": "run", "cell": "O", "run": 0}\n')
+            (Path(d) / "rows.jsonl").write_text('{"kind": "run", "cell": "O", "run": 0, "ok": true, "owedAtT0": true}\n')
             run = sv.Run(None, None, Path(d), [], None)
             self.assertTrue(run.done("O", 0))
             self.assertFalse(run.done("O", 1))
             self.assertFalse(run.done("H1", 0))
+
+    def test_a_void_run_is_run_again_but_a_run_at_the_fills_end_owes_nothing(self):
+        """survival-device.md: a run with nothing owed at t0, or not ok (wipe failed, no trigger), is void and is run again."""
+        rows = [{"kind": "run", "cell": "O", "run": 0, "ok": True, "owedAtT0": False},
+                {"kind": "run", "cell": "O", "run": 1, "ok": False, "owedAtT0": True},
+                {"kind": "run", "cell": "H1", "run": 0, "ok": False, "owedAtT0": None, "failure": "the trigger never came"},
+                {"kind": "run", "cell": "H3", "run": 0, "ok": True, "owedAtT0": False},
+                {"kind": "run", "cell": "O-press", "run": 0, "ok": True, "owedAtT0": False},
+                {"kind": "run", "cell": "I", "run": 0, "ok": True, "owedAtT0": False}]
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "rows.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+            run = sv.Run(None, None, Path(d), [], None)
+            self.assertEqual([run.done(r["cell"], r["run"]) for r in rows], [False, False, False, False, True, True])
 
     def test_a_row_keeps_no_secret(self):
         with tempfile.TemporaryDirectory() as d:

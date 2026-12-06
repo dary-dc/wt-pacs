@@ -249,7 +249,10 @@ class Run:
             f.write(text + "\n")
 
     def done(self, c, k):
-        return any(r.get("cell") == c and r.get("run") == k and r.get("kind") == "run" for r in self.rows)
+        """A void run is run again: one not ok, or, in a cell triggered by a frame count, one with nothing owed at t0."""
+        owed = CELLS[c]["trigger"] != 0
+        return any(r.get("cell") == c and r.get("run") == k and r.get("kind") == "run" and r.get("ok") and (r.get("owedAtT0") or not owed)
+                   for r in self.rows)
 
     def __call__(self, c, k, length):
         spec = CELLS[c]
