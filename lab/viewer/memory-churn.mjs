@@ -1,11 +1,13 @@
 // Renderer memory over one load of the viewer, with a cine after the fill: a fresh browser a load, arms interleaved.
 // docs/client/evidence/navigation-memory.md §7
 //
-//   NODE_PATH=$(npm root -g) node lab/viewer/memory-churn.mjs DIR ROUNDS [ARM ...] >> rows.jsonl
-//     DIR as scripts/demo-series.sh wrote it; an ARM is name=SERIES:CINE_SECONDS[:shared], `shared` the lab's `pixels`, default the §7.1 arms
+//   [SLOW=4] NODE_PATH=$(npm root -g) node lab/viewer/memory-churn.mjs DIR ROUNDS [ARM ...] >> rows.jsonl
+//     DIR as scripts/demo-series.sh wrote it; an ARM is name=SERIES:CINE_SECONDS[:shared], `shared` the lab's `pixels`, default the §7.1 arms;
+//     SLOW the browser tree's slowdown by lab/scripts/cpu_throttle.mjs (transferred-buffer-per-frame.md §Cell T at 4×)
 import { readdirSync, readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
+import { throttleTree } from "../scripts/cpu_throttle.mjs";
 
 const [DIR, ROUNDS = "3", ...named] = process.argv.slice(2);
 const ARMS = (named.length ? named : [
@@ -18,6 +20,7 @@ const ARMS = (named.length ? named : [
 });
 /** The cine-off arm waits as long as the middle cine, so its rows span the same time. */
 const IDLE_S = 30;
+const SLOW = Number(process.env.SLOW ?? 1);
 const SAMPLE_MS = 2000;
 /** PSS, MiB, past which a load stops early: the container has 15 GiB. */
 const CAP_MIB = 10 * 1024;
@@ -64,7 +67,9 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 async function load(arm, round, k) {
   await serve(arm.series);
-  const browser = await chromium.launch({ args: ["--js-flags=--expose-gc"] });
+  const server = await chromium.launchServer({ args: ["--js-flags=--expose-gc"] });
+  const browser = await chromium.connect(server.wsEndpoint());
+  const unthrottle = throttleTree(server.process().pid, SLOW);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   // The first `shown` the view worker sends: its first frame painted, on the page's clock from the navigation.
   await page.addInitScript(() => {
@@ -98,7 +103,7 @@ async function load(arm, round, k) {
     .then((h) => h.jsonValue(), () => { throw new Error(`${arm.name}, load ${k}: no first picture`); });
   const line = await status();
   const ms = (what) => Number(line.match(new RegExp(`${what} (\\d+) ms`))?.[1] ?? NaN);
-  const row = { round, load: k, arm: arm.name, series: arm.series, cine: arm.cine, pixels: arm.pixels, fill: first.decoded,
+  const row = { round, load: k, slow: SLOW, arm: arm.name, series: arm.series, cine: arm.cine, pixels: arm.pixels, fill: first.decoded,
     fillMs: ms("fill"), firstPictureMs: Math.round(firstPictureMs), error: line.match(/error: (.*)/)?.[1] ?? null, samples };
   let capped = false;
   if (!row.error) {
@@ -119,7 +124,9 @@ async function load(arm, round, k) {
     row.workers = page.workers().length;
   }
   row.capped = capped;
+  unthrottle();
   await browser.close();
+  await server.close();
   return row;
 }
 
