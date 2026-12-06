@@ -1,7 +1,7 @@
 // The exact path's levers, each alone and together, interleaved: lab/exact-levers/README.md. The C arms, option C
 // through lab/exact-race's relay and session module (`lab/exact-race/build.sh` first): lab/exact-race/README.md.
 //
-//   node lab/exact-levers/run.mjs DIR LOSSY_ID --arms a,b,... [--rounds N] [--link "OPTIONS"] [--drops FILE] [--rest MS] [--out ROWS.jsonl]
+//   node lab/exact-levers/run.mjs DIR LOSSY_ID --arms a,b,... [--rounds N] [--link "OPTIONS"] [--drops FILE] [--rest MS] [--after MS] [--out ROWS.jsonl]
 //     DIR as scripts/demo-series.sh wrote it; --link as lab/scripts/link_impair.py takes it, both sessions on one queue;
 //     --drops, the relay's drop log, its monotonic ns read on the epoch clock by each row's `monoToEpochMs`
 import { spawn } from "node:child_process";
@@ -17,6 +17,8 @@ const OUT = arg("--out");
 const DROPS = arg("--drops");
 const monoToEpochMs = () => Date.now() - Number(process.hrtime.bigint() / 1000000n);
 const REST_MS = Number(arg("--rest", 10000));
+/** ms from a during press's label to the next jump; a refill not done by then is cut (`summary.mjs`). */
+const AFTER_MS = Number(arg("--after", 3000));
 const WARM = (kind) => `/lab/exact-levers/warm/${id.split("-")[0]}-${kind}.j2c`;
 /** Each arm: the page's `?exact=`, the exact server's flags, and for option C the relay's `--exact-rank`. */
 const ARMS = {
@@ -127,7 +129,7 @@ async function load(browser, round, arm, when) {
     await until((l) => last(l, "quality").startsWith("✓ Lossless"), 60000);
     const l = await log();
     presses.push({ i, step, press: l.findLast((e) => e.id === "press").t, label: l.findLast((e) => e.id === "quality").t });
-    await page.waitForTimeout(when === "rest" ? 0 : 3000);
+    await page.waitForTimeout(when === "rest" ? 0 : AFTER_MS);
   }
   const { asks, views } = await page.evaluate(() => globalThis.__stages.log());
   const fillMs = Number(last(await log(), "status").match(/fill (\d+) ms/)?.[1]);
