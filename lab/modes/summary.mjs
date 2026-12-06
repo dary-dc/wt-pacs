@@ -53,6 +53,9 @@ for (const key of [...new Set(rows.map(keyOf))]) {
   const kept = cell.filter((r) => !r.void && !r.error);
   const by = (label) => kept.filter((r) => r.label === label);
   console.log(`\n${key}: ${cell.length} visits, ${kept.length} kept (${cell.filter((r) => r.void).length} void, ${cell.filter((r) => r.error).length} errors)`);
+  const stalls = [...new Set(cell.map((r) => r.label))].filter(() => cell.some((r) => r.stall))
+    .map((l) => `${l} ${cell.filter((r) => r.label === l && !r.void && (r.error || r.stall?.length)).length}/${cell.filter((r) => r.label === l && !r.void).length}`);
+  if (stalls.length) console.log(`  stalls (a held slice never shown, a cine gap over 1 s, or a failed visit): ${stalls.join(" | ")}`);
   const base = by("P").length ? "P" : "F";
   const calls = {};
   for (const [name, get, kind] of MEASURES) {

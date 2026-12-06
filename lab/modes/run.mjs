@@ -32,6 +32,8 @@ const EXACT = meta.exactSeries, N = meta.frameCount;
 const FPS = meta.frameTimeMs ? 1000 / meta.frameTimeMs : meta.cineRate ?? 10;
 // §6.3: a reader's step period, the last step's cap, the burst's pace.
 const STEP_MS = 106, CAP_MS = 5000, BURST_STEP_MS = 40, BURST_REST_MS = 405, CINE_MS = 20000;
+// HEAD-FIRST-AGAINST-P's stall: a held slice not shown before the reader leaves it (the last one given a further grace), a cine gap.
+const STALL_GRACE_MS = 10000, CINE_STALL_MS = 1000;
 const RUN = path.join(PARENT, "target/modes-run");
 mkdirSync(RUN, { recursive: true });
 const kids = [];
@@ -173,6 +175,9 @@ async function visit([label, query], form, cell) {
     if (cell === "RT" || cell === "B") {
       const plan = readingPlan(cell, first.t + (cell === "RT" ? 500 : 3000));
       const steps = await page.evaluate(drive, { plan, cap: CAP_MS });
+      const rest = plan.at(-1).to;
+      await page.waitForFunction(([i, t]) => globalThis.__events.some((x) => x.type === "shown" && x.i === i && x.t >= t), [rest, steps.at(-1).at],
+        { timeout: STALL_GRACE_MS, polling: 10 }).catch(() => {});
       const events = await page.evaluate(() => globalThis.__events);
       const bad = events.find((x) => x.type === "failed");
       if (bad) throw new Error(`${bad.scope}: ${bad.reason}`);
@@ -186,6 +191,8 @@ async function visit([label, query], form, cell) {
         Object.assign(row, { bMs: total(ends), bPassed: passed(ws), bEndsPassed: passed(ends) });
       }
       row.steps = steps.map((s) => Math.round(s.at - steps[0].at));
+      row.stall = plan.map((p, k) => ({ ...p, at: steps[k].at, until: k + 1 < steps.length ? steps[k + 1].at : Infinity }))
+        .filter((p) => p.hold && !events.some((x) => x.type === "shown" && x.i === p.to && x.t >= p.at && x.t < p.until)).map((p) => p.to);
     } else if (cell === "C") {
       const playAt = await page.evaluate(() => {
         document.getElementById("cine").click();
@@ -198,6 +205,9 @@ async function visit([label, query], form, cell) {
       row.fps = FPS;
       row.c1 = cineScore(events, playAt, 0, CINE_MS / 2);
       row.c2 = cineScore(events, playAt, CINE_MS / 2, CINE_MS);
+      const shown = [playAt, ...events.filter((x) => x.type === "shown" && x.t >= playAt).map((x) => x.t), playAt + CINE_MS];
+      row.longestGapMs = Math.round(Math.max(...shown.slice(1).map((t, k) => t - shown[k])));
+      row.stall = row.longestGapMs > CINE_STALL_MS ? [row.longestGapMs] : [];
     } else if (cell === "X") {
       const r = await page.evaluate(async (after) => {
         const now = () => performance.timeOrigin + performance.now();
