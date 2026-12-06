@@ -116,7 +116,6 @@ function pause() {
 const INTENTS = {
   start,
   play,
-  tick: ({ t, vsync }) => cine?.tick(t, vsync),
   pause,
   show: ({ i }) => controller.show(i),
   exact: () => controller.showExact(),
