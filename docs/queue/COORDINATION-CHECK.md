@@ -281,3 +281,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: QG-MODALITY-SURVEY passes its latest (12-06 12:00) unclaimed, and COLOUR-VIEW-MEASURE (12-07 12:00) waits too, behind Amendment 22's rows by its order; no later deadline depends on them, so not moved. SURVIVAL-DEVICE-PROTOCOL, LINK-RECORD, API-V0-OPTIONS and HW-CLIP-KIT are due with their needs done, next in order. HEAD-FIRST-AGAINST-P is blocked on the cine cell's source. UDP-PORT-REACH (a recommendation on the deploy's ports, done in three minutes) has no review; its output is on the ledger, not a branch: the coordinator's call.
 * Open PRs into `main` (480, 482, 486, 490 to 494, 497) and into the dated branches (495, 496, 498 to 502) each have a reviewing row.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-06 13:55 UTC
+* Done since 11:55: IW-REAL-RTT with its review (B1; fix rows appended), DELETE-FILL-CANCEL-FIX-REVIEW (no blocker; the decoders' rebuild not run, Docker Hub 429), EXACT-SWAP-DESIGN-FIX-2 and -FIX-3 with their reviews (B4, then B5; FIX-4 rows appended), SURVIVAL-DEVICE-PROTOCOL with its review, LINK-RECORD, API-V0-OPTIONS with its review, QG-MODALITY-SURVEY, COLOUR-VIEW-MEASURE (not worth building as written) with its review, MIDDLE-PHONE-BENCH-FIX with its review (B2; FIX-2 rows appended), HW-CLIP-KIT (software only).
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any after its closing word. PRs 495, 496 and 498 to 502 are drafts, not merged; no new PR since 502.
+* Ready: PR 493 and PR 494 wait for the owner's "merge #493" and "merge #494". For RELEASE-V0-GATHER (12-08): as at 11:55, with `claude/delete-fill-cancel` now reviewed clean.
+* Running: HW-CLIP-KIT-REVIEW, IW-REAL-RTT-FIX, LINK-RECORD-REVIEW, SURVIVAL-KIT; last commits 13:40 to 13:49, none stalled.
+* At risk: QG-MODALITY-MEASURE (latest 12-07 23:00) needs QG-MODALITY-SURVEY reviewed by the coordinator, who is away; no row can stand in for that. UDP-PORT-REACH still has no review (the coordinator's call). HEAD-FIRST-AGAINST-P is blocked on the cine cell's source.
+* Open PRs into `main` (480, 482, 486, 490 to 494, 497) and into the dated branches (495, 496, 498 to 502) each have a reviewing row.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
