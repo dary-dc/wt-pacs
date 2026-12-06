@@ -1,20 +1,15 @@
-state: started
+state: done
 started: 2026-12-06 17:06 UTC
-heartbeat: 2026-12-06 17:35 UTC
+heartbeat: 2026-12-06 17:37 UTC
 by: aCAUSSYz
-outputs: claude/us-element 6c31a6095 (cell C's tools, lab/devices)
+outputs: claude/us-element 8e717bcef (from 697fef318): 6c31a6095 and db15f9f56 the tools (lab/devices/hwclip-worker.js, hwclip.js, hwclip.py, hwclip.sh `copies`, collect.mjs), hwclip_test.py's cell C claims; 54fd603b9, 41a921b92, 81868bfbf docs/design/us-element.md §5.1 (cell C), §6 (cell M), §2 (review findings 1 and 5), §4's row, lab/devices/README.md, docs/lines/codecs.md; rows lab/devices/rows/hwclip-dry-2026-12-06-copies/ (dry.log, mutants.txt); lab/element/colour.sh's personal path fixed; gate log here (US-PROTOCOL-COPIES/gate.log); no PR (the brief names none); not merged
 ## Resume
-Plan (17:10): one new cell in protocol A, **C (copies)**: the neighbour (`prefer-hardware`) drawn two ways in a WebGL2 worker, `copy`
-(copyTo, the luma packed, `texSubImage2D` R8: our painter's path) and `frame` (`texImage2D` of the `VideoFrame`, timed itself, review
-finding 5); a check pass of its own on L (readPixels, R = Y, every frame), then a 90 s paced cine on V with no readback; per frame the
-call's ms on the worker thread and the bytes copied in JS; the host samples the Chrome processes' PSS each second and each thread's CPU
-(`/proc/<pid>/task/*/stat`, phone over adb; headless locally), forces a collection over CDP after each cine and reads PSS after it.
-Protocol B gets cell M (E against W drawn as `frame`, 90 s, the same columns), its page owed with phone.sh. Files: lab/devices/hwclip-worker.js,
-hwclip.js, hwclip.py, hwclip.sh, hwclip_test.py, a CDP helper; docs/design/us-element.md §5 and §6 amendment; findings 1 and 5 of
-BROWSER-DRAWN-REVIEW carried onto §2; README §The clip probe; docs/lines/codecs.md.
-Commands: `BUILD=ingest/.build DATA=target/data lab/devices/hwclip.sh dry` (builds the coders first, ~10 min).
-Done 17:40: 6c31a6095 (cell C's page, worker, host sampler, collect.mjs, hwclip.sh `copies` and dry steps); dry green on uscine_crc1 (10 s cine),
-?mutate=plane and ?mutate=draw both read 0/21 exact. Next: hwclip_test.py claims for `copies()` + mutants; §5/§6 amendment; §2 findings 1 and 5;
-README; dry run whole (`hwclip.sh dry`) with rows committed; codecs.md; gate --quick.
-17:20: 54fd603b9 (§5.1 cell C, §6 cell M, §2 findings 1 and 5, README, codecs.md), then the dry run's rows and paragraph. Next: per-process PSS (which process holds frame's growth), gate --quick, status done.
-17:35: PSS by kind db15f9f56, eighth mutant 81868bfbf, link fix, colour.sh's personal path fixed (the gate's stop the review named). Gate --quick running; then status done.
+Done 2026-12-06 17:37 UTC. Nothing to resume. US-PROTOCOL-COPIES-REVIEW is next (a session other than aCAUSSYz).
+## Result
+1. **Protocol A amended before any run** (§5.1, cell C): the neighbour (`prefer-hardware`) drawn as **copy** (copyTo, luma packed, texSubImage2D R8: our painter's path) and as **frame** (texImage2D of the VideoFrame, the call itself timed, review finding 5); a check pass of its own on L (readPixels, R = Y every frame); then 90 s cines on V, order copy frame frame copy, 3 rounds a clip, no readback. Columns: late count, draw ms on the worker, bytes copied in JS, CPU ms a frame by process kind and thread (host, /proc over adb), PSS peak and after a forced collection, by process kind (dumpsys / smaps_rollup; DevTools collectGarbage). Verdict pre-registered (fit: exact, ≤1 % late, PSS peak within 64 MiB of copy's; saves work: renderer CPU lower beyond the A/A).
+2. **Protocol B amended** (§6, cell M): the element looped 90 s against W drawn as frame, E W W E, 3 rounds, the same columns; cell P records them per open. Its page comes with the element probe (phone.sh, owed as before); the host's readers are built here.
+3. **Dry run green** (`hwclip.sh dry`, *measured*, headless Chromium 158, 4 cores, software decode with no-preference standing in, SwiftShader, uscine_crc1, 10 s cines, 2 runs a draw): check 21/21 exact both draws; ?mutate=plane and ?mutate=draw 0/21; 0 of 638 late; copy 581 256 B a frame in JS, frame 0. Not the verdict, but worth knowing: on a software frame, **frame cost the worker more** (2.9 against 1.0 CPU ms a frame) and its PSS peak grew ~224 MiB against ~26, the renderer holding ~200 MiB after the collection. A hardware frame may differ; that is the phone's question.
+4. Eight mutants of the reading killed (mutants.txt), two page controls. Gate `--quick` green, 55 steps, after the line's owed fix of lab/element/colour.sh's personal path (the stop BROWSER-DRAWN-REVIEW named); prerequisites built here: wasm-pack, OpenJPH, XXH3, ingest tools.
+5. Fixtures and limits: no phone, no hardware frame, no device log, `adb` and `dumpsys` parsing untested (theory: shell reads other apps' /proc/<pid>/task stat via readproc); phone time ~54 min for cell C on three clips.
+
+**For the owner, in plain words.** Before anyone runs the phone tests for ultrasound, they now also measure how much copying, processor time and memory each way of showing a frame costs. The new test compares our current way (copy the decoded picture out, then upload it to the graphics card) with handing the decoded frame straight to the graphics card. Each frame's picture is first checked to be exactly right, then a 90-second loop is timed while the computer reads processor time per thread and memory per process, including after the browser is told to clean up. On this cloud machine, where decoding is done in software, handing the frame over was actually *more* work and used about 200 MB more memory; on a phone with a hardware decoder that may reverse, which is exactly what the phone run will tell. One command on the phone runs it, about an hour for three clips.
