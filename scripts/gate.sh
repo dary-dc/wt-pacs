@@ -80,7 +80,7 @@ run 1 bash deploy/seccomp-uring.sh --check
 step "deploy: the server's THIRD_PARTY_NOTICES, written again from Cargo.lock, is the one committed"
 run 1 "$PYTHON" deploy/server_notices.py --check
 
-step "deploy: no known vulnerability in a shipped dependency, the lab's and the build tools' reported; lab/Cargo.lock follows Cargo.lock"
+step "deploy: no known vulnerability in a shipped dependency, the patched crates audited as their crates.io originals; the lab's and the build tools' reported; lab/Cargo.lock names no crate at a version Cargo.lock lacks"
 if cargo audit --version >/dev/null 2>&1; then
   run 40 "$PYTHON" scripts/dep_audit.py
 else
