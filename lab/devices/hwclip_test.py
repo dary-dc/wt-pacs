@@ -124,6 +124,7 @@ def main():
     keyed[0]["paced"]["keys"] = [True, False, False, False]
     check(not hwclip.verdict(keyed, hw_log)["hardwareArm"]["keysAsExactness"], "a paced key mark unlike the exactness pass's: caught")
     cell_c_claims()
+    sampler_claims()
     print(f"hwclip: {'every claim holds' if not failures else f'{len(failures)} claims fail'}")
     sys.exit(1 if failures else 0)
 
@@ -168,6 +169,48 @@ def cell_c_claims():
           f"a frame never drawn is late, and the CPU is shared over the frames drawn ({d['frame']['late']} late)")
     nothing = hwclip.cell_c(cell_c_rows(copied=0), [])["draws"]
     check(not hwclip.expect_copies(dict(draws=nothing, end={}), "software")["copy copies in JS, frame copies nothing"], "a copy draw that copies nothing fails the dry claim")
+
+
+class Device:
+    """A browser of made-up processes: pid to kind, and each pid's thread stat lines as /proc prints them."""
+
+    def __init__(self):
+        self.kinds, self.lines = {10: "renderer", 20: "gpu"}, {}
+
+    def thread(self, pid, tid, name, ticks, start=1000):
+        self.lines.setdefault(pid, {})[tid] = f"{tid} ({name}) S 1 1 1 0 -1 0 0 0 0 0 {ticks} 0 0 0 20 0 1 0 {start} 0 0"
+
+    def processes(self):
+        return dict(self.kinds)
+
+    def threads(self, pids):
+        return [line for p in pids for line in self.lines.get(p, {}).values()]
+
+    def pss(self, pid):
+        return 1024
+
+
+def sampler_claims():
+    """The Sampler's CPU difference on made-up stat lines: per thread, then summed by kind and name."""
+    hz = hwclip.os.sysconf("SC_CLK_TCK")
+    device = Device()
+    device.thread(10, 11, "ThreadPoolForeg", 1000)
+    device.thread(10, 12, "ThreadPoolForeg", 0)
+    device.thread(20, 21, "VizCompositorTh", 50)
+    s = hwclip.Sampler(device)
+    s.stop.set()
+    s.start()
+    del device.lines[10][11]
+    device.thread(10, 12, "ThreadPoolForeg", 100)
+    device.thread(20, 21, "VizCompositorTh", 80)
+    cpu = s.end()["cpuS"]
+    check(cpu.get("renderer/ThreadPoolForeg") == round(100 / hz, 2), f"a thread that exits during the run takes none of its sibling's ticks with it ({cpu})")
+    check(cpu.get("gpu/VizCompositorTh") == round(30 / hz, 2), "a thread alive throughout counts its ticks since the start")
+    s.start()
+    device.lines[10] = {}
+    device.thread(10, 12, "ThreadPoolForeg", 40, start=2000)
+    cpu = s.end()["cpuS"]
+    check(cpu.get("renderer/ThreadPoolForeg") == round(40 / hz, 2), f"a thread id reused by a new thread counts from zero ({cpu})")
 
 
 if __name__ == "__main__":

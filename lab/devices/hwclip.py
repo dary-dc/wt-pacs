@@ -189,17 +189,15 @@ class Sampler:
             self.sample()
 
     def threads(self):
-        """{"kind/thread name": ticks}, user and system, over every thread of the browser's processes."""
-        kinds = self.device.processes()
+        """{(pid, tid, start time): ("kind/thread name", ticks)}, user and system, over every thread of the browser's processes."""
         out = {}
-        for pid, kind in kinds.items():
+        for pid, kind in self.device.processes().items():
             for line in self.device.threads([pid]):
                 if ")" not in line:
                     continue
                 name = line[line.index("(") + 1:line.rindex(")")]
                 f = line[line.rindex(")") + 2:].split()
-                key = f"{kind}/{re.sub(r'[0-9]+$', '', name).strip()}"
-                out[key] = out.get(key, 0) + int(f[11]) + int(f[12])
+                out[(pid, int(line.split()[0]), f[19])] = (f"{kind}/{re.sub(r'[0-9]+$', '', name).strip()}", int(f[11]) + int(f[12]))
         return out
 
     def start(self):
@@ -208,10 +206,14 @@ class Sampler:
         return dict(pssKb=self.peak, pssKbByKind=kinds)
 
     def end(self):
-        """At the run's end, its worker still alive: each thread's CPU seconds since the start, and the PSS peak."""
+        """At the run's end, its worker still alive: each thread's CPU seconds since the start, summed by kind and name, and the PSS
+        peak. A thread that exited during the run is not counted: its ticks since the start are gone with it."""
         after, seconds = self.threads(), time.monotonic() - self.at
         hz = os.sysconf("SC_CLK_TCK")
-        cpu = {k: round((v - self.before.get(k, 0)) / hz, 2) for k, v in after.items() if v - self.before.get(k, 0) > 0}
+        ticks = {}
+        for thread, (key, v) in after.items():
+            ticks[key] = ticks.get(key, 0) + v - self.before.get(thread, (key, 0))[1]
+        cpu = {k: round(v / hz, 2) for k, v in ticks.items() if v > 0}
         self.sample()
         return dict(seconds=round(seconds, 1), cpuS=cpu, peakPssKb=self.peak, peakPssKbByKind=self.peak_kinds)
 
