@@ -1,0 +1,17 @@
+loads 54, with an error or capped: 0
+
+dbts_a1-q8-g1-cut: 9 rounds; shared median fill 1696 ms, first 735 ms
+  A/A shared2/shared fill median 0.971 (mean 0.989, 95 % 0.921-1.058); first diff median -44 ms
+  tolerances: fill 0.029, first 44.0 ms
+  transfer/shared fill median 1.017 (mean 0.991, 95 % 0.944-1.038), faster in 3 of 9
+  transfer-shared first median -4 ms; ratio (mean 0.992, 95 % 0.876-1.108)
+  cine decodes a second: transfer 0.00, shared 0.00; host busy at the fill, shared, max 0.44
+  saturated: False; T at 4x holds
+
+dbts_b1-q8-g1: 9 rounds; shared median fill 2622 ms, first 1137 ms
+  A/A shared2/shared fill median 1.051 (mean 1.049, 95 % 1.002-1.096); first diff median +55 ms
+  tolerances: fill 0.051, first 55.0 ms
+  transfer/shared fill median 1.097 (mean 1.083, 95 % 0.999-1.168), faster in 2 of 9
+  transfer-shared first median +76 ms; ratio (mean 1.041, 95 % 0.964-1.119)
+  cine decodes a second: transfer 6.64, shared 6.29; host busy at the fill, shared, max 0.44
+  saturated: False; T at 4x FAILS

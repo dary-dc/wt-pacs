@@ -559,9 +559,10 @@ ready the old one is closed and the records' remainder is issued on the new one,
 issues it, and the page is told as `stats().recycledAt`. It is for WebKit's session that stalls after
 16 MB; what it costs, and against what, is `docs/ARCHITECTURE.md` §Recycling before the stall.
 
-**A frame can be transferred instead of shared** — `pixels: "transfer"`, a lab setting, off by default.
-Each decoder then writes a frame into an `ArrayBuffer` and transfers it to the consumer, which holds
-the only reference; the page stays cross-origin isolated either way. It exists to be measured
+**A frame can be shared instead of transferred** — `pixels: "shared"`, a lab setting; transferred is the default
+(2026-12-03). Each decoder writes a frame into an `ArrayBuffer` and transfers it to the consumer, which holds
+the only reference; under `shared` it writes a `SharedArrayBuffer` instead. The page stays cross-origin isolated
+either way. The old arm is kept to be measured
 ([`docs/client/evidence/transferred-buffer-per-frame.md`](../docs/client/evidence/transferred-buffer-per-frame.md)).
 
 **Every decision is held by a test** (2026-10-07). A sweep of 76 mutants over

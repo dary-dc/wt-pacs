@@ -123,3 +123,29 @@ the first exact frame.
   excludes 1 is reported as unresolved;
 * T failing on either series is a regression of the default, named, for the owner; T holding changes nothing (the
   default stays) and leaves Firefox and a phone open.
+
+**Rows** (*measured*, 2026-12-06 15:22–15:41 UTC): `lab/viewer/rows/client-calls-t-4x.jsonl`, 54 loads, none with an error
+or capped; read by `lab/client-calls/cell_t_summary.py` (`lab/client-calls/rows/cell-t-4x-summary-2026-12-06.txt`).
+Medians over the per-round pairs; intervals 95 % (t, 8).
+
+| series | `shared` fill, first (ms) | A/A `shared′`/`shared` fill | `transfer`/`shared` fill | `transfer` − `shared` first | cine decodes a second, `transfer` / `shared` | by the rule |
+| --- | --- | --- | --- | --- | --- | --- |
+| `dbts_a1-q8-g1-cut` (held whole) | 1 696, 735 | 0.971 (0.921–1.058) | 1.017 (0.944–1.038), faster in 3 of 9 | −4 ms | no decode after the fill | **holds** |
+| `dbts_b1-q8-g1` (window 15 of 50) | 2 622, 1 137 | 1.051 (**1.002–1.096**) | 1.097 (0.999–1.168), faster in 2 of 9 | +76 ms (tolerance 55) | 6.64 / 6.29 | **unresolved**: its A/A interval excludes 1 |
+
+The host was at most 44 % busy over a `shared` fill: not saturated. Fills fell by about a fifth from the first rounds to
+the last in every arm (2.9 → 2.1–2.7 s on `dbts_b1`), a drift the rotation spreads over the arms but 9 rounds do not
+cancel. Views carry no digest, so "no frame not exact" checks nothing here.
+
+**Verdict, scope.** At 4× on Chromium, transferred frames cost nothing shown on a series the window holds whole. On a
+series larger than the window, the point estimates lean against them (fill +10 %, first picture +76 ms, both past the
+A/A's own median), but the A/A itself drifted 5 % and its interval excludes 1, so by the rule the cell is
+**unresolved**: neither a slowdown of up to 17 % nor a tie is excluded. The default does not change (T failing is what
+would reverse it). A mechanism that would make it real (*theory*, not tested): a transferred frame is counted by the
+collector, which is why it frees memory (§7); on a CPU four times slower those extra collections land in the fill's
+time. What decides it: this cell again on `dbts_b1` with more rounds and an order balanced by position, and the same
+cell on a phone, where the CPU is slow by nature. Fixtures and limits: two DBT series of one dataset (`dbts_b1`
+2560×3328, 10-bit, Q 8 G 1, 15 frames filled; `dbts_a1` 1142×1785, its cut view, 56), built by
+`scripts/demo-series.sh`; one 4-core cloud container, headless Chromium of Playwright's build, software decode,
+SwiftShader, loopback, the browser tree throttled by cgroup (a worker's loop slowed 2.9× by `--check`, not exactly 4×);
+no Firefox (not in the container), no phone, no WebKit.
