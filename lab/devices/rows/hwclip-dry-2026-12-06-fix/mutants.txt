@@ -1,0 +1,23 @@
+HW-CLIP-KIT-FIX mutants, 2026-12-06, headless Chromium 158 in the container (4 cores), software only, uscine_crc1 one round for the page's.
+
+Reading (hwclip.py against hwclip_test.py):
+killed   the late edge at 2 %
+killed   OMX.google.* not software
+killed   non-hardware rounds counted beside hardware ones
+killed   missing and unread frames let a yes through
+killed   a failed readback not counted
+killed   the software arm's lost frames ignored
+killed   the range expansion folded into not exact
+killed   the expansion count dropped
+killed   key marks never compared
+
+Page (hwclip.js, hwclip-worker.js against hwclip.sh dry's claims):
+killed   rgba-ignored: FAIL ?readback=rgba: every software L frame read as RGBA, judged and exact 
+killed   third-rate: FAIL no paced frame fed late 
+killed   keys-k-mod-g: FAIL the paced runs mark keys where the exactness pass does 
+killed   plane-flip-dropped: FAIL ?mutate=plane: frames judged on both arms, every one not exact 
+killed   the expansion matched exactly, not within its rounding: 0 of 42 frames of no-description/ told apart (42 with the fix)
+
+Ingest (ingest.py against lossy_test.py and the rgba control):
+killed   GREY420 = []: lossy_test.py "8-bit --grey8 420: 4:2:0, full range, BT.709, got (0, 1, 2, 2, 2)", lossy and lossless;
+         the rgba control FAIL, 0 of 42 software L frames exact, 42 off by the range expansion (no-description/)
