@@ -19,10 +19,12 @@ const write = (rel, text) => {
 write("client/viewer/index.html", '<!doctype html><script type="module" src="/client/viewer/viewer.js"></script>\n');
 write("client/viewer/viewer.js", 'new Worker(new URL("../view/worker.js", import.meta.url), { type: "module" }).onmessage = (e) => { document.title = e.data; };\n');
 write("client/view/worker.js", 'import { build } from "./build.js";\npostMessage(build);\n');
+// Every file a month old, so a browser holding it without a lifetime would keep it fresh for three days (RFC 9111 §4.2.2);
+// one date for both deploys, so the page's bytes and mtime are the same across them, as when an image rebuilds only the WASM.
+const MONTH_AGO = new Date(Date.now() - 30 * 86400e3).toISOString();
 const deploy = (build) => {
   write("client/view/build.js", `export const build = "${build}";\n`);
-  // Every file a month old, so a browser holding it without a lifetime would keep it fresh for three days (RFC 9111 §4.2.2).
-  execFileSync("find", [site, "-exec", "touch", "-d", "-30 days", "{}", "+"]);
+  execFileSync("find", [site, "-exec", "touch", "-d", MONTH_AGO, "{}", "+"]);
   execFileSync(path.join(ROOT, "deploy/nginx/client-key.sh"), [site, path.join(T, "client-key.conf")]);
 };
 deploy("one");
@@ -47,7 +49,8 @@ try {
     await page.waitForFunction(() => document.title !== "");
     return page.title();
   };
-  /** A page opened again after a deploy that changed a worker's import runs the new import, though the old copy is a month old and still cached. */
+  /** A page opened again after a deploy that changed a worker's import runs the new import, though the old copy is a month old and still
+   * cached, and the page file itself kept its bytes and mtime. */
   assert.equal(await open(), "one");
   deploy("two");
   nginx("-s", "reload");

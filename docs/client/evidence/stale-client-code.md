@@ -125,3 +125,36 @@ script naming `/client/` (mutant: one import made absolute again).
 
 **Not measured**: the round trips in the table, on the viewer. The cell is `lab/page-open/run.mjs`, cold and warm at
 `RTTS=40,80`, the three policies interleaved; the image's own `nginx -V`.
+
+### 2026-12-06: the page carries no validator of its file (the review's B1, fixed)
+
+CODE-FRESH-REVIEW (B1) found `client-key.sh` writing `sub_filter_last_modified on`. With it nginx keeps the page file's
+`Last-Modified` and a weak `ETag` of its mtime and size, and its not-modified filter answers a revalidation from those
+before the substitution runs. A deploy that changes the key but not the page file's bytes and mtime (an image that rebuilds
+only the WASM, *derived* by the review from `Containerfile` and `web-files.sh`) answers `304`, and the browser keeps the page
+naming the old key: the old code, the failure the key exists to prevent.
+
+* nginx, `sub_filter_last_modified` (<https://nginx.org/en/docs/http/ngx_http_sub_module.html>, read 2026-12-06): "Allows
+  preserving the “Last-Modified” header field from the original response during replacement to facilitate response
+  caching." Default: `off`.
+* **Chosen: `off`**, written explicitly. The other way, a validator that includes the key, needs an `ETag` set by hand
+  (`add_header`, which would drop the server's isolation headers at that level, quoted above) and still meets the file's
+  own `Last-Modified`; `off` is one word and nginx's default. With it the page is sent with neither `Last-Modified` nor
+  `ETag` (*measured*, below), so the browser has nothing to revalidate with and fetches it whole on every open.
+* **What a warm open's page now costs** (*measured*: this container's nginx 1.24, the release's real `client/` keyed by
+  `client-key.sh`, every file stamped one date, `curl` with `Accept-Encoding: gzip`, then a revalidation carrying the first
+  answer's validators):
+
+| page | before (`on`): the revalidation | now (`off`): every open |
+| --- | --- | --- |
+| `/` (`client/viewer/index.html`, 11 030 B, 18 names keyed) | `304`, 0 B of body | `200`, 3 346 B gzip |
+| `client/viewer/list.html` (1 793 B) | `304`, 0 B | `200`, 855 B gzip |
+
+  One request either way, so no round trip is added (*theory*). 3.3 KB is three TCP segments, inside a 10-segment initial
+  window (RFC 6928), so none on a new connection either (*derived*); at 1 Mbit/s it is about 27 ms of transfer, at
+  20 Mbit/s about 1.3 ms (*derived*: bytes over rate, headers left out).
+* **Tested**: `client-key.test.mjs` now stamps every file with one date across its two deploys, so the page file keeps its
+  bytes and mtime and only the key moves. With `on` it fails (`actual: 'one', expected: 'two'`); with `off` it passes;
+  with the line deleted (nginx's default) it passes; with the key held constant it fails. Fixtures: the test's scratch
+  site (a page, a module, a module worker and its import), nginx 1.24 (Ubuntu), headless Chromium from Playwright; the
+  image's nginx 1.29 (Alpine) not run, the viewer itself not opened.
