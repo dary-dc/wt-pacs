@@ -19,8 +19,10 @@ measured, and every result names its fixtures.
 * **Ultrasound: element playback** (2026-12-06, `claude/us-element` from `main`): the direction set 2026-12-05 by the
   product owner, AV1 for ultrasound to reach the phone's hardware decoder, the browser's `<video>` explored beside
   WebCodecs `prefer-hardware` ([`../design/us-element.md`](../design/us-element.md)); the glossary's *element playback*;
-  two phone protocols pre-registered (§5, §6), nothing run. Owed before the phone: the lossy path's 4:2:0 form, the
-  probe's clip mode, the element probe (`us-element.md` §5, §6).
+  two phone protocols pre-registered (§5, §6), nothing run; amended 2026-12-06 before any run by their blind review (the
+  paced run's lead, V judged on neutral chroma, cell F's one start and end, cell P on the drop counter), the amendment's
+  own review owed. Owed before the phone: the lossy path's 4:2:0 form, the probe's clip mode, the element probe
+  (`us-element.md` §5, §6).
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
