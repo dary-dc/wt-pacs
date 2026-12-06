@@ -149,8 +149,13 @@ Firefox's and Safari's HTTP/3 stacks were not read.
   milestone, §The static plane there), so a first visit without the record speaks HTTP/2 over TCP.
 * **Connection migration.** Chromium's migration on network change lives in `QuicChromiumClientSession`, driven by
   the session pool; the dedicated WebTransport client has none ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §What this
-  means for the stack choice). A pooled HTTP/3 fetch is the only way a page reaches it. Whether Chromium on Android
-  migrates by default, and how often a viewer changes network mid-series, are not read or measured.
+  means for the stack choice). A pooled HTTP/3 fetch is the only way a page reaches it. *Corrected in place 2026-12-06*
+  ([`evidence/connection-migration.md`](evidence/connection-migration.md)): this read "whether
+  Chromium on Android migrates by default … not read". It does, and only there: `kMigrateSessionsOnNetworkChangeV2` is
+  enabled by default under `IS_ANDROID` and disabled elsewhere at `159.0.8154.59` (*source code*; chromium.org lists
+  "Connection migration" with no platform). Firefox opens a new HTTP/3 connection after a network change and does not
+  migrate (its tracker, to 2025-04), so a fetch reaches migration in Chromium on Android alone. How often a viewer
+  changes network mid-series is not measured.
 * **A request a frame, or a range of frames.** Each GET is a request stream with QPACK-coded headers (tens of
   bytes) and a response header; a fill is either one GET a frame or one GET for `[k … N]` whose body is the frames
   in order — the shared stream's shape. The server's `initial_max_streams_bidi` caps requests in flight; Chromium

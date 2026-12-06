@@ -1,0 +1,98 @@
+# Does a browser's WebTransport session survive a network change by QUIC connection migration?
+
+*2026-12-06. **Documents and sources only: nothing was run, no device tried.** It asks what
+the vendors and the standards say in their own documents, beside the source reading of 2026-12-06
+(`docs/client/evidence/preview-vs-preview.md` §13.3 on `claude/preview-vs-preview`) and of
+[`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Session survival. Every quotation is verbatim, fetched 2026-12-06;
+labels: **document** (a vendor's or a standard's published text), **tracker** (a vendor's bug tracker), **source code**
+(a pinned file, sha256 prefix of the fetched text).*
+
+**The answer (scope: Chromium 159, Firefox's tracker to 2025-04, Safari 26.4's notes; no device).** No vendor or standard
+document says that a WebTransport session migrates on a network change, and none says it does not. The standards allow it:
+the session rides a QUIC connection, and QUIC defines migration. The one vendor document that bears on it, Chrome's
+platform-status entry, says WebTransport does not use socket pooling, and Chromium migrates only pooled sessions (source
+code). So the application's re-dial stays the only survival a page can rely on. For HTTP/3 *requests* the browsers differ:
+Chromium migrates pooled sessions by default on Android only (source code); Firefox opens a new connection after a network
+change (tracker).
+
+## 1. The standards: migration is the transport's, and the WebTransport layers say nothing about it
+
+* **QUIC** (RFC 9000 §9, <https://www.rfc-editor.org/rfc/rfc9000.txt>), *document*: "The use of a connection ID allows
+  connections to survive changes to endpoint addresses (IP address and port), such as those caused by an endpoint
+  migrating to a new network." And: "An endpoint MUST NOT initiate connection migration before the handshake is
+  confirmed". And: "If the peer sent the disable_active_migration transport parameter, an endpoint also MUST NOT send
+  packets (including probing packets; see Section 9.1) from a different local address to the address the peer used during
+  the handshake".
+* **HTTP/3** (RFC 9114 §10.10 *Migration*, <https://www.rfc-editor.org/rfc/rfc9114.txt>), *document*: "Since a QUIC client's
+  address might change during a connection (and future versions might support simultaneous use of multiple addresses),
+  such implementations will need to either actively retrieve the client's current address or addresses when they are
+  relevant or explicitly accept that the original address might change." HTTP/3 inherits migration; it adds no rule.
+* **WebTransport over HTTP/3** (`draft-ietf-webtrans-http3-17`, 2 November 2026,
+  <https://www.ietf.org/archive/id/draft-ietf-webtrans-http3-17.txt>), *document*: the word "migration" does not occur.
+  A session ends with its stream or its capsule: "A WebTransport session over HTTP/3 is terminated when either of the
+  following conditions is met: the CONNECT stream is closed, either cleanly or abruptly, on either side; or a
+  WT_CLOSE_SESSION capsule is either sent or received." So a session lives as long as its QUIC connection carries its
+  CONNECT stream, and whatever keeps that connection alive across a new address (RFC 9000 §9) keeps the session. On a
+  reconnect: "Clients cannot initiate WebTransport sessions in 0-RTT packets, as the CONNECT method is not considered safe".
+* **The W3C WebTransport API** (Editor's Draft, 4 December 2026, <https://w3c.github.io/webtransport/>), *document*: the
+  word "migration" does not occur; pooling is the page's option ("There may be multiple WebTransport sessions on one
+  connection, when pooling is enabled.").
+
+## 2. Chromium
+
+* **chromium.org** (<https://www.chromium.org/quic/>), *document*: "Key features of QUIC and HTTP/3 over TCP+TLS and HTTP/2
+  include … Connection migration". The page names no platform and does not mention WebTransport.
+* **Chrome Platform Status, the WebTransport entry** (<https://chromestatus.com/feature/4854144902889472>, its
+  *ergonomics risks* field, entry last updated 2025-08-25), *document*: "The API does not use cookies, HTTP authentication
+  or socket pooling. This would help us avoid unexpected interactions with the other elements of the network stack."
+  The 25 WebTransport-related entries the platform-status search returns name no migration.
+* **Chrome's developer article** (<https://developer.chrome.com/docs/capabilities/web-apis/webtransport>) and **the
+  Chromium blog's HTTP/3 launch post** (<https://blog.chromium.org/2020/10/chrome-is-deploying-http3-and-ietf-quic.html>),
+  *document*: neither mentions migration or a network change.
+* **Where Chromium migrates, and by default where** (tag `159.0.8154.59`, today's stable), *source code*:
+  `net/base/features.cc` (`5e6e0b2664c8`): "Network-change migration requires NetworkHandle support, which are currently
+  only supported on Android", `kMigrateSessionsOnNetworkChangeV2` `FEATURE_ENABLED_BY_DEFAULT` under `IS_ANDROID`,
+  `FEATURE_DISABLED_BY_DEFAULT` elsewhere; `net/quic/quic_context.h` (`a6efb8f6292c`) reads it into
+  `migrate_sessions_on_network_change_v2` of the session pool's parameters. Chromium's own end-to-end check,
+  `content/browser/network/quic_connection_migration_android_browsertest.cc` (`fd1b1a927f8a`), drives a `fetch` of a
+  subresource, and: "Currently trybots skip this test because trybots disabled real networks."
+* **The WebTransport client**, *source code*: `net/quic/dedicated_web_transport_http3_client.cc` (`13f494746974`, the same
+  text §13.3 read) creates its socket once in `DoConnect()`, through the socket factory, with the comment "consider
+  unifying parts of this code with QuicSocketFactory (which currently has a lot of code specific to
+  QuicChromiumClientSession)"; it names no migration or network-change symbol.
+
+## 3. Firefox
+
+* **Bug 1910991**, *HTTP/3 connections do not survive network change, leading to resource loading failures* (RESOLVED
+  FIXED, landed in mozilla-central 2025-01-08, <https://bugzilla.mozilla.org/show_bug.cgi?id=1910991>), *tracker*, the
+  landed change's title: "After network change, move HTTP/3 connection to the pending list to ensure we always create a new
+  one".
+* **Bug 1962425**, *QUIC active connection migration* (NEW, last changed 2025-04-25,
+  <https://bugzilla.mozilla.org/show_bug.cgi?id=1962425>), *tracker*: "Neqo, the Firefox QUIC implementation, supports
+  active connection migration. … With https://phabricator.services.mozilla.com/D232499 we always create a new QUIC
+  connection on network change. We might want to consider leveraging QUIC connection migration feature on network change
+  instead."
+* **MDN** (<https://developer.mozilla.org/en-US/docs/Web/API/WebTransport_API> and the constructor's page), *document*:
+  no mention of migration.
+* Whether the move to the pending list ends a WebTransport session riding that connection is not read.
+
+## 4. WebKit
+
+* **Safari 26.4's release post** (<https://webkit.org/blog/17862/webkit-features-in-safari-26-4/>), *document*: "Safari
+  26.4 adds support for WebTransport" and "When the underlying network environment doesn't support QUIC, WebTransport can
+  run over HTTP/2 and TCP as a fallback with the same API." No mention of migration or a network change.
+* No WebKit document found on migration; the session is a Network.framework connection group (§13.3 there, *source
+  code*), and the framework's behaviour is not readable from source.
+
+## Verdict, with its scope
+
+| | HTTP/3 request (the browser's pool) | WebTransport session |
+| --- | --- | --- |
+| standards | migration allowed (RFC 9000 §9, RFC 9114 §10.10) | allowed: nothing in draft-17 or the W3C draft forbids or requires it |
+| Chromium 159 | migrates by default on Android, not on desktop (*source code*); chromium.org lists migration, no platform | no pooling (*document*, Chrome Platform Status); no migration path (*source code*) |
+| Firefox | a new connection after a network change, migration proposed (*tracker*, to 2025-04) | not documented; not read |
+| Safari 26.4 | not documented | not documented |
+
+Not covered: any device, any shipping Safari's behaviour, Chromium after 159, Firefox's tracker after 2025-04. **What would
+change it**: a vendor document or a release note naming WebTransport and migration; a migration symbol in
+`dedicated_web_transport_http3_client.cc`; a phone reading across a Wi-Fi to mobile change.
