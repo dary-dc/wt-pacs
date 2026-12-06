@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-06 18:10 UTC
-heartbeat: 2026-12-06 18:12 UTC
+heartbeat: 2026-12-06 18:13 UTC
 by: wDBXSZMn
 outputs: commits on claude/us-element (to come)
 ## Resume
-2026-12-06 18:12 UTC: B2 done (af37dc055 on claude/us-element: Sampler.threads keyed by (pid, tid, start time), end() differences per thread then sums by kind/name; three claims in hwclip_test.py, failing on the parent, mutants killed but one equivalent: zero keys kept). Building ingest coders for the dry run (BUILD=$PWD/ingest/.build ingest/tools.sh). Next: B1, a fresh browser a run (host drives the order; Chrome force-stopped between runs on the phone, a fresh headless process and profile in the dry run), the order recorded per row; N1-N4; hwclip.sh dry; gate --quick.
+2026-12-06 18:13 UTC: B2 done (af37dc055), B1 and N1-N3 done (7aa4e42b8: cell C opens a page a run in a fresh browser, closed and force-stopped on the phone, a fresh process and profile headless; seq on every row; five claims in hwclip_test.py, failing on the parent (no pages/visit), four mutants killed). Next: hwclip.sh dry (coders building: pip install meson; BUILD=$PWD/ingest/.build ingest/tools.sh), new dry rows under lab/devices/rows/, §5.1 rewritten for the fresh browser with N2 and N4, codecs line; gate --quick.
