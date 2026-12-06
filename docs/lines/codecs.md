@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-09, Open 8 2026-12-06, Decisions 2026-12-06 (ultrasound's element playback; its exact frame) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
+Last verified 2026-11-09, Open 8 2026-12-06, Open 9 2026-12-06, Decisions 2026-12-06 (ultrasound's element playback; its exact frame) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
 
 ## Goal
 
