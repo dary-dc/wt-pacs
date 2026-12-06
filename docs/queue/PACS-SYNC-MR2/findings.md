@@ -19,7 +19,7 @@ bytes, not time, so the host does not saturate anything measured here. Three run
 | the same, `-z --zc=zstd --zl=1` · `--zc=zlib` · `-z` (zstd level 3 negotiated) | 1.000× · 1.000× · 1.000× | 1.000× each | 1.000× each | 1.000× each |
 | the same, each file its own mtime | 54 572 | 59 075 | 376 699 | 373 927 |
 | the whole call, `-z --zc=zstd --zl=1` | 100 461 | 104 857 | 591 419 | 594 164 |
-| the whole call, no `-z` | 695 359 | 699 498 | 5 292 414 | 5 294 964 |
+| the whole call, no `-z` | 695 359 | 699 510 | 5 292 414 | 5 294 964 |
 
 **`-z` does not compress the file list**, under any of the three choices: the dry run's bytes differ by at most 20 B
 with and without it. That agrees with rsync(1) (fetched 2026-12-06 from download.samba.org, sha256 `5e2f38b36952`):
