@@ -8,6 +8,15 @@ source, the steps given) or **theory** (expected, unmeasured). The rules are `do
 `client/README.md` §Optimal quality, exact on request, at `claude/release-2026-12-04` `abc59e2c7`; Amendments 12 and 13 are
 the week's queue's (`claude/work-ledger:docs/queue-2026-11-30.md`).
 
+**Corrected 2026-12-06, after its blind review** (`claude/work-ledger:docs/queue/EXACT-SWAP-DESIGN-REVIEW.md`; nothing run here):
+the four rules were not enough. A video can leave the page's box (the engine's full screen, Picture-in-Picture), so **E5** is added;
+E4 rested on a frame map ELEMENT-STEP measured wrong while playing, so it is rewritten on what is measured exact; E3 is now
+measured paused. Also an E2 liveness case, what "smallest" means, §1's best effort, D's cost, A's colour condition, two rules
+unsorted, the reveal order, and HTML's buffering case. Each change is marked *corrected* where it stands, the replaced text kept as
+*Was*. Evidence used: [`element-step.md`](../video-containers/evidence/element-step.md) and
+[`element-colour-match.md`](../video-containers/evidence/element-colour-match.md), both headless Chromium 158 and Firefox 155,
+software decode, synthetic or 256² fixtures, one container; nothing past that, no phone.
+
 ## 1. What changes
 
 ```text
@@ -22,15 +31,28 @@ video element presents it, and the page can only cover it or keep the video from
 
 * paused: "The video element represents the frame of video corresponding to the current playback position" (**source**,
   HTML, https://html.spec.whatwg.org/multipage/media.html);
-* while seeking: "The video element represents the last frame of the video to have been rendered" (**source**, the same);
+* "When the video element is paused, and the frame of video corresponding to the current playback position is not available
+  (e.g. because the video is seeking or buffering)", and "When the video element is neither potentially playing nor paused (e.g.
+  when seeking or stalled)": "The video element represents the last frame of the video to have been rendered" (**source**, the
+  same; buffering is in it). *Corrected 2026-12-06. Was:* "while seeking", which left buffering out;
 * what the page learns of it: a callback "fired the next time a frame is presented to the compositor", with `mediaTime`, "The
   media presentation timestamp (PTS) in seconds of the frame presented", and `presentedFrames`, "A count of the number of
   frames submitted for composition"; drawing "will be synchronized as a best effort", and "we might not get a callback for
   every frame" (**source**, https://wicg.github.io/video-rvfc/).
 
-So the page knows which frame the video showed only after it showed it, and only at best effort (**derived**). While it plays,
-a canvas cannot be put over one frame in time with a guarantee; while paused, the video presents nothing the page did not seek
-it to.
+* how late: callbacks run "in the rendering steps, when a new video frame is sent to the compositor"; drawing in them shows "with
+  the next v-sync", and "a callback can occasionally be fired one v-sync late, relative to when the new video frame was
+  presented"; "if there is a heavy load on the main thread, we might not get a callback for every frame (as measured by a
+  discontinuity in the presentedFrames)" (**source**, video-rvfc).
+
+So in the normal case a canvas drawn in the callback can meet the frame on time; it cannot be guaranteed to, because callbacks
+are missed and, while playing, the callback's `mediaTime` does not always name the frame shown: over 6 opens a G, 125–130 missed
+callbacks in Chromium (never two in a row) and 264–266 in Firefox (up to four), and `mediaTime` naming another frame than the
+pixels in 38–41 of about 1 044 callbacks in Chromium and 466–470 of about 906 in Firefox, whose `mediaTime` also runs on across
+loops (**measured**, ELEMENT-STEP cell L, headless, software, one synthetic clip). While paused, the video presents nothing the
+page did not seek it to (**derived**, §1's first quote), and the callback names it exactly (E3). *Corrected 2026-12-06. Was:* "So
+the page knows which frame the video showed only after it showed it, and only at best effort (**derived**). While it plays, a
+canvas cannot be put over one frame in time with a guarantee".
 
 ## 2. Each rule on the element
 
@@ -45,55 +67,109 @@ it to.
 | One exact ask of the viewer's own in flight, the frame under the hand first; a press goes out beside it | **holds** | the exact series' downloader is unchanged |
 | A frame already shown exact whose exact frame is lost with the connection is not ready, never its view | **holds while paused** (E1) | the video is never seeked to it |
 | A refused ask or a failed check shows the view, red, and the button | **holds** | the video is seeked to that frame, then the canvas hidden (E2) |
-| The button shows only where a press would do something | **changes**: a press while playing pauses first (E4) | which frame was pressed is known only once paused (§1) |
+| The button shows only where a press would do something | **changes**: a press while playing pauses, seeks and asks the frame it lands on (E4) | which frame was pressed is known only once paused and seeked (§1, E3) |
 | The cache keeps the exact frame's coded bytes | **holds** | the downloader is unchanged |
 | A pair is refused where it is stored; in the page its check holds the button | **holds** | the same |
 | The exact frame's window and level at full depth, ours | **holds**; the view's are an 8-bit filter on the engine's RGB (`us-element.md` §2) | how far the two pictures differ at the switch is ELEMENT-COLOUR-MATCH's question, not a rule |
 | The frame store holds decoded view frames and exact ones, 256 MiB | **changes**: on the element it holds exact frames only | the engine holds the view's (**derived**) |
+| The view series is not asked for a frame asked exact; a view frame of it that arrives anyway is not kept | **changes**: the whole clip's view is appended to the video | harmless while paused by E1 and E2 (**derived**); *added 2026-12-06* |
+| Under `worker`, no frame, pixel or port reaches the page | **changes**: the video element is the page's by construction | the element is a page element; the exact paint may stay in the worker (N1 below); *added 2026-12-06* |
 
 ## 3. The smallest set that keeps it true while paused
 
 **E1. The video is never seeked to a frame shown exact.** Stepping onto one, the canvas draws its exact frame and the video
 stays where it is, under the canvas; its exact frame not held yet, the last picture stays (the canvas, or the video's last
 frame) until it is. So while paused the engine never presents the view of a frame shown exact (**derived**: paused, it presents
-only the frame at the position the page sets, §1).
+only the frame at the position the page sets, §1). E1 is not needed for the claim if the canvas is drawn and opaque before any
+seek (E2 alone keeps it covered); it earns its place as a second guard against a cover that fails (a resize, a sub-pixel edge)
+and as decodes saved (**derived**; *corrected 2026-12-06*: the set is "the smallest" only with that said).
 
 **E2. The canvas is opaque over the whole video box and is hidden only on the video's own callback for the frame under the
 hand**: the first callback after the seek whose `presentedFrames` is above its value at the seek and whose `mediaTime` maps to
 that frame, while that frame is still under the hand and not shown exact. A stale or a late callback then leaves the last picture
 up, never the view of an exact frame (**derived**: by E1 the video only ever reaches frames not shown exact, but after a play it
-may be parked on one, §4, and the count stops a stale callback from revealing it).
+may be parked on one, §4, and the count stops a stale callback from revealing it). **Back on the frame the video already
+presents** (hand on Q, to exact R, back to Q: by E1 the video stayed at Q) no seek is needed and no callback may come, which would
+leave R's picture under the hand on Q; so the page keeps the last callback's frame and count, and when that frame is the one under
+the hand with no seek since, the canvas is hidden at once (**derived**; whether a seek to the presented frame fires a callback is
+not measured; *added 2026-12-06*). **Reveal order**: the canvas is drawn with the frame under the hand before it is shown, never
+shown with its last content (another slice), across threads too if the exact paint stays in a worker (**derived**; *added
+2026-12-06*).
 
-**E3. The frame index of a callback** is `mediaTime` mapped to the frame whose interval holds it. Whether that is frame-exact in
-each engine is ELEMENT-STEP's cell S (`../video-containers/evidence/element-step.md`, results owed); E2 rests on it.
+**E3. The frame index of a callback while paused** is `mediaTime` mapped to the frame whose interval holds it. **Measured exact
+while paused**: 0 wrong and 0 unread of 6 876 paused moves a browser, under both targeting rules (the frame's start and its
+middle), at G 1, 8 and 16; recomputed by the review from the rows, every paused move had a callback, `presentedFrames` advanced on
+each, and floor(`mediaTime` × 32) named the frame the pixels showed (**measured**, ELEMENT-STEP cell S, headless Chromium 158 and
+Firefox 155, software, one synthetic 552 × 420 clip of 64 frames). **Not exact while playing** (§1's cell L numbers), so no rule
+uses it during play. *Corrected 2026-12-06. Was:* "Whether that is frame-exact in each engine is ELEMENT-STEP's cell S (results
+owed); E2 rests on it."
 
-**E4. The exact claim is made only while paused.** A press while playing pauses, maps the paused position to a frame (E3) and
-asks that one; play hides the canvas when the first callback past the paused frame comes, and the label reads *AV1 view* while
-the video plays. A frame shown exact stays exact for every paused view of it.
+**E4. The exact claim is made only while paused, on a frame the page seeked to.** A press while playing pauses, then **seeks to
+the frame of `currentTime`** and waits for that paused callback (E3, measured exact) before naming the frame and asking it; the
+frame asked is the one the pause lands on, which may be a frame after the one under the reader's eye at the press. Play hides the
+canvas on the first callback whose `presentedFrames` is above its value at play, with no frame map; the label reads *AV1 view*
+while the video plays. A frame shown exact stays exact for every paused view of it (**derived**, using only what ELEMENT-STEP
+measured exact). *Corrected 2026-12-06. Was:* "A press while playing pauses, maps the paused position to a frame (E3) and asks that
+one; play hides the canvas when the first callback past the paused frame comes" — a map measured wrong while playing, and "past"
+has no meaning across a wrap where Firefox's `mediaTime` runs on.
 
-What these four remove (**derived**): the decoded view frames in our store and the store's swap of a view frame for an exact
-one; the exact series' want while playing. What they add: one canvas over the video, one callback handler, and a map from
-`mediaTime` to a frame.
+**E5. The video never leaves the page's box.** It is `playsinline`, `disablePictureInPicture`, has no `controls`, and is never
+itself the full-screen element (the product's full screen is the whole page, `client/viewer/fullscreen.js`
+`documentElement.requestFullscreen`); and since two of those are hints, on `enterpictureinpicture`, or on a `fullscreenchange`
+whose `document.fullscreenElement` is the video, the exact claim ends: the label leaves *✓ Lossless* and the video is paused
+(**derived**). Outside the box the engine's own player shows the view of any frame, with no canvas over it, and its own controls
+can seek onto a frame shown exact. The sources (**source**, opened 2026-12-06):
+
+* HTML (https://html.spec.whatwg.org/multipage/media.html): `playsinline` "If present, it serves as a hint to the user agent that
+  the video ought to be displayed "inline" in the document by default, constrained to the element's playback area, instead of
+  being displayed fullscreen or in an independent resizable window. The absence of the playsinline attribute does not imply that
+  the video will display fullscreen by default. Indeed, most user agents have chosen to play all videos inline by default, and in
+  such user agents the playsinline attribute has no effect."
+* Picture-in-Picture (https://w3c.github.io/picture-in-picture/): "If the disablePictureInPicture attribute is present on the
+  video element, the user agent MAY prevent the video element from playing in Picture-in-Picture mode or present any UI to do
+  so."; on entering, the user agent must "Fire an event named enterpictureinpicture using PictureInPictureEvent at this".
+* HTML, without `controls`: "Even when the attribute is absent, however, user agents may provide controls to affect playback of
+  the media resource (e.g. play, pause, seeking, track selection, and volume controls), but such features should not interfere
+  with the page's normal rendering. For example, such features could be exposed in the media element's context menu, platform
+  media keys, or a remote control." and "Seeking must be implemented in terms of seeking to the requested position in the media
+  element's media timeline."
+
+**The counter-case this last quote gives** (sought again 2026-12-06): a media key or the context menu can play or seek the video
+with no press on the page. The page follows a `play` it did not start as the reader's play (E4's play: the canvas leaves on the
+next presented frame, the label reads *AV1 view*), and a `seeking` it did not start as a seek by E2 (the canvas stays until the
+callback for the frame under the hand), so neither breaks the claim (**derived**; the events fire "so that, e.g., all the same
+events fire", HTML; engines unmeasured). *E5 and this paragraph added 2026-12-06.*
+
+What these five remove (**derived**): the decoded view frames in our store and the store's swap of a view frame for an exact
+one; the exact series' want while playing. What they add: one canvas over the video, one callback handler, a map from
+`mediaTime` to a frame used only while paused, the video's four attributes and two listeners (`enterpictureinpicture`,
+`fullscreenchange`). *Corrected 2026-12-06: it read "these four", without E5's adds.*
 
 ## 4. Open: what play shows of a frame asked exact
 
 | option | what it keeps | what it costs (**theory**) | decides it |
 | --- | --- | --- | --- |
-| **A. Play shows the view of every frame**; exact while paused (§3) | Amendment 13 while paused; the element does the whole play | a reader sees an exact frame's view for one period (31.25 ms at 32 a second) each time the loop passes it | the owner: it changes Amendment 13 for the element; ELEMENT-COLOUR-MATCH says how visible the switch is |
-| **B. Cover each exact frame during play by its callback** | nothing guaranteed | callbacks are best effort and may be missed (§1): the view can show anyway, and the canvas can be late onto the next frame | rejected on the source: it cannot keep the rule |
+| **A. Play shows the view of every frame**; exact while paused (§3) | Amendment 13 while paused; the element does the whole play | a reader sees an exact frame's view for one period (31.25 ms at 32 a second) each time the loop passes it. **Its condition** (*added 2026-12-06*, from ELEMENT-COLOUR-MATCH): every pause on an exact frame swaps the view for it, so the view's grey form must be coded limited range, or full range with the colour description written (or, in Chromium, a full-range `colr` box); else Chromium reads the 4:0:0 full-range form as limited (mid-tones up to 22 codes off, p99 ΔE00 4.4) and Firefox refuses 4:0:0; read right, the swap is one code (**measured**, headless, software, 256² fixtures) | the owner: it changes Amendment 13 for the element |
+| **B. Cover each exact frame during play by its callback** | nothing guaranteed | in the normal case it may cover on time (§1); it fails on missed callbacks (125–130 over 6 opens a G in Chromium, 264–266 in Firefox) and on `mediaTime` naming another frame while playing (38–41 of about 1 044 in Chromium, 466–470 of about 906 in Firefox) (**measured**, ELEMENT-STEP cell L, headless) | rejected on the source and the measure: it cannot keep the rule. *Corrected 2026-12-06. Was:* "callbacks are best effort and may be missed (§1): the view can show anyway, and the canvas can be late onto the next frame" |
 | **C. A clip with a frame asked exact plays through our path** (WebCodecs, our clock, as today) | Amendment 13 whole | two play paths switched at run time; the element's hardware decode lost for those clips | the owner, if A's switch is seen; ELEMENT-STEP and protocol B for what the element gives |
-| **D. Play by seeks**: our clock sets `currentTime` frame by frame, skipping exact frames by E1 | Amendment 13 whole, one painter for exact | a seek decodes from the group's key frame, up to G − 1 more decodes a step; the element's own clock and smoothness given up | ELEMENT-STEP's cost of a step at G 1, 8, 16 |
+| **D. Play by seeks**: our clock sets `currentTime` frame by frame, skipping exact frames by E1 | Amendment 13 whole, one painter for exact | a paused step cost one rendering period, about 15 ms to the callback (median, both browsers, every G), and at G 16 about 1 step in 5 waited a second period (Chromium p90 31.5–31.6 ms) (**measured**, ELEMENT-STEP cell S, headless, software): so D's latency fits a 31.25 ms period at G 1 and 8 there. Its cost is decode work: both engines decode from the key frame on every step, forward too, on average (G + 1)/2 decodes a frame shown (**derived**), and heat and battery on a phone (**theory**); the element's own clock and smoothness given up. *Corrected 2026-12-06. Was:* "a seek decodes from the group's key frame, up to G − 1 more decodes a step" | the owner, if A's switch is seen; protocol B for a phone's step cost |
 
-**Recommendation: A**, with E1–E4. It is the smallest: it keeps every rule that carries the exact claim (check, block, label,
+**Recommendation: A**, with E1–E5 and A's colour condition (*corrected 2026-12-06*: it read "with E1–E4"). It is the smallest: it keeps every rule that carries the exact claim (check, block, label,
 one picture while looked at) and gives up only the guarantee the engine cannot give, during motion, where the label already
 claims nothing. C keeps the rule whole at the price of a second play path, D at the price of the element's clock; B cannot keep
-it. **Provisional**: Amendment 13 is the owner's, and A changes it for element playback; ELEMENT-STEP (E3's mapping, D's cost)
-and ELEMENT-COLOUR-MATCH (how far the view is from the exact frame at the switch) can each move it.
+it. **Provisional**: Amendment 13 is the owner's, and A changes it for element playback. ELEMENT-STEP and ELEMENT-COLOUR-MATCH
+have since run (headless, software): the first measured E3 exact while paused and wrong while playing, which moved E4, not the
+choice; the second added A's colour condition, not a change of choice (*corrected 2026-12-06*: it read that they "can each move
+it"). A phone's hardware decoder and display can still move it (protocol B).
 
 **What would prove it wrong.** A paused video presenting a frame the page did not seek it to (E1 fails: an engine re-presenting
-after a buffer cleanup, `ManagedMediaSource`'s "active buffered media cleanup", `us-element.md` §3); a callback whose `mediaTime`
-maps to the wrong frame (E3 fails); a canvas that leaves any pixel of the video box uncovered during a resize (E2 fails). Each
-is a check the element probe can run headless before the phone.
+after a buffer cleanup, `ManagedMediaSource`'s "active buffered media cleanup", `us-element.md` §3; for the paused case HTML
+answers it at the source: "When the video element is paused, and the frame of video corresponding to the current playback
+position is not available (e.g. because the video is seeking or buffering)" it represents the last frame rendered, so a cleanup
+leaves the last frame up, engines unmeasured; *added 2026-12-06*); a paused callback whose `mediaTime` maps to the wrong frame (E3
+fails; none in ELEMENT-STEP's 13 752 moves, headless); a canvas that leaves any pixel of the video box uncovered during a resize
+(E2 fails); the video shown outside the page's box with no `enterpictureinpicture` or `fullscreenchange` the page can see (E5
+fails). Each is a check the element probe can run headless before the phone, but the last, which needs a phone.
 
 **Not covered here**: the label of an exact frame of a lossy-sourced clip (997 of 1 000 archive clips, `claude/work-ledger:
 docs/queue/V0-INVENTORY.md` §3); colour clips, which have no view today.
