@@ -1,7 +1,30 @@
-state: started
+state: done
 started: 2026-12-06 22:21 UTC
-heartbeat: 2026-12-06 22:25 UTC
+heartbeat: 2026-12-06 22:27 UTC
 by: fYtFdETc
-outputs: claude/preview-vs-preview at 1648544be (lab/resolution-preview/general.py and general.txt); §14 pending
+outputs: claude/preview-vs-preview at a80eccf4c: docs/client/evidence/preview-vs-preview.md §14; lab/resolution-preview/general.py and general.txt (1648544be, a80eccf4c); docs/lines/client.md. Nothing built, nothing merged.
+## Result
+1. Theory only. §13's model with inputs across a product's range: vendors' plane matrices (source, below), screens (StatCounter, device specs), the 19 fixture volumes' exact bits a pixel c and view shares v at Q 8 (measured rows, lab/av1/profiles/results), level shares (26.2-28.5 % over 15 volumes, measured), six decode profiles (host and phone software measured; hardware from declarations).
+2. Derived: the fill's crossover G_R = l*c / beta_eff does not depend on the frame's size; the matrix decides only whether R exists (shrink >= 2).
+3. R's fill needs 93-192 Mbit/s of one session's goodput on 10-bit volumes, 154-261 on 12-bit, with software view decode; 1.1-2.9 Gbit/s with hardware as declared. Below 50-142 Mbit/s V wins the fill by l/v, x1.22-1.95 (10-bit), x2.35-3.96 (12-bit).
+4. Where R exists: on a 1080x2100 phone every vendor's large-paddle plane (shrink 2.22-3.08) but only 2 of the 20 fixtures with a known matrix; on a 1920x1080 desktop 15 of 20 and every vendor.
+5. First picture (one frame, fresh session): slow start, not G, caps the wire; on a dbts_b1-sized frame R/V 0.29-0.59 at RTT 5-20 ms above 50 Mbit/s, 0.88 at 60 ms, 1.28-1.40 with hardware decode. 12-bit desktop volumes: V faster (1.16-1.39).
+6. Sensitivity of G_R (dbts_b1, phone): level share x1.1, exact bits a pixel x2.7, software view decode x2.1, hardware x11.7: the view's decode rate moves it most.
+7. Verdict (theory): §13.5 generalizes; R only on >= 2x frames, >~100 Mbit/s, software view decode. Feeds NOISE-Q-PREVIEW (v moves G_V, not G_R) and the phone round (record decode ms/MP, goodput, shrink).
+Gate: docs and a lab script only; comment budget ok; the gate's builds not run (docs and lab change). Fixtures and limits: one public dataset's 19 DBT volumes (three systems), vendors' matrices without shares, one host and one phone's decode, hardware from declarations, level share one value and a range, nothing run.
+For the owner: whether the half-size HTJ2K picture beats the AV1 view comes down to three numbers, not to the frame's size: how many bytes the half-size level costs (about 27 %), how well the exact frame compresses, and how fast the phone decodes the view. With software decoding the level only wins the fill on a link faster than about 100 Mbit/s for one session, and only on frames twice the screen, which most vendors' full-paddle slices are but most of our fixtures are not. A hardware view decoder would end the contest in the view's favour. Owner decision: none.
+## Sources (verbatim, fetched 2026-12-06)
+* NHSBSP, Technical evaluation of Hologic 3Dimensions DBT (March 2019), https://assets.publishing.service.gov.uk/media/60b76e1ad3bf7f435d366306/Technical_evaluation_of_Hologic_3Dimensions_digital_breast_tomosynthesis_system.pdf: "Pixel array 3328 x 4096"; "can be reconstructed with a pixel pitch of either 70µm or 100µm. This system was only tested for the pixel pitch of 70µm."; Table 2 "Planes 2560x3328 66 1120".
+* Hologic, DICOM Conformance Statement Dimensions v1.12 and 3Dimensions v2.3 (RD-04751 Rev 001, 08-2023), https://hologic.com/sites/default/files/2023-09/Dimensions%20v1.12%20and%203Dimensions%20v2.3%20DICOM%20Conformance%20Statement%20%28RD-04751%29%20English%20Rev_001%2008-2023.pdf: "Bits Allocated (0028,0100) 16"; "Bits Stored (0028,0101) 10"; "Reconstructed slabs = Reconstructed slices / 3."
+* NHSBSP Equipment Report 1307 v2, Hologic Selenia Dimensions DBT (Aug 2014), https://assets.publishing.service.gov.uk/media/60db2099e90e07717d1cb17b/nhsbsp-equipment-report-1307v2.pdf_uploaded_070316.pdf: "Pixel array Small: 2560 x 3328 Large: 3328 x 4096"; "No of planes : CBT in mm plus 5".
+* NHSBSP, GE Senographe Pristina DBT (Jan 2019), https://assets.publishing.service.gov.uk/media/60dda553d3bf7f7c31bc605f/GE_Pristina_Tomo.pdf: "Pixel array 2394 x 2850"; "Focal planes at 0.5mm (default …) or 1mm intervals"; "Planes 2394x2850 145 1900".
+* NHSBSP, Siemens Revelation DBT (March 2019), https://assets.publishing.service.gov.uk/media/60dafd13d3bf7f7c2c6ba253/Technical_evaluation_of_Siemens_Revelation_digital_breast_tomosynthesis_system_report.pdf: "Pixel array 2816 x 3584"; "Planes 2816x3584 61 821" (821 MB is below 2 bytes a sample: not explained here).
+* Siemens, MAMMOMAT Revelation VC20G DICOM Conformance Statement (May 2024), https://marketing.webassets.siemens-healthineers.com/89d6759f9a5b66ab/49eecb3d0fae/MAMMOMAT_Revelation_VC20G_DICOM_Conformance_Statement.pdf: "Rows … Paddle and mode specific"; "Bits Stored … "14" | "12"" (a module table shared across image types).
+* NHSBSP 1306 v2, Siemens Mammomat Inspiration DBT (Jan 2015), https://assets.publishing.service.gov.uk/media/60db1604e90e0771751d1afa/nhsbsp-equipment-report-1306v2_uploaded_070316.pdf: "Tomosynthesis reconstructed focal planes 2728 x 3480* 232 x 296 18.5* 61 for 60 mm thickness".
+* NHSBSP, Fujifilm AMULET Innovality DBT (March 2018), https://assets.publishing.service.gov.uk/media/60db0f17d3bf7f7c2ed84b62/Technical_evaluation_of_Fujifilm_AMULET_Innovality_digital_breast_tomosynthesis_system.pdf: "50µm in 2D images, 100µm in ST and HR reconstructed focal planes".
+* PHE, Planmed Clarity 3D DBT (March 2019, later withdrawn), https://assets.publishing.service.gov.uk/media/5e3812b6e5274a08e1d0922c/Planmed_Clarity_3D_digital_breast_tomosynthesis_system_technical_evaluation.pdf: "Pixel array: 2445 x 3138"; "Focal plane pixel size 95µm or 140µm (set by engineer)".
+* StatCounter desktop and mobile screen resolution, worldwide, November 2026: "1920x1080: 32.21%"; "414x896 12.29%", "360x800 9.19%" (CSS pixels).
+* yesviz.com/viewport: "Samsung S24 (2024)" "360 x 780" "1080 x 2340" "3.0"; "Samsung Galaxy A55" "412 x 892" "1080 x 2340" "2.625"; "Google Pixel 8" "412 x 915" "1080 x 2400" "2.625".
+Not found: GE's and Fujifilm's bits stored; Fujifilm's plane matrix; GE Essential, IMS Giotto, Philips.
 ## Resume
-2026-12-06 22:25 UTC: general.py and its output pushed (1648544be): per-volume shares from lab/av1/profiles/results, shrink per screen, fill crossovers G_V and G_R per decode profile, first-picture ratios, sensitivity. Next: vendor matrices (sourced, web) and §14 of docs/client/evidence/preview-vs-preview.md: inputs table labelled, the map, the boundary's main input, the plain words; then status done.
+Done 2026-12-06 22:27 UTC. Next: PREVIEW-MODEL-GENERAL-REVIEW (another session).
