@@ -403,5 +403,8 @@ QUIC session (the native client) and a WebSocket session name no visit and have 
 without the address. **It removes nothing yet**: the order join of `lab/phone/losses.py` can go once a round has been recorded
 with visits (the rows of 2026-12-04 were not). **The URL's one more key** changes nothing a server does (R: `store_for` reads
 the path and `digest`, `parse_opening_ask` reads `ask`), so a server without it ignores it; a key on the session URL is still the
-wire's, so it is the owner's to keep. Checked by `a_visit_is_taken_only_as_a_uuid` (server), the page's `dialUrl` test and the
-contract's re-dial after a restart; not yet run in a round.
+wire's, so it is the owner's to keep. Checked by `a_visit_is_taken_only_as_a_uuid` (server), the page's `dialUrl` test, the
+contract's re-dial after a restart, and `lab/visit-report/check.mjs` end to end (measured 2026-12-06, headless Chromium, loopback,
+nginx 1.24, the grey 24-frame series: the `session path` line of the `?telemetry=1` visit names the report's `visit`, the three
+sessions before it name none; `rows/check-1206-link-record.txt`; the page dialling without it fails that line,
+`-mutant.txt`). Not yet run in a round, on a phone or on a real link; the path rows' `visit` is read, not run.

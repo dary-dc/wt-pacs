@@ -22,6 +22,8 @@ process.on("exit", () => {
 const failures = [];
 const say = (ok, why) => (ok ? console.log(`ok: ${why}`) : (failures.push(why), console.log(`FAIL: ${why}`)));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let serverLog = "";
+const pathLines = () => serverLog.split("\n").filter((l) => l.includes("session path"));
 const log = () => (existsSync(`${T}/reports/visits.log`) ? readFileSync(`${T}/reports/visits.log`, "utf8").split("\n").filter(Boolean) : []);
 
 /** A series of `n` copies of the contract's grey frame, packed. */
@@ -48,6 +50,7 @@ async function serve() {
   const server = spawn(`${BIN}/series-server`, ["--port", String(port), "--bind", "127.0.0.1", "--series", `${T}/grey.sbnd`, "--cert-pem", `${T}/cert.pem`,
     "--key-pem", `${T}/key.pem`], { stdio: ["ignore", "pipe", "inherit"] });
   children.push(server);
+  server.stdout.on("data", (d) => (serverLog += d));
   await new Promise((resolve) => server.stdout.on("data", (d) => /transport=/.test(d) && resolve()));
   execFileSync("bash", [`${ROOT}/deploy/web-files.sh`, `${T}/srv`]);
   // The image copies the built client bundles beside web-files.sh's list: deploy/Containerfile.
@@ -221,8 +224,12 @@ say(filled.schema === 3 && filled.by === "address" && filled.sent === 1 && Numbe
   && Number.isInteger(filled.allExactMs) && filled.series?.fillFrames === N && filled.view?.held === N,
   `the fill's report has the delivery's times: fill ${filled.fillMs} ms, every slice viewable ${filled.allViewableMs} ms, exact ${filled.allExactMs} ms`);
 say(/^window: \d+ ahead/m.test(await tab.textContent("#telemetry")), "the panel shows the counts it sends");
+const unnamed = pathLines().filter((l) => !/visit=/.test(l)).length;
 await leave(tab, ahead + 2);
 say(log().length === ahead + 2 && JSON.parse(JSON.parse(log().at(-1)).report).sent === 2, "and once more at the hide");
+for (let i = 0; i < 50 && !pathLines().some((l) => l.includes(filled.visit)); i++) await sleep(100);
+say(pathLines().some((l) => l.includes(filled.visit)) && unnamed > 0 && pathLines().filter((l) => /visit=/.test(l)).every((l) => l.includes(filled.visit)),
+  `the server's session path line names the report's visit, and only the address's visit is named (${unnamed} sessions before it unnamed): docs/adr/telemetry-in-production.md §9`);
 tab = await open(fresh);
 say(await visible(tab, "#ask"), "the address kept no choice: the next visit without it asks");
 say(!(await visible(tab, "#telemetry")), "and shows no panel");
