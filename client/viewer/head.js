@@ -27,16 +27,21 @@
     ws: ["/client/transport/ts/dist/ws-session.js"],
     wasm: ["/client/transport/wasm/session-adapter.js", "/client/transport/wasm/pkg/transport_wasm.js", "/client/transport/wasm/pkg/transport_wasm_bg.wasm"],
   };
-  globalThis.viewerTransport = globalThis.viewerLab.then((lab) => lab.transport ?? fetch(viewerSeries.transport).then((r) => {
+  globalThis.viewerTransportFile = globalThis.viewerLab.then((lab) => lab.transport ?? fetch(viewerSeries.transport).then((r) => {
     if (!r.ok) throw new Error(`refused: ${r.url} answered ${r.status}`);
     return r.json();
-  })).then((t) => {
+  }));
+  // A dialling link dials before the transport file lands, which then checks the link's port: viewer/dial-link.js.
+  const dialling = q.has("port") && (q.get("delivery") ?? "view") === "view";
+  // Read only once the metadata lands; a page refused before then leaves its failure unread.
+  if (dialling) globalThis.viewerTransportFile.catch(() => {});
+  globalThis.viewerTransport = (dialling ? globalThis.viewerLab.then((lab) => lab.transport ?? {}) : globalThis.viewerTransportFile).then((t) => {
     const client = q.get("client") ?? t.client ?? "ts";
     if (!Object.hasOwn(CLIENTS, client)) throw new Error(`refused: client ${JSON.stringify(client)} — ts, wasm or ws`);
     if (client === "wasm") for (const f of CLIENTS.wasm) link("preload", f, f.endsWith(".wasm") ? "fetch" : "script");
     return { ...t, client, module: CLIENTS[client][0] };
   });
-  globalThis.viewerMetadata.then((m) => {
+  const preloadCodec = (m) => {
     const dec = "/client/decode";
     const av1 = m.codec === "av1";
     const name = av1 ? "dav1d" : "openjph";
@@ -45,5 +50,8 @@
     link("preload", `${dec}/wasm/built/${name}/${name}.js`, "fetch");
     link("preload", `${dec}/wasm/built/${name}/${name}.wasm`, "fetch");
     if (m.digests) link("preload", `${dec}/wasm/built/xxh3/xxh3.wasm`, "fetch");
-  }, () => {});
+  };
+  // A dialling link is an AV1 view's, which carries no digests.
+  if (dialling) preloadCodec({ codec: "av1" });
+  else globalThis.viewerMetadata.then(preloadCodec, () => {});
 }

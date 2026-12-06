@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { choice, choose, deviceOf, ENDPOINT, errorCode, offered, reportOf, send } from "./visit-report.js";
+import { choice, choose, deviceOf, ENDPOINT, errorCode, offered, reportOf, send, shownAt } from "./visit-report.js";
 
 const storage = () => {
   const m = new Map();
@@ -59,7 +59,7 @@ test("the device is told by kind, never by its strings", () => {
 });
 
 const page = {
-  frames: 515, codec: "av1", delivery: "view", client: "ts", fill: true, window: "release", firstPictureMs: 812.6, losslessPresses: 2,
+  frames: 515, codec: "av1", delivery: "view", client: "ts", fill: true, window: "release", firstPictureMs: 812.6, firstExactMs: 8040.2, losslessPresses: 2,
   progress: { have: 300, total: 515, fillMs: null, seen: { exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } } },
   errors: ["frame 3: lossless: refused", "frame 9: lossless: refused", "connect: https://host.example:4433/ lost"],
 };
@@ -75,9 +75,9 @@ const metrics = {
 test("the report holds the ADR's fields and no other", () => {
   const r = reportOf({ visit: "v", openedAt: 1000, at: 4000.4, sent: 1, page, metrics, device: { engine: "chromium" } });
   assert.deepEqual(r, {
-    schema: 1, visit: "v", sent: 1, openMs: 3000,
+    schema: 2, visit: "v", sent: 1, openMs: 3000,
     series: { frames: 515, codec: "av1", delivery: "view", client: "ts", fill: true, window: "release" },
-    firstPictureMs: 813, fillMs: null,
+    firstPictureMs: 813, firstExactMs: 8040, fillMs: null,
     frames: { received: 300, exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } },
     losslessPresses: 2,
     errors: { frame: 2, connect: 1 },
@@ -87,6 +87,17 @@ test("the report holds the ADR's fields and no other", () => {
   });
   assert.equal(reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, metrics: null, device: null }).view, null);
   assert.doesNotMatch(JSON.stringify(r), /host\.example|https?:/);
+});
+
+/** The first picture is the first painted, whatever it is; the first exact picture is the first exact frame's, a resolution preview's or a view's never. */
+test("the first picture and the first exact picture are stamped apart", () => {
+  const visit = { firstPictureMs: null, firstExactMs: null };
+  shownAt(visit, { drawnMs: 400, exact: false });
+  shownAt(visit, { drawnMs: 450, exact: "unchecked", level: 1 });
+  assert.deepEqual(visit, { firstPictureMs: 400, firstExactMs: null });
+  shownAt(visit, { drawnMs: 9000, exact: true });
+  shownAt(visit, { drawnMs: 9500, exact: true });
+  assert.deepEqual(visit, { firstPictureMs: 400, firstExactMs: 9000 });
 });
 
 /** A browser that keeps no link counters reports them null, not zero. */

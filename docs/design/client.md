@@ -198,8 +198,9 @@ digest of each view frame from the ingest instead of the stored bytes' own. Each
 theory and cloud checks (CACHE-INV-DECODED, -DIGEST, -QUOTA); only their phone cells wait for a later phone
 round.
 
-**Open.** Not yet timed on the three DBT volumes, on a link, on a phone's revisit, or in Firefox (owed to a later
-phone round). A tab closed before the downloader goes quiet keeps nothing (**theory**). The cache is keyed by the
+**Open.** On one phone over home Wi-Fi a reopen took its window's 16 frames from the cache and none from the wire
+(**measured**, 12 pairs, [`README.md`](README.md) §Memory and the cache). Not yet timed on the three DBT volumes, on a
+shaped link, on a phone's step back past the memory window, or in Firefox (owed to a later phone round). A tab closed before the downloader goes quiet keeps nothing (**theory**). The cache is keyed by the
 server's address, so frames kept from one address do not carry to another. The browser's quota and a full store:
 CACHE-INV-QUOTA in this release (theory, headless Chromium), a phone later.
 

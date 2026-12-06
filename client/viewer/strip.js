@@ -4,8 +4,8 @@
 export const STATES = [
   { word: "not asked for", short: "not asked", colour: "#5a5a5a", height: 0.25 },
   { word: "on the way", short: "coming", colour: "#ffb000", height: 0.5 },
-  { word: "on this device", short: "kept", colour: "#3d8bff", height: 0.75 },
-  { word: "ready to show", short: "ready", colour: "#2fd35a", height: 1 },
+  { word: "on this device", short: "cache", colour: "#3d8bff", height: 0.75 },
+  { word: "ready to show", short: "memory", colour: "#2fd35a", height: 1 },
 ];
 
 /** The fewest device pixels a cell takes: past `width / MIN_CELL` frames, frames are grouped. */
@@ -61,7 +61,7 @@ function write(counts, states, full) {
     span.textContent = `${frames} ${full ? word : short}`;
     return span;
   });
-  counts.replaceChildren(...spans.flatMap((span) => [span, " "]), `of ${states.length}`);
+  counts.replaceChildren(...spans.flatMap((span, k) => (k ? [" ", span] : [span])));
 }
 
 const same = (a, b) => a && a.current === b.current && a.states.length === b.states.length && a.states.every((s, i) => s === b.states[i]);
@@ -76,10 +76,13 @@ export function runStrip(line, counts, bar, view) {
     line.title = counts.title = sentence;
     write(counts, last.states, bar.classList.contains("unfolded"));
   };
-  line.onclick = counts.onclick = () => bar.classList.toggle("unfolded");
+  line.onclick = counts.onclick = () => {
+    bar.classList.toggle("unfolded");
+    if (last) render();
+  };
   // However the bar unfolds (here, or a tap on the status line), the line stays above it and the counts follow.
   new ResizeObserver(() => {
-    line.style.bottom = bar.classList.contains("unfolded") ? `${bar.getBoundingClientRect().height}px` : "";
+    line.style.bottom = bar.classList.contains("unfolded") ? `calc(${bar.getBoundingClientRect().height}px + var(--bottom))` : "";
     if (last) render();
   }).observe(bar);
   const tick = async () => {

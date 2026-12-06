@@ -1,0 +1,22 @@
+rate=4000 rtt=80 warm round 4: VOID, the relay was late
+rate=4000 rtt=80 warm round 9: VOID, the relay was late
+rate=4000 rtt=80 release round 9: VOID, the relay was late
+MUTANT (the list fetches nothing) rounds 10, rates 4000, rtts 40,80,160, dwell 3000 ms, 3 visits VOID, 0 failed
+4000 kbit/s, first visit: list's code bytes by the click, median release 20098, warm 20703
+  lastByte: slope release 9.04 rt, warm 9.07 rt, saving -0.03 rt
+    40 ms: release − warm median 1.4 ms, warm earlier in 6 of 10 paired rounds
+    80 ms: release − warm median 10.6 ms, warm earlier in 6 of 8 paired rounds
+    160 ms: release − warm median 3.1 ms, warm earlier in 5 of 10 paired rounds
+  shown: slope release 9.06 rt, warm 9.04 rt, saving 0.02 rt
+    40 ms: release − warm median -4.5 ms, warm earlier in 4 of 10 paired rounds
+    80 ms: release − warm median 25.2 ms, warm earlier in 7 of 8 paired rounds
+    160 ms: release − warm median 4.4 ms, warm earlier in 5 of 10 paired rounds
+4000 kbit/s, second visit: list's code bytes by the click, median release 0, warm 0
+  lastByte: slope release 5.93 rt, warm 5.97 rt, saving -0.03 rt
+    40 ms: release − warm median 0.5 ms, warm earlier in 5 of 10 paired rounds
+    80 ms: release − warm median 4.2 ms, warm earlier in 4 of 8 paired rounds
+    160 ms: release − warm median -3.9 ms, warm earlier in 4 of 10 paired rounds
+  shown: slope release 5.83 rt, warm 6.00 rt, saving -0.18 rt
+    40 ms: release − warm median 6.4 ms, warm earlier in 5 of 10 paired rounds
+    80 ms: release − warm median 2.8 ms, warm earlier in 4 of 8 paired rounds
+    160 ms: release − warm median -14.1 ms, warm earlier in 3 of 10 paired rounds

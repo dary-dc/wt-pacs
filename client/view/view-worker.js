@@ -23,8 +23,6 @@ let checks;
 let cine = null;
 /** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
 const gl = Promise.withResolvers();
-/** Resolved by the page once the pair's check has passed: the controller paints nothing before it. */
-const paired = Promise.withResolvers();
 /** Steps on each play and pause, so a play whose clock is still loading starts no cine once overtaken. */
 let cues = 0;
 
@@ -50,9 +48,9 @@ function paint(frame, display, { read = false } = {}) {
   return gl.ready ? draw() : gl.promise.then(draw);
 }
 
-function start({ canvas, meta, fillMode, keepAhead, size, paintAfterPair = false, lab = {} }) {
+function start({ canvas, meta, fillMode, keepAhead, size, lab = {} }) {
   boot.viewStart = now();
-  controller = new Controller({ meta, fillMode, keepAhead, paint, emit, size, paintAfter: paintAfterPair ? paired.promise : null });
+  controller = new Controller({ meta, fillMode, keepAhead, paint, emit, size });
   settle = lab.settle;
   checks = lab.check && import(lab.check);
   gl.canvas = canvas;
@@ -120,7 +118,6 @@ const INTENTS = {
   play,
   tick: ({ t, vsync }) => cine?.tick(t, vsync),
   pause,
-  paired: () => paired.resolve(),
   show: ({ i }) => controller.show(i),
   exact: () => controller.showExact(),
   display: ({ display }) => controller.setDisplay(display),

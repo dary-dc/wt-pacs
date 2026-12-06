@@ -94,9 +94,12 @@ exact series that is not HTJ2K, is not of the same source (another frame count, 
 `signed`, or a `sourceFingerprint` missing from either or not the same, [`docs/av1/payload-format.md`](../docs/av1/payload-format.md) §Source fingerprint), is read otherwise (another `photometric`,
 `rescale` or `perFrame`), or has no XXH3-64 digest for each frame, since a frame without one could
 then not be called lossless: a digest proves a frame is its own series', not that the series is this one's source.
-The pair is fetched and checked while the optimal-quality series dials: its frames may arrive first, but none is painted
-or labelled before the check passes (`Controller`'s `paintAfter`, in either view); a refused pair is said by name, the
-session closed, and nothing painted (*corrected 2026-11-24*: the refusal came before anything dialled). A
+The pair is fetched and checked while the optimal-quality series dials, and its frames are painted as they come, since
+the view claims nothing exact; the **lossless** button waits for the check, and a refused pair is said by name on the
+status line, the view left as it is and no button offered (*changed 2026-12-04*: nothing was painted before the check,
+and before 2026-11-24 nothing dialled; [`docs/client/evidence/pair-check-place.md`](../docs/client/evidence/pair-check-place.md)).
+`scripts/demo-series.sh` leaves out, by name, a view whose pair the page would refuse and a bundle whose own metadata
+names another series than the file beside it (`scripts/pair-check.mjs`, the page's `checkPair`). A
 second downloader, one decoder and no fill, dials it once the optimal-quality series is connected, in either view. The
 **lossless** button, or `l`, asks the controller for the current slice exact, and **a slice asked exact has one
 picture from then on, the exact one** (*changed 2026-12-03*, queue 2026-11-30 Amendment 13: the exact frame was held
@@ -110,8 +113,18 @@ does not hold it. Not ready yet is any slice not ready: the last picture stays. 
 picture the view stays under *fetching lossless…*; leaving does not cancel the ask, so the slice is exact on return. A
 failed check or a refused ask shows the view, the red label and the button again. The button shows only where a press
 would do something: on the view and on a failed slice. The exact series' downloader has one decoder, so exact slices
-not held are decoded one at a time, nearest first ([`docs/client/evidence/a-slice-asked-exact.md`](../docs/client/evidence/a-slice-asked-exact.md):
-what that costs at a reading pace and in a fast scroll). An optimal-quality frame has no digest (the ingest writes none for it,
+not held are asked one at a time, **the slice under the hand first**, else the nearest; a press goes out at once,
+beside that one ask (*changed 2026-12-04*: a far pressed slice's ask, its wire time included, held the hand's back; an ask
+cannot be withdrawn, so one the reader has passed still does)
+([`docs/client/evidence/a-slice-asked-exact.md`](../docs/client/evidence/a-slice-asked-exact.md):
+what that costs at a reading pace and in a fast scroll). **A slice asked exact whose exact frame
+is lost with the exact connection** (the downloader's re-dials failed) is never shown as its view: it is a slice not
+ready, the last picture stays, the label says *Not ready · lossless asked again when connected* and the status line the
+loss. It is asked again a second after each loss while it is under the hand or in the want's decoded part, and when the
+reader comes near it again; each ask dials the exact server anew, so the first after the connection is back brings it
+(*changed 2026-12-04*: its view came back, red, until the reader pressed; *changed 2026-12-05*, queue 2026-11-30 Amendment 21:
+a press during an outage waits the same, where a first ask's loss was asked once more, then failed). Its view stays painted
+until the exact frame comes. A refused ask and a failed check show the view, red, and the button. An optimal-quality frame has no digest (the ingest writes none for it,
 `ingest/coded-frames/lossy_test.py`), so its `exact` is `"unchecked"`: nothing checks it against the encoder's
 reconstruction or the source (*corrected 2026-11-11, DEMO-UX, NAMES-FIND item 2*: this said its `exact` meant its decode
 matched the encoder's reconstruction; no such digest exists).
@@ -121,7 +134,9 @@ matched the encoder's reconstruction; no such digest exists).
   in green, neutral, claiming no quality (*corrected 2026-12-01*: it read *Optimal quality*; the owner's
   answer to `visually-lossless` 2, queue 2026-11-30 Amendment 1); *AV1 view · fetching lossless…* while asked; *✓ Lossless* in blue only on the `shown` that
   follows the exact frame's paint, and only when that frame's `exact` is `true`; *Lossless check failed · AV1 view shown* in red, the
-  optimal-quality frame kept and the reason on the status line, when it is `false`, `unchecked` or the ask failed; the button then asks again.
+  optimal-quality frame kept and the reason on the status line, when it is `false`, `unchecked` or the ask failed; the button then asks again;
+  *Not ready · lossless asked again when connected* in grey over the last picture, no button, while a slice asked exact waits
+  for its lost exact frame.
   No button goes back to the view.
 * **Routes**: WebCodecs first for a depth cut; dav1d-WASM only after WebCodecs refused the frame or its probe failed, the
   route in each frame's `info.route` and the refusal in `info.refusal` (§Which decoder, per payload). A 12-bit stored form
@@ -130,6 +145,10 @@ matched the encoder's reconstruction; no such digest exists).
   no stored form (the owner, 2026-11-11: a lab option); the fallback keeps its browser check through the lab's
   `refuseWebCodecs` (`?opts={"refuseWebCodecs":true}`, `demo-check.mjs --refuse-webcodecs`), which refuses WebCodecs on a
   ≤ 10-bit series by name.
+* **The copy out of the decoder**: an unsplit unsigned plane with no offset is placed by a native copy a row, then its
+  range, on both routes; `?opts={"pack":"loop"}` places it sample by sample as before, a lab switch kept for a measurement.
+  `?opts={"copyBuffer":"kept"}`, off by default, keeps one copy buffer a WebCodecs decoder, lent to a picture until it is
+  packed ([`copying-a-frame-out-of-the-decoder.md`](../docs/client/evidence/copying-a-frame-out-of-the-decoder.md)).
 * **Groups.** `lossy.g` reaches the downloader as `groupLength` (§An AV1 series in groups): a jump mid-group decodes
   from the group's keyframe on one decoder, and the whole group lands in the store, so a scroll through it asks and
   decodes nothing more.
@@ -309,7 +328,7 @@ the frames are now held and painted in the view worker, and the path below is ot
                               ── /series/<exactSeries>/metadata  /wt/<exactSeries>/dev-transport.json  (its exact series)
         │
  viewer/head.js            fetches the metadata and transport file, preloads the codec's code
- viewer/viewer.js          pair.js: pairOf + checkPair while the first dials; nothing painted before it passes
+ viewer/viewer.js          pair.js: pairOf + checkPair while the first dials; the lossless button waits for it
         │                                            │
         ▼ optimal-quality series (AV1)               ▼ exact series (HTJ2K), dialled once the first is connected
  transport/consumer.js     DownloaderClient          DownloaderClient: no fill, one decoder
@@ -365,9 +384,9 @@ the frames are now held and painted in the view worker, and the path below is ot
    frame in place, and nothing else*).
 7. **The label is decided in one place.** `Controller.quality(i, f)`: *Lossless* only for the exact series' frame,
    checked `true`, on the `shown` that follows its paint; *fetching lossless…* while asked; *Lossless check failed*
-   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest, a refusal, or a
-   lost ask (`lost`, as below) lost again after its one re-ask 1 s later, *fetching lossless…* meanwhile while the
-   reader stays; `l` asks again. Held by `view/controller.test.mjs` (*the label never says lossless before the checksum
+   (red, the optimal-quality frame kept, the reason on the status line) on a mismatch, no digest or a refusal; `l` asks again;
+   *Not ready · lossless asked again when connected* while a lost ask (`lost`, as below) waits, asked again 1 s later while
+   near (*changed 2026-12-05*: lost again after one re-ask, it was failed). Held by `view/controller.test.mjs` (*the label never says lossless before the checksum
    passes*; *a failed exact request can be asked again on the same frame*; the five *exact ask* tests of #378) and, in
    Chromium, `viewer/demo-check.mjs` (a wrong digest never reads *Lossless*).
 8. **No mark beside an optimal-quality frame; the label is green.** Its metadata carries no digests, since there is no
@@ -616,17 +635,19 @@ run; a decode path whose ground-truth check does not fire is worth nothing.
 it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM series.
 
 * **Opening.** The head's one script, `viewer/head.js` (the policy allows no inline script), fetches
-  `/series/metadata`, preloaded by the page, and preloads the codec's modules and WASM, and the hasher when the series
+  `/series/metadata` and preloads the codec's modules and WASM, and the hasher when the series
   has digests. The page preloads the TS client, `"ts"`, which a
-  `/wt/dev-transport.json` without `client` means; the script reads that file, also preloaded, and preloads the WASM
+  `/wt/dev-transport.json` without `client` means; the script fetches that file beside the metadata, and preloads the WASM
   client's files when it names `"wasm"`, any other name refused by name ([`docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client). The module dials at once, with the whole series as the opening fill, while the
-  painter starts in parallel. The decoder manifest (`decode/wasm-glue.js`, one fetch a page) is fetched beside the
-  metadata, since the downloader's `start`, which the dial follows, carries the decoder; an optimal-quality series'
+  painter starts in parallel. The decoder manifest (`decode/wasm-glue.js`, one fetch a page), which the downloader's `start`
+  carries and the dial follows, is preloaded by `index.html`, so it lands beside the first modules, not after
+  `viewer.js` runs (a round trip off a direct open whose code is not cached, *measured* 2026-12-06:
+  [`docs/client/evidence/manifest-preload.md`](../docs/client/evidence/manifest-preload.md)); an optimal-quality series'
   pair is fetched and checked while the session dials (*built 2026-11-24*, DIAL-BEFORE-PAIR; before it the dial waited
   for the pair's two fetches and then the manifest, one round trip each).
 * **Several series.** `?series=<id>` opens one of the series a host serves by **series id**: the head fetches
-  `/series/<id>/metadata` and `/wt/<id>/dev-transport.json` in place of the host's one series, whose two paths the
-  page still preloads, so a page without `?series=` opens as before (*built 2026-12-03*, SEVERAL-SERIES). An id other
+  `/series/<id>/metadata` and `/wt/<id>/dev-transport.json` in place of the host's one series, so a page without
+  `?series=` opens as before (*built 2026-12-03*, SEVERAL-SERIES). An id other
   than letters, digits, `_` and `-` is refused by name before anything is fetched; an id the host does not serve is
   refused with the path that answered 404. A host serves several with one `series-server --root`:
   `scripts/series-root.sh` lays each `<id>.sbnd` under it and writes each id's metadata and transport file, the latter
@@ -636,12 +657,21 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   and size, and a link for each way the host opens it, in words: each AV1 view of it (by its groups where there are
   several), the exact series and the resolution preview through `?delivery=` (§Deliveries); a level series is never a
   row, and any other id (a lone series, a view whose exact series is not served or would be refused as its pair) is a row
-  of its own, its id the link (`viewer/list.html`, `/series/index.json`; *built 2026-12-03*, LIST-ONE-ROW). The viewer
+  of its own, its id the link (`viewer/list.html`, `/series/index.json`; *built 2026-12-03*, LIST-ONE-ROW). On a narrow
+  screen a row is a block, its links buttons 40 px or more to touch, a long id wrapped within the screen. Above the rows, three checkboxes turn on `?strip=1`, `?metrics=1` and
+  `?overlay=1` (below) without typing them: each link then carries what is on, the list's own address too, and so does
+  the viewer's link back (`viewer/screen.js` `withExtras`). Once its rows are drawn, the list fetches the
+  viewer's code and the decoders its series name at low priority, so that a first visit's click finds them in the HTTP
+  cache ([`docs/client/evidence/list-preload.md`](../docs/client/evidence/list-preload.md)). The viewer
   under `?series=` shows a link back to the list; a host of one series opens it at `/`
   and shows none (Amendment 7 of `claude/work-ledger:docs/queue-2026-11-30.md`, *built 2026-12-03*,
   SEVERAL-SERIES-FIX). `server/dev-server.py --series-dir` and the web image (`EVERY_SERIES`,
   [`deploy/README.md`](../deploy/README.md) §Several series) serve them alike; `viewer/series-check.mjs`, run by the
   gate, opens two series of one host and one of another.
+* **A dialling link.** Where the host's certificate is trusted (no hash in its transport file), the list's link to an AV1
+  view carries the six fields the dial needs (`viewer/dial-link.js`): the page dials its own host before the metadata
+  and the transport file land, and refuses the series by name if, once they land, the file's `wt_url` is not the URL
+  it dialled or the metadata is not what the link said; any other link opens as above ([`docs/client/evidence/open-dial-first.md`](../docs/client/evidence/open-dial-first.md)).
 * **Frames.** Decoded frames are kept in memory by index. Behind them the downloader keeps each frame's coded bytes
   once its decode did not fail (`transport/cache.js`, *built 2026-12-01*,
   [`docs/client/evidence/cache-plan.md`](../docs/client/evidence/cache-plan.md) §11): a file a frame in OPFS, their
@@ -686,39 +716,70 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   * **Two fingers pinch to zoom and drag to pan**, the picture's point under their midpoint staying under it. A second
     finger landing stops the first one's scroll where it stands; after a pinch, the finger left does nothing until
     every finger is up. A third finger is ignored.
-  * **The finger button** (`#finger`, in the bar, shown only where `navigator.maxTouchPoints` is above 0) turns one
+  * **The finger button** (`#finger`, in the bar, its icon what a finger does now, shown only where `navigator.maxTouchPoints` is above 0) turns one
     finger into window and level (across window, down level, as a mouse drag) and back; it names what one finger
     does now. No three-finger gesture: several Android phones take one for a screenshot (not checked against an
     official source).
   * Decoding, the window, the store and what a fast scroll paints are as for any other step.
   Sources, the distance's reason and what a hand must check: [`docs/client/evidence/finger-scroll.md`](../docs/client/evidence/finger-scroll.md).
+* **Full screen** (`viewer/fullscreen.js`; *built 2026-12-04*, FULL-SCREEN). The bar's four-corner control and the `f` key
+  put the whole page in the browser's full screen (`requestFullscreen` on the document's element, `navigationUI:
+  "hide"`) and take it out, only on the reader's press; the control follows the browser's state, so Escape, the back
+  gesture or an iPad's swipe leave as it does, and in full screen Escape leaves without the reset. Hidden where
+  `document.fullscreenEnabled` is false (Safari on an iPhone). Entering and leaving is a resize: the current frame is
+  painted again at the new size and nothing is asked. The page is laid out with `viewport-fit=cover`: the overlays,
+  the slider and the bar are moved in by `env(safe-area-inset-*)` and the picture kept inside the safe area, all 0 on a
+  desktop. Sources, what an iPhone would take and what a hand must check:
+  [`docs/client/evidence/full-screen.md`](../docs/client/evidence/full-screen.md).
+* **A touch screen's page** (*built 2026-12-04*, option A of `claude/phone-screen:docs/design/phone-screen.md`). Chosen once at load where the
+  primary pointer is coarse (`matchMedia("(pointer: coarse)")`, `body.tap`); a desktop, and a laptop with a touch screen, keep the bar below.
+  * **The picture takes the screen** inside the safe area and never changes size because a control comes or goes.
+  * **The bar is a translucent panel over the picture's bottom**, hidden at first, clear of the slider: the status line folded to one row,
+    then the controls, each at least 40 px to touch: icons, the way back to the list first, *lossless* alone a word (no icon says it). **A tap on the picture shows it, the next hides it**, and it goes 5 s after it came or
+    was last touched (`viewer/screen.js` `panelOn`). A **tap** (`viewer/touch.js`) is one finger, no second one while it was down, that
+    never strayed 8 CSS px from where it landed (the largest distance, not the one at the lift), stepped no slice and lifted within
+    400 ms; a scroll, down and back, a sideways swipe, a push past an end, a hold and a pinch are not, and leave the panel as it is. A tap
+    in slice mode pauses cine, as any finger landing; in window mode it may nudge window and level by under 8 px. A tap presses
+    nothing in the panel it brings up: the canvas cancels its `touchend`, so no click lands on the control now under the finger.
+  * **Always over the picture**: the slice's number top left, `48 / 96`, marked `· …` while the slice under the hand is not yet the one
+    painted; *NOT EXACT*, *no digest* and the level mark under it, `?metrics=1` under them; the quality label top right; the slider. `?overlay=1`
+    is bottom left, unseen while the panel is shown.
+  * **No gesture zooms the page**: `touch-action: none` on the page, not the canvas alone; taps still press.
+  * **The strip's line** (`?strip=1`) is fixed along the bottom edge, 8 px, its counts above it on as many 20 px lines as they wrap to
+    (two at 320 px; spelled out, two up to 412 px): the picture ends over both, panel or not, and the panel lies above them
+    (`--counts`, their height, set by `viewer.js`, so a second line covers neither); **the report's question** sits at a fixed
+    place above where the panel shows, and waits unseen while the panel is shown, which can be taller.
+  * Not built: the first visit's hint, "tap the picture for its controls"; a label over the picture while one finger moves window
+    and level (the finger button, in the panel, says it).
 * **The status line.** It shows the frame, the client, frames received, exact, not exact and *no digest*, the frames per route, the
   codec, the renderer (marked software when it is), the fill's time, and the last error by name. A tap
   (touch only; a mouse click does nothing) on it or on the quality label unfolds it whole, wrapped; the next folds it
   (`viewer/screen.js` `unfoldOnTap`). On a screen 600 CSS px wide or less the folded bar wraps: the status line a row of its own above the
   controls, which wrap below as they fit, and the picture, the strip's line, the slider and the report's question end where the bar starts
   (`--bar`, its height, set by `viewer.js` while folded; unfolded, the bar lies over the picture as before). A series with an exact one
-  keeps the *lossless* button's place while the button is hidden (`body.paired`, set before the first paint), so passing a slice asked
-  lossless never moves the picture. Wider, the bar is one line as before.
-* **`?metrics=1`**, off by default: a live panel, top left, polled once a second (`view.metrics()`, to the controller
-  in the view worker). The window's frames held of those it wants and how many lie decoded ahead in the reading
-  direction (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the frames the
-  downloader's cache took this visit (the consumer's `cached`, of them those kept ahead) and those the controller got
-  from it; the mean wire, decode and paint times, a frame's wire time from its ask or from any frame's last byte,
-  the later (stamped `wireMs` by the downloader); the frames' coded bytes in over the last second (the downloader's
-  `arrivals`, no envelope), as Mbit/s; and, where the browser keeps WebTransport counters (`getStats`: Firefox;
-  Chromium 158 has none, so the panel says *not counted*), the smoothed round trip and the packets lost **of those
+  keeps the *lossless* button's place while the button is hidden (`body.paired`, set as the page starts, from the series' own
+  metadata, whatever the pair's check later says), so neither passing a slice asked lossless nor the check settling moves the picture. Wider, the bar is one line as before. On a touch screen the bar is the panel above instead.
+* **`?metrics=1`**, off by default: a live panel, top left, its lines wrapped short of the slider (on a desktop the box is the same as unwrapped, the lines being shorter than the screen), polled once a second (`view.metrics()`, to the controller
+  in the view worker). The window: how many frames lie decoded in a row ahead of the reader, in the reading direction,
+  and how many behind (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the mean
+  wire, decode and paint times, a frame's wire time from its ask or from any frame's last byte,
+  the later (stamped `wireMs` by the downloader); the network: the frames' coded bytes in over the last second (the
+  downloader's `arrivals`, no envelope) as Mbit/s, *idle* when none came, and all of them so far as MB; and, where the
+  browser keeps WebTransport counters (`getStats`: Firefox;
+  Chromium 158 has none, so the panel leaves them out), the smoothed round trip and the packets lost **of those
   the client sent** (its asks and acknowledgements): the frames travel the other way, and their loss is the server's
   to count, which no wire message asks. The Network Information API's `rtt` is not shown: it read 100 ms on
-  loopback, an estimate of no particular link. Client telemetry only; nothing is sent.
+  loopback, an estimate of no particular link. The panel's `title` holds the cache's two counts: the
+  frames the downloader's cache took this visit (the consumer's `cached`) and those the controller got from it. Client
+  telemetry only; nothing is sent.
 * **`?strip=1`**, off by default (its module not even loaded): the window live, a line at most 8 px tall between the picture and the bar (the
   picture gives it its room, so it covers none), a cell a frame (where more frames than two device pixels each, frames grouped evenly, a cell showing the state most of
   its frames are in, a tie the less ready), each in the readiest state true of it: **ready to show** (decoded, in the
   view's store, so it paints without a decode), **on this device** (the downloader's cache keeps its coded bytes),
   **on the way** (in the store's last want and not yet here), **not asked for**. Colour and height both say it,
   readier taller (2, 4, 6 and 8 px), so it reads without colour and in a screen shared at low quality; a white mark
-  edged in black is the reader's place. The four counts, each frame counted once, of the series, sit in the bar in short
-  words (*ready*, *kept*, *coming*, *not asked*); a pointer over the line or the counts shows them in full, and a tap on
+  edged in black is the reader's place. The four counts, each frame counted once, sit in the bar, on a touch screen just above
+  the line and always seen with it, in short words (*memory*, *cache*, *coming*, *not asked*); a pointer over the line or the counts shows them in full, and a tap on
   either unfolds the bar and spells them out, wrapped within the screen, the line moved above the unfolded bar. The states are the client's own:
   `controller.strip()` in the view worker reads the store, its owed misses (`store.owed`) and the consumer's `kept`,
   which the downloader tells at the open (what an earlier visit left), on each write (as the store took it) and on

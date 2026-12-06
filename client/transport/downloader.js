@@ -29,6 +29,8 @@ let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: t
 const deadlines = { stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
 /** A frame lost with its decoder this many times fails by name. docs/ARCHITECTURE.md §The downloader */
 const ATTEMPTS = 2;
+/** Past the longest hold a browser puts on a dial, 60 s at up to 1.5 times. docs/ARCHITECTURE.md §Re-dial and re-issue */
+const MAX_DIAL_MS = 120_000;
 let dial = null;
 let dialling = null;
 /** Set once the page's own pair has been dialled: every later dial reads `cfg.transportFile` first. */
@@ -49,6 +51,8 @@ let stall = null;
 /** When the owed work last went on the wire, and the silence after it that condemns the session. */
 let issuedAt = 0;
 let quietMs = 0;
+/** ms a dial may take, doubled by each dial it ends: the browser holds dials back after failed ones. docs/ARCHITECTURE.md §Re-dial and re-issue */
+let dialMs = 0;
 /** Envelope bytes the live session has delivered, and the dial of its replacement once one is under way. */
 let sessionBytes = 0;
 /** When the last frame's bytes, any frame's, were all here: a frame's wire time starts at its ask or there, the later. */
@@ -582,7 +586,7 @@ function issueFill() {
 
 
 /** No byte for `quietMs` while frames are owed is a dead path; each re-dial it causes doubles the
- *  wait. A frame slower than the wait still moves bytes. docs/ARCHITECTURE.md §Detection */
+ *  wait. A frame slower than the wait still moves bytes. docs/ARCHITECTURE.md §Detection by the bytes */
 function watch() {
   clearTimeout(stall);
   stall = null;
@@ -776,6 +780,7 @@ async function start(m) {
   const ready = decoders.map((d) => d.up);
   if (cfg.survival && cfg.survival !== true) Object.assign(deadlines, cfg.survival);
   quietMs = deadlines.stallMs;
+  dialMs = deadlines.dialMs;
   cache = await opened;
   if (cache) toConsumer({ kind: "kept", indices: cache.kept() });
   // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates
@@ -806,11 +811,14 @@ async function openSession(opening) {
   TransportSession ??= (await import(cfg.transport ?? DEFAULT_TRANSPORT)).TransportSession;
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
-  if (cfg.survival) options.dialMs = deadlines.dialMs;
+  if (cfg.survival) options.dialMs = dialMs;
   if (cfg.readMin) options.readMin = cfg.readMin;
   if (opening) options.fill = opening;
   boot.dial ??= now();
-  const next = await TransportSession.connect(dial.url, dial.certHash, options);
+  const next = await TransportSession.connect(dial.url, dial.certHash, options).catch((e) => {
+    if (e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
+    throw e;
+  });
   boot.sessionOpen ??= now();
   if (closed) {
     next.close();
@@ -821,6 +829,7 @@ async function openSession(opening) {
 
 function adopt(next) {
   session = next;
+  dialMs = deadlines.dialMs;
   sessionBytes = 0;
   issuedAt = performance.now();
   // A fill riding the dial goes on the wire with it, so its silence is watched from here.

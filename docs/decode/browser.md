@@ -658,6 +658,12 @@ WebCodecs `VideoPixelFormat` values in this Chromium build: `I420`, `I420P10`, `
 | macOS VideoToolbox | pixel format read from the IOSurface (`IOSurfacePixelFormatToSharedImageFormat`) | — | — | — | S (mechanism), U (which CoreVideo formats Chromium requests: not found in the files read) | [C42] |
 | Linux/ChromeOS VA-API/V4L2 | `VideoDecoderPipeline` with `MailboxVideoFrameConverter`, so output is a shared-image (texture) frame | — | — | — | S (mechanism), U (exact fourcc) | [C21] |
 
+*Corrected 2026-12-04:* the macOS row's U is answered. Chromium requests `kCVPixelFormatType_420YpCbCr8BiPlanar…` at 8
+bits and `…10BiPlanar…` above (S, 157.0.8103.79 `video_toolbox_decompression_session_manager.mm:249–251`); the 10-bit
+IOSurface maps to `P010` and so to `PIXEL_FORMAT_P010LE`, `format` null (S, `ui/gfx/mac/io_surface.cc:221–233`,
+`media/base/format_utils.cc:40–41`). The Android row's `ABGR` is WebCodecs' `RGBA` (S, `webcodecs/video_frame.cc:117–118`),
+measured `RGBA` on one phone. Both in [`hardware.md`](hardware.md) §19.
+
 How `VideoFrame.format` and `copyTo()` treat those frames (`CopyToFormat` in `video_frame.cc`):
 
 | rule | label | src |

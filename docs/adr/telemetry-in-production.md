@@ -140,7 +140,7 @@ set `$request_body`; the location's own `access_log` keeps the address out of th
 not kept; addresses are held only in nginx's memory to limit their rate (6 a minute, a burst of 10, and 60 a minute for the
 host). **Corrected 2026-12-03 (VISIT-REPORT-REVIEW's B1: anyone could fill the host's disk, about 8.3 GB a day):** a body over
 4 KiB is 413; a POST whose `Origin` is present and not the page's own host is 403; 2 a minute an address (a burst of 5) and 6
-a minute for the host (a burst of 30); a body is kept only if it starts `{"schema":1,` and holds no control byte, so
+a minute for the host (a burst of 30); a body is kept only if it starts `{"schema":1,` (`{"schema":2,` from 2026-12-04, §8) and holds no control byte, so
 `escape=json` at most doubles it. The worst case a day is about 71 MB (*derived* from the widest line measured, 8 228 bytes);
 `deploy/README.md` §Visit reports has it and the operator's cap. Not built: rotation and retention, which are the operator's
 (one file, emptied with `: >`, or capped by the README's cron line). **The address is still kept elsewhere** (N1): the image's own
@@ -257,13 +257,14 @@ of the page's clock, `null` where not reached or not counted (never 0):
 
 | field | unit | the question it answers |
 | --- | --- | --- |
-| `schema` | integer | which table reads the line (1) |
+| `schema` | integer | which table reads the line: 2; a line of 1 (to 2026-12-04) has no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
 | `visit` | random UUID, per page load, in memory | which lines are one visit; two visits never link |
 | `sent` | count | which send of the visit this is (0 in a download) |
 | `openMs` | ms since the page's module ran | how long the visit had lasted |
 | `series.frames`, `.codec` | count, `htj2k`/`av1` | how big a series, which decoder; never its name or UID, but on a host of several series these and `delivery` can tell which one a visit opened |
 | `series.delivery`, `.client`, `.fill`, `.window` | `view`/`exact`/`level`, `ts`/`wasm`/`ws`, boolean, `release`/`v0` | which path the visit took |
-| `firstPictureMs` | ms from the dial's issue | how fast the first exact picture came (the status line's) |
+| `firstPictureMs` | ms from the dial's issue | how fast the first picture came, whatever it is: the view, a resolution preview or an exact frame |
+| `firstExactMs` | ms from the dial's issue | how fast the first exact frame came: on the view's delivery, the first *Lossless* press's, null without one; on the exact and level deliveries, the first whole exact frame (the status line's is the first exact or resolution preview) |
 | `fillMs` | ms from the dial's issue | how fast the series filled, null on demand or unfinished |
 | `frames.received`, `.exact`, `.inexact`, `.unchecked`, `.routes` | counts | did every frame arrive and pass its digest, by which decode route |
 | `losslessPresses` | count | how often the reader asked for the exact frame |

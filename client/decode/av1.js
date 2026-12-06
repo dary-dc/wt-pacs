@@ -4,15 +4,16 @@
  * docs/av1/payload-format.md §Decoder choice, per payload
  */
 import { layouts, parsePayload, units } from "./av1-payload.js";
-import { begin, end, merge } from "./av1-frame.js";
+import { begin, end, merge, packNatively } from "./av1-frame.js";
 
 let cfg = null;
 let importer = (path) => import(path);
 const loaded = {};
 
-/** `d`: dav1d's `glue`, `wasm` and `dir`, `groupLength`; the demo check's `refuseWebCodecs`: docs/decode/README.md §JS passes protocol. */
+/** `d`: dav1d's `glue`, `wasm` and `dir`, `groupLength`; the demo check's `refuseWebCodecs`: docs/decode/README.md §JS passes protocol; the lab's `copyBuffer` and `pack`: docs/client/evidence/copying-a-frame-out-of-the-decoder.md. */
 export async function init(d, load) {
   cfg = d;
+  packNatively(d.pack !== "loop");
   if (load) importer = load;
   // Fetched while the session dials, compiled only on first use: docs/av1/payload-format.md §Decoder choice, per payload
   importer("./av1-dav1d.js").catch(() => {});
@@ -58,7 +59,12 @@ export async function decodeFrame(bytes, unit = { key: true }, avoid, out) {
   if (wc) {
     try {
       const [t, l] = await Promise.all([wc.picture(top, unit, "top", low ? undefined : out), low && wc.picture(low, { key: true }, "low")]);
-      return { ...(l ? merge(t, l, payload) : end(begin(t, payload), l)), route: "av1-webcodecs" };
+      try {
+        return { ...(l ? merge(t, l, payload) : end(begin(t, payload), l)), route: "av1-webcodecs" };
+      } finally {
+        t.release?.();
+        l?.release?.();
+      }
     } catch (e) {
       if (avoid === "av1-dav1d") throw e;
       refusal = e?.message ?? String(e);

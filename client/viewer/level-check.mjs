@@ -89,7 +89,7 @@ async function load(context, parts, query = "") {
     return (await count(await navigator.storage.getDirectory())) >= want;
   }, parts, { timeout: 10_000, polling: 100 }).catch(() => {});
   await tab.waitForTimeout(METRICS_POLL_MS + 100);
-  const r = { status: await tab.textContent("#status"), marks: await tab.evaluate(() => [...__marks]), metrics: await tab.textContent("#metrics") };
+  const r = { status: await tab.textContent("#status"), marks: await tab.evaluate(() => [...__marks]), metrics: await tab.getAttribute("#metrics", "title") };
   await tab.close();
   return r;
 }

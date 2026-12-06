@@ -10,7 +10,7 @@ assert.deepEqual(cellsOf([3, 3, 2, 1, 1, 1, 0, 3], 4), [3, 1, 1, 0]);
 assert.deepEqual(cellsOf(Uint8Array.from({ length: 515 }, (_, i) => (i < 100 ? 3 : 0)), 100).filter((s) => s === 3).length, 19);
 
 /** The four counts, ready first, each frame counted once. */
-assert.deepEqual(countsOf([3, 2, 2, 1, 0, 0, 0]).map(({ short, frames }) => `${frames} ${short}`), ["1 ready", "2 kept", "1 coming", "3 not asked"]);
+assert.deepEqual(countsOf([3, 2, 2, 1, 0, 0, 0]).map(({ short, frames }) => `${frames} ${short}`), ["1 memory", "2 cache", "1 coming", "3 not asked"]);
 
 /** In full words, as a pointer or a tap shows them, of the series. */
 assert.equal(sentenceOf([3, 2, 2, 1, 0, 0, 0]), "1 ready to show · 2 on this device · 1 on the way · 3 not asked for · of 7");

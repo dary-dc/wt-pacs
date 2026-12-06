@@ -3,11 +3,13 @@ import { built } from "/client/decode/wasm-glue.js";
 import { now } from "/client/view/clock.js";
 import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
 import { View } from "/client/view/view.js";
+import { fullScreenOn } from "/client/viewer/fullscreen.js";
+import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
-import { labelOf, losslessAskable, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
+import { cacheText, labelOf, losslessAskable, lastError, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
-import { choice, choose, deviceOf, download, offered, reportOf, send, softwareRenderer } from "/client/viewer/visit-report.js";
+import { choice, choose, deviceOf, download, offered, reportOf, send, shownAt, softwareRenderer } from "/client/viewer/visit-report.js";
 
 const q = new URLSearchParams(location.search);
 const canvas = document.getElementById("view");
@@ -26,8 +28,15 @@ const sendEl = sendingEl.querySelector("input");
 statusEl.onclick = qualityEl.onclick = (e) => unfoldOnTap(barEl, e);
 // The strip's line takes its room from the picture before the view is sized.
 document.body.classList.toggle("strip", q.get("strip") === "1");
+/** Chosen once, before the view is sized: a touch screen's controls come on a tap, a desktop keeps its bar. docs/design/phone-screen.md §4 A */
+const tapMode = matchMedia("(pointer: coarse)").matches;
+document.body.classList.toggle("tap", tapMode);
+// Seen whenever the strip is, not only with the panel: over the strip, out of the bar.
+const countsEl = document.getElementById("counts");
+if (tapMode) document.body.append(countsEl);
 // Only a host of several series opens one by `?series=`, and its `/` is their list.
 document.getElementById("list").hidden = !q.has("series");
+document.getElementById("list").href = withExtras("/", q);
 // Beside the metadata, not after it, since the downloader's start carries the decoder: client/README.md §The viewer, *Opening*.
 const builds = { dav1d: built("dav1d"), openjph: built("openjph") };
 for (const b of Object.values(builds)) b.catch(() => {});
@@ -39,6 +48,13 @@ if (!lab.refused && q.has("view") && q.get("view") !== "worker") lab.refused = `
 /** `?window=v0`: frames past the memory window fetched ahead and kept coded, not decoded. docs/client/evidence/ask-model.md §12 */
 const keepAhead = q.get("window") === "v0";
 if (!lab.refused && keepAhead && q.get("fill") === "0") lab.refused = "refused: window v0 needs the fill";
+/** A dialling link's series, dialled before its metadata lands; null for any other link, or where the lab pins the transport. */
+let dial = null;
+try {
+  if (!lab.refused && lab.transport.wt_url === undefined) dial = dialOf(q, q.get("series"), location.hostname);
+} catch (e) {
+  lab.refused = e.message;
+}
 /** The viewer check's and a lab harness's: none in the product. lab/viewer/hooks.js */
 const hooks = lab.hooks;
 if (lab.refused) {
@@ -47,11 +63,17 @@ if (lab.refused) {
   throw new Error(lab.refused);
 }
 const booted = View.boot();
-const served = await globalThis.viewerMetadata;
+const fillMode = q.get("fill") !== "0";
+const options = lab.opts;
 /** Epoch ms of the page's start, for the lab's ledger: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
-const boot = { metadata: now() };
-const delivery = await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message }));
+const boot = {};
+let issuedAt = 0;
+const dialled = dial && await dialEarly(dial).catch((e) => ({ refused: `connect: ${e.message}` }));
+const served = await globalThis.viewerMetadata;
+boot.metadata = now();
+const delivery = dialled?.refused ? dialled : await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message }));
 if (delivery.refused) {
+  dialled?.downloader?.terminate();
   statusEl.textContent = `error: ${delivery.refused}`;
   hooks?.report({ error: delivery.refused });
   throw new Error(delivery.refused);
@@ -62,6 +84,7 @@ const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.
 
 /** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
 async function delivered(name, fellBack) {
+  if (dial) checkDial(dial, served, await globalThis.viewerTransportFile, lab.transport.client);
   const at = deliveryOf(served, name);
   if (!at) return { name, meta: served, transportFile: globalThis.viewerSeries.transport };
   const [m, transport] = await Promise.all([at.metadata, at.transport].map((u) => fetch(u).then((r) => {
@@ -79,8 +102,9 @@ async function delivered(name, fellBack) {
   return { name, meta: m, transport, transportFile: at.transport };
 }
 const n = meta.frameCount;
-// An optimal-quality series is shown at optimal quality, each frame exact on request from its exact series; fetched while
-// the session dials, nothing painted before its check passes.
+// An optimal-quality series is shown at optimal quality, each frame exact on request from its exact series, fetched and
+// checked while the session dials; the lossless button waits for the check, the first picture does not:
+// docs/client/evidence/pair-check-place.md.
 const pairing = (async () => {
   const p = pairOf(meta);
   if (!p) return null;
@@ -89,37 +113,35 @@ const pairing = (async () => {
     return r.json();
   })));
   checkPair(meta, exactMeta);
+  boot.pair = now();
   return { ...p, meta: exactMeta, transport: exactTransport };
 })();
-// A failed check holds every paint for good.
-// Before the first paint, so the phone's bar takes its paired shape before any picture.
-const paintAfter = pairing.then((p) => {
-  boot.pair = now();
-  document.body.classList.toggle("paired", Boolean(p));
-}, () => new Promise(() => {}));
-const fillMode = q.get("fill") !== "0";
+// Handled here too: a refusal usually settles while the session dials, and is reported after it.
+pairing.catch(() => {});
+// From the start, whatever the check later says, so the phone's bar never changes shape after the first picture.
+document.body.classList.toggle("paired", meta.lossy !== undefined);
 const transport = delivery.transport ? { ...delivery.transport, client: lab.transport.client, module: lab.transport.module } : lab.transport;
-// Absolute: the downloader's worker would resolve a relative URL against its own script.
-const transportFile = new URL(delivery.transportFile, location).href;
 
 hooks?.arm(() => ({ received: progress.have, errors }));
 let progress = { have: 0, total: n, seen: { exact: 0, inexact: 0, unchecked: 0, routes: {} }, fillMs: null };
 let shown = null;
 const errors = [];
-let issuedAt = 0;
 let rendererName = "starting";
 let userVoi = null;
 let pose = FIT;
 let invert = false;
 let view = null;
-// The folded bar's height, for index.html's phone layout; unfolded, the bar lies over the picture.
-new ResizeObserver(() => {
-  if (barEl.classList.contains("unfolded")) return;
+/** Sets a height index.html's layout takes from the picture, and resizes the view if the picture's room changed. */
+function makeRoom(name, element) {
   const before = canvas.clientHeight;
-  document.body.style.setProperty("--bar", `${barEl.getBoundingClientRect().height}px`);
+  document.body.style.setProperty(name, `${element.getBoundingClientRect().height}px`);
   if (canvas.clientHeight !== before) view?.resize(size());
-}).observe(barEl);
-const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, metrics: null, sending: false, asked: false, polled: false };
+}
+// The folded bar's height, for index.html's phone layout; unfolded, the bar lies over the picture.
+if (!tapMode) new ResizeObserver(() => barEl.classList.contains("unfolded") || makeRoom("--bar", barEl)).observe(barEl);
+// On a touch screen the counts' row, however many lines it wraps to, lies between the strip's line and the panel.
+else new ResizeObserver(() => !countsEl.clientHeight || makeRoom("--counts", countsEl)).observe(countsEl);
+const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, metrics: null, sending: false, asked: false, polled: false };
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
 
 function fail(why) {
@@ -134,7 +156,7 @@ const on = {
   progress: (p) => ((progress = p), status()),
   shown: (s) => {
     shown = s;
-    visit.firstPictureMs ??= s.firstShownMs;
+    shownAt(visit, s);
     const mark = markOf(s);
     markEl.className = mark.className;
     markEl.textContent = mark.text;
@@ -143,21 +165,24 @@ const on = {
     askOnce();
     status();
   },
-  withheld: ({ i }) => {
-    shown = null;
-    markEl.className = markEl.textContent = "";
-    showQuality({ quality: null });
-    follow(view.current);
-    status();
-  },
+  withheld: () => unshown(null),
+  waiting: () => unshown("waiting"),
   failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i}: ${reason}` : `${scope}: ${reason}`),
 };
 const emit = (type, event) => on[type](event);
+
+/** The slice under the hand has no picture: the last one stays, the label says why. */
+function unshown(quality) {
+  shown = null;
+  markEl.className = markEl.textContent = "";
+  showQuality({ quality });
+  follow(view.current);
+  status();
+}
 const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 });
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, paintAfterPair: true, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
-paintAfter.then(() => view.paired());
+view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
 
 /** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
 function showQuality({ quality, about }) {
@@ -170,7 +195,9 @@ function showQuality({ quality, about }) {
 }
 overlayEl.hidden = q.get("overlay") !== "1";
 
+const numberEl = document.getElementById("number");
 function status() {
+  numberEl.textContent = numberOf(view?.current ?? 0, n, shown);
   const soft = softwareRenderer(rendererName) ? " (software)" : "";
   const routes = Object.entries(progress.seen.routes).map(([p, k]) => `${p} ${k}`).join(", ") || "none yet";
   statusEl.textContent = [
@@ -187,46 +214,56 @@ function status() {
   ].join(" · ");
 }
 
-const options = lab.opts;
-const decoder = options.decoder ?? (meta.codec === "av1"
-  ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
-  : { ...(await builds.openjph), levels });
-// By entry: a level series' level pictures have none, its wholes their frame's.
-const digests = meta.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...meta.digests.frames] : meta.digests.frames;
-const groups = meta.lossy?.g > 1 ? { groupLength: meta.lossy.g, frameCount: n } : {};
-/** The downloader's cache of the series at `url`; a series re-ingested under other metadata keeps nothing. client/transport/cache.js */
-const cacheOf = (url, m) => ({ key: url, identity: JSON.stringify([m.frameCount, m.digests ?? m.lossy, m.sourceFingerprint]) });
-// A lab harness slows the CPU from here: lab/viewer/levers.js.
-await lab.started?.();
-issuedAt = now();
-boot.connect = issuedAt;
-const connectOpts = {
-  transport: transport.module,
-  // The file follows a restarted server; a pair the lab named stays pinned.
-  transportFile: lab.pinned ? undefined : transportFile,
-  digests,
-  ...groups,
-  ...(levels && { levels }),
-  cache: cacheOf(transport.wt_url, meta),
-  keepAhead,
-  ...options,
-  decoder,
-};
+/** What the downloader of series `m` at `url` starts with: its decoder, digests, groups and cache, and the view worker's first want. */
+async function startOf(m, url, file, levels) {
+  const decoder = options.decoder ?? (m.codec === "av1"
+    ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, copyBuffer: options.copyBuffer, pack: options.pack, ...(await builds.dav1d) }
+    : { ...(await builds.openjph), levels });
+  const n = m.frameCount;
+  // By entry: a level series' level pictures have none, its wholes their frame's.
+  const digests = m.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...m.digests.frames] : m.digests.frames;
+  return {
+    transport: lab.transport.module,
+    // The file follows a restarted server; a pair the lab named stays pinned. Absolute: the downloader would resolve it against its own script.
+    transportFile: lab.pinned ? undefined : new URL(file, location).href,
+    digests,
+    ...(m.lossy?.g > 1 && { groupLength: m.lossy.g, frameCount: n }),
+    ...(levels && { levels }),
+    cache: cacheOf(url, m),
+    keepAhead,
+    ...options,
+    decoder,
+    // What the page dials with: the view worker's first want, unless window v0 shapes it.
+    firstWant: !keepAhead ? wantFrom(0, n, fillMode, memoryWindow(m), m.lossy?.g) : undefined,
+  };
+}
+/** The downloader started and dialled on the link's fields alone, its own host's certificate trusted, before the view exists. */
+async function dialEarly({ url, meta: m }) {
+  const opts = await startOf(m, url, globalThis.viewerSeries.transport);
+  await lab.started?.();
+  issuedAt = boot.connect = now();
+  return View.dial(url, "", opts);
+}
 try {
-  // What the page dials with: the view worker's first want, unless window v0 shapes it.
-  const firstWant = !keepAhead ? wantFrom(0, n, fillMode, memoryWindow(meta), meta.lossy?.g) : undefined;
-  await view.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, firstWant }, issuedAt);
+  if (dialled) await view.connect(dial.url, "", dialled.config, issuedAt, dialled);
+  else {
+    const opts = await startOf(meta, transport.wt_url, delivery.transportFile, levels);
+    // A lab harness slows the CPU from here: lab/viewer/levers.js.
+    await lab.started?.();
+    issuedAt = boot.connect = now();
+    await view.connect(transport.wt_url, transport.cert_sha256, opts, issuedAt);
+  }
 } catch (e) {
   fail(`connect: ${e.message}`);
   hooks?.failed(String(e.message));
   throw e;
 }
 
+// A refused pair leaves the view, the reason on the status line and no lossless button.
 const pair = await pairing.catch((e) => {
   fail(e.message);
   hooks?.report({ error: e.message });
-  view.close();
-  throw e;
+  return null;
 });
 sliceEl.hidden = false;
 if (pair) connectExact();
@@ -237,6 +274,7 @@ async function pollMetrics(before = null) {
   try {
     m = await view.metrics();
     metricsEl.textContent = metricsText(m, before);
+    metricsEl.title = cacheText(m);
   } catch (e) {
     metricsEl.textContent = `metrics: ${e?.message ?? e}`;
   }
@@ -249,7 +287,7 @@ if (q.get("metrics") === "1") {
 }
 
 // `?strip=1`: the window live; off, its module is not even loaded.
-if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), document.getElementById("counts"), barEl, view));
+if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), countsEl, barEl, view));
 
 /** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
 async function connectExact() {
@@ -281,12 +319,13 @@ function show(i) {
 }
 if (!fillMode) show(0);
 
+const toggleFull = fullScreenOn(document.getElementById("full"));
 const cineEl = document.getElementById("cine");
 const cineFps = 1000 / (meta.frameTimeMs ?? (meta.cineRate ? 1000 / meta.cineRate : 100));
 function toggleCine() {
   if (view.playing) view.pause();
   else view.play(cineFps);
-  cineEl.textContent = view.playing ? "❚❚ cine" : "▶ cine";
+  cineEl.textContent = view.playing ? "❚❚" : "▶";
 }
 cineEl.onclick = toggleCine;
 
@@ -307,10 +346,13 @@ const KEYS = {
   v: () => ((pose = { ...pose, flipV: !pose.flipV }), display()),
   i: () => ((invert = !invert), display()),
   l: () => losslessEl.hidden || losslessEl.click(),
+  f: toggleFull,
   0: reset, Escape: reset,
 };
 addEventListener("keydown", (e) => {
   const k = KEYS[e.key];
+  // In full screen Escape is the browser's way out, not the reset.
+  if (e.key === "Escape" && document.fullscreenElement) return;
   if (!k || e.target === cineEl || e.target === losslessEl || (e.target === sliceEl && RANGE_KEYS.has(e.key))) return;
   e.preventDefault();
   k();
@@ -345,14 +387,17 @@ canvas.addEventListener("pointercancel", () => (drag = null));
 touchOn(canvas, document.getElementById("finger"), {
   slices: n, current: () => view.current, show, pause: () => view.playing && toggleCine(),
   level: { from: (x, y) => dragFrom(x, y, false), to: dragTo }, pose: () => pose, setPose: (p) => ((pose = p), display()),
+  tapped: tapMode ? panelOn(barEl) : undefined,
 });
+// A tap's own click would press the control it brings up under the finger: client/README.md §The viewer, *A touch screen*.
+if (tapMode) canvas.addEventListener("touchend", (e) => e.preventDefault());
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("resize", () => view.resize(size()));
 
 /** The visit report: sent on each hide once the user chose to, while the host keeps reports; the button saves it either way. */
 function visitReport() {
   const page = { frames: n, codec: meta.codec ?? "htj2k", delivery: delivery.name, client: transport.client, fill: fillMode,
-    window: keepAhead ? "v0" : "release", firstPictureMs: visit.firstPictureMs, progress, errors, losslessPresses: visit.losslessPresses };
+    window: keepAhead ? "v0" : "release", firstPictureMs: visit.firstPictureMs, firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses };
   const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, rendererName === "starting" ? null : rendererName);
   return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, metrics: visit.metrics, device });
 }

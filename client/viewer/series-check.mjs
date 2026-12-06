@@ -110,7 +110,7 @@ async function load(query, kept = 0, at = base, ctx = context) {
     return (await count(await navigator.storage.getDirectory())) >= want;
   }, kept, { timeout: 10_000, polling: 100 }).catch(() => {});
   await tab.waitForTimeout(METRICS_POLL_MS + 100);
-  const r = { status: await tab.textContent("#status"), metrics: await tab.textContent("#metrics"),
+  const r = { status: await tab.textContent("#status"), metrics: await tab.getAttribute("#metrics", "title"),
     back: await tab.$eval("#list", (a) => (a.hidden ? null : a.getAttribute("href"))) };
   await tab.close();
   return r;
@@ -122,7 +122,7 @@ for (const visit of ["first", "second"]) {
     if (visit === "first") kept += n;
     const r = await load(`&series=${id}`, kept);
     say(new RegExp(`frame 1 of ${n} .*received ${n}, exact ${n}, not exact 0`).test(r.status), `${visit} ?series=${id}: not ${n} exact frames: ${r.status}`);
-    say(r.back === "/", `${visit} ?series=${id}: no way back to the list: ${r.back}`);
+    say(r.back === "/?metrics=1", `${visit} ?series=${id}: no way back to the list: ${r.back}`);
     if (visit === "second") say(new RegExp(`read from the cache ${n}\\b`).test(r.metrics), `second ?series=${id}: not every frame read from the cache: ${r.metrics}`);
   }
 }
@@ -167,5 +167,5 @@ say(new RegExp(`delivery level · received ${FAM}, exact ${FAM}, not exact 0`).t
 const refused = await load("&series=ref");
 say(new RegExp(`frame 1 of ${FAM} .*received ${FAM}, exact 0`).test(refused.status), `the refused pair's exact series from its own row: ${refused.status}`);
 await browser.close();
-console.log(failures.length ? `series check: ${failures.join("; ")}` : `series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to /; a host of one series opened at / with no way back; a restart followed; a dotted, slashed or unknown id refused by name; / lists both and a study as one row, its exact and resolution-preview links filled exact; a refused pair two rows, its exact series opened from its own`);
+console.log(failures.length ? `series check: ${failures.join("; ")}` : `series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to the list; a host of one series opened at / with no way back; a restart followed; a dotted, slashed or unknown id refused by name; / lists both and a study as one row, its exact and resolution-preview links filled exact; a refused pair two rows, its exact series opened from its own`);
 process.exit(failures.length ? 1 : 0);

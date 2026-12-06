@@ -26,7 +26,7 @@ exact series: a second downloader, one decoder, no fill ── the exact frame �
 | controller | the current frame, the want and its order, the cine clock, the quality label | the view worker |
 | frame store | where a frame comes from: memory, then the downloader; acks a frame once held | the view worker |
 | paint | WebGL2, the VOI table, window, invert, pose | a module of the view worker |
-| pairing | an optimal-quality series and its exact series, refused by name unless of the same source | the page (`viewer/pair.js`) |
+| pairing | an optimal-quality series and its exact series, refused by name unless of the same source; in the page it holds the lossless button, not the first picture | the page (`viewer/pair.js`) and where the demo's series are stored (`scripts/pair-check.mjs`) |
 | load report | *proposed, not built* (#370): a sampled record of a page load, rate 0 by default | the page |
 | safety report | *decided 2026-11-14, not built*: every exactness failure, never sampled | the page |
 | checked as coded | *proposed, not built* (#368): the optimal-quality frame checked against its coded reconstruction | the decoders | the same |
@@ -63,6 +63,7 @@ they start with `../`.
 
 | choice | date | evidence |
 | --- | --- | --- |
+| An unsplit unsigned plane with no offset leaves the decoder by a native copy a row, then its range (the native pack), on WebCodecs and dav1d-WASM; the copy buffer stays fresh a decode; `{"pack":"loop"}` the lab's way back (*the rule*: no regression, A/A resolved) | 2026-12-05 | [`copying-a-frame-out-of-the-decoder.md`](evidence/copying-a-frame-out-of-the-decoder.md) §3.5 |
 | An OPFS cache for both web clients, no re-decoding (*superseded 2026-11-30*: re-decoding from local coded bytes is allowed for the cache, Amendment 1, "Yeah. At this point, we don't know which one is going to win") | 2026-10-10 | [`cache-in-opfs.md`](evidence/cache-in-opfs.md) |
 | The cache keeps coded bytes, in the downloader, OPFS by `createWritable` a file a frame, memory where refused, no eviction; decoded frames measured as an arm later | 2026-12-01 | [`cache-plan.md`](evidence/cache-plan.md) §11, built §11.15 |
 | The page stays in the pixel path unless a measured cost says otherwise; the checks stay on, the cache read's re-check included | 2026-10-11 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) §8 |
@@ -85,6 +86,7 @@ they start with `../`.
 | The page view stays; which view is the target is decided after the phone runs (*superseded 2026-12-01*: one view, the view worker, row below) | 2026-11-11 | `claude/work-ledger:docs/queue-2026-11-10.md` |
 | The optimal-quality series is always ≤ 10 bits on the product path; the stored form a lab option, never shown | 2026-11-11 | the same |
 | The pairing's same-source check stays, in the ingest, with XXH3 (`sourceFingerprint`) | 2026-11-11 | [`../av1/payload-format.md`](../av1/payload-format.md) §Source fingerprint |
+| A pair is refused where it is stored, with each bundle against its metadata; in the page its check holds the lossless button, not the first picture (the owner's, 2026-12-03) | 2026-12-04 | [`pair-check-place.md`](evidence/pair-check-place.md) |
 | The quality mark: green beside *Optimal quality*, *Lossless* distinct, words always beside the colour; the status line opens by a tap (*corrected 2026-11-30*: the words are *AV1 view*) | 2026-11-11 | [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request |
 | The application loads while the series loads, as when a reader opens a study's URL directly; no listing view | 2026-11-11 | `e5b20cba:docs/lines/optimal-quality.md` §Decisions, afternoon |
 | AV1 tiles wait; HTJ2K with tiles and resolution levels matched to the screen, for DBT and other large matrices, is investigated and compared with this approach (*decided 2026-12-01*: the resolution preview, rows below; tiles still wait) | 2026-11-11 | the same; [`exact-frame-by-htj2k-layout.md`](evidence/exact-frame-by-htj2k-layout.md) |
@@ -101,7 +103,7 @@ they start with `../`.
 | 10 bits on hardware is the goal, 8 bits the fallback; resources on 10 bits are not cut | 2026-11-14 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 16; `claude/hw10-routes:docs/decode/hardware-10bit.md` (#392) |
 | Native is paused: it rides the merges as an experimental crate, off the served path, and no row builds or measures it (*reaffirmed 2026-12-01*: paused, not removed, Amendment 2 of `claude/work-ledger:docs/queue-2026-11-30.md`) | 2026-11-15 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 18; `claude/native-notes:docs/native/README.md` §Status (#396) |
 | The web stays the approach; its mobile options are explored before native | 2026-11-15 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 19; `claude/mobile-decode:docs/decode/mobile/README.md` (#397) |
-| Only a lost ask is asked again, once: the session or stream gone, its deadline passed with nothing received, or its own re-dial failed; never a refusal nor a failed check | 2026-11-16 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendments 22, 23; `claude/lossless-under-loss:docs/reviews/lossless-under-loss.md` (#378) |
+| Only a lost ask is asked again, once: the session or stream gone, its deadline passed with nothing received, or its own re-dial failed; never a refusal nor a failed check (*but* an exact ask, which waits and is asked again while near, row of 2026-12-04; *corrected 2026-12-05*: that exception read "a slice already shown exact") | 2026-11-16 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendments 22, 23; `claude/lossless-under-loss:docs/reviews/lossless-under-loss.md` (#378) |
 | No second picture for more than 8 bits (the split's fragility, its small decode gain) | 2026-11-16 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 23; `claude/mobile-decode:docs/decode/mobile/new-options.md` §4 |
 | The content crop is doubtful (it can cut part of the breast off screen): no build, kept as noted | 2026-11-16 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 23; `claude/mobile-decode:docs/decode/mobile/content-crop.md` |
 | Hardware painting first with the check following is acceptable, not ideal | 2026-11-16 | `claude/work-ledger:docs/queue-client-2026-11-14.md` amendment 23 |
@@ -118,7 +120,10 @@ they start with `../`.
 | 256 MiB of decoded frames a tab stays the line above which a read counts a cost; every memory difference is reported in full beside it | 2026-12-01 | the same |
 | One scroll window mechanism, the fill its case where the whole series fits the link's budget, whole groups asked; built behind a URL setting and made the default only if its pre-registered rule finds it better and stable | 2026-12-02 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 4; `claude/window-v0:docs/client/evidence/ask-model.md` §12 (design, not built) |
 | A slice asked lossless once is shown lossless from then on, for the rest of the series' viewing: no second press, no button back to the view | 2026-12-03 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 13; [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request; [`a-slice-asked-exact.md`](evidence/a-slice-asked-exact.md) |
+| A slice asked exact whose exact frame is lost with the connection is a slice not ready, never its view: the last picture stays and it is asked again while near until the frame comes; one exact ask of the viewer's own in flight, the slice under the hand first; a press goes out beside it (*corrected 2026-12-05*: this read "a slice already shown exact", and a press during an outage was failed back to its view after one re-ask) | 2026-12-04, the coordinator on the owner's rule of 2026-12-03; widened 2026-12-05, Amendment 21 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendments 13 and 21; [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request |
 | On a touch screen one finger on the picture scrolls the slices by the distance it moves (8 CSS px a slice, every series), every slice in turn; two fingers pinch and pan; a button turns one finger into window and level | 2026-12-03, the owner | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 14; [`finger-scroll.md`](evidence/finger-scroll.md) (built, not tried on a phone) |
+| An AV1 view's link from the list carries the dial's six fields where the host's certificate is trusted, and the page dials before its metadata lands, checking them, and its port against the transport file, when both land: about one round trip off the open (*measured*, one container, a synthetic 24-frame study) | 2026-12-04, by the cell's rule | [`open-dial-first.md`](evidence/open-dial-first.md) |
+| The page preloads the decoder manifest its dial waits for, so it lands beside the first modules: about one round trip off a direct open whose code is not cached, a tie with the code cached (*measured*, one container, a synthetic 24-frame study, a dialling link) | 2026-12-06, by the cell's rule, adopted with no regression | [`manifest-preload.md`](evidence/manifest-preload.md) |
 
 ## Open
 
@@ -153,6 +158,10 @@ a sweep toward cellular and congested Wi-Fi with random loss, each profile label
 phone where an arm's regime changes; one table per profile, in the repository. *So far:* none run; no protocol.
 The profiles and each arm's regime on them, from sources: [`../transport/link-profiles.md`](../transport/link-profiles.md)
 (2026-11-14).
+
+**The copy out of the browser's decoder, on a phone.** The native pack is decided on a cloud host (row in *Decided*); whether it
+gains as much on a phone's memory bandwidth and collector is open. *Decides:* the phone's cell,
+[`copying-a-frame-out-of-the-decoder.md`](evidence/copying-a-frame-out-of-the-decoder.md) §4, one command.
 
 **Where the cache keeps frames.** OPFS, IndexedDB, Cache Storage, Storage Buckets or memory only; decoded samples (no
 decode on reopen) or coded bytes (a decode on every reopen, which the 2026-10-10 rule excludes). *Leaning*, theory
@@ -286,7 +295,7 @@ refusal. Kept against the audit: `refuseWebCodecs`, the demo check's lever for t
 6. The ring's Firefox result was run on Firefox 155, not the 159 its bar was set on
    ([`frame-memory-ownership.md`](evidence/frame-memory-ownership.md)).
 
-**Elsewhere:** native's open items ([`../lines/native.md`](../lines/native.md); its evidence is `evidence/native-*.md`); dav1d fetched only when WebCodecs refuses ([`dav1d-fetched-on-need.md`](evidence/dav1d-fetched-on-need.md),
+**Elsewhere:** the viewer's code fetched while the list is read: about three round trips off a first visit's click, a tie on a second, 0.4 MB a list visit on an empty cache (*measured*, one synthetic study, not merged; [`list-preload.md`](evidence/list-preload.md)); native's open items ([`../lines/native.md`](../lines/native.md); its evidence is `evidence/native-*.md`); dav1d fetched only when WebCodecs refuses ([`dav1d-fetched-on-need.md`](evidence/dav1d-fetched-on-need.md),
 [`av1-cold-open-depth-hint.md`](evidence/av1-cold-open-depth-hint.md)); a wake before the exact ask
 ([`wake-before-lossless.md`](evidence/wake-before-lossless.md)); the WebGL painter on a real GPU; Firefox and WebKit
 ([`browser-av1-profile-support.md`](evidence/browser-av1-profile-support.md),
