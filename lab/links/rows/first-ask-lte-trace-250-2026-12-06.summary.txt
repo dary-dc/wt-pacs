@@ -1,0 +1,6 @@
+form       kB  arm             n void  median ms  paired ms [95 %]          %    wins  lost/sess
+lte-trace  250  fresh iw 12000 15    0      284.1                                                 0.00
+lte-trace  250  fresh iw 38400 14    1      209.2     -71.7 [  -77.7,   -68.3]   -25 %  14/14       0.00
+lte-trace  250  push iw 38400  14    1      246.2     +47.2 [  +34.2,   +56.5]   +22 %  1/14       0.93
+lte-trace  250  fresh irtt 38  13    2      279.5      -1.3 [   -7.2,    +5.4]    -0 %  7/13       0.00
+lte-trace  250  push iw 12000  15    0      211.2                                                 1.00
