@@ -219,7 +219,7 @@ async function visit() {
     const first = run.filter((e) => Math.floor((e % (C.N * T)) / T) === 0);
     askEntries(first);
     counts.asks += run.length - first.length;
-    bandsClient.fill(run.filter((e) => !first.includes(e)));
+    bandsClient.want(run.filter((e) => !first.includes(e)));
   } else {
     const oqMeta = await (await fetch(C.oq.meta)).json();
     const decoder = { codec: "av1", lossy: true, ...(await built("dav1d")) };
@@ -238,7 +238,7 @@ async function visit() {
       onError: (e) => failures.push({ f: e.frameIndex, reason: e.reason }),
     });
     counts.asks += C.N;
-    oqClient.fill([...Array(C.N).keys()]);
+    oqClient.want([...Array(C.N).keys()]);
   }
   log("fill issued");
   const allAt = await Promise.race([allPictured, new Promise((r) => setTimeout(() => r(null), 540000))]);
