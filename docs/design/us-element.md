@@ -28,7 +28,7 @@ the bytes, the fragmenting, the overlay, and the exact frame on request.
 | window and level | full depth, ours | 8 bits, ours | an 8-bit filter on converted RGB; 483 grey levels arrived as 187 in Chrome (**measured**, [`guide.md`](../video-containers/guide.md) §8) |
 | colour | no view (the ingest refuses colour) | the engine's conversion | the engine's conversion |
 | cine clock | the view worker's | the view worker's | the video element's own |
-| a step | one decode from the group's key frame | the same | `currentTime` decodes from the key frame (**theory**: the cost grows with G) |
+| a step | one decode from the group's key frame | the same | `currentTime` frame-exact, even on a frame's start; every step, forward too, decodes from the key frame: one refresh at G 1 and 8, a second for 1 in 5 at G 16 (**measured**, headless Chromium and Firefox, software, a synthetic clip: [`element-step.md`](../video-containers/evidence/element-step.md)) |
 | the exact frame on request | replaces the view's frame | the same | replaces the video only while paused (**theory**) |
 | browsers | every Chromium | Chrome on Android with an AV1 decoder | Chrome plays monochrome in software; Firefox's dav1d wrapper skips monochrome; Safari plays AV1 only with a hardware decoder ([`hardware-decode.md`](../video-containers/hardware-decode.md) §4) |
 

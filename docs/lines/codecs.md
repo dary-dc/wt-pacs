@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-06 (ultrasound's element playback, the direction only); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-06 (ultrasound's element playback: the direction; ELEMENT-STEP's steps); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -23,6 +23,11 @@ measured, and every result names its fixtures.
   paced run's lead, V judged on neutral chroma, cell F's one start and end, cell P on the drop counter), the amendment's
   own review owed. Owed before the phone: the lossy path's 4:2:0 form, the probe's clip mode, the element probe
   (`us-element.md` §5, §6).
+  *2026-12-06 (ELEMENT-STEP, measured, headless Chromium 158 and Firefox 155, software decode, one synthetic 552 × 420 clip at
+  G 1, 8, 16):* `currentTime` steps are frame-exact (0 wrong of 13 752 moves, the frame's start time included); each step
+  decodes from the key frame, forward too, so G 16 puts about 1 in 5 steps a refresh later; the loop's wrap costs nothing a
+  frame callback sees ([`../video-containers/evidence/element-step.md`](../video-containers/evidence/element-step.md); probe and
+  rows in `lab/element/`).
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
