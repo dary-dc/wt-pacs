@@ -1,9 +1,16 @@
 state: started
-started: 2026-12-06 03:36 UTC
-heartbeat: 2026-12-06 03:36 UTC
+started: 2026-12-06 03:38 UTC
+heartbeat: 2026-12-06 03:41 UTC
 by: wGg2vyVW
-outputs: findings in this file (in progress)
+outputs: findings in this file (draft; mutants pending)
 ## Resume
 
-Claimed 2026-12-06 03:36 UTC. Reading claude/exact-race 29dfdaa7a: lab/exact-race/ whole, the C arms of lab/exact-levers/run.mjs, floors.py, rows; then floors
-re-derived, stages against floors, harness checks, the 0.44 s, mutants. Nothing pushed yet but this claim.
+Claimed 03:38. Read whole at claude/exact-race 29dfdaa7a: lab/exact-race/ (main.rs, one-session.ts, floors.py, build.sh,
+README, rows/), the C arms of lab/exact-levers/run.mjs, against docs/queue/EXACT-PATH-OPTIONS/page.md. Floors re-derived,
+every summary regenerated from its rows, the pre-registration checked by diff. Draft findings below (no blocker so far).
+Next: the series-byte mutant on loopback (container build running: the commands of EXACT-RACE-C's Resume, then
+lab/exact-race/build.sh), then the fix rows if any blocker, done.
+
+## Findings (draft)
+
+See the final version when state is done.
