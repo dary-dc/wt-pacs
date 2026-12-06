@@ -455,19 +455,4 @@ export class Controller {
     const { slope, intercept } = rescale(this.display(i, f.info).rescale);
     return { i, x: col, y: row, stored, modality: stored.map((s) => s * slope + intercept) };
   }
-
-  /** Each frame here, its digest taken where it is held, for a lab harness; `flip`, one sample bit flipped first. lab/viewer/levers.js */
-  async ledger({ flip = false } = {}) {
-    const { sha256Hex } = await import("../decode/wasm-glue.js");
-    const frames = [];
-    let boot;
-    for (const i of this.store.keys()) {
-      const { info, arrived, painted } = this.store.get(i);
-      boot ??= info.stamps?.boot;
-      const samples = new Uint8Array(info.pixels).slice();
-      if (flip) samples[samples.length >> 1] ^= 1;
-      frames.push({ i, page: arrived, lastByte: info.stamps?.lastByte, decoded: info.stamps?.decodeEnd, mediaReads: info.stamps?.mediaReads, exact: info.exact, route: info.route, painted, sha: await sha256Hex(samples) });
-    }
-    return { frames, firstShownMs: this.firstShownMs, fillMs: this.fillMs, stats: this.client.stats(), boot };
-  }
 }
