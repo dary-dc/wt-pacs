@@ -1,0 +1,52 @@
+lab/exact-race/rows/race-18m-46-20-1206.jsonl
+  base     during 1  press at     22 ms  view done   5012 ms  owed at the press 10/10  view frames 15.0
+  base     during 2  press at    433 ms  view done   4746 ms  owed at the press 10/10  view frames 15.0
+  base     rest   1  press at  10030 ms  view done   3544 ms  owed at the press 0/10  view frames 15.0
+  base     rest   2  press at  10517 ms  view done   3472 ms  owed at the press 0/10  view frames 15.0
+  pauseIw  during 1  press at     26 ms  view done   5494 ms  owed at the press 10/10  view frames 15.0
+  pauseIw  during 2  press at    422 ms  view done   5164 ms  owed at the press 10/10  view frames 15.0
+  pauseIw  rest   1  press at  10028 ms  view done   3517 ms  owed at the press 0/10  view frames 15.0
+  pauseIw  rest   2  press at  10517 ms  view done   3477 ms  owed at the press 0/10  view frames 15.0
+  Cpause   during 1  press at     21 ms  view done   4477 ms  owed at the press 10/10  view frames 15.0
+  Cpause   during 2  press at    434 ms  view done   4437 ms  owed at the press 10/10  view frames 15.0
+  Cpause   rest   1  press at  10030 ms  view done   3509 ms  owed at the press 0/10  view frames 15.0
+  Cpause   rest   2  press at  10524 ms  view done   3407 ms  owed at the press 0/10  view frames 15.0
+lab/exact-race/rows/race-18m-46-20-loss1-1206.jsonl
+  base     during 1  press at     23 ms  view done  10760 ms  owed at the press 10/10  view frames  8.0
+  base     during 2  press at   6635 ms  view done  16585 ms  owed at the press 10/10  view frames 12.0
+  base     rest   1  press at  10027 ms  view done  13589 ms  owed at the press 10/10  view frames 10.0
+  base     rest   2  press at  15917 ms  view done  20908 ms  owed at the press 10/10  view frames 16.0
+  pauseIw  during 1  press at     22 ms  view done  10083 ms  owed at the press 10/10  view frames  7.0
+  pauseIw  during 2  press at   7007 ms  view done  16429 ms  owed at the press 10/10  view frames 11.5
+  pauseIw  rest   1  press at  10027 ms  view done  13882 ms  owed at the press 10/10  view frames 10.5
+  pauseIw  rest   2  press at  16754 ms  view done  19545 ms  owed at the press 10/10  view frames 14.5
+  Cpause   during 1  press at     23 ms  view done  11234 ms  owed at the press 10/10  view frames  4.0
+  Cpause   during 2  press at   6284 ms  view done  18543 ms  owed at the press 10/10  view frames  9.0
+  Cpause   rest   1  press at  10028 ms  view done   9580 ms  owed at the press 2/10  view frames  6.5
+  Cpause   rest   2  press at  16898 ms  view done  15955 ms  owed at the press 1/10  view frames 12.0
+lab/exact-race/rows/race-103m-46-20-1206.jsonl
+  base     during 1  press at     22 ms  view done   1683 ms  owed at the press 10/10  view frames 15.0
+  base     during 2  press at    397 ms  view done   1624 ms  owed at the press 10/10  view frames 15.0
+  base     rest   1  press at  10029 ms  view done   1523 ms  owed at the press 0/10  view frames 15.0
+  base     rest   2  press at  10510 ms  view done   1626 ms  owed at the press 0/10  view frames 15.0
+  pauseIw  during 1  press at     24 ms  view done   1994 ms  owed at the press 10/10  view frames 15.0
+  pauseIw  during 2  press at    400 ms  view done   1622 ms  owed at the press 10/10  view frames 15.0
+  pauseIw  rest   1  press at  10029 ms  view done   1626 ms  owed at the press 0/10  view frames 15.0
+  pauseIw  rest   2  press at  10485 ms  view done   1664 ms  owed at the press 0/10  view frames 15.0
+  Cpause   during 1  press at     21 ms  view done   1783 ms  owed at the press 10/10  view frames 15.0
+  Cpause   during 2  press at    425 ms  view done   1635 ms  owed at the press 10/10  view frames 15.0
+  Cpause   rest   1  press at  10032 ms  view done   1626 ms  owed at the press 0/10  view frames 15.0
+  Cpause   rest   2  press at  10452 ms  view done   1568 ms  owed at the press 0/10  view frames 15.0
+lab/exact-race/rows/race-103m-46-20-loss1-1206.jsonl
+  base     during 1  press at     23 ms  view done  11147 ms  owed at the press 10/10  view frames  8.0
+  base     during 2  press at   5939 ms  view done  15756 ms  owed at the press 10/10  view frames 12.0
+  base     rest   1  press at  10025 ms  view done  15102 ms  owed at the press 10/10  view frames 11.0
+  base     rest   2  press at  15557 ms  view done  19149 ms  owed at the press 10/10  view frames 15.0
+  pauseIw  during 1  press at     22 ms  view done   9828 ms  owed at the press 10/10  view frames  7.5
+  pauseIw  during 2  press at   6333 ms  view done  15261 ms  owed at the press 10/10  view frames 12.0
+  pauseIw  rest   1  press at  10028 ms  view done  13145 ms  owed at the press 8/10  view frames  9.5
+  pauseIw  rest   2  press at  16003 ms  view done  18271 ms  owed at the press 10/10  view frames 15.0
+  Cpause   during 1  press at     21 ms  view done  11499 ms  owed at the press 10/10  view frames  4.0
+  Cpause   during 2  press at   6376 ms  view done  17886 ms  owed at the press 10/10  view frames  9.0
+  Cpause   rest   1  press at  10027 ms  view done   9575 ms  owed at the press 1/10  view frames  7.0
+  Cpause   rest   2  press at  16464 ms  view done  15754 ms  owed at the press 0/10  view frames 12.5
