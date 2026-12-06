@@ -149,8 +149,8 @@ prints "T at 4x FAILS"). At 4× on Chromium, transferred frames cost nothing sho
 series larger than the window, the first 9 rounds are unresolved by the rule (their A/A interval excludes 1) with T
 failing its hold test; the rerun below, with the order balanced by position, has an A/A interval that includes 1 and
 **T fails at 4× on `dbts_b1`, on the fill** (`transfer`/`shared` median 1.106; first picture no cost). By the rule this is a
-**regression of the default, named for the owner**: whether the default changes is the owner's
-([`docs/lines/coordination.md`](../../lines/coordination.md) §Decisions this week). Its size, pooled over 18 rounds, is about
+**regression of the default, named for the owner**: whether the default changes is the owner's (listed in the work
+ledger's decisions of the week, on branch `claude/work-ledger`). Its size, pooled over 18 rounds, is about
 4–6 % on the fill with a noise floor of the same order (below). A mechanism that would make it real (*theory*, not
 tested): a transferred frame is counted by the collector, which is why it frees memory (§7); on threads each capped at a
 quarter of a CPU those extra collections land in the fill's time. What decides it further: the same cell on a phone, where
