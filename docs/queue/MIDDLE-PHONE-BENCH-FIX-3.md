@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 15:30 UTC
-heartbeat: 2026-12-06 15:30 UTC
+heartbeat: 2026-12-06 15:31 UTC
 by: DGbGdywF
-outputs: claude/middle-phone-bench (PR 489), to come
+outputs: claude/middle-phone-bench eb0fb8df9 (the fix, plan test 7 green, 4 plan mutants killed)
 ## Resume
-Claimed. Next: read the brief, FIX-2-REVIEW blocker, the branch.
+Done: eb0fb8df9 (B3, m7: fewest per set). Next: build ingest/tools.sh, 5 runs of lab/devices/round_headless.sh --static, the dry lacks mutant, README m8, PR body, line doc.
 ## Result
