@@ -189,4 +189,8 @@ in every run, as the hardware probe read on 11-14; with `no-preference` in its p
 paced runs. Each claim failed once with the code it checks broken: five page mutants, eight of the reading's (`hwclip_test.py`).
 Not tested: a phone, a hardware decoder, the device log's lines (made-up in the test), `adb`, an RGB frame's luma (software gives
 `I420`).
+*Rerun 2026-12-06 after the review's fixes* (the same container and clips): `hwclip.sh dry` green with the two controls, rows in
+[`rows/hwclip-dry-2026-12-06-fix/`](rows/hwclip-dry-2026-12-06-fix/). The `readback=rgba` control read 42 of 42 software L frames
+exact as RGBA (an RGB frame's luma, forced on software frames); the same forms coded without the colour description read 0 of 42,
+all 42 off by the range expansion (`no-description/`). Mutants: `mutants.txt` there, every one killed.
 
