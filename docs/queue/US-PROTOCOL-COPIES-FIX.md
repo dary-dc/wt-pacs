@@ -1,9 +1,16 @@
-state: started
+state: done
 started: 2026-12-06 18:10 UTC
-heartbeat: 2026-12-06 18:21 UTC
+heartbeat: 2026-12-06 18:38 UTC
 by: wDBXSZMn
-outputs: commits on claude/us-element (to come)
+outputs: claude/us-element af37dc055 (B2), 7aa4e42b8 (B1, N1-N3), 5b4ea910f (§5.1, README, codecs line, dry rows lab/devices/rows/hwclip-dry-2026-12-06-fresh/); not merged, no PR
 ## Resume
-2026-12-06 18:13 UTC: B2 done (af37dc055), B1 and N1-N3 done (7aa4e42b8: cell C opens a page a run in a fresh browser, closed and force-stopped on the phone, a fresh process and profile headless; seq on every row; five claims in hwclip_test.py, failing on the parent (no pages/visit), four mutants killed). Next: hwclip.sh dry (coders building: pip install meson; BUILD=$PWD/ingest/.build ingest/tools.sh), new dry rows under lab/devices/rows/, §5.1 rewritten for the fresh browser with N2 and N4, codecs line; gate --quick.
-2026-12-06 18:16 UTC: coders built (pip install meson pydicom numpy xxhash first); hwclip.sh dry running into target/hwclip-dry.
-2026-12-06 18:21 UTC: dry run green (rows lab/devices/rows/hwclip-dry-2026-12-06-fresh/), §5.1 and the codecs line pushed (5b4ea910f). Running scripts/gate.sh --quick; then done.
+Done 2026-12-06 18:38 UTC. Nothing to resume. Next: US-PROTOCOL-COPIES-FIX-REVIEW, by a session that wrote neither US-PROTOCOL-COPIES (aCAUSSYz) nor this fix (wDBXSZMn); git diff ef9710e94..5b4ea910f.
+## Result
+**B2 closed** (af37dc055): Sampler.threads() keys each thread by (pid, tid, start time); end() differences per thread, then sums by kind and name; a thread that exits inside a run is not counted. Three claims in hwclip_test.py on made-up stat lines (an exiting pool thread no longer erases its live sibling's 100 ticks; a thread alive throughout; a reused thread id counts from zero), two failing on the parent; mutants: per-name differencing and a (pid, tid) key killed.
+**B1 closed** (7aa4e42b8): cell C is a page a run in a fresh browser. The host builds the order (cell_order: per clip the check pass, then rounds of copy, frame, frame, copy), and visit() closes the browser before each page: on the phone every tab closed over DevTools, then am force-stop com.android.chrome; headless a new process and profile. Every row carries seq. Five claims (pages, seq, order, other runs one page, close before open), failing on the parent; four mutants killed. The page now runs the one run its query names.
+**Notes**: N1 the sampler's reset and sample under one lock; N2 the phone's zygote its own kind, every tab closed before a run (§5.1 says so); N3 one end a run in work(); N4 §5.1's dry paragraph rewritten, each number labelled with its run.
+**Dry run** (hwclip.sh dry, green, every claim PASS): each run started on 305-330 MiB of Chrome PSS, the renderer 79-107 (the one-page run had 118 to 575). Measured there, not a verdict (2 runs a draw, 10 s cines): frame 4.3 against copy 1.1 worker CPU ms a frame; frame's PSS peak grew 362 MiB (355-370) against 81 (71-92). The first dry run's 224 against 26 MiB is corrected in place in §5.1: carried-over memory understated both draws.
+**Gate**: scripts/gate.sh --quick green (55 steps, 14 skipped by name: decoders' docker rebuild, lavapipe, fixtures not fetched, nginx), hwclip_test.py in it; comment budget ok.
+Fixtures and limits: one clip (uscine_crc1, 21 frames in the dry run, lossy-sourced), headless Chromium, software decode, SwiftShader, 4 cores; no phone, so nothing here says what a hardware frame costs. The phone's force-stop path and DevTools tab close were not run here (no phone).
+
+**For the owner, in plain words.** The test that compares copying an ultrasound frame out of the decoder against handing it straight to the graphics card had two counting faults. Now each of its runs starts in a brand-new browser, so no run inherits memory a previous one left behind, and processor time is counted thread by thread, so a helper thread finishing mid-run no longer hides another's work. Rerun in the cloud, the fair numbers are starker than before: handing the frame over grew the browser by about 360 MB against about 80 MB for copying, and cost the worker about four times the processor time, for a frame decoded in software. The earlier 224 MB figure was too low because memory was being reused between runs; it is corrected in the design page. Whether a phone's hardware-decoded frame behaves the same is what the phone run will show. No owner decision is needed; the fix's review comes next.
