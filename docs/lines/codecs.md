@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-09, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Decisions 2026-12-06 (ultrasound's element playback; its exact frame) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
+Last verified 2026-11-09, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Decisions 2026-12-06 (ultrasound's element playback; its exact frame) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
 
 ## Goal
 
@@ -133,6 +133,11 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
    rule forbids lossy for interpretation, so the view's Q is a product choice. Ultrasound has no noise rule and no quality
    metric on its sound cines; advisory ratios (8-12:1, JPEG stills) are a reference, not a rule; no sound breast cine.
    QG-MODALITY-MEASURE's protocol, its cells and rule: `docs/queue/QG-MODALITY-SURVEY.md` §5 on `claude/work-ledger`.
+10. Coded sets the same on two hosts (row DIGEST-TWO-HOSTS, 2026-12-06, *measured*, three DBT volumes, x86 cloud containers of one
+   CPU model): `scripts/demo-series.sh` gives the same 24 files on two containers; with the CPU's dispatch masked below AVX2, the
+   exact, level and G 1 files stay equal and the G 8 views change (0.007-0.021 % bytes), through libaom's float SIMD helpers that its
+   `CONFIG_EXCLUDE_SIMD_MISMATCH` build switch removes; built with it, every level tested agrees. Recommended, not built: the switch
+   in `ingest/tools.sh` before any hub pin. `docs/queue/DIGEST-TWO-HOSTS.md` on `claude/work-ledger`.
 
 ## Decisions (the owner's)
 

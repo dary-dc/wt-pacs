@@ -1,0 +1,27 @@
+# dbts_b1 and dbts_c1; libaom 3.15.1 built with -DCONFIG_EXCLUDE_SIMD_MISMATCH=1, otherwise as ingest/tools.sh
+exclude-mismatch mask=full 2d487ab41b14292ada048f6c45fdc64e8481ff96f8368af1c824dda26e25799e  dbts_b1-level.sbnd
+exclude-mismatch mask=full 3aa8bd7de667f99de387a6c078df162d576bdb1e3a17b4fd19281f58587e2d1c  dbts_b1-q8-g1.sbnd
+exclude-mismatch mask=full d05f707ef518842b6ab967c7dd58b97d4abff40930fb2583ae2ded65463f9528  dbts_b1-q8-g8.sbnd
+exclude-mismatch mask=full 77cf183745fa51c1adb59e1d19a6a63588f091c0f35dea48a76c155ce631b815  dbts_b1.sbnd
+exclude-mismatch mask=full 7f6190a6c84e16021c864069865d1c5cfdfc03fd7525c744d44dd50fadd0468d  dbts_c1-level.sbnd
+exclude-mismatch mask=full 4d55b137174835b568d3342d7742b0f4ecfecd1276e19f9d1bc783736ef9e3a1  dbts_c1-q8-g1-cut.sbnd
+exclude-mismatch mask=full fdad2814bc3685f4e3861eceec2c10166efd01f159a7fb7714538fd624cf5b54  dbts_c1-q8-g8-cut.sbnd
+exclude-mismatch mask=full 918561f6f78a790d6c303722f167d7e488ec35fa1dc12a974e4dac724c454eff  dbts_c1.sbnd
+exclude-mismatch mask=0x17F 2d487ab41b14292ada048f6c45fdc64e8481ff96f8368af1c824dda26e25799e  dbts_b1-level.sbnd
+exclude-mismatch mask=0x17F 3aa8bd7de667f99de387a6c078df162d576bdb1e3a17b4fd19281f58587e2d1c  dbts_b1-q8-g1.sbnd
+exclude-mismatch mask=0x17F d05f707ef518842b6ab967c7dd58b97d4abff40930fb2583ae2ded65463f9528  dbts_b1-q8-g8.sbnd
+exclude-mismatch mask=0x17F 77cf183745fa51c1adb59e1d19a6a63588f091c0f35dea48a76c155ce631b815  dbts_b1.sbnd
+exclude-mismatch mask=0x17F 7f6190a6c84e16021c864069865d1c5cfdfc03fd7525c744d44dd50fadd0468d  dbts_c1-level.sbnd
+exclude-mismatch mask=0x17F 4d55b137174835b568d3342d7742b0f4ecfecd1276e19f9d1bc783736ef9e3a1  dbts_c1-q8-g1-cut.sbnd
+exclude-mismatch mask=0x17F fdad2814bc3685f4e3861eceec2c10166efd01f159a7fb7714538fd624cf5b54  dbts_c1-q8-g8-cut.sbnd
+exclude-mismatch mask=0x17F 918561f6f78a790d6c303722f167d7e488ec35fa1dc12a974e4dac724c454eff  dbts_c1.sbnd
+# encode seconds of the G 8 views (one run each, sequential, not interleaved)
+hostA2: dbts_b1-q8-g8 41 dbts_c1-q8-g8-cut 21 dbts_a1-q8-g8-cut 14 
+hostC: dbts_b1-q8-g8 97 dbts_c1-q8-g8-cut 56 dbts_a1-q8-g8-cut 42 
+mask0x1FF: dbts_a1-q8-g8-cut 15 
+mask0x17F: dbts_a1-q8-g8-cut 17 
+excl-full: dbts_a1-q8-g8-cut 15 
+excl-0x17F: dbts_a1-q8-g8-cut 17 
+excl-0x07: dbts_a1-q8-g8-cut 39 
+excl3-full: dbts_b1-q8-g8 42 dbts_c1-q8-g8-cut 20 
+excl3-0x17F: dbts_b1-q8-g8 48 dbts_c1-q8-g8-cut 24 
