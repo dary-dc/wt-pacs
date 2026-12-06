@@ -1,0 +1,14 @@
+docs/queue/MIDDLE-PHONE-BENCH/dbts_b1-cloud.json
+ rep 0 split-2 window 2619 ms gap 58: view own 10.9 common 9.2 (24) strict 8.0; htj2k own 19.1 common 19.1 (50) strict 19.1
+ rep 0 split-1 window 4255 ms gap 54: view own 11.6 common 11.7 (50) strict 11.0; htj2k own 11.5 common 11.0 (47) strict 11.0
+ rep 1 split-2 window 2925 ms gap 55: view own 10.9 common 9.2 (27) strict 8.2; htj2k own 17.1 common 17.1 (50) strict 17.1
+ rep 1 split-1 window 4733 ms gap 55: view own 10.4 common 10.6 (50) strict 9.9; htj2k own 10.5 common 10.4 (49) strict 10.4
+ rep 2 split-2 window 2632 ms gap 52: view own 11.3 common 9.1 (24) strict 8.0; htj2k own 19.0 common 19.0 (50) strict 19.0
+ rep 2 split-1 window 4270 ms gap 60: view own 11.5 common 11.7 (50) strict 11.0; htj2k own 11.4 common 11.0 (47) strict 11.0
+docs/queue/MIDDLE-PHONE-BENCH-REVIEW/dbts_b1-cloud-review.json
+ rep 0 split-2 window 2833 ms gap 74: view own 11.1 common 9.2 (26) strict 8.1; htj2k own 17.6 common 17.6 (50) strict 17.6
+ rep 0 split-1 window 4775 ms gap 55: view own 9.4 common 9.4 (45) strict 8.8; htj2k own 10.5 common 10.5 (50) strict 10.5
+ rep 1 split-2 window 3224 ms gap 64: view own 9.5 common 7.8 (25) strict 6.8; htj2k own 15.5 common 15.5 (50) strict 15.5
+ rep 1 split-1 window 4590 ms gap 70: view own 10.7 common 10.9 (50) strict 10.2; htj2k own 10.0 common 9.2 (42) strict 9.2
+ rep 2 split-2 window 3092 ms gap 74: view own 9.6 common 7.8 (24) strict 6.8; htj2k own 16.2 common 16.2 (50) strict 16.2
+ rep 2 split-1 window 4699 ms gap 57: view own 10.5 common 10.6 (50) strict 10.0; htj2k own 9.7 common 8.5 (40) strict 8.5

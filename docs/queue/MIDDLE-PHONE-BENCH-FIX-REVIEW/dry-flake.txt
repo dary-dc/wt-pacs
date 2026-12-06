@@ -1,0 +1,8 @@
+# round_headless.sh --static at claude/middle-phone-bench db85e8bad, 2026-12-06, headless Chromium in a cloud container,
+# the synthetic 10-bit pair (64 x 48, 20 frames, Q 8 G 8). 19 runs: 17 all claims held, 2 failed
+# "the reading has every count and both split verdicts". One failing run's reading and split rows
+# (ends: each frame's end in ms after its set's t0), printed by a debug line added to static_bench_dry.mjs and removed after:
+splits: {"1":null,"2":{"together":{"view":632.7,"htj2k":1406.0},"verdict":"partial"}}
+split-1 view  ends [10,16,16,17,20,20,21,21,16,17,18,21,21,22,22,23,11,15,16,17]
+split-1 htj2k ends [4,5,5,5,5,5,5,6,6,6,6,7,8,8,8,8,8,8,9,9]
+# HTJ2K's last frame (9 ms) ends before the view's first (10 ms): the common window holds no view frame, the split reads null.
