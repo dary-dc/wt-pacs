@@ -1,0 +1,59 @@
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /tmp/visit-report-SrWqdg/default.conf:50
+ok: a host that keeps reports asks, once the first picture is up
+ok: the toggle waits for the choice
+ok: unchosen, a visit sends nothing: 0 lines
+ok: unchosen, the next visit asks again
+ok: chosen: the question goes, the toggle shows send on
+ok: pressed after the fill, its send goes at the press, the page still visible: 1 lines
+ok: and once more on leaving: 2 lines
+ok: the line is its time and the report: at,report
+ok: the report counts the visit: {"received":24,"exact":24,"inexact":0,"unchecked":0,"routes":{"htj2k":24}}
+ok: times, the view's counts and the device: first 137 ms, first exact 137 ms, fill 142 ms, view {"at":7712,"held":24,"window":24,"decodedAhead":23,"cached":0,"cachedAhead":0,"fromCache":24,"downloadMs":null,"decodeMs":{"view":null,"level":null,"exact":3.0222981770833335},"paintMs":22.775000000023283,"bytes":0,"rttMs":null,"packetsLost":null,"packetsSent":null}
+ok: every slice viewable at 142 ms, exact at 142 ms; decode by kind {"view":null,"level":null,"exact":3.0222981770833335}
+ok: the line holds no 127.0.0.1
+ok: the line holds no grey
+ok: the line holds no 2d7aa75bbc1c3b74a14f582d
+ok: the line holds no https://127.0.0.1:59163/
+ok: the line holds no HeadlessChrome
+ok: the line holds no SwiftShader
+a report's line: 1052 bytes
+ok: the choice is remembered on the device
+ok: kept, it sends once as the fill ends or the choice is read, whichever is last, the page still visible: 1 lines
+ok: the button saves the visit's report, indented: telemetry-60485e60-5ba2-4a92-867f-a683f21b3eda.json
+ok: turned off and on again after the fill, it sends nothing more: 0 lines
+ok: turned off, nothing more is sent: 0 lines
+ok: no report request reaches the address-keeping log: 
+ok: a body over 4 KiB is refused
+ok: and not kept
+ok: a POST from another site's page is refused and not kept
+ok: an opaque Origin is refused
+ok: a body holding a control byte is not kept
+ok: a body that is not a report is not kept
+ok: a report from the page's own origin with quotes and backslashes stays one line, escaped
+ok: the largest report the receiver keeps is kept
+ok: and its line is at most twice the cap: 8228 bytes
+ok: a GET offers and keeps nothing
+ok: a schema the page never wrote is not kept
+ok: a schema 1 report, from a page loaded before the step, is kept
+ok: a burst from one address is cut: 0 of 40 kept
+ok: a burst from 60 addresses is cut by the host's rate: 23 of 120 kept
+ok: 30 s later, 30 more from new addresses: 3 kept, the host's 6 a minute
+the worst case a day, derived: 6 lines a minute of 8228 bytes, 71.1 MB
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /tmp/visit-report-SrWqdg/default.conf:50
+ok: ?telemetry=1: no question, the panel shown, the toggle on
+ok: sent once as the fill ended, the page still visible: 1 lines
+ok: the fill's report has the delivery's times: fill 134 ms, every slice viewable 134 ms, exact 134 ms
+ok: the panel shows the counts it sends
+ok: and once more at the hide
+ok: the server's session path line names the report's visit, and only the address's visit is named (3 sessions before it unnamed): docs/adr/telemetry-in-production.md §9
+ok: a dial whose pinned hash is stale (WebTransportError: Opening handshake failed.) leaves an unnamed "session ended" warning, its handshake, and no line naming its visit: §9
+its line: 2026-12-06T15:23:17.821740Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: the cryptographic handshake failed: error 46: 199:TLS handshake failure (ENCRYPTION_HANDSHAKE) 46: certificate unknown. SSLErrorStack:[handshake.cc:319] error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+ok: a refused series (WebTransportError: Connection lost.) is on the "session refused" line, its visit in the url, and on no path line: §9
+its line: 2026-12-06T15:23:17.909586Z  INFO series_server::transport::server: session refused: series not found code=2 url="/none/none?visit=acb88aec-1425-49f7-9dfb-9f666b7b6747"
+ok: the address kept no choice: the next visit without it asks
+ok: and shows no panel
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /tmp/visit-report-SrWqdg/default.conf:50
+ok: a host without VISIT_REPORTS answers 404
+ok: and its page shows no choice
+ok: the button saves the report all the same
+telemetry check: ok

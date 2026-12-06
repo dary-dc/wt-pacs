@@ -1,0 +1,62 @@
+== MC: a refused session writes a path line naming its visit
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index dd63628bc..4832ce678 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -309,6 +309,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
+         Ok(store) => store,
+         Err(refusal) => {
+             log_series_refusal(refusal, &url);
++            report_path(connection.quic_connection(), visit.as_deref());
+             connection.close(VarInt::from_u32(refusal.code()), refusal.reason().as_bytes());
+             return Ok(());
+         }
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+check.mjs exit 1
+FAIL: a refused series (WebTransportError: Connection lost.) is on the "session refused" line, its visit in the url, and on no path line: §9
+== MD: the stale-pin check's dial pins the server's real hash
+diff --git a/lab/visit-report/check.mjs b/lab/visit-report/check.mjs
+index df181602b..a76d35879 100644
+--- a/lab/visit-report/check.mjs
++++ b/lab/visit-report/check.mjs
+@@ -270,7 +270,7 @@ say(pathLines().some((l) => l.includes(filled.visit)) && unnamed > 0 && pathLine
+ const ended = () => serverLog.split("\n").filter((l) => l.includes("session ended"));
+ const stale = crypto.randomUUID();
+ const endedBefore = ended().length;
+-const how = await dialFrom(`${wt}?visit=${stale}`, "00".repeat(32));
++const how = await dialFrom(`${wt}?visit=${stale}`, hash);
+ for (let i = 0; i < 50 && ended().length === endedBefore; i++) await sleep(100);
+ say(ended().length > endedBefore && ended().at(-1).includes("handshake") && !serverLog.includes(stale),
+   `a dial whose pinned hash is stale (${how}) leaves an unnamed "session ended" warning, its handshake, and no line naming its visit: §9`);
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+check.mjs exit 124
+== ME: the unnamed session ended line written at info, not warn
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index dd63628bc..fd924cd15 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -124,7 +124,7 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) ->
+                 return lab_levers::hold_session(incoming).await;
+             }
+             if let Err(err) = handle_incoming(incoming, sessions).await {
+-                warn!(err = %format_args!("{err:#}"), "session ended");
++                tracing::info!(err = %format_args!("{err:#}"), "session ended");
+             }
+         });
+     }
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+check.mjs exit 0
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
