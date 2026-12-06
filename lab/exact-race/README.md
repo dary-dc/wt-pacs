@@ -390,7 +390,7 @@ press for MS, past the 3 s stall: a forced re-dial) and `--relay-log FILE` (the 
 Rows `rows/redial-loopback-1206.*` and `rows/redial-loss1-1206.*` (the `.log` the relay's and the page's lines). Before the fix,
 the same loopback freeze survived (the owner's re-dial carried both on a link with no loss) and the 1 % loss round failed both
 loads, as EXACT-RACE-RUN's three rounds did. In the diagnostic round with the fix, a re-dial under loss (fault 3, before the
-keep-alive) re-attached the guest 0.8 s after the owner's dial and its owed ask was answered on the new session.
+keep-alive) re-attached the guest 0.6 s after the owner's dial, its owed ask asked again 0.2 s later and answered on the new session.
 
 **Not shown, and not claimed**: any comparison with A under loss (one round, not interleaved, no `base`: EXACT-RACE-LOSS's);
 the guest's re-dial while the owner lives leaves the old exact stream's tail to a guest that never saw its start (it passed
