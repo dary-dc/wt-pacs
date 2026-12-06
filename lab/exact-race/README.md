@@ -226,7 +226,9 @@ Rows and summaries `rows/race-<cell>-1206.*` (`summary.mjs`, each arm against `b
 against A at its best, `rows/race-1206.race.md` (`race.py` over the six counted cells, so it regenerates from the rows).
 Ten Williams-ordered rounds a cell, both kinds of load each round, `--after 6000`. Total is the press to *✓ Lossless*,
 median ms; Δ is C at its best minus A at its best of the same round, median [95 % bootstrap interval]; *rule* is §The
-race's, as `race.py` applies it.
+race's, as `race.py` applies it. *Corrected 2026-12-06, after the review*: `race.py`'s *rule* applies the first two clauses
+only; the third, the view's download within its spread, was checked by hand on the last column: no row marked *pass* has a
+*view done* interval wholly above 0, so no mark moves.
 
 | cell | press | A best | C best | Δ C − A | Δ % | rule | view done Δ C − A |
 | --- | --- | ---: | ---: | --- | ---: | --- | --- |
@@ -259,8 +261,16 @@ race's, as `race.py` applies it.
 rest "within 1.2 times F / R"; its wire includes the ask's own round trip, which F / R does not, so as written no cell at
 46 ms would pass it (18 Mbit/s: 1.00 s against 0.95, 1.05, passes; 103 Mbit/s: 0.29–0.33 s against 0.17). The check meant,
 and the one EXACT-LEVERS used, is that press against its grown floor, RTT + F / R: **at 103 Mbit/s and 46 ms the host
-carries it** (1.01–1.18 times, both arms, every queue), **at 103 Mbit/s and 92 ms it does not** (1.42–1.44 times in all three
-arms, `base` included: a limit of this rig at that bandwidth-delay product, 1.4 MB, not of either arm). The 218 and
+carries it** (A at its best 1.01–1.18 times on every queue, C at its best 1.02–1.06 on the 20 and 360 ms queues and 1.30 on the
+5 ms queue, the unexplained +30 ms below), **at 103 Mbit/s and 92 ms it does not** (1.40–1.44 times in all three arms, `base`
+1.40: a limit of this rig at that bandwidth-delay product, 1.4 MB, not of either arm). *Corrected 2026-12-06, after the
+review*: the figures in this paragraph read "1.01–1.18 times, both arms, every queue" and "1.42–1.44 times in all three arms,
+`base` included". **The correction decides which cells count, and the verdict is the same either way** (*derived*): read as
+registered, the check cannot pass at 103 Mbit/s and 46 ms for any arm, since RTT + F / R = 0.046 + 0.167 = 0.213 s is
+already 1.28 times F / R; cells 4, 7 and 8 would then be not carried and count for nothing, while corrected they are three of
+the five counted cells. The 103 Mbit/s check at 04:36 (`race-103m-check-1206`, wire 252 ms, 1.18 times RTT + F / R) went on to
+cell 4 under the corrected reading, written down only after the rows. Under either reading the rule fails on its own at
+18 Mbit/s 800 ms, press 2 during (−54 [−616, −4] ms against a −389 ms bar), so the verdict is *not decided* both ways. The 218 and
 600 Mbit/s cells were not run: the rig is already over its floor at 103 Mbit/s with a 92 ms round trip.
 
 **Each stage against its floor** (`race.py`'s two ÷ floor columns, the wire): C at its best within 0.97–1.33 times on every
@@ -272,15 +282,16 @@ counted cell, A at its best within 0.92–1.33, so **no counted stage is over 1.
   queue at a round trip twice as long is the candidate (the drop log was not taken). By the rule the cell does not count
   until it is.
 * **18 Mbit/s, 20 ms, 1 % iid loss** (`rows/race-18m-46-20-loss1-cut-1206.*`, stopped after three rounds): **C failed
-  every load**, 10 of 10, its opening fill never done. The relay's log (`rows/race-18m-46-20-loss1-diag-1206.log`, one
+  every load it ran**, 6 of 6 (rounds 0–2), its opening fill never done; *corrected 2026-12-06, after the review*: this read
+  "10 of 10", counting the 4 C rows of rounds 3–4, which are the runner stopped (`browser.newContext: ... closed`), not loads. The relay's log (`rows/race-18m-46-20-loss1-diag-1206.log`, one
   load run again with the page's console and the relay's stderr) shows the page closing the session (code 0) about 22 s
-  in, then a second session idle until the relay's 30 s timeout. *Mechanism, from the code*: the downloader re-dials a
+  in, then a second session ended 30 s later, at the relay's idle timeout. *Mechanism, from the code*: the downloader re-dials a
   session that has sent no byte for 3 s while frames are owed (`client/transport/downloader.js`, `deadlines.stallMs`),
   which 1 % loss does at this rate; in the lab's C that session is the shared one, and `one-session.ts` neither re-dials it
   for both nor re-attaches the guest's `BroadcastChannel`, which `gone` has closed. **The lab build's fault, not C's**: a
   product C must re-dial one session for both series. The 103 Mbit/s loss cell was skipped for the same reason, so the
-  page's refutation (1), one window taking the view's losses, is **not tested**. The A arms' rows of the three rounds
-  stand (rounds 0–2; the later rows' errors are this session stopping the runner).
+  page's refutation (1), one window taking the view's losses, is **not tested**. The A arms' loads of the three rounds
+  stand, 11 of 12 (rounds 0–2; `base`'s load at rest in round 2 and every later row are this session stopping the runner).
 
 **Unexplained within the rule**: C's second press at rest on the 103 Mbit/s 5 ms queue, +30 ms [+9, +38] (C's wire 1.30 times
 its floor at rest, both presses, against A's 1.18–1.21). *Theory, not tested*: the relay's userspace hop at 103 Mbit/s on
@@ -328,7 +339,9 @@ instead of 2.1 s with a deep one, 0.4 s instead of 0.7 s on a 103 Mbit/s link. T
 been idle and starts slowly, while the view's line is already at speed. Pressing a second time, the two designs came closer:
 equal on the deep buffers, about a third faster under C on the short ones. At rest C is faster on the first press and the
 same afterwards, except one setting where it was 0.03 s slower, probably the test relay's own cost. The view's other slices
-were not delayed by C; on some links they finished sooner, because today's best version pauses them longer.
+finished later under C once: by 0.04 s on the 103 Mbit/s link with the deepest buffer, on the second press. On three links
+they finished 0.2 to 1.0 s sooner, because today's best version pauses them longer. *(Corrected 2026-12-06, after the review:
+this paragraph said the view's other slices were not delayed by C; the rows show the one 37 ms delay above.)*
 
 This is not yet a decision. The fair-race rule written before the run asks C to win by a fifth on every press during a
 download, and it does not on the second press. And the case where theory says C could lose, a link that drops packets, could
