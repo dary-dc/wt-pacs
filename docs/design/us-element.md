@@ -17,6 +17,9 @@ element      WT envelope ─▶ fMP4 fragment ─▶ MSE SourceBuffer ─▶ <vi
 
 Who owns what: on the element path the engine owns the decode, the conversion to RGB, the clock and the drawing; we own
 the bytes, the fragmenting, the overlay, and the exact frame on request.
+The fragmenting is the client's, from the envelope, with the init segment from the sequence header the metadata carries
+(provisional; [`fmp4-wt.md`](../video-containers/evidence/fmp4-wt.md) §4: +86 bytes a frame if the server wrote them, a first
+picture under 8 ms later on the LTE form, headless, one clip).
 
 ## 2. What each path gives and loses
 

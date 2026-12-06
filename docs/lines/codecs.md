@@ -28,6 +28,9 @@ measured, and every result names its fixtures.
   decodes from the key frame, forward too, so G 16 puts about 1 in 5 steps a refresh later; the loop's wrap costs nothing a
   frame callback sees ([`../video-containers/evidence/element-step.md`](../video-containers/evidence/element-step.md); probe and
   rows in `lab/element/`).
+  *2026-12-06, the fragmenting:* the client's, from the envelope, provisional
+  ([`../video-containers/evidence/fmp4-wt.md`](../video-containers/evidence/fmp4-wt.md), headless, one clip), its review owed;
+  `lab/element/fmp4/` holds the writer protocol B's page can reuse.
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);

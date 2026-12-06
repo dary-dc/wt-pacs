@@ -5,6 +5,7 @@ The video element's probes for ultrasound's element playback (`docs/design/us-el
 | what | entry | claim it reproduces |
 | --- | --- | --- |
 | a numbered synthetic AV1 clip, fragmented MP4, G 1, 8 and 16 | `python3 clip.py OUT` (ffmpeg with libaom-av1) | — |
+| who writes the fragments: two forms of a fetched clip, then cell P over the real server, loopback and the relay's LTE form | `node fmp4/forms.mjs SET_DIR OUT`, then `fmp4/run.mjs` (its header) | `docs/video-containers/evidence/fmp4-wt.md` |
 | steps, seeks and the loop's wrap, headless Chromium and Firefox | `NODE_PATH=/opt/node-tools/node_modules node step.mjs CLIPS ROWS [rounds] [chromium,firefox]` | `docs/video-containers/evidence/element-step.md` |
 
 Firefox is Playwright's own build, downloaded beside the preinstalled Chromium rather than over it:
