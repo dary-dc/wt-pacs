@@ -1,0 +1,9 @@
+# 2026-12-06, claude/device-round-mobile 782d5dd1f, python3 3.13.18; run from the worktree root: python3 mutants.py
+killed    ok dropped
+killed    owed clause dropped
+killed    fill-end exemption dropped
+killed    owed rule only for O and S (brief's list minus L, H*)
+SURVIVED  owed rule for the brief's list O,H1,H2,H3,S (L exempt)
+killed    owed rule extended to I
+SURVIVED  kind check dropped
+SURVIVED  owedAtT0 None counts as owed
