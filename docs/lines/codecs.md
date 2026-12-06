@@ -76,6 +76,9 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
   at every paused callback that names the slice under the hand and records what it holds; a seek from outside the page shows it only
   if it holds that slice as shown now, else blank; a seek onto the presented frame settles at `seeked`; the draw is a `VideoFrame`
   uploaded by the WebGL2 paint. EXACT-SWAP-DESIGN-FIX-4-REVIEW next.
+  Its fourth fix's blind review (`docs/queue/EXACT-SWAP-DESIGN-FIX-4-REVIEW.md`, 12-06): B5, M12, N1, N2 closed, the quotes verbatim;
+  no blocker. Minor: the cover's record should name the clip (a second clip in the same element); the page's own paused seeks onto
+  the presented frame may bring no callback (a press that does nothing), a check for the element probe. A stands, provisional.
   Who writes the fragments (FMP4-WT, `claude/us-element` `bb5c22ce0`, headless, one clip): the client, provisional; its blind review
   found no blocker, three corrections owed to the evidence (`docs/queue/FMP4-WT-REVIEW.md`).
 
