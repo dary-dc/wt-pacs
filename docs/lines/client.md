@@ -36,7 +36,8 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   them by visit, no longer by order. A person's *Send* names no visit. Removes nothing yet: the order join of
   `lab/phone/losses.py` goes once a round is recorded with visits. Checked: unit tests with mutants, the contract's re-dial (both
   clients, its mutant killed), the telemetry check end to end (`lab/visit-report/rows/check-1206-link-record*.txt`; one cloud
-  host, headless Chromium, loopback, nginx 1.24, 24 grey frames: no phone, no real link); gate --quick green. A key on the session
+  host, headless Chromium, loopback, nginx 1.24, 24 grey frames: no phone, no real link); off, a tie with its parent, 12 rounds
+  interleaved on 256 frames (`lab/visit-report/rows/fill-1206-link-record.*`); gate --quick green. A key on the session
   URL is the owner's to keep. [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md) §9.
 * **Telemetry, one thing in one step** (2026-12-06, TELEMETRY-ONE-STEP, `claude/telemetry-one-step` from
   `claude/release-2026-12-04`; for the release after, not merged, its review owed). The metrics panel and the visit report are

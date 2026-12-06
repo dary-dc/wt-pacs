@@ -407,4 +407,8 @@ wire's, so it is the owner's to keep. Checked by `a_visit_is_taken_only_as_a_uui
 contract's re-dial after a restart, and `lab/visit-report/check.mjs` end to end (measured 2026-12-06, headless Chromium, loopback,
 nginx 1.24, the grey 24-frame series: the `session path` line of the `?telemetry=1` visit names the report's `visit`, the three
 sessions before it name none; `rows/check-1206-link-record.txt`; the page dialling without it fails that line,
-`-mutant.txt`). Not yet run in a round, on a phone or on a real link; the path rows' `visit` is read, not run.
+`-mutant.txt`). **Off, it ties its parent** (measured 2026-12-06, `lab/visit-report/fill.sh` against `9e3e25166`, 12 rounds
+interleaved, 256 grey frames, the same host and fixtures): fill B − A −4 ms [−17, +16], first picture +2 [−14, +34], inside the A/A
+arm's +5 [−24, +29] and +19 [−10, +36] (`rows/fill-1206-link-record.*`); both arms ran this branch's server, so only the page and
+downloader are compared, and no arm dials with a visit. Not yet run in a round, on a phone or on a real link; the path rows'
+`visit` is read, not run.

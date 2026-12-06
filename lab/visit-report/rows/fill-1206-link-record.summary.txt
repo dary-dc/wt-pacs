@@ -1,0 +1,11 @@
+void runs: 0
+fill: medians A 337, A2 352, B 350, K 348, S 337 ms (12 rounds)
+  A2 - A: median +5 ms [-24, +29]
+  B - A: median -4 ms [-17, +16]
+  K - A: median +0 ms [-11, +20]
+  S - A: median -14 ms [-36, +24]
+first picture: medians A 194, A2 211, B 204, K 200, S 204 ms (12 rounds)
+  A2 - A: median +19 ms [-10, +36]
+  B - A: median +2 ms [-14, +34]
+  K - A: median +7 ms [-6, +32]
+  S - A: median -4 ms [-26, +37]
