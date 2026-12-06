@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 08:11 UTC
-heartbeat: 2026-12-06 08:33 UTC
+heartbeat: 2026-12-06 08:51 UTC
 by: spbC1bwe
 outputs: `claude/group-hold-loss` (from `claude/release-2026-12-07` at `972b5fe3b`), `d964a3d8f`, `337676aa8` (`docs/av1/adr-unit.md`: what "owed" covers)
 ## Resume
@@ -33,3 +33,16 @@ Running together: `scripts/gate.sh` (full) on `337676aa8`, and `BUILD=/home/user
 unchanged, PARENT=/home/user/p-tree, H_TREE=/home/user/wt-pacs (arm **H here is the fix's page**, not the head-first patch),
 ARMS=P,AA,H: ID=dbts_b1-q8-g8 FORMS=LTE,LOSS CELLS=RT RUNS=15, then ID=dbts_b1-q8-g1 FORMS=CLEAN CELLS=RT RUNS=9; rows to
 `docs/queue/GROUP-HOLD-LOSS/rows.jsonl`, pushed per block.
+
+08:51 UTC: **gate on `337676aa8`**: 58 steps green (`PYTHON=.venv/bin/python`; the first try lacked it and stopped at
+`merge_test.py` for want of xxhash), then *the decoders rebuilt from their pins* failed on the host: Docker Hub answered the
+pinned base image's HEAD with `429 Too Many Requests`. The change touches no decoder; the committed builds passed their manifest
+check at the gate's start. The three absence checks after it, run by hand: all OK. Skipped by name: the native painter and window
+(no lavapipe, Xvfb), the stacks end to end (fixtures not fetched), the viewer's cross-codec arm and Firefox, nginx's check.
+Log lines: `docs/queue/GROUP-HOLD-LOSS/gate-337676aa8.txt`.
+Fixtures: `dbts_b1` (50 frames, 2560x3328, 10-bit), its `-q8-g8` and `-q8-g1` views, built by `demo-series.sh` from the parent tree.
+**Timing started 08:51 UTC** in `/home/user/rig` (a copy of `claude/modes-one:lab/modes/run.mjs` at `6d444fa14`, unchanged, also
+copied to `docs/queue/GROUP-HOLD-LOSS/run.mjs`): g8 RT LTE+LOSS 15 rounds, then g1 RT CLEAN 9, arms P, AA (both the parent's page),
+H (**the fix's page**, `/home/user/wt-pacs` at `337676aa8`); servers, relay and order from the parent tree. Rows to
+`/home/user/rig/rows.jsonl`, pushed to `docs/queue/GROUP-HOLD-LOSS/rows.jsonl`. If resumed: the container is gone, so redo the
+setup above and rerun the blocks not in the pushed rows (FIRST= the next round).
