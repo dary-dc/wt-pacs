@@ -76,17 +76,18 @@ function judgeRound(form, runs, source, n) {
   });
 }
 
-// ?cell=copies: protocol A's cell C, the neighbour drawn as `copy` and as `frame` (docs/design/us-element.md §5, amendment 2).
+// ?cell=copies: protocol A's cell C, the neighbour drawn as `copy` and as `frame` (docs/design/us-element.md §5.1). The host opens a
+// fresh browser a run and names the run in the query: clip, form, pass, round, run, draw and seq, its place in the cell's order.
 const CELL = q.get("cell");
 const SECONDS = Number(q.get("seconds") ?? 90);
-const DRAWS = ["copy", "frame", "frame", "copy"];
 
-/** One run in a fresh worker; `ended` is awaited before the worker goes, so the host reads its thread's CPU while it lives. */
+/** One run in a worker; `ended` is awaited before the worker goes, so the host reads its thread's CPU while it lives. */
 function work(message, ended) {
   return new Promise((resolve) => {
     const w = new Worker("/lab/devices/hwclip-worker.js", { type: "module" });
     const ms = RUN_MS + 1000 * (message.seconds ?? 0);
-    const done = (data) => ended().finally(() => (w.terminate(), resolve(data)));
+    let settled = false;
+    const done = (data) => settled || ((settled = true), ended().finally(() => (w.terminate(), resolve(data))));
     const t = setTimeout(() => done({ row: { error: { name: "hung", message: `no answer in ${ms} ms` } }, frames: [] }), ms);
     w.onmessage = ({ data }) => (clearTimeout(t), done(data));
     w.onerror = (e) => (clearTimeout(t), done({ row: { error: { name: "worker error", message: e.message } }, frames: [] }));
@@ -94,33 +95,25 @@ function work(message, ended) {
   });
 }
 
-/** Cell C: per clip, the check pass on L (each draw once, every frame read back and judged), then rounds of 90 s cines on V. */
+/** Cell C's one run: the check pass on L (every frame read back and judged) or a cine on V, its marks around it. */
 async function copies(clips) {
-  for (const c of clips) {
+  const c = clips.find((x) => x.name === q.get("clip"));
+  const [form, pass, draw] = [q.get("form"), q.get("pass"), q.get("draw")];
+  const at = { clip: c.name, form, round: Number(q.get("round")), run: Number(q.get("run")), seq: Number(q.get("seq")), draw, pass };
+  if (at.run === 0) await post("round", { clip: c.name, form, round: at.round, wall: Date.now() });
+  say(`${c.name} ${form} ${pass} round ${at.round + 1} run ${at.run + 1} ${draw}`);
+  const units = unpack(await bytes(`/hwclip/units/${c.name}/${form}`));
+  const clip = { name: c.name, width: c.width, height: c.height, g: c.g[form], periodUs: 1e6 / c.rate, units };
+  await post("mark", { ...at, at: "start" });
+  const { row, frames } = await work({ clip, acceleration: HARDWARE, form: draw, pass, seconds: SECONDS }, () => post("mark", { ...at, at: "end" }));
+  await post("mark", { ...at, at: "after" });
+  if (pass === "check") {
     const size = c.width * c.height;
     const all = await bytes(`/hwclip/source/${c.name}`);
-    for (const [form, pass] of [["L", "check"], ["V", "cine"]]) {
-      const units = unpack(await bytes(`/hwclip/units/${c.name}/${form}`));
-      const clip = { name: c.name, width: c.width, height: c.height, g: c.g[form], periodUs: 1e6 / c.rate, units };
-      const draws = pass === "check" ? ["copy", "frame"] : DRAWS;
-      for (let r = 0; r < (pass === "check" ? 1 : ROUNDS); r++) {
-        await post("round", { clip: c.name, form, round: r, wall: Date.now() });
-        for (const [k, draw] of draws.entries()) {
-          say(`${c.name} ${form} ${pass} round ${r + 1} run ${k + 1}/${draws.length} ${draw}`);
-          const at = { clip: c.name, form, round: r, run: k, draw, pass };
-          await post("mark", { ...at, at: "start" });
-          const { row, frames } = await work({ clip: { ...clip, units: clip.units.map((u) => u.slice(0)) }, acceleration: HARDWARE, form: draw,
-            pass, seconds: SECONDS }, () => post("mark", { ...at, at: "end" }));
-          await post("mark", { ...at, at: "after" });
-          if (pass === "check") {
-            row.frames = Array.from({ length: c.frames }, (_, i) => frames[i] ?? { i, missing: true })
-              .map(({ luma, ...f }) => (luma ? { ...f, judged: true, ...judge(luma, all.subarray(f.i * size, (f.i + 1) * size)) } : f));
-          }
-          await post("run", { ...at, ...row });
-        }
-      }
-    }
+    row.frames = Array.from({ length: c.frames }, (_, i) => frames[i] ?? { i, missing: true })
+      .map(({ luma, ...f }) => (luma ? { ...f, judged: true, ...judge(luma, all.subarray(f.i * size, (f.i + 1) * size)) } : f));
   }
+  await post("run", { ...at, ...row });
 }
 
 async function main() {

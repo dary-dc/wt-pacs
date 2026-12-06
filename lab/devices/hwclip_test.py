@@ -125,6 +125,7 @@ def main():
     check(not hwclip.verdict(keyed, hw_log)["hardwareArm"]["keysAsExactness"], "a paced key mark unlike the exactness pass's: caught")
     cell_c_claims()
     sampler_claims()
+    fresh_claims()
     print(f"hwclip: {'every claim holds' if not failures else f'{len(failures)} claims fail'}")
     sys.exit(1 if failures else 0)
 
@@ -211,6 +212,31 @@ def sampler_claims():
     device.thread(10, 12, "ThreadPoolForeg", 40, start=2000)
     cpu = s.end()["cpuS"]
     check(cpu.get("renderer/ThreadPoolForeg") == round(40 / hz, 2), f"a thread id reused by a new thread counts from zero ({cpu})")
+
+
+def fresh_claims():
+    """Cell C opens each run in a browser of its own, so no run starts on memory another run left (US-PROTOCOL-COPIES-REVIEW B1)."""
+    urls = hwclip.pages("cell=copies&seconds=90", ["a", "b"], 3)
+    named = [hwclip.parse_qs(u.split("?")[1]) for u in urls]
+    check(len(urls) == 2 * (2 + 4 * 3), f"a page a run: two checks and three rounds of four cines a clip ({len(urls)} pages)")
+    check([n["seq"] for n in named] == [[str(i)] for i in range(len(urls))], "each page carries its place in the order")
+    check([n["draw"][0] for n in named if n["clip"] == ["a"] and n["round"] == ["1"] and n["pass"] == ["cine"]] == ["copy", "frame", "frame", "copy"],
+          "a round's cines in the order copy, frame, frame, copy")
+    check(hwclip.pages("seconds=90", ["a"], 3) == [hwclip.pages("seconds=90", ["a"], 3)[0]], "protocol A's other runs stay one page")
+
+    class Browser:
+        calls = []
+
+        def close(self):
+            self.calls.append("close")
+
+        def open(self, url):
+            self.calls.append(url)
+            ended.set()
+
+    ended = hwclip.threading.Event()
+    b = Browser()
+    check(hwclip.visit(b, ["p", "q"], ended) and b.calls == ["close", "p", "close", "q"], f"the browser closed before each page opens ({b.calls})")
 
 
 if __name__ == "__main__":

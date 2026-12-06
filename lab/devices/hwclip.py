@@ -21,6 +21,8 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlencode
+from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 PORT = 8791
@@ -30,6 +32,7 @@ LEAD = 2
 SERVED = ("lab/devices/hwclip", "client/decode/av1-payload.js")
 DECODER = re.compile(r"\b(?:c2|OMX)\.[\w.-]*av1[\w.-]*", re.I)
 SOFTWARE = re.compile(r"^(?:c2\.android\.|OMX\.google\.)", re.I)
+DRAWS = ("copy", "frame", "frame", "copy")
 WAIT_S = int(os.environ.get("WAIT_S", 3600))
 
 
@@ -93,7 +96,8 @@ class Phone:
             m = re.match(r"\s*(\d+)\s+(com\.android\.chrome\S*)", line)
             if m:
                 name = m.group(2)
-                out[int(m.group(1))] = "renderer" if "sandboxed" in name else "gpu" if "privileged" in name else "browser"
+                out[int(m.group(1))] = ("renderer" if "sandboxed" in name else "gpu" if "privileged" in name
+                                        else "zygote" if name.endswith("_zygote") else "browser")
         return out
 
     def threads(self, pids):
@@ -108,7 +112,13 @@ class Phone:
     def open(self, url):
         self.shell(f"am start -a android.intent.action.VIEW -n com.android.chrome/com.google.android.apps.chrome.Main -d '{url}'")
 
+    def close(self):
+        """Every tab closed, so a restarted Chrome restores none, then Chrome stopped: the next open starts a fresh browser."""
+        close_pages()
+        self.shell("am force-stop com.android.chrome")
+
     def leave(self):
+        self.close()
         self.log.terminate()
 
 
@@ -116,9 +126,8 @@ class Headless:
     device = dict(model="headless Chromium in the container", chrome=None)
 
     def __init__(self, out):
-        self.profile = Path(tempfile.mkdtemp(dir=out))
+        self.out, self.proc = out, None
         self.chrome = os.environ.get("CHROME") or next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), "chromium")
-        self.proc = None
 
     def temperature(self):
         return None
@@ -146,15 +155,28 @@ class Headless:
         return int(m.group(1)) if m else None
 
     def open(self, url):
+        self.profile = Path(tempfile.mkdtemp(dir=self.out))
         self.proc = subprocess.Popen([self.chrome, "--headless=new", "--no-sandbox", f"--user-data-dir={self.profile}",
                                       f"--remote-debugging-port={DEVTOOLS}", url],
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    def leave(self):
+    def close(self):
         if self.proc:
             self.proc.terminate()
             self.proc.wait()
-        shutil.rmtree(self.profile, ignore_errors=True)
+            shutil.rmtree(self.profile, ignore_errors=True)
+            self.proc = None
+
+    leave = close
+
+
+def close_pages():
+    try:
+        for target in json.load(urlopen(f"http://127.0.0.1:{DEVTOOLS}/json/list", timeout=5)):
+            if target.get("type") == "page":
+                urlopen(f"http://127.0.0.1:{DEVTOOLS}/json/close/{target['id']}", timeout=5).read()
+    except OSError:
+        pass
 
 
 def read_text(path):
@@ -168,7 +190,7 @@ class Sampler:
     """The browser's processes, read by the host: PSS each second (peak over a span, and after a forced collection), CPU per thread."""
 
     def __init__(self, device):
-        self.device, self.peak, self.stop = device, 0, threading.Event()
+        self.device, self.peak, self.stop, self.lock = device, 0, threading.Event(), threading.Lock()
         threading.Thread(target=self.loop, daemon=True).start()
 
     def kinds(self):
@@ -179,10 +201,11 @@ class Sampler:
         return out
 
     def sample(self):
-        kinds = self.kinds()
-        if sum(kinds.values()) > self.peak:
-            self.peak, self.peak_kinds = sum(kinds.values()), kinds
-        return kinds
+        with self.lock:
+            kinds = self.kinds()
+            if sum(kinds.values()) > self.peak:
+                self.peak, self.peak_kinds = sum(kinds.values()), kinds
+            return kinds
 
     def loop(self):
         while not self.stop.wait(1):
@@ -201,7 +224,8 @@ class Sampler:
         return out
 
     def start(self):
-        self.before, self.peak, self.at = self.threads(), 0, time.monotonic()
+        with self.lock:
+            self.before, self.peak, self.at = self.threads(), 0, time.monotonic()
         kinds = self.sample()
         return dict(pssKb=self.peak, pssKbByKind=kinds)
 
@@ -278,14 +302,38 @@ def run(device_kind, out, forms_dir, data, clips, rounds, query):
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
-        device.open(f"http://127.0.0.1:{PORT}/lab/devices/hwclip.html?rounds={rounds}{'&' + query if query else ''}")
-        if not ended.wait(WAIT_S):
+        if not visit(device, pages(query, clips, rounds), ended):
             sys.exit(f"stopped: no end from the page in {WAIT_S} s; {rows_path} holds what landed")
     finally:
         for s in sampler:
             s.stop.set()
         server.shutdown()
         device.leave()
+
+
+def pages(query, clips, rounds):
+    url = f"http://127.0.0.1:{PORT}/lab/devices/hwclip.html?rounds={rounds}{'&' + query if query else ''}"
+    return [url + "&" + urlencode(at) for at in cell_order(clips, rounds)] if parse_qs(query).get("cell") == ["copies"] else [url]
+
+
+def visit(device, urls, ended):
+    """Each page in a fresh browser, waiting for its end; False if one never ends."""
+    for url in urls:
+        ended.clear()
+        device.close()
+        device.open(url)
+        if not ended.wait(WAIT_S):
+            return False
+    return True
+
+
+def cell_order(clips, rounds):
+    """Cell C's runs, a fresh browser each: per clip the check pass on L, each draw once, then rounds of DRAWS on V; seq is the order."""
+    runs = []
+    for c in clips:
+        runs += [{"clip": c, "form": "L", "pass": "check", "round": 0, "run": k, "draw": d} for k, d in enumerate(DRAWS[:2])]
+        runs += [{"clip": c, "form": "V", "pass": "cine", "round": r, "run": k, "draw": d} for r in range(rounds) for k, d in enumerate(DRAWS)]
+    return [at | {"seq": i} for i, at in enumerate(runs)]
 
 
 def decoders(log_lines, start_ms, end_ms):
@@ -444,7 +492,9 @@ def cell_c(rows, log_lines):
     thread, the bytes copied in JS, each thread's CPU ms a frame drawn, and PSS growth (peak, and after a collection) in MiB."""
     marks = {(r["clip"], r["form"], r["round"], r["run"], r["at"]): r for r in rows if r["kind"] == "mark"}
     runs = [r for r in rows if r["kind"] == "run"]
-    out = dict(env=next((r for r in rows if r["kind"] == "env"), {}), end=next((r for r in rows if r["kind"] == "end"), None), draws={})
+    ends = [r for r in rows if r["kind"] == "end"]
+    out = dict(env=next((r for r in rows if r["kind"] == "env"), {}), end=next((r for r in ends if "error" in r), ends[0] if ends else None),
+               pages=len(ends), draws={})
     for draw in ("copy", "frame"):
         check = [f for r in runs if r["pass"] == "check" and r["draw"] == draw for f in r.get("frames", [])]
         cines = [r for r in runs if r["pass"] == "cine" and r["draw"] == draw]
