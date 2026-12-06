@@ -59,7 +59,8 @@ measured, and every result names its fixtures.
   columns). Tools in `lab/devices/` (`hwclip.sh copies`, `collect.mjs`), dry run green headless, software only. Reviewed
   2026-12-06: two blockers, the arms sharing one renderer (memory carried over) and CPU differenced by thread name; fixed
   2026-12-06 (a fresh browser a run, `seq` on every row; CPU differenced per thread), dry run green again, the first dry run's
-  memory numbers corrected in place (§5.1); the fix's review owed before the phone runs.
+  memory numbers corrected in place (§5.1). The fix reviewed 2026-12-06, no blocker: the dry run rerun green and each
+  run starting fresh (`docs/queue/US-PROTOCOL-COPIES-FIX-REVIEW.md` on `claude/work-ledger`); the phone runs may proceed.
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
