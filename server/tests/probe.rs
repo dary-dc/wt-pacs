@@ -39,13 +39,17 @@ fn write_cert(dir: &Path, name: &str) -> (PathBuf, PathBuf) {
 }
 
 fn start_server(test: &str) -> Server {
+    start_server_bound(test, "127.0.0.1")
+}
+
+fn start_server_bound(test: &str, bind: &str) -> Server {
     let dir = std::env::temp_dir().join(format!("series-probe-{}-{test}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let (cert, key) = write_cert(&dir, "served");
     let port = std::net::UdpSocket::bind("127.0.0.1:0").expect("free port").local_addr().unwrap().port();
     let series = Path::new(env!("CARGO_MANIFEST_DIR")).join("../fixtures/us_cine_smoke/us_cine_smoke.sbnd");
     let child = Command::new(env!("CARGO_BIN_EXE_series-server"))
-        .args(["--bind", "127.0.0.1", "--port", &port.to_string(), "--series"])
+        .args(["--bind", bind, "--port", &port.to_string(), "--series"])
         .arg(series)
         .arg("--cert-pem")
         .arg(&cert)
@@ -66,8 +70,12 @@ fn pause() -> bool {
 }
 
 fn probe(server: &Server, cert: &str) -> bool {
+    probe_at(server, "127.0.0.1", cert)
+}
+
+fn probe_at(server: &Server, host: &str, cert: &str) -> bool {
     Command::new(env!("CARGO_BIN_EXE_series-probe"))
-        .args(["--addr", &format!("127.0.0.1:{}", server.port), "--timeout-ms", "1000", "--cert-pem"])
+        .args(["--addr", &format!("{host}:{}", server.port), "--timeout-ms", "1000", "--cert-pem"])
         .arg(server.dir.join(format!("{cert}.pem")))
         .stderr(Stdio::null())
         .status()
@@ -107,4 +115,12 @@ fn the_probe_trusts_only_the_given_certificate() {
     let server = start_server("trust");
     write_cert(&server.dir, "other");
     assert!(!probe(&server, "other"), "the probe passed on a certificate the server does not serve");
+}
+
+/// A host told to bind every address (`PUBLISH_ADDR=0.0.0.0`) gets the probe `--addr 0.0.0.0:<port>`: it must pass
+/// against that server, or compose never marks it healthy and `web` never starts.
+#[test]
+fn the_probe_reaches_a_server_bound_to_every_address() {
+    let server = start_server_bound("unspecified", "0.0.0.0");
+    assert!(probe_at(&server, "0.0.0.0", "served"), "a live server bound to 0.0.0.0 failed the probe at 0.0.0.0");
 }
