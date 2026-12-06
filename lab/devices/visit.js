@@ -44,7 +44,7 @@ function fillAndAsk(arm, frames) {
     }).then((c) => {
       client = c;
       issuedAt = performance.now();
-      client.fill([...Array(n).keys()]);
+      client.want([...Array(n).keys()]);
     }, reject);
   });
 }

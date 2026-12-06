@@ -88,7 +88,7 @@ async function downloaderVariant(cfg, decode) {
         onFrame(f.frameIndex, f.bytes);
         if (++n === FILL) onDone();
       };
-      c.fill(Array.from({ length: FILL }, (_, i) => i));
+      c.want(Array.from({ length: FILL }, (_, i) => i));
     },
     ask: async (i) => (await c.requestFrame(i)).bytes,
     stats: () => ({ ...c.stats(), mediaReads }),

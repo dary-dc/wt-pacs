@@ -186,7 +186,7 @@ sequenceDiagram
     D->>K: decode (≤ 2 outstanding a decoder, a group's frames to the decoder that took its keyframe)
     K-->>C: frame {SAB, exact} (pixel port)
     C->>C: store.put: held within 256 MiB, else the farthest let go
-    C-->>D: ack {index, gen} (the record is forgotten)
+    C-->>D: ack {index} (the record is forgotten)
     K-->>D: done {wire buffer back to the ring}
     D->>D: its coded bytes kept in the cache (exact true, or unchecked as a view frame), written once nothing is owed
   end
@@ -216,7 +216,7 @@ sequenceDiagram
   alt frame i held, or withheld
     C->>C: repaint (a withheld frame paints the cleared canvas, at most one paint in flight and one waiting)
   else (a) page view, store not linked: ?fill=0, or the series within the memory window
-    Note over C: ?fill=0: the earlier ask is cancelled first, the newest ask alone
+    Note over C: ?fill=0: the newest ask alone
     C->>D: ask i (client.requestFrame)
     D->>D: askFor each frame of i's group: kept, read from the cache, in hand, moved up the queue, else asked
     D->>V: request_frame i (and the rest of its group)
@@ -339,7 +339,7 @@ sequenceDiagram
   participant P as page
   V-->>D: frame_error {frame_index, reason} on the control stream (out of range, a fill outside the series, an empty series)
   D->>D: fail(index): record, want and order dropped, serveWant goes on
-  D-->>C: failed {index, gen, reason, lost}
+  D-->>C: failed {index, reason, lost}
   alt lost (the session went and its re-dials failed), the first time for this frame
     C->>C: asked once more: the want sent again with i owed (worker view), or show(i) again if still current (page view)
   else a refusal, a decode failure, or lost a second time
@@ -448,7 +448,7 @@ and the per-datagram receive cost stay ([`rig-limits.md`](rig-limits.md) §1).
 ```
 PAGE                                   DOWNLOADER (worker)                    DECODERS (N)
 start: new Worker(downloader) ───────► config, dial, hold the session
-consumer ── fill / ask / cancel ─────► per-frame state; fill pushed by session
+consumer ── want / ask ──────────────► per-frame state; fill pushed by session
                                         queue: asks, then fill ── compressed ─►  one decoder object each
                                                                ◄──── done ─────  sign extension, range
          ◄──────────── pixels (transferred), info, range, stamps ─────────────  written once
@@ -479,19 +479,16 @@ boundary is the API, and `stats()` is async because it cannot be truthful and sy
 
 | to the downloader | fields |
 | --- | --- |
-| `start` | config — and, optionally, `fill`: the first fill's frame indices, or `want`: the first want's |
+| `start` | config — and, optionally, `want`: the first want's frame indices |
 | `dial` | url, cert hash |
-| `fill` | frame indices |
 | `want` | frame indices, in the order wanted; replaces the last want |
 | `ask` | one frame index |
-| `cancel` | — |
 | `close` | — |
 
 | to the consumer | fields |
 | --- | --- |
-| `frame` | index, generation, pixels, width, height, bits, components, signed, min, max, byte count, wire bytes, stamps |
-| `failed` | index, generation, reason |
-| `cancelled` | generation |
+| `frame` | index, pixels, width, height, bits, components, signed, min, max, byte count, wire bytes, stamps |
+| `failed` | index, reason, lost |
 | `closed` | reason |
 
 Stamps are epoch milliseconds (`timeOrigin + now`; each context has its own `timeOrigin`), converted
@@ -500,20 +497,15 @@ once by the consumer: ask, first byte, last byte, dispatched, decode start, deco
 declared, beside the decoded byte count; a consumer reporting traffic quotes that one
 (`client/README.md` §What a frame reports).
 
-**A request's identity is its generation, not its frame index.** `cancel` bumps a counter the
-downloader owns; every record, decode, decoder reply and delivery carries the generation it was made
-under, and anything older is dropped where it lands. Without it a frame decoded for a cancelled
-request reached the consumer under the *new* request's index — the right key, the wrong pixels — and
-a late `done` deleted the new request's record. The page's drop of a stale `failed` has no clause (no
-deterministic test opens that race), and is kept because one rule is easier to hold true than one
-with an exception.
+**A frame's identity is its index.** A downloader serves one request for its life: the view's wants go to
+one and the exact frame's asks to another, and neither is cancelled. *Corrected in place 2026-12-06, on a
+branch not merged:* `fill` and `cancel` had no caller in the product, and with `cancel` went the generation
+it stepped, which every record, decode, decoder reply and delivery carried so that a frame decoded for a
+cancelled request never reached the consumer under the new one's index. The generation had also dropped
+the downloader's index −1 failure after the start (the last decoder lost), which carried none; the consumer
+drops it by its index.
 
-**The decoders are not told of a cancel**: a message to a decoder queues behind the decodes already
-posted to it. A cancel wastes at most `decoders × perDecoder` frames; what matters is that the result
-is not taken for the new request's. Only a flag in a `SharedArrayBuffer`, read before each frame,
-would drop queued work — worth it if a phone shows a decode long against a switch.
-
-**`start` and `dial` are two messages**, so the decoders boot and the opening fill is recorded before
+**`start` and `dial` are two messages**, so the decoders boot and the opening want is recorded before
 the page has the URL. **It buys no round trip** — 14.51 against 14.57 to the first frame of a fill,
 inside the ±0.2 variants wander ([`../lab/page-open/README.md`](../lab/page-open/README.md) §The first
 byte on a fill), because the preload already warms the worker graph — and costs nothing. A device
@@ -560,13 +552,8 @@ port on `addEventListener` lost 100 of 100, either worker's `onmessage` set 50 m
   row 249. An ask for a frame the fill still owes goes to the wire, where the
   server serves it next, and the ask then owns that frame: a refusal that fails the rest of the run
   spares it.
-* **Cancel** ends the stream, drops queued work by generation, fails outstanding asks with an
-  `AbortError`, **resets the count of asks in flight** (it gates the fill; one left over stalled the
-  next fill) and answers `cancelled`. An ask already on the wire stays owed: the server still sends its frame, and
-  the session refuses a second ask of it, so the same frame asked again after the cancel takes that ask over
-  rather than asking twice (row 219, VIEWERASKS; `downloader.test.mjs` *anAskAgainAfterACancelIsServed*).
 * **A want** (the view worker's store, [`docs/client/evidence/frame-store-owner.md`](client/evidence/frame-store-owner.md) §3, *Built*) is an ordered list that
-  replaces the last one and changes nothing else: no generation steps, and what is owed stays owed. Its head goes out
+  replaces the last one and changes nothing else: what is owed stays owed. Its head goes out
   as one run where it ascends `askDepth` (4) frames or more with nothing else owed, otherwise as up to `askDepth`
   asks, topped up as each lands. A want whose head a running run does not serve next ends the run with the head's
   ask; the run's frames not yet here are asked again once an ask lands behind it. In groups of G > 1 a want is widened
@@ -602,7 +589,8 @@ A resumption dials with the owed run in its URL, so a `cancel` that lands while 
 the new session now ends that stream once it opens. And `close()` during a re-dial let `resume()`
 adopt the new session and ask the owed work on it: a dial that opens after `close` is closed, and
 `resume()` stops. The ask and fill handlers' generation check after `await live()` was already
-right. Each is reproduced by a dispatch clause that failed before the fix.
+right. Each is reproduced by a dispatch clause that failed before the fix. *Corrected 2026-12-06:* the first, and
+its clause, went with `cancel`.
 
 **A frame lost silently in Firefox, fixed 2026-10-11 (queue row FFPORTGC).** Firefox keeps a message that carries a
 `SharedArrayBuffer` in a process-wide table under the sending port's uuid, a transferred port keeps that uuid, and when
@@ -624,7 +612,7 @@ ways a frame can still go missing without a failure (read from the code, none fi
 left its frames `decoding` and its slots taken for good; and no deadline covered a decode, so one that never returned
 held its frame, and the frame queued behind it on that decoder, for ever. Now:
 
-* **A decoded frame is forgotten only on the page's ack.** `consumer.js` posts `ack` with the index and generation on
+* **A decoded frame is forgotten only on the page's ack.** `consumer.js` posts `ack` with the index on
   the control channel for every exact frame it is handed (never a preview); the downloader deletes the record then,
   not on the decoder's `done`, so a late `done` cannot delete a newer record of the same index either.
 * **A lost decoder is replaced.** Its worker's `error` or `messageerror`, no answer for `decodeMs` while it owes a
