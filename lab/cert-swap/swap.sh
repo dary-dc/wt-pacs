@@ -1,6 +1,6 @@
 #!/bin/bash
 # Two leaves of one test authority swapped across a server restart, a page open on demand across it: deploy/README.md
-# §Renewal. Needs the release `series-server` and `pack-series`, and the authority trusted in Chromium's NSS store
+# §Why each step, *Renewal*. Needs the release `series-server` and `pack-series`, and the authority trusted in Chromium's NSS store
 # (`certutil`; the script prints the command). Appends to lab/cert-swap/rows/<date>.tsv: run, phase, the serial's last
 # byte on TCP, ms from the stop to the new server's TLS answer, the check's exit code.
 set -euo pipefail

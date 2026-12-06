@@ -1,5 +1,5 @@
 #!/bin/sh
-# A renewed certificate into TLS_DIR, the running servers restarted onto it and nginx reloaded: deploy/README.md §Renewal.
+# A renewed certificate into TLS_DIR, the running servers restarted onto it and nginx reloaded: deploy/README.md §Why each step.
 # certbot's --deploy-hook sets RENEWED_LINEAGE; by hand, `deploy/renew.sh <dir with fullchain.pem and privkey.pem>`.
 set -eu
 src=${1:-${RENEWED_LINEAGE:?a directory holding fullchain.pem and privkey.pem}}
