@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 02:46 UTC
-heartbeat: 2026-12-06 02:59 UTC
+heartbeat: 2026-12-06 03:06 UTC
 by: 1insMNc3
-outputs: claude/modes-one (rows and the verdict), nothing pushed yet
+outputs: claude/modes-one 1b3ca7383 (lab/modes/run.mjs, summary.mjs; rows lab/modes/rows-1206.jsonl as they land)
 ## Resume
 
 Claimed 2026-12-06 02:46 UTC. Next: read docs/design/modes.md §6 at f9d5f9be6 (and MODES-ONE-FIX-REVIEW's n1-n4), set up the rig (server, lab/order.mjs,
@@ -12,3 +12,9 @@ jump.mjs, link_impair.py), port H by hand, run cells in the pre-registered order
 972b5fe3b; meson pip-installed for ingest/tools.sh; server/scripts/gen_dev_cert.sh run; fixtures building with
 scripts/demo-series.sh /home/user/demo-series dbts_b1 usb_cine_long uscine_crc1. If resumed: redo that setup, then run cells in
 §6.6's short-time order (C, RT g1, B, X, RT g8), rows to lab/modes/rows-1206.jsonl on claude/modes-one, pushed per cell.
+
+2026-12-06 03:06 UTC: fixtures built (15 min), smoke run of RT, B, X, C on CLEAN passed (one visit each). The full run started 03:05 UTC with
+/tmp driver: blocks in §6.6's order (C on both clips, RT g1, B, X, RT g8), LTE+LOSS 15 runs, CLEAN 9, each block committed
+and pushed as lab/modes/rows-1206.jsonl. C arms P,AA,F (V added on CLEAN as the check); DBT arms P,AA,F,V. If resumed: the
+blocks already in the rows file are done (git log of claude/modes-one names each); rerun the rest with lab/modes/run.mjs
+(its header's command), then node lab/modes/summary.mjs lab/modes/rows-1206.jsonl. Estimated 3-4 h.
