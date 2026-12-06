@@ -35,6 +35,8 @@ hardware frame at a view's size (the phone ran 256 × 256 only).
 
 **The DBT view in hardware** (§20, 2026-12-06): as 4:2:0 with neutral chroma at 10 bits it costs no bytes against 4:0:0 (M,
 `dbts_b1`, Q 8); it would come back 8-bit and unchecked; the gain is decode time, declared and not yet decoded at that size.
+Verdict (§21): **discard for V0, recommended**; the 1 024 levels the S23 kept are WebGL2's GPU copy of a hardware frame into a
+half-float texture, inexact, one phone; §20.5's cell stays written as evidence.
 
 *Queue row 161, HWDECODE, 2026-10-13. Theory only: nothing built or run, no device touched. One question: **which
 hardware decode paths can serve the diagnostic viewer?** Every choice stays the owner's.*
@@ -73,6 +75,7 @@ sources, written out; **(M)** measured: this repository, with its queue row. Not
 18. [Review, 2026-11-14](#18-review-2026-11-14)
 19. [The phone's probe, 2026-11-22](#19-the-phones-probe-2026-11-22)
 20. [The DBT view in a phone's hardware decoder, 2026-12-06](#20-the-dbt-view-in-a-phones-hardware-decoder-2026-12-06)
+21. [The verdict on the DBT view in hardware, 2026-12-06](#21-the-verdict-on-the-dbt-view-in-hardware-2026-12-06)
 
 ## 1. What it shows
 
@@ -682,6 +685,10 @@ is the owner's.
 *Corrected 2026-12-04:* the phone settled two: the S23 decodes AV1 in hardware, and its codec does not decode 4:0:0
 (M, §19). Speed at a view's size is still not decided.
 
+*Corrected 2026-12-06:* the table's "no: 8-bit RGB" for a 10-bit 4:2:0 frame on Chrome Android holds for `copyTo` and for
+WebGL2 into `RGBA32F` (255 levels); WebGL2 into `RGBA16F` kept 1 024, none exact (M, §19.1). "WebGL's precision on the
+half-float YUV upload" is answered for one phone at 256 × 256: more than 8 bits, not exact; why, from Chromium's source, §21.1.
+
 ## 17. A device probe for the phone round
 
 Exploratory, deciding nothing (the phone round's cell 3). On the phone and, where the round has one, a desktop GPU.
@@ -946,7 +953,8 @@ up what makes the view checkable and its window deep. Hardware takes 4:2:0, and 
 decoder refused at flush (M, §19); recoded as 4:2:0 with neutral chroma at 10 bits it costs no more bytes and no quality
 (−0.04 % to −0.001 %, median PSNR within 0.004 dB; M, §20.4). The frame is level 5.x, which Android does not promise and Google's Tensor refuses (S, D, §20.2). What
 comes back is an 8-bit `RGBA` frame, off by one on 30–75 % of samples at 10 bits (M, 256 × 256), so the digest cannot be
-checked and a narrow window shows about a quarter of its levels (D, §20.3). What it could gain is decode rate: the phone's three
+checked and, read back by `copyTo`, a narrow window shows about a quarter of its levels (D, §20.3); drawn straight by WebGL2
+into a half-float texture the same frame kept all 1 024 levels, none exact (M, §19.1; why, §21.1). What it could gain is decode rate: the phone's three
 software decoders give about 17–25 view frames a second together (D from 122–178 ms a frame each, M); the S23's codec declares
 about 234 a second at this size and level 5.0's floor is 32, so ×1.3 to ×14 (D from declarations, not a decode, §20.3). How long
 one frame takes in hardware is not known. At 256 × 256 hardware was not faster than software a frame (M).
@@ -990,13 +998,19 @@ Energy: not known. Nothing here changes the product; the phone cell of §20.5 is
 * **Depth.** The hardware frame is `RGBA` at 8 bits a channel, and `copyTo` gives RGB only (M). A 10-bit neutral frame came
   back off by one on 19 480–49 002 of 65 536 samples a channel (30–75 %, M). Our painter's window today maps all 1 024 source
   levels; from 8 bits a window *w* source levels wide shows about *w*/4 greys (D, `us-element.md` §2 on `claude/us-element`).
+  That holds for the `copyTo` read-back, for WebGL2 into `RGBA32F` on Android, and for every drawn path of a software frame; a
+  hardware frame drawn by WebGL2 into `RGBA16F` kept more (next bullet, §21.1).
 * **The check.** The view's digest is over its decoded samples (§16, amendment 1); no sample of a 10-bit hardware frame reads
   as Y, so no frame could be checked (D). Only the 8-bit form of §20.1 keeps one, through the `RGBA` read-back by the form's
   arithmetic (R = Y, M at 256 × 256; §1's correction of 2026-12-04, which §18.1 predates).
 * **Painting deeper than 8 bits exists, inexact.** The same frame drawn by WebGL2 into an `RGBA16F` texture kept 1 024
   distinct values, 0 of 65 536 exact, at most 2.61 codes off (M, `ramp10`, §19.1). A display path (§2's definition), not a
-  checked one; headless, in software, every drawn path kept 256 of 1 024 (M, `us-element.md` §2): the phone's hardware path
-  differs, on one phone.
+  checked one; headless, in software, every drawn path kept 256 of 1 024 (M, `us-element.md` §2). Both hold: Chromium copies a
+  frame backed by a GPU image into a half-float texture on the GPU, and refuses that copy for `FLOAT` on Android, so a narrow
+  window would show about *w* greys, each up to 2.61 codes off, on that one path of that one phone (§21.1).
+
+  *Corrected 2026-12-06 (the verdict's reconcile, §21.1):* this bullet ended "the phone's hardware path differs, on one phone",
+  and the one paragraph above read "a narrow window shows about a quarter of its levels" for every path; both now name the path.
 * **Copies.** An `RGBA` read-back of a `dbts_b1` frame is 34.1 MB against 17.0 MB for today's 10-bit luma plane (D, 4 and 2
   bytes a sample); drawing the frame without `copyTo` (the first arm `us-element.md` §2 ranks) would avoid both, and
   the check with them.
@@ -1077,6 +1091,12 @@ views (§20.4's encoder, moved into `hwclip.py forms`), and the read's rule at 1
   rounded to 8 bits (Y × 255 ÷ 1023, half up), as counts of |Δ| = 0, 1, ≥ 2; on one frame a round, the distinct values a
   WebGL2 `RGBA16F` texture keeps (§17's `ramp10` read); the device log's codec name per run, as protocol A; the battery's
   temperature a round. CPU time and memory as protocol A's amendment for copies adds them.
+* **The depth read** (added 2026-12-06 by §21.1), on one frame a round at the view's size: the hardware frame by WebGL2 into
+  `RGBA16F` (`HALF_FLOAT`) and into `RGBA32F` (`FLOAT`), and the `prefer-software` frame into `RGBA16F`; for each, the distinct
+  values and |Δ| against Y at 10 bits (0, 1, ≥ 2, the largest), and the greys a window 64 levels wide at mid-range shows.
+  Predictions (T, from §21.1's source and §19.1's rows): hardware `RGBA16F` more than 256 values, none exact, **refuted** if
+  256 or fewer at this size; `RGBA32F` at most 256, **refuted** if more (then Android's `FLOAT` refusal is not the path that
+  ran); software `RGBA16F` 256, as headless, **refuted** if more (then the cloud's 256 was SwiftShader's, not the frame's).
 * **Each run, rate**: frames a second with the queue kept full, all 50 frames, for one decoder instance and for three at once
   (the product's count), the first decode apart.
 * **Predictions** (T, before any run), each on its own quantity:
@@ -1102,3 +1122,101 @@ views (§20.4's encoder, moved into `hwclip.py forms`), and the read's rule at 1
   2559–2565).
 * Repository: §19 (the S23's probe); `claude/mobile-decode:docs/decode/mobile/av1-chips.md` §1, §3; `claude/us-element:docs/design/us-element.md`
   §2, §5; `claude/view-feel:docs/phone-rows/view-feel.md` §5.1.
+
+## 21. The verdict on the DBT view in hardware, 2026-12-06
+
+*Docs and theory, 2026-12-06: nothing built, nothing run. Labels as §20. The owner leans to discard the phone's hardware
+decoder for the DBT view and asked for the case against discarding; both sides are weighed below, and what would keep it
+open is written (§21.2) before the verdict (§21.4).*
+
+### 21.1 The reconcile: 1 024 levels on the phone, 256 in the cloud
+
+Two measured rows seemed to disagree on how many of a 10-bit frame's 1 024 levels survive a draw:
+
+* **1 024**: a *hardware* frame (`ramp10`, 256 × 256, `c2.qti.av1.decoder`) by WebGL2 `texImage2D` into `RGBA16F` with
+  `HALF_FLOAT`, on one Galaxy S23, Chrome 157; none exact, at most 2.61 codes off. The same frame into `RGBA32F` with `FLOAT`
+  kept 255, and by WebGPU 261 (M, §19.1; `claude/phone-run-2:lab/devices/hwdecode-worker.js` line 132 names the two pairs).
+* **256**: *software* frames (dav1d, a ramp holding every 10-bit level) by every drawn path, the WebGL2 float textures among
+  them, headless Chromium 158 on Linux with SwiftShader (M, `us-element.md` §2 on `claude/us-element`, `lab/element/drawn.html`
+  lines 71–72: the same two pairs).
+
+**Both hold; they are different frames on different paths.** Chromium's WebGL upload of a `VideoFrame` (S, tag
+157.0.8103.79, `third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc`, sha256 `b89b445caeea`; the same
+logic on `main` read the same day, sha256 `9ad0482949e0`):
+
+* `CanUseTexImageViaGPU` refuses `FLOAT` on Android only: "bugs were seen on Android devices with NVIDIA GPUs when copying
+  hardware-accelerated video textures to floating-point textures. Investigate the root cause of this and fix it.
+  crbug.com/710874" … `if (params.type == GL_FLOAT) return false;` (lines 6235–6240), and refuses `HALF_FLOAT_OES`, WebGL1's
+  enum (line 6247), not WebGL2's `HALF_FLOAT`.
+* With the GPU path allowed, a frame that holds a GPU image goes "through the fast path doing a GPU-GPU textures copy without a
+  readback to system memory if possible.  Otherwise, it will fall back to the normal SW path." (lines 6669–6671), by
+  `CopySharedImageDirectlyToGLTexture` into the target's own internal format and type (lines 6676–6698).
+* Refused, it builds an image of the frame, `CreateUnacceleratedImageFromVideoFrame` (line 6769), whose 8 bits a channel the
+  255 levels show (D).
+
+So on the S23: `RGBA16F` took the GPU copy and kept more than 8 bits; `RGBA32F` was refused it on Android and fell to 8 bits
+(D from the source and the two rows: the one row that looked odd, 255 into the deeper texture, is what the source predicts).
+The cloud's software frames are CPU memory; which branch they took and where the 8 bits came from (the YUV upload, or
+SwiftShader's lack of the external-image extension the copy may need, lines 6579–6588) is **not traced** (D).
+
+**Which holds where**, as of these rows:
+
+| path | 10-bit levels kept | evidence |
+| --- | --- | --- |
+| `copyTo` of a hardware frame (`RGBA`) | 256, off by one on 30–75 % | M, S23, 256 × 256 |
+| WebGL2 `RGBA16F` of a hardware frame, Android | all 1 024, none exact, ≤ 2.61 codes off | M, S23, one unit; S, the GPU copy |
+| WebGL2 `RGBA32F` of a hardware frame, Android | 255 | M, S23; S, `FLOAT` refused the GPU copy |
+| WebGPU of a hardware frame | 261 | M, S23 |
+| any drawn path of a software frame | 256 | M, headless, SwiftShader; the path not traced |
+| `copyTo` of a software frame (today's view) | 1 024, exact | M, every run of the product |
+
+So "a narrow window shows about *w*/4 greys" holds for `copyTo` and for the software frames drawn; for a hardware frame drawn
+by WebGL2 into `RGBA16F` on the S23 it would show about *w* greys, each up to 2.61 codes off (D, one 256 × 256 unit). §20.3,
+§16 and `us-element.md` §2 are corrected in place. **What the phone cell must read** to settle it at the view's size: §20.5's
+depth read (added there), the three draws of one frame a round with their predictions.
+
+### 21.2 What would keep it open (written before the verdict)
+
+The hardware DBT view stays open only if all of these hold, each measured on a phone, one at a time:
+
+1. **Size**: §20.5's cell decodes every frame of `dbts_b1`'s 4:2:0 view in hardware on the S23 (the device log names the codec).
+2. **Rate**: hardware gives clearly more view frames a second than the same phone's three software decoders in the same run,
+   A B B A: at least twice (T, a margin set here so that level 5.0's floor, ×1.3–1.9, does not count as a win).
+3. **Latency**: one frame alone, `decode()` to output, no slower than the `prefer-software` arm's at depth 1 in the same run
+   (the codecs line's owed comparison).
+4. **The check, or the owner's word**: either the 8-bit 4:2:0 form, which reads back R = Y and so keeps the digest, is accepted
+   at 8 bits for the DBT preview, or the owner extends to DBT the approval of an unchecked view given for the ultrasound element
+   (Amendment 22 approved it for ultrasound only).
+
+And one reason to reopen it after a discard: PREVIEW-BY-LINK or the phone round finding that the AV1 view is the only usable
+preview on very poor links *and* that the phone's software decode, not the link, is what bounds it there.
+
+### 21.3 Each argument
+
+| argument | for keeping it open | for discarding | label |
+| --- | --- | --- | --- |
+| the frame unchecked | the 8-bit 4:2:0 form reads back R = Y, so a checked hardware view exists, at 8 bits | at 10 bits no frame can be checked: the view's digest, a production rule (§16, amendment 1), is lost; the only exception the owner made is ultrasound's | D, M at 256 × 256 |
+| depth (after §21.1) | WebGL2 `RGBA16F` kept all 1 024 levels on the S23: a narrow window need not collapse to *w*/4 | inexact (≤ 2.61 codes), one phone, one 256 × 256 unit, on a path Chromium chooses by texture type and platform; `copyTo`, `RGBA32F` and WebGPU kept 8 bits | M, S |
+| the speed promised | the declared rates give ×1.3 to ×14 frames a second over three software decoders; the warm phone's slow software decodes (122–178 ms a frame, three busy) are where it would matter most | not decoded at this size; at level 5.0's floor ×1.3–1.9; latency not known; at 256 × 256 hardware was not faster a frame (5.5–8.3 ms against 2.0–7.8) | D from declarations; M at 256 × 256 |
+| size support | the S23 declares 8192 × 8192 and 138 240 blocks | level 5.x, which Android does not promise (1080p; Main 10 level 4.1 for performance class V); Tensor (Pixel 6–9) refuses `dbts_b1` whole; 8 of 19 volumes need level 5 | S, D |
+| coverage | — | about 10 % of Android phones had AV1 hardware (2024–25; §7), and of those only the ones taking level 5 would serve; every other phone keeps the software view, so the software path stays whole whatever is built | S, D |
+| the 4:2:0 form | free in bytes and quality on one volume (−0.04 % to −0.001 %, PSNR within 0.004 dB), chroma neutral in all 100 frames | a second coded form, or today's form changed for every reader; its decode cost in software not measured; one volume at Q 8 | M, one volume |
+| a second decode path's code | small in the decoder (`hardwareAcceleration` is one argument, `client/decode/av1-webcodecs.js` line 85) | the rest is not small: the codec string with the stream's level, a refusal found only at flush (§19.1: `isConfigSupported` answers yes), a fallback to software mid-series, an `RGBA` input to the painter beside `R16UI`, a 4:2:0 writer in the ingest, and the check turned off or narrowed; a second path for a minority of phones, against `CLAUDE.md`'s essentialist rule | D |
+| the view's role | a preview, never exact (§20): a lower-fidelity preview is allowed in principle | a DBT preview is read under window and level; its depth and its check are what make it trustworthy until the exact frame lands, and the exact frame (HTJ2K) needs no hardware | the owner, D |
+
+### 21.4 The verdict
+
+**Discard for V0, recommended**: no hardware decode for the DBT view is built, no 4:2:0 DBT view form is written, and nothing
+in the product changes (nothing was built, so nothing is removed). The case for keeping it rests on one unmeasured number,
+the rate at the view's size, and even its best case serves a minority of a minority (phones with AV1 hardware that take
+level 5) through a second path that gives up the view's check at 10 bits and holds its depth only on one inexact draw path of
+one phone. Against that, everything the path costs is known now; everything it gains is declared.
+
+**Kept as evidence, not as a direction**: §20.5's cell, with §21.1's depth read, stays written. It runs only if protocol A
+runs on the S23 anyway and the cell adds under about ten minutes of the phone (T); its result would reopen the question
+only by §21.2's four conditions. This is the owner's call (§16): the recommendation is discard, the evidence's quality is
+theory, declarations and one phone at 256 × 256, and none of it is interleaved or at the view's size.
+
+**Scope.** One phone (Galaxy S23, Chrome 157) for every measured hardware row, at 256 × 256 only; one DBT volume (`dbts_b1`,
+Q 8, G 1 and G 8) for the bytes; Chromium's source at 157.0.8103.79 for the upload path; the coverage figures of §7 with
+their biases. Nothing on another phone, a desktop GPU, Safari or Firefox.
