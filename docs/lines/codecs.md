@@ -50,6 +50,9 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
   view during play, which changes Amendment 13 for the element (the owner's).
   Its blind review (`docs/queue/EXACT-SWAP-DESIGN-REVIEW.md`, 12-06): A stands; two blockers, the video leaving the page's box
   (full screen, picture-in-picture) and E4 resting on a frame map measured wrong while playing; EXACT-SWAP-DESIGN-FIX carries them.
+  Its fix (`docs/queue/EXACT-SWAP-DESIGN-FIX.md`, 12-06, `claude/us-element` `8da0c7bb1`, text only): E5 keeps the video in the page's
+  box and ends the claim on picture-in-picture or the video's own full screen; E4 pauses and seeks before asking; A's colour
+  condition named; EXACT-SWAP-DESIGN-FIX-REVIEW next.
   Who writes the fragments (FMP4-WT, `claude/us-element` `bb5c22ce0`, headless, one clip): the client, provisional; its blind review
   found no blocker, three corrections owed to the evidence (`docs/queue/FMP4-WT-REVIEW.md`).
 
