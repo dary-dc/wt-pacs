@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 14:37 UTC
-heartbeat: 2026-12-06 15:03 UTC
+heartbeat: 2026-12-06 15:12 UTC
 by: qjjqrgMz
 outputs: claude/page-cell-level (from main ab2cc0fb0): bytes and probes pushed; links and the evidence section to come
 ## Resume
@@ -30,3 +30,6 @@ The cell: docs/client/evidence/non-cine-series.md section 7 on main (W, L at lev
   picture x0.34-0.39 of W's less the round trip, outside x0.26-0.29. Running now: the one-frame cell (a series of frame 0 alone:
   prefix then rest), so the test matches the page's one-frame prediction; frames in lab/.av1-work/reslevel1-one (make_frames --frames 1).
   Then: the evidence section (non-cine-series.md section 11), design.md's line, docs/lines/client.md, the review row.
+* The result is written and pushed (claude/page-cell-level 94f3d529d: non-cine-series.md section 11, design.md's line, the client line);
+  PAGE-CELL-LEVEL-REVIEW appended. Left: the gate (quick, no browser) on the branch, then state done. If this session ends here,
+  the next one runs scripts/gate.sh --quick --no-browser on claude/page-cell-level (needs wasm-pack 0.15.0 and the WASM client built first).
