@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 08:11 UTC
-heartbeat: 2026-12-06 08:51 UTC
+heartbeat: 2026-12-06 09:04 UTC
 by: spbC1bwe
 outputs: `claude/group-hold-loss` (from `claude/release-2026-12-07` at `972b5fe3b`), `d964a3d8f`, `337676aa8` (`docs/av1/adr-unit.md`: what "owed" covers)
 ## Resume
@@ -46,3 +46,5 @@ copied to `docs/queue/GROUP-HOLD-LOSS/run.mjs`): g8 RT LTE+LOSS 15 rounds, then 
 H (**the fix's page**, `/home/user/wt-pacs` at `337676aa8`); servers, relay and order from the parent tree. Rows to
 `/home/user/rig/rows.jsonl`, pushed to `docs/queue/GROUP-HOLD-LOSS/rows.jsonl`. If resumed: the container is gone, so redo the
 setup above and rerun the blocks not in the pushed rows (FIRST= the next round).
+
+09:04 UTC: 52 g8 visits pushed (about 15 s a visit); g8 ends near 09:15, g1 CLEAN near 09:23.
