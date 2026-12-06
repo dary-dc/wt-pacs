@@ -152,6 +152,8 @@ on lossy wireless; bit-exact; fill and latency both count.
 
 ## Decisions (the owner's)
 
+* 2026-12-06: no HTJ2K resolution preview for ultrasound; breast ultrasound and DBT each need a preview and the lossless
+  series; the HTJ2K level path is removed only if the view wins on every targeted aspect, decode time included (Amendment 24).
 * 2026-10-10: an OPFS cache for both web clients, no re-decoding. 2026-10-16: two product clients (TS and WASM).
 * 2026-10-23: client telemetry is for production too, sampled.
 * 2026-10-28: the view worker is the next target; frames never return to the main thread; VOI is part of paint
