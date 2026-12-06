@@ -1842,7 +1842,7 @@ owner declines the 100 ms default (an open owner call: row 139 left it to a revi
 **Protocol, for a separate session (the measuring row):**
 
 * **Build**, a lab flag `--reply-repeated-initial` (off by default), as the change above in a patch beside
-  `patches/quinn-proto-0.11.18-probe-every-space.patch`, applied by `scripts/patch_crate.sh`. Its unit test must fail
+  `patches/quinn-proto-0.11.19-probe-every-space.patch`, applied by `scripts/patch_crate.sh`. Its unit test must fail
   without it: a server whose first flight is dropped, then the client's repeated Initial. The server must resend its
   CRYPTO before its PTO, once, and a second repeat must draw only an ACK.
 * **Arms:** today (333 ms), today again (A′), R (333 ms + the flag), H (`--initial-rtt-ms 100`), in
