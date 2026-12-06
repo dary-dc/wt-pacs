@@ -26,7 +26,11 @@ async function main() {
     sb.addEventListener("updateend", ok, { once: true });
     sb.addEventListener("error", () => no(new Error("append error")), { once: true });
     sb.appendBuffer(bytes);
-  }).then(() => { row.appended++; if (last) row.wholeMs = performance.now() - start; })));
+  }).then(() => {
+    row.appended++;
+    if (row.appended === 2) row.frame0AppendedMs = performance.now() - start;
+    if (last) row.wholeMs = performance.now() - start;
+  })));
   const firstPicture = new Promise((ok) => video.requestVideoFrameCallback((now, m) => ok({ now, m })));
 
   const start = performance.now();
@@ -71,6 +75,7 @@ async function main() {
       got++;
       row.firstEnvelopeMs ??= performance.now() - start;
       const last = got === asks.length;
+      if (index === 0) row.frame0Ms = performance.now() - start;
       if (form === "s") {
         if (index === N) {
           sb = ms.addSourceBuffer(`video/mp4; codecs="${q.get("codec")}"`);
