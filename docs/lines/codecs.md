@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-09, Open 8 2026-12-03, Decisions 2026-12-06 (ultrasound's element playback; its exact frame) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
+Last verified 2026-11-09, Open 8 2026-12-06, Decisions 2026-12-06 (ultrasound's element playback; its exact frame) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
 
 ## Goal
 
@@ -96,6 +96,11 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
    the GE clips grey but for coloured marks; the rest carry colour, mostly a contrast study's gold map, a faint tint on
    B-mode, or Doppler. The header's mode bits do not predict it, so a grey check must read pixels; the achromatic shortcut
    applies to no clip sampled. `docs/queue/COLOUR-PIXELS.md` on `claude/work-ledger`.
+   The forms (row COLOUR-VIEW-MEASURE, 2026-12-06, *measured*, six `usrgb_*` still sets, Q 8 to 24, one host):
+   **not worth building as written**. Colour costs few bytes (4:2:0 1.00-1.20x the grey view of the same luma), but
+   4:2:0 itself loses the colour region (7-29 dB under the grey view's luma) and thin coloured marks (p99 49-75 levels;
+   uncoded 4:2:0 nearly the same); 4:4:4 keeps marks (p99 8-12) but Firefox 155 refuses it. `lab/av1/colour-view/` on
+   `claude/colour-view` `4ed06626f`.
 
 ## Decisions (the owner's)
 
