@@ -184,7 +184,7 @@ def hardware_run(names):
 
 def spread(values):
     v = sorted(values)
-    return dict(median=statistics.median(v), low=v[0], high=v[-1], n=len(v)) if v else dict(n=0)
+    return dict(median=round(statistics.median(v), 1), low=round(v[0], 1), high=round(v[-1], 1), n=len(v)) if v else dict(n=0)
 
 
 def late(paced):
@@ -229,7 +229,8 @@ def verdict(runs, log_lines):
             firstDecodeMs=spread([f["ms"] for f in frames if f.get("i") == 0 and "ms" in f]),
             decodeMs=spread([f["ms"] for f in frames if f.get("i", 0) > 0 and "ms" in f]),
             decoders=sorted({d for r in rs for d in r["decoders"]}),
-            colourSpaces=sorted({json.dumps(r.get("colorSpace"), sort_keys=True) for r in rs}))
+            colourSpaces=sorted({json.dumps(r.get("colorSpace"), sort_keys=True) for r in rs}),
+            referenceArms=sorted({str(r.get("referenceArm")) for r in rs}))
     h = out["hardwareArm"]
     if not hw:
         out["verdict"] = "no hardware round"
@@ -266,6 +267,7 @@ def expect(summary, kind):
     if kind == "software":
         claims["every frame of both forms judged and exact"] = all(every(f) and exact(f) == every(f) and not forms[f]["hardwareArm"]["notJudged"] for f in forms)
         claims["V's chroma read neutral in every software frame"] = forms["V"]["software"]["chromaNotNeutral"] == 0
+        claims["V's reference is a software run"] = forms["V"]["hardwareArm"]["referenceArms"] == ["prefer-software"]
     if kind == "plane":
         claims["?mutate=plane: every judged frame not exact"] = all(every(f) and exact(f) == 0 for f in forms)
     if kind == "chroma":

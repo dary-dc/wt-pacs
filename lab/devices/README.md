@@ -167,10 +167,19 @@ chroma is all 128.
 
 **Before the rounds count**, `?mutate=plane` (one sample of every judged frame flipped: every one must read not exact). The dry
 run also checks `?mutate=chroma` (every chroma read one off: no V frame judged, V unresolved), a run with `no-preference`
-standing in for the hardware arm (every frame of both forms judged and exact, V's chroma neutral in every frame), and one run as
-the phone's (the hardware arm recorded, whatever it gave).
+standing in for the hardware arm (every frame of both forms judged and exact, V's chroma neutral in every frame, V's reference a
+software run), and one run as the phone's (the hardware arm recorded, whatever it gave).
 
 **What the page cannot see**, the host reads: the decoder's name from the device log, attributed to a run by its wall-clock
 span (the page's `Date.now()` and logcat read one clock on the phone; a run that names none is not hardware); the battery's
 temperature. `hwclip_test.py`, in the gate, holds the reading to the protocol on made-up rows.
+
+**Tested** 2026-12-06 in headless Chromium 158 (Playwright's build in the container, 4 cores), software only, no device, on
+`uscine_crc1`–`3` (552 × 421, 21, 25 and 28 frames): `hwclip.sh dry` green, its rows in
+[`rows/hwclip-dry-2026-12-06/`](rows/hwclip-dry-2026-12-06/). `prefer-hardware` gave `OperationError` ("Unsupported configuration")
+in every run, as the hardware probe read on 11-14; with `no-preference` in its place every frame of both forms was exact (296 L and
+296 V frames judged on that arm), V's chroma 128 in every software frame (none left out), `fullRange` true, no frame late in the
+paced runs. Each claim failed once with the code it checks broken: five page mutants, eight of the reading's (`hwclip_test.py`).
+Not tested: a phone, a hardware decoder, the device log's lines (made-up in the test), `adb`, an RGB frame's luma (software gives
+`I420`).
 

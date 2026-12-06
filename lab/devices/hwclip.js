@@ -49,13 +49,14 @@ function judge(got, want) {
  */
 function judgeRound(form, runs, source) {
   const chroma = (f) => (MUTATE === "chroma" && Number.isInteger(f?.chroma) ? f.chroma + 1 : f?.chroma);
-  const reference = runs[1].frames;
+  const reference = runs[1];
   return runs.map(({ row, frames }, k) => {
+    if (form === "V") row.referenceArm = reference.row.acceleration;
     row.frames = frames.map(({ luma, ...f }) => {
       const out = { ...f, chroma: chroma(f) };
-      if (!luma || (form === "V" && k === 1)) return out;
+      if (!luma || (form === "V" && runs[k] === reference)) return out;
       if (form === "L") return { ...out, judged: true, ...judge(luma, source[f.i]) };
-      const ref = reference[f.i];
+      const ref = reference.frames[f.i];
       if (!ref?.luma || chroma(ref) !== 0) return { ...out, judged: false, referenceChroma: ref?.luma ? chroma(ref) : "missing" };
       return { ...out, judged: true, ...judge(luma, ref.luma) };
     });

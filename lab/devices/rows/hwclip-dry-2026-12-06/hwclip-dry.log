@@ -1,0 +1,62 @@
+uscine_crc1: 21 frames 552x421x1, 8-bit stored, range 0..255
+uscine_crc2: 25 frames 552x421x1, 8-bit stored, range 0..255
+uscine_crc3: 28 frames 552x421x1, 8-bit stored, range 0..255
+?mutate first: every judged frame must read not exact before the run counts
+  uscine_crc1 L round 1/1, battery None °C
+  uscine_crc1 V round 1/1, battery None °C
+L: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 0/0 judged exact, 0 not judged, 0/0 late (0 fed late), formats [], decoders [], decode ms {'n': 0}, first {'n': 0}, colour ['null']
+  software arm: 2 runs, 0/42 judged exact, 0 not judged, 1/124 late (1 fed late), formats ['I420'], decoders [], decode ms {'median': 8.5, 'low': 6.6, 'high': 12.8, 'n': 40}, first {'median': 11.8, 'low': 11.8, 'high': 11.9, 'n': 2}, colour ['{"fullRange": true, "matrix": null, "primaries": null, "transfer": null}']
+V: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 0/0 judged exact, 0 not judged, 0/0 late (0 fed late), formats [], decoders [], decode ms {'n': 0}, first {'n': 0}, colour ['null']
+  software arm: 2 runs, 0/21 judged exact, 0 not judged, 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.5, 'low': 0.8, 'high': 5.1, 'n': 40}, first {'median': 6.3, 'low': 6.2, 'high': 6.4, 'n': 2}, colour ['{"fullRange": true, "matrix": null, "primaries": null, "transfer": null}']
+PASS every form ran, with no page error
+PASS ?mutate=plane: every judged frame not exact
+  uscine_crc1 L round 1/1, battery None °C
+  uscine_crc1 V round 1/1, battery None °C
+L: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 42/42 judged exact, 0 not judged, 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 10.0, 'low': 7.7, 'high': 14.2, 'n': 40}, first {'median': 10.0, 'low': 9.8, 'high': 10.2, 'n': 2}, colour ['{"fullRange": true, "matrix": null, "primaries": null, "transfer": null}']
+  software arm: 2 runs, 42/42 judged exact, 0 not judged, 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 9.5, 'low': 6.3, 'high': 15.2, 'n': 40}, first {'median': 11.1, 'low': 9.9, 'high': 12.3, 'n': 2}, colour ['{"fullRange": true, "matrix": null, "primaries": null, "transfer": null}']
+V: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 0/0 judged exact, 42 not judged, 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.9, 'low': 0.8, 'high': 5.8, 'n': 40}, first {'median': 6.5, 'low': 6.1, 'high': 6.9, 'n': 2}, colour ['{"fullRange": true, "matrix": null, "primaries": null, "transfer": null}']
+  software arm: 2 runs, 0/0 judged exact, 21 not judged, 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.7, 'low': 0.9, 'high': 5.1, 'n': 40}, first {'median': 5.7, 'low': 5.3, 'high': 6.1, 'n': 2}, colour ['{"fullRange": true, "matrix": null, "primaries": null, "transfer": null}']
+PASS every form ran, with no page error
+PASS ?mutate=chroma: no V frame judged, so V is unresolved
+  uscine_crc1 L round 1/2, battery None °C
+  uscine_crc1 L round 2/2, battery None °C
+  uscine_crc1 V round 1/2, battery None °C
+  uscine_crc1 V round 2/2, battery None °C
+  uscine_crc2 L round 1/2, battery None °C
+  uscine_crc2 L round 2/2, battery None °C
+  uscine_crc2 V round 1/2, battery None °C
+  uscine_crc2 V round 2/2, battery None °C
+  uscine_crc3 L round 1/2, battery None °C
+  uscine_crc3 L round 2/2, battery None °C
+  uscine_crc3 V round 1/2, battery None °C
+  uscine_crc3 V round 2/2, battery None °C
+L: no hardware round (0 of 6 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 12 runs, 296/296 judged exact, 0 not judged, 0/876 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 9.5, 'low': 6.1, 'high': 15.8, 'n': 284}, first {'median': 10.5, 'low': 7.5, 'high': 12.4, 'n': 12}, colour ['{"fullRange": true, "matrix": null, "primaries": null, "transfer": null}']
+  software arm: 12 runs, 296/296 judged exact, 0 not judged, 0/876 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 8.8, 'low': 6, 'high': 13.5, 'n': 284}, first {'median': 9.8, 'low': 8.6, 'high': 10.4, 'n': 12}, colour ['{"fullRange": true, "matrix": null, "primaries": null, "transfer": null}']
+V: no hardware round (0 of 6 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 12 runs, 296/296 judged exact, 0 not judged, 0/876 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.6, 'low': 0.7, 'high': 8, 'n': 284}, first {'median': 6.3, 'low': 5.4, 'high': 10.1, 'n': 12}, colour ['{"fullRange": true, "matrix": null, "primaries": null, "transfer": null}']
+  software arm: 12 runs, 148/148 judged exact, 0 not judged, 0/876 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.5, 'low': 0.7, 'high': 9.2, 'n': 284}, first {'median': 6.1, 'low': 5.3, 'high': 9.3, 'n': 12}, colour ['{"fullRange": true, "matrix": null, "primaries": null, "transfer": null}']
+PASS every form ran, with no page error
+PASS every frame of both forms judged and exact
+PASS V's chroma read neutral in every software frame
+PASS V's reference is a software run
+  uscine_crc1 L round 1/1, battery None °C
+  uscine_crc1 V round 1/1, battery None °C
+  uscine_crc2 L round 1/1, battery None °C
+  uscine_crc2 V round 1/1, battery None °C
+  uscine_crc3 L round 1/1, battery None °C
+  uscine_crc3 V round 1/1, battery None °C
+L: no hardware round (0 of 3 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 6 runs, 0/0 judged exact, 0 not judged, 0/0 late (0 fed late), formats [], decoders [], decode ms {'n': 0}, first {'n': 0}, colour ['null']
+  software arm: 6 runs, 148/148 judged exact, 0 not judged, 0/438 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 9.1, 'low': 6.2, 'high': 15.4, 'n': 142}, first {'median': 11.8, 'low': 9.8, 'high': 14.3, 'n': 6}, colour ['{"fullRange": true, "matrix": null, "primaries": null, "transfer": null}']
+V: no hardware round (0 of 3 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 6 runs, 0/0 judged exact, 0 not judged, 0/0 late (0 fed late), formats [], decoders [], decode ms {'n': 0}, first {'n': 0}, colour ['null']
+  software arm: 6 runs, 74/74 judged exact, 0 not judged, 0/438 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.6, 'low': 0.7, 'high': 6, 'n': 142}, first {'median': 6.5, 'low': 5.3, 'high': 7.5, 'n': 6}, colour ['{"fullRange": true, "matrix": null, "primaries": null, "transfer": null}']
+PASS every form ran, with no page error
+PASS the prefer-hardware arm recorded on every run
+dry run green: software only, no device; the run's summary in $OUT/run/summary.json
+EXIT 0
