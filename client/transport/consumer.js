@@ -27,7 +27,6 @@ export class DownloaderClient {
   #resumedAt = [];
   /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
   #cached = { ahead: 0, decoded: 0, waitingPeak: 0 };
-  #recycledAt = [];
   /** The frames the downloader's cache holds, by index, as it tells them: those an earlier visit left, then each kept or dropped. */
   kept = new Set();
   #triggers = new AbortController();
@@ -92,7 +91,6 @@ export class DownloaderClient {
     if (m.kind === "uncached") return void this.kept.delete(m.index);
     if (m.kind === "metrics") return void this.#metrics.shift()?.({ ...m, cached: { ...this.#cached } });
     if (m.kind === "resumed") return void this.#resumedAt.push(now());
-    if (m.kind === "recycled") return void this.#recycledAt.push(now());
     if (m.kind === "failed") {
       // A failure before `started` is the start itself failing: connect must reject, not hang.
       if (!this.#started) return void this.#rejectReady(new Error(`the downloader failed to start: ${m.reason}`));
@@ -191,7 +189,7 @@ export class DownloaderClient {
   }
 
   stats() {
-    return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], exact: structuredClone(this.#exact), cached: { ...this.#cached } };
+    return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], exact: structuredClone(this.#exact), cached: { ...this.#cached } };
   }
 
   /** For `?metrics=1`: the session's own counters (null where the browser keeps none), `arrivals`, and `cached`. */

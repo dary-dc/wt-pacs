@@ -49,11 +49,8 @@ let stall = null;
 /** When the owed work last went on the wire, and the silence after it that condemns the session. */
 let issuedAt = 0;
 let quietMs = 0;
-/** Envelope bytes the live session has delivered, and the dial of its replacement once one is under way. */
-let sessionBytes = 0;
 /** When the last frame's bytes, any frame's, were all here: a frame's wire time starts at its ask or there, the later. */
 let lastByteAt = 0;
-let recycling = null;
 /** Set by `close`: a dial that opens after it is closed, not adopted. */
 let closed = false;
 
@@ -239,12 +236,10 @@ function arrived(index, frame) {
   redials = 0;
   wanted.delete(index);
   watch();
-  sessionBytes += frame.bytes.length + 8;
   arrivals.bytes += frame.bytes.length;
   arrivals.frames += 1;
   const since = lastByteAt;
   lastByteAt = now();
-  if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) recycling ??= recycle().finally(() => { recycling = null; });
   if (!cfg.levels) return landed(index, frame, since);
   const F = cfg.levels.frames;
   if (index >= F) return prefixes.has(index - F) ? landed(index, joined(index - F, frame), since) : void parked.set(index - F, frame);
@@ -596,19 +591,6 @@ function retire() {
   session.close();
 }
 
-/** A session swapped for its replacement before a byte budget runs out, the replacement dialled
- *  while the old one still delivers. docs/ARCHITECTURE.md §Recycling before the stall */
-async function recycle() {
-  const ep = epoch;
-  const next = await openSession(null).catch(() => null);
-  if (!next || ep !== epoch || resuming || !session) return void next?.close();
-  retire();
-  adopt(next);
-  reaskOwed();
-  issueFill();
-  toConsumer({ kind: "recycled" });
-}
-
 /** A new session, then exactly what the records still owe: nothing that arrived is asked twice. */
 async function resume() {
   clearTimeout(stall);
@@ -804,7 +786,6 @@ async function openSession(opening) {
 
 function adopt(next) {
   session = next;
-  sessionBytes = 0;
   issuedAt = performance.now();
   // A fill riding the dial goes on the wire with it, so its silence is watched from here.
   watch();
