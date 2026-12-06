@@ -789,12 +789,55 @@ this load, which only a decoded view frame reveals (on a phone the view's 4:0:0 
 
 **What a page can read at the start, sourced.**
 
-* **WebTransport's own statistics**: absent in Chromium, so on the round's Android phone (an iPhone's Safari has them:
-  the same BCD line reads `safari "26.4"`, *source*, `report-plan.md` §1.2; untested here). "BCD `api.WebTransport.getStats`: chrome false"
-  and "Chromium has no `getStats` on WebTransport (headless 141 and Chrome alike)"
-  (`docs/client/evidence/report-plan.md` §1.2, *measured* there); the client's code says the same (`client/transport/ts/session.ts`:
-  "Firefox, not Chromium 158"). Where it exists, `estimatedSendRate` is the client's *send* rate, not the download's
-  (*theory* from its name and §WebTransportConnectionStats' list).
+* **WebTransport's own statistics** (*corrected 2026-12-06*, WT-STATS-ENGINES, `claude/work-ledger:docs/queue/WT-STATS-ENGINES.md`;
+  this bullet read "absent in Chromium, so on the round's Android phone (an iPhone's Safari has them …)", from
+  `report-plan.md` §1.2's BCD line and Chromium 141 and 158). Per engine, *source* unless marked:
+  * **The draft** (W3C WebTransport Editor's Draft, 4 December 2026, sha256 `f06783e0ee68`) defines
+    `bytesSent`, `bytesSentOverhead`, `bytesAcknowledged`, `packetsSent`, `bytesLost`, `packetsLost`, `bytesReceived`,
+    `packetsReceived`, `smoothedRtt`, `rttVariation`, `minRtt`, `required WebTransportDatagramStats datagrams`,
+    `unsigned long long? estimatedSendRate = null` and `boolean atSendCapacity = false`. Its only rate is the send
+    side's: "The estimated rate at which queued data will be sent by the user agent, in bits per second. … calculated
+    by the congestion control algorithm". `bytesReceived` is a counter: "The number of total bytes received on the
+    underlying connection, including duplicate data for streams." No member is a receive rate.
+  * **Chromium**: `getStats()` sits behind `RuntimeEnabled=WebTransportStats` (`web_transport.idl`), which is
+    `status: "experimental"` at the stable tag `159.0.8154.59` (`runtime_enabled_features.json5`, sha256 `7daf2ef02667`)
+    and `status: "stable"` at the beta tag `160.0.8195.6` (`19fc8c73b15d`) and at `main` (`9897a8128f6e`). Today's
+    stable is 159 (Android `159.0.8154.58`, desktop `159.0.8154.59`, from 2026-12-02, chromiumdash's Stable channel),
+    so the method is absent there unless a flag turns it on; 160's stable date is 2027-01-05 (chromiumdash's schedule).
+    BCD now reads `getStats` chrome `"160"`. What 160 fills (`web_transport.cc` at `160.0.8195.6`, sha256 `a4d0a6b49003`,
+    `ConvertStatsFromMojom`): `minRtt`, `smoothedRtt` and `rttVariation` once QUIC has a sample ("QUIC initializes min_rtt
+    to zero until it has a valid RTT sample."), `estimatedSendRate` when above 0, and the four datagram counts; no byte
+    or packet count. Its dictionary (`web_transport_connection_stats.idl`, `932755c82749`) declares only those members.
+  * **Firefox** (Gecko `main`): the full draft dictionary (`dom/webidl/WebTransport.webidl`, `e8c202b6a532`), filled by
+    `dom/webtransport/api/WebTransport.cpp` (`2773818cd42b`) with every member but `bytesSentOverhead` ("neqo does not
+    expose separately … omitted rather than reported as 0"); `bytesSent` "maps to neqo's bytes_tx (total wire bytes
+    including QUIC framing and retransmissions)". Today's release is 161.0.1 (`product-details.mozilla.org`).
+  * **WebKit** (`main`): `getStats()` is declared (`WebTransport.idl`), but its dictionary keeps two counters
+    ("// Commented members are not supported.", `WebTransportConnectionStats.idl`, `64214160befe`): `bytesSent` and
+    `bytesReceived`, summed over the session's streams and datagrams in `NetworkTransportSession.cpp` (`93d808f4f6d2`),
+    application bytes, no RTT and no rate. What a shipping Safari fills is not read (BCD `safari "26.4"`); untested.
+  * **Measured** (`lab/wt-stats/probe.py`, rows `preview-run/wt-stats/rows-2026-12-06*.json`; the dev `series-server`
+    on loopback, the 3-frame smoke fixture, one load an engine, headless): `getStats` is not a function on Chrome for
+    Testing 158.0.8127.88 and 159.0.8154.33, is one on 159 with `--enable-blink-features=WebTransportStats`, and on
+    160.0.8195.7, which returns at `ready` `minRtt`, `smoothedRtt`, `rttVariation`, `estimatedSendRate` (306 Mbit/s
+    before the page had sent a frame's ask: the client's own send estimate) and `datagrams`, no byte count; Firefox
+    161.0.1 returns every member but `bytesSentOverhead`, `bytesReceived` 7 534 at `ready` (the handshake and settings).
+    WebKit is not in the container with WebTransport (`docs/decode/engines.md` §Measured 7).
+  * **So**: no engine has a receive rate. The one start reading that sees this session is its round trip (`minRtt` at
+    `ready`, Chromium from 160 and Firefox): a delay, like the metadata fetch's time below, not the bottleneck's rate.
+    A rate from `bytesReceived` (Firefox, WebKit) needs bytes already arriving, the switch's reading, not the start's.
+    The client's `link()` (`client/transport/ts/session.ts`, "Firefox, not Chromium 158") reads `packetsSent` and
+    `packetsLost`, which Chromium 160 leaves absent (read from the code; nothing built here).
+* **Whether a session survives a network change, per engine** (*source*; a code path's absence, no device tried).
+  Chromium: `net/quic/dedicated_web_transport_http3_client.cc` at `159.0.8154.59`, `160.0.8195.6` and `main`
+  (sha256 `13f494746974`, `a78377e91093`, `c0e67ce74072`) names no migration or network-change symbol, as
+  `docs/ARCHITECTURE.md` §Session survival read it before; its `WebTransportOptions` at 159 has no pooling member.
+  Firefox: no client migration call in `netwerk/socket/neqo_glue/src/lib.rs` (`f670aee626e1`, `migrat` only in error
+  names) or `Http3Session.cpp` (`55e0a986aa1d`); on a network change the connection manager marks connections to
+  verify traffic and prunes the silent ones after a timeout ("Default: 5000 milliseconds", `nsHttpConnectionMgr.cpp`,
+  `06bd22feb29d`); whether that reaches a WebTransport session is not read. WebKit: the session is a Network.framework
+  connection group (`NetworkTransportSessionCocoa.mm`, `5671df35d4b5`), which sets no migration option; the framework's
+  own behaviour is not readable from source. So the application's re-dial stays the only survival relied on.
 * **The Network Information API** (WICG draft, sha256 `0e287090317b`, the same draft `transport-conclusions.md` cites):
   "The downlink attribute represents the effective bandwidth estimate in megabits per second, rounded to nearest
   multiple of 25 kilobits per second, and is based on recently observed application layer throughput across recently
@@ -821,7 +864,7 @@ this load, which only a decoded view frame reveals (on a phone the view's 4:0:0 
   *quinn's BBR against BBRv3*), not a delivery rate. The page asks for the series it wants, so a server-side choice is a
   wire change (the server telling the page, or choosing for it).
 
-None of the four reads *d*_V, the other half of the ratio.
+None of the start readings above reads *d*_V, the other half of the ratio.
 
 ### 13.4 What the reader sees
 
@@ -834,7 +877,7 @@ where R is faster it is also the picture further from what the reader ends on: s
 
 **No link rule.** Its ceiling is one cell (the one volume about 2× a phone, on a fast link) and, at the faster pack,
 139 ms on the first picture and 152–344 ms on the pinned set (*derived*, pixel to ratio basis); the readings a phone's browser has cannot place
-the crossover (`downlink` capped at 10 Mbit/s, no `getStats`, slow start's first bytes, and nothing reads the decode);
+the crossover (`downlink` capped at 10 Mbit/s, no receive rate in any engine's `getStats` (*corrected 2026-12-06*, WT-STATS-ENGINES: this read "no `getStats`"; Chromium has it from 160, §13.3), slow start's first bytes, and nothing reads the decode);
 a switch spends most of the gain detecting it. **The view stays the first picture on phones**, as §12's verdict already
 reads ("the view where R would apply, until a phone"). With it, a proposal the owner is made aware of (Amendment 23,
 not a decision): if the phone round below ties or favours V, the level path (`?delivery=level`: `viewer.js`'s level
@@ -844,6 +887,10 @@ candidate for removal, by a commit, history keeping it.
 Scope: PREVIEW-RUN's fixtures (three DBT volumes of one dataset, one of them about 2× a phone; a lossy-sourced 512 × 512
 clip), one 4-core cloud container, SwiftShader, headless Chromium 158, a userspace relay, assumed screens; the faster
 pack's effect *derived* from a host measurement at G 1, not timed in these cells; no phone.
+
+*2026-12-06, WT-STATS-ENGINES*: the engines' `getStats` re-read (§13.3) does not move this verdict. Chromium has the
+method from 160 (stable 2027-01-05), but no engine reports a receive rate; what 160 adds at the start is the session's
+round trip, a delay that can at most separate near from far as the metadata fetch's time already may (§13.6).
 
 ### 13.6 The phone round's cell, pre-registered (not run; **local**, the owner's phone and a host)
 
@@ -865,7 +912,7 @@ public address.
 * **Arms and order**: V, V′, R; a Williams order for three (`lab/order.mjs`, six sequences), 12 rounds a link.
 * **Clocks**: PREVIEW-RUN's *first* and *viewable* (§3, §10.1), *w* 15. Recorded per load also: the metadata fetch's
   time (the page's own clock, before the first ask of a series: the one start reading of this session),
-  `navigator.connection` (`type`, `effectiveType`, `rtt`, `downlink`: description only, they omit this host), the first view frame's decode, the first
+  `navigator.connection` (`type`, `effectiveType`, `rtt`, `downlink`: description only, they omit this host), `getStats()` at `ready` where the phone's Chrome has it (from 160, §13.3; description only, added 2026-12-06 before any run), the first view frame's decode, the first
   group's arrival, `PathStats` at session end, the phone's temperature where `adb` gives it.
 * **Predictions** (*theory*): Wi-Fi near, R ÷ V *viewable* below 1 only if the phone's view decode exceeds the prefixes'
   wire time (*G* above 8·*ℓ*·*b* ÷ *d*_V for the phone's *d*_V: at least ~175 Mbit/s at the faster pack, §13.2,
