@@ -587,8 +587,10 @@ a 60 or 300 s outage during the fill leaves 40 of 50 slices blank for the sessio
 measured); a handover noticed at 3.06 s with nothing lost; a frozen page one re-dial at unfreeze, nothing lost; headless
 Chromium, loopback, a synthetic HTJ2K series ([`../phone-rows/raw/survival-loopback-2026-12-06/`](../phone-rows/raw/survival-loopback-2026-12-06/README.md)).
 Reviewed 2026-12-06 (SURVIVAL-KIT-REVIEW, `claude/work-ledger:docs/queue/SURVIVAL-KIT-REVIEW.md`): O 60 s rerun, the same 40 of 50;
-one blocker, a void run never run again. Owed: SURVIVAL-KIT-FIX and its review; the defect's fix (OUTAGE-WITHHELD-FIX); then the
-phone's run (local, a host).
+one blocker, a void run never run again. Fixed 2026-12-06 (SURVIVAL-KIT-FIX, `8c36c1eb3`, `24ac42f9c`): a run not ok, or with
+nothing owed at t0 in a cell triggered by a frame count, is run again; tested, five mutants killed; the loopback README's dial read
+corrected in place (a dial into the blackout ends at 4 s; the 28.2 s give-up derived). Owed: its review; the defect's fix
+(OUTAGE-WITHHELD-FIX); then the phone's run (local, a host).
 
 The next round's path, in order:
 
