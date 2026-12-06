@@ -1,10 +1,11 @@
 state: started
-started: 2026-12-06 23:46 UTC
-heartbeat: 2026-12-06 23:46 UTC
+started: 2026-12-06 23:50 UTC
+heartbeat: 2026-12-06 23:50 UTC
 by: jwkCNjDy
-outputs: claude/cache-cold-read (pending)
+outputs: claude/cache-cold-read a4d191f6a (docs/client/evidence/cache-options.md §8, draft)
 
 ## Resume
 
-Claimed. Next: read docs/queue/CACHE-INV-DECODED.md and its evidence page on claude/cache-cold-read, CACHE-COLD-READ's and
-REVISIT-COST's results; write the theory section and the pre-registered protocol on claude/cache-cold-read.
+Draft pushed: claude/cache-cold-read a4d191f6a, cache-options.md §8 (8.1-8.6), four places marked "Sources pending".
+Next: fill them with verbatim sources (reading patterns of DBT/CT readers; decode vs flash-read energy; phone flash
+endurance; the charge counter for the energy cell), then design.md's Open line and docs/lines/client.md, then Result.
