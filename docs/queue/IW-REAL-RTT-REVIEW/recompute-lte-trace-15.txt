@@ -1,0 +1,8 @@
+lte-trace  250 fresh irtt 38   n=13 void=2 med=  279.5 lost=0.00  d=  -1.3 [  -7.2,  +5.4]   -0% wins 7/13
+lte-trace  250 fresh iw 12000  n=15 void=0 med=  284.1 lost=0.00
+lte-trace  250 fresh iw 38400  n=14 void=1 med=  209.2 lost=0.00  d= -71.7 [ -77.7, -68.3]  -25% wins 14/14
+lte-trace  250 push iw 12000   n=15 void=0 med=  211.2 lost=1.00
+lte-trace  250 push iw 38400   n=14 void=1 med=  246.2 lost=0.93  d= +47.2 [ +34.2, +56.5]  +22% wins 1/14
+transport mismatches: 0 rows: 75 voids: 4
+['transport=initial_rtt_ms=38,congestion=cubic-restart', 'transport=initial_rtt_ms=38,congestion=cubic-restart']
+fresh with loss: []

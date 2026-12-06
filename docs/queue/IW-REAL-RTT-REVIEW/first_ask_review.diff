@@ -1,0 +1,61 @@
+--- lab/scripts/first_ask_cells.sh	2026-12-06 13:11:19.387914938 +0000
++++ lab/scripts/first_ask_review.sh	2026-12-06 13:12:21.968771602 +0000
+@@ -35,6 +35,41 @@
+   done
+ }
+ 
++# Review cell: lte-trace 250 kB, push 12 000 against push 38 400, interleaved (AB, BA alternating), each run's
++# server log, loss trace, cc trace and relay drop log kept in $KEEP. SEEDS: "fixed" (relay --seed 1, as run) or "varied" (--seed 1000+round).
++review_cells() {
++  local out="${OUT:?OUT=rows.jsonl}" keep="${KEEP:?}" form=lte-trace kb=250 link rtt i k arm iw seed r raw tag order
++  local traces="${TRACES:-$ROOT/lab/.traces}"
++  link="$(python3 -c "import json,sys; print(' '.join(json.load(open('lab/links/forms.json'))[sys.argv[1]]['args']))" "$form")"
++  link="${link//\{traces\}/$traces} --self-timing"
++  rtt=38
++  mkdir -p "$keep"
++  RAW_MS="$T/raw"
++  for ((i = 0; i < ROUNDS; i++)); do
++    for mode in ${SEEDS:-fixed varied}; do
++      if [[ $mode == fixed ]]; then seed=1; else seed=$((1000 + i)); fi
++      if (( i % 2 )); then order="38400 12000"; else order="12000 38400"; fi
++      for iw in $order; do
++        tag="$mode-r$i-iw$iw"
++        export WTPACS_LOSS_TRACE="$keep/$tag.loss" WTPACS_CC_TRACE="$keep/$tag.cc"
++        r=$(one_round open-push 4 0 "$T/s$kb.sbnd" "$rtt" "--initial-window-bytes $iw" "$link --seed $seed --drop-log $keep/$tag.drops" "--expect-dir $T/f$kb")
++        unset WTPACS_LOSS_TRACE WTPACS_CC_TRACE
++        raw=$(cat "$RAW_MS")
++        sed 's/\x1b\[[0-9;]*m//g' "$T/server.log" | grep -E "session path|transport=" > "$keep/$tag.server" || true
++        python3 - "$out" "$mode" "$seed" "$iw" "$i" "$raw" "$r" <<'PY'
++import json, sys
++out, mode, seed, iw, rnd, raw, r = sys.argv[1:]
++f = r.split(); num = lambda x: None if x in ("-", "nan", "NaN", "void") else float(x)
++open(out, "a").write(json.dumps({"form": "lte-trace", "kb": 250, "seeds": mode, "seed": int(seed), "arm": "push iw " + iw,
++    "round": int(rnd), "ms": num(raw), "void": f[0] == "void", "cwnd": num(f[1]), "sent": num(f[2]), "lost": num(f[3]),
++    "cong": num(f[4])}) + "\n")
++PY
++      done
++    done
++    printf 'round %s done\n' "$i"
++  done
++}
++
+ case "$CELL" in repro) ROUNDS="${2:-5}" ;; *) ROUNDS="${2:-7}" ;; esac
+ WARM="${WARM:-8}"
+ # One cell at a time keeps a turn on the shared box short: SIZES=250 RTTS=80 is one.
+@@ -53,7 +88,7 @@
+ cleanup() { stop_relay; stop_server; rm -rf "$T"; }
+ trap cleanup EXIT
+ 
+-cargo build -q -p series-server -p pack-series
++cargo build -q -p series-server -p pack-series --features series-server/telemetry
+ (cd lab && cargo build -q -p window-harness)
+ BIN="${CARGO_TARGET_DIR:-target}/debug"
+ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$T/key.pem" \
+@@ -497,6 +532,7 @@
+   ceiling) ceiling_cells ;;
+   iwdeep) iwdeep_cells ;;
+   forms) forms_cells ;;
++  review) review_cells ;;
+   repro) repro ;;
+   rebind) rebind_cells ;;
+   idle) idle_cells ;;
