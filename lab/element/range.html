@@ -1,0 +1,122 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>element range</title>
+<video id="v" muted playsinline></video>
+<script type="module">
+// docs/video-containers/evidence/element-colour-match.md §5: each grey form through the element and through WebCodecs, scored in the page.
+const RATE = 32;
+const PROBES = [0, 16, 96, 160, 192, 224, 235, 255];
+const video = document.getElementById("v");
+const bytes = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer());
+
+function scorer(stored, w, h) {
+  const n = w * h, sums = { count: 0, abs: 0, signed: 0, max: 0, off: 0 }, byLevel = PROBES.map(() => new Uint32Array(256));
+  const add = (rgba, k) => {
+    const s = stored.subarray(k * n, (k + 1) * n);
+    for (let i = 0; i < n; i++) {
+      const d = rgba[i * 4 + 1] - s[i];
+      sums.count++; sums.abs += Math.abs(d); sums.signed += d; sums.max = Math.max(sums.max, Math.abs(d)); sums.off += d !== 0;
+      const p = PROBES.indexOf(s[i]);
+      if (p >= 0) byLevel[p][rgba[i * 4 + 1]]++;
+    }
+  };
+  const median = (hist) => { const total = hist.reduce((a, b) => a + b, 0); let acc = 0;
+    for (let v = 0; v < 256; v++) if ((acc += hist[v]) * 2 >= total && total) return v; return null; };
+  const result = () => ({ frames: sums.count / n, max: sums.max, mean: +(sums.abs / sums.count).toFixed(3),
+    bias: +(sums.signed / sums.count).toFixed(3), off: +(sums.off / sums.count).toFixed(4),
+    medians: Object.fromEntries(PROBES.map((p, i) => [p, median(byLevel[i])])) });
+  return { add, result };
+}
+
+async function element(form, meta, codec, stored) {
+  const { width: w, height: h, frames } = meta;
+  const source = new MediaSource();
+  video.src = URL.createObjectURL(source);
+  await new Promise((r) => source.addEventListener("sourceopen", r, { once: true }));
+  const buffer = source.addSourceBuffer(`video/mp4; codecs="${codec}"`);
+  buffer.appendBuffer(await bytes(`/data/${form}.mp4`));
+  await new Promise((r, j) => { buffer.onupdateend = r; buffer.onerror = () => j(new Error("append failed")); });
+  source.endOfStream();
+  if (video.readyState < 2) await new Promise((r, j) => {
+    video.addEventListener("loadeddata", r, { once: true });
+    video.addEventListener("error", () => j(new Error(`video error ${video.error?.code} ${video.error?.message}`)), { once: true });
+  });
+  const ctx = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true });
+  const score = scorer(stored, w, h);
+  let colorSpace = null;
+  for (let k = 0; k < frames; k++) {
+    const seeked = new Promise((r) => video.addEventListener("seeked", r, { once: true }));
+    const shown = new Promise((r) => { const t = setTimeout(r, 1000); video.requestVideoFrameCallback(() => { clearTimeout(t); r(); }); });
+    video.currentTime = (k + 0.5) / RATE;
+    await seeked;
+    await shown;
+    ctx.drawImage(video, 0, 0, w, h);
+    score.add(ctx.getImageData(0, 0, w, h).data, k);
+    if (k === 0 && typeof VideoFrame !== "undefined") {
+      try { const vf = new VideoFrame(video); colorSpace = vf.colorSpace.toJSON(); vf.close(); } catch { /* not offered */ }
+    }
+  }
+  video.removeAttribute("src");
+  video.load();
+  return { ...score.result(), colorSpace };
+}
+
+function units(obu) {
+  const out = [];
+  let at = 0, start = 0;
+  while (at < obu.length) {
+    const header = obu[at], type = (header >> 3) & 15, ext = (header >> 2) & 1;
+    let p = at + 1 + ext, size = 0, shift = 0, b;
+    do { b = obu[p++]; size |= (b & 127) << shift; shift += 7; } while (b & 128);
+    if (type === 2 && at > start) { out.push(obu.subarray(start, at)); start = at; }
+    at = p + size;
+  }
+  out.push(obu.subarray(start));
+  return out;
+}
+
+async function webcodecs(form, meta, codec, stored, colorSpace) {
+  const { width: w, height: h, frames } = meta;
+  if (typeof VideoDecoder === "undefined") throw new Error("VideoDecoder not offered");
+  const ctx = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true });
+  const score = scorer(stored, w, h), copied = scorer(stored, w, h);
+  const decoded = [];
+  let error = null;
+  const decoder = new VideoDecoder({ output: (f) => decoded.push(f), error: (e) => { error = e; } });
+  const config = { codec, codedWidth: w, codedHeight: h, description: await bytes(`/data/${meta.forms[form].coded}.av1c`) };
+  if (colorSpace) config.colorSpace = colorSpace;
+  const support = await VideoDecoder.isConfigSupported(config);
+  if (!support.supported) throw new Error("config not supported");
+  decoder.configure(config);
+  units(await bytes(`/data/${meta.forms[form].coded}.obu`)).forEach((data, k) =>
+    decoder.decode(new EncodedVideoChunk({ type: k % 8 ? "delta" : "key", timestamp: k * 31250, data })));
+  await decoder.flush().catch((e) => { error ??= e; });
+  if (error) throw new Error(`decode: ${error.message ?? error}`);
+  let frameColorSpace = null, copy = "rgba";
+  for (const [k, f] of decoded.entries()) {
+    frameColorSpace ??= { format: f.format, ...f.colorSpace.toJSON() };
+    ctx.drawImage(f, 0, 0, w, h);
+    score.add(ctx.getImageData(0, 0, w, h).data, k);
+    try {
+      const rgba = new Uint8Array(w * h * 4);
+      await f.copyTo(rgba, { format: "RGBA", colorSpace: "srgb" });
+      copied.add(rgba, k);
+    } catch (e) { copy = `not offered: ${e.message}`; }
+    f.close();
+  }
+  decoder.close();
+  return { ...score.result(), copyTo: copy === "rgba" ? copied.result() : copy, colorSpace: frameColorSpace };
+}
+
+globalThis.run = async (form, path) => {
+  const meta = await (await fetch("/data/set.json")).json();
+  const spec = meta.forms[form];
+  const codec = `av01.0.04M.${spec.bits === 8 ? "08" : "10"}`;
+  const stored = await bytes("/data/stored.grey");
+  const space = spec.colr === null ? null : { primaries: "bt709", transfer: "bt709", matrix: "bt709", fullRange: spec.colr };
+  const cells = { element: () => element(form, meta, codec, stored), webcodecs: () => webcodecs(form, meta, codec, stored, null),
+    "webcodecs-colorspace": () => webcodecs(form, meta, codec, stored, space) };
+  try { return { form, path, ...(await cells[path]()) }; } catch (e) { return { form, path, error: String(e.message ?? e) }; }
+};
+globalThis.ready = true;
+</script>
