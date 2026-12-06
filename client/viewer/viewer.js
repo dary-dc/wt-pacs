@@ -1,15 +1,15 @@
 /** The product's page: metadata → fill → exactness → paint, with step, cine and a status line. client/README.md §The viewer */
-import { built } from "/client/decode/wasm-glue.js";
-import { now } from "/client/view/clock.js";
-import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
-import { View } from "/client/view/view.js";
-import { fullScreenOn } from "/client/viewer/fullscreen.js";
-import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
-import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
-import { cacheText, labelOf, losslessAskable, lastError, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
-import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
-import { touchOn } from "/client/viewer/touch.js";
-import { choice, choose, deviceOf, download, offered, reportOf, send, shownAt, softwareRenderer } from "/client/viewer/visit-report.js";
+import { built } from "../decode/wasm-glue.js";
+import { now } from "../view/clock.js";
+import { FIT, memoryWindow, wantFrom } from "../view/controller.js";
+import { View } from "../view/view.js";
+import { fullScreenOn } from "./fullscreen.js";
+import { cacheOf, checkDial, dialOf } from "./dial-link.js";
+import { checkPair, deliveryOf, levelOn, pairOf } from "./pair.js";
+import { cacheText, labelOf, losslessAskable, lastError, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "./screen.js";
+import { RANGE_KEYS, sliceSlider } from "./slider.js";
+import { touchOn } from "./touch.js";
+import { choice, choose, deviceOf, download, offered, reportOf, send, shownAt, softwareRenderer } from "./visit-report.js";
 
 const q = new URLSearchParams(location.search);
 const canvas = document.getElementById("view");
@@ -287,7 +287,7 @@ if (q.get("metrics") === "1") {
 }
 
 // `?strip=1`: the window live; off, its module is not even loaded.
-if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), countsEl, barEl, view));
+if (q.get("strip") === "1") import("./strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), countsEl, barEl, view));
 
 /** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
 async function connectExact() {

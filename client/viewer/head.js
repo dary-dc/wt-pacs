@@ -1,6 +1,8 @@
 // The page's lab parameters load from lab/, which only the dev host serves: client/README.md §The viewer.
 // The metadata names the codec: only that codec's modules and WASM are fetched ahead (lab/page-open/codec.html).
 {
+  // Relative to this script, so a page that names its code under a build key loads all of it under that key: deploy/README.md.
+  const at = (p) => new URL(p, document.currentScript.src).pathname;
   const q = new URLSearchParams(location.search);
   const asked = ["opts", "wt", "hash", "metadata", "post", "origin", "busy", "cine", "check", "deadline", "mutate", "trace", "settle", "after"].filter((k) => q.has(k));
   // `?series=<id>`, one of several series on this host, else the one it serves: client/README.md §The viewer, *Several series*.
@@ -23,9 +25,9 @@
   };
   // `?client=`, else the transport file, names the client; its module is the first file, TS's preloaded by the HTML. docs/CLIENTS.md §Choosing the client
   const CLIENTS = {
-    ts: ["/client/transport/ts/dist/session.js"],
-    ws: ["/client/transport/ts/dist/ws-session.js"],
-    wasm: ["/client/transport/wasm/session-adapter.js", "/client/transport/wasm/pkg/transport_wasm.js", "/client/transport/wasm/pkg/transport_wasm_bg.wasm"],
+    ts: [at("../transport/ts/dist/session.js")],
+    ws: [at("../transport/ts/dist/ws-session.js")],
+    wasm: [at("../transport/wasm/session-adapter.js"), at("../transport/wasm/pkg/transport_wasm.js"), at("../transport/wasm/pkg/transport_wasm_bg.wasm")],
   };
   globalThis.viewerTransportFile = globalThis.viewerLab.then((lab) => lab.transport ?? fetch(viewerSeries.transport).then((r) => {
     if (!r.ok) throw new Error(`refused: ${r.url} answered ${r.status}`);
@@ -42,7 +44,7 @@
     return { ...t, client, module: CLIENTS[client][0] };
   });
   const preloadCodec = (m) => {
-    const dec = "/client/decode";
+    const dec = at("../decode");
     const av1 = m.codec === "av1";
     const name = av1 ? "dav1d" : "openjph";
     const modules = av1 ? ["av1.js", "av1-payload.js", "av1-frame.js", "av1-dav1d.js", "av1-webcodecs.js", "av1-probe.js"] : ["htj2k.js"];
