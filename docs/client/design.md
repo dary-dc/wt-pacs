@@ -166,7 +166,9 @@ third fix round (the owner's yes, 2026-11-16), run 2026-11-18/19 and judged (§9
 engine; OPFS sync and async pass every read, reopen and write-rate cell (async not Firefox's reopen at 512²), held back
 by a PSS bar at 512² the rig cannot resolve; one more interleaved run owed (§10.4). *Answered for this release, 2026-12-01*
 (the decided row above): coded bytes in OPFS, in the downloader; decoded frames stay open per device
-([`cache-plan.md`](evidence/cache-plan.md) §11.7).
+([`cache-plan.md`](evidence/cache-plan.md) §11.7). *2026-12-06, measured on one cloud host:* a decoded `dbts_b1` frame's
+first read from disk in a new process, with its check, takes ~26 ms against ~97 ms to decode its view again, so reads
+pay there; the phone's writes still fall behind its decoders, so coded only stands ([`cache-options.md`](evidence/cache-options.md) §7).
 
 **What the cache leaves on a device.** Bare pixels, protected only by the device's disk encryption; a default per
 device kind, or a policy the deployment sets? ([`what-the-cache-leaves-on-a-device.md`](evidence/what-the-cache-leaves-on-a-device.md)). The owner's.

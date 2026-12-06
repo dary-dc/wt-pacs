@@ -140,3 +140,22 @@ session's to change, or not:
   converter and reaches a fatal `NOTREACHED()`, which crashes the renderer (§3 there; not reproduced: 141 is not in
   the container). If so it is not a hang, a worker cannot contain it, and the harness should record a page crash
   as that cell's outcome and run it last.
+
+## The cold read
+
+A decoded `dbts_b1` frame (17 039 360 B) read back from the product's store in a new browser process, against its
+reads after: `coldread.html`, `coldread.js` (the store is `client/transport/cache.js`). Its protocol, its cloud run
+and what it decides: [`../../docs/client/evidence/cache-options.md`](../../docs/client/evidence/cache-options.md) §7.
+On the cloud host `lab/opfs-cache/cold-read/run.mjs` drives it; on a phone, the kit's host and these commands, a
+round at a time (`R` the round):
+
+```bash
+DEVICES_TOKEN=TOKEN python3 lab/devices/collector.py --studies S --wt W --out OUT --host 127.0.0.1 --port 8443 &
+adb reverse tcp:8443 tcp:8443                               # then http://localhost:8443/?t=TOKEN once, on the phone
+page() { adb shell am start -a android.intent.action.VIEW -d "http://localhost:8443/lab/devices/coldread.html?$1" com.android.chrome; }
+page "phase=write&key=c$R&frames=48"                        # wait for "write done"
+adb shell am force-stop com.android.chrome                  # the read below is in a new process
+page "phase=read&key=c$R&round=$R"                          # wait for "read done"; even rounds before the flash, odd after
+for f in a b; do adb shell "cd /data/local/tmp && dd if=/dev/urandom of=cold-$f bs=1048576 count=17 oflag=direct && dd if=cold-$f of=/dev/null bs=1048576 iflag=direct; rm cold-$f"; done
+python3 lab/opfs-cache/cold-read/summary.py OUT/rows-DATE.jsonl
+```

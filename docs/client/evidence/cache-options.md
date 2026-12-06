@@ -2,7 +2,7 @@
 
 **The question:** where should the client keep frames across a session and across visits, on a phone over lossy
 wireless? **Theory only**, written 2026-11-14 from the specs and the engines' sources listed in §Sources; nothing here
-is built or timed for this question. Every number marked *measured* is quoted from the file it links, with that file's
+is built or timed for this question but §7 (2026-12-06), measured on a cloud host. Every number marked *measured* is quoted from the file it links, with that file's
 fixtures; everything else is *theory* or arithmetic on those numbers.
 
 The cache chosen 2026-10-10 is OPFS with decoded samples and no re-decoding. Its facts are already sourced in
@@ -188,6 +188,105 @@ phone.
 phone, Chrome 157, one series (`dbts_b1-q8-g8`), one evening, software AV1 decode; and a 4-vCPU cloud container
 without a GPU, Chromium and Firefox, warm page cache, synthetic 16-bit series. WebKit is read from source only, as
 are all the IndexedDB and Cache Storage paths. No breast ultrasound cine exists among the fixtures.
+
+## 7 · The cold read of a decoded frame, on a cloud host (2026-12-06)
+
+*Measured and theory, labelled. Protocol and run 2026-12-06 by one session, the protocol written before the armed run,
+not pre-registered by another session.* The question: does reading a decoded `dbts_b1` frame back from the store,
+when it is not in memory, beat decoding it again? Until now only a warm read was known (§3's 22.3 ms for 27.3 MB).
+
+### 7.1 · Where a miss can be forced (sources)
+
+* **The page has no lever.** The File System standard (Living Standard, 19 October 2026) gives a file handle
+  `Promise<File> getFile();` and a sync handle with `read`, `write`, `truncate`, `getSize`, `flush`, `close`, whose only
+  option is `[EnforceRange] unsigned long long at;`: no cache, direct or advice option anywhere in the API.
+* **Nor does Chromium under it.** OPFS files are plain files opened by `base::File`; on POSIX its open flags become
+  `open_flags |= O_RDWR;`, `O_WRONLY`, `O_CREAT | O_TRUNC`, `O_APPEND`, `O_NOFOLLOW`, then
+  `int descriptor = HANDLE_EINTR(open(path.value().c_str(), open_flags, mode));` (`base/files/file_posix.cc`), and no
+  `FLAG_` in `base/files/file.h` maps to `O_DIRECT`. Every OPFS read goes through the OS page cache.
+* **The project's own lever is below the browser**: [`../../adr/disk-access.md`](../../adr/disk-access.md)'s cold cells,
+  "each arm's file is a fresh copy written with `O_DIRECT`, so nothing of it is cached". Here it is applied to the
+  store's files between the browser's two processes (`lab/opfs-cache/cold-read/direct.py`): a fresh inode written and
+  read with `O_DIRECT`, renamed over the frame's file; `mincore(2)` counts its pages before the read. No page cache is
+  evicted. It needs a shell over the browser profile, so it runs on a host we own, not on an unrooted phone (§7.5).
+
+Fetched 2026-12-06, quoted verbatim, markup stripped: the File System standard's rendered page (sha256 `0bf200adc73a`);
+chromium/src at `b796ea3c6876`, `base/files/file_posix.cc` :610–661 (`a93ffbb6f89e`) and `base/files/file.h` :60–90
+(`e4681d26bcba`); the Android 16 CDD page, §8.2 and §2.2.7.4 (`8253fb0b809b`).
+
+### 7.2 · The cell
+
+* **Store**: the product's, `client/transport/cache.js` (`createWritable` a file a frame, its XXH3-64 after the bytes;
+  a read is `getFile().arrayBuffer()` plus the check), written in one Chromium process, read in a new one on the same
+  profile ([`lab/devices/coldread.js`](../../../lab/devices/coldread.js), driver `lab/opfs-cache/cold-read/run.mjs`).
+* **Frames**: 48 a round of `dbts_b1`'s decoded size, 2560 × 3328 × 2 = 17 039 360 B (+ 8 B digest, 4 161 pages), the
+  same for its view and its exact series; pseudo-random contents (a read and an XXH3 do not depend on contents: theory).
+* **Arms**, by frame, rotated each round: **D1**, **D2** the disk-cold copy; **P1**, **P2** the file as written, in the
+  page cache, read first in the new process (*process-cold*). D1/D2 and P1/P2 are the A/A twins; each frame is then
+  read twice more, **a** and **b** in alternating order, a third A/A. 8 rounds, a fresh profile each.
+* **Host**: one cloud container, 4 vCPU Xeon at 2.10 GHz, 15.7 GiB, ext4 on a virtual block device; headless
+  Chromium 158.0.8127.88. **Where it saturates**: reads at once from the page cache give 0.78 GB/s for one, 1.14 for
+  two, 1.15 for four (median of rounds): two readers saturate it; every cell here is one reader. The virtual disk reads
+  a fresh 17 MiB file with `O_DIRECT` at 0.63–1.5 GB/s (`dd`, 9 reads, a repeat no faster): what backs it is not
+  known, so **D is cold for this machine, not for a flash chip**.
+* **Mutant**: 10 ms held inside every first read moved the first read +10.9 ms and the later ones not (3 rounds × 20,
+  `mutant-summary.txt`): killed. Every D file had 0 of 4 161 pages resident before its read, every P file all of them.
+
+### 7.3 · Results (*measured*, [`cold-read-2026-12-06/`](cold-read-2026-12-06/))
+
+| a 17 039 360 B frame, read + XXH3 | ms, median of rounds' medians (range over 8 rounds) |
+| --- | --- |
+| D1 · D2, first read from the disk | 25.8 (24.7–31.5) · 25.9 (25.2–27.7) |
+| P1 · P2, first read in the new process, page cache | 23.2 (20.8–25.8) · 22.4 (19.8–24.6) |
+| a · b, read again | 22.6 (20.1–24.1) · 22.0 (20.8–23.3) |
+| D − P, a round | **+3.4 (1.1–5.8)**, 8 of 8 rounds positive |
+| A/A: D1 − D2 · P1 − P2 · a − b | 0.4 (−2.9–6.0) · 0.9 (−0.9–3.1) · 0.1 (−0.7–1.3) |
+
+384 of 384 reads came back whole and checked. Read: on this host a new process costs nothing (P against a, b: +0.2 ms,
+also in the 8 × 50 run without the D arm, `process-only-summary.txt`), and the disk adds about 3 ms (positive every
+round, within the D twins' widest A/A round): the ~22 ms floor is the browser's own path (blob, copy to the page,
+XXH3 of 17 MB), at ~0.75 GB/s, and the disk's 12–28 ms `dd` read is mostly hidden behind it (*derived*, not traced).
+
+### 7.4 · Against the re-decode, and what moves
+
+| on this kind of host (4-core cloud) | a frame | cold read (D) is |
+| --- | --- | --- |
+| the view, WebCodecs, `dbts_b1` Q 8 G 1 (*measured*, [`../../av1/groups.md`](../../av1/groups.md) §Decode in order, another run) | 97.1 ms mean | **3.7× faster** |
+| the view, dav1d-WASM, the same | 135.0 ms | 5.2× faster |
+| the exact frame, the product's HTJ2K unit (*measured*, [`../../decode/mobile/device-model.md`](../../decode/mobile/device-model.md) R) | 57.1 ms | 2.2× faster |
+
+A decoded store pays only where its writes keep up with the decoders, its reads beat the re-decode, and it can hold
+37× the bytes. So **the second condition holds cold on the cloud host**, with the limit above: a disk whose
+backing is unknown; the decode figures are other runs, not interleaved with this one. Where a store reads slower, the
+break-even, taking the disk read as added to the ~23 ms floor (*derived*, the worst case; here it overlapped): the view
+wins on read at ≥ 17.04 MB / (97.1 − 23) ms ≈ **230 MB/s**, the exact frame at ≥ 17.04 / (57.1 − 23) ≈ **500 MB/s**.
+
+**Phones, theory.** Android 16's CDD, §8.2, for every handheld: "[8.2/H-0-3] MUST ensure a sequential read performance
+of at least 15 MB/s"; for media performance class V: "[8.2/H-1-1] MUST ensure a sequential write performance of at
+least 150 MB/s." and "[8.2/H-1-3] MUST ensure a sequential read performance of at least 250 MB/s." (each "Measured by
+reading a 256MB file using 10MB write buffer", for the read). A class V phone reads 17 MB in ≤ 68 ms past its own
+floor (unmeasured), against 133–135 ms a view decode there: a read could win a revisit. But **the first condition still fails**:
+the class's write floor, 150 MB/s, and the measured phone's 127 MB/s are both under the ~358 MB/s its decoders make
+(*derived*, §3), so most frames are never kept.
+
+**Verdict, scope: one cloud host, one engine, one frame size.** Coded only stays the store's shape on every device:
+the phone fails on writing, not reading; the desktop's case is now cold-measured and costs 37× the bytes and a second
+writer, the owner's call. Nothing here speaks for a laptop's or a phone's own flash.
+
+### 7.5 · The phone's P1, the protocol (*local*, the phone; not run)
+
+An unrooted phone gives no shell over Chrome's profile, so the `O_DIRECT` lever is outside the browser there; the
+read is split into the browser's floor and the flash's rate, both measured on the phone, interleaved by round:
+
+1. The kit's host (`lab/devices/README.md` §The cold read), `adb reverse`, `/?t=TOKEN` once.
+2. Each round r of 6: open `/lab/devices/coldread.html?phase=write&key=c$r&frames=48`; `adb shell am force-stop
+   com.android.chrome`; then, in the order the round's parity gives, (i) open `…?phase=read&key=c$r&round=$r` (first
+   read against a and b, the A/A; 1 and 3 reads at once) and (ii) the flash, in `/data/local/tmp`, two fresh 17 MB
+   files (the A/A) each `dd … oflag=direct` then `dd … iflag=direct`; a `dd` that refuses `direct` is recorded so.
+3. **Read**: the phone's floor is P against a, b; its cold read is that floor + 17.04 MB / the flash's rate (*derived*),
+   against the 133–135 ms view decode and 40.4 ms HTJ2K measured on the phone. A first read over the later ones by more
+   than the a − b spread says part came from flash; equal says the page cache held it.
+4. It cannot change §7.4's verdict while the phone's writes fall behind; it is for the record and for a phone that writes faster.
 
 ## Sources
 
