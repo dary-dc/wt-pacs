@@ -65,7 +65,8 @@ export function summarize(rows) {
 /** The relay's arguments as the README names the link: its rate, the round trip (twice the one-way delay), the queue. */
 export const linkLabel = (link) => {
   const m = /--rate-kbit (\d+) --delay-ms (\d+) --queue-ms (\d+)/.exec(link);
-  return m ? `${m[1] / 1000} Mbit/s, ${2 * m[2]} ms, ${m[3]} ms` : link;
+  const loss = /--loss (\S+)/.exec(link);
+  return m ? `${m[1] / 1000} Mbit/s, ${2 * m[2]} ms, ${m[3]} ms${loss ? `, ${loss[1]} % loss` : ""}` : link;
 };
 
 const fmt = (x) => (x === null || x === undefined ? "–" : x.toFixed(1));
