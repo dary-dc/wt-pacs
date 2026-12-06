@@ -77,7 +77,13 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   "once for each successfully issued certificate, including on subsequent renewals", with "the shell variable
   $RENEWED_LINEAGE" pointing "to the config live subdirectory … containing the new certificates and keys"
   (eff-certbot.readthedocs.io, *User Guide*, `--deploy-hook`, 2026-12-06); an executable in
-  `/etc/letsencrypt/renewal-hooks/deploy` runs as one. A reload drops no page: "Old worker processes, receiving a command
+  `/etc/letsencrypt/renewal-hooks/deploy` runs as one. That folder's hooks run for every certificate the host renews ("any
+  executable files found in … /etc/letsencrypt/renewal-hooks/deploy … will be run as … deploy … hooks"), so the hook does
+  nothing unless "$RENEWED_DOMAINS", "a space-delimited list of renewed certificate domains", names `WT_URL`'s host: another
+  site's renewal leaves wt-pacs' pair alone. Binding the hook to one certificate instead (`certbot reconfigure
+  --deploy-hook`) needs "Certbot v2.3.0 and newer", and Debian 12 ships 2.1.0 (packages.debian.org, `certbot (2.1.0-4)`,
+  2026-12-06). The hook resolves its link, so the README's `ln -s` finds `deploy/.env`. With the deploy down, the pair is
+  copied and the reload fails in certbot's log; the next `up` reads the new pair. A reload drops no page: "Old worker processes, receiving a command
   to shut down, stop accepting new connections and continue to service current requests until all such requests are
   serviced" (nginx.org, *Beginner's Guide*, 2026-12-06). The restart drops every session, and each open page re-dials:
   the new server answered TLS 108–128 ms after the stop began, and the page's next frame arrived exact on the new
@@ -118,7 +124,7 @@ digest its metadata carries, so *exact* is a byte check, not a look.
 * **The page loads, no picture**: the browser's console names the refusal; most often UDP 4433 closed on the path (a
   network that drops UDP), which `?client=ws` works around over TCP.
 * **The old certificate after a renewal**: the hook did not run (`ls -l /etc/letsencrypt/renewal-hooks/deploy`), or
-  ran without `deploy/.env`'s `TLS_DIR`; run `deploy/renew.sh /etc/letsencrypt/live/$DOMAIN` by hand.
+  ran without `deploy/.env`'s `TLS_DIR`, or the certificate does not name `WT_URL`'s host (its log line says so); run `deploy/renew.sh /etc/letsencrypt/live/$DOMAIN` by hand.
 * **A page that runs the previous build's modules** after an update: heuristic caching, below (*What must be preserved
   exactly*); a reload after a tenth of the old build's age, or a private window, shows the new one.
 
