@@ -26,7 +26,7 @@ For the owner, in plain words: GitHub runs the project's checks (the "gate" and 
 the workflow file. The dated release branches, where each release is gathered before it reaches main, were not named, so a
 push there ran nothing ~~and every release was checked only by hand~~ (corrected 2026-12-06 by CI-RELEASE-TRIGGER-FIX: each release
 was checked in CI through its pull request into `main`, event `pull_request`, *measured* by the API's `actions/runs?branch=` at
-05:55 UTC: `claude/release-2026-12-03` 4 runs, 2 success and 2 cancelled; `-04` 3 runs, 2 success and 1 cancelled, PR 493; `-07` 8
+05:47 UTC: `claude/release-2026-12-03` 4 runs, 2 success and 2 cancelled; `-04` 3 runs, 2 success and 1 cancelled, PR 493; `-07` 8
 runs, 2 success, 1 failure and 5 cancelled, PR 494; the control above counted push runs only). Now any branch called
 `claude/release-<something>` runs both checks on every push, which adds a run before a release's pull request exists and a run of
 the branch's own tip, where a pull-request run checks its merge with `main`. I proved it with a throwaway branch of that name: both checks ran and passed in 16 minutes. The four old
