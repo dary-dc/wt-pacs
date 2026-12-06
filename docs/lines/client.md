@@ -146,6 +146,9 @@ on lossy wireless; bit-exact; fill and latency both count.
    and a userspace relay, no phone, nothing above 90 Mbit/s: later real-link runs decide, not this.
 7. From the PCS contract: `sf.jxl` needs a JPEG XL decoder unless the PACS transcodes; G > 1 for AV1 cine is asked
    of the PCS team ([`codecs.md`](codecs.md)).
+8. The decoder copy (2026-12-06, Amendment 24): the faster pack is adopted (FRAME-PACK-DEFAULT); its WASM SIMD form is parked.
+   What the browser-drawn paths keep and lose against our painter, and the copies and memory a frame on the phone:
+   BROWSER-DRAWN, then US-PROTOCOL-COPIES ([`../queue-2026-11-30.md`](../queue-2026-11-30.md) Amendment 24).
 
 ## Decisions (the owner's)
 

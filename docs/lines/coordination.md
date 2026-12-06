@@ -7,7 +7,7 @@ Last verified 2026-12-05 16:30 UTC (§Resume 2026-12-05). The sections from §Go
 
 The workers read these in order, each until its closing time, and take the first due row:
 
-1. `docs/queue-2026-11-30.md`, closes 2026-12-09 23:59 UTC (Amendments 1 to 21; the last is the newest word).
+1. `docs/queue-2026-11-30.md`, closes 2026-12-09 23:59 UTC (Amendments 1 to 24; the last is the newest word).
 2. `docs/queue-2026-12-05.md`, closes 2026-12-09 23:59 UTC; its rows are due from 2026-12-05 00:00, after Amendment 21's and before Amendment 5's.
 
 A new queue file is added here, not to the workers' prompts.
@@ -230,6 +230,7 @@ fixtures), who decided (the owner, or a standing rule). Amendment 23.
 * *Proposed, not merged* (`claude/delete-lab-hooks`, DELETE-LAB-HOOKS): `startOnNeed`, `recycleAtBytes`, `readMin` and `View.tick` deleted (product -123 +7 lines), each one commit; six other lab switches probed and kept with what broke (`docs/client/evidence/lab-hooks.md`). Evidence: the whole gate on the tip, nothing failing, the same 9 skips as the base, perf counts unchanged; each removed test restored and seen to fail or duplicate; nothing timed, one container. Decides: DELETE-LAB-HOOKS-REVIEW, API-V0-OPTIONS, then the owner (two are open owner trade-offs, `recycleAtBytes` the iPhone workaround).
 * *Proposed, not merged* (`claude/delete-fill-cancel` `2bb2bfe76`, DELETE-FILL-CANCEL): the downloader's `fill`, `cancel` and the request generation deleted (product -96 +35 lines; tests ported to `want`, 11 cancel tests deleted); the consumer now drops the after-start index -1 failure by name, which the generation had dropped by accident. Evidence: the whole gate green on the tip, 9 skips by name, the viewer check and the contract rig (TS, WASM, WebSocket) green, perf counts equal to the baseline, 4 of 4 mutants killed; nothing timed, one container, headless Chromium. Shares test files with `claude/delete-lab-hooks` (both from `abc59e2c7`): a merge of both meets conflicts in `downloader.test.mjs` and `dispatch-rig.ts`. Decides: API-V0-OPTIONS, then the owner.
 * *Proposed, not merged* (`claude/manifest-preload`, MANIFEST-PRELOAD): `index.html` preloads the decoder manifest (one line), about one round trip off a cold direct open of a dialling link, a tie on the second open. Evidence: one cell, 12 Williams-interleaved rounds at 40/80/160 ms, an A/A tie (8 rounds), the registered mutant missed (it saved as much: ill-chosen, explained, *derived*); one synthetic 24-frame study, headless Chromium, a 4-core container, 100 Mbit/s no loss. Decided by the standing rule (adopt when no regression) on its branch; the merge is RELEASE-V0-GATHER's after its review.
+* *Parked* (the owner, Amendment 24): the decoder copy's pack in WASM SIMD, FRAME-COPY's leftover; its ceiling is the range pass, a few ms a slice (*theory*, node on a cloud host, not the browser); reopened only if a phone shows the pack in the fill's time. The faster pack (FRAME-PACK-DEFAULT, adopted) stands.
 
 ## How the coordinator works
 
