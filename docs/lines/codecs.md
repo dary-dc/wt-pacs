@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-04 (hardware decode on one screen, the phone's probe on `main`'s path: `../decode/hardware.md` §On one screen, §19); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-06 (the DBT view in a phone's hardware decoder: `../decode/hardware.md` §20); 2026-12-04 (hardware decode on one screen, the phone's probe on `main`'s path: `../decode/hardware.md` §On one screen, §19); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -16,6 +16,11 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **The DBT view in a phone's hardware decoder** (2026-12-06, `claude/hardware-table`, theory and one bytes cell, nothing in the
+  product): [`../decode/hardware.md`](../decode/hardware.md) §20 and `lab/av1/bytes/view-420/`. As 4:2:0 with neutral chroma at
+  10 bits, `dbts_b1`'s Q 8 view costs no bytes and no quality against 4:0:0, chroma neutral in every frame (measured, one volume);
+  level 5.x, not promised on Android; comes back 8-bit and unchecked; the decode-time gain is declared, not decoded. Owed: its
+  review; the phone cell of §20.5 (needs a 10-bit form writer in the clip probe; local, the phone).
 * **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
   [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
   paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no

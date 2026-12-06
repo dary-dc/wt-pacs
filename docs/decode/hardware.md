@@ -33,6 +33,9 @@ another matter: the phone's 10-bit hardware frame reached a WebGL2 `RGBA16F` tex
 (M, §19). **Not known**: any hardware decode on Windows, Linux or a Mac; Safari's 4:0:0; Firefox 160's frame; a
 hardware frame at a view's size (the phone ran 256 × 256 only).
 
+**The DBT view in hardware** (§20, 2026-12-06): as 4:2:0 with neutral chroma at 10 bits it costs no bytes against 4:0:0 (M,
+`dbts_b1`, Q 8); it would come back 8-bit and unchecked; the gain is decode time, declared and not yet decoded at that size.
+
 *Queue row 161, HWDECODE, 2026-10-13. Theory only: nothing built or run, no device touched. One question: **which
 hardware decode paths can serve the diagnostic viewer?** Every choice stays the owner's.*
 
@@ -68,6 +71,8 @@ sources, written out; **(M)** measured: this repository, with its queue row. Not
 16. [What the sources decide](#16-what-the-sources-decide)
 17. [A device probe for the phone round](#17-a-device-probe-for-the-phone-round)
 18. [Review, 2026-11-14](#18-review-2026-11-14)
+19. [The phone's probe, 2026-11-22](#19-the-phones-probe-2026-11-22)
+20. [The DBT view in a phone's hardware decoder, 2026-12-06](#20-the-dbt-view-in-a-phones-hardware-decoder-2026-12-06)
 
 ## 1. What it shows
 
@@ -925,3 +930,152 @@ lossless units (`g8`, `g10`, `g8f`, `g10f` at 16 × 16 and 256 × 256, `ramp10` 
   1969762, "VideoFrame.format reports BGRX for remote-decoded frames and copyTo cannot return YUV planes (Chrome returns
   I420)": `ASSIGNED` (S, the same). So a frame decoded to CPU planes reports its depth from 160, and a frame handed over
   as a texture, a hardware one included, is still `BGRX` (D). Not run on 160.
+
+## 20. The DBT view in a phone's hardware decoder, 2026-12-06
+
+*Theory and one bytes cell, 2026-12-06: nothing built in the
+product, nothing run on a phone. Labels as above, plus **T** theory (reasoning no source or row here checks). The view is a
+preview under window and level, never the exact form, which is HTJ2K (the owner, 2026-12-06).*
+
+**The question.** Can a DBT series' AV1 view be decoded by a phone's hardware decoder, and what would it cost? Worked on
+`dbts_b1` (2560 × 3328, 50 frames, 10-bit stored, 0…1023), the one volume about twice a phone screen, whose view today is
+10-bit 4:0:0 at Q 8, G 1 or G 8 (`scripts/demo-series.sh`).
+
+**In one paragraph.** It could be, on a phone whose codec takes level 5 and with a different coded form, and it would give
+up what makes the view checkable and its window deep. Hardware takes 4:2:0, and the view is 4:0:0, which the Galaxy S23's
+decoder refused at flush (M, §19); recoded as 4:2:0 with neutral chroma at 10 bits it costs no more bytes and no quality
+(−0.04 % to −0.001 %, PSNR within 0.004 dB; M, §20.4). The frame is level 5.x, which Android does not promise and Google's Tensor refuses (S, D, §20.2). What
+comes back is an 8-bit `RGBA` frame, off by one on 30–75 % of samples at 10 bits (M, 256 × 256), so the digest cannot be
+checked and a narrow window shows about a quarter of its levels (D, §20.3). What it could gain is decode time: the phone
+decodes a view frame in software in 122–178 ms; the S23's codec declares a rate that would be about 4 ms a frame, and level
+5.0's floor is 31 ms (D from declarations, not a decode, §20.3). At 256 × 256 hardware was not faster than software (M).
+Energy: not known. Nothing here changes the product; the phone cell of §20.5 is what would.
+
+### 20.1 The form hardware takes
+
+* **4:2:0, not 4:0:0.** Android's codec API names AV1's profiles only as 4:2:0: `AV1ProfileMain8` "AV1 Main profile 4:2:0
+  8-bit", `AV1ProfileMain10` "AV1 Main profile 4:2:0 10-bit" (S, `MediaCodecInfo.java`, §20.6). AV1 itself puts monochrome in
+  Main: "The Main profile supports YUV 4:2:0 or monochrome bitstreams with bit depth equal to 8 or 10" (S, AV1 Annex A).
+  So a phone's codec may take 4:0:0, and nothing in Android's API can say whether it does; the S23's did not (M, §19).
+* **So the view would be recoded as 4:2:0 with neutral chroma at 10 bits**, the GREY420 form taken to the view's depth. The
+  ingest writes 4:2:0 for 8-bit grey only (`--grey8 420`; a 10-bit series stays 4:0:0, `lossy_test.py` on `claude/us-element`).
+  §20.4 codes it in the lab.
+* **8 or 10 bits.** Both are Main (S, above). An 8-bit 4:2:0 view of a 10-bit series would read back exact on the S23 (R = G
+  = B = Y, M at 256 × 256, §19) and so could be checked, at the price of the 10-bit window before it is ever coded (T; not
+  coded here).
+
+### 20.2 The size against AV1's levels and Android's limits
+
+* **Level 5.x.** 2560 × 3328 is 8 519 680 samples. Level 4.1 allows 2 359 296; level 5.0 allows "MaxPicSize 8912896,
+  MaxHSize 8192, MaxVSize 4352" (S, AV1 Annex A's table), under "UpscaledWidth * FrameHeight is less than or equal to
+  MaxPicSize" (S, the same annex). So `dbts_b1`'s view is level 5.0 at the least (D), as `av1-chips.md` §3 found for 8 of 19
+  volumes.
+* **What Android reports.** Android maps `AV1Level5` to `SR = 273715200; FS = 8912896; BR = 30000; D = 8192` (S,
+  `MediaCodecInfo.java`), the spec's numbers, and answers a size with `isSizeSupported(int width, int height)` ("Returns
+  whether a given video size … is supported", S). On the S23 the codec list declares `c2.qti.av1.decoder` from 96 × 96 to
+  8192 × 8192, 138 240 blocks, performance points to 7680 × 4320 at 60 (M, §19): `dbts_b1`'s 33 280 blocks of 16 × 16 are
+  inside (D). Declared, not decoded.
+* **Not every phone.** Google's Tensor (Pixel 6–9) declares 3840 × 2160 and 32 400 blocks, so `dbts_b1` (short side 2560,
+  33 280 blocks) is refused whole (S, D, `av1-chips.md` §3). Android's CDD asks a hardware AV1 decoder for 1080p, and of
+  media performance class V "Main 10, Level 4.1" (S, `av1-chips.md` §1): level 5 is nowhere promised (D).
+* **Chromium checks both before it picks the codec**: `SelectMediaCodec` skips a decoder when "config.level() >
+  info.level" or the frame exceeds `coded_size_max` (S, `av1-chips.md` §3, Chromium `main`, not Chrome 157's tag). So the
+  codec string must carry the stream's level, 5.x (D).
+
+### 20.3 What comes back, and what the view would lose and gain
+
+**Loses** (on the S23, Chrome 157, 256 × 256 units, M §19):
+
+* **Depth.** The hardware frame is `RGBA` at 8 bits a channel, and `copyTo` gives RGB only (M). A 10-bit neutral frame came
+  back off by one on 19 480–49 002 of 65 536 samples a channel (30–75 %, M). Our painter's window today maps all 1 024 source
+  levels; from 8 bits a window *w* source levels wide shows about *w*/4 greys (D, `us-element.md` §2 on `claude/us-element`).
+* **The check.** The view's digest is over its decoded samples (§16, amendment 1); no sample of a 10-bit hardware frame reads
+  as Y, so no frame could be checked (D). Only the 8-bit form of §20.1 keeps one, through the `RGBA` read-back by the form's
+  arithmetic (R = Y, M at 256 × 256; §1's correction of 2026-12-04, which §18.1 predates).
+* **Painting deeper than 8 bits exists, inexact.** The same frame drawn by WebGL2 into an `RGBA16F` texture kept 1 024
+  distinct values, 0 of 65 536 exact, at most 2.61 codes off (M, `ramp10`, §19.1). A display path (§2's definition), not a
+  checked one; headless, in software, every drawn path kept 256 of 1 024 (M, `us-element.md` §2): the phone's hardware path
+  differs, on one phone.
+* **Copies.** An `RGBA` read-back of a `dbts_b1` frame is 34.1 MB against 17.0 MB for today's 10-bit luma plane (D, 4 and 2
+  bytes a sample); drawing the frame without `copyTo` (the first arm `us-element.md` §2 ranks) would avoid both, and
+  the check with them.
+
+**Gains** (decode time; energy not known):
+
+* **Software today**: a `dbts_b1` view frame took 122–178 ms (the opens' means) on each of 3 decoders, rising from 136 to 162
+  ms as the phone warmed (M, `claude/view-feel:docs/phone-rows/view-feel.md` §5.1: one Android phone, Chrome 158, WebCodecs,
+  Q 8 views, 12 rounds). The phone's decoders, not the link, bound it there.
+* **Hardware at the view's size: not measured.** From declarations only: the S23's performance point, 7680 × 4320 at 60, is
+  7 776 000 blocks a second, 234 `dbts_b1` frames a second, 4.3 ms a frame (D, from the device's own list); a decoder that
+  merely meets level 5.0's `MaxDecodeRate` (273 715 200 samples a second, S) does 32 frames a second, 31 ms a frame (D). So
+  ×4 to ×40 faster than software, *if* the declarations hold at this size and nothing else in the path costs more (T).
+* **At 256 × 256, hardware was not faster**: 5.50–8.26 ms a decode after a 36–46 ms first one, against 1.99–7.80 ms in
+  software (M, §19.1). A fixed cost a frame (the hand-off to the codec and back) would weigh less at 130 times the samples
+  (T); only the phone cell shows it.
+* **Energy and heat**: not measured anywhere in this repository and no source read gives a number (not known). The warm
+  phone's slower software decodes (above) are the case where moving decode off the CPU would matter most (T).
+
+### 20.4 The bytes cell: `dbts_b1`'s view as 4:2:0 beside 4:0:0 (M)
+
+*Run 2026-12-06 in one cloud container (4 cores, x86-64), `lab/av1/bytes/view-420/view420.py`; rows in
+[`../../lab/av1/bytes/view-420/rows/dbts_b1-q8-2026-12-06/`](../../lab/av1/bytes/view-420/rows/dbts_b1-q8-2026-12-06/).*
+
+**Settings, both forms alike**: aomenc 3.15.1 (`ingest/tools.sh`), the view's (`ingest.py`'s `lossy_args`): `--good
+--cpu-used=6 --threads=1 --passes=1 --tune=psnr --end-usage=q --cq-level=8 --min-q=8 --max-q=8 --deltaq-mode=0 --aq-mode=0
+--denoise-noise-level=0 --lag-in-frames=0 --auto-alt-ref=0 --profile=0 --bit-depth=10 --input-bit-depth=10`, groups by
+`--kf-max-dist=0` (G 1) or `--kf-min-dist=8 --kf-max-dist=8` (G 8), one encoder run a group. 4:0:0 adds `--monochrome`;
+4:2:0 feeds chroma planes of 512 at full range (`XCOLORRANGE=FULL`) with `--color-primaries=bt709
+--transfer-characteristics=bt709 --matrix-coefficients=bt709`, the ingest's GREY420 form. Every unit decoded by dav1d 1.5.4;
+luma against the source by `lab/av1/metrics/quality.py` (PSNR at peak 1 023, SSIM, e_N ÷ σ over every sample: no window);
+the 4:2:0 chroma read back against 512.
+
+| G | frames | bytes, 4:0:0 | bytes, 4:2:0 | 4:2:0 ÷ 4:0:0 (per frame) | PSNR dB, 4:0:0 · 4:2:0 (median) | SSIM, 4:0:0 · 4:2:0 | e_N ÷ σ, 4:0:0 · 4:2:0 | 4:2:0 chroma off 512 |
+| --- | --: | --: | --: | --- | --- | --- | --- | --- |
+| 1 | 50 | 23 476 974 | 23 468 320 | 0.9996 (0.9905–1.0023) | 51.94 · 51.94 | 0.99450 · 0.99450 | 1.763 · 1.762 | 0 of 50 frames |
+| 8 | 50 | 23 205 924 | 23 205 772 | 1.0000 (0.9965–1.0022) | 52.05 · 52.04 | 0.99467 · 0.99466 | 1.741 · 1.740 | 0 of 50 frames |
+
+* **A tie.** The 4:2:0 form is 0.04 % (G 1) and 0.0007 % (G 8) smaller over the series, each frame within −1 % and +0.23 %;
+  per frame PSNR moves −0.040 to +0.018 dB and SSIM by under 0.00005 (M). The constant chroma planes cost almost nothing, as
+  §14 expected at 8 bits (+0.20–0.23 % there, lossless).
+* **The chroma stayed neutral**: every decoded chroma sample of the 100 frames is 512 (M), so a lossy 10-bit 4:2:0 view
+  keeps R = G = B possible after conversion; `us-element.md` §2's risk (chroma predicted from luma leaving neutral) did not
+  occur at Q 8 on this volume.
+* **The luma is not the same stream**: no frame's luma is identical between the forms, largest difference 69 (G 1) and 114
+  (G 8) codes on some sample (M): the encoder's choices move with the layout, at equal quality.
+* **The rig**: today's form reads 52.05 dB and e_N ÷ σ 1.74 on frame 0 at G 8, the quality study's numbers for `dbts_b1` at Q 8
+  (`claude/preview-vs-preview:docs/client/evidence/preview-vs-preview.md` §12, reproduced).
+
+**Fixtures and limits.** One volume of one dataset (`dbts_b1`, system B), Q 8 only, G 1 and G 8; one encoder at one preset;
+bytes and quality only, no decode timed, no phone, no hardware decoder. The chroma read back is dav1d's, the bitstream's own (S, AV1
+§7.2's decoding process is exact), so a hardware decoder that conforms returns the same planes before its conversion (T).
+*Mutant*: with every frame's V plane fed at 600 (`--mutate`), every one of 50 frames read chroma off 512 (largest 88): the check counts what it claims to.
+
+### 20.5 A phone cell for the clip probe, written, not run
+
+For `claude/us-element:lab/devices/hwclip.sh` (protocol A, `us-element.md` §5 there), on the phone that ran §19, once
+protocol A has run on the clips. **Owed before it can run** (nothing built here): a form writer for 10-bit 4:2:0 neutral
+views (§20.4's encoder, moved into `hwclip.py forms`), and the read's rule at 10 bits.
+
+* **Units**: `dbts_b1`'s view in §20.4's 4:2:0 form, Q 8, G 1 and G 8, all 50 frames; its codec string with the stream's
+  own level (5.0).
+* **Arms**: `prefer-hardware` and `prefer-software`, a fresh decoder each run, A B B A, 8 rounds, as protocol A.
+* **Each frame**: `format`; the time from `decode()` to output, the first decode apart; R against the software run's Y
+  rounded to 8 bits (Y × 255 ÷ 1023, half up), as counts of |Δ| = 0, 1, ≥ 2; on one frame a round, the distinct values a
+  WebGL2 `RGBA16F` texture keeps (§17's `ramp10` read); the device log's codec name per run, as protocol A; the battery's
+  temperature a round. CPU time and memory as protocol A's amendment for copies adds them.
+* **Predictions** (T, before any run): hardware decodes every frame (the size is declared, §20.2); R off by one on 30–75 % of
+  samples, as at 256 × 256; a frame in 4–31 ms against software's 122–178 ms. **Refuted** if the codec refuses the size or
+  level, or hardware is not faster than software at this size.
+* **What it decides**: whether the hardware view is fast enough to be worth an unchecked 8-bit display path for DBT, which is
+  the owner's call (§16); not whether it is exact, which §20.3 already answers no.
+
+### 20.6 Sources (read 2026-12-06)
+
+* AV1 Bitstream & Decoding Process Specification, `github.com/AOMediaCodec/av1-spec` at `5e04f3f75e73`, `annex.a.levels.md`
+  (sha256 `80a54c0423ac`): the Main profile note (line 25), the level table (lines 77–92), the conformance constraints (lines
+  227–244).
+* Android `frameworks/base` at `1cdfff555f4a`, `media/java/android/media/MediaCodecInfo.java` (sha256 `8cf43cec28a0`):
+  `AV1ProfileMain8`, `AV1ProfileMain10` (lines 4512–4528), the AV1 level map (lines 3760–3797; level 5.0 at 3781–3782), `isSizeSupported` (lines
+  2559–2565).
+* Repository: §19 (the S23's probe); `claude/mobile-decode:docs/decode/mobile/av1-chips.md` §1, §3; `claude/us-element:docs/design/us-element.md`
+  §2, §5; `claude/view-feel:docs/phone-rows/view-feel.md` §5.1.
