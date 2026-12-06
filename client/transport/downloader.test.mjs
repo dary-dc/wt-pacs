@@ -923,8 +923,8 @@ async function aKeptKeyframeIsNotAskedAgain() {
 }
 if (built) await aKeptKeyframeIsNotAskedAgain();
 
-/** A `fill` of kept frames asks nothing and dispatches each. Mutant: `addToFill` ignores the cache. */
-async function aFillOfKeptFramesAsksNothing() {
+/** A want of kept frames asks nothing and dispatches each. Mutant: `serveKept` ignores the cache. */
+async function aWantOfKeptFramesAsksNothing() {
   const { w, made, dispatched, ack } = await cacheWorld("fill", await storeHolding([0, 1, 2, 3]));
   await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
   const seen = [];
@@ -936,7 +936,33 @@ async function aFillOfKeptFramesAsksNothing() {
   check(w.fills.length === 0 && w.asks.length === 0, `nothing asked (runs ${JSON.stringify(w.fills)}, asks ${w.asks})`);
   check(seen.join() === "0,1,2,3", `each kept frame dispatched (${seen})`);
 }
-if (built) await aFillOfKeptFramesAsksNothing();
+if (built) await aWantOfKeptFramesAsksNothing();
+
+/**
+ * At G = 8, a want from frame 3 that a decoder had taken on, run only after that decoder is lost, restarts the group
+ * from its keyframe: frames 0-2, kept, are read from the cache and the run asks 3-7 alone. Mutant: `addToFill` ignores
+ * the cache.
+ */
+async function aGroupRestartedReadsItsKeptFrames() {
+  const { w, made, ack } = await cacheWorld("restart", standInRoot(), { groupLength: 8, frameCount: 16, decoders: 2, perDecoder: 8, askDepth: 1 });
+  await onmessage({ data: { kind: "want", indices: [0] } });
+  await tick();
+  for (const i of [0, 1, 2]) w.onFill(frame(i));
+  await tick();
+  for (let k = 0; k < 3; k++) await ack(made[0].finish());
+  await onmessage({ data: { kind: "want", indices: [8] } });
+  await tick();
+  // Frame 8's ask stays owed, so the want from 3, taken on by decoder 0, is not run yet.
+  await onmessage({ data: { kind: "want", indices: [3] } });
+  await tick();
+  made[0].crash();
+  await tick();
+  await w.serveOne();
+  await tick();
+  check(JSON.stringify(w.fills) === "[[0,7],[3,7]]", `the run after the loss asks 3-7 alone (runs ${JSON.stringify(w.fills)})`);
+  check(made[1].decoding.map((m) => m.index).join() === "0,1,2", `0-2 read from the cache and dispatched (${made[1].decoding.map((m) => m.index)})`);
+}
+if (built) await aGroupRestartedReadsItsKeptFrames();
 
 /**
  * Test 3: a decoder lost holding a frame re-dispatches its copy with no ask; at G = 8, a mid-group frame whose
@@ -1512,5 +1538,5 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog: ok");
 process.exit(failed ? 1 : 0);
