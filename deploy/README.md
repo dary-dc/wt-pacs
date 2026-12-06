@@ -636,7 +636,10 @@ server passes.
 
 * **What it proves**: the UDP socket takes datagrams, quinn's endpoint and the accept loop run, a spawned task runs,
   and TLS signs with the served key. `server/tests/probe.rs` stops a real server (SIGSTOP): the probe fails within its
-  timeout and passes once the server resumes (*measured*, one cloud container).
+  timeout and passes once the server resumes (*measured*, one cloud container). In the image (`compose up server`,
+  Docker 29.9.3, 2026-12-06): healthy 4 s after start, with the minted certificate and with a supplied 90-day one;
+  the server stopped by SIGSTOP from the host, unhealthy after 53 s and never restarted; resumed, healthy in 3 s; the
+  server's log unchanged across the probes.
 * **What it misses**: the frame path (store reads, `io_uring`, a session stuck mid-serve), WebTransport's HTTP/3 layer,
   the WebSocket listener, and the port as seen from outside (the published port, a firewall): §The checks from outside.
 * **What it costs** (*derived*): one handshake, a few kB on loopback, and a process start every 2 s; nothing logged.
@@ -646,7 +649,7 @@ server passes.
   restarted even after Docker daemon restarts" (docs.docker.com, *Start containers automatically*, read 2026-12-06); no
   policy names health. Health is "initially starting. Whenever a health check passes, it becomes healthy (whatever
   state it was previously in). After a certain number of consecutive failures, it becomes unhealthy" (*Dockerfile
-  reference*, HEALTHCHECK, same date): here 15 failures, 30 s. Unhealthy shows in `docker compose ps` and holds `web`'s
+  reference*, HEALTHCHECK, same date): here 15 failures, each 2 s after the last one's 1.5 s timeout, 53 s measured. Unhealthy shows in `docker compose ps` and holds `web`'s
   first start, and that is all. A restart needs a watcher; the options, none built: (a) the start script runs the probe
   beside the server and kills it after N failures, so `restart: unless-stopped` brings the container back (no socket,
   a few lines of shell); (b) a host timer that restarts what `docker ps --filter health=unhealthy` lists; (c) a
