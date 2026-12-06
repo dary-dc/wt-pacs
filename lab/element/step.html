@@ -58,8 +58,8 @@ async function move(k, rule) {
 }
 
 function randomFrames(n, seed) {
-  let s = seed;
-  return Array.from({ length: n }, () => ((s = (s * 1103515245 + 12345) % 2147483648), s % FRAMES));
+  let s = BigInt(seed);
+  return Array.from({ length: n }, () => Number((s = (s * 1103515245n + 12345n) % 2147483648n) % BigInt(FRAMES)));
 }
 
 async function steps(rule) {
