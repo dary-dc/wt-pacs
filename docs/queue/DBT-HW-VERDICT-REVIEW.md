@@ -2,7 +2,7 @@ state: done
 started: 2026-12-06 19:07 UTC
 heartbeat: 2026-12-06 19:09 UTC
 by: cv1FjNYx
-outputs: findings in this file; claude/hardware-table read at ea864b888 (d14355c06..ea864b888) and claude/us-element at 783aceeb3 (5b4ea910f..783aceeb3), DBT-HW-VERDICT by r2PaEMiC; docs/lines/coordination.md §Decisions this week line updated; claude/hardware-table docs/lines/codecs.md one clause; no PR, nothing merged
+outputs: findings in this file; claude/hardware-table read at ea864b888 (d14355c06..ea864b888) and claude/us-element at 783aceeb3 (5b4ea910f..783aceeb3), DBT-HW-VERDICT by r2PaEMiC; docs/lines/coordination.md §Decisions this week line updated; claude/hardware-table docs/lines/codecs.md one clause (e6002658f); no PR, nothing merged
 ## Resume
 Done 2026-12-06 19:09 UTC. Nothing to resume. No blocker, so no fix rows. The verdict (discard for V0, recommended) goes to the owner as written; the minor points below can be taken by whoever next edits §21.
 ## Result
