@@ -295,11 +295,12 @@ its decode is the clock — and the round's rule takes 4:2:0 only if it is. The 
 taking 4:2:0 grey (`g8f` probe), so serving it is an ingest flag, should Firefox on slow devices outweigh that cost
 ([`README.md`](README.md) §Open questions).
 
-**Its colour description** (2026-12-06, from the clip probe's review). The form writes BT.709 primaries, transfer and matrix beside
+**Its colour description** (2026-12-06, from the clip probe's review: 0 of 148 frames over three clips there). The form writes BT.709 primaries, transfer and matrix beside
 its full range (`ingest.py`'s `GREY420`, lossless and lossy). Without them Chromium 158's `copyTo({format: "RGBA"})` takes the
-full-range stream as limited range: 0 of 148 frames exact, R = (Y − 16) × 255 / 219; with them 42 of 42 exact (**measured**, headless,
-software frames, `uscine_crc1`–`3`: `docs/queue/HW-CLIP-KIT-REVIEW/checks.md` on `claude/work-ledger`, rerun by the clip probe's
-`readback=rgba` control, [`lab/devices/README.md`](../../lab/devices/README.md) §The clip probe). The element path needs the same
+full-range stream as limited range: 0 of 42 lossless frames exact, every one within rounding of R = (Y − 16) × 255 / 219; with
+them 42 of 42 exact (**measured**, headless, software frames, `uscine_crc1`, the clip probe's `readback=rgba` control:
+[`lab/devices/README.md`](../../lab/devices/README.md) §The clip probe, rows in
+[`hwclip-dry-2026-12-06-fix/`](../../lab/devices/rows/hwclip-dry-2026-12-06-fix/)). The element path needs the same
 ([`docs/design/us-element-exact.md`](../design/us-element-exact.md), its condition on A). The planes do not change, so neither do
 the digests; the sequence header grows by 3 bytes (24 bits of description, *derived*). Firefox's `BGRX` stays R = G = B = Y: with
 mid-grey chroma no matrix moves R off Y at full range (*derived*, not run in Firefox).
