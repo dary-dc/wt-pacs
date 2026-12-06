@@ -102,7 +102,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 * **The first ask's window and `--initial-rtt-ms`** at the target's real round trip: 32 packets is −28 to −33 % on a
   fresh session's first ask and does not stack with the opening ask; under BBR on the exact server it read slower,
   unexplained. On the five real-link relay forms (2026-12-06): fresh −25 to −34 % (−15 % at 7 Mbit/s), with the opening
-  ask 0 to −5 % and +22 % on the LTE trace at 250 kB; `--initial-rtt-ms` no effect. *Decides:* the owner; a real link.
+  ask 0 to −5 % (the LTE trace's +22 % at 250 kB was the trace's phase, withdrawn; a phase-varied rerun owed);
+  `--initial-rtt-ms` no effect. *Decides:* the owner; a real link.
   [`transport-conclusions.md`](transport-conclusions.md) §3 *A 32-packet initial window*, *A 100 ms initial RTT*;
   [`evidence/initial-window-real-rtt.md`](evidence/initial-window-real-rtt.md).
 * **The ask during a fill as the product:** one server queue with a send window that follows cwnd moved the ask to

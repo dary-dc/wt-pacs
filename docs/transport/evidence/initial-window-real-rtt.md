@@ -5,11 +5,16 @@ assumed first round trip equal to the link's, shorten a fresh session's first as
 Wi-Fi, where the earlier cells (`transport-conclusions.md` §3 *A 32-packet initial window*) used unshaped 40/80 ms links and
 fixed queues?
 
-## Protocol (pre-registered 2026-12-06 11:50 UTC, by the session that runs it, before any run)
+## Protocol (pre-registered 2026-12-06 11:28 UTC, by the session that runs it, before any run)
+
+*Corrected 2026-12-06 (IW-REAL-RTT-REVIEW N1):* this heading read 11:50; the protocol's commit, `17b41f26e`, is 11:28, before the
+first rows (`bab988e03`, 11:33).
 
 * **Harness**: `lab/scripts/first_ask_cells.sh forms` (the `iwdeep` cell's rounds, on `lab/links/forms.json`'s forms); one JSON
   row a run; the relay restarted every run (so `lte-trace` meets each arm at the same phase of its trace) with `--self-timing`,
-  and a `VOID` run dropped (CELL-PROFILES-REVIEW M3 a, b).
+  and a `VOID` run dropped (CELL-PROFILES-REVIEW M3 a, b). *Added in the correction (review M1):* the relay seeds its loss with
+  `--seed 1` and restarts every run, so on a lossy form every session meets one and the same loss draw; the rounds repeat one
+  loss placement, not a sample of placements.
 * **Cells**: the five forms (`lte`, `lte-weak`, `lte-trace`, `5g`, `wifi-weak`) by two frame sizes (50 and 250 kB of random
   bytes; a DBT frame at the view's quality is in this band, the exact frame above it). The round trip the ask meets is the
   form's idle one (2 x `--delay-ms`): the queue stands only under load, and a first ask finds the link idle.
@@ -58,15 +63,22 @@ difference, ms, with a bootstrap 95 % interval and wins; a `VOID` run (the relay
   No arm lost a packet on a fresh ask.
 * **The assumed round trip changes nothing**, as predicted: every `irtt` interval holds 0 but `wifi-weak` 50 kB, +0.7 [+0.2, +4.9]
   ms, under 1 %. No server Initial was lost in these runs, the only case the theory gives it a lever on.
-* **With the opening ask (the product's default), 38 400 B is worth 0 to 5 % where it helps and costs +22 % on the LTE trace at
-  250 kB** (+47 ms [+34, +57], 1 win of 14, reproduced at 15 rounds). Both push arms lose about one packet a session there and
-  on `lte` 250 kB; why the wider start turns that loss into 47 ms on the trace's varying rate and not on `lte`'s fixed one is
-  **not explained** (no qlog taken).
+* **With the opening ask (the product's default), 38 400 B is worth 0 to 5 % where it helps.** On the LTE trace at 250 kB the ask
+  read +47 ms [+34, +57], 1 win of 14, reproduced at 15 rounds; this page read it as "+22 %, it does not pay". **Corrected
+  2026-12-06 (IW-REAL-RTT-REVIEW B1, *measured* there):** the +47 ms is the trace's phase, not the window. The relay restarts
+  every run, so the trace's clock starts with each session; 38 400 B finishes the push about 136 ms sooner (the ask at ~745
+  against ~881 ms of the server's clock), and its ask meets the trace's slow stretch (10, 5, 11 Mbit/s a 100 ms at 700-1 000 ms)
+  that the 12 000 B ask arrives after. Loss is not the cause: the effect holds in runs that lost nothing (12 000: 167-200 ms,
+  38 400: 207-286 ms) and with the seed varied by round (+39.7 ms [+22.0, +64.8], 1/9). Counted from the session's first to its
+  last congestion-trace sample (*derived*), the whole session ends **81 ms [79, 86] sooner with 38 400 B, 12/12 rounds** (seed
+  fixed), 95 ms [70, 101] sooner (seeds varied). The rerun with the phase varied is §Rerun below.
 
-**Verdict** (scope: the five relay forms, one 4-core cloud container, the quinn `first_ask` client and not a browser, random
+**Verdict** (corrected 2026-12-06; scope: the five relay forms, one 4-core cloud container, the quinn `first_ask` client and not a browser, random
 payloads of 50 and 250 kB, 3 to 14 pairs a cell, no phone, no real link). The earlier finding holds on the real-link forms for a
 session without the push: 38 400 B takes a quarter to a third off its first ask. For the product's view, which opens with the
-push, it does not pay: a few ms at most, and a reproduced +22 % on the trace form. So the default stays 12 000 B; the 38 400 B
+push, it buys a few ms at most on the fixed-rate forms; on the trace form the ask alone is set by where the trace's slow stretch
+falls, so this run reads nothing about the window there (the claim "+22 %, it does not pay" is withdrawn; §Rerun). The default
+stays 12 000 B, as nothing is adopted without a cost-free win; the 38 400 B
 start remains a candidate only for a session whose first ask is not pushed (the exact server's, EXACT-LEVERS' lever), where
 this run's fresh arms are the relevant reading. `--initial-rtt-ms` stays at quinn's default: no effect measured, and its theory's
 only lever (a lost server Initial) is too rare at these loss rates to resolve without a loss-forced cell.
