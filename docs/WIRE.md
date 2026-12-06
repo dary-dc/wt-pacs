@@ -316,8 +316,9 @@ address before it is counted.
 
 **What no in-all bound prevents.** A client that holds many addresses reaches the bound in all from under the bound
 per address: a subscriber delegated an IPv6 /56 holds 256 /64s, and 16 of them hold 1024 sessions
-(*derived*). The bound keeps a host up; it does not keep one determined client from filling it. Refusals and retries are
-logged at `debug`, so a flood of dials is not a flood of log lines.
+(*derived*). The bound keeps a host up; it does not keep one determined client from filling it. A refusal is logged at
+`info`, and only a dial whose address is proved is refused, so each line cost its sender a round trip; a retry, the
+answer to an address nobody has proved, logs nothing.
 
 **Measured 2026-12-06, headless Chromium 158 on loopback, one place an address** (`lab/admission/probe.cjs`,
 `lab/admission/results-2026-12-06/`): the second WebTransport's `ready` rejects in about 10 ms with

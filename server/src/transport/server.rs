@@ -21,7 +21,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
-use tracing::{debug, info, warn};
+use tracing::{info, warn};
 use wtransport::endpoint::IncomingSessionFuture;
 use wtransport::{quinn, Identity, VarInt};
 
@@ -122,12 +122,11 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
         };
         let peer = incoming.remote_address();
         if !incoming.remote_address_validated() && sessions.admission.crowded(peer.ip()) {
-            debug!(%peer, "session asked to prove its address: the server is crowded");
             incoming.retry().expect("an Incoming whose address is not validated may retry");
             continue;
         }
         let Some(admitted) = sessions.admission.admit(peer.ip()) else {
-            debug!(%peer, "session refused: the admission bound is reached");
+            info!(%peer, "session refused: the admission bound is reached");
             incoming.refuse();
             continue;
         };
