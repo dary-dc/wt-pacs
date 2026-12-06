@@ -1,12 +1,11 @@
-state: started
+state: done
 started: 2026-12-06 01:12 UTC
-heartbeat: 2026-12-06 01:19 UTC
+heartbeat: 2026-12-06 01:20 UTC
 by: 7DChaPfW
-outputs: this file (the owner's screen, then the list); the rows it appends to docs/queue-2026-11-30.md
+outputs: this file (the owner's screen, §1-4); 24 rows and 12 briefs appended to docs/queue-2026-11-30.md (below MODES-ONE-RUN, above TRANSPORT-LINE; briefs at the end). Nothing built, nothing merged, no PR. No adoption or removal (coordination.md §Decisions this week unchanged).
 ## Resume
 
-01:40: the screen and the list written here. Next: append the rows of §4 to `docs/queue-2026-11-30.md` (table below MODES-ONE-RUN,
-above TRANSPORT-LINE; briefs after MODES-ONE's), then `state: done`.
+Done 2026-12-06 01:20 UTC. Nothing to resume. The appended rows are due from 12-06 01:45. RELEASE-V0-GATHER is due from 12-08 12:00.
 
 ## The owner's screen
 
@@ -233,4 +232,28 @@ RELEASE-V0-GATHER carries them once reviewed.
 
 ## Result
 
-(written at done)
+1. Read every source the brief names (§1). Three read-only gatherers did the reading; the items that became rows were checked at their lines.
+2. **Gap found**: the public endpoint. There is no Origin check and no session cap (both read in `server.rs`), no authorization,
+   plain HTTP beside HTTPS, manual certificates with a 9-day restart, and no dependency audit. On the media side, a decided safety
+   rule is still unbuilt in any release branch (a frame checked false is painted: PR 495 waits outside a release).
+3. **Appended**: 9 must and 3 should questions, each with its review. The 22 rows of the first 11 questions are due now (CERT-RENEWAL
+   and HEALTH-PROBE wait in turn for the `deploy/` row before them). RELEASE-V0-GATHER and its review are due from 12-08 12:00.
+4. **Not duplicated**: about 30 queued rows own transport, the client's APIs, ultrasound and the docs (§Owner's screen).
+   EXACT-RACE-C has been due since 12-05 and is unclaimed.
+5. **Fixtures and limits**: nothing was run. Every class is a reading of the cited documents. "must" is this row's judgement, not
+   the owner's.
+
+**For the owner, in plain words.** The things that move frames are well covered by work already queued. The thing that is not covered
+is the front door. Today the server lets any website open a connection to it and read series. It accepts as many connections as
+arrive. Anyone who reaches it may open anything, and its list names every series. The page is also served without encryption on a
+second port. That was fine for an evaluation on a known network; it is not fine for a stable product on the internet.
+
+Six of the new rows close those gaps. One more makes a reader get the new code after you deploy (today a returning reader can run the
+old). One fixes the checks that pass or fail at random, because every merge rule rests on them. The last gathers what is already
+reviewed, including the fix that stops a frame failing its check from ever being painted, into one release for your word on 12-08 or 12-09.
+
+ACCESS-OPTIONS builds nothing. It brings you the choice of who may open a study, because that is a product decision, not ours.
+Nothing was adopted or removed by this row.
+
+**Owner decisions** (no row, yours): "merge #493", then "merge #494"; PR 425 (a decoder security fix); `persist()` for the cache; what
+a view frame lost during a long outage does; the safety report's carrier; the PCS note; a host.
