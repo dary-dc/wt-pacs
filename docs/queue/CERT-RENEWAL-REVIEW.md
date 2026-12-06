@@ -1,12 +1,27 @@
-state: started
+state: done
 started: 2026-12-06 04:11 UTC
-heartbeat: 2026-12-06 04:20 UTC
+heartbeat: 2026-12-06 04:27 UTC
 by: eH2pUupX
 outputs: findings in this file; not merged; CERT-RENEWAL-FIX and CERT-RENEWAL-FIX-REVIEW appended to docs/queue-2026-11-30.md
 ## Resume
-Read claude/cert-renewal at 7a67fdade (4 commits over claude/deploy-plain-http 982ee4ebc) against the brief. Probes run in a
-detached checkout; findings below. Running: `scripts/gate.sh --quick --no-browser` in a worktree of 7a67fdade (the WASM client
-built first; wasm-pack and python xxhash installed in this container). Next: the gate's count into §Gate, state done.
+Done. Findings below; CERT-RENEWAL-FIX and CERT-RENEWAL-FIX-REVIEW appended to `docs/queue-2026-11-30.md` (HEALTH-PROBE now waits
+on the re-review). The release line doc lives on `claude/cert-renewal`, which this review does not push: the fix row updates it.
+
+## Result
+1. **Two blockers**, so the fix loop: CERT-RENEWAL-FIX, then CERT-RENEWAL-FIX-REVIEW; nothing merged, PR 500 stays a draft.
+2. **B1 (measured)**: the hook installed by the README's symlink fails at every renewal (`deploy/.env` not found, exit 2); a
+   one-word fix (`readlink -f`) was probed and works.
+3. **B2 (derived from certbot's documentation, quoted)**: certbot runs the hook for every certificate on the host, so another
+   site's renewal would replace wt-pacs' certificate with one for another name.
+4. **Holding**: the timer only for the minted certificate; six mutants re-run here, all killed; gate `--quick --no-browser` green,
+   48 steps, at `7a67fdade`.
+5. **Fixtures and limits**: one cloud container, stub docker and chown, no certbot, no nginx, no docker daemon; the swap run's
+   rows were read, not re-run.
+6. **For the owner, in plain words**: the new renewal script does the right thing when called directly, but the way the README
+   tells you to install it (a link in certbot's hook folder) makes it look for its settings in the wrong folder, so it would
+   fail silently-ish at each renewal and the old certificate would stay until it expired. Separately, certbot calls every
+   script in that folder for every certificate it renews, so if the same machine renews a certificate for anything else, the
+   script would copy that one in and break the site. Both are small fixes; a fix row is queued, then a second review.
 
 ## Findings
 
@@ -56,4 +71,6 @@ removes B1's symlink. A test for (a) with `RENEWED_DOMAINS` naming another host:
 * `lab/cert-swap/rows/2026-12-06.tsv`: 10 `after` rows exit 0 with the serial changed, 2 `bad` rows failed, as reported.
 
 ## Gate
-(pending)
+`scripts/gate.sh --quick --no-browser` at `7a67fdade`, in a worktree, 2026-12-06 04:27 UTC: **green, 48 steps**, the renewal
+hook's step among them; skipped as the gate names: the stacks end to end, the two ingests compared, the web host's check (no nginx).
+The container first needed `wasm-pack` (cargo install) and Python `xxhash`, the gate's own prerequisites.
