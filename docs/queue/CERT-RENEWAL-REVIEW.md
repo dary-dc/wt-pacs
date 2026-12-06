@@ -1,12 +1,12 @@
 state: started
 started: 2026-12-06 04:11 UTC
-heartbeat: 2026-12-06 04:13 UTC
+heartbeat: 2026-12-06 04:20 UTC
 by: eH2pUupX
 outputs: findings in this file; not merged; CERT-RENEWAL-FIX and CERT-RENEWAL-FIX-REVIEW appended to docs/queue-2026-11-30.md
 ## Resume
 Read claude/cert-renewal at 7a67fdade (4 commits over claude/deploy-plain-http 982ee4ebc) against the brief. Probes run in a
 detached checkout; findings below. Running: `scripts/gate.sh --quick --no-browser` in a worktree of 7a67fdade (the WASM client
-built first, `client/transport/wasm/build.sh`). Next: the gate's count into §Gate, state done.
+built first; wasm-pack and python xxhash installed in this container). Next: the gate's count into §Gate, state done.
 
 ## Findings
 
