@@ -76,6 +76,53 @@ def main():
     chroma = rounds()
     chroma[1]["frames"][0]["chroma"] = 3
     check(hwclip.verdict(chroma, hw_log)["software"]["largestChromaStep"] == 3, "chroma off mid-grey counted with its largest step")
+
+    late_rounds = rounds()
+    for r in late_rounds:
+        r["paced"] = paced([10.0] * 51)
+    hw_runs = [r for r in late_rounds if r["acceleration"] != "prefer-software"]
+    for r in hw_runs[:2]:
+        r["paced"]["outMs"][5] = 99.0
+    v = hwclip.verdict(late_rounds, hw_log)
+    check(v["hardwareArm"]["paced"] == 200 and v["verdict"] == "yes", f"2 late of 200 is within 1 %: yes ({v['verdict']})")
+    hw_runs[2]["paced"]["outMs"][5] = 99.0
+    check(hwclip.verdict(late_rounds, hw_log)["verdict"] == "exact but slow", "3 late of 200 is past 1 %: exact but slow")
+
+    only_first = [line for line in hw_log if float(line.split()[0]) < 10] + log([(10_000 + 1000 * k + 100, "c2.android.av1.decoder") for k in range(4)])
+    bad_second = rounds()
+    for r in bad_second[4:]:
+        for f in r["frames"]:
+            f["exact"] = False
+    v = hwclip.verdict(bad_second, only_first)
+    check(v["hardwareRounds"] == 1 and v["hardwareArm"]["runs"] == 2 and v["verdict"] == "yes",
+          f"one round hardware: the other round is left out, its frames off do not count ({v['verdict']})")
+    omx = log([(10_000 * r + 1000 * k + 100, "OMX.google.av1.decoder") for r in range(2) for k in range(4)])
+    check(hwclip.verdict(rounds(), omx)["hardwareRounds"] == 0, "OMX.google.* is software")
+
+    for kind, mark in (("missing", dict(missing=True)), ("unread", dict(error=dict(name="TypeError", message="m")))):
+        lost = rounds()
+        lost[1]["frames"][3] = dict(i=3, **mark)
+        v = hwclip.verdict(lost, hw_log)
+        check(v["software"][kind] == 1 and v["verdict"].startswith("incomplete"), f"a {kind} frame, on either arm: counted, and no yes ({v['verdict']})")
+
+    expanded = rounds()
+    for r in expanded:
+        if r["acceleration"] != "prefer-software":
+            for f in r["frames"]:
+                f.update(exact=False, limitedRange=True)
+    v = hwclip.verdict(expanded, hw_log)
+    check(v["verdict"].startswith("read as limited range: 16 of 16"), f"every off frame off by the range expansion is told apart ({v['verdict']})")
+    expanded[0]["frames"][0]["limitedRange"] = False
+    check(hwclip.verdict(expanded, hw_log)["verdict"].startswith("not exact: 16 of 16 judged frames off (15 by"), "one frame off otherwise: not exact, the expansion counted")
+
+    keyed = rounds()
+    for r in keyed:
+        for f in r["frames"]:
+            f["key"] = f["i"] % 2 == 0
+        r["paced"]["keys"] = [k % 4 % 2 == 0 for k in range(4)]
+    check(hwclip.verdict(keyed, hw_log)["hardwareArm"]["keysAsExactness"], "paced key marks as the exactness pass's: held")
+    keyed[0]["paced"]["keys"] = [True, False, False, False]
+    check(not hwclip.verdict(keyed, hw_log)["hardwareArm"]["keysAsExactness"], "a paced key mark unlike the exactness pass's: caught")
     print(f"hwclip: {'every claim holds' if not failures else f'{len(failures)} claims fail'}")
     sys.exit(1 if failures else 0)
 
