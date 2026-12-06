@@ -235,6 +235,77 @@ HTJ2K decode per frame: it places B on every profile.
 
 ---
 
+## 5 · The relay's forms
+
+*2026-12-06. Forms for `lab/scripts/link_impair.py`, in [`lab/links/forms.json`](../../lab/links/forms.json), each read back on
+this host by [`lab/links/check_forms.py`](../../lab/links/check_forms.py). The netem forms of §4 load the server's egress only;
+these add the uplink, the loaded round trip as a queue in milliseconds, and the loss mix, at a rate the relay carries. Every
+number is a source's or arithmetic on one (D); a **pick** says so. Calibrated later by a phone on a real link, not here.*
+
+| form | one-way delay | down / up kbit/s | queue | random loss | from |
+| --- | --- | --- | --- | --- | --- |
+| `lte` | 19 ms | 50 000 / 19 000 | 800 ms | 0.06 % iid | delay: LTE ping average 38 ms (Walelgne, §1). Down: one stream's country medians 27–85 Mbit/s (NDT, §1). Up: cellular p50 19 Mbit/s (Ookla tiles, `link-conditions.md`). Queue: cellular RTT under load p50 825 ms, less the idle 26 (D). Loss: below |
+| `lte-weak` | 26 ms | 7 000 / 4 300 | 1 800 ms | 0.06 % iid | delay: cellular idle RTT p90 52 ms. Down: one stream's lower quartile 7–26 Mbit/s, its low end. Up: cellular p10 4.3. Queue: RTT under load p90 1 879 ms, less the idle (D) |
+| `lte-trace` | 19 ms | a recorded downlink, 5 028 mean / 19 000 | 800 ms | 0.06 % iid | `lte` with mahimahi's `Verizon-LTE-short` (sha256 `c918436fbd6246af…`, 140 s; its mean computed here) replacing the downlink: the form that varies in time |
+| `5g` | 22 ms | 100 000 (capped) / 100 000 | 400 ms | 0.01 % iid | delay and up: Xu et al., below. Down: **capped at the relay's ceiling**. Queue: `lte`'s 800 ms × 2.5 ÷ 5 (Xu's buffer and capacity ratios, D). Loss: Narayanan's p50 (§1, mmWave; none read for mid-band) |
+| `wifi-weak` | 13 ms | 40 000 / 20 000 | 500 ms | none | Ookla "fixed" (Wi-Fi or wired) p10 down 40 and up 20 Mbit/s, idle RTT p90 26 ms, RTT under load p90 526 ms less the idle (D) (`link-conditions.md`). Loss: none sourced, and the one Wi-Fi measured here lost nothing at random (§1) |
+
+**The loss mix.** Loss on a radio mostly arrives as delay, which the queue models: "in cellular networks, most transport-layer
+losses are concealed by physical/MAC-layer retransmission and reduced by buffering" and, of TCP downlink retransmission, "38.1%
+of the flows have zero retransmission, and the median is only 0.06%. … the retransmission rate is an upper bound of the packet
+loss rate in the downstream" (Huang et al., SIGCOMM 2013 §4.3, one US carrier's LTE, Oct 2012). The LTE forms take that
+upper bound as iid loss. On 5G the loss measured beyond the radio is congestive and bursty: "the packet loss bottleneck is not
+on the 5G wireless link", "the packet loss in 5G exhibits a clear bursty pattern, which should be caused by the intermittent
+buffer overflow", and "the loss already exceeds 3.1% (10× of 4G session) even at a mild 1/2 of the baseline UDP bandwidth"
+(Xu et al., SIGCOMM 2020 §4.1–4.2, one campus, China, 2019–2020). That 3.1 % was met at ~440 Mbit/s, past the relay's ceiling,
+so no form carries it; a tail-drop queue gives the same kind of loss when a sender overruns it. **No form uses the relay's
+Gilbert–Elliott bursts**: no source gives a radio's residual burst length.
+
+**The 5G numbers.** "5G network paths achieve a network latency (i.e., half of the RTT) of 21.8ms on average", over 80 paths
+to servers nationwide; "the UDP baseline for 5G downlink (DL) is 880 Mbps on average during the day, in contrast to 130 Mbps for
+4G"; the uplink "5G UL capacity (100 Mbps at daytime from Sec. 4.1)"; and of the buffers, "the buffer size on the whole 5G
+path is roughly 2.5× compared with 4G" while "the capacity of 5G DL is 5 × over 4G" (Xu et al. §4.1, §4.2, §4.4, §5.2;
+non-standalone, mid-band, one operator). The queue in milliseconds is therefore half LTE's (D, on `lte`'s 800, itself
+derived), which agrees in direction with "Bufferbloat in 5G is much less severe" (Narayanan, §1, mmWave).
+
+**Wi-Fi's tail.** The weak form's queue is the shared hop's: "for the worst 5% of calls, the queuing delay due to cross-traffic,
+at the 95th percentile, is at least 98 ms, whereas for the worst 1% of calls, it is at least 245 ms" at the Wi-Fi downlink
+(Das et al., CoNEXT 2017, the production study beside its Figure 10, 119 789 calls, Dec 2016), and the hop's own "50th, 90th and 99th percentiles are around
+3 ms, 20 ms and 250 ms" (Sui et al., MobiSys 2016 §1, read 2026-12-06). The form's 500 ms is the RTT-under-load p90; both
+papers put the tail of a weak hop between 100 and 250 ms of queue, so 500 ms is its worst case, not its typical one.
+
+**Jitter.** No source gives a distribution (§1), and a radio's delay varies by grants and retransmissions correlated over
+milliseconds, which the relay's per-packet `--jitter-ms` does not model ([`../rig-limits.md`](../rig-limits.md) §3). So no form
+sets `--jitter-ms`: the variation is the queue's under load and the trace's in `lte-trace`.
+
+**What the relay cannot reach** ([`../rig-limits.md`](../rig-limits.md) §3: checked to 100 Mbit/s through its TUN plane, a
+0.40 ms floor, guarded by `--self-timing`): 5G's downlink (880 Mbit/s mean, PHY 284–771) and every profile of §1 above
+100 Mbit/s (home Wi-Fi's median and the measured one, mmWave); a 2 ms path, which sits on the floor. Read through `5g`, a
+fill time is the capped link's, not 5G's; a queue's behaviour and a first ask's round trips are what it can decide. Not
+modelled at all: the idle radio's promotion (the relay has `--idle-promote`; no form sets it, `transport-conclusions.md` §9
+gives its range), handovers (a `blackout` on the control port), a neighbour.
+
+**Read back** on this host (`check_forms.py`; one 4-core cloud container, UDP plane, an open-loop load at 1.5× each
+direction's rate, the rate over the load's second half, the loaded round trip its median there), 2026-12-06:
+
+| form | idle round trip (2 × delay) | down delivered (asked) kbit/s | up delivered (asked) | loaded round trip (idle + queue) | relay late, p99 |
+| --- | --- | --- | --- | --- | --- |
+| `lte` | 38.8 ms (38) | 50 002 (50 000) | 18 997 (19 000) | 838 ms (839) | 0.27 ms; the first run 1.25, `VOID` |
+| `lte-weak` | 53.0 (52) | 7 001 (7 000) | 4 303 (4 300) | 1 851 (1 853) | 0.24 |
+| `lte-trace` | 40.6 (38) | 3 904 (the trace's mean 5 028) | 17 666 (19 000) | 1 058 (841) | 0.49 |
+| `5g` | 44.7 (44) | 100 002 (100 000) | 99 989 (100 000) | 444 (445) | 0.37 |
+| `wifi-weak` | 26.8 (26) | 40 003 (40 000) | 20 004 (20 000) | 526 (527) | 0.18 |
+
+Every fixed-rate form holds its delay within 0.8 ms, its rates within 0.1 % and its loaded round trip within 2 ms. `lte-trace`
+differs as a trace should: its first 10 s deliver 3.9 Mbit/s against the 140 s mean, so a queue sized in milliseconds at the
+mean (`--queue-ms`, [`../rig-limits.md`](../rig-limits.md) §3) holds 1 058 ms there; its uplink is read from replies that cross
+that trace, so 17.7 of 19 Mbit/s is the method's, not the uplink's. One run of `lte` in three was `VOID` (the relay late
+past 1 ms at p99): a run through these forms keeps `--self-timing` and drops `VOID` runs, as §3 of the limits says. Loss is not
+read back here; `link_impair_check.sh` reads it (`../rig-limits.md` §3). The `lte-weak` row is the second run's: the first
+loaded it 5.4 s, before its 1.8 s queue stood (1 698 ms), and the check now loads six times the queue.
+
+---
+
 ## Fixtures and limits
 
 One series' bytes (`dbts_b1`, 50 frames, Q 8 G 8 for the view); one phone's decode (Chrome 157, WebCodecs software,
@@ -242,6 +313,25 @@ three decoders, one evening); one fitted link (home Wi-Fi, server on the same ro
 unmeasured and assumed at the cloud's ratio; loss reaching the transport, jitter and loaded RTT per profile are not
 published for phones; hospital Wi-Fi has no measurement. The other two volumes (`dbts_a1`, `dbts_c1`) have views at
 0.07–0.10 of their exact bytes and smaller frames, so their crossovers sit lower; not derived here.
+
+The forms are composed from different studies of different places and years (2012–2025), one percentile each, so a form
+is a plausible link, not a measured one; only the home Wi-Fi of §1 was fitted. A phone's own receive path, the radio's
+scheduler and a real neighbour are outside all of them. Calibration is owed to a phone on a real link.
+
+## Sources read 2026-12-06 (§5)
+
+* J. Huang et al., "An In-depth Study of LTE: Effect of Network Protocol and Application Behavior on Performance", SIGCOMM 2013,
+  <https://web.eecs.umich.edu/~zmao/Papers/lte_sigcomm13.pdf>.
+* D. Xu et al., "Understanding Operational 5G: A First Measurement Study on Its Coverage, Performance and Energy Consumption",
+  SIGCOMM 2020, <https://www.cs.princeton.edu/courses/archive/spring21/cos563/papers/5G_measurement.pdf>.
+* R. Das et al., "Informed Bandwidth Adaptation in Wi-Fi Networks using Ping-Pair", CoNEXT 2017,
+  <https://www.microsoft.com/en-us/research/wp-content/uploads/2017/09/PingPair-CoNEXT2017.pdf>.
+* K. Sui et al., "Characterizing and Improving WiFi Latency in Large-Scale Operational Networks", MobiSys 2016,
+  <https://www.microsoft.com/en-us/research/wp-content/uploads/2017/01/mobisys_2016b.pdf>.
+* mahimahi's `Verizon-LTE-short.down`, <https://raw.githubusercontent.com/ravinet/mahimahi/master/traces/Verizon-LTE-short.down>
+  (GPL-3.0, fetched into `lab/.traces`, never committed).
+
+Not reached on 2026-12-06: Jiang et al.'s bufferbloat study (connection reset, again).
 
 ## Sources read 2026-11-14
 

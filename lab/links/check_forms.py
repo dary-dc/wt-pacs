@@ -88,7 +88,7 @@ def check(name, form, ports):
         down = arg(args, "--rate-kbit") or float(ready.split("mean_kbit=")[1].split()[0])
         up = arg(args, "--rate-up-kbit", down)
         idle = statistics.median(rtt for _, rtt in blast(relay_in, SMALL, SMALL, 10, 2.0)) * 1000
-        seconds = max(4.0, 3 * arg(args, "--queue-ms") / 1000)
+        seconds = max(4.0, 6 * arg(args, "--queue-ms") / 1000)  # at 1.5x the queue stands by 2x its depth
         loaded = blast(relay_in, SMALL, BIG, 1.5 * down * 1000 / 8 / BIG, seconds)
         got_down = rate_kbit(loaded, BIG, seconds)
         standing = statistics.median(rtt for when, rtt in loaded if when >= loaded[0][0] + seconds / 2) * 1000
