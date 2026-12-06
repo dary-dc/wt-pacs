@@ -1,0 +1,9 @@
+loads 27, with an error or capped: 0
+
+dbts_b1-q8-g1: 9 rounds; shared median fill 2718 ms, first 1249 ms
+  A/A shared2/shared fill median 1.054 (mean 1.024, 95 % 0.976-1.072); first diff median -44 ms
+  tolerances: fill 0.054, first 44.0 ms
+  transfer/shared fill median 1.106 (mean 1.073, 95 % 1.011-1.136), faster in 1 of 9
+  transfer-shared first median -23 ms; ratio (mean 1.080, 95 % 0.860-1.299)
+  cine decodes a second: transfer 6.40, shared 6.23; host busy at the fill, shared, max 0.44
+  saturated: False; T at 4x FAILS
