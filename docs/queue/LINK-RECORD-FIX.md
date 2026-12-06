@@ -1,8 +1,9 @@
 state: started
 started: 2026-12-06 14:19 UTC
-heartbeat: 2026-12-06 14:20 UTC
+heartbeat: 2026-12-06 14:29 UTC
 by: 919oCtCB
-outputs: (pending) commits on claude/link-record
+outputs: claude/link-record 9142f5abf (ADR §9 row and the URL sentence corrected in place; check.mjs two checks; rows/check-1206-link-record-fix.txt); mutants in docs/queue/LINK-RECORD-FIX/; LINK-RECORD.md result corrected (S2)
 ## Resume
 
-Claimed 2026-12-06 14:19 UTC. Plan: B1 by correcting ADR §9's second table row in place (the smaller of the two: a handshake failure happens before the URL is read, so no server line can ever name its visit), with a check in lab/visit-report/check.mjs that a handshake refused by a wrong pinned hash leaves an unnamed "session ended" warning and no line naming its visit, and that a refused series' line carries the visit inside its url (a second server under --root); mutants for each. S1 stated (cost), S2 corrected in place (ADR §9 and LINK-RECORD.md's result). Gate.
+2026-12-06 14:29 UTC: B1 and S2 pushed (claude/link-record 9142f5abf; ledger 485d870f7). check.mjs 51 ok; mutants MA and MB killed (LINK-RECORD-FIX/mutants.txt).
+Next: gate (`scripts/gate.sh --quick`, prerequisites as LINK-RECORD-REVIEW's), S1's statement, line doc, result.

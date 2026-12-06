@@ -1,0 +1,35 @@
+== MA: the accept loop writes no warning when a session fails before it is served
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index dd63628bc..0007db75c 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -124,7 +124,7 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) ->
+                 return lab_levers::hold_session(incoming).await;
+             }
+             if let Err(err) = handle_incoming(incoming, sessions).await {
+-                warn!(err = %format_args!("{err:#}"), "session ended");
++                let _ = err;
+             }
+         });
+     }
+check.mjs exit 1
+FAIL: a dial whose pinned hash is stale (WebTransportError: Opening handshake failed.) leaves an unnamed "session ended" warning, its handshake, and no line naming its visit: §9
+== MB: the refusal line without the URL
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index dd63628bc..4f63a60ad 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -382,9 +382,9 @@ fn ended(connection: &quinn::Connection, result: Result<()>, visit: Option<Strin
+ pub(super) fn log_series_refusal(refusal: SeriesRefusal, url: &str) {
+     let (code, reason) = (refusal.code(), refusal.reason());
+     if refusal.is_the_servers() {
+-        warn!(code, url, "session refused: {reason}");
++        warn!(code, "session refused: {reason}");
+     } else {
+-        info!(code, url, "session refused: {reason}");
++        info!(code, "session refused: {reason}"); let _ = url;
+     }
+ }
+ 
+check.mjs exit 1
+FAIL: a refused series (WebTransportError: Connection lost.) is on the "session refused" line, its visit in the url, and on no path line: §9
