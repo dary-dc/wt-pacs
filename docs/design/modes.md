@@ -8,7 +8,8 @@ Corrected in place 2026-12-06 by MODES-ONE-FIX on MODES-ONE-REVIEW's three block
 (`claude/work-ledger:docs/queue/MODES-ONE-REVIEW.md`): §6.3's reading measure, §6.5's tolerance and the exact press's
 re-check, T's start, §3's link wording, §6.4's predictions, §7's omissions, the hours.
 **Run 2026-12-06 by MODES-ONE-RUN** (`docs/client/evidence/one-mode.md`, 1 194 visits, one cloud host): on demand's removal
-is **not proposed** (the claim is wrong for `g1` on LOSS and for two decode-bound CLEAN cells; H does not recover them); R3
+is **not proposed** (the claim is wrong for `g1` on LOSS and for two decode-bound CLEAN cells, one of them provisional; H does
+not recover them; its §Predictions against the rows names every miss of §6.4); R3
 stays off (V worse on `g1` R, T, B); X adds nothing (on demand ties the default on the exact press).
 
 Read at `claude/release-2026-12-07` `972b5fe3b` (the code; `file:line` below is that tree), `claude/window-v1` `61b1f7638`
@@ -294,7 +295,9 @@ is named; no verdict covers it.
 
 **MODES-ONE-RUN, 2026-12-06** (measured; every cell of §6.3, `docs/client/evidence/one-mode.md`, rows in `lab/modes/`):
 §6.5.1 finds F better than P on `g1` R, T, B on LOSS, `g1` B and `g8` R on CLEAN, `g8` R on LTE and the long clip's cine on
-CLEAN; H is worse than F on the first four, so the claim is wrong there, and not worse on the last two. F worse on T on LTE
+CLEAN; H is worse than F on the first four, so the claim is wrong there (`g8` R on CLEAN provisional), and not worse on the
+last two, whose next step is H timed against P (HEAD-FIRST-AGAINST-P). Of §6.4's predictions, F's on LOSS, its bursts, V's on
+`g1` LTE and `g8` CLEAN and most packet ratios missed (the page's §Predictions against the rows). F worse on T on LTE
 (×2.6-2.95) and on cine on LTE and LOSS; X a tie. V worse on `g1` R, T, B (LTE or CLEAN), a tie on `g8` and the clips.
 The rows below are the evidence before it.
 
