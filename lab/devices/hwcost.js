@@ -44,6 +44,7 @@ function surface(w, h) {
   const key = `${w}x${h}`;
   if (!surfaces.has(key)) {
     const tex = gl.createTexture(), fb = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     surfaces.set(key, { tex, fb });
