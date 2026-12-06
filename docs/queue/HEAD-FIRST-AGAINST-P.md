@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 08:37 UTC
-heartbeat: 2026-12-06 08:38 UTC
+heartbeat: 2026-12-06 08:48 UTC
 by: xi1WWLnA
 outputs: claude/modes-one (rows and a call; pending); not merged
 ## Resume
@@ -14,3 +14,6 @@ T's 22) is not shown before the reader leaves it, the last given a further 10 s;
 during the 20 s cine; or a failed visit. Rig: worktrees /home/user/ptree (972b5fe3b) and /home/user/htree (972b5fe3b +
 lab/modes/headfirst.patch), each with client/transport wasm and ts built; series-server release; fixtures by
 scripts/demo-series.sh /home/user/demo-series dbts_b1 usb_cine_long. If resumed: redo that setup, then the two commands under Plan.
+
+2026-12-06 08:48 UTC: server, pack-series and both trees' client builds done. Fixtures: zenodo.org (usb_cine_long's archive) answers 504 Gateway
+Time-out through the session's proxy (twice, 60 s each); retrying. dbts_b1 (IDC bucket) building. The RT LTE cell runs first.
