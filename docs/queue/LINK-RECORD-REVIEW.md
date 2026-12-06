@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 13:30 UTC
-heartbeat: 2026-12-06 13:30 UTC
+heartbeat: 2026-12-06 13:41 UTC
 by: ZWgYxa2c
 outputs: (pending)
 ## Resume
 
-Claimed 13:30. Blind review of claude/link-record (63041bfb3) against claude/telemetry-one-step 9e3e25166, by the brief. Next: read the diff and ADR §9, run the gate and lab/visit-report/check.mjs, mutate what is untested.
+Claimed 13:30. Diff and ADR 9 read. Found so far: B1, ADR 9's table reads a visit with errors.connect and no `session path` line as never reaching the server, but `handle_incoming` writes no path line when the session request or accept fails (a pinned hash mismatch, a TLS failure) or the series is refused (that visit is on the `session refused` line's url instead). Running: nginx by apt, `scripts/gate.sh --quick` on claude/link-record 63041bfb3, then `node lab/visit-report/check.mjs`, then mutants (followTransportFile's search carry; visit_of's length check; report_path's visit field).
