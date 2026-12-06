@@ -48,6 +48,8 @@ pub(crate) struct ProductPipeline {
     /// Row 259's lab arm T1: `--advise-tile-names`.
     advise_past_slots: bool,
     fills: u64,
+    #[cfg(feature = "lab-frame-cache")]
+    lab_session: u64,
 }
 
 impl ProductPipeline {
@@ -60,6 +62,8 @@ impl ProductPipeline {
             mode,
             advise_past_slots,
             fills: 0,
+            #[cfg(feature = "lab-frame-cache")]
+            lab_session: crate::media::lab_frame_cache::session(),
         }
     }
 }
@@ -77,6 +81,25 @@ impl FramePipeline for ProductPipeline {
         &self.store
     }
 
+    #[cfg(feature = "lab-frame-cache")]
+    async fn read(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
+        use crate::media::lab_frame_cache as cache;
+        if let Some(bytes) = cache::get(frame) {
+            return Ok(bytes);
+        }
+        let len = self.store.frame_span(frame).len as usize;
+        if !cache::claim_fill(frame, len, self.lab_session) {
+            return self.read_store(frame, next).await;
+        }
+        let read = self.read_store(frame, next).await;
+        match &read {
+            Ok(bytes) => cache::admit(frame, bytes.clone()),
+            Err(_) => cache::abandon_fill(frame),
+        }
+        read
+    }
+
+    #[cfg(not(feature = "lab-frame-cache"))]
     async fn read(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
         self.read_store(frame, next).await
     }

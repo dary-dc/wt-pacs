@@ -16,6 +16,8 @@ path = "src/main.rs"
 default = ["uring"]
 # Lab only: per-frame rows, path samples and the controller trace, from lab/server-telemetry. docs/adr/telemetry-server-pipeline.md.
 telemetry = ["dep:server-telemetry"]
+# Lab only: a process-wide frame cache in front of both readers. docs/adr/disk-access.md §13.
+lab-frame-cache = []
 # Lab only: `--force-pool-reads`, `--hold-sessions`, `--stall-after-bytes`, `--segmentation-offload`. server/README.md.
 lab-levers = []
 # Lab only: `--congestion cubic-classify`, from lab/cc-classify. lab/cc-classify/README.md.
