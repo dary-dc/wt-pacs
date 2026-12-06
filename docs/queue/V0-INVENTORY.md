@@ -12,7 +12,7 @@ the files cited. Labels: *measured*, *derived*, *theory* as their sources give t
 `cubic-restart`, `bbr`/`bbr-bound` opt-in; initial window quinn's 12 000 B; flow windows quinn's; GSO capped at 24; one endpoint. The
 WebSocket is built, off by default (`?client=ws`). Chrome does no migration and no 0-RTT (0 PSKs in 216 dials): every handover is a cold
 re-dial. A dead session is detected by byte silence (`stallMs` 3 s, `dialMs` 5 s, `tries` 5). The exact frame pauses the background
-download (Amendment 12). **There is no transport line file**: transport sits in `docs/lines/codecs.md` and `client.md`.
+download (Amendment 12; *corrected 2026-12-06 by TRANSPORT-LINE*: decided, not built in any release; an off switch on `claude/exact-levers`). ~~**There is no transport line file**: transport sits in `docs/lines/codecs.md` and `client.md`.~~ *2026-12-06:* `docs/lines/transport.md` on `claude/transport-line`.
 
 **Open or provisional**:
 
@@ -20,15 +20,23 @@ download (Amendment 12). **There is no transport line file**: transport sits in 
 | --- | --- | --- | --- | --- |
 | T1 | `bbr` withdrawn, `bbr-bound` retired? | relay: BBR fills in 0.11-0.12 of Cubic's time at 1 % random loss (*measured*); one phone, home Wi-Fi: loss congestive, `cubic-restart` won 9 of 10 pairs (*measured*) | the loss mix on real links; protocol on `claude/design-congestion-controller` | phone, real link, host |
 | T2 | initial window 12 000 or 38 400 B; `--initial-rtt-ms` | -28 to -33 % on the first ask (*measured*, relay); EXACT-LEVERS: no lever free, a trade at an 800 ms queue | real loaded RTTs | relay, then a real link |
-| T3 | how an ask waits behind a fill (the window's O4) | nothing: up to 6 MiB, 2.8 s at 18 Mbit/s (*derived*); a send cap following the congestion window: ask x0.32-0.90, fill +45 ms (*measured*); ranked streams: PR 473 x1.06-1.12 slower, unexplained | the relay; a wire change is the owner's (Amendment 10) | cloud |
+| T3 | how an ask waits behind a fill (the window's O4) | nothing: up to 6 MiB, 2.8 s at 18 Mbit/s (*derived*); a send cap following the congestion window: ask x0.32-0.90, fill +45 ms (*measured*); ranked streams: PR 473 x1.06-1.12 slower, unexplained (*corrected 2026-12-06 by TRANSPORT-LINE*: jumps x0.15-0.58 on LTE and LOSS; slower only in the fill after a jump on deep queues, x1.06-1.07, and seven cells x1.06-1.12 with a 6 MiB send window; ~7.8 % more packets after a jump, unexplained; PR 473 §Fix) | the relay; a wire change is the owner's (Amendment 10) | cloud |
 | T4 | the window's kept part on by default | v0 far jump waited x3.51 (emulated LTE), x4.59 (lossy) (WINDOW-V0-TIMED) | after T3; the phone's quota unmeasured | cloud, then phone |
 | T5 | the exact frame's path, A (two sessions) or C (one, the exact frame first) | C's floor x0.15-0.49 of A's during a download (*derived*, `dbts_b1`) | EXACT-RACE-C, EXACT-RACE-RUN (queued) | cloud |
-| T6 | the WebSocket as default, fallback or race | ties at 90 Mbit/s and 2 ms; at 1 % loss first picture ties, fill inconclusive (*measured*, relay capped at 100 Mbit/s) | cell T of the mobile round; a field rate of UDP failures | phone, host with a CA certificate |
+| T6 | the WebSocket as default, fallback or race | ties at 90 Mbit/s and 2 ms (*corrected 2026-12-06 by TRANSPORT-LINE*: fill and scroll; the first picture not conclusive there, WS-VS-WT-CELLS); at 1 % loss first picture ties, fill inconclusive (*measured*, relay capped at 100 Mbit/s) | cell T of the mobile round; a field rate of UDP failures | phone, host with a CA certificate |
 | T7 | host networking in the deploy | *theory* (rootless publish drops at the tap, read as congestion) | a check with the client off the host | host |
 | T8 | survival on a device: handover, screen lock, idle radio, 3 s / 5 s on a phone, recovery after a long outage | relay cells (*measured*); Chromium's 5-minute memory of failed dials (*theory*, source read); LOSSLESS-BACK's fix | a device trace | phone, real link |
 | T9 | WebKit: does Safari negotiate, the iOS stall after 16 MB, `recycleAtBytes` | none run | a device | iPhone or Mac (availability unknown) |
-| T10 | the open path: `claude/open-dial-first` (PR 491, dial ~0.9-1 RTT earlier) and `claude/list-preload` (PR 492, first visit -2.8 RTT, 434 KB each list visit) | *measured*, synthetic study, no loss | the owner (data cost on cellular) | — |
+| T10 | the open path: `claude/open-dial-first` (PR 491, dial ~0.9-1 RTT earlier) and `claude/list-preload` (PR 492, first visit -2.8 RTT, 434 KB each list visit; *corrected 2026-12-06 by TRANSPORT-LINE*: on a list visit with an empty cache) | *measured*, synthetic study, no loss | the owner (data cost on cellular) | — |
 | T11 | which delivery on which link | crossovers 77, 97, 357 Mbit/s on the phone, P1-P8 (*derived*, `delivery.md` §Open) | real links | phone |
+
+**The rows that own each** (added 2026-12-06 by TRANSPORT-LINE; `docs/lines/transport.md` points here, row names staying in the
+ledger): T1 CC-REAL-LINK (local), LINK-RECORD; T2 CELL-PROFILES, IW-REAL-RTT (EXACT-LEVERS done); T3 ASK-BOUND; T4 MODES-ONE,
+MODES-ONE-RUN; T5 EXACT-RACE-C, EXACT-RACE-RUN; T6 MOBILE-ROUND-RUN (local), UDP-PORT-REACH, LINK-RECORD; T7 HOSTNET-CHECK (local);
+T8 SURVIVAL-DEVICE-PROTOCOL (LOSSLESS-BACK-M2 for the outage); T9 WEBKIT-CHECK (local); T10 the owner (PRs 491, 492);
+T11 MOBILE-ROUND-RUN (local), LINK-RECORD. Gaps: admission ENDPOINT-ADMISSION; the ports UDP-PORT-REACH; cellular forms
+CELL-PROFILES; telemetry for a real link LINK-RECORD. **No row**: goodput at run time, several series on one link, ECN, a
+data-use policy, a mobile NAT keeping the address, recovery under reordering (the qlog cell).
 
 **Gaps**: no host (DEMO-DEPLOY on hold), which blocks T1, T2's confirmation, T6, T7, T8, T11. What exists for a realistic link:
 `release_round.sh mobile HOST` on `claude/device-round-mobile` (cells D, T, J; dry-run only), `scripts/demo-network.py`,
