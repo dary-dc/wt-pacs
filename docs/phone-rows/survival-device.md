@@ -56,10 +56,14 @@ range (cell W is the walk, optional); nothing here generalises past that phone a
 
 Each cell names what it opens, what is done to the link, how many runs, and the prediction. One open a run; the page reloaded
 between runs. **t0** is the moment the action starts, from the laptop's clock, written beside the phone's (`adb shell date +%s%3N`).
+**A run counts only if frames were owed at t0**: fewer frames arrived before t0 than the open asks, and one arrived in the
+second before t0. Otherwise nothing was on the wire to lose, the run is void and is run again (*corrected 2026-12-06 by its
+review*: with the view's 23.2 MB on a strong Wi-Fi the fill could end before the radios went off, and O would pass for no reason).
+Each run starts with both radios set to the cell's starting link (`svc wifi`, `svc data`), whatever the last run left.
 
 | cell | open | action | runs |
 | --- | --- | --- | --- |
-| **O**, a long outage during the fill | the view, `delivery=view` | both radios off at the 10th frame for 10, 60 or 300 s, then Wi-Fi on | 2 each, order 60, 10, 300, 300, 10, 60 |
+| **O**, a long outage during the fill | the exact series, `delivery=exact` (a fill that outlasts the cut, as H1) | both radios off at the 10th frame for 10, 60 or 300 s, then Wi-Fi on | 2 each, order 60, 10, 300, 300, 10, 60 |
 | **O-press**, a long outage after a press | the view, filled; Lossless pressed on the current slice at t0 | both radios off 1 s before the press, for 10, 60, 300 s | 2 each, the same order |
 | **H1**, Wi-Fi to cellular | the exact series, `delivery=exact` (a fill of ~107 MB outlasts the cut) | Wi-Fi off at the 10th frame | 5 |
 | **H2**, cellular to Wi-Fi | the same, opened on cellular | Wi-Fi on at the 10th frame | 5 |
@@ -80,8 +84,9 @@ and the exact downloader's `stats()` (`resumedAt`, `closed`, `inFlight`, `recycl
 (`failed`, `waiting`, `withheld`), `navigator.connection.type`, `document.visibilityState`. From the phone at t0 and each 5 s:
 `dumpsys connectivity` (the default network's transport only), `dumpsys power` (`mWakefulness`), `dumpsys deviceidle` (the state).
 No operator, cell, place or address is written. Derived per run: **noticed** (t0 to the first resume, or to the frames failed),
-**back** (t0 to the first frame after it), **false re-dial** (a resume while `closed` was still false and no network change was seen
-in the 10 s before it), **withheld** (count), **fill completed** (yes or no, its time).
+**back** (t0 to the first frame after it), **false re-dial** (a resume in a cell where no cut was made, S, I or L, with no
+network change seen in the 10 s before it: the page cannot see whether Chromium had closed the session, since the consumer's
+`stats().closed` is the client's own closure and stays null through every resume; *corrected 2026-12-06 by its review*), **withheld** (count), **fill completed** (yes or no, its time).
 
 ## Predictions, before any row
 
