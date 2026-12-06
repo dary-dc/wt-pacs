@@ -1,0 +1,5 @@
+# node client/view/controller.test.mjs at claude/outage-withheld e9bf6edbe, 2026-12-06, by OUTAGE-WITHHELD-FIX-REVIEW
+fix as pushed                                         72/72 pass
+parent 972b5fe3b's controller.js (option renamed)     FAIL a lost fill frame is wanted again after each loss, never withheld (loss 1: one want a frame)   killed
+R1  the timer never cleared (#rewant = null removed)  FAIL the same test (loss 2: no want after the pause)                                            killed
+R2  the current slice withheld when lost              72/72 pass                                                                                     SURVIVES: no test loses the current slice
