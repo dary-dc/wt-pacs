@@ -18,8 +18,9 @@ measured, and every result names its fixtures.
 
 * **The first ask's window on the real-link forms** (2026-12-06, `claude/cell-profiles`, not merged; review owed): `first_ask_cells.sh
   forms` ran 12 000 against 38 400 B and `--initial-rtt-ms` on the five relay forms; the result and verdict are
-  [`../transport/evidence/initial-window-real-rtt.md`](../transport/evidence/initial-window-real-rtt.md). Owed: a real link; why the
-  opening ask with 38 400 B is slower on the LTE trace (a qlog cell).
+  [`../transport/evidence/initial-window-real-rtt.md`](../transport/evidence/initial-window-real-rtt.md). Reviewed 2026-12-06, one
+  blocker: the LTE trace's push cost is the trace's phase, not the window (`claude/work-ledger:docs/queue/IW-REAL-RTT-REVIEW.md`);
+  owed: its correction and a phase-varied rerun (IW-REAL-RTT-FIX), a real link.
 
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
