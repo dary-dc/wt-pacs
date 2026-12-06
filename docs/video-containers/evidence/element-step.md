@@ -192,3 +192,84 @@ with a key frame every 16 frames, about one step in five waits a second refresh,
 slower too, by about 0.7 ms (*corrected*: it read that the spacing changed nothing typical); with one every 8, almost none. The loop's jump back to the start costs nothing extra that we could see: the
 test page misses frames at the same rate everywhere, which is the headless page's sampling, not the player. This is software
 decoding on a server, not a phone; the phone's own player is the next measurement.
+
+## 3. Does every seek decode again from the key frame, and does any decoded frame survive it? (pre-registered 2026-12-06 21:55 UTC, before any run, by the queue row that runs it)
+
+§2 derived it from step times: forward and back cost alike, rising with G. This section reads it at the source and counts it.
+
+**The sources** (*source code*, read at the tags of the browsers run: Chromium `158.0.8127.88`, Firefox `FIREFOX_155_0_RELEASE`;
+HTML fetched 2026-12-06). Quoted verbatim.
+
+* HTML, [the seeking algorithm](https://html.spec.whatwg.org/multipage/media.html#dom-media-seek): *"Wait until the user agent has
+  established whether or not the media data for the new playback position is available, and, if it is, until it has decoded
+  enough data to play back that position."* Only the approximate-for-speed flag (`fastSeek()`, not `currentTime`) allows
+  otherwise: *"For example, the user agent could snap to a nearby key frame, so that it doesn't have to spend time decoding then
+  discarding intermediate frames before resuming playback."* Nothing in the standard asks an engine to keep decoded frames.
+* Chromium, a seek of a MediaSource is never skipped, even to the time shown
+  ([`web_media_player_impl.cc` L1158-L1172](https://github.com/chromium/chromium/blob/158.0.8127.88/third_party/blink/renderer/platform/media/web_media_player_impl.cc#L1158-L1172)):
+  *"When paused or ended, we know exactly what the current time is and can elide seeks to it. However, there are three cases
+  that are not elided: […] 3) For MSE. Because the buffers may have changed between seeks, MSE seeks are never elided."*
+* Chromium, the flush drops the decoder's state and every decoded frame
+  ([`video_renderer_impl.cc` L120-L135](https://github.com/chromium/chromium/blob/158.0.8127.88/media/renderers/video_renderer_impl.cc#L120-L135)):
+  *"`video_decoder_stream_->Reset(`"* … *"To avoid unnecessary work by VDAs, only delete queued frames after resetting
+  |video_decoder_stream_|."* … *"`algorithm_->Reset();`"*
+* Chromium, the demuxer restarts at the key frame at or before the target
+  ([`source_buffer_range.cc` L180-L188](https://github.com/chromium/chromium/blob/158.0.8127.88/media/filters/source_buffer_range.cc#L180-L188)):
+  *"`auto result = GetFirstKeyframeAtOrBefore(timestamp);`"* *"`next_buffer_index_ = result->second - keyframe_map_index_base_;`"*
+* Chromium, after the target the renderer reads ahead until it holds `min_buffered_frames_`, which a flush resets to
+  `initial_buffering_size_`
+  ([`video_renderer_impl.h` L350-L351](https://github.com/chromium/chromium/blob/158.0.8127.88/media/renderers/video_renderer_impl.h#L350-L351)):
+  *"`"MediaInitialBufferingSizeForHaveEnough", 3, limits::kMaxVideoFrames, 10};`"*, and
+  ([`limits.h` L27](https://github.com/chromium/chromium/blob/158.0.8127.88/media/base/limits.h#L27)) *"`inline constexpr int kMaxVideoFrames = 4;`"*.
+* Chromium, the counters: every decode is a trace event in the `media` category
+  ([`decoder_stream.cc` L57-L59](https://github.com/chromium/chromium/blob/158.0.8127.88/media/filters/decoder_stream.cc#L57-L59),
+  *"`return "VideoDecoderStream::Decode";`"*, opened per buffer with the buffer's timestamp,
+  [`decoder_status.cc` L70-L80](https://github.com/chromium/chromium/blob/158.0.8127.88/media/base/decoder_status.cc#L70-L80)); the page's
+  `webkitDecodedFrameCount` is `video_frames_decoded`
+  ([`web_media_player_impl.cc` L1645-L1648](https://github.com/chromium/chromium/blob/158.0.8127.88/third_party/blink/renderer/platform/media/web_media_player_impl.cc#L1645-L1648)),
+  counted only when a frame enters the renderer's queue
+  ([`video_renderer_impl.cc` L803-L808](https://github.com/chromium/chromium/blob/158.0.8127.88/media/renderers/video_renderer_impl.cc#L803-L808),
+  *"`++stats_.video_frames_decoded;`"*), which a frame before the target skips when *"`(min_buffered_frames_ == 1 || cant_read) &&
+  is_before_start_time`"* (L648). CDP's `Media` domain carries the player's log events and properties (`kSeek`, the decoder's
+  name), none a frame ([`media_log_events.h`](https://github.com/chromium/chromium/blob/158.0.8127.88/media/base/media_log_events.h)).
+* Firefox, a seek empties the decoded queue and resets the decoder, then seeks the demuxer
+  ([`MediaDecoderStateMachine.cpp` L1914-L1930](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/dom/media/MediaDecoderStateMachine.cpp#L1914-L1930)):
+  *"`mMaster->ResetDecode();`"* *"`DemuxerSeek();`"*, where `ResetDecode` runs *"`VideoQueue().Reset();`"* and
+  *"`mReader->ResetDecode(aTracks);`"* (L4302-L4326).
+* Firefox, MediaSource's demuxer restarts at the last key frame at or before the target
+  ([`TrackBuffersManager.cpp` L2951-L2975](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/dom/media/mediasource/TrackBuffersManager.cpp#L2951-L2975)):
+  *"`if (sample->mKeyframe) {`"* … *"`trackBuffer.mNextGetSampleIndex = Some(lastKeyFrameIndex);`"*; frames ending before the target
+  are decoded and discarded ([`MediaDecoderStateMachine.cpp` L2116-L2129](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/dom/media/MediaDecoderStateMachine.cpp#L2116-L2129)):
+  *"If the frame end time is less than the seek target, we won't want to display this frame after the seek, so discard it."*
+* Firefox, after the seek a software decoder fills the queue to *"`GetAmpleVideoFrames() * mPlaybackRate + 1`"*
+  ([L3576-L3581](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/dom/media/MediaDecoderStateMachine.cpp#L3576-L3581)),
+  `media.video-queue.default-size` *"`value: 10`"* ([`StaticPrefList.yaml` L13291-L13293](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/modules/libpref/init/StaticPrefList.yaml#L13291-L13293)).
+* Firefox, the counter: `mozDecodedFrames` adds one for each decoder output
+  ([`MediaFormatReader.cpp` L2423-L2434](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/dom/media/MediaFormatReader.cpp#L2423-L2434)),
+  before the state machine discards the frames before the target.
+
+**What the sources predict (theory, written before the run).** Every `currentTime` set, the same time again included, flushes
+the decoder and every decoded frame, restarts at the key frame at or before the target and decodes up to the target, then reads
+ahead a fixed number A of frames, also discarded by the next seek. For a move to frame k with its key frame at G·⌊k/G⌋:
+
+    decodes(k) = min(k + A, 63) − G·⌊k/G⌋ + 1
+
+The part up to the target is the brief's: (G + 1) / 2 on average for a forward step over a group (k − key + 1 runs 1 to G).
+Chromium's A is 3 (four frames held from the target on; one more may wait decoded in the stream, so 3 or 4); Firefox's is 10
+(eleven frames queued). So, per move, predicted: G 1, Chromium 4, Firefox 11; G 8 and 16 add (k mod G). No frame survives a seek
+in either engine: a back step, a forward step and the same time again cost the same at the same k. A count is **as predicted**
+when the median of a kind's (counted − predicted) is 0 and 90 % of its moves are within ±1.
+
+**The count (protocol).** The clips of §1 (G 1, 8 and 16), the page `lab/element/decodes.html`, each move at its frame's middle
+((k + 0.5)/32, rule TM of §1), paused. An open: frame 0, 63 forward steps, 63 back steps, then 64 jumps (the permutation of
+§2's deviation 1), each followed by the same time set again. After each move the page waits for `seeked`, the frame callback (1 s
+at most), then until the counter has not moved for 150 ms. Counted per move: Chromium, the `VideoDecoderStream::Decode` trace
+events between two `performance.mark`s (the trace's `media` and `blink.user_timing` categories), each with its buffer's
+timestamp, so the frames before, at and after the target are told apart, and `webkitDecodedFrameCount`'s rise; Firefox,
+`mozDecodedFrames`' and `mozParsedFrames`' rise. Two rounds a browser, G in a Williams square (`lab/order.mjs`), a fresh page an
+open. **Mutant**: the G 8 clip served as G 1; the check "G 1 decodes exactly one frame up to the target on every move" must fail
+on it (Chromium, where the trace carries timestamps; Firefox's count must leave G 1's prediction).
+
+**Scope, before the run.** Software decode (dav1d in both), headless, one 4-core container, one synthetic 552 × 420 clip of 64
+frames; the counts are the engines' logic, not a phone's: a hardware decoder can change A (Firefox's queue for a hardware decoder
+is `media.video-queue.hw-accel-size`, Chromium's platform decoders keep their own output pictures).
