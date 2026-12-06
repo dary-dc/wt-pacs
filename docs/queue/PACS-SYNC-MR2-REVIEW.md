@@ -1,7 +1,20 @@
-state: started
+state: done
 started: 2026-12-06 16:30 UTC
-heartbeat: 2026-12-06 16:30 UTC
+heartbeat: 2026-12-06 16:32 UTC
 by: qxBjFriW
-outputs: (pending) findings here and in PR 503's body; not merged
+outputs: findings here and in PR 503's body (a Review section appended); the rerun's 192 calls and summary in docs/queue/PACS-SYNC-MR2-REVIEW/; nothing merged (the owner's word); no blocker, so no fix row
 ## Resume
-Claimed 16:30 UTC. Next: fresh clone of claude/pacs-sync-mr2, run lab/metadata-store/rsync-list/README.md's commands, compare bytes within 1 %.
+Done 2026-12-06 16:32 UTC. Nothing to resume. PR 503 (claude/pacs-sync-mr2 at 69573793b) waits for the owner's word only.
+## Result
+Blind review of PR 503 and docs/queue/PACS-SYNC-MR2/, from a session that wrote none of it. **No blocker.**
+1. Rerun (measured): fresh clone of claude/pacs-sync-mr2 at 69573793b; README's commands as written (fetch.py, parser-output/build.sh at the pinned commit, measure_parser, measure.py --runs 3, summary.py); rsync 3.2.8 protocol 31, one cloud container, both ends on one host. 192 calls. Every cell's minimum bytes, both directions, within 0.27 % of PR 503's rows (brief: 1 %); ct-written, ct-spread and 2000-spread identical within 20 B; 2000-written 1 000 B (0.26 %) higher in every dry-run cell.
+2. The counting pipe against rsync's own --stats (measured, all 192 calls): to_server exceeds "Total bytes sent" by 9 to 29 B, from_server exceeds "Total bytes received" by 15 to 40 B (at most 0.05 %): the pipe counts what rsync counts, plus a few bytes of startup outside rsync's tally.
+3. -z on rsync 3.3 or later: **not run**. No newer rsync installs from this container's package manager (3.2.8 is the candidate); building 3.4.1 from source was refused by this session's permissions. Open for a later row or the owner's machine. rsync 3.2.8's own --help reads "--compress, -z           compress file data during the transfer" (verbatim), which agrees with the row's man-page quote.
+4. §7.1's table re-derived from the rows: 55 892 / 383 601 (listing), 54 572 / 376 699 (own mtimes), 60 655 / 386 763 (recursive), 100 461 / 591 419 (whole call, zstd-1), ratios 1.000 for zlib, zstd-1 and -z: all match. P4 - P3 = (whole call - item list) / uplink (derived): ct 1.50 s, 0.75 s, 0.37 s and 2 000 9.06 s, 4.53 s, 2.27 s at 0.5, 1 and 2 Mbit/s: all match; 1.26x and 1.79x the snapshot: match.
+5. Minor m1 (scope): the P4 - P3 gaps use the measured whole call, a choice made after the rows; the pre-registered read (protocol.md, 392ca45a5) is condition (2), listing + #223's snapshot - item list. Under that formula (derived here): ct 1.35 s and 2 000 7.60 s at 0.5 Mbit/s (P3), 0.67 s and 3.80 s at 1 Mbit/s (E). The verdict is the same under both; §7.1 could say the whole-call reading is post hoc. The 1 Mbit/s "P4 holds" is also beyond the pre-registered 0.5 Mbit/s bound, derived, and labelled derived: fine.
+6. Minor m2 (fixture): "agreeing within 20 B" holds inside one session; the written-mtime fixture moves about 1 000 B (0.26 %) between sessions, since which entries share a second depends on the write's timing. The spread fixture is the reproducible one. Changes no verdict.
+7. In-place corrections checked line by line (rsync-updates.md §Ranking, the pairs table, §6.1, §7, §7.1, §8 item 1; lines/metadata.md §Open 1-2, PRs, Owed runs): each says what the rows show and no more; each is dated and labelled measured or derived; scope "one real series" stated. lines/metadata.md still reads "No row runs on this line (2026-11-20)" and #503 "review owed": stale after this review, for the branch's next commit.
+8. comment_budget.sh ok on the branch. The full gate not rerun (lab-only Python; the row reported --quick --no-browser green).
+Fixtures and limits: ct (one real CT series, 262 instances, 526 group files, 618 387 B of metadata) and the synthetic 2 000 (4 002 group files); rsync 3.2.8 only; local pipe, no real link: every time is derived from bytes at a nominal uplink rate. Nothing saturates (bytes, not time).
+
+**For the owner, in plain words.** I re-ran the measurement from scratch on a separate machine and got the same byte counts to within a quarter of a percent, and the byte counter agrees with rsync's own count to a few dozen bytes. So the finding stands: rsync's -z shrinks the files' contents but sends the list of files uncompressed, 56 KB for a normal CT series and about 384 KB for a 2 000-image one. On a 0.5 Mbit/s uplink that list makes "resend all metadata" (P4) slower than "ask what is missing" (P3) by more than the bars, and from 1 Mbit/s it does not; this holds whether you count the measured whole call or the earlier estimate. Two small caveats: the time split is computed from bytes, not measured on a link, and I could not check a newer rsync (3.3+) here. PR 503 is ready for your word; nothing was merged.
