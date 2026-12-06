@@ -356,13 +356,14 @@ average, plus the engine's read-ahead (Chromium 5, Firefox 0, both *measured* ab
 | --- | --- | --- | --- |
 | 552 × 420, the ultrasound clip's | ~0.9 ms, headless Chromium software (§2, *derived*) | 6 × 0.9 ≈ 5 ms / 0.9 ms | 13.5 × 0.9 ≈ 12 ms / 8.5 × 0.9 ≈ 8 ms |
 | the same, a phone's hardware | 5.5–8.3 ms at 256 × 256, S23 (`docs/design/us-element.md` §6, *measured* there) | 33–50 ms / 6–8 ms | 74–112 ms / 47–71 ms |
-| 2560 × 3328, a DBT view's | 57.4 ms (`dbts_c1`) and 207 ms (`dbts_b1`) a frame on one decoder, software (`docs/client/evidence/preview-vs-preview.md` §R1 and §5 on `claude/preview-vs-preview`, *measured* K2) | 0.34–1.24 s / 57–207 ms | 0.78–2.8 s / 0.49–1.76 s |
+| 2560 × 3328, a DBT view's | 57.4 ms (`dbts_c1`) and 207 ms (`dbts_b1`) a frame on one decoder, software (`docs/client/evidence/preview-vs-preview.md` on `claude/preview-vs-preview`: *d*_V × 2 and item R1, *measured* K2) | 0.34–1.24 s / 57–207 ms | 0.78–2.8 s / 0.49–1.76 s |
 
 Every cell after the first column is *derived*, serial decodes assumed (an upper bound where a decoder pipelines); the phone's
 row borrows a smaller size's decode time, so it understates 552 × 420. At the ultrasound clip's size the element's step fits a
-display period in software, and at G 1 or 8 on the phone's hardware in Firefox's pattern; Chromium's read-ahead costs five
-decodes a step even at G 1. At a DBT view's size no G gives a step under a tenth of a second: that is the element ruled out for
-DBT on cost alone, on top of `us-element.md`'s reasons.
+display period in software; on the phone's hardware only G 1 in Firefox's pattern does (6–8 ms), and Chromium's read-ahead
+costs five decodes a step even at G 1. At a DBT view's size only Firefox at G 1 on the lighter volume stays under a tenth of a
+second (57 ms, every frame a key frame); every other cell is 0.34 s to 2.8 s a step: the element ruled out for DBT on cost
+alone, on top of `us-element.md`'s reasons.
 
 **For the owner, in plain words.** When a reader steps a paused clip in the browser's own video player, the player throws away
 everything it had decoded and starts again from the last key frame, decoding every frame up to the one asked for. We read this in
