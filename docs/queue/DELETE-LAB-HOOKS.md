@@ -1,10 +1,13 @@
 state: started
 started: 2026-12-06 08:21 UTC
-heartbeat: 2026-12-06 08:21 UTC
+heartbeat: 2026-12-06 08:25 UTC
 by: a1bWuMfv
-outputs: claude/delete-lab-hooks (from claude/release-2026-12-04 abc59e2c7); not merged
+outputs: claude/delete-lab-hooks 8e69011fd (probes startOnNeed b3c61c639+5701ac1ca, recycleAtBytes 8e69011fd); not merged
 ## Resume
 
-Claimed 2026-12-06 08:21 UTC. Next: read V0-INVENTORY.md §2 item 4, branch claude/delete-lab-hooks from origin/claude/release-2026-12-04,
-one probe a commit (startOnNeed, recycleAtBytes, readMin, survival overrides, cfg.transport, View's lab/ledger/check/tick,
-the view worker's check URL import, server lab_frame_cache.rs, lab_levers.rs), the whole gate after each.
+2026-12-06 08:25 UTC: probes 1 (startOnNeed) and 2 (recycleAtBytes) committed on claude/delete-lab-hooks, each with the tests that only test
+it removed (probe 1's test kept as the pool's asks-first and per-decoder clause, two mutants killed). The keep-going gate not run yet
+(the WASM client and wasm-pack were building). Next: probe 3 readMin (TS transport; dist/session.js rebuilt and its pin), then
+survival overrides, cfg.transport, View lab/ledger/check/tick, the view worker's check import, server lab_frame_cache.rs,
+lab_levers.rs; then a keep-going copy of scripts/gate.sh (run() records a failure and continues) at each probe, each probe's own
+breakage seen by restoring its removed tests on the parent. Evidence page: docs/client/evidence/lab-hooks-probe.md on the branch.
