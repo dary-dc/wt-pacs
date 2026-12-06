@@ -293,9 +293,16 @@ connection, it MUST return an appropriate HTTP error code (e.g., 403 Forbidden) 
 specification (Candidate Recommendation Snapshot, 30 July 2026) turns a failed establishment into a
 `WebTransportError` whose source is "session" and carries no status; a close code does not reach the page
 either with this `wtransport`, as measured on 2026-10-26 below. Over a WebSocket a page could read 4000 + a code
-only if the upgrade were accepted first, which RFC 6455 forbids for an origin the server refuses; a failed
-upgrade reaches the page as close code 1006 (*theory*, from the WebSocket API; not run in a browser here). So
-the server's log names it, and the deploy's checks (`deploy/README.md`) find a misconfigured name.
+only if the upgrade were accepted first, which RFC 6455 forbids for an origin the server refuses. So the
+server's log names it, and the deploy's checks (`deploy/README.md`) find a misconfigured name.
+
+**Measured 2026-12-06, headless Chromium 158** (`lab/origin/probe.cjs`, its rows in `lab/origin/results-2026-12-06/`;
+one host, loopback, the smoke series, one dial per page and wire): a page on `http://127.0.0.1:8799` and one on
+`http://localhost:8799` each dial `127.0.0.1`. By default the first opens on both wires and the second is refused,
+seen by the page as `WebTransportError` source `session`, "Opening handshake failed.", and as a WebSocket close
+with code 1006 and no reason; the server logs one WARN for each. With `--allow-origin http://localhost:8799` the
+two swap. The parent commit, `972b5fe3b`, opened all four. This shows Chromium sends the `Origin` and `:authority`
+the rule reads; no other browser was run.
 
 **What this does not do.** `Origin` keeps other sites' pages from using a visitor's browser against the server.
 It is not authentication: any program that is not a browser can send whatever `Origin` it likes, or none.
