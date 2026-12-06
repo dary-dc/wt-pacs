@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 08:37 UTC
-heartbeat: 2026-12-06 08:59 UTC
+heartbeat: 2026-12-06 09:04 UTC
 by: xi1WWLnA
-outputs: claude/modes-one (rows and a call; pending); not merged
+outputs: claude/modes-one da079b4b3 (rows-1206-hp.jsonl, summary-1206-hp.txt: the RT LTE cell); C CLEAN pending; not merged
 ## Resume
 
 Claimed 2026-12-06 08:37 UTC. Plan: on claude/modes-one, read lab/modes/run.mjs, headfirst.patch, summary.mjs and the run's README at 972b5fe3b;
@@ -23,3 +23,9 @@ measure, written after 5 visits and before any arm's summary**: the row's `stall
 happened in AA's and H's first visits, i.e. a slow wait on LTE, not a slice never shown. The call's stall is the brief's literal
 "never shown": T's rest slice (22) unseen after the 5 s cap and a further 10 s, or a failed visit; on C, a gap over 1 s. R's capped
 rest is reported beside it, per arm, P and AA included, and decides nothing. zenodo.org still 504/timeouts; curl retrying.
+
+2026-12-06 09:04 UTC: RT LTE done (60 visits, 0 void, 0 failed), pushed da079b4b3. H against P: R tie (+351 ms, tolerance 407), T unresolved
+(-65 ms [-232, 38], tolerance 64); no slice never shown in any arm. C CLEAN waits for usb_cine_long: zenodo.org answers 504 from its
+own nginx to whole and ranged requests since 08:44 (one 206 at 08:48); two retry loops running. If resumed: the clip's archive into
+/home/user/ptree/lab/av1/data/archives/BUVFM_DEMO_DATA.zip, scripts/demo-series.sh /home/user/demo-series usb_cine_long, then
+ID=usb_cine_long-q8-g8 FORMS=CLEAN CELLS=C ARMS=P,AA,F,H RUNS=9 OUT=lab/modes/rows-1206-hp.jsonl with the rest as rt's command.
