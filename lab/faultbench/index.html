@@ -31,7 +31,7 @@
       },
       onError: (e) => { failed[e.frameIndex] = String(e.reason); last = performance.now(); },
     });
-    c.fill([...Array(n).keys()]);
+    c.want([...Array(n).keys()]);
     const quietMs = Number(q.get("quiet") ?? 10000);
     while (Object.keys(frames).length + Object.keys(failed).length < n && performance.now() - last < quietMs) {
       await new Promise((r) => setTimeout(r, 50));

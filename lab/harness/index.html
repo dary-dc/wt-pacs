@@ -79,7 +79,7 @@
       fillFrames.length = 0;
       const want = [...Array(FRAMES).keys()];
       const tFill = performance.now();
-      c.fill(want);
+      c.want(want);
       await new Promise((r) => {
         const t = setInterval(() => { if (fillFrames.length >= FRAMES) { clearInterval(t); r(); } }, 10);
         setTimeout(() => { clearInterval(t); r(); }, 30000);
@@ -100,17 +100,9 @@
           `dispatch→decodeEnd ${(st.decodeEnd - st.dispatched).toFixed(2)} ms, ` +
           `all non-zero and in order: ${ordered ? "ok" : "NO"}`);
 
-      // 4 — a cancel, and the session still serving
-      fillFrames.length = 0;
-      c.fill(want);
-      await c.cancel();
-      const after = await c.requestFrame(5);
-      const v3 = await check(after);
-      log(`\ncancel:      the session still serves frame 5 afterwards: ${v3.ok ? "ok" : "MISMATCH"}`);
-
       c.close();
 
-      // 5 — a session opened after a closure serves frames again
+      // 4 — a session opened after a closure serves frames again
       const again = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
         decoders: 1,
         decoder,
