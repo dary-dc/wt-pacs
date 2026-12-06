@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 08:11 UTC
-heartbeat: 2026-12-06 08:27 UTC
+heartbeat: 2026-12-06 08:28 UTC
 by: spbC1bwe
 outputs: `claude/group-hold-loss` (from `claude/release-2026-12-07` at `972b5fe3b`), `d964a3d8f`
 ## Resume
@@ -20,3 +20,9 @@ Done, `d964a3d8f` on `claude/group-hold-loss`:
 Next: `scripts/gate.sh` on the branch; then the timing, interleaved P (parent `972b5fe3b`) against the fix: g8 RT on LTE and LOSS,
 15 a side, g1 RT on CLEAN, 9, with `claude/modes-one:lab/modes/run.mjs` (an arm for the fix's tree like its H_TREE); rows into
 `docs/queue/GROUP-HOLD-LOSS/`.
+
+08:28 UTC: the first gate stopped at its prerequisites (no transport WASM build). Setting up, in the background: dockerd, wasm-pack,
+`fetch_openjph.sh`, `fetch_xxh3.sh`, `.venv` from `ingest/requirements.txt`, meson 1.9.1, `client/transport/wasm/build.sh`,
+`ingest/tools.sh` (README.md §Prerequisites; the preinstalled Playwright 1.63 used); the parent tree `/home/user/p-tree` at
+`972b5fe3b` with `gen_dev_cert.sh` and `cargo build --release`. If resumed: redo these, then `scripts/gate.sh` on the branch,
+then fixtures with `scripts/demo-series.sh /home/user/demo-series dbts_b1` from the parent tree, then the timing.
