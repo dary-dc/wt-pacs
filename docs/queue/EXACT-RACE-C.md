@@ -1,38 +1,41 @@
-state: started
+state: done
 started: 2026-12-06 01:21 UTC
-heartbeat: 2026-12-06 02:43 UTC
+heartbeat: 2026-12-06 02:59 UTC
 by: oPKmTCPh
-outputs: claude/exact-race (tip) (from claude/exact-levers 2e5918039), lab only; this file
+outputs: claude/exact-race 29dfdaa7a (from claude/exact-levers 2e5918039): lab/exact-race/ (relay, session module, floors.py, build.sh, README with floors, predictions, results, verdict; rows/), the C arms and --after in lab/exact-levers/run.mjs, docs/lines/client.md. No PR (lab, for the race). EXACT-RACE-C-REVIEW appended.
 ## Resume
 
-Plan (01:25): C in the lab, the product untouched. Server end: `lab/exact-race/` a Rust relay (lab workspace) that a browser dials once;
-it holds one WebTransport session toward the browser with the product's transport tuning, dials the two product servers of
-`scripts/demo-pair.sh` on loopback, and maps each client control stream (its first byte names the series: 0 view, 1 exact) to the
-matching backend session; every backend media stream is relayed on a browser uni stream that starts with the series byte, the exact
-one at a quinn priority above the view's (`--exact-rank`, 0 = unranked). Client end: `lab/exact-race/one-session.ts`, bundled, put in
-place of the TS session module by the runner (Playwright route), owner (the view downloader, owns the WebTransport) and guest (the
-exact downloader, relayed over a BroadcastChannel). Runner: C arms in `lab/exact-levers/run.mjs`. Floors for C committed before rows.
+Done. Nothing left for this row. EXACT-RACE-C-REVIEW is appended (blind) and due; EXACT-RACE-RUN's needs (EXACT-RACE-C done) are met,
+the review first by table order. Gate --quick green at 29dfdaa7a (skipped by the gate, by name: the viewer's cross-codec arm and Firefox,
+the stacks end to end, the native painter and window checks, nginx, the decoders' rebuild and absence checks). This container needed:
+`pip install meson`, `ingest/tools.sh`, `lab/av1/fetch_data.sh dbts_b1`, `rustup target add wasm32-unknown-unknown`, `cargo install
+wasm-pack --locked`, `client/transport/wasm/build.sh`, `client/decode/wasm/fetch_openjph.sh` and `fetch_xxh3.sh`, `pip install -r
+ingest/requirements.txt`. To rerun a cell: `lab/exact-race/README.md` (commands at its top).
 
-Done (01:45): relay, session module, C arms in `lab/exact-levers/run.mjs`, `lab/exact-race/floors.py`, README with floors and
-predictions, all pushed (`c745477dd`, `817804f3c`). Next: the rig (in this container: `lab/av1/fetch_data.sh dbts_b1`,
-`ingest/tools.sh` (needs `pip install meson`), `scripts/demo-series.sh OUT dbts_b1`, `warm.py`, `lab/exact-race/build.sh`), a smoke
-load of C, then C against A's base on 18 Mbit/s 46 ms with the 20 and 800 ms queues, every stage against its floor.
+## Result
 
-01:45: C runs end to end (loopback smoke, then the 20 ms queue cell, base/C/Cunranked, 6 rounds, running; rows pushed as they land in
-`lab/exact-race/rows/`). First round: C's press 1 during, wire 1.09 s against its 1.02 s floor; A's base 2.96 s. Next: the 800 ms queue
-cell, the same arms plus Cpause; then summaries, the floors' check and the verdict in the README. Runner command in the README.
+Option C built in the lab, the product untouched: `one-session-relay` (lab workspace) makes the two servers of `scripts/demo-pair.sh`
+one WebTransport session toward the page, the exact series' media streams at a quinn priority above the view's (`--exact-rank`, 0 =
+unranked); `one-session.ts`, served in place of the TS session module by the runner, lets the page's two downloaders share it (the
+view's owns it, the exact's is its guest over a BroadcastChannel). Floors and predictions committed before the rows (`817804f3c`).
+Measured, 18 Mbit/s 46 ms through the userspace relay, 6 rounds a cell, Williams order, every exact frame exact (wire ms, median):
+- first press during a download: 20 ms queue A base 3219, C 1091, C unranked 2080; 800 ms queue 4269, 1052, 2306 (C + pause 1052).
+- second press during: 2282, 1009, 2100; 800 ms 3523, 2184, 2492 (C + pause 1744). First press at rest: 1216 vs 1114; 1231 vs 1042.
+  Second press at rest equal (1003-1009). Loopback: C +4 to +34 ms wire (the relay's and guest's hops on a CPU-bound host).
+- the view's refill: C earlier on the 20 ms queue, -438 [-562,-337] and -322; +126 [+91,+353] on the 800 ms queue's press 1; the
+  initial fill within 35 ms of A's on every cell.
+- floors: every C wire stage within 1.21x its floor (most 0.99-1.11x); nothing over 1.5x, so the ask stream's unexplained 1.2 s of
+  2026-10-22 does not recur. Unexplained within the rule: C's press 2 on the 800 ms queue is 0.44 s faster with the pause; loss is
+  not the difference (244 against 231 drops in the logged round).
+Verdict (scope: one 4-core cloud host, headless Chromium, `dbts_b1` and its view Q 8 G 1, two queues at 18 Mbit/s and loopback; no
+loss cell, no 103/218 Mbit/s cell, no phone, no first-picture or memory timing): C runs at its floor and beats A's base by 2.1-3.2 s on
+the first press during a download. It is not the race: A at its best is EXACT-RACE-RUN's other arm (EXACT-LEVERS measured A with all
+three levers at 2.23 s on the 20 ms queue's first press), and the pause belongs in C's best on a deep queue.
 
-01:53: the 20 ms queue cell pushed (`lab/exact-race/rows/18m-46-20-1206.*`; 5 rounds during, 6 at rest: the last round's during loads were lost
-when this session's ledger checkout swapped the tree under the runner; the ledger is now a separate worktree). C's press 1 during,
-wire 1.09 s median against its 1.02 s floor (A's base 3.14 s); unranked 2.08 against 1.98; at rest 1.12 against 1.00. Every C load
-of press 1 during cut by the next jump, so `run.mjs --after MS` added; the 800 ms queue cell (base, C, Cunranked, Cpause, 6 rounds,
---after 6000) running. Next: its summary, then a 20 ms rerun of the during loads with --after 6000 for the view's cost, the README.
-
-02:25: the 800 ms queue cell done and pushed (`rows/18m-46-800-1206.*`, 96 rows, all exact). C's press 1 during 1.05 s (A base 4.27);
-press 2 during 2.18 s, 1.21x the 1.80 s full-queue floor, and C with the pause 1.74 s (the gap within the rule, not yet explained:
-a drop log would show it). Running: the 20 ms cell again with --after 6000 (the view's cost uncut), then loopback (base, C). Then
-the README's results, floors check, verdict and plain words; `done`.
-
-02:43: every cell pushed, README results, verdict and plain words (`fbe851c50`), `docs/lines/client.md` (`29dfdaa7a`). Running: `scripts/gate.sh --quick`
-(the WASM client built first: `rustup target add wasm32-unknown-unknown`, `cargo install wasm-pack --locked`, `client/transport/wasm/build.sh`).
-Then `done` with EXACT-RACE-C-REVIEW appended (in this worktree's uncommitted queue diff until then).
+**In plain words, for the owner.** Today the Lossless button has its own line to the server, which starts slowly every time. This row
+built the other design in the lab, with no change to the product: one line for the view and the lossless frame, the lossless frame
+always sent first. On a simulated 18 Mbit/s phone link, pressing Lossless while the view downloads took 1.2 s instead of 3.3 s (short
+router buffer) and 1.2 s instead of 4.4 s (deep buffer); at rest a tenth of a second less; once both lines are warm, the same. The
+view's other slices did not finish later on the short buffer and finished 0.13 s later on the deep one. Every step stayed within 1.21
+times what the arithmetic allows, so the gain is the design's and not this build's luck. Not yet a decision: the fair race against
+today's design with its own improvements on, and on a lossy link, is the next row. No owner decision asked here.
