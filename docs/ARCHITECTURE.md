@@ -340,9 +340,9 @@ sequenceDiagram
   V-->>D: frame_error {frame_index, reason} on the control stream (out of range, a fill outside the series, an empty series)
   D->>D: fail(index): record, want and order dropped, serveWant goes on
   D-->>C: failed {index, gen, reason, lost}
-  alt lost (the session went and its re-dials failed), the first time for this frame
-    C->>C: asked once more: the want sent again with i owed (worker view), or show(i) again if still current (page view)
-  else a refusal, a decode failure, or lost a second time
+  alt lost (the session went and its re-dials failed), however many times
+    C->>C: owed again: the want sent again 1 s later, one timer for every lost frame, with i in it while the reader is near
+  else a refusal or a decode failure
     C->>C: store.withhold(i): out of every later want, for the session
     C->>C: frame i current: paint(null), the canvas cleared
     C-->>P: withheld {i}: the mark and the quality label cleared
@@ -355,7 +355,9 @@ sequenceDiagram
 
 Since PR 452 (`controller.js` `refused`, `store.js` `withhold`) a frame the downloader could not deliver is
 **withheld for the session**: never asked again, and painted as the cleared canvas; the view does not keep what it
-showed. Only a `lost` frame is asked once more first (`#lostOnce`, `#askAgain`). A depth-cut series' frame decoded at
+showed. A `lost` frame is never withheld: it stays a miss, wanted again 1 s after the loss while the want names it (`#rewant`;
+[`client/evidence/a-frame-lost-in-an-outage.md`](client/evidence/a-frame-lost-in-an-outage.md); until 2026-12-06 it was asked
+once more and then withheld, which blanked every slice owed through an outage longer than the re-dials). A depth-cut series' frame decoded at
 the wrong depth is refused the same way (`take`). The jump and the cine treat a withheld frame as paintable
 (`#paintable`: held or withheld), so neither waits on it. A frame over the GPU's largest texture is refused by the
 painter by name, the canvas cleared, in either view (PR 456, `paint-worker.js` `paint`): the status line reads

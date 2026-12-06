@@ -102,7 +102,7 @@ const KEEP_MS = 10_000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** `lost`: the session went and its re-dials failed, so the view may ask it once more (docs/client/design.md §Decided). */
+/** `lost`: the session went and its re-dials failed, so the view asks it again while it wants it (docs/client/design.md §Decided). */
 function fail(index, reason, lost = false) {
   if (records.get(index)?.priority === "keep") return void unkeep(index);
   records.delete(index);

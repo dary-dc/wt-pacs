@@ -5,8 +5,8 @@ import { CUT_DEPTH, cutShift } from "../decode/depth-cut.js";
 
 /** Decoded frames a tab holds by default, in bytes. docs/client/evidence/what-a-view-asks-for.md, *M, the budget* */
 const VIEW_MEMORY = 256 * 2 ** 20;
-/** ms before a lost exact ask is asked again while near; a refusal or a failed check is never asked again. docs/client/design.md §Decided */
-const EXACT_RETRY_MS = 1000;
+/** ms before a lost ask, a view frame's or an exact one, is asked again while wanted; a refusal or a failed check never is. docs/client/design.md §Decided */
+const RETRY_MS = 1000;
 export const FIT = { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false };
 
 export const asPainted = (info) => ({ pixels: info.pixels, width: info.width, height: info.height, bits: info.bits, components: info.components, signed: info.signed, cutShift: info.cutShift });
@@ -111,17 +111,17 @@ export class Controller {
   #fetching = new Set();
   /** The last slice asked unpressed, under the hand or ahead: while it is in flight, only a press joins it. No ask can be withdrawn. */
   #askedAhead = null;
-  #exactRetryMs;
+  #retryMs;
   #cutShift;
-  /** Frames lost once and asked once more: lost again, they are withheld. */
-  #lostOnce = new Set();
+  /** Set while a want is due again for frames lost with the connection. */
+  #rewant = null;
   /** `?metrics=1`'s sums: [ms, frames] each; frames the downloader read from its cache. */
   #times = { wire: [0, 0], decode: [0, 0], paint: [0, 0] };
   #fromCache = 0;
 
   /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
-  constructor({ meta, fillMode, keepAhead = false, paint, emit, size, budget = memoryWindow(meta), exactRetryMs = EXACT_RETRY_MS }) {
-    this.#exactRetryMs = exactRetryMs;
+  constructor({ meta, fillMode, keepAhead = false, paint, emit, size, budget = memoryWindow(meta), retryMs = RETRY_MS }) {
+    this.#retryMs = retryMs;
     this.#window = budget;
     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
     this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget, frames: meta.frameCount });
@@ -392,7 +392,7 @@ export class Controller {
     if (!slice.waiting) this.#emit("failed", { scope: "frame", i, reason: `lossless: ${reason}; asked again` });
     slice.waiting = true;
     if (i === this.current) this.#emit("waiting", { i });
-    setTimeout(() => this.#askExactAhead(), this.#exactRetryMs);
+    setTimeout(() => this.#askExactAhead(), this.#retryMs);
   }
 
   #hold(i, frame) {
@@ -401,23 +401,19 @@ export class Controller {
     this.store.hold(i, frame);
   }
 
-  /** A frame the downloader could not deliver, withheld for the session, but a `lost` one first asked once more; index -1 is the series. */
+  /** A frame the downloader could not deliver, withheld for the session, but a `lost` one owed again, wanted after a pause; index -1 is the series. */
   refused(i, reason, lost = false) {
     if (i < 0) return this.#emit("failed", { scope: "series", reason });
-    if (lost && !this.#lostOnce.has(i)) {
-      this.#lostOnce.add(i);
-      this.#emit("failed", { scope: "frame", i, reason });
-      return this.#askAgain(i);
+    if (lost) {
+      this.store.lost(i);
+      if (this.#rewant) return;
+      this.#emit("failed", { scope: "frame", i, reason: `${reason}; asked again` });
+      this.#rewant = setTimeout(() => ((this.#rewant = null), this.store.want(this.want(), this.decodeFirst)), this.#retryMs);
+      return;
     }
     this.store.withhold(i, reason);
     this.#emit("failed", { scope: "frame", i: i % this.#n, reason });
     if (i % this.#n === this.current) this.repaint();
-  }
-
-  /** The want sent again with `i` owed. */
-  #askAgain(i) {
-    this.store.lost(i);
-    this.store.want(this.want(), this.decodeFirst);
   }
 
   /** Any of `window` (null: the metadata's), `invert`, `pose`; the current frame painted again. */

@@ -69,7 +69,7 @@ async function aTimedOutAskIsResumed() {
 }
 await aTimedOutAskIsResumed();
 
-/** An ask whose session is lost and whose re-dials all fail is failed as lost, so the view may ask it once more. */
+/** An ask whose session is lost and whose re-dials all fail is failed as lost, so the view asks it again while it wants it. */
 async function aRedialThatFailsIsLost() {
   let dials = 0;
   globalThis.fakeTransport = {
