@@ -38,8 +38,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   ([`../client/evidence/preview-vs-preview.md`](../client/evidence/preview-vs-preview.md) §14,
   `lab/resolution-preview/general.py`). Reviewed 2026-12-06 (PREVIEW-MODEL-GENERAL-REVIEW): reproduced, two blockers
   and one major; fixed 2026-12-06 (PREVIEW-MODEL-GENERAL-FIX): the sensitivity on today's profiles, Selenia's row from
-  its source, R's decode bound in the fill, each corrected in place in §14; its re-review is due
-  (`docs/queue/PREVIEW-MODEL-GENERAL-REVIEW.md` on `claude/work-ledger`).
+  its source, R's decode bound in the fill, each corrected in place in §14 (`docs/queue/PREVIEW-MODEL-GENERAL-REVIEW.md`
+  on `claude/work-ledger`). Re-reviewed 2026-12-06 (PREVIEW-MODEL-GENERAL-FIX-REVIEW): all three closed, no blocker;
+  `general.py` reproduces `general.txt`, the Selenia quotes match the report; three wording notes
+  (`docs/queue/PREVIEW-MODEL-GENERAL-FIX-REVIEW.md` on `claude/work-ledger`).
 * **`getStats` and migration by engine** (WT-STATS-ENGINES, 2026-12-06, `claude/preview-vs-preview`, docs and a lab
   probe only): Chromium's `getStats` is off on today's stable 159 and on from 160 (stable 2027-01-05), RTTs and the send
   estimate only; Firefox 161 fills the draft but `bytesSentOverhead`; WebKit `main` two byte counters. No engine has a
