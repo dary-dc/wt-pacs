@@ -1,5 +1,7 @@
 // Runs docs/video-containers/evidence/element-colour-match.md §5 in headless browsers.
 // node range.mjs FORMS OUT [rounds] [browsers]; FORMS is range.py's OUT/uscine_crc1. Rows land in OUT/<browser>.jsonl.
+// ACCEL=prefer-hardware,prefer-software runs each WebCodecs cell under each hint (the phone); unset, the browser's default.
+// The phone: adb reverse tcp:8723 tcp:8723, then PORT=8723 ACCEL=prefer-hardware,prefer-software node range.mjs FORMS OUT 2 android
 import { createServer } from "node:http";
 import { readFile, appendFile, mkdir } from "node:fs/promises";
 import { join, extname, dirname, resolve } from "node:path";
@@ -26,8 +28,9 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 const meta = JSON.parse(await readFile(join(forms, "set.json"), "utf8"));
 // The WebCodecs cells: the stream alone where the form has no colr box, the config's colorSpace standing for it where it has one.
-const cells = Object.keys(meta.forms).flatMap((form) =>
-  ["element", meta.forms[form].colr === null ? "webcodecs" : "webcodecs-colorspace"].map((path) => `${form} ${path}`));
+const accels = (process.env.ACCEL ?? "").split(",");
+const cells = Object.keys(meta.forms).flatMap((form) => [`${form} element`,
+  ...accels.map((accel) => `${form} ${meta.forms[form].colr === null ? "webcodecs" : "webcodecs-colorspace"} ${accel}`)]);
 
 await mkdir(out, { recursive: true });
 const engines = { chromium, firefox, webkit, android: { launch: async () => (await _android.devices())[0].launchBrowser() } };
@@ -36,13 +39,13 @@ for (const name of which.split(",")) {
   browser.version ??= () => "android chrome";
   for (let round = 0; round < Number(rounds); round++) {
     for (const cell of order(cells, round)) {
-      const [form, path] = cell.split(" ");
+      const [form, path, accel = ""] = cell.split(" ");
       const page = await (browser.newPage ? browser.newPage() : browser.pages()[0]);
       await page.goto(`${base}/lab/element/range.html`);
       await page.waitForFunction(() => window.ready);
-      const row = await page.evaluate(([f, p]) => window.run(f, p), [form, path]);
+      const row = await page.evaluate(([f, p, a]) => window.run(f, p, a || undefined), [form, path, accel]);
       await appendFile(join(out, `${name}.jsonl`), JSON.stringify({ browser: name, version: browser.version(), round, ...row }) + "\n");
-      console.log(name, round, form, path, row.error ?? `max ${row.max} mean ${row.mean} medians ${JSON.stringify(row.medians)}`);
+      console.log(name, round, form, path, accel, row.error ?? `max ${row.max} mean ${row.mean} medians ${JSON.stringify(row.medians)}`);
       await page.close();
     }
   }

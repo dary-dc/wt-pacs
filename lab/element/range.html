@@ -75,7 +75,7 @@ function units(obu) {
   return out;
 }
 
-async function webcodecs(form, meta, codec, stored, colorSpace) {
+async function webcodecs(form, meta, codec, stored, colorSpace, accel) {
   const { width: w, height: h, frames } = meta;
   if (typeof VideoDecoder === "undefined") throw new Error("VideoDecoder not offered");
   const ctx = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true });
@@ -85,6 +85,7 @@ async function webcodecs(form, meta, codec, stored, colorSpace) {
   const decoder = new VideoDecoder({ output: (f) => decoded.push(f), error: (e) => { error = e; } });
   const config = { codec, codedWidth: w, codedHeight: h, description: await bytes(`/data/${meta.forms[form].coded}.av1c`) };
   if (colorSpace) config.colorSpace = colorSpace;
+  if (accel) config.hardwareAcceleration = accel;
   const support = await VideoDecoder.isConfigSupported(config);
   if (!support.supported) throw new Error("config not supported");
   decoder.configure(config);
@@ -108,15 +109,15 @@ async function webcodecs(form, meta, codec, stored, colorSpace) {
   return { ...score.result(), copyTo: copy === "rgba" ? copied.result() : copy, colorSpace: frameColorSpace };
 }
 
-globalThis.run = async (form, path) => {
+globalThis.run = async (form, path, accel) => {
   const meta = await (await fetch("/data/set.json")).json();
   const spec = meta.forms[form];
   const codec = `av01.0.04M.${spec.bits === 8 ? "08" : "10"}`;
   const stored = await bytes("/data/stored.grey");
   const space = spec.colr === null ? null : { primaries: "bt709", transfer: "bt709", matrix: "bt709", fullRange: spec.colr };
-  const cells = { element: () => element(form, meta, codec, stored), webcodecs: () => webcodecs(form, meta, codec, stored, null),
-    "webcodecs-colorspace": () => webcodecs(form, meta, codec, stored, space) };
-  try { return { form, path, ...(await cells[path]()) }; } catch (e) { return { form, path, error: String(e.message ?? e) }; }
+  const cells = { element: () => element(form, meta, codec, stored), webcodecs: () => webcodecs(form, meta, codec, stored, null, accel),
+    "webcodecs-colorspace": () => webcodecs(form, meta, codec, stored, space, accel) };
+  try { return { form, path, accel, ...(await cells[path]()) }; } catch (e) { return { form, path, accel, error: String(e.message ?? e) }; }
 };
 globalThis.ready = true;
 </script>
