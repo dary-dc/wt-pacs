@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 04:36 UTC
-heartbeat: 2026-12-06 05:59 UTC
+heartbeat: 2026-12-06 06:07 UTC
 by: Xirr4wAC
 outputs: claude/gate-flakes a47b2f626 (from claude/release-2026-12-07 972b5fe3b); rows in docs/queue/GATE-FLAKES/
 ## Resume
@@ -19,3 +19,4 @@ and when it closes; finger-check 0 of 10 so far (loaded); strip and full-screen 
 4.7 s wait before the tap (phones-forced.mjs): parent times out, fix passes. finger-check FAIL 50 forced (finger-forced.mjs: a
 second tap held 500 ms, over TAP_MS, then 5 s): parent FAIL 50 and 280 with the gate's message, fix ok. a47b2f626 pushed.
 Running: finger parent/fix interleaved 30 pairs loaded (finger-pairs.log), --phones on the fix 30. Next: result, line doc, gate.
+2026-12-06 06:07 UTC: finger pairs 10 of 30 done, no failure in either arm yet; --phones fix 17 of 30, none failed.
