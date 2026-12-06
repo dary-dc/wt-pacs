@@ -21,8 +21,9 @@ measured, and every result names its fixtures.
   [`../transport/evidence/initial-window-real-rtt.md`](../transport/evidence/initial-window-real-rtt.md). Reviewed 2026-12-06, one
   blocker: the LTE trace's push cost is the trace's phase, not the window (`claude/work-ledger:docs/queue/IW-REAL-RTT-REVIEW.md`).
   Fixed 2026-12-06 (IW-REAL-RTT-FIX): the page corrected in place, and a pre-registered rerun with the phase and seed varied
-  by round (`first_ask_cells.sh phase`) reads the ask 0, the session -1 to -3 % with 38 400 B. Owed: its review
-  (IW-REAL-RTT-FIX-REVIEW), a real link.
+  by round (`first_ask_cells.sh phase`) reads the ask 0, the session 0 to -3 % with 38 400 B (under 1 % at 250 kB).
+  Reviewed 2026-12-06 (IW-REAL-RTT-FIX-REVIEW, `claude/work-ledger:docs/queue/IW-REAL-RTT-FIX-REVIEW.md`): no blocker; three
+  minor wordings of the page open. Owed: a real link.
 
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
