@@ -1,0 +1,2 @@
+the quad nudged + 1 / 8 px down: 16 edge cells wrong, edge8 zoom 1.0625 r0, edge8 y on centre@1 r0, edge8 zoom 1.0625 r0H, edge8 y on centre@1 r0H, edge8 zoom 1.0625 r90, edge8 y on centre@1 r90, edge8 zoom 1.0625 r90H, edge8 y on centre@1 r90H, edge8 zoom 1.0625 r180, edge8 y on centre@1 r180, edge8 zoom 1.0625 r180H, edge8 y on centre@1 r180H, edge8 zoom 1.0625 r270, edge8 y on centre@1 r270, edge8 zoom 1.0625 r270H, edge8 y on centre@1 r270H
+the quad nudged - 1 / 8 px down: every edge cell holds
