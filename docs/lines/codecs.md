@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-09, Open 8 2026-12-06, Open 9 2026-12-06, Decisions 2026-12-06 (ultrasound's element playback; its exact frame) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
+Last verified 2026-11-09, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Decisions 2026-12-06 (ultrasound's element playback; its exact frame) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
 
 ## Goal
 
@@ -106,6 +106,10 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
    4:2:0 itself loses the colour region (7-29 dB under the grey view's luma) and thin coloured marks (p99 49-75 levels;
    uncoded 4:2:0 nearly the same); 4:4:4 keeps marks (p99 8-12) but Firefox 155 refuses it. `lab/av1/colour-view/` on
    `claude/colour-view` `4ed06626f`.
+   Reviewed blind (row COLOUR-VIEW-REVIEW, 2026-12-06, from the rows): every ratio and the verdict re-derive, no blocker;
+   the verdict rests on 4:2:0's subsampling, not on the region bar, which cannot judge 4:4:4 (its whole frame is within
+   0-3.8 dB of the grey view's luma). It reaches Doppler and annotation colour on stills, not contrast maps, cines or breast.
+   `docs/queue/COLOUR-VIEW-REVIEW.md` on `claude/work-ledger`.
 9. The view's Q and G by modality (row QG-MODALITY-SURVEY, 2026-12-06, survey, nothing run): DBT's faithful view is the
    noise rule's (Q 8 on 12-bit, Q 12-16 on 10-bit at the 1.03 bar); no source gives a lossy threshold for DBT and the US
    rule forbids lossy for interpretation, so the view's Q is a product choice. Ultrasound has no noise rule and no quality
