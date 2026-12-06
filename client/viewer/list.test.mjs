@@ -83,6 +83,7 @@ function headLinks(meta) {
   const document = { head: { append: (l) => links.push(l.href) }, createElement: () => ({}), currentScript: { src: "https://host/client/viewer/head.js" } };
   const fetch = async (u) => ({ ok: true, json: async () => (u.endsWith("metadata") ? meta : {}) });
   vm.runInNewContext(read("client/viewer/head.js"), { document, fetch, location: { search: "?series=s" }, URL, URLSearchParams, Promise });
+  document.currentScript = null;
   return new Promise((r) => setTimeout(() => r(links), 10));
 }
 

@@ -2,7 +2,8 @@
 // The metadata names the codec: only that codec's modules and WASM are fetched ahead (lab/page-open/codec.html).
 {
   // Relative to this script, so a page that names its code under a build key loads all of it under that key: deploy/README.md.
-  const at = (p) => new URL(p, document.currentScript.src).pathname;
+  const self = document.currentScript.src;
+  const at = (p) => new URL(p, self).pathname;
   const q = new URLSearchParams(location.search);
   const asked = ["opts", "wt", "hash", "metadata", "post", "origin", "busy", "cine", "check", "deadline", "mutate", "trace", "settle", "after"].filter((k) => q.has(k));
   // `?series=<id>`, one of several series on this host, else the one it serves: client/README.md §The viewer, *Several series*.
