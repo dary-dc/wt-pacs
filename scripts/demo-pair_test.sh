@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Claim: scripts/demo-pair.sh serves a pair whole: the page's two transport files name the dialled address and each
-# server's port, the static host serves both series' metadata, and stopping the starter stops all three servers.
+# server's port, both servers admit the page's loopback origins when dialled at another host (a phone over adb reverse),
+# the static host serves both series' metadata, and stopping the starter stops all three servers.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 cargo build -q --release -p series-server
@@ -24,6 +25,11 @@ expect "the metadata" "$(get /series/metadata)" '"lossy"'
 expect "the exact series' metadata" "$(get /series/smoke/metadata)" '"exact"'
 expect "the optimal-quality server" "$(pgrep -af 'series-server --port 4433 ')" "$T/smoke-q8.sbnd"
 expect "the exact server" "$(pgrep -af 'series-server --port 4434 ')" "$T/smoke.sbnd"
+for port in 4433 4434; do
+  for page in http://127.0.0.1:8765 http://localhost:8765; do
+    expect "the server on $port admits the page at $page" "$(pgrep -af "series-server --port $port ")" "--allow-origin $page"
+  done
+done
 
 kill $pair
 wait $pair 2>/dev/null || true
