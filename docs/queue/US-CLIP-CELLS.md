@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 17:42 UTC
-heartbeat: 2026-12-06 17:55 UTC
+heartbeat: 2026-12-06 18:09 UTC
 by: stuaqt7M
-outputs: claude/us-clip-cells 2e5e3ecd7 (protocol 5389e6c48, amended 2e5e3ecd7 after a dry run; tools b75876964); timed run in progress
+outputs: claude/us-clip-cells ee5cd7d80 (results and verdict in docs/client/evidence/clip-delivery-by-rate.md §3-§5; rows lab/clip-switch/rows/); gate --quick running
 ## Resume
 
 Scope: docs/reviews-2026-11-27.md section 5 item 8 (claude/reviews-2026-11-28) names us-dbt-carry items 4 and 6. Item 6 (colour
