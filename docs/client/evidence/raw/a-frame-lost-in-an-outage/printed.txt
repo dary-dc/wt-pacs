@@ -1,0 +1,30 @@
+=== P run 1 15:43:10
+loopback: 2 runs to go
+  O run 1 60 s: owed True, noticed 28258 ms, back None ms, withheld 40, fill NOT completed
+  H1 run 1: owed True, noticed 3053 ms, back 4757 ms, withheld 0, fill completed
+=== F run 1 15:48:04
+loopback: 2 runs to go
+  O run 1 60 s: owed True, noticed 28256 ms, back 68384 ms, withheld 0, fill completed
+  H1 run 1: owed True, noticed 3057 ms, back 4756 ms, withheld 0, fill completed
+=== F run 2 15:52:17
+refused: series-server did not start:
+Error: QUIC endpoint on 127.0.0.1, port 4433
+
+Caused by:
+    Address already in use (os error 98)
+
+Stack backtrace:
+   0: series_server::transport::server::build_endpoint
+   1: series_server::transport::server::run_server::<series_server::main::{closure#0}::{closure#1}>::{closure#0}
+   2: series_server::main::{closure#0}
+   3: series_server::main
+   4: std::sys::backtrace::__rust_begin_short_backtrace::<fn() -> core::result::Result<(), anyhow::Error>, core::result::Result<(), anyhow::Error>>
+   5: main
+   6: __libc_start_call_main
+             at ./csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+   7: __libc_start_main_impl
+             at ./csu/../csu/libc-start.c:360:3
+   8: _start
+
+=== P run 2 15:52:27
+loopback: 2 runs to go
