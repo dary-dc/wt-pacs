@@ -1137,7 +1137,7 @@ Two measured rows seemed to disagree on how many of a 10-bit frame's 1 024 level
   `HALF_FLOAT`, on one Galaxy S23, Chrome 157; none exact, at most 2.61 codes off. The same frame into `RGBA32F` with `FLOAT`
   kept 255, and by WebGPU 261 (M, §19.1; `claude/phone-run-2:lab/devices/hwdecode-worker.js` line 132 names the two pairs).
 * **256**: *software* frames (dav1d, a ramp holding every 10-bit level) by every drawn path, the WebGL2 float textures among
-  them, headless Chromium 158 on Linux with SwiftShader (M, `us-element.md` §2 on `claude/us-element`, `lab/element/drawn.html`
+  them, headless Chromium 158 on Linux with SwiftShader (M, `us-element.md` §2 on `claude/us-element`, `claude/us-element:lab/element/drawn.html`
   lines 71–72: the same two pairs).
 
 **Both hold; they are different frames on different paths.** Chromium's WebGL upload of a `VideoFrame` (S, tag
