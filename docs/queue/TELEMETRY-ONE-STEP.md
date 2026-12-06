@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 00:37 UTC
-heartbeat: 2026-12-06 00:40 UTC
+heartbeat: 2026-12-06 00:43 UTC
 by: gPP7UXqK
-outputs: claude/telemetry-one-step, from claude/release-2026-12-04 (not yet pushed)
+outputs: claude/telemetry-one-step at 9932a2dd8 (from claude/release-2026-12-04 abc59e2c7)
 ## Resume
 2026-12-06 00:40 UTC: design settled, building (nothing pushed yet on claude/telemetry-one-step). The plan:
 1. One name *telemetry*: `?metrics=1` becomes `?telemetry=1` (the list's checkbox too); the panel element, `metricsText`, `View/controller.metrics()` and the downloader's `metrics` message renamed; `client/viewer/visit-report.js` becomes `telemetry.js`. The receiver's wire names (`/visit-report`, `VISIT_REPORTS`, `visits.log`) are kept: a deployed host's; their rename is proposed, not done.
@@ -11,3 +11,4 @@ outputs: claude/telemetry-one-step, from claude/release-2026-12-04 (not yet push
 4. Delivery clock in the controller: `allViewableMs`, `allExactMs`, decode mean by kind (view, level, exact, the exact-on-request frames included); report `series.fillFrames` (whole series iff equal to `frames`); schema 3.
 5. One more send when the fill completes (covers a tab killed while visible after the fill).
 6. Tests first, mutated; ADR §8 and client/README corrected in place; glossary; lab/visit-report/check.mjs extended (nginx installed by apt here, series-server release build); gate --quick.
+2026-12-06 00:43 UTC: steps 1-5 of the plan pushed (`9932a2dd8`): unit tests green (controller 72/72, telemetry 9/9, screen, list, consumer, downloader, dev-server 16). The receiver's schema filter is [1-3] (nginx template, dev-server). Next: mutants of the new tests; lab/visit-report/check.mjs extended (address, schema 3, the send at the fill) and run (nginx from apt, series-server release build); docs (ADR §8, client/README, glossary, README, docs/lines/client.md); gate --quick.
