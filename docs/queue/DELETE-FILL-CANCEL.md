@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 08:16 UTC
-heartbeat: 2026-12-06 08:31 UTC
+heartbeat: 2026-12-06 08:51 UTC
 by: MXRfYxXG
-outputs: claude/delete-fill-cancel 3913d0afd
+outputs: claude/delete-fill-cancel be923e301
 ## Resume
-Done: cbe09b522 the probe (product deletion); 3913d0afd node tests (downloader, consumer) and the viewer check ported to want, green. Gate on the probe alone broke: downloader.test.mjs, consumer.test.mjs, run_browser.sh (116 FAIL lines, the contract rig drives with fill/cancel), run_check.sh (one step: a fill cancelled at once). Next: port client/contract/dispatch-rig.ts and downloader-rig.ts (fill->want, askDepth 1 where a run is needed; delete cancel tests; the downloader-rig's surface clauses that need endStream excluded), then the full gate, the ARCHITECTURE.md messages, lab callers listed, the result. Prereqs for the gate in a fresh container: rustup target add wasm32-unknown-unknown; cargo install wasm-pack --version 0.15.0 --locked; bash client/transport/wasm/build.sh; bash client/decode/wasm/fetch_openjph.sh; bash client/decode/wasm/fetch_xxh3.sh.
+Done: cbe09b522 probe; 3913d0afd node tests and viewer check on want; be923e301 contract rig on want (askDepth 1 default), 11 cancel tests deleted, consumer drops index -1 after start (the generation check had dropped it by accident). run_browser.sh green, downloader/consumer tests green. Running: the full gate (PYTHON=.venv/bin/python, dockerd started). Next: mutants on the changed tests, docs/ARCHITECTURE.md messages and the generation section, lab callers, the result. Prereqs in a fresh container as before plus: python3 -m venv .venv && .venv/bin/pip install --require-hashes -r ingest/requirements.txt; (dockerd &).
 ## Result
