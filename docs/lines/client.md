@@ -29,6 +29,12 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **Level 1 on a 2D mammogram, run** (2026-12-06, `claude/page-cell-level`, queue row PAGE-CELL-LEVEL;
+  [`../client/evidence/non-cine-series.md`](../client/evidence/non-cine-series.md) §11): the bytes as predicted (26.6 %),
+  the first exact picture 2.3–2.9× sooner than the whole frame, short of its ×0.26–0.29 by delivery order (theory: the
+  rest shares the link); `ffdm_d` from its source's version 2, its pixels changed, not re-pinned; V not run. Its review is
+  PAGE-CELL-LEVEL-REVIEW.
+
 * **A finger scrolls the slices** (2026-12-03, `claude/finger-scroll` from `claude/release-next` `c2176f34b`; Amendment 14
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
   §The viewer, *Touch on the picture*; sources, the distance's reason, the browser check and what a hand must check on a

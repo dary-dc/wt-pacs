@@ -202,7 +202,9 @@ less than or equal to 4096 * 2304", S16; 28.03 ÷ 9.44, D). Android promises a h
 AV1 decoder at all. No promise reaches level 6, so on a phone the view of a mammogram is software decode,
 which here costs 1.24–1.74 of the exact frame's decode on DBT (M,
 [`decode-speed-of-the-optimal-quality-picture.md`](decode-speed-of-the-optimal-quality-picture.md)). Whether
-WebCodecs accepts level 6 at all is unconfirmed ([`../../av1/series.md`](../../av1/series.md)).
+WebCodecs accepts level 6 at all is unconfirmed ([`../../av1/series.md`](../../av1/series.md)). *Corrected 2026-12-06
+(§11):* headless Chromium 158 answers `isConfigSupported` yes for level 6.0 Main 10 at 3328 × 4096 and at 4728 × 5928,
+in software, and no with `prefer-hardware` on a host without a GPU (M); a yes is a promise to try, not a decode.
 
 ## 5 · The options
 
@@ -273,7 +275,7 @@ which it fills whole (W); the build (the ADR is "blocked on a dependency outside
 closed"); a digest per level and per region; the label's words; and the texture bound, which it meets without having
 been written for it (§3).
 
-## 7 · A cloud run that could refute §5 (an outline for the next queue; nothing run)
+## 7 · A cloud run that could refute §5 (the outline; run 2026-12-06, §11)
 
 What is already measured is not run again: level 2 on `ffdm_d` (bytes, decode and the first picture on these links,
 §4.2). What is not: **level 1 on `ffdm_d`**, the level a phone's device pixels need (the run sets it; the harness's
@@ -321,7 +323,7 @@ host's limit, and the client says nothing either way).
 
 ## Where it holds, and its limits
 
-Nothing here was run. The measured numbers are earlier rows': `ffdm_d` (four For Presentation views of one earlier
+Nothing here was run, §11 excepted (its scope is there). The measured numbers are earlier rows': `ffdm_d` (four For Presentation views of one earlier
 70 µm detector, 12 bits), nine level-1 series, six sets of eight colour ultrasound stills that are not breast
 stills, three DBT volumes of one dataset for the view's ratios; 4-core x86 cloud hosts without a GPU, headless
 Chromium 141 and 153, software decode. Phone numbers are a model's ranges, its 2026-11-22 round not yet read. No
@@ -433,3 +435,65 @@ Fetched 2026-11-22; sha256 of the file as fetched.
 Not found, and said so above: a published share of single-frame series in an archive; a published count of stills
 an exam; a distribution of `MAX_TEXTURE_SIZE` over phones in use. Not read: IHE's and DICOM's text on lossy JPEG
 decoders' tolerances (§5's "differ by decoder" is unquoted theory).
+
+## 11 · §7's run, 2026-12-06
+
+*Run 2026-12-06 by queue row PAGE-CELL-LEVEL, on the protocol and predictions §7 pre-registered on 2026-11-22. Labels as
+above. Rows, summaries and commands: [`lab/av1/decode/resolution-level/raw/level1-2026-12-06/`](../../../lab/av1/decode/resolution-level/raw/level1-2026-12-06/README.md).*
+
+**The fixture moved.** `ffdm_d`'s four pinned files answer 404 ([`../../FIXTURES.md`](../../FIXTURES.md)). The source's
+version 2 serves the same four views of the same study (R CC, L CC, R MLO, L MLO; 3328 × 4096, 12 of 16 bits, 0..4095,
+70 µm) under new series UIDs, through the source's own public API (`getImage` on
+`1.3.6.1.4.1.14519.5.2.1.4792.2001.` + `132760193541833999496501777804`, `137975345381617210202217885421`,
+`400538497264175239783920144665`, `252488374781890922117192034071`). Its frames digest is `3bc89394…`, not the
+pinned `f81eb4ad…`: version 2 changed pixels. As coded they are the same frames to 0.2 % (M): 4.80 MB a frame
+against 4.81, level 2's prefix 7.0–7.4 % against 7.0–7.5 %. Re-pinning `data.json` is not done here.
+
+**Arms.** W (the frame whole) and L (level 1, 1664 × 2048, the smallest exact prefix first, then the rest of the same
+codestream), interleaved by the harness in each round, 10 rounds a cell, at 5, 20 and 50 Mbit/s (fixed rate, 40 ms
+round trip). The client is `3d9e25c4e`'s, the last with the layer preview (`9cc11ddfe` removed it under *no
+low-resolution preview*), for both arms. **V was not run**: its arm needs an AV1 level-6 encode at the depth cut and
+the dav1d WASM build, neither on this host.
+
+**Bytes (M).** Level 1's smallest exact prefix is **26.2–26.6 %** of the frame (four frames; frame 0: 1 136 767 of
+4 281 366 B). Every level picture equals both witnesses; a prefix one byte short, and a wrong truth, each fail 4 of 4.
+Prediction 25.8–29.0 %: **not refuted**.
+
+**First picture, one frame alone** (frame 0, ms from the ask, median [range]; the ratio less the round trip, paired by round):
+
+| | W | L | L ÷ W | exact frame, L ÷ W | §7's prediction, L |
+| --- | --- | --- | --- | --- | --- |
+| 5 Mbit/s | 7 203 [7 192–7 277] | 2 503 [2 496–2 518] | **×0.344** [0.340–0.346] | ×1.00 | 2.0–2.3 s, ×0.26–0.29 |
+| 20 | 2 052 [2 021–2 096] | 774 [748–782] | ×0.363 [0.351–0.372] | ×0.98 | 0.52–0.59 s |
+| 50 | 1 060 [1 031–1 101] | 464 [455–476] | ×0.418 [0.404–0.431] | ×0.99 | 0.22–0.26 s |
+
+L's first picture, **refuted as stated**: ×0.344 at 5 Mbit/s, outside ×0.26–0.29. W fits its own wire and decode
+(D: 6.85 s of bytes + 0.04 + about 0.1 = 6.99 s, measured 7.20). L does not: D gives 1.82 + 0.04 + 0.03 = 1.89 s
+(×0.26), measured 2.50. **Why (T, not measured):** the fill asks the prefix and the rest together and the server
+sends both streams at once, so the rest's bytes share the link before the prefix completes. Two rows agree with it
+(M): the excess is the same with four views (2 507 ms) as with one, so it is not other frames' prefixes; and it grows
+in bytes with the rate (0.38 MB at 5, 0.62 at 20, 1.3 at 50, D), as a window that opens with the rate would. No
+per-stream byte trace was taken. What would settle it: the same cell with the rest asked once its prefix has landed;
+predicted ×0.26–0.27 (D).
+
+**The four views, one fill** (prefixes first, then rests): first picture ×0.344 / ×0.355 / ×0.394 of W's at 5 / 20 / 50
+Mbit/s; **all four views on screen at ×0.27 / ×0.28 / ×0.31 of W's whole fill** (8.4 s against 31.5 s at 5 Mbit/s;
+2.2 against 8.1; 1.07 against 3.48); the exact frames no later (×0.99–1.00); the first exact frame 5.2, 1.4 and 0.6 s
+after the last level picture (M). 80 of 80 frames and 40 of 40 level pictures exact; one visit of 66 void by the
+harness's relay rule, n = 9 at 50 Mbit/s.
+
+**The two probes (M).** `VideoDecoder.isConfigSupported` answers **yes** for `av01.0.16M.10` (level 6.0, Main, 10 bits)
+at 3328 × 4096 and 4728 × 5928, and with `prefer-software`; **no** with `prefer-hardware` (no GPU here). A yes is a
+promise to try, not a decode. **A frame of 4097 rows paints here**: this host's WebGL reports `MAX_TEXTURE_SIZE` and
+`MAX_VIEWPORT_DIMS` 8192, a 3328 × 4097 16-bit texture uploads with no error and reads back exact; 1 × 8193 is
+refused by the GL (`INVALID_VALUE`), which the painter now refuses by name before it reaches the GL (§4.3).
+
+**What it changes.** Item 2 of the `non-cine-series` page: an exact level-1 picture of one 70 µm frame comes 2.9×
+sooner than the whole frame at 5 Mbit/s, 2.7× at 20, 2.3× at 50, and the exact frame no later; §6's "a confirmed L at
+×0.26–0.29" is not met as stated, short by delivery order, not by the level. Today's client has no path for it (the
+layer preview is removed), so the question stays `exact-frame-layout.md` item 5's and the owner's; nothing is adopted.
+
+**Scope.** One earlier 70 µm detector's four views, version 2's pixels; no 50 µm frame; a 4-core x86 cloud host without
+a GPU, headless Chromium 158, software decode, SwiftShader WebGL; fixed-rate relay links, no loss, no radio; the CPU
+unthrottled, so nothing here is a phone's; the client of 2026-12-01, not today's `main`. The links bind on every cell
+(one frame's decode is about 0.1 s on one core); nothing is claimed above 50 Mbit/s.
