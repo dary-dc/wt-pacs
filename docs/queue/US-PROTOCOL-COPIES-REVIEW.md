@@ -2,7 +2,7 @@ state: done
 started: 2026-12-06 17:46 UTC
 heartbeat: 2026-12-06 17:49 UTC
 by: 6FxfxY88
-outputs: findings in this file; claude/us-element read at 8e717bcef (697fef318..8e717bcef, US-PROTOCOL-COPIES by aCAUSSYz), nothing pushed there; US-PROTOCOL-COPIES-FIX and -FIX-REVIEW appended to docs/queue-2026-11-30.md (rows and briefs), and the three rows that needed this review (HW-WEBCODECS-CLIP, ELEMENT-CLIP-PHONE, ELEMENT-STEP-PHONE) now wait on the fix's review; not merged
+outputs: findings in this file; claude/us-element read at 8e717bcef (697fef318..8e717bcef, US-PROTOCOL-COPIES by aCAUSSYz), on it only the codecs line updated (ef9710e94); US-PROTOCOL-COPIES-FIX and -FIX-REVIEW appended to docs/queue-2026-11-30.md (rows and briefs), and the three rows that needed this review (HW-WEBCODECS-CLIP, ELEMENT-CLIP-PHONE, ELEMENT-STEP-PHONE) now wait on the fix's review; not merged
 ## Resume
 Done 2026-12-06 17:49 UTC. Nothing to resume. Next: US-PROTOCOL-COPIES-FIX (any session but aCAUSSYz may write it; its review by a session that wrote neither).
 ## Result
