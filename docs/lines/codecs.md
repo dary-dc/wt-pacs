@@ -138,6 +138,8 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
    exact, level and G 1 files stay equal and the G 8 views change (0.007-0.021 % bytes), through libaom's float SIMD helpers that its
    `CONFIG_EXCLUDE_SIMD_MISMATCH` build switch removes; built with it, every level tested agrees. Recommended, not built: the switch
    in `ingest/tools.sh` before any hub pin. `docs/queue/DIGEST-TWO-HOSTS.md` on `claude/work-ledger`.
+   Reviewed 2026-12-06 (DIGEST-TWO-HOSTS-REVIEW, no blocker): with the flag, libaom at SSE2 and glibc's FMA ifuncs off, 24 of 24
+   equal (*measured*, one run); the flag's PSNR and SSIM on the three G 8 views is owed before the owner is asked.
 
 ## Decisions (the owner's)
 
