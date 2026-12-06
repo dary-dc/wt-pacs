@@ -56,7 +56,8 @@ measured, and every result names its fixtures.
   *2026-12-06 (copies, CPU and memory before the phone runs):* protocol A gets cell C (§5.1), the neighbour drawn as `copy` and
   as `frame` (`texImage2D` of the `VideoFrame`), a check pass of its own, 90 s cines with the draw's ms, the bytes copied, each
   thread's CPU and the PSS peak and after a forced collection; protocol B gets cell M (the element against frame, the same
-  columns). Tools in `lab/devices/` (`hwclip.sh copies`, `collect.mjs`), dry run green headless, software only. Its review owed.
+  columns). Tools in `lab/devices/` (`hwclip.sh copies`, `collect.mjs`), dry run green headless, software only. Reviewed
+  2026-12-06: two blockers, the arms sharing one renderer (memory carried over) and CPU differenced by thread name; fix owed.
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
