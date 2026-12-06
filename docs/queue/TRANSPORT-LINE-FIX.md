@@ -21,8 +21,8 @@ unresolved (was 2). `docs/queue/TRANSPORT-LINE.md`'s "0 unresolved" corrected in
 queue (`transport-conclusions.md` §3 *A 32-packet initial window* and its summary table). M3 done: `codecs.md`'s *Last verified* adds
 2026-12-06 for the move only, "the rest not re-checked". M1 not done: whether §Open moves to `docs/transport/design.md` is a structural
 choice the review leaves to the coordinator, and the brief asked for it on the line.
-**Checks.** `scripts/gate.sh --quick` green on `8f1f8af9c` (exit 0; the log here; its SKIPPED steps are the fixtures and builds this
-container lacks: the stacks end to end, the two ingests compared, the viewer's cross-codec arm and Firefox, the web host's check).
+**Checks.** `scripts/gate.sh --quick` green on `8f1f8af9c` (exit 0; the log here; ten steps SKIPPED, each named in the log with what it needs:
+the ingest's native build, Mesa and a GL display, the fetched clips, nginx, and --quick's decoder rebuild and absence checks).
 Fixtures and limits: a docs fix; nothing measured; every number cited is its source's, with that source's fixtures.
 
 **For the owner, in plain words.** The transport page said three improvements were in no release yet; they were already gathered into
