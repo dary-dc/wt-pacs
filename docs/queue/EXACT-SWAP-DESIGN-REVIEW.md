@@ -57,7 +57,7 @@ decodes; say that rather than "smallest" (derived).
 **M3 (§1 overstates).** "only after it showed it": rvfc runs callbacks "in the rendering steps, when a new video frame is sent to
 the compositor", and drawing in them shows "with the next v-sync" at best effort, "occasionally ... one v-sync late". So B could
 cover on time in the normal case; it fails on missed callbacks ("we might not get a callback for every frame") and on the frame
-map: ELEMENT-STEP measured 125-130 missed callbacks a G over 6 opens in Chromium, up to 5 in a row in Firefox, and the `mediaTime`
+map: ELEMENT-STEP measured 125-130 missed callbacks a G over 6 opens in Chromium, 264-266 in Firefox, at most 4 in a row, and the `mediaTime`
 misnaming of B2. Rejected rightly; cite those.
 **M4 (D's cost, moved by ELEMENT-STEP).** A paused step cost one rendering period, about 15 ms, to the callback (median, both
 browsers); at G 16 about 1 in 5 waited a second; Chromium's p90 31.2-31.6 ms at G 16 (**measured**, headless). So D's latency fits
