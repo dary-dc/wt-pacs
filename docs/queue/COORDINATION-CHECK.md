@@ -254,3 +254,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * At risk: QG-MODALITY-SURVEY (latest 12-06 12:00) and COLOUR-VIEW-MEASURE (12-07 12:00) still sit behind Amendment 22's rows by its order. TRANSPORT-LINE-FIX's row still says its branch joins RELEASE-1207, which is done: RELEASE-V0-GATHER takes it only if its status says *for the next release*. CODE-FRESH (PR 502) is the owner's choice, not a standing merge.
 * Open PRs into `main` (480, 482, 486, 490 to 494, 497) and into the dated branches (495, 496, 498 to 502) each have a reviewing row.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-06 07:55 UTC
+* Done since 05:55: GATE-FLAKES, HEALTH-PROBE with its review (B1), FIX and FIX-REVIEW, CODE-FRESH-FIX-REVIEW, DEP-AUDIT-FIX-REVIEW, CI-RELEASE-TRIGGER-FIX-REVIEW, CLIENT-DOCS-TRUE-REVIEW (B1), FIX and FIX-REVIEW, TRANSPORT-LINE-FIX and its review, EXACT-RACE-RUN with its review (B1), FIX and FIX-REVIEW, EXACT-RACE-C-REDIAL, MODES-ONE-RUN, US-ELEMENT-DIRECTION-REVIEW (B1-B4; fix rows appended); every other review ended with no blocker.
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any after its closing word. PRs 495, 496 (base 12-04) and 498 to 502 (base 12-07) are drafts, not merged; no new PR since 502.
+* Ready: PR 493 and PR 494 wait for the owner's "merge #493" and "merge #494". For RELEASE-V0-GATHER (12-08): 495, 496, 498 to 502, `claude/telemetry-one-step`, `claude/fsync-pack`, the health probe, the transport line's fix, and the sweep's rows as their reviews pass.
+* Running: GATE-FLAKES-REVIEW, EXACT-RACE-C-REDIAL-REVIEW, EXACT-RACE-LOSS, MODES-ONE-RUN-REVIEW; last commits 07:42 to 07:49, none stalled.
+* At risk: QG-MODALITY-SURVEY (latest 12-06 12:00, unclaimed) and COLOUR-VIEW-MEASURE (12-07 12:00) still sit behind Amendment 22's rows by its order; no later deadline in the open queues depends on them, so not moved. US-ELEMENT-DIRECTION-FIX (latest 12-06 20:00) gates the ultrasound phone rows.
+* Open PRs into `main` (480, 482, 486, 490 to 494, 497) and into the dated branches (495, 496, 498 to 502) each have a reviewing row.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
