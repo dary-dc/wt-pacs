@@ -513,7 +513,13 @@ full size: `dbts_b1` 52.05 dB (the quality study's 52.05, reproduced), e_N ÷ σ
   38–53 % below its full-size value on the R cells (1.74 → 0.95 and 0.82; `dbts_c1` desktop 1.67 → 1.04; corrected by §12
   Fix, N2, from "45–55 %"), not within ±15 %, while it holds on the cells that are hardly shrunk (`dbts_a1` phone
   1.27 → 1.27, `dbts_c1` phone −9 %): Q3 fails with the shrink, and the painter's shrink averages V's coding
-  error away faster than it averages the frame's noise. R's stays above 1.03 (Q3's second half holds). **Q4 is refuted**
+  error away faster than it averages the frame's noise. R's stays above 1.03 (Q3's second half holds).
+  *Corrected 2026-12-06* ([`../../av1/noise-point.md`](../../av1/noise-point.md) §S0): these e_N ÷ σ are over all samples, so
+  they are not the noise rule's measure and are not read against its bar 1.03. In-window, the rule's measure, the same
+  V frames read `dbts_b1` 0.78 → **0.43** (phone) and 0.37 (desktop), `dbts_c1` desktop 0.99 → 0.62, `dbts_a1` phone
+  1.00 → 1.01 (*measured*, `lab/av1/metrics/screen_scale.py`, which reproduces the all-sample figures above to the
+  digit): Q3 stays refuted in-window (−45 %, −52 %, −37 %). R's in-window ratio was not measured, so "R's stays above
+  1.03" is not established. **Q4 is refuted**
   in 3 of its 4 parts: R's PSNR rises 3.1 and 4.5 dB under M on `dbts_b1` but 1.1 on `dbts_c1`; R's e_N ÷ σ rises on
   two cells; V gains more than R everywhere (+4.7 to +7.3 dB; corrected by §12 Fix, N2, from "+5.3"). So R's gap is the preview's own (the detail level 1
   removes), not the painter's aliasing: §8 is not triggered by this run. **Q5 is refuted**: `usb_cine` enlarged reads
@@ -868,8 +874,10 @@ None of the start readings above reads *d*_V, the other half of the ratio.
 
 ### 13.4 What the reader sees
 
-V reads 8–10 dB closer to the exact frame under the painter and meets the noise rule there (e_N ÷ σ 0.95 on `dbts_b1`
-phone against the bar 1.03); R is exact at half size and fails it (2.67), the detail the screen could show missing
+V reads 8–10 dB closer to the exact frame under the painter and meets the noise rule there (in-window e_N ÷ σ **0.43**
+on `dbts_b1` phone against the bar 1.03; the 0.95 first written here is over all samples, *corrected 2026-12-06*,
+[`../../av1/noise-point.md`](../../av1/noise-point.md) §S0); R is exact at half size and reads 2.67 over all samples, its
+in-window ratio not measured, so whether it fails the rule is not shown; the detail the screen could show is missing
 (§12, *measured*, the host's placement). On a pinch-zoom R runs out of resolution until the rests arrive (*theory*). So
 where R is faster it is also the picture further from what the reader ends on: speed against likeness, on one cell.
 
