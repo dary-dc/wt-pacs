@@ -107,3 +107,10 @@ export function cache({ controller }) {
   const from = (k) => [...controller.store.keys()].filter((i) => controller.store.get(i).info.stamps?.[k]).sort((a, b) => a - b);
   return { held: [...controller.store.keys()].length, read: from("cacheRead"), wire: from("lastByte") };
 }
+
+/** Each held frame's decode-and-store time, ms after the first ask, by frame: lab/clip-switch/cell.mjs. */
+export function arrivals({ controller }) {
+  const at = {};
+  for (const k of controller.store.keys()) at[k] = controller.store.get(k).arrived - controller.issuedAt;
+  return { at, firstShownMs: controller.firstShownMs, fillMs: controller.fillMs };
+}
