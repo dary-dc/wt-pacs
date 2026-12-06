@@ -1,11 +1,11 @@
 state: started
 started: 2026-12-06 21:38 UTC
-heartbeat: 2026-12-06 21:42 UTC
+heartbeat: 2026-12-06 21:44 UTC
 by: y7wwtahF
 outputs: claude/cache-cold-read (from main); this file; nothing merged
 ## Resume
-2026-12-06 21:42 UTC: tool pushed on claude/cache-cold-read 5324b90f5 (lab/opfs-cache/cold-read/: page.js, run.mjs). Sources fetched: WHATWG File System
-(no cache option in FileSystemFileHandle / SyncAccessHandle), Chromium base/files/file_posix.cc at b796ea3c (open() with no O_DIRECT),
-Android 16 CDD 8.2 (H-0-3 15 MB/s, class V H-1-3 250 MB/s sequential read). Next: the run
-`node lab/opfs-cache/cold-read/run.mjs --rounds 8 --frames 50 --out docs/client/evidence/cold-read-2026-12-06` and the mutant
-`--rounds 3 --frames 20 --hold-first 10`, then cache-options.md §7 (theory, the cloud floor, the phone protocol P1) and design.md's line.
+2026-12-06 21:44 UTC: on claude/cache-cold-read 5ef16b597: the tool (lab/opfs-cache/cold-read/: page.js the product's store, run.mjs, direct.py the
+disk-cold lever: a fresh O_DIRECT copy of a frame file between the two processes, as docs/adr/disk-access.md's cold cells; mincore counts pages).
+Rows pushed: process-only (8 x 50, no disk-cold arm), mutant (+10 ms in each first read: killed). Running: the armed run, 8 x 48, arms D1 P1 D2 P2
+by frame, rotated by round: `node lab/opfs-cache/cold-read/run.mjs --rounds 8 --frames 48 --out docs/client/evidence/cold-read-2026-12-06/armed`
+(rerun it whole if lost). Next: cache-options.md §7 (sources, theory, these rows, the phone's P1 protocol), design.md's line, docs/lines/client.md.
