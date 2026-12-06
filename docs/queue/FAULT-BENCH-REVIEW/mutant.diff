@@ -1,0 +1,13 @@
+diff --git a/lab/faultbench/decode/fault.js b/lab/faultbench/decode/fault.js
+index fa6bdfd8c..edb62b245 100644
+--- a/lab/faultbench/decode/fault.js
++++ b/lab/faultbench/decode/fault.js
+@@ -29,7 +29,7 @@ export const inject = (decode) => async (bytes, unit, avoid, out) => {
+   const given = damaged(bytes);
+   if (coded) {
+     const want = (await coded)[at];
+-    const got = (await xxh3).init().update(given).digest("hex");
++    const got = (await xxh3).init().update(bytes).digest("hex");
+     if (got !== want) throw new Error(`coded bytes ${got}, not ${want}: the bytes, not the decoder`);
+   }
+   if (fault === "hang" || fault === "hang-damaged") return new Promise(() => {});
