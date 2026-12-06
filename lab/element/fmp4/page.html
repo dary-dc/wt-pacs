@@ -1,0 +1,94 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>FMP4-WT probe</title>
+<video muted playsinline></video>
+<script type="module">
+// One open of docs/video-containers/evidence/fmp4-wt.md §1 cell P: ?form=c|s&url=&hash=&n=&w=&h=&g=&codec=
+import { codecString, parsePayload, sequence } from "../../../client/decode/av1-payload.js";
+import { fragment, initSegment, TIMESCALE } from "./fmp4.js";
+
+const q = new URLSearchParams(location.search);
+const form = q.get("form"), N = Number(q.get("n")), G = Number(q.get("g")), W = Number(q.get("w")), H = Number(q.get("h"));
+const DURATION = TIMESCALE / Number(q.get("rate") || 32);
+const hash = Uint8Array.from(q.get("hash").match(/../g), (x) => parseInt(x, 16));
+const video = document.querySelector("video");
+const row = { form, bytes: 0, muxMs: 0, appended: 0 };
+globalThis.__result = null;
+
+async function main() {
+  const ms = new MediaSource();
+  video.src = URL.createObjectURL(ms);
+  await new Promise((ok) => ms.addEventListener("sourceopen", ok, { once: true }));
+  video.play().catch(() => {});
+  let sb = null;
+  let queue = Promise.resolve();
+  const append = (bytes, last) => (queue = queue.then(() => new Promise((ok, no) => {
+    sb.addEventListener("updateend", ok, { once: true });
+    sb.addEventListener("error", () => no(new Error("append error")), { once: true });
+    sb.appendBuffer(bytes);
+  }).then(() => { row.appended++; if (last) row.wholeMs = performance.now() - start; })));
+  const firstPicture = new Promise((ok) => video.requestVideoFrameCallback((now, m) => ok({ now, m })));
+
+  const start = performance.now();
+  const wt = new WebTransport(q.get("url"), { serverCertificateHashes: [{ algorithm: "sha-256", value: hash }] });
+  await wt.ready;
+  const control = await wt.createBidirectionalStream();
+  const writer = control.writable.getWriter();
+  const asks = form === "s" ? [N, ...Array(N).keys()] : [...Array(N).keys()];
+  for (const frame of asks) {
+    const json = new TextEncoder().encode(JSON.stringify({ op: "request_frame", frame }));
+    const msg = new Uint8Array(4 + json.length);
+    new DataView(msg.buffer).setUint32(0, json.length, true);
+    msg.set(json, 4);
+    await writer.write(msg);
+  }
+  const media = await wt.incomingUnidirectionalStreams.getReader().read();
+  const reader = media.value.getReader();
+  let buf = new Uint8Array(0);
+  let got = 0;
+  while (got < asks.length) {
+    const { value, done } = await reader.read();
+    if (done) throw new Error(`media stream ended after ${got} envelopes`);
+    row.bytes += value.length;
+    const joined = new Uint8Array(buf.length + value.length);
+    joined.set(buf);
+    joined.set(value, buf.length);
+    buf = joined;
+    for (;;) {
+      if (buf.length < 8) break;
+      const dv = new DataView(buf.buffer, buf.byteOffset);
+      const len = dv.getUint32(0), index = dv.getUint32(4);
+      if (buf.length < 4 + len) break;
+      const body = buf.slice(8, 4 + len);
+      buf = buf.subarray(4 + len);
+      got++;
+      row.firstEnvelopeMs ??= performance.now() - start;
+      const last = got === asks.length;
+      if (form === "s") {
+        if (index === N) {
+          sb = ms.addSourceBuffer(`video/mp4; codecs="${q.get("codec")}"`);
+          append(body, last);
+        } else append(body, last);
+      } else {
+        const t = performance.now();
+        const unit = parsePayload(body).frames[0];
+        if (!sb) {
+          const init = initSegment(unit, W, H);
+          sb = ms.addSourceBuffer(`video/mp4; codecs="${codecString(sequence(unit))}"`);
+          append(init, false);
+        }
+        const frag = fragment(unit, index, index % G === 0, DURATION);
+        row.muxMs += performance.now() - t;
+        append(frag, last);
+      }
+    }
+  }
+  await queue;
+  const { now, m } = await Promise.race([firstPicture, new Promise((_, no) => setTimeout(() => no(new Error("no picture in 30 s")), 30000))]);
+  row.firstPictureMs = now - start;
+  row.expectedDisplayMs = m.expectedDisplayTime - start;
+  row.presentedFrames = m.presentedFrames;
+  wt.close();
+}
+main().then(() => (globalThis.__result = row), (e) => (globalThis.__result = { ...row, error: String(e.message || e) }));
+</script>
