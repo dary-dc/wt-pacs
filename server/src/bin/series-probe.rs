@@ -17,7 +17,7 @@ use wtransport::tls::Certificate;
 #[derive(Parser)]
 #[command(name = "series-probe")]
 struct Args {
-    /// The server's address as it binds it: under `compose.host.yml`, `PUBLISH_ADDR` and its port.
+    /// The server's address as it binds it: under `compose.host.yml`, `PUBLISH_ADDR` and its port; an unspecified one is dialled at the loopback.
     #[arg(long, default_value = "127.0.0.1:4433")]
     addr: SocketAddr,
     /// The certificate the server serves; the probe trusts that leaf and nothing else.
@@ -49,9 +49,14 @@ async fn probe(args: Args) -> Result<()> {
         .with_no_client_auth();
     tls.alpn_protocols = vec![PROBE_ALPN.to_vec()];
     let config = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls)?));
-    let any: SocketAddr = if args.addr.is_ipv6() { (Ipv6Addr::UNSPECIFIED, 0).into() } else { (Ipv4Addr::UNSPECIFIED, 0).into() };
+    let (any, loopback): (SocketAddr, SocketAddr) = if args.addr.is_ipv6() {
+        ((Ipv6Addr::UNSPECIFIED, 0).into(), (Ipv6Addr::LOCALHOST, args.addr.port()).into())
+    } else {
+        ((Ipv4Addr::UNSPECIFIED, 0).into(), (Ipv4Addr::LOCALHOST, args.addr.port()).into())
+    };
+    let remote = if args.addr.ip().is_unspecified() { loopback } else { args.addr };
     let endpoint = quinn::Endpoint::client(any)?;
-    let handshake = endpoint.connect_with(config, args.addr, "localhost")?;
+    let handshake = endpoint.connect_with(config, remote, "localhost")?;
     let answered = async {
         handshake.await.context("handshake")?.close(quinn::VarInt::from_u32(0), b"");
         endpoint.wait_idle().await;

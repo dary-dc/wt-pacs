@@ -60,7 +60,8 @@ fn start_server_bound(test: &str, bind: &str) -> Server {
         .spawn()
         .expect("series-server");
     let server = Server { child, port, dir };
-    assert!((0..40).any(|_| probe(&server, "served") || pause()), "the server never answered a probe");
+    let ready_at = if bind == "0.0.0.0" { "127.0.0.1" } else { bind };
+    assert!((0..40).any(|_| probe_at(&server, ready_at, "served") || pause()), "the server never answered a probe");
     server
 }
 
@@ -123,4 +124,12 @@ fn the_probe_trusts_only_the_given_certificate() {
 fn the_probe_reaches_a_server_bound_to_every_address() {
     let server = start_server_bound("unspecified", "0.0.0.0");
     assert!(probe_at(&server, "0.0.0.0", "served"), "a live server bound to 0.0.0.0 failed the probe at 0.0.0.0");
+}
+
+/// A specified address is dialled as given, not replaced by the loopback: a server bound to 127.0.0.2 alone passes.
+#[cfg(target_os = "linux")]
+#[test]
+fn the_probe_dials_a_specified_address_as_given() {
+    let server = start_server_bound("specified", "127.0.0.2");
+    assert!(probe_at(&server, "127.0.0.2", "served"), "a live server bound to 127.0.0.2 failed the probe there");
 }
