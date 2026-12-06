@@ -1,0 +1,12 @@
+# check_forms.py read-back, one 4-core cloud container, 2026-12-06 ~10:0x UTC; run 1 at 0f3b7d474 (all forms), run 2 at the 6x-queue load (lte-weak, lte)
+## run 1
+lte        idle 38.8 ms (2 x delay 38) | down 50004 of 50000 kbit/s | up 18989 of 19000 | loaded 838 ms (idle + queue 839) | self-timing packets 75255 late p50 0.08 p99 1.25 max 8.51 ms VOID: p99 over 1 ms
+lte-weak   idle 53.0 ms (2 x delay 52) | down 7002 of 7000 kbit/s | up 4300 of 4300 | loaded 1698 ms (idle + queue 1853) | self-timing packets 16389 late p50 0.11 p99 0.23 max 5.28 ms
+lte-trace  idle 40.6 ms (2 x delay 38) | down 3904 of 5028 kbit/s | up 17666 of 19000 | loaded 1058 ms (idle + queue 841) | self-timing packets 24537 late p50 0.12 p99 0.49 max 3.14 ms
+5g         idle 44.7 ms (2 x delay 44) | down 100002 of 100000 kbit/s | up 99989 of 100000 | loaded 444 ms (idle + queue 445) | self-timing packets 185294 late p50 0.05 p99 0.37 max 6.48 ms
+wifi-weak  idle 26.8 ms (2 x delay 26) | down 40003 of 40000 kbit/s | up 20004 of 20000 | loaded 526 ms (idle + queue 527) | self-timing packets 62539 late p50 0.09 p99 0.18 max 6.44 ms
+## run 2
+lte-weak   idle 53.0 ms (2 x delay 52) | down 7001 of 7000 kbit/s | up 4303 of 4300 | loaded 1851 ms (idle + queue 1853) | self-timing packets 26228 late p50 0.12 p99 0.24 max 2.98 ms
+lte        idle 38.8 ms (2 x delay 38) | down 50002 of 50000 kbit/s | up 18997 of 19000 | loaded 838 ms (idle + queue 839) | self-timing packets 85680 late p50 0.08 p99 0.27 max 3.15 ms
+## run 0 (lte alone, before the check paced by sleep)
+lte        idle 38.7 ms (2 x delay 38) | down 50002 of 50000 kbit/s | up 18990 of 19000 | loaded 838 ms (idle + queue 839) | self-timing packets 75256 late p50 0.08 p99 0.22 max 2.96 ms
