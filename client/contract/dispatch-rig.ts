@@ -82,8 +82,9 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
   const ch = `wtpacs-dispatch-${++world}`;
   const fake = workerFake(ch);
   const hold = decoderHold(ch);
+  const port = new Worker("/client/transport/downloader.js", { type: "module" });
   const connect = DownloaderClient.connect((opts.url ?? "https://contract.invalid/") as string, CERT, {
-    port: new Worker("/client/transport/downloader.js", { type: "module" }),
+    port,
     decode: opts.decode ?? true,
     decoders: opts.decoders ?? 1,
     perDecoder: opts.perDecoder ?? 2,
@@ -106,6 +107,8 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
     onFrame: opts.onFrame ?? (() => {}),
     onError: opts.onError,
   });
+  // A connect refused before the client exists leaves the worker made for it to the rig.
+  connect.catch(() => port.terminate());
   return { connect, fake, hold };
 }
 
