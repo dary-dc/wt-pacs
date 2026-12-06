@@ -1,0 +1,19 @@
+page: Failed to load resource: the server responded with a status of 404 (Not Found)
+NEAREST for LINEAR: no exact cell catches it; moves 25 fractional cells, e.g. grey8 pan 0.3,0.6 (|Δ| 1 → 26, differ 2208 → 9621)
+the quad moved by 1/512 px: no exact cell catches it; 16 edge cells, e.g. edge8 zoom 1.0625 r0
+the window after the filter: no exact cell catches it; moves 10 fractional cells, e.g. grey8 pan 0.3,0.6 (|Δ| 1 → 8, differ 2208 → 6399)
+the signed offset dropped: caught by 30 exact cells, e.g. ct12s identity 1:1; moves 10 fractional cells, e.g. ct12s pan 0.3,0.6 (|Δ| 4 → 255, differ 3972 → 9786)
+rounding turned the other way: no exact cell catches it
+MONOCHROME1 not inverted: no exact cell catches it
+LINEAR and LINEAR_EXACT swapped: no exact cell catches it; moves 14 fractional cells, e.g. grey8 pan 0.3,0.6 (|Δ| 1 → 2, differ 2208 → 2127)
+the −0.5 of LINEAR dropped: no exact cell catches it; moves 13 fractional cells, e.g. grey8 pan 0.3,0.6 (|Δ| 1 → 2, differ 2208 → 2151)
+the scissor dropped: caught by 61 exact cells, e.g. grey8 identity 1:1; 40 edge cells, e.g. edge8 whole r0; moves 16 fractional cells, e.g. grey8 pan 0.3,0.6 (|Δ| 1 → 255, differ 2208 → 2946)
+the quad not drawn past the box: no exact cell catches it; 8 edge cells, e.g. edge8 y on centre@1 r0; moves 5 fractional cells, e.g. rgb8 fit (|Δ| 1 → 1, differ 316 → 319)
+the kept pixels' bottom and right edges in, top and left out: no exact cell catches it; 24 edge cells, e.g. edge8 zoom 1.0625 r0
+the quad nudged + 1 / 8 px down: every edge cell holds
+the quad nudged - 1 / 8 px down: every edge cell holds
+no limit: caught, 8193 × 1 not refused by name: {"painted":true,"centre":0}
+the height not bounded: caught, 1 × 8193 not refused
+a frame at the limit refused: caught, 8192 × 1, at the limit, refused: a 8192 × 1 frame is over this GPU's largest texture, 8192 pixels a side
+the canvas not cleared: caught, the frame before the refused one still shown (centre 255)
+the viewport's bound dropped: not caught

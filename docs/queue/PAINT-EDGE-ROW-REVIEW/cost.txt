@@ -1,0 +1,5 @@
+cost.mjs (claude/paint-edge-row 9dc330535, docs/client/evidence/picture-edge-rows/), SwiftShader, 100 interleaved rounds each, 2026-12-06 ~20:20 UTC.
+The arm named "parent" is the routed file; the arm named "scissor" is the checkout. 512² pan only is read; the 4096 case is unresolved as in the PR (A/A -32 ms).
+scissor-vs-parent-rerun-rows.json  checkout = PR head (scissor), routed = c5b811b9b   512² pan paired median +0.025 ms [IQR 0.000 to 0.040], slower 74/100, sign test p 1.7e-06
+snap-vs-parent-rows.json           checkout = snapped probe,     routed = c5b811b9b   512² pan paired median +0.010 ms [IQR -0.010 to 0.035], slower 64/100, sign test p 0.0066
+snap-vs-scissor-rows.json          checkout = snapped probe,     routed = PR head     512² pan paired median  0.000 ms [IQR -0.025 to 0.010], slower 47/100, sign test p 0.62
