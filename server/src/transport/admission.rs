@@ -128,8 +128,8 @@ mod tests {
         assert!(gate.admit(ip("203.0.113.1")).is_some(), "an ended session's place was not given back");
     }
 
-    /// **A server is crowded once half of either bound is taken**, in all or from one client,
-    /// and no longer once a place is given back.
+    /// **A server is crowded once half of either bound is taken**, in all or from one client (an
+    /// IPv6 one by its /64), and no longer once a place is given back.
     #[test]
     fn half_of_either_bound_taken_is_crowded() {
         let gate = admission(4, 2);
@@ -140,6 +140,9 @@ mod tests {
         assert!(gate.crowded(ip("192.0.2.2")), "half of the bound in all taken was not crowded");
         drop(first);
         assert!(!gate.crowded(ip("192.0.2.1")), "a place given back left the server crowded");
+        let gate = admission(10, 2);
+        let _v6 = gate.admit(ip("2001:db8:1:2::1"));
+        assert!(gate.crowded(ip("2001:db8:1:2::9")), "a client's /64 was not one client when crowded");
     }
 
     /// **An IPv6 host is one client across its /64**, and an IPv4 address mapped by a dual-stack
