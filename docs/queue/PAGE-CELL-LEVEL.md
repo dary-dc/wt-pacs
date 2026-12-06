@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 14:37 UTC
-heartbeat: 2026-12-06 14:39 UTC
+heartbeat: 2026-12-06 14:42 UTC
 by: qjjqrgMz
-outputs: claude/page-cell-level (from main ab2cc0fb0; rows and the evidence section to come)
+outputs: claude/page-cell-level (from main ab2cc0fb0): bytes and probes pushed; links and the evidence section to come
 ## Resume
 The cell: docs/client/evidence/non-cine-series.md section 7 on main (W, L at level 1, V as reference; 5/20/50 Mbit/s; ffdm_d).
 * ffdm_d's four pinned IDC keys answer 404 (checked 2026-12-06 14:37 UTC). The source's version 2 serves the same four views
@@ -18,3 +18,7 @@ The cell: docs/client/evidence/non-cine-series.md section 7 on main (W, L at lev
 * Fetching version 2 again: services.cancerimagingarchive.net nbia-api v1 getImage?SeriesInstanceUID=<uid> for
   1.3.6.1.4.1.14519.5.2.1.4792.2001.{132760193541833999496501777804, 137975345381617210202217885421,
   400538497264175239783920144665, 252488374781890922117192034071} (R CC, L CC, R MLO, L MLO).
+* Done and pushed: level 1 prefix 26.2-26.6 % (4 frames, 4.80 MB a frame; level 2's anchor 7.0-7.4 % against 7.0-7.5 % on v1);
+  prefix.mjs's two mutants fail 4/4; probes: isConfigSupported level 6 true (software), prefer-hardware false; WebGL 8192, 3328x4097 uploads.
+* The product client no longer has the layer preview (removed at 9cc11ddfe): the links run on a worktree at 3d9e25c4e (its parent),
+  both arms, labelled. Next: run.mjs there, --frames pointing at main's lab/.av1-work/reslevel1 copied in, 10 rounds, 5/20/50 Mbit/s, 1x.
