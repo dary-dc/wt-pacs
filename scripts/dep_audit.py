@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -15,8 +16,30 @@ def run(*cmd, cwd=ROOT):
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
 
 
-def cargo_audit(lock):
-    out = run("cargo", "audit", "--json", "--file", lock)
+def patched():
+    """{name: version} of each [patch.crates-io] crate, at the crates.io version scripts/patch_crate.sh starts from."""
+    names = tomllib.loads((ROOT / "Cargo.toml").read_text())["patch"]["crates-io"]
+    return {n: subprocess.run(["bash", "scripts/patch_crate.sh", n, "--version"], cwd=ROOT, check=True,
+                              capture_output=True, text=True).stdout.strip() for n in names}
+
+
+def as_registry(lock, crates):
+    """The lock with each patched path crate as its crates.io original: cargo audit skips a package with no source."""
+    blocks = (ROOT / lock).read_text().split("\n[[package]]\n")
+    for i, block in enumerate(blocks):
+        name = block.split('"')[1] if block.startswith("name = ") else None
+        if name in crates and "\nsource = " not in block:
+            name_line, _version, *rest = block.split("\n")
+            blocks[i] = "\n".join([name_line, f'version = "{crates[name]}"',
+                                   'source = "registry+https://github.com/rust-lang/crates.io-index"', *rest])
+    return "\n[[package]]\n".join(blocks)
+
+
+def cargo_audit(lock, crates):
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "Cargo.lock"
+        path.write_text(as_registry(lock, crates))
+        out = run("cargo", "audit", "--json", "--file", str(path))
     if not out.stdout.strip():
         sys.exit(f"cargo audit --file {lock} failed:\n{out.stderr}")
     report = json.loads(out.stdout)
@@ -66,8 +89,10 @@ def lab_lock_follows_root():
 
 def main():
     failed = False
+    crates = patched()
     ships = shipped()
-    vulns, warnings = cargo_audit("Cargo.lock")
+    ships |= {(name, "v" + version) for name, version in crates.items() if any(s[0] == name for s in ships)}
+    vulns, warnings = cargo_audit("Cargo.lock", crates)
     for v in vulns:
         if (v["package"]["name"], "v" + v["package"]["version"]) in ships:
             failed = True
@@ -78,7 +103,7 @@ def main():
         if w.get("advisory"):
             print(line(f"warning ({w['kind']})", "Cargo.lock", w))
     for lock in LAB_LOCKS:
-        vulns, warnings = cargo_audit(lock)
+        vulns, warnings = cargo_audit(lock, crates)
         for v in vulns + [w for w in warnings if w.get("advisory")]:
             print(line("lab", lock, v))
 

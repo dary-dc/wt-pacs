@@ -5,10 +5,11 @@
 #
 #   scripts/patch_crate.sh CRATE DIR [--copy-src SRC]   SRC receives the patched modules
 #   scripts/patch_crate.sh CRATE --check                 apply in a temp dir (gate.sh)
+#   scripts/patch_crate.sh CRATE --version               the crates.io version the patch starts from
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-usage="usage: $0 CRATE DIR [--copy-src SRC] | CRATE --check"
+usage="usage: $0 CRATE DIR [--copy-src SRC] | CRATE --check | CRATE --version"
 CRATE="${1:?$usage}"
 case "$CRATE" in
   wtransport) VERSION=0.7.2 WHAT=settings-in-handshake
@@ -22,6 +23,7 @@ esac
 
 COPY_SRC=""
 case "${2:?$usage}" in
+  --version) echo "$VERSION"; exit 0 ;;
   --check) OUT="$(mktemp -d)"; trap 'rm -rf "$OUT"' EXIT ;;
   *) OUT="$2"
     if [[ $# -gt 2 ]]; then
