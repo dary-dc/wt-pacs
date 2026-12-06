@@ -110,9 +110,11 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 * **Browsers beyond Chromium:** draft-02 and draft-07 negotiate in Chrome and Firefox; Safari unmeasured, and by
   report iOS stalls a WebTransport session after 16 MB (recycling measured in the lab only). *Decides:* one Safari
   session and one frame, and a device check of the stall. [`transport-conclusions.md`](transport-conclusions.md) §9
-  items 1, 12; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback.
+  items 1, 12; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback; each layer's status, dated and sourced:
+  [`evidence/webtransport-status.md`](evidence/webtransport-status.md).
 * **Reachability and the fallback:** by report 3–5 % of networks impair UDP, and a swallowed dial costs 4 s; whether
-  the WebSocket or the race is enabled waits on a field failure rate. [`transport-conclusions.md`](transport-conclusions.md) §9 item 10.
+  the WebSocket or the race is enabled waits on a field failure rate. [`transport-conclusions.md`](transport-conclusions.md) §9 item 10;
+  what others run beside WebTransport: [`evidence/webtransport-status.md`](evidence/webtransport-status.md) §2.
 * **A handover:** Chromium's WebTransport client does not migrate (source read, no phone tried), so every handover
   is a cold re-dial. *Decides:* a device reading. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
 * **Named only:** the stream shape under BBR; a thousand stalled sessions and admission at accept; a PING after a

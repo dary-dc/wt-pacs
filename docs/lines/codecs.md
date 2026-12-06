@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-06 (WebTransport's status, WT-STATUS); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -16,6 +16,9 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **WebTransport's status, layer by layer** (WT-STATUS, 2026-12-06, `claude/wt-status`, a draft into
+  `claude/eval-release`; sources only): [`../transport/evidence/webtransport-status.md`](../transport/evidence/webtransport-status.md);
+  `transport-conclusions.md` §3 corrected to draft -17's codepoint. Its review is WT-STATUS-REVIEW. Recommends no change of default.
 * **One optimal-quality rule above 10 bits** (SIMPLIFY-BUILD-ONE, 2026-12-02, `claude/simplify-build-one`, a draft into
   `claude/eval-release`; `simplify-fable.md` §6.2 I2, the owner's yes): `ingest.py` decides the depth cut from the series
   as `optimal.rs` does (unsigned D over 10 always cut, signed over 10 bits after the offset and anything over 16
