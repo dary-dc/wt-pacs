@@ -54,9 +54,31 @@ const spread = (ms) => {
 /** A part's time of one decode row, or undefined where the row has none (an error, or another use). */
 const partOf = (r, part) => (part === "output" ? r.output : r.use === part ? r.useMs : undefined);
 
+/** Each size's spread, and the line through the sizes' medians, of { width, height, bytes, ms } points. */
+function sized(points) {
+  const sizes = new Map();
+  for (const p of points) {
+    const key = `${p.width}x${p.height}`;
+    if (!sizes.has(key)) sizes.set(key, { pixels: p.width * p.height, bytes: [], ms: [] });
+    sizes.get(key).ms.push(p.ms);
+    sizes.get(key).bytes.push(p.bytes);
+  }
+  const bySize = [...sizes].map(([size, v]) => ({ size, pixels: v.pixels, bytes: spread(v.bytes).median, ...spread(v.ms) }))
+    .sort((x, y) => x.pixels - y.pixels);
+  return { bySize, fit: fit(bySize.map((s) => ({ pixels: s.pixels, ms: s.median }))) };
+}
+
+/** The lowest and highest a and b of the rounds' own lines: the interval a prediction is read against (hardware.md §22.3). */
+export function interval(points) {
+  const fits = [...new Set(points.map((p) => p.round))].map((r) => sized(points.filter((p) => p.round === r)).fit).filter(Boolean);
+  if (fits.length < 2) return null;
+  const range = (xs) => [Math.min(...xs), Math.max(...xs)];
+  return { a: range(fits.map((f) => f.a)), b: range(fits.map((f) => f.b)), rounds: fits.length };
+}
+
 /**
- * Per arm and part: each size's spread, and the line through the sizes' medians. `first` decodes are a decoder's
- * start, not a frame's, and are summarized apart.
+ * Per arm and part: each size's spread, the line through the sizes' medians and its interval over rounds. `first`
+ * decodes are a decoder's start, not a frame's, and are summarized apart.
  */
 export function summarize(rows) {
   const out = {};
@@ -64,19 +86,21 @@ export function summarize(rows) {
     out[arm] = {};
     const mine = rows.filter((r) => r.arm === arm);
     for (const part of ["first", ...PARTS]) {
-      const sizes = new Map();
-      for (const r of mine) {
-        const ms = part === "first" ? (r.first ? r.output : undefined) : r.first ? undefined : partOf(r, part);
-        if (typeof ms !== "number") continue;
-        const key = `${r.width}x${r.height}`;
-        if (!sizes.has(key)) sizes.set(key, { pixels: r.width * r.height, bytes: [], ms: [] });
-        sizes.get(key).ms.push(ms);
-        sizes.get(key).bytes.push(r.bytes);
-      }
-      const bySize = [...sizes].map(([size, v]) => ({ size, pixels: v.pixels, bytes: spread(v.bytes).median, ...spread(v.ms) }))
-        .sort((x, y) => x.pixels - y.pixels);
-      out[arm][part] = { bySize, fit: fit(bySize.map((s) => ({ pixels: s.pixels, ms: s.median }))) };
+      const points = mine.map((r) => ({ ...r, ms: part === "first" ? (r.first ? r.output : undefined) : r.first ? undefined : partOf(r, part) }))
+        .filter((p) => typeof p.ms === "number");
+      out[arm][part] = { ...sized(points), interval: interval(points) };
     }
+  }
+  return out;
+}
+
+/** Per arm, how many decodes came out in each pixel format: the per-run check of which decoder ran (hardware.md §22.3). */
+export function formats(rows) {
+  const out = {};
+  for (const r of rows) {
+    if (!r.format) continue;
+    out[r.arm] ??= {};
+    out[r.arm][r.format] = (out[r.arm][r.format] ?? 0) + 1;
   }
   return out;
 }

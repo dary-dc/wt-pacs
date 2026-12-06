@@ -10,7 +10,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ARMS, DECODES_A_RUN, fit, paired, schedule } from "./hwcost.mjs";
+import { ARMS, DECODES_A_RUN, fit, interval, paired, schedule } from "./hwcost.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const ROOT = new URL("../..", import.meta.url).pathname;
@@ -40,6 +40,15 @@ const claim = (ok, what) => { console.log(`${ok ? "PASS" : "FAIL"} ${what}`); if
   }
   const p = paired(rows).find((x) => x.part === "output");
   claim(p && p.median === 5, "paired: hardware minus software within a round is the 5 ms put between them");
+}
+
+/** The interval is the range of the rounds' own lines: rounds of a = 3, 4, 6 and b = 2, 1, 5 give [3, 6] and [1, 5]. */
+{
+  const points = [[3, 2], [4, 1], [6, 5]].flatMap(([a, b], round) => [[256, 256], [1024, 1024], [2560, 3328]]
+    .map(([width, height]) => ({ round, width, height, bytes: 0, ms: a + (b * width * height) / 1e6 })));
+  const i = interval(points);
+  const near = ([x, y], [u, v]) => Math.abs(x - u) < 1e-9 && Math.abs(y - v) < 1e-9;
+  claim(i && i.rounds === 3 && near(i.a, [3, 6]) && near(i.b, [1, 5]), "interval: the lowest and highest a and b over the rounds' lines");
 }
 
 const units = join(ROOT, "lab/devices/hw-cost-units.json");
@@ -83,7 +92,7 @@ const decodes = rounds.flatMap((r) => r.rows);
 claim(rounds.length === Number(arg("--rounds", 2)), "the page posts every round's rows as the round ends");
 claim(decodes.filter((r) => r.arm === sw && !r.error).length === rounds.length * 6 * 2 * (DECODES_A_RUN + 1),
   "software: every run gives its first decode and its six timed ones, each followed by one use");
-claim(["output", "native"].every((p) => line(base, sw, p)?.n === 6), "software: output and native copy are fitted over all six sizes");
+claim(["output", "native", "draw"].every((p) => line(base, sw, p)?.n === 6), "software: output, native copy and draw are fitted over all six sizes");
 claim(base.summary.exact[sw].checked > 0 && base.summary.exact[sw].failed === 0,
   `software: every native copy's luma is dav1d's (${base.summary.exact[sw].checked} checked)`);
 claim(decodes.filter((r) => r.arm === ARMS[0]).every((r) => r.error || r.output >= 0),
@@ -93,11 +102,15 @@ claim(decodes.filter((r) => r.arm === ARMS[0]).every((r) => r.error || r.output 
  * A mutant as an arm interleaved with the arm it mutates: the fits' difference between them, in the same run, must sit
  * nearer the cost where the mutant put it than where it did not (within half of it; the spread: hardware.md §22.4).
  */
-const shift = (s, m) => ({ a: line(s, m, "output").a - line(s, sw, "output").a, b: line(s, m, "output").b - line(s, sw, "output").b });
+const shift = (s, m, part = "output") => ({ a: line(s, m, part).a - line(s, sw, part).a, b: line(s, m, part).b - line(s, sw, part).b });
 const fixed = shift(await probe([sw, `${sw}~fixed`], "fixed"), `${sw}~fixed`);
 claim(Math.abs(fixed.a - 20) < 10 && Math.abs(fixed.b) < 2, `mutant fixed (20 ms held in every output): a moves ${fixed.a.toFixed(1)} ms, b ${fixed.b.toFixed(2)} ms/MP`);
 const pixels = shift(await probe([sw, `${sw}~pixels`], "pixels"), `${sw}~pixels`);
 claim(Math.abs(pixels.b - 4) < 2 && Math.abs(pixels.a) < 10, `mutant pixels (4 ms a megapixel held in every output): b moves ${pixels.b.toFixed(2)} ms/MP, a ${pixels.a.toFixed(1)} ms`);
+const use = await probe([sw, `${sw}~use`], "use");
+const [inUse, inOutput] = [shift(use, `${sw}~use`, "native"), shift(use, `${sw}~use`)];
+claim(Math.abs(inUse.a - 10) < 5 && Math.abs(inOutput.a) < 5,
+  `mutant use (10 ms held inside every native copy): native's a moves ${inUse.a.toFixed(1)} ms, output's ${inOutput.a.toFixed(1)} ms`);
 const plane = (await probe([sw, `${sw}~plane`], "plane")).summary.exact;
 claim(plane[sw].failed === 0 && plane[`${sw}~plane`].checked > 0 && plane[`${sw}~plane`].failed === plane[`${sw}~plane`].checked,
   "mutant plane (one luma byte flipped): every native copy of the mutated arm reads not exact, none of the other's");

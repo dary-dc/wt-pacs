@@ -2,7 +2,7 @@
 // the one use that follows it. docs/decode/hardware.md §22
 import { codecString, sequence } from "/client/decode/av1-payload.js";
 import { hasher } from "/client/decode/xxh3.js";
-import { ARMS, DECODES_A_RUN, decodeOf, paired, schedule, summarize } from "./hwcost.mjs";
+import { ARMS, DECODES_A_RUN, decodeOf, formats, paired, schedule, summarize } from "./hwcost.mjs";
 
 const q = new URLSearchParams(location.search);
 const ROUNDS = Number(q.get("rounds") ?? 8);
@@ -34,6 +34,55 @@ function decoder(config, extraMs) {
   return { vd, decode };
 }
 
+const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
+gl?.getExtension("EXT_color_buffer_float");
+const surfaces = new Map();
+const pixel = new Float32Array(4);
+
+/** One texture a size for the page, allocated once by texStorage2D as client/paint/paint-worker.js does, never in a timed use. */
+function surface(w, h) {
+  const key = `${w}x${h}`;
+  if (!surfaces.has(key)) {
+    const tex = gl.createTexture(), fb = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, w, h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    surfaces.set(key, { tex, fb });
+  }
+  return surfaces.get(key);
+}
+
+/** The frame copied into its size's texture, then one pixel read so the time ends when the copy has. */
+function draw(frame) {
+  if (!gl) return { error: { name: "absent", message: "no webgl2 context" } };
+  const { tex, fb } = surface(frame.displayWidth, frame.displayHeight);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.HALF_FLOAT, frame);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, pixel);
+  const error = gl.getError();
+  return error ? { error: { name: "gl", message: `0x${error.toString(16)}` } } : { format: frame.format };
+}
+
+/** Before any timed decode: each size's texture made and drawn once from each arm's decoder, so no timed draw is its first. */
+async function warm(units, arms) {
+  for (const u of units.filter((x) => x.frame === 0)) {
+    for (const arm of new Set(arms.map((a) => a.split("~")[0]))) {
+      let d;
+      try {
+        d = decoder({ codec: u.codec, codedWidth: u.width, codedHeight: u.height, hardwareAcceleration: arm, optimizeForLatency: true }, 0);
+        const got = await d.decode(u.data, 0);
+        if (got.frame) { draw(got.frame); got.frame.close(); }
+      } catch {
+        // an arm this browser cannot decode warms nothing; its runs record the refusal
+      } finally {
+        if (d && d.vd.state !== "closed") d.vd.close();
+      }
+    }
+  }
+}
+
 /** The three uses a frame can have; each returns its own extra fields, the time is taken around it. */
 function uses(u, xxh, mutate) {
   const buffers = new Map();
@@ -42,27 +91,15 @@ function uses(u, xxh, mutate) {
     if (!buffers.has(key)) buffers.set(key, new Uint8Array(n));
     return buffers.get(key);
   };
-  const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
-  gl?.getExtension("EXT_color_buffer_float");
-  const tex = gl?.createTexture(), fb = gl?.createFramebuffer();
-  const pixel = new Float32Array(4);
   return {
     prepare: (frame, use) => (use === "native" ? buffer(frame, {}) : use === "rgba" ? buffer(frame, { format: "RGBA" }) : null),
     native: async (frame, buf) => {
+      hold(mutate === "use" ? 10 : 0);
       const layout = await frame.copyTo(buf);
       return { format: frame.format, layout: layout.map((l) => ({ offset: l.offset, stride: l.stride })) };
     },
     rgba: async (frame, buf) => { await frame.copyTo(buf, { format: "RGBA" }); return { format: frame.format }; },
-    draw: async (frame) => {
-      if (!gl) return { error: { name: "absent", message: "no webgl2 context" } };
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, frame);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, pixel);
-      const error = gl.getError();
-      return error ? { error: { name: "gl", message: `0x${error.toString(16)}` } } : { format: frame.format };
-    },
+    draw: async (frame) => draw(frame),
     /** The luma of a native copy against dav1d's, for 10-bit planar frames: is the software arm's frame the one coded? */
     check: (frame, buf, layout) => {
       if (frame.format !== "I420P10") return null;
@@ -142,6 +179,7 @@ async function main() {
     }
   }
   await post([{ ...head, kind: "start" }]);
+  await warm(units, arms);
   const runs = schedule(ROUNDS, sizes.length, arms);
   const rows = [];
   for (let i = 0; i < runs.length; i++) {
@@ -152,7 +190,7 @@ async function main() {
     if (i === runs.length - 1 || runs[i + 1].round !== r.round) await post([{ run: "hwcost", kind: "round", round: r.round, rows: rows.filter((x) => x.round === r.round) }]);
   }
   const summary = summarize(rows.filter((r) => !r.error));
-  const report = { ...head, kind: "summary", summary, paired: paired(rows.filter((r) => !r.error), arms),
+  const report = { ...head, kind: "summary", summary, paired: paired(rows.filter((r) => !r.error), arms), formats: formats(rows),
     errors: rows.filter((r) => r.error).map(({ arm, width, height, error }) => ({ arm, width, height, error })),
     exact: Object.fromEntries(arms.map((arm) => {
       const judged = rows.filter((r) => r.arm === arm && typeof r.exact === "boolean");
@@ -161,10 +199,12 @@ async function main() {
   await post([report]);
   for (const arm of Object.keys(summary)) {
     for (const [part, s] of Object.entries(summary[arm])) {
-      if (s.fit) say(`${arm} ${part}: a ${s.fit.a.toFixed(2)} ms, b ${s.fit.b.toFixed(2)} ms/MP, r² ${s.fit.r2.toFixed(3)}`);
+      const i = s.interval, r = (x) => x.map((v) => v.toFixed(2)).join("–");
+      if (s.fit) say(`${arm} ${part}: a ${s.fit.a.toFixed(2)} ms, b ${s.fit.b.toFixed(2)} ms/MP, r² ${s.fit.r2.toFixed(3)}${i ? `; rounds a ${r(i.a)}, b ${r(i.b)}` : ""}`);
     }
   }
   for (const [arm, e] of Object.entries(report.exact)) say(`${arm}: exact ${e.checked - e.failed}/${e.checked}`);
+  for (const [arm, f] of Object.entries(report.formats)) say(`${arm}: formats ${JSON.stringify(f)}`);
   say(`errors ${report.errors.length}`);
   document.querySelector("#status").textContent = "done";
   document.body.dataset.done = "1";
