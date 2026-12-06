@@ -48,7 +48,10 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
   phone|dry`, its dry run green in headless Chromium, software only (`prefer-hardware` refused there). Its blind review
   (`docs/queue/HW-CLIP-KIT-REVIEW.md`, 12-06): the protocol's rules hold; B1 (a fresh checkout's build) fixed on `claude/us-element`;
   B2 open: an RGB readback takes the full-range grey as limited range (0 of 148 frames exact, 42 of 42 with BT.709 written in the
-  stream, headless, software frames). HW-CLIP-KIT-FIX next, its review, then HW-WEBCODECS-CLIP on the phone. Nothing measured on a phone.
+  stream, headless, software frames). HW-CLIP-KIT-FIX (12-06, `claude/us-element` from `d6597f2d0`): ingest's 4:2:0 grey writes
+  BT.709 beside full range (lossless and lossy, every caller; nothing removed, the product's 4:0:0 untouched); the phone runs a
+  `readback=rgba` control first (42 of 42 exact; 0 of 42 without the description, all off by the range expansion, now reported
+  apart); M1-M4 closed, every mutant killed. Its review next, then HW-WEBCODECS-CLIP on the phone. Nothing measured on a phone.
   The exact frame on the element (EXACT-SWAP-DESIGN, 2026-12-06, `claude/us-element` `4f01cdfef`,
   `docs/design/us-element-exact.md`): options, nothing built; recommended, provisional, exact while paused by four rules and the
   view during play, which changes Amendment 13 for the element (the owner's).
