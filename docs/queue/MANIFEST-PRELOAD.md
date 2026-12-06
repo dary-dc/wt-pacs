@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-06 14:21 UTC
-heartbeat: 2026-12-06 14:26 UTC
+heartbeat: 2026-12-06 14:30 UTC
 by: dsYQUz3a
 outputs: claude/manifest-preload f02a92a84 (from claude/release-2026-12-07 972b5fe3b): docs/client/evidence/manifest-preload.md (theory, the cell pre-registered), lab/page-open/manifest-preload.mjs
 ## Resume
+2026-12-06 14:30 UTC: run 1 (12 rounds) running from about 14:27 UTC; its rows land in claude/manifest-preload lab/page-open/rows/manifest-preload-1206.jsonl once pushed. If this session ended, rerun §3's command from the start (a run is not resumed half-way).
 2026-12-06 14:26 UTC: theory written and the cell pre-registered on claude/manifest-preload f02a92a84 (the evidence file's §1-§3). The source of "section 5 item 6" is
 claude/reviews-2026-11-28:docs/reviews-2026-11-27.md §5 item 6 and DIAL-BEFORE-PAIR-MEASURE's m1. Next: the builds (BUILD=<scratch>/build
 ingest/tools.sh; cargo build -p series-server -p pack-series; apt nginx; a venv with ingest/requirements.txt), then the run as §3 says
