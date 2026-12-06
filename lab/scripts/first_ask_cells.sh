@@ -6,7 +6,7 @@
 # The server's own `session path` line gives the window, loss and congestion events per variant.
 # Results and the verdict they correct: docs/transport/transport-conclusions.md §3.
 #
-#   lab/scripts/first_ask_cells.sh [repro|ceiling|iwdeep|forms|idle|together|queue|resume|wake|stw|late|keep|rebind] [rounds]
+#   lab/scripts/first_ask_cells.sh [repro|ceiling|iwdeep|forms|phase|idle|together|queue|resume|wake|stw|late|keep|rebind] [rounds]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
@@ -32,6 +32,38 @@ forms_cells() {
       jsonl_rounds "$out" "$T/s$kb.sbnd" "$rtt" "{\"form\": \"$form\", \"kb\": $kb}"
       printf '%s %s KB: %s rounds done\n' "$form" "$kb" "$ROUNDS"
     done
+  done
+}
+
+# The push arms on `lte-trace` with the trace's phase and the loss's seed varied by round, both arms of a
+# round sharing them, so the window is not read at one moment of one recording
+# (docs/transport/evidence/initial-window-real-rtt.md §Rerun).
+phase_cells() {
+  local out="${OUT:?OUT=rows.jsonl}" traces="${TRACES:-$ROOT/lab/.traces}" link period kb i offset seed order iw r raw
+  link="$(python3 -c "import json; print(' '.join(json.load(open('lab/links/forms.json'))['lte-trace']['args']))")"
+  link="${link//\{traces\}/$traces} --self-timing"
+  period=$(tail -1 "$traces/Verizon-LTE-short.down")
+  RAW_MS="$T/raw" SESSION_MS="$T/session"
+  for kb in ${IW_SIZES:-250 50}; do
+    for ((i = 0; i < ROUNDS; i++)); do
+      offset=$(( (2 * i + 1) * period / (2 * ROUNDS) )) seed=$((2000 + i))
+      if (( i % 2 )); then order="38400 12000"; else order="12000 38400"; fi
+      for iw in $order; do
+        r=$(one_round open-push 4 0 "$T/s$kb.sbnd" 38 "--initial-window-bytes $iw" \
+          "$link --trace-offset-ms $offset --seed $seed" "--expect-dir $T/f$kb")
+        python3 - "$out" "$kb" "$iw" "$i" "$offset" "$seed" "$(cat "$RAW_MS")" "$(cat "$SESSION_MS")" "$r" \
+          "$(grep -m1 '^transport=' "$T/server.log" || true)" <<'PY'
+import json, sys
+out, kb, iw, rnd, offset, seed, raw, session, r, transport = sys.argv[1:]
+f = r.split()
+num = lambda x: None if x in ("-", "nan", "NaN", "void") else float(x)
+open(out, "a").write(json.dumps({"form": "lte-trace", "kb": int(kb), "arm": "push iw " + iw, "round": int(rnd),
+    "trace_offset_ms": int(offset), "seed": int(seed), "ms": num(raw), "session_ms": num(session), "void": f[0] == "void",
+    "cwnd": num(f[1]), "sent": num(f[2]), "lost": num(f[3]), "cong": num(f[4]), "transport": transport}) + "\n")
+PY
+      done
+    done
+    printf 'lte-trace %s KB: %s rounds done\n' "$kb" "$ROUNDS"
   done
 }
 
@@ -146,7 +178,7 @@ VARIANTS=()
 variant() { VARIANTS+=("$1"); }
 
 one_round() {  # state warm idle series rtt server_args relay_args probe_args -> "ms cwnd sent lost ce"
-  local state="$1" warm="$2" idle="$3" series="$4" rtt="$5" srv probe line ms next
+  local state="$1" warm="$2" idle="$3" series="$4" rtt="$5" srv probe line ms next session
   read -r -a srv <<<"$6"
   read -r -a RELAY_EXTRA <<<"$7"
   read -r -a probe <<<"${8:-}"
@@ -157,7 +189,8 @@ one_round() {  # state warm idle series rtt server_args relay_args probe_args ->
       ${probe[@]+"${probe[@]}"} 2>&1)
   then ms=$(sed -n 's/.*ask_to_last_byte_ms median=\([0-9.]*\).*/\1/p' <<<"$line")
        next=$(sed -n 's/.*next_ask_ms median=\([0-9.a-zA-Z]*\).*/\1/p' <<<"$line")
-  else ms=nan
+       session=$(sed -n 's/.*session_ms median=\([0-9.]*\).*/\1/p' <<<"$line")
+  else ms=nan session=nan
   fi
   # The close still has a one-way delay to travel, and the relay carries it: read the path line
   # before stopping the relay, or the session never ends and there is no line.
@@ -166,6 +199,7 @@ one_round() {  # state warm idle series rtt server_args relay_args probe_args ->
   cost=$(link_cost)
   stop_relay
   [[ -n "${RAW_MS:-}" ]] && echo "$ms" > "$RAW_MS"  # the reading before a VOID replaces it
+  [[ -n "${SESSION_MS:-}" ]] && echo "$session" > "$SESSION_MS"
   grep -q VOID "$T/relay.log" && ms=void  # --self-timing: the relay, not the link, was late
   [[ $state != rebound ]] || grep -q REBOUND "$T/relay.log" || ms=nan  # the poke never landed
   stop_server
@@ -497,6 +531,7 @@ case "$CELL" in
   ceiling) ceiling_cells ;;
   iwdeep) iwdeep_cells ;;
   forms) forms_cells ;;
+  phase) phase_cells ;;
   repro) repro ;;
   rebind) rebind_cells ;;
   idle) idle_cells ;;

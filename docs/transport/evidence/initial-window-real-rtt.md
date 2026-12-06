@@ -82,3 +82,27 @@ stays 12 000 B, as nothing is adopted without a cost-free win; the 38 400 B
 start remains a candidate only for a session whose first ask is not pushed (the exact server's, EXACT-LEVERS' lever), where
 this run's fresh arms are the relevant reading. `--initial-rtt-ms` stays at quinn's default: no effect measured, and its theory's
 only lever (a lost server Initial) is too rare at these loss rates to resolve without a loss-forced cell.
+
+## Rerun, 2026-12-06: the push arms on the LTE trace with its phase varied
+
+### Protocol (pre-registered 2026-12-06 13:44 UTC, by the session that runs it, before any run; IW-REAL-RTT-REVIEW B1, M1)
+
+* **Harness**: `lab/scripts/first_ask_cells.sh phase 24`, one JSON row a run. Two lab changes, each a no-op at its default:
+  `link_impair.py --trace-offset-ms N` starts the trace N ms in (0, the default, is the trace as before), and the `first_ask`
+  client also prints `session_ms`, the connect's start to the ask's last byte (the rows of every other cell keep their fields).
+* **Cells**: `lte-trace` (`lab/links/forms.json`, Verizon-LTE-short, mean 5.0 Mbit/s, period 140 s) at 250 and 50 kB of random bytes.
+* **Arms**: `push iw 12000` against `push iw 38400` (the product's opening ask of four frames, then the ask), AB in even rounds and
+  BA in odd ones. **24 rounds a size**; round i starts the trace at (2i + 1) x 140 000 / 48 ms (every 5.8 s across the whole
+  recording) and seeds the relay's loss with 2000 + i; both arms of a round share the offset and the seed, so each pair meets
+  the same stretch and the same loss draw, and the pairs sample 24 of each.
+* **Read**: `python3 lab/links/first_ask_summary.py <rows> ms` (the ask) and `... session_ms` (the whole session): the median
+  paired difference 38 400 - 12 000 with its bootstrap 95 % interval and the wins of 38 400; a `VOID` run drops its pair. Loss per
+  session from the server's path line.
+* **Predictions** (*theory*): the push leaves both arms' windows far above the ask (review: ~523 000 against ~536 000 B at the ask),
+  so with the phase averaged the **ask** differs by 0 to -5 %, as on the fixed-rate forms, at both sizes, its interval near 0.
+  The **whole session** ends sooner with 38 400 B, its first flights saving one round trip or two before the trace's rate binds:
+  -10 to -80 ms at 250 kB, -10 to -40 ms at 50 kB, 38 400 winning at least two rounds in three.
+* **What would prove B1 wrong**: the 250 kB ask still +30 ms or more with its interval above 0 and 38 400 winning a third of the
+  rounds or fewer, with the phase varied. A session not sooner with 38 400 would contradict the review's derived -81 ms.
+* **Host**: the same kind as the first run: one 4-core cloud container, server, relay and client on it, the quinn `first_ask`
+  client (no browser), no phone, no real link.

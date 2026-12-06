@@ -141,8 +141,9 @@ async fn ask(
     Ok((asked.elapsed().as_secs_f64() * 1000.0, bytes))
 }
 
-/// (the ask, the warm-up that preceded it, the frame's size, the next ask or NaN, the steady asks)
-async fn one_round(args: &Args) -> Result<(f64, f64, usize, f64, Vec<f64>)> {
+/// (the ask, the warm-up that preceded it, the frame's size, the next ask or NaN, the steady asks,
+/// the connect's start to the ask's last byte)
+async fn one_round(args: &Args) -> Result<(f64, f64, usize, f64, Vec<f64>, f64)> {
     let v4 = SocketAddr::new(Ipv4Addr::UNSPECIFIED.into(), 0);
     let builder = ClientConfig::builder().with_bind_address(v4);
     let config = match args.stream_recv_window {
@@ -162,6 +163,7 @@ async fn one_round(args: &Args) -> Result<(f64, f64, usize, f64, Vec<f64>)> {
         State::OpenPush => format!("{}?ask=fill:0-{}", args.url, args.warm - 1),
         _ => args.url.clone(),
     };
+    let opened = Instant::now();
     let connection = endpoint.connect(&url).await.context("connect")?;
     let mut frames = Frames { connection: connection.clone(), current: None };
     let (mut control, _recv) =
@@ -207,6 +209,7 @@ async fn one_round(args: &Args) -> Result<(f64, f64, usize, f64, Vec<f64>)> {
     }
 
     let (ms, bytes) = ask(&mut control, &mut frames, args.target, args).await?;
+    let session_ms = opened.elapsed().as_secs_f64() * 1000.0;
     let next = if args.next_ask {
         ask(&mut control, &mut frames, args.target + 1, args).await?.0
     } else {
@@ -219,7 +222,7 @@ async fn one_round(args: &Args) -> Result<(f64, f64, usize, f64, Vec<f64>)> {
     connection.close(0u32.into(), b"done");
     // The close ends the session, and the end is what prints the server's `session path` line.
     endpoint.wait_idle().await;
-    Ok((ms, fill_ms, bytes, next, steady))
+    Ok((ms, fill_ms, bytes, next, steady, session_ms))
 }
 
 #[tokio::main]
@@ -233,10 +236,12 @@ async fn main() -> Result<()> {
     let mut fills = Vec::new();
     let mut nexts = Vec::new();
     let mut steady = Vec::new();
+    let mut sessions = Vec::new();
     let mut bytes = 0;
     for _ in 0..args.rounds {
-        let (v, f, b, n, s) = one_round(&args).await?;
+        let (v, f, b, n, s, open) = one_round(&args).await?;
         steady.extend(s);
+        sessions.push(open);
         ms.push(v);
         if !n.is_nan() {
             nexts.push(n);
@@ -248,7 +253,7 @@ async fn main() -> Result<()> {
     }
     println!(
         "state={} bytes={} rounds={} ask_to_last_byte_ms median={:.1} min={:.1} max={:.1} \
-         fill_ms median={:.1} next_ask_ms median={:.1}",
+         fill_ms median={:.1} next_ask_ms median={:.1} session_ms median={:.1}",
         state_name(args.state),
         bytes,
         ms.len(),
@@ -257,6 +262,7 @@ async fn main() -> Result<()> {
         ms[ms.len() - 1],
         if fills.is_empty() { f64::NAN } else { median(&mut fills) },
         if nexts.is_empty() { f64::NAN } else { median(&mut nexts) },
+        median(&mut sessions),
     );
     if !steady.is_empty() {
         steady.sort_by(|a, b| a.partial_cmp(b).expect("no NaN"));

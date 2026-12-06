@@ -12,7 +12,7 @@ Each client port on a pair gets its own upstream port, so two sessions open at o
 What it cannot do, and the limits it was calibrated against, are in `docs/rig-limits.md` §3.
 
 usage: link_impair.py {--udp 5555:4433 [--udp 5557:4435 ...] [--tcp 8443:8000] | --tun} [--delay-ms 40]
-                      [--rate-kbit 10000] [--rate-up-kbit 2000] [--trace FILE] [--queue-pkts 50 | --queue-bytes N |
+                      [--rate-kbit 10000] [--rate-up-kbit 2000] [--trace FILE [--trace-offset-ms N]] [--queue-pkts 50 | --queue-bytes N |
                       --queue-ms N] [--codel 5:100] [--fq-codel] [--loss 0.5 | --loss-model ge]
                       [--idle-promote 5:300]
                       [--self-timing] [--drop-log FILE]
@@ -742,6 +742,8 @@ def main():
     ap.add_argument("--rate-up-kbit", type=float,
                     help="client->server only, default --rate-kbit; 0 = unlimited")
     ap.add_argument("--trace", help="a mahimahi trace that replaces the server->client rate")
+    ap.add_argument("--trace-offset-ms", type=float, default=0.0,
+                    help="start the trace this far in, so a restarted relay can meet it at another phase")
     ap.add_argument("--jitter-ms", type=float, default=0.0, help="uniform, each direction")
     ap.add_argument("--jitter-mode", choices=("reorder", "ordered"), default="reorder",
                     help="reorder: deliver by time, across packets. ordered: one leg, in sequence")
@@ -787,7 +789,7 @@ def main():
     if args.queue_bytes or args.queue_ms:
         args.queue_pkts = 0
     up_bps = (args.rate_kbit if args.rate_up_kbit is None else args.rate_up_kbit) * 1000.0
-    trace = Trace(args.trace, time.monotonic()) if args.trace else None
+    trace = Trace(args.trace, time.monotonic() - args.trace_offset_ms / 1000.0) if args.trace else None
 
     if args.drop_log and (args.fq_codel or not args.udp):
         ap.error("--drop-log logs the udp plane's FIFO: --udp, without --fq-codel")
@@ -832,8 +834,8 @@ def main():
              queue, (" fq_codel=%d:%d" if args.fq_codel else " codel=%d:%d") % args.codel if args.codel else "", args.loss, " ge" if args.loss_model == "ge" else "",
              " idle_promote=%g:%g" % (args.idle_promote[0], args.idle_promote[1] * 1000)
              if args.idle_promote else "",
-             " trace=%s sha256=%s mean_kbit=%.0f epoch=%.6f"
-             % (args.trace, trace.sha256, trace.mean_bps / 1000.0, trace.epoch) if trace else ""),
+             " trace=%s sha256=%s mean_kbit=%.0f epoch=%.6f offset_ms=%g"
+             % (args.trace, trace.sha256, trace.mean_bps / 1000.0, trace.epoch, args.trace_offset_ms) if trace else ""),
           flush=True)
 
     blackout_until = 0.0
