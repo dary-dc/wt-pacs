@@ -67,6 +67,8 @@ server {
         rewrite ^ /client/viewer/index.html last;
     }
     location /client/ { try_files $uri =404; }
+    # The image's code under its build key, which the page names (client-key.sh); a host without that file has none.
+    include /etc/nginx/client-key*.conf;
     location = /series/metadata {
         alias /studies/${SERIES}.metadata.json;
         default_type application/json;
