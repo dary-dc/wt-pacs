@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 01:21 UTC
-heartbeat: 2026-12-06 02:25 UTC
+heartbeat: 2026-12-06 02:43 UTC
 by: oPKmTCPh
 outputs: claude/exact-race (tip) (from claude/exact-levers 2e5918039), lab only; this file
 ## Resume
@@ -32,3 +32,7 @@ of press 1 during cut by the next jump, so `run.mjs --after MS` added; the 800 m
 press 2 during 2.18 s, 1.21x the 1.80 s full-queue floor, and C with the pause 1.74 s (the gap within the rule, not yet explained:
 a drop log would show it). Running: the 20 ms cell again with --after 6000 (the view's cost uncut), then loopback (base, C). Then
 the README's results, floors check, verdict and plain words; `done`.
+
+02:43: every cell pushed, README results, verdict and plain words (`fbe851c50`), `docs/lines/client.md` (`29dfdaa7a`). Running: `scripts/gate.sh --quick`
+(the WASM client built first: `rustup target add wasm32-unknown-unknown`, `cargo install wasm-pack --locked`, `client/transport/wasm/build.sh`).
+Then `done` with EXACT-RACE-C-REVIEW appended (in this worktree's uncommitted queue diff until then).
