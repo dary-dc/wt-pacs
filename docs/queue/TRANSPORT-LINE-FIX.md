@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-06 06:16 UTC
-heartbeat: 2026-12-06 06:16 UTC
+heartbeat: 2026-12-06 06:18 UTC
 by: 18efDeBG
-outputs: claude/transport-line (pulled first, from fd0c9a912)
+outputs: claude/transport-line at 8f1f8af9c (from fd0c9a912)
 ## Resume
-Claimed 2026-12-06 06:16 UTC. Next: fix B1 (T8, T10, §PRs, header against claude/release-2026-12-07) and B2 (restore the two claude/transport-arms: prefixes at transport.md:90; correct "0 unresolved" in docs/queue/TRANSPORT-LINE.md), minors M1-M3 at judgement; check_links 0 and gate --quick before the push.
+B1, B2, M2, M3 pushed at 8f1f8af9c (check_links 0); TRANSPORT-LINE.md's "0 unresolved" corrected in place. Next: scripts/gate.sh --quick in /home/user/tl, then done.

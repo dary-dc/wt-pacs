@@ -8,7 +8,7 @@ Done 2026-12-06 01:31 UTC. Nothing left; TRANSPORT-LINE-REVIEW is due from 12-06
 
 ## Result
 
-**The transport line exists** (`docs/lines/transport.md` on `claude/transport-line`, `scripts/check_links.py` 0 unresolved):
+**The transport line exists** (`docs/lines/transport.md` on `claude/transport-line`, `scripts/check_links.py` 0 unresolved; *corrected 2026-12-06 by TRANSPORT-LINE-FIX*: it was 2 unresolved at `fd0c9a912`, the two `claude/transport-arms:` paths moved without their prefix, 0 again at `8f1f8af9c`):
 
 1. **The figure**: two WebTransport sessions (the view server :4433, the exact server :4434), each a control stream up
    (asks, a fill, the opening ask in the URL) and one shared media stream down (an envelope a frame); the client orders,
