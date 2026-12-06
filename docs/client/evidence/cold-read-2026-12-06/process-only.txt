@@ -1,0 +1,9 @@
+round 0: first 22.3 ms, a 23.3, b 21.5; kept 50/50; write 4007 ms
+round 1: first 21.6 ms, a 20.8, b 21.1; kept 50/50; write 3717 ms
+round 2: first 21.4 ms, a 21.1, b 20.9; kept 50/50; write 3742 ms
+round 3: first 22.8 ms, a 22.1, b 23.0; kept 50/50; write 3959 ms
+round 4: first 24.0 ms, a 23.5, b 22.8; kept 50/50; write 4026 ms
+round 5: first 21.2 ms, a 20.8, b 21.8; kept 50/50; write 3862 ms
+round 6: first 22.0 ms, a 22.6, b 21.5; kept 50/50; write 3811 ms
+round 7: first 24.1 ms, a 22.7, b 23.9; kept 50/50; write 4027 ms
+rows: docs/client/evidence/cold-read-2026-12-06/process-only/rows.jsonl

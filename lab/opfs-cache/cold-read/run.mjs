@@ -1,6 +1,8 @@
-// A decoded frame's first read in a new browser process against its reads after, through the product's store.
+// A decoded frame's first read in a new browser process, from disk or from the page cache, against its reads after,
+// through the product's store.
 // docs/client/evidence/cache-options.md §7
 //   node lab/opfs-cache/cold-read/run.mjs [--rounds 6] [--frames 50] [--bytes 17039360] [--hold-first MS] [--out DIR]
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
 import { cpus, totalmem, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -36,6 +38,10 @@ for (let round = 0; round < ROUNDS; round++) {
   const wrote = await w.page.evaluate(([k, n, b]) => window.writeSeries(k, n, b), [key, FRAMES, BYTES]);
   const writeMs = Date.now() - t0;
   await w.context.close();
+  // Arms by frame, rotated by round: D1 P1 D2 P2, D a fresh O_DIRECT copy (nothing cached), P the file as written.
+  const arm = (i) => ["D1", "P1", "D2", "P2"][(i + round) % 4];
+  const cold = Array.from({ length: FRAMES }, (_, i) => i).filter((i) => arm(i)[0] === "D");
+  const direct = JSON.parse(execFileSync("python3", [new URL("direct.py", import.meta.url).pathname, profile, String(BYTES), String(FRAMES), cold.join(",")], { encoding: "utf8" }));
   const closedAt = Date.now();
   // The order of the two later reads alternates by frame and by round: the A/A of a read already made in this process.
   const order = Array.from({ length: FRAMES }, (_, i) => ((i + round) % 2 ? "ba" : "ab"));
@@ -46,9 +52,10 @@ for (let round = 0; round < ROUNDS; round++) {
   for (const n of [1, 2, 4]) together[n] = await r.page.evaluate(([k, f, m]) => window.readTogether(k, f, m, 8), [key, FRAMES, n]);
   await r.context.close();
   rmSync(profile, { recursive: true, force: true });
-  log({ round, version, holdFirstMs: HOLD, host, frames: FRAMES, bytes: BYTES, wrote, writeMs, gapMs: openedAt - closedAt, kept: read.kept, rows: read.rows, together });
+  log({ round, version, holdFirstMs: HOLD, host, frames: FRAMES, bytes: BYTES, wrote, writeMs, gapMs: openedAt - closedAt, kept: read.kept, rows: read.rows.map((x) => ({ ...x, arm: arm(x.frame), ...direct.frames[x.frame] })), together });
   const med = (xs) => xs.sort((x, y) => x - y)[xs.length >> 1];
-  console.log(`round ${round}: first ${med(read.rows.map((x) => x.first.ms)).toFixed(1)} ms, a ${med(read.rows.map((x) => x.a.ms)).toFixed(1)}, b ${med(read.rows.map((x) => x.b.ms)).toFixed(1)}; kept ${read.kept}/${FRAMES}; write ${writeMs} ms`);
+  const first = (a) => med(read.rows.filter((x) => arm(x.frame)[0] === a).map((x) => x.first.ms)).toFixed(1);
+  console.log(`round ${round}: first D ${first("D")} ms, P ${first("P")}, a ${med(read.rows.map((x) => x.a.ms)).toFixed(1)}, b ${med(read.rows.map((x) => x.b.ms)).toFixed(1)}; kept ${read.kept}/${FRAMES}; write ${writeMs} ms`);
 }
 console.log(`rows: ${rows}`);
 process.exit(0);
