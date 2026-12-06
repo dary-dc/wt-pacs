@@ -2,6 +2,7 @@
 //! `docs/adr/reject-server-ordering.md`. Per-frame work is [`pipeline::FramePipeline`].
 
 use crate::media::frame_store::FrameStore;
+use crate::transport::admission::{Admission, AdmissionLimits};
 use crate::media::series_tree::{SeriesRefusal, SeriesName, SeriesTree};
 use crate::media::read_path::ReadMode;
 use crate::transport::link::{ControlStream, Link, QuicSend, QuicSession};
@@ -54,6 +55,8 @@ pub struct ServeConfig {
     pub bind: Option<IpAddr>,
     #[command(flatten)]
     pub tuning: TransportTuning,
+    #[command(flatten)]
+    pub admission: AdmissionLimits,
     /// Honour `?ask=frame:N` / `?ask=fill:A-B` in the session URL; `--opening-ask false` turns it off. docs/ARCHITECTURE.md
     #[arg(long, default_value_t = true, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub opening_ask: bool,
@@ -117,8 +120,14 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
             incoming = endpoint.accept() => incoming.context("the QUIC endpoint stopped")?,
             () = &mut stop => break,
         };
+        let Some(admitted) = sessions.admission.admit(incoming.remote_address().ip()) else {
+            info!(peer = %incoming.remote_address(), "session refused: the admission bound is reached");
+            incoming.refuse();
+            continue;
+        };
         let sessions = sessions.clone();
         tokio::spawn(async move {
+            let _admitted = admitted;
             #[cfg(feature = "lab-levers")]
             if hold {
                 return lab_levers::hold_session(incoming).await;
@@ -144,6 +153,7 @@ pub(super) enum Series {
 #[derive(Clone)]
 pub(super) struct Sessions {
     pub(super) series: Series,
+    pub(super) admission: Admission,
     read_mode: ReadMode,
     mode: StreamMode,
     pub(super) opening_ask: bool,
@@ -166,6 +176,7 @@ impl Sessions {
             });
         let sessions = Sessions {
             series,
+            admission: Admission::new(config.admission),
             read_mode,
             mode: config.mode,
             opening_ask: config.opening_ask,
@@ -551,6 +562,7 @@ mod tests {
                 mode: StreamMode::Shared,
                 bind: Some(IpAddr::V4(std::net::Ipv4Addr::LOCALHOST)),
                 tuning: TransportTuning::default(),
+                admission: AdmissionLimits::default(),
                 opening_ask: false,
                 websocket: false,
                 #[cfg(feature = "lab-levers")]
@@ -741,6 +753,7 @@ mod tests {
     fn plain_sessions(series: &Path) -> Sessions {
         Sessions {
             series: Series::One(Arc::new(FrameStore::open(series).expect("open store"))),
+            admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
             advise_tile_names: false,
             mode: StreamMode::Shared,

@@ -101,16 +101,21 @@ fn tls_acceptor(cert_pem: &Path, key_pem: &Path) -> Result<TlsAcceptor> {
 
 pub(super) async fn serve(listener: TcpListener, tls: TlsAcceptor, sessions: Sessions) {
     loop {
-        let tcp = match accept(&listener).await {
-            Ok(tcp) => tcp,
+        let (tcp, peer) = match accept(&listener).await {
+            Ok(accepted) => accepted,
             Err(err) => {
                 warn!(%err, "WebSocket accept failed");
                 tokio::time::sleep(ACCEPT_RETRY).await;
                 continue;
             }
         };
+        let Some(admitted) = sessions.admission.admit(peer.ip()) else {
+            info!(%peer, "WebSocket session refused: the admission bound is reached");
+            continue;
+        };
         let (tls, sessions) = (tls.clone(), sessions.clone());
         tokio::spawn(async move {
+            let _admitted = admitted;
             if let Err(err) = session(tcp, tls, sessions).await {
                 warn!(err = %format_args!("{err:#}"), "WebSocket session ended");
             }
@@ -118,11 +123,11 @@ pub(super) async fn serve(listener: TcpListener, tls: TlsAcceptor, sessions: Ses
     }
 }
 
-async fn accept(listener: &TcpListener) -> std::io::Result<TcpStream> {
-    let (tcp, _) = listener.accept().await?;
+async fn accept(listener: &TcpListener) -> std::io::Result<(TcpStream, SocketAddr)> {
+    let (tcp, peer) = listener.accept().await?;
     tcp.set_nodelay(true)?;
     SockRef::from(&tcp).set_tcp_keepalive(&KEEPALIVE)?;
-    Ok(tcp)
+    Ok((tcp, peer))
 }
 
 /// A refusal's code on a Close: the private range, `docs/WIRE.md` §Refusing a series.
