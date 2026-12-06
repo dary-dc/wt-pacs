@@ -1,0 +1,171 @@
+{
+ "opens": 3,
+ "paths": {
+  "hardware": 0,
+  "software": 0,
+  "none named": 3
+ },
+ "counted": "every open (none hardware)",
+ "errors": [],
+ "decoders": [],
+ "device": {
+  "model": "headless Chromium in the container",
+  "chrome": null
+ },
+ "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+ "period_ms": {
+  "median": 16.7,
+  "p90": 16.7,
+  "n": 3
+ },
+ "temperature": {
+  "n": 0
+ },
+ "void": false,
+ "moves": 1146,
+ "unread": 0,
+ "exact": {
+  "G1 T0": {
+   "moves": 191,
+   "unread": 0,
+   "wrong": []
+  },
+  "G1 TM": {
+   "moves": 191,
+   "unread": 0,
+   "wrong": []
+  },
+  "G8 T0": {
+   "moves": 191,
+   "unread": 0,
+   "wrong": []
+  },
+  "G8 TM": {
+   "moves": 191,
+   "unread": 0,
+   "wrong": []
+  },
+  "G16 T0": {
+   "moves": 191,
+   "unread": 0,
+   "wrong": []
+  },
+  "G16 TM": {
+   "moves": 191,
+   "unread": 0,
+   "wrong": []
+  }
+ },
+ "callback_ms": {
+  "G1 back": {
+   "median": 15.1,
+   "p90": 15.4,
+   "n": 126,
+   "no_callback": 0,
+   "slow": 0
+  },
+  "G1 forward": {
+   "median": 15.1,
+   "p90": 15.4,
+   "n": 126,
+   "no_callback": 0,
+   "slow": 0
+  },
+  "G1 random": {
+   "median": 15.1,
+   "p90": 15.4,
+   "n": 128,
+   "no_callback": 0,
+   "slow": 0
+  },
+  "G16 back": {
+   "median": 15.1,
+   "p90": 31.4,
+   "n": 126,
+   "no_callback": 0,
+   "slow": 26
+  },
+  "G16 forward": {
+   "median": 15.1,
+   "p90": 31.6,
+   "n": 126,
+   "no_callback": 0,
+   "slow": 27
+  },
+  "G16 random": {
+   "median": 15.1,
+   "p90": 31.4,
+   "n": 128,
+   "no_callback": 0,
+   "slow": 21
+  },
+  "G8 back": {
+   "median": 15.15,
+   "p90": 15.4,
+   "n": 126,
+   "no_callback": 0,
+   "slow": 0
+  },
+  "G8 forward": {
+   "median": 15.2,
+   "p90": 15.5,
+   "n": 126,
+   "no_callback": 0,
+   "slow": 0
+  },
+  "G8 random": {
+   "median": 15.1,
+   "p90": 15.5,
+   "n": 128,
+   "no_callback": 0,
+   "slow": 2
+  }
+ },
+ "differs_from_g1": {
+  "G8 forward": {
+   "minus_g1": 0.1,
+   "bound": 0.0,
+   "differs": true
+  },
+  "G8 back": {
+   "minus_g1": 0.05,
+   "bound": 0.0,
+   "differs": true
+  },
+  "G8 random": {
+   "minus_g1": 0.0,
+   "bound": 0.0,
+   "differs": true
+  },
+  "G16 forward": {
+   "minus_g1": 0.0,
+   "bound": 0.0,
+   "differs": false
+  },
+  "G16 back": {
+   "minus_g1": -0.0,
+   "bound": 0.0,
+   "differs": true
+  },
+  "G16 random": {
+   "minus_g1": -0.0,
+   "bound": 0.0,
+   "differs": true
+  }
+ },
+ "loop": {
+  "G1": [
+   "1/1660"
+  ],
+  "G8": [
+   "1/1761"
+  ],
+  "G16": [
+   "1/1710"
+  ]
+ },
+ "claims": {
+  "no open failed, the cell not void": true,
+  "every move read the frame asked": true
+ }
+}

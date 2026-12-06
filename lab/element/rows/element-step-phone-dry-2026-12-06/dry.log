@@ -1,0 +1,46 @@
+the planted round: frame 37 carries 38's number, so every move asked 37 must read wrong before the cell counts
+  open 0: G 1, 6 of 382 moves not exact
+  open 1: G 8, 6 of 382 moves not exact
+  open 2: G 16, 6 of 382 moves not exact
+3 opens, paths {'hardware': 0, 'software': 0, 'none named': 3}, counted every open (none hardware), decoders [], 1146 moves, 0 unread
+  G1 T0: 191 moves, 0 unread, 3 wrong
+  G1 TM: 191 moves, 0 unread, 3 wrong
+  G8 T0: 191 moves, 0 unread, 3 wrong
+  G8 TM: 191 moves, 0 unread, 3 wrong
+  G16 T0: 191 moves, 0 unread, 3 wrong
+  G16 TM: 191 moves, 0 unread, 3 wrong
+  G1 back: to the callback {'median': 15.2, 'p90': 15.5, 'n': 126, 'no_callback': 0, 'slow': 0}
+  G1 forward: to the callback {'median': 15.1, 'p90': 15.4, 'n': 126, 'no_callback': 0, 'slow': 0}
+  G1 random: to the callback {'median': 15.2, 'p90': 15.6, 'n': 128, 'no_callback': 0, 'slow': 0}
+  G16 back: to the callback {'median': 15.3, 'p90': 31.5, 'n': 126, 'no_callback': 0, 'slow': 20}
+  G16 forward: to the callback {'median': 15.3, 'p90': 31.4, 'n': 126, 'no_callback': 0, 'slow': 20}
+  G16 random: to the callback {'median': 15.2, 'p90': 31.7, 'n': 128, 'no_callback': 0, 'slow': 23}
+  G8 back: to the callback {'median': 15.2, 'p90': 15.5, 'n': 126, 'no_callback': 0, 'slow': 0}
+  G8 forward: to the callback {'median': 15.3, 'p90': 15.6, 'n': 126, 'no_callback': 0, 'slow': 2}
+  G8 random: to the callback {'median': 15.1, 'p90': 15.5, 'n': 128, 'no_callback': 0, 'slow': 0}
+  ok   no open failed, the cell not void
+  ok   every wrong move was asked 37 and read 38
+  ok   the plant read wrong at every G and rule
+  open 0: G 1, 0 of 382 moves not exact
+  open 1: G 8, 0 of 382 moves not exact
+  open 2: G 16, 0 of 382 moves not exact
+3 opens, paths {'hardware': 0, 'software': 0, 'none named': 3}, counted every open (none hardware), decoders [], 1146 moves, 0 unread
+  G1 T0: 191 moves, 0 unread, 0 wrong
+  G1 TM: 191 moves, 0 unread, 0 wrong
+  G8 T0: 191 moves, 0 unread, 0 wrong
+  G8 TM: 191 moves, 0 unread, 0 wrong
+  G16 T0: 191 moves, 0 unread, 0 wrong
+  G16 TM: 191 moves, 0 unread, 0 wrong
+  G1 back: to the callback {'median': 15.1, 'p90': 15.4, 'n': 126, 'no_callback': 0, 'slow': 0}
+  G1 forward: to the callback {'median': 15.1, 'p90': 15.4, 'n': 126, 'no_callback': 0, 'slow': 0}
+  G1 random: to the callback {'median': 15.1, 'p90': 15.4, 'n': 128, 'no_callback': 0, 'slow': 0}
+  G16 back: to the callback {'median': 15.1, 'p90': 31.4, 'n': 126, 'no_callback': 0, 'slow': 26}
+  G16 forward: to the callback {'median': 15.1, 'p90': 31.6, 'n': 126, 'no_callback': 0, 'slow': 27}
+  G16 random: to the callback {'median': 15.1, 'p90': 31.4, 'n': 128, 'no_callback': 0, 'slow': 21}
+  G8 back: to the callback {'median': 15.15, 'p90': 15.4, 'n': 126, 'no_callback': 0, 'slow': 0}
+  G8 forward: to the callback {'median': 15.2, 'p90': 15.5, 'n': 126, 'no_callback': 0, 'slow': 0}
+  G8 random: to the callback {'median': 15.1, 'p90': 15.5, 'n': 128, 'no_callback': 0, 'slow': 2}
+  ok   no open failed, the cell not void
+  ok   every move read the frame asked
+dry run green: software only, no device; the summary in /tmp/claude-0/esd/run/summary.json
+exit 0

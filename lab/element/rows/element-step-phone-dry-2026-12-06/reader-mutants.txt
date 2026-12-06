@@ -1,0 +1,9 @@
+killed: if m["read"] is not None and m["read"] != m["asked"]:  ->  if m["read"] is not None and m["read"] != m["read"]:
+killed: counted = [r for r in rows if r["path"] == "hardware"] or rows  ->  counted = rows
+killed: unread > 0.01 * moves  ->  unread > 0.02 * moves
+killed: m["callbackMs"] > SLOW_PERIODS * r["periodMs"]  ->  m["callbackMs"] > 2 * r["periodMs"]
+killed: names = decoders(log_lines, r["start"], r["end"])  ->  names = decoders(log_lines, 0, 1e18)
+killed: all(w[2:] == [plant, plant + 1] for w in wrong)  ->  all(w[2] == plant for w in wrong)
+killed: differs=abs(diff) > max(widths[k], widths[ref]))  ->  differs=False)
+killed: and all(e["wrong"] for e in s["exact"].values())  ->  and any(e["wrong"] for e in s["exact"].values())
+killed: out["every move read the frame asked"] = not wrong  ->  out["every move read the frame asked"] = True

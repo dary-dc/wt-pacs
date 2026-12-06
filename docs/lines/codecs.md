@@ -60,7 +60,10 @@ measured, and every result names its fixtures.
   2026-12-06: two blockers, the arms sharing one renderer (memory carried over) and CPU differenced by thread name; fixed
   2026-12-06 (a fresh browser a run, `seq` on every row; CPU differenced per thread), dry run green again, the first dry run's
   memory numbers corrected in place (§5.1). The fix reviewed 2026-12-06, no blocker: the dry run rerun green and each
-  run starting fresh (`docs/queue/US-PROTOCOL-COPIES-FIX-REVIEW.md` on `claude/work-ledger`); the phone runs may proceed.
+  run starting fresh (`claude/work-ledger:docs/queue/US-PROTOCOL-COPIES-FIX-REVIEW.md`); the phone runs may proceed.
+  *2026-12-06 (steps on the phone):* protocol B gets cell S (§6), ELEMENT-STEP's numbered clip (8-bit 4:2:0, AV1 Main, G 1, 8,
+  16) stepped and sought in Chrome on the phone, a fresh browser an open, a planted wrong frame first, the device log naming the
+  decoder per open; `lab/element/phone.sh step` over adb, `step-dry` green headless (software). Not run on a phone.
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
