@@ -28,6 +28,7 @@ The first builds fetch from crates.io, npm and GitHub.
 ```bash
 rustup target add wasm32-unknown-unknown
 cargo install wasm-pack --version 0.15.0 --locked
+cargo install cargo-audit --version 0.23.0 --locked  # the dependency audit: scripts/dep_audit.py
 npm i -g playwright@1.56.1 && npx playwright install chromium
 bash client/decode/wasm/fetch_openjph.sh            # the HTJ2K decoder the page runs
 bash client/decode/wasm/fetch_xxh3.sh               # the reference the frame check's hash is tested against
