@@ -2,7 +2,7 @@ state: done
 started: 2026-12-06 03:11 UTC
 heartbeat: 2026-12-06 06:11 UTC
 by: K4o8XV5s
-outputs: claude/exact-race-run cf17754cb (from claude/exact-race 29dfdaa7a): pre-registration 78f36efff, race.py e055cbf05, rows lab/exact-race/rows/race-*-1206.*, results and verdict 682161e6f, docs/lines/client.md cf17754cb. No PR (lab). EXACT-RACE-RUN-REVIEW appended.
+outputs: claude/exact-race-run e0483bf5e (from claude/exact-race 29dfdaa7a): pre-registration 78f36efff, race.py e055cbf05, rows lab/exact-race/rows/race-*-1206.*, results and verdict 682161e6f, docs/lines/client.md cf17754cb. No PR (lab). EXACT-RACE-RUN-REVIEW appended.
 ## Resume
 
 Done. Run by YpsAfDFB to 06:04 (every cell's rows, results, verdict pushed; the status file left at 04:57); resumed as stalled at
@@ -31,3 +31,12 @@ never slower for the view's other slices. On a second press the two came close, 
 call it yet, and the one case where C could lose, a link dropping packets, broke the test version of C rather than measuring it.
 The next step is that test version re-dialling properly, then the loss cells. Owner question, none yet: which press the rule should
 weigh (the first, as the floors were drawn, would make C the candidate apart from the +30 ms) is asked once the loss cells exist.
+
+## Addendum (YpsAfDFB, 2026-12-06 06:20 UTC)
+
+The status file went stale while the cells ran (04:57 to 06:04): this session's lapse, not a stall; K4o8XV5s's close stands.
+After it: `e0483bf5e` corrects the README's "the view's refill never later by more than 37 ms" (also in the Result above): resolved
+later once, +37 ms (103 Mbit/s 360 ms, press 2); +106 ms at rest on the 5 ms queue, not resolved. `scripts/gate.sh --quick` green at
+`682161e6f` plus that text (skipped by the gate, by name: the viewer's cross-codec arm and Firefox, the stacks end to end, the
+native painter and window checks, nginx, the decoders' rebuild and absence checks). Appended: EXACT-RACE-C-REDIAL (the lab C
+re-dialling one session for both series) and EXACT-RACE-LOSS (the two loss cells, by a session that built neither).
