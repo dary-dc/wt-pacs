@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 01:21 UTC
-heartbeat: 2026-12-06 01:45 UTC
+heartbeat: 2026-12-06 01:53 UTC
 by: oPKmTCPh
-outputs: claude/exact-race e18cb1951 (from claude/exact-levers 2e5918039), lab only; this file
+outputs: claude/exact-race 97363d1a7 (from claude/exact-levers 2e5918039), lab only; this file
 ## Resume
 
 Plan (01:25): C in the lab, the product untouched. Server end: `lab/exact-race/` a Rust relay (lab workspace) that a browser dials once;
@@ -21,3 +21,9 @@ load of C, then C against A's base on 18 Mbit/s 46 ms with the 20 and 800 ms que
 01:45: C runs end to end (loopback smoke, then the 20 ms queue cell, base/C/Cunranked, 6 rounds, running; rows pushed as they land in
 `lab/exact-race/rows/`). First round: C's press 1 during, wire 1.09 s against its 1.02 s floor; A's base 2.96 s. Next: the 800 ms queue
 cell, the same arms plus Cpause; then summaries, the floors' check and the verdict in the README. Runner command in the README.
+
+01:53: the 20 ms queue cell pushed (`lab/exact-race/rows/18m-46-20-1206.*`; 5 rounds during, 6 at rest: the last round's during loads were lost
+when this session's ledger checkout swapped the tree under the runner; the ledger is now a separate worktree). C's press 1 during,
+wire 1.09 s median against its 1.02 s floor (A's base 3.14 s); unranked 2.08 against 1.98; at rest 1.12 against 1.00. Every C load
+of press 1 during cut by the next jump, so `run.mjs --after MS` added; the 800 ms queue cell (base, C, Cunranked, Cpause, 6 rounds,
+--after 6000) running. Next: its summary, then a 20 ms rerun of the during loads with --after 6000 for the view's cost, the README.
