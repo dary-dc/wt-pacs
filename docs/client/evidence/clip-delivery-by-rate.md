@@ -137,7 +137,7 @@ conservative by about a fifth: *G*\* overstates the rate the exact series needs.
 
 ## 4. The colour view's sizing (the same item's 6)
 
-Answered since by other rows, so not measured here: [`COLOUR-PIXELS`](https://github.com/dary-dc/wt-pacs/blob/claude/work-ledger/docs/queue/COLOUR-PIXELS.md)
+Answered since by other rows, so not measured here: COLOUR-PIXELS (`claude/work-ledger:docs/queue/COLOUR-PIXELS.md`)
 read 182 clips of the public archive's 979 colour-typed ones, chosen before any pixel was read: "**Grey in truth: 0 of 182 clips, and
 0 of 2 895 frames** at the pre-registered tolerance" (**measured**, one archive, no breast collection), so the grey-as-colour
 shortcut applies to none of them. COLOUR-VIEW-MEASURE timed the two colour forms on the six sound colour still sets
