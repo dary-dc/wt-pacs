@@ -1,0 +1,6 @@
+256x256: first timed draw 1.69 ms; the other 11 median 1.27, max 1.81
+512x512: first timed draw 6.71 ms; the other 11 median 4.84, max 6.23
+1024x1024: first timed draw 18.68 ms; the other 11 median 19.57, max 21.72
+1280x1664: first timed draw 40.40 ms; the other 11 median 34.15, max 47.55
+1920x2496: first timed draw 99.74 ms; the other 11 median 78.60, max 97.03
+2560x3328: first timed draw 143.67 ms; the other 11 median 142.48, max 171.53

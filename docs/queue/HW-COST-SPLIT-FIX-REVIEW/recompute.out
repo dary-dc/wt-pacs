@@ -1,0 +1,15 @@
+software arm (as written)
+  first      2.8    5.3   16.6   35.3   73.8  130.8 | a   1.58 b  15.16 | rounds a 0.98..2.72 b 14.77..16.06 | n [6]
+  output     1.3    4.0   16.7   31.8   71.9  127.8 | a   0.36 b  14.95 | rounds a 0.14..0.74 b 14.25..15.73 | n [36]
+  native     0.1    0.3    1.8    3.6    8.8   15.6 | a  -0.13 b   1.85 | rounds a -0.28..0.01 b 1.73..1.91 | n [12]
+  rgba       0.3    0.9    3.8    7.7   16.1   28.2 | a   0.23 b   3.30 | rounds a -0.32..0.61 b 2.90..3.45 | n [12]
+  draw       1.3    4.9   19.1   34.3   80.7  143.1 | a   0.32 b  16.74 | rounds a -0.89..1.68 b 15.88..17.86 | n [12]
+hardware rows: 36 errors: 36
+formats sw: {'I420P10': 252}
+exact sw: 72/72
+mutant fixed  output: a +19.1 ms, b +1.03 ms/MP
+mutant pixels output: a -0.5 ms, b +4.38 ms/MP
+mutant use    native: a +10.0 ms, b -0.02 ms/MP
+mutant use    output: a -0.1 ms, b -0.06 ms/MP
+plane prefer-software: exact 72/72
+plane prefer-software~plane: exact 0/72
