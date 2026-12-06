@@ -39,13 +39,11 @@ gl?.getExtension("EXT_color_buffer_float");
 const surfaces = new Map();
 const pixel = new Float32Array(4);
 
-/** One texture a size for the page, allocated once by texStorage2D as client/paint/paint-worker.js does, never in a timed use. */
+/** One mutable texture object a size for the page, made outside any timed use; texImage2D re-specifies it. */
 function surface(w, h) {
   const key = `${w}x${h}`;
   if (!surfaces.has(key)) {
     const tex = gl.createTexture(), fb = gl.createFramebuffer();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, w, h);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     surfaces.set(key, { tex, fb });
@@ -53,12 +51,12 @@ function surface(w, h) {
   return surfaces.get(key);
 }
 
-/** The frame copied into its size's texture, then one pixel read so the time ends when the copy has. */
+/** The frame copied by texImage2D, the only call Chromium copies GPU to GPU (§22.1 step 10c), then one pixel read. */
 function draw(frame) {
   if (!gl) return { error: { name: "absent", message: "no webgl2 context" } };
   const { tex, fb } = surface(frame.displayWidth, frame.displayHeight);
   gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.HALF_FLOAT, frame);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, frame);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
   gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, pixel);
   const error = gl.getError();
