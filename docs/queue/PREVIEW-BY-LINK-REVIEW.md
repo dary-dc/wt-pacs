@@ -2,7 +2,7 @@ state: done
 started: 2026-12-06 16:36 UTC
 heartbeat: 2026-12-06 16:39 UTC
 by: 4hSGxSpd
-outputs: findings here; PREVIEW-BY-LINK-FIX and -FIX-REVIEW appended to docs/queue-2026-11-30.md (B1); docs/lines/client.md on claude/preview-vs-preview; nothing merged
+outputs: findings here; PREVIEW-BY-LINK-FIX and -FIX-REVIEW appended to docs/queue-2026-11-30.md (B1); docs/lines/client.md on claude/preview-vs-preview dd700ef1c; nothing merged
 ## Resume
 Done 2026-12-06 16:39 UTC. Nothing to resume. PREVIEW-BY-LINK-FIX is next (a session that wrote neither PREVIEW-BY-LINK nor this review).
 ## Findings
