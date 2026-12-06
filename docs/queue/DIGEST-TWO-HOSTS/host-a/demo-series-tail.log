@@ -1,0 +1,40 @@
+Checking C++ compiler flag support for: -D_FILE_OFFSET_BITS=64
+Checking C compiler flag support for: -msse2
+Checking C++ compiler flag support for: -msse2
+Checking C compiler flag support for: -msse3
+Checking C++ compiler flag support for: -msse3
+Checking C compiler flag support for: -mssse3
+Checking C++ compiler flag support for: -mssse3
+Checking C compiler flag support for: -msse4.1
+Checking C++ compiler flag support for: -msse4.1
+Checking C compiler flag support for: -msse4.2
+Checking C++ compiler flag support for: -msse4.2
+Checking C compiler flag support for: -mavx2
+Checking C++ compiler flag support for: -mavx2
+    av1    - AOMedia Project AV1 Encoder v3.15.1 (default)
+1.5.4-0-g54706fc
+/tmp/claude-0/-home-user-wt-pacs/b25a4d4d-ba14-5e60-9b37-a46ddef7fcf9/scratchpad/hostA/tree/ingest/.build/openjph/lib/libopenjph.so.0.31.0
+/tmp/claude-0/-home-user-wt-pacs/b25a4d4d-ba14-5e60-9b37-a46ddef7fcf9/scratchpad/hostA/tree/ingest/.build/payload/libdecode.so
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: python3.11 -m pip install --upgrade pip
+dbts_a1: 56 frames 1142x1785x1, 12-bit stored, range 0..3213
+dbts_b1: 50 frames 2560x3328x1, 10-bit stored, range 0..1023
+dbts_c1: 69 frames 976x2513x1, 12-bit stored, range 0..4095
+dbts_b1-level: level 1, 50 prefixes 26.9–27.3 % of a frame, 27.1 % on average
+dbts_c1-level: level 1, 69 prefixes 27.1–27.5 % of a frame, 27.3 % on average
+dbts_a1-level: level 1, 56 prefixes 26.8–27.2 % of a frame, 27.0 % on average
+series                          bytes  of exact      s
+dbts_b1                     107410091    1.0000     42
+dbts_b1-level               107410420    1.0000       
+dbts_b1-q8-g1                23479346    0.2186     48
+dbts_b1-q8-g8                23208296    0.2161     40
+dbts_c1                      70668071    1.0000     19
+dbts_c1-level                70668552    1.0000       
+dbts_c1-q8-g1-cut             6348708    0.0898     24
+dbts_c1-q8-g8-cut             6239698    0.0883     20
+dbts_a1                      67815143    1.0000     13
+dbts_a1-level                67815520    1.0000       
+dbts_a1-q8-g1-cut             4657899    0.0687     20
+dbts_a1-q8-g8-cut             4642293    0.0685     14
+380 s in all on 4 cores, x86_64, Intel(R) Xeon(R) Processor @ 2.30GHz
