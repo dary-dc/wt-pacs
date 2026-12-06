@@ -132,6 +132,8 @@ on lossy wireless; bit-exact; fill and latency both count.
    2026-12-02 (CACHE-INV-DECODED, `docs/queue/CACHE-INV-DECODED.md`): decoded frames pay only where the store writes
    faster than the decoders make them and reads faster than a re-decode. The phone writes 127 MB/s against ~358 needed
    (**measured**, cell S), 40 of 50 behind; the cloud host keeps up. Coded only stays; decoded waits for a cold read.
+   2026-12-06 (CACHE-COLD-READ on `claude/cache-cold-read`, reviewed by CACHE-COLD-READ-REVIEW, no blocker, rerun agreeing):
+   the cold read is ~26-28 ms a 17 MB frame against ~97 ms a view re-decode on a cloud host; coded only stands (the phone's writes).
    2026-12-02 (CACHE-INV-QUOTA, `docs/queue/CACHE-INV-QUOTA.md`): no eviction and no `persist()`; at the quota a series
    goes to memory and reads back exact (**measured**, Chromium, forced quota); the store is bounded today by one series
    an address. Keyed by series, it fills in days: then least-recently-opened eviction and the owner's `persist()` call.

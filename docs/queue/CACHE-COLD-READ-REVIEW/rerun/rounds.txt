@@ -1,0 +1,8 @@
+round 0: first D 27.8 ms, P 27.9, a 24.1, b 22.3; kept 48/48; write 6066 ms
+round 1: first D 32.6 ms, P 28.1, a 23.3, b 23.7; kept 48/48; write 5245 ms
+round 2: first D 27.7 ms, P 27.6, a 23.7, b 22.4; kept 48/48; write 4922 ms
+round 3: first D 27.0 ms, P 24.8, a 21.2, b 21.4; kept 48/48; write 4437 ms
+round 4: first D 26.3 ms, P 25.9, a 21.2, b 21.2; kept 48/48; write 3799 ms
+round 5: first D 31.9 ms, P 27.7, a 21.7, b 23.4; kept 48/48; write 4164 ms
+round 6: first D 24.1 ms, P 21.6, a 21.6, b 21.0; kept 48/48; write 4165 ms
+round 7: first D 29.5 ms, P 27.8, a 21.9, b 22.8; kept 48/48; write 3853 ms

@@ -1,0 +1,15 @@
+8 rounds, 48 frames of 17039360 B, Chromium 158.0.8127.88; host 4 cpus, 15.7 GiB
+reads whole and checked: 384 of 384
+D1: first read, median of rounds' medians 28.5 (24.0-31.3) ms; pages resident before the read 0-0 of 4161
+D2: first read, median of rounds' medians 27.7 (24.8-36.6) ms; pages resident before the read 0-0 of 4161
+P1: first read, median of rounds' medians 26.9 (21.1-28.2) ms; pages resident before the read 4161-4161 of 4161
+P2: first read, median of rounds' medians 26.7 (23.4-32.5) ms; pages resident before the read 4161-4161 of 4161
+A/A D1-D2: -0.2 (-7.1-3.4) ms a round
+A/A P1-P2: 0.5 (-6.5-1.9) ms a round
+D - P (each the mean of its two twins): 2.3 (-1.8-5.4) ms a round, 7/8 rounds positive
+D's first read: 617 MB/s with the check, median of rounds
+later read a 21.7 (21.1-23.9), b 22.3 (21.0-23.7); A/A a-b -0.1 (-1.7-1.6) ms a round
+P first - later (a, b mean): 4.5 (0.2-5.0) ms a round
+1 at once: 746.4 (607.9-839.9) MB/s aggregate
+2 at once: 1137.7 (734.8-1258.2) MB/s aggregate
+4 at once: 1102.3 (952.7-1325.1) MB/s aggregate
