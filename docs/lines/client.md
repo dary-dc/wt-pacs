@@ -30,8 +30,11 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 ## In flight
 
 * **Cell T at 4× and dav1d's rule (3) re-read** (CLIENT-CALLS-T, 2026-12-06, `claude/client-calls-t` from `claude/release-2026-12-07`,
-  no PR, nothing in the product changed): transferred frames at 4× on Chromium a tie on `dbts_a1`, unresolved on `dbts_b1` (fill +10 %, the
-  A/A drifting 5 %); the re-read of form (c) fails by one frame and settles nothing; the 9-round run with an A/A arm owed. Its review next.
+  no PR, nothing in the product changed): transferred frames at 4× on Chromium a tie on `dbts_a1`; on `dbts_b1` the first 9 rounds
+  unresolved, the review's 9 balanced rounds a **fill regression by the rule** (`transfer`/`shared` 1.106; about 4–6 % pooled over 18,
+  an A/A gap of the same order; first picture no slower), named for the owner; the re-read of form (c) fails by one frame and settles
+  nothing. Reviewed (one blocker, the verdict); fixed 2026-12-06 in the page and `design.md`, docs only (CLIENT-CALLS-T-FIX). Its
+  re-review next; the default is the owner's.
 * **The release of 2026-12-07** (RELEASE-1207, `claude/release-2026-12-07` from `claude/release-2026-12-04` `abc59e2c7`, draft
   PR 494 into `main`, not merged: the owner's word): the six branches named in its body, each at the commit its last review read,
   OPEN-DIAL-FIRST-FIX-2-REVIEW's M1 and DESIGN-MAP-STALE-REVIEW's m1. The merged gate found a page that threw at load when an AV1
