@@ -165,7 +165,7 @@ export class Controller {
     const i = k % this.#n;
     if (k === this.#whole(i)) this.#wholes += 1;
     this.#count(info);
-    this.#delivered(i, info.exact === true);
+    this.#delivered(i, info.exact !== false);
     const have = this.#have();
     if (this.#fillMode && this.fillMs === null && have === this.#fillSize()) this.fillMs = now() - this.issuedAt;
     if (i === this.current) this.repaint();

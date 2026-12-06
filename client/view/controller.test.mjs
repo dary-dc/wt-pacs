@@ -1166,12 +1166,12 @@ test("the telemetry times every slice viewable and every slice exact, and each k
   assert.deepEqual([t.allViewableMs, t.allExactMs], [null, null]);
   c.take(timed(5, "htj2k-openjph", true, 30));
   t = await c.telemetry();
-  assert.ok(t.allViewableMs >= 0, "slice 2's whole makes every slice viewable");
+  assert.ok(Number.isFinite(t.allViewableMs) && t.allViewableMs >= 0, "slice 2's whole makes every slice viewable");
   assert.equal(t.allExactMs, null);
   c.take(timed(3, "htj2k-openjph", true, 10));
   c.take(timed(4, "htj2k-openjph", true, 20));
   t = await c.telemetry();
-  assert.ok(t.allExactMs >= t.allViewableMs, "every slice's whole is here: every slice exact");
+  assert.ok(Number.isFinite(t.allExactMs) && t.allExactMs >= t.allViewableMs, "every slice's whole is here: every slice exact");
   assert.deepEqual(t.decodeMs, { view: null, level: 3, exact: 20 });
 
   const view = rig({ frames: 2, lossy: { q: 8, g: 1 } }).c;
@@ -1180,14 +1180,14 @@ test("the telemetry times every slice viewable and every slice exact, and each k
   view.take(timed(1, "av1-dav1d", "unchecked", 7));
   view.exactClient = { requestFrame: (i) => Promise.resolve(timed(i, "htj2k-openjph", true, 40)) };
   t = await view.telemetry();
-  assert.ok(t.allViewableMs >= 0);
+  assert.ok(Number.isFinite(t.allViewableMs));
   assert.equal(t.allExactMs, null, "a view frame is never exact");
   view.current = 0;
   await view.showExact();
   view.current = 1;
   await view.showExact();
   t = await view.telemetry();
-  assert.ok(t.allExactMs >= t.allViewableMs, "both slices' exact frames asked and checked");
+  assert.ok(Number.isFinite(t.allExactMs) && t.allExactMs >= t.allViewableMs, "both slices' exact frames asked and checked");
   assert.deepEqual(t.decodeMs, { view: 6, level: null, exact: 40 });
 });
 

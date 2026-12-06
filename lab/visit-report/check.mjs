@@ -1,4 +1,4 @@
-// The visit report from the user's choice to the line the host keeps, through the deploy's nginx template and the
+// Telemetry from the user's choice or the address to the line the host keeps, through the deploy's nginx template and the
 // viewer in headless Chromium; then the receiving end abused. Needs nginx on PATH and series-server built.
 //   NODE_PATH=$(npm root -g) node lab/visit-report/check.mjs     docs/adr/telemetry-in-production.md §8
 import { execFileSync, spawn } from "node:child_process";
@@ -83,10 +83,10 @@ http { access_log ${T}/access.log combined; client_body_temp_path ${T}/tmp; prox
 
 const visible = (tab, sel) => tab.locator(sel).isVisible();
 
-async function open(context) {
+async function open(context, query = "") {
   const tab = await context.newPage();
   tab.on("pageerror", (e) => say(false, `page error: ${e.message}`));
-  await tab.goto(PAGE);
+  await tab.goto(`${PAGE}${query}`);
   await tab.waitForFunction(() => /first picture/.test(document.getElementById("status").textContent), null, { timeout: 60000 });
   await sleep(1500);
   return tab;
@@ -125,10 +125,13 @@ const line = lines[0] ?? "{}";
 const outer = JSON.parse(line);
 const report = JSON.parse(outer.report ?? "null");
 say(Object.keys(outer).join() === "at,report" && /^\d{4}-\d\d-\d\dT/.test(outer.at), `the line is its time and the report: ${Object.keys(outer)}`);
-say(report?.schema === 2 && report.sent === 1 && report.series.frames === N && report.frames.received === N && report.frames.exact === N,
+say(report?.schema === 3 && report.by === "user" && report.sent === 1 && report.series.fillFrames === N && report.series.frames === N && report.frames.received === N && report.frames.exact === N,
   `the report counts the visit: ${JSON.stringify(report?.frames)}`);
 say(Number.isInteger(report?.firstPictureMs) && report.firstExactMs === report.firstPictureMs && Number.isInteger(report?.fillMs) && report.view?.held === N && report.device?.engine === "chromium",
   `times, the view's counts and the device: first ${report?.firstPictureMs} ms, first exact ${report?.firstExactMs} ms, fill ${report?.fillMs} ms, view ${JSON.stringify(report?.view)}`);
+say(Number.isInteger(report?.allViewableMs) && Number.isInteger(report.allExactMs) && report.allExactMs >= report.allViewableMs && Number.isFinite(report.view?.decodeMs?.exact)
+  && report.view.decodeMs.view === null && report.view.decodeMs.level === null,
+  `every slice viewable at ${report?.allViewableMs} ms, exact at ${report?.allExactMs} ms; decode by kind ${JSON.stringify(report?.view?.decodeMs)}`);
 for (const secret of ["127.0.0.1", "grey", hash, wt, "HeadlessChrome", "SwiftShader"]) say(!line.includes(secret), `the line holds no ${secret.slice(0, 24)}`);
 console.log(`a report's line: ${line.length} bytes`);
 
@@ -137,7 +140,7 @@ say(!(await visible(tab, "#ask")) && (await tab.locator("#sending input").isChec
 const [file] = await Promise.all([tab.waitForEvent("download"), tab.click("#report")]);
 const saved = readFileSync(await file.path(), "utf8");
 const mine = JSON.parse(saved);
-say(mine.schema === 2 && mine.view?.held === N && saved.includes('\n  "series"'), `the button saves the visit's report, indented: ${file.suggestedFilename()}`);
+say(mine.schema === 3 && mine.view?.held === N && saved.includes('\n  "series"'), `the button saves the visit's report, indented: ${file.suggestedFilename()}`);
 await tab.locator("#sending input").uncheck();
 await leave(tab, 2);
 say(log().length === 1, `turned off, nothing more is sent: ${log().length} lines`);
@@ -166,7 +169,7 @@ say((await post(worst)) === 204 && log().length === 3, "the largest report the r
 const widest = log()[2].length + 1;
 say(widest <= 2 * 4 * 1024 + 64, `and its line is at most twice the cap: ${widest} bytes`);
 say((await fetch(`${PAGE}visit-report`)).status === 204 && log().length === 3, "a GET offers and keeps nothing");
-say((await post(aReport("x", 3), { from: "127.0.0.200" })) === 204 && log().length === 3, "a schema the page never wrote is not kept");
+say((await post(aReport("x", 4), { from: "127.0.0.200" })) === 204 && log().length === 3, "a schema the page never wrote is not kept");
 say((await post(aReport("x", 1), { from: "127.0.0.201" })) === 204 && log().length === 4, "a schema 1 report, from a page loaded before the step, is kept");
 const statuses = await Promise.all(Array.from({ length: 40 }, () => post(aReport("x"))));
 const kept = statuses.filter((s) => s === 204).length;
@@ -181,6 +184,28 @@ await Promise.all(Array.from({ length: 30 }, (_, i) => post(aReport("z"), { from
 say(log().length - after <= 4, `30 s later, 30 more from new addresses: ${log().length - after} kept, the host's 6 a minute`);
 console.log(`the worst case a day, derived: 6 lines a minute of ${widest} bytes, ${(6 * 1440 * widest / 1e6).toFixed(1)} MB`);
 
+// The address, in a context of its own: no choice kept there.
+await nginx(true, wt);
+const fresh = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
+const ahead = log().length;
+tab = await open(fresh, "?telemetry=1");
+say(!(await visible(tab, "#ask")) && (await visible(tab, "#telemetry")) && (await tab.locator("#sending input").isChecked()),
+  "?telemetry=1: no question, the panel shown, the toggle on");
+for (let i = 0; i < 50 && log().length < ahead + 1; i++) await sleep(100);
+say(log().length === ahead + 1, `sent once as the fill ended, the page still visible: ${log().length - ahead} lines`);
+const filled = JSON.parse(JSON.parse(log().at(-1) ?? '{"report":"{}"}').report);
+say(filled.schema === 3 && filled.by === "address" && filled.sent === 1 && Number.isInteger(filled.fillMs) && Number.isInteger(filled.allViewableMs)
+  && Number.isInteger(filled.allExactMs) && filled.series?.fillFrames === N && filled.view?.held === N,
+  `the fill's report has the delivery's times: fill ${filled.fillMs} ms, every slice viewable ${filled.allViewableMs} ms, exact ${filled.allExactMs} ms`);
+say(/^window: \d+ ahead/m.test(await tab.textContent("#telemetry")), "the panel shows the counts it sends");
+await leave(tab, ahead + 2);
+say(log().length === ahead + 2 && JSON.parse(JSON.parse(log().at(-1)).report).sent === 2, "and once more at the hide");
+tab = await open(fresh);
+say(await visible(tab, "#ask"), "the address kept no choice: the next visit without it asks");
+say(!(await visible(tab, "#telemetry")), "and shows no panel");
+await tab.close();
+await fresh.close();
+
 await nginx(false, wt);
 say((await fetch(`${PAGE}visit-report`)).status === 404, "a host without VISIT_REPORTS answers 404");
 tab = await open(context);
@@ -189,5 +214,5 @@ const [other] = await Promise.all([tab.waitForEvent("download"), tab.click("#rep
 say(JSON.parse(readFileSync(await other.path(), "utf8")).series.frames === N, "the button saves the report all the same");
 await tab.close();
 await browser.close();
-console.log(failures.length ? `visit report check: ${failures.length} failing` : "visit report check: ok");
+console.log(failures.length ? `telemetry check: ${failures.length} failing` : "telemetry check: ok");
 process.exit(failures.length ? 1 : 0);
