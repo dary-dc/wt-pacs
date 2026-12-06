@@ -1,0 +1,17 @@
+# 2026-12-06 07:17:40 ffd7ba314 n=15 loaders=3 cmd: bash client/contract/run_browser.sh dispatch
+run 1 ok 55s
+run 2 ok 60s
+run 3 ok 55s
+run 4 ok 55s
+run 5 ok 54s
+run 6 ok 55s
+run 7 ok 51s
+run 8 ok 51s
+run 9 ok 54s
+run 10 ok 51s
+run 11 ok 50s
+run 12 ok 51s
+run 13 ok 51s
+run 14 ok 54s
+run 15 ok 50s
+# total: 0 failed of 15

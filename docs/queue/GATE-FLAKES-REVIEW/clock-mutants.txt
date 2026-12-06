@@ -1,0 +1,5 @@
+killed R1 tick floor->round (paints up to half a period early)
+killed R2 channel ticks at now()+1 (1 ms early)
+killed R3 timeout first wait from t0 not due (c.t0 - now())
+SURVIVED R4 late tick paints next index not due (no skip): #last+1
+killed R5 tick logs now() not t
