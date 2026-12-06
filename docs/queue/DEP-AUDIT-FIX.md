@@ -1,11 +1,22 @@
-state: started
+state: done
 started: 2026-12-06 05:06 UTC
-heartbeat: 2026-12-06 05:26 UTC
+heartbeat: 2026-12-06 05:28 UTC
 by: fDRBC479
-outputs: claude/dep-audit (1923e9869 B1, 3828400d4 B2, then the documents); DEP-AUDIT-FIX/b1-at-0.11.18.txt, b2-at-0.11.19.txt; DEP-AUDIT.md corrected in place
+outputs: claude/dep-audit 3c8309ba9 (1923e9869 B1, 3828400d4 B2, 4 documents commits after); DEP-AUDIT-FIX/b1-at-0.11.18.txt, b2-at-0.11.19.txt, gate-quick.log; DEP-AUDIT.md corrected in place; no PR (the brief names none); not merged
 ## Resume
 
-Pushed: B1, B2, the documents and the live pointers to the renamed patch on claude/dep-audit; DEP-AUDIT.md corrected in place here. The gate --quick running (first run found 3 stale patch links, fixed). Next: its result, then state done.
+Done 2026-12-06 05:28 UTC. Nothing to resume; DEP-AUDIT-FIX-REVIEW is due.
+
+## Result
+
+* **B1 closed.** `scripts/dep_audit.py` audits the three `[patch.crates-io]` crates as their crates.io originals, each version read from `scripts/patch_crate.sh CRATE --version` (one place). At 1923e9869 (quinn-proto still 0.11.18) the step exits 1 with RUSTSEC-2026-0523 and -0524 SHIPPED; with the rewrite removed it exits 0 again (mutant killed). *Measured*, files below.
+* **B2 closed.** quinn-proto 0.11.18 -> 0.11.19 (3828400d4): both patches apply with line offsets only, bodies and context unchanged, renamed; `patch_crate.sh` version and checksum `0e750cca...`; the manifest differs upstream only in its version; quinn stays 0.11.11 (it asks `^0.11.15`), so 0.11.12's changes are not needed. The four locks follow (the lab's two registry locks too), `deploy/THIRD_PARTY_NOTICES` rewritten; the step exits 0.
+* **Timing**: none run. The diff cannot move a cell the patches serve with the server's settings (*derived*, §B2 below: the new Initial padding and probe clamp are `min(min_mtu, current_mtu)` = 1200 = the old constants; the rest acts only on a close, an oversized Initial token or an illegal MAX_STREAM_DATA). The patches' tests pass on 0.11.19 (*measured*).
+* **Documents**: `docs/lines/release.md`'s DEP-AUDIT line corrected in place and this fix added; `docs/levers.md`'s pins; the gate step's text (m1: the drift rule stated); three live links to the renamed patch; `DEP-AUDIT.md` here corrected in place (m2), dated.
+* **Gate** `--quick`: OK in 718 s, one skip (nested Firefox workers, no FIREFOX_PATH) (`DEP-AUDIT-FIX/gate-quick.log`), at 3c8309ba9 with the prerequisites built here.
+* **Fixtures and limits**: no fixture; one Linux x86-64 container; RustSec database and crates.io as of 2026-12-06 05:30 UTC; reach of -0523 *derived* (DEP-AUDIT-REVIEW), not exercised; no build for Apple, BSD or Windows; the lab rigs' numbers were not re-run on 0.11.19.
+
+**For the owner, in plain words.** The security check added yesterday asks a public list of known holes about every library we ship, but it skipped our three patched copies of the QUIC libraries, because it only recognises libraries fetched from the public registry. It now looks each copy up under the public version it was made from, and so it caught a real hole in quinn-proto 0.11.18: a peer could make the server think more than a trillion streams were open. The fixed release, 0.11.19, takes our two small patches unchanged (only their line numbers moved), so the server now uses it. The fix changes how big a few start-of-connection packets may be, but only when a setting we never change is changed; with ours they are byte for byte the same size, so nothing we time can move, and the tests that guard each of our patches still pass. Nothing is merged; the review comes next.
 
 ## B2: what 0.11.18 -> 0.11.19 changes, and which cells it could move (*derived*)
 

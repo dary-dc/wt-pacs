@@ -222,6 +222,7 @@ owner runs them.
 Every adoption or removal from 2026-12-06, one line each: what, the row, the evidence's quality (cells, runs, interleaved, A/A,
 fixtures), who decided (the owner, or a standing rule). Amendment 23.
 
+* *Proposed, not merged* (`claude/dep-audit`, DEP-AUDIT-FIX): quinn-proto 0.11.18 -> 0.11.19 for RUSTSEC-2026-0523 (reached by the server, *derived*) and -0524, both patches carried unchanged; the dependency audit now sees the patched crates. Evidence: the step fails at 0.11.18 and passes at 0.11.19, its mutant killed; the patches' tests green; no cell timed, the diff derived to move none with the server's settings; one container. Decides: DEP-AUDIT-FIX-REVIEW, then the release's merge.
 * *Proposed, not merged* (PR 500, CERT-RENEWAL): a supplied certificate loses the 9-day timed restart, renewed instead by `deploy/renew.sh` (one server restart, nginx reloaded); a live reload inside the server not built. Evidence: 10 of 10 certificate swaps with a page open across them stepped exact, the bare server back in 108-128 ms; one 3-frame series, loopback, no container, not interleaved (nothing to compare against). Decides: the review, then the owner's merge of the release.
 
 ## How the coordinator works
