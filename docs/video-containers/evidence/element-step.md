@@ -210,7 +210,7 @@ HTML fetched 2026-12-06). Quoted verbatim.
   *"When paused or ended, we know exactly what the current time is and can elide seeks to it. However, there are three cases
   that are not elided: […] 3) For MSE. Because the buffers may have changed between seeks, MSE seeks are never elided."*
 * Chromium, the flush drops the decoder's state and every decoded frame
-  ([`video_renderer_impl.cc` L120-L135](https://github.com/chromium/chromium/blob/158.0.8127.88/media/renderers/video_renderer_impl.cc#L120-L135)):
+  ([`video_renderer_impl.cc` L130-L138](https://github.com/chromium/chromium/blob/158.0.8127.88/media/renderers/video_renderer_impl.cc#L130-L138)):
   *"`video_decoder_stream_->Reset(`"* … *"To avoid unnecessary work by VDAs, only delete queued frames after resetting
   |video_decoder_stream_|."* … *"`algorithm_->Reset();`"*
 * Chromium, the demuxer restarts at the key frame at or before the target
@@ -237,7 +237,7 @@ HTML fetched 2026-12-06). Quoted verbatim.
   *"`mMaster->ResetDecode();`"* *"`DemuxerSeek();`"*, where `ResetDecode` runs *"`VideoQueue().Reset();`"* and
   *"`mReader->ResetDecode(aTracks);`"* (L4302-L4326).
 * Firefox, MediaSource's demuxer restarts at the last key frame at or before the target
-  ([`TrackBuffersManager.cpp` L2951-L2975](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/dom/media/mediasource/TrackBuffersManager.cpp#L2951-L2975)):
+  ([`TrackBuffersManager.cpp` L2952-L2975](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/dom/media/mediasource/TrackBuffersManager.cpp#L2952-L2975)):
   *"`if (sample->mKeyframe) {`"* … *"`trackBuffer.mNextGetSampleIndex = Some(lastKeyFrameIndex);`"*; frames ending before the target
   are decoded and discarded ([`MediaDecoderStateMachine.cpp` L2116-L2129](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/dom/media/MediaDecoderStateMachine.cpp#L2116-L2129)):
   *"If the frame end time is less than the seek target, we won't want to display this frame after the seek, so discard it."*
