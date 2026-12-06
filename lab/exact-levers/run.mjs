@@ -28,6 +28,7 @@ const ARMS = {
   warmFlat: { exact: { warm: WARM("flat") } },
   iw: { server: "--initial-window-bytes 38400" },
   all: { exact: { pause: true, warm: WARM(arg("--warm", "tile")) }, server: "--initial-window-bytes 38400" },
+  pauseIw: { exact: { pause: true }, server: "--initial-window-bytes 38400" },
   C: { one: 1 },
   Cunranked: { one: 0 },
   Cpause: { one: 1, exact: { pause: true } },

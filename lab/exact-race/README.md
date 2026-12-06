@@ -154,3 +154,68 @@ of a second; once both lines are warm it is the same. The view's other slices di
 none ran more than 1.21 times over, so the gain is the design's, not a fluke of this build. One thing is not explained:
 on the deep buffer the second press is 0.44 s faster still if the view also pauses. This is not yet the decision: the
 fair race against today's design with its own improvements switched on, and on a lossy link, is the next row's.
+
+## The race, pre-registered (EXACT-RACE-RUN, 2026-12-06, written before any row)
+
+Queue row EXACT-RACE-RUN, run by a session that built neither arm, by `EXACT-PATH-OPTIONS/page.md` §6. Branch
+`claude/exact-race-run`, from `claude/exact-race` at `29dfdaa7a`.
+
+**The arms.** `base` (A today, the anchor of every Δ); **A at its best**, `pauseIw` (the pause and the 38 400 B start on
+the exact server); **C at its best**, `Cpause` (C ranked with the pause). The set is EXACT-LEVERS' for reading B
+(`lab/exact-levers/README.md` §Verdict: a view delay bought by the exact frame is Amendment 12's order, not a cost); the
+owner has not chosen a reading, so **the verdict is provisional and names reading B**. The warm decode is on neither: it
+is outside the rule, not shown free, and the same code in both. Each lever alone was EXACT-LEVERS' (A) and EXACT-RACE-C's
+(C); not rerun.
+
+**The floors**, s, the wire stage (**derived**, `race_floors.py 2148202 1878348`, the model above; loss is outside it, so a
+loss cell's floor is its loss-free cell's):
+
+| Mbit/s | RTT ms | queue ms | A rest, first | A best rest, first | A best during, first | C rest | C best during | F / R |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 18 | 46 | 20 | 1.10 | 1.04 | 1.91 | 1.00 | 1.02 | 0.95 |
+| 18 | 46 | 800 | 1.10 | 1.04 | 5.92 | 1.00 | 1.80 | 0.95 |
+| 18 | 46 | 0 | 1.10 | 1.04 | 1.89 | 1.00 | 1.00 | 0.95 |
+| 103 | 46 | 5 | 0.43 | 0.35 | 0.46 | 0.21 | 0.22 | 0.17 |
+| 103 | 46 | 20 | 0.43 | 0.35 | 0.53 | 0.21 | 0.23 | 0.17 |
+| 103 | 46 | 360 | 0.43 | 0.35 | 2.84 | 0.21 | 0.57 | 0.17 |
+| 103 | 46 | 0 | 0.43 | 0.35 | 0.46 | 0.21 | 0.21 | 0.17 |
+| 103 | 92 | 20 | 0.78 | 0.63 | 0.78 | 0.26 | 0.28 | 0.17 |
+| 218 | 10 | 5 | 0.13 | 0.11 | 0.20 | 0.09 | 0.09 | 0.08 |
+| 218 | 10 | 240 | 0.13 | 0.11 | 1.75 | 0.09 | 0.33 | 0.08 |
+| 600 | 2 | 5 | 0.04 | 0.03 | 0.08 | 0.03 | 0.04 | 0.03 |
+
+A deep queue's *during* figures (800, 360, 240 ms) charge every round the full queue: a bound, not a floor; the floor
+there is the queue-0 row, as EXACT-LEVERS' review settled.
+
+**The cells, in the order run**, 10 Williams-ordered rounds each, both kinds of load each round, `--after 6000` (no
+refill cut at 18 Mbit/s, EXACT-RACE-C): (1) 18 Mbit/s 46 ms 20 ms queue; (2) the same, 800 ms queue; (3) cell 1 with 1 %
+iid loss; (4) 103 Mbit/s 46 ms 20 ms queue; (5) cell 4 with 1 % iid loss; (6) 103 Mbit/s 92 ms 20 ms; (7) 103 Mbit/s 46 ms
+360 ms; (8) 103 Mbit/s 46 ms 5 ms. The 218 and 600 Mbit/s cells only if this host first carries a second press at rest
+within 1.2 times F / R at that rate through the userspace link (the last host saturated between 103 and 200 Mbit/s); a
+cell the host does not carry is named and nothing is claimed there. The same check at 103 Mbit/s before cell 4.
+
+**The rule** (the page's §6.5, written here unchanged): a stage over 1.5 times its floor plus the A/A spread is the
+build's fault until explained, and the cell does not count until it is; **C is the candidate if its press is at least
+20 % below A at its best in every download-time cell and no worse at rest, with the view's download within its spread**;
+a loss cell where C is worse makes it a trade-off for the owner; anything else is **not decided**. "The press" is the
+total, the key to *✓ Lossless*, its median over the rounds; "below" is the Δ's 95 % interval wholly under −20 % of A at its
+best's median; "no worse at rest" is the interval's upper end at most +20 ms (the A/A spread at rest, EXACT-LEVERS:
+second presses within ±8 ms); "the view's download within its spread" is the *view done* Δ's interval reaching 0 or below,
+or a resolved cost named for the owner under reading A.
+
+**Predictions** (theory, from the floors and the two rows' measurements):
+
+* 18 Mbit/s, 20 ms queue, during: A at its best ~2.2 s wire on the first press (EXACT-LEVERS' `all` 2.33 s total, its warm
+  share ~0.02 s), C at its best ~1.1 s: C about −50 %. Second press: A ~2.0 s, C ~1.0 s.
+* 18 Mbit/s, 800 ms queue, during: A ~2.0 s on the first press (its pause empties the queue; 1.06 times the floor), C
+  ~1.05 s: about −45 %. Second press A ~1.9 s, C ~1.75 s: **under 20 %**, so the deep queue's second press is where the
+  rule may fail.
+* At rest: first press A ~1.15 s (the wide start), C ~1.05–1.11 s: C no worse; second press equal within ±10 ms.
+* 1 % loss, 18 Mbit/s: both slower; C's single window takes the view's losses too (the page's refutation 1), A's exact
+  session only its own; during a download C still ahead, by less than without loss; at rest C may be worse.
+* 103 Mbit/s: A ~0.6–0.9 s during against C ~0.25–0.35 s if the host carries the rate; at rest 0.40 against 0.25 s.
+  The decode (~45–90 ms) is then a larger share of the total, so the total's ratio is smaller than the wire's.
+
+**Fixtures and limits**: as above (one series, `dbts_b1` with its view at Q 8 G 1; one 4-core cloud host, headless
+Chromium, the userspace link; the relay's lab hops in C). Not here: the smallest exact series (none other is fetched on
+this host), the page's workers' memory, a phone.
