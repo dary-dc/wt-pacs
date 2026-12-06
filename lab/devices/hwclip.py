@@ -416,13 +416,17 @@ def per_frame_ms(cpu_s, drawn):
     return {k: round(1000 * v / drawn, 3) for k, v in cpu_s.items()} if drawn else {}
 
 
-def copies(out_dir, log_lines=None):
+def copies(out_dir):
+    rows = [json.loads(line) for line in (out_dir / "rows.jsonl").read_text().splitlines()]
+    log = out_dir / "logcat.txt"
+    out = cell_c(rows, log.read_text(errors="replace").splitlines() if log.exists() else [])
+    (out_dir / "copies.json").write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
+def cell_c(rows, log_lines):
     """Cell C's reading: per draw, the check's exactness on L, and over the cine runs on V the late count, the draw's ms on its
     thread, the bytes copied in JS, each thread's CPU ms a frame drawn, and PSS growth (peak, and after a collection) in MiB."""
-    rows = [json.loads(line) for line in (out_dir / "rows.jsonl").read_text().splitlines()]
-    if log_lines is None:
-        log = out_dir / "logcat.txt"
-        log_lines = log.read_text(errors="replace").splitlines() if log.exists() else []
     marks = {(r["clip"], r["form"], r["round"], r["run"], r["at"]): r for r in rows if r["kind"] == "mark"}
     runs = [r for r in rows if r["kind"] == "run"]
     out = dict(env=next((r for r in rows if r["kind"] == "env"), {}), end=next((r for r in rows if r["kind"] == "end"), None), draws={})
@@ -457,7 +461,6 @@ def copies(out_dir, log_lines=None):
             x[k] = spread(x[k])
         x["cpuMsPerFrame"] = {k: spread(v) for k, v in sorted(x["cpuMsPerFrame"].items())}
         out["draws"][draw] = x
-    (out_dir / "copies.json").write_text(json.dumps(out, indent=1) + "\n")
     return out
 
 

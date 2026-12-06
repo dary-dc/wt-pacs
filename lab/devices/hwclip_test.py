@@ -123,8 +123,46 @@ def main():
     check(hwclip.verdict(keyed, hw_log)["hardwareArm"]["keysAsExactness"], "paced key marks as the exactness pass's: held")
     keyed[0]["paced"]["keys"] = [True, False, False, False]
     check(not hwclip.verdict(keyed, hw_log)["hardwareArm"]["keysAsExactness"], "a paced key mark unlike the exactness pass's: caught")
+    cell_c_claims()
     print(f"hwclip: {'every claim holds' if not failures else f'{len(failures)} claims fail'}")
     sys.exit(1 if failures else 0)
+
+
+def cell_c_rows(drawn=4, work_ms=1.0, copied=100):
+    """Cell C on made-up rows: one clip, a check run and two cine runs a draw, 4 frames each, CPU and PSS marks."""
+    rows = [dict(kind="env"), dict(kind="end")]
+    for k, draw in enumerate(("copy", "frame")):
+        rows.append(dict(kind="run", clip="c", form="L", round=0, run=k, draw=draw, pass_="check", acceleration="prefer-hardware",
+                         frames=[dict(i=i, judged=True, exact=True) for i in range(4)]))
+    for k, draw in enumerate(("copy", "frame", "frame", "copy")):
+        at = dict(clip="c", form="V", round=0, run=k)
+        out = [10.0] * drawn + [None] * (4 - drawn)
+        rows.append(dict(kind="run", draw=draw, pass_="cine", acceleration="prefer-hardware", wallStart=1000 * k, wallEnd=1000 * k + 900,
+                         cine=dict(periodMs=31.25, fedMs=[0.0] * 4, outMs=out, workMs=[work_ms] * 4, copied=[copied if draw == "copy" else 0] * 4),
+                         **at))
+        rows += [dict(kind="mark", at="start", pssKb=100 * 1024, **at),
+                 dict(kind="mark", at="end", cpuS={"renderer/DedicatedWorker": 0.004 * (k + 1)}, peakPssKb=164 * 1024, **at),
+                 dict(kind="mark", at="after", afterCollectionPssKb=110 * 1024, collected=True, **at)]
+    for r in rows:
+        if "pass_" in r:
+            r["pass"] = r.pop("pass_")
+    return rows
+
+
+def cell_c_claims():
+    """Cell C's reading on made-up rows."""
+    d = hwclip.cell_c(cell_c_rows(), [])["draws"]
+    check(d["copy"]["exact"] == 4 and d["frame"]["judged"] == 4, "the check pass's frames counted by draw")
+    check(d["copy"]["runs"] == 2 and d["copy"]["paced"] == 6, "two cine runs a draw, each frame after its first counted")
+    check(d["copy"]["pssPeakMiB"]["median"] == 64.0 and d["copy"]["pssAfterMiB"]["median"] == 10.0, "PSS growth from the run's start: peak and after the collection")
+    check(d["copy"]["cpuMsPerFrame"]["renderer/DedicatedWorker"]["median"] == 2.5, "CPU ms a frame drawn: the thread's seconds over the frames drawn")
+    check(d["copy"]["copiedBytes"]["median"] == 100 and d["frame"]["copiedBytes"]["high"] == 0, "bytes copied in JS, by draw")
+    check(hwclip.expect_copies(dict(draws=d, end={}), "software")["copy copies in JS, frame copies nothing"], "the dry claim on copies holds on rows that copy")
+    d = hwclip.cell_c(cell_c_rows(drawn=3), [])["draws"]
+    check(d["frame"]["late"] == 2 and d["frame"]["cpuMsPerFrame"]["renderer/DedicatedWorker"]["median"] == 3.3,
+          f"a frame never drawn is late, and the CPU is shared over the frames drawn ({d['frame']['late']} late)")
+    nothing = hwclip.cell_c(cell_c_rows(copied=0), [])["draws"]
+    check(not hwclip.expect_copies(dict(draws=nothing, end={}), "software")["copy copies in JS, frame copies nothing"], "a copy draw that copies nothing fails the dry claim")
 
 
 if __name__ == "__main__":
