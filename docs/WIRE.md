@@ -277,8 +277,11 @@ session before it reads the series:
 
 The host compared is the request's `:authority` over WebTransport and its `Host` over a WebSocket, so the
 deployment needs no setting: its page, `https://DOMAIN`, dials `DOMAIN:4433`. A list is written as a browser
-serializes an origin, with no path and the scheme's default port left out. A refusal is logged at WARN as
-`session refused: origin not allowed` with the origin and the authority.
+serializes an origin, with no path and the scheme's default port left out (`--allow-origin https://h:443` is
+refused at start). A refusal is logged at WARN as `session refused: origin not allowed` with the origin and the
+authority. A page served on one host that dials another is the one case that needs a list: README §Demo's phone
+over `adb reverse` loads `http://127.0.0.1:8765` and dials the laptop's address, so `scripts/demo-pair.sh` lists
+`http://${BIND}:8765`, `http://127.0.0.1:8765` and `http://localhost:8765` whenever `DIAL` differs from `BIND`.
 
 The sources, quoted. draft-ietf-webtrans-http3-17 (2 November 2026) §3.2: "If the WebTransport session is coming
 from a browser client, an Origin header [RFC6454] MUST be provided within the request. Otherwise, the header is
