@@ -1,6 +1,6 @@
 # PACS receive and metadata
 
-Last verified 2026-11-20 (PR state and branches; the study-DB schema 2026-11-19, reviewed 2026-11-20; the design state as of 2026-10-29; §Open 2's two conflicts reconciled 2026-11-20, P4's conditions corrected 2026-11-23). The design state, its open
+Last verified 2026-11-20 (PR state and branches; the study-DB schema 2026-11-19, reviewed 2026-11-20; the design state as of 2026-10-29; §Open 2's two conflicts reconciled 2026-11-20, P4's conditions corrected 2026-11-23; M-R2 measured 2026-12-06). The design state, its open
 conflicts and the owner's decisions on it: [`../ingest/README.md`](../ingest/README.md) §4a; the ingest's decisions
 table: §4 there.
 
@@ -49,10 +49,11 @@ No row runs on this line (2026-11-20).
 | #220–#223 | the synchronization protocol: a second writer, prior art, shapes, B against E measured | closed 2026-11-18, not merged |
 | #153 | the viewer-metadata ADR | closed 2026-11-18, not merged |
 | #407 | the study DB's one schema | draft; review owed; merging it is the yes to `TEXT` |
+| #503 | M-R2 measured: `-z` leaves rsync's file list uncompressed (`rsync-updates.md` §7.1) | draft, 2026-12-06; review owed |
 
 ## Owed runs
 
-* None pre-registered. The synchronization protocol's A + F against E + F is decided by theory and #223's B-against-E
+* `rsync-updates.md` §7's M-R1, M-R3 and M-R4 (M-R2 run 2026-12-06, #503). The synchronization protocol's A + F against E + F is decided by theory and #223's B-against-E
   measurement (E the pre-registered verdict); neither compared the kept mirror.
 
 ## Open, in order
