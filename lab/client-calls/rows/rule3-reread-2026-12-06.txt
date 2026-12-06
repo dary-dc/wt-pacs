@@ -1,0 +1,25 @@
+dbts_a1-q8-g8-cut probe: counts and routes as today's True; difference a round [0, 1, 0]; today's spread [1, 0, 1]; holds True
+    round 1: probe [28, 29, 30, 31, 32]  today [28, 29, 30, 31, 32]
+    round 2: probe [28, 29, 30, 31, 32]  today [28, 29, 30, 31]
+    round 3: probe [28, 29, 30, 31, 32]  today [28, 29, 30, 31, 32]
+dbts_a1-q8-g8-cut lazy: counts and routes as today's True; difference a round [1, 0, 0]; today's spread [1, 0, 1]; holds True
+    round 1: lazy [28, 29, 30, 31]  today [28, 29, 30, 31, 32]
+    round 2: lazy [28, 29, 30, 31]  today [28, 29, 30, 31]
+    round 3: lazy [28, 29, 30, 31, 32]  today [28, 29, 30, 31, 32]
+dbts_b1-q8-g8 probe: counts and routes as today's True; difference a round [0, 4, 1]; today's spread [3, 0, 3]; holds False
+    round 1: probe [28, 29, 30, 31, 32]  today [28, 29, 30, 31, 32]
+    round 2: probe [18, 21, 29, 30, 31, 32]  today [21, 28, 29, 30, 31, 32, 40, 48]
+    round 3: probe [28, 29, 30, 31, 32, 39]  today [28, 29, 30, 31, 32]
+dbts_b1-q8-g8 lazy: counts and routes as today's True; difference a round [0, 3, 0]; today's spread [3, 0, 3]; holds True
+    round 1: lazy [28, 29, 30, 31, 32]  today [28, 29, 30, 31, 32]
+    round 2: lazy [28, 29, 30, 31, 32]  today [21, 28, 29, 30, 31, 32, 40, 48]
+    round 3: lazy [28, 29, 30, 31, 32]  today [28, 29, 30, 31, 32]
+dbts_c1-q8-g16-cut probe: counts and routes as today's True; difference a round [1, 0, 1]; today's spread [1, 0, 1]; holds True
+    round 1: probe [36, 37]  today [36]
+    round 2: probe [36, 37]  today [36, 37]
+    round 3: probe [36, 37]  today [36]
+dbts_c1-q8-g16-cut lazy: counts and routes as today's True; difference a round [1, 0, 1]; today's spread [1, 0, 1]; holds True
+    round 1: lazy [36, 37]  today [36]
+    round 2: lazy [36, 37]  today [36, 37]
+    round 3: lazy [36, 37]  today [36]
+rule (3) re-read for (c): fails

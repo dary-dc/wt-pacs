@@ -77,3 +77,21 @@ between rounds stands in for it.
 * the arm's difference is |F(c, r) △ F(a, r)| in each round (the same round: the same host minutes);
 * **rule (3) holds on the re-read** if, on every series, the counts and routes match (a)'s in every round and the
   largest arm difference is no larger than the largest reference spread; (b) is read the same way, for the record.
+
+**Result** (*derived* from the measured rows; `lab/client-calls/rule3_reread.py`, its output
+`lab/client-calls/rows/rule3-reread-2026-12-06.txt`). Counts and routes match (a)'s in all 9 series-rounds for (b) and
+(c). The sets differ by 0 or 1 frame but in one series-round: `dbts_b1-q8-g8` round 2, (c) `18 21 29 30 31 32` against
+(a) `21 28 29 30 31 32 40 48`, a difference of 4, where (a)'s own spread between rounds is at most 3. **(c) fails the
+re-read on its letter, by one frame in one of nine series-rounds; (b) holds.**
+
+What the sets mix (*theory*, read from the rows, not tested): `r5_summary.py` counts a step as failed when it shows the
+same route as the step before. The failed group's frames (28–31, 36) are in every load of every arm; the frame after
+it (32, 37) comes and goes in both arms and in (a) alone; frames far from the group (18, 21, 39, 40, 48) appear once
+each, in (a) as in (c), in the one round where (a) is itself the outlier. So the one-frame excess sits on frames the
+metric may count for timing, not decoding, and three rounds of (a) bound its spread poorly.
+
+**Verdict, scope.** Not settled either way: the re-read fails by a margin smaller than what three rounds can bound. It
+decides nothing; the registered test (9 rounds, an A/A arm on the failed route) is still the one that decides, and it
+needs (c) built on today's client, where dav1d is still form (a) (`client/decode/av1.js` imports it at `init`;
+`client/viewer/list.js` preloads `dav1d.wasm`). Three DBT volumes, one 4-core host, headless Chromium, 2026-11-12's
+build `157b7109`, dev host, clean link; no phone.
