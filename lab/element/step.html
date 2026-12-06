@@ -1,0 +1,102 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>element step</title>
+<video id="v" muted playsinline></video>
+<canvas id="c" width="552" height="420"></canvas>
+<script type="module">
+// docs/video-containers/evidence/element-step.md §1: cell S (steps) and cell L (the loop) on one clip.
+const RATE = 32, FRAMES = 64, BITS = 8, BLOCK_W = 64, BLOCK_H = 48, PITCH = 68, TOP = 8;
+const video = document.getElementById("v");
+const ctx = document.getElementById("c").getContext("2d", { willReadFrequently: true });
+
+function readFrame() {
+  ctx.drawImage(video, 0, 0);
+  const row = (r) => {
+    let n = 0;
+    for (let bit = 0; bit < BITS; bit++) {
+      const x = 4 + bit * PITCH + BLOCK_W / 2, y = TOP + r * (BLOCK_H + 8) + BLOCK_H / 2;
+      const px = ctx.getImageData(x - 4, y - 4, 8, 8).data;
+      let sum = 0;
+      for (let i = 0; i < px.length; i += 4) sum += px[i + 1];
+      n = (n << 1) | (sum / (px.length / 4) > 128 ? 1 : 0);
+    }
+    return n;
+  };
+  const a = row(0), b = row(1);
+  return (a ^ b) === 0xff ? a : null;
+}
+
+async function load(url) {
+  const bytes = await (await fetch(url)).arrayBuffer();
+  const source = new MediaSource();
+  video.src = URL.createObjectURL(source);
+  await new Promise((r) => source.addEventListener("sourceopen", r, { once: true }));
+  const buffer = source.addSourceBuffer('video/mp4; codecs="av01.0.04M.08"');
+  buffer.appendBuffer(bytes);
+  await new Promise((r, j) => { buffer.onupdateend = r; buffer.onerror = j; });
+  source.endOfStream();
+  if (video.readyState < 2) await new Promise((r) => video.addEventListener("loadeddata", r, { once: true }));
+}
+
+const callback = (ms) => new Promise((r) => {
+  const timer = setTimeout(() => r(null), ms);
+  video.requestVideoFrameCallback((now, meta) => { clearTimeout(timer); r({ now, ...meta }); });
+});
+const nextPaint = () => new Promise((r) => requestAnimationFrame(() => r()));
+
+async function move(k, rule) {
+  const t = (k + (rule === "TM" ? 0.5 : 0)) / RATE;
+  const frame = callback(1000);
+  const seeked = new Promise((r) => video.addEventListener("seeked", () => r(performance.now()), { once: true }));
+  const t0 = performance.now();
+  video.currentTime = t;
+  const tSeeked = await seeked;
+  const cb = await frame;
+  if (!cb) await nextPaint();
+  return { asked: k, read: readFrame(), seekedMs: tSeeked - t0, callbackMs: cb ? cb.now - t0 : null,
+           presentedFrames: cb?.presentedFrames ?? null, mediaTime: cb?.mediaTime ?? null };
+}
+
+function randomFrames(n, seed) {
+  let s = seed;
+  return Array.from({ length: n }, () => ((s = (s * 1103515245 + 12345) % 2147483648), s % FRAMES));
+}
+
+async function steps(rule) {
+  const rows = [];
+  rows.push({ kind: "start", rule, ...(await move(0, rule)) });
+  for (let k = 1; k < FRAMES; k++) rows.push({ kind: "forward", rule, ...(await move(k, rule)) });
+  for (let k = FRAMES - 2; k >= 0; k--) rows.push({ kind: "back", rule, ...(await move(k, rule)) });
+  for (const k of randomFrames(64, 1)) rows.push({ kind: "random", rule, ...(await move(k, rule)) });
+  return rows;
+}
+
+async function loop(loops) {
+  await move(0, "TM");
+  video.loop = true;
+  const frames = [];
+  let done = false;
+  const onFrame = (now, meta) => {
+    frames.push({ now, read: readFrame(), presentedFrames: meta.presentedFrames, mediaTime: meta.mediaTime,
+                  expectedDisplayTime: meta.expectedDisplayTime });
+    if (!done) video.requestVideoFrameCallback(onFrame);
+  };
+  video.requestVideoFrameCallback(onFrame);
+  const t0 = performance.now();
+  await video.play();
+  await new Promise((r) => setTimeout(r, (loops * FRAMES / RATE) * 1000 + 100));
+  done = true;
+  video.pause();
+  const q = video.getVideoPlaybackQuality();
+  return { t0, frames, dropped: q.droppedVideoFrames, total: q.totalVideoFrames };
+}
+
+window.runOpen = async (clip, first) => {
+  await load(clip);
+  const rules = first === "T0" ? ["T0", "TM"] : ["TM", "T0"];
+  const moves = [];
+  for (const rule of rules) moves.push(...(await steps(rule)));
+  return { moves, loop: await loop(3), userAgent: navigator.userAgent };
+};
+window.ready = true;
+</script>
