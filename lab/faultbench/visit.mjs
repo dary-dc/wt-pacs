@@ -23,9 +23,13 @@ const post = `http://127.0.0.1:${collector.address().port}/`;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ["--enable-unsafe-swiftshader"] });
 const page = await (await browser.newContext({ viewport: { width: 400, height: 400 } })).newPage();
 const opened = Date.now();
+// One canvas size from the first layout, whatever the bar's text, so that two pictures compare by their digest.
+await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
+  const style = document.createElement("style");
+  style.textContent = "#view { position: fixed !important; inset: 0 auto auto 0 !important; width: 320px !important; height: 320px !important; }";
+  document.head.append(style);
+}));
 await page.goto(url.replace("POSTURL", encodeURIComponent(encodeURIComponent(post))));
-// One canvas size whatever the bar's text, so that two pictures compare by their digest.
-await page.addStyleTag({ content: "#view { position: fixed !important; inset: 0 auto auto 0 !important; width: 320px !important; height: 320px !important; }" });
 
 /** The canvas as the reader sees it: lit pixels and a digest of the grey levels, from a screenshot. */
 async function read(step) {

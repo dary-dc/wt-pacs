@@ -164,7 +164,9 @@ STEPS = ",".join(["ArrowRight"] * 2 + ["ArrowLeft", "ArrowRight"] * 10)
 VISITS = [("3", v, "none", 1, "") for v in ["base", *DAMAGE, "digest"]] + [
     (cell, meta, fault, fill, STEPS) for cell, meta, fault in [("6", "base", "sample-always"), ("6", "nodigest", "none"),
                                                                ("12", "base", "throw"), ("12", "base", "hang")]
-    for fill in (1, 0)]
+    for fill in (1, 0)] + [
+    # Each frame its own window, so a slice's picture tells which frame it is: what a reader sees while frame 2 is owed.
+    ("12", "distinct", fault, fill, STEPS) for fault in ("hang", "throw") for fill in (1, 0)]
 
 
 def metadata_variants(d):
@@ -174,6 +176,7 @@ def metadata_variants(d):
     flipped = ("0" if frames[0][0] != "0" else "1") + frames[0][1:]
     variants["digest"] = {**meta, "digests": {**meta["digests"], "frames": [flipped, *frames[1:]]}}
     variants["nodigest"] = {**meta, "digests": {**meta["digests"], "frames": [*frames[:AT], None, *frames[AT + 1:]]}}
+    variants["distinct"] = {**meta, "perFrame": {"window": [{"center": [16384 + 8192 * i], "width": [65536]} for i in range(len(frames))]}}
     for k, m in variants.items():
         with open(f"{d}/metadata-{k}.json", "w") as f:
             json.dump(m, f)
@@ -197,7 +200,8 @@ def viewer(args):
     try:
         for rnd in range(args.rounds):
             # Rotated per round, never in blocks: page-runs.md §6.
-            for cell, meta, fault, fill, steps in VISITS[rnd % len(VISITS):] + VISITS[:rnd % len(VISITS)]:
+            visits = [v for v in VISITS if v[0] in args.cells.split(",")]
+            for cell, meta, fault, fill, steps in visits[rnd % len(visits):] + visits[:rnd % len(visits)]:
                 at = 0 if cell == "3" else AT
                 worker = f"/lab/faultbench/decode/decoder.js?fault={fault}&at={at}&webcodecs=on&post=POSTURL"
                 url = (f"http://127.0.0.1:{port}/client/viewer/index.html?wt={wt}&hash={cert}"
@@ -257,6 +261,7 @@ def main():
     ap.add_argument("--out", default="rows.jsonl")
     ap.add_argument("--summary")
     ap.add_argument("--viewer", action="store_true")
+    ap.add_argument("--cells", default="3,6,12")
     args = ap.parse_args()
     if args.viewer:
         return viewer(args)
