@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 10:11 UTC
-heartbeat: 2026-12-06 10:13 UTC
+heartbeat: 2026-12-06 10:16 UTC
 by: iuE4hPfA
 outputs: (pending) findings here; nothing merged
 
@@ -19,3 +19,5 @@ Progress 10:13 UTC: second finding: `lab/page-open/codec.html`'s `?tree=` arms l
 (last at `a4fce8729^`, makes its own Worker, has no `port`), so the page's new `port` Worker is a second, ignored downloader
 there. Gate prerequisites building (wasm-pack, the WASM client, the venv, `ingest/tools.sh`) in `/tmp/claude-0/dow`;
 the gate next, then the rig mutant. Command: `cd /tmp/claude-0/dow && PYTHON=.venv/bin/python scripts/gate.sh`.
+
+Progress 10:16 UTC: prerequisites built; the full gate running on 7a5c4c600 (log /tmp/claude-0/gate.log, lost with the container).
