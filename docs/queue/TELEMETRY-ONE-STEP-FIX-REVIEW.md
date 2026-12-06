@@ -19,7 +19,7 @@ all, at 24 frames (fill 140-238 ms, the fill first) and 600 frames (fill 503-588
 `mut-page.sh` 6/6 and `mut.sh` 11/11 killed; three of this review's own killed too (the fill's send with telemetry off; not tried at the fill; sent before the
 fill ends; `mut-extra.sh`).
 **m1 to m3 closed**: `fill.sh` passes `--telemetry`; `kindOf` above the overlay's doc comment, which sits on `about`; the line doc names `?telemetry=1`.
-**Gate** `--quick` green on 9e3e25166 (52 steps, 742 s; skips as listed in `gate-quick.txt`). The ADR §8 corrected in place with its date and what it read.
+**Gate** `--quick` green on 9e3e25166 (56 steps, 742 s; skips as listed in `gate-quick.txt`). The ADR §8 corrected in place with its date and what it read.
 
 **New minors, not blocking.** n1: `docs/defaults.md` line 168 still lists `?metrics` (*1 shows the live panel*, pointing at `viewer.js:219`), an address the branch
 removed; the row should read `?telemetry`, its default and its pointers re-read (the original brief's "the old names gone"; missed by both earlier rows). n2:
