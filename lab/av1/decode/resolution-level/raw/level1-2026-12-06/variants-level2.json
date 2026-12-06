@@ -1,0 +1,58 @@
+{
+ "name": "ffdm_d",
+ "frames": 4,
+ "width": 3328,
+ "height": 4096,
+ "bits": 12,
+ "level": 2,
+ "truth": [
+  "fb0d5096809f47c4084c2fc11a6472638c9b4c65a9902ce3be111cfc0733ad2a",
+  "2e7159ec223799453cd0448f33eb0d955243a10802600b5181a12276b5266b1e",
+  "788995cd28dd463dff89cb21b90a8a556cc88fcd73d757d91ad242c850a65f37",
+  "87a647fe7e4125230fbfe1010d690044ac6db6e2ab242729e8d2c06b68cb06af"
+ ],
+ "reducedTruth": [
+  "b9a52110c32f5356c0e5ff33cc95c34640b2809a05c82769b06eb14b545d4e04",
+  "6447d202972af87508f69bfabdd2343c7c335b60e330a2ce99871e2574bc6f63",
+  "cfe72072672dac4c592068e45218809d79db4c958e00be0b7185ff083f8f699c",
+  "595eeeb92f820e60634e45dfbacd536fc5aa453358b150dd3e200cad7395ff34"
+ ],
+ "outOfRange": 7746,
+ "variants": {
+  "htj2k": {},
+  "res": {
+   "codec": "htj2k",
+   "layers": 2,
+   "level": 2,
+   "worker": "/lab/av1/decode/resolution-level/decoder.js",
+   "previewTruth": [
+    "b9a52110c32f5356c0e5ff33cc95c34640b2809a05c82769b06eb14b545d4e04",
+    "6447d202972af87508f69bfabdd2343c7c335b60e330a2ce99871e2574bc6f63",
+    "cfe72072672dac4c592068e45218809d79db4c958e00be0b7185ff083f8f699c",
+    "595eeeb92f820e60634e45dfbacd536fc5aa453358b150dd3e200cad7395ff34"
+   ]
+  }
+ },
+ "bytes": {
+  "htj2k": 19216717,
+  "prefix": 1380041
+ },
+ "prefix": [
+  {
+   "prefix": 310834,
+   "whole": 4281366
+  },
+  {
+   "prefix": 254954,
+   "whole": 3424998
+  },
+  {
+   "prefix": 445184,
+   "whole": 6356361
+  },
+  {
+   "prefix": 369069,
+   "whole": 5153992
+  }
+ ]
+}

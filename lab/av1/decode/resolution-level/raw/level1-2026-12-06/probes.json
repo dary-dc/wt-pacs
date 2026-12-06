@@ -1,0 +1,32 @@
+{
+ "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+ "webcodecs": {
+  "L6.0 Main 10, 3328x4096": true,
+  "L6.0 Main 10, 3328x4096, prefer-software": true,
+  "L6.0 Main 10, 3328x4096, prefer-hardware": false,
+  "L5.1 Main 10, 2560x3328 (control)": true,
+  "L6.0 Main 10, 5928x4728 (50 um)": true
+ },
+ "webgl": {
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "MAX_TEXTURE_SIZE": 8192,
+  "MAX_VIEWPORT_DIMS": [
+   8192,
+   8192
+  ],
+  "painterLargest": 8192,
+  "3328x4097": {
+   "withinPainterLimit": true,
+   "texStorage2D": "no error",
+   "texSubImage2D": "no error",
+   "lastSampleReadBack": 4095
+  },
+  "1x8193": {
+   "withinPainterLimit": false,
+   "texStorage2D": 1281,
+   "texSubImage2D": 1281,
+   "lastSampleReadBack": null
+  }
+ },
+ "browser": "158.0.8127.88"
+}
