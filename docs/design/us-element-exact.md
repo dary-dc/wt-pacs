@@ -23,6 +23,15 @@ media key, the context menu, E5's own pause) could leave the view of a frame sho
 is added and §1's paused sentence, the counter-case paragraph and §4's first "what would prove it wrong" restated to match; also M7
 (E4 against E1) and one word in §3. Marked *corrected* where each stands, the replaced text kept as *Was*.
 
+**Corrected a third time 2026-12-06, after the second fix's blind review**
+(`claude/work-ledger:docs/queue/EXACT-SWAP-DESIGN-FIX-2-REVIEW.md`; nothing run here): the page's own load (an open, a reopen, a
+source reset) moves the video to its first frame with no `pause` and no `seeking`, so **E7** is added, with when the element path
+loads; E6's `seeking` branch acts only while paused (a loop's wrap is the play's); a position at the clip's end names the last
+frame (E3); what the canvas draws at E6's events is said (E2 keeps it holding the frame the reader sees); the reason for a
+seeking's frame is restated. §1's paused sentence, the adds' count, the recommendation and §4's first "what would prove it wrong"
+follow. Marked *corrected (third)* where each stands, the replaced text kept as *Was*. HTML, video-rvfc and MSE fetched 2026-12-06
+13:07 UTC; every new quote found once in the tag-stripped text.
+
 ## 1. What changes
 
 ```text
@@ -57,8 +66,9 @@ callbacks in Chromium (never two in a row) and 264–266 in Firefox (up to four)
 pixels in 38–41 of about 1 044 callbacks in Chromium and 466–470 of about 906 in Firefox, whose `mediaTime` also runs on across
 loops (**measured**, ELEMENT-STEP cell L, headless, software, one synthetic clip). While paused, the video presents the frame at
 its current position (§1's first quote), which is a frame the page seeked to, or, after a pause or a seek the page did not start,
-one E6 has named and settled; the canvas covers the box from that event until it is settled (**derived**), and the callback names
-the paused frame exactly (E3). *Corrected 2026-12-06 (second). Was:* "While paused, the video presents nothing the page did not
+one E6 has named and settled, or, after the page's own load, one E7 has settled; the canvas covers the box from that event (from
+before the load, for E7) until it is settled (**derived**), and the callback names the paused frame exactly (E3). *Corrected
+2026-12-06 (third): the load added.* *Corrected 2026-12-06 (second). Was:* "While paused, the video presents nothing the page did not
 seek it to (**derived**, §1's first quote), and the callback names it exactly (E3)", false after a pause the page did not start.
 *Corrected 2026-12-06. Was:* "So
 the page knows which frame the video showed only after it showed it, and only at best effort (**derived**). While it plays, a
@@ -104,9 +114,17 @@ leave R's picture under the hand on Q; so the page keeps the last callback's fra
 the hand with no seek since, the canvas is hidden at once (**derived**; whether a seek to the presented frame fires a callback is
 not measured; *added 2026-12-06*). **Reveal order**: the canvas is drawn with the frame under the hand before it is shown, never
 shown with its last content (another slice), across threads too if the exact paint stays in a worker (**derived**; *added
-2026-12-06*).
+2026-12-06*). **The canvas holds the frame the reader sees**: in the callback that hides it, the canvas is first drawn with that
+frame's picture from the paused video (`drawImage`, which uses "the frame at the current playback position when the method with
+the argument is invoked", **source**, HTML's canvas page), so a cover shown at a later event starts from what the reader saw, never
+from an older slice (**derived**; whether the drawn picture is the one the callback names is **theory**, for the element probe;
+*added 2026-12-06 (third)*, for E6 and E7). The count holds across a load: `presentedFrames` "MUST be monotonically increasing"
+(**source**, video-rvfc; engines unmeasured).
 
-**E3. The frame index of a callback while paused** is `mediaTime` mapped to the frame whose interval holds it. **Measured exact
+**E3. The frame index of a callback while paused** is `mediaTime` mapped to the frame whose interval holds it; a time at or past
+the last frame's interval (a clip ended without a loop pauses with `currentTime` at its end) names the last frame. E4 and E6 map
+`currentTime` the same way (**derived**; *the clamp added 2026-12-06 (third)*: without it the end named no frame, E2 waited for a
+callback that never matched, and the canvas stayed on the last picture). **Measured exact
 while paused**: 0 wrong and 0 unread of 6 876 paused moves a browser, under both targeting rules (the frame's start and its
 middle), at G 1, 8 and 16; recomputed by the review from the rows, every paused move had a callback, `presentedFrames` advanced on
 each, and floor(`mediaTime` × 32) named the frame the pixels showed (**measured**, ELEMENT-STEP cell S, headless Chromium 158 and
@@ -154,15 +172,29 @@ added 2026-12-06; corrected 2026-12-06 (second). Was:* "and a `seeking` it did n
 the callback for the frame under the hand), so neither breaks the claim": with the canvas already hidden, nothing stayed over the
 frame sought.
 
-**E6. Every pause and every seek the page did not start is settled like a press.** The clip's own stop, a media key, the context
-menu, and E5's own pause make no move the page chose, yet leave the video parked on some frame, perhaps one shown exact, whose view
-would then stay up while paused (*added 2026-12-06*). On a `pause` or a `seeking` the page did not start: the canvas is drawn with
-the last picture and shown at the event, the label *AV1 view*; then the frame is named, and if it is shown exact the canvas draws
-its exact frame and stays, with no seek (E1); else, after a `pause`, the page seeks to it and E2 hides the canvas on its callback,
-and after a `seeking`, E2 hides it on the first callback past the seek, whose frame (E3) becomes the frame under the hand
-(**derived**). The frame of a `pause` is the frame of `currentTime`, as E4; the frame of a `seeking` is the paused callback's, since
-HTML queues the event before the position moves: "Queue a media element task given the media element to fire an event named seeking
-at the element. Set the current playback position to the new playback position." (**source**, HTML). The page's own pause (E4's
+**E6. Every pause, and every seek while paused, that the page did not start is settled like a press.** The clip's own stop
+at its end, a media key, the context menu, and E5's own pause make no move the page chose, yet leave the video parked on some
+frame, perhaps one shown exact, whose view would then stay up while paused (*added 2026-12-06*).
+
+* **A `pause`** the page did not start: in the handler's task the frame is named from `currentTime` (E3's map, the end clamped),
+  the canvas drawn with it and then shown, the label *AV1 view* until settled. Shown exact: its exact frame (not held, the canvas
+  is drawn blank and the frame is *not ready*, never its view), and the canvas stays, with no seek (E1). Not shown exact: the
+  paused video's own picture of it (`drawImage`, the frame at the current playback position), then the page seeks to it and E2
+  hides the canvas on its callback.
+* **A `seeking` while `paused` is true** that the page did not start: the canvas, which already holds the frame the reader saw (E2's
+  draw, or that frame's exact frame), is shown as it stands, the label *AV1 view*; the first callback past the seek names the frame
+  (E3), which becomes the frame under the hand: shown exact, the canvas draws its exact frame and stays; else E2 hides it. The
+  canvas is not drawn from the video at a `seeking`: the frame at the current playback position may already be the one sought,
+  perhaps the view of a frame shown exact (**derived**).
+* **A `seeking` while playing** is the play's, as E4's play: a loop's wrap ("If the media element has a loop attribute specified,
+  then seek to the earliest possible position of the media resource and return.", **source**, HTML) or a media key's seek during
+  play settles nothing, since the label claims nothing while the video plays; a later `pause` is settled by the first branch
+  (**derived**).
+
+**The frame of a `seeking` is its paused callback's, not `currentTime` read in the handler.** The seek's steps run "in parallel"
+after "Set the seeking IDL attribute to true", and "Any time the user agent provides a stable state, the official playback position
+must be set to the current playback position" (**source**, HTML): the event is a task, so the handler may read the old position or
+the new one; the callback's frame is measured exact while paused (E3) whichever it reads (**derived**). The page's own pause (E4's
 press) is E4's; E6 is E4 without the ask. Both events are tasks: "Queue a media element task given the media element and the
 following steps: Fire an event named timeupdate at the element.Fire an event named pause at the element." (**source**, HTML, the
 internal pause steps, as the tag-stripped text reads), and the clip's end without a loop pauses the same way ("Set the paused
@@ -171,11 +203,47 @@ or seek to the page's handler, in which the engine may present the parked frame'
 the element probe checks it headless first (a pause and a seek by script standing in for a media key, the canvas's first paint
 against the video's callback).
 
-What these six remove (**derived**): the decoded view frames in our store and the store's swap of a view frame for an exact
+*Corrected 2026-12-06 (third). Was:* "On a `pause` or a `seeking` the page did not start: the canvas is drawn with the last picture
+and shown at the event [...] and after a `seeking`, E2 hides it on the first callback past the seek, whose frame (E3) becomes the
+frame under the hand (**derived**). The frame of a `pause` is the frame of `currentTime`, as E4; the frame of a `seeking` is the
+paused callback's, since HTML queues the event before the position moves": the `seeking` branch acted during play too (a loop's
+wrap made the cine stutter), "the last picture" was an older slice during play, and the queued event does not show the handler
+reads the old position.
+
+**E7. The page's own load is a move like a seek** (*added 2026-12-06 (third)*). HTML's load algorithm, run by `load()`, a `src`
+set or a `srcObject` set, detaches a MediaSource ("If the media element's assigned media provider object is a MediaSource object,
+then detach it."), fires `emptied` as a queued task, and resets the position with no `pause` and no `seeking`: "If the paused
+attribute is false: Set the paused attribute to true." [...] "If seeking is true, set it to false. Set the current playback position
+to 0. Set the official playback position to 0." (**source**, HTML, as the tag-stripped text reads). Once data is back: "When the
+video element is paused, the current playback position is the first frame of video, and the element's show poster flag is set" /
+"The video element represents its poster frame, if any, or else the first frame of the video." (**source**, the same). The video
+has no `poster`, so it presents frame 0's view whatever is under the hand; if frame 0 is shown exact (the cache keeps exact frames,
+so a reopened clip can hold it), that view is up while paused, and since `Controller.quality` reads the frame under the hand from
+the store, the label could read *✓ Lossless* over it (**derived**, the review's). So:
+
+* **before** the page starts a load, the canvas is drawn with the frame under the hand (its exact frame if shown exact and held;
+  the picture E2 keeps, if it is that frame's; else blank, *not ready*) and shown, the label *AV1 view* unless the canvas shows an
+  exact frame. Before, not at `emptied`: the position is reset in the load's own steps and `emptied` comes after, as a task
+  (**derived**);
+* **once metadata is loaded** (`loadedmetadata`), the clip opens on the frame under the hand by E4/E6's branch: shown exact, the
+  canvas draws its exact frame and stays, with no seek (E1); else the page seeks to it, frame 0 included, and E2 hides the canvas on
+  its callback (**derived**).
+
+**When the element path loads** (the design; nothing built): at a clip's open, at its reopen from the list, and after a media
+error. A decode error ends the source for good: MSE's "If error is set to "decode"" runs "the media data is corrupted steps"
+(**source**, https://w3c.github.io/media-source/), which set "the error attribute to the result of creating a MediaError with
+MEDIA_ERR_DECODE" and "Abort the overall resource selection algorithm" (**source**, HTML), so going on needs a new source, a load.
+It never loads on a reconnect, which appends the next fragments to the same `SourceBuffer`, nor on a `ManagedMediaSource` cleanup,
+which removes buffered ranges that are appended again when needed (**derived**). A later design that resets the source otherwise
+(a re-dial that builds a new MediaSource) is a load, covered by E7 as it stands.
+
+What these seven remove (**derived**): the decoded view frames in our store and the store's swap of a view frame for an exact
 one; the exact series' want while playing. What they add: one canvas over the video, one callback handler, a map from
 `mediaTime` to a frame used only while paused, the video's settings (two attributes, one absent, one condition on the full screen)
-and four listeners (`enterpictureinpicture`, `fullscreenchange`, `pause`, `seeking`). *Corrected 2026-12-06: it read "these four",
-without E5's adds. Corrected 2026-12-06 (second). Was:* "these five", "the video's four attributes and two listeners".
+and five listeners (`enterpictureinpicture`, `fullscreenchange`, `pause`, `seeking`, `loadedmetadata`), the canvas drawn from the
+paused video at each settle (E2). *Corrected 2026-12-06: it read "these four", without E5's adds. Corrected 2026-12-06 (second).
+Was:* "these five", "the video's four attributes and two listeners". *Corrected 2026-12-06 (third). Was:* "these six", "four
+listeners".
 
 ## 4. Open: what play shows of a frame asked exact
 
@@ -186,7 +254,8 @@ without E5's adds. Corrected 2026-12-06 (second). Was:* "these five", "the video
 | **C. A clip with a frame asked exact plays through our path** (WebCodecs, our clock, as today) | Amendment 13 whole | two play paths switched at run time; the element's hardware decode lost for those clips | the owner, if A's switch is seen; ELEMENT-STEP and protocol B for what the element gives |
 | **D. Play by seeks**: our clock sets `currentTime` frame by frame, skipping exact frames by E1 | Amendment 13 whole, one painter for exact | a paused step cost one rendering period, about 15 ms to the callback (median, both browsers, every G), and at G 16 about 1 step in 5 waited a second period (Chromium p90 31.5–31.6 ms) (**measured**, ELEMENT-STEP cell S, headless, software): so D's latency fits a 31.25 ms period at G 1 and 8 there. Its cost is decode work: both engines decode from the key frame on every step, forward too, on average (G + 1)/2 decodes a frame shown (**derived**), and heat and battery on a phone (**theory**); the element's own clock and smoothness given up. *Corrected 2026-12-06. Was:* "a seek decodes from the group's key frame, up to G − 1 more decodes a step" | the owner, if A's switch is seen; protocol B for a phone's step cost |
 
-**Recommendation: A**, with E1–E6 and A's colour condition (*corrected 2026-12-06*: it read "with E1–E4"; then "with E1–E5"). It is the smallest: it keeps every rule that carries the exact claim (check, block, label,
+**Recommendation: A**, with E1–E7 and A's colour condition (*corrected 2026-12-06*: it read "with E1–E4"; then "with E1–E5"; then
+"with E1–E6"). It is the smallest: it keeps every rule that carries the exact claim (check, block, label,
 one picture while looked at) and gives up only the guarantee the engine cannot give, during motion, where the label already
 claims nothing. C keeps the rule whole at the price of a second play path, D at the price of the element's clock; B cannot keep
 it. **Provisional**: Amendment 13 is the owner's, and A changes it for element playback. ELEMENT-STEP and ELEMENT-COLOUR-MATCH
@@ -194,10 +263,12 @@ have since run (headless, software): the first measured E3 exact while paused an
 choice; the second added A's colour condition, not a change of choice (*corrected 2026-12-06*: it read that they "can each move
 it"). A phone's hardware decoder and display can still move it (protocol B).
 
-**What would prove it wrong.** A paused video presenting, with the canvas down, a frame other than the one the page seeked to or
-E6 settled (*corrected 2026-12-06 (second)*; was "a frame the page did not seek it to", which every pause the page did not start
-satisfies); the view of a frame shown exact presented between an engine's pause or seek and the page's handler, before the canvas
-is up (E6's window, **theory**); either fails E1 or E6, for instance an engine re-presenting
+**What would prove it wrong.** A paused video presenting, with the canvas down, a frame other than the one the page seeked to,
+E6 settled or E7 opened on (*corrected 2026-12-06 (second)*; was "a frame the page did not seek it to", which every pause the page
+did not start satisfies; *corrected (third)*: E7 added); the view of a frame shown exact presented between an engine's pause or
+seek and the page's handler, before the canvas is up (E6's window, **theory**); the view of frame 0, or of any frame, presented with
+the canvas down between a load the page started and E7's settle, at an open, a reopen or a source reset after an error (E7 fails;
+*added 2026-12-06 (third)*); any of these fails E1, E6 or E7, for instance an engine re-presenting
 after a buffer cleanup, `ManagedMediaSource`'s "active buffered media cleanup", `us-element.md` §3; for the paused case HTML
 answers it at the source: "When the video element is paused, and the frame of video corresponding to the current playback
 position is not available (e.g. because the video is seeking or buffering)" it represents the last frame rendered, so a cleanup
