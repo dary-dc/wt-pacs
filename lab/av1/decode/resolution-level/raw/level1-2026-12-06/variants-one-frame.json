@@ -1,0 +1,37 @@
+{
+ "name": "ffdm_d",
+ "frames": 1,
+ "width": 3328,
+ "height": 4096,
+ "bits": 12,
+ "level": 1,
+ "truth": [
+  "fb0d5096809f47c4084c2fc11a6472638c9b4c65a9902ce3be111cfc0733ad2a"
+ ],
+ "reducedTruth": [
+  "8a30fa134e19f55e27a0419feddc36a85877ced6f0508f86f02eeb6f8f9b1c57"
+ ],
+ "outOfRange": 1610,
+ "variants": {
+  "htj2k": {},
+  "res": {
+   "codec": "htj2k",
+   "layers": 2,
+   "level": 1,
+   "worker": "/lab/av1/decode/resolution-level/decoder.js",
+   "previewTruth": [
+    "8a30fa134e19f55e27a0419feddc36a85877ced6f0508f86f02eeb6f8f9b1c57"
+   ]
+  }
+ },
+ "bytes": {
+  "htj2k": 4281366,
+  "prefix": 1136767
+ },
+ "prefix": [
+  {
+   "prefix": 1136767,
+   "whole": 4281366
+  }
+ ]
+}
