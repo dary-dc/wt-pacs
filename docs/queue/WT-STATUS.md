@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 18:37 UTC
-heartbeat: 2026-12-06 18:41 UTC
+heartbeat: 2026-12-06 18:42 UTC
 by: Tk3G6cHr
 outputs: docs/queue/WT-STATUS/verified.md (S, W, F); claude/wt-status a6eb2748a (from claude/eval-release c5b811b9b): transport-conclusions.md §3 corrected, §1 cites W1-W4
 ## Resume
-2026-12-06 18:40 UTC: verified.md holds S, W, F (pushed); V1-V4 being read (V4 in wtransport 0.7.2's source). Next: V into verified.md; then a branch from origin/main, `claude/wt-status`: transport-conclusions.md section 3 corrected (S6, S7), section 1's loss mix cites W1-W4, docs/transport/evidence/webtransport-status.md, links from docs/transport/design.md; quick gate; draft PR into claude/eval-release.
+2026-12-06 18:42 UTC: verified.md whole (S, V, W, F). claude/wt-status a6eb2748a has §3 and §1; design.md links staged. Next: docs/transport/evidence/webtransport-status.md, design.md links, docs/lines/codecs.md entry, quick gate, draft PR into claude/eval-release.
 ## Result
