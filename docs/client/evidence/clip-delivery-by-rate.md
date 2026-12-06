@@ -129,8 +129,9 @@ first picture would sit through in all:
    from the rows, script and table in `claude/work-ledger:docs/queue/US-CLIP-CELLS-REVIEW/`). Fitting each load's start
    *T*<sub>0</sub> from frames 5 onward (*a*<sub>i</sub> − (*b*<sub>0</sub> + … + *b*<sub>i</sub>) / *G*), E's *T*<sub>sf</sub>
    counted from the first ask is §1's in-order prediction at 0.5 and 0.8, within 1 % on the sound clips and 2 % on `usb_cine` (655 against 658, 684
-   against 689, 712 against 718 ms at 0.8): the clip is playable no sooner than theory says. What moves is frame 0: the
-   downloader keeps about four frames in flight, so frame 0 is ready 4.1–4.4 frame times after *T*<sub>0</sub> instead of one,
+   against 689, 712 against 718 ms at 0.8): the clip is playable no sooner than theory says. What moves is frame 0:
+   about four frames share the link at once (**derived** from frame 0's lag; whether the client, the server's sending or the
+   transport's stream scheduling sets that depth is not isolated), so frame 0 is ready 4.1–4.4 frame times after *T*<sub>0</sub> instead of one,
    and a wait counted from it is shorter by that delay, (lag − 1) × *b* / *G* (§1's wait less it: 29, 56 and 78 ms against the
    33, 61 and 83 measured). Frame 0 is ready about 130 ms after the in-order model would have it at 0.8, so the wait is not saved but moved before the first
    picture.
@@ -142,7 +143,10 @@ first picture would sit through in all:
 breast clip as a check; one host, headless software decode, a clean 19 ms link with a deep queue, no loss. Not a phone, not a lossy
 or varying link, not a long clip (the in-flight lead's share shrinks with length), not the view-first-then-exact delivery (not built).
 The rule's form stands (a goodput against the clip's exact bytes a second, no device table), and so does its threshold: counted
-from the first ask, the exact clip's stall-free start follows §1 on both sides of *G*\* (item 3, corrected).
+from the first ask, the exact clip's stall-free start follows §1 below *G*\* (0.5 and 0.8, within 1 % on the sound clips); above it
+the start is frame 0's, later than §1 by its in-flight share (75–83 ms at 1.25 and 38–49 ms at 2 × *G*\*, medians, **derived**, the
+fit less sure there since the link is not full) (item 3, corrected; the re-review's table in
+`claude/work-ledger:docs/queue/US-CLIP-CELLS-FIX-REVIEW/fixcheck.out`).
 
 ## 4. The colour view's sizing (the same item's 6)
 
@@ -163,9 +167,10 @@ through an emulated link at half, 0.8, 1.25 and 2 times that rate, five loads ea
 played at once from its first frame; the preview was only 30 to 60 ms quicker to a playable start and shows no exact frame, so
 sending the exact clip alone costs nothing that matters. At half the rate the exact clip would stall for 0.4 to 0.7 s in total, the
 preview for under 0.05 s, so the preview is needed there. At 0.8 times the rate the exact clip seemed to play almost without a stall after its first
-frame; the review showed why: our downloader asks about four frames at once, so they share the link and the first frame
-arrives later, about when the fourth would have. Counted from the moment the page asks, the clip is ready to play exactly when
-the simple theory says, no sooner; only the first picture came later, which hid part of the wait. So the rule's threshold is
+frame; the review showed why: about four frames travel at once (which part sets that number, the page, the server or the
+transport, is not known), so they share the link and the first frame arrives later, about when the fourth would have. Counted
+from the moment the page asks, the clip is ready to play when the simple theory says below that rate, no sooner, and a little
+later above it (about 40 to 85 ms, for the same first-frame reason); only the first picture came later, which hid part of the wait. So the rule's threshold is
 right, not too cautious (this page first said "about a fifth too cautious", which was wrong). It is measured on one computer, a clean link and
 three short grey liver clips, not on a phone or a breast clip. The colour half of the question was already answered by the colour
 rows: no archive clip is grey in disguise, and the half-resolution colour preview blurs marks, so colour clips stay exact-only.

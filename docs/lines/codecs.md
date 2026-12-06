@@ -20,10 +20,10 @@ measured, and every result names its fixtures.
   [`../client/evidence/clip-delivery-by-rate.md`](../client/evidence/clip-delivery-by-rate.md). *Measured* on `uscine_crc1`–`3`
   (one host, headless, a clean 19 ms link): above *G*\* = an exact frame's bytes × the clip's rate (about 18 Mbit/s) the exact
   series alone plays at once from its first frame; at half of it, it stalls 0.4–0.7 s in all and the view does not; at 0.8 × it
-  waits little after its first picture only because that picture comes later (about four frames in flight share the
-  link); counted from the ask, the stall-free start follows the theory, so the rule is right in form and threshold (the
-  review's correction). The colour view's
-  sizing (the same decision's item 6) is the colour rows' answer: exact only. Reviewed (US-CLIP-CELLS-REVIEW): the 0.8 reading corrected in place.
+  waits little after its first picture only because that picture comes later (about four frames share the link, *derived*;
+  which side sets that depth is not isolated); counted from the ask, the stall-free start follows the theory below *G*\* (above
+  it, later by frame 0's share of the link), so the rule is right in form and threshold (the review's correction). The colour view's
+  sizing (the same decision's item 6) is the colour rows' answer: exact only. Reviewed (US-CLIP-CELLS-REVIEW): the 0.8 reading corrected in place; re-reviewed (US-CLIP-CELLS-FIX-REVIEW), its two over-claims narrowed 2026-12-06 (below *G*\* only; the in-flight depth derived, its side not isolated).
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
