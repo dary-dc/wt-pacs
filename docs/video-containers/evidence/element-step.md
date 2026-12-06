@@ -273,3 +273,104 @@ on it (Chromium, where the trace carries timestamps; Firefox's count must leave 
 **Scope, before the run.** Software decode (dav1d in both), headless, one 4-core container, one synthetic 552 × 420 clip of 64
 frames; the counts are the engines' logic, not a phone's: a hardware decoder can change A (Firefox's queue for a hardware decoder
 is `media.video-queue.hw-accel-size`, Chromium's platform decoders keep their own output pictures).
+
+### 3.1 Results (measured 2026-12-06, the queue row that pre-registered §3)
+
+**Host and fixtures.** One cloud container, 4 cores at 2.10 GHz, headless Chromium 158.0.8127.88 and Firefox 155.0 (Playwright's
+builds), one browser at a time, software decode. The clips of §1 at G 1, 8 and 16 (64 frames, 552 × 420, 8-bit, synthetic).
+Two rounds a browser (6 opens, 254 counted moves an open: 63 forward, 63 back, 64 jumps, 64 the same time again), then one
+mutant round. Raw rows: [`lab/element/rows/element-decodes-2026-12-06/`](../../../lab/element/rows/element-decodes-2026-12-06/);
+the tables are `python3 lab/element/decodes_summary.py` over them, verbatim.
+
+**Chromium 158.0.8127.88: 6 opens** (counted: the trace's decode events; up to the target: the decoded frames at or before it;
+read ahead: those after it, over the moves with six frames left after the target)
+
+| G | move | n | counted, mean | predicted, mean | counted − predicted, median | within ±1 | up to the target = k − key + 1 | read ahead, median (min–max) | page counter, median |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | forward | 126 | 5.76 | 3.90 | +2 | 8 % | 126/126 | 5 (5–5) | 4 |
+| 1 | back | 126 | 5.84 | 3.95 | +2 | 6 % | 126/126 | 5 (5–5) | 4 |
+| 1 | jump | 128 | 5.77 | 3.91 | +2 | 8 % | 128/128 | 5 (5–5) | 4 |
+| 1 | again | 128 | 5.77 | 3.91 | +2 | 8 % | 128/128 | 5 (5–5) | 4 |
+| 8 | forward | 126 | 9.32 | 7.46 | +2 | 8 % | 126/126 | 5 (5–5) | 4 |
+| 8 | back | 126 | 9.29 | 7.40 | +2 | 6 % | 126/126 | 5 (5–5) | 4 |
+| 8 | jump | 128 | 9.27 | 7.41 | +2 | 8 % | 128/128 | 5 (5–5) | 4 |
+| 8 | again | 128 | 9.27 | 7.41 | +2 | 8 % | 128/128 | 5 (5–5) | 4 |
+| 16 | forward | 126 | 13.38 | 11.52 | +2 | 8 % | 126/126 | 5 (5–5) | 4 |
+| 16 | back | 126 | 13.22 | 11.33 | +2 | 6 % | 126/126 | 5 (5–5) | 4 |
+| 16 | jump | 128 | 13.27 | 11.41 | +2 | 8 % | 128/128 | 5 (5–5) | 4 |
+| 16 | again | 128 | 13.27 | 11.41 | +2 | 8 % | 128/128 | 5 (5–5) | 4 |
+
+The same time again against the jump before it: equal on 384 of 384. Mutant (G 8's clip served as G 1): one frame up to the
+target on 31 of 254 moves, the check fails as it must (the 31 are the moves to a key frame of G 8).
+
+**Firefox 155.0: 6 opens** (counted: `mozDecodedFrames`' rise; no timestamps, so no split)
+
+| G | move | n | counted, mean | predicted, mean | counted − predicted, median | within ±1 | counted = k − key + 1 | parsed, mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | forward | 126 | 1.00 | 10.13 | -10 | 3 % | 126/126 | 2.95 |
+| 1 | back | 126 | 1.00 | 10.29 | -10 | 2 % | 126/126 | 2.98 |
+| 1 | jump | 128 | 1.00 | 10.14 | -10 | 3 % | 128/128 | 2.95 |
+| 1 | again | 128 | 1.00 | 10.14 | -10 | 3 % | 128/128 | 2.95 |
+| 8 | forward | 126 | 4.56 | 13.68 | -10 | 3 % | 126/126 | 6.51 |
+| 8 | back | 126 | 4.44 | 13.73 | -10 | 2 % | 126/126 | 6.43 |
+| 8 | jump | 128 | 4.50 | 13.64 | -10 | 3 % | 128/128 | 6.45 |
+| 8 | again | 128 | 4.50 | 13.64 | -10 | 3 % | 128/128 | 6.45 |
+| 16 | forward | 126 | 8.62 | 17.75 | -10 | 3 % | 126/126 | 10.57 |
+| 16 | back | 126 | 8.38 | 17.67 | -10 | 2 % | 126/126 | 10.37 |
+| 16 | jump | 128 | 8.50 | 17.64 | -10 | 3 % | 128/128 | 10.45 |
+| 16 | again | 128 | 8.50 | 17.64 | -10 | 3 % | 128/128 | 10.45 |
+
+The same time again against the jump before it: equal on 384 of 384. Mutant: one frame decoded on 31 of 254 moves at "G 1".
+
+**Verdict, by §3's rule (measured, this host, this clip, software decode).**
+
+* **Every move decodes again from the key frame at or before the target, in both engines, and no decoded frame survives a
+  seek**: the decodes up to the target equal k − key + 1 on 1 524 of 1 524 moves in each browser (Chromium by the frames'
+  timestamps, Firefox by the count), forward, back, a jump and the same time again alike; the same time set twice decodes as
+  much the second time (384 of 384 in each). The brief's (G + 1) / 2 a forward step holds for that part: 1, 4.5 and 8.5
+  predicted, 1.00, 4.56 and 8.62 counted in Firefox (forward; 63 steps are not a whole number of groups).
+* **The read-ahead is not as predicted, in both engines.** Chromium decodes **5** frames past the target on every move with room
+  for them (predicted 3 or 4): median +2 over the prediction, 6–8 % of moves within ±1, so *not as predicted* by §3's rule. Its
+  page counter rose by 4 a move at every G: the frames before the target and one past the four never reach
+  `video_frames_decoded`, so `webkitDecodedFrameCount` cannot count a seek's decodes (where the earlier frames leave the count is
+  not traced to its line: open). Firefox, paused, decodes **none** past the target (predicted 10): the source line quoted in §3
+  bounds the queue, it does not start the filling; why a paused seek stops at the target is not traced in the source (open).
+* **Scope.** Software decode (dav1d in both), headless, one synthetic clip; the counts are the engines' logic on this path. A
+  hardware decoder sits behind the same `DecoderStream` in Chromium (*source code*, so the key-frame restart holds, *theory*),
+  but its own pipeline can hold more frames in flight; a phone is not measured here.
+
+**Can ELEMENT-STEP-PHONE's log count decodes on the phone?** Not as built: `phone_step.py` reads `adb logcat` only for the decoder's
+name between an open's start and end (`lab/devices/hwclip.py` `decoders()`), and logcat prints no line per decoded frame at its
+default levels (*not checked on the phone*). The page counter cannot (above). The trace this section used can, *theory*: it is
+Chrome's own `media` category, and Chrome on Android exposes its DevTools endpoint over adb (`chrome_devtools_remote`), so the
+same `VideoDecoderStream::Decode` events, with their timestamps, can be read from the phone once the open is driven over the
+DevTools protocol instead of an intent. Untried; one tool change.
+
+### 3.2 Against the window, on paper (derived from decode times already measured; labelled)
+
+The window (`docs/lines/client.md`) decodes each frame once, ahead of the reader, and paints a step from memory: **0 decodes a
+step** once the frame is in. The element keeps coded bytes only and pays, a move, the decodes up to the target, (G + 1) / 2 on
+average, plus the engine's read-ahead (Chromium 5, Firefox 0, both *measured* above). Each decode's time:
+
+| size | decode a frame, source | G 1 a step: Chromium / Firefox | G 16 a step, mean: Chromium / Firefox |
+| --- | --- | --- | --- |
+| 552 × 420, the ultrasound clip's | ~0.9 ms, headless Chromium software (§2, *derived*) | 6 × 0.9 ≈ 5 ms / 0.9 ms | 13.5 × 0.9 ≈ 12 ms / 8.5 × 0.9 ≈ 8 ms |
+| the same, a phone's hardware | 5.5–8.3 ms at 256 × 256, S23 (`docs/design/us-element.md` §6, *measured* there) | 33–50 ms / 6–8 ms | 74–112 ms / 47–71 ms |
+| 2560 × 3328, a DBT view's | 57.4 ms (`dbts_c1`) and 207 ms (`dbts_b1`) a frame on one decoder, software (`docs/client/evidence/preview-vs-preview.md` §R1 and §5 on `claude/preview-vs-preview`, *measured* K2) | 0.34–1.24 s / 57–207 ms | 0.78–2.8 s / 0.49–1.76 s |
+
+Every cell after the first column is *derived*, serial decodes assumed (an upper bound where a decoder pipelines); the phone's
+row borrows a smaller size's decode time, so it understates 552 × 420. At the ultrasound clip's size the element's step fits a
+display period in software, and at G 1 or 8 on the phone's hardware in Firefox's pattern; Chromium's read-ahead costs five
+decodes a step even at G 1. At a DBT view's size no G gives a step under a tenth of a second: that is the element ruled out for
+DBT on cost alone, on top of `us-element.md`'s reasons.
+
+**For the owner, in plain words.** When a reader steps a paused clip in the browser's own video player, the player throws away
+everything it had decoded and starts again from the last key frame, decoding every frame up to the one asked for. We read this in
+both browsers' source and then counted it: in 3 048 moves across Chromium and Firefox, the count up to the frame asked was exactly
+"distance from the key frame plus one", every time, whether the step went forward, back, jumped, or asked for the very same frame
+again. Chromium also decodes five frames beyond the one shown and throws them away at the next step; Firefox, paused, decodes none
+beyond it. So with a key frame every 16 frames a step costs about 8 decodes in Firefox and 13 in Chromium. Our own window
+decodes each frame once and then shows any step from memory, with no decoding at all. For an ultrasound clip's small frames the
+element's extra decodes are cheap in software (a few milliseconds); on a phone's hardware decoder or at a DBT slice's size they
+are not. This was software decoding on a server with a synthetic clip; the phone can be counted the same way with one change to
+its tool.
