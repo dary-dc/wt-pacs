@@ -51,7 +51,7 @@ holding every 8- and 10-bit level, full range signalled, lossless AV1, 4:2:0 neu
 | | our painter (today) | 2D canvas `drawImage` | WebGL2 `texImage2D` into our shader | WebGPU `importExternalTexture` | the video element |
 | --- | --- | --- | --- | --- | --- |
 | grey levels kept, 8-bit | 256 of 256, exact | 256 of 256, R = Y on every pixel of 16 frames, 4:2:0 and 4:0:0 (**measured**) | the same into `RGBA8`, `RGBA16F` and `RGBA32F` (**measured**) | not measured: SwiftShader refused the import ("Failed to import texture from video") | the same, read by `drawImage` of the paused video (**measured**, 3 frames a form; what the compositor paints is not read) |
-| grey levels kept, 10-bit (the DBT view) | 1 024 of 1 024, exact | **256 of 1 024**, a float16 canvas too; each read within 1 of the 8-bit rounding (1 022 of 1 024 equal to it) (**measured**) | **256 of 1 024**, float textures too: the engine converts to 8 bits before the upload (**measured**) | unknown: the planes and the conversion are the implementation's (§3); the only drawn path that could keep more | not measured: the canvas readback is itself 8-bit (the `VideoFrame` rows); corrected 2026-12-06 after its review, was "256 of 1 024 (**measured**)" |
+| grey levels kept, 10-bit (the DBT view) | 1 024 of 1 024, exact | **256 of 1 024**, a float16 canvas too; each read within 1 of the 8-bit rounding (1 022 of 1 024 equal to it) (**measured**) | **256 of 1 024** for these software frames, float textures too (**measured**); a *hardware* frame into `RGBA16F` kept all 1 024, none exact, on one phone (**measured**, `hardware.md` §21.1: Chromium's GPU copy; corrected 2026-12-06, was "the engine converts to 8 bits before the upload") | unknown: the planes and the conversion are the implementation's (§3); the only drawn path that could keep more | not measured: the canvas readback is itself 8-bit (the `VideoFrame` rows); corrected 2026-12-06 after its review, was "256 of 1 024 (**measured**)" |
 | window and level | full depth, a table lookup | 8 bits on the CPU (`getImageData`) or `ctx.filter` | 8 bits, our shader over the converted RGB | our shader, a second painter (WebGPU, not WebGL2) | a linear filter only (`brightness()` then `contrast()`: any slope with an intercept ≤ 0.5, **derived** from §3's definitions), in sRGB |
 | for the DBT view, a narrow window | every source level its own grey | a window *w* source levels wide shows about *w*/4 greys (**derived** from the 256 levels) | the same | unknown | the same |
 | a check of what is painted | the digest, every frame | grey: R = Y read back, one readback a check (`getImageData`, which waits for the draw: **theory**) | the same with `readPixels` | grey, through a copy to a buffer | none on screen; `drawImage` of the paused video only |
@@ -75,11 +75,16 @@ checked on the phone; the 2D canvas and WebGL2 paths close each frame after its 
    the neighbour drawn this way beside its `copyTo` form, the draw's time and the CPU a frame, late frames, PSS, and R = Y on the
    phone's hardware frames read back in a pass of its own (a readback a frame would stall the GPU inside the timed cine).
 2. **The video element**, ultrasound: the fewest copies, no check. Protocol B as written, with CPU and memory columns.
-3. **WebGPU's external texture**, first as a probe, not an arm: `drawn.mjs`'s 10-bit ramp on the phone. More than 256 levels
-   kept would make it the only drawn path fit for the DBT view; 256 or fewer, and it brings nothing WebGL2 does not.
+3. **WebGPU's external texture**, first as a probe, not an arm: `drawn.mjs`'s 10-bit ramp on the phone. On the Galaxy S23 a
+   hardware 10-bit frame kept 261 levels by WebGPU and 1 024, inexact, by WebGL2 into `RGBA16F` (**measured**, 256²,
+   `hardware.md` §19.1, §21.1 on `claude/hardware-table`), so WebGL2's half-float texture, not WebGPU, is the drawn path that
+   kept depth there (corrected 2026-12-06, was "more than 256 levels kept would make it the only drawn path fit for the DBT
+   view").
 4. **The 2D canvas**: nothing over WebGL2 and window and level on the CPU; no arm.
 
-For the DBT view no drawn path measured here keeps its 10 bits, so it stays on `copyTo` unless item 3 shows otherwise.
+For the DBT view no drawn path measured here keeps its 10 bits exactly, so it stays on `copyTo`; the hardware view for DBT is
+recommended discarded for V0 (`hardware.md` §21.4 on `claude/hardware-table`; corrected 2026-12-06, was "unless item 3 shows
+otherwise").
 
 ## 3. The standards, at their sources
 
@@ -154,7 +159,7 @@ exact frame the one quality claim.
 | does the video element play an AV1 fMP4 clip in hardware without dropped frames? | 4:2:0 Main in hardware where the phone has an AV1 decoder; monochrome in software (**theory**, Chrome's Android path not read) | protocol B | none |
 | which shows the first picture sooner? | WebCodecs: the video element adds an init segment, MSE's buffering and the compositor (**theory**, unmeasured) | protocol B, cell F | none |
 | does drawing the neighbour's `VideoFrame` without `copyTo` save the page's work and memory? | for a hardware frame yes, the conversion moved to the GPU; for a software frame the same work inside `texImage2D` (**theory**) | §5.1's cell C on the phone | headless dry run only, software decode (§5.1) |
-| does WebGPU's external texture keep a 10-bit frame's depth on the phone? | unknown: the representation is the engine's (§3) | `drawn.mjs`'s 10-bit ramp on the phone (§2's item 3) | headless: the import refused on SwiftShader; every other drawn path 256 of 1 024 (**measured**) |
+| does WebGPU's external texture keep a 10-bit frame's depth on the phone? | unknown: the representation is the engine's (§3) | `drawn.mjs`'s 10-bit ramp on the phone (§2's item 3) | headless: the import refused on SwiftShader; every other drawn path 256 of 1 024 (**measured**); on the S23, a hardware frame: WebGPU 261, WebGL2 `RGBA16F` 1 024 inexact (**measured**, 256², `hardware.md` §19.1) |
 | what play shows of a frame asked exact, and which exact rules hold | while paused every rule that carries the exact claim, by seven rules (the fifth keeps the video in the page's box: no Picture-in-Picture, no full screen of its own; the sixth settles every pause, and every seek while paused, the page did not start; the seventh covers the page's own load, which moves the video to its first frame with no pause or seek event); during play the view, with the view's grey read at the right range (**theory**; corrected 2026-12-06 after its review, was "by four rules"; then after its fix's review, was "by five rules"; then after the second fix's review, was "by six rules") | the owner (it changes Amendment 13 for the element); a phone (protocol B) | the callback names the paused frame exactly, wrong while playing (**measured**, headless, software, [`element-step.md`](../video-containers/evidence/element-step.md)); options in [`us-element-exact.md`](us-element-exact.md) |
 
 ## 5. Protocol A: WebCodecs `prefer-hardware` on a clip (pre-registered 2026-12-06)
