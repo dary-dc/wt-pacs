@@ -1,8 +1,8 @@
 state: done
 started: 2026-12-06 13:12 UTC
-heartbeat: 2026-12-06 13:18 UTC
+heartbeat: 2026-12-06 13:19 UTC
 by: GpjkeXoB
-outputs: findings here; raw rows, analysis scripts, the rerun's harness diff and its per-run traces in docs/queue/IW-REAL-RTT-REVIEW/; nothing merged; rows IW-REAL-RTT-FIX and IW-REAL-RTT-FIX-REVIEW appended (blocker B1)
+outputs: findings here; claude/cell-profiles f47b55ef7 (docs/lines/codecs.md, one entry); raw rows, analysis scripts, the rerun's harness diff and its per-run traces in docs/queue/IW-REAL-RTT-REVIEW/; nothing merged; rows IW-REAL-RTT-FIX and IW-REAL-RTT-FIX-REVIEW appended (blocker B1)
 ## Resume
 Done. Read claude/cell-profiles 0ab8469f0..9eaaaa724. Next is IW-REAL-RTT-FIX (its brief in the queue).
 ## Result
