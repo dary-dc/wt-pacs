@@ -51,7 +51,7 @@ holding every 8- and 10-bit level, full range signalled, lossless AV1, 4:2:0 neu
 | | our painter (today) | 2D canvas `drawImage` | WebGL2 `texImage2D` into our shader | WebGPU `importExternalTexture` | the video element |
 | --- | --- | --- | --- | --- | --- |
 | grey levels kept, 8-bit | 256 of 256, exact | 256 of 256, R = Y on every pixel of 16 frames, 4:2:0 and 4:0:0 (**measured**) | the same into `RGBA8`, `RGBA16F` and `RGBA32F` (**measured**) | not measured: SwiftShader refused the import ("Failed to import texture from video") | the same, read by `drawImage` of the paused video (**measured**, 3 frames a form; what the compositor paints is not read) |
-| grey levels kept, 10-bit (the DBT view) | 1 024 of 1 024, exact | **256 of 1 024**, a float16 canvas too; each read within 1 of the 8-bit rounding (1 022 of 1 024 equal to it) (**measured**) | **256 of 1 024**, float textures too: the engine converts to 8 bits before the upload (**measured**) | unknown: the planes and the conversion are the implementation's (§3); the only drawn path that could keep more | **256 of 1 024** (**measured**, as for 8-bit) |
+| grey levels kept, 10-bit (the DBT view) | 1 024 of 1 024, exact | **256 of 1 024**, a float16 canvas too; each read within 1 of the 8-bit rounding (1 022 of 1 024 equal to it) (**measured**) | **256 of 1 024**, float textures too: the engine converts to 8 bits before the upload (**measured**) | unknown: the planes and the conversion are the implementation's (§3); the only drawn path that could keep more | not measured: the canvas readback is itself 8-bit (the `VideoFrame` rows); corrected 2026-12-06 after its review, was "256 of 1 024 (**measured**)" |
 | window and level | full depth, a table lookup | 8 bits on the CPU (`getImageData`) or `ctx.filter` | 8 bits, our shader over the converted RGB | our shader, a second painter (WebGPU, not WebGL2) | a linear filter only (`brightness()` then `contrast()`: any slope with an intercept ≤ 0.5, **derived** from §3's definitions), in sRGB |
 | for the DBT view, a narrow window | every source level its own grey | a window *w* source levels wide shows about *w*/4 greys (**derived** from the 256 levels) | the same | unknown | the same |
 | a check of what is painted | the digest, every frame | grey: R = Y read back, one readback a check (`getImageData`, which waits for the draw: **theory**) | the same with `readPixels` | grey, through a copy to a buffer | none on screen; `drawImage` of the paused video only |
@@ -69,9 +69,11 @@ checked on the phone; the 2D canvas and WebGL2 paths close each frame after its 
 **Worth a phone arm, ranked** (**theory** for the order; each with what decides it):
 
 1. **WebGL2 `texImage2D` of the `VideoFrame`, ultrasound 8-bit 4:2:0**: keeps our paint, overlay, clock and swap; removes the
-   `copyTo`, the pack and the upload from the page's work; the grey check stays possible. Decided by protocol A's neighbour
-   drawn this way beside its `copyTo` form: the page's CPU time a frame, late frames, PSS, and R = Y on the phone's hardware
-   frames by one readback a frame (US-PROTOCOL-COPIES).
+   `copyTo`, the pack and the upload from the page's work for a GPU-backed (hardware) frame; for a CPU-backed one the engine's
+   conversion and upload run inside the `texImage2D` call, on the calling thread (**theory**, Chromium's upload not read; added
+   2026-12-06 after its review), so the call itself is timed. The grey check stays possible. Decided by protocol A's cell C (§5):
+   the neighbour drawn this way beside its `copyTo` form, the draw's time and the CPU a frame, late frames, PSS, and R = Y on the
+   phone's hardware frames read back in a pass of its own (a readback a frame would stall the GPU inside the timed cine).
 2. **The video element**, ultrasound: the fewest copies, no check. Protocol B as written, with CPU and memory columns.
 3. **WebGPU's external texture**, first as a probe, not an arm: `drawn.mjs`'s 10-bit ramp on the phone. More than 256 levels
    kept would make it the only drawn path fit for the DBT view; 256 or fewer, and it brings nothing WebGL2 does not.
@@ -151,6 +153,7 @@ exact frame the one quality claim.
 | does `prefer-hardware` decode a whole clip, exact, at its rate? | yes for lossless 8-bit 4:2:0 grey; the lossy form at risk (§2) | protocol A | 256² units only, one phone |
 | does the video element play an AV1 fMP4 clip in hardware without dropped frames? | 4:2:0 Main in hardware where the phone has an AV1 decoder; monochrome in software (**theory**, Chrome's Android path not read) | protocol B | none |
 | which shows the first picture sooner? | WebCodecs: the video element adds an init segment, MSE's buffering and the compositor (**theory**, unmeasured) | protocol B, cell F | none |
+| does drawing the neighbour's `VideoFrame` without `copyTo` save the page's work and memory? | for a hardware frame yes, the conversion moved to the GPU; for a software frame the same work inside `texImage2D` (**theory**) | §5.1's cell C on the phone | headless dry run only, software decode (§5.1) |
 | does WebGPU's external texture keep a 10-bit frame's depth on the phone? | unknown: the representation is the engine's (§3) | `drawn.mjs`'s 10-bit ramp on the phone (§2's item 3) | headless: the import refused on SwiftShader; every other drawn path 256 of 1 024 (**measured**) |
 | what play shows of a frame asked exact, and which exact rules hold | while paused every rule that carries the exact claim, by seven rules (the fifth keeps the video in the page's box: no Picture-in-Picture, no full screen of its own; the sixth settles every pause, and every seek while paused, the page did not start; the seventh covers the page's own load, which moves the video to its first frame with no pause or seek event); during play the view, with the view's grey read at the right range (**theory**; corrected 2026-12-06 after its review, was "by four rules"; then after its fix's review, was "by five rules"; then after the second fix's review, was "by six rules") | the owner (it changes Amendment 13 for the element); a phone (protocol B) | the callback names the paused frame exactly, wrong while playing (**measured**, headless, software, [`element-step.md`](../video-containers/evidence/element-step.md)); options in [`us-element-exact.md`](us-element-exact.md) |
 
@@ -203,6 +206,52 @@ lab/devices/hwclip.sh phone uscine_crc1 uscine_crc2 uscine_crc3   the phone over
 lab/devices/hwclip.sh dry [CLIP...]                               headless Chromium, software only: the page, the rows, ?mutate and V's chroma checked
 ```
 
+### 5.1 Cell C: the copies, the CPU and the memory a frame (added 2026-12-06, before any run)
+
+*An amendment made before any run of protocol A: what the neighbour costs the page, the CPU and the memory when its frame is drawn,
+and whether drawing the `VideoFrame` without `copyTo` saves it.*
+
+**Arms.** The decoder is the neighbour (`prefer-hardware`) in both; the draw differs. **copy**, our painter's path: `copyTo` into a
+fresh buffer in the frame's own format (`RGBA` where the engine gives RGB), the luma packed a row at a time (R, every fourth byte, from
+RGB), `texSubImage2D` into an `R8` texture. **frame**: the `VideoFrame` handed to `texImage2D` into an `RGBA8` texture, nothing copied
+in JavaScript. Both in a worker's `OffscreenCanvas` (WebGL2), the same shader showing the texture's R texel for pixel, each frame
+closed after its draw. A fresh worker and decoder each run; order copy, frame, frame, copy; **3 rounds** a clip.
+
+**The check pass**, on L, once a clip and draw before the cines: every frame drawn, then read back with `readPixels`, R judged against
+the source as §5 judges L. A pass of its own: a readback a frame stalls the GPU, which the cine must not carry.
+
+**The cine**, on V, **90 s**: frame *k* fed at t0 + *k*/32 s from a timer, due two periods later as in §5's paced run, drawn at its
+output; no readback. Each frame records: late or not (§5's rule, the first frame left out); the draw's ms on the worker's thread, the
+call itself (`copyTo`, the pack and the upload; or `texImage2D`), wall time on that thread, so any wait inside the call is counted
+(`copyTo` is asynchronous); the bytes copied in JavaScript (`copyTo`'s buffer and the packed plane; none for frame).
+
+**What the host reads**, per run. **CPU**: each Chrome process's threads, user and system ticks (`/proc/<pid>/task/*/stat`, over `adb
+shell` on the phone), from the run's start to its end with its worker still alive, summed by process kind (renderer, GPU, browser) and
+thread name, quoted as ms a frame drawn. The decoder's own process (the phone's codec service) is outside Chrome and the same in both
+arms, so it is not read. **Memory**, as the frame pack's memory cell read it (`docs/client/evidence/copying-a-frame-out-of-the-decoder.md`
+§3.5): the total PSS of Chrome's processes (`dumpsys meminfo <pid>` on the phone, `smaps_rollup` headless), sampled each second; its
+peak growth over the run's start; and its growth after the worker is gone and a collection is forced in the page (the DevTools
+protocol's `HeapProfiler.collectGarbage`, over `adb forward` on the phone). The GPU process is included: frame may move work there.
+
+**Verdict** (by draw, over hardware rounds as §5 names them; the log read per run). *frame is fit*: every judged check frame exact
+(R = Y on the phone's hardware frames), at most 1 % of the cine's frames late pooled, and its median PSS peak growth within 64 MiB of
+copy's (the frame pack's line). *frame saves the page's work* if the renderer's CPU ms a frame, paired within a round, is lower than
+copy's by more than the A/A spread (each round's two runs of one draw); the GPU process's CPU is reported beside it and not netted.
+Latency is quoted as the late count and the draw's ms (medians, range, n); CPU and memory are columns of their own.
+
+**Fixtures and time.** `uscine_crc1`–`3`, L and V as §5. 3 rounds × 4 runs × 90 s: about 18 min a clip, 54 min for the three, with
+the battery's temperature each round. One phone; nothing claimed past it. Not an arm here: today's software decode drawn (§5's other
+runs time it). Not read: the GPU's own time a frame.
+
+**Commands** (`lab/devices/README.md` §The clip probe):
+
+```text
+lab/devices/hwclip.sh copies uscine_crc1 uscine_crc2 uscine_crc3   the phone over adb: ?mutate=draw first, then 3 rounds a clip
+lab/devices/hwclip.sh dry                                          includes cell C on headless Chromium, software, a 10 s cine
+```
+
+**Dry run** (DRYRUN)
+
 ## 6. Protocol B: the video element on the phone (pre-registered 2026-12-06)
 
 *Amended 2026-12-06, before any run, by its blind review: cell F's start and end the same for both arms, cell P's runs and
@@ -234,6 +283,13 @@ take at most 63/32 s + 0.25 s; an open over that time is a *stall*, counted apar
 counters run on across loops is **theory**, checked in the dry run). The
 `presentedFrames` gaps are missed callbacks, not drops (§3): described, not judged. First picture: the median paired
 difference with its range and n; inside the A/A spread it is a tie.
+
+**Cell M, the CPU and the memory** (added 2026-12-06, before any run, beside §5.1): E420 looped in the video element for 90 s
+against W drawn as §5.1's frame (the same clip and form, `prefer-hardware`), order E, W, W, E, 3 rounds, a fresh page each open.
+Columns and their reading as §5.1's: the CPU ms a frame shown by process kind and thread, the PSS peak growth and after a forced
+collection; frames shown are `totalVideoFrames` less `droppedVideoFrames` for E, frames drawn for W. Cell P records the same two
+columns per open, without a verdict. The host's readers are `lab/devices/hwclip.py`'s (`Sampler`, built and dry-run with §5.1) and
+`lab/devices/collect.mjs`; the page's arm comes with the element probe below.
 
 **Commands.** The fragmenting and the video element's page belong to the element probe, owed by its own work, with this entry
 and the device log captured as protocol A does (the sequence from a fresh checkout is owed with the probe; §5 has its own):

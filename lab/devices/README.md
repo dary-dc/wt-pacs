@@ -177,6 +177,15 @@ verdict *incomplete*. The dry run also checks `?mutate=chroma` (every chroma rea
 standing in for the hardware arm (every frame of both forms judged and exact, V's chroma neutral in every frame, V's reference a
 software run, no frame missing or fed late, the paced runs' key marks as the exactness pass's), and one run as the phone's (the hardware arm recorded, whatever it gave).
 
+**Cell C** (`hwclip.sh copies CLIP...`, `docs/design/us-element.md` §5.1): the neighbour drawn two ways in a worker's WebGL2 canvas,
+`copy` (`copyTo`, the luma packed, `texSubImage2D` into `R8`: our painter's path) and `frame` (`texImage2D` of the `VideoFrame`). A
+check pass on L reads every drawn frame back (`readPixels`, R against the source); then 90 s cines on V, order copy, frame, frame,
+copy, 3 rounds, no readback: each frame's late flag, the draw call's ms on the worker's thread and the bytes copied in JS. The host
+reads each Chrome thread's CPU ticks (`/proc/<pid>/task/*/stat`) from a run's start to its end, its worker still alive, the Chrome
+processes' PSS each second (`dumpsys meminfo` on the phone, `smaps_rollup` headless), and the PSS again after the worker is gone and a
+collection is forced (`collect.mjs`, the DevTools protocol, `adb forward` on the phone); `hwclip.py copies OUT` gives `copies.json`.
+Its controls: `?mutate=plane` and `?mutate=draw` (nothing uploaded) must read every check frame not exact on both draws.
+
 **What the page cannot see**, the host reads: the decoder's name from the device log, attributed to a run by its wall-clock
 span (the page's `Date.now()` and logcat read one clock on the phone; a run that names none is not hardware); the battery's
 temperature. `hwclip_test.py`, in the gate, holds the reading to the protocol on made-up rows.

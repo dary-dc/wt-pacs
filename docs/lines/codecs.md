@@ -51,7 +51,12 @@ measured, and every result names its fixtures.
   grey exact and cut 10-bit grey to 256 of 1 024 levels, float targets included; WebGPU's import refused on SwiftShader, so its
   depth is the phone's question; 512 frames held open stalled no software decoder. Ranked for a phone arm: WebGL2 `texImage2D`
   for the clip, the element, a WebGPU probe on the 10-bit ramp; the DBT view stays on `copyTo`
-  ([`../design/us-element.md`](../design/us-element.md) §2; probe and rows in `lab/element/`). Its review owed.
+  ([`../design/us-element.md`](../design/us-element.md) §2; probe and rows in `lab/element/`). Reviewed 2026-12-06: no blocker,
+  five findings; the element's 10-bit cell relabelled *not measured* and the `texImage2D` arm's cost on a software frame stated.
+  *2026-12-06 (copies, CPU and memory before the phone runs):* protocol A gets cell C (§5.1), the neighbour drawn as `copy` and
+  as `frame` (`texImage2D` of the `VideoFrame`), a check pass of its own, 90 s cines with the draw's ms, the bytes copied, each
+  thread's CPU and the PSS peak and after a forced collection; protocol B gets cell M (the element against frame, the same
+  columns). Tools in `lab/devices/` (`hwclip.sh copies`, `collect.mjs`), dry run green headless, software only. Its review owed.
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
