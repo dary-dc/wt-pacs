@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-06 11:26 UTC
-heartbeat: 2026-12-06 11:28 UTC
+heartbeat: 2026-12-06 11:39 UTC
 by: 3S4d14Qy
-outputs: claude/cell-profiles 17b41f26e (harness cell `forms`, protocol pre-registered in docs/transport/evidence/initial-window-real-rtt.md); rows to come
+outputs: claude/cell-profiles 126ba646b (rows lab/links/rows/first-ask-forms-2026-12-06.jsonl and .summary.txt; lab/links/first_ask_summary.py); result to come
 ## Resume
-2026-12-06 11:28 UTC: harness and protocol pushed (claude/cell-profiles 17b41f26e). Running now: `OUT=$PWD/lab/links/rows/first-ask-forms-2026-12-06.jsonl bash lab/scripts/first_ask_cells.sh forms 7` (Verizon-LTE-short.down fetched into lab/.traces as profile_cells.sh does; build `cargo build -p series-server -p pack-series; (cd lab && cargo build -p window-harness)`). Next: push the rows, summarise (median per arm, paired against fresh iw 12000 / push iw 12000), write the result into the evidence file, design.md's Open line, V0-INVENTORY T2, the codecs/transport line doc.
+2026-12-06 11:39 UTC: the pre-registered run is whole and pushed (126ba646b). Running: a follow-up of lte-trace 250 kB at 15 rounds (push iw 38400 read +43 ms on 4 pairs), `OUT=$PWD/lab/links/rows/first-ask-lte-trace-250-2026-12-06.jsonl FORMS=lte-trace IW_SIZES=250 bash lab/scripts/first_ask_cells.sh forms 15`. Next: the evidence file's results and verdict, design.md's Open line, V0-INVENTORY T2, the line doc, gate --quick.
