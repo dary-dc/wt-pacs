@@ -402,6 +402,7 @@ middle-band phone through a device cloud, the owner's account (round-2.md §Midd
 **2026-12-05, its review**: one blocker, a split arm's sets each timed over their own span (the set that ends last read partly alone), and three should-fix; PR 489's §Review. Owed before the phone: MIDDLE-PHONE-BENCH-FIX and its review.
 **2026-12-06, its fix** (MIDDLE-PHONE-BENCH-FIX, PR 489): a split arm read over the window both sets decode in, *better* only when both rates hold, a warm-up before the clock, rows savable from the first, the OS version on the recorded list. Owed: its review (MIDDLE-PHONE-BENCH-FIX-REVIEW), then the phone.
 **2026-12-06, its fix's review** (PR 489 §Fix review): the review's points closed, the common window re-derived by separate code and matching; one new blocker, the gate's static dry run flaking (2 of 19 runs: on the synthetic pair a set can end before the other's first frame). Owed before the phone: MIDDLE-PHONE-BENCH-FIX-2 and its review.
+**2026-12-06, its second fix** (MIDDLE-PHONE-BENCH-FIX-2, PR 489 §Fix 2): a split whose sets share no window names the rate it lacks instead of a verdict, and the dry run asks a verdict or that lack, checked against the rows; 20 runs of `round_headless.sh --static` green, 8 through that path. The reading also prints rep 0 against the later repetitions, the fewest frames in a window, and the live line over the window. Owed: its review (MIDDLE-PHONE-BENCH-FIX-2-REVIEW), then the phone.
 
 The next round's path, in order:
 
