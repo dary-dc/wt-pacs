@@ -1553,6 +1553,7 @@ mod tests {
         let (tx, rows) = std::sync::mpsc::sync_channel(64);
         let sessions = Sessions {
             series: Series::One(Arc::new(FrameStore::open(&fx.series).expect("open store"))),
+            admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
             advise_tile_names: false,
             mode: StreamMode::Shared,
