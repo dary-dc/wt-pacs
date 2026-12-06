@@ -1,0 +1,8 @@
+form             colorSpace                                                                       [96, 160, 192, 224, 235, 255]
+g-full           {"primaries": null, "transfer": null, "matrix": null, "fullRange": null}         [93, 168, 206, 242, 255, 255]
+g-full-unsig     {"primaries": null, "transfer": null, "matrix": null, "fullRange": null}         [93, 168, 206, 242, 255, 255]
+g-400 missing
+g-full-nocolr    {"primaries": null, "transfer": null, "matrix": null, "fullRange": null}         [93, 168, 206, 242, 255, 255]
+g-unsig-colr     {"primaries": null, "transfer": null, "matrix": null, "fullRange": null}         [93, 168, 206, 242, 255, 255]
+g-400-colr missing
+g-full-colrtv    {"primaries": null, "transfer": null, "matrix": null, "fullRange": null}         [93, 168, 206, 242, 255, 255]
