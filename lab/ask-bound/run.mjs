@@ -1,6 +1,6 @@
 // An ask during a fill: today's shared stream against ranked streams and against the send window that follows cwnd,
 // one lab-levers server binary with each arm's flags, the worker view, one relay for both planes. Each visit's row
-// carries the lossy server's count of frames written twice and quinn's packets. lab/asks-first/run.mjs on
+// carries the lossy server's count of frames written twice; the relay counts packets. lab/asks-first/run.mjs on
 // claude/release-asks-first, one binary in place of two. docs/client/evidence/ask-during-a-fill.md §Ranked streams' extra bytes.
 //
 //   BIN=target/release/series-server TREE=… DIR=demo-series ID=dbts_b1-q8-g8 FORMS=LTE,LOSS CELLS=J1,J3,F ARMS=P,AA,R,W \
@@ -96,23 +96,20 @@ function watch() {
   });
 }
 
-/** A visit's frames written by the lossy server: how many, how many twice or more, their bytes; quinn's packets. */
+/** A visit's frames written by the lossy server: how many, how many twice or more, their bytes. */
 function written(log) {
   log = log.replace(/\x1b\[[0-9;]*m/g, "");
   const seen = new Map(), size = new Map();
-  for (const m of log.matchAll(/frame=(\d+) bytes=(\d+) ask=(true|false) frame written/g)) {
+  for (const m of log.matchAll(/frame written frame=(\d+) bytes=(\d+) ask=(true|false)/g)) {
     seen.set(+m[1], (seen.get(+m[1]) ?? 0) + 1);
     size.set(+m[1], +m[2]);
   }
   const twice = [...seen].filter(([, n]) => n > 1);
-  const path = log.match(/sent=(\d+) lost=(\d+)/);
   return {
     framesWritten: [...seen.values()].reduce((a, b) => a + b, 0),
     writtenTwice: twice.reduce((a, [, n]) => a + n - 1, 0),
     bytesTwice: twice.reduce((a, [i, n]) => a + (n - 1) * size.get(i), 0),
     twiceFrames: twice.map(([i]) => i),
-    quinnSent: path ? +path[1] : null,
-    quinnLost: path ? +path[2] : null,
   };
 }
 
@@ -204,8 +201,6 @@ async function visit(unit, form, cell) {
   row.void = /VOID/.test(tally);
   row.relay = tally.match(/self-timing[^\n]*/)?.[0];
   row.udp = tally.match(/udp :\d+ [^\n]*/g);
-  // The session's report lands as it closes, after the browser does.
-  await new Promise((ok) => setTimeout(ok, 500));
   Object.assign(row, written(readFileSync(LOGS[arm]).subarray(logFrom).toString()));
   return row;
 }
@@ -216,7 +211,7 @@ for (let k = FIRST; k < FIRST + RUNS; k++) {
     for (const unit of order(UNITS, k)) {
       const row = { round: k, prev, t: new Date().toISOString(), ...(await visit(unit, form, cell)) };
       appendFileSync(OUT, JSON.stringify(row) + "\n");
-      process.stderr.write(`${k} ${form} ${cell} ${row.label}: fill ${row.fillMs?.toFixed?.(0)} jump ${row.jumpMs?.toFixed?.(0)} ms twice ${row.writtenTwice} sent ${row.quinnSent} ${row.void ? "VOID " : ""}${row.error ?? ""}\n`);
+      process.stderr.write(`${k} ${form} ${cell} ${row.label}: fill ${row.fillMs?.toFixed?.(0)} jump ${row.jumpMs?.toFixed?.(0)} ms twice ${row.writtenTwice} ${row.void ? "VOID " : ""}${row.error ?? ""}\n`);
       prev = row.label;
     }
   }

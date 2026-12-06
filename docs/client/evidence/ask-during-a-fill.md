@@ -243,9 +243,13 @@ does not change this, which is why the 6 MiB window (A6) kept the excess.
 ranked streams, **W** the shared stream with the send window that follows cwnd. **Forms** (the relay,
 `lab/scripts/link_impair.py`): LTE (19 ms one way, 50 Mbit/s, 3 300 packets, 0.1 % random loss) and LOSS (20 ms,
 20 Mbit/s, 200 packets, 1 % Gilbert-Elliott). **Cells**: J1 (to the last frame, 300 ms after frame 0 is shown), J3
-(to frame 20, the same), F (the fill alone). **Fixture**: `dbts_b1-q8-g8` and its exact series `dbts_b1`. 9 rounds.
+(to frame 20, the same), F (the fill alone). Added after the pilot, before any counted row: **DEEP18** (23 ms one way, 18 Mbit/s, an 800 ms FIFO, no
+random loss; PR 473's firmest cost) on J1 alone, P, AA and R, for the question's first part. **Fixture**:
+`dbts_b1-q8-g8` and its exact series `dbts_b1`. 9 rounds. The pilot (one round, LTE and LOSS, J1 and J3, P, R, W; not
+counted) wrote no frame twice in any arm on this client (`claude/release-2026-12-04`, whose want differs from the
+client PR 473 was timed on): prediction (1) is at risk before the rows.
 **Measures**: the jump to its paint, the fill's time, the first picture; the lossy server's frames written twice and
-their bytes (a debug line a frame, `link.rs`), quinn's packets sent.
+their bytes (a debug line a frame, `link.rs`), the packets the relay carried.
 
 **Predictions.** (1) Frames written twice: P, AA and W none in any cell; R some on J1 and J3, none on F. (2) R's
 packets above P's on J1 and J3 are within ±50 % of its bytes written twice ÷ 1 200 B. (3) R's fill after a jump above

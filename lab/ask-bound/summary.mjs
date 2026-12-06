@@ -19,7 +19,7 @@ function interval(a, b) {
 const packets = (row) => Number(row.udp?.[0]?.match(/server->client sent (\d+)/)?.[1] ?? NaN);
 const MEASURES = {
   jumpMs: (r) => r.jumpMs, fillMs: (r) => r.fillMs, firstShown: (r) => r.firstShown, packets,
-  quinnSent: (r) => r.quinnSent, writtenTwice: (r) => r.writtenTwice, bytesTwice: (r) => r.bytesTwice,
+  writtenTwice: (r) => r.writtenTwice, bytesTwice: (r) => r.bytesTwice,
 };
 const keyOf = (r) => `${r.id ?? "dbts_b1-q8-g8"} ${r.form} ${r.cell}`;
 
