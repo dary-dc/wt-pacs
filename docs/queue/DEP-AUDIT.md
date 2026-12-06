@@ -1,10 +1,10 @@
-state: started
+state: done
 started: 2026-12-06 02:37 UTC
-heartbeat: 2026-12-06 03:01 UTC
+heartbeat: 2026-12-06 03:11 UTC
 by: 6f5c79cc
-outputs: claude/dep-audit, from claude/release-2026-12-07 (972b5fe3b); not merged
+outputs: claude/dep-audit at d10a2730f (from claude/release-2026-12-07 972b5fe3b; 7b00e5595 the step, 9cb3f4920 the bumps, d10a2730f docs/lines/release.md); no PR (the row names none); not merged
 ## Resume
-Pushed to claude/dep-audit: 7b00e5595 (the step), 9cb3f4920 (the bumps), d10a2730f (docs/lines/release.md). The first --quick run stopped at the ingest's split test on a missing `xxhash` (this container's Python, not the change); running again from the time above with `PYTHON=.venv/bin/python` (ingest/requirements.txt). Next: the gate's verdict into §Result, state done, DEP-AUDIT-REVIEW is next.
+Done 2026-12-06 03:11 UTC. Nothing to resume; DEP-AUDIT-REVIEW is due (blind). Gate: `PYTHON=.venv/bin/python scripts/gate.sh --quick` OK in 625 s at d10a2730f, the new step passing, the server's, carrier's, sender's and receiver's tests green; skipped by name: the decoders' rebuild and absence checks (--quick), the ingest's build steps (no `ingest/tools.sh` build), the native painter and window, the stacks end to end, the cross-codec arm and Firefox, nginx. The first --quick run had stopped at a missing `xxhash` in this container's system Python.
 
 ## Result
 
@@ -35,3 +35,8 @@ Ten RustSec *unsound* warnings on zstd-safe 7.3.0 (RUSTSEC-2026-0395 to -0406, l
 **Mutants** (each run of `scripts/dep_audit.py`, exit status as expected): M1 the tip's locks: exit 1, 5 SHIPPED. M2 `anyhow` moved to 1.0.0 in `lab/Cargo.lock`: exit 1, DRIFT. M3 a local advisory database (`~/.cargo/audit.toml`, `fetch = false`) with fake advisories on tokio 1.53.3 (shipped), sha2 (0.11.0 shipped, 0.10.9 not) and rcgen (dev only): exit 1, tokio and sha2 0.11.0 SHIPPED, sha2 0.10.9 and rcgen *lab or dev only*. M5 rcgen's alone: exit 0. M6 `shipped()` made to return nothing, with M3's database: exit 0, so M3 kills it. M7 lodash 4.17.20 as a runtime dependency of the transport client: exit 1, SHIPPED. M8 the same as a dev dependency: exit 0, *build tool*.
 
 **Fixtures and limits**: no fixture; one container, Linux x86-64; the RustSec database and npm registry as of 2026-12-06; reach judged by reading the call sites at `972b5fe3b`, not by a dynamic test; Apple, BSD and Windows builds not built.
+
+**For the owner, in plain words.** Until now nothing checked whether the libraries the server, the native client and the carrier are built from have published security holes. The gate now asks the public Rust advisory list and npm on every run. It fails only when a hole is in something we ship; holes in lab tools and build tools are printed but do not stop it, and it also checks that the lab's lock file never drifts from the product's. Its first run found five holes in shipped libraries: one in the UDP receive loop (it only bites on BSD and some Mac builds, not on the Linux server), one in URL handling (in a function we never call) and three in the zstd compression library (in functions the sender and receiver do not use). None was reachable on the deployed server, but each had a patch release, so those versions are now in both lock files and the gate is green. The client's npm side ships nothing from npm, so it is clean. The C and C++ decoders (OpenJPH, dav1d) have no such feed: the page's OpenJPH already carries the CVE fix of PR 425; the ingest's copy is older but only decodes what it just encoded itself.
+
+**Owner decisions** (none blocks the row): (1) the zstd bump brings the bundled C zstd from 1.5.7 to 1.6.0 (zstd-safe 7.4 needs it), so the carrier's compressed metadata may differ byte for byte; tests pass. Recommended: keep. (2) Bump the two lab-only locks (`update-link`, `h3`), which hold older quinn, rustls and tokio: recommended yes, after the review, as their own commit. (3) The ingest's OpenJPH 0.31.0 to 0.33.0 stays PR 425's separate call.
+
