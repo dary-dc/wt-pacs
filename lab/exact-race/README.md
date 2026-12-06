@@ -459,7 +459,7 @@ lower bound (`summary.mjs`'s *cut*) and that Δ is not read. The initial fill un
 5.8–6.3 s on both; A best 2.7–4.8 s on both), and C at its best sits where the Mathis bound puts one loss-bound connection
 (2.15 MB at ~2.5 Mbit/s ≈ 6.9 s; C 5.9–7.1 s). *Refuted*: "C ≈ A". **C at its best is resolved slower than A at its best on
 all eight presses, by 1.3 to 3.4 s (+28 to +116 %)**, at rest as much as during a download. A at its best beats the one-connection
-bound (2.7–4.8 s), and so does `base` on most presses (3.9–5.9 s). Stages against floors are not applied (§The loss cells: loss
+bound (2.7–4.8 s), and so does `base` on every press (3.9–5.9 s). Stages against floors are not applied (§The loss cells: loss
 is outside the model); for the record `race.py`'s wire ÷ loss-free floor is A 2.0–4.5 and C 5.6–6.9 at 18 Mbit/s, A 7.9–12.3 and
 C 25–28 at 103.
 
