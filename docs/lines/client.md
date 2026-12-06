@@ -583,10 +583,12 @@ predicts a defect: an outage longer than about 8 s during the fill withholds eve
 Reviewed 2026-12-06: the defect confirmed from the code (theory, not run), recommended a V0 must; the page corrected for two
 blockers (a run counts only with frames owed at the cut; the false re-dial read from what the page sees). The driver built
 (`lab/devices/survival.py`, its test in the gate) and its loopback analogues run, 2026-12-06, SURVIVAL-KIT: **the defect measured**,
-a 60 or 300 s outage during the fill leaves 40 of 50 slices blank for the session in 4 of 4 runs; a 10 s one recovers (dials hang
-on the relay); a handover noticed at 3.06 s with nothing lost; a frozen page one re-dial at unfreeze, nothing lost; headless
+a 60 or 300 s outage during the fill leaves 40 of 50 slices blank for the session in 4 of 4 runs; a 10 s one recovers (on the relay Chromium ends each dial at 4.0 s, so the give-up comes 28 s after the cut: its review,
+measured); a handover noticed at 3.06 s with nothing lost; a frozen page one re-dial at unfreeze, nothing lost; headless
 Chromium, loopback, a synthetic HTJ2K series ([`../phone-rows/raw/survival-loopback-2026-12-06/`](../phone-rows/raw/survival-loopback-2026-12-06/README.md)).
-Owed: the kit's review; the defect's fix as its own row; then the phone's run (local, a host).
+Reviewed 2026-12-06 (SURVIVAL-KIT-REVIEW, `claude/work-ledger:docs/queue/SURVIVAL-KIT-REVIEW.md`): O 60 s rerun, the same 40 of 50;
+one blocker, a void run never run again. Owed: SURVIVAL-KIT-FIX and its review; the defect's fix (OUTAGE-WITHHELD-FIX); then the
+phone's run (local, a host).
 
 The next round's path, in order:
 
