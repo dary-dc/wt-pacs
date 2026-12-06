@@ -1,7 +1,17 @@
-state: started
+state: done
 started: 2026-12-06 16:12 UTC
-heartbeat: 2026-12-06 16:12 UTC
+heartbeat: 2026-12-06 16:16 UTC
 by: sfd1MAKK
-outputs: (none yet) claude/preview-vs-preview
+outputs: claude/preview-vs-preview 5131e8052 (docs/client/evidence/preview-vs-preview.md §13; lab/resolution-preview/ceiling.py; docs/client/evidence/preview-run/ceiling.txt), b3f9f486c (docs/lines/client.md); nothing built, no PR (the brief names none), nothing merged
 ## Resume
-Claimed 2026-12-06 16:12 UTC. Next: read preview-vs-preview.md §12 and its Fix on claude/preview-vs-preview, compute the ceiling per cell (and at FRAME-PACK-DEFAULT's pack, derived).
+Done 2026-12-06 16:16 UTC. Nothing to resume. PREVIEW-BY-LINK-REVIEW is next (a session that is not sfd1MAKK). To re-derive: python3 lab/resolution-preview/ceiling.py docs/client/evidence/preview-run/rows.jsonl
+## Result
+1. Ceiling (measured rows of PREVIEW-RUN, phone cells): a perfect chooser beats always-the-view only on dbts_b1 (the one volume about 2x a phone) on the fast link (90 Mbit/s): 250 ms first picture, 1.15 s pinned set. LTE: 185 ms first, viewable a tie. LOSS and every other phone cell: nothing (where the level does not apply, the exact frame whole is always slower).
+2. At FRAME-PACK-DEFAULT's faster pack (derived, the host's G 1 measurement applied to these rows): 139 ms and 344 ms on the fast link; LTE first 73 ms, within the A/A; the view fills the set x1.4 (LTE) to x2.2 (LOSS) sooner than the level.
+3. What a phone's page can read at the start (sources verbatim in §13.3): no WebTransport getStats on Chromium; navigator.connection.downlink capped at 10 Mbit/s by Chromium (network_state_notifier.cc kMaxDownlinkKbps) with per-host noise, while the crossover is 45 Mbit/s on this host, ~81 at the faster pack (derived); the first bytes are slow start's; the server's cwnd is slow start's and a server choice is a wire change. None reads the phone's view decode, the other half of the crossover.
+4. Rules costed: view always; static by geometry (wrong on every slow link: ~0.7 s and ~8 s slower on LTE and LOSS, derived); link read at start (no usable reading); switch inside a series (detection ~0.6 s of a 1.36 s fill, derived; mixed previews 9 dB apart).
+5. Verdict (theory, this scope): no link rule; the view stays the first picture on phones. Proposal, not decision (Amendment 23): if the phone round ties or favours the view, the level path is a removal candidate, by a commit.
+6. Phone cell pre-registered (§13.6; local, the owner's phone and a host): dbts_b1, V/V'/R, 12 rounds a link, Wi-Fi near and far, start readings recorded; needs time.mjs over CDP built first.
+7. Fixtures and limits: three DBT volumes of one dataset (one about 2x a phone), one lossy-sourced 512x512 clip; one 4-core cloud container, SwiftShader, headless Chromium 158, userspace relay, screens assumed; the faster pack derived, not timed in these cells; no phone.
+
+For the owner, in plain words. On a phone, a big DBT slice can arrive first either as the AV1 view (a full-size, slightly lossy picture, about a fifth of the bytes) or as the half-size exact picture the HTJ2K file already contains (about a quarter of the bytes). I first asked how much a perfect chooser could ever win. Only one of our volumes is big enough for the half-size picture to apply on a phone, and only on the fast test link does it win: it reached the screen about a quarter of a second sooner and the first fifteen slices about a second sooner, because there the view waits for its decoder rather than the network. Since the view's decode got twice as fast last week, that advantage shrinks to roughly 0.15 s and 0.35 s by my arithmetic, and on the mobile-like and lossy links the view is then clearly the faster one. Choosing by the link would need the phone to know the link's speed before it starts, and it cannot: Chrome hides WebTransport's statistics, caps its own speed estimate at 10 Mbit/s (the deciding point is around 45-80 Mbit/s), and the first bytes of any download come during the slow warm-up. So I recommend no link rule and keeping the view first; the view also looks closer to the final frame (about 9 dB). One phone test is written down to confirm it; if it agrees, the half-size path could be proposed for removal.
