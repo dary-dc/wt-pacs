@@ -291,7 +291,7 @@ read is split into the browser's floor and the flash's rate, both measured on th
 ## 8 · Is a store of decoded frames worth more work? (2026-12-07, theory and a pre-registered protocol)
 
 *Theory, derived and sourced, labelled; nothing built, nothing run. Written 2026-12-07 by the session that will run
-none of it.* The question (the owner, 2026-12-06): could keeping decoded frames on the device save the client's
+none of it. Outside sources fetched 2026-12-07 and quoted verbatim from their pages (Drew et al. 2013 through a fetch tool only, its site refusing a plain download); none is committed.* The question (the owner, 2026-12-06): could keeping decoded frames on the device save the client's
 decoding and its threads and lower latency, enough to deserve a build? §3–§7 answered a narrower one: whether its
 writes keep up with a whole-series fill. Since then the view fills a window, not the series, and REVISIT-COST timed
 what a reader waits for past it. This section re-asks with both.
@@ -304,7 +304,15 @@ what a reader waits for past it. This section re-asks with both.
   256 MiB of decoded frames, 15–16 of `dbts_b1`'s 50 (*derived*, `claude/revisit-cost:docs/client/evidence/revisit-cost.md` §1); a frame let
   go is read from the coded cache and decoded again. (b) **A reopened series**, in a later visit: its window is decoded
   again from the coded cache.
-* **How often (a) happens.** *Sources pending (this row, next commit).*
+* **How often (a) happens.** Often, by the reading sources, but not counted. DBT readers, eye-tracked (11 readers, 8
+  cases): "The overall impression is of many more sawtooth plots as the observer moves back and forth through the
+  stack multiple times." and "On average, radiologists scrolled through 3.8 image slices during a single fixation while
+  reading DBT." (Aizenman et al., J Med Imaging 4(4) 045501, 2017, §3.1.4, §3.1.2); CT readers (24 radiologists, lung
+  nodules): "Drillers restrict eye movements to a small region of the lung while quickly scrolling through depth." and
+  "a scanner might scan down through the lung and then back up rather than being restricted to a single pass" (Drew et
+  al., J Vis 13(10):3, 2013, abstract and §Scanners and drillers). Neither counts reversals or a slice's dwell, so how
+  many revisits pass the window is **not known**: on `dbts_b1` any pass back over more than 15 slices does (*derived*).
+  Fast passes are the common case, which is where the coded cache already holds (next item).
 * **What one revisit costs today**, from the coded cache (*measured*, cloud, `claude/revisit-cost:docs/client/evidence/revisit-cost.md` §2 (at `2e57336ce`),
   `dbts_b1`, 4-vCPU host): one step back past the window waits 269–302 ms at G = 1 and on a G = 8 keyframe, 1 036 ms
   mid-group at G = 8; the cache's read is 1.4–3.8 % of it, the rest decode. A fast scroll back (49 steps, 100 ms each)
@@ -328,7 +336,17 @@ what a reader waits for past it. This section re-asks with both.
   read stream at the class-V floor ~15. A decoded store wins on one frame's latency, and loses a whole window's refill
   unless the phone reads above ~358 MB/s (*derived*). The step in the middle of a group is the one large saving, and it
   exists only because the view codes groups of 8.
-* **Threads and energy.** *Sources pending (this row, next commit).*
+* **Threads and energy.** A read spares a decoder for one frame (one core for ~134 ms on the phone, *measured*
+  decode) and the burst REVISIT-COST saw when a refill hands three decoders at once to three cores. Energy, *sourced*
+  and not on a phone: "hardware video decoders reduce the energy consumption to less than 9% compared to software
+  decoders" (Kränzler et al., arXiv:2402.09001, 2024, abstract; a desktop for software, an ARM board for hardware);
+  "Software decoders win only in 2–6% cases depending on resolution" (Kazantsev and Vatolin, arXiv:2110.06529, 2021,
+  §V, 285 Android devices, by battery per hour). The read's side: "For random and sequential reads, the eMMC power
+  varies from 40 mW for 4 KB IOs to 180 mW for 1 MB IOs" and "Software storage stack consumes up to 200 times more
+  energy when compared to storage hardware" (Li et al., FAST 2014, §5.1 and abstract; a tablet's eMMC, not UFS). So a
+  17 MB read at 250 MB/s is ~12 mJ of the chip (*derived*, 180 mW × 68 ms) plus a stack that can cost far more; a
+  software decode's energy on the phone is unmeasured. **Theory: the sign of the energy difference is not known**;
+  hardware decode is the sourced large lever, an order of magnitude, and it needs no store.
 
 ### 8.2 · What it costs
 
@@ -343,7 +361,12 @@ what a reader waits for past it. This section re-asks with both.
   when the reader moves away from it. The rate that matters is the reader's: a frame must be written before it is let
   go, so the store keeps up while the reader brings in under ~7.5 new slices a second (*derived*). A fast scroll at 10
   a second (REVISIT-COST's) outruns it; frames let go unwritten fall back to the coded cache, no worse than today.
-* **Flash wear.** *Sources pending (this row, next commit).*
+* **Flash wear.** "Modern chips, storing 2–4 logical bits per cell, can only endure 1–3K P/E cycles" and "B = 1.46
+  MiB/s is the maximum average bandwidth level that does not shorten device lifetime" (Zhang et al., MobiSys 2019, §2,
+  §5; a 2015 phone, 88 TiB over two years). That is ~126 GB a day (*derived*); a full pass of `dbts_b1` writes 852 MB
+  decoded, so a reader would need ~150 such series a day to reach it (*derived*). Wear is not the binding cost; it is
+  37× the coded store's, and an origin may use "up to 60% of the total disk space" (web.dev, *Storage for the web*,
+  2024), the quota above.
 * **Code**: a second writer of a different kind (the view's decoded frames, in the view worker, beside the downloader's
   coded one), a second read path in the store, its check, and its quota and refusal handling: the store's rule "the
   cache is the downloader's" (`../design.md`) would have two owners.
@@ -398,7 +421,7 @@ session.
   at slice 25: first picture and window fill; (5) **the fill** from an empty store: first picture and window fill.
 * **Counted**: the waits; D's frames let go unwritten, bytes written, the writer's busy share; the tab's resident
   memory at the end of each movement (M); on the phone, the charge counter over each visit where `dumpsys battery`
-  gives one (sources pending).
+  gives one (`dumpsys battery`'s charge counter where the phone reports it; not checked on the S23), reported, not in the rule.
 * **Rounds**: 12 a host; a round counted only if its C′ − C is within the bound of every cell (0.10, as HELD-WRITES).
 * **Hosts**: the 4-vCPU cloud host first (CPU-bound during a refill: say so), headless Chromium; then the phone
   (*local*: the owner's Galaxy S23, Chrome for Android, the kit's host over `adb reverse`; `lab/devices/README.md`),
