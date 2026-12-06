@@ -1,0 +1,104 @@
+//! Exits 0 when the server on this host finishes a QUIC handshake within the timeout, 1 otherwise. deploy/README.md §Health
+
+use anyhow::{bail, Context, Result};
+use clap::Parser;
+use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
+use rustls::crypto::{ring, verify_tls12_signature, verify_tls13_signature, WebPkiSupportedAlgorithms};
+use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
+use rustls::{DigitallySignedStruct, SignatureScheme};
+use series_server::PROBE_ALPN;
+use std::net::{Ipv4Addr, SocketAddr};
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
+use wtransport::quinn;
+use wtransport::tls::Certificate;
+
+#[derive(Parser)]
+#[command(name = "series-probe")]
+struct Args {
+    #[arg(long, default_value = "4433")]
+    port: u16,
+    /// The certificate the server serves; the probe trusts that leaf and nothing else.
+    #[arg(long)]
+    cert_pem: PathBuf,
+    #[arg(long, default_value = "1500")]
+    timeout_ms: u64,
+}
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() -> std::process::ExitCode {
+    match probe(Args::parse()).await {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(err) => {
+            eprintln!("series-probe: {err:#}");
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
+
+async fn probe(args: Args) -> Result<()> {
+    let leaf = Certificate::load_pemfile(&args.cert_pem).await.context("the server's certificate")?;
+    let provider = Arc::new(ring::default_provider());
+    let verifier = Arc::new(TheServersLeaf { der: leaf.der().to_vec(), algorithms: provider.signature_verification_algorithms });
+    let mut tls = rustls::ClientConfig::builder_with_provider(provider)
+        .with_protocol_versions(&[&rustls::version::TLS13])?
+        .dangerous()
+        .with_custom_certificate_verifier(verifier)
+        .with_no_client_auth();
+    tls.alpn_protocols = vec![PROBE_ALPN.to_vec()];
+    let config = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls)?));
+    let endpoint = quinn::Endpoint::client((Ipv4Addr::UNSPECIFIED, 0).into())?;
+    let server = SocketAddr::from((Ipv4Addr::LOCALHOST, args.port));
+    let handshake = endpoint.connect_with(config, server, "localhost")?;
+    match tokio::time::timeout(Duration::from_millis(args.timeout_ms), handshake).await {
+        Ok(connection) => connection.context("handshake").map(drop),
+        Err(_) => bail!("no handshake in {} ms", args.timeout_ms),
+    }
+}
+
+/// Trusts exactly the certificate the server was started with: the probe checks liveness, not a name or a date.
+#[derive(Debug)]
+struct TheServersLeaf {
+    der: Vec<u8>,
+    algorithms: WebPkiSupportedAlgorithms,
+}
+
+impl ServerCertVerifier for TheServersLeaf {
+    fn verify_server_cert(
+        &self,
+        end_entity: &CertificateDer,
+        _intermediates: &[CertificateDer],
+        _server_name: &ServerName,
+        _ocsp_response: &[u8],
+        _now: UnixTime,
+    ) -> Result<ServerCertVerified, rustls::Error> {
+        if end_entity.as_ref() == self.der {
+            Ok(ServerCertVerified::assertion())
+        } else {
+            Err(rustls::CertificateError::UnknownIssuer.into())
+        }
+    }
+
+    fn verify_tls12_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer,
+        dss: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        verify_tls12_signature(message, cert, dss, &self.algorithms)
+    }
+
+    fn verify_tls13_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer,
+        dss: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        verify_tls13_signature(message, cert, dss, &self.algorithms)
+    }
+
+    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
+        self.algorithms.supported_schemes()
+    }
+}
