@@ -1,0 +1,29 @@
+{
+ "chromium": "158.0.8127.88",
+ "rows": [
+  {
+   "what": "first WebTransport",
+   "result": "open",
+   "ms": 6
+  },
+  {
+   "what": "second WebTransport",
+   "result": "refused: WebTransportError source=session \"Opening handshake failed.\"",
+   "ms": 8
+  },
+  {
+   "what": "WebSocket",
+   "result": "refused: close code 1006 \"\"",
+   "ms": 13
+  },
+  {
+   "what": "third, after the first closed",
+   "result": "open",
+   "ms": 13
+  }
+ ]
+}
+server log, refusals:
+2026-12-06T02:17:57.493232Z  INFO series_server::transport::server: session refused: the admission bound is reached peer=127.0.0.1:52724
+2026-12-06T02:17:57.494724Z  INFO series_server::transport::websocket: WebSocket session refused: the admission bound is reached peer=127.0.0.1:60516
+2026-12-06T02:17:57.505455Z  INFO series_server::transport::websocket: WebSocket session refused: the admission bound is reached peer=127.0.0.1:60522

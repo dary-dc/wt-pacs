@@ -29,7 +29,7 @@ udp_out()  { awk '/^Udp:/ {getline; print $5}' /proc/net/snmp; }
 
 start_server() {
   ./target/release/series-server --port "$PORT" --series "$SERIES" \
-    --max-idle-timeout-ms "$IDLE_MS" >"$SCRATCH/server.log" 2>&1 &
+    --max-idle-timeout-ms "$IDLE_MS" --max-sessions-per-address 100000 >"$SCRATCH/server.log" 2>&1 &
   SERVER_PID=$!
   for _ in $(seq 50); do
     grep -q "listening\|ready\|serving" "$SCRATCH/server.log" 2>/dev/null && break

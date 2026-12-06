@@ -2,6 +2,7 @@
 //! `docs/adr/reject-server-ordering.md`. Per-frame work is [`pipeline::FramePipeline`].
 
 use crate::media::frame_store::FrameStore;
+use crate::transport::admission::{Admission, AdmissionLimits};
 use crate::media::series_tree::{SeriesRefusal, SeriesName, SeriesTree};
 use crate::media::read_path::ReadMode;
 use crate::transport::link::{ControlStream, Link, QuicSend, QuicSession};
@@ -54,6 +55,8 @@ pub struct ServeConfig {
     pub bind: Option<IpAddr>,
     #[command(flatten)]
     pub tuning: TransportTuning,
+    #[command(flatten)]
+    pub admission: AdmissionLimits,
     /// Honour `?ask=frame:N` / `?ask=fill:A-B` in the session URL; `--opening-ask false` turns it off. docs/ARCHITECTURE.md
     #[arg(long, default_value_t = true, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub opening_ask: bool,
@@ -117,8 +120,19 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
             incoming = endpoint.accept() => incoming.context("the QUIC endpoint stopped")?,
             () = &mut stop => break,
         };
+        let peer = incoming.remote_address();
+        if !incoming.remote_address_validated() && sessions.admission.crowded(peer.ip()) {
+            incoming.retry().expect("an Incoming whose address is not validated may retry");
+            continue;
+        }
+        let Some(admitted) = sessions.admission.admit(peer.ip()) else {
+            info!(%peer, "session refused: the admission bound is reached");
+            incoming.refuse();
+            continue;
+        };
         let sessions = sessions.clone();
         tokio::spawn(async move {
+            let _admitted = admitted;
             #[cfg(feature = "lab-levers")]
             if hold {
                 return lab_levers::hold_session(incoming).await;
@@ -144,6 +158,7 @@ pub(super) enum Series {
 #[derive(Clone)]
 pub(super) struct Sessions {
     pub(super) series: Series,
+    pub(super) admission: Admission,
     read_mode: ReadMode,
     mode: StreamMode,
     pub(super) opening_ask: bool,
@@ -166,6 +181,7 @@ impl Sessions {
             });
         let sessions = Sessions {
             series,
+            admission: Admission::new(config.admission),
             read_mode,
             mode: config.mode,
             opening_ask: config.opening_ask,
@@ -551,6 +567,7 @@ mod tests {
                 mode: StreamMode::Shared,
                 bind: Some(IpAddr::V4(std::net::Ipv4Addr::LOCALHOST)),
                 tuning: TransportTuning::default(),
+                admission: AdmissionLimits::default(),
                 opening_ask: false,
                 websocket: false,
                 #[cfg(feature = "lab-levers")]
@@ -741,6 +758,7 @@ mod tests {
     fn plain_sessions(series: &Path) -> Sessions {
         Sessions {
             series: Series::One(Arc::new(FrameStore::open(series).expect("open store"))),
+            admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
             advise_tile_names: false,
             mode: StreamMode::Shared,
@@ -1229,6 +1247,66 @@ mod tests {
         server.join().expect("server thread").expect("server");
     }
 
+    /// **One session past the bound is refused before its handshake, on either carrier**: with one
+    /// place, a second WebTransport dial gets QUIC's `CONNECTION_REFUSED` and a WebSocket's TCP
+    /// connection is closed before TLS; the place is taken again once the first session ends.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn one_session_past_the_bound_is_refused_on_either_carrier() {
+        use tokio::io::AsyncReadExt;
+        let fx = Fixture::new(1);
+        let one = AdmissionLimits { max_sessions: 1, max_sessions_per_address: 1 };
+        let server = tokio::spawn(run_server(ServeConfig { admission: one, websocket: true, ..fx.config() }));
+        against(server, async {
+            let first = dial(fx.port, fx.cert_hash, "").await;
+            let endpoint = client(pinned(fx.cert_hash));
+            let refused = endpoint.connect(format!("https://127.0.0.1:{}/", fx.port));
+            let refused = tokio::time::timeout(Duration::from_secs(5), refused).await.expect("no answer");
+            assert!(
+                matches!(&refused, Err(wtransport::error::ConnectingError::ConnectionError(
+                    wtransport::error::ConnectionError::ConnectionClosed(close))) if close.to_string().contains("refused")),
+                "a dial past the bound got {refused:?}"
+            );
+            let mut tcp = connect_tcp(fx.port).await;
+            let read = tokio::time::timeout(Duration::from_secs(5), tcp.read(&mut [0; 1])).await.expect("the TCP connection stayed open");
+            assert!(matches!(read, Ok(0) | Err(_)), "a WebSocket past the bound read {read:?}");
+            first.close(VarInt::from_u32(0), b"");
+            dial(fx.port, fx.cert_hash, "").await;
+        })
+        .await;
+    }
+
+    /// **Initials from addresses nobody has proved cannot lock out an honest dial**: four silent
+    /// dials, each one Initial forwarded from its own address and nothing after, fill a bound of
+    /// four places while their handshakes wait out the idle timeout; an honest dial still opens.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn silent_initials_do_not_lock_out_an_honest_dial() {
+        let fx = Fixture::new(1);
+        let places = 4;
+        let limits = AdmissionLimits { max_sessions: places, max_sessions_per_address: 64 };
+        let hold = TransportTuning { max_idle_timeout_ms: Some(10_000), ..TransportTuning::default() };
+        let server = tokio::spawn(run_server(ServeConfig { admission: limits, tuning: hold, ..fx.config() }));
+        against(server, async {
+            drop(dial(fx.port, fx.cert_hash, "").await);
+            let server: SocketAddr = format!("127.0.0.1:{}", fx.port).parse().expect("address");
+            let mut silent = Vec::new();
+            for k in 0..places {
+                let relay = tokio::net::UdpSocket::bind(format!("127.0.0.{}:0", 10 + k)).await.expect("relay");
+                let quic = quinn_client(&pinned(fx.cert_hash), None);
+                let dialling = quic.connect(relay.local_addr().expect("relay address"), "localhost").expect("connect");
+                let mut initial = vec![0u8; 2048];
+                let (n, _) = relay.recv_from(&mut initial).await.expect("the client's Initial");
+                relay.send_to(&initial[..n], server).await.expect("forward");
+                silent.push((relay, quic, dialling));
+            }
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            let endpoint = client(pinned(fx.cert_hash));
+            let honest = endpoint.connect(format!("https://127.0.0.1:{}/", fx.port));
+            let honest = tokio::time::timeout(Duration::from_secs(5), honest).await.expect("no answer");
+            assert!(honest.is_ok(), "silent Initials locked out an honest dial: {:?}", honest.err());
+        })
+        .await;
+    }
+
     /// **Under `--root` a session is served the series its URL names, or accepted and closed with
     /// the refusal's code and reason**, which a page can read and an HTTP status is not.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1512,6 +1590,7 @@ mod tests {
         let (tx, rows) = std::sync::mpsc::sync_channel(64);
         let sessions = Sessions {
             series: Series::One(Arc::new(FrameStore::open(&fx.series).expect("open store"))),
+            admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
             advise_tile_names: false,
             mode: StreamMode::Shared,
@@ -2052,7 +2131,9 @@ mod tests {
     async fn the_half_rtt_flight_fits_what_a_client_keeps_undecrypted() {
         const DIALS: usize = 40;
         let fx = Fixture::new(1);
-        let server = tokio::spawn(run_server(fx.config()));
+        // Each relayed dial's session is held to the idle timeout; crowded, the server would answer with a Retry.
+        let uncrowded = AdmissionLimits { max_sessions_per_address: 4 * DIALS, ..AdmissionLimits::default() };
+        let server = tokio::spawn(run_server(ServeConfig { admission: uncrowded, ..fx.config() }));
         until_bound(fx.port, Duration::from_secs(5)).await;
         let mut flights = Vec::new();
         for _ in 0..DIALS {
