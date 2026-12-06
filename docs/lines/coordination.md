@@ -121,6 +121,8 @@ later; (c) no eviction from the device's store either (a full store keeps the se
 The fix writes on these answers, marked provisional. Also open, not urgent: the general archive
   policy (Amendment 1); the ~100 remaining rows of `docs/reviews-2026-11-27.md` §1 on `claude/reviews-2026-11-28`,
   for after this release, page by page.
+  2026-12-06: checked line by line (row RECOMMENDED-ROWS-BRIEF, `docs/queue/RECOMMENDED-ROWS-BRIEF.md`): Amendment 1 had
+  answered them; 10 answered items no row carries, and the owner's 15, are listed there.
 * Not this session's: the box's domain and certificate (WebTransport needs a secure page; the dev certificate is
   pinned by hash and lasts 10 days).
 
