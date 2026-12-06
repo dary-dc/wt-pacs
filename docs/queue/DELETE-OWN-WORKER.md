@@ -1,8 +1,14 @@
 state: started
 started: 2026-12-06 08:28 UTC
-heartbeat: 2026-12-06 08:28 UTC
+heartbeat: 2026-12-06 08:47 UTC
 by: CPJL59WH
-outputs: claude/delete-own-worker (not yet pushed)
+outputs: claude/delete-own-worker 26ca7da89 (probe commit, not merged)
 ## Resume
-Claimed 2026-12-06 08:28 UTC. Next: read V0-INVENTORY.md section 2 candidate 3, branch claude/delete-own-worker from origin/claude/release-2026-12-04, delete the candidate, run scripts/gate.sh.
+Done: 26ca7da89 on claude/delete-own-worker (from claude/release-2026-12-04 abc59e2c7): consumer.js takes its downloader only as `port`
+(no `new Worker`, no `worker` option, no onerror, no #watchPage/#triggers); contract rigs, unit tests and 13 lab pages pass a Worker
+as `port`; consumer.test.mjs's "a worker that does not load" removed (view.js owns that failure). Before the edit, consumer.test.mjs
+failed (TypeError at the first connect without a port; the isolation check). Node tests pass after.
+Running: gate prerequisites (scratch setup.sh: dockerd, wasm-pack, playwright 1.56.1 symlinks, openjph, xxh3, venv, meson,
+transport wasm build, ingest/tools.sh), then `PLAYWRIGHT_BROWSERS_PATH=/root/pwb PYTHON=.venv/bin/python scripts/gate.sh`.
+Next: the gate's result; mutate the rewritten isolation check; the evidence page and docs/lines; result.
 ## Result
