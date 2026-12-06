@@ -1,0 +1,10 @@
+--- lab/page-open/manifest-preload.mjs
++++ lab/page-open/manifest-preload-stale.mjs
+@@ -103,6 +103,7 @@
+   if (!page.includes(after)) throw new Error("index.html preloads no viewer.js");
+   fs.writeFileSync(html, arm === "preload" ? page.replace(after, `${after}\n${PRELOAD}`) : page);
+   execFileSync("bash", ["-c", `find ${site}/client ${site}/lab -exec touch -h -d '-2 hours' {} +`]);
++  if (process.env.STALE) execFileSync("touch", ["-d", "+1 day", path.join(site, "client/decode/wasm/build/manifest.sha256")]);
+ }
+ // The template's maps once, its server block once an arm.
+ const template = fs.readFileSync(path.join(ROOT, "deploy/nginx/wt-pacs.conf.template"), "utf8")

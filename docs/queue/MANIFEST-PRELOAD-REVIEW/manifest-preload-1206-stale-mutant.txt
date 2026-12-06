@@ -1,0 +1,31 @@
+the dialling link: https://127.0.0.1:36441/?series=s1-q8-g8&port=33525&n=24&size=512x512&bits=12&lossy=8.8.10.12&fp=75516702e2b47045
+rtt=40 preload round 0: VOID, the relay was late
+rtt=80 preload round 4: VOID, the relay was late
+rtt=160 preload round 4: VOID, the relay was late
+MUTANT (the preload without crossorigin) rounds 8, rtts 40,80,160, 3 visits VOID, 0 failed
+cold visit: manifest entries a page, median today 1, preload 2
+  connect: slope today 3.00 rt, preload 2.90 rt, saving 0.09 rt
+    40 ms: today − preload median -14.0 ms, preload earlier in 3 of 7 paired rounds
+    80 ms: today − preload median -3.6 ms, preload earlier in 3 of 7 paired rounds
+    160 ms: today − preload median -1.4 ms, preload earlier in 3 of 7 paired rounds
+  lastByte: slope today 9.28 rt, preload 9.19 rt, saving 0.08 rt
+    40 ms: today − preload median -18.0 ms, preload earlier in 3 of 7 paired rounds
+    80 ms: today − preload median -0.9 ms, preload earlier in 3 of 7 paired rounds
+    160 ms: today − preload median -1.7 ms, preload earlier in 2 of 7 paired rounds
+  shown: slope today 8.97 rt, preload 8.92 rt, saving 0.05 rt
+    40 ms: today − preload median -9.5 ms, preload earlier in 3 of 7 paired rounds
+    80 ms: today − preload median -1.3 ms, preload earlier in 3 of 7 paired rounds
+    160 ms: today − preload median 9.9 ms, preload earlier in 5 of 7 paired rounds
+second visit: manifest entries a page, median today 1, preload 2
+  connect: slope today 1.98 rt, preload 2.97 rt, saving -0.99 rt
+    40 ms: today − preload median -17.8 ms, preload earlier in 0 of 7 paired rounds
+    80 ms: today − preload median -41.0 ms, preload earlier in 0 of 7 paired rounds
+    160 ms: today − preload median -134.1 ms, preload earlier in 0 of 7 paired rounds
+  lastByte: slope today 6.24 rt, preload 7.28 rt, saving -1.04 rt
+    40 ms: today − preload median -15.4 ms, preload earlier in 0 of 7 paired rounds
+    80 ms: today − preload median -38.6 ms, preload earlier in 0 of 7 paired rounds
+    160 ms: today − preload median -136.5 ms, preload earlier in 0 of 7 paired rounds
+  shown: slope today 6.17 rt, preload 7.24 rt, saving -1.07 rt
+    40 ms: today − preload median -23.9 ms, preload earlier in 0 of 7 paired rounds
+    80 ms: today − preload median -26.4 ms, preload earlier in 0 of 7 paired rounds
+    160 ms: today − preload median -140.5 ms, preload earlier in 0 of 7 paired rounds
