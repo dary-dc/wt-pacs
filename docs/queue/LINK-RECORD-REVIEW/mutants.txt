@@ -1,0 +1,39 @@
+== M2 visit_of: the length check removed
+-    let uuid = id.len() == 36 && id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-');
++    let uuid = id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-');
+transport::server::tests::a_visit_is_taken_only_as_a_uuid --- FAILED
+thread 'transport::server::tests::a_visit_is_taken_only_as_a_uuid' (6340) panicked at server/src/transport/server.rs:1040:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.09s
+error: test failed, to rerun pass `-p series-server --lib`
+== M3 visit_of: the character check removed
+-    let uuid = id.len() == 36 && id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-');
++    let uuid = id.len() == 36 && true;
+transport::server::tests::a_visit_is_taken_only_as_a_uuid --- FAILED
+thread 'transport::server::tests::a_visit_is_taken_only_as_a_uuid' (7316) panicked at server/src/transport/server.rs:1040:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.09s
+error: test failed, to rerun pass `-p series-server --lib`
+== baseline
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+== M4 followTransportFile: the page's query not carried to the file's address
+-    const url = wt_url && !wt_url.includes("?") ? wt_url + new URL(dial.url).search : wt_url;
++    const url = wt_url;
+exit 0
+== M5 dialUrl: names the visit whoever turned telemetry on
+-export const dialUrl = (url, visit, by) => (by === "address" ? `${url}${url.includes("?") ? "&" : "?"}visit=${visit}` : url);
++export const dialUrl = (url, visit, by) => (true ? `${url}${url.includes("?") ? "&" : "?"}visit=${visit}` : url);
+exit 1
+not ok 2 - the session URL names the visit when the address turned telemetry on, and only then
+  failureType: 'testCodeFailure'
+# fail 1
+== M4 again, through the browser contract (client/contract/run_browser.sh)
+-    const url = wt_url && !wt_url.includes("?") ? wt_url + new URL(dial.url).search : wt_url;
++    const url = wt_url;
+exit 1
+  FAIL: restart: the re-dial keeps the page's visit on the file's URL (https://restarted.invalid/?ask=fill:2-5)
+dispatch over ts: 783/784 checks passed through the downloader
+contract over ts: 58/58 checks passed through the downloader
+contract over wasm: 58/58 checks passed through the downloader
+  FAIL: restart: the re-dial keeps the page's visit on the file's URL (https://restarted.invalid/?ask=fill:2-5)
+dispatch over wasm: 101/102 checks passed through the downloader
