@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-06 (ultrasound's element playback: the direction; ELEMENT-STEP's steps); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-06 (ultrasound's element playback: the direction; its steps; HEVC and H.264 beside AV1); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -28,6 +28,11 @@ measured, and every result names its fixtures.
   decodes from the key frame, forward too, so G 16 puts about 1 in 5 steps a refresh later; the loop's wrap costs nothing a
   frame callback sees ([`../video-containers/evidence/element-step.md`](../video-containers/evidence/element-step.md); probe and
   rows in `lab/element/`).
+  *2026-12-06 (HEVC and H.264 beside AV1, measured on `uscine_crc1`–`3`, 8-bit 4:2:0 neutral chroma, G 8, low delay, fixed
+  quantizer, `aomenc` 3.15.1, `libx265` 3.5, `libx264`):* at the PSNR AV1 reaches at Q 8, 16 and 24, HEVC needs 1–6 % more
+  bytes and H.264 10–21 % more, at either effort; DICOM has HEVC and H.264 transfer syntaxes (4:2:0 YBR_PARTIAL, 8-bit) and
+  none for AV1; Chrome decodes HEVC only in hardware; the iPhone decodes AV1 only from the 15 Pro. Informs the AV1 direction,
+  does not reopen it ([`../video-containers/evidence/hevc-and-h264-beside-av1.md`](../video-containers/evidence/hevc-and-h264-beside-av1.md)).
   *2026-12-06, the fragmenting:* the client's, from the envelope, provisional
   ([`../video-containers/evidence/fmp4-wt.md`](../video-containers/evidence/fmp4-wt.md), headless, one clip), its review owed;
   `lab/element/fmp4/` holds the writer protocol B's page can reuse.

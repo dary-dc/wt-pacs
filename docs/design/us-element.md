@@ -69,6 +69,9 @@ fail. The view coded today is 4:0:0, which the S23's hardware refused at flush (
   (https://dicom.nema.org/medical/dicom/current/output/chtml/part06/chapter_A.html). For HEVC PS3.5 §8.2.11 requires
   "Photometric Interpretation (0028,0004) shall be YBR_PARTIAL_420"
   (https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.11.html).
+  HEVC and H.264 beside AV1 (**measured**, three sound liver clips, G 8, low delay): 1–6 % and 10–21 % more bytes at
+  equal PSNR; their hardware reach, licences and DICOM terms in
+  [`hevc-and-h264-beside-av1.md`](../video-containers/evidence/hevc-and-h264-beside-av1.md). The direction stays AV1.
 * Decoders agree: "When film_grain_params_present is equal to 0, decoders shall produce output frames that are identical in
   all respects and have the same output order as those produced by the decoding process specified herein." (AV1 §7.2,
   https://aomediacodec.github.io/av1-spec/). The ingest's lossy settings pass `--denoise-noise-level=0`, so no grain
