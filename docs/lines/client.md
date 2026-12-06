@@ -36,6 +36,12 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   loaded the TypeScript client whatever client the host's transport file names; fixed 2026-12-05: the list writes dialling links only for
   the TypeScript client, and a kept one is refused by name once the file names another (`open-dial-first.md` §1); the device's cache key
   tested. Owed: the fix's review, then the owner's word.
+* **The decoder manifest preloaded with the page** (2026-12-06, `claude/manifest-preload` from `claude/release-2026-12-07`
+  `972b5fe3b`): `index.html` preloads `decode/wasm/build/manifest.sha256`, which the dial waited for once `viewer.js` ran;
+  a cold direct open of a dialling link dials and paints frame 0 about one round trip sooner (0.96 to 1.11 rt, an A/A
+  tie, the second visit a tie), *measured*, its cell and scope in
+  [`../client/evidence/manifest-preload.md`](../client/evidence/manifest-preload.md); pinned by `list.test.mjs`. Owed: its
+  review; then for the next release.
 * **The phone's screen, corrected with a hand on the phone** (2026-12-04, `claude/list-phone` on
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
   rules are in [`../../client/README.md`](../../client/README.md) §The viewer:

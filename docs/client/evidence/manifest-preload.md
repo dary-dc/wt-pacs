@@ -110,3 +110,23 @@ trip. Rows: [`-mutant.jsonl`](../../../lab/page-open/rows/manifest-preload-1206-
 **Run 2, registered here after the mutant and before it ran: an A/A.** `AA=1` serves both arms today's page (the
 preload arm's copy gains an empty line), 8 rounds, the same cell otherwise. It must tie on every milestone by the rule;
 if it does, the two `server` blocks favour neither arm and run 1's saving is the page's difference, the early request.
+
+**Run 2, the A/A, 2026-12-06 14:41–14:46 UTC, `9e2489efa`** (8 rounds; 1 of 48 visits `VOID`, 8, 8 and 7 paired): it
+**ties** on every milestone of both visits, slopes within 0.20 rt (cold: 2.92 against 3.01 to the dial, 9.18 against
+9.31 to the last byte, 9.00 against 9.20 to the paint), the paired sign at 40 ms under 80 % (3 to 6 of 7–8). The two
+`server` blocks favour neither arm. Rows: [`-aa.jsonl`](../../../lab/page-open/rows/manifest-preload-1206-aa.jsonl),
+[`.txt`](../../../lab/page-open/rows/manifest-preload-1206-aa.txt).
+
+**Verdict, by the rule.** On a cold direct open of a dialling link the preload **saves round trips**: 0.96 to the dial's
+start, 0.98 to frame 0's last byte and 1.11 to its paint (threshold 0.5), and a fixed time at 40 ms (one sign in 10 of
+10 rounds to the dial, 9 of 10 to the last byte; 7 of 10 to the paint, under 80 %). Theory said one round trip (§2). On
+the second visit it **ties** (slopes within 0.15), so no cost; the dial's start leans 2–7 ms its way, which the A/A
+shows too. The mutant's miss (above) places the saving in the request's early start, which an unmatched preload keeps
+while the file is fresh; the A/A places it in the page. So the line is in `index.html`, adopted with no regression,
+and `list.test.mjs` pins it with its `crossorigin` (killed by dropping the attribute). **Scope**: headless Chromium in a
+4-core cloud container; one synthetic study, 24 frames of 512×512 at Q 8 in groups of 8; the deploy's nginx, TLS and
+HTTP/2, a certificate trusted by key; 100 Mbit/s with no loss at 40–160 ms; a dialling link opened directly, the lab
+hook's 14 modules warm (seven of them the client's), the code aged two hours; the downloader's cache off. Not measured:
+a phone, a lossy or slow link, a link that is not a dialling link (theory: the same round trip), an open from the list
+(theory: a tie, the list having fetched the manifest), code fetched for the first time with no hook warm (theory: the
+same round trip, the graph's levels before it unchanged), a CA-issued chain.
