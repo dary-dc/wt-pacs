@@ -288,8 +288,10 @@ counted cell, A at its best within 0.92–1.33, so **no counted stage is over 1.
   in, then a second session ended 30 s later, at the relay's idle timeout. *Mechanism, from the code*: the downloader re-dials a
   session that has sent no byte for 3 s while frames are owed (`client/transport/downloader.js`, `deadlines.stallMs`),
   which 1 % loss does at this rate; in the lab's C that session is the shared one, and `one-session.ts` neither re-dials it
-  for both nor re-attaches the guest's `BroadcastChannel`, which `gone` has closed. **The lab build's fault, not C's**: a
-  product C must re-dial one session for both series. The 103 Mbit/s loss cell was skipped for the same reason, so the
+  for both nor re-attaches the guest's `BroadcastChannel`, which `gone` has closed. *Corrected 2026-12-06 by EXACT-RACE-C-REDIAL*:
+  the owner did re-dial and the guest's downloader can re-attach; the faults were the exact bytes not counting against the
+  view's stall, a cut stream read as a truncated frame, and the relay's idle exact backend (§The re-dial). **The lab build's
+  fault, not C's**: a product C must re-dial one session for both series. The 103 Mbit/s loss cell was skipped for the same reason, so the
   page's refutation (1), one window taking the view's losses, is **not tested**. The A arms' loads of the three rounds
   stand, 11 of 12 (rounds 0–2; `base`'s load at rest in round 2 and every later row are this session stopping the runner).
 
@@ -347,3 +349,56 @@ This is not yet a decision. The fair-race rule written before the run asks C to 
 download, and it does not on the second press. And the case where theory says C could lose, a link that drops packets, could
 not be measured: the test version of C breaks when the page reconnects after a stall, which such a link causes. That is a
 fault of the test build, not of the design, and fixing it is the next step before a decision.
+
+## The re-dial (EXACT-RACE-C-REDIAL, 2026-12-06)
+
+The lab C made to survive the downloader's re-dial, the product untouched; no race rows. Fixtures: `dbts_b1` and its view at
+Q 8 G 1, one 4-core cloud container, headless Chromium, arm `Cpause`, one round (a load during and a load at rest, two presses
+each).
+
+**What failed, read from the page** (*measured*, one 1 % loss round run again with a log line at each owner and guest event and
+at the downloader's stall, resume and failed ask; that instrumentation is not committed). Three faults, each the lab's:
+
+1. **The view's stall watch re-dialled the one session under a slow exact frame.** During the press the view's asks wait behind
+   the ranked exact stream; the exact stream's bytes went to the guest without touching the owner's last-byte time, so the
+   view saw 3 s of silence (`downloader.js` `deadlines.stallMs`) and re-dialled. Under 1 % loss the exact frame takes longer
+   than that, so every press re-dialled and lost its frame, here at 1 159 400 of 2 189 112 bytes. In A the view's session is
+   its own, and its re-dial costs the exact frame nothing.
+2. **A stream cut by the closing session reached the guest as a clean end**, so its frame failed as *truncated*, before the
+   guest heard the session close; the downloader takes a truncated frame as lost for good (`lost()` sees no closure) and
+   never asked it again. The product's session lets a cut stream fail nothing and names the owed frames at the closure.
+3. **The relay's connection to the exact server idled out after 30 s with no exact traffic** (quinn's default idle timeout)
+   and ended the browser's session with it: a 20 s fill under loss and a press at rest pass 30 s. One session never idles
+   while the other series moves.
+
+**The fix** (`5db00ab6b`): the owner marks its last byte on every exact chunk too (a product C has one session and one
+silence); the owner tells the guest a stream was `cut`, and the guest errors it, so the closure fails the frame and the
+downloader resumes, re-attaches the guest to the re-dialled owner and asks the frame again; the owner tells its closure once
+(the second `postMessage` on a closed channel was the page error of every failed load); the relay keeps both backend
+connections alive every 5 s. `lab/exact-levers/run.mjs` gains `--freeze MS` (the relay stopped with SIGSTOP from the first
+press for MS, past the 3 s stall: a forced re-dial) and `--relay-log FILE` (the relay's stderr and the page's console).
+
+**Shown** (*measured*, every exact frame exact, no page error; press to *✓ Lossless*, ms):
+
+| load | link | press 1 | press 2 | re-dial seen |
+| --- | --- | ---: | ---: | --- |
+| during | loopback, `--freeze 4000` | 4238 | 339 | the owner's: the relay logs the first session closed by the page; the press waited out the freeze |
+| rest | loopback, `--freeze 4000` | 4145 | 129 | the guest's alone (the view owed nothing): its downloader re-dialled onto the live owner and asked again |
+| during | 18 Mbit/s, 46 ms, 20 ms queue, 1 % iid loss | 6149 | 6769 | none: with fault 1 fixed the session did not stall |
+| rest | the same | 6634 | 6948 | none |
+
+Rows `rows/redial-loopback-1206.*` and `rows/redial-loss1-1206.*` (the `.log` the relay's and the page's lines). Before the fix,
+the same loopback freeze survived (the owner's re-dial carried both on a link with no loss) and the 1 % loss round failed both
+loads, as EXACT-RACE-RUN's three rounds did. In the diagnostic round with the fix, a re-dial under loss (fault 3, before the
+keep-alive) re-attached the guest 0.8 s after the owner's dial and its owed ask was answered on the new session.
+
+**Not shown, and not claimed**: any comparison with A under loss (one round, not interleaved, no `base`: EXACT-RACE-LOSS's);
+the guest's re-dial while the owner lives leaves the old exact stream's tail to a guest that never saw its start (it passed
+here, its mechanism not examined; a product C has no guest); the 103 Mbit/s loss cell; a phone.
+
+In plain words, for the owner: the test version of the shared line broke on a lossy link for three reasons of its own, none of
+them the design's. The page took the lossless frame's traffic for silence on the view and reconnected in the middle of it; a
+reconnection then made the half-received frame look broken for good instead of asking for it again; and the test relay let its
+quiet line to the lossless server time out after 30 s, closing everything. With those fixed, a forced reconnection and a lossy
+link both delivered every lossless frame. The lossy link is slow for this test (6 to 7 s a press here, from one round); whether
+it is slower or faster than today's design is the next row's question, measured fairly.
