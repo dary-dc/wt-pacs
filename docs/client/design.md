@@ -33,7 +33,7 @@ exact series: a second downloader, one decoder, no fill ── the exact frame �
 
 Built on `claude/unified-client`: both views, the pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal,
 the label and the exact frame on request. The cache of coded frames, in the downloader, on by default (2026-12-01). Behind a lab setting only: the ring of slots,
-transferred buffers, the frame clocks; each one's status:
+shared frames (`pixels: "shared"`; transferred frames are the default), the frame clocks; each one's status:
 [`evidence/speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md). Native has the same modules
 on threads ([`../native/README.md`](../native/README.md) §Built). The page's code: [`../../client/README.md`](../../client/README.md).
 
@@ -263,10 +263,12 @@ owner's: an ask during a fill ([`ask-during-a-fill.md`](evidence/ask-during-a-fi
 `viewWorkerAfterDownloader`.
 
 **Settings awaiting the owner** ([`speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md),
-*Waiting on the owner*): `pixels: "transfer"` ([`transferred-buffer-per-frame.md`](evidence/transferred-buffer-per-frame.md)).
-Transferred frames are the default since 2026-12-03 and `pixels: "shared"` the lab's old arm
-([`navigation-memory.md`](evidence/navigation-memory.md) §7); at 4× on Chromium a tie on a series held whole and
-unresolved past the window (fill +10 %, its A/A drifting 5 %); Firefox and a phone not run (§Cell T at 4×, 2026-12-06).
+*Waiting on the owner*): transferred frames against `pixels: "shared"`
+([`transferred-buffer-per-frame.md`](evidence/transferred-buffer-per-frame.md)). Transferred frames are the default since
+2026-12-03 and `pixels: "shared"` the lab's old arm ([`navigation-memory.md`](evidence/navigation-memory.md) §7); at 4× on
+Chromium (per-thread caps) a tie on a series held whole, and past the window **a regression of the fill by the rule**:
+`transfer`/`shared` 1.106 on `dbts_b1`, about 4–6 % pooled over 18 rounds against an A/A gap of the same order, the first
+picture no slower; whether the default changes is the owner's; Firefox and a phone not run (§Cell T at 4×, 2026-12-06).
 
 **Settings removed 2026-12-01** (the owner's yes to `simplify-fable.md` §6.5 lines 4–6, Amendment 2 of the week's
 queue; the last commit holding each is `014822c5e`, and the lab's levers refuse their names): the ask-order settings
