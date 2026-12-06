@@ -22,6 +22,12 @@ MATRIX = {
 # Largest volume of each system in the dataset (FIXTURES.md), its bits a pixel assumed from its system's fixtures.
 LARGEST = {"dbts_a_max": ((2761, 1215), "a"), "dbts_b_max": ((4096, 3328), "b"), "dbts_c_max": ((2971, 1833), "c")}
 
+# Reconstructed-plane matrices (rows, columns) in vendors' technical evaluations, section 14.1; bits a pixel not known.
+VENDORS = {
+    "3Dimensions 18x24": (3328, 2560), "Selenia Dimensions large": (4096, 3328), "Pristina": (2850, 2394),
+    "Revelation": (3584, 2816), "Inspiration, up to": (3480, 2728), "Clarity 3D": (3138, 2445),
+}
+
 SCREENS = {"phone 1080x2100": (2100, 1080), "desktop 1920x1080": (1080, 1920), "desktop 2560x1440": (1440, 2560)}
 
 # ms a megapixel, one decoder; n decoders share a fill. Labels and sources: section 14.2.
@@ -57,18 +63,18 @@ def shares():
     return {s: dict(mp=mp[s], bits=8 * lossless[s] / (mp[s] * 1e6), v1=view[s][1], v8=view[s][8]) for s in view}
 
 
-def wire(bytes_, g):
+def wire(bytes_, g, rtt):
     rate = 8 * bytes_ / (g * 1e6)
-    start = RTT * math.log2(1 + bytes_ / SLOW_START_WINDOW)
+    start = rtt * math.log2(1 + bytes_ / SLOW_START_WINDOW)
     return max(rate, start)
 
 
-def first(vol, dec, g, level):
+def first(vol, dec, g, level, rtt=RTT):
     p = vol["mp"]
     b = vol["bits"] * p * 1e6 / 8
-    v = wire(vol["v1"] * b, g) + (FIXED_MS + dec["view"] * p) / 1e3
+    v = wire(vol["v1"] * b, g, rtt) + (FIXED_MS + dec["view"] * p) / 1e3
     share, decode = (LEVEL1[1], dec["exact"] / 4) if level else (1.0, dec["exact"])
-    r = RTT + wire(share * b, g) + (FIXED_MS + decode * p) / 1e3
+    r = rtt + wire(share * b, g, rtt) + (FIXED_MS + decode * p) / 1e3
     return v, r
 
 
@@ -86,6 +92,7 @@ def main():
     print("\n## Shrink and level per screen (R applies at shrink >= 2; level 2 at >= 4, not built)")
     rows = {s: MATRIX[s] for s in vols if MATRIX[s]}
     rows.update({s: m for s, (m, _) in LARGEST.items()})
+    rows.update(VENDORS)
     applies = collections.defaultdict(list)
     for s, (h, w) in sorted(rows.items()):
         cells = []
@@ -95,7 +102,7 @@ def main():
             cells.append(f"{name}: {shrink:.2f} L{level}")
             if level:
                 applies[name].append(s)
-        print(f"{s:14s} {h}x{w}  " + " | ".join(cells))
+        print(f"{s:26s} {h}x{w}  " + " | ".join(cells))
     print("\n## Fill crossovers, Mbit/s (G_V: V decode-bound above; G_R: R's fill beats V's above), per decode profile")
     for s in sorted(vols):
         for name, dec in DECODE.items():
@@ -107,10 +114,15 @@ def main():
             if not MATRIX.get(s):
                 continue
             level = s in applies[screen]
-            for name in ("host, faster pack", "phone, software warm", "phone, hardware as declared"):
+            profiles = ("phone, software warm", "phone, hardware as declared") if "phone" in screen else ("host, faster pack",)
+            for name in profiles:
                 ratios = " ".join(f"{r / v:4.2f}" for v, r in (first(vols[s], DECODE[name], g, level) for g in LINKS))
                 print(f"{screen:18s} {s:14s} {'R' if level else 'E'} {name:30s} {ratios}")
     print("   links, Mbit/s:", LINKS)
+    print("\n## First picture R/V on dbts_b1, phone software warm, by round trip (ms)")
+    for rtt in (0.005, 0.020, 0.060):
+        cells = (first(vols["dbts_b1"], DECODE["phone, software warm"], g, True, rtt) for g in LINKS)
+        print(f"RTT {rtt * 1e3:3.0f}  " + " ".join(f"{r / v:4.2f}" for v, r in cells))
     print("\n## Sensitivity of G_R (fill) about dbts_b1, phone software (measured fill): each input across its range")
     b1 = vols["dbts_b1"]
     base = fill_crossovers(b1, DECODE["phone, software (measured fill)"], LEVEL1[1])[1]

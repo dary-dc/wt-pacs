@@ -941,6 +941,143 @@ CDP=http://127.0.0.1:9222 DIAL=<the laptop's Wi-Fi address> node lab/resolution-
   The options after `time.mjs` are the ones the build adds (*assumed*); the build states them.
 * **Fixtures and limits, said in its result**: one phone, one volume of one dataset, the owner's links, no reader.
 
+## 14 · The model generalized: where the view or the level gives the first picture and the fill (theory)
+
+*2026-12-06, PREVIEW-MODEL-GENERAL (`claude/work-ledger:docs/queue/PREVIEW-MODEL-GENERAL.md`), a session that wrote none of
+§1–§13. Theory only: nothing built, nothing run. §13's model (time = bytes ÷ rate + decode, §5) with each input taken across
+the range a product meets. Labels: **source** (quoted), **measured** (by the row named, not here), **derived** (arithmetic,
+`lab/resolution-preview/general.py`, its output `general.txt` beside it), **assumed**, **theory**.*
+
+**The owner's point.** Three volumes of one dataset cannot decide the first picture. So the question is put the other way:
+for which frame sizes, bit depths, screens, decoders and links does V win, and which input moves the boundary most?
+
+### 14.1 The inputs, each sourced
+
+**DBT plane matrices by vendor** (*source*: the NHS Breast Screening Programme's technical evaluations and two
+conformance statements; full quotes and URLs in the row's status file). Reconstructed planes at 1 mm:
+
+| system | plane matrix (columns × rows) | pixel | bits stored | planes at 60 mm | quote |
+| --- | --- | --- | --- | --- | --- |
+| Hologic 3Dimensions, 18 × 24 paddle | 2560 × 3328 | 70 µm | 10 of 16 | 66 | "Planes 2560x3328 66 1120"; conformance statement RD-04751: "Bits Stored (0028,0101) 10" |
+| Hologic Selenia Dimensions | small 2560 × 3328, large 3328 × 4096 | ~100 µm | 10 of 16 | CBT + 5 | "Pixel array Small: 2560 x 3328 Large: 3328 x 4096" |
+| GE Senographe Pristina | 2394 × 2850 | 100 µm | not found | 145 at 0.5 mm, or 61 at 1 mm | "Planes 2394x2850 145 1900" |
+| Siemens Mammomat Revelation | 2816 × 3584 | 85 µm | "14" or "12" (a table shared across image types) | 61 | "Planes 2816x3584 61 821" |
+| Siemens Mammomat Inspiration | up to 2728 × 3480 | 85 µm (*derived*) | not found | CBT + 1 | "2728 x 3480* … 61 for 60 mm thickness" |
+| Planmed Clarity 3D | 2445 × 3138 | 95 or 140 µm | not found | CBT + 3 | "Pixel array: 2445 x 3138" |
+| Fujifilm Amulet Innovality | not found | 100 µm | not found | CBT + 5 | "100µm in ST and HR reconstructed focal planes" |
+
+These are a large paddle's matrices. The stored matrix follows the paddle and the mode (Revelation's conformance
+statement: "Rows … Paddle and mode specific"); the dataset's own volumes show it, 662 × 2227 to 3328 × 4096 across three
+systems (`docs/FIXTURES.md`, *source*). So a vendor's name does not fix a series' size.
+
+**Screens** (*source*). Phones: StatCounter's mobile table is in CSS pixels ("414x896 12.29%", "360x800 9.19%", November
+2026); the device pixels behind them are about 1080 wide ("Samsung S24 … 1080 x 2340 … 3.0", "Samsung Galaxy A55 … 1080 x
+2340 … 2.625", "Google Pixel 8 … 1080 x 2400 … 2.625", yesviz.com/viewport). §2's 1080 × 2100 canvas stands (*assumed*: the
+browser's bars). Desktops: "1920x1080: 32.21%" (StatCounter desktop, November 2026), and 2560 × 1440 as a larger one
+(*assumed*); one viewport filling the screen (two side by side would halve the width).
+
+**Shares** (*measured*, `lab/av1/profiles/results/`, the 19 DBT volumes of the fixtures). The exact frame's bits a pixel,
+*c*: 2.02–3.97 on the 10-bit volumes (system B and `dbt10_*`), 3.34–5.40 on the 12-bit ones (A, C, `dbt12_*`). The view's
+share at Q 8 (the product's form: 10-bit as stored, 12-bit cut to 10): *v* 0.139–0.237 on 10-bit, 0.068–0.117 on 12-bit,
+G 1 and G 8 within 0.015 of each other. The level's share, *ℓ*: level 1 26.2–28.5 % over 15 DBT volumes, level 2
+6.65–7.66 % (*measured*, [`htj2k-progressive-delivery.md`](htj2k-progressive-delivery.md) §The resolution ladder); 0.271
+on `dbts_b1` is used for every volume, 0.258–0.290 as its range.
+
+**Decode rates**, ms a megapixel on one decoder, and the decoders a fill shares:
+
+| profile | view (AV1) | exact (HTJ2K) | decoders | label |
+| --- | --- | --- | --- | --- |
+| host, before the faster pack | 24.3 | 5.42 | 2 | *measured*, K2: 207.1 and 46.2 ms on `dbts_b1`'s 8.52 MP |
+| host, faster pack | 11.2 | 5.42 | 2 | *derived*, §13.1's pixel basis (207.1 − 111.7 ms); HW-COST-SPLIT's software `output` 13.4 ms/MP agrees (*measured*, `docs/decode/hardware.md` §22.4 on `claude/hardware-table`) |
+| phone, software, the fill | 11.3 | 8.2 | 2 | *measured* upper bounds: the fill ÷ 50 (48 and 34.8 ms, wire inside), `link-profiles.md` §5 |
+| phone, software, warm | 17.6 | 8.2 | 3 | *measured*: 122–178 ms a `dbts_b1` frame, three busy (`hardware.md` §20.3), the middle |
+| phone, hardware at level 5.0's floor | 3.65 | 8.2 | 1 | *derived from a declaration* (`hardware.md` §22.2); not usable today: the view's 4:0:0 refused, level 5.x (§21) |
+| phone, hardware as declared | 0.50 | 8.2 | 1 | the same; no frame of this size decoded in hardware |
+
+The level decodes a quarter of the samples: *d*_L = *d*_E ÷ 4 (*theory*, unmeasured). A frame's fixed cost 2 ms
+(*assumed* from §22.4's intercepts, 1.1–2.3 ms).
+
+### 14.2 What the model says, before any number
+
+**The fill's boundary does not depend on the frame's size** (*derived*). With *P* megapixels a frame, the exact frame is
+*c*·*P* bits and a view decode costs *β*·*P* ms, so §5's crossovers become
+
+```
+G_V = v · c ÷ β_eff        V's fill turns decode-bound above it
+G_R = ℓ · c ÷ β_eff        R's fill beats V's above it          (β_eff = β ÷ decoders; Mbit/s = bit/px ÷ ms/MP × 1000)
+```
+
+*P* cancels. The matrix only decides **whether R exists** (shrink ≥ 2, §2); once it does, a link rate *G* above *G*_R makes
+R the faster fill, below *G*_V V wins it by *ℓ* ÷ *v*, and between them R ÷ V falls from *ℓ* ÷ *v* to 1. Three inputs
+set the boundary: the level's share, the exact frame's compressibility, and the view's decode rate.
+
+**The first picture is different**: one frame on one decoder, on a fresh session, where slow start sets the wire time, not
+*G* (RTT · log2(1 + bytes ÷ 12 000 B), §5). R pays one more round trip (the metadata) and *ℓ* − *v* more of the frame than V's key frame
+(0.03–0.13 on 10-bit, 0.15–0.20 on 12-bit), and saves *β*_V·*P* − *β*_L·*P* of decode. So the first picture's boundary does grow with *P* and
+falls with the round trip.
+
+### 14.3 The map (theory)
+
+**Where R exists** (*derived*, `general.txt` §Shrink). On a 1080 × 2100 phone: every vendor's large-paddle matrix above
+(shrink 2.22–3.08), and of the 20 fixtures with a known matrix only `dbts_b1` and `dbts_b_max`; the 10-bit system's 1890–1996 × 2457 volumes
+miss it (1.75–1.85), and every 12-bit volume (≤ 1.70). On a 1920 × 1080 desktop: 15 of the 20 and every vendor matrix
+(2.06–3.79). On 2560 × 1440: `dbts_b1`, `dbts_b_max`, `dbts_c_max` and every vendor matrix but Pristina's (1.98). Level 2
+(shrink ≥ 4) is reached by none.
+
+**The fill** (*derived*, Mbit/s of one session's goodput):
+
+| decode profile | *G*_R, 10-bit volumes | *G*_R, 12-bit volumes | below *G*_V (V decode-bound under it), V faster by *ℓ* ÷ *v* |
+| --- | --- | --- | --- |
+| host, before the faster pack | 45–89 | 75–120 | 24–66; ×1.22–1.95 (10-bit), ×2.35–3.96 (12-bit) |
+| host, faster pack | 98–192 | 162–261 | 53–142; the same |
+| phone, software (the fill, measured) | 97–190 | 160–259 | 52–141 |
+| phone, software, warm | 93–183 | 154–249 | 50–136 |
+| phone, hardware at level 5.0's floor | 150–295 | 248–401 | 81–218 |
+| phone, hardware as declared | 1 093–2 152 | 1 811–2 925 | 590–1 592 |
+
+Read with the goodputs measured so far: §12's fast relay link reached 84–90 Mbit/s and its LTE form 12–21 (*measured*,
+not a radio). **V's fill wins below about 100 Mbit/s on every volume and every software profile at the faster pack; R's
+needs 93–192 Mbit/s of one session's goodput on a 10-bit volume and 154–261 on a 12-bit one**, and no 12-bit volume of the
+fixtures gets R on a phone at all. A hardware view decode would put the boundary above a gigabit: no link would choose R.
+
+**The first picture** (*derived*, `dbts_b1`-sized frame, phone, software warm, R ÷ V at 5 · 10 · 20 · 50 · 100 · 200 Mbit/s):
+
+| round trip | R ÷ V | read |
+| --- | --- | --- |
+| 5 ms | 1.06 · 0.93 · 0.76 · 0.52 · 0.37 · 0.29 | R from ~10 Mbit/s: V's 8.5 MP software decode is the bind |
+| 20 ms | 1.07 · 0.96 · 0.80 · 0.59 · 0.59 · 0.59 | slow start caps the wire from ~50 Mbit/s |
+| 60 ms | 1.12 · 1.03 · 0.88 · 0.88 · 0.88 · 0.88 | the gain shrinks to a round trip's size |
+| any, hardware as declared | 1.28–1.40 | V everywhere |
+
+On the 10-bit desktop volumes (4.6–4.9 MP) R ÷ V *first* falls to 0.85–0.94 at the host's faster pack above ~50 Mbit/s
+(`dbt10_d`, 1.8 MP, stays 1.11);
+on the 12-bit ones it stays 1.16–1.39 (their view is 7–12 % of the bytes against R's 27 %, and the decode saved is small).
+§13.1's measured `dbts_b1` CLEAN cell (*first* 0.56) sits near the 5–20 ms rows, LTE (0.87) near the 60 ms row.
+
+**What moves the boundary most** (*derived*, `general.txt` §Sensitivity, about `dbts_b1` on the phone's measured fill,
+*G*_R 97 Mbit/s): the level's share across its range ×1.1 (92–104); the exact frame's bits a pixel across the fixtures ×2.7
+(97–259); the view's decode across the software profiles ×2.1 (45–93); with the hardware decoder ×11.7 (to 1 093). **The
+view's decode rate moves it most**, then the content's compressibility (bit depth and noise: 12-bit volumes compress worse
+lossless, so R's prefix is more bytes while the view, cut to 10 bits, stays small); the level's share barely moves it.
+For the first picture the round trip comes next to the decode.
+
+### 14.4 Verdict (theory, this scope)
+
+**§13.5's verdict generalizes.** R can win only on a frame at least twice the screen, on a session above about 100 Mbit/s
+of goodput (10-bit) or 160 (12-bit), with the view decoded in software; on a phone that leaves the 10-bit large-paddle
+planes on a fast Wi-Fi. Everywhere else the view gives the faster fill, by ×1.2–4. A view decoded in hardware, or a
+faster software decoder, removes R's region; a link above the boundary and a slower decoder (a warm, older phone) widen it.
+The first picture is closer: R saves a frame's software decode on a large frame at a short round trip (0.3–0.8 of V's time
+at 5–20 ms), which is §13's one-cell ceiling seen from the inputs. **Feeds**: NOISE-Q-PREVIEW (a higher Q lowers *v*, which
+lowers *G*_V and widens V's fill lead by *ℓ* ÷ *v*; *G*_R does not move with *v*); the phone round (§13.6: a phone at
+≥ 2.2 shrink, its software decode rate and the session's goodput are the three numbers its cell must record; the
+decode rate a megapixel is the one the round should take on more than one phone).
+
+Scope: the fixtures' 19 DBT volumes of one public dataset (three systems; shares measured on them), the vendors'
+large-paddle matrices from technical evaluations (no shares, no bits a pixel of their own), screens from usage tables and
+three phones' specifications, decode rates from one cloud host and one phone, hardware rates from a codec's declarations
+only. *ℓ* per volume not measured here (one value and the 15-volume range). No reader, no radio, nothing run.
+
 ## Fixtures and limits
 
 Three DBT volumes of one dataset and one lossy-sourced breast ultrasound clip of 512 × 512; only `dbts_b1` has frames
