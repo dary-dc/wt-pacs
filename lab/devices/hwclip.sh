@@ -11,10 +11,11 @@ device=${1:-}
 shift
 [[ $device == dry && $# -eq 0 ]] && set -- uscine_crc1
 [[ $# -gt 0 ]] || usage
-BUILD=${BUILD:-ingest/.build}
+# tools.sh builds dav1d with meson, which takes only an absolute prefix.
+BUILD=$(mkdir -p "${BUILD:-ingest/.build}" && cd "${BUILD:-ingest/.build}" && pwd)
 DATA=${DATA:-target/data}
 OUT=${OUT:-target/hwclip-$device}
-[[ -x $BUILD/aom-3.15.1/bin/aomenc ]] || BUILD=$BUILD ingest/tools.sh
+[[ -x $BUILD/aom-3.15.1/bin/aomenc && -f $BUILD/payload/libdecode.so ]] || BUILD=$BUILD ingest/tools.sh
 python3 lab/av1/fetch_data.py lab/av1/data.json "$DATA" "$@"
 python3 lab/devices/hwclip.py forms "$BUILD" "$DATA" "$OUT/forms" "$@"
 probe() { python3 lab/devices/hwclip.py run "$device" "$OUT/$1" "$OUT/forms" "$DATA" "${@:3}" --rounds "$2" --query "$query" && python3 lab/devices/hwclip.py read "$OUT/$1" --expect "$expect"; }
