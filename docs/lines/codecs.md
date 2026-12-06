@@ -101,6 +101,11 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
    4:2:0 itself loses the colour region (7-29 dB under the grey view's luma) and thin coloured marks (p99 49-75 levels;
    uncoded 4:2:0 nearly the same); 4:4:4 keeps marks (p99 8-12) but Firefox 155 refuses it. `lab/av1/colour-view/` on
    `claude/colour-view` `4ed06626f`.
+9. The view's Q and G by modality (row QG-MODALITY-SURVEY, 2026-12-06, survey, nothing run): DBT's faithful view is the
+   noise rule's (Q 8 on 12-bit, Q 12-16 on 10-bit at the 1.03 bar); no source gives a lossy threshold for DBT and the US
+   rule forbids lossy for interpretation, so the view's Q is a product choice. Ultrasound has no noise rule and no quality
+   metric on its sound cines; advisory ratios (8-12:1, JPEG stills) are a reference, not a rule; no sound breast cine.
+   QG-MODALITY-MEASURE's protocol, its cells and rule: `docs/queue/QG-MODALITY-SURVEY.md` §5 on `claude/work-ledger`.
 
 ## Decisions (the owner's)
 
