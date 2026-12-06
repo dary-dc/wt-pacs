@@ -589,8 +589,10 @@ Chromium, loopback, a synthetic HTJ2K series ([`../phone-rows/raw/survival-loopb
 Reviewed 2026-12-06 (SURVIVAL-KIT-REVIEW, `claude/work-ledger:docs/queue/SURVIVAL-KIT-REVIEW.md`): O 60 s rerun, the same 40 of 50;
 one blocker, a void run never run again. Fixed 2026-12-06 (SURVIVAL-KIT-FIX, `8c36c1eb3`, `24ac42f9c`): a run not ok, or with
 nothing owed at t0 in a cell triggered by a frame count, is run again; tested, five mutants killed; the loopback README's dial read
-corrected in place (a dial into the blackout ends at 4 s; the 28.2 s give-up derived). Owed: its review; the defect's fix
-(OUTAGE-WITHHELD-FIX); then the phone's run (local, a host).
+corrected in place (a dial into the blackout ends at 4 s; the 28.2 s give-up derived). Reviewed 2026-12-06 (SURVIVAL-KIT-FIX-REVIEW,
+`claude/work-ledger:docs/queue/SURVIVAL-KIT-FIX-REVIEW.md`): no blocker; the test fails on the parent, 5 of 8 mutants killed (3
+minor); a dry run on `fake_adb.sh` took a seeded void run again; one should-fix, a call ends without saying its void runs wait for
+the same command again. Owed: the defect's fix (OUTAGE-WITHHELD-FIX); then the phone's run (local, a host).
 
 The next round's path, in order:
 
