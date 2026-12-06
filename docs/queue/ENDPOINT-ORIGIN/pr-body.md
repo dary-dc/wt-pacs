@@ -34,3 +34,13 @@ The brief asked for "a refusal the page can name". Not done: over WebTransport t
 ## Not covered
 
 `Origin` is not authentication: a program can send any `Origin`, or none. Who may open a series is ACCESS-OPTIONS.
+
+## Fix added (ENDPOINT-ORIGIN-FIX, 2026-12-06)
+
+ENDPOINT-ORIGIN-REVIEW's blocker **B1**: README §Demo's phone (the page at `http://127.0.0.1:8765` over `adb reverse`, both servers dialled at the laptop's address by `DIAL=$LAPTOP_IP scripts/demo-pair.sh`) and `lab/viewer/frame-copy.mjs` (the same path) were refused 403, the page's host not being the dialled one.
+
+* **Fixed where the mismatch is made**, not by widening the server's default: whenever `DIAL` differs from `BIND`, `scripts/demo-pair.sh` passes `--allow-origin` for `http://${BIND}:8765`, `http://127.0.0.1:8765` and `http://localhost:8765` to both servers (a list replaces the same-host default). With `DIAL` equal to `BIND` (the laptop alone, or the phone without adb) nothing is passed and the default holds. `frame-copy.mjs` starts its pair through the script, so it is covered too; the repository's other browser harnesses serve and dial `127.0.0.1` alike (searched: no page on `localhost` and no `wt_url` on another host in `lab/`, `scripts/`, `client/viewer/`).
+* **Test first**: `scripts/demo-pair_test.sh` (in the gate) asserts, under `DIAL=10.9.8.7`, that both servers' command lines carry the two loopback origins. It failed before the fix (four `FAIL` lines, `a20f02c6f`) and fails again with `localhost` dropped from the list (mutant).
+* **Reproduced as the review did** (*measured*, release build, one container, loopback, `us_cine_smoke`, raw TLS WebSocket upgrades to a server started with the script's arguments plus `--websocket`, 127.0.0.2 standing in for the laptop): `DIAL=127.0.0.2`: Origin `http://127.0.0.1:8765` → 101, `http://localhost:8765` → 101, `http://127.0.0.2:8765` → 403, `https://evil.example` → 403. `DIAL=BIND=127.0.0.1`: `http://127.0.0.1:8765` → 101, the other three → 403. WebTransport reads `:authority` through the same function (*derived*, not run on a phone).
+* **m1**: the end-to-end test's doc comment now says the WebTransport refusal's status is not checked, since `wtransport`'s `SessionRejected` carries none. **m2**: `--allow-origin` refuses a scheme's default port (`https://h:443`, `http://[::1]:80`), with a test case, mutated. **m3**: the list is no longer lowercased at start; `admit`'s case-insensitive compare is the one (the uppercase test case fails when it is made exact).
+* Server suite green (157 + 7 + 1); comment budget ok; `scripts/gate.sh --quick`: see the status file.
