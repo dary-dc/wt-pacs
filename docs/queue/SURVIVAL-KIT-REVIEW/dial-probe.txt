@@ -1,0 +1,8 @@
+# 2026-12-06 ~15:25 UTC. Chrome for Testing 158.0.8127.88 (Playwright's, headless), one cloud container, loopback.
+# series-server (claude/release-2026-12-07 972b5fe3b, release build) on 4433 serving us_cine_smoke; link_impair.py --udp 5533:4433 --delay-ms 10.
+# Three dials each: new WebTransport(url, {serverCertificateHashes}) then await ready. Command: node dial-probe.js HASH URL LABEL
+open-relay [{"ms":58,"ok":true},{"ms":54,"ok":true},{"ms":52,"ok":true}]
+# after control datagram `blackout 3600000` (drop mode, as survival.py's `off`):
+blackout-drop [{"ms":4005,"name":"WebTransportError","msg":"Opening handshake failed.","source":"session","code":null},{"ms":4014,"name":"WebTransportError","msg":"Opening handshake failed.","source":"session","code":null},{"ms":4033,"name":"WebTransportError","msg":"Opening handshake failed.","source":"session","code":null}]
+# a port nothing listens on (ICMP unreachable on loopback):
+nothing-listening [{"ms":2,"name":"WebTransportError","msg":"Opening handshake failed.","source":"session","code":null},{"ms":14,"name":"WebTransportError","msg":"Opening handshake failed.","source":"session","code":null},{"ms":27,"name":"WebTransportError","msg":"Opening handshake failed.","source":"session","code":null}]
