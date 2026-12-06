@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 14:37 UTC
-heartbeat: 2026-12-06 14:47 UTC
+heartbeat: 2026-12-06 15:03 UTC
 by: qjjqrgMz
 outputs: claude/page-cell-level (from main ab2cc0fb0): bytes and probes pushed; links and the evidence section to come
 ## Resume
@@ -26,3 +26,7 @@ The cell: docs/client/evidence/non-cine-series.md section 7 on main (W, L at lev
   /tmp scratch links.jsonl, then copied to claude/page-cell-level raw/level1-2026-12-06/links.jsonl. A smoke round 0 green
   (first picture at 5 Mbit/s: W 7.21 s, L 2.50 s). If this session ends: rerun the command in raw/level1-2026-12-06/README.md.
 * V's link arm: not run (needs the level-6 AV1 encode at the depth cut and the dav1d WASM build, neither on this host); named so.
+* 15:05 UTC: the four-view fill's 10 rounds pushed (claude/page-cell-level b8fa46738, raw/level1-2026-12-06/links.jsonl): L's first
+  picture x0.34-0.39 of W's less the round trip, outside x0.26-0.29. Running now: the one-frame cell (a series of frame 0 alone:
+  prefix then rest), so the test matches the page's one-frame prediction; frames in lab/.av1-work/reslevel1-one (make_frames --frames 1).
+  Then: the evidence section (non-cine-series.md section 11), design.md's line, docs/lines/client.md, the review row.
