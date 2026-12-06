@@ -258,8 +258,9 @@ file is touched; no segment can spell `.`, `/` or `%`. The series is the file `D
 named series rather than DICOM ones (fixtures) lays each under the study segment `id` and the series segment
 of its **series id**'s bytes in hex (`scripts/series-root.sh`; [`glossary.md`](glossary.md)).
 
-The query may carry `?digest=`, the bundle's digest from the metadata the page holds; the server reads only `ask`
-and `digest`. A v1 bundle has no digest, so a session naming one is refused "series changed". Why each of these:
+The query may carry `?digest=`, the bundle's digest from the metadata the page holds; the server reads only `ask`,
+`digest` and `visit`, a UUID it writes on its path lines and never acts on ([`adr/telemetry-in-production.md`](adr/telemetry-in-production.md) §9;
+*corrected 2026-12-06*: it read `ask` and `digest` only). A v1 bundle has no digest, so a session naming one is refused "series changed". Why each of these:
 [`adr/serving-by-uid.md`](adr/serving-by-uid.md).
 
 ## Refusing a series

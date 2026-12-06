@@ -367,3 +367,41 @@ for, and the kill while visible is the one end the hide misses.
 Not measured: delivery by how a page ends (§5's table: tab closed, bfcache, a phone's screen lock) on each engine; a phone; the
 receiver's CPU at a burst (REPORT-VERDICT-2 measured NGINX at 1.31–1.45 % of a core at 100 a second, `claude/report-arms`,
 with its own fixtures).
+
+## 9 · The link record: a visit joined to the server's path (proposed 2026-12-06)
+
+A real link is judged from each visit: what the page knows (§8's report) and what only the server sees of the path. Chromium
+keeps no WebTransport `getStats` (R: `client/transport/ts/session.ts`, `link()`), so on a Chromium phone `view.rttMs` and the
+loss counts are null and **the server's lines are the link's only RTT, loss and congestion window**. Until now a round joined
+the two by order, a server's k-th session to the k-th visit at its port (R: `lab/phone/losses.py`), with `--orphan` for the
+sessions no visit opened.
+
+**The join is the visit.** With `?telemetry=1` the page dials with `visit=<its UUID>` on the session URL (`dialUrl`,
+`client/viewer/telemetry.js`), the exact downloader too, and a re-dial to the transport file's address keeps it
+(`followTransportFile`, `client/transport/downloader.js`). The server takes it only as a UUID (`visit_of`, else none, so no
+text from the URL reaches a log) and writes it on two lines it already had:
+
+| line | build, switch | when | carries |
+| --- | --- | --- | --- |
+| `session path` (log, INFO) | every build | once, as the session ends | `visit`, `rtt_us`, `cwnd`, `sent`, `lost`, `congestion_events`, `mtu` |
+| path row (`WTPACS_PATH_TELEMETRY_PATH`, JSON lines) | `--features telemetry`, `WTPACS_PATH_TELEMETRY=1` | every `WTPACS_PATH_TELEMETRY_MS` (100 in a round) | `visit`, `rtt_us`, `min_rtt_us`, `cwnd`, `lost_packets`, `congestion_events`, `t_ms` |
+
+**On in a round, off in a comparison.** A round runs the telemetry build with path rows on and the page at `?telemetry=1`; a
+comparison leaves path rows off and counts the page's clock alone (the comparison rule above). A person's *Send* names no visit
+on the URL: it is chosen after the first dial, and a person's sessions stay unjoined to the server's lines.
+
+**What each open transport question reads from it** (I; the questions are `docs/transport/design.md` §Open):
+
+| question | the client's half (§8) | the server's half, by `visit` |
+| --- | --- | --- |
+| is loss congestive or radio (the controller) | `fillMs`, `series.delivery` | path rows: `rtt_us - min_rtt_us` rising before each `lost_packets` step, the rule of `transport-conclusions.md` §1 |
+| the WebSocket as default, fallback or race | `series.client`, `errors.connect`, `firstPictureMs` | the number of `session path` lines: a visit with `errors.connect` and none never reached the server, the field rate of UDP failures |
+| which delivery on which link | `series.delivery`, `fillMs`, `view.bytes` (goodput = bytes / `fillMs`, derived) | `rtt_us`, `cwnd`, loss, against the crossovers of `docs/design/delivery.md` §1 |
+
+**Not in it.** The controller's trace (`WTPACS_CC_TRACE`, `WTPACS_LOSS_TRACE`) counts its own connections and is not joined; a raw
+QUIC session (the native client) and a WebSocket session name no visit and have no QUIC path line respectively; a visit opened
+without the address. **It removes nothing yet**: the order join of `lab/phone/losses.py` can go once a round has been recorded
+with visits (the rows of 2026-12-04 were not). **The URL's one more key** changes nothing a server does (R: `store_for` reads
+the path and `digest`, `parse_opening_ask` reads `ask`), so a server without it ignores it; a key on the session URL is still the
+wire's, so it is the owner's to keep. Checked by `a_visit_is_taken_only_as_a_uuid` (server), the page's `dialUrl` test and the
+contract's re-dial after a restart; not yet run in a round.

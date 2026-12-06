@@ -5,10 +5,9 @@ export const SCHEMA = 3;
 export const ENDPOINT = "/visit-report";
 const CHOICE = "wt-pacs.telemetry";
 
-/** `?telemetry=1`, for automation: on for this visit with no question, the kept choice untouched. */
+/** `?telemetry=1`, for automation: on for this visit with no question, the kept choice untouched, its dials naming the visit (ADR §9). */
 export const byAddress = (q) => q.get("telemetry") === "1";
 
-/** The session URL a visit dials: on by the address, it names the visit, which the server stamps on its path lines (docs/adr/telemetry-in-production.md §9). */
 export const dialUrl = (url, visit, by) => (by === "address" ? `${url}${url.includes("?") ? "&" : "?"}visit=${visit}` : url);
 
 /** The user's choice on this device: true to send, false not to, null while unchosen or where the browser keeps no storage. */
