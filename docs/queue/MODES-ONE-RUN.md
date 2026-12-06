@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 02:46 UTC
-heartbeat: 2026-12-06 03:57 UTC
+heartbeat: 2026-12-06 04:23 UTC
 by: 1insMNc3
 outputs: claude/modes-one 1b3ca7383 (lab/modes/run.mjs, summary.mjs; rows lab/modes/rows-1206.jsonl as they land)
 ## Resume
@@ -20,3 +20,5 @@ blocks already in the rows file are done (git log of claude/modes-one names each
 (its header's command), then node lab/modes/summary.mjs lab/modes/rows-1206.jsonl. Estimated 3-4 h.
 
 03:48 UTC: block 1 (uscine_crc1 C, LTE+LOSS) done, 90 rows pushed; ~22 s a visit, so the whole run ends near 08:30 UTC.
+
+04:23 UTC: blocks 1-3 done (uscine_crc1 C all forms, usb_cine_long C LTE+LOSS), 216 rows pushed; block 4 running.
