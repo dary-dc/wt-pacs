@@ -1,9 +1,22 @@
-state: started
+state: done
 started: 2026-12-06 21:10 UTC
-heartbeat: 2026-12-06 21:12 UTC
+heartbeat: 2026-12-06 21:14 UTC
 by: EeAY7Rza
-outputs: findings in this file
+outputs: findings in this file; the probe's rerun rows in docs/queue/WT-STATS-ENGINES-REVIEW/rows-rerun-2026-12-06.json; claude/preview-vs-preview 5d197a061 (docs/lines/client.md only); nothing merged, no PR
 ## Resume
-Claimed. Next: read WT-STATS-ENGINES's diff on claude/preview-vs-preview (933000929, f2991f188) blind to its verdict, re-fetch sources, rerun the probe.
-Step 1 done (sources re-fetched: every sha256 prefix of §13.3 checked; findings in the Result once written). Next: rerun lab/wt-stats/probe.py on the engines present (git show f2991f188:lab/wt-stats/probe.py; needs target/release/series-server).
-Probe rerun in progress: series-server building (CARGO_TARGET_DIR outside the tree); engines fetched: Chrome for Testing 159.0.8154.59 (today's stable build, not the row's .33) and 160.0.8195.7, Firefox 161.0.1 (sha256 matches the archive's SHA256SUMS), Chrome for Testing 158.0.8127.88 preinstalled.
+Done 2026-12-06 21:14 UTC. Nothing to resume. No blocker, so no fix row appended.
+## Result
+Reviewed `git diff 767683f54 933000929` on claude/preview-vs-preview (WT-STATS-ENGINES, by awvVGQoZ): every source re-fetched, the probe rerun.
+
+**Checked and holding.** (1) *Source*: all 17 sha256 prefixes of §13.3 match on re-fetch (Chromium json5 at 159.0.8154.59, 160.0.8195.6, main; web_transport.cc and the stats IDL at 160; the three dedicated_web_transport_http3_client.cc; the W3C ED of 4 Dec 2026; Firefox's webidl, WebTransport.cpp, neqo glue, Http3Session.cpp, nsHttpConnectionMgr.cpp; WebKit's IDL, NetworkTransportSession.cpp, NetworkTransportSessionCocoa.mm). Every quote is verbatim at its file: `status: "experimental"` at 159, `"stable"` at 160 and main; ConvertStatsFromMojom sets only the RTTs (when min_rtt is positive), estimatedSendRate (when above 0) and datagrams; the draft's estimatedSendRate and bytesReceived sentences; Firefox's bytesSentOverhead comment; "Default: 5000 milliseconds" (it sits after VerifyTraffic on a network change). No migration or network-change symbol in the three Chromium files; `migrat` in the neqo glue only as InvalidMigration error names, none in Http3Session.cpp. BCD reads getStats chrome "160"; chromiumdash gives 160's stable date 2027-01-05; Firefox's latest 161.0.1. session.ts:91-94 reads packetsSent/packetsLost as stated.
+(2) *Measured*, rerun (`lab/wt-stats/probe.py`, the dev series-server built from the branch, `us_cine_smoke`, loopback, headless, one load an engine): absent on Chrome for Testing 158.0.8127.88 and on **159.0.8154.59** (today's shipping build; the row had .33); present on 159.0.8154.59 with `--enable-blink-features=WebTransportStats` and on 160.0.8195.7 with minRtt, smoothedRtt, rttVariation, estimatedSendRate (296 Mbit/s at ready) and datagrams, no byte count; Firefox 161.0.1 (archive sha256 matches SHA256SUMS) every member but bytesSentOverhead, bytesReceived 7 552 at ready. Same shape as the row's rows; rows in this status folder. comment_budget passes on probe.py.
+(3) The verdict follows: no engine reports a receive rate, so §13.5 does not move.
+
+**Notes (no blocker).**
+* F1. "Today's stable is 159 … from 2026-12-02": chromiumdash lists 159 on Android, Windows and Mac from 12-02 beside 158 builds of the same batch, while Linux stable and Chrome for Testing Stable are 158.0.8127.107 and milestone 159's stable date is 2026-12-08: 159 is rolling out. 160's early stable is 2026-12-09 (a share before 01-05). A phone today has 158 or 159; getStats is absent on both, so nothing moves.
+* F2. WebKit's dictionary keeps, beside the two counters, `datagrams`, `estimatedSendRate = null` and `atSendCapacity = false` uncommented; NetworkTransportSession::getStats fills only bytesSent and bytesReceived, so a page sees a null rate. "No RTT and no rate" holds; "keeps two counters" understates what a page receives.
+* F3. Still read "no getStats in Chromium" outside §13: `report-plan.md` §1.2 (and its row "out on Chromium"), `adr/client-window-depth.md`:172, `ARCHITECTURE.md`:1954, `docs/lines/client.md`:150. True on today's 158 and 159, dated from 160; outside this brief, for whoever next touches the client's `link()`.
+
+Fixtures and limits: one 4-core container, loopback, `us_cine_smoke` (3 frames of 19 B), one load an engine, headless; no phone, no Safari, no relay; sources at the pins above.
+
+**For the owner, in plain words.** I checked the previous session's reading of what each browser's WebTransport statistics report, file by file at the same versions, and ran its probe again on today's browsers. It all holds: Chrome on phones today (158 or 159, since 159 is still rolling out) has no statistics call; Chrome 160 adds one in January with round-trip times and its own sending estimate; Firefox reports byte counts; Safari's engine two byte counts. None tells a page how fast it will receive, so the first picture on phones stays the AV1 view, and none of the browsers moves a session to a new network by itself. Three small notes, none changing anything: Chrome 159 is still rolling out, Safari's engine also returns an always-empty rate field, and four older documents still say Chrome has no statistics, which becomes untrue in January.
