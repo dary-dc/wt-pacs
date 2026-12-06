@@ -36,6 +36,9 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   besides cancel: it dropped the index −1 failure after the start (now dropped by index, tested), and the decoders'
   group chain keyed on it (now on the index alone). Next candidate it exposes: the transport's `endStream`, which
   nothing in the product calls any more.
+  Its review's three blockers closed by DELETE-FILL-CANCEL-FIX (2026-12-06): `docs/ARCHITECTURE.md` names the want
+  where it named `fill`, `cancel` and the generation; the stage 3 tiles page wants (not run); `addToFill`'s cache
+  branch, reached only when a group's decoder is lost between a want and its run, has a test that its mutant fails.
 * **The phone's screen, corrected with a hand on the phone** (2026-12-04, `claude/list-phone` on
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
   rules are in [`../../client/README.md`](../../client/README.md) §The viewer:
