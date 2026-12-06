@@ -1266,7 +1266,7 @@ prefixes in §22.5; Android `frameworks/base` at `1cdfff555f4a`. "Grows with" is
 | 9 | the frame's first use renders the buffer to the surface and waits for it, unless it was rendered earlier | `output_buffer_->ReleaseToSurface()` (`codec_output_buffer_renderer.cc:57`); `codec_buffer_wait_coordinator_->WaitForFrameAvailable();` (`:107`); "5msec covers >99.9% of cases, so just wait for up to that much before giving up." and `Tuneable<base::TimeDelta> max_wait_ = { "MediaCodecOutputBufferMaxWaitTime", base::Milliseconds(0), base::Milliseconds(5), base::Milliseconds(20)};` (`codec_buffer_wait_coordinator.h:74–78`): up to 5 ms by default, a field trial may set 0–20 ms. Earlier: when the previous image is released, "\|image\| is no longer used, so try to render a new image speculatively." (`maybe_render_early_manager.cc:57`), rendered "If there's no image in the front buffer" (`maybe_render_early_manager.h:76–80`) | fixed, on the first use, not on `output`; before the first use if the release comes after the next frame's `output` | S, D; the order of release and `output` with one frame in flight T, not traced |
 | 10a | `copyTo()` with no format, of a frame with no CPU memory: an asynchronous GPU read-back into the page's buffer | `auto async_promise = CopyToAsync(script_state, cropped_frame, dest_frame,` (`video_frame.cc:1504`), else `ReadbackTextureBackedFrameSync` (`:1511`) | fixed (a GPU round trip) + per pixel (4 bytes) | S, D |
 | 10b | `copyTo({format: "RGBA"})`: the frame drawn by the video renderer onto a CPU canvas over the page's buffer | `ConvertAndCopyToRGB(local_frame, …)` (`video_frame.cc:1446`): with no direct CPU access, `SkCanvas::MakeRasterDirect(dst_image_info, dst, …)` and `renderer.Paint(std::move(frame), &canvas, …)` (`:1324–1350`) | fixed + per pixel | S, D |
-| 10c | WebGL2 `texImage2D` into `RGBA16F`: a GPU-to-GPU copy, no read-back | §21.1 (`webgl_rendering_context_base.cc:6669–6698`) | fixed + per pixel, on the GPU | S, D |
+| 10c | WebGL2 `texImage2D` into `RGBA16F`: a GPU-to-GPU copy, no read-back, which re-specifies the texture's storage itself first. Only `texImage2D` takes it: `texSubImage2D` of a hardware frame goes through an intermediate image (`image = CreateAcceleratedImageFromVideoFrame(`, `TexImageStaticBitmapImage(params, image.get(), can_upload_via_gpu);`, `:6773`, `:6782`) | `const bool use_copy_texture_chromium =` `params.function_id == kTexImage2D && source_image_rect_is_default &&` (`webgl_rendering_context_base.cc:6583–6588`); there `gl->TexImage2D(params.target, params.level, adjusted_internalformat,` … `params.format, params.type, nullptr);` then `gl->CopySharedImageDirectlyToGLTexture(` (`:6681–6687`); §21.1 (`:6669–6698`) | fixed + per pixel, on the GPU, the storage's re-specification included | S, D |
 
 The software arm (`prefer-software`): dav1d in the renderer, with up to 15 threads at 700 rows or more and one frame of delay
 under `low_delay` (`dav1d_video_decoder.cc:39–48`, `*tile_threads =` … `4;` and `*frame_threads = 3;`, `:302–303`
@@ -1311,12 +1311,16 @@ megapixels, anywhere from 0.05 to 1.3 MP over the ranges above (0.34 MP at their
   size, its order rotated by the round, A B B A, A the hardware arm in even rounds and software in odd; a fresh decoder a run.
 * **Each run**: the first decode apart (a decoder's start); then six decodes, one in flight, each timed from `new
   EncodedVideoChunk` to the `output` callback; after each exactly one use of that frame, its own time: `native` (`copyTo` with no
-  format), `rgba` (`copyTo` to `RGBA`) or `draw` (WebGL2 `texSubImage2D` into an `RGBA16F` texture, `HALF_FLOAT`, then a 1-pixel `readPixels` so the time ends when the
-  copy has), in that cycle, so every use is its frame's first and each (frame, use) pair occurs once a run. The page keeps one WebGL2
-  context and one texture a size, made by `texStorage2D` and drawn once from each arm's decoder before any timed decode, so no timed
-  `draw` holds a context's or a texture's making. The product's painter keeps one context too but makes a `texStorage2D` texture for
-  each new frame and uploads from its own buffer, not from a `VideoFrame` (`client/paint/paint-worker.js`, `upload`): `draw` here is
-  the copy alone, without that allocation (D, from the code).
+  format), `rgba` (`copyTo` to `RGBA`) or `draw` (WebGL2 `texImage2D` into an `RGBA16F` texture, `HALF_FLOAT`, then a 1-pixel `readPixels` so the time ends when the
+  copy has), in that cycle, so every use is its frame's first and each (frame, use) pair occurs once a run. `texImage2D`, not
+  `texSubImage2D`, because only it takes Chromium's GPU-to-GPU copy of a `VideoFrame` (§22.1 step 10c), the path §22.2's `draw`
+  prediction describes. The page keeps one WebGL2 context and one texture object a size, made and drawn once from each arm's decoder
+  before any timed decode, so no timed `draw` holds a context's or a texture object's making; the time does include the storage's
+  re-specification that Chromium's copy makes itself on every `texImage2D` (`gl->TexImage2D(` … `nullptr)`, step 10c), which is part
+  of that path, not of the tool. The texture is mutable: an immutable one, made by `texStorage2D`, refuses `texImage2D`. The product's
+  painter keeps one context too but makes a `texStorage2D` texture for each new frame and uploads from its own buffer, not from a
+  `VideoFrame` (`client/paint/paint-worker.js`, `upload`): `draw` here is the path a `VideoFrame` would take, not the product's (D,
+  from the code).
 * **Checks**: every software `native` copy's luma against dav1d's XXH3-64 (a run with one inexact is void); each row's `format` is the per-run check of which decoder ran: the summary counts each arm's
   decodes by format (`formats`), and a hardware run whose frames come out `I420P10`, dav1d's (§19.1), is reported as not hardware;
   the device log is the session's check (`adb logcat -d | grep -c c2.qti.av1.decoder`, counted once for the whole run).
@@ -1325,8 +1329,8 @@ megapixels, anywhere from 0.05 to 1.3 MP over the ranges above (0.34 MP at their
   rounds. Latency only: no rate is read here (§20.5 owns rate). The hardware arm's `first` holds a decoder's start and step 8a.
 * **The interval** (pre-registered with this fix, 2026-12-06, before any phone row): each a and b is read with the lowest and highest
   of the eight rounds' own lines (each round's six size medians fitted alone; `interval` in the summary). If the rounds' fits are
-  independent draws around the true line's, the true median lies inside with probability 1 − 2 × 0.5⁸ = 99.2 % (D, order
-  statistics). A §22.2 prediction is read **held** when the interval lies inside its band, **refuted** only when the interval lies
+  independent draws, the median of their distribution lies between the lowest and the highest with probability 1 − 2 × 0.5⁸ = 99.2 %
+  (D, order statistics); that median is the true line's value only if a round's fit is median-unbiased, which is assumed, not shown. A §22.2 prediction is read **held** when the interval lies inside its band, **refuted** only when the interval lies
   wholly past its "refuted if" bound, and **undecided** otherwise; a refuted one is reported as refuted, not refitted. Why: in the
   first dry run the software arm's `draw` a read −1.62 to 6.25 ms and `output` a 0.96–2.45 ms over four runs (M), as wide as the
   1–8 ms and 3–8 ms bands they would be read against.
