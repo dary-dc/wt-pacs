@@ -1,6 +1,9 @@
 // node client/viewer/list.test.mjs — the list at `/` of a host of several series: one row a study, a link for each way it opens.
 import assert from "node:assert/strict";
-import { rowsOf } from "./list.js";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { codeOf, rowsOf } from "./list.js";
 
 const exact = { modality: "MG", frameCount: 50, width: 2560, height: 3328, bitsStored: 10, signed: false, sourceFingerprint: "0123456789abcdef",
   digests: { algorithm: "xxh3-64", frames: Array(50).fill("fedcba9876543210") } };
@@ -52,5 +55,51 @@ assert.deepEqual(rows({ b1: { ...exact, sourceFingerprint: "aaaaaaaaaaaaaaaa" },
 
 /** A row without width, height or modality leaves those cells empty. */
 assert.deepEqual(rows({ s: { frameCount: 3 } })[0].about, ["", "3 frames", ""]);
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
+const read = (u) => fs.readFileSync(path.join(ROOT, u), "utf8");
+
+/** Every file of the viewer's code: from the page's scripts, each static import, dynamic import and worker or asset URL, transitively. */
+function viewerGraph() {
+  const found = new Set();
+  const next = ["/client/viewer/head.js", "/client/viewer/viewer.js"];
+  const refs = [/\bfrom\s+"([^"]+)"/g, /\bimport\(\s*"([^"]+)"/g, /new URL\(\s*"([^"]+)",\s*import\.meta\.url/g, /importer\(\s*"([^"]+)"/g, /\? "(\.\/[\w-]+\.js)" : "(\.\/[\w-]+\.js)"/g];
+  while (next.length) {
+    const f = next.shift();
+    if (!f.startsWith("/client/")) continue;
+    if (found.has(f) || !f.endsWith(".js")) found.add(f);
+    else {
+      found.add(f);
+      for (const rx of refs) for (const m of read(f).matchAll(rx)) for (const u of m.slice(1)) next.push(u.startsWith("/") ? u : path.posix.join(path.posix.dirname(f), u));
+    }
+  }
+  return found;
+}
+
+/** What head.js links for one series' metadata, run as the page runs it. */
+function headLinks(meta) {
+  const links = [];
+  const document = { head: { append: (l) => links.push(l.href) }, createElement: () => ({}) };
+  const fetch = async (u) => ({ ok: true, json: async () => (u.endsWith("metadata") ? meta : {}) });
+  vm.runInNewContext(read("client/viewer/head.js"), { document, fetch, location: { search: "?series=s" }, URLSearchParams, Promise });
+  return new Promise((r) => setTimeout(() => r(links), 10));
+}
+
+/** The list fetches every file of the viewer's code but the strip's (opened by a lab setting) and the probe's reference (on a request), and nothing it does not serve. */
+const code = new Set(codeOf([exact, view(8)]));
+const graph = [...viewerGraph()].filter((f) => !["/client/viewer/strip.js", "/client/paint/reference.js"].includes(f));
+assert.deepEqual(graph.filter((f) => !code.has(f)), []);
+for (const f of code) assert.ok(fs.existsSync(path.join(ROOT, f)) || f.includes("/ts/dist/"), f);
+
+/** The page's own preloads, the TS client among them, are in the list's; none names a series' JSON, which head.js fetches by the page's id. */
+const preloads = [...read("client/viewer/index.html").matchAll(/<link rel="(?:module)?preload" href="([^"]+)"/g)].map((m) => m[1]);
+assert.deepEqual(preloads.filter((f) => !code.has(f)), []);
+
+/** For each codec, head.js preloads nothing the list does not fetch for that series, and the list fetches no decoder file head.js would not. */
+for (const meta of [view(8), exact, undigested]) {
+  const linked = (await headLinks(meta)).filter((f) => f.startsWith("/client/decode/"));
+  assert.deepEqual(linked.filter((f) => !codeOf([meta]).includes(f)), []);
+  assert.deepEqual(codeOf([meta]).filter((f) => !codeOf([]).includes(f) && !linked.includes(f)), []);
+}
 
 console.log("list: ok");

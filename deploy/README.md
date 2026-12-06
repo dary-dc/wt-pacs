@@ -172,7 +172,7 @@ Off this host, add `EXACT_WT_URL=https://203.0.113.7:4434/` beside `WT_URL`.
 **Several series.** With `EVERY_SERIES=1` one server serves every `<id>.sbnd` of `STUDIES` that has its
 `<id>.metadata.json`: `/` lists them all and the page opens one by `?series=<id>`, with a link back to the list
 ([`../client/README.md`](../client/README.md) §The viewer, *Several series*). `SERIES` still names the series of
-`/series/metadata` and `/wt/dev-transport.json`, which the page preloads. At each start, with `EVERY_SERIES` or without,
+`/series/metadata` and `/wt/dev-transport.json`, which a page opened at `/` with no `?series=` reads. At each start, with `EVERY_SERIES` or without,
 `server-start.sh` empties the `transport` volume, so an earlier start's series are neither listed nor served; then
 `scripts/series-root.sh` writes into it the server's root
 (`root/id/<the id's bytes in hex>.sbnd`, links into `/studies`, an id over 22 characters skipped by name), each id's
