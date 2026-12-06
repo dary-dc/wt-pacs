@@ -34,7 +34,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   10-bit volumes and 154–261 on 12-bit with software view decode, above a gigabit with hardware; the view's decode rate
   moves it most. Vendors' large-paddle planes are ≥ 2.2× a phone; most fixtures are not. §13.5's verdict holds
   ([`../client/evidence/preview-vs-preview.md`](../client/evidence/preview-vs-preview.md) §14,
-  `lab/resolution-preview/general.py`). Its review is due.
+  `lab/resolution-preview/general.py`). Reviewed 2026-12-06 (PREVIEW-MODEL-GENERAL-REVIEW): reproduced; two blockers
+  being fixed, so read the decode-rate and shrink claims here as provisional: on today's software decoders the exact
+  frame's bits a pixel moves *G*_R most, and one vendor row is the detector's matrix (`docs/queue/PREVIEW-MODEL-GENERAL-REVIEW.md`
+  on `claude/work-ledger`).
 * **`getStats` and migration by engine** (WT-STATS-ENGINES, 2026-12-06, `claude/preview-vs-preview`, docs and a lab
   probe only): Chromium's `getStats` is off on today's stable 159 and on from 160 (stable 2027-01-05), RTTs and the send
   estimate only; Firefox 161 fills the draft but `bytesSentOverhead`; WebKit `main` two byte counters. No engine has a
