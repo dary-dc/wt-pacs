@@ -25,7 +25,7 @@ measured, and every result names its fixtures.
   to ×14 (*derived*); hardware latency not known; §20.5's cell predicts rate and latency apart. The fix reviewed 2026-12-06 with no blocker (arithmetic re-derived, the 256 × 256 probe read as one decode at a time); owed before the phone cell runs: its latency prediction read against the same cell's `prefer-software` arm at depth 1, not the 122–178 ms timed with three decoders busy. Owed also: the phone cell of §20.5 (needs a 10-bit form writer in the clip probe; local, the phone). **Verdict 2026-12-06** (§21, docs and theory): discard for V0, recommended, the owner's call; the 1 024 levels the S23
   kept (§19.1) against the cloud's 256 reconciled from Chromium 157's WebGL upload: a hardware frame into `RGBA16F` takes the
   GPU copy, `FLOAT` is refused it on Android (255 levels); §16, §20 and `claude/us-element:docs/design/us-element.md` §2
-  corrected in place. §20.5's cell stays written, with a depth read added; §21.2 names the four results that would reopen it.
+  corrected in place. §20.5's cell stays written, with a depth read added; §21.2 names the four results that would reopen it. The verdict reviewed 2026-12-06 with no blocker (the Chromium quotes re-read at the tag, every number at its source; three wording points, `claude/work-ledger:docs/queue/DBT-HW-VERDICT-REVIEW.md`).
 * **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
   [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
   paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no
