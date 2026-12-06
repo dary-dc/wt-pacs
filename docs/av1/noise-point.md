@@ -981,32 +981,41 @@ these volumes the two differ by up to ×2.2, because the flat region around the 
 for the Q 8 view of `dbts_b1` (preview-vs-preview §12, §13.4) is not the noise rule's reading: in-window the same
 frames read **0.78 at full size and 0.43 on the phone** (worst frame 0.81 and 0.44). `screen_scale.py` reproduces
 the all-sample figures to the digit (1.741, 0.948; PSNR 52.0466), so the two scripts measure the same frames
-differently, not different frames. *Correction owed* where those figures are compared with the bar 1.03:
-preview-vs-preview §12 (Q3) and §13.4.
+differently, not different frames. Where those figures were compared with the bar 1.03, preview-vs-preview §12
+(Q3) and §13.4, they are corrected in place (2026-12-06).
 
 ### S1 · Each fixture's rule Q, its bytes, and the first picture (*measured*; *derived* where marked)
 
-§4 step 3 on the in-window σ_min (G 8, x\* 4.6359; the integer Q of §4, the ladder's beside it). Bytes are the view's
-whole series; *v* its share of the exact series (67.8 · 107.4 · 70.7 MB, [`snr-preview.md`](snr-preview.md), *source*).
+§4 step 3 on the in-window σ_min (G 8, x\* 4.6359; the integer Q of §4, the ladder's beside it), then step 4 on the
+next Q up (x < 6.69 on all three: 5.007, 4.636, 5.066). Bytes are the view's whole series; *v* its share of the exact
+series (67.8 · 107.4 · 70.7 MB, [`snr-preview.md`](snr-preview.md), *source*). PSNR and SSIM are medians over the
+frames at full size; SSIM over all samples.
 
-| fixture | stream σ_min (frame) | rule Q (ladder) | Q | view MB | *v* | in-window e_N ÷ σ, median · worst: full size · phone · desktop | PSNR all · in-window |
-| --- | --- | --- | --: | --: | --: | --- | --- |
-| `dbts_a1` | 2.621 (1) | **6** (4) | 4 | 15.68 | 0.231 | 0.69 · 0.71 · 0.62 · 0.42 | 55.8 · 54.2 |
-| | | | **6** | 8.73 | 0.129 | 0.92 · **0.93** · 0.88 · 0.65 | 52.1 · 50.5 |
-| | | | 8 | 4.64 | 0.068 | 1.00 · **1.02** · 1.01 · 0.85 | 49.9 · 48.2 |
-| `dbts_b1` | 5.258 (30) | **11** (8) | 8 | 23.21 | 0.216 | 0.78 · **0.81** · 0.43 · 0.37 | 52.0 · 47.4 |
-| | | | **11** | 12.50 | 0.116 | 0.97 · **0.98** · 0.63 · 0.55 | 49.1 · 44.5 |
-| `dbts_c1` | 3.010 (0) | **7** (4) | 4 | 17.49 | 0.247 | 0.60 · 0.63 · 0.49 · 0.28 | 57.5 · 54.3 |
-| | | | **7** | 8.19 | 0.116 | 0.93 · **0.94** · 0.82 · 0.53 | 52.4 · 49.2 |
-| | | | 8 | 6.24 | 0.088 | 0.99 · **1.00** · 0.90 · 0.62 | 51.3 · 48.1 |
+| fixture | stream σ_min (frame) | rule Q (ladder) | Q | view MB | *v* | in-window e_N ÷ σ, median · worst: full size · phone · desktop | PSNR all · in-window | SSIM |
+| --- | --- | --- | --: | --: | --: | --- | --- | --: |
+| `dbts_a1` | 2.621 (1) | **6** (4) | 4 | 15.68 | 0.231 | 0.69 · 0.71 · 0.62 · 0.42 | 55.8 · 54.2 | 0.9975 |
+| | | | 6 | 8.73 | 0.129 | 0.92 · **0.93** · 0.88 · 0.65 | 52.1 · 50.5 | 0.9940 |
+| | | step 4 → **7** | **7** | 6.41 | 0.095 | 0.97 · **0.99** · 0.96 · 0.76 | 50.9 · 49.3 | 0.9920 |
+| | | | 8 | 4.64 | 0.068 | 1.00 · **1.02** · 1.01 · 0.85 | 49.9 · 48.2 | 0.9899 |
+| `dbts_b1` | 5.258 (30) | **11** (8) | 8 | 23.21 | 0.216 | 0.78 · **0.81** · 0.43 · 0.37 | 52.0 · 47.4 | 0.9947 |
+| | | step 4 keeps **11** | **11** | 12.50 | 0.116 | 0.97 · **0.98** · 0.63 · 0.55 | 49.1 · 44.5 | 0.9894 |
+| | | | 12 | 10.20 | 0.095 | 0.99 · **1.0004** · 0.69 · 0.59 | 48.5 · 43.9 | 0.9877 |
+| `dbts_c1` | 3.010 (0) | **7** (4) | 4 | 17.49 | 0.247 | 0.60 · 0.63 · 0.49 · 0.28 | 57.5 · 54.3 | 0.9983 |
+| | | step 4 keeps **7** | **7** | 8.19 | 0.116 | 0.93 · **0.94** · 0.82 · 0.53 | 52.4 · 49.2 | 0.9946 |
+| | | | 8 | 6.24 | 0.088 | 0.99 · **1.0023** · 0.90 · 0.62 | 51.3 · 48.1 | 0.9930 |
 
-σ_min and its frame equal §Measured's on all three (the same estimator, the same window). Every rule-Q cell holds the
-bar (worst frame ≤ 1.03) at full size. **Against today's Q 8**: `dbts_b1`'s rule Q is 11, **0.54 of Q 8's bytes**;
-`dbts_a1`'s and `dbts_c1`'s are 6 and 7, **×1.88 and ×1.31** Q 8's. Q 8 itself holds the bar on all three (worst
-1.02, 0.81, 1.00): the rule is conservative by up to two integer steps there, since x\* is the lowest failing x over
-every frame of the study, and §4 step 4 (encode the next Q up, keep it if e_N ≤ σ on every frame) was not run here.
-`dbts_a1`'s Q 7 and `dbts_b1`'s Q 12 are its untested next steps; `dbts_c1`'s Q 8 fails step 4's strict e_N ≤ σ
-(worst 1.0023).
+The worst column is the full-size worst frame; the phone and desktop columns are medians (their worst frames are in the
+summaries). σ_min and its frame equal §Measured's on all three (the same estimator, the same window). **§4 step 4**
+(*measured*): it keeps `dbts_a1`'s Q 7 (worst 0.9899) and refuses `dbts_b1`'s Q 12 (frame 30, the σ_min frame, at
+1.0004) and `dbts_c1`'s Q 8 (1.0023). So the full rule sets **Q 7, 11 and 7**. **Against today's Q 8**: `dbts_b1`'s
+view is **0.54** of Q 8's bytes, `dbts_a1`'s and `dbts_c1`'s **×1.38 and ×1.31**; the three together 27.1 against
+34.1 MB, 0.80 (*derived*). **Two bars, not one**: the rule's bar is 1.03 (§4's derivation, the study's margin), step 4's
+keep test is e_N ≤ σ (§4 step 4 as written); Q 8 holds the first on all three (worst 1.02, 0.81, 1.0023) and fails
+the second on both 12-bit volumes, which is why it "holds the bar" yet the rule does not reach it. Which test the
+keep should use is the owner's choice, not this section's; with 1.03 for both, step 4 would keep Q 8 on `dbts_c1`
+and Q 12 on `dbts_b1`, and `dbts_a1` Q 8 (1.0202) would need a second step (*derived* from the rows; a second step
+is not in §4). The rows for step 4: `dbts_a1` Q 7 an independent rerun of a review (its Q 6 and Q 8 rows byte-identical
+to these), `dbts_b1` Q 12 run with its Q 11 again (byte-identical).
 
 **The half-size level and the crossover** (*derived*; preview-vs-preview §13.2's model, *ℓ* 0.271 on `dbts_b1`,
 0.258–0.290 on nine series, [`../decode/README.md`](../decode/README.md) §A, *source*). The level applies on a phone only on `dbts_b1`
@@ -1023,8 +1032,8 @@ every frame of the study, and §4 step 4 (encode the next Q up, keep it if e_N �
 
 So on `dbts_b1` the rule's Q widens the band where the view wins, and the half-size level's one cell (a fast link,
 PREVIEW-BY-LINK §13.1) is the only place it can still win. On `dbts_a1` and `dbts_c1` the rule's Q makes the view
-1.3–1.9× larger; the level does not apply on a phone, so the view's competitor there is the exact frame whole, and
-the view stays 0.12–0.13 of it.
+×1.31–1.38 larger after step 4; the level does not apply on a phone, so the view's competitor there is the exact frame
+whole, and the view stays 0.10–0.12 of it.
 
 ### S2 · The rule judged at the screen's scale (*theory*, with the cells above *measured*)
 
@@ -1042,13 +1051,14 @@ placement (*theory*).
 reader presses *Lossless* (`client/viewer/viewer.js`, the exact series "a frame asked only when the reader asks it",
 *source*). So a zoom to 1:1 shows the view at full size for as long as the reader looks, and a Q chosen at the
 phone's scale is seen at full size with its full-size error. For `dbts_b1`, a phone rule would accept Q above 11
-(0.63 at Q 11 on the phone); Q 12 there is x 4.636, the study's own first failing cell at G > 1 (`dbts_b1` Q 12, §3), so a zoom would show
-an error at or above the series' noise (*derived*). The cost is not bytes on the
+(0.63 at Q 11 on the phone, 0.69 at Q 12); Q 12 there is x 4.636, the study's own first failing cell at G > 1 (`dbts_b1`
+Q 12, §3), and at full size its frame 30 reads 1.0004 (*measured*, S1), so a zoom would show an error at or above the
+series' noise there, and further above it at any Q a phone rule picks past 12 (*derived*). The cost is not bytes on the
 screen: it is a zoomed picture whose error exceeds the series' noise until *Lossless*.
 
 **One Q for every screen.** The PCS encodes once (§4). The full-size rule's Q holds the bar on both screens as well,
-with a margin (worst 0.64–0.89 on the phone, 0.55–0.67 on the desktop at the rule's Q, *measured*), because a shrink
-only lowers the ratio on these cells. So **the full-size rule is already the one Q that serves every screen and the
+with a margin (worst 0.64–0.89 on the phone, 0.55–0.67 on the desktop at the rule's Q, *measured*): at the rule's Q a
+shrink lowers the ratio on every cell here; it is not a law (`dbts_a1` Q 8 on the phone, shrink 1.06, rises 0.4 %). So **the full-size rule is already the one Q that serves every screen and the
 zoom**; a screen-scale Q would serve the screen and fail the zoom. It becomes a candidate only if a zoom past the
 screen's scale asks the exact frame itself, which is a client change outside this row (*theory*).
 
@@ -1068,16 +1078,18 @@ screen's scale asks the exact frame itself, which is a client change outside thi
 
 ### Verdict (this scope)
 
-On the three DBT volumes timed, the noise rule judged **at full size and in-window** sets Q 6, 11 and 7 where the demo
-uses Q 8: `dbts_b1`'s view halves (0.54 of its bytes), the two 12-bit volumes' grow ×1.3–1.9, and each holds the bar
-at full size and with a wider margin on both screens. Judging at the screen's scale would let `dbts_b1` go further but
-breaks the zoom, which shows the view at full size until *Lossless*; one Q per series, the full-size rule's, serves
-every screen. Q 8 itself holds the bar in-window on all three, so the rule's ×1.3–1.9 on the 12-bit pair is its
-conservative x\*, which §4 step 4 would trim; not run here. **Proposal, not decision** (Amendment 23): the view's Q
-from the full-size, in-window rule with step 4, once the parser carries the window; until then Q 8 stays.
+On the three DBT volumes timed, the noise rule judged **at full size and in-window**, step 4 included, sets **Q 7, 11
+and 7** where the demo uses Q 8 (*measured*): `dbts_b1`'s view halves (0.54 of its bytes), the two 12-bit volumes'
+grow **×1.38 and ×1.31**, the three together 0.80 of today's bytes (*derived*), and each keeps every frame's error
+under the frame's noise by step 4's strict test (e_N ≤ σ), with a wider margin on both screens. Q 8 holds the rule's
+bar 1.03 on all three but fails that strict test on both 12-bit volumes (worst 1.0202, 1.0023): the rule's 12-bit cost
+is the gap between the two bars, not a conservative x\* step 4 can trim (S1); which bar step 4 keeps against is the
+owner's. Judging at the screen's scale would let `dbts_b1` go further but breaks the zoom, which shows the view at full
+size until *Lossless*; one Q per series, the full-size rule's, serves every screen. **Proposal, not decision**: the
+view's Q from the full-size, in-window rule with step 4, once the parser carries the window; until then Q 8 stays.
 
-**Owed:** §4 step 4 on the three (`dbts_a1` Q 7, `dbts_b1` Q 12); the view's decode time at the rule's Q (*d*_V);
-the preview comparison's all-sample ratios corrected in place (S0); a reader's look at Q 11 on `dbts_b1`.
+**Owed:** the view's decode time at the rule's Q (*d*_V); a reader's look at Q 11 on `dbts_b1` and Q 7 on the 12-bit
+pair.
 
 **Raw rows:** [`lab/av1/metrics/rows/screen-scale-2026-12-06/`](../../lab/av1/metrics/rows/screen-scale-2026-12-06/),
 one row a frame and a summary a fixture, by `lab/av1/metrics/screen_scale.py`. The script's mutant (each frame

@@ -47,7 +47,7 @@ def placed(a, w, h):
 
 
 def ratios(view, whole, inside):
-    """e_N ÷ σ in-window (the rule's) and over all samples (preview-vs-preview's), and PSNR at the stored depth."""
+    """e_N ÷ σ in-window (the rule's) and over all samples (preview-vs-preview's)."""
     d = view - whole
     x = np.rint(whole).astype(np.int64)
     return dict(en_in=noise_band(d, inside) / sigma(x, inside), en_all=noise_band(d) / sigma(x))
