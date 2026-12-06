@@ -1,0 +1,11 @@
+
+dbts_b1-q8-g8 LTE RT: 60 visits, 60 kept (0 void, 0 errors)
+  stalls (a held slice never shown, a cine gap over 1 s, or a failed visit): P 3/15 | AA 6/15 | H 5/15 | F 0/15
+  firstPicture P 1398 (n 15) | AA 1388 -10 [-41, 9] x0.99 tie | F 1371 -27 [-45, 1] x0.98 tie | H 1377 -21 [-34, 11] x0.98 tie | tolerance ±70 ms
+  rMs          P 8136 (n 15) | AA 8336 +200 [-567, 419] x1.02 tie | F 7517 -619 [-1184, -313] x0.92 BETTER | H 8487 +351 [-193, 470] x1.04 tie | tolerance ±407 ms
+  rPassed      P 29 (n 15) | AA 30 +1 [0, 2] x1.03 tie | F 30 +1 [0, 2] x1.03 tie | H 30 +1 [-1, 2] x1.03 tie
+  tMs          P 1271 (n 15) | AA 1265 -6 [-178, 56] x1.00 tie | F 1886 +615 [-152, 2006] x1.48 unresolved | H 1206 -65 [-232, 38] x0.95 unresolved | tolerance ±64 ms
+  tPassed      P 6 (n 15) | AA 7 +1 [-1, 1] x1.17 tie | F 7 +1 [0, 2] x1.17 tie | H 6 +0 [-1, 1] x1.00 tie
+  packets      P 12637 (n 15) | AA 12398 -239 [-769, 119] x0.98 | F 12315 -322 [-1244, 289] x0.97 | H 12360 -277 [-572, 42] x0.98
+  call F: R BETTER, T unresolved
+  call H: R tie, T unresolved
