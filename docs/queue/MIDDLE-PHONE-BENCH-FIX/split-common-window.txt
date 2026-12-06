@@ -1,0 +1,24 @@
+# Split arms re-read over the common window by static-bench-plan.mjs at claude/middle-phone-bench 5a96d4ec7 (MIDDLE-PHONE-BENCH-FIX, 2026-12-06).
+# Rows: the two runs' JSON beside this folder. Headless Chromium 158, 4-core cloud host, software decode: method only, no phone number.
+MIDDLE-PHONE-BENCH/dbts_b1-cloud.json failed 0 of 34
+ split-1: alone view 13.37 htj2k 23.98 | together view 11.71 htj2k 11.01 fps | partial: more than the view alone, less than the two added
+ split-2: alone view 13.37 htj2k 44.19 | together view 9.16 htj2k 19.00 fps | partial: more than the view alone, less than the two added
+ htj2k: ms 41.7 / 22.6 / 15.3 / 13.0 sat null drift {"1":0.91,"3":0.96}
+ view: ms 121.7 / 83.3 / 74.8 / 73.5 sat 3 drift {"1":1.03,"3":1.06}
+  rep 0 split-2: t0 gap 58 ms, window 2619 ms; view own 10.9 common 9.2 fps (24 frames), htj2k own 19.1 common 19.1 fps (50 frames)
+  rep 0 split-1: t0 gap 54 ms, window 4255 ms; view own 11.6 common 11.7 fps (50 frames), htj2k own 11.5 common 11.0 fps (47 frames)
+  rep 1 split-2: t0 gap 55 ms, window 2925 ms; view own 10.9 common 9.2 fps (27 frames), htj2k own 17.1 common 17.1 fps (50 frames)
+  rep 1 split-1: t0 gap 55 ms, window 4733 ms; view own 10.4 common 10.6 fps (50 frames), htj2k own 10.5 common 10.4 fps (49 frames)
+  rep 2 split-2: t0 gap 52 ms, window 2632 ms; view own 11.3 common 9.1 fps (24 frames), htj2k own 19.0 common 19.0 fps (50 frames)
+  rep 2 split-1: t0 gap 60 ms, window 4270 ms; view own 11.5 common 11.7 fps (50 frames), htj2k own 11.4 common 11.0 fps (47 frames)
+MIDDLE-PHONE-BENCH-REVIEW/dbts_b1-cloud-review.json failed 0 of 34
+ split-1: alone view 12.11 htj2k 19.84 | together view 10.64 htj2k 9.15 fps | partial: more than the view alone, less than the two added
+ split-2: alone view 12.11 htj2k 38.19 | together view 7.76 htj2k 16.17 fps | partial: more than the view alone, less than the two added
+ htj2k: ms 50.4 / 26.2 / 18.3 / 15.0 sat null drift {"1":0.84,"3":1.05}
+ view: ms 134.7 / 93.3 / 82.6 / 84.5 sat 3 drift {"1":0.98,"3":1.05}
+  rep 0 split-2: t0 gap 74 ms, window 2833 ms; view own 11.1 common 9.2 fps (26 frames), htj2k own 17.6 common 17.6 fps (50 frames)
+  rep 0 split-1: t0 gap 55 ms, window 4775 ms; view own 9.4 common 9.4 fps (45 frames), htj2k own 10.5 common 10.5 fps (50 frames)
+  rep 1 split-2: t0 gap 64 ms, window 3224 ms; view own 9.5 common 7.8 fps (25 frames), htj2k own 15.5 common 15.5 fps (50 frames)
+  rep 1 split-1: t0 gap 70 ms, window 4590 ms; view own 10.7 common 10.9 fps (50 frames), htj2k own 10.0 common 9.2 fps (42 frames)
+  rep 2 split-2: t0 gap 74 ms, window 3092 ms; view own 9.6 common 7.8 fps (24 frames), htj2k own 16.2 common 16.2 fps (50 frames)
+  rep 2 split-1: t0 gap 57 ms, window 4699 ms; view own 10.5 common 10.6 fps (50 frames), htj2k own 9.7 common 8.5 fps (40 frames)
