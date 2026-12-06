@@ -10,7 +10,7 @@ import { workerFake } from "./worker-fake.ts";
 
 type Downloader = {
   requestFrame(index: number): Promise<{ frameIndex: number; bytes: Uint8Array; timing: { askMs: number; lastChunkMs: number } }>;
-  fill(indices: number[]): void;
+  want(indices: number[]): void;
   cancel(): void;
   stats(): { inFlight: number };
   close(): void;
@@ -34,7 +34,7 @@ function adapt(c: Downloader, route: Route): ConformantSession {
     fillFrames(from, to, onFrame, onError) {
       route.onFrame = onFrame;
       route.onError = onError ?? (() => {});
-      c.fill(range(from, to));
+      c.want(range(from, to));
       return performance.now();
     },
     endStream: async () => c.cancel(),

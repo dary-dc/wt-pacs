@@ -45,10 +45,10 @@ async function acksAndUnreadable() {
   const client = await DownloaderClient.connect("https://x.invalid/", "ab", {});
   const port = {};
   worker.onmessage({ data: { kind: "pixel-port", port, decoder: 4 } });
-  port.onmessage({ data: { index: 7, gen: 0, pixels: new Uint8Array(1) } });
+  port.onmessage({ data: { index: 7, pixels: new Uint8Array(1) } });
   port.onmessageerror?.(new Event("messageerror"));
   const acks = sent.filter((m) => m.kind === "ack");
-  check(acks.length === 1 && acks[0].index === 7 && acks[0].gen === 0, `one ack, for the frame (${JSON.stringify(acks)})`);
+  check(acks.length === 1 && acks[0].index === 7, `one ack, for the frame (${JSON.stringify(acks)})`);
   check(sent.some((m) => m.kind === "undelivered" && m.decoder === 4), "an unreadable delivery is reported with its decoder");
   client.close();
 }
@@ -71,11 +71,11 @@ async function aDeliveredFrameIsNotFailed() {
   const client = await DownloaderClient.connect("https://x.invalid/", "ab", { onError: (f) => failures.push(f.frameIndex) });
   const port = {};
   worker.onmessage({ data: { kind: "pixel-port", port, decoder: 0 } });
-  port.onmessage({ data: { index: 3, gen: 0, pixels: new Uint8Array(1) } });
-  worker.onmessage({ data: { kind: "failed", index: 3, gen: 0, reason: "decoder 0 crashed (lost 2 times)" } });
+  port.onmessage({ data: { index: 3, pixels: new Uint8Array(1) } });
+  worker.onmessage({ data: { kind: "failed", index: 3, reason: "decoder 0 crashed (lost 2 times)" } });
   check(failures.length === 0, `a delivered frame's late failure is dropped (failed ${failures})`);
-  client.fill([3]);
-  worker.onmessage({ data: { kind: "failed", index: 3, gen: 0, reason: "refused" } });
+  client.want([3]);
+  worker.onmessage({ data: { kind: "failed", index: 3, reason: "refused" } });
   check(failures.join() === "3", `filled again, its failure reaches onError (failed ${failures})`);
   client.close();
 }
@@ -97,11 +97,11 @@ async function aLostFrameSaysSo() {
   const failures = [];
   const client = await DownloaderClient.connect("https://x.invalid/", "ab", { onError: (f) => failures.push(f) });
   const reason = "the session was lost and could not be re-dialled";
-  worker.onmessage({ data: { kind: "failed", index: 2, gen: 0, reason, lost: true } });
-  worker.onmessage({ data: { kind: "failed", index: 4, gen: 0, reason: "refused" } });
+  worker.onmessage({ data: { kind: "failed", index: 2, reason, lost: true } });
+  worker.onmessage({ data: { kind: "failed", index: 4, reason: "refused" } });
   check(failures.map((f) => `${f.frameIndex}:${f.lost}`).join() === "2:true,4:false", `onError carries lost (${failures.map((f) => `${f.frameIndex}:${f.lost}`)})`);
   const asked = client.requestFrame(5).catch((e) => e);
-  worker.onmessage({ data: { kind: "failed", index: 5, gen: 0, reason, lost: true } });
+  worker.onmessage({ data: { kind: "failed", index: 5, reason, lost: true } });
   const e = await asked;
   check(e?.lost === true, `an ask's rejection carries lost (${e?.lost})`);
   client.close();
@@ -125,7 +125,7 @@ async function bytesOverEitherBuffer() {
   const port = {};
   worker.onmessage({ data: { kind: "pixel-port", port, decoder: 0 } });
   const buffers = [new SharedArrayBuffer(2), new ArrayBuffer(2)];
-  buffers.forEach((pixels, index) => port.onmessage({ data: { index, gen: 0, pixels } }));
+  buffers.forEach((pixels, index) => port.onmessage({ data: { index, pixels } }));
   check(got.length === 2 && got.every((b, k) => b instanceof Uint8Array && b.buffer === buffers[k]), `bytes over each buffer (${got.map((b) => b?.constructor.name)})`);
   client.close();
 }
