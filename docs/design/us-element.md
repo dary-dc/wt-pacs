@@ -99,15 +99,19 @@ from a timer; a frame whose output comes after its due time is **late**.
 
 **Verdict.** *Yes* for a form: every frame exact in every hardware round and at most 1 % late after the first frame.
 *Exact but slow*: exact, more late. *Not exact*: any frame off, with the count. Latency only, as medians with their range
-and n. Where it saturates: the warm phone (`docs/phone-rows/view-feel.md` §5 on `claude/view-feel`); the battery's
+and n. Where it saturates: the warm phone (`claude/view-feel:docs/phone-rows/view-feel.md` §5); the battery's
 temperature is logged each round and the rounds interleave so heat falls on both arms. `?mutate` must read every frame not
 exact before the run counts.
 
 **Commands.** The forms: L by `lab/av1/tools/ingest_coded.py BUILD DATA/uscine_crc1 OUT --grey8 420` (exists); V needs
 `--lossy 8 8` to honour `--grey8 420`, which it ignores today (`ingest.py`'s `lossy` writes 4:0:0; owed). The run: the hardware probe of `lab/devices/` (`hwdecode.js`, on
-`claude/phone-tour`) decodes single units today; a clip mode, a paced run and the log capture are owed, and are written
-before the phone with `lab/devices/hwclip.sh phone CLIP...` and `lab/devices/hwclip.sh dry` (headless, software only)
-as their entry.
+`claude/phone-tour`) decodes single units today; a clip mode, a paced run and the log capture are owed, written before the phone
+with this entry:
+
+```text
+lab/devices/hwclip.sh phone CLIP...   the phone over adb: each clip's rounds, its log and temperatures, the rows
+lab/devices/hwclip.sh dry             headless Chromium, software only: the page, the rows and ?mutate checked
+```
 
 ## 6. Protocol B: the element on the phone (pre-registered 2026-12-06)
 
@@ -127,5 +131,11 @@ W opens give the A/A spread.
 frame and no `presentedFrames` gap in at least 9 of 10 rounds. First picture: the median paired difference with its range
 and n; inside the A/A spread it is a tie.
 
-**Commands.** The fragmenting and the element's page are the element probe's, `lab/element/` (owed by its own work); the
-entry is `lab/element/phone.sh play|first CLIP` and `lab/element/phone.sh dry`, with logcat captured as protocol A does.
+**Commands.** The fragmenting and the element's page belong to the element probe, owed by its own work, with this entry
+and the device log captured as protocol A does:
+
+```text
+lab/element/phone.sh play CLIP        cell P on the phone over adb
+lab/element/phone.sh first CLIP       cell F, E W W E for 10 rounds
+lab/element/phone.sh dry              headless Chromium, software only
+```

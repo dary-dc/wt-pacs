@@ -20,7 +20,7 @@ measured, and every result names its fixtures.
   product owner, AV1 for ultrasound to reach the phone's hardware decoder, the browser's `<video>` explored beside
   WebCodecs `prefer-hardware` ([`../design/us-element.md`](../design/us-element.md)); the glossary's *element playback*;
   two phone protocols pre-registered (§5, §6), nothing run. Owed before the phone: the lossy path's 4:2:0 form, the
-  probe's clip mode, the element probe in `lab/element/`.
+  probe's clip mode, the element probe (`us-element.md` §5, §6).
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
