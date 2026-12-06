@@ -78,21 +78,23 @@ test("a split arm's rates are counted over the window both sets decode in", () =
   const s = reading(rows).splits[1];
   assert.equal(s.together.view.toFixed(3), "5.000");
   assert.equal(s.together.htj2k.toFixed(3), "10.000");
-  assert.equal(s.fewest, 5, "the view's 5 frames inside the window");
+  assert.deepEqual(s.fewest, { htj2k: 10, view: 5 }, "each set's frames inside the window");
   assert.deepEqual(reading(rows).splits[2], { missing: ["HTJ2K alone", "view together", "HTJ2K together"] });
 });
 
 /**
- * Sets that never decode together (HTJ2K done before the view's first frame) give no together rate: that row is left out of
- * the median, and an arm with no other row names the rates it lacks instead of a verdict.
+ * Sets that never decode together (HTJ2K done before the view's first frame) give no together rate for either set: that row is
+ * left out of both medians and of `fewest`, and an arm with no other row names the two rates it lacks instead of a verdict.
  */
 test("a split row with no common window counts in no rate", () => {
   const apart = row("split-1", [timedSet("view", 3, 0, every(10, 1, 20)), timedSet("htj2k", 1, 0, every(4, 0.25, 20))], { rep: 0 });
   const alone = [row("view-3", [one("view", 3, 100)], { rep: 0 }), row("htj2k-1", [one("htj2k", 1, 50)], { rep: 0 })];
-  assert.deepEqual(reading([...alone, apart]).splits[1], { missing: ["view together"] });
-  const window = (rep, view) => row("split-1", [timedSet("view", 3, 0, every(view, view, 10)), timedSet("htj2k", 1, 0, every(10, 10, 100))], { rep });
-  const s = reading([...alone, apart, window(1, 100), window(2, 50)]).splits[1];
+  assert.deepEqual(reading([...alone, apart]).splits[1], { missing: ["view together", "HTJ2K together"] });
+  const window = (rep, view, htj2k) => row("split-1", [timedSet("view", 3, 0, every(view, view, 10)), timedSet("htj2k", 1, 0, every(htj2k, htj2k, 100))], { rep });
+  const s = reading([...alone, apart, window(1, 100, 10), window(2, 50, 20)]).splits[1];
   assert.equal(s.together.view, 1000 / 75, "the median of the two windowed rows, 100 and 50 ms");
+  assert.equal(s.together.htj2k, 1000 / 15, "the median of the same two rows, 10 and 20 ms; with the apart row's 0.44 ms it would read 10");
+  assert.deepEqual(s.fewest, { htj2k: 25, view: 10 }, "the windowed rows' counts; the apart row's 0 view frames left out");
 });
 
 let failed = 0;

@@ -29,14 +29,13 @@ const median = (v) => {
 
 const fpsOf = (ms) => (ms ? 1000 / ms : null);
 
-/** A two-set row's frames of each codec over the window both decode in, the later start to the earlier set's last frame. */
+/** A two-set row's frames of each codec over the window both decode in, the later start to the earlier set's last frame; no rate unless every set has a frame in it. */
 export function together(row) {
   const start = Math.max(...row.results.map((x) => x.t0));
   const stop = Math.min(...row.results.map((x) => Math.max(...x.frames.map((f) => f.end))));
-  return Object.fromEntries(row.results.map((x) => {
-    const frames = x.frames.filter((f) => f.end > start && f.end <= stop).length;
-    return [x.codec, { frames, ms: frames ? (stop - start) / frames : null }];
-  }));
+  const counts = row.results.map((x) => [x.codec, x.frames.filter((f) => f.end > start && f.end <= stop).length]);
+  const shared = counts.every(([, frames]) => frames > 0);
+  return Object.fromEntries(counts.map(([codec, frames]) => [codec, { frames, ms: shared ? (stop - start) / frames : null }]));
 }
 
 const effectiveMs = (row, codec) => (row.results.length === 1 ? row.results[0].effectiveMs : together(row)[codec].ms);
@@ -69,7 +68,8 @@ export function reading(rows) {
     const missing = Object.keys(rates).filter((n) => !rates[n]);
     if (missing.length) return [k, { missing }];
     const [v, h, vT, hT] = Object.values(rates);
-    const fewest = Math.min(...ok.filter((r) => r.arm === `split-${k}`).flatMap((r) => Object.values(together(r)).map((x) => x.frames)));
+    const windows = ok.filter((r) => r.arm === `split-${k}`).map(together).filter((t) => Object.values(t).every((x) => x.ms !== null));
+    const fewest = Object.fromEntries(Object.keys(BENCH.series).map((c) => [c, Math.min(...windows.map((t) => t[c].frames))]));
     return [k, { alone: { view: v, htj2k: h }, together: { view: vT, htj2k: hT }, fewest, verdict: splitVerdict(v, h, vT, hT) }];
   }));
   return { codecs, splits, failed: rows.length - ok.length, rows: rows.length };
