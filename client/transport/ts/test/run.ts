@@ -4,7 +4,7 @@
  */
 
 import { TransportSession } from "../session.ts";
-import { codestreamByte, StubTransport, type StubLink } from "./stub.ts";
+import { StubTransport, type StubLink } from "./stub.ts";
 
 (globalThis as { WebTransport?: unknown }).WebTransport = StubTransport;
 const HASH = "00".repeat(32);
@@ -40,53 +40,13 @@ async function everyAskGoesOutAtOnce() {
   assert(results.length === 6 && inOrder(results.map((r) => r.frameIndex)), "all frames, in order");
 }
 
-const intact = (r: { frameIndex: number; bytes: Uint8Array }) => r.bytes.every((b, i) => b === codestreamByte(r.frameIndex, i));
 
-/** A frame dribbled in 1 KB pieces takes one read a piece by default, and two — head, body — read whole. */
-async function readWholeTakesTwoReadsAFrame() {
-  const link = { rttMs: 0, tfMs: 0, bytes: 64_000, chunk: 1000 };
-  const plain = await drive(link, 3);
-  const whole = await drive(link, 3, { readMin: 1 << 30 });
-  const reads = (d: typeof plain) => d.session.stats().mediaReads;
-  assert(reads(plain) >= 3 * 64, `default reader: a read a piece, saw ${reads(plain)} for 3 frames`);
-  assert(reads(whole) === 6, `readMin whole: 2 reads a frame, saw ${reads(whole)} for 3 frames`);
-  assert(whole.results.every(intact), "readMin whole: every frame bit-exact");
-}
-
-/** At 16 KB a read, a 64 000-byte body resolves in 4 reads of at least 16 384, the last the rest. */
-async function readMinBoundsEachRead() {
-  const { session, results } = await drive({ rttMs: 0, tfMs: 0, bytes: 64_000, chunk: 1000 }, 3, { readMin: 16_384 });
-  const reads = session.stats().mediaReads;
-  assert(reads === 15, `readMin 16 KB: a head and 4 body reads a frame, saw ${reads} for 3 frames`);
-  assert(results.every(intact), "readMin 16 KB: every frame bit-exact");
-}
-
-/** A media stream with no BYOB reader is read the default way under `readMin`, every frame intact. */
-async function readMinWithoutByobFallsBack() {
-  const { session, results } = await drive({ rttMs: 0, tfMs: 0, bytes: 64_000, chunk: 1000, plain: true }, 3, { readMin: 65_536 });
-  assert(results.length === 3 && results.every(intact), "readMin, no BYOB reader: every frame delivered bit-exact");
-  assert(session.stats().mediaReads >= 3 * 64, `readMin, no BYOB reader: a read a piece, saw ${session.stats().mediaReads}`);
-}
-
-/** A stream cut inside a frame is named truncated with the bytes it carried, whichever reader. */
+/** A stream cut inside a frame is named truncated with the bytes it carried. */
 async function aCutFrameIsNamedWithItsBytes() {
-  for (const readMin of [undefined, 1 << 30, 4096]) {
-    StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 10_000, chunk: 1000, cutAfter: 5008 };
-    const session = await TransportSession.connect("https://stub/", HASH, { readMin });
-    const why = await session.requestFrame(0).then(() => "delivered", (e) => String(e.message));
-    assert(why.includes("truncated: 5000 of 10000 bytes"), `readMin ${readMin}: a cut frame is named, saw "${why}"`);
-  }
-}
-
-/** Under `readMin` too, an asked frame's `onHead` runs once, with its envelope head read and its body not yet;
- *  the default reader's is client/contract/clauses.ts `onHeadRunsBeforeTheBody`. */
-async function onHeadRunsBeforeTheBodyUnderReadMin() {
-  StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 64_000, chunk: 1000 };
-  const session = await TransportSession.connect("https://stub/", HASH, { readMin: 4096 });
-  const heads: number[] = [];
-  const r = await session.requestFrame(0, () => heads.push(session.stats().mediaReads));
-  const reads = session.stats().mediaReads;
-  assert(heads.length === 1 && heads[0] < reads / 4 && intact(r), `readMin 4096: one head at read ${heads}, of ${reads}`);
+  StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 10_000, chunk: 1000, cutAfter: 5008 };
+  const session = await TransportSession.connect("https://stub/", HASH);
+  const why = await session.requestFrame(0).then(() => "delivered", (e) => String(e.message));
+  assert(why.includes("truncated: 5000 of 10000 bytes"), `a cut frame is named, saw "${why}"`);
 }
 
 /** A control write that fails takes its waiter with it: the same frame asked again is a fresh
@@ -109,7 +69,7 @@ async function aFailedAskWriteDisarmsItsWaiter() {
   assert(unobserved.length === 0, `failed ask write: no rejection goes unobserved (${unobserved.join("; ") || "none"})`);
 }
 
-for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter]) {
+for (const t of [everyAskGoesOutAtOnce, aCutFrameIsNamedWithItsBytes, aFailedAskWriteDisarmsItsWaiter]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);

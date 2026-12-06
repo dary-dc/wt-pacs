@@ -63,10 +63,8 @@ var FrameSession = class {
   /** Set once the session is gone; a waiter armed after this would only reach the timeout. */
   closedReason = null;
   wire;
-  readMin;
   constructor(options) {
     this.wire = new WireBuffers(options.wireBuffers ?? 0);
-    this.readMin = options.readMin ?? 0;
   }
   /** First reason wins: the stream ending and `closed` settling are the same event twice. */
   failAll(reason) {
@@ -140,16 +138,9 @@ var FrameSession = class {
         this.failWaiter(index, `onHead threw: ${e?.message ?? e}`);
       }
     };
-    let next = null;
-    if (this.readMin) {
-      const reader = byobReader(stream);
-      if (reader) next = () => readEnvelopeInto(reader, this.wire, this.readMin, onRead, onHead);
-    }
-    if (!next) {
-      const reader = stream.getReader();
-      const buf = new ByteAccumulator(onRead);
-      next = () => readEnvelope(reader, buf, this.wire, onHead);
-    }
+    const reader = stream.getReader();
+    const buf = new ByteAccumulator(onRead);
+    const next = () => readEnvelope(reader, buf, this.wire, onHead);
     try {
       for (; ; ) {
         const env = await next();
@@ -239,47 +230,6 @@ async function readEnvelope(reader, buf, wire, onHead) {
   onHead(index);
   if (!await fillTo(reader, buf, len - 4)) return { ok: false, index, lost: `truncated: ${buf.length} of ${len - 4} bytes` };
   return { ok: true, index, codestream: buf.take(len - 4, wire.take(len - 4)) };
-}
-function byobReader(stream) {
-  try {
-    return stream.getReader({ mode: "byob" });
-  } catch {
-    return null;
-  }
-}
-async function readEnvelopeInto(reader, wire, min, onRead, onHead) {
-  const head = await readInto(reader, new Uint8Array(8), min, onRead);
-  if (head.filled === 0) return null;
-  if (head.filled < 8) return { ok: false, index: -1, lost: "truncated before its index" };
-  const len = be32(head.bytes);
-  if (len < 4 || len > MAX_FRAME_LEN) throw new Error(`invalid frame length ${len}`);
-  const index = be32(head.bytes.subarray(4));
-  onHead(index);
-  const body = await readInto(reader, wire.take(len - 4), min, onRead);
-  if (body.filled < len - 4) return { ok: false, index, lost: `truncated: ${body.filled} of ${len - 4} bytes` };
-  return { ok: true, index, codestream: body.bytes };
-}
-async function readInto(reader, view, min, onRead) {
-  const { byteOffset, length } = view;
-  let buffer = view.buffer;
-  let filled = 0;
-  while (filled < length) {
-    const rest = length - filled;
-    let read;
-    try {
-      read = await reader.read(new Uint8Array(buffer, byteOffset + filled, rest), { min: Math.min(rest, min) });
-    } catch {
-      return { bytes: new Uint8Array(0), filled };
-    }
-    const { value, done } = read;
-    if (value) {
-      buffer = value.buffer;
-      filled += value.byteLength;
-      if (value.byteLength) onRead();
-    }
-    if (done) break;
-  }
-  return { bytes: new Uint8Array(buffer, byteOffset, length), filled };
 }
 var ByteAccumulator = class {
   constructor(onBytes) {

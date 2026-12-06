@@ -16,9 +16,6 @@ export type ConnectOptions = {
   /** ms: a dial whose `ready` has not settled by then is closed and rejected with a `DialTimeoutError`.
    *  docs/ARCHITECTURE.md §A dial that never settles */
   dialMs?: number;
-  /** Bytes: read each frame straight into its wire buffer, a read resolving at no fewer than this
-   *  many (BYOB `{min}`); unset, the default reader. WebTransport only. docs/CLIENTS.md §Reading a frame whole */
-  readMin?: number;
 };
 
 export type OpeningFill = {
@@ -98,11 +95,9 @@ export abstract class FrameSession {
   /** Set once the session is gone; a waiter armed after this would only reach the timeout. */
   private closedReason: string | null = null;
   private readonly wire: WireBuffers;
-  private readonly readMin: number;
 
   protected constructor(options: ConnectOptions) {
     this.wire = new WireBuffers(options.wireBuffers ?? 0);
-    this.readMin = options.readMin ?? 0;
   }
 
   protected abstract sendFod(msg: FodMsg): Promise<void>;
@@ -190,17 +185,9 @@ export abstract class FrameSession {
         this.failWaiter(index, `onHead threw: ${(e as Error)?.message ?? e}`);
       }
     };
-    let next: (() => Promise<Envelope | null>) | null = null;
-    if (this.readMin) {
-      // A stream that is not a byte stream has no BYOB reader: it is read the default way.
-      const reader = byobReader(stream);
-      if (reader) next = () => readEnvelopeInto(reader, this.wire, this.readMin, onRead, onHead);
-    }
-    if (!next) {
-      const reader = stream.getReader();
-      const buf = new ByteAccumulator(onRead);
-      next = () => readEnvelope(reader, buf, this.wire, onHead);
-    }
+    const reader = stream.getReader();
+    const buf = new ByteAccumulator(onRead);
+    const next = () => readEnvelope(reader, buf, this.wire, onHead);
     try {
       for (;;) {
         const env = await next();
@@ -326,65 +313,6 @@ async function readEnvelope(
   onHead(index);
   if (!(await fillTo(reader, buf, len - 4))) return { ok: false, index, lost: `truncated: ${buf.length} of ${len - 4} bytes` };
   return { ok: true, index, codestream: buf.take(len - 4, wire.take(len - 4)) };
-}
-
-/** A BYOB reader with `read(view, { min })`, which this TypeScript's DOM library does not have yet. */
-type MinReader = {
-  read(view: Uint8Array, opts: { min: number }): Promise<{ value?: Uint8Array; done: boolean }>;
-};
-
-function byobReader(stream: ReadableStream<Uint8Array>): MinReader | null {
-  try {
-    return stream.getReader({ mode: "byob" }) as unknown as MinReader;
-  } catch {
-    return null;
-  }
-}
-
-/** `readEnvelope` through a BYOB reader: the codestream lands in its wire buffer, no copy. */
-async function readEnvelopeInto(
-  reader: MinReader,
-  wire: WireBuffers,
-  min: number,
-  onRead: () => void,
-  onHead: (index: number) => void,
-): Promise<Envelope | null> {
-  const head = await readInto(reader, new Uint8Array(8), min, onRead);
-  if (head.filled === 0) return null;
-  if (head.filled < 8) return { ok: false, index: -1, lost: "truncated before its index" };
-  const len = be32(head.bytes);
-  if (len < 4 || len > MAX_FRAME_LEN) throw new Error(`invalid frame length ${len}`);
-  const index = be32(head.bytes.subarray(4));
-  onHead(index);
-  const body = await readInto(reader, wire.take(len - 4), min, onRead);
-  if (body.filled < len - 4) return { ok: false, index, lost: `truncated: ${body.filled} of ${len - 4} bytes` };
-  return { ok: true, index, codestream: body.bytes };
-}
-
-/** Fill `view`, each read resolving at `min` bytes or the rest; `bytes` holds them only once `filled` is the whole view. */
-async function readInto(reader: MinReader, view: Uint8Array, min: number, onRead: () => void) {
-  // Each read detaches the buffer it was given and hands back its successor, so `view` is read once.
-  const { byteOffset, length } = view;
-  let buffer = view.buffer as ArrayBuffer;
-  let filled = 0;
-  while (filled < length) {
-    const rest = length - filled;
-    let read: Awaited<ReturnType<MinReader["read"]>>;
-    try {
-      read = await reader.read(new Uint8Array(buffer, byteOffset + filled, rest), { min: Math.min(rest, min) });
-    } catch {
-      // A cut whose end is already queued errors a read it cannot fill to `min`, and keeps its buffer.
-      return { bytes: new Uint8Array(0), filled };
-    }
-    const { value, done } = read;
-    if (value) {
-      buffer = value.buffer as ArrayBuffer;
-      filled += value.byteLength;
-      if (value.byteLength) onRead();
-    }
-    if (done) break;
-  }
-  return { bytes: new Uint8Array(buffer, byteOffset, length), filled };
 }
 
 export class ByteAccumulator {

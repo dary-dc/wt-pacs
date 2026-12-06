@@ -772,7 +772,6 @@ async function openSession(opening) {
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = deadlines.dialMs;
-  if (cfg.readMin) options.readMin = cfg.readMin;
   if (opening) options.fill = opening;
   boot.dial ??= now();
   const next = await TransportSession.connect(dial.url, dial.certHash, options);
