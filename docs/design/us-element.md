@@ -250,7 +250,16 @@ lab/devices/hwclip.sh copies uscine_crc1 uscine_crc2 uscine_crc3   the phone ove
 lab/devices/hwclip.sh dry                                          includes cell C on headless Chromium, software, a 10 s cine
 ```
 
-**Dry run** (DRYRUN)
+**Dry run** 2026-12-06 (headless Chromium 158, 4 cores, software decode with `no-preference` standing in for the hardware arm,
+WebGL on SwiftShader, `uscine_crc1`, 1 round, 10 s cines; rows in
+[`lab/devices/rows/hwclip-dry-2026-12-06-copies/`](../../lab/devices/rows/hwclip-dry-2026-12-06-copies/)): `hwclip.sh dry` green.
+The check read 21 of 21 L frames exact on both draws; `?mutate=plane` and `?mutate=draw` read 0 of 21 on both; no cine frame late
+(638 a draw); copy 581 256 bytes a frame in JS, frame none; PSS and CPU read in every run, a collection forced after each. The
+reading's seven mutants killed (`hwclip_test.py`, `mutants.txt` there). **Measured there, not the protocol's verdict** (2 runs a draw,
+a software frame, no phone): frame cost the worker more, not less (2.9 against 1.0 CPU ms a frame; its call 2.7 against copy's whole
+draw 0.5 ms, medians), as §2 predicts for a CPU-backed frame, and its PSS peak grew 224 MiB against 28 (149–299 against 26–29),
+207 MiB of it still held after the collection; which process holds it is not read here. Whether a hardware frame behaves so is the
+phone's question.
 
 ## 6. Protocol B: the video element on the phone (pre-registered 2026-12-06)
 

@@ -1,0 +1,7 @@
+killed: CPU over every frame fed, not drawn
+killed: PSS after read as the peak
+killed: the first frame counted in the n
+killed: bytes read from the draw ms
+killed: frame's no-copy claim always true
+killed: check frames not split by draw
+killed: CPU in seconds, not a frame
