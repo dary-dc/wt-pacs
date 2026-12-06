@@ -1,10 +1,11 @@
-// The exact path's levers, each alone and together, interleaved: lab/exact-levers/README.md.
+// The exact path's levers, each alone and together, interleaved: lab/exact-levers/README.md. The C arms, option C
+// through lab/exact-race's relay and session module (`lab/exact-race/build.sh` first): lab/exact-race/README.md.
 //
 //   node lab/exact-levers/run.mjs DIR LOSSY_ID --arms a,b,... [--rounds N] [--link "OPTIONS"] [--drops FILE] [--rest MS] [--out ROWS.jsonl]
 //     DIR as scripts/demo-series.sh wrote it; --link as lab/scripts/link_impair.py takes it, both sessions on one queue;
 //     --drops, the relay's drop log, its monotonic ns read on the epoch clock by each row's `monoToEpochMs`
 import { spawn } from "node:child_process";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
@@ -17,7 +18,7 @@ const DROPS = arg("--drops");
 const monoToEpochMs = () => Date.now() - Number(process.hrtime.bigint() / 1000000n);
 const REST_MS = Number(arg("--rest", 10000));
 const WARM = (kind) => `/lab/exact-levers/warm/${id.split("-")[0]}-${kind}.j2c`;
-/** Each arm: the page's `?exact=` and the exact server's flags. */
+/** Each arm: the page's `?exact=`, the exact server's flags, and for option C the relay's `--exact-rank`. */
 const ARMS = {
   base: {},
   pause: { exact: { pause: true } },
@@ -25,7 +26,13 @@ const ARMS = {
   warmFlat: { exact: { warm: WARM("flat") } },
   iw: { server: "--initial-window-bytes 38400" },
   all: { exact: { pause: true, warm: WARM(arg("--warm", "tile")) }, server: "--initial-window-bytes 38400" },
+  C: { one: 1 },
+  Cunranked: { one: 0 },
+  Cpause: { one: 1, exact: { pause: true } },
+  CwarmTile: { one: 1, exact: { warm: WARM("tile") } },
+  Call: { one: 1, exact: { pause: true, warm: WARM(arg("--warm", "tile")) } },
 };
+const RELAY = 4435;
 const arms = arg("--arms", "base,pause,warmTile,warmFlat,iw,all").split(",");
 for (const a of arms) if (!ARMS[a]) throw new Error(`no arm ${a}`);
 /** Two presses a load, each a jump to a part of the series the view has not fetched yet. */
@@ -55,7 +62,7 @@ const started = (child, re) => new Promise((resolve, reject) => {
 });
 
 if (LINK) {
-  const link = run("python3", ["lab/scripts/link_impair.py", "--udp", "5433:4433", "--udp", "5434:4434", ...LINK.split(/\s+/), ...(DROPS ? ["--drop-log", DROPS] : [])]);
+  const link = run("python3", ["lab/scripts/link_impair.py", "--udp", "5433:4433", "--udp", "5434:4434", "--udp", `${RELAY + 1000}:${RELAY}`, ...LINK.split(/\s+/), ...(DROPS ? ["--drop-log", DROPS] : [])]);
   children.push(link);
   await started(link, /READY/);
 }
@@ -64,7 +71,16 @@ async function pair(arm) {
   const env = { EXACT_SERVER_ARGS: ARMS[arm].server ?? "", ...(LINK && { DIAL_PORTS: "5433 5434" }) };
   const p = run("scripts/demo-pair.sh", [dir, id], env);
   await started(p, /demo pair ready/);
-  return p;
+  if (ARMS[arm].one === undefined) return [p];
+  // Option C: both series' servers behind the relay, the only peer the page dials; the exact series named by its URL.
+  const cert = ["--cert-pem", "server/dev-cert/cert.pem", "--key-pem", "server/dev-cert/key.pem"];
+  const relay = run(`${process.env.CARGO_TARGET_DIR ?? "target"}/release/one-session-relay`, ["--port", String(RELAY), "--exact-rank", String(ARMS[arm].one), ...cert]);
+  await started(relay, /relay port=/);
+  const at = `https://127.0.0.1:${LINK ? RELAY + 1000 : RELAY}/`;
+  const { cert_sha256 } = JSON.parse(readFileSync(`${ROOT}target/demo-pair/lossy-transport.json`, "utf8"));
+  writeFileSync(`${ROOT}target/demo-pair/lossy-transport.json`, JSON.stringify({ wt_url: at, cert_sha256 }));
+  writeFileSync(`${ROOT}target/demo-pair/exact-transport.json`, JSON.stringify({ wt_url: `${at}?one=exact`, cert_sha256 }));
+  return [p, relay];
 }
 
 /** The label's writes and each `l` keydown, on the epoch clock the view worker's stamps use. */
@@ -84,6 +100,7 @@ function watch() {
 /** One load: a fresh context, the fill to its end, then each press after a jump, `when` "during" the view's download of the new part or at "rest". */
 async function load(browser, round, arm, when) {
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+  if (ARMS[arm].one !== undefined) await context.route("**/client/transport/ts/dist/session.js", (r) => r.fulfill({ path: `${ROOT}lab/exact-race/dist/session.js`, contentType: "text/javascript" }));
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -135,7 +152,7 @@ for (let r = 0; r < ROUNDS; r++) {
   for (const when of r % 2 ? ["rest", "during"] : ["during", "rest"]) for (const arm of order) plan.push([r, arm, when]);
 }
 for (const [r, arm, when] of plan) {
-  const p = await pair(arm);
+  const ps = await pair(arm);
   try {
     for (const row of await load(browser, r, arm, when)) {
       const line = JSON.stringify(row);
@@ -147,8 +164,7 @@ for (const [r, arm, when] of plan) {
     if (OUT) appendFileSync(OUT, `${line}\n`);
     console.log(line);
   } finally {
-    stop([p]);
-    try { process.kill(-p.pid, "SIGKILL"); } catch {}
+    for (const p of ps) try { process.kill(-p.pid, "SIGKILL"); } catch {}
     await new Promise((res) => setTimeout(res, 500));
   }
 }

@@ -7,6 +7,7 @@ members = [
     "window-harness",
     "telemetry-bench",
     "metadata-store",
+    "exact-race",
 ]
 # Members of the root workspace (series-server's lab features name the first two), not of this one.
 exclude = ["cc-classify", "server-telemetry", "noise-ingest"]
