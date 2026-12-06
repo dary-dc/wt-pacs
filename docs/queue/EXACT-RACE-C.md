@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-06 01:21 UTC
 heartbeat: 2026-12-06 01:21 UTC
-by: OvLc55H1
+by: oPKmTCPh
 outputs: claude/exact-race (from claude/exact-levers), lab only; this file
 ## Resume
 
