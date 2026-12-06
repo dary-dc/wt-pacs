@@ -40,7 +40,7 @@ def table(browser, opens):
     if traced:
         head += " up to the target = k − key + 1 | read ahead, median (min–max) | page counter, median |"
     else:
-        head += " parsed, mean |"
+        head += " counted = k − key + 1 | parsed, mean |"
     print(head)
     print("|" + " --- |" * (head.count("|") - 1))
     for (g, kind), ms in sorted(cells.items(), key=lambda c: (c[0][0], KINDS.index(c[0][1]))):
@@ -56,7 +56,8 @@ def table(browser, opens):
             line += (f" {exact}/{len(ms)} | {statistics.median(ahead):.0f} ({min(ahead)}–{max(ahead)}) |"
                      f" {statistics.median(m['decoded'] for m in ms):.0f} |")
         else:
-            line += f" {statistics.mean(m['parsed'] for m in ms):.2f} |"
+            exact = sum(m["decoded"] == m["asked"] - key(m["asked"], g) + 1 for m in ms)
+            line += f" {exact}/{len(ms)} | {statistics.mean(m['parsed'] for m in ms):.2f} |"
         print(line)
     same = [(a["decoded"], b["decoded"]) if not traced else (len(frames(a["traced"])), len(frames(b["traced"])))
             for o in opens for a, b in zip(o["moves"], o["moves"][1:]) if a["kind"] == "jump" and b["kind"] == "again"]
@@ -72,8 +73,8 @@ def mutant(path):
             ok = sum(sum(f <= m["asked"] for f in frames(m["traced"])) == 1 for m in ms)
             print(f"\nmutant, {o['browser']}: G 8's clip served as G 1; one frame up to the target on {ok} of {len(ms)} moves")
         else:
-            ok = sum(m["decoded"] == predicted(m["asked"], 1, READ_AHEAD[o["browser"]]) for m in ms)
-            print(f"\nmutant, {o['browser']}: G 8's clip served as G 1; G 1's prediction met on {ok} of {len(ms)} moves")
+            ok = sum(m["decoded"] == 1 for m in ms)
+            print(f"\nmutant, {o['browser']}: G 8's clip served as G 1; one frame decoded on {ok} of {len(ms)} moves")
 
 
 def main():
