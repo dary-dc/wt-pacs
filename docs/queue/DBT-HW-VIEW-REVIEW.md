@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-06 16:52 UTC
-heartbeat: 2026-12-06 16:52 UTC
+heartbeat: 2026-12-06 16:54 UTC
 by: qjdCA9uU
 outputs: findings here
 ## Resume
-Claimed 2026-12-06 16:52 UTC. Reading claude/hardware-table 879b5d0ee against 09a0deed1 (hardware.md §20, lab/av1/bytes/view-420/); sources
-re-fetched; next: re-run the bytes cell (BUILD=ingest/.build ingest/tools.sh; lab/av1/fetch_data.sh dbts_b1; view420.py ... 8 8 1).
+2026-12-06 16:54 UTC: sources re-fetched and matched (AV1 annex sha256 80a54c0423ac, MediaCodecInfo.java 8cf43cec28a0, quoted
+lines verbatim); summary re-derived from rows.jsonl; comment budget and links green. Re-run of the bytes cell running
+(view420.py ingest/.build lab/av1/data/dbts_b1 OUT 8 8 1, then --mutate); next: compare with summary.json, write findings.
 ## Result
