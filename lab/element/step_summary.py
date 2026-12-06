@@ -8,6 +8,7 @@ from collections import defaultdict
 
 RATE, FRAMES = 32, 64
 PERIOD = 1000 / RATE
+SECOND_PERIOD_MS = 22
 
 
 def p90(v):
@@ -46,21 +47,33 @@ def summary(path):
     print("| G | rule | moves | unread | wrong |\n| --- | --- | --- | --- | --- |")
     for (g, rule), (n, unread, wrong) in sorted(exact.items()):
         print(f"| {g} | {rule} | {n} | {unread} | {wrong} |")
-    print("\n| G | move | n | to `seeked`, median / p90 ms | to the callback, median / p90 ms | opens' medians, max − min ms |")
-    print("| --- | --- | --- | --- | --- | --- |")
+    print("\n| G | move | n | to `seeked`, median / p90 ms | to the callback, median / p90 ms | opens' medians, max − min ms "
+          f"| callbacks over {SECOND_PERIOD_MS} ms |")
+    print("| --- | --- | --- | --- | --- | --- | --- |")
+    spread = {k: max(v) - min(v) for k, v in per_open.items()}
     for g in (1, 8, 16):
         for kind in ("forward", "back", "random"):
             s, c = cost[(g, kind, "seeked")], cost[(g, kind, "cb")]
-            spread = max(per_open[(g, kind)]) - min(per_open[(g, kind)])
+            late = sum(x > SECOND_PERIOD_MS for x in c) / len(c)
             print(f"| {g} | {kind} | {len(c)} | {statistics.median(s):.1f} / {p90(s):.1f} | "
-                  f"{statistics.median(c):.1f} / {p90(c):.1f} | {spread:.1f} |")
+                  f"{statistics.median(c):.1f} / {p90(c):.1f} | {spread[(g, kind)]:.1f} | {100 * late:.1f} % |")
+    print("\n§1's cost rule, unrounded: the callback medians' difference from G 1 against the larger of the two spreads.\n")
+    print("| G | move | median − G 1's, ms | larger spread, ms | outcome |\n| --- | --- | --- | --- | --- |")
+    for g in (8, 16):
+        for kind in ("forward", "back", "random"):
+            diff = statistics.median(cost[(g, kind, "cb")]) - statistics.median(cost[(1, kind, "cb")])
+            bound = max(spread[(g, kind)], spread[(1, kind)])
+            print(f"| {g} | {kind} | {diff:+.2f} | {bound:.2f} | {'differs' if abs(diff) > bound else 'same'} |")
     print("\n| G | loops | frames unseen a loop, median (max) | wrap: frame before → after | gap in periods, wrap (median, max) "
-          "| gap in periods, inside a loop (median, max) | pixels ≠ mediaTime's frame | dropped / total |")
-    print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+          "| gap in periods, inside a loop (median, max) | missed callbacks (largest `presentedFrames` step) "
+          "| pixels ≠ mediaTime's frame | dropped / total |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for g in (1, 8, 16):
-        unseen, wraps, inside, pairs, mismatch, seen, dq = [], [], [], defaultdict(int), 0, 0, []
+        unseen, wraps, inside, pairs, mismatch, seen, dq, steps = [], [], [], defaultdict(int), 0, 0, [], []
         for r in (r for r in rows if r["g"] == g):
-            parts = loops(r["loop"]["frames"])
+            frames = r["loop"]["frames"]
+            steps += [b["presentedFrames"] - a["presentedFrames"] for a, b in zip(frames, frames[1:])]
+            parts = loops(frames)
             for i, part in enumerate(parts):
                 if 0 < i < len(parts) - 1:
                     unseen.append(FRAMES - len({f["read"] for f in part}))
@@ -76,6 +89,7 @@ def summary(path):
         top = ", ".join(f"{a}→{b} ×{n}" for (a, b), n in sorted(pairs.items(), key=lambda x: -x[1]))
         print(f"| {g} | {len(unseen)} whole | {statistics.median(unseen)} ({max(unseen)}) | {top} | "
               f"{statistics.median(wraps):.2f}, {max(wraps):.2f} | {statistics.median(inside):.2f}, {max(inside):.2f} | "
+              f"{sum(d - 1 for d in steps)} ({max(steps)}) | "
               f"{mismatch}/{seen} | {', '.join(sorted(set(dq)))} |")
     print()
 
