@@ -63,7 +63,7 @@ Raw rows: `claude/proposals:lab/proposals/rows/` (`r5-summary.txt`).
 
 ## Rule (3) re-read on the rows of 2026-11-12 (CLIENT-CALLS-T, 2026-12-06)
 
-*The reading below was written 2026-12-06 15:40 UTC, before this session computed it, but after it had read
+*The reading below was written 2026-12-06 15:14 UTC (`8b679c4c3`), before this session computed it, but after it had read
 `r5-summary.txt`'s failed-route lines (they print the sets): it is not blind, and its result is labelled
 **derived, provisional**. The registered test, 9 rounds with an A/A arm on the failed route, is not this.*
 

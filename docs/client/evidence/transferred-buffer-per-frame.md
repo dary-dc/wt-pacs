@@ -93,7 +93,7 @@ of cell T (they need `lab/av1/fetch_data.sh` and the AV1 tools), and W, which ha
 
 ## Cell T at 4×, Chromium, on the release (CLIENT-CALLS-T, 2026-12-06)
 
-*Pre-registered 2026-12-06 15:40 UTC by CLIENT-CALLS-T, before any row; the rows below this paragraph's commit are its run.*
+*Pre-registered 2026-12-06 15:14 UTC (`8b679c4c3`) by CLIENT-CALLS-T, before any row; the rows below this paragraph's commit are its run.*
 
 **Why now.** Transferred frames are the default since `claude/memory-churn` (§7 of
 [`navigation-memory.md`](navigation-memory.md)), timed at 1× only; the rule above asks T at 4× and on Firefox too.
