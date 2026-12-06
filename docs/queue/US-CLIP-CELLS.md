@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 17:42 UTC
-heartbeat: 2026-12-06 18:09 UTC
+heartbeat: 2026-12-06 18:25 UTC
 by: stuaqt7M
 outputs: claude/us-clip-cells ee5cd7d80 (results and verdict in docs/client/evidence/clip-delivery-by-rate.md §3-§5; rows lab/clip-switch/rows/); gate --quick running
 ## Resume
