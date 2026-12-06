@@ -257,13 +257,13 @@ def htj2k(build, s, work, a, b, *_):
     return out
 
 
-def lossy_args(q, g, depth):
+def lossy_args(q, g, depth, layout):
     """The AV1 lab's settings (lab/av1/profiles/bytes.py's aomenc_args, without alt-ref) at cq-level q, g frames a group."""
     group = ["--kf-max-dist=0"] if g == 1 else [f"--kf-min-dist={g}", f"--kf-max-dist={g}"]
     return ["--ivf", "--disable-warning-prompt", "--good", "--cpu-used=6", "--threads=1", "--passes=1", "--tune=psnr", "--end-usage=q",
             f"--cq-level={q}", f"--min-q={q}", f"--max-q={q}", "--deltaq-mode=0", "--aq-mode=0",
-            "--denoise-noise-level=0", "--lag-in-frames=0", "--auto-alt-ref=0", *group, "--monochrome",
-            "--profile=0", f"--bit-depth={depth}", f"--input-bit-depth={depth}"]
+            "--denoise-noise-level=0", "--lag-in-frames=0", "--auto-alt-ref=0", *group,
+            *(["--monochrome"] if layout == "400" else []), "--profile=0", f"--bit-depth={depth}", f"--input-bit-depth={depth}"]
 
 
 def cut(s):
@@ -299,16 +299,18 @@ def keyframe(i, g):
     return i - i % g
 
 
-def lossy(build, s, work, a, b, q, g):
-    """Frames [a, b), a starts a group: each group one encoder run, each frame decoded from its keyframe's unit on."""
+def lossy(build, s, work, a, b, q, g, grey8):
+    """Frames [a, b), a starts a group: each group one encoder run, each frame decoded from its keyframe's unit on.
+    `grey8` "420" codes 8-bit grey as plan() does; a decoded frame whose chroma left mid-grey is refused (decode.cpp)."""
     header = lossy_header(s, q, g)
     depth, y4m, ivf = header["depth"], work / "in.y4m", work / "out.ivf"
+    layout = grey8 if depth == 8 else "400"
     coded_from = (lambda v: depth_cut(v, s.stored)) if cut(s) else (lambda v: v + s.offset)
     out = []
     for k in range(a, b, g):
         n = min(g, b - k)
-        write_y4m(y4m, [coded_from(s.frame(i).astype(np.int32)) for i in range(k, k + n)], depth, "400")
-        subprocess.run([build / f"aom-{AOM}/bin/aomenc", "-q", "-o", ivf, f"--limit={n}", *lossy_args(q, g, depth), y4m],
+        write_y4m(y4m, [coded_from(s.frame(i).astype(np.int32)) for i in range(k, k + n)], depth, layout)
+        subprocess.run([build / f"aom-{AOM}/bin/aomenc", "-q", "-o", ivf, f"--limit={n}", *lossy_args(q, g, depth, layout), y4m],
                        check=True, capture_output=True)
         units = ivf_units(ivf)
         if len(units) != n:
@@ -341,7 +343,7 @@ def coded(build, s, n, codec, jobs, representation="optimized", split=None, pres
     per = -(-n // jobs)
     per += -per % g
     piece = s.part if hasattr(s, "part") else lambda a, b: s
-    rest = lossy or (representation, split, preset, grey8)
+    rest = (*lossy, grey8) if lossy else (representation, split, preset, grey8)
     work = [(build.resolve(), piece(i, min(i + per, n)), "lossy" if lossy else codec, i, min(i + per, n), *rest)
             for i in range(0, n, per)]
     pinned(build.resolve(), codec)

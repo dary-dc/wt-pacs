@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Optimal quality, written by ingest_coded.py --lossy from a synthetic set and read back as the client would:
 the metadata's `lossy`, `exactSeries` and the exact series' `sourceFingerprint`, every frame decoded from its keyframe's unit on, close to its source
-and not exact, at G 1, 8 and 16; a 12-bit set always as its depth cut, a signed 12-bit one refused —
+and not exact, at G 1, 8 and 16; a 12-bit set always as its depth cut, a signed 12-bit one refused; --grey8 420 as
+4:2:0 at full range for 8-bit grey alone —
 docs/av1/payload-format.md §Optimal quality.
 
 usage: python3 ingest/coded-frames/lossy_test.py BUILD   — BUILD as ingest/tools.sh makes it
@@ -122,6 +123,26 @@ def series_claims(build, frames, meta, payloads, q, g, depth, lossy=None, source
     return max(errors, default=np.inf)
 
 
+def stream_form(unit):
+    """(mono_chrome, color_range) of the unit's sequence header, read by the client's own parser."""
+    js = ("import { readFileSync } from 'fs'; import { sequence } from './client/decode/av1-payload.js';"
+          "const s = sequence(new Uint8Array(readFileSync(0))); console.log(s.mono, s.range);")
+    r = subprocess.run(["node", "--input-type=module", "-e", js], input=unit, capture_output=True, cwd=ROOT, check=True)
+    return tuple(int(v) for v in r.stdout.split())
+
+
+def grey8_claims(build, tmp, frames, exact):
+    """--grey8 420 codes 8-bit grey as 4:2:0 at full range, still close and not exact; 10-bit grey stays 4:0:0."""
+    meta, payloads = ingested(build, tmp / "s8", tmp / "s8-420", 8, 8, 2, "--grey8", "420")
+    worst = series_claims(build, frames, meta, payloads, 8, 8, 8, source=exact)
+    check(worst <= 255 / 100, f"8-bit 4:2:0 G 8: every frame within 1 % of the range, RMS (worst {worst:.2f})")
+    check(stream_form(unit(payloads[0])[0]) == (0, 1), f"8-bit --grey8 420: 4:2:0 at full range, got {stream_form(unit(payloads[0])[0])}")
+    _, plain = ingested(build, tmp / "s8", tmp / "s8-400", 8, 8)
+    check(stream_form(unit(plain[0])[0])[0] == 1, "8-bit by default: 4:0:0")
+    _, ten = ingested(build, tmp / "s10", tmp / "s10-420", 8, 8, 2, "--grey8", "420")
+    check(stream_form(unit(ten[0])[0])[0] == 1, "10-bit with --grey8 420: still 4:0:0, as the lossless form")
+
+
 def depth_cut_claims(build, tmp):
     """A 12-bit set, unasked, as its 10-bit codes rounded half up and clamped at 1023, coded and decoded at 10 bits; signed, refused."""
     v = np.array([0, 1, 2, 5, 6, 4093, 4094, 4095])
@@ -153,6 +174,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         sources = set()
+        exacts = {}
         for bits in (8, 10, 12):
             frames = source(bits)
             write_set(tmp / f"s{bits}", frames, bits)
@@ -163,6 +185,7 @@ def main():
             sources.add(exact.get("sourceFingerprint"))
             if bits > ingest.CUT_DEPTH:
                 continue
+            exacts[bits] = (frames, exact.get("sourceFingerprint"))
             worst = {}
             for q, g in ((8, 1), (8, 8), (8, 16), (24, 8)):
                 out = tmp / f"s{bits}-q{q}-g{g}"
@@ -189,6 +212,7 @@ def main():
         check(r.returncode == 2 and "invalid choice" in r.stderr and not (tmp / "bad-codec").exists(),
               "--codec lossy is refused by argparse: optimal quality is --lossy Q G")
         depth_cut_claims(build, tmp)
+        grey8_claims(build, tmp, *exacts[8])
     print(f"optimal quality: {'every claim holds' if not failures else f'{len(failures)} claims fail'}")
     sys.exit(1 if failures else 0)
 
