@@ -9,12 +9,15 @@ import { codecString, parsePayload, sequence } from "../../../client/decode/av1-
 
 const env = process.env;
 const ROOT = process.cwd(), DIR = env.FORMS_DIR, OUT = env.OUT || "rows.jsonl";
-const LINKS = (env.LINKS || "LOOP,LTE").split(","), ROUNDS = Number(env.ROUNDS || 10);
+const LINKS = (env.LINKS || "LOOP,LTE").split(","), ROUNDS = Number(env.ROUNDS || 10), ORDER = (env.ORDER || "c,s,s,c").split(",");
 const RELAY = ["--delay-ms", "19", "--rate-kbit", "50000", "--queue-pkts", "3300", "--loss", "0.1"];
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const meta = JSON.parse(readFileSync(path.join(DIR, "c/metadata.json")));
-const codec = codecString(sequence(parsePayload(readFileSync(path.join(DIR, "c/000.av1"))).frames[0]));
+const key = parsePayload(readFileSync(path.join(DIR, "c/000.av1"))).frames[0];
+const codec = codecString(sequence(key));
+// What series metadata would carry for form m: the key frame's sequence header OBU (it follows a 2-byte temporal delimiter).
+const seq = Buffer.from(key.subarray(2, 2 + 2 + key[3])).toString("hex");
 const hash = JSON.parse(readFileSync(path.join(ROOT, "client/dev-transport.json"))).cert_sha256;
 const kids = [];
 const run = (cmd, args) => {
@@ -47,9 +50,9 @@ async function open(form, link, round, slot) {
     relay.stderr.on("data", (d) => (tally += d));
     await ready(relay, /READY/);
   }
-  const port = PORTS[form] + (link === "LTE" ? 1000 : 0);
+  const port = PORTS[form === "m" ? "c" : form] + (link === "LTE" ? 1000 : 0);
   const query = new URLSearchParams({ form, url: `https://127.0.0.1:${port}/`, hash, n: meta.frameCount, w: meta.width, h: meta.height,
-    g: meta.groupLength, rate: meta.rate, codec });
+    g: meta.groupLength, rate: meta.rate, codec, seq });
   const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
   const row = { link, round, slot, form, clip: path.basename(DIR) };
   try {
@@ -72,7 +75,7 @@ async function open(form, link, round, slot) {
 
 for (const link of LINKS) {
   for (let round = 0; round < ROUNDS; round++) {
-    for (const [slot, form] of ["c", "s", "s", "c"].entries()) {
+    for (const [slot, form] of ORDER.entries()) {
       const row = await open(form, link, round, slot);
       appendFileSync(OUT, JSON.stringify(row) + "\n");
       console.log(JSON.stringify(row));

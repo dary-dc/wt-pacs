@@ -3,7 +3,7 @@
 <title>FMP4-WT probe</title>
 <video muted playsinline></video>
 <script type="module">
-// One open of docs/video-containers/evidence/fmp4-wt.md §1 cell P: ?form=c|s&url=&hash=&n=&w=&h=&g=&codec=
+// One open of docs/video-containers/evidence/fmp4-wt.md §1 cell P and §3 (form m): ?form=c|s|m&url=&hash=&n=&w=&h=&g=&codec=&seq=
 import { codecString, parsePayload, sequence } from "../../../client/decode/av1-payload.js";
 import { fragment, initSegment, TIMESCALE } from "./fmp4.js";
 
@@ -30,6 +30,13 @@ async function main() {
   const firstPicture = new Promise((ok) => video.requestVideoFrameCallback((now, m) => ok({ now, m })));
 
   const start = performance.now();
+  if (form === "m") {
+    const t = performance.now();
+    const init = initSegment(Uint8Array.from(q.get("seq").match(/../g), (x) => parseInt(x, 16)), W, H);
+    row.muxMs += performance.now() - t;
+    sb = ms.addSourceBuffer(`video/mp4; codecs="${q.get("codec")}"`);
+    append(init, false);
+  }
   const wt = new WebTransport(q.get("url"), { serverCertificateHashes: [{ algorithm: "sha-256", value: hash }] });
   await wt.ready;
   const control = await wt.createBidirectionalStream();
