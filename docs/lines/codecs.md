@@ -23,6 +23,12 @@ measured, and every result names its fixtures.
   paced run's lead, V judged on neutral chroma, cell F's one start and end, cell P on the drop counter), the amendment's
   own review owed. Owed before the phone: the lossy path's 4:2:0 form, the probe's clip mode, the element probe
   (`us-element.md` §5, §6).
+  *2026-12-06 (ELEMENT-SEEK-DECODES, sources and a headless count, Chromium 158 and Firefox 155, software, the same clip):*
+  every `currentTime` set, the same time again included, decodes again from the key frame and keeps no decoded frame (1 524 of
+  1 524 moves a browser; Chromium's source never elides an MSE seek); Chromium reads 5 frames past the target, Firefox paused
+  none; `webkitDecodedFrameCount` misses a seek's decodes, the `media` trace counts them; against the window, on paper: 0
+  decodes a step for it, (G + 1) / 2 plus the read-ahead for the element, 0.34–2.8 s a step at a DBT view's size
+  ([`element-step.md`](../video-containers/evidence/element-step.md) §3). Unreviewed: ELEMENT-SEEK-DECODES-REVIEW owed.
   *2026-12-06 (ELEMENT-STEP, measured, headless Chromium 158 and Firefox 155, software decode, one synthetic 552 × 420 clip at
   G 1, 8, 16):* `currentTime` steps are frame-exact (0 wrong of 13 752 moves, the frame's start time included); each step
   decodes from the key frame, forward too (derived: forward and back cost alike), so G 16 puts about 1 in 5 steps a refresh
