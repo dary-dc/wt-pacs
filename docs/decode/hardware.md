@@ -35,8 +35,8 @@ hardware frame at a view's size (the phone ran 256 × 256 only).
 
 **The DBT view in hardware** (§20, 2026-12-06): as 4:2:0 with neutral chroma at 10 bits it costs no bytes against 4:0:0 (M,
 `dbts_b1`, Q 8); it would come back 8-bit and unchecked; the gain is decode time, declared and not yet decoded at that size.
-Verdict (§21): **discard for V0, recommended**; the 1 024 levels the S23 kept are WebGL2's GPU copy of a hardware frame into a
-half-float texture, inexact, one phone; §20.5's cell stays written as evidence.
+Verdict (§21, corrected 2026-12-06 on the owner's word): **tried, as a candidate**, not discarded; the 1 024 levels the S23 kept
+are WebGL2's GPU copy of a hardware frame into a half-float texture, inexact, one phone, and the arm draws there (§23).
 
 **A frame's cost split** (§22, 2026-12-06): theory and a pre-registered phone protocol with its tool, not run on a phone. From
 Chromium 157's sources, a hardware frame copies only coded bytes before `output` and crosses two process hops; its decoded
@@ -1212,16 +1212,37 @@ preview on very poor links *and* that the phone's software decode, not the link,
 
 ### 21.4 The verdict
 
-**Discard for V0, recommended**: no hardware decode for the DBT view is built, no 4:2:0 DBT view form is written, and nothing
-in the product changes (nothing was built, so nothing is removed). The case for keeping it rests on one unmeasured number,
-the rate at the view's size, and even its best case serves a minority of a minority (phones with AV1 hardware that take
-level 5) through a second path that gives up the view's check at 10 bits and holds its depth only on one inexact draw path of
-one phone. Against that, everything the path costs is known now; everything it gains is declared.
+**Try it, as a candidate (the owner, 2026-12-06, Amendment 24)**: the hardware DBT view is built as a lab arm and measured on
+the phone (§23), beside the software view; nothing in the product changes until a phone result and a decision say so. Each
+argument of §21.3, re-read:
 
-**Kept as evidence, not as a direction**: §20.5's cell, with §21.1's depth read, stays written. It runs only if protocol A
-runs on the S23 anyway and the cell adds under about ten minutes of the phone (T); its result would reopen the question
-only by §21.2's four conditions. This is the owner's call (§16): the recommendation is discard, the evidence's quality is
-theory, declarations and one phone at 256 × 256, and none of it is interleaved or at the view's size.
+* **The unchecked frame is no argument.** The view is a preview under window and level, never the exact form (HTJ2K, §20), and
+  the owner already accepts an unchecked painted view for ultrasound (element playback, Amendment 22). What an unchecked hardware
+  view gives up is a check on a preview, not on what is read as final (the owner, D).
+* **"Not measured" is a reason to measure, not to drop.** The gain (rate ×1.3 to ×14, declared; latency not known, §20.3) and
+  part of the cost (the 4:2:0 form's software decode, energy) are unmeasured alike; §23's cells measure rate and latency apart.
+* **Depth is kept on the half-float path**: a hardware frame drawn by WebGL2 `texImage2D` into `RGBA16F` kept all 1 024 levels,
+  none exact, at most 2.61 codes off (M, one S23, one 256 × 256 unit, §19.1; the path from the source, §21.1, re-read by the
+  verdict's review). So the arm draws into a half-float texture and applies our window and level to it there; `copyTo`,
+  `RGBA32F` and WebGPU stay 8-bit (§21.1's table). One phone and one unit: §23 reads it again at the view's size.
+* **Coverage limits the benefit, not the cost**: software stays every phone's path and the fallback, so a phone without AV1
+  hardware, or whose codec refuses level 5 (Tensor, §20.2), loses nothing; the hardware arm serves the phones that take it
+  (T, D from §7 and §20.2).
+* **Still standing**: a second decode path's code (§21.3) is a real cost, weighed only once §23 has a number to weigh it against;
+  level 5.x is not promised on Android (§20.2), so §23 also decodes one size every AV1 hardware decoder must take.
+
+§21.2's four conditions now read as what §23 measures, not as the bar for keeping the question open: size and rate and latency
+are its cells; the check is answered above.
+
+*Corrected 2026-12-06 (row DBT-HW-TRY, on the owner's word of about 22:40 UTC):* this section read "**Discard for V0,
+recommended**: no hardware decode for the DBT view is built, no 4:2:0 DBT view form is written, and nothing in the product
+changes (nothing was built, so nothing is removed). The case for keeping it rests on one unmeasured number, the rate at the
+view's size, and even its best case serves a minority of a minority (phones with AV1 hardware that take level 5) through a
+second path that gives up the view's check at 10 bits and holds its depth only on one inexact draw path of one phone. Against
+that, everything the path costs is known now; everything it gains is declared." and kept §20.5's cell "as evidence, not as a
+direction", to run only alongside protocol A. The owner withdrew the recommendation: speed is reason enough to try, and an
+unchecked painted view is already accepted for ultrasound. The review's m1 also held: not everything the path costs was known
+(the 4:2:0 form's software decode, energy, the hardware latency).
 
 **Scope.** One phone (Galaxy S23, Chrome 157) for every measured hardware row, at 256 × 256 only; one DBT volume (`dbts_b1`,
 Q 8, G 1 and G 8) for the bytes; Chromium's source at 157.0.8103.79 for the upload path; the coverage figures of §7 with
