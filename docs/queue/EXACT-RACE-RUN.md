@@ -19,15 +19,16 @@ cell, both loads, `--after 6000`; 720 rows, every exact frame exact. Total press
   intervals above -20 %: rule failed on four of five.
 - at rest: first press -5 to -37 %; second press equal but +30 ms [+9, +38] on 103 Mbit/s 5 ms queue (unexplained; the lab relay is
   the untested candidate). The view's refill never later by more than 37 ms, earlier by 0.2-1.0 s where A's pause holds it.
-- floors: every counted stage within 0.92-1.33 times its floor. Not counted: 103 Mbit/s 92 ms (the host carries 1.42-1.44 times
-  its floor in every arm; A bimodal, unexplained); 18 Mbit/s 1 % loss (the lab C fails every load: it does not re-dial one session
+- floors: every counted stage within 0.92-1.33 times its floor. Not counted: 103 Mbit/s 92 ms (the host carries 1.40-1.44 times
+  its floor in every arm, *corrected* from 1.42-1.44; A bimodal, unexplained); 18 Mbit/s 1 % loss (the lab C fails every load: it does not re-dial one session
   for both series, a lab build fault); 218 and 600 Mbit/s not run.
 Verdict: **not decided** by the rule (provisional, reading B). Fixtures: one 4-core cloud host, headless Chromium, the userspace
 link, `dbts_b1` with its view at Q 8 G 1; no phone, no loss cell, no ultrasound, no second exact series, no memory.
 
 In plain words, for the owner: the lossless frame came about twice as fast when it shared the view's line (C) instead of its own
-(A), on every simulated link the test machine could carry, the first time you press while the view is still downloading; it was
-never slower for the view's other slices. On a second press the two came close, which is why the rule written beforehand does not
+(A), on every simulated link the test machine could carry, the first time you press while the view is still downloading; the
+view's other slices finished later under C once, by 0.04 s (103 Mbit/s, the deepest buffer, the second press), and 0.2 to 1.0 s
+sooner on three links. *(Corrected 2026-12-06 by EXACT-RACE-RUN-FIX: this read "it was never slower for the view's other slices".)* On a second press the two came close, which is why the rule written beforehand does not
 call it yet, and the one case where C could lose, a link dropping packets, broke the test version of C rather than measuring it.
 The next step is that test version re-dialling properly, then the loss cells. Owner question, none yet: which press the rule should
 weigh (the first, as the floors were drawn, would make C the candidate apart from the +30 ms) is asked once the loss cells exist.
