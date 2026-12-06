@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 01:21 UTC
-heartbeat: 2026-12-06 01:29 UTC
+heartbeat: 2026-12-06 01:45 UTC
 by: oPKmTCPh
-outputs: claude/exact-race 817804f3c (from claude/exact-levers 2e5918039), lab only; this file
+outputs: claude/exact-race e18cb1951 (from claude/exact-levers 2e5918039), lab only; this file
 ## Resume
 
 Plan (01:25): C in the lab, the product untouched. Server end: `lab/exact-race/` a Rust relay (lab workspace) that a browser dials once;
@@ -17,3 +17,7 @@ Done (01:45): relay, session module, C arms in `lab/exact-levers/run.mjs`, `lab/
 predictions, all pushed (`c745477dd`, `817804f3c`). Next: the rig (in this container: `lab/av1/fetch_data.sh dbts_b1`,
 `ingest/tools.sh` (needs `pip install meson`), `scripts/demo-series.sh OUT dbts_b1`, `warm.py`, `lab/exact-race/build.sh`), a smoke
 load of C, then C against A's base on 18 Mbit/s 46 ms with the 20 and 800 ms queues, every stage against its floor.
+
+01:45: C runs end to end (loopback smoke, then the 20 ms queue cell, base/C/Cunranked, 6 rounds, running; rows pushed as they land in
+`lab/exact-race/rows/`). First round: C's press 1 during, wire 1.09 s against its 1.02 s floor; A's base 2.96 s. Next: the 800 ms queue
+cell, the same arms plus Cpause; then summaries, the floors' check and the verdict in the README. Runner command in the README.
