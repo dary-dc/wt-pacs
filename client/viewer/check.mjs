@@ -2,7 +2,7 @@
 // exact, drawn page failed by name. client/README.md §The viewer
 //
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
-//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs] [--metrics] [--strip] [--phones]
+//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs] [--telemetry] [--strip] [--phones]
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry,
 //     and a reopen on demand whose `?strip=1` shows the frames not asked as kept
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
@@ -20,7 +20,7 @@ const ROOT = new URL("../..", import.meta.url).pathname;
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const ENGINE = arg("--engine", "chromium");
 const CLIENT = arg("--client", "ts");
-const METRICS = process.argv.includes("--metrics");
+const TELEMETRY = process.argv.includes("--telemetry");
 const STRIP = process.argv.includes("--strip");
 const CLIENTS = {
   ts: ["/client/transport/ts/dist/session.js"],
@@ -88,7 +88,7 @@ async function host(sbnd, name) {
 const pageOf = (url) => {
   const page = new URL(url);
   for (const [k, v] of Object.entries({ check: process.argv.includes("--cine") ? "cine" : "1",
-    ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--window") && { window: arg("--window") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(METRICS && { metrics: "1" }), ...(STRIP && { strip: "1" }) })) page.searchParams.set(k, v);
+    ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--window") && { window: arg("--window") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(TELEMETRY && { telemetry: "1" }), ...(STRIP && { strip: "1" }) })) page.searchParams.set(k, v);
   return page.href;
 };
 const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error: "no result in 300 s" }), 300000).unref());
@@ -484,8 +484,8 @@ function judge(name, r, requests, codec, decoder) {
   if (STRIP) say(r.strip?.text === `${want} ready to show · 0 on this device · 0 on the way · ${r.n - want} not asked for · of ${r.n}`
     && r.strip.counts === `${want} memory 0 cache 0 coming ${r.n - want} not asked` && !r.strip.hidden && r.strip.drawn && r.strip.height <= 8 && r.strip.clear,
   `the strip: ${JSON.stringify(r.strip)}`);
-  const held = r.metrics?.match(/^window: (\d+) ahead, (\d+) behind$/m);
-  if (METRICS) say(held && Number(held[1]) + Number(held[2]) + 1 === r.n && /^network: (idle|\d+\.\d Mbit\/s) · \d+\.\d MB received/m.test(r.metrics) && /mean download \d+ ms · decode \d+ ms · paint \d+ ms/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);
+  const held = r.telemetry?.match(/^window: (\d+) ahead, (\d+) behind$/m);
+  if (TELEMETRY) say(held && Number(held[1]) + Number(held[2]) + 1 === r.n && /^network: (idle|\d+\.\d Mbit\/s) · \d+\.\d MB received/m.test(r.telemetry) && /mean download \d+ ms · decode: exact \d+ ms · paint \d+ ms/.test(r.telemetry), `the telemetry panel: ${JSON.stringify(r.telemetry)}`);
 }
 
 const summary = (name, r) => `${name}, client ${CLIENT}: ${r.received}/${r.n} received, ${r.exact} exact, routes ${JSON.stringify(r.routes)}, renderer ${r.renderer}, ` +

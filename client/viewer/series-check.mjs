@@ -21,7 +21,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../.
 const T = mkdtempSync(path.join(tmpdir(), "series-check-"));
 const children = [];
 process.on("exit", () => { for (const c of children) c.kill("SIGKILL"); rmSync(T, { recursive: true, force: true }); });
-const METRICS_POLL_MS = 1000;
+const TELEMETRY_POLL_MS = 1000;
 const SERIES = { "grey-5": 5, grey3: 3 };
 
 const started = (child, re) => new Promise((resolve, reject) => {
@@ -99,18 +99,18 @@ const browser = await createRequire(import.meta.url)("playwright").chromium.laun
 const context = await browser.newContext();
 const failures = [];
 const say = (ok, why) => ok || failures.push(why);
-/** The page at `query`: its status line once filled or refused, its metrics once every frame is kept, its way back. */
+/** The page at `query`: its status line once filled or refused, its telemetry once every frame is kept, its way back. */
 async function load(query, kept = 0, at = base, ctx = context) {
   const tab = await ctx.newPage();
   tab.on("pageerror", (e) => /^refused:/.test(e.message) || failures.push(`${query} page error: ${e.message}`));
-  await tab.goto(`${at}?metrics=1${query}`);
+  await tab.goto(`${at}?telemetry=1${query}`);
   await tab.waitForFunction(() => /fill \d+ ms|error/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
   await tab.waitForFunction(async (want) => {
     const count = async (dir) => { let k = 0; for await (const [name, h] of dir.entries()) k += h.kind === "file" ? /^\d+$/.test(name) : await count(h); return k; };
     return (await count(await navigator.storage.getDirectory())) >= want;
   }, kept, { timeout: 10_000, polling: 100 }).catch(() => {});
-  await tab.waitForTimeout(METRICS_POLL_MS + 100);
-  const r = { status: await tab.textContent("#status"), metrics: await tab.getAttribute("#metrics", "title"),
+  await tab.waitForTimeout(TELEMETRY_POLL_MS + 100);
+  const r = { status: await tab.textContent("#status"), telemetry: await tab.getAttribute("#telemetry", "title"),
     back: await tab.$eval("#list", (a) => (a.hidden ? null : a.getAttribute("href"))) };
   await tab.close();
   return r;
@@ -122,8 +122,8 @@ for (const visit of ["first", "second"]) {
     if (visit === "first") kept += n;
     const r = await load(`&series=${id}`, kept);
     say(new RegExp(`frame 1 of ${n} .*received ${n}, exact ${n}, not exact 0`).test(r.status), `${visit} ?series=${id}: not ${n} exact frames: ${r.status}`);
-    say(r.back === "/?metrics=1", `${visit} ?series=${id}: no way back to the list: ${r.back}`);
-    if (visit === "second") say(new RegExp(`read from the cache ${n}\\b`).test(r.metrics), `second ?series=${id}: not every frame read from the cache: ${r.metrics}`);
+    say(r.back === "/?telemetry=1", `${visit} ?series=${id}: no way back to the list: ${r.back}`);
+    if (visit === "second") say(new RegExp(`read from the cache ${n}\\b`).test(r.telemetry), `second ?series=${id}: not every frame read from the cache: ${r.telemetry}`);
   }
 }
 const plain = await load("", 0, oneBase);

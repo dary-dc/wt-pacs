@@ -1,13 +1,13 @@
 // node client/viewer/screen.test.mjs — what the page writes of a shown frame says one thing of it.
 import assert from "node:assert/strict";
-import { cacheText, labelOf, lastError, losslessAskable, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "./screen.js";
+import { cacheText, labelOf, lastError, losslessAskable, markOf, telemetryText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "./screen.js";
 
 const lossy = { q: 8, g: 16, depth: 10, bitsStored: 12 };
 const about = { route: "htj2k", wireBytes: 2048, decodeMs: 3 };
 
 /** An address carries each extra turned on, and only those: none on leaves it as it was, whatever else the query holds. */
 const extrasWith = (href, query) => withExtras(href, new URLSearchParams(query));
-assert.equal(extrasWith("/?series=b1", "metrics=1&strip=1&delivery=level"), "/?series=b1&strip=1&metrics=1");
+assert.equal(extrasWith("/?series=b1", "telemetry=1&strip=1&metrics=1&delivery=level"), "/?series=b1&strip=1&telemetry=1");
 assert.equal(extrasWith("/", "overlay=1&series=b1"), "/?overlay=1");
 assert.equal(extrasWith("/?series=b1", "strip=0&series=c1"), "/?series=b1");
 
@@ -66,19 +66,21 @@ assert.deepEqual(markOf({ exact: "unchecked", level: 1 }), { className: "level",
 assert.deepEqual(markOf({ exact: true }), { className: "", text: "" });
 
 /**
- * The metrics panel: 1.25 MB of coded frames in the second between two polls is 10.0 Mbit/s, none is *idle*; the session's own round trip
- * and loss only where the browser counts them (Firefox's `getStats`; Chromium 158 has none); the first poll has no bandwidth.
+ * The telemetry panel: 1.25 MB of coded frames in the second between two polls is 10.0 Mbit/s, none is *idle*; the session's own round trip
+ * and loss only where the browser counts them (Firefox's `getStats`; Chromium 158 has none); the first poll has no bandwidth; the decode
+ * time by kind, only the kinds decoded.
  */
-const poll = { at: 1000, have: 30, total: 50, decodedAhead: 12, decodedBehind: 4, cached: { ahead: 10, decoded: 30 }, fromCache: 3, wireMs: 21.4, decodeMs: 6.6, paintMs: null, arrivals: { bytes: 250_000, frames: 5 }, link: { rttMs: 18.2, packetsSent: 400, packetsLost: 2 } };
+const poll = { at: 1000, have: 30, total: 50, decodedAhead: 12, decodedBehind: 4, cached: { ahead: 10, decoded: 30 }, fromCache: 3, wireMs: 21.4, decodeMs: { view: 6.6, level: null, exact: 40.2 }, paintMs: null, arrivals: { bytes: 250_000, frames: 5 }, link: { rttMs: 18.2, packetsSent: 400, packetsLost: 2 } };
 const next = { ...poll, at: 2000, arrivals: { bytes: 1_500_000, frames: 30 } };
-assert.equal(metricsText(next, poll), [
+assert.equal(telemetryText(next, poll), [
   "window: 12 ahead, 4 behind",
-  "mean download 21 ms · decode 7 ms · paint –",
+  "mean download 21 ms · decode: view 7 ms, exact 40 ms · paint –",
   "network: 10.0 Mbit/s · 1.5 MB received · round trip 18 ms · lost 2 of 400 sent",
 ].join("\n"));
-assert.match(metricsText(poll, null), /^network: – · 0\.3 MB received/m);
-assert.match(metricsText({ ...next, at: 3000, link: null }, next), /network: idle · 1\.5 MB received$/);
-assert.match(metricsText({ ...next, link: null, arrivals: null }, poll), /^network: –$/m);
+assert.match(telemetryText(poll, null), /^network: – · 0\.3 MB received/m);
+assert.match(telemetryText({ ...next, at: 3000, link: null }, next), /network: idle · 1\.5 MB received$/);
+assert.match(telemetryText({ ...next, link: null, arrivals: null }, poll), /^network: –$/m);
+assert.match(telemetryText({ ...next, decodeMs: { view: null, level: null, exact: null } }, poll), /decode – ·/);
 assert.equal(cacheText(next), "cached 40; read from the cache 3");
 
 /** The panel: a toggle shows it and the next hides it; shown, it goes 5 s after it came, a touch on it restarts the 5 s, and it comes back folded. */

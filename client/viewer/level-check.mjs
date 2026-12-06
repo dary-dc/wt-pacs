@@ -18,7 +18,7 @@ const T = mkdtempSync(path.join(tmpdir(), "level-check-"));
 const children = [];
 process.on("exit", () => { for (const c of children) c.kill("SIGKILL"); rmSync(T, { recursive: true, force: true }); });
 const N = 24;
-const METRICS_POLL_MS = 1000;
+const TELEMETRY_POLL_MS = 1000;
 
 const started = (child, re) => new Promise((resolve, reject) => {
   let out = "";
@@ -81,15 +81,15 @@ async function load(context, parts, query = "") {
       if (mark) __marks.add(mark.textContent);
     }).observe(document, { childList: true, characterData: true, subtree: true });
   });
-  await tab.goto(`http://127.0.0.1:${port}/?delivery=level&metrics=1${query}`);
+  await tab.goto(`http://127.0.0.1:${port}/?delivery=level&telemetry=1${query}`);
   await tab.waitForFunction(() => /fill \d+ ms|error/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
   // Every part on disk before the tab closes: the cache writes once the fill is quiet.
   await tab.waitForFunction(async (want) => {
     const count = async (dir) => { let k = 0; for await (const [name, h] of dir.entries()) k += h.kind === "file" ? /^\d+$/.test(name) : await count(h); return k; };
     return (await count(await navigator.storage.getDirectory())) >= want;
   }, parts, { timeout: 10_000, polling: 100 }).catch(() => {});
-  await tab.waitForTimeout(METRICS_POLL_MS + 100);
-  const r = { status: await tab.textContent("#status"), marks: await tab.evaluate(() => [...__marks]), metrics: await tab.getAttribute("#metrics", "title") };
+  await tab.waitForTimeout(TELEMETRY_POLL_MS + 100);
+  const r = { status: await tab.textContent("#status"), marks: await tab.evaluate(() => [...__marks]), telemetry: await tab.getAttribute("#telemetry", "title") };
   await tab.close();
   return r;
 }
@@ -104,7 +104,7 @@ for (const visit of ["first", "second"]) {
   say1(new RegExp(`received ${N}, exact ${N}, not exact 0, no digest ${N}`).test(r.status), `not ${N} exact wholes after ${N} level pictures: ${r.status}`);
   say1(new RegExp(`htj2k-level ${N}, htj2k ${N}`).test(r.status), `routes: ${r.status}`);
   say1(r.marks.some((m) => m === "resolution preview · level 1"), `no level picture was marked: ${JSON.stringify(r.marks)}`);
-  if (visit === "second") say1(new RegExp(`read from the cache ${2 * N}\\b`).test(r.metrics), `not every part read from the cache: ${r.metrics}`);
+  if (visit === "second") say1(new RegExp(`read from the cache ${2 * N}\\b`).test(r.telemetry), `not every part read from the cache: ${r.telemetry}`);
 }
 const v0 = await load(small, 0, "&window=v0");
 say(/error: refused: window v0 under delivery level/.test(v0.status), `window v0 under a level series was not refused by name: ${v0.status}`);

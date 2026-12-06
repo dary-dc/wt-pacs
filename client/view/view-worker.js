@@ -135,7 +135,7 @@ const CALLS = {
     return { ...l, boot: { ...boot, ...l.boot } };
   },
   cine: () => cine?.log ?? [],
-  metrics: () => controller.metrics(),
+  telemetry: () => controller.telemetry(),
   strip: () => controller.strip(),
   check: async ({ phase, args }) => (await checks)[phase]({ controller, port: downloader, ...args }),
   close: () => (controller.exactClient?.close(), controller.client.close()),

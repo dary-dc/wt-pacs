@@ -1,11 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { choice, choose, deviceOf, ENDPOINT, errorCode, offered, reportOf, send, shownAt } from "./visit-report.js";
+import { byAddress, choice, choose, deviceOf, ENDPOINT, errorCode, offered, reportOf, send, shownAt } from "./telemetry.js";
 
 const storage = () => {
   const m = new Map();
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
 };
+
+/** The address turns telemetry on by `telemetry=1` alone: any other value, or none, leaves it to the user's choice. */
+test("the address turns it on by telemetry=1 alone", () => {
+  assert.equal(byAddress(new URLSearchParams("telemetry=1")), true);
+  for (const q of ["", "telemetry=0", "telemetry=true", "metrics=1", "telemetry"]) assert.equal(byAddress(new URLSearchParams(q)), false, q);
+});
 
 /** Unchosen until the user chooses; the choice is kept; a browser whose storage throws is asked again, never told it chose. */
 test("the choice is off until made, kept, and unchosen where storage throws", () => {
@@ -59,13 +65,13 @@ test("the device is told by kind, never by its strings", () => {
 });
 
 const page = {
-  frames: 515, codec: "av1", delivery: "view", client: "ts", fill: true, window: "release", firstPictureMs: 812.6, firstExactMs: 8040.2, losslessPresses: 2,
+  frames: 515, codec: "av1", delivery: "view", client: "ts", fill: true, window: "release", fillFrames: 515, by: "address", firstPictureMs: 812.6, firstExactMs: 8040.2, losslessPresses: 2,
   progress: { have: 300, total: 515, fillMs: null, seen: { exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } } },
   errors: ["frame 3: lossless: refused", "frame 9: lossless: refused", "connect: https://host.example:4433/ lost"],
 };
-const metrics = {
+const telemetry = {
   at: 1500, have: 300, total: 515, decodedAhead: 12, cached: { ahead: 40, decoded: 260, waitingPeak: 3 }, fromCache: 0,
-  wireMs: 21.5, decodeMs: 3.2, paintMs: 1.1, arrivals: { bytes: 12_345_678, frames: 300 }, link: { rttMs: 31, packetsLost: 2, packetsSent: 9000 },
+  wireMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, allViewableMs: 2900.4, allExactMs: null, arrivals: { bytes: 12_345_678, frames: 300 }, link: { rttMs: 31, packetsLost: 2, packetsSent: 9000 },
 };
 
 /**
@@ -73,19 +79,20 @@ const metrics = {
  * the page's clock, null where not reached; errors counted by code.
  */
 test("the report holds the ADR's fields and no other", () => {
-  const r = reportOf({ visit: "v", openedAt: 1000, at: 4000.4, sent: 1, page, metrics, device: { engine: "chromium" } });
+  const r = reportOf({ visit: "v", openedAt: 1000, at: 4000.4, sent: 1, page, telemetry, device: { engine: "chromium" } });
   assert.deepEqual(r, {
-    schema: 2, visit: "v", sent: 1, openMs: 3000,
-    series: { frames: 515, codec: "av1", delivery: "view", client: "ts", fill: true, window: "release" },
-    firstPictureMs: 813, firstExactMs: 8040, fillMs: null,
+    schema: 3, visit: "v", sent: 1, by: "address", openMs: 3000,
+    series: { frames: 515, codec: "av1", delivery: "view", client: "ts", fill: true, window: "release", fillFrames: 515 },
+    firstPictureMs: 813, firstExactMs: 8040, fillMs: null, allViewableMs: 2900, allExactMs: null,
     frames: { received: 300, exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } },
     losslessPresses: 2,
     errors: { frame: 2, connect: 1 },
-    view: { at: 500, held: 300, window: 515, decodedAhead: 12, cached: 300, cachedAhead: 40, fromCache: 0, downloadMs: 21.5, decodeMs: 3.2,
-      paintMs: 1.1, bytes: 12_345_678, rttMs: 31, packetsLost: 2, packetsSent: 9000 },
+    view: { at: 500, held: 300, window: 515, decodedAhead: 12, cached: 300, cachedAhead: 40, fromCache: 0, downloadMs: 21.5,
+      decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, bytes: 12_345_678, rttMs: 31, packetsLost: 2, packetsSent: 9000 },
     device: { engine: "chromium" },
   });
-  assert.equal(reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, metrics: null, device: null }).view, null);
+  const early = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, telemetry: null, device: null });
+  assert.deepEqual([early.view, early.allViewableMs, early.allExactMs], [null, null, null]);
   assert.doesNotMatch(JSON.stringify(r), /host\.example|https?:/);
 });
 
@@ -102,7 +109,7 @@ test("the first picture and the first exact picture are stamped apart", () => {
 
 /** A browser that keeps no link counters reports them null, not zero. */
 test("link counters a browser does not keep are null", () => {
-  const r = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, metrics: { ...metrics, link: null, arrivals: undefined }, device: null });
+  const r = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, telemetry: { ...telemetry, link: null, arrivals: undefined }, device: null });
   assert.deepEqual([r.view.rttMs, r.view.packetsLost, r.view.packetsSent, r.view.bytes], [null, null, null, null]);
 });
 

@@ -13,7 +13,7 @@
 <link rel="modulepreload" href="/client/viewer/screen.js">
 <link rel="modulepreload" href="/client/viewer/slider.js">
 <link rel="modulepreload" href="/client/viewer/touch.js">
-<link rel="modulepreload" href="/client/viewer/visit-report.js">
+<link rel="modulepreload" href="/client/viewer/telemetry.js">
 <link rel="modulepreload" href="/client/transport/consumer.js">
 <link rel="modulepreload" href="/client/view/controller.js">
 <link rel="modulepreload" href="/client/view/store.js">
@@ -47,7 +47,7 @@
   #quality.optimal, #quality.asking { background: #1a5e2a; }
   #quality.lossless { background: #1f4fa0; }
   #quality.failed { background: #b00; }
-  #metrics { position: absolute; top: calc(2.4em + var(--top)); left: calc(0.6em + var(--left)); right: calc(2.8em + var(--right)); width: fit-content; margin: 0; white-space: pre-wrap; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
+  #telemetry { position: absolute; top: calc(2.4em + var(--top)); left: calc(0.6em + var(--left)); right: calc(2.8em + var(--right)); width: fit-content; margin: 0; white-space: pre-wrap; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
   #report { margin-left: auto; }
   #ask { position: absolute; left: 50%; bottom: calc(var(--base) + 0.6em); transform: translateX(-50%); width: max-content; max-width: calc(100% - 2em);
     padding: 0.5em 0.7em; border-radius: 3px; background: #222; color: #ddd; }
@@ -58,7 +58,7 @@
   #bar.unfolded #counts { flex: 1 1 100%; min-width: 0; }
   #counts span { margin-right: 0.2em; white-space: nowrap; }
   #counts span::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.25em; background: var(--swatch); }
-  #quality[hidden], #overlay[hidden], #metrics[hidden], #strip[hidden], #counts[hidden], #bar button[hidden], #bar label[hidden], #slice[hidden], #ask[hidden] { display: none; }
+  #quality[hidden], #overlay[hidden], #telemetry[hidden], #strip[hidden], #counts[hidden], #bar button[hidden], #bar label[hidden], #slice[hidden], #ask[hidden] { display: none; }
   #slice { position: absolute; top: calc(2.4em + var(--top)); bottom: calc(var(--base) + 0.6em); right: calc(0.3em + var(--right)); width: 2em; margin: 0; writing-mode: vertical-lr; }
   #overlay { position: absolute; top: calc(2.4em + var(--top)); right: calc(2.8em + var(--right)); padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
   /* A touch screen (viewer.js sets `tap` once at load): the picture takes the screen; the bar is a panel over its bottom, shown by a tap. docs/design/phone-screen.md §4 A */
@@ -97,7 +97,7 @@
   @media (prefers-reduced-motion: reduce) { body.tap #bar.shown { transition: none; } }
   body:not(.tap) #number { display: none; }
   body.tap #mark { top: calc(2.6em + var(--top)); }
-  body.tap #metrics { top: calc(4.6em + var(--top)); pointer-events: none; }
+  body.tap #telemetry { top: calc(4.6em + var(--top)); pointer-events: none; }
   body.tap #overlay { top: auto; bottom: calc(var(--edge) + 0.6em); left: calc(0.6em + var(--left)); width: fit-content; pointer-events: none; }
   body.tap:has(#bar.shown) #overlay { visibility: hidden; }
   /* A phone's bar wraps: the status line a row of its own, the controls below; the rest ends where the bar starts. */
@@ -115,12 +115,12 @@
 <div id="mark"></div>
 <div id="quality" hidden></div>
 <div id="overlay" hidden></div>
-<pre id="metrics" hidden></pre>
+<pre id="telemetry" hidden></pre>
 <canvas id="strip" hidden></canvas>
 <input id="slice" type="range" min="0" max="0" step="1" value="0" aria-label="Slice" hidden>
-<div id="bar"><a id="list" href="/" aria-label="Series list" title="Series list" hidden>←<span>&nbsp;series</span></a><button id="cine" type="button" aria-label="Cine" title="Cine">▶</button><button id="lossless" type="button" hidden>lossless</button><button id="full" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="finger" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path class="slices" d="M8 1v14M4 5l4-4 4 4M4 11l4 4 4-4"/><g class="window"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor" stroke="none"/></g></svg></button><output id="counts" hidden></output><span id="status">loading…</span><button id="report" type="button" title="Save this visit's report">report ⤓</button><label id="sending" hidden><input type="checkbox"> send</label></div>
-<div id="ask" hidden>Send this visit's report to this server when you leave the page? It holds times, counts and the browser's kind: no picture,
-patient, study, name or address.<br><button id="ask-send" type="button">Send</button><button id="ask-keep" type="button">Don't send</button></div>
+<div id="bar"><a id="list" href="/" aria-label="Series list" title="Series list" hidden>←<span>&nbsp;series</span></a><button id="cine" type="button" aria-label="Cine" title="Cine">▶</button><button id="lossless" type="button" hidden>lossless</button><button id="full" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="finger" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path class="slices" d="M8 1v14M4 5l4-4 4 4M4 11l4 4 4-4"/><g class="window"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor" stroke="none"/></g></svg></button><output id="counts" hidden></output><span id="status">loading…</span><button id="report" type="button" title="Save this visit's telemetry">report ⤓</button><label id="sending" hidden><input type="checkbox"> telemetry</label></div>
+<div id="ask" hidden>Send telemetry to this server when you leave a page, from this browser from now on? It holds times, counts and the browser's
+kind: no picture, patient, study, name or address. The <i>telemetry</i> box in the bar turns it off.<br><button id="ask-send" type="button">Send</button><button id="ask-keep" type="button">Don't send</button></div>
 <script type="module" src="/client/viewer/viewer.js"></script>
 </body>
 </html>

@@ -102,15 +102,15 @@ class DevServer(unittest.TestCase):
         finally:
             dev_server.Handler.visit_reports = None
 
-    def test_visit_reports_of_schema_1_and_2_kept_and_no_other(self):
-        """As the deploy's filter: a page loaded before the step to schema 2 still lands, the current page lands, no other schema does."""
+    def test_visit_reports_of_schemas_1_to_3_kept_and_no_other(self):
+        """As the deploy's filter: a page loaded before the steps to schemas 2 and 3 still lands, the current page lands, no other schema does."""
         kept = Path(self.tmp.name) / "schemas.log"
         dev_server.Handler.visit_reports = kept
         try:
-            for schema in (1, 2, 3, 12, 0):
+            for schema in (1, 2, 3, 4, 13, 0):
                 self.assertEqual(self.post("/visit-report", b'{"schema":%d,"a":1}' % schema), 204)
             reports = [dev_server.json.loads(line)["report"] for line in kept.read_text().splitlines()]
-            self.assertEqual(reports, ['{"schema":1,"a":1}', '{"schema":2,"a":1}'])
+            self.assertEqual(reports, ['{"schema":1,"a":1}', '{"schema":2,"a":1}', '{"schema":3,"a":1}'])
         finally:
             dev_server.Handler.visit_reports = None
 
@@ -152,7 +152,7 @@ class DevServer(unittest.TestCase):
 
     def test_a_host_of_one_series_opens_it(self):
         """Without --series-dir `/` is the viewer, whatever the query."""
-        for path in ["/", "/?metrics=1"]:
+        for path in ["/", "/?telemetry=1"]:
             with self.subTest(path=path):
                 self.assertEqual(self.get(path)[2], b"<p>viewer")
 
