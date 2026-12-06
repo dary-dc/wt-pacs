@@ -1,8 +1,12 @@
 state: started
 started: 2026-12-06 09:21 UTC
-heartbeat: 2026-12-06 09:21 UTC
+heartbeat: 2026-12-06 09:24 UTC
 by: unNuhFNF
 outputs: findings in this file; not merged
 ## Resume
 
-Claimed 2026-12-06 09:21 UTC. Next: read claude/delete-lab-hooks against abc59e2c7 and docs/client/evidence/lab-hooks.md; check each kept deletion's commit, mutate the pool clause and the cut-frame test, check each reverted probe's reason, run the gate on the tip.
+Read done: the four kept deletions' commits, the reverted probes against the code. Mutants run (all on b8e35c57b): the pool clause
+(fill before asks, start one decoder, perDecoder+1 at both guards) killed; the cut-frame test (a wrong byte count, the cut delivered
+as a frame) killed; the TS bundle rebuilds to its pin. Next: the whole gate on b8e35c57b (setup running in a worktree), then the
+findings and the verdict here. Findings so far: two lab rigs keep passing the removed options (lab/session-survival recycle cells,
+lab/downloader-cost BYM readMin) and now measure nothing; clock.js still names a posted source for page ticks that no longer exist.
