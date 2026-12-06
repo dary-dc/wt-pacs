@@ -1636,6 +1636,18 @@ async function aRedialAfterTheHashChangedConnects(DownloaderClient: DownloaderCt
     check((await fake.dials()) === 2 + missing, `restart, ${when}: connected at re-dial ${1 + missing} (${await fake.dials()} dials in all)`);
     c.close();
   }
+  {
+    const visit = "0f8c2a4e-9b1d-4c3e-8a7f-1d2e3f4a5b6c";
+    const url = Promise.resolve(`https://contract.invalid/?visit=${visit}`);
+    const { c, fake } = await stalledFill(DownloaderClient, { url, transportFile: TRANSPORT_FILE, survival: { ...QUICK, stallMs: 30_000 } });
+    await fake.setTransportFile(TRANSPORT_FILE, RESTARTED_FILE);
+    await fake.pin(RESTARTED);
+    await fake.serverClose(0, "the server restarted");
+    await until(async () => (await fake.dialHash()) === RESTARTED);
+    const want = `${RESTARTED_FILE.wt_url}?visit=${visit}&ask=fill:2-5`;
+    check((await fake.dialUrl()) === want, `restart: the re-dial keeps the page's visit on the file's URL (${await fake.dialUrl()})`);
+    c.close();
+  }
   const { c, fake } = await open(DownloaderClient, { decode: false, transportFile: TRANSPORT_FILE, survival: { ...QUICK, stallMs: 30_000 } });
   await fake.setTransportFile(TRANSPORT_FILE, RESTARTED_FILE);
   await fake.pin(RESTARTED);

@@ -794,7 +794,9 @@ async function followTransportFile() {
     const r = await fetch(cfg.transportFile, { cache: "no-store", signal: AbortSignal.timeout(deadlines.dialMs) });
     if (!r.ok) return;
     const { wt_url, cert_sha256 } = await r.json();
-    dial = { url: wt_url ?? dial.url, certHash: cert_sha256 ?? dial.certHash };
+    // The page's query, a visit's name (docs/adr/telemetry-in-production.md §9), rides the file's address too.
+    const url = wt_url && !wt_url.includes("?") ? wt_url + new URL(dial.url).search : wt_url;
+    dial = { url: url ?? dial.url, certHash: cert_sha256 ?? dial.certHash };
   } catch {
     /* unread, the pair stays: this dial fails as before and the next try reads again */
   }

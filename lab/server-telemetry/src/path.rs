@@ -13,6 +13,8 @@ use super::tap::env_enabled;
 #[derive(Debug, Clone, Serialize)]
 pub struct PathSample {
     pub session_id: u64,
+    /// The page's visit, from the session URL: what joins these rows to its telemetry report. `null` when the URL named none.
+    pub visit: Option<String>,
     /// Milliseconds since the sampler started. Monotonic, so it cannot jump backwards.
     pub t_ms: u64,
     /// quinn's current smoothed RTT estimate, microseconds.
@@ -37,6 +39,7 @@ pub struct PathSample {
 /// rather than sampling a subset: a biased subset is worse than a coarser series.
 pub struct PathSampler {
     session_id: u64,
+    visit: Option<String>,
     started: Instant,
     min_rtt: Duration,
 }
@@ -44,12 +47,13 @@ pub struct PathSampler {
 impl PathSampler {
     /// Enabled by `WTPACS_PATH_TELEMETRY`. Its own switch, not the frame tap's — see
     /// `record::mod`.
-    pub fn for_session(session_id: u64) -> Option<Self> {
+    pub fn for_session(session_id: u64, visit: Option<String>) -> Option<Self> {
         if !env_enabled("WTPACS_PATH_TELEMETRY") {
             return None;
         }
         Some(Self {
             session_id,
+            visit,
             started: Instant::now(),
             min_rtt: Duration::MAX,
         })
@@ -73,6 +77,7 @@ impl PathSampler {
         }
         PathSample {
             session_id: self.session_id,
+            visit: self.visit.clone(),
             t_ms: self.started.elapsed().as_millis() as u64,
             rtt_us: path.rtt.as_micros() as u64,
             min_rtt_us: self.min_rtt.as_micros() as u64,
@@ -93,9 +98,9 @@ impl PathSampler {
 static PATH_SESSION_IDS: AtomicU64 = AtomicU64::new(0);
 
 /// Sample `connection` until it closes, appending one JSON line per interval.
-pub async fn run(connection: wtransport::quinn::Connection) {
+pub async fn run(connection: wtransport::quinn::Connection, visit: Option<String>) {
     let Some(mut sampler) =
-        PathSampler::for_session(PATH_SESSION_IDS.fetch_add(1, Ordering::Relaxed))
+        PathSampler::for_session(PATH_SESSION_IDS.fetch_add(1, Ordering::Relaxed), visit)
     else {
         return;
     };

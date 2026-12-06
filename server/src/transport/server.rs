@@ -296,12 +296,13 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     if raw {
         let connection = connecting.await.context("raw QUIC session")?;
         #[cfg(feature = "telemetry")]
-        tokio::spawn(crate::record::path::run(connection.clone()));
+        tokio::spawn(crate::record::path::run(connection.clone(), None));
         let result = serve_raw(&connection, &sessions).await;
-        return ended(&connection, result);
+        return ended(&connection, result, None);
     }
     let session_request = IncomingSessionFuture::with_quic_connecting(connecting).await.context("incoming session")?;
     let url = session_request.path().to_owned();
+    let visit = visit_of(&url);
     let found = sessions.store_for(&url).await;
     let connection = session_request.accept().await.context("accept session")?;
     let store = match found {
@@ -317,7 +318,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     let opening = sessions.opening_ask.then(|| parse_opening_ask(&url, store.frame_count())).flatten();
 
     #[cfg(feature = "telemetry")]
-    tokio::spawn(crate::record::path::run(connection.quic_connection().clone()));
+    tokio::spawn(crate::record::path::run(connection.quic_connection().clone(), visit.clone()));
 
     let session = || QuicSession::WebTransport(connection.clone());
     let link = |control| Link::quic(sessions.mode, session(), control, sessions.stall, sessions.cwnd_ahead, sessions.ask_stream);
@@ -343,7 +344,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
         }
     }
     .await;
-    ended(connection.quic_connection(), result)
+    ended(connection.quic_connection(), result, visit)
 }
 
 /// No opening ask: the first FoD message rides the client's first flight. `docs/WIRE.md` §The raw QUIC mapping.
@@ -366,8 +367,8 @@ async fn serve_raw(connection: &quinn::Connection, sessions: &Sessions) -> Resul
 }
 
 /// However a session ended, its path is reported and a goodbye is not an error.
-fn ended(connection: &quinn::Connection, result: Result<()>) -> Result<()> {
-    report_path(connection);
+fn ended(connection: &quinn::Connection, result: Result<()>, visit: Option<String>) -> Result<()> {
+    report_path(connection, visit.as_deref());
     match result {
         Err(err) if closed_by_peer(connection, &err) => {
             info!(err = %format_args!("{err:#}"), "session closed by peer");
@@ -422,15 +423,24 @@ pub(super) fn parse_opening_ask(path: &str, frames: u32) -> Option<Command> {
     }
 }
 
+/// `?visit=` as the page's telemetry names a visit: a UUID, or nothing, so the log line takes no text from the URL.
+/// `docs/adr/telemetry-in-production.md` §9.
+pub(super) fn visit_of(url: &str) -> Option<String> {
+    let id = query(url, "visit")?;
+    let uuid = id.len() == 36 && id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-');
+    uuid.then(|| id.to_owned())
+}
+
 /// The first `key=` of the URL's query, as sent: a value is never unescaped.
 fn query<'a>(url: &'a str, key: &str) -> Option<&'a str> {
     url.split_once('?')?.1.split('&').find_map(|f| f.strip_prefix(key)?.strip_prefix('='))
 }
 
 /// Once per session, so a deployment can see the MTU, loss and RTT it actually got.
-fn report_path(connection: &quinn::Connection) {
+fn report_path(connection: &quinn::Connection, visit: Option<&str>) {
     let s = connection.stats();
     info!(
+        visit,
         mtu = s.path.current_mtu,
         rtt_us = s.path.rtt.as_micros() as u64,
         cwnd = s.path.cwnd,
@@ -1008,6 +1018,26 @@ mod tests {
         ] {
             let got = parse_opening_ask(path, 6).map(|ask| format!("{ask:?}"));
             assert_eq!(got.as_deref(), want, "{path}");
+        }
+    }
+
+    /// A visit is taken from the session URL only as a UUID, beside an opening ask or alone; any other text,
+    /// a newline included, names no visit, so the `session path` line never carries text from the URL.
+    #[test]
+    fn a_visit_is_taken_only_as_a_uuid() {
+        let id = "0f8c2a4e-9b1d-4c3e-8a7f-1d2e3f4a5b6c";
+        for (path, want) in [
+            (format!("/?visit={id}"), Some(id)),
+            (format!("/?ask=fill:0-3&visit={id}"), Some(id)),
+            (format!("/?visit={id}&ask=frame:2"), Some(id)),
+            (format!("/?visit={id}x"), None),
+            (format!("/?visit={}", &id[..35]), None),
+            ("/?visit=0f8c2a4e-9b1d-4c3e-8a7f-1d2e3f4a5b6\n".to_owned(), None),
+            ("/?visit=zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz".to_owned(), None),
+            ("/?ask=fill:0-3".to_owned(), None),
+            ("/".to_owned(), None),
+        ] {
+            assert_eq!(visit_of(&path).as_deref(), want, "{path}");
         }
     }
 

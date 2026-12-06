@@ -8,7 +8,7 @@ import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
 import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
-import { byAddress, choice, choose, deviceOf, download, offered, reportOf, send, shownAt, softwareRenderer } from "/client/viewer/telemetry.js";
+import { byAddress, choice, choose, deviceOf, dialUrl, download, offered, reportOf, send, shownAt, softwareRenderer } from "/client/viewer/telemetry.js";
 
 const q = new URLSearchParams(location.search);
 const canvas = document.getElementById("view");
@@ -232,7 +232,7 @@ const connectOpts = {
 try {
   // What the page dials with: the view worker's first want, unless window v0 shapes it.
   const firstWant = !keepAhead ? wantFrom(0, n, fillMode, memoryWindow(meta), meta.lossy?.g) : undefined;
-  await view.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, firstWant }, issuedAt);
+  await view.connect(dialUrl(transport.wt_url, visit.id, visit.by), transport.cert_sha256, { ...connectOpts, firstWant }, issuedAt);
 } catch (e) {
   fail(`connect: ${e.message}`);
   hooks?.failed(String(e.message));
@@ -287,7 +287,7 @@ async function connectExact() {
     decoder: await builds.openjph,
   };
   try {
-    await view.connectExact(pair.transport.wt_url, pair.transport.cert_sha256, opts);
+    await view.connectExact(dialUrl(pair.transport.wt_url, visit.id, visit.by), pair.transport.cert_sha256, opts);
     exactConnected = true;
     losslessEl.hidden = !losslessAskable(qualityEl.className);
   } catch (e) {

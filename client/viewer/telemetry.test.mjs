@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { byAddress, choice, choose, deviceOf, ENDPOINT, errorCode, offered, reportOf, send, shownAt } from "./telemetry.js";
+import { byAddress, choice, choose, deviceOf, dialUrl, ENDPOINT, errorCode, offered, reportOf, send, shownAt } from "./telemetry.js";
 
 const storage = () => {
   const m = new Map();
@@ -11,6 +11,14 @@ const storage = () => {
 test("the address turns it on by telemetry=1 alone", () => {
   assert.equal(byAddress(new URLSearchParams("telemetry=1")), true);
   for (const q of ["", "telemetry=0", "telemetry=true", "metrics=1", "telemetry"]) assert.equal(byAddress(new URLSearchParams(q)), false, q);
+});
+
+/** Only the address names the visit on the session URL, after any query it had; a person's choice or none dials the URL as given. */
+test("the session URL names the visit when the address turned telemetry on, and only then", () => {
+  const id = "0f8c2a4e-9b1d-4c3e-8a7f-1d2e3f4a5b6c";
+  assert.equal(dialUrl("https://h:4433/", id, "address"), `https://h:4433/?visit=${id}`);
+  assert.equal(dialUrl("https://h:4433/s/a?digest=x", id, "address"), `https://h:4433/s/a?digest=x&visit=${id}`);
+  for (const by of ["user", null]) assert.equal(dialUrl("https://h:4433/", id, by), "https://h:4433/", String(by));
 });
 
 /** Unchosen until the user chooses; the choice is kept; a browser whose storage throws is asked again, never told it chose. */
