@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 05:06 UTC
-heartbeat: 2026-12-06 05:08 UTC
+heartbeat: 2026-12-06 05:11 UTC
 by: fDRBC479
-outputs: claude/dep-audit (pending)
+outputs: claude/dep-audit 3828400d4 (1923e9869 B1, 3828400d4 B2); DEP-AUDIT-FIX/b1-at-0.11.18.txt, b2-at-0.11.19.txt
 ## Resume
 
-Working tree (not yet pushed): B2 the quinn-proto patches renamed to 0.11.19 (both apply, bodies unchanged, offsets only), scripts/patch_crate.sh version and checksum (0e750cca...), patched/quinn-proto, the four locks; B1 scripts/dep_audit.py audits the [patch.crates-io] crates at scripts/patch_crate.sh CRATE --version. Next: build and test series-server, run dep_audit at d10a2730f+B1 (both advisories SHIPPED) and on the port (green), mutate, time the cells, docs.
+Pushed: 1923e9869 (B1; dep_audit at it exits 1, quinn-proto 0.11.18 -0523 and -0524 SHIPPED; mutant without the rewrite exits 0) and 3828400d4 (B2: quinn-proto 0.11.19, patches moved with offsets only, four locks, notices; dep_audit exits 0; cargo test -p series-server green, 153+7+1). Next: the derivation that the diff moves no cell, docs/lines/release.md and DEP-AUDIT's findings corrected in place, gate --quick.
