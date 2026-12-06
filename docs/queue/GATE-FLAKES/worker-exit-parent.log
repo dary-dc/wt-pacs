@@ -1,0 +1,22 @@
+# 2026-12-06 04:42:57 e3384e5f4 n=20 loaders=3 cmd: bash client/contract/run_browser.sh
+run 1 FAIL rc=1 55s: FAIL: 1 workers outlived their closed clients: http://127.0.0.1:43479/client/transport/downloader.js|
+run 2 ok 55s
+run 3 FAIL rc=1 56s: FAIL: 1 workers outlived their closed clients: http://127.0.0.1:34375/client/transport/downloader.js|
+run 4 FAIL rc=1 55s: FAIL: 1 workers outlived their closed clients: http://127.0.0.1:39301/client/transport/downloader.js|
+run 5 FAIL rc=1 56s: FAIL: 2 workers outlived their closed clients: http://127.0.0.1:37773/client/transport/downloader.js|
+run 6 ok 55s
+run 7 ok 55s
+run 8 ok 55s
+run 9 ok 54s
+run 10 FAIL rc=1 55s: FAIL: 1 workers outlived their closed clients: http://127.0.0.1:40585/client/transport/downloader.js|
+run 11 ok 54s
+run 12 ok 54s
+run 13 ok 55s
+run 14 ok 55s
+run 15 FAIL rc=1 54s: FAIL: 1 workers outlived their closed clients: http://127.0.0.1:43939/client/transport/downloader.js|
+run 16 ok 55s
+run 17 ok 55s
+run 18 FAIL rc=1 55s: FAIL: 1 workers outlived their closed clients: http://127.0.0.1:38531/client/transport/downloader.js|
+run 19 FAIL rc=1 55s: FAIL: 1 workers outlived their closed clients: http://127.0.0.1:34757/client/transport/downloader.js|
+run 20 FAIL rc=1 55s: FAIL: 1 workers outlived their closed clients: http://127.0.0.1:40345/client/transport/downloader.js|
+# total: 9 failed of 20

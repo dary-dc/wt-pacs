@@ -1,0 +1,29 @@
+The worker-exit check: client/contract/drive_page.cjs, after a rig's last clause, waits 5 s for page.workers() to be empty and
+fails on any worker still listed. One 4-core cloud container, headless Chromium (Playwright's, /opt/pw-browsers/chromium-1243),
+"loaded" = three busy shell loops beside it.
+
+Parent 972b5fe3b + e3384e5f4 (client untouched): run_browser.sh, 20 runs stated first, loaded: 9 failed (worker-exit-parent.log;
+runs 1-5 also had finger-check runs beside them). Every failure: "N workers outlived their closed clients: .../downloader.js",
+every check of the rigs passing; only the ts dispatch rig.
+
+Which clause (clause-probe.txt, clause-probe.sh with drive_probe.cjs: each of the 46 ts-only clauses alone, 3 times, 4 pages at a
+time, one busy loop): only the three that wedge the downloader in a busy loop (fake.block) and then close it leave a listed worker:
+aCancelOnAnEndedClientResolves (gone after ~2 s), anAskAfterCloseRejectsAtOnce (~3 s), aDownloaderThatNeverAnswersIsEndedAnyway
+(still listed past the probe's 8 s, 2 of 3).
+
+What the listed worker is (alive_probe.cjs, the wedged clause alone, loaded, 5 runs; and 3 earlier): in 1 of 5 (and 1 of 3) the
+browser keeps a "worker" target listed for the whole 26 s watched, long after its 8 s block would have ended; it answers no ping on
+its alive channel and no evaluate (no answer in 1 s, every probe). In the other runs it is gone at once. So: terminated mid-script,
+Chromium on a busy host can keep the target listed while running nothing; the product called terminate() (consumer.js #end).
+Not traced inside Chromium.
+
+Fix 0e433c8bc: drive_page.cjs counts as left running only a listed worker that answers an evaluate within 2 s, and prints the
+rest as "listed, running nothing". The wedged clause's own check pinged during the block, when a wedged worker cannot answer
+whether ended or not; it now pings once the block is over (+0.5 s), so the downloader's end is checked too (+~4 s to the rig).
+Mutants (each with only= the named clauses, idle):
+  M1 consumer.js #end never terminates: the clause FAILs ({"downloader":1,"decoder":2}) and drive_page FAILs (3 running);
+     with aCancelOnADeadSessionResolves,anAskAfterCloseRejectsAtOnce: drive_page FAILs (2 running).
+     The parent's clause also fails M1, through the decoders only ({"downloader":0,"decoder":2}): its downloader part was vacuous.
+  M2 aCancelOnADeadSessionResolves without its c.close(): drive_page FAILs (1 running).
+What the fix gives up: a leaked worker busy in script forever would no longer fail drive_page (it cannot answer either); the
+in-rig pings (aClosedClientEndsEveryWorkerItStarted, the wedged clause) still check that a closed client's workers end.
