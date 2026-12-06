@@ -252,6 +252,8 @@ not repeated here.
 * Fable creates options and questions premises; Opus works out one known option each, in parallel; synthesis and
   review are separate sessions (`docs/agents/queue.md` §Which model). A review's blockers start the fix loop
   itself (`docs/agents/reviews.md`).
+* Every point discussed with the owner that deserves work becomes a row at once, without asking (2026-12-06); rows are
+  spread over the usage windows with capacity, each window five hours after the last, before the Tuesday reset.
 * One question per row. Never re-list or re-ask what the owner already answered; search the queues, amendments,
   decision pages and this file before interpreting an ambiguous owner term.
 * Pace usage: the weekly allowance resets on Tuesday; spread a window's work across it rather than burning it in a
