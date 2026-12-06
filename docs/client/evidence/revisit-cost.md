@@ -179,7 +179,7 @@ could spare by decoding the reader's slice before its neighbours (theory; not bu
 decides how often it happens: `dbts_b1` held whole needs 852 MB (*derived*, 50 × 17.04 MB), 3.2 times the 256 MiB
 budget (268.4 MB).
 
-**Scope.** One cloud host, CPU-bound during a refill; one DBT volume of 50 frames; Chromium only; one shaped link and
+**Scope.** One cloud host, CPU-bound during a refill, and for cell S at G = 8 a second 4-vCPU cloud host (the review's re-run, 3 rounds); one DBT volume of 50 frames; Chromium only; one shaped link and
 no radio; steps from the series' end. **Nothing here is claimed for a phone**: its decode is 48 to 173 ms a frame, its
 cores and cache read are its own; §3 is its command.
 
