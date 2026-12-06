@@ -15,7 +15,7 @@ python3 lab/av1/colour-view/summary.py rows/forms-2026-12-06.jsonl rows/exact-20
 python3 lab/av1/colour-view/recheck.py lab/av1/data/usrgb_*                                  # post hoc: the upsampling
 ```
 
-Firefox is Playwright's own build, installed into `DIR` next to links to the preinstalled Chromium (see `lab/element/README.md`
+Firefox is Playwright's own build, installed into `DIR` next to links to the preinstalled Chromium (see `lab/element/README.md` at `95d3f2973`
 on `claude/us-element`).
 
 ## Results, 2026-12-06 (*measured*; every table is in [`rows/summary-2026-12-06.md`](rows/summary-2026-12-06.md))

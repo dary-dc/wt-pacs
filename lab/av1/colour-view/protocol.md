@@ -1,7 +1,7 @@
 # The colour view's forms: protocol (pre-registered)
 
 Written 2026-12-06 by the session that runs it (queue row in `docs/lines/codecs.md`), pushed before any row was made. The
-question, from `docs/queue/COLOUR-VIEW-OPTIONS.md` item 7 (ii) on `claude/work-ledger`: do forms a (YCbCr 4:2:0) and b
+question, from `docs/queue/COLOUR-VIEW-OPTIONS.md` item 7 (ii) on `claude/work-ledger` at `f123608a8`: do forms a (YCbCr 4:2:0) and b
 (4:4:4) make a colour AV1 view worth building, by bytes against the exact series, picture error on R, G, B, inside
 the colour region and on thin coloured marks, and decode time in Chromium and Firefox? Nothing in the product changes.
 
@@ -29,7 +29,7 @@ RGB to YCbCr is DICOM's `YBR_FULL` (BT.601, full range: Y = .299 R + .587 G + .1
 neighbour (the cheapest a client does), rounded and clipped. The reference decoder is dav1d 1.5.4 (`ingest/tools.sh`).
 Form b at Q 0 is not run: it is lossless only up to the YCbCr rounding, which the exact series already covers.
 
-Q ladder: **8, 16, 24** (`docs/queue-2026-12-05.md` QG-MODALITY-SURVEY's span), every form, every set.
+Q ladder: **8, 16, 24** (`docs/queue-2026-12-05.md` at `f47e4791b`, QG-MODALITY-SURVEY's span), every form, every set.
 
 ## Measures, each a frame, then the median over a set's frames
 
