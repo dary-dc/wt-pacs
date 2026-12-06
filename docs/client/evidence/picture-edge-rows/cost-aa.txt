@@ -1,0 +1,3 @@
+A/A (both arms the scissor; "parent" routed): SwiftShader; worker ms (message to the draw executed, settled by the read), median [min–max] of 100 interleaved rounds
+A/A (both arms the scissor; "parent" routed): 512² pan               parent 0.11 [0.08–0.33]  scissor 0.12 [0.06–0.54]  paired scissor − parent, median 0.003 [IQR -0.015 to 0.025], scissor slower in 50/100
+A/A (both arms the scissor; "parent" routed): 4096×3072 new frame    parent 148.48 [21.73–210.20]  scissor 132.84 [22.86–207.28]  paired scissor − parent, median -32.072 [IQR -124.625 to 114.310], scissor slower in 38/100

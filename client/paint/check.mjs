@@ -78,19 +78,20 @@ function overLimit(l) {
 }
 
 if (mode === "check") {
-  const want = ALL.filter((c) => !zoom1 || c.exact);
+  const want = ALL.filter((c) => !zoom1 || c.exact || c.edge);
   let bad = 0;
   for (const dpr of [1, 2]) {
-    const { renderer, out } = await run(dpr, want);
+    const { renderer, out } = await run(dpr, want.filter((c) => !c.dpr || c.dpr === dpr));
     console.log(`renderer ${renderer}, DPR ${dpr}`);
     for (const r of out) {
-      const failed = r.error || (r.exact && r.worst > 0);
+      const failed = r.error || (r.exact && r.worst > 0) || (r.edge && r.coverage > 0);
       bad += failed ? 1 : 0;
-      const what = r.error ? `ERROR ${r.error}` : `max |Δ| ${r.worst}, ${(100 * r.differ / r.samples).toFixed(2)} % of samples differ`;
-      console.log(`  ${failed ? "FAIL" : r.exact ? "ok  " : "    "} ${r.name.padEnd(26)} ${r.exact ? "exact" : "fractional, reported"}  ${what}`);
+      const what = r.error ? `ERROR ${r.error}` : `max |Δ| ${r.worst}, ${(100 * r.differ / r.samples).toFixed(2)} % of samples differ` +
+        (r.edge ? `; ${r.coverage} pixels covered unlike the reference` : "");
+      console.log(`  ${failed ? "FAIL" : r.exact || r.edge ? "ok  " : "    "} ${r.name.padEnd(30)} ${r.exact ? "exact" : r.edge ? "edge " : "fractional, reported"}  ${what}`);
     }
   }
-  console.log(bad ? `NOT EQUAL: ${bad} cells` : "every 1:1 whole-pixel cell equals the reference to the code");
+  console.log(bad ? `NOT EQUAL: ${bad} cells` : "every 1:1 whole-pixel cell equals the reference to the code; every edge cell covers its pixels");
   const limit = await run(1, [], {}, "limits");
   const wrong = overLimit(limit);
   for (const w of wrong) console.log(`  FAIL ${w}`);
@@ -139,17 +140,33 @@ let placeOffset = 0;
     "MONOCHROME1 not inverted": { "voi.js": [['const flip = (photometric === "MONOCHROME1") !== Boolean(invert);', "const flip = Boolean(invert);"]] },
     "LINEAR and LINEAR_EXACT swapped": { "voi.js": [['if (fn === "LINEAR") {', 'if (fn === "LINEAR_EXACT_") {'], ['if (fn === "LINEAR_EXACT") {', 'if (fn === "LINEAR" || fn === "LINEAR_EXACT") {']] },
     "the −0.5 of LINEAR dropped": { "voi.js": [["(x - (c - 0.5)) / (w - 1)", "(x - c) / (w - 1)"]] },
+    "the scissor dropped": { "paint-worker.js": [["gl.enable(gl.SCISSOR_TEST);", ""]] },
+    "the quad not drawn past the box": { "paint-worker.js": [["const ex = 1 / (s * dw);", "const ex = 0;"], ["const ey = 1 / (s * dh);", "const ey = 0;"]] },
+    "the kept pixels' bottom and right edges in, top and left out": { "paint-worker.js": [
+      ["Math.ceil(o - 0.5)", "Math.floor(o + 0.5)"], ["Math.ceil(o + n - 0.5)", "Math.floor(o + n + 0.5)"]] },
   };
-  const grey = ALL.filter((c) => c.spec.components === 1 && (!c.spec.signed || true));
-  const clean = await run(1, ALL);
+  const atOne = ALL.filter((c) => !c.dpr || c.dpr === 1);
+  const grey = atOne.filter((c) => c.spec.components === 1 && !c.spec.signed);
+  const clean = await run(1, atOne);
   const base = new Map(clean.out.map((r) => [r.name, r]));
-  for (const [name, patches] of Object.entries(MUTANTS)) {
-    const { out } = await run(1, name === "the window after the filter" ? grey.filter((c) => !c.spec.signed) : ALL, patches);
+  const outcome = (out) => {
     const exactCaught = out.filter((r) => r.exact && (r.error || r.worst > 0)).map((r) => r.name);
-    const fracMoved = out.filter((r) => !r.exact && !r.error && (r.worst > base.get(r.name).worst || r.differ > base.get(r.name).differ))
+    const edgeCaught = out.filter((r) => r.edge && (r.error || r.coverage > 0)).map((r) => r.name);
+    const fracMoved = out.filter((r) => !r.exact && !r.edge && !r.error && (r.worst > base.get(r.name).worst || r.differ > base.get(r.name).differ))
       .map((r) => `${r.name} (|Δ| ${base.get(r.name).worst} → ${r.worst}, differ ${base.get(r.name).differ} → ${r.differ})`);
+    return { exactCaught, edgeCaught, fracMoved };
+  };
+  for (const [name, patches] of Object.entries(MUTANTS)) {
+    const { exactCaught, edgeCaught, fracMoved } = outcome((await run(1, name === "the window after the filter" ? grey : atOne, patches)).out);
     console.log(`${name}: ${exactCaught.length ? `caught by ${exactCaught.length} exact cells, e.g. ${exactCaught[0]}` : "no exact cell catches it"}` +
+      `${edgeCaught.length ? `; ${edgeCaught.length} edge cells, e.g. ${edgeCaught[0]}` : ""}` +
       `${fracMoved.length ? `; moves ${fracMoved.length} fractional cells, e.g. ${fracMoved[0]}` : ""}`);
+  }
+  // The tie rule turned either way: the quad nudged across the centres (ES 3.0 snaps to at least 1/16 px); the scissor must decide.
+  for (const nudge of ["+ 1 / 8", "- 1 / 8"]) {
+    const corner = "1 - ((y0 + cy * s * dh) / height) * 2]";
+    const { edgeCaught } = outcome((await run(1, atOne.filter((c) => c.edge), { "paint-worker.js": [[corner, corner.replace("y0", `y0 ${nudge}`)]] })).out);
+    console.log(`the quad nudged ${nudge} px down: ${edgeCaught.length ? `${edgeCaught.length} edge cells wrong, e.g. ${edgeCaught[0]}` : "every edge cell holds"}`);
   }
   const LIMIT_MUTANTS = {
     "no limit": [["if (frame.width > largest || frame.height > largest) {", "if (false) {"]],

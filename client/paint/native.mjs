@@ -13,6 +13,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { CSS, FRAMES, SETS, cells, make } from "./cells.mjs";
 import { paintReference } from "./reference.js";
+import { compare } from "./compare.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const argv = process.argv.slice(2);
@@ -27,7 +28,7 @@ function samples(cell) {
   return new View(bytes.buffer);
 }
 
-/** Each cell painted natively at `dpr`, against the reference: the largest |Δ| and how many samples differ. */
+/** Each cell painted natively at `dpr`, against the reference (`compare`). */
 function run(dpr, all) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "native-paint-"));
   try {
@@ -43,14 +44,7 @@ function run(dpr, all) {
       const pixels = fs.readFileSync(path.join(dir, `${i}.rgba`));
       const ref = paintReference({ ...cell.spec, samples: samples(cell) }, cell.display, width, height, dpr);
       if (pixels.length !== ref.length) return { name: cell.name, exact: cell.exact, error: `${pixels.length} bytes, not ${ref.length}` };
-      let worst = 0;
-      let differ = 0;
-      for (let k = 0; k < ref.length; k++) {
-        const d = Math.abs(ref[k] - pixels[k]);
-        if (d) differ++;
-        if (d > worst) worst = d;
-      }
-      return { name: cell.name, exact: cell.exact, worst, differ, samples: ref.length };
+      return { name: cell.name, exact: cell.exact, edge: cell.edge, ...compare(ref, pixels, cell.edge) };
     });
     return { renderer, out };
   } finally {
@@ -59,19 +53,20 @@ function run(dpr, all) {
 }
 
 if (argv[0] !== "mutants") {
-  const want = ALL.filter((c) => !argv.includes("--zoom1") || c.exact);
+  const want = ALL.filter((c) => !argv.includes("--zoom1") || c.exact || c.edge);
   let bad = 0;
   for (const dpr of [1, 2]) {
-    const { renderer, out } = run(dpr, want);
+    const { renderer, out } = run(dpr, want.filter((c) => !c.dpr || c.dpr === dpr));
     console.log(`renderer ${renderer}, DPR ${dpr}`);
     for (const r of out) {
-      const failed = r.error || (r.exact && r.worst > 0);
+      const failed = r.error || (r.exact && r.worst > 0) || (r.edge && r.coverage > 0);
       bad += failed ? 1 : 0;
-      const what = r.error ? `ERROR ${r.error}` : `max |Δ| ${r.worst}, ${(100 * r.differ / r.samples).toFixed(2)} % of samples differ`;
-      console.log(`  ${failed ? "FAIL" : r.exact ? "ok  " : "    "} ${r.name.padEnd(26)} ${r.exact ? "exact" : "fractional, reported"}  ${what}`);
+      const what = r.error ? `ERROR ${r.error}` : `max |Δ| ${r.worst}, ${(100 * r.differ / r.samples).toFixed(2)} % of samples differ` +
+        (r.edge ? `; ${r.coverage} pixels covered unlike the reference` : "");
+      console.log(`  ${failed ? "FAIL" : r.exact || r.edge ? "ok  " : "    "} ${r.name.padEnd(30)} ${r.exact ? "exact" : r.edge ? "edge " : "fractional, reported"}  ${what}`);
     }
   }
-  console.log(bad ? `NOT EQUAL: ${bad} cells` : "every 1:1 whole-pixel cell equals the reference to the code");
+  console.log(bad ? `NOT EQUAL: ${bad} cells` : "every 1:1 whole-pixel cell equals the reference to the code; every edge cell covers its pixels");
   process.exit(bad ? 1 : 0);
 }
 

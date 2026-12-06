@@ -50,12 +50,15 @@ painter (`client/native/src/paint.rs`) still declines it, so `native.mjs` leaves
 **Placement**, in device pixels: the canvas's backing store is its CSS size × `devicePixelRatio`. The
 display is the image turned clockwise by `rotate` (a multiple of 90), then flipped. Its scale s is
 `zoom`, times the fit scale (the largest that shows the whole turned image) when `fit` is on. It is
-centred, then rounded down to a whole device pixel, then moved by the pan (CSS px × DPR). Outside the
-image the canvas is opaque black.
+centred, then rounded down to a whole device pixel, then moved by the pan (CSS px × DPR). A device pixel is drawn
+when its centre is in the box, the top and left edges in, the bottom and right out. Outside the image the canvas is
+opaque black.
 
 **How it paints.** Pass 1 windows the frame through the table into an RGBA8 texture at source size
 (`texelFetch`, one table lookup per sample). Pass 2 draws one quad that samples that texture `LINEAR`,
-`CLAMP_TO_EDGE`. WebGL2 cannot filter integer textures, so bilinear filtering needs the 8-bit picture. A
+`CLAMP_TO_EDGE`, a pixel past the box on every side, and the scissor keeps the box's pixels: a pixel centre on the
+quad's edge is the rasteriser's to decide, and OpenGL ES does not say which way
+([`picture-edge-on-a-pixel-centre.md`](../../docs/client/evidence/picture-edge-on-a-pixel-centre.md)). WebGL2 cannot filter integer textures, so bilinear filtering needs the 8-bit picture. A
 window change repeats pass 1 without an upload; a view change repeats only pass 2.
 
 **A frame larger than the GPU paints.** Pass 1 uploads the frame and windows it whole, so neither side may exceed
@@ -94,6 +97,9 @@ bilinear, and its own call for the table.
   on .5, LINEAR_EXACT, SIGMOID, MONOCHROME1, invert, rescaled), each quarter turn, each flip, a turn
   with a flip, and a whole-pixel pan. All at 1:1, at DPR 1 and 2.
 * **Fractional cells.** A fractional pan, fit, and zooms 2, 0.5 and 1.37.
+* **Edge cells** (since 2026-12-06). A 40 × 24 frame bright to its border, each turn and flip, at DPR 1 and 2, with an
+  edge on device pixel centres (zoom 85/80, a half-pixel pan down or sideways) and off them (a quarter pixel, whole).
+  The painter must cover exactly the reference's pixels; |Δ| inside is reported. In the gate's `--zoom1` run.
 * **The limit.** After the cells, one frame a pixel over the renderer's limit each way is refused by name and the
   canvas cleared; the same frame sent again as the same object is refused again; a frame at the limit paints. On
   SwiftShader the limit is 8192 (measured: `MAX_TEXTURE_SIZE` and `MAX_VIEWPORT_DIMS` alike).
@@ -105,6 +111,9 @@ On **SwiftShader** (Chromium 141's ANGLE over Vulkan; the cloud has no GPU), 202
 * **The fractional cells differ, as measured, not claimed**: at most 1 code on fit and zooms 2 and 0.5,
   1–2 on zoom 1.37 (0.45–4.0 % of samples), and 1–5 on the fractional pan (0.6–4.0 %). Filtering
   weights in fixed point would explain this; not checked.
+* **Every edge cell covers the reference's pixels** (2026-12-06, Chromium's SwiftShader). *Corrected 2026-12-06:*
+  before the scissor, 16 of 40 edge cells a DPR drew one row too many under the picture or lost its top row, as two
+  GPUs did; the exact cells could not see it, since none put an edge on a centre.
 
 **Mutants**, each seen where it fails:
 
@@ -114,13 +123,16 @@ On **SwiftShader** (Chromium 141's ANGLE over Vulkan; the cloud has no GPU), 202
 | the rounding turned the other way; LINEAR and LINEAR_EXACT swapped; the −0.5 of LINEAR dropped; MONOCHROME1 not inverted | `voi.test.mjs`. The table is shared by both renderers, so the cells cannot see it |
 | `NEAREST` in place of `LINEAR` | no exact cell (1:1 samples texel centres); 20 fractional cells move, the fractional pan's \|Δ\| 1 → 26 |
 | the window after the filter | no exact cell; 10 fractional cells move, \|Δ\| 1 → 8 |
-| the quad moved by 1/512 px | nothing on SwiftShader: it needs a fractional cell judged against a GPU's reference |
+| the quad moved by 1/512 px | 16 edge cells (it moves the kept pixels); before the edge cells, nothing |
+| the scissor dropped; the quad not drawn past the box; the kept pixels' bottom and right in, top and left out | edge cells (40, 8, 24); the scissor dropped also 61 exact cells |
 | no size limit; the height unbounded; a frame at the limit refused; the canvas not cleared on a refusal | the limit probe (`limits()` in `check.html`, run by `check.mjs` after the cells) |
 | the viewport's bound dropped | nothing on SwiftShader, whose `MAX_VIEWPORT_DIMS` equals its `MAX_TEXTURE_SIZE` (8192) |
 
+`mutants` also nudges the quad 1/8 px either way, which turns the tie: every edge cell must hold both ways.
+
 **The GPU proof is a later local step.** On a machine with a GPU, `check.mjs --renderer gl` prints the
 renderer string first (headless defaults to software). Every exact cell must still equal the
-reference to the code. The fractional cells must stay within the same bounds as above, or the
+reference to the code, and every edge cell cover its pixels. The fractional cells must stay within the same bounds as above, or the
 difference must be explained. **Until that run, the fractional zooms are unproved.**
 
 The native painter (`client/native`, wgpu) runs the same cells against the same reference with
