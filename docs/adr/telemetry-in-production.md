@@ -379,7 +379,8 @@ sessions no visit opened.
 **The join is the visit.** With `?telemetry=1` the page dials with `visit=<its UUID>` on the session URL (`dialUrl`,
 `client/viewer/telemetry.js`), the exact downloader too, and a re-dial to the transport file's address keeps it
 (`followTransportFile`, `client/transport/downloader.js`). The server takes it only as a UUID (`visit_of`, else none, so no
-text from the URL reaches a log) and writes it on two lines it already had:
+text from the URL reaches the `session path` line or a path row; the `session refused` line logs the URL whole, as it did before;
+*corrected 2026-12-06*: it read "no text from the URL reaches a log") and writes it on two lines it already had:
 
 | line | build, switch | when | carries |
 | --- | --- | --- | --- |
@@ -395,7 +396,7 @@ on the URL: it is chosen after the first dial, and a person's sessions stay unjo
 | question | the client's half (§8) | the server's half, by `visit` |
 | --- | --- | --- |
 | is loss congestive or radio (the controller) | `fillMs`, `series.delivery` | path rows: `rtt_us - min_rtt_us` rising before each `lost_packets` step, the rule of `transport-conclusions.md` §1 |
-| the WebSocket as default, fallback or race | `series.client`, `errors.connect`, `firstPictureMs` | the number of `session path` lines: a visit with `errors.connect` and none never reached the server, the field rate of UDP failures |
+| the WebSocket as default, fallback or race | `series.client`, `errors.connect`, `firstPictureMs` | a visit with `errors.connect` and no `session path` line: refused, if a `session refused` line's `url` holds its visit; else its packets never reached the server (a UDP failure) or its handshake failed (a pinned hash stale after a restart, TLS, ALPN), which the server logs as an unnamed `session ended` warning, before the URL is read. Those two are told apart only by time: no such warning while the visit dialled, a UDP failure; one, either. The report cannot tell the three apart: it keeps `connect`, never the error's text (§8), though its text differs in headless Chromium: a stale pin read `Opening handshake failed.`, a refused series `Connection lost.` (measured 2026-12-06, `rows/check-1206-link-record-fix.txt`; a lost path not tried). *Corrected 2026-12-06*: it read "a visit with `errors.connect` and none never reached the server" |
 | which delivery on which link | `series.delivery`, `fillMs`, `view.bytes` (goodput = bytes / `fillMs`, derived) | `rtt_us`, `cwnd`, loss, against the crossovers of `docs/design/delivery.md` §1 |
 
 **Not in it.** The controller's trace (`WTPACS_CC_TRACE`, `WTPACS_LOSS_TRACE`) counts its own connections and is not joined; a raw
@@ -406,7 +407,8 @@ the path and `digest`, `parse_opening_ask` reads `ask`), so a server without it 
 wire's, so it is the owner's to keep. Checked by `a_visit_is_taken_only_as_a_uuid` (server), the page's `dialUrl` test, the
 contract's re-dial after a restart, and `lab/visit-report/check.mjs` end to end (measured 2026-12-06, headless Chromium, loopback,
 nginx 1.24, the grey 24-frame series: the `session path` line of the `?telemetry=1` visit names the report's `visit`, the three
-sessions before it name none; `rows/check-1206-link-record.txt`; the page dialling without it fails that line,
+sessions before it name none; `rows/check-1206-link-record.txt`; a dial with a wrong pinned hash leaves an unnamed `session ended`
+warning and no line naming its visit, and a refused series' line holds its visit in its `url`, `rows/check-1206-link-record-fix.txt`; the page dialling without it fails that line,
 `-mutant.txt`). **Off, it ties its parent** (measured 2026-12-06, `lab/visit-report/fill.sh` against `9e3e25166`, 12 rounds
 interleaved, 256 grey frames, the same host and fixtures): fill B − A −4 ms [−17, +16], first picture +2 [−14, +34], inside the A/A
 arm's +5 [−24, +29] and +19 [−10, +36] (`rows/fill-1206-link-record.*`); both arms ran this branch's server, so only the page and

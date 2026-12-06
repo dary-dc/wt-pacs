@@ -38,11 +38,16 @@ function series(n) {
   execFileSync(`${BIN}/pack-series`, ["--metadata", `${T}/studies/grey.metadata.json`, "--frames", `${T}/frames`, "--output", `${T}/grey.sbnd`]);
 }
 
-async function serve() {
+async function freePort() {
   const s = createSocket("udp4");
   await new Promise((r) => s.bind(0, "127.0.0.1", r));
   const { port } = s.address();
   await new Promise((r) => s.close(r));
+  return port;
+}
+
+async function serve() {
+  const port = await freePort();
   execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-keyout", `${T}/key.pem`, "-out", `${T}/cert.pem`,
     "-days", "2", "-nodes", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"], { stdio: "ignore" });
   const hash = execFileSync("openssl", ["dgst", "-sha256", "-r"], { input: execFileSync("openssl", ["x509", "-in", `${T}/cert.pem`, "-outform", "DER"]) })
@@ -59,6 +64,37 @@ async function serve() {
   mkdirSync(`${T}/srv/wt`);
   writeFileSync(`${T}/srv/wt/dev-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: "ts" }));
   return { wt: `https://127.0.0.1:${port}/`, hash };
+}
+
+/** A second server, under `--root` with no series in it, so every session it takes is refused. */
+async function refusing() {
+  const port = await freePort();
+  mkdirSync(`${T}/root`);
+  const server = spawn(`${BIN}/series-server`, ["--port", String(port), "--bind", "127.0.0.1", "--root", `${T}/root`, "--cert-pem", `${T}/cert.pem`,
+    "--key-pem", `${T}/key.pem`], { stdio: ["ignore", "pipe", "inherit"] });
+  children.push(server);
+  server.stdout.on("data", (d) => (serverLog += d));
+  await new Promise((resolve) => server.stdout.on("data", (d) => /transport=/.test(d) && resolve()));
+  return `https://127.0.0.1:${port}/`;
+}
+
+/** Dials `url` from a file of the host, its policy bypassed so any port may be dialled, pinning `hex`: how the dial ended. */
+async function dialFrom(url, hex) {
+  const context = await browser.newContext({ bypassCSP: true });
+  const tab = await context.newPage();
+  await tab.goto(`${PAGE}client/transport/ts/dist/session.js`);
+  const how = await tab.evaluate(async ([url, hex]) => {
+    const wt = new WebTransport(url, { serverCertificateHashes: [{ algorithm: "sha-256", value: new Uint8Array(hex.match(/../g).map((b) => parseInt(b, 16))) }] });
+    try {
+      await wt.ready;
+      const { closeCode, reason } = await wt.closed;
+      return `closed ${closeCode} ${reason}`;
+    } catch (e) {
+      return String(e);
+    }
+  }, [url, hex]);
+  await context.close();
+  return how;
 }
 
 /** The template rendered as deploy/nginx/entrypoint.sh renders it, its container paths moved under T, and nginx started on it. */
@@ -230,6 +266,21 @@ say(log().length === ahead + 2 && JSON.parse(JSON.parse(log().at(-1)).report).se
 for (let i = 0; i < 50 && !pathLines().some((l) => l.includes(filled.visit)); i++) await sleep(100);
 say(pathLines().some((l) => l.includes(filled.visit)) && unnamed > 0 && pathLines().filter((l) => /visit=/.test(l)).every((l) => l.includes(filled.visit)),
   `the server's session path line names the report's visit, and only the address's visit is named (${unnamed} sessions before it unnamed): docs/adr/telemetry-in-production.md §9`);
+// What a connect error with no path line can be, §9: a handshake failed before the URL is read, or a refused series.
+const ended = () => serverLog.split("\n").filter((l) => l.includes("session ended"));
+const stale = crypto.randomUUID();
+const endedBefore = ended().length;
+const how = await dialFrom(`${wt}?visit=${stale}`, "00".repeat(32));
+for (let i = 0; i < 50 && ended().length === endedBefore; i++) await sleep(100);
+say(ended().length > endedBefore && ended().at(-1).includes("handshake") && !serverLog.includes(stale),
+  `a dial whose pinned hash is stale (${how}) leaves an unnamed "session ended" warning, its handshake, and no line naming its visit: §9`);
+console.log(`its line: ${ended().at(-1)?.replace(/\x1b\[[0-9;]*m/g, "")}`);
+const refused = crypto.randomUUID();
+const refusedHow = await dialFrom(`${await refusing()}none/none?visit=${refused}`, hash);
+for (let i = 0; i < 50 && !serverLog.includes(refused); i++) await sleep(100);
+say(serverLog.split("\n").some((l) => l.includes("session refused") && l.includes(`visit=${refused}`)) && !pathLines().some((l) => l.includes(refused)),
+  `a refused series (${refusedHow}) is on the "session refused" line, its visit in the url, and on no path line: §9`);
+console.log(`its line: ${serverLog.split("\n").find((l) => l.includes(refused))?.replace(/\x1b\[[0-9;]*m/g, "")}`);
 tab = await open(fresh);
 say(await visible(tab, "#ask"), "the address kept no choice: the next visit without it asks");
 say(!(await visible(tab, "#telemetry")), "and shows no panel");
