@@ -27,8 +27,7 @@ const median = (v) => {
   return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null;
 };
 
-/** frames a second from effective ms */
-const rate = (ms) => (ms ? 1000 / ms : null);
+const fpsOf = (ms) => (ms ? 1000 / ms : null);
 
 /** A row's effective ms for `codec`; with two sets, over the window both decode in: the later start to the earlier set's last frame. */
 function effectiveMs(row, codec) {
@@ -40,10 +39,7 @@ function effectiveMs(row, codec) {
   return inside ? (stop - start) / inside : null;
 }
 
-/**
- * rows: { arm, rep?, drift?, results: [{ codec, decoders, t0, frames: [{ end }], effectiveMs, failure }] } as the page records them.
- * A row with a failure is left out of every number and counted.
- */
+/** rows as the page records them (README.md §Cell 1 from static HTTPS); a row with a failure is counted and left out of every number. */
 export function reading(rows) {
   const ok = rows.filter((r) => r.results.every((x) => !x.failure));
   const effective = (arm, codec, pick = (r) => !r.drift) =>
@@ -61,10 +57,10 @@ export function reading(rows) {
     codecs[codec] = { effectiveMs: ms, saturation, drift };
   }
   const splits = Object.fromEntries(SPLIT.htj2k.map((k) => {
-    const v = rate(effective(`view-${SPLIT.view}`, "view"));
-    const h = rate(effective(`htj2k-${k}`, "htj2k"));
-    const vT = rate(effective(`split-${k}`, "view"));
-    const hT = rate(effective(`split-${k}`, "htj2k"));
+    const v = fpsOf(effective(`view-${SPLIT.view}`, "view"));
+    const h = fpsOf(effective(`htj2k-${k}`, "htj2k"));
+    const vT = fpsOf(effective(`split-${k}`, "view"));
+    const hT = fpsOf(effective(`split-${k}`, "htj2k"));
     return [k, v && h && vT && hT ? { alone: { view: v, htj2k: h }, together: { view: vT, htj2k: hT }, verdict: splitVerdict(v, h, vT, hT) } : null];
   }));
   return { codecs, splits, failed: rows.length - ok.length, rows: rows.length };
