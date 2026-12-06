@@ -65,7 +65,7 @@ test("a view worker messageerror is fatal and shown", async () => {
   worker.onmessageerror();
   assert.deepEqual(failures(), ["worker: a message from the view worker could not be read"]);
   assert.equal(worker.terminated, true);
-  await assert.rejects(view.ledger(), /could not be read/);
+  await assert.rejects(view.metrics(), /could not be read/);
 });
 
 /** A downloader that does not start is the series' failure. */

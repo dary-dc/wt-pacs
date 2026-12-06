@@ -15,7 +15,6 @@ export class View {
   #replies = new Map();
   #triggers = new AbortController();
   #emit;
-  #watch;
   #started = false;
   /** Why the view worker ended: after its error or an unreadable message, nothing more is sent to it. */
   #dead = null;
@@ -29,17 +28,15 @@ export class View {
 
   /**
    * `emit(type, event)` hears renderer, progress, shown, withheld `{i, reason}` and failed `{scope: frame | series | cache | worker, reason}`.
-   * `lab`, none in the product: lab/viewer/levers.js names its fields. `booted`, from `View.boot()`.
+   * `booted`, from `View.boot()`.
    */
-  constructor(booted, canvas, { meta, fillMode, keepAhead = false, size, emit, lab = {} }) {
-    const { watch, settle, check } = lab;
+  constructor(booted, canvas, { meta, fillMode, keepAhead = false, size, emit }) {
     this.#n = meta.frameCount;
     this.#worker = booted;
     this.#worker.onerror = (e) => this.#end(this.#started ? `the view worker failed: ${e.message}` : `the view worker did not start: ${e.message || "its script did not load"}`);
     this.#worker.onmessageerror = () => this.#end("a message from the view worker could not be read");
     this.#worker.onmessage = ({ data }) => {
       this.#started = true;
-      watch?.(data, "view");
       if (data.kind === "event") {
         // The cine runs on the view worker's clock, so while it plays the page's current frame is the one it painted.
         if (this.#playing && ["shown", "withheld", "waiting"].includes(data.type)) this.current = data.i;
@@ -51,9 +48,8 @@ export class View {
       else r.resolve(data.value);
     };
     const offscreen = canvas.transferControlToOffscreen();
-    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, fillMode, keepAhead, size, lab: { settle, check } }, [offscreen]);
+    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, fillMode, keepAhead, size }, [offscreen]);
     this.#emit = emit;
-    this.#watch = watch;
     if (booted.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);
   }
 
@@ -80,7 +76,6 @@ export class View {
       this.#emit("failed", { scope: "series", reason });
       unstarted.reject(new Error(reason));
     };
-    if (this.#watch) downloader.onmessage = ({ data }) => this.#watch(data, "downloader");
     const { port1, port2 } = new MessageChannel();
     downloader.postMessage({ kind: "link", port: port1 }, [port1]);
     if (kind === "connect") {
@@ -137,10 +132,6 @@ export class View {
     return this.#call("valueAt", { x, y });
   }
 
-  ledger(lab) {
-    return this.#call("ledger", lab);
-  }
-
   metrics() {
     return this.#call("metrics");
   }
@@ -170,11 +161,6 @@ export class View {
   /** Each paint of the cine since `play`: client/view/clock.js. */
   cine() {
     return this.#call("cine");
-  }
-
-  /** The viewer check's in-worker half, phase by phase, from the module `lab.check` named. */
-  check(phase, args) {
-    return this.#call("check", { phase, args });
   }
 
   close() {
