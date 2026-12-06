@@ -1247,7 +1247,7 @@ prefixes in §22.5; Android `frameworks/base` at `1cdfff555f4a`. "Grows with" is
 
 | # | hop (hardware arm) | the source | paid | label |
 | --- | --- | --- | --- | --- |
-| 0 | `new EncodedVideoChunk` copies the coded bytes, unless `transfer` hands them over; the product does not transfer (`client/decode/av1-webcodecs.js:99`) | "Try if we can transfer `init.data` into this chunk without copying it." … `buffer = media::DecoderBuffer::CopyFrom(array_span);` (`encoded_video_chunk.cc:34–50`) | per byte, both arms | S, D |
+| 0 | `new EncodedVideoChunk` copies the coded bytes, unless `transfer` hands them over; the product does not transfer (`client/decode/av1-webcodecs.js:99`) | "Try if we can transfer `init.data` into this chunk without copying it." … `buffer = media::DecoderBuffer::CopyFrom(array_span);` (`encoded_video_chunk.cc:35–50`) | per byte, both arms | S, D |
 | 1 | `prefer-hardware` leaves only the out-of-process factory: the decoder lives in the GPU process | `if (hardware_preference_ == HardwarePreference::kPreferHardware) { decoder_factory_ = std::move(external_decoder_factory); return; }`, that factory being `media::MojoDecoderFactory` (`video_decoder_broker.cc:200–215`) | once a decoder | S |
 | 2 | the renderer writes the coded frame into a data pipe to the GPU process, which reads it out: two more copies and one message a frame | `mojo_decoder_buffer_writer_->WriteDecoderBuffer(std::move(buffer));` (`mojo_video_decoder.cc:249–250`); `producer_handle_->WriteData(` (`mojo_decoder_buffer_converter.cc:448–449`), `consumer_handle_->ReadData(` (`:273–276`); the pipe holds `capacity = 2 * (1024 * 1024);` for video (`:62`), so a frame up to 2 MiB goes in one write (ours: at most 0.46 MB) | fixed (the hop) + per byte | S, D |
 | 3 | the GPU process copies the coded frame into the codec's input buffer | `dst.first(data.size()).copy_from_nonoverlapping(data);` (`media_codec_bridge_impl.cc:902`) | per byte | S |
@@ -1256,13 +1256,13 @@ prefixes in §22.5; Android `frameworks/base` at `1cdfff555f4a`. "Grows with" is
 | 6 | the chip decodes | the codec's own; declared 7 776 000 blocks a second on the S23, `MaxDecodeRate` 273 715 200 samples a second at level 5.0 (§20.3) | per pixel | S (declared), T |
 | 7 | the decoded frame goes to a surface, not to memory: no decoded pixel is copied for `output` | "you should use a Surface for raw video data to improve codec performance. Surface uses native video buffers without mapping or copying them to ByteBuffers" (`MediaCodec.java:125–127`); the surface is an `AImageReader` (`video_frame_factory_impl.cc:40`) | — | S |
 | 8 | the output buffer is wrapped as a shared image, `RGBA` by name, and its handle sent back to the renderer, where `output` fires | `VideoPixelFormat pixel_format = PIXEL_FORMAT_ABGR;` (`video_frame_factory_impl.cc:157`), `VideoFrame::WrapSharedImage(` (`:266`) | fixed (the hop back) | S, D |
-| 9 | the frame's first use renders the buffer to the surface and waits for it, up to 5 ms by default | `output_buffer_->ReleaseToSurface()` (`codec_output_buffer_renderer.cc:56`); `codec_buffer_wait_coordinator_->WaitForFrameAvailable();` (`:107`); "5msec covers >99.9% of cases, so just wait for up to that much before giving up." … `base::Milliseconds(5)` (`codec_buffer_wait_coordinator.h:74–78`) | fixed, on the first use, not on `output` | S, D |
+| 9 | the frame's first use renders the buffer to the surface and waits for it, up to 5 ms by default | `output_buffer_->ReleaseToSurface()` (`codec_output_buffer_renderer.cc:57`); `codec_buffer_wait_coordinator_->WaitForFrameAvailable();` (`:107`); "5msec covers >99.9% of cases, so just wait for up to that much before giving up." … `base::Milliseconds(5)` (`codec_buffer_wait_coordinator.h:74–78`) | fixed, on the first use, not on `output` | S, D |
 | 10a | `copyTo()` with no format, of a frame with no CPU memory: an asynchronous GPU read-back into the page's buffer | `auto async_promise = CopyToAsync(script_state, cropped_frame, dest_frame,` (`video_frame.cc:1504`), else `ReadbackTextureBackedFrameSync` (`:1511`) | fixed (a GPU round trip) + per pixel (4 bytes) | S, D |
-| 10b | `copyTo({format: "RGBA"})`: the frame drawn by the video renderer onto a CPU canvas over the page's buffer | `ConvertAndCopyToRGB(local_frame, …)` (`video_frame.cc:1446`): with no direct CPU access, `SkCanvas::MakeRasterDirect(dst_image_info, dst, …)` and `renderer.Paint(std::move(frame), &canvas, …)` (`:1326–1350`) | fixed + per pixel | S, D |
+| 10b | `copyTo({format: "RGBA"})`: the frame drawn by the video renderer onto a CPU canvas over the page's buffer | `ConvertAndCopyToRGB(local_frame, …)` (`video_frame.cc:1446`): with no direct CPU access, `SkCanvas::MakeRasterDirect(dst_image_info, dst, …)` and `renderer.Paint(std::move(frame), &canvas, …)` (`:1324–1350`) | fixed + per pixel | S, D |
 | 10c | WebGL2 `texImage2D` into `RGBA16F`: a GPU-to-GPU copy, no read-back | §21.1 (`webgl_rendering_context_base.cc:6669–6698`) | fixed + per pixel, on the GPU | S, D |
 
 The software arm (`prefer-software`): dav1d in the renderer, with up to 15 threads at 700 rows or more and one frame of delay
-under `low_delay` (`dav1d_video_decoder.cc:39–49` "`*tile_threads = 4;`" … "`*frame_threads = 3;`", `:302–303`
+under `low_delay` (`dav1d_video_decoder.cc:39–48`, `*tile_threads =` … `4;` and `*frame_threads = 3;`, `:302–303`
 `GetRecommendedThreadCount(frame_threads * (tile_threads + 1))`, `:307–308` `s.max_frame_delay = 1;`); its frame wraps dav1d's
 own picture, `VideoFrame::WrapExternalYuvData(` (`:577`), so `output` copies no pixel either (S, D). A native `copyTo` is a plane
 copy, `BackgroundReadback::CopyMappablePlanes` (`video_frame.cc:1466`), 3 bytes a pixel for `I420P10` (D); `RGBA` is a CPU
@@ -1334,10 +1334,41 @@ megapixels, about 0.1–0.6 MP with the ranges above, so 256 × 256 (0.066 MP) s
 
 `lab/devices/hwcost.html` and `hwcost.js` run the protocol in the page; `hwcost.mjs` holds the order, the fit and the pairing;
 `hwcost.test.mjs` checks them on known inputs and runs the page through the kit's host (`collector.py`) in headless Chromium,
-as written and under three mutants: `fixed` holds every `output` 20 ms, `pixels` holds it 4 ms a megapixel, `plane` flips one luma
-byte of every `native` copy.
+as written and under three mutants, each an arm interleaved with the one it mutates: `fixed` holds every `output` 20 ms, `pixels`
+holds it 4 ms a megapixel, `plane` flips one luma byte of every `native` copy.
 
-*The dry run's rows and reading land here (in progress).*
+*Run 2026-12-06 in one cloud container (4 cores, x86-64, no GPU), headless Chromium 158.0.8127.88 with SwiftShader, 3 rounds; rows in
+[`hardware-cost/dry-run-2026-12-06/`](hardware-cost/dry-run-2026-12-06/), the test's output beside them.* It shows the tool works and
+what its numbers look like; it says nothing about a phone or a hardware decoder.
+
+| software arm, ms (M) | 256 × 256 | 512 × 512 | 1024 × 1024 | 1280 × 1664 | 1920 × 2496 | 2560 × 3328 | a ms | b ms/MP | r² |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| first decode (a decoder's start) | 5.2 | 9.4 | 25.0 | 49.8 | 104.9 | 185.7 | 3.53 | 21.34 | 1.000 |
+| `output` | 2.2 | 6.0 | 21.1 | 43.6 | 97.5 | 169.5 | 0.96 | 19.87 | 1.000 |
+| `native` copy (`I420P10`) | 0.2 | 0.9 | 2.5 | 5.3 | 14.8 | 21.9 | 0.16 | 2.66 | 0.987 |
+| `rgba` copy | 0.6 | 2.6 | 6.9 | 12.4 | 37.8 | 56.3 | 0.37 | 6.81 | 0.987 |
+| `draw` (WebGL2 `RGBA16F`, SwiftShader) | 5.2 | 19.2 | 56.2 | 108.9 | 267.3 | 421.2 | 6.25 | 49.97 | 0.995 |
+
+Medians of 6 to 12 decodes a cell (3 rounds, two runs a round, each use on two of a run's six decodes). The hardware arm: Chromium
+answers `isConfigSupported` false at every size and `configure` throws `OperationError` (no hardware decoder here), recorded, and the
+runs go on. Every software `native` copy's luma equalled dav1d's (72 of 72).
+
+**The mutants**, each an arm interleaved A B B A with the unmutated arm in the same run (difference of their `output` lines):
+
+| mutant | put | a moved | b moved | killed |
+| --- | --- | --: | --: | --- |
+| `fixed` | 20 ms in every `output` | +20.6 ms | +0.08 ms/MP | yes |
+| `pixels` | 4 ms a megapixel in every `output` | −0.4 ms | +4.55 ms/MP | yes |
+| `plane` | one luma byte flipped in every `native` copy | — | — | yes: 0 of 72 exact, the other arm 72 of 72 |
+
+The `plane` run is an A/A pair for time (its mutant changes only the check): `output` b 18.70 against 19.73 ms/MP, a 2.38 against
+1.42 ms; across the four runs the unmutated arm's b read 18.70–20.00 ms/MP (M). So the test asks each mutant's shift to sit within
+half of what it put (a within 10 ms of 20, b within 2 of 4): at 2 rounds an earlier dry run read `pixels` at +5.74 ms/MP, and the
+first version, which set each mutant against a separate unmutated run, missed both by the run-to-run drift (b moved 2–3 ms/MP
+between runs); hence the interleaved arms (`CLAUDE.md` §Measurement, the first rule).
+
+**Fixtures and limits.** Synthetic units, one form, six sizes, two frames each; one container's CPU, a software GL; 3 rounds.
+Nothing here is a phone's number; the protocol's reading (§22.3) is for the S23.
 
 ### 22.5 Sources (read 2026-12-06)
 
