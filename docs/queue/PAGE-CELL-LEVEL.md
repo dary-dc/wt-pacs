@@ -1,35 +1,29 @@
-state: started
+state: done
 started: 2026-12-06 14:37 UTC
-heartbeat: 2026-12-06 15:12 UTC
+heartbeat: 2026-12-06 15:21 UTC
 by: qjjqrgMz
-outputs: claude/page-cell-level (from main ab2cc0fb0): bytes and probes pushed; links and the evidence section to come
+outputs: claude/page-cell-level 94f3d529d (from main ab2cc0fb0): docs/client/evidence/non-cine-series.md section 11 (and section 4.4 corrected in place), docs/client/design.md's line, docs/lines/client.md; rows, summaries and commands in lab/av1/decode/resolution-level/raw/level1-2026-12-06/; lab/av1/decode/resolution-level/probes.mjs. No PR (the row names none); nothing merged. PAGE-CELL-LEVEL-REVIEW appended (4293abdde).
 ## Resume
-The cell: docs/client/evidence/non-cine-series.md section 7 on main (W, L at level 1, V as reference; 5/20/50 Mbit/s; ffdm_d).
-* ffdm_d's four pinned IDC keys answer 404 (checked 2026-12-06 14:37 UTC). The source's version 2 serves the same four views
-  (same study, R CC / L CC / R MLO / L MLO, 3328x4096, 12 of 16 bits, 0..4095, 70 um) under new series UIDs through its own
-  public API; their frames digest is 3bc89394..., not the pinned f81eb4ad...: pixels changed in version 2. The cell runs on
-  version 2's frames, labelled so; the earlier level-2 bytes (4.81 MB a frame, prefix 7.0-7.5 %) are re-derived on them as the anchor.
-* Scope: W and L on the links (the page's refutation is L against W); V's link arm needs the dav1d WASM build (emsdk or docker)
-  and an AV1 level-6 encode: tried only if time allows, else named as not run. The two yes/no probes (level-6 isConfigSupported;
-  a 4097-row frame painted on the host's WebGL) run in headless Chromium.
-* Commands (from lab/av1/decode/resolution-level/README.md): build in /tmp scratch script (openjph fetch, ojph_compress,
-  OpenJPEG 2.5.4 native, cargo release series-server pack-series, transport ts); then
-  make_frames.py lab/.av1-build W ffdm_d_v2 --screen 2048 (level 1); prefix.mjs; run.mjs --sets ffdm_d --links r5000,r20000,r50000 --throttles 1.
-* Fetching version 2 again: services.cancerimagingarchive.net nbia-api v1 getImage?SeriesInstanceUID=<uid> for
-  1.3.6.1.4.1.14519.5.2.1.4792.2001.{132760193541833999496501777804, 137975345381617210202217885421,
-  400538497264175239783920144665, 252488374781890922117192034071} (R CC, L CC, R MLO, L MLO).
-* Done and pushed: level 1 prefix 26.2-26.6 % (4 frames, 4.80 MB a frame; level 2's anchor 7.0-7.4 % against 7.0-7.5 % on v1);
-  prefix.mjs's two mutants fail 4/4; probes: isConfigSupported level 6 true (software), prefer-hardware false; WebGL 8192, 3328x4097 uploads.
-* The product client no longer has the layer preview (removed at 9cc11ddfe): the links run on a worktree at 3d9e25c4e (its parent),
-  both arms, labelled. Next: run.mjs there, --frames pointing at main's lab/.av1-work/reslevel1 copied in, 10 rounds, 5/20/50 Mbit/s, 1x.
-* Links running (started 14:50 UTC): worktree at 3d9e25c4e (/home/user/prev in this container), 10 rounds 1..10, rows to
-  /tmp scratch links.jsonl, then copied to claude/page-cell-level raw/level1-2026-12-06/links.jsonl. A smoke round 0 green
-  (first picture at 5 Mbit/s: W 7.21 s, L 2.50 s). If this session ends: rerun the command in raw/level1-2026-12-06/README.md.
-* V's link arm: not run (needs the level-6 AV1 encode at the depth cut and the dav1d WASM build, neither on this host); named so.
-* 15:05 UTC: the four-view fill's 10 rounds pushed (claude/page-cell-level b8fa46738, raw/level1-2026-12-06/links.jsonl): L's first
-  picture x0.34-0.39 of W's less the round trip, outside x0.26-0.29. Running now: the one-frame cell (a series of frame 0 alone:
-  prefix then rest), so the test matches the page's one-frame prediction; frames in lab/.av1-work/reslevel1-one (make_frames --frames 1).
-  Then: the evidence section (non-cine-series.md section 11), design.md's line, docs/lines/client.md, the review row.
-* The result is written and pushed (claude/page-cell-level 94f3d529d: non-cine-series.md section 11, design.md's line, the client line);
-  PAGE-CELL-LEVEL-REVIEW appended. Left: the gate (quick, no browser) on the branch, then state done. If this session ends here,
-  the next one runs scripts/gate.sh --quick --no-browser on claude/page-cell-level (needs wasm-pack 0.15.0 and the WASM client built first).
+Done. Nothing owed by this row; its review is PAGE-CELL-LEVEL-REVIEW.
+## Result
+* Fixture: ffdm_d's pinned files are gone (404); its source's version 2 serves the same four views, with changed pixels
+  (frames digest 3bc89394..., pinned f81eb4ad...). As coded they match to 0.2 % (4.80 MB a frame against 4.81; level 2's prefix
+  7.0-7.4 % against 7.0-7.5 %). Measured on version 2, labelled; data.json not re-pinned.
+* L's bytes (measured): level 1's smallest exact prefix 26.2-26.6 % of the frame; predicted 25.8-29.0 %: not refuted.
+* L's first picture (measured, one frame alone, 10 rounds interleaved, less the 40 ms round trip): x0.344 of W's at 5 Mbit/s
+  (2.50 s against 7.20), x0.363 at 20, x0.418 at 50; predicted x0.26-0.29 at 5: refuted as stated. The exact frame no later (x0.98-1.00).
+* Why (theory, not measured): the fill asks the prefix and the rest together and the server sends both, so the rest shares
+  the link. The four-view fill gives the same first picture (so not other frames' prefixes), and the excess grows with the rate.
+* Four views in one fill (measured): all four level pictures on screen at x0.27 / x0.28 / x0.31 of the whole fill's time.
+* Probes (measured): WebCodecs says yes to AV1 level 6.0 Main 10 at 3328x4096 in software, no with prefer-hardware (no GPU);
+  a 4097-row frame paints here (WebGL limit 8192). V's link arm not run (no level-6 encode or dav1d WASM build on this host).
+* Fixtures and limits: one 70 um detector's four views (version 2), no 50 um frame; 4-core cloud host, no GPU, headless Chromium 158,
+  software decode; fixed-rate relay links, no loss, no radio, CPU unthrottled (nothing about a phone); the client at 3d9e25c4e
+  (the last with the layer preview), not today's main. Gate --quick --no-browser green on the branch (47 steps; skips listed by it).
+* For the owner, in plain words: a 2D mammogram is one big picture, so the reader waits for all of its bytes. The picture's
+  own file can be cut so its first quarter already decodes to an exact picture at a phone's screen size; we measured that
+  quarter at 26.6 % of the bytes, as predicted. On test links that picture appeared 2.3 to 2.9 times sooner than the whole
+  frame (2.5 s instead of 7.2 s at 5 Mbit/s), and the full exact frame came no later. It was less than the 3.5 times the
+  bytes promise, likely because the rest of the file travels alongside the first quarter instead of after it. Nothing
+  changes in the product: today's client no longer has this path, and whether to show an exact smaller picture first stays
+  your question (exact-frame-layout item 5).
