@@ -7,6 +7,7 @@ lab/faultbench/README.md
 
     lab/faultbench/run.py --firefox FIREFOX [--chrome CHROME] [--rounds 1] --out rows.jsonl
     lab/faultbench/run.py --summary rows.jsonl
+    lab/faultbench/run.py --viewer [--rounds 1] --out rows.jsonl   # cells 3, 6 and 12 in the product's viewer, by visit.mjs
 """
 import argparse
 import http.server
@@ -18,11 +19,14 @@ import socket
 import subprocess
 import tempfile
 import threading
+import urllib.parse
+
+import xxhash
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 WORK = os.path.join(ROOT, "lab/.av1-work/faultbench")
-FAULTS = ["none", "sample", "sample-always", "truncate", "hang"]
+FAULTS = ["none", "sample", "sample-always", "truncate", "hang", "flip-coded", "hang-damaged", "throw"]
 PATHS = {"htj2k": ("htj2k", "on"), "dav1d": ("av1", "off"), "webcodecs": ("av1", "on")}
 AT = 2
 HTJ2K = ["client/contract/frames/grey-16"] * 6
@@ -41,10 +45,14 @@ def series(name, bases, codec, ext):
     d = os.path.join(WORK, name)
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
-    digests = []
+    digests, coded = [], []
     for i, base in enumerate(bases):
-        os.symlink(os.path.join(ROOT, f"{base}.{'j2c' if ext == 'htj2k' else 'av1'}"), os.path.join(d, f"{i:03}.{ext}"))
+        frame = os.path.join(ROOT, f"{base}.{'j2c' if ext == 'htj2k' else 'av1'}")
+        os.symlink(frame, os.path.join(d, f"{i:03}.{ext}"))
         digests.append(open(os.path.join(ROOT, f"{base}.xxh3")).read().strip())
+        coded.append(xxhash.xxh3_64_hexdigest(open(frame, "rb").read()))
+    with open(os.path.join(d, "coded.json"), "w") as f:
+        json.dump(coded, f)
     meta = {"frameCount": len(bases), "seriesLabel": name, "digests": {"algorithm": "xxh3-64", "frames": digests}}
     if codec == "av1":
         meta["codec"] = "av1"
@@ -121,19 +129,19 @@ def run(args):
     try:
         for rnd in range(args.rounds):
             for engine, binary in engines:
-                for path, (codec, webcodecs) in PATHS.items():
-                    for fault in FAULTS:
+                for path, (codec, webcodecs) in [(p, PATHS[p]) for p in args.paths.split(",")]:
+                    for fault, arm in [(f, a) for f in args.faults.split(",") for a in args.arms.split(",")]:
                         _, wt, cert = servers[codec]
                         collector.result, _ = {}, collector.got.clear()
                         profile = tempfile.mkdtemp(dir=tmp)
                         url = (f"http://127.0.0.1:{port}/lab/faultbench/index.html?dir=/{os.path.relpath(dirs[codec], ROOT)}"
-                               f"&fault={fault}&at={AT}&webcodecs={webcodecs}&wt={wt}&hash={cert}&quiet={args.quiet_ms}"
+                               f"&fault={fault}&at={AT}&webcodecs={webcodecs}&arm={arm}&wt={wt}&hash={cert}&quiet={args.quiet_ms}"
                                f"&post={collector.url}")
                         browser = launch(engine, binary, url, profile)
                         collector.got.wait(90)
                         os.killpg(browser.pid, signal.SIGKILL)
                         browser.wait()
-                        row = {"round": rnd, "engine": engine, "path": path, "fault": fault, **collector.result}
+                        row = {"round": rnd, "engine": engine, "path": path, "fault": fault, "arm": arm, **collector.result}
                         if not collector.result:
                             row["error"] = "no result in 90 s"
                         with open(args.out, "a") as f:
@@ -146,18 +154,87 @@ def run(args):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# Cell 3: one digit of each display parameter, and of frame 0's digest; the window spans the 16-bit range.
+DISPLAY = {"rescale": {"slope": 1, "intercept": 0}, "window": {"center": [32768], "width": [65536]},
+           "photometric": "MONOCHROME2", "bitsStored": 16, "width": 160, "height": 160}
+DAMAGE = {"slope": ("rescale", {"slope": 4, "intercept": 0}), "centre": ("window", {"center": [38768], "width": [65536]}),
+          "bits": ("bitsStored", 18), "photometric": ("photometric", "MONOCHROME1")}
+# Cells 6 and 12: onto frame 2, then 20 steps off it and back.
+STEPS = ",".join(["ArrowRight"] * 2 + ["ArrowLeft", "ArrowRight"] * 10)
+VISITS = [("3", v, "none", 1, "") for v in ["base", *DAMAGE, "digest"]] + [
+    (cell, meta, fault, fill, STEPS) for cell, meta, fault in [("6", "base", "sample-always"), ("6", "nodigest", "none"),
+                                                               ("12", "base", "throw"), ("12", "base", "hang")]
+    for fill in (1, 0)]
+
+
+def metadata_variants(d):
+    meta = {**json.load(open(f"{d}/metadata.json")), **DISPLAY}
+    variants = {"base": meta, **{k: {**meta, key: v} for k, (key, v) in DAMAGE.items()}}
+    frames = meta["digests"]["frames"]
+    flipped = ("0" if frames[0][0] != "0" else "1") + frames[0][1:]
+    variants["digest"] = {**meta, "digests": {**meta["digests"], "frames": [flipped, *frames[1:]]}}
+    variants["nodigest"] = {**meta, "digests": {**meta["digests"], "frames": [*frames[:AT], None, *frames[AT + 1:]]}}
+    for k, m in variants.items():
+        with open(f"{d}/metadata-{k}.json", "w") as f:
+            json.dump(m, f)
+
+
+def viewer(args):
+    tmp = tempfile.mkdtemp(prefix="faultbench-")
+    subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
+                    "-keyout", f"{tmp}/key.pem", "-out", f"{tmp}/cert.pem", "-days", "2", "-nodes",
+                    "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"],
+                   check=True, capture_output=True)
+    d = series("viewer", HTJ2K, "htj2k", "htj2k")
+    metadata_variants(d)
+    srv, wt, cert = start_server(d, tmp)
+    static_log = open(f"{tmp}/static.log", "w+")
+    static = subprocess.Popen(["python3", os.path.join(ROOT, "server/dev-server.py"), "--port", "0"], cwd=ROOT,
+                              stdout=static_log, stderr=subprocess.STDOUT)
+    while "port=" not in open(f"{tmp}/static.log").read():
+        threading.Event().wait(0.1)
+    port = open(f"{tmp}/static.log").read().split("port=")[1].split()[0]
+    try:
+        for rnd in range(args.rounds):
+            # Rotated per round, never in blocks: page-runs.md §6.
+            for cell, meta, fault, fill, steps in VISITS[rnd % len(VISITS):] + VISITS[:rnd % len(VISITS)]:
+                at = 0 if cell == "3" else AT
+                worker = f"/lab/faultbench/decode/decoder.js?fault={fault}&at={at}&webcodecs=on&post=POSTURL"
+                url = (f"http://127.0.0.1:{port}/client/viewer/index.html?wt={wt}&hash={cert}"
+                       f"&metadata=/{os.path.relpath(d, ROOT)}/metadata-{meta}.json&fill={fill}"
+                       f"&opts={urllib.parse.quote(json.dumps({'decoderWorker': worker}))}")
+                out = subprocess.run(["node", os.path.join(HERE, "visit.mjs"), url, steps], capture_output=True, text=True,
+                                     env={**os.environ, "CHROME_PATH": args.chrome}, timeout=300)
+                row = {"round": rnd, "cell": cell, "metadata": meta, "fault": fault, "fill": fill}
+                try:
+                    row.update(json.loads(out.stdout.strip().splitlines()[-1]))
+                except (IndexError, json.JSONDecodeError):
+                    row["error"] = out.stderr[-600:]
+                with open(args.out, "a") as f:
+                    f.write(json.dumps(row) + "\n")
+                first = row.get("reads", [{}])[0]
+                print(f"round {rnd} cell {cell} {meta} {fault} fill={fill}: decodes {len(row.get('decodes', []))}, "
+                      f"open: mark {first.get('mark')!r} lit {first.get('lit')} picture {first.get('picture')} {row.get('error', '')[:200]}",
+                      flush=True)
+    finally:
+        static.kill()
+        srv.kill()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def line(row):
     if not row.get("ok"):
         return f"{row['engine']} {row['path']} {row['fault']}: ERROR {row.get('error')}"
     frames, failed, missing = row["frames"], row["failed"], row["missing"]
     at = frames.get(str(AT))
     if at:
-        what = f"delivered exact={at['exact']} path={at['path']}"
+        what = f"delivered exact={at['exact']} path={at['path']}" + (f" at {at['ms']} ms" if "ms" in at else "")
         what += f" rescued from {at['mismatchOn']}" if at["mismatchOn"] else ""
         if at["reason"]:
             what += f" ({at['reason'][:90]})"
     elif str(AT) in failed:
-        what = f"failed by name: {failed[str(AT)][:90]}"
+        why = failed[str(AT)]
+        what = f"failed by name after {why['ms']} ms: {why['reason'][:90]}" if isinstance(why, dict) else f"failed by name: {why[:90]}"
     else:
         what = "never arrived, no failure"
     others = [i for i in range(len(frames) + len(failed) + len(missing)) if i != AT]
@@ -171,11 +248,18 @@ def main():
     ap.add_argument("--chrome", default=os.environ.get("CHROME_PATH", "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"))
     ap.add_argument("--firefox")
     ap.add_argument("--rounds", type=int, default=1)
+    ap.add_argument("--paths", default=",".join(PATHS))
+    ap.add_argument("--faults", default=",".join(FAULTS[:5]))
+    # today: the frame check alone; coded: the coded bytes hashed before every decode (cells 1 and 2, not built)
+    ap.add_argument("--arms", default="today")
     # Past two of the downloader's decode deadlines, so a hung frame is seen to fail.
     ap.add_argument("--quiet-ms", type=int, default=30000)
     ap.add_argument("--out", default="rows.jsonl")
     ap.add_argument("--summary")
+    ap.add_argument("--viewer", action="store_true")
     args = ap.parse_args()
+    if args.viewer:
+        return viewer(args)
     if args.summary:
         for r in map(json.loads, open(args.summary)):
             print(line(r))
