@@ -1,0 +1,26 @@
+# PR 489, §Fix 2: its text, to be appended to the PR's body (the body edit from the cloud was refused on 2026-12-06)
+
+## Fix 2 (MIDDLE-PHONE-BENCH-FIX-2, 2026-12-06)
+
+By a session that wrote none of the branch, its reviews or its first fix (`t7dZPHnG`). Commits `dcb582667` (code and tests), `df034d5e2` (README), `03867fef0` (line doc) on `claude/middle-phone-bench`. Lab only; nothing in `client/` or `server/` changes.
+
+* **B2, closed: the dry run is deterministic by its claim, not by a longer fixture.** A longer synthetic pair only makes the empty window rarer (a set still decodes in milliseconds), so the reading now says why a split has no verdict: `reading().splits[k]` is either the verdict with its rates or `{ missing: [...] }`, naming the rates it lacks (*view alone*, *HTJ2K alone*, *view together*, *HTJ2K together*), in place of a bare `null`. `static_bench_dry.mjs` asks each split for a verdict, or for a lack that names only *together* rates **and** that the rows confirm: every row of that arm has none of that set's frames in the window (`together(row)`, now exported from the plan, recomputes it). B1's rule is untouched: the window is the same, a row with no common frame still counts in no rate, and the arithmetic stays the plan's test's.
+* **The `null` path tested** (`static-bench-plan.test.mjs`, *a split row with no common window counts in no rate*): HTJ2K's 20 frames ending before the view's first read `{ missing: ["view together"] }`; with two windowed rows beside it (100 and 50 ms) the median is 75 ms, the empty row left out. Dropping the filter (`.filter((ms) => ms !== null)`) fails it, the mutant the fix review saw survive.
+* **m4, done**: each drift entry carries `firstRep`, rep 0's median over reps 1-2's (above 1: warm-up the page still carried), so the first phone run prints whether one warm-up arm a codec is enough.
+* **m5, done**: the live line prints a split's sets over the common window (`ms over N frames together`), the number the reading uses.
+* **m6, done**: each split verdict carries `fewest`, the fewest frames of either set counted in one window (one frame of 25 is 4 % of a rate judged on a 10 % band).
+* The README's reading and its *Tested* line say the same.
+
+**Re-run here** (2026-12-06, headless Chromium in a 4-core cloud container; `ingest/tools.sh`, the WASM client and the decoder vendor built or fetched here first):
+
+* `static-bench-plan.test.mjs`: green, 7 tests. Mutants of the plan, 8 run, 8 killed: the null filter dropped; the lack check dropped; the lack listing every rate; `fewest` the most; `firstRep` over every repetition; `firstRep` inverted; the window's stop edge dropped; its start edge dropped.
+* **`round_headless.sh --static`, 20 runs: 20 with every claim holding (9); 8 of them went through the empty-window path** (`{"1":{"missing":["view together"]}, …}`), each of which the claim before this fix would have failed. Rows: `claude/work-ledger:docs/queue/MIDDLE-PHONE-BENCH-FIX-2/dry-20.txt`.
+* Mutants of the dry claim, one run each: the plan naming a lack its rows do not have (the view's rate, or every rate) fails it; the claim taking no verdict fails it; the claim's row check dropped survives on correct code and lets the first mutant through, which shows the check is what kills it. `claude/work-ledger:docs/queue/MIDDLE-PHONE-BENCH-FIX-2/mutants.txt`.
+* `scripts/gate.sh --quick` at `df034d5e2`: stops at `check_links.py`, two links of `docs/cloud-queue.md` missing since 2026-11-16 (`ce06e946b`, the same on the base `claude/phone-run-2`; not this branch's). With that one step skipped locally: **GATE OK**, 56 steps in 689 s, the static dry run and the plan's test among them; skipped as the gate says (the ingest comparison, the stacks end to end, Firefox, nginx).
+* Comment budget ok.
+
+**Fixtures and limits.** The synthetic 10-bit pair (64 × 48, 20 frames, Q 8 G 8) for the dry run, on one 4-core cloud host, where 8 of 20 runs saw an empty window (2 of 19 in the fix review's container: the rate depends on the host's load). `dbts_b1` not run again: nothing here changes a rate where both sets share a window. No phone, no device cloud, no HTTPS host, no WebKit or Firefox. The decoders' docker rebuild not run.
+
+**Review owed:** MIDDLE-PHONE-BENCH-FIX-2-REVIEW. Not merged (its base `claude/phone-run-2` is never merged).
+
+**For the owner.** Our quick self-check of the phone test page failed now and then because its made-up images are so small that one decoder can finish everything before the other has produced a single picture, and then there is no "together" stretch to measure. I did not make the images bigger, because that only makes the failure rarer. Instead the page now says plainly why it has no verdict ("no together rate for the preview"), and the self-check accepts that answer only after checking, from the timings themselves, that the two really never overlapped. Over 20 runs here it passed every time, and 8 of those runs were exactly the case that used to fail. The page also now prints three small things the last check asked for: whether the first round of tests was still slower than the later ones (so we can see on the phone whether the warm-up is enough), how many pictures a "together" verdict rests on, and, while it runs, the same "together" speed the final verdict uses. None of this touches the product.
