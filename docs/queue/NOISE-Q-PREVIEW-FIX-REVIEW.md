@@ -1,7 +1,19 @@
-state: started
+state: done
 started: 2026-12-06 23:21 UTC
-heartbeat: 2026-12-06 23:21 UTC
+heartbeat: 2026-12-06 23:23 UTC
 by: PzA579gv
-outputs: findings in this file
+outputs: findings in this file; claude/noise-q-preview 71724c647 (docs/lines/codecs.md, one line: re-reviewed); nothing else changed on the reviewed branches, nothing merged, no PR
 ## Resume
-Claimed 2026-12-06 23:21 UTC. Next: read docs/queue/NOISE-Q-PREVIEW-REVIEW.md and NOISE-Q-PREVIEW-FIX.md; check `git diff 9e43e6f41 dc3879ca3` on claude/noise-q-preview and 6bfdedda0 on claude/preview-vs-preview against B1, B2 and the non-blocking items.
+Done 2026-12-06 23:23 UTC. Nothing to resume. No blocker: CANDIDATES-STATE's wait on this re-review is met. M1 (one stale range) is for the next row that edits noise-point.md S2.
+## Result
+Reviewed `git diff 9e43e6f41 dc3879ca3` on claude/noise-q-preview and 6bfdedda0 on claude/preview-vs-preview (NOISE-Q-PREVIEW-FIX, by oMFJbr4c); this session wrote none of the row (6d89nyDZ), its review (LJpRB6P3) or the fix.
+
+**B1 closed.** Step 4's cells are in S1's table and every figure reproduces from the committed rows, recomputed here from the jsonl (M, per frame): `dbts_a1` Q 7 full median 0.9726, worst 0.9899 (frame 1), phone 0.9550, desktop 0.7622, 6 414 941 B; `dbts_b1` Q 12 full 0.9944, worst **1.0004 at frame 30** (the sigma_min frame, as written), phone 0.6888, desktop 0.5939, 10 202 849 B; `dbts_c1` Q 8 worst 1.0023 (frame 16); `dbts_a1` Q 8 worst 1.0202. The Q 7 rows are byte-identical (`cmp`) to the review's in `docs/queue/NOISE-Q-PREVIEW-REVIEW/`. The restated cost re-derived (D): 6.41/4.64 = x1.38, 8.19/6.24 = x1.31, 12.50/23.21 = 0.54, 27.10/34.09 = 0.795 -> 0.80. The verdict, the codecs line and the owner's paragraph carry Q 7, 11, 7 and that cost; the two bars (1.03 against e_N <= sigma) are named in one place in S1 and in the verdict, the choice left to the owner. The "1.03 for both" counterfactual reads right from the rows (c1 Q 8 1.0023, b1 Q 12 1.0004 under 1.03; a1 Q 8 1.0202 needs a second step).
+**B2 closed.** SSIM is a column of S1's table; all ten cells equal the summaries (0.9975 ... 0.9930), and the per-frame SSIM medians from the jsonl equal them for the new cells.
+**Not blocking, done.** preview-vs-preview §12 Q3 and §13.4 corrected in place, the old figures kept and marked: 0.78 -> 0.43 / 0.37, c1 desktop 0.99 -> 0.62, a1 phone 1.00 -> 1.01 equal the summaries; the percentages -45, -52, -37 % re-derived; "R stays above 1.03" withdrawn as not established. S2's shrink sentence names its exception (a1 Q 8 phone 1.0033 -> 1.0075, +0.4 %). The docstring no longer promises a PSNR.
+**Nothing else changed**: the diff touches S0's correction line, S1, the crossover paragraph's 12-bit factor and share, S2's zoom and one-Q paragraphs, the verdict, the codecs line and one docstring, all within the brief.
+**M1 (minor, not blocking).** S2 "One Q for every screen" still gives the margins at the old rule Q 6 for `dbts_a1`: "worst 0.64-0.89 on the phone, 0.55-0.67 on the desktop at the rule's Q". At Q 7, 11, 7 the rows give **0.64-0.97** (phone; a1 Q 7 0.9690) and **0.55-0.78** (desktop; a1 Q 7 0.7815). The claim (under 1 on both screens) holds; its margin on the phone is thin on `dbts_a1` (0.97 against 0.99 at full size), which the verdict's "a wider margin on both screens" overstates slightly. Owed to the next row editing S2.
+
+Fixtures and limits: three DBT volumes of one public dataset (`dbts_a1`, `dbts_b1`, `dbts_c1`); this review re-ran no encode (the rows of two sessions already agree byte for byte on the cells it checked); arithmetic only, on the committed rows; nothing timed, no screen, no reader, no phone.
+
+For the owner: the fix does what the review asked. Its new numbers come straight from the per-frame files, and I recomputed them from those files rather than trusting the summaries: the rule with its confirm step picks quality 7, 11 and 7, the 10-bit volume's preview halves, the two 12-bit ones grow by 38 % and 31 %, and the three together are 20 % smaller than today's quality 8. The write-up now says plainly why quality 8 looked acceptable before: the rule tolerates error 3 % above the grain, the confirm step tolerates none, and which one the confirm step should use is your choice. The image-similarity score is beside every PSNR, and the earlier comparison's figures are corrected in place with the old ones kept. One small leftover: a sentence still quotes the phone and desktop margins of the old quality 6 for the first volume; at quality 7 that volume's phone margin is thin (0.97 of the grain), though still under it. No decision is needed from you today.
