@@ -25,8 +25,8 @@ Done 2026-12-06 14:43 UTC. Nothing to resume; LINK-RECORD-FIX-REVIEW is due (bli
    exact session's `session path` line names the visit or it does not.
 4. **S2 corrected in place**: ADR §9's "so no text from the URL reaches a log" now says the `session path` line and path rows; the
    refusal line logs the URL whole, as before. The same correction is in LINK-RECORD.md's result, dated.
-5. **Gate** `scripts/gate.sh --quick` green on 9142f5abf, 56 steps (`gate-quick.txt`, its skips named). Run 1 failed once at
-   `client/view/clock.test.mjs`, a 7 ms timing check under load in a file this branch does not touch. It passed 5 of 5 alone, and run 2 was green.
+5. **Gate** `scripts/gate.sh --quick` green on 9142f5abf, 56 steps (`gate-quick.txt`, its skips named). A first full run failed once at
+   `client/view/clock.test.mjs`, a 7 ms timing check under load in a file this branch does not touch. It passed 5 of 5 alone, and the rerun was green.
 6. Fixtures and limits: one cloud container, headless Chromium, loopback, nginx from apt, the grey 24-frame series, an empty
    `--root`. No phone, no real link, no Firefox or WebKit. A lost UDP path was not simulated (theory). The page's error text was seen in one run each.
 
