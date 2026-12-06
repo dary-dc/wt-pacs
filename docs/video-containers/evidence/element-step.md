@@ -193,7 +193,7 @@ slower too, by about 0.7 ms (*corrected*: it read that the spacing changed nothi
 test page misses frames at the same rate everywhere, which is the headless page's sampling, not the player. This is software
 decoding on a server, not a phone; the phone's own player is the next measurement.
 
-## 3. Does every seek decode again from the key frame, and does any decoded frame survive it? (pre-registered 2026-12-06 21:55 UTC, before any run, by the queue row that runs it)
+## 3. Does every seek decode again from the key frame, and does any decoded frame survive it? (pre-registered 2026-12-06 21:46 UTC (corrected 2026-12-06, was 21:55: the commit is `2f4dcac6e`), before any run, by the queue row that runs it)
 
 §2 derived it from step times: forward and back cost alike, rising with G. This section reads it at the source and counts it.
 
@@ -356,14 +356,24 @@ average, plus the engine's read-ahead (Chromium 5, Firefox 0, both *measured* ab
 | --- | --- | --- | --- |
 | 552 × 420, the ultrasound clip's | ~0.9 ms, headless Chromium software (§2, *derived*) | 6 × 0.9 ≈ 5 ms / 0.9 ms | 13.5 × 0.9 ≈ 12 ms / 8.5 × 0.9 ≈ 8 ms |
 | the same, a phone's hardware | 5.5–8.3 ms at 256 × 256, S23 (`docs/design/us-element.md` §6, *measured* there) | 33–50 ms / 6–8 ms | 74–112 ms / 47–71 ms |
-| 2560 × 3328, a DBT view's | 57.4 ms (`dbts_c1`) and 207 ms (`dbts_b1`) a frame on one decoder, software (`docs/client/evidence/preview-vs-preview.md` on `claude/preview-vs-preview`: *d*_V × 2 and item R1, *measured* K2) | 0.34–1.24 s / 57–207 ms | 0.78–2.8 s / 0.49–1.76 s |
+| 2560 × 3328, a DBT view's | 36.5 ms (`dbts_c1`) and 111.7 ms (`dbts_b1`) a frame on one decoder, software, without our copy out of the decoder (*derived*, an upper bound: the faster pack is still inside both; corrected 2026-12-06, see below) | 0.22–0.67 s / 37–112 ms | 0.49–1.51 s / 0.31–0.95 s |
 
 Every cell after the first column is *derived*, serial decodes assumed (an upper bound where a decoder pipelines); the phone's
 row borrows a smaller size's decode time, so it understates 552 × 420. At the ultrasound clip's size the element's step fits a
 display period in software; on the phone's hardware only G 1 in Firefox's pattern does (6–8 ms), and Chromium's read-ahead
 costs five decodes a step even at G 1. At a DBT view's size only Firefox at G 1 on the lighter volume stays under a tenth of a
-second (57 ms, every frame a key frame); every other cell is 0.34 s to 2.8 s a step: the element ruled out for DBT on cost
-alone, on top of `us-element.md`'s reasons.
+second (37 ms, every frame a key frame); Firefox at G 1 on `dbts_b1` takes 112 ms, and every other cell 0.22 s to 1.51 s a
+step: the element ruled out for DBT on cost alone, on top of `us-element.md`'s reasons.
+
+**The DBT row's decode time** (*corrected 2026-12-06*: the row read 57.4 ms and 207 ms a frame, K2's WebCodecs decodes, which
+include our copy of each frame out of the decoder, the pack, that the element never makes; its cells read 0.34–1.24 s / 57–207 ms
+and 0.78–2.8 s / 0.49–1.76 s, high by 1.6–1.9×). `dbts_b1`: 111.7 ms, its decode with the faster copy out of the
+decoder (`preview-vs-preview.md` §13.1 on `claude/preview-vs-preview`: "1 − 111.7 ÷ 207.1 = 0.461 on `dbts_b1`"; *derived* there), an
+upper bound because the faster pack is still in it; a software `output` alone at 2560 × 3328 takes 114.8 ms, in agreement
+(`docs/decode/hardware.md` §22.4 on `claude/hardware-table`, *measured*, synthetic frames, one container, SwiftShader).
+`dbts_c1`: 57.4 × (1 − 0.364) = 36.5 ms, the share §13.1 interpolates for `dbts_a1` and `dbts_c1` (*derived*, not measured on
+`dbts_c1`), the same upper bound. The cells: 6 decodes a step at G 1 in Chromium (the target and five read ahead), 1 in Firefox;
+8.5 + 5 = 13.5 and 8.5 at G 16 (*derived*, serial).
 
 **For the owner, in plain words.** When a reader steps a paused clip in the browser's own video player, the player throws away
 everything it had decoded and starts again from the last key frame, decoding every frame up to the one asked for. We read this in
@@ -373,5 +383,6 @@ again. Chromium also decodes five frames beyond the one shown and throws them aw
 beyond it. So with a key frame every 16 frames a step costs about 8 decodes in Firefox and 13 in Chromium. Our own window
 decodes each frame once and then shows any step from memory, with no decoding at all. For an ultrasound clip's small frames the
 element's extra decodes are cheap in software (a few milliseconds); on a phone's hardware decoder or at a DBT slice's size they
-are not. This was software decoding on a server with a synthetic clip; the phone can be counted the same way with one change to
-its tool.
+are not: a DBT step costs about a fifth of a second to a second and a half in Chromium (corrected 2026-12-06: this table first
+charged the player for our own copy out of the decoder, which it never makes, and read up to 2.8 s). This was software
+decoding on a server with a synthetic clip; the phone can be counted the same way with one change to its tool.
