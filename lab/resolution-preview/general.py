@@ -24,21 +24,24 @@ LARGEST = {"dbts_a_max": ((2761, 1215), "a"), "dbts_b_max": ((4096, 3328), "b"),
 
 # Reconstructed-plane matrices (rows, columns) in vendors' technical evaluations, section 14.1; bits a pixel not known.
 VENDORS = {
-    "3Dimensions 18x24": (3328, 2560), "Selenia Dimensions large": (4096, 3328), "Pristina": (2850, 2394),
+    # Selenia Dimensions: no plane matrix reported; its large detector, 233 x 287 mm, at about 100 um (derived).
+    "3Dimensions 18x24": (3328, 2560), "Selenia Dimensions derived": (2870, 2330), "Pristina": (2850, 2394),
     "Revelation": (3584, 2816), "Inspiration, up to": (3480, 2728), "Clarity 3D": (3138, 2445),
 }
 
 SCREENS = {"phone 1080x2100": (2100, 1080), "desktop 1920x1080": (1080, 1920), "desktop 2560x1440": (1440, 2560)}
 
-# ms a megapixel, one decoder; n decoders share a fill. Labels and sources: section 14.2.
+# ms a megapixel, one decoder; n view decoders and n_exact HTJ2K decoders share a fill. Labels and sources: section 14.1.
+# n_exact 3 with a hardware view: the downloader's ceiling, min(3, cores), client/transport/downloader.js.
 DECODE = {
-    "host, before the faster pack": dict(view=24.3, exact=5.42, n=2),
-    "host, faster pack": dict(view=11.2, exact=5.42, n=2),
-    "phone, software (measured fill)": dict(view=11.3, exact=8.2, n=2),
-    "phone, software warm": dict(view=17.6, exact=8.2, n=3),
-    "phone, hardware at level 5.0's floor": dict(view=3.65, exact=8.2, n=1),
-    "phone, hardware as declared": dict(view=0.50, exact=8.2, n=1),
+    "host, before the faster pack": dict(view=24.3, exact=5.42, n=2, n_exact=2),
+    "host, faster pack": dict(view=11.2, exact=5.42, n=2, n_exact=2),
+    "phone, software (measured fill)": dict(view=11.3, exact=8.2, n=2, n_exact=2),
+    "phone, software warm": dict(view=17.6, exact=8.2, n=3, n_exact=3),
+    "phone, hardware at level 5.0's floor": dict(view=3.65, exact=8.2, n=1, n_exact=3),
+    "phone, hardware as declared": dict(view=0.50, exact=8.2, n=1, n_exact=3),
 }
+SOFTWARE_TODAY = ("host, faster pack", "phone, software (measured fill)", "phone, software warm")
 FIXED_MS = 2.0
 
 
@@ -79,9 +82,16 @@ def first(vol, dec, g, level, rtt=RTT):
 
 
 def fill_crossovers(vol, dec, share):
-    """Mbit/s above which V's fill is decode-bound (G_V) and R's wire beats V's decode (G_R); no frame count enters."""
+    """Mbit/s above which V's fill is decode-bound (G_V) and R's fill beats V's (G_R, None when R's own decode is slower
+    than V's at any rate); no frame count enters."""
     per_mp = dec["view"] / dec["n"]
-    return vol["v8"] * vol["bits"] / per_mp * 1e3, share * vol["bits"] / per_mp * 1e3
+    level_per_mp = dec["exact"] / 4 / dec["n_exact"]
+    gr = share * vol["bits"] / per_mp * 1e3 if level_per_mp < per_mp else None
+    return vol["v8"] * vol["bits"] / per_mp * 1e3, gr
+
+
+def mbits(g):
+    return f"{g:7.0f}" if g is not None else "   none"
 
 
 def main():
@@ -107,7 +117,7 @@ def main():
     for s in sorted(vols):
         for name, dec in DECODE.items():
             gv, gr = fill_crossovers(vols[s], dec, LEVEL1[1])
-            print(f"{s:14s} {name:38s} G_V {gv:7.0f}  G_R {gr:7.0f}  wire-bound R/V {LEVEL1[1] / vols[s]['v8']:.2f}")
+            print(f"{s:14s} {name:38s} G_V {gv:7.0f}  G_R {mbits(gr)}  wire-bound R/V {LEVEL1[1] / vols[s]['v8']:.2f}")
     print("\n## First picture, R/V (or E/V where R does not apply), RTT 20 ms, a fresh session")
     for screen, names in SCREENS.items():
         for s in sorted(vols):
@@ -125,16 +135,22 @@ def main():
         print(f"RTT {rtt * 1e3:3.0f}  " + " ".join(f"{r / v:4.2f}" for v, r in cells))
     print("\n## Sensitivity of G_R (fill) about dbts_b1, phone software (measured fill): each input across its range")
     b1 = vols["dbts_b1"]
-    base = fill_crossovers(b1, DECODE["phone, software (measured fill)"], LEVEL1[1])[1]
+    fill = DECODE["phone, software (measured fill)"]
     bits = sorted(x["bits"] for x in vols.values())
-    for label, lo, hi in [
-        ("level-1 share", LEVEL1[0] / LEVEL1[1], LEVEL1[2] / LEVEL1[1]),
-        ("exact bits a pixel", bits[0] / b1["bits"], bits[-1] / b1["bits"]),
-        ("view decode, software profiles", 11.3 / 2 / (17.6 / 3), 11.3 / 2 / (24.3 / 2)),
-        ("view decode, with hardware", 11.3 / 2 / (17.6 / 3), 11.3 / 2 / 0.50),
-    ]:
-        lo, hi = sorted((lo, hi))
-        print(f"{label:32s} G_R {base * lo:6.0f} to {base * hi:6.0f} Mbit/s (x{hi / lo:.1f})")
-
+    ranges = {
+        "level-1 share": [fill_crossovers(b1, fill, share)[1] for share in (LEVEL1[0], LEVEL1[2])],
+        "exact bits a pixel": [fill_crossovers(dict(b1, bits=b), fill, LEVEL1[1])[1] for b in (bits[0], bits[-1])],
+        "view decode, software today": [fill_crossovers(b1, DECODE[n], LEVEL1[1])[1] for n in SOFTWARE_TODAY],
+        "view decode, before the faster pack (superseded)": [
+            fill_crossovers(b1, DECODE[n], LEVEL1[1])[1] for n in SOFTWARE_TODAY + ("host, before the faster pack",)],
+        "view decode, with hardware": [
+            fill_crossovers(b1, DECODE[n], LEVEL1[1])[1]
+            for n in SOFTWARE_TODAY + ("phone, hardware at level 5.0's floor", "phone, hardware as declared")],
+    }
+    for label, values in ranges.items():
+        finite = sorted(g for g in values if g is not None)
+        none = ", and none (R's decode bound)" if None in values else ""
+        lo, hi = finite[0], finite[-1]
+        print(f"{label:48s} G_R {lo:6.0f} to {hi:6.0f} Mbit/s (x{hi / lo:.2f}){none}")
 
 main()

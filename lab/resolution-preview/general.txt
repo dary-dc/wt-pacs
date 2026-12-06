@@ -25,7 +25,7 @@ Clarity 3D                 3138x2445  phone 1080x2100: 2.26 L1 | desktop 1920x10
 Inspiration, up to         3480x2728  phone 1080x2100: 2.53 L1 | desktop 1920x1080: 3.22 L1 | desktop 2560x1440: 2.42 L1
 Pristina                   2850x2394  phone 1080x2100: 2.22 L1 | desktop 1920x1080: 2.64 L1 | desktop 2560x1440: 1.98 L0
 Revelation                 3584x2816  phone 1080x2100: 2.61 L1 | desktop 1920x1080: 3.32 L1 | desktop 2560x1440: 2.49 L1
-Selenia Dimensions large   4096x3328  phone 1080x2100: 3.08 L1 | desktop 1920x1080: 3.79 L1 | desktop 2560x1440: 2.84 L1
+Selenia Dimensions derived 2870x2330  phone 1080x2100: 2.16 L1 | desktop 1920x1080: 2.66 L1 | desktop 2560x1440: 1.99 L0
 dbt10_d                    2336x757  phone 1080x2100: 1.11 L0 | desktop 1920x1080: 2.16 L1 | desktop 2560x1440: 1.62 L0
 dbt12_c                    2124x931  phone 1080x2100: 1.01 L0 | desktop 1920x1080: 1.97 L0 | desktop 2560x1440: 1.48 L0
 dbts_a1                    1785x1142  phone 1080x2100: 1.06 L0 | desktop 1920x1080: 1.65 L0 | desktop 2560x1440: 1.24 L0
@@ -53,115 +53,115 @@ dbt10_d        host, faster pack                      G_V     134  G_R     192  
 dbt10_d        phone, software (measured fill)        G_V     133  G_R     190  wire-bound R/V 1.43
 dbt10_d        phone, software warm                   G_V     128  G_R     183  wire-bound R/V 1.43
 dbt10_d        phone, hardware at level 5.0's floor   G_V     205  G_R     295  wire-bound R/V 1.43
-dbt10_d        phone, hardware as declared            G_V    1500  G_R    2152  wire-bound R/V 1.43
+dbt10_d        phone, hardware as declared            G_V    1500  G_R    none  wire-bound R/V 1.43
 dbt10_ea1141   host, before the faster pack           G_V      66  G_R      87  wire-bound R/V 1.32
 dbt10_ea1141   host, faster pack                      G_V     142  G_R     188  wire-bound R/V 1.32
 dbt10_ea1141   phone, software (measured fill)        G_V     141  G_R     186  wire-bound R/V 1.32
 dbt10_ea1141   phone, software warm                   G_V     136  G_R     179  wire-bound R/V 1.32
 dbt10_ea1141   phone, hardware at level 5.0's floor   G_V     218  G_R     288  wire-bound R/V 1.32
-dbt10_ea1141   phone, hardware as declared            G_V    1592  G_R    2104  wire-bound R/V 1.32
+dbt10_ea1141   phone, hardware as declared            G_V    1592  G_R    none  wire-bound R/V 1.32
 dbt12_c        host, before the faster pack           G_V      32  G_R      86  wire-bound R/V 2.66
 dbt12_c        host, faster pack                      G_V      70  G_R     187  wire-bound R/V 2.66
 dbt12_c        phone, software (measured fill)        G_V      70  G_R     185  wire-bound R/V 2.66
 dbt12_c        phone, software warm                   G_V      67  G_R     178  wire-bound R/V 2.66
 dbt12_c        phone, hardware at level 5.0's floor   G_V     108  G_R     287  wire-bound R/V 2.66
-dbt12_c        phone, hardware as declared            G_V     786  G_R    2093  wire-bound R/V 2.66
+dbt12_c        phone, hardware as declared            G_V     786  G_R    none  wire-bound R/V 2.66
 dbt12_ea1141   host, before the faster pack           G_V      36  G_R     107  wire-bound R/V 2.99
 dbt12_ea1141   host, faster pack                      G_V      77  G_R     232  wire-bound R/V 2.99
 dbt12_ea1141   phone, software (measured fill)        G_V      77  G_R     230  wire-bound R/V 2.99
 dbt12_ea1141   phone, software warm                   G_V      74  G_R     221  wire-bound R/V 2.99
 dbt12_ea1141   phone, hardware at level 5.0's floor   G_V     119  G_R     355  wire-bound R/V 2.99
-dbt12_ea1141   phone, hardware as declared            G_V     866  G_R    2594  wire-bound R/V 2.99
+dbt12_ea1141   phone, hardware as declared            G_V     866  G_R    none  wire-bound R/V 2.99
 dbts_a1        host, before the faster pack           G_V      27  G_R     106  wire-bound R/V 3.96
 dbts_a1        host, faster pack                      G_V      58  G_R     230  wire-bound R/V 3.96
 dbts_a1        phone, software (measured fill)        G_V      58  G_R     228  wire-bound R/V 3.96
 dbts_a1        phone, software warm                   G_V      55  G_R     220  wire-bound R/V 3.96
 dbts_a1        phone, hardware at level 5.0's floor   G_V      89  G_R     353  wire-bound R/V 3.96
-dbts_a1        phone, hardware as declared            G_V     650  G_R    2576  wire-bound R/V 3.96
+dbts_a1        phone, hardware as declared            G_V     650  G_R    none  wire-bound R/V 3.96
 dbts_a2        host, before the faster pack           G_V      29  G_R      97  wire-bound R/V 3.29
 dbts_a2        host, faster pack                      G_V      64  G_R     209  wire-bound R/V 3.29
 dbts_a2        phone, software (measured fill)        G_V      63  G_R     208  wire-bound R/V 3.29
 dbts_a2        phone, software warm                   G_V      61  G_R     200  wire-bound R/V 3.29
 dbts_a2        phone, hardware at level 5.0's floor   G_V      98  G_R     321  wire-bound R/V 3.29
-dbts_a2        phone, hardware as declared            G_V     712  G_R    2346  wire-bound R/V 3.29
+dbts_a2        phone, hardware as declared            G_V     712  G_R    none  wire-bound R/V 3.29
 dbts_a3        host, before the faster pack           G_V      38  G_R     113  wire-bound R/V 3.02
 dbts_a3        host, faster pack                      G_V      82  G_R     246  wire-bound R/V 3.02
 dbts_a3        phone, software (measured fill)        G_V      81  G_R     244  wire-bound R/V 3.02
 dbts_a3        phone, software warm                   G_V      78  G_R     235  wire-bound R/V 3.02
 dbts_a3        phone, hardware at level 5.0's floor   G_V     125  G_R     377  wire-bound R/V 3.02
-dbts_a3        phone, hardware as declared            G_V     913  G_R    2756  wire-bound R/V 3.02
+dbts_a3        phone, hardware as declared            G_V     913  G_R    none  wire-bound R/V 3.02
 dbts_a4        host, before the faster pack           G_V      42  G_R     120  wire-bound R/V 2.86
 dbts_a4        host, faster pack                      G_V      91  G_R     261  wire-bound R/V 2.86
 dbts_a4        phone, software (measured fill)        G_V      90  G_R     259  wire-bound R/V 2.86
 dbts_a4        phone, software warm                   G_V      87  G_R     249  wire-bound R/V 2.86
 dbts_a4        phone, hardware at level 5.0's floor   G_V     140  G_R     401  wire-bound R/V 2.86
-dbts_a4        phone, hardware as declared            G_V    1021  G_R    2925  wire-bound R/V 2.86
+dbts_a4        phone, hardware as declared            G_V    1021  G_R    none  wire-bound R/V 2.86
 dbts_a5        host, before the faster pack           G_V      30  G_R      97  wire-bound R/V 3.29
 dbts_a5        host, faster pack                      G_V      64  G_R     211  wire-bound R/V 3.29
 dbts_a5        phone, software (measured fill)        G_V      63  G_R     209  wire-bound R/V 3.29
 dbts_a5        phone, software warm                   G_V      61  G_R     201  wire-bound R/V 3.29
 dbts_a5        phone, hardware at level 5.0's floor   G_V      98  G_R     323  wire-bound R/V 3.29
-dbts_a5        phone, hardware as declared            G_V     717  G_R    2359  wire-bound R/V 3.29
+dbts_a5        phone, hardware as declared            G_V     717  G_R    none  wire-bound R/V 3.29
 dbts_b1        host, before the faster pack           G_V      36  G_R      45  wire-bound R/V 1.25
 dbts_b1        host, faster pack                      G_V      78  G_R      98  wire-bound R/V 1.25
 dbts_b1        phone, software (measured fill)        G_V      77  G_R      97  wire-bound R/V 1.25
 dbts_b1        phone, software warm                   G_V      74  G_R      93  wire-bound R/V 1.25
 dbts_b1        phone, hardware at level 5.0's floor   G_V     119  G_R     150  wire-bound R/V 1.25
-dbts_b1        phone, hardware as declared            G_V     872  G_R    1093  wire-bound R/V 1.25
+dbts_b1        phone, hardware as declared            G_V     872  G_R    none  wire-bound R/V 1.25
 dbts_b2        host, before the faster pack           G_V      41  G_R      78  wire-bound R/V 1.91
 dbts_b2        host, faster pack                      G_V      88  G_R     169  wire-bound R/V 1.91
 dbts_b2        phone, software (measured fill)        G_V      87  G_R     167  wire-bound R/V 1.91
 dbts_b2        phone, software warm                   G_V      84  G_R     161  wire-bound R/V 1.91
 dbts_b2        phone, hardware at level 5.0's floor   G_V     135  G_R     259  wire-bound R/V 1.91
-dbts_b2        phone, hardware as declared            G_V     989  G_R    1891  wire-bound R/V 1.91
+dbts_b2        phone, hardware as declared            G_V     989  G_R    none  wire-bound R/V 1.91
 dbts_b3        host, before the faster pack           G_V      56  G_R      69  wire-bound R/V 1.22
 dbts_b3        host, faster pack                      G_V     122  G_R     149  wire-bound R/V 1.22
 dbts_b3        phone, software (measured fill)        G_V     121  G_R     148  wire-bound R/V 1.22
 dbts_b3        phone, software warm                   G_V     117  G_R     143  wire-bound R/V 1.22
 dbts_b3        phone, hardware at level 5.0's floor   G_V     188  G_R     229  wire-bound R/V 1.22
-dbts_b3        phone, hardware as declared            G_V    1371  G_R    1673  wire-bound R/V 1.22
+dbts_b3        phone, hardware as declared            G_V    1371  G_R    none  wire-bound R/V 1.22
 dbts_b4        host, before the faster pack           G_V      37  G_R      54  wire-bound R/V 1.49
 dbts_b4        host, faster pack                      G_V      79  G_R     118  wire-bound R/V 1.49
 dbts_b4        phone, software (measured fill)        G_V      79  G_R     117  wire-bound R/V 1.49
 dbts_b4        phone, software warm                   G_V      76  G_R     113  wire-bound R/V 1.49
 dbts_b4        phone, hardware at level 5.0's floor   G_V     122  G_R     181  wire-bound R/V 1.49
-dbts_b4        phone, hardware as declared            G_V     889  G_R    1323  wire-bound R/V 1.49
+dbts_b4        phone, hardware as declared            G_V     889  G_R    none  wire-bound R/V 1.49
 dbts_b5        host, before the faster pack           G_V      27  G_R      53  wire-bound R/V 1.95
 dbts_b5        host, faster pack                      G_V      59  G_R     115  wire-bound R/V 1.95
 dbts_b5        phone, software (measured fill)        G_V      59  G_R     114  wire-bound R/V 1.95
 dbts_b5        phone, software warm                   G_V      57  G_R     110  wire-bound R/V 1.95
 dbts_b5        phone, hardware at level 5.0's floor   G_V      91  G_R     177  wire-bound R/V 1.95
-dbts_b5        phone, hardware as declared            G_V     663  G_R    1293  wire-bound R/V 1.95
+dbts_b5        phone, hardware as declared            G_V     663  G_R    none  wire-bound R/V 1.95
 dbts_c1        host, before the faster pack           G_V      24  G_R      75  wire-bound R/V 3.07
 dbts_c1        host, faster pack                      G_V      53  G_R     162  wire-bound R/V 3.07
 dbts_c1        phone, software (measured fill)        G_V      52  G_R     160  wire-bound R/V 3.07
 dbts_c1        phone, software warm                   G_V      50  G_R     154  wire-bound R/V 3.07
 dbts_c1        phone, hardware at level 5.0's floor   G_V      81  G_R     248  wire-bound R/V 3.07
-dbts_c1        phone, hardware as declared            G_V     590  G_R    1811  wire-bound R/V 3.07
+dbts_c1        phone, hardware as declared            G_V     590  G_R    none  wire-bound R/V 3.07
 dbts_c2        host, before the faster pack           G_V      44  G_R     114  wire-bound R/V 2.56
 dbts_c2        host, faster pack                      G_V      96  G_R     247  wire-bound R/V 2.56
 dbts_c2        phone, software (measured fill)        G_V      96  G_R     245  wire-bound R/V 2.56
 dbts_c2        phone, software warm                   G_V      92  G_R     236  wire-bound R/V 2.56
 dbts_c2        phone, hardware at level 5.0's floor   G_V     148  G_R     379  wire-bound R/V 2.56
-dbts_c2        phone, hardware as declared            G_V    1080  G_R    2769  wire-bound R/V 2.56
+dbts_c2        phone, hardware as declared            G_V    1080  G_R    none  wire-bound R/V 2.56
 dbts_c3        host, before the faster pack           G_V      31  G_R      81  wire-bound R/V 2.60
 dbts_c3        host, faster pack                      G_V      68  G_R     176  wire-bound R/V 2.60
 dbts_c3        phone, software (measured fill)        G_V      67  G_R     175  wire-bound R/V 2.60
 dbts_c3        phone, software warm                   G_V      65  G_R     168  wire-bound R/V 2.60
 dbts_c3        phone, hardware at level 5.0's floor   G_V     104  G_R     270  wire-bound R/V 2.60
-dbts_c3        phone, hardware as declared            G_V     760  G_R    1974  wire-bound R/V 2.60
+dbts_c3        phone, hardware as declared            G_V     760  G_R    none  wire-bound R/V 2.60
 dbts_c4        host, before the faster pack           G_V      32  G_R      76  wire-bound R/V 2.35
 dbts_c4        host, faster pack                      G_V      70  G_R     165  wire-bound R/V 2.35
 dbts_c4        phone, software (measured fill)        G_V      70  G_R     163  wire-bound R/V 2.35
 dbts_c4        phone, software warm                   G_V      67  G_R     157  wire-bound R/V 2.35
 dbts_c4        phone, hardware at level 5.0's floor   G_V     108  G_R     253  wire-bound R/V 2.35
-dbts_c4        phone, hardware as declared            G_V     786  G_R    1846  wire-bound R/V 2.35
+dbts_c4        phone, hardware as declared            G_V     786  G_R    none  wire-bound R/V 2.35
 dbts_c5        host, before the faster pack           G_V      33  G_R     100  wire-bound R/V 3.02
 dbts_c5        host, faster pack                      G_V      72  G_R     217  wire-bound R/V 3.02
 dbts_c5        phone, software (measured fill)        G_V      71  G_R     216  wire-bound R/V 3.02
 dbts_c5        phone, software warm                   G_V      69  G_R     208  wire-bound R/V 3.02
 dbts_c5        phone, hardware at level 5.0's floor   G_V     111  G_R     334  wire-bound R/V 3.02
-dbts_c5        phone, hardware as declared            G_V     807  G_R    2436  wire-bound R/V 3.02
+dbts_c5        phone, hardware as declared            G_V     807  G_R    none  wire-bound R/V 3.02
 
 ## First picture, R/V (or E/V where R does not apply), RTT 20 ms, a fresh session
 phone 1080x2100    dbt10_d        E phone, software warm           4.64 4.30 3.46 1.58 1.43 1.43 1.43 1.43
@@ -240,7 +240,8 @@ RTT  20  1.07 0.96 0.80 0.59 0.59 0.59 0.59 0.59
 RTT  60  1.12 1.03 0.88 0.88 0.88 0.88 0.88 0.88
 
 ## Sensitivity of G_R (fill) about dbts_b1, phone software (measured fill): each input across its range
-level-1 share                    G_R     92 to    104 Mbit/s (x1.1)
-exact bits a pixel               G_R     97 to    259 Mbit/s (x2.7)
-view decode, software profiles   G_R     45 to     93 Mbit/s (x2.1)
-view decode, with hardware       G_R     93 to   1093 Mbit/s (x11.7)
+level-1 share                                    G_R     92 to    104 Mbit/s (x1.12)
+exact bits a pixel                               G_R     97 to    259 Mbit/s (x2.68)
+view decode, software today                      G_R     93 to     98 Mbit/s (x1.05)
+view decode, before the faster pack (superseded) G_R     45 to     98 Mbit/s (x2.17)
+view decode, with hardware                       G_R     93 to    150 Mbit/s (x1.61), and none (R's decode bound)
