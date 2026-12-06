@@ -65,3 +65,10 @@ On the six sound sets at **Q 8**, set by set (a set's median frame):
 holds on two or more sets and b decodes in both browsers, else *a, with thin marks soft, named*; *not worth building*
 when 1 or 2 fails. Q 16 and Q 24 are reported, not judged. A verdict reaches only these stills: six non-breast
 collections, stills not a cine, one host.
+
+## Changes after the protocol was pushed, before the verdict
+
+* *2026-12-06, before any row*: aomenc 3.15.1 has no `--color-range`; full range is signalled by the Y4M header's
+  `XCOLORRANGE=FULL`, as `ingest.py` already does for grey as 4:2:0. The table above says so.
+* *2026-12-06, after the first test frame (post hoc, labelled)*: a row `a-uncoded`, form a's subsampling and
+  upsampling with no coding, to separate the 4:2:0 loss from the quantizer's. It enters no rule.
