@@ -1270,6 +1270,38 @@ mod tests {
         .await;
     }
 
+    /// **Initials from addresses nobody has proved cannot lock out an honest dial**: four silent
+    /// dials, each one Initial forwarded from its own address and nothing after, fill a bound of
+    /// four places while their handshakes wait out the idle timeout; an honest dial still opens.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn silent_initials_do_not_lock_out_an_honest_dial() {
+        let fx = Fixture::new(1);
+        let places = 4;
+        let limits = AdmissionLimits { max_sessions: places, max_sessions_per_address: 64 };
+        let hold = TransportTuning { max_idle_timeout_ms: Some(10_000), ..TransportTuning::default() };
+        let server = tokio::spawn(run_server(ServeConfig { admission: limits, tuning: hold, ..fx.config() }));
+        against(server, async {
+            drop(dial(fx.port, fx.cert_hash, "").await);
+            let server: SocketAddr = format!("127.0.0.1:{}", fx.port).parse().expect("address");
+            let mut silent = Vec::new();
+            for k in 0..places {
+                let relay = tokio::net::UdpSocket::bind(format!("127.0.0.{}:0", 10 + k)).await.expect("relay");
+                let quic = quinn_client(&pinned(fx.cert_hash), None);
+                let dialling = quic.connect(relay.local_addr().expect("relay address"), "localhost").expect("connect");
+                let mut initial = vec![0u8; 2048];
+                let (n, _) = relay.recv_from(&mut initial).await.expect("the client's Initial");
+                relay.send_to(&initial[..n], server).await.expect("forward");
+                silent.push((relay, quic, dialling));
+            }
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            let endpoint = client(pinned(fx.cert_hash));
+            let honest = endpoint.connect(format!("https://127.0.0.1:{}/", fx.port));
+            let honest = tokio::time::timeout(Duration::from_secs(5), honest).await.expect("no answer");
+            assert!(honest.is_ok(), "silent Initials locked out an honest dial: {:?}", honest.err());
+        })
+        .await;
+    }
+
     /// **Under `--root` a session is served the series its URL names, or accepted and closed with
     /// the refusal's code and reason**, which a page can read and an HTTP status is not.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
