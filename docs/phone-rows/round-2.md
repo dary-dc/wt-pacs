@@ -575,10 +575,11 @@ being only *derived*. The owner opens the account; nothing here signs up for any
   order, the drift arms last.
 * **How it reaches the phone:** a device cloud cannot dial the laptop, so the bench runs from static HTTPS: the page,
   its modules and WASM, and the coded frames of `dbts_b1` and `dbts_b1-q8-g8` fetched whole before the clock starts
-  (public fixtures, no patient data). **Not built:** the bench today reads its frames over WebTransport from the round's
-  servers; a static form of it (frames by `fetch`) is a lab build of its own, with its review, before this runs.
-* **What is recorded:** the device's model class (not its serial), Chrome's version, `hardwareConcurrency`,
-  `deviceMemory`, each frame's decode time, the thermal state where the cloud offers it; nothing else leaves the device.
+  (public fixtures, no patient data). **Built** 2026-12-04 (`lab/devices/README.md` §Cell 1 from static HTTPS): the
+  frames by `fetch`, as SBND, decoded as the round's bench decodes them; tested in headless Chromium only, its review
+  owed before this runs.
+* **What is recorded:** the device's model class (not its serial), Chrome's version, the OS version (it picks the
+  platform's decoders), `hardwareConcurrency`, `deviceMemory`, each frame's decode time, the thermal state where the cloud offers it; nothing else leaves the device.
 * **Read by** cell 1's rules against DEVICE-THEORY's middle-band prediction (`device-model.md` §4), held or missed.
 
 ## Review (PHONE-ROUND-2-PREP-REVIEW, 2026-11-25)
