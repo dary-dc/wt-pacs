@@ -1,9 +1,19 @@
-state: started
+state: done
 started: 2026-12-06 22:10 UTC
-heartbeat: 2026-12-06 22:18 UTC
+heartbeat: 2026-12-06 22:21 UTC
 by: WY8mNTuR
-outputs: claude/hardware-table 9e12c968a (tool), 2418ebbb8 (words); dry run pending
+outputs: claude/hardware-table 9e12c968a and bc72ab660 (tool), 2418ebbb8 (§22.1, §22.3 words), 231177fc2 (§22.4, rows and test output), b38bbde9c (codecs line); the attach probe beside this file; no PR, nothing merged, nothing in the product
 ## Resume
-2026-12-06 22:18 UTC: first dry run failed draw (gl 0x506: texture attached unbound, framebuffer incomplete; probe beside this file); fixed by a bind, rerun running.
-2026-12-06 22:14 UTC: units built (BUILD in scratch, 2560x3328 frame 0 455345 B as before); dry run running, rows into docs/decode/hardware-cost/dry-run-2026-12-06-teximage/. If lost: rerun the commands above.
-2026-12-06 22:12 UTC: pushed the tool (draw = texImage2D into one kept mutable texture a size, framebuffer attached once) and the §22.1/§22.3 words. Next: BUILD=<dir> ingest/tools.sh; python3 lab/devices/make_cost_units.py <dir>; node lab/devices/hwcost.test.mjs --rounds 3 --out docs/decode/hardware-cost/dry-run-2026-12-06-teximage/; replace §22.4's table, mark the texture-kept one superseded; status file says the 15-of-15 count.
+Done 2026-12-06 22:21 UTC. Nothing to resume. Next: HW-COST-SPLIT-FIX-2-REVIEW (git diff 471c46efa b38bbde9c on claude/hardware-table).
+## Result
+Fixed on `claude/hardware-table` from `471c46efa` (`git diff 471c46efa b38bbde9c`), a session that wrote none of HW-COST-SPLIT, its review, the fix or its review.
+
+**B2 closed.** `lab/devices/hwcost.js` `draw` is `texImage2D(TEXTURE_2D, 0, RGBA16F, RGBA, HALF_FLOAT, frame)` into one mutable texture object a size, made with its framebuffer outside any timed use, on the page's one context, warmed as before; no `texStorage2D`. The quotes re-read at tag 157.0.8103.79 (`webgl_rendering_context_base.cc`, sha256 `b89b445caeea`, equal to the review's): `use_copy_texture_chromium` needs `kTexImage2D` (:6583-6588), the fast path re-specifies with `gl->TexImage2D(... nullptr)` then `CopySharedImageDirectlyToGLTexture` (:6681-6687); `texSubImage2D` goes through `CreateAcceleratedImageFromVideoFrame` / `TexImageStaticBitmapImage` (:6773, :6782). WebGL2's `HALF_FLOAT` is not the refused `HALF_FLOAT_OES` (`CanUseTexImageViaGPU`, :6217-6257) (S).
+**Words.** §22.1 step 10c names the direct path, its re-specification, and the `texSubImage2D` detour; §22.3 says why `texImage2D`, that the time includes Chromium's own re-specification, that `texStorage2D` is refused here, and keeps the product note; the 99.2 % is now the chance that the median of the rounds' fits lies inside, the true line's value only if a round's fit is median-unbiased (assumed).
+**A defect of my own, caught by the test.** The first rerun failed "output, native copy and draw are fitted over all six sizes": every `draw` recorded `0x506`, the texture object having been attached before it was ever bound (WebGL raises INVALID_OPERATION there and the framebuffer stays incomplete; `attach-probe.*` beside this file, M). Fixed by one bind (`bc72ab660`); recorded in §22.4.
+**Dry run** (M; one container, 4 cores, Xeon 2.10 GHz, headless Chromium 158.0.8127.88 + SwiftShader, software only, 3 rounds, units rebuilt equal to the earlier runs' bytes and luma digests): **15 of 15 PASS** (the earlier fix's status file said 16; its output and the review's rerun hold 15, as does this one). Software `draw` a 0.36 ms, b 16.58 ms/MP (rounds 16.21-17.22); mutants `fixed` a +19.1, `pixels` b +4.00, `use` native a +10.1 / output a +0.2, `plane` 0 of 72; all killed. The texture-kept table is kept in §22.4 as superseded. On software frames the two calls cost alike (the review's probe), so this run cannot tell the paths apart; only the source and the phone can.
+Not run: `scripts/gate.sh` (no merge is asked); `scripts/comment_budget.sh` ok.
+
+Fixtures and limits: Chromium source at one tag; one container without GPU, software decode and SwiftShader only; 3 rounds; synthetic units, one form, six sizes; nothing on a phone or a hardware decoder.
+
+For the owner: the phone test of a hardware frame's cost now draws the frame into WebGL the one way Chrome's code copies a hardware-decoded picture straight across on the graphics chip: by replacing the texture's contents whole (`texImage2D`), not by updating it in place. The graphics context and the texture object are still made once, before timing starts, so the only extra in the timed span is Chrome re-declaring the texture's size and format, which that fast route does itself every time and therefore belongs to the cost being measured. On this machine (no graphics chip, software decoding) the draw costs about 16.6 ms a megapixel, the same as before, which is expected: software frames take neither of the two hardware routes, so only the phone run will show the difference. While rerunning, the test caught a mistake of mine (the texture was attached before it was first bound, so every draw failed); it is fixed and noted.
