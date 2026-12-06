@@ -8,7 +8,7 @@ Done 2026-12-06 01:20 UTC. Nothing left to resume; TELEMETRY-ONE-STEP-REVIEW is 
 
 ## Result
 
-**Telemetry is one thing, turned on in one step** (`claude/telemetry-one-step`, gate --quick green at `e497113ba`+fixes, links and comment budget re-checked at `133924314`).
+**Telemetry is one thing, turned on in one step** (`claude/telemetry-one-step`, gate --quick green on `a57cbb7e3`, the docs-only `133924314` after it re-checked for links and the comment budget).
 
 1. **One name.** `?metrics=1` and the visit report are *telemetry*: `?telemetry=1`, the list's box *telemetry*, `client/viewer/telemetry.js`, `view.telemetry()`, the glossary row. Removed: `?metrics=1`, `pollMetrics`, the 5 s `pollReport`, the single decode mean. Kept, by choice: the receiver's wire names (`/visit-report`, `VISIT_REPORTS`, `visits.log`), a deployed host's; renaming them is proposed for the next deploy change.
 2. **The address** sends with no question, for that visit only, the kept choice untouched, without waiting for the host's offer, and **shows the panel** (settled: what is sent is what the screen shows; the panel timed a tie). A person's *Send* is kept for good on the device and shows no panel; the bar's *telemetry* box turns it off in one press.
