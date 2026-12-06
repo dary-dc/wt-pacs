@@ -216,6 +216,13 @@ machine). 15 older wt-pacs routines there are one-offs or disabled.
 needing sudo, and the commit hook's term scan (below). The cloud session writes the protocol and the commands; the
 owner runs them.
 
+## Decisions this week
+
+Every adoption or removal from 2026-12-06, one line each: what, the row, the evidence's quality (cells, runs, interleaved, A/A,
+fixtures), who decided (the owner, or a standing rule). Amendment 23.
+
+(none yet)
+
 ## How the coordinator works
 
 The owner's standing words for the coordinating session, gathered 2026-11-30 from the earlier sessions. The rules every
