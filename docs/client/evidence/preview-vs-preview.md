@@ -737,24 +737,28 @@ What a perfect chooser would gain over always V, per phone cell of PREVIEW-RUN (
 median [range] over 8 rounds; the A/A is V′ ÷ V). Where R does not apply (shrink < 2) the level that fits the screen is
 the exact frame whole, so the other arm there is E. The last two columns put V at FRAME-PACK-DEFAULT's faster pack,
 which PREVIEW-RUN predates (*derived*: V's first less one frame's saved pack, 251 → 138 ms on `dbts_b1`, 64 → 31 on
-`dbts_a1`'s cut, 12 → 7 on the clip, *measured* at G 1 on this host class; V's *viewable* after the first scaled by the
-measured fill ratio, 0.587, 0.502, 0.774, floored by the pinned groups' share of V's own wire time; `dbts_c1`
-interpolated by pixels from `dbts_a1`, not measured).
+`dbts_a1`'s cut, 12 → 7 on the clip, *measured* at G 1 on this host class; V's *viewable* after the
+first scaled by a fill factor, floored by the pinned groups' share of V's own wire time; `dbts_c1` interpolated by pixels
+from `dbts_a1`, not measured). The fill factor has two bases, both stated (*corrected 2026-12-06*, PREVIEW-BY-LINK-FIX;
+this column had the first only): **ratio**, the measured G 1 fill ratio (0.587, 0.502, 0.774), and **pixel**, the same
+absolute saving a frame taken off V's own decode at G 8 (*theory*: the pack copies the frame's pixels, whatever the group),
+1 − 111.7 ÷ 207.1 = 0.461 on `dbts_b1`, 0.364 on `dbts_a1` and `dbts_c1`, the ratio on the clip (no G 8 decode of it
+measured). The pixel basis is the more physical one; the ratio basis is the bound on R's side.
 
-| phone cell | other arm | first ÷ V | viewable ÷ V | A/A first, viewable | a chooser's gain, ms (first, viewable) | at the faster pack: ÷ V′, gain ms |
+| phone cell | other arm | first ÷ V | viewable ÷ V | A/A first, viewable | a chooser's gain, ms (first, viewable) | at the faster pack, ratio · pixel basis: ÷ V′ (first, viewable), gain ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| `dbts_b1` CLEAN | R | **0.56** [0.45–0.74] | **0.46** [0.42–0.52] | 1.02, 0.99 | **250, 1 152** | 0.70, 0.73: **139, 344** |
-| `dbts_b1` LTE | R | **0.87** [0.83–0.92] | 0.99 [0.74–1.21] | 0.99, 0.95 | 185, 0 (a tie) | 0.95 (tie), 1.36: 73, 0 |
-| `dbts_b1` LOSS | R | 1.02 [0.63–1.76] | 1.43 [1.09–2.65] | 1.06, 1.07 | 0, 0 | 1.08, 2.19: 0, 0 |
+| `dbts_b1` CLEAN | R | **0.56** [0.45–0.74] | **0.46** [0.42–0.52] | 1.02, 0.99 | **250, 1 152** | 0.70, 0.73: **139, 344** · 0.70, 0.87: **139, 152** |
+| `dbts_b1` LTE | R | **0.87** [0.83–0.92] | 0.99 [0.74–1.21] | 0.99, 0.95 | 185, 174 (*viewable* a tie) | 0.95 (tie), 1.36: 73, 0 · 0.95 (tie), 1.51: 73, 0 |
+| `dbts_b1` LOSS | R | 1.02 [0.63–1.76] | 1.43 [1.09–2.65] | 1.06, 1.07 | 0, 0 | 1.08, 2.19: 0, 0 · 1.08, 2.60: 0, 0 |
 | `dbts_a1` CLEAN, LTE | E | 1.23–1.29 | 3.9–20 | ~1, ~1 | 0, 0 | 0, 0 |
 | `dbts_c1` CLEAN, LTE | E | 1.20–1.26 | 3.2–15 | ~1, ~1 | 0, 0 | 0, 0 |
 | `usb_cine` CLEAN, LTE, LOSS | E | 1.10–1.13 | 1.5–5.5 | ~1, ~1 | 0, 0 | 0, 0 |
 
 Read: **the ceiling is not zero only on the one volume about two times a phone screen, on the fast link** (90 Mbit/s,
 1 ms), where V is decode-bound on this host. There it is 250 ms on the first picture and 1.15 s on the pinned set; at
-the faster pack, 139 ms and 344 ms (*derived*). On the mobile-like link it is 185 ms on the first picture, 73 at the
+the faster pack, 139 ms and 152–344 ms (*derived*, pixel to ratio basis). On the mobile-like link it is 185 ms on the first picture, 73 at the
 faster pack, inside the A/A's range (a tie by §7); on the lossy link it is nothing, and at the faster pack V fills the
-set ×1.4 (LTE) to ×2.2 (LOSS) sooner than R (*derived*). Knowing each load rather than each cell adds nothing beyond the
+set ×1.36–1.51 (LTE) to ×2.19–2.60 (LOSS) sooner than R (*derived*, ratio to pixel basis). Knowing each load rather than each cell adds nothing beyond the
 A/A's own spread (per-load oracle ÷ V equals the cell's choice to the second digit on every cell but `dbts_b1` LOSS
 *first*, 0.98 against the A/A oracle's 1.00). The ceiling is small against the A/A everywhere but one cell, and not
 small there, so the rules follow, briefly.
@@ -762,24 +766,31 @@ small there, so the rules follow, briefly.
 ### 13.2 What decides the winner
 
 §5's model (*theory*, corrected by §12): R wins where the wire is fast against V's decode, *G* > *G*_R = 8·*ℓ*·*b* ÷
-*d*_V (45 Mbit/s on this host before the faster pack; about 81 after it, *derived*: *d*_V × 0.555). Two quantities,
-and the phone knows neither before it sends: *G*, which §12 measured is **not a property of the link** (R's 15 prefixes
-arrived at ~35 Mbit/s where the whole fill on the same link got 11–12; T4's miss), and *d*_V, the phone's view decode,
-which only a decoded view frame reveals (on a phone the view's 4:0:0 is refused by the hardware decoder,
+*d*_V (45 Mbit/s on this host before the faster pack; after it about 81 on the ratio basis, *d*_V × 0.555, and about
+98 on the pixel basis, *d*_V′ = (207.1 − 111.7) ÷ 2 = 47.7 ms; *derived*). On a phone (*corrected 2026-12-06*: this
+paragraph read the phone's *d*_V as unknown): one phone measured *d*_V 48 ms on `dbts_b1` (`link-profiles.md` §5 on
+`claude/link-profiles-map`, VIEW-FILL-PHONE-DIAGNOSIS, round 2, 32 loads; 75 ms on 11-22), the fill's time ÷ 50 with the
+wire inside it, so an upper bound as that table reads its *d*_E; it gives §7's 97 Mbit/s, then a lower bound (*derived*).
+At the faster pack only the ratio basis carries to a phone (the host's 112 ms saving exceeds the phone's whole 48 ms):
+*G*_R ≈ 97 ÷ 0.555 ≈ 175 Mbit/s (*derived*; the phone's own pack saving is unmeasured). Two quantities, and a page knows
+neither before it sends: *G*, which §12 measured is **not a property of the link** (R's 15 prefixes
+arrived at ~35 Mbit/s where the whole fill on the same link got 11–12; T4's miss), and *d*_V, this phone's view decode on
+this load, which only a decoded view frame reveals (on a phone the view's 4:0:0 is refused by the hardware decoder,
 `docs/decode/hardware.md` on `claude/hardware-table`; DBT-HW-VIEW). So any rule reads a proxy of a ratio of two unknowns.
 
 ### 13.3 The rules
 
 | rule | what it reads, when | what it costs | its error when the link changes during a visit | the code it keeps |
 | --- | --- | --- | --- | --- |
-| **V always** (today's default) | nothing | at most the ceiling: 139 ms first, 344 ms viewable, on `dbts_b1` on a fast link (*derived*) | none: it never chose | removes the level path (a proposal, §13.5) |
-| **static per series**: R where shrink ≥ 2 (and, *post hoc* §12, the level's share not far above the view's) | the frame's size and the two shares, known at ingest; the screen at load | nothing at run time; picks R on every link: at the faster pack R loses *viewable* by ~0.7 s on LTE and ~8 s on LOSS (*derived*, medians 3 196 against 2 463 ms, 15 052 against 7 003) | the same answer on any link, so it is wrong on every slow one | today's `?delivery=level` path, with the refusal decided from the served frame size before the level series is fetched (§12 M2's one round trip, *theory*) |
+| **V always** (today's default) | nothing | at most the ceiling: 139 ms first, 152–344 ms viewable, on `dbts_b1` on a fast link (*derived*, pixel to ratio basis) | none: it never chose | removes the level path (a proposal, §13.5) |
+| **static per series**: R where shrink ≥ 2 (and, *post hoc* §12, the level's share not far above the view's) | the frame's size and the two shares, known at ingest; the screen at load | nothing at run time; picks R on every link: at the faster pack R loses *viewable* by ~0.7–1.0 s on LTE and ~8–9 s on LOSS (*derived*, ratio to pixel basis, medians 3 196 against 2 463–2 222 ms, 15 052 against 7 003–5 792) | the same answer on any link, so it is wrong on every slow one | today's `?delivery=level` path, with the refusal decided from the served frame size before the level series is fetched (§12 M2's one round trip, *theory*) |
 | **link read at the start** | one of the readings below, before the first ask | a reading, a threshold, and a choice table; a second rule beside geometry | frozen at the start: a visit that leaves the router keeps its first answer | the level path and the reading |
-| **a switch inside a series** | V first; after the first group, whether frames wait for the decoder (decode-bound) or for the wire | detection takes about the first group's decode, ~0.6 s at 69 ms a frame effective on this host (*derived*), against a fill of 1.36 s at the faster pack: little of the 344 ms is left to save; view bytes already sent are spent; neighbouring slices 9 dB apart in look (§12) | adapts, at the cost of mixed previews | both preview kinds per frame in the controller, the switch, its hysteresis: new code (*theory*, not designed) |
+| **a switch inside a series** | V first; after the first group, whether frames wait for the decoder (decode-bound) or for the wire | detection takes about the first group's decode, ~0.6 s at 69 ms a frame effective on this host (*derived*), against a fill of 1.17–1.36 s at the faster pack: little of the 152–344 ms is left to save; view bytes already sent are spent; neighbouring slices 9 dB apart in look (§12) | adapts, at the cost of mixed previews | both preview kinds per frame in the controller, the switch, its hysteresis: new code (*theory*, not designed) |
 
 **What a page can read at the start, sourced.**
 
-* **WebTransport's own statistics**: absent on the phone's browser. "BCD `api.WebTransport.getStats`: chrome false"
+* **WebTransport's own statistics**: absent in Chromium, so on the round's Android phone (an iPhone's Safari has them:
+  the same BCD line reads `safari "26.4"`, *source*, `report-plan.md` §1.2; untested here). "BCD `api.WebTransport.getStats`: chrome false"
   and "Chromium has no `getStats` on WebTransport (headless 141 and Chrome alike)"
   (`docs/client/evidence/report-plan.md` §1.2, *measured* there); the client's code says the same (`client/transport/ts/session.ts`:
   "Firefox, not Chromium 158"). Where it exists, `estimatedSendRate` is the client's *send* rate, not the download's
@@ -791,7 +802,13 @@ which only a decoded view frame reveals (on a phone the view's 4:0:0 is refused 
   (`third_party/blink/renderer/platform/network/network_state_notifier.cc`, main, sha256 `a67383e4f68f`):
   "// Limit the size of the buckets and the maximum reported value to reduce fingerprinting. … static const double
   kMaxDownlinkKbps = 10.0 * 1000;" and multiplies by a per-host random factor before the cap
-  (`downlink_kbps *= GetRandomMultiplier(host);`). **A 10 Mbit/s ceiling cannot place a crossover at 45–81 Mbit/s**: on
+  (`downlink_kbps *= GetRandomMultiplier(host);`). The draft's `rtt` carries the same exclusion ("excluding connections
+  made to private address space [[!RFC1918]]"), and of both: "In absence of recent bandwidth measurement data, the
+  attribute value is determined by the properties of the underlying connection technology." Chromium's estimator drops
+  any host whose address is not public, loopback included (`net/nqe/network_quality_estimator_util.h`, main, sha256
+  `32befffb5b9e`: "This includes localhost, hosts on private subnets, and hosts on subnets that are reserved for specific
+  usage"; its `.cc`, sha256 `19e97721eac3`: `if (!ip_address.IsPubliclyRoutable()) {`). So a page whose host is on its own
+  Wi-Fi, or behind `adb reverse`'s loopback, is never in its own readings (*source*). **A 10 Mbit/s ceiling cannot place a crossover at 45–81 Mbit/s**: on
   a sourced hard constraint, `downlink` is out as the deciding reading. `effectiveType`'s top class, "4g 0 ∞", is
   every link this question cares about.
 * **The first bytes' rate**, timed by the page: the first ~0.5 MB of any arm arrive in slow start (5.5 round trips on a
@@ -816,7 +833,7 @@ where R is faster it is also the picture further from what the reader ends on: s
 ### 13.5 Verdict (theory, this scope)
 
 **No link rule.** Its ceiling is one cell (the one volume about 2× a phone, on a fast link) and, at the faster pack,
-139 ms on the first picture and 344 ms on the pinned set (*derived*); the readings a phone's browser has cannot place
+139 ms on the first picture and 152–344 ms on the pinned set (*derived*, pixel to ratio basis); the readings a phone's browser has cannot place
 the crossover (`downlink` capped at 10 Mbit/s, no `getStats`, slow start's first bytes, and nothing reads the decode);
 a switch spends most of the gain detecting it. **The view stays the first picture on phones**, as §12's verdict already
 reads ("the view where R would apply, until a phone"). With it, a proposal the owner is made aware of (Amendment 23,
@@ -830,25 +847,39 @@ pack's effect *derived* from a host measurement at G 1, not timed in these cells
 
 ### 13.6 The phone round's cell, pre-registered (not run; **local**, the owner's phone and a host)
 
+*Amended 2026-12-06, before any run (PREVIEW-BY-LINK-FIX, from PREVIEW-BY-LINK-REVIEW's B1).* The cell serves from a laptop
+on the phone's Wi-Fi, a private address, and the page reaches it through `adb reverse`'s loopback; `navigator.connection`'s
+`rtt` and `downlink` exclude both (§13.3, *source*). So on this cell they read the phone's other recent traffic to public
+hosts, or the connection type's defaults, never the cell's own loads, and branch (3) as first written could not work: it
+would fall to (1) by construction or separate by chance. Corrected below: those readings are recorded for description only,
+branch (3) uses only a start reading that sees the cell's own session, and the readings' own test waits for a host with a
+public address.
+
+
 * **Question**: on a phone, does R decide below V on *viewable* on any real link, at the faster pack?
 * **Release**: `claude/release-2026-12-07` or later (the native pack is its default: `client/decode/av1.js`
   `packNatively(d.pack !== "loop")`).
 * **Fixture**: `dbts_b1` only (the one volume where R applies on a phone); its view at Q 8 G 8 as PREVIEW-RUN.
-* **Links**: the owner's home Wi-Fi near the router and at the far room; cellular if the host allows. Each named with
-  `navigator.connection` and the server's `PathStats` per load; none impaired.
+* **Links**: the owner's home Wi-Fi near the router and at the far room; none impaired. Cellular needs a host with a
+  public address (the owner's question; T1), so it is not in this cell. Each load named by the server's `PathStats`.
 * **Arms and order**: V, V′, R; a Williams order for three (`lab/order.mjs`, six sequences), 12 rounds a link.
-* **Clocks**: PREVIEW-RUN's *first* and *viewable* (§3, §10.1), *w* 15. Recorded per load also: `navigator.connection`
-  (`type`, `effectiveType`, `rtt`, `downlink`), the metadata fetch's time, the first view frame's decode, the first
+* **Clocks**: PREVIEW-RUN's *first* and *viewable* (§3, §10.1), *w* 15. Recorded per load also: the metadata fetch's
+  time (the page's own clock, before the first ask of a series: the one start reading of this session),
+  `navigator.connection` (`type`, `effectiveType`, `rtt`, `downlink`: description only, they omit this host), the first view frame's decode, the first
   group's arrival, `PathStats` at session end, the phone's temperature where `adb` gives it.
 * **Predictions** (*theory*): Wi-Fi near, R ÷ V *viewable* below 1 only if the phone's view decode exceeds the prefixes'
-  wire time (*G* above 8·*ℓ*·*b* ÷ *d*_V for the phone's *d*_V); Wi-Fi far and cellular, R ÷ V *viewable* ≥ 1. `downlink`
-  reads 10 on every link above 10 Mbit/s (the cap).
+  wire time (*G* above 8·*ℓ*·*b* ÷ *d*_V for the phone's *d*_V: at least ~175 Mbit/s at the faster pack, §13.2,
+  *derived*); Wi-Fi far, R ÷ V *viewable* ≥ 1. The metadata fetch's time separates near from far only if their round
+  trips differ by more than either's spread (not known before the run). `rtt` and `downlink` do not follow the cell's
+  loads: alike near and far unless the phone's other traffic differs, `downlink` at most 10 (the cap).
 * **Verdict rule** (§7's: decides where the 12 ratios' range excludes 1 and the median lies beyond V′ ÷ V's range).
   (1) If R decides below 1 on no link: V stays, and the level path's removal is proposed with this evidence. (2) If R
   decides below 1 on some link and V on none: a static rule for that kind of link is costed, not adopted. (3) If R
-  decides below 1 on one link and V below 1 on another: a link rule is worth building only if one recorded start
-  reading separates the two links' loads, with its threshold set on rounds 1–6 and tested on rounds 7–12 with no
-  misplaced load; else (1).
+  decides below 1 on one link and V below 1 on another: a link rule is worth building only if the metadata
+  fetch's time separates the two links' loads, with its threshold set on rounds 1–6 and tested on rounds 7–12 with no
+  misplaced load; else (1). `navigator.connection` and the session-end `PathStats` are not start readings of this
+  session and decide nothing here. Whether `rtt` could serve in a deployment is a later cell, served from a host with a
+  public address, with branch (3) repeated on it; `downlink` stays out (its cap, §13.3).
 * **To build first** (not built): `lab/resolution-preview/time.mjs` driving a phone over CDP as
   `lab/viewer/frame-copy.mjs` does (`CDP=http://127.0.0.1:9222`, a tab a load), and the start readings above in its
   observer. Then, from a laptop on the same Wi-Fi as the phone, Chrome open and USB debugging on:
