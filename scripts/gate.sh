@@ -241,10 +241,11 @@ run 1 "$PYTHON" lab/phone/link_test.py
 run 1 "$PYTHON" lab/phone/fill_test.py
 run 1 node lab/viewer/trace.test.mjs
 
-step "lab: the device kit's plan, bundle reader, collector and server start; the prebuilt recipe's server stage is the Containerfile's"
+step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook; the prebuilt recipe's server stage is the Containerfile's"
 run 1 node lab/devices/plan.test.mjs
 run 1 python3 lab/devices/collector_test.py
 run 1 sh deploy/server_start_test.sh
+run 1 sh deploy/renew_test.sh
 
 step "lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it"
 run 1 env NODE_PATH="$(npm root -g)" node lab/opfs-cache/browser.test.mjs

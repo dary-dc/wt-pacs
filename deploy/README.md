@@ -24,6 +24,7 @@ cp -L /etc/letsencrypt/live/$DOMAIN/privkey.pem "$TLS/key.pem"
 chown 10001 "$TLS/key.pem" && chmod 0600 "$TLS/key.pem"           # the server's user reads it; nginx starts as root
 rsync -a <from>/ "$STUDIES"/ && chmod -R a+rX "$STUDIES"           # the series, coded elsewhere (§Several series)
 ufw allow 4433/udp && ufw allow 4433/tcp                         # WebTransport, and the WebSocket on the same port
+ln -s "$PWD/deploy/renew.sh" /etc/letsencrypt/renewal-hooks/deploy/wt-pacs   # each renewal copied in and taken up (§Renewal)
 
 cat > deploy/.env <<EOF             # every later compose command reads it, from any shell: update and roll back keep it
 PUBLISH_ADDR=$ADDR
@@ -49,6 +50,17 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   data path ([`../docs/transport/network-mode.md`](../docs/transport/network-mode.md)). Without the override the ports
   are published as before. `web` is published either way: 443 for the page, and 8765, plain HTTP, which a phone cannot
   use (WebTransport needs a secure page) and which, published like 443, the firewall does not close (below).
+* **8765 answers inside the container alone when 443 is served.** With a certificate in `TLS_DIR`, nginx listens on
+  `127.0.0.1:8765` in its container, for the healthcheck and the visit report's hop, so a published 8765 reaches nothing
+  and the page has no plain-HTTP copy. Without one, 8765 is the page, as on a laptop (§Run it, on one host).
+* **HSTS on 443, one year, this name only.** `Strict-Transport-Security: max-age=31536000`, sent over TLS alone: "An HSTS
+  Host MUST NOT include the STS header field in HTTP responses conveyed over non-secure transport" (RFC 6797 §7.2). The
+  value is the RFC's own example, "the HSTS Policy is to remain in effect for one year … and the policy applies only to the
+  domain of the HSTS Host issuing it" (§6.2): no `includeSubDomains`, since the domain's other names are not this host's.
+  It binds every port of the name, "These steps ensure that the HSTS Policy applies to HTTP over any TCP port of an HSTS
+  Host" (§8.3), so nothing on `DOMAIN` may be served over plain HTTP for that year, and a browser that saw it cannot be
+  sent back to HTTP sooner. A host reached by its address is never noted: "the UA MUST NOT note this host as a Known HSTS
+  Host" when the host "syntactically matches the IP-literal or IPv4address productions" (§8.1.1).
 * **Open UDP 4433 and TCP 4433; 443 opens itself.** A published port goes around ufw, docker's documentation says:
   "When you publish a container's ports using Docker, traffic to and from that container gets diverted before it goes
   through the ufw firewall settings" (docs.docker.com, *Packet filtering and firewalls*, 2026-12-03). The host-network
@@ -57,10 +69,28 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
 * **One certificate for the page and the sessions.** `TLS_DIR` is mounted into `web` and, at `/supplied`, into each
   server, which then pins no hash: the browser verifies the chain, as it must for a WebSocket. It must come from an
   authority the browser knows: Chromium refuses an unknown root on QUIC (`ERR_QUIC_CERT_ROOT_NOT_KNOWN`, below) where it
-  accepts one on TCP. **Renewal**: copy the renewed files in as above and `$D restart server web`; `RESTART_AFTER` restarts
-  only the server, and nginx keeps the old file until its own restart (a renew hook does both). The development certificate
-  (a 10-day self-signed one, pinned by hash, minted at each start when `TLS_DIR` holds none) is for a host without a name
-  and its loopback: no WebSocket can use it.
+  accepts one on TCP. The development certificate (a 10-day self-signed one, pinned by hash, minted at each start when
+  `TLS_DIR` holds none) is for a host without a name and its loopback: no WebSocket can use it.
+* <a id="renewal"></a>**Renewal: one restart of the servers, nginx reloaded** (`deploy/renew.sh`, certbot's deploy hook, or
+  `deploy/renew.sh <dir>` by hand with `fullchain.pem` and `privkey.pem` in it). The server reads its certificate once, at
+  start, so the hook copies the pair into `TLS_DIR` whole, restarts each running server and reloads nginx. certbot runs it
+  "once for each successfully issued certificate, including on subsequent renewals", with "the shell variable
+  $RENEWED_LINEAGE" pointing "to the config live subdirectory … containing the new certificates and keys"
+  (eff-certbot.readthedocs.io, *User Guide*, `--deploy-hook`, 2026-12-06); an executable in
+  `/etc/letsencrypt/renewal-hooks/deploy` runs as one. That folder's hooks run for every certificate the host renews ("any
+  executable files found in … /etc/letsencrypt/renewal-hooks/deploy … will be run as … deploy … hooks"), so the hook does
+  nothing unless "$RENEWED_DOMAINS", "a space-delimited list of renewed certificate domains", names `WT_URL`'s host: another
+  site's renewal leaves wt-pacs' pair alone. Binding the hook to one certificate instead (`certbot reconfigure
+  --deploy-hook`) needs "Certbot v2.3.0 and newer", and Debian 12 ships 2.1.0 (packages.debian.org, `certbot (2.1.0-4)`,
+  2026-12-06). The hook resolves its link, so the README's `ln -s` finds `deploy/.env`. With the deploy down, the pair is
+  copied and the reload fails in certbot's log; the next `up` reads the new pair. A reload drops no page: "Old worker processes, receiving a command
+  to shut down, stop accepting new connections and continue to service current requests until all such requests are
+  serviced" (nginx.org, *Beginner's Guide*, 2026-12-06). The restart drops every session, and each open page re-dials:
+  the new server answered TLS 108–128 ms after the stop began, and the page's next frame arrived exact on the new
+  certificate, 10 of 10 ([run](#renewal-run)). That is one re-dial inside the downloader's budget (5 tries, 1 s apart), so a
+  reload inside the server, new code for an event every 60 days or so, is not built. A supplied certificate has no timed
+  restart (`RESTART_AFTER` is the development certificate's): renewal is the hook's alone, so a host without one serves
+  its certificate until it expires.
 * **ARM64**: the four base images are pinned by multi-platform digests that carry `linux/arm64`, and the WASM client's
   build fetches binaryen for the builder's architecture, so the same `build` should run there (*derived*: an emulated ARM64
   build of the web image was started here and not run to its end). A server compiled off the host:
@@ -73,7 +103,8 @@ Each is one command and the answer expected.
 
 | check | command | expected | if not |
 | --- | --- | --- | --- |
-| the page | `curl -sSI https://$DOMAIN/` | `HTTP/2 200`, `cross-origin-embedder-policy: require-corp`, `server: nginx` | no answer: 443 or the name; a certificate error: `TLS_DIR`'s chain |
+| the page | `curl -sSI https://$DOMAIN/` | `HTTP/2 200`, `cross-origin-embedder-policy: require-corp`, `strict-transport-security: max-age=31536000`, `server: nginx` | no answer: 443 or the name; a certificate error: `TLS_DIR`'s chain; no `strict-transport-security`: no certificate reached web |
+| no plain-HTTP copy | `curl -sS -m 5 http://$DOMAIN:8765/` | `curl: (7)`, `(52)` or `(56)`: refused, or closed with no answer | a page: web started without `TLS_DIR`'s two files |
 | the list | `curl -sS https://$DOMAIN/series/index.json` | `["<id>", ...]`, every series | `[]` or an id missing: `STUDIES`' files (an id over 22 characters, or no `.metadata.json`) |
 | a series' transport | `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `"wt_url": "https://$DOMAIN:4433/id/…"`, `"cert_sha256": ""` | a hash: no certificate reached the server (`/supplied`); another host: `WT_URL` |
 | the WebSocket | `curl -sS -o /dev/null -w '%{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://$DOMAIN:4433/` | `101` | a timeout: TCP 4433 closed; a certificate error: the server's certificate |
@@ -92,7 +123,8 @@ digest its metadata carries, so *exact* is a byte check, not a look.
   a private address there and the public one only in DNS: bind the private one, or `0.0.0.0`.
 * **The page loads, no picture**: the browser's console names the refusal; most often UDP 4433 closed on the path (a
   network that drops UDP), which `?client=ws` works around over TCP.
-* **The old certificate after a renewal**: one service not restarted (above).
+* **The old certificate after a renewal**: the hook did not run (`ls -l /etc/letsencrypt/renewal-hooks/deploy`), or
+  ran without `deploy/.env`'s `TLS_DIR`, or the certificate does not name `WT_URL`'s host (its log line says so); run `deploy/renew.sh /etc/letsencrypt/live/$DOMAIN` by hand.
 * **A page that runs the previous build's modules** after an update: heuristic caching, below (*What must be preserved
   exactly*); a reload after a tenth of the old build's age, or a private window, shows the new one.
 
@@ -112,6 +144,17 @@ certificate needs no flag (*derived*, not run). Each fix was mutated: without th
 fails (1006); with the check's old URL join, `?series=` is lost and no result comes.
 *Not run here*: a public name and a real authority's renewal; the host's firewall (no ufw in the container); the ARM64
 build to its end (above, *ARM64*); rootless podman with `compose.host.yml`.
+
+<a id="renewal-run"></a>*Renewal, run 2026-12-06 in a cloud container* (x86-64, 4 cores, no docker daemon), `lab/cert-swap/swap.sh`: the
+release `series-server` with `--websocket` on a leaf of a test authority trusted in Chromium's NSS store, the page on
+`server/dev-server.py`, the gate's 3-frame grey series on demand; `check.mjs --restart` read frame 1, then the second
+leaf was moved into the certificate's place as the hook does, the server stopped with SIGTERM and started again, and
+the page stepped. 10 of 10: the serial on TCP changed to the second leaf's, frame 2 arrived exact, the new server
+answered TLS 108–128 ms after the stop began (`lab/cert-swap/rows/2026-12-06.tsv`). Its mutant, a self-signed second
+leaf, failed 2 of 2 with `Opening handshake failed`. *Measured* is the bare process on loopback; a container's stop
+and start add to the gap (*not run*: no daemon here). `renew_test.sh`, in the gate, runs the hook against a stub
+docker (four mutants killed); `server_start_test.sh` checks the timer (one killed). *Not run*: certbot itself, nginx's
+reload of a new certificate, and a reader on a real link across the restart.
 
 ## The shape
 
@@ -197,9 +240,9 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | `EVERY_SERIES` | none | `1`: every series of `STUDIES` from one server, by `?series=<id>` (§Several series) |
 | `EXACT_SERIES` | none | with `--profile pair`, the exact series of the optimal-quality `SERIES`, served by the `exact` service on 4434 |
 | `EXACT_WT_URL` | `https://127.0.0.1:4434/` | the `exact` service's `WT_URL`, the second origin web's policy names when `EXACT_SERIES` is set |
-| `TLS_DIR` | `./no-tls` (none) | `cert.pem` (the chain) and `key.pem`, for the page and, at `/supplied`, for each server's sessions, which then pin no hash; it must name `WT_URL`'s host. Absent, web speaks HTTP on 8765 alone and each server mints its own |
+| `TLS_DIR` | `./no-tls` (none) | `cert.pem` (the chain) and `key.pem`, for the page and, at `/supplied`, for each server's sessions, which then pin no hash; it must name `WT_URL`'s host. Absent, web speaks HTTP on 8765 alone and each server mints its own; present, 8765 answers inside web's container alone |
 | `TLS_PORT` | `443` | the host port published for web's 443 |
-| `RESTART_AFTER` | `9d` | the server exits after this and is restarted with a new certificate |
+| `RESTART_AFTER` | `9d` | with no `TLS_DIR`, the server exits after this and is restarted with a new certificate; a supplied certificate runs with no timer |
 | `CLIENT` | `ts` | the client the page loads, `ts` or `wasm`, named in the transport file; a restart switches it ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client) |
 | `REGISTRY` | `docker.io/library` | where the pinned base images are pulled from: a mirror serves the same digests |
 | `MEMLOCK` | `67108864` (64 MiB) | the server's locked-memory limit, soft and hard, which its rings are charged to (§Container settings) |
@@ -287,7 +330,9 @@ A container test of a deployment of this shape found each one (the deployment te
 3. **The certificate's lifetime.** A certificate pinned by hash (`serverCertificateHashes`) must be valid for at
    most 14 days. So `server-start.sh` makes a new one (ECDSA P-256, 10 days) at every start, and runs the server
    under `timeout $RESTART_AFTER` (9 days). The exit restarts the container, with a new certificate, before
-   the browser refuses the old one. `server_start_test.sh`, in the gate, runs its two starts against a stub server.
+   the browser refuses the old one. A supplied certificate pins no hash and so runs under `timeout 0`, "A duration of 0
+   disables the associated timeout" (`timeout --help`, GNU coreutils): it is renewed by the hook (§Why each step, *Renewal*).
+   `server_start_test.sh`, in the gate, runs its two starts against a stub server.
 4. **gzip** on every compressible type the page fetches, the series' metadata included: `check_equivalence.sh`
    asserts it on a module, on the WASM, and on metadata over nginx's 1 KiB floor. Nothing is proxied, so there is
    no `gzip_proxied`.

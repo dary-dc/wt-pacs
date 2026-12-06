@@ -1,5 +1,5 @@
 # The static host for the viewer, answering as server/dev-server.py does in development: deploy/README.md.
-# SERIES, EXACT_SERIES, TLS_LISTEN, WT_ORIGINS and VISIT_REPORT are substituted at container start.
+# SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS and VISIT_REPORT are substituted at container start.
 
 # A re-packed catalog or an edited page must not be read stale from a heuristic cache;
 # nginx's ETag and Last-Modified make each revalidation a 304.
@@ -22,12 +22,17 @@ map "$http_origin|$http_host" $visit_foreign {
     "~^https?://([^|/]+)\|\1$"  0;
     default                      1;
 }
+# HSTS on 443 alone, since RFC 6797 §7.2 forbids it over plain HTTP: deploy/README.md §Why each step.
+map $https $hsts {
+    on       "max-age=31536000";
+    default  "";
+}
 # Addresses are held in memory to limit their rate, never written.
 limit_req_zone $binary_remote_addr zone=visit_report_each:1m rate=2r/m;
 limit_req_zone $server_name        zone=visit_report_all:64k rate=6r/m;
 
 server {
-    listen       8765;
+    listen       ${HTTP_LISTEN};
     ${TLS_LISTEN}
     server_name  _;
     root         /srv/wt-pacs;
@@ -41,6 +46,7 @@ server {
     add_header Cross-Origin-Embedder-Policy require-corp  always;
     add_header Cross-Origin-Resource-Policy same-origin   always;
     add_header Cache-Control                $revalidate   always;
+    add_header Strict-Transport-Security    $hsts         always;
     # Scripts from this origin alone, connections to it and the transport; eval for the decoders' glue (wasm-glue.js).
     add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${WT_ORIGINS}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'" always;
 
