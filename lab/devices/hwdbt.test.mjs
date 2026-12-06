@@ -98,8 +98,11 @@ const fixed = (await probe([`${sw}~fixed`, sw], "fixed"));
 const out = fixed.summary.paired.filter((p) => p.quantity === "output");
 claim(out.length === 2 && out.every((p) => Math.abs(p.median - 20) < 10),
   `mutant fixed (20 ms held in every output): latency moves ${out.map((p) => p.median.toFixed(1)).join(", ")} ms`);
-const slower = fixed.summary.paired.filter((p) => p.quantity === "fill1");
-claim(slower.length === 2 && slower.every((p) => p.median < 0), "mutant fixed: one decoder's fill gives fewer frames a second");
+// A rate is its slowest stage's: 20 ms held on the page thread caps a fill at 50 frames a second, and moves only a fill above it.
+const fills = fixed.rows.filter((r) => r.kind === "round").flatMap((r) => r.rows).filter((r) => r.arm === `${sw}~fixed` && r.fps);
+const capped = fixed.summary.paired.filter((p) => p.quantity.startsWith("fill") && fixed.summary.summary[sw][p.size][p.quantity].median > 55);
+claim(fills.length && fills.every((r) => r.fps < 55) && capped.length && capped.every((p) => p.median < 0),
+  `mutant fixed: every fill at most 50 frames a second (largest ${Math.max(...fills.map((r) => r.fps)).toFixed(1)}), and the ${capped.length} fills above it fall`);
 const grey = (await probe([`${sw}~grey`, sw], "grey")).summary.depth;
 const shift = (arm) => grey.filter((d) => d.arm === arm).map((d) => d.windows.wide.vsExact.meanSigned);
 const [moved, still] = [shift(`${sw}~grey`), shift(sw)];
