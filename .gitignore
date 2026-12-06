@@ -84,3 +84,6 @@ lab/.perf-nightly-*/
 /demo-series/
 # The hardware cost probe's units (build with lab/devices/make_cost_units.py)
 lab/devices/hw-cost-units.json
+# The DBT hardware view's units (build with lab/devices/make_dbt_units.py)
+lab/devices/hw-dbt-units.json
+lab/devices/hw-dbt-units.bin
