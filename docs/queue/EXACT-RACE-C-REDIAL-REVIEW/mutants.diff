@@ -1,0 +1,53 @@
+--- lab/exact-race/one-session.ts	2026-12-06 08:09:35.295484949 +0000
++++ /tmp/claude-0/-home-user-wt-pacs/f45c2288-27e0-5cdb-86b6-414b6d318c04/scratchpad/mutA.ts	2026-12-06 07:40:12.947588121 +0000
+@@ -111,7 +111,7 @@
+     const stream = ++this.streams;
+     // One session, one silence: the exact series' bytes keep the view's stall watch quiet too.
+     const send = (bytes: Uint8Array) => {
+-      this["lastByteAt"] = performance.now();
++      // MUTANT: mark removed
+       if (bytes.length) this.notes.postMessage({ op: "chunk", stream, bytes } satisfies Note);
+     };
+     send(rest);
+--- lab/exact-race/one-session.ts	2026-12-06 08:09:35.295484949 +0000
++++ /tmp/claude-0/-home-user-wt-pacs/f45c2288-27e0-5cdb-86b6-414b6d318c04/scratchpad/mutB.ts	2026-12-06 07:40:12.951634483 +0000
+@@ -187,7 +187,7 @@
+     } else if (note.op === "end") {
+       // A cut stream fails nothing itself, as in the product's session: the session's closure names what it owed.
+       const c = this.streams.get(note.stream);
+-      if (note.cut) c?.error(new Error("stream cut"));
++      if (false) c?.error(new Error("stream cut"));
+       else c?.close();
+       this.streams.delete(note.stream);
+     } else if (note.op === "control") {
+--- lab/exact-race/one-session.ts	2026-12-06 08:09:35.295484949 +0000
++++ /tmp/claude-0/-home-user-wt-pacs/f45c2288-27e0-5cdb-86b6-414b6d318c04/scratchpad/mutAB.ts	2026-12-06 07:59:40.981060746 +0000
+@@ -111,7 +111,7 @@
+     const stream = ++this.streams;
+     // One session, one silence: the exact series' bytes keep the view's stall watch quiet too.
+     const send = (bytes: Uint8Array) => {
+-      this["lastByteAt"] = performance.now();
++      // MUTANT: mark removed
+       if (bytes.length) this.notes.postMessage({ op: "chunk", stream, bytes } satisfies Note);
+     };
+     send(rest);
+@@ -187,7 +187,7 @@
+     } else if (note.op === "end") {
+       // A cut stream fails nothing itself, as in the product's session: the session's closure names what it owed.
+       const c = this.streams.get(note.stream);
+-      if (note.cut) c?.error(new Error("stream cut"));
++      if (false) c?.error(new Error("stream cut"));
+       else c?.close();
+       this.streams.delete(note.stream);
+     } else if (note.op === "control") {
+--- lab/exact-race/src/main.rs	2026-12-06 08:09:35.297745987 +0000
++++ /tmp/claude-0/-home-user-wt-pacs/f45c2288-27e0-5cdb-86b6-414b6d318c04/scratchpad/mutC.rs	2026-12-06 07:40:12.955651521 +0000
+@@ -49,7 +49,7 @@
+     let endpoint = quinn::Endpoint::server(quic, SocketAddr::from((Ipv4Addr::UNSPECIFIED, args.port)))?;
+     // A backend quiet for the idle timeout would end the browser's session with it: one session never idles while the other series moves.
+     let backends = ClientConfig::builder().with_bind_address(SocketAddr::from((Ipv4Addr::LOCALHOST, 0))).with_no_cert_validation();
+-    let backends = Arc::new(Endpoint::client(backends.keep_alive_interval(Some(Duration::from_secs(5))).build())?);
++    let backends = Arc::new(Endpoint::client(backends.keep_alive_interval(None).build())?);
+     println!("relay port={} exact_rank={} {}", args.port, args.exact_rank, args.tuning.describe());
+     while let Some(incoming) = endpoint.accept().await {
+         let (args, backends) = (Arc::clone(&args), Arc::clone(&backends));
