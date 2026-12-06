@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><video muted playsinline></video>
+<script type="module">
+import { codecString, parsePayload, sequence } from "../../../client/decode/av1-payload.js";
+const q = new URLSearchParams(location.search);
+const { fragment, initSegment, TIMESCALE } = await import("./" + q.get("w"));
+const N = 21, G = 8, D = TIMESCALE / 32, video = document.querySelector("video");
+const r = { w: q.get("w"), errors: [] };
+const ms = new MediaSource(); video.src = URL.createObjectURL(ms);
+await new Promise((ok) => ms.addEventListener("sourceopen", ok, { once: true }));
+const pic = new Promise((ok) => video.requestVideoFrameCallback(() => ok(true)));
+let sb;
+const app = (b) => new Promise((ok) => { const e = () => { r.errors.push("append error"); ok(); };
+  sb.addEventListener("error", e, { once: true }); sb.addEventListener("updateend", () => { sb.removeEventListener("error", e); ok(); }, { once: true });
+  try { sb.appendBuffer(b); } catch (x) { r.errors.push(String(x)); ok(); } });
+for (let i = 0; i < N; i++) {
+  const body = new Uint8Array(await (await fetch(`_forms/c/${String(i).padStart(3, "0")}.av1`)).arrayBuffer());
+  const unit = parsePayload(body).frames[0];
+  if (!sb) { sb = ms.addSourceBuffer(`video/mp4; codecs="${codecString(sequence(unit))}"`); await app(initSegment(unit, 552, 421)); }
+  await app(fragment(unit, i, i % G === 0, D));
+  if (r.errors.length || video.error) break;
+}
+try { ms.endOfStream(); } catch (x) { r.errors.push("eos " + x); }
+video.play().catch((x) => r.errors.push("play " + x));
+r.picture = await Promise.race([pic, new Promise((ok) => setTimeout(() => ok(false), 4000))]);
+await new Promise((ok) => setTimeout(ok, 1500));
+r.buffered = [...Array(video.buffered.length).keys()].map((i) => [video.buffered.start(i), video.buffered.end(i)]);
+r.duration = video.duration; r.currentTime = video.currentTime; r.ended = video.ended;
+r.mediaError = video.error && video.error.message;
+const qq = video.getVideoPlaybackQuality(); r.frames = qq.totalVideoFrames; r.dropped = qq.droppedVideoFrames;
+globalThis.__r = r;
+</script>

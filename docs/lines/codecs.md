@@ -48,6 +48,8 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
   The exact frame on the element (EXACT-SWAP-DESIGN, 2026-12-06, `claude/us-element` `4f01cdfef`,
   `docs/design/us-element-exact.md`): options, nothing built; recommended, provisional, exact while paused by four rules and the
   view during play, which changes Amendment 13 for the element (the owner's).
+  Who writes the fragments (FMP4-WT, `claude/us-element` `bb5c22ce0`, headless, one clip): the client, provisional; its blind review
+  found no blocker, three corrections owed to the evidence (`docs/queue/FMP4-WT-REVIEW.md`).
 
 ## Open (ordered)
 
