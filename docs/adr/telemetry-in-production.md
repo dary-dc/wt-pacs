@@ -342,6 +342,12 @@ K +2 [−14, +26], S +3 [−30, +18]; in first picture +19 [−12, +26], +8 [−
 of 366–378 ms: a tie at this host's resolution. The address's arm (the panel painted) was not timed here; the panel alone timed a tie
 before. A fill of under 0.4 s sees at most one poll, so a longer fill's cost of the 1 s poll is not measured.
 
+**The fill's send, re-checked after its correction** (`check-1206-fix.txt`, `mut-page-1206-fix.txt`, 2026-12-06, the same fixtures):
+48 of 48. A *Send* pressed after the fill sends at the press, the page visible, and once more at the hide; a kept *Send* sends one line
+while visible; turned off and on after the fill, nothing more. The parent's page fails the first two in two runs of two; the page's six
+mutants each fail it. The largest report is now posted from its own loopback address: the page's three sends spend most of one
+address's burst of five.
+
 **What a send at a hide does not cover** (sources: Chrome for Developers, *Page Lifecycle API*, read 2026-12-06; quoted as fetched).
 It names `visibilitychange` as firing when a user "switches apps on mobile operating systems", calls *hidden* "the last state change that's
 reliably observable by developers" and advises to "consider the hidden state the last reliable time to save app and user data"; of a

@@ -39,6 +39,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   (`lab/visit-report/rows/check-1206-telemetry.txt`; one cloud host, headless Chromium, loopback, 24 grey frames: no phone, no real
   link). Timed against its parent interleaved, 24 rounds: a tie (`lab/visit-report/rows/fill-1206-telemetry.*`; a fill under 0.4 s
   sees one poll at most, the address's arm untimed). Gate --quick green. What a send at a hide misses: [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md) §8.
+  Reviewed blind, one blocker; fixed 2026-12-06 (TELEMETRY-ONE-STEP-FIX): the fill's send goes once a visit, at whichever of the fill and
+  the turning on comes last, so a kept *Send* or one pressed after the fill is no longer skipped; the check 48 of 48
+  (`lab/visit-report/rows/check-1206-fix.txt`), the page's six mutants killed, the parent failing it; its re-review owed. The owner's:
+  whether a kept *Don't send* wins over `?telemetry=1` (recommended yes; nothing changed for it).
 
 * **The phone's screen, corrected with a hand on the phone** (2026-12-04, `claude/list-phone` on
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
