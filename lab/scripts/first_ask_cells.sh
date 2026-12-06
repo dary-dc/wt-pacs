@@ -6,12 +6,35 @@
 # The server's own `session path` line gives the window, loss and congestion events per variant.
 # Results and the verdict they correct: docs/transport/transport-conclusions.md §3.
 #
-#   lab/scripts/first_ask_cells.sh [repro|ceiling|iwdeep|idle|together|queue|resume|wake|stw|late|keep|rebind] [rounds]
+#   lab/scripts/first_ask_cells.sh [repro|ceiling|iwdeep|forms|idle|together|queue|resume|wake|stw|late|keep|rebind] [rounds]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 CELL="${1:-repro}"
+# The same two windows and the server's assumed first round trip, on the relay forms of
+# lab/links/forms.json (docs/transport/link-profiles.md §5). The relay restarts every run, so a
+# trace form meets each arm at the same phase. FORMS and IW_SIZES narrow it.
+forms_cells() {
+  local out="${OUT:?OUT=rows.jsonl}" form kb link rtt
+  local traces="${TRACES:-$ROOT/lab/.traces}"
+  for form in ${FORMS:-lte lte-weak lte-trace 5g wifi-weak}; do
+    link="$(python3 -c "import json,sys; print(' '.join(json.load(open('lab/links/forms.json'))[sys.argv[1]]['args']))" "$form")"
+    link="${link//\{traces\}/$traces} --self-timing"
+    rtt=$((2 * $(sed -n 's/.*--delay-ms \([0-9]*\).*/\1/p' <<<"$link")))
+    for kb in ${IW_SIZES:-250 50}; do
+      VARIANTS=()
+      variant "fresh iw 12000|fresh|$WARM|0|--initial-window-bytes 12000|$link|--expect-dir $T/f$kb"
+      variant "fresh iw 38400|fresh|$WARM|0|--initial-window-bytes 38400|$link|--expect-dir $T/f$kb"
+      variant "fresh irtt $rtt|fresh|$WARM|0|--initial-rtt-ms $rtt|$link|--expect-dir $T/f$kb"
+      variant "push iw 12000|open-push|4|0|--initial-window-bytes 12000|$link|--expect-dir $T/f$kb"
+      variant "push iw 38400|open-push|4|0|--initial-window-bytes 38400|$link|--expect-dir $T/f$kb"
+      jsonl_rounds "$out" "$T/s$kb.sbnd" "$rtt" "{\"form\": \"$form\", \"kb\": $kb}"
+      printf '%s %s KB: %s rounds done\n' "$form" "$kb" "$ROUNDS"
+    done
+  done
+}
+
 case "$CELL" in repro) ROUNDS="${2:-5}" ;; *) ROUNDS="${2:-7}" ;; esac
 WARM="${WARM:-8}"
 # One cell at a time keeps a turn on the shared box short: SIZES=250 RTTS=80 is one.
@@ -419,13 +442,39 @@ ceiling_cells() {
   done
 }
 
+# Runs VARIANTS round by round in a Williams order, one JSON row a run to `out`, the cell's own
+# fields (a JSON object's members) first.
+jsonl_rounds() {  # out series rtt cell_json
+  local out="$1" series="$2" rtt="$3" cell="$4" n=${#VARIANTS[@]} i k prev r raw label state warm idle srv rly probe
+  RAW_MS="$T/raw"
+  for ((i = 0; i < ROUNDS; i++)); do
+    prev=-1
+    for k in $(python3 lab/scripts/order.py row "$n" "$i"); do
+      IFS='|' read -r label state warm idle srv rly probe <<<"${VARIANTS[k]}"
+      r=$(one_round "$state" "$warm" "$idle" "$series" "$rtt" "$srv" "$rly" "$probe")
+      raw=$(cat "$RAW_MS")
+      python3 - "$out" "$cell" "$rtt" "$label" "$i" "$prev" "$raw" "$r" \
+        "$(grep -m1 '^transport=' "$T/server.log" || true)" <<'PY'
+import json, sys
+out, cell, rtt, label, rnd, prev, raw, r, transport = sys.argv[1:]
+f = r.split()
+num = lambda x: None if x in ("-", "nan", "NaN", "void") else float(x)
+row = {**json.loads(cell), "rtt_ms": int(rtt), "arm": label, "round": int(rnd), "prev": int(prev), "ms": num(raw),
+       "void": f[0] == "void", "cwnd": num(f[1]), "sent": num(f[2]), "lost": num(f[3]), "cong": num(f[4]),
+       "transport": transport}
+open(out, "a").write(json.dumps(row) + "\n")
+PY
+      prev=$k
+    done
+  done
+}
+
 # IWDEEP (docs/transport/link-conditions.md §Re-measured, proposed): quinn's 12 000-byte initial window
 # against 38 400 on a fresh ask-only session and a push-opened control, behind three queue depths.
 # One JSON row per run to $OUT, read by lab/iwdeep/summary.py (removed; e0dd6d4fb holds it). RTTs and sizes are the protocol's.
 iwdeep_cells() {
-  local out="${OUT:?OUT=rows.jsonl}" rate rtt q kb n i k prev r raw link label iw
+  local out="${OUT:?OUT=rows.jsonl}" rate rtt q kb link iw
   local queues=("--queue-pkts 10" "--queue-ms 20" "--queue-ms 360")
-  RAW_MS="$T/raw"
   for rate in ${RATES:-18000 103000 309000}; do
     for rtt in ${IW_RTTS:-46 92}; do
       for q in "${queues[@]}"; do
@@ -436,27 +485,7 @@ iwdeep_cells() {
             variant "fresh iw $iw|fresh|$WARM|0|--initial-window-bytes $iw|$link|--expect-dir $T/f$kb"
             variant "push iw $iw|open-push|4|0|--initial-window-bytes $iw|$link|--expect-dir $T/f$kb"
           done
-          n=${#VARIANTS[@]}
-          for ((i = 0; i < ROUNDS; i++)); do
-            prev=-1
-            for k in $(python3 lab/scripts/order.py row "$n" "$i"); do
-              IFS='|' read -r label state warm idle srv rly probe <<<"${VARIANTS[k]}"
-              r=$(one_round "$state" "$warm" "$idle" "$T/s$kb.sbnd" "$rtt" "$srv" "$rly" "$probe")
-              raw=$(cat "$RAW_MS")
-              python3 - "$out" "$rate" "$rtt" "$q" "$kb" "$label" "$i" "$prev" "$raw" "$r" \
-                "$(grep -m1 '^transport=' "$T/server.log" || true)" <<'PY'
-import json, sys
-out, rate, rtt, q, kb, label, rnd, prev, raw, r, transport = sys.argv[1:]
-f = r.split()
-num = lambda x: None if x in ("-", "nan", "NaN", "void") else float(x)
-row = {"rate_kbit": int(rate), "rtt_ms": int(rtt), "queue": q.replace("--", ""), "kb": int(kb), "arm": label,
-       "round": int(rnd), "prev": int(prev), "ms": num(raw), "void": f[0] == "void",
-       "cwnd": num(f[1]), "sent": num(f[2]), "lost": num(f[3]), "cong": num(f[4]), "transport": transport}
-open(out, "a").write(json.dumps(row) + "\n")
-PY
-              prev=$k
-            done
-          done
+          jsonl_rounds "$out" "$T/s$kb.sbnd" "$rtt" "{\"rate_kbit\": $rate, \"queue\": \"${q//--/}\", \"kb\": $kb}"
           printf '%s kbit %s ms %s %s KB: %s rounds done\n' "$rate" "$rtt" "$q" "$kb" "$ROUNDS"
         done
       done
@@ -467,6 +496,7 @@ PY
 case "$CELL" in
   ceiling) ceiling_cells ;;
   iwdeep) iwdeep_cells ;;
+  forms) forms_cells ;;
   repro) repro ;;
   rebind) rebind_cells ;;
   idle) idle_cells ;;
