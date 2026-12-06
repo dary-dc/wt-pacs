@@ -11,6 +11,7 @@ use series_server::TransportTuning;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 use wtransport::endpoint::IncomingSessionFuture;
 use wtransport::endpoint::endpoint_side::Client;
 use wtransport::stream::{RecvStream, SendStream};
@@ -46,7 +47,9 @@ async fn main() -> Result<()> {
     let mut quic = quinn::ServerConfig::with_crypto(Arc::new(quinn::crypto::rustls::QuicServerConfig::try_from(tls)?));
     quic.transport_config(Arc::new(args.tuning.to_transport_config()?));
     let endpoint = quinn::Endpoint::server(quic, SocketAddr::from((Ipv4Addr::UNSPECIFIED, args.port)))?;
-    let backends = Arc::new(Endpoint::client(ClientConfig::builder().with_bind_address(SocketAddr::from((Ipv4Addr::LOCALHOST, 0))).with_no_cert_validation().build())?);
+    // A backend quiet for the idle timeout would end the browser's session with it: one session never idles while the other series moves.
+    let backends = ClientConfig::builder().with_bind_address(SocketAddr::from((Ipv4Addr::LOCALHOST, 0))).with_no_cert_validation();
+    let backends = Arc::new(Endpoint::client(backends.keep_alive_interval(Some(Duration::from_secs(5))).build())?);
     println!("relay port={} exact_rank={} {}", args.port, args.exact_rank, args.tuning.describe());
     while let Some(incoming) = endpoint.accept().await {
         let (args, backends) = (Arc::clone(&args), Arc::clone(&backends));

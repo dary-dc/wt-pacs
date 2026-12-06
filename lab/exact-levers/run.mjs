@@ -1,7 +1,7 @@
 // The exact path's levers, each alone and together, interleaved: lab/exact-levers/README.md. The C arms, option C
 // through lab/exact-race's relay and session module (`lab/exact-race/build.sh` first): lab/exact-race/README.md.
 //
-//   node lab/exact-levers/run.mjs DIR LOSSY_ID --arms a,b,... [--rounds N] [--link "OPTIONS"] [--drops FILE] [--rest MS] [--after MS] [--out ROWS.jsonl]
+//   node lab/exact-levers/run.mjs DIR LOSSY_ID --arms a,b,... [--rounds N] [--link "OPTIONS"] [--drops FILE] [--rest MS] [--after MS] [--freeze MS] [--relay-log FILE] [--out ROWS.jsonl]
 //     DIR as scripts/demo-series.sh wrote it; --link as lab/scripts/link_impair.py takes it, both sessions on one queue;
 //     --drops, the relay's drop log, its monotonic ns read on the epoch clock by each row's `monoToEpochMs`
 import { spawn } from "node:child_process";
@@ -15,10 +15,13 @@ const ROUNDS = Number(arg("--rounds", 10));
 const LINK = arg("--link");
 const OUT = arg("--out");
 const DROPS = arg("--drops");
+const RELAY_LOG = arg("--relay-log");
 const monoToEpochMs = () => Date.now() - Number(process.hrtime.bigint() / 1000000n);
 const REST_MS = Number(arg("--rest", 10000));
 /** ms from a during press's label to the next jump; a refill not done by then is cut (`summary.mjs`). */
 const AFTER_MS = Number(arg("--after", 3000));
+/** ms the relay is stopped from the first press, past the downloader's 3 s stall, to force a re-dial in a C arm; 0 none. */
+const FREEZE_MS = Number(arg("--freeze", 0));
 const WARM = (kind) => `/lab/exact-levers/warm/${id.split("-")[0]}-${kind}.j2c`;
 /** Each arm: the page's `?exact=`, the exact server's flags, and for option C the relay's `--exact-rank`. */
 const ARMS = {
@@ -79,6 +82,7 @@ async function pair(arm) {
   const cert = ["--cert-pem", "server/dev-cert/cert.pem", "--key-pem", "server/dev-cert/key.pem"];
   const relay = run(`${process.env.CARGO_TARGET_DIR ?? "target"}/release/one-session-relay`, ["--port", String(RELAY), "--exact-rank", String(ARMS[arm].one), ...cert]);
   await started(relay, /relay port=/);
+  if (RELAY_LOG) relay.stderr.on("data", (d) => appendFileSync(RELAY_LOG, `[relay ${new Date().toISOString()}] ${d}`));
   const at = `https://127.0.0.1:${LINK ? RELAY + 1000 : RELAY}/`;
   const { cert_sha256 } = JSON.parse(readFileSync(`${ROOT}target/demo-pair/lossy-transport.json`, "utf8"));
   writeFileSync(`${ROOT}target/demo-pair/lossy-transport.json`, JSON.stringify({ wt_url: at, cert_sha256 }));
@@ -101,12 +105,13 @@ function watch() {
 }
 
 /** One load: a fresh context, the fill to its end, then each press after a jump, `when` "during" the view's download of the new part or at "rest". */
-async function load(browser, round, arm, when) {
+async function load(browser, round, arm, when, relay) {
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 } });
   if (ARMS[arm].one !== undefined) await context.route("**/client/transport/ts/dist/session.js", (r) => r.fulfill({ path: `${ROOT}lab/exact-race/dist/session.js`, contentType: "text/javascript" }));
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  if (RELAY_LOG) page.on("console", (m) => appendFileSync(RELAY_LOG, `[console ${new Date().toISOString()}] ${m.text()}\n`));
   await page.addInitScript(watch);
   const exact = ARMS[arm].exact ? `&exact=${encodeURIComponent(JSON.stringify(ARMS[arm].exact))}` : "";
   await page.goto(`http://127.0.0.1:8765/?stages=1${exact}`);
@@ -126,6 +131,10 @@ async function load(browser, round, arm, when) {
     await page.locator("#slice").fill(String(i));
     await until((l) => last(l, "status").startsWith(`frame ${i + 1} of`) && last(l, "quality") === "AV1 view", 60000);
     if (when === "rest") await page.waitForTimeout(REST_MS);
+    if (FREEZE_MS && relay && !presses.length) {
+      process.kill(relay.pid, "SIGSTOP");
+      setTimeout(() => process.kill(relay.pid, "SIGCONT"), FREEZE_MS);
+    }
     await page.keyboard.press("l");
     await until((l) => last(l, "quality").startsWith("✓ Lossless"), 60000);
     const l = await log();
@@ -157,7 +166,7 @@ for (let r = 0; r < ROUNDS; r++) {
 for (const [r, arm, when] of plan) {
   const ps = await pair(arm);
   try {
-    for (const row of await load(browser, r, arm, when)) {
+    for (const row of await load(browser, r, arm, when, ps[1])) {
       const line = JSON.stringify(row);
       if (OUT) appendFileSync(OUT, `${line}\n`);
       console.log(line.slice(0, 200));

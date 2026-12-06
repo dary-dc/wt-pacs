@@ -19,14 +19,14 @@ import {
 const VIEW = 0;
 const EXACT = 1;
 
-/** Owner → guest: `opened`, `chunk` (a media stream's bytes, its `stream` the owner's count), `end`, `control`, `closed`. Guest → owner: `open`, `fod`. */
+/** Owner → guest: `opened`, `chunk` (a media stream's bytes, its `stream` the owner's count), `end` (`cut` when the stream errored), `control`, `closed`. Guest → owner: `open`, `fod`. */
 type Note =
   | { op: "open" }
   | { op: "opened" }
   | { op: "fod"; msg: FodMsg }
   | { op: "control"; msg: FodMsg }
   | { op: "chunk"; stream: number; bytes: Uint8Array }
-  | { op: "end"; stream: number }
+  | { op: "end"; stream: number; cut: boolean }
   | { op: "closed"; reason: string };
 
 const channel = () => new BroadcastChannel("exact-race-one-session");
@@ -66,6 +66,7 @@ class Owner extends FrameSession {
   }
 
   private gone(reason: string) {
+    if (this.stats().closed) return;
     this.failAll(reason);
     this.notes.postMessage({ op: "closed", reason } satisfies Note);
     this.notes.close();
@@ -108,14 +109,19 @@ class Owner extends FrameSession {
     const rest = first.value.subarray(1);
     if (first.value[0] === VIEW) return void this.pumpFramedStream(prepend(rest, reader));
     const stream = ++this.streams;
-    const send = (bytes: Uint8Array) => bytes.length && this.notes.postMessage({ op: "chunk", stream, bytes } satisfies Note);
+    // One session, one silence: the exact series' bytes keep the view's stall watch quiet too.
+    const send = (bytes: Uint8Array) => {
+      this["lastByteAt"] = performance.now();
+      if (bytes.length) this.notes.postMessage({ op: "chunk", stream, bytes } satisfies Note);
+    };
     send(rest);
+    let cut = false;
     try {
       for (let r = await reader.read(); !r.done; r = await reader.read()) send(r.value);
     } catch {
-      /* the guest is told below */
+      cut = true;
     }
-    this.notes.postMessage({ op: "end", stream } satisfies Note);
+    if (!this.stats().closed) this.notes.postMessage({ op: "end", stream, cut } satisfies Note);
   }
 
   private async pumpControl(readable: ReadableStream<Uint8Array>, on: (msg: FodMsg) => void) {
@@ -179,7 +185,10 @@ class Guest extends FrameSession {
       }
       c!.enqueue(note.bytes);
     } else if (note.op === "end") {
-      this.streams.get(note.stream)?.close();
+      // A cut stream fails nothing itself, as in the product's session: the session's closure names what it owed.
+      const c = this.streams.get(note.stream);
+      if (note.cut) c?.error(new Error("stream cut"));
+      else c?.close();
       this.streams.delete(note.stream);
     } else if (note.op === "control") {
       this.onControl(note.msg);
