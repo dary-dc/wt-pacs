@@ -1,7 +1,17 @@
-state: started
+state: done
 started: 2026-12-06 11:26 UTC
-heartbeat: 2026-12-06 11:45 UTC
+heartbeat: 2026-12-06 11:56 UTC
 by: 3S4d14Qy
-outputs: claude/cell-profiles 126ba646b (rows lab/links/rows/first-ask-forms-2026-12-06.jsonl and .summary.txt; lab/links/first_ask_summary.py); result to come
+outputs: claude/cell-profiles 9eaaaa724 (from 0ab8469f0: 17b41f26e harness cell `forms` and the protocol, bab988e03/126ba646b rows and summary, 4c4efddfb follow-up rows, 5b6e9f525 result, 9eaaaa724 codecs line): lab/scripts/first_ask_cells.sh (`forms`, `jsonl_rounds` shared with `iwdeep`), lab/links/first_ask_summary.py, lab/links/rows/first-ask-*-2026-12-06.{jsonl,summary.txt}, docs/transport/evidence/initial-window-real-rtt.md, docs/transport/design.md one line, docs/lines/codecs.md; V0-INVENTORY T2 here; gate log docs/queue/IW-REAL-RTT/; no PR (the brief names none); IW-REAL-RTT-REVIEW appended
+## Result (2026-12-06 11:56 UTC)
+
+1. **Protocol pre-registered** (11:50, before any run) in `docs/transport/evidence/initial-window-real-rtt.md`: five relay forms x 50/250 kB, five arms (fresh 12 000, fresh 38 400, fresh `--initial-rtt-ms` = the form's idle RTT, push 12 000, push 38 400), Williams order, 7 rounds, relay restarted every run, `--self-timing` VOIDs dropped. 350 runs; every row's server `transport=` line matches its arm (425/425 checked).
+2. **Measured** (paired medians, bootstrap 95 %): fresh 38 400 B -25 to -34 % on every cell (e.g. `lte` 250 kB -64.0 [-64.4,-62.9] ms of 223), -15 % on `lte-weak` 250 kB (predicted ~0: a miss, named). `--initial-rtt-ms`: no effect (every interval holds 0 but one, +0.7 [+0.2,+4.9] ms). With the opening ask (the default): 38 400 B 0 to -5 %, and **+22 % on `lte-trace` 250 kB** (+43 [+10,+88], 0/4; follow-up at 15 rounds, not pre-registered, +47 [+34,+57], 1/14). Unexplained; no qlog taken.
+3. **Verdict** (scope: the relay forms, one 4-core cloud container, quinn's `first_ask` client, no browser, no phone, random 50/250 kB payloads, 3-14 pairs a cell): the default stays 12 000 B and quinn's initial RTT; 38 400 B stays a candidate only for a session whose first ask is not pushed (the exact server's). Nothing adopted or removed.
+4. **Gate** `--quick --no-browser` on 9eaaaa724: GATE OK (wasm-pack installed, xxhash and numpy pip-installed for it; skipped steps named in the log).
+
+No owner decision asked; the open question stays the owner's with a real link (design.md §Open).
+
+**For the owner, in plain words.** When a connection is new, the server does not know how fast the link is, so it starts by sending a small burst (12 000 bytes) and doubles it each round trip. I tried a three-times-larger first burst (38 400 bytes), and telling the server the link's real round trip up front, on five imitations of real phone and Wi-Fi links. On a brand-new connection that asks for one picture, the larger burst gets it there a quarter to a third sooner, on every link. But our viewer does not start that way: it asks for its first pictures in the very message that opens the connection, and then the larger burst saves at most a few milliseconds, and on the recorded LTE drive it made the first large picture 47 ms slower, repeatably, for a reason I could not see without a packet log. Telling the server the round trip changed nothing, as the theory said: it only matters when the server's very first packet is lost. So nothing changes in the product; the larger burst is still worth considering for the lossless-frame server, which does not start with that early ask.
 ## Resume
-2026-12-06 11:45 UTC: results and verdict pushed (claude/cell-profiles 5b6e9f525: evidence/initial-window-real-rtt.md, design.md Open line). Running: `scripts/gate.sh --quick --no-browser` (wasm-pack installed, client/transport/wasm/build.sh run). Next: gate log into docs/queue/IW-REAL-RTT/, V0-INVENTORY T2, the codecs line, the result, the review row appended.
+Done. Nothing left for this row. IW-REAL-RTT-REVIEW is due from 12-06 13:00.
