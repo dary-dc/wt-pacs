@@ -1581,6 +1581,7 @@ mod tests {
             advise_tile_names: false,
             mode: StreamMode::Shared,
             opening_ask: true,
+            origins: Origins::SameHost,
             stall: None,
             cwnd_ahead: None,
             fill_resumes: false,
