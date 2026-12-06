@@ -122,18 +122,27 @@ first picture would sit through in all:
    earlier, and it shows no exact frame.
 2. **Below *G*\* the view is needed: holds on two clips, not known on the third.** At 0.5 × *G*\* E waits 427 and 658 ms on
    `uscine_crc1` and `uscine_crc3` (65 % and 75 % of their 656 and 875 ms), the view 42 and 50 ms.
-3. **The threshold where theory puts it: fails.** At 0.8 × *G*\* E waits 33, 61 and 83 ms where §1 predicts 155, 187 and 210:
-   0.2–0.4 of the prediction, so **the exact series plays nearly stall-free already at 0.8 × *G*\***. The mechanism (**theory**,
-   consistent with the rows, not isolated): the downloader keeps several frames in flight, so frame 0 completes later than one
-   frame's time (its first picture 625–632 ms at 0.8 against 579–588 at 1.25) and the frames behind it are already partly
-   delivered when it shows: an in-flight lead the in-order model leaves out. At 0.5 the same lead covers less (0.68 and 0.78 of
-   the prediction; 0.93 on the 64-frame `usb_cine`), as it should, since a fixed lead matters less against a longer shortfall.
+3. **The threshold where theory puts it: fails as registered, and the rows place the threshold where theory puts it.** At
+   0.8 × *G*\* E waits 33, 61 and 83 ms after frame 0 where §1 predicts 155, 187 and 210 (0.2–0.4 of it). **Corrected
+   2026-12-06 by the review** (US-CLIP-CELLS-REVIEW); this item first read "the exact series plays nearly stall-free already
+   at 0.8 × *G*\*", "an in-flight lead", "*G*\* overstates the rate the exact series needs": the rows say otherwise (**derived**
+   from the rows, script and table in `claude/work-ledger:docs/queue/US-CLIP-CELLS-REVIEW/`). Fitting each load's start
+   *T*<sub>0</sub> from frames 5 onward (*a*<sub>i</sub> − (*b*<sub>0</sub> + … + *b*<sub>i</sub>) / *G*), E's *T*<sub>sf</sub>
+   counted from the first ask is §1's in-order prediction at 0.5 and 0.8, within 1 % on the sound clips and 2 % on `usb_cine` (655 against 658, 684
+   against 689, 712 against 718 ms at 0.8): the clip is playable no sooner than theory says. What moves is frame 0: the
+   downloader keeps about four frames in flight, so frame 0 is ready 4.1–4.4 frame times after *T*<sub>0</sub> instead of one,
+   and a wait counted from it is shorter by that delay, (lag − 1) × *b* / *G* (§1's wait less it: 29, 56 and 78 ms against the
+   33, 61 and 83 measured). Frame 0 is ready about 130 ms after the in-order model would have it at 0.8, so the wait is not saved but moved before the first
+   picture.
+   The wait after the first picture is nil from (*N* − lag) / (*N* − 1) × *G*\*: 0.84–0.88 on these 21–28-frame clips, 0.96 on
+   the 64-frame `usb_cine`, tending to *G*\* as a clip lengthens. So rule 3 fails because amending the first picture to
+   *a*<sub>0</sub> also moved §1's *T*<sub>0</sub> by the in-flight delay, not because the threshold is lower.
 
 **Scope.** Three sound grey clips of one series (liver, one scanner, 21–28 frames, 552 × 421, 32 a second) and one lossy-sourced
 breast clip as a check; one host, headless software decode, a clean 19 ms link with a deep queue, no loss. Not a phone, not a lossy
 or varying link, not a long clip (the in-flight lead's share shrinks with length), not the view-first-then-exact delivery (not built).
-The rule's form stands (a goodput against the clip's exact bytes a second, no device table); its threshold, on these clips, is
-conservative by about a fifth: *G*\* overstates the rate the exact series needs.
+The rule's form stands (a goodput against the clip's exact bytes a second, no device table), and so does its threshold: counted
+from the first ask, the exact clip's stall-free start follows §1 on both sides of *G*\* (item 3, corrected).
 
 ## 4. The colour view's sizing (the same item's 6)
 
@@ -153,8 +162,10 @@ second), send the exact clip alone; below that, send the light preview first. I 
 through an emulated link at half, 0.8, 1.25 and 2 times that rate, five loads each, interleaved. Above the rate, the exact clip
 played at once from its first frame; the preview was only 30 to 60 ms quicker to a playable start and shows no exact frame, so
 sending the exact clip alone costs nothing that matters. At half the rate the exact clip would stall for 0.4 to 0.7 s in total, the
-preview for under 0.05 s, so the preview is needed there. The surprise: at 0.8 times the rate the exact clip still played almost
-without a stall, because our downloader asks several frames at once, so the clip is a little ahead by the time its first frame shows.
-The rule is right in shape and about a fifth too cautious on these short clips. It is measured on one computer, a clean link and
+preview for under 0.05 s, so the preview is needed there. At 0.8 times the rate the exact clip seemed to play almost without a stall after its first
+frame; the review showed why: our downloader asks about four frames at once, so they share the link and the first frame
+arrives later, about when the fourth would have. Counted from the moment the page asks, the clip is ready to play exactly when
+the simple theory says, no sooner; only the first picture came later, which hid part of the wait. So the rule's threshold is
+right, not too cautious (this page first said "about a fifth too cautious", which was wrong). It is measured on one computer, a clean link and
 three short grey liver clips, not on a phone or a breast clip. The colour half of the question was already answered by the colour
 rows: no archive clip is grey in disguise, and the half-resolution colour preview blurs marks, so colour clips stay exact-only.
