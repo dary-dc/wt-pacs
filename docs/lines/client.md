@@ -29,6 +29,13 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **`fill`, `cancel` and the generation deleted, as a probe** (2026-12-06, `claude/delete-fill-cancel` from
+  `claude/release-2026-12-04`, not merged: the owner decides, the client's API options read it). The product sends
+  neither; the tests, the viewer's check, the perf counts and seven lab pages drove the downloader with them and now
+  want. What broke and why: `docs/queue/DELETE-FILL-CANCEL.md` on `claude/work-ledger`. Two things the generation did
+  besides cancel: it dropped the index −1 failure after the start (now dropped by index, tested), and the decoders'
+  group chain keyed on it (now on the index alone). Next candidate it exposes: the transport's `endStream`, which
+  nothing in the product calls any more.
 * **The phone's screen, corrected with a hand on the phone** (2026-12-04, `claude/list-phone` on
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
   rules are in [`../../client/README.md`](../../client/README.md) §The viewer:
