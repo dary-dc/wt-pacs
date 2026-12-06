@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 14:47 UTC
-heartbeat: 2026-12-06 14:47 UTC
+heartbeat: 2026-12-06 14:50 UTC
 by: mNV61btg
-outputs: (pending)
+outputs: claude/work-ledger docs/queue/PACS-SYNC-MR2/ (protocol pre-registered)
 ## Resume
-Claimed 2026-12-06 14:47 UTC by a queue worker. Next: find M-R2's protocol in the pacs-sync documents, then run it in the cloud.
+Protocol pre-registered (2026-12-06 14:50 UTC). Next: fetch ct (lab/metadata-store/repetition/fetch.py OUT ct), build the parser (parser-output/build.sh DIR), write the trees, run docs/queue/PACS-SYNC-MR2/mr2.py.
 ## Result
