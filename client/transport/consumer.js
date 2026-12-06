@@ -30,7 +30,6 @@ export class DownloaderClient {
   #recycledAt = [];
   /** The frames the downloader's cache holds, by index, as it tells them: those an earlier visit left, then each kept or dropped. */
   kept = new Set();
-  #triggers = new AbortController();
   #ending = null;
   /** Per route, frames delivered `exact` true, false and unchecked. docs/adr/exactness-in-production.md */
   #exact = {};
@@ -43,13 +42,9 @@ export class DownloaderClient {
     this.#onFrame = opts.onFrame ?? (() => {});
     this.#onError = opts.onError ?? (() => {});
     this.#heldAcks = Boolean(opts.heldAcks);
-    // The worker's script is a seam: a page may boot it from a bundle or a blob. docs/ARCHITECTURE.md §The session open
-    // Given a port, the downloader is a page's own, linked to the view worker: docs/adr/frame-path.md §3, *Built*.
-    this.#worker = opts.port ?? new Worker(opts.worker ?? new URL("./downloader.js", import.meta.url), { type: "module" });
+    // The downloader is the page's, linked here by a port; the page sees its script fail. docs/adr/frame-path.md §3, *Built*
+    this.#worker = opts.port;
     this.#worker.onmessage = (e) => this.#fromDownloader(e.data);
-    // After `started` this rejects a settled promise, so a worker's later error changes nothing.
-    this.#worker.onerror = (e) => this.#rejectReady(new Error(`the downloader did not start: ${e.message || "its script did not load"}`));
-    this.#watchPage();
     this.#ready = new Promise((resolve, reject) => {
       this.#resolveReady = resolve;
       this.#rejectReady = reject;
@@ -57,16 +52,15 @@ export class DownloaderClient {
   }
 
   /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/adr/frame-path.md §3). */
-  static async connect(url, certHash, opts = {}) {
+  static async connect(url, certHash, opts) {
     refuseUnstartable(opts);
-    const { onFrame, onError, worker, port, heldAcks, dialled, ...config } = opts;
-    const c = new DownloaderClient({ onFrame, onError, worker, port, heldAcks });
+    const { onFrame, onError, port, heldAcks, dialled, ...config } = opts;
+    const c = new DownloaderClient({ onFrame, onError, port, heldAcks });
     try {
       if (!dialled) await startAndDial(c.#worker, url, certHash, config);
       await c.#ready;
     } catch (e) {
       // No client comes back to close, so what it started ends here.
-      c.#triggers.abort();
       c.#end(String(e?.message ?? e));
       throw e;
     }
@@ -208,7 +202,6 @@ export class DownloaderClient {
 
   close() {
     this.#closedReason ??= "closed by the consumer";
-    this.#triggers.abort();
     this.#worker.postMessage({ kind: "close" });
     this.#ending ??= setTimeout(() => this.#end("closed by the consumer"), CLOSE_DEADLINE_MS);
   }
@@ -224,10 +217,6 @@ export class DownloaderClient {
 
   check() {
     this.#worker.postMessage({ kind: "check" });
-  }
-
-  #watchPage() {
-    watchPage(() => this.check(), this.#triggers.signal);
   }
 }
 

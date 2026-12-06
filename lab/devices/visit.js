@@ -26,6 +26,7 @@ function fillAndAsk(arm, frames) {
       resolve({ fillMs: Math.max(...landed.values()) - issuedAt, askMs, wrong: bad });
     };
     DownloaderClient.connect(arm.wt_url, arm.cert_sha256, {
+      port: new Worker("/client/transport/downloader.js", { type: "module" }),
       decode: false,
       decoders: 0,
       onFrame: (f) => {
@@ -52,7 +53,7 @@ function fillAndAsk(arm, frames) {
 async function freshAsk(arm, frames) {
   const i = frames.length >> 1;
   const t0 = performance.now();
-  const client = await DownloaderClient.connect(arm.wt_url, arm.cert_sha256, { decode: false, decoders: 0, onFrame: () => {}, onError: () => {} });
+  const client = await DownloaderClient.connect(arm.wt_url, arm.cert_sha256, { port: new Worker("/client/transport/downloader.js", { type: "module" }), decode: false, decoders: 0, onFrame: () => {}, onError: () => {} });
   const dialMs = performance.now() - t0;
   const g = await client.requestFrame(i);
   const freshMs = performance.now() - t0;

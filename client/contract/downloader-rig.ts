@@ -54,6 +54,7 @@ function downloaderRig(DownloaderClient: DownloaderCtor, name: string, client: s
       handle = workerFake(ch);
       const route: Route = { onFrame: () => {}, onError: () => {} };
       const connect = DownloaderClient.connect("https://contract.invalid/", CERT, {
+        port: new Worker("/client/transport/downloader.js", { type: "module" }),
         decode: false,
         decoders: 0,
         // These clauses are the transport surface's; resumption is the downloader's own, and

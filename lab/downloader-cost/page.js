@@ -73,6 +73,7 @@ async function downloaderVariant(cfg, decode) {
   let deliver = () => {};
   let mediaReads;
   const c = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
+    port: new Worker("/client/transport/downloader.js", { type: "module" }),
     decode,
     decoders: decode ? DECODERS : 0,
     decoder: decode ? await chosenDecoder(q.get("decoder")) : undefined,

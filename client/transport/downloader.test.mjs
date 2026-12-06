@@ -398,7 +398,7 @@ async function aDeliveredFrameIsNotFailed() {
   const got = [];
   const failures = [];
   const c = await DownloaderClient.connect("https://x.invalid/", "ab", {
-    worker: "downloader", decoders: 1, perDecoder: 2, transport, decoderWorker: "x", survival: false,
+    port: new Worker("downloader"), decoders: 1, perDecoder: 2, transport, decoderWorker: "x", survival: false,
     onFrame: (f) => got.push(f.frameIndex), onError: (f) => failures.push(f),
   });
   c.fill([0, 1]);

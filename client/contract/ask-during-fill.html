@@ -85,6 +85,7 @@
         const got = [];
         let askP = null;
         const c = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
+          port: new Worker("/client/transport/downloader.js", { type: "module" }),
           decode: false,
           decoders: 0,
           transport: SESSIONS[carrier],

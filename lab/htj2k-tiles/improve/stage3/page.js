@@ -200,6 +200,7 @@ async function visit() {
   log("decoders up");
   const S = decode && strips(decode);
   const bandsClient = C.bands && await DownloaderClient.connect(C.bands.url, C.bands.hash, {
+    port: new Worker("/client/transport/downloader.js", { type: "module" }),
     decode: false, onFrame: (fr) => S.landed(fr.frameIndex, fr.bytes), onError: (e) => failures.push({ e: e.frameIndex, reason: e.reason }) });
   const askEntries = (list) => {
     counts.asks += list.length;
@@ -207,6 +208,7 @@ async function visit() {
   };
   log("bands client", Boolean(bandsClient));
   const exactClient = C.exact && await DownloaderClient.connect(C.exact.url, C.exact.hash, {
+    port: new Worker("/client/transport/downloader.js", { type: "module" }),
     decoders: 1, decoder: await built("openjph"), digests: C.exact.digests });
   const oqInfo = { exact: 0, inexact: 0, unchecked: 0, paths: {} };
   let oqClient = null;
@@ -226,6 +228,7 @@ async function visit() {
     const g = oqMeta.lossy?.g ?? 1;
     issuedAt = at();
     oqClient = await DownloaderClient.connect(C.oq.url, C.oq.hash, {
+      port: new Worker("/client/transport/downloader.js", { type: "module" }),
       decoder, digests: oqMeta.digests?.frames, ...(g > 1 && { groupLength: g, frameCount: C.N }),
       onFrame: (fr) => {
         counts.bytes += fr.info.wireBytes ?? 0;

@@ -83,6 +83,7 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
   const fake = workerFake(ch);
   const hold = decoderHold(ch);
   const connect = DownloaderClient.connect((opts.url ?? "https://contract.invalid/") as string, CERT, {
+    port: new Worker("/client/transport/downloader.js", { type: "module" }),
     decode: opts.decode ?? true,
     decoders: opts.decoders ?? 1,
     perDecoder: opts.perDecoder ?? 2,
@@ -2282,6 +2283,7 @@ async function framesWithNoDecoderLeftAreNamed(DownloaderClient: DownloaderCtor,
 /** An option that cannot cross to the worker fails `connect` by name; drive_page.cjs counts the worker it must not leave. */
 async function anOptionThatCannotBeClonedFailsConnect(DownloaderClient: DownloaderCtor, check: Check) {
   const outcome = await DownloaderClient.connect("https://contract.invalid/", CERT, {
+    port: new Worker("/client/transport/downloader.js", { type: "module" }),
     decode: false, decoders: 0, transport: "/client/contract/dist/fake-session.js", notCloneable: () => {},
   }).then((c) => (c.close(), "started"), (e: Error) => e.name);
   check(outcome === "DataCloneError", `connect: an option that cannot be cloned fails it (${outcome})`);
