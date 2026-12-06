@@ -1,12 +1,12 @@
 state: started
 started: 2026-12-06 12:12 UTC
-heartbeat: 2026-12-06 12:17 UTC
+heartbeat: 2026-12-06 12:39 UTC
 by: CtH4gUcT
-outputs: claude/link-record (from claude/telemetry-one-step 9e3e25166) at c40de9108, in progress
+outputs: claude/link-record (from claude/telemetry-one-step 9e3e25166) at a1c698473, in progress
 ## Resume
 
-2026-12-06 12:17 UTC: build and docs pushed (`c40de9108`: ADR §9, WIRE.md's query keys corrected, transport design's controller line).
-Mutants: `visit_of` without the hex check and without the UUID filter each fail `a_visit_is_taken_only_as_a_uuid`; `dialUrl`
-always naming the visit and naming it after `?` each fail the page test. Next: the gate's prerequisites (wasm-pack, the WASM
-client, the venv; `/tmp/claude-0/prereq.sh`), `scripts/gate.sh --quick` (the contract's re-dial check), an end-to-end check of
-`visit=` in `session path` and the path rows, then done and LINK-RECORD-REVIEW appended.
+2026-12-06 12:39 UTC: `a1c698473` pushed: `lab/visit-report/check.mjs` reads the server's `session path` line, and the address's visit is
+on it (ok, 3 earlier sessions unnamed; nginx installed by apt; rows `lab/visit-report/rows/check-1206-link-record*.txt`);
+the page dialling without `dialUrl` fails it. Running: `PYTHON=.venv/bin/python scripts/gate.sh --quick` (prerequisites built
+in this container). If lost: rebuild them (README §Prerequisites; `apt-get install nginx`), rerun the gate, then done and
+LINK-RECORD-REVIEW appended.
