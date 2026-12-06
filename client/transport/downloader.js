@@ -143,8 +143,8 @@ function wholeGroups(indices) {
   return out;
 }
 
-/** A decoder still owed the next frame of its group takes no other keyframe. */
-const holdsAGroup = (d) => d.next !== null && !isKey(d.next) && records.has(d.next);
+/** A decoder still owed the next frame of its group takes no other keyframe: a frame the want holds is owed with no record, an ended run's. */
+const holdsAGroup = (d) => d.next !== null && !isKey(d.next) && (records.has(d.next) || order.has(d.next));
 
 /** A keyframe to the least busy free decoder; any other frame only to the one that took the frame before it. */
 function decoderFor(index) {
