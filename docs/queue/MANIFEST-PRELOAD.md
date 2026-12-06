@@ -1,7 +1,11 @@
 state: started
 started: 2026-12-06 14:21 UTC
-heartbeat: 2026-12-06 14:21 UTC
+heartbeat: 2026-12-06 14:26 UTC
 by: dsYQUz3a
-outputs: (none yet)
+outputs: claude/manifest-preload f02a92a84 (from claude/release-2026-12-07 972b5fe3b): docs/client/evidence/manifest-preload.md (theory, the cell pre-registered), lab/page-open/manifest-preload.mjs
 ## Resume
-Claimed 2026-12-06 14:21 UTC. Next: read the brief (Amendment 4's later list, section 5 item 6) and its source, then the theory.
+2026-12-06 14:26 UTC: theory written and the cell pre-registered on claude/manifest-preload f02a92a84 (the evidence file's §1-§3). The source of "section 5 item 6" is
+claude/reviews-2026-11-28:docs/reviews-2026-11-27.md §5 item 6 and DIAL-BEFORE-PAIR-MEASURE's m1. Next: the builds (BUILD=<scratch>/build
+ingest/tools.sh; cargo build -p series-server -p pack-series; apt nginx; a venv with ingest/requirements.txt), then the run as §3 says
+(12 rounds, then MUTANT=1 8 rounds), rows to lab/page-open/rows/manifest-preload-1206*.jsonl, results in §4; if it saves, the line in
+client/viewer/index.html, list.test.mjs still green, the gate; a draft PR into claude/release-2026-12-07's successor per the brief (a draft PR if it wins).
