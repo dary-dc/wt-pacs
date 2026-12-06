@@ -299,7 +299,8 @@ contract ([`../lines/codecs.md`](../lines/codecs.md)); the reviews' and proposal
 under (the synthesized 2D picture of each DBT view, a 2D mammogram) is half the pictures of a DBT exam: proposed, its
 exact frame alone, whole, and no AV1 view; an exact level picture first is measured at level 2 (`ffdm_d`) and, 2026-12-06,
 at level 1, the level a phone's device pixels need: 26.6 % of the bytes, the picture 2.3–2.9× sooner than the whole frame
-on 5–50 Mbit/s cloud links, short of its prediction by delivery order (§11 there). Ultrasound
+on 5–50 Mbit/s cloud links, short of its prediction by a fixed cost the whole frame pays too and, at 5 Mbit/s,
+by 0.4 s whose cause is not measured (§11 there). Ultrasound
 stills are a stack of exact frames once the ingest admits a real series (mixed sizes, a clip among stills, a lossy
 source: refused today). Over 12 bits waits with tiles (2026-10-10). A frame larger than the device's largest texture
 is refused by name, the canvas cleared (*corrected 2026-12-01*: it painted nothing and said nothing;

@@ -467,14 +467,19 @@ Prediction 25.8–29.0 %: **not refuted**.
 | 20 | 2 052 [2 021–2 096] | 774 [748–782] | ×0.363 [0.351–0.372] | ×0.98 | 0.52–0.59 s |
 | 50 | 1 060 [1 031–1 101] | 464 [455–476] | ×0.418 [0.404–0.431] | ×0.99 | 0.22–0.26 s |
 
-L's first picture, **refuted as stated**: ×0.344 at 5 Mbit/s, outside ×0.26–0.29. W fits its own wire and decode
-(D: 6.85 s of bytes + 0.04 + about 0.1 = 6.99 s, measured 7.20). L does not: D gives 1.82 + 0.04 + 0.03 = 1.89 s
-(×0.26), measured 2.50. **Why (T, not measured):** the fill asks the prefix and the rest together and the server
-sends both streams at once, so the rest's bytes share the link before the prefix completes. Two rows agree with it
-(M): the excess is the same with four views (2 507 ms) as with one, so it is not other frames' prefixes; and it grows
-in bytes with the rate (0.38 MB at 5, 0.62 at 20, 1.3 at 50, D), as a window that opens with the rate would. No
-per-stream byte trace was taken. What would settle it: the same cell with the rest asked once its prefix has landed;
-predicted ×0.26–0.27 (D).
+L's first picture, **refuted as stated**: ×0.344 at 5 Mbit/s, outside ×0.26–0.29. *Corrected 2026-12-06 by its review:*
+the prediction left out a cost both arms pay. W is 0.21, 0.20 and 0.23 s over its own wire and decode at 5, 20 and
+50 Mbit/s (D: 6.85 s of bytes + 0.04 + about 0.1 = 6.99 s at 5, measured 7.20; per row, M: its bytes land 0.13–0.18 s
+after wire and round trip, and it decodes in 0.15–0.17 s, not 0.1). L is 0.61, 0.25 and 0.21 s over its own (D: 1.82 +
+0.04 + 0.03 = 1.89 s at 5, measured 2.50). Net of W's excess, L's is **about +0.4 s at 5 Mbit/s** and within ±0.05 s
+at 20 and 50 (D): with W's cost in it, the prediction reads ×0.29, ×0.34 and ×0.44 against ×0.344, ×0.363 and ×0.418
+measured. **Why the 0.4 s at 5 Mbit/s (T, not measured):** the fill asks the prefix and the rest together and the server
+sends both streams at once, so some of the rest's bytes share the link before the prefix completes. One row agrees (M):
+the excess is the same with four views (2 507 ms) as with one, so it is not other frames' prefixes. Nothing says why
+it shows at 5 Mbit/s alone: a window that opens with the rate predicts more at 50, where there is none; a queue
+deepest on the slowest link fits, and is not measured either. No per-stream byte trace was taken. What would settle
+it: the same cell with the rest asked once its prefix has landed, and a byte trace per stream; predicted ×0.29 at
+5 Mbit/s if delivery order is the cause (D, W's fixed cost kept).
 
 **The four views, one fill** (prefixes first, then rests): first picture ×0.344 / ×0.355 / ×0.394 of W's at 5 / 20 / 50
 Mbit/s; **all four views on screen at ×0.27 / ×0.28 / ×0.31 of W's whole fill** (8.4 s against 31.5 s at 5 Mbit/s;
@@ -490,7 +495,8 @@ refused by the GL (`INVALID_VALUE`), which the painter now refuses by name befor
 
 **What it changes.** Item 2 of the `non-cine-series` page: an exact level-1 picture of one 70 µm frame comes 2.9×
 sooner than the whole frame at 5 Mbit/s, 2.7× at 20, 2.3× at 50, and the exact frame no later; §6's "a confirmed L at
-×0.26–0.29" is not met as stated, short by delivery order, not by the level. Today's client has no path for it (the
+×0.26–0.29" is not met as stated: short at every rate by a fixed cost of about 0.2 s the whole frame pays too,
+and at 5 Mbit/s by about 0.4 s more whose cause is not measured (delivery order is the candidate); not by the level. Today's client has no path for it (the
 layer preview is removed), so the question stays `exact-frame-layout.md` item 5's and the owner's; nothing is adopted.
 
 **Scope.** One earlier 70 µm detector's four views, version 2's pixels; no 50 µm frame; a 4-core x86 cloud host without
