@@ -413,7 +413,7 @@ function askOnce() {
   if (visit.asked || visit.by === "address") return;
   visit.asked = true;
   offered().then((yes) => {
-    if (!yes || visit.by === "address") return;
+    if (!yes) return;
     const chosen = choice();
     if (chosen === null) askEl.hidden = false;
     else sending(chosen);

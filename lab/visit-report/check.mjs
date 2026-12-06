@@ -141,9 +141,12 @@ const [file] = await Promise.all([tab.waitForEvent("download"), tab.click("#repo
 const saved = readFileSync(await file.path(), "utf8");
 const mine = JSON.parse(saved);
 say(mine.schema === 3 && mine.view?.held === N && saved.includes('\n  "series"'), `the button saves the visit's report, indented: ${file.suggestedFilename()}`);
+// A remembered choice may send once more as the fill ends; the abuse below counts from the first visit's line alone.
+const sentBy3 = log().length;
 await tab.locator("#sending input").uncheck();
-await leave(tab, 2);
-say(log().length === 1, `turned off, nothing more is sent: ${log().length} lines`);
+await leave(tab, sentBy3 + 1);
+say(log().length === sentBy3, `turned off, nothing more is sent: ${log().length - sentBy3} lines`);
+writeFileSync(`${T}/reports/visits.log`, `${lines[0]}\n`);
 const addressed = readFileSync(`${T}/access.log`, "utf8").split("\n").filter((l) => / \/visit-report[ ?]/.test(l));
 say(!addressed.length, `no report request reaches the address-keeping log: ${addressed.slice(0, 2)}`);
 

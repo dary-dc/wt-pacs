@@ -1,4 +1,4 @@
-# lab/visit-report/check.mjs at TELEMETRY-ONE-STEP, 2026-12-06 00:46 UTC; nginx version: nginx/1.24.0 (Ubuntu); headless Chromium (playwright's); one cloud container, 4 cores, loopback; a synthetic series of 24 copies of the contract's 16-bit grey frame
+# lab/visit-report/check.mjs at TELEMETRY-ONE-STEP, 2026-12-06 00:52 UTC; nginx version: nginx/1.24.0 (Ubuntu); headless Chromium (playwright's); one cloud container, 4 cores, loopback; a synthetic series of 24 copies of the contract's 16-bit grey frame
 ok: a host that keeps reports asks, once the first picture is up
 ok: the toggle waits for the choice
 ok: unchosen, a visit sends nothing: 0 lines
@@ -7,18 +7,18 @@ ok: chosen: the question goes, the toggle shows send on
 ok: sent once on leaving: 1 lines
 ok: the line is its time and the report: at,report
 ok: the report counts the visit: {"received":24,"exact":24,"inexact":0,"unchecked":0,"routes":{"htj2k":24}}
-ok: times, the view's counts and the device: first 142 ms, first exact 142 ms, fill 150 ms, view {"at":7732,"held":24,"window":24,"decodedAhead":23,"cached":0,"cachedAhead":0,"fromCache":24,"downloadMs":null,"decodeMs":{"view":null,"level":null,"exact":3.6875101725260415},"paintMs":31.400000000023283,"bytes":0,"rttMs":null,"packetsLost":null,"packetsSent":null}
-ok: every slice viewable at 150 ms, exact at 150 ms; decode by kind {"view":null,"level":null,"exact":3.6875101725260415}
+ok: times, the view's counts and the device: first 158 ms, first exact 158 ms, fill 159 ms, view {"at":7728,"held":24,"window":24,"decodedAhead":23,"cached":0,"cachedAhead":0,"fromCache":24,"downloadMs":null,"decodeMs":{"view":null,"level":null,"exact":3.2494405110677085},"paintMs":37.86499999999069,"bytes":0,"rttMs":null,"packetsLost":null,"packetsSent":null}
+ok: every slice viewable at 159 ms, exact at 159 ms; decode by kind {"view":null,"level":null,"exact":3.2494405110677085}
 ok: the line holds no 127.0.0.1
 ok: the line holds no grey
-ok: the line holds no 331c3d94eb3fd34bc4757ec5
-ok: the line holds no https://127.0.0.1:35275/
+ok: the line holds no 6fa967e6a4640e364f9f3051
+ok: the line holds no https://127.0.0.1:57155/
 ok: the line holds no HeadlessChrome
 ok: the line holds no SwiftShader
-a report's line: 1052 bytes
+a report's line: 1051 bytes
 ok: the choice is remembered on the device
-ok: the button saves the visit's report, indented: telemetry-1c95f8c6-0930-4731-a1cd-1bfa7a8e4c0f.json
-ok: turned off, nothing more is sent: 1 lines
+ok: the button saves the visit's report, indented: telemetry-04671dfa-1334-4cc6-acad-ff7096de004d.json
+ok: turned off, nothing more is sent: 0 lines
 ok: no report request reaches the address-keeping log: 
 ok: a body over 4 KiB is refused
 ok: and not kept
@@ -38,7 +38,7 @@ ok: 30 s later, 30 more from new addresses: 3 kept, the host's 6 a minute
 the worst case a day, derived: 6 lines a minute of 8228 bytes, 71.1 MB
 ok: ?telemetry=1: no question, the panel shown, the toggle on
 ok: sent once as the fill ended, the page still visible: 1 lines
-ok: the fill's report has the delivery's times: fill 155 ms, every slice viewable 155 ms, exact 155 ms
+ok: the fill's report has the delivery's times: fill 158 ms, every slice viewable 158 ms, exact 158 ms
 ok: the panel shows the counts it sends
 ok: and once more at the hide
 ok: the address kept no choice: the next visit without it asks
@@ -46,5 +46,4 @@ ok: and shows no panel
 ok: a host without VISIT_REPORTS answers 404
 ok: and its page shows no choice
 ok: the button saves the report all the same
-visit report check: ok
-exit 0
+telemetry check: ok

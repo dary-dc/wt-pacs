@@ -29,6 +29,17 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **Telemetry, one thing in one step** (2026-12-06, TELEMETRY-ONE-STEP, `claude/telemetry-one-step` from
+  `claude/release-2026-12-04`; for the release after, not merged, its review owed). The metrics panel and the visit report are
+  *telemetry*: `?telemetry=1` (the list's box too) shows the panel and sends the report with no question, the kept choice untouched;
+  without it a person's *Send* sends, kept, no panel. One poll a second feeds both (the report's 5 s poll deleted); one more send as
+  the fill ends. The report (schema 3) adds who turned it on, the fill's frames (equal to the series': the whole series loaded), when
+  every slice was first viewable and first exact, and the decode time by kind. Removed: `?metrics=1`, `pollMetrics`, `pollReport`, the
+  one decode mean. Checked: unit tests, 11 new mutants killed (`lab/visit-report/mut.sh`), the telemetry check 45 of 45 through nginx
+  (`lab/visit-report/rows/check-1206-telemetry.txt`; one cloud host, headless Chromium, loopback, 24 grey frames: no phone, no real
+  link). Not timed against its parent: the panel's poll was a tie before, the report's poll moved from 5 s to 1 s (owed). What a send
+  at a hide misses: [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md) §8.
+
 * **The phone's screen, corrected with a hand on the phone** (2026-12-04, `claude/list-phone` on
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
   rules are in [`../../client/README.md`](../../client/README.md) §The viewer:
