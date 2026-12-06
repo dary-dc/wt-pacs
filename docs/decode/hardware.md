@@ -38,6 +38,10 @@ hardware frame at a view's size (the phone ran 256 × 256 only).
 Verdict (§21): **discard for V0, recommended**; the 1 024 levels the S23 kept are WebGL2's GPU copy of a hardware frame into a
 half-float texture, inexact, one phone; §20.5's cell stays written as evidence.
 
+**A frame's cost split** (§22, 2026-12-06): theory and a pre-registered phone protocol with its tool, not run on a phone. From
+Chromium 157's sources, a hardware frame copies only coded bytes before `output` and crosses two process hops; its decoded
+pixels are copied or drawn only by the page's use of it, whose first use waits up to 5 ms for the surface.
+
 *Queue row 161, HWDECODE, 2026-10-13. Theory only: nothing built or run, no device touched. One question: **which
 hardware decode paths can serve the diagnostic viewer?** Every choice stays the owner's.*
 
