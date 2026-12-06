@@ -1,0 +1,16 @@
+form             colorSpace                                                                       [96, 160, 192, 224, 235, 255]
+g-full           {"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"} [96, 160, 193, 224, 235, 255]
+g-full-unsig     {"fullRange": false, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"} [93, 168, 206, 242, 255, 255]
+g-400            {"fullRange": false, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"} [93, 168, 206, 242, 255, 255]
+g-full-nocolr    {"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"} [96, 160, 193, 224, 235, 255]
+g-unsig-colr     {"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"} [96, 160, 193, 224, 235, 255]
+g-400-colr       {"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"} [96, 160, 193, 224, 235, 255]
+g-full-colrtv    {"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"} [96, 160, 193, 224, 235, 255]
+form             colorSpace                                                                       [96, 160, 192, 224, 235, 255]
+g-full           {"primaries": null, "transfer": null, "matrix": null, "fullRange": null}         [93, 168, 206, 242, 255, 255]
+g-full-unsig     {"primaries": null, "transfer": null, "matrix": null, "fullRange": null}         [93, 168, 206, 242, 255, 255]
+g-400 missing
+g-full-nocolr    {"primaries": null, "transfer": null, "matrix": null, "fullRange": null}         [93, 168, 206, 242, 255, 255]
+g-unsig-colr     {"primaries": null, "transfer": null, "matrix": null, "fullRange": null}         [93, 168, 206, 242, 255, 255]
+g-400-colr missing
+g-full-colrtv    {"primaries": null, "transfer": null, "matrix": null, "fullRange": null}         [93, 168, 206, 242, 255, 255]

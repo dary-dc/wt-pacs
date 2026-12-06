@@ -40,9 +40,11 @@ measured, and every result names its fixtures.
   `lab/element/fmp4/` holds the writer protocol B's page can reuse.
   *2026-12-06 (the element's colour, measured, headless Chromium 158 and Firefox 155, software, `uscine_crc1`, `usrgb_crc`,
   `usrgb_apollo`):* the element's decode equals dav1d's; its conversion matches our painted exact frame only when the range is read
-  right: limited range in both engines, full range only with a colour description in Chromium, never in Firefox; the product's 4:0:0
-  form is stretched (up to 22 codes) or refused. 4:2:0 colour changes coloured marks visibly on the swap (p99 ΔE00 13-20); 4:4:4
-  within 2 codes, Chromium only. Our grey paint adds one code from the series' window
+  right: limited range in both engines; full range in Chromium with either a colour description or a full-range MP4 `colr` box, never
+  in Firefox; the product's 4:0:0 form as written is stretched (up to 22 codes) in Chromium and refused by Firefox, and plays right in
+  Chromium with a `colr` box added at the mux (*corrected 2026-12-06 by the review; was:* "full range only with a colour description
+  in Chromium"). 4:2:0 colour changes coloured marks visibly on the swap (p99 ΔE00 13-20); 4:4:4
+  within 2 codes, nearly all our own 8-bit YCbCr rounding, Chromium only. Our grey paint adds one code from the series' window
   ([`../video-containers/evidence/element-colour-match.md`](../video-containers/evidence/element-colour-match.md)).
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
