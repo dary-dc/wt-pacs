@@ -24,8 +24,9 @@ running are stalled and resumed by the procedure (FULL-SCREEN-CHECK-FIX first, M
 21's rows (LOSSLESS-BACK-M2, PHONE-SCREEN-DEFECTS, FRAME-PACK-DEFAULT, PR450-OPEN-POINTS, then RELEASE-1207 gathering the reviewed
 branches for the release after); `docs/queue-2026-12-05.md`; Amendment 5's rows.
 
-**Five queue workers** since 12-05 23:45 (minutes 5, 15, 25, 35, 45; D `trig_01CpA9SUS9qTvrEeUHL845RT`, E
-`trig_01R63jZZatN64Lxyqb75JRi2`, the same prompt as A to C): the procedure's cap of six running rows holds.
+**Ten queue workers** (Amendment 23), the same prompt as A to C: A :05, B :25, C :45, D :15 `trig_01CpA9SUS9qTvrEeUHL845RT`, E :35
+`trig_01R63jZZatN64Lxyqb75JRi2`, F :09 (asked :00, the server set :09) `trig_01K4A3nYV1ucabarPUXYcjrA`, G :10 `trig_01LVEk2dtWBQX1UrCfbiT9LP`, H :20
+`trig_012E8sJTQ3XcTCCDBiqY8CNr`, I :30 `trig_01J17xCugQPUkyZwnLyLrWQ2`, J :40 `trig_01UA3zvHvmbUvcLfcdwgYtAF`; the cap of running rows is twelve.
 
 **The week toward V0** (Amendment 22): a transport-optimized stable release, the owner learning the client's two APIs with a
 search for simplifications, AV1 for ultrasound with element playback. Inputs `docs/queue/V0-INVENTORY.md`; 24 rows, the local ones
