@@ -78,19 +78,20 @@ function overLimit(l) {
 }
 
 if (mode === "check") {
-  const want = ALL.filter((c) => !zoom1 || c.exact);
+  const want = ALL.filter((c) => !zoom1 || c.exact || c.edge);
   let bad = 0;
   for (const dpr of [1, 2]) {
-    const { renderer, out } = await run(dpr, want);
+    const { renderer, out } = await run(dpr, want.filter((c) => !c.dpr || c.dpr === dpr));
     console.log(`renderer ${renderer}, DPR ${dpr}`);
     for (const r of out) {
-      const failed = r.error || (r.exact && r.worst > 0);
+      const failed = r.error || (r.exact && r.worst > 0) || (r.edge && r.coverage > 0);
       bad += failed ? 1 : 0;
-      const what = r.error ? `ERROR ${r.error}` : `max |Δ| ${r.worst}, ${(100 * r.differ / r.samples).toFixed(2)} % of samples differ`;
-      console.log(`  ${failed ? "FAIL" : r.exact ? "ok  " : "    "} ${r.name.padEnd(26)} ${r.exact ? "exact" : "fractional, reported"}  ${what}`);
+      const what = r.error ? `ERROR ${r.error}` : `max |Δ| ${r.worst}, ${(100 * r.differ / r.samples).toFixed(2)} % of samples differ` +
+        (r.edge ? `; ${r.coverage} pixels covered unlike the reference` : "");
+      console.log(`  ${failed ? "FAIL" : r.exact || r.edge ? "ok  " : "    "} ${r.name.padEnd(30)} ${r.exact ? "exact" : r.edge ? "edge " : "fractional, reported"}  ${what}`);
     }
   }
-  console.log(bad ? `NOT EQUAL: ${bad} cells` : "every 1:1 whole-pixel cell equals the reference to the code");
+  console.log(bad ? `NOT EQUAL: ${bad} cells` : "every 1:1 whole-pixel cell equals the reference to the code; every edge cell covers its pixels");
   const limit = await run(1, [], {}, "limits");
   const wrong = overLimit(limit);
   for (const w of wrong) console.log(`  FAIL ${w}`);

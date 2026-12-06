@@ -7,13 +7,14 @@ import { createHash } from "node:crypto";
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.resolve(HERE, "../..");
 
-/** Odd width, not square, RGB, 8 and 16 bits, signed CT and signed 8-bit; the last two only for timing. */
+/** Odd width, not square, RGB, 8 and 16 bits, signed CT and signed 8-bit; a frame bright to its border for the edge cells; the last two only for timing. */
 export const SETS = {
   grey8: { width: 64, height: 64, components: 1, bits: 8, signed: false, maxval: 255, mode: "field" },
   rgb8: { width: 61, height: 40, components: 3, bits: 8, signed: false, maxval: 255, mode: "cine" },
   u16: { width: 80, height: 48, components: 1, bits: 16, signed: false, maxval: 65535, mode: "field" },
   ct12s: { width: 64, height: 64, components: 1, bits: 12, signed: true, maxval: 4095, mode: "ct" },
   s8: { width: 64, height: 64, components: 1, bits: 8, signed: true, maxval: 255, mode: "ct" },
+  edge8: { width: 40, height: 24, components: 1, bits: 8, signed: false, mode: "bright" },
   ct512: { width: 512, height: 512, components: 1, bits: 12, signed: true, maxval: 4095, mode: "ct", timing: true },
   big16: { width: 4096, height: 3072, components: 1, bits: 16, signed: false, maxval: 65535, mode: "ct", timing: true },
 };
@@ -29,6 +30,12 @@ export function make(name, s) {
   const stats = path.join(FRAMES, `${name}.json`);
   if (fs.existsSync(out) && fs.existsSync(stats)) return JSON.parse(fs.readFileSync(stats, "utf8"));
   fs.mkdirSync(FRAMES, { recursive: true });
+  if (s.mode === "bright") {
+    const bytes = Uint8Array.from({ length: s.width * s.height }, (_, i) => 120 + (((i % s.width) * 7 + Math.floor(i / s.width) * 13) % 120));
+    fs.writeFileSync(out, bytes);
+    fs.writeFileSync(stats, "{}");
+    return {};
+  }
   const pnm = path.join(FRAMES, `${name}.${s.components === 1 ? "pgm" : "ppm"}`);
   execFileSync(PY, [path.join(ROOT, "lab/scripts/gen_frame_pnm.py"), pnm, s.width, s.height, s.components, s.maxval, 0, 1, s.mode].map(String));
   const raw = fs.readFileSync(pnm);
@@ -60,6 +67,7 @@ export function make(name, s) {
 /** Every cell for one set; `exact` cells are 1:1 on whole device pixels and must equal the reference to the code. */
 export function cells(name, s, st) {
   const spec = { width: s.width, height: s.height, components: s.components, bits: s.bits, signed: s.signed };
+  if (s.mode === "bright") return edgeCells(name, spec);
   const rgb = s.components === 3;
   const c = st.p50;
   const w = Math.max(2, st.p90 - st.p10);
@@ -93,5 +101,31 @@ export function cells(name, s, st) {
   for (const [wn, d] of Object.entries(windows)) out.push({ name: `${name} ${wn} 1:1`, set: name, spec, exact: true, display: { ...d, view: one } });
   for (const [vn, v] of Object.entries(views)) if (vn !== "1:1") out.push({ name: `${name} ${vn}`, set: name, spec, exact: true, display: { ...base, view: v } });
   for (const [vn, v] of Object.entries(fractional)) out.push({ name: `${name} ${vn}`, set: name, spec, exact: false, display: { ...base, view: v } });
+  return out;
+}
+
+/**
+ * Edges on device-pixel centres, where the rasteriser's tie rule would decide a whole row or column; `edge` cells must
+ * cover exactly the reference's pixels. A pan in device px is one cell a DPR. client/paint/README.md §What is proved
+ */
+function edgeCells(name, spec) {
+  // 85/80 makes the 40 × 24 frame 42.5 × 25.5: the bottom and right edges on centres, as the viewer's fit can.
+  const zoom = 85 / 80;
+  const out = [];
+  for (const rotate of [0, 90, 180, 270]) {
+    for (const flipH of [false, true]) {
+      const turn = { fit: false, zoom: 1, rotate, flipH };
+      const tag = `r${rotate}${flipH ? "H" : ""}`;
+      const add = (kind, view, dpr) => out.push({ name: `${name} ${kind} ${tag}`, set: name, spec, exact: false, edge: true, dpr,
+        display: { voi: { center: 128, width: 256, function: "LINEAR" }, view: { ...turn, ...view } } });
+      add("whole", {});
+      add(`zoom ${zoom}`, { zoom });
+      for (const dpr of [1, 2]) {
+        add(`y on centre@${dpr}`, { panY: 0.5 / dpr }, dpr);
+        add(`x on centre@${dpr}`, { panX: 0.5 / dpr }, dpr);
+        add(`off centre@${dpr}`, { panX: 0.25 / dpr, panY: 0.25 / dpr }, dpr);
+      }
+    }
+  }
   return out;
 }

@@ -7,6 +7,7 @@
 // Driven by client/paint/check.mjs: paints each cell it is given and compares it with the CPU reference.
 import { Painter } from "./painter.js";
 import { paintReference } from "./reference.js";
+import { compare } from "./compare.js";
 
 const frames = new Map();
 async function frame(set, spec) {
@@ -33,7 +34,7 @@ function fresh(css) {
   return painter.renderer;
 }
 
-/** Each cell painted and read back, against the reference: the largest |Δ| and how many samples differ. */
+/** Each cell painted and read back, against the reference (`compare`). */
 globalThis.check = async (cells, css) => {
   const renderer = await fresh(css);
   const out = [];
@@ -43,16 +44,9 @@ globalThis.check = async (cells, css) => {
       const { pixels } = await painter.paint(f, cell.display, { read: true });
       const dpr = devicePixelRatio;
       const ref = paintReference({ ...f, samples }, cell.display, Math.round(css.w * dpr), Math.round(css.h * dpr), dpr);
-      let worst = 0;
-      let differ = 0;
-      for (let i = 0; i < ref.length; i++) {
-        const d = Math.abs(ref[i] - pixels[i]);
-        if (d) differ++;
-        if (d > worst) worst = d;
-      }
-      out.push({ name: cell.name, exact: cell.exact, worst, differ, samples: ref.length });
+      out.push({ name: cell.name, exact: cell.exact, edge: cell.edge, ...compare(ref, pixels, cell.edge) });
     } catch (e) {
-      out.push({ name: cell.name, exact: cell.exact, error: e.message });
+      out.push({ name: cell.name, exact: cell.exact, edge: cell.edge, error: e.message });
     }
   }
   return { renderer, out };
