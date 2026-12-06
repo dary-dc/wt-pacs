@@ -41,6 +41,44 @@ in 4:2:0; and a lossy 4:2:0 stream can predict chroma from luma, so its decoded 
 fail. The view coded today is 4:0:0, which the S23's hardware refused at flush (**measured**): both other paths need a
 4:2:0 form, which the ingest writes for lossless only (`--grey8 420`).
 
+**When the browser draws the frame** (added 2026-12-06): a decoded `VideoFrame` handed to the engine to draw, against our
+painter (`copyTo` → the planes → `R16UI` or `R8UI` texture → the VOI table, `client/paint/paint-worker.js`). Two uses: the
+ultrasound clip (8-bit, element playback approved) and the DBT view (10-bit grey, a preview under window and level; never the
+exact form). **Measured** rows are from `lab/element/drawn.mjs` (headless Chromium 158, software decode, SwiftShader; grey ramps
+holding every 8- and 10-bit level, full range signalled, lossless AV1, 4:2:0 neutral chroma and 4:0:0, 16 frames each;
+[rows](../../lab/element/rows/drawn-2026-12-06/)); nothing here is a phone's, and no hardware frame was drawn.
+
+| | our painter (today) | 2D canvas `drawImage` | WebGL2 `texImage2D` into our shader | WebGPU `importExternalTexture` | the video element |
+| --- | --- | --- | --- | --- | --- |
+| grey levels kept, 8-bit | 256 of 256, exact | 256 of 256, R = Y on every pixel of 16 frames, 4:2:0 and 4:0:0 (**measured**) | the same into `RGBA8`, `RGBA16F` and `RGBA32F` (**measured**) | not measured: SwiftShader refused the import ("Failed to import texture from video") | the same, read by `drawImage` of the paused video (**measured**, 3 frames a form; what the compositor paints is not read) |
+| grey levels kept, 10-bit (the DBT view) | 1 024 of 1 024, exact | **256 of 1 024**, a float16 canvas too; each read within 1 of the 8-bit rounding (1 022 of 1 024 equal to it) (**measured**) | **256 of 1 024**, float textures too: the engine converts to 8 bits before the upload (**measured**) | unknown: the planes and the conversion are the implementation's (§3); the only drawn path that could keep more | **256 of 1 024** (**measured**, as for 8-bit) |
+| window and level | full depth, a table lookup | 8 bits on the CPU (`getImageData`) or `ctx.filter` | 8 bits, our shader over the converted RGB | our shader, a second painter (WebGPU, not WebGL2) | a linear filter only (`brightness()` then `contrast()`: any slope with an intercept ≤ 0.5, **derived** from §3's definitions), in sRGB |
+| for the DBT view, a narrow window | every source level its own grey | a window *w* source levels wide shows about *w*/4 greys (**derived** from the 256 levels) | the same | unknown | the same |
+| a check of what is painted | the digest, every frame | grey: R = Y read back, one readback a check (`getImageData`, which waits for the draw: **theory**) | the same with `readPixels` | grey, through a copy to a buffer | none on screen; `drawImage` of the paused video only |
+| overlay, zoom and pan | ours | ours, `drawImage`'s rectangle | ours, unchanged | ours, rewritten in WGSL | a canvas above the video, following the element's box and its CSS transform (**theory**) |
+| the swap to the exact frame | replaces the view's frame | ours, in the same canvas | ours, unchanged | ours, a second texture path | §2's rules (`us-element-exact.md`) |
+| cine clock, step back | the view worker's; one decode from the key frame | the same | the same | the same | the element's; `currentTime` (above) |
+| copies a frame | `copyTo` to JS memory, the pack, the upload (`texSubImage2D`) | none in JS; the engine converts and draws (on the GPU for a GPU frame: **theory**) | none in JS; the engine's upload or GPU copy (**theory**) | none required: "can be implemented without creating a copy" (§3) | none in JS; the compositor |
+| what a `VideoFrame` holds | nothing: closed after `copyTo` | nothing, if closed after the draw | the same | the frame stays open while sampled: the texture expires only when it is closed (§3) | the engine's |
+
+Frames held open: 512 outputs of the software decoder held unclosed, no stall, every clip (**measured**, frames of 1024 × 64,
+far smaller than a clip's); the stall the standard warns of (§3) is a pool's, so a hardware decoder's limit, **theory** until a
+phone holds frames. So any design that keeps a cine as open `VideoFrame`s (WebGPU's external textures need them open) must be
+checked on the phone; the 2D canvas and WebGL2 paths close each frame after its draw, as `copyTo` does today.
+
+**Worth a phone arm, ranked** (**theory** for the order; each with what decides it):
+
+1. **WebGL2 `texImage2D` of the `VideoFrame`, ultrasound 8-bit 4:2:0**: keeps our paint, overlay, clock and swap; removes the
+   `copyTo`, the pack and the upload from the page's work; the grey check stays possible. Decided by protocol A's neighbour
+   drawn this way beside its `copyTo` form: the page's CPU time a frame, late frames, PSS, and R = Y on the phone's hardware
+   frames by one readback a frame (US-PROTOCOL-COPIES).
+2. **The video element**, ultrasound: the fewest copies, no check. Protocol B as written, with CPU and memory columns.
+3. **WebGPU's external texture**, first as a probe, not an arm: `drawn.mjs`'s 10-bit ramp on the phone. More than 256 levels
+   kept would make it the only drawn path fit for the DBT view; 256 or fewer, and it brings nothing WebGL2 does not.
+4. **The 2D canvas**: nothing over WebGL2 and window and level on the CPU; no arm.
+
+For the DBT view no drawn path measured here keeps its 10 bits, so it stays on `copyTo` unless item 3 shows otherwise.
+
 ## 3. The standards, at their sources
 
 * MSE byte streams: "audio/mp4 video/mp4 ISO BMFF Byte Stream Format" and "audio/webm video/webm WebM Byte Stream Format"
@@ -62,6 +100,26 @@ fail. The view coded today is 4:0:0, which the S23's hardware refused at flush (
   (https://w3c.github.io/media-capabilities/); `prefer-hardware` "Indicates that the User Agent SHOULD prefer hardware
   acceleration. User Agents may ignore this value for any reason." (https://w3c.github.io/webcodecs/). So the device log is
   the proof, on both paths.
+* Drawing a `VideoFrame`: "NOTE: VideoFrame is a CanvasImageSource. A VideoFrame can be passed to any method accepting a
+  CanvasImageSource, including CanvasDrawImage's drawImage()", and "When rendered, for example by CanvasDrawImage drawImage(), a
+  VideoFrame MUST be converted to a color space compatible with the rendering target, unless color conversion is explicitly
+  disabled." (https://w3c.github.io/webcodecs/ §9.4.8). Frames held: "The underlying media resources are owned by the
+  VideoDecoder and failing to release them (or waiting for garbage collection) can cause decoding to stall."; "retaining
+  VideoFrame instances until decoding stalls can reveal hardware or driver buffer pool sizes" (the same, the decode note and
+  the privacy section).
+* WebGL: "When the data source is a DOM element (HTMLImageElement, HTMLCanvasElement, or HTMLVideoElement), or is an ImageBitmap,
+  ImageData, or OffscreenCanvas object, commonly each channel's representation is an unsigned integer type of at least 8 bits.
+  [...] Therefore, only converting to unsigned integer of at most 8 bits, half float, or float is allowed."
+  (https://registry.khronos.org/webgl/specs/latest/2.0/, read from its source in the KhronosGroup/WebGL repository); WebGL 1.0
+  adds `VideoFrame` to `TexImageSource`. A float texture is allowed; what precision the engine fills it with is not said.
+* WebGPU: "GPUExternalTexture can be implemented without creating a copy of the imported source, but this depends
+  implementation-defined factors."; "The underlying representation of an external texture is unobservable (except for precise
+  sampling behavior)"; "An external texture created from a VideoFrame expires (is destroyed) when, and only when, the source
+  VideoFrame is closed"; "Garbage collection is unpredictable, so this may still stall the video decoder."
+  (https://gpuweb.github.io/gpuweb/ §6.4).
+* CSS filters: `brightness()` "Applies a linear multiplier to input image"; `contrast()` "Adjusts the contrast of the input. A
+  value of 0% will create an image that is completely gray."; "Filter Functions must operate in the sRGB color space."
+  (https://www.w3.org/TR/filter-effects-1/).
 * DICOM: PS3.6 2026e lists no AV1 transfer syntax; its compressed video syntaxes end at "1.2.840.10008.1.2.4.108 HEVC/H.265
   Main 10 Profile / Level 5.1" (JPEG XL and HTJ2K follow, still images and their JPIP referenced forms; the uncompressed
   "1.2.840.10008.1.2.7.1 SMPTE ST 2110-20 Uncompressed Progressive Active Video" and `.7.2`, its interlaced form, after them;
@@ -93,6 +151,7 @@ exact frame the one quality claim.
 | does `prefer-hardware` decode a whole clip, exact, at its rate? | yes for lossless 8-bit 4:2:0 grey; the lossy form at risk (§2) | protocol A | 256² units only, one phone |
 | does the video element play an AV1 fMP4 clip in hardware without dropped frames? | 4:2:0 Main in hardware where the phone has an AV1 decoder; monochrome in software (**theory**, Chrome's Android path not read) | protocol B | none |
 | which shows the first picture sooner? | WebCodecs: the video element adds an init segment, MSE's buffering and the compositor (**theory**, unmeasured) | protocol B, cell F | none |
+| does WebGPU's external texture keep a 10-bit frame's depth on the phone? | unknown: the representation is the engine's (§3) | `drawn.mjs`'s 10-bit ramp on the phone (§2's item 3) | headless: the import refused on SwiftShader; every other drawn path 256 of 1 024 (**measured**) |
 | what play shows of a frame asked exact, and which exact rules hold | while paused every rule that carries the exact claim, by seven rules (the fifth keeps the video in the page's box: no Picture-in-Picture, no full screen of its own; the sixth settles every pause, and every seek while paused, the page did not start; the seventh covers the page's own load, which moves the video to its first frame with no pause or seek event); during play the view, with the view's grey read at the right range (**theory**; corrected 2026-12-06 after its review, was "by four rules"; then after its fix's review, was "by five rules"; then after the second fix's review, was "by six rules") | the owner (it changes Amendment 13 for the element); a phone (protocol B) | the callback names the paused frame exactly, wrong while playing (**measured**, headless, software, [`element-step.md`](../video-containers/evidence/element-step.md)); options in [`us-element-exact.md`](us-element-exact.md) |
 
 ## 5. Protocol A: WebCodecs `prefer-hardware` on a clip (pre-registered 2026-12-06)

@@ -46,6 +46,12 @@ measured, and every result names its fixtures.
   in Chromium"). 4:2:0 colour changes coloured marks visibly on the swap (p99 ΔE00 13-20); 4:4:4
   within 2 codes, nearly all our own 8-bit YCbCr rounding, Chromium only. Our grey paint adds one code from the series' window
   ([`../video-containers/evidence/element-colour-match.md`](../video-containers/evidence/element-colour-match.md)).
+  *2026-12-06 (the browser-drawn paths, measured, headless Chromium 158, software decode, SwiftShader, grey ramps of every 8- and
+  10-bit level):* the 2D canvas, WebGL2 `texImage2D` (8-bit and float textures) and the paused video drawn to a canvas keep 8-bit
+  grey exact and cut 10-bit grey to 256 of 1 024 levels, float targets included; WebGPU's import refused on SwiftShader, so its
+  depth is the phone's question; 512 frames held open stalled no software decoder. Ranked for a phone arm: WebGL2 `texImage2D`
+  for the clip, the element, a WebGPU probe on the 10-bit ramp; the DBT view stays on `copyTo`
+  ([`../design/us-element.md`](../design/us-element.md) §2; probe and rows in `lab/element/`). Its review owed.
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
