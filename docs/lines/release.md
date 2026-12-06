@@ -287,6 +287,13 @@ design pages at `main` `cf8e0176a`: the delivery switch's PR merged (474), the p
 (471, 478), the list of several series (476), the demo's sets (479), the cache's phone reopen, and the downloader, not
 the view worker, keeping the coded bytes; state dated 2026-12-03. Docs only, a draft PR into `main`; nothing measured.
 
+**The gate's flaky checks (2026-12-06, GATE-FLAKES, `claude/gate-flakes`, not merged).** Five checks named flaky by reviews,
+each reproduced on a loaded 4-core cloud container or forced, then fixed in the check; no product file changed. The clock test
+read the wall clock twice (now a clock set by hand); the browser rigs' worker check counted a worker Chromium still lists after
+terminating it mid-script (now only a worker that answers counts); the finger check could take its still picture with the panel over
+it after a tap held past 400 ms (forced; 0 of 40 loaded runs here); the phone check could find the panel about to hide just as it
+pressed full screen (forced; 0 of 30); `check.mjs --strip`'s old failure did not recur on today's layout (0 of 120). Counts, mutants and forced runs: `claude/work-ledger:docs/queue/GATE-FLAKES.md`.
+
 ## Unification (the owner, 2026-11-09)
 
 Every build adds code paths, tests and terms; before the owner steps back from steering, the repository is unified so
