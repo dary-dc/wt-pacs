@@ -219,3 +219,42 @@ questions, from `claude/scroll-policies:docs/WIRE.md` §Questions for the owner:
 jump, tiles, a second series last); take QW at its price, rerun the strict reading on a quieter host, or pursue the ask
 stream with a second writer first; close #39 with its results or keep it until its extra packets are explained; accept
 the WebSocket's TCP buffer ahead of an ask for the fallback.
+
+## Ranked streams' extra bytes, and the send window that follows cwnd against them (2026-12-06)
+
+*Protocol written before any row, 2026-12-06, by the session that runs it (not a blind pre-registration: say so with the
+verdict). Arms, flags and the rig: [`../../../lab/ask-bound/`](../../../lab/ask-bound/run.mjs).*
+
+**The question.** PR 473's ranked streams (every frame on its own stream, asks ranked above the fill; `--stream-mode
+per-frame-asks-first` here) cut a jump during the fill ×0.15-0.58 on LTE and LOSS, but the fill after a jump came
+×1.06-1.12 slower on deep queues, with about 7.8 % more packets (8 392 against 7 783 at 18 Mbit/s behind 800 ms),
+unexplained (PR 473 §Fix). First why; then the send window that follows cwnd (`--send-window-follows-cwnd`, QW's window
+on today's shared stream) against ranked streams, interleaved.
+
+**Theory: frames sent twice** (read from `client/transport/downloader.js` and `server/src/transport/link.rs`, not yet
+measured). An ask ends the fill on the server, but on ranked streams the fill frames already written to quinn stay
+queued on their own streams and still go out, below the ask. The asked frame lands first; with no ask owed,
+`forgetEnded` drops the records of the ended run's frames still on the wire, and the next want asks again those it
+still holds. Each such frame crosses twice. On the shared stream the ended run's written frames arrive before the
+asked one (one ordered stream), so they are in hand before `forgetEnded` runs: none crosses twice. The send window
+does not change this, which is why the 6 MiB window (A6) kept the excess.
+
+**Arms** (one lab-levers binary, interleaved by `lab/order.mjs`): **P** today (shared stream), **AA** P again, **R**
+ranked streams, **W** the shared stream with the send window that follows cwnd. **Forms** (the relay,
+`lab/scripts/link_impair.py`): LTE (19 ms one way, 50 Mbit/s, 3 300 packets, 0.1 % random loss) and LOSS (20 ms,
+20 Mbit/s, 200 packets, 1 % Gilbert-Elliott). **Cells**: J1 (to the last frame, 300 ms after frame 0 is shown), J3
+(to frame 20, the same), F (the fill alone). **Fixture**: `dbts_b1-q8-g8` and its exact series `dbts_b1`. 9 rounds.
+**Measures**: the jump to its paint, the fill's time, the first picture; the lossy server's frames written twice and
+their bytes (a debug line a frame, `link.rs`), quinn's packets sent.
+
+**Predictions.** (1) Frames written twice: P, AA and W none in any cell; R some on J1 and J3, none on F. (2) R's
+packets above P's on J1 and J3 are within ±50 % of its bytes written twice ÷ 1 200 B. (3) R's fill after a jump above
+P's by about its bytes written twice ÷ the link's rate (0.87 MB is ~140 ms at 50 Mbit/s), not more than twice that.
+(4) The jump: R at or below W on both forms (R waits for what is in flight; W also for M, two of the largest frames,
+~1 MB more here, ~0.2 s at 50 Mbit/s); both below P on LTE and LOSS. (5) W's fill within P's tolerance, R's fill
+worse than P's only where (1) shows frames twice.
+
+**Rule.** The noise rule per cell: worse or better beyond the larger of 30 ms, 5 % and |AA ÷ P − 1|. If (1) and (2)
+hold, the extra packets are explained; if R shows no frames twice, or they explain under half its extra packets, the
+reading is refuted and said so. A wire change is the owner's (Amendment 10): the result is a recommendation, with
+what each arm would let the code remove.

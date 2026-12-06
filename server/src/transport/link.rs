@@ -89,6 +89,7 @@ impl Link {
         let head = Bytes::copy_from_slice(&frame_head(idx, body.len() as u32));
         match self {
             Self::Quic { media, connection, stall_left, cwnd_ahead, .. } => {
+                debug!(frame = idx, bytes = body.len(), ask, "frame written");
                 if ask && tracing::enabled!(Level::DEBUG) {
                     let path = connection.quic().stats().path;
                     debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
