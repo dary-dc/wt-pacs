@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 04:46 UTC
-heartbeat: 2026-12-06 04:48 UTC
+heartbeat: 2026-12-06 04:58 UTC
 by: LdUNo7da
 outputs: claude/ci-release-trigger 0492a60ae (gate.yml: claude/release-* on push); probe branch claude/release-ci-probe at the same commit; not merged
 ## Resume
