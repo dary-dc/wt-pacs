@@ -33,8 +33,6 @@ let dial = null;
 let dialling = null;
 /** Set once the page's own pair has been dialled: every later dial reads `cfg.transportFile` first. */
 let dialled = false;
-/** The request's identity: `+1` on cancel, carried by every record, decode and reply. */
-let generation = 0;
 let asksInFlight = 0;
 // The dial and the decoders start together; dispatch waits on this, the dial does not.
 let decodersUp = false;
@@ -79,7 +77,7 @@ const ended = new Set();
 /** The series' kept coded frames (client/transport/cache.js), once `start` has opened them; null with no `cfg.cache`. */
 let cache = null;
 let opened = null;
-/** index → { gen, bytes }: a copy of what went to a decoder, kept once the decode did not fail. */
+/** index → bytes: a copy of what went to a decoder, kept once the decode did not fail. */
 const copies = new Map();
 /** Resolved when nothing is owed, queued or decoding: the cache writes to disk then, never during a fill. */
 let quietNow = null;
@@ -104,7 +102,7 @@ function fail(index, reason, lost = false) {
   records.delete(index);
   wanted.delete(index);
   order.delete(index);
-  toConsumer({ kind: "failed", index, gen: generation, reason, lost });
+  toConsumer({ kind: "failed", index, reason, lost });
   serveWant();
 }
 
@@ -210,9 +208,9 @@ function dispatch(d, index, rec) {
   d.outstanding += 1;
   if (d.outstanding === 1) arm(d);
   d.next = index + 1;
-  if (cache && !cache.has(index)) copies.set(index, { gen: generation, bytes: rec.bytes.slice() });
+  if (cache && !cache.has(index)) copies.set(index, rec.bytes.slice());
   d.worker.postMessage(
-    { kind: "decode", index, gen: generation, key: isKey(index), bytes: rec.bytes, stamps: rec.stamps },
+    { kind: "decode", index, key: isKey(index), bytes: rec.bytes, stamps: rec.stamps },
     [rec.bytes.buffer],
   );
   rec.bytes = null;
@@ -305,7 +303,7 @@ function landed(index, frame, since) {
 function inHand(index, rec, bytes) {
   if (!cfg.decode) {
     records.delete(index);
-    toConsumer({ kind: "frame", index, gen: generation, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps, decoded: false }, [bytes.buffer]);
+    toConsumer({ kind: "frame", index, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps, decoded: false }, [bytes.buffer]);
     return void serveWant();
   }
   rec.bytes = bytes;
@@ -325,10 +323,9 @@ function fromCache(index, priority) {
 
 /** A read refused (gone, or its digest wrong) sends the frame to the wire once. */
 async function read(index, rec) {
-  const gen = generation;
   rec.state = "reading";
   const bytes = await cache.read(index);
-  if (gen !== generation || records.get(index) !== rec) return;
+  if (records.get(index) !== rec) return;
   if (bytes) {
     rec.stamps.cacheRead = now();
     const prefix = cfg.levels && index < cfg.levels.frames ? bytes.slice() : null;
@@ -340,7 +337,7 @@ async function read(index, rec) {
   toWire(index, rec, `frame ${index}'s kept copy was refused`);
 }
 
-/** A want replaces the order and nothing else: what is owed stays owed, and no generation steps. */
+/** A want replaces the order and nothing else: what is owed stays owed. */
 function setWant(indices, decodeFirst = indices.length) {
   order = new Set(wholeGroups(indices.slice(0, decodeFirst)));
   decodeOrder = [...order];
@@ -475,12 +472,11 @@ function forgetEnded() {
 
 /** The server ends a running fill for an ask, so the remainder is re-issued on the asked frame's envelope head. docs/WIRE.md §An ask during a fill */
 async function ask(index, s) {
-  const gen = generation;
   const ep = epoch;
   // Released once: a second `stream_frames` for the same remainder ends the first and re-sends what it wrote.
   let holding = true;
   const release = () => {
-    if (!holding || gen !== generation || ep !== epoch) return;
+    if (!holding || ep !== epoch) return;
     holding = false;
     asksInFlight -= 1;
     issueFill();
@@ -491,19 +487,19 @@ async function ask(index, s) {
   const promise = requestOnce(s, index, release);
   try {
     const frame = await promise;
-    if (gen === generation && ep === epoch) arrived(index, frame);
+    if (ep === epoch) arrived(index, frame);
   } catch (e) {
-    if (gen === generation && ep === epoch && !lost(e?.name === "FrameTimeoutError")) {
+    if (ep === epoch && !lost(e?.name === "FrameTimeoutError")) {
       fail(index, String(e?.message ?? e));
       pump();
     }
   } finally {
-    // A cancelled ask's count was already dropped with the rest of its generation's work.
+    // A retired session's asks were dropped from the count with it.
     release();
   }
 }
 
-/** Asks a session has on the wire, whatever generation made them: a cancel leaves them owed, and the session refuses a second. */
+/** Asks a session has on the wire: the session refuses a second of the same frame. */
 const onWire = new Map();
 function requestOnce(s, index, onHead) {
   const held = onWire.get(index);
@@ -543,13 +539,12 @@ function runEnd(from, next) {
 }
 
 function fillHandlers(from, to) {
-  const gen = generation;
   const ep = epoch;
   let first = 0;
   let bytes = 0;
   return {
     onFrame: (frame) => {
-      if (gen !== generation || ep !== epoch) return;
+      if (ep !== epoch) return;
       const t = performance.now();
       if (first) bytes += frame.bytes.length;
       else first = t;
@@ -561,7 +556,7 @@ function fillHandlers(from, to) {
     },
     // A refused range is one frame_error at `from`, so the run fails whole.
     onError: (_index, reason) => {
-      if (gen !== generation || ep !== epoch || lost()) return;
+      if (ep !== epoch || lost()) return;
       const issued = runs;
       for (let i = from; i <= to; i++) if (wanted.has(i)) fail(i, reason);
       if (runs === issued) issueFill();
@@ -693,26 +688,25 @@ async function again(index, rec, reason) {
   rec.priority = "ask";
   const copy = copies.get(index);
   copies.delete(index);
-  if (copy?.gen === generation) return inHand(index, rec, copy.bytes);
+  if (copy) return inHand(index, rec, copy);
   if (cache?.has(index)) return read(index, rec);
   rec.state = "wire";
   toWire(index, rec, reason);
 }
 
 async function toWire(index, rec, reason) {
-  const gen = generation;
   const s = await live().catch(() => null);
-  if (gen !== generation || records.get(index) !== rec) return;
+  if (records.get(index) !== rec) return;
   if (!s) return fail(index, reason);
   rec.priority = "ask";
   ask(index, s);
 }
 
 /** A copy is kept once its decode did not fail: exact, or unchecked as every AV1 view frame is (provisional, cache-plan.md §11.11 question 3). */
-function keep({ index, gen, exact }) {
+function keep({ index, exact }) {
   const copy = copies.get(index);
   copies.delete(index);
-  if (copy?.gen === gen && (exact === true || exact === "unchecked")) toCache(index, copy.bytes, false);
+  if (copy && (exact === true || exact === "unchecked")) toCache(index, copy, false);
 }
 
 /** Under keep-ahead, a kept keyframe whose decode failed leaves the cache and is asked of the wire once: ask-model.md §12.1 rule 4. */
@@ -757,7 +751,7 @@ function spawn() {
     else if (e.data.kind === "init-failed") lose(d, e.data.reason);
     else if (e.data.kind === "failed") {
       copies.delete(e.data.index);
-      if (e.data.gen === generation && !uncached(e.data.index)) fail(e.data.index, e.data.reason);
+      if (!uncached(e.data.index)) fail(e.data.index, e.data.reason);
       onDone(d);
     }
   };
@@ -780,7 +774,6 @@ async function start(m) {
   if (cache) toConsumer({ kind: "kept", indices: cache.kept() });
   // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates
   // dispatch alone — docs/ARCHITECTURE.md §The downloader.
-  if (cfg.fill) addToFill(cfg.fill, now());
   if (cfg.want) setWant(cfg.want, cfg.decodeFirst);
   if (cfg.decode) await Promise.all(ready);
   boot.decodersReady = now();
@@ -830,14 +823,11 @@ function adopt(next) {
 /** One dial at a time: a fill riding with the dial and a command behind it share the handshake. */
 async function connect() {
   dialling ??= (async () => {
-    const gen = generation;
     // The range is known here, so it rides the session URL and is served behind the accept
     // rather than a round trip later. docs/ARCHITECTURE.md
     const run = nextRun();
     const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
     adopt(await openSession(opening));
-    // A cancel during the dial cannot take back the run its URL carries.
-    if (opening && gen !== generation) session.endStream().catch(() => {});
     return opening;
   })();
   let opening = null;
@@ -887,7 +877,6 @@ onmessage = (e) => (e.data.kind === "link" ? ((consumer = e.data.port).onmessage
 
 async function command(e) {
   const m = e.data;
-  const gen = generation;
   try {
     if (m.kind === "start") return void (await start(m));
     if (m.kind === "dial") {
@@ -900,48 +889,20 @@ async function command(e) {
     }
     if (m.kind === "ask") {
       const s = await live();
-      if (gen !== generation) return;
       for (const i of wholeGroups([m.index])) askFor(s, i);
       return;
     }
-    if (m.kind === "fill") {
-      await live();
-      if (gen !== generation) return;
-      addToFill(m.indices, now());
-      return void issueFill();
-    }
     if (m.kind === "want") {
       await live();
-      if (gen !== generation) return;
       return void setWant(m.indices, m.decodeFirst);
     }
     if (m.kind === "check") return void watch();
     if (m.kind === "metrics") return void toConsumer({ kind: "metrics", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
     // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader
-    if (m.kind === "ack") return void (m.gen === generation && records.delete(m.index));
+    if (m.kind === "ack") return void records.delete(m.index);
     if (m.kind === "undelivered") {
       const d = decoders.find((x) => x.id === m.decoder);
       return void (d && replace(d, `a frame from decoder ${d.id} could not be read on the page`));
-    }
-    if (m.kind === "cancel") {
-      generation += 1;
-      clearTimeout(stall);
-      queue.ask.length = 0;
-      queue.fill.length = 0;
-      records.clear();
-      wanted.clear();
-      order.clear();
-      ended.clear();
-      copies.clear();
-      keepOrder = [];
-      for (const d of decoders) d.next = null;
-      asksInFlight = 0;
-      try {
-        await session?.endStream();
-      } catch {
-        /* a dead session has no stream to end */
-      }
-      return void toConsumer({ kind: "cancelled", gen: generation });
     }
     if (m.kind === "close") {
       closed = true;
@@ -952,8 +913,8 @@ async function command(e) {
     }
   } catch (err) {
     const reason = String(err?.message ?? err);
-    // Index -1 is the start failing; an ask, a fill or a want names its own frames, in its own generation.
-    if (!["ask", "fill", "want"].includes(m.kind)) return void toConsumer({ kind: "failed", index: -1, reason });
-    if (gen === generation) for (const index of m.indices ?? [m.index]) fail(index, reason, err instanceof DialError);
+    // Index -1 is the start failing; an ask or a want names its own frames.
+    if (!["ask", "want"].includes(m.kind)) return void toConsumer({ kind: "failed", index: -1, reason });
+    for (const index of m.indices ?? [m.index]) fail(index, reason, err instanceof DialError);
   }
 }
