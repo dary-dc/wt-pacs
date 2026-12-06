@@ -32,6 +32,16 @@ seeking's frame is restated. §1's paused sentence, the adds' count, the recomme
 follow. Marked *corrected (third)* where each stands, the replaced text kept as *Was*. HTML, video-rvfc and MSE fetched 2026-12-06
 13:07 UTC; every new quote found once in the tag-stripped text.
 
+**Corrected a fourth time 2026-12-06, after the third fix's blind review**
+(`claude/work-ledger:docs/queue/EXACT-SWAP-DESIGN-FIX-3-REVIEW.md`; nothing run here): the canvas was drawn only in the callback
+that hides it, so after a play and a press (the canvas already down) it still held the slice from before the play, and E6's paused
+`seeking` showed it as it stood (B5). Now it is drawn at every paused callback that names the frame under the hand, the page keeps
+which frame and which form it holds, and E6's `seeking` shows it only if that is the frame under the hand as it is shown now, else
+draws it blank (*not ready*), E7's guard. Also a seek onto the presented frame settled at `seeked` (M12), the draw named in the
+product's WebGL2 paint (N1), "opaque" as `alpha: false` and the `play` listener counted (N2). Marked *corrected (fourth)* where each
+stands, the replaced text kept as *Was*. HTML's media page, WebCodecs and WebGL's specification (its source on GitHub; the registry
+page answered with a browser check) fetched 2026-12-06 14:07 UTC; every new quote found as a string in the tag-stripped text.
+
 ## 1. What changes
 
 ```text
@@ -104,7 +114,8 @@ only the frame at the position the page sets, §1). E1 is not needed for the cla
 seek (E2 alone keeps it covered); it earns its place as a second guard against a cover that fails (a resize, a sub-pixel edge)
 and as decodes saved (**derived**; *corrected 2026-12-06*: the set is "the smallest" only with that said).
 
-**E2. The canvas is opaque over the whole video box and is hidden only on the video's own callback for the frame under the
+**E2. The canvas is opaque (its context made with `alpha: false`, as the product's paint is, `client/paint/paint-worker.js` at
+`abc59e2c7`; *added 2026-12-06 (fourth)*) over the whole video box and is hidden only on the video's own callback for the frame under the
 hand**: the first callback after the seek whose `presentedFrames` is above its value at the seek and whose `mediaTime` maps to
 that frame, while that frame is still under the hand and not shown exact. A stale or a late callback then leaves the last picture
 up, never the view of an exact frame (**derived**: by E1 the video only ever reaches frames not shown exact, but after a play it
@@ -114,12 +125,22 @@ leave R's picture under the hand on Q; so the page keeps the last callback's fra
 the hand with no seek since, the canvas is hidden at once (**derived**; whether a seek to the presented frame fires a callback is
 not measured; *added 2026-12-06*). **Reveal order**: the canvas is drawn with the frame under the hand before it is shown, never
 shown with its last content (another slice), across threads too if the exact paint stays in a worker (**derived**; *added
-2026-12-06*). **The canvas holds the frame the reader sees**: in the callback that hides it, the canvas is first drawn with that
-frame's picture from the paused video (`drawImage`, which uses "the frame at the current playback position when the method with
-the argument is invoked", **source**, HTML's canvas page), so a cover shown at a later event starts from what the reader saw, never
-from an older slice (**derived**; whether the drawn picture is the one the callback names is **theory**, for the element probe;
-*added 2026-12-06 (third)*, for E6 and E7). The count holds across a load: `presentedFrames` "MUST be monotonically increasing"
-(**source**, video-rvfc; engines unmeasured).
+2026-12-06*). **The canvas holds the frame the reader sees**: at every paused callback that names the frame under the hand (the
+one that hides it, E4's press with the canvas already down, E6's and E7's), and before the canvas is hidden at once on the frame the
+video already presents, the canvas is drawn with that frame's picture, up or down: its exact frame if shown exact, else the paused
+video's own picture of it. The page keeps with the canvas which frame its picture is and in which form (view or exact); E6 and E7
+read that record. The video's picture is a `VideoFrame` made from the video in the callback ("Let currentPlaybackFrame be the
+VideoFrame at the current playback position.", **source**, WebCodecs, https://w3c.github.io/webcodecs/), handed to the paint,
+transferred when the paint is in a worker (`[Exposed=(Window,DedicatedWorker), Serializable, Transferable] interface VideoFrame`,
+the same), uploaded by WebGL2's `texSubImage2D` taking a `TexImageSource` (`HTMLVideoElement or OffscreenCanvas or VideoFrame)
+TexImageSource`, **source**, WebGL 1.0's IDL, which WebGL2 extends, https://github.com/KhronosGroup/WebGL `specs/latest/1.0/`), and
+closed. So a cover shown at a later event starts from what the reader saw, never from an older slice (**derived**; whether the
+`VideoFrame` made is the one the callback names is **theory**, for the element probe). The count holds across a load:
+`presentedFrames` "MUST be monotonically increasing" (**source**, video-rvfc; engines unmeasured). *Corrected 2026-12-06 (fourth).
+Was:* "in the callback that hides it, the canvas is first drawn with that frame's picture from the paused video (`drawImage`, which
+uses "the frame at the current playback position when the method with the argument is invoked", **source**, HTML's canvas page)":
+drawn only when it hides, so after a play and a press it held the slice from before the play; and `drawImage` is a 2D call, while
+the product paints in WebGL2.
 
 **E3. The frame index of a callback while paused** is `mediaTime` mapped to the frame whose interval holds it; a time at or past
 the last frame's interval (a clip ended without a loop pauses with `currentTime` at its end) names the last frame. E4 and E6 map
@@ -135,8 +156,8 @@ owed); E2 rests on it."
 **E4. The exact claim is made only while paused, on a frame the page seeked to.** A press while playing pauses, then **seeks to
 the frame of `currentTime`** and waits for that paused callback (E3, measured exact) before naming the frame and asking it; if that
 frame is already shown exact, there is no seek (E1): the canvas draws its exact frame and stays (*added 2026-12-06*, the same branch
-as E6's); the
-frame asked is the one the pause lands on, which may be a frame after the one under the reader's eye at the press. Play hides the
+as E6's); else, at that paused callback, the canvas, down since the play, is drawn from the video (E2; *added 2026-12-06 (fourth)*);
+the frame asked is the one the pause lands on, which may be a frame after the one under the reader's eye at the press. Play hides the
 canvas on the first callback whose `presentedFrames` is above its value at play, with no frame map; the label reads *AV1 view*
 while the video plays. A frame shown exact stays exact for every paused view of it (**derived**, using only what ELEMENT-STEP
 measured exact). *Corrected 2026-12-06. Was:* "A press while playing pauses, maps the paused position to a frame (E3) and asks that
@@ -179,13 +200,24 @@ frame, perhaps one shown exact, whose view would then stay up while paused (*add
 * **A `pause`** the page did not start: in the handler's task the frame is named from `currentTime` (E3's map, the end clamped),
   the canvas drawn with it and then shown, the label *AV1 view* until settled. Shown exact: its exact frame (not held, the canvas
   is drawn blank and the frame is *not ready*, never its view), and the canvas stays, with no seek (E1). Not shown exact: the
-  paused video's own picture of it (`drawImage`, the frame at the current playback position), then the page seeks to it and E2
+  paused video's own picture of it (E2's draw; *corrected 2026-12-06 (fourth)*, it read `drawImage`), then the page seeks to it and E2
   hides the canvas on its callback.
-* **A `seeking` while `paused` is true** that the page did not start: the canvas, which already holds the frame the reader saw (E2's
-  draw, or that frame's exact frame), is shown as it stands, the label *AV1 view*; the first callback past the seek names the frame
-  (E3), which becomes the frame under the hand: shown exact, the canvas draws its exact frame and stays; else E2 hides it. The
-  canvas is not drawn from the video at a `seeking`: the frame at the current playback position may already be the one sought,
-  perhaps the view of a frame shown exact (**derived**).
+* **A `seeking` while `paused` is true** that the page did not start: the canvas is shown as it stands only if E2's record says it
+  holds the frame under the hand in the form that frame is shown in now (its exact frame if shown exact, else its view); else it is
+  drawn with that frame's exact frame if shown exact and held, else blank (*not ready*), and then shown; the label *AV1 view*. The
+  first callback past the seek names the frame (E3), which becomes the frame under the hand: shown exact, the canvas draws its exact
+  frame and stays; else E2 hides it. The canvas is not drawn from the video at a `seeking`: the frame at the current playback
+  position may already be the one sought, perhaps the view of a frame shown exact (**derived**). *Corrected 2026-12-06 (fourth).
+  Was:* "the canvas, which already holds the frame the reader saw (E2's draw, or that frame's exact frame), is shown as it stands":
+  after a play and a press it held the slice from before the play, perhaps the view of a frame since shown exact.
+* **A paused seek that lands on the frame the video already presents** may bring no callback (E2's case, unmeasured), leaving the
+  canvas up and the label on *AV1 view*: safe, but stuck. So at `seeked`, if E3's map of `currentTime` names the last callback's
+  frame and `presentedFrames` has not moved since the seek, the seek is settled at once as E2's "back on the frame the video already
+  presents": that frame becomes the frame under the hand, shown exact the canvas draws its exact frame and stays, else it is drawn
+  from the video and hidden; any other frame waits for its callback (**derived**). At `seeked` the position has settled: the seek's
+  steps "Await a stable state", then "Set the seeking IDL attribute to false." and "Queue a media element task given the media
+  element to fire an event named seeked at the element." (**source**, HTML), and at a stable state the official position is set to
+  the current one (quoted below). *Added 2026-12-06 (fourth).*
 * **A `seeking` while playing** is the play's, as E4's play: a loop's wrap ("If the media element has a loop attribute specified,
   then seek to the earliest possible position of the media resource and return.", **source**, HTML) or a media key's seek during
   play settles nothing, since the label claims nothing while the video plays; a later `pause` is settled by the first branch
@@ -240,10 +272,11 @@ which removes buffered ranges that are appended again when needed (**derived**).
 What these seven remove (**derived**): the decoded view frames in our store and the store's swap of a view frame for an exact
 one; the exact series' want while playing. What they add: one canvas over the video, one callback handler, a map from
 `mediaTime` to a frame used only while paused, the video's settings (two attributes, one absent, one condition on the full screen)
-and five listeners (`enterpictureinpicture`, `fullscreenchange`, `pause`, `seeking`, `loadedmetadata`), the canvas drawn from the
-paused video at each settle (E2). *Corrected 2026-12-06: it read "these four", without E5's adds. Corrected 2026-12-06 (second).
-Was:* "these five", "the video's four attributes and two listeners". *Corrected 2026-12-06 (third). Was:* "these six", "four
-listeners".
+and seven listeners (`enterpictureinpicture`, `fullscreenchange`, `play`, `pause`, `seeking`, `seeked`, `loadedmetadata`), the
+canvas drawn from the paused video at each paused callback that names the frame under the hand, and the record of which frame and
+form it holds (E2). *Corrected 2026-12-06: it read "these four", without E5's adds. Corrected 2026-12-06 (second). Was:* "these
+five", "the video's four attributes and two listeners". *Corrected 2026-12-06 (third). Was:* "these six", "four listeners".
+*Corrected 2026-12-06 (fourth). Was:* "five listeners", without the counter-case's `play` and M12's `seeked`; "at each settle".
 
 ## 4. Open: what play shows of a frame asked exact
 
@@ -268,7 +301,8 @@ E6 settled or E7 opened on (*corrected 2026-12-06 (second)*; was "a frame the pa
 did not start satisfies; *corrected (third)*: E7 added); the view of a frame shown exact presented between an engine's pause or
 seek and the page's handler, before the canvas is up (E6's window, **theory**); the view of frame 0, or of any frame, presented with
 the canvas down between a load the page started and E7's settle, at an open, a reopen or a source reset after an error (E7 fails;
-*added 2026-12-06 (third)*); any of these fails E1, E6 or E7, for instance an engine re-presenting
+*added 2026-12-06 (third)*); the canvas shown at a paused `seeking` with another slice's picture, or the view of a frame shown
+exact (E2's record or E6's guard fails; *added 2026-12-06 (fourth)*); any of these fails E1, E6 or E7, for instance an engine re-presenting
 after a buffer cleanup, `ManagedMediaSource`'s "active buffered media cleanup", `us-element.md` §3; for the paused case HTML
 answers it at the source: "When the video element is paused, and the frame of video corresponding to the current playback
 position is not available (e.g. because the video is seeking or buffering)" it represents the last frame rendered, so a cleanup
