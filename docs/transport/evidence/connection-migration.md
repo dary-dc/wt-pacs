@@ -2,7 +2,7 @@
 
 *2026-12-06. **Documents and sources only: nothing was run, no device tried.** It asks what
 the vendors and the standards say in their own documents, beside the source reading of 2026-12-06
-(`docs/client/evidence/preview-vs-preview.md` §13.3 on `claude/preview-vs-preview`) and of
+(`claude/preview-vs-preview:docs/client/evidence/preview-vs-preview.md` §13.3, at `933000929`) and of
 [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Session survival. Every quotation is verbatim, fetched 2026-12-06;
 labels: **document** (a vendor's or a standard's published text), **tracker** (a vendor's bug tracker), **source code**
 (a pinned file, sha256 prefix of the fetched text).*
