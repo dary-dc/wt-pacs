@@ -1,0 +1,9 @@
+rows 9, counted 9; errors 0, void 0, arm not held 0
+
+G 8 cell S (49 steps back): stalls are steps whose frame was not decoded before the step
+  cache  n 3: stalls per pass median 2 [1 4], stall p50 56 p90 178 ms, stalled per pass median 0.1 s
+         steps over 50 ms per pass median 27 [26 30] (paint on this host), step p50 52 p90 73 max 178 ms
+  AA     n 3: stalls per pass median 1 [1 2], stall p50 79 p90 103 ms, stalled per pass median 0.1 s
+         steps over 50 ms per pass median 22 [21 32] (paint on this host), step p50 51 p90 77 max 112 ms
+  wire   n 3: stalls per pass median 4 [4 4], stall p50 2378 p90 2986 ms, stalled per pass median 9.4 s
+         steps over 50 ms per pass median 22 [20 25] (paint on this host), step p50 50 p90 80 max 3135 ms

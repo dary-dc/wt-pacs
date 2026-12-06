@@ -4,8 +4,8 @@
 //   node lab/revisit-cost/summary.mjs rows.jsonl
 import { readFileSync } from "node:fs";
 
-/** ms: an S step slower than this waited for its frame; the memory arm's paint is about 25 ms on this host. */
-const WAITED_MS = 50;
+/** ms: an S step slower than this is counted; on the cloud host it is mostly paint on a frame already decoded. */
+const SLOW_MS = 50;
 const rows = readFileSync(process.argv[2], "utf8").trim().split("\n").map((l) => JSON.parse(l));
 const q = (xs, p) => {
   const s = xs.filter((x) => x != null).sort((a, b) => a - b);
@@ -20,6 +20,7 @@ const at = (g, cell, label) => counted.filter((r) => r.g === g && r.cell === cel
 
 for (const g of [...new Set(rows.map((r) => r.g))]) {
   for (const cell of ["K", "M"]) {
+    if (!counted.some((r) => r.g === g && r.cell === cell)) continue;
     out.push(`\nG ${g} cell ${cell}: median [p10 p90] ms`);
     for (const label of ["memory", "cache", "AA", "wire"]) {
       const rs = at(g, cell, label);
@@ -40,13 +41,17 @@ for (const g of [...new Set(rows.map((r) => r.g))]) {
   }
   const mid = med(at(g, "M", "cache").map((r) => r.total)), key = med(at(g, "K", "cache").map((r) => r.total));
   if (mid && key) out.push(`\nG ${g} cache: mid-group (M) / keyframe (K) ${(mid / key).toFixed(2)}`);
-  out.push(`\nG ${g} cell S (49 steps back, ${WAITED_MS} ms a wait):`);
+  out.push(`\nG ${g} cell S (49 steps back): stalls are steps whose frame was not decoded before the step`);
   for (const label of ["cache", "AA", "wire"]) {
     const rs = at(g, "S", label);
     if (!rs.length) continue;
     const steps = rs.flatMap((r) => r.steps.map((s) => s.total));
-    const waits = rs.map((r) => r.steps.filter((s) => s.total > WAITED_MS).length);
-    out.push(`  ${label.padEnd(6)} n ${rs.length}: steps waited per pass median ${med(waits)} [${q(waits, 0.1)} ${q(waits, 0.9)}], step p50 ${r0(med(steps))} p90 ${r0(q(steps, 0.9))} max ${r0(Math.max(...steps))} ms`);
+    const slow = rs.map((r) => r.steps.filter((s) => s.total > SLOW_MS).length);
+    const stalls = rs.map((r) => r.steps.filter((s) => !s.decodedBefore));
+    const stallMs = stalls.flat().map((s) => s.total);
+    const perPass = stalls.map((ss) => ss.reduce((a, s) => a + s.total, 0) / 1000);
+    out.push(`  ${label.padEnd(6)} n ${rs.length}: stalls per pass median ${med(stalls.map((ss) => ss.length))} [${q(stalls.map((ss) => ss.length), 0.1)} ${q(stalls.map((ss) => ss.length), 0.9)}], stall p50 ${r0(med(stallMs))} p90 ${r0(q(stallMs, 0.9))} ms, stalled per pass median ${med(perPass)?.toFixed(1) ?? "-"} s`);
+    out.push(`  ${"".padEnd(6)} steps over ${SLOW_MS} ms per pass median ${med(slow)} [${q(slow, 0.1)} ${q(slow, 0.9)}] (paint on this host), step p50 ${r0(med(steps))} p90 ${r0(q(steps, 0.9))} max ${r0(Math.max(...steps))} ms`);
   }
 }
 console.log(out.join("\n"));

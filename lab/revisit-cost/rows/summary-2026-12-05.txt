@@ -14,9 +14,11 @@ G 1 cell M: median [p10 p90] ms
 
 G 1 cache: mid-group (M) / keyframe (K) 0.94
 
-G 1 cell S (49 steps back, 50 ms a wait):
-  cache  n 15: steps waited per pass median 6 [2 11], step p50 33 p90 52 max 118 ms
-  wire   n 21: steps waited per pass median 28 [26 30], step p50 180 p90 405 max 653 ms
+G 1 cell S (49 steps back): stalls are steps whose frame was not decoded before the step
+  cache  n 15: stalls per pass median 0 [0 0], stall p50 - p90 - ms, stalled per pass median 0.0 s
+         steps over 50 ms per pass median 6 [2 11] (paint on this host), step p50 33 p90 52 max 118 ms
+  wire   n 21: stalls per pass median 26 [24 28], stall p50 320 p90 447 ms, stalled per pass median 8.4 s
+         steps over 50 ms per pass median 28 [26 30] (paint on this host), step p50 180 p90 405 max 653 ms
 
 G 8 cell K: median [p10 p90] ms
   cache  n 21: total 302 [265 327], want 1, read 11, queue 1, decode 252, handOver 1, paint 30 read share 3.8 %
@@ -34,7 +36,10 @@ G 8 cell M: median [p10 p90] ms
 
 G 8 cache: mid-group (M) / keyframe (K) 3.43
 
-G 8 cell S (49 steps back, 50 ms a wait):
-  cache  n 20: steps waited per pass median 11 [7 16], step p50 36 p90 67 max 229 ms
-  AA     n 21: steps waited per pass median 9 [7 16], step p50 35 p90 63 max 190 ms
-  wire   n 21: steps waited per pass median 7 [4 11], step p50 32 p90 69 max 3358 ms
+G 8 cell S (49 steps back): stalls are steps whose frame was not decoded before the step
+  cache  n 20: stalls per pass median 3 [3 4], stall p50 85 p90 141 ms, stalled per pass median 0.3 s
+         steps over 50 ms per pass median 11 [7 16] (paint on this host), step p50 36 p90 67 max 229 ms
+  AA     n 21: stalls per pass median 4 [3 4], stall p50 94 p90 132 ms, stalled per pass median 0.3 s
+         steps over 50 ms per pass median 9 [7 16] (paint on this host), step p50 35 p90 63 max 190 ms
+  wire   n 21: stalls per pass median 4 [4 4], stall p50 2686 p90 3179 ms, stalled per pass median 10.3 s
+         steps over 50 ms per pass median 7 [4 11] (paint on this host), step p50 32 p90 69 max 3358 ms
