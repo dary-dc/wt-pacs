@@ -1,10 +1,14 @@
-state: started
+state: done
 started: 2026-12-06 04:21 UTC
-heartbeat: 2026-12-06 04:52 UTC
+heartbeat: 2026-12-06 04:53 UTC
 by: LA7avje3
-outputs: claude/code-fresh 4b89a20e3 (df383f08c relative URLs, 0126cbfd1 the build key and its tests, 4b89a20e3 docs); no PR yet; not merged
-## Resume
-Done (pushed): df383f08c, 0126cbfd1 (see outputs), 4b89a20e3 docs/client/evidence/stale-client-code.md §2026-12-06, deploy/README.md,
-docs/lines/client.md. Running: building the WASM client (cargo install wasm-pack 0.15.0; client/transport/wasm/build.sh), then
-`scripts/gate.sh --quick` in /home/user/cf (nginx from apt; the decoder vendor fetched). Next: the draft PR into
-claude/release-2026-12-07 (gh api), the result here.
+outputs: claude/code-fresh 1f4c938eb (df383f08c relative URLs, 0126cbfd1 the build key and its tests, 4b89a20e3 docs, 1f4c938eb head.js fix); draft PR 502 into claude/release-2026-12-07; not merged (the owner's choice); gate log CODE-FRESH/gate-quick.log
+## Result
+
+1. **Options** (`docs/client/evidence/stale-client-code.md` §2026-12-06; RFC 9111, RFC 8246, nginx's pages quoted verbatim): as today (silently stale), `no-cache` on everything (about 6 RTTs every warm open, *theory*), `stale-while-revalidate` (stale once a deploy), a build key (1 RTT warm as today; the whole client, 1.4 MiB uncompressed, fetched again after a deploy). No service worker exists.
+2. **Built, recommended: the build key.** `deploy/nginx/client-key.sh`, run in the image's build, serves `/client/<key>/` (SHA-256 of the client's files) with `expires max` and rewrites the page's `/client/` to it (`sub_filter`); the product's scripts name their code relative to themselves. Dev server and lab hosts unchanged.
+3. **Tests**: `deploy/nginx/client-key.test.mjs` (month-old files, a changed worker import, the reopened page runs it); mutants: key not renewed, include dropped (today's nginx: the old build runs), both fail it. `check_equivalence.sh --local` checks the keyed path and the page without its key (mutant: include dropped, MISS); `web-files_test.sh` refuses a script naming `/client/` (mutant killed); `list.test.mjs` now catches `currentScript` read late (the page check found it first).
+4. **Gate**: `scripts/gate.sh --quick` OK in 643 s at `1f4c938eb`, 57 steps; skipped: the ingest's build, Mesa, the stacks' fixtures, Firefox, the decoders' rebuild and absence checks (--quick).
+5. **Fixtures and limits**: a scratch page of four files and the smoke series' viewer page; nginx 1.24 (Ubuntu), headless Chromium; the image not built here (no container runtime), so its `nginx -V` is unchecked (`pkg-oss`'s Alpine build passes `--with-http_sub_module`). **Not timed**: the warm and cold opens; the cell is `lab/page-open/run.mjs` at `RTTS=40,80`, the policies interleaved.
+
+**For the owner, in plain words.** A browser keeps the viewer's code files without asking the server again for a while (a tenth of their age), so after we deploy, a returning reader can run last week's code under this week's page. Two cures: ask the server about every file on every open (simple, one line, but each open waits a round trip per link of the worker chain, about six, before the first picture), or put a fingerprint of the code into the addresses the page uses, so new code has new addresses and the browser never has to ask about old ones. I built the second: the page is always checked (as today), and it points at `/client/<fingerprint>/...`; files there are kept for good. A warm open costs what it does today; the price is that every deploy makes returning readers fetch the whole client once, like a first visit, and a tab left open across a deploy that loads a file late gets an error instead of a silent mix. Your choice: merge PR 502, or the one-line `no-cache` instead.
