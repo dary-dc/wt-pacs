@@ -37,3 +37,14 @@ contract over ts: 58/58 checks passed through the downloader
 contract over wasm: 58/58 checks passed through the downloader
   FAIL: restart: the re-dial keeps the page's visit on the file's URL (https://restarted.invalid/?ask=fill:2-5)
 dispatch over wasm: 101/102 checks passed through the downloader
+== M1 report_path: the session path line without visit (check.mjs)
+-        visit,
+warning: unused variable: `visit`
+exit 1
+FAIL: the server's session path line names the report's visit, and only the address's visit is named (3 sessions before it unnamed): docs/adr/telemetry-in-production.md §9
+== M6 connectExact dials without the visit (check.mjs, the gate's telemetry.test.mjs)
+-    await view.connectExact(dialUrl(pair.transport.wt_url, visit.id, visit.by), pair.transport.cert_sha256, opts);
++    await view.connectExact(pair.transport.wt_url, pair.transport.cert_sha256, opts);
+check.mjs exit 0
+49
+telemetry.test exit 0
