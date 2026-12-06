@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 02:09 UTC
-heartbeat: 2026-12-06 02:31 UTC
+heartbeat: 2026-12-06 02:34 UTC
 by: VsJ2mUZP
-outputs: claude/telemetry-one-step at c0c5813a6 (from 133924314); not merged
+outputs: claude/telemetry-one-step at 63016ca24 (from 133924314); not merged
 ## Resume
-Pushed dca69f146 (B1 in viewer.js: visit.fillSent, sendFilled called from progress and from sending(); check.mjs lines: a Send pressed after the fill sends at the press, a kept Send sends once while visible; two page mutants in mut-page.sh; m1 to m3) and c0c5813a6 (the ADR corrected in place). Container prepared: nginx 1.24 (apt), client/transport/wasm/build.sh, fetch_openjph.sh, fetch_xxh3.sh, pip numpy pydicom zstandard xxhash. Gate --quick running from 2026-12-06 02:21 UTC. Next: NODE_PATH=$(npm root -g) node lab/visit-report/check.mjs, then lab/visit-report/mut-page.sh, then the result.
+Pushed dca69f146 (B1, check lines, two page mutants, m1 to m3), c0c5813a6 (ADR corrected in place), 63016ca24 (the check's largest-report POST from its own address; rows check-1206-fix.txt, 47/47). Gate --quick green on c0c5813a6 (661 s). Running from 2026-12-06 02:34 UTC: lab/visit-report/mut-page.sh (6 mutants, ~2 min each), then the check twice with the parent's viewer.js. Next: rows into lab/visit-report/rows/mut-page-1206-fix.txt, the line doc, the result.
 ## Result
