@@ -3,6 +3,7 @@ mod banner;
 pub(crate) mod lab_levers;
 pub(crate) mod link;
 pub(crate) mod loss_bound;
+pub(crate) mod origin;
 pub(crate) mod restart;
 pub(crate) mod pipeline;
 pub(crate) mod planner;
