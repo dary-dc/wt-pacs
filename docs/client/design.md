@@ -284,7 +284,8 @@ refusal. Kept against the audit: `refuseWebCodecs`, the demo check's lever for t
 
 **Elsewhere:** native's open items ([`../lines/native.md`](../lines/native.md); its evidence is `evidence/native-*.md`); dav1d fetched only when WebCodecs refuses ([`dav1d-fetched-on-need.md`](evidence/dav1d-fetched-on-need.md),
 [`av1-cold-open-depth-hint.md`](evidence/av1-cold-open-depth-hint.md)); a wake before the exact ask
-([`wake-before-lossless.md`](evidence/wake-before-lossless.md)); the WebGL painter on a real GPU; Firefox and WebKit
+([`wake-before-lossless.md`](evidence/wake-before-lossless.md)); the WebGL painter on a real GPU (a picture edge on a pixel centre: fixed
+by the scissor, measured on SwiftShader only, [`picture-edge-on-a-pixel-centre.md`](evidence/picture-edge-on-a-pixel-centre.md)); Firefox and WebKit
 ([`browser-av1-profile-support.md`](evidence/browser-av1-profile-support.md),
 [`browser-decode-routes.md`](evidence/browser-decode-routes.md); each result per engine: [`../decode/engines.md`](../decode/engines.md)); `sf.jxl` and G > 1 for AV1 cine from the PCS
 contract ([`../lines/codecs.md`](../lines/codecs.md)); the reviews' and proposals' open items in

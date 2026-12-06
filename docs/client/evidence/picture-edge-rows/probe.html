@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>edge probe</title><style>body{margin:0}canvas{display:block}</style><body><script type="module">
+import { Painter } from "../painter.js";
+import { paintReference } from "../reference.js";
+// Bright everywhere, the border included, so a row of image where black belongs (or the reverse) is a large difference.
+function bright(width, height) {
+  const pixels = new SharedArrayBuffer(width * height);
+  const s = new Uint8Array(pixels);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) s[y * width + x] = 120 + ((x * 7 + y * 13) % 120);
+  return { f: { pixels, width, height, bits: 8, components: 1, signed: false }, samples: s };
+}
+const VOI = { center: 128, width: 256, function: "LINEAR" };
+const one = { fit: false, zoom: 1 };
+const turns = [];
+for (const rotate of [0, 90, 180, 270]) for (const flipH of [false, true]) for (const flipV of [false, true]) turns.push({ rotate, flipH, flipV });
+const cells = [];
+for (const t of turns) {
+  const tag = `r${t.rotate}${t.flipH ? "H" : ""}${t.flipV ? "V" : ""}`;
+  const add = (kind, w, h, css, view) => cells.push({ kind, name: `${kind} ${tag}`, w, h, css, view: { ...view, ...t } });
+  add("y on centre", 64, 48, [100, 80], { ...one, panY: 0.5 });
+  add("x on centre", 64, 48, [100, 80], { ...one, panX: 0.5 });
+  add("y off centre", 64, 48, [100, 80], { ...one, panY: 0.25 });
+  add("x off centre", 64, 48, [100, 80], { ...one, panX: 0.25 });
+  add("whole pixels", 64, 48, [100, 80], one);
+  add("zoom 0.5, odd sides", 63, 47, [100, 80], { fit: false, zoom: 0.5 });
+}
+// The viewer's own geometry: fit, no pan. A 4:3 clip is as wide as the canvas, so its height is width x 3/4.
+for (const w of [358, 360, 362, 390, 394, 412, 414]) cells.push({ kind: `fit 4:3, height ${w * 0.75}`, name: `fit 640x480 in ${w}x700`, w: 640, h: 480, css: [w, 700], view: { fit: true } });
+const out = [];
+let renderer = null;
+try {
+  for (const c of cells) {
+    const canvas = document.createElement("canvas");
+    canvas.style.width = `${c.css[0]}px`; canvas.style.height = `${c.css[1]}px`;
+    document.body.append(canvas);
+    const p = new Painter(canvas);
+    renderer = await p.renderer;
+    const { f, samples } = bright(c.w, c.h);
+    const display = { photometric: "MONOCHROME2", voi: VOI, view: c.view };
+    const { pixels } = await p.paint(f, display, { read: true });
+    const dpr = devicePixelRatio, W = Math.round(c.css[0] * dpr), H = Math.round(c.css[1] * dpr);
+    const ref = paintReference({ ...f, samples }, display, W, H, dpr);
+    const rows = [], cols = [];
+    let small = 0, big = 0, worstSmall = 0;
+    const rowBad = new Array(H).fill(0), colBad = new Array(W).fill(0);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4, d = Math.abs(ref[i] - pixels[i]);
+      if (d > 60) { big++; rowBad[y]++; colBad[x]++; } else if (d) { small++; worstSmall = Math.max(worstSmall, d); }
+    }
+    const mid = W >> 1, midY = H >> 1;
+    rowBad.forEach((n, y) => { if (n > 20) rows.push({ y, n, ref: ref[(y * W + mid) * 4], got: pixels[(y * W + mid) * 4] }); });
+    colBad.forEach((n, x) => { if (n > 20) cols.push({ x, n, ref: ref[(midY * W + x) * 4], got: pixels[(midY * W + x) * 4] }); });
+    out.push({ kind: c.kind, name: c.name, dpr, big, small, worstSmall, rows, cols });
+    p.close(); canvas.remove();
+  }
+} catch (e) { out.push({ error: String(e?.stack ?? e) }); }
+await fetch("/result", { method: "POST", body: JSON.stringify({ renderer, ua: navigator.userAgent, out }) });
+</script>
