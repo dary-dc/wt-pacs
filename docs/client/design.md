@@ -8,22 +8,22 @@ Rewritten in place when a result or a decision moves it, never appended to (`CLA
 ## What it is
 
 ```
-page (UI only) ── show(i) · setDisplay · play · pause · valueAt ──►  view worker
-               ◄── shown {i, exact, reason} · progress · failed {scope, reason} ──
-                                                                 ├ controller    what to want, in what order; cine clock
+page (UI only) ── show(i) · exact · setDisplay · play · pause · valueAt ──►  view worker
+               ◄── shown {i, exact, quality} · progress · withheld · waiting · failed {scope, reason} ──
+                                                                 ├ controller    what to want, in what order; the cine's timer
                                                                  ├ frame store   memory → downloader
                                                                  └ paint module  WebGL2, the VOI table, display state
 downloader worker ◄── want {ordered misses} · ack ──────────────── frame store
   session · a record per owed frame · the cache of coded frames (OPFS) · the wire
   └ decoders (nested workers) ── frame {ArrayBuffer, transferred; exact} ──► frame store
-exact series: a second downloader, one decoder, no fill ── the exact frame ──► held beside the store
+exact series: a second downloader, one decoder, no fill ── the exact frame ──► the store, in its slice's place
 ```
 
 | module | owns | where it runs (one view since 2026-12-02, [`../lines/client.md`](../lines/client.md) §One view) |
 | --- | --- | --- |
 | downloader | the session, a record per owed frame, survival, the cache of coded frames, the wire; the want's misses read from the cache or sent as asks or runs | its worker, started and dialled by the page |
 | decoders | decode; the XXH3-64 check against the ingest's digest; the samples written once | nested workers of the downloader |
-| controller | the current frame, the want and its order, the cine clock, the quality label | the view worker |
+| controller | the current frame, the want and its order, the cine (on the view worker's own timer), the quality label | the view worker |
 | frame store | where a frame comes from: memory, then the downloader; acks a frame once held | the view worker |
 | paint | WebGL2, the VOI table, window, invert, pose | a module of the view worker |
 | pairing | an optimal-quality series and its exact series, refused by name unless of the same source; in the page it holds the lossless button, not the first picture | the page (`viewer/pair.js`) and where the demo's series are stored (`scripts/pair-check.mjs`) |
@@ -31,9 +31,12 @@ exact series: a second downloader, one decoder, no fill ── the exact frame �
 | safety report | *decided 2026-11-14, not built*: every exactness failure, never sampled | the page |
 | checked as coded | *proposed, not built* (#368): the optimal-quality frame checked against its coded reconstruction | the decoders | the same |
 
-Built on `claude/unified-client`: both views, the pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal,
-the label and the exact frame on request. The cache of coded frames, in the downloader, on by default (2026-12-01). Behind a lab setting only: the ring of slots,
-transferred buffers, the frame clocks; each one's status:
+Built: one view, the view worker (the page view removed 2026-12-02, its last commit tagged `view/page-last`), the
+pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal, the label and the exact frame on request. The cache
+of coded frames, in the downloader, on by default (2026-12-01). Pixels cross in a transferred `ArrayBuffer` by default
+since 2026-12-03 (`pixels: "shared"` is the lab's old arm, [`evidence/navigation-memory.md`](evidence/navigation-memory.md) §7).
+The cine runs on the view worker's own timer (`client/view/clock.js`, source `timeout`); the other tick sources
+(`raf`, `channel`, `wait`, the page's posted ticks) are a lab's only. Behind a lab setting only: the ring of slots; its status:
 [`evidence/speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md). Native has the same modules
 on threads ([`../native/README.md`](../native/README.md) §Built). The page's code: [`../../client/README.md`](../../client/README.md).
 
@@ -41,12 +44,12 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 
 * One owner per frame: the downloader owns what is owed (asked, in flight, decoding, unacked), the store what is held; it changes owner at the ack.
 * No frame is lost silently: a crash, an unreadable delivery or a decode that never returns ends in a re-decode or a loud failure.
-* The controller decides what is wanted; the store decides from where; only the store talks to the downloader.
+* The controller decides what is wanted; the store decides from where; only the store sends the view's downloader a want (the controller asks the exact series' downloader itself, `#fetchExact`, and reads the counters for `?metrics=1`).
 * The want stays ordered down to the wire; the server does not reorder ([`../adr/reject-server-ordering.md`](../adr/reject-server-ordering.md)).
 * A frame is (series, index, metadata version); the generation steps only when the series or its version changes.
-* At most `K` frames are dispatched and unacked (credits), so a full store reaches the wire as a pause.
+* At most `K` frames are dispatched and unacked (credits), so a full store reaches the wire as a pause (*decided 2026-10-29, not built*: the code keeps no such count; a decoder takes at most two frames at a time, `perDecoder`, and frees its slot at its `done`, not at the store's ack, which only ends the downloader's record).
 * A frame leaves memory only over the byte budget (256 MiB of decoded frames by default, [*M, the budget*](evidence/what-a-view-asks-for.md)), farthest from the current frame first; the fill stops at the window, so nothing it asks is let go on arrival, and a frame let go is read from the downloader's cache when wanted again.
-* Under `worker` no frame, pixel or port reaches the page; VOI is part of paint.
+* No frame or pixel reaches the page (the downloader's port only passes through it, page to view worker); VOI is part of paint.
 * The cache is the downloader's: a frame it keeps is never asked of the wire again, on any of the four ways a record is made (a want, a fill, an ask, a decoder lost), and nothing waits on its writes.
 * An exact frame is checked against its ingest digest before it is handed on; a frame not checked `true` is never shown as exact.
 * A mismatched exact frame is decoded again, then blocked, never painted, and the reader is told in its view (*decided 2026-11-14, not built*: the tip marks it, `client/viewer/screen.js:6`).
@@ -256,10 +259,9 @@ owner's: an ask during a fill ([`ask-during-a-fill.md`](evidence/ask-during-a-fi
 [`receive-loop-beside-paint.md`](evidence/receive-loop-beside-paint.md)). Proposed: keep the start's fix and remove
 `viewWorkerAfterDownloader`.
 
-**Settings awaiting the owner** ([`speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md),
-*Waiting on the owner*): `pixels: "transfer"` ([`transferred-buffer-per-frame.md`](evidence/transferred-buffer-per-frame.md)).
-*2026-12-03*: on `claude/memory-churn` transferred frames are the default and `pixels: "shared"` the lab's old arm
-([`navigation-memory.md`](evidence/navigation-memory.md) §7); its merge is the owner's word.
+**Transferred pixels** ([`transferred-buffer-per-frame.md`](evidence/transferred-buffer-per-frame.md)): *answered
+2026-12-03*, merged with the release of that date: transferred frames are the default and `pixels: "shared"` the lab's
+old arm ([`navigation-memory.md`](evidence/navigation-memory.md) §7).
 
 **Settings removed 2026-12-01** (the owner's yes to `simplify-fable.md` §6.5 lines 4–6, Amendment 2 of the week's
 queue; the last commit holding each is `014822c5e`, and the lab's levers refuse their names): the ask-order settings
