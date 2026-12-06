@@ -1,0 +1,16 @@
+mermaid 10.9.1 base_docs_ARCHITECTURE.md: 9/11 render
+  line 169: Parse error on line 14: ... exact} (pixel port)    C->>C: store.pu -----------------------^
+  line 239: Parse error on line 8: ...ate tick skips to it    W->>G: show(i): -----------------------^
+mermaid 10.9.1 base_docs_client_design.md: 0/0 render
+mermaid 10.9.1 base_docs_design_client.md: 4/4 render
+mermaid 10.9.1 docs_ARCHITECTURE.md: 11/11 render
+mermaid 10.9.1 docs_client_design.md: 0/0 render
+mermaid 10.9.1 docs_design_client.md: 4/4 render
+mermaid 11.4.1 base_docs_ARCHITECTURE.md: 9/11 render
+  line 169: Parse error on line 14: ... exact} (pixel port)    C->>C: store.pu -----------------------^
+  line 239: Parse error on line 8: ...ate tick skips to it    W->>G: show(i): -----------------------^
+mermaid 11.4.1 base_docs_client_design.md: 0/0 render
+mermaid 11.4.1 base_docs_design_client.md: 4/4 render
+mermaid 11.4.1 docs_ARCHITECTURE.md: 11/11 render
+mermaid 11.4.1 docs_client_design.md: 0/0 render
+mermaid 11.4.1 docs_design_client.md: 4/4 render
