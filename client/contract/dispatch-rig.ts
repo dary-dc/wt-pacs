@@ -1157,9 +1157,9 @@ async function aGroupDecodesThroughEitherDecoder(
     const module = `/client/decode/${mode === "spy" ? "av1-webcodecs.js" : "av1-dav1d.js"}`;
     const av1 = await import(module);
     await av1.init({ ...AV1, groupLength: 8 });
-    for (const i of range(0, 4)) await av1.picture(await fetched(bare[i]), { key: i === 0, gen: 0, index: i });
+    for (const i of range(0, 4)) await av1.picture(await fetched(bare[i]), { key: i === 0, index: i });
     const nine = await fetched(bare[9]);
-    const late = await Promise.resolve().then(() => av1.picture(nine, { key: true, gen: 0, index: 8 })).then(() => "decoded", (e) => String(e?.message ?? e));
+    const late = await Promise.resolve().then(() => av1.picture(nine, { key: true, index: 8 })).then(() => "decoded", (e) => String(e?.message ?? e));
     check(late.startsWith("undecodable"), `${what}: a keyframe that is not one, after a group cut short, is refused (${late})`);
   }
 }

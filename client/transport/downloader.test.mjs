@@ -97,8 +97,8 @@ async function aRedialThatFailsIsLost() {
 }
 await aRedialThatFailsIsLost();
 
-/** Fill frames still owed when the re-dials run out are failed as lost, as an owed ask is. */
-async function aFillOwedWhenRedialsRunOutIsLost() {
+/** Wanted frames still owed when the re-dials run out are failed as lost, as an owed ask is. */
+async function aWantOwedWhenRedialsRunOutIsLost() {
   let dials = 0;
   globalThis.fakeTransport = {
     connect: async () => {
@@ -120,9 +120,9 @@ async function aFillOwedWhenRedialsRunOutIsLost() {
   await onmessage({ data: { kind: "want", indices: [1, 2] } });
   for (let n = 0; n < 100 && posted.filter((m) => m.kind === "failed").length < 2; n++) await new Promise((r) => setTimeout(r, 10));
   const fs = [1, 2].map((i) => posted.find((m) => m.kind === "failed" && m.index === i));
-  check(fs.every((f) => f?.lost === true), `fill frames failed by re-dials run out are marked lost (${JSON.stringify(fs)})`);
+  check(fs.every((f) => f?.lost === true), `wanted frames failed by re-dials run out are marked lost (${JSON.stringify(fs)})`);
 }
-await aFillOwedWhenRedialsRunOutIsLost();
+await aWantOwedWhenRedialsRunOutIsLost();
 
 /** An ask and a want sent after the session closed re-dial; a dial that fails fails their frames as lost, not refused. */
 async function aCommandsOwnRedialThatFailsIsLost() {

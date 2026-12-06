@@ -51,8 +51,8 @@ async function world(tag, { n, g, budget, pauseAt = -1 }) {
       if (m.kind !== "decode") return;
       const decoded = () => {
         const info = { pixels: new Uint8Array(1).buffer, width: 1, height: 1, bits: 8, components: 1, signed: false, min: 0, max: 0, exact: null, stamps: {} };
-        c.take({ frameIndex: m.index, info, ack: () => downloader({ kind: "ack", index: m.index, gen: m.gen }) });
-        this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } });
+        c.take({ frameIndex: m.index, info, ack: () => downloader({ kind: "ack", index: m.index }) });
+        this.onmessage({ data: { kind: "done", index: m.index } });
       };
       if (decodeMs) setTimeout(decoded, decodeMs);
       else queueMicrotask(decoded);

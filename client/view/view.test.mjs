@@ -102,18 +102,17 @@ const downloader = () => made.find((w) => /downloader/.test(w.url));
 const exactDownloader = () => made.filter((w) => /downloader/.test(w.url))[1];
 
 /**
- * The page starts the main series' downloader with the first want, no fill and the series' cache, and dials, beside the
+ * The page starts the main series' downloader with the first want and the series' cache, and dials, beside the
  * view worker's boot; the view worker is told what rode the start. The exact series' downloader is linked alone.
  */
 test("the page starts and dials the downloader; the exact series' is the view worker's", async () => {
   const { view, worker } = rig();
-  view.connect("https://x.invalid/", "ab", { firstWant: [0, 1, 2], cache: { key: "s", identity: "i" }, fill: [0, 1, 2] }, 0);
+  view.connect("https://x.invalid/", "ab", { firstWant: [0, 1, 2], cache: { key: "s", identity: "i" } }, 0);
   view.connectExact("https://y.invalid/", "cd", {});
   await new Promise((r) => setTimeout(r));
   const sent = downloader().sent;
   assert.deepEqual(sent.map((m) => m.kind), ["link", "start", "dial"]);
   assert.deepEqual(sent[1].config.want, [0, 1, 2]);
-  assert.equal(sent[1].config.fill, undefined);
   assert.deepEqual(sent[1].config.cache, { key: "s", identity: "i" });
   assert.equal(sent[2].url, "https://x.invalid/");
   assert.deepEqual(worker.sent.find((m) => m.kind === "connect").sent, [0, 1, 2]);
