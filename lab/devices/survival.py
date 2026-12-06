@@ -4,7 +4,7 @@
 usage: survival.py phone OUT --dial HOST [--cells O,H1,…] [--runs N]       the phone, its sessions to HOST
        survival.py phone OUT --series X.sbnd                                the same against this host's servers (the dry run)
        survival.py loopback OUT --series X.sbnd [--cells O,H1,H3,L]         this host's browser, the relay standing in for the radios
-Run again on the same OUT, it takes only the runs not yet in it. docs/phone-rows/survival-device.md
+Run again on the same OUT, it takes only the runs not yet in it or void. docs/phone-rows/survival-device.md
 """
 
 import argparse

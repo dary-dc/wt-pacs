@@ -19,6 +19,7 @@ L     300     True  300089      301799   [300089]                         0     
 L     10      True  10063       11765    [10063]                          0         0          True            94.4
 L     60      True  60071       61771    [60071]                          0         0          True            144.3
 L     300     True  300087      301787   [300087]                         0         0          True            384.2
+# In O, noticed_ms is the give-up (28.2 s: 3 s of silence + 5 dials of 4 s each with a 1 s pause), not the detection by the silence at ~3 s: README.md
 
 O 60 s run 1: 1640 refusals from 28252 to 32421 ms after t0; first reason: the session was lost and could not be re-dialled; withheld [10, 11, 12]..49
 O 300 s run 3: 1640 refusals from 28246 to 32460 ms after t0; first reason: the session was lost and could not be re-dialled; withheld [10, 11, 12]..49

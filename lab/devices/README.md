@@ -82,7 +82,7 @@ one JSON row a run with its derived readings (owed at t0, noticed, back, false r
 
 | file | what |
 | --- | --- |
-| `survival.py` | `phone OUT --dial HOST`, `phone OUT --series X.sbnd` (the dry run, `ADB=lab/devices/fake_adb.sh`), `loopback OUT --series X.sbnd`; a run already in `OUT/rows.jsonl` is not run again |
+| `survival.py` | `phone OUT --dial HOST`, `phone OUT --series X.sbnd` (the dry run, `ADB=lab/devices/fake_adb.sh`), `loopback OUT --series X.sbnd`; a run already in `OUT/rows.jsonl` is not run again unless void (not ok, or, in a cell triggered by a frame count, nothing owed at t0); a void row stays in the file, so a reader keeps the last ok row of each run |
 | `survival-page.js`, `survival-view.js` | the hook for `?survival=` (`lab/viewer/levers.js`): its page half samples and posts, and takes a press, a far step or the end from the post's answer; its view-worker half keeps each arrival, each refusal and both sessions' resumes |
 | `survival_test.py` | the derived readings and the plans, in the gate |
 
