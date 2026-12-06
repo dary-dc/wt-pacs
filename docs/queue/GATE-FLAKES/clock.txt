@@ -1,0 +1,19 @@
+client/view/clock.test.mjs, one 4-core cloud container, Node 22.23.5. "Loaded" = a release cargo build beside it plus three
+busy shell loops (`while :; do :; done`), so more runnable threads than cores.
+
+Parent (claude/release-2026-12-07 972b5fe3b):
+  100 runs, the cargo build beside it only: 3 failed, all "timeout waits until the next frame is due: second wait 9.1 / 10.1 / 10.1 ms, for a tick 7 ms late"
+  200 runs, loaded: 71 failed. Kinds: timeout's second wait 0.9 to 10.9 ms (expected 13 +/- 2), timeout's frame not [0]
+  (the tick came later than 13 ms past due), channel "painted 3" (fewer than 5 frames in 80 ms) and channel frames not
+  consecutive (a stall over 10 ms made a tick skip one, which is the clock's designed behaviour).
+Cause: both tests read the wall clock twice and assert on the gap; the OS can deschedule the process between the reads.
+
+Fix e3384e5f4 (claude/gate-flakes): performance.now set by hand in the two tests (clock.js reads it through now()); the
+expected values are then exact (first wait 30, second 13, frames 0..5 each ticked at its due time, within 0.01 ms rounding).
+  200 runs, loaded: 0 failed.
+Mutants of client/view/clock.js against the fixed test:
+  timeout's next wait a whole period (lateness adds up): killed ("20, not 13")
+  timeout's first wait 0: killed
+  channel paints 5 ms past due: killed
+  channel's due guard removed (`c.tick(now())` every task): survives; equivalent, Cine.tick ignores a time before the next
+  frame's due (i <= #last), so the guard only saves a call.
