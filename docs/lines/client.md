@@ -576,6 +576,12 @@ Lossless press during the fill on the phone's own mobile network, against the in
 dry-run against a second server behind the relay, no row yet. It needs the host serving the release (DEMO-DEPLOY) and the
 owner's run; it spends at most 2 GB of the phone's data by default.
 
+**Session survival on a phone** (2026-12-06, SURVIVAL-DEVICE-PROTOCOL): handover both ways, four handovers in one open, the
+screen lock (and Doze forced), the idle radio, a 10, 60 or 300 s outage during the fill and after a press, still and moving
+silence; pre-registered in [`../phone-rows/survival-device.md`](../phone-rows/survival-device.md), nothing run. Its theory
+predicts a defect: an outage longer than about 8 s during the fill withholds every slice not yet arrived for the session. Owed:
+the protocol's review, the driver and its loopback cells (cloud), then the phone's run (local, a host).
+
 The next round's path, in order:
 
 ```text
