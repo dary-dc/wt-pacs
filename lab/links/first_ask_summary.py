@@ -27,14 +27,14 @@ def main():
         arms = list(dict.fromkeys(r["arm"] for r in rs))
         by = {a: {r["round"]: r for r in rs if r["arm"] == a and r["ms"] is not None and not r["void"]} for a in arms}
         for a in arms:
-            base = by["push iw 12000" if a.startswith("push") else "fresh iw 12000"]
+            base = by.get("push iw 12000" if a.startswith("push") else "fresh iw 12000", {})
             got = by[a]
             ms = [r["ms"] for r in got.values()]
             voids = sum(r["void"] for r in rs if r["arm"] == a)
             lost = statistics.mean(r["lost"] for r in got.values() if r["lost"] is not None) if got else 0
             line = "%-10s %3d  %-14s %2d %4d  %9.1f" % (form, kb, a, len(ms), voids, statistics.median(ms) if ms else 0)
             diffs = [got[k]["ms"] - base[k]["ms"] for k in got if k in base]
-            if base is not got and diffs:
+            if base is not got and diffs and base:
                 lo, hi = interval(diffs)
                 line += "  %+8.1f [%+7.1f, %+7.1f] %+5.0f %%  %d/%d" % (
                     statistics.median(diffs), lo, hi, 100 * statistics.median(diffs) / statistics.median(base[k]["ms"] for k in base),
