@@ -4,6 +4,7 @@
 usage: hwclip.py forms BUILD DATA FORMS CLIP...        each clip's L and V forms, through ingest_coded.py
        hwclip.py run phone|dry OUT FORMS DATA CLIP... [--rounds N] [--query Q]
        hwclip.py read OUT [--expect phone|software|plane|chroma|rgba]
+       hwclip.py copies OUT [--expect phone|software|plane|draw]   cell C (?cell=copies): the check, the cine's time, CPU and PSS
 """
 import argparse
 import glob
@@ -17,11 +18,13 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PORT = 8791
+DEVTOOLS = 9223
 RATE = 32
 LEAD = 2
 SERVED = ("lab/devices/hwclip", "client/decode/av1-payload.js")
@@ -65,6 +68,7 @@ class Phone:
         if self.call("get-state").strip() != "device":
             sys.exit("refused: adb sees no phone. Plug it in, unlock it, allow USB debugging, and run this again")
         self.call("reverse", f"tcp:{PORT}", f"tcp:{PORT}")
+        self.call("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote")
         self.call("logcat", "-c")
         self.log = subprocess.Popen([self.adb, "logcat", "-v", "epoch"], stdout=open(out / "logcat.txt", "wb"), stderr=subprocess.DEVNULL)
         self.device = dict(model=self.shell("getprop ro.product.model").strip(),
@@ -81,6 +85,25 @@ class Phone:
         """The battery's temperature in °C, from dumpsys's tenths."""
         t = re.search(r"temperature: (\d+)", self.shell("dumpsys battery"))
         return int(t.group(1)) / 10 if t else None
+
+    def processes(self):
+        """Chrome's processes, pid to kind: its renderers, its GPU process, the browser."""
+        out = {}
+        for line in self.shell("ps -A -o PID,NAME").splitlines():
+            m = re.match(r"\s*(\d+)\s+(com\.android\.chrome\S*)", line)
+            if m:
+                name = m.group(2)
+                out[int(m.group(1))] = "renderer" if "sandboxed" in name else "gpu" if "privileged" in name else "browser"
+        return out
+
+    def threads(self, pids):
+        """Each thread's stat line of `pids`, in one adb call."""
+        return self.shell(" ".join(f"cat /proc/{p}/task/*/stat 2>/dev/null;" for p in pids)).splitlines()
+
+    def pss(self, pid):
+        """kB; `dumpsys meminfo` needs no root, where another app's smaps_rollup does."""
+        m = re.search(r"TOTAL PSS:\s+(\d+)|^\s*TOTAL\s+(\d+)", self.shell(f"dumpsys meminfo {pid}"), re.M)
+        return int(m.group(1) or m.group(2)) if m else None
 
     def open(self, url):
         self.shell(f"am start -a android.intent.action.VIEW -n com.android.chrome/com.google.android.apps.chrome.Main -d '{url}'")
@@ -100,8 +123,31 @@ class Headless:
     def temperature(self):
         return None
 
+    def processes(self):
+        kids, out = {}, {}
+        for d in Path("/proc").iterdir():
+            stat = read_text(d / "stat")
+            if d.name.isdigit() and stat:
+                kids.setdefault(int(stat[stat.rindex(")") + 2:].split()[1]), []).append(int(d.name))
+        todo = [self.proc.pid] if self.proc else []
+        while todo:
+            pid = todo.pop()
+            args = read_text(Path(f"/proc/{pid}/cmdline")).replace("\0", " ")
+            kind = re.search(r"--type=(\S+)", args)
+            out[pid] = {"gpu-process": "gpu"}.get(kind.group(1), kind.group(1)) if kind else "browser"
+            todo += kids.get(pid, [])
+        return out
+
+    def threads(self, pids):
+        return [read_text(s) for p in pids for s in Path(f"/proc/{p}/task").glob("*/stat")]
+
+    def pss(self, pid):
+        m = re.search(r"^Pss:\s+(\d+)", read_text(Path(f"/proc/{pid}/smaps_rollup")), re.M)
+        return int(m.group(1)) if m else None
+
     def open(self, url):
-        self.proc = subprocess.Popen([self.chrome, "--headless=new", "--no-sandbox", f"--user-data-dir={self.profile}", url],
+        self.proc = subprocess.Popen([self.chrome, "--headless=new", "--no-sandbox", f"--user-data-dir={self.profile}",
+                                      f"--remote-debugging-port={DEVTOOLS}", url],
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def leave(self):
@@ -109,6 +155,59 @@ class Headless:
             self.proc.terminate()
             self.proc.wait()
         shutil.rmtree(self.profile, ignore_errors=True)
+
+
+def read_text(path):
+    try:
+        return path.read_text(errors="replace")
+    except OSError:
+        return ""
+
+
+class Sampler:
+    """The browser's processes, read by the host: PSS each second (peak over a span, and after a forced collection), CPU per thread."""
+
+    def __init__(self, device):
+        self.device, self.peak, self.stop = device, 0, threading.Event()
+        threading.Thread(target=self.loop, daemon=True).start()
+
+    def total(self):
+        return sum(self.device.pss(p) or 0 for p in self.device.processes())
+
+    def loop(self):
+        while not self.stop.wait(1):
+            self.peak = max(self.peak, self.total())
+
+    def threads(self):
+        """{"kind/thread name": ticks}, user and system, over every thread of the browser's processes."""
+        kinds = self.device.processes()
+        out = {}
+        for pid, kind in kinds.items():
+            for line in self.device.threads([pid]):
+                if ")" not in line:
+                    continue
+                name = line[line.index("(") + 1:line.rindex(")")]
+                f = line[line.rindex(")") + 2:].split()
+                key = f"{kind}/{re.sub(r'[0-9]+$', '', name).strip()}"
+                out[key] = out.get(key, 0) + int(f[11]) + int(f[12])
+        return out
+
+    def start(self):
+        self.before, self.peak, self.at = self.threads(), self.total(), time.monotonic()
+        return dict(pssKb=self.peak)
+
+    def end(self):
+        """At the run's end, its worker still alive: each thread's CPU seconds since the start, and the PSS peak."""
+        after, seconds = self.threads(), time.monotonic() - self.at
+        hz = os.sysconf("SC_CLK_TCK")
+        cpu = {k: round((v - self.before.get(k, 0)) / hz, 2) for k, v in after.items() if v - self.before.get(k, 0) > 0}
+        return dict(seconds=round(seconds, 1), cpuS=cpu, peakPssKb=max(self.peak, self.total()))
+
+    def after(self):
+        """Its worker gone: a collection forced in the page, then the PSS."""
+        collected = subprocess.run(["node", str(ROOT / "lab/devices/collect.mjs"), str(DEVTOOLS), "hwclip"], capture_output=True, text=True)
+        time.sleep(1)
+        return dict(afterCollectionPssKb=self.total(), collected=collected.returncode == 0, collectError=collected.stderr.strip()[-200:] or None)
 
 
 def run(device_kind, out, forms_dir, data, clips, rounds, query):
@@ -122,6 +221,7 @@ def run(device_kind, out, forms_dir, data, clips, rounds, query):
         for form in ("L", "V"):
             files[f"/hwclip/units/{clip}/{form}"] = units(forms_dir / clip / form)
     ended, lock = threading.Event(), threading.Lock()
+    sampler = []
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -151,6 +251,9 @@ def run(device_kind, out, forms_dir, data, clips, rounds, query):
                 print(f"  {row['clip']} {row['form']} round {row['round'] + 1}/{rounds}, battery {row['temperature']} °C", flush=True)
             if row["kind"] == "env":
                 row["device"] = device.device
+            if row["kind"] == "mark":
+                sampler or sampler.append(Sampler(device))
+                row.update(getattr(sampler[0], row["at"])())
             with lock, rows_path.open("a") as fh:
                 fh.write(json.dumps(row) + "\n")
             self.reply(b"{}", "application/json")
@@ -164,6 +267,8 @@ def run(device_kind, out, forms_dir, data, clips, rounds, query):
         if not ended.wait(WAIT_S):
             sys.exit(f"stopped: no end from the page in {WAIT_S} s; {rows_path} holds what landed")
     finally:
+        for s in sampler:
+            s.stop.set()
         server.shutdown()
         device.leave()
 
@@ -302,6 +407,79 @@ def expect(summary, kind):
     return claims
 
 
+def cine_late(cine):
+    """The cine's frames after its first: late (drawn after its due time, or never), and fed more than a period late."""
+    return late(dict(periodMs=cine["periodMs"], fedMs=cine["fedMs"], outMs=cine["outMs"]))
+
+
+def per_frame_ms(cpu_s, drawn):
+    return {k: round(1000 * v / drawn, 3) for k, v in cpu_s.items()} if drawn else {}
+
+
+def copies(out_dir, log_lines=None):
+    """Cell C's reading: per draw, the check's exactness on L, and over the cine runs on V the late count, the draw's ms on its
+    thread, the bytes copied in JS, each thread's CPU ms a frame drawn, and PSS growth (peak, and after a collection) in MiB."""
+    rows = [json.loads(line) for line in (out_dir / "rows.jsonl").read_text().splitlines()]
+    if log_lines is None:
+        log = out_dir / "logcat.txt"
+        log_lines = log.read_text(errors="replace").splitlines() if log.exists() else []
+    marks = {(r["clip"], r["form"], r["round"], r["run"], r["at"]): r for r in rows if r["kind"] == "mark"}
+    runs = [r for r in rows if r["kind"] == "run"]
+    out = dict(env=next((r for r in rows if r["kind"] == "env"), {}), end=next((r for r in rows if r["kind"] == "end"), None), draws={})
+    for draw in ("copy", "frame"):
+        check = [f for r in runs if r["pass"] == "check" and r["draw"] == draw for f in r.get("frames", [])]
+        cines = [r for r in runs if r["pass"] == "cine" and r["draw"] == draw]
+        x = dict(judged=sum(1 for f in check if f.get("judged")), exact=sum(1 for f in check if f.get("exact")),
+                 missing=sum(1 for f in check if f.get("missing") or f.get("error")), runs=len(cines), errors=0, late=0, fedLate=0, paced=0,
+                 workMs=[], copiedBytes=[], cpuMsPerFrame={}, pssPeakMiB=[], pssAfterMiB=[], collected=True, decoders=set())
+        for r in cines:
+            start, end, after = (marks.get((r["clip"], r["form"], r["round"], r["run"], at), {}) for at in ("start", "end", "after"))
+            c = r.get("cine") or {}
+            x["errors"] += bool(r.get("error") or c.get("events"))
+            x["decoders"] |= decoders(log_lines, r.get("wallStart", 0), r.get("wallEnd", 0))
+            if not c:
+                continue
+            lates = cine_late(c)
+            x["late"] += sum(v["late"] for v in lates)
+            x["fedLate"] += sum(v["fedLate"] for v in lates)
+            x["paced"] += len(lates)
+            x["workMs"] += [v for v in c["workMs"][1:] if v is not None]
+            x["copiedBytes"] += [v for v in c["copied"] if v is not None]
+            drawn = sum(1 for v in c["outMs"] if v is not None)
+            for k, ms in per_frame_ms(end.get("cpuS", {}), drawn).items():
+                x["cpuMsPerFrame"].setdefault(k, []).append(ms)
+            if start.get("pssKb") and end.get("peakPssKb"):
+                x["pssPeakMiB"].append(round((end["peakPssKb"] - start["pssKb"]) / 1024, 1))
+                x["pssAfterMiB"].append(round((after["afterCollectionPssKb"] - start["pssKb"]) / 1024, 1))
+            x["collected"] &= bool(after.get("collected"))
+        x["decoders"] = sorted(x["decoders"])
+        for k in ("workMs", "copiedBytes", "pssPeakMiB", "pssAfterMiB"):
+            x[k] = spread(x[k])
+        x["cpuMsPerFrame"] = {k: spread(v) for k, v in sorted(x["cpuMsPerFrame"].items())}
+        out["draws"][draw] = x
+    (out_dir / "copies.json").write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
+def expect_copies(summary, kind):
+    """The dry run's claims for cell C, before the phone's run counts."""
+    d = summary["draws"]
+    claims = {"every draw ran, with no page error": bool(summary["end"]) and "error" not in summary["end"] and all(d[k]["runs"] for k in d)}
+    if kind == "software":
+        claims["every L frame of both draws read back, judged and exact"] = all(x["judged"] and x["exact"] == x["judged"] and not x["missing"] for x in d.values())
+        claims["no cine run with an error, no frame fed late"] = all(not x["errors"] and not x["fedLate"] and x["paced"] for x in d.values())
+        claims["copy copies in JS, frame copies nothing"] = d["copy"]["copiedBytes"]["low"] > 0 and d["frame"]["copiedBytes"]["high"] == 0
+        claims["PSS read at the peak and after a forced collection"] = all(x["pssPeakMiB"]["n"] == x["runs"] and x["collected"] for x in d.values())
+        claims["CPU read for the renderer's threads"] = all(any(k.startswith("renderer/") for k in x["cpuMsPerFrame"]) for x in d.values())
+    if kind == "plane":
+        claims["?mutate=plane: L frames judged on both draws, every one not exact"] = all(x["judged"] and not x["exact"] for x in d.values())
+    if kind == "draw":
+        claims["?mutate=draw: L frames judged on both draws, every one not exact"] = all(x["judged"] and not x["exact"] for x in d.values())
+    if kind == "phone":
+        claims["both draws recorded"] = all(x["runs"] for x in d.values())
+    return claims
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="step", required=True)
@@ -316,6 +494,9 @@ def main():
     r.add_argument("clips", nargs="+")
     r.add_argument("--rounds", type=int, default=8)
     r.add_argument("--query", default="")
+    c = sub.add_parser("copies")
+    c.add_argument("out", type=Path)
+    c.add_argument("--expect", choices=["phone", "software", "plane", "draw"])
     d = sub.add_parser("read")
     d.add_argument("out", type=Path)
     d.add_argument("--expect", choices=["phone", "software", "plane", "chroma", "rgba"])
@@ -324,6 +505,19 @@ def main():
         forms(a.build, a.data, a.out, a.clips)
     elif a.step == "run":
         run(a.device, a.out, a.forms, a.data, a.clips, a.rounds, a.query)
+    elif a.step == "copies":
+        s = copies(a.out)
+        for draw, x in s["draws"].items():
+            print(f"{draw}: check {x['exact']}/{x['judged']} exact ({x['missing']} missing); cine {x['runs']} runs, {x['late']}/{x['paced']} late "
+                  f"({x['fedLate']} fed late), draw ms {x['workMs']}, bytes copied {x['copiedBytes']}, PSS peak MiB {x['pssPeakMiB']}, "
+                  f"after collection {x['pssAfterMiB']}, decoders {x['decoders']}")
+            for k, v in x["cpuMsPerFrame"].items():
+                print(f"  cpu ms a frame {k}: {v}")
+        if a.expect:
+            claims = expect_copies(s, a.expect)
+            for claim, ok in claims.items():
+                print(f"{'PASS' if ok else 'FAIL'} {claim}")
+            sys.exit(0 if all(claims.values()) else 1)
     else:
         s = read(a.out)
         for form, v in s["forms"].items():
