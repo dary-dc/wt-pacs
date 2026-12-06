@@ -1,0 +1,32 @@
+cell  length  owed  noticed_ms  back_ms  resumes_after_t0_ms            withheld  fromCache  fill_completed  fill_s
+O     60      True  28252       None     []                               40        0          False           None
+O     10      True  10279       11987    [10279]                          0         0          True            94.1
+O     300     True  28246       None     []                               40        0          False           None
+O     300     True  28237       None     []                               40        0          False           None
+O     10      True  10278       11978    [10278]                          0         0          True            94.0
+O     60      True  28247       None     []                               40        0          False           None
+H1    None    True  3056        4763     [3056]                           0         0          True            86.9
+H1    None    True  3064        4764     [3064]                           0         0          True            86.9
+H1    None    True  3056        4764     [3056]                           0         0          True            87.0
+H1    None    True  3060        4767     [3060]                           0         0          True            86.9
+H1    None    True  3060        4759     [3060]                           0         0          True            87.0
+H3    None    True  3056        73760    [3056, 26055, 46646, 72059]      0         0          True            114.5
+H3    None    True  3057        73764    [3057, 26058, 46653, 72061]      0         0          True            114.5
+H3    None    True  3061        68342    [3061, 26055, 46684, 66641]      0         0          True            109.0
+L     10      True  10071       11769    [10071]                          0         0          True            94.2
+L     60      True  60071       61770    [60071]                          0         0          True            144.3
+L     300     True  300089      301799   [300089]                         0         0          True            384.3
+L     10      True  10063       11765    [10063]                          0         0          True            94.4
+L     60      True  60071       61771    [60071]                          0         0          True            144.3
+L     300     True  300087      301787   [300087]                         0         0          True            384.2
+
+O 60 s run 1: 1640 refusals from 28252 to 32421 ms after t0; first reason: the session was lost and could not be re-dialled; withheld [10, 11, 12]..49
+O 300 s run 3: 1640 refusals from 28246 to 32460 ms after t0; first reason: the session was lost and could not be re-dialled; withheld [10, 11, 12]..49
+O 300 s run 4: 1640 refusals from 28237 to 32460 ms after t0; first reason: the session was lost and could not be re-dialled; withheld [10, 11, 12]..49
+O 60 s run 6: 1640 refusals from 28247 to 32474 ms after t0; first reason: the session was lost and could not be re-dialled; withheld [10, 11, 12]..49
+L 10 s run 1: acted [['lock', 36], ['unlock', 10003]], lifecycle answers [[{'error': None}], [{'error': None}]], false re-dials 1, events ['visibilitychange:hidden', 'freeze:hidden', 'resume:hidden']
+L 60 s run 2: acted [['lock', 5], ['unlock', 60003]], lifecycle answers [[{'error': None}], [{'error': None}]], false re-dials 1, events ['visibilitychange:hidden', 'freeze:hidden', 'resume:hidden']
+L 300 s run 3: acted [['lock', 4], ['unlock', 300003]], lifecycle answers [[{'error': None}], [{'error': None}]], false re-dials 1, events ['visibilitychange:hidden', 'freeze:hidden', 'resume:hidden']
+L 10 s run 4: acted [['lock', 5], ['unlock', 10003]], lifecycle answers [[{'error': None}], [{'error': None}]], false re-dials 1, events ['visibilitychange:hidden', 'freeze:hidden', 'resume:hidden']
+L 60 s run 5: acted [['lock', 5], ['unlock', 60003]], lifecycle answers [[{'error': None}], [{'error': None}]], false re-dials 1, events ['visibilitychange:hidden', 'freeze:hidden', 'resume:hidden']
+L 300 s run 6: acted [['lock', 5], ['unlock', 300005]], lifecycle answers [[{'error': None}], [{'error': None}]], false re-dials 1, events ['visibilitychange:hidden', 'freeze:hidden', 'resume:hidden']

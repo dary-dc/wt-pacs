@@ -581,8 +581,12 @@ screen lock (and Doze forced), the idle radio, a 10, 60 or 300 s outage during t
 silence; pre-registered in [`../phone-rows/survival-device.md`](../phone-rows/survival-device.md), nothing run. Its theory
 predicts a defect: an outage longer than about 8 s during the fill withholds every slice not yet arrived for the session.
 Reviewed 2026-12-06: the defect confirmed from the code (theory, not run), recommended a V0 must; the page corrected for two
-blockers (a run counts only with frames owed at the cut; the false re-dial read from what the page sees). Owed: the driver and
-its loopback cells (cloud), then the phone's run (local, a host).
+blockers (a run counts only with frames owed at the cut; the false re-dial read from what the page sees). The driver built
+(`lab/devices/survival.py`, its test in the gate) and its loopback analogues run, 2026-12-06, SURVIVAL-KIT: **the defect measured**,
+a 60 or 300 s outage during the fill leaves 40 of 50 slices blank for the session in 4 of 4 runs; a 10 s one recovers (dials hang
+on the relay); a handover noticed at 3.06 s with nothing lost; a frozen page one re-dial at unfreeze, nothing lost; headless
+Chromium, loopback, a synthetic HTJ2K series ([`../phone-rows/raw/survival-loopback-2026-12-06/`](../phone-rows/raw/survival-loopback-2026-12-06/README.md)).
+Owed: the kit's review; the defect's fix as its own row; then the phone's run (local, a host).
 
 The next round's path, in order:
 

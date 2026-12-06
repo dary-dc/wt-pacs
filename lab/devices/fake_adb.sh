@@ -27,6 +27,7 @@ case "$1" in
       "dumpsys telephony.registry") cat "$(dirname "$0")/telephony_registry.txt" ;;
       "cmd wifi") echo "Wifi is disabled" ;;
       "settings get") echo 0 ;;
+      "date +%s%3N") date +%s%3N ;;
     esac
     ;;
 esac
