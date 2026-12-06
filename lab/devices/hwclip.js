@@ -1,0 +1,94 @@
+// The clip probe's page: each clip and form in rounds of A B B A runs, every frame judged, the rows posted to hwclip.py.
+const q = new URLSearchParams(location.search);
+const ROUNDS = Number(q.get("rounds") ?? 8);
+const LOOPS = 3;
+const RUN_MS = 120000;
+const MUTATE = q.get("mutate");
+// The dry run may stand another acceleration in for the hardware arm, to exercise the judging; the rows name it.
+const HARDWARE = q.get("hardware") ?? "prefer-hardware";
+const ORDER = [HARDWARE, "prefer-software", "prefer-software", HARDWARE];
+
+const say = (text) => { document.getElementById("say").textContent = text; };
+const post = (kind, body) => fetch(`/hwclip/${kind}`, { method: "POST", body: JSON.stringify({ kind, ...body }) });
+const bytes = async (path) => new Uint8Array(await (await fetch(path)).arrayBuffer());
+
+/** n, then n little-endian u32 lengths, then the units: hwclip.py's packing. */
+function unpack(b) {
+  const v = new DataView(b.buffer);
+  const n = v.getUint32(0, true);
+  let at = 4 + 4 * n;
+  return Array.from({ length: n }, (_, i) => { const len = v.getUint32(4 + 4 * i, true); at += len; return b.slice(at - len, at).buffer; });
+}
+
+function run(clip, acceleration) {
+  return new Promise((resolve) => {
+    const w = new Worker("/lab/devices/hwclip-worker.js", { type: "module" });
+    const t = setTimeout(() => (w.terminate(), resolve({ row: { acceleration, error: { name: "hung", message: `no answer in ${RUN_MS} ms` } }, frames: [] })), RUN_MS);
+    w.onmessage = ({ data }) => (clearTimeout(t), w.terminate(), resolve(data));
+    w.onerror = (e) => (clearTimeout(t), w.terminate(), resolve({ row: { acceleration, error: { name: "worker error", message: e.message } }, frames: [] }));
+    w.postMessage({ clip, acceleration, loops: LOOPS });
+  });
+}
+
+/** `got` against `want`, sample by sample; ?mutate=plane flips one sample of `got` first, so every judged frame must read off. */
+function judge(got, want) {
+  const g = MUTATE === "plane" ? got.slice() : got;
+  if (MUTATE === "plane") g[1] ^= 1;
+  let differing = 0, maxDiff = 0;
+  for (let k = 0; k < want.length; k++) {
+    const e = Math.abs(g[k] - want[k]);
+    if (e) { differing++; maxDiff = Math.max(maxDiff, e); }
+  }
+  return { exact: differing === 0 && g.length === want.length, differing, maxDiff };
+}
+
+/**
+ * One round's four runs judged. L: each frame's luma against the source. V: against the luma of the round's first
+ * software run, only where that run's chroma is all 128 (R = Y holds only there); ?mutate=chroma reads it off by one.
+ */
+function judgeRound(form, runs, source) {
+  const chroma = (f) => (MUTATE === "chroma" && Number.isInteger(f?.chroma) ? f.chroma + 1 : f?.chroma);
+  const reference = runs[1].frames;
+  return runs.map(({ row, frames }) => {
+    row.frames = frames.map(({ luma, ...f }) => {
+      const out = { ...f, chroma: chroma(f) };
+      if (!luma) return out;
+      if (form === "L") return { ...out, judged: true, ...judge(luma, source[f.i]) };
+      const ref = reference[f.i];
+      if (!ref?.luma || chroma(ref) !== 0) return { ...out, judged: false, referenceChroma: ref?.luma ? chroma(ref) : "missing" };
+      return { ...out, judged: true, ...judge(luma, ref.luma) };
+    });
+    return row;
+  });
+}
+
+async function main() {
+  const clips = await (await fetch("/hwclip/clips.json")).json();
+  const ua = navigator.userAgentData;
+  const high = ua ? await ua.getHighEntropyValues(["model", "platformVersion", "fullVersionList"]).catch(() => null) : null;
+  await post("env", { userAgent: navigator.userAgent, uaData: high, cores: navigator.hardwareConcurrency, mutate: MUTATE,
+    hardwareArm: HARDWARE, rounds: ROUNDS, loops: LOOPS });
+  for (const c of clips) {
+    const all = c.forms.includes("L") ? await bytes(`/hwclip/source/${c.name}`) : null;
+    const size = c.width * c.height;
+    const source = all && Array.from({ length: c.frames }, (_, i) => all.subarray(i * size, (i + 1) * size));
+    for (const form of c.forms) {
+      const units = unpack(await bytes(`/hwclip/units/${c.name}/${form}`));
+      const clip = { name: c.name, width: c.width, height: c.height, g: c.g[form], periodUs: 1e6 / c.rate, units };
+      for (let r = 0; r < ROUNDS; r++) {
+        await post("round", { clip: c.name, form, round: r, wall: Date.now() });
+        const runs = [];
+        for (const [k, acceleration] of ORDER.entries()) {
+          say(`${c.name} ${form} round ${r + 1}/${ROUNDS} run ${k + 1}/4 ${acceleration}`);
+          runs.push(await run({ ...clip, units: clip.units.map((u) => u.slice(0)) }, acceleration));
+        }
+        const rows = judgeRound(form, runs, source);
+        for (const [k, row] of rows.entries()) await post("run", { clip: c.name, form, round: r, run: k, ...row });
+      }
+    }
+  }
+  await post("end", { wall: Date.now() });
+  say("done: the rows are on the host");
+}
+
+main().catch((e) => post("end", { error: { name: e.name, message: e.message } }).finally(() => say(`stopped: ${e.message}`)));
