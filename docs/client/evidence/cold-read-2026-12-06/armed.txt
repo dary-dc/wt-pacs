@@ -1,0 +1,9 @@
+round 0: first D 25.7 ms, P 23.1, a 23.1, b 22.1; kept 48/48; write 3868 ms
+round 1: first D 25.6 ms, P 21.9, a 21.4, b 22.3; kept 48/48; write 3807 ms
+round 2: first D 27.3 ms, P 24.1, a 24.2, b 22.8; kept 48/48; write 3573 ms
+round 3: first D 26.6 ms, P 23.0, a 23.2, b 23.3; kept 48/48; write 3985 ms
+round 4: first D 25.3 ms, P 23.7, a 22.2, b 22.0; kept 48/48; write 3896 ms
+round 5: first D 25.8 ms, P 20.2, a 20.2, b 20.9; kept 48/48; write 3808 ms
+round 6: first D 25.8 ms, P 23.3, a 22.1, b 21.0; kept 48/48; write 3754 ms
+round 7: first D 28.3 ms, P 23.1, a 23.1, b 23.3; kept 48/48; write 3894 ms
+rows: docs/client/evidence/cold-read-2026-12-06/armed/rows.jsonl

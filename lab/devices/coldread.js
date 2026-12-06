@@ -1,5 +1,5 @@
 // The product's store (client/transport/cache.js) holding decoded-size frames: written in one browser process, read in
-// the next. docs/client/evidence/cache-options.md §7
+// the next. docs/client/evidence/cache-options.md §7, lab/devices/README.md §The cold read
 import { openCache } from "/client/transport/cache.js";
 
 const frameOf = (bytes, i) => {
@@ -53,4 +53,25 @@ window.readTogether = async (key, frames, n, rounds) => {
   }
   return out;
 };
+
+
+/** On a phone through the kit's host: `?phase=write` keeps the series, `?phase=read` reads it in a new process and posts its rows. */
+const q = new URLSearchParams(location.search);
+const KEY = q.get("key") ?? "cold";
+const FRAMES = Number(q.get("frames") ?? 48);
+const say = (s) => { document.body.append(`${s}\n`); };
+const post = (rows) => fetch("/collect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rows) });
+const phases = {
+  write: async () => ({ written: await window.writeSeries(KEY, FRAMES, Number(q.get("bytes") ?? 2560 * 3328 * 2)) }),
+  read: async () => {
+    const round = Number(q.get("round") ?? 0);
+    const order = Array.from({ length: FRAMES }, (_, i) => ((i + round) % 2 ? "ba" : "ab"));
+    return { round, read: await window.readSeries(KEY, order), together: { 1: await window.readTogether(KEY, FRAMES, 1, 8), 3: await window.readTogether(KEY, FRAMES, 3, 8) } };
+  },
+};
+if (phases[q.get("phase")]) {
+  phases[q.get("phase")]()
+    .then((out) => post([{ run: "coldread", phase: q.get("phase"), key: KEY, userAgent: navigator.userAgent, ...out }]).then(() => say(`${q.get("phase")} done`)))
+    .catch((e) => say(`failed: ${e.message}`));
+}
 document.body.dataset.ready = "1";

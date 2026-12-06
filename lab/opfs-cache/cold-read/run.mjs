@@ -23,7 +23,7 @@ const log = (o) => { appendFileSync(rows, JSON.stringify(o) + "\n"); };
 const origin = await staticHost();
 const at = async (profile) => {
   const b = await chromiumAt(profile);
-  await b.page.goto(`${origin}/lab/opfs-cache/cold-read/page.html`);
+  await b.page.goto(`${origin}/lab/devices/coldread.html`);
   await b.page.waitForSelector("body[data-ready]", { state: "attached" });
   return b;
 };

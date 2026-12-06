@@ -1,0 +1,8 @@
+8 rounds, 50 frames of 17039360 B, Chromium 158.0.8127.88; host 4 cpus, 15.7 GiB
+reads whole and checked: 400 of 400
+first read: 22.0 (21.1-24.0) ms
+later read a 22.3 (20.7-23.4), b 21.6 (20.8-23.9); A/A a-b -0.1 (-1.2-1.9) ms a round
+P first - later (a, b mean): 0.2 (-0.1-0.8) ms a round
+1 at once: 798.3 (750.3-860.1) MB/s aggregate
+2 at once: 1175.2 (1028.3-1230.4) MB/s aggregate
+4 at once: 1192.9 (1135.6-1281.4) MB/s aggregate
