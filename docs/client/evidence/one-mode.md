@@ -161,3 +161,33 @@ CLEAN, where it costs more than ×1.9. The verdict's LOSS mechanism was written 
   host's order only. A userspace relay, scripted paces, no far jump, no phone, no real link, Chromium only. The H
   re-check has 9 runs a side, where its cells had 15 on LTE and LOSS (MODES-ONE-FIX-REVIEW's n3). Two of its calls rest
   on a slice count beyond one frame over 9 runs.
+
+## Head-first against the default, 2026-12-06 (HEAD-FIRST-AGAINST-P)
+
+Pre-registered in the queue's brief by a session that ran none of it: arms P, AA, F, H interleaved by `lab/order.mjs` on `g8`
+RT on LTE (15 a side) and the long clip's cine on CLEAN (9); H not worse than P on both cells and no stall proposes a product row
+for the head-first lever. Same trees and harness as above; a stall is counted by `lab/modes/run.mjs` (amended after five visits,
+before any summary: a slice never shown is T's rest slice unseen after its 5 s cap and 10 s more, a cine gap over 1 s, or a failed
+visit; R's rest hitting its 5 s cap is reported beside it and decides nothing). Rows `lab/modes/rows-1206-hp.jsonl`, summary
+`lab/modes/summary-1206-hp.txt`.
+
+**Measured, `g8` RT on LTE** (60 visits, none void or failed; difference of medians to P, 95 % interval):
+
+| arm | R | T | slices never shown | R's rest past its 5 s cap |
+| --- | --- | --- | --- | --- |
+| P | 8 136 ms | 1 271 ms | 0 of 15 | 3 of 15 |
+| AA | +200 [−567, 419], tie | −6 [−178, 56], tie | 0 | 6 |
+| F | −619 [−1 184, −313], better | +615 [−152, 2 006], unresolved | 0 | 0 |
+| H | +351 [−193, 470], tie | −65 [−232, 38], unresolved | 0 | 5 |
+
+H is not worse than P on this cell, and no arm left a slice unshown: the stall the review's theory allows did not occur in 15
+visits. The run above measured F's T at +1 965 ms against P; here it is unresolved (+615, the interval reaching 2 s), so F's
+turn on LTE varies widely from run to run on this host.
+
+**Not run: the long clip's cine on CLEAN.** Its source archive (zenodo.org, 1.48 GB) answered 504 from 08:44 to 10:05 UTC, then
+about one 16 MB range in ten minutes. **So no product row is proposed**: the pre-registered call needs both cells. Owed: that
+cell, with the command in `lab/modes/run.mjs`'s header (`ID=usb_cine_long-q8-g8 FORMS=CLEAN CELLS=C ARMS=P,AA,F,H RUNS=9`).
+
+**Scope**: one DBT volume at `g8`, one cloud host (4 vCPU, software decode), a userspace relay, LTE without its blackout,
+Chromium only, no phone, no real link; 15 runs a side.
+
