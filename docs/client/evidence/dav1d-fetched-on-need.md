@@ -60,3 +60,20 @@ owner's yes to build (c), about 13 lines of `av1.js`, `head.js` and `viewer.js`;
 record.
 
 Raw rows: `claude/proposals:lab/proposals/rows/` (`r5-summary.txt`).
+
+## Rule (3) re-read on the rows of 2026-11-12 (CLIENT-CALLS-T, 2026-12-06)
+
+*The reading below was written 2026-12-06 15:40 UTC, before this session computed it, but after it had read
+`r5-summary.txt`'s failed-route lines (they print the sets): it is not blind, and its result is labelled
+**derived, provisional**. The registered test, 9 rounds with an A/A arm on the failed route, is not this.*
+
+**Data.** `claude/proposals:lab/proposals/rows/r5-failed.jsonl`: the failed route, 3 series × 3 rounds × the arms
+(a) `today`, (b) `lazy`, (c) `probe`; dev host, clean link, cold. No A/A arm ran on this route, so (a)'s own spread
+between rounds stands in for it.
+
+**Reading.** A load's outcome is its received count, its routes and its set F of frames that did not arrive. Per series:
+
+* the reference spread is |F(a, r) △ F(a, r′)| over the 3 pairs of rounds;
+* the arm's difference is |F(c, r) △ F(a, r)| in each round (the same round: the same host minutes);
+* **rule (3) holds on the re-read** if, on every series, the counts and routes match (a)'s in every round and the
+  largest arm difference is no larger than the largest reference spread; (b) is read the same way, for the record.

@@ -90,3 +90,36 @@ contract's 16-bit grey codestream (`r50000`, 1×, Chromium), variants `shared` a
 frame exact by both checks. The viewer check under `--view worker --opts '{"pixels":"transfer"}'`, filled with a cine
 and on demand: complete, exact and drawn, no pixel reaching the page. Not smoked: Firefox, the 4× throttle, the sets
 of cell T (they need `lab/av1/fetch_data.sh` and the AV1 tools), and W, which has no rig on this build.
+
+## Cell T at 4×, Chromium, on the release (CLIENT-CALLS-T, 2026-12-06)
+
+*Pre-registered 2026-12-06 15:40 UTC by CLIENT-CALLS-T, before any row; the rows below this paragraph's commit are its run.*
+
+**Why now.** Transferred frames are the default since `claude/memory-churn` (§7 of
+[`navigation-memory.md`](navigation-memory.md)), timed at 1× only; the rule above asks T at 4× and on Firefox too.
+This container has no Firefox (the environment ships Chromium alone), so **Firefox stays not run**; this is 4× on Chromium.
+
+**Deviations from the cell as registered above** (*stated, not hidden*): the rig is `lab/viewer/memory-churn.mjs` on
+`claude/release-2026-12-07` `972b5fe3b` (the release's own view worker; the total-time rig does not drive it), with a
+4× slowdown of the whole browser tree by `lab/scripts/cpu_throttle.mjs` (each thread capped at a quarter of one CPU;
+`--check` here: a worker's loop 215 → 628 ms, 2.9×); the series are `dbts_b1-q8-g1` (15 frames of 2560×3328 filled,
+the window holding less than the series) and `dbts_a1-q8-g1-cut` (56 frames of 1142×1785, held whole), built by
+`scripts/demo-series.sh`, not `ct_nlst` and `dbt12_ea1141`; first picture is the view worker's first `shown` (§7.2), not
+the first exact frame.
+
+**Arms**, each series' three together in a round, rotated so each is first in 3 of 9 rounds: `transfer` (the default),
+`shared` (`pixels: "shared"`), `shared′` (the same setting under a second name: the A/A). 10 s of cine after the fill, as §7.2.
+**9 rounds**, a fresh browser a load.
+
+**The rule, before any row.** Per series, from per-round pairs:
+
+* tolerance on the fill = the larger of 0.02 and |median(`shared′`/`shared`) − 1|; on the first picture, the larger of
+  16.7 ms and |median(`shared′` − `shared`)|;
+* **T holds at 4×** on a series if median(`transfer`/`shared`) fill ≤ 1 + its tolerance, median(`transfer` − `shared`)
+  first ≤ its tolerance, the cine's decodes a second of `transfer` not below `shared`'s by more than 5 %, and every load
+  of every arm completes with no error and no frame *not exact*;
+* **saturated**: a series whose `shared` loads show the host over 90 % busy across the fill rules nothing;
+* the 95 % interval (t, n − 1) of each ratio is reported beside it, as §7.2 does, and a cell whose A/A interval
+  excludes 1 is reported as unresolved;
+* T failing on either series is a regression of the default, named, for the owner; T holding changes nothing (the
+  default stays) and leaves Firefox and a phone open.
