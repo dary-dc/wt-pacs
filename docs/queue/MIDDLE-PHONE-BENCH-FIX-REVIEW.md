@@ -2,7 +2,7 @@ state: done
 started: 2026-12-06 13:16 UTC
 heartbeat: 2026-12-06 13:23 UTC
 by: oTSrRrBJ
-outputs: findings in PR 489's body §Fix review (claude/middle-phone-bench at db85e8bad, unchanged but its line doc); docs/queue/MIDDLE-PHONE-BENCH-FIX-REVIEW/ (common_window.py, common-window.txt, dry-flake.txt); MIDDLE-PHONE-BENCH-FIX-2 and -FIX-2-REVIEW appended; nothing merged
+outputs: findings in PR 489's body §Fix review (claude/middle-phone-bench db85e8bad reviewed; c11a96ed8 its line doc); docs/queue/MIDDLE-PHONE-BENCH-FIX-REVIEW/ (common_window.py, common-window.txt, dry-flake.txt); MIDDLE-PHONE-BENCH-FIX-2 and -FIX-2-REVIEW appended; nothing merged
 ## Result
 * B1, S1, m2 closed in code, their tests and mutants green (11 mutants of the plan, 9 killed; survivors an equivalent inclusive edge and the untested null filter). S2, m1 closed by reading; S3 by a warm-up whose sufficiency is not measured.
 * The common window re-derived by an independent Python reading of both runs' JSON: matches the fix's table to the digit (derived).
