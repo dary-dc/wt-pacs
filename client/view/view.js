@@ -85,7 +85,7 @@ export class View {
     downloader.postMessage({ kind: "link", port: port1 }, [port1]);
     if (kind === "connect") {
       refuseUnstartable(config);
-      startAndDial(downloader, url, certHash, { ...config, fill: undefined, want: firstWant });
+      startAndDial(downloader, url, certHash, { ...config, want: firstWant });
     }
     // The view worker's consumer hears nothing from a downloader that never ran, so the page ends the wait.
     return Promise.race([this.#call(kind, { port: port2, url, certHash, opts: config, issuedAt, sent: firstWant ?? [] }, [port2]), unstarted.promise]);

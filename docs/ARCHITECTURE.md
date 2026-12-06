@@ -578,7 +578,7 @@ port on `addEventListener` lost 100 of 100, either worker's `onmessage` set 50 m
 
 **The wire may run ahead of the decoders; dispatch may not.** The guard is at the top of `pump()`, so
 frames that land before a decoder is up wait with their bytes; gating the fill on the decoders would
-delay it, and no guard loses the frame. The dial is memoised so `start` carrying a fill and a command
+delay it, and no guard loses the frame. The dial is memoised so `start` carrying a want and a command
 behind it share one handshake, and only `connect()` issues the first run (a second issue put the same
 range on the wire twice). **The dial and the decoders start together**: start-to-dialled **58 →
 52 ms** on the TS client and **70 → 57 ms** on the WASM one, loopback, 4 interleaved rounds — the floor;
@@ -651,10 +651,9 @@ ack against 2 605 [2 464–2 872]** in Chromium 141, paired ratio 0.985 [0.898�
 [3 369–3 771] against 3 488 [3 357–3 732]** in Firefox 157.0.1, 1.022 [0.958–1.080], slower in 7 of 10. A tie within
 the spread; 9 600/9 600 frames exact. The 4-core container is decode-bound here, so nothing past it is claimed.
 
-**The states are as few as the behaviour allows.** `generation` (the request) and `epoch` (the
-session) move on different events — a cancel keeps the session, a resume keeps the request (§Re-dial
-and re-issue) — so one counter would either drop a resumed request's frames or let a dead session's
-callbacks through. `resuming` is the whole resumption, re-dials and waits between them; `dialling`
+**The states are as few as the behaviour allows.** A downloader serves one request for its life, so the
+session's `epoch` is the only counter: it fences a dead session's callbacks, and a resume keeps the
+records (§Re-dial and re-issue). `resuming` is the whole resumption, re-dials and waits between them; `dialling`
 is one handshake, shared by whoever needs a session: a command that awaited only `dialling` dials
 beside a resumption sleeping between tries (a clause holds it). The record keeps four states, each
 read: `wire` is what a resume owes, `reading` a frame being read from the downloader's cache (owed to no session, so
@@ -740,11 +739,11 @@ restart` is not measured.
 
 ### The first fill
 
-**It rides with `start`**: `connect(url, hash, { fill })` puts the indices in the `start` message, so
-the downloader has them before it dials. Otherwise the page posts `fill` after `started`, and a main
+**It rides with `start`**: `connect(url, hash, { want })` puts the first want in the `start` message, so
+the downloader has it before it dials. Otherwise the page posts `want` after `started`, and a main
 thread inside a long boot task cannot post it until the task ends.
 
-Measured ([`../lab/fill-at-start/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/fill-at-start/README.md), 8 cores, 20 frames of ~51 KB,
+Measured with the `fill` command the want replaced, which rode `start` the same way ([`../lab/fill-at-start/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/fill-at-start/README.md), 8 cores, 20 frames of ~51 KB,
 decode off, one fresh page and session per variant, **12 rounds**, order reversed on odd rounds). Median
 [min … max] from `connect()`. Over a **50 ms round trip, the main thread held 300 ms from 25 ms in**
 — the worker alive and dialling, which is a viewer's ordering:
@@ -904,10 +903,9 @@ reaches and its split (draft 5), never `D_min`, which stays the link's (that ADR
 A tie means patterns 1–4 and 7 need nothing from the wire; a loss means ascending stretches go as runs, which an ask
 ends (G7).
 
-**G2, the want's generation (client-only, draft 1).** Today's generation moves only on `cancel`, which also ends the
-stream, fails the asks and clears the records (§Messages), and drops every frame that lands under an older one.
-Draft 1 wants less: drop at once every want not yet sent. A want that replaces the one before does that, and the
-port is ordered, so no counter is needed; the request's generation keeps its meaning. Its worth is G1's: with
+**G2, the want's generation (client-only, draft 1).** Draft 1 drops at once every want not yet sent. A want that
+replaces the one before does that, and the port is ordered, so no counter is needed (the request's generation went
+with `cancel`, §Messages). Its worth is G1's: with
 every ask already sent there is nothing unsent to drop.
 
 **G3, orphans (client-only, draft 3).** A frame on the wire when its want is replaced still arrives: the server
@@ -1064,14 +1062,13 @@ behind it — is proposed in [`docs/client/design.md`](client/design.md); the pa
 variant, `?view=worker`, not timed and not the default (its §3, *Built*). There the consumer runs in the view worker,
 given the `port` the page linked to the downloader, and the page forwards its triggers to it.
 
-`DownloaderClient.connect(url, certHash, { onFrame, onError, fill, survival, … })` →
-`requestFrame(index)`, `fill(indices)`, `want(indices)`, `cancel()`, `stats()`, `close()`. Every delivered frame
-carries its `generation`; `cancel()` resolves once the downloader has ended the stream and dropped
-that request's work. A refused **fill** frame has no waiter, so it reaches the consumer through
-`onError({ frameIndex, reason, generation })`; a refused *asked* frame rejects its own promise. The
+`DownloaderClient.connect(url, certHash, { onFrame, onError, want, survival, … })` →
+`requestFrame(index)`, `want(indices, decodeFirst)`, `stats()`, `metrics()`, `close()`. A want replaces the one
+before; what is owed stays owed, and nothing is cancelled. A refused **wanted** frame has no waiter, so it reaches
+the consumer through `onError({ frameIndex, reason, lost })`; a refused *asked* frame rejects its own promise. The
 consumer keeps no timer: the downloader settles every ask. A downloader whose script does not load (a 404, a policy
 refusal, a syntax error) fires only its worker's `error`, which fails `connect` by name rather than leaving it waiting. `url` and `certHash` may be promises;
-the opening fill rides the session URL (§The opening ask). The page forwards the triggers a
+the opening want's first run rides the session URL (§The opening ask). The page forwards the triggers a
 worker cannot see — `visibilitychange`, `pageshow`, `freeze`, `resume` — as one message.
 
 ### Closing a client
@@ -1674,8 +1671,7 @@ A dial that fails is retried `tries` times `redialMs` apart while anything is ow
 frame is failed, once. On the new session the downloader issues exactly what the records still owe —
 the fill's remainder as a run, any outstanding ask again. Frames delivered, decoding or queued for a
 decoder are untouched: **nothing that arrived is re-fetched or re-decoded**, which is why resumption
-sits behind the records rather than behind a session-level retry. **The request's generation does not
-change** — a resume is the same request, and bumping it would drop frames inside a decoder; a session
+sits behind the records rather than behind a session-level retry. **A resume is the same request**: a session
 **epoch** private to the worker fences the dead session's callbacks, and the page learns only when each
 resume happened, as `stats().resumedAt`.
 

@@ -69,7 +69,7 @@ function startPainter(canvas) {
 }
 
 /**
- * The first want rides the start in place of the fill. The page started and dialled the downloader already, `sent`
+ * The first want rides the start. The page started and dialled the downloader already, `sent`
  * riding its start, and the store sends its want once linked if it differs. The store acks each frame the consumer
  * hands it.
  */
@@ -81,7 +81,6 @@ async function connect({ port, url, certHash, opts, issuedAt, sent }) {
   const want = store.want(controller.want(), controller.decodeFirst);
   const connecting = DownloaderClient.connect(url, certHash, {
     ...opts,
-    fill: undefined,
     want,
     decodeFirst: store.askedDecoded,
     port,
