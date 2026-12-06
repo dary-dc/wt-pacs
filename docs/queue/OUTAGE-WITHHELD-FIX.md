@@ -1,10 +1,11 @@
 state: started
 started: 2026-12-06 15:37 UTC
-heartbeat: 2026-12-06 16:00 UTC
+heartbeat: 2026-12-06 15:42 UTC
 by: wYoAuSn2
-outputs: claude/outage-withheld (from claude/release-2026-12-07 972b5fe3b): theory pushed
+outputs: claude/outage-withheld c4737b49c (669f65216 theory, c4737b49c fix + test + mutants + docs)
 ## Resume
-Theory pushed (docs/client/evidence/a-frame-lost-in-an-outage.md): shape A chosen (a lost view frame stays owed, wanted again
-after 1 s while in the want; #lostOnce removed). Next: controller.js change + test that fails on the parent + mutants; then
-the kit's rig (SURVIVAL-KIT-REVIEW.md §The rerun) for cell O 10/60/300 and H1 on parent and fix interleaved.
+Pushed: theory (669f65216), the fix in client/view/controller.js with its tests and mutants (c4737b49c; controller 72/72).
+Next: the rig (docs/queue/SURVIVAL-KIT-REVIEW.md §The rerun): worktrees of parent 972b5fe3b and fix, lab/devices + lab/viewer/levers.js
+from claude/device-round-mobile 6e3df3bbb copied over each; cells O 10/60/300 and H1, parent and fix interleaved; rows to
+docs/client/evidence/raw/a-frame-lost-in-an-outage/ on claude/outage-withheld.
 ## Result
