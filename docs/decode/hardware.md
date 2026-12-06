@@ -1569,3 +1569,42 @@ arithmetic; `hwdbt_log.py` attributes the device log's decoder names to runs.
 * **What it decides**: whether the hardware view is fast enough at the view's size, and deep enough in our window, to build
   as the DBT view's path on the phones that take it, with software kept as every phone's fallback. The build is the owner's
   call on this evidence (Amendment 23).
+
+### 23.3 The tool and its dry run (M, headless, software only)
+
+*Run 2026-12-06 in one cloud container (4 cores, x86-64, no GPU), headless Chromium 158.0.8127.88 with SwiftShader, 3 rounds,
+the first 12 slices of `dbts_b1` (`--slices 12`, depth slice 6), units from `ingest/tools.sh`'s aomenc 3.15.1 and dav1d 1.5.4
+(0.0551 bytes a pixel at `full`, as §20.4's 0.055; 0.107 at `crop`, all tissue); rows and the test's output in
+[`hardware-dbt/dry-run-2026-12-06/`](hardware-dbt/dry-run-2026-12-06/).* It shows the tool works and what its numbers look
+like; it says nothing about a phone or a hardware decoder.
+
+| software arm (M) | `output` ms, median (quartiles) | `draw` ms | first decode ms | `fill1` slices/s | `fill3` slices/s |
+| --- | --- | --- | --- | --- | --- |
+| `full`, 2560 × 3328 | 84.1 (81.4–89.3), n 66 | 131.8 (128.4–141.5) | 92.8 | 11.2 (11.0–11.6), n 6 | 30.4 (30.0–32.1), n 6 |
+| `crop`, 1920 × 1080 | 37.2 (36.0–40.6), n 66 | 37.6 (33.2–39.4) | 44.0 | 25.4 (24.9–26.3) | 70.7 (68.3–71.2) |
+
+* **The hardware arm**: `isConfigSupported` false at both sizes and `configure` refused with `OperationError`, recorded in all
+  36 hardware runs; the runs go on. Every software slice's luma equalled dav1d's (144 of 144); every software frame came out
+  `I420P10` (432).
+* **The depth read, software frames on SwiftShader** (one read a latency run, identical across runs): `full` kept **254**
+  distinct levels in the `RGBA16F` texture, `crop` 160 (its tissue spans fewer); against the view's luma 74 % and 52 % round to
+  the same code, at most 2.19 codes off: the 8-bit path §21.1 names for software frames. The `narrow` window (width 64 at 368
+  and 381) showed **18 and 17 greys** where the exact slice shows 64: about a quarter, as §20.3 derives for 8 bits.
+* **Three runs at three rates.** `fill3` is 2.7–2.8 × `fill1` on four cores; `output` alone (84 ms at `full`) is faster than one
+  decoder's fill rate implies (1 000 / 11.2 = 89 ms): one slice in flight lets dav1d's threads all work on it (D).
+
+**The mutants**, each an arm interleaved A B B A with the unmutated arm in the same page (`hwdbt.test.mjs`, 3 rounds):
+
+| mutant | put | moved | killed |
+| --- | --- | --- | --- |
+| `fixed` | 20 ms held in every `output` callback | latency `output` +19.9 ms (`full`), +20.5 ms (`crop`); every mutated fill at most 37.8 slices a second, and the one fill above 50 unmutated (`crop` `fill3`) fell | yes |
+| `grey` | one grey added after our window | the wide window's mean Δ against the exact slice +1.00 | yes |
+
+The `fixed` mutant's first claim on the fill read "one decoder's fill gives fewer slices a second" and failed in the first dry
+run (`full` `fill1` +0.18 slices a second, M): a rate is its slowest stage's, and 20 ms on the page thread is under dav1d's 89 ms a
+slice there, so it hides; the claim now reads the cap of 50 slices a second it sets. The test was itself mutated: with the
+`grey` nudge ignored in the window pass (the uniform set to 0), its claim failed: "the wide window's mean Δ against the exact
+slice moves 0.00" (2 rounds, M; `hwdbt.js` restored after).
+
+**Fixtures and limits.** One DBT volume of one dataset (`dbts_b1`, system B), 12 of its 50 slices, Q 8, G 1 only (the
+product's view also runs G 8, not here); one container's CPU, a software GL; 3 rounds. Nothing here is a phone's number.

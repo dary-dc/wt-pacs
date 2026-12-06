@@ -1,0 +1,83 @@
+PASS order: 4 rounds visit both sizes under every kind, four runs each
+PASS order: A B B A, A alternating by round
+PASS summarize: output over slices 1 to 5 of each run, the first apart
+PASS paired: hardware minus software within a round is the 5 ms and 10 frames a second put between them
+PASS against: |Δ| 0, 1, 0.4, 3 counts as 2 same, 1 one off, 1 more, largest 3
+  as-written: warm full prefer-hardware: refused
+  as-written: warm full prefer-software: drawn
+  as-written: warm crop prefer-hardware: refused
+  as-written: warm crop prefer-software: drawn
+  as-written: prefer-software full: output 80.8 (78.6–85.6, n 44) ms, draw 127.4 (123.2–134.4, n 44) ms, first 91.1 (82.4–104.8, n 4) ms; fill1 12.2 (11.9–12.4, n 4) f/s, fill3 32.3 (30.9–33.5, n 4) f/s
+  as-written: prefer-software crop: output 34.9 (33.8–37.3, n 44) ms, draw 31.3 (30.1–33.2, n 44) ms, first 40.8 (37.9–44.4, n 4) ms; fill1 28.8 (27.9–29.4, n 4) f/s, fill3 74.0 (71.6–77.0, n 4) f/s
+  as-written: depth prefer-software full r0: levels 254, narrow greys 18/64
+  as-written: depth prefer-software full r0: levels 254, narrow greys 18/64
+  as-written: depth prefer-software crop r0: levels 160, narrow greys 17/64
+  as-written: depth prefer-software crop r0: levels 160, narrow greys 17/64
+  as-written: depth prefer-software crop r1: levels 160, narrow greys 17/64
+  as-written: depth prefer-software crop r1: levels 160, narrow greys 17/64
+  as-written: depth prefer-software full r1: levels 254, narrow greys 18/64
+  as-written: depth prefer-software full r1: levels 254, narrow greys 18/64
+  as-written: prefer-hardware: exact 0/0, formats {}
+  as-written: prefer-software: exact 96/96, formats {"I420P10":288}
+  as-written: errors 24
+PASS the page posts every round's rows as the round ends
+PASS software: every latency run decodes and draws all 12 slices of both sizes
+PASS software: every fill run gives frames a second
+PASS software: every slice's luma is dav1d's (96 checked)
+PASS software: each latency run reads its depth slice's levels and both windows' greys
+PASS hardware: each run either decodes or records its error, and the runs go on
+  fixed: warm full prefer-software: drawn
+  fixed: warm crop prefer-software: drawn
+  fixed: prefer-software~fixed full: output 103.2 (99.2–107.8, n 44) ms, draw 132.5 (127.4–137.4, n 44) ms, first 113.6 (109.0–117.3, n 4) ms; fill1 11.7 (11.5–12.0, n 4) f/s, fill3 24.9 (24.2–26.1, n 4) f/s
+  fixed: prefer-software~fixed crop: output 57.4 (55.2–59.3, n 44) ms, draw 36.9 (33.3–39.3, n 44) ms, first 66.5 (61.6–78.0, n 4) ms; fill1 26.7 (25.8–27.8, n 4) f/s, fill3 37.3 (37.1–37.5, n 4) f/s
+  fixed: prefer-software full: output 83.3 (80.2–86.4, n 44) ms, draw 130.6 (127.3–136.3, n 44) ms, first 97.4 (92.4–107.2, n 4) ms; fill1 11.4 (11.3–11.8, n 4) f/s, fill3 30.7 (30.4–30.9, n 4) f/s
+  fixed: prefer-software crop: output 36.9 (34.6–38.9, n 44) ms, draw 34.4 (32.2–37.9, n 44) ms, first 41.9 (41.3–42.5, n 4) ms; fill1 26.4 (25.2–27.7, n 4) f/s, fill3 68.1 (66.8–68.9, n 4) f/s
+  fixed: depth prefer-software~fixed full r0: levels 254, narrow greys 18/64
+  fixed: depth prefer-software full r0: levels 254, narrow greys 18/64
+  fixed: depth prefer-software full r0: levels 254, narrow greys 18/64
+  fixed: depth prefer-software~fixed full r0: levels 254, narrow greys 18/64
+  fixed: depth prefer-software~fixed crop r0: levels 160, narrow greys 17/64
+  fixed: depth prefer-software crop r0: levels 160, narrow greys 17/64
+  fixed: depth prefer-software crop r0: levels 160, narrow greys 17/64
+  fixed: depth prefer-software~fixed crop r0: levels 160, narrow greys 17/64
+  fixed: depth prefer-software crop r1: levels 160, narrow greys 17/64
+  fixed: depth prefer-software~fixed crop r1: levels 160, narrow greys 17/64
+  fixed: depth prefer-software~fixed crop r1: levels 160, narrow greys 17/64
+  fixed: depth prefer-software crop r1: levels 160, narrow greys 17/64
+  fixed: depth prefer-software full r1: levels 254, narrow greys 18/64
+  fixed: depth prefer-software~fixed full r1: levels 254, narrow greys 18/64
+  fixed: depth prefer-software~fixed full r1: levels 254, narrow greys 18/64
+  fixed: depth prefer-software full r1: levels 254, narrow greys 18/64
+  fixed: prefer-software~fixed: exact 96/96, formats {"I420P10":288}
+  fixed: prefer-software: exact 96/96, formats {"I420P10":288}
+  fixed: errors 0
+PASS mutant fixed (20 ms held in every output): latency moves 20.1, 20.0 ms
+PASS mutant fixed: every fill at most 50 frames a second (largest 37.9), and the 1 fills above it fall
+  grey: warm full prefer-software: drawn
+  grey: warm crop prefer-software: drawn
+  grey: prefer-software~grey full: output 85.1 (81.3–89.8, n 44) ms, draw 132.2 (126.8–140.8, n 44) ms, first 96.4 (95.4–97.6, n 4) ms; fill1 11.7 (11.7–11.8, n 4) f/s, fill3 31.8 (30.5–33.0, n 4) f/s
+  grey: prefer-software~grey crop: output 35.1 (33.9–37.6, n 44) ms, draw 33.8 (32.1–37.3, n 44) ms, first 42.1 (41.0–42.7, n 4) ms; fill1 27.4 (26.9–27.7, n 4) f/s, fill3 67.4 (66.5–70.4, n 4) f/s
+  grey: prefer-software full: output 84.1 (80.3–91.5, n 44) ms, draw 132.4 (128.9–147.8, n 44) ms, first 95.8 (93.6–99.3, n 4) ms; fill1 12.2 (12.0–12.2, n 4) f/s, fill3 29.7 (29.4–30.2, n 4) f/s
+  grey: prefer-software crop: output 35.4 (33.8–37.4, n 44) ms, draw 34.2 (31.1–36.5, n 44) ms, first 38.4 (37.2–40.9, n 4) ms; fill1 26.4 (26.0–26.9, n 4) f/s, fill3 67.1 (66.0–67.8, n 4) f/s
+  grey: depth prefer-software~grey full r0: levels 254, narrow greys 18/64
+  grey: depth prefer-software full r0: levels 254, narrow greys 18/64
+  grey: depth prefer-software full r0: levels 254, narrow greys 18/64
+  grey: depth prefer-software~grey full r0: levels 254, narrow greys 18/64
+  grey: depth prefer-software~grey crop r0: levels 160, narrow greys 17/64
+  grey: depth prefer-software crop r0: levels 160, narrow greys 17/64
+  grey: depth prefer-software crop r0: levels 160, narrow greys 17/64
+  grey: depth prefer-software~grey crop r0: levels 160, narrow greys 17/64
+  grey: depth prefer-software crop r1: levels 160, narrow greys 17/64
+  grey: depth prefer-software~grey crop r1: levels 160, narrow greys 17/64
+  grey: depth prefer-software~grey crop r1: levels 160, narrow greys 17/64
+  grey: depth prefer-software crop r1: levels 160, narrow greys 17/64
+  grey: depth prefer-software full r1: levels 254, narrow greys 18/64
+  grey: depth prefer-software~grey full r1: levels 254, narrow greys 18/64
+  grey: depth prefer-software~grey full r1: levels 254, narrow greys 18/64
+  grey: depth prefer-software full r1: levels 254, narrow greys 18/64
+  grey: prefer-software~grey: exact 96/96, formats {"I420P10":288}
+  grey: prefer-software: exact 96/96, formats {"I420P10":288}
+  grey: errors 0
+FAIL mutant grey (one grey added after the window): the wide window's mean Δ against the exact slice moves 0.00
+1 failed
+exit 1
