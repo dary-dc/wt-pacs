@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 08:16 UTC
-heartbeat: 2026-12-06 08:51 UTC
+heartbeat: 2026-12-06 09:05 UTC
 by: MXRfYxXG
-outputs: claude/delete-fill-cancel be923e301
+outputs: claude/delete-fill-cancel 45ff5ec60
 ## Resume
-Done: cbe09b522 probe; 3913d0afd node tests and viewer check on want; be923e301 contract rig on want (askDepth 1 default), 11 cancel tests deleted, consumer drops index -1 after start (the generation check had dropped it by accident). run_browser.sh green, downloader/consumer tests green. Running: the full gate (PYTHON=.venv/bin/python, dockerd started). Next: mutants on the changed tests, docs/ARCHITECTURE.md messages and the generation section, lab callers, the result. Prereqs in a fresh container as before plus: python3 -m venv .venv && .venv/bin/pip install --require-hashes -r ingest/requirements.txt; (dockerd &).
+Done: probe cbe09b522; tests ported 3913d0afd, be923e301; docs and 7 lab pages 1e0f92e98; perf counts' fill cell as a want 45ff5ec60 (9 counts as baseline). Mutants: 4 of 4 killed. Running: the full gate on 45ff5ec60. Next: docs/lines/client.md entry, the result here, the draft PR into claude/release-2026-12-04.
 ## Result
