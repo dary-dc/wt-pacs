@@ -17,6 +17,8 @@ else
     -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" 2>/dev/null
   hash=$(openssl x509 -in "$cert" -outform DER | openssl dgst -sha256 | awk '{print $2}')
 fi
+# The healthcheck's `series-probe` trusts the certificate this link names: deploy/README.md §Health.
+ln -sf "$cert" /certs/serving.pem
 if [ -n "$EVERY_SERIES" ]; then
   # Every series of /studies from one server, listed at `/`, each opened by `?series=<id>`: deploy/README.md §Several series.
   series-root.sh /studies /run/wt-pacs/ "$WT_URL" "$hash" "$CLIENT"

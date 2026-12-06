@@ -67,7 +67,7 @@ fn pause() -> bool {
 
 fn probe(server: &Server, cert: &str) -> bool {
     Command::new(env!("CARGO_BIN_EXE_series-probe"))
-        .args(["--port", &server.port.to_string(), "--timeout-ms", "1000", "--cert-pem"])
+        .args(["--addr", &format!("127.0.0.1:{}", server.port), "--timeout-ms", "1000", "--cert-pem"])
         .arg(server.dir.join(format!("{cert}.pem")))
         .stderr(Stdio::null())
         .status()

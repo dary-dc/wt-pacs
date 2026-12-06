@@ -1,4 +1,4 @@
-# The `server` target of ./Containerfile around a series-server compiled elsewhere; it cannot compile. deploy/README.md
+# The `server` target of ./Containerfile around a series-server and series-probe compiled elsewhere; it cannot compile. deploy/README.md
 # The binary must be built in that file's pinned rust bookworm image: it links that Debian release's glibc.
 ARG REGISTRY=docker.io/library
 
@@ -6,6 +6,7 @@ FROM ${REGISTRY}/debian:bookworm-slim@sha256:7c7b2c966bc9ee8cedfeef67e0e27910899
 RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 RUN useradd -r -u 10001 wtpacs && install -d -o 10001 -g 10001 -m 0700 /certs && install -d -o 10001 -g 10001 -m 0755 /run/wt-pacs
 COPY series-server /usr/local/bin/series-server
+COPY series-probe /usr/local/bin/series-probe
 COPY server-start.sh /usr/local/bin/server-start.sh
 COPY series-root.sh /usr/local/bin/series-root.sh
 COPY us_cine_smoke /studies

@@ -24,8 +24,9 @@ services:
     ports:
       - "${PUBLISH_ADDR:-127.0.0.1}:4433:4433/udp"
       - "${PUBLISH_ADDR:-127.0.0.1}:4433:4433/tcp"
-    healthcheck:
-      test: ["CMD", "test", "-s", "/run/wt-pacs/dev-transport.json"]
+    # A QUIC handshake to the server itself; nothing restarts an unhealthy container: deploy/README.md §Health.
+    healthcheck: &probe
+      test: ["CMD", "series-probe", "--cert-pem", "/certs/serving.pem"]
       interval: 2s
       timeout: 2s
       retries: 15
@@ -51,6 +52,7 @@ services:
     ports:
       - "${PUBLISH_ADDR:-127.0.0.1}:4434:4433/udp"
       - "${PUBLISH_ADDR:-127.0.0.1}:4434:4433/tcp"
+    healthcheck: *probe
   web:
     image: wt-pacs-web
     build: { <<: *build, target: web }

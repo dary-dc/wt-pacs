@@ -23,6 +23,7 @@ check "$(field wt_url)" "https://h:4435/" "the transport file names the arm's UR
 check "$(field client)" "ts" "no CLIENT: the transport file names the TypeScript client"
 check "$args" "after 9d --series /studies/us_cine_smoke.sbnd --cert-pem $T/certs/cert.pem --key-pem $T/certs/key.pem --port 4435" \
   "the server takes the minted certificate and the arm's flags, and restarts after RESTART_AFTER"
+check "$(readlink "$T/certs/serving.pem")" "$T/certs/cert.pem" "the probe's link names the minted certificate"
 
 rm -f "$T/certs/cert.pem" "$T/certs/key.pem"
 mkdir -p "$T/supplied"
@@ -33,7 +34,8 @@ check "$(field cert_sha256)" "" "a certificate supplied: no hash, so the browser
 check "$(field client)" "wasm" "CLIENT=wasm: the transport file names it"
 check "$args" "after 0 --series /studies/us_cine_smoke.sbnd --cert-pem $T/supplied/cert.pem --key-pem $T/supplied/key.pem" \
   "the server takes the supplied certificate, with no timed restart"
-check "$(ls "$T/certs")" "" "nothing minted"
+check "$(ls "$T/certs")" "serving.pem" "nothing minted"
+check "$(readlink "$T/certs/serving.pem")" "$T/supplied/cert.pem" "the probe's link names the supplied certificate"
 
 # EVERY_SERIES: one --root server over every series of /studies, the default transport file SERIES' own.
 rm -rf "$T/supplied" "$T/run"/* && mkdir -p "$T/studies"
