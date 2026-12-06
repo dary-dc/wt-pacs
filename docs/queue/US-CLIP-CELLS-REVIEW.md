@@ -1,10 +1,10 @@
-state: started
+state: done
 started: 2026-12-06 18:41 UTC
-heartbeat: 2026-12-06 18:46 UTC
+heartbeat: 2026-12-06 18:47 UTC
 by: 68asiksD
-outputs: claude/us-clip-cells f0c984a26 (B1 fixed in place: clip-delivery-by-rate.md §3 item 3, Scope, §5; docs/lines/codecs.md); this status folder (blind.mjs, blind.txt, lead.mjs, lead.md); nothing merged
+outputs: claude/us-clip-cells f0c984a26 (B1 fixed in place: clip-delivery-by-rate.md §3 item 3, Scope, §5; docs/lines/codecs.md); this status folder (blind.mjs, blind.txt, lead.mjs, lead.md, the two mutant rows); US-CLIP-CELLS-FIX-REVIEW appended; nothing merged
 ## Resume
-2026-12-06 18:46 UTC: findings written below; B1 fixed and pushed (f0c984a26). In flight: the arrivals phase broken once in a real browser load. The rig is building in /home/user/usclip (a worktree of claude/us-clip-cells): lab/av1/.venv, fetch_data uscine_crc1, ingest/tools.sh, scripts/demo-series.sh demo-series uscine_crc1, cargo build --release -p series-server. Then: NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/clip-switch/cell.mjs demo-series OUT.jsonl --sets uscine_crc1 --ks 2 --rounds 1, once as is and once with check-view.js arrivals' "- controller.issuedAt" removed; node lab/clip-switch/summary.mjs on each. If the rig cannot be built, N2 stands as simulated on the rows and is said so.
+Done 2026-12-06 18:47 UTC. Nothing to resume. Next: US-CLIP-CELLS-FIX-REVIEW (not stuaqt7M, not 68asiksD) checks the correction f0c984a26.
 ## Result
 Labels: *measured* (the author's rows), *derived* (read from them here). Fixtures as the row's: `uscine_crc1`-`3` (21-28 frames, 552 x 421,
 32/s, one scanner), `usb_cine` (check only); one 4-core cloud host, headless software decode, a clean 19 ms relayed link. Nothing re-timed.
@@ -24,8 +24,9 @@ Labels: *measured* (the author's rows), *derived* (read from them here). Fixture
    first run. crc2 at 0.5 voided twice stays *not known* (its left-out loads would pass rule 2; not admissible).
 5. The in-flight explanation needs no cell of its own: the rows' tail fit shows it. Its direction was the error (B1).
 6. Mutants. summary.mjs `stallFree` without its i/r term: summary.test.mjs fails (killed); the amendment undone (`first = r.firstMs`):
-   the test passes, `summarize` has no test (N1). The arrivals phase without `- controller.issuedAt`, simulated on the rows: every
-   verdict unchanged, waits are offset-free and no check reads the absolute times (N2); also with frames shifted by one index.
+   the test passes, `summarize` has no test (N1). The arrivals phase without `- controller.issuedAt`, run in the browser (`uscine_crc1`,
+   2 x G*, one round, rig rebuilt here from the README's commands; `mutant-*.jsonl`): the table's first picture and stall-free start
+   read 1.8e12 ms (epoch times), the waits and verdicts do not move, and no check fails (N2: a sanity bound on `first` would catch it).
 7. N3: at 2 x G* E's stall-free start is about 50 ms above the model from T0 (the transport's ramp, left out by §1); harmless.
 
 For the owner, in plain words: the numbers in the clip study are right; one conclusion was not. At 0.8 times the threshold rate the
