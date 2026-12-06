@@ -359,6 +359,14 @@ decoded frames before the target by their timestamps, as in software.
 the temperature each round; the step times include the phone's compositor and display. Nothing claimed past that phone, that
 Chrome and this clip.
 
+**Cell S's dry run** 2026-12-06 (headless Chromium 158, software decode, one 4-core container, display period 16.7 ms; one
+planted round and one round; rows in [`lab/element/rows/element-step-phone-dry-2026-12-06/`](../../lab/element/rows/element-step-phone-dry-2026-12-06/)):
+`phone.sh step-dry` green. The planted round read 37 as 38 on every move asked 37 (3 a G and rule, 18 in all) and nothing else
+wrong; the round read 0 wrong and 0 unread of 1 146 moves; the log names no decoder, so every open counts as *none named*
+(*measured*). The reading's claims: `phone_step_test.py`, its 9 mutants killed (`reader-mutants.txt` there). Not the cell's
+verdict: one open a G leaves no opens-to-opens spread, so §1's cost rule is degenerate here; to the callback about 15 ms at every
+G, with about 1 in 6 callbacks a second period at G 16 (20–23 of 126–128), as element-step found.
+
 **Commands.** The fragmenting and the video element's page belong to the element probe, owed by its own work, with this entry
 and the device log captured as protocol A does (the sequence from a fresh checkout is owed with the probe; §5 has its own):
 
