@@ -18,7 +18,7 @@ touches three docs). Fixtures as the run's (`dbts_b1-q8-g1`, `-g8`, `usb_cine_lo
 cloud host, software decode, a userspace relay). **No blocker. B1 closed; m1-m5 closed; no row, call or verdict changed.**
 
 * **B1 closed.** Every cell of both tables (F and V against P, LTE, LOSS, CLEAN) checked against the summary's call and ratio
-  (*derived*): all 60 entries match the summary; every miss the review listed is in the tables, and none it did not list
+  (*derived*): all 57 entries match the summary; every miss the review listed is in the tables, and none it did not list
   is hidden. The packet ranges (F ×0.50 / ×0.63-0.85 / ×0.96-1.02; V ×0.98-1.25, X ×1.09-3.14) match the medians. The LOSS
   mechanism is labelled as written after its miss, in the verdict and in §What the misses say.
 * **m1** `run.mjs:104,125` confirmed: `t0 = start + 37·STEP_MS` plus the hold's `shift`, so T's first step is one 106 ms period
@@ -39,7 +39,7 @@ No owner decision is asked.
 
 **For the owner, in plain words.** Before the one-mode run, the plan wrote down what each setting was expected to do; the
 first review asked the write-up to say, cell by cell, where those guesses were right and where they were wrong. I checked
-every one of those sixty entries against the run's own summary and they are faithful: the lossy-link guesses for on demand
+every one of those 57 entries against the run's own summary and they are faithful: the lossy-link guesses for on demand
 and most of the predicted byte savings and costs were wrong, and the page now says so plainly, and says the explanation for
 the lossy link was written after the fact. The other five small corrections are in and match the code. One sentence of the
 original guess for the download-ahead option was shortened in a way that hides an ambiguity, which flips how two cells are
