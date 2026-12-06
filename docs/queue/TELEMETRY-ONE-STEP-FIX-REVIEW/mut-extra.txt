@@ -1,0 +1,4 @@
+KILLED the fill's send goes with telemetry off: FAIL: unchosen, a visit sends nothing: 1 lines FAIL: pressed after the fill, its send goes at the press, the page still visible: 2 lines 
+KILLED the fill's send not tried at the fill (only at the turning on): FAIL: kept, it sends once as the fill ends or the choice is read, whichever is last, the page still visible: 0 lines FAIL: turned off and on again after the fill, it sends nothing more: 1 lines 
+KILLED the fill's send waits for nothing (sent before the fill ends): FAIL: the fill's report has the delivery's times: fill null ms, every slice viewable null ms, exact null ms 
+EXTRA-DONE
