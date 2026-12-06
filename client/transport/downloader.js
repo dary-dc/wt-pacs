@@ -768,7 +768,7 @@ async function followTransportFile() {
 async function openSession(opening) {
   if (dialled && cfg.transportFile) await followTransportFile();
   dialled = true;
-  TransportSession ??= (await import(cfg.transport ?? DEFAULT_TRANSPORT)).TransportSession;
+  TransportSession ??= (await import(DEFAULT_TRANSPORT)).TransportSession;
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = deadlines.dialMs;
