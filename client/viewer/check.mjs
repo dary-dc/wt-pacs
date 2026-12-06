@@ -218,6 +218,8 @@ async function barOnPhones(name, url) {
         return JSON.stringify(document.getElementById("view").getBoundingClientRect());
       });
       const shown = () => tab.evaluate(() => getComputedStyle(document.getElementById("bar")).display !== "none");
+      /** A touch on the panel restarts its 5 s if it is shown, so a read of `shown()` just after holds until the next tap. */
+      const touchPanel = () => tab.evaluate(() => document.getElementById("bar").dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" })));
       const shoot = (what) => shots && tab.screenshot({ path: path.join(shots, `${width}x${height}${strip ? "-strip" : ""}-${what}.png`) });
       const before = await picture();
       say(at, !(await shown()), "the panel is shown before any tap");
@@ -291,7 +293,7 @@ async function barOnPhones(name, url) {
       }
       await shoot("shown");
       // A scroll and a pinch on the picture, real touches, leave the panel as it is: shown here, its 5 s restarted by a touch on it first.
-      await tab.evaluate(() => document.getElementById("bar").dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" })));
+      await touchPanel();
       const cdp = await tab.context().newCDPSession(tab);
       const touch = (type, points) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
       const [cx, cy] = [width / 3, height / 2];
@@ -316,7 +318,8 @@ async function barOnPhones(name, url) {
       say(at, (await shown()) && (await cineText()) === played, `a tap where cine appears: panel ${await shown()}, cine "${played}" then "${await cineText()}"`);
       if (await tab.evaluate(() => document.getElementById("cine").textContent.startsWith("❚❚"))) await tab.click("#cine");
       // Full screen from the panel, and back; then the screen turned with the panel shown.
-      // The panel goes 5 s after its last touch, sooner than a loaded host gets here: read it, never count taps.
+      // The panel goes 5 s after its last touch, sooner than a loaded host gets here: touch it, read it, never count taps.
+      await touchPanel();
       if (!(await shown())) await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
       await tab.tap("#full");
       const pressed = () => tab.evaluate(() => document.getElementById("full").getAttribute("aria-pressed"));
@@ -325,6 +328,7 @@ async function barOnPhones(name, url) {
       await tab.evaluate(() => document.fullscreenElement && document.exitFullscreen());
       await tab.waitForFunction(() => document.getElementById("full").getAttribute("aria-pressed") === "false", null, { timeout: 3000 }).catch(() => {});
       say(at, (await pressed()) === "false", "full screen not left");
+      await touchPanel();
       if (!(await shown())) await tab.tap("#view", { position: { x: width / 2, y: height / 2 } });
       await tab.setViewportSize({ width: height, height: width });
       await picture();

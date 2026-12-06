@@ -101,6 +101,8 @@ for (const n of [50, 280]) {
   await tab.tap("#view");
   say(await tab.isVisible("#finger") && (await tab.getAttribute("#finger", "aria-label")) === "finger: slices", `${n}: a tap did not show the finger button naming slices`);
   await tab.tap("#view");
+  // A tap lifted after TAP_MS on a busy host is no tap, and a shown panel lies over the picture until its 5 s run out: wait it out.
+  await tab.waitForFunction(() => getComputedStyle(document.getElementById("bar")).display === "none", null, { timeout: 10_000 });
   await shot("open");
   // The slice's number over the picture changes with the slice and its width with it: the pictures compared below are the canvas's alone.
   await tab.addStyleTag({ content: "#number { visibility: hidden; }" });
