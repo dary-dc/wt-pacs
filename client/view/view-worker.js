@@ -4,15 +4,22 @@
  */
 import { DownloaderClient } from "../transport/consumer.js";
 import * as painter from "../paint/paint-worker.js";
+import { now } from "./clock.js";
 import { asPainted, Controller } from "./controller.js";
 
 /** ms: progress reaches the page at most this often, and at once when the last frame arrives. */
 const PROGRESS_MS = 100;
+/** Epoch ms of this worker's start, for the lab's ledger: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
+const boot = { viewEvaluated: now() };
 
 let controller = null;
+let downloader = null;
 let lastPainted = null;
 let progress = null;
 let latest = null;
+/** A lab's settle (client/paint/paint-worker.js) and the viewer check's module; none in the product. */
+let settle;
+let checks;
 let cine = null;
 /** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
 const gl = Promise.withResolvers();
@@ -37,12 +44,15 @@ function paint(frame, display, { read = false } = {}) {
   const same = frame === lastPainted;
   lastPainted = frame;
   const { width, height, dpr } = controller.size;
-  const draw = () => painter.paint({ frame: frame && asPainted(frame.info), same, display, width: Math.round(width * dpr), height: Math.round(height * dpr), dpr, read });
+  const draw = () => painter.paint({ frame: frame && asPainted(frame.info), same, display, width: Math.round(width * dpr), height: Math.round(height * dpr), dpr, read, settle });
   return gl.ready ? draw() : gl.promise.then(draw);
 }
 
-function start({ canvas, meta, fillMode, keepAhead, size }) {
+function start({ canvas, meta, fillMode, keepAhead, size, lab = {} }) {
+  boot.viewStart = now();
   controller = new Controller({ meta, fillMode, keepAhead, paint, emit, size });
+  settle = lab.settle;
+  checks = lab.check && import(lab.check);
   gl.canvas = canvas;
 }
 
@@ -53,6 +63,7 @@ function startPainter(canvas) {
     emit("renderer", { error: e.message });
     emit("failed", { scope: "worker", reason: `painter: ${e.message}` });
   }
+  boot.viewGl = now();
   gl.ready = true;
   gl.resolve();
 }
@@ -63,6 +74,8 @@ function startPainter(canvas) {
  * hands it.
  */
 async function connect({ port, url, certHash, opts, issuedAt, sent }) {
+  boot.viewConnect = now();
+  downloader = port;
   controller.issuedAt = issuedAt;
   const { store } = controller;
   const want = store.want(controller.want(), controller.decodeFirst);
@@ -116,9 +129,14 @@ const CALLS = {
   connectExact,
   repaint: () => controller.repaint(),
   valueAt: ({ x, y }) => controller.valueAt(x, y),
+  ledger: async ({ flip }) => {
+    const l = await controller.ledger({ flip });
+    return { ...l, boot: { ...boot, ...l.boot } };
+  },
   cine: () => cine?.log ?? [],
   metrics: () => controller.metrics(),
   strip: () => controller.strip(),
+  check: async ({ phase, args }) => (await checks)[phase]({ controller, port: downloader, ...args }),
   close: () => (controller.exactClient?.close(), controller.client.close()),
 };
 

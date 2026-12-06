@@ -331,6 +331,32 @@ test("a withheld current frame paints nothing in its place", async () => {
   assert.equal(painted.at(-1).f, null, "a step back onto it clears again");
 });
 
+/** The ledger hands a lab harness the fill's time once every frame is here and none before, and each frame's reads and decode end. */
+test("the ledger carries the fill's time and each frame's media reads", async () => {
+  const { c } = rig({ frames: 2 });
+  c.client.stats = () => ({ resumedAt: [] });
+  c.issuedAt = performance.timeOrigin + performance.now() - 40;
+  const take = (i) => c.take({ ...frame(i), info: { ...frame(i).info, stamps: { lastByte: 1, mediaReads: 7 + i, decodeEnd: 50 + i } } });
+  take(0);
+  assert.equal((await c.ledger()).fillMs, null);
+  take(1);
+  const { fillMs, frames } = await c.ledger();
+  assert.ok(fillMs >= 40 && fillMs < 1000, `fill ${fillMs} ms`);
+  assert.deepEqual(frames.map((f) => f.mediaReads), [7, 8]);
+  assert.deepEqual(frames.map((f) => f.decoded), [50, 51]);
+});
+
+/** A lab's `flip` changes one sample before the digest, so a check that compares digests must fail; the frame held is untouched. */
+test("the ledger's flip changes the digest, not the frame", async () => {
+  const { c } = rig({ frames: 1, held: [0] });
+  c.client.stats = () => ({ resumedAt: [] });
+  const [plain] = (await c.ledger()).frames;
+  const [flipped] = (await c.ledger({ flip: true })).frames;
+  const [again] = (await c.ledger()).frames;
+  assert.notEqual(flipped.sha, plain.sha);
+  assert.equal(again.sha, plain.sha);
+});
+
 /** Frame `i` of the exact series: other samples than the optimal-quality one's, and `exact` as its decoder checked it. */
 const exactFrame = (i, exact = true) => ({ frameIndex: i, info: { ...frame(i).info, pixels: new Uint16Array([9, 9, 9, 9, 9, 9]).buffer, exact, route: "htj2k", reason: exact === false ? "digest" : undefined } });
 
