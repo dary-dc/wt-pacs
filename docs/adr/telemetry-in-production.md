@@ -259,8 +259,10 @@ The telemetry box in the bar turns it off*, with *Send* and *Don't send*: one pr
 is off one press away, and its press is kept. A host that answers anything else shows no question and no box. A browser that keeps no
 storage asks on each visit. A person's *Send* shows no panel: nobody is shown it unasked.
 
-**It is sent at each hide** (`visibilitychange` to hidden) while on, **and once as the fill ends** (the window's frames all held) if on
-by then: one `sendBeacon` of a JSON string (`text/plain`, no preflight), `sent` counting the sends of the visit, so the last line of a
+**It is sent at each hide** (`visibilitychange` to hidden) while on, **and once a visit when the fill has ended** (the window's frames all
+held) **and it is on**, at whichever comes last, so a *Send* kept on the device or pressed after the fill sends then (corrected 2026-12-06:
+it read "as the fill ends, if on by then", and a kept *Send*, applied after the host's offer answers, missed a fill that ended first, 2 of 4
+such visits in its review). Each is one `sendBeacon` of a JSON string (`text/plain`, no preflight), `sent` counting the sends of the visit, so the last line of a
 `visit` is its fullest. The view's counts come from one poll of the view worker a second while on (a hide cannot wait on a worker), so
 they are at most a second old (`view.at` says when); the send at the fill asks them afresh.
 
