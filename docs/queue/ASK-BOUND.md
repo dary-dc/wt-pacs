@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 09:26 UTC
-heartbeat: 2026-12-06 09:30 UTC
+heartbeat: 2026-12-06 09:39 UTC
 by: PhwzL1CX
-outputs: `claude/ask-bound` at `bcb5dd1e6` (from `claude/release-2026-12-04` `abc59e2c7`)
+outputs: `claude/ask-bound` at `9710aed9b` (from `claude/release-2026-12-04` `abc59e2c7`); rows landing in `lab/ask-bound/rows-1206*.jsonl`
 ## Resume
 2026-12-06 09:30 UTC: pushed `bcb5dd1e6`: the protocol (`docs/client/evidence/ask-during-a-fill.md` §Ranked streams' extra bytes, written before any
 row), the rig `lab/ask-bound/run.mjs` and `summary.mjs` (from `claude/release-asks-first:lab/asks-first/`, one lab-levers binary,
@@ -12,3 +12,8 @@ Setup running (the session's `/tmp/claude-0/ab/setup.sh`): wasm-pack, openjph, x
 /home/user/demo-series dbts_b1`. If resumed: redo that setup, then
 `BIN=$PWD/target/release/series-server TREE=$PWD DIR=/home/user/demo-series ID=dbts_b1-q8-g8 FORMS=LTE,LOSS CELLS=J1,J3,F ARMS=P,AA,R,W RUNS=9
 OUT=lab/ask-bound/rows-1206.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/ask-bound/run.mjs`, pushing rows as they land.
+
+2026-12-06 09:39 UTC: setup done (fixtures `dbts_b1-q8-g8` 23 208 296 B and `dbts_b1` as PR 473's). Pilot (not counted): no frame written
+twice in any arm on this client; DEEP18 J1 (P, AA, R) added to the protocol before the counted rows (`9710aed9b`). Counted run
+started in the background: LTE, LOSS x J1, J3, F x P, AA, R, W, 9 rounds, then DEEP18 J1. If resumed: setup as above, then
+`/tmp/claude-0/ab/main.sh`'s two commands with `FIRST=<next round>` and the same OUT (rows already pushed are kept).
