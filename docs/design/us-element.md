@@ -160,7 +160,7 @@ exact frame the one quality claim.
 | which shows the first picture sooner? | WebCodecs: the video element adds an init segment, MSE's buffering and the compositor (**theory**, unmeasured) | protocol B, cell F | none |
 | does drawing the neighbour's `VideoFrame` without `copyTo` save the page's work and memory? | for a hardware frame yes, the conversion moved to the GPU; for a software frame the same work inside `texImage2D` (**theory**) | §5.1's cell C on the phone | headless dry run only, software decode (§5.1) |
 | does WebGPU's external texture keep a 10-bit frame's depth on the phone? | unknown: the representation is the engine's (§3) | `drawn.mjs`'s 10-bit ramp on the phone (§2's item 3) | headless: the import refused on SwiftShader; every other drawn path 256 of 1 024 (**measured**); on the S23, a hardware frame: WebGPU 261, WebGL2 `RGBA16F` 1 024 inexact (**measured**, 256², `hardware.md` §19.1) |
-| what play shows of a frame asked exact, and which exact rules hold | while paused every rule that carries the exact claim, by seven rules (the fifth keeps the video in the page's box: no Picture-in-Picture, no full screen of its own; the sixth settles every pause, and every seek while paused, the page did not start; the seventh covers the page's own load, which moves the video to its first frame with no pause or seek event); during play the view, with the view's grey read at the right range (**theory**; corrected 2026-12-06 after its review, was "by four rules"; then after its fix's review, was "by five rules"; then after the second fix's review, was "by six rules") | the owner (it changes Amendment 13 for the element); a phone (protocol B) | the callback names the paused frame exactly, wrong while playing (**measured**, headless, software, [`element-step.md`](../video-containers/evidence/element-step.md)); options in [`us-element-exact.md`](us-element-exact.md) |
+| what play shows of a frame asked exact, and which exact rules hold | while paused every rule that carries the exact claim, by seven rules (the fifth keeps the video in the page's box: no Picture-in-Picture, no full screen of its own; the sixth settles every pause, and every seek while paused, the page did not start; the seventh covers the page's own load, which moves the video to its first frame with no pause or seek event); during play the view, with the view's grey read at the right range (**theory**; corrected 2026-12-06 after its review, was "by four rules"; then after its fix's review, was "by five rules"; then after the second fix's review, was "by six rules") | the owner (it changes Amendment 13 for the element); a phone (protocol B) | the callback names the paused frame exactly, wrong while playing (**measured**, headless, software, [`element-step.md`](../video-containers/evidence/element-step.md)); options in [`us-element-exact.md`](us-element-exact.md); on a phone, §6's cell S, not run |
 
 ## 5. Protocol A: WebCodecs `prefer-hardware` on a clip (pre-registered 2026-12-06)
 
@@ -318,6 +318,47 @@ collection; frames shown are `totalVideoFrames` less `droppedVideoFrames` for E,
 columns per open, without a verdict. The host's readers are `lab/devices/hwclip.py`'s (`Sampler`, built and dry-run with §5.1) and
 `lab/devices/collect.mjs`; the page's arm comes with the element probe below.
 
+**Cell S, steps and seeks on the phone** (added 2026-12-06, before any run: ELEMENT-STEP replicated on the phone;
+[`element-step.md`](../video-containers/evidence/element-step.md) §1 is the protocol it repeats, and its rules hold unless
+said here).
+
+* **Fixture**: `lab/element/clip.py`'s numbered clip, 64 frames of 552 × 420 at 32 a second, each frame's number twice in its
+  pixels; 8-bit 4:2:0 with neutral chroma, AV1 Main (`av01.0.04M.08`), the form the S23's hardware decoder took at 256 × 256
+  (`docs/decode/hardware.md` §19.1 on `claude/hardware-table`, *measured*; 4:0:0 failed there at flush); fragmented MP4 at
+  G 1, 8 and 16. A synthetic clip: its bytes and decode times are not a scan's.
+* **The page**: element-step's `step.html`, the same cells S (T0 and TM, each 63 steps forward, 63 back, 64 seeks of the
+  seeded sequence) and L (three loops), the frame read from the pixels by `drawImage` onto a canvas. Added for the phone, not
+  changing what is measured: the open's wall-clock start and end (`Date.now()`, the phone's clock, which `logcat -v epoch`
+  also reads) and the display period, the median `requestAnimationFrame` interval over the second before the first move.
+* **Order**: 6 rounds; each opens G 1, 8 and 16 in a Williams row (`lab/scripts/order.py`), T0 first in even rounds. **Each open a
+  fresh browser** (tabs closed, Chrome stopped, as §5.1): a deviation from element-step's new page in one browser, so each open's
+  log names its own decoder and no open starts on another's state. 18 opens, about 2 × 190 moves each.
+* **The planted frame first**: one round on a clip whose frame 37 carries 38's number (`clip.py OUT --plant 37`). Every move asked
+  37 must read 38 and every other move its own frame, at each G; otherwise the phone's reading is broken and the cell does not
+  count.
+* **Each open records** every move (asked, read, time to `seeked`, time to the first frame callback, `presentedFrames`), the
+  loop's callbacks and `getVideoPlaybackQuality()`, the decoder names the device log printed between its start and end (§5's
+  names and rule), the battery's temperature, the display period and the user agent.
+
+**Verdict, cell S.** *Hardware*: an open whose log names a hardware AV1 decoder and no software one; the verdicts below are read
+over hardware opens, and the count of opens of each kind is reported. With none, the cell reports the phone's software path and
+says so (Chrome's AV1 in software is dav1d in the renderer, which logs nothing: §5). *Frame-exact* a G and rule: every move of
+every hardware open read the frame asked; a failed read is counted apart and, over 1 % of moves, voids the cell. *Cost*: per G
+and kind of move, the median and 90th percentile time to the callback with n; G differs from G 1 only beyond the larger
+opens-to-opens spread (§1's rule); the share of callbacks over 1.3 display periods (element-step's 22 ms at 60 Hz) beside it.
+Latency only. The loop as §1 describes it, not judged.
+
+**What theory predicts** (*theory*, unmeasured on a phone). A hardware decoder seeks as software does, from the key frame at or
+before the target, so a step costs up to G − 1 extra decodes and the cost rises with G, forward steps as much as back ones
+(element-step's *derived* item 3). At 256 × 256 the S23's hardware took 5.5–8.3 ms a decode after the first (§19.1,
+*measured*); if those decodes are serial at this size, a back step at G 16 pays up to 15 of them, about 80–125 ms, several
+display periods (*derived*, an upper bound: a pipelined decoder pays less). The frame shown is exact if the engine drops the
+decoded frames before the target by their timestamps, as in software.
+
+**Where it saturates**: one phone, warm or not (`claude/view-feel:docs/phone-rows/view-feel.md` §5),
+the temperature each round; the step times include the phone's compositor and display. Nothing claimed past that phone, that
+Chrome and this clip.
+
 **Commands.** The fragmenting and the video element's page belong to the element probe, owed by its own work, with this entry
 and the device log captured as protocol A does (the sequence from a fresh checkout is owed with the probe; §5 has its own):
 
@@ -325,4 +366,6 @@ and the device log captured as protocol A does (the sequence from a fresh checko
 lab/element/phone.sh play CLIP        cell P on the phone over adb
 lab/element/phone.sh first CLIP       cell F, E W W E for 10 rounds
 lab/element/phone.sh dry              headless Chromium, software only
+lab/element/phone.sh step             cell S on the phone over adb: the planted round, then 6 rounds
+lab/element/phone.sh step-dry         cell S headless (Chromium, software): the planted round and 1 round
 ```
