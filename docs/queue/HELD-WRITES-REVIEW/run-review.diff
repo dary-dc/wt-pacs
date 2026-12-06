@@ -1,0 +1,41 @@
+--- lab/held-writes/run.mjs	2026-12-06 00:18:20.959962698 +0000
++++ lab/held-writes/run-review.mjs	2026-12-06 00:23:38.951409646 +0000
+@@ -120,8 +120,9 @@
+   const root = await navigator.storage.getDirectory();
+   const coded = await root.getDirectoryHandle("coded").catch(() => null);
+   if (coded) for await (const [name, dir] of coded.entries()) {
+-    kept[decodeURIComponent(name)] = 0;
+-    for await (const f of dir.keys()) if (/^\d+$/.test(f)) kept[decodeURIComponent(name)] += 1;
++    const k = decodeURIComponent(name);
++    kept[k] = 0; kept[k + "#whole"] = 0;
++    for await (const [f, h] of dir.entries()) if (/^\d+$/.test(f)) { kept[k] += 1; if ((await h.getFile()).size > 8) kept[k + "#whole"] += 1; }
+   }
+   return kept;
+ })();
+@@ -185,7 +186,7 @@
+       });
+       row.waitingPeak = shown?.cached?.waitingPeak;
+       row.cachedCount = shown && shown.cached.ahead + shown.cached.decoded;
+-      row.kept = (await page.evaluate(keptOnDisk))[keyOf(link, delivery)] ?? 0;
++      { const all = await page.evaluate(keptOnDisk); row.kept = all[keyOf(link, delivery)] ?? 0; row.whole = all[keyOf(link, delivery) + "#whole"] ?? 0; }
+       const fillBytes = (S.bytes * row.total) / S.n;
+       row.holds = arm === "done" ? row.waitingPeak < fillBytes / 2 : row.waitingPeak >= 0.9 * fillBytes;
+     } else {
+@@ -199,7 +200,7 @@
+       const after = await context.newPage();
+       pages.push(after);
+       await after.goto(`${origin}/client/viewer/slider.js`);
+-      row.kept = (await after.evaluate(keptOnDisk))[keyOf(link, delivery)] ?? 0;
++      { const all = await after.evaluate(keptOnDisk); row.kept = all[keyOf(link, delivery)] ?? 0; row.whole = all[keyOf(link, delivery) + "#whole"] ?? 0; }
+       row.holds = true;
+     }
+   } catch (e) {
+@@ -224,7 +225,7 @@
+     for (const label of order(ARMS[cell], k)) {
+       const row = { round: k, prev, t: new Date().toISOString(), label, ...(await visit(label === "AA" ? "held" : label, link, delivery, cell)) };
+       appendFileSync(OUT, JSON.stringify(row) + "\n");
+-      const what = row.error ?? (cell === "F" ? `first ${Math.round(row.firstMs)} fill ${Math.round(row.fillMs)} peak ${(row.waitingPeak / 1e6).toFixed(1)} MB kept ${row.kept}` : `closed at ${row.closedAt}/${row.total}, kept ${row.kept}`);
++      const what = row.error ?? (cell === "F" ? `first ${Math.round(row.firstMs)} fill ${Math.round(row.fillMs)} peak ${(row.waitingPeak / 1e6).toFixed(1)} MB kept ${row.kept} whole ${row.whole}` : `closed at ${row.closedAt}/${row.total}, kept ${row.kept} whole ${row.whole}`);
+       process.stderr.write(`${k} ${link} ${delivery} ${cell} ${label}: ${what}${row.holds === false ? " (arm not held)" : ""}${row.void ? " VOID" : ""}\n`);
+       prev = label;
+     }
