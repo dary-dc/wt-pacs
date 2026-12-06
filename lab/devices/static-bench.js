@@ -2,7 +2,7 @@
 import { decodeHeld, decodersFor } from "./held.js";
 import { BENCH } from "./round.mjs";
 import { readBundle } from "./sbnd.js";
-import { WARMUP, reading, staticArms } from "./static-bench-plan.mjs";
+import { WARMUP, reading, staticArms, together } from "./static-bench-plan.mjs";
 
 const q = new URLSearchParams(location.search);
 const $ = (s) => document.querySelector(s);
@@ -58,7 +58,11 @@ async function arm(a, series) {
   return { arm: a.arm, ...(a.rep !== undefined && { rep: a.rep }), ...(a.drift && { drift: true }), at: performance.timeOrigin + performance.now(), results };
 }
 
-const line = (r) => `${r.arm.padEnd(8)} ${r.results.map((x) => `${x.codec} ${x.failure ? `FAILED ${x.failure}` : `${x.effectiveMs.toFixed(1)} ms`}`).join(", ")}`;
+const line = (r) => {
+  const both = r.results.length > 1 && r.results.every((x) => !x.failure) ? together(r) : null;
+  const time = (x) => (both ? `${both[x.codec].ms?.toFixed(1) ?? "-"} ms over ${both[x.codec].frames} frames together` : `${x.effectiveMs.toFixed(1)} ms`);
+  return `${r.arm.padEnd(8)} ${r.results.map((x) => `${x.codec} ${x.failure ? `FAILED ${x.failure}` : time(x)}`).join(", ")}`;
+};
 
 async function run() {
   $("#start").disabled = true;

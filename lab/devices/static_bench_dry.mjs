@@ -4,6 +4,7 @@ import { readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { extname, join, normalize } from "node:path";
+import { together } from "./static-bench-plan.mjs";
 
 const dir = process.argv[2];
 if (!dir) throw new Error("usage: node lab/devices/static_bench_dry.mjs DIR");
@@ -54,7 +55,11 @@ const splits = r.rows.filter((row) => row.arm.startsWith("split-"));
 check(splits.length === 2 && splits.every((row) => row.results.map((x) => x.codec).join() === "view,htj2k"
   && Math.max(...row.results.map((x) => x.t0)) < Math.min(...row.results.map((x) => x.t0 + x.spanMs))), "each split arm's two sets decode at once");
 check(r.device.hardwareConcurrency > 0 && Object.keys(r.device).join() === "userAgent,model,platformVersion,browsers,hardwareConcurrency,deviceMemory", "the device line holds the model and versions, nothing more");
-check(Object.values(r.reading.codecs).every((c) => [1, 2, 3, 4].every((d) => c.effectiveMs[d] > 0)) && r.reading.splits[1]?.verdict && r.reading.failed === 0, "the reading has every count and both split verdicts");
+// A synthetic set decodes in milliseconds, so one can end before the other's first frame: a rate it lacks is named, never guessed.
+const lacks = (k, name) => splits.filter((row) => row.arm === `split-${k}`).every((row) => together(row)[name.startsWith("view") ? "view" : "htj2k"].frames === 0);
+const read = Object.entries(r.reading.splits).filter(([k, s]) => s.verdict || s.missing.every((n) => n.endsWith("together") && lacks(k, n)));
+check(Object.values(r.reading.codecs).every((c) => [1, 2, 3, 4].every((d) => c.effectiveMs[d] > 0)) && read.length === 2 && r.reading.failed === 0,
+  `the reading has every count, and each split a verdict or the together rate its rows lack (${JSON.stringify(r.reading.splits)})`);
 
 const m = await page("&mutate=1");
 const htj2k = m.rows.flatMap((row) => row.results).filter((x) => x.codec === "htj2k");

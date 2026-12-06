@@ -50,6 +50,8 @@ test("drift compares the end's arms with the first repetition's", () => {
   const d = reading(rows).codecs.view.drift;
   assert.equal(d[1].thermal, true);
   assert.equal(d[3].thermal, false);
+  assert.equal(d[1].firstRep, 0.5, "rep 0 against the later repetitions: what the warm-up left");
+  assert.equal(d[3].firstRep, null, "no later repetition: nothing to compare");
   assert.equal(reading([]).codecs.view.drift[1], null);
 });
 
@@ -76,7 +78,21 @@ test("a split arm's rates are counted over the window both sets decode in", () =
   const s = reading(rows).splits[1];
   assert.equal(s.together.view.toFixed(3), "5.000");
   assert.equal(s.together.htj2k.toFixed(3), "10.000");
-  assert.equal(reading(rows).splits[2], null);
+  assert.equal(s.fewest, 5, "the view's 5 frames inside the window");
+  assert.deepEqual(reading(rows).splits[2], { missing: ["HTJ2K alone", "view together", "HTJ2K together"] });
+});
+
+/**
+ * Sets that never decode together (HTJ2K done before the view's first frame) give no together rate: that row is left out of
+ * the median, and an arm with no other row names the rates it lacks instead of a verdict.
+ */
+test("a split row with no common window counts in no rate", () => {
+  const apart = row("split-1", [timedSet("view", 3, 0, every(10, 1, 20)), timedSet("htj2k", 1, 0, every(4, 0.25, 20))], { rep: 0 });
+  const alone = [row("view-3", [one("view", 3, 100)], { rep: 0 }), row("htj2k-1", [one("htj2k", 1, 50)], { rep: 0 })];
+  assert.deepEqual(reading([...alone, apart]).splits[1], { missing: ["view together"] });
+  const window = (rep, view) => row("split-1", [timedSet("view", 3, 0, every(view, view, 10)), timedSet("htj2k", 1, 0, every(10, 10, 100))], { rep });
+  const s = reading([...alone, apart, window(1, 100), window(2, 50)]).splits[1];
+  assert.equal(s.together.view, 1000 / 75, "the median of the two windowed rows, 100 and 50 ms");
 });
 
 let failed = 0;

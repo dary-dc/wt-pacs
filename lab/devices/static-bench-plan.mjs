@@ -29,15 +29,17 @@ const median = (v) => {
 
 const fpsOf = (ms) => (ms ? 1000 / ms : null);
 
-/** A row's effective ms for `codec`; with two sets, over the window both decode in: the later start to the earlier set's last frame. */
-function effectiveMs(row, codec) {
-  const set = row.results.find((x) => x.codec === codec);
-  if (row.results.length === 1) return set.effectiveMs;
+/** A two-set row's frames of each codec over the window both decode in, the later start to the earlier set's last frame. */
+export function together(row) {
   const start = Math.max(...row.results.map((x) => x.t0));
   const stop = Math.min(...row.results.map((x) => Math.max(...x.frames.map((f) => f.end))));
-  const inside = set.frames.filter((f) => f.end > start && f.end <= stop).length;
-  return inside ? (stop - start) / inside : null;
+  return Object.fromEntries(row.results.map((x) => {
+    const frames = x.frames.filter((f) => f.end > start && f.end <= stop).length;
+    return [x.codec, { frames, ms: frames ? (stop - start) / frames : null }];
+  }));
 }
+
+const effectiveMs = (row, codec) => (row.results.length === 1 ? row.results[0].effectiveMs : together(row)[codec].ms);
 
 /** rows as the page records them (README.md §Cell 1 from static HTTPS); a row with a failure is counted and left out of every number. */
 export function reading(rows) {
@@ -52,16 +54,23 @@ export function reading(rows) {
     const drift = Object.fromEntries(BENCH.drift.map((d) => {
       const start = effective(`${codec}-${d}`, codec, (r) => r.rep === 0);
       const end = effective(`${codec}-${d}`, codec, (r) => r.drift);
-      return [d, start && end ? { ratio: end / start, thermal: end > (1 + DRIFT) * start } : null];
+      const later = effective(`${codec}-${d}`, codec, (r) => r.rep > 0 && !r.drift);
+      return [d, start && end ? { ratio: end / start, thermal: end > (1 + DRIFT) * start, firstRep: later && start / later } : null];
     }));
     codecs[codec] = { effectiveMs: ms, saturation, drift };
   }
   const splits = Object.fromEntries(SPLIT.htj2k.map((k) => {
-    const v = fpsOf(effective(`view-${SPLIT.view}`, "view"));
-    const h = fpsOf(effective(`htj2k-${k}`, "htj2k"));
-    const vT = fpsOf(effective(`split-${k}`, "view"));
-    const hT = fpsOf(effective(`split-${k}`, "htj2k"));
-    return [k, v && h && vT && hT ? { alone: { view: v, htj2k: h }, together: { view: vT, htj2k: hT }, verdict: splitVerdict(v, h, vT, hT) } : null];
+    const rates = {
+      "view alone": fpsOf(effective(`view-${SPLIT.view}`, "view")),
+      "HTJ2K alone": fpsOf(effective(`htj2k-${k}`, "htj2k")),
+      "view together": fpsOf(effective(`split-${k}`, "view")),
+      "HTJ2K together": fpsOf(effective(`split-${k}`, "htj2k")),
+    };
+    const missing = Object.keys(rates).filter((n) => !rates[n]);
+    if (missing.length) return [k, { missing }];
+    const [v, h, vT, hT] = Object.values(rates);
+    const fewest = Math.min(...ok.filter((r) => r.arm === `split-${k}`).flatMap((r) => Object.values(together(r)).map((x) => x.frames)));
+    return [k, { alone: { view: v, htj2k: h }, together: { view: vT, htj2k: hT }, fewest, verdict: splitVerdict(v, h, vT, hT) }];
   }));
   return { codecs, splits, failed: rows.length - ok.length, rows: rows.length };
 }
