@@ -6,7 +6,6 @@ import { ARMS, DECODES_A_RUN, decodeOf, paired, schedule, summarize } from "./hw
 
 const q = new URLSearchParams(location.search);
 const ROUNDS = Number(q.get("rounds") ?? 8);
-const MUTATE = q.get("mutate");
 const OUTPUT_MS = 10000;
 const say = (line) => { document.querySelector("#log").textContent += `${line}\n`; };
 const failure = (e) => ({ name: e?.name ?? typeof e, message: e?.message ?? String(e) });
@@ -36,7 +35,7 @@ function decoder(config, extraMs) {
 }
 
 /** The three uses a frame can have; each returns its own extra fields, the time is taken around it. */
-function uses(u, xxh) {
+function uses(u, xxh, mutate) {
   const buffers = new Map();
   const buffer = (frame, options) => {
     const n = frame.allocationSize(options), key = `${options.format ?? "own"}:${n}`;
@@ -70,7 +69,7 @@ function uses(u, xxh) {
       const { offset, stride } = layout[0], row = frame.codedWidth * 2;
       const luma = new Uint8Array(row * frame.codedHeight);
       for (let y = 0; y < frame.codedHeight; y++) luma.set(buf.subarray(offset + y * stride, offset + y * stride + row), y * row);
-      if (MUTATE === "plane") luma[1] ^= 1;
+      if (mutate === "plane") luma[1] ^= 1;
       return xxh.hash(luma) === u.luma;
     },
   };
@@ -80,16 +79,18 @@ function uses(u, xxh) {
 async function run(r, index, units, xxh) {
   const pair = units.filter((u) => u.size === r.size);
   const [w, h] = [pair[0].width, pair[0].height];
-  const config = { codec: pair[0].codec, codedWidth: w, codedHeight: h, hardwareAcceleration: r.arm, optimizeForLatency: true };
+  // An arm named "ACCELERATION~MUTANT" is that acceleration with a mutant in it, interleaved with the arm it mutates.
+  const [acceleration, mutate] = r.arm.split("~");
+  const config = { codec: pair[0].codec, codedWidth: w, codedHeight: h, hardwareAcceleration: acceleration, optimizeForLatency: true };
   const base = { round: r.round, run: index, arm: r.arm, width: w, height: h };
   let d;
   try {
-    d = decoder(config, MUTATE === "fixed" ? 20 : MUTATE === "pixels" ? (4 * w * h) / 1e6 : 0);
+    d = decoder(config, mutate === "fixed" ? 20 : mutate === "pixels" ? (4 * w * h) / 1e6 : 0);
   } catch (e) {
     return [{ ...base, error: failure(e) }];
   }
   const rows = [];
-  const tools = pair.map((u) => uses(u, xxh));
+  const tools = pair.map((u) => uses(u, xxh, mutate));
   for (let k = -1; k < DECODES_A_RUN; k++) {
     const { frame: f, use } = k < 0 ? { frame: 0, use: null } : decodeOf(k);
     const u = pair[f];
@@ -131,11 +132,11 @@ async function main() {
   const arms = (q.get("arms") ?? ARMS.join(",")).split(",");
   const h = await hasher();
   const xxh = { hash: (bytes) => h.init().update(bytes).digest() };
-  const head = { run: "hwcost", userAgent: navigator.userAgent, rounds: ROUNDS, arms, mutate: MUTATE, aom: file.aom,
+  const head = { run: "hwcost", userAgent: navigator.userAgent, rounds: ROUNDS, arms, aom: file.aom,
     units: units.map(({ data, ...u }) => u), support: {} };
   for (const u of units.filter((x) => x.frame === 0)) {
     for (const arm of arms) {
-      const config = { codec: u.codec, codedWidth: u.width, codedHeight: u.height, hardwareAcceleration: arm };
+      const config = { codec: u.codec, codedWidth: u.width, codedHeight: u.height, hardwareAcceleration: arm.split("~")[0] };
       head.support[`${u.width}x${u.height} ${arm}`] = await VideoDecoder.isConfigSupported(config)
         .then((s) => s.supported, (e) => failure(e));
     }
@@ -153,14 +154,18 @@ async function main() {
   const summary = summarize(rows.filter((r) => !r.error));
   const report = { ...head, kind: "summary", summary, paired: paired(rows.filter((r) => !r.error), arms),
     errors: rows.filter((r) => r.error).map(({ arm, width, height, error }) => ({ arm, width, height, error })),
-    exact: { checked: rows.filter((r) => r.exact !== undefined && r.exact !== null).length, failed: rows.filter((r) => r.exact === false).length } };
+    exact: Object.fromEntries(arms.map((arm) => {
+      const judged = rows.filter((r) => r.arm === arm && typeof r.exact === "boolean");
+      return [arm, { checked: judged.length, failed: judged.filter((r) => !r.exact).length }];
+    })) };
   await post([report]);
   for (const arm of Object.keys(summary)) {
     for (const [part, s] of Object.entries(summary[arm])) {
       if (s.fit) say(`${arm} ${part}: a ${s.fit.a.toFixed(2)} ms, b ${s.fit.b.toFixed(2)} ms/MP, r² ${s.fit.r2.toFixed(3)}`);
     }
   }
-  say(`exact ${report.exact.checked - report.exact.failed}/${report.exact.checked}; errors ${report.errors.length}`);
+  for (const [arm, e] of Object.entries(report.exact)) say(`${arm}: exact ${e.checked - e.failed}/${e.checked}`);
+  say(`errors ${report.errors.length}`);
   document.querySelector("#status").textContent = "done";
   document.body.dataset.done = "1";
 }

@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-06 (the DBT view in hardware: its verdict, `../decode/hardware.md` §21; §20); 2026-12-04 (hardware decode on one screen, the phone's probe on `main`'s path: `../decode/hardware.md` §On one screen, §19); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-06 (a hardware frame's cost split into fixed and per pixel: theory, protocol and tool, `../decode/hardware.md` §22; the DBT view in hardware: its verdict, `../decode/hardware.md` §21; §20); 2026-12-04 (hardware decode on one screen, the phone's probe on `main`'s path: `../decode/hardware.md` §On one screen, §19); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -16,6 +16,13 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **A hardware frame's cost, fixed and per pixel** (HW-COST-SPLIT, 2026-12-06, `claude/hardware-table`, theory, a pre-registered
+  protocol and its tool, nothing run on a phone, nothing in the product): [`../decode/hardware.md`](../decode/hardware.md) §22 and
+  `lab/devices/hwcost.*`. From Chromium 157's sources: before `output` the hardware frame copies only coded bytes (three to four
+  times) and crosses two process hops; no decoded pixel is copied until the page uses the frame, whose first use waits up to 5 ms for
+  the surface; `optimizeForLatency` changes no Android codec at 157. The phone protocol fits time = a + b × megapixels per part and
+  arm, six sizes, A B B A, latency only; the dry run (headless, software only) killed its three mutants. Owed: the phone run (local,
+  the S23, §22.3's commands); its review.
 * **The DBT view in a phone's hardware decoder** (2026-12-06, `claude/hardware-table`, theory and one bytes cell, nothing in the
   product): [`../decode/hardware.md`](../decode/hardware.md) §20 and `lab/av1/bytes/view-420/`. As 4:2:0 with neutral chroma at
   10 bits, `dbts_b1`'s Q 8 view costs no bytes and no quality against 4:0:0, chroma neutral in every frame (measured, one volume);
