@@ -1,11 +1,11 @@
 state: started
 started: 2026-12-06 07:41 UTC
-heartbeat: 2026-12-06 07:42 UTC
+heartbeat: 2026-12-06 07:48 UTC
 by: CVw9T4UN
 outputs: claude/exact-race-run 4f4c06f06 (the loss cells pre-registered, README §The loss cells)
 ## Resume
 
-2026-12-06 07:42 UTC: pre-registration pushed (4f4c06f06). Building the rig (session-local, not pushed): venv, scripts/demo-series.sh OUT dbts_b1,
+2026-12-06 07:42 UTC: pre-registration pushed (4f4c06f06). Rig built 07:48 (meson was missing: pip install meson into lab/av1/.venv). Cell 3 running from 07:49, cell 5 after it.
 warm.py, cargo build series-server, lab/exact-race/build.sh. Next, cell 3 then cell 5:
 node lab/exact-levers/run.mjs OUT dbts_b1-q8-g1 --arms base,pauseIw,Cpause --rounds 10 --after 6000 \
   --link "--rate-kbit 18000 --delay-ms 23 --queue-ms 20 --loss 1" --out lab/exact-race/rows/race-18m-46-20-loss1-1206.jsonl
