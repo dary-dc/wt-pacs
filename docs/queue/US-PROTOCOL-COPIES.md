@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 17:06 UTC
-heartbeat: 2026-12-06 17:15 UTC
+heartbeat: 2026-12-06 17:20 UTC
 by: aCAUSSYz
 outputs: claude/us-element 6c31a6095 (cell C's tools, lab/devices)
 ## Resume
@@ -16,3 +16,4 @@ Commands: `BUILD=ingest/.build DATA=target/data lab/devices/hwclip.sh dry` (buil
 Done 17:40: 6c31a6095 (cell C's page, worker, host sampler, collect.mjs, hwclip.sh `copies` and dry steps); dry green on uscine_crc1 (10 s cine),
 ?mutate=plane and ?mutate=draw both read 0/21 exact. Next: hwclip_test.py claims for `copies()` + mutants; §5/§6 amendment; §2 findings 1 and 5;
 README; dry run whole (`hwclip.sh dry`) with rows committed; codecs.md; gate --quick.
+17:20: 54fd603b9 (§5.1 cell C, §6 cell M, §2 findings 1 and 5, README, codecs.md), then the dry run's rows and paragraph. Next: per-process PSS (which process holds frame's growth), gate --quick, status done.
