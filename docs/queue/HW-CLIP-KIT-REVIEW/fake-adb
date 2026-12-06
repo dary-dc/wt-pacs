@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# A stand-in for adb: the host's phone path exercised in the container, headless Chromium as "the phone".
+D=$(dirname "$0")
+case "$1" in
+  get-state) echo device ;;
+  reverse) exit 0 ;;
+  logcat)
+    [[ $2 == -c ]] && exit 0
+    while true; do printf ' %s  100  200 I CCodec  : allocate(c2.android.av1.decoder)\n' "$(date +%s.%3N)"; sleep 0.2; done ;;
+  shell)
+    shift; cmd="$*"
+    case "$cmd" in
+      "getprop ro.product.model") echo "fake phone" ;;
+      "dumpsys package com.android.chrome") echo "    versionName=158.0.0.0" ;;
+      "dumpsys battery") echo "  temperature: 312" ;;
+      am\ start*)
+        echo "$cmd" >> "$D/am.log"
+        url=$(eval "set -- $cmd"; while [[ $# -gt 0 ]]; do [[ $1 == -d ]] && { echo "$2"; break; }; shift; done)
+        echo "url=$url" >> "$D/am.log"
+        chrome=$(ls /opt/pw-browsers/chromium-*/chrome-linux*/chrome | sort | head -1)
+        nohup "$chrome" --headless=new --no-sandbox --user-data-dir="$(mktemp -d)" "$url" >/dev/null 2>&1 &
+        ;;
+    esac ;;
+esac

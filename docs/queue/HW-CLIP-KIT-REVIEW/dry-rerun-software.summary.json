@@ -1,0 +1,233 @@
+{
+ "env": {
+  "kind": "env",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "uaData": {
+   "brands": [
+    {
+     "brand": "Not.A/Brand",
+     "version": "24"
+    },
+    {
+     "brand": "Chromium",
+     "version": "158"
+    }
+   ],
+   "fullVersionList": [
+    {
+     "brand": "Not.A/Brand",
+     "version": "24.0.0.0"
+    },
+    {
+     "brand": "Chromium",
+     "version": "158.0.8127.88"
+    }
+   ],
+   "mobile": false,
+   "model": "",
+   "platform": "Linux",
+   "platformVersion": ""
+  },
+  "cores": 4,
+  "mutate": null,
+  "hardwareArm": "no-preference",
+  "rounds": 2,
+  "loops": 3,
+  "device": {
+   "model": "headless Chromium in the container",
+   "chrome": null
+  }
+ },
+ "end": {
+  "kind": "end",
+  "wall": 1796565342142
+ },
+ "temperatures": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "forms": {
+  "L": {
+   "rounds": 6,
+   "hardwareRounds": 0,
+   "counted": "no hardware round: every round, read as not hardware",
+   "hardwareArm": {
+    "runs": 12,
+    "errors": 0,
+    "formats": [
+     "I420"
+    ],
+    "missing": 0,
+    "judged": 296,
+    "exact": 296,
+    "notJudged": 0,
+    "chromaNotNeutral": 0,
+    "largestChromaStep": 0,
+    "late": 0,
+    "fedLate": 0,
+    "paced": 876,
+    "latePerClip": {
+     "uscine_crc1": 0,
+     "uscine_crc2": 0,
+     "uscine_crc3": 0
+    },
+    "firstDecodeMs": {
+     "median": 7.9,
+     "low": 7.5,
+     "high": 8.5,
+     "n": 12
+    },
+    "decodeMs": {
+     "median": 6.5,
+     "low": 5.9,
+     "high": 12.5,
+     "n": 284
+    },
+    "decoders": [],
+    "colourSpaces": [
+     "{\"fullRange\": true, \"matrix\": null, \"primaries\": null, \"transfer\": null}"
+    ],
+    "referenceArms": [
+     "None"
+    ]
+   },
+   "software": {
+    "runs": 12,
+    "errors": 0,
+    "formats": [
+     "I420"
+    ],
+    "missing": 0,
+    "judged": 296,
+    "exact": 296,
+    "notJudged": 0,
+    "chromaNotNeutral": 0,
+    "largestChromaStep": 0,
+    "late": 0,
+    "fedLate": 0,
+    "paced": 876,
+    "latePerClip": {
+     "uscine_crc1": 0,
+     "uscine_crc2": 0,
+     "uscine_crc3": 0
+    },
+    "firstDecodeMs": {
+     "median": 8.1,
+     "low": 7.5,
+     "high": 9.9,
+     "n": 12
+    },
+    "decodeMs": {
+     "median": 6.5,
+     "low": 5.7,
+     "high": 22.1,
+     "n": 284
+    },
+    "decoders": [],
+    "colourSpaces": [
+     "{\"fullRange\": true, \"matrix\": null, \"primaries\": null, \"transfer\": null}"
+    ],
+    "referenceArms": [
+     "None"
+    ]
+   },
+   "verdict": "no hardware round"
+  },
+  "V": {
+   "rounds": 6,
+   "hardwareRounds": 0,
+   "counted": "no hardware round: every round, read as not hardware",
+   "hardwareArm": {
+    "runs": 12,
+    "errors": 0,
+    "formats": [
+     "I420"
+    ],
+    "missing": 0,
+    "judged": 296,
+    "exact": 296,
+    "notJudged": 0,
+    "chromaNotNeutral": 0,
+    "largestChromaStep": 0,
+    "late": 0,
+    "fedLate": 0,
+    "paced": 876,
+    "latePerClip": {
+     "uscine_crc1": 0,
+     "uscine_crc2": 0,
+     "uscine_crc3": 0
+    },
+    "firstDecodeMs": {
+     "median": 5.2,
+     "low": 4.6,
+     "high": 6.4,
+     "n": 12
+    },
+    "decodeMs": {
+     "median": 2.8,
+     "low": 0.6,
+     "high": 6.2,
+     "n": 284
+    },
+    "decoders": [],
+    "colourSpaces": [
+     "{\"fullRange\": true, \"matrix\": null, \"primaries\": null, \"transfer\": null}"
+    ],
+    "referenceArms": [
+     "prefer-software"
+    ]
+   },
+   "software": {
+    "runs": 12,
+    "errors": 0,
+    "formats": [
+     "I420"
+    ],
+    "missing": 0,
+    "judged": 148,
+    "exact": 148,
+    "notJudged": 0,
+    "chromaNotNeutral": 0,
+    "largestChromaStep": 0,
+    "late": 0,
+    "fedLate": 0,
+    "paced": 876,
+    "latePerClip": {
+     "uscine_crc1": 0,
+     "uscine_crc2": 0,
+     "uscine_crc3": 0
+    },
+    "firstDecodeMs": {
+     "median": 5.2,
+     "low": 4.8,
+     "high": 6.9,
+     "n": 12
+    },
+    "decodeMs": {
+     "median": 2.8,
+     "low": 0.5,
+     "high": 5,
+     "n": 284
+    },
+    "decoders": [],
+    "colourSpaces": [
+     "{\"fullRange\": true, \"matrix\": null, \"primaries\": null, \"transfer\": null}"
+    ],
+    "referenceArms": [
+     "prefer-software"
+    ]
+   },
+   "verdict": "no hardware round"
+  }
+ }
+}
