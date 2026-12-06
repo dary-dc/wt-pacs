@@ -1,0 +1,80 @@
+r8_420  VideoFrame  planes  I420  distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_420  VideoFrame  canvas8  I420  distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_420  VideoFrame  canvas16f  I420  distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_420  VideoFrame  webgl8  I420  distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_420  VideoFrame  webgl16f  I420  distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_420  VideoFrame  webgl32f  I420  distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_420  VideoFrame  webgpuExternal    OperationError: Failed to execute 'importExternalTexture' on 'GPUDevice': Failed to import texture from video
+r8_420  VideoFrame  webgpuCopy    OperationError: Failed to execute 'copyExternalImageToTexture' on 'GPUQueue': Failed to copy content from video element.
+r8_420  video  canvas8    distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_420  video  canvas16f    distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_420  video  webgpuExternal    OperationError: Failed to execute 'importExternalTexture' on 'GPUDevice': Failed to import texture from video
+r8_420 held {"fed":512,"flushedWhileHeld":true,"heldAtStall":512,"decodeQueueSize":0,"flushedAfterClose":true,"outputsInAll":512,"error":null}
+r8_400  VideoFrame  planes  I420  distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_400  VideoFrame  canvas8  I420  distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_400  VideoFrame  canvas16f  I420  distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_400  VideoFrame  webgl8  I420  distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_400  VideoFrame  webgl16f  I420  distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_400  VideoFrame  webgl32f  I420  distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_400  VideoFrame  webgpuExternal    OperationError: Failed to execute 'importExternalTexture' on 'GPUDevice': Failed to import texture from video
+r8_400  VideoFrame  webgpuCopy    OperationError: Failed to execute 'copyExternalImageToTexture' on 'GPUQueue': Failed to copy content from video element.
+r8_400  video  canvas8    distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_400  video  canvas16f    distinct 256/256 exact 256 exact@8 256 worst@8 0
+r8_400  video  webgpuExternal    OperationError: Failed to execute 'importExternalTexture' on 'GPUDevice': Failed to import texture from video
+r8_400 held {"fed":512,"flushedWhileHeld":true,"heldAtStall":512,"decodeQueueSize":0,"flushedAfterClose":true,"outputsInAll":512,"error":null}
+r10_420  VideoFrame  planes  I420P10  distinct 1024/1024 exact 1024 exact@8 1024 worst@8 0
+r10_420  VideoFrame  canvas8  I420P10  distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_420  VideoFrame  canvas16f  I420P10  distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_420  VideoFrame  webgl8  I420P10  distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_420  VideoFrame  webgl16f  I420P10  distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_420  VideoFrame  webgl32f  I420P10  distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_420  VideoFrame  webgpuExternal    OperationError: Failed to execute 'importExternalTexture' on 'GPUDevice': Failed to import texture from video
+r10_420  VideoFrame  webgpuCopy    OperationError: Failed to execute 'copyExternalImageToTexture' on 'GPUQueue': Failed to copy content from video element.
+r10_420  video  canvas8    distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_420  video  canvas16f    distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_420  video  webgpuExternal    OperationError: Failed to execute 'importExternalTexture' on 'GPUDevice': Failed to import texture from video
+r10_420 held {"fed":512,"flushedWhileHeld":true,"heldAtStall":512,"decodeQueueSize":0,"flushedAfterClose":true,"outputsInAll":512,"error":null}
+r10_400  VideoFrame  planes  I420P10  distinct 1024/1024 exact 1024 exact@8 1024 worst@8 0
+r10_400  VideoFrame  canvas8  I420P10  distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_400  VideoFrame  canvas16f  I420P10  distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_400  VideoFrame  webgl8  I420P10  distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_400  VideoFrame  webgl16f  I420P10  distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_400  VideoFrame  webgl32f  I420P10  distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_400  VideoFrame  webgpuExternal    OperationError: Failed to execute 'importExternalTexture' on 'GPUDevice': Failed to import texture from video
+r10_400  VideoFrame  webgpuCopy    OperationError: Failed to execute 'copyExternalImageToTexture' on 'GPUQueue': Failed to copy content from video element.
+r10_400  video  canvas8    distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_400  video  canvas16f    distinct 256/1024 exact 256 exact@8 1022 worst@8 1
+r10_400  video  webgpuExternal    OperationError: Failed to execute 'importExternalTexture' on 'GPUDevice': Failed to import texture from video
+r10_400 held {"fed":512,"flushedWhileHeld":true,"heldAtStall":512,"decodeQueueSize":0,"flushedAfterClose":true,"outputsInAll":512,"error":null}
+summary r8_420 VideoFrame planes {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":256}
+summary r8_420 VideoFrame canvas8 {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":256}
+summary r8_420 VideoFrame canvas16f {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":256}
+summary r8_420 VideoFrame webgl8 {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":256}
+summary r8_420 VideoFrame webgl16f {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":256}
+summary r8_420 VideoFrame webgl32f {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":256}
+summary r8_420 video canvas8 {"frames":3,"exactFrames":3,"exactAt8Frames":3,"minDistinct":256}
+summary r8_420 video canvas16f {"frames":3,"exactFrames":3,"exactAt8Frames":3,"minDistinct":256}
+summary r8_400 VideoFrame planes {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":256}
+summary r8_400 VideoFrame canvas8 {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":256}
+summary r8_400 VideoFrame canvas16f {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":256}
+summary r8_400 VideoFrame webgl8 {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":256}
+summary r8_400 VideoFrame webgl16f {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":256}
+summary r8_400 VideoFrame webgl32f {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":256}
+summary r8_400 video canvas8 {"frames":3,"exactFrames":3,"exactAt8Frames":3,"minDistinct":256}
+summary r8_400 video canvas16f {"frames":3,"exactFrames":3,"exactAt8Frames":3,"minDistinct":256}
+summary r10_420 VideoFrame planes {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":1024}
+summary r10_420 VideoFrame canvas8 {"frames":16,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_420 VideoFrame canvas16f {"frames":16,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_420 VideoFrame webgl8 {"frames":16,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_420 VideoFrame webgl16f {"frames":16,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_420 VideoFrame webgl32f {"frames":16,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_420 video canvas8 {"frames":3,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_420 video canvas16f {"frames":3,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_400 VideoFrame planes {"frames":16,"exactFrames":16,"exactAt8Frames":16,"minDistinct":1024}
+summary r10_400 VideoFrame canvas8 {"frames":16,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_400 VideoFrame canvas16f {"frames":16,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_400 VideoFrame webgl8 {"frames":16,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_400 VideoFrame webgl16f {"frames":16,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_400 VideoFrame webgl32f {"frames":16,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_400 video canvas8 {"frames":3,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}
+summary r10_400 video canvas16f {"frames":3,"exactFrames":0,"exactAt8Frames":0,"minDistinct":256}

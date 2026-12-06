@@ -1,0 +1,207 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>browser-drawn paths</title>
+<video id="v" muted playsinline></video>
+<script type="module">
+// docs/design/us-element.md §2: what each browser-drawn path keeps of a grey ramp's levels, against the planes.
+const RATE = 32;
+
+function ivf(bytes) {
+  const view = new DataView(bytes), frames = [];
+  for (let at = view.getUint16(6, true); at < bytes.byteLength;) {
+    const size = view.getUint32(at, true);
+    frames.push(new Uint8Array(bytes, at + 12, size));
+    at += 12 + size;
+  }
+  return frames;
+}
+
+function decoder(depth, onFrame) {
+  const d = new VideoDecoder({ output: onFrame, error: (e) => { window.decodeError = String(e); } });
+  d.configure({ codec: `av01.0.04M.${depth === 8 ? "08" : "10"}`, hardwareAcceleration: "prefer-software" });
+  return d;
+}
+
+async function decodeAll(name, depth) {
+  const chunks = ivf(await (await fetch(name)).arrayBuffer()), frames = [];
+  const d = decoder(depth, (f) => frames.push(f));
+  chunks.forEach((data, i) => d.decode(new EncodedVideoChunk({ type: i ? "delta" : "key", timestamp: i * 1e6 / RATE, data })));
+  await d.flush();
+  d.close();
+  return frames;
+}
+
+// Each path returns row 0's red channel, as numbers on the source's scale 0..1.
+const paths = {};
+paths.planes = async (f) => {
+  const bytes = new Uint8Array(f.allocationSize());
+  const layout = await f.copyTo(bytes);
+  const deep = f.format.includes("P10");
+  const y = deep ? new Uint16Array(bytes.buffer, layout[0].offset, f.codedWidth) : bytes.subarray(layout[0].offset, layout[0].offset + f.codedWidth);
+  return { format: f.format, red: Array.from(y.subarray(0, f.displayWidth), (v) => v / (deep ? 1023 : 255)) };
+};
+paths.canvas8 = (f) => {
+  const ctx = new OffscreenCanvas(f.displayWidth, f.displayHeight).getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(f, 0, 0);
+  const d = ctx.getImageData(0, 0, f.displayWidth, 1).data;
+  return { red: Array.from({ length: f.displayWidth }, (_, x) => d[4 * x] / 255) };
+};
+paths.canvas16f = (f) => {
+  const ctx = new OffscreenCanvas(f.displayWidth, f.displayHeight).getContext("2d", { colorType: "float16" });
+  ctx.drawImage(f, 0, 0);
+  const img = ctx.getImageData(0, 0, f.displayWidth, 1, { pixelFormat: "rgba-float16" });
+  return { pixelFormat: img.pixelFormat ?? "rgba-unorm8", red: Array.from({ length: f.displayWidth }, (_, x) => img.data[4 * x] / (img.pixelFormat === "rgba-float16" ? 1 : 255)) };
+};
+function gl2(f, internal, type, readType) {
+  const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
+  gl.getExtension("EXT_color_buffer_float");
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, internal(gl), gl.RGBA, type(gl), f);
+  const fb = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  const out = readType === "float" ? new Float32Array(4 * f.displayWidth) : new Uint8Array(4 * f.displayWidth);
+  gl.readPixels(0, 0, f.displayWidth, 1, gl.RGBA, readType === "float" ? gl.FLOAT : gl.UNSIGNED_BYTE, out);
+  const error = gl.getError();
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return { glError: error, red: Array.from({ length: f.displayWidth }, (_, x) => out[4 * x] / (readType === "float" ? 1 : 255)) };
+}
+paths.webgl8 = (f) => gl2(f, (gl) => gl.RGBA8, (gl) => gl.UNSIGNED_BYTE, "byte");
+paths.webgl16f = (f) => gl2(f, (gl) => gl.RGBA16F, (gl) => gl.HALF_FLOAT, "float");
+paths.webgl32f = (f) => gl2(f, (gl) => gl.RGBA32F, (gl) => gl.FLOAT, "float");
+
+let device;
+async function readTexture(texture, width) {
+  const buffer = device.createBuffer({ size: 16 * width, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+  const enc = device.createCommandEncoder();
+  enc.copyTextureToBuffer({ texture }, { buffer, bytesPerRow: 16 * width }, [width, 1]);
+  device.queue.submit([enc.finish()]);
+  await buffer.mapAsync(GPUMapMode.READ);
+  const px = new Float32Array(buffer.getMappedRange().slice(0));
+  buffer.destroy();
+  return Array.from({ length: width }, (_, x) => px[4 * x]);
+}
+paths.webgpuExternal = async (f) => {
+  const w = f.displayWidth ?? f.videoWidth, h = f.displayHeight ?? f.videoHeight;
+  const target = device.createTexture({ size: [w, h], format: "rgba32float", usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC });
+  const module = device.createShaderModule({ code: `
+    @group(0) @binding(0) var src: texture_external;
+    @group(0) @binding(1) var dst: texture_storage_2d<rgba32float, write>;
+    @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
+      if (id.x < ${w}u && id.y < ${h}u) { textureStore(dst, id.xy, textureLoad(src, id.xy)); }
+    }` });
+  const pipeline = device.createComputePipeline({ layout: "auto", compute: { module, entryPoint: "main" } });
+  const external = device.importExternalTexture({ source: f });
+  const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: external }, { binding: 1, resource: target.createView() }] });
+  const enc = device.createCommandEncoder(), pass = enc.beginComputePass();
+  pass.setPipeline(pipeline);
+  pass.setBindGroup(0, group);
+  pass.dispatchWorkgroups(Math.ceil(w / 8), Math.ceil(h / 8));
+  pass.end();
+  device.queue.submit([enc.finish()]);
+  const red = await readTexture(target, w);
+  target.destroy();
+  return { red };
+};
+paths.webgpuCopy = async (f) => {
+  const w = f.displayWidth, h = f.displayHeight;
+  const target = device.createTexture({ size: [w, h], format: "rgba32float", usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC | GPUTextureUsage.RENDER_ATTACHMENT });
+  device.queue.copyExternalImageToTexture({ source: f }, { texture: target }, [w, h]);
+  const red = await readTexture(target, w);
+  target.destroy();
+  return { red };
+};
+
+function score(red, levels, k) {
+  const scale = levels - 1, want = red.map((_, x) => (x + k) % levels);
+  const read = red.map((r) => Math.round(r * scale));
+  const as8 = want.map((v) => Math.round(v * 255 / scale));
+  const read8 = red.map((r) => Math.round(r * 255));
+  return {
+    distinct: new Set(red).size,
+    firstLevel: read[0],
+    exact: read.filter((v, x) => v === want[x]).length,
+    exactAt8: read8.filter((v, x) => v === as8[x]).length,
+    worstAt8: Math.max(...read8.map((v, x) => Math.abs(v - as8[x]))),
+    of: red.length,
+  };
+}
+
+async function video(name, depth) {
+  const v = document.getElementById("v"), source = new MediaSource();
+  v.src = URL.createObjectURL(source);
+  await new Promise((ok) => source.addEventListener("sourceopen", ok, { once: true }));
+  const buffer = source.addSourceBuffer(`video/mp4; codecs="av01.0.04M.${depth === 8 ? "08" : "10"}"`);
+  buffer.appendBuffer(await (await fetch(name)).arrayBuffer());
+  await new Promise((ok, no) => { buffer.onupdateend = ok; buffer.onerror = no; });
+  source.endOfStream();
+  if (v.readyState < 2) await new Promise((ok) => v.addEventListener("loadeddata", ok, { once: true }));
+  return v;
+}
+async function seek(v, k) {
+  const shown = new Promise((ok) => v.requestVideoFrameCallback((_, m) => ok(m)));
+  const seeked = new Promise((ok) => { v.onseeked = ok; });
+  v.currentTime = (k + 0.5) / RATE;
+  await seeked;
+  return Promise.race([shown, new Promise((ok) => setTimeout(() => ok({ mediaTime: null }), 2000))]);
+}
+
+window.runClip = async (stem, depth, which) => {
+  if (!device && navigator.gpu) device = await (await navigator.gpu.requestAdapter())?.requestDevice();
+  const levels = 2 ** depth, rows = [];
+  const frames = await decodeAll(`${stem}.ivf`, depth);
+  for (const [k, f] of frames.entries()) {
+    for (const p of which) {
+      if (p.startsWith("webgpu") && !device) { rows.push({ source: "VideoFrame", path: p, k, skipped: "no WebGPU adapter" }); continue; }
+      console.log(`${stem} k${k} ${p}`);
+      try {
+        const t = performance.now();
+        const { red, ...rest } = await paths[p](f);
+        rows.push({ source: "VideoFrame", path: p, k, ms: performance.now() - t, format: f.format, colorSpace: f.colorSpace.toJSON(), ...rest, ...score(red, levels, k) });
+      } catch (e) {
+        rows.push({ source: "VideoFrame", path: p, k, error: String(e) });
+      }
+    }
+    f.close();
+  }
+  const v = await video(`${stem}.mp4`, depth).catch((e) => ({ error: String(e) }));
+  if (v.error) return [...rows, { source: "video", error: v.error }];
+  for (const k of [0, 5, 11]) {
+    console.log(`${stem} video k${k}`);
+    const meta = await seek(v, k);
+    for (const p of ["canvas8", "canvas16f", "webgpuExternal"]) {
+      console.log(`${stem} video k${k} ${p}`);
+      if (p.startsWith("webgpu") && !device) continue;
+      const frame = new VideoFrame(v, { timestamp: 0 });
+      try {
+        const { red, ...rest } = p === "webgpuExternal" ? await paths[p](v) : await paths[p](frame);
+        rows.push({ source: "video", path: p, k, presented: meta.mediaTime, ...rest, ...score(red, levels, k) });
+      } catch (e) {
+        rows.push({ source: "video", path: p, k, error: String(e) });
+      }
+      frame.close();
+    }
+  }
+  return rows;
+};
+
+// Frames kept open: how many outputs before the decoder stops giving more (WebCodecs §decode's note on stalls).
+window.runHold = async (stem, depth, loops) => {
+  const chunks = ivf(await (await fetch(`${stem}.ivf`)).arrayBuffer()), held = [];
+  const d = decoder(depth, (f) => held.push(f));
+  let fed = 0;
+  for (let l = 0; l < loops; l++) {
+    chunks.forEach((data, i) => d.decode(new EncodedVideoChunk({ type: i ? "delta" : "key", timestamp: fed++ * 1e6 / RATE, data })));
+  }
+  const flushed = await Promise.race([d.flush().then(() => true), new Promise((ok) => setTimeout(() => ok(false), 5000))]);
+  const atStall = held.length, queued = d.decodeQueueSize;
+  held.splice(0).forEach((f) => f.close());
+  const after = await Promise.race([d.flush().then(() => true), new Promise((ok) => setTimeout(() => ok(false), 5000))]);
+  const total = atStall + held.length;
+  held.forEach((f) => f.close());
+  d.close();
+  return { fed, flushedWhileHeld: flushed, heldAtStall: atStall, decodeQueueSize: queued, flushedAfterClose: after, outputsInAll: total, error: window.decodeError ?? null };
+};
+window.ready = true;
+</script>
