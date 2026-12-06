@@ -1,0 +1,86 @@
+PASS schedule: 4 rounds visit all 6 sizes, four runs each
+PASS schedule: A B B A, A alternating by round
+PASS schedule: the sizes' order rotates by round
+PASS fit: ms = 3 + 2·MP comes back exactly
+PASS paired: hardware minus software within a round is the 5 ms put between them
+PASS interval: the lowest and highest a and b over the rounds' lines
+  as-written: prefer-software first: a 0.71 ms, b 14.87 ms/MP, r² 0.997; rounds a -0.39–2.10, b 14.23–15.34
+  as-written: prefer-software output: a -0.10 ms, b 13.56 ms/MP, r² 0.997; rounds a -0.07–0.47, b 13.32–13.49
+  as-written: prefer-software native: a 0.04 ms, b 1.59 ms/MP, r² 0.998; rounds a -0.03–0.11, b 1.56–1.63
+  as-written: prefer-software rgba: a -0.00 ms, b 4.13 ms/MP, r² 0.996; rounds a -0.52–0.41, b 4.08–4.39
+  as-written: prefer-software draw: a -21.98 ms, b 46.30 ms/MP, r² 0.979; rounds a -19.82–-12.60, b 39.22–44.73
+  as-written: prefer-hardware: exact 0/0
+  as-written: prefer-software: exact 48/48
+  as-written: prefer-software: formats {"I420P10":168}
+  as-written: errors 24
+PASS the page posts every round's rows as the round ends
+PASS software: every run gives its first decode and its six timed ones, each followed by one use
+PASS software: output, native copy and draw are fitted over all six sizes
+PASS software: every native copy's luma is dav1d's (48 checked)
+PASS hardware: each run either decodes or records its error, and the run goes on
+  fixed: prefer-software first: a 2.49 ms, b 13.24 ms/MP, r² 1.000; rounds a 3.53–3.58, b 12.51–13.60
+  fixed: prefer-software output: a 0.85 ms, b 13.22 ms/MP, r² 1.000; rounds a 0.77–1.13, b 13.02–13.16
+  fixed: prefer-software native: a -0.10 ms, b 1.73 ms/MP, r² 1.000; rounds a -0.10–-0.09, b 1.73–1.74
+  fixed: prefer-software rgba: a -0.03 ms, b 4.15 ms/MP, r² 1.000; rounds a 0.04–0.17, b 3.98–4.38
+  fixed: prefer-software draw: a -5.51 ms, b 24.66 ms/MP, r² 0.988; rounds a -6.03–-0.39, b 17.95–33.67
+  fixed: prefer-software~fixed first: a 21.55 ms, b 14.15 ms/MP, r² 1.000; rounds a 21.12–24.08, b 14.20–14.27
+  fixed: prefer-software~fixed output: a 20.66 ms, b 13.25 ms/MP, r² 1.000; rounds a 20.26–21.01, b 13.13–13.42
+  fixed: prefer-software~fixed native: a 0.04 ms, b 1.67 ms/MP, r² 0.999; rounds a 0.09–0.17, b 1.59–1.66
+  fixed: prefer-software~fixed rgba: a 0.20 ms, b 3.89 ms/MP, r² 0.998; rounds a -0.11–0.45, b 3.90–3.90
+  fixed: prefer-software~fixed draw: a -2.73 ms, b 22.65 ms/MP, r² 0.997; rounds a -6.06–-1.09, b 19.33–35.69
+  fixed: prefer-software: exact 48/48
+  fixed: prefer-software~fixed: exact 48/48
+  fixed: prefer-software: formats {"I420P10":168}
+  fixed: prefer-software~fixed: formats {"I420P10":168}
+  fixed: errors 0
+PASS mutant fixed (20 ms held in every output): a moves 19.8 ms, b 0.04 ms/MP
+  pixels: prefer-software first: a 3.15 ms, b 13.85 ms/MP, r² 0.996; rounds a 0.76–4.12, b 13.13–15.28
+  pixels: prefer-software output: a 0.47 ms, b 13.16 ms/MP, r² 1.000; rounds a -0.03–1.25, b 13.01–13.30
+  pixels: prefer-software native: a 0.06 ms, b 1.62 ms/MP, r² 1.000; rounds a -0.09–0.28, b 1.44–1.80
+  pixels: prefer-software rgba: a -0.21 ms, b 4.16 ms/MP, r² 0.998; rounds a -0.36–0.02, b 4.18–4.19
+  pixels: prefer-software draw: a -3.24 ms, b 20.89 ms/MP, r² 0.991; rounds a -4.85–-2.68, b 20.82–21.87
+  pixels: prefer-software~pixels first: a 0.68 ms, b 18.82 ms/MP, r² 0.999; rounds a -0.11–2.55, b 17.85–19.45
+  pixels: prefer-software~pixels output: a -0.24 ms, b 17.76 ms/MP, r² 0.999; rounds a -0.70–0.34, b 17.68–17.83
+  pixels: prefer-software~pixels native: a -0.18 ms, b 1.83 ms/MP, r² 0.998; rounds a -0.34–0.11, b 1.64–1.92
+  pixels: prefer-software~pixels rgba: a 0.18 ms, b 3.95 ms/MP, r² 1.000; rounds a 0.10–0.35, b 3.89–4.03
+  pixels: prefer-software~pixels draw: a -9.48 ms, b 26.51 ms/MP, r² 0.961; rounds a -20.95–-3.61, b 21.75–35.76
+  pixels: prefer-software: exact 48/48
+  pixels: prefer-software~pixels: exact 48/48
+  pixels: prefer-software: formats {"I420P10":168}
+  pixels: prefer-software~pixels: formats {"I420P10":168}
+  pixels: errors 0
+PASS mutant pixels (4 ms a megapixel held in every output): b moves 4.60 ms/MP, a -0.7 ms
+  use: prefer-software first: a 0.18 ms, b 14.44 ms/MP, r² 0.994; rounds a -1.13–1.06, b 14.40–15.56
+  use: prefer-software output: a -0.50 ms, b 13.89 ms/MP, r² 0.999; rounds a -0.73–0.10, b 13.45–13.90
+  use: prefer-software native: a -0.09 ms, b 1.77 ms/MP, r² 0.999; rounds a -0.11–-0.02, b 1.68–1.83
+  use: prefer-software rgba: a -0.09 ms, b 4.02 ms/MP, r² 0.999; rounds a -0.19–-0.02, b 3.94–4.28
+  use: prefer-software draw: a 0.87 ms, b 17.32 ms/MP, r² 1.000; rounds a 0.64–1.57, b 16.75–18.09
+  use: prefer-software~use first: a 0.56 ms, b 15.02 ms/MP, r² 0.999; rounds a 0.69–1.04, b 14.74–15.03
+  use: prefer-software~use output: a 0.88 ms, b 13.14 ms/MP, r² 0.997; rounds a 0.48–1.06, b 12.74–13.54
+  use: prefer-software~use native: a 10.07 ms, b 1.63 ms/MP, r² 0.999; rounds a 10.01–10.04, b 1.61–1.69
+  use: prefer-software~use rgba: a 0.20 ms, b 3.95 ms/MP, r² 0.997; rounds a -0.23–0.27, b 3.94–4.23
+  use: prefer-software~use draw: a 0.31 ms, b 18.29 ms/MP, r² 0.999; rounds a -3.33–0.69, b 18.28–20.87
+  use: prefer-software: exact 48/48
+  use: prefer-software~use: exact 48/48
+  use: prefer-software: formats {"I420P10":168}
+  use: prefer-software~use: formats {"I420P10":168}
+  use: errors 0
+PASS mutant use (10 ms held inside every native copy): native's a moves 10.2 ms, output's 1.4 ms
+  plane: prefer-software first: a 1.32 ms, b 13.12 ms/MP, r² 1.000; rounds a -0.02–2.60, b 12.08–14.81
+  plane: prefer-software output: a 1.09 ms, b 12.64 ms/MP, r² 1.000; rounds a 0.20–1.59, b 12.38–13.15
+  plane: prefer-software native: a -0.12 ms, b 1.82 ms/MP, r² 0.998; rounds a -0.26–0.12, b 1.61–1.93
+  plane: prefer-software rgba: a 0.20 ms, b 3.85 ms/MP, r² 1.000; rounds a -0.05–0.20, b 3.84–4.11
+  plane: prefer-software draw: a 0.47 ms, b 17.92 ms/MP, r² 0.999; rounds a -0.40–2.02, b 17.19–17.85
+  plane: prefer-software~plane first: a 1.72 ms, b 13.85 ms/MP, r² 0.999; rounds a 1.26–2.47, b 13.27–14.81
+  plane: prefer-software~plane output: a -0.23 ms, b 13.69 ms/MP, r² 0.999; rounds a -0.90–0.74, b 13.05–14.19
+  plane: prefer-software~plane native: a -0.12 ms, b 1.72 ms/MP, r² 1.000; rounds a -0.16–-0.05, b 1.63–1.77
+  plane: prefer-software~plane rgba: a 0.07 ms, b 3.88 ms/MP, r² 0.999; rounds a -0.05–0.31, b 3.86–3.89
+  plane: prefer-software~plane draw: a -2.57 ms, b 19.55 ms/MP, r² 0.991; rounds a -3.81–-1.77, b 18.88–20.67
+  plane: prefer-software: exact 48/48
+  plane: prefer-software~plane: exact 0/48
+  plane: prefer-software: formats {"I420P10":168}
+  plane: prefer-software~plane: formats {"I420P10":168}
+  plane: errors 0
+PASS mutant plane (one luma byte flipped): every native copy of the mutated arm reads not exact, none of the other's
+all passed
+EXIT 0
