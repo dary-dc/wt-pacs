@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>element decodes</title>
+<video id="v" muted playsinline></video>
+<script type="module">
+// docs/video-containers/evidence/element-step.md §3: decodes a move, paused, on one clip.
+const RATE = 32, FRAMES = 64, QUIET_MS = 150;
+const video = document.getElementById("v");
+
+async function load(url) {
+  const bytes = await (await fetch(url)).arrayBuffer();
+  const source = new MediaSource();
+  video.src = URL.createObjectURL(source);
+  await new Promise((r) => source.addEventListener("sourceopen", r, { once: true }));
+  const buffer = source.addSourceBuffer('video/mp4; codecs="av01.0.04M.08"');
+  buffer.appendBuffer(bytes);
+  await new Promise((r, j) => { buffer.onupdateend = r; buffer.onerror = j; });
+  source.endOfStream();
+  if (video.readyState < 2) await new Promise((r) => video.addEventListener("loadeddata", r, { once: true }));
+}
+
+const counters = () => ({ decoded: video.webkitDecodedFrameCount ?? video.mozDecodedFrames,
+                          parsed: video.mozParsedFrames ?? null });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function quiet() {
+  let last = counters().decoded, still = 0;
+  for (let waited = 0; still < QUIET_MS && waited < 2000; waited += 25) {
+    await sleep(25);
+    const now = counters().decoded;
+    still = now === last ? still + 25 : 0;
+    last = now;
+  }
+}
+
+async function move(i, kind, k) {
+  const before = counters();
+  const seeked = new Promise((r) => video.addEventListener("seeked", r, { once: true }));
+  const painted = new Promise((r) => { const t = setTimeout(r, 1000); video.requestVideoFrameCallback(() => { clearTimeout(t); r(); }); });
+  performance.mark(`move ${i}`);
+  video.currentTime = (k + 0.5) / RATE;
+  await seeked;
+  await painted;
+  await quiet();
+  const after = counters();
+  return { i, kind, asked: k, decoded: after.decoded - before.decoded,
+           parsed: after.parsed === null ? null : after.parsed - before.parsed };
+}
+
+function jumps() {
+  let s = 1n;
+  return Array.from({ length: FRAMES }, () => Number((s = (s * 1103515245n + 12345n) % 2147483648n) % BigInt(FRAMES)));
+}
+
+window.runOpen = async (clip) => {
+  await load(clip);
+  await quiet();
+  const plan = [["start", 0]];
+  for (let k = 1; k < FRAMES; k++) plan.push(["forward", k]);
+  for (let k = FRAMES - 2; k >= 0; k--) plan.push(["back", k]);
+  for (const k of jumps()) plan.push(["jump", k], ["again", k]);
+  const moves = [];
+  for (const [kind, k] of plan) moves.push(await move(moves.length, kind, k));
+  performance.mark(`move ${moves.length}`);
+  return { moves, userAgent: navigator.userAgent };
+};
+window.ready = true;
+</script>
