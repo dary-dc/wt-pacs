@@ -172,7 +172,7 @@ the per-round pairs; the 95 % interval (t, 8) is the mean's, beside it.
 | `dbts_b1-q8-g1`, 9 rounds | median | mean (95 %) | slower in |
 | --- | --- | --- | --- |
 | `shared` fill, first (ms) | 2 718, 1 249 | | |
-| A/A `shared′`/`shared` fill | 1.054 | 1.024 (0.976–1.071) | |
+| A/A `shared′`/`shared` fill | 1.054 | 1.024 (0.976–1.072) | |
 | `transfer`/`shared` fill | **1.106** (tolerance 1.054) | 1.073 (1.011–1.136) | 8 of 9 |
 | `transfer`/`shared′` fill (*derived*) | 1.050 | 1.049 (1.003–1.095) | 8 of 9 |
 | `transfer` against both shared arms' mean, fill (*derived*) | 1.073 | 1.060 (1.011–1.110) | 7 of 9 |
