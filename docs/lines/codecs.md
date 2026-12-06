@@ -19,10 +19,12 @@ measured, and every result names its fixtures.
 * **A hardware frame's cost, fixed and per pixel** (HW-COST-SPLIT, 2026-12-06, `claude/hardware-table`, theory, a pre-registered
   protocol and its tool, nothing run on a phone, nothing in the product): [`../decode/hardware.md`](../decode/hardware.md) §22 and
   `lab/devices/hwcost.*`. From Chromium 157's sources: before `output` the hardware frame copies only coded bytes (three to four
-  times) and crosses two process hops; no decoded pixel is copied until the page uses the frame, whose first use waits up to 5 ms for
-  the surface; `optimizeForLatency` changes no Android codec at 157. The phone protocol fits time = a + b × megapixels per part and
-  arm, six sizes, A B B A, latency only; the dry run (headless, software only) killed its three mutants. Owed: the phone run (local,
-  the S23, §22.3's commands); its review.
+  times) and crosses two process hops; no decoded pixel is copied until the page uses the frame, whose first use waits up to 5 ms by
+  default for the surface (a decoder's first frame before its `output`); `optimizeForLatency` changes no Android codec at 157. The
+  phone protocol fits time = a + b × megapixels per part and arm, six sizes, A B B A, latency only, each a and b read against the
+  range of the rounds' own lines (pre-registered). Reviewed 2026-12-06: one blocker, the `draw` use made a context and a texture
+  inside its timed span; fixed the same day (one texture a size, made and drawn before any timed decode), the dry run rerun
+  (headless, software only), four mutants killed. Owed: the fix's review; the phone run (local, the S23, §22.3's commands).
 * **The DBT view in a phone's hardware decoder** (2026-12-06, `claude/hardware-table`, theory and one bytes cell, nothing in the
   product): [`../decode/hardware.md`](../decode/hardware.md) §20 and `lab/av1/bytes/view-420/`. As 4:2:0 with neutral chroma at
   10 bits, `dbts_b1`'s Q 8 view costs no bytes and no quality against 4:0:0, chroma neutral in every frame (measured, one volume);

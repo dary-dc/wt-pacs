@@ -150,9 +150,9 @@ pixels, against software on the same phone, interleaved.
 | file | what |
 | --- | --- |
 | `make_cost_units.py` | the units: the DBT view's 10-bit 4:2:0 form at six sizes (256 × 256 to 2560 × 3328), two key frames each, with dav1d's luma digests; writes `hw-cost-units.json`, not committed |
-| `hwcost.html`, `hwcost.js` | the page: each run a fresh decoder, one frame in flight, `output` timed apart from the one use that follows it (`native` copy, `RGBA` copy or WebGL2 draw); rows posted to the kit's host after every round |
-| `hwcost.mjs` | the order (A B B A a size, the arm going first alternating by round), the line a + b × megapixels, the pairing within a round |
-| `hwcost.test.mjs` | the order and the fit on known inputs; the page in headless Chromium through `collector.py`, software only, and three mutants, each an arm (`prefer-software~fixed`, `~pixels`, `~plane`) interleaved with the arm it mutates |
+| `hwcost.html`, `hwcost.js` | the page: each run a fresh decoder, one frame in flight, `output` timed apart from the one use that follows it (`native` copy, `RGBA` copy or WebGL2 draw into one texture a size, made and drawn once before any timed decode); rows posted to the kit's host after every round |
+| `hwcost.mjs` | the order (A B B A a size, the arm going first alternating by round), the line a + b × megapixels and its range over rounds, the pairing within a round, each arm's frame formats |
+| `hwcost.test.mjs` | the order and the fit on known inputs; the page in headless Chromium through `collector.py`, software only, and four mutants, each an arm (`prefer-software~fixed`, `~pixels`, `~use`, `~plane`) interleaved with the arm it mutates |
 
 The page runs at `/lab/devices/hwcost.html?rounds=8` once `/?t=TOKEN` has set the host's cookie; on a phone over USB,
 `adb reverse` makes it `http://localhost:PORT`, a secure context with no certificate. The commands are §22.3's.

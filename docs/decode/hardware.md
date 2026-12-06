@@ -40,7 +40,8 @@ half-float texture, inexact, one phone; §20.5's cell stays written as evidence.
 
 **A frame's cost split** (§22, 2026-12-06): theory and a pre-registered phone protocol with its tool, not run on a phone. From
 Chromium 157's sources, a hardware frame copies only coded bytes before `output` and crosses two process hops; its decoded
-pixels are copied or drawn only by the page's use of it, whose first use waits up to 5 ms for the surface.
+pixels are copied or drawn only by the page's use of it, whose first use waits up to 5 ms by default for the surface (a decoder's
+first frame waits before its `output` instead).
 
 *Queue row 161, HWDECODE, 2026-10-13. Theory only: nothing built or run, no device touched. One question: **which
 hardware decode paths can serve the diagnostic viewer?** Every choice stays the owner's.*
@@ -1240,7 +1241,8 @@ hand-over grows with its bytes, and the chip's decode, a conversion to `RGBA` an
 process hops, and no copy of a decoded pixel: the chip writes into a surface the GPU reads, and the frame handed to the page
 is a handle. So `output` should be a fixed toll plus the chip's own per-pixel time, and the per-pixel costs a page sees come
 after it, in whatever use it makes of the frame: a read-back for `copyTo` (4 bytes a pixel, GPU to CPU), a GPU copy for a
-WebGL2 draw. The first use of each frame also waits for the surface, up to 5 ms. `optimizeForLatency` does not change
+WebGL2 draw. The first use of each frame also waits for the surface, up to 5 ms by default, unless the frame was rendered
+earlier; a decoder's first frame is rendered and waited for before its `output`. `optimizeForLatency` does not change
 Android's codec at 157 (its feature is off by default). What theory cannot give is the size of each term; §22.3's protocol
 fits time = a + b × megapixels for each part and each arm on one phone, latency only.
 
@@ -1253,14 +1255,15 @@ prefixes in §22.5; Android `frameworks/base` at `1cdfff555f4a`. "Grows with" is
 | --- | --- | --- | --- | --- |
 | 0 | `new EncodedVideoChunk` copies the coded bytes, unless `transfer` hands them over; the product does not transfer (`client/decode/av1-webcodecs.js:99`) | "Try if we can transfer `init.data` into this chunk without copying it." … `buffer = media::DecoderBuffer::CopyFrom(array_span);` (`encoded_video_chunk.cc:35–50`) | per byte, both arms | S, D |
 | 1 | `prefer-hardware` leaves only the out-of-process factory: the decoder lives in the GPU process | `if (hardware_preference_ == HardwarePreference::kPreferHardware) { decoder_factory_ = std::move(external_decoder_factory); return; }`, that factory being `media::MojoDecoderFactory` (`video_decoder_broker.cc:200–215`) | once a decoder | S |
-| 2 | the renderer writes the coded frame into a data pipe to the GPU process, which reads it out: two more copies and one message a frame | `mojo_decoder_buffer_writer_->WriteDecoderBuffer(std::move(buffer));` (`mojo_video_decoder.cc:249–250`); `producer_handle_->WriteData(` (`mojo_decoder_buffer_converter.cc:448–449`), `consumer_handle_->ReadData(` (`:273–276`); the pipe holds `capacity = 2 * (1024 * 1024);` for video (`:62`), so a frame up to 2 MiB goes in one write (ours: at most 0.46 MB) | fixed (the hop) + per byte | S, D |
-| 3 | the GPU process copies the coded frame into the codec's input buffer | `dst.first(data.size()).copy_from_nonoverlapping(data);` (`media_codec_bridge_impl.cc:902`) | per byte | S |
+| 2 | the renderer writes the coded frame into a data pipe to the GPU process, which reads it out: two more copies and one message a frame | `mojo_decoder_buffer_writer_->WriteDecoderBuffer(std::move(buffer));` (`mojo_video_decoder.cc:249–250`); `producer_handle_->WriteData(` (`mojo_decoder_buffer_converter.cc:448–449`), `consumer_handle_->ReadData(` (`:273–276`); the pipe holds `capacity = 2 * (1024 * 1024);` for video (`:62`), so a frame up to 2 MiB goes in one write (ours: at most 455 345 B, M) | fixed (the hop) + per byte | S, D |
+| 3 | the GPU process copies the coded frame into the codec's input buffer, the block model being off: `BASE_FEATURE(kMediaCodecBlockModel, base::FEATURE_DISABLED_BY_DEFAULT);` (`media_switches.cc:1300`), and on only from Android's `SDK_VERSION_FULL_CINNAMON_BUN_2` with the feature on (`media_codec_video_decoder.cc:274–277`) | `dst.first(data.size()).copy_from_nonoverlapping(data);` (`media_codec_bridge_impl.cc:902`) | per byte | S; D: no field trial read |
 | 4 | the codec's callbacks drive the loop, so no polling interval sits in a frame's time | "The asynchronous API doesn't need pumping upon calls to ReleaseOutputBuffer unless we're draining or drained." (`media_codec_video_decoder.cc:57–58`); `PumpCodec` loops `QueueInput()` and `DequeueOutput()` while either works (`:909–920`) | — | S, D |
 | 5 | `optimizeForLatency` reaches the decoder as `low_delay`, but picks a low-latency codec only behind a feature that is off | `return config.hasOptimizeForLatency() && config.optimizeForLatency();` (`video_decoder.cc:355`); `if (base::FeatureList::IsEnabled(kMediaCodecLowDelayMode) && low_delay_) {` (`media_codec_video_decoder.cc:719`); `BASE_FEATURE(kMediaCodecLowDelayMode, base::FEATURE_DISABLED_BY_DEFAULT);` (`media_switches.cc:1309`) | — | S, D: no field trial read |
 | 6 | the chip decodes | the codec's own; declared 7 776 000 blocks a second on the S23, `MaxDecodeRate` 273 715 200 samples a second at level 5.0 (§20.3) | per pixel | S (declared), T |
 | 7 | the decoded frame goes to a surface, not to memory: no decoded pixel is copied for `output` | "you should use a Surface for raw video data to improve codec performance. Surface uses native video buffers without mapping or copying them to ByteBuffers" (`MediaCodec.java:125–127`); the surface is an `AImageReader` (`video_frame_factory_impl.cc:40`) | — | S |
 | 8 | the output buffer is wrapped as a shared image, `RGBA` by name, and its handle sent back to the renderer, where `output` fires | `VideoPixelFormat pixel_format = PIXEL_FORMAT_ABGR;` (`video_frame_factory_impl.cc:157`), `VideoFrame::WrapSharedImage(` (`:266`) | fixed (the hop back) | S, D |
-| 9 | the frame's first use renders the buffer to the surface and waits for it, up to 5 ms by default | `output_buffer_->ReleaseToSurface()` (`codec_output_buffer_renderer.cc:57`); `codec_buffer_wait_coordinator_->WaitForFrameAvailable();` (`:107`); "5msec covers >99.9% of cases, so just wait for up to that much before giving up." … `base::Milliseconds(5)` (`codec_buffer_wait_coordinator.h:74–78`) | fixed, on the first use, not on `output` | S, D |
+| 8a | a decoder's first frame is rendered to the front buffer on the GPU thread, and waited for, before the frame is made, to learn its coded size: step 9's render and wait fall before that frame's `output` | "We never guess on the first frame since we can always render instead." (`frame_info_helper.cc:217`); "We have texture_owner and we don't have cached value, so we need to hop to GPU thread and render the frame to get proper size." (`:418–419`), `on_gpu_.AsyncCall(&OnGpu::GetFrameInfo)` (`:424`); there `if (buffer_renderer->RenderToTextureOwnerFrontBuffer()) {` (`:121`). A later frame of a new visible size whose coded size cannot be guessed takes the same way (`:393–424`) | once a decoder, before `output` | S, D; one helper a decoder T, not traced |
+| 9 | the frame's first use renders the buffer to the surface and waits for it, unless it was rendered earlier | `output_buffer_->ReleaseToSurface()` (`codec_output_buffer_renderer.cc:57`); `codec_buffer_wait_coordinator_->WaitForFrameAvailable();` (`:107`); "5msec covers >99.9% of cases, so just wait for up to that much before giving up." and `Tuneable<base::TimeDelta> max_wait_ = { "MediaCodecOutputBufferMaxWaitTime", base::Milliseconds(0), base::Milliseconds(5), base::Milliseconds(20)};` (`codec_buffer_wait_coordinator.h:74–78`): up to 5 ms by default, a field trial may set 0–20 ms. Earlier: when the previous image is released, "\|image\| is no longer used, so try to render a new image speculatively." (`maybe_render_early_manager.cc:57`), rendered "If there's no image in the front buffer" (`maybe_render_early_manager.h:76–80`) | fixed, on the first use, not on `output`; before the first use if the release comes after the next frame's `output` | S, D; the order of release and `output` with one frame in flight T, not traced |
 | 10a | `copyTo()` with no format, of a frame with no CPU memory: an asynchronous GPU read-back into the page's buffer | `auto async_promise = CopyToAsync(script_state, cropped_frame, dest_frame,` (`video_frame.cc:1504`), else `ReadbackTextureBackedFrameSync` (`:1511`) | fixed (a GPU round trip) + per pixel (4 bytes) | S, D |
 | 10b | `copyTo({format: "RGBA"})`: the frame drawn by the video renderer onto a CPU canvas over the page's buffer | `ConvertAndCopyToRGB(local_frame, …)` (`video_frame.cc:1446`): with no direct CPU access, `SkCanvas::MakeRasterDirect(dst_image_info, dst, …)` and `renderer.Paint(std::move(frame), &canvas, …)` (`:1324–1350`) | fixed + per pixel | S, D |
 | 10c | WebGL2 `texImage2D` into `RGBA16F`: a GPU-to-GPU copy, no read-back | §21.1 (`webgl_rendering_context_base.cc:6669–6698`) | fixed + per pixel, on the GPU | S, D |
@@ -1274,8 +1277,9 @@ conversion by the same renderer (10b); a WebGL2 draw uploads the CPU planes (D, 
 
 **So** (D, from the table): before `output` the hardware arm pays a fixed toll (steps 1–2 and 8, two process hops and a shared
 image) and copies only coded bytes (steps 0, 2, 3: three to four copies of about 0.055 bytes a pixel), then the chip's time; the
-software arm pays one coded copy and dav1d's time. After `output`, the hardware arm's first use adds up to 5 ms (step 9) and its
-own per-pixel work. §19.1's 5.50–8.26 ms at 256 × 256 is `output` alone (the probe's decode timed to the callback), so it is
+software arm pays one coded copy and dav1d's time. After `output`, the hardware arm's first use adds up to 5 ms by default (step 9,
+unless rendered earlier) and its own per-pixel work. A decoder's first frame pays step 9 before `output` (8a), so the hardware arm's
+`first` holds it beside the decoder's start, which §19.1's 36.09–45.51 ms first decode would allow (T). §19.1's 5.50–8.26 ms at 256 × 256 is `output` alone (the probe's decode timed to the callback), so it is
 mostly the fixed toll there (T: the chip's share at 0.066 MP is under 0.3 ms if its declared rate holds).
 
 ### 22.2 What theory predicts, before any run (T)
@@ -1285,14 +1289,14 @@ Each as time = a + b × megapixels over 0.066–8.52 MP, one frame in flight, on
 | part | hardware arm | software arm | refuted if |
 | --- | --- | --- | --- |
 | `output` | a 3–8 ms (§19.1's times, less the chip's small share); b 0.5–3.7 ms/MP: no faster than the declared 7 776 000 blocks a second (0.50 ms/MP), and a frame alone no slower than level 5.0's floor rate (3.65 ms/MP) | a under 2 ms; b 10–21 ms/MP (§20.3's 122–178 ms a `dbts_b1` frame with three decoders busy, an upper bound for one alone) | hardware a under 1 ms or over 15 ms; hardware b under 0.5 ms/MP (the declared rate is not the codec's most) or over 3.65 ms/MP (the weaker prediction: a codec may reach its rate only with frames in flight) |
-| coded bytes inside `output` | three to four copies of at most 0.47 MB at a phone's memory speed of gigabytes a second: under 2 ms at 8.52 MP, inside b | one copy | not separable here (bytes a pixel held near 0.055 at every size: §22.3) |
+| coded bytes inside `output` | three to four copies of at most 455 345 B (M) at a phone's memory speed of gigabytes a second: under 2 ms at 8.52 MP, inside b | one copy | not separable here (bytes a pixel held near 0.055 at every size: §22.3) |
 | `native` copy | the read-back of 4 bytes a pixel, plus a GPU round trip and step 9's wait: a 1–10 ms, b 0.5–4 ms/MP | a plane copy of 3 bytes a pixel: a under 1 ms, b 0.3–1.5 ms/MP | hardware b under software's (then a read-back costs less than a CPU copy) |
 | `rgba` copy | as `native`, through the video renderer: b at least `native`'s | a CPU conversion: b above its `native` | either b under its `native`'s |
 | `draw` (WebGL2 `RGBA16F`) | a GPU copy: b under 1 ms/MP; a step 9's wait plus one 1-pixel read: 1–8 ms | an upload of CPU planes: b above the hardware arm's | hardware `draw` b over its `native` b (then the GPU copy is not the cheap path) |
 
-**What follows** (D, if the predictions hold): hardware `output` beats software's above about (a_hw − a_sw) ÷ (b_sw − b_hw)
-megapixels, about 0.1–0.6 MP with the ranges above, so 256 × 256 (0.066 MP) sits below the crossover, as §19.1 found, and a
-`dbts_b1` frame far above it; the hardware frame's cost after `output` is then its use's, a read-back of 34.1 MB or a GPU copy.
+**What follows** (D, if the predictions hold): hardware `output` beats software's above (a_hw − a_sw) ÷ (b_sw − b_hw)
+megapixels, anywhere from 0.05 to 1.3 MP over the ranges above (0.34 MP at their midpoints), so the ranges alone do not place
+256 × 256 (0.066 MP) on either side; §19.1 measured it below (M). A `dbts_b1` frame (8.52 MP) is above every value of the span; the hardware frame's cost after `output` is then its use's, a read-back of 34.1 MB or a GPU copy.
 
 ### 22.3 The protocol (pre-registered 2026-12-06 by row HW-COST-SPLIT; run by a local session with the phone)
 
@@ -1307,15 +1311,25 @@ megapixels, about 0.1–0.6 MP with the ranges above, so 256 × 256 (0.066 MP) s
   size, its order rotated by the round, A B B A, A the hardware arm in even rounds and software in odd; a fresh decoder a run.
 * **Each run**: the first decode apart (a decoder's start); then six decodes, one in flight, each timed from `new
   EncodedVideoChunk` to the `output` callback; after each exactly one use of that frame, its own time: `native` (`copyTo` with no
-  format), `rgba` (`copyTo` to `RGBA`) or `draw` (WebGL2 `texImage2D` into `RGBA16F`, `HALF_FLOAT`, then a 1-pixel `readPixels` so the
-  time ends when the copy has), in that cycle, so every use is its frame's first and each (frame, use) pair occurs once a run.
-* **Checks**: every software `native` copy's luma against dav1d's XXH3-64 (a run with one inexact is void); the device log names
-  the codec per run (`adb logcat -d | grep -c c2.qti.av1.decoder`; a hardware run whose log names no hardware codec is reported as not
-  hardware).
+  format), `rgba` (`copyTo` to `RGBA`) or `draw` (WebGL2 `texSubImage2D` into an `RGBA16F` texture, `HALF_FLOAT`, then a 1-pixel `readPixels` so the time ends when the
+  copy has), in that cycle, so every use is its frame's first and each (frame, use) pair occurs once a run. The page keeps one WebGL2
+  context and one texture a size, made by `texStorage2D` and drawn once from each arm's decoder before any timed decode, so no timed
+  `draw` holds a context's or a texture's making. The product's painter keeps one context too but makes a `texStorage2D` texture for
+  each new frame and uploads from its own buffer, not from a `VideoFrame` (`client/paint/paint-worker.js`, `upload`): `draw` here is
+  the copy alone, without that allocation (D, from the code).
+* **Checks**: every software `native` copy's luma against dav1d's XXH3-64 (a run with one inexact is void); each row's `format` is the per-run check of which decoder ran: the summary counts each arm's
+  decodes by format (`formats`), and a hardware run whose frames come out `I420P10`, dav1d's (§19.1), is reported as not hardware;
+  the device log is the session's check (`adb logcat -d | grep -c c2.qti.av1.decoder`, counted once for the whole run).
 * **Reading**: per arm and part, each size's median and quartiles and the least-squares line through the six medians (a ms, b
   ms/MP, r²); per size and part, hardware minus software within each round (each arm's two runs' medians averaged), its median over
-  rounds. Latency only: no rate is read here (§20.5 owns rate). The predictions of §22.2 are read as written; one refuted is reported
-  as refuted, not refitted.
+  rounds. Latency only: no rate is read here (§20.5 owns rate). The hardware arm's `first` holds a decoder's start and step 8a.
+* **The interval** (pre-registered with this fix, 2026-12-06, before any phone row): each a and b is read with the lowest and highest
+  of the eight rounds' own lines (each round's six size medians fitted alone; `interval` in the summary). If the rounds' fits are
+  independent draws around the true line's, the true median lies inside with probability 1 − 2 × 0.5⁸ = 99.2 % (D, order
+  statistics). A §22.2 prediction is read **held** when the interval lies inside its band, **refuted** only when the interval lies
+  wholly past its "refuted if" bound, and **undecided** otherwise; a refuted one is reported as refuted, not refitted. Why: in the
+  first dry run the software arm's `draw` a read −1.62 to 6.25 ms and `output` a 0.96–2.45 ms over four runs (M), as wide as the
+  1–8 ms and 3–8 ms bands they would be read against.
 * **Commands** (the owner's machine, the phone on USB, `BUILD` from `ingest/tools.sh`):
 
   ```bash
@@ -1336,10 +1350,56 @@ megapixels, about 0.1–0.6 MP with the ranges above, so 256 × 256 (0.066 MP) s
 
 ### 22.4 The tool and its dry run (M, headless, software only)
 
-`lab/devices/hwcost.html` and `hwcost.js` run the protocol in the page; `hwcost.mjs` holds the order, the fit and the pairing;
-`hwcost.test.mjs` checks them on known inputs and runs the page through the kit's host (`collector.py`) in headless Chromium,
-as written and under three mutants, each an arm interleaved with the one it mutates: `fixed` holds every `output` 20 ms, `pixels`
-holds it 4 ms a megapixel, `plane` flips one luma byte of every `native` copy.
+`lab/devices/hwcost.html` and `hwcost.js` run the protocol in the page; `hwcost.mjs` holds the order, the fit, its interval over
+rounds and the pairing; `hwcost.test.mjs` checks them on known inputs and runs the page through the kit's host (`collector.py`) in
+headless Chromium, as written and under four mutants, each an arm interleaved with the one it mutates: `fixed` holds every `output`
+20 ms, `pixels` holds it 4 ms a megapixel, `use` holds every `native` copy 10 ms inside its timed span, `plane` flips one luma byte
+of every `native` copy.
+
+*Run 2026-12-06 after the review's first finding (`draw` into one texture a size, kept for the page), in one cloud container
+(4 cores, Xeon 2.10 GHz, x86-64, no GPU), headless Chromium 158.0.8127.88 with SwiftShader, 3 rounds, units rebuilt from
+`ingest/tools.sh` byte-identical to the first run's; rows in
+[`hardware-cost/dry-run-2026-12-06-texture-kept/`](hardware-cost/dry-run-2026-12-06-texture-kept/), the test's output beside them.*
+It shows the tool works and what its numbers look like; it says nothing about a phone or a hardware decoder.
+
+| software arm, ms (M) | 256 × 256 | 512 × 512 | 1024 × 1024 | 1280 × 1664 | 1920 × 2496 | 2560 × 3328 | a ms | b ms/MP | r² | rounds' a | rounds' b |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| first decode (a decoder's start) | 2.8 | 5.3 | 16.6 | 35.3 | 73.8 | 130.8 | 1.58 | 15.16 | 1.000 | 0.98–2.72 | 14.77–16.06 |
+| `output` | 1.3 | 4.0 | 16.7 | 31.8 | 71.9 | 127.8 | 0.36 | 14.95 | 1.000 | 0.14–0.74 | 14.25–15.73 |
+| `native` copy (`I420P10`) | 0.1 | 0.3 | 1.8 | 3.6 | 8.8 | 15.6 | −0.13 | 1.85 | 1.000 | −0.28–0.01 | 1.73–1.91 |
+| `rgba` copy | 0.3 | 0.9 | 3.8 | 7.7 | 16.1 | 28.2 | 0.23 | 3.30 | 1.000 | −0.32–0.61 | 2.90–3.45 |
+| `draw` (WebGL2 `RGBA16F`, texture kept, SwiftShader) | 1.3 | 4.9 | 19.1 | 34.3 | 80.7 | 143.1 | 0.32 | 16.74 | 1.000 | −0.89–1.68 | 15.88–17.86 |
+
+Medians of 6 (first) to 36 (`output`) and 12 (each use) decodes a cell: 3 rounds, two runs a round, each use on two of a run's six
+decodes. The hardware arm: `isConfigSupported` false at every size and `configure` refused with `OperationError` (no hardware
+decoder here), recorded, and the runs go on (36 errors, one a run). Every software `native` copy's luma equalled dav1d's (72 of 72);
+every software decode came out `I420P10` (252 of 252, `formats`).
+
+**This run's numbers are not comparable with the superseded table below**: another container, whose software `output` b read 14.95
+against 19.87 ms/MP there, and no interleaving between the two. That the kept texture removes the allocation from `draw` is shown by
+the code (`surface` and `warm` in `hwcost.js`) and by the review's own interleaved probe on the old tool: `draw` b 31.00 ms/MP with a
+fresh context a run against 18.42 with one kept, 4 rounds, A B B A (M, its probe and rows on `claude/work-ledger` at `fa4718ce7`).
+
+**The mutants**, each an arm interleaved A B B A with the unmutated arm in the same run (difference of their lines):
+
+| mutant | put | moved | killed |
+| --- | --- | --- | --- |
+| `fixed` | 20 ms in every `output` | `output` a +19.1 ms, b +1.03 ms/MP | yes |
+| `pixels` | 4 ms a megapixel in every `output` | `output` b +4.38 ms/MP, a −0.5 ms | yes |
+| `use` | 10 ms inside every `native` copy | `native` a +10.0 ms; `output` a −0.1 ms | yes: the time lands in the use that holds it, not in `output` |
+| `plane` | one luma byte flipped in every `native` copy | — | yes: 0 of 72 exact, the other arm 72 of 72 |
+
+The test was itself mutated (2 rounds): with the `use` mutant's hold set to 0, its claim failed (`native` a +0.1 ms); with
+`interval` returning the first and last rounds' values instead of the extremes, its unit claim failed.
+
+**Fixtures and limits.** Synthetic units, one form, six sizes, two frames each; one container's CPU, a software GL; 3 rounds.
+Nothing here is a phone's number; the protocol's reading (§22.3) is for the S23.
+
+#### Superseded: the first dry run, a fresh WebGL2 context a run (kept for its record)
+
+The first version of the tool made a new WebGL2 context and texture for each run, and `texImage2D` allocated the texture's storage
+inside each timed `draw`; the review measured that at +68 % of `draw`'s b on SwiftShader. Its `draw` row below
+holds that allocation; its other rows stand for their container.
 
 *Run 2026-12-06 in one cloud container (4 cores, x86-64, no GPU), headless Chromium 158.0.8127.88 with SwiftShader, 3 rounds; rows in
 [`hardware-cost/dry-run-2026-12-06/`](hardware-cost/dry-run-2026-12-06/), the test's output beside them.* It shows the tool works and
@@ -1381,6 +1441,7 @@ Chromium at tag 157.0.8103.79, each file's sha256 prefix: `third_party/blink/ren
 (`28e41e741719`); `media/mojo/clients/mojo_video_decoder.cc` (`55d1b3e11043`); `media/mojo/common/mojo_decoder_buffer_converter.cc`
 (`7564f0509f7b`); `media/base/android/media_codec_bridge_impl.cc` (`bcb724c3daa7`); `media/gpu/android/media_codec_video_decoder.cc`
 (`55fb0c80da25`), `video_frame_factory_impl.cc` (`fb4bc6c5fb50`), `codec_output_buffer_renderer.cc` (`5c5896ff6496`),
-`codec_buffer_wait_coordinator.h` (`7c6fe1b84160`); `media/base/media_switches.cc` (`08f2faab9844`); `media/filters/dav1d_video_decoder.cc`
+`codec_buffer_wait_coordinator.h` (`7c6fe1b84160`), `frame_info_helper.cc` (`3197a8eb1503`), `maybe_render_early_manager.cc`
+(`42ce4b58fdae`) and `.h` (`d3f9239fcdb5`, these three read 2026-12-06 for the review's findings); `media/base/media_switches.cc` (`08f2faab9844`); `media/filters/dav1d_video_decoder.cc`
 (`15616209a729`); `third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc` as §21.1. Android `frameworks/base`
 at `1cdfff555f4a`, `media/java/android/media/MediaCodec.java` (`c050d29a2ad4`).
