@@ -58,8 +58,6 @@ let recycling = null;
 let closed = false;
 
 const decoders = [];
-/** Lab flag `startOnNeed`: the decoder coming up. */
-let growing = null;
 /** index → { state, priority, stamps, bytes, decoder, attempts }. State: wire | reading | queued | decoding, the last until the page acknowledges it. */
 const records = new Map();
 const queue = { ask: [], fill: [] };
@@ -182,22 +180,7 @@ function pump() {
       dispatch(d, index, rec);
     }
   }
-  grow();
   serveKept();
-}
-
-/** Lab flag `startOnNeed`: one decoder at the start, and frames still queued after a dispatch add one, up to `cfg.decoders`. docs/ARCHITECTURE.md §How many */
-function grow() {
-  if (!cfg.startOnNeed || growing || queue.ask.length + queue.fill.length === 0 || decoders.length >= cfg.decoders) return;
-  const d = spawn();
-  growing = d;
-  d.up.then(() => {
-    // A decoder that failed to come up blocks further growth: the next would fail the same way.
-    if (d.lost) return;
-    growing = null;
-    decoders.push(d);
-    pump();
-  });
 }
 
 function dispatch(d, index, rec) {
@@ -771,7 +754,7 @@ async function start(m) {
   for (const [k, v] of Object.entries(m.config ?? {})) if (v !== undefined) cfg[k] = v;
   // Awaited before the first want and the dial, so a reopen's opening run asks nothing kept. cache-plan.md §11.6 item 3
   opened = cfg.cache ? openCache(cfg.cache, { quiet }).catch(() => null) : null;
-  const count = !cfg.decode ? 0 : cfg.startOnNeed ? Math.min(1, cfg.decoders) : cfg.decoders;
+  const count = cfg.decode ? cfg.decoders : 0;
   for (let i = 0; i < count; i++) decoders.push(spawn());
   const ready = decoders.map((d) => d.up);
   if (cfg.survival && cfg.survival !== true) Object.assign(deadlines, cfg.survival);

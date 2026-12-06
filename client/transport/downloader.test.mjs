@@ -205,27 +205,20 @@ function handDecoders() {
 const settle = () => new Promise((r) => setTimeout(r, 0));
 const frame = (i) => ({ frameIndex: i, bytes: new Uint8Array(4), timing: {} });
 
-/**
- * `startOnNeed` starts one decoder, adds one only while frames stay queued after a dispatch, never past `decoders`,
- * never retires one, and keeps both dispatch clauses while it grows: asks first, at most `perDecoder` a decoder.
- */
-async function startOnNeed() {
+/** Every decoder starts with the downloader, holds at most `perDecoder` frames, and a freed one takes an ask before queued fill frames. */
+async function asksFirstAtMostPerDecoderEach() {
   const fed = handFed();
   const made = handDecoders();
-  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // need`;
-  await import("./downloader.js?need");
-  await onmessage({ data: { kind: "start", config: { startOnNeed: true, decoders: 3, perDecoder: 2, transport, decoderWorker: "x", survival: false } } });
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // pool`;
+  await import("./downloader.js?pool");
+  await onmessage({ data: { kind: "start", config: { decoders: 3, perDecoder: 2, transport, decoderWorker: "x", survival: false } } });
   await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
-  check(made.length === 1, `it starts ${made.length} decoders, not 1`);
+  check(made.length === 3, `it starts ${made.length} decoders, not 3`);
   await onmessage({ data: { kind: "fill", indices: [...Array(16).keys()] } });
   const busy = () => made.map((w) => w.decoding.length);
-  fed.fill(frame(0));
-  fed.fill(frame(1));
+  for (let i = 0; i < 10; i++) fed.fill(frame(i));
   await settle();
-  check(made.length === 1, `two frames on one decoder add none (${made.length} decoders)`);
-  for (let i = 2; i < 10; i++) fed.fill(frame(i));
-  await settle();
-  check(made.length === 3 && Math.max(...busy()) <= 2, `a queue adds decoders up to decoders, perDecoder each (${busy()})`);
+  check(busy().every((n) => n === 2), `a queue fills every decoder to perDecoder and no further (${busy()})`);
   const ask = onmessage({ data: { kind: "ask", index: 11 } });
   await settle();
   fed.asks.get(11)(frame(11));
@@ -233,15 +226,8 @@ async function startOnNeed() {
   await settle();
   made[0].finish();
   check(made[0].decoding.at(-1)?.index === 11, `a freed decoder takes the ask before queued fill frames (${made[0].decoding.map((m) => m.index)})`);
-  while (made.some((w) => w.decoding.length)) {
-    for (const w of made) if (w.decoding.length) w.finish();
-    await settle();
-  }
-  for (const i of [10, 12, 13]) fed.fill(frame(i));
-  await settle();
-  check(made.length === 3 && busy().every((n) => n === 1), `idle decoders stay in the pool: three frames on three (${busy()})`);
 }
-await startOnNeed();
+await asksFirstAtMostPerDecoderEach();
 
 /** The lab's `pixels` reaches every decoder the downloader starts. */
 async function pixelsReachTheDecoders() {
