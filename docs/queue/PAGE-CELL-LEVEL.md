@@ -1,9 +1,20 @@
 state: started
 started: 2026-12-06 14:37 UTC
-heartbeat: 2026-12-06 14:37 UTC
+heartbeat: 2026-12-06 14:39 UTC
 by: qjjqrgMz
-outputs: (to come)
+outputs: claude/page-cell-level (from main ab2cc0fb0; rows and the evidence section to come)
 ## Resume
-Brief read: the cell is docs/client/evidence/non-cine-series.md section 7 (W, L at level 1, V as reference; 5/20/50 Mbit/s; ffdm_d).
-ffdm_d's four pinned keys still answer 404 (checked 14:5x UTC, as docs/FIXTURES.md says since 12-03). Trying a re-pin from the archive's
-newer index, matched by the pinned frames_sha256; if that fails the row ends blocked with the missing input named.
+The cell: docs/client/evidence/non-cine-series.md section 7 on main (W, L at level 1, V as reference; 5/20/50 Mbit/s; ffdm_d).
+* ffdm_d's four pinned IDC keys answer 404 (checked 2026-12-06 14:37 UTC). The source's version 2 serves the same four views
+  (same study, R CC / L CC / R MLO / L MLO, 3328x4096, 12 of 16 bits, 0..4095, 70 um) under new series UIDs through its own
+  public API; their frames digest is 3bc89394..., not the pinned f81eb4ad...: pixels changed in version 2. The cell runs on
+  version 2's frames, labelled so; the earlier level-2 bytes (4.81 MB a frame, prefix 7.0-7.5 %) are re-derived on them as the anchor.
+* Scope: W and L on the links (the page's refutation is L against W); V's link arm needs the dav1d WASM build (emsdk or docker)
+  and an AV1 level-6 encode: tried only if time allows, else named as not run. The two yes/no probes (level-6 isConfigSupported;
+  a 4097-row frame painted on the host's WebGL) run in headless Chromium.
+* Commands (from lab/av1/decode/resolution-level/README.md): build in /tmp scratch script (openjph fetch, ojph_compress,
+  OpenJPEG 2.5.4 native, cargo release series-server pack-series, transport ts); then
+  make_frames.py lab/.av1-build W ffdm_d_v2 --screen 2048 (level 1); prefix.mjs; run.mjs --sets ffdm_d --links r5000,r20000,r50000 --throttles 1.
+* Fetching version 2 again: services.cancerimagingarchive.net nbia-api v1 getImage?SeriesInstanceUID=<uid> for
+  1.3.6.1.4.1.14519.5.2.1.4792.2001.{132760193541833999496501777804, 137975345381617210202217885421,
+  400538497264175239783920144665, 252488374781890922117192034071} (R CC, L CC, R MLO, L MLO).
