@@ -29,3 +29,44 @@ fixed queues?
   anywhere; an `irtt` arm that differs beyond its own A/A spread.
 * **Host**: one 4-core cloud container, both server and relay on it, the UDP plane through `lab/scripts/link_impair.py` (100 Mbit/s
   ceiling, 0.4 ms floor; `docs/rig-limits.md` s3); no browser (the `first_ask` quinn client), no phone.
+
+## Results, 2026-12-06 (*measured*)
+
+Raw rows: [`lab/links/rows/first-ask-forms-2026-12-06.jsonl`](../../../lab/links/rows/first-ask-forms-2026-12-06.jsonl) (the
+pre-registered run, 350 runs) and its `.summary.txt`; `lte-trace` 250 kB again at 15 rounds,
+[`first-ask-lte-trace-250-2026-12-06.jsonl`](../../../lab/links/rows/first-ask-lte-trace-250-2026-12-06.jsonl) (a follow-up chosen
+after seeing the first run, **not pre-registered**). Summary: `python3 lab/links/first_ask_summary.py <rows>`. Paired median
+difference, ms, with a bootstrap 95 % interval and wins; a `VOID` run (the relay late, 0-3 of 7 an arm) drops its pair, so n is
+3-7 a cell. Fresh arms against `fresh iw 12000`, push arms against `push iw 12000`.
+
+| form, kB | fresh 12 000, ms | fresh 38 400 | fresh irtt R | push 12 000, ms | push 38 400 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `lte` 250 | 223.1 | -64.0 [-64.4, -62.9], -29 %, 6/6 | -1.0 [-2.0, +2.5] | 94.0 | -4.8 [-7.4, -4.2], 7/7 |
+| `lte` 50 | 121.7 | -40.3 [-40.6, -39.9], -33 %, 6/6 | +0.0 [-0.8, +10.6] | 56.4 | -2.7 [-4.3, -0.8], 5/6 |
+| `lte-weak` 250 | 429.5 | -66.2 [-67.4, -65.5], -15 %, 6/6 | +0.2 [-1.2, +2.7] | 346.4 | +0.0 [-0.3, +0.7], 1/4 |
+| `lte-weak` 50 | 189.7 | -62.1 [-62.2, -61.1], -33 %, 3/3 | +0.3 [-0.9, +2.8] | 112.3 | -0.1 [-0.3, +0.3], 3/6 |
+| `lte-trace` 250 | 282.1 | -69.7 [-84.5, -68.0], -25 %, 5/5 | +0.4 [-6.9, +8.1] | 202.5 | **+43.2 [+9.6, +88.0], 0/4** |
+| `lte-trace` 250, 15 rounds | 284.1 | -71.7 [-77.7, -68.3], -25 %, 14/14 | -1.3 [-7.2, +5.4] | 211.2 | **+47.2 [+34.2, +56.5], +22 %, 1/14** |
+| `lte-trace` 50 | 138.6 | -46.4 [-57.0, -39.0], -34 %, 6/6 | +0.0 [-10.9, +5.3] | 78.0 | -4.0 [-7.2, -2.5], 4/4 |
+| `5g` 250 | 257.0 | -74.5 [-79.4, -72.8], -29 %, 6/6 | -2.4 [-4.8, +2.1] | 74.3 | -1.4 [-2.9, +2.3], 4/5 |
+| `5g` 50 | 138.6 | -45.8 [-51.4, -45.3], -33 %, 6/6 | +5.3 [-0.7, +13.0] | 62.7 | -1.4 [-5.8, +2.0], 3/5 |
+| `wifi-weak` 250 | 159.9 | -43.8 [-45.4, -40.6], -27 %, 5/5 | +1.7 [-1.7, +2.7] | 79.3 | +0.2 [+0.0, +1.2], 0/4 |
+| `wifi-weak` 50 | 85.6 | -27.7 [-28.0, -27.6], -32 %, 6/6 | +0.7 [+0.2, +4.9] | 40.0 | -1.7 [-2.8, -0.1], 5/6 |
+
+* **A fresh session's first ask: 38 400 B is -25 to -34 % on every form**, as predicted, and **-15 % on `lte-weak` 250 kB**, where
+  the prediction said ~0 (the model's max(flights x R, R + size / rate) ignores that the early flights leave the 7 Mbit/s link idle).
+  No arm lost a packet on a fresh ask.
+* **The assumed round trip changes nothing**, as predicted: every `irtt` interval holds 0 but `wifi-weak` 50 kB, +0.7 [+0.2, +4.9]
+  ms, under 1 %. No server Initial was lost in these runs, the only case the theory gives it a lever on.
+* **With the opening ask (the product's default), 38 400 B is worth 0 to 5 % where it helps and costs +22 % on the LTE trace at
+  250 kB** (+47 ms [+34, +57], 1 win of 14, reproduced at 15 rounds). Both push arms lose about one packet a session there and
+  on `lte` 250 kB; why the wider start turns that loss into 47 ms on the trace's varying rate and not on `lte`'s fixed one is
+  **not explained** (no qlog taken).
+
+**Verdict** (scope: the five relay forms, one 4-core cloud container, the quinn `first_ask` client and not a browser, random
+payloads of 50 and 250 kB, 3 to 14 pairs a cell, no phone, no real link). The earlier finding holds on the real-link forms for a
+session without the push: 38 400 B takes a quarter to a third off its first ask. For the product's view, which opens with the
+push, it does not pay: a few ms at most, and a reproduced +22 % on the trace form. So the default stays 12 000 B; the 38 400 B
+start remains a candidate only for a session whose first ask is not pushed (the exact server's, EXACT-LEVERS' lever), where
+this run's fresh arms are the relevant reading. `--initial-rtt-ms` stays at quinn's default: no effect measured, and its theory's
+only lever (a lost server Initial) is too rare at these loss rates to resolve without a loss-forced cell.
