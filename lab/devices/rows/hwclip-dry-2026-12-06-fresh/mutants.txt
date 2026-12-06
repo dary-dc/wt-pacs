@@ -1,0 +1,7 @@
+killed: CPU differenced by kind and name, not per thread (an exiting thread takes a live sibling's ticks)
+killed: a thread keyed by pid and tid only (a reused thread id counts from the old thread's ticks)
+killed: the browser not closed before a page opens
+killed: every page given seq 0
+killed: cell C as one page (its query not read)
+killed: a round's cines out of the order copy, frame, frame, copy
+survived, equivalent: a thread with no ticks in the run kept as a zero key (it reads 0 ms a frame)

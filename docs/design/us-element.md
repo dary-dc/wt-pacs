@@ -215,7 +215,11 @@ and whether drawing the `VideoFrame` without `copyTo` saves it.*
 fresh buffer in the frame's own format (`RGBA` where the engine gives RGB), the luma packed a row at a time (R, every fourth byte, from
 RGB), `texSubImage2D` into an `R8` texture. **frame**: the `VideoFrame` handed to `texImage2D` into an `RGBA8` texture, nothing copied
 in JavaScript. Both in a worker's `OffscreenCanvas` (WebGL2), the same shader showing the texture's R texel for pixel, each frame
-closed after its draw. A fresh worker and decoder each run; order copy, frame, frame, copy; **3 rounds** a clip.
+closed after its draw. Order copy, frame, frame, copy; **3 rounds** a clip. **Each run a page in a fresh browser** (amended
+2026-12-06, before any phone run, on the review's B1): the host closes every tab and stops Chrome between runs (`am force-stop` on
+the phone; a new process and profile headless), so no run starts on memory a run before it left. In one page the renderer's PSS at a
+run's start went 118, 160, 452, 575 MiB across the dry run's round (copy, frame, frame, copy: *measured*), so each run's growth
+depended on what ran before it and the A B B A order did not balance that. Every row carries `seq`, its place in the cell's order.
 
 **The check pass**, on L, once a clip and draw before the cines: every frame drawn, then read back with `readPixels`, R judged against
 the source as §5 judges L. A pass of its own: a readback a frame stalls the GPU, which the cine must not carry.
@@ -226,8 +230,10 @@ call itself (`copyTo`, the pack and the upload; or `texImage2D`), wall time on t
 (`copyTo` is asynchronous); the bytes copied in JavaScript (`copyTo`'s buffer and the packed plane; none for frame).
 
 **What the host reads**, per run. **CPU**: each Chrome process's threads, user and system ticks (`/proc/<pid>/task/*/stat`, over `adb
-shell` on the phone), from the run's start to its end with its worker still alive, summed by process kind (renderer, GPU, browser) and
-thread name, quoted as ms a frame drawn. The decoder's own process (the phone's codec service) is outside Chrome and the same in both
+shell` on the phone), from the run's start to its end with its worker still alive, differenced per thread (pid, thread id, start time; amended
+2026-12-06 on the review's B2: differencing sums by name lost a live thread's ticks whenever a sibling of its name exited), then
+summed by process kind (renderer, GPU, browser; the phone's zygote apart) and thread name, quoted as ms a frame drawn. A thread that
+exits inside a run is not counted. No other tab is open: the host closes them all before each run. The decoder's own process (the phone's codec service) is outside Chrome and the same in both
 arms, so it is not read. **Memory**, as the frame pack's memory cell read it (`claude/frame-copy:docs/client/evidence/copying-a-frame-out-of-the-decoder.md`
 §3.5): the total PSS of Chrome's processes (`dumpsys meminfo <pid>` on the phone, `smaps_rollup` headless), sampled each second, by process kind and in total; its
 peak growth over the run's start; and its growth after the worker is gone and a collection is forced in the page (the DevTools
@@ -250,16 +256,23 @@ lab/devices/hwclip.sh copies uscine_crc1 uscine_crc2 uscine_crc3   the phone ove
 lab/devices/hwclip.sh dry                                          includes cell C on headless Chromium, software, a 10 s cine
 ```
 
-**Dry run** 2026-12-06 (headless Chromium 158, 4 cores, software decode with `no-preference` standing in for the hardware arm,
-WebGL on SwiftShader, `uscine_crc1`, 1 round, 10 s cines; rows in
-[`lab/devices/rows/hwclip-dry-2026-12-06-copies/`](../../lab/devices/rows/hwclip-dry-2026-12-06-copies/)): `hwclip.sh dry` green.
-The check read 21 of 21 L frames exact on both draws; `?mutate=plane` and `?mutate=draw` read 0 of 21 on both; no cine frame late
-(638 a draw); copy 581 256 bytes a frame in JS, frame none; PSS and CPU read in every run, a collection forced after each. The
-reading's eight mutants killed (`hwclip_test.py`, `mutants.txt` there). **Measured there, not the protocol's verdict** (2 runs a draw,
-a software frame, no phone): frame cost the worker more, not less (2.9 against 1.0 CPU ms a frame; its call 2.7 against copy's whole
-draw 0.5 ms, medians), as §2 predicts for a CPU-backed frame, and its PSS peak grew 224 MiB against 28 (149–299 against 26–29),
-207 MiB of it still held after the collection (the whole dry run, `dry.log`; the cell rerun alone with PSS by process, `copies/`:
-224 against 26, the renderer 213 of it and 202 after the collection, the GPU process 6). Whether a hardware frame behaves so is the phone's question; the host reports PSS by process kind.
+**Dry run, a fresh browser a run** 2026-12-06 after the fix (headless Chromium, 4 cores, software decode with `no-preference`
+standing in for the hardware arm, WebGL on SwiftShader, `uscine_crc1`, 1 round, 10 s cines; rows in
+[`lab/devices/rows/hwclip-dry-2026-12-06-fresh/`](../../lab/devices/rows/hwclip-dry-2026-12-06-fresh/)): `hwclip.sh dry` green. The
+check read 21 of 21 L frames exact on both draws; `?mutate=plane` and `?mutate=draw` read 0 of 21 on both; no cine frame late (638
+a draw); copy 581 256 bytes a frame in JS, frame none. Each run started on 305–330 MiB of Chrome's PSS, the renderer 79–107 MiB
+(*measured*, `copies/rows.jsonl`'s start marks). The reading's claims: `hwclip_test.py`, its mutants in `mutants.txt` there.
+**Measured there, not the protocol's verdict** (2 runs a draw, a software frame, no phone; medians, the two runs as the range):
+frame cost the worker more, not less (4.3 against 1.1 CPU ms a frame; its call 3.4 ms against copy's whole draw 0.6), as §2
+predicts for a CPU-backed frame, and its PSS peak grew 362 MiB (355–370) against copy's 81 (71–92), the renderer 331 of it, 325
+still held after the collection. Whether a hardware frame behaves so is the phone's question.
+
+*The first dry run* (the same fixtures, the four cines of a round in one page; rows in
+[`lab/devices/rows/hwclip-dry-2026-12-06-copies/`](../../lab/devices/rows/hwclip-dry-2026-12-06-copies/)) read frame's PSS peak growth
+as 224 MiB against copy's 26 (the cell's rerun, `copies/`; 149–299 against 26–29 over the whole dry run, `dry.log`). **Corrected**:
+in one page a run started on memory the runs before it left (the renderer at 118, 160, 452, 575 MiB across the round), so those
+numbers understate both draws' growth; the fresh-browser numbers above replace them. Its CPU split (2.9 against 1.0 ms a frame)
+summed ticks by thread name, which drops a live thread's ticks when a sibling of its name exits; it is not quoted.
 
 ## 6. Protocol B: the video element on the phone (pre-registered 2026-12-06)
 

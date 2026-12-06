@@ -180,7 +180,8 @@ software run, no frame missing or fed late, the paced runs' key marks as the exa
 **Cell C** (`hwclip.sh copies CLIP...`, `docs/design/us-element.md` §5.1): the neighbour drawn two ways in a worker's WebGL2 canvas,
 `copy` (`copyTo`, the luma packed, `texSubImage2D` into `R8`: our painter's path) and `frame` (`texImage2D` of the `VideoFrame`). A
 check pass on L reads every drawn frame back (`readPixels`, R against the source); then 90 s cines on V, order copy, frame, frame,
-copy, 3 rounds, no readback: each frame's late flag, the draw call's ms on the worker's thread and the bytes copied in JS. The host
+copy, 3 rounds, no readback, each run a page in a fresh browser (the host closes the tabs and stops Chrome between runs, so no run
+starts on memory another left; `seq` on every row is its place in the order): each frame's late flag, the draw call's ms on the worker's thread and the bytes copied in JS. The host
 reads each Chrome thread's CPU ticks (`/proc/<pid>/task/*/stat`) from a run's start to its end, its worker still alive, the Chrome
 processes' PSS each second (`dumpsys meminfo` on the phone, `smaps_rollup` headless), and the PSS again after the worker is gone and a
 collection is forced (`collect.mjs`, the DevTools protocol, `adb forward` on the phone); `hwclip.py copies OUT` gives `copies.json`.
