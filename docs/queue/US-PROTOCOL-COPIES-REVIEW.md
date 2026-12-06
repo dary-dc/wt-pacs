@@ -1,9 +1,21 @@
-state: started
+state: done
 started: 2026-12-06 17:46 UTC
-heartbeat: 2026-12-06 17:46 UTC
+heartbeat: 2026-12-06 17:49 UTC
 by: 6FxfxY88
-outputs: (pending) findings in this file; not merged
+outputs: findings in this file; claude/us-element read at 8e717bcef (697fef318..8e717bcef, US-PROTOCOL-COPIES by aCAUSSYz), nothing pushed there; US-PROTOCOL-COPIES-FIX and -FIX-REVIEW appended to docs/queue-2026-11-30.md (rows and briefs), and the three rows that needed this review (HW-WEBCODECS-CLIP, ELEMENT-CLIP-PHONE, ELEMENT-STEP-PHONE) now wait on the fix's review; not merged
 ## Resume
-Claimed 2026-12-06 17:46 UTC. Next: read US-PROTOCOL-COPIES's commits on claude/us-element (697fef318..8e717bcef), the amended §5.1 and §6 of docs/design/us-element.md, the tools, re-run hwclip.sh dry and the mutants.
+Done 2026-12-06 17:49 UTC. Nothing to resume. Next: US-PROTOCOL-COPIES-FIX (any session but aCAUSSYz may write it; its review by a session that wrote neither).
 ## Result
-(pending)
+Read: the eight commits' diff (docs/design/us-element.md §2, §4, §5.1, §6 cell M; lab/devices hwclip-worker.js, hwclip.js, hwclip.py, hwclip.sh, collect.mjs, hwclip_test.py, README; lab/element/colour.sh), the dry rows (copies/, copies-plane/, copies-draw/, dry.log). Run here: hwclip_test.py green; comment budget ok; two mutants (one killed, one survived: B2). Not run here: hwclip.sh dry (it needs the ingest coders built; the row's own dry.log was read instead).
+
+**Blockers (two).**
+* **B1, the arms carry memory over to each other** (*measured*, the row's own dry rows, copies/rows.jsonl): all four draws of a round run in one page, so one renderer. The renderer's PSS at each run's start went 118, 160, 452, 575 MiB across the round (copy, frame, frame, copy); frame's first run grew it 291 MiB, its second 123, the last copy started on 575 MiB and grew it 1. The verdict compares peak growth from each run's start, so a run's number depends on what ran before it (memory a previous run left resident is reused without new PSS: *theory*), and ABBA does not balance it (copy follows frame once, frame follows frame once). §5.1 says "a fresh worker and decoder each run" but not a fresh renderer; cell M says "a fresh page each open". Fix: a renderer a run, or §5.1 states before any run why the carry-over cannot move the verdict.
+* **B2, CPU is differenced by thread name, not by thread** (*derived* from the code; demonstrated on made-up stat lines): Sampler.threads() sums ticks by kind/name, then end() takes after minus before and drops keys at or below zero. A thread that exits during a run (a pool thread reclaimed, the previous run's worker torn down late) removes its whole lifetime's ticks from after: one pool thread at 1 000 ticks exits while its sibling works 100, the key reads -900 and is dropped, so the 100 are lost. The verdict's quantity is the renderer's CPU a frame. No claim covers Sampler (the mutant that keeps negative keys survives hwclip_test.py). Fix: difference per (pid, tid), then sum.
+
+**Notes, not blockers.** N1: Sampler's loop thread and start() share peak with no lock, so a sample of the previous span can land after the reset. N2: on the phone, processes() counts com.android.chrome_zygote as the browser and any other tab's renderer as this page's; protocol A should say other tabs closed. N3: work()'s timeout and a late answer can both call done (two end marks). N4: §5.1's dry paragraph mixes the whole dry run's numbers (149-299 MiB) with the cell's rerun (224 against 26, by process): label each, as the cell rerun alone has the by-process split.
+
+**Checked and holding.** The doc's dry numbers match copies.json (check 21/21 both draws; 0 of 638 late; copy 581 256 B a frame; worker CPU 1.0 against 2.7-2.9 ms a frame; renderer PSS peak 213 MiB, 202 after collection). The readback's row order is consistent between the two draws (texel row 0 is the first uploaded row on both). The controls ?mutate=plane and ?mutate=draw read 0/21. The colour.sh path fix removes a personal path, nothing else. Comment budget green.
+
+Fixtures and limits: one clip (uscine_crc1, 64 frames, lossy-sourced: a function check), headless Chromium, software decode, SwiftShader, 4 cores; no phone, so nothing here says what a hardware frame costs.
+
+**For the owner, in plain words.** The new test that compares copying a decoded ultrasound frame out against handing it straight to the graphics card is well built, and its first cloud run checks out, but two things in how it counts would mislead on the phone. First, both ways run one after another in the same browser tab, and the tab keeps the memory the frame-handing way grabbed (the cloud run shows the tab growing from about 120 MB to 575 MB over one round), so whichever way runs later looks cheaper than it is. Second, the processor time is added up by thread name before taking the difference, so if any helper thread finishes during the 90 seconds, its time vanishes from the count. Both are small fixes in the lab tools, queued as US-PROTOCOL-COPIES-FIX; the phone runs that depend on this wait for its review. No owner decision is needed.
