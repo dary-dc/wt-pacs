@@ -1,0 +1,8 @@
+# Mutants at dcb582667: plan mutants by node lab/devices/static-bench-plan.test.mjs, dry-claim mutants by one round_headless.sh --static each.
+## plan (static-bench-plan.test.mjs), 8 killed: the null filter dropped; the missing check dropped; missing listing every rate; fewest the most; firstRep over every repetition; firstRep inverted; the window's stop edge dropped; its start edge dropped
+## dry claim
+a split always named lacking its view rate: exit 1; FAIL the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"missing" 
+a split always named lacking every rate: exit 1; FAIL the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"missing" 
+the claim takes any named lack: exit 0; 
+the claim takes no verdict: exit 1; FAIL the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{ 
+the plan's false lack with the claim's rows check dropped (shows the check is what kills the first): exit 0; 

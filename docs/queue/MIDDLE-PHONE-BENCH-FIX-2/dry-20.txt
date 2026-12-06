@@ -1,0 +1,62 @@
+# round_headless.sh --static at claude/middle-phone-bench dcb582667 (lab code; df034d5e2 adds only the README), 2026-12-06, headless Chromium in a 4-core cloud container, the synthetic 10-bit pair (64 x 48, 20 frames, Q 8 G 8). 20 runs, each line the run, its exit, and the split claim (FAIL lines would follow).
+run 1 exit 0 14:15:20
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":1158.4201818516058,"htj2k":1907.5117589531037},"together":{"view":968.2706450935069,"htj2k":2151.712544652238},"fewest":9,"verdict":"adds: the two rates add"},"2":{"alone":{"view":1158.4201818516058,"htj2k":1697.823834196891},"together":{"view":433.20994182971975,"htj2k":1444.0331394323991},"fewest":6,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 2 exit 0 14:15:24
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":649.246693137418,"htj2k":1714.524905818334},"together":{"view":1665.3114327532933,"htj2k":416.3278581883233},"fewest":5,"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":649.246693137418,"htj2k":1470.049886946847},"together":{"view":568.9942581959622,"htj2k":1896.6475273198741},"fewest":6,"verdict":"adds: the two rates add"}})
+every claim holds
+run 3 exit 0 14:15:27
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"missing":["view together"]},"2":{"alone":{"view":1001.2589070731021,"htj2k":1718.9499968525085},"together":{"view":197.04623081733777,"htj2k":1970.4623081733778},"fewest":2,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 4 exit 0 14:15:31
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":1071.8164095720322,"htj2k":2455.488280079132},"together":{"view":594.9452890481263,"htj2k":1983.1509634937543},"fewest":6,"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":1071.8164095720322,"htj2k":1817.334782705149},"together":{"view":252.20639546816633,"htj2k":1681.3759697877756},"fewest":3,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 5 exit 0 14:15:35
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":891.0740313703309,"htj2k":2189.4376737224716},"together":{"view":870.1009028146575,"htj2k":1243.0012897352249},"fewest":14,"verdict":"partial: more than the view alone, less than the two added"},"2":{"missing":["view together"]}})
+every claim holds
+run 6 exit 0 14:15:39
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":824.9083658919725,"htj2k":2520.4602793674235},"together":{"view":555.2392571506032,"htj2k":2220.9570286024127},"fewest":5,"verdict":"partial: more than the view alone, less than the two added"},"2":{"missing":["view together"]}})
+every claim holds
+run 7 exit 0 14:15:42
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"missing":["view together"]},"2":{"alone":{"view":864.1076759174289,"htj2k":1803.412217941662},"together":{"view":888.4390138095583,"htj2k":987.154459788398},"fewest":18,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 8 exit 0 14:15:46
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":1099.184199227136,"htj2k":1879.6750952227985},"together":{"view":988.7828507974316,"htj2k":1318.3771343965755},"fewest":15,"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":1099.184199227136,"htj2k":1926.7587082813934},"together":{"view":822.1147705501323,"htj2k":1494.7541282729678},"fewest":11,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 9 exit 0 14:15:50
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":915.1232154427043,"htj2k":2406.7926080441875},"together":{"view":620.2614709000051,"htj2k":1378.3588242222334},"fewest":9,"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":915.1232154427043,"htj2k":1605.7707385918143},"together":{"view":243.9063120285828,"htj2k":1626.0420801905518},"fewest":3,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 10 exit 0 14:15:53
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":953.7336717349291,"htj2k":2458.4358681951867},"together":{"view":788.7878463678186,"htj2k":1752.8618808173746},"fewest":9,"verdict":"partial: more than the view alone, less than the two added"},"2":{"missing":["view together"]}})
+every claim holds
+run 11 exit 0 14:15:57
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"missing":["view together"]},"2":{"alone":{"view":1158.7478959503233,"htj2k":1738.3554376657826},"together":{"view":413.7931034482759,"htj2k":1379.3103448275863},"fewest":6,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 12 exit 0 14:16:01
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":846.3771709595098,"htj2k":2333.7036720508218},"together":{"view":570.0633249054765,"htj2k":1900.211083018255},"fewest":6,"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":846.3771709595098,"htj2k":1675.7353843636213},"together":{"view":556.4125398095181,"htj2k":1236.472310687818},"fewest":9,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 13 exit 0 14:16:05
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":857.9987012714971,"htj2k":1096.1836964084998},"together":{"view":310.2325229114595,"htj2k":2068.21681940973},"fewest":3,"verdict":"adds: the two rates add"},"2":{"alone":{"view":857.9987012714971,"htj2k":1417.938865233496},"together":{"view":513.3843041057136,"htj2k":1466.812297444896},"fewest":7,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 14 exit 0 14:16:09
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":782.7773690195218,"htj2k":1737.6179870611943},"together":{"view":1035.274789504447,"htj2k":1294.0934868805587},"fewest":16,"verdict":"adds: the two rates add"},"2":{"alone":{"view":782.7773690195218,"htj2k":1563.1499608830882},"together":{"view":154.37961706618424,"htj2k":1543.7961706618423},"fewest":2,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 15 exit 0 14:16:13
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":965.2523300616244,"htj2k":2472.2356349589572},"together":{"view":478.70599784956295,"htj2k":1914.8239913982518},"fewest":5,"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":965.2523300616244,"htj2k":2026.3685160907316},"together":{"view":583.6605446485117,"htj2k":1297.0234325522483},"fewest":9,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 16 exit 0 14:16:17
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":973.7079826938619,"htj2k":2313.470770968653},"together":{"view":583.3649829092291,"htj2k":1944.5499430307634},"fewest":6,"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":973.7079826938619,"htj2k":1668.0580725295758},"together":{"view":357.0380486104049,"htj2k":1190.1268287013497},"fewest":6,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 17 exit 0 14:16:21
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":903.5460210665638,"htj2k":2569.072035625804},"together":{"view":532.1553852150188,"htj2k":1773.8512840500628},"fewest":6,"verdict":"partial: more than the view alone, less than the two added"},"2":{"missing":["view together"]}})
+every claim holds
+run 18 exit 0 14:16:25
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":715.0463488294956,"htj2k":2137.898637715956},"together":{"view":1034.3895301335472,"htj2k":1216.9288589806438},"fewest":17,"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":715.0463488294956,"htj2k":1308.041131762151},"together":{"view":335.8547034827706,"htj2k":1679.2735174138531},"fewest":4,"verdict":"adds: the two rates add"}})
+every claim holds
+run 19 exit 0 14:16:29
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":1204.0861321378702,"htj2k":2526.835286859963},"together":{"view":522.7728549028188,"htj2k":1493.6367282937679},"fewest":7,"verdict":"partial: more than the view alone, less than the two added"},"2":{"alone":{"view":1204.0861321378702,"htj2k":1687.0546562873265},"together":{"view":64.39137884957005,"htj2k":1287.8275769914007},"fewest":1,"verdict":"partial: more than the view alone, less than the two added"}})
+every claim holds
+run 20 exit 0 14:16:33
+PASS the reading has every count, and each split a verdict or the together rate its rows lack ({"1":{"alone":{"view":922.3044099931323,"htj2k":1609.0193074460353},"together":{"view":912.1986526362675,"htj2k":1520.3310877271124},"fewest":12,"verdict":"better: the view's rate and HTJ2K's both hold together"},"2":{"missing":["view together"]}})
+every claim holds
+done
