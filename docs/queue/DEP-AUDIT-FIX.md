@@ -1,11 +1,11 @@
 state: started
 started: 2026-12-06 05:06 UTC
-heartbeat: 2026-12-06 05:13 UTC
+heartbeat: 2026-12-06 05:26 UTC
 by: fDRBC479
 outputs: claude/dep-audit (1923e9869 B1, 3828400d4 B2, then the documents); DEP-AUDIT-FIX/b1-at-0.11.18.txt, b2-at-0.11.19.txt; DEP-AUDIT.md corrected in place
 ## Resume
 
-Pushed: B1, B2 and the documents on claude/dep-audit; DEP-AUDIT.md corrected in place here. Next: gate --quick (prerequisites being built: wasm target, wasm-pack, OpenJPH, xxh3, .venv), then state done.
+Pushed: B1, B2, the documents and the live pointers to the renamed patch on claude/dep-audit; DEP-AUDIT.md corrected in place here. The gate --quick running (first run found 3 stale patch links, fixed). Next: its result, then state done.
 
 ## B2: what 0.11.18 -> 0.11.19 changes, and which cells it could move (*derived*)
 
