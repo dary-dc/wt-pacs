@@ -29,7 +29,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
-* **The revisit's cost** (2026-12-05, REVISIT-COST, `claude/revisit-cost`, lab only, not merged): a step back past the memory window timed in the cloud, 21 rounds, `dbts_b1` at G = 1 and 8; the result and the phone's command in [`../client/evidence/revisit-cost.md`](../client/evidence/revisit-cost.md). Owed: REVISIT-COST-REVIEW; the phone's command (§3 there) in the owner's next phone round.
+* **The revisit's cost** (2026-12-05, REVISIT-COST, `claude/revisit-cost`, lab only, not merged): a step back past the memory window timed in the cloud, 21 rounds, `dbts_b1` at G = 1 and 8; the result and the phone's command in [`../client/evidence/revisit-cost.md`](../client/evidence/revisit-cost.md). REVISIT-COST-REVIEW's blocker fixed 2026-12-06 (REVISIT-COST-FIX: the scroll read by its stalls, keeping the frames saves 8 to 10 s a pass on `LTE`). Owed: REVISIT-COST-FIX-REVIEW; the phone's command (§3 there) in the owner's next phone round.
 * **The phone's screen, corrected with a hand on the phone** (2026-12-04, `claude/list-phone` on
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
   rules are in [`../../client/README.md`](../../client/README.md) §The viewer:

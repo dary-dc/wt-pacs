@@ -1,10 +1,10 @@
 # What a reader waits for when stepping back past the memory window
 
-The question (REVISIT-COST): a reader steps back to a slice the view no longer holds decoded. How long until it is
+The question: a reader steps back to a slice the view no longer holds decoded. How long until it is
 painted, and which part is the cache's read, which the decode, which the paint? And is a store the lever at all, or the
 window's size, the group length, or the order the want refills behind the reader?
 
-## 1 · Protocol, pre-registered 2026-12-05 by the REVISIT-COST session, before any run
+## 1 · Protocol, pre-registered 2026-12-05 by the session that ran it, before any run
 
 ### Theory and sources first
 
@@ -43,7 +43,7 @@ exact series by `scripts/demo-series.sh`. One visit is one fresh browser (an emp
 
 | cell | the step | arms |
 | --- | --- | --- |
-| **K** | from 49, one step to slice 16 (a keyframe at G = 8) | `memory`, `cache`, `wire` |
+| **K** | from 49, one step to slice 16 (a keyframe at G = 8) | `cache`, `wire` (`memory` is run in M only, below) |
 | **M** | from 49, one step to slice 20 (the fifth of its group at G = 8; a keyframe at G = 1) | `memory`, `cache`, `wire` |
 | **S** | from 49 back to 0, one slice each 100 ms after the last was painted (a fast scroll back) | `cache`, `wire` |
 
@@ -122,16 +122,34 @@ The want and the hand-over are 0 to 1 ms in every cell. The A/A (`cache` again) 
 0.016, so the tolerance is the floor, ±0.10. `wire`/`cache`: 1.30 (1 K), 1.37 (1 M), 1.20 (8 K) differ; 0.97 (8 M)
 does not. Mid-group against keyframe from the cache at G = 8: ×3.43.
 
-**The scroll back** (cell S, 49 steps, one each 100 ms after the last was painted): steps slower than 50 ms (a threshold
-chosen at the summary, twice the paint, not pre-registered), per pass:
+**The scroll back** (cell S, 49 steps, one each 100 ms after the last was painted). A **stall** is a step whose frame
+was not decoded before the step (the row's own `decodedBefore`): the reader waited for a frame. Per pass, median
+[p10 p90]; the stalls' wait over all passes:
 
-| G | `cache` | `AA` | `wire` |
-| --- | --- | --- | --- |
-| 1 | 6 [2 11] of 49, step p90 52 ms, max 118, n 15 | — | 28 [26 30], step p90 405 ms, max 653, n 21 |
-| 8 | 11 [7 16], step p90 67 ms, max 229, n 20 | 9 [7 16], p90 63, n 21 | 7 [4 11], step p90 69 ms, max 3358, n 21 |
+| G | arm | stalls per pass | stall p50, p90 ms | time stalled per pass | n |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `cache` | 0 [0 0] | — | 0 s | 15 |
+| 1 | `wire` | 26 [24 28] | 320, 447 | 8.4 s | 21 |
+| 8 | `cache` | 3 [3 4] | 85, 141 | 0.3 s | 20 |
+| 8 | `AA` | 4 [3 4] | 94, 132 | 0.3 s | 21 |
+| 8 | `wire` | 4 [4 4] | 2686, 3179 | 10.3 s | 21 |
 
-The A/A on steps waited at G = 8 is 9 against 11, |ratio − 1| 0.18: `wire`'s 7 against `cache`'s 11 (0.64) differs at
-that tolerance, though its p90 is the same and its worst step 15 times longer.
+At G = 8 from the wire the scroll freezes four times a pass, 1.2 to 3.4 s each (p50 2.7 s), while a group crosses the
+link; from the cache a stall is 29 to 229 ms, a decode or two. At G = 1 from the wire 26 of 49 frames come too late.
+
+**Re-run by the review**, cell S at G = 8 on a second 4-vCPU cloud host (Xeon 2.10 GHz), the same harness, 3 rounds
+interleaved, 9 rows, none void
+([`review-rerun-g8-S-2026-12-05.jsonl`](../../../lab/revisit-cost/rows/review-rerun-g8-S-2026-12-05.jsonl), summary
+[`review-rerun-summary-2026-12-05.txt`](../../../lab/revisit-cost/rows/review-rerun-summary-2026-12-05.txt)): stalls per
+pass `cache` 4, 2, 1 (p50 56, p90 178 ms; 0.1 to 0.3 s a pass), `AA` 1, 2, 1 (79, 103 ms; 0.1 to 0.2 s), `wire` 4, 4, 4
+(2378, 2986 ms; 8.4 to 10.1 s). It reproduces.
+
+**Steps slower than 50 ms**, the measure first reported (a threshold chosen at the summary, not pre-registered), is
+**paint on that host**, not a wait for a frame: at G = 8 most of them are frames already decoded (166 of `cache`'s 227,
+74 of `wire`'s 158), at G = 1 all of `cache`'s (86 of 86); and its p90 cannot see four stalls in 49 steps. On the run's host
+it counts 6 (`cache`) against 28 (`wire`) at G = 1 and 11, 9 (`AA`) and 7 at G = 8; on the re-run's host, where a
+decoded frame paints in about 50 ms (p50 48 to 52 against about 33), 20 to 32 in every arm. It is kept in the summary
+for that reason only.
 
 **The predictions.**
 
@@ -146,17 +164,20 @@ that tolerance, though its p90 is the same and its worst step 15 times longer.
   the wire). The cache hands the whole refill to the three decoders in a few milliseconds and they share three cores;
   the wire spaces the frames out. *Likely, not shown*: no row records how many decodes ran at once.
 * **T4, confirmed.** A slice still held paints in 24 to 25 ms, eleven to forty-one times faster than one let go.
-* **T5, confirmed at G = 1, not at G = 8.** At G = 1 a fast scroll back over a full cache waits on 6 steps of 49,
-  none past 118 ms, against 28 of 49 and up to 653 ms from the wire: the refill behind the reader keeps up only because
-  the frames are kept. At G = 8 the whole-group refill waits on about 10 steps whatever the source (p90 63 to 69 ms).
+* **T5, refuted for a fast scroll back.** The store's read is not what the reader feels, but **keeping the frames is**:
+  from the cache the refill behind the reader keeps up (no stall at G = 1; 3 a pass of about 85 ms at G = 8, 0.3 s a
+  pass), from the wire on `LTE` it does not (26 stalls a pass, 8.4 s, at G = 1; 4 of about 2.7 s, 10.3 s a pass, at
+  G = 8). T5's "the store is not what a reader feels" holds for the read's speed only. Read at first through the 50 ms
+  count, this line said G = 8 waits alike whatever the source; that was paint, and is corrected here (§2, the scroll).
 
-**The premise, answered on this host.** A store is not what a reader feels on a step back: the read is under 4 % of
-the wait. What they feel is (1) **the group length**, ×3.4 on a slice mid-group, and with it the scroll's waits; (2)
-**the decode under the refill's burst**, about twice a lone decode, which the refill order could spare by decoding the
-reader's slice before its neighbours (theory; not built); (3) **the window's size**, which decides how often it
-happens: `dbts_b1` held whole needs 852 MB (*derived*, 50 × 17.04 MB), 3.3 times the 256 MiB budget. What the cache
-buys on this host is the wire's round trip on a single step (60 to 100 ms on `LTE`) and, at G = 1, a fast scroll back
-that keeps up; at G = 8 mid-group it buys nothing on `LTE`.
+**The premise, answered on this host.** A faster store is not the lever: the read is under 4 % of the wait. What a
+reader feels on a step back is (1) **whether the frames are kept**: for a fast scroll back on `LTE`, about 8 to 10 s
+stalled a pass from the wire against 0 to 0.3 s from the cache, at both G; on a single step, 60 to 100 ms, nothing
+mid-group at G = 8; (2) **the group length**, ×3.4 on a slice mid-group, and from the wire a stall of a whole group's
+transfer in the scroll; (3) **the decode under the refill's burst**, about twice a lone decode, which the refill order
+could spare by decoding the reader's slice before its neighbours (theory; not built); (4) **the window's size**, which
+decides how often it happens: `dbts_b1` held whole needs 852 MB (*derived*, 50 × 17.04 MB), 3.2 times the 256 MiB
+budget (268.4 MB).
 
 **Scope.** One cloud host, CPU-bound during a refill; one DBT volume of 50 frames; Chromium only; one shaped link and
 no radio; steps from the series' end. **Nothing here is claimed for a phone**: its decode is 48 to 173 ms a frame, its
@@ -165,9 +186,11 @@ cores and cache read are its own; §3 is its command.
 **Deviations from §1, each recorded.** (1) The smoke test's rows were void (the relay late): the harness then pinned the
 relay to its own core at real-time priority, as `lab/window-v0/jump.mjs` does, before the pilot. (2) Cell S's arm check
 was wrong for frames prefetched before their step: G = 1's six `cache` passes of the pilot failed it and are not
-counted; the check, corrected at `3d47c0f39` before round 6, judges the frames decoded once the scroll began. (3) §1 did
+counted; the check, corrected at `3d47c0f39` before round 6, judges the frames decoded once the scroll began. Their
+50 ms counts (4, 4, 4, 3, 13, 4) against the counted median 6 show that leaving them out does not move the reading. (3) §1 did
 not name S's A/A measure; steps waited was used, 0.17 in the pilot, so 21 rounds. (4) The 50 ms threshold for a wait
-was chosen at the summary.
+was chosen at the summary. (5) **After the review**, cell S is read by its stalls (`decodedBefore`, recorded
+from the first row) instead of the 50 ms count, which measured paint; no row changed, no run added for it.
 
 ## 3 · The phone's command, for the owner's next phone round
 
