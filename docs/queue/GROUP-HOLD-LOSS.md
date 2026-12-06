@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-06 08:11 UTC
-heartbeat: 2026-12-06 08:28 UTC
+heartbeat: 2026-12-06 08:33 UTC
 by: spbC1bwe
-outputs: `claude/group-hold-loss` (from `claude/release-2026-12-07` at `972b5fe3b`), `d964a3d8f`
+outputs: `claude/group-hold-loss` (from `claude/release-2026-12-07` at `972b5fe3b`), `d964a3d8f`, `337676aa8` (`docs/av1/adr-unit.md`: what "owed" covers)
 ## Resume
 Claimed 08:11 UTC (the claim first read 08:14; the clock read 08:11, 18 min after MODES-ONE-RUN-REVIEW's push, the branches it reads
 unmoved for 40 min and more).
@@ -26,3 +26,10 @@ Next: `scripts/gate.sh` on the branch; then the timing, interleaved P (parent `9
 `ingest/tools.sh` (README.md §Prerequisites; the preinstalled Playwright 1.63 used); the parent tree `/home/user/p-tree` at
 `972b5fe3b` with `gen_dev_cert.sh` and `cargo build --release`. If resumed: redo these, then `scripts/gate.sh` on the branch,
 then fixtures with `scripts/demo-series.sh /home/user/demo-series dbts_b1` from the parent tree, then the timing.
+
+08:33 UTC: setup done (docker up, transport WASM, ingest tools, parent server built); `dbts_b1` fetched into the parent tree.
+Running together: `scripts/gate.sh` (full) on `337676aa8`, and `BUILD=/home/user/wt-pacs/ingest/.build scripts/demo-series.sh
+/home/user/demo-series dbts_b1` from the parent tree. Next, alone on the host: the timing with `claude/modes-one:lab/modes/run.mjs`
+unchanged, PARENT=/home/user/p-tree, H_TREE=/home/user/wt-pacs (arm **H here is the fix's page**, not the head-first patch),
+ARMS=P,AA,H: ID=dbts_b1-q8-g8 FORMS=LTE,LOSS CELLS=RT RUNS=15, then ID=dbts_b1-q8-g1 FORMS=CLEAN CELLS=RT RUNS=9; rows to
+`docs/queue/GROUP-HOLD-LOSS/rows.jsonl`, pushed per block.
