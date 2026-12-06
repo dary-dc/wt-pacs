@@ -2,6 +2,7 @@
 import { now } from "../../client/view/clock.js";
 import { busyPage } from "../frame-clock/busy.js";
 import { roundHooks } from "../devices/release-page.js";
+import { survivalHooks } from "../devices/survival-page.js";
 import { pageHooks } from "./hooks.js";
 import { sawtooth, STEP_MS, waits } from "./trace.js";
 
@@ -37,6 +38,7 @@ export function levers(q) {
   };
   // A device round times each paint as drawn, as a rig's `post` does: docs/phone-rows/round-3-release.md
   if (q.has("round")) return { ...lab, settle: "fence", hooks: roundHooks(q) };
+  if (q.has("survival")) return { ...lab, hooks: survivalHooks(q) };
   return { ...lab, hooks: pageHooks(q, lab) };
 }
 
