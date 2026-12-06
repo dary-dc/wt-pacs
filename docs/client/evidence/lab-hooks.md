@@ -22,8 +22,8 @@ does except where marked, and none of the kept deletions was measured.
 | # | switch | probe | what broke | why it exists | verdict (the probe's, not a decision) |
 | --- | --- | --- | --- | --- | --- |
 | 1 | downloader `startOnNeed` | `b3c61c639`, `5701ac1ca` | its own unit test only (2 checks) | decoders started on first need, measured as a trade-off (`docs/decode/README.md` §Not yet tried), an open owner decision (`docs/merge-readiness.md` H3) | **removable**; the test kept as the pool's asks-first and per-decoder clause (two mutants killed); two lab arms lose the flag |
-| 2 | downloader `recycleAtBytes` | `8e69011fd` | two dispatch-rig clauses (`aSessionNearItsBudgetIsReplaced`, `aRecycledSessionTakesTheOwedAsk`) | WebKit bug 319818's 16 MB stall (`docs/ARCHITECTURE.md` §Recycling before the stall): an outside fact, off by default, waiting for a device rule | removable from today's product, but **a chosen trade**: an outside fact worked around, which an iPhone check would need back |
-| 3 | `readMin` (TS client's BYOB read) | `649658586` | its own tests: 2 failing in `ts/test`, 1 dispatch-rig clause, 1 telemetry test renamed | −97 ms downloader CPU and −38 MB renderer peak a fill at 16 KB, off by default, an open owner decision (`docs/CLIENTS.md` §Reading a frame whole) | removable; the pinned bundle changes (`manifest.sha256`) |
+| 2 | downloader `recycleAtBytes` | `8e69011fd` | two dispatch-rig clauses (`aSessionNearItsBudgetIsReplaced`, `aRecycledSessionTakesTheOwedAsk`): restored on the probe's tree, 2 checks fail over each of the TS and WASM clients (776/778, 94/96) | WebKit bug 319818's 16 MB stall (`docs/ARCHITECTURE.md` §Recycling before the stall): an outside fact, off by default, waiting for a device rule | removable from today's product, but **a chosen trade**: an outside fact worked around, which an iPhone check would need back |
+| 3 | `readMin` (TS client's BYOB read) | `649658586` | its own tests: 2 failing in `ts/test`; its dispatch-rig clause, restored, still passes, since without `readMin` it tests the default reader again (a duplicate); 1 telemetry test renamed | −97 ms downloader CPU and −38 MB renderer peak a fill at 16 KB, off by default, an open owner decision (`docs/CLIENTS.md` §Reading a frame whole) | removable; the pinned bundle changes (`manifest.sha256`) |
 | 4 | downloader `survival` overrides | `279806ae3`, reverted `7a5fab9f6` | 6 downloader unit checks, and every dispatch-rig survival clause by construction | the only way a test sets the deadlines (3 s stall, 5 tries) short | **keep**: a test seam, not a lab switch |
 | 5 | downloader `cfg.transport` | `62b4dff36`, reverted `02df3ab98` | every downloader unit test that dials, every rig | **the product uses it**: `viewer.js` names the client (TS, WebSocket, WASM) through it (`docs/CLIENTS.md` §Choosing the client) | **keep**: the inventory's "lab switch" reading is wrong |
 | 6a | `View.tick` and the worker's `tick` | `fa44282b1` | nothing (its own intent test, rewritten) | the page's ticks for the cine; nothing calls it | **removable** |
@@ -54,7 +54,11 @@ Keep-going copy of `scripts/gate.sh` (full, browser steps included), one contain
 | base `abc59e2c7` | the decoders' rebuild: Docker Hub refused the pinned base image's metadata (the environment; it passed on the next run) | 6: the DICOM ingest's build, the fetched clips, the end-to-end stack pages, the native decode, nginx's web-host check, the viewer's cross-codec arm |
 | every probe kept, 6b and 7 in (`dbee465d3`) | the viewer check (`view.check is not a function`, from 6b and 7); the comment budget (`view.js`, from 6b); the page's own link | the same |
 
-The two earlier failures name their probes, which are reverted. The tip's run is below.
+| the tip, 6b and 7 reverted (`594831054`) | none | the same 9 kinds as the base |
+
+On the tip: the contract 244/244 across three clients and the race, the viewer check whole on Chromium over TS and WASM, the perf
+counts (the client's asks, the server's forced-miss reads, the envelope bytes on 24 frames) 9 as in their baseline: the deletions kept
+moved none of what the gate counts. The two failures of the second row name their probes, which are reverted.
 
 **Why the viewer check needs a channel.** It judges what the page painted and holds from inside the view worker (each frame's
 digest, the store, the ports that reached the page), and the view worker answers only messages it knows: 6b and 7 are that
@@ -63,3 +67,17 @@ message. A lab-only build of the view would remove them from the product at the 
 **Why the lab levers stay compiled out but present.** The default build already refuses each flag (`check_telemetry_absent.sh`
 and `the_default_build_refuses_every_lab_lever`), so the deployed server carries none; the cost is source in product modules, eight
 `cfg` sites in `server.rs` and the fields only the levers set.
+
+## For the owner
+
+Ten lab switches were deleted one at a time to see what each one is holding up. Four can go: `startOnNeed` (start decoders lazily),
+`recycleAtBytes` (swap the connection before an iPhone's 16 MB stall), `readMin` (read a frame in large chunks) and `View.tick`
+(nothing calls it). They are off in the product today, so removing them changes nothing a reader sees; the gate stays green and its
+counts of asks, disk reads and bytes do not move (counted, not timed). Two of the four are trades you left open (`startOnNeed`
+saves decoder CPU, `readMin` saves about 97 ms of CPU and 38 MB a fill but can re-dial a very slow link), and `recycleAtBytes` is
+the only answer we have for iPhones, so deleting it is a choice, not a cleanup. Six must stay, each for a named reason: the
+`survival` overrides are how the tests shorten the 3 s timeouts; `cfg.transport` is how the page picks its TS, WebSocket or WASM
+client, so it is product, not lab; `View`'s `lab`, `ledger` and `check` and the view worker's half are the only way the viewer
+check sees inside the worker; the server's frame cache and lab levers are compiled out of the deployed server already, and the
+gate's own performance guard needs `--force-pool-reads`. Every probe is a commit on `claude/delete-lab-hooks`, so any one can be
+taken or left.
