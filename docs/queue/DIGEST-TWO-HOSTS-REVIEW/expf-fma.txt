@@ -1,0 +1,4 @@
+# glibc 2.39 expf, every float in (-104, 89): FMA variant (default on host A) against GLIBC_TUNABLES=glibc.cpu.hwcaps=-FMA,-AVX2,-AVX,-FMA4
+# input_bits result_default result_tunable (one ULP apart); 2 of 2 239 889 408 inputs differ
+4202422f 56fc9f1c	4202422f 56fc9f1b
+c27c65d9 11fa2993	c27c65d9 11fa2992
