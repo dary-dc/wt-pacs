@@ -1,0 +1,1 @@
+wifi-weak  idle 26.6 ms (2 x delay 26) | down 40004 of 40000 kbit/s | up 20003 of 20000 | loaded 151 ms (idle + queue 527) | self-timing packets 59414 late p50 0.09 p99 0.18 max 17.68 ms
