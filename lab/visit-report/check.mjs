@@ -15,7 +15,8 @@ const PAGE = "http://127.0.0.1:8765/";
 const T = mkdtempSync(path.join(tmpdir(), "visit-report-"));
 const children = [];
 process.on("exit", () => {
-  for (const c of children) c.kill("SIGKILL");
+  // nginx's workers outlive a killed master and keep the port.
+  for (const c of children) c.kill(c.nginx ? "SIGTERM" : "SIGKILL");
   rmSync(T, { recursive: true, force: true });
 });
 const failures = [];
