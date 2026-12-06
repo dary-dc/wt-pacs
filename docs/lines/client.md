@@ -34,7 +34,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   and on demand are the scroll window at two settings, inventories every switch that chooses what the view fetches, and
   pre-registers MODES-ONE-RUN (arms P, AA, F, V; cells read through, turn, burst, cine, exact press; no far jump). Theory
   only. Reviewed (three blockers), corrected in place by MODES-ONE-FIX (2026-12-06: a passed slice costs its whole step,
-  the tolerance in ms, the exact press re-checked once the decided pause is built); owed: its re-review, then the run.
+  the tolerance in ms, the exact press re-checked once the decided pause is built); re-reviewed with no blocker. Run
+  2026-12-06 by MODES-ONE-RUN ([`../client/evidence/one-mode.md`](../client/evidence/one-mode.md), rows in `lab/modes/`):
+  on demand's removal not proposed, R3 stays off, nothing removed. Owed: its review (the row appends it); the default's
+  three failed visits under LOSS ("frame 18 of its group did not decode") belong to no row yet.
 * **A finger scrolls the slices** (2026-12-03, `claude/finger-scroll` from `claude/release-next` `c2176f34b`; Amendment 14
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
   §The viewer, *Touch on the picture*; sources, the distance's reason, the browser check and what a hand must check on a

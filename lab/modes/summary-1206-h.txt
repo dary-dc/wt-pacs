@@ -1,0 +1,59 @@
+
+dbts_b1-q8-g1 LOSS RT: 18 visits, 18 kept (0 void, 0 errors)
+  firstPicture F 2264 (n 9) | H 2261 -3 [-62, 63] x1.00 tie
+  rMs          F 7440 (n 9) | H 8816 +1376 [1058, 1580] x1.18 WORSE
+  rPassed      F 36 (n 9) | H 37 +1 [1, 1] x1.03 tie
+  tMs          F 5264 (n 9) | H 6484 +1220 [-285, 2025] x1.23 unresolved
+  tPassed      F 11 (n 9) | H 15 +4 [3, 4] x1.36 WORSE
+  packets      F 6287 (n 9) | H 7710 +1423 [760, 1713] x1.23
+  call H: R WORSE, T WORSE
+
+dbts_b1-q8-g1 CLEAN RT: 18 visits, 17 kept (1 void, 0 errors)
+  firstPicture F 380 (n 8) | H 438 +58 [14, 78] x1.15 WORSE
+  rMs          F 3979 (n 8) | H 3608 -371 [-528, -210] x0.91 BETTER
+  rPassed      F 36 (n 8) | H 25 -11 [-15, -9] x0.69 BETTER
+  tMs          F 1445 (n 8) | H 1591 +147 [-159, 618] x1.10 unresolved
+  tPassed      F 5 (n 8) | H 8 +3 [2, 9] x1.60 WORSE
+  packets      F 12654 (n 8) | H 14896 +2243 [2240, 2246] x1.18
+  call H: R BETTER, T WORSE
+
+dbts_b1-q8-g1 LOSS B: 18 visits, 18 kept (0 void, 0 errors)
+  firstPicture F 2292 (n 9) | H 2290 -2 [-51, 37] x1.00 tie
+  bMs          F 4210 (n 9) | H 6215 +2005 [1322, 2330] x1.48 WORSE
+  bPassed      F 31 (n 9) | H 31 +0 [0, 0] x1.00 tie
+  packets      F 3326 (n 9) | H 5417 +2091 [1630, 2113] x1.63
+  call H: B WORSE
+
+dbts_b1-q8-g1 CLEAN B: 18 visits, 18 kept (0 void, 0 errors)
+  firstPicture F 395 (n 9) | H 461 +66 [19, 121] x1.17 WORSE
+  bMs          F 1060 (n 9) | H 1395 +335 [252, 423] x1.32 WORSE
+  bPassed      F 28 (n 9) | H 29 +1 [1, 2] x1.04 tie
+  packets      F 11007 (n 9) | H 13260 +2253 [2246, 2265] x1.20
+  call H: B WORSE
+
+dbts_b1-q8-g8 LTE RT: 18 visits, 18 kept (0 void, 0 errors)
+  firstPicture F 1354 (n 9) | H 1362 +8 [-35, 27] x1.01 tie
+  rMs          F 7540 (n 9) | H 7767 +227 [-555, 832] x1.03 tie
+  rPassed      F 29 (n 9) | H 27 -2 [-5, -1] x0.93 BETTER
+  tMs          F 3082 (n 9) | H 1162 -1920 [-2203, -1051] x0.38 BETTER
+  tPassed      F 7 (n 9) | H 5 -2 [-3, -1] x0.71 BETTER
+  packets      F 12626 (n 9) | H 12640 +14 [-523, 811] x1.00
+  call H: R tie, T BETTER
+
+dbts_b1-q8-g8 CLEAN RT: 18 visits, 18 kept (0 void, 0 errors)
+  firstPicture F 393 (n 9) | H 386 -7 [-49, 51] x0.98 tie
+  rMs          F 3348 (n 9) | H 3534 +186 [-29, 454] x1.06 unresolved
+  rPassed      F 22 (n 9) | H 24 +2 [-3, 5] x1.09 WORSE
+  tMs          F 1565 (n 9) | H 1268 -297 [-573, 67] x0.81 unresolved
+  tPassed      F 4 (n 9) | H 6 +2 [-2, 8] x1.50 WORSE
+  packets      F 13098 (n 9) | H 15654 +2556 [2554, 2556] x1.20
+  call H: R WORSE, T WORSE
+
+usb_cine_long-q8-g8 CLEAN C: 18 visits, 18 kept (0 void, 0 errors)
+  firstPicture F 270 (n 9) | H 272 +2 [-21, 55] x1.01 tie
+  c1OnTime     F 249 (n 9) | H 248 -1 [-2, 0] x1.00 tie
+  c1Skipped    F 1 (n 9) | H 2 +1 [0, 2] x2.00 tie
+  c2OnTime     F 250 (n 9) | H 250 +0 [0, 0] x1.00 tie
+  c2Skipped    F 0 (n 9) | H 0 +0 [0, 0] tie
+  packets      F 2822 (n 9) | H 2791 -31 [-32, -29] x0.99
+  call H: c1 tie, c2 tie

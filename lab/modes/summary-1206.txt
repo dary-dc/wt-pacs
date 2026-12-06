@@ -1,0 +1,155 @@
+
+uscine_crc1-q8-g8 LTE C: 45 visits, 44 kept (1 void, 0 errors)
+  firstPicture P 1027 (n 15) | AA 1033 +6 [-9, 29] x1.01 tie | F 1042 +15 [-9, 28] x1.01 tie | tolerance ±51 ms
+  c1OnTime     P 329 (n 15) | AA 329 +0 [0, 0] x1.00 tie | F 326 -3 [-3, -3] x0.99 WORSE
+  c1Skipped    P 1 (n 15) | AA 1 +0 [0, 0] x1.00 tie | F 3 +2 [2, 3] x3.00 WORSE
+  c2OnTime     P 329 (n 15) | AA 329 +0 [0, 0] x1.00 tie | F 329 +0 [0, 0] x1.00 tie
+  c2Skipped    P 0 (n 15) | AA 0 +0 [0, 0] tie | F 0 +0 [0, 0] tie
+  packets      P 220 (n 15) | AA 220 +0 [-1, 1] x1.00 | F 220 +0 [-1, 2] x1.00
+  call F: c1 WORSE, c2 tie
+
+uscine_crc1-q8-g8 LOSS C: 45 visits, 44 kept (1 void, 0 errors)
+  firstPicture P 1161 (n 14) | AA 1168 +7 [-21, 21] x1.01 tie | F 1161 +0 [-13, 9] x1.00 tie | tolerance ±58 ms
+  c1OnTime     P 325 (n 14) | AA 325 +0 [-2, 8] x1.00 tie | F 316 -9 [-10, -2] x0.97 WORSE
+  c1Skipped    P 5 (n 14) | AA 4 -1 [-7, 1] x0.80 tie | F 14 +9 [3, 10] x2.80 WORSE
+  c2OnTime     P 329 (n 14) | AA 329 +0 [0, 0] x1.00 tie | F 329 +0 [0, 0] x1.00 tie
+  c2Skipped    P 0 (n 14) | AA 0 +0 [0, 0] tie | F 0 +0 [0, 0] tie
+  packets      P 216 (n 14) | AA 216 +1 [-41, 1] x1.00 | F 217 +2 [-39, 2] x1.01
+  call F: c1 WORSE, c2 tie
+
+uscine_crc1-q8-g8 CLEAN C: 72 visits, 68 kept (4 void, 0 errors)
+  firstPicture P 259 (n 17) | AA 251 -9 [-38, 24] x0.97 tie | F 237 -23 [-53, 25] x0.91 tie | V 258 -1 [-32, 42] x1.00 tie | tolerance ±30 ms
+  c1OnTime     P 328 (n 17) | AA 328 +0 [-1, 0] x1.00 tie | F 329 +1 [0, 1] x1.00 tie | V 328 +0 [0, 0] x1.00 tie
+  c1Skipped    P 2 (n 17) | AA 2 +0 [0, 1] x1.00 tie | F 1 -1 [-1, 0] x0.50 tie | V 2 +0 [0, 0] x1.00 tie
+  c2OnTime     P 329 (n 17) | AA 329 +0 [0, 0] x1.00 tie | F 329 +0 [0, 0] x1.00 tie | V 329 +0 [0, 0] x1.00 tie
+  c2Skipped    P 0 (n 17) | AA 0 +0 [0, 0] tie | F 0 +0 [0, 0] tie | V 0 +0 [0, 0] tie
+  packets      P 219 (n 17) | AA 219 +0 [-1, 1] x1.00 | F 219 -1 [-1, 1] x1.00 | V 214 -5 [-5, -3] x0.98
+  call F: c1 tie, c2 tie
+  call V: c1 tie, c2 tie
+
+usb_cine_long-q8-g8 LTE C: 45 visits, 45 kept (0 void, 0 errors)
+  firstPicture P 1030 (n 15) | AA 1018 -12 [-18, 5] x0.99 tie | F 1014 -16 [-27, 1] x0.98 tie | tolerance ±52 ms
+  c1OnTime     P 249 (n 15) | AA 249 +0 [-1, 1] x1.00 tie | F 219 -30 [-31, -30] x0.88 WORSE
+  c1Skipped    P 1 (n 15) | AA 1 +0 [-1, 1] x1.00 tie | F 31 +30 [30, 31] x31.00 WORSE
+  c2OnTime     P 250 (n 15) | AA 250 +0 [0, 0] x1.00 tie | F 219 -31 [-31, -31] x0.88 WORSE
+  c2Skipped    P 0 (n 15) | AA 0 +0 [0, 0] tie | F 31 +31 [31, 31] WORSE
+  packets      P 2792 (n 15) | AA 2792 +0 [0, 1] x1.00 | F 2834 +42 [40, 43] x1.02
+  call F: c1 WORSE, c2 WORSE
+
+usb_cine_long-q8-g8 LOSS C: 45 visits, 45 kept (0 void, 0 errors)
+  firstPicture P 1122 (n 15) | AA 1116 -6 [-24, 34] x0.99 tie | F 1110 -12 [-28, 16] x0.99 tie | tolerance ±56 ms
+  c1OnTime     P 250 (n 15) | AA 250 +0 [-1, 1] x1.00 tie | F 215 -35 [-36, -34] x0.86 WORSE
+  c1Skipped    P 0 (n 15) | AA 0 +0 [-1, 0] tie | F 35 +35 [34, 36] WORSE
+  c2OnTime     P 250 (n 15) | AA 250 +0 [0, 0] x1.00 tie | F 219 -31 [-32, -31] x0.88 WORSE
+  c2Skipped    P 0 (n 15) | AA 0 +0 [0, 0] tie | F 31 +31 [31, 32] WORSE
+  packets      P 2786 (n 15) | AA 2787 +1 [0, 1] x1.00 | F 2838 +52 [47, 55] x1.02
+  call F: c1 WORSE, c2 WORSE
+
+usb_cine_long-q8-g8 CLEAN C: 36 visits, 36 kept (0 void, 0 errors)
+  firstPicture P 257 (n 9) | AA 262 +5 [-43, 37] x1.02 tie | F 241 -16 [-57, 19] x0.94 tie | V 265 +8 [-34, 48] x1.03 tie | tolerance ±30 ms
+  c1OnTime     P 248 (n 9) | AA 248 +0 [-1, 1] x1.00 tie | F 250 +2 [1, 3] x1.01 BETTER | V 248 +0 [0, 1] x1.00 tie
+  c1Skipped    P 2 (n 9) | AA 2 +0 [-1, 1] x1.00 tie | F 0 -2 [-3, -1] x0.00 BETTER | V 2 +0 [-1, 0] x1.00 tie
+  c2OnTime     P 250 (n 9) | AA 250 +0 [0, 0] x1.00 tie | F 250 +0 [0, 0] x1.00 tie | V 250 +0 [0, 0] x1.00 tie
+  c2Skipped    P 0 (n 9) | AA 0 +0 [0, 0] tie | F 0 +0 [0, 0] tie | V 0 +0 [0, 0] tie
+  packets      P 2791 (n 9) | AA 2792 +1 [0, 2] x1.00 | F 2822 +31 [30, 33] x1.01 | V 2787 -4 [-5, -3] x1.00
+  call F: c1 BETTER, c2 tie
+  call V: c1 tie, c2 tie
+
+dbts_b1-q8-g1 LTE RT: 120 visits, 120 kept (0 void, 0 errors)
+  firstPicture P 1385 (n 30) | AA 1370 -15 [-30, 11] x0.99 tie | F 1349 -36 [-50, 1] x0.97 tie | V 1412 +27 [15, 61] x1.02 tie | tolerance ±69 ms
+  rMs          P 5893 (n 30) | AA 5999 +106 [-167, 236] x1.02 tie | F 5890 -4 [-208, 130] x1.00 tie | V 6281 +388 [138, 512] x1.07 WORSE | tolerance ±295 ms
+  rPassed      P 28 (n 30) | AA 28 +0 [-2, 2] x1.00 tie | F 36 +8 [7, 9] x1.29 WORSE | V 29 +1 [-1, 2] x1.02 tie
+  tMs          P 1174 (n 30) | AA 1179 +5 [-50, 40] x1.00 tie | F 3456 +2283 [2072, 2437] x2.95 WORSE | V 1213 +40 [-1, 106] x1.03 tie | tolerance ±59 ms
+  tPassed      P 10 (n 30) | AA 10 -1 [-2, 1] x0.95 tie | F 10 +0 [-1, 1] x1.00 tie | V 10 +0 [-1, 1] x1.00 tie
+  packets      P 10658 (n 30) | AA 10898 +240 [-134, 473] x1.02 | F 10599 -59 [-281, 69] x0.99 | V 11082 +424 [122, 790] x1.04
+  call F: R WORSE, T WORSE
+  call V: R WORSE, T tie
+
+dbts_b1-q8-g1 LOSS RT: 60 visits, 60 kept (0 void, 0 errors)
+  firstPicture P 2297 (n 15) | AA 2315 +18 [-25, 67] x1.01 tie | F 2310 +13 [-44, 59] x1.01 tie | V 2393 +96 [-604, 134] x1.04 tie | tolerance ±115 ms
+  rMs          P 8816 (n 15) | AA 8816 +0 [0, 0] x1.00 tie | F 7416 -1400 [-1475, -1384] x0.84 BETTER | V 8816 +0 [-101, 0] x1.00 tie | tolerance ±441 ms
+  rPassed      P 37 (n 15) | AA 37 +0 [0, 0] x1.00 tie | F 36 -1 [-1, -1] x0.97 tie | V 37 +0 [0, 0] x1.00 tie
+  tMs          P 6484 (n 15) | AA 6484 +0 [-1, 241] x1.00 tie | F 5769 -715 [-849, -541] x0.89 BETTER | V 6429 -55 [-600, 61] x0.99 tie | tolerance ±324 ms
+  tPassed      P 15 (n 15) | AA 15 +0 [0, 1] x1.00 tie | F 11 -4 [-4, -3] x0.73 BETTER | V 14 -1 [-1, 1] x0.93 tie
+  packets      P 7927 (n 15) | AA 7848 -79 [-648, 382] x0.99 | F 6283 -1644 [-1773, -1277] x0.79 | V 8062 +135 [-252, 976] x1.02
+  call F: R BETTER, T BETTER
+  call V: R tie, T tie
+
+dbts_b1-q8-g1 CLEAN RT: 72 visits, 71 kept (1 void, 0 errors)
+  firstPicture P 473 (n 18) | AA 449 -24 [-70, 24] x0.95 tie | F 396 -77 [-111, -19] x0.84 BETTER | V 428 -45 [-79, 24] x0.91 unresolved | tolerance ±30 ms
+  rMs          P 3805 (n 18) | AA 3764 -41 [-320, 163] x0.99 tie | F 3988 +184 [-20, 310] x1.05 tie | V 4105 +301 [11, 485] x1.08 WORSE | tolerance ±190 ms
+  rPassed      P 27 (n 18) | AA 26 -2 [-5, 2] x0.94 BETTER | F 36 +9 [6, 11] x1.33 WORSE | V 32 +5 [1, 7] x1.17 WORSE
+  tMs          P 1515 (n 18) | AA 1569 +55 [-151, 200] x1.04 tie | F 1446 -69 [-262, 82] x0.95 tie | V 1778 +264 [35, 454] x1.17 WORSE | tolerance ±76 ms
+  tPassed      P 9 (n 18) | AA 11 +2 [-3, 5] x1.17 WORSE | F 6 -3 [-6, -1] x0.67 BETTER | V 13 +4 [1, 6] x1.39 WORSE
+  packets      P 14898 (n 18) | AA 14896 -3 [-6, 1] x1.00 | F 12654 -2244 [-2247, -2241] x0.85 | V 16511 +1613 [1610, 1616] x1.11
+  call F: R WORSE, T tie
+  call V: R WORSE, T WORSE
+
+dbts_b1-q8-g1 LTE B: 60 visits, 60 kept (0 void, 0 errors)
+  firstPicture P 1376 (n 15) | AA 1351 -25 [-40, 2] x0.98 tie | F 1353 -23 [-54, 8] x0.98 tie | V 1410 +34 [3, 53] x1.02 tie | tolerance ±69 ms
+  bMs          P 3455 (n 15) | AA 3083 -372 [-586, -15] x0.89 BETTER | F 3225 -230 [-436, 170] x0.93 tie | V 4502 +1047 [365, 1688] x1.30 WORSE | tolerance ±372 ms
+  bPassed      P 30 (n 15) | AA 29 -1 [-1, 1] x0.97 tie | F 31 +1 [1, 2] x1.03 tie | V 30 +0 [-1, 1] x1.00 tie
+  packets      P 9408 (n 15) | AA 9084 -324 [-376, 1247] x0.97 | F 6966 -2442 [-2477, -1771] x0.74 | V 11088 +1680 [1335, 2275] x1.18
+  call F: B tie
+  call V: B WORSE
+
+dbts_b1-q8-g1 LOSS B: 60 visits, 60 kept (0 void, 0 errors)
+  firstPicture P 2310 (n 15) | AA 2304 -6 [-37, 39] x1.00 tie | F 2266 -44 [-80, 18] x0.98 tie | V 2411 +101 [-602, 149] x1.04 tie | tolerance ±116 ms
+  bMs          P 6215 (n 15) | AA 6215 +0 [-1, 1] x1.00 tie | F 3942 -2273 [-2409, -2187] x0.63 BETTER | V 6215 +0 [-2, 1] x1.00 tie | tolerance ±311 ms
+  bPassed      P 31 (n 15) | AA 31 +0 [0, 0] x1.00 tie | F 31 +0 [0, 0] x1.00 tie | V 31 +0 [0, 0] x1.00 tie
+  packets      P 5250 (n 15) | AA 5240 -10 [-174, 71] x1.00 | F 3320 -1930 [-1990, -1859] x0.63 | V 5509 +259 [-4, 1438] x1.05
+  call F: B BETTER
+  call V: B tie
+
+dbts_b1-q8-g1 CLEAN B: 36 visits, 36 kept (0 void, 0 errors)
+  firstPicture P 417 (n 9) | AA 429 +12 [-51, 69] x1.03 tie | F 397 -20 [-98, 9] x0.95 tie | V 433 +16 [-33, 63] x1.04 tie | tolerance ±30 ms
+  bMs          P 1465 (n 9) | AA 1473 +8 [-117, 209] x1.01 tie | F 1077 -388 [-571, -82] x0.74 BETTER | V 1894 +429 [253, 779] x1.29 WORSE | tolerance ±73 ms
+  bPassed      P 30 (n 9) | AA 29 -1 [-1, 0] x0.97 tie | F 28 -2 [-2, -1] x0.93 BETTER | V 30 +0 [-1, 1] x1.00 tie
+  packets      P 13258 (n 9) | AA 13261 +3 [-376, 5] x1.00 | F 10999 -2259 [-2266, -2230] x0.83 | V 16512 +3254 [3251, 3282] x1.25
+  call F: B BETTER
+  call V: B WORSE
+
+dbts_b1-q8-g8 LTE X: 60 visits, 59 kept (1 void, 0 errors)
+  firstPicture P 1372 (n 15) | AA 1390 +18 [-10, 40] x1.01 tie | F 1379 +7 [-32, 29] x1.00 tie | V 1419 +47 [17, 66] x1.03 tie | tolerance ±69 ms
+  xMs          P 669 (n 15) | AA 664 -5 [-19, 13] x0.99 tie | F 655 -15 [-25, -1] x0.98 tie | V 720 +51 [27, 80] x1.08 WORSE | tolerance ±33 ms
+  packets      P 5188 (n 15) | AA 5187 -1 [-3, 1] x1.00 | F 2583 -2605 [-2606, -2603] x0.50 | V 5642 +454 [358, 1056] x1.09
+
+dbts_b1-q8-g8 LOSS X: 60 visits, 60 kept (0 void, 0 errors)
+  firstPicture P 2310 (n 15) | AA 2313 +3 [-39, 38] x1.00 tie | F 2316 +6 [-28, 30] x1.00 tie | V 1687 -623 [-653, 130] x0.73 unresolved | tolerance ±116 ms
+  xMs          P 1257 (n 15) | AA 1228 -29 [-2250, 8] x0.98 tie | F 1230 -27 [-2269, 15] x0.98 tie | V 1733 +476 [-1815, 699] x1.38 unresolved | tolerance ±63 ms
+  packets      P 1253 (n 15) | AA 1150 -103 [-1548, 4] x0.92 | F 1201 -52 [-1583, 82] x0.96 | V 3510 +2257 [-30, 2560] x2.80
+
+dbts_b1-q8-g8 CLEAN X: 36 visits, 36 kept (0 void, 0 errors)
+  firstPicture P 422 (n 9) | AA 418 -4 [-72, 32] x0.99 tie | F 423 +1 [-59, 40] x1.00 tie | V 445 +23 [-37, 71] x1.05 tie | tolerance ±30 ms
+  xMs          P 312 (n 9) | AA 319 +7 [-1, 14] x1.02 tie | F 319 +7 [0, 23] x1.02 tie | V 1169 +857 [221, 890] x3.75 WORSE | tolerance ±30 ms
+  packets      P 5187 (n 9) | AA 5187 +0 [-1, 1] x1.00 | F 2583 -2604 [-2604, -2603] x0.50 | V 16282 +11095 [7619, 11097] x3.14
+
+dbts_b1-q8-g8 LTE RT: 120 visits, 119 kept (1 void, 0 errors)
+  firstPicture P 1377 (n 29) | AA 1361 -16 [-37, 19] x0.99 tie | F 1352 -25 [-46, 1] x0.98 tie | V 1404 +27 [-2, 54] x1.02 tie | tolerance ±69 ms
+  rMs          P 8456 (n 29) | AA 8267 -190 [-539, 52] x0.98 tie | F 7450 -1006 [-1304, -832] x0.88 BETTER | V 8248 -208 [-680, 57] x0.98 tie | tolerance ±423 ms
+  rPassed      P 29 (n 29) | AA 29 +0 [-2, 1] x1.00 tie | F 30 +1 [-1, 2] x1.02 tie | V 29 +0 [-2, 2] x1.00 tie
+  tMs          P 1213 (n 29) | AA 1206 -8 [-95, 73] x0.99 tie | F 3178 +1965 [956, 2198] x2.62 WORSE | V 1226 +13 [-72, 95] x1.01 tie | tolerance ±61 ms
+  tPassed      P 6 (n 29) | AA 6 +0 [-1, 1] x1.00 tie | F 7 +1 [0, 3] x1.17 tie | V 6 +0 [-1, 2] x1.00 tie
+  packets      P 12416 (n 29) | AA 12440 +24 [-88, 129] x1.00 | F 12628 +212 [-54, 362] x1.02 | V 12632 +216 [-125, 455] x1.02
+  call F: R BETTER, T WORSE
+  call V: R tie, T tie
+
+dbts_b1-q8-g8 LOSS RT: 60 visits, 57 kept (0 void, 3 errors)
+  firstPicture P 2321 (n 13) | AA 2319 -3 [-41, 34] x1.00 tie | F 2282 -39 [-71, 4] x0.98 tie | V 2352 +31 [-648, 116] x1.01 tie | tolerance ±116 ms
+  rMs          P 8816 (n 13) | AA 8816 +0 [0, 0] x1.00 tie | F 8816 +0 [0, 0] x1.00 tie | V 8815 -1 [-201, 0] x1.00 tie | tolerance ±441 ms
+  rPassed      P 37 (n 13) | AA 37 +0 [0, 0] x1.00 tie | F 37 +0 [0, 0] x1.00 tie | V 37 +0 [-5, 0] x1.00 tie
+  tMs          P 6484 (n 13) | AA 6484 +0 [-1, 39] x1.00 tie | F 6342 -142 [-155, -97] x0.98 tie | V 6479 -5 [-82, 39] x1.00 tie | tolerance ±324 ms
+  tPassed      P 15 (n 13) | AA 15 +0 [0, 1] x1.00 tie | F 12 -3 [-3, -2] x0.80 BETTER | V 14 -1 [-1, 1] x0.93 tie
+  packets      P 7980 (n 13) | AA 7829 -151 [-386, 380] x0.98 | F 7997 +17 [-258, 516] x1.00 | V 8047 +67 [-194, 1952] x1.01
+  call F: R tie, T tie
+  call V: R tie, T tie
+
+dbts_b1-q8-g8 CLEAN RT: 36 visits, 36 kept (0 void, 0 errors)
+  firstPicture P 418 (n 9) | AA 411 -7 [-43, 27] x0.98 tie | F 410 -8 [-51, 11] x0.98 tie | V 409 -9 [-44, 17] x0.98 tie | tolerance ±30 ms
+  rMs          P 3870 (n 9) | AA 3697 -173 [-381, 114] x0.96 tie | F 3551 -319 [-480, -67] x0.92 BETTER | V 3844 -26 [-208, 278] x0.99 tie | tolerance ±194 ms
+  rPassed      P 28 (n 9) | AA 25 -3 [-4, 4] x0.89 BETTER | F 26 -2 [-3, 3] x0.93 BETTER | V 28 +0 [0, 6] x1.00 tie
+  tMs          P 1388 (n 9) | AA 1654 +266 [70, 592] x1.19 WORSE | F 1704 +316 [168, 571] x1.23 WORSE | V 1444 +56 [-100, 356] x1.04 tie | tolerance ±266 ms
+  tPassed      P 9 (n 9) | AA 11 +2 [-1, 8] x1.22 WORSE | F 7 -2 [-4, 3] x0.78 BETTER | V 8 -1 [-2, 5] x0.89 tie
+  packets      P 15654 (n 9) | AA 15653 -1 [-2, 0] x1.00 | F 13097 -2557 [-2557, -2556] x0.84 | V 16282 +628 [628, 630] x1.04
+  call F: R BETTER, T WORSE
+  call V: R tie, T tie

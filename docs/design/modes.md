@@ -7,6 +7,9 @@ here**: the claim, its theory, and the protocol MODES-ONE-RUN runs. The owner de
 Corrected in place 2026-12-06 by MODES-ONE-FIX on MODES-ONE-REVIEW's three blockers and seven minors
 (`claude/work-ledger:docs/queue/MODES-ONE-REVIEW.md`): §6.3's reading measure, §6.5's tolerance and the exact press's
 re-check, T's start, §3's link wording, §6.4's predictions, §7's omissions, the hours.
+**Run 2026-12-06 by MODES-ONE-RUN** (`docs/client/evidence/one-mode.md`, 1 194 visits, one cloud host): on demand's removal
+is **not proposed** (the claim is wrong for `g1` on LOSS and for two decode-bound CLEAN cells; H does not recover them); R3
+stays off (V worse on `g1` R, T, B); X adds nothing (on demand ties the default on the exact press).
 
 Read at `claude/release-2026-12-07` `972b5fe3b` (the code; `file:line` below is that tree), `claude/window-v1` `61b1f7638`
 (`docs/design/window.md`, the ranks R0-R3 and the *never* rules), and `main` `ab2cc0fb0` (WINDOW-V0-TIMED's rows,
@@ -50,6 +53,10 @@ series that fits. On demand has about 15 product lines (`wantFrom` returns `[c]`
 **For ultrasound the question is already settled by arithmetic**: both clips fit the memory window (515 and 21 frames
 against 1 024 and 1 155, derived), so the default *is* the fill and `?window=v0` runs the same path. Only on demand
 differs there, and in cine it cannot keep the clip's rate on any link with a round trip near the frame period (theory, §3).
+
+**Measured 2026-12-06** (`docs/client/evidence/one-mode.md`): on demand loses a turn on LTE (×2.6-2.95) and cine on LTE
+and LOSS (30-35 of 250 frames skipped), but wins read-through and bursts at `g1` on LOSS (−0.7 to −2.3 s), and the
+head-first lever does not recover them: the claim is wrong there, so nothing is removed. R3 regresses on `g1` reading: off.
 
 **What it would remove** if the run says so: `?fill=0` and its ~15 lines, its checks and lab arms (moved to `lab/` as the
 reference arm); and either `?window=v0` as a switch (R3 on for every series) or R3 itself (~95 lines, as a commit history
@@ -284,6 +291,12 @@ Order if time runs short: C (settles ultrasound), R on `dbts_b1-q8-g1`, B, X, R 
 is named; no verdict covers it.
 
 ## 7 · Evidence so far, and its scope
+
+**MODES-ONE-RUN, 2026-12-06** (measured; every cell of §6.3, `docs/client/evidence/one-mode.md`, rows in `lab/modes/`):
+§6.5.1 finds F better than P on `g1` R, T, B on LOSS, `g1` B and `g8` R on CLEAN, `g8` R on LTE and the long clip's cine on
+CLEAN; H is worse than F on the first four, so the claim is wrong there, and not worse on the last two. F worse on T on LTE
+(×2.6-2.95) and on cine on LTE and LOSS; X a tie. V worse on `g1` R, T, B (LTE or CLEAN), a tie on `g8` and the clips.
+The rows below are the evidence before it.
 
 WINDOW-V0-TIMED (measured, `dbts_b1-q8-g8`, one 4-vCPU cloud host, software decode, the relay; P the default, F on
 demand, V `?window=v0`; 21 runs a side on LTE and LOSS, 9 on CLEAN; `main:lab/window-v0/jump-1202-summary.txt`):
