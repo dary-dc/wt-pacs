@@ -23,7 +23,8 @@ measured, and every result names its fixtures.
   e_N ≤ σ on the 12-bit pair: which bar step 4 keeps against is the owner's. The preview comparison's e_N ÷ σ were over all samples
   (`dbts_b1` Q 8: 1.74 all, 0.78 in-window), corrected in place there. A screen-scale rule breaks the zoom (the view stays on screen at
   full size until *Lossless*); proposal: the full-size rule with step 4 once the window is parsed. Owed: *d*_V at the rule's Q.
-  Its re-review is next.
+  Re-reviewed 2026-12-06 (NOISE-Q-PREVIEW-FIX-REVIEW): B1, B2 closed, no blocker; one stale range owed in S2 (the phone and
+  desktop worsts at the rule's Q, still Q 6's: 0.64-0.97 and 0.55-0.78 at Q 7, 11, 7).
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
