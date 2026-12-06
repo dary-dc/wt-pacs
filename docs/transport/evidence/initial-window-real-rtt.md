@@ -106,3 +106,31 @@ only lever (a lost server Initial) is too rare at these loss rates to resolve wi
   rounds or fewer, with the phase varied. A session not sooner with 38 400 would contradict the review's derived -81 ms.
 * **Host**: the same kind as the first run: one 4-core cloud container, server, relay and client on it, the quinn `first_ask`
   client (no browser), no phone, no real link.
+
+### Results, 2026-12-06 (*measured*)
+
+Raw rows: [`lab/links/rows/first-ask-lte-trace-phase-2026-12-06.jsonl`](../../../lab/links/rows/first-ask-lte-trace-phase-2026-12-06.jsonl),
+96 runs, 3 `VOID` (their pairs dropped). Paired median difference 38 400 - 12 000, ms, bootstrap 95 % interval, wins of 38 400:
+
+| kB | the ask, 12 000 | the ask, 38 400 - 12 000 | the session, 12 000 | the session, 38 400 - 12 000 | lost a session, 12 000 / 38 400 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 250 | 374.9 | +0.1 [-5.5, +2.9], +0 %, 10/22 | 2 970.9 | -11.6 [-27.1, -1.5], 16/22 | 1.30 / 3.13 |
+| 50 | 129.2 | -1.2 [-9.1, +5.1], -1 %, 12/23 | 734.2 | -24.0 [-39.8, -15.0], -3 %, 19/23 | 0.12 / 0.13 |
+
+* **The ask: no difference at either size**, as predicted, and B1's +47 ms is gone once the phase varies. The phase moves the
+  ask far more than the window does: 153 to 2 276 ms at 250 kB across the 24 offsets, in both arms alike.
+* **The whole session: 38 400 B ends sooner**, -12 ms at 250 kB (16/22) and -24 ms at 50 kB (19/23), inside the predicted bands.
+  At 250 kB it is under 1 % of a 3 s session, which the trace's 5 Mbit/s mean rate sets; the review's -81 ms was one stretch's.
+* At 250 kB the 38 400 B sessions lost more (3.13 against 1.30 a session; more in 10 of 22 pairs) and met a congestion event in
+  every session (0.55 with 12 000). The pairs that lost nothing in either arm (8) read the same: ask +0.1 ms, session -11.6 ms.
+  Why the wider start loses more on this trace is **not explained** (no qlog taken).
+* The lab's two changes leave the other cells as they were: one `forms` round of `lte-trace` 50 kB after them gives the rows'
+  same fields and readings within the first run's spread.
+
+**Verdict** (scope: `lte-trace` only, the Verizon-LTE-short recording sampled at 24 phases and 24 loss seeds a size, random 250
+and 50 kB frames, one 4-core cloud container, the quinn `first_ask` client and not a browser, no phone, no real link). The review's
+B1 holds: on the trace form the push arm's first ask does not depend on the initial window once the trace's phase is varied, and
+the whole session is 1 to 3 % shorter with 38 400 B. So with the opening ask the window buys a few ms on every relay form and
+costs nothing measured in time; the default stays 12 000 B because the gain is small, not because of a cost, and 38 400 B
+remains the candidate for a session whose first ask is not pushed. Its extra loss on this trace at 250 kB is a reading to keep,
+not a cost shown.
