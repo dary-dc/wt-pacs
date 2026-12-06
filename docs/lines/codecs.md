@@ -25,7 +25,9 @@ measured, and every result names its fixtures.
   (`us-element.md` §5, §6).
   *2026-12-06 (ELEMENT-STEP, measured, headless Chromium 158 and Firefox 155, software decode, one synthetic 552 × 420 clip at
   G 1, 8, 16):* `currentTime` steps are frame-exact (0 wrong of 13 752 moves, the frame's start time included); each step
-  decodes from the key frame, forward too, so G 16 puts about 1 in 5 steps a refresh later; the loop's wrap costs nothing a
+  decodes from the key frame, forward too (derived: forward and back cost alike), so G 16 puts about 1 in 5 steps a refresh
+  later, and Firefox's typical G 16 step is 0.7 ms slower than G 1's by the protocol's rule (corrected 2026-12-06 by its review;
+  it read that no G differs); the loop's wrap costs nothing a
   frame callback sees ([`../video-containers/evidence/element-step.md`](../video-containers/evidence/element-step.md); probe and
   rows in `lab/element/`).
   *2026-12-06 (HEVC and H.264 beside AV1, measured on `uscine_crc1`–`3`, 8-bit 4:2:0 neutral chroma, G 8, low delay, fixed
