@@ -29,6 +29,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **The lab hooks probed by deletion** (2026-12-06, `claude/delete-lab-hooks` from `claude/release-2026-12-04`, not merged; the
+  owner decides): `startOnNeed`, `recycleAtBytes`, `readMin` and `View.tick` deleted, each a commit, gate green; the `survival`
+  overrides, `cfg.transport`, `View`'s `lab`/`ledger`/`check`, the view worker's lab half and the server's two lab features probed and
+  reverted, each with what broke. [`../client/evidence/lab-hooks.md`](../client/evidence/lab-hooks.md).
 * **The phone's screen, corrected with a hand on the phone** (2026-12-04, `claude/list-phone` on
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
   rules are in [`../../client/README.md`](../../client/README.md) §The viewer:

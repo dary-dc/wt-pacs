@@ -1,9 +1,9 @@
 # Lab hooks in the product: what each one is for
 
-**The question.** `docs/queue/V0-INVENTORY.md` §2 lists the lab switches that live in product modules (its candidates 4 and 12)
-and asks of each whether it can go. This page answers it by deletion probes: delete one switch, move what only `lab/` or a test
+**The question.** The V0 inventory of 2026-12-05 (on the work ledger, §2) lists the lab switches that live in product modules (its
+candidates 4 and 12) and asks of each whether it can go. This page answers it by deletion probes: delete one switch, move what only `lab/` or a test
 needs there, run the gate, and record what broke and why. A probe is evidence about why a thing exists, **never the decision**:
-nothing here is merged, API-V0-OPTIONS reads it, and the owner decides.
+nothing here is merged; the client's API options read it, and the owner decides.
 
 **Protocol** (written 2026-12-06 by the worker that ran it, before the runs). Branch `claude/delete-lab-hooks` from
 `claude/release-2026-12-04` `abc59e2c7`. One probe a commit. A probe that breaks what cannot be moved cheaply is committed and then
@@ -21,14 +21,14 @@ does except where marked, and none of the kept deletions was measured.
 
 | # | switch | probe | what broke | why it exists | verdict (the probe's, not a decision) |
 | --- | --- | --- | --- | --- | --- |
-| 1 | downloader `startOnNeed` | `b3c61c639`, `5701ac1ca` | its own unit test only (2 checks) | row 142's lab flag, decoders started on first need; an open owner trade-off (`docs/merge-readiness.md` H3) | **removable**; the test kept as the pool's asks-first and per-decoder clause (two mutants killed); two lab arms lose the flag |
-| 2 | downloader `recycleAtBytes` | `8e69011fd` | two dispatch-rig clauses (`aSessionNearItsBudgetIsReplaced`, `aRecycledSessionTakesTheOwedAsk`) | WebKit bug 319818's 16 MB stall (`docs/ARCHITECTURE.md` §Recycling before the stall): an outside fact, off by default, waiting for a device rule | removable from today's product, but **a chosen trade by Amendment 23**: the iPhone path (WEBKIT-CHECK) needs it back |
+| 1 | downloader `startOnNeed` | `b3c61c639`, `5701ac1ca` | its own unit test only (2 checks) | decoders started on first need, measured as a trade-off (`docs/decode/README.md` §Not yet tried), an open owner decision (`docs/merge-readiness.md` H3) | **removable**; the test kept as the pool's asks-first and per-decoder clause (two mutants killed); two lab arms lose the flag |
+| 2 | downloader `recycleAtBytes` | `8e69011fd` | two dispatch-rig clauses (`aSessionNearItsBudgetIsReplaced`, `aRecycledSessionTakesTheOwedAsk`) | WebKit bug 319818's 16 MB stall (`docs/ARCHITECTURE.md` §Recycling before the stall): an outside fact, off by default, waiting for a device rule | removable from today's product, but **a chosen trade**: an outside fact worked around, which an iPhone check would need back |
 | 3 | `readMin` (TS client's BYOB read) | `649658586` | its own tests: 2 failing in `ts/test`, 1 dispatch-rig clause, 1 telemetry test renamed | −97 ms downloader CPU and −38 MB renderer peak a fill at 16 KB, off by default, an open owner decision (`docs/CLIENTS.md` §Reading a frame whole) | removable; the pinned bundle changes (`manifest.sha256`) |
 | 4 | downloader `survival` overrides | `279806ae3`, reverted `7a5fab9f6` | 6 downloader unit checks, and every dispatch-rig survival clause by construction | the only way a test sets the deadlines (3 s stall, 5 tries) short | **keep**: a test seam, not a lab switch |
 | 5 | downloader `cfg.transport` | `62b4dff36`, reverted `02df3ab98` | every downloader unit test that dials, every rig | **the product uses it**: `viewer.js` names the client (TS, WebSocket, WASM) through it (`docs/CLIENTS.md` §Choosing the client) | **keep**: the inventory's "lab switch" reading is wrong |
 | 6a | `View.tick` and the worker's `tick` | `fa44282b1` | nothing (its own intent test, rewritten) | the page's ticks for the cine; nothing calls it | **removable** |
-| 6b | `View`'s `lab` (watch, settle, check), `ledger`, `check` | `e73b1ce97` | see the gate below | the viewer check's and the lab harness's channel into the view worker | see below |
-| 7 | the view worker's lab half: `settle`, the `check` module imported from a URL, `ledger`, `Controller.ledger` | `634c146aa` | see the gate below | the same, on the worker's side | see below |
+| 6b | `View`'s `lab` (watch, settle, check), `ledger`, `check` | `e73b1ce97`, reverted `631b960a7` | the viewer check (`view.check is not a function`), and `view.js` over the comment budget once its code shrank | the viewer check's and the lab harness's only channel into the view worker | **keep**: the gate's behaviour check stands on it |
+| 7 | the view worker's lab half: `settle`, the `check` module imported from a URL, `ledger`, `Controller.ledger` | `634c146aa`, reverted `2760934a6` | the same viewer check (6b's other half) | the same channel, on the worker's side | **keep**, with 6b |
 | 8 | server `lab_frame_cache.rs` (`lab-frame-cache`) | `d0503a651`, reverted `798b2880a` | the gate's "each closed arm's patch still applies" (`fit-zeroed.patch`, `ring-no-coop.patch`) | the disk-access bench's B1 arms (`docs/adr/disk-access.md` §13); compiled out of the default build | **keep** while the closed arms are kept reproducible |
 | 9 | server `lab_levers.rs` (`lab-levers`) | `dac9c356b`, reverted `e2f909729` | `scripts/perf_counts.mjs` (the gate's perf counts serve every read as a miss through `--force-pool-reads`), the gate's `lab-levers` test step, the arms' patches, six lab rigs | ten lab flags; compiled out of the default build (`check_telemetry_absent.sh`) | **keep**: the gate's own performance guard needs it |
 
@@ -41,8 +41,25 @@ them (below). Not timed.
 
 **Left by the probes.** After 9 the server would keep fields that only the levers set (`Sessions`' `advise_tile_names`, `stall`,
 `cwnd_ahead`, `fill_resumes`, `ask_stream`; `TransportTuning`'s `reply_repeated_initial`, `segmentation_offload`): a second
-candidate, not probed. After 6b and 7 the paint module's `settle` stays, driven by `client/paint/settle-check.mjs` alone. Docs that
+candidate, not probed. Docs that
 name a removed switch (`ARCHITECTURE.md`, `CLIENTS.md`, `levers.md`, `merge-readiness.md`) are not corrected: a probe is not an
 adoption.
 
 ## The gate
+
+Keep-going copy of `scripts/gate.sh` (full, browser steps included), one container, `PYTHON` the ingest's venv:
+
+| tree | failing steps | skipped |
+| --- | --- | --- |
+| base `abc59e2c7` | the decoders' rebuild: Docker Hub refused the pinned base image's metadata (the environment; it passed on the next run) | 6: the DICOM ingest's build, the fetched clips, the end-to-end stack pages, the native decode, nginx's web-host check, the viewer's cross-codec arm |
+| every probe kept, 6b and 7 in (`dbee465d3`) | the viewer check (`view.check is not a function`, from 6b and 7); the comment budget (`view.js`, from 6b); the page's own link | the same |
+
+The two earlier failures name their probes, which are reverted. The tip's run is below.
+
+**Why the viewer check needs a channel.** It judges what the page painted and holds from inside the view worker (each frame's
+digest, the store, the ports that reached the page), and the view worker answers only messages it knows: 6b and 7 are that
+message. A lab-only build of the view would remove them from the product at the cost of a second view to keep true; not tried.
+
+**Why the lab levers stay compiled out but present.** The default build already refuses each flag (`check_telemetry_absent.sh`
+and `the_default_build_refuses_every_lab_lever`), so the deployed server carries none; the cost is source in product modules, eight
+`cfg` sites in `server.rs` and the fields only the levers set.
