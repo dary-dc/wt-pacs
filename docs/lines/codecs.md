@@ -44,7 +44,9 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
 * **Ultrasound, element playback** (2026-12-06): the direction and two phone protocols on `claude/us-element` (`9b910f552`),
   reviewed with four protocol blockers (`docs/queue/US-ELEMENT-DIRECTION-REVIEW.md`), amended before any run at `78ba55ed7`;
   the amendment's blind review found no blocker open, three minor notes (`docs/queue/US-ELEMENT-DIRECTION-FIX-REVIEW.md`).
-  HW-CLIP-KIT next, then the two phone runs. Nothing measured.
+  Protocol A's tools (HW-CLIP-KIT, 12-06, `claude/us-element` `0feb9a93d`): `--lossy` honours `--grey8 420`; `lab/devices/hwclip.sh
+  phone|dry`, its dry run green in headless Chromium, software only (`prefer-hardware` refused there); HW-CLIP-KIT-REVIEW next, then
+  HW-WEBCODECS-CLIP on the phone. Nothing measured on a phone.
   The exact frame on the element (EXACT-SWAP-DESIGN, 2026-12-06, `claude/us-element` `4f01cdfef`,
   `docs/design/us-element-exact.md`): options, nothing built; recommended, provisional, exact while paused by four rules and the
   view during play, which changes Amendment 13 for the element (the owner's).
