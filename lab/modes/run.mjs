@@ -61,11 +61,13 @@ const servers = [
   run("taskset", ["-c", "0-2", SERVER, "--port", "4433", "--series", path.join(DIR, `${ID}.sbnd`), ...certArgs], PARENT, path.join(RUN, "lossy.log")),
   run("taskset", ["-c", "0-2", SERVER, "--port", "4434", "--series", path.join(DIR, `${EXACT}.sbnd`), ...certArgs], PARENT, path.join(RUN, "exact.log")),
 ];
-const host = run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", "8765",
+// Arm H's page from its own tree (lab/modes/headfirst.patch on P), `H_TREE`; the servers are P's for every arm.
+const HOSTS = { P: [PARENT, 8765], ...(env.H_TREE && { H: [env.H_TREE, 8766] }) };
+const hosts = Object.entries(HOSTS).map(([name, [root, port]]) => run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", String(port),
   "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
   "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "exact-transport.json")],
-  PARENT, path.join(RUN, "host.log"));
-await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(host, /port=87/)]);
+  root, path.join(RUN, `host-${name}.log`)));
+await Promise.all([...servers.map((s) => ready(s, /transport=/)), ...hosts.map((h) => ready(h, /port=87/))]);
 
 /** The view worker's events as the page hears them, on the epoch clock the workers share. */
 function watch() {
@@ -148,7 +150,7 @@ function cineScore(events, playAt, from, to) {
 
 async function visit([label, query], form, cell) {
   const relay = run("taskset", ["-c", RELAY_CPU, "chrt", "-f", "50", "python3", path.join(PARENT, "lab/scripts/link_impair.py"), "--self-timing",
-    "--udp", "5433:4433", "--udp", "5434:4434", "--tcp", "9700:8765", ...FORMS[form]], PARENT);
+    "--udp", "5433:4433", "--udp", "5434:4434", "--tcp", `9700:${(HOSTS[label] ?? HOSTS.P)[1]}`, ...FORMS[form]], PARENT);
   let tally = "";
   relay.stdout.on("data", (d) => (tally += d));
   relay.stderr.on("data", (d) => (tally += d));
