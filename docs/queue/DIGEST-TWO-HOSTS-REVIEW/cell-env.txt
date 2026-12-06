@@ -1,0 +1,5 @@
+#define CONFIG_EXCLUDE_SIMD_MISMATCH 1
+env: AOM_SIMD_CAPS_MASK=0x07 GLIBC_TUNABLES=glibc.cpu.hwcaps=-FMA,-AVX2,-AVX,-FMA4 NPY_DISABLE_CPU_FEATURES=(AVX AVX2 FMA3 F16C AVX-512 family)
+numpy's own report under that env: avx2 True fma3 True (detection; whether its dispatch was masked is not shown)
+host: host A's CPU model (Xeon @ 2.30GHz, family 6 model 173), 4 cores, main ab2cc0fb0
+seconds 572
