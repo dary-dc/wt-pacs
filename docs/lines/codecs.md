@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-06 (the DBT view in a phone's hardware decoder: `../decode/hardware.md` §20); 2026-12-04 (hardware decode on one screen, the phone's probe on `main`'s path: `../decode/hardware.md` §On one screen, §19); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-06 (the DBT view in hardware: its verdict, `../decode/hardware.md` §21; §20); 2026-12-04 (hardware decode on one screen, the phone's probe on `main`'s path: `../decode/hardware.md` §On one screen, §19); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -22,7 +22,10 @@ measured, and every result names its fixtures.
   level 5.x, not promised on Android; comes back 8-bit and unchecked; the decode-rate gain is declared, not decoded. Reviewed
   2026-12-06: the bytes cell re-run bit-identical; one blocker (§20.3's ×4–×40 set one software decoder's time against the
   chip's whole rate), fixed the same day: on frames a second, three software decoders' 17–25 against the declared 32–234, ×1.3
-  to ×14 (*derived*); hardware latency not known; §20.5's cell predicts rate and latency apart. The fix reviewed 2026-12-06 with no blocker (arithmetic re-derived, the 256 × 256 probe read as one decode at a time); owed before the phone cell runs: its latency prediction read against the same cell's `prefer-software` arm at depth 1, not the 122–178 ms timed with three decoders busy. Owed also: the phone cell of §20.5 (needs a 10-bit form writer in the clip probe; local, the phone).
+  to ×14 (*derived*); hardware latency not known; §20.5's cell predicts rate and latency apart. The fix reviewed 2026-12-06 with no blocker (arithmetic re-derived, the 256 × 256 probe read as one decode at a time); owed before the phone cell runs: its latency prediction read against the same cell's `prefer-software` arm at depth 1, not the 122–178 ms timed with three decoders busy. Owed also: the phone cell of §20.5 (needs a 10-bit form writer in the clip probe; local, the phone). **Verdict 2026-12-06** (§21, docs and theory): discard for V0, recommended, the owner's call; the 1 024 levels the S23
+  kept (§19.1) against the cloud's 256 reconciled from Chromium 157's WebGL upload: a hardware frame into `RGBA16F` takes the
+  GPU copy, `FLOAT` is refused it on Android (255 levels); §16, §20 and `claude/us-element:docs/design/us-element.md` §2
+  corrected in place. §20.5's cell stays written, with a depth read added; §21.2 names the four results that would reopen it.
 * **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
   [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
   paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no
