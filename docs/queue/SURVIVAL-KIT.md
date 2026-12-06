@@ -1,14 +1,16 @@
 state: started
 started: 2026-12-06 13:37 UTC
-heartbeat: 2026-12-06 13:39 UTC
+heartbeat: 2026-12-06 13:46 UTC
 by: 3DH8jdjd
-outputs: (pending) claude/device-round-mobile
+outputs: claude/device-round-mobile 960cf17af (driver, not yet its test or docs); rows pending
 ## Resume
-Building. Plan: lab/devices/survival.py (driver, beside release_round.py, importing its Phone/Desktop/evaluate/stripped plumbing),
-survival-page.js (page half: samples every 250 ms, posts them each second, takes `press`/`stop` from the POST's answer),
-survival-view.js (view-worker half: arrivals, refusals, withheld, both clients' stats), a `?survival=` line in lab/viewer/levers.js,
-survival_test.py (derived readings) in the gate; dry run against fake_adb.sh. Loopback cells run in a scratch worktree of
-claude/release-2026-12-07 972b5fe3b with the kit's lab/ files laid over (the kit branch is behind the release). dbts_b1 is not
-in the container: the fixture is a synthetic HTJ2K series (lab/scripts/gen_htj2k_fixtures.sh g1024, 50 frames) behind a
-rate-limited link_impair.py relay so the fill outlasts the cut. Nothing pushed on claude/device-round-mobile yet.
+Pushed: claude/device-round-mobile 960cf17af, lab/devices/survival.py + survival-page.js + survival-view.js, `?survival=` in
+lab/viewer/levers.js, release_round.evaluate split into devtools(). Smoke on loopback: H1 1 run, L-10 1 run, both rows sane.
+Running since ~14:47 UTC (about an hour): the loopback set O (6), H1 (5), H3 (3), L (6), from a scratch worktree of
+claude/release-2026-12-07 972b5fe3b with lab/devices and lab/viewer/levers.js copied from 960cf17af over it; fixture
+lab/scripts/gen_htj2k_fixtures.sh g1024 FRAMES=50 packed by pack-series (82 MB), relay 8 Mbit/s each way, 10 ms one way.
+Command (CHROME = Playwright's chromium-1243 --headless=new --no-sandbox; CHROME_FLAGS=--remote-debugging-port=9222):
+  python3 lab/devices/survival.py loopback OUT --series g1024.sbnd --cells O,H1,H3,L   (rerun on OUT takes the runs not in it)
+Next: survival_test.py (derived readings, mutants) into the gate; fake_adb dry run of `phone --series`; rows to
+docs/phone-rows/raw/survival-2026-12-06/ with a read; README and survival-device.md §Run it; the result.
 ## Result
