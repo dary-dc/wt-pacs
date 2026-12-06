@@ -41,6 +41,11 @@ published on loopback ports:
 | parent `972b5fe3b` | yes | **200** | none | 200, **no header** | ok | 204 |
 
 The parent row is the mutant: both checks of the new CI step fail on it. `check_equivalence.sh --local` (nginx 1.24 from
-Ubuntu): equivalent on 19 paths, 27 hidden. RESULT_COMPOSE
+Ubuntu): equivalent on 19 paths, 27 hidden.
+
+The whole compose pair, both images built here from this branch (`REGISTRY=mirror.gcr.io/library`, `MEMLOCK=8388608
+NOFILE=20000`, the smoke series): without `TLS_DIR` 8765 answers 200 and both services are healthy; with a one-day test
+certificate, the new CI step's two checks pass (the header on 443; 8765 reset). With the web image rebuilt from the parent's
+`deploy/nginx`, both fail; restored, both pass.
 
 Not run: a real name and a browser that notes the policy; a host firewall.
