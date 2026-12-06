@@ -61,7 +61,7 @@ def catalogue(forms_dir, data, clips):
 
 class Phone:
     def __init__(self, out):
-        self.adb = os.environ.get("ADB") or shutil.which("adb") or str(Path.home() / "opt/platform-tools/adb")
+        self.adb = os.environ.get("ADB") or shutil.which("adb") or sys.exit("refused: no adb on PATH; set ADB to its path")
         if self.call("get-state").strip() != "device":
             sys.exit("refused: adb sees no phone. Plug it in, unlock it, allow USB debugging, and run this again")
         self.call("reverse", f"tcp:{PORT}", f"tcp:{PORT}")
