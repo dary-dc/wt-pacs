@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 09:26 UTC
-heartbeat: 2026-12-06 09:39 UTC
+heartbeat: 2026-12-06 10:27 UTC
 by: PhwzL1CX
 outputs: `claude/ask-bound` at `9710aed9b` (from `claude/release-2026-12-04` `abc59e2c7`); rows landing in `lab/ask-bound/rows-1206*.jsonl`
 ## Resume
@@ -17,3 +17,7 @@ OUT=lab/ask-bound/rows-1206.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node l
 twice in any arm on this client; DEEP18 J1 (P, AA, R) added to the protocol before the counted rows (`9710aed9b`). Counted run
 started in the background: LTE, LOSS x J1, J3, F x P, AA, R, W, 9 rounds, then DEEP18 J1. If resumed: setup as above, then
 `/tmp/claude-0/ab/main.sh`'s two commands with `FIRST=<next round>` and the same OUT (rows already pushed are kept).
+
+2026-12-06 10:27 UTC: run done (243 visits, 1 void), results in the evidence file at `4ac538940` on `claude/ask-bound`, the line doc after it.
+Gate `--quick` re-running with the ingest venv on PATH (the first run failed only at `merge_test.py`: system python has no
+xxhash). If resumed: `PATH=$PWD/.venv/bin:$PATH PYTHON=$PWD/.venv/bin/python scripts/gate.sh --quick`, then finish the status file.
