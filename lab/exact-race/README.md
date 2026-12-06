@@ -402,3 +402,32 @@ reconnection then made the half-received frame look broken for good instead of a
 quiet line to the lossless server time out after 30 s, closing everything. With those fixed, a forced reconnection and a lossy
 link both delivered every lossless frame. The lossy link is slow for this test (6 to 7 s a press here, from one round); whether
 it is slower or faster than today's design is the next row's question, measured fairly.
+
+## The loss cells, pre-registered (EXACT-RACE-LOSS, 2026-12-06, written before any row)
+
+Queue row EXACT-RACE-LOSS, by a session that built neither arm nor the re-dial. Branch `claude/exact-race-run` at `3aa0d7bcc`
+(the re-dial's fix in). §The race's cells 3 and 5, unchanged: arms `base,pauseIw,Cpause`, 10 Williams-ordered rounds, both kinds
+of load each round, `--after 6000`; (3) `--rate-kbit 18000 --delay-ms 23 --queue-ms 20 --loss 1`, then (5) the same at
+`--rate-kbit 103000`. The rule is §The race's; a loss cell's floor is its loss-free cell's (1.02 and 0.23 s for C at its best
+during, 1.91 and 0.53 s for A at its best), so "over 1.5 times its floor" is not applied to a loss cell's stage: loss is outside
+the model. **A loss cell where C is worse makes it a trade-off for the owner** (the page's refutation 1).
+
+**Predictions** (theory). The servers' controller is CUBIC with the restart (`server/src/transport/restart.rs`); at 1 % iid
+loss a loss-based window is bounded by the loss, not the link: about `1.22 · MSS / (RTT · √p)` (the Mathis bound), 1 200 B ×
+8 / 0.046 s × 12.2 ≈ 2.5 Mbit/s a connection at 46 ms, under both links' rates. So the press is loss-bound on both cells:
+
+* **A has two windows, C one.** In A the exact session's window is its own, so during a download it gets its own ~2.5 Mbit/s
+  beside the view's; in C ranked the exact frame gets first call on the one window, which the view's losses also cut. Both are
+  ~2.5 Mbit/s for the exact frame if the rank holds, so during a download C ≈ A, not C ahead by half as without loss: the
+  2.15 MB frame in ~6–7 s on both cells (EXACT-RACE-C-REDIAL's one round: C 6.1–6.9 s at 18 Mbit/s). C may be worse by the view's
+  retransmissions, which quinn sends ahead of new data whatever the rank.
+* **At rest** the same bound: C's grown window gives it no edge once the window is loss-bound; A's slow start reaches the
+  bound within a few round trips. C ≈ A within the loads' spread, which loss makes wide.
+* **103 Mbit/s** is no faster than 18 for either arm (the bound is the loss's, not the link's), within the spread.
+* **The view's download** is longer under loss in both; in C the view's window is the exact frame's, so the view waits for the
+  press's whole loss-bound transfer; in A the view keeps its own window: C's *view done* may be later, a cost named under
+  reading A.
+
+If C is resolved worse on any press, the cell makes C a trade-off (rule); if neither is resolved, the cell is *not decided*.
+Fixtures and limits as §The race's: `dbts_b1` with its view at Q 8 G 1; one 4-core cloud container, headless Chromium, the
+userspace link (`lab/scripts/link_impair.py`, iid loss both ways); the relay's lab hops in C; no phone.
