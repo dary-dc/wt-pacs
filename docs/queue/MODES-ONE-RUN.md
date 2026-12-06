@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-06 02:46 UTC
-heartbeat: 2026-12-06 03:27 UTC
+heartbeat: 2026-12-06 03:48 UTC
 by: 1insMNc3
 outputs: claude/modes-one 1b3ca7383 (lab/modes/run.mjs, summary.mjs; rows lab/modes/rows-1206.jsonl as they land)
 ## Resume
@@ -18,3 +18,5 @@ scripts/demo-series.sh /home/user/demo-series dbts_b1 usb_cine_long uscine_crc1.
 and pushed as lab/modes/rows-1206.jsonl. C arms P,AA,F (V added on CLEAN as the check); DBT arms P,AA,F,V. If resumed: the
 blocks already in the rows file are done (git log of claude/modes-one names each); rerun the rest with lab/modes/run.mjs
 (its header's command), then node lab/modes/summary.mjs lab/modes/rows-1206.jsonl. Estimated 3-4 h.
+
+03:48 UTC: block 1 (uscine_crc1 C, LTE+LOSS) done, 90 rows pushed; ~22 s a visit, so the whole run ends near 08:30 UTC.
