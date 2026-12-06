@@ -29,7 +29,7 @@ the view worker talks to them (read).
 | # | choice | recommendation | what it removes | evidence's quality |
 | --- | --- | --- | --- | --- |
 | D1 | the downloader's messages | **take** `fill`, `cancel` and the request generation out; **take** the consumer's own-Worker mode out; keep `recycleAtBytes` until an iPhone is checked | 2 commands, 1 reply, the `gen` stamps; the `worker` option; product −96 +35 and −16 +5 lines | both probes: the whole gate green, mutants killed, reviewed blind with no blocker; **nothing timed** (theory: no product path sends them) |
-| D2 | `View`'s surface | **take** `tick` out; **probe** one lab door in place of `ledger`, `check`, `cine`, `repaint`, `valueAt` and the constructor's `lab` | 1 method now; 4 methods and 1 option after a probe | `tick`: probed, gate green; the rest: **not probed**, a design |
+| D2 | `View`'s surface | **take** `tick` out; **probe** one lab door in place of `ledger`, `check`, `cine`, `repaint`, `close` and the constructor's `lab`, and `valueAt` out by the same probe | 1 method now; 5 methods and 1 option after a probe | `tick`: probed, gate green; the rest: **not probed**, a design |
 | D3 | configuration | **one typed product config**, every key named and an unknown one refused; `?opts` stays the lab's; `?window=v0` stays until the ask bound is decided | the silent copy of any key into the downloader's `cfg` | **read** only |
 | D4 | the exact path | **keep A** (two downloaders) for V0, with its levers once their branch is in a release; C stays the owner's trade-off | nothing now | C −39 to −50 % against A on a first press during a download, clean links; +28 to +116 % under 1 % random loss (**measured**, one cloud host, relay) |
 | D5 | the native protocol | **take** `--raw-quic` off by default and `client/native` out of the default build (PR 496) | an open protocol surface on every deployed server | reviewed blind, no blocker; the gate `--quick` green; not timed (no frame path moved) |
@@ -75,10 +75,13 @@ the three probe branches start from `claude/release-2026-12-04` and share test f
 ## 4 · D2, `View`'s surface
 
 **Today** (read): the page calls `View.boot`, `View.dial`, the constructor, `connect`, `connectExact`, `show`, `exact`,
-`setDisplay`, `resize`, `play`, `pause`, `playing`, `metrics`, `strip`, `close` and reads `current`. **Lab and tests only**:
-`ledger`, `check`, `cine`, `repaint`, `valueAt`, `tick`, and the constructor's `lab {watch, settle, check}`, which reach the view
-worker's `ledger`, `check` (it imports the module a URL names), `cine`, `settle`. `valueAt` has no caller outside the
-controller's tests and the lab's check (read).
+`setDisplay`, `resize`, `play`, `pause`, `playing`, `metrics`, `strip` and reads `current`. **Lab and tests only**:
+`ledger`, `check`, `cine`, `repaint`, `close`, `valueAt`, `tick`, and the constructor's `lab {watch, settle, check}`, which reach the view
+worker's `ledger`, `check` (it imports the module a URL names), `cine`, `settle`. `close`'s one caller is the lab's harness
+(`lab/viewer/hooks.js`); the product page never closes its view. `View.valueAt`'s one caller is its own failure test
+(`view.test.mjs`); nothing in `lab/` calls it (read).
+*Corrected 2026-12-06 (API-V0-OPTIONS-REVIEW, B1). Was*: "the page calls […] `strip`, `close` and reads `current`", and
+"`valueAt` has no caller outside the controller's tests and the lab's check".
 
 **What the probes found** (`claude/delete-lab-hooks`, `docs/client/evidence/lab-hooks.md` there): `tick` goes with nothing
 broken; `lab`, `ledger`, `check` and the worker's half are **the viewer check's only channel** into the view worker: deleting
@@ -86,10 +89,11 @@ them fails the gate's behaviour check (`view.check is not a function`) (measured
 
 **Options.**
 
-* **V1, keep**, minus `tick`. Six names a reader of `view.js` must learn are not the product.
+* **V1, keep**, minus `tick`. Seven names a reader of `view.js` must learn are not the product.
 * **V2, one lab door** (theory): the constructor's `lab` and a single `View.lab(kind, args)` call carry `ledger`, `check`,
-  `cine`, `repaint`, `valueAt`; the worker's lab half is imported only when `lab` was given. The product's surface is then the
-  15 names above. Cost: `lab/viewer/hooks.js` and `check-view.js` rewritten to the door; the channel itself stays. **Not
+  `cine`, `repaint`, `close`; `valueAt`, which nothing but its own test calls, goes like `tick`; the worker's lab half is
+  imported only when `lab` was given. The product's surface is then the 14 names above (*corrected*, B1; was 15, with
+  `close`, and `valueAt` behind the door). Cost: `lab/viewer/hooks.js` and `check-view.js` rewritten to the door; the channel itself stays. **Not
   probed.** In a deployed page none of it is reachable today: `head.js` loads the lab's levers only for a lab parameter, and
   the deployed host does not serve `/lab/` (`deploy/check_equivalence.sh` lists `/lab/viewer/levers.js` as hidden) (read).
 * **V3, a lab-only view** (a second `View` in `lab/`): removes the door too, at the price of a second view to keep true;
@@ -176,7 +180,7 @@ are you alive. Over the weeks both grew words nobody uses any more. Three experi
 test gate; a second session checked each. Two can go with nothing lost: the downloader's old "fill these" and "forget
 everything" commands, and a way for the downloader's front end to start its own thread, which the viewer never used. Both
 experiments found one hidden job the old code did by accident and kept it on purpose. On `View`, one method (`tick`) can go;
-five others serve only the test that checks what the screen painted, so the proposal is to put them behind one lab door
+five others serve only the test that checks what the screen painted (one more, `valueAt`, serves nothing but its own test), so the proposal is to put them behind one lab door
 rather than delete them, and to try that before deciding. The settings the page hands the downloader should be one named list
 that refuses a typo, instead of an open bag. For the lossless frame, today's separate line (A) stays: the shared line (C) was
 about twice as fast on clean simulated links but slower on a lossy one, and lossy wireless is the target. The native client's
