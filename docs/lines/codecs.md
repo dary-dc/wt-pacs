@@ -96,11 +96,12 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
   Q, G and depth. Splitting the OQ view's decoded samples into top and low streams: discarded (it needs a second
   encode, a lossy top cannot be completed by low bits, and what the screen shows could no longer be controlled).
 * 2026-11-10: the browser decodes the OQ view through WebCodecs; dav1d only as a fallback when there is no choice.
-  *Corrected 2026-12-05 (the same amendment):* for DBT; an ultrasound view may be decoded and drawn by the element instead,
-  measured beside WebCodecs `prefer-hardware` (8-bit 4:2:0) on a phone first (`us-element.md` §5 and §6).
   D ≤ 10 at its own depth, the depth cut only for D > 10; no reduced-depth (8-bit) preview. Every encoder setting
   used must be known, sourced and backed by theory before its results count; results are audited for confounds of
   that kind (the low-delay settings without lookahead or alt-ref frames, used in every G result so far).
+  *Corrected 2026-12-05 (the same amendment), its first sentence only:* for DBT; an ultrasound view may be decoded and
+  drawn by the video element instead, measured beside WebCodecs `prefer-hardware` (8-bit 4:2:0) on a phone first
+  (`us-element.md` §5 and §6).
 
 ## Pointers
 
