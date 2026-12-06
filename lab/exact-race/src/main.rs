@@ -46,7 +46,7 @@ async fn main() -> Result<()> {
     let mut quic = quinn::ServerConfig::with_crypto(Arc::new(quinn::crypto::rustls::QuicServerConfig::try_from(tls)?));
     quic.transport_config(Arc::new(args.tuning.to_transport_config()?));
     let endpoint = quinn::Endpoint::server(quic, SocketAddr::from((Ipv4Addr::UNSPECIFIED, args.port)))?;
-    let backends = Arc::new(Endpoint::client(ClientConfig::builder().with_bind_default().with_no_cert_validation().build())?);
+    let backends = Arc::new(Endpoint::client(ClientConfig::builder().with_bind_address(SocketAddr::from((Ipv4Addr::LOCALHOST, 0))).with_no_cert_validation().build())?);
     println!("relay port={} exact_rank={} {}", args.port, args.exact_rank, args.tuning.describe());
     while let Some(incoming) = endpoint.accept().await {
         let (args, backends) = (Arc::clone(&args), Arc::clone(&backends));
