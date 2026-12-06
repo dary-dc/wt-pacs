@@ -328,16 +328,22 @@ lab/devices/make_static_bench.sh OUT demo-series/dbts_b1.sbnd demo-series/dbts_b
   in the page; **Save results** is live from the first row and downloads what has run, with the reading at the end.
 * **The reading**: per codec, the median effective time at each count and the saturation point (cell 1's rule:
   the smallest count within 10 % of the next); thermal drift when an end arm is more than 15 % slower than the first
-  repetition's; per split arm, in frames a second counted over the window both sets decode in (the later start to the
+  repetition's, beside `firstRep`, the first repetition against the later ones (above 1: warm-up the page still
+  carried); per split arm, in frames a second counted over the window both sets decode in (the later start to the
   earlier set's last frame, so no time a set decodes alone counts as together), *dead* (together under the view
   alone), *better* (the view and HTJ2K each within 10 % of alone), *adds* (the sum within 10 % of both alone), else
-  *partial*. The 10 % is cell 1's band carried over.
+  *partial*, with `fewest`, the fewest frames of a set counted in one window (one frame of 25 is 4 % of a rate
+  judged on a 10 % band). A row whose sets share no window counts in no together rate; an arm left with no rate
+  names it (`missing`) in place of a verdict. The 10 % is cell 1's band carried over. The live line prints a split's
+  sets over the same window.
 
 **Tested** in the container (`round_headless.sh --static`, in the gate): the synthetic 10-bit pair (64 × 48, 20
 frames, Q 8 G 8) through `make_static_bench.sh`, served with the two headers by `static_bench_dry.mjs`, the page in
 headless Chromium with one repetition: the warm-up first and apart, 14 arms, every set decoded and timed, every HTJ2K frame exact and every view
 frame unchecked (the synthetic view carries no digests, as in the product), each set spread over its decoders,
-each split arm's sets decoding at once, the device line nothing but its six fields, a reading with every count; with
+each split arm's sets decoding at once, the device line nothing but its six fields, a reading with every count and
+each split a verdict or the together rate its rows lack (a synthetic set decodes in milliseconds, so one can end
+before the other's first frame); with
 `?mutate=1` (a byte flipped in each coded frame) every HTJ2K set fails. `static-bench-plan.test.mjs` holds the arms
 and the reading. Mutated, each failing its claim: no flip under `?mutate=1`, the split's sets run one after the other, a
 field added to the device line, every group handed to one decoder, and each of the reading's rules turned. Not tested: a phone, a device cloud, an HTTPS host,
