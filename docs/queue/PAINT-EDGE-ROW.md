@@ -1,10 +1,10 @@
 state: done
 started: 2026-12-06 19:21 UTC
-heartbeat: 2026-12-06 19:50 UTC
+heartbeat: 2026-12-06 20:06 UTC
 by: RMSQyP9y
 outputs: claude/paint-edge-row 9dc330535 (from claude/eval-release c5b811b9b), draft PR 506 into claude/eval-release, not merged; docs/client/evidence/picture-edge-on-a-pixel-centre.md and its rows; cloud/ rows here
 ## Resume
-Done. Nothing left to this row. Owed after PAINT-EDGE-ROW-REVIEW, before any merge: the coordinator's GPU run on PR 506's head (check.mjs --renderer gl; mutants --renderer gl).
+Done. PR 506's CI (gate, deploy) green on 9dc330535 at 2026-12-06 20:06 UTC. Nothing left to this row. Owed after PAINT-EDGE-ROW-REVIEW, before any merge: the coordinator's GPU run on PR 506's head (check.mjs --renderer gl; mutants --renderer gl).
 ## Prediction (2026-12-06 19:23 UTC, before the cells; *theory*)
 * The reference draws device row Y when its centre's display coordinate b = Y + 0.5 - y0 satisfies 0 <= b < dh: the top edge in, the bottom out (reference.js). Columns the same: the left in, the right out.
 * The painter leaves the edge to the rasteriser. A fragment whose centre lies on an edge is covered by one of the two triangles that could share it, and which is not fixed by OpenGL ES (to be quoted from the spec at its source).
