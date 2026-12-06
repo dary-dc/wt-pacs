@@ -1016,18 +1016,18 @@ named apart.
   instances (T), so it stands against the three software decoders together: **×1.3 to ×14** (D: 32 ÷ 24.6 to 234 ÷ 16.9), and
   at level 5.0's floor ×1.3–1.9, barely above software. *If* the declarations hold at this size and nothing else in the path
   costs more (T).
-* **Latency, decode() to output of one frame alone: not known in hardware.** Software's is about D, 122–178 ms (M, the same
-  rows). A declared rate is not a latency: if it were the codec's most, a frame alone could take no less than its inverse,
+* **Latency, decode() to output of one frame alone: not known in hardware.** Software's time a frame is D, 122–178 ms, with three
+  decoders busy (M, the same rows); one frame alone was not timed. A declared rate is not a latency: if it were the codec's most, a frame alone could take no less than its inverse,
   4.3 or 31 ms (T), and how much more is what the phone cell measures.
-
-*Corrected 2026-12-06 (review of this section):* the bullets above read "4.3 ms a frame", "31 ms a frame" and "×4 to ×40
-faster than software", setting the chip's whole rate against one software decoder's time a frame; on one quantity the gain is
-the ×1.3 to ×14 above (the old range is one software decoder's 5.6–8.2 frames a second against the same rates).
 * **At 256 × 256, hardware was not faster a frame**: 5.50–8.26 ms a decode after a 36–46 ms first one, against 1.99–7.80 ms
   in software (M, §19.1: four decodes a unit, one after another, so a time a frame, not a rate). A fixed cost a frame (the hand-off to the codec and back) would weigh less at 130 times the samples
   (T); only the phone cell shows it.
 * **Energy and heat**: not measured anywhere in this repository and no source read gives a number (not known). The warm
   phone's slower software decodes (above) are the case where moving decode off the CPU would matter most (T).
+
+*Corrected 2026-12-06 (review of this section):* the gains' bullets read "4.3 ms a frame", "31 ms a frame" and "×4 to ×40
+faster than software", setting the chip's whole rate against one software decoder's time a frame; on one quantity the gain is
+the ×1.3 to ×14 above (the old range is one software decoder's 5.6–8.2 frames a second against the same rates).
 
 ### 20.4 The bytes cell: `dbts_b1`'s view as 4:2:0 beside 4:0:0 (M)
 
@@ -1073,7 +1073,7 @@ views (§20.4's encoder, moved into `hwclip.py forms`), and the read's rule at 1
 * **Units**: `dbts_b1`'s view in §20.4's 4:2:0 form, Q 8, G 1 and G 8, all 50 frames; its codec string with the stream's
   own level (5.0).
 * **Arms**: `prefer-hardware` and `prefer-software`, a fresh decoder each run, A B B A, 8 rounds, as protocol A.
-* **Each frame**: `format`; the time from `decode()` to output, the first decode apart; R against the software run's Y
+* **Each frame**: `format`; the time from `decode()` to output with one frame in flight (depth 1), the first decode apart; R against the software run's Y
   rounded to 8 bits (Y × 255 ÷ 1023, half up), as counts of |Δ| = 0, 1, ≥ 2; on one frame a round, the distinct values a
   WebGL2 `RGBA16F` texture keeps (§17's `ramp10` read); the device log's codec name per run, as protocol A; the battery's
   temperature a round. CPU time and memory as protocol A's amendment for copies adds them.
@@ -1086,6 +1086,9 @@ views (§20.4's encoder, moved into `hwclip.py forms`), and the read's rule at 1
   * *latency*: one frame alone, decode() to output, under software's 122–178 ms; **refuted** if it is not. No declaration
     bounds it (§20.3), so this prediction is the weaker one, and a decoder can miss it and still win on rate;
   * *read-back*: R off by one on 30–75 % of samples, as at 256 × 256.
+
+  *Corrected 2026-12-06 (review of this section):* one prediction read "a frame in 4–31 ms against software's 122–178 ms",
+  refuted "if hardware is not faster": a rate's inverse taken for a latency; rate and latency are now predicted apart.
 * **What it decides**: whether the hardware view decodes enough frames a second, soon enough, to be worth an unchecked 8-bit display path for DBT, which is
   the owner's call (§16); not whether it is exact, which §20.3 already answers no.
 
