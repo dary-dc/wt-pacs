@@ -1,0 +1,7 @@
+# TELEMETRY-ONE-STEP-REVIEW, 2026-12-06 01:50 UTC: lab/visit-report/check.mjs's harness with probe-review.mjs's tail (this folder), at claude/telemetry-one-step 133924314; one 4-core cloud container, headless Chromium (playwright's), nginx 1.24, loopback, 24 grey 16-bit HTJ2K frames; 25 s between visits (the receiver keeps 6 lines a minute). A first run without the spacing was cut by that limit and is not counted, but for its P1.2 and P2.2, which match.
+P1.1: kept send, address "": 0 line(s) while visible (fill sends), 1 in all; last by=user sent=1 fillMs=150; status fill 150 ms
+P2.1: kept keep, address "?telemetry=1": 1 line(s) while visible (fill sends), 2 in all; last by=address sent=2 fillMs=137; status fill 137 ms
+P1.2: kept send, address "": 1 line(s) while visible (fill sends), 2 in all; last by=user sent=2 fillMs=208; status fill 208 ms
+P2.2: kept keep, address "?telemetry=1": 1 line(s) while visible (fill sends), 2 in all; last by=address sent=2 fillMs=148; status fill 148 ms
+P1.3: kept send, address "": 1 line(s) while visible (fill sends), 2 in all; last by=user sent=2 fillMs=142; status fill 142 ms
+P2.3: kept keep, address "?telemetry=1": 1 line(s) while visible (fill sends), 2 in all; last by=address sent=2 fillMs=125; status fill 125 ms

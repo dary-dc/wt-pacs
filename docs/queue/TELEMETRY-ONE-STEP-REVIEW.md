@@ -1,9 +1,21 @@
-state: started
+state: done
 started: 2026-12-06 01:40 UTC
-heartbeat: 2026-12-06 01:41 UTC
+heartbeat: 2026-12-06 01:49 UTC
 by: ehY8Z7ZN
-outputs: findings in this file; the branch claude/telemetry-one-step at 133924314 read, not merged
+outputs: findings here; rows in docs/queue/TELEMETRY-ONE-STEP-REVIEW/ (probe-1206.txt, check-1206.txt, probe-review.mjs); TELEMETRY-ONE-STEP-FIX and -FIX-REVIEW appended. claude/telemetry-one-step at 133924314 read, nothing pushed to it, not merged (the row says for the release after)
 ## Resume
-Claimed 01:40. Diff read (viewer.js, telemetry.js, check rows). Found so far: the fill send lost when the choice lands after the fill (the check rows show it); `lab/demo-metrics/fill.sh` passes the removed `--metrics`; the address beats a kept no. Next: unit tests, mutants, a probe of the kept no.
+Done 2026-12-06 01:49 UTC. Nothing to resume; TELEMETRY-ONE-STEP-FIX is due.
 
 ## Result
+
+Blind review of `abc59e2c7..133924314` (8 commits, 40 files) against its brief. **One blocker, one owner point, three minors.**
+
+**B1, a report lost: the send at the fill races the kept choice.** `sendFilled` runs at the first progress with `fillMs` and sends only if telemetry is on then (`visit.filled` set either way); a person's kept *Send* is applied only in `askOnce`, after the first picture and the host's `GET /visit-report`. When the fill ends first the fill's send is never made, though telemetry is on for the rest of the visit, and a tab killed while visible then loses the delivery's times, which is the one end that send exists for. *Measured*: 2 of 4 visits with a kept *Send* sent nothing while visible (fills of 142 to 208 ms; `probe-1206.txt`); the check's own *Send* pressed after the fill shows it too (1 line, at the hide). The ADR says "if on by then", so it is written down but not what the brief asked for. About three lines in `sending()`. Not a regression: the parent sent only at the hide.
+
+**M2, the owner's: the address sends over a kept *no*.** *Measured* 3 of 3: a kept *Don't send* plus `?telemetry=1` sent at the fill and at the hide, `by: address`. That is how it was designed (ADR §8: "the kept choice neither read nor changed"), and the box is ticked and the panel shown. But the list's *telemetry* box carries `?telemetry=1` into every link (`withExtras`), and a shared link carries it too, so a person who said no can be sent from without pressing anything. **Recommended**: a kept *no* wins over the address. Automated runs use fresh profiles (the check's address visit is a fresh context), so they lose nothing.
+
+**Minors.** m1: `lab/demo-metrics/fill.sh`'s *M* arm still passes `--metrics`, which `check.mjs` now ignores without a word, so that arm silently times no panel. m2: `controller.js`, the new `kindOf` sits between the overlay's doc comment and `about`, leaving two doc comments stacked. m3: `docs/lines/client.md`, the phone's list entry still says the boxes turn on `?metrics=1`. m4, no change: in an address visit, unticking the box keeps a device-wide *no* (and re-ticking keeps *Send*), as the ADR says.
+
+**Checked and holding.** The brief's four points: (1) sent without a word: none found besides M2; the endpoint is relative, so it is the page's own host only. (2) Lost: B1; the rest are as ADR §8 states (killed while visible after the fill, refused beacon). (3) The never-list against a real line: no address, URL, certificate hash, series name, UA string or renderer string; the new fields (`by`, `fillFrames`, `allViewableMs`, `allExactMs`, `decodeMs` by kind) identify nothing. (4) Old names: gone from the product, except the receiver's wire names (kept on purpose, ADR §8), m1 and m3. `kindOf` covers every decode route (`av1-webcodecs`, `av1-dav1d`, `htj2k`, `htj2k-level`). *Re-run*: unit tests green; `lab/visit-report/mut.sh` 11/11 killed; `check.mjs` 45/45 (`check-1206.txt`). Not re-run: the gate, the timing, the page's mutants. *Fixtures*: one 4-core cloud container, headless Chromium, nginx 1.24, loopback, 24 grey 16-bit HTJ2K frames. No phone, no real link, no Firefox or WebKit.
+
+**For the owner, in plain words.** Telemetry is now one switch, and it works as described, with one gap and one question for you. The gap: a report is also meant to go out when the series finishes loading, so a tab that is killed while on screen still leaves its loading times. But a person who said *Send* on an earlier visit gets the switch turned on only after the page has asked the server, and on a short series the loading has already finished by then, so that early report is skipped (it happened in half of my tries). The fix is small and is queued. The question: today, a link with `?telemetry=1` sends a report even from a browser whose person once pressed *Don't send*. The screen shows the panel, but nothing asks. I recommend that a kept *Don't send* wins over the address. Test runs start from clean browsers and would not notice.

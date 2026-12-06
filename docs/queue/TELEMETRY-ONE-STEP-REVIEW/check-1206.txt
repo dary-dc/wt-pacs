@@ -1,0 +1,49 @@
+# lab/visit-report/check.mjs re-run by TELEMETRY-ONE-STEP-REVIEW, 2026-12-06 ~01:47 UTC, at 133924314; same host as probe-1206.txt
+ok: a host that keeps reports asks, once the first picture is up
+ok: the toggle waits for the choice
+ok: unchosen, a visit sends nothing: 0 lines
+ok: unchosen, the next visit asks again
+ok: chosen: the question goes, the toggle shows send on
+ok: sent once on leaving: 1 lines
+ok: the line is its time and the report: at,report
+ok: the report counts the visit: {"received":24,"exact":24,"inexact":0,"unchecked":0,"routes":{"htj2k":24}}
+ok: times, the view's counts and the device: first 117 ms, first exact 117 ms, fill 191 ms, view {"at":7705,"held":24,"window":24,"decodedAhead":23,"cached":0,"cachedAhead":0,"fromCache":24,"downloadMs":null,"decodeMs":{"view":null,"level":null,"exact":2.7647806803385415},"paintMs":18.85500000003958,"bytes":0,"rttMs":null,"packetsLost":null,"packetsSent":null}
+ok: every slice viewable at 191 ms, exact at 191 ms; decode by kind {"view":null,"level":null,"exact":2.7647806803385415}
+ok: the line holds no 127.0.0.1
+ok: the line holds no grey
+ok: the line holds no 106da887077decd837de0d5f
+ok: the line holds no https://127.0.0.1:38442/
+ok: the line holds no HeadlessChrome
+ok: the line holds no SwiftShader
+a report's line: 1051 bytes
+ok: the choice is remembered on the device
+ok: the button saves the visit's report, indented: telemetry-53e66bfa-191b-4952-ba42-84dd69a1c465.json
+ok: turned off, nothing more is sent: 0 lines
+ok: no report request reaches the address-keeping log: 
+ok: a body over 4 KiB is refused
+ok: and not kept
+ok: a POST from another site's page is refused and not kept
+ok: an opaque Origin is refused
+ok: a body holding a control byte is not kept
+ok: a body that is not a report is not kept
+ok: a report from the page's own origin with quotes and backslashes stays one line, escaped
+ok: the largest report the receiver keeps is kept
+ok: and its line is at most twice the cap: 8228 bytes
+ok: a GET offers and keeps nothing
+ok: a schema the page never wrote is not kept
+ok: a schema 1 report, from a page loaded before the step, is kept
+ok: a burst from one address is cut: 0 of 40 kept
+ok: a burst from 60 addresses is cut by the host's rate: 23 of 120 kept
+ok: 30 s later, 30 more from new addresses: 3 kept, the host's 6 a minute
+the worst case a day, derived: 6 lines a minute of 8228 bytes, 71.1 MB
+ok: ?telemetry=1: no question, the panel shown, the toggle on
+ok: sent once as the fill ended, the page still visible: 1 lines
+ok: the fill's report has the delivery's times: fill 220 ms, every slice viewable 220 ms, exact 220 ms
+ok: the panel shows the counts it sends
+ok: and once more at the hide
+ok: the address kept no choice: the next visit without it asks
+ok: and shows no panel
+ok: a host without VISIT_REPORTS answers 404
+ok: and its page shows no choice
+ok: the button saves the report all the same
+telemetry check: ok
