@@ -67,6 +67,9 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
   Its third fix (`docs/queue/EXACT-SWAP-DESIGN-FIX-3.md`, 12-06, `claude/us-element` `9680dcee0`, text only): E7 covers the page's
   own load before it starts and opens on the frame under the hand; the element path loads at an open, a reopen and after a decode
   error, never on a reconnect; E6 acts on a seek only while paused; the end names the last frame. EXACT-SWAP-DESIGN-FIX-3-REVIEW next.
+  Its third fix's blind review (`docs/queue/EXACT-SWAP-DESIGN-FIX-3-REVIEW.md`, 12-06): B4, M8, M9, M11 closed, the quotes verbatim;
+  M10 not: a seek from outside the page while paused can show the cover with the slice from before a play (blocker B5, one draw and
+  one guard); endOfStream, a removed buffer and a hidden tab open no hole; EXACT-SWAP-DESIGN-FIX-4 carries it.
   Who writes the fragments (FMP4-WT, `claude/us-element` `bb5c22ce0`, headless, one clip): the client, provisional; its blind review
   found no blocker, three corrections owed to the evidence (`docs/queue/FMP4-WT-REVIEW.md`).
 
