@@ -1,10 +1,10 @@
 state: done
-started: 2026-12-06 17:18 UTC
-heartbeat: 2026-12-06 17:52 UTC
+started: 2026-12-06 17:11 UTC
+heartbeat: 2026-12-06 17:16 UTC
 by: JNuP78af
 outputs: claude/preview-vs-preview 83c7fbe66 (§13 of docs/client/evidence/preview-vs-preview.md corrected in place, §13.6 amended; lab/resolution-preview/ceiling.py with the pixel basis; preview-run/ceiling.txt regenerated; docs/lines/client.md); nothing built, no PR, nothing merged
 ## Resume
-Done 2026-12-06 17:52 UTC. Nothing to resume. PREVIEW-BY-LINK-FIX-REVIEW is next (a session that wrote none of PREVIEW-BY-LINK, its review or this fix).
+Done 2026-12-06 17:16 UTC. Nothing to resume. PREVIEW-BY-LINK-FIX-REVIEW is next (a session that wrote none of PREVIEW-BY-LINK, its review or this fix).
 ## What changed, per finding
 * **B1** (§13.3, §13.6). Sources fetched here, quoted verbatim: the WICG draft (sha256 `0e287090317b`, the same pin) gives `rtt`
   the same exclusion as `downlink` ("excluding connections made to private address space [[!RFC1918]]") and, for both, "In
