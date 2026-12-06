@@ -37,8 +37,8 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   every slice was first viewable and first exact, and the decode time by kind. Removed: `?metrics=1`, `pollMetrics`, `pollReport`, the
   one decode mean. Checked: unit tests, 11 new mutants killed (`lab/visit-report/mut.sh`), the telemetry check 45 of 45 through nginx
   (`lab/visit-report/rows/check-1206-telemetry.txt`; one cloud host, headless Chromium, loopback, 24 grey frames: no phone, no real
-  link). Not timed against its parent: the panel's poll was a tie before, the report's poll moved from 5 s to 1 s (owed). What a send
-  at a hide misses: [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md) §8.
+  link). Timed against its parent interleaved, 24 rounds: a tie (`lab/visit-report/rows/fill-1206-telemetry.*`; a fill under 0.4 s
+  sees one poll at most, the address's arm untimed). Gate --quick green. What a send at a hide misses: [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md) §8.
 
 * **The phone's screen, corrected with a hand on the phone** (2026-12-04, `claude/list-phone` on
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
