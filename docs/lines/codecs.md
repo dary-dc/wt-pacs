@@ -22,7 +22,7 @@ measured, and every result names its fixtures.
   level 5.x, not promised on Android; comes back 8-bit and unchecked; the decode-rate gain is declared, not decoded. Reviewed
   2026-12-06: the bytes cell re-run bit-identical; one blocker (§20.3's ×4–×40 set one software decoder's time against the
   chip's whole rate), fixed the same day: on frames a second, three software decoders' 17–25 against the declared 32–234, ×1.3
-  to ×14 (*derived*); hardware latency not known; §20.5's cell predicts rate and latency apart. Its fix's review is owed. Owed also: the phone cell of §20.5 (needs a 10-bit form writer in the clip probe; local, the phone).
+  to ×14 (*derived*); hardware latency not known; §20.5's cell predicts rate and latency apart. The fix reviewed 2026-12-06 with no blocker (arithmetic re-derived, the 256 × 256 probe read as one decode at a time); owed before the phone cell runs: its latency prediction read against the same cell's `prefer-software` arm at depth 1, not the 122–178 ms timed with three decoders busy. Owed also: the phone cell of §20.5 (needs a 10-bit form writer in the clip probe; local, the phone).
 * **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
   [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
   paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no
