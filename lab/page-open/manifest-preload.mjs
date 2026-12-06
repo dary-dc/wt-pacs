@@ -8,7 +8,7 @@
  *   BUILD=... NODE_PATH=$(npm root -g) node lab/page-open/manifest-preload.mjs ROUNDS
  *
  * RTTS=40,80,160; RELAY_CPU=N, each relay alone on core N; ROWS=FILE keeps every visit; MUTANT=1 serves the preload
- * without `crossorigin`, which fetch() cannot use, so it must tie. PYTHON names an interpreter with ingest/requirements.txt.
+ * without `crossorigin`, which fetch() cannot use; AA=1 serves both arms today's page, which must tie. PYTHON names an interpreter with ingest/requirements.txt.
  */
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
@@ -90,7 +90,7 @@ await new Promise((r) => collector.listen(0, "127.0.0.1", r));
 const POST = `http://127.0.0.1:${collector.address().port}/`;
 
 // Each arm its own copy of client/, aged, as every file a visit fetches must be (README §); they differ in index.html's preload alone.
-const PRELOAD = `<link rel="preload" href="/client/decode/wasm/build/manifest.sha256" as="fetch"${process.env.MUTANT ? "" : " crossorigin"}>`;
+const PRELOAD = process.env.AA ? "" : `<link rel="preload" href="/client/decode/wasm/build/manifest.sha256" as="fetch"${process.env.MUTANT ? "" : " crossorigin"}>`;
 for (const arm of ARMS) {
   const site = path.join(T, `site-${arm}`);
   fs.mkdirSync(site);
@@ -220,7 +220,7 @@ function slope(of, key) {
   const my = pts.reduce((s, [, y]) => s + y, 0) / pts.length;
   return pts.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0) / pts.reduce((s, [x]) => s + (x - mx) ** 2, 0);
 }
-console.log(`${process.env.MUTANT ? "MUTANT (the preload without crossorigin) " : ""}rounds ${ROUNDS}, rtts ${RTTS}, ${voided} visits VOID, ${failed} failed`);
+console.log(`${process.env.AA ? "A/A (both arms today's page) " : process.env.MUTANT ? "MUTANT (the preload without crossorigin) " : ""}rounds ${ROUNDS}, rtts ${RTTS}, ${voided} visits VOID, ${failed} failed`);
 for (const visit of ["cold", "second"]) {
   const of = (arm) => rows.filter((r) => r.visit === visit && r.arm === arm);
   console.log(`${visit} visit: manifest entries a page, median today ${median(of("today").map((r) => r.manifests))}, preload ${median(of("preload").map((r) => r.manifests))}`);

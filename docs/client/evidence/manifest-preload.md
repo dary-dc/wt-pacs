@@ -6,7 +6,7 @@ whose digests pin the decoder's glue and WASM. The fetch starts only when `viewe
 manifest from its HTML, does the dial, and frame 0 after it, come a round trip sooner? Left open by the dial before
 the pair's measurement (`claude/work-ledger:docs/queue/DIAL-BEFORE-PAIR-MEASURE.md`, m1: "the manifest is fetched
 with the pair once viewer.js runs […]; it still precedes the dial (~2 round trips on this host). A manifest preload
-(theory) would save more"). Asked by `claude/work-ledger:docs/queue-2026-11-30.md`, row MANIFEST-PRELOAD, 2026-12-06.
+(theory) would save more"). Asked by the work ledger's queue of 2026-11-30, 2026-12-06.
 
 ## 1. Where the manifest sits today (*read from the code*, `claude/release-2026-12-07` `972b5fe3b`)
 
@@ -80,4 +80,33 @@ BUILD=<ingest/tools.sh build> PYTHON=<interpreter with ingest/requirements.txt> 
 
 ## 4. Results
 
-Not run yet.
+**Run 1, 2026-12-06 14:27–14:33 UTC, `f02a92a84`**, a 4-core cloud container, the relay on core 3, Chromium on 0–2,
+nothing else running; 12 rounds as registered. 6 of 72 visits `VOID`, 0 failed; 10, 9 and 11 rounds paired at 40, 80
+and 160 ms. *Measured*, ms from the viewer document's navigation start:
+
+| visit | milestone | slope today | slope preload | today − preload, paired median at 40 / 80 / 160 ms | preload earlier |
+| --- | --- | --- | --- | --- | --- |
+| cold | the dial's start | 2.98 rt | 2.02 rt | 55.5 / 94.8 / 174.1 | 30 of 30 paired rounds |
+| cold | frame 0's last byte | 9.15 rt | 8.18 rt | 49.8 / 93.3 / 180.1 | 29 of 30 |
+| cold | frame 0 painted | 9.22 rt | 8.10 rt | 47.8 / 89.4 / 173.6 | 27 of 30 |
+| second | the dial's start | 1.01 rt | 1.02 rt | 4.5 / 6.8 / 1.5 | 24 of 30 |
+| second | frame 0's last byte | 5.35 rt | 5.25 rt | 2.2 / 3.1 / 8.0 | 22 of 30 |
+| second | frame 0 painted | 5.36 rt | 5.21 rt | 2.0 / 6.2 / 5.1 | 17 of 30 |
+
+The page's resource timing lists the manifest once in both arms: the preloaded response was the one `fetch()` used.
+Rows: [`manifest-preload-1206.jsonl`](../../../lab/page-open/rows/manifest-preload-1206.jsonl), summary
+[`.txt`](../../../lab/page-open/rows/manifest-preload-1206.txt).
+
+**The mutant, 2026-12-06 14:34–14:39 UTC** (`MUTANT=1`, the preload without `crossorigin`, 8 rounds; 0 of 48 `VOID`,
+8 paired at each delay): it **did not tie**, as registered it must. Cold, it saved as much as the real preload (slopes
+3.07 against 1.97 to the dial, 9.27 against 8.26 to the last byte, 9.13 against 8.37 to the paint; earlier in 23 of 24
+rounds), while its page listed the manifest **twice**, the preload unused and `fetch()` asking again; the second visit
+tied. So the mutant removed the preload's match, not its early start: *derived*, the unmatched preload's response still
+lands in the HTTP cache, heuristically fresh (the copy is aged two hours), and the later `fetch()` reads it there
+without a round trip. The control was ill-chosen; it shows that `crossorigin` saves a second request here, not a round
+trip. Rows: [`-mutant.jsonl`](../../../lab/page-open/rows/manifest-preload-1206-mutant.jsonl),
+[`.txt`](../../../lab/page-open/rows/manifest-preload-1206-mutant.txt).
+
+**Run 2, registered here after the mutant and before it ran: an A/A.** `AA=1` serves both arms today's page (the
+preload arm's copy gains an empty line), 8 rounds, the same cell otherwise. It must tie on every milestone by the rule;
+if it does, the two `server` blocks favour neither arm and run 1's saving is the page's difference, the early request.
