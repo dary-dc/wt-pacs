@@ -83,7 +83,7 @@ worker's `ledger`, `check` (it imports the module a URL names), `cine`, `settle`
 *Corrected 2026-12-06 (API-V0-OPTIONS-REVIEW, B1). Was*: "the page calls […] `strip`, `close` and reads `current`", and
 "`valueAt` has no caller outside the controller's tests and the lab's check".
 
-**What the probes found** (`claude/delete-lab-hooks`, `docs/client/evidence/lab-hooks.md` there): `tick` goes with nothing
+**What the probes found** (`claude/delete-lab-hooks` `b8e35c57b`, `docs/client/evidence/lab-hooks.md` there): `tick` goes with nothing
 broken; `lab`, `ledger`, `check` and the worker's half are **the viewer check's only channel** into the view worker: deleting
 them fails the gate's behaviour check (`view.check is not a function`) (measured).
 
@@ -120,7 +120,7 @@ The URL's product switches: `?series`, `?delivery=view|exact|level`, `?fill=0`, 
   `startOnNeed`, `recycleAtBytes`, `decoderWorker`, `pixels`) accepted only from the levers. Removes the silent copy. Cost: one list to keep
   true, and a test per refusal.
 * **The URL switches**: `?fill=0` (on demand) stays: it beats the default on single-frame volumes under loss and the
-  head-first re-check did not recover that (measured, `claude/modes-one` `docs/client/evidence/one-mode.md`, one cloud host,
+  head-first re-check did not recover that (measured, `claude/modes-one` `6de386331` `docs/client/evidence/one-mode.md`, one cloud host,
   software decode). `?window=v0` stays off by default (the same run: worse on `g1` reading, ties on `g8`) and **stays
   built** until the ask bound (`docs/client/evidence/ask-during-a-fill.md` on `claude/ask-bound`) and the window's kept part
   are decided: removing it now would remove the only built candidate for that question. `?delivery=` and `?client=` are
@@ -131,9 +131,9 @@ The URL's product switches: `?series`, `?delivery=view|exact|level`, `?fill=0`, 
 ## 6 · D4, the exact path: A or C
 
 **A** (today): the exact series on a downloader and a WebTransport session of its own (`View.connectExact`). **C**: the exact
-frame on the view's session, ranked first (`docs/queue/EXACT-PATH-OPTIONS/page.md` on `claude/work-ledger`, §1-2).
+frame on the view's session, ranked first (`docs/queue/EXACT-PATH-OPTIONS/page.md` on `claude/work-ledger` `7aaf5d1b5`, §1-2).
 
-**Evidence** (`claude/exact-race-run` `lab/exact-race/README.md`; one 4-core cloud host, headless Chromium, the userspace
+**Evidence** (`claude/exact-race-run` `6941f78f6` `lab/exact-race/README.md`; one 4-core cloud host, headless Chromium, the userspace
 relay, `dbts_b1` with its view at Q 8 G 1; no phone, no ultrasound clip, no second exact series), press to *Lossless*,
 median, C against A at their best (measured):
 
