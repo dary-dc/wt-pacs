@@ -115,7 +115,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   the WebSocket or the race is enabled waits on a field failure rate. [`transport-conclusions.md`](transport-conclusions.md) §9 item 10.
 * **A handover:** Chromium's WebTransport client does not migrate (source read, no phone tried; no vendor or standard
   document says otherwise, [`evidence/connection-migration.md`](evidence/connection-migration.md)), so every handover
-  is a cold re-dial. *Decides:* a device reading. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
+  is a cold re-dial. *Decides:* a device reading, the phone cell written and dry-run
+  ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
 * **Named only:** the stream shape under BBR; a thousand stalled sessions and admission at accept; a PING after a
   frame's tail; multipath and the native stack ([`transport-conclusions.md`](transport-conclusions.md) §9 items 7, 9,
   11; [`../native/quic.md`](../native/quic.md) §5).

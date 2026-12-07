@@ -96,3 +96,76 @@ change (tracker).
 Not covered: any device, any shipping Safari's behaviour, Chromium after 159, Firefox's tracker after 2025-04. **What would
 change it**: a vendor document or a release note naming WebTransport and migration; a migration symbol in
 `dedicated_web_transport_http3_client.cc`; a phone reading across a Wi-Fi to mobile change.
+
+## 5. The phone cell: Wi-Fi to mobile data and back under a live session
+
+*Pre-registered 2026-12-07 by the queue row that built the tool, before any phone run; the run is local (the owner's
+phone and an internet-reachable host) and belongs to the phone round's card.*
+
+**The question.** When Chrome on an Android phone leaves Wi-Fi for mobile data in the middle of a series, does the
+WebTransport session **move** (the server sees the same session at a new client address), **die** and get re-dialled
+by the downloader, or neither; and how long does the reader wait at the switch.
+
+**Theory** (from §2, *source code*, and not a device result). Chromium's WebTransport client opens its socket once and
+has no migration path, so the session should **die**: the reader waits until the downloader notices (its 3 s stall,
+or Chromium's own close, 6.55 s with data owed, [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Session survival),
+then a cold dial on mobile data. Back on Wi-Fi the re-dialled session rides mobile data until Android tears that
+network down; whether it dies a second time then is not predicted here (Android's linger is not sourced). A `moved`
+round refutes the theory for this phone and this Chrome.
+
+**The instrument.**
+
+* The server, built with `--features telemetry`, writes one path row per session every `WTPACS_PATH_TELEMETRY_MS`,
+  each with `remote` (the client's address as quinn sees it now) and `unix_ms` (wall clock). quinn 0.11 exposes no
+  connection ID and no migration event, so **a move is one session with two `remote`s**. The product's log is
+  unchanged.
+* The page, [`../../../lab/session-survival/index.html`](../../../lab/session-survival/index.html)`?pace=MS`, asks for
+  frame 0, 1, … one every MS ms, a reader stepping through, and keeps each ask's time and arrival. Two arms,
+  interleaved, order rotated a round: `built` (the downloader as shipped) and `patient` (silence waited 30 s, so a
+  session that would move has the time to; a `built` death beside a `patient` move would mean the re-dial cost the move).
+* [`../../../lab/session-survival/handover.py`](../../../lab/session-survival/handover.py) `run` opens the page in
+  Chrome on the phone over adb, switches Wi-Fi off at 8 s and on at 20 s (`cmd wifi set-wifi-enabled`), stamps each
+  switch on the page's clock, and writes a row a round; `summary` joins the rows with the server's path rows by wall
+  clock, a session counted in the round that opened it, and prints a verdict a round: `moved`, `died` (a re-dial),
+  `kept` (one address, no re-dial: the switch never reached the session), or `void` (unfinished, or the round
+  started off Wi-Fi). The wait is the longest ask from 2 s before the switch on, beside the median wait before it.
+
+**Commands** (the laptop with the phone on USB, debugging on, mobile data on; the host reachable from both networks):
+
+```bash
+# the host: the series, its UDP port open; the cert's cert_sha256 is in the client/dev-transport.json this writes
+server/scripts/gen_dev_cert.sh
+WTPACS_PATH_TELEMETRY=1 WTPACS_PATH_TELEMETRY_MS=200 WTPACS_PATH_TELEMETRY_PATH=path.jsonl \
+  cargo run --release -p series-server --features telemetry -- --port 4433 --series <series>.sbnd \
+  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem
+# the laptop: the page over USB, so it is localhost (a secure context); the session goes over the air to the host
+echo '{"wt_url": "https://<host>:4433/", "cert_sha256": "<the host's cert_sha256>"}' > client/dev-transport.json
+python3 server/dev-server.py --port 8792 &
+adb reverse tcp:8792 tcp:8792
+python3 lab/session-survival/handover.py run --base http://localhost:8792 --out handover.jsonl \
+  --rounds 4 --fill <the series' frames> --pace <60000 / frames>
+scp <host>:path.jsonl . && python3 lab/session-survival/handover.py summary handover.jsonl path.jsonl
+```
+
+Eight rounds (four an arm) cost about 12 minutes. The phone and the host keep their clocks by network time; the join
+needs them within a round's margin (seconds), not milliseconds.
+
+**Dry run** (2026-12-07, *measured*, the tool's check, not the question's answer): one cloud host, headless Chromium,
+the real server through `link_impair.py`; a synthetic 40-frame series of 100 KB frames, 20 Mbit, one ask every 250 ms;
+[`../../../lab/session-survival/handover_dry.sh`](../../../lab/session-survival/handover_dry.sh) 3 rounds, rows in
+[`../../../lab/session-survival/rows/dry-2026-12-07/`](../../../lab/session-survival/rows/dry-2026-12-07/).
+
+| the relay's event | built | patient | the server's rows |
+| --- | --- | --- | --- |
+| two rebinds, at 3 s and 6 s (a new client port each) | 3 of 3 `moved`, no re-dial, longest wait 44–47 ms | 3 of 3 `moved`, 44–47 ms | each session at 3 addresses |
+| a cut at 3 s (the path lost for good) | 3 of 3 `died`, re-dial at 6 447–6 454 ms | 3 of 3 `died`, 6 445–6 450 ms | the dead half sampled 30 s more, to the idle timeout |
+
+So the tool tells the three outcomes apart on one host. The phone's answer needs the phone: nothing here moves a
+real interface, and Chrome on loopback is not Chrome on Android. `handover.py run`'s adb half (the tab, the Wi-Fi
+switch) has not run on a phone; its first round on one is its check.
+
+**A finding on the way** (*measured*, the dry run above; mechanism from source). At a reading pace the downloader's
+3 s stall never fires: each ask stamps `issuedAt` (`client/transport/downloader.js`, `ask()`), and the stall measures
+silence from the later of the last byte and the last ask, so a reader asking every 250 ms keeps the silence under
+3 s. Both arms re-dialled at Chromium's own close, 6.45 s after the cut, not at 3 s. In a fill (no new asks) the stall
+fires at 3 016 ms (ARCHITECTURE §Detection by the bytes). Not fixed here; the cell measures what a reader gets today.

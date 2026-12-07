@@ -16,6 +16,12 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **The handover cell** (MIGRATION-PHONE-CELL, 2026-12-07, `claude/migration-official`, PR 507's branch): does a
+  WebTransport session move or die when the phone leaves Wi-Fi; the protocol, `lab/session-survival/handover.py` and
+  its dry run in [`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §5.
+  Owed: the phone run (local: the phone and a host), on PHONE-ROUND-PREP's card; the review. Found on the way: at a
+  reading pace the downloader's 3 s stall never fires (§5, *A finding on the way*), not queued.
+
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
