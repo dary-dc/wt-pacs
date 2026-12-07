@@ -1,0 +1,4 @@
+{"round": 0, "arm": "built", "outcome": "died", "sessions": 2, "moved_sessions": [0], "redials": 1, "failed": 0, "wait_before_ms": 44, "longest_wait_ms": 6508}
+{"round": 0, "arm": "patient", "outcome": "died", "sessions": 2, "moved_sessions": [2], "redials": 1, "failed": 0, "wait_before_ms": 44, "longest_wait_ms": 6519}
+{"round": 1, "arm": "patient", "outcome": "died", "sessions": 2, "moved_sessions": [4], "redials": 1, "failed": 0, "wait_before_ms": 44, "longest_wait_ms": 6510}
+{"round": 1, "arm": "built", "outcome": "died", "sessions": 2, "moved_sessions": [6], "redials": 1, "failed": 0, "wait_before_ms": 44, "longest_wait_ms": 6512}
