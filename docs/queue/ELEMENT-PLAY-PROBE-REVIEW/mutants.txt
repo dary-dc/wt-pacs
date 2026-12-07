@@ -1,0 +1,21 @@
+# phone_play.py mutated in place, phone_play_test.py run against each, 2026-12-07 at e399057fc
+## the probe's 12 (reader-mutants.txt)
+drop counter ignored	killed, 1 claims fail
+total not checked	killed, 1 claims fail
+budget not checked	killed, 1 claims fail
+9 of 10 read as 10 of 10	killed, 1 claims fail
+software allowed	killed, 1 claims fail
+per frame by total, drops counted shown	killed, 1 claims fail
+A/A as the mean W - W	killed, 1 claims fail
+tie without abs	killed, 1 claims fail
+F pairs one E open	killed, 1 claims fail
+M sign flipped	killed, 1 claims fail
+M A/A only from E	killed, 1 claims fail
+PSS after from the peak	killed, 1 claims fail
+## the review's own
+hardware verdict ignores the log	killed, 1 claims fail
+a stall counted clean	killed, 1 claims fail
+E period bound ignored	killed, 1 claims fail
+delay claim without spreads	SURVIVED, 0 claims fail
+idle claim inverted	SURVIVED, 0 claims fail
+drop claim always true	SURVIVED, 0 claims fail
