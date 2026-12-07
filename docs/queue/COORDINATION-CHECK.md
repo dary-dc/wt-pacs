@@ -325,3 +325,11 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * Running: none (LATER-PASS and PR-TIDY belong to closed queues). Due now: EXACT-SWAP-COMPARE-FIX-REVIEW, WINDOW-SIZE-TRADE-FIX-REVIEW, RANGE-10BIT-COSTS-FIX; MIGRATION-PHONE-CELL-FIX and DECODED-CACHE-PROTOCOL-2-FIX from 04:00.
 * At risk: PHONE-ROUND-PREP (latest 12-08 02:00) waits on four fix loops; they are due from now, its window from 07:30, so not moved. CANDIDATES-STATE and DISCARDED-RECORD wait on EXACT-SWAP-COMPARE-FIX-REVIEW. QG-MODALITY-MEASURE (latest 12-07 23:00) still needs the coordinator's reading of the survey. PAINT-EDGE-ROW-REVIEW's F1, UDP-PORT-REACH's review and PR 505's and 506's stale base remain the coordinator's call. HEAD-FIRST-AGAINST-P blocked on the cine cell's source.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-07 05:55 UTC
+* Done since 03:55: EXACT-SWAP-COMPARE-FIX-REVIEW and WINDOW-SIZE-TRADE-FIX-REVIEW (no blocker); RANGE-10BIT-COSTS-FIX and DECODED-CACHE-PROTOCOL-2-FIX, each with its review (no blocker); MIGRATION-PHONE-CELL-FIX with its review (B3; FIX-2 and its review appended beside it).
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any after its closing word; `-12-08` not yet cut. No new PR since 507; its head moved to `e6d88a1b9` (MIGRATION-PHONE-CELL-FIX-2), whose review is queued.
+* Ready: PRs 493 and 494 wait for the owner's "merge #493" and "merge #494"; 503, 504 and 507 for the owner's word. For RELEASE-V0-GATHER (12-08): as at 03:55; `claude/migration-official` once MIGRATION-PHONE-CELL-FIX-2-REVIEW closes.
+* Running: MIGRATION-PHONE-CELL-FIX-2 (heartbeat 05:42, gate running); not stalled. Due from 07:30: TILES-REUSE, CANDIDATES-STATE (its needs now done), then DISCARDED-RECORD; PHONE-ROUND-PREP waits only on MIGRATION-PHONE-CELL-FIX-2-REVIEW.
+* At risk: QG-MODALITY-MEASURE (latest 12-07 23:00) still needs the coordinator's reading of the survey. PAINT-EDGE-ROW-REVIEW's F1, UDP-PORT-REACH's review and PR 505's and 506's stale base remain the coordinator's call. HEAD-FIRST-AGAINST-P blocked on the cine cell's source.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
