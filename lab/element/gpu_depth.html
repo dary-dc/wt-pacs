@@ -1,0 +1,152 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>WebGPU external texture depth</title>
+<script type="module">
+// docs/design/us-element.md §2 item 3: how many of a ramp's levels a VideoFrame keeps through importExternalTexture.
+const q = new URLSearchParams(location.search);
+const RATE = 32, FRAMES = Number(q.get("frames") ?? 4), depth = Number(q.get("depth")), levels = 2 ** depth;
+
+function ivf(bytes) {
+  const view = new DataView(bytes), frames = [];
+  for (let at = view.getUint16(6, true); at < bytes.byteLength;) {
+    const size = view.getUint32(at, true);
+    frames.push(new Uint8Array(bytes, at + 12, size));
+    at += 12 + size;
+  }
+  return frames;
+}
+
+let device;
+const LOAD = (w) => `
+  @group(0) @binding(0) var src: texture_external;
+  @group(0) @binding(1) var dst: texture_storage_2d<rgba32float, write>;
+  @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) {
+    if (id.x < ${w}u) { textureStore(dst, vec2u(id.x, 0u), textureLoad(src, vec2u(id.x, 0u))); }
+  }`;
+const SAMPLE = (w, h) => `
+  @group(0) @binding(0) var src: texture_external;
+  @group(0) @binding(1) var near: sampler;
+  @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+    return vec4f(select(-1.0, 3.0, i == 1u), select(-1.0, 3.0, i == 2u), 0.0, 1.0);
+  }
+  @fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
+    return textureSampleBaseClampToEdge(src, near, vec2f(p.x / ${w}.0, p.y / ${h}.0));
+  }`;
+
+// Row 0 of a w × 1 rgba32float texture, as [r, g, b] a pixel.
+async function readRow(texture, w) {
+  const buffer = device.createBuffer({ size: 16 * w, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+  const enc = device.createCommandEncoder();
+  enc.copyTextureToBuffer({ texture }, { buffer, bytesPerRow: 16 * w }, [w, 1]);
+  device.queue.submit([enc.finish()]);
+  await buffer.mapAsync(GPUMapMode.READ);
+  const px = new Float32Array(buffer.getMappedRange().slice(0));
+  buffer.destroy();
+  return Array.from({ length: w }, (_, x) => [px[4 * x], px[4 * x + 1], px[4 * x + 2]]);
+}
+
+async function gpuRead(f, how) {
+  const w = f.displayWidth, h = f.displayHeight;
+  device.pushErrorScope("validation");
+  const external = device.importExternalTexture({ source: f });
+  const target = device.createTexture({ size: [w, 1], format: "rgba32float",
+    usage: GPUTextureUsage.COPY_SRC | (how === "load" ? GPUTextureUsage.STORAGE_BINDING : GPUTextureUsage.RENDER_ATTACHMENT) });
+  const enc = device.createCommandEncoder();
+  if (how === "load") {
+    const pipeline = device.createComputePipeline({ layout: "auto", compute: { module: device.createShaderModule({ code: LOAD(w) }) } });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0),
+      entries: [{ binding: 0, resource: external }, { binding: 1, resource: target.createView() }] });
+    const pass = enc.beginComputePass();
+    pass.setPipeline(pipeline);
+    pass.setBindGroup(0, group);
+    pass.dispatchWorkgroups(Math.ceil(w / 64));
+    pass.end();
+  } else {
+    const module = device.createShaderModule({ code: SAMPLE(w, h) });
+    const pipeline = device.createRenderPipeline({ layout: "auto", vertex: { module }, fragment: { module, targets: [{ format: "rgba32float" }] } });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0),
+      entries: [{ binding: 0, resource: external }, { binding: 1, resource: device.createSampler({ magFilter: "nearest", minFilter: "nearest" }) }] });
+    const pass = enc.beginRenderPass({ colorAttachments: [{ view: target.createView(), loadOp: "clear", storeOp: "store", clearValue: [-1, -1, -1, -1] }] });
+    pass.setPipeline(pipeline);
+    pass.setBindGroup(0, group);
+    pass.draw(3);
+    pass.end();
+  }
+  device.queue.submit([enc.finish()]);
+  const rgb = await readRow(target, w);
+  target.destroy();
+  const error = await device.popErrorScope();
+  if (error) throw new Error(`validation: ${error.message}`);
+  return rgb;
+}
+
+async function planes(f) {
+  const bytes = new Uint8Array(f.allocationSize());
+  const layout = await f.copyTo(bytes);
+  if (!/^I4/.test(f.format)) return null;
+  const deep = f.format.includes("P10"), x = f.displayWidth;
+  const y = deep ? new Uint16Array(bytes.buffer, layout[0].offset, x) : bytes.subarray(layout[0].offset, layout[0].offset + x);
+  return Array.from(y, (v) => { const r = v / (levels - 1); return [r, r, r]; });
+}
+
+// The level each pixel of frame k holds is (x + k) mod levels (drawn_clips.py); score in that level's order.
+function score(rgb, k) {
+  const byLevel = Array.from({ length: levels }, (_, v) => rgb[(v - k + levels) % levels]);
+  if (q.get("mutate") === "1") byLevel[levels / 2] = byLevel[levels / 2 - 1];
+  const red = byLevel.map((p) => p[0]), codes = red.map((r) => r * (levels - 1));
+  let steps = 0, falls = 0;
+  for (let v = 1; v < levels; v++) { steps += red[v] !== red[v - 1]; falls += red[v] < red[v - 1]; }
+  return {
+    distinct: new Set(red).size,
+    steps,
+    falls,
+    exact: codes.filter((c, v) => Math.round(c) === v).length,
+    worstCodes: Math.max(...codes.map((c, v) => Math.abs(c - v))),
+    grey: byLevel.every(([r, g, b]) => Math.abs(r - g) < 1e-6 && Math.abs(r - b) < 1e-6),
+    first: red[0], last: red[levels - 1],
+    of: levels,
+  };
+}
+
+async function run() {
+  const row = { clip: q.get("clip"), depth, accel: q.get("accel"), round: Number(q.get("round")), seq: Number(q.get("seq")),
+    mutate: q.get("mutate") === "1", startMs: Date.now(), userAgent: navigator.userAgent, reads: [] };
+  const adapter = await navigator.gpu?.requestAdapter();
+  row.adapter = adapter ? { ...Object.fromEntries(["vendor", "architecture", "device", "description"].map((k) => [k, adapter.info[k]])),
+    fallback: adapter.info.isFallbackAdapter } : null;
+  device = await adapter?.requestDevice();
+  const chunks = ivf(await (await fetch(`${row.clip}.ivf`)).arrayBuffer()).slice(0, FRAMES);
+  const config = { codec: `av01.0.04M.${depth === 8 ? "08" : "10"}`, hardwareAcceleration: row.accel };
+  row.supported = (await VideoDecoder.isConfigSupported(config)).supported;
+  const frames = [];
+  let wake = () => {};
+  const d = new VideoDecoder({ output: (f) => { frames.push(f); wake(); }, error: (e) => { row.decodeError = String(e); wake(); } });
+  d.configure(config);
+  chunks.forEach((data, i) => d.decode(new EncodedVideoChunk({ type: i ? "delta" : "key", timestamp: i * 1e6 / RATE, data })));
+  const flushed = d.flush().catch((e) => { row.decodeError ??= String(e); });
+  for (let k = 0; k < chunks.length && !row.decodeError; k++) {
+    while (!frames.length && !row.decodeError) await new Promise((ok) => { wake = ok; });
+    const f = frames.shift();
+    if (!f) break;
+    const at = { k, format: f.format, colorSpace: f.colorSpace.toJSON(), width: f.displayWidth, height: f.displayHeight };
+    for (const how of ["planes", "load", "sample"]) {
+      try {
+        if (how !== "planes" && !device) { row.reads.push({ ...at, how, skipped: "no WebGPU adapter" }); continue; }
+        const rgb = how === "planes" ? await planes(f) : await gpuRead(f, how);
+        row.reads.push(rgb ? { ...at, how, ...score(rgb, k) } : { ...at, how, skipped: `copyTo gives ${f.format}, not planes` });
+      } catch (e) {
+        row.reads.push({ ...at, how, error: String(e) });
+      }
+    }
+    f.close();
+  }
+  await flushed;
+  frames.forEach((f) => f.close());
+  if (d.state !== "closed") d.close();
+  row.endMs = Date.now();
+  await fetch("/row", { method: "POST", body: JSON.stringify(row) });
+  document.title = "done";
+}
+run().catch((e) => fetch("/row", { method: "POST", body: JSON.stringify({ clip: q.get("clip"), accel: q.get("accel"), seq: Number(q.get("seq")),
+  round: Number(q.get("round")), error: String(e), reads: [] }) }));
+</script>
