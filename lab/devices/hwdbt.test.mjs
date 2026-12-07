@@ -90,6 +90,10 @@ claim(base.summary.exact[sw].checked === ROUNDS * 2 * 2 * slices && base.summary
 const depth = base.summary.depth.filter((d) => d.arm === sw);
 claim(depth.length === ROUNDS * 2 * 2 && depth.every((d) => d.levels > 1 && d.windows.wide.vsExact && d.windows.narrow.greys > 1),
   "software: each latency run reads its depth slice's levels and both windows' greys");
+// The texture's levels are the view's luma through an 8-bit path (§21.1): within half its step (2.0 codes) and half a code.
+const vsView = depth.map((d) => d.vsView);
+claim(vsView.length && vsView.every((v) => Math.abs(v.meanSigned) < 0.15 && v.largest < 2.5),
+  `software: the depth read is the view's luma, mean signed Δ ${vsView.map((v) => v.meanSigned.toFixed(2)).join(", ")}, largest ${Math.max(...vsView.map((v) => v.largest)).toFixed(2)}`);
 claim(decodes.filter((r) => r.arm === ARMS[0]).every((r) => r.error || r.output >= 0 || r.fps > 0),
   "hardware: each run either decodes or records its error, and the runs go on");
 

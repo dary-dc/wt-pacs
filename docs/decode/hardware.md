@@ -1606,12 +1606,21 @@ like; it says nothing about a phone or a hardware decoder.
 | --- | --- | --- | --- |
 | `fixed` | 20 ms held in every `output` callback | latency `output` +19.9 ms (`full`), +20.5 ms (`crop`); every mutated fill at most 37.8 slices a second, and the one fill above 50 unmutated (`crop` `fill3`) fell | yes |
 | `grey` | one grey added after our window | the wide window's mean Δ against the exact slice +1.00 | yes |
+| scale (2026-12-07) | `* 1024` for `* 1023` in the depth read | against the view's luma: mean signed Δ −0.06 → +0.06 (`full`), −0.13 → +0.11 (`crop`); largest 2.19 → 3.00 | yes, since 2026-12-07 |
 
 The `fixed` mutant's first claim on the fill read "one decoder's fill gives fewer slices a second" and failed in the first dry
-run (`full` `fill1` +0.18 slices a second, M): a rate is its slowest stage's, and 20 ms on the page thread is under dav1d's 89 ms a
-slice there, so it hides; the claim now reads the cap of 50 slices a second it sets. The test was itself mutated: with the
+run (`full` `fill1` +0.18 slices a second, M): a rate is its slowest stage's, and 20 ms held on the page thread caps a fill at
+50 slices a second, above `full` `fill1`'s 11.2, so it hides (worded rate against rate 2026-12-07); the claim now reads the cap of 50 slices a second it sets. The test was itself mutated: with the
 `grey` nudge ignored in the window pass (the uniform set to 0), its claim failed: "the wide window's mean Δ against the exact
 slice moves 0.00" (2 rounds, M; `hwdbt.js` restored after).
+
+*Added 2026-12-07 (row DBT-HW-TRY-FIX, the review's blocker):* the scale mutant passed all 14 claims, so nothing held the depth
+read that §23.1's depth row is judged on. A 15th claim reads each software latency run's texture against the view's luma: mean
+signed Δ under 0.15 and largest under 2.5 codes, half the 8-bit path's step (1 023 / 255 / 2 = 2.0, T) and half a code. Its first
+bound, largest under 3, killed the mutant at 3.00 exactly, too thin, and was tightened before the as-written run. As written
+(same units, rebuilt byte for byte, 2 rounds, M): 15 of 15 pass, mean signed Δ −0.06 and −0.13, largest 2.19; the mutant, twice:
+the claim fails, everything else passes. Outputs in [`hardware-dbt/fix-2026-12-07/`](hardware-dbt/fix-2026-12-07/). The bound
+is the software path's on SwiftShader; it holds no hardware frame, whose depth the phone run reads.
 
 **Fixtures and limits.** One DBT volume of one dataset (`dbts_b1`, system B), 12 of its 50 slices, Q 8, G 1 only (the
 product's view also runs G 8, not here); one container's CPU, a software GL; 3 rounds. Nothing here is a phone's number.
