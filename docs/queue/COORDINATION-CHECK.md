@@ -357,3 +357,11 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * Running: none; no cloud row due. The rows left are local (the phone, a host, an Apple device), held or blocked, plus RELEASE-V0-GATHER and its review from 12-08 12:00.
 * At risk: QG-MODALITY-MEASURE (latest 12-07 23:00) still needs the coordinator's reading of the survey. PAINT-EDGE-ROW-REVIEW's F1, UDP-PORT-REACH's review and PR 505's and 506's stale base remain the coordinator's call. HEAD-FIRST-AGAINST-P blocked on the cine cell's source. Both queue files close 12-09 23:59; no successor listed yet.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-07 13:55 UTC
+* Done since 11:55: the coordinator accepted QG-MODALITY-SURVEY and released QG-MODALITY-MEASURE (latest now 12-08 03:30); PAINT-EDGE-ROW-REVIEW's F1 ruled not a blocker. UDP-PORT-REACH-REVIEW (B1, B2) and its FIX (done 13:45); SNAPPED-QUAD (adopted on its branch, SwiftShader only, GPU cells owed locally; draft PR 508 into `claude/paint-edge-row`, as its brief allows).
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any after its closing word; `-12-08` not yet cut. New PR 508 only; no other open PR's head moved since 11:55.
+* Ready: PRs 493 and 494 wait for the owner's "merge #493" and "merge #494"; 503, 504 and 507 for the owner's word. For RELEASE-V0-GATHER (12-08 12:00): as at 11:55.
+* Running: QG-MODALITY-MEASURE (heartbeat 13:33, DBT cells coding); not stalled. Due now: UDP-PORT-REACH-FIX-REVIEW, SNAPPED-QUAD-REVIEW.
+* At risk: QG-MODALITY-MEASURE's timed rows and its review must fit before 12-08 03:30 and 12:00. PR 505's and 506's stale base remain the coordinator's call; PR 508 sits on 506. HEAD-FIRST-AGAINST-P blocked on the cine cell's source. Both queue files close 12-09 23:59; no successor listed yet.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
