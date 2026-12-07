@@ -1,7 +1,26 @@
-state: started
+state: done
 started: 2026-12-07 06:06 UTC
-heartbeat: 2026-12-07 06:06 UTC
+heartbeat: 2026-12-07 06:09 UTC
 by: en2nFRYX
-outputs: findings in this file (pending)
+outputs: this file (findings); claude/migration-official 265ba3a7b (docs/lines/codecs.md, one line). Read: claude/migration-official 536947ad4..e6d88a1b9. No merge, no PR, no product change, no phone run.
 ## Resume
-Claimed 2026-12-07 06:06 UTC. Next: read the brief, review claude/migration-official 536947ad4..e6d88a1b9 (handover.py verdict(), its tests, connection-migration.md §5).
+Done 2026-12-07 06:09 UTC. Nothing to resume. Next: PHONE-ROUND-PREP may count this review done with no blocker open.
+## Findings
+Reviewed `claude/migration-official` 536947ad4..e6d88a1b9 whole (handover.py, handover_test.py, handover_dry.sh, connection-migration.md §5, the codecs line) against the brief and `MIGRATION-PHONE-CELL-FIX-REVIEW.md`.
+
+**B3 closed.** A change's span is `[switch - CLOCK_SLACK_MS, next - CLOCK_SLACK_MS)`, the waits' shape; the spans tile from the first switch's start to infinity, and `unclaimed_moves` takes exactly the changes before it (`t < at[0] - CLOCK_SLACK_MS`), so after the round's `ended` filter no change is dropped. The skewed-clock test (`a_fast_move_with_the_phones_clock_ahead_is_the_switchs`: switch 3 600, move 3 400) **fails on the parent** (`['kept', 'kept']`); the unclaimed and slack-edge tests error there (no key). 17 tests pass on e6d88a1b9. §5's margin is right (*derived*, checked): the phone may lead the host by 2 s plus the move's own time, or lag it by 12 s - 2 s - the move's time; the *Was* is quoted and dated. n2-n5 closed (n5: `mkdir -p "$OUT"`).
+
+**Mutants** (29, `python3 -B` from a clean `__pycache__`; script in this review's notes below): the earlier review's 14 classes re-expressed on this code, its three n-survivors, and twelve on the fix (the slack's sign, 0, 1 000 and 3 000, the unclaimed filter's bound, edge, emptiness and order, re-dials given the slack, the session join). **26 killed, 3 survived**: a re-dial exactly at a switch's stamp (`<` at the start, `<=` at the end; FIX-2 named both) and **the precedence** (`"moved" if moved else "died" if redials`), below.
+
+**m1 (no blocker; introduced by the fix): nothing tests any more that a re-dial beats a move at the same switch.** `a_redial_is_a_death_even_if_the_old_session_moved_first` puts the move at 4 000 and the re-dial at 4 500 against switches at 3 600 and 6 000. With the 2 s slack the move at 4 000 is now the return's (`[4 000, inf)`), so the first switch has a re-dial and no move and reads `died` whatever the precedence; the test passes with the precedence flipped. On the parent (536947ad4) the same mutant fails that test. FIX-2 moved the 5 000 and 4 000 fixtures of two other tests to 3 800 but not this one, and its report ("13 of 16 killed", survivors named without this one) does not show it. Fix: the move at 3 800 (checked: the precedence mutant then fails, the clean code passes). The code is right, so the cell's readings are right; only the guard is gone. One number, owed by whoever next touches `handover_test.py`.
+**n1**: the wait span's start edge (`<=` to `<`) survives too (FIX-2 named it). **n2**: §5's "a gap past 2 s means the round's moves are not to be trusted" holds for the phone ahead; a phone behind by up to ~10 s is still covered (its own derivation two lines up). Words only. **n3** (method): a mutant run that writes the module and re-imports it within one second can reuse stale bytecode when a mutant keeps the source's size (the precedence swap does), so its verdicts can be another mutant's; run with `-B` and no `__pycache__`. My first pass hit exactly this and read the precedence as killed.
+
+**Dry run, re-read from its rows** (*measured* 2026-12-07 by MIGRATION-PHONE-CELL-FIX-REVIEW and -FIX-2; summary rerun here with e6d88a1b9's `handover.py`): `rows/dry-2026-12-07-fix/`: rebind, rebind `moved, moved` x2 (waits 44-49 ms); cut `died` x2 (6 500 ms); **rebind then cut `moved, died` x2** (44-45 ms, then 6 510-6 515 ms); `unclaimed_moves` empty in every round. `docs/queue/MIGRATION-PHONE-CELL-FIX-REVIEW/`'s rows read the same (`moved, died`, 45 then 6 509 ms). The dry run's switches are 3 s apart, so its moves sit in the shifted spans with room.
+
+Fixtures and limits: unit fixtures, constructed rows, and the two dry runs' rows (one cloud host, loopback, one clock, headless Chromium 158, synthetic 40 frames of 100 KB); no phone, no real clock skew, no real interface. Gate not rerun: this review changes no code (FIX-2's `--quick` was green on e6d88a1b9); `scripts/comment_budget.sh` passes on it.
+## Result
+No blocker; the fix loop ends here. PHONE-ROUND-PREP's need on this row is met.
+1. B3 closed: a move is matched to a switch with the waits' 2 s slack, and a move no switch claims is printed. The skewed-clock test fails on the parent; 26 of 29 mutants killed.
+2. m1 (no blocker): the fix's slack moved one test's move into the next switch, so the rule "a re-dial beats a move at one switch" is no longer guarded; one number (4 000 to 3 800) restores it. Owed.
+3. The dry run still reads `moved` then `died` for a rebind then a cut, with nothing unclaimed.
+For the owner: the scorecard for "does a WebTransport session survive the phone leaving Wi-Fi" now tolerates the phone's clock running up to two seconds ahead of the server's, and prints any move it cannot place instead of hiding it. That closes the last blocker before the phone round. One small gap: the fix shifted a test's timing so that a rule it guarded (if the page had to reconnect, the switch counts as a death even when the server also saw the address move) is no longer checked. The scorecard's code still applies the rule correctly; only the safety net is missing, and putting it back is a one-number change. Nothing in the product changed and nothing needs your decision.
