@@ -12,7 +12,7 @@ the base abc59e2c7 listed (a rename each). Two stale names found (docs/ARCHITECT
 gate --quick running on e6071d06c in a worktree (nginx from apt, wasm-pack, the WASM client built, the vendor fetched, series-server built).
 Next: lab/visit-report/check.mjs (B1's lines), then the Result. If this session ends: re-run both from a fresh checkout of e6071d06c.
 2026-12-07 17:20 UTC: first gate run stopped at ingest/coded-frames/merge_test.py for a missing python module (the container's, not the branch's); re-run with PYTHON=.venv/bin/python (ingest/requirements.txt). The telemetry logic in viewer.js and controller.js reads identical to 9e3e25166 but for the merged lines. Next: the gate's end, then check.mjs and the fix review's probe (kept Send, 4 visits at 24 frames) on the tip.
-2026-12-07 18:05 UTC: gate --quick OK on e6071d06c (58 steps, 713 s); check.mjs 48 of 48; the fix review's probe 4 of 4. Done; nothing left to resume.
+2026-12-07 17:35 UTC: gate --quick OK on e6071d06c (58 steps, 713 s); check.mjs 48 of 48; the fix review's probe 4 of 4. Done; nothing left to resume.
 ## Result
 
 Blind review of `claude/telemetry-one-step-v0` at `e6071d06c` (merge `88a5965f0` and four commits after it) against `claude/release-v0`
