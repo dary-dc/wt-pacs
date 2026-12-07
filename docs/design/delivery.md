@@ -75,6 +75,8 @@ don't want for now" (the owner, 12-01). So this release keeps V by default and t
 
 **Open.** Every crossover is from one phone and a stand-in, on relays; eight predictions (P1–P8) wait for real
 links (link profiles §7). The level's decode is unmeasured on any device. The deploy image serves no level series.
+What the level path would give a later tile or zoom path, and what removing it costs (theory): [`../htj2k-tiles.md`](../htj2k-tiles.md)
+§Beyond the preview.
 
 **If the end must be lossless, why not always send the exact series?** Because on
 a slow link it is 4.6–14.6× the bytes of the view (**derived**, `dbts_b1` to `dbts_a1`): at LTE's 27–85 Mbit/s the

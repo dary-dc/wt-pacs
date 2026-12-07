@@ -1131,6 +1131,84 @@ Both need Layout 1, a store-format change.
 **For the owner:** whether Layout 1 waits for A1, which decides whether D+T3's gain is the strips'. Whether an exact
 level picture may be shown before the frame (D+L★), and in what words. Whether P1–P3 join the next phone run.
 
+## Beyond the preview: what the level machinery could serve (2026-12-07)
+
+*Theory only; nothing built or run. The question: before any removal of the resolution preview's path
+([`design/delivery.md`](design/delivery.md) §1, `?delivery=level`), what could the same machinery serve beyond the
+half-size preview: large DBT and other large frames, a zoom into a region, the owner's 2026-10-10 rule (above 12 bits,
+the fitting resolution plus tiles, [`adr/resolution-fitting-for-large-frames.md`](adr/resolution-fitting-for-large-frames.md) §8)?
+And what would a removal cost that work? Sources [S3], [S5]–[S7], read 2026-12-07, quoted verbatim; code read at `main`
+`ab2cc0fb0`.*
+
+**What exists today** (read from the code):
+
+| part | the level path has | a tile or region path has |
+| --- | --- | --- |
+| store | `.sbnd` version 1, one entry an index position, no layout field (`common/series-bundle/src/format.rs`); a level series is a second bundle, entry *i* < F the prefix, F + *i* the rest (`scripts/level-series.mjs`) | nothing: [`disk-layout/target.md`](disk-layout/target.md)'s Layout 1 (3 strips × 3 bands, band-major) and its version-2 header are proposed, not built |
+| server | serves entries by index; knows nothing of levels | the same: a tile or band is one more entry, no server change (target.md) |
+| downloader | keeps each prefix for the session and joins its rest to it before the decode | nothing; the join is the shape bands 0..*b* of one tile would take |
+| decoder | `decodeLevel(L)`: OpenJPH's `restrict_input_resolution(L, L)` in the product build | nothing: OpenJPH decodes whole rows, no region (§5 above, [S4]); a region is one tile codestream each, or precincts spliced with empty packets (*unverified* on OpenJPH) |
+| controller, store | a coarse picture shown, then replaced by its whole, keyed by entry | nothing; the same replace rule is what a coarse fit then a finer zoom needs |
+| page | `levelOn`: the level where the frame shrinks onto the canvas by 2^*L* or more (`viewer/pair.js`) | nothing; the fit at the smallest level still ≥ the screen is the rule's first half |
+| painter | one texture a frame, whatever its size (`paint/paint-worker.js`) | nothing; a region needs a tile placed at its offset in the frame's texture (*theory*) |
+
+So **the level path is Layout 1's band axis with one tile and one band boundary**; the tile axis does not exist anywhere.
+Its product code is about 270 changed lines (decoder 13, downloader 34, controller 69, store 13, `pair.js` 23,
+`viewer.js` 44, `screen.js` 3, `level-series.mjs` 70; *measured*, `git diff --stat` of PR 474's merge `2a0d571bb`, tests
+and lab tools not counted).
+
+**What a zoom could save** (*derived*, on the assumption that a frame's level-0 bytes spread evenly over its area,
+which a breast image with background does not meet). `dbts_b1`, 2560 × 3328, at 1:1 on an upright phone canvas
+1080 × 2100 device pixels: the view covers 0.27 of the frame. With 256 × 256 regions at level 0 (10 × 13 of them), a
+window touches 5–6 × 9–10, 45–60 of 130, so 0.35–0.46 of the level-0 increment. After a level-1 fit (0.27 of the frame's
+bytes already held) the zoom fetches 0.73 × (0.35–0.46) = **0.25–0.34 of the frame**, against **0.73** for the whole rest.
+The decode saving is *unverified*: spliced precincts still run the inverse wavelet over every row; separate tile
+codestreams decode only the tiles asked. So the zoom fetches about a third of the frame instead of three quarters, on
+this phone and on a desktop canvas alike (1920 × 1080, 0.24 of the frame); the gain grows with the frame, so the large raw
+projections and FFDM For Processing (up to 3328 × 4096, ADR §8.1) are where it pays, and none of those is a target today.
+
+**Prior art, quoted.**
+
+* **DICOMweb Retrieve Frames** names whole frames only: "{frames} a comma-separated list of Frame numbers, in ascending
+  order, contained within an Instance" [S5, 10.1]; its HTJ2K media type is `image/jphc` [S5, 8.7.3.3.2]. No region
+  parameter applies to it (our reading of [S5]).
+* **DICOMweb rendered retrieval** has a region, but rendered: "The "viewport" parameter specifies a rectangular region of
+  the source image(s) or video to be cropped, and a rectangular region corresponding to the size of the user agent's
+  viewport to which the cropped image or video should be scaled" [S5, 8.3.5.1.3]; "Rendered Media Types are usually
+  consumer format Media Types" [S5, 8.7.4]. A server-rendered, scaled crop is not the exact samples, so it cannot be the
+  exact frame here (*derived*); it is the shape of a preview, not of a lossless region.
+* **JPIP** is DICOM's lossless route to a level or a region: "a JPIP request for a 200 by 200 pixel rendition of the entire
+  image can be constructed …"; "Each Frame is accessible as a separate JPIP code stream" [S3, 8.4.1]. Its region and
+  precinct requests are in ISO/IEC 15444-9, not read; it needs a stateful JPIP server, which ours is not.
+* **Whole slide imaging** stores the pyramid and the tiles as frames: "TILED_FULL Tiled image in which each Frame
+  represents a single tile and the positions of the tiles are implicitly defined" [S6, C.7.6.17]; a VOLUME image "may be
+  used for each layer of a Multi-Resolution Pyramid" [S6, C.8.12.4]. This is Layout 1's idea in the standard's words:
+  tiles as entries, positions by arithmetic, levels as separate sets.
+* **IIIF Image API** (web image servers): "The region parameter defines the rectangular portion of the underlying image
+  content to be returned"; a server may list "a set of image regions that have a consistent height and width, over a
+  series of resolutions, that can be stitched together visually" [S7]. The same grid-by-level shape, served as static
+  files where the tiles are precomputed [S7].
+
+Every one of these keeps levels and tiles as **addressable units the server hands out whole**, as Layout 1 does; none
+asks the server to cut a codestream at request time but JPIP.
+
+**What a tile path would need**, beyond what the level path already has: a version-2 bundle with Layout 1 and an ingest
+that re-encodes the series in tiles (a tile cannot be cut from today's whole-frame codestream, target.md §Migration);
+the controller asking the tiles in view on a zoom; the painter placing a tile in the frame's texture; a digest per tile
+(target.md); and a measurement, since the zoom's gain above rests on an evenness assumption. HTJ2K-VERDICT's owed
+runs A1 and P1–P3 (§Verdict above) still stand first.
+
+**What removing the level path would cost such work** (*derived* from the table): the decoder's `decodeLevel`, the
+downloader's join, the replace-by-entry rule, the fit rule, and the ingest's exactness check of a prefix at its level,
+about 270 lines with their tests, all of which Layout 1 would rebuild in a more general form (bands × tiles). Nothing in
+the tile axis is lost, because none exists. So a removal costs a later tile path its first half, small in lines and
+already measured exact; the larger work, the tiled store and the region decode, is owed either way. If the level path
+goes, its commit names this section so a tile path restores it from history.
+
+**Scope.** The fixtures are the three timed DBT volumes of §Verdict, only `dbts_b1` with a level to gain on an upright
+phone; no FFDM For Processing, no raw projections, no CR or DX over 12 bits in the lab (ADR §8.1); every byte figure
+here is *derived* from those, every decode claim *theory*.
+
 ## Sources
 
 Read 2026-11-09; quotations are verbatim, with the PDF's symbols restored where text extraction lost them (≤).
@@ -1140,10 +1218,13 @@ Read 2026-11-09; quotations are verbatim, with the PDF's symbols restored where 
 * **[S2]** Rec. ITU-T T.814 (06/2019) | ISO/IEC 15444-15:2019, *High-throughput JPEG 2000*, itu.int, PDF sha256
   `3480bb5f636d9a0bd654ecd31d6c756c0ec5667fe767acfb2b6771de9ddc3542`.
 * **[S3]** DICOM PS3.5 2026d, *Data Structures and Encoding*, dicom.nema.org (`current`), §8.2.14, §8.4.1, §10.18,
-  A.11, A.12. ISO/IEC 15444-9 (JPIP) is cited through it and was not read.
+  A.11, A.12; §8.4.1 re-read in the 2026e edition on 2026-12-07. ISO/IEC 15444-9 (JPIP) is cited through it and was not read.
 * **[S4]** OpenJPH tag 0.31.0 (`c68064d0`), github.com/aous72/OpenJPH: `src/apps/ojph_compress/ojph_compress.cpp`,
   `src/core/openjph/ojph_codestream.h`, `src/core/codestream/ojph_codestream_local.cpp`, `docs/status.md`; and, read
   2026-11-11 for §Improve, `src/core/codestream/ojph_tile.cpp` and `src/core/codestream/ojph_params.cpp`.
+* **[S5]** DICOM PS3.18 2026e, *Web Services*, dicom.nema.org (`current`), §8.3.5.1.3, §8.7.3.3.2, §8.7.4, §10.1.
+* **[S6]** DICOM PS3.3 2026e, *Information Object Definitions*, dicom.nema.org (`current`), C.7.6.17, C.8.12.4.
+* **[S7]** IIIF Image API 3.0, iiif.io/api/image/3.0, §4.1 (Region) and §5.4 (Tiles).
 
 Repository evidence is cited where it is used: [`decode/README.md`](decode/README.md),
 [`adr/resolution-fitting-for-large-frames.md`](adr/resolution-fitting-for-large-frames.md),

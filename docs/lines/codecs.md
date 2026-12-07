@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-07 (TILES-REUSE); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -16,6 +16,11 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **What the level machinery could serve beyond the preview** (TILES-REUSE, 2026-12-07, `claude/tiles-reuse` from `main`,
+  theory, nothing built): `docs/htj2k-tiles.md` §Beyond the preview. The level path is Layout 1's band axis with one tile;
+  no tile axis exists anywhere. Removing it costs a later tile path about 270 changed lines it would rebuild; a 1:1 zoom on
+  `dbts_b1` would fetch about a third of the frame instead of three quarters (*derived*, evenness assumed). Review owed:
+  TILES-REUSE-REVIEW.
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
