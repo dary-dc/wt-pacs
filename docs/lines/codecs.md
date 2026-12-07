@@ -68,7 +68,7 @@ measured, and every result names its fixtures.
   ramp):* twice the memory a decoded frame, ~13 % more decode time, +88 % copy in Chromium, paint a tie; every level kept only by
   our own read of the planes (where 8-bit full is exact already); the browsers' own drawing leaves 232 levels (Chromium) and 220
   (Firefox, as 8-bit limited); a phone's hardware frames come back as RGB or opaque, so the phone cell decides there (§6).
-  *Reviewed 2026-12-07 (RANGE-10BIT-COSTS-REVIEW):* the "~13 % more decode time" is inside the A/A's spread in Chromium (three
+  *Reviewed 2026-12-07:* the "~13 % more decode time" is inside the A/A's spread in Chromium (three
   rounds at 0-3 %), not shown; memory, copy, upload and the levels hold; its fix is owed.
   *2026-12-06 (the browser-drawn paths, measured, headless Chromium 158, software decode, SwiftShader, grey ramps of every 8- and
   10-bit level):* the 2D canvas, WebGL2 `texImage2D` (8-bit and float textures) and the paused video drawn to a canvas keep 8-bit
