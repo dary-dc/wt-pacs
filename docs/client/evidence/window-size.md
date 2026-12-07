@@ -30,10 +30,12 @@ A step back of d slices from the reader at c:
   group at G > 1 (mean (G + 1)/2: 4.5 at G = 8, 8.5 at G = 16). t on that host 227–252 ms; on the round's phone 48–173 ms a frame
   (*measured*, `docs/design/delivery.md` §2, one phone, two measures).
 
-So the tail behind, in frames, is the whole trade: **a step back within it costs a paint, past it 1 decode at G = 1 and up to G
-decodes at G > 1** (*derived*). At the phone's ~134 ms a decode (*measured*, one phone), a step past the tail waits ~0.15 s at
+At G = 1 the tail behind is 7 frames at W 15 and 3 or 4 at W 8 (*derived*: `wantFrom`'s order with the store's farthest-first
+eviction, which drops a frame behind before one ahead at the same distance). So the tail behind, in frames, is the whole trade: **a step back within it costs a paint, past it 1 decode at G = 1 and up to G
+decodes at G > 1** (*derived*). At the phone's ~134 ms a decode (*measured*, one phone; `claude/window-v1` `docs/design/window.md` §The experiences, today
+and proposed), a step past the tail waits ~0.15 s at
 G = 1, ~0.6 s on average at G = 8 and ~1.2 s at G = 16, up to 1.1 s and 2.2 s (*derived*). A scroll back at a pace p stalls where
-the decoders' rate falls under p; at G = 1 three decoders decode ~22 a second on that phone (*measured*), over the 9.4 a second
+the decoders' rate falls under p; at G = 1 three decoders decode ~22 a second on that phone (*measured*, the same page), over the 9.4 a second
 of a reader (*derived*, the window's rules), so at G = 1 the tail matters for single steps and bursts, not for a steady scroll
 (*theory*); at G > 1 every group entered backwards costs its whole decode before its last frame shows.
 
@@ -85,15 +87,30 @@ as 8 GB, `MemTotal` 7 242 452 kB = 6.9 GiB, *measured*) still reads 8. Firefox a
   available (`docs/queue/ROUND2-MEMORY-READ.md` item 5). Those loads held a 256 MiB window of shared buffers no collection
   freed; the store's own bytes were a small share (item 3). A load holding the whole 852 MB series sat at ~1.5 GB (item 2).
   No renderer was lost while the store held 852 MB of frames (*measured*, cell 3, 32 pairs).
+* **The kills' mechanism** (*derived from code*, the frame count not recorded; ROUND2-MEMORY-READ item 3): "the cine plays the
+  series for 10 s idle and 10 s busy, so a window under the series slides and each frame outside it is fetched and decoded into a
+  new `SharedArrayBuffer`; V8 counts a shared backing store as 0 external memory [...], so frames the window drops wait for a
+  collection nothing triggers." The 1.5 GB above is a load that held the whole series and never slid: **no sliding window has
+  been measured without a kill or a pile-up on a phone.**
+* **`main` has since changed that mechanism** (*read in code*, `ab2cc0fb0`): `client/decode/frame-buffer.js`, "A decoded frame's
+  memory: an `ArrayBuffer` the decoder transfers, or under the lab's `pixels: "shared"` a `SharedArrayBuffer`"; `docs/client/design.md`:
+  "*2026-12-03*: on `claude/memory-churn` transferred frames are the default and `pixels: "shared"` the lab's old arm". On a cloud host
+  this held (*measured*, `navigation-memory.md` §7.1, headless Chromium, W 15 of `dbts_b1` sliding under a 90 s cine, 3 rounds):
+  transferred frames, 884–901 decodes, peaked at 848–1 002 MiB of renderer PSS, against 5 036–9 141 MiB with shared frames.
+  **Not measured on a phone**, nor at a window of 512 MiB or 1 GiB.
 
 ### 1.6 · The rule to test (theory, provisional)
 
 **Budget = deviceMemory × 128 MiB, at least 256 MiB, at most 1 GiB; 256 MiB where the browser reads nothing**, in whole
-groups, the tail behind the reader at least one group. That is: 4 and 6 GB phones 512 MiB, 8 and 12 GB phones 1 GiB, desktops
+groups. That is: 4 and 6 GB phones 512 MiB, 8 and 12 GB phones 1 GiB, desktops
 1 GiB, Firefox and Safari 256 MiB. Why these numbers: 1 GiB is under a sixth of the measured phone's RAM and under the 1.5 GB a
 whole-series load reached there without a kill; 128 MiB a GB keeps a 4 GB phone at an eighth (*theory*, not measured on a 4 or
-6 GB phone). What it gives up on a larger series: §1.2's wait on every step past the tail, never a frame fetched twice (the
-store keeps it) and never a kill (*theory*). §3 measures the latency side on a cloud host.
+6 GB phone). What it gives up on a larger series: §1.2's wait on every step past the tail and never a frame fetched twice (the
+store keeps it). That it never gets the tab killed is **theory, not measured for a sliding window**: it rests on transferred
+buffers being collected (§1.5), and the only phone kills seen came from a sliding window of shared buffers. A tail behind the
+reader of at least one group at G > 1 would be a **second change**, in `nearestGroups`, which after a forward walk keeps the
+reader's group and the one ahead (*read in code*, `controller.js` `nearestGroups`, `toward`); it is not part of the rule
+measured here. §3 measures the latency side on a cloud host.
 
 ## 2 · Protocol, pre-registered 2026-12-07 by the session that runs it, before any row
 
@@ -152,7 +169,9 @@ Median [p10 p90], 6 visits a cell. *Held*: the step's frame was decoded before t
 
 **The A/A**: |ratio − 1| of the step back's medians 0.098 (G 1), 0.115 (G 8), 0.036 (G 16): tolerance ±0.10, ±0.115, ±0.10.
 **Comparisons against today's W 15**: W 30 and 50 differ at G 1 (×0.095, ×0.072) and G 8 (×0.053, ×0.060); W 8 does not
-(×0.98 at G 1, ×1.11 at G 8, inside ±0.115). The scroll's stalls at G 8 are too few to compare by the rule (the A/A's own
+(×0.98 at G 1, ×1.11 at G 8, inside ±0.115), **by construction, not as a finding**: at G 1 the step back of 10 lies past both
+W 8's tail (3 or 4) and W 15's (7), so both cost one decode; at G 8 the store's two-group floor makes W 8 and W 15 the same
+16 frames (§1.1). The cell cannot tell W 8 from W 15. The scroll's stalls at G 8 are too few to compare by the rule (the A/A's own
 median is 0 against W 15's 1); what the rows show is that W ≥ 30 had none in 24 passes and W ≤ 15 had 0 to 3 a pass, 0.03 to
 0.34 s in all.
 
@@ -174,6 +193,23 @@ beside the waits the renderer's PSS and RSS by its process id at the end of the 
 (`CDP=`, `HOST=`, the store cleared each visit), owed by the row that prepares the next phone round. What only the phone can say:
 the decode's share on its decoder (the 0.15–1.2 s of §1.2), and whether 1 GiB of frames held stays clear of the kills of §1.5.
 
+W 63 holds the whole of `dbts_b1` (852 MB), so nothing slides: a pass says nothing of a window that slides, the case of §1.5's
+kills and of the rule on any series larger than its budget. So the cell adds a **sliding arm, pre-registered 2026-12-07 before any
+phone row** (WINDOW-SIZE-TRADE-FIX):
+
+* **S-transfer**: G 1, W 30 (511 MB) on `dbts_b1`, the product's default (transferred `ArrayBuffer`s); after the fill, scroll
+  0 → 49 → 0 at 10 steps a second, 10 passes (about 100 s), so each one-way pass lets go of and decodes again about 20 frames.
+  Renderer PSS and RSS + swap by its pid at the end of every pass and 5 s after `about:blank`; frames decoded after the fill and
+  bytes allocated by `frameBuffer` per pass; `navigator.deviceMemory`; logcat kept whole and
+  `adb shell dumpsys activity exit-info com.android.chrome` read after the arm. 2 visits, each in a fresh renderer.
+* **S-shared**, the positive control: the same with `pixels: "shared"`, 1 visit, last in the cell (it may get the renderer killed).
+* **Prediction** (*theory*): S-transfer flat, its last pass's RSS + swap within 10 % of its first pass's and under the 1.5 GB of a
+  whole-series load, no renderer lost; S-shared growing pass after pass, as cell M did. **Refuted** if S-transfer grows more than
+  10 % from pass 1 to pass 10 or loses its renderer: then the transferred buffers do not free the slide, and the rule's 1 GiB on a
+  series larger than it is unsafe until the leak is found. If S-shared does not grow, the cell cannot see the mechanism and says so.
+* **Not testable here**: the 1 GiB budget itself sliding needs a series over 63 frames of `dbts_b1`'s size; no such fixture is in
+  the lab. Owed with the next fixture (a 145-plane volume, §1.3).
+
 ## 5 · Verdict and its scope
 
 *Measured on one cloud host, one 50-slice DBT volume, software decode; theory past that.*
@@ -183,14 +219,21 @@ the decode's share on its decoder (the 0.15–1.2 s of §1.2), and whether 1 GiB
   second in its group) against 22–29 ms held. Size matters only as the tail it buys: W frames hold about W/2 behind at G 1, and
   whole groups at G > 1.
 * Today's 256 MiB (W 15 on `dbts_b1`) holds 7 behind; doubling it (W 30, 511 MB) held every step back of 10 and every scroll at
-  10 a second with no stall at G 1 and G 8; halving it (W 8) changed nothing measurable at G 1 or G 8 (G 8's floor of two groups
-  holds 16 anyway).
+  10 a second with no stall at G 1 and G 8; the cell **could not tell W 8 from W 15**: the step back of 10 lies past both tails at G 1, and at G 8 the floor of two
+  groups makes them one store of 16. By §1.2 (*derived*, not measured), a step back of 4 to 7 slices at G 1 is a paint at W 15
+  (~25 ms) and a decode at W 8 (~300 ms on this host, ~0.15 s at the phone's 134 ms): halving the window is not free.
+  (*Corrected 2026-12-07*, WINDOW-SIZE-TRADE-FIX, B1. *Was*: "halving it (W 8) changed nothing measurable at G 1 or G 8 (G 8's
+  floor of two groups holds 16 anyway).")
 * **The rule, provisional until the phone's cell**: budget = `navigator.deviceMemory` × 128 MiB, at least 256 MiB, at most 1 GiB;
   256 MiB where it reads nothing (Firefox, Safari). On `dbts_b1`: 4 and 6 GB phones 512 MiB (31 frames, a tail of 15, what W 30
   measured), 8 and 12 GB phones and desktops 1 GiB (63 frames: the whole 50). On a 145-plane GE volume 1 GiB holds 78 planes, a
-  tail of ~38; what it gives up past the tail is §1.2's wait per step, never a second download (the store keeps every frame) and,
-  by theory, never a kill. Nothing built: a product change would be `memoryWindow` reading `deviceMemory`, a one-line rule with
-  its interleaved timing against its parent and the phone's memory cell before it ships.
+  tail of ~38; what it gives up past the tail is §1.2's wait per step and never a second download (the store keeps every frame). "Never
+  a kill" is *theory, not measured for a sliding window*: round 2's kills came from a sliding window of shared buffers, `main`
+  now transfers `ArrayBuffer`s (§1.5), and §4's sliding arm tests it before the rule ships. Nothing built: a product change would
+  be `memoryWindow` reading `deviceMemory`, a one-line rule, with its interleaved timing against its parent and the phone's memory
+  cell before it ships; a tail of at least one group at G > 1 would be a second change, in `nearestGroups`. (*Corrected
+  2026-12-07*, B2 and N2. *Was*: "never a second download (the store keeps every frame) and, by theory, never a kill. Nothing built:
+  a product change would be `memoryWindow` reading `deviceMemory`, a one-line rule [...]".)
 
 ## In plain words
 
@@ -199,11 +242,16 @@ The viewer keeps a number of decoded slices in memory around the one you are loo
 the drawing. Going back to one that was let go means reading it from the phone's storage and decoding it again: about 0.3 s on
 the test machine when every slice is its own picture, and about half a second when slices are coded in groups of 8, because
 the decoder has to rebuild the slices before it in the group. So more memory buys exactly one thing, a longer stretch behind you
-where going back is instant; on the test volume doubling the memory to about 500 MB removed every wait we measured, and halving
-it changed nothing. The browser tells a page roughly how much memory the phone has (Chrome only, rounded to 2, 4 or 8 GB on
+where going back is instant; on the test volume doubling the memory to about 500 MB removed every wait we measured. Halving it looked free, but
+only because the test stepped back 10 slices, farther than either size reaches; by the arithmetic, stepping back 4 to 7 slices
+would be instant with today's memory and cost a decode (about 0.3 s here, 0.15 s on the phone) with half of it. The browser tells a page roughly how much memory the phone has (Chrome only, rounded to 2, 4 or 8 GB on
 phones), so the proposal is to give 128 MB per GB it reports, between 256 MB and 1 GB: 512 MB on small phones, 1 GB on 8 GB phones
 and desktops, which holds this whole volume. Bigger volumes will always exist (a 145-slice one needs about 2 GB); for them the
-cost of a small window is a wait when you step back further than it reaches, never a slice downloaded twice. One prediction
+cost of a small window is a wait when you step back further than it reaches, never a slice downloaded twice. Whether 1 GB is safe
+from the phone killing the tab is still a prediction: the two kills we saw came from a window sliding along the series with an
+older kind of memory buffer that the browser was slow to free; the product now uses the other kind, which should be freed, and the
+phone test gets a sliding case (with the old buffers as a control) to check it before anything changes. (*Corrected 2026-12-07*:
+this paragraph said halving the memory "changed nothing" and was silent on the kills.) One prediction
 failed: with groups of 16 the test position sat near the end of the volume, where the last group is short, so everything was
 still in memory; the middle of a long volume was not measured. All numbers are from one cloud machine without a GPU; the phone's
 version of the test is written for the next phone round.
