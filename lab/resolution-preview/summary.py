@@ -3,7 +3,7 @@
 decides where its rounds' range excludes 1 and its median lies outside V' ÷ V's range on that cell, else it ties.
 docs/client/evidence/preview-vs-preview.md §7
 
-    python3 lab/resolution-preview/summary.py rows.jsonl predictions.json
+    python3 lab/resolution-preview/summary.py rows.jsonl [predictions.json]    the phone's rows have no predictions file
 """
 import json
 import statistics
@@ -11,29 +11,32 @@ import sys
 from collections import defaultdict
 
 
-def main(rows_path, predictions_path):
+LINKS = ["CLEAN", "LTE", "LOSS"]
+
+
+def main(rows_path, predictions_path=None):
     rows = [json.loads(l) for l in open(rows_path) if l.strip()]
     run = [r for r in rows if r.get("kind") == "run"]
     loads = [r for r in rows if "arm" in r and not r.get("calibration")]
-    pred = {(c["set"], c["screen"], c["link"]): c for c in json.load(open(predictions_path))["cells"]}
+    pred = {(c["set"], c["screen"], c["link"]): c for c in json.load(open(predictions_path))["cells"]} if predictions_path else {}
     by = defaultdict(dict)
     for r in loads:
         by[(r["set"], r["screen"], r["link"], r["round"])][r["arm"]] = r
-    cells = sorted({k[:3] for k in by}, key=lambda c: (["CLEAN", "LTE", "LOSS"].index(c[2]), c[1], c[0]))
+    cells = sorted({k[:3] for k in by}, key=lambda c: (LINKS.index(c[2]) if c[2] in LINKS else len(LINKS), c[2], c[1], c[0]))
     print(f"runs: {[(x.get('commit', '')[:9], x.get('chromium'), x.get('guard')) for x in run]}")
-    bad = [r for r in loads if r["errors"] or r["capped"] or r.get("saturated")]
+    bad = [r for r in loads if r["errors"] or r["capped"] or r.get("saturated") or r.get("hidden")]
     print(f"loads: {len(loads)}; with an error, capped or saturated: {len(bad)}")
     for r in bad:
         print(f"  {r['link']} {r['set']} {r['screen']} r{r['round']} {r['arm']}: capped={r['capped']} saturated={r.get('saturated')} {'; '.join(r['errors'])[:160]}")
     out = []
     for cell in cells:
-        rounds = [by[(*cell, k)] for k in range(8) if (*cell, k) in by]
+        rounds = [by[k] for k in sorted(by) if k[:3] == cell]
 
         def ratios(arm, clock, ref="V", ref_clock=None):
             v = []
             for g in rounds:
                 a, b = g.get(arm), g.get(ref)
-                if not a or not b or a["errors"] or b["errors"] or a["capped"] or b["capped"]:
+                if not a or not b or a["errors"] or b["errors"] or a["capped"] or b["capped"] or a.get("hidden") or b.get("hidden"):
                     continue
                 x, y = a.get(clock), b.get(ref_clock or clock)
                 if x and y:
@@ -68,6 +71,9 @@ def main(rows_path, predictions_path):
             row["predicted"] = p["predicted"] | {"side": p["viewableSide"], "G_Mbit": p["calibrated"]["G_Mbit"]}
         received = {g[a]["received"] for g in rounds for a in ("E", "R") if a in g and not g[a]["errors"] and not g[a]["capped"]}
         row["E/R received"] = sorted(received)
+        dials = sorted(g[a]["dialMs"] for g in rounds for a in g if g[a].get("dialMs") is not None)
+        if dials:
+            row["dial ms"] = {"n": len(dials), "min": dials[0], "median": statistics.median(dials), "max": dials[-1]}
         out.append(row)
         print(json.dumps(row))
     return out

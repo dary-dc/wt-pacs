@@ -910,6 +910,16 @@ would fall to (1) by construction or separate by chance. Corrected below: those 
 branch (3) uses only a start reading that sees the cell's own session, and the readings' own test waits for a host with a
 public address.
 
+*Amended 2026-12-07, before any run.* The start reading the 12-06 amendment kept, the metadata fetch's time, has the same flaw:
+the page and its metadata come from the laptop's dev server through `adb reverse`, over USB, so that time never crosses the
+Wi-Fi and near and far could differ only by chance. Only the WebTransport sessions cross it. So the start reading is now **the
+downloader's dial to its session's open** (`boot.dial` to `boot.sessionOpen`, the downloader worker's own stamps around
+`TransportSession.connect`: the QUIC handshake and the CONNECT's round trip, *theory*), read once a load through the view
+worker's `ledger` call, which returns the stamps the first stored frame carries (a row has no `dialMs` if that frame left the
+store before the read). The metadata fetch's time is kept for
+description only. `getStats()` is recorded where the browser has it: the worker's `metrics` reply carries the session's
+`link()`, and the first non-null one is kept with its time (null before Chromium 160, §13.3).
+
 
 * **Question**: on a phone, does R decide below V on *viewable* on any real link, at the faster pack?
 * **Release**: `claude/release-2026-12-07` or later (the native pack is its default: `client/decode/av1.js`
@@ -918,10 +928,15 @@ public address.
 * **Links**: the owner's home Wi-Fi near the router and at the far room; none impaired. Cellular needs a host with a
   public address (the owner's question; T1), so it is not in this cell. Each load named by the server's `PathStats`.
 * **Arms and order**: V, V′, R; a Williams order for three (`lab/order.mjs`, six sequences), 12 rounds a link.
-* **Clocks**: PREVIEW-RUN's *first* and *viewable* (§3, §10.1), *w* 15. Recorded per load also: the metadata fetch's
-  time (the page's own clock, before the first ask of a series: the one start reading of this session),
-  `navigator.connection` (`type`, `effectiveType`, `rtt`, `downlink`: description only, they omit this host), `getStats()` at `ready` where the phone's Chrome has it (from 160, §13.3; description only, added 2026-12-06 before any run), the first view frame's decode, the first
-  group's arrival, `PathStats` at session end, the phone's temperature where `adb` gives it.
+* **Clocks**: PREVIEW-RUN's *first* and *viewable* (§3, §10.1), *w* 15. Recorded per load also: the dial to the
+  session's open (`dialMs`, the one start reading of this session, 2026-12-07 above); the metadata fetch's time (description
+  only: it crosses USB) and whether the HTTP cache served it,
+  `navigator.connection` (`type`, `effectiveType`, `rtt`, `downlink`: description only, they omit this host), `getStats()` at `ready` where the phone's Chrome has it (from 160, §13.3; description only, added 2026-12-06 before any run), the view
+  worker's mean decode time at the first picture (`firstDecodeMs`; *was*: "the first view frame's decode", which it is not), the first
+  group's arrival, whether the page was ever hidden (such a load is void), the phone's temperature by `adb`. The servers' path samples
+  (`PathStats`) go to a file a series and round beside the rows, their `t_ms` counted from that round's `serverStartedAt` (in each
+  row): joined to a load by that clock, to within the servers' start (*corrected 2026-12-07*; *was*: one file a series for the whole
+  run, "joined by the clock", though `t_ms` restarts with each round's servers).
 * **Predictions** (*theory*): Wi-Fi near, R ÷ V *viewable* below 1 only if the phone's view decode exceeds the prefixes'
   wire time (*G* above 8·*ℓ*·*b* ÷ *d*_V for the phone's *d*_V: at least ~175 Mbit/s at the faster pack, §13.2,
   *derived*); Wi-Fi far, R ÷ V *viewable* ≥ 1. The metadata fetch's time separates near from far only if their round
@@ -930,23 +945,24 @@ public address.
 * **Verdict rule** (§7's: decides where the 12 ratios' range excludes 1 and the median lies beyond V′ ÷ V's range).
   (1) If R decides below 1 on no link: V stays, and the level path's removal is proposed with this evidence. (2) If R
   decides below 1 on some link and V on none: a static rule for that kind of link is costed, not adopted. (3) If R
-  decides below 1 on one link and V below 1 on another: a link rule is worth building only if the metadata
-  fetch's time separates the two links' loads, with its threshold set on rounds 1–6 and tested on rounds 7–12 with no
+  decides below 1 on one link and V below 1 on another: a link rule is worth building only if the dial's time
+  (`dialMs`; *was*: "the metadata fetch's time", corrected 2026-12-07 before any run) separates the two links' loads, with its threshold set on rounds 1–6 and tested on rounds 7–12 with no
   misplaced load; else (1). `navigator.connection` and the session-end `PathStats` are not start readings of this
   session and decide nothing here. Whether `rtt` could serve in a deployment is a later cell, served from a host with a
   public address, with branch (3) repeated on it; `downlink` stays out (its cap, §13.3).
-* **To build first** (not built): `lab/resolution-preview/time.mjs` driving a phone over CDP as
-  `lab/viewer/frame-copy.mjs` does (`CDP=http://127.0.0.1:9222`, a tab a load), and the start readings above in its
-  observer. Then, from a laptop on the same Wi-Fi as the phone, Chrome open and USB debugging on:
+* **Built** 2026-12-07 (*was*: "To build first (not built)", with a command whose options the build was to state):
+  `lab/resolution-preview/time.mjs` drives the phone over CDP, a tab a load, the page's origin cleared first. From the
+  laptop on the phone's Wi-Fi, Chrome open, USB debugging on, the series built by `scripts/demo-series.sh` and
+  `cargo build --release -p series-server --features telemetry` (the path samples):
 
 ```bash
-scripts/demo-series.sh /tmp/series dbts_b1 && cargo build --release -p series-server
-adb forward tcp:9222 localabstract:chrome_devtools_remote && adb reverse tcp:8765 tcp:8765 && adb reverse tcp:8790 tcp:8790
-CDP=http://127.0.0.1:9222 DIAL=<the laptop's Wi-Fi address> node lab/resolution-preview/time.mjs --sets dbts_b1 \
-  --screens phone --arms V,V2,R --rounds 12 --link wifi-near >> docs/phone-rows/raw/preview-by-link/rows.jsonl
+adb forward tcp:9222 localabstract:chrome_devtools_remote && adb reverse tcp:8765 tcp:8765
+CDP=http://127.0.0.1:9222 DIAL=<the laptop's Wi-Fi address> NODE_PATH=$(npm root -g) node lab/resolution-preview/time.mjs \
+  SERIES ROWS/rows.jsonl --cells dbts_b1:phone:wifi-near --arms "V,V',R" --rounds 12      # then wifi-far, the same file
+python3 lab/resolution-preview/summary.py ROWS/rows.jsonl
 ```
 
-  The options after `time.mjs` are the ones the build adds (*assumed*); the build states them.
+  `SERIES` holds `dbts_b1`, `-level` and `-q8-g8`; UDP 4433–4435 open on the laptop to the phone.
 * **Fixtures and limits, said in its result**: one phone, one volume of one dataset, the owner's links, no reader.
 
 ## 14 · The model generalized: where the view or the level gives the first picture and the fill (theory)

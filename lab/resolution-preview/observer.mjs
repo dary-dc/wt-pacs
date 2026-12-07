@@ -5,7 +5,7 @@
  */
 export const OBSERVER = () => {
   const W = globalThis.Worker;
-  const LAB = 1e9;
+  const LAB = 1e9, BOOT = LAB - 1;
   globalThis.__lab = { seen: {}, polls: 0 };
   globalThis.Worker = class extends W {
     constructor(url, opts) {
@@ -13,11 +13,18 @@ export const OBSERVER = () => {
       if (String(url).includes("view-worker")) globalThis.__lab.worker = this;
     }
     set onmessage(h) {
-      super.onmessage = h && ((e) => (e.data?.kind === "reply" && e.data.id >= LAB ? globalThis.__lab.reply(e.data.value) : h.call(this, e)));
+      super.onmessage = h && ((e) => {
+        if (e.data?.kind !== "reply" || e.data.id < BOOT) return h.call(this, e);
+        if (e.data.id === BOOT) globalThis.__lab.boot = e.data.value?.boot ?? null;
+        else globalThis.__lab.reply(e.data.value);
+      });
     }
     get onmessage() { return super.onmessage; }
   };
   const lab = globalThis.__lab;
+  /** The workers' start stamps (epoch ms), the downloader's dial and session open among them, as the first stored frame carries them. */
+  lab.askBoot = () => lab.worker.postMessage({ kind: "ledger", id: BOOT, flip: false });
+  addEventListener("visibilitychange", () => { if (document.hidden) lab.hidden = true; });
   lab.reply = (m) => {
     if (!m) return void (lab.unanswered = (lab.unanswered ?? 0) + 1);  // asked before the view worker had its session
     const t = performance.now();
@@ -28,6 +35,7 @@ export const OBSERVER = () => {
     lab.bytes = bytes;
     if (lab.w !== undefined && lab.seen.first !== undefined && m.decodedAhead >= lab.w - 1) lab.seen.viewable ??= t;
     lab.ahead = m.decodedAhead;
+    if (m.link && lab.link === undefined) lab.link = { ...m.link, t };
     if (lab.seen.first !== undefined && m.decodeMs != null) lab.firstDecodeMs ??= m.decodeMs;
   };
   let k = 0;

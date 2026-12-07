@@ -8,7 +8,7 @@
  *   NODE_PATH=$(npm root -g) node lab/resolution-preview/time.mjs DIR OUT.jsonl [--cells all|calibrate|SET:SCREEN:LINK,...] [--rounds 8] [--arms V,V',E,R]
  *     DIR holds ID.sbnd and ID.metadata.json for ID, ID-level and ID-q8-g8[-cut] of each set
  *   CDP=http://127.0.0.1:9222 DIAL=<the laptop's Wi-Fi address> drives a phone's Chrome instead, a tab a load: the page
- *     through `adb reverse tcp:8765 tcp:8765`, the series straight over the real link (LINK only names it), §13.6
+ *     through `adb reverse tcp:8765 tcp:8765` (USB), the series straight over the real link (LINK only names it), §13.6
  */
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
@@ -88,25 +88,26 @@ async function serveHost(http, ids, set) {
   return host;
 }
 
-/** The server's path samples (`--features telemetry`), a file a series beside OUT, joined to the loads by the clock. */
-const pathTelemetry = (id) => ({ env: { ...process.env, WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_MS: "250", WTPACS_PATH_TELEMETRY_PATH: path.resolve(`${OUT}.path-${id}.jsonl`) } });
+/** The server's path samples (`--features telemetry`), a file a series and round beside OUT; their `t_ms` counts from `serverStartedAt`. */
+const pathTelemetry = (id, round) => ({ env: { ...process.env, WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_MS: "250", WTPACS_PATH_TELEMETRY_PATH: path.resolve(`${OUT}.path-${id}-r${round}.jsonl`) } });
 
 /** One volume behind one link: the three series' servers, the relay in front of them and of the static host. */
-async function world(set, link) {
+async function world(set, link, round) {
   const view = readdirSync(DIR).find((f) => f.startsWith(`${set}-q8-g8`) && f.endsWith(".sbnd")).slice(0, -5);
   const ids = [view, set, `${set}-level`];
   const ports = PHONE ? ids.map((_, k) => PHONE_UDP + k) : await Promise.all(ids.map(() => freePort(true)));
   const relayed = await Promise.all(ids.map(() => freePort(true)));
   const [http, page] = [PHONE ? PAGE_PORT : await freePort(false), await freePort(false)];
+  const serverStartedAt = new Date().toISOString();
   for (const [k, id] of ids.entries()) {
-    const s = run(path.join(ROOT, "target/release/series-server"), ["--port", String(ports[k]), "--bind", PHONE ? "0.0.0.0" : "127.0.0.1", "--series", `${DIR}/${id}.sbnd`, "--cert-pem", cert, "--key-pem", key], PHONE && pathTelemetry(id));
+    const s = run(path.join(ROOT, "target/release/series-server"), ["--port", String(ports[k]), "--bind", PHONE ? "0.0.0.0" : "127.0.0.1", "--series", `${DIR}/${id}.sbnd`, "--cert-pem", cert, "--key-pem", key], PHONE && pathTelemetry(id, round));
     await started(s, /transport=/);
     const wt = PHONE ? `${DIAL}:${ports[k]}` : `127.0.0.1:${relayed[k]}`;
     writeFileSync(`${T}/${id}-transport.json`, JSON.stringify({ wt_url: `https://${wt}/`, cert_sha256: hash, client: "ts" }));
   }
   if (PHONE) {
     const host = await serveHost(http, ids, set);
-    return { url: `http://127.0.0.1:${http}/`, relayPid: null, stop: () => { host.kill("SIGKILL"); kill(); children.clear(); } };
+    return { url: `http://127.0.0.1:${http}/`, relayPid: null, serverStartedAt, stop: () => { host.kill("SIGKILL"); kill(); children.clear(); } };
   }
   const relay = run("python3", [path.join(ROOT, "lab/scripts/link_impair.py"), ...ids.flatMap((_, k) => ["--udp", `${relayed[k]}:${ports[k]}`]), "--tcp", `${page}:${http}`, ...LINKS[link], "--seed", String(SEED)]);
   await started(relay, /READY/);
@@ -160,11 +161,18 @@ async function load(url, delivery, screen, w) {
     capped = true;
   }
   const status = await tab.textContent("#status");
+  if (PHONE) {
+    await tab.evaluate(() => __lab.askBoot());
+    await tab.waitForFunction(() => __lab.boot !== undefined, null, { timeout: 30_000, polling: 50 }).catch(() => errors.push("no boot stamps in 30 s"));
+  }
   const lab = await tab.evaluate(() => {
     const meta = performance.getEntriesByType("resource").find((e) => /\/series\/.*metadata/.test(e.name));
     const c = navigator.connection;
     return { ...__lab.seen, firstByte: __lab.firstByte, lastByte: __lab.lastByte, bytes: __lab.bytes, polls: __lab.polls, ahead: __lab.ahead, firstDecodeMs: __lab.firstDecodeMs,
-      metadataMs: meta && meta.responseEnd - meta.startTime, connection: c && { type: c.type, effectiveType: c.effectiveType, rtt: c.rtt, downlink: c.downlink } };
+      metadataMs: meta && meta.responseEnd - meta.startTime, metadataFromCache: meta ? meta.transferSize === 0 : null,
+      connection: c && { type: c.type, effectiveType: c.effectiveType, rtt: c.rtt, downlink: c.downlink },
+      dial: __lab.boot?.dial && { at: __lab.boot.dial - performance.timeOrigin, ms: __lab.boot.sessionOpen - __lab.boot.dial },
+      link: __lab.link ?? null, hidden: Boolean(__lab.hidden) || document.hidden };
   });
   await context.close();
   if (/error/.test(status)) errors.push(status);
@@ -174,7 +182,8 @@ async function load(url, delivery, screen, w) {
     first: r(lab.first), viewable: r(lab.viewable), exact: delivery === "view" ? null : r(lab.fill), firstByte: r(lab.firstByte), lastByte: r(lab.lastByte),
     bytes: lab.bytes ?? null, ahead: lab.ahead ?? null, polls: lab.polls, pageFirstMs: num(/first picture (\d+) ms/), pageFillMs: num(/fill (\d+) ms/),
     received: num(/received (\d+)/), exactFrames: num(/exact (\d+)/), routes: /routes: ([^·]+)/.exec(status)?.[1]?.trim(), capped, errors, ...((errors.length || capped) && { status }),
-    firstDecodeMs: lab.firstDecodeMs ?? null, metadataMs: r(lab.metadataMs), connection: lab.connection ?? null, ...(PHONE && { celsius }) };
+    firstDecodeMs: lab.firstDecodeMs ?? null, metadataMs: r(lab.metadataMs), metadataFromCache: lab.metadataFromCache, connection: lab.connection ?? null,
+    hidden: lab.hidden, ...(PHONE && { celsius, dialAt: r(lab.dial?.at), dialMs: r(lab.dial?.ms), link: lab.link }) };
 }
 
 const version = browser.version();
@@ -194,12 +203,12 @@ for (let r = 0; r < rounds; r++) {
   const cells = CELLS.map((_, k) => CELLS[(k + r) % CELLS.length]);
   for (const { set, screen, link } of cells) {
     const w = pinned(DIR, set);
-    const world_ = await world(set, link);
+    const world_ = await world(set, link, r);
     const arms = CALIBRATE ? ["E", "V"] : order(ARMS, r);
     let prev = null;
     for (const arm of arms) {
       const cpu = PHONE ? () => ({}) : cpuWatch(world_.relayPid);
-      const row = { at: new Date().toISOString(), calibration: CALIBRATE, set, screen, link, round: r, arm, prev, ...(await load(world_.url, DELIVERY[arm], screen, w)), ...cpu() };
+      const row = { at: new Date().toISOString(), ...(PHONE && { serverStartedAt: world_.serverStartedAt }), calibration: CALIBRATE, set, screen, link, round: r, arm, prev, ...(await load(world_.url, DELIVERY[arm], screen, w)), ...cpu() };
       appendFileSync(OUT, JSON.stringify(row) + "\n");
       console.log(`${link} ${set} ${screen} r${r} ${arm}: first ${row.first} viewable ${row.viewable} exact ${row.exact} bytes ${row.bytes}${row.capped ? " CAPPED" : ""}${row.saturated ? " SATURATED" : ""}${row.errors.length ? ` ${row.errors}` : ""}`);
       prev = arm;
