@@ -50,7 +50,7 @@ holding every 8- and 10-bit level, full range signalled, lossless AV1, 4:2:0 neu
 
 | | our painter (today) | 2D canvas `drawImage` | WebGL2 `texImage2D` into our shader | WebGPU `importExternalTexture` | the video element |
 | --- | --- | --- | --- | --- | --- |
-| grey levels kept, 8-bit | 256 of 256, exact | 256 of 256, R = Y on every pixel of 16 frames, 4:2:0 and 4:0:0 (**measured**) | the same into `RGBA8`, `RGBA16F` and `RGBA32F` (**measured**) | not measured: SwiftShader refused the import ("Failed to import texture from video") | the same, read by `drawImage` of the paused video (**measured**, 3 frames a form; what the compositor paints is not read) |
+| grey levels kept, 8-bit | 256 of 256, exact | 256 of 256, R = Y on every pixel of 16 frames, 4:2:0 and 4:0:0 (**measured**) | the same into `RGBA8`, `RGBA16F` and `RGBA32F` (**measured**) | 256 of 256, exact, by `textureLoad` and by sampling into `rgba32float` (**measured**, `gpu_depth.html`, 4 frames; SwiftShader imports once ANGLE runs on Vulkan, corrected 2026-12-07, *was* "not measured: SwiftShader refused the import") | the same, read by `drawImage` of the paused video (**measured**, 3 frames a form; what the compositor paints is not read) |
 | grey levels kept, 10-bit (the DBT view) | 1 024 of 1 024, exact | **256 of 1 024**, a float16 canvas too; each read within 1 of the 8-bit rounding (1 022 of 1 024 equal to it) (**measured**) | **256 of 1 024** for these software frames, float textures too (**measured**); a *hardware* frame into `RGBA16F` kept all 1 024, none exact, on one phone (**measured**, `hardware.md` §21.1: Chromium's GPU copy; corrected 2026-12-06, was "the engine converts to 8 bits before the upload") | unknown: the planes and the conversion are the implementation's (§3); the only drawn path that could keep more | not measured: the canvas readback is itself 8-bit (the `VideoFrame` rows); corrected 2026-12-06 after its review, was "256 of 1 024 (**measured**)" |
 | window and level | full depth, a table lookup | 8 bits on the CPU (`getImageData`) or `ctx.filter` | 8 bits, our shader over the converted RGB | our shader, a second painter (WebGPU, not WebGL2) | a linear filter only (`brightness()` then `contrast()`: any slope with an intercept ≤ 0.5, **derived** from §3's definitions), in sRGB |
 | for the DBT view, a narrow window | every source level its own grey | a window *w* source levels wide shows about *w*/4 greys (**derived** from the 256 levels) | the same | unknown | the same |
@@ -79,7 +79,12 @@ checked on the phone; the 2D canvas and WebGL2 paths close each frame after its 
    hardware 10-bit frame kept 261 levels by WebGPU and 1 024, inexact, by WebGL2 into `RGBA16F` (**measured**, 256²,
    `hardware.md` §19.1, §21.1 on `claude/hardware-table`), so WebGL2's half-float texture, not WebGPU, is the drawn path that
    kept depth there (corrected 2026-12-06, was "more than 256 levels kept would make it the only drawn path fit for the DBT
-   view").
+   view"). The probe is `lab/element/gpu_depth.sh phone` (2026-12-07): a 1 024 × 128 ramp, 10-bit 4:2:0 and 4:0:0 and 8-bit 4:2:0,
+   `prefer-hardware` and `prefer-software` each in a fresh browser, read by `textureLoad` and by `textureSampleBaseClampToEdge`
+   into `rgba32float`, the frame closed after the read-back, the device log naming the decoder. Headless, software frames:
+   **256 of 1 024** levels on both reads, at most 2.01 codes off, monotonic, R = G = B; 8-bit exact (**measured**, Chromium 158,
+   SwiftShader, [rows](../../lab/element/rows/gpu-depth-2026-12-07/)). Not run on the phone: it is the S23's hardware frame at
+   the ramp's full width that this settles.
 4. **The 2D canvas**: nothing over WebGL2 and window and level on the CPU; no arm.
 
 For the DBT view no drawn path measured here keeps its 10 bits exactly, so it stays on `copyTo`; the hardware view for DBT is
@@ -123,7 +128,13 @@ otherwise").
   implementation-defined factors."; "The underlying representation of an external texture is unobservable (except for precise
   sampling behavior)"; "An external texture created from a VideoFrame expires (is destroyed) when, and only when, the source
   VideoFrame is closed"; "Garbage collection is unpredictable, so this may still stall the video decoder."
-  (https://gpuweb.github.io/gpuweb/ §6.4).
+  (https://gpuweb.github.io/gpuweb/ §6.4). What it leaves to the engine (read 2026-12-07 from `gpuweb/gpuweb` `main`, `spec/index.bs`
+  sha256 `7462a5c93d24`, `wgsl/index.bs` `565dc770f1b0`): the representation "typically may include: Up to three 2D planes of data
+  (e.g. RGBA, Y+UV, Y+U+V). [...] Metadata for converting values into the specified output color space (matrices, gammas, 3D LUT)."
+  and "The configuration used internally by an implementation may be inconsistent across time, systems, user agents, media
+  sources, or even frames within a single video source."; `colorSpace = "srgb"` is "The color space the image contents of source
+  will be converted into when reading."; WGSL's `textureLoad(t: texture_external, coords: vec2<C>) -> vec4<f32>`. No precision
+  is named for the planes or the conversion, so a float result says nothing of the depth behind it.
 * CSS filters: `brightness()` "Applies a linear multiplier to input image"; `contrast()` "Adjusts the contrast of the input. A
   value of 0% will create an image that is completely gray."; "Filter Functions must operate in the sRGB color space."
   (https://www.w3.org/TR/filter-effects-1/).
@@ -159,7 +170,7 @@ exact frame the one quality claim.
 | does the video element play an AV1 fMP4 clip in hardware without dropped frames? | 4:2:0 Main in hardware where the phone has an AV1 decoder; monochrome in software (**theory**, Chrome's Android path not read) | protocol B | none |
 | which shows the first picture sooner? | WebCodecs: the video element adds an init segment, MSE's buffering and the compositor (**theory**, unmeasured) | protocol B, cell F | none |
 | does drawing the neighbour's `VideoFrame` without `copyTo` save the page's work and memory? | for a hardware frame yes, the conversion moved to the GPU; for a software frame the same work inside `texImage2D` (**theory**) | §5.1's cell C on the phone | headless dry run only, software decode (§5.1) |
-| does WebGPU's external texture keep a 10-bit frame's depth on the phone? | unknown: the representation is the engine's (§3) | `drawn.mjs`'s 10-bit ramp on the phone (§2's item 3) | headless: the import refused on SwiftShader; every other drawn path 256 of 1 024 (**measured**); on the S23, a hardware frame: WebGPU 261, WebGL2 `RGBA16F` 1 024 inexact (**measured**, 256², `hardware.md` §19.1) |
+| does WebGPU's external texture keep a 10-bit frame's depth on the phone? | unknown: the representation is the engine's (§3) | `lab/element/gpu_depth.sh phone` (§2's item 3) | headless, software frames: WebGPU 256 of 1 024 by `textureLoad` and by sampling, as every other drawn path (**measured**, 2026-12-07; *was* "the import refused on SwiftShader"); on the S23, a hardware frame: WebGPU 261, WebGL2 `RGBA16F` 1 024 inexact (**measured**, 256², `hardware.md` §19.1) |
 | what play shows of a frame asked exact, and which exact rules hold | while paused every rule that carries the exact claim, by seven rules (the fifth keeps the video in the page's box: no Picture-in-Picture, no full screen of its own; the sixth settles every pause, and every seek while paused, the page did not start; the seventh covers the page's own load, which moves the video to its first frame with no pause or seek event); during play the view, with the view's grey read at the right range (**theory**; corrected 2026-12-06 after its review, was "by four rules"; then after its fix's review, was "by five rules"; then after the second fix's review, was "by six rules") | the owner (it changes Amendment 13 for the element); a phone (protocol B) | the callback names the paused frame exactly, wrong while playing (**measured**, headless, software, [`element-step.md`](../video-containers/evidence/element-step.md)); options in [`us-element-exact.md`](us-element-exact.md), compared with WebCodecs for every movement in its §5 (2026-12-07: W recommended, A if W fails on the phone; **theory**, provisional); on a phone, §6's cell S, not run |
 
 ## 5. Protocol A: WebCodecs `prefer-hardware` on a clip (pre-registered 2026-12-06)

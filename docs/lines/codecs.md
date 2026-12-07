@@ -76,11 +76,14 @@ measured, and every result names its fixtures.
   not three (two of six outside), and Firefox's draw outside in five (four above, one below); the conclusions hold.
   *2026-12-06 (the browser-drawn paths, measured, headless Chromium 158, software decode, SwiftShader, grey ramps of every 8- and
   10-bit level):* the 2D canvas, WebGL2 `texImage2D` (8-bit and float textures) and the paused video drawn to a canvas keep 8-bit
-  grey exact and cut 10-bit grey to 256 of 1 024 levels, float targets included; WebGPU's import refused on SwiftShader, so its
-  depth is the phone's question; 512 frames held open stalled no software decoder. Ranked for a phone arm: WebGL2 `texImage2D`
+  grey exact and cut 10-bit grey to 256 of 1 024 levels, float targets included; WebGPU's import refused on SwiftShader (it imports once ANGLE
+  runs on Vulkan, 2026-12-07: software frames 256 of 1 024, as the rest), so its depth is the phone's question; 512 frames held open stalled no software decoder. Ranked for a phone arm: WebGL2 `texImage2D`
   for the clip, the element, a WebGPU probe on the 10-bit ramp; the DBT view stays on `copyTo`
   ([`../design/us-element.md`](../design/us-element.md) §2; probe and rows in `lab/element/`). Reviewed 2026-12-06: no blocker,
   five findings; the element's 10-bit cell relabelled *not measured* and the `texImage2D` arm's cost on a software frame stated.
+  *2026-12-07 (the WebGPU depth probe, §2 item 3):* `lab/element/gpu_depth.sh phone|dry`, a 1 024 × 128 ramp read by
+  `textureLoad` and by sampling into `rgba32float`, hardware and software frames, the device log naming the decoder; dry run only
+  (software frames 256 of 1 024 on both reads, a planted level shift caught). The phone cell is the run card's; review due.
   *2026-12-06 (copies, CPU and memory before the phone runs):* protocol A gets cell C (§5.1), the neighbour drawn as `copy` and
   as `frame` (`texImage2D` of the `VideoFrame`), a check pass of its own, 90 s cines with the draw's ms, the bytes copied, each
   thread's CPU and the PSS peak and after a forced collection; protocol B gets cell M (the element against frame, the same
