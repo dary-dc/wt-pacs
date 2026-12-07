@@ -1,12 +1,16 @@
-state: started
+state: done
 started: 2026-12-07 16:41 UTC
-heartbeat: 2026-12-07 16:57 UTC
+heartbeat: 2026-12-07 17:08 UTC
 by: 6QFLPpea
-outputs: claude/hardware-table fc304326b (code 8b882e4a6; §23.4 theory pushed before any run; dry run running)
+outputs: claude/hardware-table bff4f67a0 (code 8b882e4a6, 969b00a92; theory fc304326b before any run; results 0eca05195): lab/devices/make_dbt_units.py, hwdbt.js, hwdbt.mjs, hwdbt.test.mjs; docs/decode/hardware.md §23.4; docs/decode/hardware-dbt/g8-2026-12-07/ (rows, test output; first/ the first run); docs/lines/codecs.md. No PR (the row names none).
 ## Resume
-2026-12-07 16:45 UTC: pushed 8b882e4a6 on claude/hardware-table: make_dbt_units.py writes G 1 and G 8 unit sets (G 8 one encoder run a group, each unit decoded back by dav1d, a sequence header on each key only); hwdbt.js chunks key/delta, latency `output` = the group's `own` from its key through the slice, fills dealt a group a decoder, `?g=` filter, mutant `nochain`; hwdbt.test.mjs claims for G 8.
-Next: build tools (BUILD=ingest/.build ingest/tools.sh), data (PYTHON=python3 lab/av1/fetch_data.sh dbts_b1), then
-  python3 lab/devices/make_dbt_units.py ingest/.build lab/av1/data/dbts_b1 --slices 12 && node lab/devices/hwdbt.test.mjs --rounds 2 --out docs/decode/hardware-dbt/g8-2026-12-07
-then write §23.4 of docs/decode/hardware.md (theory before the phone row) and the results.
-2026-12-07 16:57 UTC: first dry run (12 slices, 2 rounds) 19 of 20 pass; the fixed mutant's G 8 claim failed on its own arithmetic (median of sums), kept in hardware-dbt/g8-2026-12-07/first/; rewritten as a move a unit (21.9, 21.7 ms against 20 from the saved rows). Re-running the whole test as written into hardware-dbt/g8-2026-12-07/. Next: §23.4 results, codecs line, status done.
+Done 2026-12-07 17:08 UTC. Nothing to resume. Next: DBT-HW-G8-REVIEW (blind); the phone run is §23.2's command, both group lengths in one page (`&g=1` or `&g=8` to split).
 ## Result
+1. **Built**: G 8 units beside G 1 for `dbts_b1`'s DBT view (10-bit 4:2:0 neutral chroma, `full` 2560 x 3328 and `crop` 1920 x 1080), one aomenc run a group as the product's ingest codes, every unit decoded back by dav1d (chroma all 512, a sequence header on each key unit only). G 8 is 2.1 % smaller over 12 slices (M).
+2. **What a G 8 latency means** (§23.4, written before any run): showing slice k alone costs its group's units from the key through k, one in flight, as `av1-webcodecs.js` sends them; each row keeps `own` (its unit) and `output` (the sum). A lower bound on the product's jump by one frame's read-back at most (D). Fills give a decoder whole groups.
+3. **Theory (T)**: hardware takes delta units and gives each frame before the next is sent; a delta unit costs about a key's; G 8 latency about 4.5 x G 1's (positions 0-7 equally likely), refuted outside 3-6 x; fills about equal.
+4. **Dry run (M, headless Chromium, SwiftShader, 4-core cloud container, software only, 12 slices, 2 rounds)**: software delta unit 1.07-1.10 x a key; G 8 latency 400.9 ms `full`, 176.4 ms `crop`, 4.1 x and 4.3 x G 1's, about one unit a position (98, 209, ... 853 ms at `full`); every luma dav1d's (192 of 192); the depth slice (a delta frame) 255 and 161 levels, the 8-bit path as at G 1. Hardware refused in headless, recorded (48 runs).
+5. **Mutants**: `nochain` (a slice's own unit as its latency) killed by the chain check; `fixed` (20 ms an output) moves G 8 latency 26.7 and 17.4 ms a unit of the group. The first `fixed` G 8 claim was wrong arithmetic (a median of sums), failed, rewritten, whole test re-run: 24 of 24 pass. The G 8 > G 1 claim is sanity only (`nochain` passes it).
+6. **Fixtures and limits**: one volume of one dataset, 12 of 50 slices (positions 0-7 and 0-3), Q 8; one container's CPU; no phone number. The phone run doubles: about 30-60 min for 8 rounds (T).
+
+**For the owner, in plain words.** The DBT view is sometimes coded in groups of 8 slices, where only the first of each group stands alone and the other 7 are coded as changes from the one before. To show slice 5 of a group, the decoder must first decode slices 0 to 4. The phone tool timed only the stand-alone case; it now also times the group case the way the product pays it, so the phone run can say whether the phone's hardware decoder makes jumping into a group fast enough. On the cloud machine's software decoder a jump into a group costs about four times a stand-alone slice (about 0.4 s against 0.1 s at full size), as expected; the file is only 2 % smaller. Nothing changes in the product; no decision is asked.
