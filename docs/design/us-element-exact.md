@@ -313,3 +313,129 @@ fails). Each is a check the element probe can run headless before the phone, but
 
 **Not covered here**: the label of an exact frame of a lossy-sourced clip (997 of 1 000 archive clips, `claude/work-ledger:
 docs/queue/V0-INVENTORY.md` §3); colour clips, which have no view today.
+
+## 5. The decision for the owner: A, C, D, or WebCodecs for every movement
+
+Written 2026-12-07 by the queue row that asked it, for the owner to decide and to learn the design; **nothing built or run**.
+Four candidates: §4's **A**, **C** and **D** (B is rejected there), and beside them **W**: no video element at all, the clip's
+view decoded by WebCodecs with `prefer-hardware` (the *neighbour*, [`us-element.md`](us-element.md) §1) and painted by our
+painter, as today's clips are with `prefer-software`. Labels as the page's: **source**, **measured** (with its fixture),
+**derived**, **theory**. The decode counts are ELEMENT-SEEK-DECODES' ([`element-step.md`](../video-containers/evidence/element-step.md)
+§3, headless Chromium 158 and Firefox 155, software, one synthetic 552 × 420 clip, reviewed); nothing here is a phone's.
+
+### 5.1 Each in plain words
+
+**A. The browser's player plays; we cover it only while paused.** Playing, the reader sees the player's AV1 view of every
+frame, a frame asked exact included, for one period (31.25 ms at 32 a second) each time the loop passes it; the label reads
+*AV1 view*. Scrolling and jumping move the paused player one frame at a time (a seek each); a frame shown exact appears exact on
+our canvas over the player, the others as the player's view. Paused, a frame asked exact is shown exact once it arrives, and
+the switch from view to exact is one grey code if the view's range is read right (the colour condition, below).
+
+**C. A as long as no frame of the clip is asked exact; from the first ask, the clip moves to our path.** Before the ask, as A.
+At the first ask the clip is loaded into today's path (WebCodecs, our clock, our painter) and stays there: from then on every
+movement is W's, exact frames exact during play too. Amendment 13 holds whole. The switch itself is a reload of the clip's view
+on another decoder, a first picture of its own (**theory**, its cost unmeasured).
+
+**D. The player never plays: our clock seeks it frame by frame.** Every frame shown, playing or not, is a paused seek; a frame
+shown exact is skipped by the seek (E1) and drawn exact on the canvas. The reader sees exact frames exact in every movement;
+the smoothness of play depends on whether each seek lands within a period.
+
+**W. No player: one painter for every movement, as today.** The view is decoded by WebCodecs, asking for the phone's hardware,
+kept in our frame store and painted by our painter; an exact frame takes the view's place in the store. Playing, scrolling,
+jumping and paused all show a frame asked exact as exact, with no cover and no swap between painters. Today's rules hold as
+written (§2's left column), so none of E1–E7 exists.
+
+### 5.2 The rules each needs
+
+E1–E7 in one sentence each (§3 has them whole): **E1**, the player is never moved onto a frame shown exact, so it cannot paint
+its view while paused; **E2**, the canvas is opaque, covers the whole box and is lifted only by the player's own callback for the
+frame under the hand, after it was drawn with that frame; **E3**, the frame of a paused callback is its time mapped to a frame,
+the end naming the last; **E4**, the exact claim is made only while paused, and a press during play pauses first; **E5**, the
+player never leaves the page's box (no Picture-in-Picture, no full screen of its own), and if it does the claim ends; **E6**, a
+pause or a paused seek the page did not start (the clip's end, a media key, the menu) is settled like a press; **E7**, the page's
+own load is covered before it starts, since it moves the player to frame 0 with no event. **The colour condition**: the view's
+grey must be coded limited range, or full range with its colour written (a colour description, or in Chromium a full-range `colr`
+box), and 4:2:0 for Firefox, else the swap is up to 22 codes in Chromium and nothing plays in Firefox
+([`element-colour-match.md`](../video-containers/evidence/element-colour-match.md) §5.6, **measured**, headless, software).
+
+| | A | C | D | W |
+| --- | --- | --- | --- | --- |
+| E1–E7 | all | all, until the switch | E1–E3, E5–E7; E4's press is ours, play being ours | none |
+| colour condition | yes | yes, until the switch | yes | the range given to the decoder (`config.colorSpace`): exact for full-range neutral grey on one phone at 256² (**measured**, `us-element.md` §2) |
+| Amendment 13 ("a frame asked exact has one picture") | while paused only: changed for the element, the owner's | whole | whole | whole |
+
+### 5.3 Decode work a movement (decodes of the view; the exact frame's one HTJ2K decode is the same in all four)
+
+| movement | A | C | D | W |
+| --- | --- | --- | --- | --- |
+| play, a frame shown | 1, the player's | as A, then W | a seek a frame: (k − key + 1) + the read-ahead; G 8 forward: 9.3 Chromium, 4.6 Firefox (**measured**, the counts) | 1, once; the loop's later passes 0, from the store |
+| a step, paused | (k − key + 1) + the read-ahead: G 1, 5.8 Chromium, 1.0 Firefox; G 8, 9.3 and 4.6; G 16, 13.5 and 8.6 (means, **measured**) | as A, then W | as A | 0 once the frame is in the store (the window) |
+| a step onto a frame shown exact | 0 (E1: the player stays) | as A, then W | 0 | 0 |
+| a jump | as a step, same counts | as A, then W | as A | 0 once in, else 1 from the key frame's decode (today's rule) |
+
+What that costs in time (**derived**, `element-step.md` §3.2, serial decodes, an upper bound): at the clip's size in software a
+paused step is 1–12 ms in either player; on a phone's hardware, borrowing the S23's 5.5–8.3 ms a decode at 256², 33–50 ms at G 1
+and 74–112 ms at G 16 in Chromium. **For D that is play**: 33–50 ms a frame against a 31.25 ms period means D, in Chromium on that
+phone's decoder, would not hold 32 a second even at G 1 (**derived**, a smaller size's decode time, so it understates the clip's
+cost). In headless software D's paused step reached the callback in about 15 ms (median, every G) and fits the period at G 1 and
+8 (**measured**, ELEMENT-STEP cell S).
+
+### 5.4 Memory, the code, the phones
+
+**Memory.** W keeps decoded view frames in the frame store (256 MiB, the window's): 552 × 421 = 232 392 bytes a frame, 4.9–6.5 MB
+for `uscine_crc1`–`3`, about 135 MB for `usb_cine_long`'s 515 frames of 512² (**derived**, one byte a sample); and each frame
+passes through a `copyTo` buffer of 929 568 bytes (RGBA) before the pack (**derived**). A, C (before its switch) and D keep only
+coded bytes in the page and exact frames in the store; the player keeps its own few decoded frames (Chromium's read-ahead of 5,
+Firefox's queue: §3's sources). Measured so far, headless and software only: W's draw (cell C's *copy*) grew Chrome's PSS by
+81 MiB (71–92) over a 10 s cine (`us-element.md` §5.1's dry run); the player's memory is not measured (protocol B's cell M).
+
+**The code.** W: one word, `prefer-software` → `prefer-hardware` (`client/decode/av1-webcodecs.js` line 85 at `d6244315a`),
+the 4:2:0 view form the lossy ingest writes since 2026-12-06, and the R = Y check on the hardware's RGBA; nothing else changes.
+A: the fragmenting into fMP4 (`lab/element/fmp4/fmp4.js`, 92 lines, provisional), the MSE source and the video element, and
+§3's adds (one canvas, the callback handler, the paused map, seven listeners, the canvas's record); it removes the clip's view
+frames from the store. C: all of A and all of today's path, plus a run-time switch between them, the only option with two play
+paths. D: A's player and rules without its play, plus our clock driving `currentTime`.
+
+**Which phones reach hardware.** Android Chrome: W, by `prefer-hardware`, which on Android is the device's MediaCodec or nothing
+(**source**, `hardware.md` §12 on `claude/hardware-table`, Chromium's `video_decoder_broker.cc`); the player, 4:2:0 Main in
+hardware where the phone has an AV1 decoder, 4:0:0 in software (**theory**, `us-element.md` §4). **The iPhone's route**: from the
+A17 Pro (iPhone 15 Pro) both reach Apple's hardware decoder: Safari's player plays AV1 only with a hardware decoder, and WebKit
+"Added support for WebCodecs AV1 when an AV1 hardware decoder is available" (**source**, Safari 17.5's notes, quoted in
+`hardware.md` §4.3), giving 8-bit `NV12`, whose readback is untested. The player on an iPhone needs the Managed Media Source,
+"only available when an AirPlay source alternative is present, or remote playback is explicitly disabled" (**source**, WebKit,
+`us-element.md` §3). Before the A17 Pro neither reaches hardware: the player plays no AV1, and WebCodecs AV1 is software behind a
+preview preference (**source**, `hardware.md` §4.3), so W falls back to today's dav1d in WASM and A has no view at all.
+Firefox on Android: its player allows AV1 only in hardware (**source**, `element-colour-match.md` §5.1); its WebCodecs on
+Android is not read here.
+
+**What the phone protocols still owe** (none run): for W, protocol A (`us-element.md` §5: is `prefer-hardware` exact and on time
+on a whole clip, L and V) and its cell C (the copies, CPU and memory a frame); for A, C and D, protocol B (§6: cells P, F, M and
+S; S has only its headless dry run) and §5.5's phone colour cells of `element-colour-match.md`; for A alone, §4's "what would prove
+it wrong" checks, headless first, then the one that needs a phone (E5); for the iPhone, an Apple device (none in the kit).
+
+### 5.5 Recommendation (theory and derived; provisional until protocols A and B have run)
+
+**W first, A as the element's form if W fails on the phone.** W keeps every exact rule whole with no new rule (Amendment 13
+needs no change), one painter, the grey check, and steps from memory (0 decodes against 4.6–13.5 a step for the player at G 8–16);
+it reaches the same hardware as the player on Android Chrome and on the iPhone from the A17 Pro, and it is one word of code plus a
+form the ingest already writes. What it gives up against the player is the copies (the `copyTo` and the pack a frame) and the
+engine's own clock; whether those cost the phone anything that matters is exactly protocol A's cell C. Among the element's
+options A stays §4's choice: C keeps the rule at the price of two play paths, the only option that does, and D's play costs a
+seek a frame, which a phone's hardware decoder in Chromium would not fit in a period (§5.3, **derived**).
+
+**What would change it.** Protocol A finds `prefer-hardware` not exact (V's R ≠ Y on neutral chroma) or over 1 % late on the
+phone while protocol B finds the player in hardware without dropped frames: then A. Cell C finds W's copies costing the phone
+clearly more CPU or memory than the player (cell M), beyond the A/A spread: then A, with the owner's word on Amendment 13. A
+phone whose WebCodecs refuses AV1 in hardware where its player plays it (Firefox on Android, an iPhone's `NV12` readback failing):
+the player there, A. A phone's hardware decoder whose single decode is far faster than the S23's 5.5–8.3 ms at 256²: D's play
+becomes possible, and with it Amendment 13 whole on the element.
+
+**For the owner, in plain words.** There are two ways to show an ultrasound clip with the phone's video chip: let the browser's
+own video player do everything, or ask the browser for the chip's decoded frames and paint them ourselves as we do today. The
+player cannot be told "do not show this frame", so every way of using it to keep an exact frame on screen needs seven extra rules
+and a cover laid over it; even then, during play, a frame you asked to see exact flashes by as the compressed view (option A), or
+we keep two players (C), or we drive the player one frame at a time, which makes it decode up to 13 frames for each one shown
+and is likely too slow on a phone (D). Painting the chip's frames ourselves (W) keeps everything as it is today, including the
+check that what is painted is right, changes one word in the code, and reaches the chip on the same phones; what it costs is one
+copy of each frame, which the phone test already written measures. So the recommendation is W, and A if the phone shows W is not
+exact, is late, or costs much more than the player.
