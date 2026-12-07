@@ -27,7 +27,7 @@ def path(session, remote, unix_ms):
 class Verdict(unittest.TestCase):
     def test_a_session_whose_address_changes_without_a_redial_moved(self):
         """A migration is the server seeing one session at two addresses while the page never re-dialled."""
-        v = handover.verdict(round_row(), [path(7, "10.0.0.2:5000", 100), path(7, "100.64.1.9:6000", 5000)])
+        v = handover.verdict(round_row(), [path(7, "10.0.0.2:5000", 100), path(7, "100.64.1.9:6000", 3800)])
         self.assertEqual(v["outcomes"], ["moved", "kept"])
         self.assertEqual(v["switches"][0]["moved_sessions"], [7])
 
@@ -72,7 +72,7 @@ class Verdict(unittest.TestCase):
     def test_a_move_off_wifi_then_a_death_on_the_return_reads_moved_then_died(self):
         """Each switch has its own outcome: a session that moves at Wi-Fi to mobile data and dies on the way back must
         not print the theory's `died` for the round."""
-        rows = [path(7, "10.0.0.2:5000", 100), path(7, "100.64.1.9:6000", 4000), path(8, "10.0.0.2:5001", 9000)]
+        rows = [path(7, "10.0.0.2:5000", 100), path(7, "100.64.1.9:6000", 3800), path(8, "10.0.0.2:5001", 9000)]
         v = handover.verdict(round_row(resumed=[7000]), rows)
         self.assertEqual(v["outcomes"], ["moved", "died"])
         self.assertEqual([(s["to"], s["moved_sessions"], s["redials"]) for s in v["switches"]],
@@ -100,6 +100,44 @@ class Verdict(unittest.TestCase):
         """An address change long before the phone leaves Wi-Fi is not the switch's doing."""
         v = handover.verdict(round_row(), [path(7, "10.0.0.2:5000", 100), path(7, "10.0.0.3:5000", 500)])
         self.assertEqual(v["outcomes"], ["kept", "kept"])
+
+
+    def test_a_fast_move_with_the_phones_clock_ahead_is_the_switchs(self):
+        """The switch is stamped on the phone's clock and the move on the host's: with the phone 500 ms ahead, a move
+        sampled 300 ms after the switch reads 3 400 on the host against a switch at 3 600, and is still `moved`."""
+        v = handover.verdict(round_row(), [path(7, "10.0.0.2:5000", 100), path(7, "100.64.1.9:6000", 3400)])
+        self.assertEqual((v["outcomes"], v["switches"][0]["moved_sessions"]), (["moved", "kept"], [7]))
+
+    def test_a_move_no_switch_claims_is_printed_not_dropped(self):
+        """A change outside every switch's span is shown with its time and session, so a mis-joined clock is visible."""
+        v = handover.verdict(round_row(), [path(7, "10.0.0.2:5000", 100), path(7, "10.0.0.3:5000", 500)])
+        self.assertEqual(v["unclaimed_moves"], [[500, 7]])
+
+    def test_a_redial_before_the_first_switch_belongs_to_no_switch(self):
+        """A re-dial while the phone is still on Wi-Fi is not the switch's doing: both are on the phone's clock, so no
+        slack, even 600 ms before it."""
+        v = handover.verdict(round_row(resumed=[3000]), [path(7, "10.0.0.2:5000", 100)])
+        self.assertEqual((v["outcomes"], [s["redials"] for s in v["switches"]]), (["kept", "kept"], [0, 0]))
+
+    def test_a_return_to_the_first_address_is_a_move_at_each_switch(self):
+        """Off Wi-Fi and back to the same address is two moves, not one session seen at one address."""
+        rows = [path(7, "10.0.0.2:5000", 100), path(7, "100.64.1.9:6000", 3800), path(7, "10.0.0.2:5000", 7000)]
+        v = handover.verdict(round_row(), rows)
+        self.assertEqual(v["outcomes"], ["moved", "moved"])
+
+    def test_path_rows_out_of_time_order_read_as_in_order(self):
+        """The server's rows are read in time order whatever order the file holds them in."""
+        rows = [path(7, "10.0.0.2:5000", 100), path(7, "10.0.0.2:5000", 3000), path(7, "10.0.0.3:5000", 7000)]
+        self.assertEqual(handover.verdict(round_row(), rows[::-1])["outcomes"], ["kept", "moved"])
+
+
+    def test_a_moves_span_is_the_switchs_shifted_back_by_the_clock_slack(self):
+        """With 2 s of slack, a move at host time 1 600 is the first switch's (stamped 3 600) and claimed, and one at
+        4 000 is the return's (stamped 6 000)."""
+        first = handover.verdict(round_row(), [path(7, "10.0.0.2:5000", 100), path(7, "10.0.0.3:5000", 1600)])
+        self.assertEqual((first["outcomes"], first["unclaimed_moves"]), (["moved", "kept"], []))
+        back = handover.verdict(round_row(), [path(7, "10.0.0.2:5000", 100), path(7, "10.0.0.3:5000", 4000)])
+        self.assertEqual(back["outcomes"], ["kept", "moved"])
 
 
 if __name__ == "__main__":

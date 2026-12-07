@@ -9,6 +9,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 ROUNDS="${1:-2}"
 OUT="${2:-$(mktemp -d)}"
+mkdir -p "$OUT"
 T="$(mktemp -d)"
 PIDS=()
 CFG=client/dev-transport.json

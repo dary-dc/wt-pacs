@@ -22,6 +22,7 @@ import devtools  # noqa: E402
 
 NOW = "performance.timeOrigin + performance.now()"
 IN_FLIGHT_MS = 2000  # an ask this long before the switch may still have bytes on the wire when it comes
+CLOCK_SLACK_MS = 2000  # the phone's clock (switches) may lead the host's (moves) by this much; docs §5
 
 
 def wifi(adb, on):
@@ -73,7 +74,8 @@ def run(a):
 def verdict(row, path_rows):
     """A round's outcome at each switch, over the sessions the round opened (a dead one's server half outlives its round
     by the idle timeout): `moved` (a session's address changed at the server, no re-dial), `died` (re-dialled),
-    `kept` (neither: the switch did not reach the session); `void` for the whole round."""
+    `kept` (neither: the switch did not reach the session); `void` for the whole round. A move before the first switch's
+    span is listed, with its host time and session, in `unclaimed_moves`."""
     res = row["result"]
     if res is None or row["network"] not in (None, "wifi"):
         return {"outcomes": ["void"], "why": "not done" if res is None else f"started on {row['network']}"}
@@ -90,7 +92,7 @@ def verdict(row, path_rows):
     switches = []
     for s, start, end in zip(row["switches"], at, ends):
         redials = sum(start <= t < end for t in res["resumedAt"])
-        moved = sorted({sid for t, sid in changes if start <= t < end})
+        moved = sorted({sid for t, sid in changes if start - CLOCK_SLACK_MS <= t < end - CLOCK_SLACK_MS})
         waits = [f["at"] - f["askedAt"] for f in res["frames"]
                  if start - IN_FLIGHT_MS <= f["askedAt"] < end - IN_FLIGHT_MS]
         switches.append({
@@ -100,12 +102,14 @@ def verdict(row, path_rows):
             "redials": redials,
             "longest_wait_ms": round(max(waits)) if waits else None,
         })
+    unclaimed = sorted([t, sid] for t, sid in changes if t < at[0] - CLOCK_SLACK_MS)
     before = [f["at"] - f["askedAt"] for f in res["frames"] if f["askedAt"] < at[0] - IN_FLIGHT_MS]
     return {
         "outcomes": [s["outcome"] for s in switches],
         "sessions": len(seen),
         "failed": len(res["failures"]),
         "wait_before_ms": round(statistics.median(before)) if before else None,
+        "unclaimed_moves": unclaimed,
         "switches": switches,
     }
 
