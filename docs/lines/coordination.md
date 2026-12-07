@@ -1,6 +1,6 @@
 # Coordination
 
-Last verified 2026-12-07 13:40 UTC (§The week toward V0). The sections from §Goal down are older
+Last verified 2026-12-07 19:15 UTC (§The week toward V0, §Queue files). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
 ## Queue files
@@ -16,6 +16,9 @@ A new queue file is added here, not to the workers' prompts.
 the pause at their head; no row is claimed and no coordination check starts a row before then; running rows push, write
 their Resume and end at their next push, and are resumed as stalled after 04:00. The routines themselves stay enabled
 (this session had no trigger tool); a firing before 04:00 ends at once.
+**Except goal 1's cloud rows** (Amendment 26, the owner, 2026-12-07 19:10 UTC): LAB-HOST-DESIGN-FIX to LAB-HOST-BUILD-REVIEW,
+NET-CHECK-BUILD and WS-NGINX-443 with their reviews run now on a second account, through its hourly scheduled task
+*wt-pacs transport worker* (a fresh session a firing, those rows only, three running at most; it disables itself when they end).
 
 ## The week toward V0 (2026-12-07, read this first)
 
@@ -28,7 +31,7 @@ branch, not each PR, and its one merge into `main` is the stable V0 (Amendment 2
 | goal | what follows from it | state |
 | --- | --- | --- |
 | 1. A stable release optimized for transport, plus what is pending and important elsewhere | the front door (origin check, session cap, certificate renewal, health probe, dependency audit); the exact frame never painted when its check fails (PR 495); the transport items T1 to T11 of `docs/queue/V0-INVENTORY.md` | built and reviewed, entering `claude/release-v0` through RELEASE-V0-GATHER; T1, T6, T7, T8 and T11 need a host and real links; the UDP 443 move is under review (UDP-PORT-REACH-REVIEW) |
-| 1, the host | what the product needs from a host, whether the existing small cloud VM is enough, and the paid options | the owner's small cloud VM (about 50 Mbit/s) used now, its details kept out of the repository; cloud sessions use it through a pull runner (LAB-HOST-DESIGN, then -BUILD); the clients are the owner's phone and GitHub-hosted machines (NET-CLIENT-ACTIONS); a faster host is rented by the hour only while a question needs more than 50 Mbit/s (chosen 12-07, kept out of the repository) |
+| 1, the host | what the product needs from a host, whether the existing small cloud VM is enough, and the paid options | the owner's small cloud VM (about 50 Mbit/s) used now, its details kept out of the repository; cloud sessions use it through a pull runner (LAB-HOST-DESIGN, then -BUILD); the clients are the owner's phone and GitHub-hosted machines (NET-CLIENT-ACTIONS); a faster host is rented by the hour only while a question needs more than 50 Mbit/s (chosen 12-07, kept out of the repository); the design's review found two blockers (the host's token, a provider leak): its fix, then the build, run on the second account (Amendment 26), with the GitHub-hosted check's workflow (NET-CHECK-BUILD) and the WebSocket behind nginx on TCP 443 (WS-NGINX-443) |
 | 2. The owner understands the downloader and view APIs, and simplifies | `claude/api-v0:docs/design/api-v0.md` (six decisions); the deletions `claude/delete-fill-cancel` and `claude/delete-lab-hooks` | the owner reads `claude/release-v0` in their IDE, the page merged in; the six decisions are theirs |
 | 3. AV1 for ultrasound, element playback | worked by the owner with other sessions | not steered from here; its rows run as queued |
 
