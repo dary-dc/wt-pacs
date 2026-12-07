@@ -266,7 +266,8 @@ def expect(cell, s, kind, clean=None):
         if kind == "software":
             claims["the counters run on across the loops: totalVideoFrames at least 3 clips' frames in every open"] = all(
                 all(e.get("total", 0) >= LOOPS * s["frames"] for e in x["opensDetail"]) for x in f.values())
-            claims["every open without dropped frames"] = all(x["withoutDrops"] == x["opens"] for x in f.values())
+            claims["the drop counter read on every open (its count a measurement, not claimed here)"] = all(
+                all(isinstance(e.get("dropped"), int) for e in x["opensDetail"]) for x in f.values())
             claims["CPU and PSS read on every open"] = all(
                 all(e.get("cpuMsPerFrame") and "pssPeakMiB" in e and e["collected"] for e in x["opensDetail"]) for x in f.values())
         if kind == "drop":

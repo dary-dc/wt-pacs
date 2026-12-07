@@ -1,0 +1,13 @@
+# phone_play.py mutated in place, phone_play_test.py run against each (name, the line replaced, its replacement, result)
+drop counter ignored	r["dropped"] == 0 and r["total"]	r["total"]	killed, 1 claims fail
+total not checked	r["total"] >= LOOPS * frames	True	killed, 1 claims fail
+budget not checked	r["loopsMs"] > budget_ms	False	killed, 1 claims fail
+9 of 10 read as 10 of 10	>= OPENS_WITHOUT_DROPS * len(rs)	>= len(rs)	killed, 1 claims fail
+software allowed	and not out[form]["paths"]["software"]		killed, 1 claims fail
+per frame by total, drops counted shown	costs(r, r["total"] - r["dropped"])	costs(r, r["total"])	killed, 1 claims fail
+A/A as the mean W - W	bound = round(max(aa), 1)	bound = round(min(aa), 1)	killed, 1 claims fail
+tie without abs	if abs(m) <= bound	if m <= bound	killed, 1 claims fail
+F pairs one E open	statistics.mean(ms["E"]) - statistics.mean(ms["W"])	ms["E"][0] - statistics.mean(ms["W"])	killed, 1 claims fail
+M sign flipped	statistics.mean(per["E"]) - statistics.mean(per["W"])	statistics.mean(per["W"]) - statistics.mean(per["E"])	killed, 1 claims fail
+M A/A only from E	max(max(aa["E"]), max(aa["W"]))	max(aa["E"])	killed, 1 claims fail
+PSS after from the peak	(after["afterCollectionPssKb"] - start["pssKb"])	(end["peakPssKb"] - start["pssKb"])	killed, 1 claims fail
