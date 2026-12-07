@@ -71,8 +71,8 @@ Checking C compiler flag support for: -mavx2
 Checking C++ compiler flag support for: -mavx2
     av1    - AOMedia Project AV1 Encoder v3.15.1 (default)
 1.5.4-0-g54706fc
-/home/user/wt-pacs/ingest/.build/openjph/lib/libopenjph.so.0.31.0
-/home/user/wt-pacs/ingest/.build/payload/libdecode.so
+ingest/.build/openjph/lib/libopenjph.so.0.31.0
+ingest/.build/payload/libdecode.so
 uscine_crc1: 21 frames 552x421x1, 8-bit stored, range 0..255
 uscine_crc1: 21 payloads, 1340333 B, optimized, every one exact (27820cf16251)
 uscine_crc1: 21 payloads, 289205 B, optimal quality Q 8 G 8, every one decoded (c4bb48aa94cc)
