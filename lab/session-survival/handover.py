@@ -71,20 +71,24 @@ def run(a):
 
 
 def verdict(row, path_rows):
-    """One round's outcome: `moved` (a session's address changed at the server, no re-dial), `died` (re-dialled),
+    """One round's outcome over the sessions it opened (a dead one's server half outlives its round by the idle
+    timeout): `moved` (a session's address changed at the server, no re-dial), `died` (re-dialled),
     `kept` (one address, no re-dial: the switch did not reach the session), or `void`."""
     res = row["result"]
     if res is None or row["network"] not in (None, "wifi"):
         return {"outcome": "void", "why": "not done" if res is None else f"started on {row['network']}"}
-    mine = [p for p in path_rows if row["began"] <= p["unix_ms"] <= row["ended"]]
+    first = {}
+    for p in path_rows:
+        first[p["session_id"]] = min(first.get(p["session_id"], p["unix_ms"]), p["unix_ms"])
     remotes = {}
-    for p in mine:
-        remotes.setdefault(p["session_id"], set()).add(p["remote"])
+    for p in path_rows:
+        if row["began"] <= first[p["session_id"]] <= row["ended"] and p["unix_ms"] <= row["ended"]:
+            remotes.setdefault(p["session_id"], set()).add(p["remote"])
     moved = sorted(s for s, r in remotes.items() if len(r) > 1)
     redials = len(res["resumedAt"])
-    first = row["switches"][0]["at"]
-    before = [f["at"] - f["askedAt"] for f in res["frames"] if f["askedAt"] < first - IN_FLIGHT_MS]
-    after = [f["at"] - f["askedAt"] for f in res["frames"] if f["askedAt"] >= first - IN_FLIGHT_MS]
+    switch = row["switches"][0]["at"]
+    before = [f["at"] - f["askedAt"] for f in res["frames"] if f["askedAt"] < switch - IN_FLIGHT_MS]
+    after = [f["at"] - f["askedAt"] for f in res["frames"] if f["askedAt"] >= switch - IN_FLIGHT_MS]
     outcome = "died" if redials else "moved" if moved else "kept"
     return {
         "outcome": outcome,

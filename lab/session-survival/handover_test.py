@@ -47,6 +47,12 @@ class Verdict(unittest.TestCase):
         v = handover.verdict(round_row(), [path(7, "10.0.0.2:5000", 100), path(7, "100.64.1.9:6000", 25_000)])
         self.assertEqual(v["outcome"], "kept")
 
+    def test_a_session_opened_in_an_earlier_round_is_not_this_rounds(self):
+        """A dead session's server half lingers until its idle timeout; its rows must not make a later round `moved`."""
+        rows = [path(6, "10.0.0.2:4000", -5000), path(6, "100.64.1.9:7000", 5000), path(7, "10.0.0.2:5000", 100)]
+        v = handover.verdict(round_row(), rows)
+        self.assertEqual((v["outcome"], v["sessions"]), ("kept", 1))
+
     def test_a_round_that_started_off_wifi_is_void(self):
         """The cell is Wi-Fi to mobile data; a round that began on mobile data measures nothing."""
         self.assertEqual(handover.verdict(round_row(network="cellular"), [])["outcome"], "void")
