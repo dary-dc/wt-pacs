@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-07 16:12 UTC
-heartbeat: 2026-12-07 16:38 UTC
+heartbeat: 2026-12-07 16:42 UTC
 by: QrUzHwZT
-outputs: claude/telemetry-one-step-v0 (from claude/release-v0 77ee2a51e), last pushed 16:25
+outputs: claude/telemetry-one-step-v0 e6071d06c (from claude/release-v0 77ee2a51e; the merge 88a5965f0); rows lab/visit-report/rows/*-1207-v0.txt there; gate log docs/queue/TELEMETRY-ONE-STEP-ONTO-V0/gate-quick-9be581828.txt; no PR (a gather carries it), not merged
 ## Resume
 Claimed 2026-12-07 16:12 UTC. The release's code last moved at 60dc748e1 (15:37); 77ee2a51e (15:56) is docs/lines/release.md only.
 Plan: git merge --no-ff origin/claude/telemetry-one-step (9e3e25166) into a branch from origin/claude/release-v0; five files conflict
@@ -12,4 +12,14 @@ release's code whole and telemetry's changes on it, say per conflict what was ke
 2026-12-07 16:15 UTC: merge pushed, 88a5965f0 (its message says per conflict what was kept; old names the release added renamed, n1 done). Unit tests green. n2 not taken: no test can pin a millisecond race here; left owed. Next: lab/visit-report/check.mjs, mut.sh, mut-page.sh (see each script's header), then scripts/gate.sh --quick.
 2026-12-07 16:25 UTC: lab/visit-report/check.mjs 48 of 48 after giving it the template's new HTTP_LISTEN (40fc34e16); mut.sh 11 of 11 killed after following two re-indented lines (172f12508); mut-page.sh 6 of 6 killed. Rows in lab/visit-report/rows/*-1207-v0.txt. Next: scripts/gate.sh --quick on the branch tip (log to the scratchpad, then commit its summary under docs/queue/TELEMETRY-ONE-STEP-ONTO-V0/ on this ledger); then the Result.
 2026-12-07 16:38 UTC: gate --quick running on 9be581828 (PYTHON=.venv/bin/python; wasm-pack 0.15.0 installed, the WASM client built, the decoder vendor fetched, nginx 1.24 from apt). If this session ends: re-run it the same way from a fresh checkout of claude/telemetry-one-step-v0.
+2026-12-07 16:42 UTC: done. Nothing left to resume.
 ## Result
+
+1. **`claude/telemetry-one-step` (9e3e25166) merged onto `claude/release-v0`** as `claude/telemetry-one-step-v0` (merge 88a5965f0). Five files conflicted; the merge message says per conflict what was kept. `controller.js`: the release's single exact ask with its wait on a lost ask (lossless-back) kept whole, `#failedChecks` and `#rewant` kept, the branch's old retry loop and `#lostOnce` not brought back; telemetry's two lines (`#timeDecode`, `#delivered`) put on it. `viewer.js`: the release's `makeRoom` and both observers kept, telemetry's visit fields taken. `web-files.sh`: `dial-link.js` kept, `visit-report.js` renamed. README and line doc: both sides.
+2. **Old names the release added after the branch's base, renamed so nothing breaks silently**: `list.js`'s preload list named `visit-report.js` (a 404 at preload); the phone-screen check in `client/viewer/check.mjs` and `lab/viewer/frame-copy.mjs` used `?metrics=1` and `#metrics`; three design pages. The review's n1 (`docs/defaults.md`'s `?metrics` row) done. **n2 not taken** (an *off* pressed during the fill send's one worker round trip still sends once; theory): no test here can pin a millisecond race; still owed.
+3. **A release break found on the way**: `lab/visit-report/check.mjs` failed at nginx start on the release (the template's new `HTTP_LISTEN`, from deploy-plain-http); fixed in the check (40fc34e16). The gate does not run this check, so the release did not see it.
+4. **Measured on the tip**: the telemetry check 48 of 48; `mut.sh` 11 of 11 killed (two mutants' lines followed to their new indentation); `mut-page.sh` 6 of 6 killed; the client's unit tests green; **gate --quick green** at 9be581828 (793 s; skips by name in the log; the later commit is the line doc only).
+5. **Fixtures and limits**: one cloud container, headless Chromium on SwiftShader, nginx 1.24 on loopback, the check's 24 and 600 copies of the contract's grey frame; nothing timed; no phone, no real link, no Firefox or WebKit; the dependency audit and the decoders' rebuild not run (--quick).
+6. **The owner's, unchanged**: M2, whether a kept *Don't send* should win over `?telemetry=1` (the reviews recommend yes).
+
+**For the owner, in plain words.** The telemetry change (one switch, `?telemetry=1`, for the live numbers and the report) was built on an older release, so it could not simply be merged. I merged it into the V0 branch by hand, keeping every V0 fix where the two touched the same lines, and wrote down each choice. Three places in V0 still used the old name and would have quietly stopped working; they now use the new one. Its own checks and deliberate-breakage tests all pass on the V0 code, and so does the quick gate. It is not in V0 yet: a separate review reads it next, and a later gather merges it. One small theoretical gap (turning telemetry off in the few milliseconds while the end-of-loading report is being put together) is still open, and your question about a remembered *Don't send* stands.
