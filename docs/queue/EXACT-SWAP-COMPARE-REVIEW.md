@@ -2,7 +2,7 @@ state: done
 started: 2026-12-07 03:06 UTC
 heartbeat: 2026-12-07 03:09 UTC
 by: F4Mq6srs
-outputs: this file (findings); docs/queue-2026-11-30.md: EXACT-SWAP-COMPARE-FIX and -FIX-REVIEW appended (rows and briefs), CANDIDATES-STATE's needs wait on the re-review; docs/lines/codecs.md's line on claude/us-element. Read: claude/us-element 9d88c0083 (the row's tip; 40c9c85c0 since touches no line of §5), the code at d6244315a, claude/hardware-table's hardware.md. No merge, no PR.
+outputs: this file (findings); docs/queue-2026-11-30.md: EXACT-SWAP-COMPARE-FIX and -FIX-REVIEW appended (rows and briefs), CANDIDATES-STATE's needs wait on the re-review; docs/lines/codecs.md's line on claude/us-element (507bce9bf). Read: claude/us-element 9d88c0083 (the row's tip; 40c9c85c0 since touches no line of §5), the code at d6244315a, claude/hardware-table's hardware.md. No merge, no PR.
 ## Resume
 Done 2026-12-07 03:09 UTC. Nothing to resume. Next: EXACT-SWAP-COMPARE-FIX (another session), then its review.
 ## Findings
