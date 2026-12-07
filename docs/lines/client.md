@@ -29,6 +29,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **A view frame lost in an outage** (2026-12-06, `claude/outage-withheld` from `claude/release-2026-12-07` `972b5fe3b`, no PR yet,
+  nothing merged; its review owed): a lost view frame is no longer withheld after one more ask; it stays owed and is wanted again
+  1 s after each loss while the want names it (`controller.js` `refused`, `#lostOnce` removed). Theory, Chromium's dial throttle,
+  results: [`../client/evidence/a-frame-lost-in-an-outage.md`](../client/evidence/a-frame-lost-in-an-outage.md).
 * **The release of 2026-12-07** (RELEASE-1207, `claude/release-2026-12-07` from `claude/release-2026-12-04` `abc59e2c7`, draft
   PR 494 into `main`, not merged: the owner's word): the six branches named in its body, each at the commit its last review read,
   OPEN-DIAL-FIRST-FIX-2-REVIEW's M1 and DESIGN-MAP-STALE-REVIEW's m1. The merged gate found a page that threw at load when an AV1

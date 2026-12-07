@@ -1,0 +1,9 @@
+# node client/view/controller.test.mjs against each mutant of client/view/controller.js (claude/outage-withheld), 2026-12-06
+parent (972b5fe3b's refused, #lostOnce)     FAIL a lost fill frame is wanted again after each loss, never withheld   killed
+M1  the timer re-wants nothing              FAIL the same test (one want after the pause)                             killed
+M2  one timer a frame, not one a loss       FAIL the same test (one status line a loss)                               killed
+M3  withheld once anything is withheld      72/72 pass: equivalent on the test's data (nothing withheld before)       replaced by M3'
+M3' withheld on a frame's second loss       FAIL the same test (none withheld after loss 2)                           killed
+M4  a lost frame not forgotten as owed      FAIL the same test (the want not re-sent)                                 killed
+M5  the first frame of a loss withheld      FAIL the same test and "a lost frame out of the want is not asked again"  killed
+(the parent's run also fails three exact-ask tests only because the rig's option is renamed retryMs; not a finding)

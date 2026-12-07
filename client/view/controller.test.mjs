@@ -13,7 +13,7 @@ const frame = (i, bits = 16) => ({
 });
 
 /** A controller on a series of `frames`, its paints and the client's calls recorded; `held` frames already here; `wants`, the misses the store sends its downloader. */
-function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, lossy, level, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] }, exactRetryMs } = {}) {
+function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, lossy, level, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] }, retryMs } = {}) {
   const painted = [];
   const calls = [];
   const events = [];
@@ -24,7 +24,7 @@ function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, los
     emit: (type, e) => events.push([type, e]),
     paint: paint ?? ((f, display) => (painted.push({ f, display }), { uploaded: painted.at(-2)?.f !== f })),
     budget,
-    exactRetryMs,
+    retryMs,
   });
   c.client = {
     requestFrame: (i) => (calls.push(`ask ${i}`), Promise.resolve(frame(i))),
@@ -290,32 +290,46 @@ test("a refused frame stays out of every later want", async () => {
   assert.equal(step, "painted", "a step onto it waits for no arrival");
 });
 
-/** A lost ask whose re-dials ran out is asked once more, not withheld; lost a second time, it is withheld. docs/client/design.md §Decided */
-test("a lost fill frame is wanted once more, then withheld", async () => {
+/**
+ * A view frame lost with the connection is never withheld, however many times it is lost: it stays a miss and is wanted again
+ * after the pause while the want names it, as a lost exact ask is. docs/client/evidence/a-frame-lost-in-an-outage.md
+ */
+test("a lost fill frame is wanted again after each loss, never withheld", async () => {
   const wants = [];
-  const { c, events } = rig({ held: [0], wants });
+  const { c, events } = rig({ held: [0], wants, retryMs: 5 });
   c.show(0);
   const reason = "the session was lost and could not be re-dialled";
-  c.refused(2, reason, true);
-  assert.equal(c.store.withheld.has(2), false, "not withheld after one loss");
-  assert.deepEqual(wants, ["1,2,3", "1,2,3"], "asked once more at once");
-  c.refused(2, reason, true);
-  assert.equal(c.store.withheld.get(2), reason, "withheld after the second loss");
-  c.show(1);
-  assert.ok(wants.slice(2).every((w) => !w.split(",").includes("2")), `no later want names it (${wants})`);
-  assert.deepEqual(c.store.want(c.want()), [1, 3], "the misses leave it out");
-  assert.equal(events.filter(([t]) => t === "failed").length, 2);
+  for (let loss = 1; loss <= 3; loss++) {
+    for (const i of [1, 2, 3]) c.refused(i, reason, true);
+    assert.deepEqual([...c.store.withheld.keys()], [], `none withheld after loss ${loss}`);
+    const before = wants.length;
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(wants.length, before + 1, `one want after the pause, not one a frame (loss ${loss})`);
+    assert.equal(wants.at(-1), "1,2,3", `every lost frame wanted again (loss ${loss})`);
+  }
+  assert.equal(events.filter(([t]) => t === "failed").length, 3, "one status line a loss, not one a frame");
 });
 
-/** A want whose own re-dial failed fails its frames as lost: each is wanted again, none withheld, though none was asked before. */
-test("a want's frames failed by its re-dial are wanted again", async () => {
+/** A lost frame the reader has left is not wanted again: the want after the pause is the reader's. */
+test("a lost frame out of the want is not asked again", async () => {
   const wants = [];
-  const { c } = rig({ held: [0], wants });
+  const { c } = rig({ frames: 8, held: [0], wants, budget: 3, retryMs: 5 });
   c.show(0);
-  for (const i of [1, 2, 3]) c.refused(i, "no route", true);
-  assert.deepEqual([...c.store.withheld.keys()], [], "none withheld");
-  assert.deepEqual(c.store.want(c.want()), [1, 2, 3], "every one still a miss");
-  assert.ok(wants.at(-1).split(",").includes("1") && wants.at(-1).split(",").includes("3"), `wanted again (${wants})`);
+  c.refused(2, "the session was lost and could not be re-dialled", true);
+  c.show(6);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.ok(wants.length > 0 && !wants.at(-1).split(",").includes("2"), `frame 2 left out (${wants})`);
+  c.show(1);
+  assert.ok(wants.at(-1).split(",").includes("2"), `wanted again near it (${wants})`);
+});
+
+/** A refusal is withheld at once, lost or not lost before. */
+test("a refused frame is withheld at once", async () => {
+  const { c } = rig({ held: [0], wants: [], retryMs: 5 });
+  c.show(0);
+  c.refused(2, "the session was lost and could not be re-dialled", true);
+  c.refused(2, "no such frame");
+  assert.equal(c.store.withheld.get(2), "no such frame");
 });
 
 /** The current frame withheld clears the view: the previous slice's picture is never left under the new slice. */
@@ -508,7 +522,7 @@ async function until(ok, what) {
 /** A lost exact ask is asked again after a pause, the label asking, then not ready, never failed, until the frame comes. docs/client/design.md §Decided */
 test("a lost exact ask is asked again, the label not ready until the frame comes", async () => {
   const answers = [lostAsk(), Promise.resolve(exactFrame(1))];
-  const r = optimalRig(() => answers.shift(), { exactRetryMs: 20 });
+  const r = optimalRig(() => answers.shift(), { retryMs: 20 });
   await r.c.show(1);
   await r.c.showExact();
   await r.c.repaint();
@@ -524,7 +538,7 @@ test("a lost exact ask is asked again, the label not ready until the frame comes
  */
 test("a slice pressed during an outage waits as not ready and is shown lossless when the server returns", async () => {
   let down = 5;
-  const r = optimalRig((i) => (down-- > 0 ? lostAsk() : Promise.resolve(exactFrame(i))), { exactRetryMs: 2 });
+  const r = optimalRig((i) => (down-- > 0 ? lostAsk() : Promise.resolve(exactFrame(i))), { retryMs: 2 });
   await r.c.showExact();
   await until(() => r.labels().at(-1) === "lossless", "the exact frame");
   assert.deepEqual(r.exactAsks, [0, 0, 0, 0, 0, 0]);
@@ -536,7 +550,7 @@ test("a slice pressed during an outage waits as not ready and is shown lossless 
 
 /** A refusal by the server is its answer, which asking again repeats: it is not asked again. */
 test("an exact ask the server refused is not asked again", async () => {
-  const r = optimalRig(() => rejected("frame 0 unavailable: no such frame", false), { exactRetryMs: 0 });
+  const r = optimalRig(() => rejected("frame 0 unavailable: no such frame", false), { retryMs: 0 });
   await r.c.showExact();
   assert.deepEqual(r.exactAsks, [0]);
   assert.equal(r.labels().at(-1), "failed");
@@ -544,7 +558,7 @@ test("an exact ask the server refused is not asked again", async () => {
 
 /** A frame that came and failed its check is a verdict, not a lost ask: it is not asked again. */
 test("an exact frame that failed its check is not asked again", async () => {
-  const r = optimalRig((i) => Promise.resolve(exactFrame(i, false)), { exactRetryMs: 0 });
+  const r = optimalRig((i) => Promise.resolve(exactFrame(i, false)), { retryMs: 0 });
   await r.c.showExact();
   assert.deepEqual(r.exactAsks, [0]);
   assert.equal(r.labels().at(-1), "failed");
@@ -553,7 +567,7 @@ test("an exact frame that failed its check is not asked again", async () => {
 /** Leaving the slice does not cancel its ask: a lost ask is asked again while the slice is near, and the slice is exact on return. */
 test("leaving the slice keeps the re-ask of a lost exact ask", async () => {
   const answers = [lostAsk(), Promise.resolve(exactFrame(0))];
-  const r = optimalRig(() => answers.shift(), { exactRetryMs: 20 });
+  const r = optimalRig(() => answers.shift(), { retryMs: 20 });
   const asked = r.c.showExact();
   await new Promise((done) => setTimeout(done, 5));
   await r.c.show(1);
@@ -565,9 +579,9 @@ test("leaving the slice keeps the re-ask of a lost exact ask", async () => {
 });
 
 /** An optimal-quality rig on a series of `frames` the reader walks; each step's misses delivered as the downloader would, whole groups of `g`. */
-function walkRig({ frames = 24, budget = 4, g = 1, exactRetryMs } = {}) {
+function walkRig({ frames = 24, budget = 4, g = 1, retryMs } = {}) {
   const wants = [];
-  const r = optimalRig(undefined, { frames, budget, held: [], lossy: { q: 8, g, depth: 10 }, wants, exactRetryMs });
+  const r = optimalRig(undefined, { frames, budget, held: [], lossy: { q: 8, g, depth: 10 }, wants, retryMs });
   r.wants = wants;
   const deliver = () => {
     const groups = new Set(r.c.store.asked.map((i) => i - (i % g)));
@@ -692,7 +706,7 @@ test("the slice under the hand is asked at once, whatever far exact ask is in fl
  * stays, the slice is named not ready, and it is asked again until the connection is back, then shown lossless.
  */
 test("an exact slice whose ask is lost on the way back keeps the last picture and is asked again until it comes", async () => {
-  const r = walkRig({ exactRetryMs: 5 });
+  const r = walkRig({ retryMs: 5 });
   await r.step(1);
   await r.c.showExact();
   await r.walk(1, 12);
@@ -718,7 +732,7 @@ test("an exact slice whose ask is lost on the way back keeps the last picture an
 
 /** A lost exact slice the reader has left is not asked again until the reader comes back near it. */
 test("a lost exact slice left behind is asked again only on coming back near it", async () => {
-  const r = walkRig({ exactRetryMs: 5 });
+  const r = walkRig({ retryMs: 5 });
   await r.step(1);
   await r.c.showExact();
   await r.walk(1, 12);
@@ -823,7 +837,7 @@ test("beside a far exact ask, a fast scroll back puts at most one more ask in fl
 
 /** A refused second ask of a slice already shown exact is the server's answer, not a lost connection: its view, red, and the button. */
 test("an exact slice whose ask is refused on the way back shows its view, failed, and is not waited on", async () => {
-  const r = walkRig({ exactRetryMs: 5 });
+  const r = walkRig({ retryMs: 5 });
   await r.step(1);
   await r.c.showExact();
   await r.walk(1, 12);
