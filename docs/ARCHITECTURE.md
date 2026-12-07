@@ -1555,7 +1555,7 @@ Traced with `swallow`, which drops exactly the server's first flight
 ([`../lab/scripts/swallow_cells.sh`](../lab/scripts/swallow_cells.sh)): Chrome repeats its Initial from
 +300 ms and quinn answers none; quinn's own probe fires at +1.001 s carrying **only the ServerHello**,
 the Handshake flight follows a round trip later, and the SETTINGS are declared lost a round trip after
-that. [`../patches/quinn-proto-0.11.18-probe-every-space.patch`](../patches/quinn-proto-0.11.18-probe-every-space.patch)
+that. [`../patches/quinn-proto-0.11.19-probe-every-space.patch`](../patches/quinn-proto-0.11.19-probe-every-space.patch)
 (8 lines): a server's handshake probe probes every space with data in flight, so the Handshake flight
 rides it and a 1-RTT PING's ACK declares the SETTINGS lost a round trip sooner (RFC 9002 §6.2.4 bars
 none of it). On by default. Session ready with the first flight swallowed, medians, seven rounds:

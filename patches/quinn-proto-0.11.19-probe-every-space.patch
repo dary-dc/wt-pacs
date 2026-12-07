@@ -1,6 +1,6 @@
 --- a/src/connection/mod.rs
 +++ b/src/connection/mod.rs
-@@ -1688,6 +1688,14 @@
+@@ -1685,6 +1685,14 @@
              _ => 2,
          };
          self.spaces[space].loss_probes = self.spaces[space].loss_probes.saturating_add(count);

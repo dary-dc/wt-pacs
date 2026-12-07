@@ -5,16 +5,17 @@
 #
 #   scripts/patch_crate.sh CRATE DIR [--copy-src SRC]   SRC receives the patched modules
 #   scripts/patch_crate.sh CRATE --check                 apply in a temp dir (gate.sh)
+#   scripts/patch_crate.sh CRATE --version               the crates.io version the patch starts from
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-usage="usage: $0 CRATE DIR [--copy-src SRC] | CRATE --check"
+usage="usage: $0 CRATE DIR [--copy-src SRC] | CRATE --check | CRATE --version"
 CRATE="${1:?$usage}"
 case "$CRATE" in
   wtransport) VERSION=0.7.2 WHAT=settings-in-handshake
     CHECKSUM=b4273ce3157a3262a68665f8d3f20a0ac0c5b8a69ffd67f05ae986832ebec036 ;;
-  quinn-proto) VERSION=0.11.18 WHAT="probe-every-space reply-repeated-initial"
-    CHECKSUM=a9746dbde176634f4f2f1faf2404e30a31b2bc1e9cafb5329c95d8177a18c9fc ;;
+  quinn-proto) VERSION=0.11.19 WHAT="probe-every-space reply-repeated-initial"
+    CHECKSUM=0e750cca55fe4f0439a15d0bb529da9651e79993e8e72c61a899a36d462befbe ;;
   quinn) VERSION=0.11.11 WHAT=mtu-gso
     CHECKSUM=0c1a41e437b6bbd489372cd4971de128e85c855f56c57f283d20ff016cf7c0a8 ;;
   *) echo "no patch for $CRATE" >&2; exit 2 ;;
@@ -22,6 +23,7 @@ esac
 
 COPY_SRC=""
 case "${2:?$usage}" in
+  --version) echo "$VERSION"; exit 0 ;;
   --check) OUT="$(mktemp -d)"; trap 'rm -rf "$OUT"' EXIT ;;
   *) OUT="$2"
     if [[ $# -gt 2 ]]; then
