@@ -1,7 +1,19 @@
-state: started
+state: done
 started: 2026-12-07 18:07 UTC
-heartbeat: 2026-12-07 18:09 UTC
+heartbeat: 2026-12-07 18:19 UTC
 by: SXd7aq97
-outputs: findings in this file
+outputs: findings in this file; the review's checks in docs/queue/SW-ARM-COSTS-REVIEW/ (dry-run logs and summaries, mut.sh, mutants.txt); claude/us-element fb73ee025 (docs/lines/codecs.md: the review). Reviewed: claude/us-element at 5765a0fa0.
 ## Resume
-Reviewing claude/us-element at 5765a0fa0 in a worktree. Read: the amendment 224103a3f (17:14) is before the arms (17:16) and the dry runs (17:26); the Williams order checked (each ordered pair of distinct arms twice over 3 rounds). Running now: `lab/devices/hwclip.sh dry` (builds the ingest coders first). Done: both reader tests green at 5765a0fa0; 13 mutants re-applied by hand (12 killed, a fresh one survived: F1 below). Next: `lab/element/phone.sh costs-dry`, `python3 lab/devices/hwclip_test.py`, `python3 lab/element/phone_play_test.py`, then a few of the 16 listed mutants re-applied by hand; findings into this file.
+Done. Next: PHONE-CARD-COMPLETE pins cells C and M at 5765a0fa0 (or later) and carries F1 and F2 below.
+## Result
+**No blocker.** Blind, from the branch, on a 4-core cloud container, headless Chromium 158, software decode only, `uscine_crc1`; nothing about a phone or a hardware decoder is claimed.
+
+* **Amended before any run** (*checked in history*): `224103a3f` (17:14:09 UTC) amends §5.1 and §6 cell M; the arms land at 17:16 (`2546edf4c`, `3a8f6040f`), the dry runs at 17:26; no phone row of cell C or M exists. The order is a Williams row: over the three rounds every ordered pair of distinct arms follows directly twice (checked by hand).
+* **The arms alike but for the decoder, cell C**: `software` sets only `acceleration = prefer-software` and paints as `copy`; worker, canvas, pacing and close are `copy`'s (`hwclip.js` the one line, `hwclip-worker.js` reads `acceleration` only into the decoder config). **Holds.**
+* **Cell C dry run** (*measured*, 1 round, 10 s cines): `hwclip.sh dry` stopped on protocol A's own run (2 of 248 paced frames fed late in its software arm), the same flake as the author's first attempt, outside this change; cell C's three steps then run alone: all 8 claims PASS, `?mutate=plane` and `?mutate=draw` PASS. The null (one decoder as `copy` and `software`): total −0.08 ms a frame against an A/A spread of 0.19, a tie (the author: +0.03 against 0.31).
+* **Cell M dry run** (*measured*, 1 round of 10 s): `phone.sh costs-dry` green, the idle mutant read lower; S − E total +0.52 against 0.65, a tie.
+* **Tests and mutants**: `hwclip_test.py` and `phone_play_test.py` green; 13 mutants re-applied by hand (`mutants.txt`), 11 of the author's list and 2 fresh: 12 killed.
+* **F1 (finding, fix before the phone's reading)**: cell C's pairing keys rounds by (clip, round) but `pair()` pools every clip into one verdict; the card runs the three clips in one invocation (`run-card-2026-12.md` line 166), while the amendment says each clip's verdict stands alone. The raw rows keep the clip, so nothing is lost; the reader should pair per clip, or the card run one clip an invocation. The fresh mutant that pools rounds of different clips survives: the tests' rows hold one clip.
+* **F2 (finding, wording)**: in cell M, W draws `frame` and S `copy`, so S − W is today's path against the candidate, decoder **and** draw, not the decoder alone; the claim "the arms alike but for the decoder" and §6's "S's predictions against W are §5.1's software against hardware" read otherwise. Headless, with one decoder for both, S sat 1.5 ms a frame below W on the renderer (cell C's `frame − copy`: +1.9): that is the draw. The decoder alone is cell C's `copy − software`; §5.1's table row *renderer, frame* is the one S − W should be read against.
+
+For the owner, in plain words: the change that adds today's software decoder to the two phone cost cells was checked by a session that did not write it. It was written down before any measurement, the software arm differs from the hardware one only in which decoder runs, and both practice runs on a cloud browser work, with a check that two identical arms read as a tie. Two things to keep in mind when the phone's numbers come back: the clip cell's verdict currently mixes the three clips into one answer, though each clip was meant to stand alone, and in the element cell "software against W" also includes a change of drawing method, so the decoder's own cost is read from the clip cell, not that one. Neither needs a decision from you.

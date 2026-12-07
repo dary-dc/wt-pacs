@@ -1,0 +1,14 @@
+Re-applied by hand with mut.sh on claude/us-element at 5765a0fa0; each runs lab/devices/hwclip_test.py and lab/element/phone_play_test.py.
+killed: round not mirrored
+killed: first arm not rotated
+killed: codec left out of total
+killed: any media process as codec
+killed: A/A of one arm only
+killed: sign swapped
+killed: codec PSS inside Chrome total
+killed: no tie
+killed: software preference not checked
+killed: S - W not paired
+killed: only first run paired
+killed: smaller A/A spread (fresh, not in the author's list)
+SURVIVED: rounds of different clips pooled (fresh; the tests' rows hold one clip; finding F1)

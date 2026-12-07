@@ -1,0 +1,7 @@
+PASS every run ran, with no page error
+PASS an idle loop reads lower: the renderer's CPU over the run below the playing run's, every round
+PASS every run ran, with no page error
+PASS every arm showed frames
+PASS CPU read for the renderer's threads, PSS at the peak and after a collection
+PASS the arms alike but for the decoder: S asked prefer-software, W the hardware arm's preference
+PASS E - W, S - W and S - E paired within a round

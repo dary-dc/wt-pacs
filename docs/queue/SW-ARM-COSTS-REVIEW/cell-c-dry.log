@@ -1,0 +1,15 @@
+PASS every draw ran, with no page error
+PASS every L frame of every arm read back, judged and exact
+PASS no cine run with an error, no frame fed late
+PASS copy and software copy in JS, frame copies nothing
+PASS the arms alike but for the decoder: software asked prefer-software, copy and frame the hardware arm's preference
+PASS each arm twice a round, so every comparison paired with its A/A spread
+PASS PSS read at the peak and after a forced collection
+PASS CPU read for the renderer's threads
+exit-copies 0
+PASS every draw ran, with no page error
+PASS ?mutate=plane: L frames judged on every arm, every one not exact
+exit-plane 0
+PASS every draw ran, with no page error
+PASS ?mutate=draw: L frames judged on every arm, every one not exact
+exit-draw 0
