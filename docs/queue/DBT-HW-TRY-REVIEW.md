@@ -1,7 +1,7 @@
 state: started
-started: 2026-12-07 00:10 UTC
-heartbeat: 2026-12-07 00:10 UTC
-by: Nqw7NY7R
-outputs: findings in this file
+started: 2026-12-07 00:11 UTC
+heartbeat: 2026-12-07 00:11 UTC
+by: 2mAy2XeT
+outputs: findings in this file (pending)
 ## Resume
-2026-12-07 00:10 UTC: claimed. Next: read DBT-HW-TRY's outputs on claude/hardware-table (dcc98c8b2..bf6468cac) by docs/agents/reviews.md, re-run its dry run and mutant, write findings here.
+Claimed 00:11 UTC. Reviewing `git diff b38bbde9c bf6468cac` on claude/hardware-table (DBT-HW-TRY, by gaT1sFta): sources, arithmetic, the arm's code against the product's paths, the protocol. Next: write findings here; if blockers, append DBT-HW-TRY-FIX and -FIX-REVIEW to docs/queue-2026-11-30.md.
