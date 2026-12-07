@@ -39,9 +39,9 @@ blocks, and wherever *rest* is written: ten minutes, screen off, until the batte
 | 7 | revisit cost (`docs/client/evidence/revisit-cost.md` §3) | `claude/revisit-cost` `621130bb0` | charger, screen on | 9222 forward; 8770–8771 reverse; UDP 4433, 4434, 4443, 4444 | ~40 min |
 | 8 | held writes (`held-writes.md` §3) | `claude/held-writes` `6dfa74729` | same | 9222; 8774–8775 reverse; UDP 4433, 4434 | 30–60 min |
 | | rest | | | | 10 min |
-| 9 | the first picture by link, Wi-Fi near (`preview-vs-preview.md` §13.6) | `claude/preview-vs-preview` `83b81a412` | same, the phone by the router | 9222; 8765 reverse; UDP 4433–4435 | ~10 min (*derived*: 36 loads of ~15 s) |
+| 9 | the first picture by link, Wi-Fi near (`preview-vs-preview.md` §13.6) | `claude/preview-vs-preview` `4b0e8162a` | same, the phone by the router | 9222; 8765 reverse; UDP 4433–4435 | ~10 min (*derived*: 36 loads of ~15 s) |
 | 10 | the same, Wi-Fi far | same | the phone in the far room | same | ~10 min (*derived*) |
-| 11 | window size (`window-size.md` §4: W 8, 15, 30, 50, 63 and the A/A, G 1 and 8) | `claude/window-size-trade` `47cb43cab` | same | 9222; 8770–8771 reverse; UDP 4433, 4434, 4443, 4444 | ~50 min (*derived*: 4 rounds × 2 G × 6 arms = 48 visits of ~60 s; *was* "~40 min (4 rounds)", W 63 left out) |
+| 11 | window size (`window-size.md` §4: W 8, 15, 30, 50, 63 and the A/A, G 1 and 8) | `claude/window-size-trade` `c3f474c1d` | same | 9222; 8770–8771 reverse; UDP 4433, 4434, 4443, 4444 | ~50 min (*derived*: 4 rounds × 2 G × 6 arms = 48 visits of ~60 s; *was* "~40 min (4 rounds)", W 63 left out) |
 
 **Total**: about 6 h 30 min of the phone with the rests (*derived*), so **two sittings**: cells 1–6 (about 2 h 45 min), cells
 C1–C3 and 7–11 (about 3 h 45 min; *was* "cells 7–11 (about 2 h 30 min)", before the colour cells and W 63). Cells 7, 8 and 11 bind
@@ -81,12 +81,14 @@ ingest/tools.sh                                   # into $BUILD: aom, dav1d, Ope
 for b in revisit-cost held-writes window-size-trade; do (cd "$R/wt-$b" &&
   cargo build --release -p series-server -p pack-series && bash client/transport/ts/build.sh && server/scripts/gen_dev_cert.sh); done
 (cd "$R/wt-preview-vs-preview" && cargo build --release -p series-server --features telemetry && bash client/transport/ts/build.sh)
-(cd "$R/wt-hardware-table" && python3 lab/devices/make_cost_units.py "$BUILD" && python3 lab/devices/make_dbt_units.py "$BUILD" "$DATA/dbts_b1")
+P=$R/main/lab/av1/.venv/bin/python                # numpy and xxhash: the venv demo-series.sh's fetch made
+(cd "$R/wt-hardware-table" && $P lab/devices/make_cost_units.py "$BUILD" && $P lab/devices/make_dbt_units.py "$BUILD" "$DATA/dbts_b1")
 ```
 
 `--features telemetry` only where the cell reads the servers' path samples (9–10): revisit cost's, held writes' and the
-window's own §3 and §4 build without, as their cloud runs did (*was*: every worktree built with it). The same day, the shell
-that runs the cells (save the five lines above from `R=` to `mkdir` as `$R/env` and `. $R/env` in each new shell):
+window's own §3 and §4 build without, as their cloud runs did (*was*: every worktree built with it). On each sitting's day, the shell
+that runs the cells (the `R=` and `export` lines above and the `IF=` and `HOST=` lines below go in `$R/env`; `. $R/env` in
+each new shell):
 
 ```bash
 IF=$(nmcli -t -f DEVICE,TYPE,STATE device | awk -F: '$2=="wifi" && $3=="connected" {print $1; exit}')
@@ -212,8 +214,9 @@ adb shell dumpsys activity exit-info com.android.chrome > "$ROWS/window-size-exi
 ```
 A row a visit adds its renderer (the one whose CPU grew most over the visit, by DevTools' process list, and the runner-up's
 growth as the margin), that renderer's PSS and RSS (`dumpsys meminfo`'s by-process lines for its pid; RSS only where Android
-prints it) after the scroll and 5 s after `about:blank`, the battery's °C and `deviceMemory`; a failed `adb` call is the row's
-`error`. (*Was*: "the largest renderer's PSS (`dumpsys meminfo`, at the visit's end)", which could be another tab's or app's
+prints it) after the scroll and 5 s after `about:blank`, how long that renderer took to exit after its tab closed
+(`rendererExitMs`, null if it stayed: the next visit then shares it, and its reading includes what it kept), the battery's °C and
+`deviceMemory`; a failed `adb` call is the row's `error`. (*Was*: "the largest renderer's PSS (`dumpsys meminfo`, at the visit's end)", which could be another tab's or app's
 renderer, or an RSS; W 63 was not run.)
 
 **At the end**: `adb forward --remove-all; adb reverse --remove-all`, USB debugging off; the firewall rule lapses at its 12 h.
@@ -241,13 +244,25 @@ renderer, or an RSS; W 63 was not run.)
 
 ## Checked here, and what only the phone can check
 
-Dry-run headless on 2026-12-07 (one cloud container, Chromium 158 headless, software decode, loopback; no phone, no adb;
+Dry-run headless on 2026-12-07 (one cloud container, 4 cores, Chromium 158 headless, software decode, loopback; no phone, no adb;
 `dbts_b1` from `scripts/demo-series.sh`; no number is a phone's), rows in `raw/prep-dry-2026-12-07/` and on each branch:
 cells 1 and 2's tests (15 of 15 each, mutants included); cell 3's cloud driver and its collector path; cell 6's
 `step-dry` (191 moves a G, none wrong); cells 7, 8, 9 and 11 over DevTools against a local Chromium on port 9222 (a
 round each, no failed load); the migration cell's dry run. Cells 4 and 5's `hwclip.sh dry` was not re-run here (its
 fetch and build pass five minutes; its rows of 12-06 stand).
 
-Only the phone can check: the hardware decoder's name in the device log, the phone's copies, PSS and temperature, the
-DevTools path on Android's Chrome (`page.route`, `Storage.clearDataForOrigin` there), the real Wi-Fi's times, and
-`hwclip.sh`'s and `handover.py`'s adb halves, never yet run on a phone.
+*Again after the corrections, 2026-12-07*: §Before the day run whole from a fresh clone into seven worktrees under one `R`
+(coders 1.5 min, `dbts_b1`'s four series 3 min, four server builds, the hardware units 2 min 15 s); it stopped once, at
+`make_cost_units.py` under the system `python3` (no `xxhash`), so the block now runs both unit makers with the lab's venv.
+Then from those worktrees, with `$SERIES` and `$ROWS` as written, over DevTools on port 9222: cell 7 (G 1, K, one run), cell 8
+(F, one run, and its `summary.mjs`), cell 9 (two rounds of V, V′ and R: V's and V′'s loads carry `dialMs`, R's none, as
+§13.6 now says; `summary.py` reads the `wifi-near` cell) and cell 11 (every W and the A/A at G 1 and 8, one round, `adb`
+stood in by `lab/window-size/adb-dry.py`): no failed load. Cell 11's dry rows show one renderer serving every visit of a G and
+staying after its tab closed; the phone's rows say whether its Chrome does the same. `meminfo.mjs`'s test (5 of 5) killed
+all seven of its mutants. The colour cells' `android` arm and `colour.sh phone` need the phone; their headless arms ran
+on 12-06 and 12-07 (`element-colour-match.md` §2, §5.2, §6.2).
+
+Only the phone can check: the hardware decoder's name in the device log, the phone's copies, PSS, RSS and temperature, the
+DevTools path on Android's Chrome (`page.route`, `Storage.clearDataForOrigin`, `SystemInfo.getProcessInfo` there), the format
+`dumpsys meminfo` prints on Android 16, the real Wi-Fi's times, Playwright's `_android` on this phone, and `hwclip.sh`'s and
+`handover.py`'s adb halves, never yet run on a phone.
