@@ -47,7 +47,7 @@ const asReference = (decoded, held, g) =>
   decoded.filter((d, at) => held.has(d.index) && decoded.slice(at + 1).some((e) => Math.floor(e.index / g) === Math.floor(d.index / g) && e.index > d.index && !held.has(e.index))).length;
 
 /** The same over a whole visit, across moves: a decode of a frame held at that moment that its decoder's chain then carries to a frame not held. */
-const asReferenceInVisit = (log) =>
+const referencesInVisit = (log) =>
   log.filter((d, at) => {
     if (!d.held) return false;
     for (const e of log.slice(at + 1)) {
@@ -56,7 +56,8 @@ const asReferenceInVisit = (log) =>
       if (!e.held) return true;
     }
     return false;
-  }).length;
+  });
+const asReferenceInVisit = (log) => referencesInVisit(log).length;
 
 /** One visit: a fresh downloader, store and reader at G `g`. */
 async function visit(g, label) {
@@ -68,7 +69,7 @@ async function visit(g, label) {
   const store = new FrameStore({ arrived: () => {}, budget: budgetOf(g), frames: N });
   store.downloader = { want: (indices, decodeFirst) => downloader({ data: { kind: "want", indices, decodeFirst } }) };
   const log = [];
-  let [current, toward, lastStep, wantedGroups] = [0, 0, 0, new Set()];
+  let [current, toward, lastStep, wantedGroups, waiting] = [0, 0, 0, new Set(), false];
   /** The controller's step (controller.js `show`): the direction, the want, its misses to the downloader. */
   const step = async (to) => {
     const sign = Math.sign(to - current);
@@ -87,7 +88,7 @@ async function visit(g, label) {
       const m = d.pending.shift();
       if (!m) continue;
       busy = true;
-      log.push({ index: m.index, decoder: d.id, key: m.key, held: store.has(m.index) });
+      log.push({ index: m.index, decoder: d.id, key: m.key, held: store.has(m.index), waiting });
       d.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } });
       store.put(m.index, {}, () => downloader({ data: { kind: "ack", index: m.index, gen: m.gen } }));
     }
@@ -101,7 +102,9 @@ async function visit(g, label) {
     const heldAt = new Set(store.keys());
     await step(to);
     let wait = 0;
+    waiting = true;
     while (!store.has(to) && (await tick())) wait++;
+    waiting = false;
     const target = log.slice(from).filter((d) => d.index === to).length;
     for (let k = 0; k < more && (await tick()); k++);
     return { to, heldBefore, ticksToTarget: store.has(to) ? wait : null, decodes: log.length - from, decodedTarget: target, redecodedHeld: log.slice(from).filter((d) => heldAt.has(d.index)).length, asReference: asReference(log.slice(from), heldAt, g), decoded: log.slice(from).map((d) => d.index) };
@@ -132,7 +135,7 @@ const emit = (row) => {
 if (OUT) writeFileSync(OUT, "");
 
 /** One row a visit: its held-frame decodes, counted across its moves. */
-const visited = (g, cell, v) => emit({ g, cell: "visit", of: cell, decodes: v.log.length, redecodedHeld: v.log.filter((d) => d.held).length, asReference: asReferenceInVisit(v.log) });
+const visited = (g, cell, v) => emit({ g, cell: "visit", of: cell, decodes: v.log.length, redecodedHeld: v.log.filter((d) => d.held).length, asReference: asReferenceInVisit(v.log), whileWaiting: referencesInVisit(v.log).filter((d) => d.waiting).length });
 
 /** Opened at 0 and walked forward to 49, each step settled: the revisit's §1 visit, then `cell`. */
 async function walked(g, label, record) {
@@ -180,6 +183,6 @@ for (const g of GS) {
   console.log(`  scroll back, one tick a step: steps waited ${stalls(fast).length}/${fast.length}, ticks waited ${sum(fast.map((r) => r.ticksToTarget ?? 0))}, decodes ${sum(fast.map((r) => r.decodes))}`);
   const moves = rows.filter((r) => r.g === g && r.cell !== "visit"), visits = of("visit");
   console.log(`  decodes of a frame the store held at the move's start, every move: ${sum(moves.map((r) => r.redecodedHeld))}, of which a later miss decodes against: ${sum(moves.map((r) => r.asReference))}`);
-  console.log(`  across each visit's moves: decodes of a held frame ${sum(visits.map((r) => r.redecodedHeld))}, of which its decoder's chain then carries to a frame not held: ${sum(visits.map((r) => r.asReference))} (${visits.filter((r) => r.asReference).map((r) => `${r.of} ${r.asReference}`).join(", ") || "none"})`);
+  console.log(`  across each visit's moves: decodes of a held frame ${sum(visits.map((r) => r.redecodedHeld))}, of which its decoder's chain then carries to a frame not held: ${sum(visits.map((r) => r.asReference))}, decoded while the reader waited: ${sum(visits.map((r) => r.whileWaiting))} (${visits.filter((r) => r.asReference).map((r) => `${r.of} ${r.asReference}`).join(", ") || "none"})`);
   console.log(`  jump from 0 to a slice not held, ${jump.length} of 16..${N - 1}: ticks to target mean ${(sum(jump.map((r) => r.ticksToTarget)) / jump.length).toFixed(2)}, max ${Math.max(...jump.map((r) => r.ticksToTarget))}; decoded the target more than once: ${rows.filter((r) => r.g === g && r.decodedTarget > 1).length}`);
 }
