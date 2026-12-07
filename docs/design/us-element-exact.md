@@ -369,7 +369,7 @@ box), and 4:2:0 for Firefox, else the swap is up to 22 codes in Chromium and not
 | movement | A | C | D | W |
 | --- | --- | --- | --- | --- |
 | play, a frame shown | 1, the player's | as A, then W | a seek a frame: (k − key + 1) + the read-ahead; G 8 forward: 9.3 Chromium, 4.6 Firefox (**measured**, the counts) | 1, once; the loop's later passes 0, from the store |
-| a step, paused | (k − key + 1) + the read-ahead: G 1, 5.8 Chromium, 1.0 Firefox; G 8, 9.3 and 4.6; G 16, 13.5 and 8.6 (means, **measured**) | as A, then W | as A | 0 once the frame is in the store (the window) |
+| a step, paused | (k − key + 1) + the read-ahead: G 1, 5.8 Chromium, 1.0 Firefox; G 8, 9.3 and 4.6; G 16, 13.4 and 8.6 (means, forward, **measured**) | as A, then W | as A | 0 once the frame is in the store (the window) |
 | a step onto a frame shown exact | 0 (E1: the player stays) | as A, then W | 0 | 0 |
 | a jump | as a step, same counts | as A, then W | as A | 0 once in, else 1 from the key frame's decode (today's rule) |
 
@@ -416,7 +416,7 @@ it wrong" checks, headless first, then the one that needs a phone (E5); for the 
 ### 5.5 Recommendation (theory and derived; provisional until protocols A and B have run)
 
 **W first, A as the element's form if W fails on the phone.** W keeps every exact rule whole with no new rule (Amendment 13
-needs no change), one painter, the grey check, and steps from memory (0 decodes against 4.6–13.5 a step for the player at G 8–16);
+needs no change), one painter, the grey check, and steps from memory (0 decodes against 4.6–13.4 a step for the player at G 8–16);
 it reaches the same hardware as the player on Android Chrome and on the iPhone from the A17 Pro, and it is one word of code plus a
 form the ingest already writes. What it gives up against the player is the copies (the `copyTo` and the pack a frame) and the
 engine's own clock; whether those cost the phone anything that matters is exactly protocol A's cell C. Among the element's
