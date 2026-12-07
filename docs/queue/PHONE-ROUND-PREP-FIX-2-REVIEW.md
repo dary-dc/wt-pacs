@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-07 10:32 UTC
-heartbeat: 2026-12-07 10:32 UTC
+heartbeat: 2026-12-07 10:33 UTC
 by: wM93gEvE
 outputs: findings in this file
 ## Resume
-Claimed 2026-12-07 10:32 UTC. Next: read PHONE-ROUND-PREP-FIX-REVIEW's findings and FIX-2's commits on claude/window-size-trade, claude/preview-vs-preview and the card on claude/work-ledger; check B5, B6, n1-n8 at their sources; mutate visitRenderer's test; dry-run cells 4-5's first lines and cell 11 (with ADB_DRY_CPU=0 too).
+2026-12-07 10:33 UTC: read the fix's diffs (window-size-trade c3f474c1d..cdff6490a, preview-vs-preview 4b0e8162a..59bcc0998, card deae7fe49 61c47ede1). renderer.test.mjs 7 of 7; 14 mutants of renderer.mjs: 12 killed, 1 equivalent (null check: null*2 is 0), 1 survivor (exactly 2x untested, a nit). Next: the card's block in R=$HOME/phone-round-2026-12 (install meson/nasm/ninja if missing), cells 4-5's first lines with the venv on PATH, cell 11 with adb-dry.py as adb, once as is and once ADB_DRY_CPU=0; then n1-n8 at their sources; findings here.
