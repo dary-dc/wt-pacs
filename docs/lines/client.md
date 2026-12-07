@@ -36,7 +36,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   Its review is PAINT-EDGE-ROW-REVIEW; then the GPU run below, before any merge.
 * **The quad on whole pixels** (SNAPPED-QUAD, 2026-12-07, `claude/snapped-quad` from PR 506's head): the quad's corners on
   the kept pixels, no scissor; as exact, no slower, fractional |Δ| at most 1 (was 5), SwiftShader only. Its review is
-  SNAPPED-QUAD-REVIEW; the GPU run is owed for it as for PR 506. No PR yet: it rides on PR 506 or replaces its fix.
+  SNAPPED-QUAD-REVIEW; the GPU run is owed for it as for PR 506. Draft PR 508 into `claude/paint-edge-row`.
 * **The scroll's backlog** (SCROLL-BACKLOG, 2026-12-03, `claude/scroll-backlog`, a draft PR into `claude/eval-release`):
   `downloader.js`'s `serveKept`: at G = 1 the cache read no further ahead than the decoders take; a frame read for a want and
   not yet with a decoder leaves the queue once outside the want's next frames, its bytes kept; the queue in the want's order.
