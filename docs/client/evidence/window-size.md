@@ -186,12 +186,18 @@ tail of 0 to 15 frames) and is **not measured here**.
 ## 4 · The phone's cell (written, not run)
 
 The same visit and arms on the owner's phone (Galaxy S23, 8 GB, Chrome; its link the laptop's Wi-Fi, the host the laptop), G 1
-and 8, W 15, 30 and 50 and the A/A, 4 rounds (about 40 min of the phone, from the cloud's 21 s a visit plus the phone's slower
-decode, *derived*); plus W 63 (1 GiB) on `dbts_b1` to read the renderer's memory with the whole series held. Each visit records
+and 8, W 8, 15, 30, 50 and 63 (1 GiB, the whole of `dbts_b1` held, to read the renderer's memory) and the A/A, 4 rounds: 48
+visits, about 32–34 min of the phone at the 2026-12-07 headless dry run's 39–42 s a visit (*measured*, the 15 s exit wait and the
+5 s blank included), more by the phone's slower decode, not known before the run (*derived*; *corrected 2026-12-07*, *was*: "W 15,
+30 and 50 and the A/A, 4 rounds (about 40 min of the phone, from the cloud's 21 s a visit [...]); plus W 63", W 8 not named and
+neither the exit wait nor W 63 counted). Each visit records
 beside the waits the renderer's PSS and RSS by its process id at the end of the scroll and 5 s after `about:blank`, and
 `navigator.deviceMemory`. `lab/window-size/run.mjs` drives the phone over DevTools (`CDP=`, `HOST=`, the store cleared each
 visit) and, from 2026-12-07, reads that renderer as this paragraph asks: the visit's renderer is the one whose CPU time grew most
-over the visit (DevTools' `SystemInfo.getProcessInfo`; the runner-up's growth is recorded as the margin), its PSS and, where
+over the visit, read as each DevTools renderer's `/proc/<pid>/stat` through `adb shell` (Android mounts `/proc` `hidepid`, so
+the browser's own `SystemInfo.getProcessInfo` may read 0 for every renderer, *theory from source*; the shell user reads it), the
+row an `error` when no renderer grew or the winner's growth is under twice the runner-up's (`lab/window-size/renderer.mjs`,
+tested, mutated; *corrected 2026-12-07*, *was*: DevTools' CPU time, the first renderer winning a tie with no error), its PSS and, where
 Android prints it, its RSS are its own lines in `dumpsys meminfo`'s "by process" sections (`lab/window-size/meminfo.mjs`, tested
 on both summary formats, AOSP's, not yet an S23's), read after the scroll and 5 s after `about:blank` (a renderer gone by then
 reads null); a failed `adb` call makes the row an `error`. After each visit it waits up to 15 s for that renderer to exit and

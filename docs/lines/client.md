@@ -36,6 +36,9 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   W 15 stated as not distinguished by the cell, the d 4-7 cost derived; "never a kill" scoped as theory for a sliding window, the
   phone cell's sliding arm pre-registered (transferred against shared buffers); the group-tail clause marked a second change.
   Re-review: WINDOW-SIZE-TRADE-FIX-REVIEW.
+  The phone path (2026-12-07, PHONE-ROUND-PREP-FIX and -FIX-2): `lab/window-size/run.mjs` drives the phone over DevTools, the
+  visit's renderer named by its CPU through `adb` (an error on a tie or a zero), its PSS and RSS by pid after the scroll and after
+  `about:blank`, W 63 run; dry-run headless with `adb-dry.py`; §4's time 48 visits at 39–42 s (*measured* headless). Owed: the phone.
 * **A finger scrolls the slices** (2026-12-03, `claude/finger-scroll` from `claude/release-next` `c2176f34b`; Amendment 14
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
   §The viewer, *Touch on the picture*; sources, the distance's reason, the browser check and what a hand must check on a
