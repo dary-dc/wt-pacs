@@ -412,7 +412,12 @@ The question: besides ~3 % more bytes (§5.4), what does the 10-bit limited form
 8-bit limited and 8-bit full: decode time, memory a decoded frame, the read-back copy, the texture upload and the paint; and does a
 10-bit frame brought to 8 bits return the 256 source levels exact. Labels as §1.
 
-### 6.1 Protocol (pre-registered 2026-12-07 02:45 UTC, before the runs, by the queue row that runs them)
+### 6.1 Protocol (written 2026-12-07 02:45 UTC by the row that ran it, after a one-round smoke run)
+
+*Corrected 2026-12-07 (review m3). Was: "pre-registered 2026-12-07 02:45 UTC, before the runs, by the queue row that runs them".*
+The protocol was committed at 02:45:08 by the session that ran it, after a one-round Chromium smoke run and 2 minutes before the
+rows (02:47:09); its predictions below are qualitative, none per cell. It is not a pre-registration by a session that does not run
+it, and §6.2 is read with that in mind.
 
 **Fixtures.** The cost cells: `uscine_crc1` (§5.2's forms by `lab/element/range.py`, byte-identical to §5's, rebuilt here:
 515 417, 475 277 and 532 403 bytes of MP4) in three codings, all with the colour description and no `colr`: **8-bit full**,
@@ -427,6 +432,11 @@ cross-origin-isolated page (fine timers in both engines):
 * **decode**: WebCodecs, the browser's default hint (software here), the 21 frames sent at once and flushed; the wall time over 21.
 * **copy**: the product's read-back (`client/decode/av1-webcodecs.js` `readFrame`): `copyTo` of the frame's own planes into a
   buffer of `allocationSize()`, and, for a frame handed back as RGB (Firefox), the G byte gathered as the product does.
+  *Corrected 2026-12-07 (review m1):* the cell omits the product's grey check, so it **understates** the read-back at every
+  depth: `readFrame` also runs `neutral` over both chroma planes of a 4:2:0 frame without the mono flag (half as many samples as
+  the luma, two bytes each at 10 bits), and the RGB path also compares R, G and B of every pixel (**source**,
+  `client/decode/av1-webcodecs.js`). The scan doubles in bytes at 10 bits like the copy, so the 10-bit difference is likely larger
+  with it, not smaller (**theory**, not measured).
 * **upload**: the luma plane to an integer texture as the painter does (`R8UI`, or `R16UI` above 8 bits), then `finish`.
 * **paint**: one quad through a code-indexed table (256 entries, or 65 536 above 8 bits, as `voi.js`), read back one pixel.
 * **draw**: the browser's own conversion, `drawImage` of the `VideoFrame` on a 2D canvas, one pixel read back (the browser-drawn paths).
@@ -439,6 +449,12 @@ each path; the verdict on per-round medians, a difference smaller than the A/A's
 each ramp form through four paths (element seek with `drawImage` of the video; WebCodecs planes through the exact table
 `round((code − lo) × 255 / span)`; WebCodecs `drawImage`; WebCodecs `copyTo` RGBA), two rounds in a Williams order, an A/A.
 Measured per path: which levels show off and how many distinct levels are left.
+
+*Stated 2026-12-07 (review B1), the one tie rule every cell of §6.2 is read by:* the A/A's **spread** is the range of its paired
+differences, 8-bit full again minus 8-bit full, round by round; a form's cost on a path is **shown** when its paired difference
+lies outside that range, on the same side, in every round; otherwise it is **not shown**, and its paired range is given.
+*Corrected 2026-12-07 (review m4):* four orders serve six rounds, so rounds 4 and 5 repeat the orders of rounds 0 and 1 and
+carryover is not balanced; and the ramp's "A/A" is the same three forms run twice, not a second copy of a form.
 
 **Expected (theory).** Decode: AV1 decoders keep 10-bit samples in 16-bit words, so 10-bit work roughly doubles the memory
 traffic; dav1d has separate 8- and 16-bit-per-pixel code paths, so somewhat slower at 10 bits, not twice. Memory, copy, upload:
@@ -484,12 +500,37 @@ in how many rounds the form took longer than 8-bit full, paired by round.
 | 8-bit limited | 2.225, −0.150, 0/6 | 1.967, +0.006, 3/6 | 0.990, +0.037, 2/6 |
 | 10-bit limited | 2.674, +0.299, 4/6 | 2.111, +0.150, 4/6 | 1.053, +0.099, 4/6 |
 
-Read against the A/A: in Chromium, 10-bit limited is slower in **every** round on decode (+13 %), copy (+88 %) and upload (+48 %),
-each well past the A/A's difference; paint and the browser's draw are ties (2/6 and 4/6, inside the A/A's spread; the paint's
-+0.68 for 8-bit limited, whose paint is the same work as 8-bit full's, is that spread). In Firefox the decode is +13 % but slower
-in 4 of 6 rounds only, the copy +8 % in 4 of 6: likely, not shown. 8-bit limited decodes faster in Firefox in every round (−6 %),
-fewer bytes to read; in Chromium it is a tie. Summed over the product's path in Chromium (decode, copy, upload, paint), 8-bit full
-5.95 ms a frame, 10-bit limited 6.61 (**derived**, +0.66, +11 %), of which the paint, SwiftShader's, is half and a GPU's is not.
+**Read against the A/A by §6.1's tie rule** (*corrected 2026-12-07, review B1*; the paired differences in ms a frame, rounds 0 to 5,
+**measured**, `summary.md`'s "paired by round"):
+
+| Chromium 158 | A/A's paired range | 8-bit limited | 10-bit limited |
+| --- | --- | --- | --- |
+| decode | −0.103 to +0.343 | +0.394 −0.016 +0.432 −0.014 −0.275 +0.106: not shown | +0.472 +0.313 +0.506 +0.003 +0.028 +0.065: not shown (2 of 6 outside) |
+| copy | −0.022 to +0.061 | not shown (2 of 6 outside) | **+0.227 +0.209 +0.258 +0.166 +0.195 +0.179: shown** |
+| upload | −0.003 to +0.016 | not shown (2 above, 2 below) | **+0.045 +0.021 +0.064 +0.028 +0.028 +0.025: shown** |
+| paint | −0.200 to +0.146 | +0.810 +1.054 +0.826 +0.032 −0.142 +0.443: not shown (4 of 6 outside) | not shown (2 above, 1 below) |
+| browser draw | −0.012 to +0.222 | not shown (2 above, 1 below) | not shown (none above) |
+
+In Firefox 155 no cost is shown: 10-bit limited's decode (−0.106 to +0.944) is outside the A/A's −0.263 to +0.073 in 4 rounds, its
+copy in 3, its draw in 4; 8-bit limited's decode is lower in all 6 rounds but below the A/A's range in 2 only.
+
+So in Chromium the 10-bit limited form's **copy (+87 %, median paired +0.202 ms) and upload (+38 %, +0.028 ms) are shown**, with
+the memory (×2, exact); its **decode is not shown**: positive in every round but in three of them by +0.003 to +0.065 ms (0–3 %),
+inside the A/A's spread, so its cost lies between about 0 and +20 % here (*likely*, positive). Rounds 0 and 2 slow 8-bit limited on
+every path (decode +0.39 / +0.43, paint +0.81 / +0.83, draw +0.45 / +0.30) and give 10-bit limited its three large decode
+differences: host load on those units is likely, not shown. 8-bit limited's paint, the same work as 8-bit full's, is outside the
+A/A in 4 rounds and unexplained; it is not a cost of the form. Summed over the product's path in Chromium, what is shown, copy and
+upload, adds about **+0.23 ms to 8-bit full's 5.95 ms a frame, +4 %** (**derived**); the decode may add up to about +0.5 ms more, not
+shown; the paint, half the path, is SwiftShader's, not a GPU's.
+
+*Was:* "Read against the A/A: in Chromium, 10-bit limited is slower in **every** round on decode (+13 %), copy (+88 %) and upload
+(+48 %), each well past the A/A's difference; paint and the browser's draw are ties (2/6 and 4/6, inside the A/A's spread; the
+paint's +0.68 for 8-bit limited, whose paint is the same work as 8-bit full's, is that spread). In Firefox the decode is +13 % but
+slower in 4 of 6 rounds only, the copy +8 % in 4 of 6: likely, not shown. 8-bit limited decodes faster in Firefox in every round
+(−6 %), fewer bytes to read; in Chromium it is a tie. Summed over the product's path in Chromium (decode, copy, upload, paint),
+8-bit full 5.95 ms a frame, 10-bit limited 6.61 (**derived**, +0.66, +11 %), of which the paint, SwiftShader's, is half and a GPU's
+is not." The tables above are unchanged (differences of the rounds' medians; the paired medians are copy +0.202, upload +0.028,
+decode +0.189).
 
 **Memory a decoded frame** (measured, `allocationSize()`): Chromium's 10-bit frame is exactly twice the 8-bit one (two bytes a
 sample, chroma included); the product keeps that buffer whole for a picture (`readFrame`), so a clip's decoded store doubles:
@@ -512,10 +553,13 @@ limited, so in Firefox 10-bit limited buys nothing on screen. The probe was muta
 
 ### 6.3 A phone's hardware decoder at 10 bits (theory, then the phone cell)
 
-* **The decode is exact.** AV1 fixes the output: "A conformant decoder shall produce output frames that are identical in all respects
-  and have the same output order as those produced by the decoding process specified herein" (AV1 Bitstream & Decoding Process
-  Specification, fetched 2026-12-07; stated there for streams with film grain, whose other option is the grain alone; this form has
-  none). So a hardware decoder's 10-bit codes are the software decoder's (**source**).
+* **The decode is exact.** AV1 fixes the output of a stream without film grain, as this form is: "When film_grain_params_present
+  is equal to 0, decoders shall produce output frames that are identical in all respects and have the same output order as those
+  produced by the decoding process specified herein." (AV1 Bitstream & Decoding Process Specification, §7.2 General decoding
+  process, fetched 2026-12-07.) So a hardware decoder's 10-bit codes are the software decoder's (**source**). *Corrected
+  2026-12-07 (review m2). Was:* the film-grain case's first option, "A conformant decoder shall produce output frames that are
+  identical in all respects and have the same output order as those produced by the decoding process specified herein", cut
+  mid-sentence; the conclusion is unchanged.
 * **What the page receives is not the codes.** WebCodecs lets a frame have no exposed format: "If [[format]] is null and
   options.format does not exist, throw a NotSupportedError DOMException" (`allocationSize`, W3C WebCodecs, Working Draft 19 November
   2026). This repository's routes table already holds, per engine, that a 10-bit hardware frame is `null` in Chromium on desktop
@@ -531,9 +575,13 @@ limited, so in Firefox 10-bit limited buys nothing on screen. The probe was muta
 ### 6.4 Verdict, and its scope
 
 **Measured, headless Chromium 158 and Firefox 155, software decode, SwiftShader GL, one 4-core container, `uscine_crc1` and a
-synthetic ramp:** beside its +3.3 % bytes, the 10-bit limited form costs twice the memory a decoded frame and twice the copy's bytes
-in Chromium (+88 % copy time, +48 % upload, every round), about +13 % decode time in both engines (every round in Chromium, 4 of
-6 in Firefox), and nothing measurable at the paint or the browser's draw; about +11 % on the product's path a frame here (**derived**).
+synthetic ramp:** beside its +3.3 % bytes, the 10-bit limited form costs twice the memory a decoded frame and, in Chromium, a
+slower copy (+87 %) and upload (+38 %), each outside the A/A's spread in every round: about +0.23 ms, +4 %, on the product's path a
+frame here (**derived**; the copy cell understates the product's read-back, §6.1). Its decode time is **not shown**: positive in
+every Chromium round, but inside the A/A's spread in three, between about 0 and +20 %; in Firefox nothing is shown; the paint and
+the browser's draw show nothing. (*Corrected 2026-12-07, review B1. Was:* "twice the copy's bytes in Chromium (+88 % copy time,
++48 % upload, every round), about +13 % decode time in both engines (every round in Chromium, 4 of 6 in Firefox), and nothing
+measurable at the paint or the browser's draw; about +11 % on the product's path a frame here (**derived**)".)
 Its one gain, every level kept, is real **only through our own read of the planes**, where 8-bit full is already exact; through
 every browser conversion measured it is lost again: 232 levels in Chromium, 220 in Firefox (no better than 8-bit limited). A
 phone's hardware decoder hands 10-bit frames over as RGB or opaque (**source**, the routes table), so there too the result is the
@@ -541,8 +589,10 @@ phone's conversion's, unmeasured. Not covered: any phone or GPU, Safari, Firefox
 host's.
 
 **For the owner, in plain words.** The 10-bit TV-levels form was proposed as the way to show every one of the 256 grey levels on
-browsers that read only TV levels. Measured here, it costs more than its 3 % of bytes: each decoded frame takes twice the memory,
-decoding is about an eighth slower, and copying the frame out is nearly twice as slow; the painting itself does not change. And its
+browsers that read only TV levels. Measured here, it costs more than its 3 % of bytes: each decoded frame takes twice the memory, and
+copying the frame out is nearly twice as slow; together that adds about 4 % to a frame's work here. Whether decoding is slower is
+not settled: half the runs said about an eighth, the other half under 3 %, within what the same file measured against itself shows.
+The painting itself does not change. (*Corrected 2026-12-07:* it read "decoding is about an eighth slower".) And its
 benefit mostly vanishes on screen: when the browser draws the frame itself (the video element, or a frame drawn to a canvas),
 Chrome keeps 232 of the 256 levels and Firefox 220, no better than the cheaper 8-bit TV levels. Only when our own code reads the
 decoded numbers and converts them do all 256 survive, and in that case today's 8-bit full range is already exact and cheaper. On a
