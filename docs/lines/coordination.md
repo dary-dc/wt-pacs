@@ -12,6 +12,11 @@ The workers read these in order, each until its closing time, and take the first
 
 A new queue file is added here, not to the workers' prompts.
 
+**Paused until 2026-12-08 04:00 UTC** (the owner, 2026-12-07 18:45 UTC: the weekly usage at 99 %): both queue files carry
+the pause at their head; no row is claimed and no coordination check starts a row before then; running rows push, write
+their Resume and end at their next push, and are resumed as stalled after 04:00. The routines themselves stay enabled
+(this session had no trigger tool); a firing before 04:00 ends at once.
+
 ## The week toward V0 (2026-12-07, read this first)
 
 The owner's goals (Amendment 22, refined by 23 to 25). They carry no dates. The dates in rows are scheduling only, and the weekly
