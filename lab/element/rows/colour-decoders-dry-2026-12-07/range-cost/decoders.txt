@@ -1,0 +1,29 @@
+0 cost y8-full-desc-nocolr y8-full prefer-software none named 
+0 cost y8-full-desc-nocolr y8-full-again prefer-software none named 
+0 cost y10-limited-desc-nocolr y10-limited prefer-software none named 
+0 cost y8-limited-desc-nocolr y8-limited prefer-software none named 
+0 ramp y8-full-desc element hardware c2.qti.av1.decoder
+0 ramp y8-full-desc planes prefer-software none named 
+0 ramp y10-limited-desc rgba prefer-software none named 
+0 ramp y8-full-desc draw prefer-software none named 
+0 ramp y10-limited-desc draw prefer-software none named 
+0 ramp y8-full-desc rgba prefer-software none named 
+0 ramp y10-limited-desc planes prefer-software none named 
+0 ramp y8-limited-desc element hardware c2.qti.av1.decoder
+0 ramp y10-limited-desc element hardware c2.qti.av1.decoder
+0 ramp y8-limited-desc planes prefer-software none named 
+0 ramp y8-limited-desc rgba prefer-software none named 
+0 ramp y8-limited-desc draw prefer-software none named 
+1 ramp y8-full-desc planes prefer-software none named 
+1 ramp y8-full-desc draw prefer-software none named 
+1 ramp y8-full-desc element hardware c2.qti.av1.decoder
+1 ramp y8-full-desc rgba prefer-software none named 
+1 ramp y10-limited-desc rgba prefer-software none named 
+1 ramp y8-limited-desc element hardware c2.qti.av1.decoder
+1 ramp y10-limited-desc draw prefer-software none named 
+1 ramp y8-limited-desc planes prefer-software none named 
+1 ramp y10-limited-desc planes prefer-software none named 
+1 ramp y8-limited-desc draw prefer-software none named 
+1 ramp y10-limited-desc element hardware c2.qti.av1.decoder
+1 ramp y8-limited-desc rgba prefer-software none named 
+tally {'none named': 22, 'hardware': 6} of 28 loads

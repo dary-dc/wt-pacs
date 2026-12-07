@@ -1,0 +1,32 @@
+chromium 0 y8-full prefer-software {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.5812,"copy":0.2186,"upload":0.1079,"paint":4.2076,"draw":0.7629}
+chromium 0 y8-full-again prefer-software {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.5038,"copy":0.2231,"upload":0.0826,"paint":4.3595,"draw":0.8005}
+chromium 0 y10-limited prefer-software {"rep":0,"frames":21,"format":"I420P10","allocation":697728,"gl":true,"decode":2.6517,"copy":0.396,"upload":0.1826,"paint":4.679,"draw":0.7462}
+chromium 0 y8-limited prefer-software {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.3088,"copy":0.2176,"upload":0.0924,"paint":4.1938,"draw":0.7383}
+chromium ramp 0 y8-full-desc element  off 0 distinct 256
+chromium ramp 0 y8-full-desc planes prefer-software off 0 distinct 256
+chromium ramp 0 y10-limited-desc rgba prefer-software off 120 distinct 232
+chromium ramp 0 y8-full-desc draw prefer-software off 0 distinct 256
+chromium ramp 0 y10-limited-desc draw prefer-software off 120 distinct 232
+chromium ramp 0 y8-full-desc rgba prefer-software off 0 distinct 256
+chromium ramp 0 y10-limited-desc planes prefer-software off 0 distinct 256
+chromium ramp 0 y8-limited-desc element  off 36 distinct 220
+chromium ramp 0 y10-limited-desc element  off 120 distinct 232
+chromium ramp 0 y8-limited-desc planes prefer-software off 36 distinct 220
+chromium ramp 0 y8-limited-desc rgba prefer-software off 36 distinct 220
+chromium ramp 0 y8-limited-desc draw prefer-software off 36 distinct 220
+chromium ramp 1 y8-full-desc planes prefer-software off 0 distinct 256
+chromium ramp 1 y8-full-desc draw prefer-software off 0 distinct 256
+chromium ramp 1 y8-full-desc element  off 0 distinct 256
+chromium ramp 1 y8-full-desc rgba prefer-software off 0 distinct 256
+chromium ramp 1 y10-limited-desc rgba prefer-software off 120 distinct 232
+chromium ramp 1 y8-limited-desc element  off 36 distinct 220
+chromium ramp 1 y10-limited-desc draw prefer-software off 120 distinct 232
+chromium ramp 1 y8-limited-desc planes prefer-software off 36 distinct 220
+chromium ramp 1 y10-limited-desc planes prefer-software off 0 distinct 256
+chromium ramp 1 y8-limited-desc draw prefer-software off 36 distinct 220
+chromium ramp 1 y10-limited-desc element  off 120 distinct 232
+chromium ramp 1 y8-limited-desc rgba prefer-software off 36 distinct 220
+
+real	0m12.658s
+user	0m2.137s
+sys	0m0.695s

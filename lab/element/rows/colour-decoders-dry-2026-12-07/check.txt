@@ -1,0 +1,7 @@
+# the dry run, 2026-12-07 17:40 UTC: each cell's attribution against record_log.py's expected.json
+colour load_decoders match | tally {'hardware': 5} of 5 loads
+colour load_decoders_mut 4 loads wrong | tally {'software': 4, 'hardware': 1} of 5 loads
+range load_decoders match | tally {'hardware': 42, 'none named': 14} of 56 loads
+range load_decoders_mut 55 loads wrong | tally {'software': 55, 'hardware': 1} of 56 loads
+range-cost load_decoders match | tally {'none named': 22, 'hardware': 6} of 28 loads
+range-cost load_decoders_mut 27 loads wrong | tally {'software': 27, 'none named': 1} of 28 loads

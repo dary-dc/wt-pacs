@@ -32,7 +32,7 @@ def main(folder, browser="android"):
     for load in loads:
         cell = " ".join(str(load[k]) for k in ("kind", "set", "form", "unit", "path", "accel") if load.get(k) not in (None, ""))
         print(load.get("round"), cell, load["decoder"], ",".join(load["decoders"]))
-    print("tally", dict(Counter(load["decoder"] for load in loads)), "of", len(loads), "loads;", "no device log" if not log.exists() else "")
+    print("tally", dict(Counter(load["decoder"] for load in loads)), "of", len(loads), "loads" + ("" if log.exists() else "; no device log"))
 
 
 if __name__ == "__main__":

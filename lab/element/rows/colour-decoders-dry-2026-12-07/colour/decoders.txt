@@ -1,0 +1,6 @@
+0 uscine_crc1 g-full hardware c2.qti.av1.decoder
+0 uscine_crc1 g-full-unsig hardware c2.qti.av1.decoder
+0 uscine_crc1 g-full-lossless hardware c2.qti.av1.decoder
+0 uscine_crc1 g-limited hardware c2.qti.av1.decoder
+0 uscine_crc1 g-400 hardware c2.qti.av1.decoder
+tally {'hardware': 5} of 5 loads

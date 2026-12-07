@@ -1,0 +1,9 @@
+chromium 0 uscine_crc1 g-full 21 frames, frame capture: rgba
+chromium 0 uscine_crc1 g-full-unsig 21 frames, frame capture: rgba
+chromium 0 uscine_crc1 g-full-lossless 21 frames, frame capture: rgba
+chromium 0 uscine_crc1 g-limited 21 frames, frame capture: rgba
+chromium 0 uscine_crc1 g-400 21 frames, frame capture: rgba
+
+real	0m12.607s
+user	0m9.502s
+sys	0m4.642s

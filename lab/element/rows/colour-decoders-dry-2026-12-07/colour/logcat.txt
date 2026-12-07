@@ -1,0 +1,14 @@
+  1796665222.569  4321  4400 I CCodec  : unrelated: buffer pool resized
+  1796665222.569  4321  4400 I CCodec  : setting up 'c2.qti.av1.decoder'
+  1796665223.565  4321  4400 I CCodec  : Created component [c2.android.av1.decoder]
+  1796665224.570  4321  4400 I CCodec  : unrelated: buffer pool resized
+  1796665224.570  4321  4400 I CCodec  : setting up 'c2.qti.av1.decoder'
+  1796665225.575  4321  4400 I CCodec  : Created component [c2.android.av1.decoder]
+  1796665226.628  4321  4400 I CCodec  : unrelated: buffer pool resized
+  1796665226.628  4321  4400 I CCodec  : setting up 'c2.qti.av1.decoder'
+  1796665227.681  4321  4400 I CCodec  : Created component [c2.android.av1.decoder]
+  1796665228.769  4321  4400 I CCodec  : unrelated: buffer pool resized
+  1796665228.769  4321  4400 I CCodec  : setting up 'c2.qti.av1.decoder'
+  1796665229.859  4321  4400 I CCodec  : Created component [c2.android.av1.decoder]
+  1796665230.829  4321  4400 I CCodec  : unrelated: buffer pool resized
+  1796665230.829  4321  4400 I CCodec  : setting up 'c2.qti.av1.decoder'

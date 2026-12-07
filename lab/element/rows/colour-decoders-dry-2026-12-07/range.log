@@ -1,0 +1,60 @@
+chromium 0 y8-full-desc-colrfull element  max 9 mean 0.21 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":224,"235":235,"255":255}
+chromium 0 y8-full-desc-colrfull screen  max 9 mean 0.248 medians {"0":0,"16":null,"96":96,"160":160,"192":193,"224":224,"235":235,"255":255}
+chromium 0 y10-full-desc-nocolr webcodecs prefer-software max 9 mean 0.155 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":224,"235":235,"255":255}
+chromium 0 y8-full-desc-colrfull webcodecs-colorspace prefer-hardware config not supported
+chromium 0 y10-full-desc-nocolr webcodecs prefer-hardware config not supported
+chromium 0 y8-full-desc-colrfull webcodecs-colorspace prefer-software max 9 mean 0.21 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":224,"235":235,"255":255}
+chromium 0 y10-full-desc-nocolr screen  max 8 mean 0.189 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":224,"235":235,"255":255}
+chromium 0 y8-full-desc-nocolr element  max 9 mean 0.21 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":224,"235":235,"255":255}
+chromium 0 y10-full-desc-nocolr element  max 9 mean 0.155 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":224,"235":235,"255":255}
+chromium 0 y8-full-desc-nocolr screen  max 9 mean 0.248 medians {"0":0,"16":null,"96":96,"160":160,"192":193,"224":224,"235":235,"255":255}
+chromium 0 y10-full-desc-colrfull webcodecs-colorspace prefer-software max 9 mean 0.155 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":224,"235":235,"255":255}
+chromium 0 y8-full-desc-nocolr webcodecs prefer-hardware config not supported
+chromium 0 y10-full-desc-colrfull webcodecs-colorspace prefer-hardware config not supported
+chromium 0 y8-full-desc-nocolr webcodecs prefer-software max 9 mean 0.21 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":224,"235":235,"255":255}
+chromium 0 y10-full-desc-colrfull screen  max 8 mean 0.189 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":224,"235":235,"255":255}
+chromium 0 y8-full-nodesc-colrfull element  max 9 mean 0.21 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":224,"235":235,"255":255}
+chromium 0 y10-full-desc-colrfull element  max 9 mean 0.155 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":224,"235":235,"255":255}
+chromium 0 y8-full-nodesc-colrfull screen  max 9 mean 0.248 medians {"0":0,"16":null,"96":96,"160":160,"192":193,"224":224,"235":235,"255":255}
+chromium 0 y10-limited-nodesc-nocolr webcodecs prefer-software max 8 mean 0.234 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":223,"235":234,"255":254}
+chromium 0 y8-full-nodesc-colrfull webcodecs-colorspace prefer-hardware config not supported
+chromium 0 y10-limited-nodesc-nocolr webcodecs prefer-hardware config not supported
+chromium 0 y8-full-nodesc-colrfull webcodecs-colorspace prefer-software max 9 mean 0.21 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":224,"235":235,"255":255}
+chromium 0 y10-limited-nodesc-nocolr screen  max 6 mean 0.265 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":223,"235":234,"255":254}
+chromium 0 y8-full-nodesc-nocolr element  max 22 mean 2.661 medians {"0":0,"16":null,"96":93,"160":168,"192":205,"224":242,"235":255,"255":255}
+chromium 0 y10-limited-nodesc-nocolr element  max 8 mean 0.234 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":223,"235":234,"255":254}
+chromium 0 y8-full-nodesc-nocolr screen  max 22 mean 2.661 medians {"0":0,"16":null,"96":93,"160":168,"192":206,"224":242,"235":255,"255":255}
+chromium 0 y10-limited-nodesc-colrlimited webcodecs-colorspace prefer-software max 8 mean 0.234 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":223,"235":234,"255":254}
+chromium 0 y8-full-nodesc-nocolr webcodecs prefer-hardware config not supported
+chromium 0 y10-limited-nodesc-colrlimited webcodecs-colorspace prefer-hardware config not supported
+chromium 0 y8-full-nodesc-nocolr webcodecs prefer-software max 22 mean 2.661 medians {"0":0,"16":null,"96":93,"160":168,"192":205,"224":242,"235":255,"255":255}
+chromium 0 y10-limited-nodesc-colrlimited screen  max 6 mean 0.265 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":223,"235":234,"255":254}
+chromium 0 y8-limited-desc-colrlimited element  max 10 mean 0.292 medians {"0":0,"16":null,"96":95,"160":159,"192":193,"224":223,"235":235,"255":255}
+chromium 0 y10-limited-nodesc-colrlimited element  max 8 mean 0.234 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":223,"235":234,"255":254}
+chromium 0 y8-limited-desc-colrlimited screen  max 8 mean 0.332 medians {"0":0,"16":null,"96":95,"160":159,"192":191,"224":223,"235":235,"255":255}
+chromium 0 y10-limited-desc-nocolr webcodecs prefer-software max 8 mean 0.234 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":223,"235":234,"255":254}
+chromium 0 y8-limited-desc-colrlimited webcodecs-colorspace prefer-hardware config not supported
+chromium 0 y10-limited-desc-nocolr webcodecs prefer-hardware config not supported
+chromium 0 y8-limited-desc-colrlimited webcodecs-colorspace prefer-software max 10 mean 0.292 medians {"0":0,"16":null,"96":95,"160":159,"192":193,"224":223,"235":235,"255":255}
+chromium 0 y10-limited-desc-nocolr screen  max 6 mean 0.265 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":223,"235":234,"255":254}
+chromium 0 y8-limited-desc-nocolr element  max 10 mean 0.292 medians {"0":0,"16":null,"96":95,"160":159,"192":193,"224":223,"235":235,"255":255}
+chromium 0 y10-limited-desc-nocolr element  max 8 mean 0.234 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":223,"235":234,"255":254}
+chromium 0 y8-limited-desc-nocolr screen  max 8 mean 0.332 medians {"0":0,"16":null,"96":95,"160":159,"192":191,"224":223,"235":235,"255":255}
+chromium 0 y10-limited-desc-colrlimited webcodecs-colorspace prefer-software max 8 mean 0.234 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":223,"235":234,"255":254}
+chromium 0 y8-limited-desc-nocolr webcodecs prefer-hardware config not supported
+chromium 0 y10-limited-desc-colrlimited webcodecs-colorspace prefer-hardware config not supported
+chromium 0 y8-limited-desc-nocolr webcodecs prefer-software max 10 mean 0.292 medians {"0":0,"16":null,"96":95,"160":159,"192":193,"224":223,"235":235,"255":255}
+chromium 0 y10-limited-desc-colrlimited screen  max 6 mean 0.265 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":223,"235":234,"255":254}
+chromium 0 y8-limited-nodesc-colrlimited element  max 10 mean 0.292 medians {"0":0,"16":null,"96":95,"160":159,"192":193,"224":223,"235":235,"255":255}
+chromium 0 y10-limited-desc-colrlimited element  max 8 mean 0.234 medians {"0":0,"16":null,"96":96,"160":160,"192":192,"224":223,"235":234,"255":254}
+chromium 0 y8-limited-nodesc-colrlimited screen  max 8 mean 0.332 medians {"0":0,"16":null,"96":95,"160":159,"192":191,"224":223,"235":235,"255":255}
+chromium 0 y8-limited-nodesc-nocolr webcodecs prefer-software max 10 mean 0.292 medians {"0":0,"16":null,"96":95,"160":159,"192":193,"224":223,"235":235,"255":255}
+chromium 0 y8-limited-nodesc-colrlimited webcodecs-colorspace prefer-hardware config not supported
+chromium 0 y8-limited-nodesc-nocolr webcodecs prefer-hardware config not supported
+chromium 0 y8-limited-nodesc-colrlimited webcodecs-colorspace prefer-software max 10 mean 0.292 medians {"0":0,"16":null,"96":95,"160":159,"192":193,"224":223,"235":235,"255":255}
+chromium 0 y8-limited-nodesc-nocolr screen  max 8 mean 0.332 medians {"0":0,"16":null,"96":95,"160":159,"192":191,"224":223,"235":235,"255":255}
+chromium 0 y8-limited-nodesc-nocolr element  max 10 mean 0.292 medians {"0":0,"16":null,"96":95,"160":159,"192":193,"224":223,"235":235,"255":255}
+
+real	0m32.567s
+user	0m10.573s
+sys	0m2.665s

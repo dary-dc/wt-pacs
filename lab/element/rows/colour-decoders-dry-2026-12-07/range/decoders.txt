@@ -1,0 +1,57 @@
+0 y8-full-desc-colrfull element hardware c2.qti.av1.decoder
+0 y8-full-desc-colrfull screen hardware c2.qti.av1.decoder
+0 y10-full-desc-nocolr webcodecs prefer-software none named 
+0 y8-full-desc-colrfull webcodecs-colorspace prefer-hardware hardware c2.qti.av1.decoder
+0 y10-full-desc-nocolr webcodecs prefer-hardware hardware c2.qti.av1.decoder
+0 y8-full-desc-colrfull webcodecs-colorspace prefer-software none named 
+0 y10-full-desc-nocolr screen hardware c2.qti.av1.decoder
+0 y8-full-desc-nocolr element hardware c2.qti.av1.decoder
+0 y10-full-desc-nocolr element hardware c2.qti.av1.decoder
+0 y8-full-desc-nocolr screen hardware c2.qti.av1.decoder
+0 y10-full-desc-colrfull webcodecs-colorspace prefer-software none named 
+0 y8-full-desc-nocolr webcodecs prefer-hardware hardware c2.qti.av1.decoder
+0 y10-full-desc-colrfull webcodecs-colorspace prefer-hardware hardware c2.qti.av1.decoder
+0 y8-full-desc-nocolr webcodecs prefer-software none named 
+0 y10-full-desc-colrfull screen hardware c2.qti.av1.decoder
+0 y8-full-nodesc-colrfull element hardware c2.qti.av1.decoder
+0 y10-full-desc-colrfull element hardware c2.qti.av1.decoder
+0 y8-full-nodesc-colrfull screen hardware c2.qti.av1.decoder
+0 y10-limited-nodesc-nocolr webcodecs prefer-software none named 
+0 y8-full-nodesc-colrfull webcodecs-colorspace prefer-hardware hardware c2.qti.av1.decoder
+0 y10-limited-nodesc-nocolr webcodecs prefer-hardware hardware c2.qti.av1.decoder
+0 y8-full-nodesc-colrfull webcodecs-colorspace prefer-software none named 
+0 y10-limited-nodesc-nocolr screen hardware c2.qti.av1.decoder
+0 y8-full-nodesc-nocolr element hardware c2.qti.av1.decoder
+0 y10-limited-nodesc-nocolr element hardware c2.qti.av1.decoder
+0 y8-full-nodesc-nocolr screen hardware c2.qti.av1.decoder
+0 y10-limited-nodesc-colrlimited webcodecs-colorspace prefer-software none named 
+0 y8-full-nodesc-nocolr webcodecs prefer-hardware hardware c2.qti.av1.decoder
+0 y10-limited-nodesc-colrlimited webcodecs-colorspace prefer-hardware hardware c2.qti.av1.decoder
+0 y8-full-nodesc-nocolr webcodecs prefer-software none named 
+0 y10-limited-nodesc-colrlimited screen hardware c2.qti.av1.decoder
+0 y8-limited-desc-colrlimited element hardware c2.qti.av1.decoder
+0 y10-limited-nodesc-colrlimited element hardware c2.qti.av1.decoder
+0 y8-limited-desc-colrlimited screen hardware c2.qti.av1.decoder
+0 y10-limited-desc-nocolr webcodecs prefer-software none named 
+0 y8-limited-desc-colrlimited webcodecs-colorspace prefer-hardware hardware c2.qti.av1.decoder
+0 y10-limited-desc-nocolr webcodecs prefer-hardware hardware c2.qti.av1.decoder
+0 y8-limited-desc-colrlimited webcodecs-colorspace prefer-software none named 
+0 y10-limited-desc-nocolr screen hardware c2.qti.av1.decoder
+0 y8-limited-desc-nocolr element hardware c2.qti.av1.decoder
+0 y10-limited-desc-nocolr element hardware c2.qti.av1.decoder
+0 y8-limited-desc-nocolr screen hardware c2.qti.av1.decoder
+0 y10-limited-desc-colrlimited webcodecs-colorspace prefer-software none named 
+0 y8-limited-desc-nocolr webcodecs prefer-hardware hardware c2.qti.av1.decoder
+0 y10-limited-desc-colrlimited webcodecs-colorspace prefer-hardware hardware c2.qti.av1.decoder
+0 y8-limited-desc-nocolr webcodecs prefer-software none named 
+0 y10-limited-desc-colrlimited screen hardware c2.qti.av1.decoder
+0 y8-limited-nodesc-colrlimited element hardware c2.qti.av1.decoder
+0 y10-limited-desc-colrlimited element hardware c2.qti.av1.decoder
+0 y8-limited-nodesc-colrlimited screen hardware c2.qti.av1.decoder
+0 y8-limited-nodesc-nocolr webcodecs prefer-software none named 
+0 y8-limited-nodesc-colrlimited webcodecs-colorspace prefer-hardware hardware c2.qti.av1.decoder
+0 y8-limited-nodesc-nocolr webcodecs prefer-hardware hardware c2.qti.av1.decoder
+0 y8-limited-nodesc-colrlimited webcodecs-colorspace prefer-software none named 
+0 y8-limited-nodesc-nocolr screen hardware c2.qti.av1.decoder
+0 y8-limited-nodesc-nocolr element hardware c2.qti.av1.decoder
+tally {'hardware': 42, 'none named': 14} of 56 loads
