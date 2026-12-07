@@ -231,4 +231,174 @@ of the series' window, so even a perfect video would step by one level. Nothing 
 
 **The owner's decision** (none forced; for the phone run's forms): (a) limited range, right in both engines, 36 fewer grey levels;
 (b) full range with the colour description in the sequence header, Chromium only, Firefox stretching it; (c) the product's 4:0:0 form
-kept, with a full-range `colr` box added at the mux and no re-encode, Chromium only, Firefox refusing 4:0:0.
+kept, with a full-range `colr` box added at the mux and no re-encode, Chromium only, Firefox refusing 4:0:0. §5 adds (d): 10-bit
+limited range, no level merged, right in both engines with no signalling, 3.3 % more bytes than 8-bit full, not played by Safari
+without hardware AV1 (*added 2026-12-06*).
+
+## 5. Which engines read the range, and what limited range costs (2026-12-06)
+
+The question, before the owner discusses §4's choice: which engines play an AV1 grey view at full range and which read only
+limited, per engine and platform, through the element and through WebCodecs; how much worse a limited-range view is; and
+whether a **10-bit limited-range** form of an 8-bit source (877 codes for 256 levels, so none merge) is a way out. Protocol
+written 2026-12-06 by the queue row that runs it, before the runs: the sources first, at pins; the headless cells where the
+engine runs in this container; a phone command for the rest. Labels as §1.
+
+### 5.1 What the engines' code says (source, at pins fetched 2026-12-06)
+
+Chromium `main` `81fe13f1638a`, Firefox `main` `bc2fd9432740`, WebKit `main` `8db7d085d1e0`; line numbers are those trees'.
+
+* **Chromium, software (dav1d), desktop and Android.** The frame's colour comes from the sequence header, range included
+  (`media/filters/dav1d_video_decoder.cc:216-221`: "`color_space = VideoColorSpace(p->seq_hdr->pri, p->seq_hdr->trc,
+  p->seq_hdr->mtrx, p->seq_hdr->color_range ? gfx::ColorSpace::RangeID::FULL : gfx::ColorSpace::RangeID::LIMITED);`"), but an
+  unspecified primary, transfer or matrix (2, what a stream without a colour description carries) maps to `INVALID` and makes
+  the whole space invalid, range and all; then "`// If the frame doesn't specify a color space, use the container's.`"
+  (`media/filters/davxd_video_decoder_base.cc:456-462`). The MP4 parser keeps a `colr` box only "`if
+  (entry.video_color_space.IsSpecified())`" (`media/formats/mp4/mp4_stream_parser.cc:849`), all three codes given; the `av1C`'s
+  configuration OBUs are not read ("`// The remaining fields are ignored since we don't care about them yet.`",
+  `box_definitions.cc:1109`). With neither, the draw falls back to "`SkYUVColorSpace color_space = kRec601_SkYUVColorSpace;`"
+  (`media/gfx/video_resource_updater.cc:1144-1155`), a limited-range matrix. In **WebCodecs** the container's part is the
+  config's `colorSpace`, else the codec string's: "`VideoColorSpace color_space = VideoColorSpace::REC709();`"
+  (`media/base/video_codec_string_parsers.cc:58`, limited) for the short `av01.0.04M.08`; the long form's
+  `videoFullRangeFlag` sets full. On Android, dav1d serves every clear stream; the OS's own decoders are used in hardware.
+  4:0:0 ("`DAV1D_PIXEL_LAYOUT_I400`" → `k400`, chroma synthesised) and 10-bit are decoded.
+* **Chrome on Android, hardware (MediaCodec).** Chrome does not parse the sequence header for colour: it passes the
+  container's colour to the codec (`kMediaCodecColorSpaceCleanup`, "`base::FEATURE_ENABLED_BY_DEFAULT`") and reads back the
+  codec's output format ("`color_space->range = Java_MediaFormatWrapper_colorRange(env, result);`",
+  `media/base/android/media_codec_bridge_impl.cc:603-605`), falling back to the config and then "`// No color space was valid.
+  Just treat it as Rec709.`" (`media/gpu/android/media_codec_video_decoder.cc:1300-1336`). So the range is what the phone's AV1
+  component reports (**theory**: a component that reads the bitstream's colour reports its `color_range`; vendor-dependent).
+* **Firefox, desktop.** Both decoders read the sequence header's range with or without a description: the bundled FFmpeg's
+  "`c->color_range = seq->color_range ? AVCOL_RANGE_JPEG : AVCOL_RANGE_MPEG;`" (`media/ffvpx/libavcodec/libdav1d.c:151`, tried
+  first) and "`b.mColorRange = aPicture.seq_hdr->color_range ? gfx::ColorRange::FULL : gfx::ColorRange::LIMITED;`"
+  (`dom/media/platforms/agnostic/DAV1DDecoder.cpp:295`); the `colr` box reaches `VideoInfo` but neither decoder reads it. The
+  range was then lost in the decoding process's image: bug 2057759, "Frames decoded in the RDD process lose their color space
+  metadata when sent over the video bridge", fixed for Firefox 157 by adding "`mData.mColorRange = aData.mColorRange;`" to
+  `SharedPlanarYCbCrImage::CreateEmptyBuffer`; `PlanarYCbCrData::mColorRange` defaults to limited. WebCodecs frames forward the
+  range only under "`media.decoder.frame-color-metadata.enabled`", "`value: false`"; bug 2055639 (open) reports full-range H.264
+  read as limited by WebCodecs. **4:0:0** fails in Firefox's own sequence-header parser, which reads "`br.ReadBit();  //
+  separate_uv_delta_q`" for monochrome too (`dom/media/platforms/agnostic/AOMDecoder.cpp:691-727`), where the AV1 specification
+  stops after `color_range` (§1), so it reads one bit too many and returns "`AV1 sequence header was corrupted`"; past that,
+  `DAV1DDecoder.cpp:241-247` skips "`I400 picture: No chroma data to construct an image`". No Bugzilla entry found for the
+  parser. 10-bit is decoded.
+* **Firefox on Android.** "`// For AV1, only allow HW decoder.`" (`AndroidDecoderModule.cpp:195-196`); the codec's range is read
+  but fed only to telemetry, and Android's `SurfaceTexture` converts: the phone's codec decides (**theory**).
+* **WebKit, Safari.** Its own parser reads the range, monochrome included (`Source/WebCore/platform/graphics/AV1Utilities.cpp:1084-1142`,
+  "`record.videoFullRangeFlag = colorRange ? AV1ConfigurationRange::FullRange : AV1ConfigurationRange::VideoRange;`").
+  Without a hardware AV1 decoder (Macs before M3, iPhones before the A17 Pro), WebCodecs uses dav1d with the sequence header's
+  range, overridden field by field by `config.colorSpace`, into a full-range (`420f`) or video-range (`420v`) buffer, but
+  "`// Only accept I420 pixel format and 8 bit depth.`" (`LibWebRTCDav1dDecoder.cpp:207-208`; WebKit bug 333393, open): no
+  10-bit, no 4:0:0. The element without hardware decodes only Main 8-bit non-monochrome, the container's colour overriding
+  (WebKit bug 333431, open). With hardware, VideoToolbox gets "`kCMFormatDescriptionExtension_FullRangeVideo`" from the
+  sequence header's range (`CMUtilities.mm:603-604`); what it outputs, and AVFoundation's element path, are closed source.
+
+### 5.2 The cells that run here (measured, 2026-12-06 and 12-07)
+
+Headless Chromium 158.0.8127.88 and Firefox 155.0 (Playwright's builds), software decode, one 4-core container; WebKit does not
+start on this host (its libraries are missing), so it has no headless cell. The grey cine `uscine_crc1` (552 × 421, 21 frames,
+185 of 256 levels used), coded by `lab/element/range.py` at Q 8 G 8, 4:2:0 with neutral chroma, in four codings: **8-bit full**,
+**8-bit limited** (Y = 16 + s × 219 / 255), **10-bit limited** (Y = 64 + s × 876 / 255), **10-bit full** (Y = s × 1023 / 255),
+each with the sequence header's colour description (BT.709) or without, and the MP4 `colr` box (`nclx`, BT.709, the range bit
+of the coding) or none, the AV1 bytes the same across the `colr` variants. Three paths a form: the **element** (MSE, a seek a frame,
+`drawImage` of the video) and **WebCodecs** (`VideoDecoder` with the `av1C` as `description`, every frame drawn with `drawImage`
+and also copied with `copyTo` as RGBA), and the **screen**: frame 5 shown by the element at its size and taken by
+Playwright's screenshot of the element, which is the compositor's output, not a read-back through a canvas; the WebCodecs cell of a form with a `colr` box passes the same range as the config's
+`colorSpace`, since a page decoding by itself has no box. Scored in the page: G against the stored level over every pixel of
+21 frames (4.9 M samples), one frame for the screen. Two rounds in a Williams order (`lab/order.mjs`): **every row of round 1 equals round 0's**, in both
+engines. Rows: [`rows/element-range-2026-12-06/`](../../../lab/element/rows/element-range-2026-12-06/).
+
+| coding | description | `colr` / config | Chromium: element, WebCodecs, screen | Firefox 155: element, WebCodecs, screen |
+| --- | --- | --- | --- | --- |
+| 8-bit full | yes | full | right | **limited** |
+| 8-bit full | yes | none | right | **limited** |
+| 8-bit full | no | full | right | **limited** |
+| 8-bit full | no | none | **limited** | **limited** |
+| 10-bit full | yes | full / none | right | **limited** |
+| 8-bit limited | any | limited / none | right | right |
+| 10-bit limited | any | limited / none | right | right |
+
+*Right* is the stored level within the coding's own error (the medians at stored 96, 160, 192, 224, 235, 255 within one level);
+*limited* is the second row of §2's first table (93, 168, 205, 242, 255, 255): the full-range samples read as 16–235.
+In every cell the element, WebCodecs (`drawImage` and `copyTo` alike) and the screen read the range the same way (**measured**).
+Two predictions of §5.1 fail here, both Firefox's, and the measurement stands: its **screen** is limited too, so the lost range
+is not only a read-back's (the compositor is headless and software; a GPU compositor may differ, *unmeasured*), and a complete
+`config.colorSpace` with `fullRange: true` did not make WebCodecs full. Two things the frames report:
+
+* Chromium's `VideoFrame.colorSpace` says the range it then uses (`fullRange` false exactly in the stretched cell), format `I420`
+  or `I420P10`: the planes are handed over and converted at the draw.
+* Firefox's WebCodecs frames are **`BGRX`**, already RGB, and the conversion is limited **even when the config says
+  `fullRange: true` and the frame reports `fullRange: true`**: the range is lost before the page can act on it. Its element
+  frames report no colour space at all.
+
+**Each coding's own error, and bytes** (measured; G against stored; the coding alone is libdav1d's planes converted right in
+float and rounded, `forms.json`'s `coding_error`):
+
+| coding | bytes (21 frames, MP4) | coding alone: mean abs / max / PSNR | Chromium, played right: mean abs / max | Firefox: mean abs / max |
+| --- | --- | --- | --- | --- |
+| 8-bit full | 515 436 | 0.210 / 9 / 54.3 dB | 0.210 / 9 | 2.661 / 22 (read as limited) |
+| 8-bit limited | 475 296 (−7.8 %) | 0.289 / 10 / 52.1 dB | 0.292 / 10 | 0.292 / 10 |
+| 10-bit limited | 532 422 (+3.3 %) | 0.192 / 9 / 54.8 dB | 0.234 / 8 | 0.288 / 8 |
+| 10-bit full | 583 491 (+13.2 %) | 0.155 / 9 / 56.0 dB | 0.155 / 9 | 2.728 / 22 (read as limited) |
+
+The same encoder setting (libaom `crf 8`) is not the same quality across codings, so the bytes are not at equal error: 8-bit
+limited is smaller partly because it has fewer levels to code, 10-bit is larger partly because it codes finer. Chromium draws the
+10-bit limited form one level dark at the top (224 → 223, 235 → 234, 255 → 254), Firefox at the middle (96 → 95, 160 → 159):
+each engine's 10-to-8-bit step, about 0.04–0.10 of mean error on top of the coding's.
+
+### 5.3 How much worse a limited-range view is
+
+* **Levels merged** (**derived**, `16 + s × 219 / 255` rounded): 220 codes for 256 levels, so **36 levels merge** with a
+  neighbour, one in about seven (4, 11, 18, …, 251); shown back, those levels are one off, every other level exact. On this
+  cine 7.4 % of the pixels sit on a merged level; the rounding alone, with no coding, gives mean |Δ| 0.074, largest 1, PSNR 59.5 dB.
+* **Against the view's own coding error** (**measured**, §5.2): at Q 8 the coding alone leaves mean |Δ| 0.210 at full range and
+  0.289 at limited (largest 9 and 10; 54.3 and 52.1 dB). Limited adds about 0.08 of mean error, a third more, and 1 to the largest,
+  for 7.8 % fewer bytes. The read-wrong case it avoids is ten times larger: mean 2.66, largest 22 (§2).
+* **What a reader could see** (**theory**): a merged level makes one step of two codes where there were two of one, about 5.6
+  JNDs on a calibrated display at §1's 2.8 JNDs a code, in a smooth ramp and only where a merged level meets its neighbour;
+  speckle hides it, a smooth gradient may show a faint band. Under a narrow window the step grows by 255 / width (8 codes at
+  width 64). The coding's own error at Q 8 is of the same size and spread everywhere, so limited range is near the view's own
+  noise floor, not far above it. Not a reader study.
+
+### 5.4 The 10-bit limited form
+
+**Theory**: `64 + s × 876 / 255` gives 256 distinct codes, so no level merges (**derived**: shown back exactly, largest 0).
+**Measured** (§5.2): both engines play it right in every cell, description or not, `colr` or not, element and WebCodecs and
+screen, since limited is every engine's default; its error is the coding's (mean 0.192, largest 9, 54.8 dB) plus each engine's
+10-to-8-bit step (Chromium 0.234, a level dark at the top; Firefox 0.288, a level dark in the middle); **532 422 bytes, 3.3 % more
+than 8-bit full and 12 % more than 8-bit limited**, at the same encoder setting (not the same error). The browser-drawn paths keep
+256 of 1 024 levels of a 10-bit frame (`../../design/us-element.md` §2), which is all an 8-bit source needs.
+Where it would not play (**source**, §5.1): Safari without a hardware AV1 decoder (dav1d wrapper 8-bit only, element 8-bit only).
+With hardware: AV1's Main profile includes 10-bit 4:2:0 (**theory**, the AV1 specification's profiles), so a phone's AV1 decoder
+is expected to take it; whether a given phone does, and what range its component reports, is the phone cell's question.
+
+### 5.5 The phone cells (written, not run)
+
+Chrome on the phone adb sees, element, WebCodecs under each hint, and the screen:
+`adb reverse tcp:8723 tcp:8723`, then `PORT=8723 ACCEL=prefer-hardware,prefer-software NODE_PATH=$(npm root -g) node
+lab/element/range.mjs OUT/uscine_crc1 ROWS 2 android` after `python range.py` (`lab/element/README.md`); the device log names the
+decoder per open as `phone.sh step` does. Firefox on Android and Safari have no driver here: the same `range.html` opened by
+hand, its `run` and `show` called from the console. Each answers §5.1's open cells: does the phone's AV1 component report the
+sequence header's range with no description and no `colr`; does it take 10-bit; does Safari with hardware read full range.
+
+### 5.6 Verdict, and its scope
+
+**Measured, headless Chromium 158 and Firefox 155, software decode and compositing, one grey cine:** limited range, 8- or 10-bit,
+is right in both engines whatever is written; full range is right in Chromium with a colour description or a full-range `colr`
+box (or a complete `config.colorSpace` in WebCodecs), and wrong in Firefox 155 everywhere, on the screen too. **Source:** Firefox
+157 carries the range past its decoding process (bug 2057759), so desktop Firefox may read full range from 157, not measured;
+Chrome's and Firefox's hardware paths on Android take the range from the phone's codec; Safari reads the sequence header's range
+in its code but refuses 10-bit and 4:0:0 without hardware AV1. **Derived and measured:** 8-bit limited merges 36 levels into
+neighbours (one level off, mean +0.08 over the coding's 0.21 at Q 8, 7.8 % fewer bytes); 10-bit limited merges none and costs 3.3 %
+more bytes than 8-bit full. Not covered: any phone, Safari, a GPU compositor, Firefox 157 or later, colour, a reader.
+
+**For the owner, in plain words.** The question was which browsers show our grey view with all 256 levels. A video can say its
+levels run 0–255 (full) or 16–235 (TV levels, limited); the browser turns the coded numbers into screen levels by that rule, and
+reading a full-range file as TV levels crushes the darkest and brightest greys and stretches the rest by up to 22 levels. Reading
+the browsers' own code and running the two that start here: Chrome honours full range if the file says so in either of two
+places; Firefox 155 always uses TV levels, even on screen, because the range was dropped inside it, a bug fixed for Firefox 157,
+which we have not run; on phones the phone's own decoder decides; Safari's code reads the range, but its software decoder takes
+only 8-bit. TV levels are read right by every browser here, which is why they are safe, and their cost is small: 36 of the 256
+grey levels land on a neighbour, so they show one level off, an error the same size as the compression's own at our quality. The
+new option you asked about, 10-bit TV levels, has room for every level, so nothing merges; both browsers play it right with no
+extra signalling, it costs about 3 % more bytes than today's 8-bit full range, and it needs a phone check, because Safari without
+an AV1 chip will not play 10-bit and each phone's decoder may behave differently. So the choice in §4 gains a fourth option, (d)
+10-bit limited range, no merged levels, right in both desktop engines, +3.3 % bytes, Safari's software path excluded.
