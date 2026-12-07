@@ -1,0 +1,30 @@
+
+⚡ Done in 6ms
+
+  ../../contract/dist/downloader-rig.js  20.9kb
+
+⚡ Done in 6ms
+
+  ../../contract/dist/dispatch-rig.js  106.5kb
+
+⚡ Done in 22ms
+
+  test/run.mjs  21.0kb
+
+⚡ Done in 7ms
+wrote dist/session.js dist/ws-session.js dist/race-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+256x256 frame 0: 3877 B, 0.0592 B a pixel
+256x256 frame 1: 3760 B, 0.0574 B a pixel
+512x512 frame 0: 14932 B, 0.0570 B a pixel
+512x512 frame 1: 14763 B, 0.0563 B a pixel
+1024x1024 frame 0: 58063 B, 0.0554 B a pixel
+1024x1024 frame 1: 57602 B, 0.0549 B a pixel
+1280x1664 frame 0: 116332 B, 0.0546 B a pixel
+1280x1664 frame 1: 115600 B, 0.0543 B a pixel
+1920x2496 frame 0: 258000 B, 0.0538 B a pixel
+1920x2496 frame 1: 257565 B, 0.0537 B a pixel
+2560x3328 frame 0: 455345 B, 0.0534 B a pixel
+2560x3328 frame 1: 455251 B, 0.0534 B a pixel
+full 2560x3328: 50 slices, 23468320 B, 0.0551 B a pixel
+crop 1920x1080: 50 slices, 11008238 B, 0.1062 B a pixel
+BLOCK-EXIT 0

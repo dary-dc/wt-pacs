@@ -1,0 +1,60 @@
+0 g1 8: back 545 ms, scroll 0 stalls 0 ms
+0 g1 15: back 322 ms, scroll 0 stalls 0 ms
+0 g1 AA: back 534 ms, scroll 0 stalls 0 ms
+0 g1 30: back 30 ms held, scroll 0 stalls 0 ms
+0 g1 63: back 29 ms held, scroll 0 stalls 0 ms
+0 g1 50: back 28 ms held, scroll 0 stalls 0 ms
+0 g8 8: back 543 ms, scroll 3 stalls 528 ms
+0 g8 15: back 516 ms, scroll 3 stalls 511 ms
+0 g8 AA: back 501 ms, scroll 3 stalls 564 ms
+0 g8 30: back 27 ms held, scroll 0 stalls 0 ms
+0 g8 63: back 28 ms held, scroll 0 stalls 0 ms
+0 g8 50: back 26 ms held, scroll 0 stalls 0 ms
+CELL11-as-is-EXIT 0
+12 rows, 0 with an error
+G  arm  W  MB   n  back ms              held  decode ms        stalls     stalled ms           stall p50 p90
+1  8    8  136  1  545 [545 545]         0/1  500 [500 500]     0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 486 [486 486] RSS 588 [588 588]; 5 s after about:blank PSS 489 [489 489] RSS 587 [587 587]; gone 0/1
+1  15   15  256  1  322 [322 322]         0/1  276 [276 276]     0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 557 [557 557] RSS 660 [660 660]; 5 s after about:blank PSS 561 [561 561] RSS 659 [659 659]; gone 0/1
+1  AA   15  256  1  534 [534 534]         0/1  487 [487 487]     0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 603 [603 603] RSS 707 [707 707]; 5 s after about:blank PSS 607 [607 607] RSS 706 [706 706]; gone 0/1
+1  30   30  511  1  30 [30 30]            1/1  0 [0 0]           0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 804 [804 804] RSS 912 [912 912]; 5 s after about:blank PSS 813 [813 813] RSS 912 [912 912]; gone 0/1
+1  63   63  1073  1  29 [29 29]            1/1  0 [0 0]           0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 1032 [1032 1032] RSS 1136 [1136 1136]; 5 s after about:blank PSS 1036 [1036 1036] RSS 1135 [1135 1135]; gone 0/1
+1  50   50  852  1  28 [28 28]            1/1  0 [0 0]           0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 1058 [1058 1058] RSS 1162 [1162 1162]; 5 s after about:blank PSS 1062 [1062 1062] RSS 1161 [1161 1161]; gone 0/1
+G 1 A/A ratio of medians: back 1.658, stalled ms NaN
+8  8    8  136  1  543 [543 543]         0/1  400 [400 400]     3 [3 3]     528 [528 528]         184 190
+      renderer MB: scroll end PSS 837 [837 837] RSS 945 [945 945]; 5 s after about:blank PSS 846 [846 846] RSS 944 [944 944]; gone 0/1
+8  15   15  256  1  516 [516 516]         0/1  403 [403 403]     3 [3 3]     511 [511 511]         160 185
+      renderer MB: scroll end PSS 819 [819 819] RSS 928 [928 928]; 5 s after about:blank PSS 828 [828 828] RSS 927 [927 927]; gone 0/1
+8  AA   15  256  1  501 [501 501]         0/1  370 [370 370]     3 [3 3]     564 [564 564]         188 191
+      renderer MB: scroll end PSS 824 [824 824] RSS 933 [933 933]; 5 s after about:blank PSS 833 [833 833] RSS 933 [933 933]; gone 0/1
+8  30   30  511  1  27 [27 27]            1/1  0 [0 0]           0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 1140 [1140 1140] RSS 1250 [1250 1250]; 5 s after about:blank PSS 1149 [1149 1149] RSS 1249 [1249 1249]; gone 0/1
+8  63   63  1073  1  28 [28 28]            1/1  0 [0 0]           0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 1385 [1385 1385] RSS 1489 [1489 1489]; 5 s after about:blank PSS 1389 [1389 1389] RSS 1488 [1488 1488]; gone 0/1
+8  50   50  852  1  26 [26 26]            1/1  0 [0 0]           0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 1411 [1411 1411] RSS 1516 [1516 1516]; 5 s after about:blank PSS 1415 [1415 1415] RSS 1515 [1515 1515]; gone 0/1
+G 8 A/A ratio of medians: back 0.971, stalled ms 1.104
+SUMMARY-as-is-EXIT 0
+0 g1 8: no renderer's CPU grew over the visit (8 read)
+0 g1 15: no renderer's CPU grew over the visit (8 read)
+0 g1 AA: no renderer's CPU grew over the visit (8 read)
+0 g1 30: no renderer's CPU grew over the visit (8 read)
+0 g1 63: no renderer's CPU grew over the visit (6 read)
+0 g1 50: no renderer's CPU grew over the visit (6 read)
+0 g8 8: no renderer's CPU grew over the visit (9 read)
+0 g8 15: no renderer's CPU grew over the visit (8 read)
+0 g8 AA: no renderer's CPU grew over the visit (8 read)
+0 g8 30: no renderer's CPU grew over the visit (8 read)
+0 g8 63: no renderer's CPU grew over the visit (6 read)
+0 g8 50: no renderer's CPU grew over the visit (6 read)
+CELL11-0-EXIT 0
+12 rows, 12 with an error: no renderer's CPU grew over the visit (8 read); no renderer's CPU grew over the visit (6 read); no renderer's CPU grew over the visit (9 read)
+G  arm  W  MB   n  back ms              held  decode ms        stalls     stalled ms           stall p50 p90
+G 1 A/A ratio of medians: back NaN, stalled ms NaN
+G 8 A/A ratio of medians: back NaN, stalled ms NaN
+SUMMARY-0-EXIT 0

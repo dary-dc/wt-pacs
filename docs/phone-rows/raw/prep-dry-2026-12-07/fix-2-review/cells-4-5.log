@@ -1,0 +1,25 @@
+IMPORT-OK /root/phone-round-2026-12/main/lab/av1/.venv/bin/python3
+uscine_crc1: 21 frames 552x421x1, 8-bit stored, range 0..255
+uscine_crc2: 25 frames 552x421x1, 8-bit stored, range 0..255
+uscine_crc3: 28 frames 552x421x1, 8-bit stored, range 0..255
+uscine_crc1: 21 payloads, 1340333 B, optimized, every one exact (27820cf16251)
+uscine_crc1: 21 payloads, 289205 B, optimal quality Q 8 G 8, every one decoded (c4bb48aa94cc)
+uscine_crc2: 25 payloads, 1614562 B, optimized, every one exact (f0564d90e149)
+uscine_crc2: 25 payloads, 345381 B, optimal quality Q 8 G 8, every one decoded (6d6b46848867)
+uscine_crc3: 28 payloads, 1787132 B, optimized, every one exact (0d094a351e74)
+uscine_crc3: 28 payloads, 406349 B, optimal quality Q 8 G 8, every one decoded (376c12b696ba)
+?readback=rgba first: every software L frame read as RGBA must be exact before a hardware RGB frame counts
+refused: adb sees no phone. Plug it in, unlock it, allow USB debugging, and run this again
+CELL4-EXIT 1
+uscine_crc1: 21 frames 552x421x1, 8-bit stored, range 0..255
+uscine_crc2: 25 frames 552x421x1, 8-bit stored, range 0..255
+uscine_crc3: 28 frames 552x421x1, 8-bit stored, range 0..255
+uscine_crc1: 21 payloads, 1340333 B, optimized, every one exact (27820cf16251)
+uscine_crc1: 21 payloads, 289205 B, optimal quality Q 8 G 8, every one decoded (c4bb48aa94cc)
+uscine_crc2: 25 payloads, 1614562 B, optimized, every one exact (f0564d90e149)
+uscine_crc2: 25 payloads, 345381 B, optimal quality Q 8 G 8, every one decoded (6d6b46848867)
+uscine_crc3: 28 payloads, 1787132 B, optimized, every one exact (0d094a351e74)
+uscine_crc3: 28 payloads, 406349 B, optimal quality Q 8 G 8, every one decoded (376c12b696ba)
+?mutate=draw first: nothing uploaded, so every L frame of both draws must read not exact before the cell counts
+refused: adb sees no phone. Plug it in, unlock it, allow USB debugging, and run this again
+CELL5-EXIT 1
