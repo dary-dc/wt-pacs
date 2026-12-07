@@ -164,6 +164,16 @@ function battery() {
     thermal: f(/Thermal Status: (\d+)/, t), charging: /(AC|USB|Wireless) powered: true/.test(b) };
 }
 
+/** The phone idles until its battery is within 1 °C of the run's first visit, at most 15 minutes; the wait in ms. */
+let startTemperature;
+async function cool() {
+  if (!CDP) return 0;
+  const t = Date.now();
+  startTemperature ??= battery().temperature;
+  while (Math.abs(battery().temperature - startTemperature) > 10 && Date.now() - t < 900000) await sleep(30000);
+  return Date.now() - t;
+}
+
 /** The patched sources an arm is served: `arm` C, AA, D1, D3, DW or M; `start` the slice the visit opens at. */
 function served(arm, key, start) {
   const d = { D1: { readers: 1 }, D3: { readers: 3 }, DW: { readers: 3, worker: "/lab/decoded-store/reader.js" } }[arm];
@@ -185,6 +195,11 @@ async function open(S, arm, profile, start) {
   if (env.DEBUG) for (const ev of ["console", "pageerror"]) page.on(ev, (m) => appendFileSync(env.DEBUG, `${ev} ${m.text?.() ?? m.message}\n`));
   await page.addInitScript(watch, arm.startsWith("D") ? S.id : null);
   const origin = `http://127.0.0.1:${CDP ? S.host : S.relayed}`;
+  // The phone keeps one profile: a visit's first open empties its origin's OPFS before the viewer loads.
+  if (CDP && !start) {
+    await page.goto(`${origin}/client/viewer/slider.js`);
+    await page.evaluate(async () => { const r = await navigator.storage.getDirectory(); for await (const k of r.keys()) await r.removeEntry(k, { recursive: true }); });
+  }
   await page.goto(`${origin}/`, { waitUntil: "commit" });
   const filled = await page.waitForFunction(() => {
     const e = globalThis.__events ?? [];
@@ -231,14 +246,13 @@ async function visit(arm, S) {
   if (relay) for (const s of [relay.stdout, relay.stderr]) s.on("data", (d) => (tally += d));
   if (relay) await ready(relay, /READY/);
   const profile = mkdtempSync(path.join(os.tmpdir(), "decoded-store-"));
-  const row = { arm, g: S.g, id: S.id, battery: [battery()] };
+  const row = { arm, g: S.g, id: S.id, cooledMs: await cool(), battery: [battery()] };
   let ctx;
   try {
     const n = S.n, back = [...Array(n - 1).keys()].reverse(), forth = [...Array(n).keys()].slice(1);
     let p = await open(S, arm, profile, 0);
     ctx = p.ctx;
     const page = p.page;
-    if (CDP) await page.evaluate(async () => { const r = await navigator.storage.getDirectory(); for await (const k of r.keys()) await r.removeEntry(k, { recursive: true }); });
     row.m5 = { ...p.filled, procs: procs() };
     row.walk = (await movement(page, "walk", forth, READ_MS)).frames;
     await sleep(QUIET_MS);
