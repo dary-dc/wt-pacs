@@ -188,5 +188,15 @@ jobs:
           STUDIES="$RUNNER_TEMP/studies" SERIES=grey TLS_DIR="$T" docker compose -f deploy/compose.yml up -d --wait
           curl -sSk -D- -o /dev/null https://127.0.0.1/ | grep -i '^strict-transport-security: max-age=31536000'
           if curl -sS -m 5 -o /dev/null http://127.0.0.1:8765/; then echo "::error::8765 answers beside 443"; exit 1; fi
+      # deploy/README.md §The WebSocket on 443: through nginx, the page's own origin, and nothing on the host's TCP 4433.
+      - name: The WebSocket through nginx on 443, TCP 4433 closed
+        run: |
+          T="$RUNNER_TEMP/tls"
+          STUDIES="$RUNNER_TEMP/studies" SERIES=grey EVERY_SERIES=1 TLS_DIR="$T" docker compose -f deploy/compose.yml up -d --wait
+          curl -sSk https://127.0.0.1/wt/grey/dev-transport.json | grep -F '"ws_url": "wss://127.0.0.1/id/67726579"'
+          if timeout 5 bash -c '</dev/tcp/127.0.0.1/4433'; then echo "::error::TCP 4433 accepts beside 443"; exit 1; fi
+          spki=$(openssl x509 -in "$T/cert.pem" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)
+          CHROME_ARGS="--ignore-certificate-errors-spki-list=$spki" NODE_PATH="$(npm root -g)" \
+            node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey&client=ws" --decoder htj2k --client ws
       - if: always()
         run: docker compose -f deploy/compose.yml logs --no-color && docker compose -f deploy/compose.yml down -v

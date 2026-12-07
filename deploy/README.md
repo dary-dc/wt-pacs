@@ -108,6 +108,7 @@ Each is one command and the answer expected.
 | the list | `curl -sS https://$DOMAIN/series/index.json` | `["<id>", ...]`, every series | `[]` or an id missing: `STUDIES`' files (an id over 22 characters, or no `.metadata.json`) |
 | a series' transport | `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `"wt_url": "https://$DOMAIN:4433/id/…"`, `"cert_sha256": ""` | a hash: no certificate reached the server (`/supplied`); another host: `WT_URL` |
 | the WebSocket | `curl -sS -o /dev/null -w '%{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://$DOMAIN:4433/` | `101` | a timeout: TCP 4433 closed; a certificate error: the server's certificate |
+| the WebSocket, published (§The WebSocket on 443) | the same `curl` to `https://$DOMAIN/id/`, and `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `101`; `"ws_url": "wss://$DOMAIN/id/…"` | `404`: web started without `WS_UPSTREAM`; `403`: the `Host` nginx sends is not the page's (the server logs `origin not allowed`); `502`: the server's listener is off (no `--websocket`); no `ws_url`: `WS_URL` empty |
 | a series to its end over UDP, every frame exact | `node client/viewer/check.mjs --url "https://$DOMAIN/?series=$FIRST" --decoder htj2k` | `every frame complete, exact and drawn` | `Opening handshake failed`: UDP 4433 closed, or the root unknown to Chromium (the server logs `certificate unknown`) |
 | the same over the WebSocket | `… --url "https://$DOMAIN/?series=$FIRST&client=ws" --decoder htj2k --client ws` | the same | `WebSocket dial failed (code 1006)`: TCP 4433, or a certificate the browser does not trust |
 
@@ -164,11 +165,13 @@ reload of a new certificate, and a reader on a real link across the restart.
 ```text
                  ┌──────────── web (nginx 1.29) ────────────┐
  browser ─ HTTPS 443 / HTTP 8765 ─▶ /  /client/**  /series/metadata  /wt/dev-transport.json
+    │                              │  /id/ ─▶ the server's TCP 4433 (the WebSocket, published mode)
     │                              │         ▲ /studies (ro)          ▲ volume `transport` (ro)
     │                              └─────────┼────────────────────────┼─┘
     │                                        │                        │
     └─ WebTransport, UDP 4433 ─▶ ┌── server (series-server, uid 10001) ─┐
-       (WebSocket, TCP 4433)     │ start: a new certificate (10 days),   │
+       (WebSocket, TCP 4433,     │ start: a new certificate (10 days),   │
+        compose.host.yml)        │                                      │
                                  │ the transport file written whole,    │
                                  │ then `timeout $RESTART_AFTER` server  │
                                  └─ /studies (ro) ─ /certs ─ /run/wt-pacs ┘
@@ -176,11 +179,37 @@ reload of a new certificate, and a reader on a real link across the restart.
 
 **nginx is not in the transport's path and cannot be.** The server speaks WebTransport over QUIC on UDP 4433
 and nginx has no QUIC upstream, so the browser dials it directly, as in development. No data-path number can
-move because of anything here. TCP 4433 carries the WebSocket fallback, which `compose.host.yml` turns on (`--websocket`); without that
-override `server-start.sh` passes no `--websocket`, so nothing answers there unless the `server` service is given `command: ["--websocket"]`. A page
-chooses it with `?client=ws` (an optimal-quality series' exact frames too, so `exact` needs the flag as well), and only on a certificate the browser trusts: a WebSocket cannot pin the dev
+move because of anything here. The WebSocket fallback is on in both modes (`--websocket`): published, nginx tunnels it on
+443; with `compose.host.yml` the browser dials the server's own TCP 4433 (§The WebSocket on 443). A page
+chooses it with `?client=ws` (an optimal-quality series' exact frames too, so `exact` needs the flag as well, and keeps its
+own TCP 4434), and only on a certificate the browser trusts: a WebSocket cannot pin the dev
 certificate's hash ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client). UDP 4433 offers `h3` alone: the paused native client's
 `wt-pacs/1` needs `--raw-quic`, which nothing here passes ([`../docs/WIRE.md`](../docs/WIRE.md) §The raw QUIC mapping).
+
+### The WebSocket on 443
+
+The networks that drop UDP are the fallback's whole audience, and a firewall that passes only the usual web ports passes TCP 443
+and not 4433 (*derived*, `claude/work-ledger:docs/queue/UDP-PORT-REACH.md` §Correction). So with `compose.yml` alone the server's TCP 4433 is not published: nginx's `location /id/`
+(`nginx/websocket.conf`, added when `WS_UPSTREAM` is set) tunnels the upgrade to `server:4433` on the compose network, and the
+transport file names the WebSocket apart from the transport, `"ws_url": "wss://$DOMAIN/id/<the id in hex>"` (`/id/` for one
+series, which answers on any path), from `WS_URL`. The page's `ws` client dials `ws_url` when the file names one, else
+`wt_url`'s host and port ([`../docs/WIRE.md`](../docs/WIRE.md) §The WebSocket mapping). The UDP port does not move.
+
+* **A certificate in `TLS_DIR`**, or nothing listens on 443 (`entrypoint.sh`); `WS_URL` defaults to `wss://127.0.0.1/`.
+* **`Host` forwarded**: the server admits a page whose host is the one it was dialled on; nginx would send `server:4433`.
+* **Resolved at each upgrade** (Docker's resolver, 127.0.0.11): a restarted server container may come back on another address.
+* **`proxy_read_timeout 1h`**: nginx closes a tunnel when "the proxied server does not transmit any data within 60 seconds"
+  (nginx.org, *WebSocket proxying*); the server sends nothing while the page reads. Past an hour of reading the tunnel
+  closes and the next ask re-dials ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §A closed session is noticed at once), one
+  handshake. The hour is a choice, not measured.
+* **One address behind nginx.** The server counts sessions by the address that connects, nginx's, so the per-address bound
+  (64, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits) becomes every WebSocket's together, and one
+  client can hold it. Not addressed here: the server would read the client's address from nginx (the PROXY protocol), or
+  nginx would bound each address. The server's banner still prints its own listener, `ws_url=wss://…:4433/`.
+* **With `compose.host.yml`** nothing changes: the server, on the host's network, keeps the WebSocket on its own TCP 4433,
+  and `WS_URL` and `WS_UPSTREAM` are emptied. web, published from Docker's bridge, cannot reach a server bound on the host's
+  `PUBLISH_ADDR` (127.0.0.1 by default) without web on the host's network too, or a firewall rule for the bridge: neither
+  is built (H2 and H3 of that §Correction). The gate's deploy job runs published mode only.
 
 ## Run it, on one host
 
@@ -202,7 +231,7 @@ images is served, whose frames are placeholders that do not decode. Open `http:/
 the page needs TLS, and its certificate serves the sessions too, so it names `WT_URL`'s host (§From an empty host):
 
 ```bash
-PUBLISH_ADDR=203.0.113.7 WT_URL=https://203.0.113.7:4433/ TLS_DIR=/etc/wt-pacs/tls \
+PUBLISH_ADDR=203.0.113.7 WT_URL=https://203.0.113.7:4433/ WS_URL=wss://203.0.113.7/ TLS_DIR=/etc/wt-pacs/tls \
   STUDIES=... SERIES=... docker compose -f deploy/compose.yml up -d     # https://203.0.113.7/
 ```
 
@@ -239,8 +268,9 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | --- | --- | --- |
 | `STUDIES` | `../fixtures/us_cine_smoke` | the host directory mounted read-only at `/studies` in both containers |
 | `SERIES` | `us_cine_smoke` | the series served: `$STUDIES/$SERIES.sbnd` and `$SERIES.metadata.json` |
-| `PUBLISH_ADDR` | `127.0.0.1` | the address 8765, 443, 4433 and 4434 (UDP and TCP) are published on; with `compose.host.yml`, the address the servers bind |
+| `PUBLISH_ADDR` | `127.0.0.1` | the address 8765, 443, UDP 4433 and 4434 (UDP and TCP) are published on; with `compose.host.yml`, the address the servers bind |
 | `WT_URL` | `https://127.0.0.1:4433/` | the address the transport file tells the browser to dial, and an origin besides the page's that web's policy lets it connect to |
+| `WS_URL` | `wss://127.0.0.1/` | published mode: the WebSocket's base, through nginx's 443, written as each transport file's `ws_url` (§The WebSocket on 443); emptied by `compose.host.yml` |
 | `EVERY_SERIES` | none | `1`: every series of `STUDIES` from one server, by `?series=<id>` (§Several series) |
 | `EXACT_SERIES` | none | with `--profile pair`, the exact series of the optimal-quality `SERIES`, served by the `exact` service on 4434 |
 | `EXACT_WT_URL` | `https://127.0.0.1:4434/` | the `exact` service's `WT_URL`, the second origin web's policy names when `EXACT_SERIES` is set |
@@ -402,8 +432,9 @@ connect-src 'self' ${WT_ORIGINS}; object-src 'none'; base-uri 'none'; frame-ance
 ```
 
 `WT_ORIGINS` is `WT_URL`'s scheme, host and port, which the page dials over WebTransport, and `EXACT_WT_URL`'s when
-`EXACT_SERIES` is set; each also as `wss:`, which `?client=ws` dials: Chromium (Playwright's 1.63 build, 2026-12-02)
-refused `wss://h:p/` under `connect-src https://h:p` and allowed it with `wss://h:p` listed (measured).
+`EXACT_SERIES` is set; each also as `wss:`, which `?client=ws` dials on the server's own port: Chromium (Playwright's 1.63 build, 2026-12-02)
+refused `wss://h:p/` under `connect-src https://h:p` and allowed it with `wss://h:p` listed (measured). Through nginx, published,
+the WebSocket is the page's own host and port, which `'self'` admits (the gate's deploy job, 2026-12-07).
 `'unsafe-eval'` is the decoders' glue, evaluated through `new Function` (`client/decode/wasm-glue.js`), and lets
 WebAssembly compile; the inline `<style>` is the page's. `dev-server.py` sends the same policy on the viewer's page
 alone, connecting anywhere on loopback, where the lab's relays and collectors listen; the lab's pages, which share

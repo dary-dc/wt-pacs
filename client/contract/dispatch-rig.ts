@@ -1614,12 +1614,12 @@ async function aDeadSessionIsResumedNotReported(DownloaderClient: DownloaderCtor
 }
 
 const TRANSPORT_FILE = "https://contract.invalid/wt/dev-transport.json";
-const RESTARTED_FILE = { wt_url: "https://restarted.invalid/", cert_sha256: RESTARTED };
+const RESTARTED_FILE = { wt_url: "https://restarted.invalid/", ws_url: "wss://restarted.invalid/id/", cert_sha256: RESTARTED };
 
 /**
  * A server restarted on a new certificate is followed: before each re-dial the downloader reads the transport file
- * again and dials what it names — with a fill owed, again when the first read finds no file, and for a step on
- * demand. docs/ARCHITECTURE.md §An open page follows a server restart
+ * again and dials what it names, its WebSocket URL included — with a fill owed, again when the first read finds no
+ * file, and for a step on demand. docs/ARCHITECTURE.md §An open page follows a server restart
  */
 async function aRedialAfterTheHashChangedConnects(DownloaderClient: DownloaderCtor, check: Check) {
   for (const missing of [0, 1]) {
@@ -1632,6 +1632,7 @@ async function aRedialAfterTheHashChangedConnects(DownloaderClient: DownloaderCt
     if (followed) for (const i of [2, 3, 4, 5]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
     await until(() => got.length >= 6 || failures.length > 0);
     check(followed && (await fake.dialUrl()) === `${RESTARTED_FILE.wt_url}?ask=fill:2-5`, `restart, ${when}: the re-dial takes the file's URL and hash (${await fake.dialUrl()}, ${(await fake.dialHash()).slice(0, 8)}…)`);
+    check((await fake.dialWsUrl()) === RESTARTED_FILE.ws_url, `restart, ${when}: and its WebSocket URL (${await fake.dialWsUrl()})`);
     check(got.length === 6 && failures.length === 0, `restart, ${when}: the fill finishes (${got.length}/6; failed ${failures.map((f) => `${f.frameIndex}: ${f.reason}`).join("; ") || "none"})`);
     check((await fake.dials()) === 2 + missing, `restart, ${when}: connected at re-dial ${1 + missing} (${await fake.dials()} dials in all)`);
     c.close();

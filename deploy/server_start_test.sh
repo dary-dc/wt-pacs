@@ -21,6 +21,7 @@ minted="$(openssl x509 -in "$T/certs/cert.pem" -outform DER | openssl dgst -sha2
 check "$(field cert_sha256)" "$minted" "no certificate supplied: the minted one's hash is named"
 check "$(field wt_url)" "https://h:4435/" "the transport file names the arm's URL"
 check "$(field client)" "ts" "no CLIENT: the transport file names the TypeScript client"
+check "$(grep -c ws_url "$T/run/dev-transport.json")" "0" "no WS_URL: no ws_url, so the WebSocket dials the transport's own host and port"
 check "$args" "after 9d --series /studies/us_cine_smoke.sbnd --cert-pem $T/certs/cert.pem --key-pem $T/certs/key.pem --port 4435" \
   "the server takes the minted certificate and the arm's flags, and restarts after RESTART_AFTER"
 check "$(readlink "$T/certs/serving.pem")" "$T/certs/cert.pem" "the probe's link names the minted certificate"
@@ -29,8 +30,9 @@ rm -f "$T/certs/cert.pem" "$T/certs/key.pem"
 mkdir -p "$T/supplied"
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$T/supplied/key.pem" \
   -out "$T/supplied/cert.pem" -days 1 -nodes -subj /CN=h 2>/dev/null
-args="$(PATH="$T/bin:$PATH" CLIENT=wasm sh "$T/start.sh")"
+args="$(PATH="$T/bin:$PATH" CLIENT=wasm WS_URL=wss://h/ sh "$T/start.sh")"
 check "$(field cert_sha256)" "" "a certificate supplied: no hash, so the browser verifies its chain"
+check "$(field ws_url)" "wss://h/id/" "WS_URL: one series' WebSocket under nginx's /id/"
 check "$(field client)" "wasm" "CLIENT=wasm: the transport file names it"
 check "$args" "after 0 --series /studies/us_cine_smoke.sbnd --cert-pem $T/supplied/cert.pem --key-pem $T/supplied/key.pem" \
   "the server takes the supplied certificate, with no timed restart"
@@ -42,9 +44,10 @@ rm -rf "$T/supplied" "$T/run"/* && mkdir -p "$T/studies"
 for id in a1 b2; do echo BUNDLE >"$T/studies/$id.sbnd"; echo '{"frameCount": 1}' >"$T/studies/$id.metadata.json"; done
 mkdir -p "$T/run/gone" && sed -e "s# /studies # $T/studies #" "$T/start.sh" >"$T/every.sh"
 cp "$ROOT/scripts/series-root.sh" "$T/bin/series-root.sh"
-args="$(PATH="$T/bin:$PATH" EVERY_SERIES=1 SERIES=b2 WT_URL=https://h:4433/ sh "$T/every.sh")"
+args="$(PATH="$T/bin:$PATH" EVERY_SERIES=1 SERIES=b2 WT_URL=https://h:4433/ WS_URL=wss://h sh "$T/every.sh")"
 check "$args" "after 9d --root $T/run/root --cert-pem $T/certs/cert.pem --key-pem $T/certs/key.pem" "EVERY_SERIES: the server takes the root"
 check "$(field wt_url)" "https://h:4433/id/6232" "EVERY_SERIES: the page without ?series= dials SERIES"
+check "$(field ws_url)" "wss://h/id/6232" "EVERY_SERIES and WS_URL: each series' WebSocket by its own path"
 check "$(cat "$T/run/index.json")" '["a1", "b2"]' "EVERY_SERIES: every series listed"
 check "$(ls "$T/run")" "$(printf 'a1\nb2\ndev-transport.json\nindex.json\nroot')" "EVERY_SERIES: what an earlier start left is gone"
 # nginx reads the volume as another user: deploy/README.md §Several series.
@@ -66,5 +69,10 @@ for s in server exact; do
   check "$(service "$ROOT/deploy/compose.yml" $s | grep -c '"${TLS_DIR:-./no-tls}:/supplied:ro,z"')" "1" "compose: $s reads TLS_DIR at /supplied"
 done
 check "$(service "$ROOT/deploy/compose.host.yml" exact | grep -c '"--port", "4434"')" "1" "compose.host.yml: the exact server binds 4434 itself"
+# The WebSocket through nginx when published, the server's own TCP 4433 on the host's network: deploy/README.md §The WebSocket on 443.
+check "$(service "$ROOT/deploy/compose.yml" server | grep -c '4433/tcp')" "0" "compose: the server's TCP 4433 is not published"
+check "$(service "$ROOT/deploy/compose.yml" web | grep -c 'WS_UPSTREAM: "server:4433"')" "1" "compose: web tunnels /id/ to the server's listener"
+check "$(service "$ROOT/deploy/compose.host.yml" server | grep -c 'WS_URL: ""')" "1" "compose.host.yml: no ws_url, so the page dials the server's own TCP 4433"
+check "$(service "$ROOT/deploy/compose.host.yml" web | grep -c 'WS_UPSTREAM: ""')" "1" "compose.host.yml: no tunnel to a server off web's network"
 [ "$failed" = 0 ] && echo "all tests passed"
 exit "$failed"

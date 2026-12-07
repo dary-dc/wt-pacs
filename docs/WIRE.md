@@ -383,7 +383,7 @@ frame path, the store and the planner are the QUIC path's; one process serves bo
 
 | | QUIC | WebSocket |
 | --- | --- | --- |
-| port | UDP `--port` | TCP, the same number, so `https://h:p/` dials `wss://h:p/` |
+| port | UDP `--port` | TCP, the same number, so `https://h:p/` dials `wss://h:p/`; a transport file's `ws_url` names another, a proxy's ([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443) |
 | TLS | QUIC's | rustls, the same certificate, ALPN `http/1.1`, `TCP_NODELAY` |
 | certificate | pinned by hash | the browser's trust store: a real certificate in deployment; a test certificate through Chromium's `--ignore-certificate-errors-spki-list` |
 | FoD, both ways | the control stream, `[4B LE len][JSON]` | one text message per FoD message, the JSON alone |
