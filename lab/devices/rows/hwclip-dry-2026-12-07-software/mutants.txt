@@ -1,0 +1,16 @@
+killed: a round not mirrored (each arm's runs not balanced in place)
+killed: the first arm not rotated a round
+killed: the check pass without the software arm
+killed: the A/A spread of one arm only
+killed: only each arm's first run paired
+killed: the codec service left out of the total
+killed: the codec service not read
+killed: the codec service's PSS inside Chrome's total
+killed: any media process taken for the codec service
+killed: the software arm's preference not checked
+killed: the software arm's copy not checked
+killed: the reading's sign swapped
+killed: no tie inside the A/A spread
+killed: cell M's first arm not rotated a round
+killed: S - W not paired
+killed: the element's (absent) preference read as an arm's

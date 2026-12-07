@@ -68,11 +68,11 @@ def main():
 
     m, paired = phone_play.cell_m(m_round(0, 2.0, 3.0) + m_round(1, 2.1, 3.2), lambda r: r["shown"])
     d = paired["E - W"]["renderer"]
-    check(d["msPerFrame"]["median"] == -3.3 and d["reading"] == "E lower", "the renderer's ms a frame, E - W paired a round, reads E lower")
+    check(round(d["msPerFrame"]["median"], 1) == -3.3 and d["reading"] == "E lower", "the renderer's ms a frame, E - W paired a round, reads E lower")
     sw = paired["S - W"]["renderer"]
-    check(sw["msPerFrame"]["median"] == 5.9 and sw["reading"] == "W lower", f"S - W paired the same way reads W lower ({sw})")
+    check(sw["msPerFrame"]["median"] == 5.938 and sw["reading"] == "W lower", f"S - W paired the same way reads W lower ({sw})")
     se = paired["S - E"]
-    check(se["gpu"]["msPerFrame"]["median"] == 0 and se["total"]["msPerFrame"]["median"] == se["renderer"]["msPerFrame"]["median"] == 9.2,
+    check(se["gpu"]["msPerFrame"]["median"] == 0 and se["total"]["msPerFrame"]["median"] == se["renderer"]["msPerFrame"]["median"] == 9.219,
           "the GPU's difference beside the renderer's, the total their sum")
     check(m["E"]["pssPeakMiB"]["median"] == 19.5 and m["E"]["pssAfterMiB"]["median"] == 4.9, "PSS growth over the run's start, at the peak and after collection")
     tie = phone_play.cell_m(m_round(0, 2.0, 2.2, e2=3.0), lambda r: r["shown"])[1]["E - W"]["renderer"]

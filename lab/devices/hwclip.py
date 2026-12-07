@@ -571,8 +571,8 @@ def pair(rounds, a, b, measure):
             aa += [abs(x[1] - x[0]) for x in v.values()]
     if not diffs:
         return dict(n=0)
-    d, bound = spread(diffs), max(aa)
-    m = statistics.median(diffs)
+    m, bound = statistics.median(diffs), max(aa)
+    d = dict(median=round(m, 3), low=round(min(diffs), 3), high=round(max(diffs), 3), n=len(diffs))
     return dict(msPerFrame=d, aaSpread=round(bound, 3),
                 reading="a tie, inside the A/A spread" if abs(m) <= bound else f"{a} lower" if m < 0 else f"{b} lower")
 
@@ -582,7 +582,7 @@ def expect_copies(summary, kind):
     d = summary["draws"]
     claims = {"every draw ran, with no page error": bool(summary["end"]) and "error" not in summary["end"] and all(d[k]["runs"] for k in d)}
     if kind == "software":
-        claims["every L frame of both draws read back, judged and exact"] = all(x["judged"] and x["exact"] == x["judged"] and not x["missing"] for x in d.values())
+        claims["every L frame of every arm read back, judged and exact"] = all(x["judged"] and x["exact"] == x["judged"] and not x["missing"] for x in d.values())
         claims["no cine run with an error, no frame fed late"] = all(not x["errors"] and not x["fedLate"] and x["paced"] for x in d.values())
         claims["copy and software copy in JS, frame copies nothing"] = (
             d["copy"]["copiedBytes"]["low"] > 0 and d["software"]["copiedBytes"]["low"] > 0 and d["frame"]["copiedBytes"]["high"] == 0)

@@ -1,0 +1,132 @@
+--- aom_configure: Detected CPU: x86_64
+Running C compiler test: pie_check
+CONFIG_PIC enabled for position independent executable (PIE) build
+Running C compiler test: unistd_check
+Running CXX compiler test: unistd_check
+Running C compiler test: fenv_check
+Checking C compiler flag support for: -std=c11
+Checking C++ compiler flag support for: -std=c++17
+Checking C compiler flag support for: -Wall
+Checking C++ compiler flag support for: -Wall
+Checking C compiler flag support for: -Wdisabled-optimization
+Checking C++ compiler flag support for: -Wdisabled-optimization
+Checking C compiler flag support for: -Wextra
+Checking C++ compiler flag support for: -Wextra
+Checking C compiler flag support for: -Wextra-semi
+Checking C++ compiler flag support for: -Wextra-semi
+Checking C compiler flag support for: -Wextra-semi-stmt
+Checking C++ compiler flag support for: -Wextra-semi-stmt
+Checking C compiler flag support for: -Wfloat-conversion
+Checking C++ compiler flag support for: -Wfloat-conversion
+Checking C compiler flag support for: -Wformat=2
+Checking C++ compiler flag support for: -Wformat=2
+Checking C compiler flag support for: -Wimplicit-function-declaration
+Checking C compiler flag support for: -Wlogical-op
+Checking C++ compiler flag support for: -Wlogical-op
+Checking C compiler flag support for: -Wmissing-declarations
+Checking C++ compiler flag support for: -Wmissing-declarations
+Checking C compiler flag support for: -Wmissing-prototypes
+Checking C compiler flag support for: -Wpointer-arith
+Checking C++ compiler flag support for: -Wpointer-arith
+Checking C compiler flag support for: -Wshadow
+Checking C++ compiler flag support for: -Wshadow
+Checking C compiler flag support for: -Wshorten-64-to-32
+Checking C++ compiler flag support for: -Wshorten-64-to-32
+Checking C compiler flag support for: -Wsign-compare
+Checking C++ compiler flag support for: -Wsign-compare
+Checking C compiler flag support for: -Wstring-conversion
+Checking C++ compiler flag support for: -Wstring-conversion
+Checking C compiler flag support for: -Wtype-limits
+Checking C++ compiler flag support for: -Wtype-limits
+Checking C compiler flag support for: -Wundef
+Checking C++ compiler flag support for: -Wundef
+Checking C compiler flag support for: -Wuninitialized
+Checking C++ compiler flag support for: -Wuninitialized
+Checking C compiler flag support for: -Wunreachable-code-aggressive
+Checking C++ compiler flag support for: -Wunreachable-code-aggressive
+Checking C compiler flag support for: -Wunused
+Checking C++ compiler flag support for: -Wunused
+Checking C compiler flag support for: -Wvla
+Checking C++ compiler flag support for: -Wvla
+Checking C compiler flag support for: -Wc23-extensions
+Checking C++ compiler flag support for: -Wc++20-extensions
+Checking C++ compiler flag support for: -Wc++23-extensions
+Checking C compiler flag support for: -Wstack-usage=100000
+Checking C++ compiler flag support for: -Wstack-usage=240000
+Checking C compiler flag support for: -D_LARGEFILE_SOURCE
+Checking C++ compiler flag support for: -D_LARGEFILE_SOURCE
+Checking C compiler flag support for: -D_FILE_OFFSET_BITS=64
+Checking C++ compiler flag support for: -D_FILE_OFFSET_BITS=64
+Checking C compiler flag support for: -msse2
+Checking C++ compiler flag support for: -msse2
+Checking C compiler flag support for: -msse3
+Checking C++ compiler flag support for: -msse3
+Checking C compiler flag support for: -mssse3
+Checking C++ compiler flag support for: -mssse3
+Checking C compiler flag support for: -msse4.1
+Checking C++ compiler flag support for: -msse4.1
+Checking C compiler flag support for: -msse4.2
+Checking C++ compiler flag support for: -msse4.2
+Checking C compiler flag support for: -mavx2
+Checking C++ compiler flag support for: -mavx2
+    av1    - AOMedia Project AV1 Encoder v3.15.1 (default)
+1.5.4-0-g54706fc
+/home/user/wt-pacs/ingest/.build/openjph/lib/libopenjph.so.0.31.0
+/home/user/wt-pacs/ingest/.build/payload/libdecode.so
+uscine_crc1: 21 frames 552x421x1, 8-bit stored, range 0..255
+uscine_crc1: 21 payloads, 1340333 B, optimized, every one exact (27820cf16251)
+uscine_crc1: 21 payloads, 289205 B, optimal quality Q 8 G 8, every one decoded (c4bb48aa94cc)
+?readback=rgba first: every software L frame read as RGBA must be exact before a hardware RGB frame counts
+  uscine_crc1 L round 1/1, battery None °C
+  uscine_crc1 V round 1/1, battery None °C
+L: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 42/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['RGBA'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 8.0, 'low': 6.4, 'high': 10.3, 'n': 40}, first {'median': 13.0, 'low': 9.5, 'high': 16.6, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 2 runs, 42/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['RGBA'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 8.1, 'low': 6.8, 'high': 10.4, 'n': 40}, first {'median': 9.8, 'low': 9.8, 'high': 9.8, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+V: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 0/0 judged exact (0 off by the range expansion), 42 not judged, 0 missing, 0 not read back, read as ['RGBA'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.4, 'low': 0.8, 'high': 5.6, 'n': 40}, first {'median': 6.2, 'low': 6.2, 'high': 6.2, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 2 runs, 0/0 judged exact (0 off by the range expansion), 21 not judged, 0 missing, 0 not read back, read as ['RGBA'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.1, 'low': 0.7, 'high': 4.8, 'n': 40}, first {'median': 6.3, 'low': 5.6, 'high': 7, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+PASS every form ran, with no page error
+PASS ?readback=rgba: every software L frame read as RGBA, judged and exact
+?mutate=plane: every judged frame, on both arms, must read not exact before the run counts
+  uscine_crc1 L round 1/1, battery None °C
+  uscine_crc1 V round 1/1, battery None °C
+L: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 0/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 8.1, 'low': 5.9, 'high': 15.2, 'n': 40}, first {'median': 9.7, 'low': 9.6, 'high': 9.9, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 2 runs, 0/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 8.3, 'low': 6.6, 'high': 19.4, 'n': 40}, first {'median': 9.3, 'low': 9.1, 'high': 9.5, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+V: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 0/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.3, 'low': 0.6, 'high': 4.6, 'n': 40}, first {'median': 6.3, 'low': 5.6, 'high': 7, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 2 runs, 0/21 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.5, 'low': 0.8, 'high': 5.6, 'n': 40}, first {'median': 6.5, 'low': 6.4, 'high': 6.6, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+PASS every form ran, with no page error
+PASS ?mutate=plane: frames judged on both arms, every one not exact
+  uscine_crc1 L round 1/1, battery None °C
+  uscine_crc1 V round 1/1, battery None °C
+L: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 42/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 8.2, 'low': 5.9, 'high': 10.4, 'n': 40}, first {'median': 9.5, 'low': 9.5, 'high': 9.6, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 2 runs, 42/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 8.1, 'low': 6.2, 'high': 10.8, 'n': 40}, first {'median': 9.0, 'low': 8.3, 'high': 9.8, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+V: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 0/0 judged exact (0 off by the range expansion), 42 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.4, 'low': 0.8, 'high': 13.1, 'n': 40}, first {'median': 6.3, 'low': 6.3, 'high': 6.3, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 2 runs, 0/0 judged exact (0 off by the range expansion), 21 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.4, 'low': 0.6, 'high': 6, 'n': 40}, first {'median': 9.8, 'low': 6.1, 'high': 13.5, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+PASS every form ran, with no page error
+PASS ?mutate=chroma: no V frame judged, so V is unresolved
+  uscine_crc1 L round 1/2, battery None °C
+  uscine_crc1 L round 2/2, battery None °C
+  uscine_crc1 V round 1/2, battery None °C
+  uscine_crc1 V round 2/2, battery None °C
+L: no hardware round (0 of 2 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 4 runs, 84/84 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 1/248 late (1 fed late), formats ['I420'], decoders [], decode ms {'median': 8.4, 'low': 6.5, 'high': 12.7, 'n': 80}, first {'median': 11.0, 'low': 9.7, 'high': 12.3, 'n': 4}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 4 runs, 84/84 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/248 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 8.3, 'low': 6.3, 'high': 30.3, 'n': 80}, first {'median': 9.6, 'low': 8.2, 'high': 11.4, 'n': 4}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+V: no hardware round (0 of 2 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 4 runs, 84/84 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/248 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.5, 'low': 0.8, 'high': 5.8, 'n': 80}, first {'median': 6.6, 'low': 6, 'high': 9.3, 'n': 4}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 4 runs, 42/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/248 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.4, 'low': 0.8, 'high': 9.8, 'n': 80}, first {'median': 5.8, 'low': 4.8, 'high': 5.9, 'n': 4}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+PASS every form ran, with no page error
+PASS every frame of both forms judged and exact
+PASS no frame missing or not read back
+PASS V's chroma read neutral in every software frame
+PASS V's reference is a software run
+FAIL no paced frame fed late
+PASS the paced runs mark keys where the exactness pass does
+
+real	4m18.536s
+user	9m7.690s
+sys	0m20.175s
+exit 1
