@@ -187,7 +187,7 @@ tail of 0 to 15 frames) and is **not measured here**.
 
 The same visit and arms on the owner's phone (Galaxy S23, 8 GB, Chrome; its link the laptop's Wi-Fi, the host the laptop), G 1
 and 8, W 8, 15, 30, 50 and 63 (1 GiB, the whole of `dbts_b1` held, to read the renderer's memory) and the A/A, 4 rounds: 48
-visits, about 32–34 min of the phone at the 2026-12-07 headless dry run's 39–42 s a visit (*measured*, the 15 s exit wait and the
+visits, about 31–34 min of the phone at the 2026-12-07 headless dry run's 39–42 s a visit (*measured*, the 15 s exit wait and the
 5 s blank included), more by the phone's slower decode, not known before the run (*derived*; *corrected 2026-12-07*, *was*: "W 15,
 30 and 50 and the A/A, 4 rounds (about 40 min of the phone, from the cloud's 21 s a visit [...]); plus W 63", W 8 not named and
 neither the exit wait nor W 63 counted). Each visit records
