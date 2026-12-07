@@ -1,0 +1,18 @@
+G 1: walk forward, decodes a step 0.7142857142857143, steps waited 0/49, ticks to target max 0
+  K 49->16: ticks to target 1, decodes 15; M 49->20: ticks 1, decodes 15
+  scroll back settled: steps waited 0/49, ticks waited 0, decodes 35
+  scroll back, one tick a step: steps waited 0/49, ticks waited 0, decodes 35
+  decodes of a frame the store held at the move's start, every move: 0, of which a later miss decodes against: 0
+  jump from 0 to a slice not held, 34 of 16..49: ticks to target mean 1.00, max 1; decoded the target more than once: 0
+G 8: walk forward, decodes a step 0.6938775510204082, steps waited 0/49, ticks to target max 0
+  K 49->16: ticks to target 1, decodes 16; M 49->20: ticks 5, decodes 16
+  scroll back settled: steps waited 0/49, ticks waited 0, decodes 40
+  scroll back, one tick a step: steps waited 4/49, ticks waited 4, decodes 40
+  decodes of a frame the store held at the move's start, every move: 26, of which a later miss decodes against: 0
+  jump from 0 to a slice not held, 34 of 16..49: ticks to target mean 4.32, max 8; decoded the target more than once: 0
+G 16: walk forward, decodes a step 0.3673469387755102, steps waited 0/49, ticks to target max 0
+  K 49->16: ticks to target 1, decodes 32; M 49->20: ticks 0, decodes 32
+  scroll back settled: steps waited 0/49, ticks waited 0, decodes 32
+  scroll back, one tick a step: steps waited 1/49, ticks waited 1, decodes 32
+  decodes of a frame the store held at the move's start, every move: 70, of which a later miss decodes against: 0
+  jump from 0 to a slice not held, 18 of 16..49: ticks to target mean 7.72, max 16; decoded the target more than once: 0
