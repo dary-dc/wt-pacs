@@ -31,10 +31,14 @@ def f_round(r, e, w, w2=None, e2=None):
     return rows
 
 
-def m_round(r, e, w, e2=None, w2=None):
+def m_round(r, e, w, e2=None, w2=None, s=5.0):
+    """One round of cell M in the order E W S S W E, renderer CPU seconds a run; 320 frames shown, so 1 s is 3.125 ms a frame."""
+    cpu = dict(E=[e, e if e2 is None else e2], W=[w, w if w2 is None else w2], S=[s, s])
     rows = []
-    for k, (arm, cpu) in enumerate((("E", e), ("W", w), ("W", w if w2 is None else w2), ("E", e if e2 is None else e2))):
-        rows.append(dict(seq=4 * r + k, round=r, arm=arm, shown=320, path="none named", decoders=[], marks=marks(cpu)))
+    for k, arm in enumerate("EWSSWE"):
+        config = {"W": dict(hardwareAcceleration="prefer-hardware"), "S": dict(hardwareAcceleration="prefer-software")}.get(arm)
+        rows.append(dict(seq=6 * r + k, round=r, arm=arm, shown=320, path="none named", decoders=[], marks=marks(cpu[arm].pop(0)),
+                         **({"config": config} if config else {})))
     return rows
 
 
@@ -62,14 +66,23 @@ def main():
     check(phone_play.cell_f(f_round(0, 10, 40, 41))["verdict"].startswith("W later"), "a negative difference reads W later")
     check(phone_play.cell_f(f_round(0, 20, 20, 20.5, e2=40))["eMinusW"]["median"] == 9.8, "both E opens of a round enter its difference")
 
-    m = phone_play.cell_m(m_round(0, 2.0, 3.0) + m_round(1, 2.1, 3.2), lambda r: r["shown"])
-    d = m.pop("rendererEMinusW")
+    m, paired = phone_play.cell_m(m_round(0, 2.0, 3.0) + m_round(1, 2.1, 3.2), lambda r: r["shown"])
+    d = paired["E - W"]["renderer"]
     check(d["msPerFrame"]["median"] == -3.3 and d["reading"] == "E lower", "the renderer's ms a frame, E - W paired a round, reads E lower")
+    sw = paired["S - W"]["renderer"]
+    check(sw["msPerFrame"]["median"] == 5.9 and sw["reading"] == "W lower", f"S - W paired the same way reads W lower ({sw})")
+    se = paired["S - E"]
+    check(se["gpu"]["msPerFrame"]["median"] == 0 and se["total"]["msPerFrame"]["median"] == se["renderer"]["msPerFrame"]["median"] == 9.2,
+          "the GPU's difference beside the renderer's, the total their sum")
     check(m["E"]["pssPeakMiB"]["median"] == 19.5 and m["E"]["pssAfterMiB"]["median"] == 4.9, "PSS growth over the run's start, at the peak and after collection")
-    tie = phone_play.cell_m(m_round(0, 2.0, 2.2, e2=3.0), lambda r: r["shown"])["rendererEMinusW"]
+    tie = phone_play.cell_m(m_round(0, 2.0, 2.2, e2=3.0), lambda r: r["shown"])[1]["E - W"]["renderer"]
     check(tie["reading"].startswith("a tie"), "a difference inside E's A/A spread is a tie")
-    tie = phone_play.cell_m(m_round(0, 2.0, 2.2, w2=3.0), lambda r: r["shown"])["rendererEMinusW"]
+    tie = phone_play.cell_m(m_round(0, 2.0, 2.2, w2=3.0), lambda r: r["shown"])[1]["E - W"]["renderer"]
     check(tie["reading"].startswith("a tie"), "a difference inside W's A/A spread is a tie")
+    check(m["S"]["accelerations"] == ["prefer-software"] and m["W"]["accelerations"] == ["prefer-hardware"], "each decoded arm's preference read from its rows")
+    order = [[o["arm"] for o in phone_play.opens("M", 3, 90, None) if o["round"] == r] for r in range(3)]
+    check(order == [list("EWSSWE"), list("WSEESW"), list("SEWWES")], f"cell M: each arm twice a round, mirrored, the first arm rotated a round ({order})")
+    check([o["arm"] for o in phone_play.opens("F", 1, 90, None)] == list("EWWE"), "cell F keeps E W W E")
 
     print(f"{len(failures)} failed" if failures else "all claims hold")
     sys.exit(1 if failures else 0)

@@ -17,7 +17,7 @@ from urllib.parse import urlencode
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT / "lab/devices")]
-from hwclip import PORT, WAIT_S, Headless, Phone, Sampler, decoders, hardware_run, per_frame_ms, spread, visit  # noqa: E402
+from hwclip import COMPARED, PORT, WAIT_S, Headless, Phone, Sampler, decoders, hardware_run, mirrored, pair, per_frame_ms, spread, visit  # noqa: E402
 
 SERVED = ("lab/devices/hwclip-worker.js", "client/decode/av1-payload.js")
 LOOPS, SLACK_S, DELAY_MS = 3, 0.25, 100
@@ -25,14 +25,17 @@ OPENS_WITHOUT_DROPS = 9 / 10
 
 
 def opens(cell, rounds, seconds, mutate):
-    """Each open's query, seq its place in the cell's order: P alternates the forms; F and M run E W W E a round."""
+    """Each open's query, seq its place in the cell's order: P alternates the forms; F runs E W W E a round; M runs E, W and S each
+    twice a round, mirrored, the first arm rotated a round."""
     if cell == "P":
         forms = ["E420-drop"] if mutate == "drop" else ["E420", "E400"]
         runs = [dict(form=f, arm="E", round=r) for r in range(rounds) for f in (forms if r % 2 == 0 else forms[::-1])]
     elif mutate == "idle":
         runs = [dict(form="E420", arm="E", round=r, mutate=m) for r in range(rounds) for m in ("", "idle")]
-    else:
+    elif cell == "F":
         runs = [dict(form="E420", arm=a, round=r, run=k) for r in range(rounds) for k, a in enumerate("EWWE")]
+    else:
+        runs = [dict(form="E420", arm=a, round=r, run=k) for r in range(rounds) for k, a in enumerate(mirrored(("E", "W", "S"), r))]
     out = []
     for i, x in enumerate(runs):
         extra = dict(mutate=mutate) if mutate and "mutate" not in x else {}
@@ -208,8 +211,8 @@ def cell_f(rows):
 
 
 def cell_m(rows, frames_of):
-    """Per arm: CPU ms a frame shown, ms a second, PSS growth; the renderer's CPU ms a frame paired within a round, E − W, against
-    each arm's A/A spread (its two runs of a round)."""
+    """Per arm: CPU ms a frame shown, ms a second, PSS growth; then the arms paired within a round (E − W, S − W, S − E), on the
+    renderer's CPU ms a frame shown and the total's, against the larger of the two arms' A/A spreads (each its two runs of a round)."""
     out = {}
     for arm in sorted({r["arm"] for r in rows}):
         for mutated in sorted({bool(r.get("mutate")) for r in rows if r["arm"] == arm}):
@@ -219,6 +222,7 @@ def cell_m(rows, frames_of):
             out[name] = dict(
                 runs=len(rs), errors=[[r["seq"], r["error"]] for r in rows if r["arm"] == arm and r.get("error")],
                 paths=sorted({r["path"] for r in rs}), decoders=sorted({n for r in rs for n in r["decoders"]}),
+                accelerations=sorted({str((r.get("config") or {}).get("hardwareAcceleration")) for r in rs if r["arm"] != "E"}),
                 shown=spread([e["shown"] for e in each]), late=spread([r["late"] for r in rs if "late" in r]),
                 dropped=spread([r["dropped"] for r in rs if "dropped" in r]),
                 cpuMsPerFrame=by_kind(each, "cpuMsPerFrame"), cpuMsPerSecond=by_kind(each, "cpuMsPerSecond"),
@@ -226,19 +230,11 @@ def cell_m(rows, frames_of):
                 pssPeakMiB=spread([e["pssPeakMiB"] for e in each if "pssPeakMiB" in e]),
                 pssAfterMiB=spread([e["pssAfterMiB"] for e in each if "pssAfterMiB" in e]),
                 collected=all(e["collected"] for e in each), runsDetail=each)
-    renderer = lambda e: sum(v for k, v in e["cpuMsPerFrame"].items() if k.startswith("renderer/"))  # noqa: E731
-    pairs, aa = [], {"E": [], "W": []}
-    for rs in rounds_of([r for r in rows if not r.get("mutate") and not r.get("error")]):
-        per = {a: [renderer(costs(r, frames_of(r))) for r in rs if r["arm"] == a] for a in "EW"}
-        if all(len(v) == 2 for v in per.values()):
-            pairs.append(statistics.mean(per["E"]) - statistics.mean(per["W"]))
-            for a in "EW":
-                aa[a].append(abs(per[a][1] - per[a][0]))
-    if pairs:
-        d, bound = spread(pairs), max(max(aa["E"]), max(aa["W"]))
-        out["rendererEMinusW"] = dict(msPerFrame=d, aaSpread=round(bound, 3),
-                                      reading="a tie, inside the A/A spread" if abs(d["median"]) <= bound else "E lower" if d["median"] < 0 else "W lower")
-    return out
+    per_round = [{a: [costs(r, frames_of(r))["cpuMsPerFrame"] for r in rs if r["arm"] == a] for a in "EWS"}
+                 for rs in rounds_of([r for r in rows if not r.get("mutate") and not r.get("error")])]
+    paired = {f"{a} - {b}": {w: pair(per_round, a, b, COMPARED[w]) for w in ("renderer", "gpu", "codec", "total")}
+              for a, b in (("E", "W"), ("S", "W"), ("S", "E"))}
+    return out, {k: v for k, v in paired.items() if v["renderer"].get("n") != 0}
 
 
 def summary(cell, out_dir):
@@ -252,8 +248,7 @@ def summary(cell, out_dir):
     elif cell == "F":
         s["first"] = cell_f(rows)
     else:
-        s["arms"] = cell_m(rows, lambda r: r["shown"])
-        s["paired"] = s["arms"].pop("rendererEMinusW", None)
+        s["arms"], s["paired"] = cell_m(rows, lambda r: r["shown"])
     return s
 
 
@@ -286,10 +281,13 @@ def expect(cell, s, kind, clean=None):
         a = s["arms"]
         claims["every run ran, with no page error"] = all(x["runs"] and not x["errors"] for x in a.values())
         if kind == "software":
-            claims["both arms showed frames"] = all(a[k]["shown"]["n"] and a[k]["shown"]["low"] > 0 for k in "EW")
+            claims["every arm showed frames"] = all(a[k]["shown"]["n"] and a[k]["shown"]["low"] > 0 for k in "EWS")
             claims["CPU read for the renderer's threads, PSS at the peak and after a collection"] = all(
                 any(k.startswith("renderer/") for k in a[arm]["cpuMsPerFrame"]) and a[arm]["pssPeakMiB"]["n"] == a[arm]["runs"] and a[arm]["collected"]
-                for arm in "EW")
+                for arm in "EWS")
+            claims["the arms alike but for the decoder: S asked prefer-software, W the hardware arm's preference"] = (
+                a["S"]["accelerations"] == ["prefer-software"] and a["W"]["accelerations"] not in ([], ["prefer-software"]))
+            claims["E - W, S - W and S - E paired within a round"] = sorted(s["paired"] or {}) == ["E - W", "S - E", "S - W"]
         if kind == "idle":
             claims["an idle loop reads lower: the renderer's CPU over the run below the playing run's, every round"] = (
                 a["E idle"]["rendererCpuS"]["high"] < a["E"]["rendererCpuS"]["low"])

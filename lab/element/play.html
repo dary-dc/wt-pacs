@@ -150,10 +150,11 @@ async function loopE(meta) {
 }
 
 /**
- * Cell M, arm W: §5.1's cine with the frame draw (lab/devices/hwclip-worker.js) into this page's canvas, so its frames reach the
- * screen as the element's do; the end mark is posted while the worker lives, so the host reads its thread.
+ * Cell M, arms W and S: §5.1's cine (lab/devices/hwclip-worker.js) into this page's canvas, so its frames reach the screen as the
+ * element's do; W the hardware decoder drawn as frame, S today's path, prefer-software drawn as copy. The end mark is posted while
+ * the worker lives, so the host reads its thread.
  */
-async function loopW(meta) {
+async function loopDecoded(meta, acceleration, draw) {
   const units = unpack(await bytes(`${FORM}.units`));
   Object.assign(canvas, { width: meta.width, height: meta.height });
   const offscreen = canvas.transferControlToOffscreen();
@@ -164,7 +165,7 @@ async function loopW(meta) {
     const t = setTimeout(() => resolve({ row: { error: { name: "hung", message: "no answer" } } }), SECONDS * 1000 + 120000);
     w.onmessage = ({ data }) => (clearTimeout(t), resolve(data));
     w.onerror = (e) => (clearTimeout(t), resolve({ row: { error: { name: "worker error", message: e.message } } }));
-    w.postMessage({ cell: "copies", clip, acceleration: HARDWARE, form: "frame", pass: "cine", seconds: SECONDS, canvas: offscreen },
+    w.postMessage({ cell: "copies", clip, acceleration, form: draw, pass: "cine", seconds: SECONDS, canvas: offscreen },
       [offscreen, ...units]);
   });
   await mark("end");
@@ -176,7 +177,8 @@ async function loopW(meta) {
            config: row.config };
 }
 
-const CELLS = { P: { E: play }, F: { E: firstE, W: firstW }, M: { E: loopE, W: loopW } };
+const CELLS = { P: { E: play }, F: { E: firstE, W: firstW },
+  M: { E: loopE, W: (meta) => loopDecoded(meta, HARDWARE, "frame"), S: (meta) => loopDecoded(meta, "prefer-software", "copy") } };
 
 async function main() {
   const meta = await (await fetch("forms.json")).json();
@@ -189,7 +191,7 @@ async function main() {
   } catch (e) {
     row = { error: failure(e) };
   }
-  await post("open", { ...row, wallStart, wallEnd: Date.now(), hardware: ARM === "W" ? HARDWARE : null, userAgent: navigator.userAgent });
+  await post("open", { ...row, wallStart, wallEnd: Date.now(), hardware: { W: HARDWARE, S: "prefer-software" }[ARM] ?? null, userAgent: navigator.userAgent });
   say("done: the row is on the host");
   document.title = "done";
 }
