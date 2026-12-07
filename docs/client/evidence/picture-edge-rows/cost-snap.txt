@@ -1,0 +1,4 @@
+"parent" is the routed scissor (9dc330535), "scissor" the checkout, the quad on whole pixels:
+SwiftShader; worker ms (message to the draw executed, settled by the read), median [min–max] of 100 interleaved rounds
+512² pan               parent 0.11 [0.07–0.34]  scissor 0.11 [0.07–0.30]  paired scissor − parent, median 0.000 [IQR -0.020 to 0.020], scissor slower in 45/100
+4096×3072 new frame    parent 143.06 [19.43–205.10]  scissor 126.13 [22.19–159.20]  paired scissor − parent, median -47.825 [IQR -118.770 to 106.540], scissor slower in 33/100

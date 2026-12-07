@@ -3,7 +3,9 @@
 **The question.** When the picture's edge falls exactly on a device pixel's centre, does the painter draw the pixels
 its contract (`client/paint/reference.js`) draws? **Verdict (2026-12-06, SwiftShader measured, two GPUs measured
 before the fix):** it did not, one whole row at a horizontal edge on every renderer tried; with the scissor it does on
-SwiftShader in every cell, by construction on any renderer (*theory*), **not yet rerun on a GPU**.
+SwiftShader in every cell, by construction on any renderer (*theory*), **not yet rerun on a GPU**. **2026-12-07**: the
+quad drawn with its corners on the kept whole pixels, no scissor, is as exact, no slower, and nearer the reference in
+the fractional cells, on SwiftShader (§The quad on whole pixels).
 
 ## Sources
 
@@ -62,7 +64,8 @@ reported as for a fractional cell. SwiftShader is Chromium's (Playwright's build
 | the 1:1 exact cells | equal | equal (unchanged) |
 | the fractional cells' max \|Δ\| | as the README | unchanged; the share of samples differing moved by −0.05 to +0.19 points |
 
-So SwiftShader has the GPUs' rule (`swiftshader-parent.txt`, `swiftshader-fix.txt`). **The fix**: the quad is drawn
+So SwiftShader has the GPUs' rule (`swiftshader-parent.txt`, `swiftshader-fix.txt`). **The fix** (*superseded
+2026-12-07* by the quad on whole pixels, below; kept as measured): the quad is drawn
 one pixel past the box on every side and the scissor keeps the reference's pixels, [ceil(x0 − 0.5), ceil(x0 + s·dw −
 0.5)) and the same in y; the clear runs before the scissor is on. No tie is left to the rasteriser: every kept pixel's
 centre is at least half a pixel inside the quad, every other pixel is cut by a whole-pixel test.
@@ -81,11 +84,43 @@ interleaved by `lab/order.mjs`, 100 rounds, each arm in its own page, *measured*
 per paint, on a 0.08–0.10 ms paint. A new 4096 × 3072 frame: not resolved, the A/A's own paired median is −32 ms (IQR
 ±120 ms), larger than any change the scissor can make. These milliseconds are SwiftShader's, not a phone's.
 
+## The quad on whole pixels (2026-12-07)
+
+**The candidate**: the quad's corners are the kept pixels' own edges, [ceil(x0 − 0.5), ceil(x0 + s·dw − 0.5)) and the
+same in y, whole numbers; the texture coordinate at each corner comes from the same map; no scissor. **Theory**: the
+tie of §3.6.1 needs a centre on an edge, and a whole-pixel edge is half a pixel from every centre; §Table 6.28's
+snapping moves a vertex by at most 1/16 px, and a whole number is already on any sub-pixel grid, so nothing moves.
+
+**The rule, written before any row** (`docs/queue/SNAPPED-QUAD.md` on the work ledger): it replaces the scissor only if
+every exact and edge cell passes at DPR 1 and 2 in two runs; the quad's corners put back on the box, the kept pixels'
+rounding turned, and the 1/512 px move are each caught, and a 1/8 px nudge either way leaves every edge cell right;
+and a place-only paint is not slower than the scissor beyond the A/A. The fractional cells are reported.
+
+**Results** (SwiftShader, Chromium's, ANGLE over Vulkan, this container's 4 cores, the same frames and cells as above,
+*measured*):
+
+* Every exact cell equals the reference and every edge cell covers its pixels, at DPR 1 and 2, two identical runs
+  (`swiftshader-snap.txt`; the scissor's run the same day, `swiftshader-scissor-0712.txt`).
+* Mutants (`swiftshader-snap-mutants.txt`, DPR 1): the corners on the box, 16 edge cells; the rounding turned, 24; the
+  1/512 px move, 16. Nudged 1/8 px down or up: every edge cell holds.
+* The fractional cells, max |Δ| against the reference: none worse than the scissor's, 16 of 50 better; the largest 5
+  with the scissor (the fractional pan), 1 with the quad on whole pixels; every fractional pan at DPR 2 and zoom 1.37 on three frames of five to 0 (the share
+  of samples differing, e.g. ct12s pan 0.3,0.6 at DPR 1, 13.8 % to 0.4 %). *Theory*: the scissor's quad has its
+  corners a pixel out at fractional positions, which the rasteriser snaps, shifting the whole interpolated map; whole
+  corners are not moved. Not traced inside SwiftShader.
+* The cost (`cost.mjs` with the scissor's worker routed, 100 interleaved rounds; `cost-snap.txt`, rows
+  `cost-snap-rows.json`): a place-only paint of a 512² frame, paired median 0.000 ms (IQR −0.020 to 0.020), the quad on
+  whole pixels slower in 45, faster in 48, tied in 7 (one-sided sign test p 0.66); the A/A the same way 0.000 ms (IQR
+  −0.015 to 0.020; 47, 48, 5; `cost-snap-aa.txt`). The 4096 × 3072 new frame is unresolved as before (its A/A −42 ms).
+
+**Verdict** (SwiftShader only): adopted on `claude/snapped-quad`, over PR 506's head. Three GL calls and the `kept`
+rectangle go; the GPU run below is owed for it as it was for the scissor.
+
 ## Scope and what is open
 
 * Measured: SwiftShader, Chromium, DPR 1 and 2, one synthetic 8-bit frame. The two GPUs: before the fix only, DPR 1,
   one run each. Not run: llvmpipe in Firefox (this container has no Firefox), any phone, Intel, a DPR that is not whole.
-* **Owed on a machine with a GPU**, on the branch's head: `NODE_PATH=$(npm root -g) node client/paint/check.mjs
+* **Owed on a machine with a GPU**, on `claude/snapped-quad`'s head (and PR 506's, if both are to be compared): `NODE_PATH=$(npm root -g) node client/paint/check.mjs
   --renderer gl` (every exact and edge cell; the edge cells must report 0 pixels covered unlike the reference), and
   `mutants --renderer gl`.
 * The native painter (`client/native`, wgpu) runs the same cells (`node client/paint/native.mjs`); not run here (no
