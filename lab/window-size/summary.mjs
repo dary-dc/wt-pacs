@@ -1,4 +1,4 @@
-// The window-size rows by G and W: the step back's wait and the scroll back's stalls, medians [p10 p90].
+// The window-size rows by G and W: the step back's wait and the scroll back's stalls, medians [p10 p90]; the sliding arm's memory a pass.
 //   node lab/window-size/summary.mjs lab/window-size/rows/cloud-2026-12-07.jsonl
 import { readFileSync } from "node:fs";
 
@@ -10,6 +10,15 @@ const q = (v, p) => {
 };
 const fmt = (v) => `${Math.round(q(v, 0.5))} [${Math.round(q(v, 0.1))} ${Math.round(q(v, 0.9))}]`;
 
+const slides = rows.filter((r) => r.arm);
+for (const r of slides) {
+  const mb = (p) => p.vmRssKb === null ? null : Math.round((p.vmRssKb + (p.vmSwapKb ?? 0)) / 1024);
+  const kept = r.passes.map(mb), first = kept[0], last = kept.at(-1), peak = Math.max(...kept);
+  console.log(`${r.arm} (${r.context}, renderer ${r.renderer?.pid ?? "—"}${r.fresh === false ? ", not fresh" : ""}): ${r.passes.length} passes${r.error ? `, error: ${r.error}` : ""}; ` +
+    `RSS + swap MB pass 1 ${first}, peak ${peak}, last ${last}, last ÷ first ${(last / first).toFixed(3)}; decoded a pass ${[...new Set(r.passes.map((p) => p.decoded))].join(", ")}; stalls ${r.passes.reduce((a, p) => a + p.stalls, 0)}`);
+}
+rows.splice(0, rows.length, ...rows.filter((r) => !r.arm));
+if (!rows.length) process.exit(0);
 const bad = rows.filter((r) => r.error);
 console.log(`${rows.length} rows, ${bad.length} with an error${bad.length ? `: ${[...new Set(bad.map((r) => r.error))].join("; ")}` : ""}`);
 console.log("G  arm  W  MB   n  back ms              held  decode ms        stalls     stalled ms           stall p50 p90");

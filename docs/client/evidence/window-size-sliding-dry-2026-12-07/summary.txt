@@ -1,0 +1,15 @@
+S-transfer (new, renderer 10613): 10 passes; RSS + swap MB pass 1 1004, peak 1029, last 970, last ÷ first 0.966; decoded a pass 40; stalls 0
+S-transfer (new, renderer 12220): 10 passes; RSS + swap MB pass 1 1054, peak 1054, last 914, last ÷ first 0.867; decoded a pass 40; stalls 0
+S-shared (new, renderer 13792): 10 passes; RSS + swap MB pass 1 1618, peak 2904, last 1216, last ÷ first 0.752; decoded a pass 40; stalls 0
+4 rows, 0 with an error
+G  arm  W  MB   n  back ms              held  decode ms        stalls     stalled ms           stall p50 p90
+1  15   15  256  1  247 [247 247]         0/1  208 [208 208]     0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 667 [667 667] RSS 771 [771 771]; 5 s after about:blank PSS 676 [676 676] RSS 770 [770 770]; gone 0/1
+1  AA   15  256  1  301 [301 301]         0/1  263 [263 263]     0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 579 [579 579] RSS 683 [683 683]; 5 s after about:blank PSS 587 [587 587] RSS 682 [682 682]; gone 0/1
+G 1 A/A ratio of medians: back 1.219, stalled ms NaN
+8  15   15  256  1  496 [496 496]         0/1  373 [373 373]     3 [3 3]     464 [464 464]         162 175
+      renderer MB: scroll end PSS 812 [812 812] RSS 916 [916 916]; 5 s after about:blank PSS 820 [820 820] RSS 915 [915 915]; gone 0/1
+8  AA   15  256  1  521 [521 521]         0/1  390 [390 390]     3 [3 3]     713 [713 713]         255 267
+      renderer MB: scroll end PSS 843 [843 843] RSS 948 [948 948]; 5 s after about:blank PSS 852 [852 852] RSS 947 [947 947]; gone 0/1
+G 8 A/A ratio of medians: back 1.050, stalled ms 1.537

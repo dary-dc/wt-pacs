@@ -223,6 +223,24 @@ phone row** (WINDOW-SIZE-TRADE-FIX):
   whole-series load, no renderer lost; S-shared growing pass after pass, as cell M did. **Refuted** if S-transfer grows more than
   10 % from pass 1 to pass 10 or loses its renderer: then the transferred buffers do not free the slide, and the rule's 1 GiB on a
   series larger than it is unsafe until the leak is found. If S-shared does not grow, the cell cannot see the mechanism and says so.
+* **Built 2026-12-07** (WINDOW-SLIDING-ARM, `lab/window-size/run.mjs`, `ARMS=S-transfer,S-transfer,S-shared` at `GS=1`): a pass is
+  one 0 → 49 → 0 at the scroll's pace, 100 ms after each paint; per pass the renderer's PSS (`dumpsys meminfo`) and VmRSS + VmSwap
+  (`/proc/<pid>/status` through `adb`), and the frames decoded and bytes delivered since the pass began, counted where the view
+  worker takes each frame (`lab/window-size/served.mjs`, tested against a planted count; one delivery is one `frameBuffer`
+  allocation, a mismatch's second decode not counted); each visit in its own DevTools context, so a new renderer, `fresh` recorded.
+  Its dry run (headless over DevTools, *measured*, no phone number; `window-size-sliding-dry-2026-12-07/`): 40 decodes a pass, flat
+  S-transfer (÷ 0.97, ÷ 0.87), and S-shared up to 2.9 GB at pass 3 then collected, ÷ 0.75 at pass 10. So the cell also reads
+  **each arm's peak**: S-shared seen growing means its peak over passes 1–10 above S-transfer's by more than 10 % (*added 2026-12-07*,
+  before any phone row; the refutation of S-transfer stands as written). Phone time: about 7–8 min (*measured* 439 s here for the
+  three visits, more by the phone's decode, not known); after cell 11, on its ports (8770 reverse; UDP 4433, 4434):
+
+      adb logcat -c
+      CDP=http://127.0.0.1:9222 HOST=$HOST TREE=. DIR=$SERIES SET=dbts_b1 GS=1 ARMS=S-transfer,S-transfer,S-shared \
+        OUT=$ROWS/window-sliding-$(date -u +%F).jsonl NODE_PATH=$(npm root -g) node lab/window-size/run.mjs
+      node lab/window-size/summary.mjs $ROWS/window-sliding-*.jsonl
+      adb logcat -d > "$ROWS/window-sliding-logcat.txt"
+      adb shell dumpsys activity exit-info com.android.chrome > "$ROWS/window-sliding-exit-info.txt"
+
 * **Not testable here**: the 1 GiB budget itself sliding needs a series over 63 frames of `dbts_b1`'s size; no such fixture is in
   the lab. Owed with the next fixture (a 145-plane volume, §1.3).
 
