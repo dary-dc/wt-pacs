@@ -1,5 +1,5 @@
 state: done
-started: 
+started: 2026-12-07 21:56 UTC
 heartbeat: 2026-12-07 22:03 UTC
 by: NafgzcaE
 outputs: claude/lab-host 916f67c68 (docs/design/lab-host.md corrected in place, §9 the retracted lines; docs/lines/transport.md §In flight); no PR (design for review); nothing built or deployed
