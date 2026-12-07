@@ -92,9 +92,274 @@ Exact (HTJ2K, the product's ingest) bytes: `dbts_a1` 67812443, `dbts_b1` 1074076
 * `uscine_crc3`: σ fails, no fidelity anchor. No worse than Q 8 G 8 on PSNR and SSIM, with the coded rows' A/A spread zero: Q 8, G 8.
 * `ustrus_1`: σ fails, no fidelity anchor. No worse than Q 8 G 8 on PSNR and SSIM, with the coded rows' A/A spread zero: Q 8, G 8.
 
+### Timed decode, headless Chromium, software
+
+1040 streams decoded, 0 with an error or a frame unlike native dav1d's. Per cell: the median over rounds of each round's median ms a frame in order, then the jump to the middle group's middle frame; the A/A row is the base decoded a second time in the same round.
+
+| set | cell | decoder | in order, ms a frame: median [min–max of rounds] | jump, ms: median [min–max] | rounds |
+| --- | --- | --- | --- | --- | --: |
+| `dbts_a1` | dbts_a1-q10-g1-400 | dav1d | 27.35 [25.87–36.69] | 27.4 [25.6–44.2] | 8 |
+| `dbts_a1` | dbts_a1-q10-g1-400 | webcodecs | 14.27 [13.74–16.00] | 17.8 [16.5–24.8] | 8 |
+| `dbts_a1` | dbts_a1-q12-g1-400 | dav1d | 29.23 [26.87–32.82] | 27.1 [26.4–31.1] | 8 |
+| `dbts_a1` | dbts_a1-q12-g1-400 | webcodecs | 12.42 [11.40–13.86] | 15.3 [13.9–19.2] | 8 |
+| `dbts_a1` | dbts_a1-q12-g8-400 | dav1d | 38.01 [37.45–40.04] | 191.0 [188.0–255.1] | 8 |
+| `dbts_a1` | dbts_a1-q12-g8-400 | webcodecs | 15.26 [13.65–18.18] | 87.9 [75.9–105.3] | 8 |
+| `dbts_a1` | dbts_a1-q16-g8-400 | dav1d | 32.70 [31.51–39.25] | 158.4 [156.1–176.4] | 8 |
+| `dbts_a1` | dbts_a1-q16-g8-400 | webcodecs | 11.74 [10.37–14.91] | 66.1 [58.6–79.0] | 8 |
+| `dbts_a1` | dbts_a1-q24-g16-400 | dav1d | 29.00 [27.32–30.56] | 259.4 [250.8–330.3] | 8 |
+| `dbts_a1` | dbts_a1-q24-g16-400 | webcodecs | 10.60 [9.82–12.09] | 111.2 [97.0–136.0] | 8 |
+| `dbts_a1` | dbts_a1-q8-g1-400 | dav1d | 31.23 [29.76–33.71] | 31.2 [29.9–54.0] | 8 |
+| `dbts_a1` | dbts_a1-q8-g1-400 | webcodecs | 18.18 [17.56–20.68] | 21.5 [20.1–24.4] | 8 |
+| `dbts_a1` | dbts_a1-q8-g1-400' | dav1d | 29.89 [29.24–42.83] | 31.5 [29.4–51.6] | 8 |
+| `dbts_a1` | dbts_a1-q8-g1-400' | webcodecs | 18.38 [17.73–20.83] | 21.7 [20.2–24.8] | 8 |
+| `dbts_b1` | dbts_b1-q10-g1-400 | dav1d | 85.25 [82.96–104.04] | 85.7 [83.9–128.9] | 8 |
+| `dbts_b1` | dbts_b1-q10-g1-400 | webcodecs | 68.50 [64.26–72.12] | 77.5 [67.6–91.4] | 8 |
+| `dbts_b1` | dbts_b1-q12-g1-400 | dav1d | 75.40 [73.41–79.14] | 75.9 [74.2–79.5] | 8 |
+| `dbts_b1` | dbts_b1-q12-g1-400 | webcodecs | 58.60 [53.42–62.48] | 65.1 [58.4–75.9] | 8 |
+| `dbts_b1` | dbts_b1-q12-g8-400 | dav1d | 117.83 [111.35–162.34] | 559.4 [510.1–643.7] | 8 |
+| `dbts_b1` | dbts_b1-q12-g8-400 | webcodecs | 64.61 [60.80–71.10] | 346.3 [316.7–392.8] | 8 |
+| `dbts_b1` | dbts_b1-q16-g8-400 | dav1d | 107.58 [105.98–116.39] | 529.6 [484.8–675.5] | 8 |
+| `dbts_b1` | dbts_b1-q16-g8-400 | webcodecs | 51.41 [45.66–63.25] | 273.1 [254.4–355.2] | 8 |
+| `dbts_b1` | dbts_b1-q24-g16-400 | dav1d | 86.06 [82.98–93.53] | 901.4 [793.4–1021.7] | 8 |
+| `dbts_b1` | dbts_b1-q24-g16-400 | webcodecs | 41.72 [38.80–43.40] | 431.5 [391.8–479.6] | 8 |
+| `dbts_b1` | dbts_b1-q8-g1-400 | dav1d | 102.70 [99.60–111.93] | 113.7 [98.1–133.1] | 8 |
+| `dbts_b1` | dbts_b1-q8-g1-400 | webcodecs | 82.72 [79.32–86.50] | 90.9 [81.9–113.4] | 8 |
+| `dbts_b1` | dbts_b1-q8-g1-400' | dav1d | 101.26 [97.99–109.41] | 111.9 [99.4–158.7] | 8 |
+| `dbts_b1` | dbts_b1-q8-g1-400' | webcodecs | 84.70 [79.97–86.61] | 93.4 [84.5–104.2] | 8 |
+| `dbts_c1` | dbts_c1-q10-g1-400 | dav1d | 25.81 [25.19–30.22] | 25.9 [24.9–40.0] | 8 |
+| `dbts_c1` | dbts_c1-q10-g1-400 | webcodecs | 16.95 [15.04–18.30] | 25.7 [22.7–28.6] | 8 |
+| `dbts_c1` | dbts_c1-q12-g1-400 | dav1d | 25.39 [24.33–28.73] | 24.9 [23.9–39.1] | 8 |
+| `dbts_c1` | dbts_c1-q12-g1-400 | webcodecs | 13.57 [13.33–15.70] | 17.4 [15.2–32.2] | 8 |
+| `dbts_c1` | dbts_c1-q12-g8-400 | dav1d | 35.33 [32.78–38.15] | 162.2 [156.0–191.5] | 8 |
+| `dbts_c1` | dbts_c1-q12-g8-400 | webcodecs | 16.30 [15.07–18.49] | 92.9 [84.6–111.0] | 8 |
+| `dbts_c1` | dbts_c1-q16-g8-400 | dav1d | 29.63 [28.62–31.81] | 141.4 [140.1–148.5] | 8 |
+| `dbts_c1` | dbts_c1-q16-g8-400 | webcodecs | 12.76 [12.07–17.29] | 80.3 [69.9–89.4] | 8 |
+| `dbts_c1` | dbts_c1-q24-g16-400 | dav1d | 23.43 [22.73–26.18] | 214.9 [196.6–298.5] | 8 |
+| `dbts_c1` | dbts_c1-q24-g16-400 | webcodecs | 11.70 [10.67–12.51] | 127.0 [111.9–137.1] | 8 |
+| `dbts_c1` | dbts_c1-q8-g1-400 | dav1d | 29.21 [28.57–30.37] | 29.0 [28.5–31.0] | 8 |
+| `dbts_c1` | dbts_c1-q8-g1-400 | webcodecs | 20.73 [20.11–22.98] | 28.7 [24.7–33.4] | 8 |
+| `dbts_c1` | dbts_c1-q8-g1-400' | dav1d | 29.14 [28.40–32.33] | 28.5 [28.3–29.5] | 8 |
+| `dbts_c1` | dbts_c1-q8-g1-400' | webcodecs | 21.64 [19.21–22.85] | 29.0 [24.8–34.7] | 8 |
+| `uscine_crc1` | uscine_crc1-q12-g16-400 | dav1d | 4.20 [4.08–7.67] | 30.1 [28.3–46.6] | 8 |
+| `uscine_crc1` | uscine_crc1-q12-g16-400 | webcodecs | 2.78 [2.56–3.38] | 23.8 [22.2–27.9] | 8 |
+| `uscine_crc1` | uscine_crc1-q12-g16-420 | dav1d | 4.49 [4.39–8.18] | 31.6 [30.7–49.7] | 8 |
+| `uscine_crc1` | uscine_crc1-q12-g16-420 | webcodecs | 2.91 [2.67–3.46] | 25.5 [24.5–31.8] | 8 |
+| `uscine_crc1` | uscine_crc1-q12-g8-400 | dav1d | 3.94 [3.77–5.88] | 19.3 [18.7–29.5] | 8 |
+| `uscine_crc1` | uscine_crc1-q12-g8-400 | webcodecs | 2.64 [2.41–3.00] | 16.1 [13.9–17.9] | 8 |
+| `uscine_crc1` | uscine_crc1-q12-g8-420 | dav1d | 4.33 [4.26–7.65] | 20.6 [20.2–29.0] | 8 |
+| `uscine_crc1` | uscine_crc1-q12-g8-420 | webcodecs | 2.89 [2.60–3.43] | 16.6 [15.3–20.6] | 8 |
+| `uscine_crc1` | uscine_crc1-q16-g8-400 | dav1d | 3.85 [3.68–6.31] | 17.6 [17.4–29.9] | 8 |
+| `uscine_crc1` | uscine_crc1-q16-g8-400 | webcodecs | 2.51 [2.22–2.80] | 14.8 [12.8–15.9] | 8 |
+| `uscine_crc1` | uscine_crc1-q16-g8-420 | dav1d | 4.00 [3.88–5.05] | 19.0 [18.7–21.8] | 8 |
+| `uscine_crc1` | uscine_crc1-q16-g8-420 | webcodecs | 2.76 [2.40–2.93] | 16.2 [13.5–18.0] | 8 |
+| `uscine_crc1` | uscine_crc1-q24-g8-400 | dav1d | 4.15 [3.23–5.21] | 18.4 [16.3–25.9] | 8 |
+| `uscine_crc1` | uscine_crc1-q24-g8-400 | webcodecs | 2.10 [1.79–2.23] | 12.2 [11.2–14.2] | 8 |
+| `uscine_crc1` | uscine_crc1-q24-g8-420 | dav1d | 3.94 [3.39–5.46] | 20.6 [17.8–26.1] | 8 |
+| `uscine_crc1` | uscine_crc1-q24-g8-420 | webcodecs | 2.24 [2.01–2.69] | 13.3 [12.5–14.6] | 8 |
+| `uscine_crc1` | uscine_crc1-q8-g8-400 | dav1d | 4.66 [4.16–7.02] | 19.6 [19.5–33.8] | 8 |
+| `uscine_crc1` | uscine_crc1-q8-g8-400 | webcodecs | 2.94 [2.76–3.31] | 16.6 [15.9–20.2] | 8 |
+| `uscine_crc1` | uscine_crc1-q8-g8-400' | dav1d | 4.21 [4.16–5.60] | 19.9 [19.4–25.6] | 8 |
+| `uscine_crc1` | uscine_crc1-q8-g8-400' | webcodecs | 2.98 [2.83–3.83] | 17.7 [15.5–19.1] | 8 |
+| `uscine_crc1` | uscine_crc1-q8-g8-420 | dav1d | 4.65 [4.50–7.06] | 21.5 [20.9–33.2] | 8 |
+| `uscine_crc1` | uscine_crc1-q8-g8-420 | webcodecs | 3.18 [2.93–3.45] | 18.0 [16.9–18.9] | 8 |
+| `uscine_crc2` | uscine_crc2-q12-g16-400 | dav1d | 3.75 [3.59–5.67] | 31.6 [27.2–44.3] | 8 |
+| `uscine_crc2` | uscine_crc2-q12-g16-400 | webcodecs | 2.55 [2.35–2.73] | 23.5 [21.6–26.5] | 8 |
+| `uscine_crc2` | uscine_crc2-q12-g16-420 | dav1d | 3.98 [3.73–6.20] | 29.4 [28.2–46.7] | 8 |
+| `uscine_crc2` | uscine_crc2-q12-g16-420 | webcodecs | 2.65 [2.59–3.18] | 25.1 [23.5–32.9] | 8 |
+| `uscine_crc2` | uscine_crc2-q12-g8-400 | dav1d | 4.32 [3.55–5.47] | 18.7 [17.5–28.7] | 8 |
+| `uscine_crc2` | uscine_crc2-q12-g8-400 | webcodecs | 2.71 [2.54–3.00] | 15.9 [15.7–17.2] | 8 |
+| `uscine_crc2` | uscine_crc2-q12-g8-420 | dav1d | 4.52 [3.89–5.92] | 25.4 [19.2–32.0] | 8 |
+| `uscine_crc2` | uscine_crc2-q12-g8-420 | webcodecs | 2.87 [2.61–3.19] | 18.0 [14.9–18.8] | 8 |
+| `uscine_crc2` | uscine_crc2-q16-g8-400 | dav1d | 4.06 [3.31–5.10] | 17.2 [16.9–22.3] | 8 |
+| `uscine_crc2` | uscine_crc2-q16-g8-400 | webcodecs | 2.22 [2.12–2.89] | 14.3 [13.2–17.6] | 8 |
+| `uscine_crc2` | uscine_crc2-q16-g8-420 | dav1d | 4.19 [3.58–5.18] | 18.4 [18.2–24.2] | 8 |
+| `uscine_crc2` | uscine_crc2-q16-g8-420 | webcodecs | 2.51 [2.20–2.77] | 16.0 [13.5–18.1] | 8 |
+| `uscine_crc2` | uscine_crc2-q24-g8-400 | dav1d | 2.84 [2.74–3.96] | 15.0 [14.5–19.7] | 8 |
+| `uscine_crc2` | uscine_crc2-q24-g8-400 | webcodecs | 1.92 [1.75–2.30] | 12.4 [11.6–14.1] | 8 |
+| `uscine_crc2` | uscine_crc2-q24-g8-420 | dav1d | 3.68 [3.02–6.10] | 20.9 [16.0–28.6] | 8 |
+| `uscine_crc2` | uscine_crc2-q24-g8-420 | webcodecs | 2.01 [1.82–2.31] | 13.2 [11.5–18.5] | 8 |
+| `uscine_crc2` | uscine_crc2-q8-g8-400 | dav1d | 4.10 [3.72–7.01] | 20.1 [19.6–37.5] | 8 |
+| `uscine_crc2` | uscine_crc2-q8-g8-400 | webcodecs | 2.92 [2.79–3.05] | 18.6 [16.4–20.0] | 8 |
+| `uscine_crc2` | uscine_crc2-q8-g8-400' | dav1d | 3.84 [3.74–5.86] | 20.1 [19.7–32.7] | 8 |
+| `uscine_crc2` | uscine_crc2-q8-g8-400' | webcodecs | 3.02 [2.92–3.62] | 17.5 [16.5–21.3] | 8 |
+| `uscine_crc2` | uscine_crc2-q8-g8-420 | dav1d | 4.13 [4.00–8.35] | 21.2 [20.9–42.1] | 8 |
+| `uscine_crc2` | uscine_crc2-q8-g8-420 | webcodecs | 3.09 [2.83–3.46] | 19.1 [18.0–23.0] | 8 |
+| `uscine_crc3` | uscine_crc3-q12-g16-400 | dav1d | 3.93 [3.87–5.60] | 30.1 [27.5–43.8] | 8 |
+| `uscine_crc3` | uscine_crc3-q12-g16-400 | webcodecs | 2.74 [2.59–3.25] | 24.2 [21.9–26.6] | 8 |
+| `uscine_crc3` | uscine_crc3-q12-g16-420 | dav1d | 4.41 [4.18–6.84] | 29.9 [29.1–45.9] | 8 |
+| `uscine_crc3` | uscine_crc3-q12-g16-420 | webcodecs | 2.88 [2.69–3.44] | 25.8 [23.3–30.1] | 8 |
+| `uscine_crc3` | uscine_crc3-q12-g8-400 | dav1d | 3.97 [3.77–5.83] | 19.5 [19.3–34.2] | 8 |
+| `uscine_crc3` | uscine_crc3-q12-g8-400 | webcodecs | 2.62 [2.47–3.24] | 16.3 [14.9–20.0] | 8 |
+| `uscine_crc3` | uscine_crc3-q12-g8-420 | dav1d | 4.38 [4.20–8.45] | 21.7 [20.9–29.8] | 8 |
+| `uscine_crc3` | uscine_crc3-q12-g8-420 | webcodecs | 2.91 [2.68–3.41] | 16.7 [16.4–18.4] | 8 |
+| `uscine_crc3` | uscine_crc3-q16-g8-400 | dav1d | 4.18 [3.68–7.77] | 19.6 [18.9–40.5] | 8 |
+| `uscine_crc3` | uscine_crc3-q16-g8-400 | webcodecs | 2.65 [2.30–3.00] | 15.3 [13.2–18.1] | 8 |
+| `uscine_crc3` | uscine_crc3-q16-g8-420 | dav1d | 4.46 [4.05–6.94] | 21.6 [20.3–30.6] | 8 |
+| `uscine_crc3` | uscine_crc3-q16-g8-420 | webcodecs | 2.79 [2.47–2.85] | 16.7 [14.6–18.2] | 8 |
+| `uscine_crc3` | uscine_crc3-q24-g8-400 | dav1d | 3.86 [3.26–5.24] | 17.4 [17.0–26.0] | 8 |
+| `uscine_crc3` | uscine_crc3-q24-g8-400 | webcodecs | 2.23 [2.00–2.37] | 13.8 [12.0–14.9] | 8 |
+| `uscine_crc3` | uscine_crc3-q24-g8-420 | dav1d | 3.81 [3.68–7.50] | 18.6 [18.0–35.2] | 8 |
+| `uscine_crc3` | uscine_crc3-q24-g8-420 | webcodecs | 2.29 [2.10–2.71] | 14.7 [12.5–17.3] | 8 |
+| `uscine_crc3` | uscine_crc3-q8-g8-400 | dav1d | 4.24 [3.96–6.00] | 21.8 [20.6–31.1] | 8 |
+| `uscine_crc3` | uscine_crc3-q8-g8-400 | webcodecs | 3.11 [2.85–3.36] | 17.9 [16.1–25.0] | 8 |
+| `uscine_crc3` | uscine_crc3-q8-g8-400' | dav1d | 4.15 [4.00–6.02] | 23.2 [20.7–32.7] | 8 |
+| `uscine_crc3` | uscine_crc3-q8-g8-400' | webcodecs | 2.95 [2.87–3.75] | 17.5 [16.4–22.2] | 8 |
+| `uscine_crc3` | uscine_crc3-q8-g8-420 | dav1d | 5.08 [4.39–7.31] | 22.8 [21.6–36.7] | 8 |
+| `uscine_crc3` | uscine_crc3-q8-g8-420 | webcodecs | 3.16 [2.91–3.69] | 18.3 [17.5–20.4] | 8 |
+| `ustrus_1` | ustrus_1-q12-g16-400 | dav1d | 5.73 [5.29–7.42] | 51.9 [51.2–80.5] | 8 |
+| `ustrus_1` | ustrus_1-q12-g16-400 | webcodecs | 3.20 [2.90–3.60] | 35.3 [32.0–41.9] | 8 |
+| `ustrus_1` | ustrus_1-q12-g16-420 | dav1d | 6.15 [5.86–7.01] | 63.0 [56.6–88.5] | 8 |
+| `ustrus_1` | ustrus_1-q12-g16-420 | webcodecs | 3.30 [3.21–3.79] | 35.6 [29.9–43.6] | 8 |
+| `ustrus_1` | ustrus_1-q12-g8-400 | dav1d | 5.60 [5.47–6.23] | 28.6 [28.0–45.0] | 8 |
+| `ustrus_1` | ustrus_1-q12-g8-400 | webcodecs | 3.25 [2.86–3.58] | 18.8 [16.1–21.1] | 8 |
+| `ustrus_1` | ustrus_1-q12-g8-420 | dav1d | 6.11 [6.00–8.49] | 33.2 [30.5–53.4] | 8 |
+| `ustrus_1` | ustrus_1-q12-g8-420 | webcodecs | 3.58 [3.23–3.86] | 20.0 [19.5–23.2] | 8 |
+| `ustrus_1` | ustrus_1-q16-g8-400 | dav1d | 5.16 [4.91–6.66] | 25.7 [25.2–40.9] | 8 |
+| `ustrus_1` | ustrus_1-q16-g8-400 | webcodecs | 2.75 [2.66–2.85] | 15.4 [13.8–18.9] | 8 |
+| `ustrus_1` | ustrus_1-q16-g8-420 | dav1d | 5.65 [5.25–5.89] | 27.6 [26.8–29.5] | 8 |
+| `ustrus_1` | ustrus_1-q16-g8-420 | webcodecs | 3.07 [2.82–3.57] | 19.4 [15.7–20.0] | 8 |
+| `ustrus_1` | ustrus_1-q24-g8-400 | dav1d | 4.45 [4.31–5.06] | 22.8 [22.5–26.6] | 8 |
+| `ustrus_1` | ustrus_1-q24-g8-400 | webcodecs | 2.27 [2.00–2.45] | 13.6 [11.8–14.4] | 8 |
+| `ustrus_1` | ustrus_1-q24-g8-420 | dav1d | 5.12 [4.85–5.23] | 26.8 [24.3–42.9] | 8 |
+| `ustrus_1` | ustrus_1-q24-g8-420 | webcodecs | 2.41 [2.28–2.82] | 14.3 [12.0–18.5] | 8 |
+| `ustrus_1` | ustrus_1-q8-g8-400 | dav1d | 5.90 [5.33–8.68] | 28.2 [27.7–56.9] | 8 |
+| `ustrus_1` | ustrus_1-q8-g8-400 | webcodecs | 3.71 [3.42–3.84] | 20.5 [18.8–25.0] | 8 |
+| `ustrus_1` | ustrus_1-q8-g8-400' | dav1d | 5.35 [5.16–6.29] | 28.0 [27.3–42.6] | 8 |
+| `ustrus_1` | ustrus_1-q8-g8-400' | webcodecs | 3.74 [3.40–4.36] | 20.9 [19.5–23.6] | 8 |
+| `ustrus_1` | ustrus_1-q8-g8-420 | dav1d | 5.89 [5.75–6.44] | 30.8 [29.9–34.8] | 8 |
+| `ustrus_1` | ustrus_1-q8-g8-420 | webcodecs | 3.94 [3.72–4.10] | 22.4 [21.2–25.0] | 8 |
+
+### The element's step, headless Chromium (MSE, fragmented MP4, 32 frames/s)
+
+Moves: every frame forward, every frame back, 64 at random, under both rules (T0, TM). Late: the frame callback more than 22 ms after the seek was asked; wrong: the callback's frame not the one asked.
+
+| set | cell | moves | to the callback, median / p90 ms | to `seeked`, median ms | late | missed callbacks | wrong |
+| --- | --- | --: | --- | --- | --: | --: | --: |
+| `uscine_crc1` | uscine_crc1-q12-g16-420 | 1664 | 16.4 / 41.8 | 14.6 | 35.8 % | 0 | 0 |
+| `uscine_crc1` | uscine_crc1-q12-g8-420 | 1664 | 16.3 / 32.8 | 10.0 | 12.9 % | 0 | 0 |
+| `uscine_crc1` | uscine_crc1-q16-g8-420 | 1664 | 16.2 / 16.4 | 9.3 | 8.4 % | 0 | 0 |
+| `uscine_crc1` | uscine_crc1-q24-g8-420 | 1664 | 16.3 / 16.4 | 8.0 | 2.5 % | 0 | 0 |
+| `uscine_crc1` | uscine_crc1-q8-g8-420 | 1664 | 16.3 / 32.9 | 11.4 | 19.1 % | 0 | 0 |
+| `uscine_crc1` | uscine_crc1-q8-g8-420' | 1664 | 16.3 / 32.9 | 11.5 | 18.3 % | 0 | 0 |
+| `uscine_crc2` | uscine_crc2-q12-g16-420 | 1792 | 16.3 / 44.4 | 16.0 | 37.9 % | 0 | 0 |
+| `uscine_crc2` | uscine_crc2-q12-g8-420 | 1792 | 16.3 / 32.8 | 11.2 | 16.2 % | 0 | 0 |
+| `uscine_crc2` | uscine_crc2-q16-g8-420 | 1792 | 16.3 / 28.2 | 9.9 | 10.4 % | 0 | 0 |
+| `uscine_crc2` | uscine_crc2-q24-g8-420 | 1792 | 16.3 / 16.4 | 8.1 | 1.2 % | 0 | 0 |
+| `uscine_crc2` | uscine_crc2-q8-g8-420 | 1792 | 16.3 / 32.9 | 12.8 | 23.5 % | 0 | 0 |
+| `uscine_crc2` | uscine_crc2-q8-g8-420' | 1792 | 16.3 / 32.9 | 12.6 | 23.8 % | 0 | 0 |
+| `uscine_crc3` | uscine_crc3-q12-g16-420 | 1888 | 16.3 / 33.1 | 15.1 | 34.4 % | 0 | 0 |
+| `uscine_crc3` | uscine_crc3-q12-g8-420 | 1888 | 16.3 / 32.7 | 8.9 | 11.7 % | 0 | 0 |
+| `uscine_crc3` | uscine_crc3-q16-g8-420 | 1888 | 16.3 / 16.4 | 7.7 | 6.8 % | 0 | 0 |
+| `uscine_crc3` | uscine_crc3-q24-g8-420 | 1888 | 16.2 / 16.4 | 6.5 | 3.0 % | 0 | 0 |
+| `uscine_crc3` | uscine_crc3-q8-g8-420 | 1888 | 16.3 / 32.8 | 9.8 | 15.6 % | 0 | 0 |
+| `uscine_crc3` | uscine_crc3-q8-g8-420' | 1888 | 16.3 / 32.9 | 10.0 | 15.6 % | 0 | 0 |
+| `ustrus_1` | ustrus_1-q12-g16-420 | 9952 | 32.8 / 49.7 | 24.9 | 57.0 % | 0 | 0 |
+| `ustrus_1` | ustrus_1-q12-g8-420 | 9952 | 16.3 / 33.0 | 12.9 | 27.1 % | 0 | 0 |
+| `ustrus_1` | ustrus_1-q16-g8-420 | 9952 | 16.3 / 32.9 | 11.0 | 19.2 % | 0 | 0 |
+| `ustrus_1` | ustrus_1-q24-g8-420 | 9952 | 16.3 / 28.1 | 8.5 | 10.6 % | 0 | 0 |
+| `ustrus_1` | ustrus_1-q8-g8-420 | 9952 | 16.3 / 33.0 | 15.0 | 34.9 % | 0 | 0 |
+| `ustrus_1` | ustrus_1-q8-g8-420' | 9952 | 16.4 / 33.1 | 15.2 | 35.1 % | 0 | 0 |
+
+### Network: a cold fill, dial to last frame (native WebTransport client, every frame byte-checked)
+
+720 visits, 22 dropped (relay VOID or no fill), 0 with a frame unlike the bundle. Median [min–max] over rounds; ratio: paired by round against the set's base (Q 8 G 1 DBT, Q 8 G 8 ultrasound).
+
+| form | set | cell | bytes | last frame, ms | ÷ base, paired | n |
+| --- | --- | --- | --: | --- | --- | --: |
+| lte | `dbts_a1` | dbts_a1-q10-g1-400 | 2619656 | 652 [652–657] | 0.662 [0.646–0.667] | 8 |
+| lte | `dbts_a1` | dbts_a1-q12-g1-400 | 1658357 | 496 [494–501] | 0.504 [0.489–0.509] | 8 |
+| lte | `dbts_a1` | dbts_a1-q12-g8-400 | 1287906 | 436 [434–506] | 0.441 [0.432–0.512] | 8 |
+| lte | `dbts_a1` | dbts_a1-q16-g8-400 | 521933 | 310 [309–350] | 0.314 [0.313–0.346] | 5 |
+| lte | `dbts_a1` | dbts_a1-q24-g16-400 | 201674 | 247 [245–257] | 0.250 [0.249–0.254] | 8 |
+| lte | `dbts_a1` | dbts_a1-q8-g1-400 | 4657899 | 988 [984–1010] | 1.000 [1.000–1.000] | 8 |
+| lte | `dbts_a1` | dbts_a1-q8-g1-400' | 4657899 | 988 [985–991] | 1.001 [0.975–1.003] | 8 |
+| lte | `dbts_b1` | dbts_b1-q10-g1-400 | 15882675 | 2826 [2822–4966] | 0.694 [0.631–0.695] | 8 |
+| lte | `dbts_b1` | dbts_b1-q12-g1-400 | 10879043 | 2005 [2004–2466] | 0.492 [0.336–0.493] | 8 |
+| lte | `dbts_b1` | dbts_b1-q12-g8-400 | 10205222 | 1898 [1895–2631] | 0.466 [0.358–0.467] | 7 |
+| lte | `dbts_b1` | dbts_b1-q16-g8-400 | 4667352 | 988 [986–991] | 0.243 [0.135–0.243] | 8 |
+| lte | `dbts_b1` | dbts_b1-q24-g16-400 | 1628174 | 491 [489–494] | 0.121 [0.067–0.121] | 8 |
+| lte | `dbts_b1` | dbts_b1-q8-g1-400 | 23479346 | 4070 [4069–7342] | 1.000 [1.000–1.000] | 8 |
+| lte | `dbts_b1` | dbts_b1-q8-g1-400' | 23479346 | 4072 [4067–9286] | 1.001 [0.999–1.265] | 8 |
+| lte | `dbts_c1` | dbts_c1-q10-g1-400 | 3834898 | 852 [851–858] | 0.675 [0.573–0.678] | 7 |
+| lte | `dbts_c1` | dbts_c1-q12-g1-400 | 2461959 | 629 [626–648] | 0.498 [0.423–0.513] | 8 |
+| lte | `dbts_c1` | dbts_c1-q12-g8-400 | 2145035 | 576 [575–594] | 0.456 [0.388–0.470] | 8 |
+| lte | `dbts_c1` | dbts_c1-q16-g8-400 | 835450 | 362 [360–364] | 0.287 [0.243–0.288] | 7 |
+| lte | `dbts_c1` | dbts_c1-q24-g16-400 | 260355 | 262 [260–266] | 0.207 [0.179–0.208] | 8 |
+| lte | `dbts_c1` | dbts_c1-q8-g1-400 | 6348708 | 1264 [1262–1486] | 1.000 [1.000–1.000] | 8 |
+| lte | `dbts_c1` | dbts_c1-q8-g1-400' | 6348708 | 1264 [1262–1266] | 1.000 [0.849–1.003] | 8 |
+| lte | `uscine_crc1` | uscine_crc1-q12-g16-400 | 200971 | 247 [246–248] | 0.920 [0.913–0.922] | 8 |
+| lte | `uscine_crc1` | uscine_crc1-q12-g8-400 | 212151 | 249 [248–254] | 0.926 [0.918–0.949] | 7 |
+| lte | `uscine_crc1` | uscine_crc1-q16-g8-400 | 165808 | 237 [236–238] | 0.882 [0.881–0.885] | 6 |
+| lte | `uscine_crc1` | uscine_crc1-q24-g8-400 | 108527 | 209 [208–211] | 0.776 [0.771–0.786] | 7 |
+| lte | `uscine_crc1` | uscine_crc1-q8-g8-400 | 289251 | 268 [268–271] | 1.000 [1.000–1.000] | 7 |
+| lte | `uscine_crc1` | uscine_crc1-q8-g8-400' | 289251 | 269 [266–270] | 1.001 [0.993–1.009] | 8 |
+| lte | `uscine_crc2` | uscine_crc2-q12-g16-400 | 213662 | 249 [248–252] | 0.891 [0.880–0.892] | 7 |
+| lte | `uscine_crc2` | uscine_crc2-q12-g8-400 | 251587 | 260 [258–263] | 0.927 [0.917–0.932] | 7 |
+| lte | `uscine_crc2` | uscine_crc2-q16-g8-400 | 195129 | 245 [244–247] | 0.879 [0.869–0.887] | 7 |
+| lte | `uscine_crc2` | uscine_crc2-q24-g8-400 | 125935 | 218 [217–222] | 0.779 [0.771–0.788] | 8 |
+| lte | `uscine_crc2` | uscine_crc2-q8-g8-400 | 346412 | 279 [279–282] | 1.000 [1.000–1.000] | 8 |
+| lte | `uscine_crc2` | uscine_crc2-q8-g8-400' | 346412 | 280 [278–282] | 0.999 [0.996–1.006] | 6 |
+| lte | `uscine_crc3` | uscine_crc3-q12-g16-400 | 275789 | 266 [263–270] | 0.912 [0.909–0.930] | 8 |
+| lte | `uscine_crc3` | uscine_crc3-q12-g8-400 | 298847 | 271 [268–273] | 0.931 [0.915–0.941] | 8 |
+| lte | `uscine_crc3` | uscine_crc3-q16-g8-400 | 233137 | 256 [254–258] | 0.879 [0.871–0.881] | 7 |
+| lte | `uscine_crc3` | uscine_crc3-q24-g8-400 | 152735 | 228 [226–234] | 0.783 [0.774–0.805] | 7 |
+| lte | `uscine_crc3` | uscine_crc3-q8-g8-400 | 406356 | 291 [289–293] | 1.000 [1.000–1.000] | 8 |
+| lte | `uscine_crc3` | uscine_crc3-q8-g8-400' | 406356 | 292 [288–295] | 1.002 [0.990–1.016] | 8 |
+| lte | `ustrus_1` | ustrus_1-q12-g16-400 | 3783885 | 843 [842–846] | 0.737 [0.734–0.740] | 7 |
+| lte | `ustrus_1` | ustrus_1-q12-g8-400 | 3868998 | 858 [854–860] | 0.749 [0.745–0.751] | 7 |
+| lte | `ustrus_1` | ustrus_1-q16-g8-400 | 2870798 | 694 [693–698] | 0.607 [0.606–0.609] | 8 |
+| lte | `ustrus_1` | ustrus_1-q24-g8-400 | 1767416 | 514 [511–516] | 0.449 [0.447–0.452] | 7 |
+| lte | `ustrus_1` | ustrus_1-q8-g8-400 | 5620117 | 1146 [1141–1147] | 1.000 [1.000–1.000] | 7 |
+| lte | `ustrus_1` | ustrus_1-q8-g8-400' | 5620117 | 1145 [1143–1215] | 0.999 [0.997–1.003] | 8 |
+| none | `dbts_a1` | dbts_a1-q10-g1-400 | 2619656 | 8 [7–11] | 0.669 [0.513–0.885] | 8 |
+| none | `dbts_a1` | dbts_a1-q12-g1-400 | 1658357 | 7 [6–15] | 0.588 [0.410–1.289] | 8 |
+| none | `dbts_a1` | dbts_a1-q12-g8-400 | 1287906 | 6 [4–8] | 0.565 [0.372–0.675] | 8 |
+| none | `dbts_a1` | dbts_a1-q16-g8-400 | 521933 | 4 [3–4] | 0.319 [0.213–0.361] | 8 |
+| none | `dbts_a1` | dbts_a1-q24-g16-400 | 201674 | 3 [2–5] | 0.223 [0.181–0.500] | 8 |
+| none | `dbts_a1` | dbts_a1-q8-g1-400 | 4657899 | 12 [10–16] | 1.000 [1.000–1.000] | 8 |
+| none | `dbts_a1` | dbts_a1-q8-g1-400' | 4657899 | 12 [11–17] | 1.052 [0.793–1.269] | 8 |
+| none | `dbts_b1` | dbts_b1-q10-g1-400 | 15882675 | 28 [23–36] | 0.659 [0.579–0.983] | 8 |
+| none | `dbts_b1` | dbts_b1-q12-g1-400 | 10879043 | 24 [20–28] | 0.568 [0.428–0.733] | 8 |
+| none | `dbts_b1` | dbts_b1-q12-g8-400 | 10205222 | 24 [17–56] | 0.541 [0.381–1.435] | 8 |
+| none | `dbts_b1` | dbts_b1-q16-g8-400 | 4667352 | 12 [11–15] | 0.310 [0.244–0.347] | 8 |
+| none | `dbts_b1` | dbts_b1-q24-g16-400 | 1628174 | 6 [5–9] | 0.151 [0.103–0.194] | 8 |
+| none | `dbts_b1` | dbts_b1-q8-g1-400 | 23479346 | 40 [37–58] | 1.000 [1.000–1.000] | 8 |
+| none | `dbts_b1` | dbts_b1-q8-g1-400' | 23479346 | 43 [37–46] | 1.028 [0.743–1.188] | 8 |
+| none | `dbts_c1` | dbts_c1-q10-g1-400 | 3834898 | 11 [8–36] | 0.749 [0.582–2.528] | 8 |
+| none | `dbts_c1` | dbts_c1-q12-g1-400 | 2461959 | 7 [6–9] | 0.516 [0.410–0.674] | 8 |
+| none | `dbts_c1` | dbts_c1-q12-g8-400 | 2145035 | 7 [6–11] | 0.454 [0.353–0.816] | 8 |
+| none | `dbts_c1` | dbts_c1-q16-g8-400 | 835450 | 4 [4–5] | 0.290 [0.222–0.344] | 8 |
+| none | `dbts_c1` | dbts_c1-q24-g16-400 | 260355 | 3 [3–4] | 0.205 [0.149–0.278] | 8 |
+| none | `dbts_c1` | dbts_c1-q8-g1-400 | 6348708 | 14 [12–17] | 1.000 [1.000–1.000] | 8 |
+| none | `dbts_c1` | dbts_c1-q8-g1-400' | 6348708 | 16 [13–24] | 1.057 [0.960–2.051] | 8 |
+| none | `uscine_crc1` | uscine_crc1-q12-g16-400 | 200971 | 3 [2–3] | 0.811 [0.233–0.959] | 8 |
+| none | `uscine_crc1` | uscine_crc1-q12-g8-400 | 212151 | 3 [3–3] | 0.877 [0.217–1.184] | 8 |
+| none | `uscine_crc1` | uscine_crc1-q16-g8-400 | 165808 | 3 [2–8] | 0.918 [0.203–2.669] | 8 |
+| none | `uscine_crc1` | uscine_crc1-q24-g8-400 | 108527 | 2 [2–3] | 0.840 [0.230–0.878] | 8 |
+| none | `uscine_crc1` | uscine_crc1-q8-g8-400 | 289251 | 3 [3–12] | 1.000 [1.000–1.000] | 8 |
+| none | `uscine_crc1` | uscine_crc1-q8-g8-400' | 289251 | 3 [3–4] | 0.949 [0.219–1.341] | 8 |
+| none | `uscine_crc2` | uscine_crc2-q12-g16-400 | 213662 | 3 [2–4] | 0.910 [0.839–1.279] | 8 |
+| none | `uscine_crc2` | uscine_crc2-q12-g8-400 | 251587 | 3 [2–4] | 0.915 [0.816–1.119] | 8 |
+| none | `uscine_crc2` | uscine_crc2-q16-g8-400 | 195129 | 3 [3–3] | 0.905 [0.718–1.012] | 8 |
+| none | `uscine_crc2` | uscine_crc2-q24-g8-400 | 125935 | 3 [2–4] | 0.832 [0.666–1.199] | 8 |
+| none | `uscine_crc2` | uscine_crc2-q8-g8-400 | 346412 | 3 [3–4] | 1.000 [1.000–1.000] | 8 |
+| none | `uscine_crc2` | uscine_crc2-q8-g8-400' | 346412 | 3 [3–4] | 0.923 [0.835–1.266] | 8 |
+| none | `uscine_crc3` | uscine_crc3-q12-g16-400 | 275789 | 3 [3–4] | 1.023 [0.843–1.274] | 8 |
+| none | `uscine_crc3` | uscine_crc3-q12-g8-400 | 298847 | 3 [3–10] | 0.895 [0.805–3.029] | 8 |
+| none | `uscine_crc3` | uscine_crc3-q16-g8-400 | 233137 | 3 [3–4] | 0.888 [0.750–1.179] | 8 |
+| none | `uscine_crc3` | uscine_crc3-q24-g8-400 | 152735 | 3 [2–3] | 0.794 [0.652–0.926] | 8 |
+| none | `uscine_crc3` | uscine_crc3-q8-g8-400 | 406356 | 3 [3–4] | 1.000 [1.000–1.000] | 8 |
+| none | `uscine_crc3` | uscine_crc3-q8-g8-400' | 406356 | 3 [3–9] | 0.958 [0.882–3.279] | 8 |
+| none | `ustrus_1` | ustrus_1-q12-g16-400 | 3783885 | 11 [9–16] | 0.717 [0.538–0.849] | 8 |
+| none | `ustrus_1` | ustrus_1-q12-g8-400 | 3868998 | 11 [9–13] | 0.719 [0.439–0.784] | 8 |
+| none | `ustrus_1` | ustrus_1-q16-g8-400 | 2870798 | 9 [7–10] | 0.583 [0.368–0.691] | 8 |
+| none | `ustrus_1` | ustrus_1-q24-g8-400 | 1767416 | 7 [6–34] | 0.450 [0.250–2.003] | 8 |
+| none | `ustrus_1` | ustrus_1-q8-g8-400 | 5620117 | 16 [12–24] | 1.000 [1.000–1.000] | 8 |
+| none | `ustrus_1` | ustrus_1-q8-g8-400' | 5620117 | 15 [12–19] | 0.975 [0.667–1.156] | 8 |
+
 ### Rule 3, G 16 for ultrasound (at Q 12, against G 8)
 
-* `uscine_crc1`: saves 5.3 % (4:2:0; 4:0:0 5.3 %); element not run: G 8 stays.
-* `uscine_crc2`: saves 15.0 % (4:2:0; 4:0:0 15.2 %); element not run: G 8 stays.
-* `uscine_crc3`: saves 7.8 % (4:2:0; 4:0:0 7.8 %); element not run: G 8 stays.
-* `ustrus_1`: saves 2.2 % (4:2:0; 4:0:0 2.2 %); element not run: G 8 stays.
+* `uscine_crc1`: saves 5.3 % (4:2:0; 4:0:0 5.3 %); late 35.8 %, step median 16.4 ms: G 8 stays.
+* `uscine_crc2`: saves 15.0 % (4:2:0; 4:0:0 15.2 %); late 37.9 %, step median 16.3 ms: G 8 stays.
+* `uscine_crc3`: saves 7.8 % (4:2:0; 4:0:0 7.8 %); late 34.4 %, step median 16.3 ms: G 8 stays.
+* `ustrus_1`: saves 2.2 % (4:2:0; 4:0:0 2.2 %); late 57.0 %, step median 32.8 ms: G 8 stays.
