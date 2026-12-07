@@ -83,6 +83,11 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **A lab host for real links** (2026-12-07, `claude/lab-host` from `claude/release-v0`, design only, nothing built or
+  deployed): [`../design/lab-host.md`](../design/lab-host.md), a pull runner on the owner's small VM (jobs and results as
+  branches, no inbound control port), images built on GitHub's machines, the first jobs deploy, health and a read of the
+  kernel's transport settings. Owed: its review, then the build; the owner's setup and two rulesets after that.
+  Unblocks the host column of §Open (T1, T6, T7, T8, T11), within its 50 Mbit/s uplink.
 * **The exact frame's path, A against C** (T5): C built for a fair race, then the race; theory and the protocol are the
   page above.
 * **The transport stacks compared** (moved from the codecs line 2026-12-06): HTJ2K alone over WebTransport against
