@@ -41,8 +41,11 @@ WebTransport handshake fails against the old leaf. The README's §The viewer on 
 host "makes the dev certificate when it is missing or ends within a day" without saying to start it first. Same
 trace with the certificate missing in that section: the server exits on "load TLS identity", the static host then
 makes it. `scripts/demo-pair.sh:21` does it right (renews before any server starts) and the README says so for §Demo.
-Verified: by reading the three code sites above (static trace, inputs: a certificate with < 86400 s left); not run,
-no openssl here. Fix direction for the coordinator: start the static host first, or run
+Verified by a run of the binaries built from the clone, through the `--if-needed` branch's other input (a missing
+`cert.pem` takes the same path as one ending within a day; the 10-day certificate cannot be aged here): the server
+started on certificate A and printed `cert_sha256=c45afa15...08ef`; `cert.pem` removed; the static host started as
+step 4 has it; `/wt/dev-transport.json` then served `cert_sha256: 70d9fbf5...72e6`, so the page pins a hash the
+running server does not present. No browser here to show the failed handshake itself. Fix direction for the coordinator: start the static host first, or run
 `./server/scripts/gen_dev_cert.sh --if-needed` before Terminal 1.
 
 ### F2 (minor, front door) — §The viewer on an Android phone, steps 3 and 3b: every session refused 403 by the origin check
@@ -86,4 +89,4 @@ README sees from the build, and a deprecated call a later tokio may remove. Veri
 `CLAUDE.md` §Before pushing: "`--quick` skip the two absence checks"; `README.md` step 5 and `scripts/gate.sh:357`:
 "the three absence checks". Docs only.
 
-heartbeat: 2026-12-07 23:44 UTC, F2 confirmed by a failing test
+heartbeat: 2026-12-07 23:45 UTC, F1 confirmed by a run
