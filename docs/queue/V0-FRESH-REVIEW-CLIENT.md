@@ -1,10 +1,10 @@
 state: done
 started: 2026-12-07 23:14 UTC
-heartbeat: 2026-12-07 23:19 UTC
+heartbeat: 2026-12-07 23:16 UTC
 by: promo-V0-FRESH-REVIEW-CLIENT
 outputs: this file (claude/work-ledger): findings on what `claude/release-v0` `77ee2a51e` adds over `main` `ab2cc0fb0` (the merge base) in `client/`. Read-only: nothing built, no branch, no PR, no FIX row.
 ## Resume
-Done 2026-12-07 23:19 UTC. No blocker, no minor, one nit (N1). Nothing to resume; §Not read lists what a later read could still cover.
+Done 2026-12-07 23:16 UTC. No blocker, no minor, one nit (N1). Nothing to resume; §Not read lists what a later read could still cover.
 
 ## Findings
 
