@@ -136,7 +136,7 @@ ACCELERATION = dict(copy="prefer-hardware", frame="prefer-hardware", software="p
 CPU = dict(copy=(0.004, 0.012), frame=(0.008, 0.016), software=(0.040, 0.044))
 
 
-def cell_c_rows(drawn=4, work_ms=1.0, copied=100, cpu=CPU):
+def cell_c_rows(drawn=4, work_ms=1.0, copied=100, cpu=CPU, software_copied=None):
     """Cell C on made-up rows: one clip, a check run a draw and one round of cine runs (each arm twice), 4 frames each, CPU and PSS marks."""
     rows = [dict(kind="env"), dict(kind="end")]
     for k, draw in enumerate(hwclip.ARMS):
@@ -148,10 +148,10 @@ def cell_c_rows(drawn=4, work_ms=1.0, copied=100, cpu=CPU):
         out = [10.0] * drawn + [None] * (4 - drawn)
         rows.append(dict(kind="run", draw=draw, pass_="cine", acceleration=ACCELERATION[draw], config=dict(hardwareAcceleration=ACCELERATION[draw]),
                          wallStart=1000 * k, wallEnd=1000 * k + 900,
-                         cine=dict(periodMs=31.25, fedMs=[0.0] * 4, outMs=out, workMs=[work_ms] * 4, copied=[0 if draw == "frame" else copied] * 4),
+                         cine=dict(periodMs=31.25, fedMs=[0.0] * 4, outMs=out, workMs=[work_ms] * 4, copied=[0 if draw == "frame" else software_copied if draw == "software" and software_copied is not None else copied] * 4),
                          **at))
         rows += [dict(kind="mark", at="start", pssKb=100 * 1024, **at),
-                 dict(kind="mark", at="end", cpuS={"renderer/DedicatedWorker": cpu[draw][seen.count(draw)], "codec/HwBinder": 0.004}, peakPssKb=164 * 1024,
+                 dict(kind="mark", at="end", cpuS={"renderer/DedicatedWorker": cpu[draw][seen.count(draw)], "codec/HwBinder": 0.0 if draw == "software" else 0.004}, peakPssKb=164 * 1024,
                       peakPssKbByKind=dict(gpu=64 * 1024, renderer=100 * 1024), **at),
                  dict(kind="mark", at="after", afterCollectionPssKb=110 * 1024, afterPssKbByKind=dict(gpu=10 * 1024, renderer=100 * 1024),
                       collected=True, **at)]
@@ -184,6 +184,8 @@ def cell_c_claims():
           f"a frame never drawn is late, and the CPU is shared over the frames drawn ({d['frame']['late']} late)")
     nothing = hwclip.cell_c(cell_c_rows(copied=0), [])
     check(not hwclip.expect_copies(dict(nothing, end={}), "software")[COPIES], "a copy draw that copies nothing fails the dry claim")
+    uncopied = hwclip.cell_c(cell_c_rows(software_copied=0), [])
+    check(not hwclip.expect_copies(dict(uncopied, end={}), "software")[COPIES], "a software arm that copies nothing fails the dry claim")
     wrong = cell_c_rows()
     for r in wrong:
         if r.get("draw") == "software" and r["kind"] == "run":
@@ -194,8 +196,8 @@ def cell_c_claims():
           and p["copy - software"]["renderer"]["reading"] == "copy lower",
           f"copy against software paired within the round, each arm's two runs averaged, against the larger A/A spread ({p['copy - software']['renderer']})")
     check(p["frame - copy"]["renderer"]["reading"] == "a tie, inside the A/A spread", "a difference inside the A/A spread is a tie")
-    check(p["copy - software"]["codec"]["msPerFrame"]["median"] == 0 and p["copy - software"]["total"]["msPerFrame"]["median"] == -8.5,
-          "the codec service counted in the total, its own difference beside")
+    check(p["copy - software"]["codec"]["msPerFrame"]["median"] == 1.0 and p["copy - software"]["total"]["msPerFrame"]["median"] == -7.5,
+          f"the codec service counted in the total, its own difference beside ({p['copy - software']['total']})")
     one = [r for r in cell_c_rows() if not (r.get("draw") == "software" and r.get("run") == 3)]
     check(hwclip.cell_c(one, [])["paired"]["copy - software"]["renderer"] == dict(n=0), "a round missing an arm's second run is not paired")
 

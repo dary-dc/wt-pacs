@@ -79,7 +79,8 @@ def main():
     check(tie["reading"].startswith("a tie"), "a difference inside E's A/A spread is a tie")
     tie = phone_play.cell_m(m_round(0, 2.0, 2.2, w2=3.0), lambda r: r["shown"])[1]["E - W"]["renderer"]
     check(tie["reading"].startswith("a tie"), "a difference inside W's A/A spread is a tie")
-    check(m["S"]["accelerations"] == ["prefer-software"] and m["W"]["accelerations"] == ["prefer-hardware"], "each decoded arm's preference read from its rows")
+    check(m["S"]["accelerations"] == ["prefer-software"] and m["W"]["accelerations"] == ["prefer-hardware"] and m["E"]["accelerations"] == [],
+          "each decoded arm's preference read from its rows, the element none")
     order = [[o["arm"] for o in phone_play.opens("M", 3, 90, None) if o["round"] == r] for r in range(3)]
     check(order == [list("EWSSWE"), list("WSEESW"), list("SEWWES")], f"cell M: each arm twice a round, mirrored, the first arm rotated a round ({order})")
     check([o["arm"] for o in phone_play.opens("F", 1, 90, None)] == list("EWWE"), "cell F keeps E W W E")
