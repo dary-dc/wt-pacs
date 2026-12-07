@@ -1,7 +1,29 @@
-state: started
+state: done
 started: 2026-12-07 17:26 UTC
-heartbeat: 2026-12-07 17:26 UTC
+heartbeat: 2026-12-07 17:29 UTC
 by: AHACCA6T
-outputs: findings in this file
+outputs: findings in this file; claude/us-element db87cac2e (docs/lines/codecs.md: the review and what is owed). Nothing else changed: no blocker, so no fix (the brief: fixes only for a blocker).
 ## Resume
-Claimed. Next: read the brief (docs/queue-2026-12-05.md §WEBGPU-10BIT-PROBE, -REVIEW), the probe on claude/us-element (b4b63388a, bcb80381f), re-run its dry checks, write findings here.
+Done. Nothing to resume. The two owed corrections (findings 1 and 2) go to the next row that edits docs/design/us-element.md on claude/us-element (PHONE-CARD-COMPLETE reads it, or the goal-3 session).
+## Result
+
+Reviewed blind: claude/us-element at b4b63388a (the probe) and bcb80381f (the documents), the status file read only after the rows were re-derived.
+
+**Verdict: no blocker.** The probe measures what the brief asks; its dry-run numbers re-derive from the rows and reproduce.
+
+Checks made:
+* **The level count re-derived from the rows** (lab/element/rows/gpu-depth-2026-12-07/run/rows.jsonl, every read of every frame, not summary.json): 10-bit software frames, 4:2:0 and 4:0:0, `textureLoad` and sampling alike, 4 frames each: distinct 256, steps 255, falls 0, R = G = B, exact 256 of 1 024, worst 2.0117 codes, first 0 and last 1. 8-bit: 256 of 256, worst 1.9e-5 codes. Planes control: 1 024 of 1 024 and 256 of 256 exact. *Derived*: rounding each 10-bit level to 8 bits (round(v x 255 / 1023)) gives exactly 256 distinct, 256 exact and a worst of 2.0 codes; the measured 2.0117 is 0.012 code above that, unexplained and immaterial to the count.
+* **Reproduced** (*measured*, this session: three fresh `OUT=... lab/element/gpu_depth.sh dry`, headless Chromium 158, SwiftShader fallback adapter, ANGLE on Vulkan, software decode): the same counts on every WebGPU read that ran; `prefer-hardware` refused in all three ("Unsupported configuration"), as reported.
+* **The mutant** (`--mutate`: level 512 scored as 511 on every read): caught. The planes control falls to 1 023 (and 255 on 8-bit), `read --planted` exits 0 only because the control failed, and the counted run's control holds. Re-run here: the same.
+* **Refusals reported, not hidden**: the hardware refusals are rows with their error, printed and in summary.json; the import refusal under the old flags is corrected in place in us-element.md §2 and §4 with its date (\*was\* kept).
+* **Sources opened**: `gpuweb/gpuweb` `main` fetched 2026-12-07 ~17:45 UTC; `spec/index.bs` sha256 begins 7462a5c93d24 and `wgsl/index.bs` 565dc770f1b0, as the row wrote. Each quote is verbatim (line 5517-5525 the representation and "may be inconsistent across time, systems, user agents, media sources, or even frames within a single video source."; 5606-5607 the colour space; 5570 the expiry; WGSL 18775 `textureLoad(t: texture_external, coords: vec2<C>) -> vec4<f32>`).
+* Comment budget ok on the four files; `phone_gpu_depth.py` compiles. Gate not run (lab only, as the row said).
+
+Findings (none blocks):
+1. **us-element.md §2's table is half updated.** The 8-bit WebGPU cell carries the new measurement, but the 10-bit row's WebGPU cell still reads "unknown: the planes and the conversion are the implementation's (§3); the only drawn path that could keep more", while item 3 and §4 of the same page now say 256 of 1 024 for software frames (*measured*) and, since 12-06, that WebGL2 `RGBA16F` kept 1 024 on one phone. Owed: that cell to read "256 of 1 024 for software frames (**measured**, headless); a hardware frame 261 at 256², one phone; full width not run", "the only drawn path that could keep more" corrected in place (CLAUDE.md: a result moves the one line it changes).
+2. **The mutant's claim is misread from its own rows.** The status file says "every WebGPU count drops by one (256 to 255 on 8-bit)". The planted rows show the 10-bit WebGPU count stays 256; only the worst offset moves (2.01 to 2.51 codes). Reason (*derived*): level 512's read already shares its 8-bit step with 513 and 514, so copying 511's value onto it removes no distinct value. The distinct count cannot see a one-level loss on a read that already merges levels; for the question asked (256 or 1 024) that does not matter, and the planes control and worst offset both catch the plant. Owed: the sentence corrected where it is repeated.
+3. **The 4:0:0 clip is not a separate case in the dry run.** Chromium's software decoder hands the monochrome clip over as `I420P10`, the same format as the 4:2:0 clip, so "4:2:0 and 4:0:0" are one import path here. Only a decoder that outputs monochrome differently (the phone's, if it decodes 4:0:0 in hardware at all) makes the second clip informative.
+4. **A missing adapter is counted as a skip, and the read still passes.** In 1 of 18 counted opens across my three re-runs, `requestAdapter()` returned null (adapter recorded null): the 8-bit clip's WebGPU cells were "no WebGPU adapter", printed and in summary.json, and `read` exited 0 with "planes control held". Not hidden, but easy to miss on the phone, where a cell from one of two rounds would stand as the result. Suggest: `read` prints the cells with fewer WebGPU frames than planes frames as incomplete. Not a blocker: the printout names each skipped cell.
+5. **Scope stated correctly.** One container, SwiftShader, software frames, synthetic lossless ramps, 4 frames a clip, one round; no hardware frame, no Firefox or WebKit, no phone. Nothing in the result claims past that.
+
+**For the owner, in plain words.** I checked the cloud test of whether WebGPU, the browser's newest drawing API, keeps all 1 024 grey levels of a 10-bit frame. It does what it says: I recounted the levels from the raw rows and re-ran it three times myself, and frames decoded in software keep 256 levels, exactly as if rounded to 8 bits, the same as every other way the browser draws. The deliberate fault it plants is caught. Two small documentation slips remain (one table cell still says "unknown", and one sentence overstates what the planted fault shows), and the tool could warn more loudly when the graphics adapter is missing. None of this changes the decision: the DBT view stays on our own painter, and the open question is still only what a frame from the phone's hardware decoder keeps, which the ready phone command answers.
