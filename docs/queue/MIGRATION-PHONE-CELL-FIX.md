@@ -1,7 +1,17 @@
-state: started
+state: done
 started: 2026-12-07 04:12 UTC
-heartbeat: 2026-12-07 04:29 UTC
+heartbeat: 2026-12-07 04:40 UTC
 by: uVyhv7Db
-outputs: (pending) claude/migration-official
+outputs: claude/migration-official 536947ad4 (6f1d5b798, 29ed6b663, 90e1d10e7, 536947ad4): handover.py and its tests, path.rs test, page.js, handover_dry.mjs/.sh, README, connection-migration.md §5, docs/lines/codecs.md, dry rows in lab/session-survival/rows/dry-2026-12-07-fix/. No PR (none named), no merge, no phone run.
 ## Resume
-All fixes pushed on claude/migration-official (6f1d5b798, 29ed6b663, 90e1d10e7, 536947ad4). Running: scripts/gate.sh --quick on 536947ad4. Next: write the result and state done.
+Done 2026-12-07 04:40 UTC. Nothing to resume. Next: MIGRATION-PHONE-CELL-FIX-REVIEW (another session).
+## Gate
+scripts/gate.sh --quick green on 536947ad4 (55 steps, 618 s); skipped as it lists: the decoders' rebuild and absence checks, the DICOM ingest's steps (no ingest build, pydicom, numpy), the stacks end to end, the native painter and window, the viewer's cross-codec arm and Firefox, the web host's check. Fetched for it: wasm-pack 0.15.0, the HTJ2K decoder vendor, xxh3's reference, Python xxhash.
+## Result
+Done 2026-12-07. Blockers B1, B2 and minors m1-m3 of MIGRATION-PHONE-CELL-REVIEW fixed on `claude/migration-official` (6f1d5b798, 29ed6b663, 90e1d10e7, 536947ad4); no phone run, no product change, no PR (none named).
+1. B1: `handover.py verdict()` gives an outcome a switch (re-dials and address changes between a switch and the next; the wait from 2 s before it to 2 s before the next); the summary line carries `outcomes` and `switches`. Tests first (they failed on the old code), 10 mutants, all killed after one test added for a move at the return.
+2. B2: one arm, `built`; `patient` predicted equal at a reading pace (the 3 s stall measures from the last ask) and measured equal in the first dry run, so dropped from page.js and the tools' defaults; the fill contrast is named as not this cell's question, not queued. Commands: 8 rounds of one arm, same 12 minutes.
+3. m1: §5 names both clock joins: laptop against host for a round, phone against host for a switch's span (needs a few hundred ms, *theory*); a clock-check command added. m2: a Rust test that a path row carries the address it was given and the wall clock (2 mutants killed; `cargo test -p server-telemetry` 32 pass). m3: the wait test's before-waits 100, 100, 400 (median 100, mean 200; the mean mutant killed).
+4. Dry run rerun (*measured*; one cloud host, 4 cores, headless Chromium 158, the real server through `link_impair.py`, synthetic 40 frames of 100 KB, 20 Mbit, a 250 ms pace, 2 rounds an event): two rebinds 2/2 `moved`,`moved`; a cut 2/2 `died` (re-dial 6 451-6 452 ms); a rebind then a cut 2/2 `moved` then `died` (re-dial 6 465-6 473 ms). Limits: loopback, no phone, no real interface; the adb half unrun. Rows: `lab/session-survival/rows/dry-2026-12-07-fix/`.
+5. Each correction in §5 kept its *Was*; `docs/lines/codecs.md` updated.
+For the owner: the test that asks "does the phone's connection survive leaving Wi-Fi" now scores each of its two network switches separately, so if Chrome carries the connection onto mobile data and then loses it coming back to Wi-Fi, it prints "moved, then died" instead of hiding the surprise behind "died"; I checked exactly that case on the cloud machine, twice out of two. The second client setting was dropped because, at a page-turning pace, it behaves exactly like the shipped one (shown by the earlier dry run), so the 12 phone minutes now go to eight rounds of the one that matters. Nothing changes in the product and nothing needs your decision; another session re-reviews this before the phone round.
