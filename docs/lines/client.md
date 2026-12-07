@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-04 (LIST-ON-SCREEN-FIX-2-REVIEW, FRAME-COPY-REVIEW, LIST-ON-SCREEN-FIX-2, LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-07 (§Candidates and discarded), 2026-12-04 (LIST-ON-SCREEN-FIX-2-REVIEW, FRAME-COPY-REVIEW, LIST-ON-SCREEN-FIX-2, LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -72,6 +72,45 @@ on lossy wireless; bit-exact; fill and latency both count.
   a frame the run has on the wire then lands on the run and on its ask, and `arrived` dispatches it twice. The
   `want`/`serveWant` path #299 tested is `?view=worker` only. Test and fix (#299's check) on
   `claude/double-decode-check`; how often it happens is not measured.
+
+## Candidates and discarded: paths, previews, the swap and the cache (2026-12-07)
+
+Kept current in place: a row that moves a candidate corrects its line here. One line of why and the evidence each; labels as
+the rows': *source*, *measured* (headless and cloud unless a phone is named), *derived*, *theory*. The view's forms and decoders,
+the ultrasound decode and draw paths (W, A, C, D) included, are [`codecs.md`](codecs.md)'s table.
+
+**In consideration**
+
+| candidate | where it stands | evidence |
+| --- | --- | --- |
+| **V, the AV1 view as the first picture**, everywhere | today's default; no link rule; the view stays first on phones (*theory*, this scope) | `claude/preview-vs-preview:docs/client/evidence/preview-vs-preview.md` §13.5; [PREVIEW-BY-LINK](../queue/PREVIEW-BY-LINK.md), [-FIX](../queue/PREVIEW-BY-LINK-FIX.md) |
+| **R, the HTJ2K level** (half size, exact at that size) where the frame is at least twice the screen | kept: wins the fill only above about 100 Mbit/s of one session's goodput on frames twice the screen, with software view decode; a hardware view decoder ends it (*theory*); on a phone only `dbts_b1` of the fixtures. Removal needs the view to win on every targeted aspect, decode time included, and to say what tiles and zoom would need back (the owner, Amendment 24); re-compared after the phone round | `preview-vs-preview.md` §12, §14; [PREVIEW-MODEL-GENERAL](../queue/PREVIEW-MODEL-GENERAL.md), [-FIX](../queue/PREVIEW-MODEL-GENERAL-FIX.md), [PREVIEW-RUN](../queue/PREVIEW-RUN.md) |
+| **Tiles and levels beyond the preview** (large matrices, zoom into a region) | the owner's idea, theory under way: TILES-REUSE | [TILES-REUSE](../queue/TILES-REUSE.md) |
+| **The swap of a frame asked exact** (Amendment 13: one picture a frame, the exact frame takes the view's place in the store) | holds on every path but the element's A, which changes it while playing | `claude/us-element:docs/design/us-element-exact.md` §2, §5 |
+| **A zoom that fetches the exact frame** | open for the owner: today only the *Lossless* press asks it, so a zoom shows the view at full size, and the view's Q is judged there | [NOISE-Q-PREVIEW](../queue/NOISE-Q-PREVIEW.md) item 5 |
+| **The exact path: two downloaders (A) against one session with the exact frame first (C)** | two stay for now; C has the lower floor (x0.15-0.91 of A's, *derived*) at the price of a wire change; a fair race decides | [EXACT-PATH-OPTIONS](../queue/EXACT-PATH-OPTIONS.md), its `page.md` |
+| **The window's budget**: `deviceMemory` x 128 MiB, 256 MiB to 1 GiB | provisional rule (*theory*); half today's 256 MB would make 4-7-slice steps back wait a decode (*derived*); the phone cell decides | `claude/window-size-trade:docs/client/evidence/window-size.md`; [WINDOW-SIZE-TRADE](../queue/WINDOW-SIZE-TRADE.md), [-FIX](../queue/WINDOW-SIZE-TRADE-FIX.md) |
+| **The coded cache in OPFS** (a file a frame) | stands: reads pay cold at 26 ms against 97 ms of view decode (*measured*, one cloud host); the phone fails on decoded writes, not coded | `claude/cache-cold-read:docs/client/evidence/cache-options.md` §7; [CACHE-COLD-READ](../queue/CACHE-COLD-READ.md) |
+| **A store of decoded view frames** | not worth a build now (*theory*, provisional); the view only (37x its coded bytes at Q 8); its phone cell (§8.6) decides | `cache-options.md` §8; [DECODED-CACHE-WORTH](../queue/DECODED-CACHE-WORTH.md), [DECODED-CACHE-PROTOCOL-2](../queue/DECODED-CACHE-PROTOCOL-2.md) |
+| **Stopping a group's decode once the asked frames are out** | found, not built: 26 (G 8) and 70 (G 16) decodes spared in a headless count | `claude/revisit-cost:docs/client/evidence/revisit-cost.md` §4; [DECODER-STATE-REUSE](../queue/DECODER-STATE-REUSE.md) |
+| **Transferred frames against `pixels: "shared"`** | the owner's: transferred fail cell T's rule at 4x on `dbts_b1`'s fill (about 4-6 %, *measured*, one container) | [CLIENT-CALLS-T-FIX](../queue/CLIENT-CALLS-T-FIX.md) |
+| **The native pack** (the decoder's copy a row at a time) | adopted 2026-12-05 by the standing rule: D / A 0.48-0.56 a frame, memory within 64 MiB (*measured*, one host); the phone cell open | `claude/frame-copy:docs/client/evidence/copying-a-frame-out-of-the-decoder.md`; [FRAME-PACK-DEFAULT](../queue/FRAME-PACK-DEFAULT.md) |
+
+**Discarded or parked**
+
+| candidate | why | evidence |
+| --- | --- | --- |
+| A first picture chosen by the link read at the start | nothing a phone's page can read at the start decides it: WebTransport's `getStats` (Chromium 160 on) cannot give the receive rate at the start ([WT-STATS-ENGINES](../queue/WT-STATS-ENGINES.md)), `downlink` capped at 10 Mbit/s against a 97-175 Mbit/s crossover (*source*, *derived*) | `preview-vs-preview.md` §13.3, §13.5; [PREVIEW-BY-LINK](../queue/PREVIEW-BY-LINK.md), [-FIX](../queue/PREVIEW-BY-LINK-FIX.md) |
+| R chosen by geometry alone | wrong on every slow link: about 0.7 s (LTE) and 8 s (LOSS) slower than the view (*derived*) | the same, item 4 |
+| A server-side link probe | **not queued**; reopened only if a model shows a larger gain than PREVIEW-MODEL-GENERAL's | `coordination.md` §Resume 2026-12-07 |
+| The HTJ2K resolution preview for ultrasound | its frames are smaller than the screen (the owner, 2026-12-06) | `docs/queue-2026-11-30.md` Amendment 24 |
+| S, a lower level stretched to the screen | a picture below the screen's resolution, 5.4 dB under R (*measured*); the rule is "never stretched" (Amendment 3); its speed never timed | `preview-vs-preview.md` §6, §12 |
+| The quarter size: a reduced-resolution AV1 base or preview | "a preview, if any, is the small full-size stream only" (the owner, 2026-11-06); the level path R above is the only reduced picture kept, exact at its size | [`codecs.md`](codecs.md) §Decisions 2026-11-06 |
+| The kept copy buffer (B) | fails the memory line: 160 to 562 MiB of `malloc` in a 90 s cine, returned only by a forced collection (*measured*, one host) | `copying-a-frame-out-of-the-decoder.md`; [FRAME-COPY](../queue/FRAME-COPY.md) |
+| The fixed slots (`claude/frame-ring`) | measured no better than handed-over frames; not worth another look on FRAME-COPY's evidence; FRAME-RING-FIX held | [FRAME-RING-REVIEW](../queue/FRAME-RING-REVIEW.md), [FRAME-COPY](../queue/FRAME-COPY.md) |
+| The SIMD pack | **parked** (the owner, Amendment 24); see [`codecs.md`](codecs.md) | |
+| The exact path's B (one worker, two sessions) | still two QUIC connections, so A's wire; the pause needs no second worker | [EXACT-PATH-OPTIONS](../queue/EXACT-PATH-OPTIONS.md) item 1 |
+| Decoded frames handed back to a decoder | no API takes them; see [`codecs.md`](codecs.md) | [DECODER-STATE-REUSE](../queue/DECODER-STATE-REUSE.md) |
 
 ## Open (ordered)
 
