@@ -1,7 +1,7 @@
-// node lab/window-size/meminfo.test.mjs — the renderer's PSS and RSS are its own lines, in the "by process" sections only.
+// node lab/window-size/meminfo.test.mjs — the renderer's PSS and RSS are its own lines, in the "by process" sections only; its status's RSS and swap.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { byPid } from "./meminfo.mjs";
+import { byPid, statusKb } from "./meminfo.mjs";
 
 const fixture = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 
@@ -20,4 +20,12 @@ assert.deepEqual(byPid(fixture("meminfo-rss-first.txt"), 12346), { pssKb: 52000,
 /** A pid no longer listed (the renderer gone) reads nothing, not another's. */
 assert.deepEqual(byPid(fixture("meminfo-rss-first.txt"), 999), { pssKb: null, rssKb: null });
 
-console.log("meminfo: 5 of 5");
+/** /proc/<pid>/status: VmRSS and VmSwap, not VmHWM's peak nor RssAnon's share, in kB. */
+const status = "Name:\tdboxed_process0\nVmPeak:\t 9999999 kB\nVmHWM:\t  888888 kB\nVmRSS:\t  655432 kB\nRssAnon:\t  500000 kB\nVmSwap:\t   12288 kB\nThreads:\t42\n";
+assert.deepEqual(statusKb(status), { vmRssKb: 655432, vmSwapKb: 12288 });
+
+/** A status without a swap line (a kernel without swap) reads no swap, not zero; an empty read (the process gone) reads nothing. */
+assert.deepEqual(statusKb(status.replace(/VmSwap.*\n/, "")), { vmRssKb: 655432, vmSwapKb: null });
+assert.deepEqual(statusKb(""), { vmRssKb: null, vmSwapKb: null });
+
+console.log("meminfo: 8 of 8");

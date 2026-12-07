@@ -4,36 +4,29 @@
 //   TREE=. DIR=demo-series SET=dbts_b1 GS=1,8,16 WS=8,15,30,50 RUNS=6 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/window-size/run.mjs
 //   a phone: CDP=http://127.0.0.1:9222 HOST=<this machine's Wi-Fi address>, adb reverse of 8770 + k a G, UDP 4433 + 10 k and 4434 + 10 k open;
 //     ANDROID_SERIAL=<serial> where adb sees more than one device
+//   the sliding arm (§4): GS=1 ARMS=S-transfer,S-transfer,S-shared, W 30 (SLIDE_W), PASSES=10 passes of 0 → 49 → 0
 import { execFileSync, spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { byPid } from "./meminfo.mjs";
+import { byPid, statusKb } from "./meminfo.mjs";
 import { cpuByPid, visitRenderer } from "./renderer.mjs";
+import { served } from "./served.mjs";
 
 const env = process.env;
 const CDP = env.CDP, HOST = env.HOST || "127.0.0.1";
 const TREE = path.resolve(env.TREE || "."), DIR = path.resolve(env.DIR || "demo-series"), SET = env.SET || "dbts_b1";
 const GS = (env.GS || "1,8,16").split(","), WS = (env.WS || "8,15,30,50").split(",").map(Number);
 const RUNS = Number(env.RUNS || 6), FIRST = Number(env.FIRST || 0), OUT = env.OUT || "rows.jsonl";
+const ARMS = env.ARMS?.split(","), SLIDE_W = Number(env.SLIDE_W || 30), PASSES = Number(env.PASSES || 10);
+if (ARMS && (ARMS.some((a) => !["S-transfer", "S-shared"].includes(a)) || GS.join() !== "1")) throw new Error("ARMS: S-transfer or S-shared, at GS=1");
 const WALK_DWELL_MS = 150, SCROLL_DWELL_MS = 100, QUIET_MS = 3000, BLANK_MS = 5000;
 /** The reader walks forward to HOME, steps back BACK slices once, returns, then scrolls back to 0. */
 const HOME = 35, BACK = 10;
 const { order } = await import(path.join(TREE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-// The lab's two edits to the served controller.js, on every arm: the shown event carries the frame's stamps, and the
-// window is W frames of the series (the product's 256 MiB is W = 15 on dbts_b1).
 const CONTROLLER = readFileSync(path.join(TREE, "client/view/controller.js"), "utf8");
-const edit = (s, [a, b]) => {
-  if (!s.includes(a)) throw new Error(`controller.js no longer holds: ${a}`);
-  return s.replace(a, b);
-};
-const served = (frameBytes, w) => [
-  ["const about = ({ route, refusal, wireBytes, stamps }) => ({ route, refusal, wireBytes,", "const about = ({ route, refusal, wireBytes, stamps, arrived, drawn }) => ({ route, refusal, wireBytes, stamps, arrived, drawn,"],
-  ["about: about(f.info) })", "about: about({ ...f.info, arrived: f.arrived, drawn }) })"],
-  ["const VIEW_MEMORY = 256 * 2 ** 20;", `const VIEW_MEMORY = ${frameBytes * w};`],
-].reduce(edit, CONTROLLER);
 
 const RUN = path.join(TREE, "target/window-size");
 mkdirSync(RUN, { recursive: true });
@@ -105,12 +98,40 @@ function watch() {
       d.set.call(this, fn && function (e) {
         const m = e.data;
         if (m?.kind === "event" && m.type !== "renderer") {
-          globalThis.__events.push({ t: performance.timeOrigin + performance.now(), type: m.type, i: m.i, fillMs: m.fillMs, about: m.about, scope: m.scope, reason: m.reason });
+          globalThis.__events.push({ t: performance.timeOrigin + performance.now(), type: m.type, i: m.i, fillMs: m.fillMs, about: m.about, scope: m.scope, reason: m.reason, decoded: m.decoded, delivered: m.delivered });
         }
         return fn.call(this, e);
       });
     },
   });
+}
+
+/** `__walk(path, dwell)`: each step of `path` set on the slider and its paint awaited, then `dwell` ms; throws on a failure or 60 s without the paint. */
+function walker() {
+  const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const go = async (to) => {
+    const el = document.getElementById("slice");
+    const t0 = performance.timeOrigin + performance.now();
+    el.value = String(to);
+    el.dispatchEvent(new Event("input"));
+    for (;;) {
+      await pause(2);
+      const e = globalThis.__events;
+      const bad = e.find((x) => x.type === "failed" && x.t >= t0);
+      if (bad) throw new Error(`${bad.scope}: ${bad.reason}`);
+      const s = e.find((x) => x.type === "shown" && x.i === to && x.t >= t0);
+      if (s) return { to, t0, shown: s };
+      if (performance.timeOrigin + performance.now() - t0 > 60000) throw new Error(`${to}: no paint in 60 s`);
+    }
+  };
+  globalThis.__walk = async (path, dwell) => {
+    const steps = [];
+    for (const to of path) {
+      steps.push(await go(to));
+      await pause(dwell);
+    }
+    return steps;
+  };
 }
 
 /** One step's wait from the step to the draw, and whether its frame was decoded before the step (held). */
@@ -120,22 +141,27 @@ function wait(step) {
   return { to: step.to, total: Math.round(a.drawn - step.t0), held, fromCache: Boolean(s.cacheRead), decode: held ? 0 : Math.round(s.decodeEnd - s.decodeStart) };
 }
 
-async function visit(g, w) {
+async function visit(g, w, arm) {
   const S = SERIES[g];
   const browser = phone ? null : await chromium.launch();
-  const row = { g: Number(g), w, mb: Math.round((S.frameBytes * w) / 1e6), id: S.id };
-  let page, renderer, cpuBefore;
+  const row = { g: Number(g), w, mb: Math.round((S.frameBytes * w) / 1e6), id: S.id, ...(arm && { arm }) };
+  let page, renderer, cpuBefore, context;
   try {
     if (phone) cpuBefore = await renderersCpu();
-    page = phone ? await phone.contexts()[0].newPage() : await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    // A sliding visit's own context, so its renderer is new, where the browser makes one.
+    if (phone && arm) context = await phone.newContext().catch(() => null);
+    if (arm) row.context = phone ? (context ? "new" : "default") : "new browser";
+    page = phone ? await (context ?? phone.contexts()[0]).newPage() : await browser.newPage({ viewport: { width: 1024, height: 768 } });
     if (phone) {
       await page.goto(`http://127.0.0.1:${S.host}/client/viewer/slider.js`);
       await page.evaluate(async () => { const d = await navigator.storage.getDirectory(); for await (const k of d.keys()) await d.removeEntry(k, { recursive: true }); });
       row.deviceMemory = await page.evaluate(() => navigator.deviceMemory ?? null);
     }
-    await page.route("**/client/view/controller.js", (r) => r.fulfill({ body: served(S.frameBytes, w), contentType: "text/javascript" }));
+    await page.route("**/client/view/controller.js", (r) => r.fulfill({ body: served(CONTROLLER, S.frameBytes, w), contentType: "text/javascript" }));
     await page.addInitScript(watch);
-    await page.goto(`http://127.0.0.1:${S.host}/`, { waitUntil: "commit" });
+    await page.addInitScript(walker);
+    const opts = arm === "S-shared" ? `?opts=${encodeURIComponent(JSON.stringify({ pixels: "shared" }))}` : "";
+    await page.goto(`http://127.0.0.1:${S.host}/${opts}`, { waitUntil: "commit" });
     const filled = await page.waitForFunction(() => {
       const e = globalThis.__events ?? [];
       const bad = e.find((x) => x.type === "failed");
@@ -145,40 +171,19 @@ async function visit(g, w) {
     }, null, { timeout: 180000, polling: 20 }).then((h) => h.jsonValue());
     if (filled.error) throw new Error(filled.error);
     row.fillMs = Math.round(filled.fillMs);
+    if (ARMS) {
+      await slide(page, row, renderer = phone && visitRenderer(cpuBefore, await renderersCpu()), cpuBefore);
+      return row;
+    }
     const r = await page.evaluate(async ({ home, back, walkMs, scrollMs, quietMs }) => {
-      const el = document.getElementById("slice");
       const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
-      const go = async (to) => {
-        const t0 = performance.timeOrigin + performance.now();
-        el.value = String(to);
-        el.dispatchEvent(new Event("input"));
-        for (;;) {
-          await pause(2);
-          const e = globalThis.__events;
-          const bad = e.find((x) => x.type === "failed" && x.t >= t0);
-          if (bad) return { error: `${bad.scope}: ${bad.reason}` };
-          const s = e.find((x) => x.type === "shown" && x.i === to && x.t >= t0);
-          if (s) return { to, t0, shown: s };
-          if (performance.timeOrigin + performance.now() - t0 > 60000) return { error: `${to}: no paint in 60 s` };
-        }
-      };
-      const walk = async (path, dwell) => {
-        const steps = [];
-        for (const to of path) {
-          const s = await go(to);
-          if (s.error) throw new Error(s.error);
-          steps.push(s);
-          await pause(dwell);
-        }
-        return steps;
-      };
       try {
-        await walk([...Array(home).keys()].map((i) => i + 1), walkMs);
+        await globalThis.__walk([...Array(home).keys()].map((i) => i + 1), walkMs);
         await pause(quietMs);
-        const [step] = await walk([home - back], 0);
-        await walk([home], 0);
+        const [step] = await globalThis.__walk([home - back], 0);
+        await globalThis.__walk([home], 0);
         await pause(quietMs);
-        const scroll = await walk([...Array(home).keys()].reverse(), scrollMs);
+        const scroll = await globalThis.__walk([...Array(home).keys()].reverse(), scrollMs);
         return { step, scroll };
       } catch (e) {
         return { error: e.message };
@@ -210,7 +215,7 @@ async function visit(g, w) {
         row.error ??= e.message.split("\n")[0];
       }
     }
-    await (phone ? page?.close() : browser.close());
+    await (phone ? (context ?? page)?.close() : browser.close());
     try {
       if (renderer) row.rendererExitMs = await exited(renderer.pid);
     } catch (e) {
@@ -218,6 +223,38 @@ async function visit(g, w) {
     }
   }
   return row;
+}
+
+/** The sliding arm's passes, 0 → n − 1 → 0 at the scroll's pace, each pass's renderer memory, frames decoded and bytes delivered. */
+async function slide(page, row, renderer, cpuBefore) {
+  const counts = () => page.evaluate(() => {
+    const e = globalThis.__events.findLast((x) => x.decoded != null);
+    return { decoded: e.decoded, delivered: e.delivered };
+  });
+  const n = SERIES[1].n, path = [...Array(n - 1).keys()].map((i) => i + 1).concat([...Array(n - 1).keys()].reverse());
+  if (renderer) Object.assign(row, { renderer, fresh: !cpuBefore.has(renderer.pid) });
+  row.atFill = await counts();
+  row.passes = [];
+  for (let k = 1, before = row.atFill; k <= PASSES; k++) {
+    const t0 = Date.now();
+    const steps = (await page.evaluate(({ path, dwell }) => globalThis.__walk(path, dwell), { path, dwell: SCROLL_DWELL_MS })).map(wait);
+    const after = await counts(), stalls = steps.filter((s) => !s.held);
+    const pass = { pass: k, ms: Date.now() - t0, steps: steps.length, stalls: stalls.length, stalledMs: stalls.reduce((a, s) => a + s.total, 0),
+      decoded: after.decoded - before.decoded, delivered: after.delivered - before.delivered };
+    if (renderer) Object.assign(pass, byPid(adb("dumpsys", "meminfo"), renderer.pid), statusKb(adb("cat", `/proc/${renderer.pid}/status`)));
+    row.passes.push(pass);
+    process.stderr.write(`  ${row.arm} pass ${k}: ${pass.decoded} decoded, ${pass.stalls} stalls${renderer ? `, PSS ${pass.pssKb} kB, RSS ${pass.vmRssKb} + swap ${pass.vmSwapKb} kB` : ""}\n`);
+    before = after;
+  }
+}
+
+if (ARMS) {
+  for (const [k, arm] of ARMS.entries()) {
+    const row = { round: k, t: new Date().toISOString(), ...(await visit("1", SLIDE_W, arm)) };
+    appendFileSync(OUT, JSON.stringify(row) + "\n");
+    process.stderr.write(`${k} ${arm}: ${row.error ?? `${row.passes.length} passes`}\n`);
+  }
+  process.exit(0);
 }
 
 // Each G's arms: every W, and W 15 again as the A/A, interleaved by a Williams square.
