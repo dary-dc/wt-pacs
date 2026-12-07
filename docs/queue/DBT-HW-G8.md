@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-07 16:41 UTC
-heartbeat: 2026-12-07 16:45 UTC
+heartbeat: 2026-12-07 16:47 UTC
 by: 6QFLPpea
-outputs: claude/hardware-table 8b882e4a6 (code; §23.4 and the dry run next)
+outputs: claude/hardware-table fc304326b (code 8b882e4a6; §23.4 theory pushed before any run; dry run running)
 ## Resume
 2026-12-07 16:45 UTC: pushed 8b882e4a6 on claude/hardware-table: make_dbt_units.py writes G 1 and G 8 unit sets (G 8 one encoder run a group, each unit decoded back by dav1d, a sequence header on each key only); hwdbt.js chunks key/delta, latency `output` = the group's `own` from its key through the slice, fills dealt a group a decoder, `?g=` filter, mutant `nochain`; hwdbt.test.mjs claims for G 8.
 Next: build tools (BUILD=ingest/.build ingest/tools.sh), data (PYTHON=python3 lab/av1/fetch_data.sh dbts_b1), then
