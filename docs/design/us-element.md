@@ -272,6 +272,45 @@ lab/devices/hwclip.sh copies uscine_crc1 uscine_crc2 uscine_crc3   the phone ove
 lab/devices/hwclip.sh dry                                          includes cell C on headless Chromium, software, a 10 s cine
 ```
 
+**The software arm** (amended 2026-12-07, before any run of cell C or cell M on a phone). Cells C and M put only the neighbour's
+frames on the hardware decoder, so hardware against software was compared on time alone (§5). Today's path is a third arm of both:
+**software**, `prefer-software` with our painter's `copy` draw, every other step as `copy`'s (the same worker, canvas, shader,
+pacing and close). So `copy` against `software` differs by the decoder alone, and `frame` against `software` by the decoder and the
+draw.
+
+* **Order.** Each arm twice a round, mirrored, its first arm rotated a round (a Williams row for three): round 1 copy, frame,
+  software, software, frame, copy; round 2 frame, software, copy, copy, software, frame; round 3 software, copy, frame, frame,
+  copy, software. Each arm's two runs of a round are its A/A spread. The check pass runs each of the three arms once on L.
+* **What the host reads, added.** The codec service's processes (the phone's `media.swcodec`, `media.codec` and the vendor's Codec2
+  service, matched by name) become a process kind, **codec**, read like Chrome's: CPU per thread and PSS. Between `copy` and
+  `frame` it is the same decoder and cancels, as §5.1 said; against `software` it is where the hardware arm's decoding runs, so it
+  is counted. Headless there is none. PSS stays Chrome's total, the codec service beside it.
+* **The comparisons.** Paired within a round, each arm's two runs averaged, as `frame` against `copy` already was: `copy` against
+  `software` and `frame` against `software`, on the renderer's CPU ms a frame drawn and on the **total**, every process kind read
+  (renderer, GPU, browser, codec) summed. A difference inside the larger of the two arms' A/A spreads is a tie. The GPU process
+  and the codec service are reported apart beside the total.
+
+**What theory predicts** (*theory*, before any run; one frame of 552 × 421, 0.23 MP, at 32 a second; ms of CPU a frame drawn):
+
+| quantity | hardware (`copy`) | software | prediction | refuted if |
+| --- | --- | --- | --- | --- |
+| renderer | the hops' renderer side and the copy's `RGBA` read-back conversion (`docs/decode/hardware.md` §22.1 steps 0, 2, 10b): 0.3–2 ms, **assumed** | dav1d (§22.2: a under 2 ms, b 10–21 ms/MP, so 2.3–6.9 ms) and a plane copy of 1.5 bytes a pixel, 0.1–0.5 ms: 2.4–7.4 ms | software above copy by 0.4–7 ms | software not above copy by more than the A/A spread |
+| GPU process | the decoder's host and the shared image (§22.1 steps 1–3, 8): 0.3–1.5 ms (**assumed**, as §24.2 of that page) | the upload of a CPU plane only: under 0.3 ms | hardware above software | hardware not above software |
+| codec service | the codec's driver calls, not traced: 0.1–1 ms (**assumed**) | idle: dav1d runs in the renderer | hardware above software | software above 0.1 ms a frame (then the codec service decodes for it too) |
+| total | 0.7–4.5 ms | 2.5–7.7 ms | software above hardware by 0 to 7 ms, about 2.5 at the bands' midpoints; theory gives the sign only weakly | the total's paired difference inside the A/A spread is a tie, not a refutation; hardware above software by more than the spread refutes the prediction |
+| renderer, `frame` | the GPU copy (§22.1 10c), no copy in JS | as above | frame below software, by more than copy is | frame not below software |
+| PSS peak growth (Chrome's) | the decoder's buffers live in the codec service and in graphics memory, which `dumpsys meminfo`'s PSS may not show (**assumed**) | dav1d's picture pool and threads in the renderer: 5–30 MiB at this size (**assumed**: 15–40 pictures of 0.35 MB and up to 15 threads' stacks) | software above copy by 5–30 MiB, inside §5.1's 64 MiB line | the difference past 64 MiB either way |
+| late | the chip's time a frame under a period | dav1d's under a period | at most 1 % late in each arm | either arm over 1 % late |
+
+At 32 a second a ms a frame is 32 ms of CPU a second, so the predicted total difference is 0–224 ms a second. A tie on the total and
+software above on the renderer means the hardware decoder moves the work, not removes it, at this size.
+
+**Time** (*derived*): 3 L checks and 18 cines of 90 s a clip, about 30 min a clip with the browser's restarts, 90 min for the three
+clips (was 54); cell M 18 opens of 90 s, about 30 min (was 21). The phone card may run cell C on `uscine_crc1` first and the other two
+clips in a later sitting; each clip's verdict stands alone.
+
+**Commands**: unchanged (`hwclip.sh copies`, `phone.sh costs`); `software` is in every round.
+
 **Dry run, a fresh browser a run** 2026-12-06 after the fix (headless Chromium, 4 cores, software decode with `no-preference`
 standing in for the hardware arm, WebGL on SwiftShader, `uscine_crc1`, 1 round, 10 s cines; rows in
 [`lab/devices/rows/hwclip-dry-2026-12-06-fresh/`](../../lab/devices/rows/hwclip-dry-2026-12-06-fresh/)): `hwclip.sh dry` green. The
@@ -323,7 +362,7 @@ counters run on across loops is **theory**, checked in the dry run). The
 difference with its range and n; inside the A/A spread it is a tie.
 
 **Cell M, the CPU and the memory** (added 2026-12-06, before any run, beside §5.1): E420 looped in the video element for 90 s
-against W drawn as §5.1's frame (the same clip and form, `prefer-hardware`), order E, W, W, E, 3 rounds, a fresh page each open.
+against W drawn as §5.1's frame (the same clip and form, `prefer-hardware`), order E, W, W, E, 3 rounds, a fresh page each open. *Amended 2026-12-07, before any run*: a third arm, **S**, today's path (`prefer-software`, §5.1's copy draw into the same visible canvas), in the order of §5.1's software arm (E, W, S, S, W, E, the first arm rotated a round); the codec service read and the comparisons E − W, S − W and S − E as §5.1 amends them; S's predictions against W are §5.1's software against hardware, and E's against W stand.
 Columns and their reading as §5.1's: the CPU ms a frame shown by process kind and thread, the PSS peak growth and after a forced
 collection; frames shown are `totalVideoFrames` less `droppedVideoFrames` for E, frames drawn for W. Cell P records the same two
 columns per open, without a verdict. The host's readers are `lab/devices/hwclip.py`'s (`Sampler`, built and dry-run with §5.1) and
