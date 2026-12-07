@@ -189,8 +189,15 @@ The same visit and arms on the owner's phone (Galaxy S23, 8 GB, Chrome; its link
 and 8, W 15, 30 and 50 and the A/A, 4 rounds (about 40 min of the phone, from the cloud's 21 s a visit plus the phone's slower
 decode, *derived*); plus W 63 (1 GiB) on `dbts_b1` to read the renderer's memory with the whole series held. Each visit records
 beside the waits the renderer's PSS and RSS by its process id at the end of the scroll and 5 s after `about:blank`, and
-`navigator.deviceMemory`. `lab/window-size/run.mjs` drives a local Chromium only; the phone needs revisit-cost's CDP path
-(`CDP=`, `HOST=`, the store cleared each visit), owed by the row that prepares the next phone round. What only the phone can say:
+`navigator.deviceMemory`. `lab/window-size/run.mjs` drives the phone over DevTools (`CDP=`, `HOST=`, the store cleared each
+visit) and, from 2026-12-07, reads that renderer as this paragraph asks: the visit's renderer is the one whose CPU time grew most
+over the visit (DevTools' `SystemInfo.getProcessInfo`; the runner-up's growth is recorded as the margin), its PSS and, where
+Android prints it, its RSS are its own lines in `dumpsys meminfo`'s "by process" sections (`lab/window-size/meminfo.mjs`, tested
+on both summary formats, AOSP's, not yet an S23's), read after the scroll and 5 s after `about:blank` (a renderer gone by then
+reads null); a failed `adb` call makes the row an `error`. `lab/window-size/adb-dry.py` stands in for `adb` in a dry run, from
+`/proc`. (*Corrected 2026-12-07*, before any phone row. *Was*: "drives a local Chromium only; the phone
+needs revisit-cost's CDP path (`CDP=`, `HOST=`, the store cleared each visit), owed by the row that prepares the next phone
+round"; the first phone path then read the largest `sandboxed_process` line of the whole `dumpsys meminfo`, once.) What only the phone can say:
 the decode's share on its decoder (the 0.15–1.2 s of §1.2), and whether 1 GiB of frames held stays clear of the kills of §1.5.
 
 W 63 holds the whole of `dbts_b1` (852 MB), so nothing slides: a pass says nothing of a window that slides, the case of §1.5's

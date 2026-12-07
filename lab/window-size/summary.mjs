@@ -23,6 +23,10 @@ for (const g of [...new Set(rows.map((r) => r.g))]) {
       `${rs.filter((r) => r.back.held).length}/${rs.length}`, fmt(rs.map((r) => r.back.decode)).padEnd(16),
       fmt(rs.map((r) => r.scroll.stalls)).padEnd(10), fmt(rs.map((r) => r.scroll.stalledMs)).padEnd(20),
       waits.length ? `${Math.round(q(waits, 0.5))} ${Math.round(q(waits, 0.9))}` : "—"].join("  "));
+    const mb = (f) => { const v = rs.map(f).filter((x) => x != null); return v.length ? fmt(v.map((x) => x / 1024)) : "—"; };
+    if (rs.some((r) => r.scrollEnd)) {
+      console.log(`      renderer MB: scroll end PSS ${mb((r) => r.scrollEnd?.pssKb)} RSS ${mb((r) => r.scrollEnd?.rssKb)}; 5 s after about:blank PSS ${mb((r) => r.blank?.pssKb)} RSS ${mb((r) => r.blank?.rssKb)}; gone ${rs.filter((r) => r.blank && r.blank.pssKb === null).length}/${rs.length}`);
+    }
   }
   const aa = of("AA"), w15 = of("15");
   const ratio = (f) => q(aa.map(f), 0.5) / q(w15.map(f), 0.5);

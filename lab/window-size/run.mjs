@@ -2,18 +2,20 @@
 // The protocol: docs/client/evidence/window-size.md §2, the phone's §4.
 //
 //   TREE=. DIR=demo-series SET=dbts_b1 GS=1,8,16 WS=8,15,30,50 RUNS=6 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/window-size/run.mjs
-//   a phone: CDP=http://127.0.0.1:9222 HOST=<this machine's Wi-Fi address>, adb reverse of 8770 + k a G, UDP 4433 + 10 k and 4434 + 10 k open
+//   a phone: CDP=http://127.0.0.1:9222 HOST=<this machine's Wi-Fi address>, adb reverse of 8770 + k a G, UDP 4433 + 10 k and 4434 + 10 k open;
+//     ANDROID_SERIAL=<serial> where adb sees more than one device
 import { execFileSync, spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { byPid } from "./meminfo.mjs";
 
 const env = process.env;
 const CDP = env.CDP, HOST = env.HOST || "127.0.0.1";
 const TREE = path.resolve(env.TREE || "."), DIR = path.resolve(env.DIR || "demo-series"), SET = env.SET || "dbts_b1";
 const GS = (env.GS || "1,8,16").split(","), WS = (env.WS || "8,15,30,50").split(",").map(Number);
 const RUNS = Number(env.RUNS || 6), FIRST = Number(env.FIRST || 0), OUT = env.OUT || "rows.jsonl";
-const WALK_DWELL_MS = 150, SCROLL_DWELL_MS = 100, QUIET_MS = 3000;
+const WALK_DWELL_MS = 150, SCROLL_DWELL_MS = 100, QUIET_MS = 3000, BLANK_MS = 5000;
 /** The reader walks forward to HOME, steps back BACK slices once, returns, then scrolls back to 0. */
 const HOME = 35, BACK = 10;
 const { order } = await import(path.join(TREE, "lab/order.mjs"));
@@ -70,13 +72,22 @@ for (const [k, g] of GS.entries()) {
 }
 
 const phone = CDP && (await chromium.connectOverCDP(CDP));
+const system = phone && (await phone.newBrowserCDPSession());
 
-/** The phone's reading after a visit: the largest renderer's PSS in kB (`dumpsys meminfo`), the battery in °C. */
-function phoneReading() {
-  const adb = (...a) => { try { return execFileSync("adb", ["shell", ...a], { maxBuffer: 1 << 26 }).toString(); } catch { return ""; } };
-  const pss = [...adb("dumpsys", "meminfo").matchAll(/([\d,]+)K: \S*sandboxed_process/g)].map((m) => Number(m[1].replaceAll(",", "")));
-  const celsius = /temperature: (\d+)/.exec(adb("dumpsys", "battery"))?.[1];
-  return { rendererPssKb: pss.length ? Math.max(...pss) : null, celsius: celsius ? Number(celsius) / 10 : null };
+const adb = (...a) => {
+  try {
+    return execFileSync("adb", ["shell", ...a], { maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "pipe"] }).toString();
+  } catch (e) {
+    throw new Error(`adb ${a.join(" ")}: ${String(e.stderr || e.message).trim().split("\n")[0]}`);
+  }
+};
+const celsius = () => Number(/temperature: (\d+)/.exec(adb("dumpsys", "battery"))[1]) / 10;
+const renderersCpu = async () =>
+  new Map((await system.send("SystemInfo.getProcessInfo")).processInfo.filter((p) => p.type === "renderer").map((p) => [p.id, p.cpuTime]));
+/** The visit's renderer: the one whose CPU time grew most since `before`, the fill's decodes being its work; the runner-up shows the margin. */
+function visitRenderer(before, after) {
+  const [first, second] = [...after].map(([pid, s]) => ({ pid, cpuS: Math.round((s - (before.get(pid) ?? 0)) * 10) / 10 })).sort((a, b) => b.cpuS - a.cpuS);
+  return { pid: first.pid, cpuS: first.cpuS, runnerUpCpuS: second?.cpuS ?? null };
 }
 
 /** The view worker's events as the page hears them, on now()'s clock. */
@@ -108,7 +119,8 @@ async function visit(g, w) {
   const S = SERIES[g];
   const browser = phone ? null : await chromium.launch();
   const row = { g: Number(g), w, mb: Math.round((S.frameBytes * w) / 1e6), id: S.id };
-  let page;
+  let page, renderer;
+  const cpuBefore = phone && (await renderersCpu());
   try {
     page = phone ? await phone.contexts()[0].newPage() : await browser.newPage({ viewport: { width: 1024, height: 768 } });
     if (phone) {
@@ -172,10 +184,27 @@ async function visit(g, w) {
     const scroll = r.scroll.map(wait);
     const stalls = scroll.filter((s) => !s.held);
     row.scroll = { steps: scroll.length, stalls: stalls.length, stalledMs: stalls.reduce((a, s) => a + s.total, 0), waits: stalls.map((s) => s.total) };
+    if (phone) {
+      renderer = visitRenderer(cpuBefore, await renderersCpu());
+      row.renderer = renderer;
+      row.scrollEnd = byPid(adb("dumpsys", "meminfo"), renderer.pid);
+      if (row.scrollEnd.pssKb === null) throw new Error(`adb dumpsys meminfo: no PSS line for renderer pid ${renderer.pid}`);
+    }
   } catch (e) {
     row.error = e.message.split("\n")[0];
   } finally {
-    if (phone) Object.assign(row, phoneReading());
+    if (phone) {
+      try {
+        if (renderer) {
+          await page.goto("about:blank");
+          await new Promise((ok) => setTimeout(ok, BLANK_MS));
+          row.blank = byPid(adb("dumpsys", "meminfo"), renderer.pid);
+        }
+        row.celsius = celsius();
+      } catch (e) {
+        row.error ??= e.message.split("\n")[0];
+      }
+    }
     await (phone ? page?.close() : browser.close());
   }
   return row;

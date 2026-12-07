@@ -1,0 +1,16 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 81234567 Realtime: 81234567
+
+Total PSS by process:
+    912,345K: com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 (pid 23456)
+    401,200K: com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 (pid 12345)
+    210,000K: com.android.chrome (pid 1234 / activities)
+     52,000K: com.android.chrome:privileged_process0 (pid 12346)
+
+Total PSS by OOM adjustment:
+  1,120,345K: Foreground
+      912,345K: com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 (pid 23456)
+      999,999K: com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 (pid 12345)
+
+Total PSS by category:
+  1,000,000K: Native
