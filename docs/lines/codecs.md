@@ -34,7 +34,7 @@ measured, and every result names its fixtures.
   *2026-12-07 (the exact frame's decision page, nothing run):* A, C, D and WebCodecs `prefer-hardware` with our painter for every
   movement (W) compared for the owner; W recommended, A if the phone shows W not exact, late or costlier, provisional until protocols
   A and B run ([`../design/us-element-exact.md`](../design/us-element-exact.md) §5). Reviewed 2026-12-07, two blockers: W is more than one word (no software fall-back inside `prefer-hardware`, so devices without AV1
-  hardware would go to dav1d-WASM; `NV12` unread), and D's phone verdict rests on an upper bound; EXACT-SWAP-COMPARE-FIX owed.
+  hardware would go to dav1d-WASM; `NV12` unread), and D's phone verdict rests on an upper bound. Fixed 2026-12-07 in place (`2b08fafe1`): W's code is hardware first with today's software decoder as the fall-back, an `RGBA` read (the S23's frame, refused by `readFrame` today), a probe unit the chip takes (the S23 refuses 16 × 16), `NV12` read or desktops and the iPhone out; D's phone step lies between one and six decodes, undecided until protocol B's cell S; the recommendation stands, its re-review owed.
   *2026-12-06 (ELEMENT-STEP, measured, headless Chromium 158 and Firefox 155, software decode, one synthetic 552 × 420 clip at
   G 1, 8, 16):* `currentTime` steps are frame-exact (0 wrong of 13 752 moves, the frame's start time included); each step
   decodes from the key frame, forward too (derived: forward and back cost alike), so G 16 puts about 1 in 5 steps a refresh
