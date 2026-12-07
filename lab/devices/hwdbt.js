@@ -224,6 +224,35 @@ async function fill(u, config, holdMs, n) {
   return error ? { error, decoded: u.slices.length - left, formats } : { ms, fps: (1000 * u.slices.length) / ms, formats };
 }
 
+/** The energy cell's DBT arm (§24): a slice decoded and drawn every 1/rate s on one decoder for `seconds`; a slice not out when the next is due is late. */
+async function paced(u, config, rate, seconds) {
+  const got = { decoded: 0, late: 0, formats: {} };
+  let fed = 0, error = null;
+  const vd = decoder(config, 0, (f) => { draw(f); got.formats[f.format] = (got.formats[f.format] ?? 0) + 1; f.close(); got.decoded++; },
+    (e) => { error = failure(e); });
+  const t0 = performance.now();
+  for (let k = 0; k < rate * seconds && !error; k++) {
+    await new Promise((r) => setTimeout(r, Math.max(0, t0 + (1000 * k) / rate - performance.now())));
+    if (got.decoded < fed) got.late++;
+    vd.decode(chunk(u.slices[k % u.slices.length], k));
+    fed++;
+  }
+  if (vd.state !== "closed") vd.close();
+  return { ...got, fed, seconds: (performance.now() - t0) / 1000, ...(error && { error }) };
+}
+
+async function pacedMain(units) {
+  const u = units[Number(q.get("size") ?? 0)], arm = q.get("arm"), rate = Number(q.get("pace")), seconds = Number(q.get("seconds"));
+  await warm([u], [arm]);
+  document.querySelector("#status").textContent = `paced: ${u.name}, ${arm}, ${rate} slices a second for ${seconds} s`;
+  const config = { codec: u.codec, codedWidth: u.width, codedHeight: u.height, hardwareAcceleration: arm, optimizeForLatency: true };
+  const row = { run: "hwdbt", kind: "paced", userAgent: navigator.userAgent, name: u.name, arm, rate, startEpochMs: Date.now(), ...(await paced(u, config, rate, seconds)) };
+  await post([{ ...row, endEpochMs: Date.now() }]);
+  say(`paced ${arm} ${u.name}: ${row.decoded} of ${row.fed} decoded, ${row.late} late, formats ${JSON.stringify(row.formats)}${row.error ? `, ${row.error.message}` : ""}`);
+  document.querySelector("#status").textContent = "done";
+  document.body.dataset.done = "1";
+}
+
 async function load() {
   const index = await (await fetch("/lab/devices/hw-dbt-units.json")).json();
   const blob = new Uint8Array(await (await fetch("/lab/devices/hw-dbt-units.bin")).arrayBuffer());
@@ -262,6 +291,7 @@ async function main() {
   if (!gl) throw new Error("no webgl2 context");
   const groups = (q.get("g") ?? "1,8").split(",").map(Number);
   const units = (await load()).filter((u) => groups.includes(u.g));
+  if (q.has("pace")) return pacedMain(units);
   const arms = (q.get("arms") ?? ARMS.join(",")).split(",");
   const h = await hasher();
   const xxh = { hash: (bytes) => h.init().update(bytes).digest() };

@@ -138,6 +138,24 @@ claim(moved.length && still.length && Math.abs(mean(moved) - mean(still) - 1) < 
 const nochain = (await probe([`${sw}~nochain`, sw], "nochain", "8")).rows.filter((r) => r.kind === "round").flatMap((r) => r.rows);
 claim(!chained(nochain.filter((r) => r.arm === `${sw}~nochain`), [0, 1]) && chained(nochain.filter((r) => r.arm === sw), [0, 1]),
   "mutant nochain (a slice's own decode alone as its latency): the chain's check fails on it and holds on the arm it mutates");
+/** The energy cell's paced arm (§24): every slice fed at its time is decoded and drawn when the pace is below the decoder's rate. */
+async function pacedRow(arm, pace, seconds) {
+  for (const f of readdirSync(join(work, "rows"))) rmSync(join(work, "rows", f));
+  const context = await browser.newContext();
+  await context.addCookies([{ name: "t", value: TOKEN, url: `http://127.0.0.1:${port}` }]);
+  const page = await context.newPage();
+  await page.goto(`http://127.0.0.1:${port}/lab/devices/hwdbt.html?pace=${pace}&seconds=${seconds}&arm=${arm}&g=1&size=0`);
+  await page.waitForSelector("body[data-done]", { timeout: (seconds + 120) * 1000 });
+  await context.close();
+  return readdirSync(join(work, "rows")).flatMap((f) => readFileSync(join(work, "rows", f), "utf8").trim().split("\n").map((l) => JSON.parse(l))).find((r) => r.kind === "paced");
+}
+const slow = await pacedRow(sw, 2, 6);
+claim(slow?.fed === 12 && slow.decoded === 12 && slow.late === 0 && slow.formats.I420P10 === 12,
+  `paced software, 2 slices a second for 6 s: ${slow?.decoded} of ${slow?.fed} decoded and drawn, ${slow?.late} late`);
+const fast = await pacedRow(sw, 40, 3);
+claim(fast?.fed === 120 && fast.late > 60, `mutant pace (40 slices a second, above the decoder's rate): ${fast?.late} of ${fast?.fed} fed late`);
+const hw = await pacedRow(ARMS[0], 2, 2);
+claim(hw && (hw.error || hw.decoded > 0), `paced hardware: decodes or records its error (${hw?.error?.name ?? `${hw?.decoded} decoded`})`);
 
 await browser.close();
 rmSync(work, { recursive: true, force: true });
