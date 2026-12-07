@@ -1,8 +1,11 @@
 state: started
 started: 2026-12-07 16:41 UTC
-heartbeat: 2026-12-07 16:41 UTC
+heartbeat: 2026-12-07 16:45 UTC
 by: 6QFLPpea
-outputs: claude/hardware-table (pending)
+outputs: claude/hardware-table 8b882e4a6 (code; §23.4 and the dry run next)
 ## Resume
-Claimed 2026-12-07 16:41 UTC. Next: read docs/decode/hardware.md §23 and lab/devices make_dbt_units.py on claude/hardware-table; amend §23 (dated) before any phone row; add G 8 units and the arm's group handling; dry run; mutants.
+2026-12-07 16:45 UTC: pushed 8b882e4a6 on claude/hardware-table: make_dbt_units.py writes G 1 and G 8 unit sets (G 8 one encoder run a group, each unit decoded back by dav1d, a sequence header on each key only); hwdbt.js chunks key/delta, latency `output` = the group's `own` from its key through the slice, fills dealt a group a decoder, `?g=` filter, mutant `nochain`; hwdbt.test.mjs claims for G 8.
+Next: build tools (BUILD=ingest/.build ingest/tools.sh), data (PYTHON=python3 lab/av1/fetch_data.sh dbts_b1), then
+  python3 lab/devices/make_dbt_units.py ingest/.build lab/av1/data/dbts_b1 --slices 12 && node lab/devices/hwdbt.test.mjs --rounds 2 --out docs/decode/hardware-dbt/g8-2026-12-07
+then write §23.4 of docs/decode/hardware.md (theory before the phone row) and the results.
 ## Result
