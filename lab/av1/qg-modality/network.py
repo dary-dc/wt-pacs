@@ -64,7 +64,7 @@ def visit(series, form, key, pem, sha, seed):
                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             assert "READY" in relay.stdout.readline()
         time.sleep(0.3)
-        r = subprocess.run(["taskset", "-c", CLIENT_CORES, ROOT / "lab/target/release/cold_fill", "--arm", "webtransport",
+        r = subprocess.run(["taskset", "-c", CLIENT_CORES, ROOT / "target/release/cold_fill", "--arm", "webtransport",
                             "--url", f"https://127.0.0.1:{port}/", "--cert-sha256", sha, "--bundle", series],
                            capture_output=True, text=True, timeout=600)
         got = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else {"error": r.stderr.strip()[-300:]}
