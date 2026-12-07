@@ -8,6 +8,23 @@
 
 rounds in which the unit took longer than y8-full: y8-full-again: decode 4/6, copy 5/6, upload 5/6, paint 3/6, draw 4/6; y8-limited: decode 3/6, copy 4/6, upload 4/6, paint 5/6, draw 4/6; y10-limited: decode 6/6, copy 6/6, upload 6/6, paint 2/6, draw 4/6
 
+paired by round against y8-full, ms a frame; 'shown' = outside the A/A's paired range in every round:
+- decode y8-full-again: -0.004 +0.160 +0.146 +0.033 -0.103 +0.343; outside 0 above, 0 below; not shown
+- decode y8-limited: +0.394 -0.016 +0.432 -0.014 -0.275 +0.106; outside 2 above, 1 below; not shown
+- decode y10-limited: +0.472 +0.313 +0.506 +0.003 +0.028 +0.065; outside 2 above, 0 below; not shown
+- copy y8-full-again: +0.030 +0.026 +0.006 -0.022 +0.012 +0.061; outside 0 above, 0 below; not shown
+- copy y8-limited: +0.110 -0.012 +0.086 +0.000 -0.014 +0.043; outside 2 above, 0 below; not shown
+- copy y10-limited: +0.227 +0.209 +0.258 +0.166 +0.195 +0.179; outside 6 above, 0 below; shown
+- upload y8-full-again: +0.003 +0.001 +0.003 -0.003 +0.000 +0.016; outside 0 above, 0 below; not shown
+- upload y8-limited: +0.045 -0.009 +0.035 +0.002 -0.007 +0.012; outside 2 above, 2 below; not shown
+- upload y10-limited: +0.045 +0.021 +0.064 +0.028 +0.028 +0.025; outside 6 above, 0 below; shown
+- paint y8-full-again: -0.200 +0.146 +0.121 -0.097 -0.013 +0.083; outside 0 above, 0 below; not shown
+- paint y8-limited: +0.810 +1.054 +0.826 +0.032 -0.142 +0.443; outside 4 above, 0 below; not shown
+- paint y10-limited: +0.233 -0.071 +0.687 -0.109 -0.090 -0.306; outside 2 above, 1 below; not shown
+- draw y8-full-again: +0.089 +0.060 -0.012 -0.008 +0.032 +0.222; outside 0 above, 0 below; not shown
+- draw y8-limited: +0.449 -0.005 +0.299 +0.019 -0.073 +0.176; outside 2 above, 1 below; not shown
+- draw y10-limited: +0.127 +0.023 +0.215 -0.055 +0.040 -0.007; outside 0 above, 1 below; not shown
+
 against y8-full, median of the rounds (A/A first): y8-full-again: decode +0.045, copy +0.013, upload -0.001, paint -0.037, draw +0.038; y8-limited: decode +0.213, copy +0.038, upload +0.012, paint +0.676, draw +0.157; y10-limited: decode +0.320, copy +0.203, upload +0.035, paint +0.094, draw +0.044
 
 | ramp form | path | round | format | distinct levels | levels off (level -> shown) |
@@ -46,6 +63,23 @@ against y8-full, median of the rounds (A/A first): y8-full-again: decode +0.045,
 | y10-limited | BGRX | 929568 | 2.674 (2.554-3.292) | 2.111 (1.875-2.853) | 0.000 (0.000-0.000) | 0.000 (0.000-0.000) | 1.053 (0.986-1.279) |
 
 rounds in which the unit took longer than y8-full: y8-full-again: decode 3/6, copy 2/6, upload 0/6, paint 0/6, draw 2/6; y8-limited: decode 0/6, copy 3/6, upload 0/6, paint 0/6, draw 2/6; y10-limited: decode 4/6, copy 4/6, upload 0/6, paint 0/6, draw 4/6
+
+paired by round against y8-full, ms a frame; 'shown' = outside the A/A's paired range in every round:
+- decode y8-full-again: -0.191 -0.031 +0.054 +0.004 +0.073 -0.263; outside 0 above, 0 below; not shown
+- decode y8-limited: -0.638 -0.157 -0.036 -0.143 -0.351 -0.208; outside 0 above, 2 below; not shown
+- decode y10-limited: -0.106 +0.944 +0.317 +0.193 +0.493 -0.075; outside 4 above, 0 below; not shown
+- copy y8-full-again: -0.155 +0.224 +0.036 -0.165 -0.028 -0.233; outside 0 above, 0 below; not shown
+- copy y8-limited: +0.151 -0.101 +0.155 -0.111 -0.044 +0.103; outside 0 above, 0 below; not shown
+- copy y10-limited: +0.227 +0.993 +0.159 -0.174 +0.345 -0.048; outside 3 above, 0 below; not shown
+- upload y8-full-again: +0.000 +0.000 +0.000 +0.000 +0.000 +0.000; outside 0 above, 0 below; not shown
+- upload y8-limited: +0.000 +0.000 +0.000 +0.000 +0.000 +0.000; outside 0 above, 0 below; not shown
+- upload y10-limited: +0.000 +0.000 +0.000 +0.000 +0.000 +0.000; outside 0 above, 0 below; not shown
+- paint y8-full-again: +0.000 +0.000 +0.000 +0.000 +0.000 +0.000; outside 0 above, 0 below; not shown
+- paint y8-limited: +0.000 +0.000 +0.000 +0.000 +0.000 +0.000; outside 0 above, 0 below; not shown
+- paint y10-limited: +0.000 +0.000 +0.000 +0.000 +0.000 +0.000; outside 0 above, 0 below; not shown
+- draw y8-full-again: -0.171 +0.037 -0.001 -0.033 +0.003 -0.122; outside 0 above, 0 below; not shown
+- draw y8-limited: -0.264 -0.034 +0.105 -0.030 -0.030 +0.110; outside 2 above, 1 below; not shown
+- draw y10-limited: -0.244 +0.370 +0.111 -0.031 +0.196 +0.087; outside 4 above, 1 below; not shown
 
 against y8-full, median of the rounds (A/A first): y8-full-again: decode +0.025, copy -0.080, upload +0.000, paint +0.000, draw -0.024; y8-limited: decode -0.150, copy +0.006, upload +0.000, paint +0.000, draw +0.037; y10-limited: decode +0.299, copy +0.150, upload +0.000, paint +0.000, draw +0.099
 

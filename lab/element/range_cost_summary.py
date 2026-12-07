@@ -43,6 +43,16 @@ for path in sorted(glob.glob(f"{sys.argv[1]}/*.jsonl")):
             paired[unit]["of"] = len(pairs)
     print("\nrounds in which the unit took longer than y8-full: " + "; ".join(
         f"{u}: " + ", ".join(f"{p} {v[p]}/{v['of']}" for p in PATHS) for u, v in paired.items()))
+    means = {(r["unit"], r["round"]): {p: statistics.mean(x[p] for x in r["rows"]) for p in PATHS} for r in cost if "rows" in r}
+    rounds = sorted({k[1] for k in means})
+    print("\npaired by round against y8-full, ms a frame; 'shown' = outside the A/A's paired range in every round:")
+    for p in PATHS:
+        aa = [means[("y8-full-again", r)][p] - means[("y8-full", r)][p] for r in rounds]
+        for unit in UNITS[1:]:
+            d = [means[(unit, r)][p] - means[("y8-full", r)][p] for r in rounds]
+            out = sum(x > max(aa) for x in d), sum(x < min(aa) for x in d)
+            verdict = "shown" if len(rounds) in out and unit != "y8-full-again" else "not shown"
+            print(f"- {p} {unit}: " + " ".join(f"{x:+.3f}" for x in d) + f"; outside {out[0]} above, {out[1]} below; {verdict}")
     base = per.get("y8-full")
     if base:
         print("\nagainst y8-full, median of the rounds (A/A first): " + "; ".join(
