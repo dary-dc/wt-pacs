@@ -1,0 +1,1 @@
+{"round": 0, "form": "lte", "set": "dbts_a1", "cell": "dbts_a1-q8-g1-400", "aa": false, "prev": null, "bytes": 4657899, "arm": "webtransport", "stream_window": 6291456, "connection_window": 15728640, "frames": 56, "identical": 56, "first_ms": 198.2, "last_ms": 985.14, "relay_p99": 0.22, "void": false}
