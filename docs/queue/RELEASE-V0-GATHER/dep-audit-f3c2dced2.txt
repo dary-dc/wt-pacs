@@ -1,0 +1,19 @@
+SHIPPED Cargo.lock: serde_json 1.0.151 RUSTSEC-2026-0650 (Parsing Value from untrusted input can overflow stack); fixed in >=1.0.157
+SHIPPED Cargo.lock: serde_json 1.0.151 RUSTSEC-2026-0649 (Deserializing RawValue from Map skips JSON validation); fixed in >=1.0.157
+lab lab/Cargo.lock: serde_json 1.0.151 RUSTSEC-2026-0650 (Parsing Value from untrusted input can overflow stack); fixed in >=1.0.157
+lab lab/Cargo.lock: serde_json 1.0.151 RUSTSEC-2026-0649 (Deserializing RawValue from Map skips JSON validation); fixed in >=1.0.157
+lab lab/metadata-store/update-link/Cargo.lock: quinn-udp 0.5.15 RUSTSEC-2026-0538 (Receive loop can spin after a truncated datagram); fixed in >=0.5.16, <0.6.0, >=0.6.3
+lab lab/metadata-store/update-link/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0348 (Brotli certificate decompression can allocate up to 1 GiB before authentication); fixed in >=0.23.46
+lab lab/metadata-store/update-link/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0346 (`Debug` impls for client session values expose TLS secrets); fixed in >=0.23.46
+lab lab/metadata-store/update-link/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0347 (Buffered application data sent to outer server after ECH rejection); fixed in >=0.23.46
+lab lab/metadata-store/update-link/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0349 (Unauthenticated ServerHello can downgrade later connections to classical key exchange); fixed in >=0.23.46
+lab lab/metadata-store/update-link/Cargo.lock: rustls-webpki 0.103.15 RUSTSEC-2026-0382 (Certificate verification may accept distrusted intermediates); fixed in >=0.103.16, <0.104.0-alpha.1, >=0.104.0-alpha.8
+lab lab/metadata-store/update-link/Cargo.lock: tokio 1.53.1 RUSTSEC-2026-0386 (`AsyncFd::new` and related constructors violate I/O safety); fixed in >=1.51.6, <1.52.0, >=1.53.3
+lab lab/other-clients/h3/Cargo.lock: quinn-udp 0.5.15 RUSTSEC-2026-0538 (Receive loop can spin after a truncated datagram); fixed in >=0.5.16, <0.6.0, >=0.6.3
+lab lab/other-clients/h3/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0348 (Brotli certificate decompression can allocate up to 1 GiB before authentication); fixed in >=0.23.46
+lab lab/other-clients/h3/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0346 (`Debug` impls for client session values expose TLS secrets); fixed in >=0.23.46
+lab lab/other-clients/h3/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0347 (Buffered application data sent to outer server after ECH rejection); fixed in >=0.23.46
+lab lab/other-clients/h3/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0349 (Unauthenticated ServerHello can downgrade later connections to classical key exchange); fixed in >=0.23.46
+lab lab/other-clients/h3/Cargo.lock: rustls-webpki 0.103.15 RUSTSEC-2026-0382 (Certificate verification may accept distrusted intermediates); fixed in >=0.103.16, <0.104.0-alpha.1, >=0.104.0-alpha.8
+lab lab/other-clients/h3/Cargo.lock: tokio 1.53.1 RUSTSEC-2026-0386 (`AsyncFd::new` and related constructors violate I/O safety); fixed in >=1.51.6, <1.52.0, >=1.53.3
+exit 1

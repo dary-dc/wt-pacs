@@ -1,0 +1,6 @@
+R1 the fix reverted (dial as given) -> KILLED ['result:']
+R2 always the loopback -> KILLED ['result:']
+R3 the loopback at port 0 -> KILLED ['result:']
+R4 the condition inverted -> KILLED ['result:']
+R5 v4 loopback as the v6 one (families swapped) -> KILLED ['result:']
+R6 v6 loopback written v4 -> SURVIVED []

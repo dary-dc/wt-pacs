@@ -1,0 +1,7 @@
+outage R1: the timer never cleared                   KILLED ['FAIL a lost fill frame is wanted again after each loss, never withheld: one want after the pause, not one a fr']
+exact-failed-blocked: the gate removed               KILLED ['FAIL a frame checked false is withheld, never painted: the slice clears as it arrives']
+merge: a failed check withheld without its flag      KILLED ['FAIL a frame checked false is withheld, never painted: Expected values to be strictly deep-equal:']
+merge: a lost frame withheld (parent rule)           KILLED ['FAIL a lost fill frame is wanted again after each loss, never withheld: none withheld after loss 1', 'FAIL a lost frame out of the want is not asked again: wanted again near it (1,2,6,7,5,1)']
+group-hold-loss: the parent line (downloader.test, not its test) SURVIVED
+group-hold-loss: the parent line (window.test)       KILLED []
+group-hold-loss m1: order.has(d.next + 1) (expected to survive) SURVIVED []

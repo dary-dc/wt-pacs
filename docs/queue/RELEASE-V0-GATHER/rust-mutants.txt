@@ -1,0 +1,3 @@
+merge: the probe ALPN only under --raw-quic          KILLED ['result:']
+merge: the native ALPN always (native-off undone)    KILLED ['result:']
+merge: the probe ALPN never offered                  KILLED ['result:']
