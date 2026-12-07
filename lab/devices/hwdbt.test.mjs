@@ -112,17 +112,29 @@ claim(vsView.length && vsView.every((v) => Math.abs(v.meanSigned) < 0.15 && v.la
 claim(decodes.filter((r) => r.arm === ARMS[0]).every((r) => r.error || r.output >= 0 || r.fps > 0),
   "hardware: each run either decodes or records its error, and the runs go on");
 
+const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
 /** A mutant as an arm interleaved with the arm it mutates; the paired difference must sit near what it put. */
 const fixed = (await probe([`${sw}~fixed`, sw], "fixed"));
 const own = fixed.summary.paired.filter((p) => p.quantity === "own");
 claim(own.length === 4 && own.every((p) => Math.abs(p.median - 20) < 10),
   `mutant fixed (20 ms held in every output): each unit's own moves ${own.map((p) => p.median.toFixed(1)).join(", ")} ms`);
-// At G 8 a slice pays the hold once a unit its group needs through it: 20 ms times its position plus one, the run's median over slices 1 on.
-const units8 = (k) => 20 * (position(k) + 1);
-const wantG8 = [...Array(slices - 1).keys()].map((k) => units8(k + 1)).sort((x, y) => x - y)[(slices - 2) >> 1];
-const out = fixed.summary.paired.filter((p) => p.quantity === "output");
-claim(out.length === 4 && out.every((p) => Math.abs(p.median - (G8.includes(p.size) ? wantG8 : 20)) < 10),
-  `mutant fixed: a slice's latency moves ${out.map((p) => p.median.toFixed(1)).join(", ")} ms, 20 at G 1 and ${wantG8} at G 8 (each unit through it)`);
+const out = fixed.summary.paired.filter((p) => p.quantity === "output" && !G8.includes(p.size));
+claim(out.length === 2 && out.every((p) => Math.abs(p.median - 20) < 10),
+  `mutant fixed: a slice's latency at G 1 moves ${out.map((p) => p.median.toFixed(1)).join(", ")} ms`);
+// At G 8 a slice pays the hold once a unit of its group through it: its move over its position plus one is the 20 ms put.
+// (A median of the runs' sums is not the sum of their medians: the base chain grows with position too.)
+const perUnit = (size) => {
+  const lat = fixed.rows.filter((r) => r.kind === "round").flatMap((r) => r.rows).filter((r) => r.kind === "latency" && !r.error && !r.first && r.size === size);
+  const cells = Object.groupBy(lat, (r) => `${r.round}|${r.slice}`);
+  const slope = Object.values(cells).map((rs) => {
+    const m = (arm) => mean(rs.filter((r) => r.arm === arm).map((r) => r.output));
+    return (m(`${sw}~fixed`) - m(sw)) / (position(rs[0].slice) + 1);
+  }).sort((x, y) => x - y);
+  return slope[slope.length >> 1];
+};
+const slopes = G8.map(perUnit);
+claim(slopes.every((v) => Math.abs(v - 20) < 10),
+  `mutant fixed: at G 8 a slice's latency moves ${slopes.map((v) => v.toFixed(1)).join(", ")} ms a unit of its group through it (20 put)`);
 // A rate is its slowest stage's: 20 ms held on the page thread caps a fill at 50 frames a second, and moves only a fill above it.
 const fills = fixed.rows.filter((r) => r.kind === "round").flatMap((r) => r.rows).filter((r) => r.arm === `${sw}~fixed` && r.fps);
 const capped = fixed.summary.paired.filter((p) => p.quantity.startsWith("fill") && fixed.summary.summary[sw][p.size][p.quantity].median > 55);
@@ -131,7 +143,6 @@ claim(fills.length && fills.every((r) => r.fps < 55) && capped.length && capped.
 const grey = (await probe([`${sw}~grey`, sw], "grey")).summary.depth;
 const shift = (arm) => grey.filter((d) => d.arm === arm).map((d) => d.windows.wide.vsExact.meanSigned);
 const [moved, still] = [shift(`${sw}~grey`), shift(sw)];
-const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
 claim(moved.length && still.length && Math.abs(mean(moved) - mean(still) - 1) < 0.5,
   `mutant grey (one grey added after the window): the wide window's mean Δ against the exact slice moves ${(mean(moved) - mean(still)).toFixed(2)}`);
 
