@@ -2,7 +2,7 @@ state: done
 started: 2026-12-07 00:13 UTC
 heartbeat: 2026-12-07 00:23 UTC
 by: Nqw7NY7R
-outputs: findings in this file; DBT-HW-TRY-FIX and DBT-HW-TRY-FIX-REVIEW appended to docs/queue-2026-11-30.md (PHONE-ROUND-PREP now waits on the fix's review); claude/hardware-table docs/lines/codecs.md (one sentence: reviewed, one blocker). Nothing merged, no PR (the row names none).
+outputs: findings in this file; DBT-HW-TRY-FIX and DBT-HW-TRY-FIX-REVIEW appended to docs/queue-2026-11-30.md (PHONE-ROUND-PREP now waits on the fix's review); claude/hardware-table 44aef9814 docs/lines/codecs.md (one sentence: reviewed, one blocker). Nothing merged, no PR (the row names none).
 ## Resume
 Done 2026-12-07 00:23 UTC. Nothing to resume. Next: DBT-HW-TRY-FIX (B1, m1-m3), then DBT-HW-TRY-FIX-REVIEW.
 ## Result
