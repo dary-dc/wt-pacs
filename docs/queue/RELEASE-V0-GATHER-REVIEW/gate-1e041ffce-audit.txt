@@ -1,0 +1,55 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+
+== repo: comment budget
+comment budget ok
+   (0 s)
+
+== repo: every doc link, anchor, backticked path and cited archive tag resolves, the docs/ pages' links included
+checked 404 files, 4475 links, 5094 backticked paths (345 named beside their commit or removal); 0 unresolved
+   (2 s)
+OK
+   (0 s)
+
+== repo: no personal path in a tracked file
+no personal path
+   (0 s)
+
+== quinn: the GSO patch of the default build still applies to crates.io quinn
+quinn 0.11.11: mtu-gso applies
+   (0 s)
+
+== lab: each closed arm's patch still applies to server/
+arms apply
+   (0 s)
+
+== deploy: the server's seccomp profile is Docker's pinned default plus io_uring, nothing else
+seccomp-uring.json: default profile + io_uring, current
+   (0 s)
+
+== deploy: the server's THIRD_PARTY_NOTICES, written again from Cargo.lock, is the one committed
+deploy/THIRD_PARTY_NOTICES is current: 164 crates, 120 distinct licence texts
+   (1 s)
+
+== deploy: no known vulnerability in a shipped dependency, the patched crates audited as their crates.io originals; the lab's and the build tools' reported; lab/Cargo.lock names no crate at a version Cargo.lock lacks
+SHIPPED Cargo.lock: serde_json 1.0.151 RUSTSEC-2026-0650 (Parsing Value from untrusted input can overflow stack); fixed in >=1.0.157
+SHIPPED Cargo.lock: serde_json 1.0.151 RUSTSEC-2026-0649 (Deserializing RawValue from Map skips JSON validation); fixed in >=1.0.157
+lab lab/Cargo.lock: serde_json 1.0.151 RUSTSEC-2026-0650 (Parsing Value from untrusted input can overflow stack); fixed in >=1.0.157
+lab lab/Cargo.lock: serde_json 1.0.151 RUSTSEC-2026-0649 (Deserializing RawValue from Map skips JSON validation); fixed in >=1.0.157
+lab lab/metadata-store/update-link/Cargo.lock: quinn-udp 0.5.15 RUSTSEC-2026-0538 (Receive loop can spin after a truncated datagram); fixed in >=0.5.16, <0.6.0, >=0.6.3
+lab lab/metadata-store/update-link/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0348 (Brotli certificate decompression can allocate up to 1 GiB before authentication); fixed in >=0.23.46
+lab lab/metadata-store/update-link/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0346 (`Debug` impls for client session values expose TLS secrets); fixed in >=0.23.46
+lab lab/metadata-store/update-link/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0347 (Buffered application data sent to outer server after ECH rejection); fixed in >=0.23.46
+lab lab/metadata-store/update-link/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0349 (Unauthenticated ServerHello can downgrade later connections to classical key exchange); fixed in >=0.23.46
+lab lab/metadata-store/update-link/Cargo.lock: rustls-webpki 0.103.15 RUSTSEC-2026-0382 (Certificate verification may accept distrusted intermediates); fixed in >=0.103.16, <0.104.0-alpha.1, >=0.104.0-alpha.8
+lab lab/metadata-store/update-link/Cargo.lock: tokio 1.53.1 RUSTSEC-2026-0386 (`AsyncFd::new` and related constructors violate I/O safety); fixed in >=1.51.6, <1.52.0, >=1.53.3
+lab lab/other-clients/h3/Cargo.lock: quinn-udp 0.5.15 RUSTSEC-2026-0538 (Receive loop can spin after a truncated datagram); fixed in >=0.5.16, <0.6.0, >=0.6.3
+lab lab/other-clients/h3/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0348 (Brotli certificate decompression can allocate up to 1 GiB before authentication); fixed in >=0.23.46
+lab lab/other-clients/h3/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0346 (`Debug` impls for client session values expose TLS secrets); fixed in >=0.23.46
+lab lab/other-clients/h3/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0347 (Buffered application data sent to outer server after ECH rejection); fixed in >=0.23.46
+lab lab/other-clients/h3/Cargo.lock: rustls 0.23.45 RUSTSEC-2026-0349 (Unauthenticated ServerHello can downgrade later connections to classical key exchange); fixed in >=0.23.46
+lab lab/other-clients/h3/Cargo.lock: rustls-webpki 0.103.15 RUSTSEC-2026-0382 (Certificate verification may accept distrusted intermediates); fixed in >=0.103.16, <0.104.0-alpha.1, >=0.104.0-alpha.8
+lab lab/other-clients/h3/Cargo.lock: tokio 1.53.1 RUSTSEC-2026-0386 (`AsyncFd::new` and related constructors violate I/O safety); fixed in >=1.51.6, <1.52.0, >=1.53.3
+
+GATE FAILED: .venv/bin/python scripts/dep_audit.py
+exit 1
