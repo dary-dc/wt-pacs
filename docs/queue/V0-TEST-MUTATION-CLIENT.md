@@ -2,7 +2,7 @@
 
 state: started
 by: promo-V0-TEST-MUTATION-CLIENT
-heartbeat: 2026-12-07 23:44 UTC
+heartbeat: 2026-12-07 23:43 UTC (run ended; scratch worktree removed)
 
 Scope: the tests origin/claude/release-v0 adds or changes in `client/` and `scripts/` over origin/main
 (release-v0 at the fetch of 23:40 UTC), mutated in a scratch worktree. Read-only on product code.
@@ -39,6 +39,15 @@ Nothing in the repo invokes it except `scripts/gate.sh:85`, which runs it as a c
 place of its failing exit -> every gate stays green, and the gate step is also skipped wholesale where
 `cargo audit` is absent. Verified: `grep -rl dep_audit` finds only gate.sh. Not executed.
 
+### F4 (minor) scripts/demo-series.sh:89-95 — the new pair-check removal loop has no test
+release-v0 adds `until refused=$(node scripts/pair-check.mjs "$OUT"); do ... rm -f "$OUT/$id.sbnd" ...; done`.
+`scripts/demo-series_test.sh` (unchanged by release-v0) calls only `demo-series.sh --plan` (its line 22), and plan
+mode branches off at `demo-series.sh:44`, before line 89. `scripts/pair-check.test.mjs` tests `refusals()` only, not
+the loop that acts on its output. Mutants that survive every test: delete the loop; `rm -f` of the wrong file (e.g.
+only the `.sbnd`, leaving a metadata file the list still offers); parse `why` as the id. Failure they hide: a refused
+pair still served by the demo, or a refused view's metadata left listed. Verified by trace (test line 22, script
+lines 17/44/89); not executed (needs node).
+
 ## Mutants prepared for the JavaScript tests (not run: no node)
 
 dial-link.js (test: client/viewer/dial-link.test.mjs): port <= 65535 -> 99999; bitsStored <= 16 -> 32;
@@ -54,6 +63,8 @@ Harness: for each `file|test|perl-substitution`, apply, `node --test <test>`, re
 test exits 0. Check the unmutated test passes first.
 
 ## Resume
+
+This run ended at 23:43 UTC on the deadline; state stays started because the JavaScript half is unmutated.
 
 Unread / unmutated, all needing node: client/viewer/{dial-link,fullscreen,list,screen,touch,strip,visit-report}.test.mjs,
 client/view/{clock,controller,view,window}.test.mjs, scripts/pair-check.test.mjs, and the gate's new
