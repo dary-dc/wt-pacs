@@ -1137,7 +1137,7 @@ level picture may be shown before the frame (D+L★), and in what words. Whether
 ([`design/delivery.md`](design/delivery.md) §1, `?delivery=level`), what could the same machinery serve beyond the
 half-size preview: large DBT and other large frames, a zoom into a region, the owner's 2026-10-10 rule (above 12 bits,
 the fitting resolution plus tiles, [`adr/resolution-fitting-for-large-frames.md`](adr/resolution-fitting-for-large-frames.md) §8)?
-And what would a removal cost that work? Sources [S3], [S5]–[S7], read 2026-12-07, quoted verbatim; code read at `main`
+And what would a removal cost that work? Sources [S3], [S5]–[S10], read 2026-12-07, quoted verbatim; code read at `main`
 `ab2cc0fb0`.*
 
 **What exists today** (read from the code):
@@ -1153,19 +1153,32 @@ And what would a removal cost that work? Sources [S3], [S5]–[S7], read 2026-12
 | painter | one texture a frame, whatever its size (`paint/paint-worker.js`) | nothing; a region needs a tile placed at its offset in the frame's texture (*theory*) |
 
 So **the level path is Layout 1's band axis with one tile and one band boundary**; the tile axis does not exist anywhere.
-Its product code is about 270 changed lines (decoder 13, downloader 34, controller 69, store 13, `pair.js` 23,
-`viewer.js` 44, `screen.js` 3, `level-series.mjs` 70; *measured*, `git diff --stat` of PR 474's merge `2a0d571bb`, tests
-and lab tools not counted).
+Its product code is about 285 changed lines (decoder 13, `htj2k.js` 15, downloader 34, controller 69, store 13, `pair.js` 23,
+`viewer.js` 44, `screen.js` 3, `index.html` 1, `level-series.mjs` 70; 293 with `server/dev-server.py`'s 8; *measured*,
+`git diff --stat` of PR 474's merge `2a0d571bb`, tests, docs and lab tools not counted). *Corrected 2026-12-07 (review):
+was "about 270", which left out `htj2k.js`, `index.html` and the dev server.*
 
-**What a zoom could save** (*derived*, on the assumption that a frame's level-0 bytes spread evenly over its area,
-which a breast image with background does not meet). `dbts_b1`, 2560 × 3328, at 1:1 on an upright phone canvas
-1080 × 2100 device pixels: the view covers 0.27 of the frame. With 256 × 256 regions at level 0 (10 × 13 of them), a
-window touches 5–6 × 9–10, 45–60 of 130, so 0.35–0.46 of the level-0 increment. After a level-1 fit (0.27 of the frame's
-bytes already held) the zoom fetches 0.73 × (0.35–0.46) = **0.25–0.34 of the frame**, against **0.73** for the whole rest.
-The decode saving is *unverified*: spliced precincts still run the inverse wavelet over every row; separate tile
-codestreams decode only the tiles asked. So the zoom fetches about a third of the frame instead of three quarters, on
-this phone and on a desktop canvas alike (1920 × 1080, 0.24 of the frame); the gain grows with the frame, so the large raw
-projections and FFDM For Processing (up to 3328 × 4096, ADR §8.1) are where it pays, and none of those is a target today.
+**What a zoom could save, by layout** (*derived*, on the assumption that a frame's level-0 bytes spread evenly over its
+area, which a breast image with background does not meet). §Predictions P5 and P6 already pre-registered this quantity
+per arm, from §Theory 3–6, on §Theory 3's 1080 × 2400 phone; they stand, and the figures below only restate them for
+`dbts_b1`, 2560 × 3328, at 1:1 on 1080 × 2100, the canvas `levelOn`'s test uses (`viewer/pair.test.mjs`: 2 400 less the
+browser's bars). After a level-1 fit, 0.27 of the frame's bytes are held; the whole rest is **0.73** (arm **L**). What a
+zoom fetches of the level-0 increment depends on the region a store can hand out:
+
+| layout | regions on `dbts_b1` | a 1080 × 2100 window touches | share of the increment | share of the frame | P5's prediction (1080 × 2400) |
+| --- | --- | --- | --- | --- | --- |
+| **L**, today's level path | one, the whole rest | all | 1 | 0.73 | 70–76 % |
+| **T3**, Layout 1 as proposed (ADR §8.8: three strips of 1 120 rows, the last 1 088) | 3 strips | 2 at about a fifth of the positions, else 3 | 0.66–1.0, most often 1 | 0.48–0.73 | 35–75 % |
+| **T9**, a 3 × 3 grid | 9 | 2–3 columns × 2–3 rows | 0.44–1.0, most often 0.67 | 0.32–0.73 | 20–50 % |
+| **P**, precincts in one codestream, or any 256 × 256 grid | 10 × 13 | 45–60 | 0.35–0.46 | 0.25–0.34 | 10–35 % |
+
+So **about a third of the frame needs arm P's precincts or a grid of about 256 samples**; Layout 1's three strips, the
+only tiled store proposed, fetch about half to all of the rest, and on 1080 × 2400 always all of it (2 400 rows span more
+than two strips; the ADR §8.8 table's "3.29 everywhere" is the same fact). The decode saving is *unverified*: spliced
+precincts still run the inverse wavelet over every row; separate tile codestreams decode only the tiles asked (P7). The
+gain grows with the frame, so the large raw projections and FFDM For Processing (up to 3328 × 4096, ADR §8.1) are where
+it pays, and none of those is a target today. *Corrected 2026-12-07 (review): was "the zoom fetches about a third of
+the frame instead of three quarters", stated for the tile path below, whose Layout 1 cannot give it.*
 
 **Prior art, quoted.**
 
@@ -1192,17 +1205,25 @@ projections and FFDM For Processing (up to 3328 × 4096, ADR §8.1) are where it
 Every one of these keeps levels and tiles as **addressable units the server hands out whole**, as Layout 1 does; none
 asks the server to cut a codestream at request time but JPIP.
 
+* **Viewers.** OpenSeadragon, "An open-source, web-based viewer for high-resolution zoomable images, implemented in pure
+  JavaScript, for desktop and mobile" [S8], reads tile pyramids such as DZI, whose example declares `TileSize="256"` [S9]:
+  levels and 256-sample tiles fetched as files, the grid of arm P's scale. Cornerstone3D's progressive loader, for a
+  DICOM stack, "can load a smaller or lossy image" first [S10]: a level, not a region. Read only at these pages; how
+  either picks its tiles or levels is not read here.
+
 **What a tile path would need**, beyond what the level path already has: a version-2 bundle with Layout 1 and an ingest
 that re-encodes the series in tiles (a tile cannot be cut from today's whole-frame codestream, target.md §Migration);
 the controller asking the tiles in view on a zoom; the painter placing a tile in the frame's texture; a digest per tile
-(target.md); and a measurement, since the zoom's gain above rests on an evenness assumption. HTJ2K-VERDICT's owed
-runs A1 and P1–P3 (§Verdict above) still stand first.
+(target.md); a grid finer than three strips, or precincts, if the zoom is to fetch a third (a store choice the ADR's
+§8.8 left at three strips, a 2D grid only after TILEGRID); and a measurement, since every zoom figure above rests on an
+evenness assumption. §Verdict's owed runs A1 and P1–P3 still stand first.
 
 **What removing the level path would cost such work** (*derived* from the table): the decoder's `decodeLevel`, the
 downloader's join, the replace-by-entry rule, the fit rule, and the ingest's exactness check of a prefix at its level,
-about 270 lines with their tests, all of which Layout 1 would rebuild in a more general form (bands × tiles). Nothing in
-the tile axis is lost, because none exists. So a removal costs a later tile path its first half, small in lines and
-already measured exact; the larger work, the tiled store and the region decode, is owed either way. If the level path
+about 285 product lines with their tests, all of which Layout 1 would rebuild in a more general form (bands × tiles).
+Nothing in the tile axis is lost, because none exists. So a removal costs a later tile path its first half, small in
+lines and already measured exact; the larger work, the tiled store and the region decode, is owed either way, and a zoom
+that fetches a third of the frame needs more than Layout 1 as proposed: precincts or a finer grid. If the level path
 goes, its commit names this section so a tile path restores it from history.
 
 **Scope.** The fixtures are the three timed DBT volumes of §Verdict, only `dbts_b1` with a level to gain on an upright
@@ -1225,6 +1246,10 @@ Read 2026-11-09; quotations are verbatim, with the PDF's symbols restored where 
 * **[S5]** DICOM PS3.18 2026e, *Web Services*, dicom.nema.org (`current`), §8.3.5.1.3, §8.7.3.3.2, §8.7.4, §10.1.
 * **[S6]** DICOM PS3.3 2026e, *Information Object Definitions*, dicom.nema.org (`current`), C.7.6.17, C.8.12.4.
 * **[S7]** IIIF Image API 3.0, iiif.io/api/image/3.0, §4.1 (Region) and §5.4 (Tiles).
+* **[S8]** OpenSeadragon, openseadragon.github.io, its home page (version 6.1.1 at reading).
+* **[S9]** OpenSeadragon, *DZI Tile Source*, openseadragon.github.io/examples/tilesource-dzi/.
+* **[S10]** Cornerstone3D documentation, *Progressive Loading*, cornerstonejs.org/docs/concepts/progressive-loading/
+  (its source `packages/docs/docs/concepts/progressive-loading/index.md`, github.com/cornerstonejs/cornerstone3D, `main`).
 
 Repository evidence is cited where it is used: [`decode/README.md`](decode/README.md),
 [`adr/resolution-fitting-for-large-frames.md`](adr/resolution-fitting-for-large-frames.md),
