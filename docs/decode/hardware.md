@@ -1624,3 +1624,39 @@ is the software path's on SwiftShader; it holds no hardware frame, whose depth t
 
 **Fixtures and limits.** One DBT volume of one dataset (`dbts_b1`, system B), 12 of its 50 slices, Q 8, G 1 only (the
 product's view also runs G 8, not here); one container's CPU, a software GL; 3 rounds. Nothing here is a phone's number.
+
+### 23.4 Group length 8, amended 2026-12-07 before any phone row (row DBT-HW-G8)
+
+*Theory and the changed protocol written before the dry run and before any phone row; the dry run below it.* §23.3's units were
+G 1 only; the product's view also runs G 8 (`ingest/coded-frames/ingest.py` `lossy`, one encoder run a group). The protocol
+of §23.2 holds with these changes:
+
+* **Units**: `make_dbt_units.py` writes four sets, `full` and `crop` at G 1 and at G 8 (`full G 8`, `crop G 8`), the same
+  10-bit 4:2:0 neutral-chroma form. At G 8 each group of 8 slices is one aomenc run (`--kf-min-dist=8 --kf-max-dist=8`,
+  `--lag-in-frames=0`: one shown frame a unit, in order), the stream decoded back by dav1d, every frame's chroma all 512, a
+  sequence header in each group's key unit and in no other (the product's decoder configures from it). The depth slice is the
+  middle one (25 of 50; 6 of 12 in a dry run), a delta frame at G 8.
+* **A slice's latency at G 8 is what showing it alone costs**: its group's units from the key frame through it, sent one at
+  a time, each once the frame before it is out, as `client/decode/av1-webcodecs.js` sends a group. The latency run sends the
+  volume in order, one unit in flight (the same run as G 1); each row keeps `own`, its unit's `decode()` to `output`, and
+  `output`, the sum of `own` from its group's key through it. At G 1 the two are equal. The sum leaves out the page's work
+  between two units (the draw and the software luma check), which the product overlaps with the next unit's decode, and
+  each intermediate frame's read-back (§The read-back's share in `README.md`): a lower bound on the product's jump, by the
+  read of one frame at most (D). `draw` and the depth read are per frame, as at G 1.
+* **Fills at G 8** queue every unit at once, as at G 1; a decoder takes whole groups, dealt in turn (group *k* to decoder
+  *k* mod 3 in `fill3`), as the downloader gives a group to the decoder that took its key. 50 slices are 7 groups, so
+  `fill3`'s decoders hold 18, 16 and 16 slices (D).
+* **Order and length**: the four sets in every round, A B B A, as §23.2. The phone run doubles: theory 30–60 min for 8
+  rounds. `hwdbt.html?rounds=8&g=1` or `&g=8` runs one group length alone, in two sittings if needed.
+
+**What theory predicts at G 8** (T, before any run; the G 1 rows of §23.1 stand):
+
+| quantity | hardware | software | refuted if |
+| --- | --- | --- | --- |
+| delta units | every delta unit decodes, `RGBA`, each frame out before the next unit is sent (a decoder must take inter frames: AV1 Main) | every unit `I420P10`, luma equal to dav1d's | a hardware run times out on a delta unit with one in flight (then the decoder holds a frame back, and the product's 2 s stall guard would flush every unit of a group) |
+| `own` of a delta unit against a key unit, same size | about equal: a hardware decoder's time is per pixel, not per frame type (§22.2's b) | 0.8–1.1 × a key's: §The read-back's share measured 76–85 ms to the output for G 8's mixed units at `full` on this host against §23.3's 84 ms for G 1's keys (M, cloud) | hardware delta `own` above 1.5 × key `own`; software outside 0.6–1.3 × |
+| `output` at G 8 against G 1, same size | about the mean units a slice needs: positions 0–7 equally likely, (1 + 8) / 2 = 4.5 ×, so `full` 32–176 ms, `crop` 18–72 ms (from §23.1's G 1 bands) | 4.5 ×: `full` 380–815 ms, `crop` 95–200 ms | the median ratio over rounds below 3 × or above 6 × (then a unit's cost depends on its position, and the per-position rows say how) |
+| `fill1`, `fill3` at G 8 against G 1 | about equal (the same pixels a second; T) | `fill1` about equal; `fill3` lower by up to 1.2 ×, three decoders holding 18, 16, 16 slices against 17, 17, 16 (D) | hardware G 8 `fill3` below 0.7 × its G 1 (then whole groups do not spread over instances as single slices do) |
+| depth, delta frame | as §23.1's G 1 row: the depth read does not depend on how the frame was predicted | 256 or fewer, as G 1 | a G 8 frame's distinct levels outside ±10 % of the G 1 frame's at the same size and arm |
+
+A latency claim at G 8 is a jump's, and says nothing of a fill's rate: the two are read apart (§23.2).
