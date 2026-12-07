@@ -1,6 +1,6 @@
 # Coordination
 
-Last verified 2026-12-07 02:40 UTC (§Resume 2026-12-07). The sections from §Goal down are older
+Last verified 2026-12-07 13:40 UTC (§The week toward V0). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
 ## Queue files
@@ -12,7 +12,30 @@ The workers read these in order, each until its closing time, and take the first
 
 A new queue file is added here, not to the workers' prompts.
 
-## Resume 2026-12-07, 02:40 UTC (read this first)
+## The week toward V0 (2026-12-07, read this first)
+
+The owner's goals (Amendment 22, refined by 23 to 25). They carry no dates. The dates in rows are scheduling only, and the weekly
+usage reset (Tuesday 04:00 UTC) is the account's, not the project's.
+
+**How the work lands.** Everything ready goes into one branch, `claude/release-v0`, and is iterated there. The owner reviews that
+branch, not each PR, and its one merge into `main` is the stable V0 (Amendment 25). Gather rows merge reviewed branches into it.
+
+| goal | what follows from it | state |
+| --- | --- | --- |
+| 1. A stable release optimized for transport, plus what is pending and important elsewhere | the front door (origin check, session cap, certificate renewal, health probe, dependency audit); the exact frame never painted when its check fails (PR 495); the transport items T1 to T11 of `docs/queue/V0-INVENTORY.md` | built and reviewed, entering `claude/release-v0` through RELEASE-V0-GATHER; T1, T6, T7, T8 and T11 need a host and real links; the UDP 443 move is under review (UDP-PORT-REACH-REVIEW) |
+| 1, the host | what the product needs from a host, whether the existing small cloud VM is enough, and the paid options | analysed locally, kept out of the repository; the owner decides |
+| 2. The owner understands the downloader and view APIs, and simplifies | `claude/api-v0:docs/design/api-v0.md` (six decisions); the deletions `claude/delete-fill-cancel` and `claude/delete-lab-hooks` | the owner reads `claude/release-v0` in their IDE, the page merged in; the six decisions are theirs |
+| 3. AV1 for ultrasound, element playback | worked by the owner with other sessions | not steered from here; its rows run as queued |
+
+**The phone round**: one run card, `docs/phone-rows/run-card-2026-12.md`, reviewed. It is the owner's to run. It leaves out
+migration and survival (they need a host and a SIM), and protocol B, the decoded store and the window's sliding arm (not built).
+
+**Open for the owner**: ACCESS-OPTIONS (who may open a study); the host; the API page's six decisions; closing the PRs into `main`
+that the release branch carries. The older owner questions stand as §Resume 2026-12-07, 02:40 UTC lists them.
+
+**Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
+
+## Resume 2026-12-07, 02:40 UTC
 
 **The session of 12-06 15:30 to 12-07 02:40** was a learning exchange with the owner on the view's paths (copies, element
 playback, hardware decode, previews, the cache); everything it decided or opened is **Amendment 24** of
