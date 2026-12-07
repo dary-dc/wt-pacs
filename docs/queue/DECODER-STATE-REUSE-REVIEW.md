@@ -1,7 +1,28 @@
-state: started
+state: done
 started: 2026-12-07 02:13 UTC
-heartbeat: 2026-12-07 02:13 UTC
+heartbeat: 2026-12-07 02:19 UTC
 by: yNQ5bgxW
-outputs: findings in this file
+outputs: findings in this file; DECODER-STATE-REUSE-FIX and DECODER-STATE-REUSE-FIX-REVIEW appended to docs/queue-2026-11-30.md with their briefs; claude/revisit-cost c975d790a docs/lines/client.md (one sentence: reviewed, one blocker). Nothing merged, no PR (the row names none).
 ## Resume
-Claimed 2026-12-07 02:13 UTC. Reviewing claude/revisit-cost 2e57336ce..e05840827 (revisit-cost.md §4, lab/revisit-cost/decodes.mjs, refs.py, rows). Next: read, re-run decodes.mjs and refs.py, mutate, write findings.
+Done 2026-12-07 02:19 UTC. Nothing to resume. Next: DECODER-STATE-REUSE-FIX (B1, m1-m4, n1), then DECODER-STATE-REUSE-FIX-REVIEW.
+## Result
+Read: `git diff 2e57336ce e05840827` on claude/revisit-cost whole (revisit-cost.md §4, docs/lines/client.md, lab/revisit-cost/decodes.mjs, refs.py, the five rows files), and the product code §4.1 cites (client/view/store.js, controller.js wantFrom and the store's budget, client/transport/downloader.js wholeGroups, takenOn, decoderFor, client/decode/av1-webcodecs.js, av1-dav1d.js). Labels: measured (M), derived (D), theory (T).
+Fixtures and limits of this review's runs: the lab's headless count (50 frames, stand-in transport and decoders, one tick a decode: decodes, not milliseconds); synthetic testsrc2 streams, 256 x 256 grey, 24 and 32 frames, through this container's ffmpeg libaom (not the product's 3.15.1); one 4-core cloud container, Node 22.23.5. Nothing here is a phone's or a real series' number.
+
+Re-checked and holding:
+* `node lab/revisit-cost/decodes.mjs` rebuilds `decodes-2026-12-07.jsonl` and the summary byte for byte (M; deterministic as stated); `BUDGET=12 GS=8` rebuilds the budget-12 summary (473 of 884) (M).
+* `refs.py` on streams I made with `ffmpeg -f lavfi -i testsrc2=s=256x256:r=25 -frames:v 24 (32) -vf format=gray,format=yuv420p -c:v libaom-av1 -cpu-used 6 -lag-in-frames 0 -auto-alt-ref 0 -g 8 (16) -keyint_min 8 (16) -crf 30 -b:v 0` prints both rows files identically (M): each frame references every earlier frame of its group, at most seven, CDFs from k-1; error_resilient_mode 0, use_ref_frame_mvs 1 in the trace.
+* The quoted WebCodecs and dav1d surfaces match the claims; neither takes a decoded picture (T, sources as quoted). Verdict item 1 holds.
+* §4.1's code reading holds: one VideoDecoder a stream flushed at the group's end and before a key frame (av1-webcodecs.js 91, 141), dav1d flushed at every key (av1-dav1d.js 32), a non-key frame only to the decoder that took its predecessor (decoderFor), misses grown to the group's end from the key or from a chain in hand (wholeGroups, takenOn). M at G 8 = 5 = k - key + 1 (D); 7 x 17.04 MB = 119 MB (D: 2560 x 3328 x 2 B).
+* Comment budget ok on decodes.mjs and refs.py.
+
+**Blocker B1: "the window holds whole groups" holds only where the window is a whole number of groups.** The store's budget is `max(W, 2G)` frames (controller.js 127) and it evicts one frame at a time, the farthest from `near` (store.js `hold`); with W = 15 the fixture's budget is exactly 2 groups at G 8 and 16, so no group is ever cut. With the product's own rule and a window that is not (the lab's own W and GS levers, the same cells): W 20 G 8 gives 4 decodes of held frames before a miss of their group, W 15 G 4 gives 3, W 40 G 16 gives 8 (M), each in the forward pass after the scroll back (e.g. W 20 G 8: at slice 8, frames 16-19 held and 20-23 missing, the decoder runs 16..23), none on the reader's path (ticks to the slice 0). So §4.2's "the window ends on a group's end" and "a whole-group window never does", §4.3's "Reuse pays only where the window cuts a group, which the product's budget prevents" and §4.4 item 2 are false as general statements: W is 256 MiB over a frame's bytes, so any series with frames smaller than dbts_b1's (W above 2G and not a multiple of G) cuts groups. The direction stands (small, background, and item 1 already rules the idea out on every shipping decoder), but the text must be corrected in place and the scope must say for which W and G the zero holds. Fix: those cells added to the count and rows; the four sentences corrected, the old text quoted.
+
+Minor (to fix in the same row):
+* **m1, the counter's built check holds neither condition it tests.** Mutants: dropping `e.index > d.index`, and dropping the same-group test, each pass the self-check and leave every summary line unchanged (M). Add cases that fail them (for example [32, 41] held {32}, G 8: 0; [35, 32] held {32}: 0), show both killed.
+* **m2, the counter pairs decodes within one move.** At one tick a step (S-fast, rock) a group's decodes span several moves, so a held frame decoded in one move before its group's miss is decoded in the next is not counted. Count over the visit, or say what it can miss.
+* **m3, the streams refs.py read are not recorded.** The rows have no command; the one above reproduces them, but the record should carry the author's.
+* **m4, "never inside one"**: av1-webcodecs.js 101 also flushes mid-group when a unit gives no frame within STALL_MS (an error path). Say "except on a stall".
+* n1: §4.1 and §4.4 name a queue row (ELEMENT-SEEK-DECODES) in docs/, against CLAUDE.md §Names; point at element-step.md §3 alone.
+
+For the owner: your idea was to let the decoder reuse pictures it has already made, so a step outside the window costs one decode instead of a run from the group's first frame. The report is right on the main point: neither the browser's decoder nor the software one we ship can accept a finished picture as a starting point, and AV1 needs more than the picture anyway (motion and statistics carried from frame to frame), so it could only work with a modified decoder that phones' video chips will never be. I reran its counts and its reference reading from scratch and got the same results. One statement goes too far: it says our memory always keeps whole groups, so reuse would save nothing even in principle. That is true only for the test series' sizes; with a memory window of, say, 20 frames in groups of 8, the memory keeps part of a group and the reuse would save a few background decodes (3 to 8 in the same walk). A fix row corrects the wording and adds those cases. Nothing for you to decide.
