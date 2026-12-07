@@ -2,7 +2,7 @@ state: done
 started: 2026-12-07 13:21 UTC
 heartbeat: 2026-12-07 13:44 UTC
 by: rJ9YXDxM
-outputs: claude/snapped-quad 809d2dac2 (from PR 506 head 9dc330535); draft PR 508 into claude/paint-edge-row; rows in docs/queue/SNAPPED-QUAD/ and docs/client/evidence/picture-edge-rows/
+outputs: claude/snapped-quad 7dbd22302 (from PR 506 head 9dc330535); draft PR 508 into claude/paint-edge-row; rows in docs/queue/SNAPPED-QUAD/ and docs/client/evidence/picture-edge-rows/
 ## Resume
 Done. Nothing to resume. Next: SNAPPED-QUAD-REVIEW (blind); the GPU cells on the owner's machine (below).
 
