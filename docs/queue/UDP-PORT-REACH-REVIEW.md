@@ -1,11 +1,11 @@
 state: done
 started: 2026-12-07 13:18 UTC
-heartbeat: 2026-12-07 13:31 UTC
+heartbeat: 2026-12-07 13:21 UTC
 by: GwRU9gMj
 outputs: this file (findings; nothing built); UDP-PORT-REACH-FIX and UDP-PORT-REACH-FIX-REVIEW appended to `docs/queue-2026-12-05.md` (the fix loop); `docs/queue/V0-INVENTORY.md` §1's ports line points here
 ## Resume
-Done 2026-12-07 13:31 UTC. Nothing owed by this row; the fix loop is UDP-PORT-REACH-FIX, then its review.
-## Result (2026-12-07 13:31 UTC)
+Done 2026-12-07 13:21 UTC. Nothing owed by this row; the fix loop is UDP-PORT-REACH-FIX, then its review.
+## Result (2026-12-07 13:21 UTC)
 
 Blind review of `docs/queue/UDP-PORT-REACH.md` (at `ddf9ba1a8`). Every source was re-read on 2026-12-07 and every deploy claim was
 read at `claude/release-2026-12-04` (`abc59e2c7`); `claude/release-2026-12-07` (`972b5fe3b`) changes neither `deploy/compose*.yml`,
