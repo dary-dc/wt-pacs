@@ -359,9 +359,9 @@ the wrong depth is refused the same way (`take`). The jump and the cine treat a 
 painter by name, the canvas cleared (PR 456, `paint-worker.js` `paint`): the status line reads
 "error: worker: paint: a W × H frame is over this GPU's largest texture …".
 
-A frame whose check reads `exact: false` is **not** refused: on a series with digests it is stored and painted under
-*NOT EXACT* (`controller.js` `take` puts every frame; `screen.js` `markOf`). Blocking it is decided and not built
-(row 2 of §Where the docs and the code disagree). A refused series closes with code and reason (WIRE §Refusing a
+A frame whose check reads `exact: false` is **withheld** like a refused one, on every delivery: never painted, the slice
+marked *NOT EXACT — <reason>, not shown*, never asked again (`controller.js` `take`; built 2026-12-05, row 2 of §Where the
+docs and the code disagree). A refused series closes with code and reason (WIRE §Refusing a
 series), but over WebTransport the page sees only "Connection lost." (**measured**, Chromium 153, WIRE).
 
 ### Where the cache sits
