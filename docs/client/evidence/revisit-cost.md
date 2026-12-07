@@ -236,7 +236,8 @@ at `claude/revisit-cost` `2e57336ce`, and a headless count of the decodes a move
 * **Our encoder's settings** (`ingest/coded-frames/ingest.py` `lossy_args`: aomenc `--good --cpu-used=6
   --lag-in-frames=0 --auto-alt-ref=0 --kf-min-dist=G --kf-max-dist=G`): no look-ahead and no alternate reference, so
   decode order is display order. *Measured* on a synthetic stream with the same flags through ffmpeg's libaom 3.8.2,
-  not the product's 3.15.1 (`lab/revisit-cost/refs.py`, `testsrc2` at 256 × 256 grey, 24 and 32 frames; rows
+  not the product's 3.15.1 (`lab/revisit-cost/refs.py`, `testsrc2` at 256 × 256 grey, 24 and 32 frames, the ffmpeg command in its header, re-made
+  byte-identical 2026-12-07; rows
   [`refs-g8-2026-12-07.txt`](../../../lab/revisit-cost/rows/refs-g8-2026-12-07.txt),
   [`refs-g16-2026-12-07.txt`](../../../lab/revisit-cost/rows/refs-g16-2026-12-07.txt)): **frame k references every
   earlier frame of its group, at most the seven before it**, takes its CDFs from frame k − 1, and every inter frame has
@@ -253,12 +254,14 @@ at `claude/revisit-cost` `2e57336ce`, and a headless count of the decodes a move
   `dav1d_flush`: "Flush all delayed frames in decoder and clear internal decoder state, to be used when seeking." No
   function puts a picture into a reference slot.
 * **What our decoders do today** (code). `av1-webcodecs.js` keeps one `VideoDecoder` a stream and flushes it at its
-  group's last frame and before a key frame while it holds a group, never inside one; `av1-dav1d.js` flushes at every
+  group's last frame and before a key frame while it holds a group, and inside one only when a frame is not out within
+  `STALL_MS`, an error path (corrected 2026-12-07: it read "never inside one"); `av1-dav1d.js` flushes at every
   key frame. `downloader.js` sends a frame that is not a key frame only to the decoder that took the frame before it
   (`decoderFor`), and a want's misses become whole groups, from the key frame or from where a decoder's chain already
   stands (`wholeGroups`, `takenOn`), **to the group's end**. The store holds `max(W, 2G)` frames (two whole groups at
-  least) and lets the frame farthest from the reader go first (`FrameStore`).
-* **The element** (ELEMENT-SEEK-DECODES, `claude/us-element:docs/video-containers/evidence/element-step.md` §3,
+  least) and lets the frame farthest from the reader go first, one frame at a time (`FrameStore`), so it can hold part
+  of a group: always where its budget is not a whole number of groups, and for a while in any budget (§4.3).
+* **The element** (`claude/us-element:docs/video-containers/evidence/element-step.md` §3,
   *measured* in two engines on one synthetic clip): a seek flushes the decoder and every decoded frame, and a step
   decodes k − key + 1 frames on every move, forward, back or a jump.
 
@@ -266,14 +269,14 @@ at `claude/revisit-cost` `2e57336ce`, and a headless count of the decodes a move
 
 | movement | today's window | a decoder kept alive at the window's edge | held frames given to the decoder as references | the element |
 | --- | --- | --- | --- | --- |
-| forward past the window's end | the window ends on a group's end, so the next slice is a key frame: **1 decode** before it, then its group | nothing to save: a key frame needs no state | nothing to save | k − key + 1 every step, even inside the window |
+| forward past the window's end | where the window ends on a group's end, the next slice is a key frame: **1 decode** before it, then its group; where it ends mid-group, the next slice's group is decoded from its key (corrected 2026-12-07: it read "the window ends on a group's end, so the next slice is a key frame", true only where the budget is a whole number of groups, §4.3) | nothing to save: a key frame needs no state | nothing to save where the next slice is a key frame; where the window ends mid-group, the held frames of that group | k − key + 1 every step, even inside the window |
 | backward past its start | the slice is its group's last: **G decodes** before it | the decoder must already hold the state of the G − 1 frames before it, so it has decoded them: their memory (*derived*, at G 8 seven slots, about 7 × 17.04 = 119 MB for `dbts_b1` at two bytes a sample) is what holding those G − 1 frames decoded costs, which serves G − 1 steps back where the state serves one; and it keeps one of three decoders out of the fill | the frames before it are the previous group's, never in the window: nothing to give | G |
-| a jump | k − key + 1, (G + 1) / 2 on average | only if a decoder happens to stand in that group | only where the window holds the start of the target's group, which a whole-group window never does | k − key + 1 |
+| a jump | k − key + 1, (G + 1) / 2 on average | only if a decoder happens to stand in that group | only where the window holds the start of the target's group: never in a window at rest on whole groups, but a budget that is not a whole number of groups does, and any budget can for a while (corrected 2026-12-07: it read "which a whole-group window never does", §4.3) | k − key + 1 |
 
 What would make the owner's idea work at all: a decoder that accepts references (a patched dav1d, software only, never
 WebCodecs or a phone's hardware decoder), and either the saved state beside each held frame (motion vectors, CDFs,
 segmentation; *not sized*) or an encoder writing error-resilient frames, whose cost in bytes is *not measured*. The
-window would also have to hold part of a group.
+window would also have to hold part of a group, which it does where its budget is not a whole number of groups (§4.3).
 
 ### 4.3 · The count (*measured headless*, a model of time)
 
@@ -316,8 +319,8 @@ tick a step, then forward again, a rocking 29 → 10 → 30 four times at one ti
    decodes against in 1 323 moves at G 1, 8 and 16.
 3. **A decoder kept alive at an edge** buys a step back for the memory that holds G − 1 frames decoded, which buy G − 1
    steps: dominated (*derived*). Forward it has nothing to save.
-4. **The element cannot match today's window**: every step is a seek, k − key + 1 decodes (*measured* by
-   ELEMENT-SEEK-DECODES), so it pays a group's chain where the window pays nothing.
+4. **The element cannot match today's window**: every step is a seek, k − key + 1 decodes (*measured*,
+   `element-step.md` §3), so it pays a group's chain where the window pays nothing.
 5. The levers that remain for a step back or a jump are those §2 named: G, the window's size, and the refill order;
    one more is ending a group's decode at its last miss (above).
 

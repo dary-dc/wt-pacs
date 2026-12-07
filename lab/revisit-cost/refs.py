@@ -1,6 +1,10 @@
 """The frames each AV1 frame of an IVF file decodes against, read from its headers by ffmpeg's trace_headers.
 
     python3 lab/revisit-cost/refs.py stream.ivf     docs/client/evidence/revisit-cost.md §4
+
+The rows' streams, G 8 and 24 frames, G 16 and 32 (ffmpeg 6.1.1, libaom 3.8.2):
+    ffmpeg -f lavfi -i testsrc2=s=256x256:r=25 -frames:v 24 -vf format=gray,format=yuv420p -c:v libaom-av1 \
+      -cpu-used 6 -lag-in-frames 0 -auto-alt-ref 0 -g 8 -keyint_min 8 -crf 30 -b:v 0 g8.ivf
 """
 import re
 import subprocess
