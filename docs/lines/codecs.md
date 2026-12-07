@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-09, Candidates and discarded 2026-12-07, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Decisions 2026-12-06 (ultrasound's element playback; its exact frame) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
+Last verified 2026-11-09, Candidates and discarded 2026-12-07, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Decisions 2026-12-07 (ultrasound: the paused exact frame accepted, US C discarded, hardware's gain unverified) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
 
 ## Goal
 
@@ -99,8 +99,7 @@ the cache are [`client.md`](client.md)'s table. The exact frame is HTJ2K in ever
 | candidate | where it stands | evidence |
 | --- | --- | --- |
 | **US W**: WebCodecs `prefer-hardware`, our painter, every movement | recommended, provisional: keeps every exact rule, 0 decodes a step from the store; not one word of code (the 16 x 16 probe is under the S23's 96 x 96 floor, an `RGBA` read owed); decided by protocol A on the phone | `claude/us-element:docs/design/us-element-exact.md` §5.5; [EXACT-SWAP-COMPARE](../queue/EXACT-SWAP-COMPARE.md), [-FIX](../queue/EXACT-SWAP-COMPARE-FIX.md) |
-| **US A**: the video element plays, our canvas covers it while paused (E1-E7, the colour condition) | the element's form if W fails on the phone (inexact, over 1 % late, or costlier in CPU or memory); changes Amendment 13 for the element (the owner's) | `us-element-exact.md` §4, §5.5; [EXACT-SWAP-DESIGN-FIX-4-REVIEW](../queue/EXACT-SWAP-DESIGN-FIX-4-REVIEW.md) |
-| **US C**: A until a frame is asked exact, then the clip moves to W | kept: the only element form with Amendment 13 whole, at two play paths | `us-element-exact.md` §4, §5.5 |
+| **US A**: the video element plays, our canvas covers it while paused (E1-E7, the colour condition) | the element's form if W fails on the phone (inexact, over 1 % late, or costlier in CPU or memory); its exact frame shown only while paused, so Amendment 13 bends while the clip plays: accepted (the owner, 2026-12-07) | `us-element-exact.md` §4, §5.5; [EXACT-SWAP-DESIGN-FIX-4-REVIEW](../queue/EXACT-SWAP-DESIGN-FIX-4-REVIEW.md) |
 | **US D**: the element seeked frame by frame by our clock | behind A provisionally: a step is 1 to 6 decodes' time on the S23 (*derived*, a 256² decode time borrowed); 13.4 decodes on average a forward step at G 16 in Chromium (*measured*, a headless count, software); cell S decides | `us-element-exact.md` §5.3; [ELEMENT-SEEK-DECODES](../queue/ELEMENT-SEEK-DECODES.md), [ELEMENT-STEP-PHONE](../queue/ELEMENT-STEP-PHONE.md) |
 | **US draw: `texImage2D` of the `VideoFrame`** beside today's `copyTo` | first phone arm: 8-bit grey exact on every browser-drawn path (*measured*, 16 frames); cell C times both | `claude/us-element:docs/design/us-element.md` §1; [BROWSER-DRAWN](../queue/BROWSER-DRAWN.md), [US-PROTOCOL-COPIES](../queue/US-PROTOCOL-COPIES.md) |
 | **WebGPU external texture** for a 10-bit view | a phone probe on the 10-bit ramp: the one drawn path that might keep 1 024 levels; not measured (SwiftShader refused) | [BROWSER-DRAWN](../queue/BROWSER-DRAWN.md) item 3 |
@@ -117,6 +116,7 @@ the cache are [`client.md`](client.md)'s table. The exact frame is HTJ2K in ever
 | --- | --- | --- |
 | AV1 as the exact form | the exact frame is HTJ2K; AV1 questions are about the view (the owner, Amendment 24); lossless AV1 stays outside the top (2026-11-05) | `docs/queue-2026-11-30.md` Amendment 24 |
 | The element for DBT | a 10-bit view drawn by the engine keeps 256 of 1 024 levels on every path measured; a step decodes from the key frame, 0.22-1.51 s a step at a DBT size in most cells (*derived*) | [BROWSER-DRAWN](../queue/BROWSER-DRAWN.md); `claude/us-element:docs/video-containers/evidence/element-step.md` §3 |
+| US C: A until a frame is asked exact, then the clip moves to W | discarded (the owner, 2026-12-07): two implementations of one modality's view to keep, for the Amendment 13 point A's acceptance already settles | `us-element-exact.md` §4, §5.5 |
 | US B: cover each exact frame during play by its callback | cannot keep the rule: missed callbacks and `mediaTime` naming another frame (*measured*, ELEMENT-STEP cell L, headless) | `us-element-exact.md` §4 |
 | The decoder copy's pack in WASM SIMD | **parked**, not discarded (the owner, Amendment 24): a few ms a slice at most (*theory*); reopened if a phone shows the pack in the fill's time | §Decisions this week in [`coordination.md`](coordination.md) |
 | Decoded frames handed back to a decoder | no API takes them (WebCodecs, dav1d; *source*). The window does hold frames a miss needs wherever its budget is not a whole number of groups: 2 to 84 held frames decoded on the way to a miss, none while the reader waited, 8 across a visit at W 15 G 8 (*measured*, a headless count, §4.3.1; corrected 2026-12-07: it read "the window never holds the frames a miss would need", a retracted claim); the lever left is stopping a group's decode once the asked frames are out | `claude/revisit-cost:docs/client/evidence/revisit-cost.md` §4; [DECODER-STATE-REUSE](../queue/DECODER-STATE-REUSE.md) |
@@ -201,6 +201,10 @@ the cache are [`client.md`](client.md)'s table. The exact frame is HTJ2K in ever
   *Corrected 2026-12-05 (the same amendment), its first sentence only:* for DBT; an ultrasound view may be decoded and
   drawn by the video element instead, measured beside WebCodecs `prefer-hardware` (8-bit 4:2:0) on a phone first
   (`us-element.md` §5 and §6).
+* 2026-12-07: for ultrasound, the element's exact frame shown only while paused is accepted; US C (the element, then
+  WebCodecs once a frame is asked exact) discarded for carrying both implementations. That the phone's hardware decoder
+  beats software is **unverified for either modality**: no faster at 256² (`claude/hardware-table:docs/decode/hardware.md`
+  §19, one S23), and an ultrasound frame (0.23 MP) sits inside §22.2's predicted crossover of 0.1–0.6 MP (*theory*).
 
 ## Pointers
 
