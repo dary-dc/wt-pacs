@@ -95,7 +95,9 @@ measured, and every result names its fixtures.
   five findings; the element's 10-bit cell relabelled *not measured* and the `texImage2D` arm's cost on a software frame stated.
   *2026-12-07 (the WebGPU depth probe, §2 item 3):* `lab/element/gpu_depth.sh phone|dry`, a 1 024 × 128 ramp read by
   `textureLoad` and by sampling into `rgba32float`, hardware and software frames, the device log naming the decoder; dry run only
-  (software frames 256 of 1 024 on both reads, a planted level shift caught). The phone cell is the run card's; review due.
+  (software frames 256 of 1 024 on both reads, a planted level shift caught). The phone cell is the run card's. Reviewed
+  2026-12-07 (blind, the dry run re-run three times): no blocker, five findings (`claude/work-ledger:docs/queue/WEBGPU-10BIT-PROBE-REVIEW.md`);
+  owed: §2's 10-bit WebGPU cell still reads "unknown", and the planted shift is seen on the 10-bit reads only as worst codes 2.01 to 2.51.
   *2026-12-06 (copies, CPU and memory before the phone runs):* protocol A gets cell C (§5.1), the neighbour drawn as `copy` and
   as `frame` (`texImage2D` of the `VideoFrame`), a check pass of its own, 90 s cines with the draw's ms, the bytes copied, each
   thread's CPU and the PSS peak and after a forced collection; protocol B gets cell M (the element against frame, the same
