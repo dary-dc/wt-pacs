@@ -24,3 +24,10 @@ quic-probe: 3/3 origins reached over h3
 # The 16:2x run's own line (http/1.1, 0 of 1) was not pushed; rerun 2026-12-07 22:01 UTC from another cloud session by NET-CHECK-BUILD:
 {"origin":"cloudflare-quic.com","proto":"failed","error":"page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://cloudflare-quic.com/"}
 quic-probe: 0/1 origins reached over h3
+# NET-CHECK-BUILD's dry run, no secret set (lab/net-client/read.sh):
+# net-check run 47933669641, 2026-12-07T22:24:14Z, claude/net-check 420e19da2, success
+job 147028483237
+region=northcentralus cloud=Azure image=20261129.29.1
+udp53=ok
+kernel=7.0.0-1020-azure cc=cubic rmem_max=1048576 wmem_max=4194304
+no host
