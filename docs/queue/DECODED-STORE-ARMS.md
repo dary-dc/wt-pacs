@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-07 17:37 UTC
-heartbeat: 2026-12-07 17:47 UTC
+heartbeat: 2026-12-07 17:59 UTC
 by: fXMS5uRr
-outputs: claude/cache-cold-read 999bbc104 (lab/decoded-store/: arm.js, reader.js, patch.mjs, run.mjs)
+outputs: claude/cache-cold-read 1f001ac9a (lab/decoded-store/: arm.js, reader.js, patch.mjs, run.mjs, summary.mjs, arm.test.mjs, mut.sh)
 ## Resume
-2026-12-07 17:47 UTC: built (999bbc104) the arm as served edits of the tip (claude/release-v0 77ee2a51e), nothing in client/: arm.js (writer, D1/D3 readers), reader.js (DW), patch.mjs, run.mjs (arms C, AA, D1, D3, DW, M; movements 1-6; /proc CPU and RSS; adb battery on a phone). Fixtures: dbts_b1 fetched, ingest/tools.sh, scripts/demo-series.sh demo-series dbts_b1 (run with PYTHON unset, else numpy is missing).
-Next: a smoke visit per arm (G 8, STEADY_S=20); unit tests for arm.js and patch.mjs with mutants; summary.mjs (rule (i) less queue and decode excess); the cloud run; cache-options §8.6 results and the phone's command.
-Commands: git worktree add /tmp/v0 origin/claude/release-v0; in it cargo build --release -p series-server -p pack-series; bash client/transport/ts/build.sh; OUT=lab/av1/data lab/av1/fetch_data.sh dbts_b1; ingest/tools.sh; scripts/demo-series.sh demo-series dbts_b1; then TREE=/tmp/v0 DIR=/tmp/v0/demo-series ... node lab/decoded-store/run.mjs from claude/cache-cold-read.
+2026-12-07 17:59 UTC: built and pushed (1f001ac9a): the arm as served edits of the tip (claude/release-v0 77ee2a51e, nothing in client/); 6 tests on the tip's FrameStore with D's edits, 7 of 7 mutants killed (mut.sh); a smoke visit each of C and D1 at G 8 green. Running since 17:59 UTC: the cloud run, GS=1,8, RUNS=3, STEADY_S=120 (a deviation from 12 rounds and 10 minutes, recorded), rows to lab/decoded-store/rows/cloud-2026-12-07.jsonl, about 40 min a round.
+Next: push the rows as they land; summary.mjs on them; cache-options.md §8.7 (results, deviations, the phone's command and time) and lab/decoded-store/README.md; docs/lines/client.md; append DECODED-STORE-ARMS-REVIEW is already a row.
+Resume a lost run: the setup commands below, then the same run command with FIRST=<the next round> and the same OUT.
+Setup: git worktree add /tmp/v0 origin/claude/release-v0; in it cargo build --release -p series-server -p pack-series; bash client/transport/ts/build.sh; server/scripts/gen_dev_cert.sh; OUT=lab/av1/data lab/av1/fetch_data.sh dbts_b1; ingest/tools.sh (pip install meson first); scripts/demo-series.sh demo-series dbts_b1 (PYTHON unset). Run from claude/cache-cold-read: TREE=/tmp/v0 DIR=/tmp/v0/demo-series GS=1,8 RUNS=3 STEADY_S=120 OUT=lab/decoded-store/rows/cloud-2026-12-07.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/decoded-store/run.mjs
