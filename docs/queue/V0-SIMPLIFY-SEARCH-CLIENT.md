@@ -3,7 +3,7 @@
 state: started
 by: promo-V0-SIMPLIFY-SEARCH-CLIENT
 started: 2026-12-07 23:41 UTC
-heartbeat: 2026-12-07 23:44 UTC (S1, S2; final push before the 23:55 deadline, see Resume)
+heartbeat: 2026-12-07 23:45 UTC (S1, S2; final push before the 23:55 deadline, see Resume)
 read: `origin/claude/release-v0` over `origin/main` (merge base), `client/` only. Read-only: a proposal, nothing deleted.
 Not repeated: `docs/queue/SIMPLIFY-AUDIT.md` (R1-R6, C1-C8, S1-S2, I1-I4), `claude/api-v0:docs/design/api-v0.md`,
 `claude/delete-fill-cancel`, `claude/delete-lab-hooks` (none of them touches the files below for these lines).
@@ -20,10 +20,10 @@ users, none dead). The lab hooks in `viewer.js` and `view.js` (`lab = {}`, `lab.
 `claude/delete-lab-hooks`' and are not repeated.
 Read in a second pass, no candidate: `client/viewer/head.js`, `list.js` (the preload list and `dialPort` are the measured
 list preload and dialling link), `screen.js`, `strip.js`, `touch.js`, `client/view/view.js`, `view-worker.js`, `store.js`,
-`client/contract/dispatch-rig.ts`, `drive_page.cjs`, `client/paint/window.mjs`. The release's own removals left nothing
+`client/contract/dispatch-rig.ts`, `drive_page.cjs`, `client/paint/window.mjs`, `visit-report.js`, `list.html` (both features with readers). The release's own removals left nothing
 behind: `git grep -E 'paintAfter|exactRetryMs|lostOnce|paintAfterPair|paired\('` over `client/` at the tip finds no
 user (the `paired` class that remains is set once at `client/viewer/viewer.js:122` and read by `index.html:108`).
-Unread, owed by a next run: `client/viewer/check.mjs` (+234), `visit-report.js`, `index.html`, `list.html`,
+Unread, owed by a next run: `client/viewer/check.mjs` (+234, a gate harness), `index.html`,
 `client/README.md` (+128), and the tests' growth (`controller.test.mjs` +393) for tests that only pin a lab switch
 (S1's and S2's are named below).
 
