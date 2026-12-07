@@ -28,7 +28,7 @@ branch, not each PR, and its one merge into `main` is the stable V0 (Amendment 2
 | 3. AV1 for ultrasound, element playback | worked by the owner with other sessions | not steered from here; its rows run as queued |
 
 **The phone round**: one run card, `docs/phone-rows/run-card-2026-12.md`, reviewed. It is the owner's to run. It leaves out
-migration and survival (they need a host and a SIM), and protocol B, the decoded store and the window's sliding arm (not built).
+migration and survival (they need a host and a SIM), and protocol B, the decoded store and the window's sliding arm (not built); the owner, 12-07: the round carries every cell it needs, so the goal-3 session queued their builds and the card's completion (`docs/queue-2026-12-05.md` §The phone round's missing cells, due by 12-09 23:00).
 
 **Open for the owner**: ACCESS-OPTIONS (who may open a study); the host; the API page's six decisions; closing the PRs into `main`
 that the release branch carries. The older owner questions stand as §Resume 2026-12-07, 02:40 UTC lists them.
