@@ -1,9 +1,18 @@
-state: started
-started: 2026-12-07 07:42 UTC
-heartbeat: 2026-12-07 07:45 UTC
+state: done
+started: 2026-12-07 07:43 UTC
+heartbeat: 2026-12-07 07:56 UTC
 by: iiM6bXMX
-outputs: claude/preview-vs-preview 9ae632a72 (time.mjs phone mode over CDP, not dry-run yet)
+outputs: claude/work-ledger: docs/phone-rows/run-card-2026-12.md, dry rows docs/phone-rows/raw/prep-dry-2026-12-07/, docs/lines/client.md; claude/preview-vs-preview 9ae632a72, adc5a28c2 (time.mjs's phone mode over CDP and its dry rows); claude/window-size-trade 17f512cbe, be75c3c01 (run.mjs's phone path and its dry rows). No PR (none named), nothing merged, nothing in the product.
 ## Resume
-Done: claimed; time.mjs's phone mode (CDP, DIAL, fixed ports 8765/tcp page via adb reverse, 4433-4435/udp series) at claude/preview-vs-preview 9ae632a72.
-In flight: fixtures (scripts/demo-series.sh /home/user/series dbts_b1) and cargo build --release -p series-server --features telemetry, then the CDP dry run against a local headless Chromium (--remote-debugging-port=9222, DIAL=127.0.0.1).
-Next: gather each cell (us-element, hardware-table, revisit-cost, held-writes, cache-cold-read, window-size-trade, migration-official), write docs/phone-rows/round-2026-12-<day>.md here.
+Done 2026-12-07 07:56 UTC. Nothing to resume. Next: PHONE-ROUND-PREP-REVIEW (a session that wrote none of this).
+## Result
+1. The card: one phone (Galaxy S23), the laptop as host, the home Wi-Fi; eleven cells with their branch and commit, phone state, ports and time (stated, or derived and labelled): hardware cost split and DBT view on the hardware decoder (battery, cool, first), cold read, protocol A, cell C, cell S, revisit cost, held writes, the first picture by link near and far, window size. About 5 h 30 min with rests (derived): two sittings.
+2. Built: time.mjs drives a phone over CDP (CDP, DIAL; page on 8765 by adb reverse, series on UDP 4433-4435 over the real link; a tab a load with the origin and HTTP cache cleared; rows add the metadata fetch's time, navigator.connection, the first decode's mean, the battery's temperature; server path samples beside). window-size's run.mjs drives a phone over CDP (CDP, HOST) and records the largest renderer's PSS, the battery's temperature and deviceMemory a visit.
+3. Not built, so out of the round: protocol B's P/F/M (lab/element/phone.sh play|first, the element probe), the decoded store's arms (cache-options.md §8.6; its cloud run first), the window's sliding arm and its counters. getStats() is not recorded by time.mjs: the session lives in the downloader worker, out of the page's reach (§13.6 asked it, description only).
+4. Out for a host: connection migration (needs a public UDP port once Wi-Fi is off) and the survival cells (a SIM too).
+5. Dry runs, 2026-12-07, one cloud container, headless Chromium 158 over CDP on loopback, software decode, dbts_b1 built here: time.mjs (6 loads, none failed), window-size (3 visits), revisit cost (cell K), held writes (cell F, 6 visits), all green; cell 1 and 2's tests 15/15 each, cell 3's cloud driver, cell S's step-dry and the migration dry run green (subagents' re-runs). hwclip.sh dry not re-run (its fetch and build pass five minutes).
+6. Conflicts the card resolves: battery cells first (cells 1-2 want battery, the rest a charger); am force-stop cells never beside a DevTools cell; cells 7, 8, 11 share UDP ports, one at a time.
+Fixtures and limits: dbts_b1 only (one DBT volume of one dataset) for the DevTools cells; three ultrasound clips (uscine_crc1-3) for protocol A, C and S; no dry-run number is a phone's.
+
+For the owner, in plain words: everything we have asked the phone so far now fits on one sheet you can follow from top to bottom: which branch to check out, the one command, how long the phone is busy, and what state it must be in. It is about five and a half hours of the phone, so two sittings: first the cells that need the phone cool and on battery (the video chip's costs for the scan view and for tomosynthesis), then the video-element and copy cells on the charger, and in the second sitting the cells driven from the laptop over the cable (revisits, held writes, which first picture wins on your Wi-Fi near and far, and how big the window should be). Two of those drivers could not talk to a phone yet; they can now, and they ran end to end against a browser here. Four questions cannot be asked in this round: the session moving from Wi-Fi to mobile data and the survival cells need a server reachable from the internet, and the video element's own timing cells and the decoded store still lack their tools. Nothing is decided by this row.
+Owner decision: none; the round's date and the two sittings are the owner's to set.

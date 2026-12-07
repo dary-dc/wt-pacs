@@ -9,6 +9,11 @@ on lossy wireless; bit-exact; fill and latency both count.
 
 ## State now
 
+* 2026-12-07 (PHONE-ROUND-PREP): one run card for the next phone round, `docs/phone-rows/run-card-2026-12.md` (this branch):
+  eleven cells in two sittings, about 5 h 30 min of the phone (*derived*); `time.mjs` and `lab/window-size/run.mjs` gained
+  their phone path (`claude/preview-vs-preview` `adc5a28c2`, `claude/window-size-trade` `be75c3c01`), dry-run headless.
+  Out of the round: migration and survival (a host), protocol B's P/F/M (the element probe), the decoded store, the window's
+  sliding arm (not built). Review owed: PHONE-ROUND-PREP-REVIEW.
 * 2026-12-06 (DELETE-FILL-CANCEL-REVIEW, `docs/queue/DELETE-FILL-CANCEL-REVIEW.md`): the probe deleting `fill`, `cancel` and the
   generation holds as evidence (gate green, its two side jobs tested); three blockers to adoption (stale docs, one lab page, one
   test that lost its mutant) go to DELETE-FILL-CANCEL-FIX. Not merged; the owner decides.
