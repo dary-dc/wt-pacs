@@ -639,8 +639,10 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   has digests. The page preloads the TS client, `"ts"`, which a
   `/wt/dev-transport.json` without `client` means; the script fetches that file beside the metadata, and preloads the WASM
   client's files when it names `"wasm"`, any other name refused by name ([`docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client). The module dials at once, with the whole series as the opening fill, while the
-  painter starts in parallel. The decoder manifest (`decode/wasm-glue.js`, one fetch a page) is fetched beside the
-  metadata, since the downloader's `start`, which the dial follows, carries the decoder; an optimal-quality series'
+  painter starts in parallel. The decoder manifest (`decode/wasm-glue.js`, one fetch a page), which the downloader's `start`
+  carries and the dial follows, is preloaded by `index.html`, so it lands beside the first modules, not after
+  `viewer.js` runs (a round trip off a direct open whose code is not cached, *measured* 2026-12-06:
+  [`docs/client/evidence/manifest-preload.md`](../docs/client/evidence/manifest-preload.md)); an optimal-quality series'
   pair is fetched and checked while the session dials (*built 2026-11-24*, DIAL-BEFORE-PAIR; before it the dial waited
   for the pair's two fetches and then the manifest, one round trip each).
 * **Several series.** `?series=<id>` opens one of the series a host serves by **series id**: the head fetches

@@ -95,6 +95,9 @@ for (const f of code) assert.ok(fs.existsSync(path.join(ROOT, f)) || f.includes(
 const preloads = [...read("client/viewer/index.html").matchAll(/<link rel="(?:module)?preload" href="([^"]+)"/g)].map((m) => m[1]);
 assert.deepEqual(preloads.filter((f) => !code.has(f)), []);
 
+/** The decoder manifest is preloaded as the page's `fetch()` asks it, with `crossorigin`, else that fetch asks again: docs/client/evidence/manifest-preload.md */
+assert.match(read("client/viewer/index.html"), /<link rel="preload" href="\/client\/decode\/wasm\/build\/manifest\.sha256" as="fetch" crossorigin>/);
+
 /** For each codec, head.js preloads nothing the list does not fetch for that series, and the list fetches no decoder file head.js would not. */
 for (const meta of [view(8), exact, undigested]) {
   const linked = (await headLinks(meta)).filter((f) => f.startsWith("/client/decode/"));

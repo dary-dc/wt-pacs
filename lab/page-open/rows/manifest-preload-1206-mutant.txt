@@ -1,0 +1,28 @@
+the dialling link: https://127.0.0.1:34172/?series=s1-q8-g8&port=36211&n=24&size=512x512&bits=12&lossy=8.8.10.12&fp=75516702e2b47045
+MUTANT (the preload without crossorigin) rounds 8, rtts 40,80,160, 0 visits VOID, 0 failed
+cold visit: manifest entries a page, median today 1, preload 2
+  connect: slope today 3.07 rt, preload 1.97 rt, saving 1.10 rt
+    40 ms: today − preload median 52.4 ms, preload earlier in 8 of 8 paired rounds
+    80 ms: today − preload median 106.1 ms, preload earlier in 8 of 8 paired rounds
+    160 ms: today − preload median 177.4 ms, preload earlier in 8 of 8 paired rounds
+  lastByte: slope today 9.27 rt, preload 8.26 rt, saving 1.01 rt
+    40 ms: today − preload median 49.2 ms, preload earlier in 7 of 8 paired rounds
+    80 ms: today − preload median 104.9 ms, preload earlier in 8 of 8 paired rounds
+    160 ms: today − preload median 166.6 ms, preload earlier in 8 of 8 paired rounds
+  shown: slope today 9.13 rt, preload 8.37 rt, saving 0.75 rt
+    40 ms: today − preload median 54.2 ms, preload earlier in 7 of 8 paired rounds
+    80 ms: today − preload median 131.1 ms, preload earlier in 8 of 8 paired rounds
+    160 ms: today − preload median 178.2 ms, preload earlier in 8 of 8 paired rounds
+second visit: manifest entries a page, median today 1, preload 2
+  connect: slope today 0.97 rt, preload 1.08 rt, saving -0.11 rt
+    40 ms: today − preload median 4.3 ms, preload earlier in 5 of 8 paired rounds
+    80 ms: today − preload median 7.4 ms, preload earlier in 4 of 8 paired rounds
+    160 ms: today − preload median 0.1 ms, preload earlier in 4 of 8 paired rounds
+  lastByte: slope today 5.11 rt, preload 5.29 rt, saving -0.18 rt
+    40 ms: today − preload median 1.2 ms, preload earlier in 4 of 8 paired rounds
+    80 ms: today − preload median 15.6 ms, preload earlier in 6 of 8 paired rounds
+    160 ms: today − preload median -0.6 ms, preload earlier in 3 of 8 paired rounds
+  shown: slope today 5.18 rt, preload 5.34 rt, saving -0.16 rt
+    40 ms: today − preload median 4.4 ms, preload earlier in 5 of 8 paired rounds
+    80 ms: today − preload median 20.1 ms, preload earlier in 7 of 8 paired rounds
+    160 ms: today − preload median -7.5 ms, preload earlier in 3 of 8 paired rounds
