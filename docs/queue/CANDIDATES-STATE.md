@@ -1,9 +1,17 @@
-state: started
+state: done
 started: 2026-12-07 07:37 UTC
-heartbeat: 2026-12-07 07:38 UTC
+heartbeat: 2026-12-07 07:40 UTC
 by: cXKuPcod
-outputs: docs/lines/codecs.md and docs/lines/client.md on claude/work-ledger, pending
+outputs: claude/work-ledger 1cd654541 (docs/lines/codecs.md §Candidates and discarded: the view's forms and decoders), def73547c (docs/lines/client.md §Candidates and discarded: paths, previews, the swap and the cache). Nothing built, run, merged or removed; no PR.
 ## Resume
-Claimed 2026-12-07 07:37 UTC. Brief: the candidates in consideration and the discarded, one table each in docs/lines/codecs.md (view forms and
-decoders) and docs/lines/client.md (paths, previews, swap, cache), a line of why and a link to the evidence each, starting from
-the coordinator's 12-06 list, checked against each row's result. Next: gather the rows' results (status files), write the tables.
+Done 2026-12-07 07:40 UTC. Nothing to resume. Next: CANDIDATES-STATE-REVIEW (another session), and DISCARDED-RECORD, whose need this meets.
+## Result
+1. Two tables a line, *In consideration* and *Discarded or parked*, one line of why and a link each, placed before §Open; each says it is corrected in place when a row moves a candidate. Labels as the rows'.
+2. codecs.md, in consideration (11): US W (recommended, provisional, not one word of code), A, C, D (behind A until cell S), the VideoFrame drawn by texImage2D, the WebGPU probe, the DBT view in software, the DBT view on the phone's hardware decoder (tried, Amendment 24), the noise rule's Q (7, 11, 7 after step 4), G and Q by modality, the element's grey forms (a)-(d), 4:2:0 neutral chroma. Discarded or parked (7): AV1 as exact, the element for DBT, US B, the SIMD pack (parked), decoded frames handed back to a decoder, the colour view as written, the 11-05 to 11-10 discards.
+3. client.md, in consideration (12): V first, R where the frame is twice the screen (with Amendment 24's removal bar), tiles (TILES-REUSE running), the swap, a zoom fetching exact, the exact path A against C, the window's budget rule, the coded cache, the decoded store, stopping a group's decode, transferred frames, the native pack. Discarded or parked (11): the link rule, geometry alone, a server-side probe (not queued), the HTJ2K preview for ultrasound, S stretched, the quarter size, the kept copy buffer, the fixed slots, the SIMD pack (parked), exact path B, decoded frames handed back.
+4. Checked against each row's result (status files read today): the 12-06 list holds with three corrections: the SIMD pack is parked, not discarded (Amendment 24); W is not one word of code (EXACT-SWAP-COMPARE-FIX); the noise rule's Q is 7, 11, 7, not 6, 11, 7 (NOISE-Q-PREVIEW-FIX's step 4).
+5. One reading of mine: the 12-06 list's "quarter size" is taken as a reduced-resolution AV1 base or preview (the scalable sweep's quarter-size base), discarded by the owner's 2026-11-06 rule; if the coordinator meant another, its line is corrected in place.
+Fixtures and limits: a writing row; nothing run. Every number is the cited row's, with that row's fixtures (mostly headless Chromium on one cloud container, software decode; one Galaxy S23 for the 256 x 256 hardware figures; three DBT volumes of one dataset, synthetic or one real ultrasound clip). scripts/check_links.py: no unresolved link in the new sections (four older ones in the two files, untouched).
+
+For the owner, in plain words: every option we are still weighing, and every one we have set aside, now sits in one table in the line that owns it, with one line of why and a link to the evidence. For the picture itself (codecs.md): for ultrasound the lead is to ask the browser for the phone's video chip and keep painting ourselves (W), with the browser's own player (A) as the fallback if the phone test goes against W; for tomosynthesis the software decoder stays, and the phone's chip is being tried as you asked. For how pictures travel and are kept (client.md): the AV1 view stays the first picture, the half-size HTJ2K picture stays only where it can win (very fast links, frames twice the screen), and the cache keeps compressed frames. Three items on the 12-06 list needed correcting: the SIMD copy is parked, not dropped; W needs a few lines of code, not one word; and the noise rule's qualities are 7, 11, 7. Nothing is decided by this row.
+Owner decision: none.
