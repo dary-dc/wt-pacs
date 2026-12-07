@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-07 17:41 UTC
-heartbeat: 2026-12-07 17:43 UTC
+heartbeat: 2026-12-07 17:46 UTC
 by: 2NzA2Q1x
-outputs: claude/window-size-trade (pulled first)
+outputs: claude/window-size-trade 8885effd1 (the arm, counters, tests, mut.sh)
 ## Resume
-Claimed 2026-12-07 17:43 UTC. 2026-12-07 17:43 UTC: read window-size.md §1-§5 and lab/window-size; building the dry run's inputs (ingest/tools.sh, scripts/demo-series.sh dbts_b1, series-server). Plan: lab/window-size/run.mjs gains ARMS=S-transfer,S-transfer,S-shared (G 1, W 30, 10 passes 0-49-0 at 100 ms after each paint); per pass the renderer's PSS (dumpsys) and VmRSS + VmSwap (/proc/<pid>/status through adb), frames decoded and bytes delivered since the fill (served controller.js counters); each visit in a new browser context where the browser allows one; adb-dry.py stands in for status; a parser test and mutants; the card's commands (logcat -c before, logcat -d and exit-info after).
+Claimed 2026-12-07 17:43 UTC. 2026-12-07 17:46 UTC: pushed 8885effd1 on claude/window-size-trade: run.mjs ARMS=S-transfer,S-transfer,S-shared; served.mjs (counters); statusKb; tests pass; lab/window-size/mut.sh 8 of 8 killed. Next: the dry run once ingest/tools.sh and scripts/demo-series.sh /tmp/.../series dbts_b1 finish (headless Chromium with --remote-debugging-port=9222, adb-dry.py on PATH, PASSES=3 then 10), a latency-arm re-run (GS=1 WS=15 RUNS=1) to show the refactor kept cell 11; rows in docs/client/evidence/window-size-sliding-dry-2026-12-07/; window-size.md §4 and the card's §Not in this round line; the review row appended is in the table already (WINDOW-SLIDING-ARM-REVIEW).
