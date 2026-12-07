@@ -1,14 +1,14 @@
-state: started
+state: done
 started: 2026-12-07 23:14 UTC
-heartbeat: 2026-12-07 23:16 UTC
+heartbeat: 2026-12-07 23:19 UTC
 by: promo-V0-FRESH-REVIEW-CLIENT
 outputs: this file (claude/work-ledger): findings on what `claude/release-v0` `77ee2a51e` adds over `main` `ab2cc0fb0` (the merge base) in `client/`. Read-only: nothing built, no branch, no PR, no FIX row.
 ## Resume
-Reading in progress; see §Read and §Not read.
+Done 2026-12-07 23:19 UTC. No blocker, no minor, one nit (N1). Nothing to resume; §Not read lists what a later read could still cover.
 
 ## Findings
 
-No blocker so far.
+No blocker, no minor; one nit.
 
 ### N1 (nit): a level series' whole that fails its check is never marked NOT EXACT on the slice
 
@@ -22,14 +22,15 @@ No blocker so far.
   and no picture ever carries the `NOT EXACT` mark the design gives a failed check. The status line does get the
   `failed` event (`not exact: …, not shown`), so the failure is reported, only not at the picture. Nothing wrong is
   painted: the level picture is what it says it is.
-* Verified by trace (the three lines above), not by a test. The fix is one of `% this.#n` at `:426` or at `:214`,
+* Verified by trace (the three lines above), not by a test: a probe test was written in a scratch worktree, but this
+  machine has no `node`, so it was not run (the worktree is removed). The fix is one of `% this.#n` at `:426` or at `:214`,
   the coordinator's call.
 
 ## Read, and found sound
 
 * `client/viewer/dial-link.js` (new) with `head.js`, `viewer.js` and `list.js`: the dialling link.
-  * Nothing is painted from the link's untrusted fields: `checkDial` runs inside `delivered()` (`viewer.js:89`), before
-    the `View` exists (`:146`); a refusal terminates the early downloader (`:76`).
+  * Nothing is painted from the link's untrusted fields: `checkDial` runs inside `delivered()` (`viewer.js:87`), before
+    the `View` exists (`:186`); a refusal terminates the early downloader (`:76`).
   * A hand-made `?delivery=exact` (or `level`) carrying the dial fields does **not** dial the AV1 view under the
     exact series' metadata: `head.js` sets `dialling` only for `delivery` view, so for the others
     `viewerTransport` is the transport file, `lab.transport.wt_url` is defined, and `viewer.js:54` never calls
@@ -49,7 +50,23 @@ No blocker so far.
 * `client/view/controller.js`: the lost exact ask now waits and is asked again while near (`#wait`), one
   unpressed ask at a time (`#askedAhead`); a lost view frame owed again behind one `#rewant` timer.
 * `client/view/view.js`: `View.dial` / `#join` split; a downloader that does not start fails the series once.
+* `client/transport/downloader.js` `holdsAGroup` now also holds a decoder whose next frame is in the want's `order`
+  with no record. Looked for a stall (every decoder held by a frame that never gets a record, so no keyframe is
+  dispatched): `wholeGroups` puts a group's frames from the first wanted to the group's end in `order`, and
+  `serveWant` records every one of them not in the cache (`:459`, `:469-471`), the cached ones going through the
+  decoders by `serveKept`; so each held decoder's next frame is recorded and dispatched to it. No stall found;
+  not proven by a run.
+* `client/viewer/screen.js`, `touch.js`, `fullscreen.js`, `strip.js`, `visit-report.js`: the tap, the panel, the
+  full-screen toggle (Escape left to the browser in full screen), the counts; the report's `schema` 2 is admitted by
+  nginx's log filter (`deploy/nginx/wt-pacs.conf.template:16`, `[12]`). Nothing found.
+* The pair check no longer holds the paint (`viewer.js`: a refused pair leaves the view, the reason on the status
+  line, no lossless button): a design change with its page (`docs/client/evidence/pair-check-place.md`), not
+  judged here.
 
 ## Not read
 
-(filled at the end)
+* The check and harness scripts under `client/viewer/` (`check.mjs`, `demo-check.mjs`, `finger-check.mjs`,
+  `level-check.mjs`, `series-check.mjs`) and `client/paint/window.mjs`: lab tools, not served product paths.
+* The tests' diffs (`*.test.mjs`) were not read for their claims, and no test was run (no `node` here).
+* `client/native/src/transport.rs`: a test-only argument (`--raw-quic`), read, nothing to judge.
+* `index.html` / `list.html` CSS and layout: read for scripts, handlers and links only.
