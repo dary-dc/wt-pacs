@@ -1,0 +1,4 @@
+{"session_id":0,"t_ms":250,"rtt_us":7241,"min_rtt_us":7241,"cwnd":789149,"congestion_events":18,"lost_packets":1363,"lost_bytes":1979058,"sent_packets":16865,"black_holes_detected":0,"current_mtu":1452,"dropped_since_last":0}
+{"session_id":0,"t_ms":501,"rtt_us":2379,"min_rtt_us":2379,"cwnd":789149,"congestion_events":18,"lost_packets":1363,"lost_bytes":1979058,"sent_packets":23879,"black_holes_detected":0,"current_mtu":1452,"dropped_since_last":0}
+{"session_id":0,"t_ms":752,"rtt_us":2379,"min_rtt_us":2379,"cwnd":789149,"congestion_events":18,"lost_packets":1363,"lost_bytes":1979058,"sent_packets":23879,"black_holes_detected":0,"current_mtu":1452,"dropped_since_last":0}
+{"session_id":0,"t_ms":1003,"rtt_us":2379,"min_rtt_us":2379,"cwnd":789149,"congestion_events":18,"lost_packets":1363,"lost_bytes":1979058,"sent_packets":23879,"black_holes_detected":0,"current_mtu":1452,"dropped_since_last":0}

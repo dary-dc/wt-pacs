@@ -916,7 +916,8 @@ Wi-Fi and near and far could differ only by chance. Only the WebTransport sessio
 downloader's dial to its session's open** (`boot.dial` to `boot.sessionOpen`, the downloader worker's own stamps around
 `TransportSession.connect`: the QUIC handshake and the CONNECT's round trip, *theory*), read once a load through the view
 worker's `ledger` call, which returns the stamps the first stored frame carries (a row has no `dialMs` if that frame left the
-store before the read). The metadata fetch's time is kept for
+store before the read: R's loads, *measured* in the 2026-12-07 dry run, whose frames come from the level series' path and carry
+no dial stamps; so branch (3) sets and tests its threshold on V's and V′'s loads, the same dial to the same server). The metadata fetch's time is kept for
 description only. `getStats()` is recorded where the browser has it: the worker's `metrics` reply carries the session's
 `link()`, and the first non-null one is kept with its time (null before Chromium 160, §13.3).
 

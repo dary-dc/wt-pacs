@@ -183,7 +183,7 @@ async function load(url, delivery, screen, w) {
     bytes: lab.bytes ?? null, ahead: lab.ahead ?? null, polls: lab.polls, pageFirstMs: num(/first picture (\d+) ms/), pageFillMs: num(/fill (\d+) ms/),
     received: num(/received (\d+)/), exactFrames: num(/exact (\d+)/), routes: /routes: ([^·]+)/.exec(status)?.[1]?.trim(), capped, errors, ...((errors.length || capped) && { status }),
     firstDecodeMs: lab.firstDecodeMs ?? null, metadataMs: r(lab.metadataMs), metadataFromCache: lab.metadataFromCache, connection: lab.connection ?? null,
-    hidden: lab.hidden, ...(PHONE && { celsius, dialAt: r(lab.dial?.at), dialMs: r(lab.dial?.ms), link: lab.link }) };
+    hidden: lab.hidden, ...(PHONE && { celsius, dialAt: r(lab.dial?.at), dialMs: r(lab.dial?.ms), getStats: lab.link }) };
 }
 
 const version = browser.version();
