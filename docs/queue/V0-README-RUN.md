@@ -13,8 +13,17 @@ could not run here; those are missing prerequisites the README lists, not README
 
 ## Steps run
 
+* Step 2 with the `rust` image's openssl (`OPENSSL="podman run ... rust openssl"`, as §Demo's no-install block does):
+  a P-256 pair and `client/dev-transport.json` naming `https://127.0.0.1:4433/`.
 * Step 3: `cargo run -p pack-series ...` wrote `us_cine_smoke.sbnd` (3 frames, 151 bytes) and `git status --short`
   was empty after it: "packing it again writes the same bytes" holds.
+
+* Step 4: `cargo build -j 2 --release -p series-server` finished (1 min 17 s, one warning: F4); the server started on
+  the smoke bundle (`frames=3`, `read_ring=available`, `bind=[::] dual-stack`); the static host answered 200 on `/`,
+  `/harness/`, `/harness/cell.html`, `/harness/shell.js`, `/series/metadata`, `/wt/dev-transport.json`, the last with
+  the server's hash. No browser here, so no `run_end` line read.
+* Every relative link in `README.md` resolves; of the code paths it names in backticks, only generated ones
+  (`client/dev-transport.json`, `ingest/.build`) and the archived `lab/transport/` are absent, as the text says.
 
 ## Findings
 
@@ -51,4 +60,26 @@ which do not go through it, were left as before. Verified: static trace against 
 table; not run on a phone. Fix direction: `--allow-origin http://127.0.0.1:8765 --allow-origin http://localhost:8765`
 on each server line of steps 3 and 3b, or point the section at `DIAL=$LAPTOP_IP scripts/demo-pair.sh`.
 
-heartbeat: 2026-12-07 23:45 UTC, F2 written; reading on
+Step 7's lab server lines (`target/levers/release/series-server --port 4433 ...`) carry the same omission.
+
+### F3 (nit) — "the URL the static host prints" is not the cell's URL
+
+§Quick start: "A cell over the downloader: `http://127.0.0.1:8765/harness/cell.html?autorun=1`, the URL the static
+host prints". Run: the static host printed `port=8765 http://127.0.0.1:8765/ series=us_cine_smoke`
+(`server/dev-server.py:183`), the viewer's root. Verified by running step 4.
+
+### F4 (nit) — step 4's build warns that an API it uses is unsound
+
+`cargo build --release -p series-server` prints: "use of deprecated associated function
+`tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use
+`AsyncFd::register_with_interest` instead" at `server/src/media/uring_reader.rs:41`. Checked for a real bug: the
+`AsyncFd<RawFd>` field is declared before `ring` (`uring_reader.rs:24-26`, with a comment saying why), so it leaves the
+reactor before the ring's fd closes; no use-after-close traced. What remains is the first thing a reader of the
+README sees from the build, and a deprecated call a later tokio may remove. Verified by the build log.
+
+### F5 (nit) — two counts of `--quick`'s absence checks
+
+`CLAUDE.md` §Before pushing: "`--quick` skip the two absence checks"; `README.md` step 5 and `scripts/gate.sh:357`:
+"the three absence checks". Docs only.
+
+heartbeat: 2026-12-07 23:44 UTC, F3-F5 written
