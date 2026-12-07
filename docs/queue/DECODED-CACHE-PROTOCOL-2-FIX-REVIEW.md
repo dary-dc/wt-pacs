@@ -23,7 +23,7 @@ Done 2026-12-07 04:44 UTC. Nothing to resume. PHONE-ROUND-PREP's need "DECODED-C
   carries the ~150-185 ms with its alternative. The verdict (not worth a build now) untouched.
 * **m1 closed.** 256 MiB / 17 039 360 B = 15.75 -> 15 frames at G 1, 50 - 15 = 35; 16 at G 8 -> 34. 35 x 134 = 4.69 s,
   34 x 134 = 4.56 s; reads 0.75-0.77 s. §8.2 and §8.6's prediction both say 34-35.
-* **N1 closed.** The noise-point pointer is now  §S1, the branch-path form.
+* **N1 closed.** The noise-point pointer is now `claude/noise-q-preview:docs/av1/noise-point.md` §S1, the branch-path form.
 * **N2 closed.** Column renamed charge, voltage read beside it, energy *derived*; AOSP quotes re-fetched and verbatim:
   HealthInfo.aidl "Instantaneous battery capacity in µA-h", "Instantaneous battery voltage in millivolts (mV).",
   "Instantaneous battery temperature in tenths of degrees Celsius"; BatteryService.java prints "  Charge counter: ",
