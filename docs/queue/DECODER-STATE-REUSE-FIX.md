@@ -1,11 +1,10 @@
 state: started
 started: 2026-12-07 02:47 UTC
-heartbeat: 2026-12-07 03:05 UTC
+heartbeat: 2026-12-07 03:20 UTC
 by: L7GBTzck
-outputs: claude/revisit-cost 9b7118eac (lab: counter across a visit, mutants killed)
+outputs: claude/revisit-cost ad20129e4 (lab counter, rows, §4.1-4.2 corrected, refs command)
 ## Resume
-Done: 9b7118eac on claude/revisit-cost, decodes.mjs counts across each visit (m2: finds 8 at W 15 G 8 in the rock cell that the per-move count missed: 16, 17 held, 18-23 not) and its seven built checks kill six mutants (m1, rows/decodes-counter-mutants-2026-12-07.txt).
-Running: the cells W 15 G 1,8,16; W 20 G 8; W 15 G 4; W 40 G 16 into rows/decodes-w*-2026-12-07.jsonl and -summary; then a W sweep per G for the scope.
-Next: revisit-cost.md §4 corrected in place (B1, m2, m3, m4, n1), docs/lines/client.md, status done.
-Commands: W=20 GS=8 node lab/revisit-cost/decodes.mjs lab/revisit-cost/rows/decodes-w20-g8-2026-12-07.jsonl
+Done on claude/revisit-cost: 9b7118eac counter across a visit + mutants killed (m1, m2); 08c242ecb rows W 15 G 1,4,8,16, W 20 G 8, W 40 G 16 (per-move reproduces the review's 4, 3, 8; per visit 8, 6, 32, 48); ad20129e4 §4.1, §4.2 corrected in place (m3, m4, n1, B1's §4.2 cells).
+Running: the W sweep (rows/decodes-sweep-2026-12-07.txt, bash script: for G 4, 8, 16 and W G..3G, W=w GS=g node lab/revisit-cost/decodes.mjs). Local, uncommitted: decodes.mjs counts those decoded while the reader waited.
+Next: rerun the cells with that field, §4.3 dated addendum and correction of its two sentences, §4.4 item 2 and scope, docs/lines/client.md, status done.
 ## Result
