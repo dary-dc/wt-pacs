@@ -409,7 +409,7 @@ The question: besides ~3 % more bytes (§5.4), what does the 10-bit limited form
 8-bit limited and 8-bit full: decode time, memory a decoded frame, the read-back copy, the texture upload and the paint; and does a
 10-bit frame brought to 8 bits return the 256 source levels exact. Labels as §1.
 
-### 6.1 Protocol (pre-registered 2026-12-07 02:55 UTC, before the runs, by the queue row that runs them)
+### 6.1 Protocol (pre-registered 2026-12-07 02:45 UTC, before the runs, by the queue row that runs them)
 
 **Fixtures.** The cost cells: `uscine_crc1` (§5.2's forms by `lab/element/range.py`, byte-identical to §5's, rebuilt here:
 515 417, 475 277 and 532 403 bytes of MP4) in three codings, all with the colour description and no `colr`: **8-bit full**,
