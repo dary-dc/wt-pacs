@@ -30,7 +30,8 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 ## In flight
 
 * **Telemetry, one thing in one step** (2026-12-06, TELEMETRY-ONE-STEP, `claude/telemetry-one-step` from
-  `claude/release-2026-12-04`; for the release after, not merged, its review owed). The metrics panel and the visit report are
+  `claude/release-2026-12-04`; brought onto `claude/release-v0` 2026-12-07 as `claude/telemetry-one-step-v0`, each conflict's
+  resolution in its merge commit, the check 48 of 48 and 17 mutants killed there, gate --quick green; its review owed, then a gather). The metrics panel and the visit report are
   *telemetry*: `?telemetry=1` (the list's box too) shows the panel and sends the report with no question, the kept choice untouched;
   without it a person's *Send* sends, kept, no panel. One poll a second feeds both (the report's 5 s poll deleted); one more send as
   the fill ends. The report (schema 3) adds who turned it on, the fill's frames (equal to the series': the whole series loaded), when
