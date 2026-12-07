@@ -1,0 +1,22 @@
+# net-probe run 47864930072, 2026-12-07 16:19-16:20 UTC, claude/net-client-actions 52425c7f8; ubuntu-24.04 image 20261129.29.1; per job: where.sh, then probe.mjs
+job 146788599934
+udp53=ok
+kernel=7.0.0-1018-aws cc=cubic rmem_max=4194304 wmem_max=4194304
+{"origin":"cloudflare-quic.com","proto":"h3","ms":137}
+{"origin":"www.google.com","proto":"h3","ms":337}
+{"origin":"www.youtube.com","proto":"h3","ms":1075}
+quic-probe: 3/3 origins reached over h3
+job 146788600819
+udp53=ok
+kernel=7.0.0-1018-aws cc=cubic rmem_max=4194304 wmem_max=4194304
+{"origin":"cloudflare-quic.com","proto":"h3","ms":146}
+{"origin":"www.google.com","proto":"h3","ms":356}
+{"origin":"www.youtube.com","proto":"h3","ms":1054}
+quic-probe: 3/3 origins reached over h3
+job 146788600519
+udp53=ok
+kernel=7.0.0-1020-azure cc=cubic rmem_max=1048576 wmem_max=4194304
+{"origin":"cloudflare-quic.com","proto":"h3","ms":144}
+{"origin":"www.google.com","proto":"h3","ms":427}
+{"origin":"www.youtube.com","proto":"h3","ms":462}
+quic-probe: 3/3 origins reached over h3

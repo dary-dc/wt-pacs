@@ -83,6 +83,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **A second client off the host** (2026-12-07, T7, part of T6): GitHub-hosted runners send QUIC on UDP 443 (**measured**,
+  three jobs, AWS and Azure); one workflow against the lab host designed, not built, with what it can never claim:
+  `claude/net-client-actions:docs/design/net-client-actions.md`. UDP 4433/4434 to a far host untested.
 * **The exact frame's path, A against C** (T5): C built for a fair race, then the race; theory and the protocol are the
   page above.
 * **The transport stacks compared** (moved from the codecs line 2026-12-06): HTJ2K alone over WebTransport against
