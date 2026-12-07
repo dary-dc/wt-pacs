@@ -3,5 +3,5 @@ W 15 G 4 (budget 15): walk forward, decodes a step 0.7755102040816326, steps wai
   scroll back settled: steps waited 0/49, ticks waited 0, decodes 36
   scroll back, one tick a step: steps waited 0/49, ticks waited 0, decodes 36
   decodes of a frame the store held at the move's start, every move: 18, of which a later miss decodes against: 3
-  across each visit's moves: decodes of a held frame 18, of which its decoder's chain then carries to a frame not held: 6 (S-slow 3, S-fast 3)
+  across each visit's moves: decodes of a held frame 18, of which its decoder's chain then carries to a frame not held: 6, decoded while the reader waited: 0 (S-slow 3, S-fast 3)
   jump from 0 to a slice not held, 34 of 16..49: ticks to target mean 2.44, max 4; decoded the target more than once: 0

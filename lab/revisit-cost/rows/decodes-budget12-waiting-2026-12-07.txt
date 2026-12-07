@@ -1,0 +1,4 @@
+W 15 G 8 (budget 12): walk forward, decodes a step 8.040816326530612, steps waited 0/49, ticks to target max 0
+  scroll back settled: steps waited 0/49, ticks waited 0, decodes 464
+  scroll back, one tick a step: steps waited 4/49, ticks waited 10, decodes 121
+  across each visit's moves: decodes of a held frame 1716, of which its decoder's chain then carries to a frame not held: 1217, decoded while the reader waited: 10 (K 175, M 175, S-slow 409, S-fast 211, rock 231, jump-16 4, jump-17 4, jump-18 4, jump-19 4)

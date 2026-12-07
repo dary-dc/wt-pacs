@@ -295,13 +295,15 @@ tick a step, then forward again, a rocking 29 → 10 → 30 four times at one ti
 | 8 | 1 | 5 | 4.32 (8), 34 jumps | 4 | 26 | **0** |
 | 16 | 1 | 0 (held: the window is 32 frames) | 7.72 (16), 18 jumps | 1 | 70 | **0** |
 
-* **Held frames as references would save nothing here.** In every move counted, no frame the store held was decoded
+* **Held frames as references would save nothing within one move here** (corrected 2026-12-07: it read "would save
+  nothing here"; counted across a visit's moves they save 8 decodes at G 8, in the rocking, §4.3.1). In every move counted, no frame the store held was decoded
   before a missing frame of its own group; the held frames decoded again (26 at G 8, 70 at G 16) were all decoded
   *after* the group's last miss, because a group is decoded to its end. The counter is checked twice: on a built case,
   and with the store's budget cut to 12 frames at G 8, below the want's two whole groups (a lab lever, `BUDGET=12`,
   [`decodes-budget12-summary-2026-12-07.txt`](../../../lab/revisit-cost/rows/decodes-budget12-summary-2026-12-07.txt)):
   then 473 decodes are of held frames a later miss decodes against, and a step forward costs 8 decodes. Reuse pays only
-  where the window cuts a group, which the product's budget prevents.
+  where the window cuts a group (corrected 2026-12-07: it read "…, which the product's budget prevents"; it does not,
+  §4.3.1).
 * **Mid-group costs its position**: M at G 8 is five ticks, as the cloud's 3.43 × (§2) and T2 predicted; a jump costs
   (G + 1) / 2 on average.
 * **A smaller change the count found** (*theory*, not built): ending a group's decode at its last miss, not its end,
@@ -309,14 +311,47 @@ tick a step, then forward again, a rocking 29 → 10 → 30 four times at one ti
   the cores during a refill, where §2 saw a frame's own decode take about twice as long (*likely, not shown*). The
   decoder already supports stopping mid-group (`av1-webcodecs.js` flushes before its next key frame).
 
+#### 4.3.1 · Windows that cut a group (2026-12-07, *measured headless*)
+
+The count above ran one window, W = 15, whose budget `max(W, 2G)` is a whole number of groups at G 1, 8 and 16. The
+store evicts a frame at a time, so a budget that is not a whole number of groups holds part of one, and the product's
+own rule then decodes held frames on the way to a miss of their group. The counter now also counts across each visit's
+moves (a decode of a frame held at that moment that its decoder's chain then carries to a frame not held, the chain cut
+by that decoder's next key frame), says which of those fell while the reader waited for the slice asked, and its seven
+built checks stop each of six mutants of its two counts
+([`decodes-counter-mutants-2026-12-07.txt`](../../../lab/revisit-cost/rows/decodes-counter-mutants-2026-12-07.txt)).
+Same fixture and cells as above; rows `decodes-w<W>-g<G>-2026-12-07.jsonl` and their summaries in
+[`lab/revisit-cost/rows/`](../../../lab/revisit-cost/rows/).
+
+| W | G | budget | whole groups | held frames decoded | before a miss of their group, within a move | across a visit | while the reader waited |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 15 | 1 | 15 | yes | 0 | 0 | 0 | 0 |
+| 15 | 4 | 15 | no | 18 | 3 | 6 | 0 |
+| 15 | 8 | 16 | yes | 26 | 0 | 8 (rocking) | 0 |
+| 20 | 8 | 20 | no | 52 | 4 | 32 | 0 |
+| 15 | 16 | 32 | yes | 70 | 0 | 0 | 0 |
+| 40 | 16 | 40 | no | 102 | 8 | 48 | 0 |
+
+A sweep of W from G to 3G at G 4, 8 and 16 (59 cells,
+[`decodes-sweep-2026-12-07.txt`](../../../lab/revisit-cost/rows/decodes-sweep-2026-12-07.txt)): across a visit, **zero
+only at W 24 G 8 and at G 16 with a budget of 32 or 48**; every budget that is not a whole number of groups gives some
+(2 to 84), and so do the whole budgets of 8 and 12 at G 4 and of 16 at G 8, there only in the rocking (a group partly
+evicted while the reader turns). None of these decodes fell while the reader waited, in any cell; with the lab's budget
+cut to 12 at G 8 the same field reads 10, so it can
+([`decodes-budget12-waiting-2026-12-07.txt`](../../../lab/revisit-cost/rows/decodes-budget12-waiting-2026-12-07.txt)).
+So reuse could spare background decodes in most windows, a handful to a few dozen in these walks, and none on the
+reader's path; W is 256 MiB over a frame's bytes, so which cell a series falls in depends on its frame size.
+
 ### 4.4 · The verdict, with its scope
 
 1. **Not through WebCodecs, not through dav1d's API**: neither takes a decoded frame as a reference (quoted above).
    Only a patched software decoder could, and it would need each reference's motion vectors and CDFs, or error-resilient
    frames; no phone's hardware decoder could.
-2. **And it would save nothing under today's window.** The window holds whole groups, so the frames a step past it
-   needs were never held (backward) or are not needed (forward: a key frame); the count found no held frame a miss
-   decodes against in 1 323 moves at G 1, 8 and 16.
+2. **And it would save only background decodes under today's window** (corrected 2026-12-07: it read "And it would
+   save nothing under today's window. The window holds whole groups, …"). The store evicts a frame at a time, so it
+   holds part of a group wherever its budget is not a whole number of groups, and in some whole budgets while the reader
+   rocks; there held frames are decoded again on the way to their group's miss: 6 to 48 decodes, every visit of a cell together, in §4.3.1's
+   cells, zero only at W 15 G 1 and 16, W 24 G 8 and G 16 with a budget of 48, none while the reader waited.
 3. **A decoder kept alive at an edge** buys a step back for the memory that holds G − 1 frames decoded, which buy G − 1
    steps: dominated (*derived*). Forward it has nothing to save.
 4. **The element cannot match today's window**: every step is a seek, k − key + 1 decodes (*measured*,
@@ -326,5 +361,6 @@ tick a step, then forward again, a rocking 29 → 10 → 30 four times at one ti
 
 Scope: theory from the quoted sources; the reference structure read on one synthetic stream from a libaom older than
 the product's; a headless count with the product's store, want and downloader and stand-in decoders of equal cost, one
-series length (50), one window (15), G 1, 8 and 16; ticks are decodes, not milliseconds, and nothing here speaks for a
-phone's time, memory or hardware decoder.
+series length (50), the window 15 at G 1, 4, 8 and 16, 20 at G 8, 40 at G 16, and W from G to 3G at G 4, 8 and 16 in
+the sweep (§4.3.1); one walk, settled scrolls, one tick a step and one rocking, not a reader's own pace; ticks are
+decodes, not milliseconds, and nothing here speaks for a phone's time, memory or hardware decoder.
