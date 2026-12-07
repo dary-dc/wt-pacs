@@ -144,7 +144,9 @@ the cache are [`client.md`](client.md)'s table. The exact frame is HTJ2K in ever
 7. Larger fixtures (row LARGE-SERIES-FIND, 2026-12-02, metadata only): EA1141 in IDC holds a DBT volume of 1.44 GB
    (53 × 4096×3328, 1.7× `dbts_b1`), one of 97 frames, and studies of 8.45 GB, all CC BY 4.0; the longest open breast
    clips are BUVFM's full videos (1 109 frames, MJPEG, lossy). None fetched; `docs/queue/LARGE-SERIES-FIND/findings.md`
-   on `claude/work-ledger`.
+   on `claude/work-ledger`. Fixture search (2026-12-07, metadata and three headers): no open, sound breast ultrasound
+   cine, ABUS or colour cine anywhere; no third DBT vendor; VICTRE (CC BY 3.0, simulated DBT, uncompressed) usable,
+   OMAMA-DB (MIT, clinical DBT) behind a guestbook. `docs/queue/FIXTURE-SEARCH.md` on `claude/work-ledger`.
 8. A colour AV1 view (row COLOUR-VIEW-OPTIONS, 2026-12-03, survey, nothing run): both writers refuse colour ("optimal
    quality is grey only"), so colour clips open exact alone. 979 of 1 000 IDC US clips are labelled colour, all lossy,
    none breast; the sound colour stills are mostly grey with a colour box. Recommended, provisional: an achromatic check
