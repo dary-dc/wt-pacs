@@ -40,7 +40,7 @@ frames are out).
 **Done, review due**: EXACT-SWAP-COMPARE (recommends **W**, WebCodecs `prefer-hardware` with our painter for every movement,
 Amendment 13 whole; A if the phone shows W inexact, late or costlier), WINDOW-SIZE-TRADE (128 MB a reported GB, 256 MB to 1 GB;
 the phone decides). **Queued**: TILES-REUSE, CANDIDATES-STATE, MIGRATION-PHONE-CELL, RANGE-10BIT-COSTS, DECODED-CACHE-PROTOCOL-2,
-then PHONE-ROUND-PREP (one run card for the owner's Galaxy S23 and the laptop, every phone cell written so far).
+then PHONE-ROUND-PREP (one run card for the owner's Galaxy S23 and the laptop, every phone cell written so far) and DISCARDED-RECORD (the owner's ask: every discarded candidate documented with its reasons and its code kept in history; a proposal, nothing moved).
 
 **Open for the owner** (none forced before the phone round): the view on element playback (W against A, after protocols A and B);
 the element's grey form, (a) 8-bit limited, (b) full with a description, (c) 4:0:0 with a `colr` box, (d) 10-bit limited; the
