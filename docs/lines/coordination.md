@@ -1,6 +1,6 @@
 # Coordination
 
-Last verified 2026-12-05 16:30 UTC (§Resume 2026-12-05). The sections from §Goal down are older
+Last verified 2026-12-07 02:40 UTC (§Resume 2026-12-07). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
 ## Queue files
@@ -12,7 +12,47 @@ The workers read these in order, each until its closing time, and take the first
 
 A new queue file is added here, not to the workers' prompts.
 
-## Resume 2026-12-05, 16:30 UTC (read this first)
+## Resume 2026-12-07, 02:40 UTC (read this first)
+
+**The session of 12-06 15:30 to 12-07 02:40** was a learning exchange with the owner on the view's paths (copies, element
+playback, hardware decode, previews, the cache); everything it decided or opened is **Amendment 24** of
+`docs/queue-2026-11-30.md` and its rows (each with a review), all due before the 12-08 04:00 reset.
+
+**The owner's words, recorded there**: AV1 is never the exact form; no HTJ2K resolution preview for ultrasound; breast ultrasound
+and DBT each need a preview and the lossless series; the HTJ2K level path is removed only if the view wins on every targeted
+aspect, decode time included, saying what tiles and zoom would need back; the phone's hardware decoder for the DBT view is
+**tried, not dropped** (DBT-HW-VERDICT's "drop" withdrawn); the decoder copy's WASM SIMD form is parked; **every point discussed
+that deserves work becomes a row at once**, spread over the usage windows (§How the coordinator works).
+
+**Landed, reviewed** (status files in `docs/queue/`): BROWSER-DRAWN (8-bit grey exact on every browser-drawn path, 10-bit kept 256
+of 1 024 levels); US-PROTOCOL-COPIES (+ fix); PREVIEW-BY-LINK (+ fix: no link rule, the view first on phones); WT-STATS-ENGINES
+(`getStats` from Chromium 160, receive rate unknowable at the start; no engine migrates a WebTransport session);
+MIGRATION-OFFICIAL (vendors document QUIC migration for pooled HTTP/3, none for WebTransport); DBT-HW-VIEW, -VERDICT, -TRY (+ fix:
+the arm and its phone cells); HW-COST-SPLIT (+ fix); ELEMENT-STEP-PHONE; ELEMENT-SEEK-DECODES (the element re-decodes from the key
+frame on every step, Chromium five more); NOISE-Q-PREVIEW (rule Q 6, 11, 7 against the demo's 8; `dbts_b1`'s view 23 to 12.5 MB;
+one Q a series judged at full size, because a zoom shows the view); PREVIEW-MODEL-GENERAL (the level wins the fill only above about
+100 Mbit/s for one session on frames twice the screen; a hardware view decoder ends it); CACHE-COLD-READ (26 ms cold read against
+97 ms decode, cloud); DECODED-CACHE-WORTH (not now, theory; phone cell decides); COLOUR-RANGE-ENGINES (limited range right
+everywhere run, costs one level on 36 of 256; 10-bit limited keeps all, +3.3 % bytes; Firefox 155's bug fixed in 157);
+DECODER-STATE-REUSE (no way to hand decoded frames back to a decoder; the lever left is stopping a group's decode once the asked
+frames are out).
+
+**Done, review due**: EXACT-SWAP-COMPARE (recommends **W**, WebCodecs `prefer-hardware` with our painter for every movement,
+Amendment 13 whole; A if the phone shows W inexact, late or costlier), WINDOW-SIZE-TRADE (128 MB a reported GB, 256 MB to 1 GB;
+the phone decides). **Queued**: TILES-REUSE, CANDIDATES-STATE, MIGRATION-PHONE-CELL, RANGE-10BIT-COSTS, DECODED-CACHE-PROTOCOL-2,
+then PHONE-ROUND-PREP (one run card for the owner's Galaxy S23 and the laptop, every phone cell written so far).
+
+**Open for the owner** (none forced before the phone round): the view on element playback (W against A, after protocols A and B);
+the element's grey form, (a) 8-bit limited, (b) full with a description, (c) 4:0:0 with a `colr` box, (d) 10-bit limited; the
+window's budget rule; the decoded store (its cell); whether a zoom should fetch the exact frame (NOISE-Q-PREVIEW: today only the
+*Lossless* press does); strips in the payload format (AV1-HW-CHIPS, later); a server-side link probe is **not queued**, reopened
+only if a model shows a larger gain than PREVIEW-MODEL-GENERAL's. When a row lands, explain to the owner only what changes their
+picture or asks a decision, in plain words.
+
+**Still from 12-05**: PR 493 waits for the owner's "merge #493"; the phone's USB debugging and the tour's tabs. Both queue files
+close 2026-12-09 23:59 UTC; a new queue file is added here before then.
+
+## Resume 2026-12-05, 16:30 UTC
 
 **The pause.** The week's limit refused every cloud run from 12-04 about 19:30 to 12-05 15:45 UTC; nothing was lost, the rows then
 running are stalled and resumed by the procedure (FULL-SCREEN-CHECK-FIX first, MIDDLE-PHONE-BENCH-REVIEW next). The usage until
