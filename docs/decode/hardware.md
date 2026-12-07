@@ -82,6 +82,7 @@ sources, written out; **(M)** measured: this repository, with its queue row. Not
 20. [The DBT view in a phone's hardware decoder, 2026-12-06](#20-the-dbt-view-in-a-phones-hardware-decoder-2026-12-06)
 21. [The verdict on the DBT view in hardware, 2026-12-06](#21-the-verdict-on-the-dbt-view-in-hardware-2026-12-06)
 22. [A frame's cost through the hardware decoder, fixed and per pixel, 2026-12-06](#22-a-frames-cost-through-the-hardware-decoder-fixed-and-per-pixel-2026-12-06)
+24. [What the hardware decoder saves in energy, and whether a sitting can tell, 2026-12-07](#24-what-the-hardware-decoder-saves-in-energy-and-whether-a-sitting-can-tell-2026-12-07)
 
 ## 1. What it shows
 
@@ -1660,3 +1661,173 @@ of §23.2 holds with these changes:
 | depth, delta frame | as §23.1's G 1 row: the depth read does not depend on how the frame was predicted | 256 or fewer, as G 1 | a G 8 frame's distinct levels outside ±10 % of the G 1 frame's at the same size and arm |
 
 A latency claim at G 8 is a jump's, and says nothing of a fill's rate: the two are read apart (§23.2).
+
+## 24. What the hardware decoder saves in energy, and whether a sitting can tell, 2026-12-07
+
+*Theory from Android's and the kernel's sources, a pre-registered phone cell and its reader, dry-run on a modelled battery and
+in headless Chromium; nothing run on a phone, nothing in the product. Labels as §20 (S, D, M, T); a number with no source is
+marked **assumed**. Row HW-ENERGY-PROTOCOL.*
+
+**The question.** At ultrasound's 552 × 421 (0.23 MP) the hardware decoder is not predicted faster than software: §22.2's
+crossover is anywhere from 0.05 to 1.3 MP. Its likeliest gain there is energy, and no cell reads energy: the protocols read
+the battery's temperature only. What can Android tell a laptop about the phone's power without root, how large is the
+difference between the arms likely to be, and can one sitting resolve it?
+
+**In one paragraph.** The shell can read the battery's charge counter and instantaneous current (sysfs or the health HAL's
+dump), with a resolution and update rate that no source gives for the S23: a short probe on the phone measures them. Theory
+puts the software decode of an ultrasound cine at 22–330 mW and the hardware path's at 3–122 mW, so the difference could be
+either sign; for the DBT view at two slices a second it puts software 35–1 200 mW above hardware. On a modelled battery
+(its noise assumed), six interleaved rounds of three-minute blocks resolve a difference of 100 mW or more in 18 to 20 seeds of 20,
+half the time at 50 mW, and call equal arms a tie only when the phone's own draw varies by about 1 % a block. So a cell is
+pre-registered (§24.4): DBT, which theory says resolves, runnable now; ultrasound once its arms take a duration. A result under
+about 100 mW reads *undecided* or *tie*, which bounds the gain without measuring it.
+
+### 24.1 What Android gives a laptop without root (S)
+
+| reading | where | its meaning, verbatim | resolution, update |
+| --- | --- | --- | --- |
+| charge counter | `BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER` (an app's API) | "Battery capacity in microampere-hours, as an integer." | not stated: "the exact properties, resolution of property values, and update frequency available for a specific device depend on: Fuel gauge hardware [...]" (AOSP, *Measure device power*) |
+| current | `BATTERY_PROPERTY_CURRENT_NOW` | "Instantaneous battery current in microamperes, as an integer. Positive values indicate net current entering the battery from a charge source, negative values indicate net current discharging from the battery." | the same |
+| average current | `BATTERY_PROPERTY_CURRENT_AVERAGE` | "The time period over which the average is computed may depend on the fuel gauge hardware and its configuration." | not used: its window is unknown |
+| energy counter | `BATTERY_PROPERTY_ENERGY_COUNTER` | "Battery remaining energy in nanowatt-hours, as a long integer."; `getLongProperty`: "the property value, or Long.MIN_VALUE if not supported." | needs an app; not used |
+| the same from the shell, fresh | `dumpsys android.hardware.health.IHealth/default`: `Health::dump` calls `battery_monitor_.dumpState(fd)` (`health/aidl/default/Health.cpp:236–237`) | `v = getIntField(mHealthdConfig->batteryChargeCounterPath);` `snprintf(vs, sizeof(vs), "charge counter: %d\n", v);`, and `"current now: %d\n"` from its path; `"level: %d voltage: %d temp: %d\n"` from the cached state (`healthd/BatteryMonitor.cpp:713–762`, AOSP main) | the counter and current read from sysfs at each call (D, from the code) |
+| the same, sysfs | `/sys/class/power_supply/battery/{charge_counter,current_now,voltage_now,temp,status}` | `current_now`: "Reports an instant, single IBAT current reading for the battery. This value is not averaged/smoothed." "Valid values: Represented in microamps. Negative values are used for discharging batteries, positive values for charging batteries"; `voltage_now`: "Reports an instant, single VBAT voltage reading for the battery." (kernel, `Documentation/ABI/testing/sysfs-class-power`) | whether the shell may read it is the vendor's SELinux policy: not documented (T); some kernels report mA where the ABI says µA (T): the reader decides by magnitude |
+| `dumpsys battery` | `BatteryService.java` | `pw.println("  Charge counter: " + mHealthInfo.batteryChargeCounterUah);`, `voltage:`, `temperature:`; no current | the framework's cached copy: healthd polls "periodic_chores_interval_fast [...] The default value is 60 (1 minute)" (`healthd.h`), so a reading may be a minute old unless a uevent refreshed it (T) |
+| `cmd battery get -f counter` | the same service | "-f: force to get the latest property value." `current_now` only behind `batteryServiceSupportCurrentAdbCommand()` | forces a HAL update each call; not used (its broadcast would be load in the block) |
+| batterystats | `dumpsys batterystats` | "The Android framework multiplies the current by the time for which the subsystem was active and computes the mAh value, which is then used to estimate the amount of battery drained" (AOSP, *Measure power values*) | a model from the maker's `power_profile.xml`, not a measurement: not used |
+| power rails | Perfetto `android.power` | battery counters "require[...] the presence of power-management hardware on the device. This is available on most Google Pixel smartphones."; ODPM: "This hardware is not yet available on most production phones." | not assumed on the S23 |
+
+**What a gauge resolves** (S, AOSP *Measure device power*, a Nexus 6's MAX17050, the only gauge it details): "CURRENT_NOW
+resolution 156.25 uA, update period is 175.8 ms." "CHARGE_COUNTER (accumulated current, nonextended precision) resolution is 500
+uAh". "the offset current should be better than 1.5 mA"; "For best results, we recommend measuring greater than 20 mA."; "Ensure the
+starting battery charge is the same for each device to avoid differing fuel gauge behavior at different points in the battery
+discharge curve." "most inaccuracies specific to the fuel gauge and sense resistor are consistent between test runs, making
+comparisons between identical devices useful." The S23's gauge is in none of these: §24.4's probe measures its step and update.
+
+**The charger.** "If the device is plugged to a USB cable, you will likely observe a positive instantaneous current and an
+increase of the total charge" (Perfetto); "Disconnect your device from your computer so that you are only drawing current from
+the device's battery." (Android, *Profile battery usage with Batterystats*). So the cable is out and adb runs over Wi-Fi:
+"Android 11 (API level 30) and higher support deploying and debugging your app wirelessly from your workstation using Android
+Debug Bridge (adb)." `dumpsys battery unplug` is no substitute: "Force battery unplugged, freezing battery state." freezes the
+framework's view while the battery still charges (D, from the help text). Every other cell of the round runs with the cable in,
+so "on battery" there meant the framework's state, not the charge (D).
+
+### 24.2 The expected difference (T)
+
+| load | software arm | hardware arm (W) | software minus hardware |
+| --- | --- | --- | --- |
+| ultrasound cine, 552 × 421 at 32 a second (7.4 MP/s) | 2.3–6.9 ms of CPU a frame (§22.2: a under 2 ms, b 10–21 ms/MP at 0.23 MP; CPU taken as latency at a size where dav1d runs few threads, T) → 74–221 ms a second; at 0.3–1.5 W a busy core (**assumed**): 22–330 mW | the hops and the shared image (§22.1 steps 0–3, 8) at 0.3–1.5 ms of CPU a frame (**assumed**: §22.1 names the hops, not their CPU) → 3–72 mW; the chip at 7.4 MP/s, a small share of its declared rate, ≤ 50 mW (**assumed**): 3–122 mW | −100 to +327 mW; at the bands' midpoints +114 mW. Theory does not give the sign |
+| the element (E), the same cine | — | no script and no WebGL a frame; Chrome's media pipeline into the compositor | E at or below W (T), by an unknown amount |
+| DBT view, `full` 2560 × 3328, two slices a second (paced, §24.4) | 0.1–0.4 s of CPU a slice (**assumed**; the cloud's `fill3`, 30.4 slices a second on 4 cores, is at least 0.13 core-seconds a slice, §23.3, M, x86) → 0.2–0.8 of a core: 60–1 200 mW | the chip 4–31 ms a slice (§22.2's b at 8.52 MP) at ≤ 0.3 W (**assumed**) and the hops: ≤ 25 mW | +35 to +1 200 mW: hardware cheaper |
+
+The phone's own draw beside it, screen on with the page open: 0.8–1.5 W (**assumed**; the probe reads it). Each arm's draw also
+moves the screen's refresh and the GPU's clocks, which are part of the path and not separated here.
+
+### 24.3 What a sitting can resolve (D, on a modelled battery)
+
+A difference of 100 mW at 3.9 V is 25.6 mA, so 1.28 mAh over a three-minute block: about one step of a counter that counts in
+1 mAh (the Nexus 6's 500 µAh, §24.1, is the only step a source gives). Reading the counter at the block's edges is then mostly
+quantisation; `energy.py` reads it by the least-squares slope of every second's reading over the block, and the current as the
+mean of every second's |I| × V. A modelled battery (`energy.py synthetic`: a counter in 1 000 µAh steps refreshed every 10 s,
+the gauge's sample noise 1.5 mA as the MAX17050's, and the phone's own draw varying by 1 % or 3 % from block to block,
+**assumed**) reads a steady 1 W by the slope within 10.3 mW in every block at a 1 s refresh, 12.2 mW at 10 s, 33.8 mW at 20 s and
+91.4 mW at 30 s; edge reads are 68.0 mW off at a 1 s refresh, and as good as the slope only where the refresh divides the block
+exactly, which the model's exact timer makes common and a phone need not (M on the model, 12 blocks a refresh;
+[`hardware-energy/slope-vs-edges-2026-12-07.txt`](hardware-energy/slope-vs-edges-2026-12-07.txt), its script beside it).
+
+Over 20 seeds a cell, 6 rounds of 180 s blocks, the verdict rule of §24.4 (threshold 50 mW), raw rows in
+[`hardware-energy/sweep-2026-12-07.txt`](hardware-energy/sweep-2026-12-07.txt), `lab/devices/energy_sweep.sh` (D):
+
+| true difference | load spread a block | counter: verdicts in 20 | current: verdicts in 20 |
+| --- | --- | --- | --- |
+| 0 mW | 1 % | tie 19, undecided 1 | tie 20 |
+| 0 mW | 3 % | tie 1, undecided 19 | tie 4, undecided 16 |
+| 50 mW | 1 % | right arm 11, undecided 8, tie 1 | right arm 10, undecided 9, tie 1 |
+| 50 mW | 3 % | right arm 6, undecided 13, tie 1 | right arm 7, undecided 12, tie 1 |
+| 100 mW | 1 % | right arm 20 | right arm 20 |
+| 100 mW | 3 % | right arm 18, undecided 2 | right arm 19, undecided 1 |
+| 200 mW | 1 % and 3 % | right arm 20 | right arm 20 |
+
+No seed called the wrong arm. **So**: the DBT cell resolves over nearly all of theory's band (35 mW, its floor, would not);
+the ultrasound cell resolves |Δ| ≥ 100 mW, about the upper half of theory's band, and otherwise bounds the gain below about
+100 mW, under a tenth of the phone's assumed screen-on draw. The model leaves out drift that runs across blocks (heat, the
+battery's voltage over two hours), which the Williams order balances to first order only, adb's own draw over Wi-Fi (the same
+every block), and the refresh rate. If the probe finds the phone's spread above 3 %, the 50–100 mW region reads undecided.
+
+### 24.4 The cell (pre-registered 2026-12-07 by row HW-ENERGY-PROTOCOL; run by a local session with the phone)
+
+* **Phone**: the Galaxy S23 of §19, Chrome as installed (the arms' rows record the user agent); **the cable out, adb over
+  Wi-Fi**; the battery between 80 % and 40 % (a block that starts under 40 % ends the cell: the gauge's discharge curve, §24.1);
+  screen on at a fixed manual brightness, Do Not Disturb, power saving off, Bluetooth and mobile data off, Wi-Fi on; the
+  battery ≤ 33 °C before the probe (`claude/view-feel:docs/phone-rows/view-feel.md` §5's cool rule).
+* **Stage 0, the probe** (10 min, the floor page `lab/devices/energy-idle.html` open): `energy.py probe` records which source
+  answers (sysfs first, then the health HAL's dump), the counter's step and update interval, the current's unit, the status of
+  every sample and the two five-minute halves' power: the floor, and a first look at the spread. It stops if no source answers;
+  a status other than *Discharging* stops the session (the cable is in). Nothing below changes on its numbers but one rule:
+  a counter refreshed every 20 s or less often is not read (§24.3: the slope's error passes 30 mW there), the current alone
+  gives the verdict, said so.
+* **Cell D, DBT** (runnable now): arms `prefer-hardware` and `prefer-software` on `hwdbt.html?pace=2&g=1&size=0`, two slices of
+  `dbts_b1` `full` G 1 a second, each decoded and drawn into its `RGBA16F` texture off screen, round-robin over the 50 slices;
+  `lab/devices/energy-arms-dbt.json`. 6 rounds, the order a Williams design (A B, B A), 12 blocks.
+* **Cell U, ultrasound** (runnable once its arms take a duration): arms W (`prefer-hardware`, drawn as §5.1's *frame*), S (the same with
+  `prefer-software`: SW-ARM-COSTS's arm) and E (the element looping, cell M's arm, ELEMENT-PLAY-PROBE), on `uscine_crc1`'s V
+  form, each looping at 32 frames a second until the block ends, the clip at the same size and place on the same dark page in every
+  arm (OLED power follows what is shown, T). Its arms file is written by PHONE-CARD-COMPLETE from those rows' pages. 6 rounds,
+  Williams for three arms (every order once), 18 blocks. The floor is stage 0's.
+* **A block**: Chrome stopped, the arm's URL opened, 30 s to load and settle, **180 s read**, Chrome stopped, 30 s rest; the
+  reader samples every second throughout, stamped by the laptop's clock, which also marks the blocks.
+* **Reading** (`energy.py read`): each block's power two ways, the counter's slope × the mean voltage and the mean |I| × V; per
+  round, each pair of arms' difference; over rounds, the median and the lowest and highest. **First (or second) costs more**:
+  every round on one side of 0 and the median at least 50 mW past it; **tie**: every round within ±50 mW; else **undecided**.
+  The two readings must give the same verdict, or the pair reads *undecided: the readings disagree*. With 6 rounds the lowest and
+  highest hold the median of the rounds' distribution with probability 1 − 2 × 0.5⁶ = 96.9 % (D; the assumptions of §22.3's
+  interval). 50 mW is about 5 % of the assumed screen-on draw: a smaller difference is not worth a path.
+* **Void**: a block with any sample not *Discharging* or a counter that rises (charging), or with under 80 % of its samples
+  (adb lost); a void block takes its round out of every pair it is in.
+* **Recorded, not judged**: the battery's temperature at each block's start and end; the arm pages' rows (DBT: slices fed,
+  decoded, late and their `format`, so a hardware block that came out `I420P10` was not hardware, §23.2); the device log's
+  decoder names per block, as §23.2 reads them.
+* **Confounds** named: the charger (the cable out, every sample's status); heat (start ≤ 33 °C, the Williams order, temperatures
+  recorded); the discharge curve (80–40 %); the screen (one brightness, the same picture in each arm); the refresh rate and the
+  GPU's clocks (part of each path; not separated); background work (its spread is what the rounds measure).
+* **Time**: probe 10 min, D 48 min, U 72 min (blocks of 4 min with settle and rest), about 2 h 10 min with a rest between: a
+  sitting of its own, on battery. Its use about 2.6 Wh of the battery (D, at an assumed 1.2 W), about a sixth of a full charge.
+* **Commands** (the laptop; the phone paired once for wireless debugging, Settings › Developer options):
+
+  ```bash
+  adb pair PHONE_IP:PAIR_PORT && adb connect PHONE_IP:PORT && export ANDROID_SERIAL=PHONE_IP:PORT   # then the cable out
+  export DEVICES_TOKEN=$(head -c 24 /dev/urandom | base64 | tr -d '/+=') E=$ROWS/energy
+  mkdir -p $E && python3 lab/devices/collector.py --studies $E --wt $E --out $E/page --host 127.0.0.1 --port 8765 &
+  adb reverse tcp:8765 tcp:8765
+  adb shell am start -a android.intent.action.VIEW -d "http://localhost:8765/?t=$DEVICES_TOKEN" com.android.chrome
+  # the runner page sets the cookie; if it does not open, adb reverse is not served over Wi-Fi: stop here
+  adb shell 'settings put system screen_brightness_mode 0; settings put system screen_brightness 128; settings put system screen_off_timeout 1800000'
+  adb shell am start -a android.intent.action.VIEW -d "http://localhost:8765/lab/devices/energy-idle.html" com.android.chrome
+  python3 lab/devices/energy.py probe $E/probe --seconds 600
+  python3 lab/devices/energy.py run $E/dbt --arms lab/devices/energy-arms-dbt.json --rounds 6 && python3 lab/devices/energy.py read $E/dbt
+  # cell U, once its arms file exists:
+  python3 lab/devices/energy.py run $E/us --arms $E/energy-arms-us.json --rounds 6 && python3 lab/devices/energy.py read $E/us
+  adb logcat -v epoch -d > $E/logcat.txt; adb reverse --remove tcp:8765
+  ```
+
+* **What it decides**: whether, on this phone, the hardware decoder spends at least 50 mW less than software on the DBT view at
+  two slices a second and on an ultrasound cine, and where the element sits; beside the latency cells it lets the owner weigh W
+  against S and E (the choice is the owner's). Nothing past this phone, these fixtures, this brightness and the 80–40 % band.
+
+### 24.5 The reader and its dry runs (M, a modelled battery and headless Chromium; no phone)
+
+`lab/devices/energy.py` (`probe`, `run`, `read`, `synthetic`) and `energy_test.py`, 2026-12-07 in one cloud container. The
+test's claims, all passing: the Williams order puts every arm once in a round and each ordered pair adjacent equally often
+(2, 3 and 4 arms); a planted 150 mW reads 159.1 mW on the counter and 153.7 mW on the current, *second costs more*; equal arms
+read *tie* on both; 30 mW under 8 % load noise reads *undecided*; a median past 50 mW with one round across 0 reads *undecided*,
+either arm; a current in mA reads the same power as in µA; a charging block is void and its round leaves the pair; a counter in
+1 000 µAh steps every 10 s reads within 30 mW of each block's 1 000 mW (7.9 mW, 6 blocks); a minute's gap in the samples voids the block. Nine
+mutants of `energy.py`, each killed by a claim: the order made naive (4 arms: each pair adjacent 3 times, not once), the unit's
+detection removed, the charging void removed, the slope replaced by the counter's first and last changes, the samples' floor
+removed, the tie rule removed, and each sign rule reduced to its median (three mutants).
+
+The DBT arm's page (`hwdbt.html?pace=`) in headless Chromium 158 with SwiftShader, `dbts_b1` `full` G 1, 12 slices (§23.3's
+units, rebuilt): see the dry run's lines below.
+
+**Fixtures and limits.** A modelled battery whose noise is assumed, not measured; one container's software decode and a
+software GL. Nothing here is a phone's number.
