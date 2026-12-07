@@ -1,10 +1,10 @@
 state: started
 started: 2026-12-07 13:21 UTC
-heartbeat: 2026-12-07 13:23 UTC
+heartbeat: 2026-12-07 13:25 UTC
 by: rJ9YXDxM
-outputs: claude/snapped-quad 05a80bf69; rows in docs/queue/SNAPPED-QUAD/
+outputs: claude/snapped-quad d9adddb24; rows in docs/queue/SNAPPED-QUAD/ and docs/client/evidence/picture-edge-rows/
 ## Resume
-Done: claude/snapped-quad 05a80bf69 (the quad on the kept box, corners from the integer kept pixels; mutants adapted); check.mjs twice (identical, all pass), mutants (rule 2 holds), the scissor head's cells for rule 4; rows in docs/queue/SNAPPED-QUAD/. Next: timing, from the branch checkout: NODE_PATH=$(npm root -g) ROWS=snap-vs-scissor-rows.json node docs/client/evidence/picture-edge-rows/cost.mjs SCISSOR_WORKER 100 (SCISSOR_WORKER = git show 9dc330535:client/paint/paint-worker.js); A/A from a 9dc330535 worktree with the same routed file.
+Done: the four rule parts measured, all hold; adopted on claude/snapped-quad d9adddb24 (code, README, evidence, design line, client line). Next: scripts/gate.sh --quick on the branch, then the Result here and state done.
 
 ## The rule (pre-registered 2026-12-07 13:21 UTC, before any row)
 
