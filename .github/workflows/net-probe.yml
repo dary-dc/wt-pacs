@@ -1,0 +1,37 @@
+# A one-off probe: can a GitHub-hosted runner's headless Chromium reach public origins over QUIC? docs/design/net-client-actions.md §3.
+name: net-probe
+
+on:
+  push:
+    branches: [claude/net-client-actions]
+    paths: [lab/net-client/**, .github/workflows/net-probe.yml]
+
+permissions:
+  contents: read
+
+env:
+  PLAYWRIGHT_VERSION: 1.56.1
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: Playwright with Chromium
+        run: |
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
+      - name: Where
+        run: lab/net-client/where.sh
+      - name: QUIC from headless Chromium
+        run: NODE_PATH=$(npm root -g) node lab/net-client/probe.mjs
