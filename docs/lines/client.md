@@ -18,6 +18,7 @@ on lossy wireless; bit-exact; fill and latency both count.
   its renderer by pid (PSS, RSS, after the scroll and after `about:blank`) and runs W 63 (`claude/window-size-trade` `c3f474c1d`);
   cells 9-10's start reading is the session's dial (`claude/preview-vs-preview` `4b0e8162a`, §13.6 amended); the colour cells
   C1-C3 placed with commands; about 6 h 30 min of the phone. Runnable once PHONE-ROUND-PREP-FIX-REVIEW finds no blocker.
+  Fix reviewed 2026-12-07 (`docs/queue/PHONE-ROUND-PREP-FIX-REVIEW.md`): setup, cells 9-10 and the colour cells closed; two blockers left, cell 11's renderer chosen by a CPU time Android likely hides (theory from source) and cells 4-5's Python prerequisites; not runnable until PHONE-ROUND-PREP-FIX-2 and its review.
 * 2026-12-06 (DELETE-FILL-CANCEL-REVIEW, `docs/queue/DELETE-FILL-CANCEL-REVIEW.md`): the probe deleting `fill`, `cancel` and the
   generation holds as evidence (gate green, its two side jobs tested); three blockers to adoption (stale docs, one lab page, one
   test that lost its mutant) go to DELETE-FILL-CANCEL-FIX. Not merged; the owner decides.
