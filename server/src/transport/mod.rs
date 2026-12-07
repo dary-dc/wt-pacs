@@ -14,6 +14,6 @@ pub(crate) mod wire;
 
 #[cfg(feature = "lab-levers")]
 pub use lab_levers::LabLevers;
-pub use server::{run_server, ServeConfig};
+pub use server::{run_server, ServeConfig, PROBE_ALPN};
 pub use stream_mode::StreamMode;
 pub use tuning::{Congestion, TransportTuning};

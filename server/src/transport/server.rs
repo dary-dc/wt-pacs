@@ -74,6 +74,9 @@ const STOPPING: VarInt = VarInt::from_u32(0x100);
 /// The native client's ALPN, offered beside WebTransport's `h3` under `--raw-quic`. `docs/WIRE.md` §The raw QUIC mapping.
 pub const NATIVE_ALPN: &[u8] = b"wt-pacs/1";
 
+/// `series-probe`'s ALPN: the handshake is the whole answer, so a healthcheck logs nothing. deploy/README.md §Health
+pub const PROBE_ALPN: &[u8] = b"wt-pacs-probe";
+
 /// Serves until `stop`, then closes every session with `STOPPING` and waits up to 250 ms for them. deploy/README.md
 pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> Result<()> {
     #[cfg(feature = "lab-levers")]
@@ -259,6 +262,7 @@ fn build_endpoint(config: &ServeConfig, identity: &Identity) -> Result<(quinn::E
         ],
     };
     let mut tls = wtransport::tls::server::build_default_tls_config(identity.clone_identity());
+    tls.alpn_protocols.push(PROBE_ALPN.to_vec());
     if config.raw_quic {
         tls.alpn_protocols.push(NATIVE_ALPN.to_vec());
     }
@@ -292,13 +296,18 @@ fn bind_udp(addr: SocketAddr, dual_stack: bool) -> std::io::Result<std::net::Udp
 /// The ALPN TLS chose routes the session: `docs/native/README.md` §8.1.
 async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Result<()> {
     let mut connecting = incoming.accept().context("incoming connection")?;
-    let raw = connecting
+    let alpn = connecting
         .handshake_data()
         .await
         .context("handshake")?
         .downcast::<quinn::crypto::rustls::HandshakeData>()
-        .is_ok_and(|handshake| handshake.protocol.as_deref() == Some(NATIVE_ALPN));
-    if raw {
+        .ok()
+        .and_then(|handshake| handshake.protocol);
+    if alpn.as_deref() == Some(PROBE_ALPN) {
+        connecting.await.context("probe")?.close(quinn::VarInt::from_u32(0), b"");
+        return Ok(());
+    }
+    if alpn.as_deref() == Some(NATIVE_ALPN) {
         let connection = connecting.await.context("raw QUIC session")?;
         #[cfg(feature = "telemetry")]
         tokio::spawn(crate::record::path::run(connection.clone()));

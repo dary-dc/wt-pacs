@@ -286,7 +286,7 @@ docker run --rm --cpuset-cpus 0 --memory 8g -v "$PWD":/src -v "$HOME/.cache/wt-p
   docker.io/library/rust:1.97-bookworm@sha256:0e2bcaef56d041a486784e54104a81aebe0da44bd03019bd70bc0401e42e4a97 \
   cargo build --release --locked -p series-server
 STAGE=$(mktemp -d)
-cp target/release/series-server deploy/server-start.sh scripts/series-root.sh "$STAGE"/ && cp -r fixtures/us_cine_smoke "$STAGE"/
+cp target/release/series-server target/release/series-probe deploy/server-start.sh scripts/series-root.sh "$STAGE"/ && cp -r fixtures/us_cine_smoke "$STAGE"/
 docker build -f deploy/Containerfile.prebuilt -t wt-pacs-server "$STAGE"   # the image `compose up` runs, given no `--build`
 ```
 
@@ -351,7 +351,8 @@ A container test of a deployment of this shape found each one (the deployment te
 7. **The start order.**
    * The start script removes the previous transport file (the volume outlives the container) and writes the
      new one whole, through a temporary file and a rename.
-   * The server is healthy once the file exists, and web once `/` answers 200.
+   * The server is healthy once it answers `series-probe`'s handshake (§Health; the file is written before the server
+     starts), and web once `/` answers 200.
    * Web waits on `service_healthy`, so it never serves a transport file that names a dead certificate.
 8. **Non-root.** The server runs as uid 10001 and owns `/certs` (0700) and `/run/wt-pacs`. Both are made in the
    image, as is web's mount point for the same volume. A fresh named volume takes its owner from whichever
@@ -623,8 +624,38 @@ server's (with no `ulimits` set they are the daemon's). **Proposed, not built:**
   made it once per process instead.
 * the same probe in `check-fastpath`, shipped in the server image, so `docker compose exec server check-fastpath
   /studies` gates a rollout: 0 with both fast paths, 1 with either lost.
-* compose's health check stays the transport file. A slow path is not an unhealthy one, and failing it would hold
-  `web` from starting.
+* compose's health check stays blind to the fast paths. A slow path is not an unhealthy one, and failing it would hold
+  `web` from starting. *Corrected 2026-12-06:* it read "stays the transport file"; it is now §Health's handshake.
+
+## Health
+
+compose's healthcheck runs `series-probe` in the server's container every 2 s: a QUIC handshake to the server's own
+address on the ALPN `wt-pacs-probe`, trusting only the certificate `server-start.sh` links at `/certs/serving.pem`
+(minted or supplied, so a 90-day certificate passes too), 1.5 s to finish. An unspecified address (`PUBLISH_ADDR=0.0.0.0`) is
+dialled at the loopback of its family, since no packet can be sent to it. The server answers it by completing the
+handshake and closing, with no log line. Before 2026-12-06 the check was `test -s` on the transport file, which a hung
+server passes.
+
+* **What it proves**: the UDP socket takes datagrams, quinn's endpoint and the accept loop run, a spawned task runs,
+  and TLS signs with the served key. `server/tests/probe.rs` stops a real server (SIGSTOP): the probe fails within its
+  timeout and passes once the server resumes (*measured*, one cloud container). In the image (`compose up server`,
+  Docker 29.9.3, 2026-12-06): healthy 4 s after start, with the minted certificate and with a supplied 90-day one;
+  the server stopped by SIGSTOP from the host, unhealthy after 53 s and never restarted; resumed, healthy in 3 s; the
+  server's log unchanged across the probes.
+* **What it misses**: the frame path (store reads, `io_uring`, a session stuck mid-serve), WebTransport's HTTP/3 layer,
+  the WebSocket listener, and the port as seen from outside (the published port, a firewall): §The checks from outside.
+* **What it costs** (*derived*): one handshake, a few kB on loopback, and a process start every 2 s; nothing logged.
+* **What restarts an unhealthy server: nothing, today.** Docker's restart policies key on the container's exit:
+  "on-failure[:max-retries] Restart the container if it exits due to an error, which manifests as a non-zero exit code"
+  and unless-stopped is "Similar to always , except that when the container is stopped (manually or otherwise), it isn't
+  restarted even after Docker daemon restarts" (docs.docker.com, *Start containers automatically*, read 2026-12-06); no
+  policy names health. Health is "initially starting. Whenever a health check passes, it becomes healthy (whatever
+  state it was previously in). After a certain number of consecutive failures, it becomes unhealthy" (*Dockerfile
+  reference*, HEALTHCHECK, same date): here 15 failures, each 2 s after the last one's 1.5 s timeout, 53 s measured. Unhealthy shows in `docker compose ps` and holds `web`'s
+  first start, and that is all. A restart needs a watcher; the options, none built: (a) the start script runs the probe
+  beside the server and kills it after N failures, so `restart: unless-stopped` brings the container back (no socket,
+  a few lines of shell); (b) a host timer that restarts what `docker ps --filter health=unhealthy` lists; (c) a
+  watcher container holding the Docker socket, which is root on the host. (a) is the smallest.
 
 ## Visit reports
 
