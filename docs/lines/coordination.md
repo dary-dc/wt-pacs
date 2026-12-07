@@ -23,7 +23,7 @@ branch, not each PR, and its one merge into `main` is the stable V0 (Amendment 2
 | goal | what follows from it | state |
 | --- | --- | --- |
 | 1. A stable release optimized for transport, plus what is pending and important elsewhere | the front door (origin check, session cap, certificate renewal, health probe, dependency audit); the exact frame never painted when its check fails (PR 495); the transport items T1 to T11 of `docs/queue/V0-INVENTORY.md` | built and reviewed, entering `claude/release-v0` through RELEASE-V0-GATHER; T1, T6, T7, T8 and T11 need a host and real links; the UDP 443 move is under review (UDP-PORT-REACH-REVIEW) |
-| 1, the host | what the product needs from a host, whether the existing small cloud VM is enough, and the paid options | analysed locally, kept out of the repository; the owner decides |
+| 1, the host | what the product needs from a host, whether the existing small cloud VM is enough, and the paid options | the owner's small cloud VM (about 50 Mbit/s) used now, its details kept out of the repository; cloud sessions use it through a pull runner (LAB-HOST-DESIGN, then -BUILD); the clients are the owner's phone and GitHub-hosted machines (NET-CLIENT-ACTIONS); a faster host is weighed when a question needs more than 50 Mbit/s |
 | 2. The owner understands the downloader and view APIs, and simplifies | `claude/api-v0:docs/design/api-v0.md` (six decisions); the deletions `claude/delete-fill-cancel` and `claude/delete-lab-hooks` | the owner reads `claude/release-v0` in their IDE, the page merged in; the six decisions are theirs |
 | 3. AV1 for ultrasound, element playback | worked by the owner with other sessions | not steered from here; its rows run as queued |
 
