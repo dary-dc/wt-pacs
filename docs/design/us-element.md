@@ -167,8 +167,8 @@ exact frame the one quality claim.
 | question | what theory predicts | what decides it | evidence so far |
 | --- | --- | --- | --- |
 | does `prefer-hardware` decode a whole clip, exact, at its rate? | yes for lossless 8-bit 4:2:0 grey; the lossy form at risk (§2) | protocol A | 256² units only, one phone |
-| does the video element play an AV1 fMP4 clip in hardware without dropped frames? | 4:2:0 Main in hardware where the phone has an AV1 decoder; monochrome in software (**theory**, Chrome's Android path not read) | protocol B | none |
-| which shows the first picture sooner? | WebCodecs: the video element adds an init segment, MSE's buffering and the compositor (**theory**, unmeasured) | protocol B, cell F | none |
+| does the video element play an AV1 fMP4 clip in hardware without dropped frames? | 4:2:0 Main in hardware where the phone has an AV1 decoder; monochrome in software (**theory**, Chrome's Android path not read) | protocol B | headless dry run only, software: 0 dropped in 8 opens, 1 in 4 of a first trial (§6, cells P and M as built) |
+| which shows the first picture sooner? | WebCodecs: the video element adds an init segment, MSE's buffering and the compositor (**theory**, unmeasured) | protocol B, cell F | headless dry run only, software: a tie inside one display period, 2 rounds (§6) |
 | does drawing the neighbour's `VideoFrame` without `copyTo` save the page's work and memory? | for a hardware frame yes, the conversion moved to the GPU; for a software frame the same work inside `texImage2D` (**theory**) | §5.1's cell C on the phone | headless dry run only, software decode (§5.1) |
 | does WebGPU's external texture keep a 10-bit frame's depth on the phone? | unknown: the representation is the engine's (§3) | `lab/element/gpu_depth.sh phone` (§2's item 3) | headless, software frames: WebGPU 256 of 1 024 by `textureLoad` and by sampling, as every other drawn path (**measured**, 2026-12-07; *was* "the import refused on SwiftShader"); on the S23, a hardware frame: WebGPU 261, WebGL2 `RGBA16F` 1 024 inexact (**measured**, 256², `hardware.md` §19.1) |
 | what play shows of a frame asked exact, and which exact rules hold | while paused every rule that carries the exact claim, by seven rules (the fifth keeps the video in the page's box: no Picture-in-Picture, no full screen of its own; the sixth settles every pause, and every seek while paused, the page did not start; the seventh covers the page's own load, which moves the video to its first frame with no pause or seek event); during play the view, with the view's grey read at the right range (**theory**; corrected 2026-12-06 after its review, was "by four rules"; then after its fix's review, was "by five rules"; then after the second fix's review, was "by six rules") | the owner (it changes Amendment 13 for the element); a phone (protocol B) | the callback names the paused frame exactly, wrong while playing (**measured**, headless, software, [`element-step.md`](../video-containers/evidence/element-step.md)); options in [`us-element-exact.md`](us-element-exact.md), compared with WebCodecs for every movement in its §5 (2026-12-07: W recommended, A if W fails on the phone; **theory**, provisional); on a phone, §6's cell S, not run |
@@ -378,13 +378,50 @@ wrong; the round read 0 wrong and 0 unread of 1 146 moves; the log names no deco
 verdict: one open a G leaves no opens-to-opens spread, so §1's cost rule is degenerate here; to the callback about 15 ms at every
 G, with about 1 in 6 callbacks a second period at G 16 (20–23 of 126–128), as element-step found.
 
-**Commands.** The fragmenting and the video element's page belong to the element probe, owed by its own work, with this entry
-and the device log captured as protocol A does (the sequence from a fresh checkout is owed with the probe; §5 has its own):
+**Cells P, F and M as built** (amended 2026-12-07, before any phone row, by the element probe's build; the rules above hold but
+where said here). The page is `lab/element/play.html`, its host and reader `lab/element/phone_play.py`, each open a fresh browser
+as §5.1, the device log read per open by §5's names and rule.
+
+* **Fixture.** Both forms made by `lab/element/play_forms.mjs`: ffmpeg's libaom at crf 8, G 8, full range, the settings of
+  [`fmp4-wt.md`](../video-containers/evidence/fmp4-wt.md)'s forms, **not the ingest's coder**, so the bytes are not the product's
+  (21 frames: E420 512 598 bytes, E400 511 708). Fragmented by `lab/element/fmp4/fmp4.js`; W decodes the same temporal units.
+* **P.** The clip appended whole in one `appendBuffer`, played with the `loop` attribute; the three loops end at the frame
+  callback after the third wrap (its `mediaTime` falls), timed from `play()`, so the start is inside the 63/32 s + 0.25 s; the
+  counters read there. The forms alternate in a round (E420 E400, then E400 E420), 10 rounds. CPU a frame shown is over
+  `totalVideoFrames` less `droppedVideoFrames`.
+* **F.** Each arm is handed the clip whole (E: one `appendBuffer` of the init segment and every fragment; W: every unit queued to
+  `decode()`). E's `requestAnimationFrame`, asked inside its first frame callback, runs in that same rendering step (0.4 ms after the
+  callback, *measured* headless); W's runs in the step after its draw; so each end is the first rendering step once its frame can
+  be shown, as above intends (*theory* on the phone). The difference a round is E's two opens' mean less W's; the A/A spread the
+  largest |W − W| of a round. The display period is each open's median `requestAnimationFrame` interval over the second before it.
+* **M.** W draws into the page's visible canvas, handed to its worker (`transferControlToOffscreen`), not into an `OffscreenCanvas`
+  of its own as cell C does, so both arms' frames reach the screen. Frames shown: E's total less dropped; W's frames drawn, its late
+  count by §5's rule. Paired: the renderer's CPU ms a frame, E − W a round, against the larger of the two arms' A/A spreads.
+* **Mutants, each before the cell counts** (F's after, against its run): P, E420 without the fragment of frame 7, the first
+  group's last, which no frame references, must read *not without dropped frames*; F, E delayed 100 ms must move E − W by at least
+  100 ms less both A/A spreads; M, the clip attached and never played must read less of the renderer's CPU than played, 10 s each.
+  The reading's claims: `lab/element/phone_play_test.py` (in the gate), its 12 mutants killed.
+
+**The dry run** 2026-12-07 (`phone.sh dry`, 2 min 13 s; headless Chromium 158, software decode, `no-preference` standing in for W's
+hardware, WebGL on SwiftShader, one 4-core container; P 2 rounds, F 2, M 1 of 10 s; rows in
+[`lab/element/rows/element-play-dry-2026-12-07/`](../../lab/element/rows/element-play-dry-2026-12-07/)): every claim green. The
+counters run on across loops (*measured*: `totalVideoFrames` 64–67 at the third wrap, three loops in 1 987–1 998 ms against the
+2 219 ms bound), as the verdict assumed. The drop mutant read 4 dropped of 64; F's delay moved E − W by 100.0 ms. **Not the
+cells' verdicts** (software frames, no phone, 2 rounds): a first trial dropped 1 frame in one of 4 headless opens (its rows not
+kept), so the container itself drops; F tied inside one period (E 16.8 ms, W 16.5, the A/A 0.1); M's E grew Chrome's PSS by 21 MiB at its peak,
+W 344, near what cell C's frame draw grew on software frames (§5.1), the renderer's CPU 4.8 against 5.1 ms a frame.
+
+**Time on the phone** (*derived*, at an assumed 5–8 s a fresh Chrome start): P 21 opens, about 4 min; F 48 opens, about 6 min;
+M 2 opens of 10 s and 12 of 90 s, about 21 min.
+
+**Commands** (the clip fetched and its forms made by the script if absent; the device log captured as protocol A does; the lab's
+venv first on `PATH`, as the run card says for `fetch_data.py`):
 
 ```text
-lab/element/phone.sh play CLIP        cell P on the phone over adb
-lab/element/phone.sh first CLIP       cell F, E W W E for 10 rounds
-lab/element/phone.sh dry              headless Chromium, software only
+lab/element/phone.sh play             cell P on the phone over adb: the drop mutant, then 10 opens a form
+lab/element/phone.sh first            cell F, E W W E for 10 rounds, then 2 rounds with E delayed 100 ms
+lab/element/phone.sh costs            cell M: the idle mutant, then E W W E for 3 rounds of 90 s
+lab/element/phone.sh dry              play-dry, first-dry and costs-dry: headless Chromium, software only
 lab/element/phone.sh step             cell S on the phone over adb: the planted round, then 6 rounds
 lab/element/phone.sh step-dry         cell S headless (Chromium, software): the planted round and 1 round
 ```
