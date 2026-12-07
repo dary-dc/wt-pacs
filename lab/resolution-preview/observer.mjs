@@ -28,6 +28,7 @@ export const OBSERVER = () => {
     lab.bytes = bytes;
     if (lab.w !== undefined && lab.seen.first !== undefined && m.decodedAhead >= lab.w - 1) lab.seen.viewable ??= t;
     lab.ahead = m.decodedAhead;
+    if (lab.seen.first !== undefined && m.decodeMs != null) lab.firstDecodeMs ??= m.decodeMs;
   };
   let k = 0;
   setInterval(() => lab.worker?.postMessage({ kind: "metrics", id: LAB + k++ }), 50);  // POLL_MS: serialized into the page, so a literal
