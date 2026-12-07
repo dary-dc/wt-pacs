@@ -349,3 +349,11 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * Running: none. Due now: DISCARDED-RECORD-FIX-REVIEW; PHONE-ROUND-PREP-FIX-2 from 10:00 (latest 12-08 04:00), then its review (latest 06:00).
 * At risk: PHONE-ROUND-PREP's third loop is the last before the phone round; two windows remain before the 12-08 04:00 reset. QG-MODALITY-MEASURE (latest 12-07 23:00) still needs the coordinator's reading of the survey. PAINT-EDGE-ROW-REVIEW's F1, UDP-PORT-REACH's review and PR 505's and 506's stale base remain the coordinator's call. HEAD-FIRST-AGAINST-P blocked on the cine cell's source.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-07 11:55 UTC
+* Done since 09:55: DISCARDED-RECORD-FIX-REVIEW (no blocker; two counts corrected); PHONE-ROUND-PREP-FIX-2 with its review (B5, B6 closed, no blocker, three nits). Every fix loop of Amendment 24 is closed.
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any after its closing word; `-12-08` not yet cut. No new PR since 507; no open PR's head moved since 09:55.
+* Ready: PRs 493 and 494 wait for the owner's "merge #493" and "merge #494"; 503, 504 and 507 for the owner's word. The phone round's run card (PHONE-ROUND-PREP) is ready for the owner's Galaxy S23 and laptop. For RELEASE-V0-GATHER (12-08 12:00): as at 09:55.
+* Running: none; no cloud row due. The rows left are local (the phone, a host, an Apple device), held or blocked, plus RELEASE-V0-GATHER and its review from 12-08 12:00.
+* At risk: QG-MODALITY-MEASURE (latest 12-07 23:00) still needs the coordinator's reading of the survey. PAINT-EDGE-ROW-REVIEW's F1, UDP-PORT-REACH's review and PR 505's and 506's stale base remain the coordinator's call. HEAD-FIRST-AGAINST-P blocked on the cine cell's source. Both queue files close 12-09 23:59; no successor listed yet.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
