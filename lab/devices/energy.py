@@ -12,6 +12,7 @@ ARMS.json maps each arm to the URL Chrome opens for a block, `{seconds}` replace
 """
 import argparse
 import json
+import math
 import random
 import re
 import statistics
@@ -23,6 +24,7 @@ from pathlib import Path
 
 SYSFS = "/sys/class/power_supply/battery"
 CHROME = "com.android.chrome"
+COUNTER_DROPPED_S = 20
 
 
 def williams(arms, rounds):
@@ -68,6 +70,9 @@ class Phone:
 
     def read(self):
         return self.try_read(self.source)
+
+    def raw(self):
+        return self.shell(self.SOURCES[self.source][0])
 
     def open(self, arm, url):
         self.shell(f"am force-stop {CHROME}; am start -a android.intent.action.VIEW -d '{url}' {CHROME}")
@@ -119,8 +124,11 @@ class Battery:
     def now(self):
         return self.t
 
+    def raw(self):
+        return "synthetic"
+
     def wait(self, seconds):
-        for _ in range(int(seconds)):
+        for _ in range(round(seconds)):
             self.tick(1.0)
             self.sampler(self)
 
@@ -133,6 +141,14 @@ def sample(device, out):
         out.flush()
 
 
+def on_grid(device, done, each):
+    """each() on every whole second from now until done(); a call slower than a second skips ticks, never shifts the grid."""
+    t0 = device.now()
+    while not done():
+        each()
+        device.wait(t0 + math.floor(device.now() - t0) + 1 - device.now())
+
+
 def run(device, out, arms, rounds, seconds, settle, rest):
     out.mkdir(parents=True, exist_ok=True)
     samples, blocks = open(out / "samples.jsonl", "w"), open(out / "blocks.jsonl", "w")
@@ -140,7 +156,7 @@ def run(device, out, arms, rounds, seconds, settle, rest):
         device.sampler = lambda d: sample(d, samples)
     else:
         stop = threading.Event()
-        threading.Thread(target=lambda: [sample(device, samples) for _ in iter(lambda: stop.wait(1), True)], daemon=True).start()
+        threading.Thread(target=on_grid, args=(device, stop.is_set, lambda: sample(device, samples)), daemon=True).start()
     first = device.read()
     if first["status"] != "Discharging":
         sys.exit(f"the battery reads {first['status']}: unplug the phone (adb over Wi-Fi) before a run")
@@ -176,8 +192,10 @@ def block_power(samples, scale):
     if steps >= 2:
         slope = statistics.linear_regression([s["t"] for s in samples], [s["counterUah"] for s in samples]).slope
         out.update(steps=steps, counterMw=-slope / 1e6 * 3600 * volts * 1000)
-    if any(s["status"] != "Discharging" for s in samples) or out.get("counterMw", 0) < 0:
+    if any(s["status"] != "Discharging" for s in samples):
         out["void"] = "charging"
+    elif any(b["counterUah"] > a["counterUah"] for a, b in zip(samples, samples[1:])):
+        out["void"] = "the counter rose"
     elif "counterMw" not in out:
         out["counterVoid"] = "fewer than two counter changes"
     return out
@@ -194,6 +212,21 @@ def verdict(diffs, threshold):
     return "undecided"
 
 
+def update_interval(rows):
+    """Median seconds between the counter's changes; None under three changes."""
+    times = [b["t"] for a, b in zip(rows, rows[1:]) if a["counterUah"] != b["counterUah"]]
+    return statistics.median(b - a for a, b in zip(times, times[1:])) if len(times) > 2 else None
+
+
+def registered(counter, current, dropped):
+    """The pair's one verdict (§24.4): both readings agree, else undecided; the current alone when the counter is dropped."""
+    if dropped:
+        return current
+    if counter is None:
+        return "undecided: the counter gave no reading"
+    return current if counter == current else "undecided: the readings disagree"
+
+
 def read(out, threshold):
     samples = [json.loads(l) for l in open(out / "samples.jsonl")]
     blocks = [json.loads(l) for l in open(out / "blocks.jsonl")]
@@ -202,7 +235,10 @@ def read(out, threshold):
         inside = [s for s in samples if b["start"] <= s["t"] < b["end"]]
         b.update(block_power(inside, scale) if len(inside) >= 0.8 * (b["end"] - b["start"]) else {"void": f"{len(inside)} samples"})
     arms = sorted({b["arm"] for b in blocks})
-    report = {"currentUnit": "mA" if scale == 1000 else "µA", "thresholdMw": threshold, "blocks": blocks, "pairs": {}}
+    every = update_interval(samples)
+    dropped = every is not None and every >= COUNTER_DROPPED_S
+    report = {"currentUnit": "mA" if scale == 1000 else "µA", "thresholdMw": threshold, "counterUpdateS": every,
+              "blocks": blocks, "pairs": {}, "verdicts": {}}
     for measure in ("counterMw", "currentMw"):
         for i, a in enumerate(arms):
             for b in arms[i + 1:]:
@@ -214,6 +250,12 @@ def read(out, threshold):
                 if diffs:
                     report["pairs"][f"{measure} {a} - {b}"] = {"n": len(diffs), "median": statistics.median(diffs),
                                                                "min": min(diffs), "max": max(diffs), "verdict": verdict(diffs, threshold)}
+    for i, a in enumerate(arms):
+        for b in arms[i + 1:]:
+            counter, current = (report["pairs"].get(f"{m} {a} - {b}", {}).get("verdict") for m in ("counterMw", "currentMw"))
+            if current:
+                report["verdicts"][f"{a} - {b}"] = {"verdict": registered(counter, current, dropped), "counter": counter,
+                                                    "current": current, "counterDropped": dropped}
     (out / "report.json").write_text(json.dumps(report, indent=1))
     for b in blocks:
         print(f"r{b['round']} {b['arm']}: counter {b.get('counterMw', float('nan')):.0f} mW ({b.get('steps', 0)} steps), "
@@ -221,19 +263,26 @@ def read(out, threshold):
               + (f", void: {b['void']}" if "void" in b else ""))
     for k, p in report["pairs"].items():
         print(f"{k}: median {p['median']:.1f} mW, rounds {p['min']:.1f} to {p['max']:.1f}, n {p['n']}: {p['verdict']}")
+    for k, v in report["verdicts"].items():
+        print(f"verdict {k}: {v['verdict']}" + (f" (the counter dropped: it changes every {every:.0f} s)" if dropped else ""))
     return report
 
 
 def probe(device, out, seconds):
     """Unplugged and idle: the counter's step and how often it changes, the current's unit, and the two halves' power."""
     out.mkdir(parents=True, exist_ok=True)
-    rows = []
-    t0 = device.now()
-    while device.now() - t0 < seconds:
+    (out / "raw.txt").write_text(device.raw())
+    rows, latency = [], []
+
+    def take():
+        began = time.perf_counter()
         r = device.read()
+        latency.append(time.perf_counter() - began)
         if r:
             rows.append({"t": device.now(), **r})
-        device.wait(1)
+
+    t0 = device.now()
+    on_grid(device, lambda: device.now() - t0 >= seconds, take)
     (out / "probe.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     changes = [(b["t"], a["counterUah"] - b["counterUah"]) for a, b in zip(rows, rows[1:]) if a["counterUah"] != b["counterUah"]]
     scale, half = unit_scale([r["current"] for r in rows]), len(rows) // 2
@@ -241,7 +290,7 @@ def probe(device, out, seconds):
     found = {"source": device.source, "samples": len(rows), "statuses": sorted({r["status"] for r in rows}),
              "currentUnit": "mA" if scale == 1000 else "µA", "counterChanges": len(changes),
              "stepUah": statistics.median(abs(d) for _, d in changes) if changes else None,
-             "updateS": statistics.median(b - a for (a, _), (b, _) in zip(changes, changes[1:])) if len(changes) > 2 else None,
+             "updateS": update_interval(rows), "readLatencyS": {"median": statistics.median(latency), "max": max(latency)},
              "halves": halves}
     print(json.dumps(found, indent=1))
     return found

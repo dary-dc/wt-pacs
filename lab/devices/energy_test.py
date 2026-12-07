@@ -134,11 +134,19 @@ with tempfile.TemporaryDirectory() as d:
     check(v.get("counter") == "second costs more" and v.get("current") == "tie" and v.get("verdict") == "undecided: the readings disagree",
           f"disagree: counter {v.get('counter')}, current {v.get('current')}, the pair {v.get('verdict')}")
 
-    # A counter refreshed every 30 s is not read (§24.4's 20 s rule): the current alone gives the verdict, and it says so.
-    r = synthetic(d, "slow-counter", {"idle": 900, HW: 1000, SW: 1150}, 2, *quiet, "--update-s", 30)
+    # A counter changing every 30 s, and made to read the arms alike, is not read (§24.4's 20 s rule): the current alone
+    # gives the verdict, and it says so.
+    out = Path(d, "slow-counter")
+    synthetic(d, "slow-counter", {"idle": 900, HW: 1000, SW: 1150}, 2, *quiet, "--update-s", 30)
+    rows = [json.loads(l) for l in Path(out, "samples.jsonl").read_text().splitlines()]
+    for row in rows:
+        row["counterUah"] = 3_000_000 - 1000 * int(row["t"] // 30)
+    Path(out, "samples.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+    energy("read", out)
+    r = json.loads(Path(out, "report.json").read_text())
     v = r.get("verdicts", {}).get(f"{HW} - {SW}", {})
     check(v.get("counterDropped") and r.get("counterUpdateS", 0) >= 20 and v.get("verdict") == v.get("current") == "second costs more",
-          f"slow counter: refreshed every {r.get('counterUpdateS')} s, dropped {v.get('counterDropped')}, the pair {v.get('verdict')}")
+          f"slow counter: changes every {r.get('counterUpdateS')} s, dropped {v.get('counterDropped')}, counter {v.get('counter')}, the pair {v.get('verdict')}")
 
     # A counter that steps up while the phone reads Discharging (a gauge's recalibration) voids the block (§24.4).
     out = Path(d, "coarse")

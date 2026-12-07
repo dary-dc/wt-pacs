@@ -14,7 +14,7 @@ ok: coarse counter: every block's slope within 7.9 mW of 1 000 mW
 ok: gap: the first block reads void (120 samples)
 FAIL: one verdict: counter None, current None, the pair None, printed 0 time(s)
 FAIL: disagree: counter None, current None, the pair None
-FAIL: slow counter: refreshed every None s, dropped None, the pair None
+FAIL: slow counter: changes every None s, dropped None, counter None, the pair None
 FAIL: counter up: the first block reads void (None)
 FAIL: slow adb: samples a 8 s block ['5 samples', '5 samples']
 FAIL: slow adb: probe took 4 samples in 6 s, adb latency {}

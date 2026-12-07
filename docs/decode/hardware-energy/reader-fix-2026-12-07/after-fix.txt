@@ -1,0 +1,20 @@
+ok: williams: 2 arms over 2 rounds, each once a round, each ordered pair adjacent {1} times
+ok: williams: 3 arms over 6 rounds, each once a round, each ordered pair adjacent {2} times
+ok: williams: 4 arms over 4 rounds, each once a round, each ordered pair adjacent {1} times
+ok: planted: counterMw reads software minus hardware 159.1 mW (150 planted), second costs more
+ok: planted: currentMw reads software minus hardware 153.7 mW (150 planted), second costs more
+ok: equal: counterMw reads -36.8 to 6.9 mW over rounds, tie
+ok: equal: currentMw reads -14.0 to 3.2 mW over rounds, tie
+ok: noisy: 30 mW under 8 % load noise reads ['undecided', 'undecided']
+ok: hw-more: median 77.9 mW, rounds -16.7 to 219.0, undecided
+ok: sw-more: median -81.5 mW, rounds -186.7 to 55.6, undecided
+ok: units: mA read as mA (-143.1 mW) and µA as µA (-143.1 mW)
+ok: charging: 1 block void (charging), the pair read over 1 round
+ok: coarse counter: every block's slope within 7.9 mW of 1 000 mW
+ok: gap: the first block reads void (120 samples)
+ok: one verdict: counter second costs more, current second costs more, the pair second costs more, printed 1 time(s)
+ok: disagree: counter second costs more, current tie, the pair undecided: the readings disagree
+ok: slow counter: changes every 30.0 s, dropped True, counter tie, the pair second costs more
+ok: counter up: the first block reads void (the counter rose)
+ok: slow adb: samples a 8 s block [8, 8]
+ok: slow adb: probe took 6 samples in 6 s, adb latency {'median': 0.5001800729999673, 'max': 0.5002387110000655}
