@@ -1,0 +1,43 @@
+diff --git a/lab/window-size/run.mjs b/lab/window-size/run.mjs
+index 6c86e2714..db1064c2c 100644
+--- a/lab/window-size/run.mjs
++++ b/lab/window-size/run.mjs
+@@ -98,7 +98,7 @@ function watch() {
+       d.set.call(this, fn && function (e) {
+         const m = e.data;
+         if (m?.kind === "event" && m.type !== "renderer") {
+-          globalThis.__events.push({ t: performance.timeOrigin + performance.now(), type: m.type, i: m.i, fillMs: m.fillMs, about: m.about, scope: m.scope, reason: m.reason, decoded: m.decoded, delivered: m.delivered });
++          globalThis.__events.push({ t: performance.timeOrigin + performance.now(), type: m.type, i: m.i, fillMs: m.fillMs, about: m.about, scope: m.scope, reason: m.reason, decoded: m.decoded, delivered: m.delivered, received: m.received });
+         }
+         return fn.call(this, e);
+       });
+@@ -229,7 +229,7 @@ async function visit(g, w, arm) {
+ async function slide(page, row, renderer, cpuBefore) {
+   const counts = () => page.evaluate(() => {
+     const e = globalThis.__events.findLast((x) => x.decoded != null);
+-    return { decoded: e.decoded, delivered: e.delivered };
++    return { decoded: e.decoded, delivered: e.delivered, received: e.received };
+   });
+   const n = SERIES[1].n, path = [...Array(n - 1).keys()].map((i) => i + 1).concat([...Array(n - 1).keys()].reverse());
+   if (renderer) Object.assign(row, { renderer, fresh: !cpuBefore.has(renderer.pid) });
+@@ -240,7 +240,7 @@ async function slide(page, row, renderer, cpuBefore) {
+     const steps = (await page.evaluate(({ path, dwell }) => globalThis.__walk(path, dwell), { path, dwell: SCROLL_DWELL_MS })).map(wait);
+     const after = await counts(), stalls = steps.filter((s) => !s.held);
+     const pass = { pass: k, ms: Date.now() - t0, steps: steps.length, stalls: stalls.length, stalledMs: stalls.reduce((a, s) => a + s.total, 0),
+-      decoded: after.decoded - before.decoded, delivered: after.delivered - before.delivered };
++      decoded: after.decoded - before.decoded, delivered: after.delivered - before.delivered, received: after.received - before.received };
+     if (renderer) Object.assign(pass, byPid(adb("dumpsys", "meminfo"), renderer.pid), statusKb(adb("cat", `/proc/${renderer.pid}/status`)));
+     row.passes.push(pass);
+     process.stderr.write(`  ${row.arm} pass ${k}: ${pass.decoded} decoded, ${pass.stalls} stalls${renderer ? `, PSS ${pass.pssKb} kB, RSS ${pass.vmRssKb} + swap ${pass.vmSwapKb} kB` : ""}\n`);
+diff --git a/lab/window-size/served.mjs b/lab/window-size/served.mjs
+index 2b9d7036c..4c29a4306 100644
+--- a/lab/window-size/served.mjs
++++ b/lab/window-size/served.mjs
+@@ -12,6 +12,6 @@ export const served = (source, frameBytes, w) => [
+   ["const about = ({ route, refusal, wireBytes, stamps }) => ({ route, refusal, wireBytes,", "const about = ({ route, refusal, wireBytes, stamps, arrived, drawn }) => ({ route, refusal, wireBytes, stamps, arrived, drawn,"],
+   ["about: about(f.info) })", "about: about({ ...f.info, arrived: f.arrived, drawn }) })"],
+   ["const VIEW_MEMORY = 256 * 2 ** 20;", `const VIEW_MEMORY = ${frameBytes * w};`],
+-  ["    this.#emit = emit;", "    this.#emit = (type, e) => emit(type, { ...e, decoded: globalThis.__decoded ?? 0, delivered: globalThis.__delivered ?? 0 });"],
++  ["    this.#emit = emit;", "    this.#emit = (type, e) => emit(type, { ...e, decoded: globalThis.__decoded ?? 0, delivered: globalThis.__delivered ?? 0, received: this.received });"],
+   ["  take(f) {\n", "  take(f) {\n    globalThis.__decoded = (globalThis.__decoded ?? 0) + 1;\n    globalThis.__delivered = (globalThis.__delivered ?? 0) + f.info.pixels.byteLength;\n"],
+ ].reduce(edit, source);

@@ -1,8 +1,18 @@
-state: started
+state: done
 started: 2026-12-07 18:11 UTC
-heartbeat: 2026-12-07 18:20 UTC
+heartbeat: 2026-12-07 18:29 UTC
 by: BCjhAxMB
-outputs: findings here (pending)
+outputs: this file; raw rows in docs/queue/WINDOW-SLIDING-ARM-REVIEW/ (rows.jsonl, rows-w20.jsonl, run.log, received-count.patch); nothing pushed to claude/window-size-trade
+## Result
+Reviewed claude/window-size-trade at 72819d6cd (code 8885effd1) blind against window-size.md §4 as registered at cdff6490a. **No blocker.**
+1. Arms as registered: S-transfer x2 and S-shared x1, G 1, W 30, dbts_b1, 0 -> 49 -> 0 for 10 passes, renderer PSS and VmRSS + VmSwap by pid each pass, frames decoded and bytes per pass, each visit its own context, logcat and exit-info commands. Deviation, stated by the build: the pace is 100 ms after each paint, not 10 steps a second (13-15 s a pass here, not 10 s).
+2. Tests and mutants re-run: served 3/3, meminfo 8/8, renderer 7/7; mut.sh 8 of 8 killed.
+3. Counters against a planted count, two ways (*measured*): (a) a reviewer edit (received-count.patch, not committed to the branch) read the controller's own `received` beside the lab counter: equal in every pass of every visit (30 at the fill, 40 a pass); (b) a second plant, W 20, predicts 20 at the fill and 60 a pass (30 dropped and decoded again each way): read 20 and 60, every pass. Bytes per delivery 17 039 360 = 2560 x 3328 x 2 throughout.
+4. Dry run re-run (*measured*; one 4-vCPU cloud container, Xeon 2.1 GHz, no swap, three cores pinned; headless Chrome for Testing 158 over DevTools; adb-dry.py in place of adb; loopback; dbts_b1-q8-g1 built here by scripts/demo-series.sh; no phone number). 518 s for the three visits. Every visit fresh, renderer gone 9-26 ms after close, no error, no stall. RSS + swap MB pass 1 / peak / pass 10: S-transfer 950 / 1041 / 1025 (x1.079) and 1025 / 1025 / 897 (x0.875); S-shared 1388 / 1782 (pass 3) / 1547 (x1.115). The author's run had S-shared at 2904 peak: the control's size varies run to run; by §4's peak reading it grew in both (1.71x S-transfer's peak here).
+5. **Should fix before the phone round (not a blocker; for PHONE-CARD-COMPLETE)**: S-transfer swings with the collector: visit 1's pass 3 was 12 % above pass 1 and its pass 10 was 7.9 % above. One pass against one pass at 10 % sits inside that swing, so the registered refutation can fire on collector timing alone. Suggested reading, set before any phone row: the mean of passes 8-10 against 1-3, with the two S-transfer visits' difference as the noise band.
+6. Nits: the 5 s after about:blank reading takes PSS and RSS from dumpsys but not VmRSS + VmSwap as §4 registers; summary.mjs prints NaN for a sliding row run without CDP (`undefined === null` is false); `adb logcat -d` dumps only the ring buffer (a few hundred KiB a buffer by default, *theory*), so "logcat kept whole" over 8 min wants `adb logcat -G 16M` first or a streamed file; whether `newContext()` over CDP gives Android Chrome a fresh renderer is unknown until the phone: the row records `context` and `fresh`, and the summary flags "not fresh".
+Not run: scripts/gate.sh (lab only, nothing merged).
+
+In plain words: the tool that checks whether the window leaks memory as it slides along a series does what it says. Its count of slices decoded again matches the viewer's own count exactly, and when the window was made smaller the count moved to the number the arithmetic predicts. Re-run on a cloud machine, the normal memory kind stayed about flat and the old kind climbed well above it, so the tool can see a leak. One thing to settle before the phone run: even the normal kind swings by about 10 % between passes as the browser frees memory, and the planned test compares one pass against another with a 10 % limit. It could cry "leak" by chance, so it should compare averages of several passes.
 ## Resume
-Read: window-size.md §4 as registered (cdff6490a) against the build (8885effd1..72819d6cd). Re-ran at 72819d6cd: served 3/3, meminfo 8/8, renderer 7/7; mut.sh 8 of 8 killed.
-In flight since 2026-12-07 18:20: the dry run re-run at 72819d6cd (fixture built by scripts/demo-series.sh in 184 s; series-server release; gen_dev_cert.sh; TS client), ARMS=S-transfer,S-transfer,S-shared then S-transfer SLIDE_W=20 PASSES=3 (a second planted count: 60 a pass predicted), with an uncommitted reviewer edit reading the controller's own received count beside the lab counter.
+Done. Next: PHONE-CARD-COMPLETE folds item 5's reading and item 6's logcat command into the card.
