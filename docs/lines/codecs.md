@@ -63,6 +63,10 @@ measured, and every result names its fixtures.
   Android the phone's codec decides the range; Safari's software AV1 takes 8-bit only. 8-bit limited merges 36 levels (mean +0.08
   over Q 8's 0.21, 7.8 % fewer bytes); 10-bit limited merges none for 3.3 % more bytes than 8-bit full
   ([`../video-containers/evidence/element-colour-match.md`](../video-containers/evidence/element-colour-match.md) §5).
+  *2026-12-07 (10-bit limited's costs, measured headless, Chromium 158 and Firefox 155, software, `uscine_crc1` and a lossless
+  ramp):* twice the memory a decoded frame, ~13 % more decode time, +88 % copy in Chromium, paint a tie; every level kept only by
+  our own read of the planes (where 8-bit full is exact already); the browsers' own drawing leaves 232 levels (Chromium) and 220
+  (Firefox, as 8-bit limited); a phone's hardware frames come back as RGB or opaque, so the phone cell decides there (§6).
   *2026-12-06 (the browser-drawn paths, measured, headless Chromium 158, software decode, SwiftShader, grey ramps of every 8- and
   10-bit level):* the 2D canvas, WebGL2 `texImage2D` (8-bit and float textures) and the paused video drawn to a canvas keep 8-bit
   grey exact and cut 10-bit grey to 256 of 1 024 levels, float targets included; WebGPU's import refused on SwiftShader, so its

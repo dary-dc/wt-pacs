@@ -360,7 +360,8 @@ each engine's 10-to-8-bit step, about 0.04–0.10 of mean error on top of the co
 
 ### 5.4 The 10-bit limited form
 
-**Theory**: `64 + s × 876 / 255` gives 256 distinct codes, so no level merges (**derived**: shown back exactly, largest 0).
+**Theory**: `64 + s × 876 / 255` gives 256 distinct codes, so no level merges (**derived**: shown back exactly, largest 0). *Corrected 2026-12-07 (§6.2):* exactly only where our code reads the planes and converts them itself; every browser
+conversion measured merges levels again (Chromium 232 distinct, Firefox 155 220, the same as 8-bit limited).
 **Measured** (§5.2): both engines play it right in every cell, description or not, `colr` or not, element and WebCodecs and
 screen, since limited is every engine's default; its error is the coding's (mean 0.192, largest 9, 54.8 dB) plus each engine's
 10-to-8-bit step (Chromium 0.234, a level dark at the top; Firefox 0.288, a level dark in the middle); **532 422 bytes, 3.3 % more
@@ -387,8 +388,9 @@ box (or a complete `config.colorSpace` in WebCodecs), and wrong in Firefox 155 e
 157 carries the range past its decoding process (bug 2057759), so desktop Firefox may read full range from 157, not measured;
 Chrome's and Firefox's hardware paths on Android take the range from the phone's codec; Safari reads the sequence header's range
 in its code but refuses 10-bit and 4:0:0 without hardware AV1. **Derived and measured:** 8-bit limited merges 36 levels into
-neighbours (one level off, mean +0.08 over the coding's 0.21 at Q 8, 7.8 % fewer bytes); 10-bit limited merges none and costs 3.3 %
-more bytes than 8-bit full. Not covered: any phone, Safari, a GPU compositor, Firefox 157 or later, colour, a reader.
+neighbours (one level off, mean +0.08 over the coding's 0.21 at Q 8, 7.8 % fewer bytes); 10-bit limited merges none in its codes and costs 3.3 %
+more bytes than 8-bit full (*corrected 2026-12-07, §6:* on screen the browsers' own conversions merge levels again, Chromium to 232
+and Firefox 155 to 220 distinct; only our own read of the planes keeps 256). Not covered: any phone, Safari, a GPU compositor, Firefox 157 or later, colour, a reader.
 
 **For the owner, in plain words.** The question was which browsers show our grey view with all 256 levels. A video can say its
 levels run 0–255 (full) or 16–235 (TV levels, limited); the browser turns the coded numbers into screen levels by that rule, and
@@ -401,7 +403,8 @@ grey levels land on a neighbour, so they show one level off, an error the same s
 new option you asked about, 10-bit TV levels, has room for every level, so nothing merges; both browsers play it right with no
 extra signalling, it costs about 3 % more bytes than today's 8-bit full range, and it needs a phone check, because Safari without
 an AV1 chip will not play 10-bit and each phone's decoder may behave differently. So the choice in §4 gains a fourth option, (d)
-10-bit limited range, no merged levels, right in both desktop engines, +3.3 % bytes, Safari's software path excluded.
+10-bit limited range, no merged levels, right in both desktop engines, +3.3 % bytes, Safari's software path excluded. (*Corrected
+2026-12-07, §6:* "no merged levels" holds for the stored codes only; the browsers' own drawing merges some again.)
 
 ## 6. What the 10-bit limited form costs beside its bytes (2026-12-07)
 
@@ -453,3 +456,96 @@ used.
 NODE_PATH=$(npm root -g) node lab/element/range_cost.mjs FORMS ROWS 4 android` after `python range.py DATA FORMS` and
 `python ramp.py FORMS` (`lab/element/README.md`). It answers what headless cannot: the hardware decoder's time and format at 10 bits,
 and whether its frames come back as planes or as an opaque texture.
+
+### 6.2 Results (measured, 2026-12-07)
+
+Headless Chromium 158.0.8127.88 and Firefox 155.0 (Playwright's builds), software decode, one 4-core container, one browser at a
+time, cross-origin isolated (both pages reported `crossOriginIsolated`). 6 rounds a browser in a Williams order; per cell one warm-up
+decode, then 4 decodes of the 21 frames. Raw rows and the tables below:
+[`rows/element-range-cost-2026-12-07/`](../../../lab/element/rows/element-range-cost-2026-12-07/) (`summary.md` from
+`range_cost_summary.py`). Times in ms a frame, the median over the rounds of each round's mean, with the rounds' range; "k/6" is
+in how many rounds the form took longer than 8-bit full, paired by round.
+
+**Chromium 158** (frames `I420` / `I420P10`, WebGL2 on SwiftShader):
+
+| form | bytes a decoded frame | decode | copy | upload | paint | browser draw |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8-bit full | 348 864 | 2.525 (2.46–2.70) | 0.231 | 0.073 | 3.123 (2.95–3.57) | 0.781 |
+| 8-bit full again (A/A) | 348 864 | 2.570, +0.045, 4/6 | 0.244, +0.013, 5/6 | 0.072, −0.001, 5/6 | 3.086, −0.037, 3/6 | 0.819, +0.038, 4/6 |
+| 8-bit limited | 348 864 | 2.738, +0.213, 3/6 | 0.269, +0.038, 4/6 | 0.085, +0.012, 4/6 | 3.799, +0.676, 5/6 | 0.938, +0.157, 4/6 |
+| 10-bit limited | **697 728** | **2.845, +0.320, 6/6** | **0.434, +0.203, 6/6** | **0.109, +0.035, 6/6** | 3.218, +0.094, 2/6 | 0.825, +0.044, 4/6 |
+
+**Firefox 155** (every frame `BGRX`, already RGB, 929 568 bytes; no WebGL2 on an `OffscreenCanvas` here, so no upload or paint):
+
+| form | decode | copy (BGRX, then G gathered) | browser draw |
+| --- | --- | --- | --- |
+| 8-bit full | 2.375 (2.33–2.80) | 1.961 | 0.954 |
+| 8-bit full again (A/A) | 2.400, +0.025, 3/6 | 1.881, −0.080, 2/6 | 0.930, −0.024, 2/6 |
+| 8-bit limited | 2.225, −0.150, 0/6 | 1.967, +0.006, 3/6 | 0.990, +0.037, 2/6 |
+| 10-bit limited | 2.674, +0.299, 4/6 | 2.111, +0.150, 4/6 | 1.053, +0.099, 4/6 |
+
+Read against the A/A: in Chromium, 10-bit limited is slower in **every** round on decode (+13 %), copy (+88 %) and upload (+48 %),
+each well past the A/A's difference; paint and the browser's draw are ties (2/6 and 4/6, inside the A/A's spread; the paint's
++0.68 for 8-bit limited, whose paint is the same work as 8-bit full's, is that spread). In Firefox the decode is +13 % but slower
+in 4 of 6 rounds only, the copy +8 % in 4 of 6: likely, not shown. 8-bit limited decodes faster in Firefox in every round (−6 %),
+fewer bytes to read; in Chromium it is a tie. Summed over the product's path in Chromium (decode, copy, upload, paint), 8-bit full
+5.95 ms a frame, 10-bit limited 6.61 (**derived**, +0.66, +11 %), of which the paint, SwiftShader's, is half and a GPU's is not.
+
+**Memory a decoded frame** (measured, `allocationSize()`): Chromium's 10-bit frame is exactly twice the 8-bit one (two bytes a
+sample, chroma included); the product keeps that buffer whole for a picture (`readFrame`), so a clip's decoded store doubles:
+`uscine_crc1`'s 21 frames 7.3 MB at 8 bits, 14.7 MB at 10 (**derived**). Firefox hands every form back as 4-byte `BGRX`, the same
+for all three.
+
+**What each path shows of every level** (the lossless ramp; both rounds identical in every cell):
+
+| path | 8-bit full | 8-bit limited | 10-bit limited |
+| --- | --- | --- | --- |
+| Chromium: our read of the planes, exact table | 256 distinct, none off | 220, 36 off | **256, none off** |
+| Chromium: element, WebCodecs `drawImage`, `copyTo` RGBA | 256, none off | 220, 36 off | **232, 120 off** (each one dark: 93, 102, 109, … up to 254) |
+| Firefox 155: every path (frames are `BGRX`) | 220, 248 off (read as limited, §5) | 220, 36 off | **220, 124 off** (1→0, 2→1, …) |
+
+So the 10-bit limited form returns the 256 levels **only where our own code reads the planes** and converts the codes with a
+rounding table; Chromium's own conversion (the element, `drawImage`, `copyTo` RGBA, one code path) leaves 232 levels and puts 120
+one dark, as a slightly small gain would (the misses grow denser toward white); Firefox's leaves 220, exactly as many as 8-bit
+limited, so in Firefox 10-bit limited buys nothing on screen. The probe was mutated: with the exact table's rounding removed
+(`floor` without `+ 0.5`), the planes path put 126 levels off at 10 bits where it had none (`mutant-chromium.jsonl`).
+
+### 6.3 A phone's hardware decoder at 10 bits (theory, then the phone cell)
+
+* **The decode is exact.** AV1 fixes the output: "A conformant decoder shall produce output frames that are identical in all respects
+  and have the same output order as those produced by the decoding process specified herein" (AV1 Bitstream & Decoding Process
+  Specification, fetched 2026-12-07; stated there for streams with film grain, whose other option is the grain alone; this form has
+  none). So a hardware decoder's 10-bit codes are the software decoder's (**source**).
+* **What the page receives is not the codes.** WebCodecs lets a frame have no exposed format: "If [[format]] is null and
+  options.format does not exist, throw a NotSupportedError DOMException" (`allocationSize`, W3C WebCodecs, Working Draft 19 November
+  2026). This repository's routes table already holds, per engine, that a 10-bit hardware frame is `null` in Chromium on desktop
+  (P010), **RGB on Android hardware**, and `null` in Safari (`../../client/evidence/browser-decode-routes.md`, row "exact 10-bit
+  samples"; **source** there). A `null` or RGB frame reaches us only through the browser's conversion to 8 bits, the path §6.2
+  measured: Chromium's software conversion merged 24 levels.
+* **So on a phone** (**theory**): the 10-bit limited form returns the 256 levels only if the phone's own conversion (Android's
+  texture path, which Chrome does not control) rounds `(code − 64) × 255 / 876` exactly; a vendor's fixed-point matrix, a truncation
+  or an 8-bit step (§6.1) each merge some. Where planes do come back (software decode), 8-bit full is already exact, smaller, and
+  cheaper (§6.2). **What decides it**: the phone cell (§6.1's command), which reads the frame's format under each hint and the
+  ramp's levels through every path; its rows name the decoder by the device log as `phone.sh step` does.
+
+### 6.4 Verdict, and its scope
+
+**Measured, headless Chromium 158 and Firefox 155, software decode, SwiftShader GL, one 4-core container, `uscine_crc1` and a
+synthetic ramp:** beside its +3.3 % bytes, the 10-bit limited form costs twice the memory a decoded frame and twice the copy's bytes
+in Chromium (+88 % copy time, +48 % upload, every round), about +13 % decode time in both engines (every round in Chromium, 4 of
+6 in Firefox), and nothing measurable at the paint or the browser's draw; about +11 % on the product's path a frame here (**derived**).
+Its one gain, every level kept, is real **only through our own read of the planes**, where 8-bit full is already exact; through
+every browser conversion measured it is lost again: 232 levels in Chromium, 220 in Firefox (no better than 8-bit limited). A
+phone's hardware decoder hands 10-bit frames over as RGB or opaque (**source**, the routes table), so there too the result is the
+phone's conversion's, unmeasured. Not covered: any phone or GPU, Safari, Firefox 157 or later, colour, a reader; times are this
+host's.
+
+**For the owner, in plain words.** The 10-bit TV-levels form was proposed as the way to show every one of the 256 grey levels on
+browsers that read only TV levels. Measured here, it costs more than its 3 % of bytes: each decoded frame takes twice the memory,
+decoding is about an eighth slower, and copying the frame out is nearly twice as slow; the painting itself does not change. And its
+benefit mostly vanishes on screen: when the browser draws the frame itself (the video element, or a frame drawn to a canvas),
+Chrome keeps 232 of the 256 levels and Firefox 220, no better than the cheaper 8-bit TV levels. Only when our own code reads the
+decoded numbers and converts them do all 256 survive, and in that case today's 8-bit full range is already exact and cheaper. On a
+phone the video chip's frames reach the page already converted by the phone, so whether the 10-bit form helps there is a phone
+test, written and ready. So far the evidence does not favour option (d); it is no decision of yours yet, and the phone cell is what
+could change it.
