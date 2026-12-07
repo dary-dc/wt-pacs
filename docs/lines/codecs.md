@@ -22,7 +22,8 @@ measured, and every result names its fixtures.
   Owed: the phone run (local: the phone and a host), on PHONE-ROUND-PREP's card. Found on the way: at a
   reading pace the downloader's 3 s stall never fires (§5, *A finding on the way*), not queued. Reviewed
   (MIGRATION-PHONE-CELL-REVIEW: two blockers); fixed 2026-12-07 (MIGRATION-PHONE-CELL-FIX: an outcome a switch, one
-  arm, the clocks named, the dry run rerun `moved` then `died`); its re-review (-FIX-REVIEW) owed.
+  arm, the clocks named, the dry run rerun `moved` then `died`); re-reviewed (-FIX-REVIEW: B3, a fast move lost to
+  clock skew); fixed 2026-12-07 (-FIX-2: a move's span 2 s earlier, unclaimed moves printed, four test cases); its review owed.
 
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed

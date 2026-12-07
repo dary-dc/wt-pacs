@@ -132,8 +132,8 @@ round refutes the theory for this phone and this Chrome.
   Chrome on the phone over adb, switches Wi-Fi off at 8 s and on at 20 s (`cmd wifi set-wifi-enabled`), stamps each
   switch on the page's clock, and writes a row a round; `summary` joins the rows with the server's path rows by wall
   clock, a session counted in the round that opened it, and prints a line a round with **an outcome a switch**:
-  `moved` (a session's address changed at the server between this switch and the next, no re-dial), `died` (a re-dial
-  in that span), `kept` (neither: the switch never reached the session); `void` for the whole round (unfinished, or
+  `moved` (a session's address changed at the server between this switch and the next, the span 2 s earlier for the
+  clocks, below; no re-dial), `died` (a re-dial between this switch and the next), `kept` (neither: the switch never reached the session); `void` for the whole round (unfinished, or
   started off Wi-Fi). Each switch's wait is the longest ask from 2 s before it to 2 s before the next, beside the
   median wait before the first. *Corrected 2026-12-07* (MIGRATION-PHONE-CELL-REVIEW B1): the verdict was one a round
   over both switches, so a session that moved off Wi-Fi and died on the return printed `died`, the theory's answer.
@@ -153,7 +153,7 @@ WTPACS_PATH_TELEMETRY=1 WTPACS_PATH_TELEMETRY_MS=200 WTPACS_PATH_TELEMETRY_PATH=
 echo '{"wt_url": "https://<host>:4433/", "cert_sha256": "<the host's cert_sha256>"}' > client/dev-transport.json
 python3 server/dev-server.py --port 8792 &
 adb reverse tcp:8792 tcp:8792
-# the clocks: the phone's and the host's, printed together, should agree within a few hundred ms
+# the clocks: the phone's and the host's, printed together, should agree within a few hundred ms (2 s at most)
 adb shell date +%s%3N; ssh <host> date +%s%3N
 python3 lab/session-survival/handover.py run --base http://localhost:8792 --out handover.jsonl \
   --rounds 8 --fill <the series' frames> --pace <60000 / frames>
@@ -162,10 +162,18 @@ scp <host>:path.jsonl . && python3 lab/session-survival/handover.py summary hand
 
 Eight rounds cost about 12 minutes. Two joins cross clocks, each kept by network time: a round's rows are the laptop's
 (`began`, `ended`, `handover.py`'s own clock) against the host's `unix_ms`, which needs them within a round's margin
-(seconds); a switch's span is the phone's (the page's switch stamps) against the host's, which needs them closer than
-the time from a switch to the server's first packet from the new address (*theory*: under a second, so a few hundred
-ms; the command above prints both). *Corrected 2026-12-07* (m1). *Was:* "The phone and the host keep their clocks by
-network time; the join needs them within a round's margin (seconds), not milliseconds."
+(seconds); a switch's moves are the host's (`unix_ms`) against the phone's switch stamps, so each switch's span for a move is
+shifted 2 s earlier (`CLOCK_SLACK_MS`): from 2 s before the switch to 2 s before the next. That holds a phone clock
+up to 2 s ahead of the host's, and one behind it by up to the 12 s between switches less 2 s less the move's own time
+(*derived*); network time keeps the two within a few hundred ms (*theory*; the command above prints both, and a gap
+past 2 s means the round's moves are not to be trusted). A move before the first switch's span is printed in
+`unclaimed_moves`, never dropped. Re-dials and waits are on the phone's clock alone and take no slack.
+*Corrected 2026-12-07* (MIGRATION-PHONE-CELL-FIX-REVIEW B3: with no slack, a fast move with the phone 500 ms ahead
+fell before its switch and the round printed `kept`, `kept`). *Was:* "a switch's span is the phone's (the page's
+switch stamps) against the host's, which needs them closer than the time from a switch to the server's first packet
+from the new address (*theory*: under a second, so a few hundred ms; the command above prints both)." *Corrected
+2026-12-07* (m1). *Was:* "The phone and the host keep their clocks by network time; the join needs them within a
+round's margin (seconds), not milliseconds."
 
 **Dry run** (2026-12-07, *measured*, the tool's check, not the question's answer): one cloud host, headless Chromium,
 the real server through `link_impair.py`; a synthetic 40-frame series of 100 KB frames, 20 Mbit, one ask every 250 ms;
