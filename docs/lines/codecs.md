@@ -168,6 +168,12 @@ the cache are [`client.md`](client.md)'s table. The exact frame is HTJ2K in ever
    rule forbids lossy for interpretation, so the view's Q is a product choice. Ultrasound has no noise rule and no quality
    metric on its sound cines; advisory ratios (8-12:1, JPEG stills) are a reference, not a rule; no sound breast cine.
    QG-MODALITY-MEASURE's protocol, its cells and rule: `docs/queue/QG-MODALITY-SURVEY.md` §5 on `claude/work-ledger`.
+   Measured (row QG-MODALITY-MEASURE, 2026-12-07, *measured*, one cloud host, software decode, three DBT volumes, liver and
+   prostate B-mode, no breast cine): the noise rule keeps Q 8 G 1 on the two 12-bit volumes and picks Q 12 G 8 on the 10-bit one
+   (x0.435 bytes, its LTE cold fill x0.466): proposed as a bit-depth reading, 12-bit Q 8 and 10-bit Q 12 G 8. Ultrasound's sigma
+   fails the gate (neighbour rho 0.51-0.87), so Q 8 G 8 stays with no fidelity anchor; G 16 saves 2-15 % and makes the element
+   late on 34-57 % of steps, and G 8 itself is late on 12-35 % on these clips. `lab/av1/qg-modality/` on `claude/qg-modality`
+   `8c6821be6`; `docs/queue/QG-MODALITY-MEASURE.md` on `claude/work-ledger`.
 10. Coded sets the same on two hosts (row DIGEST-TWO-HOSTS, 2026-12-06, *measured*, three DBT volumes, x86 cloud containers of one
    CPU model): `scripts/demo-series.sh` gives the same 24 files on two containers; with the CPU's dispatch masked below AVX2, the
    exact, level and G 1 files stay equal and the G 8 views change (0.007-0.021 % bytes), through libaom's float SIMD helpers that its
