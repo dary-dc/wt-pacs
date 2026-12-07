@@ -227,16 +227,26 @@ async function fill(u, config, holdMs, n) {
 /** The energy cell's DBT arm (§24): a slice decoded and drawn every 1/rate s on one decoder for `seconds`; a slice not out when the next is due is late. */
 async function paced(u, config, rate, seconds) {
   const got = { decoded: 0, late: 0, formats: {} };
-  let fed = 0, error = null;
-  const vd = decoder(config, 0, (f) => { draw(f); got.formats[f.format] = (got.formats[f.format] ?? 0) + 1; f.close(); got.decoded++; },
-    (e) => { error = failure(e); });
+  let fed = 0, error = null, vd;
+  try {
+    vd = decoder(config, 0, (f) => { draw(f); got.formats[f.format] = (got.formats[f.format] ?? 0) + 1; f.close(); got.decoded++; },
+      (e) => { error = failure(e); });
+  } catch (e) {
+    return { ...got, fed, seconds: 0, error: failure(e) };
+  }
   const t0 = performance.now();
   for (let k = 0; k < rate * seconds && !error; k++) {
     await new Promise((r) => setTimeout(r, Math.max(0, t0 + (1000 * k) / rate - performance.now())));
     if (got.decoded < fed) got.late++;
-    vd.decode(chunk(u.slices[k % u.slices.length], k));
+    try {
+      vd.decode(chunk(u.slices[k % u.slices.length], k));
+    } catch (e) {
+      error ??= failure(e);
+      break;
+    }
     fed++;
   }
+  if (vd.state === "configured") await vd.flush().catch((e) => { error ??= failure(e); });
   if (vd.state !== "closed") vd.close();
   return { ...got, fed, seconds: (performance.now() - t0) / 1000, ...(error && { error }) };
 }

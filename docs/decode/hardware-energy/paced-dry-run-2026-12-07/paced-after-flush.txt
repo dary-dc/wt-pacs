@@ -1,0 +1,8 @@
+prefer-software warm full G 1 prefer-software: drawn
+paced prefer-software full G 1: 12 of 12 decoded, 0 late, formats {"I420P10":12}
+{"run": "hwdbt", "kind": "paced", "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36", "name": "full G 1", "arm": "prefer-software", "rate": 2, "startEpochMs": 1796662424377, "decoded": 12, "late": 0, "formats": {"I420P10": 12}, "fed": 12, "seconds": 5.718619999999879, "endEpochMs": 1796662430096, "collected": 1796662430.0990121}
+
+prefer-hardware warm full G 1 prefer-hardware: refused
+paced prefer-hardware full G 1: 0 of 1 decoded, 1 late, formats {}, Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure().
+{"run": "hwdbt", "kind": "paced", "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36", "name": "full G 1", "arm": "prefer-hardware", "rate": 2, "startEpochMs": 1796662431196, "decoded": 0, "late": 1, "formats": {}, "fed": 1, "seconds": 0.5007150000000838, "error": {"name": "OperationError", "message": "Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure()."}, "endEpochMs": 1796662431697, "collected": 1796662431.7016566}
+
