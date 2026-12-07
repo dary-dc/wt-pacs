@@ -21,8 +21,7 @@ measured, and every result names its fixtures.
   `lab/devices/energy.py`, `energy_test.py`, `hwdbt.html?pace=`. Theory gives no sign for an ultrasound cine (software minus
   hardware −100 to +327 mW) and hardware cheaper for the DBT view (+35 to +1 200 mW at two slices a second); a modelled battery
   says six rounds of 3-min blocks resolve 100 mW or more. Reviewed 2026-12-07: sources and arithmetic hold; two reader blockers
-  (the registered combined verdict not coded; the sampler's period 1 s plus adb's latency voids blocks), `docs/queue/HW-ENERGY-PROTOCOL-REVIEW.md`
-  on `claude/work-ledger`. Owed: HW-ENERGY-PROTOCOL-FIX and its review, before the phone run; the phone run, cable out
+  (the registered combined verdict not coded; the sampler's period 1 s plus adb's latency voids blocks), `claude/work-ledger:docs/queue/HW-ENERGY-PROTOCOL-REVIEW.md`. Owed: HW-ENERGY-PROTOCOL-FIX and its review, before the phone run; the phone run, cable out
   and adb over Wi-Fi, a sitting of its own (~2 h 10 min); cell U needs W, S and E arms that loop for a duration.
 
 * **A hardware frame's cost, fixed and per pixel** (HW-COST-SPLIT, 2026-12-06, `claude/hardware-table`, theory, a pre-registered
