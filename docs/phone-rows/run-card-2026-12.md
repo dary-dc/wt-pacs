@@ -286,6 +286,11 @@ staying after its tab closed; the phone's rows say whether its Chrome does the s
 all seven of its mutants. The colour cells' `android` arm and `colour.sh phone` need the phone; their headless arms ran
 on 12-06 and 12-07 (`element-colour-match.md` §2, §5.2, §6.2).
 
+*After the second correction, 2026-12-07* (`raw/prep-dry-2026-12-07/fix-2/`): cell 11's renderer pick alone, against a headless
+Chromium over DevTools with `adb` stood in: the tab that burned 3 s of CPU was named, and with every renderer's CPU read as 0 the
+pick was an error; `renderer.mjs`'s test 7 of 7, six mutants killed; the block stopped at its tool check in a container without
+`meson`. Cell 11 whole and cells 4–5's first lines were not re-run here.
+
 Only the phone can check: the hardware decoder's name in the device log, the phone's copies, PSS, RSS and temperature, the
 DevTools path on Android's Chrome (`page.route`, `Storage.clearDataForOrigin`, `SystemInfo.getProcessInfo` there), the format
 `dumpsys meminfo` prints on Android 16, the real Wi-Fi's times, Playwright's `_android` on this phone, and `hwclip.sh`'s and
