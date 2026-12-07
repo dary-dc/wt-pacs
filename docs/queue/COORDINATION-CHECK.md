@@ -333,3 +333,11 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * Running: MIGRATION-PHONE-CELL-FIX-2 (heartbeat 05:42, gate running); not stalled. Due from 07:30: TILES-REUSE, CANDIDATES-STATE (its needs now done), then DISCARDED-RECORD; PHONE-ROUND-PREP waits only on MIGRATION-PHONE-CELL-FIX-2-REVIEW.
 * At risk: QG-MODALITY-MEASURE (latest 12-07 23:00) still needs the coordinator's reading of the survey. PAINT-EDGE-ROW-REVIEW's F1, UDP-PORT-REACH's review and PR 505's and 506's stale base remain the coordinator's call. HEAD-FIRST-AGAINST-P blocked on the cine cell's source.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-07 07:55 UTC
+* Done since 05:55: MIGRATION-PHONE-CELL-FIX-2 with its review (B3 closed, no blocker); TILES-REUSE (theory, `claude/tiles-reuse` at `1143189ae`, no PR); CANDIDATES-STATE (the two tables on `docs/lines/codecs.md` and `client.md`). Their reviews are in the table, untaken.
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any after its closing word; `-12-08` not yet cut. No new PR since 507; its head `265ba3a7b` is the one FIX-2-REVIEW read.
+* Ready: PRs 493 and 494 wait for the owner's "merge #493" and "merge #494"; 503, 504 and 507 for the owner's word. For RELEASE-V0-GATHER (12-08): as at 05:55, plus `claude/migration-official` (its fix loop closed with no blocker open).
+* Running: PHONE-ROUND-PREP (heartbeat 07:45; every need done). Due now: TILES-REUSE-REVIEW, CANDIDATES-STATE-REVIEW, DISCARDED-RECORD (its need met).
+* At risk: QG-MODALITY-MEASURE (latest 12-07 23:00) still needs the coordinator's reading of the survey. PAINT-EDGE-ROW-REVIEW's F1, UDP-PORT-REACH's review and PR 505's and 506's stale base remain the coordinator's call. HEAD-FIRST-AGAINST-P blocked on the cine cell's source.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
