@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-07 (G 8 added to the DBT hardware view's arm, `../decode/hardware.md` §23.4; the hardware decoder's energy: theory, a pre-registered cell, its reader, `../decode/hardware.md` §24; the DBT hardware view's arm fixed after its review, and the fix reviewed, `../decode/hardware.md` §23.2-23.3); 2026-12-06 (the DBT view in hardware tried, its verdict corrected and its arm with a pre-registered phone protocol, `../decode/hardware.md` §21.4, §23; a hardware frame's cost split into fixed and per pixel: theory, protocol and tool, `../decode/hardware.md` §22; the DBT view in hardware: its verdict, `../decode/hardware.md` §21; §20); 2026-12-04 (hardware decode on one screen, the phone's probe on `main`'s path: `../decode/hardware.md` §On one screen, §19); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-07 (the energy cell's review: two reader blockers, a fix queued; G 8 added to the DBT hardware view's arm, `../decode/hardware.md` §23.4; the hardware decoder's energy: theory, a pre-registered cell, its reader, `../decode/hardware.md` §24; the DBT hardware view's arm fixed after its review, and the fix reviewed, `../decode/hardware.md` §23.2-23.3); 2026-12-06 (the DBT view in hardware tried, its verdict corrected and its arm with a pre-registered phone protocol, `../decode/hardware.md` §21.4, §23; a hardware frame's cost split into fixed and per pixel: theory, protocol and tool, `../decode/hardware.md` §22; the DBT view in hardware: its verdict, `../decode/hardware.md` §21; §20); 2026-12-04 (hardware decode on one screen, the phone's probe on `main`'s path: `../decode/hardware.md` §On one screen, §19); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -20,7 +20,9 @@ measured, and every result names its fixtures.
   its reader, nothing run on a phone, nothing in the product): [`../decode/hardware.md`](../decode/hardware.md) §24,
   `lab/devices/energy.py`, `energy_test.py`, `hwdbt.html?pace=`. Theory gives no sign for an ultrasound cine (software minus
   hardware −100 to +327 mW) and hardware cheaper for the DBT view (+35 to +1 200 mW at two slices a second); a modelled battery
-  says six rounds of 3-min blocks resolve 100 mW or more. Owed: its review (HW-ENERGY-PROTOCOL-REVIEW); the phone run, cable out
+  says six rounds of 3-min blocks resolve 100 mW or more. Reviewed 2026-12-07: sources and arithmetic hold; two reader blockers
+  (the registered combined verdict not coded; the sampler's period 1 s plus adb's latency voids blocks), `docs/queue/HW-ENERGY-PROTOCOL-REVIEW.md`
+  on `claude/work-ledger`. Owed: HW-ENERGY-PROTOCOL-FIX and its review, before the phone run; the phone run, cable out
   and adb over Wi-Fi, a sitting of its own (~2 h 10 min); cell U needs W, S and E arms that loop for a duration.
 
 * **A hardware frame's cost, fixed and per pixel** (HW-COST-SPLIT, 2026-12-06, `claude/hardware-table`, theory, a pre-registered
