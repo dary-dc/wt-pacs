@@ -39,7 +39,7 @@ The neighbour reaches the same hardware and keeps our paint and the grey check; 
 instead of it. Two risks it carries, both **theory**, both decided by protocol A: the clips are 552 × 421, an odd height
 in 4:2:0; and a lossy 4:2:0 stream can predict chroma from luma, so its decoded chroma may leave neutral and R = G = B
 fail. The view coded today is 4:0:0, which the S23's hardware refused at flush (**measured**): both other paths need a
-4:2:0 form, which the ingest writes for lossless only (`--grey8 420`).
+4:2:0 form, which the ingest writes for lossless and lossy alike when asked (`--grey8 420`; lossy since `087709f04`, corrected 2026-12-07, *was* "for lossless only"); its default is 4:0:0.
 
 **When the browser draws the frame** (added 2026-12-06): a decoded `VideoFrame` handed to the engine to draw, against our
 painter (`copyTo` → the planes → `R16UI` or `R8UI` texture → the VOI table, `client/paint/paint-worker.js`). Two uses: the

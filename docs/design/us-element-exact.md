@@ -371,14 +371,20 @@ box), and 4:2:0 for Firefox, else the swap is up to 22 codes in Chromium and not
 | play, a frame shown | 1, the player's | as A, then W | a seek a frame: (k − key + 1) + the read-ahead; G 8 forward: 9.3 Chromium, 4.6 Firefox (**measured**, the counts) | 1, once; the loop's later passes 0, from the store |
 | a step, paused | (k − key + 1) + the read-ahead: G 1, 5.8 Chromium, 1.0 Firefox; G 8, 9.3 and 4.6; G 16, 13.4 and 8.6 (means, forward, **measured**) | as A, then W | as A | 0 once the frame is in the store (the window) |
 | a step onto a frame shown exact | 0 (E1: the player stays) | as A, then W | 0 | 0 |
-| a jump | as a step, same counts | as A, then W | as A | 0 once in, else 1 from the key frame's decode (today's rule) |
+| a jump | as a step, same counts | as A, then W | as A | 0 once in, else k − key + 1 to the picture, from the group's key frame, and the group's rest after it, the whole group landing in the store (today's rule, `client/README.md` §Groups at `d6244315a`; corrected 2026-12-07, *was* "1 from the key frame's decode") |
 
 What that costs in time (**derived**, `element-step.md` §3.2, serial decodes, an upper bound): at the clip's size in software a
 paused step is 1–12 ms in either player; on a phone's hardware, borrowing the S23's 5.5–8.3 ms a decode at 256², 33–50 ms at G 1
-and 74–112 ms at G 16 in Chromium. **For D that is play**: 33–50 ms a frame against a 31.25 ms period means D, in Chromium on that
-phone's decoder, would not hold 32 a second even at G 1 (**derived**, a smaller size's decode time, so it understates the clip's
-cost). In headless software D's paused step reached the callback in about 15 ms (median, every G) and fits the period at G 1 and
-8 (**measured**, ELEMENT-STEP cell S).
+and 74–112 ms at G 16 in Chromium. **For D that is play, between two bounds** (corrected 2026-12-07): of G 1's 6 decodes in
+Chromium only the first is the frame shown; the other 5 are the read-ahead *after* it (`element-step.md` §3.1). So the frame's
+own path at G 1 is 1 decode, 5.5–8.3 ms, inside a 31.25 ms period (**derived**, the same numbers), and the 6 serial decodes,
+33–50 ms, are an upper bound that holds only if the read-ahead delays the next seek, which nobody has measured (the flush at a
+seek, §3's `video_renderer_impl` Reset). Both borrow a 256² decode time, which understates the clip's 552 × 421. D's step on the
+S23 lies between about 1 and 6 decodes' time: **undecided until protocol B's cell S** runs on the phone. In headless software D's
+paused step reached the callback in about 15 ms (median, every G) and fits the period at G 1 and 8 (**measured**, ELEMENT-STEP
+cell S). *Was*: "**For D that is play**: 33–50 ms a frame against a 31.25 ms period means D, in Chromium on that phone's
+decoder, would not hold 32 a second even at G 1 (**derived**, a smaller size's decode time, so it understates the clip's
+cost)."
 
 ### 5.4 Memory, the code, the phones
 
@@ -389,8 +395,34 @@ coded bytes in the page and exact frames in the store; the player keeps its own 
 Firefox's queue: §3's sources). Measured so far, headless and software only: W's draw (cell C's *copy*) grew Chrome's PSS by
 81 MiB (71–92) over a 10 s cine (`us-element.md` §5.1's dry run); the player's memory is not measured (protocol B's cell M).
 
-**The code.** W: one word, `prefer-software` → `prefer-hardware` (`client/decode/av1-webcodecs.js` line 85 at `d6244315a`),
-the 4:2:0 view form the lossy ingest writes since 2026-12-06, and the R = Y check on the hardware's RGBA; nothing else changes.
+**The code.** W is not one word (corrected 2026-12-07). Changing only `prefer-software` to `prefer-hardware`
+(`client/decode/av1-webcodecs.js` line 85 at `d6244315a`) would reach **no** hardware on the S23 and would move every device
+off today's WebCodecs software path, because (each at `d6244315a`):
+
+* the per-layout probe (`probe`, line 24) decodes a 16 × 16 unit (`av1-probe.js`) through the same `configure`; the S23's
+  hardware decoder refuses 16 × 16 (`isConfigSupported` false, `OperationError`; its declared minimum is 96 × 96: **measured**,
+  one S23, Chrome 157, `hardware.md` §19.1 on `claude/hardware-table`);
+* a failed probe sends every frame to dav1d-WASM (`av1.js` `webcodecs`, line 40, and `decodeFrame`, lines 67–70), not to
+  WebCodecs software: "A decode error closes a WebCodecs decoder with `EncodingError`. There is no fall-back to software inside
+  it" (**source**, `hardware.md` §4.1), and "`prefer-hardware` on Android is MediaCodec or nothing" (**source**, `hardware.md`
+  §12). So on a phone without AV1 hardware, "9.76 % of smartphone device usage had AV1 hardware decode in 2024 Q2"
+  (**source**, `hardware.md` §7, a vendor's sample, its bias stated there), the clip would go from WebCodecs software to our
+  slower WASM decoder (**derived**);
+* past the probe, the frame the S23's hardware hands back is `RGBA` (**measured**, `hardware.md` §19), and `readFrame`'s
+  `FORMATS` (line 162) has `RGBX` and `BGRX` but no `RGBA`, so it throws `format RGBA` and the frame is redone in dav1d-WASM
+  (**derived**); where hardware hands back `NV12` (Chrome on Windows and Mac, Safari on Mac and iPhone: **source**,
+  `hardware.md`'s table) `FORMATS` has no `NV12` either.
+
+W's code as it must be (**theory**, nothing built): (1) `prefer-hardware` first and today's `prefer-software` kept as the
+fall-back, a second `configure` when the first is refused or fails, since `no-preference` took software at 256 × 256 on the S23
+(**measured**, `hardware.md` §19's table) and so is no substitute; (2) a probe unit the hardware takes, at least 96 × 96 on the
+S23, in the clip's own form; (3) `RGBA` (and `BGRA`) read by `readFrame` as `RGBX` and `BGRX` are, through the existing
+R = G = B check (`grey()`, line 214, already in the code: not an add) at full range; (4) `NV12` read from its Y plane with a
+neutral-chroma check, or desktops and the iPhone stated out of W's hardware reach. And the 4:2:0 view form made the clips'
+form: today it is the ingest's option `--grey8 420` (full range, mid-grey chroma, `087709f04`), whose default is `"400"`
+(`ingest.py` `plan(..., grey8="400")`). A few lines and a probe unit, not one word; still the smallest of the four. *Was*: "W:
+one word, `prefer-software` → `prefer-hardware` (…line 85 at `d6244315a`), the 4:2:0 view form the lossy ingest writes since
+2026-12-06, and the R = Y check on the hardware's RGBA; nothing else changes."
 A: the fragmenting into fMP4 (`lab/element/fmp4/fmp4.js`, 92 lines, provisional), the MSE source and the video element, and
 §3's adds (one canvas, the callback handler, the paused map, seven listeners, the canvas's record); it removes the clip's view
 frames from the store. C: all of A and all of today's path, plus a run-time switch between them, the only option with two play
@@ -401,7 +433,8 @@ paths. D: A's player and rules without its play, plus our clock driving `current
 hardware where the phone has an AV1 decoder, 4:0:0 in software (**theory**, `us-element.md` §4). **The iPhone's route**: from the
 A17 Pro (iPhone 15 Pro) both reach Apple's hardware decoder: Safari's player plays AV1 only with a hardware decoder, and WebKit
 "Added support for WebCodecs AV1 when an AV1 hardware decoder is available" (**source**, Safari 17.5's notes, quoted in
-`hardware.md` §4.3), giving 8-bit `NV12`, whose readback is untested. The player on an iPhone needs the Managed Media Source,
+`hardware.md` §4.3), giving 8-bit `NV12`, whose readback is untested; that holds for the player, and for W only once `readFrame` reads `NV12`
+(above; corrected 2026-12-07). The player on an iPhone needs the Managed Media Source,
 "only available when an AirPlay source alternative is present, or remote playback is explicitly disabled" (**source**, WebKit,
 `us-element.md` §3). Before the A17 Pro neither reaches hardware: the player plays no AV1, and WebCodecs AV1 is software behind a
 preview preference (**source**, `hardware.md` §4.3), so W falls back to today's dav1d in WASM and A has no view at all.
@@ -417,11 +450,18 @@ it wrong" checks, headless first, then the one that needs a phone (E5); for the 
 
 **W first, A as the element's form if W fails on the phone.** W keeps every exact rule whole with no new rule (Amendment 13
 needs no change), one painter, the grey check, and steps from memory (0 decodes against 4.6–13.4 a step for the player at G 8–16);
-it reaches the same hardware as the player on Android Chrome and on the iPhone from the A17 Pro, and it is one word of code plus a
-form the ingest already writes. What it gives up against the player is the copies (the `copyTo` and the pack a frame) and the
+it can reach the same hardware as the player on Android Chrome and, once it reads `NV12`, on the iPhone from the A17 Pro; its
+code is hardware first with today's software decoder kept as the fall-back, an `RGBA` read, a probe unit the hardware takes, and
+the ingest's `--grey8 420` made the clips' form (§5.4: a few lines, **theory**). *Was* (corrected 2026-12-07): "it reaches the
+same hardware as the player on Android Chrome and on the iPhone from the A17 Pro, and it is one word of code plus a form the
+ingest already writes." What it gives up against the player is the copies (the `copyTo` and the pack a frame) and the
 engine's own clock; whether those cost the phone anything that matters is exactly protocol A's cell C. Among the element's
-options A stays §4's choice: C keeps the rule at the price of two play paths, the only option that does, and D's play costs a
-seek a frame, which a phone's hardware decoder in Chromium would not fit in a period (§5.3, **derived**).
+options A stays §4's choice: C keeps the rule at the price of two play paths, the only option that does, and D's play costs a seek a frame, whose time on a
+phone's hardware decoder in Chromium lies between one decode (inside a period) and six (over it), undecided until protocol B's
+cell S (§5.3, **derived**). *Was* (corrected 2026-12-07): "C keeps the rule at the price of two play paths, the only option that
+does, and D's play costs a seek a frame, which a phone's hardware decoder in Chromium would not fit in a period." So A stays
+the element's form ahead of D only provisionally: if cell S puts D's step inside the period, D keeps Amendment 13 whole on the
+element at the price of A's player.
 
 **What would change it.** Protocol A finds `prefer-hardware` not exact (V's R ≠ Y on neutral chroma) or over 1 % late on the
 phone while protocol B finds the player in hardware without dropped frames: then A. Cell C finds W's copies costing the phone
@@ -434,8 +474,17 @@ becomes possible, and with it Amendment 13 whole on the element.
 own video player do everything, or ask the browser for the chip's decoded frames and paint them ourselves as we do today. The
 player cannot be told "do not show this frame", so every way of using it to keep an exact frame on screen needs seven extra rules
 and a cover laid over it; even then, during play, a frame you asked to see exact flashes by as the compressed view (option A), or
-we keep two players (C), or we drive the player one frame at a time, which makes it decode up to 13 frames for each one shown
-and is likely too slow on a phone (D). Painting the chip's frames ourselves (W) keeps everything as it is today, including the
-check that what is painted is right, changes one word in the code, and reaches the chip on the same phones; what it costs is one
-copy of each frame, which the phone test already written measures. So the recommendation is W, and A if the phone shows W is not
-exact, is late, or costs much more than the player.
+we keep two players (C), or we drive the player one frame at a time (D), which makes it decode on average 13 frames, at most
+21, for each one shown at a group of 16 in Chromium; only the first of them is the frame shown, so whether D is fast enough on a
+phone is not known until the phone's step test. Painting the chip's frames ourselves (W) keeps every exact rule as it is today,
+including the check that what is painted is right, and can reach the chip on the same phones; what it costs is one copy of each
+frame, which the phone test already written measures. It is not one word of code: asked only for the chip, the browser has no
+fallback, and our code today would refuse the chip's frames (a picture layout it does not read, a test frame too small for the
+chip) and quietly decode the clip in our slower WebAssembly decoder, on the S23 and on every phone without the chip alike. Done
+right it is a few lines: the chip first, today's software decoder as the fallback, the chip's layout read. So the recommendation
+is W, and A if the phone shows W is not exact, is late, or costs much more than the player.
+
+*Was* (corrected 2026-12-07): "…or we drive the player one frame at a time, which makes it decode up to 13 frames for each one
+shown and is likely too slow on a phone (D). Painting the chip's frames ourselves (W) keeps everything as it is today, including
+the check that what is painted is right, changes one word in the code, and reaches the chip on the same phones; what it costs is
+one copy of each frame, which the phone test already written measures. So the recommendation is W, …"
