@@ -3,6 +3,7 @@
 
 usage: summary.py ROWS_DIR      (coded-*.jsonl, and decode.jsonl, element.jsonl, network.jsonl where they exist)
 """
+import gzip
 import json
 import math
 import statistics as st
@@ -17,7 +18,9 @@ DBT_BASE, US_BASE = (8, 1), (8, 8)
 
 
 def rows(path):
-    return [json.loads(x) for x in open(path)] if path.exists() else []
+    gz = path.with_name(path.name + ".gz")
+    path = path if path.exists() else gz
+    return [json.loads(x) for x in (gzip.open(path, "rt") if path.suffix == ".gz" else open(path))] if path.exists() else []
 
 
 def psnr(mse, peak):
@@ -37,7 +40,7 @@ def cell_summary(c, s, exact):
 
 def coded(d):
     series, exact, cells = {}, {}, {}
-    for p in sorted(d.glob("coded-*.jsonl")):
+    for p in sorted(p for p in d.glob("coded-*.jsonl.gz") if "-aa" not in p.name):
         for r in rows(p):
             if r["kind"] == "series":
                 series[r["set"]] = r
