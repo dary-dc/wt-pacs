@@ -6,12 +6,19 @@ version at the start). **The host**: the owner's laptop, on the same home Wi-Fi,
 nothing impaired. Nothing here is claimed past this phone, this laptop and this link. Every time below is *stated* by the
 cell's own document unless marked *derived* (by this card, from rounds × a run's time) or *not stated*.
 
+*Corrected 2026-12-07, before any phone row*, from the card's review: the day-before block now builds into one folder with
+absolute paths every cell uses (it did not meet the cells' commands); cell 11 reads its renderer by process id, PSS and RSS, after
+the scroll and after `about:blank`, and runs W 63; cells 9–10's start reading is the session's dial, which crosses the Wi-Fi (the
+metadata fetch crosses USB); the colour cells have commands and a place; the lessons say which cells read `adb` during a run. The
+replaced text is quoted as *Was* where it carried a claim.
+
 ## What runs, in order
 
 The order keeps the setups together and the heat apart: the two cells that want the phone **on battery after five minutes
 idle** first, while it is cool; then the phone on its charger, the cells that drive Chrome by `am start` and force-stop it;
-then the cells that drive Chrome over DevTools (`adb forward tcp:9222`), on the charger. Between blocks, and wherever *rest*
-is written: ten minutes, screen off, until the battery reads ≤ 33 °C (`view-feel.md` §5's cool rule).
+then the colour cells, which start Chrome themselves through Playwright's `_android` (so they sit with the force-stop cells,
+never beside a DevTools cell); then the cells that drive Chrome over DevTools (`adb forward tcp:9222`), on the charger. Between
+blocks, and wherever *rest* is written: ten minutes, screen off, until the battery reads ≤ 33 °C (`view-feel.md` §5's cool rule).
 
 | # | cell | branch at | phone state | ports | phone time |
 | --- | --- | --- | --- | --- | --- |
@@ -25,15 +32,20 @@ is written: ten minutes, screen off, until the battery reads ≤ 33 °C (`view-f
 | | rest | | | | 10 min |
 | 6 | cell S, the element's steps and seeks (§6) | same | same | same | *not stated*: 21 opens of ~380 moves; ~30 min (*derived* from the dry run's 2 min for 3 opens, at a phone's slower start: an assumption) |
 | | rest | | | | 10 min |
+| C1 | colour against our painted frame (`element-colour-match.md` §1) | `claude/us-element` `bbcc5f7c5` | charger, DND | 8723 reverse; `_android` | *not stated*; ~10 min (*derived*: the cloud run's 19 loads a round × 2 rounds, at an assumed 10–15 s a load on the phone) |
+| C2 | the grey range, element and WebCodecs under each hint (§5.5) | same | same | same | *not stated*; ~15 min (*derived*: 42 loads a round × 2 rounds, assumed 10 s each) |
+| C3 | what the 10-bit limited form costs (§6.1) | same | same | same | *not stated*; ~10 min (*derived*: 8 cost loads and the ramp's a round × 4 rounds, assumed 15 s each) |
+| | rest | | | | 10 min |
 | 7 | revisit cost (`docs/client/evidence/revisit-cost.md` §3) | `claude/revisit-cost` `621130bb0` | charger, screen on | 9222 forward; 8770–8771 reverse; UDP 4433, 4434, 4443, 4444 | ~40 min |
 | 8 | held writes (`held-writes.md` §3) | `claude/held-writes` `6dfa74729` | same | 9222; 8774–8775 reverse; UDP 4433, 4434 | 30–60 min |
 | | rest | | | | 10 min |
-| 9 | the first picture by link, Wi-Fi near (`preview-vs-preview.md` §13.6) | `claude/preview-vs-preview` `adc5a28c2` | same, the phone by the router | 9222; 8765 reverse; UDP 4433–4435 | ~10 min (*derived*: 36 loads of ~15 s) |
+| 9 | the first picture by link, Wi-Fi near (`preview-vs-preview.md` §13.6) | `claude/preview-vs-preview` `83b81a412` | same, the phone by the router | 9222; 8765 reverse; UDP 4433–4435 | ~10 min (*derived*: 36 loads of ~15 s) |
 | 10 | the same, Wi-Fi far | same | the phone in the far room | same | ~10 min (*derived*) |
-| 11 | window size (`window-size.md` §4: W 8, 15, 30, 50 and the A/A, G 1 and 8) | `claude/window-size-trade` `be75c3c01` | same | 9222; 8770–8771 reverse; UDP 4433, 4434, 4443, 4444 | ~40 min (4 rounds) |
+| 11 | window size (`window-size.md` §4: W 8, 15, 30, 50, 63 and the A/A, G 1 and 8) | `claude/window-size-trade` `47cb43cab` | same | 9222; 8770–8771 reverse; UDP 4433, 4434, 4443, 4444 | ~50 min (*derived*: 4 rounds × 2 G × 6 arms = 48 visits of ~60 s; *was* "~40 min (4 rounds)", W 63 left out) |
 
-**Total**: about 5 h 30 min of the phone with the rests (*derived*), so **two sittings**: cells 1–6 (about 2 h 45 min), cells
-7–11 (about 2 h 30 min). Cells 7, 8 and 11 bind the same UDP ports: one at a time, never at once.
+**Total**: about 6 h 30 min of the phone with the rests (*derived*), so **two sittings**: cells 1–6 (about 2 h 45 min), cells
+C1–C3 and 7–11 (about 3 h 45 min; *was* "cells 7–11 (about 2 h 30 min)", before the colour cells and W 63). Cells 7, 8 and 11 bind
+the same UDP ports: one at a time, never at once.
 
 ## Not in this round, and why
 
@@ -46,28 +58,53 @@ is written: ten minutes, screen off, until the battery reads ≤ 33 °C (`view-f
 * **The decoded store** (`cache-options.md` §8.6): its arms (D, D3, DW, the M lever, decodes-in-flight telemetry) are not
   built, and its cloud run comes first by its own protocol.
 * **The window's sliding arm** (S-transfer, S-shared, `window-size.md` §4) and its frames-decoded and frame-buffer
-  counters: not built. Cell 11 runs the latency arms only.
-* **The colour cells** (`element-colour-match.md` §1, §5.5, §6.1; port 8723, Playwright's `_android`): runnable, times not
-  stated; as built they log no decoder name, which their text asks. Optional at the end of sitting 2.
+  counters: not built. Cell 11 runs the latency arms and W 63's whole-series memory reading.
+
+(*Was*, a fifth item: "The colour cells [...] runnable, times not stated; as built they log no decoder name, which their text
+asks. Optional at the end of sitting 2." They are cells C1–C3 now: the element's grey form (d) waits on C3.)
 
 ## Before the day (the laptop, nothing on the phone)
 
+Everything lands in one folder, `R`, and every command below names its inputs and outputs by absolute path; open a shell
+for the round and set these first (*was*: coders, sets and `demo-series` built in the starting checkout, then read from
+each worktree by relative paths that held none, and rows written to a `docs/phone-rows/raw/` no worktree has):
+
 ```bash
+R=$HOME/phone-round-2026-12                      # the round's folder
+git clone https://github.com/dary-dc/wt-pacs.git "$R/main" && cd "$R/main"
 for b in hardware-table cache-cold-read us-element revisit-cost held-writes preview-vs-preview window-size-trade; do
-  git fetch origin claude/$b && git worktree add ../wt-$b origin/claude/$b; done
-ingest/tools.sh                                   # aom, dav1d, OpenJPH: cmake, ninja, meson, nasm (~3 min here)
-scripts/demo-series.sh demo-series dbts_b1        # dbts_b1, -level, -q8-g1, -q8-g8 (~5 min here)
-# in each worktree that serves series: cargo build --release -p series-server --features telemetry -p pack-series
-#   && bash client/transport/ts/build.sh && server/scripts/gen_dev_cert.sh
-(cd ../wt-hardware-table && python3 lab/devices/make_cost_units.py "$BUILD" && python3 lab/devices/make_dbt_units.py ingest/.build lab/av1/data/dbts_b1)
-sudo firewall-cmd --add-port=4433-4444/udp        # this session only; the phone reaches the series over Wi-Fi
+  git fetch origin claude/$b && git worktree add "$R/wt-$b" origin/claude/$b; done
+export BUILD=$R/main/ingest/.build DATA=$R/main/lab/av1/data SERIES=$R/series ROWS=$R/rows
+mkdir -p "$ROWS"
+ingest/tools.sh                                   # into $BUILD: aom, dav1d, OpenJPH (cmake, ninja, meson, nasm; ~2 min here)
+[ -f "$SERIES/dbts_b1-q8-g8.sbnd" ] || scripts/demo-series.sh "$SERIES" dbts_b1   # fetches into $DATA; dbts_b1, -level, -q8-g1, -q8-g8
+for b in revisit-cost held-writes window-size-trade; do (cd "$R/wt-$b" &&
+  cargo build --release -p series-server -p pack-series && bash client/transport/ts/build.sh && server/scripts/gen_dev_cert.sh); done
+(cd "$R/wt-preview-vs-preview" && cargo build --release -p series-server --features telemetry && bash client/transport/ts/build.sh)
+(cd "$R/wt-hardware-table" && python3 lab/devices/make_cost_units.py "$BUILD" && python3 lab/devices/make_dbt_units.py "$BUILD" "$DATA/dbts_b1")
 ```
+
+`--features telemetry` only where the cell reads the servers' path samples (9–10): revisit cost's, held writes' and the
+window's own §3 and §4 build without, as their cloud runs did (*was*: every worktree built with it). The same day, the shell
+that runs the cells (save the five lines above from `R=` to `mkdir` as `$R/env` and `. $R/env` in each new shell):
+
+```bash
+IF=$(nmcli -t -f DEVICE,TYPE,STATE device | awk -F: '$2=="wifi" && $3=="connected" {print $1; exit}')
+HOST=$(ip -4 -o addr show "$IF" | awk '{sub("/.*", "", $4); print $4; exit}')   # the laptop's Wi-Fi address
+if sudo firewall-cmd --state >/dev/null 2>&1; then              # README.md §2's zone, the ports for 12 hours
+  ZONE=$(sudo firewall-cmd --get-zone-of-interface="$IF" 2>/dev/null | grep -vx 'no zone') || ZONE=$(sudo firewall-cmd --get-default-zone)
+  sudo firewall-cmd --zone="$ZONE" --add-port=4433-4444/udp --timeout=12h
+fi
+```
+
+(*Was*: `sudo firewall-cmd --add-port=4433-4444/udp`, the default zone, with no timeout.) With two devices on adb,
+`export ANDROID_SERIAL=<the phone's serial>` (`adb devices`); every `adb` and Playwright's `_android` then reach the phone.
 
 ## Each cell's command
 
-Verbatim from the cell's document; run from that cell's worktree.
+From the cell's document, with the paths of §Before the day put in; each block starts in that cell's worktree.
 
-**1. Hardware cost split** (§22.3):
+**1. Hardware cost split** (§22.3), in `$R/wt-hardware-table`:
 ```bash
 export DEVICES_TOKEN=$(head -c 24 /dev/urandom | base64 | tr -d '/+=')
 mkdir -p /tmp/hwcost && python3 lab/devices/collector.py --studies /tmp/hwcost --wt /tmp/hwcost --out /tmp/hwcost/rows --host 127.0.0.1 --port 8765 &
@@ -76,6 +113,7 @@ adb shell am start -a android.intent.action.VIEW -d "http://localhost:8765/?t=$D
 adb shell am start -a android.intent.action.VIEW -d "http://localhost:8765/lab/devices/hwcost.html?rounds=8" com.android.chrome
 # wait for "done", then:
 adb logcat -d | grep -c c2.qti.av1.decoder; adb shell dumpsys battery | grep temperature; adb reverse --remove tcp:8765
+kill %1; cp -r /tmp/hwcost/rows "$ROWS/hwcost"
 ```
 Read a `draw` above §22.2's band as possibly Chrome's second copy path (its review's N1).
 
@@ -83,72 +121,113 @@ Read a `draw` above §22.2's band as possibly Chrome's second copy path (its rev
 before `adb logcat -c`; then
 ```bash
 adb logcat -v epoch -d > /tmp/hwdbt/logcat.txt && python3 lab/devices/hwdbt_log.py /tmp/hwdbt/rows/*.jsonl /tmp/hwdbt/logcat.txt
+kill %1; cp -r /tmp/hwdbt "$ROWS/hwdbt"
 ```
 Keep `logcat.txt`; read it by hand for any run named against its arm (its review's r2: the name is the majority decoder's).
 
-**3. Cold read** (`lab/devices/README.md` §The cold read), per round R of 6; the write is 48 frames (a smaller write breaks
-`summary.py`):
+**3. Cold read** (`lab/devices/README.md` §The cold read), in `$R/wt-cache-cold-read`, per round R of 6; the write is 48
+frames (a smaller write breaks `summary.py`):
 ```bash
-DEVICES_TOKEN=TOKEN python3 lab/devices/collector.py --studies S --wt W --out OUT --host 127.0.0.1 --port 8443 &
-adb reverse tcp:8443 tcp:8443                               # then http://localhost:8443/?t=TOKEN once, on the phone
+C=$ROWS/cold-read; mkdir -p "$C/studies" "$C/wt"; TOKEN=$(head -c 24 /dev/urandom | base64 | tr -d '/+=')
+DEVICES_TOKEN=$TOKEN python3 lab/devices/collector.py --studies "$C/studies" --wt "$C/wt" --out "$C" --host 127.0.0.1 --port 8443 &
+adb reverse tcp:8443 tcp:8443                               # then http://localhost:8443/?t=$TOKEN once, on the phone
 page() { adb shell am start -a android.intent.action.VIEW -d "http://localhost:8443/lab/devices/coldread.html?$1" com.android.chrome; }
+R=1                                                         # then 2 to 6: the four lines below again, by hand
 page "phase=write&key=c$R&frames=48"                        # wait for "write done"
 adb shell am force-stop com.android.chrome
 page "phase=read&key=c$R&round=$R"                          # wait for "read done"; even rounds before the flash, odd after
 for f in a b; do adb shell "cd /data/local/tmp && dd if=/dev/urandom of=cold-$f bs=1048576 count=17 oflag=direct && dd if=cold-$f of=/dev/null bs=1048576 iflag=direct; rm cold-$f"; done
-python3 lab/opfs-cache/cold-read/summary.py OUT/rows-DATE.jsonl
+python3 lab/opfs-cache/cold-read/summary.py "$C"/rows-*.jsonl
 ```
 
-**4–5. Protocol A and cell C** (`lab/devices/hwclip.sh`; it waits for Enter before its rounds):
+**4–5. Protocol A and cell C** (`lab/devices/hwclip.sh`, in `$R/wt-us-element`; it waits for Enter before its rounds):
 ```bash
-BUILD=ingest/.build DATA=target/data lab/devices/hwclip.sh phone uscine_crc1 uscine_crc2 uscine_crc3
-lab/devices/hwclip.sh copies uscine_crc1 uscine_crc2 uscine_crc3
+BUILD=$BUILD DATA=$DATA OUT=$ROWS/hwclip-phone lab/devices/hwclip.sh phone uscine_crc1 uscine_crc2 uscine_crc3
+BUILD=$BUILD DATA=$DATA OUT=$ROWS/hwclip-copies lab/devices/hwclip.sh copies uscine_crc1 uscine_crc2 uscine_crc3
 ```
 
-**6. Cell S**: `lab/element/phone.sh step` (Enter starts the rounds after the planted one).
+**6. Cell S**, in `$R/wt-us-element`: `OUT=$ROWS/element-step lab/element/phone.sh step` (Enter starts the rounds after the
+planted one).
 
-**7. Revisit cost** (§3):
+**C1–C3. The colour cells**, in `$R/wt-us-element`, Chrome closed (`_android` starts it); as built they log no decoder name,
+which §5.5 and §6.3 ask, so the device log is kept around each and read by hand for its `c2.` component lines:
+```bash
+export NODE_PATH=$(npm root -g); P=lab/av1/.venv/bin/python   # the venv C1's fetch makes
+adb logcat -c; DATA=$DATA RUN=$ROWS/colour-phone lab/element/colour.sh phone; adb logcat -v epoch -d > "$ROWS/colour-phone/logcat.txt"
+$P lab/element/range.py "$DATA" "$R/range-forms" && $P lab/element/ramp.py "$R/range-forms"
+adb reverse tcp:8723 tcp:8723; adb logcat -c
+PORT=8723 ACCEL=prefer-hardware,prefer-software node lab/element/range.mjs "$R/range-forms/uscine_crc1" "$ROWS/colour-range" 2 android
+adb logcat -v epoch -d > "$ROWS/colour-range/logcat.txt"; adb logcat -c
+PORT=8723 ACCEL=prefer-hardware,prefer-software node lab/element/range_cost.mjs "$R/range-forms" "$ROWS/colour-range-cost" 4 android
+adb logcat -v epoch -d > "$ROWS/colour-range-cost/logcat.txt"; python3 lab/element/range_cost_summary.py "$ROWS/colour-range-cost"
+adb reverse --remove tcp:8723
+```
+C3 decides nothing alone: it is what the element's grey form (d), 10-bit limited, waits on (§6.4).
+
+**7. Revisit cost** (§3), in `$R/wt-revisit-cost`:
 ```bash
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 for p in 8770 8771; do adb reverse tcp:$p tcp:$p; done
-HOST=$(ip -4 route get 1.1.1.1 | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}')
-CDP=http://127.0.0.1:9222 HOST=$HOST TREE=. DIR=demo-series GS=1,8 CELLS=K,M,S RUNS=6 \
-  OUT=docs/phone-rows/raw/revisit-cost-$(date -u +%F).jsonl NODE_PATH=$(npm root -g) node lab/revisit-cost/run.mjs
+CDP=http://127.0.0.1:9222 HOST=$HOST TREE=. DIR=$SERIES GS=1,8 CELLS=K,M,S RUNS=6 \
+  OUT=$ROWS/revisit-cost-$(date -u +%F).jsonl NODE_PATH=$(npm root -g) node lab/revisit-cost/run.mjs
+for p in 8770 8771; do adb reverse --remove tcp:$p; done
 ```
 
-**8. Held writes** (§3): `for p in 8774 8775; do adb reverse tcp:$p tcp:$p; done`, then
+**8. Held writes** (§3), in `$R/wt-held-writes`:
 ```bash
-CDP=http://127.0.0.1:9222 HOST=$HOST LINKS=phone TREE=. DIR=demo-series CELLS=F,C25,C50,C75 RUNS=6 \
-  OUT=docs/phone-rows/raw/held-writes-$(date -u +%F).jsonl NODE_PATH=$(npm root -g) node lab/held-writes/run.mjs
+adb forward tcp:9222 localabstract:chrome_devtools_remote
+for p in 8774 8775; do adb reverse tcp:$p tcp:$p; done
+CDP=http://127.0.0.1:9222 HOST=$HOST LINKS=phone TREE=. DIR=$SERIES CELLS=F,C25,C50,C75 RUNS=6 \
+  OUT=$ROWS/held-writes-$(date -u +%F).jsonl NODE_PATH=$(npm root -g) node lab/held-writes/run.mjs
+node lab/held-writes/summary.mjs $ROWS/held-writes-*.jsonl $ROWS/held-writes-*.jsonl
+for p in 8774 8775; do adb reverse --remove tcp:$p; done
 ```
+(*Was*: without held writes' `summary.mjs` line, which its §3 gives.)
 
-**9–10. The first picture by link** (§13.6; `time.mjs`'s phone mode, built for this round):
+**9–10. The first picture by link** (§13.6; `time.mjs`'s phone mode), in `$R/wt-preview-vs-preview`:
 ```bash
-adb reverse tcp:8765 tcp:8765
-CDP=http://127.0.0.1:9222 DIAL=$HOST NODE_PATH=$(npm root -g) node lab/resolution-preview/time.mjs demo-series \
-  docs/phone-rows/raw/preview-by-link/rows.jsonl --cells dbts_b1:phone:wifi-near --arms "V,V',R" --rounds 12
+adb forward tcp:9222 localabstract:chrome_devtools_remote && adb reverse tcp:8765 tcp:8765
+CDP=http://127.0.0.1:9222 DIAL=$HOST NODE_PATH=$(npm root -g) node lab/resolution-preview/time.mjs "$SERIES" \
+  "$ROWS/preview-by-link.jsonl" --cells dbts_b1:phone:wifi-near --arms "V,V',R" --rounds 12
 # then the phone in the far room: the same with --cells dbts_b1:phone:wifi-far
+python3 lab/resolution-preview/summary.py "$ROWS/preview-by-link.jsonl"
+adb reverse --remove tcp:8765
 ```
-A row a load: first, viewable, exact, the metadata fetch's time (the one start reading), `navigator.connection`
-(description only), the first decode's mean, the battery's °C; the servers' path samples beside the rows file.
-`getStats()` is **not recorded**: the session lives in the downloader's worker, where the page's script does not reach.
+A row a load: first, viewable, exact; **the dial to the session's open** (`dialMs`, the downloader's own stamps: the one start
+reading, and the one that crosses the Wi-Fi); `getStats()` at the session's open where the phone's Chrome has it (`link`, from
+160); the metadata fetch's time and `navigator.connection` (description only: the page and its metadata come over USB through
+`adb reverse`); whether the page was ever hidden (a hidden load is void, and `summary.py` lists it); the decode mean at the first
+picture; the battery's °C; the servers' path samples a file a series and round, their clock from `serverStartedAt`. (*Was*: "the
+metadata fetch's time (the one start reading)" and "`getStats()` is **not recorded**: the session lives in the downloader's
+worker, where the page's script does not reach"; the worker's `metrics` reply carries it.)
 
-**11. Window size** (§4; the phone path built for this round):
+**11. Window size** (§4), in `$R/wt-window-size-trade`:
 ```bash
+adb forward tcp:9222 localabstract:chrome_devtools_remote
 for p in 8770 8771; do adb reverse tcp:$p tcp:$p; done
-CDP=http://127.0.0.1:9222 HOST=$HOST TREE=. DIR=demo-series SET=dbts_b1 GS=1,8 WS=8,15,30,50 RUNS=4 \
-  OUT=docs/phone-rows/raw/window-size-$(date -u +%F).jsonl NODE_PATH=$(npm root -g) node lab/window-size/run.mjs
+CDP=http://127.0.0.1:9222 HOST=$HOST TREE=. DIR=$SERIES SET=dbts_b1 GS=1,8 WS=8,15,30,50,63 RUNS=4 \
+  OUT=$ROWS/window-size-$(date -u +%F).jsonl NODE_PATH=$(npm root -g) node lab/window-size/run.mjs
+node lab/window-size/summary.mjs $ROWS/window-size-*.jsonl
+adb shell dumpsys activity exit-info com.android.chrome > "$ROWS/window-size-exit-info.txt"
 ```
-A row a visit adds the largest renderer's PSS (`dumpsys meminfo`, at the visit's end), the battery's °C and `deviceMemory`.
-After the cell: `adb shell dumpsys activity exit-info com.android.chrome > exit-info.txt`.
+A row a visit adds its renderer (the one whose CPU grew most over the visit, by DevTools' process list, and the runner-up's
+growth as the margin), that renderer's PSS and RSS (`dumpsys meminfo`'s by-process lines for its pid; RSS only where Android
+prints it) after the scroll and 5 s after `about:blank`, the battery's °C and `deviceMemory`; a failed `adb` call is the row's
+`error`. (*Was*: "the largest renderer's PSS (`dumpsys meminfo`, at the visit's end)", which could be another tab's or app's
+renderer, or an RSS; W 63 was not run.)
 
-**At the end**: `adb forward --remove-all; adb reverse --remove-all`, the firewall closed, USB debugging off.
+**At the end**: `adb forward --remove-all; adb reverse --remove-all`, USB debugging off; the firewall rule lapses at its 12 h.
 
 ## The lessons these cells must not break
 
-* **adb never reads during a load**, only between (`claude/view-feel:docs/phone-rows/next-round.md`); a Settings visit has
-  dropped adb, and toggling USB debugging re-enumerated USB (`docs/phone-rows/README.md`, the 11-11 round). Do not open
-  Settings during a cell.
+* **`adb` reads during a run only where the cell measures it so.** The rule "no adb in a timed load" came from adb riding
+  the USB tether that carried that arm's network (`claude/view-feel:docs/phone-rows/next-round.md`); here no cell's
+  measured link is USB (the series cross the Wi-Fi; the pages come over `adb reverse`, the same for every arm). Cells 4–5
+  read the phone during their runs by design: cell C's sampler takes `dumpsys meminfo` each second and the device log is
+  streamed (`us-element.md` §5.1), costs it measures beside, alike on both arms. Cells 1–3, 6, C1–C3 and 7–10 read only
+  between loads; cell 11 reads after the scroll, when the timing is done, and after `about:blank`. (*Was*: "adb never
+  reads during a load, only between".) A Settings visit has dropped adb, and toggling USB debugging re-enumerated USB
+  (`docs/phone-rows/README.md`, the 11-11 round). Do not open Settings during a cell.
 * **The screen must not sleep**: the page's timers stop (`README.md`); stay-on-while-plugged at 7 for the charger cells.
 * **A hidden page loses its decoder**: a load during which the page was ever hidden is void (`next-round.md`).
 * **Same-origin loads pile renderer memory** (1.0 to 7.6 GB over six loads in an earlier round): the DevTools cells open a tab a load and
@@ -157,7 +236,8 @@ After the cell: `adb shell dumpsys activity exit-info com.android.chrome > exit-
   worktree change.
 * **Heat**: a warm phone (battery ≥ 38 °C) freezes and decodes slower (`view-feel.md` §5); each cell records the battery's
   temperature, and a cell started above 33 °C says so.
-* **`am force-stop com.android.chrome`** (cells 3–6) ends any DevTools session: never with a DevTools cell running.
+* **`am force-stop com.android.chrome`** (cells 3–6) and Playwright's `_android` (C1–C3, which starts Chrome itself) end any
+  DevTools session: never with a DevTools cell running.
 
 ## Checked here, and what only the phone can check
 
