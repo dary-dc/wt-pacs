@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [claude/av1-unified-mainbase, claude/core, claude/unified, claude/eval-release, main]
   push:
-    branches: [claude/av1-unified-mainbase, claude/core, claude/unified, claude/eval-release, main]
+    branches: [claude/av1-unified-mainbase, claude/core, claude/unified, claude/eval-release, main, 'claude/release-*']
 
 permissions:
   contents: read

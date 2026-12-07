@@ -85,10 +85,11 @@ python3 server/dev-server.py --port 8765 --series us_cine_smoke
 scripts/gate.sh
 ```
 
-The same gate runs in CI, `.github/workflows/gate.yml`, on every pull request into `claude/av1-unified-mainbase` and
-`main` and every push to them: every prerequisite above present, so a skip not on the workflow's list fails it, and
-the deploy image built with `deploy/check_equivalence.sh` and the viewer's page check run through it. No timing runs
-there: a shared runner is not a measurement host. Performance is guarded by counts instead, which no runner moves:
+The same gate runs in CI, `.github/workflows/gate.yml`, on every pull request into and every push to `main` and the
+older integration branches the workflow lists, and on every push to a `claude/release-*` branch: every prerequisite
+above present, so a skip not on the workflow's list fails it, and the deploy image built with
+`deploy/check_equivalence.sh` and the viewer's page check run through it. No timing runs there: a shared
+runner is not a measurement host. Performance is guarded by counts instead, which no runner moves:
 `scripts/perf_counts.mjs` drives the product's downloader against the release server, over its WebSocket (the same asks
 and envelopes as QUIC's shared stream), on a 24-frame synthetic series filled, stepped through as a cine and asked on
 demand, and fails on any change from `scripts/perf_counts.baseline` in the client's asks, the server's reads of the
