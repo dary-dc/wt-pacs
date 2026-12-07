@@ -29,6 +29,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **The window's size** (2026-12-07, WINDOW-SIZE-TRADE, `claude/window-size-trade` from `main`, no PR, nothing built): the trade in
+  numbers and a budget rule by `navigator.deviceMemory`, cloud cells at G 1, 8, 16 and W 8 to 50 with an A/A, the phone's cell written
+  ([`../client/evidence/window-size.md`](../client/evidence/window-size.md)). Owed: the phone's cell (needs the CDP path), G 16 in
+  the middle of a long series. Review: WINDOW-SIZE-TRADE-REVIEW.
 * **A finger scrolls the slices** (2026-12-03, `claude/finger-scroll` from `claude/release-next` `c2176f34b`; Amendment 14
   of `claude/work-ledger:docs/queue-2026-11-30.md`): the rules in [`../../client/README.md`](../../client/README.md)
   §The viewer, *Touch on the picture*; sources, the distance's reason, the browser check and what a hand must check on a

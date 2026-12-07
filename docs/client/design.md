@@ -246,7 +246,7 @@ dwells (the window behind first derived was struck by its fix), and it takes `wa
 order, the fill its case ([`ask-model.md`](evidence/ask-model.md) §12; not built). Beside it, each the
 owner's: an ask during a fill ([`ask-during-a-fill.md`](evidence/ask-during-a-fill.md)), a scroll ahead
 ([`what-a-scroll-ahead-asks.md`](evidence/what-a-scroll-ahead-asks.md)), an ask behind the decoders
-([`ask-behind-a-decoder-queue.md`](evidence/ask-behind-a-decoder-queue.md)).
+([`ask-behind-a-decoder-queue.md`](evidence/ask-behind-a-decoder-queue.md)). *2026-12-07, the window's size* ([`window-size.md`](evidence/window-size.md); one cloud host, `dbts_b1`, measured): a step back costs a paint inside the tail behind the reader, one frame's decode chain past it (300 ms at G 1, 450–500 ms at G 8 there); W 30 held every step and scroll measured, W 8 changed nothing. Proposed, provisional until its phone cell: `deviceMemory` × 128 MiB, 256 MiB to 1 GiB, 256 MiB where unread.
 
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:
