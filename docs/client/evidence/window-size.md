@@ -123,3 +123,87 @@ in that G). Every row kept; a visit with an error is kept, marked, not counted.
 
 **Scope**: one cloud host, one volume, software decode; the latency curve's shape and the step counts, not a phone's times. The
 phone's cell is §4.
+
+## 3 · Results, 2026-12-07, cloud (*measured*)
+
+**Fixtures and where the host saturates.** One 4-vCPU cloud container (Xeon 2.10 GHz, 15 GB): the browser and the series servers
+pinned to three cores; headless Chromium, WebCodecs' software AV1 decode, a software GPU; `dbts_b1-q8-g1`, `-g8`, `-g16` (50 ×
+2560×3328, 23.2–23.5 MB each), the store (OPFS) local, no link. During a refill three decoders share three cores with the page and
+the servers: the host is CPU-bound there, so every decode time is this host's, none a phone's. 6 rounds, 90 rows, none with an
+error. Raw rows [`cloud-2026-12-07.jsonl`](../../../lab/window-size/rows/cloud-2026-12-07.jsonl), summary
+[`summary-2026-12-07.txt`](../../../lab/window-size/rows/summary-2026-12-07.txt) (`lab/window-size/summary.mjs`).
+
+Median [p10 p90], 6 visits a cell. *Held*: the step's frame was decoded before the step. *Stalls*: steps of the scroll back
+(34 → 0, 10 a second) whose frame was not decoded before the step.
+
+| G | W (MB) | step back 10: wait ms | held | its decode ms | scroll back: stalls a pass | time stalled a pass, ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 8 (136) | 301 [257 339] | 0/6 | 264 | 0 [0 1] | 0 [0 34] |
+| 1 | **15 (256, today)** | 306 [262 337] | 0/6 | 265 | 0 | 0 |
+| 1 | 15, A/A | 336 [270 365] | 0/6 | 289 | 0 | 0 |
+| 1 | 30 (511) | **29** [26 38] | 6/6 | — | 0 | 0 |
+| 1 | 50 (852, the series) | **22** [21 25] | 6/6 | — | 0 | 0 |
+| 8 | 8 (136; held 16, the two-group floor) | 499 [400 530] | 0/6 | 376 | 2 [1 3] | 123 [35 313] |
+| 8 | **15 (256, today; held 16)** | 451 [430 481] | 0/6 | 334 | 1 [1 3] | 112 [39 344] |
+| 8 | 15, A/A | 503 [421 560] | 0/6 | 382 | 0 [0 2] | 0 [0 153] |
+| 8 | 30 (511) | **24** [24 26] | 6/6 | — | 0 | 0 |
+| 8 | 50 (852) | **27** [24 29] | 6/6 | — | 0 | 0 |
+| 16 | 8, 15, 15 A/A, 30, 50 | 24–28 | 6/6 each | — | 0 (one stall of 146 ms in 30 passes) | 0 |
+
+**The A/A**: |ratio − 1| of the step back's medians 0.098 (G 1), 0.115 (G 8), 0.036 (G 16): tolerance ±0.10, ±0.115, ±0.10.
+**Comparisons against today's W 15**: W 30 and 50 differ at G 1 (×0.095, ×0.072) and G 8 (×0.053, ×0.060); W 8 does not
+(×0.98 at G 1, ×1.11 at G 8, inside ±0.115). The scroll's stalls at G 8 are too few to compare by the rule (the A/A's own
+median is 0 against W 15's 1); what the rows show is that W ≥ 30 had none in 24 passes and W ≤ 15 had 0 to 3 a pass, 0.03 to
+0.34 s in all.
+
+**Predictions.** G 1 and G 8 as predicted: held from W 30, a paint (22–29 ms); not held, one decode at G 1 (wait 301–336 ms) and two
+at G 8 (451–503 ms, the target's own decode 334–382 ms after its group's first). The G 1 scroll did not stall at any W, as predicted.
+**G 16's prediction is refuted**: the step back was held at every W. Why (*read in code*, `controller.js` constructor): at G > 1 the
+store's budget is `max(W, 2G)` = 32 frames, and at slice 35 the want is groups 32–47 and 48–49, **18 frames**, since the series' last
+group has 2; the store lets go only past its 32, so it kept the 14 nearest frames behind, 18–31, slice 25 among them. So the cell
+measured the end of a 50-slice series, not a G 16 window in the middle of a long one; there §1.1 still holds (two whole groups, a
+tail of 0 to 15 frames) and is **not measured here**.
+
+## 4 · The phone's cell (written, not run)
+
+The same visit and arms on the owner's phone (Galaxy S23, 8 GB, Chrome; its link the laptop's Wi-Fi, the host the laptop), G 1
+and 8, W 15, 30 and 50 and the A/A, 4 rounds (about 40 min of the phone, from the cloud's 21 s a visit plus the phone's slower
+decode, *derived*); plus W 63 (1 GiB) on `dbts_b1` to read the renderer's memory with the whole series held. Each visit records
+beside the waits the renderer's PSS and RSS by its process id at the end of the scroll and 5 s after `about:blank`, and
+`navigator.deviceMemory`. `lab/window-size/run.mjs` drives a local Chromium only; the phone needs revisit-cost's CDP path
+(`CDP=`, `HOST=`, the store cleared each visit), owed by the row that prepares the next phone round. What only the phone can say:
+the decode's share on its decoder (the 0.15–1.2 s of §1.2), and whether 1 GiB of frames held stays clear of the kills of §1.5.
+
+## 5 · Verdict and its scope
+
+*Measured on one cloud host, one 50-slice DBT volume, software decode; theory past that.*
+
+* The trade is a step, not a curve: a step back costs a paint while its frame lies in the tail behind the reader and one
+  frame's decode chain past it (G 1: one decode, G 8: up to eight). On this host, 300 ms (G 1) and 450–500 ms (G 8, a frame
+  second in its group) against 22–29 ms held. Size matters only as the tail it buys: W frames hold about W/2 behind at G 1, and
+  whole groups at G > 1.
+* Today's 256 MiB (W 15 on `dbts_b1`) holds 7 behind; doubling it (W 30, 511 MB) held every step back of 10 and every scroll at
+  10 a second with no stall at G 1 and G 8; halving it (W 8) changed nothing measurable at G 1 or G 8 (G 8's floor of two groups
+  holds 16 anyway).
+* **The rule, provisional until the phone's cell**: budget = `navigator.deviceMemory` × 128 MiB, at least 256 MiB, at most 1 GiB;
+  256 MiB where it reads nothing (Firefox, Safari). On `dbts_b1`: 4 and 6 GB phones 512 MiB (31 frames, a tail of 15, what W 30
+  measured), 8 and 12 GB phones and desktops 1 GiB (63 frames: the whole 50). On a 145-plane GE volume 1 GiB holds 78 planes, a
+  tail of ~38; what it gives up past the tail is §1.2's wait per step, never a second download (the store keeps every frame) and,
+  by theory, never a kill. Nothing built: a product change would be `memoryWindow` reading `deviceMemory`, a one-line rule with
+  its interleaved timing against its parent and the phone's memory cell before it ships.
+
+## In plain words
+
+The viewer keeps a number of decoded slices in memory around the one you are looking at; today it is 256 MB on every device,
+15 slices of the test volume, about 7 behind you and 7 ahead. Going back to a slice still in memory takes about 25 ms, just
+the drawing. Going back to one that was let go means reading it from the phone's storage and decoding it again: about 0.3 s on
+the test machine when every slice is its own picture, and about half a second when slices are coded in groups of 8, because
+the decoder has to rebuild the slices before it in the group. So more memory buys exactly one thing, a longer stretch behind you
+where going back is instant; on the test volume doubling the memory to about 500 MB removed every wait we measured, and halving
+it changed nothing. The browser tells a page roughly how much memory the phone has (Chrome only, rounded to 2, 4 or 8 GB on
+phones), so the proposal is to give 128 MB per GB it reports, between 256 MB and 1 GB: 512 MB on small phones, 1 GB on 8 GB phones
+and desktops, which holds this whole volume. Bigger volumes will always exist (a 145-slice one needs about 2 GB); for them the
+cost of a small window is a wait when you step back further than it reaches, never a slice downloaded twice. One prediction
+failed: with groups of 16 the test position sat near the end of the volume, where the last group is short, so everything was
+still in memory; the middle of a long volume was not measured. All numbers are from one cloud machine without a GPU; the phone's
+version of the test is written for the next phone round.
