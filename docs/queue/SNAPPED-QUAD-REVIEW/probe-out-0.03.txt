@@ -1,0 +1,273 @@
+page: Failed to load resource: the server responded with a status of 404 (Not Found)
+renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), DPR 1
+  FAIL grey8 identity 1:1             exact  max |Δ| 1, 0.09 % of samples differ
+  FAIL grey8 tight 1:1                exact  max |Δ| 2, 3.92 % of samples differ
+  ok   grey8 half 1:1                 exact  max |Δ| 0, 0.00 % of samples differ
+  FAIL grey8 exact 1:1                exact  max |Δ| 2, 3.84 % of samples differ
+  FAIL grey8 sigmoid 1:1              exact  max |Δ| 1, 1.99 % of samples differ
+  FAIL grey8 mono1 1:1                exact  max |Δ| 2, 3.92 % of samples differ
+  FAIL grey8 invert 1:1               exact  max |Δ| 2, 3.92 % of samples differ
+  FAIL grey8 rescaled 1:1             exact  max |Δ| 2, 3.90 % of samples differ
+  FAIL grey8 r90                      exact  max |Δ| 2, 3.92 % of samples differ
+  FAIL grey8 r180                     exact  max |Δ| 2, 3.92 % of samples differ
+  FAIL grey8 r270                     exact  max |Δ| 2, 3.92 % of samples differ
+  FAIL grey8 flipH                    exact  max |Δ| 2, 3.92 % of samples differ
+  FAIL grey8 flipV                    exact  max |Δ| 2, 3.92 % of samples differ
+  FAIL grey8 r90+flipH                exact  max |Δ| 2, 3.92 % of samples differ
+  FAIL grey8 pan                      exact  max |Δ| 2, 3.92 % of samples differ
+       grey8 pan 0.3,0.6              fractional, reported  max |Δ| 1, 6.51 % of samples differ
+       grey8 fit                      fractional, reported  max |Δ| 1, 7.20 % of samples differ
+       grey8 zoom 2                   fractional, reported  max |Δ| 1, 6.85 % of samples differ
+       grey8 zoom 0.5                 fractional, reported  max |Δ| 2, 3.44 % of samples differ
+       grey8 zoom 1.37                fractional, reported  max |Δ| 1, 7.44 % of samples differ
+  FAIL rgb8 identity 1:1              exact  max |Δ| 4, 1.45 % of samples differ
+  FAIL rgb8 invert 1:1                exact  max |Δ| 4, 1.45 % of samples differ
+  FAIL rgb8 r90                       exact  max |Δ| 4, 1.45 % of samples differ
+  FAIL rgb8 r180                      exact  max |Δ| 4, 1.45 % of samples differ
+  FAIL rgb8 r270                      exact  max |Δ| 4, 1.45 % of samples differ
+  FAIL rgb8 flipH                     exact  max |Δ| 4, 1.45 % of samples differ
+  FAIL rgb8 flipV                     exact  max |Δ| 4, 1.45 % of samples differ
+  FAIL rgb8 r90+flipH                 exact  max |Δ| 4, 1.45 % of samples differ
+  FAIL rgb8 pan                       exact  max |Δ| 4, 1.45 % of samples differ
+       rgb8 pan 0.3,0.6               fractional, reported  max |Δ| 2, 1.47 % of samples differ
+       rgb8 fit                       fractional, reported  max |Δ| 2, 3.27 % of samples differ
+       rgb8 zoom 2                    fractional, reported  max |Δ| 2, 4.78 % of samples differ
+       rgb8 zoom 0.5                  fractional, reported  max |Δ| 5, 0.30 % of samples differ
+       rgb8 zoom 1.37                 fractional, reported  max |Δ| 2, 2.42 % of samples differ
+  FAIL u16 identity 1:1               exact  max |Δ| 1, 0.10 % of samples differ
+  FAIL u16 tight 1:1                  exact  max |Δ| 2, 3.27 % of samples differ
+  FAIL u16 half 1:1                   exact  max |Δ| 10, 2.46 % of samples differ
+  FAIL u16 exact 1:1                  exact  max |Δ| 2, 3.26 % of samples differ
+  FAIL u16 sigmoid 1:1                exact  max |Δ| 1, 1.69 % of samples differ
+  FAIL u16 mono1 1:1                  exact  max |Δ| 2, 3.27 % of samples differ
+  FAIL u16 invert 1:1                 exact  max |Δ| 2, 3.27 % of samples differ
+  FAIL u16 rescaled 1:1               exact  max |Δ| 2, 3.27 % of samples differ
+  FAIL u16 r90                        exact  max |Δ| 2, 2.88 % of samples differ
+  FAIL u16 r180                       exact  max |Δ| 2, 3.27 % of samples differ
+  FAIL u16 r270                       exact  max |Δ| 2, 2.89 % of samples differ
+  FAIL u16 flipH                      exact  max |Δ| 2, 3.27 % of samples differ
+  FAIL u16 flipV                      exact  max |Δ| 2, 3.27 % of samples differ
+  FAIL u16 r90+flipH                  exact  max |Δ| 2, 2.89 % of samples differ
+  FAIL u16 pan                        exact  max |Δ| 2, 3.27 % of samples differ
+       u16 pan 0.3,0.6                fractional, reported  max |Δ| 1, 5.51 % of samples differ
+       u16 fit                        fractional, reported  max |Δ| 1, 7.69 % of samples differ
+       u16 zoom 2                     fractional, reported  max |Δ| 1, 6.29 % of samples differ
+       u16 zoom 0.5                   fractional, reported  max |Δ| 2, 3.38 % of samples differ
+       u16 zoom 1.37                  fractional, reported  max |Δ| 1, 7.66 % of samples differ
+  FAIL ct12s identity 1:1             exact  max |Δ| 6, 4.64 % of samples differ
+  FAIL ct12s tight 1:1                exact  max |Δ| 8, 11.23 % of samples differ
+  FAIL ct12s half 1:1                 exact  max |Δ| 11, 23.44 % of samples differ
+  FAIL ct12s exact 1:1                exact  max |Δ| 8, 11.28 % of samples differ
+  FAIL ct12s sigmoid 1:1              exact  max |Δ| 7, 10.94 % of samples differ
+  FAIL ct12s mono1 1:1                exact  max |Δ| 8, 11.23 % of samples differ
+  FAIL ct12s invert 1:1               exact  max |Δ| 8, 11.23 % of samples differ
+  FAIL ct12s rescaled 1:1             exact  max |Δ| 8, 11.24 % of samples differ
+  FAIL ct12s r90                      exact  max |Δ| 8, 11.23 % of samples differ
+  FAIL ct12s r180                     exact  max |Δ| 8, 11.23 % of samples differ
+  FAIL ct12s r270                     exact  max |Δ| 8, 11.23 % of samples differ
+  FAIL ct12s flipH                    exact  max |Δ| 8, 11.23 % of samples differ
+  FAIL ct12s flipV                    exact  max |Δ| 8, 11.23 % of samples differ
+  FAIL ct12s r90+flipH                exact  max |Δ| 8, 11.23 % of samples differ
+  FAIL ct12s pan                      exact  max |Δ| 8, 11.23 % of samples differ
+       ct12s pan 0.3,0.6              fractional, reported  max |Δ| 5, 10.47 % of samples differ
+       ct12s fit                      fractional, reported  max |Δ| 6, 13.24 % of samples differ
+       ct12s zoom 2                   fractional, reported  max |Δ| 2, 13.60 % of samples differ
+       ct12s zoom 0.5                 fractional, reported  max |Δ| 9, 4.15 % of samples differ
+       ct12s zoom 1.37                fractional, reported  max |Δ| 6, 15.49 % of samples differ
+  FAIL s8 identity 1:1                exact  max |Δ| 6, 4.71 % of samples differ
+  FAIL s8 tight 1:1                   exact  max |Δ| 8, 11.42 % of samples differ
+  FAIL s8 half 1:1                    exact  max |Δ| 3, 1.68 % of samples differ
+  FAIL s8 exact 1:1                   exact  max |Δ| 8, 11.30 % of samples differ
+  FAIL s8 sigmoid 1:1                 exact  max |Δ| 7, 11.01 % of samples differ
+  FAIL s8 mono1 1:1                   exact  max |Δ| 8, 11.42 % of samples differ
+  FAIL s8 invert 1:1                  exact  max |Δ| 8, 11.42 % of samples differ
+  FAIL s8 rescaled 1:1                exact  max |Δ| 8, 11.34 % of samples differ
+  FAIL s8 r90                         exact  max |Δ| 8, 11.42 % of samples differ
+  FAIL s8 r180                        exact  max |Δ| 8, 11.42 % of samples differ
+  FAIL s8 r270                        exact  max |Δ| 8, 11.42 % of samples differ
+  FAIL s8 flipH                       exact  max |Δ| 8, 11.42 % of samples differ
+  FAIL s8 flipV                       exact  max |Δ| 8, 11.42 % of samples differ
+  FAIL s8 r90+flipH                   exact  max |Δ| 8, 11.42 % of samples differ
+  FAIL s8 pan                         exact  max |Δ| 8, 11.42 % of samples differ
+       s8 pan 0.3,0.6                 fractional, reported  max |Δ| 5, 10.73 % of samples differ
+       s8 fit                         fractional, reported  max |Δ| 6, 13.71 % of samples differ
+       s8 zoom 2                      fractional, reported  max |Δ| 2, 13.29 % of samples differ
+       s8 zoom 0.5                    fractional, reported  max |Δ| 9, 4.24 % of samples differ
+       s8 zoom 1.37                   fractional, reported  max |Δ| 5, 14.71 % of samples differ
+  ok   edge8 whole r0                 edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r0           edge   max |Δ| 4, 3.03 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@1 r0         edge   max |Δ| 4, 5.04 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@1 r0         edge   max |Δ| 4, 5.17 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@1 r0          edge   max |Δ| 4, 1.33 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r0H                edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r0H          edge   max |Δ| 3, 3.07 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@1 r0H        edge   max |Δ| 4, 5.04 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@1 r0H        edge   max |Δ| 4, 5.29 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@1 r0H         edge   max |Δ| 4, 5.03 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r90                edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r90          edge   max |Δ| 4, 3.01 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@1 r90        edge   max |Δ| 4, 5.17 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@1 r90        edge   max |Δ| 4, 5.41 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@1 r90         edge   max |Δ| 3, 5.27 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r90H               edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r90H         edge   max |Δ| 4, 3.03 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@1 r90H       edge   max |Δ| 4, 5.17 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@1 r90H       edge   max |Δ| 4, 5.04 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@1 r90H        edge   max |Δ| 4, 1.33 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r180               edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r180         edge   max |Δ| 4, 3.15 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@1 r180       edge   max |Δ| 4, 5.41 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@1 r180       edge   max |Δ| 4, 5.29 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@1 r180        edge   max |Δ| 4, 1.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r180H              edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r180H        edge   max |Δ| 4, 3.01 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@1 r180H      edge   max |Δ| 4, 5.41 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@1 r180H      edge   max |Δ| 4, 5.17 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@1 r180H       edge   max |Δ| 3, 5.27 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r270               edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r270         edge   max |Δ| 3, 3.07 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@1 r270       edge   max |Δ| 4, 5.29 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@1 r270       edge   max |Δ| 4, 5.04 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@1 r270        edge   max |Δ| 4, 5.03 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r270H              edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r270H        edge   max |Δ| 4, 3.15 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@1 r270H      edge   max |Δ| 4, 5.29 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@1 r270H      edge   max |Δ| 4, 5.41 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@1 r270H       edge   max |Δ| 4, 1.32 % of samples differ; 0 pixels covered unlike the reference
+renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), DPR 2
+  FAIL grey8 identity 1:1             exact  max |Δ| 1, 0.02 % of samples differ
+  FAIL grey8 tight 1:1                exact  max |Δ| 2, 0.98 % of samples differ
+  ok   grey8 half 1:1                 exact  max |Δ| 0, 0.00 % of samples differ
+  FAIL grey8 exact 1:1                exact  max |Δ| 2, 0.96 % of samples differ
+  FAIL grey8 sigmoid 1:1              exact  max |Δ| 1, 0.50 % of samples differ
+  FAIL grey8 mono1 1:1                exact  max |Δ| 2, 0.98 % of samples differ
+  FAIL grey8 invert 1:1               exact  max |Δ| 2, 0.98 % of samples differ
+  FAIL grey8 rescaled 1:1             exact  max |Δ| 2, 0.97 % of samples differ
+  FAIL grey8 r90                      exact  max |Δ| 2, 0.98 % of samples differ
+  FAIL grey8 r180                     exact  max |Δ| 2, 0.98 % of samples differ
+  FAIL grey8 r270                     exact  max |Δ| 2, 0.98 % of samples differ
+  FAIL grey8 flipH                    exact  max |Δ| 2, 0.98 % of samples differ
+  FAIL grey8 flipV                    exact  max |Δ| 2, 0.98 % of samples differ
+  FAIL grey8 r90+flipH                exact  max |Δ| 2, 0.98 % of samples differ
+  FAIL grey8 pan                      exact  max |Δ| 2, 0.98 % of samples differ
+       grey8 pan 0.3,0.6              fractional, reported  max |Δ| 1, 1.56 % of samples differ
+       grey8 fit                      fractional, reported  max |Δ| 1, 3.94 % of samples differ
+       grey8 zoom 2                   fractional, reported  max |Δ| 1, 3.59 % of samples differ
+       grey8 zoom 0.5                 fractional, reported  max |Δ| 2, 0.86 % of samples differ
+       grey8 zoom 1.37                fractional, reported  max |Δ| 1, 2.17 % of samples differ
+  FAIL rgb8 identity 1:1              exact  max |Δ| 4, 0.36 % of samples differ
+  FAIL rgb8 invert 1:1                exact  max |Δ| 4, 0.36 % of samples differ
+  FAIL rgb8 r90                       exact  max |Δ| 4, 0.36 % of samples differ
+  FAIL rgb8 r180                      exact  max |Δ| 4, 0.36 % of samples differ
+  FAIL rgb8 r270                      exact  max |Δ| 4, 0.36 % of samples differ
+  FAIL rgb8 flipH                     exact  max |Δ| 4, 0.36 % of samples differ
+  FAIL rgb8 flipV                     exact  max |Δ| 4, 0.36 % of samples differ
+  FAIL rgb8 r90+flipH                 exact  max |Δ| 4, 0.36 % of samples differ
+  FAIL rgb8 pan                       exact  max |Δ| 4, 0.36 % of samples differ
+       rgb8 pan 0.3,0.6               fractional, reported  max |Δ| 2, 0.45 % of samples differ
+       rgb8 fit                       fractional, reported  max |Δ| 1, 1.52 % of samples differ
+       rgb8 zoom 2                    fractional, reported  max |Δ| 2, 1.00 % of samples differ
+       rgb8 zoom 0.5                  fractional, reported  max |Δ| 5, 0.07 % of samples differ
+       rgb8 zoom 1.37                 fractional, reported  max |Δ| 2, 0.61 % of samples differ
+  FAIL u16 identity 1:1               exact  max |Δ| 1, 0.03 % of samples differ
+  FAIL u16 tight 1:1                  exact  max |Δ| 2, 0.82 % of samples differ
+  FAIL u16 half 1:1                   exact  max |Δ| 10, 0.61 % of samples differ
+  FAIL u16 exact 1:1                  exact  max |Δ| 2, 0.82 % of samples differ
+  FAIL u16 sigmoid 1:1                exact  max |Δ| 1, 0.42 % of samples differ
+  FAIL u16 mono1 1:1                  exact  max |Δ| 2, 0.82 % of samples differ
+  FAIL u16 invert 1:1                 exact  max |Δ| 2, 0.82 % of samples differ
+  FAIL u16 rescaled 1:1               exact  max |Δ| 2, 0.82 % of samples differ
+  FAIL u16 r90                        exact  max |Δ| 2, 0.82 % of samples differ
+  FAIL u16 r180                       exact  max |Δ| 2, 0.82 % of samples differ
+  FAIL u16 r270                       exact  max |Δ| 2, 0.82 % of samples differ
+  FAIL u16 flipH                      exact  max |Δ| 2, 0.82 % of samples differ
+  FAIL u16 flipV                      exact  max |Δ| 2, 0.82 % of samples differ
+  FAIL u16 r90+flipH                  exact  max |Δ| 2, 0.82 % of samples differ
+  FAIL u16 pan                        exact  max |Δ| 2, 0.82 % of samples differ
+       u16 pan 0.3,0.6                fractional, reported  max |Δ| 2, 1.56 % of samples differ
+       u16 fit                        fractional, reported  max |Δ| 1, 4.03 % of samples differ
+       u16 zoom 2                     fractional, reported  max |Δ| 1, 3.16 % of samples differ
+       u16 zoom 0.5                   fractional, reported  max |Δ| 2, 0.84 % of samples differ
+       u16 zoom 1.37                  fractional, reported  max |Δ| 1, 2.18 % of samples differ
+  FAIL ct12s identity 1:1             exact  max |Δ| 6, 1.16 % of samples differ
+  FAIL ct12s tight 1:1                exact  max |Δ| 8, 2.81 % of samples differ
+  FAIL ct12s half 1:1                 exact  max |Δ| 11, 5.86 % of samples differ
+  FAIL ct12s exact 1:1                exact  max |Δ| 8, 2.82 % of samples differ
+  FAIL ct12s sigmoid 1:1              exact  max |Δ| 7, 2.73 % of samples differ
+  FAIL ct12s mono1 1:1                exact  max |Δ| 8, 2.81 % of samples differ
+  FAIL ct12s invert 1:1               exact  max |Δ| 8, 2.81 % of samples differ
+  FAIL ct12s rescaled 1:1             exact  max |Δ| 8, 2.81 % of samples differ
+  FAIL ct12s r90                      exact  max |Δ| 8, 2.81 % of samples differ
+  FAIL ct12s r180                     exact  max |Δ| 8, 2.81 % of samples differ
+  FAIL ct12s r270                     exact  max |Δ| 8, 2.81 % of samples differ
+  FAIL ct12s flipH                    exact  max |Δ| 8, 2.81 % of samples differ
+  FAIL ct12s flipV                    exact  max |Δ| 8, 2.81 % of samples differ
+  FAIL ct12s r90+flipH                exact  max |Δ| 8, 2.81 % of samples differ
+  FAIL ct12s pan                      exact  max |Δ| 8, 2.81 % of samples differ
+       ct12s pan 0.3,0.6              fractional, reported  max |Δ| 6, 2.80 % of samples differ
+       ct12s fit                      fractional, reported  max |Δ| 3, 7.99 % of samples differ
+       ct12s zoom 2                   fractional, reported  max |Δ| 3, 6.81 % of samples differ
+       ct12s zoom 0.5                 fractional, reported  max |Δ| 9, 1.04 % of samples differ
+       ct12s zoom 1.37                fractional, reported  max |Δ| 5, 4.21 % of samples differ
+  FAIL s8 identity 1:1                exact  max |Δ| 6, 1.18 % of samples differ
+  FAIL s8 tight 1:1                   exact  max |Δ| 8, 2.85 % of samples differ
+  FAIL s8 half 1:1                    exact  max |Δ| 3, 0.42 % of samples differ
+  FAIL s8 exact 1:1                   exact  max |Δ| 8, 2.83 % of samples differ
+  FAIL s8 sigmoid 1:1                 exact  max |Δ| 7, 2.75 % of samples differ
+  FAIL s8 mono1 1:1                   exact  max |Δ| 8, 2.85 % of samples differ
+  FAIL s8 invert 1:1                  exact  max |Δ| 8, 2.85 % of samples differ
+  FAIL s8 rescaled 1:1                exact  max |Δ| 8, 2.84 % of samples differ
+  FAIL s8 r90                         exact  max |Δ| 8, 2.85 % of samples differ
+  FAIL s8 r180                        exact  max |Δ| 8, 2.85 % of samples differ
+  FAIL s8 r270                        exact  max |Δ| 8, 2.85 % of samples differ
+  FAIL s8 flipH                       exact  max |Δ| 8, 2.85 % of samples differ
+  FAIL s8 flipV                       exact  max |Δ| 8, 2.85 % of samples differ
+  FAIL s8 r90+flipH                   exact  max |Δ| 8, 2.85 % of samples differ
+  FAIL s8 pan                         exact  max |Δ| 8, 2.85 % of samples differ
+       s8 pan 0.3,0.6                 fractional, reported  max |Δ| 6, 2.82 % of samples differ
+       s8 fit                         fractional, reported  max |Δ| 3, 8.10 % of samples differ
+       s8 zoom 2                      fractional, reported  max |Δ| 3, 6.95 % of samples differ
+       s8 zoom 0.5                    fractional, reported  max |Δ| 9, 1.06 % of samples differ
+       s8 zoom 1.37                   fractional, reported  max |Δ| 5, 4.06 % of samples differ
+  ok   edge8 whole r0                 edge   max |Δ| 4, 0.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r0           edge   max |Δ| 4, 0.76 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@2 r0         edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@2 r0         edge   max |Δ| 4, 1.29 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@2 r0          edge   max |Δ| 4, 0.33 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r0H                edge   max |Δ| 4, 0.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r0H          edge   max |Δ| 3, 0.77 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@2 r0H        edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@2 r0H        edge   max |Δ| 4, 1.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@2 r0H         edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r90                edge   max |Δ| 4, 0.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r90          edge   max |Δ| 4, 0.75 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@2 r90        edge   max |Δ| 4, 1.29 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@2 r90        edge   max |Δ| 4, 1.35 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@2 r90         edge   max |Δ| 3, 1.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r90H               edge   max |Δ| 4, 0.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r90H         edge   max |Δ| 4, 0.76 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@2 r90H       edge   max |Δ| 4, 1.29 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@2 r90H       edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@2 r90H        edge   max |Δ| 4, 0.33 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r180               edge   max |Δ| 4, 0.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r180         edge   max |Δ| 4, 0.79 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@2 r180       edge   max |Δ| 4, 1.35 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@2 r180       edge   max |Δ| 4, 1.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@2 r180        edge   max |Δ| 4, 0.33 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r180H              edge   max |Δ| 4, 0.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r180H        edge   max |Δ| 4, 0.75 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@2 r180H      edge   max |Δ| 4, 1.35 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@2 r180H      edge   max |Δ| 4, 1.29 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@2 r180H       edge   max |Δ| 3, 1.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r270               edge   max |Δ| 4, 0.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r270         edge   max |Δ| 3, 0.77 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@2 r270       edge   max |Δ| 4, 1.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@2 r270       edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@2 r270        edge   max |Δ| 4, 1.26 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 whole r270H              edge   max |Δ| 4, 0.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 zoom 1.0625 r270H        edge   max |Δ| 4, 0.79 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 y on centre@2 r270H      edge   max |Δ| 4, 1.32 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 x on centre@2 r270H      edge   max |Δ| 4, 1.35 % of samples differ; 0 pixels covered unlike the reference
+  ok   edge8 off centre@2 r270H       edge   max |Δ| 4, 0.33 % of samples differ; 0 pixels covered unlike the reference
+NOT EQUAL: 136 cells
+a frame over 8192 pixels a side is refused by name; one at it paints

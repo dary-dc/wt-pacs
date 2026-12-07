@@ -1,8 +1,21 @@
-state: started
+state: done
 started: 2026-12-07 14:11 UTC
-heartbeat: 2026-12-07 14:15 UTC
+heartbeat: 2026-12-07 14:17 UTC
 by: pqMtjPkV
-outputs: findings here; re-run rows in docs/queue/SNAPPED-QUAD-REVIEW/
+outputs: findings here; re-run rows, the theory probe (probe-offset.py) and its rows in docs/queue/SNAPPED-QUAD-REVIEW/; nothing changed on claude/snapped-quad, nothing merged (Amendment 25: a gather row merges)
 ## Resume
-Done and pushed (rows in docs/queue/SNAPPED-QUAD-REVIEW/): check.mjs twice on 7dbd22302 (identical, equal to the author's file), the scissor 9dc330535 the same day (equal to the author's), mutants (equal), cost.mjs snap vs scissor x2 and A/A, 100 rounds each. Next: the theory probe (corners offset outward by 0.25 and 0.3 px with the scissor; 1 px whole), then the result.
+Done. Nothing to resume. Next: the GPU run owed on `claude/snapped-quad` (local, the owner's machine, commands in SNAPPED-QUAD's status file); RELEASE-V0-GATHER decides what enters `claude/release-v0`.
+
 ## Result
+
+**No blocker. The rule's verdict and the snapping theory both hold, on SwiftShader.** Reviewed `claude/snapped-quad` `7dbd22302` (PR 508) against PR 506's head `9dc330535`. Labels: *measured* (re-run here: Playwright's Chromium 141, SwiftShader over ANGLE Vulkan, this container's 4 cores), *derived*, *theory*. Fixtures and limits: the check's synthetic frames (grey8, rgb8, u16, ct12s, s8, edge8 40 x 24; ct512 and big16 for cost); no GPU, phone, Firefox, native painter, or DPR that is not whole.
+
+1. **Cells** (*measured*): every exact and edge cell passes at DPR 1 and 2; two runs identical and equal line for line to the author's `swiftshader-snap.txt` (`snap-run1.txt`, `-run2`). The scissor re-run today equals the author's `swiftshader-scissor-0712.txt` (`scissor.txt`).
+2. **Fractional cells** (*derived* from those two files, `compare-cells.py`): of 50, none worse in max |Δ|, 16 better, largest 5 -> 1; the share differing worse in 1 (rgb8 zoom 2, DPR 1: 0.00 -> 0.03 %), better in 32. As claimed.
+3. **Mutants** (*measured*, `snap-mutants.txt`): equal line for line to the author's; corners on the box 16 edge cells, rounding turned 24, 1/512 px 16; the 1/8 px nudges hold.
+4. **Cost** (*measured*, 100 interleaved rounds each, 512² place-only paint; `cost-*.txt`, rows `*-rows.json`): snap vs scissor paired median +0.005 ms, slower 52 / faster 45 / tied 3, one-sided sign p 0.27; again 0.000 ms, 48/47/5, p 0.50; A/A (scissor vs scissor) +0.010 ms, 54/37/9, p 0.046. The rule's "not slower" holds both times (p > 0.05). N1: my A/A alone crosses p < 0.05, a ~0.01 ms page effect at this resolution, so the rule's second clause (beyond the A/A's |median|) is needed, not decorative. The 4096 x 3072 new frame stays unresolved (A/A -62 ms).
+5. **The theory, tested** (*measured*, `probe-offset.py`, `probe-out-<E>.txt`): the candidate with its corners moved E px out and PR 506's scissor keeping the box. On SwiftShader's sub-pixel grid (E = 0, 1/16, 1/8, 1/4, 1/2, 1) every exact and edge cell passes and fractional max |Δ| is at most 1, as the candidate; off it (E = 1/32, 0.03, 1/256, 0.3) 78 to 136 exact cells fail (max |Δ| up to 11) and fractional |Δ| rises to 2 to 9. So SwiftShader snaps a vertex to 1/16 px (`SUBPIXEL_BITS` 4, the ES minimum), the scissor's fractional corners were what moved the map, and the gain is the whole-number corners, not dropping the scissor (E = 0 with the scissor is identical to the candidate). The evidence's "not traced inside SwiftShader" can read "shown by probe"; a GPU with 8 sub-pixel bits would show a smaller gain (*theory*), still none worse.
+6. N2: the native painter (`client/native/src/paint.rs` `placement`) still puts corners on the box with no scissor, so the tie and the snap are both open there (CI's lavapipe passed the edge cells); the same six lines would carry over. A row of its own if wanted, not this PR's.
+7. Comment budget ok. The gate not re-run (the author's `--quick` run stands; `check_links.py`'s two failures are on PR 506's head too).
+
+**For the owner, in plain words.** I re-ran everything the change claims, from scratch: every test picture still comes out exactly right, the deliberately broken versions are still caught, and the speed is the same as the scissor version (as close as two copies of the same code are to each other). I also checked *why* zoomed and panned pictures got closer to the exact answer. The graphics chip rounds each corner of the drawn rectangle to a grid of 1/16 of a pixel; the old version put corners at fractional positions, so the rounding slid the whole picture a hair against its texture. Moving the corners by amounts on that grid changed nothing; moving them off it broke even the exact tests. So the explanation is right, and the simpler version is the better one. It still needs the same check on a real graphics card before it merges into the release.

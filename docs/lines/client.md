@@ -9,6 +9,10 @@ on lossy wireless; bit-exact; fill and latency both count.
 
 ## State now
 
+* 2026-12-07 (SNAPPED-QUAD-REVIEW, `docs/queue/SNAPPED-QUAD-REVIEW.md`): the quad on whole pixels (`claude/snapped-quad` `7dbd22302`,
+  PR 508 into `claude/paint-edge-row`) re-run blind, no blocker: cells, mutants and cost as claimed, SwiftShader only; the theory
+  shown by probe (SwiftShader snaps vertices to 1/16 px; corners off that grid fail exact cells). The GPU run owed; the native
+  painter has the same corners on the box (a row of its own if wanted).
 * 2026-12-07 (PHONE-ROUND-PREP): one run card for the next phone round, `docs/phone-rows/run-card-2026-12.md` (this branch):
   eleven cells in two sittings, about 5 h 30 min of the phone (*derived*); `time.mjs` and `lab/window-size/run.mjs` gained
   their phone path (`claude/preview-vs-preview` `adc5a28c2`, `claude/window-size-trade` `be75c3c01`), dry-run headless.
