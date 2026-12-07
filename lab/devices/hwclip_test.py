@@ -125,29 +125,38 @@ def main():
     check(not hwclip.verdict(keyed, hw_log)["hardwareArm"]["keysAsExactness"], "a paced key mark unlike the exactness pass's: caught")
     cell_c_claims()
     sampler_claims()
+    codec_claims()
     fresh_claims()
     print(f"hwclip: {'every claim holds' if not failures else f'{len(failures)} claims fail'}")
     sys.exit(1 if failures else 0)
 
 
-def cell_c_rows(drawn=4, work_ms=1.0, copied=100):
-    """Cell C on made-up rows: one clip, a check run and two cine runs a draw, 4 frames each, CPU and PSS marks."""
+ACCELERATION = dict(copy="prefer-hardware", frame="prefer-hardware", software="prefer-software")
+# CPU seconds a run, by arm and its first or second run of the round: 4 frames drawn, so 0.004 s is 1 ms a frame.
+CPU = dict(copy=(0.004, 0.012), frame=(0.008, 0.016), software=(0.040, 0.044))
+
+
+def cell_c_rows(drawn=4, work_ms=1.0, copied=100, cpu=CPU):
+    """Cell C on made-up rows: one clip, a check run a draw and one round of cine runs (each arm twice), 4 frames each, CPU and PSS marks."""
     rows = [dict(kind="env"), dict(kind="end")]
-    for k, draw in enumerate(("copy", "frame")):
-        rows.append(dict(kind="run", clip="c", form="L", round=0, run=k, draw=draw, pass_="check", acceleration="prefer-hardware",
-                         frames=[dict(i=i, judged=True, exact=True) for i in range(4)]))
-    for k, draw in enumerate(("copy", "frame", "frame", "copy")):
+    for k, draw in enumerate(hwclip.ARMS):
+        rows.append(dict(kind="run", clip="c", form="L", round=0, run=k, draw=draw, pass_="check", acceleration=ACCELERATION[draw],
+                         config=dict(hardwareAcceleration=ACCELERATION[draw]), frames=[dict(i=i, judged=True, exact=True) for i in range(4)]))
+    seen = []
+    for k, draw in enumerate(hwclip.mirrored(hwclip.ARMS, 0)):
         at = dict(clip="c", form="V", round=0, run=k)
         out = [10.0] * drawn + [None] * (4 - drawn)
-        rows.append(dict(kind="run", draw=draw, pass_="cine", acceleration="prefer-hardware", wallStart=1000 * k, wallEnd=1000 * k + 900,
-                         cine=dict(periodMs=31.25, fedMs=[0.0] * 4, outMs=out, workMs=[work_ms] * 4, copied=[copied if draw == "copy" else 0] * 4),
+        rows.append(dict(kind="run", draw=draw, pass_="cine", acceleration=ACCELERATION[draw], config=dict(hardwareAcceleration=ACCELERATION[draw]),
+                         wallStart=1000 * k, wallEnd=1000 * k + 900,
+                         cine=dict(periodMs=31.25, fedMs=[0.0] * 4, outMs=out, workMs=[work_ms] * 4, copied=[0 if draw == "frame" else copied] * 4),
                          **at))
         rows += [dict(kind="mark", at="start", pssKb=100 * 1024, **at),
-                 dict(kind="mark", at="end", cpuS={"renderer/DedicatedWorker": 0.004 * (k + 1)}, peakPssKb=164 * 1024,
+                 dict(kind="mark", at="end", cpuS={"renderer/DedicatedWorker": cpu[draw][seen.count(draw)], "codec/HwBinder": 0.004}, peakPssKb=164 * 1024,
                       peakPssKbByKind=dict(gpu=64 * 1024, renderer=100 * 1024), **at),
                  dict(kind="mark", at="after", afterCollectionPssKb=110 * 1024, afterPssKbByKind=dict(gpu=10 * 1024, renderer=100 * 1024),
                       collected=True, **at)]
         rows[-3]["pssKbByKind"] = dict(renderer=100 * 1024)
+        seen.append(draw)
     for r in rows:
         if "pass_" in r:
             r["pass"] = r.pop("pass_")
@@ -158,18 +167,37 @@ def cell_c_claims():
     """Cell C's reading on made-up rows."""
     d = hwclip.cell_c(cell_c_rows(), [])["draws"]
     check(d["copy"]["exact"] == 4 and d["frame"]["judged"] == 4, "the check pass's frames counted by draw")
-    check(d["copy"]["runs"] == 2 and d["copy"]["paced"] == 6, "two cine runs a draw, each frame after its first counted")
+    check(all(d[a]["runs"] == 2 for a in hwclip.ARMS) and d["copy"]["paced"] == 6, "two cine runs an arm, each frame after its first counted")
     check(d["copy"]["pssPeakMiB"]["median"] == 64.0 and d["copy"]["pssAfterMiB"]["median"] == 10.0, "PSS growth from the run's start: peak and after the collection")
     check(d["copy"]["pssPeakMiBByKind"]["gpu"]["median"] == 64.0 and d["copy"]["pssAfterMiBByKind"]["renderer"]["median"] == 0.0,
           "PSS growth by process kind, a kind absent at the start growing from zero")
-    check(d["copy"]["cpuMsPerFrame"]["renderer/DedicatedWorker"]["median"] == 2.5, "CPU ms a frame drawn: the thread's seconds over the frames drawn")
-    check(d["copy"]["copiedBytes"]["median"] == 100 and d["frame"]["copiedBytes"]["high"] == 0, "bytes copied in JS, by draw")
-    check(hwclip.expect_copies(dict(draws=d, end={}), "software")["copy copies in JS, frame copies nothing"], "the dry claim on copies holds on rows that copy")
+    check(d["copy"]["cpuMsPerFrame"]["renderer/DedicatedWorker"]["median"] == 2.0, "CPU ms a frame drawn: the thread's seconds over the frames drawn")
+    check(d["copy"]["copiedBytes"]["median"] == 100 and d["software"]["copiedBytes"]["median"] == 100 and d["frame"]["copiedBytes"]["high"] == 0,
+          "bytes copied in JS, by arm")
+    COPIES = "copy and software copy in JS, frame copies nothing"
+    ALIKE = "the arms alike but for the decoder: software asked prefer-software, copy and frame the hardware arm's preference"
+    whole = hwclip.cell_c(cell_c_rows(), [])
+    claims = hwclip.expect_copies(dict(whole, end={}), "software")
+    check(claims[COPIES] and claims[ALIKE], "the dry claims on copies and on the arms' decoders hold on rows made so")
     d = hwclip.cell_c(cell_c_rows(drawn=3), [])["draws"]
-    check(d["frame"]["late"] == 2 and d["frame"]["cpuMsPerFrame"]["renderer/DedicatedWorker"]["median"] == 3.3,
+    check(d["frame"]["late"] == 2 and d["frame"]["cpuMsPerFrame"]["renderer/DedicatedWorker"]["median"] == 4.0,
           f"a frame never drawn is late, and the CPU is shared over the frames drawn ({d['frame']['late']} late)")
-    nothing = hwclip.cell_c(cell_c_rows(copied=0), [])["draws"]
-    check(not hwclip.expect_copies(dict(draws=nothing, end={}), "software")["copy copies in JS, frame copies nothing"], "a copy draw that copies nothing fails the dry claim")
+    nothing = hwclip.cell_c(cell_c_rows(copied=0), [])
+    check(not hwclip.expect_copies(dict(nothing, end={}), "software")[COPIES], "a copy draw that copies nothing fails the dry claim")
+    wrong = cell_c_rows()
+    for r in wrong:
+        if r.get("draw") == "software" and r["kind"] == "run":
+            r["config"] = dict(hardwareAcceleration="prefer-hardware")
+    check(not hwclip.expect_copies(dict(hwclip.cell_c(wrong, []), end={}), "software")[ALIKE], "a software arm that asked for hardware fails the dry claim")
+    p = whole["paired"]
+    check(p["copy - software"]["renderer"]["msPerFrame"]["median"] == -8.5 and p["copy - software"]["renderer"]["aaSpread"] == 2.0
+          and p["copy - software"]["renderer"]["reading"] == "copy lower",
+          f"copy against software paired within the round, each arm's two runs averaged, against the larger A/A spread ({p['copy - software']['renderer']})")
+    check(p["frame - copy"]["renderer"]["reading"] == "a tie, inside the A/A spread", "a difference inside the A/A spread is a tie")
+    check(p["copy - software"]["codec"]["msPerFrame"]["median"] == 0 and p["copy - software"]["total"]["msPerFrame"]["median"] == -8.5,
+          "the codec service counted in the total, its own difference beside")
+    one = [r for r in cell_c_rows() if not (r.get("draw") == "software" and r.get("run") == 3)]
+    check(hwclip.cell_c(one, [])["paired"]["copy - software"]["renderer"] == dict(n=0), "a round missing an arm's second run is not paired")
 
 
 class Device:
@@ -214,14 +242,33 @@ def sampler_claims():
     check(cpu.get("renderer/ThreadPoolForeg") == round(40 / hz, 2), f"a thread id reused by a new thread counts from zero ({cpu})")
 
 
+def codec_claims():
+    """The codec service is read beside Chrome: a kind of its own, outside Chrome's PSS total."""
+    phone = object.__new__(hwclip.Phone)
+    phone.shell = lambda _: "\n".join(["  PID NAME", "  101 com.android.chrome", "  102 com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0",
+                                        "  103 com.android.chrome:privileged_process0", "  201 media.swcodec", "  202 vendor.qti.media.c2@1.2-service",
+                                        "  203 android.hardware.media.c2@1.2-default-service", "  301 surfaceflinger", "  302 media.extractor"])
+    kinds = phone.processes()
+    check(kinds == {101: "browser", 102: "renderer", 103: "gpu", 201: "codec", 202: "codec", 203: "codec"},
+          f"Chrome's processes by kind and the codec service's as codec, nothing else ({kinds})")
+    device = Device()
+    device.kinds[30] = "codec"
+    s = hwclip.Sampler(device)
+    s.stop.set()
+    check(s.start()["pssKb"] == 2048 and s.after()["afterCollectionPssKb"] == 2048, "PSS totals are Chrome's: the codec service's kB beside, not in them")
+
+
 def fresh_claims():
     """Cell C opens each run in a browser of its own, so no run starts on memory another run left (US-PROTOCOL-COPIES-REVIEW B1)."""
     urls = hwclip.pages("cell=copies&seconds=90", ["a", "b"], 3)
     named = [hwclip.parse_qs(u.split("?")[1]) for u in urls]
-    check(len(urls) == 2 * (2 + 4 * 3), f"a page a run: two checks and three rounds of four cines a clip ({len(urls)} pages)")
+    check(len(urls) == 2 * (3 + 6 * 3), f"a page a run: three checks and three rounds of six cines a clip ({len(urls)} pages)")
     check([n["seq"] for n in named] == [[str(i)] for i in range(len(urls))], "each page carries its place in the order")
-    check([n["draw"][0] for n in named if n["clip"] == ["a"] and n["round"] == ["1"] and n["pass"] == ["cine"]] == ["copy", "frame", "frame", "copy"],
-          "a round's cines in the order copy, frame, frame, copy")
+    rounds = [[n["draw"][0] for n in named if n["clip"] == ["a"] and n["round"] == [str(r)] and n["pass"] == ["cine"]] for r in range(3)]
+    check(rounds == [["copy", "frame", "software", "software", "frame", "copy"], ["frame", "software", "copy", "copy", "software", "frame"],
+                     ["software", "copy", "frame", "frame", "copy", "software"]],
+          f"each arm twice a round, mirrored, the first arm rotated a round ({rounds})")
+    check(sorted(n["draw"][0] for n in named if n["clip"] == ["a"] and n["pass"] == ["check"]) == sorted(hwclip.ARMS), "the check pass runs every arm once")
     check(hwclip.pages("seconds=90", ["a"], 3) == [hwclip.pages("seconds=90", ["a"], 3)[0]], "protocol A's other runs stay one page")
 
     class Browser:

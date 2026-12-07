@@ -76,7 +76,8 @@ function judgeRound(form, runs, source, n) {
   });
 }
 
-// ?cell=copies: protocol A's cell C, the neighbour drawn as `copy` and as `frame` (docs/design/us-element.md §5.1). The host opens a
+// ?cell=copies: protocol A's cell C, the neighbour drawn as `copy` and as `frame`, and `software` (today's path: prefer-software drawn as
+// copy) beside them (docs/design/us-element.md §5.1). The host opens a
 // fresh browser a run and names the run in the query: clip, form, pass, round, run, draw and seq, its place in the cell's order.
 const CELL = q.get("cell");
 const SECONDS = Number(q.get("seconds") ?? 90);
@@ -105,7 +106,8 @@ async function copies(clips) {
   const units = unpack(await bytes(`/hwclip/units/${c.name}/${form}`));
   const clip = { name: c.name, width: c.width, height: c.height, g: c.g[form], periodUs: 1e6 / c.rate, units };
   await post("mark", { ...at, at: "start" });
-  const { row, frames } = await work({ clip, acceleration: HARDWARE, form: draw, pass, seconds: SECONDS }, () => post("mark", { ...at, at: "end" }));
+  const [acceleration, painted] = draw === "software" ? ["prefer-software", "copy"] : [HARDWARE, draw];
+  const { row, frames } = await work({ clip, acceleration, form: painted, pass, seconds: SECONDS }, () => post("mark", { ...at, at: "end" }));
   await post("mark", { ...at, at: "after" });
   if (pass === "check") {
     const size = c.width * c.height;
@@ -113,7 +115,7 @@ async function copies(clips) {
     row.frames = Array.from({ length: c.frames }, (_, i) => frames[i] ?? { i, missing: true })
       .map(({ luma, ...f }) => (luma ? { ...f, judged: true, ...judge(luma, all.subarray(f.i * size, (f.i + 1) * size)) } : f));
   }
-  await post("run", { ...at, ...row });
+  await post("run", { ...row, ...at });
 }
 
 async function main() {

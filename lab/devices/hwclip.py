@@ -32,7 +32,8 @@ LEAD = 2
 SERVED = ("lab/devices/hwclip", "client/decode/av1-payload.js")
 DECODER = re.compile(r"\b(?:c2|OMX)\.[\w.-]*av1[\w.-]*", re.I)
 SOFTWARE = re.compile(r"^(?:c2\.android\.|OMX\.google\.)", re.I)
-DRAWS = ("copy", "frame", "frame", "copy")
+ARMS = ("copy", "frame", "software")
+CODEC = re.compile(r"media\.(?:sw)?codec|media\.c2|codec2", re.I)
 WAIT_S = int(os.environ.get("WAIT_S", 3600))
 
 
@@ -90,11 +91,13 @@ class Phone:
         return int(t.group(1)) / 10 if t else None
 
     def processes(self):
-        """Chrome's processes, pid to kind: its renderers, its GPU process, the browser."""
+        """Chrome's processes, pid to kind: its renderers, its GPU process, the browser; and the codec service's, kind codec."""
         out = {}
         for line in self.shell("ps -A -o PID,NAME").splitlines():
-            m = re.match(r"\s*(\d+)\s+(com\.android\.chrome\S*)", line)
-            if m:
+            m = re.match(r"\s*(\d+)\s+(\S+)", line)
+            if m and CODEC.search(m.group(2)):
+                out[int(m.group(1))] = "codec"
+            elif m and m.group(2).startswith("com.android.chrome"):
                 name = m.group(2)
                 out[int(m.group(1))] = ("renderer" if "sandboxed" in name else "gpu" if "privileged" in name
                                         else "zygote" if name.endswith("_zygote") else "browser")
@@ -186,6 +189,10 @@ def read_text(path):
         return ""
 
 
+def chrome_kb(kinds):
+    return sum(v for k, v in kinds.items() if k != "codec")
+
+
 class Sampler:
     """The browser's processes, read by the host: PSS each second (peak over a span, and after a forced collection), CPU per thread."""
 
@@ -203,8 +210,8 @@ class Sampler:
     def sample(self):
         with self.lock:
             kinds = self.kinds()
-            if sum(kinds.values()) > self.peak:
-                self.peak, self.peak_kinds = sum(kinds.values()), kinds
+            if chrome_kb(kinds) > self.peak:
+                self.peak, self.peak_kinds = chrome_kb(kinds), kinds
             return kinds
 
     def loop(self):
@@ -246,7 +253,7 @@ class Sampler:
         collected = subprocess.run(["node", str(ROOT / "lab/devices/collect.mjs"), str(DEVTOOLS), self.page], capture_output=True, text=True)
         time.sleep(1)
         kinds = self.kinds()
-        return dict(afterCollectionPssKb=sum(kinds.values()), afterPssKbByKind=kinds, collected=collected.returncode == 0, collectError=collected.stderr.strip()[-200:] or None)
+        return dict(afterCollectionPssKb=chrome_kb(kinds), afterPssKbByKind=kinds, collected=collected.returncode == 0, collectError=collected.stderr.strip()[-200:] or None)
 
 
 def run(device_kind, out, forms_dir, data, clips, rounds, query):
@@ -327,12 +334,18 @@ def visit(device, urls, ended):
     return True
 
 
+def mirrored(arms, r):
+    """Round r's order: each arm twice, mirrored, the first arm rotated a round (a Williams row for three arms)."""
+    a = arms[r % len(arms):] + arms[:r % len(arms)]
+    return a + a[::-1]
+
+
 def cell_order(clips, rounds):
-    """Cell C's runs, a fresh browser each: per clip the check pass on L, each draw once, then rounds of DRAWS on V; seq is the order."""
+    """Cell C's runs, a fresh browser each: per clip the check pass on L, each arm once, then rounds of ARMS mirrored on V; seq is the order."""
     runs = []
     for c in clips:
-        runs += [{"clip": c, "form": "L", "pass": "check", "round": 0, "run": k, "draw": d} for k, d in enumerate(DRAWS[:2])]
-        runs += [{"clip": c, "form": "V", "pass": "cine", "round": r, "run": k, "draw": d} for r in range(rounds) for k, d in enumerate(DRAWS)]
+        runs += [{"clip": c, "form": "L", "pass": "check", "round": 0, "run": k, "draw": d} for k, d in enumerate(ARMS)]
+        runs += [{"clip": c, "form": "V", "pass": "cine", "round": r, "run": k, "draw": d} for r in range(rounds) for k, d in enumerate(mirrored(ARMS, r))]
     return [at | {"seq": i} for i, at in enumerate(runs)]
 
 
@@ -488,19 +501,22 @@ def copies(out_dir):
 
 
 def cell_c(rows, log_lines):
-    """Cell C's reading: per draw, the check's exactness on L, and over the cine runs on V the late count, the draw's ms on its
-    thread, the bytes copied in JS, each thread's CPU ms a frame drawn, and PSS growth (peak, and after a collection) in MiB."""
+    """Cell C's reading: per arm, the check's exactness on L, and over the cine runs on V the late count, the draw's ms on its
+    thread, the bytes copied in JS, each thread's CPU ms a frame drawn, and PSS growth (peak, and after a collection) in MiB;
+    then the arms paired within a round."""
     marks = {(r["clip"], r["form"], r["round"], r["run"], r["at"]): r for r in rows if r["kind"] == "mark"}
     runs = [r for r in rows if r["kind"] == "run"]
     ends = [r for r in rows if r["kind"] == "end"]
     out = dict(env=next((r for r in rows if r["kind"] == "env"), {}), end=next((r for r in ends if "error" in r), ends[0] if ends else None),
                pages=len(ends), draws={})
-    for draw in ("copy", "frame"):
+    per_round = {}
+    for draw in ARMS:
         check = [f for r in runs if r["pass"] == "check" and r["draw"] == draw for f in r.get("frames", [])]
         cines = [r for r in runs if r["pass"] == "cine" and r["draw"] == draw]
         x = dict(judged=sum(1 for f in check if f.get("judged")), exact=sum(1 for f in check if f.get("exact")),
                  missing=sum(1 for f in check if f.get("missing") or f.get("error")), runs=len(cines), errors=0, late=0, fedLate=0, paced=0,
-                 workMs=[], copiedBytes=[], cpuMsPerFrame={}, pssPeakMiB=[], pssAfterMiB=[], pssPeakMiBByKind={}, pssAfterMiBByKind={}, collected=True, decoders=set())
+                 workMs=[], copiedBytes=[], cpuMsPerFrame={}, pssPeakMiB=[], pssAfterMiB=[], pssPeakMiBByKind={}, pssAfterMiBByKind={}, collected=True, decoders=set(),
+                 accelerations=sorted({str((r.get("config") or {}).get("hardwareAcceleration")) for r in runs if r["draw"] == draw}))
         for r in cines:
             start, end, after = (marks.get((r["clip"], r["form"], r["round"], r["run"], at), {}) for at in ("start", "end", "after"))
             c = r.get("cine") or {}
@@ -515,8 +531,11 @@ def cell_c(rows, log_lines):
             x["workMs"] += [v for v in c["workMs"][1:] if v is not None]
             x["copiedBytes"] += [v for v in c["copied"] if v is not None]
             drawn = sum(1 for v in c["outMs"] if v is not None)
-            for k, ms in per_frame_ms(end.get("cpuS", {}), drawn).items():
+            cpu = per_frame_ms(end.get("cpuS", {}), drawn)
+            for k, ms in cpu.items():
                 x["cpuMsPerFrame"].setdefault(k, []).append(ms)
+            if cpu:
+                per_round.setdefault((r["clip"], r["round"]), {}).setdefault(draw, []).append(cpu)
             if start.get("pssKb") and end.get("peakPssKb"):
                 x["pssPeakMiB"].append(round((end["peakPssKb"] - start["pssKb"]) / 1024, 1))
                 x["pssAfterMiB"].append(round((after["afterCollectionPssKb"] - start["pssKb"]) / 1024, 1))
@@ -530,7 +549,32 @@ def cell_c(rows, log_lines):
         for k in ("cpuMsPerFrame", "pssPeakMiBByKind", "pssAfterMiBByKind"):
             x[k] = {kind: spread(v) for kind, v in sorted(x[k].items())}
         out["draws"][draw] = x
+    out["paired"] = {f"{a} - {b}": {what: pair(per_round.values(), a, b, sums) for what, sums in COMPARED.items()}
+                     for a, b in (("copy", "software"), ("frame", "software"), ("frame", "copy"))}
     return out
+
+
+COMPARED = {"renderer": lambda cpu: sum(v for k, v in cpu.items() if k.startswith("renderer/")),
+            "gpu": lambda cpu: sum(v for k, v in cpu.items() if k.startswith("gpu/")),
+            "codec": lambda cpu: sum(v for k, v in cpu.items() if k.startswith("codec/")),
+            "total": lambda cpu: sum(cpu.values())}
+
+
+def pair(rounds, a, b, measure):
+    """a − b paired within a round, each arm's two runs averaged; a tie inside the larger of the two arms' A/A spreads (each
+    round's |run 2 − run 1|). rounds: per round, {arm: [each run's CPU ms a frame by "kind/thread"]}."""
+    diffs, aa = [], []
+    for arms in rounds:
+        v = {arm: [measure(cpu) for cpu in arms.get(arm, [])] for arm in (a, b)}
+        if all(len(x) == 2 for x in v.values()):
+            diffs.append(statistics.mean(v[a]) - statistics.mean(v[b]))
+            aa += [abs(x[1] - x[0]) for x in v.values()]
+    if not diffs:
+        return dict(n=0)
+    d, bound = spread(diffs), max(aa)
+    m = statistics.median(diffs)
+    return dict(msPerFrame=d, aaSpread=round(bound, 3),
+                reading="a tie, inside the A/A spread" if abs(m) <= bound else f"{a} lower" if m < 0 else f"{b} lower")
 
 
 def expect_copies(summary, kind):
@@ -540,15 +584,20 @@ def expect_copies(summary, kind):
     if kind == "software":
         claims["every L frame of both draws read back, judged and exact"] = all(x["judged"] and x["exact"] == x["judged"] and not x["missing"] for x in d.values())
         claims["no cine run with an error, no frame fed late"] = all(not x["errors"] and not x["fedLate"] and x["paced"] for x in d.values())
-        claims["copy copies in JS, frame copies nothing"] = d["copy"]["copiedBytes"]["low"] > 0 and d["frame"]["copiedBytes"]["high"] == 0
+        claims["copy and software copy in JS, frame copies nothing"] = (
+            d["copy"]["copiedBytes"]["low"] > 0 and d["software"]["copiedBytes"]["low"] > 0 and d["frame"]["copiedBytes"]["high"] == 0)
+        claims["the arms alike but for the decoder: software asked prefer-software, copy and frame the hardware arm's preference"] = (
+            d["software"]["accelerations"] == ["prefer-software"] and d["copy"]["accelerations"] == d["frame"]["accelerations"] != ["prefer-software"])
+        claims["each arm twice a round, so every comparison paired with its A/A spread"] = all(
+            "msPerFrame" in p[w] for p in summary["paired"].values() for w in COMPARED)
         claims["PSS read at the peak and after a forced collection"] = all(x["pssPeakMiB"]["n"] == x["runs"] and x["collected"] for x in d.values())
         claims["CPU read for the renderer's threads"] = all(any(k.startswith("renderer/") for k in x["cpuMsPerFrame"]) for x in d.values())
     if kind == "plane":
-        claims["?mutate=plane: L frames judged on both draws, every one not exact"] = all(x["judged"] and not x["exact"] for x in d.values())
+        claims["?mutate=plane: L frames judged on every arm, every one not exact"] = all(x["judged"] and not x["exact"] for x in d.values())
     if kind == "draw":
-        claims["?mutate=draw: L frames judged on both draws, every one not exact"] = all(x["judged"] and not x["exact"] for x in d.values())
+        claims["?mutate=draw: L frames judged on every arm, every one not exact"] = all(x["judged"] and not x["exact"] for x in d.values())
     if kind == "phone":
-        claims["both draws recorded"] = all(x["runs"] for x in d.values())
+        claims["every arm recorded"] = all(x["runs"] for x in d.values())
     return claims
 
 
@@ -587,6 +636,9 @@ def main():
                 print(f"  cpu ms a frame {k}: {v}")
             for k in x["pssPeakMiBByKind"]:
                 print(f"  PSS MiB {k}: peak {x['pssPeakMiBByKind'][k]}, after collection {x['pssAfterMiBByKind'].get(k)}")
+        for pairing, by in s["paired"].items():
+            for what, v in by.items():
+                print(f"{pairing}, {what} CPU ms a frame: {v}")
         if a.expect:
             claims = expect_copies(s, a.expect)
             for claim, ok in claims.items():
