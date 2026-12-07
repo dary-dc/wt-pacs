@@ -56,8 +56,8 @@ opaque black.
 
 **How it paints.** Pass 1 windows the frame through the table into an RGBA8 texture at source size
 (`texelFetch`, one table lookup per sample). Pass 2 draws one quad that samples that texture `LINEAR`,
-`CLAMP_TO_EDGE`, a pixel past the box on every side, and the scissor keeps the box's pixels: a pixel centre on the
-quad's edge is the rasteriser's to decide, and OpenGL ES does not say which way
+`CLAMP_TO_EDGE`, with its corners on the whole pixels the box keeps: a pixel centre on a quad's edge is the rasteriser's
+to decide, and OpenGL ES does not say which way, so no edge is left on a centre
 ([`picture-edge-on-a-pixel-centre.md`](../../docs/client/evidence/picture-edge-on-a-pixel-centre.md)). WebGL2 cannot filter integer textures, so bilinear filtering needs the 8-bit picture. A
 window change repeats pass 1 without an upload; a view change repeats only pass 2.
 
@@ -108,9 +108,10 @@ On **SwiftShader** (Chromium 141's ANGLE over Vulkan; the cloud has no GPU), 202
 
 * **Every exact cell equals the reference to the code**: 54 cells × 2 DPRs, edges included. *Was* "50": the
   suite has 15 on each grey frame and 9 on RGB.
-* **The fractional cells differ, as measured, not claimed**: at most 1 code on fit and zooms 2 and 0.5,
-  1–2 on zoom 1.37 (0.45–4.0 % of samples), and 1–5 on the fractional pan (0.6–4.0 %). Filtering
-  weights in fixed point would explain this; not checked.
+* **The fractional cells differ, as measured, not claimed**: at most 1 code in every fractional cell (0–1.2 % of
+  samples; the fractional pan at DPR 2 and zoom 1.37 on three frames of five, 0). *Corrected 2026-12-07:* it read 1–2 on zoom 1.37 and
+  1–5 on the fractional pan, "filtering weights in fixed point" its guess; with the quad's corners on whole pixels both
+  fell to at most 1, so most of that error was the corners' sub-pixel snapping (*theory*, not traced in SwiftShader).
 * **Every edge cell covers the reference's pixels** (2026-12-06, Chromium's SwiftShader). *Corrected 2026-12-06:*
   before the scissor, 16 of 40 edge cells a DPR drew one row too many under the picture or lost its top row, as two
   GPUs did; the exact cells could not see it, since none put an edge on a centre.
@@ -124,11 +125,11 @@ On **SwiftShader** (Chromium 141's ANGLE over Vulkan; the cloud has no GPU), 202
 | `NEAREST` in place of `LINEAR` | no exact cell (1:1 samples texel centres); 20 fractional cells move, the fractional pan's \|Δ\| 1 → 26 |
 | the window after the filter | no exact cell; 10 fractional cells move, \|Δ\| 1 → 8 |
 | the quad moved by 1/512 px | 16 edge cells (it moves the kept pixels); before the edge cells, nothing |
-| the scissor dropped; the quad not drawn past the box; the kept pixels' bottom and right in, top and left out | edge cells (40, 8, 24); the scissor dropped also 61 exact cells |
+| the quad's corners on the box, not on whole pixels; the kept pixels' bottom and right in, top and left out | edge cells (16, 24) |
 | no size limit; the height unbounded; a frame at the limit refused; the canvas not cleared on a refusal | the limit probe (`limits()` in `check.html`, run by `check.mjs` after the cells) |
 | the viewport's bound dropped | nothing on SwiftShader, whose `MAX_VIEWPORT_DIMS` equals its `MAX_TEXTURE_SIZE` (8192) |
 
-`mutants` also nudges the quad 1/8 px either way, which turns the tie: every edge cell must hold both ways.
+`mutants` also nudges the quad 1/8 px either way, more than a vertex may be snapped: every edge cell must hold both ways.
 
 **The GPU proof is a later local step.** On a machine with a GPU, `check.mjs --renderer gl` prints the
 renderer string first (headless defaults to software). Every exact cell must still equal the
