@@ -173,11 +173,16 @@ function served(arm, key, start) {
 async function open(S, arm, profile, start) {
   const ctx = CDP ? (await chromium.connectOverCDP(CDP)).contexts()[0] : await chromium.launchPersistentContext(profile, { viewport: { width: 1024, height: 768 } });
   const files = served(arm, S.id, start);
-  await ctx.route("**/{client/view/controller.js,client/view/store.js,client/view/view-worker.js,client/viewer/viewer.js,lab/decoded-store/*.js}", (r) => {
-    const body = files[new URL(r.request().url()).pathname.slice(1)] ?? LAB[new URL(r.request().url()).pathname.slice(1)];
-    return body === undefined ? r.continue() : r.fulfill({ body, contentType: "text/javascript" });
+  // The host's own response, its headers kept (a worker's script needs the page's isolation headers), the body replaced.
+  await ctx.route("**/{client/view/controller.js,client/view/store.js,client/view/view-worker.js,client/viewer/viewer.js,lab/decoded-store/*.js}", async (r) => {
+    const f = new URL(r.request().url()).pathname.slice(1);
+    const body = files[f] ?? LAB[f];
+    if (body === undefined) return r.continue();
+    const original = await r.fetch({ url: f.startsWith("lab/") ? new URL("/client/view/store.js", r.request().url()).href : undefined });
+    return r.fulfill({ response: original, status: 200, body, contentType: "text/javascript" });
   });
   const page = await ctx.newPage();
+  if (env.DEBUG) for (const ev of ["console", "pageerror"]) page.on(ev, (m) => appendFileSync(env.DEBUG, `${ev} ${m.text?.() ?? m.message}\n`));
   await page.addInitScript(watch, arm.startsWith("D") ? S.id : null);
   const origin = `http://127.0.0.1:${CDP ? S.host : S.relayed}`;
   await page.goto(`${origin}/`, { waitUntil: "commit" });
