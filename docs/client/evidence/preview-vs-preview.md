@@ -898,7 +898,8 @@ pack's effect *derived* from a host measurement at G 1, not timed in these cells
 
 *2026-12-06, WT-STATS-ENGINES*: the engines' `getStats` re-read (§13.3) does not move this verdict. Chromium has the
 method from 160 (stable 2027-01-05), but no engine reports a receive rate; what 160 adds at the start is the session's
-round trip, a delay that can at most separate near from far as the metadata fetch's time already may (§13.6).
+round trip, a delay that can at most separate near from far as the dial's time (`dialMs`) already may (§13.6; *corrected
+2026-12-07*, *was*: "the metadata fetch's time", which on the phone's cell crosses USB, not the Wi-Fi).
 
 ### 13.6 The phone round's cell, pre-registered (not run; **local**, the owner's phone and a host)
 
@@ -921,6 +922,14 @@ no dial stamps; so branch (3) sets and tests its threshold on V's and V′'s loa
 description only. `getStats()` is recorded where the browser has it: the worker's `metrics` reply carries the session's
 `link()`, and the first non-null one is kept with its time (null before Chromium 160, §13.3).
 
+*Amended 2026-12-07 again, before any run.* The dial reading has a floor: on loopback, with no link at all, it spread 9–29 ms
+over a dry run's loads (*measured*, headless Chromium 158, one cloud container). Branch (3) can separate only links whose
+dials differ by more than that spread, or by more than the phone's own spread at the same link, whichever is larger; a
+smaller difference is read as no separation. The path samples' `t_ms` counts from **each session's start**
+(`lab/server-telemetry/src/path.rs`, `started` set per session), not from the servers' start: a sample joins its load by the
+file's series and round and by `session_id`, which counts each server's sessions from 0 in the round's load order; the link's
+name is in the file's name (*was*: "`t_ms` counted from that round's `serverStartedAt`", and one file for near and far).
+
 
 * **Question**: on a phone, does R decide below V on *viewable* on any real link, at the faster pack?
 * **Release**: `claude/release-2026-12-07` or later (the native pack is its default: `client/decode/av1.js`
@@ -935,13 +944,15 @@ description only. `getStats()` is recorded where the browser has it: the worker'
   `navigator.connection` (`type`, `effectiveType`, `rtt`, `downlink`: description only, they omit this host), `getStats()` at `ready` where the phone's Chrome has it (from 160, §13.3; description only, added 2026-12-06 before any run), the view
   worker's mean decode time at the first picture (`firstDecodeMs`; *was*: "the first view frame's decode", which it is not), the first
   group's arrival, whether the page was ever hidden (such a load is void), the phone's temperature by `adb`. The servers' path samples
-  (`PathStats`) go to a file a series and round beside the rows, their `t_ms` counted from that round's `serverStartedAt` (in each
-  row): joined to a load by that clock, to within the servers' start (*corrected 2026-12-07*; *was*: one file a series for the whole
-  run, "joined by the clock", though `t_ms` restarts with each round's servers).
+  (`PathStats`) go to a file a link, series and round beside the rows (`OUT.path-<link>-<series>-r<round>.jsonl`), their `t_ms`
+  counted from each session's start: joined to a load by `session_id` in the round's load order (*corrected 2026-12-07*; *was*:
+  one file a series for the whole run, "joined by the clock"; then, the same day, "`t_ms` counted from that round's
+  `serverStartedAt`", which it is not, and no link in the name).
 * **Predictions** (*theory*): Wi-Fi near, R ÷ V *viewable* below 1 only if the phone's view decode exceeds the prefixes'
   wire time (*G* above 8·*ℓ*·*b* ÷ *d*_V for the phone's *d*_V: at least ~175 Mbit/s at the faster pack, §13.2,
-  *derived*); Wi-Fi far, R ÷ V *viewable* ≥ 1. The metadata fetch's time separates near from far only if their round
-  trips differ by more than either's spread (not known before the run). `rtt` and `downlink` do not follow the cell's
+  *derived*); Wi-Fi far, R ÷ V *viewable* ≥ 1. The dial's time (`dialMs`) separates near from far only if their round
+  trips differ by more than either's spread and more than the loopback floor of 9–29 ms (not known before the run; *was*:
+  "the metadata fetch's time", which crosses USB, corrected 2026-12-07). `rtt` and `downlink` do not follow the cell's
   loads: alike near and far unless the phone's other traffic differs, `downlink` at most 10 (the cap).
 * **Verdict rule** (§7's: decides where the 12 ratios' range excludes 1 and the median lies beyond V′ ÷ V's range).
   (1) If R decides below 1 on no link: V stays, and the level path's removal is proposed with this evidence. (2) If R

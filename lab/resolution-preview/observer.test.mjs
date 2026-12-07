@@ -5,12 +5,14 @@ import { OBSERVER } from "./observer.mjs";
 function page() {
   let replies = null;
   globalThis.Worker = class { set onmessage(h) { replies = h; } postMessage() {} };
-  globalThis.document = { getElementById: () => null };
+  globalThis.document = { getElementById: () => null, hidden: false };
   globalThis.MutationObserver = class { observe() {} };
+  const listeners = {};
+  globalThis.addEventListener = (type, f) => { listeners[type] = f; };
   const intervals = [];
   globalThis.setInterval = (f) => intervals.push(f);
   OBSERVER();
-  return { lab: globalThis.__lab, replies: () => replies };
+  return { lab: globalThis.__lab, replies: () => replies, listeners };
 }
 
 /** Viewable is the first poll, after the first picture, at which frames 0 .. w-1 are all held: w - 1 held ahead of frame 0. */
@@ -44,4 +46,14 @@ test("the lab's replies are kept from the page", () => {
   replies()({ data: { kind: "event", type: "shown" } });
   assert.deepEqual(seen, [7, undefined]);
   assert.equal(lab.polls, 1);
+});
+
+/** A load whose page was hidden at any moment is marked, so the summary can leave it out of its medians. */
+test("a hidden page marks the load", () => {
+  const { lab, listeners } = page();
+  listeners.visibilitychange();
+  assert.equal(lab.hidden, undefined, "visible still");
+  globalThis.document.hidden = true;
+  listeners.visibilitychange();
+  assert.equal(lab.hidden, true);
 });

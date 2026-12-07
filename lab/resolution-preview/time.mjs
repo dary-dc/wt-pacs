@@ -88,8 +88,8 @@ async function serveHost(http, ids, set) {
   return host;
 }
 
-/** The server's path samples (`--features telemetry`), a file a series and round beside OUT; their `t_ms` counts from `serverStartedAt`. */
-const pathTelemetry = (id, round) => ({ env: { ...process.env, WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_MS: "250", WTPACS_PATH_TELEMETRY_PATH: path.resolve(`${OUT}.path-${id}-r${round}.jsonl`) } });
+/** The server's path samples (`--features telemetry`), a file a link, series and round beside OUT; `t_ms` counts from each session's start. */
+const pathTelemetry = (link, id, round) => ({ env: { ...process.env, WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_MS: "250", WTPACS_PATH_TELEMETRY_PATH: path.resolve(`${OUT}.path-${link}-${id}-r${round}.jsonl`) } });
 
 /** One volume behind one link: the three series' servers, the relay in front of them and of the static host. */
 async function world(set, link, round) {
@@ -100,7 +100,7 @@ async function world(set, link, round) {
   const [http, page] = [PHONE ? PAGE_PORT : await freePort(false), await freePort(false)];
   const serverStartedAt = new Date().toISOString();
   for (const [k, id] of ids.entries()) {
-    const s = run(path.join(ROOT, "target/release/series-server"), ["--port", String(ports[k]), "--bind", PHONE ? "0.0.0.0" : "127.0.0.1", "--series", `${DIR}/${id}.sbnd`, "--cert-pem", cert, "--key-pem", key], PHONE && pathTelemetry(id, round));
+    const s = run(path.join(ROOT, "target/release/series-server"), ["--port", String(ports[k]), "--bind", PHONE ? "0.0.0.0" : "127.0.0.1", "--series", `${DIR}/${id}.sbnd`, "--cert-pem", cert, "--key-pem", key], PHONE && pathTelemetry(link, id, round));
     await started(s, /transport=/);
     const wt = PHONE ? `${DIAL}:${ports[k]}` : `127.0.0.1:${relayed[k]}`;
     writeFileSync(`${T}/${id}-transport.json`, JSON.stringify({ wt_url: `https://${wt}/`, cert_sha256: hash, client: "ts" }));
