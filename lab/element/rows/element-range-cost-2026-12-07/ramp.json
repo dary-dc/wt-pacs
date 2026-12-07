@@ -1,0 +1,36 @@
+{
+ "set": "ramp",
+ "width": 552,
+ "height": 421,
+ "frames": 2,
+ "cell": [
+  34,
+  26
+ ],
+ "forms": {
+  "y8-full-desc": {
+   "bits": 8,
+   "range": "full",
+   "described": true,
+   "colr": null,
+   "coded": "y8-full-desc",
+   "mp4_bytes": 1815
+  },
+  "y8-limited-desc": {
+   "bits": 8,
+   "range": "limited",
+   "described": true,
+   "colr": null,
+   "coded": "y8-limited-desc",
+   "mp4_bytes": 1760
+  },
+  "y10-limited-desc": {
+   "bits": 10,
+   "range": "limited",
+   "described": true,
+   "colr": null,
+   "coded": "y10-limited-desc",
+   "mp4_bytes": 1955
+  }
+ }
+}

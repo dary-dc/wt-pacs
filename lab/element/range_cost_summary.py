@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""range_cost.mjs's rows as docs/video-containers/evidence/element-colour-match.md §6.2's tables.
+
+usage: range_cost_summary.py ROWS
+"""
+import glob
+import json
+import statistics
+import sys
+
+PATHS = ["decode", "copy", "upload", "paint", "draw"]
+UNITS = ["y8-full", "y8-full-again", "y8-limited", "y10-limited"]
+
+for path in sorted(glob.glob(f"{sys.argv[1]}/*.jsonl")):
+    rows = [json.loads(line) for line in open(path)]
+    cost = [r for r in rows if r["kind"] == "cost"]
+    if not cost:
+        continue
+    print(f"## {cost[0]['browser']} {cost[0]['version']}, {len({r['round'] for r in cost})} rounds, ms a frame: median of the "
+          "rounds' means (min-max of the rounds)")
+    errors = [r for r in cost if "error" in r]
+    if errors:
+        print("errors:", {r["unit"]: r["error"] for r in errors})
+    print("| unit | format | bytes a frame | " + " | ".join(PATHS) + " |")
+    print("| --- " * (3 + len(PATHS)) + "|")
+    per = {}
+    for unit in UNITS:
+        mine = [r for r in cost if r["unit"] == unit and "rows" in r]
+        if not mine:
+            continue
+        by_round = {p: [statistics.mean(x[p] for x in r["rows"]) for r in mine] for p in PATHS}
+        per[unit] = {p: statistics.median(v) for p, v in by_round.items()}
+        cells = [f"{statistics.median(v):.3f} ({min(v):.3f}-{max(v):.3f})" for v in by_round.values()]
+        first = mine[0]["rows"][0]
+        print(f"| {unit} | {first['format']} | {first['allocation']} | " + " | ".join(cells) + " |")
+    paired = {}
+    for unit in UNITS[1:]:
+        pairs = [(a, b) for a in cost for b in cost if a["unit"] == "y8-full" and b["unit"] == unit and a["round"] == b["round"]
+                 and "rows" in a and "rows" in b]
+        if pairs:
+            paired[unit] = {p: sum(statistics.mean(x[p] for x in b["rows"]) > statistics.mean(x[p] for x in a["rows"])
+                                   for a, b in pairs) for p in PATHS}
+            paired[unit]["of"] = len(pairs)
+    print("\nrounds in which the unit took longer than y8-full: " + "; ".join(
+        f"{u}: " + ", ".join(f"{p} {v[p]}/{v['of']}" for p in PATHS) for u, v in paired.items()))
+    base = per.get("y8-full")
+    if base:
+        print("\nagainst y8-full, median of the rounds (A/A first): " + "; ".join(
+            f"{u}: " + ", ".join(f"{p} {per[u][p] - base[p]:+.3f}" for p in PATHS) for u in UNITS[1:] if u in per))
+    ramp = [r for r in rows if r["kind"] == "ramp"]
+    print("\n| ramp form | path | round | format | distinct levels | levels off (level -> shown) |")
+    print("| --- | --- | --- | --- | --- | --- |")
+    for r in sorted(ramp, key=lambda r: (r["form"], r["path"], r["round"])):
+        if "error" in r:
+            print(f"| {r['form']} | {r['path']} | {r['round']} | | | error: {r['error']} |")
+            continue
+        off = r["off"]
+        shown = ", ".join(f"{a}->{b}" for a, b in off[:6]) + (f", ... ({len(off)})" if len(off) > 6 else "")
+        print(f"| {r['form']} | {r['path']} | {r['round']} | {r.get('format', '')} | {r['distinct']} | {shown or 'none'} |")
+    print()

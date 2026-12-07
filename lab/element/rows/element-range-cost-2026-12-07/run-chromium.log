@@ -1,0 +1,48 @@
+chromium 0 y8-full  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.434,"copy":0.2152,"upload":0.075,"paint":3.9919,"draw":0.7021}
+chromium 0 y8-full-again  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.4629,"copy":0.2238,"upload":0.0852,"paint":3.855,"draw":0.7431}
+chromium 0 y10-limited  {"rep":0,"frames":21,"format":"I420P10","allocation":697728,"gl":true,"decode":2.561,"copy":0.5145,"upload":0.1705,"paint":4.3605,"draw":0.9524}
+chromium 0 y8-limited  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.8293,"copy":0.274,"upload":0.1167,"paint":5.6531,"draw":0.9195}
+chromium 1 y8-full-again  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":3.0131,"copy":0.3074,"upload":0.1136,"paint":5.4736,"draw":0.9957}
+chromium 1 y8-limited  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.73,"copy":0.2545,"upload":0.1012,"paint":6.0067,"draw":0.9698}
+chromium 1 y8-full  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.676,"copy":0.2621,"upload":0.0979,"paint":4.4938,"draw":0.8552}
+chromium 1 y10-limited  {"rep":0,"frames":21,"format":"I420P10","allocation":697728,"gl":true,"decode":3.0405,"copy":0.4924,"upload":0.1583,"paint":5.1862,"draw":0.9464}
+chromium 2 y8-limited  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.8724,"copy":0.3155,"upload":0.1233,"paint":5.2533,"draw":1.0819}
+chromium 2 y10-limited  {"rep":0,"frames":21,"format":"I420P10","allocation":697728,"gl":true,"decode":3.0562,"copy":0.5564,"upload":0.2019,"paint":5.7881,"draw":1.1762}
+chromium 2 y8-full-again  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.6536,"copy":0.2476,"upload":0.0979,"paint":4.4619,"draw":0.87}
+chromium 2 y8-full  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.4486,"copy":0.2069,"upload":0.08,"paint":4.2371,"draw":0.7348}
+chromium 3 y10-limited  {"rep":0,"frames":21,"format":"I420P10","allocation":697728,"gl":true,"decode":2.5283,"copy":0.4186,"upload":0.1374,"paint":4.1167,"draw":0.8102}
+chromium 3 y8-full  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.3652,"copy":0.2348,"upload":0.091,"paint":4.2019,"draw":0.7636}
+chromium 3 y8-limited  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.4202,"copy":0.2407,"upload":0.0945,"paint":4.0136,"draw":0.8081}
+chromium 3 y8-full-again  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.5907,"copy":0.2338,"upload":0.0867,"paint":4.1224,"draw":0.8143}
+chromium 4 y8-full  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.4452,"copy":0.2274,"upload":0.0829,"paint":4.1093,"draw":0.7769}
+chromium 4 y8-full-again  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.306,"copy":0.244,"upload":0.0886,"paint":3.9112,"draw":0.8488}
+chromium 4 y10-limited  {"rep":0,"frames":21,"format":"I420P10","allocation":697728,"gl":true,"decode":2.5143,"copy":0.4019,"upload":0.1221,"paint":4.025,"draw":0.8021}
+chromium 4 y8-limited  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.4245,"copy":0.2019,"upload":0.0736,"paint":4.0533,"draw":0.6814}
+chromium 5 y8-full-again  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.6174,"copy":0.2705,"upload":0.0886,"paint":3.8952,"draw":0.87}
+chromium 5 y8-limited  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":2.8881,"copy":0.2931,"upload":0.1079,"paint":5.55,"draw":1.061}
+chromium 5 y8-full  {"rep":0,"frames":21,"format":"I420","allocation":348864,"gl":true,"decode":3.2226,"copy":0.2705,"upload":0.1114,"paint":4.7381,"draw":0.9252}
+chromium 5 y10-limited  {"rep":0,"frames":21,"format":"I420P10","allocation":697728,"gl":true,"decode":2.616,"copy":0.3705,"upload":0.1107,"paint":4.3355,"draw":0.7167}
+chromium ramp 0 y8-full-desc element  off 0 distinct 256
+chromium ramp 0 y8-full-desc planes  off 0 distinct 256
+chromium ramp 0 y10-limited-desc rgba  off 120 distinct 232
+chromium ramp 0 y8-full-desc draw  off 0 distinct 256
+chromium ramp 0 y10-limited-desc draw  off 120 distinct 232
+chromium ramp 0 y8-full-desc rgba  off 0 distinct 256
+chromium ramp 0 y10-limited-desc planes  off 0 distinct 256
+chromium ramp 0 y8-limited-desc element  off 36 distinct 220
+chromium ramp 0 y10-limited-desc element  off 120 distinct 232
+chromium ramp 0 y8-limited-desc planes  off 36 distinct 220
+chromium ramp 0 y8-limited-desc rgba  off 36 distinct 220
+chromium ramp 0 y8-limited-desc draw  off 36 distinct 220
+chromium ramp 1 y8-full-desc planes  off 0 distinct 256
+chromium ramp 1 y8-full-desc draw  off 0 distinct 256
+chromium ramp 1 y8-full-desc element  off 0 distinct 256
+chromium ramp 1 y8-full-desc rgba  off 0 distinct 256
+chromium ramp 1 y10-limited-desc rgba  off 120 distinct 232
+chromium ramp 1 y8-limited-desc element  off 36 distinct 220
+chromium ramp 1 y10-limited-desc draw  off 120 distinct 232
+chromium ramp 1 y8-limited-desc planes  off 36 distinct 220
+chromium ramp 1 y10-limited-desc planes  off 0 distinct 256
+chromium ramp 1 y8-limited-desc draw  off 36 distinct 220
+chromium ramp 1 y10-limited-desc element  off 120 distinct 232
+chromium ramp 1 y8-limited-desc rgba  off 36 distinct 220

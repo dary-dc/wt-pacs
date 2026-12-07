@@ -1,0 +1,48 @@
+firefox 0 y8-full  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.7752,"copy":2.3905,"upload":0,"paint":0,"draw":1.2933}
+firefox 0 y8-full-again  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.6086,"copy":2.2762,"upload":0,"paint":0,"draw":1.0838}
+firefox 0 y10-limited  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.5629,"copy":1.9438,"upload":0,"paint":0,"draw":1.0286}
+firefox 0 y8-limited  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.0619,"copy":2.3352,"upload":0,"paint":0,"draw":1.0933}
+firefox 1 y8-full-again  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.3038,"copy":1.9362,"upload":0,"paint":0,"draw":0.9}
+firefox 1 y8-limited  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.3819,"copy":1.8657,"upload":0,"paint":0,"draw":0.899}
+firefox 1 y8-full  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.2581,"copy":2.0371,"upload":0,"paint":0,"draw":0.9381}
+firefox 1 y10-limited  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":3.5429,"copy":5.3076,"upload":0,"paint":0,"draw":1.9829}
+firefox 2 y8-limited  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.2743,"copy":1.8838,"upload":0,"paint":0,"draw":1.0876}
+firefox 2 y10-limited  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.4876,"copy":2.041,"upload":0,"paint":0,"draw":1.001}
+firefox 2 y8-full-again  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.6819,"copy":1.8048,"upload":0,"paint":0,"draw":0.8905}
+firefox 2 y8-full  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.4543,"copy":1.86,"upload":0,"paint":0,"draw":0.9067}
+firefox 3 y10-limited  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.7286,"copy":1.8219,"upload":0,"paint":0,"draw":1.0076}
+firefox 3 y8-full  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.4,"copy":1.9962,"upload":0,"paint":0,"draw":1.0171}
+firefox 3 y8-limited  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.439,"copy":2.0105,"upload":0,"paint":0,"draw":1.0829}
+firefox 3 y8-full-again  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.6619,"copy":1.9924,"upload":0,"paint":0,"draw":1.1152}
+firefox 4 y8-full  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.1905,"copy":1.8067,"upload":0,"paint":0,"draw":0.9038}
+firefox 4 y8-full-again  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.5238,"copy":1.96,"upload":0,"paint":0,"draw":1.0048}
+firefox 4 y10-limited  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.7924,"copy":2.1143,"upload":0,"paint":0,"draw":1.0438}
+firefox 4 y8-limited  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":1.9467,"copy":1.9048,"upload":0,"paint":0,"draw":0.8838}
+firefox 5 y8-full-again  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.3981,"copy":1.7905,"upload":0,"paint":0,"draw":0.9276}
+firefox 5 y8-limited  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.2029,"copy":2.1495,"upload":0,"paint":0,"draw":1.2181}
+firefox 5 y8-full  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.4752,"copy":2.2533,"upload":0,"paint":0,"draw":1.1286}
+firefox 5 y10-limited  {"rep":0,"frames":21,"format":"BGRX","allocation":929568,"gl":false,"decode":2.5362,"copy":2.0571,"upload":0,"paint":0,"draw":1.0629}
+firefox ramp 0 y8-full-desc element  off 248 distinct 220
+firefox ramp 0 y8-full-desc planes  off 248 distinct 220
+firefox ramp 0 y10-limited-desc rgba  off 124 distinct 220
+firefox ramp 0 y8-full-desc draw  off 248 distinct 220
+firefox ramp 0 y10-limited-desc draw  off 124 distinct 220
+firefox ramp 0 y8-full-desc rgba  off 248 distinct 220
+firefox ramp 0 y10-limited-desc planes  off 124 distinct 220
+firefox ramp 0 y8-limited-desc element  off 36 distinct 220
+firefox ramp 0 y10-limited-desc element  off 124 distinct 220
+firefox ramp 0 y8-limited-desc planes  off 36 distinct 220
+firefox ramp 0 y8-limited-desc rgba  off 36 distinct 220
+firefox ramp 0 y8-limited-desc draw  off 36 distinct 220
+firefox ramp 1 y8-full-desc planes  off 248 distinct 220
+firefox ramp 1 y8-full-desc draw  off 248 distinct 220
+firefox ramp 1 y8-full-desc element  off 248 distinct 220
+firefox ramp 1 y8-full-desc rgba  off 248 distinct 220
+firefox ramp 1 y10-limited-desc rgba  off 124 distinct 220
+firefox ramp 1 y8-limited-desc element  off 36 distinct 220
+firefox ramp 1 y10-limited-desc draw  off 124 distinct 220
+firefox ramp 1 y8-limited-desc planes  off 36 distinct 220
+firefox ramp 1 y10-limited-desc planes  off 124 distinct 220
+firefox ramp 1 y8-limited-desc draw  off 36 distinct 220
+firefox ramp 1 y10-limited-desc element  off 124 distinct 220
+firefox ramp 1 y8-limited-desc rgba  off 36 distinct 220
