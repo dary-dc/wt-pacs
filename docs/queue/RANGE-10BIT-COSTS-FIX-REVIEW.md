@@ -1,7 +1,20 @@
-state: started
+state: done
 started: 2026-12-07 04:26 UTC
-heartbeat: 2026-12-07 04:26 UTC
+heartbeat: 2026-12-07 04:27 UTC
 by: eFNyHDNk
-outputs: (pending) findings in this file
+outputs: this file (findings); claude/us-element bbcc5f7c5: docs/lines/codecs.md's line (re-reviewed, no blocker). Read: claude/us-element 7a797e581 (the fix: 368ec3c00, 7a797e581; git diff 40c9c85c0 7a797e581, whose other files are other rows' commits 2b08fafe1, 2342baded, 10b8dd315). No merge, no PR, nothing in the product.
 ## Resume
-Claimed 2026-12-07 04:26 UTC. Reviewing git diff 40c9c85c0 7a797e581 on claude/us-element against RANGE-10BIT-COSTS-REVIEW's B1, m1-m4.
+Done 2026-12-07 04:27 UTC. Nothing to resume. PHONE-ROUND-PREP's need on this row is met (done, no blocker open).
+## Findings
+Checked against the raw rows (lab/element/rows/element-range-cost-2026-12-07/) and the AV1 specification. range_cost_summary.py at 7a797e581 reproduces summary.md byte for byte. Mutant: the tie rule weakened to "outside in 4 of 6" flips three verdicts (Chromium 8-bit limited paint, Firefox 10-bit decode and draw to "shown"), so the rule is what the verdicts rest on. Comment budget ok; scripts/check_links.py 0 unresolved. The fix's two commits touch only the page, us-element.md's line, the codecs line, the summary script and summary.md; no rows added or re-run (no new rounds, so no pre-registration owed).
+* B1 closed. One rule stated in §6.1 (shown = outside the A/A's paired range, same side, every round) and applied to every Chromium cell in §6.2's new table; each paired value matches summary.md. Derived, re-computed: copy +0.202 / 0.231 = +87 %, upload +0.028 / 0.073 = +38 %, sum +0.230 ms / 5.95 = +3.9 %; decode up to +0.506 / 2.525 = +20 %; the paired medians 0.202, 0.028, 0.189 right. us-element.md's line, the codecs line and the owner's paragraph restated, each with its Was.
+* m1 closed: readFrame (client/decode/av1-webcodecs.js at 7a797e581) runs neutral() over both chroma planes when "components === 1 && !seq.mono", and grey() checks "px[s] !== px[s + 1] || px[s] !== px[s + 2]" for every pixel; the page says the cell understates, labelled theory for the 10-bit direction.
+* m2 closed: §7.2's sentence verbatim against the specification's HTML (aomediacodec.github.io/av1-spec, fetched 2026-12-07 04:27 UTC): "When film_grain_params_present is equal to 0, decoders shall produce output frames that are identical in all respects and have the same output order as those produced by the decoding process specified herein."
+* m3 closed: commits 01694162b 02:45:08 (protocol), 2908a2f16 02:47:09 (rows), as the page now says.
+* m4 closed: rounds 4 and 5 run the orders of rounds 0 and 1 in both engines' rows (y8-full, y8-full-again, y10-limited, y8-limited; y8-full-again, y8-limited, y8-full, y10-limited).
+* n1 (minor, not a blocker): §6.4 and the codecs line say the decode is inside the A/A's spread "in three" rounds; by the rule it is four of six (+0.313 in round 1 is under the A/A's +0.343); §6.2's sentence ("in three of them by +0.003 to +0.065") is right as worded. Recorded in the codecs line; the verdict is unchanged.
+* n2 (nit): Firefox's 10-bit draw is outside the A/A in five rounds (four above, one below), the page says four. n3 (nit): summary.md prints Firefox's upload and paint as "not shown" from zero rows, where they were not measured (no WebGL2 on OffscreenCanvas, as §6.2 says). n4 (nit): §6.2's first table still bolds the 10-bit decode "6/6"; the paragraph below says the tables are unchanged and how to read them.
+Fixtures and limits: a reading review, the rows recomputed and the summary regenerated, nothing re-run. The row's fixtures: uscine_crc1 (one grey B-mode cine, 552 x 421, 21 frames, Q 8 G 8) and one synthetic lossless ramp; headless Chromium 158 and Firefox 155, software decode, SwiftShader, one shared 4-core container: times are that host's. No phone, GPU, Safari, colour or reader.
+## Result
+No blocker; the fix loop closes. B1 and m1-m4 are closed at their sources; one minor count (decode inside the A/A in four rounds, not three) and three nits recorded, none changing a verdict.
+For the owner: this check confirms the corrected note on the 10-bit TV-levels form. Measured on the cloud test machine, that form doubles each decoded frame's memory and makes copying and uploading the frame clearly slower, about 4 % of a frame's work; whether decoding itself is slower is not shown, because most runs differ by less than the same file differs from itself. The form's one benefit, every grey level kept, survives only where our own code reads the frame, where today's 8-bit full range is already exact. Nothing changes for you and no decision is asked: option (d) stays unfavoured, and the phone cell is what could change that.
