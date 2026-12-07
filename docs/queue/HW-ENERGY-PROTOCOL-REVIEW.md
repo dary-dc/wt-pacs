@@ -2,7 +2,7 @@ state: done
 started: 2026-12-07 17:16 UTC
 heartbeat: 2026-12-07 17:24 UTC
 by: PTCJqD6c
-outputs: findings in this file; the review's checks in docs/queue/HW-ENERGY-PROTOCOL-REVIEW/ (sweep_combined.py and its rows, sampler_latency.py and its rows); HW-ENERGY-PROTOCOL-FIX and -FIX-REVIEW appended to docs/queue-2026-12-05.md
+outputs: findings in this file; claude/hardware-table 0d0ee45e2 (docs/lines/codecs.md: the review and the owed fix); the review's checks in docs/queue/HW-ENERGY-PROTOCOL-REVIEW/ (sweep_combined.py and its rows, sampler_latency.py and its rows); HW-ENERGY-PROTOCOL-FIX and -FIX-REVIEW appended to docs/queue-2026-12-05.md
 ## Result
 
 Reviewed `claude/hardware-table` at `bff4f67a0`: `docs/decode/hardware.md` §24, `docs/decode/hardware-energy/`,
@@ -70,3 +70,6 @@ battery, that tells a difference of about 0.1 W or more. The design is sound and
 reads the battery has two faults to fix before the sitting: it prints two separate verdicts instead of the one rule written in
 advance, and it reads the battery a little slower than once a second, so on a slow wireless link it would throw away every
 block as having too few readings. Both are small fixes, queued as HW-ENERGY-PROTOCOL-FIX with a review after it.
+
+## Resume
+Done. Nothing left for this row; HW-ENERGY-PROTOCOL-FIX is due next (a session other than this one reviews it).
