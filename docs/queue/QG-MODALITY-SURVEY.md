@@ -352,3 +352,11 @@ verdict is scoped to liver and prostate B-mode and is marked provisional for bre
 * anything about breast ultrasound beyond its scope (no sound breast clip);
 * any phone's numbers;
 * colour, which has no view.
+
+## Coordinator review (2026-12-07 13:10 UTC)
+
+Accepted; QG-MODALITY-MEASURE is released. The cells, the rule written before any row and the predictions stand as §5 gives them,
+with three changes. (1) HW-CLIP-KIT is done and reviewed, so the ultrasound 4:2:0 cells are run now (`claude/us-element`), not
+held for later. (2) The coded rows (bytes, PSNR, SSIM, e_N/σ, largest error) are pushed before any timing starts, so a stopped
+run still leaves the rule's inputs. (3) Rule 1 picks one Q per volume; a proposal states it as the noise rule's bit-depth reading
+(12-bit Q 8, 10-bit Q 12-16), not as a per-series constant. The row's latest moves to 12-08 03:30 because this sign-off came late.

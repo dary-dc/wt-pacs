@@ -84,3 +84,8 @@ restrictive network; it is reasoning from published measurements, to be checked 
 
 ## Resume
 Claimed 2026-12-06 11:46 UTC. Done 2026-12-06 11:49 UTC: sources read, the release branch's deploy read, findings written. Nothing left.
+
+## Coordinator (2026-12-07 13:10 UTC)
+
+Its review is queued as UDP-PORT-REACH-REVIEW (`docs/queue-2026-12-05.md`). The build row waits for that review and for the
+release after V0, because the port change is a deploy change.
