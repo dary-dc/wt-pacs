@@ -142,7 +142,8 @@ function windowPass(frame, display, f) {
 /**
  * The image's box on the canvas, in device pixels, and the source coordinate at each corner:
  * centred, rounded down to a whole pixel, then panned; the display is the image turned clockwise, then flipped.
- * The quad reaches a pixel past the box; `kept` is the whole pixels whose centres the box holds, top and left edges in.
+ * The quad covers exactly the whole pixels whose centres the box holds, top and left edges in: its corners on whole pixels
+ * leave no centre on its edge for the rasteriser's tie rule. client/paint/README.md §How it paints
  */
 function placement(frame, view, width, height, dpr) {
   const v = { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false, ...view };
@@ -154,25 +155,23 @@ function placement(frame, view, width, height, dpr) {
   const s = (v.fit ? Math.min(width / dw, height / dh) : 1) * v.zoom;
   const x0 = Math.floor((width - s * dw) / 2) + v.panX * dpr;
   const y0 = Math.floor((height - s * dh) / 2) + v.panY * dpr;
-  const ex = 1 / (s * dw);
-  const ey = 1 / (s * dh);
-  // Corners in strip order: top-left, top-right, bottom-left, bottom-right of the display box, one pixel out.
-  const display = [[-ex, -ey], [1 + ex, -ey], [-ex, 1 + ey], [1 + ex, 1 + ey]];
-  const corner = display.map(([cx, cy]) => [((x0 + cx * s * dw) / width) * 2 - 1, 1 - ((y0 + cy * s * dh) / height) * 2]);
   const span = (o, n, size) => [Math.min(Math.max(Math.ceil(o - 0.5), 0), size), Math.min(Math.max(Math.ceil(o + n - 0.5), 0), size)];
   const [left, right] = span(x0, s * dw, width);
   const [top, bottom] = span(y0, s * dh, height);
+  const kept = [[left, top], [right, top], [left, bottom], [right, bottom]];
+  const corner = kept.map(([x, y]) => [(x / width) * 2 - 1, 1 - (y / height) * 2]);
+  const display = kept.map(([x, y]) => [(x - x0) / (s * dw), (y - y0) / (s * dh)]);
   // Image-space (u, v) in [0, 1] at a display corner: undo the flips, then the clockwise turn.
   const coord = display.map(([cx, cy]) => {
     const a = v.flipH ? 1 - cx : cx;
     const b = v.flipV ? 1 - cy : cy;
     return [[a, b], [b, 1 - a], [1 - a, 1 - b], [1 - b, a]][q];
   });
-  return { corner, coord, kept: { x: left, y: height - bottom, width: right - left, height: bottom - top } };
+  return { corner, coord };
 }
 
 function placePass(display, width, height, dpr) {
-  const { corner, coord, kept } = placement(cached.frame, display.view, width, height, dpr);
+  const { corner, coord } = placement(cached.frame, display.view, width, height, dpr);
   const { p, at } = program("place", VERT_QUAD, PLACE);
   gl.viewport(0, 0, width, height);
   gl.clearColor(0, 0, 0, 1);
@@ -183,11 +182,7 @@ function placePass(display, width, height, dpr) {
   gl.uniform1i(at("picture"), 0);
   gl.uniform2fv(at("corner"), corner.flat());
   gl.uniform2fv(at("coord"), coord.flat());
-  // A centre on the quad's edge is the rasteriser's to decide, unfixed by OpenGL ES: the scissor decides. client/paint/README.md §How it paints
-  gl.enable(gl.SCISSOR_TEST);
-  gl.scissor(kept.x, kept.y, kept.width, kept.height);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  gl.disable(gl.SCISSOR_TEST);
 }
 
 function readback(width, height) {

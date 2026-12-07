@@ -140,8 +140,8 @@ let placeOffset = 0;
     "MONOCHROME1 not inverted": { "voi.js": [['const flip = (photometric === "MONOCHROME1") !== Boolean(invert);', "const flip = Boolean(invert);"]] },
     "LINEAR and LINEAR_EXACT swapped": { "voi.js": [['if (fn === "LINEAR") {', 'if (fn === "LINEAR_EXACT_") {'], ['if (fn === "LINEAR_EXACT") {', 'if (fn === "LINEAR" || fn === "LINEAR_EXACT") {']] },
     "the −0.5 of LINEAR dropped": { "voi.js": [["(x - (c - 0.5)) / (w - 1)", "(x - c) / (w - 1)"]] },
-    "the scissor dropped": { "paint-worker.js": [["gl.enable(gl.SCISSOR_TEST);", ""]] },
-    "the quad not drawn past the box": { "paint-worker.js": [["const ex = 1 / (s * dw);", "const ex = 0;"], ["const ey = 1 / (s * dh);", "const ey = 0;"]] },
+    "the quad's corners on the box, not on whole pixels": { "paint-worker.js": [
+      ["const kept = [[left, top], [right, top], [left, bottom], [right, bottom]];", "const kept = [[x0, y0], [x0 + s * dw, y0], [x0, y0 + s * dh], [x0 + s * dw, y0 + s * dh]];"]] },
     "the kept pixels' bottom and right edges in, top and left out": { "paint-worker.js": [
       ["Math.ceil(o - 0.5)", "Math.floor(o + 0.5)"], ["Math.ceil(o + n - 0.5)", "Math.floor(o + n + 0.5)"]] },
   };
@@ -162,10 +162,10 @@ let placeOffset = 0;
       `${edgeCaught.length ? `; ${edgeCaught.length} edge cells, e.g. ${edgeCaught[0]}` : ""}` +
       `${fracMoved.length ? `; moves ${fracMoved.length} fractional cells, e.g. ${fracMoved[0]}` : ""}`);
   }
-  // The tie rule turned either way: the quad nudged across the centres (ES 3.0 snaps to at least 1/16 px); the scissor must decide.
+  // The vertex snapped up to 1/8 px either way (ES 3.0 snaps to at least 1/16 px): a whole-pixel edge stays half a pixel from every centre.
   for (const nudge of ["+ 1 / 8", "- 1 / 8"]) {
-    const corner = "1 - ((y0 + cy * s * dh) / height) * 2]";
-    const { edgeCaught } = outcome((await run(1, atOne.filter((c) => c.edge), { "paint-worker.js": [[corner, corner.replace("y0", `y0 ${nudge}`)]] })).out);
+    const corner = "1 - (y / height) * 2]";
+    const { edgeCaught } = outcome((await run(1, atOne.filter((c) => c.edge), { "paint-worker.js": [[corner, corner.replace("y /", `(y ${nudge}) /`)]] })).out);
     console.log(`the quad nudged ${nudge} px down: ${edgeCaught.length ? `${edgeCaught.length} edge cells wrong, e.g. ${edgeCaught[0]}` : "every edge cell holds"}`);
   }
   const LIMIT_MUTANTS = {
