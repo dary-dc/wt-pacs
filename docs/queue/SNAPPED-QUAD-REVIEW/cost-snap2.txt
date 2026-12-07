@@ -1,0 +1,3 @@
+SwiftShader; worker ms (message to the draw executed, settled by the read), median [min–max] of 100 interleaved rounds
+512² pan               parent 0.11 [0.08–0.32]  scissor 0.11 [0.08–1.26]  paired scissor − parent, median 0.000 [IQR -0.020 to 0.030], scissor slower in 49/100
+4096×3072 new frame    parent 165.13 [24.99–204.14]  scissor 138.64 [23.91–233.03]  paired scissor − parent, median -39.548 [IQR -139.380 to 127.865], scissor slower in 42/100
