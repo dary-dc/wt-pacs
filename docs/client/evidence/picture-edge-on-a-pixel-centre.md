@@ -91,7 +91,7 @@ same in y, whole numbers; the texture coordinate at each corner comes from the s
 tie of §3.6.1 needs a centre on an edge, and a whole-pixel edge is half a pixel from every centre; §Table 6.28's
 snapping moves a vertex by at most 1/16 px, and a whole number is already on any sub-pixel grid, so nothing moves.
 
-**The rule, written before any row** (`docs/queue/SNAPPED-QUAD.md` on the work ledger): it replaces the scissor only if
+**The rule, written before any row** (pre-registered on the work ledger, 2026-12-07 13:21 UTC): it replaces the scissor only if
 every exact and edge cell passes at DPR 1 and 2 in two runs; the quad's corners put back on the box, the kept pixels'
 rounding turned, and the 1/512 px move are each caught, and a 1/8 px nudge either way leaves every edge cell right;
 and a place-only paint is not slower than the scissor beyond the A/A. The fractional cells are reported.
