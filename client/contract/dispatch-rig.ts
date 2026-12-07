@@ -1798,17 +1798,16 @@ async function aDownloaderThatNeverAnswersIsEndedAnyway(DownloaderClient: Downlo
   await settle();
   await fake.block(8000);
   const t0 = performance.now();
+  const unblocked = t0 + 8000;
   c.close();
   const reason = await Promise.race([asked, settle(6000).then(() => "still waiting")]);
   const ms = Math.round(performance.now() - t0);
   // Generous under load: the claim is "at the deadline, not at FRAME_TIMEOUT_MS", and 15 s still fails it.
   check(/closed by the consumer/.test(reason) && ms < 5000, `close: an ask outstanding on a wedged downloader is named at the deadline (${reason}, ${ms} ms)`);
-  // Chromium ends a worker busy in script 2 s after `terminate()`; the block outlasts both.
-  const gone = await until(async () => {
-    const a = await fake.alive();
-    return a.downloader + a.decoder === 0;
-  }, 4000);
-  check(gone, `close: and the wedged downloader and its decoders are ended (${JSON.stringify(await fake.alive())})`);
+  // A wedged worker cannot answer a ping, ended or not: ask once its block is over.
+  await settle(Math.max(0, unblocked - performance.now()) + 500);
+  const left = await fake.alive();
+  check(left.downloader + left.decoder === 0, `close: and the wedged downloader and its decoders are ended (${JSON.stringify(left)})`);
 }
 
 /**
