@@ -36,4 +36,19 @@ Verified: by reading the three code sites above (static trace, inputs: a certifi
 no openssl here. Fix direction for the coordinator: start the static host first, or run
 `./server/scripts/gen_dev_cert.sh --if-needed` before Terminal 1.
 
-heartbeat: 2026-12-07 23:42 UTC
+### F2 (minor, front door) — §The viewer on an Android phone, steps 3 and 3b: every session refused 403 by the origin check
+
+`README.md` §The viewer on an Android phone, step 3 (and 3b) has the phone load the page through `adb reverse` at
+`http://127.0.0.1:8765` (step 4) while `target/phone-transport.json` makes it dial `https://$LAPTOP_IP:4433/`, and
+starts `target/release/series-server` with no `--allow-origin`. With an empty list the server admits a page only when
+its `Origin` host is the host dialled (`server/src/transport/origin.rs`, `Origins::new(&[])`; the test
+`by_default_a_page_on_the_dialled_host_is_admitted` refuses `http://localhost:8765` dialling `127.0.0.1:4433`, the same
+shape). Inputs: `Origin: http://127.0.0.1:8765`, authority `192.168.42.x:4433` -> refused, 403; the status line stays
+at `received 0`, and the step-4 troubleshooting (tcpdump: "packets but no session, the firewall or the server")
+points away from the cause. ENDPOINT-ORIGIN-FIX fixed this for `scripts/demo-pair.sh:35-36` (lists the page's
+origins whenever `DIAL` differs from `BIND`) and §Demo's phone block, which goes through it; the hand-run steps 3/3b,
+which do not go through it, were left as before. Verified: static trace against the admit rule and its own test
+table; not run on a phone. Fix direction: `--allow-origin http://127.0.0.1:8765 --allow-origin http://localhost:8765`
+on each server line of steps 3 and 3b, or point the section at `DIAL=$LAPTOP_IP scripts/demo-pair.sh`.
+
+heartbeat: 2026-12-07 23:45 UTC, F2 written; reading on
