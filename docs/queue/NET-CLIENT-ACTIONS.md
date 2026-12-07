@@ -1,7 +1,10 @@
 state: started
-started: 2026-12-07 16:17 UTC
-heartbeat: 2026-12-07 16:17 UTC
-by: VJ5mz1t1
-outputs: claude/lab-host, its own page docs/design/actions-client.md (LAB-HOST-DESIGN writes lab-host.md beside it)
+started: 2026-12-07 16:16 UTC
+heartbeat: 2026-12-07 16:16 UTC
+by: 814rmZG3
+outputs: its own page docs/design/net-client-actions.md on claude/net-client-actions (from claude/release-v0), to be pushed; folded into docs/design/lab-host.md by whoever lands second
 ## Resume
-Claimed 2026-12-07 16:17 UTC. Plan: quote GitHub's docs on hosted runners (network, IP ranges, regions, public-repo minutes and concurrency), Chromium's WebTransport headless; read client/viewer/check.mjs and the page-open timing in lab/; write the page with one workflow design; a one-off probe only if the sources leave UDP reachability open.
+Claimed 2026-12-07 16:16 UTC. LAB-HOST-DESIGN is running (claude/lab-host not yet pushed), so this row writes its own page, as its output allows.
+Plan: open and quote GitHub's docs on hosted runners (network, IP ranges, regions, UDP), Actions billing and concurrency for public
+repositories, Chromium headless WebTransport; read client/viewer/check.mjs and the page-open timing on claude/release-v0; write
+the page with one workflow design and what it can never claim. Nothing built or run.
