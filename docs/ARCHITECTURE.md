@@ -1625,7 +1625,11 @@ not pinned to a commit) `DedicatedWebTransportHttp3Client` observes no network c
 socket once, never re-binding it; the migration code (`MigrateNetworkImmediately`,
 `OnNetworkMadeDefault`, …) is in `QuicChromiumClientSession`, driven by `QuicSessionPool` over pooled
 HTTP/3 sessions, which WebTransport is not. Absence of a code path, not a device result: **no phone has
-been tried**, and WebKit's QUIC is not readable from source.
+been tried**, and WebKit's QUIC is not readable from source. *Added 2026-12-06* (
+[`transport/evidence/connection-migration.md`](transport/evidence/connection-migration.md)): the text is now pinned at
+`159.0.8154.59`, and the documents agree. Chrome's platform-status entry says WebTransport "does not use cookies, HTTP
+authentication or socket pooling"; no Chromium, Mozilla or WebKit document says a WebTransport session migrates or does
+not; the IETF draft (-17) and the W3C draft do not mention migration, and QUIC (RFC 9000 §9) allows it.
 
 **The server half.** Per-core endpoints drop a rebound session in silence — **12 of 16 rebinds killed
 it at four endpoints, 0 of 6 at one**, the `(W−1)/W` the hash predicts, with **no stateless reset**

@@ -16,6 +16,17 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **The handover cell** (MIGRATION-PHONE-CELL, 2026-12-07, `claude/migration-official`, PR 507's branch): does a
+  WebTransport session move or die when the phone leaves Wi-Fi; the protocol, `lab/session-survival/handover.py` and
+  its dry run in [`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §5.
+  Owed: the phone run (local: the phone and a host), on PHONE-ROUND-PREP's card. Found on the way: at a
+  reading pace the downloader's 3 s stall never fires (§5, *A finding on the way*), not queued. Reviewed
+  (MIGRATION-PHONE-CELL-REVIEW: two blockers); fixed 2026-12-07 (MIGRATION-PHONE-CELL-FIX: an outcome a switch, one
+  arm, the clocks named, the dry run rerun `moved` then `died`); re-reviewed (-FIX-REVIEW: B3, a fast move lost to
+  clock skew); fixed 2026-12-07 (-FIX-2: a move's span 2 s earlier, unclaimed moves printed, four test cases); re-reviewed
+  (-FIX-2-REVIEW: B3 closed, no blocker; owed, no blocker: the re-dial-over-move test's move at 4 000 now falls in the
+  return's span, so nothing tests that a re-dial beats a move at one switch; 3 800 restores it).
+
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);

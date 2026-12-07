@@ -14,6 +14,8 @@ const SURVIVAL = { today: false, built: undefined, quick: { stallMs: 1000 } };
 const FILL = Number(q.get("fill") || 80);
 /** `asks=K` asks for frames 0..K-1 at once instead of filling: each settles its own promise. */
 const ASKS = Number(q.get("asks") || 0);
+/** `pace=MS` asks for frame 0..fill-1 one every MS ms, a reader stepping through: the session is busy across a handover. */
+const PACE = Number(q.get("pace") || 0);
 /** `recycle=N` swaps the session before N bytes; `sha=1` hashes every frame once the fill is done. */
 const RECYCLE = Number(q.get("recycle") || 0) || undefined;
 const SHA = q.get("sha") === "1";
@@ -78,7 +80,20 @@ client = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
   },
 });
 globalThis.__wtpacsReady = true;
-if (ASKS) {
+if (PACE) {
+  log(`variant ${variant}, one ask every ${PACE} ms for ${FILL} frames`);
+  issuedAt = at();
+  let settled = 0;
+  const settle = () => { settled += 1; globalThis.__wtpacsFrames = frames.length; if (settled === FILL) finish(); };
+  for (let i = 0; i < FILL; i++) {
+    const askedAt = at();
+    client.requestFrame(i).then(
+      () => { frames.push({ i, at: at(), askedAt }); settle(); },
+      (e) => { failures.push({ i, at: at(), askedAt, reason: String(e.message) }); settle(); },
+    );
+    await new Promise((r) => setTimeout(r, PACE));
+  }
+} else if (ASKS) {
   log(`variant ${variant}, asking for ${ASKS} frames at once`);
   const t0 = at();
   issuedAt = t0;
