@@ -1536,7 +1536,9 @@ arithmetic; `hwdbt_log.py` attributes the device log's decoder names to runs.
   a run. Kinds: **latency** (one slice in flight: each `decode()` to its `output` timed, then the frame's `draw` timed, then
   for the software frame its luma checked against dav1d's; slice 0's output kept apart as the decoder's first), **fill1** and
   **fill3** (all 50 slices queued at once on one decoder, or dealt in turn over three; frames closed at `output`; slices a
-  second from the first `decode()` to the last `output`). Before any timed run each size is decoded and drawn once from each
+  second from the first `decode()` to the last `output`; *corrected 2026-12-07*: a fill is **decode only**, its frames never
+  drawn, so a hardware frame's wait for its surface, paid at first use (§22 step 9), is outside it and read from the latency
+  runs' `draw`). Before any timed run each size is decoded and drawn once from each
   arm (texture and context made).
 * **Each latency run's depth read**, after slice 25's timed draw: the texture read back as floats (× 1 023), its distinct
   levels and its |Δ| against the exact slice and the view's luma (bins: rounds to the same code, one off, more; the largest;
@@ -1544,7 +1546,10 @@ arithmetic; `hwdbt_log.py` attributes the device log's decoder names to runs.
   applied to the exact slice: `wide` (centre 512, width 1 024) and `narrow` (width 64 at the median of the exact slice's samples above 0, the tissue's; the background is 0), their
   distinct greys against the exact slice's.
 * **Checks**: every software slice's luma against dav1d's XXH3-64 (a mismatch voids the run); each row's `format` per run;
-  the device log per run (`hwdbt_log.py`: decoder names whose epoch time falls inside a run, both clocks the phone's).
+  the device log per run (`hwdbt_log.py`: a line belongs to the run whose [start, end) holds its epoch time, both clocks the
+  phone's, and the run's decoder is the name on most of its lines; *corrected 2026-12-07*: it read inclusive bounds and every
+  name, so a line on a shared bound, or a release logged after `close()`, named two runs or the next one, and two rows files
+  were read as rows and log; `hwdbt_log_test.py` holds both on a synthetic log).
 * **Reading**: per arm and size the median and quartiles of `output`, `draw` and the first decode, and of each fill; per
   round, hardware minus software (each arm's two runs averaged), its median and its range over the 8 rounds. A prediction is
   **held** when the range over rounds lies inside its band, **refuted** when it lies wholly past its bound, **undecided**
@@ -1560,11 +1565,12 @@ arithmetic; `hwdbt_log.py` attributes the device log's decoder names to runs.
   # the runner page opens and sets the cookie; touch nothing on it, then:
   adb shell am start -a android.intent.action.VIEW -d "http://localhost:8765/lab/devices/hwdbt.html?rounds=8" com.android.chrome
   # wait for "done" on the page (theory: 15-30 min), then:
-  adb logcat -v epoch -d > /tmp/hwdbt/logcat.txt && python3 lab/devices/hwdbt_log.py /tmp/hwdbt/rows/rows-*.jsonl /tmp/hwdbt/logcat.txt
+  adb logcat -v epoch -d > /tmp/hwdbt/logcat.txt && python3 lab/devices/hwdbt_log.py /tmp/hwdbt/rows/*.jsonl /tmp/hwdbt/logcat.txt
   adb shell dumpsys battery | grep temperature; adb reverse --remove tcp:8765
   ```
 
-  The rows land in `/tmp/hwdbt/rows/rows-DATE.jsonl`: a `start` row, one `round` row a round, and the `summary`. If the
+  The rows land in `/tmp/hwdbt/rows/rows-DATE.jsonl` (two files if the date turns during the run; the tool reads every rows
+  file given before the log): a `start` row, one `round` row a round, and the `summary`. If the
   logcat buffer is too small for the run, `adb logcat -G 16M` before `adb logcat -c`.
 * **What it decides**: whether the hardware view is fast enough at the view's size, and deep enough in our window, to build
   as the DBT view's path on the phones that take it, with software kept as every phone's fallback. The build is the owner's
@@ -1590,8 +1596,9 @@ like; it says nothing about a phone or a hardware decoder.
   distinct levels in the `RGBA16F` texture, `crop` 160 (its tissue spans fewer); against the view's luma 74 % and 52 % round to
   the same code, at most 2.19 codes off: the 8-bit path §21.1 names for software frames. The `narrow` window (width 64 at 368
   and 381) showed **18 and 17 greys** where the exact slice shows 64: about a quarter, as §20.3 derives for 8 bits.
-* **Three runs at three rates.** `fill3` is 2.7–2.8 × `fill1` on four cores; `output` alone (84 ms at `full`) is faster than one
-  decoder's fill rate implies (1 000 / 11.2 = 89 ms): one slice in flight lets dav1d's threads all work on it (D).
+* **Two rates and a latency, read apart.** `fill3` is 2.7–2.8 × `fill1` on four cores (M). The `full` latency run's `output`
+  is 84 ms a slice and its `fill1` 11.2 slices a second (M), two facts; *corrected 2026-12-07*: this line divided the rate into
+  a latency ("1 000 / 11.2 = 89 ms") a page after §23.2 says the two are never divided.
 
 **The mutants**, each an arm interleaved A B B A with the unmutated arm in the same page (`hwdbt.test.mjs`, 3 rounds):
 
