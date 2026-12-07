@@ -7,7 +7,7 @@ how long does the reader wait. docs/transport/evidence/connection-migration.md Â
   handover.py summary rows.jsonl path-rows.jsonl
 
 `run` drives Chrome on the phone over adb; `summary` joins its rows with the server's path rows
-(WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one verdict line a round.
+(WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one line a round, an outcome a switch.
 """
 import argparse
 import json
@@ -71,33 +71,42 @@ def run(a):
 
 
 def verdict(row, path_rows):
-    """One round's outcome over the sessions it opened (a dead one's server half outlives its round by the idle
-    timeout): `moved` (a session's address changed at the server, no re-dial), `died` (re-dialled),
-    `kept` (one address, no re-dial: the switch did not reach the session), or `void`."""
+    """A round's outcome at each switch, over the sessions the round opened (a dead one's server half outlives its round
+    by the idle timeout): `moved` (a session's address changed at the server, no re-dial), `died` (re-dialled),
+    `kept` (neither: the switch did not reach the session); `void` for the whole round."""
     res = row["result"]
     if res is None or row["network"] not in (None, "wifi"):
-        return {"outcome": "void", "why": "not done" if res is None else f"started on {row['network']}"}
+        return {"outcomes": ["void"], "why": "not done" if res is None else f"started on {row['network']}"}
     first = {}
     for p in path_rows:
         first[p["session_id"]] = min(first.get(p["session_id"], p["unix_ms"]), p["unix_ms"])
-    remotes = {}
-    for p in path_rows:
+    seen = {}
+    for p in sorted(path_rows, key=lambda p: p["unix_ms"]):
         if row["began"] <= first[p["session_id"]] <= row["ended"] and p["unix_ms"] <= row["ended"]:
-            remotes.setdefault(p["session_id"], set()).add(p["remote"])
-    moved = sorted(s for s, r in remotes.items() if len(r) > 1)
-    redials = len(res["resumedAt"])
-    switch = row["switches"][0]["at"]
-    before = [f["at"] - f["askedAt"] for f in res["frames"] if f["askedAt"] < switch - IN_FLIGHT_MS]
-    after = [f["at"] - f["askedAt"] for f in res["frames"] if f["askedAt"] >= switch - IN_FLIGHT_MS]
-    outcome = "died" if redials else "moved" if moved else "kept"
+            seen.setdefault(p["session_id"], []).append(p)
+    changes = [(b["unix_ms"], s) for s, r in seen.items() for a, b in zip(r, r[1:]) if a["remote"] != b["remote"]]
+    at = [s["at"] for s in row["switches"]]
+    ends = at[1:] + [float("inf")]
+    switches = []
+    for s, start, end in zip(row["switches"], at, ends):
+        redials = sum(start <= t < end for t in res["resumedAt"])
+        moved = sorted({sid for t, sid in changes if start <= t < end})
+        waits = [f["at"] - f["askedAt"] for f in res["frames"]
+                 if start - IN_FLIGHT_MS <= f["askedAt"] < end - IN_FLIGHT_MS]
+        switches.append({
+            "to": s["to"],
+            "outcome": "died" if redials else "moved" if moved else "kept",
+            "moved_sessions": moved,
+            "redials": redials,
+            "longest_wait_ms": round(max(waits)) if waits else None,
+        })
+    before = [f["at"] - f["askedAt"] for f in res["frames"] if f["askedAt"] < at[0] - IN_FLIGHT_MS]
     return {
-        "outcome": outcome,
-        "sessions": len(remotes),
-        "moved_sessions": moved,
-        "redials": redials,
+        "outcomes": [s["outcome"] for s in switches],
+        "sessions": len(seen),
         "failed": len(res["failures"]),
         "wait_before_ms": round(statistics.median(before)) if before else None,
-        "longest_wait_ms": round(max(after)) if after else None,
+        "switches": switches,
     }
 
 
