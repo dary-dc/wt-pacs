@@ -1,0 +1,197 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>element range cost</title>
+<video id="v" muted playsinline></video>
+<script type="module">
+// docs/video-containers/evidence/element-colour-match.md §6: what each grey range and depth costs a frame, and what each engine shows of every level.
+const RATE = 32;
+const video = document.getElementById("v");
+const bytes = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer());
+const now = () => performance.now();
+
+function units(obu) {
+  const out = [];
+  let at = 0, start = 0;
+  while (at < obu.length) {
+    const header = obu[at], type = (header >> 3) & 15, ext = (header >> 2) & 1;
+    let p = at + 1 + ext, size = 0, shift = 0, b;
+    do { b = obu[p++]; size |= (b & 127) << shift; shift += 7; } while (b & 128);
+    if (type === 2 && at > start) { out.push(obu.subarray(start, at)); start = at; }
+    at = p + size;
+  }
+  out.push(obu.subarray(start));
+  return out;
+}
+
+async function decodeAll(set, spec, accel) {
+  const codec = `av01.0.04M.${spec.bits === 8 ? "08" : "10"}`;
+  const config = { codec, codedWidth: set.width, codedHeight: set.height, description: await bytes(`/data/${set.set}/${spec.coded}.av1c`) };
+  if (accel) config.hardwareAcceleration = accel;
+  if (!(await VideoDecoder.isConfigSupported(config)).supported) throw new Error("config not supported");
+  const chunks = units(await bytes(`/data/${set.set}/${spec.coded}.obu`));
+  const frames = [];
+  let error = null;
+  const decoder = new VideoDecoder({ output: (f) => frames.push(f), error: (e) => { error = e; } });
+  decoder.configure(config);
+  const t0 = now();
+  chunks.forEach((data, k) => decoder.decode(new EncodedVideoChunk({ type: k % 8 ? "delta" : "key", timestamp: k * 31250, data })));
+  await decoder.flush().catch((e) => { error ??= e; });
+  const ms = now() - t0;
+  decoder.close();
+  if (error) throw new Error(`decode: ${error.message ?? error}`);
+  return { frames, ms };
+}
+
+// The product's read-back (client/decode/av1-webcodecs.js readFrame): the planes as they come, or G of an RGB frame.
+async function readBack(f) {
+  const size = f.allocationSize();
+  const buf = new ArrayBuffer(size);
+  const layout = await f.copyTo(buf);
+  const { width: w, height: h } = f.visibleRect;
+  if (f.format === "RGBX" || f.format === "BGRX") {
+    const px = new Uint8Array(buf), y = new Uint8Array(w * h), { offset, stride } = layout[0];
+    for (let r = 0, o = 0; r < h; r++) for (let s = offset + r * stride + 1, x = 0; x < w; x++, s += 4) y[o++] = px[s];
+    return { size, bits: 8, y, stride: w };
+  }
+  const wide = f.format.endsWith("P10");
+  const { offset, stride } = layout[0];
+  const y = new (wide ? Uint16Array : Uint8Array)(buf, offset, (stride * (h - 1) + w * (wide ? 2 : 1)) >> (wide ? 1 : 0));
+  return { size, bits: wide ? 10 : 8, y, stride: stride >> (wide ? 1 : 0) };
+}
+
+// The painter's shape (client/paint/paint-worker.js): an integer texture, a table indexed by code, one quad.
+function painter(w, h) {
+  const canvas = new OffscreenCanvas(w, h), gl = canvas.getContext("webgl2");
+  if (!gl) return null;
+  const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, `#version 300 es
+    void main() { vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0; gl_Position = vec4(p, 0, 1); }`));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `#version 300 es
+    precision highp float; precision highp usampler2D;
+    uniform usampler2D frame; uniform sampler2D table; out vec4 o;
+    void main() { uint c = texelFetch(frame, ivec2(gl_FragCoord.xy), 0).r;
+      float v = texelFetch(table, ivec2(int(c & 255u), int(c >> 8)), 0).r; o = vec4(v, v, v, 1); }`));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const frameTex = gl.createTexture(), tableTex = gl.createTexture();
+  const bind = (unit, tex, name) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.uniform1i(gl.getUniformLocation(prog, name), unit); };
+  bind(1, tableTex, "table");
+  bind(0, frameTex, "frame");
+  const px = new Uint8Array(4);
+  let tableBits = 0;
+  return {
+    upload(read) {
+      if (read.bits !== tableBits) {
+        const n = read.bits > 8 ? 65536 : 256, t = new Uint8Array(n);
+        for (let c = 0; c < n; c++) t[c] = Math.min(255, c);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, n / 256, 0, gl.RED, gl.UNSIGNED_BYTE, t);
+        gl.activeTexture(gl.TEXTURE0);
+        tableBits = read.bits;
+      }
+      gl.pixelStorei(gl.UNPACK_ROW_LENGTH, read.stride);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      const wide = read.bits > 8;
+      gl.texImage2D(gl.TEXTURE_2D, 0, wide ? gl.R16UI : gl.R8UI, w, h, 0, gl.RED_INTEGER, wide ? gl.UNSIGNED_SHORT : gl.UNSIGNED_BYTE, read.y);
+      gl.finish();
+    },
+    paint() {
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    },
+  };
+}
+
+globalThis.cost = async (form, reps, accel) => {
+  const set = await (await fetch("/data/uscine_crc1/set.json")).json();
+  const spec = set.forms[form];
+  const gl = painter(set.width, set.height);
+  const ctx = new OffscreenCanvas(set.width, set.height).getContext("2d", { willReadFrequently: true });
+  const rows = [];
+  for (let rep = 0; rep < reps; rep++) {
+    const { frames, ms } = await decodeAll(set, spec, accel);
+    const sum = { decode: ms, copy: 0, upload: 0, paint: 0, draw: 0 };
+    let format = null, allocation = null;
+    for (const f of frames) {
+      format ??= f.format;
+      allocation ??= f.allocationSize();
+      let t = now();
+      const read = await readBack(f);
+      sum.copy += now() - t;
+      if (gl) {
+        t = now(); gl.upload(read); sum.upload += now() - t;
+        t = now(); gl.paint(); sum.paint += now() - t;
+      }
+      t = now();
+      ctx.drawImage(f, 0, 0);
+      ctx.getImageData(0, 0, 1, 1);
+      sum.draw += now() - t;
+      f.close();
+    }
+    const n = frames.length;
+    rows.push({ rep, frames: n, format, allocation, gl: !!gl,
+      ...Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, +(v / n).toFixed(4)])) });
+  }
+  return { form, accel, isolated: crossOriginIsolated, rows };
+};
+
+// Each level's cell, read at its centre: what a path shows for it.
+function levels(set, get) {
+  const [cw, ch] = set.cell;
+  return Array.from({ length: 256 }, (_, l) => get((l % 16) * cw + (cw >> 1), (l >> 4) * ch + (ch >> 1)));
+}
+const exact = (bits, rng) => {
+  const [lo, span] = { "8 full": [0, 255], "8 limited": [16, 219], "10 limited": [64, 876] }[`${bits} ${rng}`];
+  return (c) => Math.min(255, Math.max(0, Math.floor((c - lo) * 255 / span + 0.5)));
+};
+const report = (shown) => ({ off: shown.flatMap((v, l) => (v === l ? [] : [[l, v]])), distinct: new Set(shown).size });
+
+globalThis.ramp = async (form, path, accel) => {
+  const set = await (await fetch("/data/ramp/set.json")).json();
+  const spec = set.forms[form];
+  const { width: w, height: h } = set;
+  const ctx = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true });
+  const rgba = () => { const d = ctx.getImageData(0, 0, w, h).data; return (x, y) => d[(y * w + x) * 4 + 1]; };
+  try {
+    if (path === "element") {
+      const source = new MediaSource();
+      video.src = URL.createObjectURL(source);
+      await new Promise((r) => source.addEventListener("sourceopen", r, { once: true }));
+      const buffer = source.addSourceBuffer(`video/mp4; codecs="av01.0.04M.${spec.bits === 8 ? "08" : "10"}"`);
+      buffer.appendBuffer(await bytes(`/data/ramp/${form}.mp4`));
+      await new Promise((r) => { buffer.onupdateend = r; });
+      source.endOfStream();
+      const seeked = new Promise((r) => video.addEventListener("seeked", r, { once: true }));
+      video.currentTime = 0.5 / RATE;
+      await seeked;
+      await new Promise((r) => { const t = setTimeout(r, 1000); video.requestVideoFrameCallback(() => { clearTimeout(t); r(); }); });
+      ctx.drawImage(video, 0, 0, w, h);
+      return { form, path, ...report(levels(set, rgba())) };
+    }
+    const { frames } = await decodeAll(set, spec, accel);
+    const f = frames[0];
+    const format = f.format;
+    let shown;
+    if (path === "planes") {
+      const read = await readBack(f);
+      const toLevel = read.bits === 8 && (format === "RGBX" || format === "BGRX") ? (c) => c : exact(spec.bits, spec.range);
+      shown = levels(set, (x, y) => toLevel(read.y[y * read.stride + x]));
+    } else if (path === "draw") {
+      ctx.drawImage(f, 0, 0);
+      shown = levels(set, rgba());
+    } else {
+      const px = new Uint8Array(w * h * 4);
+      await f.copyTo(px, { format: "RGBA", colorSpace: "srgb" });
+      shown = levels(set, (x, y) => px[(y * w + x) * 4 + 1]);
+    }
+    frames.forEach((g) => g.close());
+    return { form, path, accel, format, ...report(shown) };
+  } catch (e) {
+    return { form, path, accel, error: String(e.message ?? e) };
+  }
+};
+globalThis.ready = true;
+</script>

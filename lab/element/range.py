@@ -72,10 +72,10 @@ def with_colr(b, full):
     return b
 
 
-def encode(frames, bits, rng, described, base):
+def encode(frames, bits, rng, described, base, crf=8):
     signal = ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"] if described else []
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "yuv4mpegpipe", "-i", "-", "-c:v", "libaom-av1",
-                    "-cpu-used", "6", "-crf", "8", "-b:v", "0", "-lag-in-frames", "0", "-auto-alt-ref", "0",
+                    "-cpu-used", "6", "-crf", str(crf), "-b:v", "0", "-lag-in-frames", "0", "-auto-alt-ref", "0",
                     "-aq-mode", "0", "-denoise-noise-level", "0", "-threads", "4", "-g", str(GROUP),
                     "-keyint_min", str(GROUP), "-pix_fmt", "yuv420p" if bits == 8 else "yuv420p10le",
                     "-color_range", "pc" if rng == "full" else "tv", *signal, "-video_track_timescale", "16384",

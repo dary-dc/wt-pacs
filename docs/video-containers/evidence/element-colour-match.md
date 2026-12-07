@@ -402,3 +402,54 @@ new option you asked about, 10-bit TV levels, has room for every level, so nothi
 extra signalling, it costs about 3 % more bytes than today's 8-bit full range, and it needs a phone check, because Safari without
 an AV1 chip will not play 10-bit and each phone's decoder may behave differently. So the choice in §4 gains a fourth option, (d)
 10-bit limited range, no merged levels, right in both desktop engines, +3.3 % bytes, Safari's software path excluded.
+
+## 6. What the 10-bit limited form costs beside its bytes (2026-12-07)
+
+The question: besides ~3 % more bytes (§5.4), what does the 10-bit limited form of an 8-bit source cost a frame against
+8-bit limited and 8-bit full: decode time, memory a decoded frame, the read-back copy, the texture upload and the paint; and does a
+10-bit frame brought to 8 bits return the 256 source levels exact. Labels as §1.
+
+### 6.1 Protocol (pre-registered 2026-12-07 02:55 UTC, before the runs, by the queue row that runs them)
+
+**Fixtures.** The cost cells: `uscine_crc1` (§5.2's forms by `lab/element/range.py`, byte-identical to §5's, rebuilt here:
+515 417, 475 277 and 532 403 bytes of MP4) in three codings, all with the colour description and no `colr`: **8-bit full**,
+**8-bit limited**, **10-bit limited**; Q 8, G 8, 21 frames, 552 × 421. The level cells: `lab/element/ramp.py`'s **ramp**, every
+8-bit level once in a 16 × 16 grid of 34 × 26 cells at 552 × 421, two frames, coded **without loss** (libaom `crf 0`, each
+checked bit-exact against the codes by libdav1d before use) in the same three codings, so what a path shows is its conversion
+alone, the coding taken out. Limits: one grey cine; one synthetic ramp; nothing breast; nothing colour.
+
+**Paths a frame takes** (`lab/element/range_cost.html`), each timed around itself with `performance.now()` in a
+cross-origin-isolated page (fine timers in both engines):
+
+* **decode**: WebCodecs, the browser's default hint (software here), the 21 frames sent at once and flushed; the wall time over 21.
+* **copy**: the product's read-back (`client/decode/av1-webcodecs.js` `readFrame`): `copyTo` of the frame's own planes into a
+  buffer of `allocationSize()`, and, for a frame handed back as RGB (Firefox), the G byte gathered as the product does.
+* **upload**: the luma plane to an integer texture as the painter does (`R8UI`, or `R16UI` above 8 bits), then `finish`.
+* **paint**: one quad through a code-indexed table (256 entries, or 65 536 above 8 bits, as `voi.js`), read back one pixel.
+* **draw**: the browser's own conversion, `drawImage` of the `VideoFrame` on a 2D canvas, one pixel read back (the browser-drawn paths).
+* **memory**: the frame's `allocationSize()` and its format.
+
+**Order and runs.** Per browser, 6 rounds; each round opens four units in a Williams order (`lab/order.mjs`): 8-bit full,
+**8-bit full again** (the A/A: the same file under a second name), 8-bit limited, 10-bit limited; each unit a fresh page, one
+decode of the clip discarded as warm-up, then 4 decodes of the clip, each frame through every path. Per unit the mean per frame of
+each path; the verdict on per-round medians, a difference smaller than the A/A's spread is called a tie. The level cells, after:
+each ramp form through four paths (element seek with `drawImage` of the video; WebCodecs planes through the exact table
+`round((code − lo) × 255 / span)`; WebCodecs `drawImage`; WebCodecs `copyTo` RGBA), two rounds in a Williams order, an A/A.
+Measured per path: which levels show off and how many distinct levels are left.
+
+**Expected (theory).** Decode: AV1 decoders keep 10-bit samples in 16-bit words, so 10-bit work roughly doubles the memory
+traffic; dav1d has separate 8- and 16-bit-per-pixel code paths, so somewhat slower at 10 bits, not twice. Memory, copy, upload:
+twice the bytes at 10 bits (two bytes a sample). Paint: the same quad, a larger table read once per window. Levels:
+`64 + s × 876 / 255` maps 256 levels to 256 codes whose rounding error is at most half a code, 255 / 1 752 ≈ 0.146 of a level,
+so a conversion that rounds `(code − 64) × 255 / 876` returns every level exact (**derived**, `lab/element/ramp.py`'s own check);
+a conversion with a rounded matrix coefficient, a truncation or an 8-bit intermediate does not (§5.2 saw single levels one dark).
+
+**Where the host saturates.** One browser at a time on a 4-core container; the decoder's threads share the cores with the page and
+the test driver, so decode times are this host's, not a phone's; WebGL is software (SwiftShader in Chromium), so upload and paint
+times say nothing of a GPU. A one-round smoke run in Chromium checked the page before this protocol was written; its rows are not
+used.
+
+**The phone's command** (written, not run): `adb reverse tcp:8723 tcp:8723`, then `PORT=8723 ACCEL=prefer-hardware,prefer-software
+NODE_PATH=$(npm root -g) node lab/element/range_cost.mjs FORMS ROWS 4 android` after `python range.py DATA FORMS` and
+`python ramp.py FORMS` (`lab/element/README.md`). It answers what headless cannot: the hardware decoder's time and format at 10 bits,
+and whether its frames come back as planes or as an opaque texture.
