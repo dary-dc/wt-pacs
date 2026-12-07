@@ -1,0 +1,51 @@
+ok: a host that keeps reports asks, once the first picture is up
+ok: the toggle waits for the choice
+ok: unchosen, a visit sends nothing: 0 lines
+ok: unchosen, the next visit asks again
+ok: chosen: the question goes, the toggle shows send on
+ok: pressed after the fill, its send goes at the press, the page still visible: 1 lines
+ok: and once more on leaving: 2 lines
+ok: the line is its time and the report: at,report
+ok: the report counts the visit: {"received":24,"exact":24,"inexact":0,"unchecked":0,"routes":{"htj2k":24}}
+ok: times, the view's counts and the device: first 153 ms, first exact 153 ms, fill 235 ms, view {"at":7747,"held":24,"window":24,"decodedAhead":23,"cached":0,"cachedAhead":0,"fromCache":24,"downloadMs":null,"decodeMs":{"view":null,"level":null,"exact":2.7532857259114585},"paintMs":25.175000000046566,"bytes":0,"rttMs":null,"packetsLost":null,"packetsSent":null}
+ok: every slice viewable at 235 ms, exact at 235 ms; decode by kind {"view":null,"level":null,"exact":2.7532857259114585}
+ok: the line holds no 127.0.0.1
+ok: the line holds no grey
+ok: the line holds no 7126e65d08f3fc8b4da208a3
+ok: the line holds no https://127.0.0.1:58971/
+ok: the line holds no HeadlessChrome
+ok: the line holds no SwiftShader
+a report's line: 1052 bytes
+ok: the choice is remembered on the device
+ok: kept, it sends once as the fill ends or the choice is read, whichever is last, the page still visible: 1 lines
+ok: the button saves the visit's report, indented: telemetry-fa02aca8-22fa-4db0-b4c4-e5f72d1bbe68.json
+ok: turned off and on again after the fill, it sends nothing more: 0 lines
+ok: turned off, nothing more is sent: 0 lines
+ok: no report request reaches the address-keeping log: 
+ok: a body over 4 KiB is refused
+ok: and not kept
+ok: a POST from another site's page is refused and not kept
+ok: an opaque Origin is refused
+ok: a body holding a control byte is not kept
+ok: a body that is not a report is not kept
+ok: a report from the page's own origin with quotes and backslashes stays one line, escaped
+ok: the largest report the receiver keeps is kept
+ok: and its line is at most twice the cap: 8228 bytes
+ok: a GET offers and keeps nothing
+ok: a schema the page never wrote is not kept
+ok: a schema 1 report, from a page loaded before the step, is kept
+ok: a burst from one address is cut: 0 of 40 kept
+ok: a burst from 60 addresses is cut by the host's rate: 23 of 120 kept
+ok: 30 s later, 30 more from new addresses: 3 kept, the host's 6 a minute
+the worst case a day, derived: 6 lines a minute of 8228 bytes, 71.1 MB
+ok: ?telemetry=1: no question, the panel shown, the toggle on
+ok: sent once as the fill ended, the page still visible: 1 lines
+ok: the fill's report has the delivery's times: fill 153 ms, every slice viewable 153 ms, exact 153 ms
+ok: the panel shows the counts it sends
+ok: and once more at the hide
+ok: the address kept no choice: the next visit without it asks
+ok: and shows no panel
+ok: a host without VISIT_REPORTS answers 404
+ok: and its page shows no choice
+ok: the button saves the report all the same
+telemetry check: ok
