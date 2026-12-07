@@ -32,7 +32,7 @@ measured, and every result names its fixtures.
   *2026-12-07 (the colour cells name each load's decoder, headless dry run only):* C1–C3 kept no device log and no span, though
   their text said they named the decoder; each row now carries its page's wall-clock span, the cell streams `adb logcat` to
   `ROWS/logcat.txt`, and `lab/element/load_decoders.py` reads protocol A's rule per load (its test in the gate, 6 mutants killed;
-  the dry run on real spans with a planted line between loads, `element-colour-match.md` §5.5). Its blind review owed.
+  the dry run on real spans with a planted line between loads, `element-colour-match.md` §5.5). Reviewed blind 2026-12-07 (`claude/work-ledger:docs/queue/COLOUR-CELLS-DECODER-REVIEW.md`): the attribution reproduced 89 of 89, five mutants killed; one blocker fixed (`range_cost_summary.py` read the decoders file as a second browser and failed); the run card's hand-kept logcat lines still to fold.
   *2026-12-07 (today's software path as a third arm of cells C and M, amended before any run, headless dry runs only):* hardware
   against software had been compared on time alone; `software` (`prefer-software`, our `copy` draw) now runs in both cells, each arm
   twice a round, mirrored and rotated; the codec service read as a process kind; the arms paired on renderer, GPU, codec and total

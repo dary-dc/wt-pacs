@@ -11,7 +11,7 @@ import sys
 PATHS = ["decode", "copy", "upload", "paint", "draw"]
 UNITS = ["y8-full", "y8-full-again", "y8-limited", "y10-limited"]
 
-for path in sorted(p for p in glob.glob(f"{sys.argv[1]}/*.jsonl") if not p.endswith("-decoders.jsonl")):  # load_decoders.py's
+for path in sorted(p for p in glob.glob(f"{sys.argv[1]}/*.jsonl") if not p.endswith("-decoders.jsonl")):  # those are load_decoders.py's, not rows
     rows = [json.loads(line) for line in open(path)]
     cost = [r for r in rows if r["kind"] == "cost"]
     if not cost:
