@@ -29,6 +29,9 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* 2026-12-07: `time.mjs`'s phone mode records the downloader's dial to its session's open as the start reading (the metadata
+  fetch crosses USB), `getStats` where present, hidden loads, path samples a file a round; `preview-vs-preview.md` §13.6
+  amended before any run; dry-run headless over CDP (`docs/client/evidence/preview-run/phone-dry-dial-2026-12-07/`).
 * **The preview model generalized** (PREVIEW-MODEL-GENERAL, 2026-12-06, `claude/preview-vs-preview`, theory and a lab
   script): the fill's crossover is *ℓ*·*c* ÷ *β*, free of the frame's size; R's fill needs 93–192 Mbit/s of goodput on
   10-bit volumes and 154–261 on 12-bit with software view decode, and has no crossover with a hardware view at its
