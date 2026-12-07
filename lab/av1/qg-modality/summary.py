@@ -168,6 +168,27 @@ def element(out, d):
     return res
 
 
+def network(out, d):
+    rs = rows(d / "network.jsonl")
+    if not rs:
+        return
+    kept = [r for r in rs if not r["void"] and "last_ms" in r]
+    bad = [r for r in rs if r.get("identical") != r.get("frames")]
+    out += ["", "### Network: a cold fill, dial to last frame (native WebTransport client, every frame byte-checked)", "",
+            f"{len(rs)} visits, {len(rs) - len(kept)} dropped (relay VOID or no fill), {len(bad)} with a frame unlike the "
+            "bundle. Median [min–max] over rounds; ratio: paired by round against the set's base (Q 8 G 1 DBT, Q 8 G 8 "
+            "ultrasound).", "", "| form | set | cell | bytes | last frame, ms | ÷ base, paired | n |", "| --- | --- | --- | --: | --- | --- | --: |"]
+    by = defaultdict(dict)
+    for r in kept:
+        by[(r["form"], r["set"], r["cell"] + ("'" if r["aa"] else ""))][r["round"]] = r
+    for (form, s, cell), v in sorted(by.items()):
+        base = by[(form, s, f"{s}-q8-g{1 if s.startswith('dbts') else 8}-400")]
+        ms = [r["last_ms"] for r in v.values()]
+        ratio = [v[k]["last_ms"] / base[k]["last_ms"] for k in v if k in base]
+        out.append(f"| {form} | `{s}` | {cell} | {next(iter(v.values()))['bytes']} | {st.median(ms):.0f} [{min(ms):.0f}–{max(ms):.0f}] | "
+                   f"{st.median(ratio):.3f} [{min(ratio):.3f}–{max(ratio):.3f}] | {len(v)} |")
+
+
 def rule3(out, cells, el):
     out += ["", "### Rule 3, G 16 for ultrasound (at Q 12, against G 8)", ""]
     for s in sorted({k[0] for k in cells if not k[0].startswith("dbts")}):
@@ -197,6 +218,7 @@ def main():
     rule2(out, series, cells, passed)
     decode(out, d)
     el = element(out, d)
+    network(out, d)
     rule3(out, cells, el)
     print("\n".join(out))
 
