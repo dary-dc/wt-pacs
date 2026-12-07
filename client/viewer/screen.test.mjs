@@ -13,13 +13,13 @@ assert.equal(extrasWith("/?series=b1", "strip=0&series=c1"), "/?series=b1");
 
 /** A frame of a series without a label is marked by its check: none when exact, NOT EXACT, or unchecked. */
 assert.deepEqual(markOf({ exact: true, quality: null }), { className: "", text: "" });
-assert.deepEqual(markOf({ exact: false, reason: "digest", quality: null }), { className: "inexact", text: "NOT EXACT — digest" });
+assert.deepEqual(markOf({ exact: false, reason: "digest", quality: null }), { className: "inexact", text: "NOT EXACT — digest, not shown" });
 assert.deepEqual(markOf({ exact: "unchecked", quality: null }), { className: "unchecked", text: "no digest" });
 
 /** An optimal-quality frame carries no digest: its label says what it is, and no `unchecked` mark beside it reads as a failure (REVIEW-BLIND C1). */
 assert.deepEqual(markOf({ exact: "unchecked", quality: "optimal" }), { className: "", text: "" });
 assert.deepEqual(markOf({ exact: undefined, quality: "asking" }), { className: "", text: "" });
-assert.deepEqual(markOf({ exact: false, reason: "decode", quality: "optimal" }), { className: "inexact", text: "NOT EXACT — decode" });
+assert.deepEqual(markOf({ exact: false, reason: "decode", quality: "optimal" }), { className: "inexact", text: "NOT EXACT — decode, not shown" });
 
 /** The overlay gives an optimal-quality frame its series' Q, G and depth cut, and the exact frame none of them (REVIEW-BLIND C3). */
 assert.equal(overlayText({ route: "av1-webcodecs", wireBytes: 1024, decodeMs: 1.25 }, "optimal", lossy), "av1-webcodecs · 1.0 KB · decode 1.3 ms · Q 8 · G 16 · 10-bit depth cut of 12");

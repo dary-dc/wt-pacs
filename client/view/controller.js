@@ -115,6 +115,8 @@ export class Controller {
   #cutShift;
   /** Frames lost once and asked once more: lost again, they are withheld. */
   #lostOnce = new Set();
+  /** Frames withheld because their check read false: never painted, on any delivery. docs/client/design.md §Rules */
+  #failedChecks = new Set();
   /** `?metrics=1`'s sums: [ms, frames] each; frames the downloader read from its cache. */
   #times = { wire: [0, 0], decode: [0, 0], paint: [0, 0] };
   #fromCache = 0;
@@ -145,6 +147,7 @@ export class Controller {
     const k = f.frameIndex;
     const i = k % this.#n;
     if (this.store.exactSlices.has(k)) return void (this.#count(f.info), f.ack?.());
+    if (f.info.exact === false) return this.#failedCheck(k, f);
     const whole = this.#whole(i);
     // Decided before the put, which trims the store to its budget: a late level picture would evict a whole.
     if (k !== whole && this.store.has(whole)) return void (this.#count(f.info), f.ack?.());
@@ -208,7 +211,7 @@ export class Controller {
         try {
           if (!f) {
             this.lastPaint = await this.paint(null);
-            this.#emit("withheld", { i, reason: withheld });
+            this.#emit("withheld", { i, reason: withheld, ...(this.#failedChecks.has(i) && { exact: false }) });
             continue;
           }
           const d = this.display(i, f.info);
@@ -412,6 +415,16 @@ export class Controller {
     this.store.withhold(i, reason);
     this.#emit("failed", { scope: "frame", i: i % this.#n, reason });
     if (i % this.#n === this.current) this.repaint();
+  }
+
+  /** A frame whose check read false: counted, withheld for the session, never painted nor asked again. */
+  #failedCheck(k, f) {
+    this.#count(f.info);
+    f.ack?.();
+    this.#failedChecks.add(k);
+    this.store.withhold(k, f.info.reason);
+    this.#emit("failed", { scope: "frame", i: k % this.#n, reason: `not exact: ${f.info.reason}, not shown` });
+    if (k % this.#n === this.current) this.repaint();
   }
 
   /** The want sent again with `i` owed. */

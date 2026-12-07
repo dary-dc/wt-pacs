@@ -36,6 +36,12 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   loaded the TypeScript client whatever client the host's transport file names; fixed 2026-12-05: the list writes dialling links only for
   the TypeScript client, and a kept one is refused by name once the file names another (`open-dial-first.md` §1); the device's cache key
   tested. Owed: the fix's review, then the owner's word.
+* **A frame checked `false` is blocked, never painted** (2026-12-05, `claude/exact-failed-blocked` from `claude/release-2026-12-04`,
+  row EXACT-FAILED-BLOCKED, PR 450's F4): `controller.js` `take` withholds it on every delivery, the slice cleared and marked
+  *NOT EXACT — <reason>, not shown*, never asked again in the session; a frame checked `true` takes the parent's path. Tests in
+  `view/controller.test.mjs` (the new one fails on the parent), eight mutants killed. For the release after; review
+  EXACT-FAILED-BLOCKED-REVIEW.
+
 * **The phone's screen, corrected with a hand on the phone** (2026-12-04, `claude/list-phone` on
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
   rules are in [`../../client/README.md`](../../client/README.md) §The viewer:

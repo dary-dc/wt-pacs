@@ -165,16 +165,17 @@ const on = {
     askOnce();
     status();
   },
-  withheld: () => unshown(null),
+  withheld: (w) => unshown(null, w.exact === false ? markOf(w) : undefined),
   waiting: () => unshown("waiting"),
   failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i}: ${reason}` : `${scope}: ${reason}`),
 };
 const emit = (type, event) => on[type](event);
 
-/** The slice under the hand has no picture: the last one stays, the label says why. */
-function unshown(quality) {
+/** The slice under the hand has no picture: the label says why, and `mark` a check that failed. */
+function unshown(quality, mark = { className: "", text: "" }) {
   shown = null;
-  markEl.className = markEl.textContent = "";
+  markEl.className = mark.className;
+  markEl.textContent = mark.text;
   showQuality({ quality });
   follow(view.current);
   status();

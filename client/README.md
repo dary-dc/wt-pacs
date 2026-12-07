@@ -691,8 +691,9 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   runs on the view worker's own timer. The view's own decoded cache (`view/cache.js` and its three `?writer=`s) was
   removed 2026-12-01 for the downloader's; it is in history at `claude/eval-release` `709c3096`.
 * **Exactness.** A frame whose `exact` is not `true` is marked on screen and counted, never shown as exact. A
-  mismatched frame is still painted under its mark; the owner decided on 2026-11-14 that it is blocked instead, which
-  is not built ([`docs/client/design.md`](../docs/client/design.md) §Decided). A lossy
+  mismatched frame (`false`) is blocked, never painted, on every delivery: the slice clears, marked *NOT EXACT —
+  <reason>, not shown*, and is not asked again in the session (`view/controller.js` `take`; decided 2026-11-14, built
+  2026-12-05, [`docs/client/design.md`](../docs/client/design.md) §Rules). A lossy
   series adds its quality label and the lossless button (§Optimal quality, exact on request); the label then stands
   for an unchecked frame's mark, and only *NOT EXACT* is marked beside it.
 * **The slice slider** (`viewer/slider.js`), upright along the canvas's right edge: a finger steps or jumps through
