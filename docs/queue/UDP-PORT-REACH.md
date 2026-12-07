@@ -133,7 +133,7 @@ location /id/ {
   certificate by default (S9), so the development certificate and a supplied one both serve; a second TLS handshake per session
   inside the host (*derived*, not timed).
 * **No URI after the upstream**: the request URI passes "in the same form as sent by a client" (S8), so `/id/<hex>?ask=…` reaches
-  `store_for` and the opening ask unchanged (`websocket.rs:150`, `:160`).
+  `store_for` and the opening ask unchanged (`websocket.rs:150`, `:159`).
 * **`proxy_http_version 1.1`** is written although it is the default "Since 1.29.7" (S8): the image pins `nginx:1.29-alpine` by
   digest (`deploy/Containerfile:84`), its patch level not read.
 * **The timeouts** (a point the review did not make): nginx closes the tunnel when "the proxied server does not transmit any data
@@ -149,7 +149,7 @@ location /id/ {
 | shape | server | web | costs |
 | --- | --- | --- | --- |
 | H1, no WebSocket | `--port 443`, `--websocket` dropped (`compose.host.yml:7`) | unchanged | no server change; host mode loses the fallback, `?client=ws` fails there |
-| H2, web on the host network | `--port 443` and a new flag for the WebSocket's TCP port (4433), bound on `PUBLISH_ADDR` as today | `network_mode: host`, `ports: !reset []`; `listen ${PUBLISH_ADDR}:8765` and `:443 ssl` (template :30, `entrypoint.sh:17`); upstream `${PUBLISH_ADDR}:4433` | a server flag (`ServeConfig`, `server.rs:59-61` and `:85`); the one-line contracts at `websocket.rs:71` and `client/transport/ts/ws-session.ts:20` reworded (the *edge's* TCP port matches the QUIC one); web's ports then fall under ufw |
+| H2, web on the host network | `--port 443` and a new flag for the WebSocket's TCP port (4433), bound on `PUBLISH_ADDR` as today | `network_mode: host`, `ports: !reset []`; `listen ${PUBLISH_ADDR}:8765` and `:443 ssl` (template :30, `entrypoint.sh:17`); upstream `${PUBLISH_ADDR}:4433` | a server flag (`ServeConfig`, `server.rs:60-62` and `:85`); the one-line contracts at `websocket.rs:71` and `client/transport/ts/ws-session.ts:20` reworded (the *edge's* TCP port matches the QUIC one); web's ports then fall under ufw |
 | H3, web stays published | the same server flag | upstream the host from the bridge: `host-gateway` (S10) or `PUBLISH_ADDR` | with `PUBLISH_ADDR=127.0.0.1`, the default, the container's loopback is its own: unreachable; the bridge's traffic is input to the host's firewall, so a ufw rule for it is owed (*derived*) |
 
 **UDP 443 as uid 10001** (`Containerfile:54`), every host shape: below 1024 needs `CAP_NET_BIND_SERVICE` (S7, S11). `cap_add` alone may
