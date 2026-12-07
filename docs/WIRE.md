@@ -334,7 +334,9 @@ delivery clauses as not applicable rather than passing
 
 ## The raw QUIC mapping
 
-Always on. The server's one QUIC endpoint offers two ALPNs, `h3` first and `wt-pacs/1`, and routes each connection
+Off by default, for the paused native client: `--raw-quic` turns it on (2026-12-05: a second protocol path no
+shipped client uses, [`native/README.md`](native/README.md) §8.1; the native tests and the gate's native window pass it). With it,
+the server's one QUIC endpoint offers two ALPNs, `h3` first and `wt-pacs/1`, and routes each connection
 by the one TLS chose ([`native/README.md`](native/README.md) §8.1): a browser offers only `h3` and is answered as
 before, and a client offering neither is refused in the handshake with `no_application_protocol`, 0x178. From the
 first FoD message on, a raw session is served by the WebTransport path's code: the planner, the store, the send path,
@@ -355,5 +357,6 @@ prints each frame's last-byte time and checks each frame against the bundle.
 
 Tests: `the_native_client_gets_webtransports_bytes` (in both stream modes, a fill and asks reach the native client
 exactly as they reach a WebTransport client of the same server, each frame the bundle's) and
-`an_unknown_alpn_is_refused_in_the_handshake`, both in `client/native`; `a_raw_session_closed_before_its_control_stream_ends_cleanly`
+`an_unknown_alpn_is_refused_in_the_handshake`, both in `client/native`; `the_default_server_refuses_the_native_alpn`
+(`server.rs`), the same refusal without the flag; `a_raw_session_closed_before_its_control_stream_ends_cleanly`
 (`server.rs`), a goodbye on this path too.

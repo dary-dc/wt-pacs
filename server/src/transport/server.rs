@@ -60,6 +60,9 @@ pub struct ServeConfig {
     /// Also serve the same envelopes over a WebSocket, TCP on `--port`. docs/WIRE.md §The WebSocket mapping
     #[arg(long, default_value_t = false)]
     pub websocket: bool,
+    /// Also offer `wt-pacs/1`, the paused native client's raw QUIC, beside `h3`. docs/WIRE.md §The raw QUIC mapping
+    #[arg(long, default_value_t = false)]
+    pub raw_quic: bool,
     #[cfg(feature = "lab-levers")]
     #[command(flatten)]
     pub lab: LabLevers,
@@ -68,7 +71,7 @@ pub struct ServeConfig {
 /// `H3_NO_ERROR`, HTTP/3's code for a graceful close.
 const STOPPING: VarInt = VarInt::from_u32(0x100);
 
-/// The native client's ALPN, offered beside WebTransport's `h3`. `docs/WIRE.md` §The raw QUIC mapping.
+/// The native client's ALPN, offered beside WebTransport's `h3` under `--raw-quic`. `docs/WIRE.md` §The raw QUIC mapping.
 pub const NATIVE_ALPN: &[u8] = b"wt-pacs/1";
 
 /// Serves until `stop`, then closes every session with `STOPPING` and waits up to 250 ms for them. deploy/README.md
@@ -244,7 +247,7 @@ fn cert_sha256_hex(identity: &Identity) -> Result<String> {
         .collect())
 }
 
-/// One endpoint for both ALPNs, configured as wtransport's `ServerConfigBuilder::build` does. Binds are
+/// One endpoint for every ALPN offered, configured as wtransport's `ServerConfigBuilder::build` does. Binds are
 /// tried in order: a host without an IPv6 stack refuses the dual-stack socket, so IPv4 any follows it.
 fn build_endpoint(config: &ServeConfig, identity: &Identity) -> Result<(quinn::Endpoint, String)> {
     let port = config.wt_port;
@@ -256,7 +259,9 @@ fn build_endpoint(config: &ServeConfig, identity: &Identity) -> Result<(quinn::E
         ],
     };
     let mut tls = wtransport::tls::server::build_default_tls_config(identity.clone_identity());
-    tls.alpn_protocols.push(NATIVE_ALPN.to_vec());
+    if config.raw_quic {
+        tls.alpn_protocols.push(NATIVE_ALPN.to_vec());
+    }
     let mut quic = quinn::ServerConfig::with_crypto(Arc::new(quinn::crypto::rustls::QuicServerConfig::try_from(tls)?));
     quic.transport_config(Arc::new(config.tuning.to_transport_config()?));
     quic.migration(true);
@@ -553,6 +558,7 @@ mod tests {
                 tuning: TransportTuning::default(),
                 opening_ask: false,
                 websocket: false,
+                raw_quic: false,
                 #[cfg(feature = "lab-levers")]
                 lab: LabLevers::default(),
             }
@@ -849,19 +855,12 @@ mod tests {
     /// as a browser's does: the close arrives as quinn's error, not wtransport's.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_raw_session_closed_before_its_control_stream_ends_cleanly() {
-        use wtransport::tls::client::{build_default_tls_config, ServerHashVerification};
         let fx = Fixture::new(1);
-        let (config, sessions) = (fx.config(), plain_sessions(&fx.series));
+        let (config, sessions) = (ServeConfig { raw_quic: true, ..fx.config() }, plain_sessions(&fx.series));
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
         let server = tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await });
-        let pin = ServerHashVerification::new([wtransport::tls::Sha256Digest::new(fx.cert_hash)]);
-        let mut tls = build_default_tls_config(Arc::new(rustls::RootCertStore::empty()), Some(Arc::new(pin)));
-        tls.alpn_protocols = vec![NATIVE_ALPN.to_vec()];
-        let quic = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls).expect("tls")));
-        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
-        let server_addr = SocketAddr::from(([127, 0, 0, 1], fx.port));
-        let connection = client.connect_with(quic, server_addr, "localhost").expect("dial").await.expect("raw QUIC");
+        let connection = dial_raw(&fx).await.expect("raw QUIC");
         connection.close(0u32.into(), b"gone");
         let ended = tokio::time::timeout(Duration::from_secs(10), server).await.expect("never ended").expect("task");
         assert!(ended.is_ok(), "a close before the control stream ended the raw session as {ended:?}");
@@ -871,17 +870,10 @@ mod tests {
     /// with the code and reason a WebTransport session gets for one.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn under_root_a_raw_session_is_refused_as_a_bad_series_name() {
-        use wtransport::tls::client::{build_default_tls_config, ServerHashVerification};
         let fx = Fixture::new(1);
-        let server = tokio::spawn(run_server(fx.rooted()));
+        let server = tokio::spawn(run_server(ServeConfig { raw_quic: true, ..fx.rooted() }));
         against(server, async {
-            let pin = ServerHashVerification::new([wtransport::tls::Sha256Digest::new(fx.cert_hash)]);
-            let mut tls = build_default_tls_config(Arc::new(rustls::RootCertStore::empty()), Some(Arc::new(pin)));
-            tls.alpn_protocols = vec![NATIVE_ALPN.to_vec()];
-            let quic = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls).expect("tls")));
-            let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
-            let server_addr = SocketAddr::from(([127, 0, 0, 1], fx.port));
-            let connection = client.connect_with(quic, server_addr, "localhost").expect("dial").await.expect("raw QUIC");
+            let connection = dial_raw(&fx).await.expect("raw QUIC");
             let closed = tokio::time::timeout(Duration::from_secs(5), connection.closed()).await.expect("never closed");
             let (code, reason) = (REFUSED[0].1, REFUSED[0].2);
             assert!(
@@ -891,6 +883,35 @@ mod tests {
             );
         })
         .await;
+    }
+
+    /// **The default server does not offer `wt-pacs/1`**: a client offering only it is refused in the
+    /// handshake with `no_application_protocol`, 0x178, as for any ALPN the server does not speak.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn the_default_server_refuses_the_native_alpn() {
+        let fx = Fixture::new(1);
+        let server = tokio::spawn(run_server(fx.config()));
+        against(server, async {
+            let refused = tokio::time::timeout(Duration::from_secs(5), dial_raw(&fx)).await.expect("never answered");
+            assert!(
+                matches!(&refused, Err(quinn::ConnectionError::ConnectionClosed(close))
+                    if u64::from(close.error_code) == 0x178),
+                "the default server answered the native ALPN with {refused:?}"
+            );
+        })
+        .await;
+    }
+
+    /// A raw QUIC dial of the fixture's server, offering `wt-pacs/1` alone.
+    async fn dial_raw(fx: &Fixture) -> Result<quinn::Connection, quinn::ConnectionError> {
+        use wtransport::tls::client::{build_default_tls_config, ServerHashVerification};
+        let pin = ServerHashVerification::new([wtransport::tls::Sha256Digest::new(fx.cert_hash)]);
+        let mut tls = build_default_tls_config(Arc::new(rustls::RootCertStore::empty()), Some(Arc::new(pin)));
+        tls.alpn_protocols = vec![NATIVE_ALPN.to_vec()];
+        let quic = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls).expect("tls")));
+        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let server_addr = SocketAddr::from(([127, 0, 0, 1], fx.port));
+        client.connect_with(quic, server_addr, "localhost").expect("dial").await
     }
 
     /// A WebSocket client's Close is a goodbye too. `docs/WIRE.md` §The WebSocket mapping.
