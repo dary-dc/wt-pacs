@@ -1,7 +1,16 @@
-state: started
+state: done
 started: 2026-12-07 03:36 UTC
-heartbeat: 2026-12-07 03:36 UTC
+heartbeat: 2026-12-07 03:38 UTC
 by: DhDDwXCc
-outputs: (in flight) claude/us-element, docs/design/us-element-exact.md §5
+outputs: claude/us-element 2342baded (from ad80e5998; 2b08fafe1, 2342baded): docs/design/us-element-exact.md §5.3, §5.4, §5.5 and the plain words corrected in place, each *Was* kept; docs/design/us-element.md §1's stale line; docs/lines/codecs.md's line. Nothing built or run; no PR (none named); not merged.
 ## Resume
-Claimed. Next: read the brief and EXACT-SWAP-COMPARE-REVIEW's findings (B1, B2, m1, m2), pull claude/us-element, correct §5 in place.
+Done 2026-12-07 03:38 UTC. Nothing to resume. Next: EXACT-SWAP-COMPARE-FIX-REVIEW (another session): `git diff 9d88c0083 2b08fafe1 -- docs/design/` on claude/us-element.
+## Result
+B1, B2, m1, m2 closed in place; one finding added to B1 from its own source.
+1. B1: W is not one word. At d6244315a the 16 × 16 probe goes through the same configure and the S23's hardware refuses 16 × 16 (isConfigSupported false, OperationError; minimum 96 × 96: measured, hardware.md §19.1), so the probe fails and every frame goes to dav1d-WASM (av1.js lines 40, 67-70), on that phone and on every phone without AV1 hardware alike; no software fall-back inside prefer-hardware (source, hardware.md §4.1, §12). **Added**: past the probe the S23's frame is RGBA (measured, §19) and readFrame's FORMATS (line 162) has RGBX and BGRX but no RGBA, so it throws "format RGBA" (derived); the review's "grey() exists already" holds only once RGBA is mapped. W's code stated (theory): prefer-hardware then prefer-software (no-preference took software at 256² on the S23, so it is no substitute), a probe unit ≥ 96 × 96 in the clip's form, RGBA/BGRA read through grey(), NV12 read or desktops and the iPhone out, --grey8 420 made the clips' form.
+2. B2: D's S23 step lies between 1 decode (5.5-8.3 ms, inside 31.25 ms) and 6 serial (33-50 ms), undecided until protocol B's cell S; §5.5's A-over-D now provisional; "up to 13" now "13 on average, at most 21, at G 16 in Chromium".
+3. m1: --grey8 420 is an option, default "400" (ingest.py plan); us-element.md §1's "for lossless only" corrected. m2: W's jump is k - key + 1 from the group's key frame, the group's rest after.
+Recommendation unchanged (W first, A if the phone shows W inexact, late or costlier).
+Fixtures and limits: a reading fix, nothing run. Numbers are the sources': one Galaxy S23, Chrome 157, 16² and 256² units; headless Chromium 158 and Firefox 155, software, one synthetic 552 × 420 clip. No desktop GPU, no Apple device.
+Gate not run: documents only, no code touched.
+For the owner: the page still recommends painting the phone chip's frames ourselves (W), but it no longer says that is a one-word change. Checked against the code, asking only for the chip would today reach the chip on no phone, not even the S23: our start-up test frame is too small for the S23's chip (it takes 96 × 96 and up), and the picture layout the chip hands back (RGBA) is one our reader does not accept, so every clip would silently drop to our slower WebAssembly decoder, on phones with and without the chip. Done right, W is a few lines: chip first, today's browser software decoder as the fallback, a larger test frame, the chip's layout read. The page also no longer calls frame-by-frame driving of the player (D) too slow on the phone: only one of the six decodes counted is the frame shown, so it is open until the phone's step test. Nothing for you to decide yet.
