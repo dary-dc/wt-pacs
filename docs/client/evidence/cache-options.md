@@ -326,13 +326,17 @@ what a reader waits for past it. This section re-asks with both.
 
 | a revisit on the phone (*derived*, read at 250 MB/s + 22 ms) | coded cache today | decoded store | saved |
 | --- | --- | --- | --- |
-| one step back, G = 1 or a keyframe | 1 decode, ~134 ms | ~90 ms | **~44 ms** |
-| one step back, G = 8, group position 3 | 4 decodes, ~536 ms | ~90 ms | ~446 ms |
+| one step back, G = 1 or a keyframe | 1 decode, ~134 ms | ~90 ms | **~44 ms**, the reader's slice decoded first; ~145–260 ms in today's order |
+| one step back, G = 8, group position 4 | 5 decodes, ~670 ms | ~90 ms | ~580 ms |
 | one step back, G = 8, position 7 | 8 decodes, ~1.07 s | ~90 ms | ~982 ms |
 | a reopen's first picture | 1 decode, ~134 ms | ~90 ms | ~44 ms |
-| a reopen's window, 16 frames | three decoders, ~0.76 s | one reader, 272 MB, ~1.1 s | **−0.33 s** (slower) |
+| a reopen's window, 16 frames | three decoders, ~0.76 s | one reader, 272 MB, ~1.44 s | **−0.68 s** (slower) |
 
-  The last row is the throughput side of §3's rule: three decoders make ~21 frames a second (358 MB/s decoded), one
+  *Corrected 2026-12-07, before any run:* the first row read "~44 ms" alone, but [`revisit-cost.md`](revisit-cost.md) §2 (on `claude/revisit-cost`) measured a frame's own
+  decode from the cache at 227–339 ms against 123–130 bare, queued behind the refill (×1.7–2.6, cloud); scaled to the
+  phone's 134 ms that is ~235–350 ms, so ~145–260 ms saved in today's order (*derived*), ~44 ms only once the reader's
+  slice is decoded first. The second row read position 3; position 4 is the one §8.6 times. The last row read ~1.1 s
+  (272 MB at 250 MB/s), leaving out the per-read floor: 16 × 90 ms serial is ~1.44 s (*derived*). The last row is the throughput side of §3's rule: three decoders make ~21 frames a second (358 MB/s decoded), one
   read stream at the class-V floor ~15. A decoded store wins on one frame's latency, and loses a whole window's refill
   unless the phone reads above ~358 MB/s (*derived*). The step in the middle of a group is the one large saving, and it
   exists only because the view codes groups of 8.
@@ -347,11 +351,24 @@ what a reader waits for past it. This section re-asks with both.
   17 MB read at 250 MB/s is ~12 mJ of the chip (*derived*, 180 mW × 68 ms) plus a stack that can cost far more; a
   software decode's energy on the phone is unmeasured. **Theory: the sign of the energy difference is not known**;
   hardware decode is the sourced large lever, an order of magnitude, and it needs no store.
+* **The steady state** (the owner, 2026-12-06): once the whole series is in the coded cache, the link is idle and every
+  decode is a revisit's. Each pass back over `dbts_b1` past a 16-frame window decodes ~34 frames, at either G (a group
+  entered is decoded once, from its keyframe, and its frames all kept): ~4.6 s of a core at 134 ms a frame on the phone,
+  against ~34 reads whose browser floor is ~0.75 s of CPU (*derived*, the cloud host's ~22 ms a read taken for the
+  phone's: *assumption*). Over a reading session of many passes that is the store's second case, CPU and heat rather
+  than latency; a window that holds the series (63 frames in 1 GiB) makes both zero, with no flash written (*theory*).
+  The phone that froze up to 1.4 s once warm (`claude/view-feel:docs/phone-rows/view-feel.md` §5, heat likely, not shown) is the reason to count it.
 
 ### 8.2 · What it costs
 
-* **Bytes**: 852 MB a series decoded against 23.2 MB coded, 37× (§3); with Chromium's 60 % of disk a 128 GB phone holds
-  ~90 series decoded, ~3 300 coded (*derived*). No eviction from the store (Amendment 2 (c)), so the 37× fills it 37×
+* **Bytes**: the store would hold the AV1 view only; the exact frame is never written to it. A decoded frame is the same
+  size whatever coded it, 2560 × 3328 × 2 = 17.04 MB on `dbts_b1` (the client keeps samples over 8 bits in two bytes,
+  `client/decode/av1-webcodecs.js` `readFrame`; both DBT forms are over 8 bits): 852 MB a series. So the ratio is the
+  view's decoded against the view's coded: 852 against 23.2 MB at Q 8, **37×**; against 12.5 MB at the noise rule's
+  Q 11 ([`../../av1/noise-point.md`](../../av1/noise-point.md) §S1, on `claude/noise-q-preview`), **68×**. (A store of
+  exact frames would be 852 against 107.4 MB, 7.9×, [`../../av1/snr-preview.md`](../../av1/snr-preview.md); out of
+  scope.) The store sits beside the coded cache, not in its place: with Chromium's 60 % of disk a 128 GB phone holds
+  ~88 series decoded with their coded view, ~3 300 views coded at Q 8, ~6 100 at Q 11 (*derived*, the view alone). No eviction from the store (Amendment 2 (c)), so the 37× fills it 37×
   sooner; CACHE-INV-QUOTA's question either way.
 * **The write rate.** The measured phone wrote 17 MB files at 127 MB/s, 7.5 frames a second (*measured*, cell S,
   `claude/work-ledger:docs/queue/CACHE-INV-DECODED.md`). §3 compared it with a whole-series fill's 358 MB/s and found most frames never
@@ -363,8 +380,8 @@ what a reader waits for past it. This section re-asks with both.
   a second (REVISIT-COST's) outruns it; frames let go unwritten fall back to the coded cache, no worse than today.
 * **Flash wear.** "Modern chips, storing 2–4 logical bits per cell, can only endure 1–3K P/E cycles" and "B = 1.46
   MiB/s is the maximum average bandwidth level that does not shorten device lifetime" (Zhang et al., MobiSys 2019, §2,
-  §5; a 2015 phone, 88 TiB over two years). That is ~126 GB a day (*derived*); a full pass of `dbts_b1` writes 852 MB
-  decoded, so a reader would need ~150 such series a day to reach it (*derived*). Wear is not the binding cost; it is
+  §5; a 2015 phone, 88 TiB over two years). That is ~132 GB a day (*derived*: 1.46 MiB/s × 86 400 s; it read ~126 GB, corrected 2026-12-07); a full pass of
+  `dbts_b1` writes 852 MB decoded, so a reader would need ~155 such series a day to reach it (*derived*). Wear is not the binding cost; it is
   37× the coded store's, and an origin may use "up to 60% of the total disk space" (web.dev, *Storage for the web*,
   2024), the quota above.
 * **Code**: a second writer of a different kind (the view's decoded frames, in the view worker, beside the downloader's
@@ -394,8 +411,8 @@ what a reader waits for past it. This section re-asks with both.
 **Not worth a build now.** Its one large saving, a step back into the middle of a group of 8 past the window (~0.4–1 s
 a step on the phone, *derived*), is the group length's cost, and three alternatives remove it with no flash written: a
 window that holds the series where memory allows, G = 1, and the reader's slice first in a refill. Elsewhere it saves
-~44 ms a step or a reopen's first picture (*derived*, the phone at its class's read floor), under REVISIT-COST's
-A/A-sized differences, and it refills a reopened window slower than three decoders do. What changes from §7: the write
+~44 ms a step or a reopen's first picture (*derived*, the phone at its class's read floor, and only once the reader's
+slice is decoded first: ~145–260 ms in today's order), under REVISIT-COST's A/A-sized differences, and it refills a reopened window slower than three decoders do. What changes from §7: the write
 rate is no longer the reason (under the window the reader's pace sets it, and the measured phone keeps up at a reading
 pace); the reasons are that the large saving belongs to the group length and the memory window, and that it would make
 the store two owners'. **What would make it worth a build**: §8.6's cell 2 showing, on the phone, that after the
@@ -433,6 +450,50 @@ session.
   host's run checks the arm and the script; it decides nothing.
 * **What it cannot say**: one phone, one link (the kit's host over USB), one DBT volume, Chromium only; nothing for
   Firefox, Safari, a slower flash or a phone under 8 GB.
+
+**Amended 2026-12-07, before any build or run**, with the owner's points of 2026-12-06 and the review's two majors.
+Each item replaces or adds to the bullet it names; everything else above stands.
+
+* **Scope (replaces D's "a lab store of decoded frames")**: D stores the AV1 view's frames only. An exact frame shown
+  after a *Lossless* press is held as today and never written to the store; its bytes are not counted in D's.
+* **Movement 6, the steady state (added)**: after movement 5, with all 50 view frames in the coded cache and the link
+  idle, 10 minutes of reading, the same script for every arm: passes back and forth over the whole series at the
+  reading pace of movement 2, a fast pass (movement 3's) every second minute. Counted per arm: decodes done and store
+  reads (the client's telemetry), the renderer's and the GPU process's CPU time (`/proc/<pid>/stat` fields 14 and 15
+  before and after, as [`../../phone-rows/next-round.md`](../../phone-rows/next-round.md) reads them; the host's own
+  processes on the cloud host), and on the phone the energy and heat columns below. Waits are reported as in
+  movements 2 and 3.
+* **Energy and heat (replaces the charge counter's bullet)**: read between visits, never during one, by `adb shell
+  dumpsys battery` (its `charge counter` and `temperature`) and `adb shell dumpsys thermalservice` (the thermal status
+  and the HAL's temperatures). Android's API: `BATTERY_PROPERTY_CHARGE_COUNTER` "Battery capacity in
+  microampere-hours, as an integer.", `BATTERY_PROPERTY_CURRENT_NOW` "Positive values indicate net current entering
+  the battery from a charge source, negative values indicate net current discharging from the battery.", `EXTRA_TEMPERATURE`
+  "integer containing the current battery temperature.", `THERMAL_STATUS_SEVERE` "Severe throttling where UX is
+  largely impacted." (developer.android.com, `BatteryManager` and `PowerManager`, fetched 2026-12-07). The counter is
+  the battery's net, so a phone charging over USB reads nothing of the page's energy: the energy column is taken only
+  on battery, the cable out and `adb` wireless ("Android 11 (API level 30) and higher support deploying and debugging
+  your app wirelessly", developer.android.com/tools/adb); whether `adb reverse` serves the page over a wireless `adb`
+  is *not checked*, and the dry run checks it. If it cannot be taken on battery, the column is reported *not taken*,
+  never taken on the charger. Each arm starts its visit at the same battery temperature (±1 °C, waiting idle until
+  it is), and the order is rotated, because heat carries from one visit to the next.
+* **The reopen's readers (added to movements 3 and 4)**: D runs in three forms, interleaved with C and C′: **D1** one
+  read at a time in the view worker (as written above); **D3** three reads at once, one per decoder's slot; **DW** a
+  dedicated reader worker, three reads in flight, so the read's copy and XXH3 leave the view worker. Elsewhere one
+  frame is read at a time, so D is D1. *Prediction (theory)*: the browser's floor (~22 ms a read on the cloud host) is
+  CPU, so three readers on free cores divide it; the flash's share divides only if the phone reads in parallel above
+  its single-stream rate, unmeasured. A reopen's 16 frames: D1 ~1.44 s; D3 and DW between ~0.48 s (floor-bound,
+  16/3 × 90 ms) and ~1.09 s (272 MB at the class's 250 MB/s floor), against three decoders' ~0.76 s; they beat the
+  decoders only if the phone reads above ~358 MB/s in all (*derived*, §8.1). On the cloud host two readers saturate the
+  page cache (§7.2), so there D3 and DW are predicted equal and decide nothing.
+* **The steady state's prediction (theory, §8.1)**: M holds all 50 frames, so after its fill it does no decode and no
+  read; C decodes ~34 frames a pass back and D reads them. If the phone keeps M's tab alive, **M wins every column of
+  movement 6 on `dbts_b1`**, and D's case there rests on a series larger than the phone's budget, which no fixture here
+  is: C and D at 256 MiB stand in for it (a series 3.3× the window), and the result says so.
+* **The rule, added to (i)**: a wait the queueing explains is read as the reader's-slice-first alternative's, not the
+  store's: the client's telemetry splits each counted wait into the frame's own decode and the time queued before it,
+  and (i) is judged on the wait less the queued time. (ii)–(iv) stand. Movement 6 adds no condition to the rule: its
+  CPU, energy and heat columns are reported, and they become a rule only in a later pre-registration if they show D
+  ahead of C beyond their A/A on the phone.
 
 ## Sources
 
