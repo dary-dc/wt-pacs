@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""A phone's network switched under a live WebTransport session: does the session move, or die and get re-dialled, and
+how long does the reader wait. docs/transport/evidence/connection-migration.md §5. Standard library only.
+
+  handover.py run --base URL --out rows.jsonl [--rounds 4] [--arms built,patient] [--fill 60] [--pace 500]
+                  [--to-mobile-at 8] [--to-wifi-at 20] [--settle 20]
+  handover.py summary rows.jsonl path-rows.jsonl
+
+`run` drives Chrome on the phone over adb; `summary` joins its rows with the server's path rows
+(WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one verdict line a round.
+"""
+import argparse
+import json
+import os
+import statistics
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "phone"))
+import devtools  # noqa: E402
+
+NOW = "performance.timeOrigin + performance.now()"
+IN_FLIGHT_MS = 2000  # an ask this long before the switch may still have bytes on the wire when it comes
+
+
+def wifi(adb, on):
+    subprocess.run([adb, "shell", "cmd", "wifi", "set-wifi-enabled", "enabled" if on else "disabled"], check=True)
+
+
+def one_round(adb, port, url, to_mobile_at, to_wifi_at, budget_s):
+    tab = devtools.open_tab(port, url)
+    page = devtools.Page(tab["webSocketDebuggerUrl"])
+    try:
+        start = time.monotonic()
+        while not devtools.evaluate(page, "!!globalThis.__wtpacsReady"):
+            if time.monotonic() - start > 30:
+                raise RuntimeError("the page never dialled")
+            time.sleep(0.2)
+        network = devtools.evaluate(page, "navigator.connection ? navigator.connection.type : null")
+        switches = []
+        for to, at_s in (("mobile", to_mobile_at), ("wifi", to_wifi_at)):
+            time.sleep(max(0, start + at_s - time.monotonic()))
+            switches.append({"to": to, "at": devtools.evaluate(page, NOW)})
+            wifi(adb, to == "wifi")
+        while not devtools.evaluate(page, "!!globalThis.__wtpacsDone"):
+            if time.monotonic() - start > budget_s:
+                return {"network": network, "switches": switches, "result": None}
+            time.sleep(0.5)
+        return {"network": network, "switches": switches, "result": devtools.evaluate(page, "globalThis.__wtpacsResult")}
+    finally:
+        wifi(adb, True)
+        page.call("Page.close")
+
+
+def run(a):
+    devtools.forward(a.adb, a.port)
+    arms = a.arms.split(",")
+    with open(a.out, "a") as out:
+        for r in range(a.rounds):
+            for arm in arms[r % len(arms):] + arms[:r % len(arms)]:
+                url = f"{a.base}/lab/session-survival/index.html?variant={arm}&fill={a.fill}&pace={a.pace}"
+                began = time.time() * 1000
+                row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, a.fill * a.pace / 1000 + 90)
+                row.update({"round": r, "arm": arm, "began": began, "ended": time.time() * 1000})
+                out.write(json.dumps(row) + "\n")
+                out.flush()
+                print(f"round {r} {arm}: network {row['network']}, "
+                      f"{'done' if row['result'] else 'not done in budget'}", flush=True)
+                time.sleep(a.settle)
+
+
+def verdict(row, path_rows):
+    """One round's outcome: `moved` (a session's address changed at the server, no re-dial), `died` (re-dialled),
+    `kept` (one address, no re-dial: the switch did not reach the session), or `void`."""
+    res = row["result"]
+    if res is None or row["network"] not in (None, "wifi"):
+        return {"outcome": "void", "why": "not done" if res is None else f"started on {row['network']}"}
+    mine = [p for p in path_rows if row["began"] <= p["unix_ms"] <= row["ended"]]
+    remotes = {}
+    for p in mine:
+        remotes.setdefault(p["session_id"], set()).add(p["remote"])
+    moved = sorted(s for s, r in remotes.items() if len(r) > 1)
+    redials = len(res["resumedAt"])
+    first = row["switches"][0]["at"]
+    before = [f["at"] - f["askedAt"] for f in res["frames"] if f["askedAt"] < first - IN_FLIGHT_MS]
+    after = [f["at"] - f["askedAt"] for f in res["frames"] if f["askedAt"] >= first - IN_FLIGHT_MS]
+    outcome = "died" if redials else "moved" if moved else "kept"
+    return {
+        "outcome": outcome,
+        "sessions": len(remotes),
+        "moved_sessions": moved,
+        "redials": redials,
+        "failed": len(res["failures"]),
+        "wait_before_ms": round(statistics.median(before)) if before else None,
+        "longest_wait_ms": round(max(after)) if after else None,
+    }
+
+
+def summary(a):
+    rows = [json.loads(l) for l in open(a.rows) if l.strip()]
+    path_rows = [json.loads(l) for l in open(a.path_rows) if l.strip()]
+    for row in rows:
+        print(json.dumps({"round": row["round"], "arm": row["arm"], **verdict(row, path_rows)}))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--adb", default=os.path.expanduser("~/opt/platform-tools/adb"))
+    ap.add_argument("--port", type=int, default=9222)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--base", required=True, help="the static host the phone reaches on both networks")
+    r.add_argument("--out", required=True)
+    r.add_argument("--rounds", type=int, default=4)
+    r.add_argument("--arms", default="built,patient")
+    r.add_argument("--fill", type=int, default=60)
+    r.add_argument("--pace", type=int, default=500, help="ms between asks")
+    r.add_argument("--to-mobile-at", type=float, default=8, help="s after the dial")
+    r.add_argument("--to-wifi-at", type=float, default=20, help="s after the dial")
+    r.add_argument("--settle", type=float, default=20, help="s for Wi-Fi to come back between rounds")
+    s = sub.add_parser("summary")
+    s.add_argument("rows")
+    s.add_argument("path_rows")
+    a = ap.parse_args(argv)
+    run(a) if a.cmd == "run" else summary(a)
+
+
+if __name__ == "__main__":
+    main()

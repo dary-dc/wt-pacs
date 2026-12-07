@@ -15,6 +15,8 @@ pub struct PathSample {
     pub session_id: u64,
     /// Milliseconds since the sampler started. Monotonic, so it cannot jump backwards.
     pub t_ms: u64,
+    /// Wall clock, ms since the Unix epoch: joins a row to a phone's own timeline, to the two clocks' offset.
+    pub unix_ms: u64,
     /// quinn's current smoothed RTT estimate, microseconds.
     pub rtt_us: u64,
     /// Smallest RTT so far. `rtt_us - min_rtt_us` is the queueing delay — the diagnostic.
@@ -28,6 +30,8 @@ pub struct PathSample {
     /// not a handover signal and the classifier must not exclude on it.
     pub black_holes_detected: u64,
     pub current_mtu: u16,
+    /// The client's address as the server sees it now: a change within one session is a migration.
+    pub remote: String,
     /// Rows this process failed to write since the last one it did, across all connections.
     /// Rides in the data, not a log: non-zero means this series has holes.
     pub dropped_since_last: u64,
@@ -66,7 +70,7 @@ impl PathSampler {
     }
 
     /// Take one sample. `stats` is quinn's `ConnectionStats::path`.
-    pub fn sample(&mut self, path: &wtransport::quinn::PathStats) -> PathSample {
+    pub fn sample(&mut self, path: &wtransport::quinn::PathStats, remote: std::net::SocketAddr) -> PathSample {
         // Kept, not derived later: the true minimum may fall between two samples.
         if path.rtt < self.min_rtt {
             self.min_rtt = path.rtt;
@@ -74,6 +78,7 @@ impl PathSampler {
         PathSample {
             session_id: self.session_id,
             t_ms: self.started.elapsed().as_millis() as u64,
+            unix_ms: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64),
             rtt_us: path.rtt.as_micros() as u64,
             min_rtt_us: self.min_rtt.as_micros() as u64,
             cwnd: path.cwnd,
@@ -83,6 +88,7 @@ impl PathSampler {
             sent_packets: path.sent_packets,
             black_holes_detected: path.black_holes_detected,
             current_mtu: path.current_mtu,
+            remote: remote.to_string(),
             dropped_since_last: DROPPED.swap(0, Ordering::Relaxed),
         }
     }
@@ -110,7 +116,7 @@ pub async fn run(connection: wtransport::quinn::Connection) {
             return;
         }
         let stats = connection.stats();
-        let row = sampler.sample(&stats.path);
+        let row = sampler.sample(&stats.path, connection.remote_address());
         append_row(&path, &row);
     }
 }
