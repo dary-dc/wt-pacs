@@ -208,3 +208,21 @@ mod append_row_tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    /// A row carries the address it was given and a wall clock, so a move is one session at two addresses.
+    #[test]
+    fn a_sample_carries_the_clients_address_and_the_wall_clock() {
+        let mut sampler = PathSampler { session_id: 7, started: Instant::now(), min_rtt: Duration::MAX };
+        let before = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis() as u64;
+        let stats = wtransport::quinn::PathStats::default();
+        let first = sampler.sample(&stats, "10.0.0.2:5000".parse().unwrap());
+        let second = sampler.sample(&stats, "100.64.1.9:6000".parse().unwrap());
+        assert_eq!((first.remote.as_str(), second.remote.as_str()), ("10.0.0.2:5000", "100.64.1.9:6000"));
+        assert!(first.unix_ms >= before && first.unix_ms < before + 60_000);
+    }
+}
