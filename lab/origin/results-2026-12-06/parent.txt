@@ -1,0 +1,18 @@
+{
+ "allow": [],
+ "chromium": "158.0.8127.88",
+ "rows": [
+  {
+   "origin": "http://127.0.0.1:8799",
+   "wt": "open",
+   "ws": "open"
+  },
+  {
+   "origin": "http://localhost:8799",
+   "wt": "open",
+   "ws": "open"
+  }
+ ]
+}
+server log, refusals:
+

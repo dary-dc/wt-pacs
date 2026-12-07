@@ -125,6 +125,9 @@ digest its metadata carries, so *exact* is a byte check, not a look.
   network that drops UDP), which `?client=ws` works around over TCP.
 * **The old certificate after a renewal**: the hook did not run (`ls -l /etc/letsencrypt/renewal-hooks/deploy`), or
   ran without `deploy/.env`'s `TLS_DIR`, or the certificate does not name `WT_URL`'s host (its log line says so); run `deploy/renew.sh /etc/letsencrypt/live/$DOMAIN` by hand.
+* **The page loads, no picture, and `$D logs server` shows `session refused: origin not allowed`**: the page was opened
+  under another name than `WT_URL`'s host (an address for the name, or the reverse). Open it under `WT_URL`'s host;
+  the rule is [`../docs/WIRE.md`](../docs/WIRE.md) §Which pages may dial.
 * **A page that runs the previous build's modules** after an update: heuristic caching, below (*What must be preserved
   exactly*); a reload after a tenth of the old build's age, or a private window, shows the new one.
 

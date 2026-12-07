@@ -31,7 +31,8 @@ and in what `Link` writes to.
 
 ```
 QUIC: handle_incoming                            WebSocket: websocket::session
-   session request ── store_for(URL) before accept  TLS + upgrade (10 s deadline) ── the URL kept
+   session request ── Origin admitted, else 403      TLS + upgrade (10 s deadline) ── Origin admitted, else 403
+                   ── store_for(URL) before accept     ── the URL kept
    accept; a refusal closes with its code here      store_for(URL); a refusal is a Close with 4000 + its code
    ?ask= read against the store's frame count       ?ask= read the same; split the socket: sink → WsWriter
    Link::quic: open the shared uni now,             Link::WebSocket(WsWriter)

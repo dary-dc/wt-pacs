@@ -3,7 +3,7 @@
 //! FoD message's JSON. `docs/WIRE.md` §The WebSocket mapping.
 
 use crate::transport::link::Link;
-use crate::transport::server::{forward, log_series_refusal, parse_opening_ask, Sessions};
+use crate::transport::server::{forward, log_origin_refusal, log_series_refusal, parse_opening_ask, Sessions};
 use fod::MAX_FOD_LEN;
 use anyhow::{bail, Context, Result};
 use bytes::Bytes;
@@ -21,7 +21,8 @@ use std::time::Duration;
 use tokio::net::{TcpListener, TcpStream};
 use tokio_rustls::server::TlsStream;
 use tokio_rustls::TlsAcceptor;
-use tokio_tungstenite::tungstenite::handshake::server::{Request, Response};
+use tokio_tungstenite::tungstenite::handshake::server::{ErrorResponse, Request, Response};
+use tokio_tungstenite::tungstenite::http::StatusCode;
 use tokio_tungstenite::tungstenite::protocol::{CloseFrame, WebSocketConfig};
 use tokio_tungstenite::tungstenite::{self, Message};
 use tokio_tungstenite::WebSocketStream;
@@ -129,8 +130,17 @@ async fn accept(listener: &TcpListener) -> std::io::Result<TcpStream> {
 const SERIES_REFUSAL_BASE: u16 = 4000;
 
 pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions) -> Result<()> {
-    let mut url = String::new();
+    let (mut url, mut refused) = (String::new(), false);
     let read_url = |request: &Request, response: Response| {
+        let header = |name| request.headers().get(name).and_then(|v| v.to_str().ok());
+        let (origin, host) = (header("origin"), header("host").unwrap_or_default());
+        if !sessions.origins.admit(origin, host) {
+            log_origin_refusal(origin, host);
+            refused = true;
+            let mut forbidden = ErrorResponse::new(None);
+            *forbidden.status_mut() = StatusCode::FORBIDDEN;
+            return Err(forbidden);
+        }
         url = request.uri().to_string();
         Ok(response)
     };
@@ -143,9 +153,11 @@ pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions
             .await
             .context("WebSocket upgrade")
     };
-    let socket = tokio::time::timeout(HANDSHAKE, handshake)
-        .await
-        .context("WebSocket handshake deadline")??;
+    let upgraded = tokio::time::timeout(HANDSHAKE, handshake).await.context("WebSocket handshake deadline")?;
+    let socket = match upgraded {
+        Err(_) if refused => return Ok(()),
+        upgraded => upgraded?,
+    };
     let (mut sink, mut stream) = socket.split();
     let store = match sessions.store_for(&url).await {
         Ok(store) => store,

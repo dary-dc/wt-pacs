@@ -262,6 +262,55 @@ The query may carry `?digest=`, the bundle's digest from the metadata the page h
 and `digest`. A v1 bundle has no digest, so a session naming one is refused "series changed". Why each of these:
 [`adr/serving-by-uid.md`](adr/serving-by-uid.md).
 
+## Which pages may dial
+
+Neither wire is guarded by the browser: a page on any site can open a WebTransport session or a WebSocket to
+this server, and the browser tells the server which page did so in the `Origin` header. The server admits a
+session before it reads the series:
+
+| `Origin` | default | with `--allow-origin ORIGIN` (repeatable) |
+| --- | --- | --- |
+| absent: not a browser (the native client, the lab's clients, `curl`) | admitted | admitted |
+| a page on the host the session dialled, any port or scheme (`https://h` dialling `h:4433`) | admitted | admitted only if listed |
+| a listed origin, compared whole and ignoring case | — | admitted |
+| anything else, `null` included | 403 | 403 |
+
+The host compared is the request's `:authority` over WebTransport and its `Host` over a WebSocket, so the
+deployment needs no setting: its page, `https://DOMAIN`, dials `DOMAIN:4433`. A list is written as a browser
+serializes an origin, with no path and the scheme's default port left out (`--allow-origin https://h:443` is
+refused at start). A refusal is logged at WARN as `session refused: origin not allowed` with the origin and the
+authority. A page served on one host that dials another is the one case that needs a list: README §Demo's phone
+over `adb reverse` loads `http://127.0.0.1:8765` and dials the laptop's address, so `scripts/demo-pair.sh` lists
+`http://${BIND}:8765`, `http://127.0.0.1:8765` and `http://localhost:8765` whenever `DIAL` differs from `BIND`.
+
+The sources, quoted. draft-ietf-webtrans-http3-17 (2 November 2026) §3.2: "If the WebTransport session is coming
+from a browser client, an Origin header [RFC6454] MUST be provided within the request. Otherwise, the header is
+OPTIONAL." and "When the request contains the Origin header, the WebTransport server MUST verify the Origin header
+to ensure that the specified origin is allowed to access the server in question. If the verification fails, the
+WebTransport server SHOULD reply with status code 403". RFC 6455 §4.2.2, `/origin/`: "If the server does not
+validate the origin, it will accept connections from anywhere. If the server does not wish to accept this
+connection, it MUST return an appropriate HTTP error code (e.g., 403 Forbidden) and abort the WebSocket handshake";
+§4.2.1: "A connection attempt lacking this header field SHOULD NOT be interpreted as coming from a browser client."
+
+**The page cannot name this refusal**, unlike a series' (§Refusing a series). Over WebTransport the W3C
+specification (Candidate Recommendation Snapshot, 30 July 2026) turns a failed establishment into a
+`WebTransportError` whose source is "session" and carries no status; a close code does not reach the page
+either with this `wtransport`, as measured on 2026-10-26 below. Over a WebSocket a page could read 4000 + a code
+only if the upgrade were accepted first, which RFC 6455 forbids for an origin the server refuses. So the
+server's log names it, and the deploy's checks (`deploy/README.md`) find a misconfigured name.
+
+**Measured 2026-12-06, headless Chromium 158** (`lab/origin/probe.cjs`, its rows in `lab/origin/results-2026-12-06/`;
+one host, loopback, the smoke series, one dial per page and wire): a page on `http://127.0.0.1:8799` and one on
+`http://localhost:8799` each dial `127.0.0.1`. By default the first opens on both wires and the second is refused,
+seen by the page as `WebTransportError` source `session`, "Opening handshake failed.", and as a WebSocket close
+with code 1006 and no reason; the server logs one WARN for each. With `--allow-origin http://localhost:8799` the
+two swap. The parent commit, `972b5fe3b`, opened all four. This shows Chromium sends the `Origin` and `:authority`
+the rule reads; no other browser was run.
+
+**What this does not do.** `Origin` keeps other sites' pages from using a visitor's browser against the server.
+It is not authentication: any program that is not a browser can send whatever `Origin` it likes, or none.
+Who may open a series is a separate question (`docs/adr/serving-by-uid.md` §9 item 6).
+
 ## Refusing a series
 
 Under `--root` a session the server will not serve is accepted, then closed with a code and a reason, never
