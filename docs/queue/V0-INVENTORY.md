@@ -43,7 +43,7 @@ data-use policy, a mobile NAT keeping the address, recovery under reordering (th
 `link_impair.py` (100 Mbit/s, 0.4 ms floor), `lab/session-survival`; netem needs sudo (the owner). Not covered by any row:
 telemetry to judge a real link (Chromium has no WebTransport `getStats`; the visit report has no RTT or loss; mentioned at
 `transport-conclusions.md` §9.2, `docs/adr/telemetry-in-production.md`); goodput measured at run time to size the window (window.md);
-server ports 4433/4434 against UDP 443 on restrictive networks (in no doc; *2026-12-06, UDP-PORT-REACH*: UDP 443 and the WebSocket on TCP 443 through nginx recommended, provisional, `docs/queue/UDP-PORT-REACH.md`); cellular link profiles (jitter, uplink, trace replay;
+server ports 4433/4434 against UDP 443 on restrictive networks (in no doc; *2026-12-06, UDP-PORT-REACH*: UDP 443 and the WebSocket on TCP 443 through nginx recommended, provisional, `docs/queue/UDP-PORT-REACH.md`; *reviewed 2026-12-07*: two blockers, the host-mode TCP 443 collision and "443 never worse" a trade, fix owed, `UDP-PORT-REACH-REVIEW.md`); cellular link profiles (jitter, uplink, trace replay;
 §9.4); carrier NAT (§9.3); loss recovery under reordering (a qlog cell owed, §9.4); admission and overload (§9.9); several series
 sharing the link; ECN; a data-use policy on metered links (`docs/adr/asking-policy.md`).
 
