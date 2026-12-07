@@ -2,7 +2,7 @@ state: done
 started: 2026-12-07 18:16 UTC
 heartbeat: 2026-12-07 18:21 UTC
 by: vmCsS3Np
-outputs: this file (findings); LAB-HOST-DESIGN-FIX and LAB-HOST-DESIGN-FIX-REVIEW appended to docs/queue-2026-12-05.md; nothing built
+outputs: this file (findings); claude/lab-host ec1ef54f5 (docs/lines/transport.md, the review noted); LAB-HOST-DESIGN-FIX and LAB-HOST-DESIGN-FIX-REVIEW appended to docs/queue-2026-12-05.md; nothing built
 ## Resume
 Done 2026-12-07 18:21 UTC. Reviewed claude/lab-host at 53e293564 (docs/design/lab-host.md), blind: the author's status file read only after the findings.
 Next: LAB-HOST-DESIGN-FIX closes B1 and B2 (and M1-M2, the nits as given); LAB-HOST-BUILD waits for its review.
