@@ -1,13 +1,15 @@
 // Runs docs/video-containers/evidence/element-colour-match.md §5 in headless browsers.
 // node range.mjs FORMS OUT [rounds] [browsers]; FORMS is range.py's OUT/uscine_crc1. Rows land in OUT/<browser>.jsonl.
 // ACCEL=prefer-hardware,prefer-software runs each WebCodecs cell under each hint (the phone); unset, the browser's default.
-// The phone: adb reverse tcp:8723 tcp:8723, then PORT=8723 ACCEL=prefer-hardware,prefer-software node range.mjs FORMS OUT 2 android
+// The phone: adb reverse tcp:8723 tcp:8723, then PORT=8723 ACCEL=prefer-hardware,prefer-software node range.mjs FORMS OUT 2 android;
+// it writes OUT/logcat.txt, and load_decoders.py OUT names each load's decoder.
 import { createServer } from "node:http";
 import { readFile, appendFile, mkdir } from "node:fs/promises";
 import { join, extname, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { order } from "../order.mjs";
+import { deviceLog, wallNow } from "./device_log.mjs";
 
 const { chromium, firefox, webkit, _android } = createRequire(import.meta.url)("playwright");
 const [forms, out, rounds = "2", which = "chromium,firefox"] = process.argv.slice(2);
@@ -42,6 +44,7 @@ const cells = Object.keys(meta.forms).flatMap((form) => [`${form} element`,
 await mkdir(out, { recursive: true });
 const engines = { chromium, firefox, webkit, android: { launch: async () => (await _android.devices())[0].launchBrowser() } };
 for (const name of which.split(",")) {
+  const stopLog = name === "android" ? deviceLog(join(out, "logcat.txt")) : null;
   const browser = await engines[name].launch();
   browser.version ??= () => "android chrome";
   for (let round = 0; round < Number(rounds); round++) {
@@ -50,12 +53,14 @@ for (const name of which.split(",")) {
       const page = await (browser.newPage ? browser.newPage() : browser.pages()[0]);
       await page.goto(`${base}/lab/element/range.html`);
       await page.waitForFunction(() => window.ready);
+      const wallStart = await wallNow(page);
       const row = path === "screen" ? await screen(page, form) : await page.evaluate(([f, p, a]) => window.run(f, p, a || undefined), [form, path, accel]);
-      await appendFile(join(out, `${name}.jsonl`), JSON.stringify({ browser: name, version: browser.version(), round, ...row }) + "\n");
+      await appendFile(join(out, `${name}.jsonl`), JSON.stringify({ browser: name, version: browser.version(), round, wallStart, wallEnd: await wallNow(page), ...row }) + "\n");
       console.log(name, round, form, path, accel, row.error ?? `max ${row.max} mean ${row.mean} medians ${JSON.stringify(row.medians)}`);
       await page.close();
     }
   }
   await browser.close();
+  await stopLog?.();
 }
 server.close();

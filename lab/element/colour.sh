@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # docs/video-containers/evidence/element-colour-match.md §1, from a fresh checkout.
 #   lab/element/colour.sh dry     the three sound sets, headless Chromium and Firefox, software only
-#   lab/element/colour.sh phone   the same forms played by Chrome on the phone adb sees (not run yet); the painted reference stays the desktop's
+#   lab/element/colour.sh phone   the same forms played by Chrome on the phone adb sees (not run yet); the painted reference stays the desktop's;
+#                                 RUN/decoders.txt names each load's decoder from RUN/logcat.txt
 # DATA, FORMS and RUN default under the repository's target/; Firefox needs PLAYWRIGHT_BROWSERS_PATH (README.md).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -20,3 +21,4 @@ case "$1" in
   *) echo "usage: colour.sh dry|phone" >&2; exit 2 ;;
 esac
 "$HERE/../av1/.venv/bin/python" "$HERE/colour_score.py" "$FORMS" "$RUN" > "$RUN/scores.jsonl"
+if [ "$1" = phone ]; then python3 "$HERE/load_decoders.py" "$RUN" android > "$RUN/decoders.txt"; fi

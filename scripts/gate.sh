@@ -242,6 +242,7 @@ run 1 python3 lab/devices/collector_test.py
 run 1 python3 lab/devices/hwclip_test.py
 run 1 python3 lab/element/phone_step_test.py
 run 1 python3 lab/element/phone_play_test.py
+run 1 python3 lab/element/load_decoders_test.py
 run 1 sh deploy/server_start_test.sh
 
 step "lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it"

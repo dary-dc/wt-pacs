@@ -6,6 +6,7 @@ import { join, extname, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { order } from "../order.mjs";
+import { deviceLog, wallNow } from "./device_log.mjs";
 
 const { chromium, firefox, _android } = createRequire(import.meta.url)("playwright");
 const [forms, out, rounds = "2", which = "chromium,firefox"] = process.argv.slice(2);
@@ -49,6 +50,7 @@ await mkdir(out, { recursive: true });
 // android: Chrome on the one phone adb sees, through Playwright's experimental Android driver; colour.sh phone sets PORT and adb reverse.
 const engines = { chromium, firefox, android: { launch: async () => (await _android.devices())[0].launchBrowser() } };
 for (const name of which.split(",")) {
+  const stopLog = name === "android" ? deviceLog(join(out, "logcat.txt")) : null;
   const browser = await engines[name].launch(name === "chromium" ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } : {});
   browser.version ??= () => "android chrome";
   for (const set of sets) {
@@ -66,13 +68,14 @@ for (const name of which.split(",")) {
       for (const form of order(meta.forms, round)) {
         const page = await open(browser);
         const tag = `${name}/r${round}/${set}/${form}`;
+        const wallStart = await wallNow(page);
         let rows, error = null;
         try {
           rows = await page.evaluate(([s, f, m, c, t]) => window.element(s, f, m, c, t), [set, form, meta, codecs(form), tag]);
         } catch (e) {
           error = e.message.split("\n")[0];
         }
-        const row = { browser: name, version: browser.version(), round, set, form, error, rows };
+        const row = { browser: name, version: browser.version(), round, set, form, wallStart, wallEnd: await wallNow(page), error, rows };
         await appendFile(join(out, `${name}.jsonl`), JSON.stringify(row) + "\n");
         console.log(name, round, set, form, error ?? `${rows.length} frames, frame capture: ${rows[0]?.frame}`);
         await page.close();
@@ -80,5 +83,6 @@ for (const name of which.split(",")) {
     }
   }
   await browser.close();
+  await stopLog?.();
 }
 server.close();
