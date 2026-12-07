@@ -24,7 +24,7 @@ function decoder(config, holdMs, onFrame, onError) {
   return vd;
 }
 
-const chunk = (data, k) => new EncodedVideoChunk({ type: "key", timestamp: k, data });
+const chunk = (slice, k) => new EncodedVideoChunk({ type: slice.key ? "key" : "delta", timestamp: k, data: slice.data });
 
 const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
 gl?.getExtension("EXT_color_buffer_float");
@@ -157,10 +157,14 @@ function depthRead(u, nudge) {
   return read;
 }
 
-/** A latency run: one decoder, one slice in flight, each output timed, then its draw timed; the depth slice read after. */
+/**
+ * A latency run: one decoder, one slice in flight, each output timed (`own`), then its draw timed; the depth slice read
+ * after. A slice's `output` is what showing it alone costs: its group's `own` from the key frame through it, the units
+ * sent one at a time as client/decode/av1-webcodecs.js sends them.
+ */
 async function latency(u, config, holdMs, mutate, xxh) {
   const rows = [];
-  let resolve;
+  let resolve, chain = 0;
   const vd = decoder(config, holdMs, (f, at) => resolve({ f, at }), (e) => resolve({ error: failure(e) }));
   for (let k = 0; k < u.slices.length; k++) {
     const got = await new Promise((r) => {
@@ -169,11 +173,12 @@ async function latency(u, config, holdMs, mutate, xxh) {
       const t0 = performance.now();
       const done = r;
       resolve = (v) => { clearTimeout(timer); done({ ...v, ms: v.at - t0 }); };
-      vd.decode(chunk(u.slices[k].data, k));
+      vd.decode(chunk(u.slices[k], k));
     });
     const row = { slice: k, first: k === 0 };
     if (got.error) { rows.push({ ...row, error: got.error, state: vd.state }); break; }
-    Object.assign(row, { output: got.ms, format: got.f.format });
+    chain = (u.slices[k].key ? 0 : chain) + got.ms;
+    Object.assign(row, { own: got.ms, output: mutate === "nochain" ? got.ms : chain, format: got.f.format });
     const t = performance.now();
     const drawError = draw(got.f);
     if (drawError) row.drawError = drawError; else row.draw = performance.now() - t;
@@ -195,7 +200,7 @@ async function sameLuma(frame, digest, xxh) {
   return xxh.hash(luma) === digest;
 }
 
-/** A fill run: every slice queued at once over `n` decoders, dealt in turn; frames a second from the first decode() to the last output. */
+/** A fill run: every slice queued at once over `n` decoders, a group to each in turn; frames a second from the first decode() to the last output. */
 async function fill(u, config, holdMs, n) {
   const formats = {};
   let left = u.slices.length, last = 0, error = null;
@@ -211,7 +216,7 @@ async function fill(u, config, holdMs, n) {
   }
   const timer = setTimeout(() => { error ??= { name: "timeout", message: `${left} slices left` }; finish(); }, OUTPUT_MS * 3);
   const t0 = performance.now();
-  u.slices.forEach((s, k) => decoders[k % n].decode(chunk(s.data, k)));
+  u.slices.forEach((s, k) => decoders[Math.floor(k / u.g) % n].decode(chunk(s, k)));
   await done;
   clearTimeout(timer);
   for (const d of decoders) if (d.state !== "closed") d.close();
@@ -242,7 +247,7 @@ async function warm(units, arms) {
         try {
           const vd = decoder({ codec: u.codec, codedWidth: u.width, codedHeight: u.height, hardwareAcceleration: arm, optimizeForLatency: true },
             0, (f) => { draw(f); f.close(); vd.close(); resolve(true); }, () => resolve(false));
-          vd.decode(chunk(u.slices[0].data, 0));
+          vd.decode(chunk(u.slices[0], 0));
           setTimeout(() => resolve(false), OUTPUT_MS);
         } catch {
           resolve(false);
@@ -255,12 +260,13 @@ async function warm(units, arms) {
 
 async function main() {
   if (!gl) throw new Error("no webgl2 context");
-  const units = await load();
+  const groups = (q.get("g") ?? "1,8").split(",").map(Number);
+  const units = (await load()).filter((u) => groups.includes(u.g));
   const arms = (q.get("arms") ?? ARMS.join(",")).split(",");
   const h = await hasher();
   const xxh = { hash: (bytes) => h.init().update(bytes).digest() };
   const head = { run: "hwdbt", userAgent: navigator.userAgent, rounds: ROUNDS, arms, support: {},
-    units: units.map((u) => ({ name: u.name, width: u.width, height: u.height, codec: u.codec, slices: u.slices.length,
+    units: units.map((u) => ({ name: u.name, width: u.width, height: u.height, g: u.g, codec: u.codec, slices: u.slices.length,
       bytes: u.slices.reduce((s, x) => s + x.bytes, 0), depth: u.depth.slice, windows: Object.fromEntries(Object.entries(u.windows).map(([k, w]) => [k, [w.center, w.width]])) })) };
   for (const u of units) for (const arm of arms) {
     const config = { codec: u.codec, codedWidth: u.width, codedHeight: u.height, hardwareAcceleration: arm.split("~")[0] };
@@ -306,7 +312,7 @@ async function main() {
   const f = (s) => (s ? `${s.median.toFixed(1)} (${s.q1.toFixed(1)}–${s.q3.toFixed(1)}, n ${s.n})` : "—");
   for (const [arm, sizes] of Object.entries(report.summary)) {
     for (const [size, c] of Object.entries(sizes)) {
-      say(`${arm} ${units[size].name}: output ${f(c.output)} ms, draw ${f(c.draw)} ms, first ${f(c.first)} ms; fill1 ${f(c.fill1)} f/s, fill3 ${f(c.fill3)} f/s`);
+      say(`${arm} ${units[size].name}: output ${f(c.output)} ms, own ${f(c.own)} ms, draw ${f(c.draw)} ms, first ${f(c.first)} ms; fill1 ${f(c.fill1)} f/s, fill3 ${f(c.fill3)} f/s`);
     }
   }
   for (const d of report.depth) say(`depth ${d.arm} ${units[d.size].name} r${d.round}: levels ${d.levels}, narrow greys ${d.windows?.narrow?.greys}/${d.windows?.narrow?.exactGreys}`);

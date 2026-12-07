@@ -61,12 +61,12 @@ const port = await new Promise((resolve) => host.stdout.on("data", (c) => { cons
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright");
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
-async function probe(arms, name) {
+async function probe(arms, name, g = "1,8") {
   for (const f of readdirSync(join(work, "rows"))) rmSync(join(work, "rows", f));
   const context = await browser.newContext();
   await context.addCookies([{ name: "t", value: TOKEN, url: `http://127.0.0.1:${port}` }]);
   const page = await context.newPage();
-  await page.goto(`http://127.0.0.1:${port}/lab/devices/hwdbt.html?rounds=${ROUNDS}&arms=${arms.join(",")}`);
+  await page.goto(`http://127.0.0.1:${port}/lab/devices/hwdbt.html?rounds=${ROUNDS}&arms=${arms.join(",")}&g=${g}`);
   await page.waitForSelector("body[data-done]", { timeout: Number(process.env.WAIT_S ?? 1800) * 1000 });
   console.log((await page.textContent("#log")).trim().split("\n").map((l) => `  ${name}: ${l}`).join("\n"));
   await context.close();
@@ -80,15 +80,30 @@ async function probe(arms, name) {
 const sw = ARMS[1];
 const base = await probe(ARMS, "as-written");
 const decodes = base.rows.filter((r) => r.kind === "round").flatMap((r) => r.rows);
-const slices = base.summary.units[0].slices;
+const units = base.summary.units, slices = units[0].slices;
+const G8 = units.flatMap((u, i) => (u.g === 8 ? [i] : []));
+claim(units.length === 4 && G8.length === 2, `the units: both sizes at G 1 and G 8 (${units.map((u) => u.name).join(", ")})`);
 claim(base.rows.filter((r) => r.kind === "round").length === ROUNDS, "the page posts every round's rows as the round ends");
-claim(decodes.filter((r) => r.arm === sw && r.kind === "latency" && !r.error).length === ROUNDS * 2 * 2 * slices,
-  `software: every latency run decodes and draws all ${slices} slices of both sizes`);
+claim(decodes.filter((r) => r.arm === sw && r.kind === "latency" && !r.error).length === ROUNDS * 2 * units.length * slices,
+  `software: every latency run decodes and draws all ${slices} slices of every unit set`);
 claim(decodes.filter((r) => r.arm === sw && r.kind !== "latency").every((r) => r.fps > 0), "software: every fill run gives frames a second");
-claim(base.summary.exact[sw].checked === ROUNDS * 2 * 2 * slices && base.summary.exact[sw].failed === 0,
-  `software: every slice's luma is dav1d's (${base.summary.exact[sw].checked} checked)`);
+claim(base.summary.exact[sw].checked === ROUNDS * 2 * units.length * slices && base.summary.exact[sw].failed === 0,
+  `software: every slice's luma is dav1d's, G 8's delta frames included (${base.summary.exact[sw].checked} checked)`);
+
+/** A slice's latency at G 8 is its group's units from the key frame through it, each decode to its output: `chained` says whether a run's rows hold that. */
+const position = (k) => k % 8;
+function chained(rows, sizes = G8) {
+  const runs = Object.groupBy(rows.filter((r) => r.kind === "latency" && !r.error && sizes.includes(r.size)), (r) => r.run);
+  return Object.values(runs).every((rs) => rs.every((r) => {
+    const want = rs.filter((x) => x.slice <= r.slice && x.slice >= r.slice - position(r.slice)).reduce((t, x) => t + x.own, 0);
+    return Math.abs(r.output - want) < 1e-6;
+  }));
+}
+claim(chained(decodes.filter((r) => r.arm === sw)), "software, G 8: each slice's output is its group's own from the key frame through it");
+claim(G8.every((i) => base.summary.summary[sw][i].output.median > base.summary.summary[sw][i - 2].output.median),
+  `software: at each size G 8's slice latency is above G 1's (${G8.map((i) => `${base.summary.summary[sw][i].output.median.toFixed(1)} against ${base.summary.summary[sw][i - 2].output.median.toFixed(1)} ms`).join(", ")})`);
 const depth = base.summary.depth.filter((d) => d.arm === sw);
-claim(depth.length === ROUNDS * 2 * 2 && depth.every((d) => d.levels > 1 && d.windows.wide.vsExact && d.windows.narrow.greys > 1),
+claim(depth.length === ROUNDS * 2 * units.length && depth.every((d) => d.levels > 1 && d.windows.wide.vsExact && d.windows.narrow.greys > 1),
   "software: each latency run reads its depth slice's levels and both windows' greys");
 // The texture's levels are the view's luma through an 8-bit path (§21.1): within half its step (2.0 codes) and half a code.
 const vsView = depth.map((d) => d.vsView);
@@ -99,9 +114,15 @@ claim(decodes.filter((r) => r.arm === ARMS[0]).every((r) => r.error || r.output 
 
 /** A mutant as an arm interleaved with the arm it mutates; the paired difference must sit near what it put. */
 const fixed = (await probe([`${sw}~fixed`, sw], "fixed"));
+const own = fixed.summary.paired.filter((p) => p.quantity === "own");
+claim(own.length === 4 && own.every((p) => Math.abs(p.median - 20) < 10),
+  `mutant fixed (20 ms held in every output): each unit's own moves ${own.map((p) => p.median.toFixed(1)).join(", ")} ms`);
+// At G 8 a slice pays the hold once a unit its group needs through it: 20 ms times its position plus one, the run's median over slices 1 on.
+const units8 = (k) => 20 * (position(k) + 1);
+const wantG8 = [...Array(slices - 1).keys()].map((k) => units8(k + 1)).sort((x, y) => x - y)[(slices - 2) >> 1];
 const out = fixed.summary.paired.filter((p) => p.quantity === "output");
-claim(out.length === 2 && out.every((p) => Math.abs(p.median - 20) < 10),
-  `mutant fixed (20 ms held in every output): latency moves ${out.map((p) => p.median.toFixed(1)).join(", ")} ms`);
+claim(out.length === 4 && out.every((p) => Math.abs(p.median - (G8.includes(p.size) ? wantG8 : 20)) < 10),
+  `mutant fixed: a slice's latency moves ${out.map((p) => p.median.toFixed(1)).join(", ")} ms, 20 at G 1 and ${wantG8} at G 8 (each unit through it)`);
 // A rate is its slowest stage's: 20 ms held on the page thread caps a fill at 50 frames a second, and moves only a fill above it.
 const fills = fixed.rows.filter((r) => r.kind === "round").flatMap((r) => r.rows).filter((r) => r.arm === `${sw}~fixed` && r.fps);
 const capped = fixed.summary.paired.filter((p) => p.quantity.startsWith("fill") && fixed.summary.summary[sw][p.size][p.quantity].median > 55);
@@ -113,6 +134,10 @@ const [moved, still] = [shift(`${sw}~grey`), shift(sw)];
 const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
 claim(moved.length && still.length && Math.abs(mean(moved) - mean(still) - 1) < 0.5,
   `mutant grey (one grey added after the window): the wide window's mean Δ against the exact slice moves ${(mean(moved) - mean(still)).toFixed(2)}`);
+
+const nochain = (await probe([`${sw}~nochain`, sw], "nochain", "8")).rows.filter((r) => r.kind === "round").flatMap((r) => r.rows);
+claim(!chained(nochain.filter((r) => r.arm === `${sw}~nochain`), [0, 1]) && chained(nochain.filter((r) => r.arm === sw), [0, 1]),
+  "mutant nochain (a slice's own decode alone as its latency): the chain's check fails on it and holds on the arm it mutates");
 
 await browser.close();
 rmSync(work, { recursive: true, force: true });

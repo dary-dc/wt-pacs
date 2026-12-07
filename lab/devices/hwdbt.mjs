@@ -6,7 +6,7 @@ export const ARMS = ["prefer-hardware", "prefer-software"];
 export const KINDS = ["latency", "fill1", "fill3"];
 export const INSTANCES = { fill1: 1, fill3: 3 };
 
-/** Every run in order: each (size, kind) cell every round, A B B A, A alternating by round (hwcost.mjs's schedule). */
+/** Every run in order: each (unit set, kind) cell every round, A B B A, A alternating by round (hwcost.mjs's schedule). */
 export function order(rounds, sizes, arms = ARMS) {
   return schedule(rounds, sizes * KINDS.length, arms)
     .map(({ round, size, arm }) => ({ round, arm, size: Math.floor(size / KINDS.length), kind: KINDS[size % KINDS.length] }));
@@ -22,16 +22,16 @@ const median = (xs) => spread(xs)?.median;
 const runMedian = (rows, part) => median(rows.filter((r) => !r.first && r[part] >= 0).map((r) => r[part]));
 
 /**
- * Per arm and size: latency (`output`, `draw`, `first`) over every slice of every run, and fill (frames a second) over
- * its runs. Rows are a latency run's slices ({ kind: "latency", first, output, draw }) or a fill run's ({ kind, fps }).
+ * Per arm and size: latency (`output`, `own`, `draw`, `first`) over every slice of every run, and fill (frames a second)
+ * over its runs. Rows are a latency run's slices ({ kind: "latency", first, output, own, draw }) or a fill run's ({ kind, fps }).
  */
 export function summarize(rows) {
   const out = {};
   for (const r of rows) {
-    const cell = ((out[r.arm] ??= {})[r.size] ??= { output: [], draw: [], first: [], fill1: [], fill3: [] });
+    const cell = ((out[r.arm] ??= {})[r.size] ??= { output: [], own: [], draw: [], first: [], fill1: [], fill3: [] });
     if (r.kind === "latency") {
       if (r.first) cell.first.push(r.output);
-      else for (const part of ["output", "draw"]) if (r[part] >= 0) cell[part].push(r[part]);
+      else for (const part of ["output", "own", "draw"]) if (r[part] >= 0) cell[part].push(r[part]);
     } else if (r.fps > 0) cell[r.kind].push(r.fps);
   }
   for (const arm of Object.values(out)) for (const [size, c] of Object.entries(arm)) {
@@ -54,7 +54,7 @@ export function paired(rows, arms = ARMS) {
   const per = new Map();
   for (const [key, rs] of runs) {
     const [round, size, kind, arm] = key.split("|");
-    const values = kind === "latency" ? { output: runMedian(rs, "output"), draw: runMedian(rs, "draw") } : { [kind]: rs[0].fps };
+    const values = kind === "latency" ? { output: runMedian(rs, "output"), own: runMedian(rs, "own"), draw: runMedian(rs, "draw") } : { [kind]: rs[0].fps };
     for (const [q, v] of Object.entries(values)) {
       if (!(v >= 0)) continue;
       const k = `${size}|${q}|${round}|${arm}`;
