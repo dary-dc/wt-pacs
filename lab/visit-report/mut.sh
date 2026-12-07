@@ -10,10 +10,10 @@ mutate() { # name file old new test
 }
 V=client/view/controller.js; VT=client/view/controller.test.mjs
 mutate "every slice viewable never stamped" $V 'this.#viewable.size === this.#n)' 'this.#viewable.size > this.#n)' $VT
-mutate "an exact frame on request not counted exact" $V '          this.#delivered(i, true);' '' $VT
+mutate "an exact frame on request not counted exact" $V '        this.#delivered(i, true);' '' $VT
 mutate "a level picture counted exact" $V 'this.#delivered(i, info.exact === true);' 'this.#delivered(i, info.exact !== false);' $VT
 mutate "a level picture's decode timed as an exact frame's" $V 'route === "htj2k-level" ? "level"' 'route === "htj2k" ? "level"' $VT
-mutate "an exact frame on request not timed" $V '        this.#timeDecode(info);' '' $VT
+mutate "an exact frame on request not timed" $V '      this.#timeDecode(info);' '' $VT
 T=client/viewer/telemetry.js; TT=client/viewer/telemetry.test.mjs
 mutate "any value of the address turns it on" $T 'q.get("telemetry") === "1"' 'q.has("telemetry")' $TT
 mutate "every slice viewable read from the exact one" $T 'allViewableMs: ms(t?.allViewableMs)' 'allViewableMs: ms(t?.allExactMs)' $TT
