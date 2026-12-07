@@ -9,6 +9,7 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module";
 import path from "node:path";
 import { byPid } from "./meminfo.mjs";
+import { cpuByPid, visitRenderer } from "./renderer.mjs";
 
 const env = process.env;
 const CDP = env.CDP, HOST = env.HOST || "127.0.0.1";
@@ -82,19 +83,16 @@ const adb = (...a) => {
   }
 };
 const celsius = () => Number(/temperature: (\d+)/.exec(adb("dumpsys", "battery"))[1]) / 10;
-const renderersCpu = async () =>
-  new Map((await system.send("SystemInfo.getProcessInfo")).processInfo.filter((p) => p.type === "renderer").map((p) => [p.id, p.cpuTime]));
+const renderers = async () =>
+  (await system.send("SystemInfo.getProcessInfo")).processInfo.filter((p) => p.type === "renderer").map((p) => p.id);
+/** Each renderer's CPU seconds through adb: Android's /proc hides them from the browser (hidepid), not from the shell user. */
+const renderersCpu = async () => cpuByPid(adb("cat", ...(await renderers()).map((pid) => `/proc/${pid}/stat`), "2>/dev/null;", "true"));
 /** Milliseconds until renderer `pid` leaves the process list, polled for 15 s; null if it stays, so the next visit may share it. */
 async function exited(pid) {
   for (const t0 = Date.now(); Date.now() - t0 < 15000; await new Promise((ok) => setTimeout(ok, 250))) {
-    if (!(await renderersCpu()).has(pid)) return Date.now() - t0;
+    if (!(await renderers()).includes(pid)) return Date.now() - t0;
   }
   return null;
-}
-/** The visit's renderer: the one whose CPU time grew most since `before`, the fill's decodes being its work; the runner-up shows the margin. */
-function visitRenderer(before, after) {
-  const [first, second] = [...after].map(([pid, s]) => ({ pid, cpuS: Math.round((s - (before.get(pid) ?? 0)) * 10) / 10 })).sort((a, b) => b.cpuS - a.cpuS);
-  return { pid: first.pid, cpuS: first.cpuS, runnerUpCpuS: second?.cpuS ?? null };
 }
 
 /** The view worker's events as the page hears them, on now()'s clock. */
@@ -126,9 +124,9 @@ async function visit(g, w) {
   const S = SERIES[g];
   const browser = phone ? null : await chromium.launch();
   const row = { g: Number(g), w, mb: Math.round((S.frameBytes * w) / 1e6), id: S.id };
-  let page, renderer;
-  const cpuBefore = phone && (await renderersCpu());
+  let page, renderer, cpuBefore;
   try {
+    if (phone) cpuBefore = await renderersCpu();
     page = phone ? await phone.contexts()[0].newPage() : await browser.newPage({ viewport: { width: 1024, height: 768 } });
     if (phone) {
       await page.goto(`http://127.0.0.1:${S.host}/client/viewer/slider.js`);
@@ -213,7 +211,11 @@ async function visit(g, w) {
       }
     }
     await (phone ? page?.close() : browser.close());
-    if (renderer) row.rendererExitMs = await exited(renderer.pid);
+    try {
+      if (renderer) row.rendererExitMs = await exited(renderer.pid);
+    } catch (e) {
+      row.error ??= e.message.split("\n")[0];
+    }
   }
   return row;
 }
