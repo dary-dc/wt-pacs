@@ -2,7 +2,7 @@
 """A phone's network switched under a live WebTransport session: does the session move, or die and get re-dialled, and
 how long does the reader wait. docs/transport/evidence/connection-migration.md §5. Standard library only.
 
-  handover.py run --base URL --out rows.jsonl [--rounds 4] [--arms built,patient] [--fill 60] [--pace 500]
+  handover.py run --base URL --out rows.jsonl [--rounds 4] [--arms built] [--fill 60] [--pace 500]
                   [--to-mobile-at 8] [--to-wifi-at 20] [--settle 20]
   handover.py summary rows.jsonl path-rows.jsonl
 
@@ -126,7 +126,7 @@ def main(argv=None):
     r.add_argument("--base", required=True, help="the static host the phone reaches on both networks")
     r.add_argument("--out", required=True)
     r.add_argument("--rounds", type=int, default=4)
-    r.add_argument("--arms", default="built,patient")
+    r.add_argument("--arms", default="built")
     r.add_argument("--fill", type=int, default=60)
     r.add_argument("--pace", type=int, default=500, help="ms between asks")
     r.add_argument("--to-mobile-at", type=float, default=8, help="s after the dial")

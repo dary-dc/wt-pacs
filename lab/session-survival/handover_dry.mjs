@@ -4,7 +4,7 @@
  * docs/transport/evidence/connection-migration.md §5
  *
  *   NODE_PATH=$(npm root -g) node lab/session-survival/handover_dry.mjs --base URL --control PORT --out rows.jsonl
- *     [--events rebind,rebind|cut] [--rounds 2] [--arms built,patient] [--fill 40] [--pace 250] [--at 3,6]
+ *     [--events rebind,rebind|cut|rebind,cut] [--rounds 2] [--arms built] [--fill 40] [--pace 250] [--at 3,6]
  */
 import fs from "node:fs";
 import dgram from "node:dgram";
@@ -18,7 +18,7 @@ const OUT = arg("--out");
 const EVENTS = arg("--events", "rebind,rebind").split(",");
 const AT = arg("--at", "3,6").split(",").map(Number);
 const ROUNDS = Number(arg("--rounds", 2));
-const ARMS = arg("--arms", "built,patient").split(",");
+const ARMS = arg("--arms", "built").split(",");
 const FILL = Number(arg("--fill", 40));
 const PACE = Number(arg("--pace", 250));
 

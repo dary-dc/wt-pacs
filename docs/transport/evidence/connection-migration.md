@@ -120,15 +120,26 @@ round refutes the theory for this phone and this Chrome.
   connection ID and no migration event, so **a move is one session with two `remote`s**. The product's log is
   unchanged.
 * The page, [`../../../lab/session-survival/index.html`](../../../lab/session-survival/index.html)`?pace=MS`, asks for
-  frame 0, 1, … one every MS ms, a reader stepping through, and keeps each ask's time and arrival. Two arms,
-  interleaved, order rotated a round: `built` (the downloader as shipped) and `patient` (silence waited 30 s, so a
-  session that would move has the time to; a `built` death beside a `patient` move would mean the re-dial cost the move).
+  frame 0, 1, … one every MS ms, a reader stepping through, and keeps each ask's time and arrival. One arm, `built`
+  (the downloader as shipped). *Corrected 2026-12-07* (MIGRATION-PHONE-CELL-REVIEW B2): at a reading pace `built`'s
+  3 s stall cannot fire (*A finding on the way*, below), so it already gives a slow move as long as Chromium keeps the
+  session; a `patient` arm (30 s) is the same client there, **predicted equal** and measured so in the dry run (the
+  table), and is dropped. Whether the stall pre-empts a slow move in a fill, where it fires at 3 016 ms, is not this
+  cell's question and is not queued. *Was:* "Two arms, interleaved, order rotated a round: `built` (the downloader as
+  shipped) and `patient` (silence waited 30 s, so a session that would move has the time to; a `built` death beside a
+  `patient` move would mean the re-dial cost the move)."
 * [`../../../lab/session-survival/handover.py`](../../../lab/session-survival/handover.py) `run` opens the page in
   Chrome on the phone over adb, switches Wi-Fi off at 8 s and on at 20 s (`cmd wifi set-wifi-enabled`), stamps each
   switch on the page's clock, and writes a row a round; `summary` joins the rows with the server's path rows by wall
-  clock, a session counted in the round that opened it, and prints a verdict a round: `moved`, `died` (a re-dial),
-  `kept` (one address, no re-dial: the switch never reached the session), or `void` (unfinished, or the round
-  started off Wi-Fi). The wait is the longest ask from 2 s before the switch on, beside the median wait before it.
+  clock, a session counted in the round that opened it, and prints a line a round with **an outcome a switch**:
+  `moved` (a session's address changed at the server between this switch and the next, no re-dial), `died` (a re-dial
+  in that span), `kept` (neither: the switch never reached the session); `void` for the whole round (unfinished, or
+  started off Wi-Fi). Each switch's wait is the longest ask from 2 s before it to 2 s before the next, beside the
+  median wait before the first. *Corrected 2026-12-07* (MIGRATION-PHONE-CELL-REVIEW B1): the verdict was one a round
+  over both switches, so a session that moved off Wi-Fi and died on the return printed `died`, the theory's answer.
+  *Was:* "prints a verdict a round: `moved`, `died` (a re-dial), `kept` (one address, no re-dial: the switch never
+  reached the session), or `void` (unfinished, or the round started off Wi-Fi). The wait is the longest ask from 2 s
+  before the switch on, beside the median wait before it."
 
 **Commands** (the laptop with the phone on USB, debugging on, mobile data on; the host reachable from both networks):
 
@@ -142,13 +153,19 @@ WTPACS_PATH_TELEMETRY=1 WTPACS_PATH_TELEMETRY_MS=200 WTPACS_PATH_TELEMETRY_PATH=
 echo '{"wt_url": "https://<host>:4433/", "cert_sha256": "<the host's cert_sha256>"}' > client/dev-transport.json
 python3 server/dev-server.py --port 8792 &
 adb reverse tcp:8792 tcp:8792
+# the clocks: the phone's and the host's, printed together, should agree within a few hundred ms
+adb shell date +%s%3N; ssh <host> date +%s%3N
 python3 lab/session-survival/handover.py run --base http://localhost:8792 --out handover.jsonl \
-  --rounds 4 --fill <the series' frames> --pace <60000 / frames>
+  --rounds 8 --fill <the series' frames> --pace <60000 / frames>
 scp <host>:path.jsonl . && python3 lab/session-survival/handover.py summary handover.jsonl path.jsonl
 ```
 
-Eight rounds (four an arm) cost about 12 minutes. The phone and the host keep their clocks by network time; the join
-needs them within a round's margin (seconds), not milliseconds.
+Eight rounds cost about 12 minutes. Two joins cross clocks, each kept by network time: a round's rows are the laptop's
+(`began`, `ended`, `handover.py`'s own clock) against the host's `unix_ms`, which needs them within a round's margin
+(seconds); a switch's span is the phone's (the page's switch stamps) against the host's, which needs them closer than
+the time from a switch to the server's first packet from the new address (*theory*: under a second, so a few hundred
+ms; the command above prints both). *Corrected 2026-12-07* (m1). *Was:* "The phone and the host keep their clocks by
+network time; the join needs them within a round's margin (seconds), not milliseconds."
 
 **Dry run** (2026-12-07, *measured*, the tool's check, not the question's answer): one cloud host, headless Chromium,
 the real server through `link_impair.py`; a synthetic 40-frame series of 100 KB frames, 20 Mbit, one ask every 250 ms;
@@ -160,7 +177,13 @@ the real server through `link_impair.py`; a synthetic 40-frame series of 100 KB 
 | two rebinds, at 3 s and 6 s (a new client port each) | 3 of 3 `moved`, no re-dial, longest wait 44–47 ms | 3 of 3 `moved`, 44–47 ms | each session at 3 addresses |
 | a cut at 3 s (the path lost for good) | 3 of 3 `died`, re-dial at 6 447–6 454 ms | 3 of 3 `died`, 6 445–6 450 ms | the dead half sampled 30 s more, to the idle timeout |
 
-So the tool tells the three outcomes apart on one host. The phone's answer needs the phone: nothing here moves a
+**Rerun after the fix** (2026-12-07, *measured*, the same host, page and fixtures; Chromium 158; one arm, `built`, 2
+rounds an event; rows in [`../../../lab/session-survival/rows/dry-2026-12-07-fix/`](../../../lab/session-survival/rows/dry-2026-12-07-fix/)):
+two rebinds, 2 of 2 `moved`, `moved` (longest wait 44–49 ms); a cut, 2 of 2 `died` (re-dial 6 451–6 452 ms after it);
+**a rebind at 3 s then a cut at 6 s, 2 of 2 `moved` then `died`** (re-dial 6 465–6 473 ms after the cut), the case the
+round's single verdict printed `died`.
+
+So the tool tells the three outcomes apart on one host, a switch at a time. The phone's answer needs the phone: nothing here moves a
 real interface, and Chrome on loopback is not Chrome on Android. `handover.py run`'s adb half (the tab, the Wi-Fi
 switch) has not run on a phone; its first round on one is its check.
 

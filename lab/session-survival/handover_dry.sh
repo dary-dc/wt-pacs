@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# handover.py's dry run on one host: two rebinds under a live session (the server sees it move), then a cut (it dies
-# and is re-dialled); both arms interleaved, the verdicts printed. docs/transport/evidence/connection-migration.md §5
+# handover.py's dry run on one host: two rebinds under a live session (the server sees it move), a cut (it dies and is
+# re-dialled), then a rebind and a cut in one round (moved, then died); the verdicts printed.
+# docs/transport/evidence/connection-migration.md §5
 #
 #   lab/session-survival/handover_dry.sh [rounds] [out-dir]
 set -euo pipefail
@@ -49,5 +50,6 @@ run() { NODE_PATH="${NODE_PATH:-$(npm root -g)}" node lab/session-survival/hando
   --control "$CTRL" --rounds "$ROUNDS" --out "$OUT/rows.jsonl" "$@"; }
 run --events rebind,rebind --at 3,6
 run --events cut --at 3
+run --events rebind,cut --at 3,6
 python3 lab/session-survival/handover.py summary "$OUT/rows.jsonl" "$OUT/path.jsonl"
 echo "rows in $OUT"

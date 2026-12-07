@@ -66,6 +66,6 @@ server and relay, Williams-ordered, every frame hashed against its source, runs 
 `recycle=N` and `sha=1`. Its readings are `docs/ARCHITECTURE.md` §Recycling before the stall.
 
 **The handover cell** ([`handover.py`](handover.py), `docs/transport/evidence/connection-migration.md` §5): Chrome on
-a phone, Wi-Fi off and back under paced asks (`?pace=MS`), arms `built` and `patient`; its verdicts join the page's
-rows with the server's path rows. [`handover_dry.sh`](handover_dry.sh) checks the tool on one host, the relay's
-`rebind` standing for a move and its `cut` for a death.
+a phone, Wi-Fi off and back under paced asks (`?pace=MS`), the downloader as built; its verdicts, an outcome a switch,
+join the page's rows with the server's path rows. [`handover_dry.sh`](handover_dry.sh) checks the tool on one host, the
+relay's `rebind` standing for a move and its `cut` for a death.

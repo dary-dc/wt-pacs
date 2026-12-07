@@ -9,8 +9,7 @@ const q = new URLSearchParams(location.search);
 const { DownloaderClient } = await import(q.get("client") || "/client/transport/consumer.js");
 const variant = q.get("variant") || "built";
 /** `quick` is the same code with a tighter wait: what the default costs, not a proposed default. */
-/** `patient` waits 30 s on silence, so a session that would move or come back has the time to. */
-const SURVIVAL = { today: false, built: undefined, quick: { stallMs: 1000 }, patient: { stallMs: 30_000 } };
+const SURVIVAL = { today: false, built: undefined, quick: { stallMs: 1000 } };
 // Unknown variants (a recycle cell's) are the client as it is.
 const FILL = Number(q.get("fill") || 80);
 /** `asks=K` asks for frames 0..K-1 at once instead of filling: each settles its own promise. */
