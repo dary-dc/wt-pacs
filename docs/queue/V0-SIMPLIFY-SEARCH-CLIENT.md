@@ -3,11 +3,24 @@
 state: started
 by: promo-V0-SIMPLIFY-SEARCH-CLIENT
 started: 2026-12-07 23:41 UTC
-heartbeat: 2026-12-07 23:44 UTC (S1, S2 written; reading viewer/ next)
+heartbeat: 2026-12-07 23:43 UTC (S1, S2; stopped for the 23:55 deadline, see Resume)
 read: `origin/claude/release-v0` over `origin/main` (merge base), `client/` only. Read-only: a proposal, nothing deleted.
 Not repeated: `docs/queue/SIMPLIFY-AUDIT.md` (R1-R6, C1-C8, S1-S2, I1-I4), `claude/api-v0:docs/design/api-v0.md`,
 `claude/delete-fill-cancel`, `claude/delete-lab-hooks` (none of them touches the files below for these lines).
 Fixtures: none; nothing run or timed. Each candidate is a static trace at the release tip, with its users by `git grep`.
+
+## Resume
+
+Two candidates, both lab switches the evidence already settled (S1 rejected, S2 adopted). Read and no candidate found:
+the release's diff of `client/decode/` (av1, av1-frame, av1-webcodecs), `client/transport/downloader.js` (the dial
+back-off doubles `dialMs` only when a dial times out and resets on adopt: product behaviour, kept),
+`client/view/controller.js` (lost exact asks now wait and re-ask; `decodedBehind` and `drawnMs` each have a reader in
+`screen.js:69` and `visit-report.js:49`), `client/viewer/viewer.js`, `dial-link.js`, `fullscreen.js` (features with
+users, none dead). The lab hooks in `viewer.js` and `view.js` (`lab = {}`, `lab.started`, `lab.pinned`) are
+`claude/delete-lab-hooks`' and are not repeated.
+Unread, owed by a next run: `client/viewer/check.mjs` (+234), `screen.js`, `touch.js`, `list.js`, `strip.js`, `head.js`,
+`visit-report.js`, `index.html`, `list.html`, `client/view/view.js`, `view-worker.js`, `client/contract/*`,
+`client/README.md` (+128), and the tests' growth (`controller.test.mjs` +393) for tests of removed behaviour.
 
 ## Candidates
 
