@@ -1827,7 +1827,13 @@ detection removed, the charging void removed, the slope replaced by the counter'
 removed, the tie rule removed, and each sign rule reduced to its median (three mutants).
 
 The DBT arm's page (`hwdbt.html?pace=`) in headless Chromium 158 with SwiftShader, `dbts_b1` `full` G 1, 12 slices (§23.3's
-units, rebuilt): see the dry run's lines below.
+units, rebuilt at G 1 and G 8 by `make_dbt_units.py --slices 12`; raw in
+[`hardware-energy/paced-dry-run-2026-12-07/`](hardware-energy/paced-dry-run-2026-12-07/)): the software arm at two slices a
+second for 6 s fed 12, decoded and drew 12, none late, all `I420P10`; the hardware arm's `configure` was refused
+(`OperationError`, no hardware decoder here) and recorded in its row. Mutants: a pace of 40 a second, above this decoder's
+rate, read 115 of 120 slices late (killed: the late count sees an arm that cannot keep the pace); the first version closed the
+decoder without waiting for its last output and read 11 of 12 (the test's claim failed, the arm now flushes first). On a phone,
+a hardware block whose rows show a refusal or `I420P10` frames is not a hardware block.
 
 **Fixtures and limits.** A modelled battery whose noise is assumed, not measured; one container's software decode and a
 software GL. Nothing here is a phone's number.
