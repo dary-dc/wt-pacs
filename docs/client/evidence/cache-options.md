@@ -332,7 +332,7 @@ what a reader waits for past it. This section re-asks with both.
 | a reopen's first picture | 1 decode, ~134 ms | ~90 ms | ~44 ms |
 | a reopen's window, 16 frames | three decoders, ~0.76 s | one reader, 272 MB, ~1.44 s | **−0.68 s** (slower) |
 
-  *Corrected 2026-12-07, before any run:* the first row read "~44 ms" alone, but [`revisit-cost.md`](revisit-cost.md) §2 (on `claude/revisit-cost`) measured a frame's own
+  *Corrected 2026-12-07, before any run:* the first row read "~44 ms" alone, but `claude/revisit-cost:docs/client/evidence/revisit-cost.md` §2 measured a frame's own
   decode from the cache at 227–339 ms against 123–130 bare, queued behind the refill (×1.7–2.6, cloud); scaled to the
   phone's 134 ms that is ~235–350 ms, so ~145–260 ms saved in today's order (*derived*), ~44 ms only once the reader's
   slice is decoded first. The second row read position 3; position 4 is the one §8.6 times. The last row read ~1.1 s
