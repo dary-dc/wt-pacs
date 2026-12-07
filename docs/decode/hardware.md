@@ -1624,7 +1624,7 @@ the claim fails, everything else passes. Outputs in [`hardware-dbt/fix-2026-12-0
 is the software path's on SwiftShader; it holds no hardware frame, whose depth the phone run reads.
 
 **Fixtures and limits.** One DBT volume of one dataset (`dbts_b1`, system B), 12 of its 50 slices, Q 8, G 1 only (the
-product's view also runs G 8, not here); one container's CPU, a software GL; 3 rounds. Nothing here is a phone's number.
+product's view also runs G 8: §23.4 since 2026-12-07); one container's CPU, a software GL; 3 rounds. Nothing here is a phone's number.
 
 ### 23.4 Group length 8, amended 2026-12-07 before any phone row (row DBT-HW-G8)
 
@@ -1661,6 +1661,47 @@ of §23.2 holds with these changes:
 | depth, delta frame | as §23.1's G 1 row: the depth read does not depend on how the frame was predicted | 256 or fewer, as G 1 | a G 8 frame's distinct levels outside ±10 % of the G 1 frame's at the same size and arm |
 
 A latency claim at G 8 is a jump's, and says nothing of a fill's rate: the two are read apart (§23.2).
+
+**The dry run** (M, headless, software only; run 2026-12-07 in one cloud container, 4 cores, x86-64, no GPU, headless Chromium
+with SwiftShader, 2 rounds, the first 12 slices of `dbts_b1`, depth slice 6; units from `ingest/tools.sh`'s aomenc 3.15.1 and
+dav1d 1.5.4, the G 1 sets byte for byte §23.3's sizes; rows and the test's output in
+[`hardware-dbt/g8-2026-12-07/`](hardware-dbt/g8-2026-12-07/)). It shows the tool counts what §23.4 defines; it says nothing about
+a phone or a hardware decoder.
+
+| software arm (M) | bytes, 12 slices | `own` ms, key / delta, median | `output` ms, median (quartiles) | `output` by position 0 … 7, median | `fill1` / `fill3` slices/s |
+| --- | --- | --- | --- | --- | --- |
+| `full G 1` | 5 636 600 | 98.2 / — | 98.2 (91.0–103.5) | — | 10.5 / 25.5 |
+| `full G 8` | 5 518 965 (−2.1 %) | 98.2 / 105.3 | 400.9 (225.7–630.5) | 98, 209, 310, 415, 529, 635, 749, 853 | 9.3 / 13.4 |
+| `crop G 1` | 2 656 487 | 40.8 / — | 40.8 (38.9–44.6) | — | 21.6 / 58.1 |
+| `crop G 8` | 2 600 633 (−2.1 %) | 42.0 / 46.2 | 176.4 (107.8–275.2) | 42, 96, 140, 186, 245, 294, 343, 389 | 22.6 / 32.6 |
+
+* A delta unit costs 1.07–1.10 × a key unit here (M, software), so a slice's latency grows by about one unit a position, and
+  the G 8 median over slices 1 to 11 is 4.1 × (`full`) and 4.3 × (`crop`) G 1's: inside §23.4's 3–6 × band, on software.
+  The 12 slices are positions 0–7 and 0–3, so the dry run's mix is not the phone's 50 slices' (D).
+* `fill3` at G 8 is about half G 1's because 12 slices are two groups, so only two of the three decoders work (8 and 4
+  slices, D); 50 slices are 7 groups and keep all three busy. Not a prediction tested.
+* Every software slice's luma equalled dav1d's, G 8's delta frames included (192 of 192), all `I420P10`; the depth slice, a
+  delta frame at G 8, kept 255 levels at `full` and 161 at `crop` (G 1: 254 and 160), largest 2.19 codes off the view's luma,
+  18 and 17 greys in the narrow window: the 8-bit path of §23.3, as the prediction's last row says.
+* The hardware arm: refused at every set (`OperationError`, 48 runs recorded), as §23.3.
+
+**The mutants at G 8** (`hwdbt.test.mjs`, interleaved A B B A with the arm they mutate; 24 of 24 claims pass as written):
+
+| mutant | put | moved | killed |
+| --- | --- | --- | --- |
+| `nochain` (new) | a slice's own unit alone as its latency | the check that each G 8 slice's `output` is its group's `own` from the key through it fails on the mutant's runs and holds on the base arm's | yes |
+| `fixed` | 20 ms held in every `output` | `own` +17.5 to +23.8 ms at every set; G 1's latency +17.5, +19.2; G 8's latency moves 26.7 and 17.4 ms a unit of its group through it (the per-slice move over position + 1, median) | yes |
+
+The `fixed` mutant's first G 8 claim compared the paired median of `output` with 20 × the median slice's units (80 ms) and
+failed at 92.0 and 85.7 ms: a median of sums is not the sum of medians, since the base chain grows with position too. It was
+rewritten as the move a unit, slice by slice, and the whole test run again; the first run's rows are kept in
+[`first/`](hardware-dbt/g8-2026-12-07/first/). The claim "G 8's slice latency is above G 1's" is a sanity check only: the
+`nochain` mutant (101 ms against 89) would pass it. The `nochain` and `fixed` claims are what hold the count.
+
+**Fixtures and limits.** One DBT volume of one dataset (`dbts_b1`, system B), 12 of its 50 slices (positions 0–7 and 0–3), Q 8,
+G 1 and G 8; one container's CPU, a software GL; 2 rounds. The latency is the units' decode to output summed, without the
+product's read-back of each intermediate frame. Nothing here is a phone's number; the phone run is §23.2's command, both group
+lengths in one page.
 
 ## 24. What the hardware decoder saves in energy, and whether a sitting can tell, 2026-12-07
 
