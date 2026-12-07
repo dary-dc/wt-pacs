@@ -1,5 +1,5 @@
 state: done
-started: 2026-12-07 09:07 UTC
+started: 2026-12-07 09:06 UTC
 heartbeat: 2026-12-07 09:09 UTC
 by: xbadoLQe
 outputs: this file (the proposal, at its §Proposal); one pointer line in docs/lines/coordination.md §Open 4. Nothing moved, merged, tagged or deleted; no PR.
