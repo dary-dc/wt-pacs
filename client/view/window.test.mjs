@@ -13,9 +13,10 @@ const settle = async () => { for (let k = 0; k < 20; k++) await new Promise((r) 
  * transport delivers. A fill pauses before frame `pauseAt` until `resume()`, and any later message ends it, as the server's does (docs/WIRE.md
  * §An ask during a fill). `decodeIn(ms)` makes each later decode take `ms`.
  */
-async function world(tag, { n, g, budget, pauseAt = -1 }) {
+async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
   const wire = [];
   const failed = [];
+  const decoded = [];
   let paused = null;
   let fills = 0;
   let decodeMs = 0;
@@ -49,13 +50,14 @@ async function world(tag, { n, g, budget, pauseAt = -1 }) {
     postMessage(m) {
       if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
       if (m.kind !== "decode") return;
-      const decoded = () => {
+      const decode = () => {
+        decoded.push(m.index);
         const info = { pixels: new Uint8Array(1).buffer, width: 1, height: 1, bits: 8, components: 1, signed: false, min: 0, max: 0, exact: null, stamps: {} };
         c.take({ frameIndex: m.index, info, ack: () => downloader({ kind: "ack", index: m.index, gen: m.gen }) });
         this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } });
       };
-      if (decodeMs) setTimeout(decoded, decodeMs);
-      else queueMicrotask(decoded);
+      if (decodeMs) setTimeout(decode, decodeMs);
+      else queueMicrotask(decode);
     }
     terminate() {}
   };
@@ -64,12 +66,12 @@ async function world(tag, { n, g, budget, pauseAt = -1 }) {
   c = new Controller({ meta: { frameCount: n, width: 1, height: 1, lossy: { g } }, fillMode: true, size: { width: 1, height: 1, dpr: 1 }, emit() {}, paint: async () => ({}), budget });
   const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${tag}`;
   const sent = c.want();
-  await downloader({ kind: "start", config: { transport, decoderWorker: "x", survival: false, groupLength: g, frameCount: n, want: sent } });
+  await downloader({ kind: "start", config: { transport, decoderWorker: "x", survival: false, decoders, groupLength: g, frameCount: n, want: sent } });
   await downloader({ kind: "dial", url: "https://x.invalid/", certHash: "ab" });
   c.store.want(sent);
   c.store.link({ want: (indices) => downloader({ kind: "want", indices }) }, sent);
   await settle();
-  return { c, wire, failed, resume: () => paused?.(), decodeIn: (ms) => (decodeMs = ms) };
+  return { c, wire, failed, decoded, downloader, resume: () => paused?.(), decodeIn: (ms) => (decodeMs = ms) };
 }
 
 /** Steps `path` one frame at a time, each step's frame here before the next: the frames the wire delivered meanwhile, in order. */
@@ -158,6 +160,20 @@ test("a group still decoding when the want moves is not asked again from its key
     assert.deepEqual(w.failed.map((m) => m.reason), []);
     for (let i = 21; i < 32; i++) assert.ok(w.c.store.has(i), `jump at ${after} ms, frame ${i} is here`);
   }
+});
+
+/**
+ * One decoder at frame 19 of group 16, 19 still on a run the want's move ended: an ask landing forgets 19's record, and the keyframe it
+ * brings waits for that decoder rather than take it, so 19, asked again, decodes instead of failing as an orphan.
+ */
+test("a decoder owed the rest of a wanted group takes no keyframe meanwhile", async () => {
+  const w = await world("group-hold", { n: 50, g: 8, budget: 15, pauseAt: 19, decoders: 1 });
+  await w.downloader({ kind: "want", indices: [16, 17, 18, 19, 20, 21, 22, 23] });
+  await settle();
+  await w.downloader({ kind: "want", indices: [32, 33, 34, 35, 36, 37, 38, 39, 19, 20, 21, 22, 23] });
+  await new Promise((r) => setTimeout(r, 200));
+  assert.deepEqual(w.failed.map((m) => `${m.index}: ${m.reason}`), []);
+  for (const i of [19, 20, 21, 22, 23, 32, 39]) assert.ok(w.decoded.includes(i), `frame ${i} decoded: ${w.decoded}`);
 });
 
 for (const [name, fn] of tests) {
