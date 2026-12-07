@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-07 01:46 UTC
-heartbeat: 2026-12-07 01:57 UTC
+heartbeat: 2026-12-07 02:22 UTC
 by: 5BsF2dcz
 outputs: claude/window-size-trade 944612ae9 (docs/client/evidence/window-size.md: theory, protocol pre-registered; lab/window-size/run.mjs)
 ## Resume
