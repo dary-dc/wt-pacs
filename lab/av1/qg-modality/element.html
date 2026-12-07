@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>QG element step</title>
+<video id="v" muted playsinline></video>
+<script type="module">
+// element-step's cell S (docs/video-containers/evidence/element-step.md §1) on a real clip: no number to read, so the
+// callback's mediaTime says which frame was shown. README.md §Timed.
+const RATE = 32;
+let FRAMES = 0;
+const video = document.getElementById("v");
+
+async function load(url) {
+  const bytes = await (await fetch(url)).arrayBuffer();
+  const source = new MediaSource();
+  video.src = URL.createObjectURL(source);
+  await new Promise((r) => source.addEventListener("sourceopen", r, { once: true }));
+  const buffer = source.addSourceBuffer('video/mp4; codecs="av01.0.08M.08"');
+  buffer.appendBuffer(bytes);
+  await new Promise((r, j) => { buffer.onupdateend = r; buffer.onerror = j; });
+  source.endOfStream();
+  if (video.readyState < 2) await new Promise((r) => video.addEventListener("loadeddata", r, { once: true }));
+}
+
+const callback = (ms) => new Promise((r) => {
+  const timer = setTimeout(() => r(null), ms);
+  video.requestVideoFrameCallback((now, meta) => { clearTimeout(timer); r({ now, ...meta }); });
+});
+const nextPaint = () => new Promise((r) => requestAnimationFrame(() => r()));
+
+async function move(k, rule) {
+  const t = (k + (rule === "TM" ? 0.5 : 0)) / RATE;
+  const frame = callback(1000);
+  const seeked = new Promise((r) => video.addEventListener("seeked", () => r(performance.now()), { once: true }));
+  const t0 = performance.now();
+  video.currentTime = t;
+  const tSeeked = await seeked;
+  const cb = await frame;
+  if (!cb) await nextPaint();
+  return { asked: k, seekedMs: tSeeked - t0, callbackMs: cb ? cb.now - t0 : null,
+           presentedFrames: cb?.presentedFrames ?? null, mediaTime: cb?.mediaTime ?? null };
+}
+
+function randomFrames(n, seed) {
+  let s = BigInt(seed);
+  return Array.from({ length: n }, () => Number((s = (s * 1103515245n + 12345n) % 2147483648n) % BigInt(FRAMES)));
+}
+
+async function steps(rule) {
+  const rows = [];
+  rows.push({ kind: "start", rule, ...(await move(0, rule)) });
+  for (let k = 1; k < FRAMES; k++) rows.push({ kind: "forward", rule, ...(await move(k, rule)) });
+  for (let k = FRAMES - 2; k >= 0; k--) rows.push({ kind: "back", rule, ...(await move(k, rule)) });
+  for (const k of randomFrames(64, 1)) rows.push({ kind: "random", rule, ...(await move(k, rule)) });
+  return rows;
+}
+
+window.runOpen = async (clip, frames, first) => {
+  FRAMES = frames;
+  await load(clip);
+  const moves = [];
+  for (const rule of first === "T0" ? ["T0", "TM"] : ["TM", "T0"]) moves.push(...(await steps(rule)));
+  return { moves, userAgent: navigator.userAgent };
+};
+window.ready = true;
+</script>
