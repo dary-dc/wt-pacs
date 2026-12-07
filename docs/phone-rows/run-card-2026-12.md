@@ -12,6 +12,11 @@ the scroll and after `about:blank`, and runs W 63; cells 9–10's start reading 
 metadata fetch crosses USB); the colour cells have commands and a place; the lessons say which cells read `adb` during a run. The
 replaced text is quoted as *Was* where it carried a claim.
 
+*Corrected again 2026-12-07, before any phone row*, from the correction's review: cell 11 names its renderer by each renderer's CPU
+read through `adb` and refuses a tie (Android likely hides that CPU from Chrome); cells 4–5 run with the lab's venv first on `PATH`
+(their first script needs `numpy` and `pydicom`); the day-before block checks its tools and stops at its first failure; cell 3's
+round counter no longer overwrites `R`; cell 9's path samples and cell 11's time corrected.
+
 ## What runs, in order
 
 The order keeps the setups together and the heat apart: the two cells that want the phone **on battery after five minutes
@@ -39,9 +44,9 @@ blocks, and wherever *rest* is written: ten minutes, screen off, until the batte
 | 7 | revisit cost (`docs/client/evidence/revisit-cost.md` §3) | `claude/revisit-cost` `621130bb0` | charger, screen on | 9222 forward; 8770–8771 reverse; UDP 4433, 4434, 4443, 4444 | ~40 min |
 | 8 | held writes (`held-writes.md` §3) | `claude/held-writes` `6dfa74729` | same | 9222; 8774–8775 reverse; UDP 4433, 4434 | 30–60 min |
 | | rest | | | | 10 min |
-| 9 | the first picture by link, Wi-Fi near (`preview-vs-preview.md` §13.6) | `claude/preview-vs-preview` `4b0e8162a` | same, the phone by the router | 9222; 8765 reverse; UDP 4433–4435 | ~10 min (*derived*: 36 loads of ~15 s) |
+| 9 | the first picture by link, Wi-Fi near (`preview-vs-preview.md` §13.6) | `claude/preview-vs-preview` `59bcc0998` | same, the phone by the router | 9222; 8765 reverse; UDP 4433–4435 | ~10 min (*derived*: 36 loads of ~15 s) |
 | 10 | the same, Wi-Fi far | same | the phone in the far room | same | ~10 min (*derived*) |
-| 11 | window size (`window-size.md` §4: W 8, 15, 30, 50, 63 and the A/A, G 1 and 8) | `claude/window-size-trade` `c3f474c1d` | same | 9222; 8770–8771 reverse; UDP 4433, 4434, 4443, 4444 | ~50 min (*derived*: 4 rounds × 2 G × 6 arms = 48 visits of ~60 s; *was* "~40 min (4 rounds)", W 63 left out) |
+| 11 | window size (`window-size.md` §4: W 8, 15, 30, 50, 63 and the A/A, G 1 and 8) | `claude/window-size-trade` `cdff6490a` | same | 9222; 8770–8771 reverse; UDP 4433, 4434, 4443, 4444 | ~35–50 min (*derived*: 4 rounds × 2 G × 6 arms = 48 visits at the headless dry run's 39–42 s, *measured* with the 15 s exit wait and the 5 s blank, plus the phone's slower decode, not known; *was* "48 visits of ~60 s", unsourced, and before it "~40 min (4 rounds)", W 63 left out) |
 
 **Total**: about 6 h 30 min of the phone with the rests (*derived*), so **two sittings**: cells 1–6 (about 2 h 45 min), cells
 C1–C3 and 7–11 (about 3 h 45 min; *was* "cells 7–11 (about 2 h 30 min)", before the colour cells and W 63). Cells 7, 8 and 11 bind
@@ -71,19 +76,28 @@ each worktree by relative paths that held none, and rows written to a `docs/phon
 
 ```bash
 R=$HOME/phone-round-2026-12                      # the round's folder
-git clone https://github.com/dary-dc/wt-pacs.git "$R/main" && cd "$R/main"
-for b in hardware-table cache-cold-read us-element revisit-cost held-writes preview-vs-preview window-size-trade; do
-  git fetch origin claude/$b && git worktree add "$R/wt-$b" origin/claude/$b; done
 export BUILD=$R/main/ingest/.build DATA=$R/main/lab/av1/data SERIES=$R/series ROWS=$R/rows
+miss=; for t in git cargo node npm python3 cmake ninja meson nasm adb; do command -v $t >/dev/null || miss="$miss $t"; done
+[ -z "$miss" ] && echo "tools: ok" || echo "install first:$miss"
+( set -euo pipefail; [ -z "$miss" ]               # stops at the first failure; safe to run again
+[ -d "$R/main" ] || git clone https://github.com/dary-dc/wt-pacs.git "$R/main"
+cd "$R/main"
+for b in hardware-table cache-cold-read us-element revisit-cost held-writes preview-vs-preview window-size-trade; do
+  [ -d "$R/wt-$b" ] || { git fetch origin claude/$b && git worktree add "$R/wt-$b" origin/claude/$b; }; done
 mkdir -p "$ROWS"
 ingest/tools.sh                                   # into $BUILD: aom, dav1d, OpenJPH (cmake, ninja, meson, nasm; ~2 min here)
 [ -f "$SERIES/dbts_b1-q8-g8.sbnd" ] || scripts/demo-series.sh "$SERIES" dbts_b1   # fetches into $DATA; dbts_b1, -level, -q8-g1, -q8-g8
 for b in revisit-cost held-writes window-size-trade; do (cd "$R/wt-$b" &&
   cargo build --release -p series-server -p pack-series && bash client/transport/ts/build.sh && server/scripts/gen_dev_cert.sh); done
 (cd "$R/wt-preview-vs-preview" && cargo build --release -p series-server --features telemetry && bash client/transport/ts/build.sh)
-P=$R/main/lab/av1/.venv/bin/python                # numpy and xxhash: the venv demo-series.sh's fetch made
+P=$R/main/lab/av1/.venv/bin/python                # numpy, pydicom and xxhash: the venv demo-series.sh's fetch made
+$P -c 'import numpy, pydicom, xxhash'
 (cd "$R/wt-hardware-table" && $P lab/devices/make_cost_units.py "$BUILD" && $P lab/devices/make_dbt_units.py "$BUILD" "$DATA/dbts_b1")
+)
 ```
+
+(*Was*, until 2026-12-07's second correction: the same lines with no tool check, no `set -e`, and a clone and worktrees that
+fail on a second run; a missing `meson` ran on into two failed steps, *measured* in the review's dry run.)
 
 `--features telemetry` only where the cell reads the servers' path samples (9–10): revisit cost's, held writes' and the
 window's own §3 and §4 build without, as their cloud runs did (*was*: every worktree built with it). On each sitting's day, the shell
@@ -134,19 +148,24 @@ C=$ROWS/cold-read; mkdir -p "$C/studies" "$C/wt"; TOKEN=$(head -c 24 /dev/urando
 DEVICES_TOKEN=$TOKEN python3 lab/devices/collector.py --studies "$C/studies" --wt "$C/wt" --out "$C" --host 127.0.0.1 --port 8443 &
 adb reverse tcp:8443 tcp:8443                               # then http://localhost:8443/?t=$TOKEN once, on the phone
 page() { adb shell am start -a android.intent.action.VIEW -d "http://localhost:8443/lab/devices/coldread.html?$1" com.android.chrome; }
-R=1                                                         # then 2 to 6: the four lines below again, by hand
-page "phase=write&key=c$R&frames=48"                        # wait for "write done"
+K=1                                                         # then 2 to 6: the four lines below again, by hand
+page "phase=write&key=c$K&frames=48"                        # wait for "write done"
 adb shell am force-stop com.android.chrome
-page "phase=read&key=c$R&round=$R"                          # wait for "read done"; even rounds before the flash, odd after
+page "phase=read&key=c$K&round=$K"                          # wait for "read done"; even rounds before the flash, odd after
 for f in a b; do adb shell "cd /data/local/tmp && dd if=/dev/urandom of=cold-$f bs=1048576 count=17 oflag=direct && dd if=cold-$f of=/dev/null bs=1048576 iflag=direct; rm cold-$f"; done
 python3 lab/opfs-cache/cold-read/summary.py "$C"/rows-*.jsonl
 ```
+(*Was*: the round counter named `R`, which overwrote the round's folder that C1–C3 read as `$R/range-forms`.)
 
-**4–5. Protocol A and cell C** (`lab/devices/hwclip.sh`, in `$R/wt-us-element`; it waits for Enter before its rounds):
+**4–5. Protocol A and cell C** (`lab/devices/hwclip.sh`, in `$R/wt-us-element`; it waits for Enter before its rounds). Its first
+line runs `python3 lab/av1/fetch_data.py`, which imports `numpy` and `pydicom` (`us-element.md`'s prerequisites): the lab's venv
+goes first on `PATH`, so every `python3` of the script is the venv's:
 ```bash
+export PATH=$R/main/lab/av1/.venv/bin:$PATH && python3 -c 'import numpy, pydicom'
 BUILD=$BUILD DATA=$DATA OUT=$ROWS/hwclip-phone lab/devices/hwclip.sh phone uscine_crc1 uscine_crc2 uscine_crc3
 BUILD=$BUILD DATA=$DATA OUT=$ROWS/hwclip-copies lab/devices/hwclip.sh copies uscine_crc1 uscine_crc2 uscine_crc3
 ```
+(*Was*: the system `python3`; without the two libraries the cell stops at its first line, *measured* in a fresh container.)
 
 **6. Cell S**, in `$R/wt-us-element`: `OUT=$ROWS/element-step lab/element/phone.sh step` (Enter starts the rounds after the
 planted one).
@@ -196,10 +215,13 @@ python3 lab/resolution-preview/summary.py "$ROWS/preview-by-link.jsonl"
 adb reverse --remove tcp:8765
 ```
 A row a load: first, viewable, exact; **the dial to the session's open** (`dialMs`, the downloader's own stamps: the one start
-reading, and the one that crosses the Wi-Fi); `getStats()` at the session's open where the phone's Chrome has it (`link`, from
-160); the metadata fetch's time and `navigator.connection` (description only: the page and its metadata come over USB through
+reading, and the one that crosses the Wi-Fi); `getStats()`, the first non-null one the view worker's metrics poll returns, with its time (the row's
+`getStats` field, from Chrome 160; *was*: "at the session's open (`link`, ...)"); the metadata fetch's time and `navigator.connection` (description only: the page and its metadata come over USB through
 `adb reverse`); whether the page was ever hidden (a hidden load is void, and `summary.py` lists it); the decode mean at the first
-picture; the battery's °C; the servers' path samples a file a series and round, their clock from `serverStartedAt`. (*Was*: "the
+picture; the battery's °C; the servers' path samples a file a link, series and round, `t_ms` from each session's start, joined to a load by
+`session_id` (each server's sessions counted from 0 in the round's load order; *was*: "a file a series and round, their clock
+from `serverStartedAt`", which it is not, and near and far in one file). The dial's own spread on loopback, 9–29 ms
+(*measured*), is the floor: near and far separate only by more than it (§13.6). (*Was*: "the
 metadata fetch's time (the one start reading)" and "`getStats()` is **not recorded**: the session lives in the downloader's
 worker, where the page's script does not reach"; the worker's `metrics` reply carries it.)
 
@@ -212,8 +234,10 @@ CDP=http://127.0.0.1:9222 HOST=$HOST TREE=. DIR=$SERIES SET=dbts_b1 GS=1,8 WS=8,
 node lab/window-size/summary.mjs $ROWS/window-size-*.jsonl
 adb shell dumpsys activity exit-info com.android.chrome > "$ROWS/window-size-exit-info.txt"
 ```
-A row a visit adds its renderer (the one whose CPU grew most over the visit, by DevTools' process list, and the runner-up's
-growth as the margin), that renderer's PSS and RSS (`dumpsys meminfo`'s by-process lines for its pid; RSS only where Android
+A row a visit adds its renderer (the one whose CPU grew most over the visit: DevTools lists the renderers, `adb shell cat
+/proc/<pid>/stat` reads each one's CPU, since Android's `/proc` likely hides it from Chrome itself; the row is an `error` when
+none grew or the winner's growth is under twice the runner-up's, which is recorded as the margin; *was*: CPU from DevTools'
+process list, a tie won silently by the first), that renderer's PSS and RSS (`dumpsys meminfo`'s by-process lines for its pid; RSS only where Android
 prints it) after the scroll and 5 s after `about:blank`, how long that renderer took to exit after its tab closed
 (`rendererExitMs`, null if it stayed: the next visit then shares it, and its reading includes what it kept), the battery's °C and
 `deviceMemory`; a failed `adb` call is the row's `error`. (*Was*: "the largest renderer's PSS (`dumpsys meminfo`, at the visit's end)", which could be another tab's or app's
