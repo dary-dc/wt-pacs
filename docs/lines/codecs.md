@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-09, Candidates and discarded 2026-12-07, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Decisions 2026-12-07 (ultrasound: the paused exact frame accepted, US C discarded, hardware's gain unverified) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
+Last verified 2026-11-09, Candidates and discarded 2026-12-07, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Open 9's measurement reviewed 2026-12-07, Decisions 2026-12-07 (ultrasound: the paused exact frame accepted, US C discarded, hardware's gain unverified) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
 
 ## Goal
 
@@ -174,6 +174,9 @@ the cache are [`client.md`](client.md)'s table. The exact frame is HTJ2K in ever
    fails the gate (neighbour rho 0.51-0.87), so Q 8 G 8 stays with no fidelity anchor; G 16 saves 2-15 % and makes the element
    late on 34-57 % of steps, and G 8 itself is late on 12-35 % on these clips. `lab/av1/qg-modality/` on `claude/qg-modality`
    `8c6821be6`; `docs/queue/QG-MODALITY-MEASURE.md` on `claude/work-ledger`.
+   Reviewed 2026-12-07 (QG-MODALITY-MEASURE-REVIEW, no blocker): the picks re-derive from the rows; G 8 on the 10-bit volume buys
+   6 % of bytes for a jump that decodes its group (346 against 65 ms, WebCodecs, this host), so Q 12 G 1 is the cleaner proposal;
+   on Chromium the synthetic clip's G 8 is late on 0.3 % (2.7 % is Firefox's), and Q 8 G 8 here on 15.6-34.9 %.
 10. Coded sets the same on two hosts (row DIGEST-TWO-HOSTS, 2026-12-06, *measured*, three DBT volumes, x86 cloud containers of one
    CPU model): `scripts/demo-series.sh` gives the same 24 files on two containers; with the CPU's dispatch masked below AVX2, the
    exact, level and G 1 files stay equal and the G 8 views change (0.007-0.021 % bytes), through libaom's float SIMD helpers that its
