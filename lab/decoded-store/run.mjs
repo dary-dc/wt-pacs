@@ -28,6 +28,9 @@ const LAB = { "lab/decoded-store/arm.js": readFileSync(path.join(HERE, "arm.js")
 
 const RUN = path.join(TREE, "target/decoded-store");
 mkdirSync(RUN, { recursive: true });
+// A worker's worker (DW's reader) is not routed, so the host serves the arm's files from the tree.
+mkdirSync(path.join(TREE, "lab/decoded-store"), { recursive: true });
+for (const [f, body] of Object.entries(LAB)) writeFileSync(path.join(TREE, f), body);
 const kids = [];
 const run = (cmd, args, log) => {
   const c = spawn(cmd, args, { cwd: TREE, stdio: ["ignore", "pipe", "pipe"], detached: true });
