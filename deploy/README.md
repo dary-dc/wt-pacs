@@ -49,6 +49,17 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   data path ([`../docs/transport/network-mode.md`](../docs/transport/network-mode.md)). Without the override the ports
   are published as before. `web` is published either way: 443 for the page, and 8765, plain HTTP, which a phone cannot
   use (WebTransport needs a secure page) and which, published like 443, the firewall does not close (below).
+* **8765 answers inside the container alone when 443 is served.** With a certificate in `TLS_DIR`, nginx listens on
+  `127.0.0.1:8765` in its container, for the healthcheck and the visit report's hop, so a published 8765 reaches nothing
+  and the page has no plain-HTTP copy. Without one, 8765 is the page, as on a laptop (§Run it, on one host).
+* **HSTS on 443, one year, this name only.** `Strict-Transport-Security: max-age=31536000`, sent over TLS alone: "An HSTS
+  Host MUST NOT include the STS header field in HTTP responses conveyed over non-secure transport" (RFC 6797 §7.2). The
+  value is the RFC's own example, "the HSTS Policy is to remain in effect for one year … and the policy applies only to the
+  domain of the HSTS Host issuing it" (§6.2): no `includeSubDomains`, since the domain's other names are not this host's.
+  It binds every port of the name, "These steps ensure that the HSTS Policy applies to HTTP over any TCP port of an HSTS
+  Host" (§8.3), so nothing on `DOMAIN` may be served over plain HTTP for that year, and a browser that saw it cannot be
+  sent back to HTTP sooner. A host reached by its address is never noted: "the UA MUST NOT note this host as a Known HSTS
+  Host" when the host "syntactically matches the IP-literal or IPv4address productions" (§8.1.1).
 * **Open UDP 4433 and TCP 4433; 443 opens itself.** A published port goes around ufw, docker's documentation says:
   "When you publish a container's ports using Docker, traffic to and from that container gets diverted before it goes
   through the ufw firewall settings" (docs.docker.com, *Packet filtering and firewalls*, 2026-12-03). The host-network
@@ -73,7 +84,8 @@ Each is one command and the answer expected.
 
 | check | command | expected | if not |
 | --- | --- | --- | --- |
-| the page | `curl -sSI https://$DOMAIN/` | `HTTP/2 200`, `cross-origin-embedder-policy: require-corp`, `server: nginx` | no answer: 443 or the name; a certificate error: `TLS_DIR`'s chain |
+| the page | `curl -sSI https://$DOMAIN/` | `HTTP/2 200`, `cross-origin-embedder-policy: require-corp`, `strict-transport-security: max-age=31536000`, `server: nginx` | no answer: 443 or the name; a certificate error: `TLS_DIR`'s chain; no `strict-transport-security`: no certificate reached web |
+| no plain-HTTP copy | `curl -sS -m 5 http://$DOMAIN:8765/` | `curl: (7)`, `(52)` or `(56)`: refused, or closed with no answer | a page: web started without `TLS_DIR`'s two files |
 | the list | `curl -sS https://$DOMAIN/series/index.json` | `["<id>", ...]`, every series | `[]` or an id missing: `STUDIES`' files (an id over 22 characters, or no `.metadata.json`) |
 | a series' transport | `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `"wt_url": "https://$DOMAIN:4433/id/…"`, `"cert_sha256": ""` | a hash: no certificate reached the server (`/supplied`); another host: `WT_URL` |
 | the WebSocket | `curl -sS -o /dev/null -w '%{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://$DOMAIN:4433/` | `101` | a timeout: TCP 4433 closed; a certificate error: the server's certificate |
@@ -198,7 +210,7 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | `EVERY_SERIES` | none | `1`: every series of `STUDIES` from one server, by `?series=<id>` (§Several series) |
 | `EXACT_SERIES` | none | with `--profile pair`, the exact series of the optimal-quality `SERIES`, served by the `exact` service on 4434 |
 | `EXACT_WT_URL` | `https://127.0.0.1:4434/` | the `exact` service's `WT_URL`, the second origin web's policy names when `EXACT_SERIES` is set |
-| `TLS_DIR` | `./no-tls` (none) | `cert.pem` (the chain) and `key.pem`, for the page and, at `/supplied`, for each server's sessions, which then pin no hash; it must name `WT_URL`'s host. Absent, web speaks HTTP on 8765 alone and each server mints its own |
+| `TLS_DIR` | `./no-tls` (none) | `cert.pem` (the chain) and `key.pem`, for the page and, at `/supplied`, for each server's sessions, which then pin no hash; it must name `WT_URL`'s host. Absent, web speaks HTTP on 8765 alone and each server mints its own; present, 8765 answers inside web's container alone |
 | `TLS_PORT` | `443` | the host port published for web's 443 |
 | `RESTART_AFTER` | `9d` | the server exits after this and is restarted with a new certificate |
 | `CLIENT` | `ts` | the client the page loads, `ts` or `wasm`, named in the transport file; a restart switches it ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client) |
