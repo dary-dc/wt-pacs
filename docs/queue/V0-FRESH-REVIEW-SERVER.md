@@ -1,6 +1,6 @@
 # V0-FRESH-REVIEW-SERVER
 
-state: started
+state: done
 by: promo-V0-FRESH-REVIEW-SERVER
 read: `git diff origin/main...origin/claude/release-v0 -- server/`, release-v0 `60dc748e1`, main at the merge base. Twelve files: `transport/admission.rs`,
 `transport/origin.rs`, `transport/server.rs` (accept loop, ALPN routing, origin check), `transport/websocket.rs`, `bin/series-probe.rs`, `tests/probe.rs`,
@@ -67,4 +67,4 @@ Per-connection `warn` lines on the WebSocket's failed handshakes predate the rel
   a close after the handshake, with no store opened.
 * `dev-server.py` admits visit reports of schema 1 and 2 only, the 4 KiB cap and the control-character filter unchanged.
 
-heartbeat: 2026-12-07 23:24 UTC m1, m2, n1, n2 written
+heartbeat: 2026-12-07 23:20 UTC done; also read `server/tests/probe.rs` (the server child is SIGCONT-ed and killed in `Drop`, so a failed assertion leaves no stopped process) and `deploy/server-start.sh` (minted mode publishes `cert_sha256` in `dev-transport.json`, the precondition of m1). Nothing unread in `server/`.
