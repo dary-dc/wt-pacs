@@ -311,6 +311,24 @@ clips in a later sitting; each clip's verdict stands alone.
 
 **Commands**: unchanged (`hwclip.sh copies`, `phone.sh costs`); `software` is in every round.
 
+**Dry runs** 2026-12-07 at the arm's commit (headless Chromium 158, one 4-core container, software decode only: `no-preference`
+stands in for the hardware arm, so `copy` and `software` run the **same** decoder there; WebGL on SwiftShader; `uscine_crc1`, 1 round,
+10 s cines; *measured*, not the cells' verdicts). `hwclip.sh dry` green on its second attempt, 3 min 54 s; the first stopped before
+cell C on one paced frame fed late in protocol A's own software run (1 of 248), the container's timer
+([`lab/devices/rows/hwclip-dry-2026-12-07-software/`](../../lab/devices/rows/hwclip-dry-2026-12-07-software/), both logs). Cell C: the
+check read 21 of 21 L frames exact on every arm; `?mutate=plane` and `?mutate=draw` 0 of 21 on every arm; no cine frame late (638 an
+arm); `copy` and `software` 581 256 bytes a frame in JS, `frame` none; `software` asked `prefer-software`, the others the stand-in.
+**The null**: `copy` against `software`, one decoder twice, paired to +0.03 ms a frame on the total against a 0.31 ms A/A spread, a
+tie, as it must; on the GPU process alone −0.05 ms read past that one round's 0.03 ms spread, so one round's spread is too narrow to
+call a GPU difference under 0.1 ms (the phone runs 3). `frame` against `software`: +2.3 ms a frame on the total (renderer +1.9),
+`frame`'s PSS peak 346 MiB against `software`'s 96 and `copy`'s 72, as the fresh-browser dry run of 12-06 found for `frame`.
+`lab/element/phone.sh costs-dry` green, 1 min 46 s ([`lab/element/rows/element-costs-dry-2026-12-07-software/`](../../lab/element/rows/element-costs-dry-2026-12-07-software/)):
+the idle mutant read lower; every arm showed 320 frames in 10 s, none late; S − W −2.3 ms a frame on the renderer (W's `frame` draw
+on a software frame, not a hardware one), S − E +0.9 on the total, E lowest; PSS peak E 20 MiB, S 77, W 344. The readers' claims:
+`hwclip_test.py` and `phone_play_test.py` in the gate; 16 mutants of the pairing, the order, the codec service's reading and the
+arms' claims killed (`mutants.txt` in the first folder). Not resolved headless: the codec service (none in the container), hardware
+frames, and every prediction above; those are the phone's.
+
 **Dry run, a fresh browser a run** 2026-12-06 after the fix (headless Chromium, 4 cores, software decode with `no-preference`
 standing in for the hardware arm, WebGL on SwiftShader, `uscine_crc1`, 1 round, 10 s cines; rows in
 [`lab/devices/rows/hwclip-dry-2026-12-06-fresh/`](../../lab/devices/rows/hwclip-dry-2026-12-06-fresh/)): `hwclip.sh dry` green. The
