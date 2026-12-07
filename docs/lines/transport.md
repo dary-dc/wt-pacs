@@ -1,0 +1,134 @@
+# Transport
+
+Last verified 2026-12-06 against `main` `ab2cc0fb0`, `claude/release-2026-12-04` `abc59e2c7`, `claude/release-2026-12-07`
+`972b5fe3b` (PR 494, gathered, waiting for the owner's merge) and the drafts named below.
+The design is [`../transport/design.md`](../transport/design.md) and [`../design/wire.md`](../design/wire.md); the bytes,
+[`../WIRE.md`](../WIRE.md); the numbers, the evidence each line links. This file holds the work only (`CLAUDE.md` §Docs).
+Labels: **measured** (a run timed it), **derived** (computed from measured inputs), **theory** (a model or a source, untested here).
+
+## Goal
+
+V0's transport: a phone on a lossy wireless link gets a faster fill and a lower latency on every ask, both, from one
+WebTransport wire whose open choices are each decided by evidence on a real link.
+
+## The wire today
+
+```
+ page ─ view worker ─ holds two downloader clients; orders the want (nearest the reader first)
+          │
+          ├─ view session ══ WebTransport, QUIC on UDP ══► view server (:4433)  ─ the AV1 view
+          │    control stream (bidi) ──► asks: request_frame per ask · stream_frames for a fill · end_stream
+          │                              (the opening ask rides the session URL, ?ask=)
+          │    media stream (one uni, shared) ◄── [len][index][coded frame] · [len][index][coded frame] · …
+          │
+          └─ exact session ═ WebTransport, QUIC on UDP ══► exact server (:4434) ─ the exact (lossless) series
+               the same two streams; asked only for a frame the reader presses Lossless on
+
+ Who orders: the client. The server serves asks in arrival order and never reorders; an ask ends the running fill,
+ the asked frame goes next, and the client asks again for the rest. A frame is complete at its envelope's last byte.
+ Each session: cubic-restart, initial window 12 000 B, quinn's flow windows, GSO 24 a send. A WebSocket carrying the
+ same envelopes over TCP is built and off (?client=ws). A session silent for 3 s while owed frames is re-dialled.
+```
+
+Sources: [`../transport/design.md`](../transport/design.md) §What it is, §Rules; [`../design/wire.md`](../design/wire.md) §1, §2;
+`deploy/compose.yml` (the two ports); `client/transport/downloader.js:29` (the deadlines). Two sessions is today's exact
+path, *A*; *C*, the exact frame ranked first in the view's own session, is T5 below.
+
+## Decided
+
+One line each; the document holds the reasons and numbers.
+
+* WebTransport is the one wire; the WebSocket built, off ([`../design/wire.md`](../design/wire.md) §1; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback).
+* One shared media stream, one envelope a frame ([`../adr/stream-shape.md`](../adr/stream-shape.md)).
+* The client orders; an ask ends the running fill ([`../design/wire.md`](../design/wire.md) §2; [`../adr/reject-server-ordering.md`](../adr/reject-server-ordering.md)).
+* The opening ask rides the session URL, on by default ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The opening ask).
+* `cubic-restart` the default controller; `bbr`, `bbr-bound` opt-in ([`../transport/design.md`](../transport/design.md) §Decided).
+* Initial window quinn's 12 000 B; flow windows quinn's; GSO 24 segments a `sendmsg`; one endpoint (the same table).
+* No migration and no 0-RTT from Chrome: none of 216 dials offered a PSK (**measured**, Chromium 141); every handover is
+  a cold re-dial ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival).
+* A dead session is byte silence: `stallMs` 3 s, `dialMs` 5 s, `tries` 5 ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue);
+  in PR 494, `dialMs` doubles with each dial it ends, up to 120 s (`claude/release-2026-12-07:docs/ARCHITECTURE.md` the same §).
+* The exact frame pauses the background download while it is on its way (the owner, 2026-12-03). **Not built in any
+  release**: it exists as an off switch on `claude/exact-levers`, timed there (a trade set by the router's queue).
+
+## Open
+
+Each question with its evidence so far, labelled, and what decides it. The rows that own each are listed in
+`claude/work-ledger:docs/queue/V0-INVENTORY.md` §1. Fixtures behind every *measured* below unless it says otherwise:
+4-core cloud containers, headless Chromium, software decode, a userspace relay (100 Mbit/s ceiling through its TUN
+plane, [`../rig-limits.md`](../rig-limits.md) §3), one DBT volume `dbts_b1` and its view; one phone on one home Wi-Fi.
+
+| # | question | evidence so far | decides it | needs |
+| --- | --- | --- | --- | --- |
+| T1 | withdraw `bbr`, retire `bbr-bound`? | relay, 1 % random loss: BBR fills in 0.11–0.12 of Cubic's time (**measured**); the phone's Wi-Fi: loss congestive, `cubic-restart` faster in 9 of 10 pairs (**measured**) ([`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md)) | the loss mix on real links, read from the server's round-trip samples; protocol `claude/design-congestion-controller:docs/transport/transport-conclusions.md` §Proposed | a host, a phone, a real link |
+| T2 | initial window 12 000 or 38 400 B; `--initial-rtt-ms` | 38 400 B: −28 to −33 % on a fresh session's first ask on the unshaped link, but +12 to +25 % on a 250 KB ask behind a 10-packet queue (**measured**, relay, [`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §3 *A 32-packet initial window* and its summary table); on the exact server no setting shown free: −708 ms a press at 18 Mbit/s behind a short queue with a view cost not excluded, −165 ms behind an 800 ms queue for +202 ms on the view (**measured**, `claude/exact-levers:lab/exact-levers/README.md`) | the same cells at loaded RTTs from published cellular and Wi-Fi measurements, then a real link | relay forms, then a real link |
+| T3 | how an ask waits behind a fill | behind up to Chromium's 6 MiB stream credit: 2.8 s at 18 Mbit/s, 0.08 s at 600 (**derived**, [`../design/wire.md`](../design/wire.md) §2); a send window that follows cwnd: the ask ×0.32–0.90, the fill up to +45 ms in one cell (**measured**, [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md)); a stream a frame with asks ranked first (PR 473): jumps ×0.15–0.58 on the lossy and LTE forms, but after a jump on deep queues the fill ×1.06–1.07, and seven cells ×1.06–1.12 with a 6 MiB send window; ~7.8 % more packets after a jump, unexplained (**measured**, PR 473 §Fix) | why PR 473 ran slower, against its floor; then the send cap against ranked streams, interleaved; a wire change is the owner's | the relay |
+| T4 | the window's kept part on by default | a far jump during the download waited ×3.51 on emulated LTE, ×4.59 on the lossy form (**measured**, [`../design/client.md`](../design/client.md) §3) | after T3; whether one mode (the window) replaces the fill and on-demand modes | the relay, then a phone |
+| T5 | the exact frame on its own session (A) or first in the view's (C) | C's floor ×0.15–0.49 of A's during a download (**derived**, `dbts_b1`; `claude/work-ledger:docs/queue/EXACT-PATH-OPTIONS/page.md` §1); C needs the series named on the wire and a server session over several stores | a race of A against C built and timed (in flight) | the relay |
+| T6 | the WebSocket as default, fallback or race | 90 Mbit/s, 2 ms: fill and scroll tie, first picture not conclusive; 20 Mbit/s, 40 ms, 1 % loss: first picture ties, fill not conclusive (**measured**, 11 rounds a profile, [`../design/wire.md`](../design/wire.md) §1 *Timed since*); a swallowed UDP dial costs 4 s (**measured**); 3–5 % of networks impair UDP (**source**, 2016) | a field rate of UDP failures; the WebSocket on a phone's real link | a phone, a host with a CA certificate |
+| T7 | host networking in the deploy | rootless publish drops at the tap, read as congestion (**theory**, [`../transport/network-mode.md`](../transport/network-mode.md) §1, §2) | its §6 check, a client off the host, tap drops counted | a host |
+| T8 | survival on a device: handover, screen lock, the idle radio, 3 s and 5 s on a phone, a long outage | relay cells (**measured**, [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival); Chromium keeps a failed dial pending for 5 minutes, so a server back after a short outage is not reached until then (**source**, Chromium's throttle read; without the fix, back 7 s after a 300 s outage and not within 200 s after a 60 s one, **measured**, headless Chromium 141, loopback; `claude/release-2026-12-07:docs/ARCHITECTURE.md` §Re-dial and re-issue). The fix, a dial deadline that doubles up to 120 s, is gathered in PR 494, not on `main` | a device trace, by a pre-registered protocol | a phone, a real link |
+| T9 | WebKit: does Safari negotiate; the iOS stall after 16 MB; `recycleAtBytes` | none on a device; the stall read from WebKit bug 319818, recycling measured in the lab only ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback) | one Safari session and one frame; the stall on an iPhone | an iPhone or a Mac |
+| T10 | the open path: a dial before the metadata (PR 491), the viewer's code fetched from the list (PR 492), both gathered in PR 494 | PR 491: 0.97 round trips fewer to frame 0's last byte, 0.90 to its paint; PR 492: a first visit 2.8 round trips sooner, a second a tie, 434 KB on a list visit with an empty cache (**measured**, synthetic study, no loss, 100 and 4 Mbit/s) | the owner: the data cost on a metered link | — |
+| T11 | which delivery on which link | crossovers at 77, 97 and 357 Mbit/s on the round's phone (**derived**, [`../design/delivery.md`](../design/delivery.md) §1 *Open*, eight predictions P1–P8) | real links | a phone |
+
+**Gaps, owned by no question above**: no host (blocks T1, T2's confirmation, T6, T7, T8, T11); no telemetry to judge a
+real link (Chromium has no WebTransport `getStats`, and the visit report carries no RTT or loss:
+[`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md)); goodput at run time to size the window; ports
+4433/4434 against UDP 443 on restrictive networks (in no document); cellular forms for the relay (loaded RTT, jitter,
+uplink, trace replay; [`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §9 item 4); whether a
+mobile NAT keeps the address (§9 item 3); recovery under reordering, a qlog cell (§9 item 4); admission and overload at
+accept (§9 item 9); several series sharing one link; ECN; a data-use policy on metered links
+([`../adr/asking-policy.md`](../adr/asking-policy.md)).
+
+## In flight
+
+* **The exact frame's path, A against C** (T5): C built for a fair race, then the race; theory and the protocol are the
+  page above.
+* **The transport stacks compared** (moved from the codecs line 2026-12-06): HTJ2K alone over WebTransport against
+  HTTP/2 `fetch`, WebSocket and HTTP/3 `fetch` on the link profiles; theory, protocol and results in
+  `claude/transport-design:docs/transport/evidence/stacks.md` (theory and a prediction per profile 2026-11-17; §5
+  pre-registered the same day: eight arms, fourteen cells through the TUN relay). Built, reviewed, fixed and run
+  2026-11-18/19 on `claude/transport-arms` (PR 403; `claude/transport-arms:lab/transport-arms/`,
+  `claude/transport-arms:docs/reviews/transport-arms.md`):
+  every frame exact; fills tie on clean links; after a 5 s silence the TCP arms are ×1.35–1.70 (**measured**).
+  Verdict-reviewed 2026-11-19 (§6.5): §6 reproduced from the rows, CR's H2-fill a miss, ENT unbalanced, AD's fill forms
+  struck for a carrier defect, fixed and reviewed the same day. AD re-run 2026-11-19 (§6.6): H3-fill and H2-fill answer
+  an ask during a fill faster than WebTransport's TS client (0.50–0.68), a miss below §5.3's ×1.0–2.0. Next: a decision
+  page on the stack. One 4-core container, Chromium 157 headless, the TUN relay ≤ 90 Mbit/s, `dbts_b1` HTJ2K, no radio.
+* **Host networking for the servers** (T7; [`../transport/network-mode.md`](../transport/network-mode.md), theory
+  2026-11-12): host networking for the view and exact servers, since rootless pasta's publish drops at the host what the
+  controller reads as congestion, carries no ECN and splits every GSO send; unmeasured, its §6 check owed to a host,
+  written by a session that will not run it.
+
+## PRs
+
+| PR | what | state |
+| --- | --- | --- |
+| #391 | the transport's design, an inventory | draft |
+| #403 | the transport arms (the stacks compared) | draft |
+| #473 | asks first: a stream a frame, asks ranked above the fill | draft, held by its rule (T3) |
+| #491, #492 | the dial before the metadata; the viewer's code fetched from the list | merged into `claude/release-2026-12-07` (PR 494, waiting for the owner's merge); their own PRs still open (T10) |
+
+## Owed runs
+
+* The real-link round: `claude/device-round-mobile:lab/devices/release_round.sh mobile HOST` (cells D, T, J; dry run only so
+  far); it waits for a host.
+* The congestion controller on real links (T1); host networking's §6 check (T7); a device trace for survival (T8); one
+  Safari session (T9).
+* On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2); A against C (T5).
+
+## Waits for the owner
+
+* A host reachable from a phone, with a certificate a browser trusts: it unblocks T1, T2, T6, T7, T8, T11.
+* T10's data cost on a metered link; any wire change (T3, T5).
+* A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5).
+* The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
+* A cellular arm, only if a server the phone reaches over the Internet is in scope.
+
+## Pointers
+
+[`../transport/`](../transport/) (design, conclusions, link conditions and profiles, network mode, upstream drafts),
+[`../design/wire.md`](../design/wire.md), [`../WIRE.md`](../WIRE.md), [`../adr/stream-shape.md`](../adr/stream-shape.md),
+[`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
+`lab/scripts/link_impair.py`, `lab/session-survival/`, `claude/demo-network:scripts/demo-network.py`.
