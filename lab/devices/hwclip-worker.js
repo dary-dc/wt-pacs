@@ -99,8 +99,8 @@ precision highp float; uniform highp sampler2D t; out vec4 o;
 void main() { float y = texelFetch(t, ivec2(gl_FragCoord.xy), 0).r; o = vec4(y, y, y, 1.0); }`;
 
 /** A WebGL2 canvas of the clip's size that shows one texture's R as grey, texel for pixel: the painter's last step either way. */
-function painter(w, h) {
-  const gl = new OffscreenCanvas(w, h).getContext("webgl2", { antialias: false, preserveDrawingBuffer: true });
+function painter(w, h, canvas = new OffscreenCanvas(w, h)) {
+  const gl = canvas.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true });
   const program = gl.createProgram();
   for (const [kind, src] of [[gl.VERTEX_SHADER, QUAD], [gl.FRAGMENT_SHADER, SHOW]]) {
     const s = gl.createShader(kind);
@@ -179,8 +179,8 @@ async function drawnCheck(clip, config, form) {
  * Per frame: ms after its slot when drawn, the draw's ms on this thread (the call itself: copyTo, pack and upload, or texImage2D),
  * the bytes copied in JS.
  */
-async function cine(clip, config, form, seconds) {
-  const gl = painter(clip.width, clip.height);
+async function cine(clip, config, form, seconds, canvas) {
+  const gl = painter(clip.width, clip.height, canvas);
   const n = clip.units.length, period = clip.periodUs / 1000, total = Math.round((seconds * 1000) / period);
   const events = [], fed = new Array(total).fill(null), drawn = new Array(total).fill(null);
   const workMs = new Array(total).fill(null), copied = new Array(total).fill(null);
@@ -221,7 +221,7 @@ self.onmessage = async ({ data }) => {
   return decodeRun(data);
 };
 
-async function copies({ clip, acceleration, form, pass, seconds, mutate }) {
+async function copies({ clip, acceleration, form, pass, seconds, mutate, canvas }) {
   MUTATE_DRAW = mutate === "draw";
   const row = { acceleration, draw: form, pass, wallStart: Date.now() };
   try {
@@ -233,7 +233,7 @@ async function copies({ clip, acceleration, form, pass, seconds, mutate }) {
       Object.assign(row, { events, wallEnd: Date.now() });
       return postMessage({ row, frames }, frames.flatMap((f) => (f.luma ? [f.luma.buffer] : [])));
     }
-    row.cine = await cine(clip, config, form, seconds);
+    row.cine = await cine(clip, config, form, seconds, canvas);
   } catch (e) {
     row.error = failure(e);
   }

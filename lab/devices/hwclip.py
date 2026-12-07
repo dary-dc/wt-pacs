@@ -189,8 +189,8 @@ def read_text(path):
 class Sampler:
     """The browser's processes, read by the host: PSS each second (peak over a span, and after a forced collection), CPU per thread."""
 
-    def __init__(self, device):
-        self.device, self.peak, self.stop, self.lock = device, 0, threading.Event(), threading.Lock()
+    def __init__(self, device, page="hwclip"):
+        self.device, self.page, self.peak, self.stop, self.lock = device, page, 0, threading.Event(), threading.Lock()
         threading.Thread(target=self.loop, daemon=True).start()
 
     def kinds(self):
@@ -243,7 +243,7 @@ class Sampler:
 
     def after(self):
         """Its worker gone: a collection forced in the page, then the PSS."""
-        collected = subprocess.run(["node", str(ROOT / "lab/devices/collect.mjs"), str(DEVTOOLS), "hwclip"], capture_output=True, text=True)
+        collected = subprocess.run(["node", str(ROOT / "lab/devices/collect.mjs"), str(DEVTOOLS), self.page], capture_output=True, text=True)
         time.sleep(1)
         kinds = self.kinds()
         return dict(afterCollectionPssKb=sum(kinds.values()), afterPssKbByKind=kinds, collected=collected.returncode == 0, collectError=collected.stderr.strip()[-200:] or None)

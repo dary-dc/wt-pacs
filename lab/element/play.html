@@ -1,0 +1,197 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>element play</title>
+<style>body { margin: 0; background: #000; color: #888; } video, canvas { display: block; }</style>
+<video id="v" muted playsinline></video>
+<canvas id="c"></canvas>
+<p id="say">starting</p>
+<script type="module">
+// Protocol B's cells P, F and M (docs/design/us-element.md §6), one open a page as phone_play.py names it in the query.
+const q = new URLSearchParams(location.search);
+const CELL = q.get("cell"), FORM = q.get("form"), ARM = q.get("arm"), MUTATE = q.get("mutate");
+const HARDWARE = q.get("hardware") ?? "prefer-hardware";
+const SECONDS = Number(q.get("seconds") ?? 90);
+const LOOPS = 3, DELAY_MS = 100, SPARE_MS = 5000;
+const at = Object.fromEntries(["cell", "form", "arm", "round", "run", "seq", "mutate"].map((k) => [k, q.get(k)]));
+const video = document.getElementById("v"), canvas = document.getElementById("c");
+const say = (text) => { document.getElementById("say").textContent = text; };
+const post = (kind, body) => fetch(`/${kind}`, { method: "POST", body: JSON.stringify({ ...at, ...body }) });
+const mark = (name) => post("mark", { at: name });
+const bytes = async (name) => new Uint8Array(await (await fetch(name)).arrayBuffer());
+const nextPaint = () => new Promise((r) => requestAnimationFrame(() => r(performance.now())));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const failure = (e) => ({ name: e?.name ?? typeof e, message: e?.message ?? String(e) });
+
+/** n, then n little-endian u32 lengths, then the units: play_forms.mjs's packing. */
+function unpack(b) {
+  const v = new DataView(b.buffer);
+  const n = v.getUint32(0, true);
+  let offset = 4 + 4 * n;
+  return Array.from({ length: n }, (_, i) => { const len = v.getUint32(4 + 4 * i, true); offset += len; return b.slice(offset - len, offset).buffer; });
+}
+
+async function attach(mp4, codec) {
+  const source = new MediaSource();
+  video.src = URL.createObjectURL(source);
+  await new Promise((r) => source.addEventListener("sourceopen", r, { once: true }));
+  const buffer = source.addSourceBuffer(`video/mp4; codecs="${codec}"`);
+  buffer.appendBuffer(mp4);
+  await new Promise((r, j) => { buffer.onupdateend = r; buffer.onerror = () => j(new Error("appendBuffer failed")); });
+  source.endOfStream();
+  if (video.readyState < 2) await new Promise((r, j) => { video.onloadeddata = r; video.onerror = () => j(video.error); });
+}
+
+function detach() {
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+}
+
+/** The median requestAnimationFrame interval over one second: the display period. */
+async function period() {
+  const ticks = [];
+  for (const until = performance.now() + 1000; performance.now() < until;) ticks.push(await nextPaint());
+  const gaps = ticks.slice(1).map((t, i) => t - ticks[i]).sort((a, b) => a - b);
+  return gaps[gaps.length >> 1];
+}
+
+/** presentedFrames steps over 1: missed callbacks, not drops (§3). */
+function gaps(frames) {
+  const steps = frames.slice(1).map((f, i) => f.presentedFrames - frames[i].presentedFrames).filter((s) => s > 1);
+  return { count: steps.length, largest: steps.length ? Math.max(...steps) : 0 };
+}
+
+/** Cell P: the clip appended whole, played with the loop attribute until its third wrap; the counters read there. */
+async function play(meta) {
+  const mp4 = await bytes(`${FORM}.mp4`);
+  await mark("start");
+  await attach(mp4, meta.forms[FORM.split("-")[0]].codec);
+  video.loop = true;
+  const frames = [];
+  let wraps = 0;
+  const third = new Promise((resolve) => {
+    const onFrame = (now, m) => {
+      if (frames.length && m.mediaTime < frames.at(-1).mediaTime) wraps++;
+      frames.push({ now, presentedFrames: m.presentedFrames, mediaTime: m.mediaTime });
+      if (wraps === LOOPS) return resolve(now);
+      video.requestVideoFrameCallback(onFrame);
+    };
+    video.requestVideoFrameCallback(onFrame);
+  });
+  const t0 = performance.now();
+  await video.play();
+  const end = await Promise.race([third, sleep((LOOPS * meta.frames * 1000) / meta.rate + SPARE_MS).then(() => null)]);
+  const quality = video.getVideoPlaybackQuality();
+  await mark("end");
+  detach();
+  await mark("after");
+  return { loopsMs: end === null ? null : end - t0, wraps, dropped: quality.droppedVideoFrames, total: quality.totalVideoFrames,
+           firstFrameMs: frames.length ? frames[0].now - t0 : null, callbacks: frames.length, gaps: gaps(frames) };
+}
+
+/** Cell F, arm E: from before the MediaSource exists to the first animation frame after the element's first frame callback. */
+async function firstE(meta) {
+  const mp4 = await bytes(`${FORM}.mp4`);
+  await nextPaint();
+  const start = performance.now();
+  if (MUTATE === "delay") await sleep(DELAY_MS);
+  const shown = new Promise((r) => video.requestVideoFrameCallback((now, m) => r({ now, expectedDisplayTime: m.expectedDisplayTime,
+    presentationTime: m.presentationTime, mediaTime: m.mediaTime })));
+  await attach(mp4, meta.forms[FORM].codec);
+  const cb = await shown;
+  const end = await nextPaint();
+  const rel = (t) => t - start;
+  return { firstMs: end - start, callbackMs: rel(cb.now), expectedDisplayMs: rel(cb.expectedDisplayTime),
+           presentationMs: rel(cb.presentationTime), mediaTime: cb.mediaTime };
+}
+
+/** Cell F, arm W: from before the decoder exists to the first animation frame after its first frame is drawn on a 2D canvas. */
+async function firstW(meta) {
+  const units = unpack(await bytes(`${FORM}.units`));
+  const periodUs = 1e6 / meta.rate;
+  Object.assign(canvas, { width: meta.width, height: meta.height });
+  const ctx = canvas.getContext("2d");
+  await nextPaint();
+  const start = performance.now();
+  const drawn = await new Promise((resolve, reject) => {
+    let first = true;
+    const vd = new VideoDecoder({ output: (frame) => {
+      if (first) {
+        first = false;
+        const out = performance.now();
+        ctx.drawImage(frame, 0, 0);
+        resolve({ outMs: out - start, drawnMs: performance.now() - start });
+      }
+      frame.close();
+    }, error: reject });
+    vd.configure({ codec: meta.forms[FORM].codec, codedWidth: meta.width, codedHeight: meta.height, hardwareAcceleration: HARDWARE,
+      optimizeForLatency: true });
+    units.forEach((data, i) => vd.decode(new EncodedVideoChunk({ type: i % meta.g ? "delta" : "key", timestamp: i * periodUs, data })));
+  });
+  const end = await nextPaint();
+  return { firstMs: end - start, ...drawn };
+}
+
+/** Cell M, arm E: the clip looped for SECONDS; ?mutate=idle attaches it and never plays. */
+async function loopE(meta) {
+  const mp4 = await bytes(`${FORM}.mp4`);
+  await mark("start");
+  await attach(mp4, meta.forms[FORM].codec);
+  video.loop = true;
+  if (MUTATE !== "idle") await video.play();
+  await sleep(SECONDS * 1000);
+  const quality = video.getVideoPlaybackQuality();
+  await mark("end");
+  detach();
+  await mark("after");
+  return { seconds: SECONDS, dropped: quality.droppedVideoFrames, total: quality.totalVideoFrames,
+           shown: quality.totalVideoFrames - quality.droppedVideoFrames };
+}
+
+/**
+ * Cell M, arm W: §5.1's cine with the frame draw (lab/devices/hwclip-worker.js) into this page's canvas, so its frames reach the
+ * screen as the element's do; the end mark is posted while the worker lives, so the host reads its thread.
+ */
+async function loopW(meta) {
+  const units = unpack(await bytes(`${FORM}.units`));
+  Object.assign(canvas, { width: meta.width, height: meta.height });
+  const offscreen = canvas.transferControlToOffscreen();
+  const clip = { name: meta.clip, width: meta.width, height: meta.height, g: meta.g, periodUs: 1e6 / meta.rate, units };
+  await mark("start");
+  const w = new Worker("/lab/devices/hwclip-worker.js", { type: "module" });
+  const { row } = await new Promise((resolve) => {
+    const t = setTimeout(() => resolve({ row: { error: { name: "hung", message: "no answer" } } }), SECONDS * 1000 + 120000);
+    w.onmessage = ({ data }) => (clearTimeout(t), resolve(data));
+    w.onerror = (e) => (clearTimeout(t), resolve({ row: { error: { name: "worker error", message: e.message } } }));
+    w.postMessage({ cell: "copies", clip, acceleration: HARDWARE, form: "frame", pass: "cine", seconds: SECONDS, canvas: offscreen },
+      [offscreen, ...units]);
+  });
+  await mark("end");
+  w.terminate();
+  await mark("after");
+  const c = row.cine ?? {};
+  return { seconds: SECONDS, error: row.error, events: c.events, shown: (c.outMs ?? []).filter((t) => t !== null).length,
+           fed: (c.fedMs ?? []).length, late: (c.outMs ?? []).filter((t, k) => k > 0 && (t === null || t > 2 * c.periodMs)).length,
+           config: row.config };
+}
+
+const CELLS = { P: { E: play }, F: { E: firstE, W: firstW }, M: { E: loopE, W: loopW } };
+
+async function main() {
+  const meta = await (await fetch("forms.json")).json();
+  say(`cell ${CELL}, ${FORM}, arm ${ARM}, open ${at.seq}`);
+  const wallStart = Date.now();
+  let row;
+  try {
+    const periodMs = await period();
+    row = { periodMs, ...(await CELLS[CELL][ARM](meta)) };
+  } catch (e) {
+    row = { error: failure(e) };
+  }
+  await post("open", { ...row, wallStart, wallEnd: Date.now(), hardware: ARM === "W" ? HARDWARE : null, userAgent: navigator.userAgent });
+  say("done: the row is on the host");
+  document.title = "done";
+}
+main();
+</script>
