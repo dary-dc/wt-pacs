@@ -38,7 +38,10 @@ measured, and every result names its fixtures.
   twice a round, mirrored and rotated; the codec service read as a process kind; the arms paired on renderer, GPU, codec and total
   CPU against the A/A spread; theory's predictions and what refutes each written first (`us-element.md` §5.1 *The software arm*).
   Both dry runs green; the null (one decoder as two arms) a tie on the total. Cell C now about 90 min for three clips, cell M about
-  30 min (*derived*). Its blind review owed.
+  30 min (*derived*). Reviewed blind 2026-12-07, no blocker (`claude/work-ledger:docs/queue/SW-ARM-COSTS-REVIEW.md`: the amendment
+  before any run, cell C's and cell M's dry runs and both readers' tests re-run green at `5765a0fa0`, 12 of 13 mutants killed);
+  two findings for the card: cell C's pairing pools the clips run together, and cell M's S − W differs by the draw as well as the
+  decoder (headless, one decoder: S below W by 1.5 ms a frame on the renderer), so the decoder alone is cell C's `copy − software`.
   *2026-12-06 (ELEMENT-SEEK-DECODES, sources and a headless count, Chromium 158 and Firefox 155, software, the same clip):*
   every `currentTime` set, the same time again included, decodes again from the key frame and keeps no decoded frame (1 524 of
   1 524 moves a browser; Chromium's source never elides an MSE seek); Chromium reads 5 frames past the target, Firefox paused
