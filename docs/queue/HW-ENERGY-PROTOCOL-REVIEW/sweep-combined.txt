@@ -1,0 +1,25 @@
+delta_mw load_sd noise_ma | counter | current | combined
+0 0.01 1.5 | 19 tie, 1 undecided | 20 tie | 19 tie, 1 undecided
+0 0.03 1.5 | 1 tie, 19 undecided | 4 tie, 16 undecided | 20 undecided
+50 0.01 1.5 | 11 second costs more, 1 tie, 8 undecided | 10 second costs more, 1 tie, 9 undecided | 7 second costs more, 13 undecided
+50 0.03 1.5 | 6 second costs more, 1 tie, 13 undecided | 7 second costs more, 1 tie, 12 undecided | 6 second costs more, 1 tie, 13 undecided
+100 0.01 1.5 | 20 second costs more | 20 second costs more | 20 second costs more
+100 0.03 1.5 | 18 second costs more, 2 undecided | 19 second costs more, 1 undecided | 17 second costs more, 3 undecided
+200 0.01 1.5 | 20 second costs more | 20 second costs more | 20 second costs more
+200 0.03 1.5 | 20 second costs more | 20 second costs more | 20 second costs more
+0 0.01 30 | 19 tie, 1 undecided | 18 tie, 2 undecided | 18 tie, 2 undecided
+0 0.03 30 | 1 tie, 19 undecided | 3 tie, 17 undecided | 20 undecided
+50 0.01 30 | 11 second costs more, 1 tie, 8 undecided | 10 second costs more, 10 undecided | 8 second costs more, 12 undecided
+50 0.03 30 | 6 second costs more, 1 tie, 13 undecided | 7 second costs more, 13 undecided | 4 second costs more, 16 undecided
+100 0.01 30 | 20 second costs more | 20 second costs more | 20 second costs more
+100 0.03 30 | 18 second costs more, 2 undecided | 18 second costs more, 2 undecided | 17 second costs more, 3 undecided
+200 0.01 30 | 20 second costs more | 20 second costs more | 20 second costs more
+200 0.03 30 | 20 second costs more | 20 second costs more | 20 second costs more
+0 0.01 100 | 19 tie, 1 undecided | 4 tie, 16 undecided | 4 tie, 16 undecided
+0 0.03 100 | 1 tie, 19 undecided | 1 tie, 19 undecided | 20 undecided
+50 0.01 100 | 11 second costs more, 1 tie, 8 undecided | 5 second costs more, 15 undecided | 3 second costs more, 17 undecided
+50 0.03 100 | 6 second costs more, 1 tie, 13 undecided | 5 second costs more, 15 undecided | 3 second costs more, 17 undecided
+100 0.01 100 | 20 second costs more | 18 second costs more, 2 undecided | 18 second costs more, 2 undecided
+100 0.03 100 | 18 second costs more, 2 undecided | 13 second costs more, 7 undecided | 12 second costs more, 8 undecided
+200 0.01 100 | 20 second costs more | 20 second costs more | 20 second costs more
+200 0.03 100 | 20 second costs more | 20 second costs more | 20 second costs more

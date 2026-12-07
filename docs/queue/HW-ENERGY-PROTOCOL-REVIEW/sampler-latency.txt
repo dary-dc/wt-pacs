@@ -1,0 +1,8 @@
+latency 0.05 s, block 30 s: 28 samples, floor 24, void: no
+latency 0.05 s, block 30 s: 29 samples, floor 24, void: no
+latency 0.15 s, block 30 s: 26 samples, floor 24, void: no
+latency 0.15 s, block 30 s: 26 samples, floor 24, void: no
+latency 0.3 s, block 30 s: 23 samples, floor 24, void: 23 samples
+latency 0.3 s, block 30 s: 23 samples, floor 24, void: 23 samples
+latency 0.5 s, block 30 s: 20 samples, floor 24, void: 20 samples
+latency 0.5 s, block 30 s: 20 samples, floor 24, void: 20 samples
