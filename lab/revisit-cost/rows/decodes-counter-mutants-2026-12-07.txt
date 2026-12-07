@@ -1,0 +1,7 @@
+# node lab/revisit-cost/decodes.mjs with one line of a counter broken; each must stop at its built checks (2026-12-07)
+asReference: no same-group test: Error: counter check 1 gives 1, not 0
+asReference: no order test: Error: counter check 2 gives 1, not 0
+asReferenceInVisit: no cut at a key: Error: counter check 4 gives 1, not 0
+asReferenceInVisit: any decoder's chain: Error: counter check 3 gives 0, not 1
+asReferenceInVisit: the frame need not be held: Error: counter check 4 gives 1, not 0
+asReferenceInVisit: a held successor counts: Error: counter check 6 gives 1, not 0
