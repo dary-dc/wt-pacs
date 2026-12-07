@@ -1,15 +1,17 @@
-state: started
+state: done
 started: 2026-12-07 00:45 UTC
-heartbeat: 2026-12-07 00:50 UTC
+heartbeat: 2026-12-07 00:56 UTC
 by: qdohs2KG
-outputs: claude/hardware-table bc8f4f1e6 (m1, m2 code and test), 46f73aa4b (§23.2-23.3: m1, m2, m3, n1)
+outputs: claude/hardware-table bc8f4f1e6 (hwdbt_log.py, hwdbt_log_test.py), 46f73aa4b (hardware.md §23.2-23.3: m1, m2, m3, n1), 7651ea881 (hwdbt.test.mjs: the depth claim; §23.3; docs/decode/hardware-dbt/fix-2026-12-07/), c4d332401 (codecs line). No PR (the row names none); nothing in the product.
 ## Resume
-Claimed 00:45. Plan: build the units (ingest/tools.sh, lab/av1/fetch_data.sh dbts_b1, make_dbt_units.py --slices 12);
-B1 a depth claim on the software arm against the view's luma in lab/devices/hwdbt.test.mjs, failing run with the `* 1024`
-mutant first, then passing; m1 hwdbt_log.py attribution by half-open bounds, synthetic-log test; m2 command takes every
-rows file; m3 and n1 wording in hardware.md §23.2-23.3; codecs line.
+Done 2026-12-07 00:56 UTC. Nothing to resume. Next: DBT-HW-TRY-FIX-REVIEW (a session that wrote neither), then PHONE-ROUND-PREP as its needs say.
+## Result
+Fixtures and limits: `dbts_b1` (lab/av1/fetch_data.sh, checked: 50 frames 2560 x 3328, 10-bit), its first 12 slices; units from ingest/tools.sh (aomenc 3.15.1, dav1d 1.5.4) built here, byte for byte the dry run's (full 5 636 600 B, crop 2 656 487 B); one cloud container, headless Chromium on SwiftShader, software decode only, 2 rounds a run. Nothing here is a phone's number. M measured, T theory.
+* **B1, closed.** A 15th claim in hwdbt.test.mjs: each software latency run's depth read against the view's luma, |mean signed Δ| < 0.15 and largest < 2.5 codes (half the 8-bit path's step, 1023/255/2 = 2.0, T, plus half a code). Failing run first, with `* 1024` in depthRead (M): mean signed 0.06 and 0.11, largest 3.00, FAIL. That first run used a bound of < 3 and killed the mutant only at 3.00 exactly, so the bound was tightened to 2.5 before the as-written run. As written: 15 of 15 pass (mean signed -0.06 and -0.13, largest 2.19, M). The mutant again with the final bound: that claim fails and the other 14 pass (M). hwdbt.js unchanged at the end (`git diff 44aef9814 -- lab/devices/hwdbt.js` is empty). Outputs: docs/decode/hardware-dbt/fix-2026-12-07/.
+* **m1, closed.** hwdbt_log.py: a line belongs to the run whose [start, end) holds it, and a run's decoder is the name on most of its lines. Its test hwdbt_log_test.py, on a synthetic log of four contiguous alternating runs with a line on a shared bound and a release logged after each close(), fails on the old tool (both claims) and passes on the new one. Two mutants killed: the least common name instead of the most common, and one rows file read. §23.2 says which rule it uses, dated. The test is not added to scripts/gate.sh because the brief keeps everything else unchanged; it runs in under a second if a reviewer wants it there.
+* **m2, closed.** The tool takes every rows file, with the log last; §23.2's command is `rows/*.jsonl`, and its note says a date that turns during the run gives two files.
+* **m3, closed in words.** §23.2: a fill is decode only and its frames are never drawn, so the hardware surface wait is read from the latency runs' `draw`.
+* **n1, closed.** §23.3 now states latency and rate as two facts. The same division also hid in the `fixed` mutant's paragraph ("dav1d's 89 ms a slice"), which now compares rate with rate.
+* Comment budget ok. The codecs line has been updated.
 
-Done: m1, m2 in code (bc8f4f1e6): half-open bounds, majority name per run, every rows file; hwdbt_log_test.py failed on the old tool, passes, two mutants killed.
-Next: tools build running (BUILD=ingest/.build ingest/tools.sh), dbts_b1 fetched; then make_dbt_units.py ingest/.build lab/av1/data/dbts_b1 --slices 12 and B1.
-Done: 46f73aa4b, §23.2-23.3 m1 m2 m3 n1 in place, dated. Units rebuilt byte for byte (5 636 600, 2 656 487 B). Running: the B1 claim with the `* 1024` mutant in hwdbt.js line 147 (uncommitted), `node lab/devices/hwdbt.test.mjs --rounds 2`; then restore `* 1023`, rerun, commit the claim, §23.3 note, codecs line.
-B1 first run with the mutant (00:53): the claim failed only on largest 3.00 against < 3 (mean signed 0.06 to 0.11, under 0.15): too thin; bound tightened to < 2.5 (half an 8-bit step, 2.0 codes, and half a code). Running: as-written then the mutant again, 2 rounds each; hwdbt.js restored to `* 1023` after.
+For the owner: the test for the phone's video chip on tomosynthesis now also checks the grey-level count that the phone run is meant to judge. I planted the reviewer's slip, a scale off by one part in a thousand, and the new check caught it. My first version caught it only by a hair, so I tightened it to the limit the 8-bit path sets in theory, and the real code still passes with room. The script that reads the phone's log no longer credits one run with the next run's decoder: each run is now named by the decoder that fills most of its log lines, and a test with a made-up log shows this works. Nothing for you to decide.
