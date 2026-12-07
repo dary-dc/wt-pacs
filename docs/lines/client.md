@@ -80,7 +80,7 @@ on lossy wireless; bit-exact; fill and latency both count.
 
 ## Candidates and discarded: paths, previews, the swap and the cache (2026-12-07)
 
-Kept current in place: a row that moves a candidate corrects its line here. One line of why and the evidence each; labels as
+Kept current in place: a row that moves a candidate corrects its line here. Reviewed 2026-12-07 ([CANDIDATES-STATE-REVIEW](../queue/CANDIDATES-STATE-REVIEW.md)): *The coded cache in OPFS* and the exact path's ratio owe corrections, CANDIDATES-STATE-FIX. One line of why and the evidence each; labels as
 the rows': *source*, *measured* (headless and cloud unless a phone is named), *derived*, *theory*. The view's forms and decoders,
 the ultrasound decode and draw paths (W, A, C, D) included, are [`codecs.md`](codecs.md)'s table.
 

@@ -90,7 +90,7 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
 
 ## Candidates and discarded: the view's forms and decoders (2026-12-07)
 
-Kept current in place: a row that moves a candidate corrects its line here. One line of why and the evidence each; labels as
+Kept current in place: a row that moves a candidate corrects its line here. Reviewed 2026-12-07 ([CANDIDATES-STATE-REVIEW](../queue/CANDIDATES-STATE-REVIEW.md)): *Decoded frames handed back* and (d)'s costs owe corrections, CANDIDATES-STATE-FIX. One line of why and the evidence each; labels as
 the rows': *source*, *measured* (headless and cloud unless a phone is named), *derived*, *theory*. Paths, previews, the swap and
 the cache are [`client.md`](client.md)'s table. The exact frame is HTJ2K in every line (Amendment 24).
 
