@@ -78,7 +78,8 @@ and its own colour management are outside.
 **Where the host saturates.** Nothing here is timed; one browser runs at a time on a 4-core container.
 
 **The phone's command** (written, not run here): `lab/element/colour.sh phone` serves the same page and forms to Chrome on the phone
-over `adb reverse` and pulls the rows; the phone's GPU does the conversion there, so its numbers may differ from these.
+over `adb reverse` and pulls the rows; the phone's GPU does the conversion there, so its numbers may differ from these. Each
+load's decoder is named in `RUN/decoders.txt` (added 2026-12-07, before any phone row; see §5.5).
 
 **Deviations, written after the runs.** (1) Firefox 155's frame callback gives the seek position ((k + 0.5) / 32) as `mediaTime`,
 so it cannot name the frame there; every capture, in both browsers, is also identified by its pixels (the nearest stored frame,
@@ -375,8 +376,15 @@ is expected to take it; whether a given phone does, and what range its component
 
 Chrome on the phone adb sees, element, WebCodecs under each hint, and the screen:
 `adb reverse tcp:8723 tcp:8723`, then `PORT=8723 ACCEL=prefer-hardware,prefer-software NODE_PATH=$(npm root -g) node
-lab/element/range.mjs OUT/uscine_crc1 ROWS 2 android` after `python range.py` (`lab/element/README.md`); the device log names the
-decoder per open as `phone.sh step` does. Firefox on Android and Safari have no driver here: the same `range.html` opened by
+lab/element/range.mjs OUT/uscine_crc1 ROWS 2 android` after `python range.py` (`lab/element/README.md`), then `python3
+lab/element/load_decoders.py ROWS`: the cell streams the device log to `ROWS/logcat.txt`, each row carries its page's wall-clock
+`wallStart` and `wallEnd` (the phone's clock, the log's), and a load owns the decoder names logged inside its span by protocol A's
+rule (`../../design/us-element.md` §5): *hardware* only if it names a hardware decoder and no software one, *software* if
+`c2.android.*` or `OMX.google.*`, *none named* if nothing (dav1d inside the renderer logs nothing). *Corrected 2026-12-07, before
+any phone row. Was:* "the device log names the decoder per open as `phone.sh step` does", which the tools as built did not do:
+they kept no log and no span. The attribution's dry run, on the cells' real headless spans and a made log with a software line
+planted between each two loads (counted by none; a span left open at its end reads every planted gap as *software*):
+`lab/element/rows/colour-decoders-dry-2026-12-07/`. Firefox on Android and Safari have no driver here: the same `range.html` opened by
 hand, its `run` and `show` called from the console. Each answers §5.1's open cells: does the phone's AV1 component report the
 sequence header's range with no description and no `colr`; does it take 10-bit; does Safari with hardware read full range.
 
@@ -470,7 +478,7 @@ used.
 
 **The phone's command** (written, not run): `adb reverse tcp:8723 tcp:8723`, then `PORT=8723 ACCEL=prefer-hardware,prefer-software
 NODE_PATH=$(npm root -g) node lab/element/range_cost.mjs FORMS ROWS 4 android` after `python range.py DATA FORMS` and
-`python ramp.py FORMS` (`lab/element/README.md`). It answers what headless cannot: the hardware decoder's time and format at 10 bits,
+`python ramp.py FORMS` (`lab/element/README.md`), then `python3 lab/element/load_decoders.py ROWS` (§5.5). It answers what headless cannot: the hardware decoder's time and format at 10 bits,
 and whether its frames come back as planes or as an opaque texture.
 
 ### 6.2 Results (measured, 2026-12-07)
@@ -570,7 +578,8 @@ limited, so in Firefox 10-bit limited buys nothing on screen. The probe was muta
   texture path, which Chrome does not control) rounds `(code − 64) × 255 / 876` exactly; a vendor's fixed-point matrix, a truncation
   or an 8-bit step (§6.1) each merge some. Where planes do come back (software decode), 8-bit full is already exact, smaller, and
   cheaper (§6.2). **What decides it**: the phone cell (§6.1's command), which reads the frame's format under each hint and the
-  ramp's levels through every path; its rows name the decoder by the device log as `phone.sh step` does.
+  ramp's levels through every path; `load_decoders.py ROWS` names each load's decoder from the log the cell keeps, as §5.5 says
+  (*corrected 2026-12-07*, before any phone row: it read "as `phone.sh step` does", which the tool did not).
 
 ### 6.4 Verdict, and its scope
 

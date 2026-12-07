@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-07 (today's software path as an arm of cells C and M; protocol B's cells P, F and M built; the exact frame's decision page; the 10-bit limited form's costs re-reviewed); 2026-12-06 (ultrasound's element playback: the direction; its steps; its colour against the exact frame; which engines read the range; HEVC and H.264 beside AV1); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-07 (the colour cells' decoder per load; today's software path as an arm of cells C and M; protocol B's cells P, F and M built; the exact frame's decision page; the 10-bit limited form's costs re-reviewed); 2026-12-06 (ultrasound's element playback: the direction; its steps; its colour against the exact frame; which engines read the range; HEVC and H.264 beside AV1); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -29,6 +29,10 @@ measured, and every result names its fixtures.
   built, its mutant, about 31 min on the phone, *derived*). The dry run green; nothing about the phone claimed. Blind review
   done 2026-12-07, no blocker (`claude/work-ledger:docs/queue/ELEMENT-PLAY-PROBE-REVIEW.md`: the dry run and the 12 reader
   mutants re-run green at `e399057fc`; three nits, the mutant guards' claims untested); the run card takes the cells.
+  *2026-12-07 (the colour cells name each load's decoder, headless dry run only):* C1–C3 kept no device log and no span, though
+  their text said they named the decoder; each row now carries its page's wall-clock span, the cell streams `adb logcat` to
+  `ROWS/logcat.txt`, and `lab/element/load_decoders.py` reads protocol A's rule per load (its test in the gate, 6 mutants killed;
+  the dry run on real spans with a planted line between loads, `element-colour-match.md` §5.5). Its blind review owed.
   *2026-12-07 (today's software path as a third arm of cells C and M, amended before any run, headless dry runs only):* hardware
   against software had been compared on time alone; `software` (`prefer-software`, our `copy` draw) now runs in both cells, each arm
   twice a round, mirrored and rotated; the codec service read as a process kind; the arms paired on renderer, GPU, codec and total
