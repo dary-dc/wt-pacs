@@ -2,7 +2,7 @@ state: done
 started: 2026-12-07 03:26 UTC
 heartbeat: 2026-12-07 03:30 UTC
 by: 3jbHwNZL
-outputs: this file (findings); docs/queue-2026-11-30.md: RANGE-10BIT-COSTS-FIX and -FIX-REVIEW appended (rows and briefs), PHONE-ROUND-PREP's needs wait on the re-review; docs/lines/codecs.md's line on claude/us-element. Read: claude/us-element 40c9c85c0 (the row's tip; 507bce9bf since touches no line of §6), its raw rows, client/decode/av1-webcodecs.js there. No merge, no PR.
+outputs: this file (findings); docs/queue-2026-11-30.md: RANGE-10BIT-COSTS-FIX and -FIX-REVIEW appended (rows and briefs), PHONE-ROUND-PREP's needs wait on the re-review; docs/lines/codecs.md's line on claude/us-element (ea6454121, ad80e5998). Read: claude/us-element 40c9c85c0 (the row's tip; 507bce9bf since touches no line of §6), its raw rows, client/decode/av1-webcodecs.js there. No merge, no PR.
 ## Resume
 Done 2026-12-07 03:30 UTC. Nothing to resume. Next: RANGE-10BIT-COSTS-FIX (another session), then its review.
 ## Findings
