@@ -10,3 +10,7 @@
 0 g8 D1: fill 2743 m1 48/60 m6 0d 492r reopen 770/1438 VOID
 0 g8 DW: fill 2621 m1 79/69 m6 0d 492r reopen 1335/1666
 0 g8 D3: fill 2554 m1 68/56 m6 0d 492r reopen 800/1299
+1 g1 AA: fill 2440 m1 172 m6 505d 0r reopen 1444/2189
+1 g1 D1: fill 2480 m1 60 m6 0d 505r reopen 803/1455
+1 g1 C: fill 2434 m1 190 m6 505d 0r reopen 1370/2108
+1 g1 D3: page.evaluate: Target page, context or browser has been closed
