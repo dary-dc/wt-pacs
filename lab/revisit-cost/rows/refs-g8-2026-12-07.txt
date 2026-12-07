@@ -1,0 +1,24 @@
+frame 0: key, references frames [], its CDFs from frame none
+frame 1: inter, references frames [0], its CDFs from frame 0
+frame 2: inter, references frames [0, 1], its CDFs from frame 1
+frame 3: inter, references frames [0, 1, 2], its CDFs from frame 2
+frame 4: inter, references frames [0, 1, 2, 3], its CDFs from frame 3
+frame 5: inter, references frames [0, 1, 2, 3, 4], its CDFs from frame 4
+frame 6: inter, references frames [0, 1, 2, 3, 4, 5], its CDFs from frame 5
+frame 7: inter, references frames [0, 1, 2, 3, 4, 5, 6], its CDFs from frame 6
+frame 8: key, references frames [], its CDFs from frame none
+frame 9: inter, references frames [8], its CDFs from frame 8
+frame 10: inter, references frames [8, 9], its CDFs from frame 9
+frame 11: inter, references frames [8, 9, 10], its CDFs from frame 10
+frame 12: inter, references frames [8, 9, 10, 11], its CDFs from frame 11
+frame 13: inter, references frames [8, 9, 10, 11, 12], its CDFs from frame 12
+frame 14: inter, references frames [8, 9, 10, 11, 12, 13], its CDFs from frame 13
+frame 15: inter, references frames [8, 9, 10, 11, 12, 13, 14], its CDFs from frame 14
+frame 16: key, references frames [], its CDFs from frame none
+frame 17: inter, references frames [16], its CDFs from frame 16
+frame 18: inter, references frames [16, 17], its CDFs from frame 17
+frame 19: inter, references frames [16, 17, 18], its CDFs from frame 18
+frame 20: inter, references frames [16, 17, 18, 19], its CDFs from frame 19
+frame 21: inter, references frames [16, 17, 18, 19, 20], its CDFs from frame 20
+frame 22: inter, references frames [16, 17, 18, 19, 20, 21], its CDFs from frame 21
+frame 23: inter, references frames [16, 17, 18, 19, 20, 21, 22], its CDFs from frame 22

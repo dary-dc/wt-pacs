@@ -213,3 +213,115 @@ adb forward --remove-all; adb reverse --remove-all   # and USB debugging off on 
 
 About 6 minutes a round (the cloud's pace; a phone may be slower), so 6 rounds take about 40 minutes of the phone,
 plugged in, screen on. The firewall must let UDP 4433, 4434, 4443 and 4444 in from the phone.
+
+## 4 · Could frames already decoded serve the decoder? (2026-12-07)
+
+The owner's idea: leaving the window costs a decode from the group's key frame; could frames the window already holds
+serve the decoder as its references, so that only the new frame is decoded? Theory from sources, the product's code read
+at `claude/revisit-cost` `2e57336ce`, and a headless count of the decodes a move costs; nothing built, nothing timed.
+
+### 4.1 · What a frame decodes against (*sources*, quoted)
+
+* **AV1**, the specification as published at aomediacodec.github.io/av1-spec (read 2026-12-07). A frame names its
+  references in slots: "ref_frame_idx[ i ] specifies which reference frames are used by inter frames." The slots hold
+  more than samples. §7.20, the reference frame update process: "The output from this process is an updated set of
+  reference frames and previous motion vectors." Per refreshed slot it saves the samples ("FrameStore[ i ][ 0 ][ y ][ x ]
+  is set equal to LrFrame[ 0 ][ y ][ x ]"), and also "SavedMvs[ i ][ row ][ col ][ comp ] is set equal to
+  MfMvs[ row ][ col ][ comp ]", "SavedGmParams", "SavedSegmentIds", "The function save_cdfs( i ) is invoked", "The
+  function save_loop_filter_params( i ) is invoked", "The function save_segmentation_params( i ) is invoked". And
+  "primary_ref_frame specifies which reference frame contains the CDF values and other state that should be loaded at
+  the start of the frame." Only an error-resilient frame drops that state: "if ( FrameIsIntra || error_resilient_mode )
+  { primary_ref_frame = PRIMARY_REF_NONE }" and "if ( error_resilient_mode || !enable_ref_frame_mvs ) {
+  use_ref_frame_mvs = 0 }". "NUM_REF_FRAMES 8 Number of frames that can be stored for future reference."
+* **Our encoder's settings** (`ingest/coded-frames/ingest.py` `lossy_args`: aomenc `--good --cpu-used=6
+  --lag-in-frames=0 --auto-alt-ref=0 --kf-min-dist=G --kf-max-dist=G`): no look-ahead and no alternate reference, so
+  decode order is display order. *Measured* on a synthetic stream with the same flags through ffmpeg's libaom 3.8.2,
+  not the product's 3.15.1 (`lab/revisit-cost/refs.py`, `testsrc2` at 256 × 256 grey, 24 and 32 frames; rows
+  [`refs-g8-2026-12-07.txt`](../../../lab/revisit-cost/rows/refs-g8-2026-12-07.txt),
+  [`refs-g16-2026-12-07.txt`](../../../lab/revisit-cost/rows/refs-g16-2026-12-07.txt)): **frame k references every
+  earlier frame of its group, at most the seven before it**, takes its CDFs from frame k − 1, and every inter frame has
+  `use_ref_frame_mvs` 1. So a frame mid-group needs the decoded state of the whole chain before it: samples, motion
+  vectors and CDFs, not samples alone.
+* **WebCodecs** (W3C Editor's Draft, w3c.github.io/webcodecs, read 2026-12-07). The decoder's whole surface:
+  "undefined configure(VideoDecoderConfig config); undefined decode(EncodedVideoChunk chunk); Promise<undefined>
+  flush(); undefined reset(); undefined close();". No member takes a decoded frame. `configure` and `flush` each "Set
+  [[key chunk required]] to true", `reset` sets the state "unconfigured", and `decode`: "If [[key chunk required]] is
+  true: If chunk.[[type]] is not key, throw a DataError." So after a flush a decoder takes a key frame next, whatever
+  it held.
+* **dav1d** 1.5.4, the product's pin (`client/decode/wasm/dav1d/build.sh`), `include/dav1d/dav1d.h`: thirteen
+  `DAV1D_API` functions; data goes in only through `dav1d_send_data(Dav1dContext *c, Dav1dData *in)`, coded bytes.
+  `dav1d_flush`: "Flush all delayed frames in decoder and clear internal decoder state, to be used when seeking." No
+  function puts a picture into a reference slot.
+* **What our decoders do today** (code). `av1-webcodecs.js` keeps one `VideoDecoder` a stream and flushes it at its
+  group's last frame and before a key frame while it holds a group, never inside one; `av1-dav1d.js` flushes at every
+  key frame. `downloader.js` sends a frame that is not a key frame only to the decoder that took the frame before it
+  (`decoderFor`), and a want's misses become whole groups, from the key frame or from where a decoder's chain already
+  stands (`wholeGroups`, `takenOn`), **to the group's end**. The store holds `max(W, 2G)` frames (two whole groups at
+  least) and lets the frame farthest from the reader go first (`FrameStore`).
+* **The element** (ELEMENT-SEEK-DECODES, `claude/us-element:docs/video-containers/evidence/element-step.md` §3,
+  *measured* in two engines on one synthetic clip): a seek flushes the decoder and every decoded frame, and a step
+  decodes k − key + 1 frames on every move, forward, back or a jump.
+
+### 4.2 · Each movement, under each option (*theory*)
+
+| movement | today's window | a decoder kept alive at the window's edge | held frames given to the decoder as references | the element |
+| --- | --- | --- | --- | --- |
+| forward past the window's end | the window ends on a group's end, so the next slice is a key frame: **1 decode** before it, then its group | nothing to save: a key frame needs no state | nothing to save | k − key + 1 every step, even inside the window |
+| backward past its start | the slice is its group's last: **G decodes** before it | the decoder must already hold the state of the G − 1 frames before it, so it has decoded them: their memory (*derived*, at G 8 seven slots, about 7 × 17.04 = 119 MB for `dbts_b1` at two bytes a sample) is what holding those G − 1 frames decoded costs, which serves G − 1 steps back where the state serves one; and it keeps one of three decoders out of the fill | the frames before it are the previous group's, never in the window: nothing to give | G |
+| a jump | k − key + 1, (G + 1) / 2 on average | only if a decoder happens to stand in that group | only where the window holds the start of the target's group, which a whole-group window never does | k − key + 1 |
+
+What would make the owner's idea work at all: a decoder that accepts references (a patched dav1d, software only, never
+WebCodecs or a phone's hardware decoder), and either the saved state beside each held frame (motion vectors, CDFs,
+segmentation; *not sized*) or an encoder writing error-resilient frames, whose cost in bytes is *not measured*. The
+window would also have to hold part of a group.
+
+### 4.3 · The count (*measured headless*, a model of time)
+
+`lab/revisit-cost/decodes.mjs` drives the product's own `FrameStore`, `wantFrom` and `downloader.js` (three decoders,
+two outstanding each) with a stand-in transport that serves every frame at once and stand-in decoders where every busy
+decoder ends one decode a tick. Fixture: 50 frames, the window W = 15 of `dbts_b1` (§1), G 1, 8 and 16; the visit as §1
+(open at 0, walk to 49, each step settled), then: K (49 → 16), M (49 → 20), the scroll back 49 → 0 settled and at one
+tick a step, then forward again, a rocking 29 → 10 → 30 four times at one tick a step, and a jump from 0 to each slice
+16 to 49 on a fresh visit. Deterministic (two runs byte-identical). Rows
+[`decodes-2026-12-07.jsonl`](../../../lab/revisit-cost/rows/decodes-2026-12-07.jsonl), summary
+[`decodes-summary-2026-12-07.txt`](../../../lab/revisit-cost/rows/decodes-summary-2026-12-07.txt).
+
+| G | K: ticks to the slice | M: ticks to the slice | a jump not held: ticks, mean (max) | fast scroll back: steps waited of 49 | decodes of frames the store held | of those, before a miss of their group |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | 1 | 1.00 (1), 34 jumps | 0 | 0 | 0 |
+| 8 | 1 | 5 | 4.32 (8), 34 jumps | 4 | 26 | **0** |
+| 16 | 1 | 0 (held: the window is 32 frames) | 7.72 (16), 18 jumps | 1 | 70 | **0** |
+
+* **Held frames as references would save nothing here.** In every move counted, no frame the store held was decoded
+  before a missing frame of its own group; the held frames decoded again (26 at G 8, 70 at G 16) were all decoded
+  *after* the group's last miss, because a group is decoded to its end. The counter is checked twice: on a built case,
+  and with the store's budget cut to 12 frames at G 8, below the want's two whole groups (a lab lever, `BUDGET=12`,
+  [`decodes-budget12-summary-2026-12-07.txt`](../../../lab/revisit-cost/rows/decodes-budget12-summary-2026-12-07.txt)):
+  then 473 decodes are of held frames a later miss decodes against, and a step forward costs 8 decodes. Reuse pays only
+  where the window cuts a group, which the product's budget prevents.
+* **Mid-group costs its position**: M at G 8 is five ticks, as the cloud's 3.43 × (§2) and T2 predicted; a jump costs
+  (G + 1) / 2 on average.
+* **A smaller change the count found** (*theory*, not built): ending a group's decode at its last miss, not its end,
+  would spare those 26 and 70 decodes. None of them comes before the slice asked (the ticks do not move), but they share
+  the cores during a refill, where §2 saw a frame's own decode take about twice as long (*likely, not shown*). The
+  decoder already supports stopping mid-group (`av1-webcodecs.js` flushes before its next key frame).
+
+### 4.4 · The verdict, with its scope
+
+1. **Not through WebCodecs, not through dav1d's API**: neither takes a decoded frame as a reference (quoted above).
+   Only a patched software decoder could, and it would need each reference's motion vectors and CDFs, or error-resilient
+   frames; no phone's hardware decoder could.
+2. **And it would save nothing under today's window.** The window holds whole groups, so the frames a step past it
+   needs were never held (backward) or are not needed (forward: a key frame); the count found no held frame a miss
+   decodes against in 1 323 moves at G 1, 8 and 16.
+3. **A decoder kept alive at an edge** buys a step back for the memory that holds G − 1 frames decoded, which buy G − 1
+   steps: dominated (*derived*). Forward it has nothing to save.
+4. **The element cannot match today's window**: every step is a seek, k − key + 1 decodes (*measured* by
+   ELEMENT-SEEK-DECODES), so it pays a group's chain where the window pays nothing.
+5. The levers that remain for a step back or a jump are those §2 named: G, the window's size, and the refill order;
+   one more is ending a group's decode at its last miss (above).
+
+Scope: theory from the quoted sources; the reference structure read on one synthetic stream from a libaom older than
+the product's; a headless count with the product's store, want and downloader and stand-in decoders of equal cost, one
+series length (50), one window (15), G 1, 8 and 16; ticks are decodes, not milliseconds, and nothing here speaks for a
+phone's time, memory or hardware decoder.
