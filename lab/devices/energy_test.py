@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """energy.py's claims on a modelled battery whose arms' powers are known: the order balances the arms, both readings recover a
 planted difference and call equal arms a tie, a current reported in mA reads as in µA, a charging block and a block with
-missing samples are voided, and the counter's slope holds against a counter that steps by 1 mAh every 10 s.
+missing samples are voided, the counter's slope holds against a counter that steps by 1 mAh every 10 s, each pair gets the one
+verdict §24.4 registers, and a slow adb read keeps the sampler on its 1 s grid.
 Run: python3 lab/devices/energy_test.py"""
 
+import contextlib
+import io
 import json
 import subprocess
 import sys
 import tempfile
+import time
 from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import energy as reader  # noqa: E402
 from energy import williams  # noqa: E402
 
 HW, SW = "prefer-hardware", "prefer-software"
@@ -107,5 +112,66 @@ with tempfile.TemporaryDirectory() as d:
     energy("read", out)
     first = json.loads(Path(out, "report.json").read_text())["blocks"][0]
     check("void" in first and "samples" in first["void"], f"gap: the first block reads void ({first.get('void')})")
+
+    # One verdict a pair (§24.4): both readings agree, so the pair reads their verdict, and `read` prints it once.
+    r = synthetic(d, "planted", {"idle": 900, HW: 1000, SW: 1150}, 6, *quiet)
+    v = r.get("verdicts", {}).get(f"{HW} - {SW}", {})
+    printed = [l for l in energy("read", Path(d, "planted")).stdout.splitlines() if l.startswith(f"verdict {HW} - {SW}")]
+    check(v.get("verdict") == "second costs more" and len(printed) == 1,
+          f"one verdict: counter {v.get('counter')}, current {v.get('current')}, the pair {v.get('verdict')}, printed {len(printed)} time(s)")
+
+    # The readings disagree (the current made to read the arms equal): the pair is undecided, whatever either says alone.
+    out = Path(d, "planted")
+    sw = [json.loads(l) for l in Path(out, "blocks.jsonl").read_text().splitlines()]
+    sw = [(b["start"], b["end"]) for b in sw if b["arm"] == SW]
+    rows = [json.loads(l) for l in Path(out, "samples.jsonl").read_text().splitlines()]
+    for row in rows:
+        if any(a <= row["t"] < b for a, b in sw):
+            row["current"] = round(row["current"] * 1000 / 1150)
+    Path(out, "samples.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+    energy("read", out)
+    v = json.loads(Path(out, "report.json").read_text()).get("verdicts", {}).get(f"{HW} - {SW}", {})
+    check(v.get("counter") == "second costs more" and v.get("current") == "tie" and v.get("verdict") == "undecided: the readings disagree",
+          f"disagree: counter {v.get('counter')}, current {v.get('current')}, the pair {v.get('verdict')}")
+
+    # A counter refreshed every 30 s is not read (§24.4's 20 s rule): the current alone gives the verdict, and it says so.
+    r = synthetic(d, "slow-counter", {"idle": 900, HW: 1000, SW: 1150}, 2, *quiet, "--update-s", 30)
+    v = r.get("verdicts", {}).get(f"{HW} - {SW}", {})
+    check(v.get("counterDropped") and r.get("counterUpdateS", 0) >= 20 and v.get("verdict") == v.get("current") == "second costs more",
+          f"slow counter: refreshed every {r.get('counterUpdateS')} s, dropped {v.get('counterDropped')}, the pair {v.get('verdict')}")
+
+    # A counter that steps up while the phone reads Discharging (a gauge's recalibration) voids the block (§24.4).
+    out = Path(d, "coarse")
+    energy("synthetic", out, "--arms", Path(d, "arms.json"), "--rounds", 2, "--power-mw", f"{HW}=1000,{SW}=1000", "--load-sd", 0)
+    rows = [json.loads(l) for l in Path(out, "samples.jsonl").read_text().splitlines()]
+    b0 = json.loads(Path(out, "blocks.jsonl").read_text().splitlines()[0])
+    for row in rows:
+        if row["t"] >= b0["start"] + 90:
+            row["counterUah"] += 5000
+    Path(out, "samples.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+    energy("read", out)
+    first = json.loads(Path(out, "report.json").read_text())["blocks"][0]
+    check("void" in first, f"counter up: the first block reads void ({first.get('void')})")
+
+
+class SlowAdb(reader.Phone):
+    """A phone whose every adb call takes LATENCY s and returns a fixed sysfs reading, the counter falling 50 µAh a call."""
+    LATENCY = 0.5
+
+    def shell(self, cmd):
+        time.sleep(self.LATENCY)
+        self.calls = getattr(self, "calls", 0) + 1
+        return f"{3_000_000 - self.calls * 50} -250000 3900000 300 Discharging"
+
+
+# adb at 0.5 s a read: the sampler stays on the block's 1 s grid, so an 8 s block keeps its 80 % floor; and `probe` reports adb's latency.
+with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+    reader.run(SlowAdb(), Path(d, "run"), {"a": "x", "b": "y"}, 1, 8, 1, 1)
+    blocks = reader.read(Path(d, "run"), 50)["blocks"]
+    found = reader.probe(SlowAdb(), Path(d, "probe"), 6)
+check(all("void" not in b and b["n"] >= 0.8 * 8 for b in blocks), f"slow adb: samples a 8 s block {[b.get('n', b.get('void')) for b in blocks]}")
+lat = found.get("readLatencyS", {})
+check(found["samples"] >= 5 and 0.45 <= lat.get("median", 0) < 1 and lat.get("max", 0) >= lat.get("median", 1),
+      f"slow adb: probe took {found['samples']} samples in 6 s, adb latency {lat}")
 
 sys.exit(1 if failed else 0)
