@@ -28,9 +28,16 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 const meta = JSON.parse(await readFile(join(forms, "set.json"), "utf8"));
 // The WebCodecs cells: the stream alone where the form has no colr box, the config's colorSpace standing for it where it has one.
+// The screen cell: what the compositor shows, which a read back through a canvas may not (Firefox before 157, bug 2057759).
+async function screen(page, form) {
+  await page.evaluate(([f]) => window.show(f, 5), [form]);
+  const png = await page.locator("#v").screenshot();
+  return { form, path: "screen", ...(await page.evaluate(([b]) => window.scoreShot(b, 5), [[...png]])) };
+}
+
 const accels = (process.env.ACCEL ?? "").split(",");
 const cells = Object.keys(meta.forms).flatMap((form) => [`${form} element`,
-  ...accels.map((accel) => `${form} ${meta.forms[form].colr === null ? "webcodecs" : "webcodecs-colorspace"} ${accel}`)]);
+  `${form} screen`, ...accels.map((accel) => `${form} ${meta.forms[form].colr === null ? "webcodecs" : "webcodecs-colorspace"} ${accel}`)]);
 
 await mkdir(out, { recursive: true });
 const engines = { chromium, firefox, webkit, android: { launch: async () => (await _android.devices())[0].launchBrowser() } };
@@ -43,7 +50,7 @@ for (const name of which.split(",")) {
       const page = await (browser.newPage ? browser.newPage() : browser.pages()[0]);
       await page.goto(`${base}/lab/element/range.html`);
       await page.waitForFunction(() => window.ready);
-      const row = await page.evaluate(([f, p, a]) => window.run(f, p, a || undefined), [form, path, accel]);
+      const row = path === "screen" ? await screen(page, form) : await page.evaluate(([f, p, a]) => window.run(f, p, a || undefined), [form, path, accel]);
       await appendFile(join(out, `${name}.jsonl`), JSON.stringify({ browser: name, version: browser.version(), round, ...row }) + "\n");
       console.log(name, round, form, path, accel, row.error ?? `max ${row.max} mean ${row.mean} medians ${JSON.stringify(row.medians)}`);
       await page.close();

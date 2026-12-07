@@ -1,6 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>element range</title>
+<style>body { margin: 0; } video { display: block; }</style>
 <video id="v" muted playsinline></video>
 <script type="module">
 // docs/video-containers/evidence/element-colour-match.md §5: each grey form through the element and through WebCodecs, scored in the page.
@@ -108,6 +109,34 @@ async function webcodecs(form, meta, codec, stored, colorSpace, accel) {
   decoder.close();
   return { ...score.result(), copyTo: copy === "rgba" ? copied.result() : copy, colorSpace: frameColorSpace };
 }
+
+// The screen cell: frame k shown at its size; the runner screenshots the element and hands the PNG back to be scored.
+globalThis.show = async (form, k) => {
+  const meta = await (await fetch("/data/set.json")).json();
+  const spec = meta.forms[form];
+  const source = new MediaSource();
+  video.src = URL.createObjectURL(source);
+  await new Promise((r) => source.addEventListener("sourceopen", r, { once: true }));
+  const buffer = source.addSourceBuffer(`video/mp4; codecs="av01.0.04M.${spec.bits === 8 ? "08" : "10"}"`);
+  buffer.appendBuffer(await bytes(`/data/${form}.mp4`));
+  await new Promise((r) => { buffer.onupdateend = r; });
+  source.endOfStream();
+  const seeked = new Promise((r) => video.addEventListener("seeked", r, { once: true }));
+  video.currentTime = (k + 0.5) / RATE;
+  await seeked;
+  await new Promise((r) => setTimeout(r, 500));
+};
+globalThis.scoreShot = async (png, k) => {
+  const meta = await (await fetch("/data/set.json")).json();
+  const { width: w, height: h } = meta;
+  const image = await createImageBitmap(new Blob([new Uint8Array(png)], { type: "image/png" }));
+  const ctx = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(image, 0, 0);
+  const all = await bytes("/data/stored.grey");
+  const score = scorer(all.subarray(k * w * h, (k + 1) * w * h), w, h);
+  score.add(ctx.getImageData(0, 0, w, h).data, 0);
+  return { shot: [image.width, image.height], ...score.result() };
+};
 
 globalThis.run = async (form, path, accel) => {
   const meta = await (await fetch("/data/set.json")).json();
