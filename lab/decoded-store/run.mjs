@@ -240,7 +240,7 @@ async function visit(arm, S) {
     const page = p.page;
     if (CDP) await page.evaluate(async () => { const r = await navigator.storage.getDirectory(); for await (const k of r.keys()) await r.removeEntry(k, { recursive: true }); });
     row.m5 = { ...p.filled, procs: procs() };
-    await movement(page, "walk", forth, READ_MS);
+    row.walk = (await movement(page, "walk", forth, READ_MS)).frames;
     await sleep(QUIET_MS);
     row.m1 = [];
     for (const to of S.g > 1 ? [16, 20] : [16]) {
