@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-07 (the exact frame's decision page); 2026-12-06 (ultrasound's element playback: the direction; its steps; its colour against the exact frame; which engines read the range; HEVC and H.264 beside AV1); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-07 (the exact frame's decision page; the 10-bit limited form's costs re-reviewed); 2026-12-06 (ultrasound's element playback: the direction; its steps; its colour against the exact frame; which engines read the range; HEVC and H.264 beside AV1); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -72,7 +72,8 @@ measured, and every result names its fixtures.
   (Firefox, as 8-bit limited); a phone's hardware frames come back as RGB or opaque, so the phone cell decides there (§6).
   *Reviewed 2026-12-07:* the "~13 % more decode time" is inside the A/A's spread in Chromium (three
   rounds at 0-3 %), not shown; memory, copy, upload and the levels hold. Fixed the same day: one tie rule (outside the A/A's
-  paired range in every round) applied to every cell, the copy cell said to understate, AV1 §7.2 quoted; its re-review is owed.
+  paired range in every round) applied to every cell, the copy cell said to understate, AV1 §7.2 quoted. *Re-reviewed the same day:* no blocker; the decode lies inside the A/A's spread in four rounds,
+  not three (two of six outside), and Firefox's draw outside in five (four above, one below); the conclusions hold.
   *2026-12-06 (the browser-drawn paths, measured, headless Chromium 158, software decode, SwiftShader, grey ramps of every 8- and
   10-bit level):* the 2D canvas, WebGL2 `texImage2D` (8-bit and float textures) and the paused video drawn to a canvas keep 8-bit
   grey exact and cut 10-bit grey to 256 of 1 024 levels, float targets included; WebGPU's import refused on SwiftShader, so its
