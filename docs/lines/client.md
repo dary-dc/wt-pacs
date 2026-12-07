@@ -29,6 +29,20 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **Telemetry, one thing in one step** (2026-12-06, TELEMETRY-ONE-STEP, `claude/telemetry-one-step` from
+  `claude/release-2026-12-04`; for the release after, not merged, its review owed). The metrics panel and the visit report are
+  *telemetry*: `?telemetry=1` (the list's box too) shows the panel and sends the report with no question, the kept choice untouched;
+  without it a person's *Send* sends, kept, no panel. One poll a second feeds both (the report's 5 s poll deleted); one more send as
+  the fill ends. The report (schema 3) adds who turned it on, the fill's frames (equal to the series': the whole series loaded), when
+  every slice was first viewable and first exact, and the decode time by kind. Removed: `?metrics=1`, `pollMetrics`, `pollReport`, the
+  one decode mean. Checked: unit tests, 11 new mutants killed (`lab/visit-report/mut.sh`), the telemetry check 45 of 45 through nginx
+  (`lab/visit-report/rows/check-1206-telemetry.txt`; one cloud host, headless Chromium, loopback, 24 grey frames: no phone, no real
+  link). Timed against its parent interleaved, 24 rounds: a tie (`lab/visit-report/rows/fill-1206-telemetry.*`; a fill under 0.4 s
+  sees one poll at most, the address's arm untimed). Gate --quick green. What a send at a hide misses: [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md) §8.
+  Reviewed blind, one blocker; fixed 2026-12-06 (TELEMETRY-ONE-STEP-FIX): the fill's send goes once a visit, at whichever of the fill and
+  the turning on comes last, so a kept *Send* or one pressed after the fill is no longer skipped; the check 48 of 48
+  (`lab/visit-report/rows/check-1206-fix.txt`), the page's six mutants killed, the parent failing it; its re-review owed. The owner's:
+  whether a kept *Don't send* wins over `?telemetry=1` (recommended yes; nothing changed for it).
 * **A view frame lost in an outage** (2026-12-06, `claude/outage-withheld` from `claude/release-2026-12-07` `972b5fe3b`, no PR yet,
   nothing merged; its review owed): a lost view frame is no longer withheld after one more ask; it stays owed and is wanted again
   1 s after each loss while the want names it (`controller.js` `refused`, `#lostOnce` removed). Theory, Chromium's dial throttle,
@@ -75,7 +89,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   `claude/phone-screen-build-review`; one Galaxy S23, Chrome, home Wi-Fi, `dbts_b1` and ultrasound clips). Each commit names its repair; the
   rules are in [`../../client/README.md`](../../client/README.md) §The viewer:
   * **The series list**: on a narrow screen a block a study, its ways to open it as buttons; above it three checkboxes turn on `?strip=1`,
-    `?metrics=1` and `?overlay=1`, carried by the links and the way back (`withExtras`).
+    `?telemetry=1` and `?overlay=1`, carried by the links and the way back (`withExtras`).
   * **The live numbers** in a reader's words: slices ahead and behind, *idle* or the Mbit/s and the MB received; the cache's counts in the
     panel's `title`, where `series-check.mjs` and `level-check.mjs` read them; round trip and loss only where the browser counts them.
   * **The strip's counts**: *memory*, *cache*, *coming*, *not asked*, no total; on a touch screen always seen, 20 px the picture gives.

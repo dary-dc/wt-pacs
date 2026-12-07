@@ -1388,9 +1388,9 @@ async function aKeptFrameInAGroupThatFailsItsDecodeFails() {
 if (built) await aKeptFrameInAGroupThatFailsItsDecodeFails();
 
 /**
- * `?metrics=1`: two frames asked together, each served 40 ms after the last, take about 40 ms of wire each, the second
- * timed from the first's last byte, not its own ask; `metrics` answers the session's counters and the coded bytes in.
- * Mutants: the wire time from the ask alone; `metrics` without the session's counters; bytes in not counted.
+ * The telemetry: two frames asked together, each served 40 ms after the last, take about 40 ms of wire each, the second
+ * timed from the first's last byte, not its own ask; `telemetry` answers the session's counters and the coded bytes in.
+ * Mutants: the wire time from the ask alone; `telemetry` without the session's counters; bytes in not counted.
  */
 async function theLinkIsAnswered() {
   const w = servedInOrder();
@@ -1408,10 +1408,10 @@ async function theLinkIsAnswered() {
   }
   const wire = posted.filter((m) => m.kind === "frame").map((m) => m.stamps.wireMs);
   check(wire.length === 2 && wire.every((ms) => ms >= 35 && ms < 70), `each frame's wire time is about 40 ms (${wire.map(Math.round)})`);
-  await onmessage({ data: { kind: "metrics" } });
-  const link = posted.find((m) => m.kind === "metrics");
+  await onmessage({ data: { kind: "telemetry" } });
+  const link = posted.find((m) => m.kind === "telemetry");
   check(link?.link?.rttMs === 12 && link.arrivals?.bytes === posted.filter((m) => m.kind === "frame").reduce((s, m) => s + m.wireBytes, 0),
-    `metrics answers the session's counters and the coded bytes in (${JSON.stringify(link)})`);
+    `telemetry answers the session's counters and the coded bytes in (${JSON.stringify(link)})`);
 }
 await theLinkIsAnswered();
 

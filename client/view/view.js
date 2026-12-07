@@ -147,8 +147,8 @@ export class View {
     return this.#call("ledger", lab);
   }
 
-  metrics() {
-    return this.#call("metrics");
+  telemetry() {
+    return this.#call("telemetry");
   }
 
   strip() {

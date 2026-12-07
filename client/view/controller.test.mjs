@@ -1188,10 +1188,10 @@ test("a step settles on the whole when it beats its level picture", async () => 
   assert.equal(settled, true);
 });
 
-/** `?metrics=1`: the window held, the frames decoded ahead in the reading direction, the means of wire, decode and paint times, the frames read from the cache, and the downloader's answer. */
-test("the metrics count what arrived and what is held ahead", async () => {
+/** `?telemetry=1`'s panel: the window held, the frames decoded ahead in the reading direction, the means of wire, decode and paint times, the frames read from the cache, and the downloader's answer. */
+test("the telemetry counts what arrived and what is held ahead", async () => {
   const { c } = rig({ frames: 8, paint: () => ({ ms: 4 }) });
-  c.client.metrics = async () => ({ link: { rttMs: 7 }, arrivals: { bytes: 9, frames: 3 }, cached: { ahead: 2, decoded: 1 } });
+  c.client.telemetry = async () => ({ link: { rttMs: 7 }, arrivals: { bytes: 9, frames: 3 }, cached: { ahead: 2, decoded: 1 } });
   const at = (i, stamps) => ({ ...frame(i), info: { ...frame(i).info, stamps } });
   c.take(at(3, { wireMs: 10, decodeStart: 100, decodeEnd: 106 }));
   c.take(at(4, { wireMs: 30, decodeStart: 200, decodeEnd: 202 }));
@@ -1199,14 +1199,55 @@ test("the metrics count what arrived and what is held ahead", async () => {
   c.take(at(1, { wireMs: 20 }));
   await c.show(3);
   await c.show(4);
-  let m = await c.metrics();
-  assert.deepEqual([m.decodedAhead, m.fromCache, m.wireMs, m.decodeMs, m.paintMs, m.cached.ahead, m.arrivals.bytes, m.link.rttMs], [1, 1, 20, 4, 4, 2, 9, 7]);
+  let m = await c.telemetry();
+  assert.deepEqual([m.decodedAhead, m.fromCache, m.wireMs, m.decodeMs.exact, m.paintMs, m.cached.ahead, m.arrivals.bytes, m.link.rttMs], [1, 1, 20, 4, 4, 2, 9, 7]);
   assert.deepEqual([m.have, m.total], [4, 8]);
   assert.equal(m.decodedBehind, 1, "behind frame 4, frame 3 is held and 2 is not");
   await c.show(3);
-  m = await c.metrics();
+  m = await c.telemetry();
   assert.equal(m.decodedAhead, 0, "stepping back, frame 2 is not held");
   assert.equal(m.decodedBehind, 2, "stepping back, frames 4 and 5 are behind");
+});
+
+/**
+ * The delivery's clock, from the dial's issue: every slice first viewable, by any picture, and every slice exact, by a frame
+ * whose digest matched, the exact frames asked on request included; each kind's decode time apart, a view frame's, a level
+ * picture's and an exact frame's.
+ */
+test("the telemetry times every slice viewable and every slice exact, and each kind's decode", async () => {
+  const { c } = rig({ frames: 3, level: 1 });
+  c.issuedAt = 1000;
+  c.client.telemetry = async () => ({ link: null, arrivals: undefined, cached: { ahead: 0, decoded: 0 } });
+  const timed = (k, route, exact, ms) => ({ frameIndex: k, info: { ...frame(k).info, route, exact, stamps: { decodeStart: 0, decodeEnd: ms } } });
+  c.take(timed(0, "htj2k-level", "unchecked", 2));
+  c.take(timed(1, "htj2k-level", "unchecked", 4));
+  let t = await c.telemetry();
+  assert.deepEqual([t.allViewableMs, t.allExactMs], [null, null]);
+  c.take(timed(5, "htj2k-openjph", true, 30));
+  t = await c.telemetry();
+  assert.ok(Number.isFinite(t.allViewableMs) && t.allViewableMs >= 0, "slice 2's whole makes every slice viewable");
+  assert.equal(t.allExactMs, null);
+  c.take(timed(3, "htj2k-openjph", true, 10));
+  c.take(timed(4, "htj2k-openjph", true, 20));
+  t = await c.telemetry();
+  assert.ok(Number.isFinite(t.allExactMs) && t.allExactMs >= t.allViewableMs, "every slice's whole is here: every slice exact");
+  assert.deepEqual(t.decodeMs, { view: null, level: 3, exact: 20 });
+
+  const view = rig({ frames: 2, lossy: { q: 8, g: 1 } }).c;
+  view.client.telemetry = c.client.telemetry;
+  view.take(timed(0, "av1-webcodecs", "unchecked", 5));
+  view.take(timed(1, "av1-dav1d", "unchecked", 7));
+  view.exactClient = { requestFrame: (i) => Promise.resolve(timed(i, "htj2k-openjph", true, 40)) };
+  t = await view.telemetry();
+  assert.ok(Number.isFinite(t.allViewableMs));
+  assert.equal(t.allExactMs, null, "a view frame is never exact");
+  view.current = 0;
+  await view.showExact();
+  view.current = 1;
+  await view.showExact();
+  t = await view.telemetry();
+  assert.ok(Number.isFinite(t.allExactMs) && t.allExactMs >= t.allViewableMs, "both slices' exact frames asked and checked");
+  assert.deepEqual(t.decodeMs, { view: 6, level: null, exact: 40 });
 });
 
 /**

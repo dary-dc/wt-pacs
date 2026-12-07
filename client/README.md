@@ -349,7 +349,7 @@ the frames are now held and painted in the view worker, and the path below is ot
  paint/paint-worker.js (WebGL, a module of the view worker), paint/voi.js: the window table; a depth cut's code c windowed at c · 2^(D−10)
         │
  viewer.js showQuality     the label top right; the mark top left; `?overlay=1`: route, KB, decode ms, Q, G, depth
- viewer.js pollMetrics     `?metrics=1`: window, cache, mean wire, decode and paint ms, the link's counters
+ viewer.js poll            `?telemetry=1`: window, cache, mean wire, decode by kind and paint ms, the link's counters; the report
  viewer/strip.js           `?strip=1`: a line of a cell a frame, ready, on this device, on the way, not asked; once a displayed frame
 ```
 
@@ -658,7 +658,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   several), the exact series and the resolution preview through `?delivery=` (§Deliveries); a level series is never a
   row, and any other id (a lone series, a view whose exact series is not served or would be refused as its pair) is a row
   of its own, its id the link (`viewer/list.html`, `/series/index.json`; *built 2026-12-03*, LIST-ONE-ROW). On a narrow
-  screen a row is a block, its links buttons 40 px or more to touch, a long id wrapped within the screen. Above the rows, three checkboxes turn on `?strip=1`, `?metrics=1` and
+  screen a row is a block, its links buttons 40 px or more to touch, a long id wrapped within the screen. Above the rows, three checkboxes turn on `?strip=1`, `?telemetry=1` and
   `?overlay=1` (below) without typing them: each link then carries what is on, the list's own address too, and so does
   the viewer's link back (`viewer/screen.js` `withExtras`). Once its rows are drawn, the list fetches the
   viewer's code and the decoders its series name at low priority, so that a first visit's click finds them in the HTTP
@@ -743,7 +743,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
     in slice mode pauses cine, as any finger landing; in window mode it may nudge window and level by under 8 px. A tap presses
     nothing in the panel it brings up: the canvas cancels its `touchend`, so no click lands on the control now under the finger.
   * **Always over the picture**: the slice's number top left, `48 / 96`, marked `· …` while the slice under the hand is not yet the one
-    painted; *NOT EXACT*, *no digest* and the level mark under it, `?metrics=1` under them; the quality label top right; the slider. `?overlay=1`
+    painted; *NOT EXACT*, *no digest* and the level mark under it, `?telemetry=1` under them; the quality label top right; the slider. `?overlay=1`
     is bottom left, unseen while the panel is shown.
   * **No gesture zooms the page**: `touch-action: none` on the page, not the canvas alone; taps still press.
   * **The strip's line** (`?strip=1`) is fixed along the bottom edge, 8 px, its counts above it on as many 20 px lines as they wrap to
@@ -760,10 +760,13 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   (`--bar`, its height, set by `viewer.js` while folded; unfolded, the bar lies over the picture as before). A series with an exact one
   keeps the *lossless* button's place while the button is hidden (`body.paired`, set as the page starts, from the series' own
   metadata, whatever the pair's check later says), so neither passing a slice asked lossless nor the check settling moves the picture. Wider, the bar is one line as before. On a touch screen the bar is the panel above instead.
-* **`?metrics=1`**, off by default: a live panel, top left, its lines wrapped short of the slider (on a desktop the box is the same as unwrapped, the lines being shorter than the screen), polled once a second (`view.metrics()`, to the controller
+* **`?telemetry=1`**, off by default: telemetry for this visit, its live panel top left, its lines wrapped short of the slider (on a
+  desktop the box is the same as unwrapped, the lines being shorter than the screen), and its report sent to the host with no
+  question ([`docs/adr/telemetry-in-production.md`](../docs/adr/telemetry-in-production.md) §8: without the address a person's
+  *Send* sends it, kept, and shows no panel). Polled once a second while on (`view.telemetry()`, to the controller
   in the view worker). The window: how many frames lie decoded in a row ahead of the reader, in the reading direction,
   and how many behind (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the mean
-  wire, decode and paint times, a frame's wire time from its ask or from any frame's last byte,
+  wire, decode (by kind: the view's frame, a level picture, an exact frame, each only once decoded) and paint times, a frame's wire time from its ask or from any frame's last byte,
   the later (stamped `wireMs` by the downloader); the network: the frames' coded bytes in over the last second (the
   downloader's `arrivals`, no envelope) as Mbit/s, *idle* when none came, and all of them so far as MB; and, where the
   browser keeps WebTransport counters (`getStats`: Firefox;
@@ -771,8 +774,9 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   the client sent** (its asks and acknowledgements): the frames travel the other way, and their loss is the server's
   to count, which no wire message asks. The Network Information API's `rtt` is not shown: it read 100 ms on
   loopback, an estimate of no particular link. The panel's `title` holds the cache's two counts: the
-  frames the downloader's cache took this visit (the consumer's `cached`) and those the controller got from it. Client
-  telemetry only; nothing is sent.
+  frames the downloader's cache took this visit (the consumer's `cached`) and those the controller got from it. The
+  report also carries when every slice was first viewable and first exact, which the panel does not show (the owner,
+  2026-12-04: no time that depends on how the reader moves is shown).
 * **`?strip=1`**, off by default (its module not even loaded): the window live, a line at most 8 px tall between the picture and the bar (the
   picture gives it its room, so it covers none), a cell a frame (where more frames than two device pixels each, frames grouped evenly, a cell showing the state most of
   its frames are in, a tie the less ready), each in the readiest state true of it: **ready to show** (decoded, in the
@@ -801,7 +805,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `?mutate=`) is a lab parameter too: the viewer check's modules, `lab/viewer/check-page.js` and `check-view.js`,
   load through `lab/viewer/hooks.js`, and the view worker imports the latter by the URL its `lab` setting names.
   `?check=cine` adds a 1.5 s cine to the check; `?cine=` is the lab's (N seconds after the fill, `lab/viewer/levers.js`).
-  `?series=`, `?fill=`, `?overlay=`, `?metrics=` and `?client=` (`ts`, `wasm` or `ws`, the WebSocket; [`docs/CLIENTS.md`](../docs/CLIENTS.md)
+  `?series=`, `?fill=`, `?overlay=`, `?telemetry=` and `?client=` (`ts`, `wasm` or `ws`, the WebSocket; [`docs/CLIENTS.md`](../docs/CLIENTS.md)
   §Choosing the client) are the page's own.
 * **Its policy.** The page and every script it loads carry a Content-Security-Policy ([`deploy/README.md`](../deploy/README.md)
   §What must be preserved exactly): scripts from the page's origin alone, connections to it and the transport.

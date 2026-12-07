@@ -2,7 +2,8 @@
 
 **Status:** proposed 2026-10-24; **built 2026-12-03 as the visit report** (§8), by the user's choice in place of sampling
 (the owner, 2026-12-03: "for a user who turned it on, a report of the visit goes to the server and is kept there; a small
-button lets the user download their report; nobody is shown it unasked"), on `claude/visit-report`, not merged ·
+button lets the user download their report; nobody is shown it unasked"), on `claude/visit-report`; **one thing in one step 2026-12-06**
+(§8: the live panel and the report are *telemetry*, `?telemetry=1` turns both on with no question) ·
 **Tags:** telemetry, client, deploy, privacy  
 **Lab side, unchanged:** [`telemetry-instrument-clients-from-outside.md`](telemetry-instrument-clients-from-outside.md)
 (the Tap) and [`telemetry-server-pipeline.md`](telemetry-server-pipeline.md). **Reporting of exactness failures:**
@@ -188,7 +189,7 @@ No number is claimed. The protocol, fixed before any run (`CLAUDE.md` §Measurem
 
 ## 6 · How the build changes
 
-*Corrected 2026-12-03.* Built as (a): `client/viewer/visit-report.js`, imported by the viewer, inert until the user chooses. Two
+*Corrected 2026-12-03.* Built as (a): `client/viewer/telemetry.js` (named `visit-report.js` to 2026-12-06), imported by the viewer, inert until the user chooses. Two
 departures from the text below: the host's offer is **a `GET /visit-report` answered 204**, asked once after the first picture,
 not a field of the transport file (several scripts write that file, one per series; the offer is the web host's, so nginx
 answers it); and `check_telemetry_absent.sh` is **kept as it is**, not renamed: it guards the lab's Tap in the transport bundles
@@ -237,42 +238,63 @@ the reverse would need a migration of every deployment.
 | a per-frame stamp sample (§1 (c)) | no |
 | the receiver: nginx log or a receiver process | nginx log |
 
-## 8 · The visit report, as built (2026-12-03)
+## 8 · Telemetry, as built (2026-12-03; one step 2026-12-06)
 
-**The user turns it on.** A host that keeps reports (`VISIT_REPORTS=1`) answers `GET /visit-report` with 204; the page asks once,
-after the first picture, off the frame's path. Unchosen, a line at the foot asks *Send this visit's report to this server when you
-leave the page? It holds times, counts and the browser's kind: no picture, patient, study, name or address*, with *Send* and *Don't
-send*; the answer is kept in `localStorage` (`wt-pacs.visit-report`) and the bar keeps a *send* toggle. A host that answers anything
-else shows no question and no toggle. A browser that keeps no storage asks on each visit.
+**One thing, one name.** *Telemetry* is the counters of a visit: seen live in its panel, sent as its report. Until 2026-12-06 they were
+two doors, `?metrics=1` (the panel) and the visit report; the owner (2026-12-04): "telemetry is one thing, turned on in one step … a
+pop-up for a person, the address for automation". The receiver keeps its wire names (`/visit-report`, `VISIT_REPORTS`, `visits.log`):
+a deployed host's configuration and log; renaming them is proposed for the next deploy change, not done.
 
-**It is sent at each hide** (`visibilitychange` to hidden) while *send* is on: one `sendBeacon` of a JSON string (`text/plain`, no
-preflight), `sent` counting the sends of the visit, so the last line of a `visit` is its fullest. The view's counts come from a poll of
-the view worker every 5 s while *send* is on (a hide cannot wait on a worker), so they are at most 5 s old (`view.at` says when).
+**The address turns it on: `?telemetry=1`**, for automation and for the list's *telemetry* box. The report is sent as if *Send* had
+been pressed, for that visit alone: no question, the kept choice neither read nor changed, and without waiting for the host's offer (a
+hide before the offer's answer would lose the visit; a host that keeps no reports answers the beacon 404 and keeps nothing). **The panel
+shows with it**: what the address sends is what the screen shows, and the panel timed as a tie on the fill and the first picture
+(`docs/lines/client.md`, *The live metrics panel*); an automated run that wants no paint has no use for this address. Any other value is off.
 
-**The button** (*report ⤓*, the bar's right corner) saves the report so far as indented JSON, `visit-report-<visit>.json`, whether
+**Without the address the user turns it on.** A host that keeps reports (`VISIT_REPORTS=1`) answers `GET /visit-report` with 204; the
+page asks once, after the first picture, off the frame's path. Unchosen, a line at the foot asks *Send telemetry to this server when you
+leave a page, from this browser from now on? It holds times, counts and the browser's kind: no picture, patient, study, name or address.
+The telemetry box in the bar turns it off*, with *Send* and *Don't send*: one press settles it for good on this device, kept in
+`localStorage` (`wt-pacs.telemetry`; a choice kept under the old key `wt-pacs.visit-report` is asked once more). The bar's *telemetry* box
+is off one press away, and its press is kept. A host that answers anything else shows no question and no box. A browser that keeps no
+storage asks on each visit. A person's *Send* shows no panel: nobody is shown it unasked.
+
+**It is sent at each hide** (`visibilitychange` to hidden) while on, **and once a visit when the fill has ended** (the window's frames all
+held) **and it is on**, at whichever comes last, so a *Send* kept on the device or pressed after the fill sends then (corrected 2026-12-06:
+it read "as the fill ends, if on by then", and a kept *Send*, applied after the host's offer answers, missed a fill that ended first, 2 of 4
+such visits in its review). Each is one `sendBeacon` of a JSON string (`text/plain`, no preflight), `sent` counting the sends of the visit, so the last line of a
+`visit` is its fullest. The view's counts come from one poll of the view worker a second while on (a hide cannot wait on a worker), so
+they are at most a second old (`view.at` says when); the send at the fill asks them afresh.
+
+**The button** (*report ⤓*, the bar's right corner) saves the report so far as indented JSON, `telemetry-<visit>.json`, whether
 or not sending is on; it opens nothing.
 
-**What is in it** (`reportOf`, `client/viewer/visit-report.js`; its test fails on a field added without a row here). Times are whole ms
+**What is in it** (`reportOf`, `client/viewer/telemetry.js`; its test fails on a field added without a row here). Times are whole ms
 of the page's clock, `null` where not reached or not counted (never 0):
 
 | field | unit | the question it answers |
 | --- | --- | --- |
-| `schema` | integer | which table reads the line: 2; a line of 1 (to 2026-12-04) has no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
+| `schema` | integer | which table reads the line: 3; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
 | `visit` | random UUID, per page load, in memory | which lines are one visit; two visits never link |
 | `sent` | count | which send of the visit this is (0 in a download) |
+| `by` | `user`/`address`/null | who turned it on: a person's choice or `?telemetry=1` (a lab run); null in a download while off |
 | `openMs` | ms since the page's module ran | how long the visit had lasted |
 | `series.frames`, `.codec` | count, `htj2k`/`av1` | how big a series, which decoder; never its name or UID, but on a host of several series these and `delivery` can tell which one a visit opened |
 | `series.delivery`, `.client`, `.fill`, `.window` | `view`/`exact`/`level`, `ts`/`wasm`/`ws`, boolean, `release`/`v0` | which path the visit took |
+| `series.fillFrames` | frames | how many frames the fill holds at once, null on demand: equal to `series.frames`, the visit loads the whole series and `fillMs` and `allViewableMs` are its times; smaller, the release loads by where the reader is, `fillMs` is the window's, and `allViewableMs` comes only from a reader who walked every slice |
 | `firstPictureMs` | ms from the dial's issue | how fast the first picture came, whatever it is: the view, a resolution preview or an exact frame |
 | `firstExactMs` | ms from the dial's issue | how fast the first exact frame came: on the view's delivery, the first *Lossless* press's, null without one; on the exact and level deliveries, the first whole exact frame (the status line's is the first exact or resolution preview) |
-| `fillMs` | ms from the dial's issue | how fast the series filled, null on demand or unfinished |
+| `fillMs` | ms from the dial's issue | how fast the fill held its `fillFrames`, null on demand or unfinished |
+| `allViewableMs` | ms from the dial's issue | when every slice had first had a picture, of any kind; from the view's last poll, null until then |
+| `allExactMs` | ms from the dial's issue | when every slice had first had an exact frame (digest matched), the frames asked on request included; null until then, and on the view's delivery until every slice was asked lossless |
 | `frames.received`, `.exact`, `.inexact`, `.unchecked`, `.routes` | counts | did every frame arrive and pass its digest, by which decode route |
 | `losslessPresses` | count | how often the reader asked for the exact frame |
 | `errors` | counts by code | what failed: the words before an error's first colon (`frame`, `connect`, `lossless`), never its text |
 | `view.at` | ms since the page's module ran | how old the counts below are |
 | `view.held`, `.window`, `.decodedAhead` | frames | how much of the window was ready |
 | `view.cached`, `.cachedAhead`, `.fromCache` | frames | what the device's store kept and served |
-| `view.downloadMs`, `.decodeMs`, `.paintMs` | mean ms a frame | where a frame's time went |
+| `view.downloadMs`, `.paintMs` | mean ms a frame | where a frame's time went |
+| `view.decodeMs.view`, `.level`, `.exact` | mean ms a frame of that kind, null where none | a decode by kind: the AV1 view's frame, a resolution preview's level picture, an exact frame (the exact series' or one asked on request) |
 | `view.bytes` | bytes | the coded bytes received |
 | `view.rttMs`, `.packetsLost`, `.packetsSent` | ms, counts | the link, where the browser counts it (Chromium's WebTransport stats), else null |
 | `device.engine`, `.major` | `chromium`/`firefox`/`webkit`, integer | which browser, to its major version only |
@@ -308,6 +330,39 @@ no throttle; a synthetic series of 256 copies of the contract's 16-bit grey fram
   (VISIT-REPORT-FIX, `check-1203-fix.txt`, same fixtures): 413 over 4 KiB; 403 for another site's or an opaque `Origin`; a body of
   control bytes or not a report answered 204 and not kept; a report with quotes and backslashes one escaped line; the widest kept
   line 8 228 bytes from a 4 096-byte body; a burst of 40 from one address, 1 kept; 120 from 60 addresses, 25 kept; 30 more from new addresses 30 s later, 3 kept.
+
+**One step, re-checked** (`check-1206-telemetry.txt`, 2026-12-06; the same fixtures but 24 frames, nginx 1.24, the repository's
+Chromium): everything above again on schema 3, and `?telemetry=1` on a host that keeps reports: no question, the panel shown, the box on;
+one line as the fill ends with the page still visible (`by: address`, `sent` 1, `fillMs`, `allViewableMs`, `allExactMs`, `fillFrames` 24),
+one more at the hide; the next visit in that browser without the address asks, and shows no panel. 45 of 45; the mutants of the page that
+ask anyway, send nothing at the fill, keep the address's choice, or hide the panel each fail it (`mut-page-1206.txt`). **Timed against
+its parent** (`fill-1206-telemetry.tsv`, 24 rounds of the same five arms, 256 frames, the parent `claude/release-2026-12-04` `abc59e2c7`;
+*S* now polls once a second and sends at the fill): the median per-round difference in fill was A2 +8 ms [−23, +27], B +6 [−2, +15],
+K +2 [−14, +26], S +3 [−30, +18]; in first picture +19 [−12, +26], +8 [−2, +26], +1 [−12, +12], +6 [−18, +29] (95 % bootstrap), on fills
+of 366–378 ms: a tie at this host's resolution. The address's arm (the panel painted) was not timed here; the panel alone timed a tie
+before. A fill of under 0.4 s sees at most one poll, so a longer fill's cost of the 1 s poll is not measured.
+
+**The fill's send, re-checked after its correction** (`check-1206-fix.txt`, `mut-page-1206-fix.txt`, 2026-12-06, the same fixtures):
+48 of 48. A *Send* pressed after the fill sends at the press, the page visible, and once more at the hide; a kept *Send* sends one line
+while visible; turned off and on after the fill, nothing more. The parent's page fails the first two in two runs of two; the page's six
+mutants each fail it. The largest report is now posted from its own loopback address: the page's three sends spend most of one
+address's burst of five.
+
+**What a send at a hide does not cover** (sources: Chrome for Developers, *Page Lifecycle API*, read 2026-12-06; quoted as fetched).
+It names `visibilitychange` as firing when a user "switches apps on mobile operating systems", calls *hidden* "the last state change that's
+reliably observable by developers" and advises to "consider the hidden state the last reliable time to save app and user data"; of a
+discarded page, "No tasks, event callbacks, or JavaScript of any kind can run in this state"; and `unload` does not fire on "closing the
+browser app from the app switcher". So (theory, not measured on a phone):
+
+* **A phone's browser ended from the app switcher**: covered. The page is hidden when the switcher opens, before the swipe ends it.
+* **A tab killed while visible** (a crash, the system ending the browser in the foreground): not covered; no event reaches the page. The
+  send at the fill covers the delivery's times when the fill had ended; what came after it (presses, errors) is lost.
+* **A host that answers late**: the beacon is the browser's to deliver after the page is gone, so a slow answer loses nothing once it
+  is queued; a slow answer to the offer delayed the question, and a hide before it lost the visit, which the address no longer waits for.
+* **A beacon refused** (over the keepalive budget) returns `false` and is not retried; a report of about 1 KB is far from 64 KiB.
+
+The send at the fill costs one beacon a visit (a line of about 1 KB at the host) and is worth it: the fill's times are what the report is
+for, and the kill while visible is the one end the hide misses.
 
 Not measured: delivery by how a page ends (§5's table: tab closed, bfcache, a phone's screen lock) on each engine; a phone; the
 receiver's CPU at a burst (REPORT-VERDICT-2 measured NGINX at 1.31–1.45 % of a core at 100 a second, `claude/report-arms`,

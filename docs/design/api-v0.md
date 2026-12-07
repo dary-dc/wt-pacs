@@ -110,7 +110,7 @@ them fails the gate's behaviour check (`view.check is not a function`) (measured
 mistyped key is copied and ignored, silently. `?opts` is already the lab's alone: the deployed host refuses it (above).
 
 The URL's product switches: `?series`, `?delivery=view|exact|level`, `?fill=0`, `?window=v0`, `?client=ts|ws|wasm`,
-`?strip=1`, `?metrics=1`, `?port` (a dialling link).
+`?strip=1`, `?telemetry=1`, `?port` (a dialling link).
 
 **Options.**
 

@@ -1,7 +1,7 @@
 /** What the page writes of a shown frame: its mark, the overlay's line and the status line's error. client/README.md §The page */
 
 export function withExtras(href, q) {
-  const on = ["strip", "metrics", "overlay"].filter((k) => q.get(k) === "1").map((k) => `${k}=1`).join("&");
+  const on = ["strip", "telemetry", "overlay"].filter((k) => q.get(k) === "1").map((k) => `${k}=1`).join("&");
   return on ? `${href}${href.includes("?") ? "&" : "?"}${on}` : href;
 }
 
@@ -59,15 +59,16 @@ export function panelOn(panel, ms = 5000, { later = setTimeout, cancel = clearTi
 /** The slice's number over the picture, `48 / 96`, marked ` · …` while the slice under the hand, `current`, is not the one painted, `shown`. */
 export const numberOf = (current, n, shown) => `${current + 1} / ${n}${shown?.i === current ? "" : " · …"}`;
 
-/** The `?metrics=1` panel's text from a poll of `view.metrics()` and the one before it: bandwidth is the frames' coded bytes in between the two. */
-export function metricsText(m, before) {
+/** The telemetry panel's text from a poll of `view.telemetry()` and the one before it: bandwidth is the frames' coded bytes in between the two. */
+export function telemetryText(m, before) {
   const ms = (x) => (x === null || x === undefined ? "–" : `${Math.round(x)} ms`);
   const bytes = (p) => p?.arrivals?.bytes;
   const mbits = bytes(m) !== undefined && bytes(before) !== undefined && m.at > before.at ? (8 * (bytes(m) - bytes(before))) / ((m.at - before.at) * 1000) : null;
   const link = m.link ?? {};
+  const decodes = Object.entries(m.decodeMs).filter(([, x]) => x !== null).map(([kind, x]) => `${kind} ${ms(x)}`);
   return [
     `window: ${m.decodedAhead} ahead, ${m.decodedBehind} behind`,
-    `mean download ${ms(m.wireMs)} · decode ${ms(m.decodeMs)} · paint ${ms(m.paintMs)}`,
+    `mean download ${ms(m.wireMs)} · decode${decodes.length ? `: ${decodes.join(", ")}` : " –"} · paint ${ms(m.paintMs)}`,
     [`network: ${mbits === null ? "–" : mbits === 0 ? "idle" : `${mbits.toFixed(1)} Mbit/s`}`,
       ...(bytes(m) === undefined ? [] : [`${(bytes(m) / 1e6).toFixed(1)} MB received`]),
       ...(link.rttMs === undefined ? [] : [`round trip ${ms(link.rttMs)}`]),

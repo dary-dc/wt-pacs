@@ -147,8 +147,8 @@ async function scriptThatDoesNotLoad() {
 }
 await scriptThatDoesNotLoad();
 
-/** `metrics` is answered by the downloader's reply, in order, with the frames its cache took; a client that ends answers what is still waiting, and every later ask at once, with no link counters. */
-async function metricsAreAnswered() {
+/** `telemetry` is answered by the downloader's reply, in order, with the frames its cache took; a client that ends answers what is still waiting, and every later ask at once, with no link counters. */
+async function telemetryIsAnswered() {
   let worker;
   globalThis.Worker = class {
     constructor() {
@@ -156,24 +156,24 @@ async function metricsAreAnswered() {
     }
     postMessage(m) {
       if (m.kind === "dial") queueMicrotask(() => this.onmessage({ data: { kind: "started" } }));
-      if (m.kind === "metrics" && !this.mute) queueMicrotask(() => this.onmessage({ data: { kind: "metrics", link: { rttMs: 9 }, arrivals: { bytes: 5, frames: 1 } } }));
+      if (m.kind === "telemetry" && !this.mute) queueMicrotask(() => this.onmessage({ data: { kind: "telemetry", link: { rttMs: 9 }, arrivals: { bytes: 5, frames: 1 } } }));
     }
     terminate() {}
   };
   globalThis.crossOriginIsolated = true;
   const client = await DownloaderClient.connect("https://x.invalid/", "ab", {});
   worker.onmessage({ data: { kind: "cached", index: 3, ahead: true, waitingPeak: 0 } });
-  const m = await client.metrics();
+  const m = await client.telemetry();
   check(m.link?.rttMs === 9 && m.arrivals?.bytes === 5 && m.cached.ahead === 1 && m.cached.decoded === 0, `the downloader's answer and the frames cached (${JSON.stringify(m)})`);
   worker.mute = true;
-  const waiting = client.metrics();
+  const waiting = client.telemetry();
   worker.onmessage({ data: { kind: "closed", reason: "gone" } });
   const after = await Promise.race([waiting, new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
   check(after?.link === null && after.arrivals === null && after.cached?.ahead === 1, `an ended client answers with no link counters (${JSON.stringify(after)})`);
-  const late = await Promise.race([client.metrics(), new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
+  const late = await Promise.race([client.telemetry(), new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
   check(late?.link === null, `an ask after the end is answered at once (${JSON.stringify(late)})`);
 }
-await metricsAreAnswered();
+await telemetryIsAnswered();
 
 /** `kept` follows the downloader's cache: what it held at the open, each frame it kept, not one it could not, and each it dropped. */
 async function keptFollowsTheCache() {
@@ -197,5 +197,5 @@ async function keptFollowsTheCache() {
 }
 await keptFollowsTheCache();
 
-console.log(failed ? `${failed} failed` : "consumer refusals, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, a worker that does not load, metrics answered, kept follows the cache: ok");
+console.log(failed ? `${failed} failed` : "consumer refusals, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, a worker that does not load, telemetry answered, kept follows the cache: ok");
 process.exit(failed ? 1 : 0);

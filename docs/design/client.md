@@ -16,7 +16,7 @@ corrected 2026-12-06 against the code at `claude/release-2026-12-04` `abc59e2c7`
 [`client/view/view.js`](../../client/view/view.js) `View`: `show(i)` (the scroll: show frame *i*), `exact()` (the
 current slice from the exact series, from then on: there is no way back to the view, the owner's rule of 2026-12-03),
 `setDisplay(d)` (window and level, invert, pose), `resize`, `repaint`, `valueAt(x, y)` (a pixel's stored value),
-`play(fps)` and `pause()` (cine), and `metrics()` and `strip()` (the live numbers and the strip, `?metrics=1` and
+`play(fps)` and `pause()` (cine), and `telemetry()` and `strip()` (the live numbers and the strip, `?telemetry=1` and
 `?strip=1`). To start it: `View.boot()` (the view worker's script loads while the page fetches the metadata),
 `new View(booted, canvas, …)`, `connect(…)` (the page starts the downloader and dials, the first want riding the
 start), and `connectExact(…)` for a pair's exact series; `close()` ends it. It answers with events: `renderer`,
