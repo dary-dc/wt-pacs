@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-07 08:26 UTC
-heartbeat: 2026-12-07 08:29 UTC
+heartbeat: 2026-12-07 08:33 UTC
 by: dg783JtW
-outputs: (pending)
+outputs: claude/window-size-trade 47cb43cab (B2); claude/preview-vs-preview 83b81a412 (B3, m5); the card next
 ## Resume
-Read done (2026-12-07 08:29 UTC). Plan: B2 on claude/window-size-trade (lab/window-size/meminfo.mjs parser + test, run.mjs by pid via SystemInfo.getProcessInfo cpu delta, PSS+RSS at scroll end and 5 s after about:blank, adb error is row error, W 63 on the card); B3+m5 on claude/preview-vs-preview (time.mjs reads boot.dial/sessionOpen via the view worker ledger call, first non-null link, per-round path files with serverStart; summary.py link sort; 13.6 amended); then the card (B1 absolute paths R/BUILD/DATA/SERIES/ROWS, B4 colour cells, m1-m4, m6, owner paragraph). Nothing pushed on the branches yet.
+2026-12-07 08:33 UTC: pushed B2 (window-size-trade 47cb43cab: meminfo.mjs + test 5/5, 7 mutants killed; run.mjs by pid; adb-dry.py) and B3+m5 (preview-vs-preview 83b81a412: dial reading via ledger boot, link, hidden, per-round path files, summary.py, 13.6 amended). Running: the day-before block from a fresh clone (scratchpad day-before.sh into round/). Next: dry-run cells 9 and 11 over CDP on loopback in round/wt-*, pulled to the new tips; then the card (B1, B4, m1-m4, m6, owner paragraph); lines docs.
