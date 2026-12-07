@@ -315,6 +315,7 @@ fixtures), who decided (the owner, or a standing rule). Amendment 23.
   * `claude/outage-withheld`: a view frame lost with the connection wanted again 1 s after each loss, never withheld. Loopback, one run of each outage a variant, parent and fix alternated; R2 (the current slice) survives.
   * `claude/group-hold-loss`: a decoder owed its group's next frame takes no other keyframe. The stand-in test fails on the parent, 3 of 3 passes; m1 (`d.next + 1`) survives, its test written, not carried.
   * `claude/client-docs-true`, `claude/transport-line`, `claude/api-v0`: documents only (the client docs made true, the transport line, the API page for the owner's reading).
+  * `claude/dep-serde-json` (DEP-SERDE-JSON-REVIEW, `60dc748e1`): serde_json 1.0.151 to 1.0.157 for RUSTSEC-2026-0649/-0650, locks and notices only. The audit fails without it and passes with it; reach derived from source and probed with the advisory's payload (no `raw_value` here, so not exploitable); the whole gate on the merged tree, one container, nothing timed.
 
 ## How the coordinator works
 
