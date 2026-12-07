@@ -84,6 +84,13 @@ const adb = (...a) => {
 const celsius = () => Number(/temperature: (\d+)/.exec(adb("dumpsys", "battery"))[1]) / 10;
 const renderersCpu = async () =>
   new Map((await system.send("SystemInfo.getProcessInfo")).processInfo.filter((p) => p.type === "renderer").map((p) => [p.id, p.cpuTime]));
+/** Milliseconds until renderer `pid` leaves the process list, polled for 15 s; null if it stays, so the next visit may share it. */
+async function exited(pid) {
+  for (const t0 = Date.now(); Date.now() - t0 < 15000; await new Promise((ok) => setTimeout(ok, 250))) {
+    if (!(await renderersCpu()).has(pid)) return Date.now() - t0;
+  }
+  return null;
+}
 /** The visit's renderer: the one whose CPU time grew most since `before`, the fill's decodes being its work; the runner-up shows the margin. */
 function visitRenderer(before, after) {
   const [first, second] = [...after].map(([pid, s]) => ({ pid, cpuS: Math.round((s - (before.get(pid) ?? 0)) * 10) / 10 })).sort((a, b) => b.cpuS - a.cpuS);
@@ -206,6 +213,7 @@ async function visit(g, w) {
       }
     }
     await (phone ? page?.close() : browser.close());
+    if (renderer) row.rendererExitMs = await exited(renderer.pid);
   }
   return row;
 }

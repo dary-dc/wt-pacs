@@ -1,0 +1,28 @@
+12 rows, 0 with an error
+G  arm  W  MB   n  back ms              held  decode ms        stalls     stalled ms           stall p50 p90
+1  8    8  136  1  258 [258 258]         0/1  220 [220 220]     0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 502 [502 502] RSS 605 [605 605]; 5 s after about:blank PSS 510 [510 510] RSS 605 [605 605]; gone 0/1
+1  15   15  256  1  277 [277 277]         0/1  224 [224 224]     0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 631 [631 631] RSS 738 [738 738]; 5 s after about:blank PSS 624 [624 624] RSS 718 [718 718]; gone 0/1
+1  AA   15  256  1  271 [271 271]         0/1  228 [228 228]     0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 579 [579 579] RSS 687 [687 687]; 5 s after about:blank PSS 591 [591 591] RSS 686 [686 686]; gone 0/1
+1  30   30  511  1  21 [21 21]            1/1  0 [0 0]           0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 865 [865 865] RSS 972 [972 972]; 5 s after about:blank PSS 876 [876 876] RSS 972 [972 972]; gone 0/1
+1  63   63  1073  1  28 [28 28]            1/1  0 [0 0]           0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 1034 [1034 1034] RSS 1141 [1141 1141]; 5 s after about:blank PSS 1046 [1046 1046] RSS 1140 [1140 1140]; gone 0/1
+1  50   50  852  1  23 [23 23]            1/1  0 [0 0]           0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 1004 [1004 1004] RSS 1111 [1111 1111]; 5 s after about:blank PSS 1016 [1016 1016] RSS 1111 [1111 1111]; gone 0/1
+G 1 A/A ratio of medians: back 0.978, stalled ms NaN
+8  8    8  136  1  399 [399 399]         0/1  301 [301 301]     3 [3 3]     277 [277 277]         98 132
+      renderer MB: scroll end PSS 854 [854 854] RSS 976 [976 976]; 5 s after about:blank PSS 881 [881 881] RSS 975 [975 975]; gone 0/1
+8  15   15  256  1  448 [448 448]         0/1  336 [336 336]     3 [3 3]     253 [253 253]         88 102
+      renderer MB: scroll end PSS 785 [785 785] RSS 893 [893 893]; 5 s after about:blank PSS 797 [797 797] RSS 892 [892 892]; gone 0/1
+8  AA   15  256  1  369 [369 369]         0/1  270 [270 270]     3 [3 3]     335 [335 335]         104 135
+      renderer MB: scroll end PSS 841 [841 841] RSS 949 [949 949]; 5 s after about:blank PSS 853 [853 853] RSS 947 [947 947]; gone 0/1
+8  30   30  511  1  25 [25 25]            1/1  0 [0 0]           0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 1145 [1145 1145] RSS 1253 [1253 1253]; 5 s after about:blank PSS 1156 [1156 1156] RSS 1252 [1252 1252]; gone 0/1
+8  63   63  1073  1  21 [21 21]            1/1  0 [0 0]           0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 1382 [1382 1382] RSS 1489 [1489 1489]; 5 s after about:blank PSS 1394 [1394 1394] RSS 1489 [1489 1489]; gone 0/1
+8  50   50  852  1  23 [23 23]            1/1  0 [0 0]           0 [0 0]     0 [0 0]               —
+      renderer MB: scroll end PSS 1410 [1410 1410] RSS 1517 [1517 1517]; 5 s after about:blank PSS 1421 [1421 1421] RSS 1516 [1516 1516]; gone 0/1
+G 8 A/A ratio of medians: back 0.824, stalled ms 1.324
