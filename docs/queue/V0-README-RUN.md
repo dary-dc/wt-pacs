@@ -56,8 +56,12 @@ shape). Inputs: `Origin: http://127.0.0.1:8765`, authority `192.168.42.x:4433` -
 at `received 0`, and the step-4 troubleshooting (tcpdump: "packets but no session, the firewall or the server")
 points away from the cause. ENDPOINT-ORIGIN-FIX fixed this for `scripts/demo-pair.sh:35-36` (lists the page's
 origins whenever `DIAL` differs from `BIND`) and §Demo's phone block, which goes through it; the hand-run steps 3/3b,
-which do not go through it, were left as before. Verified: static trace against the admit rule and its own test
-table; not run on a phone. Fix direction: `--allow-origin http://127.0.0.1:8765 --allow-origin http://localhost:8765`
+which do not go through it, were left as before. The refusal reaches the browser at `server/src/transport/server.rs:340`
+(WebTransport) and `websocket.rs:142-146` (403). Verified by a failing test on the scratch clone: one row,
+`(Some("http://127.0.0.1:8765"), "192.168.42.10:4433", true)`, added to `by_default_a_page_on_the_dialled_host_is_admitted`
+(`server/src/transport/origin.rs`), `cargo test -p series-server --lib origin`: "assertion failed:
+Some("http://127.0.0.1:8765") dialling 192.168.42.10:4433", 3 passed 1 failed, so `admit` returns false for the phone's
+page. Not run on a phone. Fix direction: `--allow-origin http://127.0.0.1:8765 --allow-origin http://localhost:8765`
 on each server line of steps 3 and 3b, or point the section at `DIAL=$LAPTOP_IP scripts/demo-pair.sh`.
 
 Step 7's lab server lines (`target/levers/release/series-server --port 4433 ...`) carry the same omission.
@@ -82,4 +86,4 @@ README sees from the build, and a deprecated call a later tokio may remove. Veri
 `CLAUDE.md` §Before pushing: "`--quick` skip the two absence checks"; `README.md` step 5 and `scripts/gate.sh:357`:
 "the three absence checks". Docs only.
 
-heartbeat: 2026-12-07 23:44 UTC, F3-F5 written
+heartbeat: 2026-12-07 23:44 UTC, F2 confirmed by a failing test
