@@ -1,7 +1,13 @@
 state: started
 started: 2026-12-07 13:17 UTC
-heartbeat: 2026-12-07 13:18 UTC
+heartbeat: 2026-12-07 13:27 UTC
 by: k4JCqsX3
-outputs: (none yet) lab/av1/qg-modality/ on claude/qg-modality
+outputs: claude/qg-modality 66a31849d (lab/av1/qg-modality/: code so far, rows to come)
 ## Resume
-2026-12-07 13:18 UTC: branch claude/qg-modality (from main) local, not yet pushed. Tools building (BUILD=lab/.av1-build lab/av1/tools/tools.sh dav1d), sets fetching (cd lab/av1; python3 fetch_data.py data.json ../.av1-data dbts_a1 dbts_b1 dbts_c1 uscine_crc1 uscine_crc2 uscine_crc3 ustrus_1 usb_cine_long). Coding uses claude/us-element's ingest (its --grey8 420 lossy form, HW-CLIP-KIT); the 4:0:0 args there equal main's. Next: lab/av1/qg-modality/coded.py codes every cell and pushes rows before timing.
+2026-12-07 13:27 UTC: claude/qg-modality at 66a31849d holds coded.py, streams.py, decode.mjs/.js/.html, element.mjs/.html, network.py, summary.py.
+Running locally (not yet pushed as rows): coded.py over the US cells (done) and the DBT cells (dbts_a1, dbts_c1, dbts_b1), into
+lab/.av1-work/qg/coded-us.jsonl and coded-dbt.jsonl, coded by claude/us-element's ingest at bbcc5f7c5.
+Next, in order: push rows/coded-*.jsonl; streams.py over them; decode.mjs (8 rounds), element.mjs (8 rounds), network.py (8 rounds,
+lte and none) on an otherwise idle host; summary.py; the status Result. Commands: lab/av1/qg-modality/README.md (to come) and the
+usage line at the top of each script. Data: cd lab/av1; python3 fetch_data.py data.json ../.av1-work/data dbts_a1 dbts_b1 dbts_c1
+uscine_crc1 uscine_crc2 uscine_crc3 ustrus_1. Tools: BUILD=lab/.av1-build lab/av1/tools/tools.sh dav1d (needs meson, ninja).
