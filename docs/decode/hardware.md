@@ -1718,8 +1718,9 @@ difference between the arms likely to be, and can one sitting resolve it?
 dump), with a resolution and update rate that no source gives for the S23: a short probe on the phone measures them. Theory
 puts the software decode of an ultrasound cine at 22–330 mW and the hardware path's at 3–122 mW, so the difference could be
 either sign; for the DBT view at two slices a second it puts software 35–1 200 mW above hardware. On a modelled battery
-(its noise assumed), six interleaved rounds of three-minute blocks resolve a difference of 100 mW or more in 18 to 20 seeds of 20,
-half the time at 50 mW, and call equal arms a tie only when the phone's own draw varies by about 1 % a block. So a cell is
+(its noise assumed), six interleaved rounds of three-minute blocks resolve a difference of 100 mW or more in 17 to 20 seeds of 20,
+about a third of the time at 50 mW (the pair's one verdict, both readings combined as §24.4 registers; corrected 2026-12-07 from
+"18 to 20" and "half", which counted each reading alone), and call equal arms a tie only when the phone's own draw varies by about 1 % a block. So a cell is
 pre-registered (§24.4): DBT, which theory says resolves, runnable now; ultrasound once its arms take a duration. A result under
 about 100 mW reads *undecided* or *tie*, which bounds the gain without measuring it.
 
@@ -1759,7 +1760,8 @@ so "on battery" there meant the framework's state, not the charge (D).
 | --- | --- | --- | --- |
 | ultrasound cine, 552 × 421 at 32 a second (7.4 MP/s) | 2.3–6.9 ms of CPU a frame (§22.2: a under 2 ms, b 10–21 ms/MP at 0.23 MP; CPU taken as latency at a size where dav1d runs few threads, T) → 74–221 ms a second; at 0.3–1.5 W a busy core (**assumed**): 22–330 mW | the hops and the shared image (§22.1 steps 0–3, 8) at 0.3–1.5 ms of CPU a frame (**assumed**: §22.1 names the hops, not their CPU) → 3–72 mW; the chip at 7.4 MP/s, a small share of its declared rate, ≤ 50 mW (**assumed**): 3–122 mW | −100 to +327 mW; at the bands' midpoints +114 mW. Theory does not give the sign |
 | the element (E), the same cine | — | no script and no WebGL a frame; Chrome's media pipeline into the compositor | E at or below W (T), by an unknown amount |
-| DBT view, `full` 2560 × 3328, two slices a second (paced, §24.4) | 0.1–0.4 s of CPU a slice (**assumed**; the cloud's `fill3`, 30.4 slices a second on 4 cores, is at least 0.13 core-seconds a slice, §23.3, M, x86) → 0.2–0.8 of a core: 60–1 200 mW | the chip 4–31 ms a slice (§22.2's b at 8.52 MP) at ≤ 0.3 W (**assumed**) and the hops: ≤ 25 mW | +35 to +1 200 mW: hardware cheaper |
+| DBT view, `full` 2560 × 3328, two slices a second (paced, §24.4) | 0.1–0.4 s of CPU a slice (**assumed**; the cloud's `fill3`, 30.4 slices a second on 4 cores, bounds a slice at **at most** 4 / 30.4 = 0.13 core-seconds, §23.3, M, x86, its cores not shown saturated; corrected
+2026-12-07 from "at least": the band rests on a phone's slower cores, assumed) → 0.2–0.8 of a core: 60–1 200 mW | the chip 4–31 ms a slice (§22.2's b at 8.52 MP) at ≤ 0.3 W (**assumed**) and the hops: ≤ 25 mW | +35 to +1 200 mW: hardware cheaper |
 
 The phone's own draw beside it, screen on with the page open: 0.8–1.5 W (**assumed**; the probe reads it). Each arm's draw also
 moves the screen's refresh and the GPU's clocks, which are part of the path and not separated here.
@@ -1779,21 +1781,27 @@ exactly, which the model's exact timer makes common and a phone need not (M on t
 Over 20 seeds a cell, 6 rounds of 180 s blocks, the verdict rule of §24.4 (threshold 50 mW), raw rows in
 [`hardware-energy/sweep-2026-12-07.txt`](hardware-energy/sweep-2026-12-07.txt), `lab/devices/energy_sweep.sh` (D):
 
-| true difference | load spread a block | counter: verdicts in 20 | current: verdicts in 20 |
-| --- | --- | --- | --- |
-| 0 mW | 1 % | tie 19, undecided 1 | tie 20 |
-| 0 mW | 3 % | tie 1, undecided 19 | tie 4, undecided 16 |
-| 50 mW | 1 % | right arm 11, undecided 8, tie 1 | right arm 10, undecided 9, tie 1 |
-| 50 mW | 3 % | right arm 6, undecided 13, tie 1 | right arm 7, undecided 12, tie 1 |
-| 100 mW | 1 % | right arm 20 | right arm 20 |
-| 100 mW | 3 % | right arm 18, undecided 2 | right arm 19, undecided 1 |
-| 200 mW | 1 % and 3 % | right arm 20 | right arm 20 |
+| true difference | load spread a block | counter: verdicts in 20 | current: verdicts in 20 | **the pair (§24.4)**: verdicts in 20 |
+| --- | --- | --- | --- | --- |
+| 0 mW | 1 % | tie 19, undecided 1 | tie 20 | tie 19, undecided 1 |
+| 0 mW | 3 % | tie 1, undecided 19 | tie 4, undecided 16 | undecided 20 |
+| 50 mW | 1 % | right arm 11, undecided 8, tie 1 | right arm 10, undecided 9, tie 1 | right arm 7, undecided 13 |
+| 50 mW | 3 % | right arm 6, undecided 13, tie 1 | right arm 7, undecided 12, tie 1 | right arm 6, undecided 13, tie 1 |
+| 100 mW | 1 % | right arm 20 | right arm 20 | right arm 20 |
+| 100 mW | 3 % | right arm 18, undecided 2 | right arm 19, undecided 1 | right arm 17, undecided 3 |
+| 200 mW | 1 % and 3 % | right arm 20 | right arm 20 | right arm 20 |
 
-No seed called the wrong arm. **So**: the DBT cell resolves over nearly all of theory's band (35 mW, its floor, would not);
+The last column is the one §24.4 reads (added 2026-12-07 by HW-ENERGY-PROTOCOL-FIX, the review's B1: the reader printed a
+verdict per reading and left the pair's rule to the hand; rerun at the fixed reader,
+[`hardware-energy/reader-fix-2026-12-07/sweep.txt`](hardware-energy/reader-fix-2026-12-07/sweep.txt), its `verdict` rows, where *the readings disagree* is the undecided kind; the same counts as the review's). No seed called the wrong arm. **So**: the DBT cell resolves over nearly all of theory's band (35 mW, its floor, would not);
 the ultrasound cell resolves |Δ| ≥ 100 mW, about the upper half of theory's band, and otherwise bounds the gain below about
 100 mW, under a tenth of the phone's assumed screen-on draw. The model leaves out drift that runs across blocks (heat, the
 battery's voltage over two hours), which the Williams order balances to first order only, adb's own draw over Wi-Fi (the same
-every block), and the refresh rate. If the probe finds the phone's spread above 3 %, the 50–100 mW region reads undecided.
+every block), and the refresh rate. If the probe finds the phone's spread above 3 %, the 50–100 mW region reads undecided. The model's per-sample current noise is
+the gauge's 1.5 mA, but `current_now` is "an instant, single IBAT current reading" (§24.1), so one sample a second under a load
+that decodes in bursts spreads by the load (T): at 100 mA a sample, **assumed**, the pair resolves 100 mW in 18 and 12 seeds of
+20 (1 %, 3 %) and 50 mW in 3 (D, the review's sweep, `claude/work-ledger:docs/queue/HW-ENERGY-PROTOCOL-REVIEW/sweep-combined.txt`):
+resolution lost, no wrong arm. The run's own samples show the spread; a probe under load is not registered.
 
 ### 24.4 The cell (pre-registered 2026-12-07 by row HW-ENERGY-PROTOCOL; run by a local session with the phone)
 
@@ -1806,7 +1814,7 @@ every block), and the refresh rate. If the probe finds the phone's spread above 
   every sample and the two five-minute halves' power: the floor, and a first look at the spread. It stops if no source answers;
   a status other than *Discharging* stops the session (the cable is in). Nothing below changes on its numbers but one rule:
   a counter refreshed every 20 s or less often is not read (§24.3: the slope's error passes 30 mW there), the current alone
-  gives the verdict, said so.
+  gives the verdict, said so. It also records adb's median and highest read latency and the source's raw text once.
 * **Cell D, DBT** (runnable now): arms `prefer-hardware` and `prefer-software` on `hwdbt.html?pace=2&g=1&size=0`, two slices of
   `dbts_b1` `full` G 1 a second, each decoded and drawn into its `RGBA16F` texture off screen, round-robin over the 50 slices;
   `lab/devices/energy-arms-dbt.json`. 6 rounds, the order a Williams design (A B, B A), 12 blocks.
@@ -1816,15 +1824,23 @@ every block), and the refresh rate. If the probe finds the phone's spread above 
   arm (OLED power follows what is shown, T). Its arms file is written by PHONE-CARD-COMPLETE from those rows' pages. 6 rounds,
   Williams for three arms (every order once), 18 blocks. The floor is stage 0's.
 * **A block**: Chrome stopped, the arm's URL opened, 30 s to load and settle, **180 s read**, Chrome stopped, 30 s rest; the
-  reader samples every second throughout, stamped by the laptop's clock, which also marks the blocks.
+  reader samples on a fixed 1 s grid from the laptop's clock, which also marks the blocks: a read slower than a second skips a
+  tick and never shifts the grid.
 * **Reading** (`energy.py read`): each block's power two ways, the counter's slope × the mean voltage and the mean |I| × V; per
   round, each pair of arms' difference; over rounds, the median and the lowest and highest. **First (or second) costs more**:
   every round on one side of 0 and the median at least 50 mW past it; **tie**: every round within ±50 mW; else **undecided**.
-  The two readings must give the same verdict, or the pair reads *undecided: the readings disagree*. With 6 rounds the lowest and
+  The two readings must give the same verdict, or the pair reads *undecided: the readings disagree*; `read` prints that one
+  verdict a pair and writes it to `report.json`'s `verdicts`. The counter's update interval is the median spacing of its
+  changes over the run's own samples; at 20 s or more the counter is dropped and the current alone gives the pair's verdict,
+  said so on its line. With 6 rounds the lowest and
   highest hold the median of the rounds' distribution with probability 1 − 2 × 0.5⁶ = 96.9 % (D; the assumptions of §22.3's
   interval). 50 mW is about 5 % of the assumed screen-on draw: a smaller difference is not worth a path.
-* **Void**: a block with any sample not *Discharging* or a counter that rises (charging), or with under 80 % of its samples
-  (adb lost); a void block takes its round out of every pair it is in.
+* **Void**: a block with any sample not *Discharging* (charging), or a counter that steps up anywhere in it (a gauge's
+  recalibration while *Discharging*), or with under 80 % of its grid's ticks sampled (adb lost or slow); a void block takes its
+  round out of every pair it is in.
+* *Amended 2026-12-07 by HW-ENERGY-PROTOCOL-FIX, before any phone row, where the review's B1 and B2 touch the protocol*: the
+  pair's one verdict coded and the counter's 20 s rule applied by `read` (B1); the 1 s grid, the floor counted against it, and
+  adb's latency in the probe (B2); a rising counter voids on any step, not on the block's slope (N4). Nothing else changed.
 * **Recorded, not judged**: the battery's temperature at each block's start and end; the arm pages' rows (DBT: slices fed,
   decoded, late and their `format`, so a hardware block that came out `I420P10` was not hardware, §23.2); the device log's
   decoder names per block, as §23.2 reads them.
@@ -1876,5 +1892,17 @@ rate, read 115 of 120 slices late (killed: the late count sees an arm that canno
 decoder without waiting for its last output and read 11 of 12 (the test's claim failed, the arm now flushes first). On a phone,
 a hardware block whose rows show a refusal or `I420P10` frames is not a hardware block.
 
-**Fixtures and limits.** A modelled battery whose noise is assumed, not measured; one container's software decode and a
-software GL. Nothing here is a phone's number.
+**The reader's fix** (2026-12-07, HW-ENERGY-PROTOCOL-FIX, the review's B1 and B2; raw in
+[`hardware-energy/reader-fix-2026-12-07/`](hardware-energy/reader-fix-2026-12-07/)). Six claims written first, all failing on the
+old reader (`before-fix.txt`): one verdict a pair, printed once; the readings made to disagree read *undecided: the readings
+disagree*; a counter changing every 30 s, made to read the arms alike, is dropped and the current gives the verdict; a counter
+stepped up 5 mAh inside a *Discharging* block voids it; with adb stubbed at 0.5 s a read, an 8 s block keeps 8 samples (the old
+sampler: 5, void) and `probe` takes 6 in 6 s and reports the latency. 20 of 20 claims pass (`after-fix.txt`). Six mutants of
+the fix, each killed (`mutants.py`, `mutants.txt`): the disagreement ignored, the 20 s rule removed, the sampler back to 1 s
+after each read, the rising step not voided, the latency not reported, the pair's line not printed. The review's own check
+(`sampler_latency.py`, 30 s blocks) at the fixed reader: 0.3 s and 0.5 s a read keep 30 samples in every block, none
+void (the old sampler: 23 and 20, void; `sampler-latency.txt`). The earlier nine mutants were not scripted and
+were not re-run; the fourteen earlier claims still pass.
+
+**Fixtures and limits.** A modelled battery whose noise is assumed, not measured; a stubbed adb with a fixed latency; one
+container's software decode and a software GL. Nothing here is a phone's number.
