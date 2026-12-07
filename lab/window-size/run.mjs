@@ -1,13 +1,15 @@
 // WINDOW-SIZE: the reader's wait stepping and scrolling back, against the memory window's size in frames.
-// The protocol: docs/client/evidence/window-size.md §2.
+// The protocol: docs/client/evidence/window-size.md §2, the phone's §4.
 //
 //   TREE=. DIR=demo-series SET=dbts_b1 GS=1,8,16 WS=8,15,30,50 RUNS=6 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/window-size/run.mjs
-import { spawn } from "node:child_process";
+//   a phone: CDP=http://127.0.0.1:9222 HOST=<this machine's Wi-Fi address>, adb reverse of 8770 + k a G, UDP 4433 + 10 k and 4434 + 10 k open
+import { execFileSync, spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
 const env = process.env;
+const CDP = env.CDP, HOST = env.HOST || "127.0.0.1";
 const TREE = path.resolve(env.TREE || "."), DIR = path.resolve(env.DIR || "demo-series"), SET = env.SET || "dbts_b1";
 const GS = (env.GS || "1,8,16").split(","), WS = (env.WS || "8,15,30,50").split(",").map(Number);
 const RUNS = Number(env.RUNS || 6), FIRST = Number(env.FIRST || 0), OUT = env.OUT || "rows.jsonl";
@@ -55,7 +57,7 @@ for (const [k, g] of GS.entries()) {
   const id = `${SET}-q8-g${g}`, meta = JSON.parse(readFileSync(path.join(DIR, `${id}.metadata.json`)));
   const [view, exact, host] = [4433 + 10 * k, 4434 + 10 * k, 8770 + k];
   for (const [name, port] of [["view", view], ["exact", exact]]) {
-    writeFileSync(path.join(RUN, `${id}-${name}.json`), JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: cert }));
+    writeFileSync(path.join(RUN, `${id}-${name}.json`), JSON.stringify({ wt_url: `https://${HOST}:${port}/`, cert_sha256: cert }));
   }
   const servers = [[view, id], [exact, meta.exactSeries]].map(([port, s]) =>
     run(path.join(TREE, "target/release/series-server"), ["--port", String(port), "--series", path.join(DIR, `${s}.sbnd`), ...certArgs], path.join(RUN, `${s}.log`)));
@@ -65,6 +67,16 @@ for (const [k, g] of GS.entries()) {
   await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(web, /port=87/)]);
   const sample = meta.channels === 3 || meta.bitsStored <= 8 ? 1 : 2;
   SERIES[g] = { id, n: meta.frameCount, host, frameBytes: meta.width * meta.height * (meta.channels ?? 1) * sample };
+}
+
+const phone = CDP && (await chromium.connectOverCDP(CDP));
+
+/** The phone's reading after a visit: the largest renderer's PSS in kB (`dumpsys meminfo`), the battery in °C. */
+function phoneReading() {
+  const adb = (...a) => { try { return execFileSync("adb", ["shell", ...a], { maxBuffer: 1 << 26 }).toString(); } catch { return ""; } };
+  const pss = [...adb("dumpsys", "meminfo").matchAll(/([\d,]+)K: \S*sandboxed_process/g)].map((m) => Number(m[1].replaceAll(",", "")));
+  const celsius = /temperature: (\d+)/.exec(adb("dumpsys", "battery"))?.[1];
+  return { rendererPssKb: pss.length ? Math.max(...pss) : null, celsius: celsius ? Number(celsius) / 10 : null };
 }
 
 /** The view worker's events as the page hears them, on now()'s clock. */
@@ -94,10 +106,16 @@ function wait(step) {
 
 async function visit(g, w) {
   const S = SERIES[g];
-  const browser = await chromium.launch();
+  const browser = phone ? null : await chromium.launch();
   const row = { g: Number(g), w, mb: Math.round((S.frameBytes * w) / 1e6), id: S.id };
+  let page;
   try {
-    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    page = phone ? await phone.contexts()[0].newPage() : await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    if (phone) {
+      await page.goto(`http://127.0.0.1:${S.host}/client/viewer/slider.js`);
+      await page.evaluate(async () => { const d = await navigator.storage.getDirectory(); for await (const k of d.keys()) await d.removeEntry(k, { recursive: true }); });
+      row.deviceMemory = await page.evaluate(() => navigator.deviceMemory ?? null);
+    }
     await page.route("**/client/view/controller.js", (r) => r.fulfill({ body: served(S.frameBytes, w), contentType: "text/javascript" }));
     await page.addInitScript(watch);
     await page.goto(`http://127.0.0.1:${S.host}/`, { waitUntil: "commit" });
@@ -157,7 +175,8 @@ async function visit(g, w) {
   } catch (e) {
     row.error = e.message.split("\n")[0];
   } finally {
-    await browser.close();
+    if (phone) Object.assign(row, phoneReading());
+    await (phone ? page?.close() : browser.close());
   }
   return row;
 }
