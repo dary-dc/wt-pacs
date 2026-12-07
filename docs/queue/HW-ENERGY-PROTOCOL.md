@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-07 16:37 UTC
-heartbeat: 2026-12-07 16:38 UTC
+heartbeat: 2026-12-07 16:43 UTC
 by: xeRohkDN
 outputs: claude/hardware-table (docs/decode/hardware.md section), pending
 ## Resume
-Sources read (AOSP BatteryMonitor dumpState, BatteryService cmd get -f, BatteryManager reference, source.android.com Measure device power, Perfetto battery counters, adb Wi-Fi). Next: write hardware.md §24 (theory, arithmetic, protocol or verdict) on claude/hardware-table.
+Sources read. lab/devices/energy.py drafted (probe, run, read, synthetic); building ingest tools and dbts_b1 units for the DBT paced arm's dry run. Next: energy_test.py, hwdbt.js paced mode, hardware.md §24, push to claude/hardware-table.
 ## Result
