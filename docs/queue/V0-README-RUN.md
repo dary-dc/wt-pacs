@@ -1,6 +1,6 @@
 # V0-README-RUN
 
-state: started
+state: done
 by: promo-V0-README-RUN
 target: `origin/claude/release-v0` `77ee2a51e`, `README.md` followed from a fresh clone
 (`git clone --branch claude/release-v0`) in a scratch directory under `wt-pacs-promo/`
@@ -89,4 +89,12 @@ README sees from the build, and a deprecated call a later tokio may remove. Veri
 `CLAUDE.md` §Before pushing: "`--quick` skip the two absence checks"; `README.md` step 5 and `scripts/gate.sh:357`:
 "the three absence checks". Docs only.
 
-heartbeat: 2026-12-07 23:45 UTC, F1 confirmed by a run
+## Not run
+
+Every step needing node or a browser (§Quick start 1 and 5, the cell's `run_end`, `cellcheck.sh`, `demo-check.mjs`),
+the decoders' docker rebuild, `ingest/tools.sh` and §The viewer on a DICOM series (no DICOM fixture used),
+`demo-series.sh`, everything on a phone, nginx and Go. The whole of `README.md` was read; findings past §Quick
+start come from reading against the code (F2 by a failing test). No blocker: F1 and F2 break hand-run paths that
+§Demo's `scripts/demo-pair.sh` already does right.
+
+heartbeat: 2026-12-07 23:46 UTC, done; scratch clone removed
