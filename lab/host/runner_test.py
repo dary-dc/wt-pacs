@@ -311,6 +311,26 @@ def test_deploy_sh_refuses_a_malformed_commit_before_any_pull():
     assert r.returncode == 2 and "40 lowercase hex" in r.stdout, r
 
 
+def test_deploy_sh_publishes_the_transport_only_when_asked():
+    """`published` leaves out compose.host.yml and points the WebSocket at nginx; no mode, or `host`, keeps the host's network."""
+    commit = "a" * 40
+    with tempfile.TemporaryDirectory() as d:
+        for tool in ("docker", "git"):
+            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* ws=$WS_URL" >> {d}/calls\n')
+            Path(d, tool).chmod(0o755)
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src", "LAB_NAME": "lab.example"}
+        ups = []
+        for args in ([], ["host"], ["published"]):
+            Path(d, "calls").write_text("")
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *args], capture_output=True, text=True, env=env)
+            assert r.returncode == 0, r
+            ups += [c for c in Path(d, "calls").read_text().splitlines() if " up -d" in c]
+        assert [("compose.host.yml" in u, u.endswith("ws=wss://lab.example/")) for u in ups] == \
+            [(True, False), (True, False), (False, True)], ups
+        r = subprocess.run(["bash", HERE / "deploy.sh", commit, "bridge"], capture_output=True, text=True, env=env)
+        assert r.returncode == 2 and "host or published" in r.stdout, r
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
