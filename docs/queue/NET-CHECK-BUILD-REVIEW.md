@@ -8,11 +8,9 @@ outputs: findings in this file; claude/net-check 1f0cb8aed (B1's fix, from a2722
    pattern's lookahead refused any following dot. Now it refuses only a digit or a dot followed by one; a test, mutant killed.
 2. **The URL's reach**: once the `lab-host` rule is set, only a job whose ref is `claude/net-check` gets the secret; forks get none,
    and no pull_request, pull_request_target or workflow_call trigger exists. The rule could not be read here (the proxy refuses
-   the environments API); the dry run created `lab-host` with no rule, safe while it holds no secret: the owner's order holds.
-   Inherent: any session that can push that branch can change the workflow and print the secret.
-3. **The scrub**: its 8 tests pass (9 with B1's); the build's 9 mutants killed, 3 of mine too; 2 survive harmlessly: where.sh
-   moved outside the scrub (no test feeds it a host; it prints none today), the flush removed (liveness only).
-   Nits, not fixed: an IDN host is masked in Unicode only, not punycode; 100.64/10 and 198.18/15 kept as non-global.
+   the environments API); the dry run made `lab-host` with no rule, safe while it has no secret. Anyone pushing that branch can.
+3. **The scrub**: 9 tests pass; the build's 9 mutants and 3 of mine killed; 2 survive harmlessly (where.sh outside the scrub: it
+   prints no host today; the flush: liveness only). Nits, not fixed: an IDN host masked in Unicode, not punycode; 100.64/10 kept.
 4. **Dry run, read**: run 47933669641, push of 420e19da2, deployment to lab-host, Azure northcentralus, LAB_HOST_URL empty,
    "no host"; read.sh re-run matches rows/2026-12-07.txt. My pushes started no run (the ask.json path filter).
 5. Gate: the full gate stops at its prerequisites here (no WASM build); scrub_test.py and comment_budget.sh run, green.
