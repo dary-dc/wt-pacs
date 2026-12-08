@@ -64,7 +64,7 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 async function probe(arms, name, g = "1,8") {
   for (const f of readdirSync(join(work, "rows"))) rmSync(join(work, "rows", f));
   const context = await browser.newContext();
-  await context.addCookies([{ name: "t", value: TOKEN, url: `http://127.0.0.1:${port}` }]);
+  await context.addCookies([{ name: `t${port}`, value: TOKEN, url: `http://127.0.0.1:${port}` }]);
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:${port}/lab/devices/hwdbt.html?rounds=${ROUNDS}&arms=${arms.join(",")}&g=${g}`);
   await page.waitForSelector("body[data-done]", { timeout: Number(process.env.WAIT_S ?? 1800) * 1000 });
@@ -153,7 +153,7 @@ claim(!chained(nochain.filter((r) => r.arm === `${sw}~nochain`), [0, 1]) && chai
 async function pacedRow(arm, pace, seconds) {
   for (const f of readdirSync(join(work, "rows"))) rmSync(join(work, "rows", f));
   const context = await browser.newContext();
-  await context.addCookies([{ name: "t", value: TOKEN, url: `http://127.0.0.1:${port}` }]);
+  await context.addCookies([{ name: `t${port}`, value: TOKEN, url: `http://127.0.0.1:${port}` }]);
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:${port}/lab/devices/hwdbt.html?pace=${pace}&seconds=${seconds}&arm=${arm}&g=1&size=0`);
   await page.waitForSelector("body[data-done]", { timeout: (seconds + 120) * 1000 });

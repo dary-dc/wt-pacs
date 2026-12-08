@@ -69,7 +69,7 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 async function probe(arms, name) {
   for (const f of readdirSync(join(work, "rows"))) rmSync(join(work, "rows", f));
   const context = await browser.newContext();
-  await context.addCookies([{ name: "t", value: TOKEN, url: `http://127.0.0.1:${port}` }]);
+  await context.addCookies([{ name: `t${port}`, value: TOKEN, url: `http://127.0.0.1:${port}` }]);
   const page = await context.newPage();
   const log = [];
   page.on("console", (m) => log.push(m.text()));

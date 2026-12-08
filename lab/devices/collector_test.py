@@ -51,8 +51,12 @@ def main():
             check(get(base, "/collect", data=b"[]")[0] == 403, "no token: a post is refused")
             code, body, h = get(base, "/?t=" + TOKEN)
             check(code == 200 and b"device runner" in body, "the token: the runner page")
-            cookie = h["Set-Cookie"].split(";")[0]
-            check(cookie == "t=" + TOKEN and "HttpOnly" in h["Set-Cookie"], "the page sets the token's cookie")
+            port = base.rsplit(":", 1)[1]
+            cookie, attributes = h["Set-Cookie"].split(";")[0], h["Set-Cookie"].split("; ")[1:]
+            check(cookie == f"t{port}={TOKEN}" and "HttpOnly" in attributes, "the page sets the token's cookie, named by the port")
+            check("SameSite=Lax" in attributes and f"Max-Age={24 * 3600}" in attributes,
+                  "the cookie reaches a page opened from outside (Lax) and outlives the browser (a day)")
+            check(get(base, "/kit.json", cookie="t=" + TOKEN)[0] == 403, "another port's cookie name: refused")
             check(h["Cross-Origin-Embedder-Policy"] == "require-corp", "cross-origin isolated")
             code, body, h = get(base, "/lab/devices/plan.mjs", cookie)
             check(code == 200 and h["Content-Type"] == "text/javascript", "the kit's modules, as JavaScript")
