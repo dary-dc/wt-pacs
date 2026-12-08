@@ -1,0 +1,212 @@
+{
+ "opens": 18,
+ "paths": {
+  "hardware": 18,
+  "software": 0,
+  "none named": 0
+ },
+ "counted": "hardware",
+ "errors": [],
+ "decoders": [
+  "c2.qti.av1.decoder",
+  "c2.qti.av1.decoder.low_latency",
+  "c2.qti.av1.decoder.secure"
+ ],
+ "device": {
+  "model": "SM-S911B",
+  "chrome": [
+   "158.0.8127.107"
+  ]
+ },
+ "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+ "period_ms": {
+  "median": 16.7,
+  "p90": 16.7,
+  "n": 18
+ },
+ "temperature": {
+  "median": 35.15,
+  "p90": 35.6,
+  "n": 18
+ },
+ "void": false,
+ "moves": 6876,
+ "unread": 0,
+ "exact": {
+  "G1 T0": {
+   "moves": 1146,
+   "unread": 0,
+   "wrong": []
+  },
+  "G1 TM": {
+   "moves": 1146,
+   "unread": 0,
+   "wrong": [
+    [
+     16,
+     "back",
+     20,
+     21
+    ]
+   ]
+  },
+  "G8 T0": {
+   "moves": 1146,
+   "unread": 0,
+   "wrong": []
+  },
+  "G8 TM": {
+   "moves": 1146,
+   "unread": 0,
+   "wrong": [
+    [
+     6,
+     "back",
+     60,
+     61
+    ],
+    [
+     6,
+     "back",
+     57,
+     58
+    ]
+   ]
+  },
+  "G16 T0": {
+   "moves": 1146,
+   "unread": 0,
+   "wrong": []
+  },
+  "G16 TM": {
+   "moves": 1146,
+   "unread": 0,
+   "wrong": []
+  }
+ },
+ "callback_ms": {
+  "G1 back": {
+   "median": 26.7,
+   "p90": 78.8,
+   "n": 756,
+   "no_callback": 0,
+   "slow": 582
+  },
+  "G1 forward": {
+   "median": 26.9,
+   "p90": 92.5,
+   "n": 756,
+   "no_callback": 0,
+   "slow": 599
+  },
+  "G1 random": {
+   "median": 27.0,
+   "p90": 78.1,
+   "n": 768,
+   "no_callback": 0,
+   "slow": 630
+  },
+  "G16 back": {
+   "median": 28.5,
+   "p90": 125.1,
+   "n": 756,
+   "no_callback": 0,
+   "slow": 689
+  },
+  "G16 forward": {
+   "median": 28.4,
+   "p90": 127.1,
+   "n": 756,
+   "no_callback": 0,
+   "slow": 680
+  },
+  "G16 random": {
+   "median": 28.6,
+   "p90": 126.9,
+   "n": 768,
+   "no_callback": 0,
+   "slow": 698
+  },
+  "G8 back": {
+   "median": 27.9,
+   "p90": 110.7,
+   "n": 756,
+   "no_callback": 0,
+   "slow": 663
+  },
+  "G8 forward": {
+   "median": 27.8,
+   "p90": 111.9,
+   "n": 756,
+   "no_callback": 0,
+   "slow": 666
+  },
+  "G8 random": {
+   "median": 27.7,
+   "p90": 111.3,
+   "n": 768,
+   "no_callback": 0,
+   "slow": 666
+  }
+ },
+ "differs_from_g1": {
+  "G8 forward": {
+   "minus_g1": 0.9,
+   "bound": 0.65,
+   "differs": true
+  },
+  "G8 back": {
+   "minus_g1": 1.2,
+   "bound": 0.7,
+   "differs": true
+  },
+  "G8 random": {
+   "minus_g1": 0.7,
+   "bound": 0.65,
+   "differs": true
+  },
+  "G16 forward": {
+   "minus_g1": 1.5,
+   "bound": 0.8,
+   "differs": true
+  },
+  "G16 back": {
+   "minus_g1": 1.8,
+   "bound": 0.7,
+   "differs": true
+  },
+  "G16 random": {
+   "minus_g1": 1.6,
+   "bound": 0.65,
+   "differs": true
+  }
+ },
+ "loop": {
+  "G1": [
+   "0/1639",
+   "0/1650",
+   "0/1652",
+   "1/1636",
+   "1/1643",
+   "1/1647"
+  ],
+  "G8": [
+   "0/1826",
+   "0/1829",
+   "0/1838",
+   "0/1840",
+   "1/1825",
+   "1/1844"
+  ],
+  "G16": [
+   "0/1821",
+   "0/1837",
+   "0/1843",
+   "0/1847",
+   "1/1846"
+  ]
+ },
+ "claims": {
+  "no open failed, the cell not void": true
+ }
+}

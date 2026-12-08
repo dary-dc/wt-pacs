@@ -1,0 +1,59 @@
+  open 0: G 1, 6 of 382 moves not exact
+  open 1: G 8, 6 of 382 moves not exact
+  open 2: G 16, 6 of 382 moves not exact
+3 opens, paths {'hardware': 3, 'software': 0, 'none named': 0}, counted hardware, decoders ['c2.qti.av1.decoder', 'c2.qti.av1.decoder.low_latency', 'c2.qti.av1.decoder.secure'], 1146 moves, 0 unread
+  G1 T0: 191 moves, 0 unread, 3 wrong
+  G1 TM: 191 moves, 0 unread, 3 wrong
+  G8 T0: 191 moves, 0 unread, 3 wrong
+  G8 TM: 191 moves, 0 unread, 3 wrong
+  G16 T0: 191 moves, 0 unread, 3 wrong
+  G16 TM: 191 moves, 0 unread, 3 wrong
+  G1 back: to the callback {'median': 26.6, 'p90': 77.8, 'n': 126, 'no_callback': 0, 'slow': 92}
+  G1 forward: to the callback {'median': 25.5, 'p90': 94.5, 'n': 126, 'no_callback': 0, 'slow': 76}
+  G1 random: to the callback {'median': 26.8, 'p90': 78.3, 'n': 128, 'no_callback': 0, 'slow': 107}
+  G16 back: to the callback {'median': 28.5, 'p90': 124.8, 'n': 126, 'no_callback': 0, 'slow': 114}
+  G16 forward: to the callback {'median': 28.25, 'p90': 124.6, 'n': 126, 'no_callback': 0, 'slow': 114}
+  G16 random: to the callback {'median': 28.6, 'p90': 127.1, 'n': 128, 'no_callback': 0, 'slow': 119}
+  G8 back: to the callback {'median': 27.7, 'p90': 110.6, 'n': 126, 'no_callback': 0, 'slow': 115}
+  G8 forward: to the callback {'median': 27.4, 'p90': 112.4, 'n': 126, 'no_callback': 0, 'slow': 107}
+  G8 random: to the callback {'median': 28.2, 'p90': 110.9, 'n': 128, 'no_callback': 0, 'slow': 116}
+  ok   no open failed, the cell not void
+  ok   every wrong move was asked 37 and read 38
+  ok   the plant read wrong at every G and rule
+PLANT PASS
+  open 0: G 1, 0 of 382 moves not exact
+  open 1: G 8, 0 of 382 moves not exact
+  open 2: G 16, 0 of 382 moves not exact
+  open 3: G 16, 0 of 382 moves not exact
+  open 4: G 8, 0 of 382 moves not exact
+  open 5: G 1, 0 of 382 moves not exact
+  open 6: G 8, 2 of 382 moves not exact
+  open 7: G 16, 0 of 382 moves not exact
+  open 8: G 1, 0 of 382 moves not exact
+  open 9: G 1, 0 of 382 moves not exact
+  open 10: G 16, 0 of 382 moves not exact
+  open 11: G 8, 0 of 382 moves not exact
+  open 12: G 16, 0 of 382 moves not exact
+  open 13: G 1, 0 of 382 moves not exact
+  open 14: G 8, 0 of 382 moves not exact
+  open 15: G 8, 0 of 382 moves not exact
+  open 16: G 1, 1 of 382 moves not exact
+  open 17: G 16, 0 of 382 moves not exact
+18 opens, paths {'hardware': 18, 'software': 0, 'none named': 0}, counted hardware, decoders ['c2.qti.av1.decoder', 'c2.qti.av1.decoder.low_latency', 'c2.qti.av1.decoder.secure'], 6876 moves, 0 unread
+  G1 T0: 1146 moves, 0 unread, 0 wrong
+  G1 TM: 1146 moves, 0 unread, 1 wrong
+  G8 T0: 1146 moves, 0 unread, 0 wrong
+  G8 TM: 1146 moves, 0 unread, 2 wrong
+  G16 T0: 1146 moves, 0 unread, 0 wrong
+  G16 TM: 1146 moves, 0 unread, 0 wrong
+  G1 back: to the callback {'median': 26.7, 'p90': 78.8, 'n': 756, 'no_callback': 0, 'slow': 582}
+  G1 forward: to the callback {'median': 26.9, 'p90': 92.5, 'n': 756, 'no_callback': 0, 'slow': 599}
+  G1 random: to the callback {'median': 27.0, 'p90': 78.1, 'n': 768, 'no_callback': 0, 'slow': 630}
+  G16 back: to the callback {'median': 28.5, 'p90': 125.1, 'n': 756, 'no_callback': 0, 'slow': 689}
+  G16 forward: to the callback {'median': 28.4, 'p90': 127.1, 'n': 756, 'no_callback': 0, 'slow': 680}
+  G16 random: to the callback {'median': 28.6, 'p90': 126.9, 'n': 768, 'no_callback': 0, 'slow': 698}
+  G8 back: to the callback {'median': 27.9, 'p90': 110.7, 'n': 756, 'no_callback': 0, 'slow': 663}
+  G8 forward: to the callback {'median': 27.8, 'p90': 111.9, 'n': 756, 'no_callback': 0, 'slow': 666}
+  G8 random: to the callback {'median': 27.7, 'p90': 111.3, 'n': 768, 'no_callback': 0, 'slow': 666}
+  ok   no open failed, the cell not void
+cell6 exit 0

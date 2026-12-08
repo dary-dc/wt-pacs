@@ -1,12 +1,12 @@
-State: running
+State: done
 started: 2026-12-08T14:18Z
-heartbeat: 2026-12-08T18:20Z
-outputs: rows in the local round folder ~/phone-round-2026-12/rows; copied per cell to claude/work-ledger:docs/phone-rows/raw/2026-12-08/
+heartbeat: 2026-12-08T18:45Z
+outputs: claude/work-ledger:docs/phone-rows/raw/2026-12-08/ (cell-1-hwcost, cell-2-hwdbt, cell-3-cold-read, cell-4-hwclip, cell-6-element-step, tools/); the round folder ~/phone-round-2026-12 on the laptop
 ## Resume
 Sitting 1 of Amendment 27: `docs/phone-rows/run-card-2026-12.md` at its reviewed state (as of `7e360d04c`, before PHONE-CARD-COMPLETE's in-place edits from `e1f0ceb86`, which sitting 1 does not follow), cells 1, 2 (G 1 only), 3, 4 and 6, in
 the card's order and rests, after its "Before the day" block. Data only: no decision, no row's state changed here.
 
-**Where it stands**: cells 1–4 done; the rest before cell 6 (cell 5 is not in sitting 1).
+**Where it stands**: **done**, 18:38. Cells 1, 2 (G 1), 3, 4 and 6 ran whole, each with its controls passing; the rows are pushed. The phone's settings are put back (brightness auto, screen timeout 30 s, stay-on 0, power saving on, DND off, mobile data on) and adb is on USB only (`adb usb`; the Wi-Fi link closed). Nothing decided here: the data only.
 
 ## Setup (how this sitting differs from the card's text, and why)
 
@@ -60,3 +60,25 @@ silently; it now stops on no row 60 s after a start and on no new row for 180 s 
 | 3 cold read | 17:10:54 | 17:12:34 | `f0a48b5ff` | `docs/phone-rows/raw/2026-12-08/cell-3-cold-read/` (rows, `summary.py`'s output, `flash.txt` with every `dd` line, the device log, the run's log) | 33.6 / 36.4 (started above 33 °C: the card has no rest between 2 and 3) | load 0.59; the desktop indexer at nice 19 (~28 % of a core); phone on battery; 26 other Chrome tabs open (the owner's, not recorded) | no, but read with two notes. **The first start (17:08:31) is set aside** (`void-1708/`): after the force-stop, round 1's read page got 403 for its script: the kit's cookie is a session cookie, lost at force-stop, so every read page would have been refused. Fixed for this cell by setting the cookie over DevTools on a blank page before each read (`tools/cdp-cookie.mjs`; the runner page would have run its probes and IndexedDB in the read's process); a 403 now stops the cell. That read never ran. **Round 1's key `c1` already held the void attempt's 48 files** (written 17:08:40): its write took 2 s against 6 s in every other round. Then: 6 of 6 rounds, 288 of 288 reads whole and checked, `dd` took `direct` both ways in all 12 runs (none refused). |
 | charger on | 17:53:20 | | | | | the owner plugged the phone into the laptop's USB (waited from 17:13); adb back on USB (`RFCW60TTTJT`); set: DND on (`cmd notification set_dnd on`, zen 2), `stay_on_while_plugged_in` 7; background processes ended again before cell 4; the owner used an authenticator on the phone 17:54–17:55 (no cell running) | |
 | 4 protocol A (`hwclip.sh phone`, three `uscine_crc` clips) | 18:07:34 | 18:17:54 | `bbcc5f7c5` | `docs/phone-rows/raw/2026-12-08/cell-4-hwclip/` (`rgba/`, `mutate/`, `run/` each with rows, summary and device log; `run.log`, session) | 33.0 / 33.7 | load 0.64; charger (laptop USB), DND, power saving off | no, with one note: **`hwclip.sh` exited at its Enter prompt** after both controls passed (`?readback=rgba` and `?mutate=plane` PASS, 18:07:34–18:08:30): the Enter fed on stdin was read by `adb shell` in the controls, so `read -rp` met EOF under `set -e`. The counted step is the script's own line run by hand from 18:08:39, stdin `/dev/null`: `hwclip.py run phone run forms DATA uscine_crc1 uscine_crc2 uscine_crc3 --rounds 8 --query ''` then `hwclip.py read run --expect phone` (PASS every form ran, PASS the hardware arm on every run; exit 0). L and V: 24 of 24 rounds hardware; every judged frame exact on both arms (L 1184/1184 each; V hardware 1184/1184, software 592/592); 1 of 3504 late (L hardware), none fed late; hardware `RGBA`, software `I420`; the L software arm's device log names `c2.qti.av1.decoder` (not read by hand here; cell 2's 50 such runs were the previous hardware run's release) |
+| 6 cell S (`phone.sh step`'s four lines) | 18:28:02 | 18:37:50 | `bbcc5f7c5` | `docs/phone-rows/raw/2026-12-08/cell-6-element-step/` (`plant/` and `run/` with rows, summary, device log; `run.log`, session) | 32.8 / 35.7 (opens 34.0–35.7) | load 0.61; charger, DND | no. Run as `phone.sh step`'s own four lines with stdin `/dev/null` (its Enter prompt would have met cell 4's EOF): the planted round passed (every wrong move asked 37 and read 38, the plant wrong at every G and rule; no open failed); then 6 rounds, 18 opens, 1146 moves a G and first rule, 0 unread; wrong: G 1 TM 1, G 8 TM 2, every other 0; no open failed, the cell not void |
+
+## For sitting 2 (what this sitting learned, for PHONE-CARD-COMPLETE; the data's reading is not here)
+
+* **Phone time used**: cells 1–4 and 6 took 37 min of counted time (16:13–16:15, 16:56–17:07, 17:10–17:12, 18:07–18:18,
+  18:28–18:38), far under the card's derived times (cell 1 ~1.6 min against 5–10; cell 3 ~1.7 min against ~10; cell 6 ~10 min
+  against ~30). The sitting's wall time, 14:18–18:38, went mostly to waits on the owner's hand (the phone plugged, unplugged,
+  unlocked, put on the charger: about 1 h 50 min) and the phone's cooling (≤ 33 °C).
+* **The kit's cookie**: `SameSite=Strict`, a session cookie, so (a) a page opened by `am start` is refused unless its URL
+  carries `t=TOKEN`, and (b) a force-stop drops it. Cells that open pages by `am start` after a force-stop need the cookie set
+  again (here over DevTools, `tools/cdp-cookie.mjs`). Cookies are per host, not per port: each cell's runner page first.
+* **Prompts**: `hwclip.sh` and `phone.sh` wait on `read -rp` after steps that run `adb shell`, which reads stdin; Enter fed on
+  stdin is eaten. Run their steps directly, stdin `/dev/null`.
+* **The screen**: the screen timeout counts from the last touch; with a secure lock a sleep needs the owner. Set
+  `screen_off_timeout` to its maximum at the start of the sitting; restore it at the end.
+* **This laptop has no node, cmake, meson, nasm or ffmpeg**: `tools/in.sh` runs the card's commands in the local
+  `wt-demo-series` image; sitting 2's four `cargo build`s are not done yet.
+* **The phone's log buffer** is capped at 5 MiB: stream `adb logcat -v epoch` to a file for each cell.
+* **Fixtures and limits**: one phone (S23, Android 16, Chrome 158.0.8127.107), this laptop, the home Wi-Fi (adb only; no cell
+  of sitting 1 timed the network); `dbts_b1` (one DBT volume, 50 slices, G 1) for cells 1–2's units and cell 3's frame size
+  (17 039 360 B synthetic frames, not the series); three ultrasound clips (`uscine_crc1`–`3`, 552 × 421, 25–28 frames) for cell 4;
+  cell 6's synthetic clips (G 1, 8, 16). Brightness at 1 throughout; cells 1–3 on battery, 4 and 6 on the laptop's USB charge.
