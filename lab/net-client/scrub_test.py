@@ -37,6 +37,11 @@ def test_any_global_address_is_masked_with_no_url_given_as_the_reader_runs_it():
     assert scrub.scrub(line, []) == "resolved to <address> and <address> at 16:19:13, kernel=7.0.0-1018-aws rmem_max=4194304"
 
 
+def test_an_address_ending_a_sentence_is_masked_and_a_dotted_version_is_not():
+    line = "Failed to connect to 8.8.4.4. Retrying 8.8.4.4.:443; chromium 8.8.4.4.120"
+    assert scrub.scrub(line, []) == "Failed to connect to <address>. Retrying <address>.:443; chromium 8.8.4.4.120"
+
+
 def test_the_check_lines_that_name_no_host_pass_unchanged():
     for line in ["udp53=ok", "tcp_connect_ms=41.2 40.9 - 41.0 41.3", "round=0 arm=ts hosted, client ts: 3/3 received, fill 812 ms"]:
         assert scrub.scrub(line, scrub.names(URL)) == line
