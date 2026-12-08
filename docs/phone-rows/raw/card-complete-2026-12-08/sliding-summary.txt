@@ -1,0 +1,3 @@
+S-transfer (new, renderer 22955): 10 passes; RSS + swap MB pass 1 968, peak 1006, last 956, last ÷ first 0.988; decoded a pass 40; stalls 0
+S-transfer (new, renderer 25039): 10 passes; RSS + swap MB pass 1 986, peak 1018, last 898, last ÷ first 0.911; decoded a pass 40; stalls 0
+S-shared (new, renderer 27063): 10 passes; RSS + swap MB pass 1 1619, peak 1715, last 1587, last ÷ first 0.980; decoded a pass 40; stalls 0

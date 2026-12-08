@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-07 (§Candidates and discarded), 2026-12-04 (LIST-ON-SCREEN-FIX-2-REVIEW, FRAME-COPY-REVIEW, LIST-ON-SCREEN-FIX-2, LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-08 (PHONE-CARD-COMPLETE), 2026-12-07 (§Candidates and discarded), 2026-12-04 (LIST-ON-SCREEN-FIX-2-REVIEW, FRAME-COPY-REVIEW, LIST-ON-SCREEN-FIX-2, LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -13,6 +13,13 @@ on lossy wireless; bit-exact; fill and latency both count.
   PR 508 into `claude/paint-edge-row`) re-run blind, no blocker: cells, mutants and cost as claimed, SwiftShader only; the theory
   shown by probe (SwiftShader snaps vertices to 1/16 px; corners off that grid fail exact cells). The GPU run owed; the native
   painter has the same corners on the box (a row of its own if wanted).
+* 2026-12-08 (PHONE-CARD-COMPLETE, `docs/queue/PHONE-CARD-COMPLETE.md`): the run card completed in place before sitting 2: cells
+  P, F, M, 5 with the software arm (one clip an invocation), 2 at G 8, GPU (WebGPU depth), C1-C3 naming each load's decoder, and 12
+  (the window's sliding arm) at their reviewed commits (`claude/us-element` `fb73ee025`, `claude/hardware-table` `bff4f67a0`,
+  `claude/window-size-trade` `72819d6cd`), each dry-run green there (`docs/phone-rows/raw/card-complete-2026-12-08/`). Four sittings:
+  1 running now, 2 this evening (about 2 h 30 min to 2 h 50 min), 3 and 4 about 2 h and 3 h 15 min. Left out: the decoded store (not
+  reviewed; about 28 h as registered) and the energy cell (its fix's review open). Owed: §4's sliding reading amended on
+  `claude/window-size-trade` before sitting 4. Review next: PHONE-CARD-COMPLETE-REVIEW.
 * 2026-12-07 (PHONE-ROUND-PREP): one run card for the next phone round, `docs/phone-rows/run-card-2026-12.md` (this branch):
   eleven cells in two sittings, about 5 h 30 min of the phone (*derived*); `time.mjs` and `lab/window-size/run.mjs` gained
   their phone path (`claude/preview-vs-preview` `adc5a28c2`, `claude/window-size-trade` `be75c3c01`), dry-run headless.

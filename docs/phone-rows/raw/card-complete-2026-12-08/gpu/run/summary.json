@@ -1,0 +1,192 @@
+{
+ "device": {
+  "model": "headless Chromium in the container",
+  "chrome": null
+ },
+ "adapter": {
+  "vendor": "google",
+  "architecture": "swiftshader",
+  "device": "",
+  "description": "",
+  "fallback": true
+ },
+ "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+ "opens": 6,
+ "cells": {
+  "r10_420 prefer-hardware unnamed decode": {
+   "frames": 0,
+   "exactFrames": 0,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [
+    "OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure()."
+   ],
+   "skipped": [],
+   "distinctLow": null,
+   "distinctHigh": null
+  },
+  "r10_420 prefer-software unnamed planes": {
+   "frames": 4,
+   "exactFrames": 4,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "I420P10"
+   ],
+   "distinctLow": 1024,
+   "distinctHigh": 1024
+  },
+  "r10_420 prefer-software unnamed load": {
+   "frames": 4,
+   "exactFrames": 0,
+   "worstCodes": 2.012,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "I420P10"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r10_420 prefer-software unnamed sample": {
+   "frames": 4,
+   "exactFrames": 0,
+   "worstCodes": 2.012,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "I420P10"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r10_400 prefer-software unnamed planes": {
+   "frames": 4,
+   "exactFrames": 4,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "I420P10"
+   ],
+   "distinctLow": 1024,
+   "distinctHigh": 1024
+  },
+  "r10_400 prefer-software unnamed load": {
+   "frames": 4,
+   "exactFrames": 0,
+   "worstCodes": 2.012,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "I420P10"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r10_400 prefer-software unnamed sample": {
+   "frames": 4,
+   "exactFrames": 0,
+   "worstCodes": 2.012,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "I420P10"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r10_400 prefer-hardware unnamed decode": {
+   "frames": 0,
+   "exactFrames": 0,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [
+    "OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure()."
+   ],
+   "skipped": [],
+   "distinctLow": null,
+   "distinctHigh": null
+  },
+  "r8_420 prefer-hardware unnamed decode": {
+   "frames": 0,
+   "exactFrames": 0,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [
+    "OperationError: Unsupported configuration. Check isConfigSupported() and separately verify the description (if required) prior to calling configure()."
+   ],
+   "skipped": [],
+   "distinctLow": null,
+   "distinctHigh": null
+  },
+  "r8_420 prefer-software unnamed planes": {
+   "frames": 4,
+   "exactFrames": 4,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 256,
+   "formats": [
+    "I420"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r8_420 prefer-software unnamed load": {
+   "frames": 4,
+   "exactFrames": 4,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 256,
+   "formats": [
+    "I420"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r8_420 prefer-software unnamed sample": {
+   "frames": 4,
+   "exactFrames": 4,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 256,
+   "formats": [
+    "I420"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  }
+ },
+ "control": true
+}

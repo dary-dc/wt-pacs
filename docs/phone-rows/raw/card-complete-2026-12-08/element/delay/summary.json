@@ -1,0 +1,68 @@
+{
+ "cell": "F",
+ "frames": 21,
+ "opens": 8,
+ "device": {
+  "model": "headless Chromium in the container",
+  "chrome": null
+ },
+ "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+ "temperature": {
+  "n": 0
+ },
+ "first": {
+  "rounds": 2,
+  "errors": [],
+  "paths": {
+   "E": [
+    "none named"
+   ],
+   "W": [
+    "none named"
+   ]
+  },
+  "decoders": {
+   "E": [],
+   "W": []
+  },
+  "firstMs": {
+   "E": {
+    "median": 116.7,
+    "low": 116.6,
+    "high": 117,
+    "n": 4
+   },
+   "W": {
+    "median": 16.5,
+    "low": 16.4,
+    "high": 16.6,
+    "n": 4
+   }
+  },
+  "eMinusW": {
+   "median": 100.2,
+   "low": 100.0,
+   "high": 100.4,
+   "n": 2
+  },
+  "aaSpreadMs": 0.1,
+  "periodMs": 16.699999999953434,
+  "callbackMs": {
+   "median": 116.2,
+   "low": 116.2,
+   "high": 116.4,
+   "n": 4
+  },
+  "presentationMs": {
+   "median": 111.9,
+   "low": 110.4,
+   "high": 112.7,
+   "n": 4
+  },
+  "verdict": "E later"
+ },
+ "claims": {
+  "every open ran, with no page error": true,
+  "a 100 ms delay on E shows: E - W moved by 100.6 ms, at least 100 less both A/A spreads": true
+ }
+}

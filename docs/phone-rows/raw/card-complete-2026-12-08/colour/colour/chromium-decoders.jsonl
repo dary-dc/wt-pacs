@@ -1,0 +1,5 @@
+{"browser": "chromium", "version": "158.0.8127.88", "round": 0, "set": "uscine_crc1", "form": "g-full", "wallStart": 1796665221616, "wallEnd": 1796665223523, "error": null, "decoders": ["c2.qti.av1.decoder"], "decoder": "hardware"}
+{"browser": "chromium", "version": "158.0.8127.88", "round": 0, "set": "uscine_crc1", "form": "g-full-unsig", "wallStart": 1796665223607, "wallEnd": 1796665225533, "error": null, "decoders": ["c2.qti.av1.decoder"], "decoder": "hardware"}
+{"browser": "chromium", "version": "158.0.8127.88", "round": 0, "set": "uscine_crc1", "form": "g-full-lossless", "wallStart": 1796665225616, "wallEnd": 1796665227640, "error": null, "decoders": ["c2.qti.av1.decoder"], "decoder": "hardware"}
+{"browser": "chromium", "version": "158.0.8127.88", "round": 0, "set": "uscine_crc1", "form": "g-limited", "wallStart": 1796665227723, "wallEnd": 1796665229815, "error": null, "decoders": ["c2.qti.av1.decoder"], "decoder": "hardware"}
+{"browser": "chromium", "version": "158.0.8127.88", "round": 0, "set": "uscine_crc1", "form": "g-400", "wallStart": 1796665229904, "wallEnd": 1796665231755, "error": null, "decoders": ["c2.qti.av1.decoder"], "decoder": "hardware"}

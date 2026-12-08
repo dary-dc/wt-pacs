@@ -1,0 +1,56 @@
+## chromium 158.0.8127.88, 1 rounds, ms a frame: median of the rounds' means (min-max of the rounds)
+| unit | format | bytes a frame | decode | copy | upload | paint | draw |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| y8-full | I420 | 348864 | 2.615 (2.615-2.615) | 0.230 (0.230-0.230) | 0.082 (0.082-0.082) | 3.461 (3.461-3.461) | 0.770 (0.770-0.770) |
+| y8-full-again | I420 | 348864 | 2.520 (2.520-2.520) | 0.219 (0.219-0.219) | 0.072 (0.072-0.072) | 3.111 (3.111-3.111) | 0.747 (0.747-0.747) |
+| y8-limited | I420 | 348864 | 2.411 (2.411-2.411) | 0.230 (0.230-0.230) | 0.076 (0.076-0.076) | 2.973 (2.973-2.973) | 0.745 (0.745-0.745) |
+| y10-limited | I420P10 | 697728 | 2.771 (2.771-2.771) | 0.396 (0.396-0.396) | 0.117 (0.117-0.117) | 3.460 (3.460-3.460) | 0.761 (0.761-0.761) |
+
+rounds in which the unit took longer than y8-full: y8-full-again: decode 0/1, copy 0/1, upload 0/1, paint 0/1, draw 0/1; y8-limited: decode 0/1, copy 1/1, upload 0/1, paint 0/1, draw 0/1; y10-limited: decode 1/1, copy 1/1, upload 1/1, paint 0/1, draw 0/1
+
+paired by round against y8-full, ms a frame; 'shown' = outside the A/A's paired range in every round:
+- decode y8-full-again: -0.094; outside 0 above, 0 below; not shown
+- decode y8-limited: -0.204; outside 0 above, 1 below; shown
+- decode y10-limited: +0.157; outside 1 above, 0 below; shown
+- copy y8-full-again: -0.011; outside 0 above, 0 below; not shown
+- copy y8-limited: +0.000; outside 1 above, 0 below; shown
+- copy y10-limited: +0.166; outside 1 above, 0 below; shown
+- upload y8-full-again: -0.010; outside 0 above, 0 below; not shown
+- upload y8-limited: -0.007; outside 1 above, 0 below; shown
+- upload y10-limited: +0.035; outside 1 above, 0 below; shown
+- paint y8-full-again: -0.350; outside 0 above, 0 below; not shown
+- paint y8-limited: -0.487; outside 0 above, 1 below; shown
+- paint y10-limited: -0.000; outside 1 above, 0 below; shown
+- draw y8-full-again: -0.023; outside 0 above, 0 below; not shown
+- draw y8-limited: -0.025; outside 0 above, 1 below; shown
+- draw y10-limited: -0.009; outside 1 above, 0 below; shown
+
+against y8-full, median of the rounds (A/A first): y8-full-again: decode -0.094, copy -0.011, upload -0.010, paint -0.350, draw -0.023; y8-limited: decode -0.204, copy +0.000, upload -0.007, paint -0.487, draw -0.025; y10-limited: decode +0.157, copy +0.166, upload +0.035, paint -0.000, draw -0.009
+
+| ramp form | path | round | format | distinct levels | levels off (level -> shown) |
+| --- | --- | --- | --- | --- | --- |
+| y10-limited-desc | draw | 0 | I420P10 | 232 | 93->92, 102->101, 109->108, 111->110, 116->115, 118->117, ... (120) |
+| y10-limited-desc | draw | 1 | I420P10 | 232 | 93->92, 102->101, 109->108, 111->110, 116->115, 118->117, ... (120) |
+| y10-limited-desc | element | 0 |  | 232 | 93->92, 102->101, 109->108, 111->110, 116->115, 118->117, ... (120) |
+| y10-limited-desc | element | 1 |  | 232 | 93->92, 102->101, 109->108, 111->110, 116->115, 118->117, ... (120) |
+| y10-limited-desc | planes | 0 | I420P10 | 256 | none |
+| y10-limited-desc | planes | 1 | I420P10 | 256 | none |
+| y10-limited-desc | rgba | 0 | I420P10 | 232 | 93->92, 102->101, 109->108, 111->110, 116->115, 118->117, ... (120) |
+| y10-limited-desc | rgba | 1 | I420P10 | 232 | 93->92, 102->101, 109->108, 111->110, 116->115, 118->117, ... (120) |
+| y8-full-desc | draw | 0 | I420 | 256 | none |
+| y8-full-desc | draw | 1 | I420 | 256 | none |
+| y8-full-desc | element | 0 |  | 256 | none |
+| y8-full-desc | element | 1 |  | 256 | none |
+| y8-full-desc | planes | 0 | I420 | 256 | none |
+| y8-full-desc | planes | 1 | I420 | 256 | none |
+| y8-full-desc | rgba | 0 | I420 | 256 | none |
+| y8-full-desc | rgba | 1 | I420 | 256 | none |
+| y8-limited-desc | draw | 0 | I420 | 220 | 4->3, 11->10, 18->17, 25->24, 32->31, 39->38, ... (36) |
+| y8-limited-desc | draw | 1 | I420 | 220 | 4->3, 11->10, 18->17, 25->24, 32->31, 39->38, ... (36) |
+| y8-limited-desc | element | 0 |  | 220 | 4->3, 11->10, 18->17, 25->24, 32->31, 39->38, ... (36) |
+| y8-limited-desc | element | 1 |  | 220 | 4->3, 11->10, 18->17, 25->24, 32->31, 39->38, ... (36) |
+| y8-limited-desc | planes | 0 | I420 | 220 | 4->3, 11->10, 18->17, 25->24, 32->31, 39->38, ... (36) |
+| y8-limited-desc | planes | 1 | I420 | 220 | 4->3, 11->10, 18->17, 25->24, 32->31, 39->38, ... (36) |
+| y8-limited-desc | rgba | 0 | I420 | 220 | 4->3, 11->10, 18->17, 25->24, 32->31, 39->38, ... (36) |
+| y8-limited-desc | rgba | 1 | I420 | 220 | 4->3, 11->10, 18->17, 25->24, 32->31, 39->38, ... (36) |
+

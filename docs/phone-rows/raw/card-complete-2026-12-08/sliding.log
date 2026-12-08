@@ -1,0 +1,35 @@
+== sliding start 14:41:29
+  S-transfer pass 1: 40 decoded, 0 stalls, PSS 876929 kB, RSS 991040 + swap 0 kB
+  S-transfer pass 2: 40 decoded, 0 stalls, PSS 904984 kB, RSS 1015368 + swap 0 kB
+  S-transfer pass 3: 40 decoded, 0 stalls, PSS 841653 kB, RSS 952188 + swap 0 kB
+  S-transfer pass 4: 40 decoded, 0 stalls, PSS 904773 kB, RSS 1015364 + swap 0 kB
+  S-transfer pass 5: 40 decoded, 0 stalls, PSS 811395 kB, RSS 922244 + swap 0 kB
+  S-transfer pass 6: 40 decoded, 0 stalls, PSS 809158 kB, RSS 920100 + swap 0 kB
+  S-transfer pass 7: 40 decoded, 0 stalls, PSS 890752 kB, RSS 1001752 + swap 0 kB
+  S-transfer pass 8: 40 decoded, 0 stalls, PSS 917945 kB, RSS 1030456 + swap 0 kB
+  S-transfer pass 9: 40 decoded, 0 stalls, PSS 766816 kB, RSS 879384 + swap 0 kB
+  S-transfer pass 10: 40 decoded, 0 stalls, PSS 866818 kB, RSS 979448 + swap 0 kB
+0 S-transfer: 10 passes
+  S-transfer pass 1: 40 decoded, 0 stalls, PSS 894837 kB, RSS 1009812 + swap 0 kB
+  S-transfer pass 2: 40 decoded, 0 stalls, PSS 887892 kB, RSS 998880 + swap 0 kB
+  S-transfer pass 3: 40 decoded, 0 stalls, PSS 889552 kB, RSS 1000736 + swap 0 kB
+  S-transfer pass 4: 40 decoded, 0 stalls, PSS 929608 kB, RSS 1042088 + swap 0 kB
+  S-transfer pass 5: 40 decoded, 0 stalls, PSS 880528 kB, RSS 993180 + swap 0 kB
+  S-transfer pass 6: 40 decoded, 0 stalls, PSS 804769 kB, RSS 917512 + swap 0 kB
+  S-transfer pass 7: 40 decoded, 0 stalls, PSS 849497 kB, RSS 962296 + swap 0 kB
+  S-transfer pass 8: 40 decoded, 0 stalls, PSS 865023 kB, RSS 977892 + swap 0 kB
+  S-transfer pass 9: 40 decoded, 0 stalls, PSS 834984 kB, RSS 947908 + swap 0 kB
+  S-transfer pass 10: 40 decoded, 0 stalls, PSS 806972 kB, RSS 919904 + swap 0 kB
+1 S-transfer: 10 passes
+  S-shared pass 1: 40 decoded, 0 stalls, PSS 1543312 kB, RSS 1658252 + swap 0 kB
+  S-shared pass 2: 40 decoded, 0 stalls, PSS 1023955 kB, RSS 1134920 + swap 0 kB
+  S-shared pass 3: 40 decoded, 0 stalls, PSS 987887 kB, RSS 1098812 + swap 0 kB
+  S-shared pass 4: 40 decoded, 0 stalls, PSS 1644821 kB, RSS 1755932 + swap 0 kB
+  S-shared pass 5: 40 decoded, 0 stalls, PSS 1428478 kB, RSS 1539760 + swap 0 kB
+  S-shared pass 6: 40 decoded, 0 stalls, PSS 1141875 kB, RSS 1253252 + swap 0 kB
+  S-shared pass 7: 40 decoded, 0 stalls, PSS 1173481 kB, RSS 1286364 + swap 0 kB
+  S-shared pass 8: 40 decoded, 0 stalls, PSS 930557 kB, RSS 1043496 + swap 0 kB
+  S-shared pass 9: 40 decoded, 0 stalls, PSS 1565488 kB, RSS 1678484 + swap 0 kB
+  S-shared pass 10: 40 decoded, 0 stalls, PSS 1511932 kB, RSS 1624936 + swap 0 kB
+2 S-shared: 10 passes
+== exit 0 end 14:48:12

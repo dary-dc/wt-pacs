@@ -440,7 +440,46 @@ Chromium over DevTools with `adb` stood in: the tab that burned 3 s of CPU was n
 pick was an error; `renderer.mjs`'s test 7 of 7, six mutants killed; the block stopped at its tool check in a container without
 `meson`. Cell 11 whole and cells 4–5's first lines were not re-run here.
 
+*For sitting 2 and after, 2026-12-08* (PHONE-CARD-COMPLETE; [`raw/card-complete-2026-12-08/`](raw/card-complete-2026-12-08/README.md):
+one 4-core cloud container, headless Chromium 158, software decode, SwiftShader; each tool at the commit this card pins; no number is
+a phone's), every new or changed cell's dry run, one after another:
+
+* **P, F, M** (`phone.sh dry`, 2 min 33 s): green. P's planted drop read 5 dropped of 61, the four counted opens 0, three loops
+  1 990–2 001 ms against the 2 219 ms bound; F's E − W −0.4 ms (A/A 2.2), a tie inside one 16.7 ms period, the 100 ms delay
+  moved it 100.6 ms; M's idle loop read lower, PSS peak E 22 MiB, S 82, W 347 (software frames: W's `frame` draw, as before).
+* **5** (`hwclip.sh dry`, 4 min 38 s, green on the first attempt; protocol A's run first, 0 of 248 paced frames late): cell C's
+  null, `copy` against `software` on one decoder, −0.16 ms a frame on the total against a 1.09 ms A/A spread, a tie; PSS peak
+  copy 69–71 MiB, software 96, frame 352.
+* **GPU** (`gpu_depth.sh dry`): the planted run failed its planes control, as it must; counted, 10-bit software frames 256 of
+  1 024 by `textureLoad` and by sampling, 4:2:0 and 4:0:0, 8-bit 256 of 256, planes 1 024 of 1 024; `prefer-hardware` refused.
+* **C1–C3's decoder per load**: the committed dry spans and made log re-made byte for byte, `load_decoders.py` 5, 56 and 28 loads
+  as expected, the planted lines counted by none; `range_cost_summary.py` prints the same with the decoders file beside the rows.
+* **2 at G 8** (`make_dbt_units.py --slices 12`, the four sets byte for byte §23.4's sizes; `hwdbt.test.mjs --rounds 2`, 7 min
+  48 s): 24 of 24; `output` G 8 over G 1, 4.21 × `full` (292.3 against 69.4 ms) and 4.25 × `crop`, inside 3–6 ×; `nochain`
+  and `fixed` killed; hardware refused, recorded.
+* **12** (the sliding arm over DevTools, `adb` stood in, 6 min 43 s): three visits whole, each fresh, 40 decoded a pass.
+  VmRSS + VmSwap, pass 10 over pass 1: S-transfer 0.99 and 0.91, S-shared 0.98; peak: S-transfer 1 006 and 1 018 MB, S-shared
+  1 715; the mean of passes 8–10 over 1–3: S-transfer 0.98 and 0.95, S-shared 1.12. So again §4's pass 10 against pass 1 alone
+  would read S-shared as not growing; the peak and the review's mean both see it.
+
+Not re-run here: cells 1–4, 6 and 7–11 (unchanged since their dry runs above; sitting 1 runs 1–4 and 6 at their old commits),
+cell 11's latency arms at `72819d6cd` (re-run by its build after the refactor), and the colour cells' headless arms.
+
 Only the phone can check: the hardware decoder's name in the device log, the phone's copies, PSS, RSS and temperature, the
 DevTools path on Android's Chrome (`page.route`, `Storage.clearDataForOrigin`, `SystemInfo.getProcessInfo` there), the format
 `dumpsys meminfo` prints on Android 16, the real Wi-Fi's times, Playwright's `_android` on this phone, and `hwclip.sh`'s and
 `handover.py`'s adb halves, never yet run on a phone.
+
+## For the owner, in plain words (2026-12-08)
+
+The card now carries every phone test built yesterday that passed its review. Sitting 1, running now, answers the hardware
+decoder's raw cost, the DBT view one slice at a time, the cold read from storage, the clip through WebCodecs and the video
+element's steps. Sitting 2, this evening, about 2 h 30 min to 2 h 50 min with its rests, answers the ultrasound question first:
+what each way of showing a clip costs the phone in processor time and memory, hardware against today's software decoder (cell 5 on
+one clip, and M); whether the video element plays without dropping frames (P) and who shows the first picture sooner (F). Then
+whether the phone's hardware decoder makes a jump into a group of 8 DBT slices fast enough, and, if time is left, whether WebGPU
+keeps a hardware frame's 10-bit greys. Two more sittings, about 2 h and 3 h 15 min, hold the rest: the other two clips, the colour
+cells, revisits, held writes, the first picture by link, the window's size and its leak check. Two tests are not on the card yet:
+the decoded-frame store (its cloud run and review are unfinished, and as designed it needs about 28 hours of the phone) and the
+battery-energy cell (its review is still open). Every new tool ran green in the cloud today at the version the card names; none of
+those numbers says anything about the phone.
