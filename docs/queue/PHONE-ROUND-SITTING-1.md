@@ -1,12 +1,12 @@
 State: running
 started: 2026-12-08T14:18Z
-heartbeat: 2026-12-08T15:17Z
+heartbeat: 2026-12-08T16:03Z
 outputs: rows in the local round folder ~/phone-round-2026-12/rows; copied per cell to claude/work-ledger:docs/phone-rows/raw/2026-12-08/
 ## Resume
 Sitting 1 of Amendment 27: `docs/phone-rows/run-card-2026-12.md` at its reviewed state (as of `7e360d04c`, before PHONE-CARD-COMPLETE's in-place edits from `e1f0ceb86`, which sitting 1 does not follow), cells 1, 2 (G 1 only), 3, 4 and 6, in
 the card's order and rests, after its "Before the day" block. Data only: no decision, no row's state changed here.
 
-**Where it stands**: the phone on adb at 15:16; adb moved to Wi-Fi for cells 1–3; waiting for the unplug and the 5 min idle before cell 1.
+**Where it stands**: cell 1 running since 16:01 (on battery, adb over Wi-Fi).
 
 ## Setup (how this sitting differs from the card's text, and why)
 
@@ -25,6 +25,12 @@ the card's order and rests, after its "Before the day" block. Data only: no deci
 * **On battery (cells 1–3), by adb over Wi-Fi** (the coordinator's suggestion): `adb tcpip 5555` over USB, `adb connect
   192.168.1.2:5555`, then the cable out; `adb reverse` rides that link (checked: the kit's runner page loaded through it before
   the unplug). No Settings visit. The pages and rows cross the home Wi-Fi inside adb; cells 1–3 time nothing on the network.
+* **Unplugged at 15:45** (the owner); the laptop's USB had fast-charged the phone to 35.6 °C, so cell 1 waited for ≤ 33 °C (the card's
+  cool rule) with the screen on and dimmed (the lock is secure: a screen off would lock the page away). Also set for the sitting,
+  each put back at the end (the owner allowed it, the phone being dedicated): screen brightness manual at 1 (was auto, 156),
+  mobile data off (`svc data disable`; was on; the LTE radio stays for IMS only), background processes ended (`am kill-all`).
+* **The device log is streamed** (`adb logcat -v epoch` to a file for the whole cell), beside the card's `logcat -d`: this phone caps
+  the buffer at 5 MiB (`logcat -G 16M` answers "MAX log buffer size is 5 MiB"), so a dump at the end can lose a long cell's start.
 * **Sitting 2's builds are not done** (the four `cargo build`s of the block): left until after the last timed cell, the
   laptop being shared and no build allowed during a timed cell.
 
@@ -33,3 +39,4 @@ the card's order and rests, after its "Before the day" block. Data only: no deci
 | cell | start UTC | end UTC | commit | rows | battery °C start/end | machine before | repeat? |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | before the day | 14:20 | 14:44 | (each cell's) | `~/phone-round-2026-12/`: coders 232 s, `dbts_b1` series 292 s, hardware units 259 s (at 2 CPUs); cells 4–5's clips fetched and their L and V forms made ahead (434 s, `hwclip.py forms` skips them in the cell); cell 6's clips made ahead | — | — | no |
+| 1 hardware cost split | 16:01 | | `85e4ea1d8` | `rows/hwcost/` | 33.0 / | load 0.79; phone 95 %, unplugged 16 min | |
