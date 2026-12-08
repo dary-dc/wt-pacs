@@ -1,0 +1,11 @@
+server: nginx
+cross-origin-embedder-policy: require-corp
+strict-transport-security: max-age=31536000
+["dbts_b1-q8-g8", "dbts_b1", "usb_cine"]
+
+{"wt_url": "https://<name>:4433/id/646274735f62312d71382d6738", "cert_sha256": "", "client": "ts"}
+
+/wt-pacs-web-1 running healthy
+/wt-pacs-server-1 running healthy
+wt-pacs-web-1 5.223MiB / 954.2MiB
+wt-pacs-server-1 4.773MiB / 954.2MiB
