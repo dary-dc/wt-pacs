@@ -1,6 +1,6 @@
 # Protocol C's harness: the element against our path, in the product's page
 
-The protocol is `docs/design/us-element.md` §7.4 on `claude/us-element` (pre-registered 2026-12-08, reviewed). This directory runs
+The protocol is `claude/us-element:docs/design/us-element.md` §7.4 at `130618eaf` (pre-registered 2026-12-08, reviewed). This directory runs
 its cells P2 (measures 1 and 2) and S2 (measure 3) in the product's own page, both paths behind one switch (`?play=element`,
 `docs/design/us-element-play.md`), on any Chromium Playwright drives: headless in the cloud (the dry run), and the phone's Chrome
 through the device kit later.
