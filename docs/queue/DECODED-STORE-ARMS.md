@@ -1,10 +1,10 @@
 state: started
 started: 2026-12-07 17:37 UTC
-heartbeat: 2026-12-08 15:26 UTC
+heartbeat: 2026-12-08 15:27 UTC
 by: G4xXhDaw (resumed 2026-12-08 15:26 UTC; fXMS5uRr before)
 outputs: claude/cache-cold-read 59da683ad (lab/decoded-store/: arm.js, reader.js, patch.mjs, run.mjs, summary.mjs, arm.test.mjs, mut.sh, README.md; rows/cloud-2026-12-07.jsonl, .log, -partial-summary.txt)
 ## Resume
-2026-12-08 15:26 UTC: resumed (stalled) by G4xXhDaw; following Next below from step (1).
+2026-12-08 15:26 UTC: resumed (stalled) by G4xXhDaw; following Next below from step (1). Setup running at 2026-12-08 15:27 UTC on a worktree of claude/release-v0 at 77ee2a51e (still its tip); the run follows it.
 2026-12-07 18:45 UTC: STOPPED at the owner's word mid-run ("stop without losing work"); state stays started, so the procedure resumes it once stalled. Everything is pushed (59da683ad).
 Done: the arms built as served edits of the tip (claude/release-v0 77ee2a51e, nothing in client/); 6 tests on the tip's FrameStore with D's edits, 7 of 7 mutants killed; README with the cloud and phone commands and the phone's time (as registered about 28 h of the phone, 144 visits: not a sitting; movements 1-5 alone about 3.6 h; the card's choice, by a dated amendment to §8.6).
 Rows: round 0 whole at G 1 and G 8 (12 visits; DW at G 1 failed: its reader worker, a worker's worker, is not routed by Playwright; fixed at 2c2f75129 by serving it from the tree); round 1 G 1 C, AA, D1 whole; rows 16-36 are the stop's artifacts (the servers killed under a harness still looping: errors only, written 18:43-18:45), drop them; rows 1-15 are valid, but keep only 1-12 (round 0 whole): rounds 1 and 2 are rerun whole, so round 1 is not counted twice.
