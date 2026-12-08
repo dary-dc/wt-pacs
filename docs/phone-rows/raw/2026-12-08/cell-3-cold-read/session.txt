@@ -1,0 +1,13 @@
+ 14:08:23 up  4:07,  1 user,  load average: 0.78, 0.87, 0.90
+other tabs open in Chrome: 26 (the owner's; not recorded)
+start 2026-12-08T17:08:31Z
+17:08:34 round 1, battery 33.6 °C
+restart 2026-12-08T17:10:54Z (round 1's read refused at 17:08; see void-1708)
+17:10:54 round 1, battery 33.6 °C
+17:11:06 round 2, battery 33.7 °C
+17:11:22 round 3, battery 33.7 °C
+17:11:40 round 4, battery 35.1 °C
+17:11:59 round 5, battery 35.1 °C
+17:12:15 round 6, battery 35.8 °C
+  temperature: 364
+end 2026-12-08T17:12:39Z

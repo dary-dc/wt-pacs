@@ -1,0 +1,25 @@
+17:10:54 round 1, battery 33.6 °C
+17:10:56 write c1 done (2 s)
+17:10:56 flash round 1: 4 dd lines
+17:11:06 read c1 done (6 s)
+17:11:06 round 2, battery 33.7 °C
+17:11:12 write c2 done (6 s)
+17:11:22 read c2 done (6 s)
+17:11:22 flash round 2: 4 dd lines
+17:11:22 round 3, battery 33.7 °C
+17:11:28 write c3 done (6 s)
+17:11:29 flash round 3: 4 dd lines
+17:11:40 read c3 done (8 s)
+17:11:40 round 4, battery 35.1 °C
+17:11:47 write c4 done (6 s)
+17:11:59 read c4 done (9 s)
+17:11:59 flash round 4: 4 dd lines
+17:11:59 round 5, battery 35.1 °C
+17:12:05 write c5 done (6 s)
+17:12:06 flash round 5: 4 dd lines
+17:12:15 read c5 done (6 s)
+17:12:15 round 6, battery 35.8 °C
+17:12:21 write c6 done (6 s)
+17:12:33 read c6 done (8 s)
+17:12:34 flash round 6: 4 dd lines
+17:12:34 all rounds done

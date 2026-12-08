@@ -1,12 +1,12 @@
 State: running
 started: 2026-12-08T14:18Z
-heartbeat: 2026-12-08T17:09Z
+heartbeat: 2026-12-08T17:15Z
 outputs: rows in the local round folder ~/phone-round-2026-12/rows; copied per cell to claude/work-ledger:docs/phone-rows/raw/2026-12-08/
 ## Resume
 Sitting 1 of Amendment 27: `docs/phone-rows/run-card-2026-12.md` at its reviewed state (as of `7e360d04c`, before PHONE-CARD-COMPLETE's in-place edits from `e1f0ceb86`, which sitting 1 does not follow), cells 1, 2 (G 1 only), 3, 4 and 6, in
 the card's order and rests, after its "Before the day" block. Data only: no decision, no row's state changed here.
 
-**Where it stands**: cells 1 and 2 done; cell 3 next (on battery, no rest between 2 and 3 in the card).
+**Where it stands**: cells 1–3 done; the charger on (the owner) and the rest before cell 4.
 
 ## Setup (how this sitting differs from the card's text, and why)
 
@@ -57,3 +57,4 @@ silently; it now stops on no row 60 s after a start and on no new row for 180 s 
 | 1 hardware cost split | 16:13:40 | 16:15:18 | `85e4ea1d8` | `docs/phone-rows/raw/2026-12-08/cell-1-hwcost/` (rows, session, device log); local `rows/hwcost/` | 32.0 / 32.8 | load 0.23; phone 95 %, on battery, adb over Wi-Fi | no: 8 of 8 rounds, summary, no error row; 672 decodes an arm (hardware all `RGBA`, software all `I420P10`); 192 software `native` copies checked, 0 failed; `c2.qti.av1.decoder` 5433 lines in the device log |
 | 2 DBT view, hardware decoder (G 1) | 16:25:41 | 16:26 | `85e4ea1d8` | none (set aside locally as `rows/hwdbt/void-1625/`) | 31.6 / — | load 0.57 | **yes**: the screen dozed at 16:25:47 and locked (secure keyguard); `screen_off_timeout` 1800000 counts from the last touch (15:45), not from when it was set. No row landed; Chrome stopped. Fixed: the timeout at its maximum (2147483647) for the sitting; the owner unlocks |
 | 2 DBT view, hardware decoder (G 1), again | 16:56:29 | 17:06:58 | `85e4ea1d8` | `docs/phone-rows/raw/2026-12-08/cell-2-hwdbt/` (rows, session, device log streamed, `hwdbt_log.py`'s output) | 30.8 / 34.1 | load 0.76; phone 91 %, on battery, 5 min idle after the unlock (16:51:07) | no: 8 of 8 rounds, summary, no error row; 416 runs a round (200 latency an arm, 4 `fill1` and 4 `fill3` an arm), hardware frames `RGBA`, software `I420P10`. The device log by `hwdbt_log.py`: hardware `c2.qti.av1.decoder` in 96 of 96 runs; software none in 46 and `c2.qti.av1.decoder` in 50, read by hand (the card's r2): in each of the 50 the only AV1 lines are the previous hardware run's release (`Releasing: c2.qti.av1.decoder`, `state->set(RELEASING)`, buffers discarded), 0.002–0.183 s after the run's start; dav1d logs nothing |
+| 3 cold read | 17:10:54 | 17:12:34 | `f0a48b5ff` | `docs/phone-rows/raw/2026-12-08/cell-3-cold-read/` (rows, `summary.py`'s output, `flash.txt` with every `dd` line, the device log, the run's log) | 33.6 / 36.4 (started above 33 °C: the card has no rest between 2 and 3) | load 0.59; the desktop indexer at nice 19 (~28 % of a core); phone on battery; 26 other Chrome tabs open (the owner's, not recorded) | no, but read with two notes. **The first start (17:08:31) is set aside** (`void-1708/`): after the force-stop, round 1's read page got 403 for its script: the kit's cookie is a session cookie, lost at force-stop, so every read page would have been refused. Fixed for this cell by setting the cookie over DevTools on a blank page before each read (`tools/cdp-cookie.mjs`; the runner page would have run its probes and IndexedDB in the read's process); a 403 now stops the cell. That read never ran. **Round 1's key `c1` already held the void attempt's 48 files** (written 17:08:40): its write took 2 s against 6 s in every other round. Then: 6 of 6 rounds, 288 of 288 reads whole and checked, `dd` took `direct` both ways in all 12 runs (none refused). |

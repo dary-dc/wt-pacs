@@ -1,0 +1,1 @@
+void: round 1's read refused (403): the kit's session cookie is lost at force-stop; the read never ran; write c1 and flash round 1 set aside

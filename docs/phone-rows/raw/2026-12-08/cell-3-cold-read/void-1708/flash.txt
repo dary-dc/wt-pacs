@@ -1,0 +1,14 @@
+== round 1 file a 2026-12-08T17:08:40Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.056 s, 304 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.005 s, 3.3 G/s
+== round 1 file b 2026-12-08T17:08:41Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.051 s, 333 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.008 s, 2.0 G/s

@@ -1,0 +1,84 @@
+== round 1 file a 2026-12-08T17:10:56Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.043 s, 395 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.004 s, 4.1 G/s
+== round 1 file b 2026-12-08T17:10:56Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.050 s, 340 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.051 s, 333 M/s
+== round 2 file a 2026-12-08T17:11:22Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.063 s, 270 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.011 s, 1.5 G/s
+== round 2 file b 2026-12-08T17:11:22Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.047 s, 362 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.008 s, 2.0 G/s
+== round 3 file a 2026-12-08T17:11:29Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.039 s, 436 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.009 s, 1.8 G/s
+== round 3 file b 2026-12-08T17:11:29Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.044 s, 386 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.007 s, 2.3 G/s
+== round 4 file a 2026-12-08T17:11:59Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.050 s, 340 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.005 s, 3.3 G/s
+== round 4 file b 2026-12-08T17:11:59Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.056 s, 304 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.006 s, 2.7 G/s
+== round 5 file a 2026-12-08T17:12:05Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.043 s, 395 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.008 s, 2.0 G/s
+== round 5 file b 2026-12-08T17:12:05Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.042 s, 405 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.006 s, 2.7 G/s
+== round 6 file a 2026-12-08T17:12:33Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.058 s, 293 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.008 s, 2.0 G/s
+== round 6 file b 2026-12-08T17:12:34Z
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.047 s, 362 M/s
+17+0 records in
+17+0 records out
+17825792 bytes (17 M) copied, 0.005 s, 3.3 G/s

@@ -1,0 +1,7 @@
+6 rounds, 48 frames of 17039360 B, Chromium Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36; host ? cpus, ? GiB
+reads whole and checked: 288 of 288
+first read: 37.4 (33.0-41.5) ms
+later read a 34.4 (32.3-35.6), b 33.1 (32.4-38.3); A/A a-b -0.5 (-2.7-2.2) ms a round
+P first - later (a, b mean): 2.2 (0.3-8.7) ms a round
+1 at once: 494.1 (430.4-581.2) MB/s aggregate
+3 at once: 1211.1 (1091.8-1633.6) MB/s aggregate
