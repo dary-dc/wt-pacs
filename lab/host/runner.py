@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The lab host's pull runner: jobs from wt-pacs's `lab-host/jobs`, one at a time, answered in wt-pacs-lab with every host
-value scrubbed out. docs/design/lab-host.md §2 and §3."""
+"""The lab host's pull runner: jobs from wt-pacs's `lab-host/jobs`, one at a time, answered on its `lab-host/results` with
+every host value scrubbed out. docs/design/lab-host.md §2 and §3."""
 import fcntl
 import ipaddress
 import json
@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "net-client"))
 from scrub import IPV4, IPV6, is_global, names  # noqa: E402
 
 JOBS = "origin/lab-host/jobs"
+RESULTS_BRANCH = "lab-host/results"
 JOB_ID = re.compile(r"\d{8}-\d{4}-[a-z0-9-]+")
 SCRIPT = re.compile(r"[a-z0-9-]+\.sh")
 ARG = re.compile(r"[A-Za-z0-9._:=/-]{0,128}")
@@ -26,7 +27,6 @@ COMMIT = re.compile(r"[0-9a-f]{40}")
 MAX_TIMEOUT_S = 3600
 OUT_BYTES = 256 * 1024
 FILES_BYTES = 1024 * 1024
-CREDENTIALS = Path("/etc/wt-pacs-lab/credentials")
 PLACEHOLDERS = {
     "LAB_PUBLIC_ADDR": "<addr>",
     "LAB_PRIVATE_ADDR": "<addr>",
@@ -78,7 +78,7 @@ def scrub(text, hidden):
     return text
 
 
-def leak(text, hidden, token):
+def leak(text, hidden):
     """The second pass: why `text` may not be pushed, or None. It names a kind, never the value."""
     lowered = text.lower()
     for value, placeholder in hidden.items():
@@ -90,22 +90,11 @@ def leak(text, hidden, token):
                 return f"a host value ({hidden[m.group().lower()]})"
             if is_global(m.group()):
                 return "a global address"
-    if token and token in text:
-        return "the token"
     if "github_pat_" in lowered:
         return "a token's prefix"
     if "-----BEGIN" in text:
         return "a key block"
     return None
-
-
-def token():
-    """The results repository's token, from the credential helper's file `https://<user>:<token>@github.com`."""
-    try:
-        m = re.search(r"://[^:/]+:([^@]+)@", CREDENTIALS.read_text())
-    except OSError:
-        return ""
-    return m.group(1) if m else ""
 
 
 def refusal(job):
@@ -177,10 +166,10 @@ def result_texts(text, out):
     return ({}, "$RESULTS holds more than 1 MiB") if size > FILES_BYTES else (texts, None)
 
 
-def cleaned(texts, hidden, tok):
+def cleaned(texts, hidden):
     """Every path and text scrubbed, then read again by the second pass; or why not one of them may be pushed."""
     clean = {scrub(path, hidden): scrub(text, hidden) for path, text in texts.items()}
-    why = next(filter(None, (leak(t, hidden, tok) for t in [*clean, *clean.values()])), None)
+    why = next(filter(None, (leak(t, hidden) for t in [*clean, *clean.values()])), None)
     return ({}, why) if why else (clean, None)
 
 
@@ -196,7 +185,7 @@ def answer(results, job_id, status, texts=None):
     git(results, *IDENTITY, "commit", "-q", "-m", f"results/{job_id}")
 
 
-def take(lab, job_id, hidden, tok):
+def take(lab, job_id, hidden):
     """Answers one job: refused, or run and scrubbed, or run and withheld."""
     try:
         job = json.loads(git(lab["src"], "show", f"{JOBS}:jobs/{job_id}.json"))
@@ -212,7 +201,7 @@ def take(lab, job_id, hidden, tok):
     with tempfile.TemporaryDirectory(dir=lab["state"]) as work:
         status, text, out = run(lab["src"], Path(work), job, env)
         texts, why = result_texts(text, out)
-        texts, why = cleaned(texts, hidden, tok) if texts else (texts, why)
+        texts, why = cleaned(texts, hidden) if texts else (texts, why)
         answer(lab["results"], job_id, status | ({"scrubbed": False, "why": why} if why else {}), texts)
     running.unlink()
 
@@ -232,9 +221,13 @@ def recover(lab):
     git(lab["src"], "worktree", "prune")
 
 
-def one_pass(lab, hidden, tok):
+def push(lab):
+    git(lab["results"], "push", "--quiet", "origin", f"HEAD:refs/heads/{RESULTS_BRANCH}")
+
+
+def one_pass(lab, hidden):
     git(lab["src"], "fetch", "--prune", "--quiet", "origin")
-    git(lab["results"], *IDENTITY, "pull", "--rebase", "--quiet")
+    git(lab["results"], *IDENTITY, "pull", "--rebase", "--quiet", "origin", RESULTS_BRANCH)
     try:
         listed = git(lab["src"], "ls-tree", "--name-only", f"{JOBS}:jobs").splitlines()
     except subprocess.CalledProcessError:
@@ -243,9 +236,9 @@ def one_pass(lab, hidden, tok):
         if not JOB_ID.fullmatch(job_id):
             print(f"skipped jobs/{job_id}.json: an id is YYYYMMDD-HHMM-<[a-z0-9-]+>", flush=True)
         elif not answered(lab, job_id):
-            take(lab, job_id, hidden, tok)
-            git(lab["results"], "push", "--quiet")
-    git(lab["results"], "push", "--quiet")
+            take(lab, job_id, hidden)
+            push(lab)
+    push(lab)
 
 
 def lab_from(env):
@@ -256,11 +249,11 @@ def main():
     lab = lab_from(os.environ)
     with open(lab["state"] / "lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        hidden, tok = hidden_values(os.environ, machine()), token()
+        hidden = hidden_values(os.environ, machine())
         recover(lab)
         while True:
             try:
-                one_pass(lab, hidden, tok)
+                one_pass(lab, hidden)
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
                 print(f"pass failed: {e.cmd[:4]} exit {getattr(e, 'returncode', 'timeout')}", flush=True)
             time.sleep(60)

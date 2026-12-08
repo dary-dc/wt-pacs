@@ -24,7 +24,6 @@ ENV = {
 }
 MACHINE = {"vm-1vcpu-plan": "<host>", "10.0.0.5": "<addr>", "172.17.0.1": "<addr>", "c.example-dc.internal": "<host>"}
 HIDDEN = runner.hidden_values(ENV, MACHINE)
-TOKEN = "github_pat_11AAAAexampleonly"
 GOOD = {"commit": "a" * 40, "script": "kernel.sh", "args": ["x=1", "a/b:c.d-e_f"], "timeout_s": 900}
 
 
@@ -58,17 +57,16 @@ def test_the_name_s_parent_domain_is_hidden_as_a_wildcard_certificate_names_it()
 def test_the_second_pass_refuses_what_the_first_does_not_replace():
     for text, kind in [
         ("peer 8.8.8.8 answered", "a global address"), ("connect to 8.8.8.8.", "a global address"),
-        ("peer 2606:4700:4700::1111", "a global address"), (f"token {TOKEN[11:]}", "the token"),
-        ("github_pat_other", "a token's prefix"), ("-----BEGIN PRIVATE KEY-----", "a key block"),
+        ("peer 2606:4700:4700::1111", "a global address"), ("github_pat_other", "a token's prefix"), ("-----BEGIN PRIVATE KEY-----", "a key block"),
         ("on hostexamplecloudx", "a host value (<provider>)"), ("from 10.0.0.5", "a host value (<addr>)"),
     ]:
-        assert runner.leak(text, HIDDEN, TOKEN[11:]) == kind, (text, runner.leak(text, HIDDEN, TOKEN[11:]))
+        assert runner.leak(text, HIDDEN) == kind, (text, runner.leak(text, HIDDEN))
 
 
 def test_the_second_pass_lets_private_reserved_and_version_strings_through():
     text = ("0.0.0.0 127.0.0.1 10.9.9.9 172.20.0.2 192.168.1.1 169.254.169.254 100.64.0.1 192.0.2.1 "
             "198.51.100.2 203.0.113.3 chromium 120.0.6099.109 rmem_max=4194304 udp_mem=18966 25288 37932")
-    assert runner.leak(text, HIDDEN, TOKEN) is None
+    assert runner.leak(text, HIDDEN) is None
 
 
 def test_the_machine_s_own_names_addresses_and_search_domains_are_hidden():
@@ -79,15 +77,6 @@ def test_the_machine_s_own_names_addresses_and_search_domains_are_hidden():
     assert found["c.example-dc.internal"] == found["plan.example"] == found[socket.gethostname()] == "<host>", found
     assert "127.0.0.53" not in found and socket.getfqdn() in found
     assert all(found[a] == "<addr>" for a in subprocess.run(["hostname", "-I"], capture_output=True, text=True).stdout.split())
-
-
-def test_the_credentials_file_yields_the_token():
-    with tempfile.TemporaryDirectory() as d:
-        runner.CREDENTIALS = Path(d, "credentials")
-        runner.CREDENTIALS.write_text(f"https://dary-dc:{TOKEN}@github.com\n")
-        assert runner.token() == TOKEN
-        runner.CREDENTIALS = Path(d, "absent")
-        assert runner.token() == ""
 
 
 def sh(*args, cwd=None):
@@ -104,11 +93,11 @@ def commit(repo, files, message):
 
 
 def lab_with(jobs, scripts, extra_branch=None):
-    """A wt-pacs origin with `scripts` in lab/host/ on main and `jobs` on lab-host/jobs, a results origin, both
-    cloned as the setup clones them. `extra_branch` holds a commit on a branch deleted before the runner's fetch."""
+    """A wt-pacs origin with `scripts` in lab/host/ on main, `jobs` on lab-host/jobs and an orphan lab-host/results,
+    cloned as the setup clones them; `orphan` is a commit on a branch deleted before the runner's fetch."""
     root = Path(tempfile.mkdtemp())
     atexit.register(shutil.rmtree, root, True)
-    work, results = root / "work", root / "results.git"
+    work = root / "work"
     sh("git", "init", "-q", "-b", "main", work)
     good = commit(work, {f"lab/host/{n}": t for n, t in scripts.items()}, "scripts")
     orphan = commit(work, {"lab/host/gone.sh": "echo gone\n"}, "on a deleted branch")
@@ -119,23 +108,26 @@ def lab_with(jobs, scripts, extra_branch=None):
     sh("git", "-C", work, "checkout", "-q", "--orphan", "lab-host/jobs")
     sh("git", "-C", work, "rm", "-rqf", ".")
     commit(work, {f"jobs/{i}.json": json.dumps(j) if not isinstance(j, str) else j for i, j in jobs(good, orphan).items()}, "jobs")
-    sh("git", "init", "-q", "--bare", "-b", "main", results)
-    seed = root / "seed"
-    sh("git", "clone", "-q", results, seed)
-    commit(seed, {"README.md": "results\n"}, "readme")
-    sh("git", "-C", seed, "push", "-q", "origin", "main")
-    sh("git", "clone", "-q", results, root / "results-clone")
+    sh("git", "-C", work, "checkout", "-q", "--orphan", runner.RESULTS_BRANCH)
+    sh("git", "-C", work, "rm", "-rqf", ".")
+    commit(work, {"README.md": "results\n"}, "readme")
+    sh("git", "-C", work, "checkout", "-q", "main")
+    sh("git", "clone", "-q", "--single-branch", "--branch", runner.RESULTS_BRANCH, work, root / "results-clone")
     (root / "state").mkdir()
     env = {**ENV, "HOME": str(root / "state"), "PATH": os.environ["PATH"],
            "LAB_SRC": str(root / "src"), "LAB_RESULTS": str(root / "results-clone"), "NOT_PASSED": "x"}
-    return {**runner.lab_from(env), "results_origin": results}, root
+    return {**runner.lab_from(env), "origin": work}, root
 
 
 def pushed(lab, job_id):
-    """What the results repository's origin holds for `job_id`, as a session fetching it would read it."""
-    origin = lab["results_origin"]
-    names = sh("git", "-C", origin, "ls-tree", "-r", "--name-only", "main", f"results/{job_id}").split()
-    return {n.removeprefix(f"results/{job_id}/"): sh("git", "-C", origin, "show", f"main:{n}") for n in names}
+    """What wt-pacs's results branch holds for `job_id`, as a session fetching it would read it."""
+    origin, branch = lab["origin"], runner.RESULTS_BRANCH
+    names = sh("git", "-C", origin, "ls-tree", "-r", "--name-only", branch, f"results/{job_id}").split()
+    return {n.removeprefix(f"results/{job_id}/"): sh("git", "-C", origin, "show", f"{branch}:{n}") for n in names}
+
+
+def heads(repo):
+    return sh("git", "-C", repo, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads").splitlines()
 
 
 SCRIPTS = {
@@ -151,11 +143,11 @@ SCRIPTS = {
 }
 
 
-def test_a_job_s_output_and_files_reach_the_results_repository_scrubbed_and_only_the_job_s_environment_passes():
+def test_a_job_s_output_and_files_reach_the_results_branch_scrubbed_and_only_the_job_s_environment_passes():
     lab, _ = lab_with(lambda good, _: {"20261208-0100-say": {**GOOD, "commit": good, "script": "say.sh", "args": ["a=1"]},
                                        "20261208-0101-long": {**GOOD, "commit": good, "script": "long.sh", "args": []}},
                       SCRIPTS)
-    runner.one_pass(lab, HIDDEN, TOKEN)
+    runner.one_pass(lab, HIDDEN)
     assert sh("git", "-C", lab["src"], "worktree", "list").count("\n") == 0, "a job's worktree is removed"
     long = pushed(lab, "20261208-0101-long")["out.txt"]
     assert len(long) == runner.OUT_BYTES - 1 and long.endswith("x\nend"), (len(long), long[-8:])
@@ -164,11 +156,25 @@ def test_a_job_s_output_and_files_reach_the_results_repository_scrubbed_and_only
     assert got["files/rows.txt"] == "row 1 on <provider>", got
     status = json.loads(got["status.json"])
     assert status["exit"] == 0 and status["script"] == "say.sh" and status["timed_out"] is False, status
-    author = sh("git", "-C", lab["results_origin"], "log", "-1", "--format=%an %ae %cn %ce", "main")
+    author = sh("git", "-C", lab["origin"], "log", "-1", "--format=%an %ae %cn %ce", runner.RESULTS_BRANCH)
     assert author == "lab-host lab-host@invalid lab-host lab-host@invalid", author
 
 
-def test_a_result_holding_a_global_address_a_token_a_binary_or_a_host_name_in_a_path_is_withheld_whole():
+def test_a_pass_writes_wt_pacs_s_results_branch_alone_and_a_results_commit_vouches_for_no_job():
+    lab, _ = lab_with(lambda good, _: {"20261208-0100-say": {**GOOD, "commit": good, "script": "say.sh", "args": []}},
+                      SCRIPTS)
+    before = heads(lab["origin"])
+    runner.one_pass(lab, HIDDEN)
+    after = heads(lab["origin"])
+    changed = sorted(set(before) ^ set(after))
+    assert [line.split()[0] for line in changed] == [f"refs/heads/{runner.RESULTS_BRANCH}"] * 2, changed
+    answer = sh("git", "-C", lab["origin"], "rev-parse", runner.RESULTS_BRANCH)
+    runner.git(lab["src"], "fetch", "--prune", "--quiet", "origin")
+    assert runner.unreachable(lab["src"], {**GOOD, "commit": answer, "script": "say.sh"}) == \
+        "script: not in lab/host/ at that commit"
+
+
+def test_a_result_holding_a_global_address_a_token_s_prefix_a_binary_or_a_host_name_in_a_path_is_withheld_whole():
     lab, _ = lab_with(lambda good, _: {
         "20261208-0101-peer": {**GOOD, "commit": good, "script": "peer.sh", "args": []},
         "20261208-0102-secret": {**GOOD, "commit": good, "script": "secret.sh", "args": ["github_pat_x"]},
@@ -176,7 +182,7 @@ def test_a_result_holding_a_global_address_a_token_a_binary_or_a_host_name_in_a_
         "20261208-0104-named": {**GOOD, "commit": good, "script": "named.sh", "args": []},
         "20261208-0105-addressed": {**GOOD, "commit": good, "script": "addressed.sh", "args": []},
     }, SCRIPTS)
-    runner.one_pass(lab, HIDDEN, TOKEN)
+    runner.one_pass(lab, HIDDEN)
     for job_id, why in [("20261208-0101-peer", "a global address"), ("20261208-0102-secret", "a token's prefix"),
                         ("20261208-0103-binary", "a file in $RESULTS is not text"),
                         ("20261208-0105-addressed", "a global address")]:
@@ -195,7 +201,7 @@ def test_a_commit_on_no_branch_a_missing_script_and_a_malformed_job_are_answered
         "20261208-0203-json": "{not json",
         "bad id": {**GOOD, "commit": good, "script": "say.sh", "args": []},
     }, SCRIPTS)
-    runner.one_pass(lab, HIDDEN, TOKEN)
+    runner.one_pass(lab, HIDDEN)
     for job_id, why in [("20261208-0200-orphan", "commit: not in a branch of wt-pacs"),
                         ("20261208-0201-missing", "script: not in lab/host/ at that commit"),
                         ("20261208-0202-shape", "args: each [A-Za-z0-9._:=/-]{0,128}"),
@@ -208,14 +214,14 @@ def test_a_commit_on_no_branch_a_missing_script_and_a_malformed_job_are_answered
 def test_a_job_past_its_timeout_is_stopped_and_said_so_and_a_crash_is_answered_once():
     lab, _ = lab_with(lambda good, _: {"20261208-0300-slow": {**GOOD, "commit": good, "script": "slow.sh", "args": [],
                                                               "timeout_s": 1}}, SCRIPTS)
-    runner.one_pass(lab, HIDDEN, TOKEN)
+    runner.one_pass(lab, HIDDEN)
     status = json.loads(pushed(lab, "20261208-0300-slow")["status.json"])
     assert status["timed_out"] is True and status["exit"] == 124, status
     (lab["state"] / "running").mkdir(exist_ok=True)
     (lab["state"] / "running" / "20261208-0301-crash").write_text("x\n")
     (lab["state"] / "running" / "20261208-0300-slow").write_text("x\n")
     runner.recover(lab)
-    runner.one_pass(lab, HIDDEN, TOKEN)
+    runner.one_pass(lab, HIDDEN)
     assert json.loads(pushed(lab, "20261208-0301-crash")["status.json"]) == {"exit": None, "crashed": True}
     assert json.loads(pushed(lab, "20261208-0300-slow")["status.json"])["timed_out"] is True
     assert not list((lab["state"] / "running").iterdir())
