@@ -248,7 +248,7 @@ async function dialEarly({ url, meta: m }) {
 try {
   if (dialled) await view.connect(dial.url, "", dialled.config, issuedAt, dialled);
   else {
-    const opts = await startOf(meta, transport.wt_url, delivery.transportFile, levels);
+    const opts = { ...(await startOf(meta, transport.wt_url, delivery.transportFile, levels)), wsUrl: transport.ws_url };
     // A lab harness slows the CPU from here: lab/viewer/levers.js.
     await lab.started?.();
     issuedAt = boot.connect = now();
@@ -297,6 +297,7 @@ async function connectExact() {
     transportFile: new URL(`/wt/${pair.id}/dev-transport.json`, location).href,
     digests: pair.meta.digests.frames,
     cache: cacheOf(pair.transport.wt_url, pair.meta),
+    wsUrl: pair.transport.ws_url,
     decoders: 1,
     decoder: await builds.openjph,
   };

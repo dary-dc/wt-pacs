@@ -1,5 +1,5 @@
-# Both halves, unattended. The browser reaches the page on 8765 (or 443 over TLS) and the transport on 4433
-# directly: nginx is not in the transport's path and cannot be. Variables: deploy/README.md.
+# Both halves, unattended. The browser reaches the page on 8765 (or 443 over TLS), the transport on UDP 4433 directly
+# (nginx has no QUIC upstream) and the WebSocket through nginx on 443. Variables: deploy/README.md.
 x-build: &build { context: .., dockerfile: deploy/Containerfile, args: { REGISTRY: "${REGISTRY:-docker.io/library}" }, secrets: [build_ca] }
 services:
   server:
@@ -17,13 +17,14 @@ services:
       RESTART_AFTER: "${RESTART_AFTER:-9d}"
       CLIENT: "${CLIENT:-ts}"
       EVERY_SERIES: "${EVERY_SERIES:-}"
+      WS_URL: "${WS_URL:-wss://127.0.0.1/}"
+    command: ["--websocket"]
     volumes:
       - "${STUDIES:-../fixtures/us_cine_smoke}:/studies:ro,z"
       - "transport:/run/wt-pacs:z"
       - "${TLS_DIR:-./no-tls}:/supplied:ro,z"
     ports:
       - "${PUBLISH_ADDR:-127.0.0.1}:4433:4433/udp"
-      - "${PUBLISH_ADDR:-127.0.0.1}:4433:4433/tcp"
     # A QUIC handshake to the server itself; nothing restarts an unhealthy container: deploy/README.md §Health.
     healthcheck: &probe
       test: ["CMD", "series-probe", "--cert-pem", "/certs/serving.pem"]
@@ -63,6 +64,7 @@ services:
       EXACT_SERIES: "${EXACT_SERIES:-}"
       EXACT_WT_URL: "${EXACT_WT_URL:-https://127.0.0.1:4434/}"
       VISIT_REPORTS: "${VISIT_REPORTS:-}"
+      WS_UPSTREAM: "server:4433"
     volumes:
       - "${STUDIES:-../fixtures/us_cine_smoke}:/studies:ro,z"
       - "transport:/srv/wt-pacs/wt:ro,z"

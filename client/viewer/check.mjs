@@ -93,9 +93,11 @@ const pageOf = (url) => {
 };
 const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error: "no result in 300 s" }), 300000).unref());
 
-/** Under `--url` the host serves no lab/, as the image does not: the check's modules come from this checkout instead. */
+/** Under `--url` the host serves no lab/, as the image does not: the check's modules come from this checkout instead.
+ *  CHROME_ARGS: flags for a host whose certificate no CA signed, e.g. --ignore-certificate-errors-spki-list=…. */
 async function chromium() {
-  const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const args = (process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean);
+  const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args });
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
   const visit = arg("--visit-report");
   if (visit) await context.addInitScript((v) => v !== "none" && localStorage.setItem("wt-pacs.visit-report", v), visit);

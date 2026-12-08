@@ -3,7 +3,7 @@
 # naming it, written whole, then the server — restarted by `timeout` before the certificate ages out. deploy/README.md
 # A certificate at /supplied (cert.pem, key.pem) is used instead, with no hash and no timer: deploy/renew.sh renews it.
 set -eu
-: "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${RESTART_AFTER:=9d}" "${CLIENT:=ts}" "${EVERY_SERIES:=}"
+: "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${RESTART_AFTER:=9d}" "${CLIENT:=ts}" "${EVERY_SERIES:=}" "${WS_URL:=}"
 umask 077
 # Emptied on every start, so no series of an earlier EVERY_SERIES start stays listed or served.
 find /run/wt-pacs/ -mindepth 1 -delete
@@ -21,13 +21,15 @@ fi
 ln -sf "$cert" /certs/serving.pem
 if [ -n "$EVERY_SERIES" ]; then
   # Every series of /studies from one server, listed at `/`, each opened by `?series=<id>`: deploy/README.md §Several series.
-  series-root.sh /studies /run/wt-pacs/ "$WT_URL" "$hash" "$CLIENT"
+  series-root.sh /studies /run/wt-pacs/ "$WT_URL" "$hash" "$CLIENT" "$WS_URL"
   cp "/run/wt-pacs/$SERIES/dev-transport.json" /run/wt-pacs/.dev-transport.json
   chmod 0644 /run/wt-pacs/.dev-transport.json
   mv -f /run/wt-pacs/.dev-transport.json /run/wt-pacs/dev-transport.json
   exec timeout "$RESTART_AFTER" series-server --root /run/wt-pacs/root --cert-pem "$cert" --key-pem "$key" "$@"
 fi
-printf '{"wt_url": "%s", "cert_sha256": "%s", "client": "%s"}\n' "$WT_URL" "$hash" "$CLIENT" > /run/wt-pacs/.dev-transport.json
+# One series answers on any path, so the WebSocket's is any under nginx's `location /id/`.
+ws=""; [ -z "$WS_URL" ] || ws=$(printf ', "ws_url": "%s/id/"' "${WS_URL%/}")
+printf '{"wt_url": "%s"%s, "cert_sha256": "%s", "client": "%s"}\n' "$WT_URL" "$ws" "$hash" "$CLIENT" > /run/wt-pacs/.dev-transport.json
 chmod 0644 /run/wt-pacs/.dev-transport.json
 mv -f /run/wt-pacs/.dev-transport.json /run/wt-pacs/dev-transport.json
 exec timeout "$RESTART_AFTER" series-server --series "/studies/$SERIES.sbnd" --cert-pem "$cert" \
