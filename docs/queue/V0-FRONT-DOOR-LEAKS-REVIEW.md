@@ -1,9 +1,19 @@
-state: started
+state: done
 started: 2026-12-08 17:36 UTC
-heartbeat: 2026-12-08 17:38 UTC
+heartbeat: 2026-12-08 17:39 UTC
 by: MfQ8zpfS
-outputs: findings in this file
+outputs: findings below; the blocker's fix on claude/v0-front-door-leaks 812979b3a (2df0740cf merges claude/release-v0 4c45b8e42 into it, one trivial conflict in docs/lines/transport.md, both bullets kept; 812979b3a corrects docs/transport/evidence/admission.md). Read: c42e3c794 against 77ee2a51e. No PR, not merged.
 ## Resume
-2026-12-08 17:36 UTC: claimed. Next: read the brief, V0-FRONT-DOOR-LEAKS's status file and claude/v0-front-door-leaks c42e3c794 against claude/release-v0 77ee2a51e; check every claim at its source.
-2026-12-08 17:38 UTC: claims checked at source (origin.rs, server-start.sh, nginx template, admission.rs, websocket.rs; podman-run(1), WICG LNA, Chrome blog, chromestatus, podman-compose 1.6.0). B1 found: admission.md table wrong on claude/release-v0 since WS-NGINX-443 (WebSocket behind nginx is one address). Next: merge claude/release-v0 into claude/v0-front-door-leaks (one trivial conflict, docs/lines/transport.md), correct the table and verdict, check_links + comment_budget, push.
+Done 2026-12-08 17:39 UTC. The branch now holds claude/release-v0 at 4c45b8e42; RELEASE-V0-GATHER-3 (or the coordinator) may merge it at 812979b3a.
 ## Result
+
+Read c42e3c794 whole (6 files, docs only), every claim checked at its source. **One blocker, fixed; one minor, fixed; no blocker open.**
+
+* **B1 (fixed, 812979b3a).** admission.md §2026-12-08's table gave the WebSocket "its own key" under `compose.yml` (docker and rootless podman). True at the branch's base 77ee2a51e; false on claude/release-v0 since RELEASE-V0-GATHER-2 merged WS-NGINX-443 (30a70d337): nginx tunnels the WebSocket on 443, so the server keys every WebSocket reader on nginx's address (`websocket.rs` `listener.accept()` peer; deploy/README.md §The WebSocket on 443, *One address behind nginx*, already says so). Merged as written, the release would carry two contradicting pages. Fixed: claude/release-v0 merged into the branch, the column corrected, the PROXY protocol named as the WebSocket's code fix (not built), the verdict saying the internet deployment's WebSocket is one key whatever the runtime, a dated correction line.
+* **m1 (fixed, same commit).** The podman-compose quote ("docker-compose will create default network…") is a comment inside the `DEFAULT_NET_BEHAVIOR_COMPAT` branch (podman_compose.py v1.6.0 l. 2695-2701); the conclusion holds by l. 2687-2689 and 2703-2704, now quoted instead.
+* **Verified, as written:** `Origins::SameHost` compares the Origin's host with `:authority`/`Host`, case and port ignored (origin.rs); server-start.sh mints `-days 10`, SAN `DNS:localhost,IP:127.0.0.1`; nginx `server_name _;`, plain `listen ${HTTP_LISTEN}`, `/wt/dev-transport.json` with no CORS header, so the hash is read same-origin after rebinding, as the trace needs; `client_of` /64, crowded at half (Retry from 32). Sources verbatim: podman-run(1) (docs.podman.io latest, the second of two near-identical passages), WICG LNA §5.2, Chrome blog (Published June 9, 2025; the 2025-09-29 update). The blink-dev intent: chromestatus feature 5126430912544768, summary identical, ship stage desktop and Android 147, its thread's message id dated 2026-02-19; chromestatus still reads "Proposed", consistent with "an intent's estimate".
+* **Verdicts agreed:** m1 document, fix deferred to the access question; m2 document. The lab host uses `compose.host.yml` (lab/host/deploy.sh l. 13), unaffected on both carriers.
+* **n1.** The author's owner text says "V0's own hosts are affected by neither": true of the two questions; the internet deployment's WebSocket readers share one key behind nginx, a separate limit already documented.
+* **Fixtures and limits:** sources and code read only; nothing run against a server, no podman, no rebinding. **Gate:** `scripts/gate.sh --quick --no-browser` on 812979b3a stops at its prerequisites (no WASM client build in this container; log beside this file), as the author's did; docs steps by hand: `check_links.py` 0 unresolved, `comment_budget.sh` ok. Docs only.
+
+**For the owner, in plain words.** The two front-door notes are right, and their decisions (write them down, build nothing for V0) stand. One table was written before the release started sending the WebSocket through nginx on port 443; since then every WebSocket reader of the internet deployment looks like one address to the server, which the deploy guide already says. The table now says so too, and the branch carries the release's latest state, so it can be merged without contradicting it.
