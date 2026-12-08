@@ -73,12 +73,15 @@ replaces, in every file it commits and every file's path: the five identifying v
 (`LAB_PUBLIC_ADDR`, `LAB_PRIVATE_ADDR` by `<addr>`; `LAB_NAME` and its parent domains down to two labels by `<name>`;
 `LAB_PROVIDER`, `LAB_KERNEL_FLAVOUR` by `<provider>`), and what the machine calls itself (its hostname and FQDN, the search
 and domain lines of `/etc/resolv.conf`, by `<host>`; each address of `hostname -I` by `<addr>`); an empty value and
-`localhost` skipped. A name is matched case-insensitively anywhere, so a short provider spelling also masks words that
+`localhost` skipped. Each of those addresses is hidden also as reverse-DNS names spell it (`dig -x`, `getent hosts`,
+`traceroute`, `ss -r`): reversed under `in-addr.arpa` or `ip6.arpa`, and an IPv4 one dashed (`ip-a-b-c-d`); these are names,
+so a dashed address also masks a longer number that contains it (safe). A name is matched case-insensitively anywhere, so a short provider spelling also masks words that
 contain it (safe, but the owner spells it as the kernel and DMI do); an address is matched whole, so `10.0.0.5` leaves
 `10.0.0.50` alone. Then a second pass reads every path and text again and, if it finds one of those values, the prefix
 `github_pat_`, `-----BEGIN` (which opens the deploy key's private file), or a global IPv4 or IPv6 address (Python's `ipaddress` `is_global`: loopback,
-private, link-local `169.254/16`, shared `100.64/10`, `0.0.0.0` and the documentation ranges pass; four-part version strings
-and octets over 255 are not addresses), the whole result is withheld: `{"scrubbed": false, "why": ...}`, naming the kind,
+private, link-local `169.254/16`, shared `100.64/10`, `0.0.0.0` and the documentation ranges pass; octets over 255 are not
+addresses, but a four-part version string with every part under 256, such as `2.40.3.1`, reads as one and withholds its
+result if global: it fails closed, so expect a false refusal), the whole result is withheld: `{"scrubbed": false, "why": ...}`, naming the kind,
 never the value. The address forms and `is_global` are `lab/net-client/scrub.py`'s, reused. A job script reports measurements, never
 configuration files, never the hypervisor, DMI strings, the CPU's model or an interface's name or driver (on a cloud image
 each can name the cloud, **theory**).
@@ -134,8 +137,10 @@ The repository is public; anyone may read the jobs branch and the results.
 ## 5 · The image and the first jobs
 
 The host cannot build: the deploy images need more than 1 GB (**theory**: the Rust build alone). A workflow,
-`.github/workflows/image.yml`, on push to `claude/release-v0` and by hand (by hand only once the file is on the default
-branch, **theory**: GitHub's rule for `workflow_dispatch`, not opened here), runs on `ubuntu-24.04` what the gate's deploy job
+`.github/workflows/image.yml`, on push to `claude/release-v0` and by hand: "the 'Run workflow' button will be present if the
+workflow file exists on the default branch. Once a workflow has run at least once, you can dispatch it against any branch or
+tag via the GitHub API or GitHub CLI" (*Events that trigger workflows*), so after its first push run `gh` dispatches it
+before it reaches `main`. It runs on `ubuntu-24.04` what the gate's deploy job
 runs before its build, `actions/setup-node` at 22.22.0 and `bash client/decode/wasm/fetch_xxh3.sh` with `COMPOSE_BAKE: "false"`, then
 `docker compose -f deploy/compose.yml build`, and pushes `wt-pacs-server` and `wt-pacs-web` to the repository's container
 registry, tagged with the commit, public. `packages: write` is granted to that job alone; both workflows today hold
@@ -174,7 +179,11 @@ series stay small (**theory**; `kernel.sh` reports memory, `health.sh` the conta
 **On GitHub.** Nothing before the host: the branch `lab-host/results` exists (an orphan holding a README, 2026-12-08), and
 `main`'s ruleset is active (§4). During step 4 the block prints the key's public line and waits: in wt-pacs, *Settings →
 Deploy keys → Add deploy key*, title `lab-host`, that line, *Allow write access* ticked; then Enter. The registry packages
-are made public after the image workflow's first push.
+are made public after the image workflow's first push: "When you first publish a package that is scoped to your personal
+account, the default visibility is private" (*Configuring a package's access control and visibility*). The workflow's
+push links them to wt-pacs, unless one was pushed by hand before: "the `GITHUB_TOKEN` will not have permission to push
+the package if you have previously pushed a package to the same namespace, but have not connected the package to the
+repository" (*Working with the Container registry*); such a package is connected to wt-pacs first (not checked here).
 
 **On the host**, a fresh Ubuntu 24.04: the block saved as a file, its first lines filled in, and run as `sudo bash setup.sh`
 (pasted into a terminal without bracketed paste, step 4's `read` would take the next pasted line as its Enter: the fix's
@@ -292,7 +301,8 @@ The host's uplink, about 50 Mbit/s (the provider's stated cap, measured 44–49 
 made through it; its one vCPU bounds the server's CPU-heavy cells (a fill's pacing, many sessions). One host, one region,
 one provider's network: a measurement through it speaks for that path. The runner is tested by `lab/host/runner_test.py` (in
 the gate) against a local git repository standing for wt-pacs (`main`, `lab-host/jobs`, an orphan `lab-host/results`) and the
-host's two clones of it, stub job scripts and made-up host values, with every check mutated; nothing has run on a host, under
+host's two clones of it, stub job scripts and made-up host values, with every check and every claim of §2 mutated but `--kill-after` (a test of it
+waits 30 s); nothing has run on a host, under
 systemd, or against GitHub: the pin, the deploy key's push and outbound SSH from the provider's network are **theory** until
 the setup runs. Open: whether 1 GB runs the two servers with the release's series (§5).
 
@@ -310,6 +320,8 @@ the setup runs. Open: whether 1 GB runs the two servers with the release's serie
 | The self-hosted warning cited from *Security hardening for GitHub Actions* | The page moved: *Secure use reference*. |
 | The runner `lab/host/runner.sh`, installed as a copy in `/usr/local/bin` (§1, §6; the build, 2026-12-08) | `lab/host/runner.py`, run from a worktree pinned at the owner's commit: the same guarantee (no job moves it) and the scrub's shared module beside it, with no install step. |
 | The deploy key "merges a pull request: not by the API" (§4) | It merges by pushing to the base branch, as a collaborator can (the fix's review); it matters again since 2026-12-08, the key being on wt-pacs (§4). |
-| The second pass's IPv4 rule, a list of private and documentation ranges (§3) | `is_global`, which also passes `0.0.0.0`, `169.254/16` and `100.64/10`, and reads no version string as an address (the fix's review, n3). |
+| The second pass's IPv4 rule, a list of private and documentation ranges (§3) | `is_global`, which also passes `0.0.0.0`, `169.254/16` and `100.64/10`. It reads a four-part version string with every part under 256 as an address, and withholds the result if global (corrected 2026-12-08, the build's review, m3; it read "no version string"). |
+| An address is hidden in its dotted forms (§3) | Also dashed and reversed, as reverse-DNS names spell it: the dashed form passed both passes (the build's review, M1; fixed 2026-12-08). |
+| `workflow_dispatch` only once the file is on the default branch, **theory** (§5) | The button only; the API and `gh` dispatch it on any branch once it has run (*Events that trigger workflows*, read 2026-12-08). |
 | `read -rs TOKEN` in a pasted block (§6) | `read -rsp`, the block run as a file (the fix's review, m1). |
 | A fine-grained token on a second repository, `wt-pacs-lab`, alone; results on its default branch; "whoever holds the host cannot write wt-pacs at all" (§1, §2, §4, §6) | A write deploy key on wt-pacs born on the host, results on wt-pacs's `lab-host/results` (the owner, 2026-12-08 15:10 UTC). The token's steps, file and check are gone; the key reaches every branch of wt-pacs no ruleset protects (§4). |
