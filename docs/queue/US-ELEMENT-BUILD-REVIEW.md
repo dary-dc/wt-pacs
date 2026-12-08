@@ -2,13 +2,15 @@
 
 state: started
 started: 2026-12-08 23:45 UTC
-heartbeat: 2026-12-08 23:38 UTC
+heartbeat: 2026-12-08 23:42 UTC
 by: YaDDPVBQ
 outputs: this file
 
 ## Resume
-Claimed. Next: a fresh clone of claude/us-element-play at 9015766b7; the gate; the switch-off byte check against its
-base 56d5d12ec (claude/release-v0 4c07d34da); the harness (lab/element/paths/) read for both arms alike.
-Running (since 23:47): a fresh clone at /home/user/fresh, its setup (ingest/tools.sh, wasm-pack, openjph) and `scripts/gate.sh --quick`.
-Read so far: the diff 56d5d12ec..9015766b7 of the product files; the switch-off paths are guarded. Found: every --lossy series'
-metadata gains `sequenceHeader`; `--grey8 420` lossless now writes BT.709 (the committed grey420 golden predates it).
+Done so far: the switch-off byte check (measured, below); the harness read against us-element.md 7.4 at 130618eaf.
+Running: `scripts/gate.sh --quick` on the fresh clone /home/user/fresh at 9015766b7 (PYTHON a venv with ingest/requirements.txt,
+meson and ninja from pip for ingest/tools.sh; fetch_xxh3.sh and fetch_openjph.sh run).
+Found, a blocker (B1): E's MediaSource, its sourceopen and its init segment are made at the view worker's start, before the
+connect that starts measure 1, where the protocol puts them inside; our decoder is made inside. Fix drafted (the source made
+at the connect), not pushed: view-worker.js, element.js. Next: the gate's result; the fix on claude/us-element-play with
+rules.mjs green and an interleaved E-arm first-picture run, tip against fix, on rules.mjs's synthetic ramp.
