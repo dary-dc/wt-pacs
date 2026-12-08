@@ -264,7 +264,9 @@ async function visit(arm, S) {
       row.m1.push(await movement(page, `m1 ${to}`, [to], 0));
       await movement(page, "back to the end", [n - 1], QUIET_MS);
     }
+    const held = arm.startsWith("D") ? await armStats(page) : null;
     row.m2 = await movement(page, "m2", back, READ_MS);
+    if (held) row.m2.arm = [held, await armStats(page)];
     await movement(page, "walk", forth, READ_MS);
     await sleep(QUIET_MS);
     row.m3 = await movement(page, "m3", back, FAST_MS);

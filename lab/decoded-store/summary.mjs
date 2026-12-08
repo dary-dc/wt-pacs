@@ -46,6 +46,7 @@ export function cells(r) {
   out["m3 stalled"] = sum(stalled(r.m3).map((s) => s.total));
   Object.assign(out, { "m6 decodes": r.m6?.decodes, "m6 reads": r.m6?.storeReads, "m6 renderer s": r.m6?.cpu.renderer, "m6 gpu s": r.m6?.cpu.gpu,
     "m6 stalled": r.m6?.stalledMs, "m6 passes": r.m6?.passes, "rss m3 MiB": r.m3?.procs.renderer.rssMiB, "rss m6 MiB": r.m6?.procs.renderer.rssMiB });
+  if (r.m2?.arm) out["m2 let go unwritten"] = r.m2.arm[1].letGoUnwritten - r.m2.arm[0].letGoUnwritten;
   if (r.arm1) Object.assign(out, { "let go unwritten": r.arm1.letGoUnwritten, "MB written": r.arm1.bytesWritten / 1e6, "writer busy": r.arm1.writerBusy });
   return out;
 }

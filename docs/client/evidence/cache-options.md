@@ -543,6 +543,12 @@ stopped mid-round 1 at the owner's word, so its rows after round 0 are dropped a
 16 is C 164 ms against C′ 131; at G = 8 the step to 20 is C 597 against C′ 535. The table gives the medians of all
 three rounds (`summary.mjs`); the kept rounds alone move no row's order.
 
+*Corrected 2026-12-09 (DECODED-STORE-ARMS-REVIEW)*: `summary.mjs` judges the A/A on movements 1–5's raw waits only, and
+counts a pair both under 50 ms as within; §8.6 reads "every cell". On every timed cell, movement 6's stalled time and
+the (i) waits included, only G = 8's round 0 holds: movement 6's stalled time differs between C and C′ by 11–69 % at
+G = 1 in rounds 0–1 and at G = 8 in rounds 1–2 (C 163 against C′ 276 ms the widest). Which cells the A/A judges, and the
+50 ms floor, is owed as a dated amendment to §8.6 before any phone row.
+
 | cell (ms unless named; median of rounds 0–2) | G | C | C′ | M | D1 | D3 | DW |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | (5) fill: first picture | 1 | 1385 | 1441 | 1381 | 1403 | 1376 | 1440 |
@@ -575,7 +581,7 @@ every arm of movement 6. Raw rows: `lab/decoded-store/rows/cloud-2026-12-07.json
 movement in both G after the routing fix, the A/A held in two rounds of three, and the counters the rule needs (the
 wait less its queue and decode excess, decodes in flight, frames let go unwritten) are recorded. As §8.6 predicted,
 M does no decode or read in movement 6 and costs a fill six times longer and 460–540 MiB more renderer memory here (the series
-whole at 1 GiB); D1 and D3 cut a reopen's first picture by about half (DW by under a tenth) (reads of a warm page cache, the cloud's best case)
+whole at 1 GiB); D1 and D3 cut a reopen's first picture by about half (DW by 8–12 %) (reads of a warm page cache, the cloud's best case)
 and the steady state's renderer CPU by about two thirds; one reader at a time (D1) stalls a fast scroll back by 1.8–1.9 s
 where C stalls none, D3 by 0.6–1.2 s, and DW not at all. The rule is not applied: it is the phone's.
 
