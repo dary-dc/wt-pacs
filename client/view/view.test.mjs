@@ -136,6 +136,14 @@ test("a downloader dialled before the view is the one joined", async () => {
   assert.equal(connect.port, dialled.port);
 });
 
+/** A dialling link that cannot start is refused by name before any downloader is made: an unknown codec, a group with no frame count. */
+test("a dial that cannot start is refused before a downloader exists", () => {
+  made.length = 0;
+  assert.throws(() => View.dial("https://x.invalid/id/61", "", { decoder: { codec: "nope" } }), /unknown codec "nope"/);
+  assert.throws(() => View.dial("https://x.invalid/id/61", "", { groupLength: 8 }), /groupLength 8 needs .* frameCount/);
+  assert.equal(made.length, 0);
+});
+
 /** The worker booted before the metadata is the one started, not a second. */
 test("the booted view worker is the one started", () => {
   made.length = 0;

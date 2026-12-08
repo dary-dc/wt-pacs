@@ -13,7 +13,7 @@ const frame = (i, bits = 16) => ({
 });
 
 /** A controller on a series of `frames`, its paints and the client's calls recorded; `held` frames already here; `wants`, the misses the store sends its downloader. */
-function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, lossy, level, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] }, retryMs } = {}) {
+function rig({ frames = 4, held = [], fillMode = true, keepAhead, budget, wants, paint, lossy, level, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] }, retryMs } = {}) {
   const painted = [];
   const calls = [];
   const events = [];
@@ -24,6 +24,7 @@ function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, los
     emit: (type, e) => events.push([type, e]),
     paint: paint ?? ((f, display) => (painted.push({ f, display }), { uploaded: painted.at(-2)?.f !== f })),
     budget,
+    keepAhead,
     retryMs,
   });
   c.client = {
@@ -579,9 +580,9 @@ test("leaving the slice keeps the re-ask of a lost exact ask", async () => {
 });
 
 /** An optimal-quality rig on a series of `frames` the reader walks; each step's misses delivered as the downloader would, whole groups of `g`. */
-function walkRig({ frames = 24, budget = 4, g = 1, retryMs } = {}) {
+function walkRig({ frames = 24, budget = 4, g = 1, keepAhead, retryMs } = {}) {
   const wants = [];
-  const r = optimalRig(undefined, { frames, budget, held: [], lossy: { q: 8, g, depth: 10 }, wants, retryMs });
+  const r = optimalRig(undefined, { frames, budget, held: [], lossy: { q: 8, g, depth: 10 }, wants, keepAhead, retryMs });
   r.wants = wants;
   const deliver = () => {
     const groups = new Set(r.c.store.asked.map((i) => i - (i % g)));
@@ -671,6 +672,18 @@ test("two exact slices side by side are each asked again, nearest first", async 
   await r.walk(2, 0);
   assert.deepEqual(r.exactAsks, [1, 2, 2, 1]);
   for (const i of [1, 2]) assert.deepEqual(r.shownAt(i).filter((q, k, a) => q !== a[k - 1]), ["optimal", "asking", "lossless"]);
+});
+
+/** Keeping ahead in groups, whose order starts at the group's first frame, the slice under the hand is still asked first of its group's exact slices. */
+test("keeping ahead in groups, the slice under the hand is asked before an earlier exact slice of its group", async () => {
+  const r = walkRig({ g: 4, budget: 8, keepAhead: true });
+  await r.step(1);
+  await r.c.showExact();
+  await r.step(2);
+  await r.c.showExact();
+  await r.walk(2, 12);
+  await r.step(2);
+  assert.deepEqual(r.exactAsks.slice(0, 3), [1, 2, 2]);
 });
 
 /** `p`, or a failure naming `what` after 500 ms. */
