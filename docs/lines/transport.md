@@ -89,8 +89,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   GitHub's machines, the first jobs deploy, health and a read of the kernel's transport settings. Reviewed 2026-12-07
   (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-REVIEW.md`): two blockers. Fixed the same day
   (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-FIX.md`): the host's token writes the results repository alone, the kernel report names
-  no cloud, the setup block rewritten from a fresh host. Owed: the fix's review, then the build; the owner's setup after
-  that.
+  no cloud, the setup block rewritten from a fresh host. Its review (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-FIX-REVIEW.md`, 2026-12-08) found both closed against
+  GitHub's sources, no blocker; one minor point (the token prompt in a pasted block) and five nits go to the build. Owed: the
+  build; the owner's setup after that.
   Unblocks the host column of §Open (T1, T6, T7, T8, T11), within its 50 Mbit/s uplink.
 * **The exact frame's path, A against C** (T5): C built for a fair race, then the race; theory and the protocol are the
   page above.
