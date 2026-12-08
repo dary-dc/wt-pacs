@@ -1,7 +1,7 @@
 # The view's decision, December 2026: ultrasound and DBT
 
 Written 2026-12-08 from 20:30 UTC by row VIEW-DECISION-PAGE, while sitting 2 runs; updated at each of its pushes until it ends.
-Labels: **measured** (a phone row or a headless row), **derived** (computed here or by a reader from measured rows), **theory**,
+Last updated with cell M (20:50 UTC). Labels: **measured** (a phone row or a headless row), **derived** (computed here or by a reader from measured rows), **theory**,
 **source**. A verdict is given only where a pre-registered rule decides it; everything else is named open. Every number is
 re-read from the rows named beside it.
 
@@ -9,7 +9,7 @@ re-read from the rows named beside it.
 laptop serving the pages over `adb reverse` (no cell timed the network), the home Wi-Fi carrying only adb in cells 1–3. Screen
 brightness manual at 1 throughout (cooler than real use; both arms share it). Cells 1–2 on battery; 4, 5, 6, P, F on the
 laptop's USB charge, DND, power saving off. Battery 30.8–38.6 °C over the cells (F reached 38.6 °C; heat voided M's first start).
-DBT: one volume, `dbts_b1` (50 slices, Q 8). Ultrasound: three clips `uscine_crc1`–`3` (552 × 421, 21–28 frames), cells 5, P and F
+DBT: one volume, `dbts_b1` (50 slices, Q 8). Ultrasound: three clips `uscine_crc1`–`3` (552 × 421, 21–28 frames), cells 5, P, F and M
 on `uscine_crc1` alone; cell 6 on synthetic 552 × 420 clips. No breast cine, no second phone, no Apple device, no energy reading.
 Rows: `docs/phone-rows/raw/2026-12-08/` on this branch; conditions in `docs/queue/PHONE-ROUND-SITTING-1.md` and `-2.md`.
 
@@ -56,25 +56,30 @@ the price of A's player."
 | **6**, cell S (`cell-6-element-step/`) | is a step on the element exact, and how long (D) | plant PASS; 18 opens, 6 876 moves, 0 unread; T0 exact at G 1, 8, 16; TM 1 wrong at G 1, 2 at G 8 (each read the next frame), 0 at G 16; callback median 26.7–28.6 ms, p90 78–127 ms; 77–91 % of moves past 1.3 periods (60 Hz) | T0 frame-exact; TM not at G 1 and G 8 (3 of 6 876, under the 1 % void line). For D (derived): the median seek fits a 31.25 ms frame period, the p90 is 2.5–4 periods, so D's play would miss frames |
 | **P**, the element over three loops (`sitting-2/cell-P/run/summary.json`) | does the player run in hardware without dropped frames | drop plant PASS (5 of 66); E420: hardware 10 of 10, 0 dropped in 1 of 10 opens, 1–2 in the others; E400: 0 dropped in 0 of 10 (1–2 each); no stall (loops 1 999–2 049 ms against 2 219) | **not without dropped frames** (needs 9 of 10 at 0), either form. E400's opens are labelled hardware by the log rule, but their threads show dav1d in the renderer and no MediaCodec thread (derived): a reader defect, E400 likely played in software |
 | **F**, the first picture, E against W (`sitting-2/cell-F/`) | who paints first | delay plant moved E − W by 123.5 ms (PASS); 10 rounds: E 99.7 ms, W 100.0 ms; E − W +14.3 ms (−16.1 to +97.5) against an A/A spread of 50.6 | **a tie** |
-| **M**, CPU and PSS over 90 s, E, W and S | W against the player in cost (§5.5's second clause) | running (two void starts, heat and a hidden tab, not counted) | open: *pending sitting 2* |
+| **M**, CPU and PSS over 90 s, E, W and S (`sitting-2/cell-M/run/summary.json`) | W against the player in cost (§5.5's second clause) | idle check PASS; 3 rounds, 18 opens at 32.5–33.4 °C, every run ran. Paired within rounds, ms a frame (A/A spread): E − W renderer −3.44 (0.19), GPU process −2.03 (0.61), total −5.56 (0.82); S − W renderer −0.05 (0.07, a tie), GPU −4.12 (0.11), total −4.14 (0.21); S − E total +1.23 (0.82). PSS peak median E 34.2, S 83.7, W 101.9 MiB. E: hardware, 2–5 dropped a run, 2 785 shown against W's and S's 2 880, 0 late; W 0–1 late; the codec service reads 0 on every arm | **the player costs less than W, beyond the spread, in CPU and memory**: §5.5's cost clause fires ("then A, with the owner's word on Amendment 13"). On CPU a frame the order is E, then S (+1.2 ms), then W (+5.6 ms) |
 | **GPU**, WebGPU on a 10-bit hardware frame | the DBT drawn path's depth | not started | open: *pending sitting 2* |
 
 ### Where the rules stand tonight
 
-* **A is not chosen by protocols A and B**: W is exact and on time (cell 4), and the player is not without dropped frames (P). The
-  first clause of the switch fails on both of its halves.
+* **Protocols A and B do not choose A**: W is exact and on time (cell 4), and the player is not without dropped frames (P).
+* **The cost clause does choose A** (cell M against cell 5's W): on `uscine_crc1` the player costs the phone 5.6 ms less CPU a frame
+  than W and about a third of its memory peak, beyond the A/A spread. The rule's own words make it **A, with the owner's word on
+  Amendment 13** (an exact frame asked during play is shown as the compressed view until paused).
+* **The incumbent is cheaper than W too** (cells 5 and M agree: S − W −4.1 ms a frame in M, software 5.0 against 12.2–18.1 ms in
+  cell 5), and within 1.2 ms a frame of the player. §5.5 did not foresee this: it compared W only with the player. On this phone W
+  is the costliest of the three on CPU and memory; its remaining case is what nothing here read (energy, the codec service's CPU,
+  which reads 0 on every arm and may be a reader gap).
 * **D is against the phone's numbers** (derived from cell 6): a seek's p90 runs 2.5–4 periods.
-* **The cost clause waits on M.** What is new and was not foreseen: on this clip **the incumbent software path costs the phone less
-  CPU than W** (5.0 against 12.2–18.1 ms a frame), the decode moving into Chrome's GPU process and growing there; memory ties. So the
-  question tonight is not only W against A but **W against the incumbent**: W's case on this phone is no longer CPU, only what cell 5
-  did not read (energy, the codec service's own CPU, which reads about 0 and may be a reader gap) and the other clips.
-* **Verdict: none yet.** W against A: provisional W, as before, now with protocol A's evidence. W against the incumbent: open, the
-  evidence so far favouring the incumbent on CPU for one clip.
+* **Verdict, with its scope** (one S23, one clip for cost, three for exactness, brightness 1, on charger): **W is not the ultrasound
+  view on this evidence.** Between the player (A) and today's software path, the pre-registered rule names A, conditional on the
+  owner's word on Amendment 13; the player also drops 2–5 frames in 90 s (1–2 in three loops), and the incumbent keeps Amendment 13
+  whole for 1.2 ms a frame more. Which of those matters more is the owner's; the rows do not decide it. Provisional until cell 5
+  runs on `uscine_crc2` and `-3`.
 
 ### Open, and what decides each
 
-* W against the player in cost: cell M (sitting 2, running).
-* W against the incumbent on other clips: cell 5 on `uscine_crc2` and `-3` (sitting 3, not scheduled).
+* The player against the incumbent, both kept on the table: the owner's word on Amendment 13 against 1.2 ms a frame and the player's dropped frames.
+* The order on other clips: cell 5 on `uscine_crc2` and `-3` (sitting 3, not scheduled).
 * Whether the codec service's CPU is read at all: a check of the reader's process match on the phone (in no protocol yet).
 * E400's path: fix the log attribution (threads against the log line), then re-read P's E400 opens.
 * Colour and range on the phone (C1–C3; option (d) waits on C3): sitting 3.
@@ -155,12 +160,13 @@ decided at G 8 yet.
 ## For the owner, in plain words
 
 **Ultrasound.** Today the phone showed that asking its video chip for frames through our own code (W) gives exactly the right
-picture, on time, on three real clips: the first thing that could have sent us to the browser's player did not. The player uses
-the chip for the grey-with-colour form but drops one or two frames in nine plays of ten, and it seems to decode our monochrome form
-in software. Both show the first picture equally fast. One finding was not expected: on the one clip measured, today's software
-decode costs the phone about 5 ms of processor a frame, and the chip's path 12–18 ms, because its frames pass extra steps inside the
-browser. So the open question is now also W against what we do today, not only W against the player. The cell comparing the player's
-cost is running; two clips are owed.
+picture, on time, on three real clips. But on the clip measured for cost, that path is the most expensive of the three: the
+browser's own player uses about 5.6 ms less processor a frame and a third of the memory, and today's software decode is close to
+the player (1.2 ms a frame more). The rule written beforehand says: then the player, if you accept its condition, which is that a
+frame you asked exact is shown as the compressed view while the clip plays and becomes exact only when paused. The player also drops
+one or two frames a few times in each 90 seconds. So the choice the evidence leaves you is between the player (cheapest, that
+condition, a few dropped frames) and what we do today (everything exact, a little more processor); the chip through our own code is
+out on this phone unless energy says otherwise. Two more clips are owed before this is more than one clip's answer.
 
 **DBT.** At one slice at a time, the phone's chip decodes a full slice in about 17 ms against 111 ms in software, draws it faster, and
 keeps far more grey levels in a narrow window (64 of 64 against 18). With three decoders filling at once it is about twice as fast,
