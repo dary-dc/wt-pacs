@@ -449,8 +449,7 @@ decoded **none** (10 predicted). The owner's reading, to verify: this is the pla
 ### 4.3 The owner's reading, against the sources
 
 **Holds, with one correction.** Every `currentTime` set flushes the decoder and every decoded frame (§3) and then refills the
-read-ahead playback wants: in Chromium always (5 past the target, 4 of them kept by the renderer, 2 in the stream, one of those
-the target's neighbour counted twice above: 3 + 2), in Firefox once the element has played (10, §4.2). The next step's flush throws
+read-ahead playback wants: in Chromium always (5 past the target: 3 held by the renderer beside the target, 2 in the decoder stream), in Firefox once the element has played (10, §4.2). The next step's flush throws
 all of it away, even when the frame asked next is among them. The correction: a paused element that has never played does no
 read-ahead in Firefox, so the work thrown away there is the decode from the key frame alone.
 
