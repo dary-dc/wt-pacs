@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-08 14:29 UTC
-heartbeat: 2026-12-08 14:27 UTC
+heartbeat: 2026-12-08 14:31 UTC
 by: hLUpfn7c
 outputs: docs/phone-rows/run-card-2026-12.md on claude/work-ledger (pending)
 ## Resume
@@ -9,4 +9,9 @@ Pins (each cell at its reviewed commit): claude/us-element fb73ee025 (P, F, M, c
 attribution and its fix; the tip, docs only after b8a1693ea); claude/hardware-table bff4f67a0 (G 8; 10c6ac087's energy fix is under
 review, left out); claude/window-size-trade 72819d6cd (cell 11 and the sliding arm). Left out: DECODED-STORE-ARMS (started, stalled),
 the energy cell (HW-ENERGY-PROTOCOL-FIX-REVIEW started, not done).
-Next: dry runs at the pins in /tmp/claude-0/pc (worktrees; setup.sh builds coders and dbts_b1 there), then the card rewritten.
+Card drafted on claude/work-ledger (sittings table, sitting 2's order, new cells P, F, M, 2 at G 8, GPU, 12; C1-C3's commands
+replaced; Before sitting 2). Colour cells' attribution re-run at fb73ee025: 89 of 89 loads (5, 56, 28) as expected.json, planted
+lines none, range_cost_summary identical with the decoders file present.
+Next: dry runs at the pins: phone.sh dry, hwclip.sh dry (us-element fb73ee025); make_dbt_units --slices 12 + hwdbt.test.mjs
+--rounds 2 (hardware-table bff4f67a0); gpu_depth.sh dry; window-size sliding ARMS=S-transfer,S-transfer,S-shared (72819d6cd);
+rows to docs/phone-rows/raw/card-complete-2026-12-08/; then the card's Checked-here section and the owner's paragraph.

@@ -17,6 +17,40 @@ read through `adb` and refuses a tie (Android likely hides that CPU from Chrome)
 (their first script needs `numpy` and `pydicom`); the day-before block checks its tools and stops at its first failure; cell 3's
 round counter no longer overwrites `R`; cell 9's path samples and cell 11's time corrected.
 
+*Completed 2026-12-08, before sitting 2* (PHONE-CARD-COMPLETE): the cells built on 12-07 and reviewed with no blocker open are
+folded in at their reviewed commits: protocol B's cells P, F and M; the software arm of cells C and M; the DBT view at G 8; the
+WebGPU depth probe; the colour cells' decoder named per load (their hand-kept device log replaced); the window's sliding arm. The
+sittings are recounted (§The sittings). Two cells are left out and named (§Not in this round). Cells 1–4 and 6, sitting 1's, are
+unchanged: sitting 1 runs them at the commits the table gave before this completion.
+
+## The sittings
+
+| sitting | cells, in order | time with rests | state |
+| --- | --- | --- | --- |
+| 1 (12-08, afternoon) | 1, 2 at G 1, 3, 4, 6, at the commits of §What runs (`85e4ea1d8`, `f0a48b5ff`, `bbcc5f7c5`) | about 1 h 50 min (*derived*: the table's 1–4 and 6 with their rests) | running (`docs/queue/PHONE-ROUND-SITTING-1.md`); no cell to repeat yet |
+| 2 (12-08, evening) | **5** on `uscine_crc1` with the software arm; **P, F, M**; **2 at G 8**; **GPU** (WebGPU); C3 if it fits | about 2 h 30 min to 2 h 50 min (*derived*, below) | from this card |
+| 3 | 5 on `uscine_crc2` and `uscine_crc3`; C1–C3 (C3 if sitting 2 did not reach it) | about 2 h (*derived*: 60 + 35 min and two rests) | not scheduled |
+| 4 | 7; 8; 9–10; 11; 12, the sliding arm, right after 11 | about 3 h 15 min (*derived*: 40 + 30–60 + 20 + 35–50 + 8 min and four rests) | not scheduled |
+
+**Sitting 2, in order** (the owner's order, Amendment 27: what decides the ultrasound view first, then the DBT view at G 8, then
+what fits). Each line's time is its cell's own, as the table below labels it; the sum is *derived*.
+
+| step | cell | phone state | time |
+| --- | --- | --- | --- |
+| a | re-pin the worktrees, units for G 8 (§Before sitting 2; the laptop only, while the phone cools from sitting 1) | — | — |
+| b | 5, cell C on `uscine_crc1`: copy, frame and the software arm, 3 rounds | charger, DND, power saving off | 30 min |
+| | rest | | 10 min |
+| c | P, then F, then M (M with the software arm S) | same | 4 + 6 + 30 min |
+| | rest, then the charger off, 5 min idle on battery, ≤ 33 °C | | 15 min |
+| d | 2 at G 8 alone (`&g=8`), 8 rounds | battery, 5 min idle | 15–30 min |
+| | rest, charger on | | 10 min |
+| e | GPU, the WebGPU depth probe: the planted run, 2 rounds | charger, DND | ~10 min |
+| f | only if 15 min are left: C3, the 10-bit limited form's cost (its forms made on the laptop in step a) | charger, DND | ~10 min |
+
+That is 95–110 min of cells and 35 min of rests; with the re-pinning, the planted runs, the fresh starts and the Enter prompts,
+about 2 h 30 min to 2 h 50 min (*derived*). If the clock runs out, a step is left whole to the next sitting, never cut inside a
+cell: f first, then e. What sitting 2 leaves is the rows 3 and 4 above.
+
 ## What runs, in order
 
 The order keeps the setups together and the heat apart: the two cells that want the phone **on battery after five minutes
@@ -33,11 +67,11 @@ blocks, and wherever *rest* is written: ten minutes, screen off, until the batte
 | 3 | cold read (`docs/client/evidence/cache-options.md` §7.5) | `claude/cache-cold-read` `f0a48b5ff` | battery | 8443 reverse | ~10 min (*derived*: 6 rounds of a 48-frame write, a read in a new process, two `dd`) |
 | | charger on; rest | | | | 10 min |
 | 4 | protocol A, the clip through WebCodecs `prefer-hardware` (`docs/design/us-element.md` §5) | `claude/us-element` `bbcc5f7c5` | charger, DND, power saving off | 8791 reverse, 9223 forward | ≥ 7.4 min paced playback (*derived*: 8 rounds × 2 forms × 4 runs × 222 frames ÷ 32 fps) plus starts; ~15 min |
-| 5 | cell C, copies, CPU and memory (§5.1) | same | same | same | 54 min (18 a clip) |
+| 5 | cell C, copies, CPU and memory (§5.1), with the software arm (§5.1 *The software arm*) | `claude/us-element` `fb73ee025` | same | same | 30 min a clip, 90 min for three (*stated* §5.1; *was* 54 min, 18 a clip, before the software arm); one clip an invocation, `uscine_crc1` in sitting 2 |
 | | rest | | | | 10 min |
 | 6 | cell S, the element's steps and seeks (§6) | same | same | same | *not stated*: 21 opens of ~380 moves; ~30 min (*derived* from the dry run's 2 min for 3 opens, at a phone's slower start: an assumption) |
 | | rest | | | | 10 min |
-| C1 | colour against our painted frame (`element-colour-match.md` §1) | `claude/us-element` `bbcc5f7c5` | charger, DND | 8723 reverse; `_android` | *not stated*; ~10 min (*derived*: the cloud run's 19 loads a round × 2 rounds, at an assumed 10–15 s a load on the phone) |
+| C1 | colour against our painted frame (`element-colour-match.md` §1) | `claude/us-element` `fb73ee025` (*was* `bbcc5f7c5`: the decoder per load and its summary's fix since) | charger, DND | 8723 reverse; `_android` | *not stated*; ~10 min (*derived*: the cloud run's 19 loads a round × 2 rounds, at an assumed 10–15 s a load on the phone) |
 | C2 | the grey range, element and WebCodecs under each hint (§5.5) | same | same | same | *not stated*; ~15 min (*derived*: 42 loads a round × 2 rounds, assumed 10 s each) |
 | C3 | what the 10-bit limited form costs (§6.1) | same | same | same | *not stated*; ~10 min (*derived*: 8 cost loads and the ramp's a round × 4 rounds, assumed 15 s each) |
 | | rest | | | | 10 min |
@@ -46,9 +80,23 @@ blocks, and wherever *rest* is written: ten minutes, screen off, until the batte
 | | rest | | | | 10 min |
 | 9 | the first picture by link, Wi-Fi near (`preview-vs-preview.md` §13.6) | `claude/preview-vs-preview` `59bcc0998` | same, the phone by the router | 9222; 8765 reverse; UDP 4433–4435 | ~10 min (*derived*: 36 loads of ~15 s) |
 | 10 | the same, Wi-Fi far | same | the phone in the far room | same | ~10 min (*derived*) |
-| 11 | window size (`window-size.md` §4: W 8, 15, 30, 50, 63 and the A/A, G 1 and 8) | `claude/window-size-trade` `cdff6490a` | same | 9222; 8770–8771 reverse; UDP 4433, 4434, 4443, 4444 | ~35–50 min (*derived*: 4 rounds × 2 G × 6 arms = 48 visits at the headless dry run's 39–42 s, *measured* with the 15 s exit wait and the 5 s blank, plus the phone's slower decode, not known; *was* "48 visits of ~60 s", unsourced, and before it "~40 min (4 rounds)", W 63 left out) |
+| 11 | window size (`window-size.md` §4: W 8, 15, 30, 50, 63 and the A/A, G 1 and 8) | `claude/window-size-trade` `72819d6cd` (*was* `cdff6490a`: the sliding arm's counters since, the latency arms re-run) | same | 9222; 8770–8771 reverse; UDP 4433, 4434, 4443, 4444 | ~35–50 min (*derived*: 4 rounds × 2 G × 6 arms = 48 visits at the headless dry run's 39–42 s, *measured* with the 15 s exit wait and the 5 s blank, plus the phone's slower decode, not known; *was* "48 visits of ~60 s", unsourced, and before it "~40 min (4 rounds)", W 63 left out) |
+| 12 | the window's sliding arm (`window-size.md` §4: S-transfer twice, S-shared last) | `claude/window-size-trade` `72819d6cd` | same, after cell 11 | 9222; 8770–8771 reverse; UDP 4433, 4434 | 7–8 min (*measured* 439 and 518 s for the three visits headless; the phone's decode not known) |
 
-**Total**: about 6 h 30 min of the phone with the rests (*derived*), so **two sittings**: cells 1–6 (about 2 h 45 min), cells
+The cells added on 2026-12-08, run in sitting 2 (§The sittings):
+
+| # | cell | branch at | phone state | ports | phone time |
+| --- | --- | --- | --- | --- | --- |
+| P | the element's frames over three loops (`us-element.md` §6) | `claude/us-element` `fb73ee025` | charger, DND, power saving off | 8791 reverse, 9223 forward | ~4 min (*derived* by its build, at an assumed 5–8 s a fresh Chrome start) |
+| F | the first picture, element against W (§6) | same | same | same | ~6 min (*derived*, the same) |
+| M | 90 s of looping: CPU and PSS, E, W and S (§6, §5.1) | same | same | same | ~30 min (*stated* §5.1: 18 opens of 90 s; *was* 21) |
+| 2·G8 | the DBT view at G 8 on the hardware decoder (`hardware.md` §23.4) | `claude/hardware-table` `bff4f67a0` | battery, 5 min idle | 8765 reverse | 15–30 min (*derived*: §23.4's 30–60 min for both G, run here at G 8 alone) |
+| GPU | WebGPU's external texture on a 10-bit frame (`us-element.md` §2 item 3) | `claude/us-element` `fb73ee025` | charger, DND | 8791 reverse, 9223 forward | ~10 min (*theory* by its build: 2 min a round, 2 rounds and the planted run) |
+
+No two cells run at once, so no two bind a port together: cells 4, 5, P, F, M and GPU share 8791 and 9223 one after another; 1, 2
+and 9–10 share 8765 the same way.
+
+**Total, before this completion**: about 6 h 30 min of the phone with the rests (*derived*), so **two sittings**: cells 1–6 (about 2 h 45 min), cells
 C1–C3 and 7–11 (about 3 h 45 min; *was* "cells 7–11 (about 2 h 30 min)", before the colour cells and W 63). Cells 7, 8 and 11 bind
 the same UDP ports: one at a time, never at once.
 
@@ -58,15 +106,20 @@ the same UDP ports: one at a time, never at once.
   8 rounds, ~12 min): its session must reach the server over mobile data once Wi-Fi goes off, so the server needs a public
   UDP port: **a host**, the owner's question. Its dry run is green (rebind then cut reads `moved` then `died`).
 * **The survival cells** (`claude/device-round-mobile`, `docs/phone-rows/survival-device.md`): a host, a SIM with data.
-* **Protocol B's cells P, F and M** (the video element's open, frames and memory): the element probe they name
-  (`lab/element/phone.sh play|first`) is **not built**; `phone.sh` takes only `step` and `step-dry`.
-* **The decoded store** (`cache-options.md` §8.6): its arms (D, D3, DW, the M lever, decodes-in-flight telemetry) are not
-  built, and its cloud run comes first by its own protocol.
-* **The window's sliding arm** (S-transfer, S-shared, `window-size.md` §4) and its frames-decoded and frame-buffer
-  counters: not built. Cell 11 runs the latency arms and W 63's whole-series memory reading.
+* **The decoded store** (`cache-options.md` §8.6, `claude/cache-cold-read`): its arms D1, D3, DW and M are built
+  (`lab/decoded-store/`, `59da683ad`), but its cloud run stopped at round 1 on 12-07 18:45 and its review has not run
+  (DECODED-STORE-ARMS is `started`, DECODED-STORE-ARMS-REVIEW not begun), and as registered it is about 28 h of the phone, 144
+  visits (movements 1–5 alone about 3.6 h, by its README): not a sitting. Enters a card once reviewed, by a dated amendment
+  to §8.6 choosing its movements.
+* **The energy cell** (`hardware.md` §24, `claude/hardware-table` `10c6ac087`): its reader's fix is under review
+  (HW-ENERGY-PROTOCOL-FIX-REVIEW `started` 12-07, stopped mid-review with no blocker found so far). Enters a card once that
+  review is done with no blocker open; it wants the phone on battery for its whole length.
 
-(*Was*, a fifth item: "The colour cells [...] runnable, times not stated; as built they log no decoder name, which their text
-asks. Optional at the end of sitting 2." They are cells C1–C3 now: the element's grey form (d) waits on C3.)
+(*Was*, until 2026-12-08: protocol B's cells P, F and M "not built" and the window's sliding arm "not built"; both are built
+and reviewed now, cells P, F, M and 12. *Was*, before that, a fifth item: "The colour cells [...] runnable, times not stated; as
+built they log no decoder name, which their text asks. Optional at the end of sitting 2." They are cells C1–C3, each load's
+decoder named since 2026-12-07: the element's grey form (d) waits on C3.)
+
 
 ## Before the day (the laptop, nothing on the phone)
 
@@ -116,6 +169,26 @@ fi
 (*Was*: `sudo firewall-cmd --add-port=4433-4444/udp`, the default zone, with no timeout.) With two devices on adb,
 `export ANDROID_SERIAL=<the phone's serial>` (`adb devices`); every `adb` and Playwright's `_android` then reach the phone.
 
+**Before sitting 2** (*added 2026-12-08*; the laptop only, after sitting 1's last cell, while the phone rests). Three worktrees
+move to the commits sitting 2 and after run at; the DBT units are made again, now with the G 8 sets; C3's forms are made for
+step f. In the same shell or container sitting 1 used, with `. $R/env`:
+
+```bash
+( set -euo pipefail; P=$R/main/lab/av1/.venv/bin/python
+cd "$R/main" && git fetch origin claude/us-element claude/hardware-table claude/window-size-trade
+git -C "$R/wt-us-element" checkout -q --detach fb73ee025
+git -C "$R/wt-hardware-table" checkout -q --detach bff4f67a0
+git -C "$R/wt-window-size-trade" checkout -q --detach 72819d6cd
+(cd "$R/wt-hardware-table" && $P lab/devices/make_dbt_units.py "$BUILD" "$DATA/dbts_b1")   # G 1 and G 8, full and crop
+(cd "$R/wt-us-element" && $P lab/element/range.py "$DATA" "$R/range-forms" && $P lab/element/ramp.py "$R/range-forms")
+for w in us-element hardware-table window-size-trade; do git -C "$R/wt-$w" log -1 --format="$w %h"; done
+)
+```
+
+Then, on the phone once, Chrome's cached site data cleared (the lessons: the worktrees changed). The four `cargo build`s of
+§Before the day are not needed in sitting 2 (cells 7–12 are sitting 4's); `wt-window-size-trade` is moved now so sitting
+4 builds it at its pin.
+
 ## Each cell's command
 
 From the cell's document, with the paths of §Before the day put in; each block starts in that cell's worktree.
@@ -163,26 +236,80 @@ goes first on `PATH`, so every `python3` of the script is the venv's:
 ```bash
 export PATH=$R/main/lab/av1/.venv/bin:$PATH && python3 -c 'import numpy, pydicom'
 BUILD=$BUILD DATA=$DATA OUT=$ROWS/hwclip-phone lab/devices/hwclip.sh phone uscine_crc1 uscine_crc2 uscine_crc3
-BUILD=$BUILD DATA=$DATA OUT=$ROWS/hwclip-copies lab/devices/hwclip.sh copies uscine_crc1 uscine_crc2 uscine_crc3
 ```
 (*Was*: the system `python3`; without the two libraries the cell stops at its first line, *measured* in a fresh container.)
+
+**5. Cell C with the software arm**, from sitting 2, in `$R/wt-us-element` at `fb73ee025`: **one clip an invocation**, each into
+its own folder, `uscine_crc1` in sitting 2 and the other two in sitting 3 (§5.1: each clip's verdict stands alone; the reader
+pairs rounds across every clip it is given, SW-ARM-COSTS-REVIEW F1). The `?mutate=draw` run comes first, as before:
+```bash
+export PATH=$R/main/lab/av1/.venv/bin:$PATH && python3 -c 'import numpy, pydicom'
+C=uscine_crc1   # sitting 3: uscine_crc2, then uscine_crc3
+BUILD=$BUILD DATA=$DATA OUT=$ROWS/hwclip-copies-$C lab/devices/hwclip.sh copies $C
+```
+(*Was*: `OUT=$ROWS/hwclip-copies lab/devices/hwclip.sh copies uscine_crc1 uscine_crc2 uscine_crc3`, 54 min, before the software
+arm.) Reading: the decoder's own cost is `copy` against `software`; `frame` against `software` is the draw and the decoder together.
+
+**P, F, M. Protocol B's cells** (`us-element.md` §6), in `$R/wt-us-element` at `fb73ee025`, the venv first on `PATH` as for cell
+5; each starts with its own planted fault and stops if the fault does not show, then waits for Enter:
+```bash
+export PATH=$R/main/lab/av1/.venv/bin:$PATH
+DATA=$DATA OUT=$ROWS/element-play  lab/element/phone.sh play    # P: a dropped frame first, then 10 opens a form
+DATA=$DATA OUT=$ROWS/element-first lab/element/phone.sh first   # F: E W W E for 10 rounds, then E delayed 100 ms
+DATA=$DATA OUT=$ROWS/element-costs lab/element/phone.sh costs   # M: an idle loop first, then E, W and S, each twice a round, 3 rounds of 90 s
+```
+If P's planted drop reads **no dropped frame** on the phone (the standard counts frames dropped before decode or past their
+deadline, and the hardware path may count neither: ELEMENT-PLAY-PROBE-REVIEW n2), P refuses to count: write it in the sitting's
+file and go on to F; P is not repeated that sitting. F tells the arms apart only by more than one display period (8.3 ms at
+120 Hz, 16.7 at 60). In M, S against W is the decoder **and** the draw (S draws `copy`, W `frame`); the decoder alone is cell 5's
+(SW-ARM-COSTS-REVIEW F2).
+
+**2 at G 8** (`hardware.md` §23.4), in `$R/wt-hardware-table` at `bff4f67a0`, the units made in §Before sitting 2; as cell 2 with
+`/tmp/hwdbt-g8` and `hwdbt.html?rounds=8&g=8`, `adb logcat -G 16M` before `adb logcat -c`:
+```bash
+export DEVICES_TOKEN=$(head -c 24 /dev/urandom | base64 | tr -d '/+=')
+mkdir -p /tmp/hwdbt-g8 && python3 lab/devices/collector.py --studies /tmp/hwdbt-g8 --wt /tmp/hwdbt-g8 --out /tmp/hwdbt-g8/rows --host 127.0.0.1 --port 8765 &
+adb reverse tcp:8765 tcp:8765 && adb logcat -G 16M && adb logcat -c && adb shell dumpsys battery | grep temperature
+adb shell am start -a android.intent.action.VIEW -d "http://localhost:8765/?t=$DEVICES_TOKEN" com.android.chrome
+adb shell am start -a android.intent.action.VIEW -d "http://localhost:8765/lab/devices/hwdbt.html?rounds=8&g=8" com.android.chrome
+# wait for "done", then:
+adb logcat -v epoch -d > /tmp/hwdbt-g8/logcat.txt && python3 lab/devices/hwdbt_log.py /tmp/hwdbt-g8/rows/*.jsonl /tmp/hwdbt-g8/logcat.txt
+adb shell dumpsys battery | grep temperature; adb reverse --remove tcp:8765; kill %1; cp -r /tmp/hwdbt-g8 "$ROWS/hwdbt-g8"
+```
+Reading (DBT-HW-G8-REVIEW F1, F3): a forward scroll pays one unit, the row's `own`; a jump or a step back pays its group from
+the key, `output`. Quote `own` for the scroll and `output` for the step back, never `output` alone. §23.4's refutation (the
+median G 8 `output` over G 1's, by round, against 3–6 ×) is not printed by the summary: it is worked out from the rows, by hand,
+against sitting 1's G 1 rows of cell 2 (same phone, same units at G 1).
+
+**GPU. WebGPU's external texture** (`us-element.md` §2 item 3), in `$R/wt-us-element` at `fb73ee025`, charger, DND:
+```bash
+OUT=$ROWS/gpu-depth lab/element/gpu_depth.sh phone    # the planted run first, then Enter, then 2 rounds
+```
+A cell that printed "no WebGPU adapter" for a clip has fewer WebGPU frames than planes frames: it is incomplete, not a result
+(WEBGPU-10BIT-PROBE-REVIEW finding 4); the 4:0:0 clip is a case apart only if the phone decodes it to another format than 4:2:0's.
 
 **6. Cell S**, in `$R/wt-us-element`: `OUT=$ROWS/element-step lab/element/phone.sh step` (Enter starts the rounds after the
 planted one).
 
-**C1–C3. The colour cells**, in `$R/wt-us-element`, Chrome closed (`_android` starts it); as built they log no decoder name,
-which §5.5 and §6.3 ask, so the device log is kept around each and read by hand for its `c2.` component lines:
+**C1–C3. The colour cells**, in `$R/wt-us-element` at `fb73ee025`, Chrome closed (`_android` starts it). Each cell keeps the
+device log itself, streamed to its folder's `logcat.txt` for its whole length, and each row carries its page's wall-clock span;
+`load_decoders.py` names each load's decoder from the lines inside its span (protocol A's rule); `colour.sh phone` runs it itself.
+C3's forms are made in §Before sitting 2:
 ```bash
-export NODE_PATH=$(npm root -g); P=lab/av1/.venv/bin/python   # the venv C1's fetch makes
-adb logcat -c; DATA=$DATA RUN=$ROWS/colour-phone lab/element/colour.sh phone; adb logcat -v epoch -d > "$ROWS/colour-phone/logcat.txt"
-$P lab/element/range.py "$DATA" "$R/range-forms" && $P lab/element/ramp.py "$R/range-forms"
-adb reverse tcp:8723 tcp:8723; adb logcat -c
+export NODE_PATH=$(npm root -g) PATH=$R/main/lab/av1/.venv/bin:$PATH
+DATA=$DATA RUN=$ROWS/colour-phone lab/element/colour.sh phone                                   # C1; writes decoders.txt
+adb reverse tcp:8723 tcp:8723
 PORT=8723 ACCEL=prefer-hardware,prefer-software node lab/element/range.mjs "$R/range-forms/uscine_crc1" "$ROWS/colour-range" 2 android
-adb logcat -v epoch -d > "$ROWS/colour-range/logcat.txt"; adb logcat -c
+python3 lab/element/load_decoders.py "$ROWS/colour-range"                                       # C2
 PORT=8723 ACCEL=prefer-hardware,prefer-software node lab/element/range_cost.mjs "$R/range-forms" "$ROWS/colour-range-cost" 4 android
-adb logcat -v epoch -d > "$ROWS/colour-range-cost/logcat.txt"; python3 lab/element/range_cost_summary.py "$ROWS/colour-range-cost"
+python3 lab/element/load_decoders.py "$ROWS/colour-range-cost" && python3 lab/element/range_cost_summary.py "$ROWS/colour-range-cost"   # C3
 adb reverse --remove tcp:8723
 ```
+After a cell that stopped on an error, `pkill -f 'adb logcat'` before the next: the streamed log is stopped only on a clean end
+(COLOUR-CELLS-DECODER-REVIEW n1). C3's warm-up stops the whole cell if the phone refuses a hint for one unit (its build's N1):
+the error is the result, written down, not retried. (*Was*, until 2026-12-08: `adb logcat -c` and `adb logcat -v epoch -d >
+.../logcat.txt` around each cell and the log read by hand; run after the new cells, the dump overwrote the log they keep, and C2
+and C3 never named a decoder: COLOUR-CELLS-DECODER-REVIEW m3.)
 C3 decides nothing alone: it is what the element's grey form (d), 10-bit limited, waits on (§6.4).
 
 **7. Revisit cost** (§3), in `$R/wt-revisit-cost`:
@@ -242,6 +369,27 @@ prints it) after the scroll and 5 s after `about:blank`, how long that renderer 
 (`rendererExitMs`, null if it stayed: the next visit then shares it, and its reading includes what it kept), the battery's °C and
 `deviceMemory`; a failed `adb` call is the row's `error`. (*Was*: "the largest renderer's PSS (`dumpsys meminfo`, at the visit's end)", which could be another tab's or app's
 renderer, or an RSS; W 63 was not run.)
+
+**12. The window's sliding arm** (`window-size.md` §4), in `$R/wt-window-size-trade` at `72819d6cd`, right after cell 11 on its
+ports, the log's buffer raised first (a `logcat -d` keeps only the ring buffer, too small for 8 min: WINDOW-SLIDING-ARM-REVIEW
+item 6):
+```bash
+adb forward tcp:9222 localabstract:chrome_devtools_remote
+for p in 8770 8771; do adb reverse tcp:$p tcp:$p; done
+adb logcat -G 16M && adb logcat -c
+CDP=http://127.0.0.1:9222 HOST=$HOST TREE=. DIR=$SERIES SET=dbts_b1 GS=1 ARMS=S-transfer,S-transfer,S-shared \
+  OUT=$ROWS/window-sliding-$(date -u +%F).jsonl NODE_PATH=$(npm root -g) node lab/window-size/run.mjs
+node lab/window-size/summary.mjs $ROWS/window-sliding-*.jsonl
+adb logcat -d > "$ROWS/window-sliding-logcat.txt"
+adb shell dumpsys activity exit-info com.android.chrome > "$ROWS/window-sliding-exit-info.txt"
+for p in 8770 8771; do adb reverse --remove tcp:$p; done
+```
+Reading: S-transfer swings with the collector, about 8–12 % between single passes headless (*measured*,
+WINDOW-SLIDING-ARM-REVIEW item 5), so §4's refutation, pass 10 against pass 1 at 10 %, can fire on the collector alone. The review
+proposes, before any phone row, the mean of passes 8–10 against passes 1–3, with the two S-transfer visits' difference as the noise
+band. This card records both readings, §4's as registered and the review's beside it, and claims neither until §4 is amended
+(owed on `claude/window-size-trade`, before sitting 4). Whether each visit got a fresh renderer on Android's Chrome is in the rows
+(`fresh`); a visit not fresh is read apart.
 
 **At the end**: `adb forward --remove-all; adb reverse --remove-all`, USB debugging off; the firewall rule lapses at its 12 h.
 
