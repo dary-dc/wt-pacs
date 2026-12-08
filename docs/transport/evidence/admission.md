@@ -144,7 +144,8 @@ sizes them. Not merged: for the owner's release.
 The question: the bound keys each session on the address the socket sees (`admission.rs` `client_of`, fed by
 `server.rs`'s `incoming.remote_address()` and the WebSocket's TCP peer). Where a forwarder in front of the server
 rewrites that address, is every client one key? Raised 2026-12-07 by a read-only review of `claude/release-v0`;
-answered from sources, *not run* (no podman on this host).
+answered from sources, *not run* (no podman on this host). *Corrected 2026-12-08 by its review*: the table's WebSocket
+column read "its own key" under `compose.yml`, true before nginx tunnelled the WebSocket on 443, not after.
 
 **Sources (read 2026-12-08, quoted verbatim).** `podman-run(1)`, docs.podman.io *latest*: "For rootless bridge
 networks, port forwarding uses rootlessport by default, a userspace proxy. It attempts to preserve the original
@@ -152,26 +153,33 @@ client source IP for remote TCP clients when nft or iptables is available in the
 loopback, and same-host connections typically still see a rewritten source address. Setting
 rootless_port_forwarder="pasta" in the [network] section of containers.conf(5) switches to pasta's kernel-level
 forwarding via pesto, which reliably preserves the original client IP for both TCP and UDP. This option is
-experimental and its behavior is subject to change." podman-compose 1.6.0 `podman_compose.py`: "docker-compose will
-create default network named '<project_name>_default'", so each service joins a bridge network.
+experimental and its behavior is subject to change." podman-compose 1.6.0 `podman_compose.py`: a file with no
+`networks:` gets one, `nets["default"] = None`, and a lone network is every service's (`self.default_net =
+list(nets.keys())[0]`), so each service joins a bridge network.
 
 **Which deployments it reaches** (*derived* from the files and the sources above):
 
-| deployment | QUIC (UDP 4433) | WebSocket (TCP 4433) |
+| deployment | QUIC (UDP 4433) | WebSocket |
 | --- | --- | --- |
-| rootless podman, `podman-compose -f compose.yml` (deploy/README.md §With podman, rootless) | every client one key | its own key where nft or iptables is in the namespace |
-| docker, `compose.yml` alone, a remote client | its own key (kernel DNAT) | its own key |
-| either runtime with `compose.host.yml` (the server binds the host's socket) | its own key | its own key |
+| rootless podman, `podman-compose -f compose.yml` (deploy/README.md §With podman, rootless) | every client one key | every client one key: nginx's (TCP 443) |
+| docker, `compose.yml` alone, a remote client | its own key (kernel DNAT) | every client one key: nginx's (TCP 443) |
+| either runtime with `compose.host.yml` (the server binds the host's socket) | its own key | its own key (TCP 4433) |
+
+With `compose.yml` the WebSocket reaches the server through nginx's tunnel on 443, so the server sees nginx's address
+for every WebSocket reader under any runtime (deploy/README.md §The WebSocket on 443, *One address behind nginx*).
 
 Where every client is one key, the server's bound is 64 sessions for everyone, and from 32 open sessions every new
 QUIC dial pays a Retry round trip (WIRE.md §How many sessions a server admits).
 
 **Options and their cost.** *Fix in code* (trust a forwarded address): QUIC carries no header naming the client, so
-there is nothing to read; none exists. *Fix by the deployment*: `compose.host.yml` under rootless podman (not run with
+there is nothing to read under rootlessport; for the WebSocket behind nginx, the PROXY protocol or a bound in nginx
+(deploy/README.md §The WebSocket on 443), not built. *Fix by the deployment*: `compose.host.yml` under rootless podman (not run with
 it, deploy/README.md §Run it), or the experimental pasta forwarder; either a deployer's choice, nothing to build.
 *Document*: one line under §With podman, rootless, naming the effect and both ways out, and that
 `--max-sessions-per-address` set to `--max-sessions` keeps one bound only. *Leave*: a rootless deployer meets a
 64-session server and no log line saying why.
 
 **Verdict, with its scope.** Document in V0. No V0 host runs rootless podman on `compose.yml`: the lab host runs
-docker with `compose.host.yml`. *Not measured*: the rewritten address itself, under any podman version.
+docker with `compose.host.yml`. The internet deployment's WebSocket readers are one key behind nginx whatever the
+runtime, a limit of its own already documented there. *Not measured*: the rewritten address itself, under any podman
+version.
