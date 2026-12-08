@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-07 18:36 UTC
-heartbeat: 2026-12-07 18:44 UTC
-by: Pj7V6xtB
+heartbeat: 2026-12-08 14:36 UTC
+by: Dv7xL3y9 (resumed; Pj7V6xtB before)
 outputs: findings in this file
 ## Resume
+Resumed 2026-12-08 14:36 UTC (stalled since the pause): branch unchanged at 10c6ac087; writing the Result.
 Stopped on the owner's word mid-review (nothing unpushed; no code changed). Checks done at claude/hardware-table 10c6ac087:
 * energy_test.py: 20 of 20 ok. The fix's mutants.py: 6 of 6 killed, none survived.
 * The six new claims run against bff4f67a0's energy.py (the old reader): all six FAIL (one verdict, disagree, slow counter,
