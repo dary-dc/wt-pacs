@@ -32,7 +32,7 @@ Findings:
   armour give leak() == None (measured on a key made by step 4). Only a script that strips the lines does this, and its writer
   can push anyway; but the result is public, so a leaked key would let anyone write. Cheap guard: refuse "b3BlbnNzaC1rZXktdjE"
   (base64 of "openssh-key-v1", the start of every OpenSSH private key body). Fits LAB-HOST-SCRUB-DASHED, which changes the scrub.
-* n1: runner_test.py lab_with's docstring names ; its parameter  is unused.
+* n1: runner_test.py lab_with's docstring names `orphan`; its parameter `extra_branch` is unused.
 * n2: runner_test.py:60 runs to about 150 columns; its neighbours wrap at 120.
 
 Fixtures and limits: local git repositories stand for GitHub; one Ubuntu container stands for the fresh host (no systemd, no Docker,
