@@ -93,9 +93,12 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   GitHub's sources, no blocker; one minor point (the token prompt in a pasted block) and five nits go to the build. Built
   2026-12-08 (`claude/work-ledger:docs/queue/LAB-HOST-BUILD.md`): `lab/host/runner.py` with its three first jobs and its
   service, `.github/workflows/image.yml`, the page corrected in place; `claude/net-check` merged in, its scrub's address
-  forms reused; the runner tested against local repositories in the gate, 35 mutants killed; nothing run on a host. Owed:
-  its blind review (LAB-HOST-BUILD-REVIEW); the owner's setup; the image workflow's first run, once `claude/release-v0`
-  carries this branch.
+  forms reused; the runner tested against local repositories in the gate, 35 mutants killed; nothing run on a host. Its
+  review (`claude/work-ledger:docs/queue/LAB-HOST-BUILD-REVIEW.md`, 2026-12-08): no blocker; the setup's user, clones, env
+  and unit ran in a container, then one runner pass against local repositories (fork-like and pruned commits refused). One
+  major point: an address spelled with dashes, as reverse-DNS names write it, passes the scrub, and no first job prints one.
+  Minor: the token file is erased by an auth failure, and four claims of §2 are untested. Owed: that fix before a job
+  resolving names; the owner's setup; the image workflow's first run, once `claude/release-v0` carries this branch.
   Unblocks the host column of §Open (T1, T6, T7, T8, T11), within its 50 Mbit/s uplink.
 * **A second client off the host** (2026-12-07, T7, part of T6): GitHub-hosted runners send QUIC on UDP 443 (**measured**,
   three jobs, AWS and Azure); the workflow against the lab host built on `claude/net-check` (NET-CHECK-BUILD), its dry run
