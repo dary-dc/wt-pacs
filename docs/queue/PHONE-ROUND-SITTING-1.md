@@ -1,12 +1,12 @@
 State: running
 started: 2026-12-08T14:18Z
-heartbeat: 2026-12-08T14:51Z
+heartbeat: 2026-12-08T15:17Z
 outputs: rows in the local round folder ~/phone-round-2026-12/rows; copied per cell to claude/work-ledger:docs/phone-rows/raw/2026-12-08/
 ## Resume
 Sitting 1 of Amendment 27: `docs/phone-rows/run-card-2026-12.md` at its reviewed state (as of `7e360d04c`, before PHONE-CARD-COMPLETE's in-place edits from `e1f0ceb86`, which sitting 1 does not follow), cells 1, 2 (G 1 only), 3, 4 and 6, in
 the card's order and rests, after its "Before the day" block. Data only: no decision, no row's state changed here.
 
-**Where it stands**: the day-before block done for sitting 1 (14:20–14:44); waiting for the phone on adb (none attached at 14:45, still none at 14:51): no timed cell has run.
+**Where it stands**: the phone on adb at 15:16; adb moved to Wi-Fi for cells 1–3; waiting for the unplug and the 5 min idle before cell 1.
 
 ## Setup (how this sitting differs from the card's text, and why)
 
@@ -18,6 +18,13 @@ the card's order and rests, after its "Before the day" block. Data only: no deci
   cargo 1.97, ffmpeg) through `~/phone-round-2026-12/in.sh`: the round's folder mounted at its own path, the host's network
   (the host's adb server on 5037, the collectors' ports reached by `adb reverse`), the host's platform-tools `adb` 1.0.41
   copied in, `nice 19`, `ionice` idle, capped at 2 CPUs. The card's paths are unchanged.
+* **The phone at the start** (15:16 UTC, over USB): SM-S911B, Android 16, Chrome 158.0.8127.107; battery 78 %, 29.6 °C;
+  `stay_on_while_plugged_in` 0, `screen_off_timeout` 30000, `low_power` **1** (power saving on), `zen_mode` 0. Set for the sitting:
+  `low_power` 0 (every cell in the phone's normal mode; the card asks it off for 4–6 and says nothing for 1–3),
+  `screen_off_timeout` 1800000 (the screen stays on off the charger). Both put back at the end.
+* **On battery (cells 1–3), by adb over Wi-Fi** (the coordinator's suggestion): `adb tcpip 5555` over USB, `adb connect
+  192.168.1.2:5555`, then the cable out; `adb reverse` rides that link (checked: the kit's runner page loaded through it before
+  the unplug). No Settings visit. The pages and rows cross the home Wi-Fi inside adb; cells 1–3 time nothing on the network.
 * **Sitting 2's builds are not done** (the four `cargo build`s of the block): left until after the last timed cell, the
   laptop being shared and no build allowed during a timed cell.
 
