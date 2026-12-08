@@ -12,13 +12,12 @@ The workers read these in order, each until its closing time, and take the first
 
 A new queue file is added here, not to the workers' prompts.
 
-**Paused until 2026-12-08 04:00 UTC** (the owner, 2026-12-07 18:45 UTC: the weekly usage at 99 %): both queue files carry
-the pause at their head; no row is claimed and no coordination check starts a row before then; running rows push, write
-their Resume and end at their next push, and are resumed as stalled after 04:00. The routines themselves stay enabled
-(this session had no trigger tool); a firing before 04:00 ends at once.
-**Except goal 1's cloud rows** (Amendment 26, the owner, 2026-12-07 19:10 UTC): LAB-HOST-DESIGN-FIX to LAB-HOST-BUILD-REVIEW,
-NET-CHECK-BUILD and WS-NGINX-443 with their reviews run now on a second account, through its hourly scheduled task
-*wt-pacs transport worker* (a fresh session a firing, those rows only, three running at most; it disables itself when they end).
+**The pause ended at the 2026-12-08 04:00 UTC reset**, but no worker fired after it: the routines had been disabled together
+at 12-07 18:40:59 UTC (all eight workers and the coordination check; the line written here then, "the routines stay
+enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 12-08 14:20 UTC, **four workers run**
+(D at :15, B at :25, E at :35, C at :45) and the coordination check: each idle firing re-reads the queue files, so four are
+enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
+*wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
 ## The week toward V0 (2026-12-07, read this first)
 
