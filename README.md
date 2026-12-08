@@ -73,7 +73,8 @@ cargo run -p pack-series -- \
   --frames fixtures/us_cine_smoke/frames \
   --output fixtures/us_cine_smoke/us_cine_smoke.sbnd
 
-# 4. Terminal 1 — the WebTransport server
+# 4. Terminal 1 — the WebTransport server, on the certificate renewed first (it loads the pair once)
+./server/scripts/gen_dev_cert.sh --if-needed
 cargo run --release -p series-server -- \
   --port 4433 \
   --series fixtures/us_cine_smoke/us_cine_smoke.sbnd
@@ -103,7 +104,7 @@ Then open in Chrome:
 - The viewer, the product's page: `http://127.0.0.1:8765/`. The smoke series' frames are placeholders and do not
   decode, so give it a series of your own (§The viewer on a DICOM series). `"client": "wasm"` in
   `client/dev-transport.json` loads it over the WASM client.
-- A cell over the downloader: `http://127.0.0.1:8765/harness/cell.html?autorun=1`, the URL the static host
+- A cell over the downloader: `http://127.0.0.1:8765/harness/cell.html?autorun=1`, on the port the static host
   prints; its last line is `run_end` with `delivered` equal to `asked`. `&transport=wasm` runs the WASM client.
   `&transport=ws` runs the WebSocket fallback, which needs the server started with `--websocket` and a Chrome
   that trusts the dev certificate, since a WebSocket cannot pin it by hash
@@ -160,12 +161,12 @@ cargo build --release -p series-server -p pack-series && ingest/tools.sh   # onc
 .venv/bin/python ingest/from-dicom/from_dicom.py ingest/.build path/to/series target/my.sbnd
 #   (a folder of one series' single-frame objects, or one multi-frame object; docs/FIXTURES.md §From DICOM)
 
-# Terminal 1 — the WebTransport server, on the dev certificate
+# Terminal 1 — the WebTransport server, on the dev certificate made or renewed first (the server loads it once)
+./server/scripts/gen_dev_cert.sh --if-needed
 target/release/series-server --port 4433 --series target/my.sbnd \
   --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem
 
-# Terminal 2 — the static host: the viewer at /, the series' metadata at /series/metadata;
-#   it makes the dev certificate when it is missing or ends within a day
+# Terminal 2 — the static host: the viewer at /, the series' metadata at /series/metadata
 python3 server/dev-server.py --port 8765 --metadata target/my.metadata.json
 ```
 
@@ -458,7 +459,8 @@ fi
 
 **3 · The servers.** The page dials the transport file's URL and hash, so the phone gets its own file naming the
 laptop's address; `--transport` turns off the static host's own renewal, so the certificate is renewed first and the
-hash read after:
+hash read after. The page's origin, `http://127.0.0.1:8765`, is not the host dialled, so each server lists it with
+`--allow-origin`, or refuses every session with 403 ([`docs/WIRE.md`](docs/WIRE.md) §Which pages may dial):
 
 ```bash
 . target/phone.env
@@ -467,7 +469,7 @@ HASH=$(openssl x509 -in server/dev-cert/cert.pem -outform DER | openssl dgst -sh
 printf '{"wt_url": "https://%s:4433/", "cert_sha256": "%s"}\n' "$LAPTOP_IP" "$HASH" > target/phone-transport.json
 # Terminal 1 — the server binds every address by default
 target/release/series-server --port 4433 --series target/my.sbnd \
-  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem
+  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem --allow-origin http://127.0.0.1:8765
 # Terminal 2 — the static host, on the laptop's loopback alone
 python3 server/dev-server.py --port 8765 --metadata target/my.metadata.json --transport target/phone-transport.json
 ```
@@ -486,10 +488,10 @@ for p in 4433 4434; do
 done
 # Terminal 1 — the optimal-quality series
 target/release/series-server --port 4433 --series target/my-lossy.sbnd \
-  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem
+  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem --allow-origin http://127.0.0.1:8765
 # Terminal 3 — its exact series
 target/release/series-server --port 4434 --series target/my-exact.sbnd \
-  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem
+  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem --allow-origin http://127.0.0.1:8765
 # Terminal 2 — the static host, naming the exact series by the id the lossy metadata gives
 python3 server/dev-server.py --port 8765 --metadata target/my-lossy.metadata.json \
   --transport target/phone-transport-4433.json \
@@ -504,7 +506,7 @@ maps to a TCP port on your development machine" — **Port forwarding**, `8765` 
 forwarding** ([Chrome DevTools](https://developer.chrome.com/docs/devtools/remote-debugging/local-server)). The status
 line reads `received N, exact N` once frames arrive, and Terminal 1 logs `session path … rtt_us=` when the session
 closes. When nothing arrives, `sudo tcpdump -ni "$IF" udp port 4433 -c 5` (4434 when `l` stalls on a pair): no packets, the phone is not reaching that
-address (Wi-Fi isolation; the other link); packets but no session, the firewall or the server.
+address (Wi-Fi isolation; the other link); packets but no session, the firewall, or the server refusing the page's origin (403: step 3's `--allow-origin`).
 
 **5 · The console.** On the laptop's Chrome, `chrome://inspect#devices`, "Make sure Discover USB devices is enabled",
 and **Inspect** beside the page ([Chrome DevTools](https://developer.chrome.com/docs/devtools/remote-debugging));
@@ -550,11 +552,11 @@ build with each datagram sent alone (§3 again):
 ```bash
 cargo build --release -p series-server --features lab-levers --target-dir target/levers
 target/levers/release/series-server --port 4433 --series target/my.sbnd --segmentation-offload false \
-  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem
+  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem --allow-origin http://127.0.0.1:8765
 ```
 
 For a pair, both servers are the lab build: `--port 4433` with the optimal-quality series, `--port 4434` with its exact
-series, each with `--segmentation-offload false`.
+series, each with `--segmentation-offload false` and the page's `--allow-origin`.
 
 The shaped round trip is Terminal 1's `rtt_us` per session. **Afterwards:** `cloud_netem.sh off` as above,
 `adb reverse --remove-all`, USB tethering off; the firewall's port closes itself.
