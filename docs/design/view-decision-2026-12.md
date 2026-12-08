@@ -1,7 +1,7 @@
 # The view's decision, December 2026: ultrasound and DBT
 
 Written 2026-12-08 from 20:30 UTC by row VIEW-DECISION-PAGE, while sitting 2 runs; updated at each of its pushes until it ends.
-Last updated with cell M (20:50 UTC). Labels: **measured** (a phone row or a headless row), **derived** (computed here or by a reader from measured rows), **theory**,
+Last updated with cell M and 2 at G 8 (21:07 UTC). Labels: **measured** (a phone row or a headless row), **derived** (computed here or by a reader from measured rows), **theory**,
 **source**. A verdict is given only where a pre-registered rule decides it; everything else is named open. Every number is
 re-read from the rows named beside it.
 
@@ -140,17 +140,42 @@ Under §23.2: size **held** (level 5.0 served on the S23); latency **held** at b
 **held**; depth and the narrow window **held**; rate against ×2 **undecided** (6 of 8 rounds below 2). Every hardware sample sits
 about 2.4 codes low (measured, not traced).
 
-**2 at G 8**: *pending sitting 2* (step d, on battery, after M).
+**2 at G 8** (`sitting-2/cell-2-g8/`, `claude/hardware-table` at `bff4f67a0`; 8 rounds, 416 runs a round on the G 8 units, no
+error row; on battery, adb over Wi-Fi, 31.5–34.8 °C; the hardware decoder named in 96 of 96 hardware runs, the software runs' 52
+mentions read by hand as the previous hardware run's teardown). Medians, measured; ratios against cell 2 derived here from the two
+cells' medians, not paired by round:
+
+| | hardware `full` | software `full` | hardware `crop` | software `crop` |
+| --- | --- | --- | --- | --- |
+| a slice reached through its group, ms | 87.5 | 508.7 | 59.1 | 263.7 |
+| paired hardware − software, range over rounds | −450.5 to −400.2 | | −245.1 to −188.4 | |
+| G 8 over G 1 (derived) | 5.0 × | 4.6 × | 5.0 × | 3.9 × |
+| one frame's own decode, ms | 17.4 | 114.5 | 11.8 | 64.9 |
+| draw, ms | 7.5 | 28.4 | 4.8 | 16.8 |
+| three decoders filling, slices/s | 86.0 | 34.0 | 175.9 | 83.1 |
+| paired, range over rounds | +45.8 to +56.0 | | +80.1 to +104.0 | |
+| `fill3` G 8 over its G 1 (derived) | 0.91 | 0.70 | 0.95 | 0.77 |
+| levels kept; a 64-wide window | 700; 64 of 64 | 180 | | |
+
+Against §23.4 (derived from medians; the round-by-round ratio is the card's reading by hand, not done here): hardware's jump at
+`full` 87.5 ms inside its predicted 32–176 ms, software's 508.7 inside 380–815; G 8 over G 1 at 5.0 × inside 3–6 × (**held** on the
+medians); a delta frame's own decode no slower than a key's (17.4 against G 1's 17.5 ms, under 1.5 ×: **held**); hardware `fill3`
+at 0.91 of its G 1, over 0.7 (**held**); depth as at G 1. With three decoders each, hardware fills about 2.5 × software at `full`
+(86.0 against 34.0, derived; no rate bar registered at G 8), because software loses more to the group's chain than hardware does.
 
 ### Where the rules stand tonight
 
-At G 1 on this phone and this volume, the hardware view passes every registered test but the rate, which straddles its ×2 bar:
-**held on latency, size, draw and depth; undecided on rate**. Building it remains the owner's call (Amendment 23). Nothing is
-decided at G 8 yet.
+At G 1 on this phone and this volume, the hardware view passes every registered test but the rate, which straddles its ×2 bar
+(**undecided**). At G 8 every registered prediction holds on the medians: a jump into a group of 8 costs about 88 ms in hardware
+against about 509 ms in software at full size, a delta frame costs no more than a key, and the hardware fill keeps 0.91 of its G 1
+rate while software keeps 0.70. **Verdict, with its scope** (one S23, `dbts_b1`, on battery, brightness 1): the hardware DBT view is
+fast enough and deep enough at both G on this phone; at G 8 its fill margin over three software decoders (about 2.5 ×, derived)
+clears the ×2 that G 1 only touched. Building it, with software every other phone's fallback, is the owner's call (Amendment 23);
+the rows give no reason against it on this phone.
 
 ### Open, and what decides each
 
-* G 8: sitting 2's step d (§23.4's ratio of 3–6 ×, delta frames under 1.5 × a key, `fill3` at least 0.7 × G 1).
+* G 8's ratio round by round (the card's reading by hand against sitting 1's rows): confirms or narrows the medians' 5.0 ×.
 * The rate margin: only a new, registered quantity (one hardware decoder against three software is ×1.9–2.2, derived after the fact).
 * Other phones: a run on another chip; `crop` (level 4.0) is the size every hardware decoder must take.
 * The −2.4-code shift: traced only if the preview is ever compared numerically.
@@ -168,6 +193,8 @@ one or two frames a few times in each 90 seconds. So the choice the evidence lea
 condition, a few dropped frames) and what we do today (everything exact, a little more processor); the chip through our own code is
 out on this phone unless energy says otherwise. Two more clips are owed before this is more than one clip's answer.
 
-**DBT.** At one slice at a time, the phone's chip decodes a full slice in about 17 ms against 111 ms in software, draws it faster, and
-keeps far more grey levels in a narrow window (64 of 64 against 18). With three decoders filling at once it is about twice as fast,
-right on the bar set beforehand, so that part is undecided. Whether to build it is yours; the group-of-8 run comes tonight.
+**DBT.** At one slice at a time, the phone's chip decodes a full slice in about 17 ms against 111 ms in software, draws it faster,
+and keeps far more grey levels in a narrow window (64 of 64 against 18). In groups of 8 slices, a jump costs about 88 ms on the chip
+against about half a second in software, and with three decoders filling the chip is about two and a half times faster. Every test
+written beforehand holds on this phone except the one-slice fill rate, which sat right on its bar. Whether to build it, with software
+kept for phones whose chip refuses the size, is yours.
