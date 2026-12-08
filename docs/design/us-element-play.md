@@ -60,6 +60,16 @@ chosen at its start (**read**, `consumer.js` `refuseUnstartable`, `downloader.js
 13-byte sequence header into the view's metadata (one field, the envelopes untouched: no wire change). A view without the field
 never qualifies.
 
+**A dialling link opens without its early dial when the switch is asked** (*added 2026-12-08 by the design's review*). The list
+makes a dialling link for every AV1 view it serves with a port (**read**, `client/viewer/list.js` `dialFields`), and on such a link
+the page starts the downloader, decoding, from the link's six fields before the metadata lands (**read**, `viewer.js` `dialEarly`,
+`view.js` `View.dial`, `dial-link.js`): the ultrasound views this switch targets are opened that way, and the metadata, the
+header with it, comes after the downloader's mode is fixed. So with `?play=element` the page skips the early dial and opens as a
+plain link: the metadata first, the switch decided, then the downloader started in the mode it names. The element so gives up
+the dial's head start (`docs/client/evidence/open-dial-first.md`); a race between the two arms opens both the same way, as a lab's
+pinned transport already does (no early dial when the lab names the transport, **read**, `viewer.js`). To keep the dial, the link
+would carry the 13-byte header as a seventh field, checked against the metadata as the six are (§4, *Open*).
+
 ### 2.2 The frames: downloader to `MediaSource`
 
 * **The downloader runs undecoded** for the view series: `decode: false` already exists and hands each frame over as its coded
@@ -139,6 +149,7 @@ level and the frame check only while paused.
 | a failure while playing (`video.error`, an append refused) | (a) the view fails with its reason, the reader reloads without the switch; (b) fall back to the incumbent mid-session | (a) is simplest; (b) needs both paths live at once | how often the phone round sees one | none |
 | a check of the paused picture | (a) none, as above; (b) read the paused `VideoFrame`'s planes and compare their grey with the view's digest | (b) only if the engine's frame keeps the decoded planes, unread | the element probe | none |
 | the grey form the element plays | 8-bit limited; full with a description; 4:0:0 with `colr`; 10-bit limited (the owner's, open since 2026-12-07) | `us-element.md` §2 | the owner | headless rows only |
+| the element on a dialling link | (a) no early dial with the switch, as above; (b) the header as a seventh link field, the switch decided before the dial | (a) needs no link change and loses the dial's head start for the element alone; (b) keeps it at one field more on every AV1 view's link | whether the element wins the race: (b) is worth building only then | none; *added 2026-12-08 by the review* |
 | the sequence header in the metadata | M (above); the first frame's (no metadata change, the switch decided late) | M: the init before frame 0, under 8 ms sooner on LTE | the ingest's change reviewed | `fmp4-wt.md` §4, headless, one clip |
 
 ## 5. Decided

@@ -21,6 +21,8 @@ measured, and every result names its fixtures.
   per series (an ultrasound pair's 8-bit 4:2:0 AV1 view whose sequence header the metadata carries); the downloader undecoded, the
   fragments written and the `MediaSource` held in the view worker; the canvas over the video under E1 to E7. Owed:
   US-ELEMENT-DESIGN-REVIEW, then US-ELEMENT-BUILD.
+  Reviewed 2026-12-08: one blocker fixed in place (a dialling link opens without its early dial when the switch is asked, §2.1);
+  four points for the build in the review's status file. Next: US-ELEMENT-BUILD.
 * **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
   [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
   paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no
