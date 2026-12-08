@@ -14,7 +14,7 @@ import path from "node:path";
 const ROOT = new URL("../../..", import.meta.url).pathname;
 const BUILD = process.env.INGEST_BUILD ?? path.join(ROOT, "ingest/.build");
 const T = mkdtempSync(path.join(tmpdir(), "element-rules-"));
-const [N, W, H, FPS] = [24, 160, 120, 32];
+const [N, W, H, FPS] = [24, 160, 120, 10];
 let pair = null;
 process.on("exit", () => (pair && process.kill(-pair.pid, "SIGTERM"), rmSync(T, { recursive: true, force: true })));
 let failed = 0;

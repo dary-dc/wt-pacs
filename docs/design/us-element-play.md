@@ -181,6 +181,8 @@ the metadata's `sequenceHeader`, the hex of the series' sequence header OBU. `se
 the gate): with the switch off no element module is fetched and no video made; the canvas up while paused and down while playing;
 the playing label alone while the worker paints meanwhile; every pause, the page's or a script's, settled at a frame's middle; a
 script's seek while paused settled on its frame; a slice shown exact drawn again with no seek (E1); the paused canvas within 3
-levels of the video under it (a slice off is about 9). Mutants: seven killed, one equivalent; one survives, the guard that waits for
+levels of the video under it (a slice off is about 9). The frame map (E3) runs at the rate the fragments are written at, a whole
+number of ticks a frame (16 384 a second), read to 0.1 ms: at the clip's nominal rate, or to 1 µs, a 10-a-second clip's frames named
+their predecessors (found by the dry run on `ustrus_1`; the check runs at 10 a second since). Mutants: nine killed (two of them the frame map below), one equivalent; one survives, the guard that waits for
 the page's own seek's callback (a stale callback settles the old frame for a moment; not caught headless). Not checked: PiP and full
 screen (E5), a load after a media error (E7's reopen), the D1 wait (no mutant can see it headless).

@@ -3,10 +3,11 @@
  * claims nothing; paused, the canvas is up, holding the slice under the hand as the paused video's own picture or as its exact
  * frame, so every exact claim is the view worker's, as on our path. docs/design/us-element-play.md §2.3
  */
+import { TIMESCALE, frameTicks } from "../decode/fmp4.js";
 import { now } from "./clock.js";
 
-/** The frame whose interval holds media time `t`, a time at or past the last interval naming the last frame: us-element-exact.md E3. */
-export const frameAt = (t, n, fps) => Math.min(n - 1, Math.max(0, Math.floor(t * fps + 1e-6)));
+/** The frame whose interval holds media time `t` (s, read to 0.1 ms: engines round it), a time past the last naming the last: us-element-exact.md E3. */
+export const frameAt = (t, n, fps) => Math.min(n - 1, Math.max(0, Math.floor((t + 1e-4) * fps)));
 
 /** Each video frame callback's fields, kept for the lab's reading: protocol C, us-element.md §7.4. */
 const LOG_CAP = 20000;
@@ -38,7 +39,8 @@ export class ElementPlayer {
   constructor(video, { n, fps }) {
     this.#video = video;
     this.#n = n;
-    this.#fps = fps;
+    // The rate the fragments are timed at, in whole ticks: mapped at the clip's own rate, a frame can name its predecessor.
+    this.#fps = TIMESCALE / frameTicks(fps);
     Object.assign(video, { muted: true, loop: true, playsInline: true, disablePictureInPicture: true, controls: false });
     document.body.classList.add("covered");
     video.addEventListener("enterpictureinpicture", () => video.pause());
