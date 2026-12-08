@@ -63,8 +63,8 @@ the ranking's order is a judgement from what each run decides, not a measurement
 
 ## Result
 
-* **Ranked** every phone run left (table above): tonight, cell 5 on `uscine_crc2` then `-3` (1 h with rests), then C1–C3 if the owner
-  turns the Chrome flag on (~35 min); the cellular sitting is the most valuable for goal 1 but waits for PHONE-HOST-CELLS's section
+* **Ranked** every phone run left (table above): tonight, cell 5 on `uscine_crc2` then `-3` (1 h with rests), C1–C3 left out (the owner
+  keeps the Chrome flag off, 22:21); the cellular sitting is the most valuable for goal 1 but waits for PHONE-HOST-CELLS's section
   (12-09); protocol C, the deciding ultrasound run, waits for US-ELEMENT-BUILD and its review; sitting 4's cells and the energy cells after.
 * **The card amended** (`docs/phone-rows/run-card-2026-12.md` §Sitting 3, dated 22:20): steps, commands with the clip changed, times
   (30 min a clip *measured* in sitting 2), the owner's two asks (tabs, the flag); the sittings table's states corrected (1 and 2 done).
