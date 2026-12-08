@@ -1,8 +1,8 @@
 # V0-TEST-MUTATION-CLIENT
 
 state: started
-by: 89D3oIIT (resumed 2026-12-08 14:52 UTC; promo-V0-TEST-MUTATION-CLIENT before)
-heartbeat: 2026-12-08 14:52 UTC
+by: 32tZgPid (resumed 2026-12-08 14:52 UTC; promo-V0-TEST-MUTATION-CLIENT before)
+heartbeat: 2026-12-08 14:49 UTC
 
 Scope: the tests origin/claude/release-v0 adds or changes in `client/` and `scripts/` over origin/main
 (release-v0 at the fetch of 23:40 UTC), mutated in a scratch worktree. Read-only on product code.
@@ -63,6 +63,13 @@ Harness: for each `file|test|perl-substitution`, apply, `node --test <test>`, re
 test exits 0. Check the unmutated test passes first.
 
 ## Resume
+
+**Resumed 2026-12-08 by 32tZgPid**, node v22 here, `claude/release-v0` at `77ee2a51e` (unchanged since the first run), scratch worktree.
+Done: every changed test passes unmutated; batch 1 (34 mutants: the prepared list plus 9, dial-link, fullscreen, pair-check) run,
+4 survive (D3, D13, F8, P4): `V0-TEST-MUTATION-CLIENT/rows.jsonl`, harness `run.py`, spec `batch1.json`.
+Next: batch 2 on list, screen, touch, strip, visit-report, controller, clock, view, window, downloader, av1; then findings.
+Command: `cd <release-v0 worktree> && python3 run.py batchN.json rows.jsonl`.
+
 
 This run ended at 23:43 UTC on the deadline; state stays started because the JavaScript half is unmutated.
 

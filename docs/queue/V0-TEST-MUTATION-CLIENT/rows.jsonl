@@ -1,0 +1,34 @@
+{"id": "D1 port<=65535 -> 99999", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D2 bits<=16 -> 32", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D3 lossy [3,4] -> [3,4,5]", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "survived", "s": 0.1}
+{"id": "D4 drop cert_sha256 refusal", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D5 drop client-name refusal", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D6 fp {16} -> {1,16}", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D7 metadata comparison never wrong", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D8 cacheOf key raw url", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D9 drop id===null refusal", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D10 hex toString(16) -> (10)", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D11 wt_url raw compare", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D12 n >= 1 -> >= 0", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D13 digests ?? lossy -> lossy", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "survived", "s": 0.1}
+{"id": "D14 partial link not refused", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D15 4th lossy field dropped", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D16 dialFields bitsStored suffix dropped", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D17 canonical sort dropped", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "D18 size width>=1 -> >=0", "file": "client/viewer/dial-link.js", "test": "client/viewer/dial-link.test.mjs", "result": "killed", "s": 0.1}
+{"id": "F1 hidden = false", "file": "client/viewer/fullscreen.js", "test": "client/viewer/fullscreen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "F2 drop hidden guard", "file": "client/viewer/fullscreen.js", "test": "client/viewer/fullscreen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "F3 drop navigationUI", "file": "client/viewer/fullscreen.js", "test": "client/viewer/fullscreen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "F4 drop .catch", "file": "client/viewer/fullscreen.js", "test": "client/viewer/fullscreen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "F5 aria-pressed always false", "file": "client/viewer/fullscreen.js", "test": "client/viewer/fullscreen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "F6 drop fullscreenchange listener", "file": "client/viewer/fullscreen.js", "test": "client/viewer/fullscreen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "F7 title never flips", "file": "client/viewer/fullscreen.js", "test": "client/viewer/fullscreen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "F8 onclick not wired", "file": "client/viewer/fullscreen.js", "test": "client/viewer/fullscreen.test.mjs", "result": "survived", "s": 0.1}
+{"id": "P1 drop exactSeries from NAMING", "file": "scripts/pair-check.mjs", "test": "scripts/pair-check.test.mjs", "result": "killed", "s": 0.1}
+{"id": "P2 drop exact-not-here refusal", "file": "scripts/pair-check.mjs", "test": "scripts/pair-check.test.mjs", "result": "killed", "s": 0.1}
+{"id": "P3 drop checkPair", "file": "scripts/pair-check.mjs", "test": "scripts/pair-check.test.mjs", "result": "killed", "s": 0.1}
+{"id": "P4 drop .sort()", "file": "scripts/pair-check.mjs", "test": "scripts/pair-check.test.mjs", "result": "survived", "s": 0.2}
+{"id": "P5 invert SBND magic", "file": "scripts/pair-check.mjs", "test": "scripts/pair-check.test.mjs", "result": "killed", "s": 0.1}
+{"id": "P6 metadata offset -> 16", "file": "scripts/pair-check.mjs", "test": "scripts/pair-check.test.mjs", "result": "killed", "s": 0.1}
+{"id": "P7 drop sbnd-without-metadata filter", "file": "scripts/pair-check.mjs", "test": "scripts/pair-check.test.mjs", "result": "killed", "s": 0.1}
+{"id": "P8 NAMING drop lossy", "file": "scripts/pair-check.mjs", "test": "scripts/pair-check.test.mjs", "result": "killed", "s": 0.1}
