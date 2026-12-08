@@ -4,6 +4,7 @@ import atexit
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -68,6 +69,16 @@ def test_the_second_pass_lets_private_reserved_and_version_strings_through():
     text = ("0.0.0.0 127.0.0.1 10.9.9.9 172.20.0.2 192.168.1.1 169.254.169.254 100.64.0.1 192.0.2.1 "
             "198.51.100.2 203.0.113.3 chromium 120.0.6099.109 rmem_max=4194304 udp_mem=18966 25288 37932")
     assert runner.leak(text, HIDDEN, TOKEN) is None
+
+
+def test_the_machine_s_own_names_addresses_and_search_domains_are_hidden():
+    with tempfile.TemporaryDirectory() as d:
+        resolv = Path(d, "resolv.conf")
+        resolv.write_text("nameserver 127.0.0.53\nsearch c.example-dc.internal plan.example.\noptions edns0\n")
+        found = runner.machine(resolv)
+    assert found["c.example-dc.internal"] == found["plan.example"] == found[socket.gethostname()] == "<host>", found
+    assert "127.0.0.53" not in found and socket.getfqdn() in found
+    assert all(found[a] == "<addr>" for a in subprocess.run(["hostname", "-I"], capture_output=True, text=True).stdout.split())
 
 
 def test_the_credentials_file_yields_the_token():
@@ -135,13 +146,19 @@ SCRIPTS = {
     "binary.sh": 'printf "\\377\\376" > "$RESULTS/b.bin"\n',
     "slow.sh": "sleep 5\n",
     "named.sh": 'echo ok > "$RESULTS/$LAB_NAME.txt"\n',
+    "addressed.sh": 'echo ok > "$RESULTS/8.8.8.8.txt"\n',
+    "long.sh": "yes x | head -c 300000; echo end\n",
 }
 
 
 def test_a_job_s_output_and_files_reach_the_results_repository_scrubbed_and_only_the_job_s_environment_passes():
-    lab, _ = lab_with(lambda good, _: {"20261208-0100-say": {**GOOD, "commit": good, "script": "say.sh", "args": ["a=1"]}},
+    lab, _ = lab_with(lambda good, _: {"20261208-0100-say": {**GOOD, "commit": good, "script": "say.sh", "args": ["a=1"]},
+                                       "20261208-0101-long": {**GOOD, "commit": good, "script": "long.sh", "args": []}},
                       SCRIPTS)
     runner.one_pass(lab, HIDDEN, TOKEN)
+    assert sh("git", "-C", lab["src"], "worktree", "list").count("\n") == 0, "a job's worktree is removed"
+    long = pushed(lab, "20261208-0101-long")["out.txt"]
+    assert len(long) == runner.OUT_BYTES - 1 and long.endswith("x\nend"), (len(long), long[-8:])
     got = pushed(lab, "20261208-0100-say")
     assert got["out.txt"] == "hello from <name> at <addr>, args a=1\npassed: no", got
     assert got["files/rows.txt"] == "row 1 on <provider>", got
@@ -157,10 +174,12 @@ def test_a_result_holding_a_global_address_a_token_a_binary_or_a_host_name_in_a_
         "20261208-0102-secret": {**GOOD, "commit": good, "script": "secret.sh", "args": ["github_pat_x"]},
         "20261208-0103-binary": {**GOOD, "commit": good, "script": "binary.sh", "args": []},
         "20261208-0104-named": {**GOOD, "commit": good, "script": "named.sh", "args": []},
+        "20261208-0105-addressed": {**GOOD, "commit": good, "script": "addressed.sh", "args": []},
     }, SCRIPTS)
     runner.one_pass(lab, HIDDEN, TOKEN)
     for job_id, why in [("20261208-0101-peer", "a global address"), ("20261208-0102-secret", "a token's prefix"),
-                        ("20261208-0103-binary", "a file in $RESULTS is not text")]:
+                        ("20261208-0103-binary", "a file in $RESULTS is not text"),
+                        ("20261208-0105-addressed", "a global address")]:
         got = pushed(lab, job_id)
         assert set(got) == {"status.json"}, (job_id, got)
         status = json.loads(got["status.json"])

@@ -50,11 +50,10 @@ def is_address(value):
         return False
 
 
-def machine():
+def machine(resolv=Path("/etc/resolv.conf")):
     """What this machine calls itself, beside /etc/wt-pacs-lab/env's values: its names, addresses and search domains."""
     found = {socket.gethostname(): "<host>", socket.getfqdn(): "<host>"}
     found |= {a: "<addr>" for a in subprocess.run(["hostname", "-I"], capture_output=True, text=True).stdout.split()}
-    resolv = Path("/etc/resolv.conf")
     for line in resolv.read_text().splitlines() if resolv.exists() else []:
         words = line.split()
         if words and words[0] in ("search", "domain"):
