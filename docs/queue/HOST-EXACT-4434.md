@@ -2,14 +2,16 @@
 
 state: started
 started: 2026-12-08 21:27 UTC
-heartbeat: 2026-12-08 21:30 UTC
+heartbeat: 2026-12-08 21:31 UTC
 by: yEFCvGFR
 outputs: claude/host-exact-4434 1f9e242fa (a710fb882: lab/host/deploy.sh `pair` and its test; 1f9e242fa: lab/net-client/exact.mjs, rounds.mjs)
 
 ## Resume
-Tools pushed. Next: the job `deploy.sh 4c07d34da... pair dbts_b1-q8-g8 dbts_b1` on lab-host/jobs (job commit a710fb882), its answer on
-lab-host/results; then 1f9e242fa's lab/net-client cherry-picked onto claude/net-check and ask.json set to the exact check; then the
-host put back on H (`deploy.sh 4c07d34da...`, which now also removes the exact server).
+Job 20261208-2130-exact-pair pushed on lab-host/jobs (deploy.sh 4c07d34da pair dbts_b1-q8-g8 dbts_b1, job commit a710fb882);
+claude/net-check at 9fcd95fd5 (exact.mjs cherry-picked, ask.json not yet changed). Next: read results/20261208-2130-exact-pair on
+lab-host/results; if exit 0, push ask.json `{"series": "dbts_b1-q8-g8", "decoder": "htj2k", "arms": ["ts","wasm","ws"], "rounds": 3,
+"check": "exact", "block": "exact-4434"}` on claude/net-check, read the run's job log (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/net-check);
+then a job `deploy.sh 4c07d34da5a40701baaa0ee342acacc68ec4d02f` (job commit a710fb882) to put the host back on H without the exact server.
 
 ## Protocol (written 2026-12-08 21:30 UTC, before any row, by this session)
 
