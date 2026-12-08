@@ -1,7 +1,7 @@
 # The view's decision, December 2026: ultrasound and DBT
 
 Written 2026-12-08 from 20:30 UTC by row VIEW-DECISION-PAGE, while sitting 2 runs; updated at each of its pushes until it ends.
-Last updated with cell M and 2 at G 8 (21:07 UTC). Labels: **measured** (a phone row or a headless row), **derived** (computed here or by a reader from measured rows), **theory**,
+Last updated with cells M, 2 at G 8 and GPU (21:19 UTC). Labels: **measured** (a phone row or a headless row), **derived** (computed here or by a reader from measured rows), **theory**,
 **source**. A verdict is given only where a pre-registered rule decides it; everything else is named open. Every number is
 re-read from the rows named beside it.
 
@@ -57,7 +57,7 @@ the price of A's player."
 | **P**, the element over three loops (`sitting-2/cell-P/run/summary.json`) | does the player run in hardware without dropped frames | drop plant PASS (5 of 66); E420: hardware 10 of 10, 0 dropped in 1 of 10 opens, 1–2 in the others; E400: 0 dropped in 0 of 10 (1–2 each); no stall (loops 1 999–2 049 ms against 2 219) | **not without dropped frames** (needs 9 of 10 at 0), either form. E400's opens are labelled hardware by the log rule, but their threads show dav1d in the renderer and no MediaCodec thread (derived): a reader defect, E400 likely played in software |
 | **F**, the first picture, E against W (`sitting-2/cell-F/`) | who paints first | delay plant moved E − W by 123.5 ms (PASS); 10 rounds: E 99.7 ms, W 100.0 ms; E − W +14.3 ms (−16.1 to +97.5) against an A/A spread of 50.6 | **a tie** |
 | **M**, CPU and PSS over 90 s, E, W and S (`sitting-2/cell-M/run/summary.json`) | W against the player in cost (§5.5's second clause) | idle check PASS; 3 rounds, 18 opens at 32.5–33.4 °C, every run ran. Paired within rounds, ms a frame (A/A spread): E − W renderer −3.44 (0.19), GPU process −2.03 (0.61), total −5.56 (0.82); S − W renderer −0.05 (0.07, a tie), GPU −4.12 (0.11), total −4.14 (0.21); S − E total +1.23 (0.82). PSS peak median E 34.2, S 83.7, W 101.9 MiB. E: hardware, 2–5 dropped a run, 2 785 shown against W's and S's 2 880, 0 late; W 0–1 late; the codec service reads 0 on every arm | **the player costs less than W, beyond the spread, in CPU and memory**: §5.5's cost clause fires ("then A, with the owner's word on Amendment 13"). On CPU a frame the order is E, then S (+1.2 ms), then W (+5.6 ms) |
-| **GPU**, WebGPU on a 10-bit hardware frame | the DBT drawn path's depth | not started | open: *pending sitting 2* |
+| **GPU**, WebGPU's external texture on a 10-bit frame (`sitting-2/cell-GPU/run/summary.json`) | does WebGPU keep a hardware frame's 10-bit greys | planted run failed its planes control, as it must; 2 rounds, adapter Adreno 7xx: `r10_420` on the hardware decoder, by `textureLoad` and by sampling, 256 of 1 024 levels, 0 of 8 frames exact, 8 of 8 not grey, worst 4.1 codes; software planes 1 024 of 1 024, 8 of 8 exact, drawn 256; `r10_400` refused by the hardware decoder at flush; `r8_420` 8 of 8 exact on every path | WebGPU keeps 8 bits of a 10-bit hardware frame, and tints it: **not the DBT drawn path**; WebGL2 `RGBA16F` (698 levels, cell 2) stays the one that keeps depth |
 
 ### Where the rules stand tonight
 
