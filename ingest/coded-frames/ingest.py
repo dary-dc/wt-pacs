@@ -74,6 +74,24 @@ def plan(s, representation, split=None, grey8="400"):
     return dict(bits=bits, depth=depth, split=split, flags=flags), streams
 
 
+def sequence_obu(unit):
+    """The unit's sequence header OBU whole, its header and size field included; every OBU must carry its size field."""
+    at = 0
+    while at < len(unit):
+        header, p, size, shift = unit[at], at + 1 + ((unit[at] >> 2) & 1), 0, 0
+        if not header & 2:
+            raise Refused("an OBU without its size field")
+        while True:
+            size |= (unit[p] & 127) << shift
+            p, shift = p + 1, shift + 7
+            if not unit[p - 1] & 128:
+                break
+        if (header >> 3) & 15 == 1:
+            return unit[at:p + size]
+        at = p + size
+    raise Refused("a key frame without a sequence header")
+
+
 def ivf_units(path):
     raw, pos, units = path.read_bytes(), 32, []
     while pos < len(raw):
@@ -128,6 +146,10 @@ def frame_digest(px, wide):
     return xxhash.xxh3_64_hexdigest(np.ascontiguousarray(px, dt).tobytes())
 
 
+# Chromium converts full-range 4:2:0 with no colour description to RGB as limited range: docs/av1/payload-format.md §8-bit grey as 4:2:0
+GREY420 = ["--color-primaries=bt709", "--transfer-characteristics=bt709", "--matrix-coefficients=bt709"]
+
+
 def encoder_args(preset, representation, depth, layout):
     kind, _, n = preset.partition(":")
     speed = ["--cpu-used=0"] if kind == "cpu0" else (["--allintra"] if kind == "allintra" else []) + [f"--cpu-used={n}"]
@@ -138,7 +160,7 @@ def encoder_args(preset, representation, depth, layout):
         args += ["--tune-content=screen", "--sb-size=64"]
     # Identity under BT.709 primaries and the sRGB transfer is AV1's RGB signal: WebCodecs reports no matrix.
     rgb = ["--color-primaries=bt709", "--transfer-characteristics=srgb", "--matrix-coefficients=identity"]
-    return args + {"400": ["--monochrome"], "420": [], "444": rgb}[layout]
+    return args + {"400": ["--monochrome"], "420": GREY420, "444": rgb}[layout]
 
 
 def write_y4m(path, frames, depth, layout):
@@ -257,13 +279,13 @@ def htj2k(build, s, work, a, b, *_):
     return out
 
 
-def lossy_args(q, g, depth):
+def lossy_args(q, g, depth, layout):
     """The AV1 lab's settings (lab/av1/profiles/bytes.py's aomenc_args, without alt-ref) at cq-level q, g frames a group."""
     group = ["--kf-max-dist=0"] if g == 1 else [f"--kf-min-dist={g}", f"--kf-max-dist={g}"]
     return ["--ivf", "--disable-warning-prompt", "--good", "--cpu-used=6", "--threads=1", "--passes=1", "--tune=psnr", "--end-usage=q",
             f"--cq-level={q}", f"--min-q={q}", f"--max-q={q}", "--deltaq-mode=0", "--aq-mode=0",
-            "--denoise-noise-level=0", "--lag-in-frames=0", "--auto-alt-ref=0", *group, "--monochrome",
-            "--profile=0", f"--bit-depth={depth}", f"--input-bit-depth={depth}"]
+            "--denoise-noise-level=0", "--lag-in-frames=0", "--auto-alt-ref=0", *group,
+            *(["--monochrome"] if layout == "400" else GREY420), "--profile=0", f"--bit-depth={depth}", f"--input-bit-depth={depth}"]
 
 
 def cut(s):
@@ -299,16 +321,18 @@ def keyframe(i, g):
     return i - i % g
 
 
-def lossy(build, s, work, a, b, q, g):
-    """Frames [a, b), a starts a group: each group one encoder run, each frame decoded from its keyframe's unit on."""
+def lossy(build, s, work, a, b, q, g, grey8):
+    """Frames [a, b), a starts a group: each group one encoder run, each frame decoded from its keyframe's unit on.
+    `grey8` "420" codes 8-bit grey as plan() does; a decoded frame whose chroma left mid-grey is refused (decode.cpp)."""
     header = lossy_header(s, q, g)
     depth, y4m, ivf = header["depth"], work / "in.y4m", work / "out.ivf"
+    layout = grey8 if depth == 8 else "400"
     coded_from = (lambda v: depth_cut(v, s.stored)) if cut(s) else (lambda v: v + s.offset)
     out = []
     for k in range(a, b, g):
         n = min(g, b - k)
-        write_y4m(y4m, [coded_from(s.frame(i).astype(np.int32)) for i in range(k, k + n)], depth, "400")
-        subprocess.run([build / f"aom-{AOM}/bin/aomenc", "-q", "-o", ivf, f"--limit={n}", *lossy_args(q, g, depth), y4m],
+        write_y4m(y4m, [coded_from(s.frame(i).astype(np.int32)) for i in range(k, k + n)], depth, layout)
+        subprocess.run([build / f"aom-{AOM}/bin/aomenc", "-q", "-o", ivf, f"--limit={n}", *lossy_args(q, g, depth, layout), y4m],
                        check=True, capture_output=True)
         units = ivf_units(ivf)
         if len(units) != n:
@@ -341,7 +365,7 @@ def coded(build, s, n, codec, jobs, representation="optimized", split=None, pres
     per = -(-n // jobs)
     per += -per % g
     piece = s.part if hasattr(s, "part") else lambda a, b: s
-    rest = lossy or (representation, split, preset, grey8)
+    rest = (*lossy, grey8) if lossy else (representation, split, preset, grey8)
     work = [(build.resolve(), piece(i, min(i + per, n)), "lossy" if lossy else codec, i, min(i + per, n), *rest)
             for i in range(0, n, per)]
     pinned(build.resolve(), codec)

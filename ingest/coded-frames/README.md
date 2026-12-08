@@ -48,6 +48,8 @@ source's depth, every frame decoded in-process from its group's keyframe; `metad
 `exactSeries`, no `digests` ([`docs/av1/payload-format.md`](../../docs/av1/payload-format.md) §Optimal quality);
 every series carries its source's `sourceFingerprint` (§Source fingerprint);
 an unsigned D > 10 series is always coded as its 10-bit codes (§Depth cut), a signed one over 10 bits refused.
+`--grey8 420` codes 8-bit grey as 4:2:0 with mid-grey chroma at full range, BT.709 written, as for the lossless form; a frame whose decoded
+chroma left mid-grey is refused.
 `decode.cpp`'s `av1_decode` shows the last picture of the units it is given, one unit or a group's first few.
 
 **`pack-series`** takes `NNN.av1` when the metadata says `"codec": "av1"` and `NNN.htj2k` otherwise.
