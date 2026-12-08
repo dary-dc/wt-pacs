@@ -1,11 +1,12 @@
 // The viewer's check against LAB_HOST_URL, once per arm a round, the arms in lab/order.mjs's order: docs/design/net-client-actions.md §4.
 // Every line is the check's own, prefixed with its round and arm; the exit is non-zero when any check failed.
+// `"check": "exact"` runs exact.mjs instead, the exact frame on request of a host deployed with its pair.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { order } from "../order.mjs";
 
 const ask = JSON.parse(readFileSync(new URL("ask.json", import.meta.url), "utf8"));
-const check = new URL("../../client/viewer/check.mjs", import.meta.url).pathname;
+const check = new URL(ask.check === "exact" ? "exact.mjs" : "../../client/viewer/check.mjs", import.meta.url).pathname;
 let failed = 0;
 for (let round = 0; round < ask.rounds; round++) {
   for (const arm of order(ask.arms, round)) {
