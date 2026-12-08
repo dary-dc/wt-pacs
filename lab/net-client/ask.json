@@ -1,1 +1,1 @@
-{"series": null, "decoder": "htj2k", "arms": ["ts", "wasm", "ws"], "rounds": 6}
+{"series": "dbts_b1", "decoder": "htj2k", "arms": ["ts", "wasm", "ws"], "rounds": 6}
