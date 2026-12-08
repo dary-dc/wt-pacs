@@ -221,10 +221,10 @@ SSH=/var/lib/wt-pacs-lab/.ssh; install -d -o labrun -m 0700 "$SSH"
 echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' |
   install -m 0644 -o labrun /dev/stdin "$SSH/known_hosts"
 [ "$(ssh-keygen -lf "$SSH/known_hosts" | cut -d' ' -f2)" = 'SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU' ]
-printf 'Host github.com\n  IdentityFile ~/.ssh/id_ed25519\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  UpdateHostKeys no\n' |
+printf 'Host github.com\n  IdentityFile ~/.ssh/lab-host\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  UpdateHostKeys no\n' |
   install -m 0600 -o labrun /dev/stdin "$SSH/config"
-sudo -u labrun ssh-keygen -q -t ed25519 -N '' -C lab-host -f "$SSH/id_ed25519"
-cat "$SSH/id_ed25519.pub"
+sudo -u labrun ssh-keygen -q -t ed25519 -N '' -C lab-host -f "$SSH/lab-host"
+cat "$SSH/lab-host.pub"
 read -rp 'add the line above to wt-pacs as a deploy key, write access ticked, then press Enter: '
 sudo -u labrun git clone -q --single-branch --branch lab-host/results git@github.com:dary-dc/wt-pacs.git /var/lib/wt-pacs-lab/results
 
