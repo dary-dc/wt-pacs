@@ -108,7 +108,7 @@ mod tests {
         assert!(parse_origin("https://viewer.example.org").is_ok());
         assert!(parse_origin("http://[::1]:8765").is_ok());
         assert!(parse_origin("https://viewer.example.org:4443").is_ok());
-        for bad in ["viewer.example.org", "https://viewer.example.org/", "https://", "https://h/?x", "://h", "https://h:443", "http://[::1]:80"] {
+        for bad in ["viewer.example.org", "https://viewer.example.org/", "https://", "https://h/?x", "https://h?x", "https://h#x", "://h", "https://h:443", "http://[::1]:80"] {
             assert!(parse_origin(bad).is_err(), "{bad} was taken");
         }
     }
