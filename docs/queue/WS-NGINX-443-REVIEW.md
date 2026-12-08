@@ -16,8 +16,7 @@ m1 WS_URL defaults to wss://127.0.0.1/, apart from WT_URL and TLS_PORT: a publis
 Not a regression (published mode had no WebSocket listener before); ts and wasm ignore it. m2 `resolver 127.0.0.11` is Docker's: under README
 §With podman, /id/ would answer 502, and its TLS_PORT=8443 needs WS_URL with the port (*derived*, no podman here). n1 a hand-made dialling link
 with &client=ws dials wss://h:4433 first, closed when published, and reaches ws_url on the re-dial that reads the file (*derived*).
-Fixtures: the gate's 3-frame 16-bit grey HTJ2K series, a 1-day self-signed cert for 127.0.0.1 (QUIC refuses it, so ts/wasm ran on no-TLS 8765), loopback
-in one cloud container, NOFILE/MEMLOCK lowered to its hard limits, server stage on the Rust base (Debian's mirror unreachable); nothing timed.
+Fixtures: the gate's 3-frame 16-bit grey HTJ2K series; a 1-day self-signed cert for 127.0.0.1 (QUIC refuses it: ts/wasm ran on 8765); loopback, one container, lowered ulimits, nothing timed.
 For the owner: the change does what it says. In the standard deploy the backup connection now goes through the web server on 443 and the old port
 is shut; the page finds it from one new line in the file it already reads, and without that line it behaves exactly as before. Your host-network
 deploy is untouched. Two small things to know: set WS_URL with your public name when you publish (as the README's example does), and the
