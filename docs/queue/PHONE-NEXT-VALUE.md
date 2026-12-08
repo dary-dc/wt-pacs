@@ -1,13 +1,13 @@
 state: done
 started: 2026-12-08 22:16 UTC
-heartbeat: 2026-12-08 22:21 UTC
+heartbeat: 2026-12-08 22:31 UTC
 by: iKc8jLfB
 outputs: claude/work-ledger: this file (the ranking); docs/phone-rows/run-card-2026-12.md §Sitting 3 (dated amendment) and its sittings table's states
 ## Resume
 Done. Pushed 22:20 UTC (`8d8190b4a`, `b0bc540d3`), ten minutes after the inputs' last move (22:10, PHONE-ROUND-RESUME and
 the queue): **inside the 20-minute rule**, taken early because the owner runs sittings tonight; re-checked at 22:21 UTC that no
 input had moved since 22:10 (the card, the sittings' files, the resume file, both queue files). The wait could not be held here
-(a background wait ended at once in this container). The review reads the inputs at their 22:10 state.
+(corrected 22:31: the wait did hold; re-checked at 22:31, the one move since 22:10 being the owner's word on the flag, 22:21, applied to the card and this file). The review reads the inputs at their 22:10 state.
 
 ## Read
 
@@ -27,7 +27,7 @@ Times: *measured* where a sitting ran the cell, else the card's or the cell's do
 | 1 | **Cell 5 on `uscine_crc2`, then `uscine_crc3`** (sitting 3, steps b–c) | whether today's software path stays cheaper in CPU than both hardware draws (W) beyond one clip: the one thing `view-decision-2026-12.md` §1 names as keeping "W is not the ultrasound view" provisional; the owner's view decision (W, A, incumbent) | 60 min and two 10 min rests (*measured* 30 min a clip on `uscine_crc1`) | plug in, unlock; a word on Chrome's tabs (the kit still closes every tab) | **now** (the coordinator's yes, 22:10) |
 | 2 | **The cellular sitting** (PHONE-HOST-CELLS: mobile round cells T, D, J; survival H1, H2; migration; then O, O-press, L, I, H3) | goal 1's transport items that only a real link settles: T6 (the WebSocket as default, fallback or race), T11 (which delivery on which link), T8 (survival), the migration cell; the V0 release | not stated until its section; ≤ 1 min an open in the mobile round (its doc), D 18 + T 12 + J 8 opens at the 2 GB default (*derived*), survival per `survival-device.md` | the SIM's data (~4 GB, agreed 22:20), Wi-Fi off and on by hand for H1, H2, screen lock for L | **no**: its card section is PHONE-HOST-CELLS's (not before 12-09 00:00); the host's certificate on the phone |
 | 3 | **Protocol C** (`claude/us-element:docs/design/us-element.md` §7.4) | the player (A) against today's path on every measure in one harness: the open half of the ultrasound decision once W is out (M put S − E at +1.2 ms a frame, the player cheaper, against an A/A spread of 0.82: close) | about 2.5 h (US-PATHS-PROTOCOL, *stated*) | as sitting 2 | **no**: US-ELEMENT-BUILD running (its harness's dry run in flight 22:12), then its review |
-| 4 | **C1–C3**, the colour cells (sitting 3, step d) | the element's grey form, the owner's open (a)–(d) (C3 is what (d) waits on); A's colour condition. Worth its minutes only while A stays a candidate, which rows 1 and 3 decide | ~35 min (*derived*, the card) | **the owner's word and hand** on `chrome://flags` "Enable command line on non-rooted devices" (sitting 2's C3 hung without it), off again after | with the flag: now |
+| 4 | **C1–C3**, the colour cells (sitting 3, step d) | the element's grey form, the owner's open (a)–(d) (C3 is what (d) waits on); A's colour condition. Worth its minutes only while A stays a candidate, which rows 1 and 3 decide | ~35 min (*derived*, the card) | **the owner's word and hand** on `chrome://flags` "Enable command line on non-rooted devices" (sitting 2's C3 hung without it), off again after | **left out** (the owner, 22:21 UTC: the flag stays off) |
 | 5 | **Cells 11 and 12** (sitting 4) | the window's budget rule (the owner's open: WINDOW-SIZE-TRADE's 128 MB a reported GB or 256 MB to 1 GB) and whether the sliding arm's memory grows | 35–50 + 7–8 min (*derived*, the card) | `sudo` firewall rule (`firewall-cmd … --add-port=4433-4444/udp --timeout=12h`) | yes (dev certificates until about 12-18) |
 | 6 | **Cells 9–10** (sitting 4) | the first picture by link, near and far (`preview-vs-preview.md` §13.6): whether the level preview ever wins on a real Wi-Fi (PREVIEW-MODEL-GENERAL put it above about 100 Mbit/s, theory) | ~20 min (*derived*) | the firewall rule; the phone carried to the far room for 10 | yes |
 | 7 | **The energy cell D, DBT** (`hardware.md` §24.4, probe and cell D) | whether the hardware DBT view also saves energy (theory +35 to +1 200 mW): one more fact for the owner's build call, which the rows already leave with no reason against | probe 10 + D 48 min (*stated*), on battery throughout | cable out, wireless debugging paired once in Settings, the battery between 80 % and 40 % (after a charger sitting it must first fall to 80 %) | **no: see finding E1** |
@@ -71,14 +71,13 @@ the ranking's order is a judgement from what each run decides, not a measurement
 * **No phone repeat** is called for by today's rows; three re-reads are rows' work (E400's attribution, the codec service's CPU, G 8 by round).
 * **E1**: the energy cell, as committed on `claude/hardware-table`, would read a false tie (every arm page refused after a force-stop);
   it needs PHONE-KIT-FIX (a) at its collector, or the cookie set per block, and a void for a block that fed no slice, before it runs.
-* Fixtures: documents only; no tool run, no phone, no host. Owner decision: the Chrome flag for C1–C3 (yes or no tonight).
+* Fixtures: documents only; no tool run, no phone, no host. The Chrome flag: the owner keeps it off (22:21), so C1–C3 are left out of sitting 3.
 
 **For the owner, in plain words.** Tonight's best use of the phone is the cost test you ran this evening, run again on the other two
 ultrasound clips: about an hour with two rests and nothing new from you except plugging the phone in and saying whether your Chrome
 tabs matter (the kit still closes them all). It shows whether "today's software decoding is cheaper for the phone than the
-hardware chip through our code" holds beyond one clip, which is what keeps that verdict provisional. If you also switch on one
-Chrome setting (*Enable command line on non-rooted devices*, in `chrome://flags`), the three colour tests can follow in about 35
-minutes; they matter only if the browser's own video player stays a candidate. The runs that decide the most are not ready yet:
+hardware chip through our code" holds beyond one clip, which is what keeps that verdict provisional. The three colour tests stay
+out, as you chose (the Chrome setting stays off); they matter only if the browser's own video player stays a candidate. The runs that decide the most are not ready yet:
 the cellular sitting (which link uses which delivery, and whether the WebSocket should be the default, for the release) needs its
 card section tomorrow, and the side-by-side test of the browser's player against our own path needs its build and review. One
 problem found: the battery-energy test, as written, would report "no difference" no matter what, because the test page is refused

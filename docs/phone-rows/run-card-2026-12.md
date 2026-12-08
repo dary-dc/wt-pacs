@@ -29,7 +29,7 @@ unchanged: sitting 1 runs them at the commits the table gave before this complet
 | --- | --- | --- | --- |
 | 1 (12-08, afternoon) | 1, 2 at G 1, 3, 4, 6, at the commits of §What runs (`85e4ea1d8`, `f0a48b5ff`, `bbcc5f7c5`) | about 1 h 50 min (*derived*: the table's 1–4 and 6 with their rests) | done 12-08 18:38 (`docs/queue/PHONE-ROUND-SITTING-1.md`); no cell to repeat |
 | 2 (12-08, evening) | **5** on `uscine_crc1` with the software arm; **P, F, M**; **2 at G 8**; **GPU** (WebGPU); C3 if it fits | about 2 h 30 min to 2 h 50 min (*derived*, below) | done 12-08 21:27 but C3 (`docs/queue/PHONE-ROUND-SITTING-2.md`: `_android` needs a Chrome flag); no cell to repeat |
-| 3 | 5 on `uscine_crc2` and `uscine_crc3`; C1–C3 (C3 if sitting 2 did not reach it) | about 2 h (*derived*: 60 + 35 min and two rests) | laid out for 12-08 night (§Sitting 3, below) |
+| 3 | 5 on `uscine_crc2` and `uscine_crc3`; C1–C3 (C3 if sitting 2 did not reach it) | about 1 h 20 min (*derived*: 60 min and two rests; *was* 2 h with C1–C3) | laid out for 12-08 night (§Sitting 3, below); C1–C3 left out, the flag stays off |
 | 4 | 7; 8; 9–10; 11; 12, the sliding arm, right after 11 | about 3 h 15 min (*derived*: 40 + 30–60 + 20 + 35–50 + 8 min and four rests) | not scheduled |
 
 **Sitting 2, in order** (the owner's order, Amendment 27: what decides the ultrasound view first, then the DBT view at G 8, then
@@ -64,10 +64,9 @@ left and why the others wait). Data only, as sittings 1 and 2: no decision. Its 
 | | rest, ≤ 33 °C | | 10 min |
 | c | 5, cell C on `uscine_crc3`: the same | same | 30 min |
 | | rest, ≤ 33 °C | | 10 min |
-| d | **only with the owner's word on the Chrome flag** (`chrome://flags`, "Enable command line on non-rooted devices", the owner's hand; Chrome closed first): C1, C2, C3 as §C1–C3, then the flag back off | charger, DND | ~35 min (*derived*, the table's) |
+| — | ~~d, C1–C3~~ **left out** (the owner, 12-08 22:21 UTC: the Chrome flag stays off); C1–C3 wait for a later card | — | — |
 
-About 1 h 20 min without step d, 2 h with it (*derived*). If the clock runs out, d goes whole to a later sitting, never cut inside
-a cell. Step b and c, in `$R/wt-us-element` at `fb73ee025` through `in.sh`, stdin `/dev/null`, `sitting2.sh 5`'s own lines with
+About 1 h 20 min (*derived*). If the clock runs out, c goes whole to a later sitting, never cut inside a cell. Step b and c, in `$R/wt-us-element` at `fb73ee025` through `in.sh`, stdin `/dev/null`, `sitting2.sh 5`'s own lines with
 the clip changed (one clip an invocation, each into its own folder):
 ```bash
 CLIP=uscine_crc2   # then uscine_crc3
