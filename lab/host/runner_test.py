@@ -150,6 +150,9 @@ SCRIPTS = {
     "named.sh": 'echo ok > "$RESULTS/$LAB_NAME.txt"\n',
     "addressed.sh": 'echo ok > "$RESULTS/8.8.8.8.txt"\n',
     "long.sh": "yes x | head -c 300000; echo end\n",
+    "nice.sh": 'echo "niceness $(nice)"\n',
+    "linked.sh": 'echo inside > "$RESULTS/real.txt"; ln -s real.txt "$RESULTS/link.txt"; ln -s "$1" "$RESULTS/out.txt"\n',
+    "big.sh": 'head -c 1048577 /dev/zero | tr "\\0" x > "$RESULTS/big.txt"\n',
 }
 
 
@@ -235,6 +238,48 @@ def test_a_job_past_its_timeout_is_stopped_and_said_so_and_a_crash_is_answered_o
     assert json.loads(pushed(lab, "20261208-0301-crash")["status.json"]) == {"exit": None, "crashed": True}
     assert json.loads(pushed(lab, "20261208-0300-slow")["status.json"])["timed_out"] is True
     assert not list((lab["state"] / "running").iterdir())
+
+
+def test_a_job_runs_once_at_niceness_10_and_its_results_skip_symbolic_links_and_stop_at_1_mib():
+    """§2 of docs/design/lab-host.md: answered when `results/<id>/` exists, `nice -n 10`, links skipped, 1 MiB at most."""
+    outside = Path(tempfile.mkdtemp(), "outside.txt")
+    outside.write_text("a file outside $RESULTS\n")
+    atexit.register(shutil.rmtree, outside.parent, True)
+    lab, _ = lab_with(lambda good, _: {
+        "20261208-0400-nice": {**GOOD, "commit": good, "script": "nice.sh", "args": []},
+        "20261208-0401-linked": {**GOOD, "commit": good, "script": "linked.sh", "args": [str(outside)]},
+        "20261208-0402-big": {**GOOD, "commit": good, "script": "big.sh", "args": []},
+    }, SCRIPTS)
+    runner.one_pass(lab, HIDDEN)
+    runner.one_pass(lab, HIDDEN)
+    log = sh("git", "-C", lab["origin"], "log", "--format=%s", runner.RESULTS_BRANCH).splitlines()
+    assert log.count("results/20261208-0400-nice") == 1, log
+    assert pushed(lab, "20261208-0400-nice")["out.txt"] == "niceness 10"
+    assert set(pushed(lab, "20261208-0401-linked")) == {"status.json", "out.txt", "files/real.txt"}
+    status = json.loads(pushed(lab, "20261208-0402-big")["status.json"])
+    assert status["why"] == "$RESULTS holds more than 1 MiB", status
+
+
+def test_a_result_rebased_onto_a_moved_results_branch_keeps_the_runner_s_identity():
+    """A pass's `pull --rebase` recommits an unpushed result; git's default identity would be labrun@<the host's name>."""
+    lab, _ = lab_with(lambda *_: {"skipped": "{}"}, SCRIPTS)
+    runner.answer(lab["results"], "20261208-0500-local", {"exit": 0})
+    elsewhere = Path(tempfile.mkdtemp())
+    atexit.register(shutil.rmtree, elsewhere, True)
+    sh("git", "clone", "-q", "--branch", runner.RESULTS_BRANCH, lab["origin"], elsewhere / "c")
+    commit(elsewhere / "c", {"results/20261208-0501-other/status.json": "{}\n"}, "results/20261208-0501-other")
+    sh("git", "-C", elsewhere / "c", "push", "-q", "origin", runner.RESULTS_BRANCH)
+    runner.one_pass(lab, HIDDEN)
+    who = sh("git", "-C", lab["origin"], "log", "-1", "--format=%s %cn %ce", runner.RESULTS_BRANCH)
+    assert who == "results/20261208-0500-local lab-host lab-host@invalid", who
+
+
+def test_recovery_prunes_a_worktree_whose_directory_a_crash_left_behind():
+    """`recover` removes the crashed job's `tmp*` directory, so its worktree's record must be pruned too."""
+    lab, _ = lab_with(lambda *_: {"skipped": "{}"}, SCRIPTS)
+    runner.git(lab["src"], "worktree", "add", "--detach", "--quiet", str(lab["state"] / "tmpcrash" / "tree"), "HEAD")
+    runner.recover(lab)
+    assert sh("git", "-C", lab["src"], "worktree", "list").count("\n") == 0, sh("git", "-C", lab["src"], "worktree", "list")
 
 
 def test_kernel_sh_prints_the_upstream_kernel_and_the_offloads_with_no_flavour_and_no_interface():
