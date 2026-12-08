@@ -1,6 +1,6 @@
 State: running
 started: 2026-12-08T18:50Z
-heartbeat: 2026-12-08T19:58Z
+heartbeat: 2026-12-08T20:23Z
 outputs: rows in the local round folder ~/phone-round-2026-12/rows; copied per cell to claude/work-ledger:docs/phone-rows/raw/2026-12-08/sitting-2/
 ## Resume
 Sitting 2 of Amendment 27: `docs/phone-rows/run-card-2026-12.md` as PHONE-CARD-COMPLETE (`09bcc4cc5`) and its review (no blocker)
@@ -8,7 +8,7 @@ left it, §The sittings' sitting 2: **b** cell 5 on `uscine_crc1` with the softw
 **e** GPU; **f** C3 only if 15 min are left. Data only: no decision, no row's state changed here. The kit's two defects
 (PHONE-KIT-FIX) are worked around as in sitting 1 (`docs/phone-rows/raw/2026-12-08/tools/`), not fixed here.
 
-**Where it stands**: P and F done; M stopped before its count at 38.6 °C and set aside; the phone cooling to ≤ 33 °C for M again.
+**Where it stands**: M running since 20:20:42 (its idle check passed); then the unplug for 2 at G 8.
 
 ## Setup
 
@@ -28,6 +28,12 @@ left it, §The sittings' sitting 2: **b** cell 5 on `uscine_crc1` with the softw
   certificates expire in about 10 days (sitting 4 is not scheduled).
 * **A device log compressed at `xz -9` tripped the term scanner** (`.local/hooks/scan.py`, P's `drop/logcat.txt.xz`): the token was
   not in the log's text (grep, case folded: none); recompressed at `xz -5`, which passes. Not bypassed.
+* **The owner's Chrome tabs were closed by the harness** (correction, 20:20): `hwclip.py`'s `close()` closes every DevTools page
+  target before each force-stop, by design ("so a restarted Chrome restores none"; also `phone_play.py` and `phone_step.py`,
+  which use it). The owner's 26 tabs were loaded targets on 12-08 17:08 (sitting 1's count) and Chrome shows one tab at 20:20:
+  they were closed during sitting 1's cells 4 and 6 or this sitting's 5, P, F. Sitting 1's status said they were left alone; that
+  held only until cell 4. Recoverable from Chrome's Recent tabs / History; not restored here (it would load pages mid-sitting).
+  The card's lesson "close every other tab before sitting 2" assumed it; the owner was not asked first.
 * **The phone at the start** (19:09, the owner plugged it in and unlocked it): Chrome 158.0.8127.107, 100 %, 30.6 °C; before:
   brightness auto 154, `stay_on` 0, timeout 30000, `low_power` 1, zen 0, mobile data 1; set for the sitting as sitting 1 (timeout
   maximum, `stay_on` 7, `low_power` 0, DND on, brightness 1 manual, mobile data off, background processes ended). Chrome's
@@ -44,3 +50,4 @@ left it, §The sittings' sitting 2: **b** cell 5 on `uscine_crc1` with the softw
 | c, P: the element's frames over three loops | 19:50:10 | 19:53:13 | `fb73ee025` | `sitting-2/cell-P/` (`drop/`, `run/`; `run.log`, session) | 33.0 / 34.9 | load 0.86; charger, DND | no: the planted drop **showed on the phone** (no open of E420-drop reads without dropped frames: P counts, the card's "P refuses" case did not arise); then 10 opens a form, every open ran with no page error and reported; opens at 33.0–34.9 °C |
 | c, F: the first picture, element against W | 19:53:13 | 19:54:53 | `fb73ee025` | `sitting-2/cell-F/` (`run/`, `delay/`; `run.log`, session) | 34.9 / 38.6 | load 0.85; charger, DND | no: 10 rounds, every open ran and reported; the planted 100 ms delay on E moved E − W by 123.5 ms (at least 100 less both A/A spreads: PASS). The counted opens ran at 34.9–37.9 °C (none ≥ 38); 2 of the delay check's 8 opens at 38.1–38.6 °C. **The phone rose 33 → 38.6 °C in 5 min** (a fresh Chrome an open, on the charger) |
 | c, M (first start) | 19:54:53 | 19:55:12 | `fb73ee025` | `sitting-2/void-M-1955/` | 38.6 / — | | **yes**: stopped during its idle check, before any counted round: the phone at 38.6 °C, the card's heat rule (≥ 38 °C decodes slower) against 30 min of CPU readings; restarted whole once ≤ 33 °C. The card has no rest between F and M; this one is added for the heat |
+| c, M (second start) | 20:10:06 | 20:20:00 | `fb73ee025` | `sitting-2/void-M-2010/` (idle rows, the device log, a screenshot) | 33.0 / 32.1 | load 0.52 | **yes**: the idle check's page opened behind a tab restored from the void start at 19:55 (Chrome brings back the last active tab after a force-stop, and an unloaded restored tab is no DevTools target, so the harness could not close it); the hidden page never posted its end; the stall watcher stopped at 20:17:28 (no growth for 420 s). Fixed: both round tabs closed while loaded, Chrome restarted on `about:blank` with one tab (screenshot), then M again |

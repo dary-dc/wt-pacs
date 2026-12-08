@@ -1,0 +1,1 @@
+M's second start, 20:10:06: the idle check's page (seq 1) opened behind a tab restored from the void start at 19:55 (Chrome restores the last active tab after a force-stop; restored tabs are not DevTools targets until loaded, so the harness's close_pages did not close it); the hidden page never ended; the stall watcher stopped it at 20:17:28; set aside 20:20
