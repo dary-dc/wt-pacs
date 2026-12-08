@@ -16,17 +16,11 @@ Next: LAB-HOST-BUILD (its needs now met), carrying m1 and n1-n5 below into the r
 3. **No blocker, so no -FIX-2 row.** One minor issue for the build (m1): pasted into a terminal without bracketed paste,
    step 4's `read -rs` takes the next pasted line as the token. Five nits (n1-n5). The setup block's renewal hook relies on
    `COMPOSE_PROJECT_NAME` in `deploy/.env`, and that now **holds** (tested below).
-4. **Nothing else changed**: 53e293564..916f67c68 touches the page and the line doc only, and each change answers a
-   finding. The page writes no address, name or provider.
-5. *Fixtures and limits*: docs.github.com was refused here (proxy 403, the fetch tool ENOTFOUND), so the docs were read
-   from their public source repository, `github/docs` at `main`, 2026-12-08: the same text and the permission tables'
-   data files. Compose was checked with v5.7.1 (`config` only, no daemon), not the host's packaged v2. The paste was
-   tested in a pty, bash 5.2.21. No host was used.
+4. **Nothing else changed** (53e293564..916f67c68: the page and the line doc, each change answering a finding). *Fixtures*:
+   GitHub's docs read from their source repository (docs.github.com refused here); compose v5.7.1, \`config\` only; no host.
 
-**For the owner, in plain words.** The fix holds. The VM can no longer touch your code, and GitHub's own pages confirm
-it, including the two lines the fix could not check. The provider's name no longer appears in a report. One practical
-point for the build's setup script: when it asks for the token, run it as a file or paste that step on its own, or the
-token prompt can swallow the next line. The build can start.
+**For the owner, in plain words.** The fix holds: the VM cannot touch your code, now confirmed on GitHub's own pages, and no
+report names your provider. One practical point: paste the token step on its own, or the prompt can swallow the next line.
 
 ## Findings
 
