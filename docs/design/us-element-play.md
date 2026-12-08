@@ -1,6 +1,6 @@
 # Element playback in the product: how an ultrasound clip would play through the video element
 
-A design for review, nothing built. Written 2026-12-08 by the queue row US-ELEMENT-DESIGN, from the view API as it stands on
+Built 2026-12-08 behind `?play=element`, off by default (§6); the design was written the same day by the queue row US-ELEMENT-DESIGN, from the view API as it stands on
 `claude/release-v0` at `4c07d34da` (`client/view/`, `client/viewer/viewer.js`, `client/transport/`). Element playback is a
 **candidate** for the ultrasound clip's view, our path the incumbent (the owner, 2026-12-07); this page says how the candidate
 would sit in the product so that protocol C (`claude/us-element:docs/design/us-element.md` §7) can race the two in one
@@ -97,9 +97,19 @@ would carry the 13-byte header as a seventh field, checked against the metadata 
   video's picture with the canvas's, pixel for pixel, at each pose).
 * **The canvas** over the video is the view worker's, as today, opaque (`alpha: false`), shown and hidden by the page. It is drawn before it
   is shown, always (E2's reveal order): the page asks the worker to draw and shows it on the reply.
+  *Built 2026-12-08, simpler than E2's hide:* the canvas is **up whenever the video is paused** and down only while it plays (E4's play:
+  it leaves on the first frame presented past the play), as §1 and §2.4 already say. So no paused callback hides it; at each paused
+  callback for the frame under the hand, and at every pause (E4, E6), the canvas is drawn with that frame and stays. When it rises
+  from down (a pause), it rises a rendering step after the worker's reply, the review's D1 (**theory**: the reply can precede the
+  picture's reaching the page).
 * **What the canvas holds**: the frame under the hand, as the exact frame once checked, else the paused video's own picture,
   taken as a `VideoFrame` from the video in its frame callback and transferred to the worker (E2). So the painter learns one new
   input, a `VideoFrame` uploaded by WebGL2 `texSubImage2D` and closed after the draw (**source**, `us-element-exact.md` E2).
+  *Built 2026-12-08 otherwise, the review's D2:* the worker copies the frame's luma plane out (`VideoFrame.copyTo`, or the red of an
+  RGB readback) as the 8-bit grey frame the painter already takes, and holds it in the controller's store as that slice's view frame
+  unless its exact frame is held (`Controller.holdView`). The painter learns nothing new, and the label, the exact ask and the
+  exact frame's place over the view are the controller's own rules, as on our path. The full-range 4:2:0 grey's Y is its sample, so
+  the copy is the decoded view (**derived**; the check below compares it with the video on screen).
 * **The clock is the video's.** `View.play` and `View.pause` play and pause the video; the cine's period is written into the
   fragments. The slice counter while playing follows the frame callbacks' `mediaTime`, best effort (wrong while playing by up to
   a frame, **measured** headless, `us-element-exact.md` E3: so it labels nothing).
@@ -117,7 +127,8 @@ would carry the 13-byte header as a seventh field, checked against the metadata 
 | the label | *AV1 view* / *✓ Lossless* | *AV1 view* / *✓ Lossless* | *AV1 video · not checked* (and *· window at pause* if a window is set) |
 | the status line's counts | exact, not exact, no digest | the view's frames counted as *no digest*, its route `element` | the same |
 
-A window set while playing is applied at the next pause, on the canvas; the video itself is not filtered (a CSS filter is linear
+*Built:* the lossless button shows only while paused (the playing label, *AV1 video · not checked*, asks nothing), so E4's press
+while playing is not offered; its branch is built (`ElementPlayer.press`) for a later control. A window set while playing is applied at the next pause, on the canvas; the video itself is not filtered (a CSS filter is linear
 only and works in sRGB, `us-element.md` §2: not the DICOM window).
 
 ## 3. What it adds, what it would remove, what the switch costs
@@ -156,3 +167,20 @@ level and the frame check only while paused.
 
 Nothing: a design for review. What it rests on: the owner's acceptance of the element as a candidate (2026-12-05, 2026-12-07,
 Amendment 22), E1 to E7 (`us-element-exact.md`, reviewed), and form M (`fmp4-wt.md` §4, provisional).
+
+## 6. Built (2026-12-08)
+
+`client/decode/fmp4.js` (the writer, a `colr` box for a full-range stream), `client/view/element.js` (the worker's `MediaSource`,
+whole groups in decode order, the luma copy), `client/view/element-page.js` (the video, the canvas's rules), and a few lines in
+`view.js`, `view-worker.js`, `controller.js` and `viewer.js`; the ingest's `--lossy Q G --grey8 420` (from `claude/us-element`) and
+the metadata's `sequenceHeader`, the hex of the series' sequence header OBU. `server/dev-server.py`'s policy allows
+`media-src blob:`, which the video needs to play a worker's `MediaSource` (Chromium refused it under `default-src 'self'`,
+**measured**); the deploy's does not, until the element wins.
+
+**Checked** (headless Chromium, software, a synthetic 160 × 120 ramp of 24 frames at Q 8 G 8, `lab/element/paths/rules.mjs`, in
+the gate): with the switch off no element module is fetched and no video made; the canvas up while paused and down while playing;
+the playing label alone while the worker paints meanwhile; every pause, the page's or a script's, settled at a frame's middle; a
+script's seek while paused settled on its frame; a slice shown exact drawn again with no seek (E1); the paused canvas within 3
+levels of the video under it (a slice off is about 9). Mutants: seven killed, one equivalent; one survives, the guard that waits for
+the page's own seek's callback (a stale callback settles the old frame for a moment; not caught headless). Not checked: PiP and full
+screen (E5), a load after a media error (E7's reopen), the D1 wait (no mutant can see it headless).

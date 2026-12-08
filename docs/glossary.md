@@ -90,6 +90,7 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | status line | the bar's line: the frame, the client, frames received and their checks, the routes, the codec, the renderer, the fill's time (or *on demand*, `?fill=0`: no fill, every frame asked) and the last error |
 | view | the viewer's frames held and painted, and the page's API to them (`View`, `client/view/view.js`); one since 2026-12-02, the view worker ([`lines/client.md`](lines/client.md) §One view) |
 | view worker | the worker that holds the controller, the frame store and the paint module; the page sends it intents and hears events, never a frame |
+| element path | `?play=element`: an ultrasound clip played by the browser's own video element from fragments the view worker writes, the canvas over it whenever it is paused; off by default, a candidate against our path ([`design/us-element-play.md`](design/us-element-play.md)) |
 | cursor | the frame the viewer shows, moved by each step ([`client/evidence/what-a-scroll-ahead-asks.md`](client/evidence/what-a-scroll-ahead-asks.md)) |
 | controller | the view's current frame, what it wants and in what order, and its paint (`client/view/controller.js`) |
 | frame store | the frames held, by index: has, get, put, a memory window; where a frame comes from: it sends the downloader the misses of each want (`client/view/store.js`) |

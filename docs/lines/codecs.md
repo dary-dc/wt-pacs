@@ -22,7 +22,12 @@ measured, and every result names its fixtures.
   fragments written and the `MediaSource` held in the view worker; the canvas over the video under E1 to E7. Owed:
   US-ELEMENT-DESIGN-REVIEW, then US-ELEMENT-BUILD.
   Reviewed 2026-12-08: one blocker fixed in place (a dialling link opens without its early dial when the switch is asked, §2.1);
-  four points for the build in the review's status file. Next: US-ELEMENT-BUILD.
+  four points for the build in the review's status file.
+  **Built 2026-12-08** (US-ELEMENT-BUILD, same branch, no PR, nothing merged): §6 of the page; the rules' check in the gate
+  (`lab/element/paths/rules.mjs`); protocol C's harness, `lab/element/paths/` (series, runner, reader with the protocol review's
+  M1 to M3), its headless dry run's rows in `lab/element/paths/rows/`. Owed: US-ELEMENT-BUILD-REVIEW; then the phone's cells
+  (measures 4 and 5, cell T, the protocol's mutants before their cells count). It enters the release only if the comparison says so
+  and the owner agrees.
 * **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
   [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
   paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no
