@@ -171,6 +171,7 @@ exact frame the one quality claim.
 | which shows the first picture sooner? | WebCodecs: the video element adds an init segment, MSE's buffering and the compositor (**theory**, unmeasured) | protocol B, cell F | headless dry run only, software: a tie inside one display period, 2 rounds (§6) |
 | does drawing the neighbour's `VideoFrame` without `copyTo` save the page's work and memory? | for a hardware frame yes, the conversion moved to the GPU; for a software frame the same work inside `texImage2D` (**theory**) | §5.1's cell C on the phone | headless dry run only, software decode (§5.1) |
 | does WebGPU's external texture keep a 10-bit frame's depth on the phone? | unknown: the representation is the engine's (§3) | `lab/element/gpu_depth.sh phone` (§2's item 3) | headless, software frames: WebGPU 256 of 1 024 by `textureLoad` and by sampling, as every other drawn path (**measured**, 2026-12-07; *was* "the import refused on SwiftShader"); on the S23, a hardware frame: WebGPU 261, WebGL2 `RGBA16F` 1 024 inexact (**measured**, 256², `hardware.md` §19.1) |
+| which path plays a clip better on the phone, measure by measure: the element (E) or ours (O, software or hardware, G 8 and G 16) | O steps and loops from memory once a clip is held, E decodes every loop and every step; E's cadence steadier, O's first picture sooner in software (**theory**, §7.2, §7.3) | protocol C (§7), after the element's build | none: nothing run |
 | what play shows of a frame asked exact, and which exact rules hold | while paused every rule that carries the exact claim, by seven rules (the fifth keeps the video in the page's box: no Picture-in-Picture, no full screen of its own; the sixth settles every pause, and every seek while paused, the page did not start; the seventh covers the page's own load, which moves the video to its first frame with no pause or seek event); during play the view, with the view's grey read at the right range (**theory**; corrected 2026-12-06 after its review, was "by four rules"; then after its fix's review, was "by five rules"; then after the second fix's review, was "by six rules") | the owner (it changes Amendment 13 for the element); a phone (protocol B) | the callback names the paused frame exactly, wrong while playing (**measured**, headless, software, [`element-step.md`](../video-containers/evidence/element-step.md)); options in [`us-element-exact.md`](us-element-exact.md), compared with WebCodecs for every movement in its §5 (2026-12-07: W recommended, A if W fails on the phone; **theory**, provisional); on a phone, §6's cell S, not run |
 
 ## 5. Protocol A: WebCodecs `prefer-hardware` on a clip (pre-registered 2026-12-06)
@@ -482,3 +483,230 @@ lab/element/phone.sh dry              play-dry, first-dry and costs-dry: headles
 lab/element/phone.sh step             cell S on the phone over adb: the planted round, then 6 rounds
 lab/element/phone.sh step-dry         cell S headless (Chromium, software): the planted round and 1 round
 ```
+
+## 7. Protocol C: the element against our path, one harness (pre-registered 2026-12-08, nothing run)
+
+*Theory first, then the protocol; written before any row, by a session that built none of the arms. Our path is the incumbent,
+the element a candidate (the owner, 2026-12-07). Every line is labelled
+**source**, **measured** (with its fixture), **derived** or **theory**. Both arms run in the product behind the switch the
+element's build adds, so this section is the harness's specification too; nothing here runs before that build and its review.*
+
+### 7.1 What each path does with a clip
+
+```text
+E      fMP4 in a SourceBuffer ─▶ the engine's decoder, a few frames ahead ─▶ the video renderer picks a frame each display interval ─▶ compositor
+O      frame i decoded once ─▶ the window (decoded luma, in memory) ─▶ the view worker's tick at t0 + i/32 s paints it ─▶ OffscreenCanvas ─▶ compositor
+```
+
+| | E, the element | O, our path |
+| --- | --- | --- |
+| what is held | the coded clip in the `SourceBuffer`; at most a few decoded frames ahead of the play head (§7.2) | every decoded frame the window holds, for as long as it holds it |
+| a loop after the first | decodes every frame again | paints from memory, decodes nothing, while the clip fits the window |
+| a paused step, back or forth | a seek: flush, decode from the key frame at or before the target, read ahead (**measured** headless, §2) | a paint of a held frame; a frame not held is decoded from its group's key frame, as the element does |
+| the clock | the engine's, from its media time | the view worker's timer (`client/view/clock.js`: each tick paints the frame due at its time, so a late tick skips frames rather than falling behind) |
+| what proves a frame was shown | `requestVideoFrameCallback`, best effort (§3) | the paint's own log (`Cine.log`: the tick, the paint's start and end), before the compositor |
+
+**What our window holds** (*derived* from `client/view/controller.js`'s `memoryWindow`, 256 MiB by default, a sample one byte
+at 8 bits; whether the store holds exactly those bytes for a 4:2:0 view is cell M's column, not assumed):
+
+| clip | a frame | frames held at 256 MiB | the clip decoded | fits |
+| --- | --- | --- | --- | --- |
+| `uscine_crc1`–`3` (21, 25, 28 frames, 552 × 421) | 232 392 B | 1 155 (36 s at 32 a second) | 4.7–6.2 MiB | yes, 2–3 % of the window |
+| `usb_cine_long` (515 × 512²) | 262 144 B | 1 024 (32 s) | 128.8 MiB | yes, half the window |
+| `ustrus_1`, the prostate sweep (280 × 452²) | 204 304 B | 1 313 (41 s) | 54.6 MiB | yes |
+| a long breast clip, 800 × 600 (*assumed*: no breast cine exists among the fixtures) | 480 000 B | 559 (17.5 s) | — | only up to 17.5 s |
+| the same at 1 024 × 768 (*assumed*) | 786 432 B | 341 (10.7 s) | — | only up to 10.7 s |
+
+So for every fixture O steps and loops from memory once the clip is in, and decodes only on the first pass (*derived*). A clip
+longer than the window loops by decoding again: the window keeps the frames nearest the current one, so in a forward loop the
+frames behind leave and are wanted again on the next pass, and O then decodes every frame of every loop as E does, plus the
+whole groups `wantFrom` asks (*theory*, from `controller.js`'s `wantFrom`; not measured). The window's proposed rule, 128 MiB a
+reported GB of `deviceMemory`, 256 MiB to 1 GiB, is not built (`docs/client/evidence/window-size.md` on `claude/window-size-trade`); at 1 GiB the two assumed clips hold 70 s and
+43 s.
+
+### 7.2 Theory before the protocol (a): playback smoothness at its sources
+
+*Sources read 2026-12-08 at Chromium `158.0.8127.135` (the phone's Chrome is 158; permalinks
+`https://chromium.googlesource.com/chromium/src/+/refs/tags/158.0.8127.135/<path>#<line>`, written `CR/<path>#<line>`),
+WICG/video-rvfc at `f2fc3e60` and whatwg/html at `ef7f351c`. **Source** is what the quoted lines say; what they imply for a
+clip is **theory**.*
+
+**E keeps a few frames ahead and picks one each display interval.** The ready queue starts at four frames: *"`inline constexpr
+int kMaxVideoFrames = 4;`"* (`CR/media/base/limits.h#26`) and *"`"MediaInitialBufferingSizeForHaveEnough", 3,
+limits::kMaxVideoFrames, 10};`"* (`CR/media/renderers/video_renderer_impl.h#349`). It grows only after an underflow: *"`If
+we've underflowed, increase the number of frames required to reach BUFFERING_HAVE_ENOUGH upon resume`"*, to *"`2 *
+initial_buffering_size_.value()`"* (`CR/media/renderers/video_renderer_impl.cc#465`). Each BeginFrame the compositor asks for
+the frame of a window one vsync ahead: *"`base::TimeTicks deadline_min = args.frame_time + vsync_interval;`"*
+(`CR/third_party/blink/renderer/platform/graphics/video_frame_submitter.cc#497`), and the algorithm *"`Attempt[s] to find the
+best frame by cadence`"*, then *"`by coverage of the deadline`"*, then *"`based on the drift from the deadline`"*
+(`CR/media/filters/video_renderer_algorithm.cc#63`). A frame is dropped when *"`any frame unexpectedly has a zero render
+count`"*; *"`When using cadence some frames may be expected to be skipped and should not be counted as dropped.`"*
+(the same file, `#166`). *Theory*: a 32-a-second clip on a 60 Hz panel is shown 2 vsyncs or 1 (1.875 a frame, *derived*),
+on 120 Hz 3 or 4 (3.75); no frame is meant to be skipped, so every skip counts as dropped. E's playback is smooth as long as
+the decoder stays four frames, 125 ms, ahead.
+
+**What E reports as shown is the compositor's choice, not the screen.** *"`last_presentation_time_ = tick_clock_->NowTicks();
+last_expected_display_time_ = expected_display_time;`"* (`CR/third_party/blink/renderer/platform/media/video_frame_compositor.cc#184`),
+the expected time being `deadline_min` (the same file, `#469`); the standard: *"presentationTime :: The time at which the user
+agent submitted the frame for composition."*, *"expectedDisplayTime :: The time at which the user agent expects the frame to be
+visible."*, and *"a callback can occasionally be fired one v-sync late"* (video-rvfc `index.bs` L50–L59, L93–L97). *Theory*:
+E's report is a selection time plus one vsync, the same kind of reading as O's paint end placed on the next vsync; neither sees
+a frame the display shows a period later. So both biases are measured in one cell (T) against the screen's own record.
+
+**E's seek throws away everything decoded.** The renderer resets its stream and *"`Reset preroll capacity so seek time is not
+penalized`"* (`CR/media/renderers/video_renderer_impl.cc#141`); frames that end before the target are not kept
+(`#648`); and when the decoder says it would stall, *"`only paint after 250ms if we haven't gotten anything better`"* (`#690`).
+HTML only asks the engine to *"Wait until the user agent has established whether or not the media data for the new playback
+position is available, and, if it is, until it has decoded enough data to play back that position."* (whatwg/html `source`
+L42000–L42002): `seeked` is not the frame on screen. *Theory*: every E step pays the decode from the key frame (measured
+headless, §2) and, on MediaCodec, may meet the 250 ms timer; O pays a paint once the frame is held.
+
+**O's clock and its smoothness** (`client/view/clock.js` on `claude/release-v0`, read 2026-12-08): the product's source is
+`timeout`, a `setTimeout` to the next frame's due time in the view worker; each tick paints the frame due at its time, so a late
+tick skips a frame and never queues. The paint lands in an `OffscreenCanvas` the compositor shows at its next frame. *Theory*: O
+has no cadence estimator; a timer firing near a vsync's edge puts a frame on the vsync before or after, so its frames are held
+off the 2-and-1 pattern more often than E's, by at most a vsync; a late frame on O is one skipped, never one shown late in a
+queue. Before the clip is held, O's first pass decodes each frame on the tick's path (2.3–6.9 ms software at this size, §5.1,
+*theory*); after, it paints from memory and decodes nothing, while E decodes every loop.
+
+### 7.3 Theory before the protocol (b): what a phone changes against the headless cells
+
+* **Which decoder each arm gets.** Chrome tries the GPU process's decoder before dav1d: *"`Prefer an external decoder since
+  one will only exist if it is hardware accelerated.`"* (`CR/media/renderers/default_decoder_factory.cc#134`). A height rule
+  ranks decoders, *"`constexpr auto kSoftwareDecoderHeightCutoff = 360;`"* (`CR/media/filters/decoder_selector.cc#59`), but
+  MSE skips it (*"`bool ChunkDemuxerStream::SupportsConfigChanges() { return true; }`"*, `CR/media/filters/chunk_demuxer.cc#308`),
+  and WebCodecs' `prefer-hardware` builds only the hardware factory (`CR/third_party/blink/renderer/modules/webcodecs/decoder_selector.cc#51`).
+  Clear AV1 never uses Android's own software codec: *"`Don't allow OS software decoding for bundled software decoders unless
+  the content is encrypted.`"* (`CR/media/gpu/android/media_codec_video_decoder.cc#83`). *Theory*: at 552 × 421 and 512 × 512
+  E and O-hw both reach `c2.qti.av1.decoder` if it takes the 4:2:0 form, else E falls to dav1d silently; the device log per run
+  decides (§5's rule), and no size threshold stands in the way (none found at this tag but the device's own `coded_size_min`).
+* **The hardware decoder's start and its flush on a seek.** A seek *"`ReleaseOutputBuffer(kv.second, false)`"* for every
+  dequeued buffer, then *"`codec_->Flush()`"* (`CR/media/gpu/android/codec_wrapper.cc#269`). A note in the decoder records,
+  from Chromium's author on an unnamed device, *"flush only: 0.04 s"* (`CR/media/gpu/android/media_codec_video_decoder.cc#903`):
+  not ours, but a flush is a cost the headless cells never paid. The S23's first decode at 256² was 36–46 ms (*measured*, §5),
+  so E's and O-hw's first picture carry it alike; O-sw's does not.
+* **The output buffer pool.** MediaCodec decodes into an AImageReader of *"`3`"* images under SurfaceControl, 5 with a
+  high-frame-rate feature, else 2 (`CR/gpu/command_buffer/service/image_reader_gl_owner.cc#52`), and the decoder reports a
+  stall *"`buffer_count < 2`"* (`CR/media/gpu/android/media_codec_video_decoder.cc#1476`). *Theory*: on the phone E may run
+  fewer than four frames ahead, and a step may meet the 250 ms timer (§7.2). O copies each frame out and closes it (cell C's
+  `copy`), so it holds none of the pool; an O that kept hardware `VideoFrame`s open would stall it (§2, *theory*).
+* **The display period.** The S23's panel runs up to 120 Hz and Chrome follows the system's rate; the open's median
+  `requestAnimationFrame` interval is recorded (cell S's rule), not assumed. At 120 Hz a 32-a-second frame is held 3 or 4
+  vsyncs, so a vsync's error is a smaller share of the frame's time than at 60 Hz (*derived*).
+* **Heat.** A warm S23 slowed every cell of the view-feel round (`claude/view-feel:docs/phone-rows/view-feel.md` §5); the
+  temperature is read each run and the arms interleave, so heat falls on each.
+* **Android's media buffer limits.** A non-low-end phone's `SourceBuffer` holds *"`150MB`"* of video
+  (`CR/media/base/demuxer_memory_limit.h#45`; 80 MiB in partial low-end mode, `CR/media/base/demuxer_memory_limit_android.cc#15`):
+  every fixture fits (*derived*: the largest, `usb_cine_long`, is 129 MiB even decoded, and its coded bytes are fewer).
+* **Does reading E's pixels move it off its path?** `drawImage` of a `<video>` takes the compositor's current frame and, for a
+  GPU-backed frame, *"`Copy into the shared image backing of the cached copy.`"* (`CR/media/gfx/paint_canvas_video_renderer.cc#1727`);
+  pixels come back to the CPU only for a software canvas or `getImageData`. No code was found that changes overlay promotion
+  because of a read (the overlay rules of viz's SurfaceControl path were not read). *Theory*: a read costs a GPU copy a frame
+  and a sync point, so a cell that reads E's pixels times a different E. Hence: no timed cell here reads E's pixels; E's frames
+  are identified by `mediaTime` in P2 and S2, and by the screen's record in T. Cell S (§6) does read them, and its times carry
+  that cost.
+
+### 7.4 The protocol
+
+**Arms** (the element's build switch picks the path; one page, one harness, one reader):
+
+| arm | path | form (the ingest's coder, `lab/av1/tools/ingest_coded.py`) |
+| --- | --- | --- |
+| **E** | the element, MSE, the client's fragmenting | Q 8 G 8, 8-bit 4:2:0 neutral chroma, full range with its `colr` box (`--lossy 8 8 --grey8 420`) |
+| **O-hw** | our path, `prefer-hardware`, the window, our painter | the same bytes as E |
+| **O-sw8** | our path, `prefer-software` (today's) | the same bytes as E |
+| **O-sw16** | our path, `prefer-software` | Q 8 G 16, the same form (`--lossy 8 16 --grey8 420`) |
+
+One form for every arm, so the path and the decoder differ alone; the S23's hardware refused 4:0:0 at flush (§2), so 4:2:0 it
+is. Today's product codes the view 4:0:0 for O-sw; that form is not an arm here (cell C's `software` arm already timed its
+decoder against the neighbour's). E at G 16 is not an arm: the quantizer-and-group study (`lab/av1/qg-modality/` on `claude/qg-modality`) put 34–57 % of its
+steps a period late.
+
+**Fixtures.** `uscine_crc1`–`3` (21, 25, 28 frames of 552 × 421, sound), `ustrus_1` (the prostate sweep, 280 × 452², sound),
+`usb_cine_long` (515 × 512², lossy-sourced: timing only, no quality claim); for cell T alone, `lab/element/clip.py`'s numbered
+clip (64 × 552 × 420, its number in its pixels; synthetic). No breast cine exists here, so every verdict is provisional for
+breast (as the quantizer-and-group study's). The bytes come from the page's memory: no network is measured.
+
+**One definition of each measure, every arm.** The display period *P* is each open's median `requestAnimationFrame` interval
+over the second before its first measure (cell S's rule).
+
+1. **First picture.** Start: just before the page hands the switch its first byte (E's `MediaSource`, `sourceopen` and init
+   segment inside; O's decoder creation and `configure()` inside). End: the page's first `requestAnimationFrame` callback once
+   frame 0 is attached (E: asked inside its first video frame callback) or painted (O: asked when the page hears the view's
+   `shown` for frame 0). Cell F's definition, with O's paint in place of W's `drawImage`. *Bias (theory)*: each end falls on a
+   rendering step, so either reads up to one *P* late; O's `shown` crosses one `postMessage` from the view worker, so O can
+   read one *P* later than it painted. A difference inside one *P* is reported as such.
+2. **Playback on time.** Frame *i*'s **presentation** is the display time the arm reports for it: E, the `expectedDisplayTime` of
+   the video frame callback whose `mediaTime` is frame *i*'s; O, the first vsync at or after its paint's end (`Cine.log`'s `end`,
+   placed on the page's `requestAnimationFrame` grid recorded through the run). Due: *d<sub>i</sub>* = *t*<sub>0</sub> + *i* / 32 s,
+   *t*<sub>0</sub> the arm's own presentation of the loop's frame 0, which is left out. **On time**: presented by *d<sub>i</sub>* + *P*.
+   **Not shown**: O, a frame its clock skipped (absent from `Cine.log`); E, a frame counted in `droppedVideoFrames` over the loop.
+   **Unreported**: E, a frame neither dropped nor called back (a `presentedFrames` gap, §3's best effort), counted apart and not
+   late. *Biases (theory, §7.2)*: E's time is the compositor's choice plus one vsync, not the screen; O's assumes the commit
+   reaches the next vsync, so a GPU that holds it a period longer is not seen. Cell T measures both biases against the screen.
+   Each loop is reported apart: **loop 1** (O decodes each frame as it first paints it) and **loops 2–3** (O paints from the
+   window; E decodes again).
+3. **A paused step and a jump.** With the clip in (E: every fragment appended, `buffered` covering it; O: `progress` reports
+   every frame held), paused: 1 forward, 1 back, and the seeded jumps of cell S's sequence (`lab/element/step.html`), counts
+   capped by the clip (`uscine_crc3`: 27 forward, 27 back, 32 jumps; `usb_cine_long`: 63, 63, 64). Start: the page's call
+   (E: `currentTime` set to the frame's start; O: the view's show of that frame). End: as measure 1. Per kind of move: median,
+   90th percentile, n, and the share over 1.3 *P* (element-step's rule).
+4. **CPU and memory.** §5.1's readers, unchanged: each thread's ticks by process kind (renderer, GPU, browser, codec service)
+   over each fixture's span, as ms a frame **shown** (E: `totalVideoFrames` − `droppedVideoFrames`; O: `Cine.log`'s paints);
+   Chrome's total PSS each second, its peak growth over the run's start and after a forced collection. The codec service beside.
+5. **Energy**, by §24.4's cell (`docs/decode/hardware.md` on `claude/hardware-table`), only if its probe finds the phone's
+   block-to-block spread at or under 3 %: three-minute blocks of one arm looping `ustrus_1`, cable out, adb over Wi-Fi, the
+   screen's brightness fixed and stated; pairs E against O-hw and E against O-sw8. Under about 100 mW it reads *undecided* or
+   *tie* (§24.3), which bounds the difference without measuring it.
+
+**Cells and order.** Each arm twice a round, mirrored (a Williams row for four, `lab/scripts/order.py`, rotated each round),
+each run a fresh browser (§5.1), the device log streamed and read per run (§5's names and rule), the battery's temperature each run.
+An arm's two runs in a round are its A/A spread.
+
+* **P2, playback, CPU and memory** (measures 1, 2, 4): one run plays `uscine_crc1`, `-2`, `-3` and `ustrus_1` for three loops
+  each and `usb_cine_long` for two, one fixture after another, each from a fresh view; 3 rounds (24 runs).
+* **S2, steps** (measure 3): `uscine_crc3` and `usb_cine_long`, held, paused; 3 rounds (24 runs).
+* **T, the screen's own record** (the biases of measure 2 and 3): the numbered clip on every arm, 2 loops and 20 seeded jumps,
+  while `adb shell screenrecord` records the screen; each recorded frame's number read from its pixels, its time from the
+  recording's timestamps. One round, 8 runs; the recorder's own load is on every arm alike and T times nothing else. Each arm's
+  reported presentation against the screen's: the median and range of the difference. Frame-exact on screen: every move shows
+  the frame asked (E's exactness, read without `drawImage`, §7.3).
+* **N, energy** (measure 5): 6 interleaved rounds a pair as §24.4 registers.
+
+**Mutants, each before its cell counts.** P2: O with a 40 ms busy wait in every fourth paint must read late frames on O; E
+without the fragment of frame 7 (cell P's) must read a frame not shown. S2: O with the window set to 2 frames must read its
+steps slower than held (the reading of "from memory" proved). T: one arm's frame 37 carrying 38's number must read 38 on screen.
+
+**What theory predicts** (*theory*, before any row; the sources in §7.2 and §7.3). One phone at the display period it runs:
+
+| measure | prediction | refuted if |
+| --- | --- | --- |
+| first picture | O-sw8 first; E and O-hw within one *P* of each other (both start the hardware decoder, 36–46 ms at 256², §5); E after O-sw by MSE's set-up and its selection one vsync ahead, up to two *P* | E ahead of O-sw8 beyond the A/A spread, or E and O-hw apart by more than two *P* |
+| on time, loops 2–3 | O-hw, O-sw8 and O-sw16 at least 99 % on time on every fixture (paints from memory, about a ms a frame); E at least 99 % in hardware (four frames ready, 125 ms, against a decode of a few ms; §7.2) | any arm under 99 % pooled over the cell |
+| on time, loop 1 | O-sw8, O-sw16 and O-hw at least 99 % (a decode of 2.3–6.9 ms software, §5.1, under the 31.25 ms period); E as loops 2–3 | any O arm under 99 % in loop 1 while at least 99 % in loops 2–3 |
+| cadence | at 60 Hz a 32-a-second clip shows frames for 2 vsyncs or 1 (60 / 32 = 1.875, *derived*), on every path; at 120 Hz 3 or 4 (3.75) | cell T shows a share of frames held off that pattern by a vsync or more beyond 5 % on an arm, which then reads less smooth |
+| a step, held | O: a paint, at most one *P* past the call on median at G 8 and G 16 alike; E: a seek, a flush and the decode from the key frame, at least one *P* above O on median at G 8; a mode near 250 ms if the decoder reports a stall (§7.2) | O's median over one *P*, or O-sw16 slower than O-sw8 beyond the opens' spread; E's median at or under O's |
+| a jump within the clip | as a step: O flat; E rising with the distance to the key frame | the same |
+| CPU a frame shown, loops 2–3 | O below E on the total: O decodes nothing, E decodes every frame; E's decode is in the codec service in hardware | E at or below O on the total beyond the A/A spread |
+| CPU a frame shown, loop 1 | O-hw and E alike within the spread; O-sw above both by dav1d's 2.3–6.9 ms (§5.1) | O-sw at or below O-hw |
+| PSS peak growth | O above E by about the clip's decoded bytes (4.7–129 MiB, §7.1) plus the decoder's pool; E's few frames ahead and the coded clip | O at or below E, or O above E by more than the clip's bytes plus 64 MiB |
+| energy | undecided or a tie under about 100 mW (§24.2: either sign) | — (a bound, not a prediction to refute) |
+
+**Verdict, per measure and fixture.** Paired within a round (an arm's two runs averaged), each O arm against E: a difference
+inside the larger of the two arms' A/A spreads is a tie. *Plays on time*: at least 99 % of frames after the first on time,
+pooled over a cell's hardware runs, each fixture's count beside. A hardware arm's runs count only where the log names a hardware
+AV1 decoder and no software one (§5's rule); the count of runs of each kind is reported. Latency quoted as latency only; CPU and
+PSS as columns of their own. The winner on a measure is named only beyond the spread; the page names no overall winner: which
+measures matter is the owner's (Amendment 24).
+
+**Cloud first.** `dry` runs every cell headless (Chromium, software, `no-preference` standing in for hardware, one round, T without
+a recorder: its reader on a recorded file made from the page's own canvas capture); the mutants first; nothing about the phone
+claimed. Then the phone.
+
+**Where it saturates.** One Galaxy S23, its Chrome and the display period it runs (adaptive up to 120 Hz: recorded per open,
+not forced); warm or not (`claude/view-feel:docs/phone-rows/view-feel.md` §5), the temperature each run, the rounds interleaved so
+heat falls on every arm. Nothing claimed past that phone, that Chrome and these clips; nothing for breast.
+
+**Time on the phone** (*derived*, at 5–8 s a fresh Chrome start): P2 about 90 s a run, 24 runs, about 40 min; S2 about 60 s a
+run, about 25 min; T about 10 min; N 2 pairs × 6 rounds × 2 blocks of 3 min, about 75 min, cable out. About 2.5 h, in two
+sittings if needed (N alone is one).
