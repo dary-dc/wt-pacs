@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-07 17:37 UTC
-heartbeat: 2026-12-08 16:08 UTC
+heartbeat: 2026-12-08 16:23 UTC
 by: G4xXhDaw (resumed 2026-12-08 15:26 UTC; fXMS5uRr before)
-outputs: claude/cache-cold-read 03080234a (lab/decoded-store/: arm.js, reader.js, patch.mjs, run.mjs, summary.mjs, arm.test.mjs, mut.sh, README.md; rows/cloud-2026-12-07.jsonl, .log, -partial-summary.txt)
+outputs: claude/cache-cold-read 496b99f3e (lab/decoded-store/: arm.js, reader.js, patch.mjs, run.mjs, summary.mjs, arm.test.mjs, mut.sh, README.md; rows/cloud-2026-12-07.jsonl, .log, -partial-summary.txt)
 ## Resume
 2026-12-08 15:26 UTC: resumed (stalled) by G4xXhDaw; following Next below from step (1). Setup running at 2026-12-08 15:27 UTC on a worktree of claude/release-v0 at 77ee2a51e (still its tip); setup done (171 s); arm.test.mjs 6/6 and mut.sh 7 of 7 killed on that tip; rounds 1-2 started 2026-12-08 15:33 UTC into lab/decoded-store/rows/cloud-2026-12-07-b.jsonl (about 70 min). If stalled: rows already pushed on claude/cache-cold-read count; rerun only the missing round(s) with FIRST=<n> RUNS=1 into a -c file.
 2026-12-07 18:45 UTC: STOPPED at the owner's word mid-run ("stop without losing work"); state stays started, so the procedure resumes it once stalled. Everything is pushed (59da683ad).
