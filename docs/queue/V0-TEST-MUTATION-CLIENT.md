@@ -80,6 +80,7 @@ Mutant: drop `!f.signed` from the guard -> survives. A signed series with no off
 heap of the same width, so the copy writes the coded (wrapped) values and skips the mask that unwraps them
 (av1-frame.js:106): wrong pixels, and the test stays green. Verified by trace of `frameBuffer` (lines 64-73); no
 signed AV1 fixture exists here, so the wrong picture is not shown run. Scope note: breast ultrasound and DBT are unsigned.
+*Corrected 2026-12-08 by V0-TEST-GAPS-CLIENT-2*: measured, the pixels are the same on both paths for every value a payload's header allows (48 cells); only the range of an out-of-contract value above 2^bits − 1 differs. AV5 is equivalent in contract (`docs/queue/V0-TEST-GAPS-CLIENT-2.md`).
 
 ### J2 (minor) client/viewer/fullscreen.js:81 — the button's press is never tested (F8)
 Mutant: delete `button.onclick = toggle` -> survives: the test drives the returned `toggle` only. Failure it hides:
