@@ -51,7 +51,7 @@ That is 95–110 min of cells and 35 min of rests; with the re-pinning, the plan
 about 2 h 30 min to 2 h 50 min (*derived*). If the clock runs out, a step is left whole to the next sitting, never cut inside a
 cell: f first, then e. What sitting 2 leaves is the rows 3 and 4 above.
 
-### Sitting 3 (amended 2026-12-08 22:35 UTC by PHONE-NEXT-VALUE, before any of its rows)
+### Sitting 3 (amended 2026-12-08 22:20 UTC by PHONE-NEXT-VALUE, before any of its rows)
 
 Chosen by value per phone minute among what is ready tonight (`docs/queue/PHONE-NEXT-VALUE.md` holds the ranking of every run
 left and why the others wait). Data only, as sittings 1 and 2: no decision. Its cells are unchanged; only the clip changes.
