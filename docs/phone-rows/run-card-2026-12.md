@@ -399,19 +399,20 @@ band. This card records both readings, §4's as registered and the review's besi
   the USB tether that carried that arm's network (`claude/view-feel:docs/phone-rows/next-round.md`); here no cell's
   measured link is USB (the series cross the Wi-Fi; the pages come over `adb reverse`, the same for every arm). Cells 4–5
   read the phone during their runs by design: cell C's sampler takes `dumpsys meminfo` each second and the device log is
-  streamed (`us-element.md` §5.1), costs it measures beside, alike on both arms. Cells 1–3, 6, C1–C3 and 7–10 read only
-  between loads; cell 11 reads after the scroll, when the timing is done, and after `about:blank`. (*Was*: "adb never
+  streamed (`us-element.md` §5.1), costs it measures beside, alike on both arms; cell M reads the same way (§6), and P, F, GPU
+  and C1–C3 stream the device log alike on every arm. Cells 1–3, 6, 2 at G 8 and 7–10 read only between loads; cells 11 and 12
+  read after the scroll or the pass, when the timing is done, and after `about:blank`. (*Was*: "adb never
   reads during a load, only between".) A Settings visit has dropped adb, and toggling USB debugging re-enumerated USB
   (`docs/phone-rows/README.md`, the 11-11 round). Do not open Settings during a cell.
 * **The screen must not sleep**: the page's timers stop (`README.md`); stay-on-while-plugged at 7 for the charger cells.
 * **A hidden page loses its decoder**: a load during which the page was ever hidden is void (`next-round.md`).
 * **Same-origin loads pile renderer memory** (1.0 to 7.6 GB over six loads in an earlier round): the DevTools cells open a tab a load and
-  clear the origin first; close every other tab before sitting 2 (53 were open on 11-11, a restored tab broke two starts).
+  clear the origin first; close every other tab before sitting 4 (53 were open on 11-11, a restored tab broke two starts).
 * **Chrome's HTTP cache can serve old lab code**: `time.mjs` clears it a load; for the others, clear Chrome's cache once per
   worktree change.
 * **Heat**: a warm phone (battery ≥ 38 °C) freezes and decodes slower (`view-feel.md` §5); each cell records the battery's
   temperature, and a cell started above 33 °C says so.
-* **`am force-stop com.android.chrome`** (cells 3–6) and Playwright's `_android` (C1–C3, which starts Chrome itself) end any
+* **`am force-stop com.android.chrome`** (cells 3–6), the fresh browser of each open of cells 5, P, F, M and GPU, and Playwright's `_android` (C1–C3, which starts Chrome itself) end any
   DevTools session: never with a DevTools cell running.
 
 ## Checked here, and what only the phone can check
