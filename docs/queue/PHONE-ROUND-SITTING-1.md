@@ -1,12 +1,12 @@
 State: running
 started: 2026-12-08T14:18Z
-heartbeat: 2026-12-08T17:15Z
+heartbeat: 2026-12-08T17:44Z
 outputs: rows in the local round folder ~/phone-round-2026-12/rows; copied per cell to claude/work-ledger:docs/phone-rows/raw/2026-12-08/
 ## Resume
 Sitting 1 of Amendment 27: `docs/phone-rows/run-card-2026-12.md` at its reviewed state (as of `7e360d04c`, before PHONE-CARD-COMPLETE's in-place edits from `e1f0ceb86`, which sitting 1 does not follow), cells 1, 2 (G 1 only), 3, 4 and 6, in
 the card's order and rests, after its "Before the day" block. Data only: no decision, no row's state changed here.
 
-**Where it stands**: cells 1–3 done; the charger on (the owner) and the rest before cell 4.
+**Where it stands**: cells 1–3 done (17:15); waiting since 17:13 for the phone on its charger (the owner's hand) before cell 4; the phone awake, unlocked, 31.2 °C, 85 %.
 
 ## Setup (how this sitting differs from the card's text, and why)
 
