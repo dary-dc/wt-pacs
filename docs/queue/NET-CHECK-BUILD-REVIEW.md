@@ -8,7 +8,7 @@ outputs: findings in this file; claude/net-check 1f0cb8aed (B1's fix, from a2722
    pattern's lookahead refused any following dot. Now it refuses only a digit or a dot followed by one; a test, mutant killed.
 2. **The URL's reach**: once the `lab-host` rule is set, only a job whose ref is `claude/net-check` gets the secret; forks get none,
    and no pull_request, pull_request_target or workflow_call trigger exists. The rule could not be read here (the proxy refuses
-   the environments API); the dry run made `lab-host` with no rule, safe while it has no secret. Anyone pushing that branch can.
+   the environments API); the dry run made `lab-host` with no rule, safe while it has no secret; whoever can push that branch can read it.
 3. **The scrub**: 9 tests pass; the build's 9 mutants and 3 of mine killed; 2 survive harmlessly (where.sh outside the scrub: it
    prints no host today; the flush: liveness only). Nits, not fixed: an IDN host masked in Unicode, not punycode; 100.64/10 kept.
 4. **Dry run, read**: run 47933669641, push of 420e19da2, deployment to lab-host, Azure northcentralus, LAB_HOST_URL empty,
