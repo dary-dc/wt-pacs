@@ -140,3 +140,33 @@ session's to change, or not:
   converter and reaches a fatal `NOTREACHED()`, which crashes the renderer (§3 there; not reproduced: 141 is not in
   the container). If so it is not a hang, a worker cannot contain it, and the harness should record a page crash
   as that cell's outcome and run it last.
+
+## The hardware cost probe
+
+[`../../docs/decode/hardware.md`](../../docs/decode/hardware.md) §22 is its protocol, pre-registered; this is the tool. It
+asks what one frame through the phone's hardware decoder costs, split into what is paid once a frame and what grows with its
+pixels, against software on the same phone, interleaved.
+
+| file | what |
+| --- | --- |
+| `make_cost_units.py` | the units: the DBT view's 10-bit 4:2:0 form at six sizes (256 × 256 to 2560 × 3328), two key frames each, with dav1d's luma digests; writes `hw-cost-units.json`, not committed |
+| `hwcost.html`, `hwcost.js` | the page: each run a fresh decoder, one frame in flight, `output` timed apart from the one use that follows it (`native` copy, `RGBA` copy or WebGL2 draw into one texture a size, made and drawn once before any timed decode); rows posted to the kit's host after every round |
+| `hwcost.mjs` | the order (A B B A a size, the arm going first alternating by round), the line a + b × megapixels and its range over rounds, the pairing within a round, each arm's frame formats |
+| `hwcost.test.mjs` | the order and the fit on known inputs; the page in headless Chromium through `collector.py`, software only, and four mutants, each an arm (`prefer-software~fixed`, `~pixels`, `~use`, `~plane`) interleaved with the arm it mutates |
+
+The page runs at `/lab/devices/hwcost.html?rounds=8` once `/?t=TOKEN` has set the host's cookie; on a phone over USB,
+`adb reverse` makes it `http://localhost:PORT`, a secure context with no certificate. The commands are §22.3's.
+
+## The DBT view through the hardware decoder
+
+[`../../docs/decode/hardware.md`](../../docs/decode/hardware.md) §23 is its protocol, pre-registered; this is the tool. It
+asks whether `dbts_b1`'s view, coded as a phone's AV1 hardware takes it, decodes there, how fast a slice alone and how many
+slices a second, and how many levels our window keeps from a half-float draw, against software on the same phone, interleaved.
+
+| file | what |
+| --- | --- |
+| `make_dbt_units.py` | the units: `dbts_b1`'s view as 10-bit 4:2:0 with neutral chroma (Q 8, G 1), whole (2560 × 3328) and as a centre 1920 × 1080, each slice with dav1d's luma digest, and one depth slice's exact samples and view luma; writes `hw-dbt-units.json` and `.bin`, not committed |
+| `hwdbt.html`, `hwdbt.js` | the page: latency runs (one slice in flight, `output` then a WebGL2 `texImage2D` into `RGBA16F` timed, the depth slice read back through the painter's window table), fill runs (all slices queued on one or three decoders); rows posted after every round |
+| `hwdbt.mjs` | the order (every size and kind a round, A B B A, the arm going first alternating), the summary, the pairing within a round, the |Δ| bins |
+| `hwdbt_log.py` | the device log's AV1 decoder names, attributed to runs by the phone's own clock |
+| `hwdbt.test.mjs` | the order and arithmetic on known inputs; the page in headless Chromium through `collector.py`, software only, and two mutants as interleaved arms (`prefer-software~fixed`, `~grey`) |

@@ -1,0 +1,4 @@
+{
+ "prefer-hardware": "http://localhost:8765/lab/devices/hwdbt.html?pace=2&g=1&size=0&arm=prefer-hardware&seconds={seconds}",
+ "prefer-software": "http://localhost:8765/lab/devices/hwdbt.html?pace=2&g=1&size=0&arm=prefer-software&seconds={seconds}"
+}

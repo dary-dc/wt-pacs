@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-08 (the energy reader's fix reviewed: no blocker, two nits for its next touch); 2026-12-07 (the energy cell's reader fixed, both review blockers; the energy cell's review: two reader blockers, a fix queued; G 8 added to the DBT hardware view's arm, `../decode/hardware.md` §23.4; the hardware decoder's energy: theory, a pre-registered cell, its reader, `../decode/hardware.md` §24; the DBT hardware view's arm fixed after its review, and the fix reviewed, `../decode/hardware.md` §23.2-23.3); 2026-12-06 (the DBT view in hardware tried, its verdict corrected and its arm with a pre-registered phone protocol, `../decode/hardware.md` §21.4, §23; a hardware frame's cost split into fixed and per pixel: theory, protocol and tool, `../decode/hardware.md` §22; the DBT view in hardware: its verdict, `../decode/hardware.md` §21; §20); 2026-12-04 (hardware decode on one screen, the phone's probe on `main`'s path: `../decode/hardware.md` §On one screen, §19); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -16,6 +16,41 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **The hardware decoder's energy** (HW-ENERGY-PROTOCOL, 2026-12-07, `claude/hardware-table`, theory, a pre-registered cell and
+  its reader, nothing run on a phone, nothing in the product): [`../decode/hardware.md`](../decode/hardware.md) §24,
+  `lab/devices/energy.py`, `energy_test.py`, `hwdbt.html?pace=`. Theory gives no sign for an ultrasound cine (software minus
+  hardware −100 to +327 mW) and hardware cheaper for the DBT view (+35 to +1 200 mW at two slices a second); a modelled battery
+  says six rounds of 3-min blocks resolve 100 mW or more (the pair's one verdict: 17 to 20 seeds of 20). Reviewed 2026-12-07:
+  sources and arithmetic hold; two reader blockers, `claude/work-ledger:docs/queue/HW-ENERGY-PROTOCOL-REVIEW.md`. Fixed 2026-12-07
+  (HW-ENERGY-PROTOCOL-FIX, §24.4 amended, §24.5): `read` gives the one registered verdict a pair, the sampler and probe keep a 1 s
+  grid, the probe reports adb's latency; six claims failing first, six mutants killed. Reviewed 2026-12-08, no blocker (`claude/work-ledger:docs/queue/HW-ENERGY-PROTOCOL-FIX-REVIEW.md`; nits N1, a negative wait at a second's edge, and N2, a rising counter voiding the current too, for the next touch of `energy.py`). Owed: the phone run, cable out
+  and adb over Wi-Fi, a sitting of its own (~2 h 10 min); cell U needs W, S and E arms that loop for a duration.
+
+* **A hardware frame's cost, fixed and per pixel** (HW-COST-SPLIT, 2026-12-06, `claude/hardware-table`, theory, a pre-registered
+  protocol and its tool, nothing run on a phone, nothing in the product): [`../decode/hardware.md`](../decode/hardware.md) §22 and
+  `lab/devices/hwcost.*`. From Chromium 157's sources: before `output` the hardware frame copies only coded bytes (three to four
+  times) and crosses two process hops; no decoded pixel is copied until the page uses the frame, whose first use waits up to 5 ms by
+  default for the surface (a decoder's first frame before its `output`); `optimizeForLatency` changes no Android codec at 157. The
+  phone protocol fits time = a + b × megapixels per part and arm, six sizes, A B B A, latency only, each a and b read against the
+  range of the rounds' own lines (pre-registered). Reviewed 2026-12-06: one blocker, the `draw` use made a context and a texture
+  inside its timed span; fixed the same day (one texture a size, made and drawn before any timed decode). Re-reviewed: one blocker,
+  `texSubImage2D` leaves Chromium's direct GPU-to-GPU copy of a `VideoFrame`; fixed the same day (HW-COST-SPLIT-FIX-2: `draw` is
+  `texImage2D` into one kept texture object a size), the dry run rerun (headless, software only), four mutants killed. Owed: that
+  fix's review; the phone run (local, the S23, §22.3's commands).
+* **The DBT view in a phone's hardware decoder** (2026-12-06, `claude/hardware-table`, theory and one bytes cell, nothing in the
+  product): [`../decode/hardware.md`](../decode/hardware.md) §20 and `lab/av1/bytes/view-420/`. As 4:2:0 with neutral chroma at
+  10 bits, `dbts_b1`'s Q 8 view costs no bytes and no quality against 4:0:0, chroma neutral in every frame (measured, one volume);
+  level 5.x, not promised on Android; comes back 8-bit and unchecked; the decode-rate gain is declared, not decoded. Reviewed
+  2026-12-06: the bytes cell re-run bit-identical; one blocker (§20.3's ×4–×40 set one software decoder's time against the
+  chip's whole rate), fixed the same day: on frames a second, three software decoders' 17–25 against the declared 32–234, ×1.3
+  to ×14 (*derived*); hardware latency not known; §20.5's cell predicts rate and latency apart. The fix reviewed 2026-12-06 with no blocker (arithmetic re-derived, the 256 × 256 probe read as one decode at a time); owed before the phone cell runs: its latency prediction read against the same cell's `prefer-software` arm at depth 1, not the 122–178 ms timed with three decoders busy. Owed also: the phone cell of §20.5 (needs a 10-bit form writer in the clip probe; local, the phone). **Verdict 2026-12-06** (§21, docs and theory): discard for V0, recommended, the owner's call; the 1 024 levels the S23
+  kept (§19.1) against the cloud's 256 reconciled from Chromium 157's WebGL upload: a hardware frame into `RGBA16F` takes the
+  GPU copy, `FLOAT` is refused it on Android (255 levels); §16, §20 and `claude/us-element:docs/design/us-element.md` §2
+  corrected in place. §20.5's cell stays written, with a depth read added; §21.2 names the four results that would reopen it. The verdict reviewed 2026-12-06 with no blocker (the Chromium quotes re-read at the tag, every number at its source; three wording points, `claude/work-ledger:docs/queue/DBT-HW-VERDICT-REVIEW.md`). **Corrected 2026-12-06 on the owner's word** (§21.4, row DBT-HW-TRY): tried as a candidate, not discarded. **The arm** (§23, `lab/devices/hwdbt*`, `make_dbt_units.py`): `dbts_b1`'s view as 10-bit 4:2:0 at full size and a 1080p crop, latency at depth 1 with a `texImage2D` `RGBA16F` draw, fill on one and three decoders, the depth read through the painter's window table; phone protocol pre-registered, a headless software dry run green with two mutants. Reviewed 2026-12-07 with one blocker: no test holds the depth read (a `* 1024` scale mutant survived); the units and the dry run reproduced byte for byte (`claude/work-ledger:docs/queue/DBT-HW-TRY-REVIEW.md`). Fixed 2026-12-07 (DBT-HW-TRY-FIX): a 15th claim holds the depth read against the view's luma (the scale mutant killed twice); the device log read by half-open bounds and the name on most of a run's lines, every rows file read (`hwdbt_log_test.py`); a fill stated decode only; `../decode/hardware.md` §23.2-23.3. The fix reviewed 2026-12-07 with no blocker (the scale mutant killed again, 15 of 15 as written; two minors for the phone run's card: the log tool's half-open bounds held by no test, and a run named by its most frequent decoder can hide a fallback; `claude/work-ledger:docs/queue/DBT-HW-TRY-FIX-REVIEW.md`). **G 8 added 2026-12-07** (DBT-HW-G8, §23.4): units at the product's other group length, a slice's latency its group's units from the key through it, fills dealt a group a decoder, theory before any run; headless dry run 24 of 24 claims, the `nochain` and `fixed` mutants killed; review due (DBT-HW-G8-REVIEW). Owed: the phone run (local, the S23), both group lengths in one page.
+* **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
+  [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
+  paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no
+  blocker. Not merged: the owner's word.
 * **Noise, speckle and how good the views are** (NOISE-AND-QUALITY, 2026-12-03, `claude/noise-and-quality` from `main`):
   [`../av1/visually-lossless.md`](../av1/visually-lossless.md) §4 and the glossary's *noise*, *speckle*, *PSNR*; reviewed
   with no blocker and merged into `claude/release-2026-12-03` (`0d614a8aa`). Owed: the three liver clips' row (not measured here);
@@ -100,6 +135,8 @@ measured, and every result names its fixtures.
 * **Noise detection at ingest** (σ_min, its estimator's timing on the three volumes), then handed to the PCS team.
 * **To a GPU machine or a phone**: hardware decoders' exactness, reduced-depth paint timing, group arms, the view's
   decode speed on a real slow device; HTJ2K's phone runs P1–P3 after A1; the network mode's §6 check.
+  The phone's half of the hardware probe ran 2026-11-22 (one S23, 256 × 256 units: [`../decode/hardware.md`](../decode/hardware.md)
+  §19); owed: the desktop half (Windows, Linux, a Mac), a hardware frame at a view's size, Safari on AV1 hardware, Firefox 160.
 * **The coded sets**: the same bundle digests on two hosts.
 
 ## Waits for the owner

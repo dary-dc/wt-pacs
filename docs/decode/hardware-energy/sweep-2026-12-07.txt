@@ -1,0 +1,30 @@
+delta_mw load_sd step_uah update_s rounds measure verdict count
+0 0.01 1000 10 6 counterMw tie 19
+0 0.01 1000 10 6 counterMw undecided 1
+0 0.01 1000 10 6 currentMw tie 20
+0 0.03 1000 10 6 counterMw tie 1
+0 0.03 1000 10 6 counterMw undecided 19
+0 0.03 1000 10 6 currentMw tie 4
+0 0.03 1000 10 6 currentMw undecided 16
+50 0.01 1000 10 6 counterMw second costs more 11
+50 0.01 1000 10 6 counterMw tie 1
+50 0.01 1000 10 6 counterMw undecided 8
+50 0.01 1000 10 6 currentMw second costs more 10
+50 0.01 1000 10 6 currentMw tie 1
+50 0.01 1000 10 6 currentMw undecided 9
+50 0.03 1000 10 6 counterMw second costs more 6
+50 0.03 1000 10 6 counterMw tie 1
+50 0.03 1000 10 6 counterMw undecided 13
+50 0.03 1000 10 6 currentMw second costs more 7
+50 0.03 1000 10 6 currentMw tie 1
+50 0.03 1000 10 6 currentMw undecided 12
+100 0.01 1000 10 6 counterMw second costs more 20
+100 0.01 1000 10 6 currentMw second costs more 20
+100 0.03 1000 10 6 counterMw second costs more 18
+100 0.03 1000 10 6 counterMw undecided 2
+100 0.03 1000 10 6 currentMw second costs more 19
+100 0.03 1000 10 6 currentMw undecided 1
+200 0.01 1000 10 6 counterMw second costs more 20
+200 0.01 1000 10 6 currentMw second costs more 20
+200 0.03 1000 10 6 counterMw second costs more 20
+200 0.03 1000 10 6 currentMw second costs more 20
