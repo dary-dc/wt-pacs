@@ -299,6 +299,10 @@ reviewed branches merged `--no-ff` on `claude/release-2026-12-07` `972b5fe3b`; w
 PR 509's body. The whole gate is OK at `f3c2dced2` with the dependency audit skipped. The audit, run there and in CI, fails on `serde_json`
 1.0.151 (RUSTSEC-2026-0649 and -0650, published 2026-12-06): DEP-SERDE-JSON moved it to 1.0.157, and DEP-SERDE-JSON-REVIEW merged
 it here (`60dc748e1`), the whole gate OK on the merged tree with the audit run. Owed: TELEMETRY-ONE-STEP-ONTO-V0, RELEASE-V0-GATHER-REVIEW.
+2026-12-08, RELEASE-V0-GATHER-2: `claude/net-check` (`2f0888b20`), `claude/lab-host` (`89ec710c3`) and `claude/ws-nginx-443`
+(`56d1c5016`) merged `--no-ff`, each at its last review's commit plus only that review's line note, no conflict; the whole gate
+OK at `30a70d337` with the audit run (1105 s, 64 steps; skips named in `claude/work-ledger:docs/queue/RELEASE-V0-GATHER-2/`).
+Owed: RELEASE-V0-GATHER-2-REVIEW.
 
 ## Unification (the owner, 2026-11-09)
 
