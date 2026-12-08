@@ -85,7 +85,7 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 * **A lab host for real links** (2026-12-07, `claude/lab-host` from `claude/release-v0`, built 2026-12-08, nothing
   deployed): [`../design/lab-host.md`](../design/lab-host.md), a pull runner on the owner's small VM (jobs on a wt-pacs
-  branch read anonymously, results pushed to a second public repository, no inbound control port), images built on
+  branch read anonymously, results pushed to another branch of wt-pacs, no inbound control port), images built on
   GitHub's machines, the first jobs deploy, health and a read of the kernel's transport settings. Reviewed 2026-12-07
   (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-REVIEW.md`): two blockers. Fixed the same day
   (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-FIX.md`): the host's token writes the results repository alone, the kernel report names
@@ -99,6 +99,10 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   major point: an address spelled with dashes, as reverse-DNS names write it, passes the scrub, and no first job prints one.
   Minor: the token file is erased by an auth failure, and four claims of §2 are untested. Owed: that fix before a job
   resolving names; the owner's setup; the image workflow's first run, once `claude/release-v0` carries this branch.
+  **2026-12-08, the credential** (`claude/work-ledger:docs/queue/LAB-HOST-DEPLOY-KEY.md`, the owner's one-repository
+  word): results on wt-pacs's `lab-host/results` (created, an orphan), pushed over SSH by a write deploy key born on the host,
+  GitHub's ed25519 host key pinned; the token's steps, file and check removed (so the token-erase point is gone); the key
+  reaches every unprotected branch, `main` guarded by its ruleset (§4). Review due: LAB-HOST-DEPLOY-KEY-REVIEW.
   Unblocks the host column of §Open (T1, T6, T7, T8, T11), within its 50 Mbit/s uplink.
 * **A second client off the host** (2026-12-07, T7, part of T6): GitHub-hosted runners send QUIC on UDP 443 (**measured**,
   three jobs, AWS and Azure); the workflow against the lab host built on `claude/net-check` (NET-CHECK-BUILD), its dry run

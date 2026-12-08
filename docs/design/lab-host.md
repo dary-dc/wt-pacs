@@ -2,7 +2,8 @@
 
 *Design, 2026-12-07; built 2026-12-08 on this branch (`lab/host/`, `.github/workflows/image.yml`), nothing deployed.* Reviewed
 the same day (two blockers, the host's credential and a provider leak) and corrected in place the same evening; the build
-corrected it again where it settled a detail; the retracted lines are in §9. Sources were read on 2026-12-07 and
+corrected it again where it settled a detail; its credential became a deploy key on wt-pacs the next afternoon (the owner);
+the retracted lines are in §9. Sources were read on 2026-12-07 and
 are quoted as found; a line marked **theory** is not checked here.
 
 ## 1 · What it is
@@ -22,9 +23,9 @@ and opens no new inbound port for control.
                        · checks the job (§2); one at a time (flock); nice 10; timeout
                        · git worktree at the job's commit; runs lab/host/<script> <args>
                        · scrubs the output (§3); commits it
-                              │  git push (fine-grained token on wt-pacs-lab alone)
+                              │  git push over SSH (a write deploy key on wt-pacs, born on the host; §4)
                               ▼
- cloud session ◄──fetch── wt-pacs-lab (a second public repository): results/<job>/: status.json, out.txt, files
+ cloud session ◄──fetch── wt-pacs: lab-host/results   (results/<job>/: status.json, out.txt, files)
 
  GitHub Actions (GitHub's machines) ──build──► ghcr.io/dary-dc/wt-pacs-{server,web}:<commit>
                                                     │  docker pull (public image, no login)
@@ -32,7 +33,7 @@ and opens no new inbound port for control.
                                          lab host: compose up, the release's deploy
 ```
 
-Who owns what: the owner owns the host, its setup (§6), the token and the results repository; the runner
+Who owns what: the owner owns the host, its setup (§6) and its deploy key; the runner
 (`lab/host/runner.py`, run from its own worktree of the host's clone, `/var/lib/wt-pacs-lab/runner`, pinned by the owner at a
 commit and moved only by the owner: no job checks it out) owns the job's life; each job
 script under `lab/host/` owns what it measures; the image workflow owns the images.
@@ -51,14 +52,16 @@ script under `lab/host/` owns what it measures; the image workflow owns the imag
 * **Running.** One job at a time (`flock` on `/var/lib/wt-pacs-lab/lock`), oldest unanswered first;
   `timeout --kill-after=30 <timeout_s> nice -n 10 bash lab/host/<name>.sh <args>` in a fresh worktree of the host's clone, as
   `labrun`, with `HOME`, `PATH`, the host's own `/etc/wt-pacs-lab/env` (§6) and `RESULTS` (an empty directory) and nothing else.
-* **Answering.** `results/<id>/` on the default branch of `dary-dc/wt-pacs-lab`: `status.json` (`exit`, `started`, `ended`,
+* **Answering.** `results/<id>/` on the branch `lab-host/results` of wt-pacs, an orphan (no history shared with the product,
+  no `.github/`): `status.json` (`exit`, `started`, `ended`,
   `commit`, `script`, `timed_out`), `out.txt` (stdout and stderr, last 256 KiB), and what the script wrote to `$RESULTS`
   under `files/` (1 MiB at most, text only, symbolic links skipped). A refused job's status is `{"refused": "<why>"}` alone; a
   result §3 withholds keeps its status with `"scrubbed": false, "why": "<the kind found>"`, and nothing else. A job is answered
   when its `results/<id>/` exists. Its commit's author and committer are `lab-host <lab-host@invalid>`, never git's default
-  (which would be `labrun@<the host's name>`). The runner writes nothing to wt-pacs.
-  A row that uses a result copies the rows it cites into its evidence file in wt-pacs, so the results repository is a
-  mailbox, not the record.
+  (which would be `labrun@<the host's name>`). The runner pushes that branch alone, by an explicit refspec; a results
+  commit holds no `lab/host/` script, so it vouches for no job (the check above; both tested).
+  A row that uses a result copies the rows it cites into its evidence file, so the results branch is a mailbox, not the
+  record.
 * **A crash.** The runner writes `running/<id>` before it starts a job and removes it after. At start, a leftover file is
   answered `{"exit": null, "crashed": true}` and its worktree removed. Containers a job started are left as they are:
   `deploy.sh` means them to stay up; the next deploy replaces them.
@@ -72,8 +75,8 @@ replaces, in every file it commits and every file's path: the five identifying v
 and domain lines of `/etc/resolv.conf`, by `<host>`; each address of `hostname -I` by `<addr>`); an empty value and
 `localhost` skipped. A name is matched case-insensitively anywhere, so a short provider spelling also masks words that
 contain it (safe, but the owner spells it as the kernel and DMI do); an address is matched whole, so `10.0.0.5` leaves
-`10.0.0.50` alone. Then a second pass reads every path and text again and, if it finds one of those values, the token's
-value, the prefix `github_pat_`, `-----BEGIN`, or a global IPv4 or IPv6 address (Python's `ipaddress` `is_global`: loopback,
+`10.0.0.50` alone. Then a second pass reads every path and text again and, if it finds one of those values, the prefix
+`github_pat_`, `-----BEGIN` (which opens the deploy key's private file), or a global IPv4 or IPv6 address (Python's `ipaddress` `is_global`: loopback,
 private, link-local `169.254/16`, shared `100.64/10`, `0.0.0.0` and the documentation ranges pass; four-part version strings
 and octets over 255 are not addresses), the whole result is withheld: `{"scrubbed": false, "why": ...}`, naming the kind,
 never the value. The address forms and `is_global` are `lab/net-client/scrub.py`'s, reused. A job script reports measurements, never
@@ -92,30 +95,39 @@ The repository is public; anyone may read the jobs branch and the results.
 * **No self-hosted GitHub Actions runner.** GitHub: "self-hosted runners should almost never be used for public
   repositories on GitHub, because any user can open pull requests against the repository and compromise the environment"
   (docs.github.com, *Secure use reference*). The pull runner above takes no workflow from anyone.
-* **The credential: a fine-grained personal access token on a second public repository, `dary-dc/wt-pacs-lab`, alone**;
-  **Contents: read and write**, and Metadata read, which every token carries; 90 days, a choice ("Infinite lifetimes are
-allowed but may be blocked by a maximum lifetime policy"). The host reads wt-pacs anonymously (it is public) and holds no
-  credential for it, so whoever holds the host cannot write wt-pacs at all. Chosen among three, each for what it can write
-  and merge:
+* **The credential: a deploy key on wt-pacs with write access, born on the host** (the owner, 2026-12-08 15:10 UTC: one
+  repository now for convenience, the workflow secured after the week's goals). An ed25519 key made as `labrun` by the
+  setup (§6): its private half never leaves the host, nothing is pasted, it does not expire. The runner uses it for one
+  push, the results branch's; jobs are still read anonymously over HTTPS. **GitHub's host key is pinned**: the setup writes
+  GitHub's published line into `labrun`'s `known_hosts`, checks its fingerprint against the published one before any
+  connection, and ssh refuses any other key (`StrictHostKeyChecking yes`, `UpdateHostKeys no`). Quoted from GitHub's docs
+  source, *GitHub's SSH key fingerprints*, read 2026-12-08: "`SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU` (Ed25519)" and "`github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl`"; the line's SHA-256 was
+  recomputed here and matches (**derived**). The three credentials, compared on 2026-12-07 for what each can write and merge:
 
   | credential | writes | merges a pull request | cost | verdict |
   | --- | --- | --- | --- | --- |
-  | fine-grained token | the repositories chosen for it: "Each token can be further limited to only access specific repositories" (*Managing your personal access tokens*) | yes, where it writes: Contents write carries "`PUT /repos/{owner}/{repo}/pulls/{pull_number}/merge` \| write" and "`POST /repos/{owner}/{repo}/merges` \| write" (*Permissions required for fine-grained personal access tokens*) | pasted once from the browser; renewed every 90 days | **chosen**, on wt-pacs-lab alone |
-  | GitHub App, installed on wt-pacs-lab alone | "The installation access tokens can be scoped to single or multiple repositories" | yes: the Apps' table lists the same merge rows under Contents | an app registered, its private key on the host, the runner minting an hour's token from it ("Installation access tokens expire after 1 hour") | the token's reach with more machinery |
-  | deploy key (SSH), write | "an SSH key that grants access to a single repository" | yes, by a push to the base branch: "Deploy keys with write access can perform the same actions as an organization member with admin access, or a collaborator on a personal repository" | an SSH key born on the host (nothing pasted, no expiry); GitHub's host key pinned; outbound SSH | as safe on wt-pacs-lab |
+  | fine-grained token | the repositories chosen for it: "Each token can be further limited to only access specific repositories" (*Managing your personal access tokens*) | yes, where it writes: Contents write carries "`PUT /repos/{owner}/{repo}/pulls/{pull_number}/merge` \| write" and "`POST /repos/{owner}/{repo}/merges` \| write" (*Permissions required for fine-grained personal access tokens*) | pasted once from the browser; renewed every 90 days | chosen 2026-12-07 on a second repository; replaced 2026-12-08 |
+  | GitHub App | "The installation access tokens can be scoped to single or multiple repositories" | yes: the Apps' table lists the same merge rows under Contents | an app registered, its private key on the host, the runner minting an hour's token from it ("Installation access tokens expire after 1 hour") | the token's reach with more machinery |
+  | deploy key (SSH), write | "an SSH key that grants access to a single repository" | yes, by a push to the base branch: "Deploy keys with write access can perform the same actions as an organization member with admin access, or a collaborator on a personal repository" | an SSH key born on the host (nothing pasted, no expiry); GitHub's host key pinned; outbound SSH | **chosen 2026-12-08**, on wt-pacs |
 
-  The token is chosen because it has the App's reach with less machinery and is HTTPS like the rest of the runner. The App's
-  and the deploy key's quotes were opened by the fix's review (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-FIX-REVIEW.md`,
-  2026-12-08, from GitHub's docs source); the deploy key remains the swap that removes the paste and the renewal.
-* **What someone holding the host can do**: anything root can on the host; with the token, push, delete or force-push any
-  branch of wt-pacs-lab and merge its pull requests, so a result is trusted only as far as the host is. The token is
-  readable by every job (`labrun` owns it, and a second user would not separate them: the docker group is root), which is
-  accepted because jobs are code pushed to wt-pacs; the scrubber's second pass looks for it (§3). Not: write wt-pacs, its
-  settings, secrets or workflows. Without the **Workflows** permission the token cannot change wt-pacs-lab's workflows
-  either (**theory**), and Actions are switched off there (§6), so it cannot run code on GitHub's machines.
-* **wt-pacs's rulesets are not needed against the host.** The repository's ruleset *protect main* exists with enforcement
-  **disabled** (read through the API, 2026-12-07); whether to turn it on is the owner's choice for other reasons, and this
-  design asks nothing of it. The owner keeps merging into `main` as recorded (a pushed merge commit).
+  The App's and the deploy key's quotes were opened by the fix's review (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-FIX-REVIEW.md`,
+  2026-12-08, from GitHub's docs source).
+* **What the key reaches: a trade, dated 2026-12-08.** Whoever holds the host can push, force-push or delete **every branch
+  of wt-pacs not protected by a ruleset**, and merge a pull request by pushing its base branch. Through such a push, **theory**
+  (not opened here): a branch carrying a workflow runs on GitHub's machines with the repository's secrets, and with an
+  environment's when the branch matches its rule (`lab-host`'s admits `claude/net-check`, a branch the key can push; its
+  secret is the host's own address). Not: the repository's settings, rulesets, keys or secrets' values outside a workflow,
+  nor another repository. This adds no writer: whoever can push a job to wt-pacs already holds what the key gives (§4's
+  first line); it adds a place the write lives, the host. The key is readable by every job (`labrun` owns it; the docker
+  group is root anyway); the second pass withholds a result holding `-----BEGIN` (§3). Securing the workflow (rulesets,
+  who may push what) is the owner's, after the week's goals.
+* **`main`'s guard is a ruleset.** The ruleset *main* is active since 2026-12-08 15:41 UTC (read through the API at 16:10):
+  on the default branch, deletion, non-fast-forward pushes and updates are restricted, with the repository's admin role
+  as the one bypass. Whether a deploy key counts as admin there the docs do not say: on github.com deploy keys are not
+  among the actors a bypass list can name (that line of *Creating rulesets for a repository* is for GitHub Enterprise
+  Server alone), and the key acts as "a collaborator on a personal repository", which is not admin, so it is refused
+  (**theory** until a push is tried). The older ruleset *protect main* is still disabled. The owner keeps merging into
+  `main` as recorded (a pushed merge commit), as the admin.
 * **The address.** It is never in a commit (§3). A client job that needs it reads the host's own env (on the host) or a
   repository secret (on GitHub's machines, for a client run there).
 
@@ -159,13 +171,13 @@ series stay small (**theory**; `kernel.sh` reports memory, `health.sh` the conta
 
 ## 6 · The owner's one-time setup
 
-**On GitHub, first.** A public repository `wt-pacs-lab` under the owner's account, with a README so its default branch
-exists; in its settings, Actions disabled. A fine-grained token: resource owner the owner, repository access *Only select
-repositories*, `wt-pacs-lab`; permission Contents read and write (Metadata read comes with it); 90 days. Nothing changes in wt-pacs. The registry packages
+**On GitHub.** Nothing before the host: the branch `lab-host/results` exists (an orphan holding a README, 2026-12-08), and
+`main`'s ruleset is active (§4). During step 4 the block prints the key's public line and waits: in wt-pacs, *Settings →
+Deploy keys → Add deploy key*, title `lab-host`, that line, *Allow write access* ticked; then Enter. The registry packages
 are made public after the image workflow's first push.
 
 **On the host**, a fresh Ubuntu 24.04: the block saved as a file, its first lines filled in, and run as `sudo bash setup.sh`
-(pasted into a terminal without bracketed paste, step 4's `read` would take the next pasted line as the token: the fix's
+(pasted into a terminal without bracketed paste, step 4's `read` would take the next pasted line as its Enter: the fix's
 review, m1). The firewall is iptables,
 not ufw: "Docker and ufw use firewall rules in ways that make them incompatible with each other" (docs.docker.com, *Packet
 filtering and firewalls*). It needs a DNS name whose A record is the host's public address: the WebSocket and Chromium's
@@ -181,7 +193,7 @@ PROVIDER=<the provider's name, as the kernel and the DMI strings spell it>; EMAI
 FIRST=<the series the page preloads>; BUILD=<the commit of the build that adds lab/host/>
 FLAVOUR=$(uname -r | cut -d- -f3-); [ "$FLAVOUR" = generic ] && FLAVOUR=
 export DEBIAN_FRONTEND=noninteractive
-apt-get update && apt-get install -y iptables-persistent git certbot python3 ethtool
+apt-get update && apt-get install -y iptables-persistent git certbot python3 ethtool openssh-client
 
 # 2. the host firewall, saved before Docker exists: Docker writes its own rules at each start, and they are never saved
 cat > /etc/iptables/rules.v4 <<'EOF'
@@ -203,15 +215,21 @@ useradd --system --create-home --home-dir /var/lib/wt-pacs-lab --shell /bin/bash
 sudo -u labrun git clone https://github.com/dary-dc/wt-pacs /var/lib/wt-pacs-lab/src
 sudo -u labrun git -C /var/lib/wt-pacs-lab/src checkout -q --detach "$BUILD"
 sudo -u labrun git -C /var/lib/wt-pacs-lab/src worktree add -q --detach /var/lib/wt-pacs-lab/runner "$BUILD"
-sudo -u labrun git clone https://github.com/dary-dc/wt-pacs-lab /var/lib/wt-pacs-lab/results
 
-# 4. the token, for wt-pacs-lab alone (§4); typed, not echoed, and kept out of the shell's history
-install -d -o labrun -m 0700 /etc/wt-pacs-lab
-read -rsp 'token for wt-pacs-lab: ' TOKEN && echo && printf 'https://dary-dc:%s@github.com\n' "$TOKEN" |
-  install -m 0600 -o labrun /dev/stdin /etc/wt-pacs-lab/credentials && unset TOKEN
-sudo -u labrun git -C /var/lib/wt-pacs-lab/results config credential.helper 'store --file=/etc/wt-pacs-lab/credentials'
+# 4. the deploy key, born here for the results branch (§4), after GitHub's host key is pinned and checked
+SSH=/var/lib/wt-pacs-lab/.ssh; install -d -o labrun -m 0700 "$SSH"
+echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' |
+  install -m 0644 -o labrun /dev/stdin "$SSH/known_hosts"
+[ "$(ssh-keygen -lf "$SSH/known_hosts" | cut -d' ' -f2)" = 'SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU' ]
+printf 'Host github.com\n  IdentityFile ~/.ssh/id_ed25519\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  UpdateHostKeys no\n' |
+  install -m 0600 -o labrun /dev/stdin "$SSH/config"
+sudo -u labrun ssh-keygen -q -t ed25519 -N '' -C lab-host -f "$SSH/id_ed25519"
+cat "$SSH/id_ed25519.pub"
+read -rp 'add the line above to wt-pacs as a deploy key, write access ticked, then press Enter: '
+sudo -u labrun git clone -q --single-branch --branch lab-host/results git@github.com:dary-dc/wt-pacs.git /var/lib/wt-pacs-lab/results
 
 # 5. the scrubber's list (§3) and the runner's paths
+install -d -o labrun -m 0700 /etc/wt-pacs-lab
 cat > /etc/wt-pacs-lab/env <<EOF
 LAB_PUBLIC_ADDR=$PUBLIC_ADDR
 LAB_PRIVATE_ADDR=$PRIVATE_ADDR
@@ -273,24 +291,25 @@ and `DOCKER` chains" (docs.docker.com, *Docker with iptables*).
 The host's uplink, about 50 Mbit/s (the provider's stated cap, measured 44–49 by the owner), bounds every throughput claim
 made through it; its one vCPU bounds the server's CPU-heavy cells (a fill's pacing, many sessions). One host, one region,
 one provider's network: a measurement through it speaks for that path. The runner is tested by `lab/host/runner_test.py` (in
-the gate) against two local git repositories standing for wt-pacs and wt-pacs-lab, stub job scripts and made-up host values,
-with every check mutated; nothing has run on a host, under systemd, or against GitHub. Open: whether 1 GB runs the two servers
-with the release's series (§5); whether a cloud session reads wt-pacs-lab without its owner attaching it (public, so the
-session's git proxy usually serves it; not checked).
+the gate) against a local git repository standing for wt-pacs (`main`, `lab-host/jobs`, an orphan `lab-host/results`) and the
+host's two clones of it, stub job scripts and made-up host values, with every check mutated; nothing has run on a host, under
+systemd, or against GitHub: the pin, the deploy key's push and outbound SSH from the provider's network are **theory** until
+the setup runs. Open: whether 1 GB runs the two servers with the release's series (§5).
 
 ## 9 · Corrections (2026-12-07, after the review)
 
 | Retracted | What is true |
 | --- | --- |
-| "Not: open or merge a pull request (no Pull requests permission)" (§4) | Contents write carries the merge endpoint; a token on wt-pacs could have merged any pull request marked ready. The token now writes wt-pacs-lab alone. |
-| The host's credential on wt-pacs, bounded by two rulesets the owner sets (§4) | No credential on wt-pacs; the rulesets are not needed against the host. |
-| "Without the Workflows permission it cannot change `.github/workflows/`" of wt-pacs, open for the review (§4) | Moot: the token cannot write wt-pacs at all. |
+| "Not: open or merge a pull request (no Pull requests permission)" (§4) | Contents write carries the merge endpoint; a token on wt-pacs could have merged any pull request marked ready. The token then wrote wt-pacs-lab alone; since 2026-12-08 a key writes wt-pacs (the last row). |
+| The host's credential on wt-pacs, bounded by two rulesets the owner sets (§4) | No credential on wt-pacs; the rulesets are not needed against the host. Reversed 2026-12-08 (the last row): `main`'s ruleset is the guard. |
+| "Without the Workflows permission it cannot change `.github/workflows/`" of wt-pacs, open for the review (§4) | Moot: the token could not write wt-pacs at all. Since 2026-12-08 the key can (the last row). |
 | `kernel.sh` reports `uname -r` and "the CPU" (§5) | On a cloud image both can name the cloud: the upstream version, `nproc` and `MemTotal` only; the provider's name and the kernel flavour are on the scrubber's list. |
 | "its cargo cache warm" (§5) | The build ran cold: the job restores the cache after it, and Docker's build does not see it. |
 | The fork-object check, **theory** (§2) | Sourced (*About permissions and visibility of forks*), and the fetch must prune. |
 | The setup block of §6, as first written | It could not take a fresh host to a deploy: no name or certificate, no deploy variables in a fresh worktree, a root-owned clone, a package prompt, Docker's rules saved into the boot rules, the token in the shell's history. Each is fixed above. |
 | The self-hosted warning cited from *Security hardening for GitHub Actions* | The page moved: *Secure use reference*. |
 | The runner `lab/host/runner.sh`, installed as a copy in `/usr/local/bin` (§1, §6; the build, 2026-12-08) | `lab/host/runner.py`, run from a worktree pinned at the owner's commit: the same guarantee (no job moves it) and the scrub's shared module beside it, with no install step. |
-| The deploy key "merges a pull request: not by the API" (§4) | It merges by pushing to the base branch, as a collaborator can (the fix's review); moot on wt-pacs-lab. |
+| The deploy key "merges a pull request: not by the API" (§4) | It merges by pushing to the base branch, as a collaborator can (the fix's review); it matters again since 2026-12-08, the key being on wt-pacs (§4). |
 | The second pass's IPv4 rule, a list of private and documentation ranges (§3) | `is_global`, which also passes `0.0.0.0`, `169.254/16` and `100.64/10`, and reads no version string as an address (the fix's review, n3). |
 | `read -rs TOKEN` in a pasted block (§6) | `read -rsp`, the block run as a file (the fix's review, m1). |
+| A fine-grained token on a second repository, `wt-pacs-lab`, alone; results on its default branch; "whoever holds the host cannot write wt-pacs at all" (§1, §2, §4, §6) | A write deploy key on wt-pacs born on the host, results on wt-pacs's `lab-host/results` (the owner, 2026-12-08 15:10 UTC). The token's steps, file and check are gone; the key reaches every branch of wt-pacs no ruleset protects (§4). |
