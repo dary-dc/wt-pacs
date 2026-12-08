@@ -126,3 +126,7 @@
 {"id": "AV7 kept buffer reused while viewed", "file": "client/decode/av1-webcodecs.js", "test": "client/decode/av1.test.mjs", "result": "killed", "s": 0.7}
 {"id": "AV8 copyBuffer kept never", "file": "client/decode/av1-webcodecs.js", "test": "client/decode/av1.test.mjs", "result": "killed", "s": 0.7}
 {"id": "AV9 kept too small reused", "file": "client/decode/av1-webcodecs.js", "test": "client/decode/av1.test.mjs", "result": "killed", "s": 0.7}
+{"id": "SP1 viewer skips checkDial", "file": "client/viewer/viewer.js", "test": "lab/page-open/stale-port.mjs", "result": "killed", "s": 0.7}
+{"id": "SP2 dial never parsed", "file": "client/viewer/viewer.js", "test": "lab/page-open/stale-port.mjs", "result": "killed", "s": 0.6}
+{"id": "SP3 dial-link wt_url check dropped", "file": "client/viewer/dial-link.js", "test": "lab/page-open/stale-port.mjs", "result": "killed", "s": 0.7}
+{"id": "SP4 refused dial not terminated", "file": "client/viewer/viewer.js", "test": "lab/page-open/stale-port.mjs", "result": "survived", "s": 0.7}

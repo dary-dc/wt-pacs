@@ -2,18 +2,20 @@
 
 state: started
 by: 32tZgPid (resumed 2026-12-08 14:52 UTC; promo-V0-TEST-MUTATION-CLIENT before)
-heartbeat: 2026-12-08 14:54 UTC
+heartbeat: 2026-12-08 14:55 UTC
 
 Scope: the tests origin/claude/release-v0 adds or changes in `client/` and `scripts/` over origin/main
 (release-v0 at the fetch of 23:40 UTC), mutated in a scratch worktree. Read-only on product code.
 
 ## Run limit (read first)
 
-This machine has no `node` (none on PATH or anywhere under `/`), and nothing is installed here. A first batch of
-25 mutants on `client/viewer/dial-link.js`, `client/viewer/fullscreen.js` and `scripts/pair-check.mjs` reported
-"killed" for all 25 only because `node` failed with exit 127: **that batch is void, no claim is made from it.**
-Every JavaScript test of the row is therefore unmutated (see Resume). The mutant list is kept below so the next
-run can replay it where `node` exists.
+**First run (12-07, promotional credit):** that machine had no `node`; its first batch of 25 JavaScript mutants
+"killed" only because `node` exited 127, and was void. F1 to F4 below are from that run, by trace.
+**Resumed 12-08 by 32tZgPid** with node v22.23.5: the JavaScript half is now run, 132 mutants (below), *measured*:
+each mutant applied as one literal replacement in a scratch worktree of `claude/release-v0` at `77ee2a51e`, its test run
+with `node --test` (`node` for `lab/page-open/stale-port.mjs`, headless Chromium), the file restored; every mutant
+parses (`node --check`, `syntax.py`), and every test passes unmutated first. Rows, harness and specs:
+`docs/queue/V0-TEST-MUTATION-CLIENT/` (`rows.jsonl`, `run.py`, `batch1.json` to `batch4.json`).
 
 ## Findings
 
@@ -48,19 +50,59 @@ only the `.sbnd`, leaving a metadata file the list still offers); parse `why` as
 pair still served by the demo, or a refused view's metadata left listed. Verified by trace (test line 22, script
 lines 17/44/89); not executed (needs node).
 
-## Mutants prepared for the JavaScript tests (not run: no node)
+### The JavaScript mutants, *measured* (12-08)
 
-dial-link.js (test: client/viewer/dial-link.test.mjs): port <= 65535 -> 99999; bitsStored <= 16 -> 32;
-[3, 4].includes -> [3, 4, 5]; drop the cert_sha256 refusal; drop the client-name refusal; fp {16} -> {1,16};
-metadata comparison -> false; cacheOf key: new URL(url).href -> url; drop the id === null refusal;
-toString(16) -> toString(10); href(wt_url) !== href(dial.url) -> raw string compare; frameCount >= 1 -> >= 0;
-m.digests ?? m.lossy -> m.lossy.
-fullscreen.js (test: fullscreen.test.mjs): hidden = false; drop `if (button.hidden) return`; drop
-navigationUI; drop .catch; aria-pressed always "false"; drop the fullscreenchange listener.
-pair-check.mjs (test: pair-check.test.mjs): drop "exactSeries" from NAMING; drop the exact-not-here refusal;
-drop checkPair; drop .sort(); invert the SBND magic; metadata offset 16 + 12 * n -> 16.
-Harness: for each `file|test|perl-substitution`, apply, `node --test <test>`, restore; a mutant survives when the
-test exits 0. Check the unmutated test passes first.
+| test | mutants | killed | survived |
+| --- | --- | --- | --- |
+| dial-link.test.mjs | 18 | 16 | D3, D13 |
+| fullscreen.test.mjs | 8 | 7 | F8 |
+| pair-check.test.mjs | 8 | 7 | P4 |
+| list.test.mjs | 13 | 13 | |
+| screen.test.mjs | 16 | 16 | |
+| touch.test.mjs | 9 | 7 | T6, T7 (both equivalent, below) |
+| strip.test.mjs | 4 | 2 | ST3, ST4 |
+| visit-report.test.mjs | 5 | 5 | |
+| controller.test.mjs | 28 | 26 | C8, C28 |
+| view.test.mjs | 4 | 3 | VW3 |
+| window.test.mjs (downloader's group hold) | 1 | 1 | |
+| downloader.test.mjs (dial deadline doubling) | 5 | 5 | |
+| av1.test.mjs (native row copy, copy buffer) | 9 | 7 | AV1, AV5 |
+| lab/page-open/stale-port.mjs | 4 | 3 | SP4 |
+| **all** | **132** | **118** | **14** |
+
+clock.test.mjs's change is the test's own rewrite with no product line behind it in this diff, so it has no mutant here.
+
+### J1 (minor) client/decode/av1-frame.js:30 — a signed plane would take the native row copy untested (AV5)
+Mutant: drop `!f.signed` from the guard -> survives. A signed series with no offset has an Int16 output and a 16-bit
+heap of the same width, so the copy writes the coded (wrapped) values and skips the mask that unwraps them
+(av1-frame.js:106): wrong pixels, and the test stays green. Verified by trace of `frameBuffer` (lines 64-73); no
+signed AV1 fixture exists here, so the wrong picture is not shown run. Scope note: breast ultrasound and DBT are unsigned.
+
+### J2 (minor) client/viewer/fullscreen.js:81 — the button's press is never tested (F8)
+Mutant: delete `button.onclick = toggle` -> survives: the test drives the returned `toggle` only. Failure it hides:
+the full-screen button does nothing on a press (the `f` key still works).
+
+### J3 (minor) client/viewer/viewer.js:76 — a refused dial's downloader is not shown stopped (SP4)
+Mutant: delete `dialled?.downloader?.terminate()` -> stale-port.mjs still passes. Failure it hides: a stale dialling
+link leaves its downloader worker (and any session it opened) running beside the page's refusal.
+
+### J4 (minor) client/view/controller.js:357 — "the slice under the hand first" is unpinned (C8)
+Mutant: `owed(this.current) ? this.current : order...find(owed)` -> `order...find(owed)` survives. With `keepAhead`
+and groups above one frame, `windowOrder` (lines 47-56) starts at the group's first frame, so an earlier asked slice
+of the same group would be fetched before the one under the hand; one exact decode later for the press. By trace.
+
+### J5 (minor) client/view/view.js:65 — `View.dial` refusing an unstartable config is untested (VW3)
+Mutant: delete `refuseUnstartable(config)` in `dial` -> survives. Failure it hides: a dialling link with an unknown
+codec or a group length without a frame count starts a downloader instead of refusing by name.
+
+### J6 (nit) the rest of the survivors
+D3 (`[3, 4, 5].includes` for the link's lossy fields: a fifth field accepted and dropped); D13 (`m.digests ?? m.lossy`
+-> `m.lossy` in `cacheOf`: an exact series' cache identity loses its digests, which change only with the source, so
+with its fingerprint); P4 (`refusals` unsorted: the order its comment promises is unasserted); C28 (`RETRY_MS`'s
+default: every test injects `retryMs`); ST3, ST4 (the strip's re-render on a click and its `var(--bottom)` offset: layout
+the node test cannot see); AV1 (`release()` of the WebCodecs copy buffer: only the lab's `copyBuffer: "kept"` arm
+reuses it, so without it that arm measures a fresh allocation a frame). **Equivalent**, by trace: T6 and T7 (a tap is
+set only while one finger is down and reset at every first touch, so the id check and the clear at lift change nothing).
 
 ## Resume
 

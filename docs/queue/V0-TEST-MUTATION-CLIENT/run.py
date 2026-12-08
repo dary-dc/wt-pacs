@@ -10,7 +10,8 @@ for m in spec:
         open(p, "w").write(src.replace(m["old"], m["new"]))
         t = time.time()
         try:
-            rc = subprocess.run(["node", "--test", m["test"]], capture_output=True, timeout=240).returncode
+            cmd = ["node", m["test"]] if m["test"].startswith("lab/") else ["node", "--test", m["test"]]
+            rc = subprocess.run(cmd, capture_output=True, timeout=240).returncode
             res = "survived" if rc == 0 else "killed"
         except subprocess.TimeoutExpired:
             res = "killed (timeout)"

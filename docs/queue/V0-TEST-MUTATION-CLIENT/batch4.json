@@ -1,0 +1,6 @@
+[
+{"id":"SP1 viewer skips checkDial","file":"client/viewer/viewer.js","test":"lab/page-open/stale-port.mjs","old":"  if (dial) checkDial(dial, served, await globalThis.viewerTransportFile, lab.transport.client);","new":""},
+{"id":"SP2 dial never parsed","file":"client/viewer/viewer.js","test":"lab/page-open/stale-port.mjs","old":"dial = dialOf(q, q.get(\"series\"), location.hostname);","new":"dial = null;"},
+{"id":"SP3 dial-link wt_url check dropped","file":"client/viewer/dial-link.js","test":"lab/page-open/stale-port.mjs","old":"if (href(wt_url) !== href(dial.url)) throw","new":"if (false) throw"},
+{"id":"SP4 refused dial not terminated","file":"client/viewer/viewer.js","test":"lab/page-open/stale-port.mjs","old":"  dialled?.downloader?.terminate();","new":""}
+]
