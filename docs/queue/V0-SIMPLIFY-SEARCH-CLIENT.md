@@ -1,9 +1,9 @@
 # V0-SIMPLIFY-SEARCH-CLIENT
 
 state: started
-by: promo-V0-SIMPLIFY-SEARCH-CLIENT
+by: koXPQWDg (resumed 2026-12-08 15:36 UTC; first run by promo-V0-SIMPLIFY-SEARCH-CLIENT)
 started: 2026-12-07 23:41 UTC
-heartbeat: 2026-12-07 23:45 UTC (S1, S2; final push before the 23:55 deadline, see Resume)
+heartbeat: 2026-12-08 15:36 UTC (resumed as a stalled row: the unread files next)
 read: `origin/claude/release-v0` over `origin/main` (merge base), `client/` only. Read-only: a proposal, nothing deleted.
 Not repeated: `docs/queue/SIMPLIFY-AUDIT.md` (R1-R6, C1-C8, S1-S2, I1-I4), `claude/api-v0:docs/design/api-v0.md`,
 `claude/delete-fill-cancel`, `claude/delete-lab-hooks` (none of them touches the files below for these lines).
