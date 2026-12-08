@@ -186,3 +186,13 @@ number of ticks a frame (16 384 a second), read to 0.1 ms: at the clip's nominal
 their predecessors (found by the dry run on `ustrus_1`; the check runs at 10 a second since). Mutants: nine killed (two of them the frame map below), one equivalent; one survives, the guard that waits for
 the page's own seek's callback (a stale callback settles the old frame for a moment; not caught headless). Not checked: PiP and full
 screen (E5), a load after a media error (E7's reopen), the D1 wait (no mutant can see it headless).
+
+**Protocol C's dry run** (2026-12-08, `lab/element/paths/`, rows `lab/element/paths/rows/dry-2026-12-08.jsonl`, read in
+`dry-2026-12-08-read.tsv`): one round, each arm twice, mirrored, on `uscine_crc1`–`3`, `ustrus_1` and `usb_cine_long` (`usb_cine_long`
+lossy-sourced: timing only). Headless Chromium on a 4-core cloud host, software decoders and SwiftShader, O-hw asking
+`no-preference`, P 16.7 ms; the host never saturated a run (every move seen, every fill complete). It shows the harness reads both
+arms by one definition; **it claims nothing about a phone**, and its numbers are function checks (**measured**, this host only):
+first picture E 91–187 ms, our arms 143–265 ms (from the connect; E's paint is the canvas's copy of the paused video);
+on time, loops 2–3: our arms 95–100 % a run, E 83–100 % as M1's bound on the three short clips (callbacks missing headless, as
+`us-element-exact.md` E3's cell L found) and 100 % on the two long ones; paused steps: ours a median of one P (16–17 ms), E's
+16–50 ms (a seek, a callback, then the canvas's copy and paint). Owed before the phone's cells count: the protocol's mutants.
