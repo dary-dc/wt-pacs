@@ -85,9 +85,10 @@ function headLinks(meta) {
   return new Promise((r) => setTimeout(() => r(links), 10));
 }
 
-/** The list fetches every file of the viewer's code but the strip's (opened by a lab setting) and the probe's reference (on a request), and nothing it does not serve. */
+/** The list fetches every file of the viewer's code but the strip's (opened by a lab setting), the element's (by `?play=element`) and the probe's reference (on a request), and nothing it does not serve. */
 const code = new Set(codeOf([exact, view(8)]));
-const graph = [...viewerGraph()].filter((f) => !["/client/viewer/strip.js", "/client/paint/reference.js"].includes(f));
+const unasked = ["/client/viewer/strip.js", "/client/paint/reference.js", "/client/view/element.js", "/client/view/element-page.js", "/client/decode/fmp4.js"];
+const graph = [...viewerGraph()].filter((f) => !unasked.includes(f));
 assert.deepEqual(graph.filter((f) => !code.has(f)), []);
 for (const f of code) assert.ok(fs.existsSync(path.join(ROOT, f)) || f.includes("/ts/dist/"), f);
 
