@@ -1,0 +1,36 @@
+{
+ "exit": 0,
+ "started": "2026-12-08T21:30:50Z",
+ "ended": "2026-12-08T21:31:02Z",
+ "commit": "a710fb88288db71741fd988738eac465f002c159",
+ "script": "deploy.sh",
+ "timed_out": false
+}
+ghcr.io/dary-dc/wt-pacs-server:4c07d34da5a40701baaa0ee342acacc68ec4d02f
+ghcr.io/dary-dc/wt-pacs-web:4c07d34da5a40701baaa0ee342acacc68ec4d02f
+ Container wt-pacs-exact-1  Creating
+ Container wt-pacs-server-1  Running
+ Container wt-pacs-web-1  Recreate
+time="2026-12-08T21:30:54Z" level=warning msg="mount of type `volume` should not define `bind` option"
+time="2026-12-08T21:30:56Z" level=warning msg="mount of type `volume` should not define `bind` option"
+time="2026-12-08T21:30:56Z" level=warning msg="mount of type `volume` should not define `bind` option"
+time="2026-12-08T21:30:56Z" level=warning msg="mount of type `volume` should not define `bind` option"
+ Container wt-pacs-exact-1  Created
+ Container wt-pacs-web-1  Recreated
+ Container wt-pacs-server-1  Waiting
+ Container wt-pacs-exact-1  Starting
+ Container wt-pacs-exact-1  Started
+ Container wt-pacs-server-1  Healthy
+ Container wt-pacs-web-1  Starting
+ Container wt-pacs-web-1  Started
+ Container wt-pacs-web-1  Waiting
+ Container wt-pacs-server-1  Waiting
+ Container wt-pacs-exact-1  Waiting
+ Container wt-pacs-server-1  Healthy
+ Container wt-pacs-exact-1  Healthy
+ Container wt-pacs-web-1  Healthy
+exact wt-pacs-server Up 4 seconds (healthy)
+server wt-pacs-server Up 20 minutes (healthy)
+web wt-pacs-web Up 3 seconds (healthy)
+wt-pacs-server wt-pacs-server@sha256:07702c28a0a78f33b31a3bcf1f1fd487f043ad5ecd08db0d07ea41930025715d
+wt-pacs-web wt-pacs-web@sha256:0e0b331ad13b48f1a99b13c1efe432c9736983ec4bd47ac9950a23d30d3c9cbb
