@@ -21,6 +21,7 @@ BUNDLE = re.compile(r"^/bundles/([A-Za-z0-9_.-]+)\.sbnd$")
 # The page's own code: the client's modules, the lab's order and this kit; nothing else of the checkout.
 CODE = ("/client/", "/lab/devices/", "/lab/order.mjs")
 MAX_POST = 16 << 20
+COOKIE_S = 24 * 3600
 
 
 def settings(banner: Path) -> dict:
@@ -50,8 +51,12 @@ class Handler(SimpleHTTPRequestHandler):
     def allowed(self) -> bool:
         want = self.args.token.encode()
         given = parse_qs(urlsplit(self.path).query).get("t", [""])[0]
-        cookie = re.search(r"(?:^|;\s*)t=([^;]*)", self.headers.get("Cookie", ""))
+        cookie = re.search(rf"(?:^|;\s*){self.cookie_name()}=([^;]*)", self.headers.get("Cookie", ""))
         return any(hmac.compare_digest(want, v.encode()) for v in (given, cookie.group(1) if cookie else "") if v)
+
+    def cookie_name(self):
+        """One a port: a browser keeps cookies by host alone, and the phone reaches every cell's collector as 127.0.0.1."""
+        return f"t{self.server.server_address[1]}"
 
     def deny(self):
         self.send_error(403)
@@ -61,7 +66,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.deny()
         path = urlsplit(self.path).path
         if path == "/":
-            self.cookie = f"t={self.args.token}; Path=/; Secure; HttpOnly; SameSite=Strict"
+            # Lax and lasting: a page opened by `am start` is a cross-site navigation, and a force-stop drops a session cookie.
+            self.cookie = f"{self.cookie_name()}={self.args.token}; Path=/; Max-Age={COOKIE_S}; Secure; HttpOnly; SameSite=Lax"
             self.path = "/lab/devices/index.html"
         elif path == "/kit.json":
             return self.reply(200, json.dumps(kit(self.args)).encode(), "application/json")
