@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-08 (protocol C pre-registered: the element against our path, theory first); 2026-12-07 (the colour cells' decoder per load; today's software path as an arm of cells C and M; protocol B's cells P, F and M built; the exact frame's decision page; the 10-bit limited form's costs re-reviewed); 2026-12-06 (ultrasound's element playback: the direction; its steps; its colour against the exact frame; which engines read the range; HEVC and H.264 beside AV1); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-08 (protocol C pre-registered and reviewed: the element against our path, theory first); 2026-12-07 (the colour cells' decoder per load; today's software path as an arm of cells C and M; protocol B's cells P, F and M built; the exact frame's decision page; the 10-bit limited form's costs re-reviewed); 2026-12-06 (ultrasound's element playback: the direction; its steps; its colour against the exact frame; which engines read the range; HEVC and H.264 beside AV1); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -29,6 +29,9 @@ measured, and every result names its fixtures.
   energy by §24's cell; a cell T reads both arms' reported display times against `screenrecord`; predictions and refutations
   written first; theory from Chromium 158 at its source: four frames ahead, a flush a seek, rVFC a selection time plus one vsync
   (`us-element.md` §7). Its blind review owed; the build runs it.
+  *2026-12-08 (protocol C reviewed blind):* two blockers fixed in §7.4 before any row (one start and one loop for every arm in P2;
+  CPU and PSS read per loop and per fixture, so the predictions are each read on their span); three findings and three nits for
+  the build, none blocking (`docs/queue/US-PATHS-PROTOCOL-REVIEW.md` on `claude/work-ledger`).
   *2026-12-07 (protocol B's cells P, F and M built, headless dry run only):* `lab/element/phone.sh play|first|costs` and their
   `-dry` forms, the page `play.html`, the host and reader `phone_play.py` (its test in the gate, 12 mutants killed), the fixture's
   forms by `play_forms.mjs` (ffmpeg's libaom, not the ingest's coder); §6 amended before any phone row (what each cell does as

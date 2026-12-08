@@ -654,6 +654,10 @@ over the second before its first measure (cell S's rule).
 4. **CPU and memory.** §5.1's readers, unchanged: each thread's ticks by process kind (renderer, GPU, browser, codec service)
    over each fixture's span, as ms a frame **shown** (E: `totalVideoFrames` − `droppedVideoFrames`; O: `Cine.log`'s paints);
    Chrome's total PSS each second, its peak growth over the run's start and after a forced collection. The codec service beside.
+   *Spans (added 2026-12-08 by the protocol's review, before any row):* each fixture's ticks and frames shown are read over two
+   spans, its loop 1 and its loops 2–3 (for `usb_cine_long`, loop 2), so the table's per-loop predictions are each read on their
+   own span; each fixture's PSS growth is taken over that fixture's own baseline, the PSS at its fresh view's open after a forced
+   collection, not over the run's start.
 5. **Energy**, by §24.4's cell (`docs/decode/hardware.md` on `claude/hardware-table`), only if its probe finds the phone's
    block-to-block spread at or under 3 %: three-minute blocks of one arm looping `ustrus_1`, cable out, adb over Wi-Fi, the
    screen's brightness fixed and stated; pairs E against O-hw and E against O-sw8. Under about 100 mW it reads *undecided* or
@@ -665,6 +669,10 @@ An arm's two runs in a round are its A/A spread.
 
 * **P2, playback, CPU and memory** (measures 1, 2, 4): one run plays `uscine_crc1`, `-2`, `-3` and `ustrus_1` for three loops
   each and `usb_cine_long` for two, one fixture after another, each from a fresh view; 3 rounds (24 runs).
+  *One start and one loop for every arm (added 2026-12-08 by the protocol's review, before any row):* every byte of the fixture
+  is handed to the arm at measure 1's start; play is called at measure 1's end, so loop 1 begins with each arm's own decode-ahead
+  (E's few frames, O's fill of the window) at that moment and with nothing else; E loops by its `loop` attribute (a seek to 0 at
+  each end, its cost in that boundary), O by its clock's wrap; each loop's frame 0 is left out as measure 2 says.
 * **S2, steps** (measure 3): `uscine_crc3` and `usb_cine_long`, held, paused; 3 rounds (24 runs).
 * **T, the screen's own record** (the biases of measure 2 and 3): the numbered clip on every arm, 2 loops and 20 seeded jumps,
   while `adb shell screenrecord` records the screen; each recorded frame's number read from its pixels, its time from the
