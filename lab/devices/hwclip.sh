@@ -6,6 +6,8 @@
 # BUILD the ingest's coders (ingest/tools.sh), DATA the fetched sets, ROUNDS (8; cell C 3), SECONDS_CINE (cell C's cine, 90), OUT.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+# Every step reads /dev/null, so adb, ffmpeg and node cannot eat the Enter a prompt waits for; prompts read fd 3.
+exec 3<&0 </dev/null
 usage() { sed -n '3,5s/^# *//p' "$0"; exit 2; }
 device=${1:-}
 [[ $device == phone || $device == dry || $device == copies ]] || usage
@@ -25,7 +27,7 @@ cell() { python3 lab/devices/hwclip.py run "$on" "$OUT/$1" "$OUT/forms" "$DATA" 
 if [[ $device == copies ]]; then
   echo "?mutate=draw first: nothing uploaded, so every L frame of both draws must read not exact before the cell counts"
   query="mutate=draw&seconds=2" expect=draw cell copies-mutate 1 "$1"
-  read -rp "The phone as for protocol A; Enter starts cell C: "
+  read -rp "The phone as for protocol A; Enter starts cell C: " <&3
   query="seconds=${SECONDS_CINE:-90}" expect=phone cell copies "${ROUNDS:-3}" "$@"
   echo "rows, the device log and copies.json in $OUT/copies"
   exit
@@ -50,6 +52,6 @@ fi
 cat <<'TEXT'
 The phone: charging, unlocked, power saving off, Do Not Disturb on, nothing else open; the screen stays on while plugged in.
 TEXT
-read -rp "Enter starts the rounds; leave the phone alone until the page says done: "
+read -rp "Enter starts the rounds; leave the phone alone until the page says done: " <&3
 query= expect=phone probe run "${ROUNDS:-8}" "$@"
 echo "rows, the device log and the summary in $OUT/run"

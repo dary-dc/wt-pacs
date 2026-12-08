@@ -27,6 +27,8 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[2]
 PORT = 8791
 DEVTOOLS = 9223
+ORIGIN = f"http://127.0.0.1:{PORT}/"
+FRONT_S = 15
 RATE = 32
 LEAD = 2
 SERVED = ("lab/devices/hwclip", "client/decode/av1-payload.js")
@@ -74,12 +76,13 @@ class Phone:
         self.call("reverse", f"tcp:{PORT}", f"tcp:{PORT}")
         self.call("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote")
         self.call("logcat", "-c")
-        self.log = subprocess.Popen([self.adb, "logcat", "-v", "epoch"], stdout=open(out / "logcat.txt", "wb"), stderr=subprocess.DEVNULL)
+        self.log = subprocess.Popen([self.adb, "logcat", "-v", "epoch"], stdin=subprocess.DEVNULL, stdout=open(out / "logcat.txt", "wb"),
+                                    stderr=subprocess.DEVNULL)
         self.device = dict(model=self.shell("getprop ro.product.model").strip(),
                            chrome=re.findall(r"versionName=(\S+)", self.shell("dumpsys package com.android.chrome"))[:1])
 
     def call(self, *args):
-        r = subprocess.run([self.adb, *args], capture_output=True, text=True, errors="replace", timeout=60)
+        r = subprocess.run([self.adb, *args], stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=60)
         return r.stdout if r.returncode == 0 else ""
 
     def shell(self, command):
@@ -114,9 +117,10 @@ class Phone:
 
     def open(self, url):
         self.shell(f"am start -a android.intent.action.VIEW -n com.android.chrome/com.google.android.apps.chrome.Main -d '{url}'")
+        front(url)
 
     def close(self):
-        """Every tab closed, so a restarted Chrome restores none, then Chrome stopped: the next open starts a fresh browser."""
+        """The kit's tabs closed, so a restarted Chrome restores none of them, then Chrome stopped: the next open starts a fresh browser."""
         close_pages()
         self.shell("am force-stop com.android.chrome")
 
@@ -173,13 +177,38 @@ class Headless:
     leave = close
 
 
-def close_pages():
+def devtools(path):
+    return urlopen(f"http://127.0.0.1:{DEVTOOLS}/json/{path}", timeout=5).read()
+
+
+def kit_pages():
+    """The browser's tabs on the kit's own host; the owner's are never touched."""
     try:
-        for target in json.load(urlopen(f"http://127.0.0.1:{DEVTOOLS}/json/list", timeout=5)):
-            if target.get("type") == "page":
-                urlopen(f"http://127.0.0.1:{DEVTOOLS}/json/close/{target['id']}", timeout=5).read()
+        return [t for t in json.loads(devtools("list")) if t.get("type") == "page" and t.get("url", "").startswith(ORIGIN)]
     except OSError:
-        pass
+        return []
+
+
+def close_pages(keep=None):
+    for target in kit_pages():
+        if target["url"] != keep:
+            try:
+                devtools(f"close/{target['id']}")
+            except OSError:
+                pass
+
+
+def front(url, seconds=FRONT_S):
+    """`url`'s tab brought to the front, any other kit tab closed: a killed run's tab, restored after a force-stop, can hide it."""
+    for _ in range(seconds):
+        close_pages(keep=url)
+        if ours := [t for t in kit_pages() if t["url"] == url]:
+            try:
+                devtools(f"activate/{ours[0]['id']}")
+            except OSError:
+                pass
+            return
+        time.sleep(1)
 
 
 def read_text(path):

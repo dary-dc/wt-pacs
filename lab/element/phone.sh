@@ -9,6 +9,8 @@
 # node, and for P, F and M the lab's venv first on PATH (lab/av1/fetch_data.py imports numpy and pydicom); adb for the phone.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+# Every step reads /dev/null, so adb, ffmpeg and node cannot eat the Enter a prompt waits for; prompts read fd 3.
+exec 3<&0 </dev/null
 cmd=${1:-}
 case $cmd in
   step | play | first | costs) on=phone ;;
@@ -32,7 +34,7 @@ if [[ $cell == step ]]; then
     echo "dry run green: software only, no device; the summary in $OUT/run/summary.json"
     exit
   fi
-  read -rp "The phone as for protocol A, screen on and unlocked; Enter starts the rounds: "
+  read -rp "The phone as for protocol A, screen on and unlocked; Enter starts the rounds: " <&3
   python3 lab/element/phone_step.py run phone "$OUT/clips" "$OUT/run" --rounds "${ROUNDS:-6}"
   python3 lab/element/phone_step.py read "$OUT/run"
   echo "rows, the device log and summary.json in $OUT/run"
@@ -46,7 +48,7 @@ python3 lab/av1/fetch_data.py lab/av1/data.json "$DATA" uscine_crc1
 stand=$([[ $on == dry ]] && echo "--hardware no-preference" || true)
 expect=$([[ $on == dry ]] && echo software || echo phone)
 probe() { python3 lab/element/phone_play.py run $on "$1" "$OUT/forms" "$OUT/$2" $stand "${@:3}"; }
-ready() { [[ $on == dry ]] || read -rp "The phone as for protocol A: charging, unlocked, Do Not Disturb on, nothing else open; Enter starts the rounds: "; }
+ready() { [[ $on == dry ]] || read -rp "The phone as for protocol A: charging, unlocked, Do Not Disturb on, nothing else open; Enter starts the rounds: " <&3; }
 
 case $cell in
   play)

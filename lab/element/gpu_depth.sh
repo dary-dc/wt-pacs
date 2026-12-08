@@ -5,6 +5,8 @@
 # OUT (target/gpu-depth-phone or -dry), ROUNDS. Needs ffmpeg with libaom-av1, and adb for the phone.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+# Every step reads /dev/null, so adb, ffmpeg and node cannot eat the Enter a prompt waits for; prompts read fd 3.
+exec 3<&0 </dev/null
 case ${1:-} in
   phone | dry) on=$1 ;;
   *) sed -n '3,4s/^# *//p' "$0"; exit 2 ;;
@@ -14,7 +16,7 @@ OUT=${OUT:-target/gpu-depth-$on}
 echo "the planted run: level 512 read as 511 on every read, so the planes control must fail before the rounds count"
 python3 lab/element/phone_gpu_depth.py run "$on" "$OUT/clips" "$OUT/plant" --rounds 1 --mutate
 python3 lab/element/phone_gpu_depth.py read "$OUT/plant" --planted
-[[ $on == phone ]] && read -rp "The phone as for protocol A, screen on and unlocked; Enter starts the rounds: "
+[[ $on == phone ]] && read -rp "The phone as for protocol A, screen on and unlocked; Enter starts the rounds: " <&3
 python3 lab/element/phone_gpu_depth.py run "$on" "$OUT/clips" "$OUT/run" --rounds "${ROUNDS:-$([[ $on == phone ]] && echo 2 || echo 1)}"
 python3 lab/element/phone_gpu_depth.py read "$OUT/run"
 echo "rows, the device log and summary.json in $OUT/run"

@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """hwclip.py's reading of protocol A (docs/design/us-element.md §5 on claude/us-element) on made-up rows and log lines."""
 import copy
+import json
+import subprocess
 import sys
+import tempfile
+import threading
+from pathlib import Path
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import hwclip
 
@@ -286,6 +292,53 @@ def fresh_claims():
     ended = hwclip.threading.Event()
     b = Browser()
     check(hwclip.visit(b, ["p", "q"], ended) and b.calls == ["close", "p", "close", "q"], f"the browser closed before each page opens ({b.calls})")
+    tabs_claims()
+    stdin_claim()
+
+
+class DevTools(BaseHTTPRequestHandler):
+    """A browser's DevTools list: the owner's tab, a killed run's restored tab and the page just opened."""
+    tabs, calls = {}, []
+
+    def do_GET(self):
+        verb, _, tab = self.path.removeprefix("/json/").partition("/")
+        self.calls.append(self.path)
+        if verb == "close":
+            self.tabs.pop(tab, None)
+        body = json.dumps([dict(id=k, type="page", url=u) for k, u in self.tabs.items()]).encode() if verb == "list" else b"ok"
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+def tabs_claims():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), DevTools)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    hwclip.DEVTOOLS = server.server_address[1]
+    owner, killed, new = "https://news.example/", hwclip.ORIGIN + "play.html?seq=3", hwclip.ORIGIN + "play.html?seq=4"
+    DevTools.tabs = dict(o=owner, k=killed, n=new)
+    hwclip.close_pages()
+    check(DevTools.tabs == dict(o=owner), f"closing the browser's pages closes the kit's and leaves the owner's ({DevTools.tabs})")
+    DevTools.tabs, DevTools.calls = dict(o=owner, k=killed, n=new), []
+    hwclip.front(new, seconds=1)
+    check(DevTools.tabs == dict(o=owner, n=new) and "/json/activate/n" in DevTools.calls,
+          f"a page just opened is brought to the front and a killed run's tab closed ({DevTools.tabs}, {DevTools.calls})")
+    server.shutdown()
+
+
+def stdin_claim():
+    """adb reads its stdin; a line meant for the script's prompt must still be there after an adb call."""
+    with tempfile.TemporaryDirectory() as tmp:
+        adb = Path(tmp) / "adb"
+        adb.write_text("#!/bin/sh\nread -r line\nexit 0\n")
+        adb.chmod(0o755)
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); import hwclip; p = hwclip.Phone.__new__(hwclip.Phone); p.adb = sys.argv[2]; "
+                "p.call('get-state'); print(sys.stdin.readline().strip())")
+        r = subprocess.run([sys.executable, "-c", code, str(Path(__file__).parent), str(adb)], input="Enter\n", capture_output=True, text=True)
+        check(r.stdout.strip() == "Enter", f"an adb call leaves the caller's stdin alone ({r.stdout.strip()!r}, {r.stderr[-200:]!r})")
 
 
 if __name__ == "__main__":
