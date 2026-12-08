@@ -1,8 +1,9 @@
 state: started
 started: 2026-12-08 16:54 UTC
-heartbeat: 2026-12-08 16:54 UTC
+heartbeat: 2026-12-08 16:58 UTC
 by: sx47yC4d
-outputs: (pending) a decision section in the front door's design page, on a branch from claude/release-v0
+outputs: claude/v0-front-door-leaks c42e3c794, from claude/release-v0 77ee2a51e (docs only); no PR yet
 
 ## Resume
-Claimed. Next: find the front door's design page on claude/release-v0, read m1 and m2 (docs/queue/V0-FRESH-REVIEW-SERVER.md) at their source lines, write the decision section on claude/v0-front-door-leaks.
+Done: the decision written and pushed (c42e3c794). Next: scripts/gate.sh --quick on the branch tip (running), then the Result and state done.
+Commands: cd <worktree of claude/v0-front-door-leaks> && PYTHON=python3 scripts/gate.sh --quick
