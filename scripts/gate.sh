@@ -254,8 +254,9 @@ run 1 python3 lab/net-client/scrub_test.py
 step "lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host"
 run 1 python3 lab/host/runner_test.py
 
-step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook; the prebuilt recipe's server stage is the Containerfile's"
+step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook; the prebuilt recipe's server stage is the Containerfile's; protocol C's reader"
 run 1 node lab/devices/plan.test.mjs
+run 1 node lab/element/paths/read.test.mjs
 run 1 python3 lab/devices/collector_test.py
 run 1 sh deploy/server_start_test.sh
 run 1 sh deploy/renew_test.sh

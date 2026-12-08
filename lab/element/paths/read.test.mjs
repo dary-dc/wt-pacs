@@ -1,0 +1,74 @@
+// node lab/element/paths/read.test.mjs — protocol C's reader: one definition of on time for both paths, with the protocol
+// review's M1 (the element's missing frames bound the share both ways), M2 (two paints before one step: the earlier not
+// shown) and M3 (the anchor a median, so one frame's error does not move the loop).
+import { elementPresented, moves, onTime, oursPresented, periodOf, playback } from "./read.mjs";
+
+let failed = 0;
+const check = (ok, what) => ok || (failed++, console.error(`FAIL ${what}`));
+const P = 1000 / 60;
+const fps = 32;
+const n = 8;
+const grid = Array.from({ length: 400 }, (_, k) => 1000 + k * P);
+
+/** The period is the median rendering interval: one long frame does not move it. */
+check(Math.abs(periodOf([0, P, 2 * P, 3 * P + 40, 4 * P + 40]) - P) < 1e-9, "P: the median interval");
+
+/** Our paints each one period apart, ending well before a step: every frame after the first on time. */
+{
+  const log = Array.from({ length: n }, (_, i) => ({ i, end: 1000 + (1000 * i) / fps + 2 }));
+  const shown = oursPresented(log, grid, n);
+  const r = onTime(shown, n, fps, P);
+  check(r.low === 1 && r.high === 1 && r.missing === 0, "our path, on its clock: all on time");
+}
+
+/** M2: two paints before one rendering step: the earlier is counted not shown, so missing and late. */
+{
+  const log = Array.from({ length: n }, (_, i) => ({ i, end: 1000 + (1000 * i) / fps + 2 }));
+  log[4].end = log[5].end - 1;
+  const at = (t) => grid.find((r) => r >= t);
+  log[4].end = at(log[5].end) - P + 0.5;
+  log[5].end = at(log[4].end) - 0.1;
+  const shown = oursPresented(log, grid, n);
+  check(!shown.some((e) => e.i === 4) && shown.some((e) => e.i === 5), "M2: of two paints before one step, the earlier is not shown");
+  check(onTime(shown, n, fps, P).missing === 1, "M2: it is counted missing");
+}
+
+/** The unwrapped index of the cine's log splits into loops at each wrap. */
+{
+  const log = Array.from({ length: 3 * n }, (_, i) => ({ i, end: 1000 + (1000 * i) / fps + 2 }));
+  const row = { arm: "O-sw8", play: { log, raf: grid, rafBefore: grid.slice(0, 61), n, fps } };
+  const p = playback(row, 3);
+  check(p.loops.length === 3 && p.loops.every((l) => l.low === 1), "three loops read from an unwrapped log, each on time");
+  check(playback(row, 2).loops.length === 2, "loops past the asked count are dropped");
+}
+
+/** A frame presented later than its due plus P is late; one earlier frame's error does not move the anchor (M3). */
+{
+  const loop = Array.from({ length: n }, (_, i) => ({ i, at: 1000 + (1000 * i) / fps }));
+  loop[0].at -= 50;
+  loop[1].at -= 50;
+  loop[6].at += P + 5;
+  const r = onTime(loop, n, fps, P);
+  check(Math.abs(r.t0 - 1000) < 1e-9, "M3: the anchor is the median over the loop, not frame 0's");
+  check(r.low === 6 / 7, "frame 6, a period and 5 ms past due, is late; the rest on time");
+}
+
+/** M1: the element's frames it never called back are a bound: late in `low`, on time in `high`. */
+{
+  const log = Array.from({ length: n }, (_, i) => ({ i, expected: (1000 * i) / fps, paused: false })).filter((e) => e.i !== 3);
+  const shown = elementPresented(log, 1000);
+  const r = onTime(shown, n, fps, P, true);
+  check(r.missing === 1 && r.low === 6 / 7 && r.high === 1, "M1: an unreported frame bounds the share both ways");
+  check(onTime(shown, n, fps, P, false).high === 6 / 7, "our path's missing frames are not shown: no upper bound");
+  check(elementPresented([...log, { i: 2, expected: 999, paused: true }], 1000).length === log.length, "a paused callback is no presentation");
+}
+
+/** Moves: by kind, a move never seen counted apart, the share over 1.3 P. */
+{
+  const row = { moves: [{ kind: "start", i: 0, ms: 5 }, { kind: "forward", i: 1, ms: 10 }, { kind: "forward", i: 2, ms: 20 }, { kind: "forward", i: 3, ms: 23 }, { kind: "back", i: 1, ms: null }] };
+  const m = moves(row, P);
+  check(m.forward.n === 3 && m.forward.over === 1 / 3 && m.back.unseen === 1 && m.back.n === 0, "moves: n, the share over 1.3 P, the unseen");
+}
+
+console.log(failed ? `paths reader: ${failed} claims fail` : "paths reader: every claim holds");
+process.exit(failed ? 1 : 0);
