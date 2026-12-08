@@ -102,7 +102,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   **2026-12-08, the credential** (`claude/work-ledger:docs/queue/LAB-HOST-DEPLOY-KEY.md`, the owner's one-repository
   word): results on wt-pacs's `lab-host/results` (created, an orphan), pushed over SSH by a write deploy key born on the host,
   GitHub's ed25519 host key pinned; the token's steps, file and check removed (so the token-erase point is gone); the key
-  reaches every unprotected branch, `main` guarded by its ruleset (§4). Review due: LAB-HOST-DEPLOY-KEY-REVIEW.
+  reaches every unprotected branch, `main` guarded by its ruleset (§4). Reviewed 2026-12-08
+  (`claude/work-ledger:docs/queue/LAB-HOST-DEPLOY-KEY-REVIEW.md`, at `ff953f53c`): no blocker; one minor point, the key's body
+  printed without its armour lines passes the second pass. Owed: the setup on the host (VM-SETUP), the gather.
   Unblocks the host column of §Open (T1, T6, T7, T8, T11), within its 50 Mbit/s uplink.
 * **A second client off the host** (2026-12-07, T7, part of T6): GitHub-hosted runners send QUIC on UDP 443 (**measured**,
   three jobs, AWS and Azure); the workflow against the lab host built on `claude/net-check` (NET-CHECK-BUILD), its dry run
