@@ -4,7 +4,7 @@ heartbeat: 2026-12-08 20:51 UTC
 by: aWSdhofn
 outputs: claude/host-t7-publish 027898412 (deploy.sh published mode + its test, both mutants killed)
 ## Resume
-Claimed; branch pushed; protocol below. Next: block 1 (P). Plan: a branch claude/host-t7-publish from claude/release-v0 4c07d34da with lab/host/deploy.sh taking an optional
+Running the blocks (a driver in this session: jobs on lab-host/jobs, asks on claude/net-check; each block's run id lands below as it completes). A resume: read lab-host/jobs and claude/net-check's log for the t7 blocks done, start at the next block, end on H. Plan: a branch claude/host-t7-publish from claude/release-v0 4c07d34da with lab/host/deploy.sh taking an optional
 second argument, published (compose.yml alone, WS_URL through nginx's 443); the rule written here before any row; then
 six blocks P H H P P H, each a lab-host/jobs deploy of 4c07d34da in that arm, then one net-check run (usb_cine, ts wasm ws,
 3 rounds); ends on H, the deploy the host had.
