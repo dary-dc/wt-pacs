@@ -1,6 +1,6 @@
 state: started (waiting: the deploy key on GitHub)
 started: 2026-12-08 16:54 UTC
-heartbeat: 2026-12-08 17:30 UTC
+heartbeat: 2026-12-08 17:40 UTC
 by: the coordinator's local session (SSH to the lab host)
 outputs: the lab host, steps 1-4a of docs/design/lab-host.md §6 (claude/lab-host 89ec710c3); nothing committed but this file
 ## Resume
@@ -13,10 +13,11 @@ SSH), 5, 6 (certificate, deploy values; then the series into STUDIES), 7 (the ru
 * Values filled and quoted (LAB-HOST-BUILD-REVIEW n5). BUILD is 89ec710c3, the commit LAB-HOST-DEPLOY-KEY-REVIEW read
   (its only change over ff953f53c is docs/lines/transport.md). FIRST is `dbts_b1-q8-g8`, as deploy/README.md writes it.
   PROVIDER spelled as the DMI strings spell it; the kernel flavour is the provider's name too (both on the scrub list).
-* Step 1: packages installed. Step 2: the INPUT rules as written, loaded; SSH kept. **One deviation**: the host image's
-  saved rules hold the provider's own OUTPUT chain (link-local services: boot-volume iSCSI for root only, metadata, DNS,
-  NTP), which the block's file would have dropped. It is kept, the image's file saved beside it; INPUT and FORWARD are the
-  block's. The block's step 2 should say so for a provider image that ships such a chain.
+* Step 1: packages installed. Step 2: the INPUT and FORWARD rules as the block writes them, loaded; SSH kept.
+  **Deviation, confirmed by the coordinator 2026-12-08**: the image's own outbound chain kept; the block would have replaced
+  it (the provider's chain for its link-local services, boot-volume iSCSI among them, whose removal its docs warn can cut
+  the instance off from its boot volume). The image's saved file is kept beside the new one. The block's step 2 should say
+  so for a provider image that ships such a chain.
 * Step 3: Docker 29.1.3, compose 2.40.3; `labrun` in `docker`; the clone and the runner's worktree at 89ec710c3. The
   package download ran at about 70 kB/s from the distribution's mirror (21 min for 88.6 MB): not the host's uplink.
 * Step 4 to the `read`: GitHub's host key pinned, its fingerprint check passed; `.ssh` 0700, config and key 0600, labrun's;
