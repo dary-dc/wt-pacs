@@ -486,3 +486,43 @@ read-ahead in Firefox, so the work thrown away there is the decode from the key 
   `--remote-debugging-port=9222`, 2 rounds, then the mutant (G 8 served as G 1), one round. **Passes** when the count's check
   (up to the target = k − key + 1 on every move) holds on every open, the read-ahead reads as §3.1's on this host, and the
   mutant is caught.
+
+### 4.5 Results (measured 2026-12-08, ELEMENT-READAHEAD)
+
+**Host and fixtures**: one cloud container (4 cores), headless Chromium 158.0.8127.88 and Firefox 155.0 (Playwright's builds),
+software decode; the clips of §1 remade by `clip.py` (G 1, 8, 16; 64 frames, 552 × 420, 8-bit, synthetic). Raw rows:
+[`lab/element/rows/element-decodes-cdp-dry-2026-12-08/`](../../../lab/element/rows/element-decodes-cdp-dry-2026-12-08/) and
+[`lab/element/rows/element-decodes-played-2026-12-08/`](../../../lab/element/rows/element-decodes-played-2026-12-08/), each with
+`decodes_summary.py`'s output as `summary.txt`.
+
+* **Played once, as predicted in both engines.** Over the moves with ten frames left after the target (215 a G, one open a G):
+  Firefox read ahead **10** on every move at G 1, 8 and 16 (min = max = 10; counted − (k − key + 1)); Chromium **5** on every
+  move (min = max = 5, by the frames' timestamps), as unplayed. The same time again decoded as much as the jump before it, 192 of
+  192 in each. Firefox's `summary.txt` reads its check as FAIL because that check assumes no read-ahead (§3.1's case); with
+  the 10 it is counted = k − key + 1 + 10 on every move with room, which is §4.2's prediction.
+* **The phone's counter, dry**: `decodes.mjs --cdp` against a local headless Chromium over its DevTools port, 2 rounds (6
+  opens, 1 524 counted moves): the count's check PASS, read ahead 5 (5–5) at every G and kind, the page counter 4, the same
+  time again equal on 384 of 384, every number as §3.1's launched run; the mutant (G 8 served as G 1) caught, one frame up to
+  the target on 31 of 254 moves. It opened and closed its own tab only; the browser and its blank tab stayed.
+* **Two faults found and fixed in the dry run**: node did not exit after a `--cdp` run (the page server waited on the running
+  browser's open sockets; now closed at the end), and a run killed mid-way leaves the browser's tracing on, so the next run's
+  `Tracing.start` is refused: **after a killed run, restart Chrome on the phone** before counting again.
+
+**Verdict (this host, software decode, a synthetic clip)**: the owner's reading holds. A step by `currentTime` throws away the
+read-ahead playback builds: 5 frames in Chromium always (renderer 3 + decoder stream 2, §4.1), 10 in Firefox once the element
+has played (its software queue, §4.2), none in a Firefox element that never played. No engine offers a step that is not a seek
+(§4.3). Not measured: a phone (the counter is ready, `--cdp`; the hardware path's own frames held by MediaCodec are not counted
+by it), a hardware decoder's queue in Firefox (3 + 1 by its pref, *source code*), and where Chromium's frames before the target
+leave its page counter (§4.1, open).
+
+**On the phone, the commands** (a cell for a card, not yet on one; ~5 min for 1 round, *derived* from the dry run's ~40 s an open
+on 4 cloud cores; the phone's decode not known):
+
+```bash
+cd lab/element && python3 clip.py $CLIPS
+adb forward tcp:9222 localabstract:chrome_devtools_remote && adb reverse tcp:8796 tcp:8796
+PORT=8796 NODE_PATH=$(npm root -g) node decodes.mjs $CLIPS $ROWS/element-decodes-phone 2 chromium --cdp http://127.0.0.1:9222
+PORT=8796 NODE_PATH=$(npm root -g) node decodes.mjs $CLIPS $ROWS/element-decodes-phone 1 chromium --cdp http://127.0.0.1:9222 --mutate
+python3 decodes_summary.py $ROWS/element-decodes-phone
+adb reverse --remove tcp:8796; adb forward --remove tcp:9222
+```
