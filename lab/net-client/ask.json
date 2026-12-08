@@ -1,1 +1,1 @@
-{"series": "usb_cine", "decoder": "htj2k", "arms": ["ts", "wasm", "ws"], "rounds": 3, "block": "t7-b6-H"}
+{"series": "dbts_b1-q8-g8", "decoder": "htj2k", "arms": ["ts", "wasm", "ws"], "rounds": 3, "check": "exact", "block": "exact-4434"}
