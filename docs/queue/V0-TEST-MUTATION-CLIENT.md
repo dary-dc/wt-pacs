@@ -1,8 +1,8 @@
 # V0-TEST-MUTATION-CLIENT
 
 state: started
-by: promo-V0-TEST-MUTATION-CLIENT
-heartbeat: 2026-12-07 23:43 UTC (run ended; scratch worktree removed)
+by: 89D3oIIT (resumed 2026-12-08 14:52 UTC; promo-V0-TEST-MUTATION-CLIENT before)
+heartbeat: 2026-12-08 14:52 UTC
 
 Scope: the tests origin/claude/release-v0 adds or changes in `client/` and `scripts/` over origin/main
 (release-v0 at the fetch of 23:40 UTC), mutated in a scratch worktree. Read-only on product code.
