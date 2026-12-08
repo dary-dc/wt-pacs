@@ -16,6 +16,11 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **Element playback in the product, designed** (US-ELEMENT-DESIGN, 2026-12-08, `claude/us-element-play` from `claude/release-v0`,
+  docs only, nothing built): [`../design/us-element-play.md`](../design/us-element-play.md). The element behind `?play=element`,
+  per series (an ultrasound pair's 8-bit 4:2:0 AV1 view whose sequence header the metadata carries); the downloader undecoded, the
+  fragments written and the `MediaSource` held in the view worker; the canvas over the video under E1 to E7. Owed:
+  US-ELEMENT-DESIGN-REVIEW, then US-ELEMENT-BUILD.
 * **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
   [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
   paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no

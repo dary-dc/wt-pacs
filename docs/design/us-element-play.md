@@ -1,0 +1,147 @@
+# Element playback in the product: how an ultrasound clip would play through the video element
+
+A design for review, nothing built. Written 2026-12-08 by the queue row US-ELEMENT-DESIGN, from the view API as it stands on
+`claude/release-v0` at `4c07d34da` (`client/view/`, `client/viewer/viewer.js`, `client/transport/`). Element playback is a
+**candidate** for the ultrasound clip's view, our path the incumbent (the owner, 2026-12-07); this page says how the candidate
+would sit in the product so that protocol C (`claude/us-element:docs/design/us-element.md` §7) can race the two in one
+harness. Every claim is labelled **source** (quoted), **read** (from the code at that commit), **derived** or **theory**.
+Its companions, both on `claude/us-element` at `9bd60e329` and not yet on this branch: `docs/design/us-element.md` (what each
+path gives and loses, the standards, the protocols) and `docs/design/us-element-exact.md` (the exact frame on the element: the
+rules E1 to E7 used below). Below they are `us-element.md` and `us-element-exact.md`.
+
+## 1. What it is, in one picture
+
+Today (**read**): the downloader decodes, the view worker holds decoded frames in its window and paints them on its own clock,
+and the page only sends intents.
+
+```text
+                  page (viewer.js, view.js)         view worker (view-worker.js)               downloader (worker)
+today             intents ─────────────────────────▶ controller ─ store (decoded) ─ painter ─▶ <canvas>
+                                                       ▲ decoded frames ◀────────────────────── decode ◀─ wire
+
+with the element  <video> ◀── srcObject handle ───── MediaSource ◀─ fragments ◀─ fMP4 writer ◀─ coded frames ◀─ wire
+                  <canvas> over it ◀────────────────── painter ◀─ the exact frame (HTJ2K, checked) ◀─ exact downloader
+                  the video's events and frame        ▲
+                  callbacks ── canvas intents ───────┘
+```
+
+**Who owns what with the element selected.** The engine owns the decode, the conversion to RGB, the clock and the drawing of the
+playing clip. The downloader owns the bytes, as today, but hands them over coded. The view worker owns the fragmenting, the
+`MediaSource`, the exact frame and the canvas's paint. The page owns the `<video>` (it must: a worker has no DOM), reads its
+events and frame callbacks, and decides when the canvas shows or hides, by rules E1 to E7.
+
+**In plain words.** Today we decode every frame ourselves and paint it; with the element, the browser's own video player decodes
+and draws the playing clip, which can reach the phone's video chip with no copy through our code. What we give up is seeing the
+frames: the player never hands them back, so we cannot check them, nor apply window and level at full depth while it plays. So
+whenever the clip stands still, a canvas of ours covers the video, and that canvas is where the exact frame and every check live.
+
+## 2. How each part would work
+
+### 2.1 The switch, per series
+
+`?play=element` on the page asks for it; off by default. (`?view=` is taken: any value but `worker` is refused, **read**,
+`viewer.js`.) It is honoured only for a series that qualifies, decided once, before the downloader starts, from the metadata:
+
+* the series is an optimal-quality pair's view (`meta.lossy`), coded AV1, ultrasound;
+* its sequence header (below) says 8-bit 4:2:0, the form the element plays (the ingest's default `--grey8 400` does not
+  qualify: the phone's chip refused 4:0:0, **measured**, `us-element.md` §2);
+* `MediaSource.isTypeSupported` accepts the `av01` codec string built from that header;
+* `MediaSource.canConstructInDedicatedWorker` is true: "This attribute enables main thread and dedicated worker feature
+  detection of support for creating and using a MediaSource object in a dedicated worker" (**source**, MSE,
+  https://w3c.github.io/media-source/ §3.6, opened 2026-12-08).
+
+A series that does not qualify runs the incumbent, and the status line says why (`element not used: <reason>`). There is no
+fall-back during a session: a decided path stays (§4, *Open*).
+
+**The sequence header comes with the metadata** (form M of `docs/video-containers/evidence/fmp4-wt.md` §4, on
+`claude/us-element` at `9bd60e329`, recommended there: the init segment appended before the first frame, under 8 ms sooner on the LTE form,
+headless). Without it the switch could not be decided before the first frame, because the downloader's mode (decode or not) is
+chosen at its start (**read**, `consumer.js` `refuseUnstartable`, `downloader.js` `inHand`). So the ingest writes the series'
+13-byte sequence header into the view's metadata (one field, the envelopes untouched: no wire change). A view without the field
+never qualifies.
+
+### 2.2 The frames: downloader to `MediaSource`
+
+* **The downloader runs undecoded** for the view series: `decode: false` already exists and hands each frame over as its coded
+  bytes with `decoded: false`, and starts no decoder (**read**, `downloader.js` `inHand`, `start`'s decoder count). Nothing new
+  in the downloader.
+* **The want is the whole clip, in order, in whole groups**: no memory window, because the view worker holds no decoded view
+  frame; the coded clip sits in the `SourceBuffer` (the three clips are 4.7 to 6.2 MiB decoded, far less coded: **derived**).
+* **The fMP4 writer** moves from `lab/element/fmp4/fmp4.js` (on `claude/us-element` at `9bd60e329`; 92 lines, using the client's own sequence-header parser) into
+  `client/decode/`: an init segment from the header, with a full-range `colr` box when the stream is full range (the ingest's
+  4:2:0 grey is: **read**, `ingest.py` `XCOLORRANGE=FULL`; Chromium plays it right only so, `us-element.md` §2), then one
+  `moof` + `mdat` a frame, timed at the clip's frame period so `playbackRate` stays 1.
+* **Append order.** A group is appended only whole and in decode order, its key frame first; groups in any order, each fragment
+  placed by its own `tfdt`. MSE drops what does not start at a key frame after a gap: "If the coded frame is not a random access
+  point, then drop the coded frame" (**source**, MSE, the coded frame processing). Out-of-order arrivals wait in the view worker
+  until their group is whole (coded bytes, a group at most).
+* **`MediaSource` in the view worker**, its `handle` posted to the page, which sets it as the video's `srcObject` (**source**,
+  `us-element.md` §3: "a handle useful for attachment of a dedicated worker MediaSource object to an HTMLMediaElement via
+  srcObject"). The coded frames then never reach the page, as decoded ones never do today.
+
+### 2.3 The page: the video, the canvas, the clock
+
+* **The video** sits in the view's box under the canvas: `playsinline`, `disablePictureInPicture`, `loop`, `muted`, no
+  `controls`, never the full-screen element (E5). Its pose (fit, zoom, pan, rotation, flips) is a CSS transform computed from
+  the same pose the painter uses, so the paused canvas and the playing video line up (**theory**: the build compares the paused
+  video's picture with the canvas's, pixel for pixel, at each pose).
+* **The canvas** over the video is the view worker's, as today, opaque (`alpha: false`), shown and hidden by the page. It is drawn before it
+  is shown, always (E2's reveal order): the page asks the worker to draw and shows it on the reply.
+* **What the canvas holds**: the frame under the hand, as the exact frame once checked, else the paused video's own picture,
+  taken as a `VideoFrame` from the video in its frame callback and transferred to the worker (E2). So the painter learns one new
+  input, a `VideoFrame` uploaded by WebGL2 `texSubImage2D` and closed after the draw (**source**, `us-element-exact.md` E2).
+* **The clock is the video's.** `View.play` and `View.pause` play and pause the video; the cine's period is written into the
+  fragments. The slice counter while playing follows the frame callbacks' `mediaTime`, best effort (wrong while playing by up to
+  a frame, **measured** headless, `us-element-exact.md` E3: so it labels nothing).
+* **The exact frame on request** is today's (`showExact`, the exact downloader, the digest), painted on the canvas, under E1 to E7:
+  the claim is made only while paused, on a frame the page seeked to; a play hides the canvas; every pause or seek the page did not
+  start (the clip's end, a media key, the context menu) and the page's own load are settled like a press. The seven rules are
+  `us-element-exact.md` §3, taken whole; this design adds none and drops none.
+
+### 2.4 What the reader loses, and how the page says so
+
+| | incumbent | element, paused (the canvas up) | element, playing |
+| --- | --- | --- | --- |
+| window and level, invert | full depth, ours | ours, on the canvas: 8 bits of the converted picture, or the exact frame at full depth | none: the clip as coded |
+| the check of what is painted | the view's digest, every frame | the exact frame's digest; the view's picture unchecked | none |
+| the label | *AV1 view* / *✓ Lossless* | *AV1 view* / *✓ Lossless* | *AV1 video · not checked* (and *· window at pause* if a window is set) |
+| the status line's counts | exact, not exact, no digest | the view's frames counted as *no digest*, its route `element` | the same |
+
+A window set while playing is applied at the next pause, on the canvas; the video itself is not filtered (a CSS filter is linear
+only and works in sRGB, `us-element.md` §2: not the DICOM window).
+
+## 3. What it adds, what it would remove, what the switch costs
+
+**Adds** (**theory**, counted from the parts above): the fMP4 writer moved in (about 90 lines); the view worker's element module
+(the undecoded want, the group buffer, the `MediaSource`, the canvas's draw: about 150); the page's element half (the video, its
+events and callbacks, E1 to E7's record of what the canvas holds: about 200, the largest and the one to test hardest); the
+painter's `VideoFrame` input (about 30); one metadata field in the ingest. Tests: E1 to E7 each with a mutant, the append order,
+the switch off.
+
+**With the switch off nothing changes**: the element's modules are imported only when the switch selects them, the view
+worker's `start` branches once, and the incumbent's controller, store, clock and painter run as they do today. The review's
+check: the gate and the viewer check byte for byte on the incumbent, the element's modules absent from the page's loaded scripts.
+
+**What it would remove if it won**: at run time, for an ultrasound clip, our view decode, the window's decoded frames (up to
+256 MiB) and the copies a frame. **In code, nothing**: DBT keeps the incumbent whole (`docs/lines/codecs.md` 2026-11-10, held for
+DBT by Amendment 22), so every part the element bypasses stays. If it won, the ultrasound arm of WebCodecs `prefer-hardware`
+painted by us (W, `us-element-exact.md` §5) would not be built.
+
+**The switch's cost**, named: a second picture path on the page with its own state (E1 to E7), the largest single piece of page
+logic after the viewer; the fragments' writer to keep true against MSE's rules; a metadata field; and, for the reader, window and
+level and the frame check only while paused.
+
+## 4. Open
+
+| question | options | what theory predicts | what decides it | evidence so far |
+| --- | --- | --- | --- | --- |
+| where the `MediaSource` lives | (a) the view worker, as above; (b) the page | (a) keeps coded frames off the page and the controller whole; (b) reaches engines without MSE in workers | which engines report `canConstructInDedicatedWorker` (Chrome on the phone first) | none read here |
+| a failure while playing (`video.error`, an append refused) | (a) the view fails with its reason, the reader reloads without the switch; (b) fall back to the incumbent mid-session | (a) is simplest; (b) needs both paths live at once | how often the phone round sees one | none |
+| a check of the paused picture | (a) none, as above; (b) read the paused `VideoFrame`'s planes and compare their grey with the view's digest | (b) only if the engine's frame keeps the decoded planes, unread | the element probe | none |
+| the grey form the element plays | 8-bit limited; full with a description; 4:0:0 with `colr`; 10-bit limited (the owner's, open since 2026-12-07) | `us-element.md` §2 | the owner | headless rows only |
+| the sequence header in the metadata | M (above); the first frame's (no metadata change, the switch decided late) | M: the init before frame 0, under 8 ms sooner on LTE | the ingest's change reviewed | `fmp4-wt.md` §4, headless, one clip |
+
+## 5. Decided
+
+Nothing: a design for review. What it rests on: the owner's acceptance of the element as a candidate (2026-12-05, 2026-12-07,
+Amendment 22), E1 to E7 (`us-element-exact.md`, reviewed), and form M (`fmp4-wt.md` §4, provisional).
