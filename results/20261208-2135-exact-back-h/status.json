@@ -1,0 +1,8 @@
+{
+ "exit": 0,
+ "started": "2026-12-08T21:36:43Z",
+ "ended": "2026-12-08T21:37:00Z",
+ "commit": "a710fb88288db71741fd988738eac465f002c159",
+ "script": "deploy.sh",
+ "timed_out": false
+}
