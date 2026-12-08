@@ -57,6 +57,8 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 | One endpoint on the multi-thread runtime; per-core endpoints parked (they drop rebinds) | 2026-09 | measured | [`transport-conclusions.md`](transport-conclusions.md) §6 |
 | Raw QUIC (`wt-pacs/1`) for the native client, beside WebTransport on the same endpoint | 2026-10-26 | the owner | [`../native/quic.md`](../native/quic.md) §5; [`../client/evidence/native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md) (a tie) |
 | A WebSocket carrying the same bytes, built, off by default; no TCP for the fill unless proven | 2026-10-02; 2026-11-11 | the owner | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback; [`../client/design.md`](../client/design.md) §Decided |
+| The default origin rule kept; DNS rebinding under a hash-pinned certificate documented, not fixed: it needs a private-network server and the visitor's yes to Chromium's prompts, and a study's access control would close it | 2026-12-08 | proposed for V0, the owner informed | [`evidence/origin-rebinding.md`](evidence/origin-rebinding.md) (theory) |
+| The per-address bound keyed on the socket's address; a forward that rewrites it (rootless podman, UDP) documented with its two ways out, nothing built | 2026-12-08 | proposed for V0, the owner informed | [`evidence/admission.md`](evidence/admission.md) §2026-12-08 (sources, not run) |
 
 ## Open
 

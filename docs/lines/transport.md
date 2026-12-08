@@ -83,6 +83,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **Two front-door limits, decided for V0 (2026-12-08, `claude/v0-front-door-leaks`; reviewed, its WebSocket column corrected, `claude/work-ledger:docs/queue/V0-FRONT-DOOR-LEAKS-REVIEW.md`):** DNS rebinding past
+  the default origin rule under a hash-pinned certificate, and rootless podman's UDP forward making every reader one
+  address; both documented, nothing built ([`../transport/design.md`](../transport/design.md) §Decided, the two 12-08 rows).
 * **A lab host for real links** (2026-12-07, `claude/lab-host` from `claude/release-v0`, built 2026-12-08, nothing
   deployed): [`../design/lab-host.md`](../design/lab-host.md), a pull runner on the owner's small VM (jobs on a wt-pacs
   branch read anonymously, results pushed to another branch of wt-pacs, no inbound control port), images built on
