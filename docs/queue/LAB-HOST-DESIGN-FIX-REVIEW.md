@@ -2,7 +2,7 @@ state: done
 started: 2026-12-07 23:59 UTC
 heartbeat: 2026-12-08 00:04 UTC
 by: odYsG2St
-outputs: this file (findings); claude/lab-host (docs/lines/transport.md, the review noted); nothing appended to the queue (no blocker); nothing built
+outputs: this file (findings); claude/lab-host 93896d97a (docs/lines/transport.md, the review noted); nothing appended to the queue (no blocker); nothing built
 ## Resume
 Done 2026-12-08 00:04 UTC. Reviewed claude/lab-host at 916f67c68 (docs/design/lab-host.md) against docs/queue/LAB-HOST-DESIGN-REVIEW.md.
 Next: LAB-HOST-BUILD (its needs now met), carrying m1 and n1-n5 below into the runner, the page and the setup block.
