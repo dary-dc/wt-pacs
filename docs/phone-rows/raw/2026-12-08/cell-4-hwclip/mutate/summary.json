@@ -1,0 +1,260 @@
+{
+ "env": {
+  "kind": "env",
+  "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+  "uaData": {
+   "brands": [
+    {
+     "brand": "Chromium",
+     "version": "158"
+    },
+    {
+     "brand": "Not.A/Brand",
+     "version": "24"
+    },
+    {
+     "brand": "Google Chrome",
+     "version": "158"
+    }
+   ],
+   "fullVersionList": [
+    {
+     "brand": "Chromium",
+     "version": "158.0.8127.107"
+    },
+    {
+     "brand": "Not.A/Brand",
+     "version": "24.0.0.0"
+    },
+    {
+     "brand": "Google Chrome",
+     "version": "158.0.8127.107"
+    }
+   ],
+   "mobile": true,
+   "model": "SM-S911B",
+   "platform": "Android",
+   "platformVersion": "16.0.0"
+  },
+  "cores": 8,
+  "mutate": "plane",
+  "hardwareArm": "prefer-hardware",
+  "readback": "own",
+  "rounds": 1,
+  "loops": 3,
+  "cell": "decode",
+  "seconds": 90,
+  "device": {
+   "model": "SM-S911B",
+   "chrome": [
+    "158.0.8127.107"
+   ]
+  }
+ },
+ "end": {
+  "kind": "end",
+  "wall": 1796753302685
+ },
+ "temperatures": [
+  33.6,
+  33.7
+ ],
+ "forms": {
+  "L": {
+   "rounds": 1,
+   "hardwareRounds": 1,
+   "counted": "hardware rounds",
+   "hardwareArm": {
+    "runs": 2,
+    "errors": 0,
+    "formats": [
+     "RGBA"
+    ],
+    "readbacks": [
+     "RGBA"
+    ],
+    "missing": 0,
+    "unread": 0,
+    "judged": 42,
+    "exact": 0,
+    "notJudged": 0,
+    "limitedRange": 0,
+    "keysAsExactness": true,
+    "chromaNotNeutral": 0,
+    "largestChromaStep": 0,
+    "late": 0,
+    "fedLate": 0,
+    "paced": 124,
+    "latePerClip": {
+     "uscine_crc1": 0
+    },
+    "firstDecodeMs": {
+     "median": 68.1,
+     "low": 64.3,
+     "high": 71.8,
+     "n": 2
+    },
+    "decodeMs": {
+     "median": 6.0,
+     "low": 3.4,
+     "high": 8.8,
+     "n": 40
+    },
+    "decoders": [
+     "c2.qti.av1.decoder",
+     "c2.qti.av1.decoder.low_latency",
+     "c2.qti.av1.decoder.secure"
+    ],
+    "colourSpaces": [
+     "{\"fullRange\": true, \"matrix\": \"bt709\", \"primaries\": \"bt709\", \"transfer\": \"bt709\"}"
+    ],
+    "referenceArms": [
+     "None"
+    ]
+   },
+   "software": {
+    "runs": 2,
+    "errors": 0,
+    "formats": [
+     "I420"
+    ],
+    "readbacks": [
+     "I420"
+    ],
+    "missing": 0,
+    "unread": 0,
+    "judged": 42,
+    "exact": 0,
+    "notJudged": 0,
+    "limitedRange": 0,
+    "keysAsExactness": true,
+    "chromaNotNeutral": 0,
+    "largestChromaStep": 0,
+    "late": 0,
+    "fedLate": 0,
+    "paced": 124,
+    "latePerClip": {
+     "uscine_crc1": 0
+    },
+    "firstDecodeMs": {
+     "median": 12.7,
+     "low": 12,
+     "high": 13.4,
+     "n": 2
+    },
+    "decodeMs": {
+     "median": 11.9,
+     "low": 6.4,
+     "high": 21.2,
+     "n": 40
+    },
+    "decoders": [],
+    "colourSpaces": [
+     "{\"fullRange\": true, \"matrix\": \"bt709\", \"primaries\": \"bt709\", \"transfer\": \"bt709\"}"
+    ],
+    "referenceArms": [
+     "None"
+    ]
+   },
+   "verdict": "not exact: 42 of 42 judged frames off (0 by the range expansion)"
+  },
+  "V": {
+   "rounds": 1,
+   "hardwareRounds": 1,
+   "counted": "hardware rounds",
+   "hardwareArm": {
+    "runs": 2,
+    "errors": 0,
+    "formats": [
+     "RGBA"
+    ],
+    "readbacks": [
+     "RGBA"
+    ],
+    "missing": 0,
+    "unread": 0,
+    "judged": 42,
+    "exact": 0,
+    "notJudged": 0,
+    "limitedRange": 0,
+    "keysAsExactness": true,
+    "chromaNotNeutral": 0,
+    "largestChromaStep": 0,
+    "late": 0,
+    "fedLate": 0,
+    "paced": 124,
+    "latePerClip": {
+     "uscine_crc1": 0
+    },
+    "firstDecodeMs": {
+     "median": 68.9,
+     "low": 62.5,
+     "high": 75.3,
+     "n": 2
+    },
+    "decodeMs": {
+     "median": 5.4,
+     "low": 3.4,
+     "high": 8.6,
+     "n": 40
+    },
+    "decoders": [
+     "c2.qti.av1.decoder",
+     "c2.qti.av1.decoder.low_latency",
+     "c2.qti.av1.decoder.secure"
+    ],
+    "colourSpaces": [
+     "{\"fullRange\": true, \"matrix\": \"bt709\", \"primaries\": \"bt709\", \"transfer\": \"bt709\"}"
+    ],
+    "referenceArms": [
+     "prefer-software"
+    ]
+   },
+   "software": {
+    "runs": 2,
+    "errors": 0,
+    "formats": [
+     "I420"
+    ],
+    "readbacks": [
+     "I420"
+    ],
+    "missing": 0,
+    "unread": 0,
+    "judged": 21,
+    "exact": 0,
+    "notJudged": 0,
+    "limitedRange": 0,
+    "keysAsExactness": true,
+    "chromaNotNeutral": 0,
+    "largestChromaStep": 0,
+    "late": 0,
+    "fedLate": 0,
+    "paced": 124,
+    "latePerClip": {
+     "uscine_crc1": 0
+    },
+    "firstDecodeMs": {
+     "median": 8.6,
+     "low": 8.1,
+     "high": 9.1,
+     "n": 2
+    },
+    "decodeMs": {
+     "median": 3.2,
+     "low": 0.7,
+     "high": 10.9,
+     "n": 40
+    },
+    "decoders": [],
+    "colourSpaces": [
+     "{\"fullRange\": true, \"matrix\": \"bt709\", \"primaries\": \"bt709\", \"transfer\": \"bt709\"}"
+    ],
+    "referenceArms": [
+     "prefer-software"
+    ]
+   },
+   "verdict": "not exact: 42 of 42 judged frames off (0 by the range expansion)"
+  }
+ }
+}
