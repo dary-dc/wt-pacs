@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-08 (PHONE-NEXT-VALUE, V0-SIMPLIFY-SEARCH-CLIENT, PHONE-CARD-COMPLETE, PHONE-CARD-COMPLETE-REVIEW), 2026-12-07 (§Candidates and discarded), 2026-12-04 (LIST-ON-SCREEN-FIX-2-REVIEW, FRAME-COPY-REVIEW, LIST-ON-SCREEN-FIX-2, LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-08 (PHONE-NEXT-VALUE-REVIEW, PHONE-NEXT-VALUE, V0-SIMPLIFY-SEARCH-CLIENT, PHONE-CARD-COMPLETE, PHONE-CARD-COMPLETE-REVIEW), 2026-12-07 (§Candidates and discarded), 2026-12-04 (LIST-ON-SCREEN-FIX-2-REVIEW, FRAME-COPY-REVIEW, LIST-ON-SCREEN-FIX-2, LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -17,8 +17,12 @@ on lossy wireless; bit-exact; fill and latency both count.
   PR 508 into `claude/paint-edge-row`) re-run blind, no blocker: cells, mutants and cost as claimed, SwiftShader only; the theory
   shown by probe (SwiftShader snaps vertices to 1/16 px; corners off that grid fail exact cells). The GPU run owed; the native
   painter has the same corners on the box (a row of its own if wanted).
+* 2026-12-08 (PHONE-NEXT-VALUE-REVIEW, `docs/queue/PHONE-NEXT-VALUE-REVIEW.md`): no blocker; sitting 3's commands match `sitting2.sh`
+  and `hwclip.py` at `fb73ee025`; E1 holds in the code, and `t=` on the arm URLs alone would not fix it (the page's own requests need
+  the cookie, *theory*): PHONE-KIT-FIX (a) or the cookie per block.
 * 2026-12-08 (PHONE-NEXT-VALUE, `docs/queue/PHONE-NEXT-VALUE.md`): every phone run left ranked by what a minute decides; the card's
-  sitting 3 laid out (cell 5 on `uscine_crc2` and `-3`, C1–C3 with the owner's Chrome flag). The energy cell cannot run as committed
+  sitting 3 laid out (cell 5 on `uscine_crc2` and `-3`; C1–C3 left out, the owner keeps the Chrome flag off; *corrected* 12-08 by
+  PHONE-NEXT-VALUE-REVIEW, *was* "C1–C3 with the owner's Chrome flag"). The energy cell cannot run as committed
   (its pages are refused after each force-stop and would read a tie): PHONE-KIT-FIX (a) or the cookie set per block first.
 * 2026-12-08 (PHONE-CARD-COMPLETE-REVIEW, `docs/queue/PHONE-CARD-COMPLETE-REVIEW.md`): the completed card re-run blind from a fresh
   clone (`docs/phone-rows/raw/card-review-2026-12-08/`): no blocker for sitting 2; six should-fix findings for the card's next
