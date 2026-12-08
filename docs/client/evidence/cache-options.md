@@ -520,6 +520,69 @@ Each item replaces or adds to the bullet it names; everything else above stands.
   CPU, charge and heat columns are reported (energy derived from charge and voltage), and they become a rule only in a later pre-registration if they show D
   ahead of C beyond their A/A on the phone.
 
+### 8.7 · The cloud run (2026-12-07 and 12-08, DECODED-STORE-ARMS; *measured*, it checks the arms and decides nothing)
+
+**What ran.** The arms of §8.6 as amended, built as lab edits the harness serves in place of four client files
+(`lab/decoded-store/`, nothing under `client/`), on the tip `claude/release-v0` `77ee2a51e`. Before the run: the arm's
+six tests pass on the tip's `FrameStore`, and its seven mutants all fail them (`mut.sh`, re-run 12-08). Commands:
+`lab/decoded-store/README.md`.
+
+**Fixtures and limits.** `dbts_b1-q8-g1` and `-q8-g8` (`scripts/demo-series.sh`), 50 frames of 2560 × 3328, the one
+large DBT volume; no ultrasound. The 4-vCPU cloud host (Intel Xeon 2.30 GHz), headless Chromium, software decode, the
+browser on cores 0–2 and the `LTE` relay on core 3. The host is CPU-bound during a refill. Its store reads hit a warm
+page cache (§7.3: about 3 ms off a cold read here), so D's reads are faster here than a phone's flash would give.
+One host, three rounds: nothing here is a verdict; rule (i)–(iv) is judged on the phone only.
+
+**Deviations from §8.6**, each recorded before the summary was read: 3 rounds, not 12; `STEADY_S=120`, not 600
+(movement 6 is 2 minutes, 14–15 passes); round 0 ran 12-07, rounds 1–2 on 12-08 on a fresh host, the same tip and
+fixtures; round 0's DW at G = 1 is lost to a harness fault (its reader worker, a worker's worker, was not routed by
+Playwright; fixed at `2c2f75129` by serving it from the tree, and DW ran in every later visit); the 12-07 run was
+stopped mid-round 1 at the owner's word, so its rows after round 0 are dropped and rounds 1–2 rerun whole.
+
+**Rounds kept by the A/A (0.10).** Rounds 0 and 1 at both G. Round 2 fails on movement 1 alone: at G = 1 the step to
+16 is C 164 ms against C′ 131; at G = 8 the step to 20 is C 597 against C′ 535. The table gives the medians of all
+three rounds (`summary.mjs`); the kept rounds alone move no row's order.
+
+| cell (ms unless named; median of rounds 0–2) | G | C | C′ | M | D1 | D3 | DW |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (5) fill: first picture | 1 | 1385 | 1441 | 1381 | 1403 | 1376 | 1440 |
+| (5) fill: the window full | 1 | 2428 | 2435 | 16114 | 2494 | 2461 | 2418 |
+| (4) reopen: first picture | 1 | 1430 | 1418 | 1350 | 773 | 769 | 1317 |
+| (4) reopen: the window full | 1 | 2119 | 2107 | 3757 | 1473 | 1178 | 1623 |
+| (1) one step back to 16, rule (i)'s wait | 1 | 160 | 152 | 22 | 55 | 71 | 63 |
+| (3) fast scroll back, stalled | 1 | 0 | 0 | 0 | 1936 | 1204 | 0 |
+| (6) decodes / store reads | 1 | 505 / 0 | 505 / 0 | 0 / 0 | 0 / 505 | 0 / 505 | 0 / 540 |
+| (6) renderer CPU s | 1 | 71 | 73 | 11 | 23 | 23 | 23 |
+| (6) stalled | 1 | 180 | 276 | 0 | 2209 | 622 | 69 |
+| renderer resident MiB, end of (6) | 1 | 668 | 659 | 1204 | 616 | 630 | 604 |
+| (5) fill: the window full | 8 | 2572 | 2563 | 15361 | 2522 | 2554 | 2621 |
+| (4) reopen: first picture | 8 | 1533 | 1547 | 1725 | 763 | 768 | 1349 |
+| (4) reopen: the window full | 8 | 2131 | 2174 | 3458 | 1347 | 1165 | 1666 |
+| (1) one step back to 16 (key), rule (i)'s wait | 8 | 148 | 151 | 23 | 48 | 70 | 68 |
+| (1) one step back to 20 (group position 4), raw / rule (i) | 8 | 590 / 168 | 535 / 161 | 20 / 20 | 54 / 54 | 68 / 68 | 69 / 69 |
+| (3) fast scroll back, stalled | 8 | 0 | 0 | 0 | 1751 | 578 | 0 |
+| (6) decodes / store reads | 8 | 528 / 0 | 528 / 0 | 0 / 0 | 0 / 526 | 0 / 492 | 0 / 492 |
+| (6) renderer CPU s | 8 | 76 | 76 | 12 | 23 | 21 | 22 |
+| (6) stalled | 8 | 555 | 481 | 0 | 2053 | 679 | 67 |
+| renderer resident MiB, end of (6) | 8 | 956 | 912 | 1419 | 861 | 842 | 858 |
+
+Movement 2 (the reading-pace pass back) stalled 0 ms in every arm and both G. D let go no frame unwritten, wrote
+852 MB a visit (the 50 view frames), and its writer was busy 4–5 % of the visit. The GPU process's CPU is 87–91 s in
+every arm of movement 6. Raw rows: `lab/decoded-store/rows/cloud-2026-12-07.jsonl` (its first 12 rows, round 0) and
+`cloud-2026-12-07-b.jsonl` (rounds 1–2), their logs, and `cloud-2026-12-07-summary.txt`.
+
+**What it shows about the arms (scope: this host, this volume, three rounds).** The arms work: every arm ran every
+movement in both G after the routing fix, the A/A held in two rounds of three, and the counters the rule needs (the
+wait less its queue and decode excess, decodes in flight, frames let go unwritten) are recorded. As §8.6 predicted,
+M does no decode or read in movement 6 and costs a fill six times longer and 460–540 MiB more renderer memory here (the series
+whole at 1 GiB); D1 and D3 cut a reopen's first picture by about half (DW by under a tenth) (reads of a warm page cache, the cloud's best case)
+and the steady state's renderer CPU by about two thirds; one reader at a time (D1) stalls a fast scroll back by 1.8–1.9 s
+where C stalls none, D3 by 0.6–1.2 s, and DW not at all. The rule is not applied: it is the phone's.
+
+**The phone.** `lab/decoded-store/README.md` §The phone holds the commands and the time: as registered, about 28 h of
+the phone; movements 1–5 alone about 3.6 h. Which part a sitting carries is the run card's choice, by a dated
+amendment to §8.6 before any phone row; the adb paths have run nowhere.
+
 ## Sources
 
 Fetched 2026-11-14 at the commits below; nothing fetched is committed. Quotes are verbatim, markup stripped.
