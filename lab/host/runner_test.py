@@ -22,7 +22,8 @@ ENV = {
     "LAB_KERNEL_FLAVOUR": "excloud",
     "LAB_SRC": "/nowhere",
 }
-MACHINE = {"vm-1vcpu-plan": "<host>", "10.0.0.5": "<addr>", "172.17.0.1": "<addr>", "c.example-dc.internal": "<host>"}
+MACHINE = {"vm-1vcpu-plan": "<host>", "10.0.0.5": "<addr>", "172.17.0.1": "<addr>", "2001:db8::5": "<addr>",
+           "c.example-dc.internal": "<host>"}
 HIDDEN = runner.hidden_values(ENV, MACHINE)
 GOOD = {"commit": "a" * 40, "script": "kernel.sh", "args": ["x=1", "a/b:c.d-e_f"], "timeout_s": 900}
 
@@ -52,6 +53,15 @@ def test_every_host_value_is_replaced_whatever_its_case_and_an_address_only_whol
 
 def test_the_name_s_parent_domain_is_hidden_as_a_wildcard_certificate_names_it():
     assert runner.scrub("subject: *.example-owner.net", HIDDEN) == "subject: *.<name>"
+
+
+def test_an_address_as_reverse_dns_names_spell_it_dashed_or_reversed_is_replaced_and_refused_by_the_second_pass():
+    """`dig -x`, `getent hosts`, `traceroute` and `ss -r` print these forms; the dotted rules match none of them."""
+    v6 = "5.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa"
+    line = f"ip-8-8-4-4.pool 10-0-0-5.internal 4.4.8.8.IN-ADDR.ARPA 5.0.0.10.in-addr.arpa {v6}"
+    assert runner.scrub(line, HIDDEN) == "ip-<addr>.pool <addr>.internal <addr> <addr> <addr>", runner.scrub(line, HIDDEN)
+    for text in ["dashed=ip-8-8-4-4.provider-pool", "ptr 5.0.0.10.in-addr.arpa", v6.upper()]:
+        assert runner.leak(text, HIDDEN) == "a host value (<addr>)", (text, runner.leak(text, HIDDEN))
 
 
 def test_the_second_pass_refuses_what_the_first_does_not_replace():
