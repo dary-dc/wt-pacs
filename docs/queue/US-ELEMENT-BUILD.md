@@ -2,12 +2,12 @@
 
 state: started
 started: 2026-12-08 21:46 UTC
-heartbeat: 2026-12-08 21:46 UTC
+heartbeat: 2026-12-08 21:50 UTC
 by: uPWJZ6gp
-outputs: claude/us-element-play (pending)
+outputs: claude/us-element-play (in progress)
 
 ## Resume
-Claimed 21:55. Plan, each step pushed to claude/us-element-play (from 56d5d12ec, on release-v0 4c07d34da):
+Claimed 21:55. Done: step 2 (0410f3867, lossy_test not yet run: ingest/tools.sh building), step 1 (fmp4, pushed). Plan, each step pushed to claude/us-element-play (from 56d5d12ec, on release-v0 4c07d34da):
 1. client/decode/fmp4.js: lab/element/fmp4/fmp4.js moved in, a full-range colr box; tests mutated.
 2. ingest: the series' sequence header in the view's metadata (one field); its test.
 3. view worker: the element module (undecoded want, whole groups in decode order, MediaSource in the worker, handle to the page).
