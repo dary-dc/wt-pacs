@@ -1,0 +1,3 @@
+prefer-hardware: c2.qti.av1.decoder in 96 runs
+prefer-software: c2.qti.av1.decoder in 52 runs, none in 44 runs
+8738 log lines name an AV1 decoder; 192 runs

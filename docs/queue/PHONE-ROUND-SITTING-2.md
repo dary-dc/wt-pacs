@@ -1,6 +1,6 @@
 State: running
 started: 2026-12-08T18:50Z
-heartbeat: 2026-12-08T20:52Z
+heartbeat: 2026-12-08T21:10Z
 outputs: rows in the local round folder ~/phone-round-2026-12/rows; copied per cell to claude/work-ledger:docs/phone-rows/raw/2026-12-08/sitting-2/
 ## Resume
 Sitting 2 of Amendment 27: `docs/phone-rows/run-card-2026-12.md` as PHONE-CARD-COMPLETE (`09bcc4cc5`) and its review (no blocker)
@@ -8,7 +8,7 @@ left it, §The sittings' sitting 2: **b** cell 5 on `uscine_crc1` with the softw
 **e** GPU; **f** C3 only if 15 min are left. Data only: no decision, no row's state changed here. The kit's two defects
 (PHONE-KIT-FIX) are worked around as in sitting 1 (`docs/phone-rows/raw/2026-12-08/tools/`), not fixed here.
 
-**Where it stands**: c done (5, P, F, M); adb to Wi-Fi, then the owner unplugs for 2 at G 8.
+**Where it stands**: d done (2 at G 8); the rest, then the owner plugs the phone in for GPU.
 
 ## Setup
 
@@ -52,3 +52,5 @@ left it, §The sittings' sitting 2: **b** cell 5 on `uscine_crc1` with the softw
 | c, M (first start) | 19:54:53 | 19:55:12 | `fb73ee025` | `sitting-2/void-M-1955/` | 38.6 / — | | **yes**: stopped during its idle check, before any counted round: the phone at 38.6 °C, the card's heat rule (≥ 38 °C decodes slower) against 30 min of CPU readings; restarted whole once ≤ 33 °C. The card has no rest between F and M; this one is added for the heat |
 | c, M (second start) | 20:10:06 | 20:20:00 | `fb73ee025` | `sitting-2/void-M-2010/` (idle rows, the device log, a screenshot) | 33.0 / 32.1 | load 0.52 | **yes**: the idle check's page opened behind a tab restored from the void start at 19:55 (Chrome brings back the last active tab after a force-stop, and an unloaded restored tab is no DevTools target, so the harness could not close it); the hidden page never posted its end; the stall watcher stopped at 20:17:28 (no growth for 420 s). Fixed: both round tabs closed while loaded, Chrome restarted on `about:blank` with one tab (screenshot), then M again |
 | c, M: 90 s of looping, E, W and S | 20:20:47 | 20:50:23 | `fb73ee025` | `sitting-2/cell-M/` (`idle/`, `run/`; `run.log`, session) | 32.1 / 33.3 | load 0.67; charger, DND; Chrome one tab | no: the idle check PASS (the renderer's CPU of an attached, never-played clip below a playing run's, every round; no page error); then 3 rounds, 72 rows at 32.5–33.4 °C, PASS every run ran, PASS the page reported every open |
+| d, the switch | 20:50:23 | 20:56:58 | | | 33.3 / 31.5 | | adb to Wi-Fi (`adb tcpip 5555`, `adb connect 192.168.1.2:5555`, a 1 s link loss while adbd restarted); the owner unplugged at 20:51:48 (notified 20:51); 5 min idle on battery |
+| d, 2 at G 8 (`hwdbt.html?rounds=8&g=8`) | 20:57:06 | 21:07:15 | `bff4f67a0` | `sitting-2/cell-2-g8/` (rows, session, the device log streamed, `hwdbt_log.py`'s output) | 31.5 / 34.8 | load 0.66; on battery, adb over Wi-Fi, 5 min idle | no: 8 of 8 rounds, summary, no error row; 416 runs a round, every one on the G 8 units (`full G 8`, `crop G 8`), hardware `RGBA`; units 153 MB (G 1 and G 8) served 200. The device log: hardware `c2.qti.av1.decoder` in 96 of 96 runs; software none in 44 and the hardware name in 52, read by hand: every line is the previous hardware run's teardown (`Releasing`, `state->set(RELEASING/RELEASED)`, `Deleting component`, `Deallocated component`, `destructing`, buffers discarded, `setting surface generation`), 0.000–0.172 s after the run's start, as at G 1. The card's G 8 over G 1 reading is by hand against sitting 1's cell 2 rows, not done here |
