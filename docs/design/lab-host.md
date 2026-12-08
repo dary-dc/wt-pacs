@@ -195,19 +195,22 @@ FLAVOUR=$(uname -r | cut -d- -f3-); [ "$FLAVOUR" = generic ] && FLAVOUR=
 export DEBIAN_FRONTEND=noninteractive
 apt-get update && apt-get install -y iptables-persistent git certbot python3 ethtool openssh-client
 
-# 2. the host firewall, saved before Docker exists: Docker writes its own rules at each start, and they are never saved
-cat > /etc/iptables/rules.v4 <<'EOF'
-*filter
-:INPUT DROP [0:0]
+# 2. the host firewall, saved before Docker exists: Docker writes its own rules at each start, and they are never saved.
+#    INPUT and FORWARD are ours; every other chain and table the image ships is kept, its file saved first as rules.v4.image
+R=/etc/iptables/rules.v4
+[ -e "$R.image" ] || { if [ -e "$R" ]; then cp "$R" "$R.image"; else : > "$R.image"; fi; }
+OURS=':INPUT DROP [0:0]
 :FORWARD ACCEPT [0:0]
-:OUTPUT ACCEPT [0:0]
 -A INPUT -i lo -j ACCEPT
 -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 -A INPUT -p tcp -m multiport --dports 22,80,443,4433,4434 -j ACCEPT
--A INPUT -p udp -m multiport --dports 4433,4434 -j ACCEPT
-COMMIT
-EOF
-iptables-restore < /etc/iptables/rules.v4        # loaded at each boot before Docker; never `netfilter-persistent save` again
+-A INPUT -p udp -m multiport --dports 4433,4434 -j ACCEPT'
+awk -v ours="$OURS" '/^\*filter/ { f = 1; seen = 1 }
+  f && /^(:|-A )(INPUT|FORWARD) / { next }
+  f && /^COMMIT/ { print ours; f = 0 }
+  { print }
+  END { if (!seen) print "*filter\n" ours "\nCOMMIT" }' "$R.image" > "$R"
+iptables-restore < "$R"                          # loaded at each boot before Docker; never `netfilter-persistent save` again
 
 # 3. Docker, and the runner's user (the docker group is root on this host, §4)
 apt-get install -y docker.io docker-compose-v2
@@ -266,7 +269,7 @@ install -m 0644 /var/lib/wt-pacs-lab/runner/lab/host/wt-pacs-lab.service /etc/sy
 systemctl daemon-reload && systemctl enable --now wt-pacs-lab
 ```
 
-Each step is **theory** until a fresh host runs it; the runner itself is tested against local repositories (§8). The renewal hook runs as root from a file `labrun`
+A provider's image can ship its own chains, as the host's did: an `OUTPUT` chain for the provider's link-local services, boot-volume iSCSI among them, whose removal can cut the instance off from its boot volume; step 2 replaced the file whole until 2026-12-08 (§9). Step 2 is dry-run in a network namespace on a file with such a chain, on a stock Ubuntu file and on none (`claude/work-ledger:docs/queue/LAB-HOST-SETUP-KEEP-CHAINS.md`). Each step is **theory** until a fresh host runs it; the runner itself is tested against local repositories (§8). The renewal hook runs as root from a file `labrun`
 can write, which gives `labrun` nothing it lacks (the docker group). Published container ports bypass `INPUT` ("traffic to
 and from that container gets diverted before it goes through the ufw firewall settings"; the same holds for plain `INPUT`
 rules, **theory**), which is why only the transport, on the host network, relies on it, and the page's 443 is published on
@@ -313,3 +316,4 @@ the setup runs. Open: whether 1 GB runs the two servers with the release's serie
 | The second pass's IPv4 rule, a list of private and documentation ranges (§3) | `is_global`, which also passes `0.0.0.0`, `169.254/16` and `100.64/10`, and reads no version string as an address (the fix's review, n3). |
 | `read -rs TOKEN` in a pasted block (§6) | `read -rsp`, the block run as a file (the fix's review, m1). |
 | A fine-grained token on a second repository, `wt-pacs-lab`, alone; results on its default branch; "whoever holds the host cannot write wt-pacs at all" (§1, §2, §4, §6) | A write deploy key on wt-pacs born on the host, results on wt-pacs's `lab-host/results` (the owner, 2026-12-08 15:10 UTC). The token's steps, file and check are gone; the key reaches every branch of wt-pacs no ruleset protects (§4). |
+| Step 2 writes `rules.v4` whole (§6) | It keeps every chain and table the image ships, replacing `INPUT` and `FORWARD` alone, and saves the image's file first as `rules.v4.image`: the first host's image had an outbound chain for its provider's link-local services, which the whole file would have removed (`claude/work-ledger:docs/queue/VM-SETUP.md`, 2026-12-08). |
