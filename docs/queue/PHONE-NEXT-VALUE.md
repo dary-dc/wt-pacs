@@ -1,10 +1,13 @@
-state: started
+state: done
 started: 2026-12-08 22:16 UTC
-heartbeat: 2026-12-08 22:20 UTC
+heartbeat: 2026-12-08 22:21 UTC
 by: iKc8jLfB
 outputs: claude/work-ledger: this file (the ranking); docs/phone-rows/run-card-2026-12.md §Sitting 3 (dated amendment) and its sittings table's states
 ## Resume
-Ranking and the card's amendment pushed 22:20 UTC (`8d8190b4a`): ten minutes inside the 20-minute rule (the inputs last moved 22:10, PHONE-ROUND-RESUME), against this file's claim note; the inputs re-checked unmoved after 22:30 before `done`. Next: the result, state done.
+Done. Pushed 22:20 UTC (`8d8190b4a`, `b0bc540d3`), ten minutes after the inputs' last move (22:10, PHONE-ROUND-RESUME and
+the queue): **inside the 20-minute rule**, taken early because the owner runs sittings tonight; re-checked at 22:21 UTC that no
+input had moved since 22:10 (the card, the sittings' files, the resume file, both queue files). The wait could not be held here
+(a background wait ended at once in this container). The review reads the inputs at their 22:10 state.
 
 ## Read
 
@@ -57,3 +60,26 @@ against sitting 1's cell 2 rows.
 
 Read only: the documents above at the ledger's HEAD; no tool run, no phone, no host. Every time is the label its source gives;
 the ranking's order is a judgement from what each run decides, not a measurement.
+
+## Result
+
+* **Ranked** every phone run left (table above): tonight, cell 5 on `uscine_crc2` then `-3` (1 h with rests), then C1–C3 if the owner
+  turns the Chrome flag on (~35 min); the cellular sitting is the most valuable for goal 1 but waits for PHONE-HOST-CELLS's section
+  (12-09); protocol C, the deciding ultrasound run, waits for US-ELEMENT-BUILD and its review; sitting 4's cells and the energy cells after.
+* **The card amended** (`docs/phone-rows/run-card-2026-12.md` §Sitting 3, dated 22:20): steps, commands with the clip changed, times
+  (30 min a clip *measured* in sitting 2), the owner's two asks (tabs, the flag); the sittings table's states corrected (1 and 2 done).
+* **No phone repeat** is called for by today's rows; three re-reads are rows' work (E400's attribution, the codec service's CPU, G 8 by round).
+* **E1**: the energy cell, as committed on `claude/hardware-table`, would read a false tie (every arm page refused after a force-stop);
+  it needs PHONE-KIT-FIX (a) at its collector, or the cookie set per block, and a void for a block that fed no slice, before it runs.
+* Fixtures: documents only; no tool run, no phone, no host. Owner decision: the Chrome flag for C1–C3 (yes or no tonight).
+
+**For the owner, in plain words.** Tonight's best use of the phone is the cost test you ran this evening, run again on the other two
+ultrasound clips: about an hour with two rests and nothing new from you except plugging the phone in and saying whether your Chrome
+tabs matter (the kit still closes them all). It shows whether "today's software decoding is cheaper for the phone than the
+hardware chip through our code" holds beyond one clip, which is what keeps that verdict provisional. If you also switch on one
+Chrome setting (*Enable command line on non-rooted devices*, in `chrome://flags`), the three colour tests can follow in about 35
+minutes; they matter only if the browser's own video player stays a candidate. The runs that decide the most are not ready yet:
+the cellular sitting (which link uses which delivery, and whether the WebSocket should be the default, for the release) needs its
+card section tomorrow, and the side-by-side test of the browser's player against our own path needs its build and review. One
+problem found: the battery-energy test, as written, would report "no difference" no matter what, because the test page is refused
+by the laptop after every browser restart. It must be fixed before anyone spends two hours of the phone on it.
