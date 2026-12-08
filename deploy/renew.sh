@@ -15,8 +15,13 @@ src=${1:-${RENEWED_LINEAGE:?a directory holding fullchain.pem and privkey.pem}}
 tls=$(sed -n 's/^TLS_DIR=//p' deploy/.env)
 [ -n "$tls" ] || { echo "deploy/.env names no TLS_DIR" >&2; exit 1; }
 umask 077
-install -m 0644 "$src/fullchain.pem" "$tls/.cert.pem" && mv -f "$tls/.cert.pem" "$tls/cert.pem"
-install -m 0600 "$src/privkey.pem" "$tls/.key.pem" && chown 10001 "$tls/.key.pem" && mv -f "$tls/.key.pem" "$tls/key.pem"
+# One command a line: set -e ignores a failure inside an && list, and both files are ready before either moves.
+install -m 0644 "$src/fullchain.pem" "$tls/.cert.pem"
+install -m 0600 "$src/privkey.pem" "$tls/.key.pem"
+chown 10001 "$tls/.key.pem"
+mv -f "$tls/.cert.pem" "$tls/cert.pem"
+mv -f "$tls/.key.pem" "$tls/key.pem"
 D="docker compose -f deploy/compose.yml -f deploy/compose.host.yml"
-$D restart $($D ps --services | grep -vx web)
+servers=$($D ps --services | grep -vx web || true)
+[ -z "$servers" ] || $D restart $servers    # a bare restart starts every stopped service
 $D exec -T web nginx -s reload
