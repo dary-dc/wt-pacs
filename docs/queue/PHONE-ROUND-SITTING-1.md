@@ -29,6 +29,12 @@ the card's order and rests, after its "Before the day" block. Data only: no deci
   cool rule) with the screen on and dimmed (the lock is secure: a screen off would lock the page away). Also set for the sitting,
   each put back at the end (the owner allowed it, the phone being dedicated): screen brightness manual at 1 (was auto, 156),
   mobile data off (`svc data disable`; was on; the LTE radio stays for IMS only), background processes ended (`am kill-all`).
+* **Brightness is a condition of every cell here**: manual at 1 for the whole sitting, cell 1 included (set to cool the phone, kept so
+  every cell shares it). No cell of sitting 1 reads energy; a dim screen draws less, so the phone runs cooler than at the owner's
+  brightness, which lowers the temperatures recorded and delays any throttling; both arms of each cell share it. A sitting that
+  reads energy (§24) must fix and state brightness itself.
+* **Each cell opens its own runner page first** (`/?t=TOKEN`): the kit's cookie is per host, not per port, so the phone holds the
+  last cell's token, and a page's own fetches (units, `/collect`) send that one; checked by `curl` against each host before the phone.
 * **The device log is streamed** (`adb logcat -v epoch` to a file for the whole cell), beside the card's `logcat -d`: this phone caps
   the buffer at 5 MiB (`logcat -G 16M` answers "MAX log buffer size is 5 MiB"), so a dump at the end can lose a long cell's start.
 * **Sitting 2's builds are not done** (the four `cargo build`s of the block): left until after the last timed cell, the
