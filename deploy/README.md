@@ -444,7 +444,8 @@ the WebSocket is the page's own host and port, which `'self'` admits (the gate's
 `'unsafe-eval'` is the decoders' glue, evaluated through `new Function` (`client/decode/wasm-glue.js`), and lets
 WebAssembly compile; the inline `<style>` is the page's. `dev-server.py` sends the same policy on the viewer's page
 alone, connecting anywhere on loopback, where the lab's relays and collectors listen; the lab's pages, which share
-the viewer's workers and run inline scripts, carry none. The page's lab parameters are not served here at all:
+the viewer's workers and run inline scripts, carry none. It also allows `media-src blob:`, which `?play=element`'s video
+needs to play the view worker's media source (`docs/design/us-element-play.md` §3); the deploy does not, until the element wins. The page's lab parameters are not served here at all:
 `client/README.md` §The viewer.
 
 ## The checks

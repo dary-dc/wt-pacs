@@ -9,12 +9,15 @@ import { PROBES } from "./av1-probe.js";
 
 let groupLength = 1;
 let keepCopyBuffer = false;
+/** The lab's arm of protocol C (us-element.md §7.4): the product asks for software. */
+let acceleration = "prefer-software";
 const streams = {};
 const probed = {};
 
 export async function init(d) {
   groupLength = d.groupLength ?? 1;
   keepCopyBuffer = d.copyBuffer === "kept";
+  acceleration = d.acceleration ?? "prefer-software";
 }
 
 /** Whether a tiny unit of `layout` comes back with the samples it was coded from, once per worker. */
@@ -91,7 +94,7 @@ function decoder(length) {
     if (!seq) throw new Error("keyframe without a sequence header");
     const c = codecString(seq);
     if (c === codec) return;
-    vd.configure({ codec: c, hardwareAcceleration: "prefer-software", optimizeForLatency: true });
+    vd.configure({ codec: c, hardwareAcceleration: acceleration, optimizeForLatency: true });
     codec = c;
   };
   /** The unit to the decoder, and its frame once out. */
