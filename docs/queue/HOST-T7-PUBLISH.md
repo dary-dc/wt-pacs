@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-08 20:50 UTC
-heartbeat: 2026-12-08 20:51 UTC
+heartbeat: 2026-12-08 20:55 UTC
 by: aWSdhofn
 outputs: claude/host-t7-publish 027898412 (deploy.sh published mode + its test, both mutants killed)
 ## Resume
@@ -32,3 +32,7 @@ six blocks P H H P P H, each a lab-host/jobs deploy of 4c07d34da in that arm, th
      reported, a proposal only.
   3. **Ceiling**: usb_cine is small (64 x 512^2, 8-bit); its fill rate is read off the rows and is the only rate claimed.
      Nothing past it, and nothing past the host's about 50 Mbit/s, nothing about loss under load or phones.
+
+## Blocks
+
+* 1 P: job 20261208-2051-t7-b1-p exit 0 (healthy in 27 s); net-check run 48158826753, 0 of 9 failed; rows in HOST-T7-PUBLISH/b1-P-48158826753.txt
