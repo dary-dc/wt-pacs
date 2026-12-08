@@ -1,7 +1,7 @@
 # The view's decision, December 2026: ultrasound and DBT
 
-Written 2026-12-08 from 20:30 UTC by row VIEW-DECISION-PAGE, while sitting 2 runs; updated at each of its pushes until it ends.
-Last updated with cells M, 2 at G 8 and GPU (21:19 UTC). Labels: **measured** (a phone row or a headless row), **derived** (computed here or by a reader from measured rows), **theory**,
+Written 2026-12-08 from 20:30 UTC by row VIEW-DECISION-PAGE while sitting 2 ran, updated at each of its pushes; final at its end (21:27 UTC).
+Labels: **measured** (a phone row or a headless row), **derived** (computed here or by a reader from measured rows), **theory**,
 **source**. A verdict is given only where a pre-registered rule decides it; everything else is named open. Every number is
 re-read from the rows named beside it.
 
@@ -21,8 +21,8 @@ Rows: `docs/phone-rows/raw/2026-12-08/` on this branch; conditions in `docs/queu
 | --- | --- | --- |
 | **incumbent** | WebCodecs `prefer-software` (dav1d) → planes → our painter; full-depth window and level; a digest check a frame | whole, today |
 | **W** | WebCodecs `prefer-hardware` → an `RGBA` frame → our painter, by `copy` (copyTo, pack, `texSubImage2D`) or `frame` (`texImage2D` of the `VideoFrame`) | whole; the grey check reads R = G = B = Y; a probe unit and a software fallback (`us-element-exact.md` §5.4, theory) |
-| **A** | the `<video>` element plays an fMP4; our canvas covers it only while paused; rules E1–E7 and a colour condition | only while paused (the owner's to accept) |
-| **C** | A until the first exact ask, then our path for good | whole, at two play paths |
+| **A** | the `<video>` element plays an fMP4; our canvas covers it only while paused; rules E1–E7 and a colour condition | only while paused: **accepted by the owner 2026-12-07** (`docs/lines/codecs.md` §Decisions) |
+| ~~C~~ | A until the first exact ask, then our path for good | discarded by the owner 2026-12-07 (it carries both implementations) |
 | **D** | the element never plays; our clock seeks it a frame at a time | whole; smooth only if a seek lands inside a period |
 
 Docs: `claude/us-element:docs/design/us-element.md` (protocols A §5, C §5.1, B §6, C-harness §7) and `us-element-exact.md` §5.
@@ -64,25 +64,29 @@ the price of A's player."
 * **Protocols A and B do not choose A**: W is exact and on time (cell 4), and the player is not without dropped frames (P).
 * **The cost clause does choose A** (cell M against cell 5's W): on `uscine_crc1` the player costs the phone 5.6 ms less CPU a frame
   than W and about a third of its memory peak, beyond the A/A spread. The rule's own words make it **A, with the owner's word on
-  Amendment 13** (an exact frame asked during play is shown as the compressed view until paused).
+  Amendment 13**, and that word is given: the owner accepted on 2026-12-07 the element's exact frame shown only while paused.
 * **The incumbent is cheaper than W too** (cells 5 and M agree: S − W −4.1 ms a frame in M, software 5.0 against 12.2–18.1 ms in
   cell 5), and within 1.2 ms a frame of the player. §5.5 did not foresee this: it compared W only with the player. On this phone W
   is the costliest of the three on CPU and memory; its remaining case is what nothing here read (energy, the codec service's CPU,
   which reads 0 on every arm and may be a reader gap).
 * **D is against the phone's numbers** (derived from cell 6): a seek's p90 runs 2.5–4 periods.
 * **Verdict, with its scope** (one S23, one clip for cost, three for exactness, brightness 1, on charger): **W is not the ultrasound
-  view on this evidence.** Between the player (A) and today's software path, the pre-registered rule names A, conditional on the
-  owner's word on Amendment 13; the player also drops 2–5 frames in 90 s (1–2 in three loops), and the incumbent keeps Amendment 13
-  whole for 1.2 ms a frame more. Which of those matters more is the owner's; the rows do not decide it. Provisional until cell 5
-  runs on `uscine_crc2` and `-3`.
+  view on this evidence**: against W the pre-registered rule names A. Between A and today's software path no rule was registered:
+  A costs 1.2 ms a frame less CPU and about 50 MiB less memory peak, drops 2–5 frames in 90 s (1–2 in three loops), and shows an
+  asked exact frame only when paused; the incumbent keeps every frame exact and checked. The owner's note of 2026-12-07 ("element
+  playback is a candidate ..., not the target; our path ... is the incumbent it is measured against") leaves that comparison to
+  protocol C (`us-element.md` §7.4, registered, not run), which measures E against our path on every measure in one harness.
+  Provisional until cell 5 runs on `uscine_crc2` and `-3`.
 
 ### Open, and what decides each
 
-* The player against the incumbent, both kept on the table: the owner's word on Amendment 13 against 1.2 ms a frame and the player's dropped frames.
+* The player against the incumbent: protocol C (`us-element.md` §7.4; one harness, every measure, no overall winner named).
 * The order on other clips: cell 5 on `uscine_crc2` and `-3` (sitting 3, not scheduled).
 * Whether the codec service's CPU is read at all: a check of the reader's process match on the phone (in no protocol yet).
 * E400's path: fix the log attribution (threads against the log line), then re-read P's E400 opens.
-* Colour and range on the phone (C1–C3; option (d) waits on C3): sitting 3.
+* Colour and range on the phone (C1–C3; option (d) waits on C3): sitting 3. C3 did not run in sitting 2 (`sitting-2/C3-not-run/`):
+  Playwright's `_android` needs Chrome's flag "Enable command line on non-rooted devices", off on this phone; turning it on is the
+  owner's word, and every colour cell needs it.
 * What a hardware decode saves in energy: the energy cell (`hardware.md` §24), not on the card.
 * Breast cine, other phones, Firefox Android, iPhone: not covered.
 
@@ -187,11 +191,10 @@ the rows give no reason against it on this phone.
 **Ultrasound.** Today the phone showed that asking its video chip for frames through our own code (W) gives exactly the right
 picture, on time, on three real clips. But on the clip measured for cost, that path is the most expensive of the three: the
 browser's own player uses about 5.6 ms less processor a frame and a third of the memory, and today's software decode is close to
-the player (1.2 ms a frame more). The rule written beforehand says: then the player, if you accept its condition, which is that a
-frame you asked exact is shown as the compressed view while the clip plays and becomes exact only when paused. The player also drops
-one or two frames a few times in each 90 seconds. So the choice the evidence leaves you is between the player (cheapest, that
-condition, a few dropped frames) and what we do today (everything exact, a little more processor); the chip through our own code is
-out on this phone unless energy says otherwise. Two more clips are owed before this is more than one clip's answer.
+the player (1.2 ms a frame more). The rule written beforehand says: then the player, given the condition you already accepted on
+12-07 (an exact frame shows exact only when paused). The player also drops two to five frames in each 90 seconds of looping. So the
+chip through our own code is out on this phone unless energy says otherwise, and what remains is the player against what we do today,
+which the third protocol, already written, measures side by side. Two more clips are owed before this is more than one clip's answer.
 
 **DBT.** At one slice at a time, the phone's chip decodes a full slice in about 17 ms against 111 ms in software, draws it faster,
 and keeps far more grey levels in a narrow window (64 of 64 against 18). In groups of 8 slices, a jump costs about 88 ms on the chip

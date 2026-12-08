@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-09, Candidates and discarded 2026-12-07, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Open 9's measurement reviewed 2026-12-07, DBT hardware G 8 reviewed 2026-12-07, Decisions 2026-12-07 (ultrasound: the paused exact frame accepted, US C discarded, hardware's gain unverified) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
+Last verified 2026-11-09, Candidates and discarded 2026-12-07, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Open 9's measurement reviewed 2026-12-07, DBT hardware G 8 reviewed 2026-12-07, Decisions 2026-12-07 (ultrasound: the paused exact frame accepted, US C discarded, hardware's gain unverified), the phone's view rows 2026-12-08 (`docs/design/view-decision-2026-12.md`) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
 
 ## Goal
 
@@ -220,6 +220,10 @@ the cache are [`client.md`](client.md)'s table. The exact frame is HTJ2K in ever
   target; our path (decoder, window, painter; software or the hardware hint) is the incumbent it is measured against.
 
 ## Pointers
+
+**The phone's view rows of 2026-12-08** (sittings 1 and 2, one S23): [`docs/design/view-decision-2026-12.md`](../design/view-decision-2026-12.md)
+(VIEW-DECISION-PAGE). Ultrasound: W exact and on time, but the costliest on CPU and memory on `uscine_crc1`; the rule names A over W;
+A against our path is protocol C's. DBT: the hardware view holds every registered prediction at G 1 and G 8 but G 1's rate (undecided).
 
 `docs/av1/` (`payload-format.md`, `MAINBASE.md`, `queue.md`), `docs/decode/README.md`, `docs/FIXTURES.md`,
 `docs/transport/`, `docs/adr/disk-access.md`, `lab/`; branches `claude/av1-unified-mainbase`,
