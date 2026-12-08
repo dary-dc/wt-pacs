@@ -1,0 +1,1 @@
+M stopped at 19:55:12 during its idle check (before any counted round): the phone at 38.6 °C after F; restarted whole after the phone cools to ≤ 33 °C

@@ -1,0 +1,59 @@
+  open 0: F E420 E: firstMs 100
+  open 1: F E420 W: firstMs 125.1
+  open 2: F E420 W: firstMs 108.7
+  open 3: F E420 E: firstMs 174.9
+  open 4: F E420 E: firstMs 95.5
+  open 5: F E420 W: firstMs 124.7
+  open 6: F E420 W: firstMs 97.6
+  open 7: F E420 E: firstMs 125.1
+  open 8: F E420 E: firstMs 94.4
+  open 9: F E420 W: firstMs 99.3
+  open 10: F E420 W: firstMs 124.4
+  open 11: F E420 E: firstMs 97
+  open 12: F E420 E: firstMs 94.3
+  open 13: F E420 W: firstMs 93.9
+  open 14: F E420 W: firstMs 125
+  open 15: F E420 E: firstMs 174.7
+  open 16: F E420 E: firstMs 174.9
+  open 17: F E420 W: firstMs 88.7
+  open 18: F E420 W: firstMs 91.7
+  open 19: F E420 E: firstMs 200.6
+  open 20: F E420 E: firstMs 99.4
+  open 21: F E420 W: firstMs 93.8
+  open 22: F E420 W: firstMs 91.4
+  open 23: F E420 E: firstMs 119.2
+  open 24: F E420 E: firstMs 96.3
+  open 25: F E420 W: firstMs 90.9
+  open 26: F E420 W: firstMs 141.5
+  open 27: F E420 E: firstMs 174.7
+  open 28: F E420 E: firstMs 94.2
+  open 29: F E420 W: firstMs 100.7
+  open 30: F E420 W: firstMs 94.1
+  open 31: F E420 E: firstMs 95.8
+  open 32: F E420 E: firstMs 160.2
+  open 33: F E420 W: firstMs 106.2
+  open 34: F E420 W: firstMs 124.8
+  open 35: F E420 E: firstMs 94.5
+  open 36: F E420 E: firstMs 94.7
+  open 37: F E420 W: firstMs 119.8
+  open 38: F E420 W: firstMs 96.7
+  open 39: F E420 E: firstMs 125.5
+{"cell": "F", "frames": 21, "opens": 40, "device": {"model": "SM-S911B", "chrome": ["158.0.8127.107"]}, "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36", "temperature": {"median": 36.6, "low": 34.9, "high": 37.9, "n": 40}}
+  first: {"rounds": 10, "errors": [], "paths": {"E": ["hardware"], "W": ["hardware"]}, "decoders": {"E": ["c2.qti.av1.decoder", "c2.qti.av1.decoder.low_latency", "c2.qti.av1.decoder.secure"], "W": ["c2.qti.av1.decoder", "c2.qti.av1.decoder.low_latency", "c2.qti.av1.decoder.secure"]}, "firstMs": {"E": {"median": 99.7, "low": 94.2, "high": 200.6, "n": 20}, "W": {"median": 100.0, "low": 88.7, "high": 141.5, "n": 20}}, "eMinusW": {"median": 14.3, "low": -16.1, "high": 97.5, "n": 10}, "aaSpreadMs": 50.6, "periodMs": 16.799999952316284, "callbackMs": {"median": 82.8, "low": 82.2, "high": 199.2, "n": 20}, "presentationMs": {"median": 97.1, "low": 87.9, "high": 126.7, "n": 20}, "verdict": "a tie, inside the A/A spread, and inside one display period"}
+PASS every open ran, with no page error
+PASS the page reported every open
+E delayed 100 ms: the difference must move by the delay before the cell counts
+  open 0: F E420 E: firstMs 284.3
+  open 1: F E420 W: firstMs 100.7
+  open 2: F E420 W: firstMs 109.5
+  open 3: F E420 E: firstMs 208.8
+  open 4: F E420 E: firstMs 209.3
+  open 5: F E420 W: firstMs 91.6
+  open 6: F E420 W: firstMs 107.8
+  open 7: F E420 E: firstMs 258.2
+{"cell": "F", "frames": 21, "opens": 8, "device": {"model": "SM-S911B", "chrome": ["158.0.8127.107"]}, "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36", "temperature": {"median": 37.9, "low": 37.9, "high": 38.6, "n": 8}}
+  first: {"rounds": 2, "errors": [], "paths": {"E": ["hardware"], "W": ["hardware"]}, "decoders": {"E": ["c2.qti.av1.decoder", "c2.qti.av1.decoder.low_latency", "c2.qti.av1.decoder.secure"], "W": ["c2.qti.av1.decoder", "c2.qti.av1.decoder.low_latency", "c2.qti.av1.decoder.secure"]}, "firstMs": {"E": {"median": 233.8, "low": 208.8, "high": 284.3, "n": 4}, "W": {"median": 104.2, "low": 91.6, "high": 109.5, "n": 4}}, "eMinusW": {"median": 137.8, "low": 134.1, "high": 141.5, "n": 2}, "aaSpreadMs": 16.2, "periodMs": 16.75, "callbackMs": {"median": 232.4, "low": 207.4, "high": 282.9, "n": 4}, "presentationMs": {"median": 205.4, "low": 189.7, "high": 227.1, "n": 4}, "verdict": "E later"}
+PASS every open ran, with no page error
+PASS a 100 ms delay on E shows: E - W moved by 123.5 ms, at least 100 less both A/A spreads
+CELL F DONE
+cell exit 0

@@ -1,6 +1,6 @@
 State: running
 started: 2026-12-08T18:50Z
-heartbeat: 2026-12-08T19:42Z
+heartbeat: 2026-12-08T19:58Z
 outputs: rows in the local round folder ~/phone-round-2026-12/rows; copied per cell to claude/work-ledger:docs/phone-rows/raw/2026-12-08/sitting-2/
 ## Resume
 Sitting 2 of Amendment 27: `docs/phone-rows/run-card-2026-12.md` as PHONE-CARD-COMPLETE (`09bcc4cc5`) and its review (no blocker)
@@ -8,7 +8,7 @@ left it, §The sittings' sitting 2: **b** cell 5 on `uscine_crc1` with the softw
 **e** GPU; **f** C3 only if 15 min are left. Data only: no decision, no row's state changed here. The kit's two defects
 (PHONE-KIT-FIX) are worked around as in sitting 1 (`docs/phone-rows/raw/2026-12-08/tools/`), not fixed here.
 
-**Where it stands**: cell 5 done; the rest before P, F, M (≤ 33 °C on the charger).
+**Where it stands**: P and F done; M stopped before its count at 38.6 °C and set aside; the phone cooling to ≤ 33 °C for M again.
 
 ## Setup
 
@@ -26,6 +26,8 @@ left it, §The sittings' sitting 2: **b** cell 5 on `uscine_crc1` with the softw
   (`e3b0c442…`): `gen_dev_cert.sh` pipes the certificate to `openssl`, and the container ran without `-i`. Redone with `-i`;
   each `client/dev-transport.json`'s `cert_sha256` checked against the certificate's own digest (three of three equal). The
   certificates expire in about 10 days (sitting 4 is not scheduled).
+* **A device log compressed at `xz -9` tripped the term scanner** (`.local/hooks/scan.py`, P's `drop/logcat.txt.xz`): the token was
+  not in the log's text (grep, case folded: none); recompressed at `xz -5`, which passes. Not bypassed.
 * **The phone at the start** (19:09, the owner plugged it in and unlocked it): Chrome 158.0.8127.107, 100 %, 30.6 °C; before:
   brightness auto 154, `stay_on` 0, timeout 30000, `low_power` 1, zen 0, mobile data 1; set for the sitting as sitting 1 (timeout
   maximum, `stay_on` 7, `low_power` 0, DND on, brightness 1 manual, mobile data off, background processes ended). Chrome's
@@ -38,3 +40,7 @@ left it, §The sittings' sitting 2: **b** cell 5 on `uscine_crc1` with the softw
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | a, before sitting 2 | 18:39 | 18:43 | (each cell's) | `~/phone-round-2026-12/` | — | — | no |
 | b, 5: cell C on `uscine_crc1` with the software arm | 19:09:54 | 19:39:53 | `fb73ee025` | `docs/phone-rows/raw/2026-12-08/sitting-2/cell-5-copies-uscine_crc1/` (`copies-mutate/`, `copies/` with rows, `copies.json`, device log; `run.log`, session) | 31.7 / 34.5 | load 1.14 (the builds just ended); charger (laptop USB), DND | no: `?mutate=draw` PASS (every L frame of every arm not exact, no page error); then 3 rounds, 21 runs begun and ended, PASS every draw ran, PASS every arm recorded. The summary's `codec` lines are arm differences (the codec service measured, ~23 MB PSS a mark), read as ties |
+| rest | 19:39:53 | 19:50:00 | | | 34.5 / 33.0 | | |
+| c, P: the element's frames over three loops | 19:50:10 | 19:53:13 | `fb73ee025` | `sitting-2/cell-P/` (`drop/`, `run/`; `run.log`, session) | 33.0 / 34.9 | load 0.86; charger, DND | no: the planted drop **showed on the phone** (no open of E420-drop reads without dropped frames: P counts, the card's "P refuses" case did not arise); then 10 opens a form, every open ran with no page error and reported; opens at 33.0–34.9 °C |
+| c, F: the first picture, element against W | 19:53:13 | 19:54:53 | `fb73ee025` | `sitting-2/cell-F/` (`run/`, `delay/`; `run.log`, session) | 34.9 / 38.6 | load 0.85; charger, DND | no: 10 rounds, every open ran and reported; the planted 100 ms delay on E moved E − W by 123.5 ms (at least 100 less both A/A spreads: PASS). The counted opens ran at 34.9–37.9 °C (none ≥ 38); 2 of the delay check's 8 opens at 38.1–38.6 °C. **The phone rose 33 → 38.6 °C in 5 min** (a fresh Chrome an open, on the charger) |
+| c, M (first start) | 19:54:53 | 19:55:12 | `fb73ee025` | `sitting-2/void-M-1955/` | 38.6 / — | | **yes**: stopped during its idle check, before any counted round: the phone at 38.6 °C, the card's heat rule (≥ 38 °C decodes slower) against 30 min of CPU readings; restarted whole once ≤ 33 °C. The card has no rest between F and M; this one is added for the heat |

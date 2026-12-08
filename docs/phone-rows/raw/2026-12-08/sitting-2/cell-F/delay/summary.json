@@ -1,0 +1,81 @@
+{
+ "cell": "F",
+ "frames": 21,
+ "opens": 8,
+ "device": {
+  "model": "SM-S911B",
+  "chrome": [
+   "158.0.8127.107"
+  ]
+ },
+ "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+ "temperature": {
+  "median": 37.9,
+  "low": 37.9,
+  "high": 38.6,
+  "n": 8
+ },
+ "first": {
+  "rounds": 2,
+  "errors": [],
+  "paths": {
+   "E": [
+    "hardware"
+   ],
+   "W": [
+    "hardware"
+   ]
+  },
+  "decoders": {
+   "E": [
+    "c2.qti.av1.decoder",
+    "c2.qti.av1.decoder.low_latency",
+    "c2.qti.av1.decoder.secure"
+   ],
+   "W": [
+    "c2.qti.av1.decoder",
+    "c2.qti.av1.decoder.low_latency",
+    "c2.qti.av1.decoder.secure"
+   ]
+  },
+  "firstMs": {
+   "E": {
+    "median": 233.8,
+    "low": 208.8,
+    "high": 284.3,
+    "n": 4
+   },
+   "W": {
+    "median": 104.2,
+    "low": 91.6,
+    "high": 109.5,
+    "n": 4
+   }
+  },
+  "eMinusW": {
+   "median": 137.8,
+   "low": 134.1,
+   "high": 141.5,
+   "n": 2
+  },
+  "aaSpreadMs": 16.2,
+  "periodMs": 16.75,
+  "callbackMs": {
+   "median": 232.4,
+   "low": 207.4,
+   "high": 282.9,
+   "n": 4
+  },
+  "presentationMs": {
+   "median": 205.4,
+   "low": 189.7,
+   "high": 227.1,
+   "n": 4
+  },
+  "verdict": "E later"
+ },
+ "claims": {
+  "every open ran, with no page error": true,
+  "a 100 ms delay on E shows: E - W moved by 123.5 ms, at least 100 less both A/A spreads": true
+ }
+}

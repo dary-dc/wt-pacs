@@ -1,0 +1,255 @@
+{
+ "cell": "P",
+ "frames": 21,
+ "opens": 1,
+ "device": {
+  "model": "SM-S911B",
+  "chrome": [
+   "158.0.8127.107"
+  ]
+ },
+ "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+ "temperature": {
+  "median": 33.0,
+  "low": 33.0,
+  "high": 33.0,
+  "n": 1
+ },
+ "forms": {
+  "E420-drop": {
+   "opens": 1,
+   "errors": 0,
+   "paths": {
+    "hardware": 1,
+    "software": 0,
+    "none named": 0
+   },
+   "decoders": [
+    "c2.qti.av1.decoder",
+    "c2.qti.av1.decoder.low_latency",
+    "c2.qti.av1.decoder.secure"
+   ],
+   "withoutDrops": 0,
+   "stalls": 0,
+   "loopsMs": {
+    "median": 2041.2,
+    "low": 2041.2,
+    "high": 2041.2,
+    "n": 1
+   },
+   "budgetMs": 2219,
+   "dropped": [
+    "5/66"
+   ],
+   "gaps": {
+    "opens": 1,
+    "largest": 2
+   },
+   "cpuMsPerFrame": {
+    "browser/.android.chrome": {
+     "median": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 1
+    },
+    "browser/Chrome_IOThread": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "browser/NetworkService": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "browser/binder:29085_": {
+     "median": 1.5,
+     "low": 1.5,
+     "high": 1.5,
+     "n": 1
+    },
+    "gpu/Chrome_ChildIOT": {
+     "median": 0.3,
+     "low": 0.3,
+     "high": 0.3,
+     "n": 1
+    },
+    "gpu/CodecLooper": {
+     "median": 0.5,
+     "low": 0.5,
+     "high": 0.5,
+     "n": 1
+    },
+    "gpu/CompositorGpuTh": {
+     "median": 2.0,
+     "low": 2.0,
+     "high": 2.0,
+     "n": 1
+    },
+    "gpu/CrGpuMain": {
+     "median": 0.5,
+     "low": 0.5,
+     "high": 0.5,
+     "n": 1
+    },
+    "gpu/HwBinder:29201_": {
+     "median": 0.7,
+     "low": 0.7,
+     "high": 0.7,
+     "n": 1
+    },
+    "gpu/MediaCodec_loop": {
+     "median": 1.1,
+     "low": 1.1,
+     "high": 1.1,
+     "n": 1
+    },
+    "gpu/ThreadPoolSingl": {
+     "median": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 1
+    },
+    "gpu/VizCompositorTh": {
+     "median": 1.8,
+     "low": 1.8,
+     "high": 1.8,
+     "n": 1
+    },
+    "gpu/binder:29201_": {
+     "median": 0.8,
+     "low": 0.8,
+     "high": 0.8,
+     "n": 1
+    },
+    "gpu/ileged_process": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/Chrome_ChildIOT": {
+     "median": 0.8,
+     "low": 0.8,
+     "high": 0.8,
+     "n": 1
+    },
+    "renderer/Compositor": {
+     "median": 0.7,
+     "low": 0.7,
+     "high": 0.7,
+     "n": 1
+    },
+    "renderer/CrRendererMain": {
+     "median": 1.1,
+     "low": 1.1,
+     "high": 1.1,
+     "n": 1
+    },
+    "renderer/Media": {
+     "median": 0.5,
+     "low": 0.5,
+     "high": 0.5,
+     "n": 1
+    },
+    "renderer/VideoFrameCompo": {
+     "median": 0.7,
+     "low": 0.7,
+     "high": 0.7,
+     "n": 1
+    },
+    "renderer/binder:29198_": {
+     "median": 0.5,
+     "low": 0.5,
+     "high": 0.5,
+     "n": 1
+    }
+   },
+   "pssPeakMiB": {
+    "median": 27.2,
+    "low": 27.2,
+    "high": 27.2,
+    "n": 1
+   },
+   "pssAfterMiB": {
+    "median": 17.7,
+    "low": 17.7,
+    "high": 17.7,
+    "n": 1
+   },
+   "opensDetail": [
+    {
+     "seq": 0,
+     "path": "hardware",
+     "stall": false,
+     "withoutDrops": false,
+     "dropped": 5,
+     "total": 66,
+     "loopsMs": 2041.1999999761583,
+     "gaps": {
+      "count": 9,
+      "largest": 2
+     },
+     "cpuMsPerFrame": {
+      "browser/.android.chrome": 0.984,
+      "browser/binder:29085_": 1.475,
+      "browser/Chrome_IOThread": 0.164,
+      "browser/NetworkService": 0.164,
+      "renderer/binder:29198_": 0.492,
+      "renderer/CrRendererMain": 1.148,
+      "renderer/Chrome_ChildIOT": 0.82,
+      "renderer/Compositor": 0.656,
+      "renderer/Media": 0.492,
+      "renderer/VideoFrameCompo": 0.656,
+      "gpu/ileged_process": 0.164,
+      "gpu/binder:29201_": 0.82,
+      "gpu/CrGpuMain": 0.492,
+      "gpu/Chrome_ChildIOT": 0.328,
+      "gpu/VizCompositorTh": 1.803,
+      "gpu/CompositorGpuTh": 1.967,
+      "gpu/ThreadPoolSingl": 0.984,
+      "gpu/MediaCodec_loop": 1.148,
+      "gpu/CodecLooper": 0.492,
+      "gpu/HwBinder:29201_": 0.656
+     },
+     "cpuMsPerSecond": {
+      "browser/.android.chrome": 18.182,
+      "browser/binder:29085_": 27.273,
+      "browser/Chrome_IOThread": 3.03,
+      "browser/NetworkService": 3.03,
+      "renderer/binder:29198_": 9.091,
+      "renderer/CrRendererMain": 21.212,
+      "renderer/Chrome_ChildIOT": 15.152,
+      "renderer/Compositor": 12.121,
+      "renderer/Media": 9.091,
+      "renderer/VideoFrameCompo": 12.121,
+      "gpu/ileged_process": 3.03,
+      "gpu/binder:29201_": 15.152,
+      "gpu/CrGpuMain": 9.091,
+      "gpu/Chrome_ChildIOT": 6.061,
+      "gpu/VizCompositorTh": 33.333,
+      "gpu/CompositorGpuTh": 36.364,
+      "gpu/ThreadPoolSingl": 18.182,
+      "gpu/MediaCodec_loop": 21.212,
+      "gpu/CodecLooper": 9.091,
+      "gpu/HwBinder:29201_": 12.121
+     },
+     "renderer": 0.26,
+     "pssPeakMiB": 27.2,
+     "pssAfterMiB": 17.7,
+     "collected": true
+    }
+   ],
+   "verdict": {
+    "hardware": true,
+    "withoutDroppedFrames": false
+   }
+  }
+ },
+ "claims": {
+  "every open ran, with no page error": true,
+  "a dropped frame counts: no open of E420-drop reads without dropped frames": true
+ }
+}
