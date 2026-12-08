@@ -1,15 +1,12 @@
-state: started (waiting: the deploy key on GitHub)
+state: done
 started: 2026-12-08 16:54 UTC
-heartbeat: 2026-12-08 17:40 UTC
+heartbeat: 2026-12-08 18:08 UTC
 by: the coordinator's local session (SSH to the lab host)
-outputs: the lab host, steps 1-4a of docs/design/lab-host.md §6 (claude/lab-host 89ec710c3); nothing committed but this file
+outputs: the lab host set up by docs/design/lab-host.md §6 (claude/lab-host 89ec710c3), steps 1-7; nothing committed but this file
 ## Resume
-Stopped at §6 step 4's `read`: the deploy key's public line is printed and waits to be added on GitHub (wt-pacs, Settings,
-Deploy keys, write access). The block's filled copy and its steps, split at that `read`, are in root's home on the host
-(`wt-pacs-setup/steps/{4b,5,6,7}.sh`, each with step 1's values). Once the key is added, run 4b (the results clone over
-SSH), 5, 6 (certificate, deploy values; then the series into STUDIES), 7 (the runner). Step 6's deploy and step 7's first
-`deploy.sh` job need the images, which exist only after RELEASE-V0-GATHER-2's image workflow run.
-## Result (so far)
+Done. Next: HOST-FIRST-RUN (the first jobs on `lab-host/jobs`: deploy.sh at an imaged commit, health.sh, kernel.sh).
+The filled block and its step files stay in root's home on the host; the runner is updated by hand as §6 step 7 says.
+## Result
 * Values filled and quoted (LAB-HOST-BUILD-REVIEW n5). BUILD is 89ec710c3, the commit LAB-HOST-DEPLOY-KEY-REVIEW read
   (its only change over ff953f53c is docs/lines/transport.md). FIRST is `dbts_b1-q8-g8`, as deploy/README.md writes it.
   PROVIDER spelled as the DMI strings spell it; the kernel flavour is the provider's name too (both on the scrub list).
@@ -23,4 +20,16 @@ SSH), 5, 6 (certificate, deploy values; then the series into STUDIES), 7 (the ru
 * Step 4 to the `read`: GitHub's host key pinned, its fingerprint check passed; `.ssh` 0700, config and key 0600, labrun's;
   `ssh -G` reads the key, StrictHostKeyChecking yes, UpdateHostKeys no; outbound SSH reaches GitHub and is refused for
   the key (not yet added), so the pin and the path hold.
+* Step 4b: the deploy key added on GitHub (write, fingerprint checked against the host's file); the results branch cloned
+  over SSH as `labrun`.
+* Step 5: the runner's env file, `labrun`'s, 0600, in a 0700 directory.
+* Step 6: certificate issued by Let's Encrypt for the host's name by certbot standalone (expires in 90 days); TLS_DIR's
+  pair, key 0600 owned by 10001; `deploy/.env` written in the src clone (git status clean: ignored); the renewal hook linked.
+* Series: `dbts_b1`, `dbts_b1-q8-g8` (FIRST, its `exactSeries` is dbts_b1) and `usb_cine`, public fixtures (EA1141 and
+  BUVFM, CC BY 4.0), copied from the demo set built at c5b811b9b on 12-03 (the bundle format is unchanged at 89ec710c3:
+  only the writer's fsync differs); SHA-256 checked after the copy; root's, `chmod -R a+rX`; 132 MB.
+* Step 7: `wt-pacs-lab` enabled and active, no restart; passes every minute (both clones fetched each pass); no
+  "pass failed" in the journal after 3 minutes. No jobs branch exists yet, so no job ran and nothing was pushed.
+* Not run (not in the block): the deploy itself. The first `deploy.sh <commit>` job (the images exist at
+  claude/release-v0's 30a70d337) is HOST-FIRST-RUN's, as are `health.sh` and `kernel.sh`.
 Fixtures and limits: one host, fresh Ubuntu 24.04, 2 vCPU, about 1 GB of memory and 2 GB of swap.
