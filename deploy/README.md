@@ -271,6 +271,9 @@ cd deploy && MEMLOCK=8388608 TLS_PORT=8443 STUDIES=/path/to/studies SERIES=ct po
   `podman-compose --verbose` shows the error.
 * **A user's limits.** `MEMLOCK` cannot pass the user's hard limit (`ulimit -Hl`; 8 MiB on Fedora, ~1 000 rings,
   §Container settings), and ports below 1024 need root, so `TLS_PORT` moves.
+* **Every reader is one address.** rootlessport rewrites a UDP client's source, so the per-address bound (64) becomes the
+  server's: add `-f compose.host.yml`, or give the server `--max-sessions-per-address` equal to `--max-sessions`
+  ([`../docs/transport/evidence/admission.md`](../docs/transport/evidence/admission.md) §2026-12-08; not run).
 
 Checked 2026-11-09 on Fedora 45 (SELinux enforcing), podman 6.1.3, podman-compose 1.6.0: the decoder build matched
 its manifest, `check_equivalence.sh` passed, and `client/viewer/check.mjs --url` drew three exact frames with each

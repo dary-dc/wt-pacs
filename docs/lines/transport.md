@@ -83,6 +83,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **Two front-door limits, decided for V0 (2026-12-08, `claude/v0-front-door-leaks`, review owed):** DNS rebinding past
+  the default origin rule under a hash-pinned certificate, and rootless podman's UDP forward making every reader one
+  address; both documented, nothing built ([`../transport/design.md`](../transport/design.md) §Decided, the two 12-08 rows).
 * **The exact frame's path, A against C** (T5): C built for a fair race, then the race; theory and the protocol are the
   page above.
 * **The transport stacks compared** (moved from the codecs line 2026-12-06): HTJ2K alone over WebTransport against
