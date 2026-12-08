@@ -23,7 +23,7 @@ cp -L /etc/letsencrypt/live/$DOMAIN/fullchain.pem "$TLS/cert.pem"  # or wherever
 cp -L /etc/letsencrypt/live/$DOMAIN/privkey.pem "$TLS/key.pem"
 chown 10001 "$TLS/key.pem" && chmod 0600 "$TLS/key.pem"           # the server's user reads it; nginx starts as root
 rsync -a <from>/ "$STUDIES"/ && chmod -R a+rX "$STUDIES"           # the series, coded elsewhere (§Several series)
-ufw allow 4433/udp && ufw allow 4433/tcp                         # WebTransport, and the WebSocket on the same port
+ufw allow 4433/udp && ufw allow 4433/tcp                         # WebTransport and the WebSocket; iptables instead: §Why each step
 ln -s "$PWD/deploy/renew.sh" /etc/letsencrypt/renewal-hooks/deploy/wt-pacs   # each renewal copied in and taken up (§Renewal)
 
 cat > deploy/.env <<EOF             # every later compose command reads it, from any shell: update and roll back keep it
@@ -65,7 +65,9 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   "When you publish a container's ports using Docker, traffic to and from that container gets diverted before it goes
   through the ufw firewall settings" (docs.docker.com, *Packet filtering and firewalls*, 2026-12-03). The host-network
   server is not published, so the firewall governs it. Nothing can stand in front of the transport: it is QUIC on UDP and
-  nginx has no QUIC upstream (below), so the browser dials `DOMAIN:4433` itself.
+  nginx has no QUIC upstream (below), so the browser dials `DOMAIN:4433` itself. Docker also warns that it and ufw "use
+  firewall rules in ways that make them incompatible with each other": a host can use plain iptables rules saved before
+  Docker starts instead, as the lab host does (`docs/design/lab-host.md` §6).
 * **One certificate for the page and the sessions.** `TLS_DIR` is mounted into `web` and, at `/supplied`, into each
   server, which then pins no hash: the browser verifies the chain, as it must for a WebSocket. It must come from an
   authority the browser knows: Chromium refuses an unknown root on QUIC (`ERR_QUIC_CERT_ROOT_NOT_KNOWN`, below) where it

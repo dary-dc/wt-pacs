@@ -1,0 +1,15 @@
+# The lab host's runner, from its own worktree pinned by the owner: docs/design/lab-host.md §6 step 7.
+[Unit]
+Description=wt-pacs lab runner
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+User=labrun
+EnvironmentFile=/etc/wt-pacs-lab/env
+ExecStart=/usr/bin/python3 /var/lib/wt-pacs-lab/runner/lab/host/runner.py
+Restart=always
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target
