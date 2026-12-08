@@ -289,8 +289,7 @@ const pair = await pairing.catch((e) => {
   return null;
 });
 sliceEl.hidden = false;
-// The element makes no exact claim: its lossless button is not offered (us-element-play.md §2.3, the canvas's half owed).
-if (pair && !element) connectExact();
+if (pair) connectExact();
 
 /** `?metrics=1`: the live panel, polled once a second, the poll after the last one's answer; a failed poll is shown and the next one tried. */
 async function pollMetrics(before = null) {

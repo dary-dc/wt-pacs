@@ -398,6 +398,11 @@ export class Controller {
     setTimeout(() => this.#askExactAhead(), this.#retryMs);
   }
 
+  /** `?play=element`: the paused video's own picture of slice `i`, its view frame unless its exact frame is held. element-page.js */
+  holdView(i, info) {
+    if (!this.#exactFrames.has(this.store.get(i))) this.store.hold(i, { info, arrived: now() });
+  }
+
   #hold(i, frame) {
     this.#exactFrames.add(frame);
     this.store.exactSlices.add(i);

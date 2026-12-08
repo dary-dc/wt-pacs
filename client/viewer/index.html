@@ -31,10 +31,10 @@
   body.strip { --edge: calc(var(--base) + 8px); }
   #view { position: absolute; top: var(--top); left: var(--left); display: block; width: calc(100% - var(--left) - var(--right));
     height: calc(100% - var(--top) - var(--edge)); touch-action: none; }
-  /* `?play=element`: the video in the view's box, the canvas over it transparent to the eye and still taking the hand. */
+  /* `?play=element`: the video in the view's box; the canvas over it, up while paused, transparent while playing and still taking the hand. */
   #element { position: absolute; top: var(--top); left: var(--left); width: calc(100% - var(--left) - var(--right));
     height: calc(100% - var(--top) - var(--edge)); object-fit: contain; pointer-events: none; }
-  body.element #view { opacity: 0; }
+  body.element:not(.covered) #view { opacity: 0; }
   #bar { position: absolute; left: var(--left); right: var(--right); bottom: var(--bottom); height: 2.2em; display: flex; gap: 0.8em; align-items: center;
     padding: 0 0.6em; background: #111; white-space: nowrap; overflow: hidden; }
   #bar button { font: inherit; }

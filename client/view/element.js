@@ -16,6 +16,27 @@ export function unplayable(meta, mse = globalThis.MediaSource) {
   return mse.isTypeSupported(type) ? null : `${type} not supported`;
 }
 
+/** A paused video frame's luma as the painter's 8-bit grey frame: the ingest's 4:2:0 grey is full range, so Y is the sample. */
+export async function lumaOf(frame) {
+  const { width, height } = frame.visibleRect;
+  const coded = { x: 0, y: 0, width: frame.codedWidth, height: frame.codedHeight };
+  const bytes = new Uint8Array(frame.allocationSize({ rect: coded }));
+  const [{ offset, stride }] = await frame.copyTo(bytes, { rect: coded });
+  const rgb = { RGBA: 0, RGBX: 0, BGRA: 2, BGRX: 2 }[frame.format];
+  const step = rgb === undefined ? 1 : 4;
+  const at = offset + frame.visibleRect.y * stride + frame.visibleRect.x * step + (rgb ?? 0);
+  const out = new Uint8Array(width * height);
+  let [min, max] = [255, 0];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const v = (out[y * width + x] = bytes[at + y * stride + x * step]);
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+  }
+  return { pixels: out.buffer, width, height, bits: 8, components: 1, signed: false, min, max, route: "element" };
+}
+
 /** Frames arrive in any order; a group is appended only whole, key frame first, each fragment placed by its own time. */
 export class ElementSource {
   have = 0;

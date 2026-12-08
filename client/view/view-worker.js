@@ -130,9 +130,21 @@ const INTENTS = {
   trigger: () => [controller.client, controller.exactClient].forEach((c) => c?.check()),
 };
 
+/** `?play=element`, paused: slice `i` painted, from `frame` (the paused video's, transferred) unless its exact frame is held. */
+async function cover({ i, frame }) {
+  if (frame) {
+    const { lumaOf } = await import("./element.js");
+    controller.holdView(i, await lumaOf(frame).finally(() => frame.close()));
+  }
+  controller.show(i);
+  await controller.repaint();
+  return { held: controller.store.has(i) };
+}
+
 const CALLS = {
   connect,
   connectExact,
+  cover,
   repaint: () => controller.repaint(),
   valueAt: ({ x, y }) => controller.valueAt(x, y),
   ledger: async ({ flip }) => {

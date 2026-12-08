@@ -1,6 +1,4 @@
-// Protocol C's reader (docs/design/us-element.md §7.4 on claude/us-element): race.mjs's rows to measures 1 to 3 per arm and
-// fixture, by one definition for every arm, with US-PATHS-PROTOCOL-REVIEW's M1 to M3.
-//
+// Protocol C's reader, measures 1 to 3 of race.mjs's rows by one definition for every arm: lab/element/paths/README.md
 //   node lab/element/paths/read.mjs ROWS.jsonl
 import { readFileSync } from "node:fs";
 
@@ -13,7 +11,6 @@ const quantile = (v, q) => [...v].sort((a, b) => a - b)[Math.min(v.length - 1, M
 /** The display period P: the median interval of the rendering steps over the second before play. */
 export const periodOf = (raf) => median(raf.slice(1).map((t, k) => t - raf[k]));
 
-/** A log split where its frame index goes back: each loop's `{ i, at }` in order. */
 function loops(entries) {
   const out = [];
   for (const e of entries) {
@@ -23,27 +20,20 @@ function loops(entries) {
   return out;
 }
 
-/**
- * Our path's presentations: each paint's end on the next rendering step. Two paints before one step: the earlier is never
- * shown (M2). `log` is Cine.log, its index unwrapped over `n` frames; `raf` the page's rendering steps, both epoch ms.
- */
+/** Our path's presentations: each paint's end on the next rendering step, the earlier of two before one step not shown (M2). */
 export function oursPresented(log, raf, n) {
   const at = (t) => raf.find((r) => r >= t) ?? null;
   const out = log.map((e) => ({ i: e.i % n, at: at(e.end) }));
   return out.filter((e, k) => e.at !== null && !(out[k + 1] && out[k + 1].at === e.at && out[k + 1].i !== e.i));
 }
 
-/** The element's presentations: each playing frame callback's expected display time, epoch ms; one a frame, the first kept. */
+/** The element's presentations: each playing frame callback's expected display time, one a frame. */
 export function elementPresented(log, timeOrigin) {
   return log.filter((e) => !e.paused).map((e) => ({ i: e.i, at: timeOrigin + e.expected }))
     .filter((e, k, all) => k === 0 || all[k - 1].i !== e.i);
 }
 
-/**
- * One loop's on-time share over frames 1 … n−1 (frame 0 left out): the anchor t0 the median of presentation minus i/fps (M3),
- * on time when presented by t0 + i/fps + P. Frames not presented are late; for the element, whose missing frames may be
- * unreported rather than dropped (M1), `high` counts them on time, so the share is a bound.
- */
+/** One loop's on-time share over frames 1 … n−1, anchored on a median (M3); the element's missing frames bound it both ways (M1). */
 export function onTime(loop, n, fps, P, unreported = false) {
   const due = loop.filter((e) => e.i > 0);
   const t0 = median(due.map((e) => e.at - (1000 * e.i) / fps));
@@ -52,7 +42,6 @@ export function onTime(loop, n, fps, P, unreported = false) {
   return { low: ok / (n - 1), high: (ok + (unreported ? missing : 0)) / (n - 1), missing, t0 };
 }
 
-/** A row's playback: each whole loop's share, loops after the asked count dropped. */
 export function playback(row, loopsAsked) {
   const { play } = row;
   const P = periodOf(play.rafBefore);
@@ -62,7 +51,7 @@ export function playback(row, loopsAsked) {
   return { P, loops: whole.map((l) => onTime(l, play.n, play.fps, P, element)) };
 }
 
-/** A row's moves by kind: median, 90th percentile, n, the share over 1.3 P, and those never seen (§7.4, measure 3). */
+/** A row's moves by kind: median, 90th percentile, n, the share over 1.3 P, those never seen. */
 export function moves(row, P) {
   const out = {};
   for (const kind of ["forward", "back", "jump"]) {

@@ -44,6 +44,13 @@ export class View {
       this.#started = true;
       watch?.(data, "view");
       if (data.kind === "handle") return void element.attach(data.handle);
+      if (data.kind === "event" && element) {
+        element.heard(data);
+        // Playing, the canvas is down: what the worker paints is not what the reader sees.
+        if (element.playing && ["shown", "withheld", "waiting"].includes(data.type)) return;
+        this.current = element.current;
+        return void emit(data.type, data);
+      }
       if (data.kind === "event") {
         // The cine runs on the view worker's clock, so while it plays the page's current frame is the one it painted.
         if (this.#playing && ["shown", "withheld", "waiting"].includes(data.type)) this.current = data.i;
@@ -57,7 +64,10 @@ export class View {
     const offscreen = canvas.transferControlToOffscreen();
     this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, fillMode, keepAhead, size, element: element && { fps: element.fps }, lab: { settle, check } }, [offscreen]);
     this.#emit = emit;
-    element?.bind((type, event) => (element.playing && type === "shown" && (this.current = event.i), emit(type, event)), now());
+    element?.bind((type, event) => ((this.current = element.current), emit(type, event)), now(), {
+      cover: (i, frame) => this.#call("cover", { i, frame }, frame ? [frame] : []),
+      exact: () => this.#worker.postMessage({ kind: "exact" }),
+    });
     this.#watch = watch;
     if (booted.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);
   }
@@ -130,6 +140,7 @@ export class View {
 
   /** The current slice from the optimal-quality series' exact series, from now on. */
   exact() {
+    if (this.#element) return void this.#element.press();
     this.#worker.postMessage({ kind: "exact" });
   }
 
