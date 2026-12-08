@@ -1,0 +1,4 @@
+[
+{"id":"F1 BIND origin dropped","file":"scripts/demo-pair.sh","test":"scripts/demo-pair_test.sh","old":"for page in \"http://${BIND:-127.0.0.1}:8765\" http://127.0.0.1:8765","new":"for page in http://127.0.0.1:8765"},
+{"id":"F2 DIAL==BIND guard dropped","file":"scripts/demo-pair.sh","test":"scripts/demo-pair_test.sh","old":"if [[ \"${DIAL:-127.0.0.1}\" != \"${BIND:-127.0.0.1}\" ]]; then","new":"if true; then"}
+]

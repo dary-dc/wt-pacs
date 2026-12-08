@@ -130,3 +130,5 @@
 {"id": "SP2 dial never parsed", "file": "client/viewer/viewer.js", "test": "lab/page-open/stale-port.mjs", "result": "killed", "s": 0.6}
 {"id": "SP3 dial-link wt_url check dropped", "file": "client/viewer/dial-link.js", "test": "lab/page-open/stale-port.mjs", "result": "killed", "s": 0.7}
 {"id": "SP4 refused dial not terminated", "file": "client/viewer/viewer.js", "test": "lab/page-open/stale-port.mjs", "result": "survived", "s": 0.7}
+{"id": "F1 BIND origin dropped", "file": "scripts/demo-pair.sh", "test": "scripts/demo-pair_test.sh", "result": "survived", "s": 1.3}
+{"id": "F2 DIAL==BIND guard dropped", "file": "scripts/demo-pair.sh", "test": "scripts/demo-pair_test.sh", "result": "survived", "s": 1.4}

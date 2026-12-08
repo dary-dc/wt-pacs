@@ -1,8 +1,9 @@
 # V0-TEST-MUTATION-CLIENT
 
-state: started
+state: done
+outputs: this file and `docs/queue/V0-TEST-MUTATION-CLIENT/` on `claude/work-ledger`; nothing on product code
 by: 32tZgPid (resumed 2026-12-08 14:52 UTC; promo-V0-TEST-MUTATION-CLIENT before)
-heartbeat: 2026-12-08 14:55 UTC
+heartbeat: 2026-12-08 14:57 UTC
 
 Scope: the tests origin/claude/release-v0 adds or changes in `client/` and `scripts/` over origin/main
 (release-v0 at the fetch of 23:40 UTC), mutated in a scratch worktree. Read-only on product code.
@@ -28,13 +29,13 @@ the server's command line still holds `--allow-origin http://127.0.0.1:8765`, an
 Failure it hides: a pair started with `BIND=<LAN address> DIAL=<other>` and opened at `http://<LAN address>:8765`
 would be refused by both servers (an allow list replaces the default, per the script's own comment) and the gate
 stays green.
-Verified: trace of the script and test text; not executed (the test needs a release build of series-server,
-which did not fit the deadline).
+Verified: trace (12-07), then **measured 12-08**: with a release build of series-server the test passes unmutated and the
+mutant survives (`rows.jsonl`, F1).
 
 ### F2 (nit) scripts/demo-pair_test.sh — the `DIAL == BIND` branch is untested
 Mutant: drop the `if [[ DIAL != BIND ]]` guard so the list is always passed -> survives (the test only runs with
 DIAL=10.9.8.7). Functional effect is likely nil for a loopback dial (the page's own origin is in the list), so this
-is coverage only. Verified by trace, not executed.
+is coverage only. Verified by trace, then **measured 12-08**: the mutant survives.
 
 ### F3 (nit) scripts/dep_audit.py (125 new lines, gate step "deploy: no known vulnerability ...") has no test
 Nothing in the repo invokes it except `scripts/gate.sh:85`, which runs it as a check. Mutant: `sys.exit(0)` in
@@ -69,6 +70,8 @@ lines 17/44/89); not executed (needs node).
 | av1.test.mjs (native row copy, copy buffer) | 9 | 7 | AV1, AV5 |
 | lab/page-open/stale-port.mjs | 4 | 3 | SP4 |
 | **all** | **132** | **118** | **14** |
+
+With F1's and F2's two shell mutants (`batch5.json`), 134 mutants run, 16 survive.
 
 clock.test.mjs's change is the test's own rewrite with no product line behind it in this diff, so it has no mutant here.
 
@@ -106,17 +109,23 @@ set only while one finger is down and reset at every first touch, so the id chec
 
 ## Resume
 
-**Resumed 2026-12-08 by 32tZgPid**, node v22 here, `claude/release-v0` at `77ee2a51e` (unchanged since the first run), scratch worktree.
-Done: every changed test passes unmutated; batch 1 (34 mutants: the prepared list plus 9, dial-link, fullscreen, pair-check) run,
-4 survive (D3, D13, F8, P4): `V0-TEST-MUTATION-CLIENT/rows.jsonl`, harness `run.py`, spec `batch1.json`.
-Batch 2 (47 mutants: list, screen, touch, strip, visit-report) run, 4 survive (T6, T7, ST3, ST4).
-Batch 3 (47 mutants: controller, view, downloader, av1) run, 5 survive (C8, C28, VW3, AV1, AV5); all 128 parse (`syntax.py`).
-Next: trace the survivors, stale-port.mjs, then findings and done.
-Command: `cd <release-v0 worktree> && python3 run.py batchN.json rows.jsonl`.
+Done 12-08 by 32tZgPid (commits `bfcc051c3` to this one on `claude/work-ledger`): every changed JavaScript test and
+stale-port.mjs mutated, F1 and F2 executed. Not done: F3 and F4 stay by trace (F4's loop needs an ingest run of
+demo-series.sh); nothing else owed. To replay: a worktree of `claude/release-v0` at `77ee2a51e`, then
+`NODE_PATH=$(npm root -g) python3 run.py batchN.json rows.jsonl` from its root.
 
+## Result
 
-This run ended at 23:43 UTC on the deadline; state stays started because the JavaScript half is unmutated.
+134 mutants on what `claude/release-v0` adds over `main` in `client/` and `scripts/`, *measured*, 118 + 0 killed, 16
+survive: 2 equivalent (T6, T7), 6 minor gaps (F1, J1 to J5), the rest nits (F2, J6). F3 and F4 by trace. Fixtures and
+limits: unit tests with their own fakes, one headless Chromium page (stale-port), one shell test with the smoke cine; no
+phone, no browser beyond headless Chromium, no signed AV1 fixture (J1 is by trace).
+No blocker for the release: nothing survives that hides a wrong picture on the scope's series (unsigned).
+For V0-TEST-GAPS (already queued with F1 and F4): J1 to J5 are worth one test each; J2 and J3 are the cheapest.
 
-Unread / unmutated, all needing node: client/viewer/{dial-link,fullscreen,list,screen,touch,strip,visit-report}.test.mjs,
-client/view/{clock,controller,view,window}.test.mjs, scripts/pair-check.test.mjs, and the gate's new
-`lab/page-open/stale-port.mjs` (headless Chromium). scripts/demo-pair_test.sh not executed (release build).
+**For the owner, in plain words.** A mutation test breaks the code on purpose, one small change at a time, and checks
+that some test notices. Of 134 such breaks in the release's new client and script code, 118 were caught. The ones that
+slipped through are small: the full-screen button's click itself is never tested (only the code it calls), a refused
+dialling link's background downloader is not checked to be stopped, a signed-image fast path that our ultrasound and
+DBT series never take, and two orderings or refusals nobody asserts. None changes what a reader sees on today's
+series; each is a one-test fix, and the queue's V0-TEST-GAPS row is where they go. No decision is asked of you.
