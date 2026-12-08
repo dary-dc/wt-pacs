@@ -1,0 +1,23 @@
+
+chromium 158.0.8127.88: 6 opens, A = 3 as predicted
+
+| G | move | n | counted, mean | predicted, mean | counted − predicted, median | within ±1 | up to the target = k − key + 1 | read ahead, median (min–max) | page counter, median |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | forward | 126 | 5.76 | 3.90 | +2 | 8 % | 126/126 | 5 (5–5) | 4 |
+| 1 | back | 126 | 5.84 | 3.95 | +2 | 6 % | 126/126 | 5 (5–5) | 4 |
+| 1 | jump | 128 | 5.77 | 3.91 | +2 | 8 % | 128/128 | 5 (5–5) | 4 |
+| 1 | again | 128 | 5.77 | 3.91 | +2 | 8 % | 128/128 | 5 (5–5) | 4 |
+| 8 | forward | 126 | 9.32 | 7.46 | +2 | 8 % | 126/126 | 5 (5–5) | 4 |
+| 8 | back | 126 | 9.29 | 7.40 | +2 | 6 % | 126/126 | 5 (5–5) | 4 |
+| 8 | jump | 128 | 9.27 | 7.41 | +2 | 8 % | 128/128 | 5 (5–5) | 4 |
+| 8 | again | 128 | 9.27 | 7.41 | +2 | 8 % | 128/128 | 5 (5–5) | 4 |
+| 16 | forward | 126 | 13.38 | 11.52 | +2 | 8 % | 126/126 | 5 (5–5) | 4 |
+| 16 | back | 126 | 13.22 | 11.33 | +2 | 6 % | 126/126 | 5 (5–5) | 4 |
+| 16 | jump | 128 | 13.27 | 11.41 | +2 | 8 % | 128/128 | 5 (5–5) | 4 |
+| 16 | again | 128 | 13.27 | 11.41 | +2 | 8 % | 128/128 | 5 (5–5) | 4 |
+
+the count's check, up to the target = k − key + 1 on every move: PASS
+
+The same time again against the jump before it: equal on 384 of 384.
+
+mutant, chromium: G 8's clip served as G 1; one frame up to the target on 31 of 254 moves: caught

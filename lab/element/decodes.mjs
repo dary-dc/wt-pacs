@@ -1,5 +1,6 @@
 // Counts decodes a move (docs/video-containers/evidence/element-step.md §3) in headless Chromium and Firefox.
-// node decodes.mjs CLIPS OUT [rounds] [browsers] [--mutate] [--cdp URL]; --mutate serves the G 8 clip as G 1;
+// node decodes.mjs CLIPS OUT [rounds] [browsers] [--mutate] [--played] [--cdp URL]; --mutate serves the G 8 clip as G 1;
+// --played plays 0.2 s before the moves (§4.2);
 // --cdp drives a running Chromium (a phone's, over adb's DevTools socket) and serves on PORT for its adb reverse.
 import { createServer } from "node:http";
 import { readFile, appendFile, mkdir } from "node:fs/promises";
@@ -11,8 +12,9 @@ import { order } from "../order.mjs";
 const { chromium, firefox } = createRequire(import.meta.url)("playwright");
 const argv = process.argv.slice(2);
 const cdp = argv.includes("--cdp") ? argv.splice(argv.indexOf("--cdp"), 2)[1] : null;
-const args = argv.filter((a) => a !== "--mutate");
+const args = argv.filter((a) => !["--mutate", "--played"].includes(a));
 const mutate = argv.includes("--mutate");
+const played = argv.includes("--played");
 const [clips, out, rounds = "2", which = cdp ? "chromium" : "chromium,firefox"] = args;
 const here = dirname(fileURLToPath(import.meta.url));
 const types = { ".html": "text/html", ".mp4": "video/mp4", ".mjs": "text/javascript" };
@@ -47,7 +49,7 @@ for (const name of which.split(",")) {
   for (let round = 0; round < Number(rounds); round++) {
     for (const g of order([1, 8, 16], round)) {
       const page = await open();
-      await page.goto(`${base}/decodes.html`);
+      await page.goto(`${base}/decodes.html${played ? "?played" : ""}`);
       await page.waitForFunction(() => window.ready);
       if (name === "chromium") await browser.startTracing(page, { categories: ["media", "blink.user_timing"] });
       const result = await page.evaluate((clip) => window.runOpen(clip), `g${g}.mp4`);
@@ -63,6 +65,7 @@ for (const name of which.split(",")) {
       await page.close();
     }
   }
-  if (!cdp) await browser.close();
+  await browser.close(); // over --cdp this disconnects: the browser and its other tabs stay
 }
+server.closeAllConnections(); // a browser left running keeps its sockets open
 server.close();

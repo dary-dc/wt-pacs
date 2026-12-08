@@ -52,8 +52,11 @@ function jumps() {
   return Array.from({ length: FRAMES }, () => Number((s = (s * 1103515245n + 12345n) % 2147483648n) % BigInt(FRAMES)));
 }
 
+const played = new URLSearchParams(location.search).has("played");
+
 window.runOpen = async (clip) => {
   await load(clip);
+  if (played) { await video.play(); await sleep(200); video.pause(); }
   await quiet();
   const plan = [["start", 0]];
   for (let k = 1; k < FRAMES; k++) plan.push(["forward", k]);
@@ -62,7 +65,7 @@ window.runOpen = async (clip) => {
   const moves = [];
   for (const [kind, k] of plan) moves.push(await move(moves.length, kind, k));
   performance.mark(`move ${moves.length}`);
-  return { moves, userAgent: navigator.userAgent };
+  return { moves, played, userAgent: navigator.userAgent };
 };
 window.ready = true;
 </script>
