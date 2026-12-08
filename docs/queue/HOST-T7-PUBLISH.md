@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-08 20:50 UTC
-heartbeat: 2026-12-08 20:55 UTC
+heartbeat: 2026-12-08 21:02 UTC
 by: aWSdhofn
 outputs: claude/host-t7-publish 027898412 (deploy.sh published mode + its test, both mutants killed)
 ## Resume
@@ -36,3 +36,5 @@ six blocks P H H P P H, each a lab-host/jobs deploy of 4c07d34da in that arm, th
 ## Blocks
 
 * 1 P: job 20261208-2051-t7-b1-p exit 0 (healthy in 27 s); net-check run 48158826753, 0 of 9 failed; rows in HOST-T7-PUBLISH/b1-P-48158826753.txt
+* 2 H: job 20261208-2055-t7-b2-h exit 0; run 48159578296, net-check: 0 of 9 checks failed
+* 3 H: job 20261208-2058-t7-b3-h exit 0; run 48160197352, net-check: 0 of 9 checks failed
