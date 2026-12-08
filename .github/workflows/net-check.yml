@@ -1,0 +1,42 @@
+# The viewer checked against the lab host from a GitHub-hosted runner, a real internet path: docs/design/net-client-actions.md §4.
+# Never pull_request or workflow_dispatch; the host's URL is the lab-host environment's secret, which admits this branch alone.
+name: net-check
+
+on:
+  push:
+    branches: [claude/net-check]
+    paths: [lab/net-client/ask.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: net-check
+  cancel-in-progress: false
+
+env:
+  PLAYWRIGHT_VERSION: 1.56.1
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: lab-host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: Playwright with Chromium
+        run: |
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
+      - name: The check, scrubbed of the host
+        shell: bash
+        env:
+          LAB_HOST_URL: ${{ secrets.LAB_HOST_URL }}
+        run: |
+          set -o pipefail
+          lab/net-client/check.sh
