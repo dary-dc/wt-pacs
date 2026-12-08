@@ -53,7 +53,9 @@ fails if one is left.
 **The token's cookie** is named by the collector's port (a browser keys cookies by host alone, and the phone reaches every
 cell's collector as `127.0.0.1`), `SameSite=Lax` (a page opened by `am start` is a cross-site navigation, which `Strict` refuses)
 and lasts a day (a force-stop drops a session cookie). A post from another site still carries no cookie, so rows still need the
-token. `collector_cookie.test.mjs` shows all four in Chromium; on the phone's Chrome it is *theory* until a sitting runs it.
+token. `collector_cookie.test.mjs` shows all four in Chromium; on the phone's Chrome it is *theory* until a sitting runs it. Chromium
+writes its cookies to disk on a delay (*theory*; the delay not read here): let a minute pass after the runner page before the
+first force-stop.
 
 **On the phone over adb** (the clip probe, `lab/element/phone.sh`, `gpu_depth.sh`): every step of those scripts reads
 `/dev/null`, so an Enter typed or piped for a prompt reaches the prompt (`adb shell` reads its stdin); the host closes only the
