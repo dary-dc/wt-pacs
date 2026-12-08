@@ -1,12 +1,12 @@
 State: running
 started: 2026-12-08T14:18Z
-heartbeat: 2026-12-08T16:03Z
+heartbeat: 2026-12-08T16:20Z
 outputs: rows in the local round folder ~/phone-round-2026-12/rows; copied per cell to claude/work-ledger:docs/phone-rows/raw/2026-12-08/
 ## Resume
 Sitting 1 of Amendment 27: `docs/phone-rows/run-card-2026-12.md` at its reviewed state (as of `7e360d04c`, before PHONE-CARD-COMPLETE's in-place edits from `e1f0ceb86`, which sitting 1 does not follow), cells 1, 2 (G 1 only), 3, 4 and 6, in
 the card's order and rests, after its "Before the day" block. Data only: no decision, no row's state changed here.
 
-**Where it stands**: cell 1 running since 16:01 (on battery, adb over Wi-Fi).
+**Where it stands**: cell 1 done (8 of 8); the rest before cell 2 (≤ 33 °C, on battery).
 
 ## Setup (how this sitting differs from the card's text, and why)
 
@@ -36,7 +36,16 @@ the card's order and rests, after its "Before the day" block. Data only: no deci
 
 ## Cells
 
+**Cell 1's first start, 16:01, did not run** (no row; 12 min of the phone lost, nothing else): the kit's host answered 403 to
+`hwcost.html`. Its token cookie is `SameSite=Strict`, and a page opened by `am start` is a cross-site navigation, so Chrome does not
+send it (the runner page set it; requests from inside a page carry it). Fixed for this sitting by `&t=TOKEN` on each page's
+URL (cells 1–3; the host accepts the token in the query). The card's commands and `lab/devices/README.md` carry the same
+`am start` without it: **a kit defect for the card's owner**, not fixed on any branch here. The rows check then waited
+silently; it now stops on no row 60 s after a start and on no new row for 180 s (`~/phone-round-2026-12/wait-rows.py`, and
+`stall.sh` for cells 4 and 6, whose scripts wait up to `WAIT_S` 3600 s for a page's end).
+
+
 | cell | start UTC | end UTC | commit | rows | battery °C start/end | machine before | repeat? |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | before the day | 14:20 | 14:44 | (each cell's) | `~/phone-round-2026-12/`: coders 232 s, `dbts_b1` series 292 s, hardware units 259 s (at 2 CPUs); cells 4–5's clips fetched and their L and V forms made ahead (434 s, `hwclip.py forms` skips them in the cell); cell 6's clips made ahead | — | — | no |
-| 1 hardware cost split | 16:01 | | `85e4ea1d8` | `rows/hwcost/` | 33.0 / | load 0.79; phone 95 %, unplugged 16 min | |
+| 1 hardware cost split | 16:13:40 | 16:15:18 | `85e4ea1d8` | `docs/phone-rows/raw/2026-12-08/cell-1-hwcost/` (rows, session, device log); local `rows/hwcost/` | 32.0 / 32.8 | load 0.23; phone 95 %, on battery, adb over Wi-Fi | no: 8 of 8 rounds, summary, no error row; 672 decodes an arm (hardware all `RGBA`, software all `I420P10`); 192 software `native` copies checked, 0 failed; `c2.qti.av1.decoder` 5433 lines in the device log |

@@ -1,0 +1,10 @@
+start 2026-12-08T16:01:11Z
+ 13:01:11 up  3:00,  1 user,  load average: 0.72, 0.65, 0.64
+  USB powered: false
+  level: 95
+  temperature: 330
+attempt 2 2026-12-08T16:13:45Z (attempt 1 at 16:01: hwcost.html 403, no row)
+logcat -d c2.qti.av1.decoder: 5433
+streamed c2.qti.av1.decoder: 5433
+  temperature: 328
+end 2026-12-08T16:15:27Z
