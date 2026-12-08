@@ -228,6 +228,15 @@ else
   skip "optimal quality's test needs ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt"
 fi
 
+step "client: ?play=element on a synthetic 4:2:0 view — the canvas up while paused and down while playing, its labels, no seek onto a slice shown exact, every pause and seek settled, the canvas's picture the video's own, nothing loaded with the switch off (headless Chromium)"
+if [[ $browser -eq 1 && -f "$INGEST_BUILD/payload/libdecode.so" && -x "$INGEST_BUILD/aom-3.15.1/bin/aomenc" ]] \
+  && "$PYTHON" -c "import numpy, xxhash" 2>/dev/null; then
+  run 1 cargo build --release --quiet -p series-server -p pack-series
+  run 1 env PYTHON="$PYTHON" NODE_PATH="$(npm root -g)" node lab/element/paths/rules.mjs
+else
+  skip "the element's rules need ingest/tools.sh's build and the browser"
+fi
+
 step "client: the native core's decode — every committed frame digest, through ingest/tools.sh's dav1d and OpenJPH — and its view module's want, store, credits and hand-over"
 if [[ -f "$INGEST_BUILD/payload/libdecode.so" ]]; then
   run 1 cargo test -p native-client --features decode --quiet -- decode:: view::
