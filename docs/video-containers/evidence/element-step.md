@@ -386,3 +386,104 @@ element's extra decodes are cheap in software (a few milliseconds); on a phone's
 are not: a DBT step costs about a fifth of a second to a second and a half in Chromium (corrected 2026-12-06: this table first
 charged the player for our own copy out of the decoder, which it never makes, and read up to 2.8 s). This was software
 decoding on a server with a synthetic clip; the phone can be counted the same way with one change to its tool.
+
+## 4. Why five frames past the target, why none in Firefox, and a counter for the phone (2026-12-08, the queue row ELEMENT-READAHEAD)
+
+§3.1 left two things open: Chromium decoded **5** frames past the target on every move (3 or 4 predicted), and Firefox, paused,
+decoded **none** (10 predicted). The owner's reading, to verify: this is the player's decode-ahead for playback, and setting
+`currentTime` for each step flushes it each time, so stepping by seeks throws away work that playback would have used.
+
+### 4.1 Chromium: the renderer's four frames and the decoder stream's two (*source code*, Chromium `158.0.8127.88`)
+
+* The renderer holds **four** frames from the seek's target on. Its cap's default is `limits::kMaxVideoFrames`
+  ([`video_renderer_impl.h` L350-L351](https://github.com/chromium/chromium/blob/158.0.8127.88/media/renderers/video_renderer_impl.h#L350-L351): *"`"MediaInitialBufferingSizeForHaveEnough", 3, limits::kMaxVideoFrames, 10};`"*,
+  the arguments being *"`Tuneable(const char* name, T minimum_value, T default_value, T maximum_value);`"*,
+  [`tuneable.h` L28](https://github.com/chromium/chromium/blob/158.0.8127.88/media/base/tuneable.h#L28); *"`inline constexpr int kMaxVideoFrames = 4;`"*,
+  [`limits.h` L27](https://github.com/chromium/chromium/blob/158.0.8127.88/media/base/limits.h#L27)). §3 read the 3 as the value; it is the minimum. A flush puts the cap back to
+  that default (*"Reset preroll capacity so seek time is not penalized."*, [`video_renderer_impl.cc` L141-L146](https://github.com/chromium/chromium/blob/158.0.8127.88/media/renderers/video_renderer_impl.cc#L141-L146)),
+  and the renderer stops asking for frames once it holds them (*"`if (HaveReachedBufferingCap(max_buffered_frames_))`"* *"`return;`"*, L823-L824).
+* The decoder stream behind it keeps decoding until it holds as many outputs as the decoder takes requests
+  ([`decoder_stream.cc` L348-L350](https://github.com/chromium/chromium/blob/158.0.8127.88/media/filters/decoder_stream.cc#L348-L350): *"`int num_decodes = ready_outputs_.size() + unprepared_outputs_.size() +`"*
+  *"`pending_decode_requests_;`"* *"`return buffers_left && num_decodes < GetMaxDecodeRequests();`"*), and each read the renderer
+  makes starts another (L232-L233: *"`if (state_ == State::kStateNormal && CanDecodeMore()) {`"* *"`ReadFromDemuxerStream();`"*).
+* Chromium's software AV1 decoder is dav1d behind the offloading wrapper at every width
+  ([`dav1d_video_decoder.h` L113-L117](https://github.com/chromium/chromium/blob/158.0.8127.88/media/filters/dav1d_video_decoder.h#L113-L117): *"`class OffloadingDav1dVideoDecoder : public OffloadingVideoDecoder {`"* …
+  *"`: OffloadingVideoDecoder(`"* *"`0,`"*, the minimum width offloaded), which takes **two** requests
+  ([`offloading_video_decoder.cc` L191-L198](https://github.com/chromium/chromium/blob/158.0.8127.88/media/filters/offloading_video_decoder.cc#L191-L198): *"The current value of 2 was determined via
+  experimental adjustment until a 4K60 VP9 playback dropped zero frames."* *"`return offload_task_runner_ ? 2 : 1;`"*).
+* **So, derived after the count**: the target and 3 more in the renderer, 2 more in the stream: **5 past the target**, as
+  counted on every move with room (§3.1). §3's prediction of 3 or 4 misread the tuneable and left the stream out.
+* **On the phone** (*source code*, *theory* until counted): Android's hardware path is the same stream over
+  `MediaCodecVideoDecoder`, which also takes two ([`media_codec_video_decoder.cc` L1486-L1491](https://github.com/chromium/chromium/blob/158.0.8127.88/media/gpu/android/media_codec_video_decoder.cc#L1486-L1491):
+  *"We indicate that we're done decoding a frame as soon as we submit it to MediaCodec so the number of parallel decode requests
+  just sets the upper limit of the size of our pending decode queue."* *"`return 2;`"*). So the stream's count is again target
+  + 5 submitted, but there a decode event is a submission to MediaCodec, which may hold more frames of its own: the trace counts
+  what Chromium hands the codec, not what the codec decodes.
+* **Where the frames before the target leave the page's counter** (§3.1: `webkitDecodedFrameCount` rose 4 a move at every G): still
+  open, and now a contradiction stated. The renderer counts a frame as it queues it
+  ([`video_renderer_impl.cc` L808](https://github.com/chromium/chromium/blob/158.0.8127.88/media/renderers/video_renderer_impl.cc#L808), *"`++stats_.video_frames_decoded;`"*) and skips
+  a frame before the target uncounted only when *"`(min_buffered_frames_ == 1 || cant_read) && is_before_start_time`"* (L648);
+  at the default cap of 4, with the stream able to read, the code as read here would count them and then drop them
+  (*"`if (!sink_started_ && frame->timestamp() <= start_timestamp_) {`"* *"`algorithm_->Reset();`"*, L660-L661). The count says
+  they are not counted. What decides it: a trace of the renderer's `FrameReady` per frame, not done here.
+
+### 4.2 Firefox: a paused MediaSource element that never played minimizes its preroll (*source code*, `FIREFOX_155_0_RELEASE`)
+
+* A MediaSource element's default preload is metadata ([`HTMLMediaElement.cpp` L3342-L3345](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/dom/media/mediaelement/HTMLMediaElement.cpp#L3342-L3345):
+  *"`if (mMediaSource) {`"* *"`return HTMLMediaElement::PRELOAD_METADATA;`"*), unless it is playing or autoplays
+  (L3374: *"`if ((AllowedToPlay() && HasAttr(nsGkAtoms::autoplay)) || !mPaused) {`"* *"`nextAction = HTMLMediaElement::PRELOAD_ENOUGH;`"*).
+* That preload becomes the decoder's minimize-preroll (L3477-L3480: *"`MediaDecoderInit decoderInit(`"* …
+  *"`mPreloadAction == HTMLMediaElement::PRELOAD_METADATA, mHasSuspendTaint,`"*), which the state machine copies
+  ([`MediaDecoderStateMachineBase.cpp` L51](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/dom/media/MediaDecoderStateMachineBase.cpp#L51): *"`mMinimizePreroll(aDecoder->GetMinimizePreroll()),`"*).
+* With it set, the decoding state asks for no frames beyond what the seek decoded
+  ([`MediaDecoderStateMachine.cpp` L3151-L3154](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/dom/media/MediaDecoderStateMachine.cpp#L3151-L3154): *"`if (mMaster->IsVideoDecoding() && !mMaster->mMinimizePreroll &&`"*
+  *"`!mMaster->HaveEnoughDecodedVideo()) {`"* *"`EnsureVideoDecodeTaskQueued();`"*), and the first play clears it for good
+  (L3824-L3828: *"Once we start playing, we don't want to minimize our prerolling, as we assume the user is likely to want to keep
+  playing in future."* *"`mMinimizePreroll = false;`"*).
+* Without it, the queue is filled after a seek to *"`GetAmpleVideoFrames() * mPlaybackRate + 1`"* (L3576-L3579), 10 + 1 for a
+  software decoder (`media.video-queue.default-size` *"`value: 10`"*, [`StaticPrefList.yaml` L13291-L13294](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/modules/libpref/init/StaticPrefList.yaml#L13291-L13294))
+  and 3 + 1 for a hardware one (`media.video-queue.hw-accel-size` *"`value: 3`"*, L13282-L13285).
+* **So, derived**: §3's page (`decodes.html`) never plays, so Firefox decoded none past the target. A page that played once, as a
+  viewer does, should read ahead **10** past the target on every paused seek with room (software). Checked in §4.4.
+
+### 4.3 The owner's reading, against the sources
+
+**Holds, with one correction.** Every `currentTime` set flushes the decoder and every decoded frame (§3) and then refills the
+read-ahead playback wants: in Chromium always (5 past the target, 4 of them kept by the renderer, 2 in the stream, one of those
+the target's neighbour counted twice above: 3 + 2), in Firefox once the element has played (10, §4.2). The next step's flush throws
+all of it away, even when the frame asked next is among them. The correction: a paused element that has never played does no
+read-ahead in Firefox, so the work thrown away there is the decode from the key frame alone.
+
+**Is there a step that is not a seek?** In no engine run here, at the standard's and the engines' sources:
+
+* HTML: *"On setting, if the media element's readyState is HAVE_NOTHING, then it must set the media element's default playback
+  start position to the new value; otherwise, it must set the official playback position to the new value and then seek to the
+  new value."* (`currentTime`), and *"The fastSeek(time) method must seek to the time given by time, with the
+  approximate-for-speed flag set."* ([the media elements' section](https://html.spec.whatwg.org/multipage/media.html), fetched
+  2026-12-08). Both are the seeking algorithm; the standard defines no frame step.
+* Chromium: the element's interface moves the position only by `currentTime` and play; `fastSeek` is not built
+  ([`html_media_element.idl` L64-L65](https://github.com/chromium/chromium/blob/158.0.8127.88/third_party/blink/renderer/core/html/media/html_media_element.idl#L64-L65): *"`attribute double currentTime;`"*
+  *"`// FIXME: void fastSeek(double time);`"*).
+* Firefox: `seekToNextFrame()`, off by default ([`StaticPrefList.yaml` L13749-L13752](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/modules/libpref/init/StaticPrefList.yaml#L13749-L13752):
+  *"`- name: media.seekToNextFrame.enabled`"* … *"`value: false`"*), and a seek all the same
+  ([`HTMLMediaElement.webidl` L171](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_155_0_RELEASE/dom/webidl/HTMLMediaElement.webidl#L171): *"The SeekToNextFrame() is a kind of seek
+  operation"*); the state machine runs it as an accurate seek (`MediaDecoderStateMachine.cpp` L2435-L2444).
+* What is left is play: frames come from the read-ahead without a flush, but a pause lands on whatever the clock reached, not on
+  an asked frame (*theory*: no source promises a frame boundary). It is not a step; protocol C (`docs/design/us-element.md` §7.4)
+  measures playback as playback.
+
+### 4.4 The check and the phone's counter (pre-registered 2026-12-08 23:00 UTC, before any of these rows, by ELEMENT-READAHEAD)
+
+* **Firefox played once** (`decodes.html?played`: before the moves, play for 0.2 s, then pause, then wait for quiet): **predicted**
+  (*source code*, §4.2) up to the target as §3 (k − key + 1, every move) and then 10 more on every move with ten frames left after
+  the target, `mozDecodedFrames` counting them (it counts each decoder output, §3). Chromium played once: unchanged, 5 past the
+  target (the renderer and stream do not depend on having played). One round each, G 1, 8 and 16, headless, this container.
+  **As predicted** when the median read-ahead is 10 (Firefox) and 5 (Chromium) over the moves with room. Firefox carries no
+  timestamps, so its read-ahead is counted − (k − key + 1).
+* **The phone's counter**: `decodes.mjs --cdp URL` drives a running Chromium over the DevTools protocol instead of launching one:
+  on the phone, Chrome's own socket forwarded by adb (`adb forward tcp:9222 localabstract:chrome_devtools_remote`), the page
+  served on `PORT` and reversed (`adb reverse tcp:PORT tcp:PORT`). The same page, the same trace categories, the same per-move
+  split by timestamps; it opens and closes only its own tab. **Dry run**: a local headless Chromium started with
+  `--remote-debugging-port=9222`, 2 rounds, then the mutant (G 8 served as G 1), one round. **Passes** when the count's check
+  (up to the target = k − key + 1 on every move) holds on every open, the read-ahead reads as §3.1's on this host, and the
+  mutant is caught.
