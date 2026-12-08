@@ -1,0 +1,23 @@
+Region: westus
+udp53=ok
+kernel=7.0.0-1020-azure cc=cubic rmem_max=1048576 wmem_max=4194304
+tcp_connect_ms=172.7 173.1 172.0 173.8 173.6
+round=0 arm=ts hosted, client ts: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 3736 ms, first exact on screen 2547 ms, readbacks 0:0 32:0 63:0 63:0, page heard 26 messages, 0 with pixels, cache: 0 of 64 read
+round=0 arm=ts viewer check: every frame complete, exact and drawn (chromium, ts)
+round=0 arm=wasm hosted, client wasm: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 4135 ms, first exact on screen 2934 ms, readbacks 0:0 32:0 63:0 63:0, page heard 26 messages, 0 with pixels, cache: 0 of 64 read
+round=0 arm=wasm viewer check: every frame complete, exact and drawn (chromium, wasm)
+round=0 arm=ws hosted, client ws: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 3412 ms, first exact on screen 2401 ms, readbacks 0:0 32:0 63:0 63:0, page heard 21 messages, 0 with pixels, cache: 0 of 64 read
+round=0 arm=ws viewer check: every frame complete, exact and drawn (chromium, ws)
+round=1 arm=ws hosted, client ws: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 3487 ms, first exact on screen 2578 ms, readbacks 0:0 32:0 63:0 63:0, page heard 22 messages, 0 with pixels, cache: 0 of 64 read
+round=1 arm=ws viewer check: every frame complete, exact and drawn (chromium, ws)
+round=1 arm=wasm hosted, client wasm: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 4273 ms, first exact on screen 3098 ms, readbacks 0:0 32:0 63:0 63:0, page heard 25 messages, 0 with pixels, cache: 0 of 64 read
+round=1 arm=wasm viewer check: every frame complete, exact and drawn (chromium, wasm)
+round=1 arm=ts hosted, client ts: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 4229 ms, first exact on screen 2518 ms, readbacks 0:0 32:0 63:0 63:0, page heard 29 messages, 0 with pixels, cache: 0 of 64 read
+round=1 arm=ts viewer check: every frame complete, exact and drawn (chromium, ts)
+round=2 arm=wasm hosted, client wasm: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 4409 ms, first exact on screen 3229 ms, readbacks 0:0 32:0 63:0 63:0, page heard 25 messages, 0 with pixels, cache: 0 of 64 read
+round=2 arm=wasm viewer check: every frame complete, exact and drawn (chromium, wasm)
+round=2 arm=ws hosted, client ws: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 3408 ms, first exact on screen 2360 ms, readbacks 0:0 32:0 63:0 63:0, page heard 22 messages, 0 with pixels, cache: 0 of 64 read
+round=2 arm=ws viewer check: every frame complete, exact and drawn (chromium, ws)
+round=2 arm=ts hosted, client ts: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 3727 ms, first exact on screen 2501 ms, readbacks 0:0 32:0 63:0 63:0, page heard 27 messages, 0 with pixels, cache: 0 of 64 read
+round=2 arm=ts viewer check: every frame complete, exact and drawn (chromium, ts)
+net-check: 0 of 9 checks failed
