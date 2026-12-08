@@ -33,6 +33,7 @@ const LABELS = {
   lossless: "✓ Lossless",
   failed: `Lossless check failed · ${VIEW} shown`,
   waiting: "Not ready · lossless asked again when connected",
+  element: "AV1 video · not checked",
 };
 /** The quality label of what is painted, `{ className, text }`: the class gives its colour, the text says the same. */
 export const labelOf = (quality) => ({ className: quality ?? "", text: LABELS[quality] ?? "" });

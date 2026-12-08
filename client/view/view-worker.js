@@ -21,6 +21,8 @@ let latest = null;
 let settle;
 let checks;
 let cine = null;
+/** `?play=element`'s source, which takes the coded frames in place of the store: element.js. */
+let element = null;
 /** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
 const gl = Promise.withResolvers();
 /** Steps on each play and pause, so a play whose clock is still loading starts no cine once overtaken. */
@@ -48,9 +50,10 @@ function paint(frame, display, { read = false } = {}) {
   return gl.ready ? draw() : gl.promise.then(draw);
 }
 
-function start({ canvas, meta, fillMode, keepAhead, size, lab = {} }) {
+function start({ canvas, meta, fillMode, keepAhead, size, element: asked, lab = {} }) {
   boot.viewStart = now();
   controller = new Controller({ meta, fillMode, keepAhead, paint, emit, size });
+  if (asked) element = import("./element.js").then(({ ElementSource }) => new ElementSource({ meta, fps: asked.fps, emit, post: (handle) => postMessage({ kind: "handle", handle }, [handle]) }));
   settle = lab.settle;
   checks = lab.check && import(lab.check);
   gl.canvas = canvas;
@@ -78,22 +81,24 @@ async function connect({ port, url, certHash, opts, issuedAt, sent }) {
   downloader = port;
   controller.issuedAt = issuedAt;
   const { store } = controller;
-  const want = store.want(controller.want(), controller.decodeFirst);
+  const source = element && (await element);
+  if (source) source.issuedAt = issuedAt;
+  const want = source ? source.want() : store.want(controller.want(), controller.decodeFirst);
   const connecting = DownloaderClient.connect(url, certHash, {
     ...opts,
     fill: undefined,
     want,
-    decodeFirst: store.askedDecoded,
+    decodeFirst: source ? 0 : store.askedDecoded,
     port,
     heldAcks: true,
     dialled: true,
-    onFrame: (f) => controller.take(f),
-    onError: ({ frameIndex, reason, lost }) => controller.refused(frameIndex, reason, lost),
+    onFrame: (f) => (source ?? controller).take(f),
+    onError: ({ frameIndex, reason, lost }) => (source ?? controller).refused(frameIndex, reason, lost),
   });
   // A task later, so the dial has been posted: connect posts it after a microtask.
   setTimeout(() => startPainter(gl.canvas));
   controller.client = await connecting;
-  store.link(controller.client, sent);
+  if (!source) store.link(controller.client, sent);
 }
 
 /** An optimal-quality series' exact series, on a downloader of its own: no fill, each frame asked when the reader asks it. */

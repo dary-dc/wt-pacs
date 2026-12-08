@@ -48,10 +48,12 @@ if (!lab.refused && q.has("view") && q.get("view") !== "worker") lab.refused = `
 /** `?window=v0`: frames past the memory window fetched ahead and kept coded, not decoded. docs/client/evidence/ask-model.md §12 */
 const keepAhead = q.get("window") === "v0";
 if (!lab.refused && keepAhead && q.get("fill") === "0") lab.refused = "refused: window v0 needs the fill";
-/** A dialling link's series, dialled before its metadata lands; null for any other link, or where the lab pins the transport. */
+/** `?play=element`: the clip through the browser's video element where the series qualifies, decided from its metadata: docs/design/us-element-play.md §2.1 */
+const playElement = q.get("play") === "element";
+/** A dialling link's series, dialled before its metadata lands; null for any other link, where the lab pins the transport, or under `?play=element`. */
 let dial = null;
 try {
-  if (!lab.refused && lab.transport.wt_url === undefined) dial = dialOf(q, q.get("series"), location.hostname);
+  if (!lab.refused && lab.transport.wt_url === undefined && !playElement) dial = dialOf(q, q.get("series"), location.hostname);
 } catch (e) {
   lab.refused = e.message;
 }
@@ -181,9 +183,26 @@ function unshown(quality, mark = { className: "", text: "" }) {
   status();
 }
 const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 });
+const cineFps = 1000 / (meta.frameTimeMs ?? (meta.cineRate ? 1000 / meta.cineRate : 100));
+
+/** The element's page half, or null with why on the status line: the series' form, then the engine's MSE in a worker. */
+async function elementFor(m) {
+  const { unplayable } = await import("/client/view/element.js");
+  const why = unplayable(m);
+  if (why) return void (elementNote = `element not used: ${why}`);
+  const { ElementPlayer } = await import("/client/view/element-page.js");
+  const video = document.createElement("video");
+  video.id = "element";
+  canvas.before(video);
+  document.body.classList.add("element");
+  elementNote = "play element";
+  return new ElementPlayer(video, { n, fps: cineFps });
+}
+let elementNote = null;
+const element = playElement ? await elementFor(meta) : null;
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
+view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, element, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
 
 /** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
 function showQuality({ quality, about }) {
@@ -209,6 +228,7 @@ function status() {
     `routes: ${routes}`,
     `codec ${meta.codec ?? "htj2k"}`,
     `renderer ${rendererName}${soft}`,
+    ...(elementNote ? [elementNote] : []),
     ...(shown?.firstShownMs != null ? [`first picture ${Math.round(shown.firstShownMs)} ms`] : []),
     progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms` : fillMode ? "filling" : "on demand",
     ...[lastError(errors, shown)].filter(Boolean).map((e) => `error: ${e}`),
@@ -249,6 +269,8 @@ try {
   if (dialled) await view.connect(dial.url, "", dialled.config, issuedAt, dialled);
   else {
     const opts = { ...(await startOf(meta, transport.wt_url, delivery.transportFile, levels)), wsUrl: transport.ws_url };
+    // The element takes the coded frames, the whole clip in order: element.js.
+    if (element) Object.assign(opts, { decode: false, firstWant: [...Array(n).keys()] });
     // A lab harness slows the CPU from here: lab/viewer/levers.js.
     await lab.started?.();
     issuedAt = boot.connect = now();
@@ -267,7 +289,8 @@ const pair = await pairing.catch((e) => {
   return null;
 });
 sliceEl.hidden = false;
-if (pair) connectExact();
+// The element makes no exact claim: its lossless button is not offered (us-element-play.md §2.3, the canvas's half owed).
+if (pair && !element) connectExact();
 
 /** `?metrics=1`: the live panel, polled once a second, the poll after the last one's answer; a failed poll is shown and the next one tried. */
 async function pollMetrics(before = null) {
@@ -323,13 +346,14 @@ if (!fillMode) show(0);
 
 const toggleFull = fullScreenOn(document.getElementById("full"));
 const cineEl = document.getElementById("cine");
-const cineFps = 1000 / (meta.frameTimeMs ?? (meta.cineRate ? 1000 / meta.cineRate : 100));
 function toggleCine() {
   if (view.playing) view.pause();
   else view.play(cineFps);
   cineEl.textContent = view.playing ? "❚❚" : "▶";
 }
 cineEl.onclick = toggleCine;
+// The video plays and stops on its own too: its end, a media key.
+if (element) for (const ev of ["play", "pause"]) document.getElementById("element").addEventListener(ev, () => (cineEl.textContent = view.playing ? "❚❚" : "▶"));
 
 const display = () => view.setDisplay({ window: userVoi, invert, pose });
 function reset() {
