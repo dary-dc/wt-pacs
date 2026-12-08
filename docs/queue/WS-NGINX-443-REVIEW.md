@@ -1,8 +1,8 @@
 state: done
-started: 
-heartbeat: 2026-12-08T00:28Z
+started: 2026-12-07T23:59Z
+heartbeat: 2026-12-08T00:34Z
 by: cKwGPJhJ
-outputs: findings in this file; claude/ws-nginx-443 line doc only (docs/lines/release.md); nothing fixed, nothing merged; PR 510 left as is
+outputs: findings in this file; claude/ws-nginx-443 56d1c5016, line doc only (docs/lines/release.md), gate --quick OK 375 s; nothing fixed, nothing merged; PR 510 left as is
 ## Resume
 Done 2026-12-08T00:28Z. Nothing owed by this row: no blocker, so no -FIX row. The minors below are for whoever next touches deploy/.
 ## Result
