@@ -43,6 +43,15 @@ that the release branch carries. The older owner questions stand as §Resume 202
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
+## Resume 2026-12-08, 01:30 UTC
+
+**Promotional API credit, 12-07 23:10 to 23:55 UTC.** Eight read-only rows ran on an expiring API credit, outside the paused
+account: V0-FRESH-REVIEW-SERVER, -CLIENT, -DEPLOY, V0-README-RUN, V0-TEST-MUTATION-SERVER, -CLIENT, V0-SIMPLIFY-SEARCH-SERVER,
+-CLIENT ($10 together; findings in their status files). No blocker in `claude/release-v0`. Their goal-1 findings are queued as
+V0-RENEW-FIX, V0-README-FIX, V0-TEST-GAPS and V0-FRONT-DOOR-LEAKS (each with its review, from 04:00). V0-TEST-MUTATION-CLIENT
+(the run had no `node`) and V0-SIMPLIFY-SEARCH-CLIENT are left `started` with a Resume, taken as any stalled row. The
+simplification candidates (server S2, client S1 and S2) are goal 2's: for the owner, with the API page's six decisions.
+
 ## Resume 2026-12-07, 02:40 UTC
 
 **The session of 12-06 15:30 to 12-07 02:40** was a learning exchange with the owner on the view's paths (copies, element
