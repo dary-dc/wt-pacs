@@ -1,0 +1,25 @@
+1 g1 AA: fill 2477 m1 168 m6 505d 0r reopen 1418/2107
+1 g1 D1: fill 2342 m1 48 m6 0d 505r reopen 780/1479
+1 g1 C: fill 2486 m1 170 m6 505d 0r reopen 1443/2168
+1 g1 D3: fill 2473 m1 67 m6 0d 505r reopen 779/1178
+1 g1 M: fill 15893 m1 22 m6 0d 0r reopen 1350/3799
+1 g1 DW: fill 2423 m1 61 m6 0d 540r reopen 1326/1631
+1 g8 AA: fill 2551 m1 173/462 m6 568d 0r reopen 1547/2097
+1 g8 D1: fill 2522 m1 50/50 m6 0d 526r reopen 750/1318
+1 g8 C: fill 2572 m1 170/493 m6 528d 0r reopen 1614/2131
+1 g8 D3: fill 2564 m1 82/79 m6 0d 492r reopen 768/1165
+1 g8 M: fill 15361 m1 24/19 m6 0d 0r reopen 1725/3451
+1 g8 DW: fill 2627 m1 68/92 m6 0d 526r reopen 1349/1649
+2 g1 D1: fill 2494 m1 55 m6 0d 540r reopen 758/1473
+2 g1 D3: fill 2383 m1 71 m6 0d 540r reopen 769/1160
+2 g1 AA: fill 2422 m1 131 m6 540d 0r reopen 1359/2045
+2 g1 DW: fill 2412 m1 64 m6 0d 540r reopen 1309/1614
+2 g1 C: fill 2390 m1 164 m6 540d 0r reopen 1398/2080
+2 g1 M: fill 16121 m1 27 m6 0d 0r reopen 1325/3533
+2 g8 D1: fill 2517 m1 45/54 m6 0d 526r reopen 763/1347
+2 g8 D3: fill 2554 m1 70/68 m6 0d 526r reopen 760/1156
+2 g8 AA: fill 2563 m1 171/535 m6 528d 0r reopen 1613/2174
+2 g8 DW: fill 2591 m1 68/68 m6 0d 492r reopen 1401/1750
+2 g8 C: fill 2631 m1 180/597 m6 528d 0r reopen 1528/2107
+2 g8 M: fill 16536 m1 22/20 m6 0d 0r reopen 1812/3458
+exit 0
