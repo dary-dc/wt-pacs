@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-08 (PHONE-CARD-COMPLETE), 2026-12-07 (§Candidates and discarded), 2026-12-04 (LIST-ON-SCREEN-FIX-2-REVIEW, FRAME-COPY-REVIEW, LIST-ON-SCREEN-FIX-2, LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-08 (V0-SIMPLIFY-SEARCH-CLIENT, PHONE-CARD-COMPLETE), 2026-12-07 (§Candidates and discarded), 2026-12-04 (LIST-ON-SCREEN-FIX-2-REVIEW, FRAME-COPY-REVIEW, LIST-ON-SCREEN-FIX-2, LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -9,6 +9,10 @@ on lossy wireless; bit-exact; fill and latency both count.
 
 ## State now
 
+* 2026-12-08 (V0-SIMPLIFY-SEARCH-CLIENT, `docs/queue/V0-SIMPLIFY-SEARCH-CLIENT.md`): every `client/` file `claude/release-v0` changes
+  read for deletions, a proposal: S1 the `copyBuffer: "kept"` switch (~55 lines), S2 the `pack: "loop"` switch (~5), S3 the strip
+  line's inline bottom beaten by `!important` on a touch screen (~2), R7 the README's stale `--phones` paragraph. S1 and S2 each
+  cost an unrun phone arm; the owner's, with goal 2.
 * 2026-12-07 (SNAPPED-QUAD-REVIEW, `docs/queue/SNAPPED-QUAD-REVIEW.md`): the quad on whole pixels (`claude/snapped-quad` `7dbd22302`,
   PR 508 into `claude/paint-edge-row`) re-run blind, no blocker: cells, mutants and cost as claimed, SwiftShader only; the theory
   shown by probe (SwiftShader snaps vertices to 1/16 px; corners off that grid fail exact cells). The GPU run owed; the native
