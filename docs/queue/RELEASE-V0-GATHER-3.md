@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-08 18:50 UTC
-heartbeat: 2026-12-08 18:58 UTC
+heartbeat: 2026-12-08 18:48 UTC
 by: 34548dd7
 outputs: (pending) claude/release-v0
 ## Resume
@@ -14,3 +14,4 @@ docs/lines/release.md's first line), claude/lab-host-scrub-dashed b8aa922c1, cla
 entry kept) and docs/lines/transport.md (both bullets kept). Left out: claude/v0-test-gaps-client-2 (its review not run). Next: the
 gate's prerequisites (wasm-pack, cargo-audit 0.23.0, meson, .venv, vendor, dockerd), then the whole gate; push only when green.
 If this session ends: redo the merges as above in a fresh worktree, then `PYTHON=.venv/bin/python scripts/gate.sh`.
+2026-12-08 18:48 UTC: gate prerequisites installing (wasm-pack, cargo-audit, .venv, vendor, the WASM client; dockerd with mirror.gcr.io).
