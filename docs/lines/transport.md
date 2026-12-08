@@ -83,6 +83,12 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **A second client off the host** (2026-12-07, T7, part of T6): GitHub-hosted runners send QUIC on UDP 443 (**measured**,
+  three jobs, AWS and Azure); the workflow against the lab host built on `claude/net-check` (NET-CHECK-BUILD), its dry run
+  green with no host, with what it can never claim: [`docs/design/net-client-actions.md`](../design/net-client-actions.md).
+  Reviewed 2026-12-08 (NET-CHECK-BUILD-REVIEW): only `claude/net-check` can read the URL once the environment's branch rule is
+  set; one leak fixed (an IPv4 address ending a sentence). UDP 4433/4434 to a far host untested until the owner sets the
+  `lab-host` environment's rule, then its secret.
 * **The exact frame's path, A against C** (T5): C built for a fair race, then the race; theory and the protocol are the
   page above.
 * **The transport stacks compared** (moved from the codecs line 2026-12-06): HTJ2K alone over WebTransport against
