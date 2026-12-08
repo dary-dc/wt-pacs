@@ -83,6 +83,11 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **The pair's exact series on 4434 from outside (2026-12-08, `claude/host-exact-4434`, review due):** `lab/host/deploy.sh`
+  takes `pair <series> <exact series>`, and `lab/net-client/exact.mjs` presses `l` on a running host's optimal-quality series.
+  On the lab host, `dbts_b1-q8-g8` with `dbts_b1` on 4434: 9 of 9 opens from one GitHub-hosted runner (ts, wasm, ws) painted the
+  HTJ2K exact frame labelled Lossless, and a digest flipped on its way read *Lossless check failed* every time. No rate claimed.
+  Rows and rule: `claude/work-ledger:docs/queue/HOST-EXACT-4434.md`.
 * **T7 from outside, rootful publish against host networking (2026-12-08, `claude/host-t7-publish`, review due):** `lab/host/deploy.sh`
   takes `published`; six interleaved blocks from GitHub-hosted runners on `usb_cine`, 54 of 54 checks exact on both arms, and
   at one region and RTT the two arms tie; no cost of Docker's rootful publish detectable at that rate. Rootless publish not
