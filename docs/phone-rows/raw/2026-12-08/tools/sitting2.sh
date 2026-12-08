@@ -5,7 +5,7 @@
 #   sitting2.sh prep            the laptop's part: clips fetched, forms made (no phone)
 #   sitting2.sh 5|P|F|M|GPU     one cell, its planted fault first; exits non-zero where its script would
 set -euo pipefail
-R=$HOME/phone-round-2026-12; . "$R/env"; cd "$R/wt-us-element"; export PATH=$R/main/lab/av1/.venv/bin:$PATH
+R=${R:-$HOME/phone-round-2026-12}; . "$R/env"; cd "$R/wt-us-element"; export PATH=$R/main/lab/av1/.venv/bin:$PATH
 C5=$ROWS/hwclip-copies-uscine_crc1; P_=$ROWS/element-play; F_=$ROWS/element-first; M_=$ROWS/element-costs; G_=$ROWS/gpu-depth
 cell() { python3 lab/devices/hwclip.py run phone "$C5/$1" "$C5/forms" "$DATA" uscine_crc1 --rounds "$2" --query "cell=copies&$3" && python3 lab/devices/hwclip.py copies "$C5/$1" --expect "$4"; }
 probe() { python3 lab/element/phone_play.py run phone "$1" "$2/forms" "$2/$3" "${@:4}"; }
