@@ -1,5 +1,6 @@
 // Counts decodes a move (docs/video-containers/evidence/element-step.md §3) in headless Chromium and Firefox.
-// node decodes.mjs CLIPS OUT [rounds] [browsers] [--mutate]; --mutate serves the G 8 clip as G 1.
+// node decodes.mjs CLIPS OUT [rounds] [browsers] [--mutate] [--cdp URL]; --mutate serves the G 8 clip as G 1;
+// --cdp drives a running Chromium (a phone's, over adb's DevTools socket) and serves on PORT for its adb reverse.
 import { createServer } from "node:http";
 import { readFile, appendFile, mkdir } from "node:fs/promises";
 import { join, extname, dirname } from "node:path";
@@ -8,9 +9,11 @@ import { createRequire } from "node:module";
 import { order } from "../order.mjs";
 
 const { chromium, firefox } = createRequire(import.meta.url)("playwright");
-const args = process.argv.slice(2).filter((a) => a !== "--mutate");
-const mutate = process.argv.includes("--mutate");
-const [clips, out, rounds = "2", which = "chromium,firefox"] = args;
+const argv = process.argv.slice(2);
+const cdp = argv.includes("--cdp") ? argv.splice(argv.indexOf("--cdp"), 2)[1] : null;
+const args = argv.filter((a) => a !== "--mutate");
+const mutate = argv.includes("--mutate");
+const [clips, out, rounds = "2", which = cdp ? "chromium" : "chromium,firefox"] = args;
 const here = dirname(fileURLToPath(import.meta.url));
 const types = { ".html": "text/html", ".mp4": "video/mp4", ".mjs": "text/javascript" };
 
@@ -23,8 +26,8 @@ const server = createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end();
   }
-}).listen(0);
-const base = `http://127.0.0.1:${server.address().port}`;
+}).listen(Number(process.env.PORT ?? 0));
+const base = `http://${cdp ? "localhost" : "127.0.0.1"}:${server.address().port}`;
 
 // The decode events between two page marks; a trace's timestamps share one clock across processes.
 function decodesPerMove(trace) {
@@ -39,10 +42,11 @@ function decodesPerMove(trace) {
 await mkdir(out, { recursive: true });
 const engines = { chromium, firefox };
 for (const name of which.split(",")) {
-  const browser = await engines[name].launch();
+  const browser = cdp ? await chromium.connectOverCDP(cdp) : await engines[name].launch();
+  const open = () => (cdp ? browser.contexts()[0].newPage() : browser.newPage());
   for (let round = 0; round < Number(rounds); round++) {
     for (const g of order([1, 8, 16], round)) {
-      const page = await browser.newPage();
+      const page = await open();
       await page.goto(`${base}/decodes.html`);
       await page.waitForFunction(() => window.ready);
       if (name === "chromium") await browser.startTracing(page, { categories: ["media", "blink.user_timing"] });
@@ -51,7 +55,7 @@ for (const name of which.split(",")) {
         const per = decodesPerMove((await browser.stopTracing()).toString());
         result.moves.forEach((m, j) => { m.traced = per[j] ?? null; });
       }
-      const row = { browser: name, version: browser.version(), round, g, mutate, ...result };
+      const row = { browser: name, version: browser.version(), round, g, mutate, cdp: Boolean(cdp), ...result };
       await appendFile(join(out, `${name}${mutate ? "-mutant" : ""}.jsonl`), JSON.stringify(row) + "\n");
       const sum = result.moves.reduce((s, m) => s + m.decoded, 0);
       console.log(name, round, `G${g}`, `moves ${result.moves.length}`, `decoded ${sum}`,
@@ -59,6 +63,6 @@ for (const name of which.split(",")) {
       await page.close();
     }
   }
-  await browser.close();
+  if (!cdp) await browser.close();
 }
 server.close();

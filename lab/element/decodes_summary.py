@@ -43,6 +43,7 @@ def table(browser, opens):
         head += " counted = k − key + 1 | parsed, mean |"
     print(head)
     print("|" + " --- |" * (head.count("|") - 1))
+    whole = True
     for (g, kind), ms in sorted(cells.items(), key=lambda c: (c[0][0], KINDS.index(c[0][1]))):
         count = [len(frames(m["traced"])) if traced else m["decoded"] for m in ms]
         pred = [predicted(m["asked"], g, READ_AHEAD[browser]) for m in ms]
@@ -53,14 +54,17 @@ def table(browser, opens):
         if traced:
             exact = sum(sum(f <= m["asked"] for f in frames(m["traced"])) == m["asked"] - key(m["asked"], g) + 1 for m in ms)
             ahead = [sum(f > m["asked"] for f in frames(m["traced"])) for m in ms if m["asked"] + 6 <= LAST]
+            whole &= exact == len(ms)
             line += (f" {exact}/{len(ms)} | {statistics.median(ahead):.0f} ({min(ahead)}–{max(ahead)}) |"
                      f" {statistics.median(m['decoded'] for m in ms):.0f} |")
         else:
             exact = sum(m["decoded"] == m["asked"] - key(m["asked"], g) + 1 for m in ms)
+            whole &= exact == len(ms)
             line += f" {exact}/{len(ms)} | {statistics.mean(m['parsed'] for m in ms):.2f} |"
         print(line)
     same = [(a["decoded"], b["decoded"]) if not traced else (len(frames(a["traced"])), len(frames(b["traced"])))
             for o in opens for a, b in zip(o["moves"], o["moves"][1:]) if a["kind"] == "jump" and b["kind"] == "again"]
+    print(f"\nthe count's check, up to the target = k − key + 1 on every move: {'PASS' if whole else 'FAIL'}")
     print(f"\nThe same time again against the jump before it: equal on {sum(x == y for x, y in same)} of {len(same)}.")
 
 
@@ -71,10 +75,12 @@ def mutant(path):
         ms = [m for m in o["moves"] if m["kind"] in KINDS]
         if "traced" in ms[0]:
             ok = sum(sum(f <= m["asked"] for f in frames(m["traced"])) == 1 for m in ms)
-            print(f"\nmutant, {o['browser']}: G 8's clip served as G 1; one frame up to the target on {ok} of {len(ms)} moves")
+            print(f"\nmutant, {o['browser']}: G 8's clip served as G 1; one frame up to the target on {ok} of {len(ms)} moves:"
+                  f" {'caught' if ok < len(ms) else 'NOT CAUGHT'}")
         else:
             ok = sum(m["decoded"] == 1 for m in ms)
-            print(f"\nmutant, {o['browser']}: G 8's clip served as G 1; one frame decoded on {ok} of {len(ms)} moves")
+            print(f"\nmutant, {o['browser']}: G 8's clip served as G 1; one frame decoded on {ok} of {len(ms)} moves:"
+                  f" {'caught' if ok < len(ms) else 'NOT CAUGHT'}")
 
 
 def main():
