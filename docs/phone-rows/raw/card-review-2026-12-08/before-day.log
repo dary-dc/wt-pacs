@@ -1,0 +1,1189 @@
+tools: ok
+Cloning into '/tmp/claude-0/round/R/main'...
+From https://github.com/dary-dc/wt-pacs
+ * branch                claude/hardware-table -> FETCH_HEAD
+Preparing worktree (detached HEAD bc30ac817)
+HEAD is now at bc30ac817 codecs line: the energy reader's fix reviewed, no blocker, two nits for its next touch
+From https://github.com/dary-dc/wt-pacs
+ * branch                claude/cache-cold-read -> FETCH_HEAD
+Preparing worktree (detached HEAD 59da683ad)
+HEAD is now at 59da683ad lab/decoded-store: the last row the stopped run wrote
+From https://github.com/dary-dc/wt-pacs
+ * branch                claude/us-element -> FETCH_HEAD
+Preparing worktree (detached HEAD fb73ee025)
+HEAD is now at fb73ee025 codecs line: the software arm of cells C and M reviewed blind, no blocker, two findings
+From https://github.com/dary-dc/wt-pacs
+ * branch                claude/revisit-cost -> FETCH_HEAD
+Preparing worktree (detached HEAD 621130bb0)
+HEAD is now at 621130bb0 docs: the client's line, the decoder's state reused, fix reviewed
+From https://github.com/dary-dc/wt-pacs
+ * branch                claude/held-writes -> FETCH_HEAD
+Preparing worktree (detached HEAD 6dfa74729)
+HEAD is now at 6dfa74729 docs: the held writes' link to the revisit harness by its branch
+From https://github.com/dary-dc/wt-pacs
+ * branch                claude/preview-vs-preview -> FETCH_HEAD
+Preparing worktree (detached HEAD 59bcc0998)
+HEAD is now at 59bcc0998 preview-vs-preview: §13.6's dial floor and the path samples' clock (each session's start, joined by session_id, the link in the file's name); the Predictions and §13.5's note on the dial, not the metadata fetch; summary.py leaves hidden loads out of every median and names them; observer.test.mjs stubs addEventListener and tests a hidden load
+From https://github.com/dary-dc/wt-pacs
+ * branch                claude/window-size-trade -> FETCH_HEAD
+Preparing worktree (detached HEAD 72819d6cd)
+HEAD is now at 72819d6cd window-size: the sliding arm's 10-pass dry run (three visits whole, 40 decodes a pass, S-transfer flat, S-shared peaked at 2.9 GB then collected), the latency arms re-run after the walk's refactor; §4 the arm as built, its peak reading added before any phone row, the phone's commands and time; summary.mjs reads sliding rows; docs/lines/client
+STEP tools.sh 15:18:04
+--- aom_configure: Detected CPU: x86_64
+Running C compiler test: pie_check
+CONFIG_PIC enabled for position independent executable (PIE) build
+Running C compiler test: unistd_check
+Running CXX compiler test: unistd_check
+Running C compiler test: fenv_check
+Checking C compiler flag support for: -std=c11
+Checking C++ compiler flag support for: -std=c++17
+Checking C compiler flag support for: -Wall
+Checking C++ compiler flag support for: -Wall
+Checking C compiler flag support for: -Wdisabled-optimization
+Checking C++ compiler flag support for: -Wdisabled-optimization
+Checking C compiler flag support for: -Wextra
+Checking C++ compiler flag support for: -Wextra
+Checking C compiler flag support for: -Wextra-semi
+Checking C++ compiler flag support for: -Wextra-semi
+Checking C compiler flag support for: -Wextra-semi-stmt
+Checking C++ compiler flag support for: -Wextra-semi-stmt
+Checking C compiler flag support for: -Wfloat-conversion
+Checking C++ compiler flag support for: -Wfloat-conversion
+Checking C compiler flag support for: -Wformat=2
+Checking C++ compiler flag support for: -Wformat=2
+Checking C compiler flag support for: -Wimplicit-function-declaration
+Checking C compiler flag support for: -Wlogical-op
+Checking C++ compiler flag support for: -Wlogical-op
+Checking C compiler flag support for: -Wmissing-declarations
+Checking C++ compiler flag support for: -Wmissing-declarations
+Checking C compiler flag support for: -Wmissing-prototypes
+Checking C compiler flag support for: -Wpointer-arith
+Checking C++ compiler flag support for: -Wpointer-arith
+Checking C compiler flag support for: -Wshadow
+Checking C++ compiler flag support for: -Wshadow
+Checking C compiler flag support for: -Wshorten-64-to-32
+Checking C++ compiler flag support for: -Wshorten-64-to-32
+Checking C compiler flag support for: -Wsign-compare
+Checking C++ compiler flag support for: -Wsign-compare
+Checking C compiler flag support for: -Wstring-conversion
+Checking C++ compiler flag support for: -Wstring-conversion
+Checking C compiler flag support for: -Wtype-limits
+Checking C++ compiler flag support for: -Wtype-limits
+Checking C compiler flag support for: -Wundef
+Checking C++ compiler flag support for: -Wundef
+Checking C compiler flag support for: -Wuninitialized
+Checking C++ compiler flag support for: -Wuninitialized
+Checking C compiler flag support for: -Wunreachable-code-aggressive
+Checking C++ compiler flag support for: -Wunreachable-code-aggressive
+Checking C compiler flag support for: -Wunused
+Checking C++ compiler flag support for: -Wunused
+Checking C compiler flag support for: -Wvla
+Checking C++ compiler flag support for: -Wvla
+Checking C compiler flag support for: -Wc23-extensions
+Checking C++ compiler flag support for: -Wc++20-extensions
+Checking C++ compiler flag support for: -Wc++23-extensions
+Checking C compiler flag support for: -Wstack-usage=100000
+Checking C++ compiler flag support for: -Wstack-usage=240000
+Checking C compiler flag support for: -D_LARGEFILE_SOURCE
+Checking C++ compiler flag support for: -D_LARGEFILE_SOURCE
+Checking C compiler flag support for: -D_FILE_OFFSET_BITS=64
+Checking C++ compiler flag support for: -D_FILE_OFFSET_BITS=64
+Checking C compiler flag support for: -msse2
+Checking C++ compiler flag support for: -msse2
+Checking C compiler flag support for: -msse3
+Checking C++ compiler flag support for: -msse3
+Checking C compiler flag support for: -mssse3
+Checking C++ compiler flag support for: -mssse3
+Checking C compiler flag support for: -msse4.1
+Checking C++ compiler flag support for: -msse4.1
+Checking C compiler flag support for: -msse4.2
+Checking C++ compiler flag support for: -msse4.2
+Checking C compiler flag support for: -mavx2
+Checking C++ compiler flag support for: -mavx2
+    av1    - AOMedia Project AV1 Encoder v3.15.1 (default)
+1.5.4-0-g54706fc
+/tmp/claude-0/round/R/main/ingest/.build/openjph/lib/libopenjph.so.0.31.0
+/tmp/claude-0/round/R/main/ingest/.build/payload/libdecode.so
+STEP demo-series 15:20:35
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: python3.11 -m pip install --upgrade pip
+dbts_b1: 50 frames 2560x3328x1, 10-bit stored, range 0..1023
+dbts_b1-level: level 1, 50 prefixes 26.9–27.3 % of a frame, 27.1 % on average
+series                          bytes  of exact      s
+dbts_b1                     107410091    1.0000     66
+dbts_b1-level               107410420    1.0000       
+dbts_b1-q8-g1                23479346    0.2186     74
+dbts_b1-q8-g8                23208296    0.2161     58
+250 s in all on 4 cores, x86_64, Intel(R) Xeon(R) Processor @ 2.30GHz
+STEP builds 15:24:45
+ Downloading crates ...
+  Downloaded futures-sink v0.3.34
+  Downloaded const-oid v0.10.2
+  Downloaded cpufeatures v0.2.17
+  Downloaded form_urlencoded v1.2.2
+  Downloaded asn1-rs-impl v0.2.0
+  Downloaded generic-array v0.14.7
+  Downloaded asn1-rs-derive v0.6.0
+  Downloaded crypto-common v0.2.2
+  Downloaded digest v0.11.3
+  Downloaded futures-core v0.3.34
+  Downloaded cfg-if v1.0.4
+  Downloaded cpufeatures v0.3.1
+  Downloaded block-buffer v0.12.1
+  Downloaded crypto-common v0.1.7
+  Downloaded openssl-probe v0.2.1
+  Downloaded futures-task v0.3.34
+  Downloaded scopeguard v1.2.0
+  Downloaded rustc-hash v2.1.3
+  Downloaded sha1 v0.10.7
+  Downloaded errno v0.3.14
+  Downloaded matchers v0.2.0
+  Downloaded percent-encoding v2.3.2
+  Downloaded num-conv v0.2.2
+  Downloaded rand_pcg v0.10.2
+  Downloaded rusticata-macros v4.1.0
+  Downloaded deranged v0.5.8
+  Downloaded powerfmt v0.2.0
+  Downloaded idna_adapter v1.2.2
+  Downloaded lru-slab v0.1.2
+  Downloaded potential_utf v0.1.6
+  Downloaded lazy_static v1.5.0
+  Downloaded cfg_aliases v0.2.2
+  Downloaded displaydoc v0.2.7
+  Downloaded block-buffer v0.10.4
+  Downloaded find-msvc-tools v0.1.12
+  Downloaded httlib-huffman v0.3.4
+  Downloaded pem v3.0.6
+  Downloaded data-encoding v2.11.1
+  Downloaded octets v0.3.7
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded rand_chacha v0.9.0
+  Downloaded digest v0.10.7
+  Downloaded nu-ansi-term v0.50.3
+  Downloaded quinn-udp v0.5.15
+  Downloaded rand_core v0.10.1
+  Downloaded rustls-native-certs v0.8.4
+  Downloaded autocfg v1.5.1
+  Downloaded chacha20 v0.10.2
+  Downloaded shlex v2.0.1
+  Downloaded synstructure v0.13.2
+  Downloaded tinyvec_macros v0.1.1
+  Downloaded bit-vec v0.9.1
+  Downloaded httparse v1.10.1
+  Downloaded litemap v0.8.3
+  Downloaded lock_api v0.4.14
+  Downloaded num-integer v0.1.47
+  Downloaded oid-registry v0.8.1
+  Downloaded once_cell v1.21.4
+  Downloaded parking_lot v0.12.5
+  Downloaded parking_lot_core v0.9.12
+  Downloaded rand_core v0.9.5
+  Downloaded rustls-pki-types v1.15.1
+  Downloaded sha2 v0.11.0
+  Downloaded getrandom v0.2.17
+  Downloaded hybrid-array v0.4.15
+  Downloaded icu_provider v2.3.1
+  Downloaded log v0.4.34
+  Downloaded num-traits v0.2.19
+  Downloaded pin-project-lite v0.2.17
+  Downloaded serde_derive v1.0.229
+  Downloaded untrusted v0.9.0
+  Downloaded getrandom v0.3.4
+  Downloaded socket2 v0.6.5
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded bitflags v2.13.1
+  Downloaded der-parser v10.0.0
+  Downloaded base64 v0.22.1
+  Downloaded getrandom v0.4.3
+  Downloaded icu_locale_core v2.3.0
+  Downloaded zeroize v1.9.0
+  Downloaded icu_normalizer_data v2.3.0
+  Downloaded rcgen v0.14.10
+  Downloaded serde v1.0.229
+  Downloaded slab v0.4.12
+  Downloaded tinyvec v1.13.2
+  Downloaded tokio-macros v2.7.2
+  Downloaded bytes v1.12.1
+  Downloaded asn1-rs v0.7.2
+  Downloaded minimal-lexical v0.2.1
+  Downloaded utf-8 v0.7.6
+  Downloaded cc v1.4.5
+  Downloaded http v1.5.0
+  Downloaded icu_collections v2.3.0
+  Downloaded icu_properties v2.3.0
+  Downloaded smallvec v1.16.0
+  Downloaded tokio-rustls v0.26.5
+  Downloaded num-bigint v0.4.8
+  Downloaded rand v0.10.2
+  Downloaded rustls-webpki v0.103.16
+  Downloaded nom v7.1.3
+  Downloaded tracing-core v0.1.36
+  Downloaded io-uring v0.7.15
+  Downloaded mio v1.2.3
+  Downloaded rand v0.9.5
+  Downloaded typenum v1.20.1
+  Downloaded x509-parser v0.18.1
+  Downloaded yoke-derive v0.8.2
+  Downloaded zerovec-derive v0.11.6
+  Downloaded aho-corasick v1.1.5
+  Downloaded futures-util v0.3.34
+  Downloaded icu_properties_data v2.3.0
+  Downloaded idna v1.1.0
+  Downloaded url v2.5.8
+  Downloaded zerovec v0.11.8
+  Downloaded subtle v2.6.1
+  Downloaded signal-hook-registry v1.4.8
+  Downloaded writeable v0.6.4
+  Downloaded time v0.3.55
+  Downloaded zerocopy v0.8.59
+  Downloaded thread_local v1.1.10
+  Downloaded rustls v0.23.46
+  Downloaded time-core v0.1.9
+  Downloaded tracing-log v0.2.0
+  Downloaded wtransport-proto v0.7.2
+  Downloaded regex-syntax v0.8.11
+  Downloaded thiserror-impl v2.0.20
+  Downloaded zerofrom v0.1.8
+  Downloaded zerofrom-derive v0.1.7
+  Downloaded tinystr v0.8.4
+  Downloaded tracing-attributes v0.1.31
+  Downloaded time-macros v0.2.32
+  Downloaded version_check v0.9.5
+  Downloaded icu_normalizer v2.3.0
+  Downloaded utf8_iter v1.0.4
+  Downloaded thiserror v2.0.20
+  Downloaded tokio-tungstenite v0.28.0
+  Downloaded syn v2.0.119
+  Downloaded tungstenite v0.28.0
+  Downloaded yasna v0.6.0
+  Downloaded yoke v0.8.3
+  Downloaded zerotrie v0.2.5
+  Downloaded regex-automata v0.4.18
+  Downloaded tracing-subscriber v0.3.23
+  Downloaded libc v0.2.189
+  Downloaded tracing v0.1.44
+  Downloaded tokio v1.53.3
+  Downloaded ring v0.17.14
+  Downloaded sharded-slab v0.1.7
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling stable_deref_trait v1.2.1
+   Compiling typenum v1.20.1
+   Compiling smallvec v1.16.0
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.12
+   Compiling thiserror v2.0.20
+   Compiling syn v3.0.5
+   Compiling syn v2.0.119
+   Compiling cc v1.4.5
+   Compiling pin-project-lite v0.2.17
+   Compiling once_cell v1.21.4
+   Compiling autocfg v1.5.1
+   Compiling memchr v2.8.3
+   Compiling ring v0.17.14
+   Compiling num-traits v0.2.19
+   Compiling log v0.4.34
+   Compiling version_check v0.9.5
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling generic-array v0.14.7
+   Compiling icu_properties_data v2.3.0
+   Compiling bytes v1.12.1
+   Compiling synstructure v0.13.2
+   Compiling utf8_iter v1.0.4
+   Compiling displaydoc v0.2.7
+   Compiling zerovec-derive v0.11.6
+   Compiling thiserror-impl v2.0.20
+   Compiling zerofrom-derive v0.1.7
+   Compiling yoke-derive v0.8.2
+   Compiling zeroize v1.9.0
+   Compiling parking_lot_core v0.9.12
+   Compiling zerofrom v0.1.8
+   Compiling icu_normalizer_data v2.3.0
+   Compiling rustls-pki-types v1.15.1
+   Compiling yoke v0.8.3
+   Compiling zerovec v0.11.8
+   Compiling zerotrie v0.2.5
+   Compiling tracing-core v0.1.36
+   Compiling tinystr v0.8.4
+   Compiling potential_utf v0.1.6
+   Compiling icu_locale_core v2.3.0
+   Compiling icu_collections v2.3.0
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.10.1
+   Compiling cfg_aliases v0.2.2
+   Compiling zerocopy v0.8.59
+   Compiling time-core v0.1.9
+   Compiling minimal-lexical v0.2.1
+   Compiling untrusted v0.9.0
+   Compiling getrandom v0.3.4
+   Compiling num-conv v0.2.2
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling icu_provider v2.3.1
+   Compiling time-macros v0.2.32
+   Compiling nom v7.1.3
+   Compiling tracing-attributes v0.1.31
+   Compiling errno v0.3.14
+   Compiling socket2 v0.6.5
+   Compiling deranged v0.5.8
+   Compiling serde_core v1.0.229
+   Compiling cpufeatures v0.3.1
+   Compiling powerfmt v0.2.0
+   Compiling itoa v1.0.18
+   Compiling rustls v0.23.46
+   Compiling getrandom v0.4.3
+   Compiling tracing v0.1.44
+   Compiling rusticata-macros v4.1.0
+   Compiling signal-hook-registry v1.4.8
+   Compiling parking_lot v0.12.5
+   Compiling icu_normalizer v2.3.0
+   Compiling time v0.3.55
+   Compiling icu_properties v2.3.0
+   Compiling rustls-webpki v0.103.16
+   Compiling asn1-rs-derive v0.6.0
+   Compiling asn1-rs-impl v0.2.0
+   Compiling tokio-macros v2.7.2
+   Compiling mio v1.2.3
+   Compiling hybrid-array v0.4.15
+   Compiling slab v0.4.12
+   Compiling anyhow v1.0.104
+   Compiling utf8parse v0.2.2
+   Compiling subtle v2.6.1
+   Compiling zmij v1.0.23
+   Compiling anstyle-parse v1.0.0
+   Compiling tokio v1.53.3
+   Compiling asn1-rs v0.7.2
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_core v0.9.5
+   Compiling idna_adapter v1.2.2
+   Compiling chacha20 v0.10.2
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling quinn-udp v0.5.15
+   Compiling num-integer v0.1.47
+   Compiling oid-registry v0.8.1
+   Compiling tinyvec_macros v0.1.1
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle v1.0.14
+   Compiling lazy_static v1.5.0
+   Compiling data-encoding v2.11.1
+   Compiling colorchoice v1.0.5
+   Compiling quinn-proto v0.11.18 (/tmp/claude-0/round/R/wt-revisit-cost/patched/quinn-proto)
+   Compiling httparse v1.10.1
+   Compiling anstyle-query v1.1.5
+   Compiling percent-encoding v2.3.2
+   Compiling serde_json v1.0.151
+   Compiling form_urlencoded v1.2.2
+   Compiling anstream v1.0.0
+   Compiling tinyvec v1.13.2
+   Compiling num-bigint v0.4.8
+   Compiling digest v0.10.7
+   Compiling rand v0.10.2
+   Compiling idna v1.1.0
+   Compiling rand_chacha v0.9.0
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling rand_pcg v0.10.2
+   Compiling quinn v0.11.11 (/tmp/claude-0/round/R/wt-revisit-cost/patched/quinn)
+   Compiling regex-syntax v0.8.11
+   Compiling rustc-hash v2.1.3
+   Compiling clap_lex v1.1.0
+   Compiling lru-slab v0.1.2
+   Compiling strsim v0.11.1
+   Compiling const-oid v0.10.2
+   Compiling cpufeatures v0.2.17
+   Compiling serde v1.0.229
+   Compiling heck v0.5.0
+   Compiling sha1 v0.10.7
+   Compiling clap_derive v4.6.4
+   Compiling regex-automata v0.4.18
+   Compiling clap_builder v4.6.6
+   Compiling digest v0.11.3
+   Compiling rand v0.9.5
+   Compiling url v2.5.8
+   Compiling der-parser v10.0.0
+   Compiling http v1.5.0
+   Compiling serde_derive v1.0.229
+   Compiling openssl-probe v0.2.1
+   Compiling utf-8 v0.7.6
+   Compiling httlib-huffman v0.3.4
+   Compiling base64 v0.22.1
+   Compiling octets v0.3.7
+   Compiling frame-envelope v0.1.0 (/tmp/claude-0/round/R/wt-revisit-cost/common/frame-envelope)
+   Compiling futures-sink v0.3.34
+   Compiling wtransport v0.7.2 (/tmp/claude-0/round/R/wt-revisit-cost/patched/wtransport)
+   Compiling io-uring v0.7.15
+   Compiling futures-task v0.3.34
+   Compiling futures-core v0.3.34
+   Compiling futures-util v0.3.34
+   Compiling wtransport-proto v0.7.2
+   Compiling series-bundle v0.1.0 (/tmp/claude-0/round/R/wt-revisit-cost/common/series-bundle)
+   Compiling pem v3.0.6
+   Compiling tungstenite v0.28.0
+   Compiling rustls-native-certs v0.8.4
+   Compiling x509-parser v0.18.1
+   Compiling clap v4.6.6
+   Compiling matchers v0.2.0
+   Compiling sha2 v0.11.0
+   Compiling sharded-slab v0.1.7
+   Compiling tracing-log v0.2.0
+   Compiling thread_local v1.1.10
+   Compiling nu-ansi-term v0.50.3
+   Compiling bitflags v2.13.1
+   Compiling tracing-subscriber v0.3.23
+   Compiling tokio-tungstenite v0.28.0
+   Compiling fod v0.1.0 (/tmp/claude-0/round/R/wt-revisit-cost/common/fod)
+   Compiling tokio-rustls v0.26.5
+   Compiling series-server v0.1.0 (/tmp/claude-0/round/R/wt-revisit-cost/server)
+   Compiling pack-series v0.1.0 (/tmp/claude-0/round/R/wt-revisit-cost/tools/pack-series)
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `series-server` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 58s
+
+added 5 packages, and audited 6 packages in 4s
+
+found 0 vulnerabilities
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+  dist/session.js  13.7kb
+
+⚡ Done in 16ms
+
+  dist/ws-session.js  12.1kb
+
+⚡ Done in 25ms
+
+  dist/race-session.js  16.5kb
+
+⚡ Done in 12ms
+
+  ../../contract/run.mjs  46.2kb
+
+⚡ Done in 11ms
+
+  ../../contract/dist/fake-session.js  23.4kb
+
+⚡ Done in 13ms
+
+  ../../contract/dist/downloader-rig.js  20.9kb
+
+⚡ Done in 9ms
+
+  ../../contract/dist/dispatch-rig.js  106.5kb
+
+⚡ Done in 22ms
+
+  test/run.mjs  21.0kb
+
+⚡ Done in 6ms
+wrote dist/session.js dist/ws-session.js dist/race-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+cert_sha256=093ae0f5bd3fd7e5b5f9fbae03ad7376baf69572c8f08e31b4544cff7e9dcde6
+wrote /tmp/claude-0/round/R/wt-revisit-cost/client/dev-transport.json
+Wrote /tmp/claude-0/round/R/wt-revisit-cost/server/dev-cert/cert.pem and key.pem (gitignored; expires in ~10 days)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling stable_deref_trait v1.2.1
+   Compiling smallvec v1.16.0
+   Compiling typenum v1.20.1
+   Compiling find-msvc-tools v0.1.12
+   Compiling shlex v2.0.1
+   Compiling syn v3.0.5
+   Compiling syn v2.0.119
+   Compiling thiserror v2.0.20
+   Compiling cc v1.4.5
+   Compiling pin-project-lite v0.2.17
+   Compiling autocfg v1.5.1
+   Compiling once_cell v1.21.4
+   Compiling memchr v2.8.3
+   Compiling num-traits v0.2.19
+   Compiling writeable v0.6.4
+   Compiling ring v0.17.14
+   Compiling litemap v0.8.3
+   Compiling version_check v0.9.5
+   Compiling synstructure v0.13.2
+   Compiling log v0.4.34
+   Compiling generic-array v0.14.7
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_properties_data v2.3.0
+   Compiling zerofrom-derive v0.1.7
+   Compiling yoke-derive v0.8.2
+   Compiling displaydoc v0.2.7
+   Compiling zerovec-derive v0.11.6
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.3
+   Compiling thiserror-impl v2.0.20
+   Compiling zerotrie v0.2.5
+   Compiling zeroize v1.9.0
+   Compiling utf8_iter v1.0.4
+   Compiling bytes v1.12.1
+   Compiling zerovec v0.11.8
+   Compiling icu_normalizer_data v2.3.0
+   Compiling rustls-pki-types v1.15.1
+   Compiling tinystr v0.8.4
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.3.0
+   Compiling icu_locale_core v2.3.0
+   Compiling tracing-core v0.1.36
+   Compiling icu_provider v2.3.1
+   Compiling getrandom v0.2.17
+   Compiling scopeguard v1.2.0
+   Compiling rand_core v0.10.1
+   Compiling time-core v0.1.9
+   Compiling minimal-lexical v0.2.1
+   Compiling num-conv v0.2.2
+   Compiling untrusted v0.9.0
+   Compiling zerocopy v0.8.59
+   Compiling cfg_aliases v0.2.2
+   Compiling getrandom v0.3.4
+   Compiling time-macros v0.2.32
+   Compiling nom v7.1.3
+   Compiling lock_api v0.4.14
+   Compiling tracing-attributes v0.1.31
+   Compiling socket2 v0.6.5
+   Compiling errno v0.3.14
+   Compiling serde_core v1.0.229
+   Compiling powerfmt v0.2.0
+   Compiling deranged v0.5.8
+   Compiling getrandom v0.4.3
+   Compiling rustls v0.23.46
+   Compiling itoa v1.0.18
+   Compiling cpufeatures v0.3.1
+   Compiling rusticata-macros v4.1.0
+   Compiling signal-hook-registry v1.4.8
+   Compiling tracing v0.1.44
+   Compiling rustls-webpki v0.103.16
+   Compiling icu_normalizer v2.3.0
+   Compiling icu_properties v2.3.0
+   Compiling time v0.3.55
+   Compiling parking_lot v0.12.5
+   Compiling tokio-macros v2.7.2
+   Compiling asn1-rs-derive v0.6.0
+   Compiling asn1-rs-impl v0.2.0
+   Compiling hybrid-array v0.4.15
+   Compiling mio v1.2.3
+   Compiling slab v0.4.12
+   Compiling anyhow v1.0.104
+   Compiling utf8parse v0.2.2
+   Compiling subtle v2.6.1
+   Compiling zmij v1.0.23
+   Compiling anstyle-parse v1.0.0
+   Compiling tokio v1.53.3
+   Compiling asn1-rs v0.7.2
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_core v0.9.5
+   Compiling idna_adapter v1.2.2
+   Compiling chacha20 v0.10.2
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling quinn-udp v0.5.15
+   Compiling num-integer v0.1.47
+   Compiling serde_json v1.0.151
+   Compiling quinn-proto v0.11.18 (/tmp/claude-0/round/R/wt-held-writes/patched/quinn-proto)
+   Compiling data-encoding v2.11.1
+   Compiling percent-encoding v2.3.2
+   Compiling tinyvec_macros v0.1.1
+   Compiling oid-registry v0.8.1
+   Compiling anstyle v1.0.14
+   Compiling anstyle-query v1.1.5
+   Compiling colorchoice v1.0.5
+   Compiling httparse v1.10.1
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling lazy_static v1.5.0
+   Compiling anstream v1.0.0
+   Compiling tinyvec v1.13.2
+   Compiling form_urlencoded v1.2.2
+   Compiling num-bigint v0.4.8
+   Compiling digest v0.10.7
+   Compiling rand v0.10.2
+   Compiling idna v1.1.0
+   Compiling rand_chacha v0.9.0
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling quinn v0.11.11 (/tmp/claude-0/round/R/wt-held-writes/patched/quinn)
+   Compiling rand_pcg v0.10.2
+   Compiling clap_lex v1.1.0
+   Compiling serde v1.0.229
+   Compiling heck v0.5.0
+   Compiling regex-syntax v0.8.11
+   Compiling rustc-hash v2.1.3
+   Compiling lru-slab v0.1.2
+   Compiling cpufeatures v0.2.17
+   Compiling strsim v0.11.1
+   Compiling const-oid v0.10.2
+   Compiling digest v0.11.3
+   Compiling clap_builder v4.6.6
+   Compiling sha1 v0.10.7
+   Compiling clap_derive v4.6.4
+   Compiling regex-automata v0.4.18
+   Compiling rand v0.9.5
+   Compiling url v2.5.8
+   Compiling der-parser v10.0.0
+   Compiling http v1.5.0
+   Compiling serde_derive v1.0.229
+   Compiling octets v0.3.7
+   Compiling futures-core v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling futures-sink v0.3.34
+   Compiling httlib-huffman v0.3.4
+   Compiling utf-8 v0.7.6
+   Compiling io-uring v0.7.15
+   Compiling base64 v0.22.1
+   Compiling wtransport v0.7.2 (/tmp/claude-0/round/R/wt-held-writes/patched/wtransport)
+   Compiling openssl-probe v0.2.1
+   Compiling frame-envelope v0.1.0 (/tmp/claude-0/round/R/wt-held-writes/common/frame-envelope)
+   Compiling series-bundle v0.1.0 (/tmp/claude-0/round/R/wt-held-writes/common/series-bundle)
+   Compiling pem v3.0.6
+   Compiling rustls-native-certs v0.8.4
+   Compiling wtransport-proto v0.7.2
+   Compiling tungstenite v0.28.0
+   Compiling futures-util v0.3.34
+   Compiling x509-parser v0.18.1
+   Compiling matchers v0.2.0
+   Compiling clap v4.6.6
+   Compiling sha2 v0.11.0
+   Compiling sharded-slab v0.1.7
+   Compiling tracing-log v0.2.0
+   Compiling thread_local v1.1.10
+   Compiling nu-ansi-term v0.50.3
+   Compiling bitflags v2.13.1
+   Compiling tracing-subscriber v0.3.23
+   Compiling tokio-tungstenite v0.28.0
+   Compiling fod v0.1.0 (/tmp/claude-0/round/R/wt-held-writes/common/fod)
+   Compiling tokio-rustls v0.26.5
+   Compiling series-server v0.1.0 (/tmp/claude-0/round/R/wt-held-writes/server)
+   Compiling pack-series v0.1.0 (/tmp/claude-0/round/R/wt-held-writes/tools/pack-series)
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `series-server` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 57s
+
+added 5 packages, and audited 6 packages in 640ms
+
+found 0 vulnerabilities
+
+  dist/session.js  13.7kb
+
+⚡ Done in 5ms
+
+  dist/ws-session.js  12.1kb
+
+⚡ Done in 8ms
+
+  dist/race-session.js  16.5kb
+
+⚡ Done in 5ms
+
+  ../../contract/run.mjs  46.2kb
+
+⚡ Done in 6ms
+
+  ../../contract/dist/fake-session.js  23.4kb
+
+⚡ Done in 6ms
+
+  ../../contract/dist/downloader-rig.js  20.9kb
+
+⚡ Done in 8ms
+
+  ../../contract/dist/dispatch-rig.js  106.5kb
+
+⚡ Done in 18ms
+
+  test/run.mjs  21.0kb
+
+⚡ Done in 7ms
+wrote dist/session.js dist/ws-session.js dist/race-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+cert_sha256=fa98c0e31da912d3dd7e8977c2ad3e4e069cb963246eb18ab3cd97f5678dfaf8
+wrote /tmp/claude-0/round/R/wt-held-writes/client/dev-transport.json
+Wrote /tmp/claude-0/round/R/wt-held-writes/server/dev-cert/cert.pem and key.pem (gitignored; expires in ~10 days)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling stable_deref_trait v1.2.1
+   Compiling smallvec v1.16.0
+   Compiling typenum v1.20.1
+   Compiling find-msvc-tools v0.1.12
+   Compiling thiserror v2.0.20
+   Compiling shlex v2.0.1
+   Compiling syn v3.0.5
+   Compiling syn v2.0.119
+   Compiling cc v1.4.5
+   Compiling pin-project-lite v0.2.17
+   Compiling memchr v2.8.3
+   Compiling autocfg v1.5.1
+   Compiling once_cell v1.21.4
+   Compiling ring v0.17.14
+   Compiling num-traits v0.2.19
+   Compiling version_check v0.9.5
+   Compiling writeable v0.6.4
+   Compiling log v0.4.34
+   Compiling litemap v0.8.3
+   Compiling generic-array v0.14.7
+   Compiling icu_normalizer_data v2.3.0
+   Compiling parking_lot_core v0.9.12
+   Compiling bytes v1.12.1
+   Compiling icu_properties_data v2.3.0
+   Compiling synstructure v0.13.2
+   Compiling zeroize v1.9.0
+   Compiling utf8_iter v1.0.4
+   Compiling rustls-pki-types v1.15.1
+   Compiling displaydoc v0.2.7
+   Compiling zerovec-derive v0.11.6
+   Compiling zerofrom-derive v0.1.7
+   Compiling yoke-derive v0.8.2
+   Compiling thiserror-impl v2.0.20
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.3
+   Compiling zerovec v0.11.8
+   Compiling zerotrie v0.2.5
+   Compiling tinystr v0.8.4
+   Compiling icu_locale_core v2.3.0
+   Compiling potential_utf v0.1.6
+   Compiling tracing-core v0.1.36
+   Compiling icu_collections v2.3.0
+   Compiling getrandom v0.2.17
+   Compiling zerocopy v0.8.59
+   Compiling getrandom v0.3.4
+   Compiling icu_provider v2.3.1
+   Compiling minimal-lexical v0.2.1
+   Compiling num-conv v0.2.2
+   Compiling time-core v0.1.9
+   Compiling untrusted v0.9.0
+   Compiling scopeguard v1.2.0
+   Compiling rand_core v0.10.1
+   Compiling cfg_aliases v0.2.2
+   Compiling time-macros v0.2.32
+   Compiling lock_api v0.4.14
+   Compiling nom v7.1.3
+   Compiling tracing-attributes v0.1.31
+   Compiling socket2 v0.6.5
+   Compiling errno v0.3.14
+   Compiling serde_core v1.0.229
+   Compiling powerfmt v0.2.0
+   Compiling getrandom v0.4.3
+   Compiling cpufeatures v0.3.1
+   Compiling rustls v0.23.46
+   Compiling deranged v0.5.8
+   Compiling itoa v1.0.18
+   Compiling tracing v0.1.44
+   Compiling rusticata-macros v4.1.0
+   Compiling signal-hook-registry v1.4.8
+   Compiling icu_properties v2.3.0
+   Compiling rustls-webpki v0.103.16
+   Compiling parking_lot v0.12.5
+   Compiling time v0.3.55
+   Compiling icu_normalizer v2.3.0
+   Compiling asn1-rs-impl v0.2.0
+   Compiling asn1-rs-derive v0.6.0
+   Compiling tokio-macros v2.7.2
+   Compiling mio v1.2.3
+   Compiling hybrid-array v0.4.15
+   Compiling anyhow v1.0.104
+   Compiling slab v0.4.12
+   Compiling zmij v1.0.23
+   Compiling subtle v2.6.1
+   Compiling utf8parse v0.2.2
+   Compiling anstyle-parse v1.0.0
+   Compiling asn1-rs v0.7.2
+   Compiling tokio v1.53.3
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_core v0.9.5
+   Compiling idna_adapter v1.2.2
+   Compiling chacha20 v0.10.2
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling quinn-udp v0.5.15
+   Compiling num-integer v0.1.47
+   Compiling serde_json v1.0.151
+   Compiling anstyle-query v1.1.5
+   Compiling tinyvec_macros v0.1.1
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling colorchoice v1.0.5
+   Compiling quinn-proto v0.11.18 (/tmp/claude-0/round/R/wt-window-size-trade/patched/quinn-proto)
+   Compiling lazy_static v1.5.0
+   Compiling percent-encoding v2.3.2
+   Compiling httparse v1.10.1
+   Compiling anstyle v1.0.14
+   Compiling oid-registry v0.8.1
+   Compiling data-encoding v2.11.1
+   Compiling anstream v1.0.0
+   Compiling form_urlencoded v1.2.2
+   Compiling tinyvec v1.13.2
+   Compiling num-bigint v0.4.8
+   Compiling digest v0.10.7
+   Compiling rand v0.10.2
+   Compiling idna v1.1.0
+   Compiling rand_chacha v0.9.0
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling quinn v0.11.11 (/tmp/claude-0/round/R/wt-window-size-trade/patched/quinn)
+   Compiling rand_pcg v0.10.2
+   Compiling cpufeatures v0.2.17
+   Compiling const-oid v0.10.2
+   Compiling regex-syntax v0.8.11
+   Compiling heck v0.5.0
+   Compiling lru-slab v0.1.2
+   Compiling strsim v0.11.1
+   Compiling rustc-hash v2.1.3
+   Compiling serde v1.0.229
+   Compiling clap_lex v1.1.0
+   Compiling clap_derive v4.6.4
+   Compiling clap_builder v4.6.6
+   Compiling regex-automata v0.4.18
+   Compiling digest v0.11.3
+   Compiling sha1 v0.10.7
+   Compiling rand v0.9.5
+   Compiling url v2.5.8
+   Compiling der-parser v10.0.0
+   Compiling http v1.5.0
+   Compiling serde_derive v1.0.229
+   Compiling octets v0.3.7
+   Compiling futures-core v0.3.34
+   Compiling utf-8 v0.7.6
+   Compiling base64 v0.22.1
+   Compiling openssl-probe v0.2.1
+   Compiling io-uring v0.7.15
+   Compiling httlib-huffman v0.3.4
+   Compiling futures-sink v0.3.34
+   Compiling frame-envelope v0.1.0 (/tmp/claude-0/round/R/wt-window-size-trade/common/frame-envelope)
+   Compiling futures-task v0.3.34
+   Compiling wtransport v0.7.2 (/tmp/claude-0/round/R/wt-window-size-trade/patched/wtransport)
+   Compiling futures-util v0.3.34
+   Compiling wtransport-proto v0.7.2
+   Compiling series-bundle v0.1.0 (/tmp/claude-0/round/R/wt-window-size-trade/common/series-bundle)
+   Compiling rustls-native-certs v0.8.4
+   Compiling pem v3.0.6
+   Compiling tungstenite v0.28.0
+   Compiling x509-parser v0.18.1
+   Compiling matchers v0.2.0
+   Compiling clap v4.6.6
+   Compiling sha2 v0.11.0
+   Compiling sharded-slab v0.1.7
+   Compiling tracing-log v0.2.0
+   Compiling thread_local v1.1.10
+   Compiling nu-ansi-term v0.50.3
+   Compiling bitflags v2.13.1
+   Compiling tracing-subscriber v0.3.23
+   Compiling tokio-tungstenite v0.28.0
+   Compiling fod v0.1.0 (/tmp/claude-0/round/R/wt-window-size-trade/common/fod)
+   Compiling tokio-rustls v0.26.5
+   Compiling series-server v0.1.0 (/tmp/claude-0/round/R/wt-window-size-trade/server)
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+   Compiling pack-series v0.1.0 (/tmp/claude-0/round/R/wt-window-size-trade/tools/pack-series)
+warning: `series-server` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 58s
+
+added 5 packages, and audited 6 packages in 740ms
+
+found 0 vulnerabilities
+
+  dist/session.js  13.7kb
+
+⚡ Done in 9ms
+
+  dist/ws-session.js  12.1kb
+
+⚡ Done in 6ms
+
+  dist/race-session.js  16.5kb
+
+⚡ Done in 16ms
+
+  ../../contract/run.mjs  46.2kb
+
+⚡ Done in 10ms
+
+  ../../contract/dist/fake-session.js  23.4kb
+
+⚡ Done in 5ms
+
+  ../../contract/dist/downloader-rig.js  20.9kb
+
+⚡ Done in 9ms
+
+  ../../contract/dist/dispatch-rig.js  106.5kb
+
+⚡ Done in 18ms
+
+  test/run.mjs  21.0kb
+
+⚡ Done in 8ms
+wrote dist/session.js dist/ws-session.js dist/race-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+cert_sha256=1adc52ef2d0044ca725305ecbcecbc9a93241e7fdf49e60acab039f9b6d2d10b
+wrote /tmp/claude-0/round/R/wt-window-size-trade/client/dev-transport.json
+Wrote /tmp/claude-0/round/R/wt-window-size-trade/server/dev-cert/cert.pem and key.pem (gitignored; expires in ~10 days)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling stable_deref_trait v1.2.1
+   Compiling typenum v1.20.1
+   Compiling smallvec v1.16.0
+   Compiling find-msvc-tools v0.1.12
+   Compiling shlex v2.0.1
+   Compiling thiserror v2.0.20
+   Compiling cc v1.4.5
+   Compiling syn v3.0.5
+   Compiling syn v2.0.119
+   Compiling once_cell v1.21.4
+   Compiling autocfg v1.5.1
+   Compiling pin-project-lite v0.2.17
+   Compiling num-traits v0.2.19
+   Compiling log v0.4.34
+   Compiling writeable v0.6.4
+   Compiling ring v0.17.14
+   Compiling litemap v0.8.3
+   Compiling memchr v2.8.3
+   Compiling icu_normalizer_data v2.3.0
+   Compiling bytes v1.12.1
+   Compiling icu_properties_data v2.3.0
+   Compiling synstructure v0.13.2
+   Compiling utf8_iter v1.0.4
+   Compiling version_check v0.9.5
+   Compiling zeroize v1.9.0
+   Compiling parking_lot_core v0.9.12
+   Compiling rustls-pki-types v1.15.1
+   Compiling displaydoc v0.2.7
+   Compiling zerofrom-derive v0.1.7
+   Compiling yoke-derive v0.8.2
+   Compiling zerovec-derive v0.11.6
+   Compiling zerofrom v0.1.8
+   Compiling thiserror-impl v2.0.20
+   Compiling yoke v0.8.3
+   Compiling zerotrie v0.2.5
+   Compiling zerovec v0.11.8
+   Compiling generic-array v0.14.7
+   Compiling tracing-core v0.1.36
+   Compiling tinystr v0.8.4
+   Compiling icu_locale_core v2.3.0
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.3.0
+   Compiling getrandom v0.2.17
+   Compiling scopeguard v1.2.0
+   Compiling time-core v0.1.9
+   Compiling untrusted v0.9.0
+   Compiling rand_core v0.10.1
+   Compiling minimal-lexical v0.2.1
+   Compiling cfg_aliases v0.2.2
+   Compiling num-conv v0.2.2
+   Compiling time-macros v0.2.32
+   Compiling icu_provider v2.3.1
+   Compiling nom v7.1.3
+   Compiling lock_api v0.4.14
+   Compiling tracing-attributes v0.1.31
+   Compiling errno v0.3.14
+   Compiling socket2 v0.6.5
+   Compiling cpufeatures v0.3.1
+   Compiling zerocopy v0.8.59
+   Compiling getrandom v0.3.4
+   Compiling getrandom v0.4.3
+   Compiling powerfmt v0.2.0
+   Compiling deranged v0.5.8
+   Compiling rustls v0.23.46
+   Compiling rusticata-macros v4.1.0
+   Compiling tracing v0.1.44
+   Compiling signal-hook-registry v1.4.8
+   Compiling rustls-webpki v0.103.16
+   Compiling parking_lot v0.12.5
+   Compiling icu_properties v2.3.0
+   Compiling time v0.3.55
+   Compiling icu_normalizer v2.3.0
+   Compiling asn1-rs-derive v0.6.0
+   Compiling asn1-rs-impl v0.2.0
+   Compiling tokio-macros v2.7.2
+   Compiling mio v1.2.3
+   Compiling hybrid-array v0.4.15
+   Compiling slab v0.4.12
+   Compiling itoa v1.0.18
+   Compiling subtle v2.6.1
+   Compiling serde_core v1.0.229
+   Compiling tokio v1.53.3
+   Compiling idna_adapter v1.2.2
+   Compiling asn1-rs v0.7.2
+   Compiling chacha20 v0.10.2
+   Compiling quinn-udp v0.5.15
+   Compiling num-integer v0.1.47
+   Compiling quinn-proto v0.11.18 (/tmp/claude-0/round/R/wt-preview-vs-preview/patched/quinn-proto)
+   Compiling percent-encoding v2.3.2
+   Compiling tinyvec_macros v0.1.1
+   Compiling oid-registry v0.8.1
+   Compiling data-encoding v2.11.1
+   Compiling lazy_static v1.5.0
+   Compiling zmij v1.0.23
+   Compiling ppv-lite86 v0.2.21
+   Compiling tinyvec v1.13.2
+   Compiling form_urlencoded v1.2.2
+   Compiling num-bigint v0.4.8
+   Compiling rand v0.10.2
+   Compiling rand_core v0.9.5
+   Compiling idna v1.1.0
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling quinn v0.11.11 (/tmp/claude-0/round/R/wt-preview-vs-preview/patched/quinn)
+   Compiling rand_pcg v0.10.2
+   Compiling const-oid v0.10.2
+   Compiling httparse v1.10.1
+   Compiling rustc-hash v2.1.3
+   Compiling serde_json v1.0.151
+   Compiling anyhow v1.0.104
+   Compiling serde v1.0.229
+   Compiling lru-slab v0.1.2
+   Compiling utf8parse v0.2.2
+   Compiling anstyle-parse v1.0.0
+   Compiling digest v0.11.3
+   Compiling digest v0.10.7
+   Compiling url v2.5.8
+   Compiling der-parser v10.0.0
+   Compiling rand_chacha v0.9.0
+   Compiling serde_derive v1.0.229
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling octets v0.3.7
+   Compiling anstyle v1.0.14
+   Compiling anstyle-query v1.1.5
+   Compiling colorchoice v1.0.5
+   Compiling cpufeatures v0.2.17
+   Compiling openssl-probe v0.2.1
+   Compiling base64 v0.22.1
+   Compiling regex-syntax v0.8.11
+   Compiling wtransport v0.7.2 (/tmp/claude-0/round/R/wt-preview-vs-preview/patched/wtransport)
+   Compiling httlib-huffman v0.3.4
+   Compiling regex-automata v0.4.18
+   Compiling wtransport-proto v0.7.2
+   Compiling pem v3.0.6
+   Compiling rustls-native-certs v0.8.4
+   Compiling anstream v1.0.0
+   Compiling sha1 v0.10.7
+   Compiling x509-parser v0.18.1
+   Compiling rand v0.9.5
+   Compiling sha2 v0.11.0
+   Compiling http v1.5.0
+   Compiling heck v0.5.0
+   Compiling futures-sink v0.3.34
+   Compiling io-uring v0.7.15
+   Compiling futures-task v0.3.34
+   Compiling strsim v0.11.1
+   Compiling futures-core v0.3.34
+   Compiling clap_lex v1.1.0
+   Compiling utf-8 v0.7.6
+   Compiling tungstenite v0.28.0
+   Compiling clap_builder v4.6.6
+   Compiling futures-util v0.3.34
+   Compiling clap_derive v4.6.4
+   Compiling matchers v0.2.0
+   Compiling sharded-slab v0.1.7
+   Compiling tracing-log v0.2.0
+   Compiling thread_local v1.1.10
+   Compiling nu-ansi-term v0.50.3
+   Compiling bitflags v2.13.1
+   Compiling frame-envelope v0.1.0 (/tmp/claude-0/round/R/wt-preview-vs-preview/common/frame-envelope)
+   Compiling series-bundle v0.1.0 (/tmp/claude-0/round/R/wt-preview-vs-preview/common/series-bundle)
+   Compiling tracing-subscriber v0.3.23
+   Compiling clap v4.6.6
+   Compiling server-telemetry v0.1.0 (/tmp/claude-0/round/R/wt-preview-vs-preview/lab/server-telemetry)
+   Compiling tokio-tungstenite v0.28.0
+   Compiling fod v0.1.0 (/tmp/claude-0/round/R/wt-preview-vs-preview/common/fod)
+   Compiling tokio-rustls v0.26.5
+   Compiling series-server v0.1.0 (/tmp/claude-0/round/R/wt-preview-vs-preview/server)
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `series-server` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 48s
+
+added 5 packages, and audited 6 packages in 763ms
+
+found 0 vulnerabilities
+
+  dist/session.js  13.7kb
+
+⚡ Done in 6ms
+
+  dist/ws-session.js  12.1kb
+
+⚡ Done in 4ms
+
+  dist/race-session.js  16.5kb
+
+⚡ Done in 6ms
+
+  ../../contract/run.mjs  46.2kb
+
+⚡ Done in 12ms
+
+  ../../contract/dist/fake-session.js  23.4kb
+
+⚡ Done in 11ms
+
+  ../../contract/dist/downloader-rig.js  20.9kb
+
+⚡ Done in 7ms
+
+  ../../contract/dist/dispatch-rig.js  106.5kb
+
+⚡ Done in 13ms
+
+  test/run.mjs  21.0kb
+
+⚡ Done in 7ms
+wrote dist/session.js dist/ws-session.js dist/race-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+STEP units 15:32:46
+256x256 frame 0: 3877 B, 0.0592 B a pixel
+256x256 frame 1: 3760 B, 0.0574 B a pixel
+512x512 frame 0: 14932 B, 0.0570 B a pixel
+512x512 frame 1: 14763 B, 0.0563 B a pixel
+1024x1024 frame 0: 58063 B, 0.0554 B a pixel
+1024x1024 frame 1: 57602 B, 0.0549 B a pixel
+1280x1664 frame 0: 116332 B, 0.0546 B a pixel
+1280x1664 frame 1: 115600 B, 0.0543 B a pixel
+1920x2496 frame 0: 258000 B, 0.0538 B a pixel
+1920x2496 frame 1: 257565 B, 0.0537 B a pixel
+2560x3328 frame 0: 455345 B, 0.0534 B a pixel
+2560x3328 frame 1: 455251 B, 0.0534 B a pixel
+full G 1 2560x3328: 50 slices, 23468320 B, 0.0551 B a pixel
+crop G 1 1920x1080: 50 slices, 11008238 B, 0.1062 B a pixel
+full G 8 2560x3328: 50 slices, 23205772 B, 0.0545 B a pixel
+crop G 8 1920x1080: 50 slices, 10885327 B, 0.1050 B a pixel
+STEP end 15:37:31
+exit 0

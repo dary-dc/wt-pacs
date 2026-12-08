@@ -1,0 +1,52 @@
+uscine_crc1: 21 frames 552x421x1, 8-bit stored, range 0..255
+uscine_crc1: 21 payloads, 1340333 B, optimized, every one exact (27820cf16251)
+uscine_crc1: 21 payloads, 289205 B, optimal quality Q 8 G 8, every one decoded (c4bb48aa94cc)
+?readback=rgba first: every software L frame read as RGBA must be exact before a hardware RGB frame counts
+  uscine_crc1 L round 1/1, battery None °C
+  uscine_crc1 V round 1/1, battery None °C
+L: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 42/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['RGBA'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 8.2, 'low': 6.5, 'high': 18, 'n': 40}, first {'median': 12.0, 'low': 11.7, 'high': 12.2, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 2 runs, 42/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['RGBA'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 8.1, 'low': 7, 'high': 32.6, 'n': 40}, first {'median': 11.0, 'low': 9.5, 'high': 12.4, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+V: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 0/0 judged exact (0 off by the range expansion), 42 not judged, 0 missing, 0 not read back, read as ['RGBA'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.3, 'low': 1, 'high': 7.7, 'n': 40}, first {'median': 6.5, 'low': 6, 'high': 7, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 2 runs, 0/0 judged exact (0 off by the range expansion), 21 not judged, 0 missing, 0 not read back, read as ['RGBA'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.6, 'low': 0.8, 'high': 15.9, 'n': 40}, first {'median': 6.2, 'low': 5.8, 'high': 6.6, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+PASS every form ran, with no page error
+PASS ?readback=rgba: every software L frame read as RGBA, judged and exact
+?mutate=plane: every judged frame, on both arms, must read not exact before the run counts
+  uscine_crc1 L round 1/1, battery None °C
+  uscine_crc1 V round 1/1, battery None °C
+L: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 0/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 4/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 8.6, 'low': 6.9, 'high': 14.1, 'n': 40}, first {'median': 15.3, 'low': 13, 'high': 17.7, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 2 runs, 0/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 10.2, 'low': 7.2, 'high': 129.2, 'n': 40}, first {'median': 19.9, 'low': 12.9, 'high': 27, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+V: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 0/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.7, 'low': 1, 'high': 27.8, 'n': 40}, first {'median': 6.0, 'low': 5.9, 'high': 6.1, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 2 runs, 0/21 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 4.8, 'low': 1, 'high': 12.4, 'n': 40}, first {'median': 9.3, 'low': 7.3, 'high': 11.4, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+PASS every form ran, with no page error
+PASS ?mutate=plane: frames judged on both arms, every one not exact
+  uscine_crc1 L round 1/1, battery None °C
+  uscine_crc1 V round 1/1, battery None °C
+L: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 42/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 10.4, 'low': 7.2, 'high': 27, 'n': 40}, first {'median': 11.1, 'low': 11.1, 'high': 11.1, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 2 runs, 42/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 11.8, 'low': 6.8, 'high': 31.6, 'n': 40}, first {'median': 14.9, 'low': 11.7, 'high': 18.1, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+V: no hardware round (0 of 1 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 2 runs, 0/0 judged exact (0 off by the range expansion), 42 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 4.6, 'low': 0.8, 'high': 30.8, 'n': 40}, first {'median': 9.9, 'low': 6.7, 'high': 13.1, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 2 runs, 0/0 judged exact (0 off by the range expansion), 21 not judged, 0 missing, 0 not read back, read as ['I420'], 0/124 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 4.5, 'low': 1, 'high': 15.4, 'n': 40}, first {'median': 13.4, 'low': 6.3, 'high': 20.5, 'n': 2}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+PASS every form ran, with no page error
+PASS ?mutate=chroma: no V frame judged, so V is unresolved
+  uscine_crc1 L round 1/2, battery None °C
+  uscine_crc1 L round 2/2, battery None °C
+  uscine_crc1 V round 1/2, battery None °C
+  uscine_crc1 V round 2/2, battery None °C
+L: no hardware round (0 of 2 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 4 runs, 84/84 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 29/248 late (2 fed late), formats ['I420'], decoders [], decode ms {'median': 11.1, 'low': 7.5, 'high': 54.5, 'n': 80}, first {'median': 12.1, 'low': 10, 'high': 63.6, 'n': 4}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 4 runs, 84/84 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 3/248 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 9.5, 'low': 6.9, 'high': 44.9, 'n': 80}, first {'median': 10.4, 'low': 10, 'high': 10.6, 'n': 4}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+V: no hardware round (0 of 2 rounds hardware; no hardware round: every round, read as not hardware)
+  hardware arm: 4 runs, 84/84 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/248 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.7, 'low': 0.8, 'high': 6.9, 'n': 80}, first {'median': 6.9, 'low': 5.8, 'high': 8.3, 'n': 4}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+  software arm: 4 runs, 42/42 judged exact (0 off by the range expansion), 0 not judged, 0 missing, 0 not read back, read as ['I420'], 0/248 late (0 fed late), formats ['I420'], decoders [], decode ms {'median': 3.8, 'low': 0.9, 'high': 20.9, 'n': 80}, first {'median': 8.7, 'low': 6.7, 'high': 9.6, 'n': 4}, colour ['{"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "bt709"}']
+PASS every form ran, with no page error
+PASS every frame of both forms judged and exact
+PASS no frame missing or not read back
+PASS V's chroma read neutral in every software frame
+PASS V's reference is a software run
+FAIL no paced frame fed late
+PASS the paced runs mark keys where the exactness pass does
