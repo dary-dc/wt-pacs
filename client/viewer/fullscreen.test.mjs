@@ -82,4 +82,13 @@ const buttonOf = () => ({ hidden: false, title: "", attributes: {}, setAttribute
   assert.equal(doc.fullscreenElement, null);
   assert.equal(button.attributes["aria-pressed"], "false");
 }
+/** The button itself is wired: its press enters full screen, not only the toggle the key calls. */
+{
+  const doc = documentOf(true);
+  const button = buttonOf();
+  fullScreenOn(button, doc);
+  await button.onclick();
+  assert.deepEqual(doc.asked, [["enter", { navigationUI: "hide" }]]);
+}
+
 console.log("fullscreen: ok");

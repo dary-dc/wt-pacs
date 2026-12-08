@@ -1,6 +1,7 @@
 /**
  * A dialling link whose port went stale, in headless Chromium: the page must refuse it by name once the series' transport file
- * lands, whatever its dial did; a link to the served port with nothing listening still fails its connect. No series server:
+ * lands, whatever its dial did, and stop that dial's downloader; a link to the served port with nothing listening still fails its
+ * connect. No series server:
  * an HTTPS host of this tree's client, one AV1 view's metadata and its transport file. docs/client/evidence/open-dial-first.md §1
  *
  *   NODE_PATH=$(npm root -g) node lab/page-open/stale-port.mjs [CLIENT_ROOT]
@@ -38,23 +39,29 @@ const host = https.createServer({ key: fs.readFileSync(`${T}/key.pem`), cert: fs
 await new Promise((r) => host.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch({ args: ["--ignore-certificate-errors"] });
 
-/** The page's status line once it says error, opened by a dialling link to `port`. */
+const isDownloader = (w) => w.url().endsWith("/client/transport/downloader.js");
+
+/** The page's status line once it says error, opened by a dialling link to `port`, and how many downloaders still run a second later. */
 async function opened(port) {
   const page = await browser.newPage({ ignoreHTTPSErrors: true });
+  let downloaders = 0;
+  page.on("worker", (w) => isDownloader(w) && (downloaders++, w.on("close", () => downloaders--)));
   const q = new URLSearchParams({ series: id, port, n: 24, size: "512x512", bits: 12, lossy: "8.8.10.12", fp: meta.sourceFingerprint });
   await page.goto(`https://127.0.0.1:${host.address().port}/?${q}`);
   await page.waitForFunction(() => document.getElementById("status").textContent.includes("error"), null, { timeout: 30000 }).catch(() => {});
   const status = await page.textContent("#status");
+  await page.waitForTimeout(1000);
+  const left = downloaders;
   await page.close();
-  return status;
+  return { status, downloaders: left };
 }
 
 let failed = 0;
-for (const [port, want] of [[4999, /error: refused: the link dials https:\/\/127\.0\.0\.1:4999\/.*open the series from the list again/], [SERVED, /error: connect: /]]) {
-  const status = await opened(port);
-  const ok = want.test(status);
+for (const [port, want, stopped] of [[4999, /error: refused: the link dials https:\/\/127\.0\.0\.1:4999\/.*open the series from the list again/, true], [SERVED, /error: connect: /, false]]) {
+  const { status, downloaders } = await opened(port);
+  const ok = want.test(status) && (!stopped || downloaders === 0);
   failed += !ok;
-  console.log(`${ok ? "ok" : "FAILED"}: link port ${port}, served ${SERVED}: ${status.slice(status.indexOf("error"))}`);
+  console.log(`${ok ? "ok" : "FAILED"}: link port ${port}, served ${SERVED}: ${status.slice(status.indexOf("error"))}; downloaders left ${downloaders}`);
 }
 await browser.close();
 host.close();
