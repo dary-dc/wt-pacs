@@ -117,6 +117,14 @@ await settle();
 s = await state();
 check(s.covered && s.quality !== "AV1 video · not checked" && middle(s.at), `a pause not the page's: covered, settled at a frame's middle (${JSON.stringify(s)})`);
 
+/** E5's counter-case: a play the page did not start (a media key's) takes the canvas down and the label with it. */
+await tab.evaluate(() => document.getElementById("element").play());
+await settle(300);
+s = await state();
+check(!s.covered && s.quality === "AV1 video · not checked", `a play not the page's: canvas down, the video's label (${JSON.stringify(s)})`);
+await tab.evaluate(() => document.getElementById("element").pause());
+await settle();
+
 /** E6: a seek the page did not start, while paused, names the slice under the hand. */
 await tab.evaluate((fps) => (document.getElementById("element").currentTime = 17.5 / fps), FPS);
 await settle();

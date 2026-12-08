@@ -30,7 +30,6 @@ export class ElementPlayer {
   #mine = false;
   #presented = 0;
   #lastShown = -1;
-  #atPlay = null;
   #covered = true;
   #press = false;
   /** A step asked while playing: taken once the pause has settled the frame it stopped on. */
@@ -46,6 +45,8 @@ export class ElementPlayer {
     video.addEventListener("enterpictureinpicture", () => video.pause());
     document.addEventListener("fullscreenchange", () => document.fullscreenElement === video && (video.pause(), document.exitFullscreen()));
     video.addEventListener("pause", () => this.#paused());
+    // Any play, a media key's too: the canvas leaves with the label, unawaited (us-element-play.md §6).
+    video.addEventListener("play", () => (this.#cover(false), this.#playing(this.current)));
     video.addEventListener("seeking", () => (this.#mine ? (this.#mine = false) : video.paused && (this.#seek = null)));
     video.addEventListener("seeked", () => this.#seeked());
     video.requestVideoFrameCallback((t, m) => this.#presentedAt(t, m));
@@ -74,7 +75,7 @@ export class ElementPlayer {
     if (this.log.length < LOG_CAP) this.log.push({ at: now(), t, i, mediaTime: m.mediaTime, expected: m.expectedDisplayTime, presented: m.presentedFrames, paused });
     this.#presented = m.presentedFrames;
     this.#lastShown = i;
-    if (!paused) return this.#playing(i, m.presentedFrames);
+    if (!paused) return this.#playing(i);
     const s = this.#seek;
     if (s && (m.presentedFrames <= s.presented || i !== s.i)) return;
     this.#seek = null;
@@ -82,11 +83,8 @@ export class ElementPlayer {
     this.#settle(i, s?.press);
   }
 
-  /** E4's play: the canvas leaves on the first frame presented past the play; from then the label is the video's. */
-  #playing(i, presented) {
+  #playing(i) {
     this.current = i;
-    if (this.#covered && presented > this.#atPlay) this.#cover(false);
-    if (this.#covered) return;
     this.#emit("shown", { i, quality: "element", drawnMs: now() - this.#issuedAt, firstShownMs: null, about: { route: "element" } });
   }
 
@@ -154,7 +152,6 @@ export class ElementPlayer {
   }
 
   play() {
-    this.#atPlay = this.#presented;
     return this.#video.play();
   }
 

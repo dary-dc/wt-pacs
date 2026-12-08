@@ -183,9 +183,13 @@ the playing label alone while the worker paints meanwhile; every pause, the page
 script's seek while paused settled on its frame; a slice shown exact drawn again with no seek (E1); the paused canvas within 3
 levels of the video under it (a slice off is about 9). The frame map (E3) runs at the rate the fragments are written at, a whole
 number of ticks a frame (16 384 a second), read to 0.1 ms: at the clip's nominal rate, or to 1 µs, a 10-a-second clip's frames named
-their predecessors (found by the dry run on `ustrus_1`; the check runs at 10 a second since). Mutants: nine killed (two of them the frame map below), one equivalent; one survives, the guard that waits for
+their predecessors (found by the dry run on `ustrus_1`; the check runs at 10 a second since). Mutants: ten killed (two of them the frame map below, one the play below), one survives, the guard that waits for
 the page's own seek's callback (a stale callback settles the old frame for a moment; not caught headless). Not checked: PiP and full
 screen (E5), a load after a media error (E7's reopen), the D1 wait (no mutant can see it headless).
+**The canvas leaves at any play**, the `play` event, the label with it, not on E4's first callback past the play: in one gate run
+the video under the opaque canvas presented nothing while playing (**measured**, headless, once in four runs), so the canvas
+waited on a callback that waited on the canvas. During play the label claims nothing, so the view shown a moment early is E4's
+option A as accepted.
 
 **Protocol C's dry run** (2026-12-08, `lab/element/paths/`, rows `lab/element/paths/rows/dry-2026-12-08.jsonl`, read in
 `dry-2026-12-08-read.tsv`): one round, each arm twice, mirrored, on `uscine_crc1`–`3`, `ustrus_1` and `usb_cine_long` (`usb_cine_long`
