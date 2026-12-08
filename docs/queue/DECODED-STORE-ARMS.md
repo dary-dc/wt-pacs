@@ -1,9 +1,30 @@
-state: started
+state: done
 started: 2026-12-07 17:37 UTC
-heartbeat: 2026-12-08 16:39 UTC
+heartbeat: 2026-12-08 16:50 UTC
 by: G4xXhDaw (resumed 2026-12-08 15:26 UTC; fXMS5uRr before)
-outputs: claude/cache-cold-read 7a3d2ab6d (lab/decoded-store/: arm.js, reader.js, patch.mjs, run.mjs, summary.mjs, arm.test.mjs, mut.sh, README.md; rows/cloud-2026-12-07.jsonl, .log, -partial-summary.txt)
+outputs: claude/cache-cold-read f0820126a (lab/decoded-store/ as before; rows/cloud-2026-12-07-b.jsonl and .log, rounds 1-2; rows/cloud-2026-12-07-summary.txt, rounds 0-2; docs/client/evidence/cache-options.md §8.7; docs/client/design.md, docs/lines/client.md). No PR: the branch is the evidence branch of CACHE-COLD-READ and DECODED-CACHE-WORTH.
+## Result
+
+Done 2026-12-08 16:50 UTC. The arms of §8.6 (C, C' as the A/A, M, D1, D3, DW) ran three rounds on the 4-vCPU cloud host (headless
+Chromium, software decode, dbts_b1 at G 1 and G 8 only, warm page cache, STEADY_S 120 s, not 600); the A/A kept rounds 0
+and 1 at both G, round 2 failed on movement 1 alone. arm.test.mjs 6/6 and mut.sh 7 of 7 killed on the tip 77ee2a51e.
+Measured (medians of rounds 0-2, this host only): a reopen's first picture C 1430-1533 ms, D1/D3 763-773, DW 1317-1349;
+one step back past the window, rule (i)'s wait, C 148-168 ms, M 20-23, D 48-71; a fast scroll back stalls C 0, D1 1.8-1.9 s,
+D3 0.6-1.2 s, DW 0; movement 6 C 505-528 decodes and 71-76 renderer CPU s, D 0 decodes and 21-23 s, M 0 and 11-12 s; M's
+fill 15.4-16.1 s against C's 2.4-2.6 s and 460-540 MiB more renderer memory; D wrote 852 MB a visit, let none go unwritten.
+No verdict: the rule is the phone's (cache-options.md §8.7). The gate was not run: no product or lab code changed in
+this resume, only rows and docs; comment_budget.sh ok.
+
+For the owner, in plain words: the test rig for "should the phone keep decoded pictures on its flash?" now works end
+to end on a cloud machine. Keeping them makes reopening a study and holding still cheaper (half the time to the first
+picture on reopen here, a third of the CPU while reading back and forth), but a single reader falls behind on a fast
+scroll back, which three readers or a separate reader thread fix. Giving the window 1 GiB instead removes almost all
+waiting but takes six times longer to fill and much more memory. The cloud's disk is faster than a phone's, so none of
+this decides anything: the phone run does, and as registered it is about 28 hours of phone time (3.6 hours without the
+steady state), so the run card has to choose which part a sitting carries. Next: DECODED-STORE-ARMS-REVIEW.
+
 ## Resume
+2026-12-08 16:50 UTC: done. Nothing owed by this row; its review is DECODED-STORE-ARMS-REVIEW.
 2026-12-08 15:26 UTC: resumed (stalled) by G4xXhDaw; following Next below from step (1). Setup running at 2026-12-08 15:27 UTC on a worktree of claude/release-v0 at 77ee2a51e (still its tip); setup done (171 s); arm.test.mjs 6/6 and mut.sh 7 of 7 killed on that tip; rounds 1-2 started 2026-12-08 15:33 UTC into lab/decoded-store/rows/cloud-2026-12-07-b.jsonl (about 70 min). If stalled: rows already pushed on claude/cache-cold-read count; rerun only the missing round(s) with FIRST=<n> RUNS=1 into a -c file.
 2026-12-07 18:45 UTC: STOPPED at the owner's word mid-run ("stop without losing work"); state stays started, so the procedure resumes it once stalled. Everything is pushed (59da683ad).
 Done: the arms built as served edits of the tip (claude/release-v0 77ee2a51e, nothing in client/); 6 tests on the tip's FrameStore with D's edits, 7 of 7 mutants killed; README with the cloud and phone commands and the phone's time (as registered about 28 h of the phone, 144 visits: not a sitting; movements 1-5 alone about 3.6 h; the card's choice, by a dated amendment to §8.6).
