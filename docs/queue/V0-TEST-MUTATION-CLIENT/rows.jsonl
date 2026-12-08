@@ -79,3 +79,50 @@
 {"id": "V3 firstExact on any", "file": "client/viewer/visit-report.js", "test": "client/viewer/visit-report.test.mjs", "result": "killed", "s": 0.1}
 {"id": "V4 firstExact overwritten", "file": "client/viewer/visit-report.js", "test": "client/viewer/visit-report.test.mjs", "result": "killed", "s": 0.1}
 {"id": "V5 firstExactMs not reported", "file": "client/viewer/visit-report.js", "test": "client/viewer/visit-report.test.mjs", "result": "killed", "s": 0.1}
+{"id": "C1 failed check painted", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C2 withheld exact:false dropped", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C3 shown drawnMs dropped", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C4 show emits no waiting", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C5 decodedBehind = ahead", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C6 quality waiting -> asking", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C7 one ask at a time across all", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C8 current slice not first", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "survived", "s": 0.4}
+{"id": "C9 owed ignores failed", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 109.4}
+{"id": "C10 owed ignores fetching", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C11 lost exact fails", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 1.6}
+{"id": "C12 askedAhead never cleared", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C13 waiting never cleared", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C14 wait reports every time", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C15 wait never re-asks", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 2.0}
+{"id": "C16 wait does not free fetching", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 2.5}
+{"id": "C17 wait no waiting event", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C18 lost frame withheld", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.3}
+{"id": "C19 lost frame not marked lost", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C20 rewant per frame", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C21 rewant never cleared", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.3}
+{"id": "C22 rewant no want", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.3}
+{"id": "C23 failedCheck not withheld", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C24 failedCheck no ack", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C25 failedCheck no repaint", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C26 failedCheck not counted", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C27 failedCheck no failed event", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "killed", "s": 0.4}
+{"id": "C28 retryMs default 0", "file": "client/view/controller.js", "test": "client/view/controller.test.mjs", "result": "survived", "s": 0.4}
+{"id": "VW1 cine ignores waiting", "file": "client/view/view.js", "test": "client/view/view.test.mjs", "result": "killed", "s": 0.1}
+{"id": "VW2 exact downloader error unreported", "file": "client/view/view.js", "test": "client/view/view.test.mjs", "result": "killed", "s": 0.1}
+{"id": "VW3 dial refuses nothing", "file": "client/view/view.js", "test": "client/view/view.test.mjs", "result": "survived", "s": 0.1}
+{"id": "VW4 dial sent empty", "file": "client/view/view.js", "test": "client/view/view.test.mjs", "result": "killed", "s": 0.1}
+{"id": "DL1 holdsAGroup ignores order", "file": "client/transport/downloader.js", "test": "client/view/window.test.mjs", "result": "killed", "s": 64.6}
+{"id": "DL2 dialMs not doubled", "file": "client/transport/downloader.js", "test": "client/transport/downloader.test.mjs", "result": "killed", "s": 5.4}
+{"id": "DL3 dialMs cap dropped", "file": "client/transport/downloader.js", "test": "client/transport/downloader.test.mjs", "result": "killed", "s": 5.3}
+{"id": "DL4 dialMs not reset on adopt", "file": "client/transport/downloader.js", "test": "client/transport/downloader.test.mjs", "result": "killed", "s": 5.3}
+{"id": "DL5 doubles on any error", "file": "client/transport/downloader.js", "test": "client/transport/downloader.test.mjs", "result": "killed", "s": 5.2}
+{"id": "DL6 survival dial uses fixed", "file": "client/transport/downloader.js", "test": "client/transport/downloader.test.mjs", "result": "killed", "s": 5.3}
+{"id": "AV1 release not called", "file": "client/decode/av1.js", "test": "client/decode/av1.test.mjs", "result": "survived", "s": 0.7}
+{"id": "AV2 copyRows never", "file": "client/decode/av1-frame.js", "test": "client/decode/av1.test.mjs", "result": "killed", "s": 0.7}
+{"id": "AV3 copyRows range min skipped", "file": "client/decode/av1-frame.js", "test": "client/decode/av1.test.mjs", "result": "killed", "s": 0.6}
+{"id": "AV4 copyRows stride ignored", "file": "client/decode/av1-frame.js", "test": "client/decode/av1.test.mjs", "result": "killed", "s": 0.7}
+{"id": "AV5 copyRows on signed", "file": "client/decode/av1-frame.js", "test": "client/decode/av1.test.mjs", "result": "survived", "s": 0.7}
+{"id": "AV6 pack option ignored", "file": "client/decode/av1.js", "test": "client/decode/av1.test.mjs", "result": "killed", "s": 0.7}
+{"id": "AV7 kept buffer reused while viewed", "file": "client/decode/av1-webcodecs.js", "test": "client/decode/av1.test.mjs", "result": "killed", "s": 0.7}
+{"id": "AV8 copyBuffer kept never", "file": "client/decode/av1-webcodecs.js", "test": "client/decode/av1.test.mjs", "result": "killed", "s": 0.7}
+{"id": "AV9 kept too small reused", "file": "client/decode/av1-webcodecs.js", "test": "client/decode/av1.test.mjs", "result": "killed", "s": 0.7}

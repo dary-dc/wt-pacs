@@ -2,7 +2,7 @@
 
 state: started
 by: 32tZgPid (resumed 2026-12-08 14:52 UTC; promo-V0-TEST-MUTATION-CLIENT before)
-heartbeat: 2026-12-08 14:49 UTC
+heartbeat: 2026-12-08 14:54 UTC
 
 Scope: the tests origin/claude/release-v0 adds or changes in `client/` and `scripts/` over origin/main
 (release-v0 at the fetch of 23:40 UTC), mutated in a scratch worktree. Read-only on product code.
@@ -68,7 +68,8 @@ test exits 0. Check the unmutated test passes first.
 Done: every changed test passes unmutated; batch 1 (34 mutants: the prepared list plus 9, dial-link, fullscreen, pair-check) run,
 4 survive (D3, D13, F8, P4): `V0-TEST-MUTATION-CLIENT/rows.jsonl`, harness `run.py`, spec `batch1.json`.
 Batch 2 (47 mutants: list, screen, touch, strip, visit-report) run, 4 survive (T6, T7, ST3, ST4).
-Next: batch 3 on controller, clock, view, window, downloader, av1; then findings.
+Batch 3 (47 mutants: controller, view, downloader, av1) run, 5 survive (C8, C28, VW3, AV1, AV5); all 128 parse (`syntax.py`).
+Next: trace the survivors, stale-port.mjs, then findings and done.
 Command: `cd <release-v0 worktree> && python3 run.py batchN.json rows.jsonl`.
 
 
