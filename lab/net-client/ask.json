@@ -1,1 +1,1 @@
-{"series": null, "decoder": "htj2k", "arms": ["ts", "wasm", "ws"], "rounds": 2}
+{"series": "usb_cine", "decoder": "htj2k", "arms": ["ts", "wasm", "ws"], "rounds": 6}
