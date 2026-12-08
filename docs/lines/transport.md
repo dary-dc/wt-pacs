@@ -83,6 +83,10 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **T7 from outside, rootful publish against host networking (2026-12-08, `claude/host-t7-publish`, review due):** `lab/host/deploy.sh`
+  takes `published`; six interleaved blocks from GitHub-hosted runners on `usb_cine`, 54 of 54 checks exact on both arms, and
+  at one region and RTT the two arms tie; no cost of Docker's rootful publish detectable at that rate. Rootless publish not
+  tested. Rows and rule: `claude/work-ledger:docs/queue/HOST-T7-PUBLISH.md`.
 * **Two front-door limits, decided for V0 (2026-12-08, `claude/v0-front-door-leaks`; reviewed, its WebSocket column corrected, `claude/work-ledger:docs/queue/V0-FRONT-DOOR-LEAKS-REVIEW.md`):** DNS rebinding past
   the default origin rule under a hash-pinned certificate, and rootless podman's UDP forward making every reader one
   address; both documented, nothing built ([`../transport/design.md`](../transport/design.md) §Decided, the two 12-08 rows).
