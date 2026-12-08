@@ -2,7 +2,7 @@
 // page would refuse its pair, and every bundle refused whose own metadata is not the series' named beside it.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { refusals } from "./pair-check.mjs";
@@ -100,4 +100,19 @@ assert.match(check([["s", exact], ["s-q8-g1", view({ codec: "htj2k" })]])[0].why
   assert.deepEqual(run(study), { code: 0, out: "" });
   assert.deepEqual(run([["s-q8-g1", view()]]), { code: 1, out: 's-q8-g1 refused: its exact series "s" is not here\n' });
 }
-console.log("ok: every pair the page would refuse, and every bundle not its metadata's, refused by name");
+/** scripts/demo-series.sh's own loop leaves out each refused series whole, bundle and metadata, then each view its removal
+ * orphans, and names every one; a study with nothing refused is left whole. */
+{
+  const loop = readFileSync(new URL("./demo-series.sh", import.meta.url), "utf8").match(/^until refused=[\s\S]*?^done$/m)[0];
+  const dir = folder([["s", exact, { ...exact, sourceFingerprint: "aaaaaaaaaaaaaaaa" }], ...study.slice(1), ["t", exact], ["t-q8-g1", view({ exactSeries: "t" })]]);
+  try {
+    execFileSync("bash", ["-c", `set -euo pipefail\n${loop}`], { timeout: 10_000, env: { ...process.env, ROOT: new URL("..", import.meta.url).pathname, OUT: dir } });
+    assert.deepEqual(readdirSync(dir).sort(),
+      ["refused", "s-level.metadata.json", "s-level.sbnd", "t-q8-g1.metadata.json", "t-q8-g1.sbnd", "t.metadata.json", "t.sbnd"]);
+    assert.equal(readFileSync(path.join(dir, "refused"), "utf8"),
+      's refused: its bundle carries sourceFingerprint "aaaaaaaaaaaaaaaa", its metadata "0123456789abcdef"\ns-q8-g1 refused: its exact series "s" is not here\n');
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+}
+console.log("ok: every pair the page would refuse, and every bundle not its metadata's, refused by name and left out");
