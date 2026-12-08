@@ -1,0 +1,56 @@
+the planted run: level 512 read as 511 on every read, so the planes control must fail before the rounds count
+  open 0: r10_420 prefer-hardware: WebGPU distinct 256-256
+  open 1: r10_420 prefer-software: WebGPU distinct 256-256
+  open 2: r10_400 prefer-software: WebGPU distinct 256-256
+  open 3: r10_400 prefer-hardware: EncodingError: Decoding error.
+  open 4: r8_420 prefer-hardware: WebGPU distinct 255-255
+  open 5: r8_420 prefer-software: WebGPU distinct 255-255
+r10_420 prefer-hardware hardware planes           copyTo gives RGBA, not planes
+r10_420 prefer-hardware hardware load            levels 256-256 of 1024, exact frames 0/4, worst 4.129 codes, falls 0, not grey 4 
+r10_420 prefer-hardware hardware sample          levels 256-256 of 1024, exact frames 0/4, worst 4.129 codes, falls 0, not grey 4 
+r10_420 prefer-software unnamed planes           levels 1023-1023 of 1024, exact frames 0/4, worst 1 codes, falls 0, not grey 0 
+r10_420 prefer-software unnamed load             levels 256-256 of 1024, exact frames 0/4, worst 2.506 codes, falls 0, not grey 0 
+r10_420 prefer-software unnamed sample           levels 256-256 of 1024, exact frames 0/4, worst 2.506 codes, falls 0, not grey 0 
+r10_400 prefer-software unnamed planes           levels 1023-1023 of 1024, exact frames 0/4, worst 1 codes, falls 0, not grey 0 
+r10_400 prefer-software unnamed load             levels 256-256 of 1024, exact frames 0/4, worst 2.506 codes, falls 0, not grey 0 
+r10_400 prefer-software unnamed sample           levels 256-256 of 1024, exact frames 0/4, worst 2.506 codes, falls 0, not grey 0 
+r10_400 prefer-hardware hardware decode           EncodingError: Decoding error.
+r8_420 prefer-hardware hardware planes            copyTo gives RGBA, not planes
+r8_420 prefer-hardware hardware load             levels 255-255 of 256, exact frames 0/4, worst 1.0 codes, falls 0, not grey 0 
+r8_420 prefer-hardware hardware sample           levels 255-255 of 256, exact frames 0/4, worst 1.0 codes, falls 0, not grey 0 
+r8_420 prefer-software unnamed planes            levels 255-255 of 256, exact frames 0/4, worst 1 codes, falls 0, not grey 0 
+r8_420 prefer-software unnamed load              levels 255-255 of 256, exact frames 0/4, worst 1.0 codes, falls 0, not grey 0 
+r8_420 prefer-software unnamed sample            levels 255-255 of 256, exact frames 0/4, worst 1.0 codes, falls 0, not grey 0 
+planes control FAILED
+MUTANT PASS
+  open 0: r10_420 prefer-hardware: WebGPU distinct 256-256
+  open 1: r10_420 prefer-software: WebGPU distinct 256-256
+  open 2: r10_400 prefer-software: WebGPU distinct 256-256
+  open 3: r10_400 prefer-hardware: EncodingError: Error during flush.
+  open 4: r8_420 prefer-hardware: WebGPU distinct 256-256
+  open 5: r8_420 prefer-software: WebGPU distinct 256-256
+  open 6: r8_420 prefer-software: WebGPU distinct 256-256
+  open 7: r8_420 prefer-hardware: WebGPU distinct 256-256
+  open 8: r10_400 prefer-hardware: EncodingError: Error during flush.
+  open 9: r10_400 prefer-software: WebGPU distinct 256-256
+  open 10: r10_420 prefer-software: WebGPU distinct 256-256
+  open 11: r10_420 prefer-hardware: WebGPU distinct 256-256
+r10_420 prefer-hardware hardware planes           copyTo gives RGBA, not planes
+r10_420 prefer-hardware hardware load            levels 256-256 of 1024, exact frames 0/8, worst 4.129 codes, falls 0, not grey 8 
+r10_420 prefer-hardware hardware sample          levels 256-256 of 1024, exact frames 0/8, worst 4.129 codes, falls 0, not grey 8 
+r10_420 prefer-software unnamed planes           levels 1024-1024 of 1024, exact frames 8/8, worst 0.0 codes, falls 0, not grey 0 
+r10_420 prefer-software unnamed load             levels 256-256 of 1024, exact frames 0/8, worst 2.012 codes, falls 0, not grey 0 
+r10_420 prefer-software unnamed sample           levels 256-256 of 1024, exact frames 0/8, worst 2.012 codes, falls 0, not grey 0 
+r10_400 prefer-software unnamed planes           levels 1024-1024 of 1024, exact frames 8/8, worst 0.0 codes, falls 0, not grey 0 
+r10_400 prefer-software unnamed load             levels 256-256 of 1024, exact frames 0/8, worst 2.012 codes, falls 0, not grey 0 
+r10_400 prefer-software unnamed sample           levels 256-256 of 1024, exact frames 0/8, worst 2.012 codes, falls 0, not grey 0 
+r10_400 prefer-hardware hardware decode           EncodingError: Error during flush.
+r8_420 prefer-hardware hardware planes            copyTo gives RGBA, not planes
+r8_420 prefer-hardware hardware load             levels 256-256 of 256, exact frames 8/8, worst 0.0 codes, falls 0, not grey 0 
+r8_420 prefer-hardware hardware sample           levels 256-256 of 256, exact frames 8/8, worst 0.0 codes, falls 0, not grey 0 
+r8_420 prefer-software unnamed planes            levels 256-256 of 256, exact frames 8/8, worst 0.0 codes, falls 0, not grey 0 
+r8_420 prefer-software unnamed load              levels 256-256 of 256, exact frames 8/8, worst 0.0 codes, falls 0, not grey 0 
+r8_420 prefer-software unnamed sample            levels 256-256 of 256, exact frames 8/8, worst 0.0 codes, falls 0, not grey 0 
+planes control held
+CELL GPU DONE
+cell exit 0

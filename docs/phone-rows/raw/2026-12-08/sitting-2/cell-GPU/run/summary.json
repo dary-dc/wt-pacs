@@ -1,0 +1,254 @@
+{
+ "device": {
+  "model": "SM-S911B",
+  "chrome": [
+   "158.0.8127.107"
+  ]
+ },
+ "adapter": {
+  "vendor": "qualcomm",
+  "architecture": "adreno-7xx",
+  "device": "",
+  "description": "",
+  "fallback": false
+ },
+ "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+ "opens": 12,
+ "cells": {
+  "r10_420 prefer-hardware hardware planes": {
+   "frames": 0,
+   "exactFrames": 0,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [
+    "copyTo gives RGBA, not planes"
+   ],
+   "distinctLow": null,
+   "distinctHigh": null
+  },
+  "r10_420 prefer-hardware hardware load": {
+   "frames": 8,
+   "exactFrames": 0,
+   "worstCodes": 4.129,
+   "falls": 0,
+   "notGrey": 8,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "RGBA"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r10_420 prefer-hardware hardware sample": {
+   "frames": 8,
+   "exactFrames": 0,
+   "worstCodes": 4.129,
+   "falls": 0,
+   "notGrey": 8,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "RGBA"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r10_420 prefer-software unnamed planes": {
+   "frames": 8,
+   "exactFrames": 8,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "I420P10"
+   ],
+   "distinctLow": 1024,
+   "distinctHigh": 1024
+  },
+  "r10_420 prefer-software unnamed load": {
+   "frames": 8,
+   "exactFrames": 0,
+   "worstCodes": 2.012,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "I420P10"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r10_420 prefer-software unnamed sample": {
+   "frames": 8,
+   "exactFrames": 0,
+   "worstCodes": 2.012,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "I420P10"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r10_400 prefer-software unnamed planes": {
+   "frames": 8,
+   "exactFrames": 8,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "I420P10"
+   ],
+   "distinctLow": 1024,
+   "distinctHigh": 1024
+  },
+  "r10_400 prefer-software unnamed load": {
+   "frames": 8,
+   "exactFrames": 0,
+   "worstCodes": 2.012,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "I420P10"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r10_400 prefer-software unnamed sample": {
+   "frames": 8,
+   "exactFrames": 0,
+   "worstCodes": 2.012,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 1024,
+   "formats": [
+    "I420P10"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r10_400 prefer-hardware hardware decode": {
+   "frames": 0,
+   "exactFrames": 0,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [
+    "EncodingError: Error during flush."
+   ],
+   "skipped": [],
+   "distinctLow": null,
+   "distinctHigh": null
+  },
+  "r8_420 prefer-hardware hardware planes": {
+   "frames": 0,
+   "exactFrames": 0,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [
+    "copyTo gives RGBA, not planes"
+   ],
+   "distinctLow": null,
+   "distinctHigh": null
+  },
+  "r8_420 prefer-hardware hardware load": {
+   "frames": 8,
+   "exactFrames": 8,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 256,
+   "formats": [
+    "RGBA"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r8_420 prefer-hardware hardware sample": {
+   "frames": 8,
+   "exactFrames": 8,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 256,
+   "formats": [
+    "RGBA"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r8_420 prefer-software unnamed planes": {
+   "frames": 8,
+   "exactFrames": 8,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 256,
+   "formats": [
+    "I420"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r8_420 prefer-software unnamed load": {
+   "frames": 8,
+   "exactFrames": 8,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 256,
+   "formats": [
+    "I420"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  },
+  "r8_420 prefer-software unnamed sample": {
+   "frames": 8,
+   "exactFrames": 8,
+   "worstCodes": 0.0,
+   "falls": 0,
+   "notGrey": 0,
+   "errors": [],
+   "skipped": [],
+   "of": 256,
+   "formats": [
+    "I420"
+   ],
+   "distinctLow": 256,
+   "distinctHigh": 256
+  }
+ },
+ "control": true
+}
