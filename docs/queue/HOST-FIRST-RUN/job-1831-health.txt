@@ -1,0 +1,20 @@
+{
+ "exit": 0,
+ "started": "2026-12-08T18:19:16Z",
+ "ended": "2026-12-08T18:19:22Z",
+ "commit": "4c45b8e42d7b7b695db94c907110d4095e2b65b0",
+ "script": "health.sh",
+ "timed_out": false
+}
+
+server: nginx
+cross-origin-embedder-policy: require-corp
+strict-transport-security: max-age=31536000
+["dbts_b1-q8-g8", "dbts_b1", "usb_cine"]
+
+{"wt_url": "https://<name>:4433/id/646274735f62312d71382d6738", "cert_sha256": "", "client": "ts"}
+
+/wt-pacs-web-1 running healthy
+/wt-pacs-server-1 running healthy
+wt-pacs-web-1 5.223MiB / 954.2MiB
+wt-pacs-server-1 4.773MiB / 954.2MiB

@@ -1,0 +1,32 @@
+{
+ "exit": 0,
+ "started": "2026-12-08T18:19:36Z",
+ "ended": "2026-12-08T18:19:36Z",
+ "commit": "4c45b8e42d7b7b695db94c907110d4095e2b65b0",
+ "script": "kernel.sh",
+ "timed_out": false
+}
+
+net.ipv4.tcp_congestion_control=cubic
+net.core.rmem_max=7500000
+net.core.wmem_max=7500000
+net.core.rmem_default=1048576
+net.core.wmem_default=1048576
+net.ipv4.udp_mem=19896	26530	39792
+tcp-segmentation-offload: on
+generic-segmentation-offload: on
+generic-receive-offload: on
+large-receive-offload: off [fixed]
+tx-fcoe-segmentation: off [fixed]
+tx-gre-segmentation: off [fixed]
+tx-gre-csum-segmentation: off [fixed]
+tx-tunnel-remcsum-segmentation: off [fixed]
+tx-sctp-segmentation: off [fixed]
+tx-esp-segmentation: off [fixed]
+tx-udp-segmentation: off [fixed]
+rx-gro-hw: on
+rx-gro-list: off
+rx-udp-gro-forwarding: off
+kernel=6.17.0
+nproc=2
+MemTotal:         977100 kB

@@ -1,0 +1,134 @@
+# net-check run 48128825358, 2026-12-08T18:19:34Z, claude/net-check 830e1319f, failure
+job 147699120389
+region=centralus cloud=Azure image=20261129.29.1
+udp53=ok
+kernel=7.0.0-1020-azure cc=cubic rmem_max=1048576 wmem_max=4194304
+tcp_connect_ms=142.5 143.1 146.2 137.1 149.9
+round=0 arm=ts hosted, client ts: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 8214 ms, first exact on screen 3102 ms, readbacks 0:0 25:undefined 49:undefined, page heard 29 messages, 0 with pixels, cache: 0 of 15 read
+round=0 arm=ts FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=0 arm=ts FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=0 arm=ts FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=0 arm=ts FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=0 arm=ts FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=0 arm=ts viewer check: 5 failing (chromium, ts)
+round=0 arm=wasm hosted, client wasm: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 9009 ms, first exact on screen 3827 ms, readbacks 0:0 25:undefined 49:undefined, page heard 29 messages, 0 with pixels, cache: 0 of 15 read
+round=0 arm=wasm FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=0 arm=wasm FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=0 arm=wasm FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=0 arm=wasm FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=0 arm=wasm FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=0 arm=wasm viewer check: 5 failing (chromium, wasm)
+round=0 arm=ws hosted, client ws: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 7244 ms, first exact on screen 2734 ms, readbacks 0:0 25:undefined 49:undefined, page heard 29 messages, 0 with pixels, cache: 0 of 15 read
+round=0 arm=ws FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=0 arm=ws FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=0 arm=ws FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=0 arm=ws FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=0 arm=ws FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=0 arm=ws viewer check: 5 failing (chromium, ws)
+round=1 arm=ws hosted, client ws: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 14054 ms, first exact on screen 5121 ms, readbacks 0:0 25:undefined 49:undefined, page heard 29 messages, 0 with pixels, cache: 0 of 15 read
+round=1 arm=ws FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=1 arm=ws FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=1 arm=ws FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=1 arm=ws FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=1 arm=ws FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=1 arm=ws viewer check: 5 failing (chromium, ws)
+round=1 arm=wasm hosted, client wasm: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 8098 ms, first exact on screen 3586 ms, readbacks 0:0 25:undefined 49:undefined, page heard 28 messages, 0 with pixels, cache: 0 of 15 read
+round=1 arm=wasm FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=1 arm=wasm FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=1 arm=wasm FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=1 arm=wasm FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=1 arm=wasm FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=1 arm=wasm viewer check: 5 failing (chromium, wasm)
+round=1 arm=ts hosted, client ts: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 8288 ms, first exact on screen 2840 ms, readbacks 0:0 25:undefined 49:undefined, page heard 27 messages, 0 with pixels, cache: 0 of 15 read
+round=1 arm=ts FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=1 arm=ts FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=1 arm=ts FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=1 arm=ts FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=1 arm=ts FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=1 arm=ts viewer check: 5 failing (chromium, ts)
+round=2 arm=wasm hosted, client wasm: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 8750 ms, first exact on screen 3294 ms, readbacks 0:0 25:undefined 49:undefined, page heard 28 messages, 0 with pixels, cache: 0 of 15 read
+round=2 arm=wasm FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=2 arm=wasm FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=2 arm=wasm FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=2 arm=wasm FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=2 arm=wasm FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=2 arm=wasm viewer check: 5 failing (chromium, wasm)
+round=2 arm=ws hosted, client ws: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 7282 ms, first exact on screen 2724 ms, readbacks 0:0 25:undefined 49:undefined, page heard 28 messages, 0 with pixels, cache: 0 of 15 read
+round=2 arm=ws FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=2 arm=ws FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=2 arm=ws FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=2 arm=ws FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=2 arm=ws FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=2 arm=ws viewer check: 5 failing (chromium, ws)
+round=2 arm=ts hosted, client ts: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 8194 ms, first exact on screen 2974 ms, readbacks 0:0 25:undefined 49:undefined, page heard 29 messages, 0 with pixels, cache: 0 of 15 read
+round=2 arm=ts FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=2 arm=ts FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=2 arm=ts FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=2 arm=ts FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=2 arm=ts FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=2 arm=ts viewer check: 5 failing (chromium, ts)
+round=3 arm=ts hosted, client ts: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 8574 ms, first exact on screen 2940 ms, readbacks 0:0 25:undefined 49:undefined, page heard 27 messages, 0 with pixels, cache: 0 of 15 read
+round=3 arm=ts FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=3 arm=ts FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=3 arm=ts FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=3 arm=ts FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=3 arm=ts FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=3 arm=ts viewer check: 5 failing (chromium, ts)
+round=3 arm=ws hosted, client ws: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 7425 ms, first exact on screen 2863 ms, readbacks 0:0 25:undefined 49:undefined, page heard 29 messages, 0 with pixels, cache: 0 of 15 read
+round=3 arm=ws FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=3 arm=ws FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=3 arm=ws FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=3 arm=ws FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=3 arm=ws FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=3 arm=ws viewer check: 5 failing (chromium, ws)
+round=3 arm=wasm hosted, client wasm: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 9072 ms, first exact on screen 3440 ms, readbacks 0:0 25:undefined 49:undefined, page heard 29 messages, 0 with pixels, cache: 0 of 15 read
+round=3 arm=wasm FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=3 arm=wasm FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=3 arm=wasm FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=3 arm=wasm FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=3 arm=wasm FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=3 arm=wasm viewer check: 5 failing (chromium, wasm)
+round=4 arm=ws hosted, client ws: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 7375 ms, first exact on screen 2788 ms, readbacks 0:0 25:undefined 49:undefined, page heard 29 messages, 0 with pixels, cache: 0 of 15 read
+round=4 arm=ws FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=4 arm=ws FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=4 arm=ws FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=4 arm=ws FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=4 arm=ws FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=4 arm=ws viewer check: 5 failing (chromium, ws)
+round=4 arm=ts hosted, client ts: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 7800 ms, first exact on screen 3143 ms, readbacks 0:0 25:undefined 49:undefined, page heard 28 messages, 0 with pixels, cache: 0 of 15 read
+round=4 arm=ts FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=4 arm=ts FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=4 arm=ts FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=4 arm=ts FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=4 arm=ts FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=4 arm=ts viewer check: 5 failing (chromium, ts)
+round=4 arm=wasm hosted, client wasm: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 7882 ms, first exact on screen 3262 ms, readbacks 0:0 25:undefined 49:undefined, page heard 28 messages, 0 with pixels, cache: 0 of 15 read
+round=4 arm=wasm FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=4 arm=wasm FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=4 arm=wasm FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=4 arm=wasm FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=4 arm=wasm FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=4 arm=wasm viewer check: 5 failing (chromium, wasm)
+round=5 arm=wasm hosted, client wasm: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 8095 ms, first exact on screen 3255 ms, readbacks 0:0 25:undefined 49:undefined, page heard 28 messages, 0 with pixels, cache: 0 of 15 read
+round=5 arm=wasm FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=5 arm=wasm FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=5 arm=wasm FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=5 arm=wasm FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=5 arm=wasm FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=5 arm=wasm viewer check: 5 failing (chromium, wasm)
+round=5 arm=ts hosted, client ts: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 7961 ms, first exact on screen 2916 ms, readbacks 0:0 25:undefined 49:undefined, page heard 28 messages, 0 with pixels, cache: 0 of 15 read
+round=5 arm=ts FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=5 arm=ts FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=5 arm=ts FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=5 arm=ts FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=5 arm=ts FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=5 arm=ts viewer check: 5 failing (chromium, ts)
+round=5 arm=ws hosted, client ws: 15/50 received, 15 exact, routes {"htj2k":15}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 7361 ms, first exact on screen 2827 ms, readbacks 0:0 25:undefined 49:undefined, page heard 28 messages, 0 with pixels, cache: 0 of 15 read
+round=5 arm=ws FAIL: hosted: the fill did not complete: 15 of 50 frames, errors []
+round=5 arm=ws FAIL: hosted: not every frame exact: 15 exact, 0 not, 0 unchecked of 50
+round=5 arm=ws FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=5 arm=ws FAIL: hosted: frame 25 at zoom 1 differs from the CPU reference: never arrived
+round=5 arm=ws FAIL: hosted: frame 49 at zoom 1 differs from the CPU reference: never arrived
+round=5 arm=ws viewer check: 5 failing (chromium, ws)
+net-check: 18 of 18 checks failed
+##[error]Process completed with exit code 1.
