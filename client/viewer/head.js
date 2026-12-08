@@ -2,7 +2,7 @@
 // The metadata names the codec: only that codec's modules and WASM are fetched ahead (lab/page-open/codec.html).
 {
   const q = new URLSearchParams(location.search);
-  const asked = ["opts", "wt", "hash", "metadata", "post", "origin", "busy", "cine", "check", "deadline", "mutate", "trace", "settle", "after"].filter((k) => q.has(k));
+  const asked = ["opts", "wt", "hash", "metadata", "post", "origin", "busy", "cine", "check", "deadline", "mutate", "trace", "settle", "after", "paths"].filter((k) => q.has(k));
   // `?series=<id>`, one of several series on this host, else the one it serves: client/README.md §The viewer, *Several series*.
   const id = q.get("series");
   const named = id === null || /^[\w-]+$/.test(id);
