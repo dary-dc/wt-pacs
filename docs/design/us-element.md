@@ -521,7 +521,7 @@ So for every fixture O steps and loops from memory once the clip is in, and deco
 longer than the window loops by decoding again: the window keeps the frames nearest the current one, so in a forward loop the
 frames behind leave and are wanted again on the next pass, and O then decodes every frame of every loop as E does, plus the
 whole groups `wantFrom` asks (*theory*, from `controller.js`'s `wantFrom`; not measured). The window's proposed rule, 128 MiB a
-reported GB of `deviceMemory`, 256 MiB to 1 GiB, is not built (`docs/client/evidence/window-size.md` on `claude/window-size-trade`); at 1 GiB the two assumed clips hold 70 s and
+reported GB of `deviceMemory`, 256 MiB to 1 GiB, is not built (`docs/client/evidence/window-size.md` on `claude/window-size-trade` at `fce672693`); at 1 GiB the two assumed clips hold 70 s and
 43 s.
 
 ### 7.2 Theory before the protocol (a): playback smoothness at its sources
@@ -619,7 +619,7 @@ queue. Before the clip is held, O's first pass decodes each frame on the tick's 
 
 One form for every arm, so the path and the decoder differ alone; the S23's hardware refused 4:0:0 at flush (§2), so 4:2:0 it
 is. Today's product codes the view 4:0:0 for O-sw; that form is not an arm here (cell C's `software` arm already timed its
-decoder against the neighbour's). E at G 16 is not an arm: the quantizer-and-group study (`lab/av1/qg-modality/` on `claude/qg-modality`) put 34–57 % of its
+decoder against the neighbour's). E at G 16 is not an arm: the quantizer-and-group study (`lab/av1/qg-modality/` on `claude/qg-modality` at `8c6821be6`) put 34–57 % of its
 steps a period late.
 
 **Fixtures.** `uscine_crc1`–`3` (21, 25, 28 frames of 552 × 421, sound), `ustrus_1` (the prostate sweep, 280 × 452², sound),
