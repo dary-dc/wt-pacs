@@ -82,8 +82,9 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   nothing unless "$RENEWED_DOMAINS", "a space-delimited list of renewed certificate domains", names `WT_URL`'s host: another
   site's renewal leaves wt-pacs' pair alone. Binding the hook to one certificate instead (`certbot reconfigure
   --deploy-hook`) needs "Certbot v2.3.0 and newer", and Debian 12 ships 2.1.0 (packages.debian.org, `certbot (2.1.0-4)`,
-  2026-12-06). The hook resolves its link, so the README's `ln -s` finds `deploy/.env`. With the deploy down, the pair is
-  copied and the reload fails in certbot's log; the next `up` reads the new pair. A reload drops no page: "Old worker processes, receiving a command
+  2026-12-06). The hook resolves its link, so the README's `ln -s` finds `deploy/.env`. With the deploy down or stopped, the
+  pair is copied, nothing is started, and the reload fails in certbot's log; the next `up` reads the new pair. A step that
+  fails (a copy, or the key's `chown` run by hand without root) stops the hook before either file moves, the old pair whole. A reload drops no page: "Old worker processes, receiving a command
   to shut down, stop accepting new connections and continue to service current requests until all such requests are
   serviced" (nginx.org, *Beginner's Guide*, 2026-12-06). The restart drops every session, and each open page re-dials:
   the new server answered TLS 108–128 ms after the stop began, and the page's next frame arrived exact on the new
