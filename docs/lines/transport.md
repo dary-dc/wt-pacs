@@ -107,7 +107,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   printed without its armour lines passes the second pass. Owed: the setup on the host (VM-SETUP), the gather.
   **2026-12-08, the setup's firewall** (`claude/work-ledger:docs/queue/LAB-HOST-SETUP-KEEP-CHAINS.md`, from VM-SETUP's
   deviation): step 2 keeps the chains and tables the image ships and replaces `INPUT` and `FORWARD` alone, the image's file
-  saved first; dry-run in a network namespace on three files, nothing run on a host. Owed: its review, then RELEASE-V0-GATHER-3.
+  saved first; dry-run in a network namespace on three files, nothing run on a host. Reviewed 2026-12-08
+  (`claude/work-ledger:docs/queue/LAB-HOST-SETUP-KEEP-CHAINS-REVIEW.md`): one blocker, the page described the host's provider
+  chain, fixed at `d4e714029`; the dry run reproduced on four files, both awks and both iptables back ends. Owed: RELEASE-V0-GATHER-3.
   Unblocks the host column of §Open (T1, T6, T7, T8, T11), within its 50 Mbit/s uplink.
 * **A second client off the host** (2026-12-07, T7, part of T6): GitHub-hosted runners send QUIC on UDP 443 (**measured**,
   three jobs, AWS and Azure); the workflow against the lab host built on `claude/net-check` (NET-CHECK-BUILD), its dry run
