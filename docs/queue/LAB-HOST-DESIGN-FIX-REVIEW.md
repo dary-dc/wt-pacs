@@ -17,7 +17,7 @@ Next: LAB-HOST-BUILD (its needs now met), carrying m1 and n1-n5 below into the r
    step 4's `read -rs` takes the next pasted line as the token. Five nits (n1-n5). The setup block's renewal hook relies on
    `COMPOSE_PROJECT_NAME` in `deploy/.env`, and that now **holds** (tested below).
 4. **Nothing else changed** (53e293564..916f67c68: the page and the line doc, each change answering a finding). *Fixtures*:
-   GitHub's docs read from their source repository (docs.github.com refused here); compose v5.7.1, \`config\` only; no host.
+   GitHub's docs read from their source repository (docs.github.com refused here); compose v5.7.1, `config` only; no host.
 
 **For the owner, in plain words.** The fix holds: the VM cannot touch your code, now confirmed on GitHub's own pages, and no
 report names your provider. One practical point: paste the token step on its own, or the prompt can swallow the next line.
