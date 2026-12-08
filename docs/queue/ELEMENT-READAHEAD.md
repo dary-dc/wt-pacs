@@ -1,8 +1,17 @@
-state: started
+state: done
 started: 2026-12-08 22:51 UTC
-heartbeat: 2026-12-08 23:28 UTC
+heartbeat: 2026-12-08 23:34 UTC
 by: TcTA81VW
-outputs: claude/us-element (pulled first): docs/video-containers/evidence/element-step.md extended; lab/element/ cell S's decode counter
+outputs: claude/us-element c1f3a469f (b912f1083, 9ab3dd4b3, 79d1cfd28, ea7ca8b46, 41c753327, c1f3a469f): docs/video-containers/evidence/element-step.md §4; lab/element/decodes.mjs --cdp and --played, decodes.html ?played, decodes_summary.py pass/fail lines, README; rows lab/element/rows/element-decodes-cdp-dry-2026-12-08/ and element-decodes-played-2026-12-08/; docs/lines/codecs.md. No PR (none named), nothing merged.
 ## Resume
-Done: claude/us-element b912f1083, 9ab3dd4b3, 79d1cfd28: decodes.mjs --cdp and --played; element-step.md §4.1-4.4 (sources, pre-registration); the --cdp dry run green (rows/element-decodes-cdp-dry-2026-12-08: 6 opens + mutant caught, identical to §3.1).
-Running: the played check (rows/element-decodes-played-2026-12-08, firefox,chromium, 1 round). Next: §4.5 results; README (edited, uncommitted); docs/lines/codecs.md; status Result.
+Done. Next: ELEMENT-READAHEAD-REVIEW (another session): re-read §4's quotes at their permalinks, re-run `decodes.mjs --played` and the `--cdp` dry run with its mutant.
+## Result
+1. **Chromium's 5 past the target, sourced** (158.0.8127.88): the renderer holds 4 frames from the target (its tuneable's default is `kMaxVideoFrames` = 4; §3 had read the minimum, 3), and the decoder stream behind it keeps 2 more (dav1d is always offloaded, `return offload_task_runner_ ? 2 : 1;`). Android's MediaCodec path also takes 2 (*source code*; there the trace counts submissions, not the codec's own frames).
+2. **Firefox's 0, sourced** (155): a MediaSource element defaults to preload metadata, which sets minimize-preroll, so no decode past the seek until the element first plays; then the software queue fills to 10 + 1.
+3. **Checked, pre-registered** (measured, headless, software, one synthetic clip, one round): played once, Firefox read ahead 10 on 215 of 215 moves with room at each G, Chromium 5; the same time again equal 192 of 192.
+4. **No step that is not a seek**: HTML's `currentTime` and `fastSeek` both seek; Chromium has no `fastSeek` (a FIXME in its IDL); Firefox's `seekToNextFrame()` is off by default and "a kind of seek operation". Play is not a step.
+5. **The phone's counter**: `decodes.mjs --cdp URL` (adb forward to `chrome_devtools_remote`, adb reverse for `PORT`), green dry over DevTools against a local Chromium: 6 opens identical to §3.1, mutant caught (31 of 254). Two faults fixed (node hung after a `--cdp` run); a killed run leaves tracing on: restart Chrome. Commands in §4.5; not on the card.
+6. Open: where Chromium's frames before the target leave `webkitDecodedFrameCount` (the code as read would count them; the count says not).
+Gate: `scripts/gate.sh --quick --no-browser` stops at its prerequisites here (the WASM client unbuilt); the change is lab and docs only; comment budget ok. Fixtures: one 4-core container, Chromium 158 and Firefox 155 headless, software decode, the 64-frame 552 x 420 synthetic clip at G 1, 8, 16; nothing speaks for a phone.
+
+**For the owner, in plain words.** When the browser's video player plays, it keeps a few pictures decoded ahead of the one on screen so playback stays smooth. Your reading was right: each time we step by setting the time, the player throws all of those away and starts again from the last key frame. In Chromium that is always 5 wasted pictures a step (4 kept by its renderer, 2 by the decoder behind it, counting the one shown); Firefox wastes 10 a step, but only once the video has been played at least once: before that it decodes just up to the picture asked. Neither browser, nor the web standard, offers a way to step one frame without this. I also made the counting tool able to run on the phone's Chrome over the USB debugging link, and tested it on a cloud browser the same way; the phone itself is not run yet. No decision asked.
