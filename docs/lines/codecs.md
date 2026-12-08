@@ -224,6 +224,7 @@ the cache are [`client.md`](client.md)'s table. The exact frame is HTJ2K in ever
 **The phone's view rows of 2026-12-08** (sittings 1 and 2, one S23): [`docs/design/view-decision-2026-12.md`](../design/view-decision-2026-12.md)
 (VIEW-DECISION-PAGE). Ultrasound: W exact and on time, but the costliest on CPU and memory on `uscine_crc1`; the rule names A over W;
 A against our path is protocol C's. DBT: the hardware view holds every registered prediction at G 1 and G 8 but G 1's rate (undecided).
+Reviewed 2026-12-08 (VIEW-DECISION-PAGE-REVIEW, no blocker): M's memory figures are growth over a run (peaks 366, 415, 434 MiB for E, S, W); G 8 over G 1 held round by round.
 
 `docs/av1/` (`payload-format.md`, `MAINBASE.md`, `queue.md`), `docs/decode/README.md`, `docs/FIXTURES.md`,
 `docs/transport/`, `docs/adr/disk-access.md`, `lab/`; branches `claude/av1-unified-mainbase`,
