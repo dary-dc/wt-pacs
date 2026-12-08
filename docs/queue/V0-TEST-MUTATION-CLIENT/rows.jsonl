@@ -32,3 +32,50 @@
 {"id": "P6 metadata offset -> 16", "file": "scripts/pair-check.mjs", "test": "scripts/pair-check.test.mjs", "result": "killed", "s": 0.1}
 {"id": "P7 drop sbnd-without-metadata filter", "file": "scripts/pair-check.mjs", "test": "scripts/pair-check.test.mjs", "result": "killed", "s": 0.1}
 {"id": "P8 NAMING drop lossy", "file": "scripts/pair-check.mjs", "test": "scripts/pair-check.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L1 dialFields never added", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L2 dial on exact series too", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L3 exact link dials", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L4 lone view row no dial", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L5 codeOf no digests decoder", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L6 codeOf all htj2k", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L7 dialPort ignores pin", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L8 dialPort ignores client", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L9 dialPort ignores host", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L10 dialPort default 443 -> 4433", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L11 dialPort ignores scheme", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L12 dialPort default client not ts", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "L13 VIEWER_CODE drops a file", "file": "client/viewer/list.js", "test": "client/viewer/list.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S1 withExtras drops overlay", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S2 withExtras always ?", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S3 withExtras any value", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S4 inexact mark loses not shown", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S5 panel timer not restarted", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S6 panel hide keeps unfolded", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S7 panel never hides", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S8 panel touch does not extend", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S9 numberOf no mark", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S10 numberOf off by one", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S11 network idle -> 0.0", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S12 MB received dropped", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S13 rtt always shown", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S14 window behind dropped", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S15 cacheText drops decoded", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "S16 waiting label changed", "file": "client/viewer/screen.js", "test": "client/viewer/screen.test.mjs", "result": "killed", "s": 0.1}
+{"id": "T1 TAP_PX 8 -> 80", "file": "client/viewer/touch.js", "test": "client/viewer/touch.test.mjs", "result": "killed", "s": 0.1}
+{"id": "T2 TAP_MS 400 -> 4000", "file": "client/viewer/touch.js", "test": "client/viewer/touch.test.mjs", "result": "killed", "s": 0.1}
+{"id": "T3 two fingers still a tap", "file": "client/viewer/touch.js", "test": "client/viewer/touch.test.mjs", "result": "killed", "s": 0.1}
+{"id": "T4 slice step keeps tap", "file": "client/viewer/touch.js", "test": "client/viewer/touch.test.mjs", "result": "killed", "s": 0.1}
+{"id": "T5 cancel still taps", "file": "client/viewer/touch.js", "test": "client/viewer/touch.test.mjs", "result": "killed", "s": 0.1}
+{"id": "T6 tap id unchecked", "file": "client/viewer/touch.js", "test": "client/viewer/touch.test.mjs", "result": "survived", "s": 0.1}
+{"id": "T7 tap not cleared at lift", "file": "client/viewer/touch.js", "test": "client/viewer/touch.test.mjs", "result": "survived", "s": 0.1}
+{"id": "T8 name to textContent", "file": "client/viewer/touch.js", "test": "client/viewer/touch.test.mjs", "result": "killed", "s": 0.1}
+{"id": "T9 move does not void tap", "file": "client/viewer/touch.js", "test": "client/viewer/touch.test.mjs", "result": "killed", "s": 0.1}
+{"id": "ST1 short words reverted", "file": "client/viewer/strip.js", "test": "client/viewer/strip.test.mjs", "result": "killed", "s": 0.1}
+{"id": "ST2 counts keep of N", "file": "client/viewer/strip.js", "test": "client/viewer/strip.test.mjs", "result": "killed", "s": 0.1}
+{"id": "ST3 click does not re-render", "file": "client/viewer/strip.js", "test": "client/viewer/strip.test.mjs", "result": "survived", "s": 0.1}
+{"id": "ST4 bottom without safe area", "file": "client/viewer/strip.js", "test": "client/viewer/strip.test.mjs", "result": "survived", "s": 0.1}
+{"id": "V1 SCHEMA stays 1", "file": "client/viewer/visit-report.js", "test": "client/viewer/visit-report.test.mjs", "result": "killed", "s": 0.1}
+{"id": "V2 firstPicture overwritten", "file": "client/viewer/visit-report.js", "test": "client/viewer/visit-report.test.mjs", "result": "killed", "s": 0.1}
+{"id": "V3 firstExact on any", "file": "client/viewer/visit-report.js", "test": "client/viewer/visit-report.test.mjs", "result": "killed", "s": 0.1}
+{"id": "V4 firstExact overwritten", "file": "client/viewer/visit-report.js", "test": "client/viewer/visit-report.test.mjs", "result": "killed", "s": 0.1}
+{"id": "V5 firstExactMs not reported", "file": "client/viewer/visit-report.js", "test": "client/viewer/visit-report.test.mjs", "result": "killed", "s": 0.1}
