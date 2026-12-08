@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-08 (PHONE-NEXT-VALUE-REVIEW, PHONE-NEXT-VALUE, V0-SIMPLIFY-SEARCH-CLIENT, PHONE-CARD-COMPLETE, PHONE-CARD-COMPLETE-REVIEW), 2026-12-07 (§Candidates and discarded), 2026-12-04 (LIST-ON-SCREEN-FIX-2-REVIEW, FRAME-COPY-REVIEW, LIST-ON-SCREEN-FIX-2, LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-08 (PHONE-KIT-FIX, PHONE-NEXT-VALUE-REVIEW, PHONE-NEXT-VALUE, V0-SIMPLIFY-SEARCH-CLIENT, PHONE-CARD-COMPLETE, PHONE-CARD-COMPLETE-REVIEW), 2026-12-07 (§Candidates and discarded), 2026-12-04 (LIST-ON-SCREEN-FIX-2-REVIEW, FRAME-COPY-REVIEW, LIST-ON-SCREEN-FIX-2, LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -9,6 +9,12 @@ on lossy wireless; bit-exact; fill and latency both count.
 
 ## State now
 
+* 2026-12-08 (PHONE-KIT-FIX, `docs/queue/PHONE-KIT-FIX.md`): the kit's five sitting defects fixed on new branches, no pin moved:
+  `claude/phone-kit-fix` (from `claude/us-element`: all five), `claude/phone-kit-fix-hardware-table` and `-cold-read` (the cookie).
+  The collector's cookie is named by its port, `SameSite=Lax`, a day long (a page opened by `am start` and one after a force-stop
+  served, a cross-site post still refused: Chromium headless, *measured*; the phone *theory*); the phone scripts' steps read
+  `/dev/null`, so the Enter reaches its prompt; the kit closes only its own tabs and brings its page to the front. Each test failed
+  before. The energy cell's refused pages and sitting 1's `cdp-cookie.mjs` workaround are what (a) replaces; PHONE-KIT-FIX-REVIEW next.
 * 2026-12-08 (V0-SIMPLIFY-SEARCH-CLIENT, `docs/queue/V0-SIMPLIFY-SEARCH-CLIENT.md`): every `client/` file `claude/release-v0` changes
   read for deletions, a proposal: S1 the `copyBuffer: "kept"` switch (~55 lines), S2 the `pack: "loop"` switch (~5), S3 the strip
   line's inline bottom beaten by `!important` on a touch screen (~2), R7 the README's stale `--phones` paragraph. S1 and S2 each
