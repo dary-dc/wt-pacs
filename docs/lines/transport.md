@@ -83,15 +83,19 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
-* **A lab host for real links** (2026-12-07, `claude/lab-host` from `claude/release-v0`, design only, nothing built or
+* **A lab host for real links** (2026-12-07, `claude/lab-host` from `claude/release-v0`, built 2026-12-08, nothing
   deployed): [`../design/lab-host.md`](../design/lab-host.md), a pull runner on the owner's small VM (jobs on a wt-pacs
   branch read anonymously, results pushed to a second public repository, no inbound control port), images built on
   GitHub's machines, the first jobs deploy, health and a read of the kernel's transport settings. Reviewed 2026-12-07
   (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-REVIEW.md`): two blockers. Fixed the same day
   (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-FIX.md`): the host's token writes the results repository alone, the kernel report names
   no cloud, the setup block rewritten from a fresh host. Its review (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-FIX-REVIEW.md`, 2026-12-08) found both closed against
-  GitHub's sources, no blocker; one minor point (the token prompt in a pasted block) and five nits go to the build. Owed: the
-  build; the owner's setup after that.
+  GitHub's sources, no blocker; one minor point (the token prompt in a pasted block) and five nits go to the build. Built
+  2026-12-08 (`claude/work-ledger:docs/queue/LAB-HOST-BUILD.md`): `lab/host/runner.py` with its three first jobs and its
+  service, `.github/workflows/image.yml`, the page corrected in place; `claude/net-check` merged in, its scrub's address
+  forms reused; the runner tested against local repositories in the gate, 35 mutants killed; nothing run on a host. Owed:
+  its blind review (LAB-HOST-BUILD-REVIEW); the owner's setup; the image workflow's first run, once `claude/release-v0`
+  carries this branch.
   Unblocks the host column of §Open (T1, T6, T7, T8, T11), within its 50 Mbit/s uplink.
 * **A second client off the host** (2026-12-07, T7, part of T6): GitHub-hosted runners send QUIC on UDP 443 (**measured**,
   three jobs, AWS and Azure); the workflow against the lab host built on `claude/net-check` (NET-CHECK-BUILD), its dry run
