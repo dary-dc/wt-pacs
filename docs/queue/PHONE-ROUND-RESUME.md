@@ -13,6 +13,17 @@ It generates and documents data only: no decision, no row's state. It records as
 `docs/queue/PHONE-ROUND-SITTING-<n>.md`, the same table, pushed after each cell (`git pull --rebase` first), and copies each
 cell's rows to `docs/phone-rows/raw/<date>/sitting-<n>/`.
 
+## Tonight (the coordinator, 22:10)
+
+* **Cell 5 on `uscine_crc2`, then `uscine_crc3`** may run tonight: no decision needed (the coordinator tells the owner). As
+  `sitting2.sh 5` with `C5` and the clip changed (the card: one clip an invocation, each into `$ROWS/hwclip-copies-<clip>`; its
+  forms by `hwclip.py forms` first), charger, DND, power saving off, a rest between the two clips.
+* **Chrome's tabs**: `hwclip.py`'s `close()` (run by `hwclip.py`, `phone_play.py`, `phone_step.py`) still closes every tab until
+  PHONE-KIT-FIX lands. On 12-08 21:30 Chrome held one tab; if the owner has restored theirs, ask before any of those cells.
+  Close the round's own pages one by one over DevTools (`/json/close/<id>`) before and after.
+* **PHONE-NEXT-VALUE** (queued 12-08, a cloud row and its review) ranks the remaining runs and the cellular sitting; the next
+  card amendment follows it.
+
 ## What is left on the card (as of 21:45)
 
 | sitting | cells | owner's part before it | ready on the laptop |
