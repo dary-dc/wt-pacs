@@ -1,0 +1,1 @@
+{"commit": "a710fb88288db71741fd988738eac465f002c159", "script": "deploy.sh", "args": ["4c07d34da5a40701baaa0ee342acacc68ec4d02f", "pair", "dbts_b1-q8-g8", "dbts_b1"], "timeout_s": 900}
