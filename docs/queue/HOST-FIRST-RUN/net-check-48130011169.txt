@@ -1,0 +1,20 @@
+# net-check run 48130011169, 2026-12-08T18:25:27Z, claude/net-check 07b266f58, failure
+job 147703334980
+region=westus2 cloud=Azure image=20261129.29.1
+udp53=ok
+kernel=7.0.0-1020-azure cc=cubic rmem_max=1048576 wmem_max=4194304
+tcp_connect_ms=179.6 179.1 179.7 180.6 179.5
+round=0 arm=ts FAIL: hosted: no result in 300 s
+round=0 arm=ts viewer check: 1 failing (chromium, ts)
+round=0 arm=wasm FAIL: hosted: no result in 300 s
+round=0 arm=wasm viewer check: 1 failing (chromium, wasm)
+round=0 arm=ws FAIL: hosted: no result in 300 s
+round=0 arm=ws viewer check: 1 failing (chromium, ws)
+round=1 arm=ws FAIL: hosted: no result in 300 s
+round=1 arm=ws viewer check: 1 failing (chromium, ws)
+round=1 arm=wasm FAIL: hosted: no result in 300 s
+round=1 arm=wasm viewer check: 1 failing (chromium, wasm)
+round=1 arm=ts FAIL: hosted: no result in 300 s
+round=1 arm=ts viewer check: 1 failing (chromium, ts)
+net-check: 6 of 6 checks failed
+##[error]Process completed with exit code 1.
