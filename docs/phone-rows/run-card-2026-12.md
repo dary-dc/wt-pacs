@@ -27,9 +27,9 @@ unchanged: sitting 1 runs them at the commits the table gave before this complet
 
 | sitting | cells, in order | time with rests | state |
 | --- | --- | --- | --- |
-| 1 (12-08, afternoon) | 1, 2 at G 1, 3, 4, 6, at the commits of §What runs (`85e4ea1d8`, `f0a48b5ff`, `bbcc5f7c5`) | about 1 h 50 min (*derived*: the table's 1–4 and 6 with their rests) | running (`docs/queue/PHONE-ROUND-SITTING-1.md`); no cell to repeat yet |
-| 2 (12-08, evening) | **5** on `uscine_crc1` with the software arm; **P, F, M**; **2 at G 8**; **GPU** (WebGPU); C3 if it fits | about 2 h 30 min to 2 h 50 min (*derived*, below) | from this card |
-| 3 | 5 on `uscine_crc2` and `uscine_crc3`; C1–C3 (C3 if sitting 2 did not reach it) | about 2 h (*derived*: 60 + 35 min and two rests) | not scheduled |
+| 1 (12-08, afternoon) | 1, 2 at G 1, 3, 4, 6, at the commits of §What runs (`85e4ea1d8`, `f0a48b5ff`, `bbcc5f7c5`) | about 1 h 50 min (*derived*: the table's 1–4 and 6 with their rests) | done 12-08 18:38 (`docs/queue/PHONE-ROUND-SITTING-1.md`); no cell to repeat |
+| 2 (12-08, evening) | **5** on `uscine_crc1` with the software arm; **P, F, M**; **2 at G 8**; **GPU** (WebGPU); C3 if it fits | about 2 h 30 min to 2 h 50 min (*derived*, below) | done 12-08 21:27 but C3 (`docs/queue/PHONE-ROUND-SITTING-2.md`: `_android` needs a Chrome flag); no cell to repeat |
+| 3 | 5 on `uscine_crc2` and `uscine_crc3`; C1–C3 (C3 if sitting 2 did not reach it) | about 2 h (*derived*: 60 + 35 min and two rests) | laid out for 12-08 night (§Sitting 3, below) |
 | 4 | 7; 8; 9–10; 11; 12, the sliding arm, right after 11 | about 3 h 15 min (*derived*: 40 + 30–60 + 20 + 35–50 + 8 min and four rests) | not scheduled |
 
 **Sitting 2, in order** (the owner's order, Amendment 27: what decides the ultrasound view first, then the DBT view at G 8, then
@@ -50,6 +50,37 @@ what fits). Each line's time is its cell's own, as the table below labels it; th
 That is 95–110 min of cells and 35 min of rests; with the re-pinning, the planted runs, the fresh starts and the Enter prompts,
 about 2 h 30 min to 2 h 50 min (*derived*). If the clock runs out, a step is left whole to the next sitting, never cut inside a
 cell: f first, then e. What sitting 2 leaves is the rows 3 and 4 above.
+
+### Sitting 3 (amended 2026-12-08 22:35 UTC by PHONE-NEXT-VALUE, before any of its rows)
+
+Chosen by value per phone minute among what is ready tonight (`docs/queue/PHONE-NEXT-VALUE.md` holds the ranking of every run
+left and why the others wait). Data only, as sittings 1 and 2: no decision. Its cells are unchanged; only the clip changes.
+
+| step | cell | phone state | time |
+| --- | --- | --- | --- |
+| a | the laptop only, while the phone rests: `uscine_crc2` and `uscine_crc3` fetched and their forms made | — | a few minutes |
+| — | **before any Chrome cell, ask the owner about their tabs**: `hwclip.py`'s `close()` still closes every tab (PHONE-KIT-FIX (c) not landed) | — | — |
+| b | 5, cell C on `uscine_crc2`: the planted draw, then 3 rounds | charger, DND, power saving off | 30 min (*measured* on `uscine_crc1`, 19:09:54–19:39:53) |
+| | rest, ≤ 33 °C | | 10 min |
+| c | 5, cell C on `uscine_crc3`: the same | same | 30 min |
+| | rest, ≤ 33 °C | | 10 min |
+| d | **only with the owner's word on the Chrome flag** (`chrome://flags`, "Enable command line on non-rooted devices", the owner's hand; Chrome closed first): C1, C2, C3 as §C1–C3, then the flag back off | charger, DND | ~35 min (*derived*, the table's) |
+
+About 1 h 20 min without step d, 2 h with it (*derived*). If the clock runs out, d goes whole to a later sitting, never cut inside
+a cell. Step b and c, in `$R/wt-us-element` at `fb73ee025` through `in.sh`, stdin `/dev/null`, `sitting2.sh 5`'s own lines with
+the clip changed (one clip an invocation, each into its own folder):
+```bash
+CLIP=uscine_crc2   # then uscine_crc3
+C5=$ROWS/hwclip-copies-$CLIP
+python3 lab/av1/fetch_data.py lab/av1/data.json "$DATA" $CLIP && python3 lab/devices/hwclip.py forms "$BUILD" "$DATA" "$C5/forms" $CLIP   # step a
+python3 lab/devices/hwclip.py run phone "$C5/copies-mutate" "$C5/forms" "$DATA" $CLIP --rounds 1 --query "cell=copies&mutate=draw&seconds=2" \
+  && python3 lab/devices/hwclip.py copies "$C5/copies-mutate" --expect draw
+python3 lab/devices/hwclip.py run phone "$C5/copies" "$C5/forms" "$DATA" $CLIP --rounds 3 --query "cell=copies&seconds=90" \
+  && python3 lab/devices/hwclip.py copies "$C5/copies" --expect phone
+```
+What it decides: whether cell 5's order on `uscine_crc1` (today's software path cheaper in CPU than either hardware draw, beyond
+the A/A spread) holds on the other two clips, which `docs/design/view-decision-2026-12.md` §1 names as what keeps its verdict on W
+provisional. It does not re-measure the player (E): the player against today's path is protocol C's, not this card's.
 
 ## What runs, in order
 
