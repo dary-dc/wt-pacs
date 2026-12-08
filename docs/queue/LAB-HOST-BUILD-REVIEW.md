@@ -4,7 +4,7 @@ heartbeat: 2026-12-08 03:19 UTC
 by: t2dg3BPr
 outputs: this file (findings); the review's mutants and probe job in docs/queue/LAB-HOST-BUILD-REVIEW/; claude/lab-host 3b8601f5f (docs/lines/transport.md, the review noted); nothing appended to the queue (no blocker); nothing built, deployed or run on GitHub
 ## Resume
-Done 2026-12-08 03:25 UTC. Reviewed claude/lab-host at 70a17c3b5. Next: the owner's setup (LAB-HOST-BUILD.md), with n5's quoting
+Done 2026-12-08 03:19 UTC. Reviewed claude/lab-host at 70a17c3b5. Next: the owner's setup (LAB-HOST-BUILD.md), with n5's quoting
 in mind; M1 and m1-m4 for the next change to lab/host/ or the page (no row holds them yet: the coordinator's to queue).
 
 ## Result
