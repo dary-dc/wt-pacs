@@ -239,6 +239,7 @@ run 1 node lab/viewer/trace.test.mjs
 step "lab: the device kit's plan, bundle reader, collector and server start; the prebuilt recipe's server stage is the Containerfile's"
 run 1 node lab/devices/plan.test.mjs
 run 1 python3 lab/devices/collector_test.py
+if [[ $browser -eq 1 ]]; then run 1 node lab/devices/collector_cookie.test.mjs; fi
 run 1 sh deploy/server_start_test.sh
 
 step "lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it"
