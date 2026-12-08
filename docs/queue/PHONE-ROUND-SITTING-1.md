@@ -1,12 +1,12 @@
 State: running
 started: 2026-12-08T14:18Z
-heartbeat: 2026-12-08T14:45Z
+heartbeat: 2026-12-08T14:51Z
 outputs: rows in the local round folder ~/phone-round-2026-12/rows; copied per cell to claude/work-ledger:docs/phone-rows/raw/2026-12-08/
 ## Resume
-Sitting 1 of Amendment 27: `docs/phone-rows/run-card-2026-12.md` at its reviewed state, cells 1, 2 (G 1 only), 3, 4 and 6, in
+Sitting 1 of Amendment 27: `docs/phone-rows/run-card-2026-12.md` at its reviewed state (as of `7e360d04c`, before PHONE-CARD-COMPLETE's in-place edits from `e1f0ceb86`, which sitting 1 does not follow), cells 1, 2 (G 1 only), 3, 4 and 6, in
 the card's order and rests, after its "Before the day" block. Data only: no decision, no row's state changed here.
 
-**Where it stands**: the day-before block done for sitting 1 (14:20–14:44); waiting for the phone on adb (none attached at 14:45).
+**Where it stands**: the day-before block done for sitting 1 (14:20–14:44); waiting for the phone on adb (none attached at 14:45, still none at 14:51): no timed cell has run.
 
 ## Setup (how this sitting differs from the card's text, and why)
 
