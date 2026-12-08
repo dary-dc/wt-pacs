@@ -316,7 +316,7 @@ def test_deploy_sh_publishes_the_transport_only_when_asked():
     commit = "a" * 40
     with tempfile.TemporaryDirectory() as d:
         for tool in ("docker", "git"):
-            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* ws=$WS_URL" >> {d}/calls\n')
+            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* ws=$WS_URL exact=$EXACT_SERIES@$EXACT_WT_URL" >> {d}/calls\n')
             Path(d, tool).chmod(0o755)
         env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src", "LAB_NAME": "lab.example"}
         ups = []
@@ -325,10 +325,38 @@ def test_deploy_sh_publishes_the_transport_only_when_asked():
             r = subprocess.run(["bash", HERE / "deploy.sh", commit, *args], capture_output=True, text=True, env=env)
             assert r.returncode == 0, r
             ups += [c for c in Path(d, "calls").read_text().splitlines() if " up -d" in c]
-        assert [("compose.host.yml" in u, u.endswith("ws=wss://lab.example/")) for u in ups] == \
+        assert [("compose.host.yml" in u, " ws=wss://lab.example/ " in u) for u in ups] == \
             [(True, False), (True, False), (False, True)], ups
         r = subprocess.run(["bash", HERE / "deploy.sh", commit, "bridge"], capture_output=True, text=True, env=env)
-        assert r.returncode == 2 and "host or published" in r.stdout, r
+        assert r.returncode == 2 and "host, published or pair" in r.stdout, r
+
+
+def test_deploy_sh_pairs_an_exact_server_only_when_asked():
+    """`pair` runs the exact server on the host's network under its profile, named to the page as the host's 4434; every
+    other mode removes an earlier pair's exact server before it starts, and starts none."""
+    commit = "a" * 40
+    with tempfile.TemporaryDirectory() as d:
+        for tool in ("docker", "git"):
+            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* exact=$EXACT_SERIES@$EXACT_WT_URL series=$SERIES" >> {d}/calls\n')
+            Path(d, tool).chmod(0o755)
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src", "LAB_NAME": "lab.example"}
+        calls = {}
+        for args in (["host"], ["published"], ["pair", "v-q8-g8", "v"]):
+            Path(d, "calls").write_text("")
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *args], capture_output=True, text=True, env=env)
+            assert r.returncode == 0, r
+            calls[args[0]] = [c for c in Path(d, "calls").read_text().splitlines() if c.startswith("docker compose")]
+        up = [c for c in calls["pair"] if " up -d" in c]
+        assert len(up) == 1 and "--profile pair" in up[0] and "compose.host.yml" in up[0], calls["pair"]
+        assert up[0].endswith("exact=v@https://lab.example:4434/ series=v-q8-g8"), up[0]
+        assert not any(" rm " in c for c in calls["pair"]), calls["pair"]
+        for mode in ("host", "published"):
+            rm = [c for c in calls[mode] if " rm -sf exact" in c]
+            ups = [c for c in calls[mode] if " up -d" in c]
+            assert rm and calls[mode].index(rm[0]) < calls[mode].index(ups[0]), calls[mode]
+            assert "--profile pair" not in ups[0] and "exact=@ " in ups[0], ups[0]
+        r = subprocess.run(["bash", HERE / "deploy.sh", commit, "pair", "v-q8-g8"], capture_output=True, text=True, env=env)
+        assert r.returncode != 0 and "exact series" in r.stderr, r
 
 
 if __name__ == "__main__":
