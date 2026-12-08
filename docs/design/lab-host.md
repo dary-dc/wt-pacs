@@ -174,6 +174,7 @@ QUIC both want a certificate from a public authority (`deploy/README.md` §Why e
 the rules follow it.
 
 ```bash
+set -euo pipefail
 # 1. the host's values; none is ever committed
 DOMAIN=<the name>; PUBLIC_ADDR=<the public IPv4>; PRIVATE_ADDR=<hostname -I's address, which the server binds>
 PROVIDER=<the provider's name, as the kernel and the DMI strings spell it>; EMAIL=<the owner's address, for the authority>
