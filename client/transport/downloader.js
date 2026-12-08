@@ -798,8 +798,8 @@ async function followTransportFile() {
   try {
     const r = await fetch(cfg.transportFile, { cache: "no-store", signal: AbortSignal.timeout(deadlines.dialMs) });
     if (!r.ok) return;
-    const { wt_url, cert_sha256 } = await r.json();
-    dial = { url: wt_url ?? dial.url, certHash: cert_sha256 ?? dial.certHash };
+    const { wt_url, ws_url, cert_sha256 } = await r.json();
+    dial = { url: wt_url ?? dial.url, certHash: cert_sha256 ?? dial.certHash, wsUrl: ws_url };
   } catch {
     /* unread, the pair stays: this dial fails as before and the next try reads again */
   }
@@ -814,6 +814,7 @@ async function openSession(opening) {
   if (cfg.survival) options.dialMs = dialMs;
   if (cfg.readMin) options.readMin = cfg.readMin;
   if (opening) options.fill = opening;
+  if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
   const next = await TransportSession.connect(dial.url, dial.certHash, options).catch((e) => {
     if (e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
@@ -901,7 +902,7 @@ async function command(e) {
     if (m.kind === "start") return void (await start(m));
     if (m.kind === "dial") {
       boot.dialReceived = now();
-      dial = { url: m.url, certHash: m.certHash };
+      dial = { url: m.url, certHash: m.certHash, wsUrl: cfg.wsUrl };
       await opened;
       await firstDial();
       serveWant();

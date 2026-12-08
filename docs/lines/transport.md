@@ -86,6 +86,35 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 * **Two front-door limits, decided for V0 (2026-12-08, `claude/v0-front-door-leaks`, review owed):** DNS rebinding past
   the default origin rule under a hash-pinned certificate, and rootless podman's UDP forward making every reader one
   address; both documented, nothing built ([`../transport/design.md`](../transport/design.md) §Decided, the two 12-08 rows).
+* **A lab host for real links** (2026-12-07, `claude/lab-host` from `claude/release-v0`, built 2026-12-08, nothing
+  deployed): [`../design/lab-host.md`](../design/lab-host.md), a pull runner on the owner's small VM (jobs on a wt-pacs
+  branch read anonymously, results pushed to another branch of wt-pacs, no inbound control port), images built on
+  GitHub's machines, the first jobs deploy, health and a read of the kernel's transport settings. Reviewed 2026-12-07
+  (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-REVIEW.md`): two blockers. Fixed the same day
+  (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-FIX.md`): the host's token writes the results repository alone, the kernel report names
+  no cloud, the setup block rewritten from a fresh host. Its review (`claude/work-ledger:docs/queue/LAB-HOST-DESIGN-FIX-REVIEW.md`, 2026-12-08) found both closed against
+  GitHub's sources, no blocker; one minor point (the token prompt in a pasted block) and five nits go to the build. Built
+  2026-12-08 (`claude/work-ledger:docs/queue/LAB-HOST-BUILD.md`): `lab/host/runner.py` with its three first jobs and its
+  service, `.github/workflows/image.yml`, the page corrected in place; `claude/net-check` merged in, its scrub's address
+  forms reused; the runner tested against local repositories in the gate, 35 mutants killed; nothing run on a host. Its
+  review (`claude/work-ledger:docs/queue/LAB-HOST-BUILD-REVIEW.md`, 2026-12-08): no blocker; the setup's user, clones, env
+  and unit ran in a container, then one runner pass against local repositories (fork-like and pruned commits refused). One
+  major point: an address spelled with dashes, as reverse-DNS names write it, passes the scrub, and no first job prints one.
+  Minor: the token file is erased by an auth failure, and four claims of §2 are untested. Owed: that fix before a job
+  resolving names; the owner's setup; the image workflow's first run, once `claude/release-v0` carries this branch.
+  **2026-12-08, the credential** (`claude/work-ledger:docs/queue/LAB-HOST-DEPLOY-KEY.md`, the owner's one-repository
+  word): results on wt-pacs's `lab-host/results` (created, an orphan), pushed over SSH by a write deploy key born on the host,
+  GitHub's ed25519 host key pinned; the token's steps, file and check removed (so the token-erase point is gone); the key
+  reaches every unprotected branch, `main` guarded by its ruleset (§4). Reviewed 2026-12-08
+  (`claude/work-ledger:docs/queue/LAB-HOST-DEPLOY-KEY-REVIEW.md`, at `ff953f53c`): no blocker; one minor point, the key's body
+  printed without its armour lines passes the second pass. Owed: the setup on the host (VM-SETUP), the gather.
+  Unblocks the host column of §Open (T1, T6, T7, T8, T11), within its 50 Mbit/s uplink.
+* **A second client off the host** (2026-12-07, T7, part of T6): GitHub-hosted runners send QUIC on UDP 443 (**measured**,
+  three jobs, AWS and Azure); the workflow against the lab host built on `claude/net-check` (NET-CHECK-BUILD), its dry run
+  green with no host, with what it can never claim: [`docs/design/net-client-actions.md`](../design/net-client-actions.md).
+  Reviewed 2026-12-08 (NET-CHECK-BUILD-REVIEW): only `claude/net-check` can read the URL once the environment's branch rule is
+  set; one leak fixed (an IPv4 address ending a sentence). UDP 4433/4434 to a far host untested until the owner sets the
+  `lab-host` environment's rule, then its secret.
 * **The exact frame's path, A against C** (T5): C built for a fair race, then the race; theory and the protocol are the
   page above.
 * **The transport stacks compared** (moved from the codecs line 2026-12-06): HTJ2K alone over WebTransport against

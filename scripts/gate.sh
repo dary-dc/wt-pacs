@@ -248,6 +248,11 @@ run 1 "$PYTHON" lab/phone/link_test.py
 run 1 "$PYTHON" lab/phone/fill_test.py
 run 1 node lab/viewer/trace.test.mjs
 
+step "lab: the net check's scrub masks the lab host in every line, stderr included, and its pipe fails with the check"
+run 1 python3 lab/net-client/scrub_test.py
+step "lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host"
+run 1 python3 lab/host/runner_test.py
+
 step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook; the prebuilt recipe's server stage is the Containerfile's"
 run 1 node lab/devices/plan.test.mjs
 run 1 python3 lab/devices/collector_test.py

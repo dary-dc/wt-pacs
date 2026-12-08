@@ -83,7 +83,7 @@ RUN client/transport/ts/build.sh --product && deploy/web-files.sh /web
 
 # ---------------------------------------------------------------- web
 FROM ${REGISTRY}/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de AS web
-COPY deploy/nginx/wt-pacs.conf.template deploy/nginx/visit-report.conf /etc/nginx/templates/
+COPY deploy/nginx/wt-pacs.conf.template deploy/nginx/visit-report.conf deploy/nginx/websocket.conf /etc/nginx/templates/
 COPY deploy/nginx/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY --from=bundles /web/client /srv/wt-pacs/client
 COPY --from=bundles /src/client/transport/ts/dist /srv/wt-pacs/client/transport/ts/dist
