@@ -40,6 +40,10 @@ migration and survival (they need a host and a SIM), and protocol B, the decoded
 **Open for the owner**: ACCESS-OPTIONS (who may open a study); the host; the API page's six decisions; closing the PRs into `main`
 that the release branch carries. The older owner questions stand as §Resume 2026-12-07, 02:40 UTC lists them.
 
+**After the goals (the weekend of 12-12, the owner 12-08)**: secure the workflow (the lab host's write key on wt-pacs, rulesets,
+who may push what); and make the queue lighter to read: every firing re-reads `CLAUDE.md`, this file, a 5 472-line queue file
+and the procedure before it knows whether anything is due.
+
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
 ## Resume 2026-12-08, 01:30 UTC
