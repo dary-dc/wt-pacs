@@ -342,6 +342,14 @@ fixtures), who decided (the owner, or a standing rule). Amendment 23.
   * `claude/lab-host` (LAB-HOST-DEPLOY-KEY-REVIEW, `89ec710c3`): the host's pull runner, its image workflow and setup, the deploy key born on the host. Local repositories for GitHub, one Ubuntu container, 13 tests, 5 of 6 mutants killed (one equivalent); nothing deployed.
   * `claude/ws-nginx-443` (WS-NGINX-443-REVIEW, `56d1c5016`): the WebSocket fallback through nginx on TCP 443, TCP 4433 closed when published. One container, loopback, the gate's 3-frame series, 3 mutants killed; nginx under podman not tried.
 
+* *Merged into `claude/release-v0`* (RELEASE-V0-GATHER-3, 2026-12-08, Amendment 25's standing yes; not `main`), each `--no-ff` at the commit its review read, no blocker open; conflicts only in `docs/lines/release.md` and `transport.md`, both entries kept; the whole gate OK at `1cc5ddd52` (995 s, 64 steps, audit run); nothing timed. Left out: `claude/v0-test-gaps-client-2` (its review not run). Review owed: RELEASE-V0-GATHER-3-REVIEW.
+  * `claude/v0-renew-fix` (V0-RENEW-FIX-REVIEW, `791f7e1db`): the renewal hook fails whole and restarts only what runs. Stub `docker`, 10 tests, 4 of 6 mutants killed (two gaps named, minor); no real certbot.
+  * `claude/v0-readme-fix` (V0-README-FIX-REVIEW, `5b5ced4d6`): README renews the dev certificate first and lists the phone's origin. Read, `openssl` and one unit test; no phone run since.
+  * `claude/v0-test-gaps` (V0-TEST-GAPS-REVIEW, `88ef3e22d`): tests only, four mutants the release's tests let through now killed; 12 of 14 killed, one guard untested.
+  * `claude/lab-host-scrub-dashed` (LAB-HOST-SCRUB-DASHED-REVIEW, `b8aa922c1`): the runner's scrub hides addresses dashed and reversed. Made-up values, 17 tests, 19 of 21 mutants killed (two equivalent); two narrow gaps named.
+  * `claude/lab-host-keep-chains` (LAB-HOST-SETUP-KEEP-CHAINS-REVIEW, `66b5fa085`): the setup's firewall keeps the image's own chains. A dry run in a network namespace, 16 cells; nothing run on a host.
+  * `claude/v0-front-door-leaks` (V0-FRONT-DOOR-LEAKS-REVIEW, `812979b3a`): docs only; DNS rebinding and a rootless port forward documented, nothing built. Sources and code read, nothing run. **For the owner**: (m1) the rebinding fix is deferred to who may open a study (ACCESS-OPTIONS); (m2) rootless `podman-compose` with `compose.yml` admits 64 sessions in all, README gives two ways out.
+
 ## How the coordinator works
 
 The owner's standing words for the coordinating session, gathered 2026-11-30 from the earlier sessions. The rules every
