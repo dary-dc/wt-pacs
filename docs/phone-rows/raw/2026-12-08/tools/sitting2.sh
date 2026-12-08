@@ -4,15 +4,16 @@
 # reads stdin and eats the Enter (sitting 1, cell 4). Run in the wt-demo-series image through in.sh, stdin /dev/null.
 #   sitting2.sh prep            the laptop's part: clips fetched, forms made (no phone)
 #   sitting2.sh 5|P|F|M|GPU     one cell, its planted fault first; exits non-zero where its script would
+#   CLIP=uscine_crc2 sitting2.sh prep|5   cell 5 on another clip (default uscine_crc1), into $ROWS/hwclip-copies-$CLIP
 set -euo pipefail
 R=${R:-$HOME/phone-round-2026-12}; . "$R/env"; cd "$R/wt-us-element"; export PATH=$R/main/lab/av1/.venv/bin:$PATH
-C5=$ROWS/hwclip-copies-uscine_crc1; P_=$ROWS/element-play; F_=$ROWS/element-first; M_=$ROWS/element-costs; G_=$ROWS/gpu-depth
-cell() { python3 lab/devices/hwclip.py run phone "$C5/$1" "$C5/forms" "$DATA" uscine_crc1 --rounds "$2" --query "cell=copies&$3" && python3 lab/devices/hwclip.py copies "$C5/$1" --expect "$4"; }
+CLIP=${CLIP:-uscine_crc1}; C5=$ROWS/hwclip-copies-$CLIP; P_=$ROWS/element-play; F_=$ROWS/element-first; M_=$ROWS/element-costs; G_=$ROWS/gpu-depth
+cell() { python3 lab/devices/hwclip.py run phone "$C5/$1" "$C5/forms" "$DATA" "$CLIP" --rounds "$2" --query "cell=copies&$3" && python3 lab/devices/hwclip.py copies "$C5/$1" --expect "$4"; }
 probe() { python3 lab/element/phone_play.py run phone "$1" "$2/forms" "$2/$3" "${@:4}"; }
 case ${1:-} in
   prep)
-    python3 lab/av1/fetch_data.py lab/av1/data.json "$DATA" uscine_crc1
-    python3 lab/devices/hwclip.py forms "$BUILD" "$DATA" "$C5/forms" uscine_crc1
+    python3 lab/av1/fetch_data.py lab/av1/data.json "$DATA" "$CLIP"
+    python3 lab/devices/hwclip.py forms "$BUILD" "$DATA" "$C5/forms" "$CLIP"
     for o in "$P_" "$F_" "$M_"; do [[ -f $o/forms/forms.json ]] || node lab/element/play_forms.mjs "$DATA/uscine_crc1" "$o/forms"; done
     [[ -f $G_/clips/r10_420.ivf ]] || python3 lab/element/drawn_clips.py "$G_/clips" 128
     echo "prep done" ;;
