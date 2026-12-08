@@ -31,7 +31,7 @@ measured, and every result names its fixtures.
   (`us-element.md` §7). Its blind review owed; the build runs it.
   *2026-12-08 (protocol C reviewed blind):* two blockers fixed in §7.4 before any row (one start and one loop for every arm in P2;
   CPU and PSS read per loop and per fixture, so the predictions are each read on their span); three findings and three nits for
-  the build, none blocking (`docs/queue/US-PATHS-PROTOCOL-REVIEW.md` on `claude/work-ledger`).
+  the build, none blocking (in the review's status file on the work ledger).
   *2026-12-07 (protocol B's cells P, F and M built, headless dry run only):* `lab/element/phone.sh play|first|costs` and their
   `-dry` forms, the page `play.html`, the host and reader `phone_play.py` (its test in the gate, 12 mutants killed), the fixture's
   forms by `play_forms.mjs` (ffmpeg's libaom, not the ingest's coder); §6 amended before any phone row (what each cell does as
