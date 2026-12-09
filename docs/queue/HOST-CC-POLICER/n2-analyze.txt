@@ -1,0 +1,32 @@
+placed 235 of 377; usable 235; failed in a slot A 0, AA 0, B 0
+rcvbuf_errors rising: A 0, AA 0, B 0
+
+firstShownMs: 11 complete blocks; all-check medians A 4258 (n 74), AA 4273 (n 82), B 3894 (n 79)
+  block  1: A 4283  AA 4297  B 3894
+  block  2: A 4278  AA 4280  B 3897
+  block  3: A 4255  AA 4273  B 3894
+  block  4: A 4271  AA 4334  B 3897
+  block  5: A 4358  AA 4284  B 3924
+  block  6: A 4256  AA 4256  B 3918
+  block  7: A 4252  AA 4284  B 3913
+  block  8: A 4241  AA 4263  B 3887
+  block  9: A 4242  AA 4271  B 3874
+  block 10: A 4255  AA 4257  B 3887
+  block 11: A 4251  AA 4259  B 3890
+  B-A: median -8.6 %, 95 % interval [-8.9, -8.3] %, excludes 0
+  AA-A: median +0.3 %, 95 % interval [+0.0, +0.7] %, excludes 0
+
+fillMs: 11 complete blocks; all-check medians A 4056 (n 74), AA 4058 (n 82), B 3745 (n 79)
+  block  1: A 4034  AA 4152  B 3730
+  block  2: A 4030  AA 4078  B 3823
+  block  3: A 4014  AA 4016  B 3674
+  block  4: A 4032  AA 4056  B 3760
+  block  5: A 4092  AA 4078  B 3734
+  block  6: A 4124  AA 4033  B 3832
+  block  7: A 4059  AA 4042  B 3725
+  block  8: A 4075  AA 4068  B 3672
+  block  9: A 3992  AA 4208  B 3773
+  block 10: A 4077  AA 4037  B 3744
+  block 11: A 4059  AA 4060  B 3794
+  B-A: median -7.5 %, 95 % interval [-8.5, -6.5] %, excludes 0
+  AA-A: median +0.0 %, 95 % interval [-0.4, +1.2] %
