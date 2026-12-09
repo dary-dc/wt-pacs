@@ -169,6 +169,28 @@ The first jobs, each a script under `lab/host/`:
   `net.core.rmem_default`, `net.core.wmem_default`, `net.ipv4.udp_mem`; the GSO and GRO lines of `ethtool -k` for the
   default route's interface, without its name; the upstream kernel version alone (`uname -r | cut -d- -f1`); `nproc` and
   `MemTotal`. The transport's choices this informs are T7 and the UDP buffers of [`../transport/design.md`](../transport/design.md).
+* `deploy.sh <commit> stats` and `path-stats.sh` (added 2026-12-09): the servers' own view of each session, quinn's
+  path counters a second and its totals at the close
+  ([`../adr/telemetry-server-pipeline.md`](../adr/telemetry-server-pipeline.md) §Path sampling). The workflow also pushes
+  `wt-pacs-server:<commit>-stats`, the server built with `telemetry`; the product's tag never carries it (the gate's absence
+  check). `stats` deploys that image with `lab/host/compose.stats.yml`, which turns the sampler on in both servers, rows in
+  each container's `/tmp`. `path-stats.sh` renames each server's file and returns it as `$RESULTS/server.jsonl` and
+  `exact.jsonl`; a measuring job collects after its run, inside the results' 1 MiB (about 3 000 rows, **derived** from
+  ~330 B a row). The renamed copies stay in the container until it is recreated.
+* `arms.sh slot_s=<s> blocks=<n> [stats] <arm>...` (added 2026-12-09): two or three server arms inside one job, so they
+  share one runner run, one region and one path. An arm is a label (`A`, `AA` for the incumbent again) and the flags it adds
+  to the deployed servers, one token each, from an allowlist: `--congestion`, `--initial-window-bytes`,
+  `--send-window-follows-cwnd`, `--stream-mode` (`B:initial-window-bytes=38400`). Slots run ABBA for two arms, a Williams
+  square and its mirrors for three (`lab/order.mjs`'s order); for each, every running server (`server`, `exact`) is
+  recreated with its deployed command plus the arm's flags, and the slot is timed from both healthy for `slot_s` on the
+  host's clock. `$RESULTS/switch.jsonl` holds a row a slot (arm, flags, `start` and `end` in UTC ms) and a `restored` row:
+  the servers are recreated as deployed at the end, after a failure too. With `stats` each slot's path rows are taken
+  before the next recreate, into `$RESULTS/slot-<n>-<arm>/`. A job lasts slots x (`slot_s` + one recreate, about 10 s,
+  **theory**) and must fit `runner.py`'s hour. Two arms exist only in a `lab-levers` build, so the `-stats` tag is built
+  with `telemetry lab-levers` (the gate tests that combination's flags parse under `--root`); `--send-window-follows-cwnd`
+  sizes itself to each session's series, so it runs under the deploy's `--root`. On the runner, `lab/net-client/` checks for
+  the job's length and `assign.py` places each check in a slot
+  ([`net-client-actions.md`](net-client-actions.md) §4, *Server arms*).
 
 The series are not in the repository: the owner copies them into `STUDIES` once, as `deploy/README.md` §From an empty host
 says; a job that fetches them is left for later. **1 GB** holds two servers and nginx only while the window budget and the

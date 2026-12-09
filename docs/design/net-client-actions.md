@@ -95,6 +95,14 @@ every run records its kernel.
   `lab/page-open/README.md`, not built.
 * **Cost**: free on a public repository (§2); about two minutes a job for Playwright's install, as in the probe.
 
+* **Server arms** (added 2026-12-09): `ask.json` may name a `cell` (`J1`, `J3`, `F`: `jump.mjs`, the jump timing of
+  `docs/client/evidence/ask-during-a-fill.md`'s rig, from the input to the jumped frame's paint, `afterFill` when the fill
+  had ended first) and `minutes` (rounds until then, in place of `rounds`). Every check prints a `stamp` line: its start
+  and end in UTC ms and the runner's UDP `RcvbufErrors` before and after. Started with a host job of `lab/host/arms.sh`
+  ([`lab-host.md`](lab-host.md) §5), `assign.py SWITCH_LOG ROWS` gives each check the arm whose slot holds it whole,
+  `--margin-ms` (default 1 000) clear of the slot's ends for the two clocks' offset, and drops the rest, saying why. The
+  workflow's 60 minutes bound `minutes`; the workflow runs from `claude/net-check`, which needs these files.
+
 ## 5 · What it can claim, and never
 
 | it can show (the host's 50 Mbit/s the ceiling) | it can never show |

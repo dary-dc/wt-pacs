@@ -42,3 +42,9 @@ jobs:
             docker tag "$image" "ghcr.io/dary-dc/$image:$GITHUB_SHA"
             docker push -q "ghcr.io/dary-dc/$image:$GITHUB_SHA"
           done
+      # The server again with the path sampler and the lab levers compiled in, for lab/host/deploy.sh `stats` and arms.sh;
+      # the product's tag stays without them.
+      - run: SERVER_FEATURES="telemetry lab-levers" docker compose -f deploy/compose.yml build server
+      - run: |
+          docker tag wt-pacs-server "ghcr.io/dary-dc/wt-pacs-server:$GITHUB_SHA-stats"
+          docker push -q "ghcr.io/dary-dc/wt-pacs-server:$GITHUB_SHA-stats"
