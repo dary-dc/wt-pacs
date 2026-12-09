@@ -2,7 +2,7 @@
 // page, one harness. Each run a fresh browser and one arm; each fixture from a fresh view served by scripts/demo-pair.sh;
 // measures 1 (first picture), 2 (playback, per loop) and 3 (paused steps and jumps) as raw rows, read by read.mjs.
 //
-//   NODE_PATH=$(npm root -g) node lab/element/paths/race.mjs SERIES_DIR OUT.jsonl [--rounds N] [--sets a,b] [--arms E,O-hw,O-sw8,O-sw16]
+//   NODE_PATH=$(npm root -g) node lab/element/paths/race.mjs SERIES_DIR OUT.jsonl [--rounds N] [--sets a,b] [--arms E,O-hw,O-sw8,O-sw16,D]
 //   SERIES_DIR as lab/element/paths/series.sh wrote it. Headless, the dry run: software decoders, `no-preference` for O-hw.
 //   The phone: CDP=http://127.0.0.1:9222 DIAL=<this machine's Wi-Fi address> ... --phone (lab/element/paths/README.md §The phone).
 //   --plant slow|drop7: a fault the reader must catch before the cell counts (read.mjs --planted).
@@ -23,8 +23,10 @@ const ARMS = {
   "O-hw": { view: "e8", query: { opts: JSON.stringify({ acceleration: process.env.HW ?? "no-preference" }) } },
   "O-sw8": { view: "e8", query: {} },
   "O-sw16": { view: "e16", query: {} },
+  // Not protocol C's: the demo's third arm, the element never playing, our clock seeking it (us-element-play.md §7).
+  D: { view: "e8", query: { play: "element-seek" } },
 };
-const arms = arg("--arms", Object.keys(ARMS).join(",")).split(",");
+const arms = arg("--arms", "E,O-hw,O-sw8,O-sw16").split(",");
 /** Loops played: three, two for the long clip (§7.4, P2). */
 const loopsOf = (set) => (set === "usb_cine_long" ? 2 : 3);
 const SEED = 1207;

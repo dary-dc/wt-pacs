@@ -28,9 +28,9 @@ export function oursPresented(log, raf, n) {
   return out.filter((e, k) => e.at !== null && !(out[k + 1] && out[k + 1].at === e.at && out[k + 1].i !== e.i));
 }
 
-/** The element's presentations: each playing frame callback's expected display time, one a frame. */
-export function elementPresented(log, timeOrigin) {
-  return log.filter((e) => !e.paused).map((e) => ({ i: e.i, at: timeOrigin + e.expected }))
+/** The element's presentations: each playing frame callback's expected display time, one a frame; arm D's video never plays, so all of its. */
+export function elementPresented(log, timeOrigin, seeks = false) {
+  return log.filter((e) => seeks || !e.paused).map((e) => ({ i: e.i, at: timeOrigin + e.expected }))
     .filter((e, k, all) => k === 0 || all[k - 1].i !== e.i);
 }
 
@@ -46,8 +46,8 @@ export function onTime(loop, n, fps, P, unreported = false) {
 export function playback(row, loopsAsked) {
   const { play } = row;
   const P = periodOf(play.rafBefore);
-  const element = row.arm === "E";
-  const shown = element ? elementPresented(play.log, play.timeOrigin) : oursPresented(play.log, play.raf, play.n);
+  const element = row.arm === "E" || row.arm === "D";
+  const shown = element ? elementPresented(play.log, play.timeOrigin, row.arm === "D") : oursPresented(play.log, play.raf, play.n);
   const whole = loops(shown).slice(0, loopsAsked);
   return { P, loops: whole.map((l) => onTime(l, play.n, play.fps, P, element)) };
 }
