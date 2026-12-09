@@ -1,7 +1,49 @@
 state: started
 started: 2026-12-09 10:18 UTC
-heartbeat: 2026-12-09 10:18 UTC
+heartbeat: 2026-12-09 10:30 UTC
 by: 9LwxRZFd
 outputs: none yet
 ## Resume
 2026-12-09 10:18 UTC: claimed (docs/queue-2026-12-09.md, first due row with its needs met: HOST-TOOLS-GATHER done; HOST-IW-REAL and HOST-ASK-QUEUE running). HOST-LOCK is held by HOST-IW-REAL. Next: read `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3 and its corrections, write the protocol here before any row, build what the job needs on `claude/host-cc-policer` from `claude/release-v0`, then wait for HOST-LOCK.
+2026-12-09 10:30 UTC: protocol written (below), before any row. Nothing to build for form N: `bbr` is in the default build (`server/src/transport/tuning.rs` on `claude/release-v0`) and `arms.sh` takes `B:congestion=bbr` as it stands at 5ae01d87e. HOST-LOCK is held by HOST-IW-REAL (run D to about 10:40, a rerun U2 after); HOST-ASK-QUEUE (earlier in the table) is waiting for it too. Next: take HOST-LOCK when it is free and HOST-ASK-QUEUE has not taken it (or has freed it); then run N1 and N2 exactly as HOST-IW-REAL's runs (a lab-host/jobs file plus `lab/net-client/ask.json` on `claude/net-check`), read with HOST-IW-REAL's `read.sh`, `assign.py`, `analyze.py`.
+
+## Protocol (written 2026-12-09 10:30 UTC, before any row, by this session)
+
+Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3, its m3 and M1 corrections; HOST-IW-REAL's protocol as the template. Tightened here, never loosened.
+
+* **Arms** (`lab/host/arms.sh` at `claude/release-v0` 5ae01d87e, on the host's `host`+`stats` deploy, the `-stats` image): **A** the
+  incumbent `cubic-restart` (no flag; `the_default_controller_is_cubic_restart` in `server/src/main.rs`), **AA** the incumbent again,
+  **B** `congestion=bbr`. Three arms a job, a Williams square and its mirrors (each arm at every position equally often over 6 blocks);
+  the A/A comparison is interleaved through the whole run at the same slot length (the stricter form of M1's one A/A block).
+* **Form N** (no profile, the path as it is: about 53 Mbit/s each way, the cap outside both kernels, RTT at rest 114-161 ms
+  medians): **two runs**, N1 and N2, each one GitHub-hosted runner (one region, one RTT), `arms.sh slot_s=45 blocks=12 stats A AA
+  B:congestion=bbr` (36 slots, about 33 host minutes, *derived* as HOST-IW-REAL's) and a net-check run with `minutes` covering it.
+* **Form L** (`profile=lte-40`, 40 Mbit/s, 19 ms, 0.1 % loss, server to client): *needs* the egress helper on the host (the
+  coordinator's `docs/design/lab-host.md` §10 install, **not done** at 10:30 UTC by `docs/lines/coordination.md`) and `arms.py`'s
+  `profile=` (on `claude/host-ask-queue` b73116006, not reviewed, not in the release). If both are in place when this row holds the
+  host, one L run of the same shape follows N2; else L is **not run, blocked on the install**, said in the result. L is a reading,
+  never a decision (m3).
+* **Client**: `lab/net-client/jump.mjs` cell **F** (the fill alone) on `dbts_b1-q8-g8` (the brief's series), `"arms": ["ts"]` (the
+  product's WebTransport client), at `claude/net-check` with HOST-IW-REAL's fix fd982e6fe (a page error ends the visit).
+* **Readings**, per check: `fillMs` (the decision's), `firstShownMs` (reported, not decided on: on a runner frame 0 of this series
+  shows after the fill, software AV1, HOST-IW-REAL probe 2), complete or not, the runner's `RcvbufErrors` delta; each check placed
+  in an arm by `assign.py` (1 000 ms margin) or dropped with why. Per slot, the server's path rows: lost and sent packets, congestion
+  events, cwnd, RTT and min RTT. Per run: the runner's region and TCP RTT (`where.sh`).
+* **The policer reading** (from the server rows, per arm, *before rows*): a policer shows loss with the smoothed RTT within 20 %
+  of min RTT at the loss; a shaper or queue shows the RTT rising above min RTT by more than 20 % before the loss. Reported as the
+  share of lossy sessions of each kind; it names the path's kind, it decides nothing alone.
+* **Statistic**: per block, the median of `fillMs` over the block's checks for each arm; B-A and AA-A per block as a fraction of A;
+  the median over complete blocks and a 95 % bootstrap interval (10 000 resamples of blocks, seed 1): HOST-IW-REAL's `analyze.py`.
+* **Rule** (rank 3 with M1): **BBR costs on a clean real path** only if, in **both** N runs, (1) B-A's fill median is at least +2 %,
+  (2) its 95 % interval excludes 0, and (3) it exceeds the A/A spread (the upper end of |AA-A|'s 95 % interval). **BBR gains** is the
+  mirror (at most -2 %, the same two conditions) in both runs. Anything else is a **tie**. A check that fails in B more often than in
+  A in either run is reported first. Whatever the verdict, `bbr` stays opt-in and the default is not moved by this row: it informs T1
+  and never withdraws `bbr` alone (the program); a "costs" verdict is the evidence that withdraws the claim of "+2-13 % on clean cells"
+  off the relay.
+* **Prediction** (the program's, *theory*, before rows): with no profile, BBR's fill 0.85-1.0x Cubic's (a token-bucket policer drops
+  without a standing queue, where a loss-based controller backs off and a model-based one does not; on a shaper both tie). With L
+  (if run): BBR 0.3-0.8x.
+* **Bounds named in the result**: the host's ceiling (about 53 Mbit/s each way, outside both kernels, HOST-CEILING and its review);
+  the runner's (4 vCPU, SwiftShader, software decode, `rmem_max` as `where.sh` reads it; a run whose checks show `RcvbufErrors`
+  rising is called client-bound); one region a run; one series. Never claims: a phone's radio and its loss mix (CC-REAL-LINK, local),
+  anything above about 50 Mbit/s.
