@@ -122,7 +122,7 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   the host): a job puts §4's LTE form capped at 40 Mbit/s, or a total outage, on the product's ports alone for its run, and
   removes it at its end, on SIGTERM, at a root-side deadline and on a reboot; one `sudo` line for a root-owned helper, the
   coordinator's commands in [`../design/lab-host.md`](../design/lab-host.md) §10. Its namespace test runs on a GitHub-hosted
-  runner (this container's kernel has no netem). Waits for its review, then the coordinator's install on the host.
+  runner (this container's kernel has no netem). PR 512 (draft); waits for its review, then the coordinator's install on the host.
 * **A second client off the host** (2026-12-07, T7, part of T6): GitHub-hosted runners send QUIC on UDP 443 (**measured**,
   three jobs, AWS and Azure); the workflow against the lab host built on `claude/net-check` (NET-CHECK-BUILD), its dry run
   green with no host, with what it can never claim: [`docs/design/net-client-actions.md`](../design/net-client-actions.md).
