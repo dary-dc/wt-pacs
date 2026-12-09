@@ -1,0 +1,11 @@
+== A: View.dial starts without the first want
+ client/view/view.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+client/view/view.test.mjs: 
+client/view/view.test.mjs: view: 12/13 passed
+client/viewer/dial-link.test.mjs: dial-link: ok
+== B: View.dial makes its Worker before the refusal
+ client/view/view.js | 1 -
+ 1 file changed, 1 deletion(-)
+client/view/view.test.mjs: view: 13/13 passed
+client/viewer/dial-link.test.mjs: dial-link: ok
