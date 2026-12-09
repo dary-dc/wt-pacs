@@ -4,8 +4,10 @@
 //
 //   NODE_PATH=$(npm root -g) node lab/element/paths/race.mjs SERIES_DIR OUT.jsonl [--rounds N] [--sets a,b] [--arms E,O-hw,O-sw8,O-sw16]
 //   SERIES_DIR as lab/element/paths/series.sh wrote it. Headless, the dry run: software decoders, `no-preference` for O-hw.
-import { spawn } from "node:child_process";
-import { appendFileSync } from "node:fs";
+//   The phone: CDP=http://127.0.0.1:9222 DIAL=<this machine's Wi-Fi address> ... --phone (lab/element/paths/README.md §The phone).
+//   --plant slow|drop7: a fault the reader must catch before the cell counts (read.mjs --planted).
+import { execFileSync, spawn } from "node:child_process";
+import { appendFileSync, createWriteStream } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { order } from "../../order.mjs";
@@ -26,6 +28,16 @@ const arms = arg("--arms", Object.keys(ARMS).join(",")).split(",");
 /** Loops played: three, two for the long clip (§7.4, P2). */
 const loopsOf = (set) => (set === "usb_cine_long" ? 2 : 3);
 const SEED = 1207;
+const CDP = process.env.CDP;
+const PHONE = process.argv.includes("--phone");
+/** How a DevTools browser is made fresh for a run: the phone's Chrome stopped and started again. */
+const RESTART = process.env.RESTART ?? "adb shell am force-stop com.android.chrome && adb shell am start -W -a android.intent.action.VIEW -d about:blank com.android.chrome >/dev/null";
+const PLANT = arg("--plant", null);
+/** Protocol C's P2 mutants, served in place of the product's module: none is ever in the product. */
+const PLANTS = {
+  slow: ["client/view/clock.js", "const start = now();", "const start = now();\n    if (i % 4 === 3) for (const u = now() + 40; now() < u; );"],
+  drop7: ["client/view/element.js", "k++) this.#queue.push(", "k++) if (k !== 7) this.#queue.push("],
+};
 
 function serve(id) {
   return new Promise((resolve, reject) => {
@@ -53,6 +65,8 @@ function jumps(n, count, seed = SEED) {
 /** In the page: every rendering step's time, epoch ms, from the open. */
 const RAF = () => {
   globalThis.__raf = [];
+  globalThis.__hidden = document.visibilityState === "hidden";
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && (globalThis.__hidden = true));
   const tick = (t) => (globalThis.__raf.push(performance.timeOrigin + t), requestAnimationFrame(tick));
   requestAnimationFrame(tick);
 };
@@ -123,18 +137,73 @@ function movesOf(n) {
 }
 
 const { chromium } = createRequire(import.meta.url)("playwright");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Each run a fresh browser: launched here, or over DevTools after RESTART. */
+async function fresh() {
+  if (!CDP) return chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+  execFileSync("bash", ["-c", RESTART], { stdio: "inherit" });
+  for (let k = 0; ; k++) {
+    try {
+      return await chromium.connectOverCDP(CDP);
+    } catch (e) {
+      if (k === 100) throw e;
+      await sleep(200);
+    }
+  }
+}
+
+/** Over DevTools, a tab in the browser's own context with the origin's storage and the HTTP cache cleared; else a new context. */
+async function newTab(browser) {
+  if (!CDP) return browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const tab = await browser.contexts()[0].newPage();
+  const cdp = await tab.context().newCDPSession(tab);
+  await cdp.send("Network.clearBrowserCache");
+  await cdp.send("Storage.clearDataForOrigin", { origin: "http://127.0.0.1:8765", storageTypes: "all" });
+  return tab;
+}
+
+/** The planted module, and a count of the times it was served: a plant never served voids the run. */
+async function plant(tab) {
+  const served = { n: 0 };
+  if (!PLANT) return served;
+  const [file, from, to] = PLANTS[PLANT];
+  await tab.route(`**/${file}`, async (route) => {
+    const body = await (await route.fetch()).text();
+    if (!body.includes(from)) return route.abort();
+    served.n += 1;
+    await route.fulfill({ body: body.replace(from, to), contentType: "text/javascript" });
+  });
+  return served;
+}
+
+/** The phone's device log, streamed for the run (the AV1 decoder each arm got is named from it), and its battery's °C. */
+function deviceLog(file) {
+  execFileSync("adb", ["logcat", "-c"]);
+  const sink = createWriteStream(file);
+  const adb = spawn("adb", ["logcat", "-v", "epoch"], { stdio: ["ignore", "pipe", "inherit"] });
+  adb.stdout.pipe(sink);
+  return () => new Promise((done) => (sink.on("close", done), adb.kill()));
+}
+const temperature = () => Number(/temperature: (\d+)/.exec(execFileSync("adb", ["shell", "dumpsys", "battery"], { encoding: "utf8" }))?.[1]) / 10 || null;
+
 for (let round = 0; round < ROUNDS; round++) {
   // Each arm twice a round, mirrored: its two runs are its A/A spread.
   const once = order(arms, round);
   for (const [k, arm] of [...once, ...once.slice().reverse()].entries()) {
-    const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+    const browser = await fresh();
+    const logged = PHONE ? deviceLog(`${out}.r${round}k${k}.logcat.txt`) : null;
     for (const set of SETS) {
       const id = `${set}-${ARMS[arm].view}`;
       const server = await serve(id);
-      const tab = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+      const tab = await newTab(browser);
       await tab.addInitScript(RAF);
+      const served = await plant(tab);
       const n = (await import(path.join(dir, `${id}.metadata.json`), { with: { type: "json" } })).default.frameCount;
-      const row = { round, run: k, arm, set, id, n, at: new Date().toISOString() };
+      const row = { round, run: k, arm, set, id, n, at: new Date().toISOString(), ...(PLANT && { plant: PLANT }) };
+      // The tab's clock, which on the phone is the device log's.
+      row.wallStart = await tab.evaluate(() => Date.now());
+      if (PHONE) row.temperature = temperature();
       try {
         await tab.goto(`http://127.0.0.1:8765/?${new URLSearchParams({ paths: "1", ...ARMS[arm].query })}`);
         Object.assign(row, await fixture(tab, arm, set, row));
@@ -142,12 +211,16 @@ for (let round = 0; round < ROUNDS; round++) {
         row.error = String(e.message ?? e);
       }
       row.status = await tab.textContent("#status").catch(() => null);
+      row.hidden = await tab.evaluate(() => globalThis.__hidden).catch(() => null);
+      row.wallEnd = await tab.evaluate(() => Date.now()).catch(() => null);
+      if (PLANT && !served.n) row.error ??= `the plant ${PLANT} was never served`;
       appendFileSync(out, `${JSON.stringify(row)}\n`);
       console.log(`${arm} ${set} round ${round} run ${k}: ${row.error ?? `first ${Math.round(row.firstRafMs)} ms, ${row.play.log.length} logged, ${row.moves.length} moves`}`);
       await tab.close();
       stop(server);
       await new Promise((r) => setTimeout(r, 300));
     }
+    await logged?.();
     await browser.close();
   }
 }

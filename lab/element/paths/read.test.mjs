@@ -1,7 +1,7 @@
 // node lab/element/paths/read.test.mjs — protocol C's reader: one definition of on time for both paths, with the protocol
 // review's M1 (the element's missing frames bound the share both ways), M2 (two paints before one step: the earlier not
 // shown) and M3 (the anchor a median, so one frame's error does not move the loop).
-import { elementPresented, moves, onTime, oursPresented, periodOf, playback } from "./read.mjs";
+import { caught, decoderOf, elementPresented, moves, onTime, oursPresented, periodOf, playback } from "./read.mjs";
 
 let failed = 0;
 const check = (ok, what) => ok || (failed++, console.error(`FAIL ${what}`));
@@ -68,6 +68,44 @@ check(Math.abs(periodOf([0, P, 2 * P, 3 * P + 40, 4 * P + 40]) - P) < 1e-9, "P: 
   const row = { moves: [{ kind: "start", i: 0, ms: 5 }, { kind: "forward", i: 1, ms: 10 }, { kind: "forward", i: 2, ms: 20 }, { kind: "forward", i: 3, ms: 23 }, { kind: "back", i: 1, ms: null }] };
   const m = moves(row, P);
   check(m.forward.n === 3 && m.forward.over === 1 / 3 && m.back.unseen === 1 && m.back.n === 0, "moves: n, the share over 1.3 P, the unseen");
+}
+
+/** The planted slow paint: a row whose loops 2-3 lose a quarter of their frames is caught against clean rows; one that does not is missed. */
+{
+  const rowOf = (lateEvery) => {
+    const log = Array.from({ length: 3 * n }, (_, i) => ({ i, end: 1000 + (1000 * i) / fps + 2 + (lateEvery && i % lateEvery === lateEvery - 1 ? 40 : 0) }));
+    return { arm: "O-sw8", set: "ramp", round: 0, run: 0, play: { log, raf: grid, rafBefore: grid.slice(0, 61), n, fps } };
+  };
+  check(caught([rowOf(4)], "slow", [rowOf(0)]).all, "slow: a late fourth frame is caught");
+  check(!caught([rowOf(0)], "slow", [rowOf(0)]).all, "slow: a clean row is not caught");
+  check(!caught([rowOf(4)], "slow", []).all, "slow: no clean rows, nothing caught");
+  const elementOf = (lateEvery) => ({ arm: "E", set: "ramp", round: 0, run: 0, play: { timeOrigin: 1000, rafBefore: grid.slice(0, 61), n, fps,
+    log: Array.from({ length: 3 * n }, (_, k) => ({ i: k % n, expected: (1000 * k) / fps + (lateEvery && k % lateEvery === lateEvery - 1 ? 40 : 0), paused: false })) } });
+  check(!caught([elementOf(4)], "slow", [elementOf(0)]).all, "slow: the element's rows cannot carry it, late or not");
+}
+
+/** The planted frame 7: caught only when no loop of the element's presents it; an errored row is never caught. */
+{
+  const rowOf = (drop) => {
+    const log = Array.from({ length: 3 * 8 }, (_, k) => ({ i: k % 8, expected: (1000 * k) / fps, paused: false })).filter((e) => !(drop && e.i === 7));
+    return { arm: "E", set: "ramp", round: 0, run: 0, play: { log, timeOrigin: 1000 } };
+  };
+  check(caught([rowOf(true)], "drop7").all, "drop7: frame 7 absent from every loop is caught");
+  check(!caught([rowOf(false)], "drop7").all, "drop7: a clean row is not caught");
+  check(!caught([{ ...rowOf(true), arm: "O-sw8" }], "drop7").all, "drop7: only the element's rows can carry it");
+  const once = rowOf(false);
+  once.play.log = once.play.log.filter((e, k) => !(k < 8 && e.i === 7));
+  check(!caught([once], "drop7").all, "drop7: frame 7 absent from one loop only is not caught");
+  check(!caught([{ ...rowOf(true), play: { log: [], timeOrigin: 1000 } }], "drop7").all, "drop7: a row with no loop is not caught");
+  check(!caught([{ ...rowOf(true), error: "x" }], "drop7").all && !caught([], "drop7").all, "drop7: an error or no row is not caught");
+}
+
+/** The decoder of a row: only the log lines inside its wall clock; any software name makes the row software. */
+{
+  const lines = ["1000.000 I c2.qti.av1.decoder start", "1002.500 I CCodec c2.qti.av1.decoder", "1009.000 I c2.android.av1.decoder"];
+  check(decoderOf({ wallStart: 1001000, wallEnd: 1005000 }, lines).path === "hardware", "decoder: the hardware name inside the row");
+  check(decoderOf({ wallStart: 1000000, wallEnd: 1010000 }, lines).path === "software", "decoder: a software name makes it software");
+  check(decoderOf({ wallStart: 1003000, wallEnd: 1005000 }, lines).path === "none named", "decoder: none inside the row");
 }
 
 console.log(failed ? `paths reader: ${failed} claims fail` : "paths reader: every claim holds");
