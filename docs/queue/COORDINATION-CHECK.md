@@ -463,3 +463,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * Due, unclaimed: API-V0-D3-LEVERS-REVIEW (appended now). The two older files hold only local or held rows.
 * At risk: HOST-OUTAGE `blocked` since 10:55 (the egress helper not on the host, the coordinator's one-time change), so HOST-OUTAGE-REVIEW (12-11 18:00) waits. QUEUE-LEAN and API-V0-CANDIDATES `blocked` for the owner. The two older queue files close 12-09 23:59; no newer file names their local rows.
 * Changed: API-V0-D3-LEVERS-REVIEW appended (the row's merge resolved code conflicts after D3's review), and it moved with API-V0-D3-LEVERS above API-V0-GATHER, which takes the branch. Nothing held, nothing marked stalled, no status file removed.
+
+## 2026-12-09 21:55 UTC
+* Done since 17:55: ELEMENT-CODEC-CPU (`claude/element-codec-cpu` `0c63e4350`, the codec-service pattern fixed and mutated, the view decision corrected in place, gate green); API-V0-D3-LEVERS-REVIEW (no blocker).
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any. `claude/release-v0` still `5e818c787`. No new PR; PR 509 waits for the owner's word.
+* Ready for API-V0-GATHER (12-10 08:00): `claude/api-v0-d3` `8e56854ea`, reviewed, no blocker. `claude/api-v0-candidates` (PR 513) only on the owner's word on B2. For the owner: the probes `claude/api-v0-d2`, `claude/single-series-probe`; `claude/host-iw-real`, `-ask-queue`, `-cc-policer` reviewed, no gather queued.
+* Running: none since 18:49; nothing stalled (LATER-PASS and PR-TIDY belong to a closed queue).
+* Due, unclaimed: ELEMENT-CODEC-CPU-REVIEW (appended now).
+* At risk: HOST-OUTAGE `blocked` since 12-09 10:55 (the egress helper not on the host, the coordinator's one-time change), so HOST-OUTAGE-REVIEW (12-11 18:00) waits. QUEUE-LEAN and API-V0-CANDIDATES `blocked` for the owner. The two older queue files close 12-09 23:59 with only local or held rows.
+* Changed: ELEMENT-CODEC-CPU-REVIEW appended beside its row (latest 12-10 06:00; API-V0-GATHER does not wait on it). Nothing held, nothing marked stalled, no row moved, no status file removed.
