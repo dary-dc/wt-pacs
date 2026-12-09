@@ -1,4 +1,4 @@
-/** The frames here, by index, and the downloader for the misses. docs/adr/frame-path.md §3, *Built* */
+/** The frames here, by index, and the downloader for the misses. docs/client/evidence/frame-store-owner.md §3, *Built* */
 
 const same = (a, b) => a.length === b.length && a.every((i, k) => i === b[k]);
 

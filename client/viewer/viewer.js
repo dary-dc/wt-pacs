@@ -69,7 +69,7 @@ try {
 const booted = View.boot();
 const fillMode = q.get("fill") !== "0";
 const options = levers.opts;
-/** Epoch ms of the page's start, for the lab's ledger: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
+/** Epoch ms of the page's start, for the lab's ledger: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
 const boot = {};
 let issuedAt = 0;
 const dialled = dial && await dialEarly(dial).catch((e) => ({ refused: `connect: ${e.message}` }));
