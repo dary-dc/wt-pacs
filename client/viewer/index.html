@@ -83,7 +83,7 @@
   body.tap #status { order: -2; flex: 1 1 100%; color: #aaa; font-size: 12px; }
   body.tap.strip { --edge: calc(var(--base) + 8px + var(--counts, 20px)); }
   body.tap #counts { position: absolute; left: calc(0.6em + var(--left)); right: calc(2.8em + var(--right)); bottom: calc(var(--base) + 8px); background: #000a; font: 12px/20px system-ui, sans-serif; }
-  body.tap #strip { bottom: var(--bottom) !important; }
+  body.tap #strip { bottom: var(--bottom); }
   body.tap #ask { bottom: calc(var(--edge) + 64px + 0.6em); }
   /* The panel can outgrow the 64 px the question clears: the question waits while it is shown, never covering a control. */
   body.tap #bar.shown ~ #ask { visibility: hidden; }
