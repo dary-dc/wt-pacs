@@ -35,7 +35,7 @@ SERVED = ("lab/devices/hwclip", "client/decode/av1-payload.js")
 DECODER = re.compile(r"\b(?:c2|OMX)\.[\w.-]*av1[\w.-]*", re.I)
 SOFTWARE = re.compile(r"^(?:c2\.android\.|OMX\.google\.)", re.I)
 ARMS = ("copy", "frame", "software")
-CODEC = re.compile(r"media\.(?:sw)?codec|media\.c2|codec2", re.I)
+CODEC = re.compile(r"media\.(?:sw|hw)?codec|media\.c2|codec2", re.I)
 WAIT_S = int(os.environ.get("WAIT_S", 3600))
 
 

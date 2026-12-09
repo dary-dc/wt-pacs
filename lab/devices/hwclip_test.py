@@ -251,13 +251,13 @@ def sampler_claims():
 
 
 def codec_claims():
-    """The codec service is read beside Chrome: a kind of its own, outside Chrome's PSS total."""
+    """The codec service is read beside Chrome, the hardware one included (the S23's `media.hwcodec`): a kind of its own, outside Chrome's PSS total."""
     phone = object.__new__(hwclip.Phone)
     phone.shell = lambda _: "\n".join(["  PID NAME", "  101 com.android.chrome", "  102 com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0",
                                         "  103 com.android.chrome:privileged_process0", "  201 media.swcodec", "  202 vendor.qti.media.c2@1.2-service",
-                                        "  203 android.hardware.media.c2@1.2-default-service", "  301 surfaceflinger", "  302 media.extractor"])
+                                        "  203 android.hardware.media.c2@1.2-default-service", "  204 media.hwcodec", "  301 surfaceflinger", "  302 media.extractor"])
     kinds = phone.processes()
-    check(kinds == {101: "browser", 102: "renderer", 103: "gpu", 201: "codec", 202: "codec", 203: "codec"},
+    check(kinds == {101: "browser", 102: "renderer", 103: "gpu", 201: "codec", 202: "codec", 203: "codec", 204: "codec"},
           f"Chrome's processes by kind and the codec service's as codec, nothing else ({kinds})")
     device = Device()
     device.kinds[30] = "codec"
