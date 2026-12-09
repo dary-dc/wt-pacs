@@ -39,27 +39,42 @@ elif "up" in args:
     Path(d, "docker").chmod(0o755)
 
 
-def job(args, fail_on_up=0):
-    """arms.sh run as the runner runs it; its exit, its output, the switch log's rows and each `up`'s commands."""
+def fake_helper(d, apply_exit=0):
+    """The egress helper link-profile.sh calls: each call logged as `<utc ms> <args>`; `apply` takes half a second."""
+    Path(d, "helper").write_text(f"""#!/usr/bin/env bash
+[[ $1 == apply ]] && sleep 0.5
+echo "$(date +%s%3N) $*" >>{str(Path(d, 'helper.log'))!r}
+[[ $1 == apply ]] && exit {apply_exit}
+exit 0
+""")
+    Path(d, "helper").chmod(0o755)
+
+
+def job(args, fail_on_up=0, apply_exit=0):
+    """arms.sh run as the runner runs it; its exit, its output, the switch log's rows, each `up`'s commands and each call
+    to the egress helper as (utc ms, its words)."""
     with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as results:
         fake_docker(d, fail_on_up)
-        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "RESULTS": results, "LAB_SRC": "/src"}
+        fake_helper(d, apply_exit)
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "RESULTS": results, "LAB_SRC": "/src", "EGRESS_PROFILE": str(Path(d, "helper"))}
         r = subprocess.run(["bash", HERE / "arms.sh", *args], capture_output=True, text=True, env=env, timeout=60)
         log = Path(results, "switch.jsonl")
         rows = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
         ups = [json.loads(line) for line in Path(d, "ups").read_text().splitlines()] if Path(d, "ups").exists() else []
+        calls = Path(d, "helper.log").read_text().splitlines() if Path(d, "helper.log").exists() else []
+        r.helper = [(int(c.split()[0]), c.split()[1:]) for c in calls]
         return r, rows, ups
 
 
 def test_only_the_allowlisted_flags_with_well_formed_values_are_taken():
     assert arms.parsed(["slot_s=60", "blocks=2", "A", "B:initial-window-bytes=38400", "B:congestion=bbr"]) == (
-        60, 2, False, {"A": [], "B": ["--initial-window-bytes", "38400", "--congestion", "bbr"]})
-    assert arms.parsed(["stats", "blocks=1", "slot_s=5", "P", "R:stream-mode=per-frame-asks-first", "W:send-window-follows-cwnd"])[2:] == (
-        True, {"P": [], "R": ["--stream-mode", "per-frame-asks-first"], "W": ["--send-window-follows-cwnd"]})
+        60, 2, False, None, {"A": [], "B": ["--initial-window-bytes", "38400", "--congestion", "bbr"]})
+    assert arms.parsed(["stats", "blocks=1", "slot_s=5", "profile=lte-40", "P", "R:stream-mode=per-frame-asks-first", "W:send-window-follows-cwnd"])[2:] == (
+        True, "lte-40", {"P": [], "R": ["--stream-mode", "per-frame-asks-first"], "W": ["--send-window-follows-cwnd"]})
     bad = [
         ["A", "B:root=/etc"], ["A", "B:force-pool-reads"], ["A", "B:send-window-follows-cwnd=1"], ["A", "B:congestion"],
         ["A", "B:initial-window-bytes=1e6"], ["A", "B:congestion=bbr;id"], ["a", "B"], ["A"], ["A", "B", "C", "D"],
-        ["A", "AAAA"], ["A", "B:--congestion=bbr"],
+        ["A", "AAAA"], ["A", "B:--congestion=bbr"], ["profile=lte 40", "A", "B"], ["profile=", "A", "B"], ["profile=../x", "A", "B"],
     ]
     for words in bad:
         try:
@@ -124,6 +139,34 @@ def test_the_runner_s_timeout_still_puts_the_deploy_back():
         ups = [json.loads(line)["server"] for line in Path(d, "ups").read_text().splitlines()]
         assert ups == [BASE["server"], BASE["server"]], ups
         assert "restored" in json.loads(Path(results, "switch.jsonl").read_text().splitlines()[-1])
+
+
+def test_a_profile_is_on_for_every_slot_and_taken_off_after_the_deploy_is_put_back():
+    """HOST-LINK-PROFILE-REVIEW M1: the profile and the arms in one job, since the runner runs one job at a time."""
+    r, rows, ups = job(["slot_s=1", "blocks=1", "profile=lte-40", "A", "B:congestion=bbr"])
+    assert r.returncode == 0, r
+    assert [words for _, words in r.helper] == [["apply", "lte-40", str(2 * 61 + 60 + 60)], ["show"], ["clear"]], r.helper
+    (applied, _), (cleared, _) = r.helper[0], r.helper[-1]
+    assert applied <= rows[0]["start"] and cleared >= rows[-1]["restored"], (r.helper, rows)
+    assert [u["server"] for u in ups] == [BASE["server"], BASE["server"] + ["--congestion", "bbr"], BASE["server"]]
+
+
+def test_the_profile_comes_off_when_a_switch_fails_or_the_runner_s_timeout_ends_the_job():
+    r, rows, ups = job(["slot_s=1", "blocks=1", "profile=lte-40", "A", "B:congestion=bbr"], fail_on_up=2)
+    assert r.returncode != 0 and [w[0] for _, w in r.helper] == ["apply", "show", "clear"], r
+    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as results:
+        fake_docker(d)
+        fake_helper(d)
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "RESULTS": results, "LAB_SRC": "/src", "EGRESS_PROFILE": str(Path(d, "helper"))}
+        job_ = subprocess.Popen(["timeout", "3", "bash", HERE / "arms.sh", "slot_s=60", "blocks=1", "profile=lte-40", "A", "B"], env=env)
+        assert job_.wait(timeout=30) == 124
+        assert [line.split()[1] for line in Path(d, "helper.log").read_text().splitlines()] == ["apply", "show", "clear"]
+
+
+def test_a_profile_that_cannot_be_put_on_serves_no_arm():
+    r, rows, ups = job(["slot_s=1", "blocks=1", "profile=lte-40", "A", "B:congestion=bbr"], apply_exit=1)
+    assert r.returncode != 0 and "before the profile was on" in r.stderr, r
+    assert rows == [{"restored": rows[0]["restored"]}] and [u["server"] for u in ups] == [BASE["server"]], (rows, ups)
 
 
 if __name__ == "__main__":

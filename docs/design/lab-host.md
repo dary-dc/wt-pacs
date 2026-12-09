@@ -370,7 +370,8 @@ the setup runs. Open: whether 1 GB runs the two servers with the release's serie
 `link-profile.sh <profile> <hold_s>`: the profile on, held `hold_s` seconds (1 to 3 600) while the clients run, then off.
 Its results are `profile.csv` (`applied` and `cleared`, UTC ms on the host's clock, so rows are assigned by the host's log,
 as a switch of server arms is) and `qdisc.txt` (`tc -s qdisc show`: packets sent and dropped by the profile; no
-interface name).
+interface name). The runner runs one job at a time, so server arms under a profile are one job: `arms.sh ... profile=<name>`
+puts the profile on before the first slot and takes it off after the deploy is put back, on a failure and on `SIGTERM` too.
 
 | profile | netem, one way on the server's egress | from |
 | --- | --- | --- |
