@@ -1,7 +1,8 @@
 /**
  * The element path's page half: the video under the canvas, on the clip's own clock. Playing, the canvas is down and the label
  * claims nothing; paused, the canvas is up, holding the slice under the hand as the paused video's own picture or as its exact
- * frame, so every exact claim is the view worker's, as on our path. docs/design/us-element-play.md §2.3
+ * frame, so every exact claim is the view worker's, as on our path. With `seeks`, the video never plays: our clock seeks it
+ * frame by frame, the canvas down but on a slice shown exact (us-element-exact.md §4, D). docs/design/us-element-play.md §2.3
  */
 import { TIMESCALE, frameTicks } from "../decode/fmp4.js";
 import { now } from "./clock.js";
@@ -34,10 +35,14 @@ export class ElementPlayer {
   #press = false;
   /** A step asked while playing: taken once the pause has settled the frame it stopped on. */
   #then = null;
+  #seeks;
+  /** With `seeks`, while playing: the clock's loop, which stops when this is no longer it. */
+  #clock = null;
 
-  constructor(video, { n, fps }) {
+  constructor(video, { n, fps, seeks = false }) {
     this.#video = video;
     this.#n = n;
+    this.#seeks = seeks;
     // The rate the fragments are timed at, in whole ticks: mapped at the clip's own rate, a frame can name its predecessor.
     this.#fps = TIMESCALE / frameTicks(fps);
     Object.assign(video, { muted: true, loop: true, playsInline: true, disablePictureInPicture: true, controls: false });
@@ -80,7 +85,14 @@ export class ElementPlayer {
     if (s && (m.presentedFrames <= s.presented || i !== s.i)) return;
     this.#seek = null;
     this.current = i;
-    this.#settle(i, s?.press);
+    this.#landed(i, s?.press);
+  }
+
+  /** The video on slice `i`: playing by seeks, the canvas leaves and the label claims nothing; paused, the slice is settled. */
+  #landed(i, press) {
+    if (!this.#clock) return this.#settle(i, press);
+    this.#cover(false);
+    this.#playing(i);
   }
 
   #playing(i) {
@@ -92,7 +104,7 @@ export class ElementPlayer {
   async #settle(i, press = false) {
     const frame = this.#exact.has(i) ? null : new VideoFrame(this.#video);
     const { held } = await this.#worker.cover(i, frame);
-    if (!this.#video.paused) return;
+    if (!this.#video.paused || (this.#clock && i !== this.current)) return;
     // The canvas shows what the worker last painted and labelled, whichever slice; its reply may come before that picture
     // reaches the page (design review D1), so it rises a rendering step later.
     if (!this.#covered && held) await nextFrame();
@@ -125,7 +137,7 @@ export class ElementPlayer {
     if (!s || !this.#video.paused || this.#presented !== s.presented || this.#lastShown !== s.i) return;
     if (frameAt(this.#video.currentTime, this.#n, this.#fps) !== s.i) return;
     this.#seek = null;
-    this.#settle(s.i, s.press);
+    this.#landed(s.i, s.press);
   }
 
   #seekTo(i, press = false) {
@@ -136,6 +148,7 @@ export class ElementPlayer {
 
   /** A paused step: a slice shown exact is drawn with no seek (E1); any other is sought, its last picture up until its callback. */
   show(i) {
+    this.#run(null);
     this.#then = this.#video.paused ? null : i;
     if (this.#then !== null) return void this.#video.pause();
     this.current = i;
@@ -146,17 +159,49 @@ export class ElementPlayer {
 
   /** The lossless press: while playing, the pause names the frame and its callback asks it (E4); paused, the slice under the hand. */
   press() {
+    if (this.#clock) return this.#stop(true);
     if (this.#video.paused) return this.#worker.exact();
     this.#press = true;
     this.#video.pause();
   }
 
   play() {
-    return this.#video.play();
+    if (!this.#seeks) return this.#video.play();
+    if (this.#clock) return;
+    const period = 1000 / this.#fps;
+    const t0 = now() - (this.current + 1) * period;
+    const tick = () => {
+      if (this.#clock !== tick) return;
+      requestAnimationFrame(tick);
+      const i = Math.floor((now() - t0) / period) % this.#n;
+      // A seek still in flight: the frames due meanwhile are not shown, and the clock does not wait for it.
+      if (this.#seek || i === this.current) return;
+      this.current = i;
+      if (this.#exact.has(i)) return void this.#settle(i);
+      this.#seekTo(i);
+    };
+    this.#run(tick);
+    this.#playing(this.current);
+    tick();
+  }
+
+  /** The clock started or stopped, told on the video as `clock` for the page's play button. */
+  #run(tick) {
+    if (this.#clock === tick) return;
+    this.#clock = tick;
+    this.#video.dispatchEvent(new Event("clock"));
   }
 
   pause() {
+    if (this.#clock) return this.#stop();
     this.#video.pause();
+  }
+
+  /** The clock stops on the slice the video holds, settled as a pause (E4); a seek in flight is settled at its callback. */
+  #stop(press = false) {
+    this.#run(null);
+    if (this.#seek) this.#seek.press ||= press;
+    else this.#settle(this.current, press);
   }
 
   get fps() {
@@ -164,6 +209,6 @@ export class ElementPlayer {
   }
 
   get playing() {
-    return !this.#video.paused;
+    return this.#clock !== null || !this.#video.paused;
   }
 }

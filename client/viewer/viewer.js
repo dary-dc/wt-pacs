@@ -48,8 +48,9 @@ if (!lab.refused && q.has("view") && q.get("view") !== "worker") lab.refused = `
 /** `?window=v0`: frames past the memory window fetched ahead and kept coded, not decoded. docs/client/evidence/ask-model.md §12 */
 const keepAhead = q.get("window") === "v0";
 if (!lab.refused && keepAhead && q.get("fill") === "0") lab.refused = "refused: window v0 needs the fill";
-/** `?play=element`: the clip through the browser's video element where the series qualifies, decided from its metadata: docs/design/us-element-play.md §2.1 */
-const playElement = q.get("play") === "element";
+/** `?play=element`: the clip through the browser's video element where the series qualifies, decided from its metadata: docs/design/us-element-play.md §2.1;
+ * `?play=element-seek`, the demo's third arm, the same but never playing it: our clock seeks it frame by frame (§7). */
+const playElement = ["element", "element-seek"].includes(q.get("play"));
 /** A dialling link's series, dialled before its metadata lands; null for any other link, where the lab pins the transport, or under `?play=element`. */
 let dial = null;
 try {
@@ -195,8 +196,9 @@ async function elementFor(m) {
   video.id = "element";
   canvas.before(video);
   document.body.classList.add("element");
-  elementNote = "play element";
-  return new ElementPlayer(video, { n, fps: cineFps });
+  const seeks = q.get("play") === "element-seek";
+  elementNote = seeks ? "play element by seeks" : "play element";
+  return new ElementPlayer(video, { n, fps: cineFps, seeks });
 }
 let elementNote = null;
 const element = playElement ? await elementFor(meta) : null;
@@ -221,6 +223,7 @@ function status() {
   const soft = softwareRenderer(rendererName) ? " (software)" : "";
   const routes = Object.entries(progress.seen.routes).map(([p, k]) => `${p} ${k}`).join(", ") || "none yet";
   statusEl.textContent = [
+    ...(elementNote ? [elementNote] : []),
     `frame ${(view?.current ?? 0) + 1} of ${n}`,
     `client ${transport.client}`,
     `delivery ${delivery.name}${delivery.fellBack ? ` (resolution preview not used: ${delivery.fellBack})` : ""}`,
@@ -228,7 +231,6 @@ function status() {
     `routes: ${routes}`,
     `codec ${meta.codec ?? "htj2k"}`,
     `renderer ${rendererName}${soft}`,
-    ...(elementNote ? [elementNote] : []),
     ...(shown?.firstShownMs != null ? [`first picture ${Math.round(shown.firstShownMs)} ms`] : []),
     progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms` : fillMode ? "filling" : "on demand",
     ...[lastError(errors, shown)].filter(Boolean).map((e) => `error: ${e}`),
@@ -352,7 +354,7 @@ function toggleCine() {
 }
 cineEl.onclick = toggleCine;
 // The video plays and stops on its own too: its end, a media key.
-if (element) for (const ev of ["play", "pause"]) document.getElementById("element").addEventListener(ev, () => (cineEl.textContent = view.playing ? "❚❚" : "▶"));
+if (element) for (const ev of ["play", "pause", "clock"]) document.getElementById("element").addEventListener(ev, () => (cineEl.textContent = view.playing ? "❚❚" : "▶"));
 
 const display = () => view.setDisplay({ window: userVoi, invert, pose });
 function reset() {
