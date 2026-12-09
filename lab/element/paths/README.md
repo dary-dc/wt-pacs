@@ -38,3 +38,41 @@ round, mirrored (`lab/order.mjs`), its two runs its A/A spread.
 §5.1's readers); cell T needs the phone's screen recorder; the protocol's mutants (a 40 ms wait in every fourth paint of ours,
 E without frame 7's fragment, our window at 2 frames, frame 37 numbered 38) are each owed before its cell counts. The headless
 dry run claims nothing about a phone: software decoders, SwiftShader, no display but Chromium's own rendering steps.
+
+## The phone
+
+Added 2026-12-09. Cells P2 and S2 (measures 1 to 3) on the phone's Chrome through DevTools, as the run card's cells 7 to 12
+reach it: the page and its metadata over `adb reverse`, the series over the Wi-Fi to this machine's address (`DIAL`, the
+firewall's 4433–4444/udp open), the phone on USB. Each run is a fresh Chrome (`am force-stop`, then started again: `RESTART`);
+each fixture a new tab with the origin's storage and Chrome's HTTP cache cleared first. `--phone` streams the device log a run
+(`ROWS.jsonl.r<round>k<run>.logcat.txt`) and records the battery's °C each fixture; the reader names the AV1 decoder each row got
+from the log (hardware only if no software decoder was named in its span) and marks a row whose page was ever hidden void.
+
+**Planted faults, before the cell counts** (protocol C's P2 mutants), served by the harness's request routing in place of the
+product's module, never in the product: `--plant slow`, a 40 ms wait before every fourth paint of ours (`client/view/clock.js`),
+must cost our loops 2–3 at least 15 points of frames on time against the cell's clean rows of the same arm and set; `--plant drop7`,
+the element without frame 7's fragment (`client/view/element.js`; at G 8 the last of its group), must show frame 7 in no loop.
+`read.mjs --planted` exits 1 unless every planted row reads its fault; a plant never served voids its row. Not built: S2's mutant
+(our window at 2 frames: the run waits for the clip held, which it never is) and cell T's (the screen's own record); measures 4
+(CPU, PSS) and 5 (energy) are read by the device kit, not here.
+
+```bash
+# The laptop, in a worktree of this branch, once (§ the top of this page): the coders, the servers, the series, the client's WASM.
+ingest/tools.sh && cargo build --release -p series-server -p pack-series && client/transport/wasm/build.sh
+client/decode/wasm/fetch_openjph.sh && client/decode/wasm/fetch_xxh3.sh
+lab/element/paths/series.sh "$SERIES"                           # PYTHON a venv of ingest/requirements.txt
+# The sitting: Chrome closed, charging, Do Not Disturb, stay awake, power saving off.
+adb forward tcp:9222 localabstract:chrome_devtools_remote && adb reverse tcp:8765 tcp:8765
+export CDP=http://127.0.0.1:9222 DIAL=$HOST HW=prefer-hardware NODE_PATH=$(npm root -g)
+node lab/element/paths/race.mjs "$SERIES" "$ROWS/paths-slow.jsonl" --phone --plant slow --arms O-sw8 --sets uscine_crc1
+node lab/element/paths/race.mjs "$SERIES" "$ROWS/paths-drop7.jsonl" --phone --plant drop7 --arms E --sets uscine_crc1
+node lab/element/paths/read.mjs "$ROWS/paths-drop7.jsonl" --planted drop7        # must print "caught on every row"
+node lab/element/paths/race.mjs "$SERIES" "$ROWS/paths.jsonl" --phone --rounds 3   # P2 and S2: 24 runs
+node lab/element/paths/read.mjs "$ROWS/paths-slow.jsonl" --planted slow --against "$ROWS/paths.jsonl"   # must print "caught"
+node lab/element/paths/read.mjs "$ROWS/paths.jsonl" > "$ROWS/paths-read.tsv"
+adb forward --remove tcp:9222; adb reverse --remove tcp:8765
+```
+
+A plant missed, a hidden row or an O-hw row whose decoder is not hardware is reported as such, not read past. The dry run of this
+mode (`rows/phone-dry-2026-12-09/`, `read.txt`) ran it against a local headless Chromium through `local-chrome.sh` and `adb`
+replaced by `stub-adb`: it checks the harness's code, never a phone.
