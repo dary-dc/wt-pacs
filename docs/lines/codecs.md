@@ -37,7 +37,8 @@ measured, and every result names its fixtures.
   dry run of the three (function checks only). Owed: US-ELEMENT-DEMO-MODES-REVIEW.
   **The phone's cell written** 2026-12-09 (US-ELEMENT-PHONE-CELL, same branch): P2 and S2 on the phone over DevTools, the two P2
   mutants planted by the harness and caught by the reader in its dry run; its commands and time in `lab/element/paths/README.md`
-  §The phone. Owed: its review, then the card, then the sitting; S2's mutant, cell T, measures 4 and 5 not built.
+  §The phone. Reviewed 2026-12-09 (US-ELEMENT-PHONE-CELL-REVIEW): one blocker fixed in place (a hidden row is void in the planted
+  check too), no blocker open. Owed: the card, then the sitting; S2's mutant, cell T, measures 4 and 5 not built.
 * **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
   [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
   paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no
