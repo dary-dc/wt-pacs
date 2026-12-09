@@ -133,6 +133,12 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   Reviewed 2026-12-08 (NET-CHECK-BUILD-REVIEW): only `claude/net-check` can read the URL once the environment's branch rule is
   set; one leak fixed (an IPv4 address ending a sentence). UDP 4433/4434 to a far host untested until the owner sets the
   `lab-host` environment's rule, then its secret.
+  **2026-12-08, the first runs against the host** (`claude/work-ledger:docs/queue/HOST-FIRST-RUN.md`, its review
+  `HOST-FIRST-RUN-REVIEW.md`): the host deployed and answered; the check over UDP 4433 and the WebSocket stopped at 15 of
+  50 frames of `dbts_b1`, which is the view's 256 MiB window, not a fault (the check wanted all 50), and a run asking no
+  series landed on the list page. **Fixed** (`claude/host-first-run-fix`, HOST-FIRST-RUN-FIX): the ask names `usb_cine`,
+  inside the window, and `deploy/README.md` §The checks from outside names a series that fits; re-run 2026-12-08, 18 of 18
+  checks every frame exact over ts, wasm and ws (`claude/work-ledger:docs/queue/HOST-FIRST-RUN-FIX/`). 4434 not exercised.
 * **The exact frame's path, A against C** (T5): C built for a fair race, then the race; theory and the protocol are the
   page above.
 * **The transport stacks compared** (moved from the codecs line 2026-12-06): HTJ2K alone over WebTransport against
