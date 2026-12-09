@@ -83,6 +83,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **The lab host's ceiling** (2026-12-09, `claude/host-ceiling`, HOST-CEILING; review due): `lab/host/ceiling.sh` and
+  `ceiling.py`; about 53 Mbit/s each way over UDP, 45–47 over TCP, RTT 114–161 ms from four runners, the egress capped at
+  the host ([`../transport/evidence/host-ceiling.md`](../transport/evidence/host-ceiling.md)).
 * **Two front-door limits, decided for V0 (2026-12-08, `claude/v0-front-door-leaks`; reviewed, its WebSocket column corrected, `claude/work-ledger:docs/queue/V0-FRONT-DOOR-LEAKS-REVIEW.md`):** DNS rebinding past
   the default origin rule under a hash-pinned certificate, and rootless podman's UDP forward making every reader one
   address; both documented, nothing built ([`../transport/design.md`](../transport/design.md) §Decided, the two 12-08 rows).

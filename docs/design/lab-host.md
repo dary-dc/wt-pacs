@@ -308,7 +308,8 @@ and `DOCKER` chains" (docs.docker.com, *Docker with iptables*).
 
 ## 8 · Fixtures and limits
 
-The host's uplink, about 50 Mbit/s (the provider's stated cap, measured 44–49 by the owner), bounds every throughput claim
+The host's path, about 53 Mbit/s each way over UDP and 45–47 over one TCP flow from GitHub-hosted runners, the egress capped
+at the host itself ([`../transport/evidence/host-ceiling.md`](../transport/evidence/host-ceiling.md), 2026-12-09), bounds every throughput claim
 made through it; its one vCPU bounds the server's CPU-heavy cells (a fill's pacing, many sessions). One host, one region,
 one provider's network: a measurement through it speaks for that path. The runner is tested by `lab/host/runner_test.py` (in
 the gate) against a local git repository standing for wt-pacs (`main`, `lab-host/jobs`, an orphan `lab-host/results`) and the
