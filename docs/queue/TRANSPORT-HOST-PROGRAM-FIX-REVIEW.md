@@ -1,17 +1,17 @@
 state: done
-started: 2026-12-09 06:20 UTC
-heartbeat: 2026-12-09 06:44 UTC
+started: 2026-12-09 06:16 UTC
+heartbeat: 2026-12-09 06:19 UTC
 by: fT1NKEML
 outputs: this file only (claude/work-ledger). No product branch, no PR, nothing merged, nothing run against the host.
 ## Resume
 Claimed. Next: read TRANSPORT-HOST-PROGRAM-REVIEW's findings, TRANSPORT-HOST-PROGRAM-FIX's commits (d123ef75e..979fa23c7) and the program; check B1, M1, m1-m4 closed and nothing else changed.
-2026-12-09 06:31 UTC: the fix's diff read (d123ef75e^..979fa23c7: the program, HOST-ARMS's output, its status file only); B1's sources re-read on claude/release-v0 and claude/host-server-stats. Next: `cargo test -p series-server --features "telemetry lab-levers"` on a worktree of claude/host-server-stats (the combination the lab tag needs; the gate builds each feature alone), then the findings.
-2026-12-09 06:44 UTC: done, no blocker. Next: nothing for this row; HOST-ASK-QUEUE's added need is met (it still waits on HOST-TOOLS-GATHER).
+2026-12-09 06:18 UTC: the fix's diff read (d123ef75e^..979fa23c7: the program, HOST-ARMS's output, its status file only); B1's sources re-read on claude/release-v0 and claude/host-server-stats. Next: `cargo test -p series-server --features "telemetry lab-levers"` on a worktree of claude/host-server-stats (the combination the lab tag needs; the gate builds each feature alone), then the findings.
+2026-12-09 06:19 UTC: done, no blocker. Next: nothing for this row; HOST-ASK-QUEUE's added need is met (it still waits on HOST-TOOLS-GATHER).
 
 ## Findings
 
 Read blind against the review (`docs/queue/TRANSPORT-HOST-PROGRAM-REVIEW.md`, by sgNyrtqr) and the fix's four commits d123ef75e..979fa23c7 (by
-UUgYjXoP); neither is this session's. Sources at origin 06:20-06:44 UTC: claude/release-v0 (`server/src/transport/stream_mode.rs`, `lab_levers.rs`,
+UUgYjXoP); neither is this session's. Sources at origin 06:16-06:19 UTC: claude/release-v0 (`server/src/transport/stream_mode.rs`, `lab_levers.rs`,
 `server.rs`, `server/src/main.rs`, `server/Cargo.toml`, `deploy/Containerfile`, `scripts/gate.sh`); claude/host-server-stats at `a37823d16`
 (`deploy/Containerfile`, `.github/workflows/image.yml`); RFC 9002 on rfc-editor.org (read 12-09).
 
