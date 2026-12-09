@@ -61,7 +61,7 @@ async function serve() {
 /** The template rendered as deploy/nginx/entrypoint.sh renders it, its container paths moved under T, and nginx started on it. */
 async function nginx(offer, wt) {
   for (const c of children.filter((c) => c.nginx && c.exitCode === null)) await new Promise((r) => (c.once("exit", r), c.kill("SIGTERM")));
-  const vars = { SERIES: "grey", EXACT_SERIES: "", HTTP_LISTEN: "8765", TLS_LISTEN: "", WT_ORIGINS: `${wt} ${wt.replace("https:", "wss:")}`,
+  const vars = { SERIES: "grey", EXACT_SERIES: "", HTTP_LISTEN: "8765", TLS_LISTEN: "", WEBSOCKET: "", WT_ORIGINS: `${wt} ${wt.replace("https:", "wss:")}`,
     VISIT_REPORT: offer ? readFileSync(`${ROOT}/deploy/nginx/visit-report.conf`, "utf8") : "" };
   const conf = readFileSync(`${ROOT}/deploy/nginx/wt-pacs.conf.template`, "utf8").replace(/\$\{(\w+)\}/g, (m, k) => vars[k] ?? m)
     .replaceAll("/srv/wt-pacs", `${T}/srv`).replaceAll("/studies/", `${T}/studies/`).replaceAll("/reports/", `${T}/reports/`);
