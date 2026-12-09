@@ -2,8 +2,9 @@
 
 state: started
 started: 2026-12-09 02:36 UTC
-heartbeat: 2026-12-09 02:36 UTC
+heartbeat: 2026-12-09 02:38 UTC
 by: 8UvHidKa
 outputs: (pending)
 ## Resume
 2026-12-09 02:36 UTC: claimed. Next: read docs/design/us-element-play.md and its protocol on claude/us-element-play, PHONE-NEXT-VALUE's ranking, the run card; then build the page arm, the scorer with a planted fault, the headless dry run, the card's commands (not on the card until reviewed).
+2026-12-09 02:38 UTC: read. Plan: protocol C's cells P2 (measures 1, 2) and S2 (measure 3) on the phone through race.mjs on claude/us-element-play, the phone's Chrome over DevTools (adb forward tcp:9222, as cells 7-12 of the card), a fresh Chrome a run (force-stop), WebTransport dialled at the laptop's Wi-Fi address (demo-pair.sh DIAL), the page over adb reverse; the device log named per run, the battery's temperature per run. The planted fault: protocol C's P2 mutants (a 40 ms wait in every fourth paint of ours; E without frame 7's fragment), served through the harness's request routing, never in the product. Dry run: headless and over DevTools against a local Chromium on port 9222, the synthetic ramp of US-ELEMENT-BUILD-REVIEW's mkseries.mjs. Measure 4 (CPU, PSS), 5 (energy) and cell T (screenrecord) named as left out.
