@@ -80,23 +80,33 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3, its m3 and M1 c
 * **BBR gains, by the rule, in both runs**: one session's fill of `dbts_b1-q8-g8` under `bbr` -6.9 % [-8.3, -5.5] (N1,
   westcentralus, 156 ms) and -7.5 % [-8.5, -6.5] (N2, us-west-2, 198 ms) against `cubic-restart`; the interleaved A/A -0.3 % and
   +0.0 %, its intervals inside about ±2 %. P (westus2, 181 ms, 3 blocks, not in the rule): -10.5 %. *Measured.*
-* **Not what was predicted** (0.85-1.0x at a policer): the fills never met the cap. 7.52 MB a fill at about 15-17 Mbit/s
-  (*derived*), 1 lost packet of 374 191, RTT flat (*measured*, P's path rows). The gain is the cold opening: `bbr` had sent
-  1.29 MB at 1 s against 0.50 MB for Cubic (*measured*); why is not read (1 s rows).
-* **The policer reading: not obtained** (no loss to classify). **Form L: not run** (the host's egress helper not installed;
+* **Not what was predicted** (0.85-1.0x at a policer), and the cap was met (corrected 2026-12-09 by HOST-CC-POLICER-FIX, the
+  review's B1; it read: "the fills never met the cap. 7.52 MB a fill at about 15-17 Mbit/s (*derived*), 1 lost packet of
+  374 191, RTT flat (*measured*, P's path rows)"): on the server each fill sends nearly all its 7.52 MB between its first and
+  second 1 s rows, at a median 56.0 Mbit/s for A and AA and 49.7 for B (*derived*, a lower bound), about the 53 Mbit/s cap; the
+  15-17 Mbit/s average holds the page, handshake and decode. 1 lost packet of 374 191; peak RTT over min RTT 1.00-1.02 as the
+  per-arm median, maxima 1.24 A, 1.17 B, 1.11 AA (*measured*, P's path rows: 71 whole fills and two AA sessions cut at their
+  slot's end). The gain is the cold opening: `bbr` had sent 1.29 MB at 1 s against 0.50 MB for Cubic (*measured*), then both run
+  at about the cap; why the opening differs is not read (1 s rows).
+* **The policer reading: not obtained**: the 1 s rows cannot resolve the second at the cap (corrected 2026-12-09; it read
+  "(no loss to classify)"). **Form L: not run** (the host's egress helper not installed;
   `arms.py profile=` only on the unreviewed `claude/host-ask-queue`).
 * **Nothing moves**: `bbr` stays opt-in, `cubic-restart` the default (the brief: it informs T1, never withdraws `bbr` alone).
 * **Fixtures and limits**: the lab host at `621caeaa5` (cap about 53 Mbit/s each way, outside both kernels); three GitHub-hosted
   runners (4 vCPU, software decode), one a run; one series, one session at a time, no profile, no loss; host held 12:52-14:22 UTC
-  (about 87 min). Never claims a phone, a radio's loss, a fill that meets the cap, anything above about 50 Mbit/s.
-* **For a later row** (not appended: a judgment for the review and the coordinator): a fill long enough to meet the cap
-  (a lossless series, or two sessions) is what would test the program's policer theory.
+  (about 87 min). Never claims a phone, a radio's loss, what either controller does at the cap, a fill that stays at it for seconds, anything
+  above the cap (corrected 2026-12-09; it read "a fill that meets the cap, anything above about 50 Mbit/s").
+* **For a later row** (not appended: a judgment for the review and the coordinator): finer path rows, or a fill that stays
+  at the cap for seconds (a lossless series, or two sessions), is what would test the program's policer theory (corrected
+  2026-12-09; it read "a fill long enough to meet the cap").
 
 **For the owner, in plain words**: the server can use one of two ways to decide how fast to send, the default (Cubic) or BBR.
 I switched the lab host between them every 45 seconds while a test machine in the cloud kept loading the same DBT volume, and
 also compared the default against itself to see how much the numbers wobble on their own. In two runs from two US regions,
 BBR loaded the volume about 7 % faster (about 3.2 instead of 3.4 seconds, and 3.7 instead of 4.1), well beyond the
-wobble (under 2 %). But the reason is not the one we expected: the volume is small enough that the transfer never got near the
-path's speed limit and nothing was lost, so this tested only how quickly each method speeds up at the start of a new
-connection, where BBR is quicker. It says nothing yet about what happens when the link is full or loses packets, which is what
-the phone on a mobile network will show. So nothing changes: Cubic stays the default and BBR stays an option. Nothing to decide.
+wobble (under 2 %). But the reason is not the one we expected. Once the connection is open, the server sends almost the whole volume in about
+one second at roughly the link's speed limit, with either method; BBR is quicker in the first second, before that, and that is
+the whole gain. What happens during the second at the limit is too quick for the server's once-a-second records to show, so
+this says nothing yet about how each method behaves when the link is full or loses packets, which is what the phone on a mobile
+network will show. (Corrected 2026-12-09: this paragraph first said the transfer never got near the path's speed limit; that
+average counted the page start and the decoding too.) So nothing changes: Cubic stays the default and BBR stays an option. Nothing to decide.
