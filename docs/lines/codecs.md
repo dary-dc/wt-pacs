@@ -34,7 +34,9 @@ measured, and every result names its fixtures.
   the element path (the video never plays, our clock seeks it frame by frame; the page's §7), beside the incumbent and
   `?play=element`; `lab/element/paths/README.md` §The demo says how to open the three on the laptop and the phone, and why not on the
   lab host yet (its images built for `claude/release-v0` only; the deploy's page policy refuses the video's `blob:`). A headless
-  dry run of the three (function checks only). Owed: US-ELEMENT-DEMO-MODES-REVIEW.
+  dry run of the three (function checks only). Reviewed 2026-12-09, no blocker (`claude/work-ledger:docs/queue/US-ELEMENT-DEMO-MODES-REVIEW.md`):
+  the three arms opened and stepped headless, the switch off by default; one minor finding (a play of the video itself under
+  `element-seek` needs two stops).
   **The phone's cell written** 2026-12-09 (US-ELEMENT-PHONE-CELL, same branch): P2 and S2 on the phone over DevTools, the two P2
   mutants planted by the harness and caught by the reader in its dry run; its commands and time in `lab/element/paths/README.md`
   §The phone. Reviewed 2026-12-09 (US-ELEMENT-PHONE-CELL-REVIEW): one blocker fixed in place (a hidden row is void in the planted
