@@ -1,0 +1,943 @@
+2026-12-09T12:01:36.7968738Z Region: westus2
+2026-12-09T12:02:25.7391537Z tcp_connect_ms=180.3 181.2 179.9 180.2 179.6
+2026-12-09T12:02:32.4461786Z round=0 arm=ts stamp t0=1796817745846 t1=1796817752444 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:02:32.4462653Z round=0 arm=ts jump {"cell":"J1","firstShownMs":4228,"to":49,"jumpMs":1053,"fillMs":4772}
+2026-12-09T12:02:39.8115889Z round=1 arm=ts stamp t0=1796817752446 t1=1796817759811 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:02:39.8116778Z round=1 arm=ts jump {"cell":"J3","firstShownMs":4379,"to":20,"jumpMs":1553,"fillMs":5599}
+2026-12-09T12:02:49.3062053Z round=2 arm=ts stamp t0=1796817759811 t1=1796817769305 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:02:49.3062582Z round=2 arm=ts jump {"cell":"F","firstShownMs":8011,"fillMs":7700}
+2026-12-09T12:02:55.0092504Z round=3 arm=ts stamp t0=1796817769306 t1=1796817775008 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:02:55.0093358Z round=3 arm=ts jump {"cell":"J1","firstShownMs":3787,"to":49,"jumpMs":779,"fillMs":3997}
+2026-12-09T12:03:01.3797192Z round=4 arm=ts stamp t0=1796817775009 t1=1796817781379 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:03:01.3798002Z round=4 arm=ts jump {"cell":"J3","firstShownMs":3886,"to":20,"jumpMs":1042,"fillMs":4662}
+2026-12-09T12:03:06.8201704Z round=5 arm=ts stamp t0=1796817781379 t1=1796817786819 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:03:06.8202432Z round=5 arm=ts jump {"cell":"F","firstShownMs":3870,"fillMs":3746}
+2026-12-09T12:03:12.9954053Z round=6 arm=ts stamp t0=1796817786819 t1=1796817792994 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:03:12.9954873Z round=6 arm=ts jump {"cell":"J1","firstShownMs":4046,"to":49,"jumpMs":792,"fillMs":4355}
+2026-12-09T12:03:19.5265516Z round=7 arm=ts stamp t0=1796817792995 t1=1796817799526 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:03:19.5266218Z round=7 arm=ts jump {"cell":"J3","firstShownMs":4033,"to":20,"jumpMs":928,"fillMs":4770}
+2026-12-09T12:03:24.9985260Z round=8 arm=ts stamp t0=1796817799526 t1=1796817804998 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:03:24.9985811Z round=8 arm=ts jump {"cell":"F","firstShownMs":3895,"fillMs":3759}
+2026-12-09T12:03:30.7790497Z round=9 arm=ts stamp t0=1796817804998 t1=1796817810778 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:03:30.7810886Z round=9 arm=ts jump {"cell":"J1","firstShownMs":3839,"to":49,"jumpMs":636,"fillMs":3984}
+2026-12-09T12:03:37.3777596Z round=10 arm=ts stamp t0=1796817810778 t1=1796817817377 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:03:37.3778638Z round=10 arm=ts jump {"cell":"J3","firstShownMs":4089,"to":20,"jumpMs":1038,"fillMs":4896}
+2026-12-09T12:03:42.8963296Z round=11 arm=ts stamp t0=1796817817377 t1=1796817822895 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:03:42.8963830Z round=11 arm=ts jump {"cell":"F","firstShownMs":3996,"fillMs":3786}
+2026-12-09T12:03:52.9965770Z round=12 arm=ts stamp t0=1796817822896 t1=1796817832996 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:03:52.9966584Z round=12 arm=ts jump {"cell":"J1","firstShownMs":4447,"to":49,"jumpMs":1389,"fillMs":8317}
+2026-12-09T12:03:59.4277183Z round=13 arm=ts stamp t0=1796817832996 t1=1796817839427 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:03:59.4277763Z round=13 arm=ts jump {"cell":"J3","firstShownMs":3954,"to":20,"jumpMs":1110,"fillMs":4725}
+2026-12-09T12:04:04.9637926Z round=14 arm=ts stamp t0=1796817839427 t1=1796817844963 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:04:04.9638681Z round=14 arm=ts jump {"cell":"F","firstShownMs":3889,"fillMs":3841}
+2026-12-09T12:04:10.8438283Z round=15 arm=ts stamp t0=1796817844963 t1=1796817850843 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:04:10.8439503Z round=15 arm=ts jump {"cell":"J1","firstShownMs":3854,"to":49,"jumpMs":653,"fillMs":4151}
+2026-12-09T12:04:17.3689039Z round=16 arm=ts stamp t0=1796817850843 t1=1796817857368 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:04:17.3689619Z round=16 arm=ts jump {"cell":"J3","firstShownMs":3928,"to":20,"jumpMs":1203,"fillMs":4805}
+2026-12-09T12:04:22.9937352Z round=17 arm=ts stamp t0=1796817857368 t1=1796817862993 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:04:22.9937873Z round=17 arm=ts jump {"cell":"F","firstShownMs":4082,"fillMs":3868}
+2026-12-09T12:04:28.7721403Z round=18 arm=ts stamp t0=1796817862993 t1=1796817868771 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:04:28.7721975Z round=18 arm=ts jump {"cell":"J1","firstShownMs":3801,"to":49,"jumpMs":730,"fillMs":4059}
+2026-12-09T12:04:35.2967663Z round=19 arm=ts stamp t0=1796817868771 t1=1796817875296 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:04:35.2968258Z round=19 arm=ts jump {"cell":"J3","firstShownMs":3932,"to":20,"jumpMs":1015,"fillMs":4636}
+2026-12-09T12:04:40.8258429Z round=20 arm=ts stamp t0=1796817875296 t1=1796817880825 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:04:40.8258953Z round=20 arm=ts jump {"cell":"F","firstShownMs":3917,"fillMs":3832}
+2026-12-09T12:04:46.6369803Z round=21 arm=ts stamp t0=1796817880825 t1=1796817886636 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:04:46.6370395Z round=21 arm=ts jump {"cell":"J1","firstShownMs":3826,"to":49,"jumpMs":639,"fillMs":4066}
+2026-12-09T12:04:53.0324986Z round=22 arm=ts stamp t0=1796817886636 t1=1796817893031 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:04:53.0325553Z round=22 arm=ts jump {"cell":"J3","firstShownMs":3756,"to":20,"jumpMs":1245,"fillMs":4681}
+2026-12-09T12:04:58.9827555Z round=23 arm=ts stamp t0=1796817893032 t1=1796817898982 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:04:58.9828077Z round=23 arm=ts jump {"cell":"F","firstShownMs":4273,"fillMs":4174}
+2026-12-09T12:05:05.0843368Z round=24 arm=ts stamp t0=1796817898982 t1=1796817905083 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:05:05.0843996Z round=24 arm=ts jump {"cell":"J1","firstShownMs":3985,"to":49,"jumpMs":635,"fillMs":4385}
+2026-12-09T12:05:11.6032139Z round=25 arm=ts stamp t0=1796817905084 t1=1796817911602 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:05:11.6032717Z round=25 arm=ts jump {"cell":"J3","firstShownMs":4030,"to":20,"jumpMs":1086,"fillMs":4809}
+2026-12-09T12:05:17.1934644Z round=26 arm=ts stamp t0=1796817911603 t1=1796817917192 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:05:17.1935184Z round=26 arm=ts jump {"cell":"F","firstShownMs":4072,"fillMs":3779}
+2026-12-09T12:05:23.1430590Z round=27 arm=ts stamp t0=1796817917193 t1=1796817923142 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:05:23.1431453Z round=27 arm=ts jump {"cell":"J1","firstShownMs":3868,"to":49,"jumpMs":692,"fillMs":4163}
+2026-12-09T12:05:29.4110983Z round=28 arm=ts stamp t0=1796817923142 t1=1796817929410 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:05:29.4111570Z round=28 arm=ts jump {"cell":"J3","firstShownMs":3861,"to":20,"jumpMs":1037,"fillMs":4545}
+2026-12-09T12:05:35.1338966Z round=29 arm=ts stamp t0=1796817929410 t1=1796817935133 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:05:35.1339738Z round=29 arm=ts jump {"cell":"F","firstShownMs":4092,"fillMs":3932}
+2026-12-09T12:05:42.1459370Z round=30 arm=ts stamp t0=1796817935133 t1=1796817942145 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:05:42.1459948Z round=30 arm=ts jump {"cell":"J1","firstShownMs":4239,"to":49,"jumpMs":1585,"fillMs":5179}
+2026-12-09T12:05:49.6963449Z round=31 arm=ts stamp t0=1796817942145 t1=1796817949695 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:05:49.6964310Z round=31 arm=ts jump {"cell":"J3","firstShownMs":4406,"to":20,"jumpMs":1756,"fillMs":5736}
+2026-12-09T12:05:55.0321945Z round=32 arm=ts stamp t0=1796817949696 t1=1796817955031 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:05:55.0322688Z round=32 arm=ts jump {"cell":"F","firstShownMs":3789,"fillMs":3552}
+2026-12-09T12:06:04.8760386Z round=33 arm=ts stamp t0=1796817955031 t1=1796817964875 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:06:04.8761291Z round=33 arm=ts jump {"cell":"J1","firstShownMs":4108,"to":49,"jumpMs":4433,"fillMs":8122}
+2026-12-09T12:06:11.2130272Z round=34 arm=ts stamp t0=1796817964875 t1=1796817971212 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:06:11.2130867Z round=34 arm=ts jump {"cell":"J3","firstShownMs":3778,"to":20,"jumpMs":1157,"fillMs":4627}
+2026-12-09T12:06:16.5439181Z round=35 arm=ts stamp t0=1796817971212 t1=1796817976543 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:06:16.5439923Z round=35 arm=ts jump {"cell":"F","firstShownMs":3830,"fillMs":3566}
+2026-12-09T12:06:22.5164712Z round=36 arm=ts stamp t0=1796817976543 t1=1796817982515 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:06:22.5165279Z round=36 arm=ts jump {"cell":"J1","firstShownMs":3963,"to":49,"jumpMs":804,"fillMs":4251}
+2026-12-09T12:06:28.7345529Z round=37 arm=ts stamp t0=1796817982516 t1=1796817988734 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:06:28.7346249Z round=37 arm=ts jump {"cell":"J3","firstShownMs":3794,"to":20,"jumpMs":1006,"fillMs":4445}
+2026-12-09T12:06:34.3513950Z round=38 arm=ts stamp t0=1796817988734 t1=1796817994350 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:06:34.3514504Z round=38 arm=ts jump {"cell":"F","firstShownMs":4030,"fillMs":3920}
+2026-12-09T12:06:40.1896966Z round=39 arm=ts stamp t0=1796817994351 t1=1796818000189 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:06:40.1897581Z round=39 arm=ts jump {"cell":"J1","firstShownMs":3778,"to":49,"jumpMs":687,"fillMs":4130}
+2026-12-09T12:06:46.5735076Z round=40 arm=ts stamp t0=1796818000189 t1=1796818006573 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:06:46.5735691Z round=40 arm=ts jump {"cell":"J3","firstShownMs":3774,"to":20,"jumpMs":1227,"fillMs":4692}
+2026-12-09T12:06:52.0064107Z round=41 arm=ts stamp t0=1796818006573 t1=1796818012005 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:06:52.0064691Z round=41 arm=ts jump {"cell":"F","firstShownMs":3956,"fillMs":3742}
+2026-12-09T12:06:58.0941504Z round=42 arm=ts stamp t0=1796818012006 t1=1796818018093 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:06:58.0942097Z round=42 arm=ts jump {"cell":"J1","firstShownMs":3858,"to":49,"jumpMs":779,"fillMs":4301}
+2026-12-09T12:07:04.4200179Z round=43 arm=ts stamp t0=1796818018093 t1=1796818024419 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:07:04.4200771Z round=43 arm=ts jump {"cell":"J3","firstShownMs":3825,"to":20,"jumpMs":907,"fillMs":4577}
+2026-12-09T12:07:10.0417142Z round=44 arm=ts stamp t0=1796818024419 t1=1796818030041 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:07:10.0417903Z round=44 arm=ts jump {"cell":"F","firstShownMs":4006,"fillMs":3864}
+2026-12-09T12:07:16.9415062Z round=45 arm=ts stamp t0=1796818030041 t1=1796818036941 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:07:16.9415629Z round=45 arm=ts jump {"cell":"J1","firstShownMs":4106,"to":49,"jumpMs":1279,"fillMs":4948}
+2026-12-09T12:07:26.1010146Z round=46 arm=ts stamp t0=1796818036941 t1=1796818046100 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:07:26.1010728Z round=46 arm=ts jump {"cell":"J3","firstShownMs":5111,"to":20,"jumpMs":2578,"fillMs":7185}
+2026-12-09T12:07:36.8614306Z round=47 arm=ts stamp t0=1796818046100 t1=1796818056860 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:07:36.8615218Z round=47 arm=ts jump {"cell":"F","firstShownMs":4855,"fillMs":8947}
+2026-12-09T12:07:45.2738097Z round=48 arm=ts stamp t0=1796818056861 t1=1796818065273 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:07:45.2738688Z round=48 arm=ts jump {"cell":"J1","firstShownMs":6435,"to":49,"jumpMs":623,"fillMs":4010}
+2026-12-09T12:07:52.9064577Z round=49 arm=ts stamp t0=1796818065273 t1=1796818072905 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:07:52.9065439Z round=49 arm=ts jump {"cell":"J3","firstShownMs":4846,"to":20,"jumpMs":1241,"fillMs":5886}
+2026-12-09T12:07:58.5268362Z round=50 arm=ts stamp t0=1796818072906 t1=1796818078526 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:07:58.5268881Z round=50 arm=ts jump {"cell":"F","firstShownMs":3904,"fillMs":3604}
+2026-12-09T12:08:04.3160518Z round=51 arm=ts stamp t0=1796818078526 t1=1796818084315 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:08:04.3161089Z round=51 arm=ts jump {"cell":"J1","firstShownMs":3752,"to":49,"jumpMs":692,"fillMs":4036}
+2026-12-09T12:08:10.5769383Z round=52 arm=ts stamp t0=1796818084315 t1=1796818090576 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:08:10.5769981Z round=52 arm=ts jump {"cell":"J3","firstShownMs":3841,"to":20,"jumpMs":866,"fillMs":4458}
+2026-12-09T12:08:15.9714613Z round=53 arm=ts stamp t0=1796818090576 t1=1796818095970 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:08:15.9715121Z round=53 arm=ts jump {"cell":"F","firstShownMs":3782,"fillMs":3688}
+2026-12-09T12:08:22.0149431Z round=54 arm=ts stamp t0=1796818095971 t1=1796818102014 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:08:22.0149993Z round=54 arm=ts jump {"cell":"J1","firstShownMs":3994,"to":49,"jumpMs":650,"fillMs":4271}
+2026-12-09T12:08:28.4025221Z round=55 arm=ts stamp t0=1796818102014 t1=1796818108402 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:08:28.4026550Z round=55 arm=ts jump {"cell":"J3","firstShownMs":3806,"to":20,"jumpMs":1090,"fillMs":4662}
+2026-12-09T12:08:33.7415336Z round=56 arm=ts stamp t0=1796818108402 t1=1796818113741 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:08:33.7417116Z round=56 arm=ts jump {"cell":"F","firstShownMs":3826,"fillMs":3614}
+2026-12-09T12:08:42.0781036Z round=57 arm=ts stamp t0=1796818113741 t1=1796818122077 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:08:42.0781907Z round=57 arm=ts jump {"cell":"J1","firstShownMs":6265,"to":49,"jumpMs":433,"fillMs":6631}
+2026-12-09T12:08:48.6931689Z round=58 arm=ts stamp t0=1796818122077 t1=1796818128692 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:08:48.6932531Z round=58 arm=ts jump {"cell":"J3","firstShownMs":4050,"to":20,"jumpMs":597,"fillMs":4808}
+2026-12-09T12:08:56.0820164Z round=59 arm=ts stamp t0=1796818128693 t1=1796818136081 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:08:56.0820675Z round=59 arm=ts jump {"cell":"F","firstShownMs":4010,"fillMs":5440}
+2026-12-09T12:09:02.0807249Z round=60 arm=ts stamp t0=1796818136081 t1=1796818142080 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:09:02.0808092Z round=60 arm=ts jump {"cell":"J1","firstShownMs":3752,"to":49,"jumpMs":479,"fillMs":4115}
+2026-12-09T12:09:08.6573221Z round=61 arm=ts stamp t0=1796818142080 t1=1796818148656 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:09:08.6573833Z round=61 arm=ts jump {"cell":"J3","firstShownMs":4015,"to":20,"jumpMs":634,"fillMs":4752}
+2026-12-09T12:09:14.2612741Z round=62 arm=ts stamp t0=1796818148657 t1=1796818154260 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:09:14.2613491Z round=62 arm=ts jump {"cell":"F","firstShownMs":4037,"fillMs":3856}
+2026-12-09T12:09:20.4737924Z round=63 arm=ts stamp t0=1796818154261 t1=1796818160473 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:09:20.4738517Z round=63 arm=ts jump {"cell":"J1","firstShownMs":3790,"to":49,"jumpMs":517,"fillMs":4237}
+2026-12-09T12:09:27.0785200Z round=64 arm=ts stamp t0=1796818160473 t1=1796818167077 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:09:27.0786059Z round=64 arm=ts jump {"cell":"J3","firstShownMs":3782,"to":20,"jumpMs":650,"fillMs":4700}
+2026-12-09T12:09:32.7676797Z round=65 arm=ts stamp t0=1796818167078 t1=1796818172767 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:09:32.7677320Z round=65 arm=ts jump {"cell":"F","firstShownMs":3995,"fillMs":3910}
+2026-12-09T12:09:38.4374660Z round=66 arm=ts stamp t0=1796818172767 t1=1796818178436 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:09:38.4375230Z round=66 arm=ts jump {"cell":"J1","firstShownMs":3763,"to":49,"jumpMs":438,"fillMs":3966}
+2026-12-09T12:09:47.3654265Z round=67 arm=ts stamp t0=1796818178437 t1=1796818187364 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:09:47.3654855Z round=67 arm=ts jump {"cell":"J3","firstShownMs":6754,"to":20,"jumpMs":805,"fillMs":7191}
+2026-12-09T12:09:52.7275046Z round=68 arm=ts stamp t0=1796818187365 t1=1796818192726 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:09:52.7275574Z round=68 arm=ts jump {"cell":"F","firstShownMs":3894,"fillMs":3572}
+2026-12-09T12:09:58.2819576Z round=69 arm=ts stamp t0=1796818192727 t1=1796818198281 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:09:58.2820148Z round=69 arm=ts jump {"cell":"J1","firstShownMs":3739,"to":49,"jumpMs":664,"fillMs":3839}
+2026-12-09T12:10:04.3764339Z round=70 arm=ts stamp t0=1796818198281 t1=1796818204375 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:10:04.3765286Z round=70 arm=ts jump {"cell":"J3","firstShownMs":3950,"to":20,"jumpMs":751,"fillMs":4381}
+2026-12-09T12:10:09.7958619Z round=71 arm=ts stamp t0=1796818204376 t1=1796818209795 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:10:09.7959170Z round=71 arm=ts jump {"cell":"F","firstShownMs":3950,"fillMs":3686}
+2026-12-09T12:10:15.3727869Z round=72 arm=ts stamp t0=1796818209795 t1=1796818215372 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:10:15.3728440Z round=72 arm=ts jump {"cell":"J1","firstShownMs":3806,"to":49,"jumpMs":576,"fillMs":3802}
+2026-12-09T12:10:21.6487181Z round=73 arm=ts stamp t0=1796818215372 t1=1796818221648 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:10:21.6487792Z round=73 arm=ts jump {"cell":"J3","firstShownMs":3936,"to":20,"jumpMs":754,"fillMs":4568}
+2026-12-09T12:10:27.1365102Z round=74 arm=ts stamp t0=1796818221648 t1=1796818227135 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:10:27.1365856Z round=74 arm=ts jump {"cell":"F","firstShownMs":3953,"fillMs":3762}
+2026-12-09T12:10:32.7317433Z round=75 arm=ts stamp t0=1796818227136 t1=1796818232731 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:10:32.7318065Z round=75 arm=ts jump {"cell":"J1","firstShownMs":3776,"to":49,"jumpMs":650,"fillMs":3881}
+2026-12-09T12:10:38.7495117Z round=76 arm=ts stamp t0=1796818232731 t1=1796818238749 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:10:38.7495706Z round=76 arm=ts jump {"cell":"J3","firstShownMs":3762,"to":20,"jumpMs":755,"fillMs":4256}
+2026-12-09T12:10:44.2881835Z round=77 arm=ts stamp t0=1796818238749 t1=1796818244287 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:10:44.2882590Z round=77 arm=ts jump {"cell":"F","firstShownMs":4033,"fillMs":3781}
+2026-12-09T12:10:54.2395752Z round=78 arm=ts stamp t0=1796818244287 t1=1796818254239 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:10:54.2396714Z round=78 arm=ts jump {"cell":"J1","firstShownMs":8106,"to":49,"jumpMs":657,"fillMs":8172}
+2026-12-09T12:11:00.3602369Z round=79 arm=ts stamp t0=1796818254239 t1=1796818260359 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:11:00.3602925Z round=79 arm=ts jump {"cell":"J3","firstShownMs":3852,"to":20,"jumpMs":770,"fillMs":4316}
+2026-12-09T12:11:06.0774737Z round=80 arm=ts stamp t0=1796818260360 t1=1796818266076 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:11:06.0775245Z round=80 arm=ts jump {"cell":"F","firstShownMs":3996,"fillMs":4017}
+2026-12-09T12:11:11.6609941Z round=81 arm=ts stamp t0=1796818266077 t1=1796818271660 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:11:11.6610524Z round=81 arm=ts jump {"cell":"J1","firstShownMs":3814,"to":49,"jumpMs":596,"fillMs":3843}
+2026-12-09T12:11:17.9476035Z round=82 arm=ts stamp t0=1796818271660 t1=1796818277947 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:11:17.9477106Z round=82 arm=ts jump {"cell":"J3","firstShownMs":4094,"to":20,"jumpMs":750,"fillMs":4529}
+2026-12-09T12:11:23.3028797Z round=83 arm=ts stamp t0=1796818277947 t1=1796818283302 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:11:23.3029554Z round=83 arm=ts jump {"cell":"F","firstShownMs":3878,"fillMs":3643}
+2026-12-09T12:11:29.0447251Z round=84 arm=ts stamp t0=1796818283302 t1=1796818289044 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:11:29.0448557Z round=84 arm=ts jump {"cell":"J1","firstShownMs":3948,"to":49,"jumpMs":620,"fillMs":4048}
+2026-12-09T12:11:35.2432324Z round=85 arm=ts stamp t0=1796818289044 t1=1796818295242 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:11:35.2433178Z round=85 arm=ts jump {"cell":"J3","firstShownMs":3766,"to":20,"jumpMs":830,"fillMs":4336}
+2026-12-09T12:11:40.7202393Z round=86 arm=ts stamp t0=1796818295243 t1=1796818300719 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:11:40.7203138Z round=86 arm=ts jump {"cell":"F","firstShownMs":3960,"fillMs":3781}
+2026-12-09T12:11:46.3188052Z round=87 arm=ts stamp t0=1796818300720 t1=1796818306318 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:11:46.3188636Z round=87 arm=ts jump {"cell":"J1","firstShownMs":3792,"to":49,"jumpMs":674,"fillMs":3911}
+2026-12-09T12:11:52.4342229Z round=88 arm=ts stamp t0=1796818306318 t1=1796818312433 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:11:52.4343052Z round=88 arm=ts jump {"cell":"J3","firstShownMs":3877,"to":20,"jumpMs":730,"fillMs":4321}
+2026-12-09T12:11:58.4073315Z round=89 arm=ts stamp t0=1796818312433 t1=1796818318406 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:11:58.4074086Z round=89 arm=ts jump {"cell":"F","firstShownMs":4376,"fillMs":4191}
+2026-12-09T12:12:04.4463310Z round=90 arm=ts stamp t0=1796818318407 t1=1796818324445 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:12:04.4463875Z round=90 arm=ts jump {"cell":"J1","firstShownMs":3951,"to":49,"jumpMs":434,"fillMs":4302}
+2026-12-09T12:12:10.8989837Z round=91 arm=ts stamp t0=1796818324446 t1=1796818330898 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:12:10.8990425Z round=91 arm=ts jump {"cell":"J3","firstShownMs":3841,"to":20,"jumpMs":619,"fillMs":4759}
+2026-12-09T12:12:16.4082226Z round=92 arm=ts stamp t0=1796818330898 t1=1796818336407 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:12:16.4082977Z round=92 arm=ts jump {"cell":"F","firstShownMs":3903,"fillMs":3712}
+2026-12-09T12:12:21.8936702Z round=93 arm=ts stamp t0=1796818336408 t1=1796818341893 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:12:21.8937331Z round=93 arm=ts jump {"cell":"J1","firstShownMs":3784,"to":49,"jumpMs":455,"fillMs":3765}
+2026-12-09T12:12:28.2588828Z round=94 arm=ts stamp t0=1796818341893 t1=1796818348258 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:12:28.2589438Z round=94 arm=ts jump {"cell":"J3","firstShownMs":3841,"to":20,"jumpMs":634,"fillMs":4666}
+2026-12-09T12:12:33.9270631Z round=95 arm=ts stamp t0=1796818348258 t1=1796818353926 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:12:33.9271385Z round=95 arm=ts jump {"cell":"F","firstShownMs":3951,"fillMs":3884}
+2026-12-09T12:12:39.6855024Z round=96 arm=ts stamp t0=1796818353926 t1=1796818359684 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:12:39.6856493Z round=96 arm=ts jump {"cell":"J1","firstShownMs":3747,"to":49,"jumpMs":443,"fillMs":4026}
+2026-12-09T12:12:46.1330879Z round=97 arm=ts stamp t0=1796818359685 t1=1796818366132 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:12:46.1331738Z round=97 arm=ts jump {"cell":"J3","firstShownMs":3813,"to":20,"jumpMs":592,"fillMs":4732}
+2026-12-09T12:12:51.6180222Z round=98 arm=ts stamp t0=1796818366132 t1=1796818371617 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:12:51.6180774Z round=98 arm=ts jump {"cell":"F","firstShownMs":3941,"fillMs":3792}
+2026-12-09T12:12:57.3789341Z round=99 arm=ts stamp t0=1796818371617 t1=1796818377378 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:12:57.3789920Z round=99 arm=ts jump {"cell":"J1","firstShownMs":3882,"to":49,"jumpMs":418,"fillMs":3969}
+2026-12-09T12:13:04.2984358Z round=100 arm=ts stamp t0=1796818377378 t1=1796818384297 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:13:04.2984957Z round=100 arm=ts jump {"cell":"J3","firstShownMs":4315,"to":20,"jumpMs":1185,"fillMs":4873}
+2026-12-09T12:13:09.9694749Z round=101 arm=ts stamp t0=1796818384298 t1=1796818389969 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:13:09.9695262Z round=101 arm=ts jump {"cell":"F","firstShownMs":3871,"fillMs":3970}
+2026-12-09T12:13:15.7856637Z round=102 arm=ts stamp t0=1796818389969 t1=1796818395785 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:13:15.7857515Z round=102 arm=ts jump {"cell":"J1","firstShownMs":3759,"to":49,"jumpMs":612,"fillMs":3992}
+2026-12-09T12:13:22.4690752Z round=103 arm=ts stamp t0=1796818395785 t1=1796818402468 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:13:22.4691578Z round=103 arm=ts jump {"cell":"J3","firstShownMs":4029,"to":20,"jumpMs":1179,"fillMs":4758}
+2026-12-09T12:13:27.7430262Z round=104 arm=ts stamp t0=1796818402468 t1=1796818407742 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:13:27.7430784Z round=104 arm=ts jump {"cell":"F","firstShownMs":3743,"fillMs":3584}
+2026-12-09T12:13:33.6347965Z round=105 arm=ts stamp t0=1796818407742 t1=1796818413634 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:13:33.6348541Z round=105 arm=ts jump {"cell":"J1","firstShownMs":3862,"to":49,"jumpMs":646,"fillMs":4143}
+2026-12-09T12:13:40.0674121Z round=106 arm=ts stamp t0=1796818413634 t1=1796818420066 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:13:40.0675003Z round=106 arm=ts jump {"cell":"J3","firstShownMs":3905,"to":20,"jumpMs":1141,"fillMs":4723}
+2026-12-09T12:13:45.6340479Z round=107 arm=ts stamp t0=1796818420067 t1=1796818425633 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:13:45.6341311Z round=107 arm=ts jump {"cell":"F","firstShownMs":3895,"fillMs":3857}
+2026-12-09T12:13:51.7436929Z round=108 arm=ts stamp t0=1796818425633 t1=1796818431743 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:13:51.7437503Z round=108 arm=ts jump {"cell":"J1","firstShownMs":3907,"to":49,"jumpMs":677,"fillMs":4406}
+2026-12-09T12:13:57.9652591Z round=109 arm=ts stamp t0=1796818431743 t1=1796818437964 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:13:57.9653465Z round=109 arm=ts jump {"cell":"J3","firstShownMs":3757,"to":20,"jumpMs":1106,"fillMs":4530}
+2026-12-09T12:14:07.1590932Z round=110 arm=ts stamp t0=1796818437965 t1=1796818447158 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:14:07.1591688Z round=110 arm=ts jump {"cell":"F","firstShownMs":3945,"fillMs":7335}
+2026-12-09T12:14:13.0628794Z round=111 arm=ts stamp t0=1796818447158 t1=1796818453062 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:14:13.0629643Z round=111 arm=ts jump {"cell":"J1","firstShownMs":3888,"to":49,"jumpMs":447,"fillMs":4135}
+2026-12-09T12:14:19.8444809Z round=112 arm=ts stamp t0=1796818453062 t1=1796818459844 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:14:19.8445451Z round=112 arm=ts jump {"cell":"J3","firstShownMs":3959,"to":20,"jumpMs":591,"fillMs":4899}
+2026-12-09T12:14:25.4108813Z round=113 arm=ts stamp t0=1796818459844 t1=1796818465410 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:14:25.4109570Z round=113 arm=ts jump {"cell":"F","firstShownMs":4010,"fillMs":3851}
+2026-12-09T12:14:31.5376617Z round=114 arm=ts stamp t0=1796818465410 t1=1796818471537 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:14:31.5377227Z round=114 arm=ts jump {"cell":"J1","firstShownMs":3937,"to":49,"jumpMs":426,"fillMs":4328}
+2026-12-09T12:14:38.3668996Z round=115 arm=ts stamp t0=1796818471537 t1=1796818478366 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:14:38.3669883Z round=115 arm=ts jump {"cell":"J3","firstShownMs":4053,"to":20,"jumpMs":607,"fillMs":5086}
+2026-12-09T12:14:43.7458941Z round=116 arm=ts stamp t0=1796818478366 t1=1796818483745 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:14:43.7459486Z round=116 arm=ts jump {"cell":"F","firstShownMs":3887,"fillMs":3570}
+2026-12-09T12:14:49.7203815Z round=117 arm=ts stamp t0=1796818483745 t1=1796818489719 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:14:49.7204415Z round=117 arm=ts jump {"cell":"J1","firstShownMs":3926,"to":49,"jumpMs":500,"fillMs":4269}
+2026-12-09T12:14:56.0332028Z round=118 arm=ts stamp t0=1796818489720 t1=1796818496032 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:14:56.0332620Z round=118 arm=ts jump {"cell":"J3","firstShownMs":3836,"to":20,"jumpMs":887,"fillMs":4599}
+2026-12-09T12:15:01.7047156Z round=119 arm=ts stamp t0=1796818496032 t1=1796818501704 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:15:01.7047852Z round=119 arm=ts jump {"cell":"F","firstShownMs":4109,"fillMs":3860}
+2026-12-09T12:15:07.8120169Z round=120 arm=ts stamp t0=1796818501704 t1=1796818507811 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:15:07.8121014Z round=120 arm=ts jump {"cell":"J1","firstShownMs":4101,"to":49,"jumpMs":422,"fillMs":4331}
+2026-12-09T12:15:14.2385429Z round=121 arm=ts stamp t0=1796818507811 t1=1796818514238 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:15:14.2386543Z round=121 arm=ts jump {"cell":"J3","firstShownMs":4126,"to":20,"jumpMs":730,"fillMs":4627}
+2026-12-09T12:15:19.6265637Z round=122 arm=ts stamp t0=1796818514238 t1=1796818519626 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:15:19.6266791Z round=122 arm=ts jump {"cell":"F","firstShownMs":3756,"fillMs":3694}
+2026-12-09T12:15:25.3594966Z round=123 arm=ts stamp t0=1796818519626 t1=1796818525359 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:15:25.3595545Z round=123 arm=ts jump {"cell":"J1","firstShownMs":3997,"to":49,"jumpMs":603,"fillMs":3978}
+2026-12-09T12:15:31.4258855Z round=124 arm=ts stamp t0=1796818525359 t1=1796818531425 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:15:31.4259428Z round=124 arm=ts jump {"cell":"J3","firstShownMs":3748,"to":20,"jumpMs":868,"fillMs":4367}
+2026-12-09T12:15:37.1217185Z round=125 arm=ts stamp t0=1796818531425 t1=1796818537121 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:15:37.1217957Z round=125 arm=ts jump {"cell":"F","firstShownMs":3742,"fillMs":3573}
+2026-12-09T12:15:42.9389697Z round=126 arm=ts stamp t0=1796818537121 t1=1796818542938 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:15:42.9390563Z round=126 arm=ts jump {"cell":"J1","firstShownMs":4050,"to":49,"jumpMs":595,"fillMs":4017}
+2026-12-09T12:15:49.2279409Z round=127 arm=ts stamp t0=1796818542938 t1=1796818549227 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:15:49.2280043Z round=127 arm=ts jump {"cell":"J3","firstShownMs":3953,"to":20,"jumpMs":791,"fillMs":4558}
+2026-12-09T12:15:54.7051370Z round=128 arm=ts stamp t0=1796818549227 t1=1796818554704 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:15:54.7051947Z round=128 arm=ts jump {"cell":"F","firstShownMs":4033,"fillMs":3795}
+2026-12-09T12:16:00.5720179Z round=129 arm=ts stamp t0=1796818554704 t1=1796818560571 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:16:00.5720759Z round=129 arm=ts jump {"cell":"J1","firstShownMs":3962,"to":49,"jumpMs":753,"fillMs":4169}
+2026-12-09T12:16:06.8866306Z round=130 arm=ts stamp t0=1796818560571 t1=1796818566886 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:16:06.8866942Z round=130 arm=ts jump {"cell":"J3","firstShownMs":3949,"to":20,"jumpMs":744,"fillMs":4490}
+2026-12-09T12:16:12.2960063Z round=131 arm=ts stamp t0=1796818566886 t1=1796818572295 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:16:12.2960951Z round=131 arm=ts jump {"cell":"F","firstShownMs":3929,"fillMs":3688}
+2026-12-09T12:16:18.6769768Z round=132 arm=ts stamp t0=1796818572295 t1=1796818578676 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:16:18.6770486Z round=132 arm=ts jump {"cell":"J1","firstShownMs":4203,"to":49,"jumpMs":845,"fillMs":4587}
+2026-12-09T12:16:25.0830622Z round=133 arm=ts stamp t0=1796818578676 t1=1796818585082 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:16:25.0831618Z round=133 arm=ts jump {"cell":"J3","firstShownMs":3743,"to":20,"jumpMs":941,"fillMs":4701}
+2026-12-09T12:16:30.3488939Z round=134 arm=ts stamp t0=1796818585082 t1=1796818590348 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:16:30.3489459Z round=134 arm=ts jump {"cell":"F","firstShownMs":3773,"fillMs":3564}
+2026-12-09T12:16:36.2355397Z round=135 arm=ts stamp t0=1796818590348 t1=1796818596235 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:16:36.2355962Z round=135 arm=ts jump {"cell":"J1","firstShownMs":3791,"to":49,"jumpMs":785,"fillMs":4179}
+2026-12-09T12:16:42.8621876Z round=136 arm=ts stamp t0=1796818596235 t1=1796818602861 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:16:42.8622743Z round=136 arm=ts jump {"cell":"J3","firstShownMs":3770,"to":20,"jumpMs":1095,"fillMs":4542}
+2026-12-09T12:16:48.1671021Z round=137 arm=ts stamp t0=1796818602861 t1=1796818608166 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:16:48.1671535Z round=137 arm=ts jump {"cell":"F","firstShownMs":3812,"fillMs":3609}
+2026-12-09T12:16:54.3372639Z round=138 arm=ts stamp t0=1796818608166 t1=1796818614336 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:16:54.3373231Z round=138 arm=ts jump {"cell":"J1","firstShownMs":3942,"to":49,"jumpMs":812,"fillMs":4455}
+2026-12-09T12:17:00.5914716Z round=139 arm=ts stamp t0=1796818614337 t1=1796818620590 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:17:00.5915699Z round=139 arm=ts jump {"cell":"J3","firstShownMs":3771,"to":20,"jumpMs":1122,"fillMs":4569}
+2026-12-09T12:17:05.9737902Z round=140 arm=ts stamp t0=1796818620591 t1=1796818625973 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:17:05.9738433Z round=140 arm=ts jump {"cell":"F","firstShownMs":3897,"fillMs":3614}
+2026-12-09T12:17:11.7943333Z round=141 arm=ts stamp t0=1796818625973 t1=1796818631793 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:17:11.7943902Z round=141 arm=ts jump {"cell":"J1","firstShownMs":3744,"to":49,"jumpMs":650,"fillMs":4115}
+2026-12-09T12:17:18.5092045Z round=142 arm=ts stamp t0=1796818631794 t1=1796818638508 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:17:18.5092622Z round=142 arm=ts jump {"cell":"J3","firstShownMs":3809,"to":20,"jumpMs":936,"fillMs":4991}
+2026-12-09T12:17:24.1418987Z round=143 arm=ts stamp t0=1796818638509 t1=1796818644141 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:17:24.1419756Z round=143 arm=ts jump {"cell":"F","firstShownMs":4058,"fillMs":3836}
+2026-12-09T12:17:29.9211455Z round=144 arm=ts stamp t0=1796818644141 t1=1796818649920 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:17:29.9212309Z round=144 arm=ts jump {"cell":"J1","firstShownMs":3765,"to":49,"jumpMs":790,"fillMs":4051}
+2026-12-09T12:17:36.4545544Z round=145 arm=ts stamp t0=1796818649920 t1=1796818656454 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:17:36.4546491Z round=145 arm=ts jump {"cell":"J3","firstShownMs":3888,"to":20,"jumpMs":1144,"fillMs":4844}
+2026-12-09T12:17:41.8613233Z round=146 arm=ts stamp t0=1796818656454 t1=1796818661860 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:17:41.8613755Z round=146 arm=ts jump {"cell":"F","firstShownMs":3926,"fillMs":3708}
+2026-12-09T12:17:47.6161349Z round=147 arm=ts stamp t0=1796818661861 t1=1796818667615 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:17:47.6162207Z round=147 arm=ts jump {"cell":"J1","firstShownMs":3766,"to":49,"jumpMs":837,"fillMs":4042}
+2026-12-09T12:17:53.9029122Z round=148 arm=ts stamp t0=1796818667615 t1=1796818673902 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:17:53.9029768Z round=148 arm=ts jump {"cell":"J3","firstShownMs":3833,"to":20,"jumpMs":1068,"fillMs":4579}
+2026-12-09T12:17:59.3219251Z round=149 arm=ts stamp t0=1796818673902 t1=1796818679321 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:17:59.3219776Z round=149 arm=ts jump {"cell":"F","firstShownMs":3830,"fillMs":3697}
+2026-12-09T12:18:05.1955733Z round=150 arm=ts stamp t0=1796818679321 t1=1796818685195 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:18:05.1956724Z round=150 arm=ts jump {"cell":"J1","firstShownMs":3734,"to":49,"jumpMs":809,"fillMs":4142}
+2026-12-09T12:18:11.7079095Z round=151 arm=ts stamp t0=1796818685195 t1=1796818691707 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:18:11.7080251Z round=151 arm=ts jump {"cell":"J3","firstShownMs":3868,"to":20,"jumpMs":917,"fillMs":4677}
+2026-12-09T12:18:17.2770117Z round=152 arm=ts stamp t0=1796818691707 t1=1796818697276 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:18:17.2770923Z round=152 arm=ts jump {"cell":"F","firstShownMs":3828,"fillMs":3739}
+2026-12-09T12:18:23.7570912Z round=153 arm=ts stamp t0=1796818697276 t1=1796818703756 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:18:30.1060181Z round=153 arm=ts jump {"cell":"J1","firstShownMs":4015,"to":49,"jumpMs":640,"fillMs":4649}
+2026-12-09T12:18:30.1060743Z round=154 arm=ts stamp t0=1796818703756 t1=1796818710105 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:18:30.1061276Z round=154 arm=ts jump {"cell":"J3","firstShownMs":3972,"to":20,"jumpMs":801,"fillMs":4578}
+2026-12-09T12:18:35.6174823Z round=155 arm=ts stamp t0=1796818710105 t1=1796818715616 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:18:35.6175575Z round=155 arm=ts jump {"cell":"F","firstShownMs":3885,"fillMs":3803}
+2026-12-09T12:18:41.6320442Z round=156 arm=ts stamp t0=1796818715617 t1=1796818721631 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:18:41.6321041Z round=156 arm=ts jump {"cell":"J1","firstShownMs":4120,"to":49,"jumpMs":685,"fillMs":4248}
+2026-12-09T12:18:47.6703650Z round=157 arm=ts stamp t0=1796818721631 t1=1796818727669 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:18:47.6704232Z round=157 arm=ts jump {"cell":"J3","firstShownMs":3748,"to":20,"jumpMs":788,"fillMs":4315}
+2026-12-09T12:18:53.5226971Z round=158 arm=ts stamp t0=1796818727670 t1=1796818733522 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:18:53.5227509Z round=158 arm=ts jump {"cell":"F","firstShownMs":4337,"fillMs":4121}
+2026-12-09T12:18:59.2506748Z round=159 arm=ts stamp t0=1796818733522 t1=1796818739250 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:18:59.2507382Z round=159 arm=ts jump {"cell":"J1","firstShownMs":3950,"to":49,"jumpMs":626,"fillMs":4009}
+2026-12-09T12:19:05.4304527Z round=160 arm=ts stamp t0=1796818739250 t1=1796818745429 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:19:05.4305114Z round=160 arm=ts jump {"cell":"J3","firstShownMs":3968,"to":20,"jumpMs":782,"fillMs":4460}
+2026-12-09T12:19:11.3700823Z round=161 arm=ts stamp t0=1796818745430 t1=1796818751369 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:19:11.3701363Z round=161 arm=ts jump {"cell":"F","firstShownMs":4346,"fillMs":4167}
+2026-12-09T12:19:17.0614736Z round=162 arm=ts stamp t0=1796818751369 t1=1796818757060 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:19:17.0615669Z round=162 arm=ts jump {"cell":"J1","firstShownMs":3926,"to":49,"jumpMs":604,"fillMs":3966}
+2026-12-09T12:19:23.2668677Z round=163 arm=ts stamp t0=1796818757061 t1=1796818763266 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:19:23.2669262Z round=163 arm=ts jump {"cell":"J3","firstShownMs":4001,"to":20,"jumpMs":757,"fillMs":4438}
+2026-12-09T12:19:29.1435355Z round=164 arm=ts stamp t0=1796818763266 t1=1796818769142 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:19:29.1436580Z round=164 arm=ts jump {"cell":"F","firstShownMs":3764,"fillMs":4163}
+2026-12-09T12:19:35.1111667Z round=165 arm=ts stamp t0=1796818769143 t1=1796818775110 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:19:35.1112257Z round=165 arm=ts jump {"cell":"J1","firstShownMs":3961,"to":49,"jumpMs":448,"fillMs":4197}
+2026-12-09T12:19:41.5095387Z round=166 arm=ts stamp t0=1796818775110 t1=1796818781509 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:19:41.5095957Z round=166 arm=ts jump {"cell":"J3","firstShownMs":3804,"to":20,"jumpMs":602,"fillMs":4699}
+2026-12-09T12:19:46.9642447Z round=167 arm=ts stamp t0=1796818781509 t1=1796818786963 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:19:46.9642965Z round=167 arm=ts jump {"cell":"F","firstShownMs":3788,"fillMs":3706}
+2026-12-09T12:19:53.0330222Z round=168 arm=ts stamp t0=1796818786964 t1=1796818793032 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:19:53.0330812Z round=168 arm=ts jump {"cell":"J1","firstShownMs":3850,"to":49,"jumpMs":439,"fillMs":4107}
+2026-12-09T12:19:59.7048223Z round=169 arm=ts stamp t0=1796818793032 t1=1796818799704 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:19:59.7048807Z round=169 arm=ts jump {"cell":"J3","firstShownMs":3922,"to":20,"jumpMs":601,"fillMs":4916}
+2026-12-09T12:20:05.4314682Z round=170 arm=ts stamp t0=1796818799704 t1=1796818805430 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:20:05.4315445Z round=170 arm=ts jump {"cell":"F","firstShownMs":3994,"fillMs":4022}
+2026-12-09T12:20:11.3739771Z round=171 arm=ts stamp t0=1796818805431 t1=1796818811373 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:20:11.3740689Z round=171 arm=ts jump {"cell":"J1","firstShownMs":4003,"to":49,"jumpMs":447,"fillMs":4194}
+2026-12-09T12:20:18.1112416Z round=172 arm=ts stamp t0=1796818811373 t1=1796818818110 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:20:18.1113021Z round=172 arm=ts jump {"cell":"J3","firstShownMs":4072,"to":20,"jumpMs":589,"fillMs":4887}
+2026-12-09T12:20:23.4649567Z round=173 arm=ts stamp t0=1796818818111 t1=1796818823464 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:20:23.4650314Z round=173 arm=ts jump {"cell":"F","firstShownMs":3792,"fillMs":3648}
+2026-12-09T12:20:29.4878135Z round=174 arm=ts stamp t0=1796818823464 t1=1796818829487 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:20:29.4878703Z round=174 arm=ts jump {"cell":"J1","firstShownMs":3973,"to":49,"jumpMs":432,"fillMs":4242}
+2026-12-09T12:20:39.0665012Z round=175 arm=ts stamp t0=1796818829487 t1=1796818839066 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:20:39.0665629Z round=175 arm=ts jump {"cell":"J3","firstShownMs":3982,"to":20,"jumpMs":4104,"fillMs":7859}
+2026-12-09T12:20:44.2758288Z round=176 arm=ts stamp t0=1796818839066 t1=1796818844275 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:20:44.2758806Z round=176 arm=ts jump {"cell":"F","firstShownMs":3732,"fillMs":3519}
+2026-12-09T12:20:50.0753684Z round=177 arm=ts stamp t0=1796818844275 t1=1796818850074 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:20:50.0754560Z round=177 arm=ts jump {"cell":"J1","firstShownMs":3971,"to":49,"jumpMs":613,"fillMs":4071}
+2026-12-09T12:20:56.3439995Z round=178 arm=ts stamp t0=1796818850075 t1=1796818856343 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:20:56.3440751Z round=178 arm=ts jump {"cell":"J3","firstShownMs":3770,"to":20,"jumpMs":732,"fillMs":4362}
+2026-12-09T12:21:01.7657029Z round=179 arm=ts stamp t0=1796818856343 t1=1796818861765 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:21:01.7657800Z round=179 arm=ts jump {"cell":"F","firstShownMs":3790,"fillMs":3591}
+2026-12-09T12:21:07.3379776Z round=180 arm=ts stamp t0=1796818861765 t1=1796818867337 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:21:07.3380620Z round=180 arm=ts jump {"cell":"J1","firstShownMs":3775,"to":49,"jumpMs":624,"fillMs":3811}
+2026-12-09T12:21:13.4128488Z round=181 arm=ts stamp t0=1796818867337 t1=1796818873412 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:21:13.4129123Z round=181 arm=ts jump {"cell":"J3","firstShownMs":3860,"to":20,"jumpMs":778,"fillMs":4342}
+2026-12-09T12:21:18.7887031Z round=182 arm=ts stamp t0=1796818873412 t1=1796818878788 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:21:18.7887593Z round=182 arm=ts jump {"cell":"F","firstShownMs":3846,"fillMs":3610}
+2026-12-09T12:21:24.3835359Z round=183 arm=ts stamp t0=1796818878788 t1=1796818884383 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:21:24.3835939Z round=183 arm=ts jump {"cell":"J1","firstShownMs":3724,"to":49,"jumpMs":706,"fillMs":3888}
+2026-12-09T12:21:30.6578314Z round=184 arm=ts stamp t0=1796818884383 t1=1796818890657 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:21:30.6579180Z round=184 arm=ts jump {"cell":"J3","firstShownMs":3958,"to":20,"jumpMs":771,"fillMs":4555}
+2026-12-09T12:21:36.0172243Z round=185 arm=ts stamp t0=1796818890657 t1=1796818896016 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:21:36.0173072Z round=185 arm=ts jump {"cell":"F","firstShownMs":3807,"fillMs":3674}
+2026-12-09T12:21:45.7245262Z round=186 arm=ts stamp t0=1796818896017 t1=1796818905724 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:21:45.7245854Z round=186 arm=ts jump {"cell":"J1","firstShownMs":7450,"to":49,"jumpMs":630,"fillMs":7848}
+2026-12-09T12:21:52.2574387Z round=187 arm=ts stamp t0=1796818905724 t1=1796818912256 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:21:52.2575258Z round=187 arm=ts jump {"cell":"J3","firstShownMs":3944,"to":20,"jumpMs":1094,"fillMs":4814}
+2026-12-09T12:21:57.5921478Z round=188 arm=ts stamp t0=1796818912257 t1=1796818917591 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:21:57.5922246Z round=188 arm=ts jump {"cell":"F","firstShownMs":3751,"fillMs":3634}
+2026-12-09T12:22:03.3860409Z round=189 arm=ts stamp t0=1796818917591 t1=1796818923385 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:22:03.3860991Z round=189 arm=ts jump {"cell":"J1","firstShownMs":3773,"to":49,"jumpMs":626,"fillMs":4069}
+2026-12-09T12:22:09.6815488Z round=190 arm=ts stamp t0=1796818923385 t1=1796818929681 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:22:09.6816212Z round=190 arm=ts jump {"cell":"J3","firstShownMs":3760,"to":20,"jumpMs":1086,"fillMs":4584}
+2026-12-09T12:22:15.0953279Z round=191 arm=ts stamp t0=1796818929681 t1=1796818935094 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:22:15.0954050Z round=191 arm=ts jump {"cell":"F","firstShownMs":3883,"fillMs":3607}
+2026-12-09T12:22:21.1540669Z round=192 arm=ts stamp t0=1796818935095 t1=1796818941153 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:22:21.1541259Z round=192 arm=ts jump {"cell":"J1","firstShownMs":3758,"to":49,"jumpMs":941,"fillMs":4264}
+2026-12-09T12:22:27.6941632Z round=193 arm=ts stamp t0=1796818941153 t1=1796818947693 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:22:27.6942213Z round=193 arm=ts jump {"cell":"J3","firstShownMs":4074,"to":20,"jumpMs":1034,"fillMs":4702}
+2026-12-09T12:22:33.1090896Z round=194 arm=ts stamp t0=1796818947693 t1=1796818953108 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:22:33.1092208Z round=194 arm=ts jump {"cell":"F","firstShownMs":3800,"fillMs":3627}
+2026-12-09T12:22:39.1124687Z round=195 arm=ts stamp t0=1796818953108 t1=1796818959111 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:22:39.1125269Z round=195 arm=ts jump {"cell":"J1","firstShownMs":3907,"to":49,"jumpMs":786,"fillMs":4269}
+2026-12-09T12:22:50.3616929Z round=196 arm=ts stamp t0=1796818959112 t1=1796818970361 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:22:50.3617528Z round=196 arm=ts jump {"cell":"J3","firstShownMs":3948,"to":20,"jumpMs":5884,"fillMs":9520}
+2026-12-09T12:22:55.9337834Z round=197 arm=ts stamp t0=1796818970361 t1=1796818975933 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:22:55.9338623Z round=197 arm=ts jump {"cell":"F","firstShownMs":3940,"fillMs":3825}
+2026-12-09T12:23:02.2898577Z round=198 arm=ts stamp t0=1796818975933 t1=1796818982289 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:23:02.2899171Z round=198 arm=ts jump {"cell":"J1","firstShownMs":3931,"to":49,"jumpMs":439,"fillMs":4293}
+2026-12-09T12:23:08.6058041Z round=199 arm=ts stamp t0=1796818982289 t1=1796818988605 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:23:08.6058638Z round=199 arm=ts jump {"cell":"J3","firstShownMs":3802,"to":20,"jumpMs":619,"fillMs":4574}
+2026-12-09T12:23:14.1217592Z round=200 arm=ts stamp t0=1796818988605 t1=1796818994121 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:23:14.1218120Z round=200 arm=ts jump {"cell":"F","firstShownMs":3883,"fillMs":3677}
+2026-12-09T12:23:19.9171448Z round=201 arm=ts stamp t0=1796818994121 t1=1796818999916 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:23:19.9172305Z round=201 arm=ts jump {"cell":"J1","firstShownMs":3778,"to":49,"jumpMs":442,"fillMs":3972}
+2026-12-09T12:23:26.5212040Z round=202 arm=ts stamp t0=1796818999916 t1=1796819006520 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:23:26.5212888Z round=202 arm=ts jump {"cell":"J3","firstShownMs":3976,"to":20,"jumpMs":609,"fillMs":4884}
+2026-12-09T12:23:31.9793959Z round=203 arm=ts stamp t0=1796819006520 t1=1796819011978 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:23:31.9794505Z round=203 arm=ts jump {"cell":"F","firstShownMs":3976,"fillMs":3661}
+2026-12-09T12:23:37.6564325Z round=204 arm=ts stamp t0=1796819011979 t1=1796819017655 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:23:37.6565138Z round=204 arm=ts jump {"cell":"J1","firstShownMs":3924,"to":49,"jumpMs":625,"fillMs":3954}
+2026-12-09T12:23:44.3733867Z round=205 arm=ts stamp t0=1796819017656 t1=1796819024372 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:23:44.3734496Z round=205 arm=ts jump {"cell":"J3","firstShownMs":3992,"to":20,"jumpMs":841,"fillMs":4852}
+2026-12-09T12:23:54.9087018Z round=206 arm=ts stamp t0=1796819024373 t1=1796819034908 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:23:54.9087578Z round=206 arm=ts jump {"cell":"F","firstShownMs":3811,"fillMs":8819}
+2026-12-09T12:24:00.7077302Z round=207 arm=ts stamp t0=1796819034908 t1=1796819040707 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:24:00.7077941Z round=207 arm=ts jump {"cell":"J1","firstShownMs":3772,"to":49,"jumpMs":435,"fillMs":4073}
+2026-12-09T12:24:07.1384355Z round=208 arm=ts stamp t0=1796819040707 t1=1796819047137 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:24:07.1385211Z round=208 arm=ts jump {"cell":"J3","firstShownMs":3859,"to":20,"jumpMs":725,"fillMs":4723}
+2026-12-09T12:24:12.5834428Z round=209 arm=ts stamp t0=1796819047138 t1=1796819052582 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:24:12.5835189Z round=209 arm=ts jump {"cell":"F","firstShownMs":3764,"fillMs":3724}
+2026-12-09T12:24:18.7148104Z round=210 arm=ts stamp t0=1796819052583 t1=1796819058714 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:24:18.7148709Z round=210 arm=ts jump {"cell":"J1","firstShownMs":4032,"to":49,"jumpMs":440,"fillMs":4297}
+2026-12-09T12:24:25.2220176Z round=211 arm=ts stamp t0=1796819058714 t1=1796819065221 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:24:25.2221049Z round=211 arm=ts jump {"cell":"J3","firstShownMs":3920,"to":20,"jumpMs":598,"fillMs":4779}
+2026-12-09T12:24:30.6955555Z round=212 arm=ts stamp t0=1796819065221 t1=1796819070695 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:24:30.6956197Z round=212 arm=ts jump {"cell":"F","firstShownMs":3790,"fillMs":3770}
+2026-12-09T12:24:36.5760788Z round=213 arm=ts stamp t0=1796819070695 t1=1796819076575 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:24:36.5761371Z round=213 arm=ts jump {"cell":"J1","firstShownMs":3988,"to":49,"jumpMs":425,"fillMs":4108}
+2026-12-09T12:24:43.0209681Z round=214 arm=ts stamp t0=1796819076575 t1=1796819083020 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:24:43.0210330Z round=214 arm=ts jump {"cell":"J3","firstShownMs":3769,"to":20,"jumpMs":641,"fillMs":4753}
+2026-12-09T12:24:48.5112438Z round=215 arm=ts stamp t0=1796819083020 t1=1796819088510 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:24:48.5112982Z round=215 arm=ts jump {"cell":"F","firstShownMs":4036,"fillMs":3736}
+2026-12-09T12:24:54.4300821Z round=216 arm=ts stamp t0=1796819088510 t1=1796819094429 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:24:54.4301405Z round=216 arm=ts jump {"cell":"J1","firstShownMs":3953,"to":49,"jumpMs":439,"fillMs":4210}
+2026-12-09T12:25:00.9494632Z round=217 arm=ts stamp t0=1796819094429 t1=1796819100948 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:25:00.9495528Z round=217 arm=ts jump {"cell":"J3","firstShownMs":3992,"to":20,"jumpMs":1166,"fillMs":4735}
+2026-12-09T12:25:06.2677921Z round=218 arm=ts stamp t0=1796819100949 t1=1796819106267 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:25:06.2678445Z round=218 arm=ts jump {"cell":"F","firstShownMs":3751,"fillMs":3627}
+2026-12-09T12:25:12.2835581Z round=219 arm=ts stamp t0=1796819106267 t1=1796819112283 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:25:12.2836658Z round=219 arm=ts jump {"cell":"J1","firstShownMs":3847,"to":49,"jumpMs":602,"fillMs":4290}
+2026-12-09T12:25:18.7920949Z round=220 arm=ts stamp t0=1796819112283 t1=1796819118791 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:25:18.7921563Z round=220 arm=ts jump {"cell":"J3","firstShownMs":4091,"to":20,"jumpMs":1047,"fillMs":4822}
+2026-12-09T12:25:24.2099145Z round=221 arm=ts stamp t0=1796819118791 t1=1796819124209 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:25:24.2099900Z round=221 arm=ts jump {"cell":"F","firstShownMs":3871,"fillMs":3738}
+2026-12-09T12:25:29.9642517Z round=222 arm=ts stamp t0=1796819124209 t1=1796819129963 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:25:29.9643367Z round=222 arm=ts jump {"cell":"J1","firstShownMs":3826,"to":49,"jumpMs":713,"fillMs":3972}
+2026-12-09T12:25:36.1720389Z round=223 arm=ts stamp t0=1796819129964 t1=1796819136171 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:25:36.1721014Z round=223 arm=ts jump {"cell":"J3","firstShownMs":3745,"to":20,"jumpMs":1063,"fillMs":4489}
+2026-12-09T12:25:41.6208759Z round=224 arm=ts stamp t0=1796819136171 t1=1796819141620 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:25:41.6209525Z round=224 arm=ts jump {"cell":"F","firstShownMs":3921,"fillMs":3762}
+2026-12-09T12:25:47.5875078Z round=225 arm=ts stamp t0=1796819141620 t1=1796819147587 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:25:47.5875671Z round=225 arm=ts jump {"cell":"J1","firstShownMs":3817,"to":49,"jumpMs":668,"fillMs":4253}
+2026-12-09T12:25:53.8673042Z round=226 arm=ts stamp t0=1796819147587 t1=1796819153866 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:25:53.8673669Z round=226 arm=ts jump {"cell":"J3","firstShownMs":3759,"to":20,"jumpMs":991,"fillMs":4563}
+2026-12-09T12:25:59.1255303Z round=227 arm=ts stamp t0=1796819153867 t1=1796819159125 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:25:59.1255867Z round=227 arm=ts jump {"cell":"F","firstShownMs":3773,"fillMs":3561}
+2026-12-09T12:26:05.0164900Z round=228 arm=ts stamp t0=1796819159125 t1=1796819165016 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:26:05.0165472Z round=228 arm=ts jump {"cell":"J1","firstShownMs":4182,"to":49,"jumpMs":568,"fillMs":3996}
+2026-12-09T12:26:11.1100235Z round=229 arm=ts stamp t0=1796819165016 t1=1796819171109 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:26:11.1100835Z round=229 arm=ts jump {"cell":"J3","firstShownMs":3894,"to":20,"jumpMs":811,"fillMs":4240}
+2026-12-09T12:26:16.5476844Z round=230 arm=ts stamp t0=1796819171109 t1=1796819176547 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:26:16.5477624Z round=230 arm=ts jump {"cell":"F","firstShownMs":3885,"fillMs":3644}
+2026-12-09T12:26:22.1875566Z round=231 arm=ts stamp t0=1796819176547 t1=1796819182187 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:26:22.1876557Z round=231 arm=ts jump {"cell":"J1","firstShownMs":3844,"to":49,"jumpMs":698,"fillMs":3837}
+2026-12-09T12:26:28.0388773Z round=232 arm=ts stamp t0=1796819182187 t1=1796819188038 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:26:28.0389629Z round=232 arm=ts jump {"cell":"J3","firstShownMs":3776,"to":20,"jumpMs":696,"fillMs":4156}
+2026-12-09T12:26:33.3594593Z round=233 arm=ts stamp t0=1796819188038 t1=1796819193358 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:26:33.3595358Z round=233 arm=ts jump {"cell":"F","firstShownMs":3738,"fillMs":3627}
+2026-12-09T12:26:39.0293028Z round=234 arm=ts stamp t0=1796819193359 t1=1796819199028 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:26:39.0293590Z round=234 arm=ts jump {"cell":"J1","firstShownMs":3902,"to":49,"jumpMs":667,"fillMs":3913}
+2026-12-09T12:26:45.0850461Z round=235 arm=ts stamp t0=1796819199029 t1=1796819205084 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:26:45.0851698Z round=235 arm=ts jump {"cell":"J3","firstShownMs":3946,"to":20,"jumpMs":706,"fillMs":4324}
+2026-12-09T12:26:50.4115039Z round=236 arm=ts stamp t0=1796819205084 t1=1796819210410 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:26:50.4115562Z round=236 arm=ts jump {"cell":"F","firstShownMs":3773,"fillMs":3637}
+2026-12-09T12:26:56.1603768Z round=237 arm=ts stamp t0=1796819210411 t1=1796819216159 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:26:56.1604632Z round=237 arm=ts jump {"cell":"J1","firstShownMs":3923,"to":49,"jumpMs":684,"fillMs":4045}
+2026-12-09T12:27:02.3315932Z round=238 arm=ts stamp t0=1796819216160 t1=1796819222331 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:27:02.3316744Z round=238 arm=ts jump {"cell":"J3","firstShownMs":3897,"to":20,"jumpMs":728,"fillMs":4467}
+2026-12-09T12:27:11.8555355Z round=239 arm=ts stamp t0=1796819222331 t1=1796819231855 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:27:11.8556254Z round=239 arm=ts jump {"cell":"F","firstShownMs":7873,"fillMs":7830}
+2026-12-09T12:27:17.9461789Z round=240 arm=ts stamp t0=1796819231855 t1=1796819237945 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:27:17.9462400Z round=240 arm=ts jump {"cell":"J1","firstShownMs":4005,"to":49,"jumpMs":634,"fillMs":4332}
+2026-12-09T12:27:24.4177423Z round=241 arm=ts stamp t0=1796819237945 t1=1796819244417 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:27:24.4178296Z round=241 arm=ts jump {"cell":"J3","firstShownMs":3866,"to":20,"jumpMs":1217,"fillMs":4684}
+2026-12-09T12:27:29.8146015Z round=242 arm=ts stamp t0=1796819244417 t1=1796819249814 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:27:29.8147042Z round=242 arm=ts jump {"cell":"F","firstShownMs":3789,"fillMs":3680}
+2026-12-09T12:27:35.5138636Z round=243 arm=ts stamp t0=1796819249814 t1=1796819255513 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:27:35.5139211Z round=243 arm=ts jump {"cell":"J1","firstShownMs":3748,"to":49,"jumpMs":610,"fillMs":3987}
+2026-12-09T12:27:42.1549197Z round=244 arm=ts stamp t0=1796819255513 t1=1796819262154 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:27:42.1549796Z round=244 arm=ts jump {"cell":"J3","firstShownMs":3948,"to":20,"jumpMs":1293,"fillMs":4899}
+2026-12-09T12:27:47.4509666Z round=245 arm=ts stamp t0=1796819262154 t1=1796819267450 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:27:47.4510437Z round=245 arm=ts jump {"cell":"F","firstShownMs":3806,"fillMs":3589}
+2026-12-09T12:27:53.5422783Z round=246 arm=ts stamp t0=1796819267450 t1=1796819273541 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:27:53.5423373Z round=246 arm=ts jump {"cell":"J1","firstShownMs":3855,"to":49,"jumpMs":917,"fillMs":4375}
+2026-12-09T12:28:00.1722252Z round=247 arm=ts stamp t0=1796819273542 t1=1796819280171 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:28:00.1722828Z round=247 arm=ts jump {"cell":"J3","firstShownMs":3844,"to":20,"jumpMs":1017,"fillMs":4535}
+2026-12-09T12:28:05.5049757Z round=248 arm=ts stamp t0=1796819280172 t1=1796819285504 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:28:05.5050275Z round=248 arm=ts jump {"cell":"F","firstShownMs":3760,"fillMs":3647}
+2026-12-09T12:28:15.5187151Z round=249 arm=ts stamp t0=1796819285504 t1=1796819295518 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:28:15.5188078Z round=249 arm=ts jump {"cell":"J1","firstShownMs":3993,"to":49,"jumpMs":4681,"fillMs":8263}
+2026-12-09T12:28:22.0404723Z round=250 arm=ts stamp t0=1796819295518 t1=1796819302040 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:28:22.0405298Z round=250 arm=ts jump {"cell":"J3","firstShownMs":3941,"to":20,"jumpMs":633,"fillMs":4805}
+2026-12-09T12:28:27.6650801Z round=251 arm=ts stamp t0=1796819302040 t1=1796819307664 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:28:27.6651329Z round=251 arm=ts jump {"cell":"F","firstShownMs":4127,"fillMs":3780}
+2026-12-09T12:28:33.5862910Z round=252 arm=ts stamp t0=1796819307664 t1=1796819313585 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:28:33.5863495Z round=252 arm=ts jump {"cell":"J1","firstShownMs":3782,"to":49,"jumpMs":455,"fillMs":4139}
+2026-12-09T12:28:39.9148805Z round=253 arm=ts stamp t0=1796819313586 t1=1796819319914 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:28:39.9149387Z round=253 arm=ts jump {"cell":"J3","firstShownMs":3747,"to":20,"jumpMs":662,"fillMs":4640}
+2026-12-09T12:28:45.3011903Z round=254 arm=ts stamp t0=1796819319914 t1=1796819325300 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:28:45.3012437Z round=254 arm=ts jump {"cell":"F","firstShownMs":3922,"fillMs":3673}
+2026-12-09T12:28:51.2113253Z round=255 arm=ts stamp t0=1796819325300 t1=1796819331210 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:28:51.2113855Z round=255 arm=ts jump {"cell":"J1","firstShownMs":3900,"to":49,"jumpMs":432,"fillMs":4214}
+2026-12-09T12:28:57.6612489Z round=256 arm=ts stamp t0=1796819331211 t1=1796819337660 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:28:57.6613322Z round=256 arm=ts jump {"cell":"J3","firstShownMs":3821,"to":20,"jumpMs":755,"fillMs":4724}
+2026-12-09T12:29:03.0752854Z round=257 arm=ts stamp t0=1796819337661 t1=1796819343074 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:29:03.0753368Z round=257 arm=ts jump {"cell":"F","firstShownMs":3959,"fillMs":3618}
+2026-12-09T12:29:09.0971548Z round=258 arm=ts stamp t0=1796819343075 t1=1796819349096 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:29:09.0972169Z round=258 arm=ts jump {"cell":"J1","firstShownMs":3942,"to":49,"jumpMs":498,"fillMs":4318}
+2026-12-09T12:29:15.5172121Z round=259 arm=ts stamp t0=1796819349096 t1=1796819355516 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:29:15.5172990Z round=259 arm=ts jump {"cell":"J3","firstShownMs":3995,"to":20,"jumpMs":593,"fillMs":4695}
+2026-12-09T12:29:20.8881525Z round=260 arm=ts stamp t0=1796819355516 t1=1796819360887 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:29:20.8882294Z round=260 arm=ts jump {"cell":"F","firstShownMs":3824,"fillMs":3591}
+2026-12-09T12:29:26.6101082Z round=261 arm=ts stamp t0=1796819360887 t1=1796819366609 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:29:26.6101730Z round=261 arm=ts jump {"cell":"J1","firstShownMs":3823,"to":49,"jumpMs":711,"fillMs":4017}
+2026-12-09T12:29:32.6355510Z round=262 arm=ts stamp t0=1796819366609 t1=1796819372635 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:29:32.6356796Z round=262 arm=ts jump {"cell":"J3","firstShownMs":3842,"to":20,"jumpMs":747,"fillMs":4315}
+2026-12-09T12:29:38.1025742Z round=263 arm=ts stamp t0=1796819372635 t1=1796819378102 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:29:38.1026646Z round=263 arm=ts jump {"cell":"F","firstShownMs":3935,"fillMs":3759}
+2026-12-09T12:29:43.6308744Z round=264 arm=ts stamp t0=1796819378102 t1=1796819383630 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:29:43.6309339Z round=264 arm=ts jump {"cell":"J1","firstShownMs":3730,"to":49,"jumpMs":578,"fillMs":3734}
+2026-12-09T12:29:49.5601243Z round=265 arm=ts stamp t0=1796819383630 t1=1796819389559 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:29:49.5601821Z round=265 arm=ts jump {"cell":"J3","firstShownMs":3753,"to":20,"jumpMs":743,"fillMs":4219}
+2026-12-09T12:29:54.8728166Z round=266 arm=ts stamp t0=1796819389559 t1=1796819394872 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:29:54.8728686Z round=266 arm=ts jump {"cell":"F","firstShownMs":3768,"fillMs":3614}
+2026-12-09T12:30:00.6618477Z round=267 arm=ts stamp t0=1796819394872 t1=1796819400661 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:30:00.6619091Z round=267 arm=ts jump {"cell":"J1","firstShownMs":3998,"to":49,"jumpMs":601,"fillMs":4079}
+2026-12-09T12:30:07.0050309Z round=268 arm=ts stamp t0=1796819400661 t1=1796819407004 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:30:07.0050879Z round=268 arm=ts jump {"cell":"J3","firstShownMs":4101,"to":20,"jumpMs":742,"fillMs":4573}
+2026-12-09T12:30:12.6007471Z round=269 arm=ts stamp t0=1796819407004 t1=1796819412600 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:30:12.6007988Z round=269 arm=ts jump {"cell":"F","firstShownMs":3972,"fillMs":3912}
+2026-12-09T12:30:18.1319990Z round=270 arm=ts stamp t0=1796819412600 t1=1796819418131 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:30:18.1320591Z round=270 arm=ts jump {"cell":"J1","firstShownMs":3783,"to":49,"jumpMs":607,"fillMs":3790}
+2026-12-09T12:30:21.3576668Z round=271 arm=ts stamp t0=1796819418131 t1=1796819421357 rcvbuf_errors=0 0 exit=1
+2026-12-09T12:30:21.3577585Z round=271 arm=ts jump {"cell":"J3","pageError":"the downloader failed to start: Opening handshake failed.","error":"page error: the downloader failed to start: Opening handshake failed."}
+2026-12-09T12:30:26.8972894Z round=272 arm=ts stamp t0=1796819421357 t1=1796819426896 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:30:26.8973442Z round=272 arm=ts jump {"cell":"F","firstShownMs":4085,"fillMs":3728}
+2026-12-09T12:30:32.6040708Z round=273 arm=ts stamp t0=1796819426897 t1=1796819432603 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:30:32.6041310Z round=273 arm=ts jump {"cell":"J1","firstShownMs":3997,"to":49,"jumpMs":564,"fillMs":4005}
+2026-12-09T12:30:38.7261650Z round=274 arm=ts stamp t0=1796819432603 t1=1796819438725 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:30:38.7262542Z round=274 arm=ts jump {"cell":"J3","firstShownMs":3912,"to":20,"jumpMs":854,"fillMs":4408}
+2026-12-09T12:30:44.1059984Z round=275 arm=ts stamp t0=1796819438725 t1=1796819444105 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:30:44.1060493Z round=275 arm=ts jump {"cell":"F","firstShownMs":3909,"fillMs":3682}
+2026-12-09T12:30:49.8883036Z round=276 arm=ts stamp t0=1796819444105 t1=1796819449887 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:30:49.8883969Z round=276 arm=ts jump {"cell":"J1","firstShownMs":3947,"to":49,"jumpMs":643,"fillMs":4049}
+2026-12-09T12:30:55.8924081Z round=277 arm=ts stamp t0=1796819449888 t1=1796819455891 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:30:55.8924955Z round=277 arm=ts jump {"cell":"J3","firstShownMs":3799,"to":20,"jumpMs":803,"fillMs":4305}
+2026-12-09T12:31:01.4492117Z round=278 arm=ts stamp t0=1796819455892 t1=1796819461448 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:31:01.4492641Z round=278 arm=ts jump {"cell":"F","firstShownMs":4003,"fillMs":3860}
+2026-12-09T12:31:07.3134407Z round=279 arm=ts stamp t0=1796819461449 t1=1796819467312 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:31:07.3135522Z round=279 arm=ts jump {"cell":"J1","firstShownMs":4101,"to":49,"jumpMs":593,"fillMs":4157}
+2026-12-09T12:31:13.9371746Z round=280 arm=ts stamp t0=1796819467312 t1=1796819473936 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:31:13.9372309Z round=280 arm=ts jump {"cell":"J3","firstShownMs":4020,"to":20,"jumpMs":760,"fillMs":4917}
+2026-12-09T12:31:19.4744880Z round=281 arm=ts stamp t0=1796819473936 t1=1796819479473 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:31:19.4745668Z round=281 arm=ts jump {"cell":"F","firstShownMs":4045,"fillMs":3834}
+2026-12-09T12:31:25.2338026Z round=282 arm=ts stamp t0=1796819479474 t1=1796819485233 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:31:25.2338597Z round=282 arm=ts jump {"cell":"J1","firstShownMs":4016,"to":49,"jumpMs":627,"fillMs":4045}
+2026-12-09T12:31:31.8526904Z round=283 arm=ts stamp t0=1796819485233 t1=1796819491852 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:31:31.8527782Z round=283 arm=ts jump {"cell":"J3","firstShownMs":4259,"to":20,"jumpMs":714,"fillMs":4730}
+2026-12-09T12:31:37.3570430Z round=284 arm=ts stamp t0=1796819491852 t1=1796819497356 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:31:37.3571197Z round=284 arm=ts jump {"cell":"F","firstShownMs":3994,"fillMs":3804}
+2026-12-09T12:31:43.3448111Z round=285 arm=ts stamp t0=1796819497356 t1=1796819503344 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:31:43.3449055Z round=285 arm=ts jump {"cell":"J1","firstShownMs":3953,"to":49,"jumpMs":437,"fillMs":4286}
+2026-12-09T12:31:49.8750180Z round=286 arm=ts stamp t0=1796819503344 t1=1796819509874 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:31:49.8750796Z round=286 arm=ts jump {"cell":"J3","firstShownMs":3967,"to":20,"jumpMs":639,"fillMs":4765}
+2026-12-09T12:31:55.3457912Z round=287 arm=ts stamp t0=1796819509874 t1=1796819515345 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:31:55.3458474Z round=287 arm=ts jump {"cell":"F","firstShownMs":3941,"fillMs":3766}
+2026-12-09T12:32:01.0407197Z round=288 arm=ts stamp t0=1796819515345 t1=1796819521040 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:32:01.0408031Z round=288 arm=ts jump {"cell":"J1","firstShownMs":3979,"to":49,"jumpMs":438,"fillMs":3933}
+2026-12-09T12:32:07.6760248Z round=289 arm=ts stamp t0=1796819521040 t1=1796819527675 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:32:07.6760872Z round=289 arm=ts jump {"cell":"J3","firstShownMs":3810,"to":20,"jumpMs":639,"fillMs":4861}
+2026-12-09T12:32:13.2103736Z round=290 arm=ts stamp t0=1796819527675 t1=1796819533209 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:32:13.2104488Z round=290 arm=ts jump {"cell":"F","firstShownMs":3937,"fillMs":3820}
+2026-12-09T12:32:19.2204022Z round=291 arm=ts stamp t0=1796819533210 t1=1796819539219 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:32:19.2204612Z round=291 arm=ts jump {"cell":"J1","firstShownMs":3918,"to":49,"jumpMs":412,"fillMs":4293}
+2026-12-09T12:32:25.9074903Z round=292 arm=ts stamp t0=1796819539220 t1=1796819545907 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:32:25.9075760Z round=292 arm=ts jump {"cell":"J3","firstShownMs":4065,"to":20,"jumpMs":701,"fillMs":4990}
+2026-12-09T12:32:35.3107357Z round=293 arm=ts stamp t0=1796819545907 t1=1796819555310 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:32:35.3108112Z round=293 arm=ts jump {"cell":"F","firstShownMs":4479,"fillMs":7557}
+2026-12-09T12:32:41.3335570Z round=294 arm=ts stamp t0=1796819555310 t1=1796819561333 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:32:41.3337578Z round=294 arm=ts jump {"cell":"J1","firstShownMs":4017,"to":49,"jumpMs":611,"fillMs":4313}
+2026-12-09T12:32:47.8209126Z round=295 arm=ts stamp t0=1796819561333 t1=1796819567820 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:32:47.8209717Z round=295 arm=ts jump {"cell":"J3","firstShownMs":3903,"to":20,"jumpMs":1136,"fillMs":4801}
+2026-12-09T12:32:53.4499020Z round=296 arm=ts stamp t0=1796819567820 t1=1796819573449 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:32:53.4499801Z round=296 arm=ts jump {"cell":"F","firstShownMs":3999,"fillMs":3929}
+2026-12-09T12:32:59.3677337Z round=297 arm=ts stamp t0=1796819573449 t1=1796819579367 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:32:59.3677922Z round=297 arm=ts jump {"cell":"J1","firstShownMs":3871,"to":49,"jumpMs":634,"fillMs":4175}
+2026-12-09T12:33:05.7934528Z round=298 arm=ts stamp t0=1796819579367 t1=1796819585792 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:33:05.7935108Z round=298 arm=ts jump {"cell":"J3","firstShownMs":3946,"to":20,"jumpMs":1088,"fillMs":4711}
+2026-12-09T12:33:11.2745273Z round=299 arm=ts stamp t0=1796819585793 t1=1796819591274 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:33:11.2745817Z round=299 arm=ts jump {"cell":"F","firstShownMs":3924,"fillMs":3774}
+2026-12-09T12:33:17.3460970Z round=300 arm=ts stamp t0=1796819591274 t1=1796819597345 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:33:17.3461540Z round=300 arm=ts jump {"cell":"J1","firstShownMs":3929,"to":49,"jumpMs":653,"fillMs":4353}
+2026-12-09T12:33:23.7978374Z round=301 arm=ts stamp t0=1796819597345 t1=1796819603797 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:33:23.7978937Z round=301 arm=ts jump {"cell":"J3","firstShownMs":3988,"to":20,"jumpMs":1085,"fillMs":4732}
+2026-12-09T12:33:29.4194792Z round=302 arm=ts stamp t0=1796819603797 t1=1796819609419 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:33:29.4195309Z round=302 arm=ts jump {"cell":"F","firstShownMs":3901,"fillMs":3916}
+2026-12-09T12:33:35.5354036Z round=303 arm=ts stamp t0=1796819609419 t1=1796819615534 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:33:35.5354603Z round=303 arm=ts jump {"cell":"J1","firstShownMs":4117,"to":49,"jumpMs":626,"fillMs":4232}
+2026-12-09T12:33:42.4988900Z round=304 arm=ts stamp t0=1796819615535 t1=1796819622498 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:33:42.4989754Z round=304 arm=ts jump {"cell":"J3","firstShownMs":4231,"to":20,"jumpMs":596,"fillMs":5064}
+2026-12-09T12:33:47.7299197Z round=305 arm=ts stamp t0=1796819622498 t1=1796819627729 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:33:47.7299703Z round=305 arm=ts jump {"cell":"F","firstShownMs":3776,"fillMs":3523}
+2026-12-09T12:33:53.7434072Z round=306 arm=ts stamp t0=1796819627729 t1=1796819633742 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:33:53.7434656Z round=306 arm=ts jump {"cell":"J1","firstShownMs":4018,"to":49,"jumpMs":437,"fillMs":4281}
+2026-12-09T12:34:00.3185953Z round=307 arm=ts stamp t0=1796819633743 t1=1796819640318 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:34:00.3187231Z round=307 arm=ts jump {"cell":"J3","firstShownMs":3981,"to":20,"jumpMs":610,"fillMs":4816}
+2026-12-09T12:34:05.8376000Z round=308 arm=ts stamp t0=1796819640318 t1=1796819645837 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:34:05.8377015Z round=308 arm=ts jump {"cell":"F","firstShownMs":3958,"fillMs":3819}
+2026-12-09T12:34:11.7143120Z round=309 arm=ts stamp t0=1796819645837 t1=1796819651713 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:34:11.7143757Z round=309 arm=ts jump {"cell":"J1","firstShownMs":3958,"to":49,"jumpMs":475,"fillMs":4146}
+2026-12-09T12:34:18.3382580Z round=310 arm=ts stamp t0=1796819651714 t1=1796819658337 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:34:18.3383437Z round=310 arm=ts jump {"cell":"J3","firstShownMs":4034,"to":20,"jumpMs":597,"fillMs":4853}
+2026-12-09T12:34:23.9674386Z round=311 arm=ts stamp t0=1796819658338 t1=1796819663966 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:34:23.9674897Z round=311 arm=ts jump {"cell":"F","firstShownMs":4110,"fillMs":3872}
+2026-12-09T12:34:29.6335968Z round=312 arm=ts stamp t0=1796819663967 t1=1796819669633 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:34:29.6336852Z round=312 arm=ts jump {"cell":"J1","firstShownMs":3930,"to":49,"jumpMs":418,"fillMs":3946}
+2026-12-09T12:34:36.1843281Z round=313 arm=ts stamp t0=1796819669633 t1=1796819676183 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:34:36.1843875Z round=313 arm=ts jump {"cell":"J3","firstShownMs":3896,"to":20,"jumpMs":590,"fillMs":4747}
+2026-12-09T12:34:45.5255486Z round=314 arm=ts stamp t0=1796819676184 t1=1796819685525 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:34:45.5256018Z round=314 arm=ts jump {"cell":"F","firstShownMs":4156,"fillMs":7518}
+2026-12-09T12:34:51.2719668Z round=315 arm=ts stamp t0=1796819685525 t1=1796819691271 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:34:51.2720238Z round=315 arm=ts jump {"cell":"J1","firstShownMs":3993,"to":49,"jumpMs":562,"fillMs":4026}
+2026-12-09T12:34:57.4594885Z round=316 arm=ts stamp t0=1796819691271 t1=1796819697458 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:34:57.4595475Z round=316 arm=ts jump {"cell":"J3","firstShownMs":3896,"to":20,"jumpMs":861,"fillMs":4485}
+2026-12-09T12:35:02.8801000Z round=317 arm=ts stamp t0=1796819697459 t1=1796819702879 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:35:02.8801564Z round=317 arm=ts jump {"cell":"F","firstShownMs":3959,"fillMs":3724}
+2026-12-09T12:35:09.0434858Z round=318 arm=ts stamp t0=1796819702879 t1=1796819709042 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:35:09.0435436Z round=318 arm=ts jump {"cell":"J1","firstShownMs":4181,"to":49,"jumpMs":627,"fillMs":4218}
+2026-12-09T12:35:15.3550253Z round=319 arm=ts stamp t0=1796819709043 t1=1796819715354 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:35:15.3550823Z round=319 arm=ts jump {"cell":"J3","firstShownMs":3881,"to":20,"jumpMs":871,"fillMs":4522}
+2026-12-09T12:35:20.8743607Z round=320 arm=ts stamp t0=1796819715354 t1=1796819720873 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:35:20.8744394Z round=320 arm=ts jump {"cell":"F","firstShownMs":3975,"fillMs":3779}
+2026-12-09T12:35:26.5260427Z round=321 arm=ts stamp t0=1796819720874 t1=1796819726525 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:35:26.5261283Z round=321 arm=ts jump {"cell":"J1","firstShownMs":3908,"to":49,"jumpMs":547,"fillMs":3945}
+2026-12-09T12:35:32.6685146Z round=322 arm=ts stamp t0=1796819726525 t1=1796819732668 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:35:32.6685721Z round=322 arm=ts jump {"cell":"J3","firstShownMs":3934,"to":20,"jumpMs":742,"fillMs":4434}
+2026-12-09T12:35:38.1681533Z round=323 arm=ts stamp t0=1796819732668 t1=1796819738167 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:35:38.1682296Z round=323 arm=ts jump {"cell":"F","firstShownMs":4011,"fillMs":3723}
+2026-12-09T12:35:44.0747064Z round=324 arm=ts stamp t0=1796819738167 t1=1796819744074 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:35:44.0747947Z round=324 arm=ts jump {"cell":"J1","firstShownMs":3959,"to":49,"jumpMs":673,"fillMs":4187}
+2026-12-09T12:35:52.7409961Z round=325 arm=ts stamp t0=1796819744074 t1=1796819752740 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:35:52.7410532Z round=325 arm=ts jump {"cell":"J3","firstShownMs":6150,"to":20,"jumpMs":1055,"fillMs":6919}
+2026-12-09T12:35:58.3655406Z round=326 arm=ts stamp t0=1796819752740 t1=1796819758365 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:35:58.3657535Z round=326 arm=ts jump {"cell":"F","firstShownMs":3905,"fillMs":3771}
+2026-12-09T12:36:04.3623153Z round=327 arm=ts stamp t0=1796819758365 t1=1796819764361 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:36:04.3623737Z round=327 arm=ts jump {"cell":"J1","firstShownMs":3928,"to":49,"jumpMs":653,"fillMs":4193}
+2026-12-09T12:36:10.8122825Z round=328 arm=ts stamp t0=1796819764362 t1=1796819770811 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:36:10.8123423Z round=328 arm=ts jump {"cell":"J3","firstShownMs":3937,"to":20,"jumpMs":1114,"fillMs":4705}
+2026-12-09T12:36:16.3415406Z round=329 arm=ts stamp t0=1796819770812 t1=1796819776341 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:36:16.3416322Z round=329 arm=ts jump {"cell":"F","firstShownMs":3915,"fillMs":3824}
+2026-12-09T12:36:22.2131199Z round=330 arm=ts stamp t0=1796819776341 t1=1796819782212 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:36:22.2131772Z round=330 arm=ts jump {"cell":"J1","firstShownMs":3896,"to":49,"jumpMs":768,"fillMs":4138}
+2026-12-09T12:36:28.8653792Z round=331 arm=ts stamp t0=1796819782212 t1=1796819788864 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:36:28.8654701Z round=331 arm=ts jump {"cell":"J3","firstShownMs":4095,"to":20,"jumpMs":1046,"fillMs":4861}
+2026-12-09T12:36:34.2948039Z round=332 arm=ts stamp t0=1796819788865 t1=1796819794294 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:36:34.2948541Z round=332 arm=ts jump {"cell":"F","firstShownMs":3951,"fillMs":3683}
+2026-12-09T12:36:40.5396828Z round=333 arm=ts stamp t0=1796819794294 t1=1796819800539 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:36:40.5397718Z round=333 arm=ts jump {"cell":"J1","firstShownMs":4017,"to":49,"jumpMs":781,"fillMs":4435}
+2026-12-09T12:36:46.9665807Z round=334 arm=ts stamp t0=1796819800539 t1=1796819806966 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:36:46.9666874Z round=334 arm=ts jump {"cell":"J3","firstShownMs":3924,"to":20,"jumpMs":1133,"fillMs":4700}
+2026-12-09T12:36:55.7955518Z round=335 arm=ts stamp t0=1796819806966 t1=1796819815795 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:36:55.7956017Z round=335 arm=ts jump {"cell":"F","firstShownMs":4586,"fillMs":7138}
+2026-12-09T12:37:01.9066753Z round=336 arm=ts stamp t0=1796819815795 t1=1796819821906 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:37:01.9067360Z round=336 arm=ts jump {"cell":"J1","firstShownMs":3926,"to":49,"jumpMs":719,"fillMs":4316}
+2026-12-09T12:37:08.4137399Z round=337 arm=ts stamp t0=1796819821906 t1=1796819828413 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:37:08.4137990Z round=337 arm=ts jump {"cell":"J3","firstShownMs":3917,"to":20,"jumpMs":1195,"fillMs":4780}
+2026-12-09T12:37:14.0621076Z round=338 arm=ts stamp t0=1796819828413 t1=1796819834061 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:37:14.0621832Z round=338 arm=ts jump {"cell":"F","firstShownMs":3958,"fillMs":3939}
+2026-12-09T12:37:20.0373276Z round=339 arm=ts stamp t0=1796819834061 t1=1796819840036 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:37:20.0373871Z round=339 arm=ts jump {"cell":"J1","firstShownMs":3945,"to":49,"jumpMs":617,"fillMs":4249}
+2026-12-09T12:37:26.5401156Z round=340 arm=ts stamp t0=1796819840037 t1=1796819846539 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:37:26.5402122Z round=340 arm=ts jump {"cell":"J3","firstShownMs":3940,"to":20,"jumpMs":1113,"fillMs":4788}
+2026-12-09T12:37:32.0685634Z round=341 arm=ts stamp t0=1796819846539 t1=1796819852068 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:37:32.0686341Z round=341 arm=ts jump {"cell":"F","firstShownMs":3913,"fillMs":3806}
+2026-12-09T12:37:38.0120779Z round=342 arm=ts stamp t0=1796819852068 t1=1796819858011 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:37:38.0121622Z round=342 arm=ts jump {"cell":"J1","firstShownMs":3920,"to":49,"jumpMs":654,"fillMs":4242}
+2026-12-09T12:37:44.5645210Z round=343 arm=ts stamp t0=1796819858011 t1=1796819864564 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:37:44.5645796Z round=343 arm=ts jump {"cell":"J3","firstShownMs":4078,"to":20,"jumpMs":1111,"fillMs":4787}
+2026-12-09T12:37:50.0229187Z round=344 arm=ts stamp t0=1796819864564 t1=1796819870022 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:37:50.0229954Z round=344 arm=ts jump {"cell":"F","firstShownMs":3901,"fillMs":3777}
+2026-12-09T12:37:56.0644860Z round=345 arm=ts stamp t0=1796819870022 t1=1796819876063 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:37:56.0645444Z round=345 arm=ts jump {"cell":"J1","firstShownMs":3958,"to":49,"jumpMs":628,"fillMs":4248}
+2026-12-09T12:38:02.5863103Z round=346 arm=ts stamp t0=1796819876064 t1=1796819882585 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:38:02.5863694Z round=346 arm=ts jump {"cell":"J3","firstShownMs":4131,"to":20,"jumpMs":1041,"fillMs":4767}
+2026-12-09T12:38:08.0264962Z round=347 arm=ts stamp t0=1796819882586 t1=1796819888026 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:38:08.0265487Z round=347 arm=ts jump {"cell":"F","firstShownMs":3925,"fillMs":3715}
+2026-12-09T12:38:13.9979892Z round=348 arm=ts stamp t0=1796819888026 t1=1796819893997 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:38:13.9980472Z round=348 arm=ts jump {"cell":"J1","firstShownMs":3918,"to":49,"jumpMs":692,"fillMs":4249}
+2026-12-09T12:38:20.4392375Z round=349 arm=ts stamp t0=1796819893997 t1=1796819900438 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:38:20.4393059Z round=349 arm=ts jump {"cell":"J3","firstShownMs":3903,"to":20,"jumpMs":1044,"fillMs":4737}
+2026-12-09T12:38:25.8847155Z round=350 arm=ts stamp t0=1796819900439 t1=1796819905884 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:38:25.8847691Z round=350 arm=ts jump {"cell":"F","firstShownMs":3909,"fillMs":3749}
+2026-12-09T12:38:31.8610556Z round=351 arm=ts stamp t0=1796819905884 t1=1796819911860 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:38:31.8611132Z round=351 arm=ts jump {"cell":"J1","firstShownMs":3927,"to":49,"jumpMs":665,"fillMs":4265}
+2026-12-09T12:38:38.4813824Z round=352 arm=ts stamp t0=1796819911860 t1=1796819918480 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:38:38.4814399Z round=352 arm=ts jump {"cell":"J3","firstShownMs":4011,"to":20,"jumpMs":959,"fillMs":4760}
+2026-12-09T12:38:44.0148785Z round=353 arm=ts stamp t0=1796819918481 t1=1796819924014 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:38:44.0149572Z round=353 arm=ts jump {"cell":"F","firstShownMs":4021,"fillMs":3738}
+2026-12-09T12:38:50.0257542Z round=354 arm=ts stamp t0=1796819924014 t1=1796819930025 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:38:50.0258483Z round=354 arm=ts jump {"cell":"J1","firstShownMs":3970,"to":49,"jumpMs":685,"fillMs":4263}
+2026-12-09T12:38:56.5187905Z round=355 arm=ts stamp t0=1796819930025 t1=1796819936518 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:38:56.5188480Z round=355 arm=ts jump {"cell":"J3","firstShownMs":3900,"to":20,"jumpMs":1111,"fillMs":4773}
+2026-12-09T12:39:02.1207466Z round=356 arm=ts stamp t0=1796819936518 t1=1796819942120 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:39:02.1208009Z round=356 arm=ts jump {"cell":"F","firstShownMs":3979,"fillMs":3871}
+2026-12-09T12:39:08.1199743Z round=357 arm=ts stamp t0=1796819942120 t1=1796819948119 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:39:08.1200323Z round=357 arm=ts jump {"cell":"J1","firstShownMs":3916,"to":49,"jumpMs":674,"fillMs":4262}
+2026-12-09T12:39:14.7847704Z round=358 arm=ts stamp t0=1796819948119 t1=1796819954784 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:39:14.7848614Z round=358 arm=ts jump {"cell":"J3","firstShownMs":4078,"to":20,"jumpMs":1169,"fillMs":4803}
+2026-12-09T12:39:20.5005151Z round=359 arm=ts stamp t0=1796819954784 t1=1796819960500 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:39:20.5005666Z round=359 arm=ts jump {"cell":"F","firstShownMs":3946,"fillMs":3739}
+2026-12-09T12:39:26.6318771Z round=360 arm=ts stamp t0=1796819960500 t1=1796819966631 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:39:26.6319361Z round=360 arm=ts jump {"cell":"J1","firstShownMs":3991,"to":49,"jumpMs":628,"fillMs":4396}
+2026-12-09T12:39:33.0701779Z round=361 arm=ts stamp t0=1796819966631 t1=1796819973069 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:39:33.0702399Z round=361 arm=ts jump {"cell":"J3","firstShownMs":3955,"to":20,"jumpMs":1076,"fillMs":4735}
+2026-12-09T12:39:38.6230027Z round=362 arm=ts stamp t0=1796819973069 t1=1796819978622 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:39:38.6230561Z round=362 arm=ts jump {"cell":"F","firstShownMs":4069,"fillMs":3841}
+2026-12-09T12:39:44.8773791Z round=363 arm=ts stamp t0=1796819978622 t1=1796819984876 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:39:44.8774714Z round=363 arm=ts jump {"cell":"J1","firstShownMs":3984,"to":49,"jumpMs":828,"fillMs":4224}
+2026-12-09T12:39:51.3198873Z round=364 arm=ts stamp t0=1796819984877 t1=1796819991319 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:39:51.3199764Z round=364 arm=ts jump {"cell":"J3","firstShownMs":3989,"to":20,"jumpMs":1051,"fillMs":4710}
+2026-12-09T12:39:56.8100453Z round=365 arm=ts stamp t0=1796819991319 t1=1796819996809 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:39:56.8100960Z round=365 arm=ts jump {"cell":"F","firstShownMs":3986,"fillMs":3791}
+2026-12-09T12:40:02.9927669Z round=366 arm=ts stamp t0=1796819996809 t1=1796820002992 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:40:02.9928249Z round=366 arm=ts jump {"cell":"J1","firstShownMs":4085,"to":49,"jumpMs":749,"fillMs":4458}
+2026-12-09T12:40:09.4038553Z round=367 arm=ts stamp t0=1796820002992 t1=1796820009403 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:40:09.4039144Z round=367 arm=ts jump {"cell":"J3","firstShownMs":3923,"to":20,"jumpMs":1135,"fillMs":4738}
+2026-12-09T12:40:15.1679753Z round=368 arm=ts stamp t0=1796820009403 t1=1796820015167 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:40:15.1680526Z round=368 arm=ts jump {"cell":"F","firstShownMs":3949,"fillMs":3806}
+2026-12-09T12:40:21.2173884Z round=369 arm=ts stamp t0=1796820015167 t1=1796820021216 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:40:21.2174455Z round=369 arm=ts jump {"cell":"J1","firstShownMs":3914,"to":49,"jumpMs":810,"fillMs":4314}
+2026-12-09T12:40:27.6808820Z round=370 arm=ts stamp t0=1796820021217 t1=1796820027680 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:40:27.6809399Z round=370 arm=ts jump {"cell":"J3","firstShownMs":4022,"to":20,"jumpMs":952,"fillMs":4702}
+2026-12-09T12:40:33.1710080Z round=371 arm=ts stamp t0=1796820027680 t1=1796820033170 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:40:33.1710592Z round=371 arm=ts jump {"cell":"F","firstShownMs":3930,"fillMs":3758}
+2026-12-09T12:40:39.4257506Z round=372 arm=ts stamp t0=1796820033170 t1=1796820039425 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:40:39.4258413Z round=372 arm=ts jump {"cell":"J1","firstShownMs":3934,"to":49,"jumpMs":687,"fillMs":4308}
+2026-12-09T12:40:45.8892485Z round=373 arm=ts stamp t0=1796820039425 t1=1796820045888 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:40:45.8893366Z round=373 arm=ts jump {"cell":"J3","firstShownMs":4009,"to":20,"jumpMs":883,"fillMs":4660}
+2026-12-09T12:40:51.2098104Z round=374 arm=ts stamp t0=1796820045889 t1=1796820051209 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:40:51.2098623Z round=374 arm=ts jump {"cell":"F","firstShownMs":3784,"fillMs":3593}
+2026-12-09T12:40:57.2486425Z round=375 arm=ts stamp t0=1796820051209 t1=1796820057248 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:40:57.2486996Z round=375 arm=ts jump {"cell":"J1","firstShownMs":3896,"to":49,"jumpMs":786,"fillMs":4327}
+2026-12-09T12:41:03.7356561Z round=376 arm=ts stamp t0=1796820057248 t1=1796820063735 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:41:03.7357386Z round=376 arm=ts jump {"cell":"J3","firstShownMs":3901,"to":20,"jumpMs":948,"fillMs":4790}
+2026-12-09T12:41:09.1433645Z round=377 arm=ts stamp t0=1796820063735 t1=1796820069142 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:41:09.1434409Z round=377 arm=ts jump {"cell":"F","firstShownMs":3932,"fillMs":3677}
+2026-12-09T12:41:15.1483795Z round=378 arm=ts stamp t0=1796820069143 t1=1796820075147 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:41:15.1484677Z round=378 arm=ts jump {"cell":"J1","firstShownMs":3966,"to":49,"jumpMs":690,"fillMs":4282}
+2026-12-09T12:41:21.5043044Z round=379 arm=ts stamp t0=1796820075148 t1=1796820081503 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:41:21.5043619Z round=379 arm=ts jump {"cell":"J3","firstShownMs":3931,"to":20,"jumpMs":985,"fillMs":4651}
+2026-12-09T12:41:26.9111618Z round=380 arm=ts stamp t0=1796820081504 t1=1796820086910 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:41:26.9112121Z round=380 arm=ts jump {"cell":"F","firstShownMs":3958,"fillMs":3716}
+2026-12-09T12:41:32.9962878Z round=381 arm=ts stamp t0=1796820086910 t1=1796820092995 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:41:32.9964092Z round=381 arm=ts jump {"cell":"J1","firstShownMs":3964,"to":49,"jumpMs":842,"fillMs":4367}
+2026-12-09T12:41:39.4723434Z round=382 arm=ts stamp t0=1796820092996 t1=1796820099471 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:41:39.4724061Z round=382 arm=ts jump {"cell":"J3","firstShownMs":4023,"to":20,"jumpMs":908,"fillMs":4709}
+2026-12-09T12:41:44.9179389Z round=383 arm=ts stamp t0=1796820099472 t1=1796820104917 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:41:44.9179950Z round=383 arm=ts jump {"cell":"F","firstShownMs":3973,"fillMs":3732}
+2026-12-09T12:41:51.0150380Z round=384 arm=ts stamp t0=1796820104917 t1=1796820111014 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:41:51.0150970Z round=384 arm=ts jump {"cell":"J1","firstShownMs":4017,"to":49,"jumpMs":724,"fillMs":4375}
+2026-12-09T12:41:57.4703387Z round=385 arm=ts stamp t0=1796820111014 t1=1796820117469 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:41:57.4703964Z round=385 arm=ts jump {"cell":"J3","firstShownMs":3996,"to":20,"jumpMs":940,"fillMs":4686}
+2026-12-09T12:42:02.9190689Z round=386 arm=ts stamp t0=1796820117470 t1=1796820122918 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:42:02.9191200Z round=386 arm=ts jump {"cell":"F","firstShownMs":3893,"fillMs":3757}
+2026-12-09T12:42:08.9074062Z round=387 arm=ts stamp t0=1796820122918 t1=1796820128906 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:42:08.9074645Z round=387 arm=ts jump {"cell":"J1","firstShownMs":3888,"to":49,"jumpMs":849,"fillMs":4282}
+2026-12-09T12:42:15.2782069Z round=388 arm=ts stamp t0=1796820128907 t1=1796820135277 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:42:15.2782653Z round=388 arm=ts jump {"cell":"J3","firstShownMs":3903,"to":20,"jumpMs":869,"fillMs":4670}
+2026-12-09T12:42:20.7772444Z round=389 arm=ts stamp t0=1796820135277 t1=1796820140776 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:42:20.7773206Z round=389 arm=ts jump {"cell":"F","firstShownMs":3980,"fillMs":3798}
+2026-12-09T12:42:26.8876765Z round=390 arm=ts stamp t0=1796820140777 t1=1796820146887 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:42:26.8877620Z round=390 arm=ts jump {"cell":"J1","firstShownMs":3934,"to":49,"jumpMs":850,"fillMs":4397}
+2026-12-09T12:42:33.2837051Z round=391 arm=ts stamp t0=1796820146887 t1=1796820153283 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:42:33.2837903Z round=391 arm=ts jump {"cell":"J3","firstShownMs":3978,"to":20,"jumpMs":854,"fillMs":4683}
+2026-12-09T12:42:38.7436884Z round=392 arm=ts stamp t0=1796820153283 t1=1796820158743 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:42:38.7437413Z round=392 arm=ts jump {"cell":"F","firstShownMs":3915,"fillMs":3753}
+2026-12-09T12:42:44.8647169Z round=393 arm=ts stamp t0=1796820158743 t1=1796820164864 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:42:44.8648027Z round=393 arm=ts jump {"cell":"J1","firstShownMs":4039,"to":49,"jumpMs":686,"fillMs":4400}
+2026-12-09T12:42:51.2877572Z round=394 arm=ts stamp t0=1796820164864 t1=1796820171287 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:42:51.2878345Z round=394 arm=ts jump {"cell":"J3","firstShownMs":3942,"to":20,"jumpMs":916,"fillMs":4709}
+2026-12-09T12:42:56.9254225Z round=395 arm=ts stamp t0=1796820171287 t1=1796820176924 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:42:56.9255297Z round=395 arm=ts jump {"cell":"F","firstShownMs":4052,"fillMs":3810}
+2026-12-09T12:43:02.9440657Z round=396 arm=ts stamp t0=1796820176925 t1=1796820182943 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:43:02.9441556Z round=396 arm=ts jump {"cell":"J1","firstShownMs":3993,"to":49,"jumpMs":672,"fillMs":4322}
+2026-12-09T12:43:09.4457532Z round=397 arm=ts stamp t0=1796820182943 t1=1796820189445 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:43:09.4458139Z round=397 arm=ts jump {"cell":"J3","firstShownMs":3957,"to":20,"jumpMs":1003,"fillMs":4767}
+2026-12-09T12:43:15.1377685Z round=398 arm=ts stamp t0=1796820189445 t1=1796820195137 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:43:15.1378204Z round=398 arm=ts jump {"cell":"F","firstShownMs":4051,"fillMs":3905}
+2026-12-09T12:43:21.1810390Z round=399 arm=ts stamp t0=1796820195137 t1=1796820201179 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:43:21.1811263Z round=399 arm=ts jump {"cell":"J1","firstShownMs":3944,"to":49,"jumpMs":631,"fillMs":4330}
+2026-12-09T12:43:27.8519947Z round=400 arm=ts stamp t0=1796820201179 t1=1796820207851 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:43:27.8520528Z round=400 arm=ts jump {"cell":"J3","firstShownMs":3972,"to":20,"jumpMs":1328,"fillMs":4947}
+2026-12-09T12:43:33.3556754Z round=401 arm=ts stamp t0=1796820207851 t1=1796820213355 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:43:33.3557570Z round=401 arm=ts jump {"cell":"F","firstShownMs":3923,"fillMs":3828}
+2026-12-09T12:43:39.3148822Z round=402 arm=ts stamp t0=1796820213355 t1=1796820219314 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:43:39.3149390Z round=402 arm=ts jump {"cell":"J1","firstShownMs":3943,"to":49,"jumpMs":613,"fillMs":4253}
+2026-12-09T12:43:45.8648877Z round=403 arm=ts stamp t0=1796820219314 t1=1796820225864 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:43:45.8649754Z round=403 arm=ts jump {"cell":"J3","firstShownMs":4008,"to":20,"jumpMs":1145,"fillMs":4812}
+2026-12-09T12:43:51.4272415Z round=404 arm=ts stamp t0=1796820225864 t1=1796820231426 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:43:51.4273231Z round=404 arm=ts jump {"cell":"F","firstShownMs":3997,"fillMs":3863}
+2026-12-09T12:43:57.5237073Z round=405 arm=ts stamp t0=1796820231427 t1=1796820237523 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:43:57.5237705Z round=405 arm=ts jump {"cell":"J1","firstShownMs":3936,"to":49,"jumpMs":816,"fillMs":4345}
+2026-12-09T12:44:04.2313333Z round=406 arm=ts stamp t0=1796820237523 t1=1796820244230 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:44:04.2313941Z round=406 arm=ts jump {"cell":"J3","firstShownMs":4007,"to":20,"jumpMs":975,"fillMs":4749}
+2026-12-09T12:44:09.8677066Z round=407 arm=ts stamp t0=1796820244231 t1=1796820249867 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:44:09.8677854Z round=407 arm=ts jump {"cell":"F","firstShownMs":3883,"fillMs":3835}
+2026-12-09T12:44:15.8748777Z round=408 arm=ts stamp t0=1796820249867 t1=1796820255874 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:44:15.8749653Z round=408 arm=ts jump {"cell":"J1","firstShownMs":4006,"to":49,"jumpMs":631,"fillMs":4321}
+2026-12-09T12:44:22.3427321Z round=409 arm=ts stamp t0=1796820255874 t1=1796820262342 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:44:22.3428203Z round=409 arm=ts jump {"cell":"J3","firstShownMs":3893,"to":20,"jumpMs":1224,"fillMs":4769}
+2026-12-09T12:44:27.8593729Z round=410 arm=ts stamp t0=1796820262342 t1=1796820267858 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:44:27.8594237Z round=410 arm=ts jump {"cell":"F","firstShownMs":3953,"fillMs":3839}
+2026-12-09T12:44:34.0334128Z round=411 arm=ts stamp t0=1796820267859 t1=1796820274032 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:44:34.0334714Z round=411 arm=ts jump {"cell":"J1","firstShownMs":3861,"to":49,"jumpMs":775,"fillMs":4409}
+2026-12-09T12:44:40.3599346Z round=412 arm=ts stamp t0=1796820274033 t1=1796820280359 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:44:40.3600247Z round=412 arm=ts jump {"cell":"J3","firstShownMs":3899,"to":20,"jumpMs":1037,"fillMs":4628}
+2026-12-09T12:44:47.9058054Z round=413 arm=ts stamp t0=1796820280359 t1=1796820287905 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:44:47.9058907Z round=413 arm=ts jump {"cell":"F","firstShownMs":5840,"fillMs":5597}
+2026-12-09T12:44:53.9698547Z round=414 arm=ts stamp t0=1796820287905 t1=1796820293969 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:44:53.9699163Z round=414 arm=ts jump {"cell":"J1","firstShownMs":4086,"to":49,"jumpMs":623,"fillMs":4366}
+2026-12-09T12:45:00.3785402Z round=415 arm=ts stamp t0=1796820293969 t1=1796820300378 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:45:00.3786389Z round=415 arm=ts jump {"cell":"J3","firstShownMs":3946,"to":20,"jumpMs":971,"fillMs":4709}
+2026-12-09T12:45:06.0941065Z round=416 arm=ts stamp t0=1796820300378 t1=1796820306093 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:45:06.0941830Z round=416 arm=ts jump {"cell":"F","firstShownMs":4321,"fillMs":3950}
+2026-12-09T12:45:12.1599058Z round=417 arm=ts stamp t0=1796820306093 t1=1796820312159 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:45:12.1599683Z round=417 arm=ts jump {"cell":"J1","firstShownMs":3904,"to":49,"jumpMs":866,"fillMs":4321}
+2026-12-09T12:45:18.6455975Z round=418 arm=ts stamp t0=1796820312159 t1=1796820318645 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:45:18.6457381Z round=418 arm=ts jump {"cell":"J3","firstShownMs":3948,"to":20,"jumpMs":966,"fillMs":4748}
+2026-12-09T12:45:24.0964457Z round=419 arm=ts stamp t0=1796820318645 t1=1796820324095 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:45:24.0964989Z round=419 arm=ts jump {"cell":"F","firstShownMs":3945,"fillMs":3728}
+2026-12-09T12:45:30.2652787Z round=420 arm=ts stamp t0=1796820324096 t1=1796820330264 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:45:30.2653371Z round=420 arm=ts jump {"cell":"J1","firstShownMs":3977,"to":49,"jumpMs":793,"fillMs":4431}
+2026-12-09T12:45:36.7907913Z round=421 arm=ts stamp t0=1796820330265 t1=1796820336790 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:45:36.7908500Z round=421 arm=ts jump {"cell":"J3","firstShownMs":3908,"to":20,"jumpMs":1124,"fillMs":4809}
+2026-12-09T12:45:42.2507126Z round=422 arm=ts stamp t0=1796820336790 t1=1796820342250 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:45:42.2507659Z round=422 arm=ts jump {"cell":"F","firstShownMs":3896,"fillMs":3764}
+2026-12-09T12:45:48.3252537Z round=423 arm=ts stamp t0=1796820342250 t1=1796820348324 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:45:48.3253130Z round=423 arm=ts jump {"cell":"J1","firstShownMs":3978,"to":49,"jumpMs":691,"fillMs":4371}
+2026-12-09T12:45:55.4053775Z round=424 arm=ts stamp t0=1796820348325 t1=1796820355404 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:45:55.4054365Z round=424 arm=ts jump {"cell":"J3","firstShownMs":4158,"to":20,"jumpMs":1382,"fillMs":5381}
+2026-12-09T12:46:00.8196750Z round=425 arm=ts stamp t0=1796820355405 t1=1796820360819 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:46:00.8197338Z round=425 arm=ts jump {"cell":"F","firstShownMs":3950,"fillMs":3731}
+2026-12-09T12:46:07.0854845Z round=426 arm=ts stamp t0=1796820360819 t1=1796820367085 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:46:07.0855688Z round=426 arm=ts jump {"cell":"J1","firstShownMs":3952,"to":49,"jumpMs":826,"fillMs":4461}
+2026-12-09T12:46:13.7211175Z round=427 arm=ts stamp t0=1796820367085 t1=1796820373720 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:46:19.1981617Z round=427 arm=ts jump {"cell":"J3","firstShownMs":4095,"to":20,"jumpMs":986,"fillMs":4742}
+2026-12-09T12:46:19.1982166Z round=428 arm=ts stamp t0=1796820373720 t1=1796820379197 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:46:19.1982613Z round=428 arm=ts jump {"cell":"F","firstShownMs":3974,"fillMs":3752}
+2026-12-09T12:46:25.0770011Z round=429 arm=ts stamp t0=1796820379197 t1=1796820385076 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:46:25.0770879Z round=429 arm=ts jump {"cell":"J1","firstShownMs":3964,"to":49,"jumpMs":611,"fillMs":4168}
+2026-12-09T12:46:31.3982016Z round=430 arm=ts stamp t0=1796820385076 t1=1796820391397 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:46:31.3982880Z round=430 arm=ts jump {"cell":"J3","firstShownMs":3754,"to":20,"jumpMs":942,"fillMs":4627}
+2026-12-09T12:46:36.7702959Z round=431 arm=ts stamp t0=1796820391397 t1=1796820396769 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:46:36.7703474Z round=431 arm=ts jump {"cell":"F","firstShownMs":3917,"fillMs":3674}
+2026-12-09T12:46:43.0986775Z round=432 arm=ts stamp t0=1796820396770 t1=1796820403098 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:46:43.0987653Z round=432 arm=ts jump {"cell":"J1","firstShownMs":3962,"to":49,"jumpMs":951,"fillMs":4572}
+2026-12-09T12:46:49.5840686Z round=433 arm=ts stamp t0=1796820403098 t1=1796820409583 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:46:49.5841526Z round=433 arm=ts jump {"cell":"J3","firstShownMs":3963,"to":20,"jumpMs":988,"fillMs":4755}
+2026-12-09T12:46:55.0777389Z round=434 arm=ts stamp t0=1796820409583 t1=1796820415077 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:46:55.0777917Z round=434 arm=ts jump {"cell":"F","firstShownMs":3958,"fillMs":3810}
+2026-12-09T12:47:01.0216676Z round=435 arm=ts stamp t0=1796820415077 t1=1796820421021 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:47:01.0217265Z round=435 arm=ts jump {"cell":"J1","firstShownMs":3837,"to":49,"jumpMs":712,"fillMs":4240}
+2026-12-09T12:47:07.3709674Z round=436 arm=ts stamp t0=1796820421021 t1=1796820427370 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:47:07.3710927Z round=436 arm=ts jump {"cell":"J3","firstShownMs":3938,"to":20,"jumpMs":843,"fillMs":4653}
+2026-12-09T12:47:13.6406041Z round=437 arm=ts stamp t0=1796820427370 t1=1796820433640 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:47:13.6406780Z round=437 arm=ts jump {"cell":"F","firstShownMs":4386,"fillMs":4575}
+2026-12-09T12:47:19.6490067Z round=438 arm=ts stamp t0=1796820433640 t1=1796820439648 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:47:19.6491093Z round=438 arm=ts jump {"cell":"J1","firstShownMs":3933,"to":49,"jumpMs":731,"fillMs":4296}
+2026-12-09T12:47:26.1994224Z round=439 arm=ts stamp t0=1796820439648 t1=1796820446198 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:47:26.1994863Z round=439 arm=ts jump {"cell":"J3","firstShownMs":3965,"to":20,"jumpMs":1073,"fillMs":4852}
+2026-12-09T12:47:31.6441868Z round=440 arm=ts stamp t0=1796820446199 t1=1796820451643 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:47:31.6442625Z round=440 arm=ts jump {"cell":"F","firstShownMs":3897,"fillMs":3758}
+2026-12-09T12:47:37.5866058Z round=441 arm=ts stamp t0=1796820451643 t1=1796820457586 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:47:37.5866831Z round=441 arm=ts jump {"cell":"J1","firstShownMs":3899,"to":49,"jumpMs":687,"fillMs":4257}
+2026-12-09T12:47:44.0227544Z round=442 arm=ts stamp t0=1796820457586 t1=1796820464022 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:47:44.0228194Z round=442 arm=ts jump {"cell":"J3","firstShownMs":3896,"to":20,"jumpMs":893,"fillMs":4749}
+2026-12-09T12:47:49.5830308Z round=443 arm=ts stamp t0=1796820464022 t1=1796820469582 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:47:49.5830876Z round=443 arm=ts jump {"cell":"F","firstShownMs":4019,"fillMs":3743}
+2026-12-09T12:47:55.6194324Z round=444 arm=ts stamp t0=1796820469582 t1=1796820475618 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:47:55.6195188Z round=444 arm=ts jump {"cell":"J1","firstShownMs":3896,"to":49,"jumpMs":767,"fillMs":4330}
+2026-12-09T12:48:02.0281991Z round=445 arm=ts stamp t0=1796820475619 t1=1796820482027 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:48:02.0282605Z round=445 arm=ts jump {"cell":"J3","firstShownMs":3914,"to":20,"jumpMs":1015,"fillMs":4725}
+2026-12-09T12:48:07.4468630Z round=446 arm=ts stamp t0=1796820482027 t1=1796820487446 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:48:07.4469187Z round=446 arm=ts jump {"cell":"F","firstShownMs":3927,"fillMs":3669}
+2026-12-09T12:48:13.4385589Z round=447 arm=ts stamp t0=1796820487446 t1=1796820493438 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:48:13.4386397Z round=447 arm=ts jump {"cell":"J1","firstShownMs":3936,"to":49,"jumpMs":719,"fillMs":4274}
+2026-12-09T12:48:19.7909282Z round=448 arm=ts stamp t0=1796820493438 t1=1796820499790 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:48:19.7909865Z round=448 arm=ts jump {"cell":"J3","firstShownMs":3911,"to":20,"jumpMs":1018,"fillMs":4640}
+2026-12-09T12:48:25.2336859Z round=449 arm=ts stamp t0=1796820499790 t1=1796820505233 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:48:25.2337627Z round=449 arm=ts jump {"cell":"F","firstShownMs":3963,"fillMs":3723}
+2026-12-09T12:48:31.7496638Z round=450 arm=ts stamp t0=1796820505233 t1=1796820511749 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:48:31.7498048Z round=450 arm=ts jump {"cell":"J1","firstShownMs":4115,"to":49,"jumpMs":908,"fillMs":4621}
+2026-12-09T12:48:38.1690684Z round=451 arm=ts stamp t0=1796820511749 t1=1796820518168 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:48:38.1691274Z round=451 arm=ts jump {"cell":"J3","firstShownMs":3989,"to":20,"jumpMs":978,"fillMs":4696}
+2026-12-09T12:48:43.7207016Z round=452 arm=ts stamp t0=1796820518168 t1=1796820523720 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:48:43.7207818Z round=452 arm=ts jump {"cell":"F","firstShownMs":3938,"fillMs":3826}
+2026-12-09T12:48:49.7894549Z round=453 arm=ts stamp t0=1796820523720 t1=1796820529788 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:48:49.7895424Z round=453 arm=ts jump {"cell":"J1","firstShownMs":3914,"to":49,"jumpMs":894,"fillMs":4325}
+2026-12-09T12:48:56.4491490Z round=454 arm=ts stamp t0=1796820529789 t1=1796820536448 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:48:56.4492386Z round=454 arm=ts jump {"cell":"J3","firstShownMs":4021,"to":20,"jumpMs":1048,"fillMs":4639}
+2026-12-09T12:49:01.9105825Z round=455 arm=ts stamp t0=1796820536448 t1=1796820541910 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:49:01.9107095Z round=455 arm=ts jump {"cell":"F","firstShownMs":3908,"fillMs":3757}
+2026-12-09T12:49:07.9376654Z round=456 arm=ts stamp t0=1796820541910 t1=1796820547937 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:49:07.9377537Z round=456 arm=ts jump {"cell":"J1","firstShownMs":3901,"to":49,"jumpMs":723,"fillMs":4276}
+2026-12-09T12:49:14.4626400Z round=457 arm=ts stamp t0=1796820547937 t1=1796820554462 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:49:14.4627299Z round=457 arm=ts jump {"cell":"J3","firstShownMs":3971,"to":20,"jumpMs":1038,"fillMs":4803}
+2026-12-09T12:49:20.2725849Z round=458 arm=ts stamp t0=1796820554462 t1=1796820560272 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:49:20.2726777Z round=458 arm=ts jump {"cell":"F","firstShownMs":3983,"fillMs":3793}
+2026-12-09T12:49:26.3277614Z round=459 arm=ts stamp t0=1796820560272 t1=1796820566327 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:49:26.3278342Z round=459 arm=ts jump {"cell":"J1","firstShownMs":4026,"to":49,"jumpMs":642,"fillMs":4304}
+2026-12-09T12:49:32.8833340Z round=460 arm=ts stamp t0=1796820566327 t1=1796820572882 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:49:32.8833926Z round=460 arm=ts jump {"cell":"J3","firstShownMs":3967,"to":20,"jumpMs":1154,"fillMs":4835}
+2026-12-09T12:49:38.3363957Z round=461 arm=ts stamp t0=1796820572883 t1=1796820578335 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:49:38.3364480Z round=461 arm=ts jump {"cell":"F","firstShownMs":3927,"fillMs":3739}
+2026-12-09T12:49:44.2707106Z round=462 arm=ts stamp t0=1796820578336 t1=1796820584270 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:49:44.2707691Z round=462 arm=ts jump {"cell":"J1","firstShownMs":4014,"to":49,"jumpMs":606,"fillMs":4234}
+2026-12-09T12:49:50.7314419Z round=463 arm=ts stamp t0=1796820584270 t1=1796820590730 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:49:50.7315301Z round=463 arm=ts jump {"cell":"J3","firstShownMs":3936,"to":20,"jumpMs":996,"fillMs":4735}
+2026-12-09T12:49:56.3701202Z round=464 arm=ts stamp t0=1796820590731 t1=1796820596369 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:49:56.3701974Z round=464 arm=ts jump {"cell":"F","firstShownMs":3973,"fillMs":3863}
+2026-12-09T12:50:02.3988968Z round=465 arm=ts stamp t0=1796820596369 t1=1796820602398 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:50:02.3989578Z round=465 arm=ts jump {"cell":"J1","firstShownMs":3943,"to":49,"jumpMs":629,"fillMs":4319}
+2026-12-09T12:50:08.9297718Z round=466 arm=ts stamp t0=1796820602398 t1=1796820608929 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:50:08.9298455Z round=466 arm=ts jump {"cell":"J3","firstShownMs":4098,"to":20,"jumpMs":1018,"fillMs":4843}
+2026-12-09T12:50:14.5018890Z round=467 arm=ts stamp t0=1796820608929 t1=1796820614501 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:50:14.5019428Z round=467 arm=ts jump {"cell":"F","firstShownMs":3947,"fillMs":3886}
+2026-12-09T12:50:20.3982642Z round=468 arm=ts stamp t0=1796820614501 t1=1796820620397 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:50:20.3983608Z round=468 arm=ts jump {"cell":"J1","firstShownMs":3777,"to":49,"jumpMs":631,"fillMs":4187}
+2026-12-09T12:50:26.7342176Z round=469 arm=ts stamp t0=1796820620398 t1=1796820626733 rcvbuf_errors=0 0 exit=0
+2026-12-09T12:50:26.7343259Z round=469 arm=ts jump {"cell":"J3","firstShownMs":3937,"to":20,"jumpMs":1030,"fillMs":4636}
+2026-12-09T12:50:26.7343952Z net-check: 1 of 470 checks failed
