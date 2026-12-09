@@ -1,6 +1,7 @@
 # A leaner queue: what a worker's firing reads, and how to read less
 
-A proposal (QUEUE-LEAN, 2026-12-08). Nothing in the workers, their prompts or the procedure is changed by it.
+A proposal (QUEUE-LEAN, 2026-12-08; its script corrected 2026-12-09 by QUEUE-LEAN-FIX after the review's two blockers).
+Nothing in the workers, their prompts or the procedure is changed by it.
 
 ## What a firing reads today
 
@@ -20,7 +21,7 @@ Measured at `origin/claude/work-ledger` `107c1d096`, 2026-12-08 23:30 UTC (`wc -
 | `docs/queue-2026-11-30.md` | 556 162 | 5 503 | whole |
 | &nbsp;&nbsp;its rules and 27 amendments | 47 216 | | |
 | &nbsp;&nbsp;its rows table (571 rows) | 104 050 | | |
-| &nbsp;&nbsp;its briefs (503 sections) | 404 896 | | |
+| &nbsp;&nbsp;its briefs (502 `###` sections; *corrected 12-09*: read 503) | 404 896 | | |
 | `docs/queue-2026-12-05.md` (99 rows) | 56 291 | 499 | whole, when the first has nothing due (today) |
 | `docs/queue-2026-11-24.md` | 90 136 | 897 | two sections, 3 335 bytes |
 | status files of the 670 rows (653 exist) | 2 794 890 | | the `state` and `heartbeat` lines suffice |
@@ -52,18 +53,27 @@ author, no work lost. They compose; the order is the recommended one.
 
 ### 1. A due-rows script run first, ending an idle firing at once
 
-A script on `claude/work-ledger` (sketch: `docs/queue/due.py`, 32 lines, below) reads the open queue files listed in
-`coordination.md` §Queue files and the status files, and prints only the rows a worker could take: no status file,
-or `started` with a heartbeat an hour old (stalled), skipping held, local and the owner's. The prompt's first step
-runs it; **an empty list ends the firing with "nothing due" before anything else is read**. A non-empty list is read
-with the rows' needs, and the worker opens only the briefs and amendments it needs.
+A script on `claude/work-ledger` (sketch: `docs/queue/due.py`, 53 lines, below) reads the queue files listed in
+`coordination.md` §Queue files that have not closed and the status files, and prints only the rows a worker could take:
+no status file, `started` with a heartbeat an hour old (stalled) or one it cannot read (listed as stalled, never
+dropped), and `check` for a status file it cannot parse; it skips held, local and the owner's. The prompt's first step
+runs it:
 
-* **Removes**: on an idle firing, every read but `git fetch` and the script (output today: 1 334 bytes, 13 lines, 2.0 s,
-  measured). On a working firing, the table scan.
+* **exit 0 and an empty list** ends the firing with "nothing due" before anything else is read;
+* **exit 0 and a list** is read with the rows' needs, and the worker opens only the briefs and amendments it needs;
+* **any other exit** (a `check` row, a file it could not read, a crash) means the worker reads the queue files as
+  today. The script fails open: it can save a read, never cause a row to be missed.
+
+* **Removes**: on an idle firing, every read but `git fetch` and the script (output 2 224 bytes, 18 lines, 2.1 s,
+  measured at `c93576f3e`, 2026-12-09 00:58 UTC; the page first read 1 334 bytes, 13 lines at 12-08 23:30). On a
+  working firing, the table scan.
 * **Risks**: the script parses marks written in prose (`**held**`, `**local**`, "the owner's"); a new spelling slips
-  through. It does not judge needs, the 20-minute rule, or an amendment's reorder: those stay the worker's.
-* **The check that proves nothing is lost**: replay. At the parent of every claim commit since 12-06, the script must
-  list the row that was then claimed. Run for this proposal: see §Replay. Kept as a standing check, the coordination
+  through. A status file's new spelling of a heartbeat lists the row as stalled, and one without a `state:` line exits
+  non-zero, so both cost a full read, not a missed row (the mutants in §Replay). It does not judge needs, the 20-minute
+  rule, or an amendment's reorder: those stay the worker's.
+* **The check that proves nothing is lost**: replay. At the parent of every claim commit and every stall resume
+  since 12-06, the script must list the row that was then taken; and each mutant of §Replay must be listed or exit
+  non-zero. Run for this proposal: see §Replay. Kept as a standing check, the coordination
   check reruns it on the day's claims.
 * **Pair it with one rule**: an amendment that reorders rows moves them in the table in the same commit, so the table
   order is the only order (the coordination check already may "move a row up the table").
@@ -110,11 +120,34 @@ four workers.
 
 Measured 2026-12-08 23:31 to 23:36 UTC, this session. For each of the **265 claim commits** on
 `claude/work-ledger` from 2026-12-06 01:40 to 2026-12-08 23:26 UTC (commits whose message is `<ROW>: claim`), the
-script below ran at the claim's parent with the claim's commit time as "now".
+script ran at the claim's parent with the claim's commit time as "now".
 
 * **265 of 265 claimed rows were in the list** (recall 100 %; no miss).
-* The list held 3 to 66 rows, median 19; the claimed row was its **first entry 24 times**. The list is the candidates,
-  not the pick: needs, the 20-minute rule and Amendment 27's order still chose the row, as they must.
+* The list held 4 to 68 rows, median 21; the claimed row was its **first entry 16 times**. *Corrected 12-09*: this
+  page first read 3 to 66, median 19, and 24 times; the review and QUEUE-LEAN-FIX each re-ran the replay and got 4 to
+  68, 21 and 16; the first figures' cause is not found. The list is the candidates, not the pick: needs, the 20-minute
+  rule and Amendment 27's order still chose the row, as they must.
+
+**Rerun 2026-12-09, after the review's blockers** (QUEUE-LEAN-FIX, 00:49 to 00:58 UTC, measured; raw rows in
+[`docs/queue/QUEUE-LEAN-FIX/`](../queue/QUEUE-LEAN-FIX/), the loop as `replay.sh` there). The script before the fix
+("old") and after ("fixed"), each run alone:
+
+| check | old | fixed |
+| --- | --- | --- |
+| 265 claims, 12-06 00:00 to 12-08 23:27 | 265 listed | 265 listed; every list identical to old's |
+| 4 stall resumes (`<ROW>: resumed (stall…`), 12-08 14:36 to 15:36 | 4 listed, stalled | 4 listed, stalled |
+| mutant: WS-NGINX-443 `started`, heartbeat `2026-12-09T00:30Z`, at 03:00 (review B1) | **not listed** | listed, stalled |
+| the same, heartbeat `2026-12-09 00:30 UTC` | listed, stalled | listed, stalled |
+| mutant: WS-NGINX-443 with no `state:` line (review B2) | **crash, exit 1, empty output** | listed as `check`, exit 1 |
+| mutant: WS-NGINX-443 `started`, no heartbeat line | **not listed** | listed, stalled |
+| at 2026-12-10 12:00, ledger `9c13d8d33`, both files closed (review M1) | 5 rows | 0 rows |
+| ledger `19dd42106` (the 12-09 queue file listed, which has no `## Briefs`), at 12-09 01:00 | **crash, exit 1, empty output** | 18 rows, exit 0 |
+| the same at 12-10 12:00 | **crash** | 8 rows, of the 12-09 file only |
+
+The last two rows are a third failure of the same kind, found by this rerun: the page's script cut §Rows at
+`## Briefs`, which the 12-09 queue file does not have; it crashed at every revision from the commit that listed that file. The fixed script
+reads §Rows to the next `## ` heading. The mutants were committed on a detached scratch worktree at `9c13d8d33` (the
+review's revision), never pushed.
 
 **Scope and limits.** Claims since 12-06 only, the two queue files of that span, and only claims committed with that
 message form; the script was written after the history it is checked on (not pre-registered); recall is the only
@@ -126,43 +159,67 @@ git log origin/claude/work-ledger --since="2026-12-06 00:00" --format='%H|%cd|%s
   --date=format-local:'%Y-%m-%d %H:%M' | grep -E '\|[A-Z0-9-]+: claim' > claims.txt   # TZ=UTC
 while IFS='|' read h d s; do r=${s%%:*}; python3 due.py "$h^" "$d" | grep -q " $r |" \
   && echo "OK $d $r" || echo "MISS $d $r"; done < claims.txt
+# the stall resumes the same way, from: grep -E '\|[A-Z0-9-]+: resumed \(stall'
 ```
 
 ## The script (sketch, not committed as a tool)
 
+As corrected 2026-12-09 (QUEUE-LEAN-FIX). The first sketch, 32 lines, is in this file's history at `9c13d8d33`.
+
 ```python
 #!/usr/bin/env python3
-"""List the queue rows a worker could take at a ledger revision: not done, not blocked, not held/local/owner's."""
+"""List the queue rows a worker could take at a ledger revision; exit 1 when anything could not be read."""
 import re, subprocess, sys
 from datetime import datetime, timezone
 rev = sys.argv[1] if len(sys.argv) > 1 else "origin/claude/work-ledger"
 now = datetime.strptime(sys.argv[2], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc) if len(sys.argv) > 2 else datetime.now(timezone.utc)
+STAMP = r"(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)"  # both forms in use: `2026-12-09 00:30 UTC` and `2026-12-09T00:30Z`
 def show(p):
     r = subprocess.run(["git", "show", f"{rev}:{p}"], capture_output=True, text=True)
     return r.stdout if r.returncode == 0 else None
-coord = show("docs/lines/coordination.md")
-qs = re.findall(r"`(docs/queue-\d{4}-\d{2}-\d{2}\.md)`, closes", coord.split("## Queue files")[1].split("\n## ")[0])
-out = []
-for q in qs:
-    t = show(q)
-    rows = t[t.index("## Rows"):t.index("## Briefs")]
+def stamp(day, hm):
+    return datetime.strptime(f"{day} {hm}", "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+def state(name):
+    s = show(f"docs/queue/{name}.md")
+    if s is None:
+        return "none"
+    st, hb = re.search(r"^state: *(\w+)", s, re.M | re.I), re.search(r"^heartbeat: *" + STAMP, s, re.M)
+    if not st:
+        raise ValueError("no state line")
+    if st.group(1).lower() != "started":
+        return st.group(1).lower()
+    if not hb:
+        return "stalled"  # a heartbeat it cannot read lists the row, never drops it
+    return "stalled" if (now - stamp(*hb.groups())).total_seconds() >= 3600 else "running"
+out, failed = [], False
+try:
+    listing = show("docs/lines/coordination.md").split("## Queue files")[1].split("\n## ")[0]
+    queues = [(m.group(1), stamp(m.group(2), m.group(3)))
+              for m in re.finditer(r"`(docs/queue-[\d-]+\.md)`, closes " + STAMP, listing)]
+    assert queues, "no queue file listed"
+except Exception as e:
+    print(f"check    docs/lines/coordination.md §Queue files: {e!r}")
+    sys.exit(1)
+for q, closes in queues:
+    if now > closes:
+        continue
+    try:
+        rows = show(q).split("\n## Rows")[1].split("\n## ")[0]
+    except Exception as e:
+        out.append(f"{q[11:21]} check    {q}: {e!r}"); failed = True; continue
     for line in rows.splitlines():
         m = re.match(r"\| ([A-Z][A-Z0-9-]+)(.*?)\|", line)
-        if not m or m.group(1) in ("row",):
+        if not m or m.group(1) == "row" or re.search(r"\*\*(held|local)\b|the owner's\)", m.group(2)):
             continue
-        name, marks = m.group(1), m.group(2)
-        if re.search(r"\*\*(held|local)\b|the owner's\)", marks):
-            continue
-        s = show(f"docs/queue/{name}.md")
-        state = re.search(r"^state: *(\w+)", s, re.M).group(1) if s else "none"
-        hb = re.search(r"^heartbeat: *(\d{4}-\d\d-\d\d \d\d:\d\d)", s or "", re.M)
-        if state == "started" and hb:
-            age = (now - datetime.strptime(hb.group(1), "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)).total_seconds() / 60
-            state = "stalled" if age >= 60 else "running"
-        if state in ("none", "stalled", "running", "due"):
+        try:
+            s = state(m.group(1))
+        except Exception:
+            s, failed = "check", True
+        if s in ("none", "stalled", "running", "check"):
             cells = [c.strip() for c in line.split("|")[2:6]]
-            out.append(f"{q[11:21]} {state:8} {name} | not before {cells[0]} | needs {cells[1][:160]} | latest {cells[3]}")
+            out.append(f"{q[11:21]} {s:8} {m.group(1)} | not before {cells[0]} | needs {cells[1][:160]} | latest {cells[3]}")
 print("\n".join(out))
+sys.exit(1 if failed else 0)
 ```
 
 ## For the owner
@@ -178,3 +235,10 @@ it would start with only the unfinished rows and keep each brief in its own file
 brief instead of five hundred. Rewriting the amendments onto one page is the riskiest step, because it restates your
 words, so it waits for a review. One rule found on the way: when an amendment reorders rows, move them in the table
 in the same commit; today the table puts a row first that Amendment 27 puts last.
+
+*Added 12-09*: the review found that the first script could lose a row a worker had abandoned, when that row's
+time stamp was written in the other date form some sessions use, or when its file was malformed: it would then have
+told every worker "nothing due". It also stopped working the moment the newest queue file opened, because that file
+is laid out a little differently. All three are fixed: the script now reads both date forms, lists any row it is
+unsure of rather than dropping it, and when anything at all goes wrong it says so, and the worker falls back to
+reading everything as today. Rechecked on the same 265 claims and the four resumed rows: none missed.
