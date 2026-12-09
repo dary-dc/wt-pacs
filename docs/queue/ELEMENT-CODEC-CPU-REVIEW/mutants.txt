@@ -1,0 +1,8 @@
+ELEMENT-CODEC-CPU-REVIEW, 2026-12-09 22:2x UTC: lab/devices/hwclip.py CODEC replaced, `python3 hwclip_test.py` in lab/devices, at 0c63e4350
+media\.(?:sw|hw)?codec|media\.c2|codec2      (the tip)            every claim holds
+media\.(?:sw)?codec|media\.c2|codec2         (the old pattern)    FAIL codec_claims: 204 media.hwcodec missing
+media\.(?:hw)?codec|media\.c2|codec2         (sw dropped)         FAIL codec_claims: 201 media.swcodec missing
+media\.(?:sw|hw)?codec|codec2                (media.c2 dropped)   FAIL codec_claims: 202, 203 missing
+media\.(?:sw|hw)?codec|media\.c2|codec2|chrome (over-match)       FAIL codec_claims: Chrome's processes read as codec
+media\.(?:sw|hw)codec|media\.c2|codec2       (plain media.codec dropped)  SURVIVES: no fixture named media.codec
+media\.(?:sw|hw)?codec|media\.c2             (codec2 dropped)     SURVIVES: no fixture matched by codec2 alone
