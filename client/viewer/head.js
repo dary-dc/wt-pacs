@@ -3,12 +3,11 @@
 {
   const q = new URLSearchParams(location.search);
   const asked = ["opts", "wt", "hash", "metadata", "post", "origin", "busy", "cine", "check", "deadline", "mutate", "trace", "settle", "after"].filter((k) => q.has(k));
-  // `?series=<id>`, one of several series on this host, else the one it serves: client/README.md §The viewer, *Several series*.
+  // `?series=<id>`, one of the series this host serves: client/README.md §The viewer, *Several series*.
   const id = q.get("series");
-  const named = id === null || /^[\w-]+$/.test(id);
-  globalThis.viewerSeries = id === null ? { metadata: "/series/metadata", transport: "/wt/dev-transport.json" }
-    : { metadata: `/series/${id}/metadata`, transport: `/wt/${id}/dev-transport.json` };
-  globalThis.viewerLab = !named ? Promise.reject(new Error(`refused: series ${JSON.stringify(id)} — one name of letters, digits, _ and -`))
+  globalThis.viewerSeries = { metadata: `/series/${id}/metadata`, transport: `/wt/${id}/dev-transport.json` };
+  globalThis.viewerLab = id === null ? Promise.reject(new Error("refused: no ?series= — open one from the list at /"))
+    : !/^[\w-]+$/.test(id) ? Promise.reject(new Error(`refused: series ${JSON.stringify(id)} — one name of letters, digits, _ and -`))
     : !asked.length ? Promise.resolve({ opts: {} }) : import("/lab/viewer/levers.js").then((m) => m.levers(q), () => {
       throw new Error(`refused: ?${asked.join(", ?")} — lab parameters, which this host does not honour`);
     });

@@ -34,8 +34,7 @@ document.body.classList.toggle("tap", tapMode);
 // Seen whenever the strip is, not only with the panel: over the strip, out of the bar.
 const countsEl = document.getElementById("counts");
 if (tapMode) document.body.append(countsEl);
-// Only a host of several series opens one by `?series=`, and its `/` is their list.
-document.getElementById("list").hidden = !q.has("series");
+// The host's `/` is its list of series.
 document.getElementById("list").href = withExtras("/", q);
 // Beside the metadata, not after it, since the downloader's start carries the decoder: client/README.md §The viewer, *Opening*.
 const builds = { dav1d: built("dav1d"), openjph: built("openjph") };
