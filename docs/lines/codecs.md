@@ -30,6 +30,9 @@ measured, and every result names its fixtures.
   one blocker fixed in place (E's `MediaSource` now made at the connect, inside measure 1, §6); before cell S2 counts, its reader
   splits E's first visits from revisits (a revisit is a paint from the store). Owed: the phone's cells (measures 4 and 5, cell T,
   the protocol's mutants before their cells count). It enters the release only if the comparison says so and the owner agrees.
+  **The phone's cell written** 2026-12-09 (US-ELEMENT-PHONE-CELL, same branch): P2 and S2 on the phone over DevTools, the two P2
+  mutants planted by the harness and caught by the reader in its dry run; its commands and time in `lab/element/paths/README.md`
+  §The phone. Owed: its review, then the card, then the sitting; S2's mutant, cell T, measures 4 and 5 not built.
 * **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
   [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
   paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no

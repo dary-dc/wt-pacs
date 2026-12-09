@@ -206,6 +206,13 @@ its `sourceopen` and init segment fell outside measure 1, where the protocol put
 **measured**), inside one P here; the phone's cost is not known. E's back steps at one P are paints of slices the forward steps left
 in the store, not seeks: the review's status file.
 
+**The phone's harness** (2026-12-09, `lab/element/paths/README.md` §The phone): cells P2 and S2 run on the phone's Chrome through
+DevTools, a fresh Chrome a run, the series over the Wi-Fi, the device log naming each row's AV1 decoder. Protocol C's two P2 mutants
+are planted by the harness, never in the product, and the reader must catch each before the cell counts. **Measured** (headless
+Chromium launched and over DevTools, this host, the synthetic ramp, one round a variant): the slow paint cost our loops 2–3 26 points
+of frames on time (73.9 % against 97.8–100 % clean), frame 7 dropped was absent from every loop of the element's, and the clean rows
+read as neither. A function check of the harness: nothing about a phone. Still owed: S2's mutant, cell T, measures 4 and 5.
+
 ## 7. The demo's third arm, `?play=element-seek` (2026-12-09)
 
 Built for showing the owner's team the difference between three arms on one clip (`lab/element/paths/README.md` §The demo),
