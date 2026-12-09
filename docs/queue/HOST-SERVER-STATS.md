@@ -2,7 +2,7 @@
 
 state: started
 started: 2026-12-09 03:37 UTC
-heartbeat: 2026-12-09 04:31 UTC
+heartbeat: 2026-12-09 04:52 UTC
 by: dz2pYvAu
 outputs: claude/host-server-stats badd75039 (d8c177f07 code and tests, badd75039 docs) (from claude/release-v0 1eb506963)
 ## Resume
@@ -27,4 +27,7 @@ if stalled, rerun both from the branch). Next: result, line doc, done.
 2026-12-09 04:31 UTC: server/scripts/check_telemetry_absent.sh OK on the branch. The gate stopped at its prerequisites (a fresh
 worktree has no WASM client): running README §Prerequisites (wasm target, wasm-pack 0.15.0, fetch_openjph, fetch_xxh3,
 client/transport/wasm/build.sh, cargo-audit 0.23.0), then `scripts/gate.sh --quick` again. If stalled: those commands, then the gate.
+2026-12-09 04:52 UTC: prerequisites built; the gate's second run stopped at `ingest/coded-frames/merge_test.py` (no `xxhash`
+in this container, an environment gap, not the diff); `pip install --require-hashes -r ingest/requirements.txt`; third run of
+`scripts/gate.sh --quick` running.
 ## Result
