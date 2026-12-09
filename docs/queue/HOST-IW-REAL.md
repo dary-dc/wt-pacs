@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-09 09:16 UTC
-heartbeat: 2026-12-09 09:18 UTC
+heartbeat: 2026-12-09 09:22 UTC
 by: vLLDV2og
 outputs: (none yet)
 ## Resume
@@ -36,3 +36,17 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and its M1 corre
 * **Bounds named in the result**: the host's ceiling (about 53 Mbit/s each way, outside both kernels, HOST-CEILING), the
   runner's (4 vCPU, SwiftShader, software decode, `rmem_max` 1 MiB, about the path's BDP: a run whose B checks show
   `RcvbufErrors` rising is called client-bound), one region a run. Never claims: a cellular loaded RTT, a phone's handshake.
+
+### Protocol amended (2026-12-09 09:22 UTC, before any measured row; probes only)
+
+* Probe 1 (net-check run 48269472138, us-east-1, TCP RTT 113 ms): the viewer's check on `dbts_b1-q8-g8` fails by its own
+  terms (16 of 50 frames, 0 exact, `av1-webcodecs`): the host's `host` deploy runs no exact server (HOST-TOOLS-GATHER's
+  path-stats: "exact not running"), so the view series has no exact frame here, and the check's 50-frame window ends early.
+* Probe 2 (run 48269778827, a westus-class runner, TCP RTT 195 ms): `lab/net-client/jump.mjs --cell F` on it: 2 of 2 OK,
+  firstShownMs 4 303 and 4 205, fillMs 4 014 and 3 966, about 6-7 s a check.
+* **So both runs use `jump.mjs`'s cell F** (one instrument for both series): readings `firstShownMs` (frame 0 shown, page
+  clock from navigation) and `fillMs`. For `usb_cine` (lossless HTJ2K) frame 0 shown is the first exact picture; for
+  `dbts_b1-q8-g8` it is the view's first picture, **not exact** (no pair deployed): the rule's "first exact picture" reads as
+  "first picture" for run D, a narrowing said here before its rows. Cell F checks no pixels; usb_cine's exactness on this host
+  stands on HOST-T7-PUBLISH's 54 of 54. On probe 2, frame 0 shows after the fill's end (the runner's software AV1 decode), so
+  run D's first picture may be client-bound; the result says so if B and A tie there for that reason.
