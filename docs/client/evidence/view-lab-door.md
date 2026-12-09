@@ -28,7 +28,7 @@ calls none of the moved or deleted names).
 **The gate** (`scripts/gate.sh` whole, docker rebuild included, `PYTHON` the ingest's venv): **OK** on `a3907b5fb`, on `825e589f9`
 and on the tip `a9db55f38`, each with the same six skips; on each, the contract 244/244 across three clients and the race, the viewer
 check whole on Chromium over TS and WASM, the perf counts 9 as in their baseline. Recaps: [`raw/view-lab-door/`](raw/view-lab-door/).
-The base was not re-gated here: its gate was green when `claude/release-v0` was gathered (HOST-TOOLS-GATHER).
+The base was not re-gated here: the gather that made it ran the whole gate green on `621caeaa5`, which differs from `5ae01d87e` in two line documents only (`claude/work-ledger:docs/queue/HOST-TOOLS-GATHER/gate-621caeaa5.txt`).
 
 **The door's own test** (`view.test.mjs`, *the lab door carries the lab's calls only*): four kinds forwarded with their arguments,
 `close`, and five refused without reaching the worker (`metrics`, `strip`, `valueAt`, `connect`, an unknown name). Four mutants of

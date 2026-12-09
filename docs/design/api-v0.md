@@ -100,6 +100,9 @@ them fails the gate's behaviour check (`view.check is not a function`) (measured
   the lab-hooks page names it, not tried. Not recommended: the check would then judge a view the product does not run.
 
 **Recommendation: V1 now, V2 by a probe** (the door built, the gate whole, the viewer check green, mutants on the door).
+**Probed 2026-12-09** (`claude/api-v0-d2`, [`../client/evidence/view-lab-door.md`](../client/evidence/view-lab-door.md)): V2 built
+with `tick` and `valueAt` out; the gate whole green after each commit, the viewer check through the door, four mutants on the door
+killed, the lab's `ledger` and `cine` run by hand as before (measured). The decision stays the owner's.
 
 ## 5 · D3, the configuration
 
