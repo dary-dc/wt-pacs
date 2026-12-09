@@ -445,3 +445,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * Due, unclaimed: API-V0-GATHER-EARLY, SINGLE-SERIES-PROBE, API-V0-CANDIDATES (latest 12-10 08:00 to 12:00).
 * At risk: HOST-OUTAGE `blocked` since 10:55: the egress helper (`docs/design/lab-host.md` §10) is not installed on the host, a coordinator's one-time change; HOST-ASK-QUEUE's and HOST-CC-POLICER's link-profile forms need it too (latest 12-11 15:00-16:00). Three host rows queue behind one lock. QUEUE-LEAN `blocked` for the owner. The two older queue files close 12-09 23:59.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-09 13:55 UTC
+* Done since 11:55: HOST-IW-REAL, its review (B1), HOST-IW-REAL-FIX and its review (B1 closed, default not moved: the owner's); HOST-ASK-QUEUE (P kept, provisional: form L not run) and its review (no blocker); API-V0-D3-CONFIG and its review (no blocker); API-V0-D2-PROBE; SINGLE-SERIES-PROBE; API-V0-CANDIDATES (draft PR 513 into the release); API-V0-GATHER-EARLY (five branches into `claude/release-v0`, now `d5ec80742`; the decoders' rebuild refused by Docker Hub, bytes unchanged).
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any. PR 509 waits for the owner's word; new PR 513 only.
+* Ready for API-V0-GATHER (12-10 08:00): `claude/api-v0-d3` `584924c02` (reviewed, carries D1, already in); `claude/api-v0-candidates` once its review closes. For the owner: the probes `claude/api-v0-d2`, `claude/single-series-probe` once reviewed; `claude/host-iw-real`, `claude/host-ask-queue` reviewed, no gather queued for them.
+* Running: HOST-CC-POLICER (holds HOST-LOCK, heartbeat 13:38), API-V0-D2-PROBE-REVIEW (13:46), SINGLE-SERIES-PROBE-REVIEW (13:50). None stalled.
+* Due, unclaimed: API-V0-CANDIDATES-REVIEW (latest 12-10 20:00), API-V0-GATHER-EARLY-REVIEW (latest 18:00).
+* At risk: HOST-OUTAGE `blocked` since 10:55 (the egress helper not on the host, the coordinator's one-time change); HOST-ASK-QUEUE's form L and HOST-CC-POLICER's profile arm need it too. QUEUE-LEAN `blocked` for the owner. The two older queue files close 12-09 23:59.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
