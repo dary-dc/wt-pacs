@@ -765,8 +765,8 @@ function spawn() {
 
 async function start(m) {
   boot.downloaderStart = now();
-  // `configOf`'s (consumer.js): only the keys it lists, none unset.
-  Object.assign(cfg, m.config);
+  // A config field the consumer left out must not clobber the default with `undefined`.
+  for (const [k, v] of Object.entries(m.config ?? {})) if (v !== undefined) cfg[k] = v;
   // Awaited before the first want and the dial, so a reopen's opening run asks nothing kept. cache-plan.md §11.6 item 3
   opened = cfg.cache ? openCache(cfg.cache, { quiet }).catch(() => null) : null;
   const count = !cfg.decode ? 0 : cfg.startOnNeed ? Math.min(1, cfg.decoders) : cfg.decoders;

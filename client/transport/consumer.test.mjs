@@ -34,16 +34,6 @@ function theListsAreTheKeysTheDownloaderReads() {
 }
 theListsAreTheKeysTheDownloaderReads();
 
-/** An unset key is left out of the start, so it cannot clobber the downloader's default. */
-async function anUnsetKeyIsLeftOut() {
-  let config;
-  const port = { postMessage: (m) => { if (m.kind === "start") ({ config } = m); }, terminate() {} };
-  DownloaderClient.connect("https://x.invalid/", "ab", { port, askDepth: undefined, decoders: 2 }).catch(() => {});
-  await new Promise((r) => setTimeout(r));
-  check(JSON.stringify(Object.keys(config ?? {})) === '["decoders"]', `only the set key is started with (${Object.keys(config ?? {})})`);
-}
-await anUnsetKeyIsLeftOut();
-
 // The cine's clock waits on a SharedArrayBuffer, so a page that is not cross-origin isolated is refused.
 globalThis.crossOriginIsolated = false;
 check(/cross-origin isolated/.test(await refusal({})), "a page not cross-origin isolated is refused");

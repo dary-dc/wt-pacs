@@ -228,7 +228,7 @@ export class DownloaderClient {
   }
 }
 
-/** The downloader's configuration from `opts`, its unset keys left out; throws what no downloader can start with, before anything starts. */
+/** `opts` as the downloader's configuration; throws what no downloader can start with, before anything starts. */
 export function configOf(opts) {
   const unknown = Object.keys(opts).find((k) => !(k in PRODUCT_KEYS) && !(k in LAB_KEYS));
   if (unknown !== undefined) throw new Error(`unknown option "${unknown}"`);
@@ -243,7 +243,7 @@ export function configOf(opts) {
   if (!globalThis.crossOriginIsolated && opts.decode !== false) {
     throw new Error("the cine's clock waits on a SharedArrayBuffer: serve the page cross-origin isolated");
   }
-  return Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined));
+  return opts;
 }
 
 /** Only the dial needs the URL, so the worker graph boots before it: `url` and `certHash` may be promises. docs/ARCHITECTURE.md */

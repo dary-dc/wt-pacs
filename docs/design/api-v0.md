@@ -134,8 +134,8 @@ The URL's product switches: `?series`, `?delivery=view|exact|level`, `?fill=0`, 
 **Taken 2026-12-09 (the owner): C2**, built on `claude/api-v0-d3` from `claude/api-v0-d1`. `consumer.js` lists the 15 product keys
 and the 7 lab keys (`decode: false` among them) with their units, as code (`PRODUCT_KEYS`, `LAB_KEYS`), not a JSDoc type: nothing
 type-checks the client's JS, and a test holds the lists equal to the `cfg.<key>` reads in `downloader.js`. `configOf` grows from
-`refuseUnstartable`, refuses an unlisted key by name and leaves unset keys out; `View.dial` and `connect` call it before anything
-starts, so the downloader takes its config whole. The viewer's decoder levers (`refuseWebCodecs`, `copyBuffer`, `pack`) go to the
+`refuseUnstartable` and refuses an unlisted key by name; `View.dial` and `connect` call it before anything starts, so every key
+the downloader copies into `cfg` is listed. The copy itself is unchanged: it skips an unset key, which direct starts rely on. The viewer's decoder levers (`refuseWebCodecs`, `copyBuffer`, `pack`) go to the
 decoder only. Keys a lab page sends are not refused by where they come from: the deployed host refuses `?opts`, and the lab's pages
 are not deployed.
 
