@@ -23,7 +23,7 @@ row (`claude/work-ledger:docs/queue/HOST-IW-REAL.md` §Protocol and §Protocol a
   **B** `--initial-window-bytes 38400`. AA beside A is the noise floor, interleaved through the whole run.
 * **The check**: `lab/net-client/jump.mjs --cell F` from a GitHub-hosted runner against the deployed page (the product's
   `ts` client, the opening ask as shipped), back to back for the run's length; each check a fresh browser and a fresh
-  session. Readings: `firstShownMs`, frame 0 shown on the page's clock from navigation, and `fillMs`. `assign.py` places a
+  session. Readings: `firstShownMs`, frame 0 shown on the page's clock from navigation, and `fillMs`, on the view worker's clock from the fill's issue (`client/view/controller.js`, `now() - this.issuedAt`): the two start at different moments, so the table sets them side by side, not one inside the other. `assign.py` places a
   check in the arm whose slot holds it whole, 1 000 ms clear of both ends, and drops the rest.
 * **Rule** (the program's, with its noise-floor correction): adopt B only if, in both series, B−A's median over blocks of the
   per-block medians is −2 % or lower on the first picture, its 95 % bootstrap interval (10 000 resamples of blocks, seed 1)
@@ -64,17 +64,30 @@ Medians of per-block medians; B−A and AA−A as a fraction of A, with their 95
 
 ## Verdict
 
-**Adopt 38 400 B** by the rule written before the rows: in both series B−A on the first picture is −8.4 to −9.9 %, each
-interval excludes 0 and clears the A/A floor (at most 1.1 %), and the fill is lower, not higher (−6.6 to −11.4 %). It met
-the rule in all three runs, U on 4 blocks only.
+**38 400 B wins within these cells** by the rule written before the rows: in both series B−A on the first picture is −8.4 to
+−9.9 %, each interval excludes 0 and clears the first picture's A/A floor (at most 1.1 %; the fill's A/A reaches +1.7 %
+[+1.0, +2.6] in D2), and the fill is lower, not higher (−6.6 to −11.4 %). It met the rule in all three runs, U on 4 blocks only.
+
+**The default does not move on this result.** 12 000 B is the owner's call of 2026-10-13, with 38 400 B opt-in
+([`../link-conditions.md`](../link-conditions.md) item 3), and its one measured cost is a case these cells cannot reach: a
+250 KB ask behind a 10-packet queue, +11.8 % on the relay ([`../transport-conclusions.md`](../transport-conclusions.md) §3).
+The standard leans the other way too: "Endpoints SHOULD use an initial congestion window of ten times the maximum datagram
+size (max_datagram_size), while limiting the window to the larger of 14,720 bytes or twice the maximum datagram size"
+(RFC 9002 §7.2); 38 400 B is 32 packets. So the change is a trade-off for the owner's word, or waits for the queued case run
+on the host with a 38 400 B arm.
+
+*Corrected 2026-12-09 (its review): the verdict read "**Adopt 38 400 B** by the rule written before the rows: … clears the
+A/A floor (at most 1.1 %) …", and the scope ended "The change of the server's default is a build, owed."; the rule's win is
+kept, the adoption is not, and the A/A floor is scoped to the first picture.*
 
 The prediction was wrong in size: it said 0 to −5 % and never more than one RTT, from the relay; the host shows 1.5 to 1.6
 RTT, what slow start's arithmetic gives when the window, not the opening ask, is what the first picture waits on.
 
 **Scope**: a fresh session's first picture and fill, one viewer at a time, the opening ask on, on one path at 143 to 199 ms
-under a 53 Mbit/s cap with no loss at rest, two series, three runner runs in two regions. **Not decided here**: an ask behind
+under a 53 Mbit/s cap with no loss at rest, two series, three runner runs in two regions: `usb_cine` twice in us-west-2,
+`dbts_b1-q8-g8` once in centralus (the protocol asked two runs a series; run D was withheld whole). **Not decided here**: an ask behind
 a queue, where the relay measured +12 to +25 % for 38 400 B (T3's rig, HOST-ASK-QUEUE, can run B beside its arms); a
-cellular loaded RTT; a phone. The change of the server's default is a build, owed.
+cellular loaded RTT; a phone.
 
 ## What did not go as planned
 
