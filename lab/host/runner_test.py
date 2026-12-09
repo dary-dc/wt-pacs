@@ -311,6 +311,56 @@ def test_deploy_sh_refuses_a_malformed_commit_before_any_pull():
     assert r.returncode == 2 and "40 lowercase hex" in r.stdout, r
 
 
+def fake_tools(d, *tools):
+    """Each tool on PATH logs its arguments to `calls` and succeeds."""
+    for tool in tools:
+        Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $*" >> {d}/calls\n')
+        Path(d, tool).chmod(0o755)
+    return {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src"}
+
+
+def test_deploy_sh_runs_the_sampler_s_server_image_and_its_overlay_only_when_asked():
+    """`stats` pulls the server's `-stats` tag (web's stays the commit's) and adds compose.stats.yml; any other word is refused."""
+    commit = "a" * 40
+    with tempfile.TemporaryDirectory() as d:
+        env = fake_tools(d, "docker", "git")
+        seen = {}
+        for args in ([], ["stats"]):
+            Path(d, "calls").write_text("")
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *args], capture_output=True, text=True, env=env)
+            assert r.returncode == 0, r
+            calls = Path(d, "calls").read_text().splitlines()
+            seen[tuple(args)] = ([c.split()[-1] for c in calls if c.startswith("docker pull")],
+                                 any("compose.stats.yml" in c for c in calls if " up -d" in c))
+        assert seen[()] == ([f"ghcr.io/dary-dc/wt-pacs-server:{commit}", f"ghcr.io/dary-dc/wt-pacs-web:{commit}"], False), seen
+        assert seen[("stats",)] == ([f"ghcr.io/dary-dc/wt-pacs-server:{commit}-stats",
+                                     f"ghcr.io/dary-dc/wt-pacs-web:{commit}"], True), seen
+        r = subprocess.run(["bash", HERE / "deploy.sh", commit, "telemetry"], capture_output=True, text=True, env=env)
+        assert r.returncode == 2 and "only stats" in r.stdout, r
+
+
+def test_path_stats_sh_takes_each_running_server_s_rows_by_renaming_the_file_first():
+    """A running server's rows land in $RESULTS/<service>.jsonl, read from the renamed file; a stopped server is said so."""
+    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
+        rows = '{"session_id":0,"closed":false}\n{"session_id":0,"closed":true}\n'
+        Path(d, "docker").write_text(
+            "#!/bin/sh\n"
+            f'echo "docker $*" >> {d}/calls\n'
+            'case "$1 $*" in\n'
+            '  ps*service=server*) echo c0ffee ;;\n'
+            f"  exec*) printf '{rows}' ;;\n"
+            "esac\n")
+        Path(d, "docker").chmod(0o755)
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "RESULTS": out}
+        r = subprocess.run(["bash", HERE / "path-stats.sh"], capture_output=True, text=True, env=env)
+        assert r.returncode == 0, r
+        assert r.stdout.splitlines() == ["server: 2 rows, 1 sessions closed", "exact: not running"], r.stdout
+        assert Path(out, "server.jsonl").read_text() == rows.replace("\\n", "\n")
+        assert not Path(out, "exact.jsonl").exists()
+        script = next(c for c in Path(d, "calls").read_text().splitlines() if c.startswith("docker exec"))
+        assert script.index("mv /tmp/path.jsonl") < script.index("cat /tmp/path-"), script
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
