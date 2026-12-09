@@ -29,7 +29,7 @@ jobs:
           mutate egress-profile 's/^  setsid bash.*/  sleep 0 \&/' "no deadline" || rc=1
           mutate egress-profile 's/|| kill -- "-$pid" 2>\/dev\/null //' "clear leaves the deadline running" || rc=1
           mutate egress-profile 's/grep -q "^qdisc prio $ROOT "/grep -q "^qdisc prio "/' "clear removes any prio root" || rc=1
-          mutate egress-profile 's/^  tc qdisc add dev "$dev" parent "${ROOT}4" handle 7a71: .*//; s/parent 7a71:1 netem/parent "${ROOT}4" netem/' "no GSO splitter" || rc=1
+          mutate egress-profile 's/^  tc qdisc add dev "$dev" parent "${ROOT}4" handle 7a71: .*//; s/parent 7a71:1 handle/parent "${ROOT}4" handle/' "no GSO splitter" || rc=1
           mutate egress-profile 's/    \*) return 1 ;;/    *) echo "loss 1%" ;;/' "any profile accepted" || rc=1
           mutate egress-profile 's/(($2 >= 1 \&\& $2 <= MAX_DEADLINE_S))/true/' "any deadline accepted" || rc=1
           mutate egress-profile 's/delay 19ms rate 40mbit/delay 1ms rate 40mbit/' "lte-40 without its delay" || rc=1
