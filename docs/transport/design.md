@@ -92,7 +92,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   binds; setup, the ask during a fill and CPU part the arms; the protocol is TRANSPORT-PROTOCOL's).
 * **The loss mix, and whether `bbr` is withdrawn.** BBR fills in 0.11–0.12 of Cubic's time under 1 % random loss on
   the lab's links; on the phone's Wi-Fi the loss was congestive and `cubic-restart` faster in 9 of 10 pairs, both
-  failures under `bbr`; on the lab host's real path, loss-free below its cap, `bbr` filled 7 % faster (one series). *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
+  failures under `bbr`; on the lab host's real path `bbr` filled 7 % faster (one series), each fill meeting the cap for about a second, what happens
+  there not resolved (corrected 2026-12-09: it read "loss-free below its cap"). *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
   phone round's rule. *Evidence:* [`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md),
   [`transport-conclusions.md`](transport-conclusions.md) §1, §9 item 2; [`evidence/controller-real-path.md`](evidence/controller-real-path.md); a real-link protocol on
   `claude/design-congestion-controller:docs/transport/transport-conclusions.md` §Proposed: the congestion controller, on real links.
