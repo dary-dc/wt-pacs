@@ -1,6 +1,6 @@
 # Coordination
 
-Last verified 2026-12-07 19:15 UTC (§The week toward V0, §Queue files). The sections from §Goal down are older
+Last verified 2026-12-09 00:45 UTC (§The week toward V0, §Queue files). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
 ## Queue files
@@ -45,6 +45,29 @@ who may push what); and make the queue lighter to read: every firing re-reads `C
 and the procedure before it knows whether anything is due. The proposal is `docs/design/queue-lean.md` (QUEUE-LEAN, 12-08: a due-rows script run first, its replay listing all 265 claims since 12-06; its review is QUEUE-LEAN-REVIEW).
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
+
+## Resume 2026-12-09, 00:45 UTC
+
+**12-08 in one paragraph.** The routines were found disabled after the reset (§Queue files); four workers and the check are on,
+and the coordinator fires the other five by hand (`RemoteTrigger run`, workers F-J) whenever due rows wait. Amendment 27 of
+`docs/queue-2026-11-30.md` sets the order. Goal 1: the lab host is up (VM-SETUP, local; a deploy key on wt-pacs, answers on
+`lab-host/results`; rulesets on `main`, force pushes, work branches and tags asked of the owner's browser); HOST-FIRST-RUN, its
+fix, HOST-T7-PUBLISH and HOST-EXACT-4434 ran from GitHub-hosted runners (exact over a real path on all three transports, T7 a
+tie in the one matched pair, 4434 reached); RELEASE-V0-GATHER-3 and its review merged six more reviewed pieces, gate green.
+Goal 3: two phone sittings ran (`docs/queue/PHONE-ROUND-SITTING-1.md`, `-2.md`); `docs/design/view-decision-2026-12.md` and its
+review; US-ELEMENT-BUILD done behind `?play=element`. QUEUE-LEAN measured the workers' read (~700 KB a firing) and proposes
+leaner forms (its review running).
+
+**The owner's answers, 12-08**: the phone has a SIM with data, and the cellular sitting's ~4 GB is fine; the Chrome
+command-line flag stays off (colour cells C1-C3 out); one repository with a deploy key, the workflow secured after the
+week's goals; the host's values stay in the private notes, never here.
+
+**Next, in order**: tonight the owner runs cell 5 on `uscine_crc2` and `crc3` from a fresh local session
+(`docs/queue/PHONE-ROUND-RESUME.md`); the workers take VIEW-DECISION-UPDATE, TRANSPORT-HOST-RESULTS, RELEASE-V0-SUMMARY,
+PHONE-HOST-CELLS, US-ELEMENT-PHONE-CELL, the kit fix's review and the telemetry rebase, each with its review. The cellular
+sitting (PHONE-HOST-CELLS's card section) is the next phone sitting after 12-09; it decides T6 and T11. Open for the owner: the
+release branch's word to `main` (RELEASE-V0-SUMMARY lays it out), the API page's six decisions, QUEUE-LEAN's proposal, the
+lab-host page's one clause about the image's firewall chain (RELEASE-V0-GATHER-3-REVIEW).
 
 ## Resume 2026-12-08, 01:30 UTC
 
