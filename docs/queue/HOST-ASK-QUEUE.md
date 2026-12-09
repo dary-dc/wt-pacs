@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-09 09:47 UTC
-heartbeat: 2026-12-09 12:51 UTC
+heartbeat: 2026-12-09 12:52 UTC
 by: hUTtmrWs
-outputs: claude/host-ask-queue b73116006 (from claude/release-v0 5ae01d87e: arms.sh profile=<name>, HOST-LINK-PROFILE-REVIEW M1; rounds.mjs a list of cells), not merged, no PR; merged into claude/net-check at a3c28b4c5
+outputs: claude/host-ask-queue 995014744 (b73116006 the tools; 995014744 docs/transport/evidence/host-ask-queue.md, docs/transport/design.md and docs/lines/transport.md T3, one line each); merged into claude/net-check at a3c28b4c5; lab-host/jobs 20261209-1201-askq-aa, -1201-askq-n; net-check runs 48296697203, 48296742868 (pilot), 48297322899; rows in docs/queue/HOST-ASK-QUEUE/; no PR (the brief names none), not merged
 ## Resume
 2026-12-09 09:47 UTC: claimed (docs/queue-2026-12-09.md, first due row: needs HOST-TOOLS-GATHER done, TRANSPORT-HOST-PROGRAM-FIX-REVIEW done). HOST-LOCK is held by HOST-IW-REAL (run U to about 10:00, then run D). Next: read the brief, `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 2 and its corrections, HOST-IW-REAL's protocol and probes; write this row's protocol and rule here before any row; check R and W are reachable on the `-stats` image and `HOST-LINK-PROFILE`'s LTE profile at 40 Mbit/s; take HOST-LOCK only when HOST-IW-REAL frees it.
 2026-12-09 09:54 UTC: built and pushed `claude/host-ask-queue` b73116006 (arms.py `profile=<name>`: the link profile on before the first slot and off after the deploy is put back, also on a failure and SIGTERM; 3 new tests in arms_test.py, 5 mutants each failing one: no profile_off, terminate instead of killpg, no wait for `applied`, any profile name, a fixed hold; rounds.mjs takes `cell` as a list, a check each in turn, checked with a stub jump.mjs; lab-host.md §10 one sentence). Protocol written below, before any row. Next: wait for HOST-LOCK (HOST-IW-REAL holds it, run U then run D); then take it, merge claude/host-ask-queue into claude/net-check, run the pilot, then the counted jobs as below.
@@ -11,6 +11,26 @@ outputs: claude/host-ask-queue b73116006 (from claude/release-v0 5ae01d87e: arms
 2026-12-09 11:57 UTC: HOST-LOCK taken (HOST-IW-REAL freed it 11:56). Next: the pilot, two net-check runs of `"cell": "J1", "rounds": 2` on dbts_b1-q8-g8, then dbts_b1 (P deployed, no arms job); rows read with read.sh into docs/queue/HOST-ASK-QUEUE/pilot-*.txt.
 2026-12-09 12:01 UTC: pilot read (series dbts_b1-q8-g8, slot 60 s, 9 blocks; below). Launched lab-host/jobs 20261209-1201-askq-aa and -1201-askq-n (5ae01d87e, no stats) and one net-check run (48 min). Next: when all end (~12:52), read.sh RUN_ID > HOST-ASK-QUEUE/n-rows.txt; copy results/20261209-1201-askq-{aa,n} from origin/lab-host/results; lab/net-client/assign.py <switch log> n-rows.txt per job > aa-placed.jsonl, n-placed.jsonl; analyze.py n-placed.jsonl P R W and aa-placed.jsonl P PP; free HOST-LOCK; verdict by the rule; evidence docs/transport/evidence/host-ask-queue.md on claude/host-ask-queue. If the session ends mid-run: wait for both, then continue from read.sh.
 2026-12-09 12:51 UTC: form N read (net-check run 48297322899, westus2; 243 checks placed in the counted job, 33 in the A/A job; rows, host results, placed checks and analyze.py output in HOST-ASK-QUEUE/). HOST-LOCK freed. Next: the verdict by the rule, evidence docs/transport/evidence/host-ask-queue.md on claude/host-ask-queue, docs/lines/transport.md, the Result.
+2026-12-09 12:52 UTC: done. Evidence on claude/host-ask-queue 995014744; the Result below. HOST-LOCK free since 12:53. Next: HOST-ASK-QUEUE-REVIEW (blind, a session other than hUTtmrWs and 4rXuqpsv).
+
+## Result
+Form N only (the path as it is, about 53 Mbit/s, one westus2 runner, `dbts_b1-q8-g8`, 9 blocks of 60 s, 243 checks placed, 0 failed),
+*measured*, paired against P per block, median [95 % interval]:
+* R (ranked streams, PR 473): J1 jump -34.9 % [-43.8, -28.6], J3 -43.7 % [-45.7, -41.3], lower in 9 of 9 blocks each; fills
+  -1.1 %, +2.7 % [+0.9, +4.5], +0.7 % (none above +3 %).
+* W (send window follows cwnd): J1 -7.8 % [-22.6, -3.1], J3 -29.0 % [-32.5, -26.2]; fills -5.6 %, -6.2 %, -0.5 %.
+* **Verdict by the rule: tie, P kept, provisional.** Form L was not run (the egress helper of lab-host.md §10 is not installed),
+  and R's J1 gain (34.9 %) does not exceed the two-block A/A's J1 spread (46.1 %, from one 1 585 ms check).
+* PR 473's fill cost (x1.06-1.10 on the relay) did not appear on N: R's J1 fill x1.04 or more in 0 of 9 blocks, J3 in 3 of 9.
+* Bounds: the host's ceiling, one runner (software decode, rmem_max 1 MiB, RcvbufErrors never rose), one series, no phone, no radio.
+
+In plain words, for the owner: when a viewer jumps to another frame while the series is still downloading, today's server sends
+that frame behind whatever of the download is already queued. On the real internet path to the lab host, the two alternatives
+both got the jumped-to frame on screen sooner: giving each frame its own stream with asks ranked first was about 35-44 % faster in
+every one of nine rounds, and letting the server's send window follow the congestion window was 8-29 % faster, and neither made
+the full download slower by more than 3 %. The fill slowdown seen on the relay for ranked streams did not show here. This is not a
+decision yet: the rule written beforehand also needs the LTE-like profile (blocked until the coordinator installs the egress helper
+on the host) and a longer A/A control, and changing the wire remains your call.
 
 ## Protocol (written 2026-12-09 09:54 UTC, before any row, by this session)
 
