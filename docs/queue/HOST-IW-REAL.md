@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-09 09:16 UTC
-heartbeat: 2026-12-09 11:56 UTC
+heartbeat: 2026-12-09 11:57 UTC
 by: vLLDV2og
-outputs: claude/net-check 48d832423 (release-v0 merged), fd982e6fe (jump.mjs fix); lab-host/jobs 20261209-0923-iw-real-u, -1004-iw-real-d, -1041-iw-real-d2, -1118-iw-real-u2; rows in docs/queue/HOST-IW-REAL/
+outputs: claude/host-iw-real bab825f57 (docs/transport/evidence/host-iw-real.md, design.md's line, docs/lines/transport.md T2; 60f9a79d3 the jump.mjs fix), from claude/release-v0 5ae01d87e; claude/net-check 48d832423 (release-v0 merged), fd982e6fe (jump.mjs fix), asks up to 989fd2bf4; lab-host/jobs 20261209-0923-iw-real-u, -1004-iw-real-d (withheld, over 1 MiB), -1041-iw-real-d2, -1118-iw-real-u2; net-check runs 48269472138, 48269778827 (probes), 48270172919, 48277269273, 48283729500, 48290097111; rows in docs/queue/HOST-IW-REAL/. No PR (none named), nothing merged.
 ## Resume
 2026-12-09 09:16 UTC: claimed. Next: read the brief, the procedure, `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and HOST-TOOLS-GATHER's host notes; write the protocol and rule here before any row; take HOST-LOCK before the first job.
 2026-12-09 09:18 UTC: protocol written (below), before any row. Next: merge claude/release-v0 5ae01d87e into claude/net-check (arms-aware rounds, stamp lines, assign.py); a one-check probe of dbts_b1-q8-g8's decoder route; then run U (usb_cine) and run D (dbts_b1-q8-g8), each an arms.sh job plus one net-check run, HOST-LOCK held.
@@ -11,6 +11,7 @@ outputs: claude/net-check 48d832423 (release-v0 merged), fd982e6fe (jump.mjs fix
 2026-12-09 10:04 UTC: run U done and read (4 complete blocks, see Runs); run D launched 10:04. Next: when D ends (~10:40), read.sh + results + assign + analyze as for U (prefix d-); then a rerun U2 of usb_cine with the fixed tool for the blocks U lost (host time allows: the program's room for a rerun); then the analysis and evidence on claude/host-iw-real.
 2026-12-09 10:41 UTC: run D's results withheld (over 1 MiB); D2 launched without stats at 10:41. Next: when D2 ends (~11:18), d2- rows as for U; then decide U2 (a usb_cine rerun without stats) by host time; then evidence on claude/host-iw-real.
 2026-12-09 11:19 UTC: D2 read (12 blocks). U2 launched 11:18. Next: when U2 ends (~11:55), u2- rows as for D2, free HOST-LOCK, then the verdict and docs/transport/evidence/host-iw-real.md on claude/host-iw-real.
+2026-12-09 11:57 UTC: done. HOST-LOCK freed at 11:57, the host left as found (621caeaa5, host mode, stats). Nothing left to resume. Next: HOST-IW-REAL-REVIEW (a session other than vLLDV2og).
 ## Protocol (written 2026-12-09 09:18 UTC, before any row, by this session)
 
 Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and its M1 correction; tightened here, never loosened.
@@ -61,3 +62,33 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and its M1 corre
 * Run D: lab-host job `20261209-1004-iw-real-d` and net-check at claude/net-check 0fe01b916 (dbts_b1-q8-g8, F, 36 min, the fixed jump.mjs), pushed 10:04 UTC. Host job 10:04:35-10:35:28Z exit 0 but **its results withheld**: `"scrubbed": false, "why": "$RESULTS holds more than 1 MiB"` (HOST-ARMS-REVIEW M1's risk: the dbts fills' path rows), so the switch log is lost and no check can be placed. The runner's rows are kept as `d-rows-unplaceable.txt` (net-check run 48277269273, westus3, TCP RTT 159 ms): 403 checks, 2 errors, each ended at once by the fixed jump.mjs (U: 5 hangs of 180 s in 281).
 * Run D2: the same without `stats` (switch log only; U carries the path rows): job `20261209-1041-iw-real-d2`, net-check run 48283729500 pushed 10:41 UTC. Host job 10:42:08-11:12:30Z exit 0, run centralus, TCP RTT 143 ms: 492 checks, 321 placed (A 106, AA 107, B 108), 0 failed in a slot, 12 of 12 blocks. Rows `d2-rows.txt`, `d2-host/`, `d2-placed.jsonl`, `d2-analysis.txt`.
 * Run U2: usb_cine again, no stats, the fixed check: job `20261209-1118-iw-real-u2`, net-check pushed 11:18 UTC. Evidence branch claude/host-iw-real 60f9a79d3 (release-v0 + the jump.mjs fix).
+
+## Result
+
+1. **Adopt 38 400 B** by the rule written before the rows (*measured*): B−A on the first picture −9.5 % [−9.6, −8.9] (U,
+   `usb_cine`, 4 blocks), −8.4 % [−9.6, −6.5] (D2, `dbts_b1-q8-g8`, 12 blocks), −9.9 % [−10.2, −9.3] (U2, `usb_cine`, 11
+   blocks); A/A at most ±1.1 %; fill −11.4, −6.6, −11.0 %, never higher. No check failed in a slot (0 of 742 placed).
+2. In time (*derived*): 223 ms sooner at 143 ms RTT, 290-309 ms at 197 ms: 1.5-1.6 RTT, near slow start's 1.7 (*theory*, RFC
+   9002 §7.3.1); the program's prediction (0 to −5 %, never past one RTT, from the relay) was wrong in size.
+3. Server path rows (run U only): loss 0.01-0.03 % in every arm, B lowest; the larger first window raised no loss here.
+4. **Bounds**: the host's path, about 53 Mbit/s each way capped outside both machines (HOST-CEILING); GitHub-hosted runners in
+   us-west-2 (197 ms) and centralus (143 ms), 4 vCPU, SwiftShader, `RcvbufErrors` never rose (not client-bound); one viewer at
+   a time; `dbts_b1-q8-g8`'s first picture is the view's, not exact (no exact server on the `host` deploy). Not tested: an ask
+   behind a queue (the relay's +12 to +25 % for 38 400 B), a cellular loaded RTT, a phone.
+5. **Tooling found and fixed**: `jump.mjs` waited 180 s after a refused handshake during a recreate (U lost 8 blocks): a page
+   error now ends the visit (on claude/net-check and claude/host-iw-real; *not reviewed*). An arms job with `stats` on
+   `dbts_b1-q8-g8` passes the 1 MiB results cap and loses its switch log (run D): HOST-ASK-QUEUE and the rest should run
+   `stats` only with short jobs or small series.
+6. **Owed**: the build that moves the server's default to 38 400 B (adopt-if-no-regression: no owner word needed), after
+   HOST-IW-REAL-REVIEW; HOST-ASK-QUEUE could run B beside its arms to settle the queued-ask case. Gate not run (docs and one
+   lab script changed); `check_links.py`, `check_personal_paths.sh`, `comment_budget.sh` OK.
+
+**For the owner, in plain words**: the server starts each connection sending a small burst and doubles it every round trip.
+I tested starting with a burst about three times bigger (38 400 bytes instead of 12 000) on the lab host's real internet
+path, switching the setting back and forth every 45 seconds while a test machine opened the viewer over and over, so both
+settings saw the same network. The first picture appeared about 0.2-0.3 seconds sooner (8-10 %), and the whole series
+finished loading 7-11 % sooner, on both an ultrasound cine and a breast tomosynthesis series, with no extra packet loss.
+Swapping the setting with itself moved nothing by more than about 1 %, so the gain is real. By the rule we set beforehand,
+the bigger start becomes the default; the code change is a small follow-up. What this does not show: a jump made while a
+download is running on a congested link (an earlier lab test saw a cost there), or a phone's mobile network. Nothing to
+decide now.
