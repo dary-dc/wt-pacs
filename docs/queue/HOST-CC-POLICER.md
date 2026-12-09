@@ -1,12 +1,13 @@
 state: started
 started: 2026-12-09 10:18 UTC
-heartbeat: 2026-12-09 10:43 UTC
+heartbeat: 2026-12-09 11:09 UTC
 by: 9LwxRZFd
 outputs: none yet
 ## Resume
 2026-12-09 10:18 UTC: claimed (docs/queue-2026-12-09.md, first due row with its needs met: HOST-TOOLS-GATHER done; HOST-IW-REAL and HOST-ASK-QUEUE running). HOST-LOCK is held by HOST-IW-REAL. Next: read `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3 and its corrections, write the protocol here before any row, build what the job needs on `claude/host-cc-policer` from `claude/release-v0`, then wait for HOST-LOCK.
 2026-12-09 10:22 UTC: protocol written (below), before any row. Nothing to build for form N: `bbr` is in the default build (`server/src/transport/tuning.rs` on `claude/release-v0`) and `arms.sh` takes `B:congestion=bbr` as it stands at 5ae01d87e. HOST-LOCK is held by HOST-IW-REAL (run D to about 10:40, a rerun U2 after); HOST-ASK-QUEUE (earlier in the table) is waiting for it too. Next: take HOST-LOCK when it is free and HOST-ASK-QUEUE has not taken it (or has freed it); then run N1 and N2 exactly as HOST-IW-REAL's runs (a lab-host/jobs file plus `lab/net-client/ask.json` on `claude/net-check`), read with HOST-IW-REAL's `read.sh`, `assign.py`, `analyze.py`.
 2026-12-09 10:28 UTC: heartbeat; the two earlier stamps corrected to the date command's clock (10:30 read 10:22). Waiting for HOST-LOCK (held by HOST-IW-REAL, heartbeat 10:24). Next as above.
+2026-12-09 11:09 UTC: protocol amended before any row (below): HOST-IW-REAL's run D on this series with `stats` lost its results (over 1 MiB). Still waiting for HOST-LOCK (HOST-IW-REAL's D2 to about 11:18, then maybe U2).
 
 ## Protocol (written 2026-12-09 10:22 UTC, before any row, by this session)
 
@@ -48,3 +49,16 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3, its m3 and M1 c
   the runner's (4 vCPU, SwiftShader, software decode, `rmem_max` as `where.sh` reads it; a run whose checks show `RcvbufErrors`
   rising is called client-bound); one region a run; one series. Never claims: a phone's radio and its loss mix (CC-REAL-LINK, local),
   anything above about 50 Mbit/s.
+
+### Protocol amended (written 2026-12-09 11:09 UTC, before any row)
+
+* HOST-IW-REAL's run D (`dbts_b1-q8-g8`, 36 slots, `stats`) ended with `"why": "$RESULTS holds more than 1 MiB"`: the switch log was
+  lost with the path rows (HOST-ARMS-REVIEW M1); `usb_cine`'s 36 slots already held 1 010 943 B of path rows. So:
+* **N1 and N2 run without `stats`** (`arms.sh slot_s=45 blocks=12 A AA B:congestion=bbr`), as HOST-IW-REAL's D2: the fill rule is
+  decided on them alone.
+* **The policer reading** comes from one short job **P** after N2, with `stats`: `blocks=3` (9 slots, one Williams square and its
+  mirror and a square), the same arms and series, its own net-check run; its fills are reported beside N's, never pooled into the rule.
+  If P's results are withheld too, the policer reading is reported as not obtained, with why.
+* The host's deploy mode is restored as the job leaves it: every job passes what the deploy is at the time (HOST-ARMS-REVIEW M2): if
+  HOST-IW-REAL leaves the host on `stats`, N1 and N2 pass `stats` to the restore only... *checked before N1*: arms.py's `stats` is both
+  the collection and the deploy's mode; the row reads `lab/host/arms.py` and HOST-IW-REAL's D2 job before writing N1's job and follows D2.
