@@ -1,0 +1,104 @@
+run 1
+  udp_down ceiling 52.47 highest<=1%both 50.0
+    r0 off   12.5 recv  12.50 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 17.2 ccpu 0.5 fail 0
+    r1 off   12.5 recv  12.50 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 17.3 ccpu 0.5 fail 0
+    r0 off   25.0 recv  25.00 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 23.1 ccpu 1.0 fail 0
+    r1 off   25.0 recv  24.95 loss   0.21% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 43} cliErr 0 hcpu 19.1 ccpu 0.8 fail 0
+    r0 off   50.0 recv  50.00 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 24.6 ccpu 1.3 fail 0
+    r1 off   50.0 recv  49.79 loss   0.42% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 175} cliErr 0 hcpu 25.3 ccpu 1.5 fail 0
+    r0 off  100.0 recv  52.35 loss  47.65% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 3361} cliErr 0 hcpu 42.0 ccpu 1.9 fail 0
+    r1 off  100.0 recv  52.28 loss  47.67% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 5341} cliErr 0 hcpu 45.5 ccpu 1.0 fail 0
+    r0 off  150.0 recv  52.34 loss  62.35% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 21526} cliErr 0 hcpu 77.6 ccpu 1.4 fail 0
+    r1 off  150.0 recv  52.47 loss  64.27% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 13769} cliErr 0 hcpu 67.5 ccpu 1.6 fail 0
+  udp_up ceiling 52.15 highest<=1%both 25.0
+    r0 off   12.5 recv  12.51 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 14.4 ccpu 0.5 fail 0
+    r1 off   12.5 recv  12.50 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 14.2 ccpu 0.4 fail 0
+    r0 off   25.0 recv  25.00 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 23.8 ccpu 0.7 fail 0
+    r1 off   25.0 recv  25.00 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 15.5 ccpu 0.4 fail 0
+    r0 off   50.0 recv  49.39 loss   1.22% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 19.3 ccpu 0.5 fail 0
+    r1 off   50.0 recv  49.28 loss   1.04% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 17.5 ccpu 0.4 fail 0
+    r0 off  100.0 recv  51.48 loss  48.52% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 19.3 ccpu 1.2 fail 0
+    r1 off  100.0 recv  52.15 loss  47.90% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 16.2 ccpu 1.2 fail 0
+    r0 off  150.0 recv  50.68 loss  66.22% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 20.0 ccpu 3.0 fail 0
+    r1 off  150.0 recv  50.59 loss  66.27% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 21.6 ccpu 2.3 fail 0
+  echo r0 100 100 min 158.48 med 158.59 p95 159.35
+  echo r1 100 100 min 158.26 med 158.37 p95 203.44
+run 2
+  udp_down ceiling 52.92 highest<=1%both 50.0
+    r0 off   12.5 recv  12.50 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 15.6 ccpu 0.6 fail 0
+    r1 off   12.5 recv  12.50 loss   0.01% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 16.0 ccpu 0.4 fail 0
+    r0 off   25.0 recv  25.01 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 20.1 ccpu 0.4 fail 0
+    r1 off   25.0 recv  25.00 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 18.2 ccpu 0.6 fail 0
+    r0 off   50.0 recv  49.92 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 21.9 ccpu 1.0 fail 0
+    r1 off   50.0 recv  49.58 loss   0.85% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 348} cliErr 0 hcpu 26.5 ccpu 0.9 fail 0
+    r0 off  100.0 recv  52.25 loss  47.07% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 1960} cliErr 0 hcpu 41.2 ccpu 1.0 fail 0
+    r1 off  100.0 recv  52.25 loss  47.79% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 2049} cliErr 0 hcpu 35.8 ccpu 0.7 fail 0
+    r0 off  150.0 recv  51.76 loss  63.29% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 12098} cliErr 0 hcpu 67.6 ccpu 0.8 fail 0
+    r1 off  150.0 recv  52.92 loss  62.01% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 15508} cliErr 0 hcpu 67.4 ccpu 0.8 fail 0
+  udp_up ceiling 52.88 highest<=1%both 25.0
+    r0 off   12.5 recv  12.50 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 15.9 ccpu 1.1 fail 0
+    r1 off   12.5 recv  12.45 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 15.1 ccpu 0.6 fail 0
+    r0 off   25.0 recv  24.96 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 17.3 ccpu 0.3 fail 0
+    r1 off   25.0 recv  25.02 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 16.7 ccpu 0.2 fail 0
+    r0 off   50.0 recv  49.37 loss   1.83% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 19.9 ccpu 2.1 fail 0
+    r1 off   50.0 recv  49.12 loss   1.78% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 19.7 ccpu 3.1 fail 0
+    r0 off  100.0 recv  52.01 loss  47.96% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 14.6 ccpu 1.8 fail 0
+    r1 off  100.0 recv  51.42 loss  48.58% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 17.6 ccpu 1.9 fail 0
+    r0 off  150.0 recv  52.88 loss  64.75% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 21.9 ccpu 1.5 fail 0
+    r1 off  150.0 recv  52.80 loss  64.57% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 20.0 ccpu 2.4 fail 0
+  echo r0 100 100 min 144.33 med 144.44 p95 187.38
+  echo r1 100 100 min 142.46 med 142.57 p95 169.76
+run 3
+  udp_down ceiling 52.98 highest<=1%both 50.0
+    r0 off   12.5 recv  12.50 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 18.0 ccpu 0.4 fail 0
+    r1 off   12.5 recv  12.50 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 17.4 ccpu 0.5 fail 0
+    r0 off   25.0 recv  24.99 loss   0.06% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 19.5 ccpu 0.6 fail 0
+    r1 off   25.0 recv  24.97 loss   0.12% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 21.5 ccpu 0.6 fail 0
+    r0 off   50.0 recv  49.68 loss   0.64% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 264} cliErr 0 hcpu 23.3 ccpu 0.8 fail 0
+    r1 off   50.0 recv  50.00 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 25.8 ccpu 1.0 fail 0
+    r0 off  100.0 recv  52.39 loss  47.62% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 3312} cliErr 0 hcpu 43.7 ccpu 0.7 fail 0
+    r1 off  100.0 recv  51.62 loss  47.85% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 1443} cliErr 0 hcpu 40.3 ccpu 1.3 fail 0
+    r0 off  150.0 recv  52.98 loss  64.28% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 18037} cliErr 0 hcpu 67.0 ccpu 0.7 fail 0
+    r1 off  150.0 recv  51.94 loss  63.08% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 15100} cliErr 0 hcpu 67.1 ccpu 1.0 fail 0
+  udp_up ceiling 53.47 highest<=1%both 25.0
+    r0 off   12.5 recv  12.49 loss   0.01% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 13.3 ccpu 0.3 fail 0
+    r1 off   12.5 recv  12.47 loss   0.23% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 13.1 ccpu 0.3 fail 0
+    r0 off   25.0 recv  24.96 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 14.8 ccpu 1.0 fail 0
+    r1 off   25.0 recv  25.00 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 16.9 ccpu 1.0 fail 0
+    r0 off   50.0 recv  49.50 loss   1.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 19.9 ccpu 0.2 fail 0
+    r1 off   50.0 recv  49.51 loss   0.79% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 20.2 ccpu 0.5 fail 0
+    r0 off  100.0 recv  51.72 loss  48.29% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 16.8 ccpu 0.3 fail 0
+    r1 off  100.0 recv  50.76 loss  49.25% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 17.8 ccpu 1.3 fail 0
+    r0 off  150.0 recv  53.47 loss  64.36% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 15.9 ccpu 0.2 fail 0
+    r1 off  150.0 recv  53.28 loss  64.48% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 17.6 ccpu 0.3 fail 0
+  echo r0 100 100 min 113.4 med 113.65 p95 155.64
+  echo r1 100 100 min 114.77 med 114.91 p95 115.87
+run 4
+  udp_down ceiling 53.16 highest<=1%both 50.0
+    r0 off   12.5 recv  12.50 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 16.1 ccpu 0.7 fail 0
+    r1 off   12.5 recv  12.50 loss   0.01% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 15.8 ccpu 0.7 fail 0
+    r0 off   25.0 recv  25.00 loss   0.02% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 18.1 ccpu 0.9 fail 0
+    r1 off   25.0 recv  25.01 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 22.0 ccpu 1.1 fail 0
+    r0 off   50.0 recv  49.32 loss   0.57% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 234} cliErr 0 hcpu 23.7 ccpu 1.4 fail 0
+    r1 off   50.0 recv  49.87 loss   0.26% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 110} cliErr 0 hcpu 25.0 ccpu 1.6 fail 0
+    r0 off  100.0 recv  51.62 loss  47.88% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 1258} cliErr 0 hcpu 43.2 ccpu 1.6 fail 0
+    r1 off  100.0 recv  52.44 loss  47.56% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 1867} cliErr 0 hcpu 37.4 ccpu 1.4 fail 0
+    r0 off  150.0 recv  51.93 loss  62.71% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 13166} cliErr 0 hcpu 68.3 ccpu 1.0 fail 0
+    r1 off  150.0 recv  53.16 loss  63.66% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 7083} cliErr 0 hcpu 53.6 ccpu 1.8 fail 0
+  udp_up ceiling 52.93 highest<=1%both 25.0
+    r0 off   12.5 recv  12.50 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 31.5 ccpu 1.3 fail 0
+    r1 off   12.5 recv  12.50 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 14.5 ccpu 0.9 fail 0
+    r0 off   25.0 recv  25.00 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 15.8 ccpu 0.7 fail 0
+    r1 off   25.0 recv  25.00 loss   0.00% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 15.3 ccpu 0.6 fail 0
+    r0 off   50.0 recv  49.22 loss   1.08% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 17.4 ccpu 2.1 fail 0
+    r1 off   50.0 recv  49.67 loss   0.65% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 17.6 ccpu 0.6 fail 0
+    r0 off  100.0 recv  51.68 loss  48.52% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 17.4 ccpu 1.0 fail 0
+    r1 off  100.0 recv  51.52 loss  47.99% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 20.1 ccpu 0.8 fail 0
+    r0 off  150.0 recv  52.93 loss  64.57% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 17.9 ccpu 1.9 fail 0
+    r1 off  150.0 recv  52.40 loss  65.07% hostErr {'InErrors': 0, 'RcvbufErrors': 0, 'SndbufErrors': 0} cliErr 0 hcpu 18.3 ccpu 1.3 fail 0
+  echo r0 100 100 min 160.83 med 160.9 p95 162.91
+  echo r1 100 100 min 158.78 med 158.89 p95 200.72
+udp_down median 52.95 min 52.47 max 53.16
+udp_up median 52.905 min 52.15 max 53.47
+tcp_down [39.39, 39.85, 42.63, 45.9, 47.8, 49.97, 51.05, 51.07] median 46.849999999999994
+tcp_up [32.41, 40.01, 43.02, 44.09, 45.2, 46.45, 47.98, 49.07] median 44.645
