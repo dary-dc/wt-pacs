@@ -1,7 +1,54 @@
 state: started
 started: 2026-12-09 09:47 UTC
-heartbeat: 2026-12-09 09:47 UTC
+heartbeat: 2026-12-09 09:54 UTC
 by: 4rXuqpsv
-outputs: (none yet)
+outputs: claude/host-ask-queue b73116006 (from claude/release-v0 5ae01d87e: arms.sh profile=<name>, HOST-LINK-PROFILE-REVIEW M1; rounds.mjs a list of cells), not merged, no PR
 ## Resume
 2026-12-09 09:47 UTC: claimed (docs/queue-2026-12-09.md, first due row: needs HOST-TOOLS-GATHER done, TRANSPORT-HOST-PROGRAM-FIX-REVIEW done). HOST-LOCK is held by HOST-IW-REAL (run U to about 10:00, then run D). Next: read the brief, `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 2 and its corrections, HOST-IW-REAL's protocol and probes; write this row's protocol and rule here before any row; check R and W are reachable on the `-stats` image and `HOST-LINK-PROFILE`'s LTE profile at 40 Mbit/s; take HOST-LOCK only when HOST-IW-REAL frees it.
+2026-12-09 09:54 UTC: built and pushed `claude/host-ask-queue` b73116006 (arms.py `profile=<name>`: the link profile on before the first slot and off after the deploy is put back, also on a failure and SIGTERM; 3 new tests in arms_test.py, 5 mutants each failing one: no profile_off, terminate instead of killpg, no wait for `applied`, any profile name, a fixed hold; rounds.mjs takes `cell` as a list, a check each in turn, checked with a stub jump.mjs; lab-host.md §10 one sentence). Protocol written below, before any row. Next: wait for HOST-LOCK (HOST-IW-REAL holds it, run U then run D); then take it, merge claude/host-ask-queue into claude/net-check, run the pilot, then the counted jobs as below.
+
+## Protocol (written 2026-12-09 09:54 UTC, before any row, by this session)
+
+Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 2, its B1 and M1 corrections; tightened here, never loosened.
+
+* **Arms** (`lab/host/arms.sh` at `claude/host-ask-queue`, on the host's `host`+`stats` deploy of `claude/release-v0` 621caeaa5, the
+  `-stats` image built with `telemetry lab-levers`): **P** today's one stream (no flag), **R** `stream-mode=per-frame-asks-first`
+  (ranked streams, PR 473), **W** `send-window-follows-cwnd`. One job of three arms: a Williams square and its mirror (every arm at
+  every position equally often over 6 blocks). **A/A**: one job `P PP` (P in both, 2 blocks ABBA, the same slot length) run first in
+  each form, M1's literal form.
+* **Forms**: **N** no profile (the path as it is: about 53 Mbit/s, cap outside both kernels, 114-197 ms); **L** `profile=lte-40`
+  (`delay 19ms rate 40mbit limit 2640 loss 0.1%`, server to client only, product ports only; HOST-LINK-PROFILE). L needs the egress
+  helper on the host (the coordinator's §10 install, *not done* at 2026-12-09 09:54 UTC by `docs/lines/coordination.md`): if the L job's profile does not
+  go on, the job serves no arm (arms.py refuses first), L is reported **not run, blocked on the install**, and the verdict is N's only,
+  marked provisional (the rule asks both forms).
+* **Client**: one GitHub-hosted runner a job (net-check workflow at `claude/net-check`, `"arms": ["ts"]`, `"minutes"` covering the job),
+  `lab/net-client/jump.mjs` cells **J1** (to the last frame, 300 ms after frame 0 is shown), **J3** (to frame 20, the same), **F** (the
+  fill alone), taken in turn a check each.
+* **The series, decided by a pilot before any counted row** (not counted; P deployed, no arms job, no profile): two checks of J1 on
+  `dbts_b1-q8-g8` (the brief's) and two on `dbts_b1` (its lossless HTJ2K form, 50 frames). HOST-IW-REAL's probe 2 saw `dbts_b1-q8-g8`'s
+  fill end before frame 0 was shown on a runner (software AV1), so J1 there may time a held frame, not an ask behind a fill. **Rule:** the
+  counted runs use `dbts_b1-q8-g8` if both its pilot J1 checks have no `afterFill` and a `jumpMs`; else `dbts_b1` if both of its do; else
+  the row stops, reports the pilot and asks for a fixture (no counted row on a series whose jump lands after its fill).
+* **Slot and blocks**, set from the pilot's own durations before any counted row: `slot_s` = 2.5 x the longest pilot check (t1-t0) of
+  the chosen series, rounded up to 10 s, at least 60 s; `blocks` = 9 (the program's) if 3 x 9 slots x (slot_s + 15 s) fit in 55 min
+  (the net-check job's 60-minute bound less its setup), else 6 (a whole Williams cycle); fewer than 6 fits: the row stops and says so.
+  `stats` on every job (HOST-ARMS-REVIEW M2). If HOST-IW-REAL's jobs show a result near 1 MiB at its slot count (HOST-ARMS-REVIEW M1),
+  the slot count is cut to stay under 0.8 MiB by that size per slot, said here before the run.
+* **Readings**, per check: `jumpMs` (J1, J3), `fillMs` (every cell), `afterFill`, `error`, the runner's `RcvbufErrors` delta; placed by
+  `assign.py` (1 000 ms margin) or dropped with why. Per slot: the server's path rows (lost and sent packets, cwnd, RTT). The runner's
+  region and TCP RTT a run (`where.sh`).
+* **Statistic**: per block, the median of each reading per arm and cell; paired difference (X-P)/P a block for X in R, W, and (PP-P)/P
+  from the A/A job; the median over blocks and a 95 % bootstrap interval (10 000 resamples of blocks, seed 1). A check with `afterFill`
+  or an `error` is out of its cell's jump statistic, counted and reported per arm.
+* **Rule** (program rank 2 with M1): an arm X is **better than P** only if, in both forms and for both J1 and J3, (1) its jump's paired
+  median is below 0, (2) the interval excludes 0, (3) its magnitude exceeds the A/A spread (the upper end of |PP-P|'s interval, the same
+  cell and form); and in no form and no cell is its fill's paired median above +3 % with an interval excluding 0. Else a **tie, and a tie
+  keeps P**. An arm with more failed checks than P in either form is reported first and refused whatever the times. R against W is read
+  the same way, as a reading. **PR 473's fill x1.06-1.10 "reproduced"** if R's J1 fill is 1.04 x P's or more in at least 7 of 9 blocks
+  (5 of 6 if 6) on L; on N it is a reading. A wire change is the owner's: the row brings the evidence only.
+* **Prediction** (the program's, *theory*/*derived*/*measured on the relay*, before rows): jump latency x0.2-0.6 for R and W against P
+  on L; on N smaller gains (6 MiB at 53 Mbit/s is about 0.95 s of wait, *derived*); F ties; the fill's x1.06-1.10 reproduces if it is the
+  transport's, vanishes if it was the relay's.
+* **Bounds named in the result**: the host's ceiling (about 53 Mbit/s each way, outside both kernels), the runner (4 vCPU, SwiftShader,
+  software decode, `rmem_max` 1 MiB, about the path's BDP: `RcvbufErrors` rising in an arm calls it client-bound), one region a job, L
+  one-way (server to client) and IPv4 only. Never claims: a phone's queue, a radio's loss.
