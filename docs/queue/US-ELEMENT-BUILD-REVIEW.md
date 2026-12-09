@@ -26,7 +26,7 @@ the definition the registered one. `rules.mjs` green after; no test pins the tim
 
 **F2, owed before cell S2 counts (not a blocker for the build).** E's revisits are paints from our store, not seeks: a paused
 `show(i)` first asks the worker to `cover(i, null)`, which paints slice i at once if the store holds its luma from an earlier visit
-(`holdView`), and the harness's end is that `shown`. In the dry run E's back steps read a median of 16-17 ms on 7 of 10 runs (one P,
+(`holdView`), and the harness's end is that `shown`. In the dry run E's back steps read a median of 16-17 ms on 6 of 10 runs (one P,
 as ours) and forward 33-50 ms (*derived* from `dry-2026-12-08-read.tsv`); every back step and, on the short clips, every jump lands on
 a visited slice. The reader should report E's moves split into first visits (the element's seek) and revisits (our store), since the
 protocol's predictions for E are about its seek. The design's section 6 now says so; the reader is unchanged.
