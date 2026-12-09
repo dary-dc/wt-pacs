@@ -2,9 +2,9 @@
 
 state: started
 started: 2026-12-09 03:37 UTC
-heartbeat: 2026-12-09 04:12 UTC
+heartbeat: 2026-12-09 04:22 UTC
 by: dz2pYvAu
-outputs: claude/host-server-stats d8c177f07 (from claude/release-v0 1eb506963)
+outputs: claude/host-server-stats badd75039 (d8c177f07 code and tests, badd75039 docs) (from claude/release-v0 1eb506963)
 ## Resume
 2026-12-09 03:37 UTC: claimed. Next: read the brief (docs/queue-2026-12-09.md), docs/lines/transport.md §Open, the lab deploy's
 job and the server's session code on claude/release-v0; then the per-session stats, off by default, tests.
@@ -20,4 +20,8 @@ scripts; gate --quick.
 lab/host/path-stats.sh, two runner_test.py tests (pass). Running: `cargo test -p series-server --features telemetry` on the two
 tests. Next: mutants, the absence check, docs (telemetry-server-pipeline.md §Path sampling, lab-host.md §5, transport line),
 gate --quick, done.
+2026-12-09 04:22 UTC: the two server tests pass (`cargo test -p series-server --features telemetry -- a_session_shorter
+the_close_is`); mutants M1-M4 of path.rs and M5-M8 of deploy.sh and path-stats.sh all killed; compose config merges the overlay;
+docs at badd75039. Running: `scripts/gate.sh --quick` then `server/scripts/check_telemetry_absent.sh` (logs in the scratch dir;
+if stalled, rerun both from the branch). Next: result, line doc, done.
 ## Result
