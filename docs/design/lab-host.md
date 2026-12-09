@@ -329,3 +329,85 @@ the setup runs. Open: whether 1 GB runs the two servers with the release's serie
 | `read -rs TOKEN` in a pasted block (§6) | `read -rsp`, the block run as a file (the fix's review, m1). |
 | A fine-grained token on a second repository, `wt-pacs-lab`, alone; results on its default branch; "whoever holds the host cannot write wt-pacs at all" (§1, §2, §4, §6) | A write deploy key on wt-pacs born on the host, results on wt-pacs's `lab-host/results` (the owner, 2026-12-08 15:10 UTC). The token's steps, file and check are gone; the key reaches every branch of wt-pacs no ruleset protects (§4). |
 | Step 2 writes `rules.v4` whole (§6) | It keeps every chain and table the image ships, replacing `INPUT` and `FORWARD` alone, and saves the image's file first as `rules.v4.image`: the first host's image had an outbound chain of its own, which the whole file would have removed (`claude/work-ledger:docs/queue/VM-SETUP.md`, 2026-12-08). |
+
+## 10 · A link profile on the egress
+
+*Built 2026-12-09 (`claude/host-link-profile`), nothing run on the host.* A measuring row puts one named profile of
+[`../transport/link-profiles.md`](../transport/link-profiles.md) §4 on the host's egress for its own run, with a job
+`link-profile.sh <profile> <hold_s>`: the profile on, held `hold_s` seconds (1 to 3 600) while the clients run, then off.
+Its results are `profile.csv` (`applied` and `cleared`, UTC ms on the host's clock, so rows are assigned by the host's log,
+as a switch of server arms is) and `qdisc.txt` (`tc -s qdisc show`: packets sent and dropped by the profile; no
+interface name).
+
+| profile | netem, one way on the server's egress | from |
+| --- | --- | --- |
+| `lte-40` | `delay 19ms rate 40mbit limit 2640 loss 0.1%` | §4's 4G / LTE form, `delay 19ms rate 50mbit limit 3300 loss 0.1%`, its rate capped at 40 Mbit/s: the path's own cap is about 53 Mbit/s and outside the host (`claude/host-ceiling:docs/transport/evidence/host-ceiling.md`), so a profile is the bottleneck only below it (**derived**, `claude/work-ledger:docs/queue/TRANSPORT-HOST-PROGRAM.md`); `limit` keeps §4's queue in time, 3 300 × 12 000 bit ÷ 50 Mbit/s = 0.79 s, × 40 Mbit/s ÷ 12 000 bit = 2 640 packets (**derived**). §4's 40 ms outage every 30 s is **not applied**: a timed change, which nothing asks for yet |
+| `outage` | `loss 100%` | total loss; its length is the job's `hold_s` (the outage question's 3, 5, 60 and 300 s) |
+
+**Only the product's ports.** The profile takes the packets whose source port is 443, 4433 or 4434 (`tc` `u32` on IPv4,
+at the fixed offset of a header without options); everything else leaves as before. So the host's control path, the
+runner's fetch over HTTPS and its push over SSH and the coordinator's SSH, keeps its link through an outage, and the job
+pushes its own results. The page's 443 is a port Docker publishes; its replies reach the qdisc with source port 443
+because the NAT is undone before a packet is queued for the device (**theory**, not checked on the host).
+
+**A GSO send is split before netem.** netem draws its loss once a packet the stack hands it, and splits a GSO packet only to
+corrupt it (`net/sched/sch_netem.c`, `netem_enqueue`, v6.8: "`/* Drop packet? */ if (loss_event(q)) {`" drops the whole
+`skb`; "netem can't properly corrupt a megapacket (like we get from GSO), so instead when we statistically choose to corrupt
+one, we instead segment it"). The server sends up to 24 datagrams a `sendmsg` ([`../transport/design.md`](../transport/design.md),
+GSO cap), so 0.1 % would have dropped bursts of up to 24. A `tbf` above netem, at 10 Gbit/s with a burst of the device's MTU
+plus 64 bytes, segments every larger GSO packet (`sch_tbf.c`, `tbf_enqueue`, v6.8: "`if (qdisc_pkt_len(skb) > q->max_size) {
+if (skb_is_gso(skb) && skb_gso_validate_mac_len(skb, q->max_size)) return tbf_segment(skb, sch, to_free);`"), so netem's
+loss and `limit` count datagrams and TCP segments, as §4's forms assume.
+
+**Always removed**, three ways, each tested but the reboot:
+
+* the job's `EXIT` trap, at its end, on a failure and on the runner's `SIGTERM` (bash runs the trap on it; the hold is a
+  background `sleep` and a `wait`, so the trap runs at once, not when the hold would have ended);
+* the helper's own deadline, for a `SIGKILL` (the runner's, 30 s after its `SIGTERM`) or a crash: `apply` takes a deadline
+  (the job passes `hold_s + 60`) and starts a root process in its own session that clears the profile then, which `labrun`
+  cannot kill; `clear` or a later `apply` cancels it;
+* a reboot: a qdisc is the running kernel's state, and nothing saved puts it back (the deadline's process id is in `/run`, a
+  `tmpfs`), **theory**.
+
+`clear` removes the root qdisc only when it is the helper's (handle `7a70:`), and the kernel restores the device's default.
+
+**The privilege, and why this one.** A qdisc needs `CAP_NET_ADMIN`. `labrun` gets one `sudo` line for one root-owned file,
+`/usr/local/sbin/wt-pacs-egress-profile`, a copy of `lab/host/egress-profile` at a reviewed commit, installed by the
+coordinator. It takes `apply <profile> <deadline_s>` (the two names above, a deadline of 1 to 3 700 s), `clear` and `show`,
+and changes only the root qdisc of the default route's device. A job cannot change what runs as root through it: the copy is
+root's, and a newer helper is installed again by hand. Not chosen: `CAP_NET_ADMIN` on `labrun` or a capability on `tc`
+(every interface and qdisc, and the rest of netlink); the docker group, which `labrun` is in and which is root already (§4),
+so `docker run --network host --cap-add NET_ADMIN` would need no change on the host, but leans on the privilege the
+workflow's securing should take away. So the line adds nothing `labrun` lacks today, and is the one grant left if the docker
+group goes. The helper has no `.sh` name, so the runner refuses it as a job (§2).
+
+**The coordinator's one-time change**, over SSH, when no measurement holds the host (`claude/work-ledger:docs/queue/HOST-LOCK.md`), `C` the reviewed commit holding the helper:
+
+```bash
+set -euo pipefail
+C=<the reviewed commit>
+sudo -u labrun git -C /var/lib/wt-pacs-lab/src fetch -q origin
+sudo -u labrun git -C /var/lib/wt-pacs-lab/src show "$C:lab/host/egress-profile" |
+  sudo install -o root -g root -m 0755 /dev/stdin /usr/local/sbin/wt-pacs-egress-profile
+echo 'labrun ALL=(root) NOPASSWD: /usr/local/sbin/wt-pacs-egress-profile' |
+  sudo install -o root -g root -m 0440 /dev/stdin /etc/sudoers.d/wt-pacs-egress-profile
+sudo visudo -cf /etc/sudoers.d/wt-pacs-egress-profile
+sudo modprobe -a sch_prio sch_tbf sch_netem cls_u32 ||
+  { sudo apt-get install -y "linux-modules-extra-$(uname -r)" && sudo modprobe -a sch_prio sch_tbf sch_netem cls_u32; }
+sudo -u labrun sudo -n /usr/local/sbin/wt-pacs-egress-profile apply lte-40 30
+sudo -u labrun sudo -n /usr/local/sbin/wt-pacs-egress-profile show
+sudo -u labrun sudo -n /usr/local/sbin/wt-pacs-egress-profile clear
+```
+
+Undone by `sudo rm /etc/sudoers.d/wt-pacs-egress-profile /usr/local/sbin/wt-pacs-egress-profile`.
+
+**Tested** by `lab/host/egress-profile_test.sh` (in the gate where root or `sudo -n` and the kernel's `prio`, `tbf`, `netem`
+and `u32` exist: a GitHub-hosted runner has them, a cloud session's container does not, so the gate skips it there and says
+so): two network namespaces joined by a veth pair, the helper on the server side's default route, echo servers on UDP 4433
+and 5000 and TCP 443 and 5000. Refusals change nothing; `lte-40` delays UDP 4433's echo by its 19 ms and leaves 5000's;
+a GSO send of 10 datagrams meets netem as 10 packets; `outage` drops UDP 4433 and TCP 443's handshake and leaves 5000's;
+`clear`, the deadline, a second `apply` cancelling the first's deadline, a foreign root qdisc left by `clear`; the job's end
+and its `SIGTERM` remove the profile and log both. Each claim was mutated and the test failed on each mutant. **Not
+tested**: a `SIGKILL` of the job (the deadline it relies on is tested alone), a reboot, the `sudo` line, Docker's NAT and the
+host's MTU (the burst follows it) on the host, and the rate's and the queue's behaviour under load, which are netem's own and
+not measured here.

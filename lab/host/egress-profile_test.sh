@@ -50,10 +50,10 @@ def udp(port):
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind(("0.0.0.0", port))
     while True:
         data, peer = s.recvfrom(2048)
-    if data == b"gso":
-        s.sendmsg([b"y" * 10000], [(socket.SOL_UDP, 103, struct.pack("H", 1000))], peer)
-    else:
-        s.sendto(data, peer)
+        if data == b"gso":
+            s.sendmsg([b"y" * 10000], [(socket.SOL_UDP, 103, struct.pack("H", 1000))], peer)
+        else:
+            s.sendto(data, peer)
 def tcp(port):
     s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("0.0.0.0", port)); s.listen()
     while True:
