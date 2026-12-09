@@ -1,0 +1,278 @@
+?mutate=draw first: nothing uploaded, so every L frame of both draws must read not exact before the cell counts
+  uscine_crc3 L round 1/1, battery 31.3 °C
+  uscine_crc3 V round 1/1, battery 31.5 °C
+copy: check 0/28 exact (0 missing); cine 2 runs, 1/126 late (0 fed late), draw ms {'median': 0.1, 'low': 0, 'high': 0.7, 'n': 126}, bytes copied {'median': 0.0, 'low': 0, 'high': 0, 'n': 128}, PSS peak MiB {'median': 0.2, 'low': 0.0, 'high': 0.4, 'n': 2}, after collection {'median': -9.4, 'low': -10.8, 'high': -8.1, 'n': 2}, decoders ['c2.qti.av1.decoder', 'c2.qti.av1.decoder.low_latency', 'c2.qti.av1.decoder.secure']
+  cpu ms a frame browser/.android.chrome: {'median': 1.0, 'low': 0.9, 'high': 1.1, 'n': 2}
+  cpu ms a frame browser/NetworkService: {'median': 0.3, 'low': 0.3, 'high': 0.3, 'n': 2}
+  cpu ms a frame browser/ThreadPoolForeg: {'median': 2.0, 'low': 2.0, 'high': 2.0, 'n': 2}
+  cpu ms a frame browser/binder:27814_: {'median': 1.7, 'low': 1.7, 'high': 1.7, 'n': 1}
+  cpu ms a frame browser/binder:30129_: {'median': 1.7, 'low': 1.7, 'high': 1.7, 'n': 1}
+  cpu ms a frame gpu/Chrome_ChildIOT: {'median': 0.4, 'low': 0.3, 'high': 0.5, 'n': 2}
+  cpu ms a frame gpu/CompositorGpuTh: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/CrGpuMain: {'median': 1.2, 'low': 1.1, 'high': 1.2, 'n': 2}
+  cpu ms a frame gpu/HwBinder:27886_: {'median': 0.8, 'low': 0.8, 'high': 0.8, 'n': 1}
+  cpu ms a frame gpu/HwBinder:30203_: {'median': 1.1, 'low': 1.1, 'high': 1.1, 'n': 1}
+  cpu ms a frame gpu/ThreadPoolSingl: {'median': 1.1, 'low': 0.9, 'high': 1.2, 'n': 2}
+  cpu ms a frame gpu/VizCompositorTh: {'median': 0.2, 'low': 0.2, 'high': 0.3, 'n': 2}
+  cpu ms a frame gpu/binder:27886_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame gpu/binder:30203_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame gpu/ileged_process: {'median': 0.2, 'low': 0.2, 'high': 0.3, 'n': 2}
+  cpu ms a frame renderer/Chrome_ChildIOT: {'median': 0.7, 'low': 0.6, 'high': 0.8, 'n': 2}
+  cpu ms a frame renderer/CrRendererMain: {'median': 0.5, 'low': 0.5, 'high': 0.5, 'n': 2}
+  cpu ms a frame renderer/DedicatedWorker: {'median': 1.0, 'low': 0.9, 'high': 1.1, 'n': 2}
+  cpu ms a frame renderer/Media: {'median': 0.6, 'low': 0.5, 'high': 0.8, 'n': 2}
+  cpu ms a frame renderer/ThreadPoolForeg: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:27862_: {'median': 0.3, 'low': 0.3, 'high': 0.3, 'n': 1}
+  cpu ms a frame renderer/binder:30179_: {'median': 0.5, 'low': 0.5, 'high': 0.5, 'n': 1}
+  PSS MiB browser: peak {'median': -17.5, 'low': -35.0, 'high': 0.0, 'n': 2}, after collection {'median': -35.5, 'low': -37.0, 'high': -34.0, 'n': 2}
+  PSS MiB codec: peak {'median': -0.1, 'low': -0.1, 'high': 0.0, 'n': 2}, after collection {'median': -0.1, 'low': -0.1, 'high': -0.1, 'n': 2}
+  PSS MiB gpu: peak {'median': 11.6, 'low': 0.0, 'high': 23.1, 'n': 2}, after collection {'median': 16.6, 'low': 16.5, 'high': 16.7, 'n': 2}
+  PSS MiB renderer: peak {'median': 6.0, 'low': 0.0, 'high': 12.1, 'n': 2}, after collection {'median': 9.3, 'low': 9.3, 'high': 9.3, 'n': 2}
+  PSS MiB zygote: peak {'median': 0.1, 'low': 0.0, 'high': 0.2, 'n': 2}, after collection {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 2}
+frame: check 0/28 exact (0 missing); cine 2 runs, 0/126 late (0 fed late), draw ms {'median': 0.1, 'low': 0, 'high': 0.5, 'n': 126}, bytes copied {'median': 0.0, 'low': 0, 'high': 0, 'n': 128}, PSS peak MiB {'median': 2.0, 'low': 0.0, 'high': 4.1, 'n': 2}, after collection {'median': -5.5, 'low': -7.6, 'high': -3.5, 'n': 2}, decoders ['c2.qti.av1.decoder', 'c2.qti.av1.decoder.low_latency', 'c2.qti.av1.decoder.secure']
+  cpu ms a frame browser/.android.chrome: {'median': 1.1, 'low': 0.9, 'high': 1.2, 'n': 2}
+  cpu ms a frame browser/Chrome_IOThread: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame browser/NetworkService: {'median': 0.5, 'low': 0.5, 'high': 0.6, 'n': 2}
+  cpu ms a frame browser/RenderThread: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame browser/ThreadPoolForeg: {'median': 2.3, 'low': 2.2, 'high': 2.3, 'n': 2}
+  cpu ms a frame browser/binder:28233_: {'median': 1.6, 'low': 1.6, 'high': 1.6, 'n': 1}
+  cpu ms a frame browser/binder:29667_: {'median': 1.6, 'low': 1.6, 'high': 1.6, 'n': 1}
+  cpu ms a frame gpu/Chrome_ChildIOT: {'median': 0.5, 'low': 0.5, 'high': 0.5, 'n': 2}
+  cpu ms a frame gpu/CrGpuMain: {'median': 1.2, 'low': 1.1, 'high': 1.2, 'n': 2}
+  cpu ms a frame gpu/HwBinder:28315_: {'median': 1.1, 'low': 1.1, 'high': 1.1, 'n': 1}
+  cpu ms a frame gpu/HwBinder:29760_: {'median': 1.1, 'low': 1.1, 'high': 1.1, 'n': 1}
+  cpu ms a frame gpu/ThreadPoolSingl: {'median': 1.3, 'low': 1.2, 'high': 1.4, 'n': 2}
+  cpu ms a frame gpu/VizCompositorTh: {'median': 0.2, 'low': 0.2, 'high': 0.3, 'n': 2}
+  cpu ms a frame gpu/binder:28315_: {'median': 0.5, 'low': 0.5, 'high': 0.5, 'n': 1}
+  cpu ms a frame gpu/binder:29760_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame gpu/ileged_process: {'median': 0.5, 'low': 0.5, 'high': 0.5, 'n': 2}
+  cpu ms a frame renderer/Chrome_ChildIOT: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 2}
+  cpu ms a frame renderer/Compositor: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/CrRendererMain: {'median': 0.2, 'low': 0.2, 'high': 0.3, 'n': 2}
+  cpu ms a frame renderer/DedicatedWorker: {'median': 1.0, 'low': 0.9, 'high': 1.1, 'n': 2}
+  cpu ms a frame renderer/Media: {'median': 0.7, 'low': 0.6, 'high': 0.8, 'n': 2}
+  cpu ms a frame renderer/binder:28313_: {'median': 0.5, 'low': 0.5, 'high': 0.5, 'n': 1}
+  cpu ms a frame renderer/binder:29757_: {'median': 0.5, 'low': 0.5, 'high': 0.5, 'n': 1}
+  PSS MiB browser: peak {'median': -36.0, 'low': -36.3, 'high': -35.7, 'n': 2}, after collection {'median': -34.1, 'low': -34.3, 'high': -33.9, 'n': 2}
+  PSS MiB codec: peak {'median': -0.1, 'low': -0.1, 'high': -0.1, 'n': 2}, after collection {'median': -0.1, 'low': -0.1, 'high': -0.1, 'n': 2}
+  PSS MiB gpu: peak {'median': 20.9, 'low': 18.7, 'high': 23.2, 'n': 2}, after collection {'median': 14.2, 'low': 12.0, 'high': 16.5, 'n': 2}
+  PSS MiB renderer: peak {'median': 12.1, 'low': 12.1, 'high': 12.2, 'n': 2}, after collection {'median': 9.2, 'low': 9.2, 'high': 9.3, 'n': 2}
+  PSS MiB zygote: peak {'median': 5.0, 'low': 5.0, 'high': 5.0, 'n': 2}, after collection {'median': 5.0, 'low': 5.0, 'high': 5.0, 'n': 2}
+software: check 0/28 exact (0 missing); cine 2 runs, 0/126 late (0 fed late), draw ms {'median': 0.1, 'low': 0, 'high': 0.8, 'n': 126}, bytes copied {'median': 0.0, 'low': 0, 'high': 0, 'n': 128}, PSS peak MiB {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 2}, after collection {'median': -15.0, 'low': -18.1, 'high': -11.8, 'n': 2}, decoders []
+  cpu ms a frame browser/.android.chrome: {'median': 1.1, 'low': 1.1, 'high': 1.1, 'n': 2}
+  cpu ms a frame browser/Chrome_IOThread: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame browser/Chrome_ProcessL: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame browser/NetworkService: {'median': 0.4, 'low': 0.3, 'high': 0.5, 'n': 2}
+  cpu ms a frame browser/ThreadPoolForeg: {'median': 2.3, 'low': 2.0, 'high': 2.5, 'n': 2}
+  cpu ms a frame browser/binder:28702_: {'median': 1.6, 'low': 1.6, 'high': 1.6, 'n': 1}
+  cpu ms a frame browser/binder:29212_: {'median': 1.4, 'low': 1.4, 'high': 1.4, 'n': 1}
+  cpu ms a frame gpu/Chrome_ChildIOT: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 2}
+  cpu ms a frame gpu/CrGpuMain: {'median': 0.7, 'low': 0.6, 'high': 0.8, 'n': 2}
+  cpu ms a frame gpu/VizCompositorTh: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:28789_: {'median': 0.5, 'low': 0.5, 'high': 0.5, 'n': 1}
+  cpu ms a frame gpu/binder:29289_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame renderer/Chrome_ChildIOT: {'median': 0.3, 'low': 0.3, 'high': 0.3, 'n': 2}
+  cpu ms a frame renderer/Compositor: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/CrRendererMain: {'median': 0.4, 'low': 0.3, 'high': 0.5, 'n': 2}
+  cpu ms a frame renderer/DedicatedWorker: {'median': 0.8, 'low': 0.8, 'high': 0.8, 'n': 2}
+  cpu ms a frame renderer/ThreadPoolForeg: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 2}
+  cpu ms a frame renderer/binder:28786_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame renderer/binder:29266_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  PSS MiB browser: peak {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 2}, after collection {'median': -33.9, 'low': -34.5, 'high': -33.2, 'n': 2}
+  PSS MiB codec: peak {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 2}, after collection {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 2}
+  PSS MiB gpu: peak {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 2}, after collection {'median': 6.2, 'low': 6.1, 'high': 6.2, 'n': 2}
+  PSS MiB renderer: peak {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 2}, after collection {'median': 10.2, 'low': 10.2, 'high': 10.2, 'n': 2}
+  PSS MiB zygote: peak {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 2}, after collection {'median': 2.6, 'low': 0.2, 'high': 5.0, 'n': 2}
+copy - software, renderer CPU ms a frame: {'msPerFrame': {'median': 0.939, 'low': 0.939, 'high': 0.939, 'n': 1}, 'aaSpread': 0.937, 'reading': 'software lower'}
+copy - software, gpu CPU ms a frame: {'msPerFrame': {'median': 3.281, 'low': 3.281, 'high': 3.281, 'n': 1}, 'aaSpread': 1.094, 'reading': 'software lower'}
+copy - software, codec CPU ms a frame: {'msPerFrame': {'median': 0, 'low': 0, 'high': 0, 'n': 1}, 'aaSpread': 0, 'reading': 'a tie, inside the A/A spread'}
+copy - software, total CPU ms a frame: {'msPerFrame': {'median': 3.908, 'low': 3.908, 'high': 3.908, 'n': 1}, 'aaSpread': 2.187, 'reading': 'software lower'}
+frame - software, renderer CPU ms a frame: {'msPerFrame': {'median': 0.783, 'low': 0.783, 'high': 0.783, 'n': 1}, 'aaSpread': 0.313, 'reading': 'software lower'}
+frame - software, gpu CPU ms a frame: {'msPerFrame': {'median': 3.829, 'low': 3.829, 'high': 3.829, 'n': 1}, 'aaSpread': 0.312, 'reading': 'software lower'}
+frame - software, codec CPU ms a frame: {'msPerFrame': {'median': 0, 'low': 0, 'high': 0, 'n': 1}, 'aaSpread': 0, 'reading': 'a tie, inside the A/A spread'}
+frame - software, total CPU ms a frame: {'msPerFrame': {'median': 4.846, 'low': 4.846, 'high': 4.846, 'n': 1}, 'aaSpread': 1.251, 'reading': 'software lower'}
+frame - copy, renderer CPU ms a frame: {'msPerFrame': {'median': -0.157, 'low': -0.157, 'high': -0.157, 'n': 1}, 'aaSpread': 0.937, 'reading': 'a tie, inside the A/A spread'}
+frame - copy, gpu CPU ms a frame: {'msPerFrame': {'median': 0.548, 'low': 0.548, 'high': 0.548, 'n': 1}, 'aaSpread': 1.094, 'reading': 'a tie, inside the A/A spread'}
+frame - copy, codec CPU ms a frame: {'msPerFrame': {'median': 0, 'low': 0, 'high': 0, 'n': 1}, 'aaSpread': 0, 'reading': 'a tie, inside the A/A spread'}
+frame - copy, total CPU ms a frame: {'msPerFrame': {'median': 0.938, 'low': 0.938, 'high': 0.938, 'n': 1}, 'aaSpread': 2.187, 'reading': 'a tie, inside the A/A spread'}
+PASS every draw ran, with no page error
+PASS ?mutate=draw: L frames judged on every arm, every one not exact
+MUTANT PASS
+  uscine_crc3 L round 1/3, battery 32.4 °C
+  uscine_crc3 V round 1/3, battery 32.8 °C
+  uscine_crc3 V round 2/3, battery 32.7 °C
+  uscine_crc3 V round 3/3, battery 32.9 °C
+copy: check 28/28 exact (0 missing); cine 6 runs, 12/17274 late (3 fed late), draw ms {'median': 13.2, 'low': 4.9, 'high': 45.6, 'n': 17274}, bytes copied {'median': 1161960.0, 'low': 1161960, 'high': 1161960, 'n': 17280}, PSS peak MiB {'median': 41.5, 'low': 33.8, 'high': 45.6, 'n': 6}, after collection {'median': 9.6, 'low': 0.6, 'high': 14.4, 'n': 6}, decoders ['c2.qti.av1.decoder', 'c2.qti.av1.decoder.low_latency', 'c2.qti.av1.decoder.secure']
+  cpu ms a frame browser/.android.chrome: {'median': 0.1, 'low': 0.1, 'high': 0.1, 'n': 6}
+  cpu ms a frame browser/Chrome_IOThread: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame browser/GoogleApiHandle: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame browser/Jit thread pool: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame browser/MemoryInfra: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame browser/NetworkService: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame browser/ReferenceQueueD: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame browser/RenderThread: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 3}
+  cpu ms a frame browser/ThreadPoolForeg: {'median': 0.1, 'low': 0.1, 'high': 0.2, 'n': 6}
+  cpu ms a frame browser/binder:13087_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:19700_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:21772_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:31467_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:31898_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:8554_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/queued-work-loo: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame gpu/Chrome_ChildIOT: {'median': 0.8, 'low': 0.8, 'high': 0.8, 'n': 6}
+  cpu ms a frame gpu/CodecLooper: {'median': 0.1, 'low': 0.1, 'high': 0.1, 'n': 6}
+  cpu ms a frame gpu/CompositorGpuTh: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 4}
+  cpu ms a frame gpu/CrGpuMain: {'median': 3.5, 'low': 3.5, 'high': 3.6, 'n': 6}
+  cpu ms a frame gpu/HwBinder:13174_: {'median': 0.9, 'low': 0.9, 'high': 0.9, 'n': 1}
+  cpu ms a frame gpu/HwBinder:19779_: {'median': 0.9, 'low': 0.9, 'high': 0.9, 'n': 1}
+  cpu ms a frame gpu/HwBinder:21891_: {'median': 0.9, 'low': 0.9, 'high': 0.9, 'n': 1}
+  cpu ms a frame gpu/HwBinder:31589_: {'median': 0.9, 'low': 0.9, 'high': 0.9, 'n': 1}
+  cpu ms a frame gpu/HwBinder:31976_: {'median': 0.9, 'low': 0.9, 'high': 0.9, 'n': 1}
+  cpu ms a frame gpu/HwBinder:8671_: {'median': 0.9, 'low': 0.9, 'high': 0.9, 'n': 1}
+  cpu ms a frame gpu/ReferenceQueueD: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame gpu/ThreadPoolForeg: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame gpu/ThreadPoolSingl: {'median': 1.0, 'low': 1.0, 'high': 1.0, 'n': 6}
+  cpu ms a frame gpu/VizCompositorTh: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame gpu/binder:13174_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:19779_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:21891_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:31589_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:31976_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:8671_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/ileged_process: {'median': 0.3, 'low': 0.3, 'high': 0.3, 'n': 6}
+  cpu ms a frame renderer/Chrome_ChildIOT: {'median': 1.0, 'low': 1.0, 'high': 1.0, 'n': 6}
+  cpu ms a frame renderer/Compositor: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 2}
+  cpu ms a frame renderer/CrRendererMain: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame renderer/DedicatedWorker: {'median': 8.3, 'low': 8.2, 'high': 8.3, 'n': 6}
+  cpu ms a frame renderer/Media: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 6}
+  cpu ms a frame renderer/ThreadPoolForeg: {'median': 0.3, 'low': 0.3, 'high': 0.3, 'n': 6}
+  cpu ms a frame renderer/ThreadPoolServi: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 3}
+  cpu ms a frame renderer/binder:13172_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:19754_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:21878_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:31588_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:31974_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:8668_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  PSS MiB browser: peak {'median': -30.6, 'low': -33.0, 'high': -27.5, 'n': 6}, after collection {'median': -31.0, 'low': -32.6, 'high': -28.6, 'n': 6}
+  PSS MiB codec: peak {'median': -0.1, 'low': -0.2, 'high': 0.2, 'n': 6}, after collection {'median': -0.1, 'low': -0.2, 'high': 0.2, 'n': 6}
+  PSS MiB gpu: peak {'median': 32.5, 'low': 27.3, 'high': 33.2, 'n': 6}, after collection {'median': 22.2, 'low': 16.3, 'high': 23.5, 'n': 6}
+  PSS MiB renderer: peak {'median': 38.1, 'low': 35.9, 'high': 39.2, 'n': 6}, after collection {'median': 16.3, 'low': 15.4, 'high': 16.7, 'n': 6}
+  PSS MiB zygote: peak {'median': 2.6, 'low': 0.2, 'high': 5.0, 'n': 6}, after collection {'median': 2.6, 'low': 0.2, 'high': 5.0, 'n': 6}
+frame: check 28/28 exact (0 missing); cine 6 runs, 0/17274 late (0 fed late), draw ms {'median': 1.0, 'low': 0.2, 'high': 21, 'n': 17274}, bytes copied {'median': 0.0, 'low': 0, 'high': 0, 'n': 17280}, PSS peak MiB {'median': 52.4, 'low': 37.2, 'high': 61.6, 'n': 6}, after collection {'median': -3.1, 'low': -11.4, 'high': 6.0, 'n': 6}, decoders ['c2.qti.av1.decoder', 'c2.qti.av1.decoder.low_latency', 'c2.qti.av1.decoder.secure']
+  cpu ms a frame browser/.android.chrome: {'median': 0.1, 'low': 0.1, 'high': 0.1, 'n': 6}
+  cpu ms a frame browser/Chrome_IOThread: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame browser/FinalizerDaemon: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame browser/GoogleApiHandle: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame browser/NetworkService: {'median': 0.0, 'low': 0.0, 'high': 0.1, 'n': 6}
+  cpu ms a frame browser/ReferenceQueueD: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame browser/RenderThread: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame browser/ThreadPoolForeg: {'median': 0.2, 'low': 0.1, 'high': 0.2, 'n': 6}
+  cpu ms a frame browser/binder:10800_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:15271_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:1713_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:2393_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:26331_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:6076_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/queued-work-loo: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame gpu/Chrome_ChildIOT: {'median': 0.9, 'low': 0.9, 'high': 1.0, 'n': 6}
+  cpu ms a frame gpu/CodecLooper: {'median': 0.1, 'low': 0.1, 'high': 0.1, 'n': 6}
+  cpu ms a frame gpu/CompositorGpuTh: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 3}
+  cpu ms a frame gpu/CrGpuMain: {'median': 2.9, 'low': 2.9, 'high': 3.0, 'n': 6}
+  cpu ms a frame gpu/HwBinder:10874_: {'median': 1.4, 'low': 1.4, 'high': 1.4, 'n': 1}
+  cpu ms a frame gpu/HwBinder:15344_: {'median': 1.4, 'low': 1.4, 'high': 1.4, 'n': 1}
+  cpu ms a frame gpu/HwBinder:1830_: {'median': 1.4, 'low': 1.4, 'high': 1.4, 'n': 1}
+  cpu ms a frame gpu/HwBinder:2510_: {'median': 1.4, 'low': 1.4, 'high': 1.4, 'n': 1}
+  cpu ms a frame gpu/HwBinder:26410_: {'median': 1.4, 'low': 1.4, 'high': 1.4, 'n': 1}
+  cpu ms a frame gpu/HwBinder:6190_: {'median': 1.4, 'low': 1.4, 'high': 1.4, 'n': 1}
+  cpu ms a frame gpu/ReferenceQueueD: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame gpu/ThreadPoolForeg: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame gpu/ThreadPoolSingl: {'median': 1.6, 'low': 1.6, 'high': 1.6, 'n': 6}
+  cpu ms a frame gpu/VizCompositorTh: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 5}
+  cpu ms a frame gpu/binder:10874_: {'median': 0.3, 'low': 0.3, 'high': 0.3, 'n': 1}
+  cpu ms a frame gpu/binder:15344_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:1830_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:2510_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:26410_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:6190_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/ileged_process: {'median': 0.4, 'low': 0.4, 'high': 0.5, 'n': 6}
+  cpu ms a frame renderer/Chrome_ChildIOT: {'median': 1.3, 'low': 1.3, 'high': 1.3, 'n': 6}
+  cpu ms a frame renderer/CrRendererMain: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame renderer/DedicatedWorker: {'median': 1.4, 'low': 1.4, 'high': 1.4, 'n': 6}
+  cpu ms a frame renderer/Media: {'median': 1.0, 'low': 0.9, 'high': 1.0, 'n': 6}
+  cpu ms a frame renderer/ThreadPoolForeg: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame renderer/binder:10851_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:15320_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:1798_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:2506_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:26387_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:6152_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  PSS MiB browser: peak {'median': -31.8, 'low': -33.3, 'high': -26.6, 'n': 6}, after collection {'median': -31.7, 'low': -33.2, 'high': -26.2, 'n': 6}
+  PSS MiB codec: peak {'median': -0.2, 'low': -0.5, 'high': -0.1, 'n': 6}, after collection {'median': -0.2, 'low': -0.5, 'high': -0.1, 'n': 6}
+  PSS MiB gpu: peak {'median': 24.3, 'low': 22.6, 'high': 28.6, 'n': 6}, after collection {'median': 14.8, 'low': 11.1, 'high': 19.4, 'n': 6}
+  PSS MiB renderer: peak {'median': 59.0, 'low': 47.4, 'high': 60.6, 'n': 6}, after collection {'median': 12.2, 'low': 10.7, 'high': 12.7, 'n': 6}
+  PSS MiB zygote: peak {'median': 0.2, 'low': 0.0, 'high': 0.3, 'n': 6}, after collection {'median': 0.2, 'low': 0.0, 'high': 0.3, 'n': 6}
+software: check 28/28 exact (0 missing); cine 6 runs, 0/17274 late (0 fed late), draw ms {'median': 1.1, 'low': 0.2, 'high': 7.5, 'n': 17274}, bytes copied {'median': 581256.0, 'low': 581256, 'high': 581256, 'n': 17280}, PSS peak MiB {'median': 45.9, 'low': 36.8, 'high': 49.4, 'n': 6}, after collection {'median': -2.1, 'low': -5.4, 'high': 1.0, 'n': 6}, decoders []
+  cpu ms a frame browser/.android.chrome: {'median': 0.1, 'low': 0.1, 'high': 0.1, 'n': 6}
+  cpu ms a frame browser/Chrome_IOThread: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame browser/Chrome_ProcessL: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame browser/FinalizerDaemon: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame browser/GoogleApiHandle: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame browser/NetworkService: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame browser/ReferenceQueueD: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame browser/RenderThread: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame browser/ThreadPoolForeg: {'median': 0.1, 'low': 0.1, 'high': 0.2, 'n': 6}
+  cpu ms a frame browser/binder:10713_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:17379_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:23947_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:28714_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/binder:6019_: {'median': 0.5, 'low': 0.5, 'high': 0.5, 'n': 1}
+  cpu ms a frame browser/binder:6019_A: {'median': 0.1, 'low': 0.1, 'high': 0.1, 'n': 1}
+  cpu ms a frame browser/binder:8347_: {'median': 0.6, 'low': 0.6, 'high': 0.6, 'n': 1}
+  cpu ms a frame browser/queued-work-loo: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame codec/HwBinder:2696_: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame codec/HwBinder:2696_D: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame gpu/Chrome_ChildIOT: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 6}
+  cpu ms a frame gpu/CompositorGpuTh: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame gpu/CrGpuMain: {'median': 0.7, 'low': 0.7, 'high': 0.7, 'n': 6}
+  cpu ms a frame gpu/ReferenceQueueD: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame gpu/VizCompositorTh: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame gpu/binder:10803_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:17465_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:24024_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:28813_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:6132_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame gpu/binder:8585_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/Chrome_ChildIOT: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 6}
+  cpu ms a frame renderer/Compositor: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 1}
+  cpu ms a frame renderer/CrRendererMain: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 6}
+  cpu ms a frame renderer/DedicatedWorker: {'median': 1.7, 'low': 1.7, 'high': 1.8, 'n': 6}
+  cpu ms a frame renderer/Media: {'median': 0.4, 'low': 0.4, 'high': 0.4, 'n': 6}
+  cpu ms a frame renderer/ReferenceQueueD: {'median': 0.0, 'low': 0.0, 'high': 0.0, 'n': 2}
+  cpu ms a frame renderer/ThreadPoolForeg: {'median': 0.6, 'low': 0.5, 'high': 0.6, 'n': 6}
+  cpu ms a frame renderer/binder:10800_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:17439_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:23997_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:28778_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:6101_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  cpu ms a frame renderer/binder:8579_: {'median': 0.2, 'low': 0.2, 'high': 0.2, 'n': 1}
+  PSS MiB browser: peak {'median': -34.2, 'low': -35.0, 'high': -24.1, 'n': 6}, after collection {'median': -30.2, 'low': -34.1, 'high': -24.4, 'n': 6}
+  PSS MiB codec: peak {'median': 0.0, 'low': -0.8, 'high': 0.0, 'n': 6}, after collection {'median': 0.0, 'low': -0.8, 'high': 0.0, 'n': 6}
+  PSS MiB gpu: peak {'median': 14.8, 'low': 13.3, 'high': 17.7, 'n': 6}, after collection {'median': 8.3, 'low': 6.5, 'high': 12.5, 'n': 6}
+  PSS MiB renderer: peak {'median': 62.5, 'low': 44.6, 'high': 66.5, 'n': 6}, after collection {'median': 17.6, 'low': 17.3, 'high': 18.2, 'n': 6}
+  PSS MiB zygote: peak {'median': 0.2, 'low': 0.2, 'high': 4.9, 'n': 6}, after collection {'median': 0.2, 'low': 0.1, 'high': 5.0, 'n': 6}
+copy - software, renderer CPU ms a frame: {'msPerFrame': {'median': 7.382, 'low': 7.259, 'high': 7.396, 'n': 3}, 'aaSpread': 0.131, 'reading': 'software lower'}
+copy - software, gpu CPU ms a frame: {'msPerFrame': {'median': 5.807, 'low': 5.778, 'high': 5.831, 'n': 3}, 'aaSpread': 0.058, 'reading': 'software lower'}
+copy - software, codec CPU ms a frame: {'msPerFrame': {'median': 0, 'low': -0.005, 'high': 0, 'n': 3}, 'aaSpread': 0.01, 'reading': 'a tie, inside the A/A spread'}
+copy - software, total CPU ms a frame: {'msPerFrame': {'median': 13.191, 'low': 13.089, 'high': 13.204, 'n': 3}, 'aaSpread': 0.149, 'reading': 'software lower'}
+frame - software, renderer CPU ms a frame: {'msPerFrame': {'median': 0.793, 'low': 0.709, 'high': 0.885, 'n': 3}, 'aaSpread': 0.131, 'reading': 'software lower'}
+frame - software, gpu CPU ms a frame: {'msPerFrame': {'median': 6.498, 'low': 6.481, 'high': 6.688, 'n': 3}, 'aaSpread': 0.087, 'reading': 'software lower'}
+frame - software, codec CPU ms a frame: {'msPerFrame': {'median': 0, 'low': -0.005, 'high': 0, 'n': 3}, 'aaSpread': 0.01, 'reading': 'a tie, inside the A/A spread'}
+frame - software, total CPU ms a frame: {'msPerFrame': {'median': 7.304, 'low': 7.18, 'high': 7.584, 'n': 3}, 'aaSpread': 0.153, 'reading': 'software lower'}
+frame - copy, renderer CPU ms a frame: {'msPerFrame': {'median': -6.551, 'low': -6.588, 'high': -6.511, 'n': 3}, 'aaSpread': 0.07, 'reading': 'frame lower'}
+frame - copy, gpu CPU ms a frame: {'msPerFrame': {'median': 0.702, 'low': 0.668, 'high': 0.881, 'n': 3}, 'aaSpread': 0.087, 'reading': 'copy lower'}
+frame - copy, codec CPU ms a frame: {'msPerFrame': {'median': 0, 'low': 0, 'high': 0, 'n': 3}, 'aaSpread': 0, 'reading': 'a tie, inside the A/A spread'}
+frame - copy, total CPU ms a frame: {'msPerFrame': {'median': -5.887, 'low': -5.909, 'high': -5.62, 'n': 3}, 'aaSpread': 0.153, 'reading': 'frame lower'}
+PASS every draw ran, with no page error
+PASS every arm recorded
+CELL 5 DONE
+cell exit 0

@@ -13,22 +13,17 @@ It generates and documents data only: no decision, no row's state. It records as
 `docs/queue/PHONE-ROUND-SITTING-<n>.md`, the same table, pushed after each cell (`git pull --rebase` first), and copies each
 cell's rows to `docs/phone-rows/raw/<date>/sitting-<n>/`.
 
-## Tonight (the coordinator, 22:10)
+## Sitting 3 (12-08 22:15 – 12-09 01:35): done
 
-* **Cell 5 on `uscine_crc2`, then `uscine_crc3`** may run tonight: no decision needed (the coordinator tells the owner). As
-  `sitting2.sh 5` with `C5` and the clip changed (the card: one clip an invocation, each into `$ROWS/hwclip-copies-<clip>`; its
-  forms by `hwclip.py forms` first), charger, DND, power saving off, a rest between the two clips.
-* **Chrome's tabs**: `hwclip.py`'s `close()` (run by `hwclip.py`, `phone_play.py`, `phone_step.py`) still closes every tab until
-  PHONE-KIT-FIX lands. On 12-08 21:30 Chrome held one tab; if the owner has restored theirs, ask before any of those cells.
-  Close the round's own pages one by one over DevTools (`/json/close/<id>`) before and after.
-* **PHONE-NEXT-VALUE** (queued 12-08, a cloud row and its review) ranks the remaining runs and the cellular sitting; the next
-  card amendment follows it.
+Cell 5 ran on `uscine_crc2` and `uscine_crc3` (`docs/queue/PHONE-ROUND-SITTING-3.md`); cell 5 is now on all three clips. C1–C3 are
+out (the owner, 12-08: the Chrome command-line flag stays off). `tools/sitting2.sh` takes `CLIP=`. PHONE-KIT-FIX had not landed:
+Chrome was restarted on `about:blank` and checked to one tab before each cell. PHONE-NEXT-VALUE ranks what is left.
 
 ## What is left on the card (as of 21:45)
 
 | sitting | cells | owner's part before it | ready on the laptop |
 | --- | --- | --- | --- |
-| 3 | 5 on `uscine_crc2`, then on `uscine_crc3` (30 min each); C1–C3 | **C1–C3 need `chrome://flags` "Enable command line on non-rooted devices" on** (Playwright's `_android`; sitting 2's C3 hung without it). The owner's word, then the owner's hand in Chrome (not Settings). Cell 5 needs nothing new | yes: forms are made by `sitting2.sh`-style prep (`hwclip.py forms` for the clip; C3's in `$R/range-forms`) |
+| 3 | **done** 12-09 01:35: 5 on `uscine_crc2` and `uscine_crc3`; C1–C3 out (the flag stays off, the owner 12-08) | — | — |
 | 4 | 7, 8, 9–10, 11, 12 | the UDP firewall rule (`sudo`, the owner runs it: the card's §Before the day `firewall-cmd ... --add-port=4433-4444/udp --timeout=12h`); for 10, the phone carried to the far room | yes: the four builds and dev certificates are done (certificates expire about 2026-12-18; `gen_dev_cert.sh` remakes them, see below) |
 | outside | the energy cell (`hardware.md` §24, on battery throughout): its review closed with no blocker (PHONE-CARD-COMPLETE-REVIEW finding 4), not yet on the card | a card amendment by a row first | no |
 
