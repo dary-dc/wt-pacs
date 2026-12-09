@@ -2,15 +2,16 @@
 
 state: started
 started: 2026-12-09 04:25 UTC
-heartbeat: 2026-12-09 04:40 UTC
+heartbeat: 2026-12-09 04:29 UTC
 by: PPuPKFme
 outputs: this file (the program, §Program); rows appended to docs/queue-2026-12-09.md
 ## Resume
 2026-12-09 04:25 UTC: claimed.
-2026-12-09 04:40 UTC: inputs read (docs/lines/transport.md §Open on claude/release-v0; V0-INVENTORY T1-T11 and §Gaps; HOST-CEILING
+2026-12-09 04:28 UTC: inputs read (docs/lines/transport.md §Open on claude/release-v0; V0-INVENTORY T1-T11 and §Gaps; HOST-CEILING
 and its review's B1; HOST-SERVER-STATS; HOST-FIRST-RUN, -FIX, HOST-T7-PUBLISH, HOST-EXACT-4434, TRANSPORT-HOST-RESULTS; the held
 and local transport rows; claude/cell-profiles:docs/transport/link-profiles.md §4; transport-conclusions.md's §The answer and
 §The deciding fact). Program written below. Next: append the rows to docs/queue-2026-12-09.md, then the result.
+2026-12-09 04:29 UTC: eleven rows appended to docs/queue-2026-12-09.md after HOST-LINK-PROFILE-REVIEW (HOST-ARMS, its review, HOST-TOOLS-GATHER, ranks 1-4 each with its review). Next: the result, done.
 
 ## What the host and the runners can and cannot answer (the frame every row below reads)
 
