@@ -1,6 +1,6 @@
 # Coordination
 
-Last verified 2026-12-09 00:45 UTC (§The week toward V0, §Queue files). The sections from §Goal down are older
+Last verified 2026-12-09 02:45 UTC (§Queue files, goal 2, §Resume 2026-12-09, 02:45 UTC); 00:45 UTC (§The week toward V0). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
 ## Queue files
@@ -10,6 +10,7 @@ The workers read these in order, each until its closing time, and take the first
 1. `docs/queue-2026-11-30.md`, closes 2026-12-09 23:59 UTC (Amendments 1 to 24; the last is the newest word).
 2. `docs/queue-2026-12-05.md`, closes 2026-12-09 23:59 UTC; its rows are due from 2026-12-05 00:00, after Amendment 21's and before Amendment 5's.
 3. `docs/queue-2026-12-09.md`, closes 2026-12-11 23:59 UTC: transport on the lab host to Friday, one measuring row on the host at a time (its §The host is one at a time).
+4. `docs/queue-client-2026-12-09.md`, closes 2026-12-11 23:59 UTC: the client's two APIs from the owner's reading (goal 2); nothing on the lab host.
 
 A new queue file is added here, not to the workers' prompts.
 
@@ -32,13 +33,13 @@ branch, not each PR, and its one merge into `main` is the stable V0 (Amendment 2
 | --- | --- | --- |
 | 1. A stable release optimized for transport, plus what is pending and important elsewhere | the front door (origin check, session cap, certificate renewal, health probe, dependency audit); the exact frame never painted when its check fails (PR 495); the transport items T1 to T11 of `docs/queue/V0-INVENTORY.md` | built and reviewed, entering `claude/release-v0` through RELEASE-V0-GATHER; T1, T6, T7, T8 and T11 need a host and real links; the UDP 443 move is under review (UDP-PORT-REACH-REVIEW) |
 | 1, the host | what the product needs from a host, whether the existing small cloud VM is enough, and the paid options | the owner's small cloud VM (about 50 Mbit/s) used now, its details kept out of the repository; cloud sessions use it through a pull runner (LAB-HOST-DESIGN, then -BUILD); the clients are the owner's phone and GitHub-hosted machines (NET-CLIENT-ACTIONS); a faster host is rented by the hour only while a question needs more than 50 Mbit/s (chosen 12-07, kept out of the repository); the design's review found two blockers (the host's token, a provider leak): its fix, then the build, run on the second account (Amendment 26), with the GitHub-hosted check's workflow (NET-CHECK-BUILD) and the WebSocket behind nginx on TCP 443 (WS-NGINX-443) |
-| 2. The owner understands the downloader and view APIs, and simplifies | `claude/api-v0:docs/design/api-v0.md` (six decisions); the deletions `claude/delete-fill-cancel` and `claude/delete-lab-hooks` | the owner reads `claude/release-v0` in their IDE, the page merged in; the six decisions are theirs |
+| 2. The owner understands the downloader and view APIs, and simplifies | `claude/api-v0:docs/design/api-v0.md` (six decisions); the deletions `claude/delete-fill-cancel` and `claude/delete-lab-hooks` | the owner read the client's code on `claude/release-v0` with the page (12-09 session): decisions (1) and (4) taken, (3) a probe, (2), (5), (6) need nothing; the rows are `docs/queue-client-2026-12-09.md`, gathered by API-V0-GATHER |
 | 3. AV1 for ultrasound, element playback | worked by the owner with other sessions | not steered from here; its rows run as queued |
 
 **The phone round**: one run card, `docs/phone-rows/run-card-2026-12.md`, reviewed. It is the owner's to run. It leaves out
 migration and survival (they need a host and a SIM), and protocol B, the decoded store and the window's sliding arm (not built); the owner, 12-07: the round carries every cell it needs, so the goal-3 session queued their builds and the card's completion (`docs/queue-2026-12-05.md` §The phone round's missing cells, due by 12-09 23:00).
 
-**Open for the owner**: ACCESS-OPTIONS (who may open a study); the host; the API page's six decisions; closing the PRs into `main`
+**Open for the owner**: ACCESS-OPTIONS (who may open a study); the host; the API page's D2 probe and the single-series probe once run; closing the PRs into `main`
 that the release branch carries. The older owner questions stand as §Resume 2026-12-07, 02:40 UTC lists them.
 
 **After the goals (the weekend of 12-12, the owner 12-08)**: secure the workflow (the lab host's write key on wt-pacs, rulesets,
@@ -46,6 +47,19 @@ who may push what); and make the queue lighter to read: every firing re-reads `C
 and the procedure before it knows whether anything is due. The proposal is `docs/design/queue-lean.md` (QUEUE-LEAN, 12-08: a due-rows script run first, its replay listing all 265 claims since 12-06; its review QUEUE-LEAN-REVIEW, 12-09: counts and recall reproduced, two blockers in the script's stall path; QUEUE-LEAN-FIX, 12-09 01:02: both closed and a third crash of the same kind fixed (the 12-09 file has no `## Briefs`), the script fails open on status files, replay 265 of 265 and 4 of 4 stall resumes; QUEUE-LEAN-FIX-REVIEW, 12-09 02:21: both closed and reproduced, one new blocker of the same kind (a queue file listed in another spelling is skipped silently), its fix QUEUE-LEAN-FIX-2 next).
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
+
+## Resume 2026-12-09, 02:45 UTC (goal 2, the owner's reading)
+
+**The session of 12-08 evening to 12-09 02:45** was the owner reading `client/viewer/viewer.js`, `client/view/view.js`,
+`view-worker.js` and `client/transport/consumer.js` against `docs/design/api-v0.md`, asking and being answered (a learning exchange;
+nothing built). What it settled, binding on its rows: D1's two deletions taken; D3's typed config wanted; D2's lab door probed before
+deciding; no structural change to the client's modules unless a row shows a strong reason (a responsibilities table was drafted
+and not adopted); the opening's overlap never traded away; `?window=v0` and `?fill=0` stay switchable; `View.boot` stays (the
+alternative, a half-started `View`, judged no better). Queued: `docs/queue-client-2026-12-09.md` (API-V0-D1, -D3-CONFIG, -D2-PROBE,
+VIEWER-REFUSALS, CLIENT-DOC-POINTERS, SINGLE-SERIES-PROBE, API-V0-CANDIDATES, each with its review, then API-V0-GATHER).
+**To continue the reading** in a new session: open this section and `claude/release-v0:docs/design/api-v0.md`; the traces not yet
+walked are a scroll (want, ack, the memory window) and a lossless press (ask, the check, the two downloaders); the owner asks, the
+session answers with the mechanism and full paths (no study guide).
 
 ## Resume 2026-12-09, 00:45 UTC
 

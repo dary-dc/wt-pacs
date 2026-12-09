@@ -1,0 +1,155 @@
+# 2026-12-09 to 12-11: the client's two APIs, from the owner's reading
+
+Opened 2026-12-09 02:40 UTC by the session in which the owner read the client's code against
+`claude/release-v0:docs/design/api-v0.md` (goal 2 of `docs/lines/coordination.md` §The week toward V0). At the owner's word
+("queue them, and also queue the recommended work for the client improvement in docs/design/api-v0.md"): the page's
+recommendations, and four follow-ups from the reading. The standing rules of [`queue-2026-11-30.md`](queue-2026-11-30.md), its
+amendments and the worker's procedure it cites hold here unchanged (status file `docs/queue/<ROW>.md`, a review from a session
+that wrote none of what it reads, every branch from `claude/release-v0` unless a row says otherwise, nothing into `main`).
+
+Closes 2026-12-11 23:59 UTC. The workers read it after `queue-2026-12-09.md` (`docs/lines/coordination.md` §Queue files). No row
+here holds the lab host: nothing is timed on it.
+
+**The owner's decisions behind these rows** (the page's §For the owner, *Your decisions*): (1) D1's two deletions: yes, said
+in the session; (2) `recycleAtBytes` kept: nothing to do; (3) D2's lab door: probed here, decided after; (4) D3's typed config:
+built here; (5) the exact path stays A: nothing to do; (6) the native protocol off by default: already in `claude/release-v0`
+(`b7c4f8213`). Also said in the session, binding on every row: **no structural change to the client's modules unless a row
+shows a strong reason**; the opening's overlap (decoder builds, the view worker's boot, the dial before the metadata, the pair
+fetched beside `connect`) is **never** traded away, and a row that moves opening code proves it with the page's boot stamps,
+interleaved against its parent; `?window=v0` (keep-ahead) and `?fill=0` (on demand) both stay switchable.
+
+## Rows
+
+| row | not before | needs | output | latest |
+| --- | --- | --- | --- | --- |
+| API-V0-D1 | 12-09 03:00 | — | `claude/api-v0-d1` from `claude/release-v0`: the two probes merged `--no-ff`; conflicts resolved; their reviews' minors; `ARCHITECTURE.md` §Messages; the gate whole; its status file; not merged | 12-09 20:00 |
+| API-V0-D1-REVIEW | 12-09 03:00 | API-V0-D1 done | findings in its status file; fixes only for a blocker it states | 12-10 08:00 |
+| API-V0-D3-CONFIG | 12-09 03:00 | API-V0-D1 done | `claude/api-v0-d3` from `claude/api-v0-d1`: the typed configuration (option C2); tests per refusal, mutated; the gate whole; its status file; not merged | 12-10 12:00 |
+| API-V0-D3-CONFIG-REVIEW | 12-09 03:00 | API-V0-D3-CONFIG done | the same | 12-10 20:00 |
+| API-V0-D2-PROBE | 12-09 03:00 | — | `claude/api-v0-d2` from `claude/release-v0`: `tick` out, then the lab door (option V2) and `valueAt`, one commit each; what broke and why; its status file; not merged: the owner reads it | 12-10 12:00 |
+| API-V0-D2-PROBE-REVIEW | 12-09 03:00 | API-V0-D2-PROBE done | the same | 12-10 20:00 |
+| VIEWER-REFUSALS | 12-09 03:00 | — | `claude/viewer-refusals` from `claude/release-v0`: the page's refusals in one place, `lab` no longer holding them; no behaviour change; its status file; not merged | 12-09 20:00 |
+| VIEWER-REFUSALS-REVIEW | 12-09 03:00 | VIEWER-REFUSALS done | the same | 12-10 08:00 |
+| CLIENT-DOC-POINTERS | 12-09 03:00 | — | `claude/client-doc-pointers` from `claude/release-v0`: every client comment pointing into `docs/adr/frame-path.md` repointed at its section's new home; its status file; not merged | 12-09 20:00 |
+| CLIENT-DOC-POINTERS-REVIEW | 12-09 03:00 | CLIENT-DOC-POINTERS done | the same | 12-10 08:00 |
+| SINGLE-SERIES-PROBE | 12-09 03:00 | — | `claude/single-series-probe` from `claude/release-v0`: the one-series host's path deleted, commit by commit; what broke and why; its status file; not merged: the owner decides | 12-10 12:00 |
+| SINGLE-SERIES-PROBE-REVIEW | 12-09 03:00 | SINGLE-SERIES-PROBE done | the same | 12-10 20:00 |
+| API-V0-CANDIDATES | 12-09 03:00 | — | `claude/api-v0-candidates` from `claude/release-v0`: four candidates from the reading added to `docs/design/api-v0.md`, options and what decides each, nothing built; its status file; not merged | 12-10 08:00 |
+| API-V0-CANDIDATES-REVIEW | 12-09 03:00 | API-V0-CANDIDATES done | the same | 12-10 20:00 |
+| API-V0-GATHER | 12-10 08:00 | every review above done, or its fix loop's | the reviewed branches with no open blocker merged `--no-ff` into `claude/release-v0` (standing yes, Amendment 25); the probes left for the owner; the gate whole on the tip; one line each in coordination §Decisions this week | 12-11 20:00 |
+
+## Briefs
+
+### API-V0-D1
+
+Decision (1) of `docs/design/api-v0.md` §For the owner, taken by the owner. On `claude/api-v0-d1` from `claude/release-v0`'s tip, merge
+`--no-ff` the branches themselves, no porting: `claude/delete-fill-cancel` at `363632e45` (the downloader's `fill`, `cancel` and the
+request generation; DELETE-FILL-CANCEL-FIX-REVIEW: no blocker) and `claude/delete-own-worker` at `7a5c4c600` (the consumer's own
+Worker; DELETE-OWN-WORKER-REVIEW: no blocker). Both start from `claude/release-2026-12-04` and share `downloader.test.mjs` and
+`dispatch-rig.ts` (the page's §3, *the cost*): resolve the conflicts so every test of both sides survives or is deleted by name with
+its reason. Then, one commit each: DELETE-OWN-WORKER-REVIEW's M1 and M2; the page's §3 minors (lab rigs naming deleted options,
+`client/README.md` on `opts.worker`, a `?tree=` arm booting two workers); the `fill: undefined` left in `view.js` and `view-worker.js`;
+`ARCHITECTURE.md` §Messages listing the ten messages in and the replies out that remain. `recycleAtBytes` stays (decision 2). The gate
+whole on the tip, nothing failing, its skips named; the viewer check and the contract rig (TS, WASM, WebSocket); the perf counts
+against the parent. Nothing timed: no product path sent what is deleted.
+
+### API-V0-D1-REVIEW
+
+Blind. The merge resolutions read hunk by hunk against both probes and their reviews: nothing either probe kept on purpose lost (the
+start's index −1 failure dropped by name, the AV1 decoders' chain check keyed on the index, a refused `connect` leaving no Worker).
+The gate re-run on the tip. Two mutants of your own on what the merge resolved.
+
+### API-V0-D3-CONFIG
+
+Decision (4), option C2 of the page's §5, from `claude/api-v0-d1` once API-V0-D1 is done (the deleted keys gone first). A JSDoc type
+naming every product key the downloader's `start` reads, each with its unit; one `configOf` grown from `refuseUnstartable` that
+refuses an unknown key by name; the lab's keys (`survival` deadlines, `readMin`, `startOnNeed`, `recycleAtBytes`, `decoderWorker`,
+`pixels`, the page's §5 list) accepted only from the lab's levers, listed beside the product's. The downloader no longer copies every
+key into its `cfg`. A test per refusal, each mutated. `?opts` stays the lab's; the URL switches as they are (`?fill=0` and
+`?window=v0` both stay). The viewer check, the contract rig and the gate whole on the tip.
+
+### API-V0-D3-CONFIG-REVIEW
+
+Blind. Every key the downloader reads at the tip is in the type or refused; every lab key a lab page or rig sends still reaches it
+through the levers (run the lab's own unit tests, `lab/viewer/levers.test.mjs` and the rigs the gate runs); the refusal tests'
+mutants re-run.
+
+### API-V0-D2-PROBE
+
+Decision (3), a probe, not a decision. On `claude/api-v0-d2` from `claude/release-v0`: first `tick` out (`git cherry-pick -x fa44282b1`
+from `claude/delete-lab-hooks`, adapted if the tip moved); then option V2 of the page's §4, one commit: one lab door (the constructor's
+`lab` and one `View.lab(kind, args)` carrying `ledger`, `check`, `cine`, `repaint`, `close`) in place of the five methods; then
+`valueAt` out, one commit. After each commit the gate whole, what broke and why, as DELETE-LAB-HOOKS did (it found `ledger` and `check`
+needed by the viewer check: a door must keep that check passing, not delete it). The product surface before and after, counted. Not
+merged: the owner reads it.
+
+### API-V0-D2-PROBE-REVIEW
+
+Blind. Each commit's claim re-run; the door's callers in `lab/` and `client/viewer/check.mjs` all moved; nothing the product calls
+went behind the door.
+
+### VIEWER-REFUSALS
+
+From the owner's reading of `client/viewer/viewer.js` lines 44 to 64: `lab` there holds the lab's levers, the transport and the page's
+one refusal, and the checks are several `if (!lab.refused && …)` with a `try` around `dialOf`. Make it one block: the levers and the
+transport under their own names, one function returning the dial or throwing the first refusal by name, one place that shows it and
+stops. The same refusals, in the same order, with the same words (the viewer check and `crafted.mjs` read them). No behaviour change,
+no await moved (the opening's overlap: this file's heading). Tests for each refusal already present stay green; mutate the order of
+two checks and see a test fail, or add the test that does.
+
+### VIEWER-REFUSALS-REVIEW
+
+Blind. Every refusal string and its order before and after; the awaits' order unchanged; the viewer check on a dialling link and on
+`?fill=0`.
+
+### CLIENT-DOC-POINTERS
+
+`docs/adr/frame-path.md` is now a map of where its sections moved (in `docs/client/`), and eight client files still point into it by
+section (`grep -rln frame-path.md client`, among them `view.js`, `view-worker.js`, `consumer.js`). Repoint each at the section's new
+home, one line each, by the map; a pointer whose section no longer exists is said in the status file, not guessed. Comments only; the
+comment budget's script and the gate `--quick` green.
+
+### CLIENT-DOC-POINTERS-REVIEW
+
+Blind. Each new pointer opened and its section found saying what the line relies on.
+
+### SINGLE-SERIES-PROBE
+
+The owner asked whether the one-series host (no `?series=`: `client/viewer/head.js` opening `/series/metadata` and
+`/wt/dev-transport.json`) is still needed; they think not. A deletion probe, commit by commit: the path in `head.js` and `viewer.js`
+(the `list` link's hiding), what `deploy/server-start.sh` copies to the root for it, `deploy/check_equivalence.sh`'s uses, the
+checks and lab pages that open `/` without `?series=`, the docs that describe it. After each commit the gate whole (with
+`deploy/check_equivalence.sh` if it runs where you are; say so if not), what broke and why. The result: what the path still does that
+nothing else does (Chesterton's fence), or that nothing is lost. Not merged: the owner decides.
+
+### SINGLE-SERIES-PROBE-REVIEW
+
+Blind. Each "nothing broke" re-run; every user of the root paths found by search, including `deploy/` and `lab/`.
+
+### API-V0-CANDIDATES
+
+Add to `docs/design/api-v0.md` §4 (and §8 where it is not decided there), as candidates with their options and what decides each,
+labelled **read** or **theory**, nothing built (the owner: no structural change now unless a strong reason):
+
+1. **One way to start a downloader.** The view's downloader is made, linked, started and dialled by the page (`View.dial`, static, so
+   a dialling link dials before the view exists); the exact one is made and linked by the page (`connectExact`) but started and
+   dialled by the view worker's `DownloaderClient.connect`. The Worker-making code is twice in `view.js`. The configs already differ
+   in `viewer.js` (`startOf` and `connectExact`'s `opts`), so one page-side start could serve both. What it would change in the order
+   of the exact one's dial.
+2. **The first want computed by the page.** `viewer.js` imports `wantFrom` and `memoryWindow` from `controller.js` to compute the
+   dial's first want, the controller's policy outside it; `View` could compute it from `meta`.
+3. **The slice's wrap twice**: `(i + n) % n` in `View.show` and `Controller.show`.
+4. **"fill" means three things**: the page's fill mode (`fillMode`, `fillMs`, `#fillSize`, the report's `fill`), the downloader's fill
+   priority (`queue.fill` against `queue.ask`), and the `fill` command (gone with D1). Name the priority apart from the mode
+   (`docs/glossary.md`: one concept, one name); options for its name, no rename built.
+
+### API-V0-CANDIDATES-REVIEW
+
+Blind. Each **read** claim against the code at the tip; each candidate's options honest about the cost (the overlap stays).
+
+### API-V0-GATHER
+
+When every review above is done (or its fix loop's), merge `--no-ff` into `claude/release-v0` the branches reviewed with no open
+blocker: `claude/api-v0-d3` (which carries `claude/api-v0-d1`), `claude/viewer-refusals`, `claude/client-doc-pointers`,
+`claude/api-v0-candidates`. Not the probes (`claude/api-v0-d2`, `claude/single-series-probe`): the owner reads them. The gate whole
+on the tip; one line each in coordination §Decisions this week; `docs/lines/client.md` and `docs/lines/release.md` updated.
