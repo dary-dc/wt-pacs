@@ -1,0 +1,29 @@
+WASM-OK
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 204 ms, first exact on screen 203 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 32 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 118 ms, readbacks 0:0 1:0 2:0 2:0, page heard 17 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client wasm: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 149 ms, first exact on screen 147 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 31 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, wasm)
+series (htj2k), client wasm: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 133 ms, readbacks 0:0 1:0 2:0 2:0, page heard 18 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, wasm)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 115 ms, first exact on screen 145 ms, readbacks 0:0 1:0 2:0 2:0, page heard 24 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 117 ms, first exact on screen 141 ms, readbacks 0:0 1:0 2:0 2:0, page heard 24 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 112 ms, readbacks 0:0 1:0 2:0 2:0, page heard 28 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 103 ms, first exact on screen 131 ms, readbacks 0:0 1:0 2:0 2:0, page heard 16 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), first tab, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 167 ms, first exact on screen 167 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 32 messages, 0 with pixels, cache: 0 of 3 read
+series (htj2k), second tab, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 107 ms, first exact on screen 126 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 32 messages, 0 with pixels, cache: 3 of 3 read
+series (htj2k), reopened, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 109 ms, first exact on screen 130 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 31 messages, 0 with pixels, cache: 3 of 3 read
+series (htj2k), reopened with 1 corrupted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 126 ms, first exact on screen 126 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 30 messages, 0 with pixels, cache: 2 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+level check: level pictures first, then 24 exact wholes, and again from the cache; window v0 refused under it; a canvas that does not need them, the exact series by name
+finger check: ok
+cert_sha256=77149ea92d1dd60591208a66ff277c59b8d1528bb85f48796441a146b17239d4
+wrote /home/user/vr/client/dev-transport.json
+Wrote /home/user/vr/server/dev-cert/cert.pem and key.pem (gitignored; expires in ~10 days)
+series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to the list; a host of one series opened at / with no way back; a restart followed; a dotted, slashed or unknown id refused by name; / lists both and a study as one row, its exact and resolution-preview links filled exact; a refused pair two rows, its exact series opened from its own
+SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)

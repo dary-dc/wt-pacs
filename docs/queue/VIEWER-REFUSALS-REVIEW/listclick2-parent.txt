@@ -1,0 +1,17 @@
+a stale dialling link is refused by name, nothing painted
+today: dial false, frames 24, exact first painted 612 ms after issue, connect-metadata 10 ms
+today: dial false, frames 24, exact first painted 451 ms after issue, connect-metadata 9 ms
+today: dial false, frames 24, exact first painted 597 ms after issue, connect-metadata 6 ms
+dialling: transport file read true
+dialling: dial true, frames 24, exact first painted 415 ms after issue, connect-metadata -38 ms
+today: dial false, frames 24, exact first painted 599 ms after issue, connect-metadata 6 ms
+dialling: transport file read true
+dialling: dial true, frames 24, exact first painted 439 ms after issue, connect-metadata -46 ms
+today: dial false, frames 24, exact first painted 613 ms after issue, connect-metadata 5 ms
+today: dial false, frames 24, exact first painted 515 ms after issue, connect-metadata 11 ms
+rounds 2, rtts 40, 0 visits VOID, 0 failed
+lastByte: slope today NaN rt, dialling NaN rt, saving NaN rt
+  40 ms: today − dialling median 55.4 ms, dialling earlier in 2 of 2 paired rounds
+shown: slope today NaN rt, dialling NaN rt, saving NaN rt
+  40 ms: today − dialling median 75.9 ms, dialling earlier in 2 of 2 paired rounds
+T=/tmp/list-click-5csYMi

@@ -1,0 +1,18 @@
+a stale dialling link is refused by name, nothing painted
+today: dial false, frames 24, exact first painted 650 ms after issue, connect-metadata 12 ms
+today: dial false, frames 24, exact first painted 481 ms after issue, connect-metadata 6 ms
+today: dial false, frames 24, exact first painted 651 ms after issue, connect-metadata 8 ms
+dialling: transport file read true
+dialling: dial true, frames 24, exact first painted 415 ms after issue, connect-metadata -44 ms
+today: dial false, frames 24, exact first painted 635 ms after issue, connect-metadata 21 ms
+dialling: transport file read true
+dialling: dial true, frames 24, exact first painted 425 ms after issue, connect-metadata -46 ms
+rtt=40 dialling round 1: VOID, the relay was late
+today: dial false, frames 24, exact first painted 632 ms after issue, connect-metadata 11 ms
+today: dial false, frames 24, exact first painted 458 ms after issue, connect-metadata 6 ms
+rounds 2, rtts 40, 1 visits VOID, 0 failed
+lastByte: slope today NaN rt, dialling NaN rt, saving NaN rt
+  40 ms: today − dialling median 70.5 ms, dialling earlier in 1 of 1 paired rounds
+shown: slope today NaN rt, dialling NaN rt, saving NaN rt
+  40 ms: today − dialling median 66.0 ms, dialling earlier in 1 of 1 paired rounds
+T=/tmp/list-click-w12uMI
