@@ -2,6 +2,8 @@ API-V0-D3-CONFIG mutants, claude/api-v0-d3 at 0e2fd547d, node 22, run 2026-12-09
 Tests: node client/transport/consumer.test.mjs; node client/view/view.test.mjs
 A  configOf's unknown-key throw disabled (if (false))          consumer exit 1, view exit 1  KILLED
 B  decodeFirst removed from PRODUCT_KEYS                        consumer exit 1 (every key read is listed)  KILLED
-C  configOf returns opts unfiltered (unset keys kept)           consumer exit 1 (anUnsetKeyIsLeftOut)  KILLED
+C  (withdrawn with its test at the fix: configOf now returns opts as given, the downloader skipping unset keys as before)
 D  View.dial makes its Worker before configOf                   view exit 1 (an unstartable config makes no Worker)  KILLED
 E  a listed key "stale" the downloader never reads              consumer exit 1 (every key listed is read)  KILLED
+Re-run after the fix (configOf returns opts; the downloader's copy as at 88d9dcf9d), on the branch's next commit:
+A, B, D, E as above.
