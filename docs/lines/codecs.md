@@ -63,7 +63,9 @@ measured, and every result names its fixtures.
   thrown away by every step: Chromium 5 always (the renderer's 3 beside the target, the decoder stream's 2), Firefox 10 once the
   element has played and none before (a MediaSource element minimizes its preroll until it plays), both as the sources predict;
   no engine has a step that is not a seek; `decodes.mjs --cdp` counts on the phone's Chrome over adb, green dry, not yet on a
-  card ([`element-step.md`](../video-containers/evidence/element-step.md) §4). Review owed.
+  card ([`element-step.md`](../video-containers/evidence/element-step.md) §4). Reviewed blind 2026-12-09, no blocker: every
+  quote at its tag, Chromium's count and mutant re-run (Firefox's from its rows, no Firefox here); three minor findings in
+  the review's status file on the work ledger.
   *2026-12-07 (the exact frame's decision page, nothing run):* A, C, D and WebCodecs `prefer-hardware` with our painter for every
   movement (W) compared for the owner; W recommended, A if the phone shows W not exact, late or costlier, provisional until protocols
   A and B run ([`../design/us-element-exact.md`](../design/us-element-exact.md) §5). Reviewed 2026-12-07, two blockers: W is more than one word (no software fall-back inside `prefer-hardware`, so devices without AV1
