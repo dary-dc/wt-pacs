@@ -29,6 +29,11 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **The client's two APIs, from the owner's reading** (2026-12-09, goal 2): D1's deletions merged together, D3's typed config, D2's
+  lab door probed, the page's refusals in one place, the comments' pointers into `docs/adr/frame-path.md` repointed, the one-series
+  host probed for deletion, four candidates added to `docs/design/api-v0.md`; rows and briefs in
+  `claude/work-ledger:docs/queue-client-2026-12-09.md`, nothing built yet. The owner: no structural change to the modules
+  without a strong reason, and the opening's overlap kept.
 * **A view frame lost in an outage** (2026-12-06, `claude/outage-withheld` from `claude/release-2026-12-07` `972b5fe3b`, no PR yet,
   nothing merged; its review owed): a lost view frame is no longer withheld after one more ask; it stays owed and is wanted again
   1 s after each loss while the want names it (`controller.js` `refused`, `#lostOnce` removed). Theory, Chromium's dial throttle,
