@@ -1,0 +1,6 @@
+9c13d8d33 '2026-12-10 12:00' old rc=0 rows=5 files=2026-12-05  err=
+9c13d8d33 '2026-12-10 12:00' due rc=0 rows=0 files= err=
+19dd42106 '2026-12-10 12:00' old rc=1 rows=0 files= err=ValueError: substring not found
+19dd42106 '2026-12-10 12:00' due rc=0 rows=8 files=2026-12-09  err=
+19dd42106 '2026-12-09 01:00' old rc=1 rows=0 files= err=ValueError: substring not found
+19dd42106 '2026-12-09 01:00' due rc=0 rows=18 files=2026-12-05 2026-12-09  err=
