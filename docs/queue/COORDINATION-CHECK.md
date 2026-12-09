@@ -436,3 +436,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * Due, unclaimed: HOST-CC-POLICER, HOST-OUTAGE (both need the host, one at a time), then VIEWER-REFUSALS-REVIEW, CLIENT-DOC-POINTERS and its review, API-V0-D3-CONFIG, -D2-PROBE, SINGLE-SERIES-PROBE, API-V0-CANDIDATES.
 * At risk: API-V0-GATHER-EARLY (12:00-15:00) gets at most V0-SIMPLIFY-*, plus API-V0-D1 and VIEWER-REFUSALS if their reviews close; CLIENT-DOC-POINTERS unclaimed. The 12-09 file's host rows are read first and wait on one lock, so workers may idle on them while client rows wait. QUEUE-LEAN `blocked` for the owner. The two older queue files close 12-09 23:59.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-09 11:55 UTC
+* Done since 09:55: API-V0-D1-REVIEW, VIEWER-REFUSALS-REVIEW, CLIENT-DOC-POINTERS and its review (no blocker each).
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any. `claude/release-v0` still `5ae01d87e`. No new PR; PR 509 waits for the owner's word.
+* Ready for API-V0-GATHER-EARLY (due 12:00, unclaimed): all five inputs reviewed with no blocker, `claude/v0-simplify-client` `6add0b78d`, `-server` `edb069901` (older bases), `claude/api-v0-d1` `88d9dcf9d`, `claude/viewer-refusals` `5960c0173`, `claude/client-doc-pointers` `c912e4277` (on the tip); each merges clean onto `5ae01d87e`.
+* Running: HOST-IW-REAL (holds HOST-LOCK, heartbeat 11:39), HOST-ASK-QUEUE and HOST-CC-POLICER (waiting for the lock), API-V0-D3-CONFIG, API-V0-D2-PROBE. None stalled.
+* Due, unclaimed: API-V0-GATHER-EARLY, SINGLE-SERIES-PROBE, API-V0-CANDIDATES (latest 12-10 08:00 to 12:00).
+* At risk: HOST-OUTAGE `blocked` since 10:55: the egress helper (`docs/design/lab-host.md` §10) is not installed on the host, a coordinator's one-time change; HOST-ASK-QUEUE's and HOST-CC-POLICER's link-profile forms need it too (latest 12-11 15:00-16:00). Three host rows queue behind one lock. QUEUE-LEAN `blocked` for the owner. The two older queue files close 12-09 23:59.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
