@@ -80,3 +80,14 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 2, its B1 and M1 c
 * **Jobs**: `arms.sh` at `claude/release-v0` 5ae01d87e (no profile needed): the A/A job `slot_s=<S> blocks=2 P PP` (4 slots),
   then the counted job `slot_s=<S> blocks=<B> P R:stream-mode=per-frame-asks-first W:send-window-follows-cwnd`; each beside one
   net-check run (`"cell": ["J1", "J3", "F"]`, `minutes` covering the job, a `block` tag). S and B from the pilot as written above.
+
+### The pilot and the counted runs' shape (2026-12-09 12:01 UTC, before any counted row)
+
+* Pilot (not counted; P deployed, no arms job): net-check run 48296697203 (westus, Azure) on `dbts_b1-q8-g8`, J1: jumpMs 674 and
+  710, fillMs 4 069 and 4 401, no `afterFill`, checks 6.07 and 6.15 s; run 48296742868 (us-west-2, AWS) on `dbts_b1`, J1: jumpMs
+  1 495 and 1 324, fillMs 9 212 and 9 301, no `afterFill`, checks 11.9 and 10.9 s (*measured*; rows `HOST-ASK-QUEUE/pilot-q8.txt`,
+  `pilot-b1.txt`). **By the rule the counted runs use `dbts_b1-q8-g8`** (both its J1 checks have a jumpMs and no afterFill).
+* **slot_s = 60** (2.5 x 6.15 s = 15.4 s, rounded up to 20, at least 60). **blocks = 9**: 3 x 9 x (60 + 15) s = 33.8 min fits 55.
+* Launched together: host job `askq-aa` (`slot_s=60 blocks=2 P PP`), then host job `askq-n` (`slot_s=60 blocks=9 P
+  R:stream-mode=per-frame-asks-first W:send-window-follows-cwnd`), both at 5ae01d87e, no stats; one net-check run beside both
+  (`"cell": ["J1", "J3", "F"]`, 48 minutes); each job's switch log places the checks separately; a check between the jobs is dropped.
