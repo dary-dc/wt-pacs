@@ -1,8 +1,8 @@
-iso old rc=0 listed=NO lines=5
-iso due rc=0 listed=stalled lines=6
-space old rc=0 listed=stalled lines=6
-space due rc=0 listed=stalled lines=6
-nostate old rc=1 listed=NO lines=0
-nostate due rc=1 listed=check lines=6
-nohb old rc=0 listed=NO lines=5
-nohb due rc=0 listed=stalled lines=6
+mutant iso old rc=0 
+mutant iso due rc=0 stalled
+mutant space old rc=0 stalled
+mutant space due rc=0 stalled
+mutant nostate old rc=1 
+mutant nostate due rc=1 check
+mutant nohb old rc=0 
+mutant nohb due rc=0 stalled
