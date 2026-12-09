@@ -20,9 +20,9 @@ grep -q 'demo pair ready' "$T/out" || { cat "$T/out"; echo "FAIL: the pair did n
 get() { python3 -c 'import sys, urllib.request; print(urllib.request.urlopen("http://127.0.0.2:8765" + sys.argv[1]).read().decode())' "$1"; }
 fails=0
 expect() { [[ "$2" == *"$3"* ]] || { echo "FAIL: $1: $2"; fails=$((fails + 1)); }; }
-expect "the page's transport file" "$(get /wt/dev-transport.json)" '"wt_url": "https://10.9.8.7:5433/"'
+expect "the page's transport file" "$(get /wt/smoke-q8/dev-transport.json)" '"wt_url": "https://10.9.8.7:5433/"'
 expect "the exact series' transport file" "$(get /wt/smoke/dev-transport.json)" '"wt_url": "https://10.9.8.7:5434/"'
-expect "the metadata" "$(get /series/metadata)" '"lossy"'
+expect "the metadata" "$(get /series/smoke-q8/metadata)" '"lossy"'
 expect "the exact series' metadata" "$(get /series/smoke/metadata)" '"exact"'
 expect "the optimal-quality server" "$(pgrep -af 'series-server --port 4433 ')" "$T/smoke-q8.sbnd"
 expect "the exact server" "$(pgrep -af 'series-server --port 4434 ')" "$T/smoke.sbnd"

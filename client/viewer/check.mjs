@@ -5,10 +5,10 @@
 //     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs] [--metrics] [--strip] [--phones]
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry,
 //     and a reopen on demand whose `?strip=1` shows the frames not asked as kept
-//   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
+//   ... --url https://host/?series=ID[&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
 //     file or `?client=` names C; no request log, so no code check)
 //   --visit-report keep|send: the host offers visit reports, the user's choice already made; none: neither (lab/visit-report/fill.sh)
-//   ... --url http://host/ --fill 0 --restart CMD   (CMD restarts the host's server and prints its `transport=` line)
+//   ... --url http://host/?series=ID --fill 0 --restart CMD   (CMD restarts the host's server and prints its `transport=` line)
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -48,7 +48,7 @@ async function freeUdpPort() {
   return port;
 }
 
-/** The bundle's own metadata, which the page reads at /series/metadata. */
+/** The bundle's own metadata, which the page reads at /series/<id>/metadata. */
 function metadataOf(sbnd) {
   const b = readFileSync(sbnd);
   return JSON.parse(b.subarray(16 + 12 * b.readUInt32LE(12), 16 + 12 * b.readUInt32LE(12) + b.readUInt32LE(8)).toString());
@@ -69,7 +69,7 @@ async function host(sbnd, name) {
   await started(server, /transport=/);
   writeFileSync(`${T}/${name}.json`, JSON.stringify(metadataOf(sbnd)));
   writeFileSync(`${T}/${name}-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: CLIENT }));
-  const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", `${T}/${name}.json`,
+  const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--series", name, "--metadata", `${T}/${name}.json`,
     "--transport", `${T}/${name}-transport.json`, "--log-requests", ...(/keep|send/.test(arg("--visit-report")) ? ["--visit-reports", `${T}/visits.log`] : [])], { stdio: ["ignore", "pipe", "inherit"] });
   children.push(http);
   const [, p] = await started(http, /port=(\d+)/);
@@ -81,7 +81,7 @@ async function host(sbnd, name) {
     partial = lines.pop();
     requests.push(...lines.filter((l) => l.startsWith("GET ")));
   });
-  return { url: `http://127.0.0.1:${p}/`, requests, key: `https://127.0.0.1:${port}/` };
+  return { url: `http://127.0.0.1:${p}/?series=${name}`, requests, key: `https://127.0.0.1:${port}/` };
 }
 
 /** `url` with the check's parameters added to its own, such as a host's `?series=<id>`. */
@@ -421,7 +421,7 @@ async function fullScreen(name, url) {
 /** Flips a byte of frame `i`'s kept coded bytes, from a tab of the origin. client/transport/cache.js */
 async function corrupt(context, url, key, i) {
   const tab = await context.newPage();
-  await tab.goto(`${url}series/metadata`);
+  await tab.goto(new URL("/client/viewer/head.js", url).href);
   await tab.evaluate(async ({ name, i }) => {
     const root = await navigator.storage.getDirectory();
     const file = await (await (await root.getDirectoryHandle("coded")).getDirectoryHandle(name)).getFileHandle(String(i));
@@ -539,7 +539,9 @@ async function acrossARestart(url, cmd) {
   const reads = (text, ms) => tab.waitForFunction((t) => document.getElementById("status").textContent.includes(t), text, { timeout: ms })
     .then(() => true, () => false);
   try {
-    await tab.goto(`${url}?fill=0`);
+    const page = new URL(url);
+    page.searchParams.set("fill", "0");
+    await tab.goto(page.href);
     if (!(await reads("received 1, exact 1", 60_000))) return fail(`before the restart: ${await line()}`);
     const restart = spawn("sh", ["-c", cmd], { stdio: ["ignore", "pipe", "inherit"], detached: true });
     const up = await started(restart, /transport=/).then(() => true, (e) => fail(`the restart: ${e.message}`));

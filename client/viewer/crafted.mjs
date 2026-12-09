@@ -56,8 +56,8 @@ const host = createServer(async (req, res) => {
   const headers = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin",
     ...(policy && { "Content-Security-Policy": policy }) };
   let body = null;
-  if (url === "/series/metadata") body = JSON.stringify({ frameCount: 2, codec: "htj2k" });
-  else if (url === "/wt/dev-transport.json") body = JSON.stringify({ wt_url: `https://127.0.0.1:${honest.address().port}/`, cert_sha256: "0".repeat(64), client });
+  if (url === "/series/s/metadata") body = JSON.stringify({ frameCount: 2, codec: "htj2k" });
+  else if (url === "/wt/s/dev-transport.json") body = JSON.stringify({ wt_url: `https://127.0.0.1:${honest.address().port}/`, cert_sha256: "0".repeat(64), client });
   else if (url.startsWith("/client/") || (serveLab && url.startsWith("/lab/")) || url === "/") {
     body = await readFile(path.join(ROOT, url === "/" ? "client/viewer/index.html" : url)).catch(() => null);
   }
@@ -90,7 +90,7 @@ async function open(query) {
   honest.dialled = crafted.dialled = honestTcp.dialled = false;
   const tab = await browser.newPage();
   tab.on("pageerror", () => {});
-  await tab.goto(`${base}?${new URLSearchParams(query)}`);
+  await tab.goto(`${base}?${new URLSearchParams({ series: "s", ...query })}`);
   const t0 = Date.now();
   while (Date.now() - t0 < 5000 && !honest.dialled && !crafted.dialled && !honestTcp.dialled && !requests.some((r) => r.startsWith("/crafted/"))) {
     if (/refused/.test(await tab.textContent("#status"))) break;

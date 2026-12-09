@@ -62,7 +62,7 @@ const view = { ...exact, codec: "av1", lossy: { q: 8, g: 1, depth: 16 }, exactSe
 delete view.digests;
 writeFileSync(`${T}/view.json`, JSON.stringify(view));
 const [exactTransport, levelTransport] = [await serve(`${T}/grey.sbnd`, "grey"), await serve(`${T}/grey-level.sbnd`, "level")];
-const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", `${T}/view.json`, "--transport", exactTransport,
+const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--series", "view", "--metadata", `${T}/view.json`, "--transport", exactTransport,
   "--exact-metadata", `${T}/grey.json`, "--exact-transport", exactTransport, "--level-metadata", `${T}/grey-level.metadata.json`, "--level-transport", levelTransport],
   { stdio: ["ignore", "pipe", "inherit"] });
 children.push(http);
@@ -81,7 +81,7 @@ async function load(context, parts, query = "") {
       if (mark) __marks.add(mark.textContent);
     }).observe(document, { childList: true, characterData: true, subtree: true });
   });
-  await tab.goto(`http://127.0.0.1:${port}/?delivery=level&metrics=1${query}`);
+  await tab.goto(`http://127.0.0.1:${port}/?series=view&delivery=level&metrics=1${query}`);
   await tab.waitForFunction(() => /fill \d+ ms|error/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
   // Every part on disk before the tab closes: the cache writes once the fill is quiet.
   await tab.waitForFunction(async (want) => {

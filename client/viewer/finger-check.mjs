@@ -56,11 +56,11 @@ async function serve(n) {
   children.push(server);
   await started(server, /transport=/);
   writeFileSync(`${dir}-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${udp}/`, cert_sha256: hash, client: "ts" }));
-  const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", `${dir}.json`, "--transport", `${dir}-transport.json`],
+  const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--series", "finger", "--metadata", `${dir}.json`, "--transport", `${dir}-transport.json`],
     { stdio: ["ignore", "pipe", "inherit"] });
   children.push(http);
   const [, port] = await started(http, /port=(\d+)/);
-  return `http://127.0.0.1:${port}/`;
+  return `http://127.0.0.1:${port}/?series=finger`;
 }
 
 const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });

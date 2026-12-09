@@ -95,7 +95,7 @@ async function pass(browser, query) {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(watch);
-  await page.goto(`http://127.0.0.1:8765/?overlay=1${LEVERS}${query}`);
+  await page.goto(`http://127.0.0.1:8765/?series=${id}&overlay=1${LEVERS}${query}`);
   const log = () => page.evaluate(() => globalThis.__log);
   const now = () => page.evaluate(() => performance.now());
   const until = async (pred, ms = 60000) => {
@@ -198,7 +198,7 @@ async function heldPair(browser, refused, atOnce = false) {
     if (refused) meta.frameCount += 1;
     await route.fulfill({ contentType: "application/json", body: JSON.stringify(meta) });
   });
-  await page.goto(`http://127.0.0.1:8765/?overlay=1${LEVERS}`);
+  await page.goto(`http://127.0.0.1:8765/?series=${id}&overlay=1${LEVERS}`);
   const settled = (l) => releasedAt !== null && (refused ? l.some((e) => e.id === "status" && /error: refused/.test(e.text)) : offered(l));
   for (const end = Date.now() + 60000; Date.now() < end && !settled(await log()); ) await page.waitForTimeout(20);
   if (refused) await page.waitForTimeout(2000);

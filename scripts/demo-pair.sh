@@ -37,14 +37,14 @@ if [[ "${DIAL:-127.0.0.1}" != "${BIND:-127.0.0.1}" ]]; then
 fi
 "$SERVER" --port 4433 --series "$DIR/$ID.sbnd" "${serve[@]}" >"$RUN/lossy.log" 2>&1 &
 "$SERVER" --port 4434 --series "$DIR/$EXACT.sbnd" "${serve[@]}" >"$RUN/exact.log" 2>&1 &
-python3 server/dev-server.py --port 8765 --bind "${BIND:-127.0.0.1}" --metadata "$DIR/$ID.metadata.json" \
+python3 server/dev-server.py --port 8765 --bind "${BIND:-127.0.0.1}" --series "$ID" --metadata "$DIR/$ID.metadata.json" \
   --transport "$RUN/lossy-transport.json" \
   --exact-metadata "$DIR/$EXACT.metadata.json" --exact-transport "$RUN/exact-transport.json" >"$RUN/host.log" 2>&1 &
 until grep -q transport= "$RUN/lossy.log" && grep -q transport= "$RUN/exact.log" && grep -q port=8765 "$RUN/host.log"; do
   [[ $(jobs -pr | wc -l) -eq 3 ]] || { tail -n 5 "$RUN"/*.log >&2; exit 1; }
   sleep 0.1
 done
-echo "demo pair ready: $ID and $EXACT, the page at http://${BIND:-127.0.0.1}:8765/?overlay=1 (logs in $RUN/)"
+echo "demo pair ready: $ID and $EXACT, the page at http://${BIND:-127.0.0.1}:8765/?series=$ID\&overlay=1 (logs in $RUN/)"
 wait -n
 tail -n 5 "$RUN"/*.log >&2
 exit 1
