@@ -1,0 +1,7 @@
+lab/net-client/jump.test.mjs at claude/host-iw-real ffe6a56aa, NODE_PATH=$(npm root -g), node v22.23.5, the session's Chromium.
+unmutated: exit 0 in 0.9 s ("jump: a page error ends the visit: ok")
+M1-no-race (first = waitFor(p, want), no race with pageFailed): exit 1 in 31s: AssertionError: no jump line within 30 s (status 1, signal null)
+M2-no-reject (the pageerror handler never rejects): exit 1 in 30s: AssertionError: no jump line within 30 s (status 1, signal null)
+M3-no-pageError (row.pageError not set): exit 1 in 0s: AssertionError: Expected values to be strictly equal
+M4-message (the error names no message): exit 1 in 1s: AssertionError: Expected values to be strictly equal
+jump.mjs restored after each; git status clean.
