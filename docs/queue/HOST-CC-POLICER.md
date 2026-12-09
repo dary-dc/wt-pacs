@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-09 10:18 UTC
-heartbeat: 2026-12-09 14:22 UTC
+heartbeat: 2026-12-09 14:23 UTC
 by: 9LwxRZFd
-outputs: lab-host/jobs 20261209-1252-ccp-n1, 20261209-1331-ccp-n2; claude/net-check b4dbd441d (N1), c47033881 (N2), 20261209-1410-ccp-p; net-check 92be56e29 (P); rows in docs/queue/HOST-CC-POLICER/
+outputs: claude/host-cc-policer 6d527b85c (from claude/release-v0 5ae01d87e: docs/transport/evidence/controller-real-path.md, docs/lines/transport.md T1, docs/transport/design.md §Open), not merged, no PR; lab-host/jobs 20261209-1252-ccp-n1, 20261209-1331-ccp-n2; claude/net-check b4dbd441d (N1), c47033881 (N2), 20261209-1410-ccp-p; net-check 92be56e29 (P); rows in docs/queue/HOST-CC-POLICER/
 ## Resume
 2026-12-09 10:18 UTC: claimed (docs/queue-2026-12-09.md, first due row with its needs met: HOST-TOOLS-GATHER done; HOST-IW-REAL and HOST-ASK-QUEUE running). HOST-LOCK is held by HOST-IW-REAL. Next: read `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3 and its corrections, write the protocol here before any row, build what the job needs on `claude/host-cc-policer` from `claude/release-v0`, then wait for HOST-LOCK.
 2026-12-09 10:22 UTC: protocol written (below), before any row. Nothing to build for form N: `bbr` is in the default build (`server/src/transport/tuning.rs` on `claude/release-v0`) and `arms.sh` takes `B:congestion=bbr` as it stands at 5ae01d87e. HOST-LOCK is held by HOST-IW-REAL (run D to about 10:40, a rerun U2 after); HOST-ASK-QUEUE (earlier in the table) is waiting for it too. Next: take HOST-LOCK when it is free and HOST-ASK-QUEUE has not taken it (or has freed it); then run N1 and N2 exactly as HOST-IW-REAL's runs (a lab-host/jobs file plus `lab/net-client/ask.json` on `claude/net-check`), read with HOST-IW-REAL's `read.sh`, `assign.py`, `analyze.py`.
@@ -13,6 +13,7 @@ outputs: lab-host/jobs 20261209-1252-ccp-n1, 20261209-1331-ccp-n2; claude/net-ch
 2026-12-09 13:31 UTC: N1 read (job 12:53:17-13:23:27Z exit 0; net-check 48306211190, westcentralus, TCP RTT 156 ms, 425 checks, 4 failed outside any slot, 268 placed: A 85, AA 90, B 93; no RcvbufErrors): fill B-A -6.9 % [-8.3, -5.5], AA-A -0.3 % [-2.1, +0.7] (`n1-analyze.txt`). N2 launched: job 20261209-1331-ccp-n2, net-check c47033881. Next: when both end (~14:10), the same reading with prefix n2-; then P (`slot_s=45 blocks=3 stats A AA B:congestion=bbr`, net-check 10 min); free HOST-LOCK; verdict.
 2026-12-09 14:10 UTC: N2 read (fill B-A -7.5 % [-8.5, -6.5], AA-A +0.0 % [-0.4, +1.2]). P launched: job 20261209-1410-ccp-p (blocks=3, stats), net-check 92be56e29 (10 min). Next: when both end (~14:22), copy results to p-host/, `policer.py p-host/files`, `paths.py p-host/files`; free HOST-LOCK; verdict; evidence on claude/host-cc-policer.
 2026-12-09 14:22 UTC: P read (job 14:11:25-14:19:10Z exit 0, 840 429 B of results; net-check 48320711679, westus2, TCP RTT 181 ms, 105 checks, 0 failed, 56 placed): 73 fills, 1 lost packet in all; fill B-A -10.5 % [-12.1, -8.5]. `growth.py`: B sends 1.29 MB in its first second against 0.50 for A and AA; every fill is 7.52 MB, done within about 2 s server side, peak RTT/min RTT 1.00-1.01. HOST-LOCK freed. Form L not run (the egress helper not installed; `profile=` not in 5ae01d87e). Next: verdict, evidence `docs/transport/evidence/controller-real-path.md` on claude/host-cc-policer, `docs/lines/transport.md` T1, the Result.
+2026-12-09 14:23 UTC: done. Evidence on claude/host-cc-policer 6d527b85c (check_links.py 0 unresolved; `scripts/gate.sh --quick --no-browser` stops at its prerequisites here: no WASM build in this container; the change is docs only). Next: HOST-CC-POLICER-REVIEW (blind: rows re-read from the job logs and switch logs, the verdict re-derived by the rule).
 
 ## Protocol (written 2026-12-09 10:22 UTC, before any row, by this session)
 
@@ -73,3 +74,29 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3, its m3 and M1 c
 * N1: lab-host job `20261209-1252-ccp-n1` (12:53:17-13:23:27Z, exit 0, 36 slots), net-check run 48306211190 (westcentralus, Azure, TCP RTT 156 ms, `rmem_max` 1 MiB), 425 checks, 4 failed (none in a slot), 268 placed (A 85, AA 90, B 93), RcvbufErrors 0 in every placed check. Fill medians A 3 434, AA 3 432, B 3 208 ms; **B-A -6.9 % [-8.3, -5.5], AA-A -0.3 % [-2.1, +0.7]**; first shown B-A -8.5 % [-9.2, -5.9]. Rows: `n1-rows.txt`, `n1-host/`, `n1-placed.jsonl`, `n1-analyze.txt`.
 * N2: lab-host job `20261209-1331-ccp-n2` (13:32:17-14:02:34Z, exit 0, 36 slots), net-check run 48313326718 (us-west-2, AWS, TCP RTT 198 ms, `rmem_max` 4 MiB), 377 checks, 10 failed (none in a slot), 235 placed (A 74, AA 82, B 79), RcvbufErrors 0 in every placed check; 11 complete blocks. Fill medians A 4 056, AA 4 058, B 3 745 ms; **B-A -7.5 % [-8.5, -6.5], AA-A +0.0 % [-0.4, +1.2]**; first shown B-A -8.6 % [-8.9, -8.3]. Rows: `n2-rows.txt`, `n2-host/`, `n2-placed.jsonl`, `n2-analyze.txt`.
 * P: lab-host job `20261209-1410-ccp-p` (14:11:25-14:19:10Z, exit 0, 9 slots, `stats`, 840 429 B of results), net-check run 48320711679 (westus2, Azure, TCP RTT 181 ms, `rmem_max` 1 MiB), 105 checks, 0 failed, 56 placed (A 17, AA 18, B 21). Path rows: A 20 fills 103 834 packets 1 lost; AA 26 fills 129 660 packets 0 lost; B 27 fills 140 697 packets 0 lost; min RTT median 180 ms; no congestion event but one. Fill B-A -10.5 % [-12.1, -8.5], AA-A -2.4 % [-4.1, +1.5] (3 blocks, not pooled into the rule). Rows: `p-rows.txt`, `p-host/`, `p-placed.jsonl`, `p-analyze.txt`, `p-policer.txt`, `p-paths.txt`, `p-growth.txt`.
+
+## Result
+
+* **BBR gains, by the rule, in both runs**: one session's fill of `dbts_b1-q8-g8` under `bbr` -6.9 % [-8.3, -5.5] (N1,
+  westcentralus, 156 ms) and -7.5 % [-8.5, -6.5] (N2, us-west-2, 198 ms) against `cubic-restart`; the interleaved A/A -0.3 % and
+  +0.0 %, its intervals inside about ±2 %. P (westus2, 181 ms, 3 blocks, not in the rule): -10.5 %. *Measured.*
+* **Not what was predicted** (0.85-1.0x at a policer): the fills never met the cap. 7.52 MB a fill at about 15-17 Mbit/s
+  (*derived*), 1 lost packet of 374 191, RTT flat (*measured*, P's path rows). The gain is the cold opening: `bbr` had sent
+  1.29 MB at 1 s against 0.50 MB for Cubic (*measured*); why is not read (1 s rows).
+* **The policer reading: not obtained** (no loss to classify). **Form L: not run** (the host's egress helper not installed;
+  `arms.py profile=` only on the unreviewed `claude/host-ask-queue`).
+* **Nothing moves**: `bbr` stays opt-in, `cubic-restart` the default (the brief: it informs T1, never withdraws `bbr` alone).
+* **Fixtures and limits**: the lab host at `621caeaa5` (cap about 53 Mbit/s each way, outside both kernels); three GitHub-hosted
+  runners (4 vCPU, software decode), one a run; one series, one session at a time, no profile, no loss; host held 12:52-14:22 UTC
+  (about 87 min). Never claims a phone, a radio's loss, a fill that meets the cap, anything above about 50 Mbit/s.
+* **For a later row** (not appended: a judgment for the review and the coordinator): a fill long enough to meet the cap
+  (a lossless series, or two sessions) is what would test the program's policer theory.
+
+**For the owner, in plain words**: the server can use one of two ways to decide how fast to send, the default (Cubic) or BBR.
+I switched the lab host between them every 45 seconds while a test machine in the cloud kept loading the same DBT volume, and
+also compared the default against itself to see how much the numbers wobble on their own. In two runs from two US regions,
+BBR loaded the volume about 7 % faster (about 3.2 instead of 3.4 seconds, and 3.7 instead of 4.1), well beyond the
+wobble (under 2 %). But the reason is not the one we expected: the volume is small enough that the transfer never got near the
+path's speed limit and nothing was lost, so this tested only how quickly each method speeds up at the start of a new
+connection, where BBR is quicker. It says nothing yet about what happens when the link is full or loses packets, which is what
+the phone on a mobile network will show. So nothing changes: Cubic stays the default and BBR stays an option. Nothing to decide.
