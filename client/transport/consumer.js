@@ -36,7 +36,7 @@ export class DownloaderClient {
   #exact = {};
   /** Frames delivered since last filled: a failure of one is a decoder lost before the ack, dropped. docs/ARCHITECTURE.md §The downloader */
   #delivered = new Set();
-  /** Set under the view worker: a fill frame is acked by its receiver, through `frame.ack`. docs/adr/frame-path.md §3, *Built* */
+  /** Set under the view worker: a fill frame is acked by its receiver, through `frame.ack`. docs/client/evidence/frame-store-owner.md §3, *Built* */
   #heldAcks;
 
   constructor(opts) {
@@ -44,7 +44,7 @@ export class DownloaderClient {
     this.#onError = opts.onError ?? (() => {});
     this.#heldAcks = Boolean(opts.heldAcks);
     // The worker's script is a seam: a page may boot it from a bundle or a blob. docs/ARCHITECTURE.md §The session open
-    // Given a port, the downloader is a page's own, linked to the view worker: docs/adr/frame-path.md §3, *Built*.
+    // Given a port, the downloader is a page's own, linked to the view worker: docs/client/evidence/frame-store-owner.md §3, *Built*.
     this.#worker = opts.port ?? new Worker(opts.worker ?? new URL("./downloader.js", import.meta.url), { type: "module" });
     this.#worker.onmessage = (e) => this.#fromDownloader(e.data);
     // After `started` this rejects a settled promise, so a worker's later error changes nothing.
@@ -56,7 +56,7 @@ export class DownloaderClient {
     });
   }
 
-  /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/adr/frame-path.md §3). */
+  /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/client/evidence/frame-store-owner.md §3). */
   static async connect(url, certHash, opts = {}) {
     refuseUnstartable(opts);
     const { onFrame, onError, worker, port, heldAcks, dialled, ...config } = opts;
@@ -175,7 +175,7 @@ export class DownloaderClient {
     this.#worker.postMessage({ kind: "fill", indices });
   }
 
-  /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/adr/frame-path.md §3, *Built* */
+  /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/client/evidence/frame-store-owner.md §3, *Built* */
   want(indices, decodeFirst = indices.length) {
     for (const i of indices) this.#delivered.delete(i);
     this.#worker.postMessage({ kind: "want", indices, decodeFirst });
