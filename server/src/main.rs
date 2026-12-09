@@ -88,7 +88,7 @@ mod tests {
         assert_eq!(args(&["--root", "r"]).expect("parses").serve.root.as_deref(), Some(std::path::Path::new("r")));
         assert!(args(&["--series", "s.sbnd", "--root", "r"]).is_err(), "both parsed");
         assert!(args(&[]).is_err(), "neither parsed");
-        assert!(args(&["--root", "r", "--send-window-follows-cwnd"]).is_err(), "a per-series flag parsed under --root");
+        assert!(args(&["--root", "r", "--force-pool-reads"]).is_err(), "a per-series flag parsed under --root");
     }
 
     /// The opening ask is on unless turned off, and the bare flag the lab scripts pass still parses.
@@ -142,6 +142,18 @@ mod tests {
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
         }
+    }
+
+    /// The flags lab/host/arms.sh switches parse under `--root`, the lab host's deploy, on a `lab-levers` build.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn lab_lever_arms_parse_under_root() {
+        let flags = ["--stream-mode", "per-frame-asks-first", "--send-window-follows-cwnd", "--congestion", "bbr",
+            "--initial-window-bytes", "38400"];
+        let serve = Args::try_parse_from([&["series-server", "--root", "r"][..], &flags].concat()).expect("parses").serve;
+        assert_eq!(serve.mode, series_server::StreamMode::PerFrameAsksFirst);
+        assert!(serve.lab.send_window_follows_cwnd);
+        assert_eq!((serve.tuning.congestion, serve.tuning.initial_window), (Congestion::Bbr, Some(38400)));
     }
 
     /// Under `lab-levers` every lever the lab passes parses into its field.
