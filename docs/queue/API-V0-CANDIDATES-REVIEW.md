@@ -1,11 +1,11 @@
 state: done
-started: 2026-12-09 14:24 UTC
-heartbeat: 2026-12-09 14:52 UTC
+started: 2026-12-09 14:17 UTC
+heartbeat: 2026-12-09 14:20 UTC
 by: 9uFvqKe2
 outputs: findings in this file; B1 fixed on claude/api-v0-candidates at 3cd50677e (on d0b95fcbf; docs only, draft PR 513 carries it); raw probe docs/queue/API-V0-CANDIDATES-REVIEW/first-want.mjs, first-want.txt; API-V0-CANDIDATES-FIX-REVIEW appended to docs/queue-client-2026-12-09.md; nothing merged
 ## Resume
-2026-12-09 14:24 UTC: claimed (docs/queue-client-2026-12-09.md, first due row by the procedure: queue-2026-11-30.md, -12-05.md and -12-09.md have none due; API-V0-CANDIDATES done by xpjv1P7C, not this session).
-2026-12-09 14:52 UTC: done. Every **read** claim of §4 E-H checked at 5ae01d87e (what the page pins) and again at the release's tip d5ec80742 (D1 and four more merged since); F's drift run, not only read; one blocker (H1's names), fixed by this review as its brief allows; a fix review appended. Next: API-V0-CANDIDATES-FIX-REVIEW (a session other than xpjv1P7C and 9uFvqKe2), then API-V0-GATHER.
+2026-12-09 14:17 UTC: claimed (docs/queue-client-2026-12-09.md, first due row by the procedure: queue-2026-11-30.md, -12-05.md and -12-09.md have none due; API-V0-CANDIDATES done by xpjv1P7C, not this session).
+2026-12-09 14:20 UTC: done. Every **read** claim of §4 E-H checked at 5ae01d87e (what the page pins) and again at the release's tip d5ec80742 (D1 and four more merged since); F's drift run, not only read; one blocker (H1's names), fixed by this review as its brief allows; a fix review appended. Next: API-V0-CANDIDATES-FIX-REVIEW (a session other than xpjv1P7C and 9uFvqKe2), then API-V0-GATHER.
 
 ## Result
 
