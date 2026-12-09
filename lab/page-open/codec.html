@@ -54,7 +54,9 @@
       const decoder = q.get("codec") === "av1"
         ? { codec: "av1", ...(q.get("hint") === "1" && { depth: 10 }), glue: "/client/decode/wasm/built/dav1d/dav1d.js", wasm: "/client/decode/wasm/built/dav1d/dav1d.wasm", dir: "/client/decode/wasm/built/dav1d" }
         : { glue: "/client/decode/wasm/built/openjph/openjph.js", wasm: "/client/decode/wasm/built/openjph/openjph.wasm", dir: "/client/decode/wasm/built/openjph" };
-      const c = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, { port: new Worker(`${globalThis.__tree}/downloader.js`, { type: "module" }), decoders: 3, decoder });
+      // A ?tree= consumer predates `port` and makes its own Worker; handed one, it would boot a second, idle.
+      const port = !q.get("tree") && { port: new Worker(`${globalThis.__tree}/downloader.js`, { type: "module" }) };
+      const c = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, { ...port, decoders: 3, decoder });
       mark("session");
       const f = await c.requestFrame(0);
       const digest = await crypto.subtle.digest("SHA-256", f.bytes.slice());
