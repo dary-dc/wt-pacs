@@ -59,6 +59,7 @@
       const fillFrames = [];
       const t0 = performance.now();
       const c = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
+        port: new Worker("/client/transport/downloader.js", { type: "module" }),
         decoders: 3,
         transport,
         decoder,
@@ -104,6 +105,7 @@
 
       // 4 — a session opened after a closure serves frames again
       const again = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
+        port: new Worker("/client/transport/downloader.js", { type: "module" }),
         decoders: 1,
         decoder,
       });

@@ -62,6 +62,7 @@ async function finish() {
 
 const cfg = await (await fetch("/wt/dev-transport.json")).json();
 client = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
+  port: new Worker("/client/transport/downloader.js", { type: "module" }),
   decode: false,
   decoders: 0,
   survival: SURVIVAL[variant],

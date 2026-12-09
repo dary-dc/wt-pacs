@@ -21,6 +21,7 @@
     const failed = {};
     let last = performance.now();
     const c = await DownloaderClient.connect(q.get("wt"), q.get("hash"), {
+      port: new Worker("/client/transport/downloader.js", { type: "module" }),
       decoder: av1 ? { codec: "av1", ...(await built("dav1d")) } : await built("openjph"),
       digests: meta.digests.frames,
       decoderWorker,

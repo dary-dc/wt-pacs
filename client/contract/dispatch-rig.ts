@@ -83,7 +83,9 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
   const ch = `wtpacs-dispatch-${++world}`;
   const fake = workerFake(ch);
   const hold = decoderHold(ch);
+  const port = new Worker("/client/transport/downloader.js", { type: "module" });
   const connect = DownloaderClient.connect((opts.url ?? "https://contract.invalid/") as string, CERT, {
+    port,
     decode: opts.decode ?? true,
     decoders: opts.decoders ?? 1,
     perDecoder: opts.perDecoder ?? 2,
@@ -107,6 +109,8 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
     onFrame: opts.onFrame ?? (() => {}),
     onError: opts.onError,
   });
+  // A connect refused before the client exists leaves the worker made for it to the rig.
+  connect.catch(() => port.terminate());
   return { connect, fake, hold };
 }
 
@@ -2030,6 +2034,7 @@ async function framesWithNoDecoderLeftAreNamed(DownloaderClient: DownloaderCtor,
 /** An option that cannot cross to the worker fails `connect` by name; drive_page.cjs counts the worker it must not leave. */
 async function anOptionThatCannotBeClonedFailsConnect(DownloaderClient: DownloaderCtor, check: Check) {
   const outcome = await DownloaderClient.connect("https://contract.invalid/", CERT, {
+    port: new Worker("/client/transport/downloader.js", { type: "module" }),
     decode: false, decoders: 0, transport: "/client/contract/dist/fake-session.js", notCloneable: () => {},
   }).then((c) => (c.close(), "started"), (e: Error) => e.name);
   check(outcome === "DataCloneError", `connect: an option that cannot be cloned fails it (${outcome})`);
