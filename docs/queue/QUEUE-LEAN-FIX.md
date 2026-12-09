@@ -2,7 +2,7 @@
 
 state: done
 started: 2026-12-09 00:53 UTC
-heartbeat: 2026-12-09 01:06 UTC
+heartbeat: 2026-12-09 01:02 UTC
 by: jSS7NxDM
 outputs: claude/work-ledger: docs/design/queue-lean.md corrected in place at e9e1b3d6d (still a proposal; nothing in the workers, prompts or procedure changed); raw rows, replay.sh and both scripts (due-before.py, due-after.py) in docs/queue/QUEUE-LEAN-FIX/ at 45e66a85a. No PR, nothing merged.
 ## Resume

@@ -43,7 +43,7 @@ that the release branch carries. The older owner questions stand as §Resume 202
 
 **After the goals (the weekend of 12-12, the owner 12-08)**: secure the workflow (the lab host's write key on wt-pacs, rulesets,
 who may push what); and make the queue lighter to read: every firing re-reads `CLAUDE.md`, this file, a 5 472-line queue file
-and the procedure before it knows whether anything is due. The proposal is `docs/design/queue-lean.md` (QUEUE-LEAN, 12-08: a due-rows script run first, its replay listing all 265 claims since 12-06; its review QUEUE-LEAN-REVIEW, 12-09: counts and recall reproduced, two blockers in the script's stall path; QUEUE-LEAN-FIX, 12-09 01:06: both closed and a third crash of the same kind fixed (the 12-09 file has no `## Briefs`), the script now fails open, replay 265 of 265 and 4 of 4 stall resumes; its review next).
+and the procedure before it knows whether anything is due. The proposal is `docs/design/queue-lean.md` (QUEUE-LEAN, 12-08: a due-rows script run first, its replay listing all 265 claims since 12-06; its review QUEUE-LEAN-REVIEW, 12-09: counts and recall reproduced, two blockers in the script's stall path; QUEUE-LEAN-FIX, 12-09 01:02: both closed and a third crash of the same kind fixed (the 12-09 file has no `## Briefs`), the script now fails open, replay 265 of 265 and 4 of 4 stall resumes; its review next).
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
