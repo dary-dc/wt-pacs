@@ -250,6 +250,7 @@ run 1 node lab/viewer/trace.test.mjs
 
 step "lab: the net check's scrub masks the lab host in every line, stderr included, and its pipe fails with the check"
 run 1 python3 lab/net-client/scrub_test.py
+run 1 python3 lab/net-client/assign_test.py
 step "lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host"
 run 1 python3 lab/host/runner_test.py
 run 1 python3 lab/host/arms_test.py
