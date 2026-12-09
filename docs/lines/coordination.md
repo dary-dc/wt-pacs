@@ -82,7 +82,13 @@ week's goals; the host's values stay in the private notes, never here.
 PHONE-HOST-CELLS, US-ELEMENT-PHONE-CELL, the kit fix's review and the telemetry rebase, each with its review. The cellular
 sitting (PHONE-HOST-CELLS's card section) is the next phone sitting after 12-09; it decides T6 and T11. *01:10*: `docs/queue-2026-12-09.md`
 opened, the owner's word: keep answering transport on the lab host to Friday (HOST-CEILING, HOST-SERVER-STATS, HOST-LINK-PROFILE,
-then TRANSPORT-HOST-PROGRAM appends the ranked measuring rows); the host is held by one measuring row at a time. Open for the owner: the
+then TRANSPORT-HOST-PROGRAM appends the ranked measuring rows); the host is held by one measuring row at a time. *02:40*: for
+12-09 afternoon the owner shows the API from `claude/release-v0` and the ultrasound view's difference: US-ELEMENT-DEMO-MODES
+(three arms: incumbent, `?play=element`, the element for every movement) in `docs/queue-2026-12-05.md`; V0-SIMPLIFY-CLIENT,
+-SERVER and API-V0-GATHER-EARLY (12:00-15:00 UTC, what is reviewed by then) in `docs/queue-client-2026-12-09.md`, whose rows
+carry the owner's API decisions (D1 deletes fill-cancel and the own worker; `claude/delete-lab-hooks` is not merged whole, its
+`tick` goes through API-V0-D2-PROBE and the lab door waits for the owner's word after the probe). The coordinator fires workers
+F-J by hand when due rows wait; the next coordinating session checks at 12:00 UTC that the early gather has its inputs. Open for the owner: the
 release branch's word to `main` (RELEASE-V0-SUMMARY lays it out), the API page's six decisions, QUEUE-LEAN's proposal, the
 lab-host page's one clause about the image's firewall chain (RELEASE-V0-GATHER-3-REVIEW).
 
