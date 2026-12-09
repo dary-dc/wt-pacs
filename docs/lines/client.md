@@ -29,6 +29,12 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **Two lab switches removed, one override and one README paragraph** (2026-12-09, `claude/v0-simplify-client` from
+  `claude/release-v0` `1eb506963`, not merged, its review owed): `copyBuffer: "kept"` (rejected by its evidence) and
+  `pack: "loop"` (the native pack adopted) out of `client/decode/`, their phone arms retired with them
+  ([`../client/evidence/copying-a-frame-out-of-the-decoder.md`](../client/evidence/copying-a-frame-out-of-the-decoder.md) §4);
+  the strip's line follows the bar only off a touch screen, its `!important` gone; `client/README.md`'s `--phones` paragraph
+  as the check runs. The whole gate green; each test mutated.
 * **The client's two APIs, from the owner's reading** (2026-12-09, goal 2): D1's deletions merged together, D3's typed config, D2's
   lab door probed, the page's refusals in one place, the comments' pointers into `docs/adr/frame-path.md` repointed, the one-series
   host probed for deletion, four candidates added to `docs/design/api-v0.md`; rows and briefs in
