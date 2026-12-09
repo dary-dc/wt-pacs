@@ -1,1 +1,1 @@
-{"series": "dbts_b1-q8-g8", "decoder": "av1-webcodecs", "arms": ["ts"], "rounds": 1}
+{"series": "dbts_b1-q8-g8", "cell": "F", "arms": ["ts"], "rounds": 2}
