@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-09 07:49 UTC
-heartbeat: 2026-12-09 07:49 UTC
+heartbeat: 2026-12-09 07:51 UTC
 by: u2PT6hdD
 outputs: (pending) claude/release-v0, merges of claude/host-arms 91b0b60fe (carries claude/host-server-stats), claude/host-link-profile f00b96679, claude/host-ceiling be772bb41, claude/transport-host-results bd42e5e59
 ## Resume
@@ -9,3 +9,9 @@ outputs: (pending) claude/release-v0, merges of claude/host-arms 91b0b60fe (carr
 f00b96679 (HOST-LINK-PROFILE-REVIEW), claude/host-ceiling be772bb41 (HOST-CEILING-FIX-REVIEW), claude/transport-host-results
 bd42e5e59 (TRANSPORT-HOST-RESULTS-REVIEW); then the whole gate on the merged tree; push only when green; then the image workflow
 and one host job deploying with stats (holds HOST-LOCK).
+2026-12-09 07:51 UTC: four merges made locally on claude/release-v0 1eb506963 (not pushed): 25c61be1a host-arms 91b0b60fe, 0cdf9a0bf
+host-link-profile f00b96679, 9ac9d3078 host-ceiling be772bb41 (docs and gate.sh: both sides kept), 621caeaa5 transport-host-results
+bd42e5e59: a code conflict in lab/host/deploy.sh (stats on one side, the host/published/pair modes on the other), combined so
+`stats` comes last after any mode, runner_test.py's tests of both kept plus one for stats after a mode (3 mutants killed);
+rounds.mjs: jump.mjs for a cell, exact.mjs for "check": "exact", check.mjs otherwise. Next: the gate's prerequisites, then the whole
+gate on 621caeaa5; push only when green. If this session ends: redo the merges as above, resolving as described.
