@@ -585,6 +585,17 @@ whole at 1 GiB); D1 and D3 cut a reopen's first picture by about half (DW by 8�
 and the steady state's renderer CPU by about two thirds; one reader at a time (D1) stalls a fast scroll back by 1.8–1.9 s
 where C stalls none, D3 by 0.6–1.2 s, and DW not at all. The rule is not applied: it is the phone's.
 
+**Rerun 2026-12-09 (DECODED-STORE-ARMS-REVIEW, blind; *measured*).** One round (3), both G, `STEADY_S=120`, on the same
+tip and fixtures but another 4-vCPU host (Xeon 2.10 GHz) with the harness at `e739b8880` (D's counts read around movement 2,
+rule (iv)). G = 8's M, C′ and C ran in a second process, so their order is not the rotation's. The A/A keeps neither G
+(G = 1: the reopen's fill C 2269 against C′ 2019 ms; G = 8: the step to 16, 172 against 229). Every arm's ranking of
+§8.7 holds: a reopen's first picture C 1522–1671 ms, D1 and D3 753–824, DW 1318–1346, M 1449–1712; one step back to 16,
+rule (i)'s wait, C 136–172, M 23–30, D 48–84; a fast scroll back stalls C, M and DW 0, D3 1.0–1.1 s, D1 2.5–2.8 s;
+movement 6's renderer CPU C 70–88 s, D 20–23, M 11; M's fill 15.2–16.2 s against C's 2.4–2.7. New here: D1 at G = 8
+stalled movement 2 by 659 ms and movement 6 by 14.1 s, in a visit the relay marked VOID (its packets late; `summary.mjs`
+counts VOID visits, and round 0's G = 8 D1 was one too). D let go no frame unwritten in movement 2 or the visit, wrote
+852 MB a visit, its writer busy 5–6 %. Rows `lab/decoded-store/rows/cloud-2026-12-09-review.jsonl`, summary beside it.
+
 **The phone.** `lab/decoded-store/README.md` §The phone holds the commands and the time: as registered, about 28 h of
 the phone; movements 1–5 alone about 3.6 h. Which part a sitting carries is the run card's choice, by a dated
 amendment to §8.6 before any phone row; the adb paths have run nowhere.
