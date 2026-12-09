@@ -139,7 +139,7 @@ grep -q "wtp-s" "$work/end/qdisc.txt" && fail "the statistics name the interface
 
 echo "the job's SIGTERM (the runner's timeout) removes the profile at once"
 mkdir "$work/term"
-in_srv env EGRESS_PROFILE="$helper" RESULTS="$work/term" bash "$here/link-profile.sh" lte-40 600 &
+ip netns exec "$srv" env EGRESS_PROFILE="$helper" RESULTS="$work/term" bash "$here/link-profile.sh" lte-40 600 &
 job=$!
 for _ in $(seq 50); do ours && break; sleep 0.1; done
 ours || fail "the job applied nothing"
