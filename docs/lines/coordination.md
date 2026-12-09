@@ -42,7 +42,7 @@ that the release branch carries. The older owner questions stand as §Resume 202
 
 **After the goals (the weekend of 12-12, the owner 12-08)**: secure the workflow (the lab host's write key on wt-pacs, rulesets,
 who may push what); and make the queue lighter to read: every firing re-reads `CLAUDE.md`, this file, a 5 472-line queue file
-and the procedure before it knows whether anything is due. The proposal is `docs/design/queue-lean.md` (QUEUE-LEAN, 12-08: a due-rows script run first, its replay listing all 265 claims since 12-06; its review is QUEUE-LEAN-REVIEW).
+and the procedure before it knows whether anything is due. The proposal is `docs/design/queue-lean.md` (QUEUE-LEAN, 12-08: a due-rows script run first, its replay listing all 265 claims since 12-06; its review QUEUE-LEAN-REVIEW, 12-09: counts and recall reproduced, two blockers in the script's stall path, fixed by QUEUE-LEAN-FIX).
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
