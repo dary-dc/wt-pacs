@@ -1,0 +1,3 @@
+A: 20 fills; sent by 1 s 0.50 MB, 2 s 7.52, 3 s 7.52; total 7.52 MB; peak cwnd 4.32 MB; peak RTT/min RTT 1.01; row interval 1001.0 ms
+AA: 26 fills; sent by 1 s 0.50 MB, 2 s 7.52, 3 s 7.52; total 7.52 MB; peak cwnd 4.36 MB; peak RTT/min RTT 1.01; row interval 1001.0 ms
+B: 27 fills; sent by 1 s 1.29 MB, 2 s 7.52, 3 s 7.52; total 7.52 MB; peak cwnd 7.44 MB; peak RTT/min RTT 1.00; row interval 1001 ms

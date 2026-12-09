@@ -1,6 +1,6 @@
 # The lab host's hold (docs/queue-2026-12-09.md §The host is one at a time)
 
-held by: HOST-CC-POLICER (9LwxRZFd)
-since: 2026-12-09 12:52 UTC
-heartbeat: 2026-12-09 14:08 UTC
-last: HOST-ASK-QUEUE, 2026-12-09 11:57 to 12:52 UTC: two pilot net-check runs, arms jobs 20261209-1201-askq-aa and -1201-askq-n (no stats); each arms job restored the servers as deployed (621caeaa5, host mode, stats), so the host is left as found.
+held by: (free)
+since: 2026-12-09 14:22 UTC
+heartbeat: 2026-12-09 14:22 UTC
+last: HOST-CC-POLICER, 2026-12-09 12:52 to 14:22 UTC: arms jobs 20261209-1252-ccp-n1, -1331-ccp-n2 (no stats), -1410-ccp-p (stats); each restored the servers as deployed (621caeaa5, host mode), P last with `stats`, so the host is left as found.

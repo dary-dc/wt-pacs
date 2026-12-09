@@ -1,0 +1,10 @@
+{"slot": 0, "block": 0, "arm": "A", "flags": [], "start": 1796825493260, "end": 1796825538260}
+{"slot": 1, "block": 0, "arm": "AA", "flags": [], "start": 1796825543860, "end": 1796825588860}
+{"slot": 2, "block": 0, "arm": "B", "flags": ["--congestion", "bbr"], "start": 1796825594588, "end": 1796825639588}
+{"slot": 3, "block": 1, "arm": "B", "flags": ["--congestion", "bbr"], "start": 1796825645299, "end": 1796825690299}
+{"slot": 4, "block": 1, "arm": "AA", "flags": [], "start": 1796825696160, "end": 1796825741160}
+{"slot": 5, "block": 1, "arm": "A", "flags": [], "start": 1796825746981, "end": 1796825791981}
+{"slot": 6, "block": 2, "arm": "AA", "flags": [], "start": 1796825797561, "end": 1796825842561}
+{"slot": 7, "block": 2, "arm": "B", "flags": ["--congestion", "bbr"], "start": 1796825848581, "end": 1796825893581}
+{"slot": 8, "block": 2, "arm": "A", "flags": [], "start": 1796825899365, "end": 1796825944365}
+{"restored": 1796825950370}

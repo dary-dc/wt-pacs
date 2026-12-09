@@ -1,0 +1,3 @@
+A: 20 fills; lossless 19, first loss at RTT within 20 % of min (policer) 1, above (queue) 0; loss median 0.00 %, max 0.02 %
+AA: 26 fills; lossless 26, first loss at RTT within 20 % of min (policer) 0, above (queue) 0; loss median 0.00 %, max 0.00 %
+B: 27 fills; lossless 27, first loss at RTT within 20 % of min (policer) 0, above (queue) 0; loss median 0.00 %, max 0.00 %
