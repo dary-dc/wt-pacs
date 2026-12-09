@@ -66,10 +66,10 @@ export function pageHooks(q, lab) {
       // The check judges a fill that stops short rather than waiting on it.
       await until(() => progress().have + errors.length >= progress().total || (!fillMode && progress().have) || performance.now() > giveUp);
       await lab.filled?.();
-      await view.repaint();
+      await view.lab("repaint");
       if (checking) {
-        return runCheck({ q, n, check: (phase, args) => view.check(phase, args), errors, report, rendererName: rendererName(), toggleCine,
-          current: () => view.current, seen, close: () => view.close() });
+        return runCheck({ q, n, check: (phase, args) => view.lab("check", { phase, args }), errors, report, rendererName: rendererName(), toggleCine,
+          current: () => view.current, seen, close: () => view.lab("close") });
       }
       await traced;
       for (const i of lab.steps ?? []) {
@@ -78,7 +78,7 @@ export function pageHooks(q, lab) {
         await until(() => shown()?.i === i || errors.length);
       }
       const cine = await lab.cine?.({ view, fps: cineFps });
-      const ledger = await view.ledger({ flip: q.get("mutate") === "sample" });
+      const ledger = await view.lab("ledger", { flip: q.get("mutate") === "sample" });
       lab.finished({ ...ledger, boot: { ...boot, ...ledger.boot }, issuedAt, errors, stepped, cine });
     },
   };

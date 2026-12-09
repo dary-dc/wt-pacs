@@ -85,5 +85,5 @@ async function cine({ view, fps, ms, phase }) {
   view.pause();
   const vsyncs = heard();
   phase.postMessage({});
-  return { t0, ms, period: 1000 / fps, draws: await view.cine(), vsyncs: await vsyncs };
+  return { t0, ms, period: 1000 / fps, draws: await view.lab("cine"), vsyncs: await vsyncs };
 }

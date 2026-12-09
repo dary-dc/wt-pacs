@@ -41,7 +41,7 @@ test("each failed scope reaches the page by name", () => {
 test("a view worker error after start is fatal and shown", async () => {
   const { view, worker, failures } = rig();
   worker.onmessage({ data: { kind: "event", type: "renderer", renderer: "stand-in" } });
-  const waiting = view.repaint();
+  const waiting = view.lab("repaint");
   worker.onerror({ message: "boom" });
   worker.onerror({ message: "again" });
   assert.deepEqual(failures(), ["worker: the view worker failed: boom"]);
@@ -65,7 +65,7 @@ test("a view worker messageerror is fatal and shown", async () => {
   worker.onmessageerror();
   assert.deepEqual(failures(), ["worker: a message from the view worker could not be read"]);
   assert.equal(worker.terminated, true);
-  await assert.rejects(view.ledger(), /could not be read/);
+  await assert.rejects(view.lab("ledger"), /could not be read/);
 });
 
 /** A downloader that does not start is the series' failure. */
@@ -182,6 +182,26 @@ test("the cine is the view worker's, and the page follows what it paints", () =>
   assert.equal(view.current, 2);
   view.show(view.current + 1);
   assert.equal(worker.sent.at(-1).i, 0);
+});
+
+/** The lab door forwards its four calls and `close` to the view worker, and nothing else: a product call does not pass it. */
+test("the lab door carries the lab's calls only", async () => {
+  const { view, worker } = rig();
+  view.lab("check", { phase: "fill", args: { a: 1 } });
+  view.lab("ledger", { flip: true });
+  view.lab("cine");
+  view.lab("repaint");
+  view.lab("close");
+  assert.deepEqual(worker.sent.slice(1).map(({ kind, phase, args, flip }) => ({ kind, phase, args, flip })), [
+    { kind: "check", phase: "fill", args: { a: 1 }, flip: undefined },
+    { kind: "ledger", phase: undefined, args: undefined, flip: true },
+    { kind: "cine", phase: undefined, args: undefined, flip: undefined },
+    { kind: "repaint", phase: undefined, args: undefined, flip: undefined },
+    { kind: "close", phase: undefined, args: undefined, flip: undefined },
+  ]);
+  const refused = ["metrics", "strip", "valueAt", "connect", "nothing"].map((kind) => [kind, view.lab(kind)]);
+  assert.equal(worker.sent.length, 6);
+  for (const [kind, call] of refused) await assert.rejects(call, new RegExp(`no lab call "${kind}"`));
 });
 
 /** A worker booted early whose script failed before the page had its metadata fails as not started. */

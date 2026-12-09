@@ -3,6 +3,7 @@ import { CLOSE_DEADLINE_MS, refuseUnstartable, startAndDial, watchPage } from ".
 import { now } from "./clock.js";
 
 const SCRIPT = new URL("./view-worker.js", import.meta.url);
+const LAB_CALLS = new Set(["ledger", "check", "cine", "repaint"]);
 
 /** The canvas and one port to the downloader go to the view worker, events come back; `current` is the frame last asked for. */
 export class View {
@@ -135,16 +136,8 @@ export class View {
     this.#worker.postMessage({ kind: "size", size });
   }
 
-  repaint() {
-    return this.#call("repaint");
-  }
-
   valueAt(x, y) {
     return this.#call("valueAt", { x, y });
-  }
-
-  ledger(lab) {
-    return this.#call("ledger", lab);
   }
 
   metrics() {
@@ -173,17 +166,17 @@ export class View {
     return this.#playing;
   }
 
-  /** Each paint of the cine since `play`: client/view/clock.js. */
-  cine() {
-    return this.#call("cine");
+  /**
+   * The lab's and the viewer check's one door, none in the product: `ledger {flip}`, `check {phase, args}` (the module
+   * `lab.check` named), `cine` (each paint since `play`: client/view/clock.js), `repaint`, `close`.
+   */
+  lab(kind, args) {
+    if (kind === "close") return this.#close();
+    if (!LAB_CALLS.has(kind)) return Promise.reject(new Error(`no lab call ${JSON.stringify(kind)}`));
+    return this.#call(kind, args);
   }
 
-  /** The viewer check's in-worker half, phase by phase, from the module `lab.check` named. */
-  check(phase, args) {
-    return this.#call("check", { phase, args });
-  }
-
-  close() {
+  #close() {
     this.#triggers.abort();
     // Past the consumer's own close deadline, the page ends the downloaders it started.
     this.#call("close").finally(() => setTimeout(() => this.#downloaders.forEach((d) => d.terminate()), CLOSE_DEADLINE_MS));
