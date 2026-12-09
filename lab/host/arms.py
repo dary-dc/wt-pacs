@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Server arms switched on the host's clock inside one job, every server recreated for each slot, a switch log of when
-each arm served; the deploy is put back as deployed at the end, whatever happened. docs/design/lab-host.md §9.
+each arm served; the deploy is put back as deployed at the end, whatever happened. docs/design/lab-host.md §5.
 
   arms.sh slot_s=<s> blocks=<n> [stats] <arm>...    an arm: LABEL, or LABEL:<flag>[=<value>], one token a flag
 """

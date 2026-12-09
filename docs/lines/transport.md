@@ -83,6 +83,13 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **Server arms inside one runner run on the lab host** (2026-12-09, `claude/host-arms` from `claude/release-v0` with
+  `claude/host-server-stats` merged, not merged; review owed: HOST-ARMS-REVIEW): `lab/host/arms.sh` switches two or three
+  server arms ABBA on the host's clock with a switch log; the `-stats` tag gains `lab-levers`; `--send-window-follows-cwnd`
+  runs under `--root`; on the runner `jump.mjs` (J1, J3, F), rounds for a length stamped in UTC ms with `RcvbufErrors`, and
+  `assign.py` placing each check in its arm ([`../design/lab-host.md`](../design/lab-host.md) §5). The tool the lab host's
+  transport program needs first; nothing run against the host.
+
 * **The servers' path rows on the lab host** (2026-12-09, `claude/host-server-stats` from `claude/release-v0`, not merged;
   reviewed 12-09, one flaky test fixed and re-reviewed (70 of 70 runs, mutants killed), `claude/work-ledger:docs/queue/HOST-SERVER-STATS-REVIEW.md`
   and `HOST-SERVER-STATS-FIX-REVIEW.md`; a
