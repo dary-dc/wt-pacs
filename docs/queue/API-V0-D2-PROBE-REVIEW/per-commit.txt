@@ -1,0 +1,8 @@
+API-V0-D2-PROBE-REVIEW: the cheap claims per commit (scripts/comment_budget.sh; node client/view/view.test.mjs;
+node client/view/controller.test.mjs; every lab/viewer/*.test.mjs), one container, node 22.
+5ae01d87e budget=ok   view 13/13  controller 74/74  lab/viewer all ok   (the parent)
+a3907b5fb budget=ok   view 13/13  controller 74/74  lab/viewer all ok   (tick out: nothing broke)
+26f976163 budget=FAIL view 14/14  controller 74/74  lab/viewer all ok   (client/view/view.js 0.20, 27/135: as the probe said)
+825e589f9 budget=ok   view 14/14  controller 74/74  lab/viewer all ok
+281f35ae1 budget=ok   view 14/14  controller 74/74  lab/viewer all ok   (valueAt out: nothing broke)
+deb80c254 budget=ok   view 14/14  controller 74/74  lab/viewer all ok   (the tip)
