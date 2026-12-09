@@ -147,8 +147,7 @@ matched the encoder's reconstruction; no such digest exists).
   ≤ 10-bit series by name.
 * **The copy out of the decoder**: an unsplit unsigned plane with no offset is placed by a native copy a row, then its
   range, on both routes; `?opts={"pack":"loop"}` places it sample by sample as before, a lab switch kept for a measurement.
-  `?opts={"copyBuffer":"kept"}`, off by default, keeps one copy buffer a WebCodecs decoder, lent to a picture until it is
-  packed ([`copying-a-frame-out-of-the-decoder.md`](../docs/client/evidence/copying-a-frame-out-of-the-decoder.md)).
+  Each decode copies into a fresh buffer ([`copying-a-frame-out-of-the-decoder.md`](../docs/client/evidence/copying-a-frame-out-of-the-decoder.md)).
 * **Groups.** `lossy.g` reaches the downloader as `groupLength` (§An AV1 series in groups): a jump mid-group decodes
   from the group's keyframe on one decoder, and the whole group lands in the store, so a scroll through it asks and
   decodes nothing more.
