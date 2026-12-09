@@ -15,14 +15,14 @@ server/Cargo.toml, deploy/Containerfile, .github/workflows/image.yml, client/tra
 
 ## Findings
 
-**B1 (blocker): rank 2's two challenger arms are not in any image the host can run.** *Read*: 
+**B1 (blocker): rank 2's two challenger arms are not in any image the host can run.** *Read*: `server/src/transport/stream_mode.rs`
 on claude/release-v0: "/// Lab only, a `lab-levers` build's: per-frame, every ask's stream ranked above every fill stream." over
-`#[cfg(feature = "lab-levers")] PerFrameAsksFirst`; : "//! Levers a deployment never pulls, compiled only under
-`lab-levers`." and it holds `send_window_follows_cwnd` (also `conflicts_with = "root"`).  builds
-`cargo build --release --locked -p series-server` with no feature; claude/host-server-stats's  tag adds only
+`#[cfg(feature = "lab-levers")] PerFrameAsksFirst`; `lab_levers.rs`: "//! Levers a deployment never pulls, compiled only under
+`lab-levers`." and it holds `send_window_follows_cwnd` (also `conflicts_with = "root"`). `deploy/Containerfile` builds
+`cargo build --release --locked -p series-server` with no feature; claude/host-server-stats's `-stats` tag adds only
 `SERVER_FEATURES=telemetry`. The program reads the arms as "server flags ... two are per-series flags refused under --root" and
 HOST-ARMS's brief covers --root but not the compile feature, so HOST-ASK-QUEUE as queued could run P alone: its 120 host minutes,
-its rank and its rule rest on arms R and W that do not exist on the host. Fix (small): build the lab-only  tag with
+its rank and its rule rest on arms R and W that do not exist on the host. Fix (small): build the lab-only `-stats` tag with
 `telemetry lab-levers` (the product's tag unchanged), carried by HOST-ARMS; W still needs the --root question HOST-ARMS already owns.
 The other ranks' arms are in the default build (*read*: tuning.rs `--initial-window-bytes`, `--congestion` with `bbr`, `cubic-restart`).
 
