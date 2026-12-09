@@ -1,8 +1,23 @@
-state: started
+state: done
 started: 2026-12-09 00:30 UTC
-heartbeat: 2026-12-09 00:30 UTC
+heartbeat: 2026-12-09 00:33 UTC
 by: YuGcixmq
-outputs: findings here
+outputs: findings here only; nothing fixed (no blocker), nothing merged, no PR. Reviewed claude/phone-kit-fix 732ca8020, claude/phone-kit-fix-hardware-table 248a8d9f9, claude/phone-kit-fix-cold-read ee1943c93.
 ## Resume
-Claimed. Next: re-run PHONE-KIT-FIX's tests and mutants on claude/phone-kit-fix, -hardware-table, -cold-read; read whether Lax keeps the token's guarantee.
+Done. No blocker, so no fix loop. Next for the kit: the next phone sitting runs (a), (c) and (d) for real; F1 and F2 below are for whoever re-pins the card.
 ## Result
+**No blocker.** Every claim of PHONE-KIT-FIX re-runs green on all three branches. Every fix's test fails on the fix's parent. 16 of 19 mutants are killed (*measured*).
+1. **Re-run** (one cloud container, Node 22, Playwright's headless Chromium, the fakes the tests ship): `collector_test.py`, `collector_cookie.test.mjs` (6 of 6 claims), `hwclip_test.py`, `prompts_test.sh` (5 of 5) on `phone-kit-fix`; `collector_test.py` and the cookie test on the other two branches, whose `collector.py` and cookie test are byte-identical to `phone-kit-fix`'s. The comment budget is ok and `gate.sh` parses on all three branches. Not re-run: `hwcost.test.mjs` and `hwdbt.test.mjs` (they need built units or a fetched DBT set), and the whole gate (the WASM client is not built here).
+2. **Mutants killed** (each fails its own claim): the parent `collector.py` (3 claims in each test); the author's four (`Strict`, no `Max-Age`, one name `t`, `SameSite=None`); dropping `HttpOnly`; any `t<digits>` name accepted; each of the three scripts at its parent (its own prompt test fails); `hwclip.py`'s origin filter removed, `front()` without its activate, `front()` without its close. The parent `hwclip.py` only crashes the test (`ORIGIN` is missing), so the logic mutants above stand in for it.
+3. **F2, a test made vacuous (should fix, one line).** `collector_test.py:50` "a wrong cookie: refused" still sends the old name `t=`, which the collector no longer reads. So a collector that **accepts any value** under the right name `t<port>` passes every test. Before the fix, line 50 caught that mutant. The fix: `cookie=f"t{port}=" + "u" * 24`.
+4. **F3, not covered (nit).** Two lines have no test: `stdin=DEVNULL` on the `logcat` Popen, and `open()` calling `front()`. The tests call `front()` directly. Both mutants survive.
+5. **F4, theory (nit).** `front()` closes every kit tab whose URL is not exactly the asked one. If Chrome reported the page's URL differently, the kit would close its own page and give up silently after 15 s. The URLs are `urlencode`d, so they should read back as asked; the first sitting will show it.
+6. **Does `Lax` keep the token's guarantee? (F1, should fix or accept; not a blocker.)** Against other machines: yes, and a direct post from another site is still refused (403, re-run). It is narrower than `Strict`, though. For the cookie's day, **any site the phone's Chrome visits can open a kit page with a query of its choosing**: 200 under `Lax`, 403 under `Strict` (*measured*, the test's claim 2 and a review probe with `Strict` swapped in). That page then runs the kit's own code, for example `runner.js:196` runs `?run=` on load, and posts rows same-origin with the cookie. So the README's "rows still need the token" holds only for posts, not for runs. The alternative that keeps `Strict`: keep the port name and `Max-Age`, and put `t=TOKEN` in the URLs that `am start` opens (the collector already accepts it in the query, as the runner page does). The trade: the token sits in the phone's history, as the runner's URL already puts it there. How likely is the risk (*theory*)? Small: the collector listens only during a sitting, behind `adb reverse`, and another site would have to know the port.
+Fixtures and limits: no phone and no Android Chrome. The cookie test models `am start` as a link clicked on another site, which is *theory* for a real Android intent, as the author says. The tab code was tested only against a fake DevTools list.
+
+**For the owner, in plain words.** I checked the five phone-kit fixes again from another session. Each test passes. Each one fails if its fix is removed, and most deliberate breakages are caught, so the fixes can go to the next sitting. Three small things for whoever re-pins the card:
+- One older test now checks nothing, because the cookie changed its name. It is a one-line change to make it useful again.
+- Two lines have no test.
+- The looser cookie (needed so pages opened from the laptop load) has a side effect. For a day, any website opened in the phone's Chrome could open a kit page, and that page would record rows. Another website still cannot post rows directly.
+
+The risk is small, and there is a fix that keeps the stricter cookie: put the password in the address the laptop opens. That one is for you to accept or ask for. Nothing else needs a decision.
