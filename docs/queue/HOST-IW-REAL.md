@@ -68,6 +68,8 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and its M1 corre
 1. **Adopt 38 400 B** by the rule written before the rows (*measured*): B−A on the first picture −9.5 % [−9.6, −8.9] (U,
    `usb_cine`, 4 blocks), −8.4 % [−9.6, −6.5] (D2, `dbts_b1-q8-g8`, 12 blocks), −9.9 % [−10.2, −9.3] (U2, `usb_cine`, 11
    blocks); A/A at most ±1.1 %; fill −11.4, −6.6, −11.0 %, never higher. No check failed in a slot (0 of 742 placed).
+   *Corrected 2026-12-09 (HOST-IW-REAL-REVIEW B1, m1; HOST-IW-REAL-FIX): B wins by the rule **within its cells**, and the
+   default does not move on it (item 6); the A/A at most ±1.1 % is the first picture's: D2's fill A/A is +1.7 % [+1.0, +2.6].*
 2. In time (*derived*): 223 ms sooner at 143 ms RTT, 290-309 ms at 197 ms: 1.5-1.6 RTT, near slow start's 1.7 (*theory*, RFC
    9002 §7.3.1); the program's prediction (0 to −5 %, never past one RTT, from the relay) was wrong in size.
 3. Server path rows (run U only): loss 0.01-0.03 % in every arm, B lowest; the larger first window raised no loss here.
@@ -82,6 +84,11 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and its M1 corre
 6. **Owed**: the build that moves the server's default to 38 400 B (adopt-if-no-regression: no owner word needed), after
    HOST-IW-REAL-REVIEW; HOST-ASK-QUEUE could run B beside its arms to settle the queued-ask case. Gate not run (docs and one
    lab script changed); `check_links.py`, `check_personal_paths.sh`, `comment_budget.sh` OK.
+   *Corrected 2026-12-09 (HOST-IW-REAL-REVIEW B1; HOST-IW-REAL-FIX): no build is owed. 12 000 B is the owner's call of
+   2026-10-13 (`docs/transport/link-conditions.md` item 3), and its one measured cost, a 250 KB ask behind a 10-packet queue
+   (+11.8 %, relay), is outside these cells; RFC 9002 §7.2 says "Endpoints SHOULD use an initial congestion window of ten
+   times the maximum datagram size". The default moves on the owner's word, or after the queued case runs on the host with a
+   38 400 B arm (HOST-ASK-QUEUE). "Adopt-if-no-regression" does not apply: a measured trade-off exists elsewhere.*
 
 **For the owner, in plain words**: the server starts each connection sending a small burst and doubles it every round trip.
 I tested starting with a burst about three times bigger (38 400 bytes instead of 12 000) on the lab host's real internet
@@ -92,3 +99,9 @@ Swapping the setting with itself moved nothing by more than about 1 %, so the ga
 the bigger start becomes the default; the code change is a small follow-up. What this does not show: a jump made while a
 download is running on a congested link (an earlier lab test saw a cost there), or a phone's mobile network. Nothing to
 decide now.
+
+*Corrected 2026-12-09 (HOST-IW-REAL-FIX)*: the paragraph above says the bigger start "becomes the default" and "Nothing to
+decide now". It does not: in October you kept 12 000 bytes as the default because a lab test found the bigger start about
+12 % slower when a request squeezes through a small network buffer, and the internet standard recommends the smaller start.
+Today's test had no such buffer, so the win is recorded and the default stays yours to move, or waits for the queued test on
+the host.
