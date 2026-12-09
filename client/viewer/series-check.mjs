@@ -93,7 +93,7 @@ async function host(...args) {
   return `http://127.0.0.1:${port}/`;
 }
 const base = await host("--series-dir", `${T}/out`);
-const oneBase = await host("--metadata", `${T}/out/grey3/metadata.json`, "--transport", `${T}/out/grey3/dev-transport.json`);
+const oneBase = await host("--series", "grey3", "--metadata", `${T}/out/grey3/metadata.json`, "--transport", `${T}/out/grey3/dev-transport.json`);
 
 const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const context = await browser.newContext();
@@ -127,8 +127,9 @@ for (const visit of ["first", "second"]) {
   }
 }
 const plain = await load("", 0, oneBase);
-say(/frame 1 of 3 .*received 3, exact 3/.test(plain.status), `a host of one series did not open it at /: ${plain.status}`);
-say(plain.back === null, `a host of one series shows a way back: ${plain.back}`);
+say(/error: refused: no \?series=/.test(plain.status), `a page with no ?series= not refused by name: ${plain.status}`);
+const one = await load("&series=grey3", 0, oneBase);
+say(/frame 1 of 3 .*received 3, exact 3/.test(one.status), `a host of one series did not open it by its id: ${one.status}`);
 for (const [id, why] of [["a.b", /error: refused: series "a.b"/], ["..%2Fx", /error: refused: series "..\/x"/], ["x/y", /error: refused: series "x\/y"/],
   ["nope", /error: refused: .*\/wt\/nope\/dev-transport.json answered 404/]]) {
   const r = await load(`&series=${id}`);

@@ -95,8 +95,10 @@ const linkOr = ({ text, href }, q) => (href ? Object.assign(document.createEleme
 const body = globalThis.document?.getElementById("series");
 if (body) {
   try {
-    const [ids, port] = await Promise.all([json("/series/index.json"), json("/wt/dev-transport.json").then(dialPort, () => undefined)]);
-    const metas = await Promise.all(ids.map((id) => json(`/series/${encodeURIComponent(id)}/metadata`)));
+    const ids = await json("/series/index.json");
+    // One server serves every listed series, so the first one's transport file names the port of all.
+    const [port, ...metas] = await Promise.all([json(`/wt/${encodeURIComponent(ids[0])}/dev-transport.json`).then(dialPort, () => undefined),
+      ...ids.map((id) => json(`/series/${encodeURIComponent(id)}/metadata`))]);
     const rows = rowsOf(ids, metas, port);
     const draw = (q) => body.replaceChildren(...rows.map((row) => {
       const tr = document.createElement("tr");

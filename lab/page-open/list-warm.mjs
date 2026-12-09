@@ -77,7 +77,6 @@ const spki = execFileSync("bash", ["-c", `openssl x509 -in ${T}/cert.pem -pubkey
   | openssl dgst -sha256 -binary | base64`]).toString().trim();
 const out = path.join(T, "out");
 execFileSync("sh", [path.join(ROOT, "scripts/series-root.sh"), studies, out, `https://127.0.0.1:${UDP_IN}/`, ""]);
-fs.copyFileSync(path.join(out, "s1-q8-g8/dev-transport.json"), path.join(out, "dev-transport.json"));
 start(path.join(BIN, "series-server"), ["--port", String(UDP_SRV), "--root", path.join(out, "root"), "--cert-pem", `${T}/cert.pem`,
   "--key-pem", `${T}/key.pem`], fs.openSync(path.join(T, "server.log"), "a"));
 
