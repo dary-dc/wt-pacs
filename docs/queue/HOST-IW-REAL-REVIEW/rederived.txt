@@ -1,0 +1,81 @@
+## u margin 0
+checks 281 failed overall 5; placed 157 (margin 0 ms); failed in a slot {}; rcvbuf rising in slot 0
+arms placed: {'A': 56, 'AA': 51, 'B': 50}
+firstShownMs: 4 complete blocks of 12; B-A median -9.6% [-9.6, -8.9]; AA-A median +0.4% [-0.1, +0.7]; |AA-A| bound 0.7%
+   per-block B-A %: -9.6 -9.6 -8.9 -9.6
+   A medians ms: 3035 3043 3049 3041 | B: 2744 2751 2777 2748
+fillMs: 4 complete blocks of 12; B-A median -11.0% [-13.5, -9.1]; AA-A median +0.4% [-2.0, +0.7]; |AA-A| bound 2.0%
+   per-block B-A %: -9.1 -9.7 -13.5 -12.3
+   A medians ms: 2973 2989 3008 2968 | B: 2702 2698 2600 2604
+## u margin 1000
+checks 281 failed overall 5; placed 141 (margin 1000 ms); failed in a slot {}; rcvbuf rising in slot 0
+arms placed: {'A': 49, 'AA': 47, 'B': 45}
+firstShownMs: 4 complete blocks of 12; B-A median -9.5% [-9.6, -8.9]; AA-A median +0.4% [-0.2, +0.7]; |AA-A| bound 0.7%
+   per-block B-A %: -9.6 -9.6 -8.9 -9.5
+   A medians ms: 3032 3044 3048 3042 | B: 2742 2752 2777 2754
+fillMs: 4 complete blocks of 12; B-A median -11.4% [-13.0, -8.7]; AA-A median -0.1% [-1.3, +1.1]; |AA-A| bound 1.3%
+   per-block B-A %: -8.7 -10.0 -13.0 -12.8
+   A medians ms: 2960 2991 2989 2987 | B: 2702 2692 2600 2606
+## u margin 3000
+checks 281 failed overall 5; placed 128 (margin 3000 ms); failed in a slot {}; rcvbuf rising in slot 0
+arms placed: {'A': 44, 'AA': 40, 'B': 44}
+firstShownMs: 4 complete blocks of 12; B-A median -9.6% [-9.7, -8.7]; AA-A median +0.6% [-0.1, +0.9]; |AA-A| bound 0.9%
+   per-block B-A %: -9.5 -9.6 -8.7 -9.7
+   A medians ms: 3030 3046 3042 3041 | B: 2742 2752 2777 2748
+fillMs: 4 complete blocks of 12; B-A median -11.2% [-13.5, -8.3]; AA-A median +0.0% [-2.0, +1.5]; |AA-A| bound 2.0%
+   per-block B-A %: -8.3 -10.0 -13.5 -12.3
+   A medians ms: 2948 2993 3008 2968 | B: 2702 2692 2600 2604
+## d2 margin 0
+checks 492 failed overall 7; placed 346 (margin 0 ms); failed in a slot {}; rcvbuf rising in slot 0
+arms placed: {'A': 116, 'AA': 114, 'B': 116}
+firstShownMs: 12 complete blocks of 12; B-A median -8.7% [-9.6, -6.1]; AA-A median +0.1% [-1.4, +1.1]; |AA-A| bound 1.4%
+   per-block B-A %: -6.4 -5.8 -10.2 -7.5 -9.7 -5.2 -9.5 -10.8 -8.4 -5.6 -9.0 -8.9
+   A medians ms: 2994 3005 3113 3009 3024 2994 3088 3162 3084 3042 3048 3090 | B: 2802 2831 2796 2784 2731 2838 2795 2819 2823 2871 2774 2814
+fillMs: 12 complete blocks of 12; B-A median -7.0% [-7.8, -6.2]; AA-A median +1.3% [+0.9, +1.9]; |AA-A| bound 1.9%
+   per-block B-A %: -4.8 -7.3 -9.6 -7.2 -6.2 -7.1 -6.7 -8.3 -6.8 -5.0 -8.7 -6.3
+   A medians ms: 2878 2910 2970 2908 2890 2902 2947 2983 2928 2945 2924 2884 | B: 2739 2698 2684 2699 2711 2696 2749 2734 2728 2798 2669 2702
+## d2 margin 1000
+checks 492 failed overall 7; placed 321 (margin 1000 ms); failed in a slot {}; rcvbuf rising in slot 0
+arms placed: {'A': 106, 'AA': 107, 'B': 108}
+firstShownMs: 12 complete blocks of 12; B-A median -8.4% [-9.6, -6.5]; AA-A median +0.5% [-1.1, +1.0]; |AA-A| bound 1.1%
+   per-block B-A %: -6.4 -5.6 -10.0 -7.1 -9.7 -6.5 -9.5 -10.8 -7.9 -5.6 -9.3 -8.9
+   A medians ms: 2994 3005 3115 2987 3030 3026 3079 3162 3066 3042 3022 3081 | B: 2802 2837 2803 2776 2736 2829 2785 2819 2823 2871 2742 2806
+fillMs: 12 complete blocks of 12; B-A median -6.6% [-8.1, -6.3]; AA-A median +1.7% [+1.0, +2.6]; |AA-A| bound 2.6%
+   per-block B-A %: -4.8 -6.3 -9.2 -8.3 -6.6 -6.6 -7.3 -8.3 -6.6 -5.0 -7.8 -6.3
+   A medians ms: 2878 2910 2960 2908 2900 2880 2939 2983 2922 2945 2910 2879 | B: 2739 2727 2689 2667 2708 2691 2725 2734 2728 2798 2682 2698
+## d2 margin 3000
+checks 492 failed overall 7; placed 297 (margin 3000 ms); failed in a slot {}; rcvbuf rising in slot 0
+arms placed: {'A': 95, 'AA': 95, 'B': 107}
+firstShownMs: 12 complete blocks of 12; B-A median -7.9% [-9.5, -6.6]; AA-A median +0.3% [-0.8, +1.4]; |AA-A| bound 1.4%
+   per-block B-A %: -6.7 -5.4 -9.9 -6.8 -9.5 -6.5 -9.5 -11.1 -7.6 -6.1 -9.1 -8.3
+   A medians ms: 3003 2999 3110 2987 3024 3026 3078 3172 3056 3056 3017 3058 | B: 2802 2837 2803 2784 2736 2829 2785 2819 2823 2871 2742 2806
+fillMs: 12 complete blocks of 12; B-A median -6.7% [-8.0, -6.3]; AA-A median +1.9% [+1.1, +2.9]; |AA-A| bound 2.9%
+   per-block B-A %: -4.4 -6.4 -9.5 -8.6 -6.3 -6.6 -6.9 -8.3 -6.6 -6.8 -7.6 -5.9
+   A medians ms: 2866 2913 2970 2908 2890 2880 2927 2982 2920 3002 2904 2866 | B: 2739 2727 2689 2659 2708 2691 2725 2734 2728 2798 2682 2698
+## u2 margin 0
+checks 452 failed overall 16; placed 306 (margin 0 ms); failed in a slot {}; rcvbuf rising in slot 0
+arms placed: {'A': 92, 'AA': 104, 'B': 110}
+firstShownMs: 11 complete blocks of 12; B-A median -9.9% [-10.2, -9.4]; AA-A median +0.1% [-0.9, +0.7]; |AA-A| bound 0.9%
+   per-block B-A %: -11.0 -9.9 -10.7 -10.1 -9.0 -9.9 -10.2 -9.5 -9.1 -9.6 -9.4
+   A medians ms: 3090 3063 3078 3064 3036 3096 3078 3069 3063 3064 3076 | B: 2750 2759 2750 2755 2763 2789 2765 2778 2784 2770 2787
+fillMs: 11 complete blocks of 12; B-A median -10.8% [-12.2, -9.5]; AA-A median -0.2% [-1.1, +0.1]; |AA-A| bound 1.1%
+   per-block B-A %: -10.8 -11.0 -9.1 -9.5 -12.2 -12.3 -10.4 -11.8 -10.5 -13.4 -7.3
+   A medians ms: 3009 3002 3015 3018 2994 3069 3025 3037 2970 3014 2994 | B: 2685 2672 2741 2730 2629 2693 2710 2679 2657 2610 2775
+## u2 margin 1000
+checks 452 failed overall 16; placed 280 (margin 1000 ms); failed in a slot {}; rcvbuf rising in slot 0
+arms placed: {'A': 84, 'AA': 95, 'B': 101}
+firstShownMs: 11 complete blocks of 12; B-A median -9.9% [-10.2, -9.3]; AA-A median -0.1% [-0.8, +0.6]; |AA-A| bound 0.8%
+   per-block B-A %: -11.0 -9.9 -10.5 -10.2 -8.9 -9.9 -10.2 -9.6 -9.1 -9.6 -9.3
+   A medians ms: 3090 3063 3081 3064 3032 3096 3078 3072 3070 3063 3073 | B: 2750 2759 2757 2753 2763 2790 2764 2778 2791 2770 2787
+fillMs: 11 complete blocks of 12; B-A median -11.0% [-12.0, -9.4]; AA-A median -0.5% [-0.9, +0.0]; |AA-A| bound 0.9%
+   per-block B-A %: -11.0 -11.0 -7.9 -9.4 -12.0 -12.2 -10.4 -11.9 -10.4 -13.9 -7.3
+   A medians ms: 3009 3002 3006 3018 2987 3069 3025 3040 2970 3033 2993 | B: 2678 2672 2767 2734 2629 2694 2712 2679 2662 2610 2775
+## u2 margin 3000
+checks 452 failed overall 16; placed 254 (margin 3000 ms); failed in a slot {}; rcvbuf rising in slot 0
+arms placed: {'A': 76, 'AA': 84, 'B': 94}
+firstShownMs: 11 complete blocks of 12; B-A median -9.8% [-10.0, -9.5]; AA-A median +0.0% [-0.7, +0.9]; |AA-A| bound 0.9%
+   per-block B-A %: -10.9 -9.8 -10.0 -9.9 -9.0 -9.5 -10.2 -9.8 -8.9 -9.6 -9.5
+   A medians ms: 3086 3063 3063 3054 3029 3083 3078 3076 3063 3063 3070 | B: 2750 2762 2757 2753 2755 2790 2765 2776 2791 2768 2779
+fillMs: 11 complete blocks of 12; B-A median -10.5% [-12.4, -8.3]; AA-A median -0.4% [-1.0, +0.1]; |AA-A| bound 1.0%
+   per-block B-A %: -10.5 -10.5 -7.6 -8.1 -11.7 -12.4 -10.3 -12.7 -10.4 -14.2 -8.3
+   A medians ms: 2992 3002 2996 2975 2980 3074 3025 3037 2970 3033 2994 | B: 2678 2687 2767 2734 2632 2694 2713 2651 2662 2602 2746
