@@ -1,10 +1,10 @@
 # TRANSPORT-HOST-PROGRAM
 
-state: started
+state: done
 started: 2026-12-09 04:25 UTC
-heartbeat: 2026-12-09 04:29 UTC
+heartbeat: 2026-12-09 04:30 UTC
 by: PPuPKFme
-outputs: this file (the program, §Program); rows appended to docs/queue-2026-12-09.md
+outputs: this file (§Program, the ranking and each question's protocol); eleven rows appended to docs/queue-2026-12-09.md after HOST-LINK-PROFILE-REVIEW (HOST-ARMS, HOST-ARMS-REVIEW, HOST-TOOLS-GATHER, HOST-IW-REAL, HOST-ASK-QUEUE, HOST-CC-POLICER, HOST-OUTAGE, each measuring row with its review), claude/work-ledger 2503e8ae4. No product branch, no PR, nothing merged.
 ## Resume
 2026-12-09 04:25 UTC: claimed.
 2026-12-09 04:28 UTC: inputs read (docs/lines/transport.md §Open on claude/release-v0; V0-INVENTORY T1-T11 and §Gaps; HOST-CEILING
@@ -12,6 +12,8 @@ and its review's B1; HOST-SERVER-STATS; HOST-FIRST-RUN, -FIX, HOST-T7-PUBLISH, H
 and local transport rows; claude/cell-profiles:docs/transport/link-profiles.md §4; transport-conclusions.md's §The answer and
 §The deciding fact). Program written below. Next: append the rows to docs/queue-2026-12-09.md, then the result.
 2026-12-09 04:29 UTC: eleven rows appended to docs/queue-2026-12-09.md after HOST-LINK-PROFILE-REVIEW (HOST-ARMS, its review, HOST-TOOLS-GATHER, ranks 1-4 each with its review). Next: the result, done.
+
+2026-12-09 04:30 UTC: done. No line doc written: the transport line doc lives on the product branches; the rows' evidence lands there. Next: TRANSPORT-HOST-PROGRAM-REVIEW (blind: does each row decide something, is its prediction stated before its rows, does it fit the host's time), and HOST-ARMS.
 
 ## What the host and the runners can and cannot answer (the frame every row below reads)
 
@@ -62,3 +64,30 @@ waits for WS-NGINX-443, 7 decides nothing here, 8 after 1 to 4.
 
 **Order** (appended to the table): HOST-ARMS (build) and its review; HOST-TOOLS-GATHER; HOST-IW-REAL (rank 1), HOST-ASK-QUEUE
 (rank 2), HOST-CC-POLICER (rank 3), HOST-OUTAGE (rank 4), each with its review after it. A review never holds the host.
+
+## Result
+
+* **The program** (§Program above): ten open transport questions read against what the lab host and GitHub-hosted runners can
+  answer (about 53 Mbit/s each way, the cap outside both machines; 114-197 ms of real path; a 4-vCPU runner with 1 MiB of receive
+  buffer, about the path's bandwidth-delay product, *derived*). Ranked by return per host hour: **1. T2** the initial window at a
+  real RTT (a default, 60 min); **2. T3** an ask behind a fill, ranked streams and the send cap, off the relay (120 min); **3. T1's
+  path part**, `cubic-restart` against `bbr` on a policed real path (90 min); **4. T8's path part**, outages of 3 s to 300 s against
+  the release's re-dial deadline (60 min). Each has its decision, its labelled theory and prediction, its rule written before any row.
+* **Named for later**, with why: T5 (the lab's C not deployable this week), the WebSocket's nginx hop (waits for WS-NGINX-443), T10
+  (decides nothing here), several sessions on one link (after 1-4), pacing and GSO (a second image). **Never here**: T4, T9, T11,
+  rootless publish, ECN, a mobile NAT, anything a phone's radio, decode or paint decides, anything above about 50 Mbit/s.
+* **The one tool the program needs first** is HOST-ARMS: today a server arm can only change between runner runs, and each run lands
+  in a region of its own (HOST-T7-PUBLISH's flaw), so arms are switched on the host's clock inside one run, ABBA, by a switch log.
+* **Host time** (*derived*): tools gathered about 12-09 18:00 at the queue's pace, then about 330 host minutes for ranks 1-4 within
+  12-11 18:00, room for one rerun each. Nothing was run against the host by this row.
+* **Fixtures and limits**: a reading of the ledger and the branches named in the Resume at 12-09 04:25-04:30 UTC; every prediction is
+  *theory* or *derived* from relay measurements, none measured on the host; the ranking is a judgment, for its review to test.
+
+**For the owner, in plain words**: the lab host can now answer real transport questions, but only some, and only below about
+50 megabits a second. I listed every open transport question and asked of each: would a result from this host change a setting or
+a choice, and how many hours of the host would it take? Four come first: how big the server's first burst should be (it may
+shave a round trip off the first picture), whether a jump should overtake the background download on its own stream, how the two
+congestion controllers behave on the host's real, rate-limited path, and whether the viewer reconnects on time after the link drops
+for seconds to minutes. Each has a written guess and a rule for deciding before any number is taken. One small tool comes first,
+so both settings can be compared inside the same test run instead of on different days and routes. What only your phone can tell
+(radio losses, its decoder, mobile networks blocking UDP) stays with the phone sittings. Nothing to decide now.
