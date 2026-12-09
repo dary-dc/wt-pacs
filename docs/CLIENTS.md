@@ -531,7 +531,7 @@ whatever of theirs has landed.
 **What "product client" means here.** Three things, each checkable.
 
 1. **The product selects it, by configuration.** A `client` field, `"ts"` or `"wasm"`, in the transport file the page
-   already fetches (`/wt/dev-transport.json`); absent is `"ts"`. The page maps the name to one of two modules on its
+   already fetches (`/wt/<id>/dev-transport.json`); absent is `"ts"`. The page maps the name to one of two modules on its
    own origin, so a link still picks no code ([`merge-readiness.md`](merge-readiness.md) B1). *Not by capability:* both
    need `WebTransport`, and what only the WASM one needs, WebAssembly, the decoders need too (§On WebKit, Lockdown
    Mode), so no browser the page serves tells them apart. *Not by fallback:* a WASM client that failed to load would

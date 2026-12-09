@@ -37,7 +37,7 @@ From the disk to the browser:
 ```mermaid
 flowchart LR
   subgraph web["static host: nginx :8765 or :443 (dev: server/dev-server.py)"]
-    files["/ , /client/ , /series/metadata , /wt/dev-transport.json"]
+    files["/ , /client/ , /series/id/metadata , /wt/id/dev-transport.json"]
   end
   subgraph srv["series-server :4433, the AV1 view (tokio, multi-thread)"]
     conn["a task a QUIC connection, ALPN h3, or wt-pacs/1 under --raw-quic"] --> asks["ask reader task (control stream)"]
@@ -120,7 +120,7 @@ sequenceDiagram
   participant K as decoders
   participant V as series-server
   P->>W: View.boot(): the view worker's script loads while the page fetches
-  P->>S: GET /series/metadata, /wt/dev-transport.json (head.js, in parallel)
+  P->>S: GET /series/id/metadata, /wt/id/dev-transport.json (head.js, in parallel)
   P->>S: preload the codec's modules and WASM (named by the metadata)
   S-->>P: metadata {frameCount, codec, digests | lossy + exactSeries}, {wt_url, cert_sha256}
   P->>S: GET the exact series' metadata and transport file (pairing, beside the dial)
@@ -161,7 +161,7 @@ no digest, so any `?digest=` is refused, code 3, `series_tree.rs` `pairs`); `?as
 is served at once, behind the accept; then the client's control stream feeds the planner. On SIGTERM the server
 closes its QUIC endpoint (`STOPPING`, every WebTransport session; WebSocket sessions are not closed by it) and
 waits up to 250 ms; it keeps no session state, so a restarted server is followed by
-the client: the downloader re-reads `/wt/dev-transport.json` for the new certificate and re-asks exactly what its
+the client: the downloader re-reads `/wt/<id>/dev-transport.json` for the new certificate and re-asks exactly what its
 records still owe (§An open page follows a server restart, §Re-dial and re-issue).
 
 ### The fill
@@ -726,7 +726,7 @@ to a frame it did not hold. A filled page keeps what it holds; a `/supplied` cer
   answers other than 2xx, keeps the pair: that dial fails as before and the next try, `redialMs` later, reads again.
   That is the restart window itself — the file is gone while the new server mints, and before that it still names
   the old certificate.
-* The viewer passes `new URL("/wt/dev-transport.json", location).href` — absolute, since a worker resolves a relative
+* The viewer passes `new URL("/wt/<id>/dev-transport.json", location).href` — absolute, since a worker resolves a relative
   URL against its own script — unless the lab named `?wt=`, whose pair stays pinned.
 
 Nothing else moved: `tries`, `redialMs`, `dialMs` and the epoch are as §Re-dial and re-issue says. The cost is one

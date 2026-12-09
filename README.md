@@ -101,7 +101,7 @@ driven directly.
 
 Then open in Chrome:
 
-- The viewer, the product's page: `http://127.0.0.1:8765/`. The smoke series' frames are placeholders and do not
+- The viewer, the product's page: `http://127.0.0.1:8765/?series=us_cine_smoke`. The smoke series' frames are placeholders and do not
   decode, so give it a series of your own (§The viewer on a DICOM series). `"client": "wasm"` in
   `client/dev-transport.json` loads it over the WASM client.
 - A cell over the downloader: `http://127.0.0.1:8765/harness/cell.html?autorun=1`, on the port the static host
@@ -166,8 +166,8 @@ cargo build --release -p series-server -p pack-series && ingest/tools.sh   # onc
 target/release/series-server --port 4433 --series target/my.sbnd \
   --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem
 
-# Terminal 2 — the static host: the viewer at /, the series' metadata at /series/metadata
-python3 server/dev-server.py --port 8765 --metadata target/my.metadata.json
+# Terminal 2 — the static host: the viewer at /?series=my, the series' metadata at /series/my/metadata
+python3 server/dev-server.py --port 8765 --series my --metadata target/my.metadata.json
 ```
 
 An optimal-quality series and its exact series (client/README.md §Optimal quality, exact on request) run as two servers, the
@@ -177,11 +177,11 @@ static host naming the second by the id the lossy metadata gives:
 target/release/series-server --port 4434 --series target/my-exact.sbnd \
   --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem   # beside the optimal-quality series' on 4433
 sed 's/:4433/:4434/' client/dev-transport.json > target/exact-transport.json
-python3 server/dev-server.py --port 8765 --metadata target/my-lossy.metadata.json \
+python3 server/dev-server.py --port 8765 --series my --metadata target/my-lossy.metadata.json \
   --exact-metadata target/my-exact.metadata.json --exact-transport target/exact-transport.json
 ```
 
-Open `http://127.0.0.1:8765/`. The wheel and the arrow keys step; space or the button runs the cine; a drag moves
+Open `http://127.0.0.1:8765/?series=my`; a page with no `?series=` is refused by name. The wheel and the arrow keys step; space or the button runs the cine; a drag moves
 window and level, a shift or right drag pans, ctrl-wheel and `+`/`-` zoom; `r` turns, `h` and `v` flip, `i`
 inverts, `0` resets, `l` on an optimal-quality series shows the frame lossless and back; `?fill=0` asks each frame as it is stepped to instead of filling the series. Its check is
 `client/viewer/check.mjs` ([`client/README.md`](client/README.md) §The viewer, *`?metrics=1`*).

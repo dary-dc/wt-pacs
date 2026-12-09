@@ -324,7 +324,7 @@ series of a pair, with no URL flags (*corrected 2026-12-02*: written for the pag
 the frames are now held and painted in the view worker, and the path below is otherwise the same):
 
 ```text
- server/dev-server.py :8765  ── /  /series/metadata  /wt/dev-transport.json            (the optimal-quality series)
+ server/dev-server.py :8765  ── /?series=<id>  /series/<id>/metadata  /wt/<id>/dev-transport.json  (the optimal-quality series)
                               ── /series/<exactSeries>/metadata  /wt/<exactSeries>/dev-transport.json  (its exact series)
         │
  viewer/head.js            fetches the metadata and transport file, preloads the codec's code
@@ -631,13 +631,13 @@ run; a decode path whose ground-truth check does not fire is worth nothing.
 
 ## The viewer
 
-`viewer/index.html` and `viewer/viewer.js`, served at `/` by `server/dev-server.py` and by the web image. How to run
+`viewer/index.html` and `viewer/viewer.js`, served at `/?series=<id>` by `server/dev-server.py` and by the web image. How to run
 it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM series.
 
 * **Opening.** The head's one script, `viewer/head.js` (the policy allows no inline script), fetches
-  `/series/metadata` and preloads the codec's modules and WASM, and the hasher when the series
+  `/series/<id>/metadata` and preloads the codec's modules and WASM, and the hasher when the series
   has digests. The page preloads the TS client, `"ts"`, which a
-  `/wt/dev-transport.json` without `client` means; the script fetches that file beside the metadata, and preloads the WASM
+  `/wt/<id>/dev-transport.json` without `client` means; the script fetches that file beside the metadata, and preloads the WASM
   client's files when it names `"wasm"`, any other name refused by name ([`docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client). The module dials at once, with the whole series as the opening fill, while the
   painter starts in parallel. The decoder manifest (`decode/wasm-glue.js`, one fetch a page), which the downloader's `start`
   carries and the dial follows, is preloaded by `index.html`, so it lands beside the first modules, not after
@@ -646,8 +646,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   pair is fetched and checked while the session dials (*built 2026-11-24*, DIAL-BEFORE-PAIR; before it the dial waited
   for the pair's two fetches and then the manifest, one round trip each).
 * **Several series.** `?series=<id>` opens one of the series a host serves by **series id**: the head fetches
-  `/series/<id>/metadata` and `/wt/<id>/dev-transport.json` in place of the host's one series, so a page without
-  `?series=` opens as before (*built 2026-12-03*, SEVERAL-SERIES). An id other
+  `/series/<id>/metadata` and `/wt/<id>/dev-transport.json` (*built 2026-12-03*, SEVERAL-SERIES); a page without
+  `?series=` is refused by name (*probe, 2026-12-09*, `claude/single-series-probe`: a host of one series serves it by its id too). An id other
   than letters, digits, `_` and `-` is refused by name before anything is fetched; an id the host does not serve is
   refused with the path that answered 404. A host serves several with one `series-server --root`:
   `scripts/series-root.sh` lays each `<id>.sbnd` under it and writes each id's metadata and transport file, the latter
@@ -663,8 +663,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   the viewer's link back (`viewer/screen.js` `withExtras`). Once its rows are drawn, the list fetches the
   viewer's code and the decoders its series name at low priority, so that a first visit's click finds them in the HTTP
   cache ([`docs/client/evidence/list-preload.md`](../docs/client/evidence/list-preload.md)). The viewer
-  under `?series=` shows a link back to the list; a host of one series opens it at `/`
-  and shows none (Amendment 7 of `claude/work-ledger:docs/queue-2026-11-30.md`, *built 2026-12-03*,
+  shows a link back to the list (on the probe's branch; before it, a host of one series opened it at `/`
+  and showed none: Amendment 7 of `claude/work-ledger:docs/queue-2026-11-30.md`, *built 2026-12-03*,
   SEVERAL-SERIES-FIX). `server/dev-server.py --series-dir` and the web image (`EVERY_SERIES`,
   [`deploy/README.md`](../deploy/README.md) §Several series) serve them alike; `viewer/series-check.mjs`, run by the
   gate, opens two series of one host and one of another.

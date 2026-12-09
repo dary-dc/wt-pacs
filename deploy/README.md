@@ -170,7 +170,7 @@ reload of a new certificate, and a reader on a real link across the restart.
 
 ```text
                  ┌──────────── web (nginx 1.29) ────────────┐
- browser ─ HTTPS 443 / HTTP 8765 ─▶ /  /client/**  /series/metadata  /wt/dev-transport.json
+ browser ─ HTTPS 443 / HTTP 8765 ─▶ /  /client/**  /series/<id>/metadata  /wt/<id>/dev-transport.json
     │                              │  /id/ ─▶ the server's TCP 4433 (the WebSocket, published mode)
     │                              │         ▲ /studies (ro)          ▲ volume `transport` (ro)
     │                              └─────────┼────────────────────────┼─┘
@@ -253,8 +253,8 @@ Off this host, add `EXACT_WT_URL=https://203.0.113.7:4434/` beside `WT_URL`.
 
 **Several series.** With `EVERY_SERIES=1` one server serves every `<id>.sbnd` of `STUDIES` that has its
 `<id>.metadata.json`: `/` lists them all and the page opens one by `?series=<id>`, with a link back to the list
-([`../client/README.md`](../client/README.md) §The viewer, *Several series*). `SERIES` still names the series of
-`/series/metadata` and `/wt/dev-transport.json`, which a page opened at `/` with no `?series=` reads. At each start, with `EVERY_SERIES` or without,
+([`../client/README.md`](../client/README.md) §The viewer, *Several series*). Without it, `SERIES` is the one
+series, written by its id the same way (no `index.json`, so no list), and opened at `/?series=<SERIES>`. At each start, with `EVERY_SERIES` or without,
 `server-start.sh` empties the `transport` volume, so an earlier start's series are neither listed nor served; then
 `scripts/series-root.sh` writes into it the server's root
 (`root/id/<the id's bytes in hex>.sbnd`, links into `/studies`, an id over 22 characters skipped by name), each id's
@@ -416,8 +416,8 @@ in the `wasm` stage (row 277's `CLIENT` picks it): the `wasm32-unknown-unknown` 
 source or build script. Of the studies, only the smoke series. `web-files_test.sh` (in the gate) fails a module path
 that a copied file names and the list leaves out, as `paint/settle.js` (#289) and `view/clock.js` were until 2026-11-10.
 
-**Only what the page loads is reachable**: `/`, those files under `/client/`, `/series/metadata` and
-`/wt/dev-transport.json`. Everything else is a 404, the studies' bundles included.
+**Only what the page loads is reachable**: `/`, those files under `/client/`, and each series' `/series/<id>/metadata` and
+`/wt/<id>/dev-transport.json`. Everything else is a 404, the studies' bundles included.
 
 **What must be preserved exactly.** Three headers on every response, error pages included:
 
