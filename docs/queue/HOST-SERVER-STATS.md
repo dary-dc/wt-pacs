@@ -2,7 +2,7 @@
 
 state: started
 started: 2026-12-09 03:37 UTC
-heartbeat: 2026-12-09 04:22 UTC
+heartbeat: 2026-12-09 04:31 UTC
 by: dz2pYvAu
 outputs: claude/host-server-stats badd75039 (d8c177f07 code and tests, badd75039 docs) (from claude/release-v0 1eb506963)
 ## Resume
@@ -24,4 +24,7 @@ gate --quick, done.
 the_close_is`); mutants M1-M4 of path.rs and M5-M8 of deploy.sh and path-stats.sh all killed; compose config merges the overlay;
 docs at badd75039. Running: `scripts/gate.sh --quick` then `server/scripts/check_telemetry_absent.sh` (logs in the scratch dir;
 if stalled, rerun both from the branch). Next: result, line doc, done.
+2026-12-09 04:31 UTC: server/scripts/check_telemetry_absent.sh OK on the branch. The gate stopped at its prerequisites (a fresh
+worktree has no WASM client): running README §Prerequisites (wasm target, wasm-pack 0.15.0, fetch_openjph, fetch_xxh3,
+client/transport/wasm/build.sh, cargo-audit 0.23.0), then `scripts/gate.sh --quick` again. If stalled: those commands, then the gate.
 ## Result
