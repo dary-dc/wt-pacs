@@ -1,7 +1,8 @@
 // The element path's rules in the product's page, headless Chromium, on a synthetic 4:2:0 view and its exact series:
 // the canvas up while paused and down while playing, the labels, E1 (never seeked onto a slice shown exact), E4 and E6
 // (every pause settled on a frame's middle, the page's or not; a seek not the page's settled), and with the switch off no
-// element module loaded. docs/design/us-element-play.md §2.3
+// element module loaded; then `?play=element-seek`'s clock (the video never plays, no exact slice sought).
+// docs/design/us-element-play.md §2.3, §7
 //
 //   NODE_PATH=$(npm root -g) node lab/element/paths/rules.mjs      needs ingest/tools.sh's build and pack-series
 import { execFileSync, spawn } from "node:child_process";
@@ -156,6 +157,49 @@ const diff = await tab.evaluate(async ([a, b]) => {
   return sum / (p.length / 4);
 }, [canvasShot, videoShot]);
 check(diff < 3, `the canvas paints the paused video's frame: mean difference ${diff.toFixed(2)} levels, under 3 (a slice off is about 9)`);
+
+/** `?play=element-seek`: the video never plays; our clock seeks it a frame a period, the canvas down, the arm named first. */
+await tab.goto("http://127.0.0.1:8765/?play=element-seek");
+await tab.waitForFunction(() => document.getElementById("quality").textContent === "AV1 view", null, { timeout: 30000 });
+await tab.evaluate(() => {
+  const v = document.getElementById("element");
+  globalThis.__seeks = [];
+  globalThis.__played = false;
+  v.addEventListener("seeking", () => __seeks.push(v.currentTime));
+  v.addEventListener("play", () => (__played = true));
+});
+const cine = () => tab.evaluate(() => document.getElementById("cine").textContent);
+s = await state();
+const said = await tab.evaluate(() => document.getElementById("status").textContent);
+check(s.covered && s.paused && said.startsWith("play element by seeks"), `seek arm, open: paused, covered, named first (${said.slice(0, 40)})`);
+await tab.keyboard.press(" ");
+await settle(1000);
+s = await state();
+check(!s.covered && s.paused && s.quality === "AV1 video · not checked" && s.seeks >= 6 && (await cine()) === "❚❚",
+  `seek arm, playing: the video paused, sought a frame a period, canvas down, the video's label (${JSON.stringify(s)})`);
+await tab.keyboard.press(" ");
+await settle();
+s = await state();
+check(s.covered && s.quality === "AV1 view" && middle(s.at) && s.number === `${Math.floor(s.at) + 1} / ${N}` && (await cine()) === "▶",
+  `seek arm, stopped: covered, the view, at a frame's middle (${JSON.stringify(s)})`);
+
+/** E1 by our clock: a slice shown exact is never sought while the clock plays a whole loop; the video never plays. */
+await tab.keyboard.press("l");
+await tab.waitForFunction(() => document.getElementById("quality").textContent === "✓ Lossless", null, { timeout: 10000 }).catch(() => {});
+const exactSlice = Number((await state()).number.split(" ")[0]) - 1;
+check((await state()).quality === "✓ Lossless", "seek arm: the press, lossless on the canvas");
+const before = (await state()).seeks;
+await tab.keyboard.press(" ");
+await settle((N / FPS) * 1000 + 500);
+const sought = await tab.evaluate((k) => __seeks.slice(k), before);
+check(sought.length >= N / 2 && sought.every((t) => Math.floor(t * FPS) !== exactSlice) && !(await tab.evaluate(() => __played)),
+  `seek arm, a loop: ${sought.length} seeks, none onto exact slice ${exactSlice}, no play`);
+
+/** A step while the clock plays stops it, as a pause on the element arm does. */
+await tab.keyboard.press("ArrowRight");
+await settle();
+s = await state();
+check(s.covered && s.quality !== "AV1 video · not checked" && (await cine()) === "▶", `seek arm, a step while playing: stopped, covered (${JSON.stringify(s)})`);
 
 await browser.close();
 console.log(failed ? `element rules: ${failed} claims fail` : "element rules: every claim holds");
