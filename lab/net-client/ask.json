@@ -1,1 +1,1 @@
-{"series": "dbts_b1-q8-g8", "cell": ["J1", "J3", "F"], "arms": ["ts"], "minutes": 48, "block": "askq-n"}
+{"series": "dbts_b1-q8-g8", "cell": "F", "arms": ["ts"], "minutes": 37, "block": "ccp-n1"}
