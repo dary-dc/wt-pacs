@@ -84,8 +84,9 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   nothing unless "$RENEWED_DOMAINS", "a space-delimited list of renewed certificate domains", names `WT_URL`'s host: another
   site's renewal leaves wt-pacs' pair alone. Binding the hook to one certificate instead (`certbot reconfigure
   --deploy-hook`) needs "Certbot v2.3.0 and newer", and Debian 12 ships 2.1.0 (packages.debian.org, `certbot (2.1.0-4)`,
-  2026-12-06). The hook resolves its link, so the README's `ln -s` finds `deploy/.env`. With the deploy down, the pair is
-  copied and the reload fails in certbot's log; the next `up` reads the new pair. A reload drops no page: "Old worker processes, receiving a command
+  2026-12-06). The hook resolves its link, so the README's `ln -s` finds `deploy/.env`. With the deploy down or stopped, the
+  pair is copied, nothing is started, and the reload fails in certbot's log; the next `up` reads the new pair. A step that
+  fails (a copy, or the key's `chown` run by hand without root) stops the hook before either file moves, the old pair whole. A reload drops no page: "Old worker processes, receiving a command
   to shut down, stop accepting new connections and continue to service current requests until all such requests are
   serviced" (nginx.org, *Beginner's Guide*, 2026-12-06). The restart drops every session, and each open page re-dials:
   the new server answered TLS 108–128 ms after the stop began, and the page's next frame arrived exact on the new
@@ -111,9 +112,12 @@ Each is one command and the answer expected.
 | a series' transport | `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `"wt_url": "https://$DOMAIN:4433/id/…"`, `"cert_sha256": ""` | a hash: no certificate reached the server (`/supplied`); another host: `WT_URL` |
 | the WebSocket | `curl -sS -o /dev/null -w '%{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://$DOMAIN:4433/` | `101` | a timeout: TCP 4433 closed; a certificate error: the server's certificate |
 | the WebSocket, published (§The WebSocket on 443) | the same `curl` to `https://$DOMAIN/id/`, and `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `101`; `"ws_url": "wss://$DOMAIN/id/…"` | `404`: web started without `WS_UPSTREAM`; `403`: the `Host` nginx sends is not the page's (the server logs `origin not allowed`); `502`: the server's listener is off (no `--websocket`); no `ws_url`: `WS_URL` empty |
-| a series to its end over UDP, every frame exact | `node client/viewer/check.mjs --url "https://$DOMAIN/?series=$FIRST" --decoder htj2k` | `every frame complete, exact and drawn` | `Opening handshake failed`: UDP 4433 closed, or the root unknown to Chromium (the server logs `certificate unknown`) |
-| the same over the WebSocket | `… --url "https://$DOMAIN/?series=$FIRST&client=ws" --decoder htj2k --client ws` | the same | `WebSocket dial failed (code 1006)`: TCP 4433, or a certificate the browser does not trust |
+| a series to its end over UDP, every frame exact | `node client/viewer/check.mjs --url "https://$DOMAIN/?series=$WHOLE" --decoder htj2k` | `every frame complete, exact and drawn` | `Opening handshake failed`: UDP 4433 closed, or the root unknown to Chromium (the server logs `certificate unknown`) |
+| the same over the WebSocket | `… --url "https://$DOMAIN/?series=$WHOLE&client=ws" --decoder htj2k --client ws` | the same | `WebSocket dial failed (code 1006)`: TCP 4433, or a certificate the browser does not trust |
 
+`$WHOLE` is a series whose decoded frames all fit the view's 256 MiB memory window (`client/view/controller.js`
+`memoryWindow`: one byte a sample at 8 bits or in colour, else two), such as `usb_cine` (64 × 512², 8-bit, 16 MiB): the check
+wants every frame, and on a larger series the page stops at its window by design (`dbts_b1`: 15 of 50 frames, 17 MB each).
 `--decoder` names the series' codec: `htj2k`, or `av1` for a coded view. The check compares every frame's XXH3 with the
 digest its metadata carries, so *exact* is a byte check, not a look.
 
@@ -303,6 +307,9 @@ cd deploy && MEMLOCK=8388608 TLS_PORT=8443 STUDIES=/path/to/studies SERIES=ct po
   `podman-compose --verbose` shows the error.
 * **A user's limits.** `MEMLOCK` cannot pass the user's hard limit (`ulimit -Hl`; 8 MiB on Fedora, ~1 000 rings,
   §Container settings), and ports below 1024 need root, so `TLS_PORT` moves.
+* **Every reader is one address.** rootlessport rewrites a UDP client's source, so the per-address bound (64) becomes the
+  server's: add `-f compose.host.yml`, or give the server `--max-sessions-per-address` equal to `--max-sessions`
+  ([`../docs/transport/evidence/admission.md`](../docs/transport/evidence/admission.md) §2026-12-08; not run).
 
 Checked 2026-11-09 on Fedora 45 (SELinux enforcing), podman 6.1.3, podman-compose 1.6.0: the decoder build matched
 its manifest, `check_equivalence.sh` passed, and `client/viewer/check.mjs --url` drew three exact frames with each

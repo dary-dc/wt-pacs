@@ -67,7 +67,14 @@ def hidden_values(env, found):
     name = env.get("LAB_NAME", "")
     if name and not is_address(name):
         hidden |= {parent: "<name>" for parent in names(f"https://{name}/")[2:]}
-    return {v.lower(): p for v, p in hidden.items() if v not in ("", "localhost")}
+    hidden = {v.lower(): p for v, p in hidden.items() if v not in ("", "localhost")}
+    return hidden | {s: p for v, p in hidden.items() if is_address(v) for s in reverse_dns_spellings(v)}
+
+
+def reverse_dns_spellings(address):
+    """Reversed under in-addr.arpa or ip6.arpa, and an IPv4 address dashed (`ip-a-b-c-d`): names, matched anywhere."""
+    ip = ipaddress.ip_address(address)
+    return [ip.reverse_pointer] + ([address.replace(".", "-")] if ip.version == 4 else [])
 
 
 def scrub(text, hidden):

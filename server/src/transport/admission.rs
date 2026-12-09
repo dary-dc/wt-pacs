@@ -156,4 +156,16 @@ mod tests {
         let _v4 = gate.admit(ip("192.0.2.1")).expect("first");
         assert!(gate.admit(ip("::ffff:192.0.2.1")).is_none(), "the mapped address was a new client");
     }
+
+    /// **A client whose sessions have all ended leaves nothing behind**: a server's count of clients
+    /// does not grow with every address it has ever seen.
+    #[test]
+    fn a_client_with_no_session_open_is_forgotten() {
+        let gate = admission(10, 2);
+        for client in ["192.0.2.1", "198.51.100.1", "2001:db8:1:2::1"] {
+            let pair = [gate.admit(ip(client)), gate.admit(ip(client))];
+            assert!(pair.iter().all(Option::is_some), "the bound refused a session under it");
+        }
+        assert!(gate.0.open.lock().expect("admission lock").by_client.is_empty(), "an ended client is still counted");
+    }
 }

@@ -1,1 +1,1 @@
-{"check": "ceiling", "rounds": 2, "block": "ceiling-4"}
+{"series": "usb_cine", "decoder": "htj2k", "arms": ["ts", "wasm", "ws"], "rounds": 6}

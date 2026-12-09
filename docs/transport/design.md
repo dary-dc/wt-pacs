@@ -57,6 +57,8 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 | One endpoint on the multi-thread runtime; per-core endpoints parked (they drop rebinds) | 2026-09 | measured | [`transport-conclusions.md`](transport-conclusions.md) §6 |
 | Raw QUIC (`wt-pacs/1`) for the native client, beside WebTransport on the same endpoint | 2026-10-26 | the owner | [`../native/quic.md`](../native/quic.md) §5; [`../client/evidence/native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md) (a tie) |
 | A WebSocket carrying the same bytes, built, off by default; no TCP for the fill unless proven | 2026-10-02; 2026-11-11 | the owner | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback; [`../client/design.md`](../client/design.md) §Decided |
+| The default origin rule kept; DNS rebinding under a hash-pinned certificate documented, not fixed: it needs a private-network server and the visitor's yes to Chromium's prompts, and a study's access control would close it | 2026-12-08 | proposed for V0, the owner informed | [`evidence/origin-rebinding.md`](evidence/origin-rebinding.md) (theory) |
+| The per-address bound keyed on the socket's address; a forward that rewrites it (rootless podman, UDP) documented with its two ways out, nothing built | 2026-12-08 | proposed for V0, the owner informed | [`evidence/admission.md`](evidence/admission.md) §2026-12-08 (sources, not run) |
 
 ## Open
 
@@ -98,7 +100,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   *Theory, not measured in a forwarded mode:* rootless publish walks the host stack once a datagram (~16 600 a fill
   against 750–1 200 sendmsg calls) through a 726 kB tap ring whose drops read as congestion; the proposal is an
   override with `network_mode: host`, the default unchanged until a check from a client off the host, arms
-  interleaved, tap drops counted. *Evidence:* `claude/hostnet-theory:docs/transport/network-mode.md` §1, §2, §5, §6.
+  interleaved, tap drops counted. *Measured 2026-12-08, from off the host:* rootful publish ties host networking at one
+  region and 114 ms on a small series; rootless publish unmeasured (the lab host runs rootful only). *Evidence:*
+  [`network-mode.md`](network-mode.md) §1, §2, §5, §6, §7.
 * **The first ask's window and `--initial-rtt-ms`** at the target's real round trip: 32 packets is −28 to −33 % on a
   fresh session's first ask and does not stack with the opening ask; under BBR on the exact server it read slower,
   unexplained. *Decides:* the owner; a run at the real RTT. [`transport-conclusions.md`](transport-conclusions.md) §3

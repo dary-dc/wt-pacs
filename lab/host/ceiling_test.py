@@ -84,6 +84,22 @@ def test_plan_rotates():
     assert len({r[0] for r in rounds}) == 3
 
 
+def test_steady_window_leaves_out_slow_start_and_the_last_bin():
+    """The steady rate reads only the bins after the first 2 s and before the partial last one."""
+    bins = ceiling.Bins()
+    per_bin = [1_000] * 4 + [500_000] * 6 + [10]
+    for i, n in enumerate(per_bin):
+        bins.add(n, i * ceiling.BIN_S)
+    s = bins.summary(2.0)
+    assert s["mbps_steady_min"] == s["mbps_steady_max"] == s["mbps_steady_median"] == 8.0, s
+
+
+def test_delta_counts_what_rose():
+    """A counter that rose over the test reads as the positive increase."""
+    assert ceiling.delta({"SndbufErrors": 3, "RcvbufErrors": 0}, {"SndbufErrors": 10, "RcvbufErrors": 0}) == \
+        {"SndbufErrors": 7, "RcvbufErrors": 0}
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -22,7 +22,8 @@ ENV = {
     "LAB_KERNEL_FLAVOUR": "excloud",
     "LAB_SRC": "/nowhere",
 }
-MACHINE = {"vm-1vcpu-plan": "<host>", "10.0.0.5": "<addr>", "172.17.0.1": "<addr>", "c.example-dc.internal": "<host>"}
+MACHINE = {"vm-1vcpu-plan": "<host>", "10.0.0.5": "<addr>", "172.17.0.1": "<addr>", "2001:db8::5": "<addr>",
+           "c.example-dc.internal": "<host>"}
 HIDDEN = runner.hidden_values(ENV, MACHINE)
 GOOD = {"commit": "a" * 40, "script": "kernel.sh", "args": ["x=1", "a/b:c.d-e_f"], "timeout_s": 900}
 
@@ -52,6 +53,15 @@ def test_every_host_value_is_replaced_whatever_its_case_and_an_address_only_whol
 
 def test_the_name_s_parent_domain_is_hidden_as_a_wildcard_certificate_names_it():
     assert runner.scrub("subject: *.example-owner.net", HIDDEN) == "subject: *.<name>"
+
+
+def test_an_address_as_reverse_dns_names_spell_it_dashed_or_reversed_is_replaced_and_refused_by_the_second_pass():
+    """`dig -x`, `getent hosts`, `traceroute` and `ss -r` print these forms; the dotted rules match none of them."""
+    v6 = "5.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa"
+    line = f"ip-8-8-4-4.pool 10-0-0-5.internal 4.4.8.8.IN-ADDR.ARPA 5.0.0.10.in-addr.arpa {v6}"
+    assert runner.scrub(line, HIDDEN) == "ip-<addr>.pool <addr>.internal <addr> <addr> <addr>", runner.scrub(line, HIDDEN)
+    for text in ["dashed=ip-8-8-4-4.provider-pool", "ptr 5.0.0.10.in-addr.arpa", v6.upper()]:
+        assert runner.leak(text, HIDDEN) == "a host value (<addr>)", (text, runner.leak(text, HIDDEN))
 
 
 def test_the_second_pass_refuses_what_the_first_does_not_replace():
@@ -140,6 +150,9 @@ SCRIPTS = {
     "named.sh": 'echo ok > "$RESULTS/$LAB_NAME.txt"\n',
     "addressed.sh": 'echo ok > "$RESULTS/8.8.8.8.txt"\n',
     "long.sh": "yes x | head -c 300000; echo end\n",
+    "nice.sh": 'echo "niceness $(nice)"\n',
+    "linked.sh": 'echo inside > "$RESULTS/real.txt"; ln -s real.txt "$RESULTS/link.txt"; ln -s "$1" "$RESULTS/out.txt"\n',
+    "big.sh": 'head -c 1048577 /dev/zero | tr "\\0" x > "$RESULTS/big.txt"\n',
 }
 
 
@@ -227,6 +240,48 @@ def test_a_job_past_its_timeout_is_stopped_and_said_so_and_a_crash_is_answered_o
     assert not list((lab["state"] / "running").iterdir())
 
 
+def test_a_job_runs_once_at_niceness_10_and_its_results_skip_symbolic_links_and_stop_at_1_mib():
+    """§2 of docs/design/lab-host.md: answered when `results/<id>/` exists, `nice -n 10`, links skipped, 1 MiB at most."""
+    outside = Path(tempfile.mkdtemp(), "outside.txt")
+    outside.write_text("a file outside $RESULTS\n")
+    atexit.register(shutil.rmtree, outside.parent, True)
+    lab, _ = lab_with(lambda good, _: {
+        "20261208-0400-nice": {**GOOD, "commit": good, "script": "nice.sh", "args": []},
+        "20261208-0401-linked": {**GOOD, "commit": good, "script": "linked.sh", "args": [str(outside)]},
+        "20261208-0402-big": {**GOOD, "commit": good, "script": "big.sh", "args": []},
+    }, SCRIPTS)
+    runner.one_pass(lab, HIDDEN)
+    runner.one_pass(lab, HIDDEN)
+    log = sh("git", "-C", lab["origin"], "log", "--format=%s", runner.RESULTS_BRANCH).splitlines()
+    assert log.count("results/20261208-0400-nice") == 1, log
+    assert pushed(lab, "20261208-0400-nice")["out.txt"] == "niceness 10"
+    assert set(pushed(lab, "20261208-0401-linked")) == {"status.json", "out.txt", "files/real.txt"}
+    status = json.loads(pushed(lab, "20261208-0402-big")["status.json"])
+    assert status["why"] == "$RESULTS holds more than 1 MiB", status
+
+
+def test_a_result_rebased_onto_a_moved_results_branch_keeps_the_runner_s_identity():
+    """A pass's `pull --rebase` recommits an unpushed result; git's default identity would be labrun@<the host's name>."""
+    lab, _ = lab_with(lambda *_: {"skipped": "{}"}, SCRIPTS)
+    runner.answer(lab["results"], "20261208-0500-local", {"exit": 0})
+    elsewhere = Path(tempfile.mkdtemp())
+    atexit.register(shutil.rmtree, elsewhere, True)
+    sh("git", "clone", "-q", "--branch", runner.RESULTS_BRANCH, lab["origin"], elsewhere / "c")
+    commit(elsewhere / "c", {"results/20261208-0501-other/status.json": "{}\n"}, "results/20261208-0501-other")
+    sh("git", "-C", elsewhere / "c", "push", "-q", "origin", runner.RESULTS_BRANCH)
+    runner.one_pass(lab, HIDDEN)
+    who = sh("git", "-C", lab["origin"], "log", "-1", "--format=%s %cn %ce", runner.RESULTS_BRANCH)
+    assert who == "results/20261208-0500-local lab-host lab-host@invalid", who
+
+
+def test_recovery_prunes_a_worktree_whose_directory_a_crash_left_behind():
+    """`recover` removes the crashed job's `tmp*` directory, so its worktree's record must be pruned too."""
+    lab, _ = lab_with(lambda *_: {"skipped": "{}"}, SCRIPTS)
+    runner.git(lab["src"], "worktree", "add", "--detach", "--quiet", str(lab["state"] / "tmpcrash" / "tree"), "HEAD")
+    runner.recover(lab)
+    assert sh("git", "-C", lab["src"], "worktree", "list").count("\n") == 0, sh("git", "-C", lab["src"], "worktree", "list")
+
+
 def test_kernel_sh_prints_the_upstream_kernel_and_the_offloads_with_no_flavour_and_no_interface():
     """Stubs stand in for the machine: a cloud kernel's flavour, an interface named by its driver."""
     stubs = {
@@ -254,6 +309,129 @@ def test_kernel_sh_prints_the_upstream_kernel_and_the_offloads_with_no_flavour_a
 def test_deploy_sh_refuses_a_malformed_commit_before_any_pull():
     r = subprocess.run(["bash", HERE / "deploy.sh", "main"], capture_output=True, text=True)
     assert r.returncode == 2 and "40 lowercase hex" in r.stdout, r
+
+
+def fake_tools(d, *tools):
+    """Each tool on PATH logs its arguments to `calls` and succeeds."""
+    for tool in tools:
+        Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $*" >> {d}/calls\n')
+        Path(d, tool).chmod(0o755)
+    return {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src"}
+
+
+def test_deploy_sh_runs_the_sampler_s_server_image_and_its_overlay_only_when_asked():
+    """`stats` pulls the server's `-stats` tag (web's stays the commit's) and adds compose.stats.yml; any other word is refused."""
+    commit = "a" * 40
+    with tempfile.TemporaryDirectory() as d:
+        env = fake_tools(d, "docker", "git")
+        seen = {}
+        for args in ([], ["stats"]):
+            Path(d, "calls").write_text("")
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *args], capture_output=True, text=True, env=env)
+            assert r.returncode == 0, r
+            calls = Path(d, "calls").read_text().splitlines()
+            seen[tuple(args)] = ([c.split()[-1] for c in calls if c.startswith("docker pull")],
+                                 any("compose.stats.yml" in c for c in calls if " up -d" in c))
+        assert seen[()] == ([f"ghcr.io/dary-dc/wt-pacs-server:{commit}", f"ghcr.io/dary-dc/wt-pacs-web:{commit}"], False), seen
+        assert seen[("stats",)] == ([f"ghcr.io/dary-dc/wt-pacs-server:{commit}-stats",
+                                     f"ghcr.io/dary-dc/wt-pacs-web:{commit}"], True), seen
+        for words in (["telemetry"], ["stats", "host"], ["host", "extra"]):
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *words], capture_output=True, text=True, env=env)
+            assert r.returncode == 2 and "only stats" in r.stdout, (words, r)
+
+
+def test_path_stats_sh_takes_each_running_server_s_rows_by_renaming_the_file_first():
+    """A running server's rows land in $RESULTS/<service>.jsonl, read from the renamed file; a stopped server is said so."""
+    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
+        rows = '{"session_id":0,"closed":false}\n{"session_id":0,"closed":true}\n'
+        Path(d, "docker").write_text(
+            "#!/bin/sh\n"
+            f'echo "docker $*" >> {d}/calls\n'
+            'case "$1 $*" in\n'
+            '  ps*service=server*) echo c0ffee ;;\n'
+            f"  exec*) printf '{rows}' ;;\n"
+            "esac\n")
+        Path(d, "docker").chmod(0o755)
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "RESULTS": out}
+        r = subprocess.run(["bash", HERE / "path-stats.sh"], capture_output=True, text=True, env=env)
+        assert r.returncode == 0, r
+        assert r.stdout.splitlines() == ["server: 2 rows, 1 sessions closed", "exact: not running"], r.stdout
+        assert Path(out, "server.jsonl").read_text() == rows.replace("\\n", "\n")
+        assert not Path(out, "exact.jsonl").exists()
+        script = next(c for c in Path(d, "calls").read_text().splitlines() if c.startswith("docker exec"))
+        assert script.index("mv /tmp/path.jsonl") < script.index("cat /tmp/path-"), script
+
+
+def test_the_image_workflow_s_lab_tag_carries_the_lab_levers_arms_sh_switches():
+    """The `-stats` server is built with `telemetry` and `lab-levers`: `--stream-mode per-frame-asks-first` exists only there."""
+    workflow = (HERE.parent.parent / ".github/workflows/image.yml").read_text()
+    builds = [line for line in workflow.splitlines() if "SERVER_FEATURES=" in line]
+    assert len(builds) == 1, builds
+    features = builds[0].split('SERVER_FEATURES="')[1].split('"')[0].split()
+    assert {"telemetry", "lab-levers"} <= set(features), features
+
+
+def test_deploy_sh_publishes_the_transport_only_when_asked():
+    """`published` leaves out compose.host.yml and points the WebSocket at nginx; no mode, or `host`, keeps the host's network."""
+    commit = "a" * 40
+    with tempfile.TemporaryDirectory() as d:
+        for tool in ("docker", "git"):
+            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* ws=$WS_URL exact=$EXACT_SERIES@$EXACT_WT_URL" >> {d}/calls\n')
+            Path(d, tool).chmod(0o755)
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src", "LAB_NAME": "lab.example"}
+        ups = []
+        for args in ([], ["host"], ["published"]):
+            Path(d, "calls").write_text("")
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *args], capture_output=True, text=True, env=env)
+            assert r.returncode == 0, r
+            ups += [c for c in Path(d, "calls").read_text().splitlines() if " up -d" in c]
+        assert [("compose.host.yml" in u, " ws=wss://lab.example/ " in u) for u in ups] == \
+            [(True, False), (True, False), (False, True)], ups
+        r = subprocess.run(["bash", HERE / "deploy.sh", commit, "bridge"], capture_output=True, text=True, env=env)
+        assert r.returncode == 2 and "host, published or pair" in r.stdout, r
+
+
+def test_deploy_sh_pairs_an_exact_server_only_when_asked():
+    """`pair` runs the exact server on the host's network under its profile, named to the page as the host's 4434; every
+    other mode removes an earlier pair's exact server before it starts, and starts none."""
+    commit = "a" * 40
+    with tempfile.TemporaryDirectory() as d:
+        for tool in ("docker", "git"):
+            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* exact=$EXACT_SERIES@$EXACT_WT_URL series=$SERIES" >> {d}/calls\n')
+            Path(d, tool).chmod(0o755)
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src", "LAB_NAME": "lab.example"}
+        calls = {}
+        for args in (["host"], ["published"], ["pair", "v-q8-g8", "v"]):
+            Path(d, "calls").write_text("")
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *args], capture_output=True, text=True, env=env)
+            assert r.returncode == 0, r
+            calls[args[0]] = [c for c in Path(d, "calls").read_text().splitlines() if c.startswith("docker compose")]
+        up = [c for c in calls["pair"] if " up -d" in c]
+        assert len(up) == 1 and "--profile pair" in up[0] and "compose.host.yml" in up[0], calls["pair"]
+        assert up[0].endswith("exact=v@https://lab.example:4434/ series=v-q8-g8"), up[0]
+        assert not any(" rm " in c for c in calls["pair"]), calls["pair"]
+        for mode in ("host", "published"):
+            rm = [c for c in calls[mode] if " rm -sf exact" in c]
+            ups = [c for c in calls[mode] if " up -d" in c]
+            assert rm and calls[mode].index(rm[0]) < calls[mode].index(ups[0]), calls[mode]
+            assert "--profile pair" not in ups[0] and "exact=@ " in ups[0], ups[0]
+        r = subprocess.run(["bash", HERE / "deploy.sh", commit, "pair", "v-q8-g8"], capture_output=True, text=True, env=env)
+        assert r.returncode != 0 and "exact series" in r.stderr, r
+
+
+def test_deploy_sh_takes_stats_after_any_mode():
+    """`stats` last, after `published` or a `pair`, still pulls the `-stats` server and adds compose.stats.yml to that mode's files."""
+    commit = "a" * 40
+    with tempfile.TemporaryDirectory() as d:
+        env = {**fake_tools(d, "docker", "git"), "LAB_NAME": "lab.example"}
+        for words, host_yml, pair in ((["published", "stats"], False, False), (["pair", "v-q8-g8", "v", "stats"], True, True)):
+            Path(d, "calls").write_text("")
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *words], capture_output=True, text=True, env=env)
+            assert r.returncode == 0, r
+            calls = Path(d, "calls").read_text().splitlines()
+            up = next(c for c in calls if " up -d" in c)
+            assert f"docker pull -q ghcr.io/dary-dc/wt-pacs-server:{commit}-stats" in calls, calls
+            assert ("compose.stats.yml" in up, "compose.host.yml" in up, "--profile pair" in up) == (True, host_yml, pair), up
 
 
 if __name__ == "__main__":

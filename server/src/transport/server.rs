@@ -157,6 +157,10 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
     Ok(())
 }
 
+pub(super) fn largest_frame(store: &FrameStore) -> u64 {
+    (0..store.frame_count()).map(|i| u64::from(store.frame_span(i).len)).max().unwrap_or(0)
+}
+
 /// `--series`: one store for every session. `--root`: the store each session's URL names.
 #[derive(Clone)]
 pub(super) enum Series {
@@ -176,7 +180,7 @@ pub(super) struct Sessions {
     // Lab levers, all off unless `lab_levers.rs` sets them.
     pub(super) advise_tile_names: bool,
     pub(super) stall: Option<u64>,
-    pub(super) cwnd_ahead: Option<u64>,
+    pub(super) cwnd_follows: bool,
     pub(super) fill_resumes: bool,
     pub(super) ask_stream: Option<i32>,
     #[cfg(feature = "telemetry")]
@@ -199,7 +203,7 @@ impl Sessions {
             origins: Origins::new(&config.allow_origins),
             advise_tile_names: false,
             stall: None,
-            cwnd_ahead: None,
+            cwnd_follows: false,
             fill_resumes: false,
             ask_stream: None,
             #[cfg(feature = "telemetry")]
@@ -208,6 +212,11 @@ impl Sessions {
         #[cfg(feature = "lab-levers")]
         let sessions = config.lab.onto(sessions);
         sessions
+    }
+
+    /// Bytes the send window holds beyond cwnd for a session on `store`: two of its largest frames, when the lever is on.
+    pub(super) fn cwnd_ahead(&self, store: &FrameStore) -> Option<u64> {
+        self.cwnd_follows.then(|| 2 * largest_frame(store))
     }
 
     pub(super) fn pipeline(&self, store: Arc<FrameStore>, link: Link) -> ProductPipeline {
@@ -361,7 +370,8 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     tokio::spawn(crate::record::path::run(connection.quic_connection().clone()));
 
     let session = || QuicSession::WebTransport(connection.clone());
-    let link = |control| Link::quic(sessions.mode, session(), control, sessions.stall, sessions.cwnd_ahead, sessions.ask_stream);
+    let ahead = sessions.cwnd_ahead(&store);
+    let link = |control| Link::quic(sessions.mode, session(), control, sessions.stall, ahead, sessions.ask_stream);
     let result = async {
         match opening {
             Some(ask) => {
@@ -401,7 +411,8 @@ async fn serve_raw(connection: &quinn::Connection, sessions: &Sessions) -> Resul
     let (send, mut recv) = connection.accept_bi().await.context("accept control bidi")?;
     let session = QuicSession::Raw(connection.clone());
     let control = ControlStream::Open(QuicSend::Raw(send));
-    let link = Link::quic(sessions.mode, session, control, sessions.stall, sessions.cwnd_ahead, sessions.ask_stream).await?;
+    let ahead = sessions.cwnd_ahead(&store);
+    let link = Link::quic(sessions.mode, session, control, sessions.stall, ahead, sessions.ask_stream).await?;
     let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
     sessions.serve(sessions.pipeline(store, link), None, read).await
 }
@@ -797,7 +808,7 @@ mod tests {
             opening_ask: false,
             origins: Origins::SameHost,
             stall: None,
-            cwnd_ahead: None,
+            cwnd_follows: false,
             fill_resumes: false,
             ask_stream: None,
             #[cfg(feature = "telemetry")]
@@ -1693,7 +1704,7 @@ mod tests {
             opening_ask: true,
             origins: Origins::SameHost,
             stall: None,
-            cwnd_ahead: None,
+            cwnd_follows: false,
             fill_resumes: false,
             ask_stream: None,
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
@@ -1733,6 +1744,77 @@ mod tests {
             matches!(records.last(), Some(Record::Session(_))),
             "the session row is missing"
         );
+    }
+
+    /// The path sampler, on a session shorter than its interval: one row still, taken at the close, holding the
+    /// connection's final totals but for the close packet this side sends itself, which may leave after the row.
+    #[cfg(feature = "telemetry")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_session_shorter_than_the_interval_leaves_its_totals() {
+        let (rows, last) = path_rows_of_a_fill(Duration::from_secs(60)).await;
+        assert_eq!(rows.len(), 1, "one row, the closing one: {rows:?}");
+        let row = &rows[0];
+        assert_eq!(row["closed"], true, "the row was not marked as the close: {row}");
+        let (bytes, packets) = (row["sent_bytes"].as_u64().expect("sent_bytes"), row["sent_packets"].as_u64().expect("sent_packets"));
+        let mtu = row["current_mtu"].as_u64().expect("current_mtu");
+        assert!(bytes <= last.udp_tx.bytes && last.udp_tx.bytes - bytes <= mtu, "not the session's sent bytes, {}: {row}", last.udp_tx.bytes);
+        assert!(packets <= last.path.sent_packets && last.path.sent_packets - packets <= 1, "not the session's packets, {}: {row}", last.path.sent_packets);
+        assert!(row["rtt_us"].as_u64() > Some(0), "no round trip: {row}");
+    }
+
+    /// Sampled faster than the session lasts, every row but the last is periodic and the last is the close.
+    #[cfg(feature = "telemetry")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn the_close_is_the_last_row_and_the_only_closed_one() {
+        let (rows, _) = path_rows_of_a_fill(Duration::from_millis(50)).await;
+        let closed: Vec<bool> = rows.iter().map(|r| r["closed"] == true).collect();
+        assert!(closed.len() >= 3, "too few rows to tell periodic from closing: {rows:?}");
+        assert_eq!(closed.iter().filter(|c| **c).count(), 1, "not one closing row: {rows:?}");
+        assert_eq!(closed.last(), Some(&true), "the closing row is not the last: {rows:?}");
+        let sent: Vec<u64> = rows.iter().map(|r| r["sent_bytes"].as_u64().expect("sent_bytes")).collect();
+        assert!(sent.windows(2).all(|w| w[0] <= w[1]), "cumulative bytes went backwards: {sent:?}");
+    }
+
+    /// A three-frame opening fill held open 300 ms past its last frame, then closed, its connection sampled every
+    /// `interval` from the dialling side (the server's sessions are sampled by `record::path::run`, env-switched):
+    /// the rows written and the connection's stats after the sampler ended.
+    #[cfg(feature = "telemetry")]
+    async fn path_rows_of_a_fill(interval: Duration) -> (Vec<serde_json::Value>, wtransport::quinn::ConnectionStats) {
+        use crate::record::path::{sample_until_closed, PathSampler};
+        let fx = Fixture::new(4);
+        let rows_path = fx.series.with_extension("path.jsonl");
+        let sessions = Sessions {
+            series: Series::One(Arc::new(FrameStore::open(&fx.series).expect("open store"))),
+            admission: Admission::new(AdmissionLimits::default()),
+            read_mode: ReadMode::Auto,
+            advise_tile_names: false,
+            mode: StreamMode::Shared,
+            opening_ask: true,
+            origins: Origins::SameHost,
+            stall: None,
+            cwnd_follows: false,
+            fill_resumes: false,
+            ask_stream: None,
+            taps: Arc::new(|| None),
+        };
+        let config = fx.config();
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let server = tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await });
+        let connection = dial(fx.port, fx.cert_hash, "?ask=fill:0-2").await;
+        let quic = connection.quic_connection().clone();
+        let path = rows_path.to_string_lossy().into_owned();
+        let sampler = tokio::spawn(async move { sample_until_closed(quic, PathSampler::new(0), interval, &path).await });
+        let mut media = connection.accept_uni().await.expect("accept media uni");
+        for _ in 0..3 {
+            tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media)).await.expect("frame never arrived");
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        connection.close(0u32.into(), b"done");
+        tokio::time::timeout(Duration::from_secs(10), sampler).await.expect("the sampler never ended").expect("sampler");
+        let _ = tokio::time::timeout(Duration::from_secs(10), server).await;
+        let text = std::fs::read_to_string(&rows_path).expect("no rows written");
+        (text.lines().map(|l| serde_json::from_str(l).expect("a row is JSON")).collect(), connection.quic_connection().stats())
     }
 
     /// With `hold_sessions` the client's dial neither completes nor fails: the handshake is done,
@@ -1827,6 +1909,27 @@ mod tests {
         for (force_pool_reads, want) in [(false, whole), (true, 0)] {
             let lab = LabLevers { force_pool_reads, ..LabLevers::default() };
             assert_eq!(read(lab.forcing_misses(open())), want, "force_pool_reads={force_pool_reads}");
+        }
+    }
+
+    /// Under `--root`, `--send-window-follows-cwnd` gives each session two of its own series' largest frames, the bytes
+    /// `--series` gives the same series; without the lever no session gets any.
+    #[cfg(feature = "lab-levers")]
+    #[tokio::test]
+    async fn lab_lever_send_window_follows_cwnd_sizes_itself_to_the_session_s_series_under_root() {
+        let fx = Fixture::new(3);
+        let largest = {
+            let store = FrameStore::open(&fx.series).expect("open");
+            (0..store.frame_count()).map(|i| u64::from(store.frame_span(i).len)).max().expect("frames")
+        };
+        let root = || ServeConfig { series_path: None, root: Some(fx.root()), ..fx.config() };
+        for (on, want) in [(false, None), (true, Some(2 * largest))] {
+            let lab = LabLevers { send_window_follows_cwnd: on, ..LabLevers::default() };
+            let tree = Sessions::new(&ServeConfig { lab: lab.clone(), ..root() }, Series::Tree(Arc::new(SeriesTree::new(fx.root()))));
+            let store = tree.store_for("/TOMG/TOMG").await.expect("the root's series");
+            assert_eq!(tree.cwnd_ahead(&store), want, "--root, lever {on}");
+            let one = Sessions::new(&ServeConfig { lab, ..fx.config() }, Series::One(Arc::clone(&store)));
+            assert_eq!(one.cwnd_ahead(&store), want, "--series, lever {on}");
         }
     }
 

@@ -73,12 +73,15 @@ replaces, in every file it commits and every file's path: the five identifying v
 (`LAB_PUBLIC_ADDR`, `LAB_PRIVATE_ADDR` by `<addr>`; `LAB_NAME` and its parent domains down to two labels by `<name>`;
 `LAB_PROVIDER`, `LAB_KERNEL_FLAVOUR` by `<provider>`), and what the machine calls itself (its hostname and FQDN, the search
 and domain lines of `/etc/resolv.conf`, by `<host>`; each address of `hostname -I` by `<addr>`); an empty value and
-`localhost` skipped. A name is matched case-insensitively anywhere, so a short provider spelling also masks words that
+`localhost` skipped. Each of those addresses is hidden also as reverse-DNS names spell it (`dig -x`, `getent hosts`,
+`traceroute`, `ss -r`): reversed under `in-addr.arpa` or `ip6.arpa`, and an IPv4 one dashed (`ip-a-b-c-d`); these are names,
+so a dashed address also masks a longer number that contains it (safe). A name is matched case-insensitively anywhere, so a short provider spelling also masks words that
 contain it (safe, but the owner spells it as the kernel and DMI do); an address is matched whole, so `10.0.0.5` leaves
 `10.0.0.50` alone. Then a second pass reads every path and text again and, if it finds one of those values, the prefix
 `github_pat_`, `-----BEGIN` (which opens the deploy key's private file), or a global IPv4 or IPv6 address (Python's `ipaddress` `is_global`: loopback,
-private, link-local `169.254/16`, shared `100.64/10`, `0.0.0.0` and the documentation ranges pass; four-part version strings
-and octets over 255 are not addresses), the whole result is withheld: `{"scrubbed": false, "why": ...}`, naming the kind,
+private, link-local `169.254/16`, shared `100.64/10`, `0.0.0.0` and the documentation ranges pass; octets over 255 are not
+addresses, but a four-part version string with every part under 256, such as `2.40.3.1`, reads as one and withholds its
+result if global: it fails closed, so expect a false refusal), the whole result is withheld: `{"scrubbed": false, "why": ...}`, naming the kind,
 never the value. The address forms and `is_global` are `lab/net-client/scrub.py`'s, reused. A job script reports measurements, never
 configuration files, never the hypervisor, DMI strings, the CPU's model or an interface's name or driver (on a cloud image
 each can name the cloud, **theory**).
@@ -134,8 +137,10 @@ The repository is public; anyone may read the jobs branch and the results.
 ## 5 · The image and the first jobs
 
 The host cannot build: the deploy images need more than 1 GB (**theory**: the Rust build alone). A workflow,
-`.github/workflows/image.yml`, on push to `claude/release-v0` and by hand (by hand only once the file is on the default
-branch, **theory**: GitHub's rule for `workflow_dispatch`, not opened here), runs on `ubuntu-24.04` what the gate's deploy job
+`.github/workflows/image.yml`, on push to `claude/release-v0` and by hand: "the 'Run workflow' button will be present if the
+workflow file exists on the default branch. Once a workflow has run at least once, you can dispatch it against any branch or
+tag via the GitHub API or GitHub CLI" (*Events that trigger workflows*), so after its first push run `gh` dispatches it
+before it reaches `main`. It runs on `ubuntu-24.04` what the gate's deploy job
 runs before its build, `actions/setup-node` at 22.22.0 and `bash client/decode/wasm/fetch_xxh3.sh` with `COMPOSE_BAKE: "false"`, then
 `docker compose -f deploy/compose.yml build`, and pushes `wt-pacs-server` and `wt-pacs-web` to the repository's container
 registry, tagged with the commit, public. `packages: write` is granted to that job alone; both workflows today hold
@@ -164,6 +169,30 @@ The first jobs, each a script under `lab/host/`:
   `net.core.rmem_default`, `net.core.wmem_default`, `net.ipv4.udp_mem`; the GSO and GRO lines of `ethtool -k` for the
   default route's interface, without its name; the upstream kernel version alone (`uname -r | cut -d- -f1`); `nproc` and
   `MemTotal`. The transport's choices this informs are T7 and the UDP buffers of [`../transport/design.md`](../transport/design.md).
+* `deploy.sh <commit> [mode] stats` and `path-stats.sh` (added 2026-12-09; `stats` last, after any mode: `host`, `published`,
+  `pair <series> <exact series>`): the servers' own view of each session, quinn's
+  path counters a second and its totals at the close
+  ([`../adr/telemetry-server-pipeline.md`](../adr/telemetry-server-pipeline.md) §Path sampling). The workflow also pushes
+  `wt-pacs-server:<commit>-stats`, the server built with `telemetry`; the product's tag never carries it (the gate's absence
+  check). `stats` deploys that image with `lab/host/compose.stats.yml`, which turns the sampler on in both servers, rows in
+  each container's `/tmp`. `path-stats.sh` renames each server's file and returns it as `$RESULTS/server.jsonl` and
+  `exact.jsonl`; a measuring job collects after its run, inside the results' 1 MiB (about 3 000 rows, **derived** from
+  ~330 B a row). The renamed copies stay in the container until it is recreated.
+* `arms.sh slot_s=<s> blocks=<n> [stats] <arm>...` (added 2026-12-09): two or three server arms inside one job, so they
+  share one runner run, one region and one path. An arm is a label (`A`, `AA` for the incumbent again) and the flags it adds
+  to the deployed servers, one token each, from an allowlist: `--congestion`, `--initial-window-bytes`,
+  `--send-window-follows-cwnd`, `--stream-mode` (`B:initial-window-bytes=38400`). Slots run ABBA for two arms, a Williams
+  square and its mirrors for three (`lab/order.mjs`'s order); for each, every running server (`server`, `exact`) is
+  recreated with its deployed command plus the arm's flags, and the slot is timed from both healthy for `slot_s` on the
+  host's clock. `$RESULTS/switch.jsonl` holds a row a slot (arm, flags, `start` and `end` in UTC ms) and a `restored` row:
+  the servers are recreated as deployed at the end, after a failure too. With `stats` each slot's path rows are taken
+  before the next recreate, into `$RESULTS/slot-<n>-<arm>/`. A job lasts slots x (`slot_s` + one recreate, about 10 s,
+  **theory**) and must fit `runner.py`'s hour. Two arms exist only in a `lab-levers` build, so the `-stats` tag is built
+  with `telemetry lab-levers` (the gate tests that combination's flags parse under `--root`); `--send-window-follows-cwnd`
+  sizes itself to each session's series, so it runs under the deploy's `--root`. On the runner, `lab/net-client/` checks for
+  the job's length and `assign.py` places each check in a slot
+  ([`net-client-actions.md`](net-client-actions.md) §4, *Server arms*). `arms.py` rebuilds the `host` mode's compose files; under a `published` or
+  `pair` deploy they are not the deploy's (*not tested*), so an arms job runs on a `host` deploy.
 * `ceiling.sh <seconds>`: what the path carries before any transport claim. `ceiling.py`'s server, standard-library
   Python (the host installs nothing), listens on TCP and UDP 4434 for that long; it refuses to start while 4434 is taken
   (the pair's exact server). A GitHub-hosted runner's net check with `"check": "ceiling"` in its `ask.json` runs the client:
@@ -182,7 +211,11 @@ series stay small (**theory**; `kernel.sh` reports memory, `health.sh` the conta
 **On GitHub.** Nothing before the host: the branch `lab-host/results` exists (an orphan holding a README, 2026-12-08), and
 `main`'s ruleset is active (§4). During step 4 the block prints the key's public line and waits: in wt-pacs, *Settings →
 Deploy keys → Add deploy key*, title `lab-host`, that line, *Allow write access* ticked; then Enter. The registry packages
-are made public after the image workflow's first push.
+are made public after the image workflow's first push: "When you first publish a package that is scoped to your personal
+account, the default visibility is private" (*Configuring a package's access control and visibility*). The workflow's
+push links them to wt-pacs, unless one was pushed by hand before: "the `GITHUB_TOKEN` will not have permission to push
+the package if you have previously pushed a package to the same namespace, but have not connected the package to the
+repository" (*Working with the Container registry*); such a package is connected to wt-pacs first (not checked here).
 
 **On the host**, a fresh Ubuntu 24.04: the block saved as a file, its first lines filled in, and run as `sudo bash setup.sh`
 (pasted into a terminal without bracketed paste, step 4's `read` would take the next pasted line as its Enter: the fix's
@@ -203,19 +236,22 @@ FLAVOUR=$(uname -r | cut -d- -f3-); [ "$FLAVOUR" = generic ] && FLAVOUR=
 export DEBIAN_FRONTEND=noninteractive
 apt-get update && apt-get install -y iptables-persistent git certbot python3 ethtool openssh-client
 
-# 2. the host firewall, saved before Docker exists: Docker writes its own rules at each start, and they are never saved
-cat > /etc/iptables/rules.v4 <<'EOF'
-*filter
-:INPUT DROP [0:0]
+# 2. the host firewall, saved before Docker exists: Docker writes its own rules at each start, and they are never saved.
+#    INPUT and FORWARD are ours; every other chain and table the image ships is kept, its file saved first as rules.v4.image
+R=/etc/iptables/rules.v4
+[ -e "$R.image" ] || { if [ -e "$R" ]; then cp "$R" "$R.image"; else : > "$R.image"; fi; }
+OURS=':INPUT DROP [0:0]
 :FORWARD ACCEPT [0:0]
-:OUTPUT ACCEPT [0:0]
 -A INPUT -i lo -j ACCEPT
 -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 -A INPUT -p tcp -m multiport --dports 22,80,443,4433,4434 -j ACCEPT
--A INPUT -p udp -m multiport --dports 4433,4434 -j ACCEPT
-COMMIT
-EOF
-iptables-restore < /etc/iptables/rules.v4        # loaded at each boot before Docker; never `netfilter-persistent save` again
+-A INPUT -p udp -m multiport --dports 4433,4434 -j ACCEPT'
+awk -v ours="$OURS" '/^\*filter/ { f = 1; seen = 1 }
+  f && /^(:|-A )(INPUT|FORWARD) / { next }
+  f && /^COMMIT/ { print ours; f = 0 }
+  { print }
+  END { if (!seen) print "*filter\n" ours "\nCOMMIT" }' "$R.image" > "$R"
+iptables-restore < "$R"                          # loaded at each boot before Docker; never `netfilter-persistent save` again
 
 # 3. Docker, and the runner's user (the docker group is root on this host, §4)
 apt-get install -y docker.io docker-compose-v2
@@ -274,7 +310,7 @@ install -m 0644 /var/lib/wt-pacs-lab/runner/lab/host/wt-pacs-lab.service /etc/sy
 systemctl daemon-reload && systemctl enable --now wt-pacs-lab
 ```
 
-Each step is **theory** until a fresh host runs it; the runner itself is tested against local repositories (§8). The renewal hook runs as root from a file `labrun`
+A provider's image can ship chains of its own that the instance depends on, an `OUTPUT` chain among them; step 2 replaced the file whole, removing them, until 2026-12-08 (§9). Step 2 is dry-run in a network namespace on a file with such a chain, on a stock Ubuntu file and on none (`claude/work-ledger:docs/queue/LAB-HOST-SETUP-KEEP-CHAINS.md`). Each step is **theory** until a fresh host runs it; the runner itself is tested against local repositories (§8). The renewal hook runs as root from a file `labrun`
 can write, which gives `labrun` nothing it lacks (the docker group). Published container ports bypass `INPUT` ("traffic to
 and from that container gets diverted before it goes through the ufw firewall settings"; the same holds for plain `INPUT`
 rules, **theory**), which is why only the transport, on the host network, relies on it, and the page's 443 is published on
@@ -296,11 +332,13 @@ and `DOCKER` chains" (docs.docker.com, *Docker with iptables*).
 
 ## 8 · Fixtures and limits
 
-The host's uplink, about 50 Mbit/s (the provider's stated cap, measured 44–49 by the owner), bounds every throughput claim
+The host's path, about 53 Mbit/s each way over UDP and 45–47 over one TCP flow from GitHub-hosted runners, capped outside both
+machines' kernels each way (corrected 2026-12-09: not at the host itself; [`../transport/evidence/host-ceiling.md`](../transport/evidence/host-ceiling.md), 2026-12-09), bounds every throughput claim
 made through it; its one vCPU bounds the server's CPU-heavy cells (a fill's pacing, many sessions). One host, one region,
 one provider's network: a measurement through it speaks for that path. The runner is tested by `lab/host/runner_test.py` (in
 the gate) against a local git repository standing for wt-pacs (`main`, `lab-host/jobs`, an orphan `lab-host/results`) and the
-host's two clones of it, stub job scripts and made-up host values, with every check mutated; nothing has run on a host, under
+host's two clones of it, stub job scripts and made-up host values, with every check and every claim of §2 mutated but `--kill-after` (a test of it
+waits 30 s); nothing has run on a host, under
 systemd, or against GitHub: the pin, the deploy key's push and outbound SSH from the provider's network are **theory** until
 the setup runs. Open: whether 1 GB runs the two servers with the release's series (§5).
 
@@ -318,6 +356,92 @@ the setup runs. Open: whether 1 GB runs the two servers with the release's serie
 | The self-hosted warning cited from *Security hardening for GitHub Actions* | The page moved: *Secure use reference*. |
 | The runner `lab/host/runner.sh`, installed as a copy in `/usr/local/bin` (§1, §6; the build, 2026-12-08) | `lab/host/runner.py`, run from a worktree pinned at the owner's commit: the same guarantee (no job moves it) and the scrub's shared module beside it, with no install step. |
 | The deploy key "merges a pull request: not by the API" (§4) | It merges by pushing to the base branch, as a collaborator can (the fix's review); it matters again since 2026-12-08, the key being on wt-pacs (§4). |
-| The second pass's IPv4 rule, a list of private and documentation ranges (§3) | `is_global`, which also passes `0.0.0.0`, `169.254/16` and `100.64/10`, and reads no version string as an address (the fix's review, n3). |
+| The second pass's IPv4 rule, a list of private and documentation ranges (§3) | `is_global`, which also passes `0.0.0.0`, `169.254/16` and `100.64/10`. It reads a four-part version string with every part under 256 as an address, and withholds the result if global (corrected 2026-12-08, the build's review, m3; it read "no version string"). |
+| An address is hidden in its dotted forms (§3) | Also dashed and reversed, as reverse-DNS names spell it: the dashed form passed both passes (the build's review, M1; fixed 2026-12-08). |
+| `workflow_dispatch` only once the file is on the default branch, **theory** (§5) | The button only; the API and `gh` dispatch it on any branch once it has run (*Events that trigger workflows*, read 2026-12-08). |
 | `read -rs TOKEN` in a pasted block (§6) | `read -rsp`, the block run as a file (the fix's review, m1). |
 | A fine-grained token on a second repository, `wt-pacs-lab`, alone; results on its default branch; "whoever holds the host cannot write wt-pacs at all" (§1, §2, §4, §6) | A write deploy key on wt-pacs born on the host, results on wt-pacs's `lab-host/results` (the owner, 2026-12-08 15:10 UTC). The token's steps, file and check are gone; the key reaches every branch of wt-pacs no ruleset protects (§4). |
+| Step 2 writes `rules.v4` whole (§6) | It keeps every chain and table the image ships, replacing `INPUT` and `FORWARD` alone, and saves the image's file first as `rules.v4.image`: the first host's image had an outbound chain of its own, which the whole file would have removed (`claude/work-ledger:docs/queue/VM-SETUP.md`, 2026-12-08). |
+
+## 10 · A link profile on the egress
+
+*Built 2026-12-09 (`claude/host-link-profile`), nothing run on the host.* A measuring row puts one named profile of
+[`../transport/link-profiles.md`](../transport/link-profiles.md) §4 on the host's egress for its own run, with a job
+`link-profile.sh <profile> <hold_s>`: the profile on, held `hold_s` seconds (1 to 3 600) while the clients run, then off.
+Its results are `profile.csv` (`applied` and `cleared`, UTC ms on the host's clock, so rows are assigned by the host's log,
+as a switch of server arms is) and `qdisc.txt` (`tc -s qdisc show`: packets sent and dropped by the profile; no
+interface name).
+
+| profile | netem, one way on the server's egress | from |
+| --- | --- | --- |
+| `lte-40` | `delay 19ms rate 40mbit limit 2640 loss 0.1%` | §4's 4G / LTE form, `delay 19ms rate 50mbit limit 3300 loss 0.1%`, its rate capped at 40 Mbit/s: the path's own cap is about 53 Mbit/s and outside the host (`claude/host-ceiling:docs/transport/evidence/host-ceiling.md`), so a profile is the bottleneck only below it (**derived**, `claude/work-ledger:docs/queue/TRANSPORT-HOST-PROGRAM.md`); `limit` keeps §4's queue in time, 3 300 × 12 000 bit ÷ 50 Mbit/s = 0.79 s, × 40 Mbit/s ÷ 12 000 bit = 2 640 packets (**derived**). §4's 40 ms outage every 30 s is **not applied**: a timed change, which nothing asks for yet |
+| `outage` | `loss 100%` | total loss; its length is the job's `hold_s` (the outage question's 3, 5, 60 and 300 s) |
+
+**Only the product's ports.** The profile takes the packets whose source port is 443, 4433 or 4434 (`tc` `u32` on IPv4,
+at the fixed offset of a header without options); everything else leaves as before. So the host's control path, the
+runner's fetch over HTTPS and its push over SSH and the coordinator's SSH, keeps its link through an outage, and the job
+pushes its own results. The page's 443 is a port Docker publishes; its replies reach the qdisc with source port 443
+because the NAT is undone before a packet is queued for the device (**theory**, not checked on the host).
+
+**A GSO send is split before netem.** netem draws its loss once a packet the stack hands it, and splits a GSO packet only to
+corrupt it (`net/sched/sch_netem.c`, `netem_enqueue`, v6.8: "`/* Drop packet? */ if (loss_event(q)) {`" drops the whole
+`skb`; "netem can't properly corrupt a megapacket (like we get from GSO), so instead when we statistically choose to corrupt
+one, we instead segment it"). The server sends up to 24 datagrams a `sendmsg` ([`../transport/design.md`](../transport/design.md),
+GSO cap), so 0.1 % would have dropped bursts of up to 24. A `tbf` above netem, at 10 Gbit/s with a burst of the device's MTU
+plus 64 bytes, segments every larger GSO packet (`sch_tbf.c`, `tbf_enqueue`, v6.8: "`if (qdisc_pkt_len(skb) > q->max_size) {
+if (skb_is_gso(skb) && skb_gso_validate_mac_len(skb, q->max_size)) return tbf_segment(skb, sch, to_free);`"), so netem's
+loss and `limit` count datagrams and TCP segments, as §4's forms assume.
+
+**Always removed**, three ways, each tested but the reboot:
+
+* the job's `EXIT` trap, at its end, on a failure and on the runner's `SIGTERM` (bash runs it at once on that signal, during
+  the hold's `sleep`: the test sends it);
+* the helper's own deadline, for a `SIGKILL` (the runner's, 30 s after its `SIGTERM`) or a crash: `apply` takes a deadline
+  (the job passes `hold_s + 60`) and starts a root process in its own session that clears the profile then, which `labrun`
+  cannot kill; `clear` or a later `apply` cancels it;
+* a reboot: a qdisc is the running kernel's state, and nothing saved puts it back (the deadline's process id is in `/run`, a
+  `tmpfs`), **theory**.
+
+`clear` removes the root qdisc only when it is the helper's (handle `7a70:`), and the kernel restores the device's default.
+
+**The privilege, and why this one.** A qdisc needs `CAP_NET_ADMIN`. `labrun` gets one `sudo` line for one root-owned file,
+`/usr/local/sbin/wt-pacs-egress-profile`, a copy of `lab/host/egress-profile` at a reviewed commit, installed by the
+coordinator. It takes `apply <profile> <deadline_s>` (the two names above, a deadline of 1 to 3 700 s), `clear` and `show`,
+and changes only the root qdisc of the default route's device. A job cannot change what runs as root through it: the copy is
+root's, and a newer helper is installed again by hand. Not chosen: `CAP_NET_ADMIN` on `labrun` or a capability on `tc`
+(every interface and qdisc, and the rest of netlink); the docker group, which `labrun` is in and which is root already (§4),
+so `docker run --network host --cap-add NET_ADMIN` would need no change on the host, but leans on the privilege the
+workflow's securing should take away. So the line adds nothing `labrun` lacks today, and is the one grant left if the docker
+group goes. The helper has no `.sh` name, so the runner refuses it as a job (§2).
+
+**The coordinator's one-time change**, over SSH, when no measurement holds the host (`claude/work-ledger:docs/queue/HOST-LOCK.md`), `C` the reviewed commit holding the helper:
+
+```bash
+set -euo pipefail
+C=<the reviewed commit>
+sudo -u labrun git -C /var/lib/wt-pacs-lab/src fetch -q origin
+sudo -u labrun git -C /var/lib/wt-pacs-lab/src show "$C:lab/host/egress-profile" |
+  sudo install -o root -g root -m 0755 /dev/stdin /usr/local/sbin/wt-pacs-egress-profile
+echo 'labrun ALL=(root) NOPASSWD: /usr/local/sbin/wt-pacs-egress-profile' |
+  sudo install -o root -g root -m 0440 /dev/stdin /etc/sudoers.d/wt-pacs-egress-profile
+sudo visudo -cf /etc/sudoers.d/wt-pacs-egress-profile
+sudo modprobe -a sch_prio sch_tbf sch_netem cls_u32 ||
+  { sudo apt-get install -y "linux-modules-extra-$(uname -r)" && sudo modprobe -a sch_prio sch_tbf sch_netem cls_u32; }
+sudo -u labrun sudo -n /usr/local/sbin/wt-pacs-egress-profile apply lte-40 30
+sudo -u labrun sudo -n /usr/local/sbin/wt-pacs-egress-profile show
+sudo -u labrun sudo -n /usr/local/sbin/wt-pacs-egress-profile clear
+```
+
+Undone by `sudo rm /etc/sudoers.d/wt-pacs-egress-profile /usr/local/sbin/wt-pacs-egress-profile`.
+
+**Tested** by `lab/host/egress-profile_test.sh` (in the gate where root or `sudo -n` and the kernel's `prio`, `tbf`, `netem`
+and `u32` exist: a GitHub-hosted runner has them, a cloud session's container does not, so the gate skips it there and says
+so): two network namespaces joined by a veth pair, the helper on the server side's default route, echo servers on UDP 4433
+and 5000 and TCP 443 and 5000. Refusals change nothing; `lte-40` delays UDP 4433's echo by its 19 ms and leaves 5000's;
+under 50 % loss set on the helper's netem, GSO sends of 10 datagrams arrive in part, not all or none (netem's packet
+counter counts a GSO packet's segments, so it cannot show the split); `outage` drops UDP 4433 and TCP 443's handshake and leaves 5000's;
+`clear`, the deadline, a second `apply` cancelling the first's deadline, a foreign root qdisc left by `clear`; the job's end
+and its `SIGTERM` remove the profile and log both. Each claim was mutated and the test failed on each mutant. **Not
+tested**: a `SIGKILL` of the job (the deadline it relies on is tested alone), a reboot, the `sudo` line, Docker's NAT and the
+host's MTU (the burst follows it) on the host, and the rate's and the queue's behaviour under load, which are netem's own and
+not measured here.

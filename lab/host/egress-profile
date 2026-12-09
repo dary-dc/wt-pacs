@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# egress-profile apply <profile> <deadline_s> | clear | show, as root through sudo: docs/design/lab-host.md §10.
+set -euo pipefail
+PORTS=(443 4433 4434)
+ROOT=7a70:
+PIDFILE=/run/wt-pacs-egress-profile.pid
+MAX_DEADLINE_S=3700
+self=$(realpath "$0")
+dev=$(ip -o route show default | awk '{ for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit } }')
+[[ -n $dev ]] || { echo "no default route" >&2; exit 1; }
+
+# netem's arguments, one way on the server's egress: docs/transport/link-profiles.md §4, capped as §10 says.
+form() {
+  case $1 in
+    lte-40) echo "delay 19ms rate 40mbit limit 2640 loss 0.1%" ;;
+    outage) echo "loss 100%" ;;
+    *) return 1 ;;
+  esac
+}
+
+clear_profile() {
+  if tc qdisc show dev "$dev" root | grep -q "^qdisc prio $ROOT "; then
+    tc qdisc del dev "$dev" root
+  fi
+  if [[ -f $PIDFILE ]]; then
+    local pid
+    pid=$(<"$PIDFILE")
+    rm -f "$PIDFILE"
+    [[ $pid == "$$" ]] || kill -- "-$pid" 2>/dev/null || true
+  fi
+}
+
+apply() {
+  local args
+  args=$(form "$1") || { echo "no profile '$1': lte-40, outage" >&2; exit 2; }
+  [[ $2 =~ ^[0-9]{1,4}$ ]] && (($2 >= 1 && $2 <= MAX_DEADLINE_S)) ||
+    { echo "deadline_s: 1 to $MAX_DEADLINE_S" >&2; exit 2; }
+  clear_profile
+  tc qdisc add dev "$dev" root handle "$ROOT" prio bands 4
+  # tbf splits a GSO send into datagrams, so netem's loss and limit count datagrams: docs/design/lab-host.md §10.
+  tc qdisc add dev "$dev" parent "${ROOT}4" handle 7a71: tbf rate 10gbit burst $(($(<"/sys/class/net/$dev/mtu") + 64)) limit 1mb
+  # shellcheck disable=SC2086
+  tc qdisc add dev "$dev" parent 7a71:1 handle 7a72: netem $args
+  for port in "${PORTS[@]}"; do
+    tc filter add dev "$dev" parent "$ROOT" protocol ip u32 match ip sport "$port" 0xffff flowid "${ROOT}4"
+  done
+  # The removal that no kill of the caller can skip; setsid makes it its own process group, so clear can end it.
+  setsid bash -c "sleep $2; exec '$self' clear" </dev/null >/dev/null 2>&1 &
+  echo $! >"$PIDFILE"
+}
+
+case ${1:-} in
+  apply) apply "${2:-}" "${3:-}" ;;
+  clear) clear_profile ;;
+  show) tc -s qdisc show dev "$dev" ;;
+  *) echo "egress-profile apply <profile> <deadline_s> | clear | show" >&2; exit 2 ;;
+esac

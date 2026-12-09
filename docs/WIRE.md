@@ -310,6 +310,8 @@ the rule reads; no other browser was run.
 **What this does not do.** `Origin` keeps other sites' pages from using a visitor's browser against the server.
 It is not authentication: any program that is not a browser can send whatever `Origin` it likes, or none.
 Who may open a series is a separate question (`docs/adr/serving-by-uid.md` §9 item 6).
+With a hash-pinned certificate, which the browser checks by hash and not by name, a page can rebind a name of its own to
+the server and pass the default rule: [`transport/evidence/origin-rebinding.md`](transport/evidence/origin-rebinding.md).
 
 ## Refusing a series
 
@@ -342,7 +344,9 @@ showed 4001, 4002 and 4003 with their reasons.
 The admission bound: `--max-sessions` (1024) open at once over both carriers, and `--max-sessions-per-address` (64)
 from one client address, an IPv6 one counted by its /64. Both numbers are **guesses**, not measured: the in-all one
 sits at the thousand stalled sessions `transport/transport-conclusions.md` §9 item 9 asks to fit; the per-address one
-leaves a household or an office behind one NAT room for many pages, each a session a series.
+leaves a household or an office behind one NAT room for many pages, each a session a series. The address is the one the socket sees:
+a port forward that rewrites it (rootless podman's, for UDP) makes every client one
+([`transport/evidence/admission.md`](transport/evidence/admission.md) §2026-12-08).
 
 A dial past either is refused before the server spends a handshake on it. Over QUIC the accept loop calls quinn's
 `Incoming::refuse`, documented as "Reject this incoming connection attempt" and built as an Initial

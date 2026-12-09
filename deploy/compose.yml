@@ -1,6 +1,6 @@
 # Both halves, unattended. The browser reaches the page on 8765 (or 443 over TLS), the transport on UDP 4433 directly
 # (nginx has no QUIC upstream) and the WebSocket through nginx on 443. Variables: deploy/README.md.
-x-build: &build { context: .., dockerfile: deploy/Containerfile, args: { REGISTRY: "${REGISTRY:-docker.io/library}" }, secrets: [build_ca] }
+x-build: &build { context: .., dockerfile: deploy/Containerfile, args: { REGISTRY: "${REGISTRY:-docker.io/library}", SERVER_FEATURES: "${SERVER_FEATURES:-}" }, secrets: [build_ca] }
 services:
   server:
     image: wt-pacs-server

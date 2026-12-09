@@ -250,9 +250,20 @@ run 1 node lab/viewer/trace.test.mjs
 
 step "lab: the net check's scrub masks the lab host in every line, stderr included, and its pipe fails with the check"
 run 1 python3 lab/net-client/scrub_test.py
+run 1 python3 lab/net-client/assign_test.py
 step "lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host"
 run 1 python3 lab/host/runner_test.py
+run 1 python3 lab/host/arms_test.py
 run 1 python3 lab/host/ceiling_test.py
+
+step "lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM"
+as=()
+[[ $(id -u) == 0 ]] || as=(sudo -n)
+if "${as[@]}" bash lab/host/egress-profile_test.sh --can-run 2>/dev/null; then
+  run 1 "${as[@]}" bash lab/host/egress-profile_test.sh
+else
+  skip "the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)"
+fi
 
 step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook; the prebuilt recipe's server stage is the Containerfile's"
 run 1 node lab/devices/plan.test.mjs
@@ -325,6 +336,8 @@ step "lab: the server's lab features — the frame cache compiles, cubic-classif
 run 1 cargo check -p series-server --features lab-frame-cache --all-targets --quiet
 run 1 cargo test -p series-server --features lab-classify --quiet -- classify
 run 1 cargo test -p series-server --features lab-levers --quiet
+# The image workflow's lab tag, its features read from image.yml: lab/host/arms.sh's flags parse on that server.
+run 1 cargo test -p series-server --features "$(sed -n 's/.*SERVER_FEATURES="\([^"]*\)".*/\1/p' .github/workflows/image.yml)" --quiet -- lab_lever
 
 step "perf: counts, not clocks — the client's asks, the server's disk reads and the bytes, against scripts/perf_counts.baseline"
 if command -v strace >/dev/null; then
