@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-09 09:47 UTC
-heartbeat: 2026-12-09 09:55 UTC
-by: 4rXuqpsv
+heartbeat: 2026-12-09 11:17 UTC
+by: hUTtmrWs
 outputs: claude/host-ask-queue b73116006 (from claude/release-v0 5ae01d87e: arms.sh profile=<name>, HOST-LINK-PROFILE-REVIEW M1; rounds.mjs a list of cells), not merged, no PR
 ## Resume
 2026-12-09 09:47 UTC: claimed (docs/queue-2026-12-09.md, first due row: needs HOST-TOOLS-GATHER done, TRANSPORT-HOST-PROGRAM-FIX-REVIEW done). HOST-LOCK is held by HOST-IW-REAL (run U to about 10:00, then run D). Next: read the brief, `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 2 and its corrections, HOST-IW-REAL's protocol and probes; write this row's protocol and rule here before any row; check R and W are reachable on the `-stats` image and `HOST-LINK-PROFILE`'s LTE profile at 40 Mbit/s; take HOST-LOCK only when HOST-IW-REAL frees it.
 2026-12-09 09:54 UTC: built and pushed `claude/host-ask-queue` b73116006 (arms.py `profile=<name>`: the link profile on before the first slot and off after the deploy is put back, also on a failure and SIGTERM; 3 new tests in arms_test.py, 5 mutants each failing one: no profile_off, terminate instead of killpg, no wait for `applied`, any profile name, a fixed hold; rounds.mjs takes `cell` as a list, a check each in turn, checked with a stub jump.mjs; lab-host.md §10 one sentence). Protocol written below, before any row. Next: wait for HOST-LOCK (HOST-IW-REAL holds it, run U then run D); then take it, merge claude/host-ask-queue into claude/net-check, run the pilot, then the counted jobs as below.
+2026-12-09 11:17 UTC: resumed as a stalled row (heartbeat 09:55, by 4rXuqpsv) by hUTtmrWs. HOST-LOCK held by HOST-IW-REAL (run D2, then maybe U2). Next: check the L install and R/W on the `-stats` image; take HOST-LOCK when HOST-IW-REAL frees it (this row precedes HOST-CC-POLICER in the table); then as above.
 
 ## Protocol (written 2026-12-09 09:54 UTC, before any row, by this session)
 
