@@ -81,7 +81,7 @@ the price of A's player."
 * **Protocols A and B do not choose A**: W is exact and on time (cell 4), and the player is not without dropped frames (P).
 * **The cost clause does choose A** (cell M against cell 5's W): on `uscine_crc1` the player costs the phone 5.6 ms less CPU a frame
   than W, beyond the A/A spread, and adds about a third of W's memory while playing (34 against 102 MiB of growth; Chrome's whole peak
-  366 against 434 MiB, about 16 % less, derived). The CPU alone fires the clause. The rule's own words make it **A, with the owner's word on
+  366 against 434 MiB, about 16 % less, derived). The CPU alone fires the clause. *Corrected 2026-12-09 (undercounted): with the decoder's CPU unread on both arms, E − W's CPU is not known; the memory leg, Chrome's own PSS and untouched by the miss, still reads the player under W (34 against 102 MiB of growth; no A/A spread read for memory), so the clause fires on memory, not on CPU.* The rule's own words make it **A, with the owner's word on
   Amendment 13**, and that word is given: the owner accepted on 2026-12-07 the element's exact frame shown only while paused.
 * **The incumbent is cheaper than W too** (cells 5 and M agree: S − W −4.1 ms a frame in M, software 5.0–5.1 against 12.2–18.2 ms in
   cell 5 on each of the three clips), and within 1.2 ms a frame of the player (on `uscine_crc1`, the one clip M ran). §5.5 did not foresee this: it compared W only with the player. On this phone W
@@ -219,6 +219,12 @@ chip through our own code is out on this phone unless energy says otherwise, and
 which the third protocol, already written, measures side by side. *9 December*: the two other clips repeat the cost result almost to
 the tenth of a millisecond (software about 5 ms of processor a frame, the chip through our code 12 to 18), so for our own decode against
 the chip it is now three clips' answer; the browser's player was measured on one clip only.
+*9 December, evening*: the tool that read the processor missed the phone's own video-decoder service, so every arm that used the chip
+(our code through the chip, and the browser's player) read cheaper than it is; our software decode was read whole. What stays: our
+software decode is cheaper than the chip through our code, by more than measured. What is now open: the player against our software
+decode on processor (your local run today, counting the service, had ours at 705 against the player's 782 ms a second of play), and
+the player against the chip through our code on processor; on memory the player is still well under it. The tool is fixed; cells 5
+and M re-run with it give the missing share.
 
 **DBT.** At one slice at a time, the phone's chip decodes a full slice in about 17 ms against 111 ms in software, draws it faster,
 and keeps far more grey levels in a narrow window (64 of 64 against 18). In groups of 8 slices, a jump costs about 88 ms on the chip
