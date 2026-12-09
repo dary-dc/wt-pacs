@@ -1,13 +1,14 @@
 state: started
 started: 2026-12-09 10:18 UTC
-heartbeat: 2026-12-09 10:30 UTC
+heartbeat: 2026-12-09 10:28 UTC
 by: 9LwxRZFd
 outputs: none yet
 ## Resume
 2026-12-09 10:18 UTC: claimed (docs/queue-2026-12-09.md, first due row with its needs met: HOST-TOOLS-GATHER done; HOST-IW-REAL and HOST-ASK-QUEUE running). HOST-LOCK is held by HOST-IW-REAL. Next: read `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3 and its corrections, write the protocol here before any row, build what the job needs on `claude/host-cc-policer` from `claude/release-v0`, then wait for HOST-LOCK.
-2026-12-09 10:30 UTC: protocol written (below), before any row. Nothing to build for form N: `bbr` is in the default build (`server/src/transport/tuning.rs` on `claude/release-v0`) and `arms.sh` takes `B:congestion=bbr` as it stands at 5ae01d87e. HOST-LOCK is held by HOST-IW-REAL (run D to about 10:40, a rerun U2 after); HOST-ASK-QUEUE (earlier in the table) is waiting for it too. Next: take HOST-LOCK when it is free and HOST-ASK-QUEUE has not taken it (or has freed it); then run N1 and N2 exactly as HOST-IW-REAL's runs (a lab-host/jobs file plus `lab/net-client/ask.json` on `claude/net-check`), read with HOST-IW-REAL's `read.sh`, `assign.py`, `analyze.py`.
+2026-12-09 10:22 UTC: protocol written (below), before any row. Nothing to build for form N: `bbr` is in the default build (`server/src/transport/tuning.rs` on `claude/release-v0`) and `arms.sh` takes `B:congestion=bbr` as it stands at 5ae01d87e. HOST-LOCK is held by HOST-IW-REAL (run D to about 10:40, a rerun U2 after); HOST-ASK-QUEUE (earlier in the table) is waiting for it too. Next: take HOST-LOCK when it is free and HOST-ASK-QUEUE has not taken it (or has freed it); then run N1 and N2 exactly as HOST-IW-REAL's runs (a lab-host/jobs file plus `lab/net-client/ask.json` on `claude/net-check`), read with HOST-IW-REAL's `read.sh`, `assign.py`, `analyze.py`.
+2026-12-09 10:28 UTC: heartbeat; the two earlier stamps corrected to the date command's clock (10:30 read 10:22). Waiting for HOST-LOCK (held by HOST-IW-REAL, heartbeat 10:24). Next as above.
 
-## Protocol (written 2026-12-09 10:30 UTC, before any row, by this session)
+## Protocol (written 2026-12-09 10:22 UTC, before any row, by this session)
 
 Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3, its m3 and M1 corrections; HOST-IW-REAL's protocol as the template. Tightened here, never loosened.
 
@@ -19,7 +20,7 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3, its m3 and M1 c
   medians): **two runs**, N1 and N2, each one GitHub-hosted runner (one region, one RTT), `arms.sh slot_s=45 blocks=12 stats A AA
   B:congestion=bbr` (36 slots, about 33 host minutes, *derived* as HOST-IW-REAL's) and a net-check run with `minutes` covering it.
 * **Form L** (`profile=lte-40`, 40 Mbit/s, 19 ms, 0.1 % loss, server to client): *needs* the egress helper on the host (the
-  coordinator's `docs/design/lab-host.md` §10 install, **not done** at 10:30 UTC by `docs/lines/coordination.md`) and `arms.py`'s
+  coordinator's `docs/design/lab-host.md` §10 install, **not done** at 10:22 UTC by `docs/lines/coordination.md`) and `arms.py`'s
   `profile=` (on `claude/host-ask-queue` b73116006, not reviewed, not in the release). If both are in place when this row holds the
   host, one L run of the same shape follows N2; else L is **not run, blocked on the install**, said in the result. L is a reading,
   never a decision (m3).
