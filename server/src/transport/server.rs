@@ -1735,6 +1735,75 @@ mod tests {
         );
     }
 
+    /// The path sampler, on a session shorter than its interval: one row still, taken at the close, holding the
+    /// connection's final totals.
+    #[cfg(feature = "telemetry")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_session_shorter_than_the_interval_leaves_its_totals() {
+        let (rows, last) = path_rows_of_a_fill(Duration::from_secs(60)).await;
+        assert_eq!(rows.len(), 1, "one row, the closing one: {rows:?}");
+        let row = &rows[0];
+        assert_eq!(row["closed"], true, "the row was not marked as the close: {row}");
+        assert_eq!(row["sent_bytes"].as_u64(), Some(last.udp_tx.bytes), "not the session's sent bytes: {row}");
+        assert_eq!(row["sent_packets"].as_u64(), Some(last.path.sent_packets), "not the session's packets: {row}");
+        assert!(row["rtt_us"].as_u64() > Some(0), "no round trip: {row}");
+    }
+
+    /// Sampled faster than the session lasts, every row but the last is periodic and the last is the close.
+    #[cfg(feature = "telemetry")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn the_close_is_the_last_row_and_the_only_closed_one() {
+        let (rows, _) = path_rows_of_a_fill(Duration::from_millis(50)).await;
+        let closed: Vec<bool> = rows.iter().map(|r| r["closed"] == true).collect();
+        assert!(closed.len() >= 3, "too few rows to tell periodic from closing: {rows:?}");
+        assert_eq!(closed.iter().filter(|c| **c).count(), 1, "not one closing row: {rows:?}");
+        assert_eq!(closed.last(), Some(&true), "the closing row is not the last: {rows:?}");
+        let sent: Vec<u64> = rows.iter().map(|r| r["sent_bytes"].as_u64().expect("sent_bytes")).collect();
+        assert!(sent.windows(2).all(|w| w[0] <= w[1]), "cumulative bytes went backwards: {sent:?}");
+    }
+
+    /// A three-frame opening fill held open 300 ms past its last frame, then closed, its connection sampled every
+    /// `interval` from the dialling side (the server's sessions are sampled by `record::path::run`, env-switched):
+    /// the rows written and the connection's stats after the sampler ended.
+    #[cfg(feature = "telemetry")]
+    async fn path_rows_of_a_fill(interval: Duration) -> (Vec<serde_json::Value>, wtransport::quinn::ConnectionStats) {
+        use crate::record::path::{sample_until_closed, PathSampler};
+        let fx = Fixture::new(4);
+        let rows_path = fx.series.with_extension("path.jsonl");
+        let sessions = Sessions {
+            series: Series::One(Arc::new(FrameStore::open(&fx.series).expect("open store"))),
+            admission: Admission::new(AdmissionLimits::default()),
+            read_mode: ReadMode::Auto,
+            advise_tile_names: false,
+            mode: StreamMode::Shared,
+            opening_ask: true,
+            origins: Origins::SameHost,
+            stall: None,
+            cwnd_ahead: None,
+            fill_resumes: false,
+            ask_stream: None,
+            taps: Arc::new(|| None),
+        };
+        let config = fx.config();
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let server = tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await });
+        let connection = dial(fx.port, fx.cert_hash, "?ask=fill:0-2").await;
+        let quic = connection.quic_connection().clone();
+        let path = rows_path.to_string_lossy().into_owned();
+        let sampler = tokio::spawn(async move { sample_until_closed(quic, PathSampler::new(0), interval, &path).await });
+        let mut media = connection.accept_uni().await.expect("accept media uni");
+        for _ in 0..3 {
+            tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media)).await.expect("frame never arrived");
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        connection.close(0u32.into(), b"done");
+        tokio::time::timeout(Duration::from_secs(10), sampler).await.expect("the sampler never ended").expect("sampler");
+        let _ = tokio::time::timeout(Duration::from_secs(10), server).await;
+        let text = std::fs::read_to_string(&rows_path).expect("no rows written");
+        (text.lines().map(|l| serde_json::from_str(l).expect("a row is JSON")).collect(), connection.quic_connection().stats())
+    }
+
     /// With `hold_sessions` the client's dial neither completes nor fails: the handshake is done,
     /// the CONNECT is taken, and nothing answers it — the dial a client needs its own deadline
     /// for. `docs/ARCHITECTURE.md` §A dial that never settles.
