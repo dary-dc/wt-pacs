@@ -169,6 +169,14 @@ The first jobs, each a script under `lab/host/`:
   `net.core.rmem_default`, `net.core.wmem_default`, `net.ipv4.udp_mem`; the GSO and GRO lines of `ethtool -k` for the
   default route's interface, without its name; the upstream kernel version alone (`uname -r | cut -d- -f1`); `nproc` and
   `MemTotal`. The transport's choices this informs are T7 and the UDP buffers of [`../transport/design.md`](../transport/design.md).
+* `deploy.sh <commit> stats` and `path-stats.sh` (added 2026-12-09): the servers' own view of each session, quinn's
+  path counters a second and its totals at the close
+  ([`../adr/telemetry-server-pipeline.md`](../adr/telemetry-server-pipeline.md) §Path sampling). The workflow also pushes
+  `wt-pacs-server:<commit>-stats`, the server built with `telemetry`; the product's tag never carries it (the gate's absence
+  check). `stats` deploys that image with `lab/host/compose.stats.yml`, which turns the sampler on in both servers, rows in
+  each container's `/tmp`. `path-stats.sh` renames each server's file and returns it as `$RESULTS/server.jsonl` and
+  `exact.jsonl`; a measuring job collects after its run, inside the results' 1 MiB (about 3 000 rows, **derived** from
+  ~330 B a row). The renamed copies stay in the container until it is recreated.
 
 The series are not in the repository: the owner copies them into `STUDIES` once, as `deploy/README.md` §From an empty host
 says; a job that fetches them is left for later. **1 GB** holds two servers and nginx only while the window budget and the

@@ -83,6 +83,14 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **The servers' path rows on the lab host** (2026-12-09, `claude/host-server-stats` from `claude/release-v0`, not merged,
+  review owed): the lab sampler of [`../adr/telemetry-server-pipeline.md`](../adr/telemetry-server-pipeline.md) §Path sampling
+  gains the UDP bytes sent, a wall clock and one closing row a session with its totals; the image workflow pushes a
+  `-stats` server image; `lab/host/deploy.sh <commit> stats` runs it and `path-stats.sh` returns the rows
+  ([`../design/lab-host.md`](../design/lab-host.md) §5). Answers the server's half of the gap below (RTT, cwnd, loss and sent
+  counts per session); the client's half stays open. Nothing run on the host: the `-stats` image exists only once the
+  workflow runs on `claude/release-v0` carrying this branch.
+
 * **Two front-door limits, decided for V0 (2026-12-08, `claude/v0-front-door-leaks`; reviewed, its WebSocket column corrected, `claude/work-ledger:docs/queue/V0-FRONT-DOOR-LEAKS-REVIEW.md`):** DNS rebinding past
   the default origin rule under a hash-pinned certificate, and rootless podman's UDP forward making every reader one
   address; both documented, nothing built ([`../transport/design.md`](../transport/design.md) §Decided, the two 12-08 rows).

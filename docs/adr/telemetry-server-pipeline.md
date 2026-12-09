@@ -101,10 +101,14 @@ and `WTPACS_TELEMETRY_INLINE_CAP`, until 2026-10-03; code:
 **Path sampling** rides the same feature on its own switch: `WTPACS_PATH_TELEMETRY=1` appends one
 JSON line per connection per `WTPACS_PATH_TELEMETRY_MS` (default 1000, floor 50) to
 `WTPACS_PATH_TELEMETRY_PATH` (default `telemetry-path.jsonl`): quinn's cumulative path counters
-(RTT, min RTT, cwnd, congestion events, lost packets and bytes, black holes, MTU) and a
-`dropped_since_last`. It exists to tell congestive loss from exogenous
-([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md)). Its session ids
-are its own; joining path rows to frame rows needs both switches on.
+(RTT, min RTT, cwnd, congestion events, lost packets and bytes, sent packets, the UDP bytes sent with
+retransmissions, black holes, MTU), a wall-clock `unix_ms` and a `dropped_since_last`. It exists to tell
+congestive loss from exogenous ([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md)).
+Its session ids are its own; joining path rows to frame rows needs both switches on.
+*Added 2026-12-09:* each session also leaves one row as it closes, `closed: true`, its counters the session's
+totals, so a session shorter than the interval is no longer missing; a loss classifier reads only the periodic
+rows (`closed: false`). The lab host runs it with `lab/host/deploy.sh <commit> stats` and collects it with
+`path-stats.sh` ([`../design/lab-host.md`](../design/lab-host.md) §5).
 
 ## What a row records
 
