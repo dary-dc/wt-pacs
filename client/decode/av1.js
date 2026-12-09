@@ -4,16 +4,15 @@
  * docs/av1/payload-format.md §Decoder choice, per payload
  */
 import { layouts, parsePayload, units } from "./av1-payload.js";
-import { begin, end, merge, packNatively } from "./av1-frame.js";
+import { begin, end, merge } from "./av1-frame.js";
 
 let cfg = null;
 let importer = (path) => import(path);
 const loaded = {};
 
-/** `d`: dav1d's `glue`, `wasm` and `dir`, `groupLength`; the demo check's `refuseWebCodecs`: docs/decode/README.md §JS passes protocol; the lab's `pack`: docs/client/evidence/copying-a-frame-out-of-the-decoder.md. */
+/** `d`: dav1d's `glue`, `wasm` and `dir`, `groupLength`; the demo check's `refuseWebCodecs`: docs/decode/README.md §JS passes protocol. */
 export async function init(d, load) {
   cfg = d;
-  packNatively(d.pack !== "loop");
   if (load) importer = load;
   // Fetched while the session dials, compiled only on first use: docs/av1/payload-format.md §Decoder choice, per payload
   importer("./av1-dav1d.js").catch(() => {});
