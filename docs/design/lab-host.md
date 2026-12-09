@@ -169,7 +169,8 @@ The first jobs, each a script under `lab/host/`:
   `net.core.rmem_default`, `net.core.wmem_default`, `net.ipv4.udp_mem`; the GSO and GRO lines of `ethtool -k` for the
   default route's interface, without its name; the upstream kernel version alone (`uname -r | cut -d- -f1`); `nproc` and
   `MemTotal`. The transport's choices this informs are T7 and the UDP buffers of [`../transport/design.md`](../transport/design.md).
-* `deploy.sh <commit> stats` and `path-stats.sh` (added 2026-12-09): the servers' own view of each session, quinn's
+* `deploy.sh <commit> [mode] stats` and `path-stats.sh` (added 2026-12-09; `stats` last, after any mode: `host`, `published`,
+  `pair <series> <exact series>`): the servers' own view of each session, quinn's
   path counters a second and its totals at the close
   ([`../adr/telemetry-server-pipeline.md`](../adr/telemetry-server-pipeline.md) §Path sampling). The workflow also pushes
   `wt-pacs-server:<commit>-stats`, the server built with `telemetry`; the product's tag never carries it (the gate's absence
@@ -190,7 +191,8 @@ The first jobs, each a script under `lab/host/`:
   with `telemetry lab-levers` (the gate tests that combination's flags parse under `--root`); `--send-window-follows-cwnd`
   sizes itself to each session's series, so it runs under the deploy's `--root`. On the runner, `lab/net-client/` checks for
   the job's length and `assign.py` places each check in a slot
-  ([`net-client-actions.md`](net-client-actions.md) §4, *Server arms*).
+  ([`net-client-actions.md`](net-client-actions.md) §4, *Server arms*). `arms.py` rebuilds the `host` mode's compose files; under a `published` or
+  `pair` deploy they are not the deploy's (*not tested*), so an arms job runs on a `host` deploy.
 * `ceiling.sh <seconds>`: what the path carries before any transport claim. `ceiling.py`'s server, standard-library
   Python (the host installs nothing), listens on TCP and UDP 4434 for that long; it refuses to start while 4434 is taken
   (the pair's exact server). A GitHub-hosted runner's net check with `"check": "ceiling"` in its `ask.json` runs the client:

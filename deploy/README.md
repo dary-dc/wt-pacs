@@ -112,9 +112,12 @@ Each is one command and the answer expected.
 | a series' transport | `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `"wt_url": "https://$DOMAIN:4433/id/…"`, `"cert_sha256": ""` | a hash: no certificate reached the server (`/supplied`); another host: `WT_URL` |
 | the WebSocket | `curl -sS -o /dev/null -w '%{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://$DOMAIN:4433/` | `101` | a timeout: TCP 4433 closed; a certificate error: the server's certificate |
 | the WebSocket, published (§The WebSocket on 443) | the same `curl` to `https://$DOMAIN/id/`, and `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `101`; `"ws_url": "wss://$DOMAIN/id/…"` | `404`: web started without `WS_UPSTREAM`; `403`: the `Host` nginx sends is not the page's (the server logs `origin not allowed`); `502`: the server's listener is off (no `--websocket`); no `ws_url`: `WS_URL` empty |
-| a series to its end over UDP, every frame exact | `node client/viewer/check.mjs --url "https://$DOMAIN/?series=$FIRST" --decoder htj2k` | `every frame complete, exact and drawn` | `Opening handshake failed`: UDP 4433 closed, or the root unknown to Chromium (the server logs `certificate unknown`) |
-| the same over the WebSocket | `… --url "https://$DOMAIN/?series=$FIRST&client=ws" --decoder htj2k --client ws` | the same | `WebSocket dial failed (code 1006)`: TCP 4433, or a certificate the browser does not trust |
+| a series to its end over UDP, every frame exact | `node client/viewer/check.mjs --url "https://$DOMAIN/?series=$WHOLE" --decoder htj2k` | `every frame complete, exact and drawn` | `Opening handshake failed`: UDP 4433 closed, or the root unknown to Chromium (the server logs `certificate unknown`) |
+| the same over the WebSocket | `… --url "https://$DOMAIN/?series=$WHOLE&client=ws" --decoder htj2k --client ws` | the same | `WebSocket dial failed (code 1006)`: TCP 4433, or a certificate the browser does not trust |
 
+`$WHOLE` is a series whose decoded frames all fit the view's 256 MiB memory window (`client/view/controller.js`
+`memoryWindow`: one byte a sample at 8 bits or in colour, else two), such as `usb_cine` (64 × 512², 8-bit, 16 MiB): the check
+wants every frame, and on a larger series the page stops at its window by design (`dbts_b1`: 15 of 50 frames, 17 MB each).
 `--decoder` names the series' codec: `htj2k`, or `av1` for a coded view. The check compares every frame's XXH3 with the
 digest its metadata carries, so *exact* is a byte check, not a look.
 

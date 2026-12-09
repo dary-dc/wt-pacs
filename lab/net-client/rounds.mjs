@@ -2,12 +2,14 @@
 // With `cell` the check is jump.mjs's timing; with `minutes`, rounds until that time is up, while lab/host/arms.sh
 // switches server arms. Each check's `stamp` line: its UTC ms and the runner's UDP receive-buffer drops, for arms.py.
 // Every line is the check's own, prefixed with its round and arm; the exit is non-zero when any check failed.
+// `"check": "exact"` runs exact.mjs instead, the exact frame on request of a host deployed with its pair.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { order } from "../order.mjs";
 
 const ask = JSON.parse(readFileSync(new URL("ask.json", import.meta.url), "utf8"));
-const check = new URL(ask.cell ? "jump.mjs" : "../../client/viewer/check.mjs", import.meta.url).pathname;
+const script = ask.cell ? "jump.mjs" : ask.check === "exact" ? "exact.mjs" : "../../client/viewer/check.mjs";
+const check = new URL(script, import.meta.url).pathname;
 const until = ask.minutes ? Date.now() + ask.minutes * 60_000 : Infinity;
 
 /** UDP datagrams the kernel dropped for a full receive buffer, IPv4 and IPv6 together. */

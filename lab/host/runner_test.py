@@ -335,8 +335,9 @@ def test_deploy_sh_runs_the_sampler_s_server_image_and_its_overlay_only_when_ask
         assert seen[()] == ([f"ghcr.io/dary-dc/wt-pacs-server:{commit}", f"ghcr.io/dary-dc/wt-pacs-web:{commit}"], False), seen
         assert seen[("stats",)] == ([f"ghcr.io/dary-dc/wt-pacs-server:{commit}-stats",
                                      f"ghcr.io/dary-dc/wt-pacs-web:{commit}"], True), seen
-        r = subprocess.run(["bash", HERE / "deploy.sh", commit, "telemetry"], capture_output=True, text=True, env=env)
-        assert r.returncode == 2 and "only stats" in r.stdout, r
+        for words in (["telemetry"], ["stats", "host"], ["host", "extra"]):
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *words], capture_output=True, text=True, env=env)
+            assert r.returncode == 2 and "only stats" in r.stdout, (words, r)
 
 
 def test_path_stats_sh_takes_each_running_server_s_rows_by_renaming_the_file_first():
@@ -368,6 +369,69 @@ def test_the_image_workflow_s_lab_tag_carries_the_lab_levers_arms_sh_switches():
     assert len(builds) == 1, builds
     features = builds[0].split('SERVER_FEATURES="')[1].split('"')[0].split()
     assert {"telemetry", "lab-levers"} <= set(features), features
+
+
+def test_deploy_sh_publishes_the_transport_only_when_asked():
+    """`published` leaves out compose.host.yml and points the WebSocket at nginx; no mode, or `host`, keeps the host's network."""
+    commit = "a" * 40
+    with tempfile.TemporaryDirectory() as d:
+        for tool in ("docker", "git"):
+            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* ws=$WS_URL exact=$EXACT_SERIES@$EXACT_WT_URL" >> {d}/calls\n')
+            Path(d, tool).chmod(0o755)
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src", "LAB_NAME": "lab.example"}
+        ups = []
+        for args in ([], ["host"], ["published"]):
+            Path(d, "calls").write_text("")
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *args], capture_output=True, text=True, env=env)
+            assert r.returncode == 0, r
+            ups += [c for c in Path(d, "calls").read_text().splitlines() if " up -d" in c]
+        assert [("compose.host.yml" in u, " ws=wss://lab.example/ " in u) for u in ups] == \
+            [(True, False), (True, False), (False, True)], ups
+        r = subprocess.run(["bash", HERE / "deploy.sh", commit, "bridge"], capture_output=True, text=True, env=env)
+        assert r.returncode == 2 and "host, published or pair" in r.stdout, r
+
+
+def test_deploy_sh_pairs_an_exact_server_only_when_asked():
+    """`pair` runs the exact server on the host's network under its profile, named to the page as the host's 4434; every
+    other mode removes an earlier pair's exact server before it starts, and starts none."""
+    commit = "a" * 40
+    with tempfile.TemporaryDirectory() as d:
+        for tool in ("docker", "git"):
+            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* exact=$EXACT_SERIES@$EXACT_WT_URL series=$SERIES" >> {d}/calls\n')
+            Path(d, tool).chmod(0o755)
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src", "LAB_NAME": "lab.example"}
+        calls = {}
+        for args in (["host"], ["published"], ["pair", "v-q8-g8", "v"]):
+            Path(d, "calls").write_text("")
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *args], capture_output=True, text=True, env=env)
+            assert r.returncode == 0, r
+            calls[args[0]] = [c for c in Path(d, "calls").read_text().splitlines() if c.startswith("docker compose")]
+        up = [c for c in calls["pair"] if " up -d" in c]
+        assert len(up) == 1 and "--profile pair" in up[0] and "compose.host.yml" in up[0], calls["pair"]
+        assert up[0].endswith("exact=v@https://lab.example:4434/ series=v-q8-g8"), up[0]
+        assert not any(" rm " in c for c in calls["pair"]), calls["pair"]
+        for mode in ("host", "published"):
+            rm = [c for c in calls[mode] if " rm -sf exact" in c]
+            ups = [c for c in calls[mode] if " up -d" in c]
+            assert rm and calls[mode].index(rm[0]) < calls[mode].index(ups[0]), calls[mode]
+            assert "--profile pair" not in ups[0] and "exact=@ " in ups[0], ups[0]
+        r = subprocess.run(["bash", HERE / "deploy.sh", commit, "pair", "v-q8-g8"], capture_output=True, text=True, env=env)
+        assert r.returncode != 0 and "exact series" in r.stderr, r
+
+
+def test_deploy_sh_takes_stats_after_any_mode():
+    """`stats` last, after `published` or a `pair`, still pulls the `-stats` server and adds compose.stats.yml to that mode's files."""
+    commit = "a" * 40
+    with tempfile.TemporaryDirectory() as d:
+        env = {**fake_tools(d, "docker", "git"), "LAB_NAME": "lab.example"}
+        for words, host_yml, pair in ((["published", "stats"], False, False), (["pair", "v-q8-g8", "v", "stats"], True, True)):
+            Path(d, "calls").write_text("")
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *words], capture_output=True, text=True, env=env)
+            assert r.returncode == 0, r
+            calls = Path(d, "calls").read_text().splitlines()
+            up = next(c for c in calls if " up -d" in c)
+            assert f"docker pull -q ghcr.io/dary-dc/wt-pacs-server:{commit}-stats" in calls, calls
+            assert ("compose.stats.yml" in up, "compose.host.yml" in up, "--profile pair" in up) == (True, host_yml, pair), up
 
 
 if __name__ == "__main__":

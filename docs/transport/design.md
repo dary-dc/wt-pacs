@@ -100,7 +100,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   *Theory, not measured in a forwarded mode:* rootless publish walks the host stack once a datagram (~16 600 a fill
   against 750–1 200 sendmsg calls) through a 726 kB tap ring whose drops read as congestion; the proposal is an
   override with `network_mode: host`, the default unchanged until a check from a client off the host, arms
-  interleaved, tap drops counted. *Evidence:* `claude/hostnet-theory:docs/transport/network-mode.md` §1, §2, §5, §6.
+  interleaved, tap drops counted. *Measured 2026-12-08, from off the host:* rootful publish ties host networking at one
+  region and 114 ms on a small series; rootless publish unmeasured (the lab host runs rootful only). *Evidence:*
+  [`network-mode.md`](network-mode.md) §1, §2, §5, §6, §7.
 * **The first ask's window and `--initial-rtt-ms`** at the target's real round trip: 32 packets is −28 to −33 % on a
   fresh session's first ask and does not stack with the opening ask; under BBR on the exact server it read slower,
   unexplained. *Decides:* the owner; a run at the real RTT. [`transport-conclusions.md`](transport-conclusions.md) §3
