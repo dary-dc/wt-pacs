@@ -48,15 +48,21 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
-## Resume 2026-12-09, 15:25 UTC
+## Resume 2026-12-09, 18:00 UTC
 
-**Taken first until 18:00 UTC, before any due row of any file**: VIEWER-FLOW and ELEMENT-SCROLL-SEARCH of
-`docs/queue-client-2026-12-09.md` (the owner's word, 12-09 15:20: viewer.js read in data-flow order with every overlap kept,
-`docs/queue/VIEWER-FLOW-PLAN.md`; and the survey of scrolling a `<video>` without a seek per step). Then VIEWER-FLOW-REVIEW,
-which merges into `claude/release-v0`, and API-V0-D3-LEVERS (a shadowed `levers` in D3's `startOf`, missed by its review).
-API-V0-GATHER-EARLY merged at `d5ec80742`. The phone's ultrasound runs on the product pages (ours, `?play=element`,
-`?play=element-seek`) are local, with the phone session. The element's next questions, the owner's: measure the product, not
-the lab pages; the hardware DBT view's numbers belong in the release's account.
+**Done since 15:25**: VIEWER-FLOW and its review: viewer.js in data-flow order, merged into `claude/release-v0` (`a8156e2ae`;
+the order trace equal on seven link forms; timed run owed, its command in `docs/client/evidence/opening-order.md` §3).
+ELEMENT-SCROLL-SEARCH: no engine scrolls a `<video>` backwards without a seek per step; forward, a short play then a pause
+decodes each frame once (theory); group size 1 is the cheapest lever, its bytes unmeasured. Next due: API-V0-D3-LEVERS, then
+API-V0-GATHER.
+
+**Measured today on the phone, locally (S23, Chrome 158, the product pages of `claude/us-element-play` `0110af423`,
+`uscine_crc1` 6 runs an arm, `uscine_crc3` 4)**: ours against `?play=element`: first picture 286 against 374 ms; every frame
+shown against 99.8 % (3.5 dropped a minute); a paused step 25 against 98 ms (median); CPU per second of play 705 against 782 ms
+with the phone's codec service counted; memory added 125 against 104 MiB. No run of ours overlapped an element run. The 12-08
+lab cells undercounted the hardware arms: `lab/devices/hwclip.py`'s codec pattern misses the `media.hwcodec` process (owed:
+ELEMENT-CODEC-CPU below). The tools and rows of this run are kept locally with the device kit; moving them into `lab/devices`
+and the numbers into `docs/lines/codecs.md` and `docs/design/view-decision-2026-12.md` is a local session's (the phone is local).
 
 ## Resume 2026-12-09, 02:45 UTC (goal 2, the owner's reading)
 
