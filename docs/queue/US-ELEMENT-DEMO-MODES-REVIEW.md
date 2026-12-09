@@ -4,7 +4,7 @@ state: done
 started: 2026-12-09 03:46 UTC
 heartbeat: 2026-12-09 03:52 UTC
 by: A7ogXt2s
-outputs: findings here; the probe and its rows in docs/queue/US-ELEMENT-DEMO-MODES-REVIEW/ (arms.mjs, arms.json); the codecs line on
+outputs: claude/us-element-play 0110af423 (the codecs line); findings here; the probe and its rows in docs/queue/US-ELEMENT-DEMO-MODES-REVIEW/ (arms.mjs, arms.json); the codecs line on
 claude/us-element-play; no product change (no blocker)
 ## Resume
 Claimed 03:46 (19 min after the row's done; its inputs had not moved since). Read 9538069d3..835ca8337 (element-page.js, viewer.js,
