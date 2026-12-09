@@ -1,0 +1,10 @@
+same: pair, 18 events
+same: dialling, 15 events
+same: exact, 15 events
+same: level, 15 events
+same: fill 0, 19 events
+same: window v0, 18 events
+same: after the connect, 17 events
+killed: mutant boot after the metadata (pair, dialling, exact, level, fill 0, window v0, after the connect)
+killed: mutant pairing after connect (pair, dialling, fill 0, window v0)
+killed: mutant dial after the metadata (dialling)
