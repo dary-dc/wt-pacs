@@ -1,0 +1,20 @@
+HOST-CEILING-FIX, 2026-12-09 04:42 UTC: the two new tests of lab/host/ceiling_test.py (claude/host-ceiling be772bb41)
+run against lab/host/ceiling.py, each mutant applied with sed into a scratch copy, python3 -I -B (no bytecode cache).
+
+unmutated:
+  passes test_steady_window_leaves_out_slow_start_and_the_last_bin
+  passes test_delta_counts_what_rose
+summary bins[0:]          (the review's surviving mutant)
+  FAILS test_steady_window_leaves_out_slow_start_and_the_last_bin
+  passes test_delta_counts_what_rose
+summary bins[0:-1]        (slow start kept)
+  FAILS test_steady_window_leaves_out_slow_start_and_the_last_bin
+  passes test_delta_counts_what_rose
+summary keeps last bin    (bins[skip:])
+  FAILS test_steady_window_leaves_out_slow_start_and_the_last_bin
+  passes test_delta_counts_what_rose
+delta sign flipped        (the review's surviving mutant: before[k] - after[k])
+  passes test_steady_window_leaves_out_slow_start_and_the_last_bin
+  FAILS test_delta_counts_what_rose
+
+The whole file on the unmutated code: 6 of 6 ok (python3 ceiling_test.py).

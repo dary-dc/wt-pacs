@@ -44,6 +44,10 @@ outputs: claude/host-ceiling 3c8274f48 (65104f87d: lab/host/ceiling.py, ceiling.
 * **TCP, measured**: one cubic flow, steady **46.85 down** (39.39-51.07, 8 tests) and **44.65 up** (32.41-49.07).
 * **RTT at rest**: median 113.7 (us-east-1), 142.6-144.4 (southcentralus), 158.4-160.9 ms (westus3 twice); p95 up to 203 ms;
   800 of 800 probes echoed.
+* *Corrected 2026-12-09 04:43 UTC (HOST-CEILING-FIX, from HOST-CEILING-REVIEW's B1): the down bound below is wrong. The
+  host's `SndbufErrors` cover all the loss at 50 offered but only 3-13 % at 100 and 9-28 % at 150; the cap, about 53 Mbit/s,
+  lies outside both kernels each way (provider shaping of either machine or the path, not told apart); the host's queue
+  only adds burst drops below it. The counter is now sourced (Linux v6.12 `udp_send_skb`). The old line is kept:*
 * **Bound**: down, the host's own egress: its `SndbufErrors` rose from 50 Mbit/s on, the runner's `RcvbufErrors` stayed 0,
   no send failed (**derived**; that a full device queue counts there is **theory**). Up, the link: no counter rose, host CPU
   16-22 %. The tool's host CPU: about 9 % idle, 22-27 % sending 50, 54-78 % offered 150 (a Python loop, not the product).
@@ -54,6 +58,6 @@ outputs: claude/host-ceiling 3c8274f48 (65104f87d: lab/host/ceiling.py, ceiling.
   transport's own only where the host shows no send error in the same test.
 * **For the owner, in plain words**: the lab host's connection to the internet carries about 53 megabits a second in each
   direction, steadily, from GitHub's machines on both US coasts, with 114 to 160 ms of round trip. A single ordinary TCP
-  download reaches about 47. What limits the host's sending is the host's own network allowance, not the path. So any
+  download reaches about 47. What limits the host's sending is the host's own network allowance, not the path. *(Corrected 2026-12-09: wrong. The limit is outside the host in both directions; the host drops only a small part of the excess, and tuning its network settings would not raise the ceiling.)* So any
   transport comparison on this host must stay below about 50 Mbit/s; a question that needs more (several sessions at
   speed, a large study's fill at full rate) needs the faster host rented by the hour. No decision is asked of you.
