@@ -1,0 +1,27 @@
+7.0.0-1018-aws
+a profile, a deadline or a command outside the helper's list is refused and changes nothing
+lte-40 delays the product's port by its one-way 19 ms and leaves another port alone
+  4433: 19.2 ms, 5000: 0.0 ms
+a GSO send is split before netem: under 50 % loss, a send of 10 datagrams arrives in part, not all or none
+  datagrams of each send: 5 3 7 5 6 6 7 4 6 3 4 4 5 5 5 3 8 6 6 3
+outage drops the product's ports, UDP 4433 and TCP 443, and leaves another port alone
+clear removes the profile and its deadline
+the deadline removes the profile on its own
+a second apply cancels the first's deadline
+clear leaves a root qdisc that is not the helper's
+the job holds the profile for its time, then removes it, and logs both
+the job's SIGTERM (the runner's timeout) removes the profile at once
+PASS
+killed: 4433 not matched: FAIL: 4433 not delayed: 0.0 / FAIL: 4433 not delayed: 0.0 Terminated 
+killed: 443 not matched: FAIL: 443 opened during the outage / FAIL: 443 opened during the outage Terminated 
+killed: matched by destination port: FAIL: 4433 not delayed: 0.0 / FAIL: 4433 not delayed: 0.0 Terminated 
+killed: no deadline: FAIL: profile left past its deadline / FAIL: profile left past its deadline Terminated 
+killed: clear leaves the deadline running: FAIL: the first apply's deadline removed the second's profile / FAIL: the first apply's deadline removed the second's profile Terminated 
+killed: clear removes any prio root: FAIL: clear removed a foreign root qdisc / FAIL: clear removed a foreign root qdisc Terminated 
+killed: no GSO splitter: FAIL: every send arrived whole or not at all / FAIL: every send arrived whole or not at all Terminated 
+killed: any profile accepted: FAIL: accepted: apply wifi 30 / FAIL: accepted: apply wifi 30 Terminated 
+killed: any deadline accepted: FAIL: accepted: apply lte-40 0 / FAIL: accepted: apply lte-40 0 Terminated 
+killed: lte-40 without its delay: FAIL: netem's arguments: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 /  backlog 0b 0p requeues 0 Terminated 
+killed: the job's end does not clear: FAIL: profile left after the job's end / FAIL: profile left after the job's end Terminated 
+killed: no cleared row: FAIL: no cleared row / FAIL: no cleared row Terminated 
+killed: no removal at the job's end: FAIL: profile left after the job's end / FAIL: profile left after the job's end Terminated 
