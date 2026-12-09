@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-09 08:16 UTC
-heartbeat: 2026-12-09 08:19 UTC
+heartbeat: 2026-12-09 08:21 UTC
 by: dUx8BUJM
 outputs: claude/v0-simplify-server (from claude/release-v0)
 
@@ -8,5 +8,6 @@ outputs: claude/v0-simplify-server (from claude/release-v0)
 
 Done: S2 aacc0f1be (refused flag gone; docs/WIRE.md's log line corrected in place, measured two WARNs against one at the
 parent with curl on loopback), S3 (dev-server.py keeps schema 2 only; test renamed, two mutants fail it), both pushed to
-claude/v0-simplify-server. Next: scripts/gate.sh whole on the tip (worktree ../wt-server), then the line doc
-docs/lines/server.md and done.
+claude/v0-simplify-server; line doc edb069901 (docs/lines/transport.md). Running: the client builds then
+scripts/gate.sh whole on the tip. If stalled: git checkout claude/v0-simplify-server; cargo install wasm-pack --version 0.15.0 --locked;
+bash client/transport/wasm/build.sh && bash client/transport/ts/build.sh && scripts/gate.sh; then state done with the result.
