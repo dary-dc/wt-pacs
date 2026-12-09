@@ -1,4 +1,4 @@
-API-V0-D3-CONFIG-REVIEW mutants, claude/api-v0-d3 at 584924c02, node v22.23.5, one cloud container, run 2026-12-09 ~12:40 UTC
+API-V0-D3-CONFIG-REVIEW mutants, claude/api-v0-d3 at 584924c02, node v22.23.5, one cloud container, run 2026-12-09 ~12:28 UTC
 Runner: mut.sh here (perl edit, then node client/transport/consumer.test.mjs, client/view/view.test.mjs, lab/viewer/levers.test.mjs; file restored)
 The author's, re-run:
 A  configOf's unknown-key throw disabled (if (false))             consumer 1, view 1, levers 0  KILLED (askdepth is refused by name)
