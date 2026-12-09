@@ -1,0 +1,83 @@
+//   NODE_PATH=$(npm root -g) node lab/element/paths/rules.mjs      needs ingest/tools.sh's build and pack-series
+import { execFileSync, spawn } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+const ROOT = process.env.ROOT;
+const BUILD = process.env.INGEST_BUILD ?? path.join(ROOT, "ingest/.build");
+const T = mkdtempSync(path.join(tmpdir(), "element-rules-"));
+const [N, W, H, FPS] = [24, 160, 120, 10];
+let pair = null;
+process.on("exit", () => (pair && process.kill(-pair.pid, "SIGTERM"), rmSync(T, { recursive: true, force: true })));
+let failed = 0;
+const check = (ok, what) => ok || (failed++, console.error(`FAIL ${what}`));
+
+/** A moving ramp, each frame distinct, 8-bit grey. */
+const set = path.join(T, "set");
+mkdirSync(set);
+for (let i = 0; i < N; i++) {
+  const px = Buffer.alloc(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) px[y * W + x] = (x * 2 + y + i * 9) % 256;
+  writeFileSync(path.join(set, `${String(i).padStart(3, "0")}.raw`), px);
+  writeFileSync(path.join(set, `${String(i).padStart(3, "0")}.sha256`), `${createHash("sha256").update(px).digest("hex")}\n`);
+}
+writeFileSync(path.join(set, "metadata.json"), JSON.stringify({ frameCount: N, width: W, height: H, channels: 1, bitsStored: 8, signed: false, min: 0, max: 255, frameTimeMs: 1000 / FPS }));
+const series = path.join(T, "series");
+mkdirSync(series);
+for (const [id, more] of [["ramp", ["--codec", "htj2k"]], ["ramp-e8", ["--lossy", "8", "8", "--grey8", "420", "--exact-series", "ramp"]]]) {
+  execFileSync(process.env.PYTHON ?? "python3", [path.join(ROOT, "lab/av1/tools/ingest_coded.py"), BUILD, set, path.join(T, id), "--jobs", "2", ...more], { stdio: ["ignore", "ignore", "inherit"] });
+  execFileSync(path.join(ROOT, "target/release/pack-series"), ["--metadata", path.join(T, id, "metadata.json"), "--frames", path.join(T, id), "--output", path.join(series, `${id}.sbnd`)], { stdio: "ignore" });
+  execFileSync("cp", [path.join(T, id, "metadata.json"), path.join(series, `${id}.metadata.json`)]);
+}
+pair = spawn("bash", [path.join(ROOT, "scripts/demo-pair.sh"), series, "ramp-e8"], { cwd: ROOT, stdio: ["ignore", "pipe", "inherit"], detached: true });
+await new Promise((resolve, reject) => {
+  let said = "";
+  pair.stdout.on("data", (d) => ((said += d), /demo pair ready/.test(said) && resolve()));
+  pair.once("exit", (c) => reject(new Error(`demo-pair.sh exited ${c}: ${said}`)));
+});
+
+const { chromium } = createRequire(import.meta.url)("playwright");
+
+const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+const out = [];
+for (const link of ["/", "/?play=element", "/?play=element-seek"]) {
+  const tab = await browser.newPage({ viewport: { width: 800, height: 600 } });
+  const errors = [], modules = [];
+  tab.on("pageerror", (e) => errors.push(e.message));
+  tab.on("request", (r) => /element(-page)?\.js/.test(r.url()) && modules.push(r.url().split("/").pop()));
+  await tab.goto(`http://127.0.0.1:8765${link}`);
+  await tab.waitForFunction(() => /AV1/.test(document.getElementById("quality").textContent), null, { timeout: 30000 });
+  await tab.waitForTimeout(500);
+  const st = () => tab.evaluate(() => ({ status: document.getElementById("status").textContent.slice(0, 60), number: document.getElementById("number").textContent,
+    quality: document.getElementById("quality").textContent, cine: document.getElementById("cine").textContent,
+    video: !!document.getElementById("element"), vpaused: document.getElementById("element")?.paused, covered: document.body.classList.contains("covered") }));
+  const row = { link, open: await st() };
+  for (let k = 0; k < 3; k++) { await tab.keyboard.press("ArrowRight"); await tab.waitForTimeout(300); }
+  row.stepped3 = await st();
+  await tab.keyboard.press("ArrowLeft"); await tab.waitForTimeout(300);
+  row.back1 = await st();
+  await tab.keyboard.press(" "); await tab.waitForTimeout(1200);
+  row.playing = await st();
+  await tab.keyboard.press(" "); await tab.waitForTimeout(500);
+  row.stopped = await st();
+  if (link.includes("seek")) {
+    // A media key's play while the clock runs: the video itself played, then the page's pause.
+    await tab.keyboard.press(" "); await tab.waitForTimeout(500);
+    await tab.evaluate(() => document.getElementById("element").play());
+    await tab.waitForTimeout(800);
+    row.mediaPlay = await st();
+    await tab.keyboard.press(" "); await tab.waitForTimeout(800);
+    row.mediaPlayThenPause = await st();
+    await tab.keyboard.press(" "); await tab.waitForTimeout(800);
+    row.secondPress = await st();
+  }
+  row.errors = errors; row.modules = [...new Set(modules)];
+  out.push(row);
+  await tab.close();
+}
+await browser.close();
+console.log(JSON.stringify(out, null, 1));
+process.exit(0);
