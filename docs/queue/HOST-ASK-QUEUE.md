@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-09 09:47 UTC
-heartbeat: 2026-12-09 12:42 UTC
+heartbeat: 2026-12-09 12:51 UTC
 by: hUTtmrWs
 outputs: claude/host-ask-queue b73116006 (from claude/release-v0 5ae01d87e: arms.sh profile=<name>, HOST-LINK-PROFILE-REVIEW M1; rounds.mjs a list of cells), not merged, no PR; merged into claude/net-check at a3c28b4c5
 ## Resume
@@ -10,6 +10,7 @@ outputs: claude/host-ask-queue b73116006 (from claude/release-v0 5ae01d87e: arms
 2026-12-09 11:18 UTC: claude/host-ask-queue merged into claude/net-check (a3c28b4c5; arms_test.py 9 passed; no ask.json change, so no run). Protocol amended (below) before any row. Next: take HOST-LOCK when HOST-IW-REAL frees it; then the pilot (two net-check runs, J1 x2 on each series), then the A/A job and the counted job, form N.
 2026-12-09 11:57 UTC: HOST-LOCK taken (HOST-IW-REAL freed it 11:56). Next: the pilot, two net-check runs of `"cell": "J1", "rounds": 2` on dbts_b1-q8-g8, then dbts_b1 (P deployed, no arms job); rows read with read.sh into docs/queue/HOST-ASK-QUEUE/pilot-*.txt.
 2026-12-09 12:01 UTC: pilot read (series dbts_b1-q8-g8, slot 60 s, 9 blocks; below). Launched lab-host/jobs 20261209-1201-askq-aa and -1201-askq-n (5ae01d87e, no stats) and one net-check run (48 min). Next: when all end (~12:52), read.sh RUN_ID > HOST-ASK-QUEUE/n-rows.txt; copy results/20261209-1201-askq-{aa,n} from origin/lab-host/results; lab/net-client/assign.py <switch log> n-rows.txt per job > aa-placed.jsonl, n-placed.jsonl; analyze.py n-placed.jsonl P R W and aa-placed.jsonl P PP; free HOST-LOCK; verdict by the rule; evidence docs/transport/evidence/host-ask-queue.md on claude/host-ask-queue. If the session ends mid-run: wait for both, then continue from read.sh.
+2026-12-09 12:51 UTC: form N read (net-check run 48297322899, westus2; 243 checks placed in the counted job, 33 in the A/A job; rows, host results, placed checks and analyze.py output in HOST-ASK-QUEUE/). HOST-LOCK freed. Next: the verdict by the rule, evidence docs/transport/evidence/host-ask-queue.md on claude/host-ask-queue, docs/lines/transport.md, the Result.
 
 ## Protocol (written 2026-12-09 09:54 UTC, before any row, by this session)
 
