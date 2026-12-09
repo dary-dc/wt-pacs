@@ -1,0 +1,9 @@
+API-V0-D2-PROBE-REVIEW: three mutants of the reviewer's own on client/view/view.js at deb80c254, run with
+`node client/view/view.test.mjs` (base: view: 14/14 passed).
+
+R1  lab("close") goes to the worker by #call("close"), skipping the page half (#triggers.abort, downloaders' terminate)
+    -> view: 14/14 passed            SURVIVES (no test reads close's page half; none did at 5ae01d87e either)
+R2  "metrics" added to LAB_CALLS (a product call let through the door)
+    -> FAIL the lab door carries the lab's calls only; view: 13/14   killed
+R3  the door drops args (#call(kind))
+    -> FAIL the lab door carries the lab's calls only; view: 13/14   killed

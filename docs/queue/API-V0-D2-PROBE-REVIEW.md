@@ -1,12 +1,14 @@
 state: started
 started: 2026-12-09 13:36 UTC
-heartbeat: 2026-12-09 13:37 UTC
+heartbeat: 2026-12-09 13:38 UTC
 by: m8CRuwFa
 outputs: findings in this file; scratch in docs/queue/API-V0-D2-PROBE-REVIEW/
 ## Resume
-Read so far (claude/api-v0-d2 at deb80c254 against 5ae01d87e): the diff in client/ and lab/; every View caller found (only
-client/viewer/viewer.js makes one; lab/viewer/hooks.js and levers.js hold the moved calls); m1 drafted: client/view/clock.js
-still accepts source "posted" (ticks from the page), dead with tick gone.
-Next: scripts/gate.sh --quick on the tip in a worktree (git worktree add /tmp/claude-0/d2 origin/claude/api-v0-d2 --detach),
-then the per-commit claims (a3907b5fb, 26f976163 comment budget only, 281f35ae1), two mutants of my own on the door.
+Done: the diff read; callers found (only viewer.js makes a View; it calls none of the moved names, before or after); the
+door's callers in lab/viewer/hooks.js (4) and levers.js (1) all moved; surface 22 -> 16 reproduced (constructor and
+`current` counted; 21 -> 15 methods); mutants R1-R3 in API-V0-D2-PROBE-REVIEW/mutants.txt (R1 survives).
+Drafted: m1 clock.js keeps source "posted" (dead with tick gone); m2 close's page half untested (R1, pre-existing).
+Next: the gate needs client/transport/wasm/pkg: rustup target add wasm32-unknown-unknown; cargo install wasm-pack --locked;
+client/transport/wasm/build.sh; then scripts/gate.sh --quick in /tmp/claude-0/d2 (detached at deb80c254) and on a3907b5fb,
+26f976163 (expect the comment budget only), 281f35ae1.
 ## Result
