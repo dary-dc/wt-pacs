@@ -303,7 +303,9 @@ server's log names it, and the deploy's checks (`deploy/README.md`) find a misco
 one host, loopback, the smoke series, one dial per page and wire): a page on `http://127.0.0.1:8799` and one on
 `http://localhost:8799` each dial `127.0.0.1`. By default the first opens on both wires and the second is refused,
 seen by the page as `WebTransportError` source `session`, "Opening handshake failed.", and as a WebSocket close
-with code 1006 and no reason; the server logs one WARN for each. With `--allow-origin http://localhost:8799` the
+with code 1006 and no reason; the server logged one WARN for each. *Corrected 2026-12-09*: since the WebSocket's
+`refused` flag went (V0 simplification S2), a refused WebSocket page logs two, the refusal and the session's end
+(measured, curl on loopback, the smoke series, one dial each at the parent and the child). With `--allow-origin http://localhost:8799` the
 two swap. The parent commit, `972b5fe3b`, opened all four. This shows Chromium sends the `Origin` and `:authority`
 the rule reads; no other browser was run.
 
