@@ -69,7 +69,7 @@ export class View {
     unstarted.promise.catch(() => {});
     const { port1, port2 } = new MessageChannel();
     downloader.postMessage({ kind: "link", port: port1 }, [port1]);
-    startAndDial(downloader, url, certHash, { ...config, fill: undefined, want: firstWant });
+    startAndDial(downloader, url, certHash, { ...config, want: firstWant });
     return { downloader, port: port2, url, certHash, config, sent: firstWant ?? [], unstarted: unstarted.promise };
   }
 

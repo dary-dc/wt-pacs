@@ -72,6 +72,9 @@ the three probe branches start from `claude/release-2026-12-04` and share test f
 `client/README.md` lines on `opts.worker`, a `?tree=` arm booting two workers) are fixed in the same commits;
 `ARCHITECTURE.md` §Messages lists whichever set is taken.
 
+**Taken 2026-12-09 (the owner): P1 and the own-Worker deletion**, merged together on `claude/api-v0-d1` with their reviews'
+minors; `ARCHITECTURE.md` §Messages lists the 10 in and 11 out.
+
 ## 4 · D2, `View`'s surface
 
 **Today** (read): the page calls `View.boot`, `View.dial`, the constructor, `connect`, `connectExact`, `show`, `exact`,

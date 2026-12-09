@@ -67,12 +67,7 @@ export async function protocol({ controller, port, n, onDemand }) {
     }
   };
   await step("askDelivered", async () => (await client.requestFrame(n >> 1)).info.exact);
-  await step("cancelledFill", async () => {
-    client.fill([...Array(n).keys()]);
-    await client.cancel();
-    return "cancelled";
-  });
-  await step("askAfterCancel", async () => (await client.requestFrame(n - 1)).info.exact);
+  await step("askLast", async () => (await client.requestFrame(n - 1)).info.exact);
   return out;
 }
 

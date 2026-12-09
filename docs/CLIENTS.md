@@ -343,8 +343,7 @@ short length and passes; only its pixels would say, and the per-frame hash is wh
 stream cut inside the 4 bytes of the index cannot name a frame and is not reported.
 
 Contract: `aTruncatedFrameIsAFailure` — every implementation and the downloader rig — and
-`aTruncatedFrameIsAFailureNotAFrame` in `dispatch-rig.ts`, which adds the generation the consumer
-sees.
+`aTruncatedFrameIsAFailureNotAFrame` in `dispatch-rig.ts`, which adds what the consumer sees.
 
 ## What a browser can receive
 

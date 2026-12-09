@@ -20,9 +20,6 @@ export class DownloaderClient {
   #resolveReady;
   #rejectReady;
   #started = false;
-  /** The page's copy of the downloader's generation: both step on `cancel`, and messages are ordered. */
-  #gen = 0;
-  #cancels = [];
   #metrics = [];
   #resumedAt = [];
   /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
@@ -30,7 +27,6 @@ export class DownloaderClient {
   #recycledAt = [];
   /** The frames the downloader's cache holds, by index, as it tells them: those an earlier visit left, then each kept or dropped. */
   kept = new Set();
-  #triggers = new AbortController();
   #ending = null;
   /** Per route, frames delivered `exact` true, false and unchecked. docs/adr/exactness-in-production.md */
   #exact = {};
@@ -43,13 +39,9 @@ export class DownloaderClient {
     this.#onFrame = opts.onFrame ?? (() => {});
     this.#onError = opts.onError ?? (() => {});
     this.#heldAcks = Boolean(opts.heldAcks);
-    // The worker's script is a seam: a page may boot it from a bundle or a blob. docs/ARCHITECTURE.md §The session open
-    // Given a port, the downloader is a page's own, linked to the view worker: docs/adr/frame-path.md §3, *Built*.
-    this.#worker = opts.port ?? new Worker(opts.worker ?? new URL("./downloader.js", import.meta.url), { type: "module" });
+    // The downloader is the page's, linked here by a port; the page sees its script fail. docs/adr/frame-path.md §3, *Built*
+    this.#worker = opts.port;
     this.#worker.onmessage = (e) => this.#fromDownloader(e.data);
-    // After `started` this rejects a settled promise, so a worker's later error changes nothing.
-    this.#worker.onerror = (e) => this.#rejectReady(new Error(`the downloader did not start: ${e.message || "its script did not load"}`));
-    this.#watchPage();
     this.#ready = new Promise((resolve, reject) => {
       this.#resolveReady = resolve;
       this.#rejectReady = reject;
@@ -57,16 +49,15 @@ export class DownloaderClient {
   }
 
   /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/adr/frame-path.md §3). */
-  static async connect(url, certHash, opts = {}) {
+  static async connect(url, certHash, opts) {
     refuseUnstartable(opts);
-    const { onFrame, onError, worker, port, heldAcks, dialled, ...config } = opts;
-    const c = new DownloaderClient({ onFrame, onError, worker, port, heldAcks });
+    const { onFrame, onError, port, heldAcks, dialled, ...config } = opts;
+    const c = new DownloaderClient({ onFrame, onError, port, heldAcks });
     try {
       if (!dialled) await startAndDial(c.#worker, url, certHash, config);
       await c.#ready;
     } catch (e) {
       // No client comes back to close, so what it started ends here.
-      c.#triggers.abort();
       c.#end(String(e?.message ?? e));
       throw e;
     }
@@ -86,7 +77,6 @@ export class DownloaderClient {
       return;
     }
     if (m.kind === "frame") return void this.#deliver(m);
-    if (m.kind === "cancelled") return void this.#cancels.shift()?.();
     if (m.kind === "cached") return void this.#cache(m);
     if (m.kind === "kept") return void m.indices.forEach((i) => this.kept.add(i));
     if (m.kind === "uncached") return void this.kept.delete(m.index);
@@ -96,7 +86,8 @@ export class DownloaderClient {
     if (m.kind === "failed") {
       // A failure before `started` is the start itself failing: connect must reject, not hang.
       if (!this.#started) return void this.#rejectReady(new Error(`the downloader failed to start: ${m.reason}`));
-      if (m.gen !== this.#gen) return;
+      // Index -1 after the start is the last decoder lost: each frame it strands is failed by name.
+      if (m.index < 0) return;
       return void this.#failOne(m.index, m.reason, m.lost === true);
     }
     if (m.kind === "closed") return void this.#end(m.reason);
@@ -109,18 +100,15 @@ export class DownloaderClient {
   }
 
   #deliver(m) {
-    // A frame of a cancelled request under the index a new one is using: wrong pixels, right key.
-    if (m.gen !== this.#gen) return;
     const w = this.#waiters.get(m.index);
     const bytes = ArrayBuffer.isView(m.pixels) ? m.pixels : new Uint8Array(m.pixels);
     const frame = {
       frameIndex: m.index,
-      generation: m.gen,
       bytes,
       timing: { askMs: m.stamps?.ask ?? 0, lastChunkMs: m.stamps?.lastByte ?? 0 },
       info: m,
     };
-    const ack = () => this.#worker.postMessage({ kind: "ack", index: m.index, gen: m.gen });
+    const ack = () => this.#worker.postMessage({ kind: "ack", index: m.index });
     if (w || !this.#heldAcks) ack();
     else frame.ack = ack;
     this.#delivered.add(m.index);
@@ -140,7 +128,7 @@ export class DownloaderClient {
   #failOne(index, reason, lost) {
     const w = this.#waiters.get(index);
     // Nobody is waiting on it, so it is a fill frame: the refusal reaches the consumer here or nowhere.
-    if (!w) return void (this.#delivered.has(index) || this.#onError({ frameIndex: index, reason, lost, generation: this.#gen }));
+    if (!w) return void (this.#delivered.has(index) || this.#onError({ frameIndex: index, reason, lost }));
     this.#waiters.delete(index);
     w.reject(Object.assign(new Error(`frame ${index} unavailable: ${reason}`), { lost }));
   }
@@ -170,24 +158,10 @@ export class DownloaderClient {
     return p;
   }
 
-  fill(indices) {
-    for (const i of indices) this.#delivered.delete(i);
-    this.#worker.postMessage({ kind: "fill", indices });
-  }
-
   /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/adr/frame-path.md §3, *Built* */
   want(indices, decodeFirst = indices.length) {
     for (const i of indices) this.#delivered.delete(i);
     this.#worker.postMessage({ kind: "want", indices, decodeFirst });
-  }
-
-  /** Resolves once the downloader has ended the stream and dropped this request's work. */
-  cancel() {
-    this.#gen += 1;
-    this.#rejectAll("AbortError: the fill was cancelled");
-    const done = new Promise((r) => this.#cancels.push(r));
-    this.#worker.postMessage({ kind: "cancel" });
-    return done;
   }
 
   stats() {
@@ -208,7 +182,6 @@ export class DownloaderClient {
 
   close() {
     this.#closedReason ??= "closed by the consumer";
-    this.#triggers.abort();
     this.#worker.postMessage({ kind: "close" });
     this.#ending ??= setTimeout(() => this.#end("closed by the consumer"), CLOSE_DEADLINE_MS);
   }
@@ -218,16 +191,11 @@ export class DownloaderClient {
     clearTimeout(this.#ending);
     (this.#worker.terminate ?? this.#worker.close).call(this.#worker);
     this.#failAll(reason);
-    for (const done of this.#cancels.splice(0)) done();
     for (const answer of this.#metrics.splice(0)) answer(this.#ended());
   }
 
   check() {
     this.#worker.postMessage({ kind: "check" });
-  }
-
-  #watchPage() {
-    watchPage(() => this.check(), this.#triggers.signal);
   }
 }
 
