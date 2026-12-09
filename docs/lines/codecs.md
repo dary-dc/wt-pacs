@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-08 (protocol C pre-registered and reviewed: the element against our path, theory first); 2026-12-07 (the colour cells' decoder per load; today's software path as an arm of cells C and M; protocol B's cells P, F and M built; the exact frame's decision page; the 10-bit limited form's costs re-reviewed); 2026-12-06 (ultrasound's element playback: the direction; its steps; its colour against the exact frame; which engines read the range; HEVC and H.264 beside AV1); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-09 (the device kit's codec-service match takes `media.hwcodec`: the 12-08 cells 5 and M read no hardware decoder CPU); 2026-12-08 (protocol C pre-registered and reviewed: the element against our path, theory first); 2026-12-07 (the colour cells' decoder per load; today's software path as an arm of cells C and M; protocol B's cells P, F and M built; the exact frame's decision page; the 10-bit limited form's costs re-reviewed); 2026-12-06 (ultrasound's element playback: the direction; its steps; its colour against the exact frame; which engines read the range; HEVC and H.264 beside AV1); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -197,6 +197,9 @@ measured, and every result names its fixtures.
 
 ## Owed runs
 
+* **Cells 5 and M with the hardware decoder's CPU read** (2026-12-09): the kit's reader missed `media.hwcodec`, so the 12-08
+  hardware arms are lower bounds (`claude/work-ledger:docs/design/view-decision-2026-12.md`, the correction at its top); fixed
+  on `claude/element-codec-cpu`. Local, the phone: a re-run of both on `uscine_crc1` gives the missing share.
 * **The cost of a reading session** ([`../server/session-cost.md`](../server/session-cost.md), pre-registered
   2026-11-24): server CPU, peak memory and wire bytes a session, arms A, A+C1, B, FIT on CLEAN and CR; its review,
   then SESSION-COST-RUN and -VERDICT (`claude/work-ledger:docs/queue-2026-11-24.md`).
