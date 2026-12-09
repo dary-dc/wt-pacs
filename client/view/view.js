@@ -166,10 +166,7 @@ export class View {
     return this.#playing;
   }
 
-  /**
-   * The lab's and the viewer check's one door, none in the product: `ledger {flip}`, `check {phase, args}` (the module
-   * `lab.check` named), `cine` (each paint since `play`: client/view/clock.js), `repaint`, `close`.
-   */
+  /** The lab's and the viewer check's one door, none in the product: docs/client/evidence/view-lab-door.md. */
   lab(kind, args) {
     if (kind === "close") return this.#close();
     if (!LAB_CALLS.has(kind)) return Promise.reject(new Error(`no lab call ${JSON.stringify(kind)}`));
