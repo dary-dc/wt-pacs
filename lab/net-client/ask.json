@@ -1,1 +1,1 @@
-{"series": "dbts_b1-q8-g8", "decoder": "htj2k", "arms": ["ts", "wasm", "ws"], "rounds": 3, "check": "exact", "block": "exact-4434"}
+{"check": "ceiling", "rounds": 2, "block": "ceiling-1"}
