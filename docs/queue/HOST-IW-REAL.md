@@ -1,12 +1,13 @@
 state: started
 started: 2026-12-09 09:16 UTC
-heartbeat: 2026-12-09 09:22 UTC
+heartbeat: 2026-12-09 09:23 UTC
 by: vLLDV2og
 outputs: (none yet)
 ## Resume
 2026-12-09 09:16 UTC: claimed. Next: read the brief, the procedure, `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and HOST-TOOLS-GATHER's host notes; write the protocol and rule here before any row; take HOST-LOCK before the first job.
 2026-12-09 09:18 UTC: protocol written (below), before any row. Next: merge claude/release-v0 5ae01d87e into claude/net-check (arms-aware rounds, stamp lines, assign.py); a one-check probe of dbts_b1-q8-g8's decoder route; then run U (usb_cine) and run D (dbts_b1-q8-g8), each an arms.sh job plus one net-check run, HOST-LOCK held.
 
+2026-12-09 09:24 UTC: claude/net-check merged with release-v0 (48d832423), two probes run (see the amendment), HOST-LOCK held. Run U launched: job 20261209-0923-iw-real-u + net-check run (usb_cine, cell F, 38 min). Next: when both end (~10:02), read.sh RUN_ID > docs/queue/HOST-IW-REAL/u-rows.txt, copy results/20261209-0923-iw-real-u from origin/lab-host/results, assign.py switch.jsonl u-rows.txt; then run D the same way with series dbts_b1-q8-g8 (job ...-iw-real-d); then the analysis. If the session ends mid-run: wait for both, then continue from read.sh.
 ## Protocol (written 2026-12-09 09:18 UTC, before any row, by this session)
 
 Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and its M1 correction; tightened here, never loosened.
@@ -50,3 +51,7 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and its M1 corre
   "first picture" for run D, a narrowing said here before its rows. Cell F checks no pixels; usb_cine's exactness on this host
   stands on HOST-T7-PUBLISH's 54 of 54. On probe 2, frame 0 shows after the fill's end (the runner's software AV1 decode), so
   run D's first picture may be client-bound; the result says so if B and A tie there for that reason.
+
+## Runs
+
+* Run U: lab-host job `20261209-0923-iw-real-u` (arms.sh at release-v0 5ae01d87e) and net-check run at claude/net-check (usb_cine, F, 38 min), pushed 09:23 UTC. Results expected about 10:00 UTC.
