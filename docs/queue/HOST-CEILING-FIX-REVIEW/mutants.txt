@@ -1,0 +1,15 @@
+HOST-CEILING-FIX-REVIEW, 2026-12-09 05:3x UTC: claude/host-ceiling be772bb41's lab/host/ceiling.py mutated with sed in a
+scratch copy, the two new tests of lab/host/ceiling_test.py run on each (python3 -I -B). Measured.
+
+unmutated                     steady: pass  delta: pass
+bins[0:-1]   (slow start kept)     steady: FAIL  delta: pass
+bins[skip:]  (last bin kept)       steady: FAIL  delta: pass
+bins[0:]     (the review's survivor) steady: FAIL  delta: pass
+bins[skip+1:-1]                    steady: pass  delta: pass   (survives: the synthetic steady bins are uniform)
+bins[skip-1:-1]                    steady: FAIL  delta: pass
+delta flipped (the review's survivor) steady: pass delta: FAIL
+delta after[k] only                steady: pass  delta: FAIL
+delta abs(after-before)            steady: pass  delta: pass   (survives: equal to the code for counters that only rise)
+
+The whole file unmutated: 6 of 6 ok. scripts/comment_budget.sh on ceiling.py and ceiling_test.py: ok.
+scripts/check_links.py on the three changed docs: 0 unresolved.
