@@ -83,8 +83,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
-* **The servers' path rows on the lab host** (2026-12-09, `claude/host-server-stats` from `claude/release-v0`, not merged,
-  review owed): the lab sampler of [`../adr/telemetry-server-pipeline.md`](../adr/telemetry-server-pipeline.md) §Path sampling
+* **The servers' path rows on the lab host** (2026-12-09, `claude/host-server-stats` from `claude/release-v0`, not merged;
+  reviewed 12-09, one flaky test fixed, its re-review owed, `claude/work-ledger:docs/queue/HOST-SERVER-STATS-REVIEW.md`; a
+  measuring job collects no sooner than the 30 s idle timeout after its last client): the lab sampler of [`../adr/telemetry-server-pipeline.md`](../adr/telemetry-server-pipeline.md) §Path sampling
   gains the UDP bytes sent, a wall clock and one closing row a session with its totals; the image workflow pushes a
   `-stats` server image; `lab/host/deploy.sh <commit> stats` runs it and `path-stats.sh` returns the rows
   ([`../design/lab-host.md`](../design/lab-host.md) §5). Answers the server's half of the gap below (RTT, cwnd, loss and sent
