@@ -1,0 +1,8 @@
+{
+ "exit": 0,
+ "started": "2026-12-09T12:07:24Z",
+ "ended": "2026-12-09T12:36:55Z",
+ "commit": "5ae01d87eae7d702ece591850f4d968a2ce2c771",
+ "script": "arms.sh",
+ "timed_out": false
+}

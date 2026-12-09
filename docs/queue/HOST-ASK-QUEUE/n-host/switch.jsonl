@@ -1,0 +1,28 @@
+{"slot": 0, "block": 0, "arm": "P", "flags": [], "start": 1796818056068, "end": 1796818116068}
+{"slot": 1, "block": 0, "arm": "R", "flags": ["--stream-mode", "per-frame-asks-first"], "start": 1796818120981, "end": 1796818180981}
+{"slot": 2, "block": 0, "arm": "W", "flags": ["--send-window-follows-cwnd"], "start": 1796818186169, "end": 1796818246169}
+{"slot": 3, "block": 1, "arm": "W", "flags": ["--send-window-follows-cwnd"], "start": 1796818251368, "end": 1796818311368}
+{"slot": 4, "block": 1, "arm": "R", "flags": ["--stream-mode", "per-frame-asks-first"], "start": 1796818316680, "end": 1796818376680}
+{"slot": 5, "block": 1, "arm": "P", "flags": [], "start": 1796818381974, "end": 1796818441974}
+{"slot": 6, "block": 2, "arm": "R", "flags": ["--stream-mode", "per-frame-asks-first"], "start": 1796818446977, "end": 1796818506978}
+{"slot": 7, "block": 2, "arm": "W", "flags": ["--send-window-follows-cwnd"], "start": 1796818512187, "end": 1796818572187}
+{"slot": 8, "block": 2, "arm": "P", "flags": [], "start": 1796818577484, "end": 1796818637484}
+{"slot": 9, "block": 3, "arm": "P", "flags": [], "start": 1796818642560, "end": 1796818702560}
+{"slot": 10, "block": 3, "arm": "W", "flags": ["--send-window-follows-cwnd"], "start": 1796818707675, "end": 1796818767675}
+{"slot": 11, "block": 3, "arm": "R", "flags": ["--stream-mode", "per-frame-asks-first"], "start": 1796818772983, "end": 1796818832983}
+{"slot": 12, "block": 4, "arm": "W", "flags": ["--send-window-follows-cwnd"], "start": 1796818838165, "end": 1796818898165}
+{"slot": 13, "block": 4, "arm": "P", "flags": [], "start": 1796818903362, "end": 1796818963362}
+{"slot": 14, "block": 4, "arm": "R", "flags": ["--stream-mode", "per-frame-asks-first"], "start": 1796818968477, "end": 1796819028477}
+{"slot": 15, "block": 5, "arm": "R", "flags": ["--stream-mode", "per-frame-asks-first"], "start": 1796819033673, "end": 1796819093673}
+{"slot": 16, "block": 5, "arm": "P", "flags": [], "start": 1796819098882, "end": 1796819158882}
+{"slot": 17, "block": 5, "arm": "W", "flags": ["--send-window-follows-cwnd"], "start": 1796819163893, "end": 1796819223893}
+{"slot": 18, "block": 6, "arm": "P", "flags": [], "start": 1796819229082, "end": 1796819289082}
+{"slot": 19, "block": 6, "arm": "R", "flags": ["--stream-mode", "per-frame-asks-first"], "start": 1796819294076, "end": 1796819354076}
+{"slot": 20, "block": 6, "arm": "W", "flags": ["--send-window-follows-cwnd"], "start": 1796819359381, "end": 1796819419381}
+{"slot": 21, "block": 7, "arm": "W", "flags": ["--send-window-follows-cwnd"], "start": 1796819424664, "end": 1796819484664}
+{"slot": 22, "block": 7, "arm": "R", "flags": ["--stream-mode", "per-frame-asks-first"], "start": 1796819489672, "end": 1796819549673}
+{"slot": 23, "block": 7, "arm": "P", "flags": [], "start": 1796819554870, "end": 1796819614870}
+{"slot": 24, "block": 8, "arm": "R", "flags": ["--stream-mode", "per-frame-asks-first"], "start": 1796819619885, "end": 1796819679886}
+{"slot": 25, "block": 8, "arm": "W", "flags": ["--send-window-follows-cwnd"], "start": 1796819685076, "end": 1796819745076}
+{"slot": 26, "block": 8, "arm": "P", "flags": [], "start": 1796819749982, "end": 1796819809982}
+{"restored": 1796819815272}

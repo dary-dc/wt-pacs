@@ -1,0 +1,11 @@
+# net-check run 48296697203, 2026-12-09T11:57:53Z, claude/net-check d7c2af09d, success
+job 148277896767
+region=westus cloud=Azure image=20261129.29.1
+udp53=ok
+kernel=7.0.0-1020-azure cc=cubic rmem_max=1048576 wmem_max=4194304
+tcp_connect_ms=173.6 173.3 173.4 172.3 172.7
+round=0 arm=ts stamp t0=1796817536823 t1=1796817542895 rcvbuf_errors=0 0 exit=0
+round=0 arm=ts jump {"cell":"J1","firstShownMs":3670,"to":49,"jumpMs":674,"fillMs":4069}
+round=1 arm=ts stamp t0=1796817542897 t1=1796817549051 rcvbuf_errors=0 0 exit=0
+round=1 arm=ts jump {"cell":"J1","firstShownMs":3904,"to":49,"jumpMs":710,"fillMs":4401}
+net-check: 0 of 2 checks failed
