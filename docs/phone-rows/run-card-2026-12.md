@@ -31,6 +31,7 @@ unchanged: sitting 1 runs them at the commits the table gave before this complet
 | 2 (12-08, evening) | **5** on `uscine_crc1` with the software arm; **P, F, M**; **2 at G 8**; **GPU** (WebGPU); C3 if it fits | about 2 h 30 min to 2 h 50 min (*derived*, below) | done 12-08 21:27 but C3 (`docs/queue/PHONE-ROUND-SITTING-2.md`: `_android` needs a Chrome flag); no cell to repeat |
 | 3 | 5 on `uscine_crc2` and `uscine_crc3`; C1–C3 (C3 if sitting 2 did not reach it) | about 1 h 20 min (*derived*: 60 min and two rests; *was* 2 h with C1–C3) | laid out for 12-08 night (§Sitting 3, below); C1–C3 left out, the flag stays off |
 | 4 | 7; 8; 9–10; 11; 12, the sliding arm, right after 11 | about 3 h 15 min (*derived*: 40 + 30–60 + 20 + 35–50 + 8 min and four rests) | not scheduled |
+| cellular | T, D, J (the mobile round); H1, H2; migration; then O, O-press, L, I, H3 as time and data allow | about 2 h 50 min for T to migration, 2 h 40 min more for the rest (*derived*, upper bounds) | laid out 2026-12-09 (§The cellular sitting); needs the host's level series first (its step a) |
 
 **Sitting 2, in order** (the owner's order, Amendment 27: what decides the ultrasound view first, then the DBT view at G 8, then
 what fits). Each line's time is its cell's own, as the table below labels it; the sum is *derived*.
@@ -130,12 +131,149 @@ and 9–10 share 8765 the same way.
 C1–C3 and 7–11 (about 3 h 45 min; *was* "cells 7–11 (about 2 h 30 min)", before the colour cells and W 63). Cells 7, 8 and 11 bind
 the same UDP ports: one at a time, never at once.
 
+## The cellular sitting
+
+*Added 2026-12-09 by PHONE-HOST-CELLS, before any of its rows.* The cells that need a host on the internet and the phone's own
+mobile network, in the order of what each decides per phone minute: goal 1's transport items T6 (the carrier) and T11 (the
+delivery) first, then the handovers and migration, then the rest of survival as time and data allow. **The phone**: the same
+Galaxy S23, its SIM with data, on USB (the pages come over `adb reverse`, so a radio switched off cuts the sessions, never the
+page). **The host**: the owner's lab host, named only as `$HOST`; nothing about it is written in this repository. **The link**:
+the phone's mobile network and the home Wi-Fi, as the phone finds them. Data only, as sittings 1 to 3: no decision. Nothing is
+claimed past this phone, this host, this carrier at this place.
+
+**The kit runs from `claude/phone-host-cells`** (`5c98c4978`): `claude/release-v0` `4c07d34da` with `claude/device-round-mobile`
+merged, so the phone runs the V0 client (*was*, in each cell's own document: the kit's branch, whose client is the release of
+12-03; the loopback of 12-06 copied the kit over the 12-07 release by hand). The merge changes no file of `client/` or `server/`.
+Checked here, *measured* on loopback only (`docs/phone-rows/raw/survival-loopback-2026-12-09/` on that branch; one run a cell,
+headless Chrome 158, a synthetic 82 MB series, the kit's 8 Mbit/s relay): H1 noticed at 3 055 ms, 0 withheld, the fill completed;
+O at 60 s **0 withheld, the fill completed**, where the 12-07 client withheld 40 frames. So survival's prediction for O
+(`survival-device.md`: "every frame not yet arrived is withheld") is the earlier client's; on V0 its rule (any frame withheld is
+a defect) tests `c4737b49c` (a view frame lost with the connection is wanted again, never withheld). Not checked here: the mobile
+round's dry run (`release_round.sh dry mobile` needs the demo series, which this cloud has not), so **step b's first pair is its
+check**; if it fails at the page, run b from `$R/wt-device-round-mobile` (the 12-03 client) and name it in the rows.
+The migration cell runs from `claude/migration-official` `265ba3a7b`, its own page and client, as its §5 registers it.
+
+| step | what | phone state | time | cellular data |
+| --- | --- | --- | --- | --- |
+| a | the host and the laptop made ready (below); the phone rests | — | ~20 min (*derived*; the owner's SSH) | — |
+| b | the mobile round, cells **T** then **D** (`round-3-mobile.md`): 6 pairs each, the warm-up | Wi-Fi off, data on, charging, unlocked, still | ≤ 32 min (*derived*: 30 opens and 2 warm-ups, "one open is about a minute at most", *stated* by the round) | ≤ 1.75 GB (*stated* a pair: T 46 MB, D 238 MB, warm-up 46 MB) |
+| | rest, ≤ 33 °C | | 10 min | |
+| c | the mobile round, cell **J**: 6 pairs | same | ≤ 13 min (*derived*, the same) | ≤ 0.35 GB (*stated* 51 MB a pair, a second warm-up) |
+| | rest, Wi-Fi back on | | 10 min | |
+| d | survival **H1** (Wi-Fi to cellular, 5 runs) and **H2** (cellular to Wi-Fi, 5 runs) (`survival-device.md`) | charging; the driver sets the radios a run | ≤ 40 min (*derived* from the driver: a run ends by 120 s after its action, plus the open; not stated) | ≤ 1.07 GB (*stated* ~107 MB a run) |
+| | rest | | 10 min | |
+| e | **migration** (`claude/migration-official:docs/transport/evidence/connection-migration.md` §5): 8 rounds, Wi-Fi off at 8 s, on at 20 s | charging, Wi-Fi on, data on | ~12 min (*stated* §5) and ~10 min to start the host's server | ≤ 0.13 GB (*derived*: `usb_cine`'s 16.8 MB decoded bounds its coded bytes, × 8 rounds; only what follows each switch to cellular) |
+| | rest | | 10 min | |
+| f | as time and data allow, each whole: **O** (6 runs), **O-press** (6), **L** (6), **I** (9), **H3** (3) | charging | ~30, ~32, ~30, ~46, ~12 min (*derived*: the runs' outages or locks, 120 s after each, ~1 min an open) | ≤ 0.68 GB for O, O-press, L, I (*stated* "under 25 MB a run") and ≤ 0.32 GB for H3 (*stated* ~107 MB a run) |
+
+Steps b to e: about 2 h 50 min with the rests (*derived*, from upper bounds); f about 2 h 40 min more. Data, b to f whole: at most
+about 4.3 GB (*derived*, the sum of the cells' own figures, each an upper bound: a whole fill an open, where the page's window
+stops a DBT fill at 15 or 16 of 50 frames); the owner's word of 12-08 22:20 (the cells' full ~4 GB is fine) needs no cut. If the clock
+runs out, a step is left whole to a later sitting, never cut inside a cell, f first. **Left out**: survival **S** and **W** (the
+brief), and **L-doze** (not in this sitting's list; it forces Doze, a battery state, and waits for a later card).
+
+**No runner job against the host during the sitting.** A job the runner takes redeploys or loads the host mid-cell. From step a to
+the end line: no row posts to `lab-host/jobs`; the sitting's status file writes the start and the end, and the two heads
+printed below must match, or the rows between them are named suspect.
+
+**Step a: the host** (the owner's SSH, or a local session's, with the lab host's private notes; `HOST` is the lab host's name
+here, **not** the laptop's Wi-Fi address that `$R/env` sets for cells 7 to 12):
+
+```bash
+. $R/env; read -rp "the lab host's name: " HOST; export HOST                        # from the private notes, never a file here
+git ls-remote https://github.com/dary-dc/wt-pacs.git refs/heads/lab-host/jobs      # the jobs' head, printed again at the end
+# The level series: both kit drivers mirror dbts_b1-q8-g8, dbts_b1 and dbts_b1-level from the host and refuse without the third;
+# the host serves dbts_b1-q8-g8, dbts_b1 and usb_cine (HOST-FIRST-RUN's health job). The three must come from one set:
+ssh "$HOST" 'sha256sum /srv/wt-pacs/studies/dbts_b1.sbnd'; sha256sum "$SERIES/dbts_b1.sbnd"   # the same hash, else copy all three
+scp "$SERIES"/dbts_b1-level.sbnd "$SERIES"/dbts_b1-level.metadata.json "$HOST":/tmp/
+ssh -t "$HOST" 'sudo install -m 0644 /tmp/dbts_b1-level.sbnd /tmp/dbts_b1-level.metadata.json /srv/wt-pacs/studies/ &&
+  cd /var/lib/wt-pacs-lab/src && sudo -u labrun docker compose -p wt-pacs -f deploy/compose.yml -f deploy/compose.host.yml restart server web'
+curl -fsS -o /dev/null "https://$HOST/series/dbts_b1-level/metadata" &&
+  curl -fsS -o /dev/null "https://$HOST/wt/dbts_b1-level/dev-transport.json" && echo "level: served"   # what the drivers fetch
+```
+
+The restart is the host's own (the server re-reads its studies at start, `deploy/README.md` §Several series), not a runner job.
+The host stays in its host mode (one server on UDP and TCP 4433 for every series; the WebSocket on the server's own TCP 4433, not
+nginx's 443): T measures that WebSocket. If a later deploy moves the transport's ports (UDP-PORT-REACH), the kit follows the
+host's transport files, which each run keeps in its `series/`.
+
+**Step a: the laptop** (the kit's tree and the migration server, built once):
+
+```bash
+( set -euo pipefail; cd "$R/main" && git fetch origin claude/phone-host-cells claude/migration-official
+[ -d "$R/wt-phone-host-cells" ] || git worktree add "$R/wt-phone-host-cells" 5c98c4978
+[ -d "$R/wt-migration-official" ] || git worktree add "$R/wt-migration-official" 265ba3a7b
+# series-server with its path rows, in the pinned rust bookworm image (deploy/Containerfile.prebuilt: that image's glibc;
+# the host's Ubuntu 24.04 carries a newer one, theory), then onto the host:
+podman run --rm -v "$R/wt-migration-official:/src:z" -w /src \
+  docker.io/library/rust:1.97-bookworm@sha256:0e2bcaef56d041a486784e54104a81aebe0da44bd03019bd70bc0401e42e4a97 \
+  cargo build --release -p series-server --features telemetry
+scp "$R/wt-migration-official/target/release/series-server" "$HOST":/tmp/series-server-telemetry
+echo "{\"wt_url\": \"https://$HOST:4434/\"}" > "$R/wt-migration-official/client/dev-transport.json"   # no cert_sha256: a CA's certificate
+)
+```
+
+Each command below runs in the round's shell or, for a tool the laptop lacks, through `$R/in.sh` as the other cells do
+(`adb` is `~/opt/platform-tools/adb`, `handover.py`'s default); `release_round.sh` asks for Enter once, so give it a terminal.
+
+**Step b, c** (in `$R/wt-phone-host-cells`; the phone's Wi-Fi off, data on; the driver refuses with Wi-Fi on, prints each cell's
+pairs and data before the first open, and goes on from the last whole pair when run again):
+
+```bash
+cd "$R/wt-phone-host-cells" && adb shell svc wifi disable && adb shell svc data enable
+lab/devices/release_round.sh mobile "$HOST" --cells T,D --gb 2      # b: T 6 pairs, D 6 (the --gb counts the whole OUT)
+lab/devices/release_round.sh mobile "$HOST" --cells J --gb 2.4      # c: J 6 pairs, after the rest
+lab/devices/release_round.sh read                                    # the rows stripped and read
+```
+
+**Step d, f** (in `$R/wt-phone-host-cells`; survival's step 0 first, `survival-device.md` §Run it, which checks each `adb` command
+answers on this phone). **L and I unlock the phone by `keyevent 82`**, which passes no PIN: for L, either the owner unlocks at each
+`unlock` (six), or the secure lock is set to none for the step and put back after (the owner's choice, written in the
+settings-before file):
+
+```bash
+python3 lab/devices/survival.py phone "$ROWS/survival" --dial "$HOST" --cells H1,H2           # d
+python3 lab/devices/survival.py phone "$ROWS/survival" --dial "$HOST" --cells O,O-press,L,I,H3 # f; the same command goes on
+```
+
+**Step e** (two terminals; the host's server is a process on the host for the step's length, on UDP 4434, which the host-mode
+deploy leaves free and the firewall opens):
+
+```bash
+# terminal 1, the host:
+ssh -t "$HOST" 'cd /tmp && sudo WTPACS_PATH_TELEMETRY=1 WTPACS_PATH_TELEMETRY_MS=200 WTPACS_PATH_TELEMETRY_PATH=/tmp/path.jsonl \
+  ./series-server-telemetry --port 4434 --series /srv/wt-pacs/studies/usb_cine.sbnd \
+  --cert-pem /etc/wt-pacs/tls/cert.pem --key-pem /etc/wt-pacs/tls/key.pem'           # Ctrl-C after the summary
+# terminal 2, the laptop, the phone on Wi-Fi with data on:
+cd "$R/wt-migration-official" && mkdir -p "$ROWS/migration" && adb shell svc wifi enable && adb shell svc data enable
+python3 server/dev-server.py --port 8792 & adb reverse tcp:8792 tcp:8792
+adb shell date +%s%3N; ssh "$HOST" date +%s%3N                                        # within 2 s, else the moves are not trusted
+python3 lab/session-survival/handover.py run --base http://localhost:8792 \
+  --out "$ROWS/migration/handover.jsonl" --rounds 8 --fill 64 --pace 937             # usb_cine's 64 frames over a minute
+scp "$HOST":/tmp/path.jsonl "$ROWS/migration/" && python3 lab/session-survival/handover.py summary "$ROWS/migration/handover.jsonl" "$ROWS/migration/path.jsonl"
+kill %1
+```
+
+**The end**: `git ls-remote … refs/heads/lab-host/jobs` again (the same head as at the start); `ssh "$HOST" 'rm -f
+/tmp/series-server-telemetry /tmp/path.jsonl /tmp/dbts_b1-level.*'`; the phone's Wi-Fi, data, lock and screen put back from the
+settings-before file. The rows go to `docs/phone-rows/raw/<date>/sitting-<n>/` with every host name, address and operator
+stripped (the drivers strip theirs; `handover.py`'s rows and `path.jsonl` hold addresses: **strip `remote` to a per-round label
+before committing**, or keep only the summary's lines).
+
+**What each step decides**, by its own document's rule: b, whether the WebSocket is behind WebTransport on a mobile network (T6:
+`round-3-mobile.md` §The rule, a WebSocket *lower* on the fill the first sign against the tie) and whether a delivery other than
+the view fills sooner there (T11); c, whether a press during the fill needs its own lane; d, whether `stallMs` 3 s suits this phone
+(H1 noticed within 3.5 s in every run) and what H2 does; e, whether Chrome on this phone moves a WebTransport session or re-dials
+it (theory: it re-dials); f, whether the V0 client keeps every frame through an outage (O, O-press: a withheld frame or a pressed
+slice not lossless 90 s after the link is back is a V0 defect), the lock (L), the idle radio (I) and four handovers (H3).
+
 ## Not in this round, and why
 
-* **Connection migration** (`claude/migration-official` `265ba3a7b`, `docs/transport/evidence/connection-migration.md` §5,
-  8 rounds, ~12 min): its session must reach the server over mobile data once Wi-Fi goes off, so the server needs a public
-  UDP port: **a host**, the owner's question. Its dry run is green (rebind then cut reads `moved` then `died`).
-* **The survival cells** (`claude/device-round-mobile`, `docs/phone-rows/survival-device.md`): a host, a SIM with data.
+* **Connection migration** and **the survival cells** have a host and a SIM with data since 12-08: they are §The cellular
+  sitting's (*amended 2026-12-09*). *Was*: "Connection migration (`claude/migration-official` `265ba3a7b`,
+  `docs/transport/evidence/connection-migration.md` §5, 8 rounds, ~12 min): its session must reach the server over mobile data
+  once Wi-Fi goes off, so the server needs a public UDP port: **a host**, the owner's question. [...] The survival cells
+  (`claude/device-round-mobile`, `docs/phone-rows/survival-device.md`): a host, a SIM with data."
 * **The decoded store** (`cache-options.md` §8.6, `claude/cache-cold-read`): its arms D1, D3, DW and M are built
   (`lab/decoded-store/`, `59da683ad`), but its cloud run stopped at round 1 on 12-07 18:45 and its review has not run
   (DECODED-STORE-ARMS is `started`, DECODED-STORE-ARMS-REVIEW not begun), and as registered it is about 28 h of the phone, 144
