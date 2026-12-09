@@ -41,30 +41,34 @@ document.getElementById("list").href = withExtras("/", q);
 const builds = { dav1d: built("dav1d"), openjph: built("openjph") };
 for (const b of Object.values(builds)) b.catch(() => {});
 
-const lab = await Promise.all([globalThis.viewerLab, globalThis.viewerTransport])
-  .then(([levers, transport]) => ({ ...levers, pinned: Boolean(levers.transport), transport }), (e) => ({ refused: e.message }));
-// The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
-if (!lab.refused && q.has("view") && q.get("view") !== "worker") lab.refused = `refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`;
+/** Shows why the page does not open, tells a lab harness, and stops the page. */
+function refuse(why, hooks) {
+  statusEl.textContent = `error: ${why}`;
+  hooks?.report({ error: why });
+  throw new Error(why);
+}
 /** `?window=v0`: frames past the memory window fetched ahead and kept coded, not decoded. docs/client/evidence/ask-model.md §12 */
 const keepAhead = q.get("window") === "v0";
-if (!lab.refused && keepAhead && q.get("fill") === "0") lab.refused = "refused: window v0 needs the fill";
-/** A dialling link's series, dialled before its metadata lands; null for any other link, or where the lab pins the transport. */
-let dial = null;
-try {
-  if (!lab.refused && lab.transport.wt_url === undefined) dial = dialOf(q, q.get("series"), location.hostname);
-} catch (e) {
-  lab.refused = e.message;
+/** The link's dial, null for a link that does not dial or where the lab pins the transport; throws the first of the page's own refusals. */
+function dialChecked(transport) {
+  // The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
+  if (q.has("view") && q.get("view") !== "worker") throw new Error(`refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`);
+  if (keepAhead && q.get("fill") === "0") throw new Error("refused: window v0 needs the fill");
+  return transport.wt_url === undefined ? dialOf(q, q.get("series"), location.hostname) : null;
 }
+// head.js's refusals (the series' name, a lab parameter, the client) come first, then the page's own.
+const [levers, headTransport] = await Promise.all([globalThis.viewerLab, globalThis.viewerTransport]).catch((e) => refuse(e.message));
 /** The viewer check's and a lab harness's: none in the product. lab/viewer/hooks.js */
-const hooks = lab.hooks;
-if (lab.refused) {
-  statusEl.textContent = `error: ${lab.refused}`;
-  hooks?.report({ error: lab.refused });
-  throw new Error(lab.refused);
+const hooks = levers.hooks;
+let dial;
+try {
+  dial = dialChecked(headTransport);
+} catch (e) {
+  refuse(e.message, hooks);
 }
 const booted = View.boot();
 const fillMode = q.get("fill") !== "0";
-const options = lab.opts;
+const options = levers.opts;
 /** Epoch ms of the page's start, for the lab's ledger: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
 const boot = {};
 let issuedAt = 0;
@@ -74,9 +78,7 @@ boot.metadata = now();
 const delivery = dialled?.refused ? dialled : await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message }));
 if (delivery.refused) {
   dialled?.downloader?.terminate();
-  statusEl.textContent = `error: ${delivery.refused}`;
-  hooks?.report({ error: delivery.refused });
-  throw new Error(delivery.refused);
+  refuse(delivery.refused, hooks);
 }
 const meta = delivery.meta;
 /** Under a level series, its level pictures' decode: client/README.md §Deliveries. */
@@ -84,7 +86,7 @@ const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.
 
 /** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
 async function delivered(name, fellBack) {
-  if (dial) checkDial(dial, served, await globalThis.viewerTransportFile, lab.transport.client);
+  if (dial) checkDial(dial, served, await globalThis.viewerTransportFile, headTransport.client);
   const at = deliveryOf(served, name);
   if (!at) return { name, meta: served, transportFile: globalThis.viewerSeries.transport };
   const [m, transport] = await Promise.all([at.metadata, at.transport].map((u) => fetch(u).then((r) => {
@@ -120,7 +122,7 @@ const pairing = (async () => {
 pairing.catch(() => {});
 // From the start, whatever the check later says, so the phone's bar never changes shape after the first picture.
 document.body.classList.toggle("paired", meta.lossy !== undefined);
-const transport = delivery.transport ? { ...delivery.transport, client: lab.transport.client, module: lab.transport.module } : lab.transport;
+const transport = delivery.transport ? { ...delivery.transport, client: headTransport.client, module: headTransport.module } : headTransport;
 
 hooks?.arm(() => ({ received: progress.have, errors }));
 let progress = { have: 0, total: n, seen: { exact: 0, inexact: 0, unchecked: 0, routes: {} }, fillMs: null };
@@ -183,7 +185,7 @@ function unshown(quality, mark = { className: "", text: "" }) {
 const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 });
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
+view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check } });
 
 /** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
 function showQuality({ quality, about }) {
@@ -224,9 +226,9 @@ async function startOf(m, url, file, levels) {
   // By entry: a level series' level pictures have none, its wholes their frame's.
   const digests = m.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...m.digests.frames] : m.digests.frames;
   return {
-    transport: lab.transport.module,
+    transport: headTransport.module,
     // The file follows a restarted server; a pair the lab named stays pinned. Absolute: the downloader would resolve it against its own script.
-    transportFile: lab.pinned ? undefined : new URL(file, location).href,
+    transportFile: levers.transport ? undefined : new URL(file, location).href,
     digests,
     ...(m.lossy?.g > 1 && { groupLength: m.lossy.g, frameCount: n }),
     ...(levels && { levels }),
@@ -241,7 +243,7 @@ async function startOf(m, url, file, levels) {
 /** The downloader started and dialled on the link's fields alone, its own host's certificate trusted, before the view exists. */
 async function dialEarly({ url, meta: m }) {
   const opts = await startOf(m, url, globalThis.viewerSeries.transport);
-  await lab.started?.();
+  await levers.started?.();
   issuedAt = boot.connect = now();
   return View.dial(url, "", opts);
 }
@@ -250,7 +252,7 @@ try {
   else {
     const opts = { ...(await startOf(meta, transport.wt_url, delivery.transportFile, levels)), wsUrl: transport.ws_url };
     // A lab harness slows the CPU from here: lab/viewer/levers.js.
-    await lab.started?.();
+    await levers.started?.();
     issuedAt = boot.connect = now();
     await view.connect(transport.wt_url, transport.cert_sha256, opts, issuedAt);
   }
