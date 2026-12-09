@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-09 09:16 UTC
-heartbeat: 2026-12-09 10:04 UTC
+heartbeat: 2026-12-09 10:14 UTC
 by: vLLDV2og
 outputs: claude/net-check 48d832423 (release-v0 merged), fd982e6fe (jump.mjs fix); lab-host/jobs 20261209-0923-iw-real-u, -1004-iw-real-d; rows in docs/queue/HOST-IW-REAL/
 ## Resume
