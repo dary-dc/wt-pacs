@@ -224,7 +224,7 @@ sequenceDiagram
 
 Every step goes through the want: `Controller.show` → `store.want` → `downloader.js` `setWant` → `serveWant`. The
 downloader's `ask` command, the page view's direct ask, is reached in the product only by the exact series' client
-(§The exact frame on request); `fill` and `cancel` only by `lab/viewer/check-view.js` and tests. **The server has no
+(§The exact frame on request); `fill` and `cancel` are deleted (§Messages). **The server has no
 notion of groups**: it serves exactly the frame asked (`planner.rs`). The group is the client's: `wholeGroups` asks every frame of a
 group the jump touches, from its keyframe, or from the group's first frame a decoder already takes on (since PR 453),
 so at G > 1 a mid-group frame costs up to G decodes. `End` mid-group painted in 170–305 ms on `dbts_a1` and `dbts_c1`
@@ -475,39 +475,37 @@ boundary is the API, and `stats()` is async because it cannot be truthful and sy
 
 ## Messages
 
-Every message both ways, from the code at `abc59e2c7` (`downloader.js` `command` and `toConsumer`, `consumer.js`,
-`decoder.js`, `view.js`, `view-worker.js`); *who sends it in the product* names the sender, or says the product sends
-none. Corrected 2026-12-06: this table listed 7 + 4 messages; the code has 12 + 12, and the decoder's frame beside them.
+Every message both ways, from the code at `claude/api-v0-d1` (`downloader.js` `command` and `toConsumer`, `consumer.js`,
+`decoder.js`, `view.js`, `view-worker.js`); *who sends it in the product* names the sender. Corrected 2026-12-09: `fill`,
+`cancel`, their `cancelled` reply and the generation every message carried are deleted (`docs/design/api-v0.md` §3, D1),
+leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 
 | to the downloader | fields | who sends it in the product |
 | --- | --- | --- |
-| `link` | a `MessagePort`: the consumer's messages come on it from now on, and its replies go back on it | the page (`View` `#link`), port 1 to the downloader, port 2 to the view worker |
-| `start` | config, and optionally `fill`: the first fill's frame indices, or `want` and `decodeFirst`: the first want's | the page for the view's series (the first want riding it); the view worker's client for the exact series |
+| `link` | a `MessagePort`: the consumer's messages come on it from now on, and its replies go back on it | the page (`View.dial`, `View.connectExact`), port 1 to the downloader, port 2 to the view worker |
+| `start` | config, and optionally `want` and `decodeFirst`: the first want's | the page for the view's series (`View.dial`, the first want riding it); the view worker's client for the exact series |
 | `dial` | url, cert hash | the same |
 | `want` | frame indices in the order wanted, `decodeFirst`; replaces the last want | the view's store (`FrameStore.want`, `link`) |
 | `ask` | one frame index | the controller, to the exact series' downloader only (`#fetchExact`) |
-| `ack` | index, generation: the record is forgotten | the view worker's client, once the store holds the frame (`heldAcks`), or at once |
+| `ack` | index: the record is forgotten | the view worker's client, once the store holds the frame (`heldAcks`), or at once |
 | `check` | — : look at the session now | the view worker's client, on the page's `pageshow`, `freeze`, `resume` and visible `visibilitychange` |
 | `metrics` | — | the view worker's client, for `?metrics=1` and the visit report |
 | `undelivered` | the decoder's id: a frame from it could not be read | the view worker's client, on the pixel port's `messageerror` |
-| `fill` | frame indices | none: `lab/viewer/check-view.js` and tests |
-| `cancel` | — | none: the lab and tests |
 | `close` | — | the view worker's client, on `View.close` |
 
 | to the consumer | fields | when |
 | --- | --- | --- |
 | `started` | — | the first dial is done: `connect` resolves |
 | `pixel-port` | a `MessagePort`, the decoder's id | each decoder spawned: its frames come on that port |
-| `frame` (from a decoder, on its pixel port) | index, generation, pixels (an `ArrayBuffer`, transferred), width, height, bits, components, signed, min, max, byte count, route, refusal, exact, reason, mismatchOn, wire bytes, stamps | each frame decoded |
-| `frame` (from the downloader) | index, generation, the coded bytes as `pixels`, wire bytes, stamps, `decoded: false` | only under `decode: false`, a lab's |
-| `failed` | index (−1: the start or the series), generation, reason, `lost` | a frame refused, failed, or lost with the session |
+| `frame` (from a decoder, on its pixel port) | index, pixels (an `ArrayBuffer`, transferred), width, height, bits, components, signed, min, max, byte count, route, refusal, exact, reason, mismatchOn, wire bytes, stamps | each frame decoded |
+| `frame` (from the downloader) | index, the coded bytes as `pixels`, wire bytes, stamps, `decoded: false` | only under `decode: false`, a lab's |
+| `failed` | index (−1: the start or the series), reason, `lost` | a frame refused, failed, or lost with the session |
 | `kept` | the indices the cache holds | once the cache is open, before the first want |
 | `cached` | index, `ahead`, `kept`, `waitingPeak` | each frame written to the cache |
 | `uncached` | index | a kept frame whose read or decode failed: it goes to the wire |
 | `metrics` | the session's counters (`link`), `arrivals` | the answer to `metrics` |
 | `resumed` | — | a re-dial after a lost session succeeded |
 | `recycled` | — | a session swapped for its replacement before a byte budget |
-| `cancelled` | generation | the answer to `cancel` |
 | `closed` | reason | the answer to `close` |
 
 Between the page and the view worker (`view.js`, `view-worker.js` `INTENTS` and `CALLS`): **intents**, posted and
@@ -523,8 +521,8 @@ declared, beside the decoded byte count; a consumer reporting traffic quotes tha
 (`client/README.md` §What a frame reports).
 
 **A frame's identity is its index.** A downloader serves one request for its life: the view's wants go to
-one and the exact frame's asks to another, and neither is cancelled. *Corrected in place 2026-12-06, on a
-branch not merged:* `fill` and `cancel` had no caller in the product, and with `cancel` went the generation
+one and the exact frame's asks to another, and neither is cancelled. *Corrected in place 2026-12-06, merged
+2026-12-09:* `fill` and `cancel` had no caller in the product, and with `cancel` went the generation
 it stepped, which every record, decode, decoder reply and delivery carried so that a frame decoded for a
 cancelled request never reached the consumer under the new one's index. The generation had also dropped
 the downloader's index −1 failure after the start (the last decoder lost), which carried none; the consumer
@@ -615,7 +613,7 @@ the new session now ends that stream once it opens. And `close()` during a re-di
 adopt the new session and ask the owed work on it: a dial that opens after `close` is closed, and
 `resume()` stops. The ask and fill handlers' generation check after `await live()` was already
 right. Each is reproduced by a dispatch clause that failed before the fix. *Corrected 2026-12-06:* the first, and
-its clause, went with `cancel`.
+its clause, went with `cancel`; *2026-12-09:* the generation check too, with the generation (§Messages).
 
 **A frame lost silently in Firefox, fixed 2026-10-11 (queue row FFPORTGC).** Firefox keeps a message that carries a
 `SharedArrayBuffer` in a process-wide table under the sending port's uuid, a transferred port keeps that uuid, and when
