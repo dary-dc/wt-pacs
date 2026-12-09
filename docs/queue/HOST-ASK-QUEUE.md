@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-09 09:47 UTC
-heartbeat: 2026-12-09 11:48 UTC
+heartbeat: 2026-12-09 11:57 UTC
 by: hUTtmrWs
 outputs: claude/host-ask-queue b73116006 (from claude/release-v0 5ae01d87e: arms.sh profile=<name>, HOST-LINK-PROFILE-REVIEW M1; rounds.mjs a list of cells), not merged, no PR; merged into claude/net-check at a3c28b4c5
 ## Resume
@@ -8,6 +8,7 @@ outputs: claude/host-ask-queue b73116006 (from claude/release-v0 5ae01d87e: arms
 2026-12-09 09:54 UTC: built and pushed `claude/host-ask-queue` b73116006 (arms.py `profile=<name>`: the link profile on before the first slot and off after the deploy is put back, also on a failure and SIGTERM; 3 new tests in arms_test.py, 5 mutants each failing one: no profile_off, terminate instead of killpg, no wait for `applied`, any profile name, a fixed hold; rounds.mjs takes `cell` as a list, a check each in turn, checked with a stub jump.mjs; lab-host.md §10 one sentence). Protocol written below, before any row. Next: wait for HOST-LOCK (HOST-IW-REAL holds it, run U then run D); then take it, merge claude/host-ask-queue into claude/net-check, run the pilot, then the counted jobs as below.
 2026-12-09 11:17 UTC: resumed as a stalled row (heartbeat 09:55, by 4rXuqpsv) by hUTtmrWs. HOST-LOCK held by HOST-IW-REAL (run D2, then maybe U2). Next: check the L install and R/W on the `-stats` image; take HOST-LOCK when HOST-IW-REAL frees it (this row precedes HOST-CC-POLICER in the table); then as above.
 2026-12-09 11:18 UTC: claude/host-ask-queue merged into claude/net-check (a3c28b4c5; arms_test.py 9 passed; no ask.json change, so no run). Protocol amended (below) before any row. Next: take HOST-LOCK when HOST-IW-REAL frees it; then the pilot (two net-check runs, J1 x2 on each series), then the A/A job and the counted job, form N.
+2026-12-09 11:57 UTC: HOST-LOCK taken (HOST-IW-REAL freed it 11:56). Next: the pilot, two net-check runs of `"cell": "J1", "rounds": 2` on dbts_b1-q8-g8, then dbts_b1 (P deployed, no arms job); rows read with read.sh into docs/queue/HOST-ASK-QUEUE/pilot-*.txt.
 
 ## Protocol (written 2026-12-09 09:54 UTC, before any row, by this session)
 
