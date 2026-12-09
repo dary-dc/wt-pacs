@@ -8,7 +8,7 @@ Rewritten in place when a result or a decision moves it, never appended to (`CLA
 ## What it is
 
 ```
-page (UI only) ── show(i) · exact · setDisplay · play · pause · valueAt ──►  view worker
+page (UI only) ── show(i) · exact · setDisplay · play · pause ──────────►  view worker
                ◄── shown {i, exact, quality} · progress · withheld · waiting · failed {scope, reason} ──
                                                                  ├ controller    what to want, in what order; the cine's timer
                                                                  ├ frame store   memory → downloader

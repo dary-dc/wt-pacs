@@ -512,9 +512,9 @@ none. Corrected 2026-12-06: this table listed 7 + 4 messages; the code has 12 + 
 
 Between the page and the view worker (`view.js`, `view-worker.js` `INTENTS` and `CALLS`): **intents**, posted and
 not answered, `start {canvas, meta, fillMode, keepAhead, size}`, `show {i}`, `exact`, `display`, `size`, `play {fps,
-t0, source}`, `pause`, `trigger` (forwarded to both downloaders as `check`), and a lab's `tick`; **calls**, answered
-by id, `connect`, `connectExact`, `repaint`, `valueAt`, `metrics`, `strip`, `close`, and a lab's `ledger`, `cine`,
-`check`; **events**, `renderer`, `progress`, `shown`, `withheld`, `waiting`, `failed {scope}`.
+t0, source}`, `pause`, `trigger` (forwarded to both downloaders as `check`); **calls**, answered by id, `connect`,
+`connectExact`, `metrics`, `strip`, and the lab's `ledger`, `cine`, `check`, `repaint`, `close`, which the page sends
+only through its one lab door, `View.lab(kind, args)`; **events**, `renderer`, `progress`, `shown`, `withheld`, `waiting`, `failed {scope}`.
 
 Stamps are epoch milliseconds (`timeOrigin + now`; each context has its own `timeOrigin`), converted
 once by the consumer: ask, first byte, last byte, dispatched, decode start, decode end, and
