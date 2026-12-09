@@ -1,5 +1,5 @@
 /** The view: its page half, posting intents to the view worker that holds and paints the frames. docs/adr/frame-path.md §3, *Built* */
-import { CLOSE_DEADLINE_MS, refuseUnstartable, startAndDial, watchPage } from "../transport/consumer.js";
+import { CLOSE_DEADLINE_MS, configOf, startAndDial, watchPage } from "../transport/consumer.js";
 import { now } from "./clock.js";
 
 const SCRIPT = new URL("./view-worker.js", import.meta.url);
@@ -61,8 +61,8 @@ export class View {
    * The downloader is the page's worker, started and dialled here, `firstWant` riding the start; the view worker joins it
    * at `connect`. Before the view exists, so a dialling link dials before the metadata lands: viewer/dial-link.js.
    */
-  static dial(url, certHash, { worker, firstWant, ...config }) {
-    refuseUnstartable(config);
+  static dial(url, certHash, { worker, firstWant, ...opts }) {
+    const config = configOf(opts);
     const downloader = new Worker(worker ?? new URL("../transport/downloader.js", import.meta.url), { type: "module" });
     const unstarted = Promise.withResolvers();
     downloader.onerror = (e) => unstarted.reject(new Error(`the downloader did not start: ${e.message || "its script did not load"}`));

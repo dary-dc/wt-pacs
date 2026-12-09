@@ -10,6 +10,35 @@ export const CLOSE_DEADLINE_MS = 1_000;
 /** What `opts.decoder.codec` may name; absent is HTJ2K. docs/av1/adr-unit.md §1 */
 const CODECS = ["htj2k", "av1"];
 
+/** Every key the downloader's start reads, with its unit; `configOf` refuses any other by name. docs/design/api-v0.md §5 */
+export const PRODUCT_KEYS = {
+  transport: "URL of the TransportSession module",
+  transportFile: "absolute URL of the series' transport file, re-read before a re-dial",
+  wsUrl: "URL of the WebSocket fallback",
+  decoder: "the decoder's own options, handed to each decoder whole",
+  decoders: "decoder workers",
+  perDecoder: "frames outstanding on one decoder",
+  askDepth: "frames of a want asked at once",
+  digests: "xxh3-64 hex per frame index, null where a frame has none",
+  groupLength: "frames per coded group",
+  frameCount: "frames in the series",
+  levels: "a level series' layout, `frames` its level pictures",
+  cache: "the series' cache key and identity, or false",
+  keepAhead: "boolean: past the memory window, kept coded",
+  want: "frame indices, the first want",
+  decodeFirst: "frames of `want` decoded, the rest kept coded",
+};
+/** The lab's, from its pages and the viewer's `?opts` (lab/viewer/levers.js), which the deployed host refuses. */
+export const LAB_KEYS = {
+  decode: "false: frames delivered coded",
+  survival: "false, or deadlines in ms and a re-dial count",
+  readMin: "bytes",
+  startOnNeed: "boolean",
+  recycleAtBytes: "bytes",
+  decoderWorker: "URL of a worker in place of decode/decoder.js",
+  pixels: '"shared"',
+};
+
 export class DownloaderClient {
   #worker;
   #waiters = new Map();
@@ -50,8 +79,8 @@ export class DownloaderClient {
 
   /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/adr/frame-path.md §3). */
   static async connect(url, certHash, opts) {
-    refuseUnstartable(opts);
-    const { onFrame, onError, port, heldAcks, dialled, ...config } = opts;
+    const { onFrame, onError, port, heldAcks, dialled, ...rest } = opts;
+    const config = configOf(rest);
     const c = new DownloaderClient({ onFrame, onError, port, heldAcks });
     try {
       if (!dialled) await startAndDial(c.#worker, url, certHash, config);
@@ -199,8 +228,10 @@ export class DownloaderClient {
   }
 }
 
-/** Throws what no downloader can start with, before anything starts. */
-export function refuseUnstartable(opts) {
+/** The downloader's configuration from `opts`, its unset keys left out; throws what no downloader can start with, before anything starts. */
+export function configOf(opts) {
+  const unknown = Object.keys(opts).find((k) => !(k in PRODUCT_KEYS) && !(k in LAB_KEYS));
+  if (unknown !== undefined) throw new Error(`unknown option "${unknown}"`);
   // A frame handed to the wrong decoder can decode to something.
   const codec = opts.decoder?.codec ?? "htj2k";
   if (!CODECS.includes(codec)) throw new Error(`unknown codec "${codec}"`);
@@ -212,6 +243,7 @@ export function refuseUnstartable(opts) {
   if (!globalThis.crossOriginIsolated && opts.decode !== false) {
     throw new Error("the cine's clock waits on a SharedArrayBuffer: serve the page cross-origin isolated");
   }
+  return Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined));
 }
 
 /** Only the dial needs the URL, so the worker graph boots before it: `url` and `certHash` may be promises. docs/ARCHITECTURE.md */

@@ -135,6 +135,15 @@ test("a downloader dialled before the view is the one joined", async () => {
   assert.equal(connect.port, dialled.port);
 });
 
+/** A configuration no downloader can start with is refused before any downloader Worker is made. */
+test("an unstartable config makes no Worker", () => {
+  made.length = 0;
+  for (const [opts, said] of [[{ askdepth: 4 }, /unknown option "askdepth"/], [{ decoder: { codec: "vp9" } }, /unknown codec/], [{ groupLength: 4 }, /frameCount/]]) {
+    assert.throws(() => View.dial("https://x.invalid/", "", opts), said);
+  }
+  assert.equal(made.length, 0);
+});
+
 /** The worker booted before the metadata is the one started, not a second. */
 test("the booted view worker is the one started", () => {
   made.length = 0;

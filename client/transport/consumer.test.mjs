@@ -1,5 +1,6 @@
 // node client/transport/consumer.test.mjs — what `connect` refuses before it starts the downloader; acks and unreadable deliveries; a delivered frame not failed.
-import { DownloaderClient } from "./consumer.js";
+import { readFileSync } from "node:fs";
+import { DownloaderClient, LAB_KEYS, PRODUCT_KEYS } from "./consumer.js";
 
 let failed = 0;
 const check = (ok, what) => {
@@ -17,6 +18,31 @@ globalThis.crossOriginIsolated = true;
 for (const g of [0, 2.5, -1]) check(/groupLength/.test(await refusal({ groupLength: g })), `groupLength ${g} is refused`);
 // Above one, the series' frame count is needed to cut its last group.
 check(/frameCount/.test(await refusal({ groupLength: 4 })), "groupLength 4 without frameCount is refused");
+
+// A key neither list names, a mistyped one or a function a structured clone would refuse, is refused by name.
+for (const key of ["askdepth", "onPreview"]) check((await refusal({ [key]: 1 })) === `unknown option "${key}"`, `${key} is refused by name`);
+// Every listed key, product's or lab's, reaches the start.
+for (const key of Object.keys({ ...PRODUCT_KEYS, ...LAB_KEYS })) check((await refusal({ [key]: null })) === "start posted", `${key} is taken`);
+
+/** The lists hold every key the downloader reads, and only those. */
+function theListsAreTheKeysTheDownloaderReads() {
+  const read = new Set([...readFileSync(new URL("./downloader.js", import.meta.url), "utf8").matchAll(/\bcfg\.(\w+)/g)].map((m) => m[1]));
+  const listed = new Set(Object.keys({ ...PRODUCT_KEYS, ...LAB_KEYS }));
+  check([...read].every((k) => listed.has(k)), `every key read is listed (unlisted: ${[...read].filter((k) => !listed.has(k))})`);
+  check([...listed].every((k) => read.has(k)), `every key listed is read (never read: ${[...listed].filter((k) => !read.has(k))})`);
+  check(Object.keys(PRODUCT_KEYS).every((k) => !(k in LAB_KEYS)), "no key in both lists");
+}
+theListsAreTheKeysTheDownloaderReads();
+
+/** An unset key is left out of the start, so it cannot clobber the downloader's default. */
+async function anUnsetKeyIsLeftOut() {
+  let config;
+  const port = { postMessage: (m) => { if (m.kind === "start") ({ config } = m); }, terminate() {} };
+  DownloaderClient.connect("https://x.invalid/", "ab", { port, askDepth: undefined, decoders: 2 }).catch(() => {});
+  await new Promise((r) => setTimeout(r));
+  check(JSON.stringify(Object.keys(config ?? {})) === '["decoders"]', `only the set key is started with (${Object.keys(config ?? {})})`);
+}
+await anUnsetKeyIsLeftOut();
 
 // The cine's clock waits on a SharedArrayBuffer, so a page that is not cross-origin isolated is refused.
 globalThis.crossOriginIsolated = false;
@@ -179,5 +205,5 @@ async function keptFollowsTheCache() {
 }
 await keptFollowsTheCache();
 
-console.log(failed ? `${failed} failed` : "consumer refusals, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, metrics answered, kept follows the cache: ok");
+console.log(failed ? `${failed} failed` : "consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, metrics answered, kept follows the cache: ok");
 process.exit(failed ? 1 : 0);
