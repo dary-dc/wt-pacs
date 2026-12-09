@@ -1,0 +1,13 @@
+API-V0-D3-CONFIG-REVIEW mutants, claude/api-v0-d3 at 584924c02, node v22.23.5, one cloud container, run 2026-12-09 ~12:40 UTC
+Runner: mut.sh here (perl edit, then node client/transport/consumer.test.mjs, client/view/view.test.mjs, lab/viewer/levers.test.mjs; file restored)
+The author's, re-run:
+A  configOf's unknown-key throw disabled (if (false))             consumer 1, view 1, levers 0  KILLED (askdepth is refused by name)
+B  decodeFirst removed from PRODUCT_KEYS                           consumer 1                    KILLED (every key read is listed)
+D  View.dial makes its Worker before configOf                      view 1                        KILLED (an unstartable config makes no Worker)
+E  a listed key "stale" the downloader never reads                 consumer 1                    KILLED (every key listed is read)
+The review's own:
+F  configOf accepts PRODUCT_KEYS only (LAB_KEYS check dropped)     consumer 1                    KILLED (decode is taken)
+G  connect skips configOf (config = rest)                          consumer 1                    KILLED (groupLength 0 is refused)
+H  viewer.js startOf spreads ...options again, not ...levers       all 0                         SURVIVED
+   (refuseWebCodecs, copyBuffer, pack would reach configOf and be refused by name: `?opts={"refuseWebCodecs":true}` fails
+   connect. Only client/viewer/demo-check.mjs --refuse-webcodecs exercises it, and the gate does not run it.)
