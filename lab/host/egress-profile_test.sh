@@ -51,7 +51,7 @@ def udp(port):
     while True:
         data, peer = s.recvfrom(2048)
         if data == b"gso":
-            s.sendmsg([b"y" * 10000], [(socket.SOL_UDP, 103, struct.pack("H", 1000))], peer)
+            s.sendmsg([b"y" * 10000], [(socket.SOL_UDP, 103, struct.pack("H", 1000))], 0, peer)
         else:
             s.sendto(data, peer)
 def tcp(port):
