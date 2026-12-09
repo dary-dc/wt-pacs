@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-09 09:47 UTC
-heartbeat: 2026-12-09 09:54 UTC
+heartbeat: 2026-12-09 09:55 UTC
 by: 4rXuqpsv
 outputs: claude/host-ask-queue b73116006 (from claude/release-v0 5ae01d87e: arms.sh profile=<name>, HOST-LINK-PROFILE-REVIEW M1; rounds.mjs a list of cells), not merged, no PR
 ## Resume
@@ -52,3 +52,13 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 2, its B1 and M1 c
 * **Bounds named in the result**: the host's ceiling (about 53 Mbit/s each way, outside both kernels), the runner (4 vCPU, SwiftShader,
   software decode, `rmem_max` 1 MiB, about the path's BDP: `RcvbufErrors` rising in an arm calls it client-bound), one region a job, L
   one-way (server to client) and IPv4 only. Never claims: a phone's queue, a radio's loss.
+
+### Protocol amended (2026-12-09 09:55 UTC, before any row; read from HOST-IW-REAL's results, nothing run)
+
+* HOST-IW-REAL's run U (job `20261209-0923-iw-real-u`, 36 slots of 45 s, `stats`) answered 1 018 047 B in 39 files, 2.9 % under the
+  runner's 1 MiB cap (HOST-ARMS-REVIEW M1); the path rows are about 280 B a session-second, about 630 B a slot-second there (*measured*,
+  that job). So **each counted form runs as several arms jobs of whole blocks, at most 1 200 slot-seconds each** (about 0.75 MiB at that
+  rate), queued back to back beside one net-check run; a check between two jobs falls outside every slot and `assign.py` drops it, said.
+  The Williams order continues across the jobs by starting each job's arms list rotated so that the blocks taken together are rows 0, 1,
+  2, ... of the square (`arms.py` starts every job at row 0: block b of the form is row b mod 6, reached by passing the arms in that
+  row's order with blocks=1 per job if needed).
