@@ -1,0 +1,86 @@
+
+== docs/phone-rows/raw/round-3-release/phone.jsonl: 124 opens, 0 opens failed
+
+K: first, then reopen; 12 pairs
+  first picture, ms: 1055 and 896; difference -152 [-297, -41]; ratio 0.86 [0.75, 0.96]; matters from 106: not decided
+  fill of the window, ms: 1622 and 1564; difference -161 [-230, +18]; ratio 0.90 [0.87, 1.01]; matters from 162: not decided
+  the reopen's window: from the cache 16, on the wire 0
+  the first open's store written, ms after its fill: 120 [109, 132]
+  scroll to the end, 5 frames a second: median wait, ms: 25 [25, 26]
+  scroll to the end, 5 frames a second: longest wait, ms: 47 [40, 51]
+  scroll to the end, 5 frames a second: steps over 100 ms: 0 [0, 0]
+  scroll to the end, 5 frames a second: frames passed by unpainted: 0 [0, 0]
+  scroll back, 5 frames a second: median wait, ms: 25 [25, 26]
+  scroll back, 5 frames a second: longest wait, ms: 37 [33, 38]
+  scroll back, 5 frames a second: steps over 100 ms: 0 [0, 0]
+  scroll back, 5 frames a second: frames passed by unpainted: 0 [0, 0]
+  scroll to the end, 25 frames a second: median wait, ms: 22 [21, 23]
+  scroll to the end, 25 frames a second: longest wait, ms: 218 [183, 254]
+  scroll to the end, 25 frames a second: steps over 100 ms: 6 [5, 8]
+  scroll to the end, 25 frames a second: frames passed by unpainted: 12 [10, 13]
+  scroll back, 25 frames a second: median wait, ms: 22 [19, 25]
+  scroll back, 25 frames a second: longest wait, ms: 186 [182, 227]
+  scroll back, 25 frames a second: steps over 100 ms: 10 [9, 13]
+  scroll back, 25 frames a second: frames passed by unpainted: 16 [15, 17]
+  scroll to the end, 5 frames a second: 15 of the frames painted read from the cache; steps over 100 ms, in how many reopens:
+    none
+  scroll back, 5 frames a second: 34 of the frames painted read from the cache; steps over 100 ms, in how many reopens:
+    none
+  scroll to the end, 25 frames a second: 37 of the frames painted read from the cache; steps over 100 ms, in how many reopens:
+    frame 45 (passed by): 12 of 12, frame 37 (passed by): 10 of 12, frame 38 (passed by): 9 of 12, frame 30 (passed by): 8 of 12, frame 44 (passed by): 7 of 12, frame 36 (passed by): 7 of 12, frame 29 (passed by): 6 of 12, frame 43 (passed by): 6 of 12, frame 42 (passed by): 3 of 12, frame 22 (passed by): 3 of 12, frame 35 (passed by): 3 of 12, frame 28 (passed by): 2 of 12, and 3 frames more
+  scroll back, 25 frames a second: 33 of the frames painted read from the cache; steps over 100 ms, in how many reopens:
+    frame 31 (passed by): 12 of 12, frame 30 (passed by): 12 of 12, frame 23 (passed by): 12 of 12, frame 22 (passed by): 12 of 12, frame 15 (passed by): 12 of 12, frame 14 (passed by): 12 of 12, frame 7 (passed by): 12 of 12, frame 6 (passed by): 12 of 12, frame 13 (passed by): 8 of 12, frame 21 (passed by): 7 of 12, frame 29 (passed by): 6 of 12, frame 5 (passed by): 4 of 12, and 4 frames more
+  Lossless (wire), then Lossless again (cache), ms: 212 and 80; difference -136 [-145, -105]; ratio 0.37 [0.33, 0.43]; matters from 21: lower
+
+G-jump: g8, then g1; 12 pairs
+  first picture, ms: 950 and 964; difference +7.9 [-56, +41]; ratio 1.01 [0.95, 1.04]; matters from 95: tie
+  fill of the window, ms: 1613 and 1673; difference +84 [+18, +228]; ratio 1.05 [1.01, 1.15]; matters from 161: not decided
+  jump to frame 45, ms: 512 and 189; difference -308 [-358, -288]; ratio 0.37 [0.34, 0.41]; matters from 17: lower
+  jump to frame 20, ms: 407 and 164; difference -243 [-261, -223]; ratio 0.40 [0.39, 0.45]; matters from 17: lower
+  jump to frame 49, ms: 206 and 142; difference -61 [-73, -42]; ratio 0.71 [0.66, 0.77]; matters from 17: lower
+  g8, jump to frame 45: from the wire, held before it in 0 of 12
+  g8, jump to frame 20: from the wire, held before it in 0 of 12
+  g8, jump to frame 49: from the cache, held before it in 0 of 12
+  g1, jump to frame 45: from the wire, held before it in 0 of 12
+  g1, jump to frame 20: from the wire, held before it in 0 of 12
+  g1, jump to frame 49: from the cache, held before it in 0 of 12
+
+G-scroll: g8, then g1; 12 pairs
+  first picture, ms: 979 and 985; difference -1.3 [-104, +90]; ratio 1.00 [0.90, 1.09]; matters from 98: not decided
+  fill of the window, ms: 1638 and 1692; difference +50 [-18, +260]; ratio 1.03 [0.99, 1.18]; matters from 164: not decided
+  scroll to the end, 5 frames a second: median wait, ms: 25 and 22; difference -3.4 [-4.4, -1.4]; ratio 0.87 [0.83, 0.94]; matters from 17: tie
+  scroll to the end, 5 frames a second: longest wait, ms: 49 and 51; difference +2.6 [-5.6, +9.5]; ratio 1.05 [0.89, 1.23]; matters from 17: tie
+  scroll to the end, 5 frames a second: steps over 100 ms: 0 and 0; difference +0 [+0, +0]; matters from 1: tie
+  scroll to the end, 5 frames a second: frames passed by unpainted: 0 and 0; difference +0 [+0, +0]; matters from 1: tie
+  scroll back, 25 frames a second: median wait, ms: 24 and 555; difference +527 [+71, +652]; ratio 15.58 [4.14, 25.88]; matters from 17: higher
+  scroll back, 25 frames a second: longest wait, ms: 261 and 1514; difference +1248 [+1162, +1375]; ratio 5.94 [5.12, 6.35]; matters from 17: higher
+  scroll back, 25 frames a second: steps over 100 ms: 16 and 26; difference +10 [+8, +12]; ratio 1.62 [1.42, 1.86]; matters from 1: higher
+  scroll back, 25 frames a second: frames passed by unpainted: 21 and 27; difference +5 [+5, +7]; ratio 1.25 [1.22, 1.33]; matters from 1: higher
+  scroll to the end, 25 frames a second: median wait, ms: 69 and 431; difference +373 [+19, +591]; ratio 5.88 [1.25, 8.53]; matters from 17: higher
+  scroll to the end, 25 frames a second: longest wait, ms: 525 and 1400; difference +808 [+582, +988]; ratio 2.57 [1.62, 3.59]; matters from 17: higher
+  scroll to the end, 25 frames a second: steps over 100 ms: 24 and 26; difference +3 [+1, +4]; ratio 1.12 [1.04, 1.20]; matters from 1: not decided
+  scroll to the end, 25 frames a second: frames passed by unpainted: 25 and 27; difference +1.5 [+0, +3]; ratio 1.06 [1.00, 1.12]; matters from 1: not decided
+
+T: webtransport, then websocket; 12 pairs
+  first picture, ms: 965 and 988; difference +36 [+11, +67]; ratio 1.04 [1.01, 1.07]; matters from 97: tie
+  fill of the window, ms: 1600 and 1578; difference -21 [-280, +278]; ratio 0.99 [0.84, 1.19]; matters from 160: not decided
+  scroll to the end, 25 frames a second: median wait, ms: 16 and 17; difference -0.4 [-0.9, +2.0]; ratio 0.98 [0.95, 1.12]; matters from 17: tie
+  scroll to the end, 25 frames a second: longest wait, ms: 135 and 137; difference +5.7 [-40, +82]; ratio 1.04 [0.77, 2.41]; matters from 17: not decided
+  scroll to the end, 25 frames a second: steps over 100 ms: 1 and 2; difference +1 [-1, +2]; matters from 1: not decided
+  scroll to the end, 25 frames a second: frames passed by unpainted: 6 and 7; difference +1 [-1, +4]; ratio 1.17 [0.83, 2.00]; matters from 1: not decided
+  scroll back, 25 frames a second: median wait, ms: 24 and 26; difference +1.4 [-1.8, +8.5]; ratio 1.05 [0.92, 1.29]; matters from 17: tie
+  scroll back, 25 frames a second: longest wait, ms: 263 and 266; difference +1.2 [-19, +37]; ratio 1.00 [0.92, 1.14]; matters from 17: not decided
+  scroll back, 25 frames a second: steps over 100 ms: 17 and 16; difference -1 [-1, +2]; ratio 0.94 [0.93, 1.12]; matters from 1: not decided
+  scroll back, 25 frames a second: frames passed by unpainted: 22 and 22; difference +0 [-1, +2]; ratio 1.00 [0.96, 1.09]; matters from 1: not decided
+
+E: view, then exact; 12 pairs
+  first picture, ms: 942 and 903; difference -29 [-87, +12]; ratio 0.97 [0.91, 1.01]; matters from 94: tie
+  fill of the window, ms: 1601 and 1127; difference -514 [-593, -256]; ratio 0.68 [0.65, 0.82]; matters from 160: lower
+  scroll to the end, 5 frames a second: median wait, ms: 25 and 23; difference -2.2 [-2.4, -0.5]; ratio 0.91 [0.91, 0.98]; matters from 17: tie
+  scroll to the end, 5 frames a second: longest wait, ms: 46 and 44; difference -3.8 [-9.6, +2.9]; ratio 0.92 [0.79, 1.06]; matters from 17: tie
+  scroll to the end, 5 frames a second: steps over 100 ms: 0 and 0; difference +0 [+0, +0]; matters from 1: tie
+  scroll to the end, 5 frames a second: frames passed by unpainted: 0 and 0; difference +0 [+0, +0]; matters from 1: tie
+  scroll back, 25 frames a second: median wait, ms: 28 and 19; difference -9.8 [-22, -6.3]; ratio 0.65 [0.47, 0.75]; matters from 17: not decided
+  scroll back, 25 frames a second: longest wait, ms: 286 and 25; difference -260 [-297, -234]; ratio 0.09 [0.08, 0.10]; matters from 17: lower
+  scroll back, 25 frames a second: steps over 100 ms: 16 and 0; difference -16 [-19, -14]; ratio 0.00 [0.00, 0.00]; matters from 1: lower
+  scroll back, 25 frames a second: frames passed by unpainted: 21 and 0; difference -21 [-23, -21]; ratio 0.00 [0.00, 0.00]; matters from 1: lower

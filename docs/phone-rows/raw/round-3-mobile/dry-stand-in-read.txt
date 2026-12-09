@@ -1,0 +1,32 @@
+
+== docs/phone-rows/raw/round-3-mobile/dry-stand-in.jsonl: 19 opens, 0 opens failed
+  network: LTE (NR CONNECTED) 19
+
+T: webtransport, then websocket; 2 pairs
+  first picture, ms: 934 and 790; difference -144 (no interval under six pairs); ratio 0.85; matters from 93: not decided
+  fill of the window, ms: 2756 and 2434; difference -322 (no interval under six pairs); ratio 0.88; matters from 276: not decided
+  scroll to the end, 9 frames a second: median wait, ms: 224 and 164; difference -60 (no interval under six pairs); ratio 0.73; matters from 17: not decided
+  scroll to the end, 9 frames a second: longest wait, ms: 2291 and 1197; difference -1093 (no interval under six pairs); ratio 0.54; matters from 17: not decided
+  scroll to the end, 9 frames a second: steps over 100 ms: 49 and 48; difference -0.5 (no interval under six pairs); ratio 0.99; matters from 1: not decided
+  scroll to the end, 9 frames a second: frames passed by unpainted: 22 and 10; difference -12 (no interval under six pairs); ratio 0.44; matters from 1: not decided
+
+D: view, then exact; 3 pairs
+  first picture, ms: 883 and 1271; difference +386 (no interval under six pairs); ratio 1.44; matters from 88: not decided
+  fill of the window, ms: 2697 and 9246; difference +6649 (no interval under six pairs); ratio 3.47; matters from 270: not decided
+  scroll to the end, 9 frames a second: median wait, ms: 189 and 3514; difference +3303 (no interval under six pairs); ratio 18.40; matters from 17: not decided
+  scroll to the end, 9 frames a second: longest wait, ms: 1582 and 6058; difference +4436 (no interval under six pairs); ratio 3.80; matters from 17: not decided
+  scroll to the end, 9 frames a second: steps over 100 ms: 49 and 49; difference +0 (no interval under six pairs); ratio 1.00; matters from 1: not decided
+  scroll to the end, 9 frames a second: frames passed by unpainted: 13 and 34; difference +21 (no interval under six pairs); ratio 2.62; matters from 1: not decided
+
+D: view, then level; 3 pairs
+  first picture, ms: 883 and 798; difference -105 (no interval under six pairs); ratio 0.88; matters from 88: not decided
+  fill of the window, ms: 2697 and 9359; difference +6661 (no interval under six pairs); ratio 3.47; matters from 270: not decided
+  scroll to the end, 9 frames a second: median wait, ms: 189 and 1586; difference +1404 (no interval under six pairs); ratio 8.57; matters from 17: not decided
+  scroll to the end, 9 frames a second: longest wait, ms: 1582 and 4130; difference +2579 (no interval under six pairs); ratio 2.63; matters from 17: not decided
+  scroll to the end, 9 frames a second: steps over 100 ms: 49 and 49; difference +0 (no interval under six pairs); ratio 1.00; matters from 1: not decided
+  scroll to the end, 9 frames a second: frames passed by unpainted: 13 and 33; difference +20 (no interval under six pairs); ratio 2.62; matters from 1: not decided
+
+J: filled, then filling; 2 pairs
+  first picture, ms: 910 and 881; difference -29 (no interval under six pairs); ratio 0.97; matters from 91: not decided
+  fill of the window, ms: 2711 and 2769; difference +58 (no interval under six pairs); ratio 1.02; matters from 271: not decided
+  Lossless on frame 0, ms: 988 and 993; difference +4.3 (no interval under six pairs); ratio 1.00; matters from 99: not decided
