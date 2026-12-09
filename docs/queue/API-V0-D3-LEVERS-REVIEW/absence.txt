@@ -1,0 +1,15 @@
+== client/scripts/check_telemetry_absent.sh
+OK: default ws-session.js does not patch WebTransport
+OK: default race-session.js does not patch WebTransport
+OK: no telemetry surface in default client artifacts
+exit 0
+== server/scripts/check_telemetry_absent.sh
+warning: `series-server` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.20s
+OK: no telemetry symbols, no lab controller and no lab lever in default build
+exit 0
+== scripts/check_lab_absent.sh
+   = note: `#[warn(deprecated)]` on by default
+
+OK: no lab crate, source or module in the images or the default build; lab/ only through head.js's gate
+exit 0
